@@ -7,17 +7,22 @@ licensing* ([S-1060]..[S-1071]).
 
 ## One-time setup in Partner Center
 
-1. **Reserve the name** "Themia" under the Lometics GmbH developer account.
-2. **Product identity** (Product management › Product identity): copy the three values into
-   `src/Themia.App/Package.appxmanifest`, replacing the placeholders:
-   - `Package/Identity/@Name` ← *Package/Identity/Name* (placeholder `LometicsGmbH.Themia.RESERVE`)
-   - `Package/Identity/@Publisher` ← *Package/Identity/Publisher* (placeholder `CN=00000000-0000-0000-0000-000000000000`)
-   - `Package/Properties/PublisherDisplayName` must equal *Package/Properties/PublisherDisplayName* (already `Lometics GmbH`)
-3. **Pro add-on** (Add-ons › Create a new add-on): type **Durable**, product lifetime **Forever**,
-   product id e.g. `themia-pro`, price (the original sold Pro for USD 19, one time). After it is
-   created, copy its **Store ID** (12 characters, `9…`) into `StoreIds.ProAddOn` in
-   `src/Themia.App/Services/Licensing/StoreIds.cs`. Until then the Upgrade button says Pro is not on
-   sale, and nothing can unlock Pro.
+1. **The product** (done 2026-12-06): an *MSIX or PWA app* named **Themia Widgets**, Store ID
+   `9NHLPKKJPCV4`, on the developer account "Nathan Walser" (the Lometics GmbH company account is
+   still in verification). The name "Themia" is held by the old *EXE or MSI app* product (the
+   Tauri build, `XP8M4MVFKMT6DV`), which is being renamed "Themia Classic"; once that is published,
+   delete "Themia" there, reserve it here (Product management › Manage app names) and set
+   `Package/Properties/DisplayName` and the listing's name to it.
+2. **Product identity** (Product management › Product identity; in `src/Themia.App/Package.appxmanifest`):
+   - `Package/Identity/@Name` = `NathanWalser.ThemiaWidgets` (permanent, from the first name reserved)
+   - `Package/Identity/@Publisher` = `CN=C470EED8-37EC-4C04-9586-6B249062A51A`
+   - `Package/Properties/PublisherDisplayName` = `Nathan Walser`
+   - `Package/Properties/DisplayName` must be a name reserved for the product: `Themia Widgets` for now.
+3. **Pro add-on** (created 2026-12-06): type **Durable**, product id `themia-pro`, Store ID
+   `9NS1KCMDH31Z`, in `StoreIds.ProAddOn` (`src/Themia.App/Services/Licensing/StoreIds.cs`). Still
+   open: its own submission (product lifetime **Forever**, the price: the original sold Pro for
+   USD 19, one time; its listing). Partner Center takes that only after the app is published and
+   the account's tax and payout details are entered; until then nothing can unlock Pro.
 4. **Restricted capability `runFullTrust`**: say in the submission notes that Themia is a Win32
    desktop app (desktop windows, input hooks, audio and Wi-Fi APIs). `radios` and `bluetooth` are
    for the Bluetooth widget.
@@ -29,7 +34,7 @@ licensing* ([S-1060]..[S-1071]).
 Done in this repository:
 
 - Single-project MSIX, Native AOT, Windows App SDK self-contained, unsigned (`scripts/package.ps1`).
-- Publisher display name `Lometics GmbH`; every logo size in `Assets/Package/`.
+- The product's identity and publisher display name (`Nathan Walser`); every logo size in `Assets/Package/`.
 - The 30 interface languages declared ([S-1073]); targets Windows 11 x64 (10.0.22000.0+).
 - Capabilities limited to what is used ([S-1061]), with the certification notes in STORE-LISTING.md.
 - Privacy policy and support address in ⚙ › About Themia ([S-1072]) and in the listing.
@@ -37,9 +42,8 @@ Done in this repository:
 
 Still open, in order:
 
-1. Partner Center: reserve "Themia" under Lometics GmbH, then copy **Identity Name** and
-   **Publisher** into `Package.appxmanifest` (the build warns until then).
-2. Create the **Themia Pro** add-on, set its price, and copy its Store ID into `StoreIds.ProAddOn`.
+1. The name "Themia" for this product, once the old product has let go of it (setup step 1).
+2. The **Themia Pro** add-on's submission: lifetime, price, listing (setup step 3).
 3. Run `scripts/package.ps1`. Microsoft sign-in needs no review, but the app registration's
    publisher should be verified (Lometics' Microsoft Partner Network id).
 4. *Deferred:* Google. Themia does not offer Google accounts for now (SPEC [S-3562]): Gmail read
@@ -72,8 +76,8 @@ $env:THEMIA_CLIENT_SECRETS = "google=<Google Desktop client secret>"
 
 The package is **not signed**. The Store signs it on ingestion with its own certificate for the
 reserved publisher. No certificate is created, imported or referenced anywhere in this repository.
-The script warns while the identity placeholders are still in the manifest. Partner Center refuses
-such an upload.
+The script warns if an identity placeholder is in the manifest again. Partner Center refuses such
+an upload.
 
 ## Local sideload test (manual)
 
@@ -82,7 +86,7 @@ equals the manifest's `Publisher`. This is a deliberate manual step for the deve
 never do it, because it means trusting a certificate on the machine.
 
 1. In an elevated PowerShell, create a test certificate whose subject is the manifest's publisher
-   (for example `CN=00000000-0000-0000-0000-000000000000` while the placeholder is in place), export
+   (`CN=C470EED8-37EC-4C04-9586-6B249062A51A`), export
    it as `.pfx`, and import the public part into *Local Machine › Trusted People*.
 2. Sign a **copy** of the `.msix` with it: `signtool sign /fd SHA256 /f test.pfx /p <pwd> Themia_<v>_x64.msix`.
    Never upload a self-signed package.
