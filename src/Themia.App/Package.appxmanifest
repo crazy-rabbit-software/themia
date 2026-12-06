@@ -5,15 +5,17 @@
   Only `scripts/package.ps1` packages with this manifest (it builds with -p:ThemiaPackage=true). The
   everyday F5 / `dotnet build` / `scripts/publish.ps1` builds stay unpackaged and ignore it.
 
-  STORE RESERVATION VALUES - placeholders until the name is reserved in Partner Center.
-  Partner Center > Themia > Product management > Product identity lists the three values to copy
-  over the placeholders below, verbatim:
-    Package/Identity/Name                 -> Identity Name           (placeholder: LometicsGmbH.Themia.RESERVE)
-    Package/Identity/Publisher            -> Publisher (a CN=GUID)  (placeholder: CN=00000000-0000-0000-0000-000000000000)
-    Package/Properties/PublisherDisplayName (already "Lometics GmbH"; must match the account's publisher display name)
+  STORE RESERVATION VALUES - the product's own, from Partner Center > Themia Widgets (Store ID
+  9NHLPKKJPCV4) > Product management > Product identity, verbatim:
+    Package/Identity/Name                   NathanWalser.ThemiaWidgets (permanent: it comes from the
+                                            first name reserved, "Themia Widgets")
+    Package/Identity/Publisher              CN=C470EED8-37EC-4C04-9586-6B249062A51A
+    Package/Properties/PublisherDisplayName Nathan Walser (the account's publisher display name)
+  Properties/DisplayName must be a name reserved for the product. "Themia" is still held by the old
+  EXE product, so the package says "Themia Widgets" until that name is free and reserved here; the
+  Start menu's name (uap:VisualElements) is "Themia" already.
   The Store re-signs the upload with its own certificate for that publisher; no certificate is ever
-  made, imported or referenced for this package. While a placeholder is still here package.ps1
-  still builds (so the pipeline can be checked), and warns that Partner Center will refuse it.
+  made, imported or referenced for this package.
 
   Version: the single source of the release version. The Store wants the fourth part 0; package.ps1
   stamps the same version into the executable.
@@ -28,13 +30,13 @@
   IgnorableNamespaces="uap uap3 desktop com rescap">
 
   <Identity
-    Name="LometicsGmbH.Themia.RESERVE"
-    Publisher="CN=00000000-0000-0000-0000-000000000000"
+    Name="NathanWalser.ThemiaWidgets"
+    Publisher="CN=C470EED8-37EC-4C04-9586-6B249062A51A"
     Version="1.0.0.0" />
 
   <Properties>
-    <DisplayName>Themia</DisplayName>
-    <PublisherDisplayName>Lometics GmbH</PublisherDisplayName>
+    <DisplayName>Themia Widgets</DisplayName>
+    <PublisherDisplayName>Nathan Walser</PublisherDisplayName>
     <Logo>Assets\Package\StoreLogo.png</Logo>
   </Properties>
 
