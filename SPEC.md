@@ -3655,6 +3655,34 @@ also allow me to create "groups" by connecting the widgets in the editor togethe
   Volume widget has its own section there, "Volume", under Brightness's, a wide one-row box (24 by 5 blocks), drawn as
   Brightness's row so the two read as a pair ([S-17225]); no longer on Media. The Mixer stays on Media.
 
+The owner's widget review (owner, 2026-12-06: *"i want to review every widget we have in themia now. i want to do this very
+easily though. somehow i need to be able per widget to add a comment for you, to have a few premade comments ... also have the
+option to say to remove a style or refine it. also in terms of the settings i need to be able to select which to remove and also
+be able to tell you to add another one ... mark widgets that need work in general ... implement this into the application when i
+am developing, it does not have to edit anything of the app itself, just writes the notes somewhere for you to read then."*).
+Owning files `src/Themia.Core/Widgets/WidgetReviews.cs` (the notes and their file), `Shell/Pages/WidgetGalleryView.Review.cs`
+(the panel, Debug only); tests `WidgetReviewsTests`.
+
+- **[S-17240]** **Review in the gallery, Debug only.** The gallery's head has Review beside Edit gallery (Debug builds alone):
+  on, a widget clicked opens its notes in a panel at the well's right, the head counts the widgets reviewed and each verdict.
+  The notes are one file in the repo the build was made from, `review/widgets.json` (git-ignored), written atomically on every
+  change (a text box's when it is left) after reading it again; a file that is not a review is never written over (the panel
+  says so). Nothing of the app reads it: Claude does. A widget's notes: its verdict (Not reviewed, Good, Polish, Needs work,
+  Rethink; Needs work is the mark for "needs work, not said yet"), its priority (Low, Normal, High) and a comment.
+- **[S-17241]** **Ready-made comments** are ticked, in three groups (Look, Behaviour, Scope; `WidgetReviews.Groups`), English
+  only (the panel is the owner's).
+- **[S-17242]** **Styles and settings.** Each of the kind's styles (`WidgetStyles.For`) and settings (its page's lines that set
+  or do something, a submenu's under its name, `WidgetReviews.SettingRows`) is Keep, Refine or Remove with a note; a style or a
+  setting to add is typed and added, each removable. Stored are only those not kept or with a note; the tags once each, blanks
+  dropped (`WidgetReviews.Tidy`).
+- **[S-17243]** **Handled.** Claude sets a widget's `handled` (a date and what was done) when its notes are worked through; the
+  panel says so, and any change of the owner's clears it. A review that says nothing is removed from the file.
+- **[S-17244]** **The list and the marks.** Beside the file, `review/widgets.md` lists the same notes to read: not handled first,
+  then High priority, then Rethink, Needs work, Polish; each card reviewed carries its verdict (a tick when handled) while
+  reviewing; Next not reviewed picks the tab's next widget without notes.
+- **[S-17245]** Debug: `--render gallery <outDir> --review` draws the review on (one widget marked) and the first widget's notes
+  open, the file written into `<outDir>/review`.
+
 Needs a live pass: the real drag with the mouse (the cards under the pointer from the press, the ghost on other displays and
 the release landing there, mixed DPI, a top or side taskbar), the wheel and the keys, a screen reader on the tabs, the
 search box and the words' card, the fades at 60 Hz, the real wallpaper in the well (a slideshow, Span, mixed DPI), the hint

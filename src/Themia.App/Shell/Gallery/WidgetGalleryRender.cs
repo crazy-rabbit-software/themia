@@ -35,7 +35,7 @@ internal static class WidgetGalleryRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "gallery",
-        "<outDir> [--theme light|dark] [--category Id] [--edit] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]",
+        "<outDir> [--theme light|dark] [--category Id] [--edit] [--review] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]",
         """
         the widget gallery through a real host and surface in edit mode: every tab (or --category's), searches, a widget
         clicked, the Not on view tab, several picked, a drag under way (gallery-<theme>-<w>x<h>-*.png) [S-14917] [S-16410]
@@ -44,6 +44,7 @@ internal static class WidgetGalleryRender
         --edit: the owner's editor on --category's tab (Time), then a widget picked in it (-edit, -edit-picked) [S-16745], its
         second widget of the first column dragged up mid-move (-edit-drag) and let go touching the first, the tab then shown
         with that group picked (-group) [S-17221] [S-17223]
+        --review: the owner's review on the tab, one widget marked, then the first one's notes open (-review-on, -review) [S-17245]
         """,
         run => DrawAsync(run, run.PathArg(0), run.App.RequestedTheme != ApplicationTheme.Light, Category(run), Displays(run)));
 
@@ -170,6 +171,26 @@ internal static class WidgetGalleryRender
                 var file = $"gallery-{theme}-{size}-{name}.png";
                 await stand.ReadyAsync(file).ConfigureAwait(true);
                 await RenderHarness.SaveAsync(surface.DebugRoot, Path.Combine(outDir, file), "gallery").ConfigureAwait(true);
+            }
+
+            // [S-17245] --review: the review on the tab (its file the render's own), one widget's notes stored before (its mark),
+            // the first widget clicked: its notes in the panel.
+            if (run.Has("--review"))
+            {
+                var folder = Path.Combine(outDir, "review");
+                WidgetGalleryView.ReviewFolderForRender = folder;
+                gallery.ShowCategory(category ?? AddFolderId.Time);
+                var widgets = gallery.Screen.Widgets;
+                if (widgets.Count > 1)
+                {
+                    WidgetReviews.Save(folder, WidgetReviews.Set(new WidgetReviewBook(), new WidgetReview { Kind = widgets[1].Kind.Value, Verdict = ReviewVerdict.NeedsWork }, DateTimeOffset.Now));
+                }
+
+                gallery.ToggleReviewing();
+                await Shot("review-on").ConfigureAwait(true);
+                gallery.ReviewForCheck(widgets[0].Id);
+                await Shot("review").ConfigureAwait(true);
+                return;
             }
 
             // [S-16745] --edit: the editor on the tab, then a widget picked (its grip and x); nothing else.

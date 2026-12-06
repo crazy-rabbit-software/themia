@@ -501,6 +501,10 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   placement session (`PlacementPayload.ForGallery`, held where the pointer held it: no jump) and a drop closes the gallery and
   opens the placed widgets' settings page. The model it reads is Core's (`AddTree` the subjects and families, `AddPage` the
   sections and search); a widget places itself in the tree through its descriptor; a recipe is data only.
+- **The owner's widget review** ([S-17240]..[S-17245]): the gallery's Review (Debug only) writes his notes per widget kind
+  into `review/widgets.json` (git-ignored; `review/widgets.md` the same as a list): verdict, priority, ready-made comments,
+  each style and setting Keep/Refine/Remove with a note, styles and settings to add, a comment. Read it when asked to work
+  through the review; set a widget's `"handled"` (date and what was done) when its notes are done, never delete his notes.
 - **Samples and previews** ([S-11850]..[S-11854]; docs/WIDGET-KIT.md 6.8): **a widget's sample ships, its
   render-only states do not, by folder.** The sample (the gallery's card, on the sample day's data in
   `Themia.Sdk/Samples`) is `IWidgetSample.ShowSampleAsync` in the module's `Samples/<Name>View.Sample.cs`,
