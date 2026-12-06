@@ -16,7 +16,7 @@ public sealed class KindIdsTests
         "airPollen", "airQuality", "airRagweed", "airUv", "alarm", "audioVisualizer", "battery",
         "batteryCharge", "batteryChemistry", "batteryCycles", "batteryDesignCapacity", "batteryFullCapacity",
         "batteryHealth", "batteryManufacturer", "batteryRate", "batteryStatus", "batteryTemperature", "batteryTime",
-        "batteryVoltage", "bluetooth", "brightness", "calendar", "clipboard",
+        "batteryVoltage", "bluetooth", "brightness", "calendar", "character", "clipboard",
         "clock", "contact", "contacts", "countdown", "cpu", "cpuBaseSpeed", "cpuCoreCount", "cpuCores",
         "cpuHandles", "cpuLoad", "cpuLogical", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "cpuUptime",
         "date", "dawn", "daylight", "desktopItem", "deviceBatteries", "disk", "divider", "drive",
