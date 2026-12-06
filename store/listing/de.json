@@ -1,7 +1,7 @@
 {
   "language": "de-de",
   "title": "Themia",
-  "shortDescription": "Widgets, die auf deinem Windows-Desktop leben: Uhr, Wetter, Kalender, Mail, Aufgaben, Systemanzeigen, Dateien und mehr, auf deinem Hintergrundbild und hinter deinen Fenstern. 108 Widgets, die sich zu eigenen Panels verbinden. Gratis zum Start, ohne Werbung, ohne Konto.",
+  "shortDescription": "Widgets, die auf deinem Windows-Desktop leben: Uhr, Wetter, Kalender, Mail, Aufgaben, Systemanzeigen, Dateien und mehr, auf deinem Hintergrundbild und hinter deinen Fenstern. 126 Widgets, die sich zu eigenen Panels verbinden. Gratis zum Start, ohne Werbung, ohne Konto.",
   "description": [
     "Themia legt Widgets auf den Desktop selbst: auf dein Hintergrundbild, hinter deine Fenster. Sie sind immer einen Blick entfernt und nie im Weg. Kein Fenster zum Öffnen, kein Symbol im Infobereich, nur dein Desktop mit dem, was du darauf sehen willst.",
     "",
@@ -18,7 +18,7 @@
     "Sieh deine nächste Besprechung und tritt ihr mit einem Klick bei. Lies neue Mails, hake Aufgaben ab und schau auf deine Woche, ohne eine App zu öffnen. Themia arbeitet mit Microsoft-Konten (Outlook.com, Microsoft 365), iCloud, jedem IMAP-Mailkonto und mit CalDAV- und CardDAV-Servern wie Fastmail oder Nextcloud.",
     "",
     "KLEINE WIDGETS, EIGENE PANELS",
-    "Jedes Widget zeigt eine Sache: einen Wert, seinen Verlauf, eine Liste, eine Vorhersage. Stell sie nebeneinander und sie verbinden sich zu einem Panel. So baust du genau das Widget, das du willst. Als Gruppe gesperrt bewegen sie sich wie eines. Oder starte mit einer von über 30 fertigen Gruppen: für deinen Tag, deinen PC, das Wetter und mehr.",
+    "Jedes Widget zeigt eine Sache: einen Wert, seinen Verlauf, eine Liste, eine Vorhersage. Stell sie nebeneinander und sie verbinden sich zu einem Panel. So baust du genau das Widget, das du willst. Wähl mehrere aus, und sie bewegen und vergrössern sich wie eines.",
     "",
     "EIN WIDGET, VIELE STILE",
     "Eine Uhr kann digital, analog, eine Klappuhr oder in Worten geschrieben sein. Werte gibt es als Zahl, Balken, Ring und Tacho, Vorhersagen als Zeilen oder Kurve. Den Stil wählst du auf der Seite des Widgets.",
@@ -27,10 +27,10 @@
     "Zeig auf einen Tag im Kalender, und Vorhersage und Wochenplaner heben denselben Tag hervor. Zeig auf einen Moment in einem Verlauf, und jeder Verlauf markiert ihn, während die Werte diesen Moment zeigen. Dasselbe gilt für Apps, Personen, Dateien und Laufwerke.",
     "",
     "ORDNE ES SO AN, WIE DU WILLST",
-    "Drück Strg+Alt+W oder doppelklicke ein Widget, um deinen Desktop zu bearbeiten. Die Hinzufügen-Seite zeigt ein Bild von jedem Widget und jeder Gruppe. Zieh alles dorthin, wo du es willst, und lass es am Raster einrasten. Die Optionen eines Widgets öffnen sich aus der Leiste oben, und eine Gruppe hat eine Seite, auf der Ort, Konto oder Laufwerk einmal für alle ihre Widgets gesetzt wird.",
+    "Drück Strg+Alt+W oder wähl im Rechtsklick-Menü „Edit mode“, um deinen Desktop zu bearbeiten. Die Widget-Galerie zeigt jedes Widget so, wie es aussehen wird. Zieh alles dorthin, wo du es willst, und lass es am Raster einrasten. Die Optionen eines Widgets öffnen sich aus der Leiste oben; wähl mehrere aus, und Ort, Konto oder Laufwerk wird einmal für alle gesetzt.",
     "",
     "EIN LOOK FÜR JEDES HINTERGRUNDBILD",
-    "Starte mit einer Vorlage wie Glas, Mitternacht oder Papier oder mische deine eigene: Farben, Transparenz, Rahmen, Ecken und Schriften. Jedes Widget kann seinen eigenen Hintergrund haben, und Themia folgt dem hellen oder dunklen Design von Windows.",
+    "Starte mit einer Vorlage wie Tageslicht, Mitternacht oder Liquid Glass oder mische deine eigene: Farben, Transparenz, Rahmen, Ecken und Schriften. Jedes Widget kann seinen eigenen Hintergrund haben, und Themia folgt dem hellen oder dunklen Design von Windows.",
     "",
     "EIN DESKTOP FÜR JEDEN TEIL DEINES TAGES",
     "Ansichten halten mehrere Desktops bereit: einen für die Arbeit mit Kalender und Mail, einen für den Abend mit Musik und Wetter, einen für den Fokus mit nichts als einem Timer. Wechsle mit einem Klick, und gib jedem Bildschirm seine eigene.",
@@ -47,7 +47,7 @@
     "In 40 Sprachen. Wetterdaten von Open-Meteo.com."
   ],
   "features": [
-    "108 Widgets, direkt auf deinem Hintergrundbild und hinter deinen Fenstern",
+    "126 Widgets, direkt auf deinem Hintergrundbild und hinter deinen Fenstern",
     "Uhr, Wecker, Timer, Countdown und Pomodoro",
     "Wetter jetzt und für die Woche, Regen, Luftqualität, Sonne und Mond",
     "Kalender, nächste Besprechung, Mail, Aufgaben, Kontakte und Notizen",
@@ -56,10 +56,9 @@
     "Ordner, Verknüpfungen, deine neuesten Dateien und der freie Platz auf jedem Laufwerk",
     "Musik, Lautstärke, Helligkeit, WLAN, Bluetooth und weitere Schnelleinstellungen",
     "Aktien, Wechselkurse, Newsfeeds, Bildschirmzeit und Gewohnheiten",
-    "Kleine Widgets verbinden sich zu eigenen Panels; als Gruppe gesperrt",
-    "Über 30 fertige Gruppen: für deinen Tag, deinen PC, das Wetter",
+    "Kleine Widgets verbinden sich zu eigenen Panels; mehrere bewegen sich wie eines",
     "Mehrere Stile pro Widget: Digital-, Analog-, Klapp- und Wortuhr",
-    "Ziehen, Grösse ändern, am Raster einrasten; eine ganze Gruppe auf einer Seite einstellen",
+    "Ziehen, Grösse ändern, am Raster einrasten; mehrere Widgets auf einmal einstellen",
     "Zeig auf einen Tag, eine App oder einen Moment: jedes Widget hebt es hervor",
     "Vorlagen und eigene Farben, Transparenz, Rahmen und Schriften",
     "Ansichten: ein Desktop für Arbeit, Abend und Fokus, einer pro Bildschirm",
@@ -145,7 +144,7 @@
     {
       "shot": "widgets",
       "label": "Widgets",
-      "headline": "Über 100 Widgets.",
+      "headline": "Über 120 Widgets.",
       "sub": "Musik, Aktien, Gewohnheiten, Bildschirmzeit, Notizen, Feeds und Schnelleinstellungen. Jedes davon ist in der Gratisversion.",
       "caption": "Eine Wand aus Themias Widgets: Bildschirmzeit, Ton, Wiedergabe, Luftqualität, Gewohnheiten, Laufwerke, Kontakte, Aktien, Wechselkurse, ein Countdown, Notizen und mehr."
     },
