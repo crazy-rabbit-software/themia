@@ -134,6 +134,7 @@ internal sealed partial class WidgetGalleryView
         _editOn = !_editOn;
         if (_editOn)
         {
+            EndReviewing();
             if (Searching)
             {
                 Search(string.Empty);

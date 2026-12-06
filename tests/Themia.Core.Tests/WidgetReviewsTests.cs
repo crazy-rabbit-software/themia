@@ -91,6 +91,60 @@ public sealed class WidgetReviewsTests
     }
 
     [Fact]
+    public void S17246_the_table_groups_every_widget_by_verdict_open_ones_first_by_priority_then_name()
+    {
+        var book = new WidgetReviewBook();
+        book = WidgetReviews.Set(book, new WidgetReview { Kind = "clock", Verdict = ReviewVerdict.Good }, Now);
+        book = WidgetReviews.Set(book, new WidgetReview { Kind = "notes", Verdict = ReviewVerdict.NeedsWork }, Now);
+        book = WidgetReviews.Set(book, new WidgetReview { Kind = "cpu", Priority = ReviewPriority.High }, Now);
+        book = WidgetReviews.Set(book, new WidgetReview { Kind = "gone", Name = "Gone", Verdict = ReviewVerdict.Rethink }, Now);
+        book = book with
+        {
+            Widgets = new SortedDictionary<string, WidgetReview>(book.Widgets.ToDictionary(), StringComparer.Ordinal)
+            {
+                ["todo"] = new() { Kind = "todo", Verdict = ReviewVerdict.NeedsWork, Handled = "2026-12-06: done" },
+            },
+        };
+
+        ReviewEntry[] widgets =
+        [
+            new("clock", "Clock", "Time"), new("notes", "Notes", "Notes"), new("todo", "Tasks", "Notes"),
+            new("ram", "Memory", "System"), new("cpu", "Processor", "System"), new("clock", "Clock again", "More"),
+        ];
+        var table = WidgetReviews.Table(book, widgets);
+
+        Assert.Equal([ReviewVerdict.Unreviewed, ReviewVerdict.Rethink, ReviewVerdict.NeedsWork, ReviewVerdict.Good], table.Select(g => g.Verdict));
+        Assert.Equal(["cpu", "ram"], table[0].Rows.Select(r => r.Entry.Kind));
+        Assert.Equal("Gone", Assert.Single(table[1].Rows).Entry.Name);
+        Assert.Null(table[1].Rows[0].Entry.Tab);
+        Assert.Equal(["notes", "todo"], table[2].Rows.Select(r => r.Entry.Kind));
+        Assert.Equal("Clock", Assert.Single(table[3].Rows).Entry.Name);
+
+        Assert.Equal("ram", WidgetReviews.NextUnreviewed(table, "cpu"));
+        Assert.Equal("cpu", WidgetReviews.NextUnreviewed(table, "ram"));
+        Assert.Equal("cpu", WidgetReviews.NextUnreviewed(table, "clock"));
+        Assert.Null(WidgetReviews.NextUnreviewed(WidgetReviews.Table(book, [new("cpu", "Processor", "System")]), "cpu"));
+    }
+
+    [Fact]
+    public void S17247_a_style_s_verdict_set_from_the_table_adds_or_changes_its_item_and_the_summary_counts_it()
+    {
+        IReadOnlyList<ReviewItem> styles = [new() { Key = "flip", Text = "Flip", Verdict = ReviewItemVerdict.Refine, Note = "slower" }];
+
+        var removed = WidgetReviews.WithItem(styles, "word", "Word", i => i with { Verdict = ReviewItemVerdict.Remove });
+        Assert.Equal(["flip", "word"], removed.Select(i => i.Key));
+        Assert.Equal("Word", removed[1].Text);
+
+        var kept = WidgetReviews.WithItem(removed, "flip", "Flip", i => i with { Verdict = ReviewItemVerdict.Keep });
+        Assert.Equal("slower", WidgetReviews.ItemOf(kept, "flip")!.Note);
+        Assert.Null(WidgetReviews.ItemOf(kept, "analog"));
+
+        var review = new WidgetReview { Kind = "clock", Tags = [ReviewTag.TextTooBig], Comment = "too\nbusy", Styles = kept, AddSettings = ["24h"] };
+        Assert.Equal("Text too big · “too busy” · 1 change · 1 addition", WidgetReviews.Summary(review));
+        Assert.Equal(string.Empty, WidgetReviews.Summary(new WidgetReview { Kind = "clock" }));
+    }
+
+    [Fact]
     public void S17242_the_settings_listed_are_the_lines_that_set_something_a_submenu_s_under_its_name()
     {
         SettingsLine[] lines =

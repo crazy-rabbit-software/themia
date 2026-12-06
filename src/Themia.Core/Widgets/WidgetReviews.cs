@@ -122,6 +122,15 @@ public sealed record WidgetReview
         && string.IsNullOrWhiteSpace(Comment) && Styles.Count == 0 && AddStyles.Count == 0 && Settings.Count == 0 && AddSettings.Count == 0;
 }
 
+/// <summary>[S-17246] A widget the review table lists: its kind, its English name, the gallery tab it stands on (null: none).</summary>
+public sealed record ReviewEntry(string Kind, string Name, string? Tab);
+
+/// <summary>[S-17246] A row of the review table: the widget and its notes (an empty review where it has none).</summary>
+public sealed record ReviewRow(ReviewEntry Entry, WidgetReview Review);
+
+/// <summary>[S-17246] One group of the review table: every widget of one verdict.</summary>
+public sealed record ReviewGroup(ReviewVerdict Verdict, IReadOnlyList<ReviewRow> Rows);
+
 /// <summary>[S-17240] The review file: every widget reviewed, by kind.</summary>
 public sealed record WidgetReviewBook
 {
@@ -359,7 +368,7 @@ public static class WidgetReviews
         text.Append(string.Join(", ", Enum.GetValues<ReviewVerdict>().Where(counts.ContainsKey).Select(v => $"{Words(v)}: {counts[v]}"))).Append('\n');
         var order = book.Widgets.Values
             .OrderBy(r => r.Handled is null ? 0 : 1)
-            .ThenBy(r => r.Priority switch { ReviewPriority.High => 0, ReviewPriority.Normal => 1, _ => 2 })
+            .ThenBy(r => Rank(r.Priority))
             .ThenBy(r => r.Verdict switch { ReviewVerdict.Rethink => 0, ReviewVerdict.NeedsWork => 1, ReviewVerdict.Polish => 2, ReviewVerdict.Unreviewed => 3, _ => 4 })
             .ThenBy(r => r.Name ?? r.Kind, StringComparer.OrdinalIgnoreCase);
         foreach (var r in order)
@@ -404,6 +413,117 @@ public static class WidgetReviews
     }
 
     private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    private static int Rank(ReviewPriority priority) => priority switch { ReviewPriority.High => 0, ReviewPriority.Normal => 1, _ => 2 };
+
+    /// <summary>[S-17246] The table's groups, in its order: what is still to review first, then what needs the most.</summary>
+    public static IReadOnlyList<ReviewVerdict> TableOrder { get; } =
+        [ReviewVerdict.Unreviewed, ReviewVerdict.Rethink, ReviewVerdict.NeedsWork, ReviewVerdict.Polish, ReviewVerdict.Good];
+
+    /// <summary>
+    /// [S-17246] The review table (owner, 2026-12-06: "a full blown table with all the widgets and their review status ... grouped
+    /// by review status"): every widget of <paramref name="widgets"/> (a kind once, its first entry) and every kind the book holds
+    /// besides (its notes never hidden), each with its notes, grouped by verdict in <see cref="TableOrder"/>, an empty group left
+    /// out; in a group the ones not handled first, then by priority (High first), then by name.
+    /// </summary>
+    public static IReadOnlyList<ReviewGroup> Table(WidgetReviewBook book, IEnumerable<ReviewEntry> widgets)
+    {
+        ArgumentNullException.ThrowIfNull(book);
+        ArgumentNullException.ThrowIfNull(widgets);
+        var entries = widgets.DistinctBy(e => e.Kind, StringComparer.Ordinal).ToList();
+        var known = entries.Select(e => e.Kind).ToHashSet(StringComparer.Ordinal);
+        entries.AddRange(book.Widgets.Values.Where(r => !known.Contains(r.Kind)).Select(r => new ReviewEntry(r.Kind, r.Name ?? r.Kind, null)));
+        var rows = entries.Select(e => new ReviewRow(e, book.Widgets.TryGetValue(e.Kind, out var review) ? review : new WidgetReview { Kind = e.Kind })).ToList();
+        return
+        [
+            .. TableOrder
+                .Select(v => new ReviewGroup(v, [.. rows.Where(r => r.Review.Verdict == v)
+                    .OrderBy(r => r.Review.Handled is null ? 0 : 1)
+                    .ThenBy(r => Rank(r.Review.Priority))
+                    .ThenBy(r => r.Entry.Name, StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(r => r.Entry.Kind, StringComparer.Ordinal)]))
+                .Where(g => g.Rows.Count > 0),
+        ];
+    }
+
+    /// <summary>[S-17246] The widget after <paramref name="current"/> in the table's Not reviewed group (from its top after the last); null when none other is left.</summary>
+    public static string? NextUnreviewed(IReadOnlyList<ReviewGroup> table, string? current)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        var open = table.FirstOrDefault(g => g.Verdict == ReviewVerdict.Unreviewed)?.Rows.Select(r => r.Entry.Kind).ToList() ?? [];
+        var at = current is null ? -1 : open.IndexOf(current);
+        for (var step = 1; step <= open.Count; step++)
+        {
+            var kind = open[(at + step + open.Count) % open.Count];
+            if (!string.Equals(kind, current, StringComparison.Ordinal))
+            {
+                return kind;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>[S-17247] The style or setting <paramref name="key"/> of <paramref name="items"/>; null where it is kept with no note (not stored).</summary>
+    public static ReviewItem? ItemOf(IReadOnlyList<ReviewItem> items, string key)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        return items.FirstOrDefault(i => string.Equals(i.Key, key, StringComparison.Ordinal));
+    }
+
+    /// <summary>[S-17247] <paramref name="items"/> with <paramref name="key"/>'s item changed (added, named <paramref name="text"/>, where it had none).</summary>
+    public static IReadOnlyList<ReviewItem> WithItem(IReadOnlyList<ReviewItem> items, string key, string? text, Func<ReviewItem, ReviewItem> change)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(change);
+        var list = items.ToList();
+        var at = list.FindIndex(i => string.Equals(i.Key, key, StringComparison.Ordinal));
+        var item = change(at >= 0 ? list[at] : new ReviewItem { Key = key, Text = text });
+        if (at >= 0)
+        {
+            list[at] = item;
+        }
+        else
+        {
+            list.Add(item);
+        }
+
+        return list;
+    }
+
+    /// <summary>
+    /// [S-17246] A widget's notes in one line for the table: its ready-made comments, its comment, then how many of its styles and
+    /// settings change and how many are asked for; empty where it says none of that.
+    /// </summary>
+    public static string Summary(WidgetReview review)
+    {
+        ArgumentNullException.ThrowIfNull(review);
+        var parts = new List<string>();
+        if (review.Tags.Count > 0)
+        {
+            parts.Add(string.Join(", ", review.Tags.Select(Words)));
+        }
+
+        if (Blank(review.Comment) is { } comment)
+        {
+            parts.Add("“" + comment.ReplaceLineEndings(" ") + "”");
+        }
+
+        static string Count(int n, string one) => n == 1 ? $"1 {one}" : $"{n} {one}s";
+        var changed = review.Styles.Count(i => i.Verdict != ReviewItemVerdict.Keep) + review.Settings.Count(i => i.Verdict != ReviewItemVerdict.Keep);
+        if (changed > 0)
+        {
+            parts.Add(Count(changed, "change"));
+        }
+
+        var asked = review.AddStyles.Count + review.AddSettings.Count;
+        if (asked > 0)
+        {
+            parts.Add(Count(asked, "addition"));
+        }
+
+        return string.Join(" · ", parts);
+    }
 
     /// <summary>
     /// [S-17242] A widget's settings as the review lists them: every line that sets or does something, by its key and words, a

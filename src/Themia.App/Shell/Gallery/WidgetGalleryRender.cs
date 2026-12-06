@@ -44,7 +44,7 @@ internal static class WidgetGalleryRender
         --edit: the owner's editor on --category's tab (Time), then a widget picked in it (-edit, -edit-picked) [S-16745], its
         second widget of the first column dragged up mid-move (-edit-drag) and let go touching the first, the tab then shown
         with that group picked (-group) [S-17221] [S-17223]
-        --review: the owner's review on the tab, one widget marked, then the first one's notes open (-review-on, -review) [S-17245]
+        --review: the owner's review table (a few notes stored), its first row picked, then Clock's Analog style row: its preview and notes (-review-on, -review) [S-17245]
         """,
         run => DrawAsync(run, run.PathArg(0), run.App.RequestedTheme != ApplicationTheme.Light, Category(run), Displays(run)));
 
@@ -173,22 +173,29 @@ internal static class WidgetGalleryRender
                 await RenderHarness.SaveAsync(surface.DebugRoot, Path.Combine(outDir, file), "gallery").ConfigureAwait(true);
             }
 
-            // [S-17245] --review: the review on the tab (its file the render's own), one widget's notes stored before (its mark),
-            // the first widget clicked: its notes in the panel.
+            // [S-17245] --review: the review's table (its file the render's own, a few notes stored before), its first row picked;
+            // then a widget's style row picked: its preview in that style and its notes.
             if (run.Has("--review"))
             {
                 var folder = Path.Combine(outDir, "review");
                 WidgetGalleryView.ReviewFolderForRender = folder;
                 gallery.ShowCategory(category ?? AddFolderId.Time);
-                var widgets = gallery.Screen.Widgets;
-                if (widgets.Count > 1)
+                var book = new WidgetReviewBook();
+                book = WidgetReviews.Set(book, new WidgetReview
                 {
-                    WidgetReviews.Save(folder, WidgetReviews.Set(new WidgetReviewBook(), new WidgetReview { Kind = widgets[1].Kind.Value, Verdict = ReviewVerdict.NeedsWork }, DateTimeOffset.Now));
-                }
+                    Kind = "clock",
+                    Verdict = ReviewVerdict.Polish,
+                    Priority = ReviewPriority.High,
+                    Tags = [ReviewTag.ImproveSpacing],
+                    Styles = [new() { Key = "flip", Text = "Flip", Verdict = ReviewItemVerdict.Refine, Note = "slower flips" }, new() { Key = "word", Text = "Word", Verdict = ReviewItemVerdict.Remove }],
+                }, DateTimeOffset.Now);
+                book = WidgetReviews.Set(book, new WidgetReview { Kind = "date", Verdict = ReviewVerdict.Good }, DateTimeOffset.Now);
+                book = WidgetReviews.Set(book, new WidgetReview { Kind = "cpu", Verdict = ReviewVerdict.NeedsWork, Comment = "the graph is too faint" }, DateTimeOffset.Now);
+                WidgetReviews.Save(folder, book);
 
                 gallery.ToggleReviewing();
                 await Shot("review-on").ConfigureAwait(true);
-                gallery.ReviewForCheck(widgets[0].Id);
+                gallery.ReviewForCheck("clock", "analog");
                 await Shot("review").ConfigureAwait(true);
                 return;
             }

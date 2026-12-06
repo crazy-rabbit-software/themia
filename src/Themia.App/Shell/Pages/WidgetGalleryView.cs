@@ -631,6 +631,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _scroll = 0;
         _scrollX = 0;
         LeaveUnplaced();
+#if DEBUG
+        EndReviewing();
+#endif
         Present(_base, Lay(_base));
     }
 
@@ -660,6 +663,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             return;
         }
 
+#if DEBUG
+        EndReviewing();
+#endif
         if (_unplaced is null)
         {
             Settle();
@@ -800,6 +806,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _scroll = 0;
         _scrollX = 0;
         LeaveUnplaced();
+#if DEBUG
+        EndReviewing();
+#endif
         Present(_base, Lay(_base));
     }
 
@@ -1504,6 +1513,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         _cards.Clear();
+#if DEBUG
+        DropReviewCard();
+#endif
         LeaveUnplaced();
         _samples.Dispose();
         _ticker.Dispose();
@@ -1878,7 +1890,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
 #if DEBUG
         PlacePickGrip();
-        ReviewFollowPick();
 #endif
     }
 
