@@ -8806,6 +8806,19 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
 - **[S-2124]** **No card, no glass** (found live 2026-11-15): a card whose own fill is Transparent (a desktop icon,
   a widget set to no background) wears none of the glass's layers (`LiquidGlass.Wears`): no glow, lens, rim or
   lift; it stays bare as in every other style. Test `LiquidGlassTests.S2124_`.
+- **[S-17251]** **Two appearances, Card and Transparent** (owner, 2026-12-06: *"also add different appearances, one should be
+  as we have it at the moment, the card one, and then there should be a new one, transparent one."*): the styles list
+  **Transparent** right after Themia's card: no card fill and no item fill (both Transparent), no border, the system's theme
+  and accent, radius 8, no blur. It is a style like the others (`DesignPresets`), one write, Custom once anything is changed.
+  Test `DesignEngineTests.S17251_`.
+- **[S-17250]** **A transparent card gives no side padding** (owner, same day: *"with the transparent one there should also be
+  no padding in between the items and the border. so that the text aligns with the border basically."*): a card that draws
+  nothing (its effective background Transparent and no picture, `WidgetCard.DrawsSurface` false, the style's or the widget's
+  own) takes back the inset its view keeps at its sides (negative side margins, the card clipping what stands past its edge),
+  so the content's words and an item's lead stand on the card's left and right edges; the top and foot stay as on a card
+  (the lists already stand on the top edge and run to the foot, `ListEdge`, `ItemSize`). A view whose fills reach every edge
+  (`IWidgetCorners`) keeps its box. Sizing is unchanged: the content gets the inset's room. `CardContent.Margins`,
+  `DesignEngineTests.S17250_`.
 - **[S-2123]** **Liquid glass**, Apple's as iOS 26 and macOS 26 ship it (the regular variant, for widgets; HIG
   "Materials > Liquid Glass", WWDC25 "Meet Liquid Glass"), a material (`DesignState.Material`, `CardMaterial`;
   Appearance > Cards > Material, and the style of that name: the system's theme, frosted, no border, radius 24, gap

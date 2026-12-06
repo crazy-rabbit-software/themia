@@ -23,6 +23,7 @@ public enum DesignPresetId
     Ember = 11,
     Blueprint = 12,
     Moss = 13,
+    Transparent = 14,
 }
 
 /// <summary>
@@ -88,6 +89,13 @@ public static class DesignPresets
     public static IReadOnlyList<DesignPreset> All { get; } =
     [
         new(DesignPresetId.Default, Str.Settings_Style_Preset_Name_Themia, ValuesOf(new DesignState())),
+
+        // [S-17251] Transparent (owner, 2026-12-06: "add different appearances, one should be as we have it at the moment, the
+        // card one, and then there should be a new one, transparent one"): no card and no item fills, no border, the system's
+        // theme and accent; its cards give no inset ([S-17250]).
+        new(DesignPresetId.Transparent, Str.Settings_Style_Preset_Name_Transparent, new(
+            AppTheme.System, "", DesignLook.SystemFont, FillChoice.Transparent(),
+            WidgetBorderStyle.None, 1, "", 1, 8, BlurBehind: false, Items: FillChoice.Transparent())),
 
         // [S-2122] Graphite, Karpo's calm neutral grey, its dark design: #27292D cards, a periwinkle accent, no outline.
         new(DesignPresetId.Graphite, Str.Settings_Style_Preset_Name_Graphite, new(

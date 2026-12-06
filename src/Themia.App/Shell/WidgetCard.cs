@@ -467,7 +467,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var edge = _view as IWidgetTopEdge;
         var under = edge is { OwnsTopEdge: true, SetupOver: true } ? 0 : SetupBand;
         SetupUnder = under;
-        _view.Margin = _view.Margin with { Top = CardContent.TopInset(edge?.OwnsTopEdge == true) + under };
+        // [S-17250] A transparent card takes back the view's side inset: the content's words stand on its edges.
+        _bare = !DrawsSurface;
+        var (left, top, right, bottom) = CardContent.Margins(edge?.OwnsTopEdge == true, _view is IWidgetCorners, _bare);
+        _view.Margin = new Thickness(left, top + under, right, bottom);
 
         // [S-1862] The Set up and waiting rows never own the edge.
         if (_setup is not null)
@@ -480,6 +483,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             _waiting.Margin = OverlayTop;
         }
     }
+
+    /// <summary>[S-17250] Whether the card drew nothing when its edges were last laid (its view then has no inset).</summary>
+    private bool _bare;
 
     /// <summary>[S-15814] The band the view stands under: the Set up line's, none where the line stands over a plot.</summary>
     internal double SetupUnder { get; private set; }
@@ -530,6 +536,11 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         BindBackdrop();
         var cardFill = CardFillNow();
         var fill = PaintedFillNow();
+        if (_bare == DrawsSurface)
+        {
+            ApplyEdges();
+        }
+
         ApplyFrost(fill);
 
         _fill.CornerRadius = inside;
