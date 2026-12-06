@@ -463,14 +463,40 @@ public sealed class DesignEngineTests
     {
         Assert.Equal(
             [
-                DesignPresetId.Default, DesignPresetId.Graphite, DesignPresetId.Daylight, DesignPresetId.Midnight, DesignPresetId.Contrast,
+                DesignPresetId.Default, DesignPresetId.Transparent, DesignPresetId.Graphite, DesignPresetId.Daylight, DesignPresetId.Midnight, DesignPresetId.Contrast,
                 DesignPresetId.Acrylic, DesignPresetId.Glacier, DesignPresetId.LiquidGlass,
                 DesignPresetId.Paper, DesignPresetId.Harbor, DesignPresetId.Bloom, DesignPresetId.Ember, DesignPresetId.Blueprint, DesignPresetId.Moss,
             ],
             DesignPresets.All.Select(p => p.Id));
         Assert.Equal(
-            ["Themia", "Graphite", "Daylight", "Midnight", "Contrast", "Acrylic", "Glacier", "Liquid glass", "Paper", "Harbor", "Bloom", "Ember", "Blueprint", "Moss"],
+            ["Themia", "Transparent", "Graphite", "Daylight", "Midnight", "Contrast", "Acrylic", "Glacier", "Liquid glass", "Paper", "Harbor", "Bloom", "Ember", "Blueprint", "Moss"],
             DesignPresets.All.Select(p => p.Label));
+    }
+
+    /// <summary>[S-17251] Transparent, beside Themia's card: no card, no item fills, no border; it reads as itself once applied.</summary>
+    [Fact]
+    public void S17251_the_transparent_style_draws_no_card_no_items_and_no_border()
+    {
+        var values = DesignPresets.Get(DesignPresetId.Transparent).Values;
+        Assert.Equal(FillKind.Transparent, values.Background.Kind);
+        Assert.Equal(FillKind.Transparent, values.Items!.Kind);
+        Assert.Equal(WidgetBorderStyle.None, values.BorderStyle);
+        Assert.False(DesignLook.Card(values.Background, dark: true, frosted: false).Painted);
+
+        var design = new DesignState();
+        DesignPresets.Apply(design, DesignPresetId.Transparent);
+        Assert.Equal(DesignPresetId.Transparent, DesignPresets.Match(design));
+    }
+
+    /// <summary>[S-17250] Every card gives its top inset; a transparent one takes back the view's side inset, unless its fills reach every edge.</summary>
+    [Fact]
+    public void S17250_a_transparent_card_takes_back_the_views_side_inset()
+    {
+        var inset = Themia.Sdk.Kit.FamilySpace.Inset;
+        Assert.Equal((0, inset, 0, 0), CardContent.Margins(ownsTopEdge: false, reachesEdges: false, bare: false));
+        Assert.Equal((0, 0, 0, 0), CardContent.Margins(ownsTopEdge: true, reachesEdges: false, bare: false));
+        Assert.Equal((-inset, inset, -inset, 0), CardContent.Margins(ownsTopEdge: false, reachesEdges: false, bare: true));
+        Assert.Equal((0, 0, 0, 0), CardContent.Margins(ownsTopEdge: true, reachesEdges: true, bare: true));
     }
 
     /// <summary>

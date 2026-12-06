@@ -279,6 +279,19 @@ public static class CardContent
     /// <summary>How far under the card's top edge its view starts.</summary>
     public static double TopInset(bool ownsTopEdge) => ownsTopEdge ? 0 : Themia.Sdk.Kit.FamilySpace.Inset;
 
+    /// <summary>
+    /// [S-17250] [S-17251] The view's margins in its card: the top inset as always (<see cref="TopInset"/>: the lists stand
+    /// over it on their own), and on a transparent card (no fill, no border, no picture, <paramref name="bare"/>) the inset the
+    /// view keeps at its sides taken back, so the content's words stand on the card's left and right edges (owner, 2026-12-06:
+    /// "with the transparent one there should also be no padding in between the items and the border. so that the text aligns
+    /// with the border basically"). A view whose fills already reach every edge (<paramref name="reachesEdges"/>) keeps its box.
+    /// </summary>
+    public static (double Left, double Top, double Right, double Bottom) Margins(bool ownsTopEdge, bool reachesEdges, bool bare)
+    {
+        var side = bare && !reachesEdges ? -Themia.Sdk.Kit.FamilySpace.Inset : 0;
+        return (side, TopInset(ownsTopEdge), side, 0);
+    }
+
     /// <summary>The view's box inside a card's <paramref name="cell"/>: the cell less its top inset.</summary>
     public static DipRect Box(DipRect cell, bool ownsTopEdge)
     {
