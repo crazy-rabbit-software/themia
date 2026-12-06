@@ -1,0 +1,7 @@
+{
+  "$englishOnly": ["character.label", "character.desc", "styles.character.mochi", "styles.character.bolt"],
+  "character.label": "Character",
+  "character.desc": "An animated character that plays with your mouse",
+  "styles.character.mochi": "Mochi",
+  "styles.character.bolt": "Bolt"
+}
