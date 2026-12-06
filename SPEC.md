@@ -3661,10 +3661,11 @@ option to say to remove a style or refine it. also in terms of the settings i ne
 be able to tell you to add another one ... mark widgets that need work in general ... implement this into the application when i
 am developing, it does not have to edit anything of the app itself, just writes the notes somewhere for you to read then."*).
 Owning files `src/Themia.Core/Widgets/WidgetReviews.cs` (the notes and their file), `Shell/Pages/WidgetGalleryView.Review.cs`
-(the panel, Debug only); tests `WidgetReviewsTests`.
+(the table, the preview and the notes panel, Debug only); tests `WidgetReviewsTests`.
 
 - **[S-17240]** **Review in the gallery, Debug only.** The gallery's head has Review beside Edit gallery (Debug builds alone):
-  on, a widget clicked opens its notes in a panel at the well's right, the head counts the widgets reviewed and each verdict.
+  on, the well holds the review (the table, the preview and the notes, [S-17246]..[S-17248]; no tab is chosen, a tab clicked,
+  a search, Edit gallery or Escape ends it), the head counts the widgets with a verdict and each verdict.
   The notes are one file in the repo the build was made from, `review/widgets.json` (git-ignored), written atomically on every
   change (a text box's when it is left) after reading it again; a file that is not a review is never written over (the panel
   says so). Nothing of the app reads it: Claude does. A widget's notes: its verdict (Not reviewed, Good, Polish, Needs work,
@@ -3677,11 +3678,27 @@ Owning files `src/Themia.Core/Widgets/WidgetReviews.cs` (the notes and their fil
   dropped (`WidgetReviews.Tidy`).
 - **[S-17243]** **Handled.** Claude sets a widget's `handled` (a date and what was done) when its notes are worked through; the
   panel says so, and any change of the owner's clears it. A review that says nothing is removed from the file.
-- **[S-17244]** **The list and the marks.** Beside the file, `review/widgets.md` lists the same notes to read: not handled first,
-  then High priority, then Rethink, Needs work, Polish; each card reviewed carries its verdict (a tick when handled) while
-  reviewing; Next not reviewed picks the tab's next widget without notes.
-- **[S-17245]** Debug: `--render gallery <outDir> --review` draws the review on (one widget marked) and the first widget's notes
-  open, the file written into `<outDir>/review`.
+- **[S-17244]** **The list.** Beside the file, `review/widgets.md` lists the same notes to read: not handled first, then High
+  priority, then Rethink, Needs work, Polish.
+- **[S-17245]** Debug: `--render gallery <outDir> --review` draws the review's table with a few notes stored (its first row
+  picked, `-review-on`), then Clock's Analog style row picked (its preview and notes, `-review`), the file written into
+  `<outDir>/review`.
+- **[S-17246]** **The table** (owner, 2026-12-06: *"for review i just want a full blown table with all the widgets and their
+  review status. the table should be grouped by review status"*): every widget the gallery's tabs show, once, and every kind the
+  file holds besides, in groups by verdict (Not reviewed, Rethink, Needs work, Polish, Good; an empty group left out, a group
+  folded by a click on its head), in a group the ones not handled first, then High priority first, then by name
+  (`WidgetReviews.Table`). A row: the widget's name, kind and tab (left out on a table under 880 DIPs), its verdict and
+  priority, each set from the row's own menu, its notes in one line (`WidgetReviews.Summary`) and whether Claude handled them.
+  A verdict changed moves the row to its group. Up and Down move the pick through the rows, Left and Right fold a widget's
+  styles; Next not reviewed picks the next row of Not reviewed (`WidgetReviews.NextUnreviewed`).
+- **[S-17247]** **Styles as rows** (*"the table should also show the different styles of a widget as subitems and i should be
+  able to do actions there as well"*): under each widget its styles (`WidgetStyles.For`), each Keep, Refine or Remove from the
+  row's menu, its note beside; a widget's styles fold away by its chevron. What a row sets is the notes' own item
+  (`WidgetReviews.WithItem`), the panel showing it.
+- **[S-17248]** **The preview** (*"when clicking one i should also see the preview of it"*): the row clicked shows its widget
+  over the well's wallpaper, on its sample, at its natural size on the display's grid (scaled down as one where the preview is
+  smaller), a style's row in that style; its notes in full under it (verdict, priority, ready-made comments, every style and
+  setting, what to add, the comment), scrolled to the style picked.
 
 Needs a live pass: the real drag with the mouse (the cards under the pointer from the press, the ghost on other displays and
 the release landing there, mixed DPI, a top or side taskbar), the wheel and the keys, a screen reader on the tabs, the
