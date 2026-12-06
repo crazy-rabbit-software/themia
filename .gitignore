@@ -36,3 +36,6 @@ __pycache__/
 store/out/
 # node store/wallpapers.mjs fetches these from the sources store/wallpapers.json lists.
 store/wallpapers/
+
+# The owner's widget review, written by the gallery's review panel (Debug builds), read by Claude [S-17240].
+/review/

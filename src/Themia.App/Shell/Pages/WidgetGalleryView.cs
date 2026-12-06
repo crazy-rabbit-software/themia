@@ -1292,6 +1292,11 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
 #if DEBUG
+        if (ReviewKey(key) is { } reviewed)
+        {
+            return reviewed;
+        }
+
         if (EditKey(key, ctrl) is { } edited)
         {
             return edited;
@@ -1873,6 +1878,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
 #if DEBUG
         PlacePickGrip();
+        ReviewFollowPick();
 #endif
     }
 
