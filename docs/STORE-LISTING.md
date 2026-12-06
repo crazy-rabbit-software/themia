@@ -80,32 +80,42 @@ language to that. Put it back in the description, the features, the accounts pag
 - **Content type:** Electronic software download.
 - After it is created, copy its Store ID into `StoreIds.ProAddOn` (see STORE.md, step 3).
 
-## Submission options: notes for certification
+## Certification notes
 
-Paste into **Notes for certification**:
+Partner Center asks for these in two places.
+
+**Submission options > Restricted capabilities** (why runFullTrust):
+
+> Themia is a full-trust Win32 desktop app (WinUI 3, Windows App SDK, Native AOT) that draws widgets
+> on the desktop itself. runFullTrust is required for: the transparent window kept at the desktop
+> layer behind other windows (one per display, clipped to its work area with SetWindowRgn); the
+> global hotkey (Ctrl+Alt+W) and the low-level mouse and keyboard hooks used only while the user
+> edits the layout; WASAPI audio meters and volume; and system readings (CPU, GPU, memory, disk,
+> network) through Win32 APIs. None of this is available to a sandboxed app. The app has no
+> background service, no driver and no elevation.
+
+**Supplemental info > Additional Testing Information** (notes for certification):
 
 > Themia is a full-trust Win32 desktop app (WinUI 3, Windows App SDK, Native AOT). It draws
-> widgets and the desktop's icons on a transparent window on the desktop layer behind other windows. It has
-> no main window and no tray icon. To see it after installing: start Themia from the Start menu.
-> The desktop shows a starter layout of widgets. Press Ctrl+Alt+W or double-click a widget to enter
-> edit mode, where widgets are added, moved and configured; a toolbar appears at the top of the
-> screen. The app's settings are the gear (⚙) menu on that toolbar; there is no separate settings
-> window. Starting Themia again from the Start menu while it runs enters edit mode with that menu
-> open.
+> widgets and the desktop's icons on a transparent window on the desktop layer, behind other
+> windows. It has no main window and no tray icon. It appears in the Start menu as "Themia". To see
+> it after installing: start Themia from the Start menu and look at the desktop (minimise other
+> windows); it shows a starter layout of widgets. Press Ctrl+Alt+W, or right-click a widget and
+> choose "Edit mode", to edit: a bar appears at the top of the screen with the settings pages
+> (General, Accounts, Display, Views, Appearance), Add widget and Done. There is no separate
+> settings window. Starting Themia again from the Start menu while it runs also enters edit mode.
 >
-> Restricted capability runFullTrust: required for the transparent window kept at
-> the desktop layer (one per display, clipped to its work area with SetWindowRgn), the global hotkey and the
-> low-level mouse and keyboard hooks used only while editing, WASAPI audio meters and volume, and
-> system readings (CPU, GPU, memory, disk, network) through Win32 APIs.
->
-> Other capabilities: radios and bluetooth for the Bluetooth widget (paired devices and battery);
-> location only while a weather widget has "Use my location" switched on (the position is rounded
-> to about 1 km and sent only to Open-Meteo); userNotificationListener for the Notifications widget,
-> after the user allows it.
+> Capabilities: runFullTrust for the desktop-layer window, the global hotkey, the input hooks used
+> only while editing, audio meters and system readings (see Submission options). radios and
+> bluetooth for the Bluetooth widget (paired devices and their battery). location only while a
+> weather widget has "Use my location" switched on (the position is rounded to about 1 km and sent
+> only to Open-Meteo). userNotificationListener for the Notifications widget, after the user allows
+> it.
 >
 > No account is needed to test. Account widgets (mail, calendar, tasks) are optional and sign in
-> with the tester's own Microsoft account. The free tier allows 20 widgets and 2 views;
-> the Pro add-on lifts the limits.
+> with the tester's own account. The free version allows 20 widgets and 2 views. The Themia Pro
+> add-on that lifts these limits is submitted after this first version, so it cannot be bought yet.
 
-These notes follow SPEC [S-65] (Ctrl+Alt+W) and [S-66] (a second start opens edit mode). Check
-them in the sideloaded package before pasting.
+Drop the last sentence once the add-on is published. These notes follow SPEC [S-65] (Ctrl+Alt+W
+and the Edit mode line; a double-click does not enter edit mode) and [S-66] (a second start opens
+edit mode). Check them in the sideloaded package before a submission.
