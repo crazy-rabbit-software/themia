@@ -12,7 +12,8 @@ const dir = join(store, "listing");
 const read = (file) => readFileSync(join(dir, file));
 const en = JSON.parse(read("en.json").toString("utf8"));
 const shape = (l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v]));
-const words = (list) => list.reduce((n, k) => n + k.trim().split(/\s+/).length, 0);
+// The Store counts a hyphenated word as its parts: Swahili's import failed at 22 with "eneo-kazi" twice.
+const words = (list) => list.reduce((n, k) => n + k.trim().split(/[\s-]+/).length, 0);
 
 for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
   test(file, () => {
