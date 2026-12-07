@@ -1,0 +1,223 @@
+{
+  "language": "yo-ng",
+  "title": "Themia",
+  "shortDescription": "Àwọn wíjẹ́ẹ̀tì tó ń gbé lórí ojú-iṣẹ́ Windows rẹ: aago, ojú ọjọ́, kàlẹ́ńdà, ímeèlì, iṣẹ́, ìwọ̀n ẹ̀rọ, fáìlì àti bẹ́ẹ̀ bẹ́ẹ̀ lọ, lórí àwòrán ẹ̀yìn àti lẹ́yìn àwọn fèrèsé. Ó ju wíjẹ́ẹ̀tì 120 lọ tó ń di pánẹ́ẹ̀lì tìrẹ. Bẹ̀rẹ̀ lọ́fẹ̀ẹ́, kò sí ìpolówó, kò sí àkáǹtì.",
+  "description": [
+    "Themia ń gbé àwọn wíjẹ́ẹ̀tì sórí ojú-iṣẹ́ gan-an: sórí àwòrán ẹ̀yìn rẹ, lẹ́yìn àwọn fèrèsé rẹ. Wọ́n máa ń wà nítòsí nígbà gbogbo, ìwòran kan péré, wọn kì í sì í dí ọ lọ́nà. Kò sí fèrèsé tí o máa ṣí, kò sí àmì nínú tray, ojú-iṣẹ́ rẹ nìkan pẹ̀lú ohun tí o fẹ́ rí lórí rẹ̀.",
+    "",
+    "ÀWỌN WÍJẸ́Ẹ̀TÌ KÉKERÉ FÚN OHUN GBOGBO",
+    "• Aago, aago ìjìdìde, aago ìkàsíwájú, ìkàsẹ̀yìn àti Pomodoro",
+    "• Ojú ọjọ́ báyìí àti fún ọ̀sẹ̀, òjò ní wákàtí tó ń bọ̀, dídára afẹ́fẹ́, oòrùn àti òṣùpá",
+    "• Kàlẹ́ńdà, olùṣètò ọ̀sẹ̀, ìpàdé tó kàn, ímeèlì, iṣẹ́, olùbásọ̀rọ̀ àti àkọsílẹ̀",
+    "• Ẹ̀rọ ìṣiṣẹ́, ìrántí, àwòrán, dísíkì, nẹ́tíwọ̀ọ̀kì, ping àti bátìrì, pẹ̀lú àwòrán-ìlà tààrà",
+    "• Fódà, ọ̀nà àbùjá, àwọn fáìlì rẹ tuntun, dráìfù àti Àpò àtúnlò",
+    "• Orin, ìwọ̀n ohùn, àdàpọ̀ ohùn, ìmọ́lẹ̀ àti ètò kíákíá bíi Wi-Fi, Bluetooth àti ìmọ́lẹ̀ alẹ́",
+    "• Ìpín ọjà, iye pàṣípààrọ̀ owó, ìròyìn, àkókò ojú-ìbòjú, ìṣesí àti bẹ́ẹ̀ bẹ́ẹ̀ lọ",
+    "",
+    "ỌJỌ́ RẸ LÓRÍ OJÚ-IṢẸ́ RẸ",
+    "Wo ìpàdé rẹ tó kàn kí o sì darapọ̀ pẹ̀lú títẹ̀ kan. Ka ímeèlì tuntun, sàmì sí iṣẹ́ tí o ti parí, kí o sì wo ọ̀sẹ̀ rẹ láìṣí áàpù kankan. Themia ń ṣiṣẹ́ pẹ̀lú àwọn àkáǹtì Microsoft (Outlook.com, Microsoft 365), iCloud, àkáǹtì ímeèlì IMAP èyíkéyìí, àti àwọn sáfà CalDAV àti CardDAV bíi Fastmail tàbí Nextcloud.",
+    "",
+    "WÍJẸ́Ẹ̀TÌ KÉKERÉ, PÁNẸ́Ẹ̀LÌ TÌRẸ",
+    "Wíjẹ́ẹ̀tì kọ̀ọ̀kan ń fi ohun kan hàn: ìwọ̀n kan, ìtàn rẹ̀, àkójọ kan, àsọtẹ́lẹ̀ kan. Gbé wọn sí ẹ̀gbẹ́ ara wọn, wọ́n á sì di pánẹ́ẹ̀lì kan, kí o lè kọ́ wíjẹ́ẹ̀tì tí o fẹ́ gẹ́lẹ́. Yan púpọ̀, wọ́n á sì gbéra, wọ́n á sì yí ìwọ̀n padà bí ẹyọ kan.",
+    "",
+    "WÍJẸ́Ẹ̀TÌ KAN, Ọ̀PỌ̀LỌPỌ̀ ÀṢÀ",
+    "Aago lè jẹ́ ti díjítà, ti ọwọ́, aago ìyípadà tàbí èyí tí a kọ ní ọ̀rọ̀. Àwọn ìwọ̀n máa ń wá ní nọ́mbà, ọ̀pá, òrùka àti ìwọ̀n-àyè, àsọtẹ́lẹ̀ sì ní ìlà tàbí ìtẹ̀. Yan àṣà náà lójú-ewé wíjẹ́ẹ̀tì fúnra rẹ̀.",
+    "",
+    "TỌ́KA SÍ Ọ̀KAN, RÍ I NÍBI GBOGBO",
+    "Tọ́ka sí ọjọ́ kan nínú kàlẹ́ńdà, àsọtẹ́lẹ̀ àti olùṣètò ọ̀sẹ̀ rẹ á sì tan ìmọ́lẹ̀ sí ọjọ́ kan náà. Tọ́ka sí àkókò kan lórí àwòrán-ìlà, gbogbo àwòrán-ìlà á sì sàmì sí i, nígbà tí àwọn ìwọ̀n ń fi àkókò yẹn hàn. Bákan náà ni fún áàpù, ènìyàn, fáìlì àti dráìfù.",
+    "",
+    "TÒ Ó BÍ O ṢE FẸ́",
+    "Tẹ Ctrl+Alt+W, tàbí tẹ ọ̀tún kí o yan \"Edit mode\", láti ṣàtúnṣe ojú-iṣẹ́ rẹ. Àkójọ wíjẹ́ẹ̀tì ń fi wíjẹ́ẹ̀tì kọ̀ọ̀kan hàn bí yóò ṣe rí. Fa nǹkan lọ síbi tí o fẹ́, kí o sì jẹ́ kí wọ́n lẹ̀ mọ́ grid. Àwọn àṣàyàn wíjẹ́ẹ̀tì ń ṣí láti ọ̀pá òkè; yan púpọ̀, a ó sì ṣètò ibì kan, àkáǹtì kan tàbí dráìfù kan lẹ́ẹ̀kan fún gbogbo wọn.",
+    "",
+    "ÌRÍSÍ FÚN ÀWÒRÁN Ẹ̀YÌN KỌ̀Ọ̀KAN",
+    "Bẹ̀rẹ̀ láti ìrísí tí a ti ṣètò bíi Ojúmọmọ, Ọ̀gànjọ́ tàbí Liquid glass, tàbí da tìrẹ pọ̀: àwọ̀, ìhàn-gbangba, ààlà, igun àti fọ́ǹtì. Wíjẹ́ẹ̀tì kọ̀ọ̀kan lè ní ẹ̀yìn tirẹ̀, Themia sì ń tẹ̀lé àkòrí ìmọ́lẹ̀ tàbí òkùnkùn Windows.",
+    "",
+    "OJÚ-IṢẸ́ FÚN APÁ KỌ̀Ọ̀KAN ỌJỌ́ RẸ",
+    "Àwọn ìwò ń pa ọ̀pọ̀ ojú-iṣẹ́ mọ́ ní sẹpẹ́: ọ̀kan fún iṣẹ́ pẹ̀lú kàlẹ́ńdà àti ímeèlì, ọ̀kan fún ìrọ̀lẹ́ pẹ̀lú orin àti ojú ọjọ́, ọ̀kan fún ìfọkànsí pẹ̀lú aago ìkàsẹ̀yìn nìkan. Yípadà pẹ̀lú títẹ̀ kan, kí o sì fún ojú-ìbòjú kọ̀ọ̀kan ní tirẹ̀.",
+    "",
+    "ÀṢÍRÍ LÁTI ÌPILẸ̀",
+    "Themia kò ní ìpolówó, kò ń tọpinpin rẹ, kò ń gba ìṣirò lílò, kò sì ní àkáǹtì tirẹ̀. Ímeèlì, kàlẹ́ńdà àti iṣẹ́ ń so pọ̀ tààrà láti PC rẹ sí olùpèsè rẹ; kò sí nǹkan tó ń gba ọ̀dọ̀ wa kọjá. Windows ń pa àwọn ìwọlé rẹ mọ́ ní àṣírí fún olùlò Windows rẹ nìkan.",
+    "",
+    "Ó FÚYẸ́ LÓRÍ PC RẸ",
+    "A kọ́ ọ ní tààrà fún Windows 11, a sì ti ṣàkójọ rẹ̀ ṣáájú, nítorí náà Themia ń bẹ̀rẹ̀ kíákíá, ń lo ìrántí díẹ̀, kò sì ń ṣiṣẹ́ nígbà tí kò sí ohun tó yí padà.",
+    "",
+    "BẸ̀RẸ̀ LỌ́FẸ̀Ẹ́",
+    "Gbogbo wíjẹ́ẹ̀tì àti gbogbo ètò wà nínú ẹ̀yà ọ̀fẹ́, pẹ̀lú wíjẹ́ẹ̀tì tó tó 20 àti ìwò 2. Themia Pro, ìrà kan ṣoṣo nínú Themia nípasẹ̀ Microsoft Store, ń mú àwọn ààlà méjèèjì kúrò títí láé. Kò sí sísan oṣooṣù.",
+    "",
+    "Ní èdè 40. Dátà ojú ọjọ́ láti Open-Meteo.com."
+  ],
+  "features": [
+    "Ó ju wíjẹ́ẹ̀tì 120 lọ, tààrà lórí àwòrán ẹ̀yìn rẹ àti lẹ́yìn àwọn fèrèsé",
+    "Aago, aago ìjìdìde, aago ìkàsẹ̀yìn àti Pomodoro",
+    "Ojú ọjọ́ báyìí àti fún ọ̀sẹ̀, òjò, dídára afẹ́fẹ́, oòrùn àti òṣùpá",
+    "Kàlẹ́ńdà, ìpàdé tó kàn, ímeèlì, iṣẹ́, olùbásọ̀rọ̀ àti àkọsílẹ̀",
+    "Darapọ̀ mọ́ ìpàdé rẹ tó kàn pẹ̀lú títẹ̀ kan",
+    "Àwòrán-ìlà tààrà fún ẹ̀rọ ìṣiṣẹ́, ìrántí, àwòrán, dísíkì, nẹ́tíwọ̀ọ̀kì àti bátìrì",
+    "Fódà, ọ̀nà àbùjá, àwọn fáìlì rẹ tuntun àti àyè ọ̀fẹ́ lórí dráìfù kọ̀ọ̀kan",
+    "Orin, ìwọ̀n ohùn, ìmọ́lẹ̀, Wi-Fi, Bluetooth àti ètò kíákíá mìíràn",
+    "Ìpín ọjà, iye pàṣípààrọ̀ owó, ìròyìn, àkókò ojú-ìbòjú àti ìṣesí",
+    "Wíjẹ́ẹ̀tì kékeré di pánẹ́ẹ̀lì tìrẹ; púpọ̀ ń gbéra bí ẹyọ kan",
+    "Ọ̀pọ̀ àṣà fún wíjẹ́ẹ̀tì kọ̀ọ̀kan: aago díjítà, ti ọwọ́, ìyípadà àti ti ọ̀rọ̀",
+    "Fà á, yí ìwọ̀n padà, kí o lẹ̀ ẹ́ mọ́ grid; ṣètò ọ̀pọ̀ wíjẹ́ẹ̀tì lẹ́ẹ̀kan",
+    "Tọ́ka sí ọjọ́, áàpù tàbí àkókò: gbogbo wíjẹ́ẹ̀tì á tàn án",
+    "Ìrísí tí a ti ṣètò àti àwọ̀, ìhàn-gbangba, ààlà àti fọ́ǹtì tìrẹ",
+    "Àwọn ìwò: ojú-iṣẹ́ fún iṣẹ́, ìrọ̀lẹ́ àti ìfọkànsí, ọ̀kan fún ojú-ìbòjú kọ̀ọ̀kan",
+    "Ó ń ṣiṣẹ́ pẹ̀lú àkáǹtì Microsoft, iCloud, IMAP, CalDAV àti CardDAV",
+    "Dátà rẹ wà lórí PC rẹ; kò sí ìpolówó, kò sí ìtọpinpin, kò sí àkáǹtì",
+    "Ó yára, ó sì fúyẹ́: a kọ́ ọ ní tààrà, a ṣàkójọ rẹ̀ ṣáájú",
+    "Ní èdè 40"
+  ],
+  "keywords": [
+    "desktop widgets",
+    "widgets",
+    "clock widget",
+    "weather widget",
+    "calendar widget",
+    "system monitor",
+    "wíjẹ́ẹ̀tì ojú-iṣẹ́"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64-bit (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Wíjẹ́ẹ̀tì tó ń gbé lórí ojú-iṣẹ́ rẹ.",
+      "sub": "Lórí àwòrán ẹ̀yìn rẹ, lẹ́yìn àwọn fèrèsé, lókè taskbar. Nítòsí nígbà gbogbo, kì í dí ọ lọ́nà.",
+      "caption": "Ojú-iṣẹ́ Windows pẹ̀lú wíjẹ́ẹ̀tì Themia: aago, ìpàdé tó kàn, iṣẹ́ àti orin ní ẹ̀gbẹ́ kan, ojú ọjọ́ àti ìpín ọjà ní ẹ̀gbẹ́ kejì, lókè taskbar."
+    },
+    {
+      "shot": "day",
+      "label": "Ọjọ́ rẹ",
+      "headline": "Ọjọ́ rẹ, kí o tó ṣí ohunkóhun.",
+      "sub": "Ìpàdé rẹ tó kàn, ọ̀sẹ̀ rẹ, ímeèlì tuntun àti iṣẹ́ rẹ, tààrà lórí ojú-iṣẹ́.",
+      "caption": "Ojú-iṣẹ́ pẹ̀lú ìpàdé tó kàn àti bọ́tìnì Darapọ̀, ohun tó tẹ̀lé e, iṣẹ́, kàlẹ́ńdà oṣù, olùṣètò ọ̀sẹ̀ àti àpò-ìwọlé.",
+      "callouts": [
+        "Darapọ̀ ní títẹ̀ kan",
+        "Ọ̀sẹ̀ rẹ",
+        "Ímeèlì tuntun"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Àkáǹtì",
+      "headline": "Kàlẹ́ńdà, ímeèlì àti iṣẹ́ rẹ.",
+      "sub": "Tààrà láti PC rẹ sí àwọn àkáǹtì rẹ. Kò sí nǹkan tó ń gba ọ̀dọ̀ wa kọjá.",
+      "caption": "Àwọn àkáǹtì tí Themia ń so pọ̀ mọ́: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV àti CardDAV.",
+      "callouts": [
+        "Kàlẹ́ńdà",
+        "Ímeèlì",
+        "Iṣẹ́",
+        "Olùbásọ̀rọ̀"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "PC rẹ",
+      "headline": "PC rẹ ní ìwòran kan.",
+      "sub": "Ẹ̀rọ ìṣiṣẹ́, ìrántí, àwòrán, nẹ́tíwọ̀ọ̀kì àti bátìrì pẹ̀lú àwòrán-ìlà tààrà. Kò nílò Task Manager.",
+      "caption": "Ojú-iṣẹ́ pẹ̀lú wíjẹ́ẹ̀tì ẹ̀rọ ní ẹ̀gbẹ́ kan: ẹ̀rọ ìṣiṣẹ́, ìrántí, àwòrán, nẹ́tíwọ̀ọ̀kì, ping, bátìrì, dráìfù kan àti àwọn ètò tó ń lò ó jù.",
+      "callouts": [
+        "Àwòrán-ìlà tààrà",
+        "Ohun tó ń lo PC rẹ",
+        "Nẹ́tíwọ̀ọ̀kì, òkè-ìsàlẹ̀"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Ojú ọjọ́ àti àkókò",
+      "headline": "Ojú ọjọ́ àti àkókò, wọ́n wà níbẹ̀.",
+      "sub": "Àsọtẹ́lẹ̀, òjò ní wákàtí tó ń bọ̀, oòrùn àti òṣùpá, aago àti aago ìjìdìde.",
+      "caption": "Ojú-iṣẹ́ pẹ̀lú ojú ọjọ́ báyìí àti fún ọ̀sẹ̀, òjò ní wákàtí tó ń bọ̀, ipa ọ̀nà oòrùn, dídára afẹ́fẹ́, òṣùpá, aago ńlá àti aago ìjìdìde.",
+      "callouts": [
+        "Oòrùn, òṣùpá, afẹ́fẹ́",
+        "Òjò wákàtí tó ń bọ̀",
+        "Aago àti ìkàsẹ̀yìn"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Wíjẹ́ẹ̀tì",
+      "headline": "Ó ju wíjẹ́ẹ̀tì 120 lọ.",
+      "sub": "Orin, ìpín ọjà, ìṣesí, àkókò ojú-ìbòjú, àkọsílẹ̀, ìròyìn àti ètò kíákíá. Gbogbo wọn wà nínú ẹ̀yà ọ̀fẹ́.",
+      "caption": "Ògiri wíjẹ́ẹ̀tì Themia: àkókò ojú-ìbòjú, ohùn, orin tó ń dún, dídára afẹ́fẹ́, ìṣesí, dráìfù, olùbásọ̀rọ̀, ìpín ọjà, ìkàsẹ̀yìn, àkọsílẹ̀ àti púpọ̀ sí i."
+    },
+    {
+      "shot": "amount",
+      "label": "Tìrẹ",
+      "headline": "Láti aago kan dé dashboard kíkún.",
+      "sub": "Fi díẹ̀ tàbí púpọ̀ sórí ojú-iṣẹ́ rẹ bí o ṣe fẹ́, níbi tí o fẹ́.",
+      "caption": "Ojú-iṣẹ́ méjì pẹ̀lú àwòrán ẹ̀yìn kan náà: ọ̀kan pẹ̀lú aago nìkan, èkejì kún fún wíjẹ́ẹ̀tì.",
+      "callouts": [
+        "Aago kan",
+        "Ohun gbogbo"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Ìrísí",
+      "headline": "Ìrísí fún àwòrán ẹ̀yìn kọ̀ọ̀kan.",
+      "sub": "Àwọ̀, gíláàsì, ààlà, igun àti fọ́ǹtì. Yan èyí tí a ti ṣètò tàbí da tìrẹ pọ̀.",
+      "caption": "Ojú-iṣẹ́ kan ní ìrísí mẹ́rin, ọ̀kọ̀ọ̀kan lórí àwòrán ẹ̀yìn tirẹ̀: ti Themia, Ojúmọmọ, Liquid glass àti Ọ̀gànjọ́."
+    },
+    {
+      "shot": "views",
+      "label": "Àwọn ìwò",
+      "headline": "Ojú-iṣẹ́ fún apá kọ̀ọ̀kan ọjọ́ rẹ.",
+      "sub": "Ọ̀kan fún iṣẹ́, ọ̀kan fún ìrọ̀lẹ́, ọ̀kan fún ìfọkànsí. Yípadà pẹ̀lú títẹ̀ kan, tàbí fún ojú-ìbòjú kọ̀ọ̀kan ní tirẹ̀.",
+      "caption": "Ojú-iṣẹ́ mẹ́ta ti PC kan: ìrọ̀lẹ́ pẹ̀lú orin àti àsọtẹ́lẹ̀, ọjọ́ iṣẹ́, àti ojú-iṣẹ́ ìfọkànsí pẹ̀lú aago Pomodoro.",
+      "callouts": [
+        "Ìrọ̀lẹ́",
+        "Iṣẹ́",
+        "Ìfọkànsí"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Ìlérí wa",
+      "headline": "Ojú-iṣẹ́ rẹ jẹ́ tìrẹ.",
+      "sub": "Ohun tí a gbàgbọ́, àti ohun tí o lè dì wá mú sí.",
+      "caption": "Ìlérí Themia: kò sí ìpolówó tàbí ìtọpinpin, kò sí àkáǹtì, ìrà kan láìsí sísan oṣooṣù, ó fúyẹ́ lórí PC rẹ, kóòdù rẹ̀ sì wà ní gbangba.",
+      "points": [
+        {
+          "title": "Kò sí ìpolówó, kò sí ìtọpinpin",
+          "text": "A kì í wo ohun tí o ń ṣe. Kò sí nǹkan kan nínú Themia tó ń ròyìn rẹ̀."
+        },
+        {
+          "title": "Kò sí àkáǹtì",
+          "text": "Themia kò nílò ìforúkọsílẹ̀. Ímeèlì àti kàlẹ́ńdà rẹ ń lọ tààrà láti PC rẹ sí olùpèsè rẹ."
+        },
+        {
+          "title": "Sanwó lẹ́ẹ̀kan",
+          "text": "Gbogbo wíjẹ́ẹ̀tì wà nínú ẹ̀yà ọ̀fẹ́. Pro jẹ́ ìrà kan ṣoṣo, kò sí sísan oṣooṣù."
+        },
+        {
+          "title": "Ó fúyẹ́ lórí PC rẹ",
+          "text": "A kọ́ ọ ní tààrà fún Windows. Kò ń ṣiṣẹ́ nígbà tí kò sí ohun tó yí padà."
+        },
+        {
+          "title": "Ṣí sílẹ̀ fún kíkà",
+          "text": "Kóòdù náà wà ní gbangba. Ẹnikẹ́ni lè ṣàyẹ̀wò ohun tí Themia ń ṣe."
+        }
+      ],
+      "foot": "Bẹ̀rẹ̀ lọ́fẹ̀ẹ́, pẹ̀lú gbogbo wíjẹ́ẹ̀tì. Ní èdè 40."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Wíjẹ́ẹ̀tì àti ìwò bí o ṣe fẹ́ tó. Ìrà kan, tìrẹ títí láé. Kò sí sísan oṣooṣù.",
+    "keywords": [
+      "themia pro",
+      "unlimited widgets",
+      "unlimited views",
+      "desktop widgets",
+      "pro"
+    ]
+  }
+}

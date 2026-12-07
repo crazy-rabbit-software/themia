@@ -1,0 +1,223 @@
+{
+  "language": "it-it",
+  "title": "Themia",
+  "shortDescription": "Widget che vivono sul desktop di Windows: orologio, meteo, calendario, posta, attività, sistema, file e altro, sullo sfondo e dietro le finestre. Oltre 120 widget che si uniscono in pannelli tutti tuoi. Gratis per iniziare, senza pubblicità, senza account.",
+  "description": [
+    "Themia mette i widget direttamente sul desktop: sul tuo sfondo, dietro le tue finestre. Sempre a portata d’occhio, mai d’intralcio. Nessuna finestra da aprire, nessuna icona nell’area di notifica, solo il tuo desktop con quello che vuoi vederci sopra.",
+    "",
+    "PICCOLI WIDGET PER TUTTO",
+    "• Orologio, sveglie, timer, cronometro, conto alla rovescia e Pomodoro",
+    "• Meteo attuale e per tutta la settimana, pioggia nella prossima ora, qualità dell’aria, sole e luna",
+    "• Calendario, agenda settimanale, prossima riunione, posta, attività, contatti e note",
+    "• Processore, memoria, scheda grafica, dischi, rete, ping e batteria, con grafici in tempo reale",
+    "• Cartelle, collegamenti, i tuoi file più recenti, unità e il Cestino",
+    "• Musica, volume, mixer, luminosità e impostazioni rapide come Wi-Fi, Bluetooth e luce notturna",
+    "• Borsa, tassi di cambio, feed di notizie, tempo di utilizzo, abitudini e molto altro",
+    "",
+    "LA TUA GIORNATA SUL DESKTOP",
+    "Vedi la tua prossima riunione e partecipa con un clic. Leggi la nuova posta, spunta le attività e dai un’occhiata alla settimana senza aprire nessuna app. Themia funziona con gli account Microsoft (Outlook.com, Microsoft 365), iCloud, qualsiasi account di posta IMAP e server CalDAV e CardDAV come Fastmail o Nextcloud.",
+    "",
+    "PICCOLI WIDGET, PANNELLI TUTTI TUOI",
+    "Ogni widget mostra una cosa sola: un valore, il suo andamento, un elenco, una previsione. Mettili uno accanto all’altro e si uniscono in un unico pannello, così costruisci esattamente il widget che vuoi. Selezionane più di uno e si spostano e ridimensionano insieme.",
+    "",
+    "UN WIDGET, TANTI STILI",
+    "Un orologio può essere digitale, analogico, a palette o scritto a parole. I valori si presentano come numeri, barre, anelli o indicatori, le previsioni come righe o come curva. Scegli lo stile nella pagina del widget.",
+    "",
+    "INDICALO IN UNO, VEDILO OVUNQUE",
+    "Indica un giorno nel calendario e il meteo e l’agenda settimanale evidenziano lo stesso giorno. Indica un momento su un grafico e ogni grafico lo segna, mentre i valori mostrano quel momento. Lo stesso vale per app, persone, file e unità.",
+    "",
+    "ORGANIZZALO A MODO TUO",
+    "Premi Ctrl+Alt+W, oppure fai clic destro e scegli «Edit mode», per modificare il desktop. La galleria dei widget mostra ogni widget così come apparirà. Trascina tutto dove vuoi e lascia che si agganci alla griglia. Le opzioni di un widget si aprono dalla barra in alto; selezionane più di uno e luogo, account o unità si impostano una volta sola per tutti.",
+    "",
+    "UN LOOK PER OGNI SFONDO",
+    "Parti da un preset come Luce del giorno, Mezzanotte o Liquid glass, oppure crea il tuo: colori, trasparenza, bordi, angoli e caratteri. Ogni widget può avere il suo sfondo, e Themia segue il tema chiaro o scuro di Windows.",
+    "",
+    "UN DESKTOP PER OGNI MOMENTO DELLA GIORNATA",
+    "Le viste tengono pronti più desktop: uno per il lavoro con calendario e posta, uno per la sera con musica e meteo, uno per la concentrazione con nient’altro che un timer. Passa dall’uno all’altro con un clic, e dai a ogni schermo il suo.",
+    "",
+    "PRIVATO PER SCELTA",
+    "Themia non ha pubblicità, tracciamento, statistiche né un account proprio. Posta, calendari e attività si collegano direttamente dal tuo PC al tuo provider; niente passa da noi. I tuoi accessi sono crittografati da Windows solo per il tuo utente Windows.",
+    "",
+    "LEGGERO SUL TUO PC",
+    "Nativo per Windows 11 e compilato in anticipo, Themia si avvia in fretta, usa poca memoria e non lavora finché nulla cambia.",
+    "",
+    "GRATIS PER INIZIARE",
+    "Ogni widget e ogni impostazione sono nella versione gratuita, con un massimo di 20 widget e 2 viste. Themia Pro, un unico acquisto in Themia tramite Microsoft Store, elimina entrambi i limiti per sempre. Nessun abbonamento.",
+    "",
+    "In 40 lingue. Dati meteo di Open-Meteo.com."
+  ],
+  "features": [
+    "Oltre 120 widget, direttamente sullo sfondo e dietro le finestre",
+    "Orologio, sveglie, timer, conto alla rovescia e Pomodoro",
+    "Meteo attuale e settimanale, pioggia, qualità dell’aria, sole e luna",
+    "Calendario, prossima riunione, posta, attività, contatti e note",
+    "Partecipa alla prossima riunione con un clic",
+    "Grafici in tempo reale per processore, memoria, scheda grafica, dischi, rete e batteria",
+    "Cartelle, collegamenti, i file più recenti e lo spazio libero di ogni unità",
+    "Musica, volume, luminosità, Wi-Fi, Bluetooth e altre impostazioni rapide",
+    "Borsa, tassi di cambio, feed di notizie, tempo di utilizzo e abitudini",
+    "I piccoli widget si uniscono in pannelli tuoi; più widget si spostano insieme",
+    "Più stili per widget: orologi digitali, analogici, a palette e a parole",
+    "Trascina, ridimensiona e aggancia alla griglia; imposta più widget insieme",
+    "Indica un giorno, un’app o un momento: ogni widget lo evidenzia",
+    "Preset e colori, trasparenza, bordi e caratteri tutti tuoi",
+    "Viste: un desktop per il lavoro, la sera e la concentrazione, uno per schermo",
+    "Funziona con account Microsoft, iCloud, IMAP, CalDAV e CardDAV",
+    "I tuoi dati restano sul tuo PC; niente pubblicità, tracciamento o account",
+    "Veloce e leggero: nativo e compilato in anticipo",
+    "In 40 lingue"
+  ],
+  "keywords": [
+    "widget desktop",
+    "widget",
+    "widget orologio",
+    "widget meteo",
+    "widget calendario",
+    "monitor di sistema",
+    "personalizzare desktop"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64 bit (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Widget che vivono sul tuo desktop.",
+      "sub": "Sullo sfondo, dietro le finestre, sopra la barra delle applicazioni. Sempre a portata d’occhio, mai d’intralcio.",
+      "caption": "Un desktop di Windows con i widget di Themia sullo sfondo: orologio, riunione, attività e musica da un lato, meteo e un titolo di borsa dall’altro, sopra la barra delle applicazioni."
+    },
+    {
+      "shot": "day",
+      "label": "La tua giornata",
+      "headline": "La tua giornata, prima di aprire qualsiasi cosa.",
+      "sub": "La prossima riunione, la tua settimana, la nuova posta e le tue attività, direttamente sul desktop.",
+      "caption": "Un desktop con la prossima riunione e il suo pulsante Partecipa, ciò che viene dopo, le attività, un calendario mensile, un’agenda settimanale e la posta in arrivo.",
+      "callouts": [
+        "Partecipa con un clic",
+        "La tua settimana",
+        "Nuova posta"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Account",
+      "headline": "Calendario, posta e attività.",
+      "sub": "Direttamente dal tuo PC ai tuoi account. Niente passa da noi.",
+      "caption": "Gli account a cui Themia si collega: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV e CardDAV.",
+      "callouts": [
+        "Calendari",
+        "Posta",
+        "Attività",
+        "Contatti"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "Il tuo PC",
+      "headline": "Il tuo PC a colpo d’occhio.",
+      "sub": "Processore, memoria, scheda grafica, rete e batteria con grafici in tempo reale. Senza aprire Gestione attività.",
+      "caption": "Un desktop con i widget di sistema da un lato: processore, memoria, scheda grafica, rete, ping, batteria, un’unità e i programmi che consumano di più.",
+      "callouts": [
+        "Grafici in tempo reale",
+        "Cosa usa il tuo PC",
+        "Rete, upload e download"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Meteo e ora",
+      "headline": "Il meteo e l’ora, sempre lì.",
+      "sub": "Le previsioni, la pioggia nella prossima ora, il sole e la luna, orologi e sveglie.",
+      "caption": "Un desktop con il meteo attuale e della settimana, la pioggia nella prossima ora, il percorso del sole, la qualità dell’aria, la luna, un grande orologio e una sveglia.",
+      "callouts": [
+        "Sole, luna e aria",
+        "Pioggia nella prossima ora",
+        "Sveglie e timer"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Widget",
+      "headline": "Oltre 120 widget.",
+      "sub": "Musica, borsa, abitudini, tempo di utilizzo, note, feed e impostazioni rapide. Sono tutti nella versione gratuita.",
+      "caption": "Una parete di widget di Themia: tempo di utilizzo, audio, in riproduzione, qualità dell’aria, abitudini, unità, contatti, borsa, tassi di cambio, un conto alla rovescia, note e altro."
+    },
+    {
+      "shot": "amount",
+      "label": "Tuo",
+      "headline": "Da un solo orologio a una dashboard completa.",
+      "sub": "Metti sul desktop poco o tanto, come vuoi e dove vuoi.",
+      "caption": "Due desktop con lo stesso sfondo: uno con un solo orologio, l’altro pieno di widget.",
+      "callouts": [
+        "Un orologio",
+        "Tutto"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Look",
+      "headline": "Un look per ogni sfondo.",
+      "sub": "Colori, vetro, bordi, angoli e caratteri. Scegli un preset o crea il tuo.",
+      "caption": "Un desktop in quattro look, ognuno sul suo sfondo: quello di Themia, Luce del giorno, Liquid glass e Mezzanotte."
+    },
+    {
+      "shot": "views",
+      "label": "Viste",
+      "headline": "Un desktop per ogni momento della giornata.",
+      "sub": "Uno per il lavoro, uno per la sera, uno per la concentrazione. Cambia con un clic, o dai a ogni schermo il suo.",
+      "caption": "Tre desktop di un solo PC: la sera con musica e previsioni, la giornata di lavoro e un desktop per la concentrazione con un timer Pomodoro.",
+      "callouts": [
+        "Sera",
+        "Lavoro",
+        "Concentrazione"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "La nostra promessa",
+      "headline": "Il tuo desktop è tuo.",
+      "sub": "Ciò in cui crediamo, e ciò su cui puoi giudicarci.",
+      "caption": "La promessa di Themia: niente pubblicità né tracciamento, nessun account, un unico acquisto senza abbonamento, leggero sul PC e codice pubblico.",
+      "points": [
+        {
+          "title": "Niente pubblicità né tracciamento",
+          "text": "Non guardiamo cosa fai. Niente in Themia lo segnala."
+        },
+        {
+          "title": "Nessun account",
+          "text": "Themia non richiede registrazione. Posta e calendario vanno direttamente dal tuo PC al tuo provider."
+        },
+        {
+          "title": "Paghi una volta",
+          "text": "Ogni widget è nella versione gratuita. Pro è un unico acquisto, senza abbonamento."
+        },
+        {
+          "title": "Leggero sul tuo PC",
+          "text": "Nativo per Windows. Non lavora finché nulla cambia."
+        },
+        {
+          "title": "Aperto da leggere",
+          "text": "Il codice è pubblico. Chiunque può verificare cosa fa Themia."
+        }
+      ],
+      "foot": "Gratis per iniziare, con ogni widget. In 40 lingue."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Tutti i widget e le viste che vuoi. Un unico acquisto, tuo per sempre. Nessun abbonamento.",
+    "keywords": [
+      "themia pro",
+      "widget illimitati",
+      "viste illimitate",
+      "widget desktop",
+      "pro"
+    ]
+  }
+}

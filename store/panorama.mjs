@@ -136,7 +136,7 @@ export const frames = [
         ...screen,
         // In the open middle of the wallpaper, beside what they name.
         bubbles: [
-          { on: "myDay-nextMeeting", at: [1, 0.5], to: [780, 470] },
+          { on: "myDay-meeting", at: [1, 0.5], to: [780, 470] },
           { on: "planner", at: [0, 0.6], to: [880, 660] },
           { on: "email", at: [0, 0.4], to: [1120, 860] },
         ],
@@ -170,9 +170,9 @@ export const frames = [
         screen: "pc",
         ...screen,
         bubbles: [
-          { on: "cpuHistory", at: [0, 0.5], to: [640, 330] },
-          { on: "processes", at: [0, 0.5], to: [600, 560] },
-          { on: "network", at: [0, 0.5], to: [640, 790] },
+          { on: "batteryHistory", at: [0, 0.5], to: [1150, 846] },
+          { on: "processes", at: [0, 0.5], to: [590, 372] },
+          { on: "network", at: [0, 0.5], to: [590, 520] },
         ],
       },
       across(group("more-b", "moon"), 340, 300, 4),

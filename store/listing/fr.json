@@ -1,0 +1,223 @@
+{
+  "language": "fr-fr",
+  "title": "Themia",
+  "shortDescription": "Des widgets qui vivent sur ton bureau Windows : horloge, météo, calendrier, mails, tâches, système, fichiers et plus, sur ton fond d’écran et derrière tes fenêtres. Plus de 120 widgets qui forment tes propres panneaux. Gratuit pour commencer, sans pub, sans compte.",
+  "description": [
+    "Themia pose les widgets sur le bureau lui-même : sur ton fond d’écran, derrière tes fenêtres. Toujours à portée de regard, jamais dans le chemin. Pas de fenêtre à ouvrir, pas d’icône dans la zone de notification, juste ton bureau avec ce que tu veux y voir.",
+    "",
+    "DE PETITS WIDGETS POUR TOUT",
+    "• Horloge, alarmes, minuteurs, chronomètre, compte à rebours et Pomodoro",
+    "• Météo actuelle et de la semaine, pluie dans l’heure, qualité de l’air, soleil et lune",
+    "• Calendrier, planning de la semaine, prochaine réunion, mails, tâches, contacts et notes",
+    "• Processeur, mémoire, carte graphique, disques, réseau, ping et batterie, avec des graphiques en direct",
+    "• Dossiers, raccourcis, tes fichiers les plus récents, lecteurs et la Corbeille",
+    "• Musique, volume, mélangeur, luminosité et paramètres rapides comme le Wi-Fi, le Bluetooth et l’éclairage nocturne",
+    "• Bourse, taux de change, fils d’actualité, temps d’écran, habitudes et bien plus",
+    "",
+    "TA JOURNÉE SUR TON BUREAU",
+    "Vois ta prochaine réunion et rejoins-la en un clic. Lis tes nouveaux mails, coche tes tâches et jette un œil à ta semaine sans ouvrir d’application. Themia fonctionne avec les comptes Microsoft (Outlook.com, Microsoft 365), iCloud, tout compte mail IMAP et les serveurs CalDAV et CardDAV comme Fastmail ou Nextcloud.",
+    "",
+    "PETITS WIDGETS, PANNEAUX SUR MESURE",
+    "Chaque widget affiche une seule chose : une valeur, son historique, une liste, une prévision. Place-les côte à côte et ils forment un seul panneau : tu construis exactement le widget que tu veux. Sélectionnes-en plusieurs et ils se déplacent et se redimensionnent comme un seul.",
+    "",
+    "UN WIDGET, PLEIN DE STYLES",
+    "Une horloge peut être numérique, à aiguilles, à palettes ou écrite en toutes lettres. Les valeurs s’affichent en chiffres, barres, anneaux ou jauges, les prévisions en lignes ou en courbe. Choisis le style sur la page du widget.",
+    "",
+    "POINTE ICI, VOIS-LE PARTOUT",
+    "Pointe un jour dans le calendrier : la météo et ton planning de la semaine mettent en avant ce même jour. Pointe un instant sur un graphique : tous les graphiques le marquent et les valeurs affichent cet instant. Il en va de même pour les applis, les personnes, les fichiers et les lecteurs.",
+    "",
+    "ORGANISE-LE À TA FAÇON",
+    "Appuie sur Ctrl+Alt+W, ou fais un clic droit et choisis « Edit mode », pour modifier ton bureau. La galerie de widgets montre chaque widget tel qu’il apparaîtra. Fais glisser les éléments où tu veux et laisse-les s’aligner sur la grille. Les options d’un widget s’ouvrent depuis la barre du haut ; sélectionnes-en plusieurs et un lieu, un compte ou un lecteur se règle une seule fois pour tous.",
+    "",
+    "UN LOOK POUR CHAQUE FOND D’ÉCRAN",
+    "Pars d’un préréglage comme Lumière du jour, Minuit ou Liquid glass, ou compose le tien : couleurs, transparence, bordures, coins et polices. Chaque widget peut avoir son propre arrière-plan, et Themia suit le thème clair ou sombre de Windows.",
+    "",
+    "UN BUREAU POUR CHAQUE MOMENT DE TA JOURNÉE",
+    "Les vues gardent plusieurs bureaux prêts : un pour le travail avec ton agenda et tes mails, un pour la soirée avec la musique et la météo, un pour te concentrer avec rien d’autre qu’un minuteur. Passe de l’un à l’autre en un clic, et donne à chaque écran le sien.",
+    "",
+    "PRIVÉ PAR NATURE",
+    "Themia n’a ni pub, ni pistage, ni statistiques, ni compte à lui. Tes mails, agendas et tâches se connectent directement de ton PC à ton fournisseur ; rien ne passe par nous. Tes identifiants sont chiffrés par Windows pour ton seul utilisateur Windows.",
+    "",
+    "LÉGER POUR TON PC",
+    "Conçu nativement pour Windows 11 et compilé à l’avance, Themia démarre vite, consomme peu de mémoire et ne travaille pas tant que rien ne change.",
+    "",
+    "GRATUIT POUR COMMENCER",
+    "Tous les widgets et tous les réglages sont dans la version gratuite, avec jusqu’à 20 widgets et 2 vues. Themia Pro, un achat unique dans Themia via le Microsoft Store, lève les deux limites pour de bon. Sans abonnement.",
+    "",
+    "En 40 langues. Données météo par Open-Meteo.com."
+  ],
+  "features": [
+    "Plus de 120 widgets, directement sur ton fond d’écran et derrière tes fenêtres",
+    "Horloge, alarmes, minuteurs, compte à rebours et Pomodoro",
+    "Météo actuelle et de la semaine, pluie, qualité de l’air, soleil et lune",
+    "Calendrier, prochaine réunion, mails, tâches, contacts et notes",
+    "Rejoins ta prochaine réunion en un clic",
+    "Graphiques en direct pour processeur, mémoire, carte graphique, disques, réseau et batterie",
+    "Dossiers, raccourcis, tes fichiers récents et l’espace libre de chaque lecteur",
+    "Musique, volume, luminosité, Wi-Fi, Bluetooth et autres paramètres rapides",
+    "Bourse, taux de change, fils d’actualité, temps d’écran et habitudes",
+    "Les petits widgets forment tes propres panneaux ; plusieurs bougent comme un seul",
+    "Plusieurs styles par widget : horloges numériques, à aiguilles, à palettes et en toutes lettres",
+    "Glisse, redimensionne et aligne sur la grille ; règle plusieurs widgets d’un coup",
+    "Pointe un jour, une appli ou un instant : chaque widget le met en avant",
+    "Préréglages et tes propres couleurs, transparence, bordures et polices",
+    "Vues : un bureau pour le travail, la soirée et la concentration, un par écran",
+    "Fonctionne avec les comptes Microsoft, iCloud, IMAP, CalDAV et CardDAV",
+    "Tes données restent sur ton PC ; ni pub, ni pistage, ni compte",
+    "Rapide et léger : natif et compilé à l’avance",
+    "En 40 langues"
+  ],
+  "keywords": [
+    "widgets bureau",
+    "widgets",
+    "widget horloge",
+    "widget météo",
+    "widget calendrier",
+    "moniteur système",
+    "personnaliser bureau"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64 bits (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Des widgets qui vivent sur ton bureau.",
+      "sub": "Sur ton fond d’écran, derrière tes fenêtres, au-dessus de la barre des tâches. Toujours à portée de regard, jamais dans le chemin.",
+      "caption": "Un bureau Windows avec les widgets de Themia sur le fond d’écran : horloge, réunion, tâches et musique d’un côté, météo et une action de l’autre, au-dessus de la barre des tâches."
+    },
+    {
+      "shot": "day",
+      "label": "Ta journée",
+      "headline": "Ta journée, avant d’ouvrir quoi que ce soit.",
+      "sub": "Ta prochaine réunion, ta semaine, tes nouveaux mails et tes tâches, directement sur le bureau.",
+      "caption": "Un bureau avec la prochaine réunion et son bouton Rejoindre, ce qui suit, des tâches, un calendrier du mois, un planning de la semaine et la boîte de réception.",
+      "callouts": [
+        "Rejoindre en un clic",
+        "Ta semaine",
+        "Nouveaux mails"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Comptes",
+      "headline": "Ton agenda, tes mails et tes tâches.",
+      "sub": "Directement de ton PC à tes comptes. Rien ne passe par nous.",
+      "caption": "Les comptes auxquels Themia se connecte : Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV et CardDAV.",
+      "callouts": [
+        "Agendas",
+        "Mails",
+        "Tâches",
+        "Contacts"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "Ton PC",
+      "headline": "Ton PC en un coup d’œil.",
+      "sub": "Processeur, mémoire, carte graphique, réseau et batterie avec des graphiques en direct. Pas besoin du Gestionnaire des tâches.",
+      "caption": "Un bureau avec des widgets système d’un côté : processeur, mémoire, carte graphique, réseau, ping, batterie, un lecteur et les programmes les plus gourmands.",
+      "callouts": [
+        "Graphiques en direct",
+        "Ce qui occupe ton PC",
+        "Réseau, envoi et réception"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Météo et heure",
+      "headline": "La météo et l’heure, toujours là.",
+      "sub": "Les prévisions, la pluie dans l’heure, le soleil et la lune, horloges et alarmes.",
+      "caption": "Un bureau avec la météo actuelle et de la semaine, la pluie dans l’heure, la course du soleil, la qualité de l’air, la lune, une grande horloge et une alarme.",
+      "callouts": [
+        "Soleil, lune et air",
+        "Pluie dans l’heure",
+        "Alarmes et minuteurs"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Widgets",
+      "headline": "Plus de 120 widgets.",
+      "sub": "Musique, bourse, habitudes, temps d’écran, notes, fils d’actualité et paramètres rapides. Tous sont dans la version gratuite.",
+      "caption": "Un mur de widgets Themia : temps d’écran, son, lecture en cours, qualité de l’air, habitudes, lecteurs, contacts, bourse, taux de change, un compte à rebours, des notes et plus."
+    },
+    {
+      "shot": "amount",
+      "label": "À toi",
+      "headline": "D’une simple horloge à un tableau de bord complet.",
+      "sub": "Mets aussi peu ou autant que tu veux sur ton bureau, où tu veux.",
+      "caption": "Deux bureaux avec le même fond d’écran : l’un avec juste une horloge, l’autre rempli de widgets.",
+      "callouts": [
+        "Une horloge",
+        "Tout"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Looks",
+      "headline": "Un look pour chaque fond d’écran.",
+      "sub": "Couleurs, verre, bordures, coins et polices. Choisis un préréglage ou compose le tien.",
+      "caption": "Un bureau en quatre looks, chacun sur son propre fond d’écran : celui de Themia, Lumière du jour, Liquid glass et Minuit."
+    },
+    {
+      "shot": "views",
+      "label": "Vues",
+      "headline": "Un bureau pour chaque moment de ta journée.",
+      "sub": "Un pour le travail, un pour la soirée, un pour te concentrer. Change en un clic, ou donne à chaque écran le sien.",
+      "caption": "Trois bureaux d’un même PC : la soirée avec la musique et les prévisions, la journée de travail, et un bureau de concentration avec un minuteur Pomodoro.",
+      "callouts": [
+        "Soirée",
+        "Travail",
+        "Concentration"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Notre promesse",
+      "headline": "Ton bureau t’appartient.",
+      "sub": "Ce en quoi nous croyons, et ce sur quoi tu peux nous juger.",
+      "caption": "La promesse de Themia : ni pub ni pistage, pas de compte, un achat unique sans abonnement, léger pour ton PC, et un code public.",
+      "points": [
+        {
+          "title": "Ni pub, ni pistage",
+          "text": "Nous ne regardons pas ce que tu fais. Rien dans Themia ne le transmet."
+        },
+        {
+          "title": "Pas de compte",
+          "text": "Themia ne demande aucune inscription. Tes mails et ton agenda vont directement de ton PC à ton fournisseur."
+        },
+        {
+          "title": "Un seul paiement",
+          "text": "Tous les widgets sont dans la version gratuite. Pro est un achat unique, sans abonnement."
+        },
+        {
+          "title": "Léger pour ton PC",
+          "text": "Conçu nativement pour Windows. Il ne travaille pas tant que rien ne change."
+        },
+        {
+          "title": "Ouvert à la lecture",
+          "text": "Le code est public. Chacun peut vérifier ce que fait Themia."
+        }
+      ],
+      "foot": "Gratuit pour commencer, avec tous les widgets. En 40 langues."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Autant de widgets et de vues que tu veux. Un seul achat, à toi pour toujours. Sans abonnement.",
+    "keywords": [
+      "themia pro",
+      "widgets illimités",
+      "vues illimitées",
+      "widgets bureau",
+      "pro"
+    ]
+  }
+}

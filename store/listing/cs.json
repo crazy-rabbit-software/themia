@@ -1,0 +1,223 @@
+{
+  "language": "cs-cz",
+  "title": "Themia",
+  "shortDescription": "Widgety, které žijí na tvé ploše Windows: hodiny, počasí, kalendář, pošta, úkoly, systémové ukazatele, soubory a další, přímo na tapetě a za okny. Přes 120 widgetů, které se spojí do vlastních panelů. Zdarma na začátek, bez reklam, bez účtu.",
+  "description": [
+    "Themia dává widgety přímo na plochu: na tapetu, za tvá okna. Máš je vždy na dosah pohledu a nikdy nepřekáží. Žádné okno k otevírání, žádná ikona v oznamovací oblasti, jen tvoje plocha s tím, co na ní chceš vidět.",
+    "",
+    "MALÉ WIDGETY NA VŠECHNO",
+    "• Hodiny, budíky, časovače, stopky, odpočet a Pomodoro",
+    "• Počasí teď i na celý týden, déšť v příští hodině, kvalita ovzduší, slunce a měsíc",
+    "• Kalendář, týdenní plánovač, příští schůzka, pošta, úkoly, kontakty a poznámky",
+    "• Procesor, paměť, grafika, disky, síť, ping a baterie, s živými grafy",
+    "• Složky, zástupci, tvoje nejnovější soubory, jednotky a Koš",
+    "• Hudba, hlasitost, směšovač, jas a rychlá nastavení jako Wi-Fi, Bluetooth a noční světlo",
+    "• Akcie, směnné kurzy, zpravodajské kanály, čas u obrazovky, návyky a další",
+    "",
+    "TVŮJ DEN NA PLOŠE",
+    "Podívej se na příští schůzku a připoj se jedním kliknutím. Čti nové e-maily, odškrtávej úkoly a prohlédni si svůj týden, a to všechno bez otevírání aplikace. Themia funguje s účty Microsoft (Outlook.com, Microsoft 365), iCloud, libovolným poštovním účtem IMAP a servery CalDAV a CardDAV, jako je Fastmail nebo Nextcloud.",
+    "",
+    "MALÉ WIDGETY, VLASTNÍ PANELY",
+    "Každý widget ukazuje jednu věc: hodnotu, její průběh, seznam, předpověď. Postav je vedle sebe a spojí se do jednoho panelu, takže si poskládáš přesně takový widget, jaký chceš. Vyber jich několik a budou se přesouvat i měnit velikost společně.",
+    "",
+    "JEDEN WIDGET, MNOHO STYLŮ",
+    "Hodiny můžou být digitální, ručičkové, překlápěcí nebo vypsané slovy. Hodnoty se zobrazí jako čísla, pruhy, kruhy a ukazatele, předpovědi jako řádky nebo křivka. Styl vybereš přímo na stránce widgetu.",
+    "",
+    "NAJEĎ NA JEDNO, UVIDÍŠ VŠUDE",
+    "Najeď myší na den v kalendáři a předpověď i týdenní plánovač zvýrazní stejný den. Najeď na okamžik v grafu a všechny grafy ho označí, zatímco hodnoty ukážou právě tenhle okamžik. Totéž platí pro aplikace, lidi, soubory a jednotky.",
+    "",
+    "USPOŘÁDEJ SI TO PO SVÉM",
+    "Stiskni Ctrl+Alt+W nebo klikni pravým tlačítkem a zvol „Edit mode“ a můžeš upravovat plochu. Galerie widgetů ukazuje každý widget přesně tak, jak bude vypadat. Přetáhni věci, kam chceš, a nech je přichytit k mřížce. Možnosti widgetu otevřeš z lišty nahoře; vyber jich víc a místo, účet nebo jednotku nastavíš jednou pro všechny.",
+    "",
+    "VZHLED PRO KAŽDOU TAPETU",
+    "Začni předvolbou jako Denní světlo, Půlnoc nebo Liquid glass, nebo si namíchej vlastní: barvy, průhlednost, okraje, rohy a písma. Každý widget může mít vlastní pozadí a Themia se řídí světlým nebo tmavým režimem Windows.",
+    "",
+    "PLOCHA PRO KAŽDOU ČÁST DNE",
+    "Pohledy drží připravených několik ploch: jednu pro práci s kalendářem a poštou, jednu na večer s hudbou a počasím, jednu pro soustředění jen s časovačem. Přepínáš jedním kliknutím a každý monitor může mít svůj.",
+    "",
+    "SOUKROMÍ OD ZÁKLADU",
+    "Themia nemá reklamy, sledování, analytiku ani vlastní účet. Pošta, kalendáře a úkoly se připojují přímo z tvého počítače k tvému poskytovateli; nic neprochází přes nás. Tvoje přihlášení šifruje Windows jen pro tvůj uživatelský účet Windows.",
+    "",
+    "ŠETRNÁ K TVÉMU PC",
+    "Themia je napsaná nativně pro Windows 11 a předem zkompilovaná, takže startuje rychle, bere málo paměti a nic nedělá, dokud se nic nemění.",
+    "",
+    "ZDARMA NA ZAČÁTEK",
+    "Bezplatná verze obsahuje všechny widgety a všechna nastavení, s až 20 widgety a 2 pohledy. Themia Pro, jednorázový nákup v aplikaci Themia přes Microsoft Store, oba limity natrvalo zruší. Žádné předplatné.",
+    "",
+    "Ve 40 jazycích. Data o počasí od Open-Meteo.com."
+  ],
+  "features": [
+    "Přes 120 widgetů přímo na tapetě a za tvými okny",
+    "Hodiny, budíky, časovače, odpočet a Pomodoro",
+    "Počasí teď i na týden, déšť, kvalita ovzduší, slunce a měsíc",
+    "Kalendář, příští schůzka, pošta, úkoly, kontakty a poznámky",
+    "Připoj se k příští schůzce jedním kliknutím",
+    "Živé grafy pro procesor, paměť, grafiku, disky, síť a baterii",
+    "Složky, zástupci, nejnovější soubory a volné místo na každé jednotce",
+    "Hudba, hlasitost, jas, Wi-Fi, Bluetooth a další rychlá nastavení",
+    "Akcie, směnné kurzy, zpravodajské kanály, čas u obrazovky a návyky",
+    "Malé widgety se spojí do vlastních panelů; víc jich přesuneš najednou",
+    "Víc stylů na widget: digitální, ručičkové, překlápěcí a slovní hodiny",
+    "Přetahuj, měň velikost, přichycuj k mřížce; nastav víc widgetů najednou",
+    "Najeď na den, aplikaci nebo okamžik: každý widget ho zvýrazní",
+    "Předvolby i vlastní barvy, průhlednost, okraje a písma",
+    "Pohledy: plocha pro práci, večer i soustředění, pro každý monitor zvlášť",
+    "Funguje s účty Microsoft, iCloud, IMAP, CalDAV a CardDAV",
+    "Tvoje data zůstávají v počítači; bez reklam, sledování a účtu",
+    "Rychlá a lehká: nativní a předem zkompilovaná",
+    "Ve 40 jazycích"
+  ],
+  "keywords": [
+    "widgety na plochu",
+    "widgety",
+    "hodiny na plochu",
+    "počasí na plochu",
+    "kalendář na plochu",
+    "systémový monitor",
+    "přizpůsobení plochy"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64bitová verze (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Widgety, které žijí na tvé ploše.",
+      "sub": "Na tapetě, za okny, nad hlavním panelem. Vždy na dosah pohledu, nikdy v cestě.",
+      "caption": "Plocha Windows s widgety Themia na tapetě: hodiny, příští schůzka, úkoly a hudba na jedné straně, počasí a akcie na druhé, nad hlavním panelem Windows."
+    },
+    {
+      "shot": "day",
+      "label": "Tvůj den",
+      "headline": "Tvůj den, ještě než cokoli otevřeš.",
+      "sub": "Příští schůzka, tvůj týden, nové e-maily a úkoly přímo na ploše.",
+      "caption": "Plocha s příští schůzkou a jejím tlačítkem Připojit, tím, co následuje, úkoly, měsíčním kalendářem, týdenním plánovačem a doručenou poštou.",
+      "callouts": [
+        "Připoj se jedním kliknutím",
+        "Tvůj týden",
+        "Nové e-maily"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Účty",
+      "headline": "Tvůj kalendář, pošta a úkoly.",
+      "sub": "Přímo z tvého PC k tvým účtům. Nic neprochází přes nás.",
+      "caption": "Účty, ke kterým se Themia připojí: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV a CardDAV.",
+      "callouts": [
+        "Kalendáře",
+        "Pošta",
+        "Úkoly",
+        "Kontakty"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "Tvůj PC",
+      "headline": "Tvůj počítač na první pohled.",
+      "sub": "Procesor, paměť, grafika, síť a baterie s živými grafy. Správce úloh nepotřebuješ.",
+      "caption": "Plocha se systémovými widgety na jedné straně: procesor, paměť, grafika, síť, ping, baterie, jednotka a programy, které počítač vytěžují nejvíc.",
+      "callouts": [
+        "Živé grafy",
+        "Co vytěžuje tvůj PC",
+        "Síť: odesílání i příjem"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Počasí a čas",
+      "headline": "Počasí a čas, vždy po ruce.",
+      "sub": "Předpověď, déšť v příští hodině, slunce a měsíc, hodiny a budíky.",
+      "caption": "Plocha s počasím teď i na týden, deštěm v příští hodině, dráhou slunce, kvalitou ovzduší, měsícem, velkými hodinami a budíkem.",
+      "callouts": [
+        "Slunce, měsíc a ovzduší",
+        "Déšť v příští hodině",
+        "Budíky a časovače"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Widgety",
+      "headline": "Přes 120 widgetů.",
+      "sub": "Hudba, akcie, návyky, čas u obrazovky, poznámky, kanály a rychlá nastavení. Všechno je v bezplatné verzi.",
+      "caption": "Stěna widgetů Themia: čas u obrazovky, zvuk, právě hraje, kvalita ovzduší, návyky, jednotky, kontakty, akcie, směnné kurzy, odpočet, poznámky a další."
+    },
+    {
+      "shot": "amount",
+      "label": "Po tvém",
+      "headline": "Od jedněch hodin po plný dashboard.",
+      "sub": "Dej si na plochu tak málo nebo tolik, kolik chceš, a kam chceš.",
+      "caption": "Dvě plochy se stejnou tapetou: jedna jen s hodinami, druhá plná widgetů.",
+      "callouts": [
+        "Jedny hodiny",
+        "Všechno"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Vzhledy",
+      "headline": "Vzhled pro každou tapetu.",
+      "sub": "Barvy, sklo, okraje, rohy a písma. Vyber předvolbu nebo si namíchej vlastní.",
+      "caption": "Jedna plocha ve čtyřech vzhledech, každý na vlastní tapetě: vlastní vzhled Themia, Denní světlo, Liquid glass a Půlnoc."
+    },
+    {
+      "shot": "views",
+      "label": "Pohledy",
+      "headline": "Plocha pro každou část dne.",
+      "sub": "Jedna na práci, jedna na večer, jedna pro soustředění. Přepni jedním kliknutím, nebo dej každému monitoru vlastní.",
+      "caption": "Tři plochy jednoho PC: večer s hudbou a předpovědí, pracovní den a plocha pro soustředění s časovačem Pomodoro.",
+      "callouts": [
+        "Večer",
+        "Práce",
+        "Soustředění"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Náš slib",
+      "headline": "Tvoje plocha patří tobě.",
+      "sub": "Čemu věříme a za čím si stojíme.",
+      "caption": "Slib Themia: žádné reklamy ani sledování, žádný účet, jeden nákup bez předplatného, šetrnost k PC a veřejný kód.",
+      "points": [
+        {
+          "title": "Žádné reklamy ani sledování",
+          "text": "Nedíváme se, co děláš. Nic v Themii to nikam nehlásí."
+        },
+        {
+          "title": "Žádný účet",
+          "text": "Themia nepotřebuje registraci. Pošta a kalendář jdou přímo z tvého PC k tvému poskytovateli."
+        },
+        {
+          "title": "Zaplatíš jednou",
+          "text": "Každý widget je v bezplatné verzi. Pro je jednorázový nákup, žádné předplatné."
+        },
+        {
+          "title": "Šetrná k tvému PC",
+          "text": "Napsaná nativně pro Windows. Nic nedělá, dokud se nic nemění."
+        },
+        {
+          "title": "Otevřená ke čtení",
+          "text": "Kód je veřejný. Kdokoli si může ověřit, co Themia dělá."
+        }
+      ],
+      "foot": "Zdarma na začátek, se všemi widgety. Ve 40 jazycích."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Tolik widgetů a pohledů, kolik chceš. Jeden nákup, tvůj navždy. Žádné předplatné.",
+    "keywords": [
+      "themia pro",
+      "neomezené widgety",
+      "neomezené pohledy",
+      "widgety na plochu",
+      "pro"
+    ]
+  }
+}

@@ -56,7 +56,7 @@ function value(field, l) {
     .filter((s) => existsSync(join(images, l.code, s.file)) || existsSync(join(images, "en", s.file)));
   if (f === "description") return l.description.join("\n");
   if (f === "shortdescription") return l.shortDescription;
-  if (f === "copyrightandtrademark" || f === "copyrightandtrademarkinfo") return l.copyright;
+  if (f === "copyrighttrademarkinformation" || f === "copyrightandtrademark" ||f === "copyrightandtrademarkinfo") return l.copyright;
   if (f === "devstudio" || f === "developedby") return l.developedBy;
   for (const prefix of ["feature", "productfeature"]) {
     if (n(prefix) >= 0) return l.features[n(prefix)] ?? "";

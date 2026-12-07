@@ -1,0 +1,223 @@
+{
+  "language": "tr-tr",
+  "title": "Themia",
+  "shortDescription": "Windows masaüstünüzde yaşayan widget'lar: saat, hava durumu, takvim, e-posta, görevler, sistem göstergeleri, dosyalar ve fazlası, duvar kâğıdınızda, pencerelerin arkasında. Kendi panellerinizde birleşen 120'den fazla widget. Ücretsiz başlayın, reklam yok, hesap yok.",
+  "description": [
+    "Themia, widget'ları doğrudan masaüstüne yerleştirir: duvar kâğıdınıza, pencerelerinizin arkasına. Her zaman bir bakış uzağınızdadırlar ve asla yolunuza çıkmazlar. Açılacak bir pencere ya da bildirim alanında bir simge yok; yalnızca masaüstünüz ve üzerinde görmek istedikleriniz var.",
+    "",
+    "HER ŞEY İÇİN KÜÇÜK WIDGET'LAR",
+    "• Saat, alarmlar, zamanlayıcılar, kronometre, geri sayım ve Pomodoro",
+    "• Anlık ve haftalık hava durumu, gelecek saatte yağmur, hava kalitesi, güneş ve ay",
+    "• Takvim, haftalık planlayıcı, sıradaki toplantı, e-posta, görevler, kişiler ve notlar",
+    "• İşlemci, bellek, grafik, diskler, ağ, ping ve pil, canlı grafiklerle",
+    "• Klasörler, kısayollar, en yeni dosyalarınız, sürücüler ve Geri Dönüşüm Kutusu",
+    "• Müzik, ses düzeyi, karıştırıcı, parlaklık ve Wi-Fi, Bluetooth, gece ışığı gibi hızlı ayarlar",
+    "• Hisseler, döviz kurları, haber akışları, ekran süresi, alışkanlıklar ve daha fazlası",
+    "",
+    "GÜNÜNÜZ MASAÜSTÜNÜZDE",
+    "Sıradaki toplantınızı görün ve tek tıkla katılın. Yeni e-postaları okuyun, görevleri işaretleyin ve haftanıza göz atın, hem de hiçbir uygulama açmadan. Themia; Microsoft hesapları (Outlook.com, Microsoft 365), iCloud, her IMAP e-posta hesabı ve Fastmail ya da Nextcloud gibi CalDAV ve CardDAV sunucularıyla çalışır.",
+    "",
+    "KÜÇÜK WIDGET'LAR, KENDİ PANELLERİNİZ",
+    "Her widget tek bir şey gösterir: bir değer, onun geçmişi, bir liste, bir tahmin. Onları yan yana koyun, tek bir panelde birleşsinler; böylece tam istediğiniz widget'ı kurarsınız. Birkaçını seçin, birlikte taşınıp birlikte boyutlansınlar.",
+    "",
+    "TEK WIDGET, BİRÇOK STİL",
+    "Bir saat dijital, analog, flip saat ya da yazıyla olabilir. Değerler sayı, çubuk, halka ve gösterge olarak, tahminler satırlar ya da eğri olarak gelir. Stili widget'ın kendi sayfasından seçersiniz.",
+    "",
+    "ÜZERİNE GELİN, HER YERDE GÖRÜN",
+    "Takvimde bir günün üzerine gelin; hava tahmini ve haftalık planlayıcı aynı günü vurgulasın. Bir grafikte bir anın üzerine gelin; tüm grafikler onu işaretlesin, değerler de o anı göstersin. Aynısı uygulamalar, kişiler, dosyalar ve sürücüler için de geçerli.",
+    "",
+    "İSTEDİĞİNİZ GİBİ DÜZENLEYİN",
+    "Masaüstünüzü düzenlemek için Ctrl+Alt+W tuşlarına basın ya da sağ tıklayıp “Edit mode” seçeneğini seçin. Widget galerisi her widget'ı tam görüneceği gibi gösterir. Her şeyi istediğiniz yere sürükleyin ve ızgaraya oturtun. Bir widget'ın seçenekleri üstteki çubuktan açılır; birkaçını seçtiğinizde konum, hesap ya da sürücü hepsi için tek seferde ayarlanır.",
+    "",
+    "HER DUVAR KÂĞIDINA YAKIŞAN BİR TARZ",
+    "Gün ışığı, Gece yarısı veya Liquid glass gibi bir hazır ayarla başlayın ya da kendinizinkini oluşturun: renkler, saydamlık, kenarlıklar, köşeler ve yazı tipleri. Her widget'ın kendi arka planı olabilir ve Themia, Windows'un açık ya da koyu temasını izler.",
+    "",
+    "GÜNÜN HER ANI İÇİN BİR MASAÜSTÜ",
+    "Görünümler birkaç masaüstünü hazır tutar: takvim ve e-postayla iş için bir tane, müzik ve hava durumuyla akşam için bir tane, yalnızca bir zamanlayıcıyla odaklanmak için bir tane. Tek tıkla geçiş yapın ve her ekrana kendi görünümünü verin.",
+    "",
+    "TASARIMDAN GELEN GİZLİLİK",
+    "Themia'da reklam, izleme, analiz ya da kendine ait bir hesap yok. E-posta, takvimler ve görevler doğrudan bilgisayarınızdan sağlayıcınıza bağlanır; hiçbir şey bizden geçmez. Oturum bilgileriniz Windows tarafından yalnızca sizin Windows kullanıcınız için şifrelenir.",
+    "",
+    "BİLGİSAYARINIZI YORMAZ",
+    "Windows 11 için yerel olarak geliştirilen ve önceden derlenen Themia hızlı açılır, az bellek kullanır ve hiçbir şey değişmezken hiç çalışmaz.",
+    "",
+    "ÜCRETSİZ BAŞLAYIN",
+    "Her widget ve her ayar ücretsiz sürümde var; 20 widget'a ve 2 görünüme kadar. Microsoft Store üzerinden Themia içinde tek seferlik bir satın alma olan Themia Pro, iki sınırı da kalıcı olarak kaldırır. Abonelik yok.",
+    "",
+    "40 dilde. Hava durumu verileri Open-Meteo.com'dan."
+  ],
+  "features": [
+    "120'den fazla widget, duvar kâğıdınızda ve pencerelerinizin arkasında",
+    "Saat, alarmlar, zamanlayıcılar, geri sayım ve Pomodoro",
+    "Anlık ve haftalık hava durumu, yağmur, hava kalitesi, güneş ve ay",
+    "Takvim, sıradaki toplantı, e-posta, görevler, kişiler ve notlar",
+    "Sıradaki toplantınıza tek tıkla katılın",
+    "İşlemci, bellek, grafik, diskler, ağ ve pil için canlı grafikler",
+    "Klasörler, kısayollar, en yeni dosyalar ve her sürücüdeki boş alan",
+    "Müzik, ses, parlaklık, Wi-Fi, Bluetooth ve diğer hızlı ayarlar",
+    "Hisseler, döviz kurları, haber akışları, ekran süresi ve alışkanlıklar",
+    "Küçük widget'lar kendi panellerinizde birleşir; birkaçı tek parça gibi taşınır",
+    "Widget başına birden çok stil: dijital, analog, flip ve yazılı saatler",
+    "Sürükleyin, boyutlandırın, ızgaraya oturtun; birkaç widget'ı birden ayarlayın",
+    "Bir güne, uygulamaya ya da ana gelin: her widget onu vurgular",
+    "Hazır ayarlar ve kendi renkleriniz, saydamlık, kenarlıklar ve yazı tipleri",
+    "Görünümler: iş, akşam ve odak için masaüstleri, her ekrana bir tane",
+    "Microsoft hesapları, iCloud, IMAP, CalDAV ve CardDAV ile çalışır",
+    "Verileriniz bilgisayarınızda kalır; reklam yok, izleme yok, hesap yok",
+    "Hızlı ve hafif: yerel ve önceden derlenmiş",
+    "40 dilde"
+  ],
+  "keywords": [
+    "masaüstü widget",
+    "widget",
+    "masaüstü saat",
+    "hava durumu widget",
+    "takvim widget",
+    "sistem monitörü",
+    "masaüstü özelleştirme"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64 bit (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Masaüstünüzde yaşayan widget'lar.",
+      "sub": "Duvar kâğıdınızda, pencerelerinizin arkasında, görev çubuğunun üstünde. Hep bir bakış uzağınızda, asla yolunuzda değil.",
+      "caption": "Duvar kâğıdında Themia widget'ları olan bir Windows masaüstü: bir yanda saat, sıradaki toplantı, görevler ve müzik, diğer yanda hava durumu ve bir hisse, görev çubuğunun üstünde."
+    },
+    {
+      "shot": "day",
+      "label": "Gününüz",
+      "headline": "Gününüz, daha hiçbir şeyi açmadan.",
+      "sub": "Sıradaki toplantınız, haftanız, yeni e-postalar ve görevleriniz, doğrudan masaüstünde.",
+      "caption": "Sıradaki toplantı ve Katıl düğmesi, sonrasında gelenler, görevler, aylık takvim, haftalık planlayıcı ve gelen kutusuyla bir masaüstü.",
+      "callouts": [
+        "Tek tıkla katılın",
+        "Haftanız",
+        "Yeni e-posta"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Hesaplar",
+      "headline": "Takviminiz, e-postanız ve görevleriniz.",
+      "sub": "Doğrudan bilgisayarınızdan hesaplarınıza. Hiçbir şey bizden geçmez.",
+      "caption": "Themia'nın bağlandığı hesaplar: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV ve CardDAV.",
+      "callouts": [
+        "Takvimler",
+        "E-posta",
+        "Görevler",
+        "Kişiler"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "Bilgisayarınız",
+      "headline": "Bilgisayarınız tek bakışta.",
+      "sub": "İşlemci, bellek, grafik, ağ ve pil, canlı grafiklerle. Görev Yöneticisi'ne gerek yok.",
+      "caption": "Bir yanında sistem widget'ları olan bir masaüstü: işlemci, bellek, grafik, ağ, ping, pil, bir sürücü ve en çok kaynak kullanan programlar.",
+      "callouts": [
+        "Canlı grafikler",
+        "Bilgisayarı ne yoruyor",
+        "Ağ, gelen ve giden"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Hava ve saat",
+      "headline": "Hava durumu ve saat, hep orada.",
+      "sub": "Tahmin, gelecek saatte yağmur, güneş ve ay, saatler ve alarmlar.",
+      "caption": "Anlık ve haftalık hava durumu, gelecek saatte yağmur, güneşin yolu, hava kalitesi, ay, büyük bir saat ve bir alarm içeren bir masaüstü.",
+      "callouts": [
+        "Güneş, ay ve hava",
+        "Gelecek saatte yağmur",
+        "Alarmlar ve zamanlayıcılar"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Widget'lar",
+      "headline": "120'den fazla widget.",
+      "sub": "Müzik, hisseler, alışkanlıklar, ekran süresi, notlar, akışlar ve hızlı ayarlar. Hepsi ücretsiz sürümde.",
+      "caption": "Themia widget'larından bir duvar: ekran süresi, ses, şimdi çalan, hava kalitesi, alışkanlıklar, sürücüler, kişiler, hisseler, döviz kurları, geri sayım, notlar ve daha fazlası."
+    },
+    {
+      "shot": "amount",
+      "label": "Size göre",
+      "headline": "Tek bir saatten dolu bir panoya.",
+      "sub": "Masaüstünüze istediğiniz kadar az ya da çok şey koyun, istediğiniz yere.",
+      "caption": "Aynı duvar kâğıdına sahip iki masaüstü: biri yalnızca bir saatle, diğeri widget'larla dolu.",
+      "callouts": [
+        "Tek saat",
+        "Her şey"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Tarzlar",
+      "headline": "Her duvar kâğıdına yakışan bir tarz.",
+      "sub": "Renkler, cam, kenarlıklar, köşeler ve yazı tipleri. Bir hazır ayar seçin ya da kendinizinkini oluşturun.",
+      "caption": "Dört tarzda tek bir masaüstü, her biri kendi duvar kâğıdında: Themia'nın kendi tarzı, Gün ışığı, Liquid glass ve Gece yarısı."
+    },
+    {
+      "shot": "views",
+      "label": "Görünümler",
+      "headline": "Günün her anı için bir masaüstü.",
+      "sub": "İş için bir tane, akşam için bir tane, odak için bir tane. Tek tıkla geçin ya da her ekrana kendi görünümünü verin.",
+      "caption": "Tek bilgisayarın üç masaüstü: müzik ve tahminle akşam, iş günü ve Pomodoro zamanlayıcılı bir odak masaüstü.",
+      "callouts": [
+        "Akşam",
+        "İş",
+        "Odak"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Sözümüz",
+      "headline": "Masaüstünüz sizindir.",
+      "sub": "Neye inandığımız ve bizden neyi bekleyebileceğiniz.",
+      "caption": "Themia'nın sözü: reklam ve izleme yok, hesap yok, abonelik olmadan tek satın alma, bilgisayarı yormayan yapı ve herkese açık kod.",
+      "points": [
+        {
+          "title": "Reklam yok, izleme yok",
+          "text": "Ne yaptığınıza bakmıyoruz. Themia'daki hiçbir şey bunu bildirmez."
+        },
+        {
+          "title": "Hesap yok",
+          "text": "Themia kayıt istemez. E-postanız ve takviminiz doğrudan bilgisayarınızdan sağlayıcınıza gider."
+        },
+        {
+          "title": "Bir kez ödeyin",
+          "text": "Her widget ücretsiz sürümde. Pro tek seferlik bir satın alma, abonelik yok."
+        },
+        {
+          "title": "Bilgisayarınızı yormaz",
+          "text": "Windows için yerel olarak geliştirildi. Hiçbir şey değişmezken çalışmaz."
+        },
+        {
+          "title": "Okumaya açık",
+          "text": "Kod herkese açık. Themia'nın ne yaptığını herkes kontrol edebilir."
+        }
+      ],
+      "foot": "Ücretsiz başlayın, tüm widget'larla. 40 dilde."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "İstediğiniz kadar widget ve görünüm. Tek satın alma, sonsuza dek sizin. Abonelik yok.",
+    "keywords": [
+      "themia pro",
+      "sınırsız widget",
+      "sınırsız görünüm",
+      "masaüstü widget",
+      "pro"
+    ]
+  }
+}

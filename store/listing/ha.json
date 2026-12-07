@@ -1,0 +1,223 @@
+{
+  "language": "ha-latn-ng",
+  "title": "Themia",
+  "shortDescription": "Widget da ke zaune a kan teburin Windows ɗinka: agogo, yanayi, kalanda, imel, ayyuka, ma'aunin tsarin kwamfuta, fayiloli da ƙari, a kan hoton bango da bayan tagogi. Fiye da widget 120 da ke haɗuwa su zama naka panel. Fara kyauta, babu talla, babu asusu.",
+  "description": [
+    "Themia tana sanya widget a kan tebur ɗin kansa: a kan hoton bangonka, a bayan tagoginka. Kullum suna nan kusa, kallo ɗaya kawai, kuma ba sa taɓa tare maka hanya. Babu taga da za ka buɗe, babu gunki a cikin tire, sai teburinka kawai da abin da kake so ka gani a kansa.",
+    "",
+    "ƘANANAN WIDGET DON KOMAI",
+    "• Agogo, ƙararrawa, mai ƙidaya lokaci, agogon gudu, ƙirga baya da Pomodoro",
+    "• Yanayi yanzu da na mako guda, ruwan sama a cikin awa mai zuwa, ingancin iska, rana da wata",
+    "• Kalanda, mai tsara mako, taro na gaba, imel, ayyuka, lambobin sadarwa da bayanai",
+    "• Na'ura mai sarrafawa, ƙwaƙwalwa, zane-zane, faifai, cibiyar sadarwa, ping da batir, tare da jadawalai kai tsaye",
+    "• Manyan fayiloli, gajerun hanyoyi, sababbin fayilolinka, faifai da Kwandon Shara",
+    "• Kiɗa, ƙarar sauti, mahaɗin sauti, haske da saituna masu sauri kamar Wi-Fi, Bluetooth da hasken dare",
+    "• Hannun jari, farashin canjin kuɗi, labarai, lokacin allo, ɗabi'u da ƙari",
+    "",
+    "RANARKA A KAN TEBURINKA",
+    "Duba taronka na gaba ka shiga da danna sau ɗaya. Karanta sabon imel, yi wa ayyuka alamar an gama kuma ka duba makonka ba tare da buɗe wata manhaja ba. Themia tana aiki da asusun Microsoft (Outlook.com, Microsoft 365), iCloud, kowane asusun imel na IMAP, da sabar CalDAV da CardDAV kamar Fastmail ko Nextcloud.",
+    "",
+    "ƘANANAN WIDGET, PANEL NAKA NA KANKA",
+    "Kowane widget yana nuna abu ɗaya: ma'auni, tarihinsa, jeri, hasashe. Ka sa su gefe da gefe za su haɗu su zama panel ɗaya, don haka kana gina ainihin widget ɗin da kake so. Zaɓi da yawa, su motsa kuma su canza girma tare kamar ɗaya.",
+    "",
+    "WIDGET ƊAYA, SALO DA YAWA",
+    "Agogo zai iya zama na dijital, mai allura, mai juyawa ko a rubuce da kalmomi. Ma'auni suna zuwa a matsayin lambobi, sanduna, zobba da ma'aunai, hasashe kuma a layuka ko lanƙwasa. Zaɓi salon a shafin widget ɗin.",
+    "",
+    "NUNA ƊAYA, KA GANI KO'INA",
+    "Nuna wata rana a kalanda, sai hasashen yanayi da mai tsara makonka su haskaka rana ɗaya. Nuna wani lokaci a kan jadawali, sai kowane jadawali ya yi masa alama, yayin da ma'auni ke nuna wannan lokacin. Haka ma manhajoji, mutane, fayiloli da faifai.",
+    "",
+    "TSARA YADDA KAKE SO",
+    "Danna Ctrl+Alt+W, ko danna dama ka zaɓi \"Edit mode\", don gyara teburinka. Tarin widget yana nuna kowane widget yadda zai kasance. Ja abubuwa inda kake so ka bar su su manne a kan grid. Zaɓuɓɓukan widget suna buɗewa daga sandar sama; zaɓi da yawa, sai a saita wuri, asusu ko faifai sau ɗaya ga dukansu.",
+    "",
+    "KAMANNI GA KOWANE HOTON BANGO",
+    "Fara daga shiryayyen salo kamar Hasken rana, Tsakar dare ko Liquid glass, ko ka haɗa naka: launuka, bayyanuwa, iyakoki, kusurwoyi da rubutu. Kowane widget zai iya samun nasa bango, kuma Themia tana bin jigon haske ko duhu na Windows.",
+    "",
+    "TEBUR GA KOWANE LOKACI NA RANARKA",
+    "Duba suna ajiye tebura da yawa a shirye: ɗaya don aiki da kalanda da imel, ɗaya don maraice da kiɗa da yanayi, ɗaya don mai da hankali da mai ƙidaya lokaci kawai. Canja da danna sau ɗaya, ka ba kowane allo nasa.",
+    "",
+    "SIRRI DAGA TUSHE",
+    "Themia ba ta da talla, ba ta bin diddiginka, ba ta tattara bayanan amfani kuma ba ta da asusu na kanta. Imel, kalanda da ayyuka suna haɗuwa kai tsaye daga kwamfutarka zuwa mai ba ka sabis; babu abin da ke wucewa ta wurinmu. Windows na ɓoye bayanan shiga naka don mai amfani da Windows ɗinka kaɗai.",
+    "",
+    "MARA NAUYI GA KWAMFUTARKA",
+    "An gina ta musamman don Windows 11 kuma an haɗa ta tun kafin a fara, Themia tana buɗewa da sauri, tana amfani da ƙaramin ƙwaƙwalwa kuma ba ta aiki muddin babu abin da ya canja.",
+    "",
+    "FARA KYAUTA",
+    "Kowane widget da kowane saiti yana cikin sigar kyauta, tare da har zuwa widget 20 da Duba 2. Themia Pro, sayayya ɗaya a cikin Themia ta Microsoft Store, tana cire iyakokin biyu har abada. Babu biyan kuɗi na wata-wata.",
+    "",
+    "A cikin harsuna 40. Bayanan yanayi daga Open-Meteo.com."
+  ],
+  "features": [
+    "Fiye da widget 120, kai tsaye a kan hoton bangonka da bayan tagoginka",
+    "Agogo, ƙararrawa, mai ƙidaya lokaci, ƙirga baya da Pomodoro",
+    "Yanayi yanzu da na mako guda, ruwan sama, ingancin iska, rana da wata",
+    "Kalanda, taro na gaba, imel, ayyuka, lambobin sadarwa da bayanai",
+    "Shiga taronka na gaba da danna sau ɗaya",
+    "Jadawalai kai tsaye na na'ura mai sarrafawa, ƙwaƙwalwa, zane-zane, faifai, cibiyar sadarwa da batir",
+    "Manyan fayiloli, gajerun hanyoyi, sababbin fayilolinka da sararin da ya rage a kowane faifai",
+    "Kiɗa, ƙarar sauti, haske, Wi-Fi, Bluetooth da sauran saituna masu sauri",
+    "Hannun jari, farashin canjin kuɗi, labarai, lokacin allo da ɗabi'u",
+    "Ƙananan widget suna haɗuwa su zama naka panel; da yawa suna motsawa kamar ɗaya",
+    "Salo da yawa ga kowane widget: agogon dijital, mai allura, mai juyawa da na kalmomi",
+    "Ja, canja girma ka manne a kan grid; saita widget da yawa lokaci guda",
+    "Nuna rana, manhaja ko lokaci: kowane widget yana haskaka shi",
+    "Shiryayyun salo da launuka, bayyanuwa, iyakoki da rubutu naka",
+    "Duba: tebur don aiki, maraice da mai da hankali, ɗaya ga kowane allo",
+    "Tana aiki da asusun Microsoft, iCloud, IMAP, CalDAV da CardDAV",
+    "Bayananka suna zama a kwamfutarka; babu talla, babu bin diddigi, babu asusu",
+    "Mai sauri da sauƙi: na asali, an haɗa ta tun kafin a fara",
+    "A cikin harsuna 40"
+  ],
+  "keywords": [
+    "desktop widgets",
+    "widget",
+    "widget na agogo",
+    "widget na yanayi",
+    "widget na kalanda",
+    "system monitor",
+    "ƙawata tebur"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64-bit (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Widget da ke zaune a kan teburinka.",
+      "sub": "A kan hoton bangonka, bayan tagoginka, sama da sandar ɗawainiya. Kullum kallo ɗaya, ba sa taɓa tare hanya.",
+      "caption": "Teburin Windows da widget na Themia a kan hoton bango: agogo, taro na gaba, ayyuka da kiɗa a gefe ɗaya, yanayi da hannun jari a ɗaya gefen, sama da sandar ɗawainiya."
+    },
+    {
+      "shot": "day",
+      "label": "Ranarka",
+      "headline": "Ranarka, kafin ka buɗe komai.",
+      "sub": "Taronka na gaba, makonka, sabon imel da ayyukanka, kai tsaye a kan tebur.",
+      "caption": "Tebur da taro na gaba tare da maɓallin Shiga, abin da ke biye da shi, ayyuka, kalandar wata, mai tsara mako da akwatin saƙo.",
+      "callouts": [
+        "Shiga da danna sau ɗaya",
+        "Makonka",
+        "Sabon imel"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Asusu",
+      "headline": "Kalandarka, imel da ayyukanka.",
+      "sub": "Kai tsaye daga kwamfutarka zuwa asusunka. Babu abin da ke wucewa ta wurinmu.",
+      "caption": "Asusun da Themia ke haɗuwa da su: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV da CardDAV.",
+      "callouts": [
+        "Kalanda",
+        "Imel",
+        "Ayyuka",
+        "Lambobin sadarwa"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "Kwamfutarka",
+      "headline": "Kwamfutarka a kallo ɗaya.",
+      "sub": "Na'ura mai sarrafawa, ƙwaƙwalwa, zane-zane, cibiyar sadarwa da batir tare da jadawalai kai tsaye. Ba sai Task Manager ba.",
+      "caption": "Tebur da widget na tsarin kwamfuta a gefe ɗaya: na'ura mai sarrafawa, ƙwaƙwalwa, zane-zane, cibiyar sadarwa, ping, batir, faifai da shirye-shiryen da suka fi amfani da ita.",
+      "callouts": [
+        "Jadawalai kai tsaye",
+        "Me ke amfani da kwamfutarka",
+        "Sadarwa, sama da ƙasa"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Yanayi da lokaci",
+      "headline": "Yanayi da lokaci, kullum suna nan.",
+      "sub": "Hasashe, ruwan sama a cikin awa mai zuwa, rana da wata, agogo da ƙararrawa.",
+      "caption": "Tebur da yanayi yanzu da na mako guda, ruwan sama a cikin awa mai zuwa, hanyar rana, ingancin iska, wata, babban agogo da ƙararrawa.",
+      "callouts": [
+        "Rana, wata da iska",
+        "Ruwan sama a awa mai zuwa",
+        "Ƙararrawa da masu ƙidaya"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Widget",
+      "headline": "Fiye da widget 120.",
+      "sub": "Kiɗa, hannun jari, ɗabi'u, lokacin allo, bayanai, labarai da saituna masu sauri. Dukansu suna cikin sigar kyauta.",
+      "caption": "Bangon widget na Themia: lokacin allo, sauti, abin da ake kunnawa, ingancin iska, ɗabi'u, faifai, lambobin sadarwa, hannun jari, canjin kuɗi, ƙirga baya, bayanai da ƙari."
+    },
+    {
+      "shot": "amount",
+      "label": "Naka",
+      "headline": "Daga agogo ɗaya zuwa cikakken dashboard.",
+      "sub": "Sa kaɗan ko da yawa a kan teburinka yadda kake so, inda kake so.",
+      "caption": "Tebura biyu masu hoton bango ɗaya: ɗaya da agogo kawai, ɗaya cike da widget.",
+      "callouts": [
+        "Agogo ɗaya",
+        "Komai"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Kamanni",
+      "headline": "Kamanni ga kowane hoton bango.",
+      "sub": "Launuka, gilashi, iyakoki, kusurwoyi da rubutu. Zaɓi shiryayyen salo ko ka haɗa naka.",
+      "caption": "Tebur ɗaya a kamanni huɗu, kowanne a kan hoton bangonsa: na Themia na asali, Hasken rana, Liquid glass da Tsakar dare."
+    },
+    {
+      "shot": "views",
+      "label": "Duba",
+      "headline": "Tebur ga kowane lokaci na ranarka.",
+      "sub": "Ɗaya don aiki, ɗaya don maraice, ɗaya don mai da hankali. Canja da danna sau ɗaya, ko ka ba kowane allo nasa.",
+      "caption": "Tebura uku na kwamfuta ɗaya: maraice da kiɗa da hasashen yanayi, ranar aiki, da teburin mai da hankali da mai ƙidaya lokacin Pomodoro.",
+      "callouts": [
+        "Maraice",
+        "Aiki",
+        "Mai da hankali"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Alkawarinmu",
+      "headline": "Teburinka naka ne.",
+      "sub": "Abin da muka yi imani da shi, da abin da za ka iya riƙe mu a kai.",
+      "caption": "Alkawarin Themia: babu talla da bin diddigi, babu asusu, sayayya ɗaya ba tare da biyan wata-wata ba, mara nauyi ga kwamfutarka, da lambar shirin da ke a fili.",
+      "points": [
+        {
+          "title": "Babu talla, babu bin diddigi",
+          "text": "Ba ma kallon abin da kake yi. Babu wani abu a cikin Themia da ke ba da rahotonsa."
+        },
+        {
+          "title": "Babu asusu",
+          "text": "Themia ba ta buƙatar rajista. Imel da kalandarka suna tafiya kai tsaye daga kwamfutarka zuwa mai ba ka sabis."
+        },
+        {
+          "title": "Biya sau ɗaya",
+          "text": "Kowane widget yana cikin sigar kyauta. Pro sayayya ɗaya ce, babu biyan wata-wata."
+        },
+        {
+          "title": "Mara nauyi ga kwamfutarka",
+          "text": "An gina ta musamman don Windows. Ba ta aiki muddin babu abin da ya canja."
+        },
+        {
+          "title": "A fili don karantawa",
+          "text": "Lambar shirin tana a fili. Kowa zai iya duba abin da Themia ke yi."
+        }
+      ],
+      "foot": "Fara kyauta, da kowane widget. A cikin harsuna 40."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Widget da Duba nawa kake so. Sayayya ɗaya, naka har abada. Babu biyan kuɗi na wata-wata.",
+    "keywords": [
+      "themia pro",
+      "widget marasa iyaka",
+      "duba marasa iyaka",
+      "desktop widgets",
+      "pro"
+    ]
+  }
+}

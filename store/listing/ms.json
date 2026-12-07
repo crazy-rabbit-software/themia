@@ -1,0 +1,223 @@
+{
+  "language": "ms-my",
+  "title": "Themia",
+  "shortDescription": "Widget yang tinggal di desktop Windows anda: jam, cuaca, kalendar, mel, tugasan, meter sistem, fail dan banyak lagi, di atas kertas dinding dan di belakang tetingkap. Lebih 120 widget yang bergabung menjadi panel anda. Percuma untuk bermula, tanpa iklan, tanpa akaun.",
+  "description": [
+    "Themia meletakkan widget terus pada desktop: di atas kertas dinding anda, di belakang tetingkap. Sentiasa sekilas pandang, tidak pernah menghalang. Tiada tetingkap untuk dibuka, tiada ikon di dulang sistem, hanya desktop anda dengan apa yang anda mahu lihat.",
+    "",
+    "WIDGET KECIL UNTUK SEGALANYA",
+    "• Jam, penggera, pemasa, jam randik, kira detik dan Pomodoro",
+    "• Cuaca sekarang dan untuk minggu ini, hujan dalam sejam lagi, kualiti udara, matahari dan bulan",
+    "• Kalendar, perancang mingguan, mesyuarat seterusnya, mel, tugasan, kenalan dan nota",
+    "• Pemproses, memori, grafik, cakera, rangkaian, ping dan bateri, dengan graf langsung",
+    "• Folder, pintasan, fail terkini anda, pemacu dan Tong Kitar Semula",
+    "• Muzik, kelantangan, pengadun, kecerahan dan seting pantas seperti Wi-Fi, Bluetooth dan lampu malam",
+    "• Saham, kadar pertukaran, suapan berita, masa skrin, tabiat dan banyak lagi",
+    "",
+    "HARI ANDA DI DESKTOP ANDA",
+    "Lihat mesyuarat seterusnya dan sertai dengan satu klik. Baca mel baharu, tandakan tugasan selesai dan semak minggu anda tanpa membuka sebarang aplikasi. Themia berfungsi dengan akaun Microsoft (Outlook.com, Microsoft 365), iCloud, mana-mana akaun mel IMAP, serta pelayan CalDAV dan CardDAV seperti Fastmail atau Nextcloud.",
+    "",
+    "WIDGET KECIL, PANEL ANDA SENDIRI",
+    "Setiap widget menunjukkan satu perkara: satu bacaan, sejarahnya, satu senarai, satu ramalan. Letakkan bersebelahan dan ia bergabung menjadi satu panel, jadi anda boleh membina widget tepat seperti yang anda mahu. Pilih beberapa, dan semuanya bergerak dan diubah saiz bersama.",
+    "",
+    "SATU WIDGET, PELBAGAI GAYA",
+    "Jam boleh jadi digital, analog, jam flip atau ditulis dalam perkataan. Bacaan hadir sebagai nombor, bar, cincin dan tolok, ramalan sebagai baris atau lengkung. Pilih gayanya di halaman widget itu sendiri.",
+    "",
+    "TUNJUK SATU, NAMPAK DI MANA-MANA",
+    "Tunjuk pada satu hari dalam kalendar, dan ramalan cuaca serta perancang mingguan menyerlahkan hari yang sama. Tunjuk pada satu saat dalam graf, dan setiap graf menandakannya, sementara bacaan menunjukkan saat itu. Begitu juga untuk aplikasi, orang, fail dan pemacu.",
+    "",
+    "SUSUN IKUT CITA RASA ANDA",
+    "Tekan Ctrl+Alt+W, atau klik kanan dan pilih \"Edit mode\", untuk mengedit desktop anda. Galeri widget menunjukkan setiap widget sebagaimana rupanya nanti. Seret apa sahaja ke tempat yang anda mahu dan biarkan ia melekat pada grid. Pilihan widget dibuka dari bar di atas; pilih beberapa, dan lokasi, akaun atau pemacu ditetapkan sekali untuk semuanya.",
+    "",
+    "GAYA UNTUK SETIAP KERTAS DINDING",
+    "Mulakan dengan pratetap seperti Siang, Tengah malam atau Liquid glass, atau adun sendiri: warna, ketelusan, sempadan, bucu dan fon. Setiap widget boleh ada latar belakang sendiri, dan Themia mengikut tema cerah atau gelap Windows.",
+    "",
+    "DESKTOP UNTUK SETIAP BAHAGIAN HARI ANDA",
+    "Paparan menyediakan beberapa desktop: satu untuk kerja dengan kalendar dan mel, satu untuk waktu petang dengan muzik dan cuaca, satu untuk fokus dengan hanya sebuah pemasa. Tukar dengan satu klik, dan beri setiap skrin paparannya sendiri.",
+    "",
+    "PERIBADI SEJAK AWAL",
+    "Themia tiada iklan, tiada penjejakan, tiada analitik dan tiada akaun sendiri. Mel, kalendar dan tugasan bersambung terus dari PC anda kepada penyedia anda; tiada apa yang melalui kami. Maklumat log masuk anda disulitkan oleh Windows untuk pengguna Windows anda sahaja.",
+    "",
+    "RINGAN PADA PC ANDA",
+    "Dibina secara asli untuk Windows 11 dan dikompil lebih awal, Themia bermula pantas, guna sedikit memori dan tidak bekerja selagi tiada apa yang berubah.",
+    "",
+    "PERCUMA UNTUK BERMULA",
+    "Setiap widget dan setiap tetapan ada dalam versi percuma, dengan sehingga 20 widget dan 2 paparan. Themia Pro, satu pembelian dalam Themia melalui Microsoft Store, menghapuskan kedua-dua had itu untuk selamanya. Tiada langganan.",
+    "",
+    "Dalam 40 bahasa. Data cuaca oleh Open-Meteo.com."
+  ],
+  "features": [
+    "Lebih 120 widget, terus di atas kertas dinding dan di belakang tetingkap anda",
+    "Jam, penggera, pemasa, kira detik dan Pomodoro",
+    "Cuaca sekarang dan untuk minggu ini, hujan, kualiti udara, matahari dan bulan",
+    "Kalendar, mesyuarat seterusnya, mel, tugasan, kenalan dan nota",
+    "Sertai mesyuarat seterusnya dengan satu klik",
+    "Graf langsung untuk pemproses, memori, grafik, cakera, rangkaian dan bateri",
+    "Folder, pintasan, fail terkini anda dan ruang kosong pada setiap pemacu",
+    "Muzik, kelantangan, kecerahan, Wi-Fi, Bluetooth dan seting pantas yang lain",
+    "Saham, kadar pertukaran, suapan berita, masa skrin dan tabiat",
+    "Widget kecil bergabung menjadi panel anda sendiri; beberapa bergerak sebagai satu",
+    "Pelbagai gaya bagi setiap widget: jam digital, analog, flip dan perkataan",
+    "Seret, ubah saiz dan lekatkan pada grid; tetapkan beberapa widget sekali gus",
+    "Tunjuk pada hari, aplikasi atau saat: setiap widget menyerlahkannya",
+    "Pratetap serta warna, ketelusan, sempadan dan fon pilihan anda",
+    "Paparan: desktop untuk kerja, waktu petang dan fokus, satu bagi setiap skrin",
+    "Berfungsi dengan akaun Microsoft, iCloud, IMAP, CalDAV dan CardDAV",
+    "Data anda kekal pada PC anda; tiada iklan, tiada penjejakan, tiada akaun",
+    "Pantas dan ringan: asli, dikompil lebih awal",
+    "Dalam 40 bahasa"
+  ],
+  "keywords": [
+    "widget desktop",
+    "widget",
+    "widget jam",
+    "widget cuaca",
+    "widget kalendar",
+    "pemantau sistem",
+    "hias desktop"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64-bit (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Widget yang tinggal di desktop anda.",
+      "sub": "Di atas kertas dinding, di belakang tetingkap, di atas bar tugas. Sentiasa sekilas pandang, tidak pernah menghalang.",
+      "caption": "Desktop Windows dengan widget Themia di atas kertas dinding: jam, mesyuarat seterusnya, tugasan dan muzik di satu sisi, cuaca dan saham di sisi lain, di atas bar tugas Windows."
+    },
+    {
+      "shot": "day",
+      "label": "Hari anda",
+      "headline": "Hari anda, sebelum anda membuka apa-apa.",
+      "sub": "Mesyuarat seterusnya, minggu anda, mel baharu dan tugasan anda, terus di desktop.",
+      "caption": "Desktop dengan mesyuarat seterusnya dan butang Sertai, apa yang menyusul, tugasan, kalendar bulanan, perancang mingguan dan peti masuk.",
+      "callouts": [
+        "Sertai dengan satu klik",
+        "Minggu anda",
+        "Mel baharu"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Akaun",
+      "headline": "Kalendar, mel dan tugasan anda.",
+      "sub": "Terus dari PC anda ke akaun anda. Tiada apa yang melalui kami.",
+      "caption": "Akaun yang boleh disambungkan Themia: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV dan CardDAV.",
+      "callouts": [
+        "Kalendar",
+        "Mel",
+        "Tugasan",
+        "Kenalan"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "PC anda",
+      "headline": "PC anda dalam sekilas pandang.",
+      "sub": "Pemproses, memori, grafik, rangkaian dan bateri dengan graf langsung. Tak perlu Task Manager.",
+      "caption": "Desktop dengan widget sistem di satu sisi: pemproses, memori, grafik, rangkaian, ping, bateri, satu pemacu dan program yang paling banyak menggunakan sumber.",
+      "callouts": [
+        "Graf langsung",
+        "Apa yang guna PC anda",
+        "Rangkaian, naik dan turun"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Cuaca dan masa",
+      "headline": "Cuaca dan masa, sentiasa ada.",
+      "sub": "Ramalan, hujan dalam sejam lagi, matahari dan bulan, jam dan penggera.",
+      "caption": "Desktop dengan cuaca sekarang dan untuk minggu ini, hujan dalam sejam lagi, laluan matahari, kualiti udara, bulan, jam besar dan penggera.",
+      "callouts": [
+        "Matahari, bulan dan udara",
+        "Hujan dalam sejam lagi",
+        "Penggera dan pemasa"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Widget",
+      "headline": "Lebih 120 widget.",
+      "sub": "Muzik, saham, tabiat, masa skrin, nota, suapan dan seting pantas. Semuanya ada dalam versi percuma.",
+      "caption": "Dinding widget Themia: masa skrin, bunyi, sedang dimainkan, kualiti udara, tabiat, pemacu, kenalan, saham, kadar pertukaran, kira detik, nota dan banyak lagi."
+    },
+    {
+      "shot": "amount",
+      "label": "Milik anda",
+      "headline": "Dari satu jam hingga papan pemuka penuh.",
+      "sub": "Letakkan sedikit atau sebanyak mana yang anda suka di desktop, di mana sahaja.",
+      "caption": "Dua desktop dengan kertas dinding yang sama: satu dengan jam sahaja, satu lagi penuh dengan widget.",
+      "callouts": [
+        "Satu jam",
+        "Semuanya"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Gaya",
+      "headline": "Gaya untuk setiap kertas dinding.",
+      "sub": "Warna, kaca, sempadan, bucu dan fon. Pilih pratetap atau adun sendiri.",
+      "caption": "Satu desktop dalam empat gaya, setiap satu di atas kertas dinding sendiri: gaya Themia sendiri, Siang, Liquid glass dan Tengah malam."
+    },
+    {
+      "shot": "views",
+      "label": "Paparan",
+      "headline": "Desktop untuk setiap bahagian hari anda.",
+      "sub": "Satu untuk kerja, satu untuk waktu petang, satu untuk fokus. Tukar dengan satu klik, atau beri setiap skrin miliknya sendiri.",
+      "caption": "Tiga desktop pada satu PC: waktu petang dengan muzik dan ramalan cuaca, hari bekerja, dan desktop fokus dengan pemasa Pomodoro.",
+      "callouts": [
+        "Petang",
+        "Kerja",
+        "Fokus"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Janji kami",
+      "headline": "Desktop anda milik anda.",
+      "sub": "Apa yang kami percaya, dan apa yang boleh anda tuntut daripada kami.",
+      "caption": "Janji Themia: tiada iklan dan tiada penjejakan, tiada akaun, satu pembelian tanpa langganan, ringan pada PC anda, dan kod yang terbuka kepada umum.",
+      "points": [
+        {
+          "title": "Tiada iklan, tiada penjejakan",
+          "text": "Kami tidak melihat apa yang anda buat. Tiada apa dalam Themia yang melaporkannya."
+        },
+        {
+          "title": "Tiada akaun",
+          "text": "Themia tidak perlukan pendaftaran. Mel dan kalendar anda pergi terus dari PC anda ke penyedia anda."
+        },
+        {
+          "title": "Bayar sekali",
+          "text": "Setiap widget ada dalam versi percuma. Pro ialah satu pembelian, tiada langganan."
+        },
+        {
+          "title": "Ringan pada PC anda",
+          "text": "Dibina secara asli untuk Windows. Ia tidak bekerja selagi tiada apa yang berubah."
+        },
+        {
+          "title": "Terbuka untuk dibaca",
+          "text": "Kodnya terbuka kepada umum. Sesiapa sahaja boleh menyemak apa yang Themia lakukan."
+        }
+      ],
+      "foot": "Percuma untuk bermula, dengan setiap widget. Dalam 40 bahasa."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Widget dan paparan sebanyak yang anda mahu. Satu pembelian, milik anda selamanya. Tiada langganan.",
+    "keywords": [
+      "themia pro",
+      "widget tanpa had",
+      "paparan tanpa had",
+      "widget desktop",
+      "pro"
+    ]
+  }
+}

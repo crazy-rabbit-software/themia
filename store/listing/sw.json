@@ -1,0 +1,223 @@
+{
+  "language": "sw-ke",
+  "title": "Themia",
+  "shortDescription": "Wijeti zinazoishi kwenye eneo-kazi lako la Windows: saa, hali ya hewa, kalenda, barua, kazi, vipimo vya mfumo, faili na zaidi, juu ya mandhari yako na nyuma ya madirisha. Zaidi ya wijeti 120 zinazoungana kuwa paneli zako. Anza bure, bila matangazo, bila akaunti.",
+  "description": [
+    "Themia huweka wijeti kwenye eneo-kazi lenyewe: juu ya mandhari yako, nyuma ya madirisha yako. Ziko karibu kila wakati, kwa mtazamo mmoja tu, na hazikuzuii kamwe. Hakuna dirisha la kufungua wala aikoni kwenye trei, ni eneo-kazi lako tu likiwa na kile unachotaka kuona.",
+    "",
+    "WIJETI NDOGO KWA KILA KITU",
+    "• Saa, kengele, vipima muda, saa ya kusimamisha, kuhesabu kurudi nyuma na Pomodoro",
+    "• Hali ya hewa sasa na kwa wiki nzima, mvua ndani ya saa ijayo, ubora wa hewa, jua na mwezi",
+    "• Kalenda, mpangaji wa wiki, mkutano ujao, barua, kazi, anwani na madokezo",
+    "• Prosesa, kumbukumbu, michoro, diski, mtandao, ping na betri, pamoja na grafu hai",
+    "• Folda, njia za mkato, faili zako mpya zaidi, hifadhi na Pipa la Kuchakata",
+    "• Muziki, sauti, kichanganyaji, mwangaza na mipangilio ya haraka kama Wi-Fi, Bluetooth na mwanga wa usiku",
+    "• Hisa, viwango vya ubadilishaji, milisho ya habari, muda wa skrini, mazoea na zaidi",
+    "",
+    "SIKU YAKO KWENYE ENEO-KAZI LAKO",
+    "Ona mkutano wako ujao na ujiunge kwa mbofyo mmoja. Soma barua mpya, tia alama kazi zilizokamilika na uangalie wiki yako bila kufungua programu yoyote. Themia inafanya kazi na akaunti za Microsoft (Outlook.com, Microsoft 365), iCloud, akaunti yoyote ya barua ya IMAP, na seva za CalDAV na CardDAV kama Fastmail au Nextcloud.",
+    "",
+    "WIJETI NDOGO, PANELI ZAKO MWENYEWE",
+    "Kila wijeti inaonyesha jambo moja: kipimo, historia yake, orodha, utabiri. Ziweke kando kwa kando na zinaungana kuwa paneli moja, hivyo unajenga wijeti hasa unayoitaka. Chagua kadhaa na zinasogea na kubadilisha ukubwa kama moja.",
+    "",
+    "WIJETI MOJA, MITINDO MINGI",
+    "Saa inaweza kuwa ya dijitali, ya mishale, ya kugeuza kurasa au iliyoandikwa kwa maneno. Vipimo huja kama namba, pau, pete au geji, na utabiri kama mistari au mkunjo. Chagua mtindo kwenye ukurasa wa wijeti yenyewe.",
+    "",
+    "ELEKEZA KWENYE KIMOJA, UKIONE KILA MAHALI",
+    "Elekeza kwenye siku moja kwenye kalenda, na utabiri pamoja na mpangaji wako wa wiki vinaangaza siku hiyo hiyo. Elekeza kwenye wakati fulani kwenye grafu, na kila grafu inauweka alama, huku vipimo vikionyesha wakati huo. Ni hivyo hivyo kwa programu, watu, faili na hifadhi.",
+    "",
+    "PANGA UNAVYOPENDA",
+    "Bonyeza Ctrl+Alt+W, au bofya kulia na uchague \"Edit mode\", ili kuhariri eneo-kazi lako. Matunzio ya wijeti yanaonyesha kila wijeti jinsi itakavyoonekana. Buruta vitu popote unapotaka na uviache vijipange kwenye gridi. Chaguo za wijeti hufunguka kutoka kwenye upau wa juu; chagua kadhaa na mahali, akaunti au hifadhi huwekwa mara moja kwa zote.",
+    "",
+    "MWONEKANO KWA KILA MANDHARI",
+    "Anza na mpangilio tayari kama Mchana, Usiku wa manane au Liquid glass, au tengeneza wako mwenyewe: rangi, uwazi, mipaka, kona na fonti. Kila wijeti inaweza kuwa na mandharinyuma yake, na Themia hufuata mandhari angavu au meusi ya Windows.",
+    "",
+    "ENEO-KAZI KWA KILA SEHEMU YA SIKU YAKO",
+    "Mionekano huweka maeneo-kazi kadhaa tayari: moja la kazi lenye kalenda na barua, moja la jioni lenye muziki na hali ya hewa, moja la umakini lenye kipima muda pekee. Badilisha kwa mbofyo mmoja, na mpe kila skrini mwonekano wake.",
+    "",
+    "FARAGHA TANGU MWANZO",
+    "Themia haina matangazo, haikufuatilii, haina takwimu za matumizi wala akaunti yake. Barua, kalenda na kazi huunganishwa moja kwa moja kutoka kwenye PC yako hadi kwa mtoa huduma wako; hakuna kinachopita kwetu. Taarifa zako za kuingia husimbwa na Windows kwa ajili ya mtumiaji wako wa Windows pekee.",
+    "",
+    "NYEPESI KWA PC YAKO",
+    "Imejengwa kiasili kwa ajili ya Windows 11 na kukusanywa mapema, Themia huanza haraka, hutumia kumbukumbu kidogo na haifanyi kazi wakati hakuna kinachobadilika.",
+    "",
+    "ANZA BURE",
+    "Kila wijeti na kila mpangilio uko kwenye toleo la bure, likiwa na hadi wijeti 20 na mionekano 2. Themia Pro, ununuzi mmoja ndani ya Themia kupitia Microsoft Store, huondoa vikomo vyote viwili milele. Hakuna usajili wa kulipia.",
+    "",
+    "Kwa lugha 40. Data ya hali ya hewa kutoka Open-Meteo.com."
+  ],
+  "features": [
+    "Zaidi ya wijeti 120, moja kwa moja juu ya mandhari yako na nyuma ya madirisha",
+    "Saa, kengele, vipima muda, kuhesabu kurudi nyuma na Pomodoro",
+    "Hali ya hewa sasa na kwa wiki nzima, mvua, ubora wa hewa, jua na mwezi",
+    "Kalenda, mkutano ujao, barua, kazi, anwani na madokezo",
+    "Jiunge na mkutano wako ujao kwa mbofyo mmoja",
+    "Grafu hai za prosesa, kumbukumbu, michoro, diski, mtandao na betri",
+    "Folda, njia za mkato, faili zako mpya zaidi na nafasi iliyobaki kwenye kila hifadhi",
+    "Muziki, sauti, mwangaza, Wi-Fi, Bluetooth na mipangilio mingine ya haraka",
+    "Hisa, viwango vya ubadilishaji, milisho ya habari, muda wa skrini na mazoea",
+    "Wijeti ndogo huungana kuwa paneli zako; kadhaa husogea kama moja",
+    "Mitindo kadhaa kwa kila wijeti: saa ya dijitali, ya mishale, ya kugeuza na ya maneno",
+    "Buruta, badilisha ukubwa na panga kwenye gridi; weka wijeti kadhaa kwa pamoja",
+    "Elekeza kwenye siku, programu au wakati: kila wijeti inauangaza",
+    "Mipangilio tayari na rangi, uwazi, mipaka na fonti zako mwenyewe",
+    "Mionekano: eneo-kazi la kazi, jioni na umakini, moja kwa kila skrini",
+    "Inafanya kazi na akaunti za Microsoft, iCloud, IMAP, CalDAV na CardDAV",
+    "Data yako hubaki kwenye PC yako; bila matangazo, bila ufuatiliaji, bila akaunti",
+    "Haraka na nyepesi: asilia, imekusanywa mapema",
+    "Kwa lugha 40"
+  ],
+  "keywords": [
+    "wijeti za eneo-kazi",
+    "desktop widgets",
+    "wijeti ya saa",
+    "wijeti ya hali ya hewa",
+    "wijeti ya kalenda",
+    "system monitor",
+    "pamba eneo-kazi"
+  ],
+  "minimumHardware": [
+    "Windows 11, biti 64 (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Wijeti zinazoishi kwenye eneo-kazi lako.",
+      "sub": "Juu ya mandhari yako, nyuma ya madirisha, juu ya upau wa kazi. Karibu kila wakati, kamwe hazikuzuii.",
+      "caption": "Eneo-kazi la Windows lenye wijeti za Themia juu ya mandhari: saa, mkutano ujao, kazi na muziki upande mmoja, hali ya hewa na hisa upande mwingine, juu ya upau wa kazi."
+    },
+    {
+      "shot": "day",
+      "label": "Siku yako",
+      "headline": "Siku yako, kabla hujafungua chochote.",
+      "sub": "Mkutano wako ujao, wiki yako, barua mpya na kazi zako, moja kwa moja kwenye eneo-kazi.",
+      "caption": "Eneo-kazi lenye mkutano ujao na kitufe chake cha Jiunge, kinachofuata baada yake, kazi, kalenda ya mwezi, mpangaji wa wiki na kikasha.",
+      "callouts": [
+        "Jiunge kwa mbofyo mmoja",
+        "Wiki yako",
+        "Barua mpya"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Akaunti",
+      "headline": "Kalenda, barua na kazi zako.",
+      "sub": "Moja kwa moja kutoka kwenye PC yako hadi kwenye akaunti zako. Hakuna kinachopita kwetu.",
+      "caption": "Akaunti ambazo Themia huunganisha nazo: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV na CardDAV.",
+      "callouts": [
+        "Kalenda",
+        "Barua",
+        "Kazi",
+        "Anwani"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "PC yako",
+      "headline": "PC yako kwa mtazamo mmoja.",
+      "sub": "Prosesa, kumbukumbu, michoro, mtandao na betri pamoja na grafu hai. Huhitaji Task Manager.",
+      "caption": "Eneo-kazi lenye wijeti za mfumo upande mmoja: prosesa, kumbukumbu, michoro, mtandao, ping, betri, hifadhi moja na programu zinazotumia rasilimali zaidi.",
+      "callouts": [
+        "Grafu hai",
+        "Kinachotumia PC yako",
+        "Mtandao, juu na chini"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Hali ya hewa na saa",
+      "headline": "Hali ya hewa na saa, zipo kila wakati.",
+      "sub": "Utabiri, mvua ndani ya saa ijayo, jua na mwezi, saa na kengele.",
+      "caption": "Eneo-kazi lenye hali ya hewa sasa na kwa wiki nzima, mvua ndani ya saa ijayo, njia ya jua, ubora wa hewa, mwezi, saa kubwa na kengele.",
+      "callouts": [
+        "Jua, mwezi na hewa",
+        "Mvua ndani ya saa ijayo",
+        "Kengele na vipima muda"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Wijeti",
+      "headline": "Zaidi ya wijeti 120.",
+      "sub": "Muziki, hisa, mazoea, muda wa skrini, madokezo, milisho na mipangilio ya haraka. Zote ziko kwenye toleo la bure.",
+      "caption": "Ukuta wa wijeti za Themia: muda wa skrini, sauti, kinachocheza sasa, ubora wa hewa, mazoea, hifadhi, anwani, hisa, viwango vya ubadilishaji, madokezo na zaidi."
+    },
+    {
+      "shot": "amount",
+      "label": "Yako",
+      "headline": "Kuanzia saa moja hadi dashibodi kamili.",
+      "sub": "Weka kidogo au vingi kwenye eneo-kazi lako kadiri upendavyo, popote upendapo.",
+      "caption": "Maeneo-kazi mawili yenye mandhari moja: moja lina saa pekee, lingine limejaa wijeti.",
+      "callouts": [
+        "Saa moja",
+        "Kila kitu"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Mwonekano",
+      "headline": "Mwonekano kwa kila mandhari.",
+      "sub": "Rangi, kioo, mipaka, kona na fonti. Chagua mpangilio tayari au tengeneza wako.",
+      "caption": "Eneo-kazi moja kwa mionekano minne, kila mmoja juu ya mandhari yake: wa Themia wenyewe, Mchana, Liquid glass na Usiku wa manane."
+    },
+    {
+      "shot": "views",
+      "label": "Mionekano",
+      "headline": "Eneo-kazi kwa kila sehemu ya siku yako.",
+      "sub": "Moja la kazi, moja la jioni, moja la umakini. Badilisha kwa mbofyo mmoja, au mpe kila skrini lake.",
+      "caption": "Maeneo-kazi matatu ya PC moja: jioni yenye muziki na utabiri, siku ya kazi, na eneo-kazi la umakini lenye kipima muda cha Pomodoro.",
+      "callouts": [
+        "Jioni",
+        "Kazi",
+        "Umakini"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Ahadi yetu",
+      "headline": "Eneo-kazi lako ni lako.",
+      "sub": "Tunachokiamini, na unachoweza kutudai.",
+      "caption": "Ahadi ya Themia: bila matangazo wala ufuatiliaji, bila akaunti, ununuzi mmoja bila usajili wa kulipia, nyepesi kwa PC yako, na msimbo ulio wazi kwa umma.",
+      "points": [
+        {
+          "title": "Bila matangazo, bila ufuatiliaji",
+          "text": "Hatuangalii unachofanya. Hakuna kitu ndani ya Themia kinachoripoti."
+        },
+        {
+          "title": "Bila akaunti",
+          "text": "Themia haihitaji kujisajili. Barua na kalenda yako huenda moja kwa moja kutoka kwenye PC yako hadi kwa mtoa huduma wako."
+        },
+        {
+          "title": "Lipa mara moja",
+          "text": "Kila wijeti iko kwenye toleo la bure. Pro ni ununuzi mmoja, bila usajili wa kulipia."
+        },
+        {
+          "title": "Nyepesi kwa PC yako",
+          "text": "Imejengwa kiasili kwa ajili ya Windows. Haifanyi kazi wakati hakuna kinachobadilika."
+        },
+        {
+          "title": "Wazi kusomwa",
+          "text": "Msimbo uko wazi kwa umma. Yeyote anaweza kukagua kile Themia inachofanya."
+        }
+      ],
+      "foot": "Anza bure, ukiwa na kila wijeti. Kwa lugha 40."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Wijeti na mionekano mingi kadiri upendavyo. Ununuzi mmoja, wako milele. Hakuna usajili wa kulipia.",
+    "keywords": [
+      "themia pro",
+      "wijeti bila kikomo",
+      "mionekano bila kikomo",
+      "desktop widgets",
+      "pro"
+    ]
+  }
+}

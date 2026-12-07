@@ -1,0 +1,223 @@
+{
+  "language": "pl-pl",
+  "title": "Themia",
+  "shortDescription": "Widżety, które mieszkają na pulpicie Windows: zegar, pogoda, kalendarz, poczta, zadania, wskaźniki systemu, pliki i więcej, na tapecie i za oknami. Ponad 120 widżetów, które łączą się we własne panele. Za darmo na start, bez reklam, bez konta.",
+  "description": [
+    "Themia umieszcza widżety na samym pulpicie: na tapecie, za twoimi oknami. Zawsze masz je w zasięgu wzroku i nigdy nie przeszkadzają. Żadnego okna do otwierania, żadnej ikony w zasobniku, tylko twój pulpit z tym, co chcesz na nim widzieć.",
+    "",
+    "MAŁE WIDŻETY DO WSZYSTKIEGO",
+    "• Zegar, alarmy, minutniki, stoper, odliczanie i Pomodoro",
+    "• Pogoda teraz i na cały tydzień, deszcz w ciągu godziny, jakość powietrza, słońce i księżyc",
+    "• Kalendarz, planer tygodnia, najbliższe spotkanie, poczta, zadania, kontakty i notatki",
+    "• Procesor, pamięć, grafika, dyski, sieć, ping i bateria, z wykresami na żywo",
+    "• Foldery, skróty, najnowsze pliki, dyski i Kosz",
+    "• Muzyka, głośność, mikser, jasność i szybkie ustawienia, takie jak Wi-Fi, Bluetooth i światło nocne",
+    "• Akcje, kursy walut, kanały wiadomości, czas ekranu, nawyki i więcej",
+    "",
+    "TWÓJ DZIEŃ NA PULPICIE",
+    "Zobacz najbliższe spotkanie i dołącz do niego jednym kliknięciem. Czytaj nową pocztę, odhaczaj zadania i przeglądaj swój tydzień bez otwierania aplikacji. Themia działa z kontami Microsoft (Outlook.com, Microsoft 365), iCloud, dowolnym kontem pocztowym IMAP oraz serwerami CalDAV i CardDAV, takimi jak Fastmail czy Nextcloud.",
+    "",
+    "MAŁE WIDŻETY, WŁASNE PANELE",
+    "Każdy widżet pokazuje jedną rzecz: odczyt, jego historię, listę, prognozę. Postaw je obok siebie, a połączą się w jeden panel. Tak zbudujesz dokładnie taki widżet, jakiego chcesz. Zaznacz kilka, a będą się przesuwać i zmieniać rozmiar razem.",
+    "",
+    "JEDEN WIDŻET, WIELE STYLÓW",
+    "Zegar może być cyfrowy, analogowy, klapkowy albo zapisany słowami. Odczyty pokażesz jako liczby, paski, pierścienie i wskaźniki, prognozy jako wiersze albo krzywą. Styl wybierasz na stronie widżetu.",
+    "",
+    "WSKAŻ JEDNO, ZOBACZ WSZĘDZIE",
+    "Wskaż dzień w kalendarzu, a prognoza i planer tygodnia podświetlą ten sam dzień. Wskaż chwilę na wykresie: każdy wykres ją zaznaczy, a odczyty pokażą stan z tej chwili. Tak samo działa to z aplikacjami, osobami, plikami i dyskami.",
+    "",
+    "UŁÓŻ TO PO SWOJEMU",
+    "Naciśnij Ctrl+Alt+W albo kliknij prawym przyciskiem i wybierz „Edit mode”, aby edytować pulpit. Galeria widżetów pokazuje każdy widżet tak, jak będzie wyglądał. Przeciągaj wszystko tam, gdzie chcesz, i przyciągaj do siatki. Opcje widżetu otworzysz z paska u góry; zaznacz kilka, a miejsce, konto czy dysk ustawisz raz dla wszystkich.",
+    "",
+    "WYGLĄD DO KAŻDEJ TAPETY",
+    "Zacznij od gotowego stylu, takiego jak Światło dnia, Północ czy Liquid glass, albo skomponuj własny: kolory, przezroczystość, obramowania, narożniki i czcionki. Każdy widżet może mieć własne tło, a Themia podąża za jasnym lub ciemnym motywem Windows.",
+    "",
+    "PULPIT NA KAŻDĄ PORĘ DNIA",
+    "Widoki trzymają w gotowości kilka pulpitów: jeden do pracy z kalendarzem i pocztą, jeden na wieczór z muzyką i pogodą, jeden do skupienia z samym minutnikiem. Przełączasz jednym kliknięciem, a każdy ekran może mieć własny.",
+    "",
+    "PRYWATNOŚĆ W STANDARDZIE",
+    "Themia nie ma reklam, śledzenia, analityki ani własnego konta. Poczta, kalendarze i zadania łączą się bezpośrednio z twojego komputera z twoim dostawcą; nic nie przechodzi przez nas. Twoje dane logowania szyfruje Windows wyłącznie dla twojego konta użytkownika Windows.",
+    "",
+    "LEKKA DLA KOMPUTERA",
+    "Zbudowana natywnie dla Windows 11 i skompilowana z wyprzedzeniem, Themia startuje szybko, zużywa mało pamięci i nic nie robi, dopóki nic się nie zmienia.",
+    "",
+    "ZA DARMO NA START",
+    "Wersja darmowa ma każdy widżet i każde ustawienie, z limitem 20 widżetów i 2 widoków. Themia Pro, jednorazowy zakup w Themii przez Microsoft Store, znosi oba limity na zawsze. Bez subskrypcji.",
+    "",
+    "W 40 językach. Dane pogodowe z Open-Meteo.com."
+  ],
+  "features": [
+    "Ponad 120 widżetów prosto na tapecie i za twoimi oknami",
+    "Zegar, alarmy, minutniki, odliczanie i Pomodoro",
+    "Pogoda teraz i na tydzień, deszcz, jakość powietrza, słońce i księżyc",
+    "Kalendarz, najbliższe spotkanie, poczta, zadania, kontakty i notatki",
+    "Dołączaj do najbliższego spotkania jednym kliknięciem",
+    "Wykresy na żywo dla procesora, pamięci, grafiki, dysków, sieci i baterii",
+    "Foldery, skróty, najnowsze pliki i wolne miejsce na każdym dysku",
+    "Muzyka, głośność, jasność, Wi-Fi, Bluetooth i inne szybkie ustawienia",
+    "Akcje, kursy walut, kanały wiadomości, czas ekranu i nawyki",
+    "Małe widżety łączą się we własne panele; kilka przesuwasz jak jeden",
+    "Kilka stylów na widżet: zegar cyfrowy, analogowy, klapkowy i słowny",
+    "Przeciągaj, zmieniaj rozmiar, przyciągaj do siatki; ustawiaj kilka widżetów naraz",
+    "Wskaż dzień, aplikację lub chwilę: każdy widżet to podświetli",
+    "Gotowe style oraz własne kolory, przezroczystość, obramowania i czcionki",
+    "Widoki: pulpit do pracy, na wieczór i do skupienia, osobny na każdy ekran",
+    "Działa z kontami Microsoft, iCloud, IMAP, CalDAV i CardDAV",
+    "Twoje dane zostają na komputerze; bez reklam, śledzenia i konta",
+    "Szybka i lekka: natywna, skompilowana z wyprzedzeniem",
+    "W 40 językach"
+  ],
+  "keywords": [
+    "widżety na pulpit",
+    "widżety",
+    "zegar na pulpit",
+    "pogoda na pulpit",
+    "kalendarz na pulpit",
+    "monitor systemu",
+    "personalizacja pulpitu"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64-bitowy (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Widżety, które mieszkają na pulpicie.",
+      "sub": "Na tapecie, za oknami, nad paskiem zadań. Zawsze w zasięgu wzroku, nigdy nie przeszkadzają.",
+      "caption": "Pulpit Windows z widżetami Themii na tapecie: zegar, najbliższe spotkanie, zadania i muzyka z jednej strony, pogoda i akcje z drugiej, nad paskiem zadań Windows."
+    },
+    {
+      "shot": "day",
+      "label": "Twój dzień",
+      "headline": "Twój dzień, zanim cokolwiek otworzysz.",
+      "sub": "Najbliższe spotkanie, twój tydzień, nowa poczta i zadania, prosto na pulpicie.",
+      "caption": "Pulpit z najbliższym spotkaniem i przyciskiem Dołącz, tym, co po nim, zadaniami, kalendarzem miesiąca, planerem tygodnia i skrzynką odbiorczą.",
+      "callouts": [
+        "Dołącz jednym kliknięciem",
+        "Twój tydzień",
+        "Nowa poczta"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Konta",
+      "headline": "Twój kalendarz, poczta i zadania.",
+      "sub": "Prosto z twojego komputera do twoich kont. Nic nie przechodzi przez nas.",
+      "caption": "Konta, z którymi łączy się Themia: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV i CardDAV.",
+      "callouts": [
+        "Kalendarze",
+        "Poczta",
+        "Zadania",
+        "Kontakty"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "Twój komputer",
+      "headline": "Twój komputer w jednym spojrzeniu.",
+      "sub": "Procesor, pamięć, grafika, sieć i bateria z wykresami na żywo. Bez Menedżera zadań.",
+      "caption": "Pulpit z widżetami systemowymi z jednej strony: procesor, pamięć, grafika, sieć, ping, bateria, dysk i programy, które najbardziej obciążają komputer.",
+      "callouts": [
+        "Wykresy na żywo",
+        "Co obciąża komputer",
+        "Sieć w obie strony"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Pogoda i czas",
+      "headline": "Pogoda i czas, zawsze pod ręką.",
+      "sub": "Prognoza, deszcz w ciągu godziny, słońce i księżyc, zegary i alarmy.",
+      "caption": "Pulpit z pogodą teraz i na tydzień, deszczem w ciągu godziny, drogą słońca, jakością powietrza, księżycem, dużym zegarem i alarmem.",
+      "callouts": [
+        "Słońce, księżyc, powietrze",
+        "Deszcz w ciągu godziny",
+        "Alarmy i minutniki"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Widżety",
+      "headline": "Ponad 120 widżetów.",
+      "sub": "Muzyka, akcje, nawyki, czas ekranu, notatki, kanały i szybkie ustawienia. Każdy z nich jest w wersji darmowej.",
+      "caption": "Ściana widżetów Themii: czas ekranu, dźwięk, teraz odtwarzane, jakość powietrza, nawyki, dyski, kontakty, akcje, kursy walut, odliczanie, notatki i więcej."
+    },
+    {
+      "shot": "amount",
+      "label": "Po twojemu",
+      "headline": "Od jednego zegara po pełny dashboard.",
+      "sub": "Postaw na pulpicie tyle, ile chcesz, i tam, gdzie chcesz.",
+      "caption": "Dwa pulpity z tą samą tapetą: jeden tylko z zegarem, drugi pełen widżetów.",
+      "callouts": [
+        "Jeden zegar",
+        "Wszystko"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Wygląd",
+      "headline": "Wygląd do każdej tapety.",
+      "sub": "Kolory, szkło, obramowania, narożniki i czcionki. Wybierz gotowy styl albo skomponuj własny.",
+      "caption": "Jeden pulpit w czterech odsłonach, każda na własnej tapecie: styl Themii, Światło dnia, Liquid glass i Północ."
+    },
+    {
+      "shot": "views",
+      "label": "Widoki",
+      "headline": "Pulpit na każdą porę dnia.",
+      "sub": "Jeden do pracy, jeden na wieczór, jeden do skupienia. Przełącz jednym kliknięciem albo daj każdemu ekranowi własny.",
+      "caption": "Trzy pulpity jednego komputera: wieczór z muzyką i prognozą, dzień pracy i pulpit do skupienia z minutnikiem Pomodoro.",
+      "callouts": [
+        "Wieczór",
+        "Praca",
+        "Skupienie"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Nasza obietnica",
+      "headline": "Twój pulpit należy do ciebie.",
+      "sub": "W co wierzymy i z czego możesz nas rozliczać.",
+      "caption": "Obietnica Themii: bez reklam i śledzenia, bez konta, jeden zakup bez subskrypcji, lekkość dla komputera i publiczny kod.",
+      "points": [
+        {
+          "title": "Bez reklam, bez śledzenia",
+          "text": "Nie patrzymy, co robisz. Nic w Themii tego nie zgłasza."
+        },
+        {
+          "title": "Bez konta",
+          "text": "Themia nie wymaga rejestracji. Poczta i kalendarz idą prosto z twojego komputera do dostawcy."
+        },
+        {
+          "title": "Płacisz raz",
+          "text": "Każdy widżet jest w wersji darmowej. Pro to jednorazowy zakup, bez subskrypcji."
+        },
+        {
+          "title": "Lekka dla komputera",
+          "text": "Zbudowana natywnie dla Windows. Nic nie robi, dopóki nic się nie zmienia."
+        },
+        {
+          "title": "Otwarty kod",
+          "text": "Kod jest publiczny. Każdy może sprawdzić, co robi Themia."
+        }
+      ],
+      "foot": "Za darmo na start, z każdym widżetem. W 40 językach."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Tyle widżetów i widoków, ile chcesz. Jeden zakup, twój na zawsze. Bez subskrypcji.",
+    "keywords": [
+      "themia pro",
+      "nielimitowane widżety",
+      "nielimitowane widoki",
+      "widżety na pulpit",
+      "pro"
+    ]
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "language": "nl-nl",
+  "title": "Themia",
+  "shortDescription": "Widgets die op je Windows-bureaublad wonen: klok, weer, agenda, mail, taken, systeemmeters, bestanden en meer, op je achtergrond en achter je vensters. Meer dan 120 widgets die samen je eigen panelen vormen. Gratis om te beginnen, zonder advertenties, zonder account.",
+  "description": [
+    "Themia zet widgets op het bureaublad zelf: op je achtergrond, achter je vensters. Altijd één blik verwijderd en nooit in de weg. Geen venster om te openen, geen pictogram in het systeemvak, alleen je bureaublad met wat jij erop wilt zien.",
+    "",
+    "KLEINE WIDGETS VOOR ALLES",
+    "• Klok, alarmen, timers, stopwatch, aftelklok en Pomodoro",
+    "• Het weer nu en voor de hele week, regen in het komende uur, luchtkwaliteit, zon en maan",
+    "• Agenda, weekplanner, volgende vergadering, mail, taken, contactpersonen en notities",
+    "• Processor, geheugen, grafische kaart, schijven, netwerk, ping en accu, met live grafieken",
+    "• Mappen, snelkoppelingen, je nieuwste bestanden, stations en de Prullenbak",
+    "• Muziek, volume, de mixer, helderheid en snelle instellingen zoals Wi-Fi, Bluetooth en nachtlampje",
+    "• Aandelen, wisselkoersen, nieuwsfeeds, schermtijd, gewoontes en meer",
+    "",
+    "JE DAG OP JE BUREAUBLAD",
+    "Zie je volgende vergadering en neem met één klik deel. Lees nieuwe mail, vink taken af en bekijk je week zonder een app te openen. Themia werkt met Microsoft-accounts (Outlook.com, Microsoft 365), iCloud, elk IMAP-mailaccount en CalDAV- en CardDAV-servers zoals Fastmail of Nextcloud.",
+    "",
+    "KLEINE WIDGETS, JE EIGEN PANELEN",
+    "Elke widget toont één ding: een waarde, het verloop ervan, een lijst, een verwachting. Zet ze naast elkaar en ze vormen samen één paneel, zodat je precies de widget bouwt die je wilt. Selecteer er meerdere en ze bewegen en schalen als één.",
+    "",
+    "EÉN WIDGET, VEEL STIJLEN",
+    "Een klok kan digitaal zijn, analoog, een flipklok of uitgeschreven in woorden. Waarden verschijnen als getallen, balken, ringen of meters, verwachtingen als rijen of als curve. Kies de stijl op de eigen pagina van de widget.",
+    "",
+    "WIJS HET AAN, ZIE HET OVERAL",
+    "Wijs een dag aan in de agenda en de weersverwachting en je weekplanner lichten dezelfde dag op. Wijs een moment aan in een grafiek en elke grafiek markeert het, terwijl de waarden dat moment tonen. Hetzelfde geldt voor apps, personen, bestanden en stations.",
+    "",
+    "RICHT HET IN ZOALS JIJ WILT",
+    "Druk op Ctrl+Alt+W, of klik met rechts en kies ‘Edit mode’, om je bureaublad te bewerken. De widgetgalerie toont elke widget zoals hij eruit komt te zien. Sleep alles waar je het hebben wilt en laat het op het raster vastklikken. De opties van een widget open je via de balk bovenaan; selecteer er meerdere en een plaats, account of station stel je in één keer voor allemaal in.",
+    "",
+    "EEN LOOK VOOR ELKE ACHTERGROND",
+    "Begin met een voorinstelling zoals Daglicht, Middernacht of Liquid glass, of stel je eigen samen: kleuren, transparantie, randen, hoeken en lettertypen. Elke widget kan een eigen achtergrond hebben, en Themia volgt het lichte of donkere thema van Windows.",
+    "",
+    "EEN BUREAUBLAD VOOR ELK DEEL VAN JE DAG",
+    "Weergaven houden meerdere bureaubladen klaar: een voor je werk met je agenda en mail, een voor de avond met muziek en het weer, een voor focus met niets dan een timer. Wissel met één klik, en geef elk scherm zijn eigen.",
+    "",
+    "PRIVÉ VAN DE GROND AF",
+    "Themia heeft geen advertenties, geen tracking, geen analyse en geen eigen account. Mail, agenda's en taken verbinden rechtstreeks vanaf je pc met je provider; niets loopt via ons. Je aanmeldingen worden door Windows versleuteld, alleen voor jouw Windows-gebruiker.",
+    "",
+    "LICHT VOOR JE PC",
+    "Native gebouwd voor Windows 11 en vooraf gecompileerd: Themia start snel, gebruikt weinig geheugen en doet niets zolang er niets verandert.",
+    "",
+    "GRATIS OM TE BEGINNEN",
+    "Elke widget en elke instelling zit in de gratis versie, met maximaal 20 widgets en 2 weergaven. Themia Pro, één aankoop in Themia via de Microsoft Store, heft beide limieten voorgoed op. Geen abonnement.",
+    "",
+    "In 40 talen. Weergegevens van Open-Meteo.com."
+  ],
+  "features": [
+    "Meer dan 120 widgets, direct op je achtergrond en achter je vensters",
+    "Klok, alarmen, timers, aftelklok en Pomodoro",
+    "Het weer nu en voor de week, regen, luchtkwaliteit, zon en maan",
+    "Agenda, volgende vergadering, mail, taken, contactpersonen en notities",
+    "Neem met één klik deel aan je volgende vergadering",
+    "Live grafieken voor processor, geheugen, grafische kaart, schijven, netwerk en accu",
+    "Mappen, snelkoppelingen, je nieuwste bestanden en vrije ruimte op elk station",
+    "Muziek, volume, helderheid, Wi-Fi, Bluetooth en andere snelle instellingen",
+    "Aandelen, wisselkoersen, nieuwsfeeds, schermtijd en gewoontes",
+    "Kleine widgets vormen je eigen panelen; meerdere bewegen als één",
+    "Meerdere stijlen per widget: digitale, analoge, flip- en woordklokken",
+    "Slepen, schalen en op het raster vastklikken; meerdere widgets tegelijk instellen",
+    "Wijs een dag, app of moment aan: elke widget licht het op",
+    "Voorinstellingen en je eigen kleuren, transparantie, randen en lettertypen",
+    "Weergaven: een bureaublad voor werk, de avond en focus, een per scherm",
+    "Werkt met Microsoft-accounts, iCloud, IMAP, CalDAV en CardDAV",
+    "Je gegevens blijven op je pc; geen advertenties, geen tracking, geen account",
+    "Snel en licht: native en vooraf gecompileerd",
+    "In 40 talen"
+  ],
+  "keywords": [
+    "bureaublad widgets",
+    "widgets",
+    "klok widget",
+    "weer widget",
+    "agenda widget",
+    "systeemmonitor",
+    "bureaublad aanpassen"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64-bit (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Widgets die op je bureaublad wonen.",
+      "sub": "Op je achtergrond, achter je vensters, boven de taakbalk. Altijd één blik verwijderd, nooit in de weg.",
+      "caption": "Een Windows-bureaublad met de widgets van Themia: klok, volgende vergadering, taken en muziek aan de ene kant, het weer en een aandeel aan de andere, boven de taakbalk."
+    },
+    {
+      "shot": "day",
+      "label": "Je dag",
+      "headline": "Je dag, voordat je iets opent.",
+      "sub": "Je volgende vergadering, je week, nieuwe mail en je taken, direct op het bureaublad.",
+      "caption": "Een bureaublad met de volgende vergadering en de knop Deelnemen, wat daarna komt, taken, een maandkalender, een weekplanner en het Postvak IN.",
+      "callouts": [
+        "Deelnemen met één klik",
+        "Je week",
+        "Nieuwe mail"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Accounts",
+      "headline": "Je agenda, mail en taken.",
+      "sub": "Rechtstreeks van je pc naar je accounts. Niets loopt via ons.",
+      "caption": "Accounts waarmee Themia verbindt: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV en CardDAV.",
+      "callouts": [
+        "Agenda's",
+        "Mail",
+        "Taken",
+        "Contactpersonen"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "Je pc",
+      "headline": "Je pc in één oogopslag.",
+      "sub": "Processor, geheugen, grafische kaart, netwerk en accu met live grafieken. Taakbeheer heb je niet meer nodig.",
+      "caption": "Een bureaublad met systeemwidgets aan één kant: processor, geheugen, grafische kaart, netwerk, ping, accu, een station en de programma's die het meest gebruiken.",
+      "callouts": [
+        "Live grafieken",
+        "Wat je pc gebruikt",
+        "Netwerk, up en down"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Weer en tijd",
+      "headline": "Het weer en de tijd, altijd bij de hand.",
+      "sub": "De verwachting, regen in het komende uur, de zon en de maan, klokken en alarmen.",
+      "caption": "Een bureaublad met het weer nu en voor de week, regen in het komende uur, de zonnebaan, luchtkwaliteit, de maan, een grote klok en een alarm.",
+      "callouts": [
+        "Zon, maan en lucht",
+        "Regen het komende uur",
+        "Alarmen en timers"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Widgets",
+      "headline": "Meer dan 120 widgets.",
+      "sub": "Muziek, aandelen, gewoontes, schermtijd, notities, feeds en snelle instellingen. Ze zitten allemaal in de gratis versie.",
+      "caption": "Een wand vol Themia-widgets: schermtijd, geluid, nu afgespeeld, luchtkwaliteit, gewoontes, stations, contactpersonen, aandelen, wisselkoersen, een aftelklok, notities en meer."
+    },
+    {
+      "shot": "amount",
+      "label": "Van jou",
+      "headline": "Van één klok tot een volledig dashboard.",
+      "sub": "Zet zo weinig of zo veel op je bureaublad als je wilt, waar je maar wilt.",
+      "caption": "Twee bureaubladen met dezelfde achtergrond: een met alleen een klok, een vol widgets.",
+      "callouts": [
+        "Eén klok",
+        "Alles"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Looks",
+      "headline": "Een look voor elke achtergrond.",
+      "sub": "Kleuren, glas, randen, hoeken en lettertypen. Kies een voorinstelling of stel je eigen samen.",
+      "caption": "Eén bureaublad in vier looks, elk op een eigen achtergrond: die van Themia, Daglicht, Liquid glass en Middernacht."
+    },
+    {
+      "shot": "views",
+      "label": "Weergaven",
+      "headline": "Een bureaublad voor elk deel van je dag.",
+      "sub": "Een voor je werk, een voor de avond, een voor focus. Wissel met één klik of geef elk scherm zijn eigen.",
+      "caption": "Drie bureaubladen van één pc: de avond met muziek en de verwachting, de werkdag en een focusbureaublad met een Pomodoro-timer.",
+      "callouts": [
+        "Avond",
+        "Werk",
+        "Focus"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Onze belofte",
+      "headline": "Je bureaublad is van jou.",
+      "sub": "Waar we in geloven, en waar je ons aan mag houden.",
+      "caption": "De belofte van Themia: geen advertenties en geen tracking, geen account, één aankoop zonder abonnement, licht voor je pc en openbare code.",
+      "points": [
+        {
+          "title": "Geen advertenties, geen tracking",
+          "text": "We kijken niet naar wat je doet. Niets in Themia geeft het door."
+        },
+        {
+          "title": "Geen account",
+          "text": "Themia vraagt geen registratie. Je mail en agenda gaan rechtstreeks van je pc naar je provider."
+        },
+        {
+          "title": "Eén keer betalen",
+          "text": "Elke widget zit in de gratis versie. Pro is één aankoop, geen abonnement."
+        },
+        {
+          "title": "Licht voor je pc",
+          "text": "Native gebouwd voor Windows. Het doet niets zolang er niets verandert."
+        },
+        {
+          "title": "Open om te lezen",
+          "text": "De code is openbaar. Iedereen kan nagaan wat Themia doet."
+        }
+      ],
+      "foot": "Gratis om te beginnen, met elke widget. In 40 talen."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Zoveel widgets en weergaven als je wilt. Eén aankoop, voorgoed van jou. Geen abonnement.",
+    "keywords": [
+      "themia pro",
+      "onbeperkte widgets",
+      "onbeperkte weergaven",
+      "bureaublad widgets",
+      "pro"
+    ]
+  }
+}
