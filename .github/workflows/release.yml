@@ -39,6 +39,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # The .NET SDK of the PC Themia is made on, exactly. A newer patch brings a newer Windows
+  # projection whose analyzers (CsWinRT1032 with 10.0.404) fail this build; raise it here when
+  # that PC's SDK is raised.
+  DOTNET_SDK: '10.0.400'
   DOTNET_NOLOGO: 'true'
   DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
   MSBUILDDISABLENODEREUSE: '1'
@@ -50,9 +54,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # A global.json made for this run holds dotnet to DOTNET_SDK; the runner has newer ones too.
+      - name: Pin the .NET SDK
+        shell: pwsh
+        run: |
+          '{ "sdk": { "version": "' + $env:DOTNET_SDK + '", "rollForward": "disable" } }' | Set-Content global.json
+
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: ${{ env.DOTNET_SDK }}
 
       # The suites were written on the PC Themia is made on; its time zone is given to the runner
       # rather than left to chance.
@@ -101,9 +111,15 @@ jobs:
           "release=$($release.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           "Themia $version, $(if ($release) { 'a release' } else { 'a trial' })" >> $env:GITHUB_STEP_SUMMARY
 
+      # A global.json made for this run holds dotnet to DOTNET_SDK; the runner has newer ones too.
+      - name: Pin the .NET SDK
+        shell: pwsh
+        run: |
+          '{ "sdk": { "version": "' + $env:DOTNET_SDK + '", "rollForward": "disable" } }' | Set-Content global.json
+
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: ${{ env.DOTNET_SDK }}
 
       # Windows PowerShell, the shell both scripts are run in on the PC Themia is made on (its Appx
       # commands are its own; PowerShell 7 only borrows them).
