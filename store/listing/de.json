@@ -1,7 +1,7 @@
 {
   "language": "de-de",
   "title": "Themia",
-  "shortDescription": "Widgets, die auf deinem Windows-Desktop leben: Uhr, Wetter, Kalender, Mail, Aufgaben, Systemanzeigen, Dateien und mehr, auf deinem Hintergrundbild und hinter deinen Fenstern. 126 Widgets, die sich zu eigenen Panels verbinden. Gratis zum Start, ohne Werbung, ohne Konto.",
+  "shortDescription": "Widgets, die auf deinem Windows-Desktop leben: Uhr, Wetter, Kalender, Mail, Aufgaben, Systemanzeigen, Dateien und mehr, auf deinem Hintergrundbild und hinter deinen Fenstern. Über 120 Widgets, die sich zu eigenen Panels fügen. Gratis starten, ohne Werbung, ohne Konto.",
   "description": [
     "Themia legt Widgets auf den Desktop selbst: auf dein Hintergrundbild, hinter deine Fenster. Sie sind immer einen Blick entfernt und nie im Weg. Kein Fenster zum Öffnen, kein Symbol im Infobereich, nur dein Desktop mit dem, was du darauf sehen willst.",
     "",
@@ -47,7 +47,7 @@
     "In 40 Sprachen. Wetterdaten von Open-Meteo.com."
   ],
   "features": [
-    "126 Widgets, direkt auf deinem Hintergrundbild und hinter deinen Fenstern",
+    "Über 120 Widgets, direkt auf deinem Hintergrundbild und hinter deinen Fenstern",
     "Uhr, Wecker, Timer, Countdown und Pomodoro",
     "Wetter jetzt und für die Woche, Regen, Luftqualität, Sonne und Mond",
     "Kalender, nächste Besprechung, Mail, Aufgaben, Kontakte und Notizen",
@@ -164,7 +164,7 @@
       "label": "Looks",
       "headline": "Ein Look für jedes Hintergrundbild.",
       "sub": "Farben, Glas, Rahmen, Ecken und Schriften. Wähle eine Vorlage oder mische deine eigene.",
-      "caption": "Ein Desktop in vier Looks, jeder auf seinem eigenen Hintergrundbild: Themias eigener, Tageslicht, Glas und Terminal."
+      "caption": "Ein Desktop in vier Looks, jeder auf seinem eigenen Hintergrundbild: Themias eigener, Tageslicht, Liquid Glass und Mitternacht."
     },
     {
       "shot": "views",

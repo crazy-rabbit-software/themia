@@ -1,0 +1,223 @@
+{
+  "language": "fil-ph",
+  "title": "Themia",
+  "shortDescription": "Mga widget na nakatira sa Windows desktop mo: orasan, panahon, kalendaryo, mail, gawain, system meter, file at marami pa, sa wallpaper mo at sa likod ng mga window. Mahigit 120 widget na nagsasama bilang sarili mong panel. Libreng simulan, walang ads, walang account.",
+  "description": [
+    "Inilalagay ng Themia ang mga widget mismo sa desktop: sa wallpaper mo, sa likod ng mga window. Isang sulyap lang ang layo, pero hindi kailanman nakaharang. Walang window na bubuksan at walang icon sa tray, ang desktop mo lang kasama ang gusto mong makita roon.",
+    "",
+    "MALILIIT NA WIDGET PARA SA LAHAT",
+    "• Orasan, alarm, timer, stopwatch, countdown at Pomodoro",
+    "• Panahon ngayon at sa buong linggo, ulan sa susunod na oras, kalidad ng hangin, araw at buwan",
+    "• Kalendaryo, planner ng linggo, susunod na meeting, mail, mga gawain, contact at tala",
+    "• Processor, memory, graphics, disk, network, ping at baterya, may live na graph",
+    "• Mga folder, shortcut, pinakabago mong file, mga drive at ang Recycle Bin",
+    "• Musika, volume, mixer, liwanag ng screen at mabilisang setting tulad ng Wi-Fi, Bluetooth at night light",
+    "• Stocks, exchange rate, news feed, oras sa screen, mga gawi at marami pa",
+    "",
+    "ANG ARAW MO SA DESKTOP MO",
+    "Tingnan ang susunod mong meeting at sumali sa isang click. Basahin ang bagong mail, i-check ang mga gawain at silipin ang linggo mo nang hindi nagbubukas ng app. Gumagana ang Themia sa mga Microsoft account (Outlook.com, Microsoft 365), iCloud, anumang IMAP mail account, at mga CalDAV at CardDAV server tulad ng Fastmail o Nextcloud.",
+    "",
+    "MALILIIT NA WIDGET, SARILI MONG PANEL",
+    "Iisang bagay ang ipinapakita ng bawat widget: isang reading, ang kasaysayan nito, isang listahan, isang forecast. Pagtabihin mo sila at magiging isang panel sila, kaya mabubuo mo ang mismong widget na gusto mo. Pumili ng ilan at sabay-sabay silang gagalaw at magbabago ng laki.",
+    "",
+    "ISANG WIDGET, MARAMING ESTILO",
+    "Ang orasan ay puwedeng digital, analog, flip clock o nakasulat sa salita. Ang mga reading ay puwedeng numero, bar, ring o gauge, at ang forecast ay hanay o kurba. Piliin ang estilo sa sariling pahina ng widget.",
+    "",
+    "ITURO ANG ISA, MAKIKITA SA LAHAT",
+    "Ituro ang isang araw sa kalendaryo at iilaw din ang parehong araw sa forecast at sa planner ng linggo mo. Ituro ang isang sandali sa graph at mamarkahan ito ng bawat graph, habang ipinapakita ng mga reading ang sandaling iyon. Ganoon din sa mga app, tao, file at drive.",
+    "",
+    "AYUSIN AYON SA GUSTO MO",
+    "Pindutin ang Ctrl+Alt+W, o mag-right-click at piliin ang \"Edit mode\", para i-edit ang desktop mo. Ipinapakita ng widget gallery ang bawat widget kung ano ang magiging itsura nito. I-drag ang mga ito kung saan mo gusto at hayaang dumikit sa grid. Bumubukas ang mga opsyon ng widget mula sa bar sa itaas; pumili ng ilan at isang beses mo lang itatakda ang lugar, account o drive para sa lahat.",
+    "",
+    "ISANG ITSURA PARA SA BAWAT WALLPAPER",
+    "Magsimula sa preset tulad ng Liwanag ng araw, Hatinggabi o Liquid glass, o gumawa ng sarili mo: kulay, transparency, border, kanto at font. Puwedeng may sariling background ang bawat widget, at sinusundan ng Themia ang light o dark na tema ng Windows.",
+    "",
+    "ISANG DESKTOP PARA SA BAWAT BAHAGI NG ARAW MO",
+    "Nakahanda ang ilang desktop sa Mga view: isa para sa trabaho na may kalendaryo at mail, isa para sa gabi na may musika at panahon, isa para sa focus na timer lang ang laman. Lumipat sa isang click, at bigyan ng sariling view ang bawat display.",
+    "",
+    "PRIBADO MULA SA SIMULA",
+    "Walang ads, walang tracking, walang analytics at walang sariling account ang Themia. Direktang kumokonekta ang mail, kalendaryo at gawain mula sa PC mo papunta sa provider mo; walang dumadaan sa amin. Ang mga sign-in mo ay ini-encrypt ng Windows para lang sa Windows user mo.",
+    "",
+    "MAGAAN SA PC MO",
+    "Native na ginawa para sa Windows 11 at naka-compile na agad, mabilis magbukas ang Themia, kaunti ang memory na ginagamit at hindi gumagana habang walang nagbabago.",
+    "",
+    "LIBRENG SIMULAN",
+    "Nasa libreng bersyon ang bawat widget at bawat setting, na may hanggang 20 widget at 2 view. Ang Themia Pro, isang beses na pagbili sa Themia sa pamamagitan ng Microsoft Store, ay nag-aalis ng dalawang limitasyong iyon habambuhay. Walang subscription.",
+    "",
+    "Sa 40 wika. Weather data mula sa Open-Meteo.com."
+  ],
+  "features": [
+    "Mahigit 120 widget, mismo sa wallpaper mo at sa likod ng mga window",
+    "Orasan, alarm, timer, countdown at Pomodoro",
+    "Panahon ngayon at sa buong linggo, ulan, kalidad ng hangin, araw at buwan",
+    "Kalendaryo, susunod na meeting, mail, mga gawain, contact at tala",
+    "Sumali sa susunod mong meeting sa isang click",
+    "Live na graph para sa processor, memory, graphics, disk, network at baterya",
+    "Mga folder, shortcut, pinakabago mong file at libreng espasyo sa bawat drive",
+    "Musika, volume, liwanag ng screen, Wi-Fi, Bluetooth at iba pang mabilisang setting",
+    "Stocks, exchange rate, news feed, oras sa screen at mga gawi",
+    "Nagsasama ang maliliit na widget bilang sarili mong panel; sabay gumagalaw ang ilan",
+    "Ilang estilo bawat widget: digital, analog, flip at word clock",
+    "I-drag, baguhin ang laki at idikit sa grid; itakda ang ilang widget nang sabay",
+    "Ituro ang isang araw, app o sandali: iilaw ito sa bawat widget",
+    "Mga preset at sarili mong kulay, transparency, border at font",
+    "Mga view: desktop para sa trabaho, gabi at focus, isa bawat display",
+    "Gumagana sa mga Microsoft account, iCloud, IMAP, CalDAV at CardDAV",
+    "Nananatili sa PC mo ang data mo; walang ads, walang tracking, walang account",
+    "Mabilis at magaan: native at naka-compile na agad",
+    "Sa 40 wika"
+  ],
+  "keywords": [
+    "desktop widgets",
+    "widgets",
+    "clock widget",
+    "weather widget",
+    "calendar widget",
+    "system monitor",
+    "desktop customization"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64-bit (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Mga widget na nakatira sa desktop mo.",
+      "sub": "Sa wallpaper mo, sa likod ng mga window, sa itaas ng taskbar. Isang sulyap lang ang layo, hindi kailanman nakaharang.",
+      "caption": "Isang Windows desktop na may mga widget ng Themia sa wallpaper: orasan, susunod na meeting, gawain at musika sa isang gilid, panahon at isang stock sa kabila, sa itaas ng taskbar."
+    },
+    {
+      "shot": "day",
+      "label": "Ang araw mo",
+      "headline": "Ang araw mo, bago ka pa magbukas ng kahit ano.",
+      "sub": "Ang susunod mong meeting, ang linggo mo, bagong mail at mga gawain, mismo sa desktop.",
+      "caption": "Isang desktop na may susunod na meeting at ang Sumali na button nito, ang mga kasunod, mga gawain, kalendaryo ng buwan, planner ng linggo at ang inbox.",
+      "callouts": [
+        "Sumali sa isang click",
+        "Ang linggo mo",
+        "Bagong mail"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Mga account",
+      "headline": "Ang kalendaryo, mail at gawain mo.",
+      "sub": "Direkta mula sa PC mo papunta sa mga account mo. Walang dumadaan sa amin.",
+      "caption": "Mga account na kinokonektahan ng Themia: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV at CardDAV.",
+      "callouts": [
+        "Kalendaryo",
+        "Mail",
+        "Mga gawain",
+        "Mga contact"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "Ang PC mo",
+      "headline": "Ang PC mo sa isang sulyap.",
+      "sub": "Processor, memory, graphics, network at baterya na may live na graph. Hindi na kailangan ng Task Manager.",
+      "caption": "Isang desktop na may mga system widget sa isang gilid: processor, memory, graphics, network, ping, baterya, isang drive at ang mga program na pinakamalakas gumamit.",
+      "callouts": [
+        "Live na graph",
+        "Ano ang gumagamit ng PC mo",
+        "Network, pataas at pababa"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Panahon at oras",
+      "headline": "Ang panahon at oras, laging nandiyan.",
+      "sub": "Ang forecast, ulan sa susunod na oras, araw at buwan, mga orasan at alarm.",
+      "caption": "Isang desktop na may panahon ngayon at sa buong linggo, ulan sa susunod na oras, landas ng araw, kalidad ng hangin, buwan, malaking orasan at alarm.",
+      "callouts": [
+        "Araw, buwan at hangin",
+        "Ulan sa susunod na oras",
+        "Mga alarm at timer"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Mga widget",
+      "headline": "Mahigit 120 widget.",
+      "sub": "Musika, stocks, mga gawi, oras sa screen, tala, feed at mabilisang setting. Lahat ay nasa libreng bersyon.",
+      "caption": "Isang pader ng mga widget ng Themia: oras sa screen, tunog, tumutugtog ngayon, kalidad ng hangin, gawi, drive, contact, stocks, exchange rate, countdown, tala at iba pa."
+    },
+    {
+      "shot": "amount",
+      "label": "Sa iyo",
+      "headline": "Mula isang orasan hanggang buong dashboard.",
+      "sub": "Maglagay ng kaunti o marami sa desktop mo hangga't gusto mo, kahit saan mo gusto.",
+      "caption": "Dalawang desktop na pareho ang wallpaper: isa na may orasan lang, isa na puno ng widget.",
+      "callouts": [
+        "Isang orasan",
+        "Lahat"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Mga itsura",
+      "headline": "Isang itsura para sa bawat wallpaper.",
+      "sub": "Kulay, salamin, border, kanto at font. Pumili ng preset o gumawa ng sarili mo.",
+      "caption": "Isang desktop sa apat na itsura, bawat isa sa sariling wallpaper: ang sa Themia, Liwanag ng araw, Liquid glass at Hatinggabi."
+    },
+    {
+      "shot": "views",
+      "label": "Mga view",
+      "headline": "Isang desktop para sa bawat bahagi ng araw mo.",
+      "sub": "Isa para sa trabaho, isa para sa gabi, isa para sa focus. Lumipat sa isang click, o bigyan ng sarili ang bawat display.",
+      "caption": "Tatlong desktop ng iisang PC: ang gabi na may musika at forecast, ang araw ng trabaho, at isang focus desktop na may Pomodoro timer.",
+      "callouts": [
+        "Gabi",
+        "Trabaho",
+        "Focus"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Ang pangako namin",
+      "headline": "Iyo ang desktop mo.",
+      "sub": "Ang pinaniniwalaan namin, at ang puwede mong panagutin sa amin.",
+      "caption": "Ang pangako ng Themia: walang ads at walang tracking, walang account, isang beses na bayad at walang subscription, magaan sa PC mo, at pampublikong code.",
+      "points": [
+        {
+          "title": "Walang ads, walang tracking",
+          "text": "Hindi namin tinitingnan ang ginagawa mo. Walang bahagi ng Themia na nag-uulat nito."
+        },
+        {
+          "title": "Walang account",
+          "text": "Hindi kailangang mag-sign up sa Themia. Direkta mula sa PC mo papunta sa provider mo ang mail at kalendaryo mo."
+        },
+        {
+          "title": "Isang bayad lang",
+          "text": "Nasa libreng bersyon ang bawat widget. Isang beses na pagbili ang Pro, walang subscription."
+        },
+        {
+          "title": "Magaan sa PC mo",
+          "text": "Native na ginawa para sa Windows. Hindi ito gumagana habang walang nagbabago."
+        },
+        {
+          "title": "Bukas para basahin",
+          "text": "Pampubliko ang code. Kahit sino ay puwedeng mag-check kung ano ang ginagawa ng Themia."
+        }
+      ],
+      "foot": "Libreng simulan, kasama ang bawat widget. Sa 40 wika."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Kahit ilang widget at view ang gusto mo. Isang beses na bayad, sa iyo habambuhay. Walang subscription.",
+    "keywords": [
+      "themia pro",
+      "unlimited widgets",
+      "unlimited views",
+      "desktop widgets",
+      "pro"
+    ]
+  }
+}

@@ -160,9 +160,9 @@
           "id": "processes",
           "kind": "topProcesses",
           "at": [
-            660,
+            570,
             24,
-            280,
+            350,
             248
           ]
         },
@@ -170,9 +170,9 @@
           "id": "ping",
           "kind": "ping",
           "at": [
-            660,
-            288,
-            280,
+            936,
+            324,
+            290,
             84
           ]
         },
@@ -180,9 +180,9 @@
           "id": "pingHistory",
           "kind": "pingAverage",
           "at": [
-            660,
-            372,
-            280,
+            936,
+            408,
+            290,
             64
           ],
           "config": {
@@ -193,9 +193,9 @@
           "id": "pingAverage",
           "kind": "pingAverage",
           "at": [
-            660,
-            436,
-            280,
+            936,
+            472,
+            290,
             30
           ]
         },
@@ -203,9 +203,9 @@
           "id": "pingMinimum",
           "kind": "pingMinimum",
           "at": [
-            660,
-            466,
-            280,
+            936,
+            502,
+            290,
             30
           ]
         },
@@ -213,9 +213,9 @@
           "id": "pingMaximum",
           "kind": "pingMaximum",
           "at": [
-            660,
-            496,
-            280,
+            936,
+            532,
+            290,
             30
           ]
         },
@@ -223,9 +223,9 @@
           "id": "pingJitter",
           "kind": "pingJitter",
           "at": [
-            660,
-            526,
-            280,
+            936,
+            562,
+            290,
             30
           ]
         },
@@ -233,9 +233,9 @@
           "id": "gpu",
           "kind": "gpu",
           "at": [
-            964,
+            936,
             24,
-            262,
+            290,
             84
           ]
         },
@@ -243,9 +243,9 @@
           "id": "gpuHistory",
           "kind": "gpuLoad",
           "at": [
-            964,
+            936,
             108,
-            262,
+            290,
             64
           ],
           "config": {
@@ -256,9 +256,9 @@
           "id": "gpuDedicatedMemory",
           "kind": "gpuDedicatedMemory",
           "at": [
-            964,
+            936,
             172,
-            262,
+            290,
             30
           ]
         },
@@ -266,9 +266,9 @@
           "id": "gpuSharedMemory",
           "kind": "gpuSharedMemory",
           "at": [
-            964,
+            936,
             202,
-            262,
+            290,
             30
           ]
         },
@@ -276,9 +276,9 @@
           "id": "gpuTemperature",
           "kind": "gpuTemperature",
           "at": [
-            964,
+            936,
             232,
-            262,
+            290,
             30
           ]
         },
@@ -286,9 +286,9 @@
           "id": "gpuFan",
           "kind": "gpuFan",
           "at": [
-            964,
+            936,
             262,
-            262,
+            290,
             30
           ]
         },
@@ -296,20 +296,20 @@
           "id": "network",
           "kind": "network",
           "at": [
-            964,
-            324,
-            262,
-            128
+            566,
+            292,
+            350,
+            70
           ]
         },
         {
           "id": "networkHistory",
           "kind": "networkDownload",
           "at": [
-            964,
-            452,
-            262,
-            64
+            566,
+            362,
+            350,
+            70
           ],
           "config": {
             "trend": "Line"
@@ -319,9 +319,9 @@
           "id": "networkLocalAddress",
           "kind": "networkLocalAddress",
           "at": [
-            964,
-            516,
-            262,
+            566,
+            432,
+            350,
             30
           ]
         },
@@ -329,9 +329,9 @@
           "id": "networkReceived",
           "kind": "networkReceived",
           "at": [
-            964,
-            546,
-            262,
+            566,
+            462,
+            350,
             30
           ]
         },
@@ -339,9 +339,9 @@
           "id": "networkSent",
           "kind": "networkSent",
           "at": [
-            964,
-            576,
-            262,
+            566,
+            492,
+            350,
             30
           ]
         },
@@ -349,9 +349,9 @@
           "id": "networkLinkSpeed",
           "kind": "networkLinkSpeed",
           "at": [
-            964,
-            606,
-            262,
+            566,
+            522,
+            350,
             30
           ]
         },
@@ -359,10 +359,10 @@
           "id": "drive",
           "kind": "drive",
           "at": [
-            964,
-            668,
-            262,
-            112
+            570,
+            572,
+            350,
+            60
           ]
         },
         {
@@ -498,7 +498,7 @@
             1250,
             624,
             262,
-            84
+            60
           ]
         },
         {
@@ -506,7 +506,7 @@
           "kind": "batteryCharge",
           "at": [
             1250,
-            708,
+            684,
             262,
             64
           ],
@@ -722,7 +722,7 @@
           "id": "contacts",
           "kind": "contacts",
           "at": [
-            1132,
+            1160,
             0,
             300,
             284
@@ -772,7 +772,7 @@
           "readyMade": "battery",
           "id": "battery",
           "at": [
-            1250,
+            1120,
             550
           ]
         },
@@ -780,17 +780,17 @@
           "id": "recycleBin",
           "kind": "recycleBin",
           "at": [
-            0,
-            550,
+            328,
+            730,
             180,
-            136
+            120
           ]
         },
         {
           "id": "notes",
           "kind": "notes",
           "at": [
-            208,
+            0,
             550,
             300,
             220
@@ -800,7 +800,7 @@
           "id": "bluetooth",
           "kind": "bluetooth",
           "at": [
-            536,
+            328,
             550,
             300,
             160
@@ -810,7 +810,7 @@
           "readyMade": "power",
           "id": "power",
           "at": [
-            864,
+            660,
             550
           ]
         }
@@ -924,10 +924,10 @@
           "id": "brightness",
           "kind": "brightness",
           "at": [
-            208,
+            370,
             576,
             220,
-            130
+            50
           ]
         }
       ]
@@ -991,15 +991,8 @@
         {
           "readyMade": "nowPlaying",
           "at": [
-            790,
-            388
-          ]
-        },
-        {
-          "readyMade": "stocks",
-          "at": [
-            820,
-            548
+            780,
+            604
           ]
         },
         {
@@ -1181,7 +1174,7 @@
         {
           "readyMade": "drive",
           "at": [
-            1252,
+            1232,
             268
           ],
           "id": "system"
@@ -1249,7 +1242,7 @@
           "readyMade": "exchangeRates",
           "at": [
             24,
-            240
+            272
           ],
           "id": "rates"
         },
@@ -1456,7 +1449,7 @@
           "readyMade": "ping",
           "id": "ping",
           "at": [
-            536,
+            580,
             0
           ]
         },
@@ -1464,7 +1457,7 @@
           "readyMade": "weather",
           "id": "weather",
           "at": [
-            724,
+            810,
             0
           ]
         },

@@ -1,0 +1,223 @@
+{
+  "language": "ro-ro",
+  "title": "Themia",
+  "shortDescription": "Widgeturi care stau pe desktopul tău Windows: ceas, vreme, calendar, e-mail, sarcini, sistem, fișiere și altele, pe fundal și în spatele ferestrelor. Peste 120 de widgeturi care se îmbină în panourile tale. Gratuit la început, fără reclame, fără cont.",
+  "description": [
+    "Themia pune widgeturile chiar pe desktop: pe imaginea ta de fundal, în spatele ferestrelor. Mereu la o privire distanță și niciodată în cale. Nicio fereastră de deschis, nicio pictogramă în bara de sistem, doar desktopul tău cu ce vrei să vezi pe el.",
+    "",
+    "WIDGETURI MICI PENTRU ORICE",
+    "• Ceas, alarme, temporizatoare, cronometru, numărătoare inversă și Pomodoro",
+    "• Vremea acum și pentru toată săptămâna, ploaia din următoarea oră, calitatea aerului, soare și lună",
+    "• Calendar, planificator săptămânal, următoarea întâlnire, e-mail, sarcini, contacte și note",
+    "• Procesor, memorie, placă video, discuri, rețea, ping și baterie, cu grafice în timp real",
+    "• Foldere, comenzi rapide, cele mai noi fișiere, unități și Coșul de reciclare",
+    "• Muzică, volum, mixer, luminozitate și setări rapide precum Wi-Fi, Bluetooth și lumina de noapte",
+    "• Acțiuni, cursuri valutare, fluxuri de știri, timpul petrecut pe ecran, obiceiuri și multe altele",
+    "",
+    "ZIUA TA PE DESKTOP",
+    "Vezi următoarea întâlnire și intră în ea cu un clic. Citește e-mailurile noi, bifează sarcinile și aruncă o privire peste săptămână fără să deschizi vreo aplicație. Themia funcționează cu conturi Microsoft (Outlook.com, Microsoft 365), iCloud, orice cont de e-mail IMAP și servere CalDAV și CardDAV precum Fastmail sau Nextcloud.",
+    "",
+    "WIDGETURI MICI, PANOURILE TALE",
+    "Fiecare widget arată un singur lucru: o valoare, istoricul ei, o listă, o prognoză. Pune-le unul lângă altul și se îmbină într-un singur panou, așa că îți construiești exact widgetul pe care îl vrei. Selectează mai multe și se mută și se redimensionează ca unul singur.",
+    "",
+    "UN WIDGET, MULTE STILURI",
+    "Un ceas poate fi digital, analogic, cu clapete sau scris în cuvinte. Valorile apar ca numere, bare, inele sau indicatoare, prognozele ca rânduri sau ca o curbă. Alegi stilul pe pagina widgetului.",
+    "",
+    "ARATĂ ÎNTR-UNUL, VEZI ÎN TOATE",
+    "Arată spre o zi din calendar, iar prognoza și planificatorul săptămânal evidențiază aceeași zi. Arată spre un moment de pe un grafic și fiecare grafic îl marchează, în timp ce valorile arată acel moment. La fel merge pentru aplicații, persoane, fișiere și unități.",
+    "",
+    "ARANJEAZĂ-L CUM VREI",
+    "Apasă Ctrl+Alt+W sau dă clic dreapta și alege „Edit mode” ca să-ți editezi desktopul. Galeria de widgeturi arată fiecare widget exact cum va arăta. Trage totul unde vrei și lasă-l să se alinieze la grilă. Opțiunile unui widget se deschid din bara de sus; selectează mai multe și un loc, un cont sau o unitate se setează o singură dată pentru toate.",
+    "",
+    "UN LOOK PENTRU FIECARE FUNDAL",
+    "Pornește de la o presetare precum Lumina zilei, Miez de noapte sau Liquid glass, sau creează-ți propria combinație: culori, transparență, borduri, colțuri și fonturi. Fiecare widget poate avea propriul fundal, iar Themia urmează tema deschisă sau întunecată din Windows.",
+    "",
+    "UN DESKTOP PENTRU FIECARE PARTE A ZILEI",
+    "Vizualizările țin mai multe desktopuri pregătite: unul pentru muncă, cu calendarul și e-mailul, unul pentru seară, cu muzică și vremea, unul pentru concentrare, cu nimic altceva decât un temporizator. Schimbi cu un clic și poți da fiecărui ecran propriul desktop.",
+    "",
+    "PRIVAT DIN CONSTRUCȚIE",
+    "Themia nu are reclame, urmărire, statistici și nici cont propriu. E-mailul, calendarele și sarcinile se conectează direct de pe PC-ul tău la furnizorul tău; nimic nu trece prin noi. Datele tale de conectare sunt criptate de Windows doar pentru utilizatorul tău Windows.",
+    "",
+    "UȘOR PENTRU PC-UL TĂU",
+    "Construit nativ pentru Windows 11 și compilat în avans, Themia pornește repede, folosește puțină memorie și nu lucrează cât timp nu se schimbă nimic.",
+    "",
+    "GRATUIT LA ÎNCEPUT",
+    "Toate widgeturile și toate setările sunt în versiunea gratuită, cu până la 20 de widgeturi și 2 vizualizări. Themia Pro, o singură achiziție în Themia prin Microsoft Store, ridică ambele limite pentru totdeauna. Fără abonament.",
+    "",
+    "În 40 de limbi. Date meteo de la Open-Meteo.com."
+  ],
+  "features": [
+    "Peste 120 de widgeturi, direct pe fundalul tău și în spatele ferestrelor",
+    "Ceas, alarme, temporizatoare, numărătoare inversă și Pomodoro",
+    "Vremea acum și pentru săptămână, ploaie, calitatea aerului, soare și lună",
+    "Calendar, următoarea întâlnire, e-mail, sarcini, contacte și note",
+    "Intră în următoarea întâlnire cu un clic",
+    "Grafice în timp real pentru procesor, memorie, placă video, discuri, rețea și baterie",
+    "Foldere, comenzi rapide, cele mai noi fișiere și spațiul liber de pe fiecare unitate",
+    "Muzică, volum, luminozitate, Wi-Fi, Bluetooth și alte setări rapide",
+    "Acțiuni, cursuri valutare, fluxuri de știri, timp pe ecran și obiceiuri",
+    "Widgeturile mici se îmbină în panourile tale; mai multe se mișcă împreună",
+    "Mai multe stiluri pe widget: ceas digital, analogic, cu clapete sau în cuvinte",
+    "Trage, redimensionează și aliniază la grilă; setează mai multe widgeturi deodată",
+    "Arată spre o zi, o aplicație sau un moment: fiecare widget îl evidențiază",
+    "Presetări și propriile culori, transparență, borduri și fonturi",
+    "Vizualizări: un desktop pentru muncă, seară și concentrare, câte unul pe ecran",
+    "Funcționează cu conturi Microsoft, iCloud, IMAP, CalDAV și CardDAV",
+    "Datele tale rămân pe PC; fără reclame, fără urmărire, fără cont",
+    "Rapid și ușor: nativ și compilat în avans",
+    "În 40 de limbi"
+  ],
+  "keywords": [
+    "widgeturi desktop",
+    "widgeturi",
+    "widget ceas",
+    "widget vreme",
+    "widget calendar",
+    "monitor sistem",
+    "personalizare desktop"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64 de biți (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Widgeturi care stau pe desktopul tău.",
+      "sub": "Pe fundal, în spatele ferestrelor, deasupra barei de activități. Mereu la o privire distanță, niciodată în cale.",
+      "caption": "Un desktop Windows cu widgeturile Themia pe fundal: ceas, următoarea întâlnire, sarcini și muzică într-o parte, vremea și o acțiune în cealaltă, deasupra barei de activități."
+    },
+    {
+      "shot": "day",
+      "label": "Ziua ta",
+      "headline": "Ziua ta, înainte să deschizi ceva.",
+      "sub": "Următoarea întâlnire, săptămâna ta, e-mailurile noi și sarcinile, direct pe desktop.",
+      "caption": "Un desktop cu următoarea întâlnire și butonul ei Alătură-te, ce urmează după ea, sarcini, un calendar lunar, un planificator săptămânal și Inboxul.",
+      "callouts": [
+        "Intri cu un clic",
+        "Săptămâna ta",
+        "E-mailuri noi"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Conturi",
+      "headline": "Calendarul, e-mailul și sarcinile tale.",
+      "sub": "Direct de pe PC-ul tău la conturile tale. Nimic nu trece prin noi.",
+      "caption": "Conturile la care se conectează Themia: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV și CardDAV.",
+      "callouts": [
+        "Calendare",
+        "E-mail",
+        "Sarcini",
+        "Contacte"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "PC-ul tău",
+      "headline": "PC-ul tău dintr-o privire.",
+      "sub": "Procesor, memorie, placă video, rețea și baterie cu grafice în timp real. Fără Managerul de activități.",
+      "caption": "Un desktop cu widgeturi de sistem într-o parte: procesor, memorie, placă video, rețea, ping, baterie, o unitate și programele care consumă cel mai mult.",
+      "callouts": [
+        "Grafice în timp real",
+        "Ce îți folosește PC-ul",
+        "Rețea, upload și download"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Vreme și oră",
+      "headline": "Vremea și ora, mereu acolo.",
+      "sub": "Prognoza, ploaia din următoarea oră, soarele și luna, ceasuri și alarme.",
+      "caption": "Un desktop cu vremea acum și pentru săptămână, ploaia din următoarea oră, drumul soarelui, calitatea aerului, luna, un ceas mare și o alarmă.",
+      "callouts": [
+        "Soare, lună și aer",
+        "Ploaia din ora următoare",
+        "Alarme și temporizatoare"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Widgeturi",
+      "headline": "Peste 120 de widgeturi.",
+      "sub": "Muzică, acțiuni, obiceiuri, timp pe ecran, note, fluxuri și setări rapide. Toate sunt în versiunea gratuită.",
+      "caption": "Un perete de widgeturi Themia: timp pe ecran, sunet, redare curentă, calitatea aerului, obiceiuri, unități, contacte, acțiuni, cursuri valutare, o numărătoare inversă, note și altele."
+    },
+    {
+      "shot": "amount",
+      "label": "Al tău",
+      "headline": "De la un singur ceas la un dashboard complet.",
+      "sub": "Pune pe desktop cât de puțin sau cât de mult vrei, oriunde vrei.",
+      "caption": "Două desktopuri cu același fundal: unul doar cu un ceas, celălalt plin de widgeturi.",
+      "callouts": [
+        "Un ceas",
+        "Totul"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Look-uri",
+      "headline": "Un look pentru fiecare fundal.",
+      "sub": "Culori, sticlă, borduri, colțuri și fonturi. Alege o presetare sau creează-ți propria combinație.",
+      "caption": "Un desktop în patru look-uri, fiecare pe propriul fundal: cel al Themia, Lumina zilei, Liquid glass și Miez de noapte."
+    },
+    {
+      "shot": "views",
+      "label": "Vizualizări",
+      "headline": "Un desktop pentru fiecare parte a zilei.",
+      "sub": "Unul pentru muncă, unul pentru seară, unul pentru concentrare. Schimbi cu un clic sau dai fiecărui ecran propriul desktop.",
+      "caption": "Trei desktopuri ale aceluiași PC: seara cu muzică și prognoza, ziua de lucru și un desktop de concentrare cu un temporizator Pomodoro.",
+      "callouts": [
+        "Seară",
+        "Muncă",
+        "Concentrare"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Promisiunea noastră",
+      "headline": "Desktopul tău e al tău.",
+      "sub": "În ce credem și la ce ne poți trage la răspundere.",
+      "caption": "Promisiunea Themia: fără reclame și fără urmărire, fără cont, o singură achiziție fără abonament, ușor pentru PC și cod public.",
+      "points": [
+        {
+          "title": "Fără reclame, fără urmărire",
+          "text": "Nu ne uităm la ce faci. Nimic din Themia nu raportează asta."
+        },
+        {
+          "title": "Fără cont",
+          "text": "Themia nu cere înregistrare. E-mailul și calendarul merg direct de pe PC-ul tău la furnizor."
+        },
+        {
+          "title": "Plătești o dată",
+          "text": "Toate widgeturile sunt în versiunea gratuită. Pro e o singură achiziție, fără abonament."
+        },
+        {
+          "title": "Ușor pentru PC-ul tău",
+          "text": "Construit nativ pentru Windows. Nu lucrează cât timp nu se schimbă nimic."
+        },
+        {
+          "title": "Deschis la citit",
+          "text": "Codul e public. Oricine poate verifica ce face Themia."
+        }
+      ],
+      "foot": "Gratuit la început, cu toate widgeturile. În 40 de limbi."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Câte widgeturi și vizualizări vrei. O singură achiziție, a ta pentru totdeauna. Fără abonament.",
+    "keywords": [
+      "themia pro",
+      "widgeturi nelimitate",
+      "vizualizări nelimitate",
+      "widgeturi desktop",
+      "pro"
+    ]
+  }
+}

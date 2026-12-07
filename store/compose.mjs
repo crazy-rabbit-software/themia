@@ -22,7 +22,7 @@ const logo = url(join(repo, "scripts", "themia-logo.svg"));
 // Fonts with each script's letters, after Segoe UI Variable's Latin, Greek and Cyrillic.
 const scriptFonts = {
   ja: '"Yu Gothic UI"',
-  "zh-Hans": '"Microsoft YaHei UI"',
+  zh: '"Microsoft YaHei UI"',
   "zh-Hant": '"Microsoft JhengHei UI"',
   ko: '"Malgun Gothic"',
   hi: '"Nirmala UI"',
@@ -51,6 +51,16 @@ const palettes = {
   night: { sky: "#171B28", far: "#1D2233", near: "#242B3F", ground: "#2C3550", ink: "#F2ECE0", soft: "rgba(242, 236, 224, 0.74)", accent: "#FFB534", accentInk: "#FFC766", paper: "#222838", on: "#171B28", sun: "#2A324A" },
 };
 const P = palettes[process.env.STORE_PALETTE ?? "sand"] ?? palettes.sand;
+
+// A language whose words run longer than English's keeps its lines inside their room: a point's title and line, and
+// a lane's title, are set smaller until they fit (the page itself is laid out left to right in every language; only
+// the words run right to left, each in its own box).
+const fitScript = `
+const fit = (el, over) => { let s = parseFloat(getComputedStyle(el).fontSize); while (over() && s > 14) { s -= 1; el.style.fontSize = s + "px"; } };
+for (const el of document.querySelectorAll(".value h2")) fit(el, () => el.offsetHeight > 100);
+for (const el of document.querySelectorAll(".value p")) fit(el, () => el.offsetHeight > 100);
+for (const el of document.querySelectorAll(".gives")) fit(el, () => el.scrollWidth > el.clientWidth || el.querySelector("span").offsetHeight > 68);
+`;
 
 /** One range of hills across the whole row: a flat shape from its crest down to the page's foot. */
 function hills(width, base, swing, step, shift, fill) {
@@ -108,7 +118,7 @@ function panoramaHtml(lang, listing, at, n) {
     .join("\n");
   const rtl = rightToLeft.has(lang) ? "rtl" : "ltr";
   return `<!doctype html>
-<html lang="${lang}" dir="${rtl}"><head><meta charset="utf-8"><style>
+<html lang="${lang}" dir="ltr"><head><meta charset="utf-8"><style>
 html, body { margin: 0; width: ${page.w}px; height: ${page.h}px; overflow: hidden; background: ${P.sky}; }
 #world { position: absolute; left: ${-n * page.w}px; top: 0; width: ${width}px; height: ${page.h}px; direction: ltr;
   background: ${P.sky}; color: ${P.ink}; font-family: ${fonts(lang, "Display")}; -webkit-font-smoothing: antialiased; }
@@ -162,7 +172,7 @@ p { margin: 10px 0 0; font-family: ${fonts(lang, "Text")}; font-size: 26px; line
 </style></head><body><div id="world">
 ${landscape(width)}
 ${content}
-</div></body></html>`;
+</div><script>${fitScript}</script></body></html>`;
 }
 
 /**

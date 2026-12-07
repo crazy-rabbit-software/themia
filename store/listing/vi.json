@@ -1,0 +1,223 @@
+{
+  "language": "vi-vn",
+  "title": "Themia",
+  "shortDescription": "Tiện ích sống ngay trên màn hình nền Windows: đồng hồ, thời tiết, lịch, thư, tác vụ, thông số hệ thống, tệp và hơn thế, trên hình nền và sau các cửa sổ. Hơn 120 tiện ích ghép thành bảng của riêng bạn. Miễn phí để bắt đầu, không quảng cáo, không cần tài khoản.",
+  "description": [
+    "Themia đặt tiện ích ngay trên màn hình nền: trên hình nền, phía sau các cửa sổ. Chỉ cần liếc là thấy, không bao giờ vướng víu. Không có cửa sổ nào phải mở, không có biểu tượng nào ở khu vực thông báo, chỉ có màn hình nền của bạn với những gì bạn muốn xem.",
+    "",
+    "TIỆN ÍCH NHỎ CHO MỌI THỨ",
+    "• Đồng hồ, báo thức, hẹn giờ, đồng hồ bấm giờ, đếm ngược và Pomodoro",
+    "• Thời tiết hiện tại và cả tuần, mưa trong giờ tới, chất lượng không khí, mặt trời và mặt trăng",
+    "• Lịch, kế hoạch tuần, cuộc họp tiếp theo, thư, tác vụ, danh bạ và ghi chú",
+    "• Bộ xử lý, bộ nhớ, đồ họa, ổ đĩa, mạng, Ping và pin, kèm biểu đồ trực tiếp",
+    "• Thư mục, lối tắt, tệp gần đây, ổ đĩa và Thùng rác",
+    "• Nhạc, âm lượng, bộ trộn âm, độ sáng và các cài đặt nhanh như Wi-Fi, Bluetooth và ánh sáng ban đêm",
+    "• Chứng khoán, tỷ giá hối đoái, nguồn tin, thời gian sử dụng, thói quen và hơn thế nữa",
+    "",
+    "NGÀY CỦA BẠN TRÊN MÀN HÌNH NỀN",
+    "Xem cuộc họp tiếp theo và tham gia chỉ với một cú nhấp. Đọc thư mới, đánh dấu tác vụ đã xong và xem cả tuần mà không cần mở ứng dụng nào. Themia hoạt động với tài khoản Microsoft (Outlook.com, Microsoft 365), iCloud, mọi tài khoản thư IMAP, cùng các máy chủ CalDAV và CardDAV như Fastmail hay Nextcloud.",
+    "",
+    "TIỆN ÍCH NHỎ, BẢNG CỦA RIÊNG BẠN",
+    "Mỗi tiện ích hiển thị một thứ: một chỉ số, lịch sử của nó, một danh sách, một dự báo. Đặt chúng cạnh nhau và chúng ghép thành một bảng, nhờ đó bạn tạo ra đúng tiện ích mình muốn. Chọn nhiều tiện ích, chúng sẽ di chuyển và đổi kích thước như một.",
+    "",
+    "MỘT TIỆN ÍCH, NHIỀU KIỂU",
+    "Đồng hồ có thể là số, kim, đồng hồ lật hoặc viết thành chữ. Chỉ số hiển thị dạng số, thanh, vòng và đồng hồ đo, dự báo dạng hàng hoặc đường cong. Chọn kiểu ngay trên trang của tiện ích.",
+    "",
+    "TRỎ MỘT NƠI, THẤY KHẮP NƠI",
+    "Trỏ vào một ngày trên lịch, dự báo và kế hoạch tuần sẽ làm nổi bật cùng ngày đó. Trỏ vào một thời điểm trên biểu đồ, mọi biểu đồ đều đánh dấu nó, còn các chỉ số hiển thị giá trị lúc ấy. Ứng dụng, người, tệp và ổ đĩa cũng vậy.",
+    "",
+    "SẮP XẾP THEO Ý BẠN",
+    "Nhấn Ctrl+Alt+W, hoặc nhấp chuột phải và chọn “Edit mode”, để chỉnh sửa màn hình nền. Thư viện tiện ích hiển thị mọi tiện ích đúng như khi đặt lên. Kéo mọi thứ đến nơi bạn muốn và để chúng tự khớp vào lưới. Tùy chọn của tiện ích mở từ thanh trên cùng; chọn nhiều tiện ích để đặt địa điểm, tài khoản hay ổ đĩa một lần cho tất cả.",
+    "",
+    "DIỆN MẠO CHO MỌI HÌNH NỀN",
+    "Bắt đầu từ một mẫu có sẵn như Ban ngày, Nửa đêm hoặc Liquid glass, hoặc tự phối: màu sắc, độ trong suốt, viền, góc và phông chữ. Mỗi tiện ích có thể có nền riêng, và Themia theo chủ đề sáng hoặc tối của Windows.",
+    "",
+    "MÀN HÌNH NỀN CHO MỖI LÚC TRONG NGÀY",
+    "Dạng xem giữ sẵn nhiều màn hình nền: một cho công việc với lịch và thư, một cho buổi tối với nhạc và thời tiết, một để tập trung chỉ với bộ hẹn giờ. Chuyển đổi bằng một cú nhấp, và cho mỗi màn hình một dạng xem riêng.",
+    "",
+    "RIÊNG TƯ TỪ TRONG THIẾT KẾ",
+    "Themia không quảng cáo, không theo dõi, không phân tích và không có tài khoản riêng. Thư, lịch và tác vụ kết nối thẳng từ PC của bạn đến nhà cung cấp; không gì đi qua chúng tôi. Thông tin đăng nhập được Windows mã hóa, chỉ dành cho người dùng Windows của bạn.",
+    "",
+    "NHẸ NHÀNG VỚI PC",
+    "Được xây dựng gốc cho Windows 11 và biên dịch sẵn, Themia khởi động nhanh, dùng ít bộ nhớ và không làm gì khi không có gì thay đổi.",
+    "",
+    "MIỄN PHÍ ĐỂ BẮT ĐẦU",
+    "Mọi tiện ích và mọi cài đặt đều có trong bản miễn phí, với tối đa 20 tiện ích và 2 dạng xem. Themia Pro, mua một lần trong Themia qua Microsoft Store, gỡ bỏ cả hai giới hạn vĩnh viễn. Không thuê bao.",
+    "",
+    "Hỗ trợ 40 ngôn ngữ. Dữ liệu thời tiết từ Open-Meteo.com."
+  ],
+  "features": [
+    "Hơn 120 tiện ích, ngay trên hình nền và sau các cửa sổ",
+    "Đồng hồ, báo thức, hẹn giờ, đếm ngược và Pomodoro",
+    "Thời tiết hiện tại và cả tuần, mưa, chất lượng không khí, mặt trời và mặt trăng",
+    "Lịch, cuộc họp tiếp theo, thư, tác vụ, danh bạ và ghi chú",
+    "Tham gia cuộc họp tiếp theo chỉ với một cú nhấp",
+    "Biểu đồ trực tiếp cho bộ xử lý, bộ nhớ, đồ họa, ổ đĩa, mạng và pin",
+    "Thư mục, lối tắt, tệp gần đây và dung lượng trống trên mọi ổ đĩa",
+    "Nhạc, âm lượng, độ sáng, Wi-Fi, Bluetooth và các cài đặt nhanh khác",
+    "Chứng khoán, tỷ giá, nguồn tin, thời gian sử dụng và thói quen",
+    "Tiện ích nhỏ ghép thành bảng của riêng bạn; nhiều tiện ích di chuyển như một",
+    "Nhiều kiểu cho mỗi tiện ích: đồng hồ số, kim, lật và bằng chữ",
+    "Kéo, đổi kích thước và khớp lưới; cài đặt nhiều tiện ích cùng lúc",
+    "Trỏ vào một ngày, một ứng dụng hay một thời điểm: mọi tiện ích cùng làm nổi bật",
+    "Mẫu có sẵn cùng màu sắc, độ trong suốt, viền và phông chữ của riêng bạn",
+    "Dạng xem: màn hình nền cho công việc, buổi tối và tập trung, mỗi màn hình một kiểu",
+    "Hoạt động với tài khoản Microsoft, iCloud, IMAP, CalDAV và CardDAV",
+    "Dữ liệu ở lại trên PC của bạn; không quảng cáo, không theo dõi, không tài khoản",
+    "Nhanh và nhẹ: ứng dụng gốc, biên dịch sẵn",
+    "Hỗ trợ 40 ngôn ngữ"
+  ],
+  "keywords": [
+    "widget màn hình",
+    "tiện ích desktop",
+    "widget đồng hồ",
+    "widget thời tiết",
+    "widget lịch",
+    "theo dõi hệ thống",
+    "tùy biến desktop"
+  ],
+  "minimumHardware": [
+    "Windows 11, 64 bit (x64)"
+  ],
+  "recommendedHardware": [
+    "Windows 11"
+  ],
+  "copyright": "© 2026 Lometics GmbH",
+  "developedBy": "Lometics GmbH",
+  "screenshots": [
+    {
+      "shot": "desktop",
+      "label": "Themia",
+      "headline": "Tiện ích sống ngay trên màn hình nền.",
+      "sub": "Trên hình nền, sau các cửa sổ, phía trên thanh tác vụ. Chỉ cần liếc là thấy, không bao giờ vướng víu.",
+      "caption": "Màn hình nền Windows với các tiện ích của Themia trên hình nền: đồng hồ, cuộc họp tiếp theo, tác vụ và nhạc ở một bên, thời tiết và một mã cổ phiếu ở bên kia, phía trên thanh tác vụ Windows."
+    },
+    {
+      "shot": "day",
+      "label": "Ngày của bạn",
+      "headline": "Cả ngày của bạn, trước khi mở bất cứ thứ gì.",
+      "sub": "Cuộc họp tiếp theo, tuần của bạn, thư mới và tác vụ, ngay trên màn hình nền.",
+      "caption": "Màn hình nền với cuộc họp tiếp theo và nút Tham gia, những gì tiếp sau, tác vụ, lịch tháng, kế hoạch tuần và hộp thư đến.",
+      "callouts": [
+        "Tham gia một cú nhấp",
+        "Tuần của bạn",
+        "Thư mới"
+      ]
+    },
+    {
+      "shot": "accounts",
+      "label": "Tài khoản",
+      "headline": "Lịch, thư và tác vụ của bạn.",
+      "sub": "Kết nối thẳng từ PC đến tài khoản của bạn. Không gì đi qua chúng tôi.",
+      "caption": "Các tài khoản Themia kết nối: Microsoft 365, Outlook.com, iCloud, IMAP, CalDAV và CardDAV.",
+      "callouts": [
+        "Lịch",
+        "Thư",
+        "Tác vụ",
+        "Danh bạ"
+      ]
+    },
+    {
+      "shot": "pc",
+      "label": "PC của bạn",
+      "headline": "Nắm PC của bạn trong nháy mắt.",
+      "sub": "Bộ xử lý, bộ nhớ, đồ họa, mạng và pin với biểu đồ trực tiếp. Không cần Trình quản lý Tác vụ.",
+      "caption": "Màn hình nền với các tiện ích hệ thống ở một bên: bộ xử lý, bộ nhớ, đồ họa, mạng, Ping, pin, một ổ đĩa và các chương trình dùng nhiều nhất.",
+      "callouts": [
+        "Biểu đồ trực tiếp",
+        "Thứ đang dùng PC",
+        "Mạng, lên và xuống"
+      ]
+    },
+    {
+      "shot": "weather",
+      "label": "Thời tiết và giờ",
+      "headline": "Thời tiết và giờ giấc, luôn ở đó.",
+      "sub": "Dự báo, mưa trong giờ tới, mặt trời và mặt trăng, đồng hồ và báo thức.",
+      "caption": "Màn hình nền với thời tiết hiện tại và cả tuần, mưa trong giờ tới, đường đi của mặt trời, chất lượng không khí, mặt trăng, một đồng hồ lớn và một báo thức.",
+      "callouts": [
+        "Mặt trời, trăng, không khí",
+        "Mưa trong giờ tới",
+        "Báo thức và hẹn giờ"
+      ]
+    },
+    {
+      "shot": "widgets",
+      "label": "Tiện ích",
+      "headline": "Hơn 120 tiện ích.",
+      "sub": "Nhạc, chứng khoán, thói quen, thời gian sử dụng, ghi chú, nguồn tin và cài đặt nhanh. Tất cả đều có trong bản miễn phí.",
+      "caption": "Một bức tường tiện ích của Themia: thời gian sử dụng, âm thanh, đang phát, chất lượng không khí, thói quen, ổ đĩa, danh bạ, chứng khoán, tỷ giá, đếm ngược, ghi chú và hơn thế nữa."
+    },
+    {
+      "shot": "amount",
+      "label": "Của bạn",
+      "headline": "Từ một chiếc đồng hồ đến cả bảng điều khiển.",
+      "sub": "Đặt ít hay nhiều lên màn hình nền tùy thích, ở bất cứ đâu bạn muốn.",
+      "caption": "Hai màn hình nền cùng hình nền: một chỉ có đồng hồ, một đầy ắp tiện ích.",
+      "callouts": [
+        "Một đồng hồ",
+        "Tất cả"
+      ]
+    },
+    {
+      "shot": "looks",
+      "label": "Diện mạo",
+      "headline": "Diện mạo cho mọi hình nền.",
+      "sub": "Màu sắc, kính, viền, góc và phông chữ. Chọn một mẫu có sẵn hoặc tự phối.",
+      "caption": "Một màn hình nền với bốn diện mạo, mỗi cái trên hình nền riêng: kiểu của Themia, Ban ngày, Liquid glass và Nửa đêm."
+    },
+    {
+      "shot": "views",
+      "label": "Dạng xem",
+      "headline": "Màn hình nền cho mỗi lúc trong ngày.",
+      "sub": "Một cho công việc, một cho buổi tối, một để tập trung. Chuyển bằng một cú nhấp, hoặc cho mỗi màn hình một kiểu riêng.",
+      "caption": "Ba màn hình nền của một PC: buổi tối với nhạc và dự báo, ngày làm việc, và màn hình tập trung với bộ hẹn giờ Pomodoro.",
+      "callouts": [
+        "Buổi tối",
+        "Công việc",
+        "Tập trung"
+      ]
+    },
+    {
+      "shot": "promise",
+      "label": "Lời hứa của chúng tôi",
+      "headline": "Màn hình nền là của bạn.",
+      "sub": "Điều chúng tôi tin, và điều bạn có thể đòi chúng tôi giữ.",
+      "caption": "Lời hứa của Themia: không quảng cáo, không theo dõi, không tài khoản, mua một lần không thuê bao, nhẹ nhàng với PC và mã nguồn công khai.",
+      "points": [
+        {
+          "title": "Không quảng cáo, không theo dõi",
+          "text": "Chúng tôi không xem bạn làm gì. Không gì trong Themia báo cáo điều đó."
+        },
+        {
+          "title": "Không tài khoản",
+          "text": "Themia không cần đăng ký. Thư và lịch đi thẳng từ PC đến nhà cung cấp của bạn."
+        },
+        {
+          "title": "Trả một lần",
+          "text": "Mọi tiện ích đều có trong bản miễn phí. Pro là mua một lần, không thuê bao."
+        },
+        {
+          "title": "Nhẹ nhàng với PC",
+          "text": "Xây dựng gốc cho Windows. Không làm gì khi không có gì thay đổi."
+        },
+        {
+          "title": "Mở để đọc",
+          "text": "Mã nguồn công khai. Ai cũng có thể kiểm tra Themia làm gì."
+        }
+      ],
+      "foot": "Miễn phí để bắt đầu, có mọi tiện ích. Hỗ trợ 40 ngôn ngữ."
+    }
+  ],
+  "addOn": {
+    "title": "Themia Pro",
+    "description": "Bao nhiêu tiện ích và dạng xem tùy thích. Mua một lần, là của bạn mãi mãi. Không thuê bao.",
+    "keywords": [
+      "themia pro",
+      "tiện ích không giới hạn",
+      "dạng xem không giới hạn",
+      "widget màn hình",
+      "pro"
+    ]
+  }
+}
