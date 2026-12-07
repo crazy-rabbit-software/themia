@@ -61,6 +61,22 @@ if ($version -notmatch '^(\d+)\.(\d+)\.(\d+)\.0$') {
 }
 $appVersion = "$($Matches[1]).$($Matches[2]).$($Matches[3])"
 
+# [S-1073] Windows refuses to register a package with a Resource language whose script it cannot
+# tell from the tag ('ha', 'yo': 0x80073CF6 at install), while Partner Center and certification
+# accept it. Asked of Windows itself, in Windows PowerShell, which can load the WinRT type.
+$languages = @($manifest.Package.Resources.Resource | ForEach-Object { [string] $_.Language })
+$malformed = @($languages | Where-Object { $_ -notmatch '^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$' })
+if ($malformed.Count -gt 0) { throw "Package.appxmanifest declares malformed Resource languages: $($malformed -join ', ')." }
+$probe = '$null = [Windows.Globalization.Language, Windows.Globalization, ContentType=WindowsRuntime]; ' +
+    "foreach (`$t in '$($languages -join "','")') { " +
+    'if (-not [Windows.Globalization.Language]::IsWellFormed($t) -or (New-Object Windows.Globalization.Language $t).Script -eq "Zyyy") { $t } }'
+$unknownScript = @(& powershell.exe -NoProfile -NonInteractive -EncodedCommand ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($probe))))
+if ($LASTEXITCODE -ne 0) { throw "The Resource language check did not run (powershell.exe exit code $LASTEXITCODE)." }
+if ($unknownScript.Count -gt 0) {
+    throw ("Package.appxmanifest declares Resource languages Windows cannot register: $($unknownScript -join ', '). " +
+        "Give each its script, as in 'ha-Latn' ([S-1073]).")
+}
+
 $placeholders = @()
 if ($identity.Name -like '*.RESERVE') { $placeholders += "Identity/@Name ($($identity.Name))" }
 if ($identity.Publisher -eq 'CN=00000000-0000-0000-0000-000000000000') { $placeholders += "Identity/@Publisher ($($identity.Publisher))" }

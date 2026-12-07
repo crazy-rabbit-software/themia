@@ -1,0 +1,209 @@
+# A release of Themia: tested, packed and handed to the Microsoft Store from a tag (docs/STORE.md,
+# "Releasing"; SPEC [S-1081]).
+#
+#   1. Set the version: src/Themia.App/Package.appxmanifest, Identity/@Version (1.0.2.0), on winui.
+#   2. git tag v1.0.2 && git push origin v1.0.2
+#
+#   test      both test suites whole (scripts/test.py --all).
+#   package   the Store package (scripts/package.ps1: Native AOT, MSIX, unsigned), then
+#             scripts/package-check.ps1: the packed Themia.exe starts and Windows registers the
+#             package, which is what the Store's install does last.
+#   release   keeps the package on a GitHub release of the tag.
+#   store     hands the package to the Microsoft Store as an update of "Themia Widgets" and submits
+#             it for certification; it is published as soon as it passes. Only when the repository
+#             says so (the variable STORE_SUBMIT is "true") and holds the four STORE_ secrets;
+#             otherwise the package is uploaded by hand in Partner Center > Themia Widgets > Packages.
+#
+# release and store run only when test and package both passed. Nothing is signed here: the Store
+# signs what it publishes.
+#
+# A trial, which stops after test and package and keeps the package on the run:
+#   - a tag with -rc.N behind the version (v1.0.2-rc.1), or
+#   - "Run workflow" (once this file is on the repository's default branch).
+# A trial never makes a release and never goes to the Store.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  MSBUILDDISABLENODEREUSE: '1'
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      # The suites were written on the PC Themia is made on; its time zone is given to the runner
+      # rather than left to chance.
+      - name: The time zone the tests were written in
+        shell: pwsh
+        run: tzutil /s "W. Europe Standard Time"
+
+      - name: Test
+        shell: pwsh
+        run: python scripts/test.py --all --full
+
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # The version lives in the manifest alone ([S-1060]); a tag only names it. A release is a
+      # plain version tag on a commit of winui; everything else is a trial.
+      - name: Version
+        id: version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [xml] $manifest = Get-Content -LiteralPath src/Themia.App/Package.appxmanifest -Raw
+          $packed = [string] $manifest.Package.Identity.Version
+          if ($packed -notmatch '^(\d+\.\d+\.\d+)\.0$') { throw "Package.appxmanifest Identity/@Version is '$packed'; the Store needs Major.Minor.Build.0." }
+          $version = $Matches[1]
+          $release = $false
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+)(-rc\.\d+)?$') { throw "Not a release or trial tag: '$env:GITHUB_REF_NAME'." }
+            if ($Matches[1] -ne $version) { throw "The tag says $($Matches[1]), Package.appxmanifest says $version. Set Identity/@Version to $($Matches[1]).0 on winui and tag that commit." }
+            $release = -not $Matches[2]
+          }
+          if ($release) {
+            # winui holds the tagged commit: "ahead" or "identical" is what winui is, seen from it.
+            $status = gh api "repos/$env:GITHUB_REPOSITORY/compare/$env:GITHUB_SHA...winui" --jq .status
+            if ($LASTEXITCODE -ne 0) { throw "Could not compare the tagged commit with winui." }
+            if ($status -notin 'ahead', 'identical') { throw "The tagged commit is not on winui (winui is '$status' of it). A release is tagged on winui." }
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "release=$($release.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "Themia $version, $(if ($release) { 'a release' } else { 'a trial' })" >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      # Windows PowerShell, the shell both scripts are run in on the PC Themia is made on (its Appx
+      # commands are its own; PowerShell 7 only borrows them).
+      - name: Pack
+        shell: powershell
+        run: ./scripts/package.ps1
+
+      # Registering loose files needs Developer Mode, which this throwaway machine is given here.
+      - name: Start and register the package
+        shell: powershell
+        run: |
+          reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f | Out-Null
+          ./scripts/package-check.ps1 -Package "artifacts/store/Themia_${{ steps.version.outputs.version }}.0_x64.msix"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Themia_${{ steps.version.outputs.version }}_x64
+          path: |
+            artifacts/store/Themia_${{ steps.version.outputs.version }}.0_x64.msixupload
+            artifacts/store/Themia_${{ steps.version.outputs.version }}.0_x64.msix
+          if-no-files-found: error
+
+  release:
+    needs: [test, package]
+    if: needs.package.outputs.release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to make the GitHub release and attach the package
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Themia_${{ needs.package.outputs.version }}_x64
+          path: package
+
+      # A run started again finds its release there and only replaces the package.
+      - name: GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          $upload = "package/Themia_$($env:VERSION).0_x64.msixupload"
+          gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --verify-tag `
+              --title "Themia $env:VERSION" `
+              --notes "Themia $env:VERSION for the Microsoft Store: https://apps.microsoft.com/detail/9NHLPKKJPCV4`n`nThe file is the Store's package, unsigned (the Store signs what it publishes); it cannot be installed as it is."
+            if ($LASTEXITCODE -ne 0) { throw "gh release create failed ($LASTEXITCODE)." }
+          }
+          gh release upload $env:GITHUB_REF_NAME $upload --repo $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed ($LASTEXITCODE)." }
+
+  # The update handed to the Store with the Microsoft Store Developer CLI (msstore). It clones the
+  # last published submission (its listing, price, age rating and notes), puts this package in
+  # place of the old one, commits, and waits for Partner Center to take the commit, not for
+  # certification. The submission publishes itself when it passes. msstore refuses while a
+  # submission is still in certification, and it deletes a draft left open in Partner Center.
+  #
+  # Needs, in the repository's settings (docs/STORE.md, "Releasing"):
+  #   variable STORE_SUBMIT = true
+  #   secrets  STORE_TENANT_ID, STORE_SELLER_ID, STORE_CLIENT_ID, STORE_CLIENT_SECRET
+  # which are a Microsoft Entra application's, added in Partner Center > Account settings > User
+  # management > Microsoft Entra applications with the Manager role.
+  store:
+    needs: [test, package]
+    if: needs.package.outputs.release == 'true' && vars.STORE_SUBMIT == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      STORE_PRODUCT: 9NHLPKKJPCV4 # Partner Center's "Themia Widgets" (docs/STORE.md)
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Themia_${{ needs.package.outputs.version }}_x64
+          path: package
+
+      - uses: microsoft/microsoft-store-apppublisher@v1.4
+
+      - name: Sign in to the Store
+        shell: pwsh
+        env:
+          TENANT: ${{ secrets.STORE_TENANT_ID }}
+          SELLER: ${{ secrets.STORE_SELLER_ID }}
+          CLIENT: ${{ secrets.STORE_CLIENT_ID }}
+          SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
+        run: |
+          foreach ($name in 'TENANT', 'SELLER', 'CLIENT', 'SECRET') {
+            if (-not [Environment]::GetEnvironmentVariable($name)) { throw "STORE_SUBMIT is true, but the secret STORE_${name}$(if ($name -ne 'SECRET') { '_ID' } else { '' }) is not set." }
+          }
+          msstore reconfigure --tenantId $env:TENANT --sellerId $env:SELLER --clientId $env:CLIENT --clientSecret $env:SECRET
+          if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed ($LASTEXITCODE): are the four STORE_ secrets this account's, and is the Entra application a Manager in Partner Center?" }
+
+      # Never --verbose here: it writes the upload's address, which is a key to it, into a public log.
+      - name: Submit the package
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          $package = Join-Path $env:GITHUB_WORKSPACE "package\Themia_$($env:VERSION).0_x64.msixupload"
+          msstore publish $package --appId $env:STORE_PRODUCT
+          if ($LASTEXITCODE -ne 0) { throw "msstore publish failed ($LASTEXITCODE): a submission still in certification refuses a new one; the package is on this tag's GitHub release for Partner Center > Themia Widgets > Packages." }
+          "Themia $env:VERSION is submitted to the Microsoft Store; it publishes itself once certified." >> $env:GITHUB_STEP_SUMMARY

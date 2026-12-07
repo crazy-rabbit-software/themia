@@ -10540,8 +10540,27 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   in) and the support mailbox `support@themia.app` (`AboutLinks`).
 - **[S-1073]** The package declares every interface language ([S-1100]) as a manifest `Resource`
   with the Store's code for it (`zh` is `zh-Hans`, `pt` is `pt-BR`, as the translation is
-  Brazilian), so the listing shows them; English (`en-US`) is first, the default. It targets Windows
+  Brazilian), so the listing shows them; English (`en-US`) is first, the default. A language whose
+  script Windows cannot tell from the bare tag carries it (`ha` is `ha-Latn`, `yo` is `yo-Latn`):
+  Windows refuses to register a package that declares the bare tag (0x80073CF6, "the specified
+  resource language 'HA' is not a valid language"), though Partner Center and certification accept
+  it. `scripts/package.ps1` refuses to build with such a tag, and `scripts/package-check.ps1`
+  registers a built package under a test identity (`<Name>.RegTest`) and removes it again, which
+  is what the Store's install does last; it runs before every upload. It targets Windows
   11 (`MinVersion` 10.0.22000.0), the only Windows it is built and tested on.
+- **[S-1081]** A release is a tag `vMajor.Minor.Build` on a commit of `winui` whose manifest
+  version ([S-1060]) is that version; `.github/workflows/release.yml` does the rest. `test` runs
+  both suites whole; `package` builds the Store package (`scripts/package.ps1`) and holds it to
+  `scripts/package-check.ps1` (the packed `Themia.exe` answers `--render list`, and Windows
+  registers the package, [S-1073]); only when both passed, `release` keeps the `.msixupload` on a
+  GitHub release of the tag and `store` hands it to the Microsoft Store as an update of the
+  product (`msstore publish`, Store ID `9NHLPKKJPCV4`), submitted for certification and published
+  when it passes. `store` runs only with the repository variable `STORE_SUBMIT` = `true` and the
+  four `STORE_` secrets of the Partner Center account's Entra application; without them the
+  release's package is uploaded by hand. A tag that disagrees with the manifest, or a release tag
+  on a commit `winui` does not hold, fails before anything is built. A tag `vX.Y.Z-rc.N` (or
+  "Run workflow") is a trial: `test` and `package` alone, the package kept on the run, no release
+  and nothing sent to the Store. Nothing is signed in the pipeline.
 - **[S-1074]** Debug: `--render scene <scenes.json> <scene> <out.png> [--lang <code>] [--scale <n>]` draws one
   scene of a store scenes file ([S-1075]), a whole stand-in desktop of real widget cards, off-screen, to one
   PNG of exactly the display's width and height times `--scale` pixels (default 2, from 0.5 to 4: a

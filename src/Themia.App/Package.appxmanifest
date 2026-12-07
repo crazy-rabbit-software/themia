@@ -32,7 +32,7 @@
   <Identity
     Name="NathanWalser.ThemiaWidgets"
     Publisher="CN=C470EED8-37EC-4C04-9586-6B249062A51A"
-    Version="1.0.0.0" />
+    Version="1.0.1.0" />
 
   <Properties>
     <DisplayName>Themia Widgets</DisplayName>
@@ -48,6 +48,9 @@
     [S-1073] Every interface language (Themia.Sdk/Localization/Locales, Locale.cs) under the
     Store's code for it, English first (the default). The strings themselves are the Str layer's
     JSON, not .resw; these entries are what the Store lists as supported languages.
+    Hausa and Yoruba carry their script (ha-Latn, yo-Latn): Windows cannot tell it from the bare
+    tag and then refuses to register the package ("the specified resource language 'HA' is not a
+    valid language", 0x80073CF6), which is what made 1.0.0.0 uninstallable. package.ps1 checks it.
   -->
   <Resources>
     <Resource Language="en-US" />
@@ -72,7 +75,7 @@
     <Resource Language="nl" />
     <Resource Language="tr" />
     <Resource Language="te" />
-    <Resource Language="ha" />
+    <Resource Language="ha-Latn" />
     <Resource Language="pa" />
     <Resource Language="sw" />
     <Resource Language="fil" />
@@ -88,7 +91,7 @@
     <Resource Language="kn" />
     <Resource Language="ml" />
     <Resource Language="am" />
-    <Resource Language="yo" />
+    <Resource Language="yo-Latn" />
     <Resource Language="my" />
   </Resources>
 
