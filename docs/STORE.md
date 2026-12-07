@@ -35,7 +35,7 @@ Done in this repository:
 
 - Single-project MSIX, Native AOT, Windows App SDK self-contained, unsigned (`scripts/package.ps1`).
 - The product's identity and publisher display name (`Nathan Walser`); every logo size in `Assets/Package/`.
-- The 30 interface languages declared ([S-1073]); targets Windows 11 x64 (10.0.22000.0+).
+- The 40 interface languages declared ([S-1073]); targets Windows 11 x64 (10.0.22000.0+).
 - Capabilities limited to what is used ([S-1061]), with the certification notes in STORE-LISTING.md.
 - Privacy policy and support address in ⚙ › About Themia ([S-1072]) and in the listing.
 - Store licensing for the Pro add-on with a 7-day offline grace ([S-1063]..[S-1069]).
@@ -60,6 +60,46 @@ Still open, in order:
 7. Upload the `.msixupload`, fill in the listing, and submit. Publish hidden first if you want to
    test a real Pro purchase.
 
+## Releasing
+
+A release is a tag; `.github/workflows/release.yml` tests, packs, checks and publishes it
+([S-1081]).
+
+```powershell
+# 1. On winui: set Package.appxmanifest Identity/@Version (Major.Minor.Build.0), commit, push.
+# 2. Tag that commit and push the tag:
+git tag v1.0.2
+git push origin v1.0.2
+```
+
+The run then goes: `test` (both suites) and `package` (`package.ps1`, `package-check.ps1`) side by
+side; when both passed, `release` (the `.msixupload` on a GitHub release) and `store` (the update
+submitted to the Microsoft Store, published as soon as certification passes). The Store takes about
+a day; Partner Center mails the result.
+
+To try the pipeline without releasing, push a tag `v1.0.2-rc.1`: it stops after `test` and
+`package` and keeps the package on the run. Delete the tag afterwards
+(`git push origin :refs/tags/v1.0.2-rc.1`).
+
+**One-time setup for `store`** (until it is done, a release stops at the GitHub release and the
+package is uploaded by hand in Partner Center > Themia Widgets > Packages):
+
+1. Partner Center > Account settings > Tenants: associate a Microsoft Entra ID tenant with the
+   developer account (or create one there).
+2. Account settings > User management > Microsoft Entra applications: create an application with
+   the **Manager** role, and a key for it. Partner Center shows the key once.
+3. In this repository's settings > Secrets and variables > Actions:
+   - secrets `STORE_TENANT_ID` (the tenant's id), `STORE_CLIENT_ID` (the application's id),
+     `STORE_CLIENT_SECRET` (the key), `STORE_SELLER_ID` (Account settings > Legal info > Seller ID);
+   - variable `STORE_SUBMIT` = `true`.
+
+   The same four values serve every product of the account (Karpo's pipeline uses them too).
+
+What the pipeline cannot do: a submission that changes the listing, the screenshots, the price or
+the age rating (Partner Center; the next pipeline release carries the change on), the Pro add-on's
+own submission, and a release while another submission is still in certification (msstore
+refuses; start the `store` job again once it is through).
+
 ## Building a submission
 
 ```powershell
@@ -72,7 +112,15 @@ $env:THEMIA_CLIENT_SECRETS = "google=<Google Desktop client secret>"
 .\scripts\package.ps1
 #    -> artifacts\store\Themia_<version>_x64.msixupload  (upload this)
 #    -> artifacts\store\Themia_<version>_x64.msix        (the same package)
+# 4. Let Windows register it, under a test identity that is removed again (needs Developer Mode):
+.\scripts\package-check.ps1
 ```
+
+Never upload a package `package-check.ps1` has not passed. Registering is the last step of the
+Store's install, and Windows refuses things there that Partner Center and certification let
+through: 1.0.0.0 was certified and published on 2026-12-07 and the Store could not install it
+(0x80073CF6), because its manifest declared the languages `ha` and `yo` without their script
+([S-1073]).
 
 The package is **not signed**. The Store signs it on ingestion with its own certificate for the
 reserved publisher. No certificate is created, imported or referenced anywhere in this repository.

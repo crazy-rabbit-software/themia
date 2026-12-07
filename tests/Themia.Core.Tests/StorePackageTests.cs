@@ -18,8 +18,26 @@ public sealed class StorePackageTests
         "en" => "en-US",
         "pt" => "pt-BR",
         "zh" => "zh-Hans",
+        "ha" => "ha-Latn",
+        "yo" => "yo-Latn",
         var code => code,
     };
+
+    /// <summary>
+    /// Regression: 1.0.0.0 declared <c>ha</c> and <c>yo</c>. Windows cannot tell the script of those
+    /// bare tags and refused to register the package (0x80073CF6, "the specified resource language
+    /// 'HA' is not a valid language"), so the Store could not install it.
+    /// </summary>
+    [Theory]
+    [InlineData("ha")]
+    [InlineData("yo")]
+    public void S1073_a_language_whose_script_windows_cannot_tell_is_declared_with_its_script(string code)
+    {
+        var declared = Manifest().Descendants(Foundation + "Resource").Select(r => (string)r.Attribute("Language")!).ToList();
+
+        Assert.DoesNotContain(code, declared, StringComparer.OrdinalIgnoreCase);
+        Assert.Contains(code + "-Latn", declared);
+    }
 
     [Fact]
     public void S1073_the_manifest_declares_exactly_the_interface_languages_english_first()
