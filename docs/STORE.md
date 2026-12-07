@@ -73,16 +73,23 @@ git push origin v1.0.2
 ```
 
 The run then goes: `test` (both suites) and `package` (`package.ps1`, `package-check.ps1`) side by
-side; when both passed, `release` (the `.msixupload` on a GitHub release) and `store` (the update
+side, the package kept on the run (Artifacts) for a week; when both passed, `store` (the update
 submitted to the Microsoft Store, published as soon as certification passes). The Store takes about
 a day; Partner Center mails the result.
+
+**No GitHub release is made, by the pipeline or by hand.** Themia 1.x is published in the Microsoft
+Store alone. The repository's releases are the old (0.x) Themia's installers, and its updater reads
+`releases/latest/download/latest.json`: a release of the Store's package becomes "latest" and that
+file is gone for every installed 0.x (v1.0.1 did so for some hours on 2026-12-07, and themia.app's
+download link led to a file nobody can install). The 0.x releases stay as they are.
 
 To try the pipeline without releasing, push a tag `v1.0.2-rc.1`: it stops after `test` and
 `package` and keeps the package on the run. Delete the tag afterwards
 (`git push origin :refs/tags/v1.0.2-rc.1`).
 
-**One-time setup for `store`** (until it is done, a release stops at the GitHub release and the
-package is uploaded by hand in Partner Center > Themia Widgets > Packages):
+**One-time setup for `store`** (until it is done, a release stops at the package kept on its run:
+`gh run download <run> -n Themia_1.0.2_x64`, uploaded by hand in Partner Center > Themia Widgets >
+Packages):
 
 1. Partner Center > Account settings > Tenants: associate a Microsoft Entra ID tenant with the
    developer account (or create one there).

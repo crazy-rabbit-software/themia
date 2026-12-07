@@ -10552,15 +10552,17 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   version ([S-1060]) is that version; `.github/workflows/release.yml` does the rest. `test` runs
   both suites whole; `package` builds the Store package (`scripts/package.ps1`) and holds it to
   `scripts/package-check.ps1` (the packed `Themia.exe` answers `--render list`, and Windows
-  registers the package, [S-1073]); only when both passed, `release` keeps the `.msixupload` on a
-  GitHub release of the tag and `store` hands it to the Microsoft Store as an update of the
+  registers the package, [S-1073]) and keeps the `.msixupload` on the run as an artifact for a
+  week; only when both passed, `store` hands it to the Microsoft Store as an update of the
   product (`msstore publish`, Store ID `9NHLPKKJPCV4`), submitted for certification and published
   when it passes. `store` runs only with the repository variable `STORE_SUBMIT` = `true` and the
   four `STORE_` secrets of the Partner Center account's Entra application; without them the
-  release's package is uploaded by hand. A tag that disagrees with the manifest, or a release tag
+  run's package is uploaded by hand. A tag that disagrees with the manifest, or a release tag
   on a commit `winui` does not hold, fails before anything is built. A tag `vX.Y.Z-rc.N` (or
-  "Run workflow") is a trial: `test` and `package` alone, the package kept on the run, no release
-  and nothing sent to the Store. Nothing is signed in the pipeline.
+  "Run workflow") is a trial: `test` and `package` alone, nothing sent to the Store. Nothing is
+  signed in the pipeline. No GitHub release is made, by the pipeline or by hand: Themia 1.x is
+  published in the Microsoft Store alone, and the repository's "latest" release must stay the
+  last 0.x one, whose `latest.json` the installed 0.x Themias' updater reads.
 - **[S-1074]** Debug: `--render scene <scenes.json> <scene> <out.png> [--lang <code>] [--scale <n>]` draws one
   scene of a store scenes file ([S-1075]), a whole stand-in desktop of real widget cards, off-screen, to one
   PNG of exactly the display's width and height times `--scale` pixels (default 2, from 0.5 to 4: a

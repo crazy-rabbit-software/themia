@@ -7,20 +7,25 @@
 #   test      both test suites whole (scripts/test.py --all).
 #   package   the Store package (scripts/package.ps1: Native AOT, MSIX, unsigned), then
 #             scripts/package-check.ps1: the packed Themia.exe starts and Windows registers the
-#             package, which is what the Store's install does last.
-#   release   keeps the package on a GitHub release of the tag.
+#             package, which is what the Store's install does last. The package is kept on the
+#             run as an artifact, for a week.
 #   store     hands the package to the Microsoft Store as an update of "Themia Widgets" and submits
 #             it for certification; it is published as soon as it passes. Only when the repository
 #             says so (the variable STORE_SUBMIT is "true") and holds the four STORE_ secrets;
 #             otherwise the package is uploaded by hand in Partner Center > Themia Widgets > Packages.
 #
-# release and store run only when test and package both passed. Nothing is signed here: the Store
-# signs what it publishes.
+# store runs only when test and package both passed. Nothing is signed here: the Store signs what it
+# publishes.
+#
+# No GitHub release is made. The repository's releases are the old (0.x) Themia's installers, and its
+# updater reads releases/latest/download/latest.json: a release of the Store's package becomes
+# "latest" and takes that file away from it (v1.0.1 did, for some hours on 2026-12-07). Themia 1.x is
+# published in the Microsoft Store alone.
 #
 # A trial, which stops after test and package and keeps the package on the run:
 #   - a tag with -rc.N behind the version (v1.0.2-rc.1), or
 #   - "Run workflow" (once this file is on the repository's default branch).
-# A trial never makes a release and never goes to the Store.
+# A trial never goes to the Store.
 
 name: Release
 
@@ -141,37 +146,7 @@ jobs:
             artifacts/store/Themia_${{ steps.version.outputs.version }}.0_x64.msixupload
             artifacts/store/Themia_${{ steps.version.outputs.version }}.0_x64.msix
           if-no-files-found: error
-
-  release:
-    needs: [test, package]
-    if: needs.package.outputs.release == 'true'
-    runs-on: windows-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write # to make the GitHub release and attach the package
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: Themia_${{ needs.package.outputs.version }}_x64
-          path: package
-
-      # A run started again finds its release there and only replaces the package.
-      - name: GitHub release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.package.outputs.version }}
-        run: |
-          $upload = "package/Themia_$($env:VERSION).0_x64.msixupload"
-          gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -ne 0) {
-            gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --verify-tag `
-              --title "Themia $env:VERSION" `
-              --notes "Themia $env:VERSION for the Microsoft Store: https://apps.microsoft.com/detail/9NHLPKKJPCV4`n`nThe file is the Store's package, unsigned (the Store signs what it publishes); it cannot be installed as it is."
-            if ($LASTEXITCODE -ne 0) { throw "gh release create failed ($LASTEXITCODE)." }
-          }
-          gh release upload $env:GITHUB_REF_NAME $upload --repo $env:GITHUB_REPOSITORY --clobber
-          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed ($LASTEXITCODE)." }
+          retention-days: 7 # long enough to hand it to the Store; not a place to get Themia from
 
   # The update handed to the Store with the Microsoft Store Developer CLI (msstore). It clones the
   # last published submission (its listing, price, age rating and notes), puts this package in
@@ -221,5 +196,5 @@ jobs:
         run: |
           $package = Join-Path $env:GITHUB_WORKSPACE "package\Themia_$($env:VERSION).0_x64.msixupload"
           msstore publish $package --appId $env:STORE_PRODUCT
-          if ($LASTEXITCODE -ne 0) { throw "msstore publish failed ($LASTEXITCODE): a submission still in certification refuses a new one; the package is on this tag's GitHub release for Partner Center > Themia Widgets > Packages." }
+          if ($LASTEXITCODE -ne 0) { throw "msstore publish failed ($LASTEXITCODE): a submission still in certification refuses a new one; the package is on this run (Artifacts) for Partner Center > Themia Widgets > Packages." }
           "Themia $env:VERSION is submitted to the Microsoft Store; it publishes itself once certified." >> $env:GITHUB_STEP_SUMMARY
