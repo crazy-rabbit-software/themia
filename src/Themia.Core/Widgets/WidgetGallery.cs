@@ -208,6 +208,15 @@ public static class WidgetGallery
     /// <summary>[S-16550] How many of the ways that cost least are settled (rows moved between columns) before one is kept.</summary>
     private const int Settled = 3;
 
+    /// <summary>[S-16552] How many ways are settled at the most while none of them has even feet.</summary>
+    private const int MostSettled = 24;
+
+    /// <summary>
+    /// [S-16552] How far apart, in rows, the columns' feet may stand and still be even (or a piece that keeps its height, where
+    /// that is taller: a column may end one such piece short): among such ways the cost alone decides.
+    /// </summary>
+    private const int Near = 8;
+
     /// <summary>[S-16551] How many pieces stand side by side in a column at the most (small ones that keep their size, a row of them).</summary>
     public const int MostSide = 16;
 
@@ -404,16 +413,28 @@ public static class WidgetGallery
             ways.Add((plan, filled with { Cost = Cost(Evened(filled, solved), shapes, cols) }));
         }
 
+        // Even feet first ([S-16552]): of the settled ways, one whose feet stand near each other before one that costs less;
+        // while none does, the next ways by cost are settled too, a few more at the most.
+        var near = Math.Max(Near, shapes.Where(s => s.KeepsHeight).Select(s => s.H + Gap).DefaultIfEmpty(0).Max());
         Filled? best = null;
-        foreach (var (_, filled) in ways.OrderBy(w => w.Filled.Cost).Take(Settled))
+        var bestEven = false;
+        var tried = 0;
+        foreach (var (_, filled) in ways.OrderBy(w => w.Filled.Cost))
         {
+            if (tried >= (bestEven ? Settled : MostSettled))
+            {
+                break;
+            }
+
+            tried++;
             Settle(filled.Columns, solved);
             Divide(filled.Columns, solved);
             var done = Evened(filled, solved);
             done = done with { Cost = Cost(done, shapes, cols) };
-            if (best is null || done.Cost < best.Cost - 1e-9)
+            var even = done.Forced == 0 && Apart(done.Columns) <= near;
+            if (best is null || (even && !bestEven) || (even == bestEven && done.Cost < best.Cost - 1e-9))
             {
-                best = done;
+                (best, bestEven) = (done, even);
             }
         }
 
@@ -1014,6 +1035,13 @@ public static class WidgetGallery
         }
     }
 
+    /// <summary>[S-16552] How far apart the feet of the columns that hold rows stand, in rows (a column that goes on as two has its foot in theirs).</summary>
+    private static int Apart(List<Col> columns)
+    {
+        var feet = columns.Where(c => !c.Closed && c.Rows.Count > 0).Select(c => c.Foot).ToList();
+        return feet.Count == 0 ? 0 : feet.Max() - feet.Min();
+    }
+
     /// <summary>How far the open columns' feet are from their mean: the sum of the squares.</summary>
     private static double Spread(List<Col> columns)
     {
@@ -1346,6 +1374,9 @@ public static class WidgetGallery
 
         /// <summary>What it asks, whole: two pieces of one key lay alike.</summary>
         public ShapeKey Key => new(W, H, _minW, _maxW, _size.Taller, _size.MinH, _size.MaxH, _widths?.Length ?? 0, _size.W);
+
+        /// <summary>Whether it keeps its height at every width.</summary>
+        public bool KeepsHeight => !_size.Taller;
 
         /// <summary>Whether it keeps its size: one width and one height.</summary>
         public bool Kept => _minW == _maxW && !_size.Taller;
