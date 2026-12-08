@@ -28,9 +28,9 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// (Caption, secondary), 12, its end (a reading at 28, a text, a button) at the item's end; 12 under that row the bar across
 /// it, the inset under the bar. <b>Column list</b>: the same in a compact row (a 16 lead, the end in Body), the bar under it.
 /// <b>Row list</b> and <b>Grid</b>: a column of its parts, centred: the title, the 32 lead, the end, the bar (standing up in a
-/// row list), the subtitle, the note. <b>Table</b>: each part in its column. [S-17180] A bar at the item's side (the devices')
-/// stands at the item's far end instead, in the inset, the content's height, filling from its foot, 12 beside the end: in a
-/// List item, a Column list row and a grid's card. A part the item has none of, or the user left
+/// row list), the subtitle, the note. <b>Table</b>: each part in its column. [S-17180] A bar under the lead (the devices')
+/// stands 4 under the lead instead, exactly as wide as the lead's box, the lead and its bar centred down the item (the lead
+/// alone where the item has no bar): in a List item, a Column list row and a grid's card. A part the item has none of, or the user left
 /// out ([S-16670]), takes no room and is not drawn: the others close up. The item is its box edge to edge (WR-3): the list
 /// lights it under the pointer.
 /// </summary>
@@ -48,16 +48,17 @@ public sealed partial class ItemView : Grid
     private readonly Button _action;
     private readonly ChartBar _bar;
     private readonly StackPanel? _texts;
-    private readonly bool _side;
+    private readonly bool _underLead;
+    private readonly double _leadSide;
 
-    /// <summary>An item in <paramref name="style"/>, its bar under it or (<paramref name="barAt"/> Side) standing at its end.</summary>
+    /// <summary>An item in <paramref name="style"/>, its bar under it or (<paramref name="barAt"/> Lead) under its lead.</summary>
     public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under)
     {
         ArgumentNullException.ThrowIfNull(host);
         _style = style;
 
         // [S-17180] A row list's bar stands in its column and a table's is its column, wherever the kind puts it.
-        _side = barAt == ItemBarAt.Side && style is ItemStyle.List or ItemStyle.ColumnList or ItemStyle.Grid;
+        _underLead = barAt == ItemBarAt.Lead && style is ItemStyle.List or ItemStyle.ColumnList or ItemStyle.Grid;
         Background = Family.Brush(ColourRole.Clear);
 
         // [S-12831] An item of its widget: the layout dump and the item check see its box.
@@ -72,6 +73,7 @@ public sealed partial class ItemView : Grid
             _ => (FamilyShape.Icon, FamilyShape.Icon),
         };
         _lead = new ItemLeadSlot(host, side, glyph);
+        _leadSide = side;
 
         _title = Line(FamilyType.Body, ColourRole.TextPrimary);
         _subtitle = Line(vertical || style == ItemStyle.Table ? FamilyType.Body : FamilyType.Caption, ColourRole.TextSecondary);
@@ -85,7 +87,13 @@ public sealed partial class ItemView : Grid
         _ends = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S2, VerticalAlignment = VerticalAlignment.Center, Children = { _end, _second } };
         _action = ControlsBlock.TextButton(string.Empty, main: true, () => Acted?.Invoke(this));
         _action.VerticalAlignment = VerticalAlignment.Center;
-        _bar = new ChartBar(vertical: style == ItemStyle.RowList || _side);
+        _bar = new ChartBar(vertical: style == ItemStyle.RowList);
+        if (_underLead)
+        {
+            // [S-17180] Exactly the lead's box wide, whether or not the lead is drawn.
+            _bar.Width = side;
+            _bar.HorizontalAlignment = HorizontalAlignment.Center;
+        }
 
         if (style == ItemStyle.List)
         {
@@ -131,7 +139,7 @@ public sealed partial class ItemView : Grid
     }
 
     /// <summary>[S-17180] Where its bar stands (made so: a list whose bar moves makes its items again).</summary>
-    public ItemBarAt BarAt => _side ? ItemBarAt.Side : ItemBarAt.Under;
+    public ItemBarAt BarAt => _underLead ? ItemBarAt.Lead : ItemBarAt.Under;
 
     /// <summary>The item it shows; null before the first.</summary>
     public Item? Item { get; private set; }
@@ -153,40 +161,48 @@ public sealed partial class ItemView : Grid
     }
 
     /// <summary>
-    /// [S-16631] [S-16943] The row faces: the lead, the texts, the end; the bar under them. [S-17180] Or the bar at the row's
-    /// end, standing the content's height (a List item's between its insets, a compact row's 4 short of its edges), 12 beside
-    /// the end.
+    /// [S-16631] [S-16943] The row faces: the lead, the texts, the end; the bar under them. [S-17180] Or the bar 4 under the
+    /// lead, its width, the two centred down the item (the lead alone where there is no bar), the texts and the end centred
+    /// down it too: where they stand without the bar.
     /// </summary>
     private void BuildRow(bool compact)
     {
-        Padding = compact
+        Padding = compact || _underLead
             ? new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0)
-            : new Thickness(FamilySpace.Inset, FamilySpace.ContentTop, FamilySpace.Inset, _side ? FamilySpace.Inset : 0);
-        _lead.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
+            : new Thickness(FamilySpace.Inset, FamilySpace.ContentTop, FamilySpace.Inset, 0);
         _ends.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
         _ends.HorizontalAlignment = HorizontalAlignment.Right;
         _action.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
         _action.HorizontalAlignment = HorizontalAlignment.Right;
-        _bar.Margin = _side
-            ? new Thickness(FamilySpace.S3, compact ? FamilySpace.S1 : 0, 0, compact ? FamilySpace.S1 : 0)
-            : new Thickness(0, compact ? 0 : FamilySpace.S3, 0, 0);
 
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        if (_side)
+        if (_underLead)
         {
-            ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            // A stack's spacing skips a part not drawn: the lead alone, or the bar alone in the lead's width, stands centred.
             RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            var lead = new StackPanel
+            {
+                Spacing = FamilySpace.S1,
+                Width = _leadSide,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0),
+                Children = { _lead, _bar },
+            };
+            Place(lead, 0, 0);
         }
         else
         {
+            _lead.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
+            _bar.Margin = new Thickness(0, compact ? 0 : FamilySpace.S3, 0, 0);
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            Place(_lead, 0, 0);
+            Place(_bar, 1, 0, 3);
         }
 
-        Place(_lead, 0, 0);
         Place(_texts!, 0, 1);
         if (_reading is not null)
         {
@@ -196,15 +212,6 @@ public sealed partial class ItemView : Grid
 
         Place(_ends, 0, 2);
         Place(_action, 0, 2);
-        if (_side)
-        {
-            _bar.VerticalAlignment = VerticalAlignment.Stretch;
-            Place(_bar, 0, 3);
-        }
-        else
-        {
-            Place(_bar, 1, 0, 3);
-        }
     }
 
     /// <summary>
@@ -265,18 +272,13 @@ public sealed partial class ItemView : Grid
             Place(_bar, 1, 0);
             Place(under, 2, 0);
         }
-        else if (_side)
+        else if (_underLead)
         {
-            // [S-17180] The card's parts centred in what the bar leaves, the bar standing at its end the card's height.
-            ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            // [S-17180] The bar 4 under the lead, its width, the card's parts together in its middle.
+            top.Children.Insert(top.Children.IndexOf(_lead) + 1, _bar);
             top.VerticalAlignment = VerticalAlignment.Bottom;
             var middle = new StackPanel { Spacing = FamilySpace.S1, Children = { top, under } };
             Place(middle, 1, 0);
-            _bar.Margin = new Thickness(FamilySpace.S2, 0, 0, 0);
-            _bar.VerticalAlignment = VerticalAlignment.Stretch;
-            Place(_bar, 0, 1);
-            SetRowSpan(_bar, 4);
         }
         else
         {

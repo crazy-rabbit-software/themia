@@ -17,7 +17,7 @@ sample|charging|low|unavailable`), `Localization/Locales/` (its own `BatteryStr`
   (`ItemFace`, [S-16637]) as the Bluetooth device widget's: the battery glyph filled to the nearest tenth, the bolt while
   charging ([S-1187]), its name ("Battery"), its line its state in words and its time ("Charging · Full in 1h 2m" where the
   pack's rate gives one, "On battery · 3h 10m left" from Windows' own estimate else the pack's, "Plugged in, not charging",
-  "Fully charged"), its charge at 28 right-aligned and its bar standing at the item's end ([S-17180]): the accent, Critical
+  "Fully charged"), its charge at 28 right-aligned and its bar under its icon, as wide as it ([S-17180]): the accent, Critical
   at or below 20 % (`BatteryItems.Low`, Windows' battery saver's default), never Caution for being full ([S-16632]). No
   battery (a desktop, [S-1940]) or a charge Windows will not say has no percentage and no bar, its line saying why ("No
   battery"; "Loading…" until the hub has read, [S-12813]). The card is one item tall (60), 220..520 wide and never narrower
