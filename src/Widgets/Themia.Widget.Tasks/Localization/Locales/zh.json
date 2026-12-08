@@ -46,8 +46,6 @@
   "widgetsC.tasks.settings.firstAccount": "第一个登录的帐户",
   "widgetsC.tasks.settings.firstAccountNamed": "第一个帐户（{account}）",
   "widgetsC.tasks.settings.importantOnly.label": "仅重要",
-  "widgetsC.tasks.settings.layout.compact": "紧凑",
-  "widgetsC.tasks.settings.layout.list": "列表",
   "widgetsC.tasks.settings.list.default": "默认列表",
   "widgetsC.tasks.settings.list.defaultNamed": "默认列表（{name}）",
   "widgetsC.tasks.settings.list.failed": "无法读取列表",

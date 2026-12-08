@@ -48,8 +48,6 @@
   "widgetsC.tasks.settings.firstAccount": "Primul cont conectat",
   "widgetsC.tasks.settings.firstAccountNamed": "Primul cont ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Doar importante",
-  "widgetsC.tasks.settings.layout.compact": "Compact",
-  "widgetsC.tasks.settings.layout.list": "Listă",
   "widgetsC.tasks.settings.list.default": "Lista implicită",
   "widgetsC.tasks.settings.list.defaultNamed": "Lista implicită ({name})",
   "widgetsC.tasks.settings.list.failed": "Listele nu au putut fi citite",

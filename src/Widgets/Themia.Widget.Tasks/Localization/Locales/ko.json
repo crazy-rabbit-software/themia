@@ -46,8 +46,6 @@
   "widgetsC.tasks.settings.firstAccount": "처음 로그인한 계정",
   "widgetsC.tasks.settings.firstAccountNamed": "첫 번째 계정({account})",
   "widgetsC.tasks.settings.importantOnly.label": "중요 항목만",
-  "widgetsC.tasks.settings.layout.compact": "간단히",
-  "widgetsC.tasks.settings.layout.list": "목록",
   "widgetsC.tasks.settings.list.default": "기본 목록",
   "widgetsC.tasks.settings.list.defaultNamed": "기본 목록({name})",
   "widgetsC.tasks.settings.list.failed": "목록을 읽을 수 없습니다",

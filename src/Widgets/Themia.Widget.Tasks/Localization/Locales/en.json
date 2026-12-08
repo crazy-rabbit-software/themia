@@ -54,8 +54,6 @@
   "widgetsC.tasks.settings.firstAccount": "First account to sign in",
   "widgetsC.tasks.settings.firstAccountNamed": "First account ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Important only",
-  "widgetsC.tasks.settings.layout.compact": "Compact",
-  "widgetsC.tasks.settings.layout.list": "List",
   "widgetsC.tasks.settings.list.default": "The default list",
   "widgetsC.tasks.settings.list.defaultNamed": "The default list ({name})",
   "widgetsC.tasks.settings.list.failed": "Could not read the lists",

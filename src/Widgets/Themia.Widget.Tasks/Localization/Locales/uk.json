@@ -49,8 +49,6 @@
   "widgetsC.tasks.settings.firstAccount": "Перший обліковий запис, що ввійшов",
   "widgetsC.tasks.settings.firstAccountNamed": "Перший обліковий запис ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Лише важливі",
-  "widgetsC.tasks.settings.layout.compact": "Компактно",
-  "widgetsC.tasks.settings.layout.list": "Список",
   "widgetsC.tasks.settings.list.default": "Список за замовчуванням",
   "widgetsC.tasks.settings.list.defaultNamed": "Список за замовчуванням ({name})",
   "widgetsC.tasks.settings.list.failed": "Не вдалося прочитати списки",

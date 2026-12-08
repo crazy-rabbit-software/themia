@@ -49,8 +49,6 @@
   "widgetsC.tasks.settings.firstAccount": "První přihlášený účet",
   "widgetsC.tasks.settings.firstAccountNamed": "První účet ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Jen důležité",
-  "widgetsC.tasks.settings.layout.compact": "Kompaktní",
-  "widgetsC.tasks.settings.layout.list": "Seznam",
   "widgetsC.tasks.settings.list.default": "Výchozí seznam",
   "widgetsC.tasks.settings.list.defaultNamed": "Výchozí seznam ({name})",
   "widgetsC.tasks.settings.list.failed": "Seznamy se nepodařilo načíst",

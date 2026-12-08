@@ -16,7 +16,6 @@ namespace Themia.Modules.Tests;
 public sealed class ListStylesHostTests
 {
     [Theory]
-    [InlineData("tasks", "list,compact")]
     [InlineData("gallery", "slideshow,grid,scatter,mosaic")]
     [InlineData("email", "list,rowList,columnList,grid,table")]
     [InlineData("quote", "plain,marks")]

@@ -46,8 +46,6 @@
   "widgetsC.tasks.settings.firstAccount": "บัญชีแรกที่ลงชื่อเข้าใช้",
   "widgetsC.tasks.settings.firstAccountNamed": "บัญชีแรก ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "เฉพาะที่สำคัญ",
-  "widgetsC.tasks.settings.layout.compact": "กะทัดรัด",
-  "widgetsC.tasks.settings.layout.list": "รายการ",
   "widgetsC.tasks.settings.list.default": "รายการเริ่มต้น",
   "widgetsC.tasks.settings.list.defaultNamed": "รายการเริ่มต้น ({name})",
   "widgetsC.tasks.settings.list.failed": "ไม่สามารถอ่านรายการได้",

@@ -46,8 +46,6 @@
   "widgetsC.tasks.settings.firstAccount": "Tài khoản đăng nhập đầu tiên",
   "widgetsC.tasks.settings.firstAccountNamed": "Tài khoản đầu tiên ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Chỉ việc quan trọng",
-  "widgetsC.tasks.settings.layout.compact": "Thu gọn",
-  "widgetsC.tasks.settings.layout.list": "Danh sách",
   "widgetsC.tasks.settings.list.default": "Danh sách mặc định",
   "widgetsC.tasks.settings.list.defaultNamed": "Danh sách mặc định ({name})",
   "widgetsC.tasks.settings.list.failed": "Không đọc được danh sách",

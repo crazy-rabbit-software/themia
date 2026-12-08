@@ -21,15 +21,14 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
 - **[S-592]** The list picker offers the account's default list, Today, then its lists. The lists are
   stored per account ([S-2650]) and read again with every sync (single-flight; a failure with nothing
   stored is said).
-- **[S-602]** Style ([S-6400]): List lets a row have its second line (the list's name under Today,
-  as Lines per row says); Compact keeps every row one line. Rows are the family's fixed heights
-  ([S-6704]); an important task's title is BodyStrong. Tasks is converted to the sizing ([S-2438]):
-  it states its rows (`Rows`, 1..20, default 6; `Lines` 1 or 2, offered and drawn only where a row
-  has a second line, default 2), its height follows them with the add footer, 220..520 wide, a new
-  one 300 (the kit's [S-2440]); Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); more tasks scroll inside the rows.
+- **[S-602]** Density (root [S-17330], [S-17333]; what were its List and Compact styles and its Lines per
+  row): Compact by default, one line (the check circle at 16, the title, the list's name after it under
+  Today, the due date at the end, 30 a row); Regular the item base's List item (the check at 28, the
+  list's name under the title, 60 a row). An important task's title is BodyStrong. Tasks is converted to
+  the sizing ([S-2438]): it states its rows (`Rows`, 1..20, default 6, and its `Density`), its height
+  follows them with the add footer, 220..520 wide, a new one 300 (the kit's [S-2440]); Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); more tasks scroll inside the rows.
   Nothing appears or disappears with its size: no ladder ([S-780] is retired, root [S-11800]).
-- **[S-6400]** Tasks' styles ([S-6000]), `TasksConfig.Style` (`TasksStyle`, `"style": "list"`):
-  **List** and **Compact** ([S-602]), what was its Layout setting; no other look option exists.
+- **[S-6400]** Retired (2026-12-08): Tasks has no styles; its List and Compact are the list's Density ([S-602]).
 - **[S-605]** Retired (the app is unreleased: no hearth-era config is read). Nulls a hand edit leaves in
   a Tasks config's strings, an unknown source, layout or due filter, a text filter over 100
   characters, and a broken row order are repaired on load.

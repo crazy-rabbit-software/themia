@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Asusu na farko da ya shiga",
   "widgetsC.tasks.settings.firstAccountNamed": "Asusu na farko ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Masu muhimmanci kawai",
-  "widgetsC.tasks.settings.layout.compact": "Matse",
-  "widgetsC.tasks.settings.layout.list": "Jeri",
   "widgetsC.tasks.settings.list.default": "Jerin asali",
   "widgetsC.tasks.settings.list.defaultNamed": "Jerin asali ({name})",
   "widgetsC.tasks.settings.list.failed": "Ba a iya karanta jerurruka ba",

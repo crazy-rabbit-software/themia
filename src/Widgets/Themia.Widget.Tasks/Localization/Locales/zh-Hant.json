@@ -46,8 +46,6 @@
   "widgetsC.tasks.settings.firstAccount": "第一個登入的帳戶",
   "widgetsC.tasks.settings.firstAccountNamed": "第一個帳戶（{account}）",
   "widgetsC.tasks.settings.importantOnly.label": "僅重要",
-  "widgetsC.tasks.settings.layout.compact": "精簡",
-  "widgetsC.tasks.settings.layout.list": "清單",
   "widgetsC.tasks.settings.list.default": "預設清單",
   "widgetsC.tasks.settings.list.defaultNamed": "預設清單（{name}）",
   "widgetsC.tasks.settings.list.failed": "無法讀取清單",

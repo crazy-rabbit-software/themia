@@ -49,8 +49,6 @@
   "widgetsC.tasks.settings.firstAccount": "Pierwsze zalogowane konto",
   "widgetsC.tasks.settings.firstAccountNamed": "Pierwsze konto ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Tylko ważne",
-  "widgetsC.tasks.settings.layout.compact": "Kompaktowy",
-  "widgetsC.tasks.settings.layout.list": "Lista",
   "widgetsC.tasks.settings.list.default": "Lista domyślna",
   "widgetsC.tasks.settings.list.defaultNamed": "Lista domyślna ({name})",
   "widgetsC.tasks.settings.list.failed": "Nie można odczytać list",

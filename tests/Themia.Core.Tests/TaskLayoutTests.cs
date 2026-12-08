@@ -23,8 +23,8 @@ public sealed class TaskLayoutTests
     /// <summary>How much of a due date a row says: the kit plan's time rungs.</summary>
     private static Detail Due(KitPlan plan) => !plan.When ? Detail.None : plan.UrgentOnly ? Detail.Urgent : plan.LongWhen ? Detail.Long : Detail.Short;
 
-    private static KitPlan Kit(WidgetArea area, int count, bool writable, bool today, TasksStyle mode)
-        => KitPlanner.Plan(area, Check, new KitChoices((today ? KitShow.Subtitle : KitShow.None) | KitShow.When) { Count = count, CanAdd = writable, OneLine = mode == TasksStyle.Compact });
+    private static KitPlan Kit(WidgetArea area, int count, bool writable, bool today, bool oneLine)
+        => KitPlanner.Plan(area, Check, new KitChoices((today ? KitShow.Subtitle : KitShow.None) | KitShow.When) { Count = count, CanAdd = writable, OneLine = oneLine });
 
     // The size tiers as content areas (card less the 36 header).
     private static readonly WidgetArea XS = new(120, 84);
@@ -35,13 +35,13 @@ public sealed class TaskLayoutTests
     private static readonly WidgetArea L = new(560, 384);
     private static readonly WidgetArea XL = new(800, 524);
 
-    private static KitPlan Plan(WidgetArea area, int count = 7, bool today = false, TasksStyle mode = TasksStyle.List)
-        => Kit(area, count, writable: true, today, mode);
+    private static KitPlan Plan(WidgetArea area, int count = 7, bool today = false, bool oneLine = false)
+        => Kit(area, count, writable: true, today, oneLine);
 
     [Fact]
     public void S780_an_unwritable_list_has_no_add_row()
     {
-        var readOnly = Kit(L, 5, writable: false, false, TasksStyle.List);
+        var readOnly = Kit(L, 5, writable: false, false, oneLine: false);
         Assert.False(readOnly.AddRow);
     }
 
@@ -50,7 +50,7 @@ public sealed class TaskLayoutTests
     {
         Assert.True(Plan(XS, count: 0).AddRow);
         Assert.True(Plan(Wide, count: 0).AddRow);
-        var readOnly = Kit(XS, 0, writable: false, false, TasksStyle.List);
+        var readOnly = Kit(XS, 0, writable: false, false, oneLine: false);
         Assert.False(readOnly.AddRow);
     }
 

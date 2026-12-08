@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "ആദ്യം സൈൻ ഇൻ ചെയ്ത അക്കൗണ്ട്",
   "widgetsC.tasks.settings.firstAccountNamed": "ആദ്യ അക്കൗണ്ട് ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "പ്രധാനപ്പെട്ടവ മാത്രം",
-  "widgetsC.tasks.settings.layout.compact": "ഒതുക്കമുള്ളത്",
-  "widgetsC.tasks.settings.layout.list": "ലിസ്റ്റ്",
   "widgetsC.tasks.settings.list.default": "സ്ഥിരസ്ഥിതി ലിസ്റ്റ്",
   "widgetsC.tasks.settings.list.defaultNamed": "സ്ഥിരസ്ഥിതി ലിസ്റ്റ് ({name})",
   "widgetsC.tasks.settings.list.failed": "ലിസ്റ്റുകൾ വായിക്കാനായില്ല",
