@@ -151,7 +151,10 @@ public sealed class KitRichLook : IKitLook
     private void WriteFace(RowBlock block, KitItem item, KitDraw draw)
     {
         var plan = draw.Plan;
-        var second = plan.Subtitle ? SubtitleLine(item, plan) : plan.Preview ? item.Preview : null;
+        // [S-17332] The one second line: the subtitle, then the preview after it (" · "), or the preview alone.
+        var subtitle = plan.Subtitle ? SubtitleLine(item, plan) : null;
+        var preview = plan.Preview && item.Preview is { Length: > 0 } text ? text : null;
+        var second = subtitle is { Length: > 0 } && preview is not null ? $"{subtitle} · {preview}" : subtitle ?? preview;
         var when = plan.When ? item.Value ?? draw.When(item.When, draw.Spec.Time) : null;
         var view = KitItemFace.Show(block, item, draw, second, when, KitDraw.Tone(item.Tone, ColourRole.TextSecondary), item.Emphasis, draw.Spec.Unread && !item.Emphasis);
         if (view is not null && plan.When && item.Value is null)
