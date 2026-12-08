@@ -98,6 +98,24 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   display the value of the metric on the same position all the time so that they nicely right align. for this you have to
   move the unit to somewhere else." The number at an item's end is right-aligned at the same place in every item, whatever
   its unit; a unit never stands after the number where it would push it.
+- **WR-22 Base designs, and how each widget fills one.** 2026-12-08: "in general i would like the clear distinction
+  between base designs and when they get filled. we generally speaking mostly work in the base designs only and then just
+  say how they get filled for the different widgets. so as a general rule i want you to try to extract the desingns of all
+  the widgets out so that those are base designs that we can just easily implement for different widgets. you only have to
+  do this for widgets that it makes sense on." A widget's look is a base design's; the widget says only what fills it (its
+  data, its words, its glyph). A look is changed in the base, never in one widget. A widget that fits no base keeps its
+  own design ("only ... for widgets that it makes sense on"). Not a deadline: "if this is too early we can also come back
+  later to this if it makes more sense then."
+- **WR-23 Two readings of one thing: one combined widget, and each alone.** 2026-12-08, of the item and the item with its
+  graph: "i like how base 1 looks, i like how base 2 looks, but for both the up and download should be combined like the
+  read and write of the disk is, not that there are two header lines for them. there should be separate widgets as well
+  for upload, download, read and write, and the combined ones that are read/write and up/download." The combined widget
+  is one item (one name, both rates in its detail line, one value); upload, download, read and write are each a widget of
+  one item too.
+- **WR-24 A graphed item's graph has types.** 2026-12-08: "there should also be different graph types for the graph
+  versions of the base widget. like bar graph, candlestick, filled area and the line one. (others as well if they make
+  sense)". The graph behind or under an item is drawn as the filled area, the line, bars or candles, the user's choice;
+  the item itself is the same in each.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
@@ -217,6 +235,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   device), and every device list's settings let the user tick which of its devices show.
 - **The gallery shows no desktop grid.** 2026-12-08: "for the gallery preview you should not actually show the desktop grid
   inside the gallery preview."
+- **A stock shows its company's logo.** 2026-12-08: "for the stock like msft you should try to show the image of the
+  company / logo if this is available via the api that we use." Where the quotes' own source gives a logo it leads the
+  stock's item; without one, the glyph.
 - **No backwards compatibility.** 2026-12-08, of the kinds this redesign removes or reshapes: "you dont have to keep
   backwards compatibility."
 - **Now playing's transport stands right-aligned.** 2026-11-23: "for the now playing widget move the action buttons on
