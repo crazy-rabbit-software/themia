@@ -33,13 +33,15 @@ public sealed class TopProcessesTests
     }
 
     [Fact]
-    public void S9700_S14500_its_rows_of_two_lines_are_its_natural_height_every_cell_from_one_row_up()
+    public void S9700_S14500_S17330_its_rows_of_its_density_are_its_natural_height_every_cell_from_one_row_up()
     {
+        // [S-17330] Regular by default: the item base's row of 60; Compact the one-line row of 30.
         var sizing = Kind.Sizing(new TopProcessesConfig());
         Assert.Empty(sizing.Problems());
-        Assert.Equal(5 * 40, sizing.Natural.Height);
-        Assert.Equal(40, sizing.Min.Height);
+        Assert.Equal(5 * 60, sizing.Natural.Height);
+        Assert.Equal(60, sizing.Min.Height);
         Assert.Equal(SizeStretch.Ceiling, sizing.Max.Height);
-        Assert.Equal(3 * 40, Kind.Sizing(new TopProcessesConfig { Rows = 3 }).Natural.Height);
+        Assert.Equal(3 * 60, Kind.Sizing(new TopProcessesConfig { Rows = 3 }).Natural.Height);
+        Assert.Equal(5 * 30, Kind.Sizing(new TopProcessesConfig { Density = Themia.Sdk.Items.ItemDensity.Compact }).Natural.Height);
     }
 }
