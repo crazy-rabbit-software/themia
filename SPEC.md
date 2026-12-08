@@ -15393,9 +15393,10 @@ view (current bluetooth))". The device items below became the item base; their r
   `ItemLayout.RowNatural`), **Compact** the Column list's row ([S-17331]). Every list widget draws its rows as one of the two
   through the item base's `ItemView`, the kit's lists too ([S-17332]): one row, never a second. A list holds its density as one
   shared setting, **Density** (`IListDensity`, `SharedSettings.ListDensity`, the page of several sets it once), its line
-  (Regular, Compact, `KitMenuLines.Density`) under Rows: a kit list's in place of the Lines per row it had; a kind on the item
-  base holds it as its arrangement (List is Regular, Column list Compact, `ItemDensities`), the line shown while the
-  arrangement is one of the two. A row without a second line in Regular stands its title
+  (Regular, Compact, `KitMenuLines.Density`) under Rows: a kit list's in place of the Lines per row it had. A kind on the
+  item base holds it as its arrangement (List is Regular, Column list Compact, `ItemDensities`): its style picker is the one
+  place it is set ([S-3590], `IListDensity.HeldByStyle`, `SharedSettings.HeldByStyle`), no Density line beside it; on the
+  page of several, where kinds apart have no style picker, the Density line stands for them (`SharedRowLines`). A row without a second line in Regular stands its title
   centred. Column list was a compact row of one line or two (28 or 40); it became the Compact row, so a list has two row
   heights, 60 and 30, never a third. Tests `ItemBaseTests.S17330_`.
 - **[S-17331]** **The Compact row**: one line, 28 (30 on the default grid) whatever its item has: the card's inset either
