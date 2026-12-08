@@ -29,10 +29,6 @@ public enum AddFolderId
     More,
 
     // The families: one widget in several layouts or several parts.
-    Processor,
-    Graphics,
-    NetworkReading,
-    ScreenTime,
     PowerButtons,
 
     /// <summary>[S-13900] The weather's readings, one widget a fact, under Weather.</summary>
