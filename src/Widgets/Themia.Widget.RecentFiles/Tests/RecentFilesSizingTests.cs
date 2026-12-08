@@ -13,13 +13,13 @@ public sealed class RecentFilesSizingTests
     private static WidgetDescriptor Kind => ModuleCatalog.Of(new WidgetId("recentFiles"));
 
     [Fact]
-    public void S11200_S17470_a_new_one_shows_six_dense_files_and_its_height_follows_the_rows()
+    public void S11200_S17470_a_new_one_shows_five_dense_files_and_its_height_follows_the_rows()
     {
         var config = new RecentFilesConfig();
-        Assert.Equal((6, ItemDensity.Dense), (config.Rows, config.Density));
+        Assert.Equal((5, ItemDensity.Dense), (config.Rows, config.Density));
 
         var sizing = Kind.Sizing(config);
-        Assert.Equal(new SizeDip(300, 6 * 40), sizing.Natural);
+        Assert.Equal(new SizeDip(300, 5 * 40), sizing.Natural);
         Assert.Equal((220.0, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
 
         Assert.Equal(3 * 30, Kind.Sizing(new RecentFilesConfig { Rows = 3, Density = ItemDensity.Compact }).Natural.Height);
@@ -33,7 +33,7 @@ public sealed class RecentFilesSizingTests
 
         Assert.Equal(4 * 40, sizing.Natural.Height);
         Assert.Equal(40, sizing.Min.Height);
-        Assert.Equal(6, new RecentFilesConfig().Rows);
+        Assert.Equal(5, new RecentFilesConfig().Rows);
     }
 
     [Fact]

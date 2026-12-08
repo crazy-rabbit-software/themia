@@ -10,8 +10,11 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class RecentFilesConfig : WidgetConfig, IKitLocalConfig, IKitRows, IListDensity
 {
+    /// <summary>[S-11200] A new list's rows: the dense lists' five (WR-19).</summary>
+    public const int DefaultRows = 5;
+
     /// <summary>[S-11200] How many files the list shows; more scroll.</summary>
-    public int Rows { get; set; } = KitSizing.DefaultRows;
+    public int Rows { get; set; } = DefaultRows;
 
     /// <summary>[S-11200] [S-17330] The files' density: Regular (the icon at 28, the name over its folder) or Compact (one line).</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;

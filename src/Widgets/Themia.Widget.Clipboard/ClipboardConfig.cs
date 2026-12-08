@@ -22,8 +22,8 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows, Themia.Sdk.Items.IListDensity
 {
-    /// <summary>[S-11405] A new clipboard list's rows.</summary>
-    public const int DefaultRows = 5;
+    /// <summary>[S-11405] A new clipboard list's rows: the compact lists' seven (WR-19).</summary>
+    public const int DefaultRows = 7;
 
     /// <summary>[S-11405] How many entries show; the rest of what is kept scrolls inside them.</summary>
     public int Rows { get; set; } = DefaultRows;

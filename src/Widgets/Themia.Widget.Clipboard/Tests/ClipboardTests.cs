@@ -51,15 +51,15 @@ public sealed class ClipboardTests
     }
 
     [Fact]
-    public void S11405_a_new_clipboard_is_five_one_line_entries_with_marker_and_time()
+    public void S11405_a_new_clipboard_is_seven_one_line_entries_with_marker_and_time()
     {
         var config = new ClipboardConfig();
         var choices = ((Themia.Sdk.Kit.IKitConfig)config).Choices;
-        Assert.Equal(Themia.Sdk.Kit.KitRowsChoice.Of(5, Themia.Sdk.Items.ItemDensity.Compact), choices.Rows);
+        Assert.Equal(Themia.Sdk.Kit.KitRowsChoice.Of(7, Themia.Sdk.Items.ItemDensity.Compact), choices.Rows);
         Assert.Equal(Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.Subtitle | Themia.Sdk.Kit.KitShow.When, choices.Shows);
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 5 * 30), new ClipboardModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 7 * 30), new ClipboardModule().Descriptor.Sizing(config).Natural);
         Assert.Equal(2, ((Themia.Sdk.Kit.IKitConfig)new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Choices.Rows.Lines);
-        Assert.Equal(5 * 60, new ClipboardModule().Descriptor.Sizing(new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Natural.Height);
+        Assert.Equal(7 * 60, new ClipboardModule().Descriptor.Sizing(new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Natural.Height);
         Assert.Equal(Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.Subtitle, new ClipboardConfig { ShowTimestamp = false }.Shows);
     }
 

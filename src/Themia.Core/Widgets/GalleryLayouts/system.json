@@ -2,57 +2,57 @@
   "titles": true,
   "columns": [
     {
-      "width": 29,
+      "width": 27,
       "sections": [
         {
           "widgets": [
             {
               "pick": "cpu",
               "x": 0,
-              "y": 13,
-              "w": 29,
+              "y": 0,
+              "w": 27,
               "h": 6
             },
             {
               "pick": "memory",
               "x": 0,
-              "y": 23,
-              "w": 29,
+              "y": 10,
+              "w": 27,
               "h": 6
             },
             {
               "pick": "gpu",
               "x": 0,
-              "y": 33,
-              "w": 29,
+              "y": 20,
+              "w": 27,
               "h": 6
             },
             {
               "pick": "disk",
               "x": 0,
-              "y": 43,
-              "w": 29,
+              "y": 30,
+              "w": 27,
+              "h": 6
+            },
+            {
+              "pick": "ping",
+              "x": 0,
+              "y": 40,
+              "w": 27,
               "h": 6
             },
             {
               "pick": "network",
               "x": 0,
-              "y": 53,
-              "w": 29,
+              "y": 50,
+              "w": 27,
               "h": 12
-            },
-            {
-              "pick": "ping",
-              "x": 0,
-              "y": 69,
-              "w": 29,
-              "h": 6
             },
             {
               "pick": "screenTime",
               "x": 0,
-              "y": 79,
-              "w": 29,
+              "y": 66,
+              "w": 27,
               "h": 8
             }
           ]
@@ -60,7 +60,7 @@
       ]
     },
     {
-      "width": 29,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -68,15 +68,15 @@
               "pick": "topProcesses",
               "x": 0,
               "y": 0,
-              "w": 29,
-              "h": 30
+              "w": 27,
+              "h": 20
             }
           ]
         }
       ]
     },
     {
-      "width": 29,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -84,8 +84,8 @@
               "pick": "networkAdapters",
               "x": 0,
               "y": 0,
-              "w": 29,
-              "h": 16
+              "w": 27,
+              "h": 18
             }
           ]
         }

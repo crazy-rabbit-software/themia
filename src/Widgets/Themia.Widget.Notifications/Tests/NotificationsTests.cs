@@ -47,16 +47,16 @@ public sealed class NotificationsTests
     }
 
     [Fact]
-    public void S16970_a_new_list_is_four_items_and_leaves_the_apps_name_out()
+    public void S16970_a_new_list_is_five_items_and_leaves_the_apps_name_out()
     {
         var config = new NotificationsConfig();
         Assert.Equal([ItemPart.Note], config.HiddenParts);
 
         // [S-17470] The Dense list: the app's 24 icon beside two lines, 40 a notification; the List's 60.
         Assert.Equal(ItemStyle.DenseList, config.Style);
-        Assert.Equal(new SizeDip(300, 4 * 40), new NotificationsModule().Descriptor.Sizing(config).Natural);
-        Assert.Equal(4 * 60, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.List }).Natural.Height);
-        Assert.Equal(4 * 30, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.Table, ColumnTitles = false }).Natural.Height);
+        Assert.Equal(new SizeDip(300, 5 * 40), new NotificationsModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal(5 * 60, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.List }).Natural.Height);
+        Assert.Equal(5 * 30, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.Table, ColumnTitles = false }).Natural.Height);
 
         var wild = new NotificationsConfig { Rows = 0, Gap = 9 };
         Assert.NotEmpty(wild.Repair());

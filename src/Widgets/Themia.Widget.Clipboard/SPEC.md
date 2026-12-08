@@ -23,10 +23,10 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   secondary role (16 in a Compact row, 28 in a Regular row's 36, [S-17332]): link (http/https/ftp), address, number (leading digit/sign), colour (`#hex`, `rgb()`,
   `hsl()` → a 16 dot of it, a data colour, [S-6705]), several lines, else text; the entry on the clipboard
   now keeps the tick and its preview in BodyStrong (no accent: [S-6706]). Display only, never opened.
-- **[S-11405]** **It states its rows** ([S-2440]): `Rows` (1..20, default 5) entries in its **Density** ([S-17330], in the
+- **[S-11405]** **It states its rows** ([S-2440]): `Rows` (1..20, default 7, the compact lists' one natural, WR-19) entries in its **Density** ([S-17330], in the
   Lines per entry's place): Compact by default (one line: the marker, the preview, how much it is after it where it fits,
   when it was copied), or Regular (the item row: the marker at 28, the preview over how much it is, the time at its end);
-  the marker and the time at every width. 220..520 wide, a new one 300 × 150 (300 Regular); Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); the rest of what is kept ([S-1440]) scrolls inside them (the wheel as before).
+  the marker and the time at every width. 220..520 wide, a new one 300 × 210 (420 Regular); Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); the rest of what is kept ([S-1440]) scrolls inside them (the wheel as before).
   Nothing appears or disappears with the size: [S-1443]'s ladder is gone, its other lines hold. Tests
   `ClipboardTests.S11405_`, `ClipboardMenuTests`.
 - **[S-1443]** *(Its ladder retired by [S-11405].)* Clipboard ladder (`ClipboardLayout.Plan`) on the family's rows ([S-6711], [S-6712]): one

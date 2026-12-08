@@ -158,6 +158,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   show the title one the left and metric on the right. left and right aligned respectively." In the value style the title
   stands at the left inset and the value at the right inset on one line, centred down the card; the room between them on
   a wide card and the bands over and under the line on a tall one are not WR-1, WR-3 or WR-4 failures.
+  **Changed 2026-12-08:** the Metric widget is gone ("the metric concept i want gone. this should be put into individual
+  widgets again."), so this entry and the one over it have no widget left to apply to; name at the left and value at the
+  right is the item's own anatomy now (WR-21).
 - **Quick toggles go under the least widget.** 2026-11-23, of the quick settings, whose least then stood at the 32 of WR-14:
   "the toggle buttons should be possible to be even smaller". A quick setting's (and a power button's) tile goes down to its
   glyph at 12 in a 4 inset (20); its words keep the 9 floor of WR-14 and give way before the glyph.
