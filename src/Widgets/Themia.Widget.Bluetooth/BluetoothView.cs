@@ -131,7 +131,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         var locale = Strings.Current;
         // [S-16661] The devices not hidden, the user's order first.
         var devices = snapshot.Status == BluetoothStatus.Ok
-            ? ItemOrder.Arrange(BluetoothRules.Arrange(snapshot.Devices, _config.ConnectedOnly, locale), d => d.Id, _config.Hidden, _config.Order)
+            ? BluetoothRules.Shown(snapshot.Devices, _config.ConnectedOnly, _config, locale)
             : [];
         IReadOnlyList<Item> items = devices.Count > 0
             ? [.. devices.Select(d => BluetoothItems.Item(d, _config.Shows, locale))]

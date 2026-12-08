@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Items;
 using Themia.Widget.Bluetooth;
 namespace Themia.Core.Widgets;
 
@@ -216,5 +217,15 @@ public static class BluetoothRules
 
 
         return merged;
+    }
+
+    /// <summary>
+    /// [S-16661] The devices a list shows: <see cref="Arrange"/>'s, the ones <paramref name="choice"/> hides left out, the ones
+    /// its order names first as it names them, every other after them (connected first, by name).
+    /// </summary>
+    public static IReadOnlyList<BluetoothDeviceEntry> Shown(IEnumerable<BluetoothDeviceEntry> devices, bool connectedOnly, IItemChoice choice, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        return ItemOrder.Arrange(Arrange(devices, connectedOnly, locale), d => d.Id, choice.Hidden, choice.Order);
     }
 }
