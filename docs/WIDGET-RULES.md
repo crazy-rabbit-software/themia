@@ -190,6 +190,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   rate widget should be unified into one, and the stock chart and rate history should be removed (as they are integrated
   into the stocks widget now)". And of the Metric widget (one widget, its metric picked): "the metric concept i want gone.
   this should be put into individual widgets again."
+  **Changed again 2026-12-08, asked:** "Bar under the value: also on the device widgets you liked (Bluetooth, battery,
+  drives, USB sticks), or only on the readings (CPU, Memory, GPU)?": "all items, but i want the bar on the right side
+  actually vertically." The bar is a vertical bar at the item's right side, on every item. Asked where an item's unit goes
+  so the numbers right-align (WR-21), he chose "Under the number": "Number right-aligned at the edge. Under it, small: the
+  unit (MB/s, ms, USD)."
 - **List widgets: one row, two densities.** 2026-12-08: asked "List widgets (Mail, Feed, Recent files, Clipboard, Tasks,
   Folder, Notifications, Contacts): which row should they share?", the owner chose "Both, as a density": "One row component
   with two densities: Regular (two lines, big lead, exactly the device item) and Compact (one line, small lead). Each list
