@@ -77,7 +77,7 @@ internal sealed partial class ScreenTimeChartView : Grid, IWidgetView, IWidgetSu
     /// <summary>[S-450] The tracker, followed as every screen-time widget follows it.</summary>
     private readonly ScreenTimeFeed _feed;
     private IWidgetSurface? _surface;
-    private ScreenTimeChartConfig _config = new();
+    private ScreenTimeConfig _config = new();
     private ScreenTimeData? _data;
     private IReadOnlyList<ScreenTimeSegment> _segments = [];
 
@@ -134,14 +134,14 @@ internal sealed partial class ScreenTimeChartView : Grid, IWidgetView, IWidgetSu
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
-        _config = config as ScreenTimeChartConfig ?? new ScreenTimeChartConfig();
+        _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
         _wiring.Attach(_surface);
         Render();
     }
 
     public void ApplyConfig(WidgetConfig config)
     {
-        _config = config as ScreenTimeChartConfig ?? new ScreenTimeChartConfig();
+        _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
         Render();
     }
 
@@ -153,7 +153,7 @@ internal sealed partial class ScreenTimeChartView : Grid, IWidgetView, IWidgetSu
 
     private ScreenTimePeriod Period => ScreenTimeRules.ChartPeriod(_config.Period);
 
-    private ScreenTimeChartStyle ChartStyle => _config.Style;
+    private ScreenTimeChartStyle ChartStyle => _config.Chart;
 
     private LocalDay Today => _feed.Source?.Today ?? LocalDay.From(DateTimeOffset.Now);
 

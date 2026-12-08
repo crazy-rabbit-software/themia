@@ -37,7 +37,7 @@ public sealed class SharedSettingsTests
         ["exchangePair"] = ["exchangeHistory", "exchangeRate"],
         ["stockSymbol"] = ["stock", "stockHistory"],
         ["stockTimeframe"] = ["stock", "stockHistory"],
-        ["screenTimePeriod"] = ["screenTime", "screenTimeApps", "screenTimeChart", "screenTimeDonut"],
+        ["screenTimePeriod"] = ["screenTime"],
         ["historySpan"] = ["cpuCores"],
         // [S-17330] The lists on the item base's one row.
         ["listDensity"] = ["clipboard", "contacts", "email", "folder", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],

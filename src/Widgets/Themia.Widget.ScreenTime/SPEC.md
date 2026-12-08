@@ -1,14 +1,28 @@
-# Screen time (the family: the reading, the chart, the apps and the ring)
+# Screen time (one widget, its faces its styles: the reading, the apps, the chart and the ring)
 
-The family project `Themia.Widget.ScreenTime` ([S-6901], `[assembly: ThemiaWidgetFamily]`): the four screen-time widgets,
-each a kind with its own id, module, config and view, over the one tracker, sharing what every one of them holds alike
+The module `screenTime` ([S-6911]): one widget over the one tracker whose styles are its faces, each what was a kind of
+its own (the reading, `screenTimeApps`, `screenTimeChart`, `screenTimeDonut`), sharing what every face holds alike
 (`ScreenTimeWiring`: the tracker followed, the day navigation, the app links and the view's dates, joined on Attach and
-left on Detach), one JSON context (`ScreenTimeModule.cs`) and one string table (`ScreenTimeStr`, every kind's keys). The
-sections below are each kind's; their tags are this file's.
+left on Detach), one config (`ScreenTimeConfig`), one JSON context (`ScreenTimeModule.cs`) and one string table
+(`ScreenTimeStr`). The sections below are each face's; their tags are this file's.
+
+- **[S-17410]** **One widget, its faces its styles** (owner, 2026-12-08: "By subject, shape as style": one widget per
+  thing, pick WHAT and SHAPE in settings): `screenTime`'s styles ([S-6000], `ScreenTimeStyle`) are **Total** (`reading`,
+  the default: the reading below), **Apps** (`apps`, the app list), **Bars** and **Calendar** (`bars`, `calendar`, the
+  chart's two looks, stored by the names they had) and **Donut** (`donut`, the ring). Each face is drawn by the view it
+  was (`ScreenTimeFaces` holds the one the style draws and swaps it for another when the style changes, bound, attached
+  and sized as the card stands), sized as its kind was (`ScreenTimeModule.Sizing`) and set on its own page as its kind
+  was (its period, the shared lines; the apps' rows, lines and figures only on Apps, `IOffersShared` and `IDrawsItems`
+  saying so to a group's page and the item looks). The config keeps every face's settings: the period ([S-3321]), the
+  list's Rows, Lines, Daily average and Share of total. Its links are the faces' together ([S-3310], [S-11924]). Add
+  menu and gallery: System. Tests `ScreenTimeStylesTests.S17410_`, the faces' own.
+- **[S-17411]** A placed app list, chart or ring (`screenTimeApps`, `screenTimeChart`, `screenTimeDonut`) becomes
+  `screenTime` in its face (Apps; the chart's Bars or Calendar as it was; Donut), alone, in its box, every setting kept
+  (`MergeFrom`, `MergeFold.Alone`). Tests `ScreenTimeStylesTests.S17411_`.
 
 ## Screen time (the reading)
 
-The module `screenTime` ([S-6911]): the screen-time total of a day or a rolling week or month, as a
+The Total face of `screenTime` ([S-17410]): the screen-time total of a day or a rolling week or month, as a
 reading. One of the four screen-time atoms (owner decision 2026-11-12, [S-2438]): this reading, the
 chart (`screenTimeChart`), the app list (`screenTimeApps`) and the ring (`screenTimeDonut`), all over the
 one tracker and its shared preferences, joined by the view's links; the ready-made group "Screen time"
@@ -16,8 +30,8 @@ is the reading over the chart over the apps ([S-11520]). Its tags are [S-11500].
 `SPEC.md` holds what the screen-time widgets share ([S-450], [S-454], [S-457], [S-458], [S-459],
 [S-3310], [S-3321]..[S-3325], [S-3355]).
 
-Owning files: `ScreenTimeModule.cs` (descriptor, menu lines, the family's JSON context),
-`ScreenTimeConfig.cs` (the period), `ScreenTimeReading.cs` (its size and its words, pure),
+Owning files: `ScreenTimeModule.cs` (descriptor, each face's sizing and menu lines, the merges, the JSON context),
+`ScreenTimeConfig.cs` (the styles and every face's settings), `ScreenTimeFaces.cs` (the one view: the face its style draws), `ScreenTimeReading.cs` (its size and its words, pure),
 `ScreenTimeView.cs` (the readout through its host), `Preview/` (Debug renders: `--state
 sample|hovered|selected|over|packaged`), `Localization/Locales/` (the family's `ScreenTimeStr`; its name is
 the add menu's "Screen time" with its translations, "of {value}/day" moved from the chart with its
@@ -49,7 +63,7 @@ lit in the chart shown here), never in a render or a test, which track nothing.
 
 ## Screen time: chart
 
-The module `screenTimeChart` ([S-6911]): the screen-time history over a week or a month. Its tags are
+The Bars and Calendar faces of `screenTime` ([S-17410]; the kind `screenTimeChart` until 2026-12-08): the screen-time history over a week or a month. Its tags are
 this section's; the root `SPEC.md` holds the host's sections and what the three screen-time widgets
 share, with their root tags: the one tracker and its file ([S-450], [S-454], [S-458], [S-459], the
 host's `ScreenTimeService` behind `IWidgetHost.ScreenTime` and, for the properties menu,
@@ -58,8 +72,8 @@ period and the chart's own period and style rules ([S-3321], [S-3330], the SDK's
 calendar ([S-456]), the linked focus ([S-3310]) and the sample history the previews draw ([S-3355], the
 SDK's `SampleScreenTime`).
 
-Owning files: `ScreenTimeChartModule.cs` (descriptor, view factory, menu
-lines), `ScreenTimeChartConfig.cs` (the period and the style, `ScreenTimeChartStyle`), `ScreenTimeChartView.cs`
+Owning files: `ScreenTimeChartMenu.cs` (its menu
+lines), `ScreenTimeChartLayout.cs` (its sizes and how it draws its days, `ScreenTimeChartStyle`), `ScreenTimeChartView.cs`
 (the bars and the calendar through its host, the keys), `ScreenTimeChartLayout.cs` (its sizes),
 `ScreenTimeChartMenu.cs` (its properties menu, ending with the shared lines), `Preview/` (Debug renders:
 `--state sample|hovered|selected|packaged`), `Localization/Locales/` (the family's `ScreenTimeStr`). Tests: `Tests/ScreenTimeChartTests.cs`, `Tests/ScreenTimeChartMenuTests.cs` (run by `tests/Themia.Modules.Tests`).
@@ -145,7 +159,7 @@ never in a render or a test, which track nothing.
 
 ## Screen time: apps
 
-The module `screenTimeApps` ([S-6911]): the apps of the screen-time history, busiest first. Its tags
+The Apps face of `screenTime` ([S-17410]; the kind `screenTimeApps` until 2026-12-08): the apps of the screen-time history, busiest first. Its tags
 are this section's; the root `SPEC.md` holds the host's sections and what the three screen-time
 widgets share, with their root tags: the one tracker and its file ([S-450], [S-454], [S-458],
 [S-459], the host's `ScreenTimeService` behind `IWidgetHost.ScreenTime` and, for the properties menu,
@@ -154,8 +168,8 @@ the period ([S-3321]), the ceiling and the Other row ([S-1211], [S-3351], the SD
 `ScreenTimeRules`), the linked focus ([S-3310]), the icons ([S-3960], [S-3965]) and the sample
 history the previews draw ([S-3355], the SDK's `SampleScreenTime`).
 
-Owning files: `ScreenTimeAppsModule.cs` (descriptor, view factory, menu
-lines), `ScreenTimeAppsConfig.cs` (the period, the ceiling, the figures),
+Owning files: `ScreenTimeAppsMenu.cs` (its menu
+lines; its settings, the ceiling and the figures, are `ScreenTimeConfig`'s),
 `ScreenTimeAppsSpec.cs` (its kit spec, a segment as a kit item), `ScreenTimeAppsView.cs` (a kit list, [S-7074], under
 the day line: the binding over the tracker, the app's icon through the installed `AppIconSource` as the rich look's
 lead, the links' one look on the rows the kit drew; the kit's keys with the day steps and the pick its own; the
@@ -203,7 +217,7 @@ the lease), never in a render or a test, which track nothing.
 
 ## Screen time: donut
 
-The module `screenTimeDonut` ([S-6911]): the screen-time history as one ring. Its tags are this section's; the root `SPEC.md` holds the host's sections and what the three screen-time widgets share, with
+The Donut face of `screenTime` ([S-17410]; the kind `screenTimeDonut` until 2026-12-08): the screen-time history as one ring. Its tags are this section's; the root `SPEC.md` holds the host's sections and what the three screen-time widgets share, with
 their root tags: the one tracker and its file ([S-450], [S-454], [S-458], [S-459], the host's
 `ScreenTimeService` behind `IWidgetHost.ScreenTime` and, for the properties menu, `SettingsHost.ScreenTime`),
 the shared hidden apps and limits ([S-3322], [S-3323], `ScreenTimeMenuLines`), the period ([S-3321]), the
@@ -211,8 +225,8 @@ wedges and durations ([S-452]), the ring's figure ([S-1210]), the linked focus (
 `ScreenTimeRules.FocusPart`) and the sample history the previews draw ([S-3355], the SDK's
 `SampleScreenTime`).
 
-Owning files: `ScreenTimeDonutModule.cs` (descriptor, view factory, menu
-lines), `ScreenTimeDonutConfig.cs` (the period, the Size), `ScreenTimeDonutView.cs` (the ring through
+Owning files: `ScreenTimeDonutMenu.cs` (its menu
+lines), `ScreenTimeDonutView.cs` (the ring through
 its host, the keys), `ScreenTimeDonutLayout.cs` (its sizes), `ScreenTimeDonutMenu.cs` (its properties
 menu, ending with the shared lines), `Preview/` (Debug renders: `--state sample|hovered|selected|packaged`),
 `Localization/Locales/` (the family's `ScreenTimeStr`). Tests:

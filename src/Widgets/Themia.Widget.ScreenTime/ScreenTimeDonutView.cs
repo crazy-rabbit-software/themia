@@ -59,7 +59,7 @@ internal sealed partial class ScreenTimeDonutView : Grid, IWidgetView, IWidgetSu
     private readonly ScreenTimeWiring _wiring;
     /// <summary>[S-450] The tracker, followed as every screen-time widget follows it.</summary>
     private readonly ScreenTimeFeed _feed;
-    private ScreenTimeDonutConfig _config = new();
+    private ScreenTimeConfig _config = new();
     private ScreenTimeData? _data;
     private IReadOnlyList<ScreenTimeSegment> _segments = [];
 
@@ -108,7 +108,7 @@ internal sealed partial class ScreenTimeDonutView : Grid, IWidgetView, IWidgetSu
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
-        _config = config as ScreenTimeDonutConfig ?? new ScreenTimeDonutConfig();
+        _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
 
         // [S-450] No timer of its own: the tracker ticks, and says so.
         _wiring.Attach(_surface);
@@ -117,7 +117,7 @@ internal sealed partial class ScreenTimeDonutView : Grid, IWidgetView, IWidgetSu
 
     public void ApplyConfig(WidgetConfig config)
     {
-        _config = config as ScreenTimeDonutConfig ?? new ScreenTimeDonutConfig();
+        _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
         Render();
     }
 

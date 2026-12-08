@@ -164,7 +164,7 @@ public sealed class SizeFollowsCardTests
     [InlineData("stopwatch")]
     [InlineData("focusSession")]
     [InlineData("quote")]
-    [InlineData("screenTimeDonut")]
+    [InlineData("screenTime")]
     public void S2449_S1050_a_stored_size_is_dropped_loudly_and_the_widget_loads(string kind)
     {
         // The schema changed in place: a file from before still has the widget's "size"; it loads, the key gone, one

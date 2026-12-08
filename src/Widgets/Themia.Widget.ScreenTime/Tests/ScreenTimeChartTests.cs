@@ -9,12 +9,12 @@ namespace Themia.Widget.ScreenTime.Tests;
 /// <summary>[S-11505] [S-3331] The chart's sizes: headerless, 200..520 wide, one height per style and period.</summary>
 public sealed class ScreenTimeChartTests
 {
-    private static WidgetDescriptor Kind => new ScreenTimeChartModule().Descriptor;
+    private static WidgetDescriptor Kind => new ScreenTimeModule().Descriptor;
 
     [Fact]
     public void S11505_the_bars_are_one_height_in_the_inset_their_end_labels_under_them()
     {
-        var sizing = Kind.Sizing(new ScreenTimeChartConfig());
+        var sizing = Kind.Sizing(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars });
         var height = FamilySpace.Inset + ScreenTimeChartLayout.DayLine(ScreenTimePeriod.Week) + ScreenTimeChartLayout.BarHeight + FamilySpace.S1 + FamilyType.Caption.LineHeight + FamilySpace.Inset;
         Assert.Equal(new SizeDip(300, height), sizing.Natural);
         Assert.Equal((200d, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
@@ -22,7 +22,7 @@ public sealed class ScreenTimeChartTests
         Assert.Equal(SizeStretch.Ceiling, sizing.Max.Height);
 
         // A month's bars are as tall as a week's.
-        Assert.Equal(sizing, Kind.Sizing(new ScreenTimeChartConfig { Period = ScreenTimePeriod.Month }));
+        Assert.Equal(sizing, Kind.Sizing(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars, Period = ScreenTimePeriod.Month }));
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class ScreenTimeChartTests
         Assert.True(ScreenTimeChartLayout.Ring(grid) >= ScreenTimeChartLayout.Cell);
 
         // From the card's top edge to its foot: the letters' row over the weeks, touching, nothing round them.
-        double Height(ScreenTimePeriod period) => Kind.Sizing(new ScreenTimeChartConfig { Style = ScreenTimeChartStyle.Calendar, Period = period }).Natural.Height;
+        double Height(ScreenTimePeriod period) => Kind.Sizing(new ScreenTimeConfig { Style = ScreenTimeStyle.Calendar, Period = period }).Natural.Height;
         Assert.Equal(20 + 30, Height(ScreenTimePeriod.Week));
         Assert.Equal(20 + (5 * 30), Height(ScreenTimePeriod.Month));
     }
@@ -70,11 +70,11 @@ public sealed class ScreenTimeChartTests
     [Fact]
     public void S15799_the_bars_least_is_their_labels_over_a_plot_the_calendars_its_own()
     {
-        var bars = Kind.Sizing(new ScreenTimeChartConfig());
+        var bars = Kind.Sizing(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars });
         Assert.Equal(50, bars.Min.Height);
         Assert.Equal(116, bars.Natural.Height);
 
-        var calendar = Kind.Sizing(new ScreenTimeChartConfig { Style = ScreenTimeChartStyle.Calendar });
+        var calendar = Kind.Sizing(new ScreenTimeConfig { Style = ScreenTimeStyle.Calendar });
         Assert.Equal(calendar.Natural.Height, calendar.Min.Height);
     }
 }

@@ -50,11 +50,12 @@ public sealed class OfficeRecipesTests
     public void S11520_screen_time_is_the_reading_over_the_bars_over_a_week_of_apps_in_one_column()
     {
         var recipe = ReadyMadeGroups.Find("screenTime")!;
-        Assert.Equal(["header", "screenTime", "screenTimeChart", "screenTimeApps"], recipe.Widgets.Select(w => w.Kind));
+        Assert.Equal(["header", "screenTime", "screenTime", "screenTime"], recipe.Widgets.Select(w => w.Kind));
         Assert.Single(recipe.Widgets.Select(w => w.Box.Width).Distinct());
-        Assert.Equal(AddFolderId.ScreenTime, recipe.Home);
+        Assert.Equal(AddFolderId.System, recipe.Home);
 
-        var apps = (ScreenTimeAppsConfig)StateJson.Merged(WidgetConfig.CreateDefault(new WidgetId("screenTimeApps")), recipe.Widgets[3].Config!)!;
-        Assert.Equal(ScreenTimePeriod.Week, apps.Period);
+        ScreenTimeConfig Config(int at) => (ScreenTimeConfig)StateJson.Merged(WidgetConfig.CreateDefault(new WidgetId("screenTime")), recipe.Widgets[at].Config ?? "{}")!;
+        Assert.Equal([ScreenTimeStyle.Reading, ScreenTimeStyle.Bars, ScreenTimeStyle.Apps], new[] { 1, 2, 3 }.Select(at => Config(at).Style));
+        Assert.Equal(ScreenTimePeriod.Week, Config(3).Period);
     }
 }
