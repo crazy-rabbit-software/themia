@@ -53,14 +53,14 @@
         {
           "widgets": [
             {
-              "pick": "drives",
+              "pick": "drives/drives",
               "x": 0,
               "y": 0,
               "w": 29,
               "h": 27
             },
             {
-              "pick": "drive",
+              "pick": "drive/drive",
               "x": 0,
               "y": 31,
               "w": 29,
@@ -76,14 +76,14 @@
         {
           "widgets": [
             {
-              "pick": "usbSticks",
+              "pick": "drives/usbSticks",
               "x": 0,
               "y": 0,
               "w": 29,
               "h": 27
             },
             {
-              "pick": "usbStick",
+              "pick": "drive/usbStick",
               "x": 0,
               "y": 31,
               "w": 29,
@@ -99,14 +99,14 @@
         {
           "widgets": [
             {
-              "pick": "networkDrives",
+              "pick": "drives/networkDrives",
               "x": 0,
               "y": 0,
               "w": 29,
               "h": 27
             },
             {
-              "pick": "networkDrive",
+              "pick": "drive/networkDrive",
               "x": 0,
               "y": 31,
               "w": 29,

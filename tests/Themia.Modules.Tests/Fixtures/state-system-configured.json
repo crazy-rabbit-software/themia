@@ -465,7 +465,8 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "usbSticks",
+            "kind": "drives",
+            "shows": "usbSticks",
             "hidden": [],
             "order": [],
             "gap": 0,

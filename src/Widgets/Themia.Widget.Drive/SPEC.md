@@ -8,13 +8,13 @@ named or system drive [S-4670]; the capacity bar, the SDK's `DriveBar`; the ring
 `ChartRing` [S-6266]), the drives coming from the host's one walk
 (`IWidgetHost.Drives`, [S-4655]).
 
-Owning files: everything in this folder: `DriveModule.cs` (descriptor, view factory, menu lines,
-JSON context), `DriveConfig.cs` (with its styles and its drive), `DriveFace.cs` (the two styles' sizes and
+Owning files: everything in this folder: `DriveModule.cs` (what it shows as data, its presets and merges, descriptor,
+view factory, menu lines, JSON context), `DriveConfig.cs` (with what it shows, its styles and its drive), `DriveFace.cs` (the two styles' sizes and
 the Status row's rule), `DriveView.cs` (the card: the figure, the bar, Open and Refresh
-through its host) and `DriveView.Ring.cs` (the Ring style), `DriveMenu.cs` (its properties menu: the
-drive), `Preview/` (Debug renders: `--state sample|full|usb|network|disconnected|pending|missing`),
+through its host) and `DriveView.Ring.cs` (the Ring style), `DriveMenu.cs` (its properties menu: what it
+shows, the drive), `Preview/` (Debug renders: `--state sample|full|usb|network|disconnected|pending|missing`),
 `Localization/Locales/` (its own `DriveStr`, 30 languages, its style names included). Tests:
-`Tests/DriveTests.cs` (run by `tests/Themia.Modules.Tests`); its config under the root's drive rule is
+`Tests/DriveTests.cs`, `Tests/DriveShowsTests.cs` (run by `tests/Themia.Modules.Tests`); its config under the root's drive rule is
 the module host's `DriveHostTests`, its styles beside the meters' `IoStylesHostTests`.
 
 - **[S-4671]** The reading on the family's blocks: a Header widget over it names the drive
@@ -63,14 +63,23 @@ the module host's `DriveHostTests`, its styles beside the meters' `IoStylesHostT
   can use. it should look very similar to how todays drive widget looks like"): the drive is the device family's item
   (`DeviceItems.Drive`) on its one face (`ItemFace`, [S-16637]: the bar style; the ring keeps its own parts over the same
   item): the same icon, reading, line, bar and states as every device widget; its sizing the face's (`ItemLayout.Face`).
-- **[S-16646]** **USB stick and Network drive** (`usbStick`, `networkDrive`; owner, 2026-11-23: "there should be individual
-  widgets for the drive, bluetooth device, usb stick, network drive"): this module is a family of three one-drive widgets,
-  one view, one config shape (`OneDriveConfig`: the drive, the style) and one module over its kinds as data
-  (`OneDriveKind`): the Drive any drive (the system drive by default), the USB stick a removable drive or external disk,
-  the Network drive a mapped share. A kind's widget shows the drive named while it is there (not there: its face, "Not
-  connected"), else the first of its kind there by letter, else its face and why ("Nothing plugged in", "No network
-  drive"; WR-10) (`DriveKindRules.Pick`). Its page: the drive (the first one there, or one of its kind by name). Its
-  sample is a stick or a share. Bar and Ring, Open, Eject and Refresh as the Drive's.
+- **[S-16646]** **USB stick and Network drive** (owner, 2026-11-23: "there should be individual widgets for the drive,
+  bluetooth device, usb stick, network drive"): one view, one config (`DriveConfig`: what it shows, the drive, the style)
+  and what it shows as data (`OneDriveKind`): the Drive any drive (the system drive by default), the USB stick a removable
+  drive or external disk, the Network drive a mapped share. A widget of a kind shows the drive named while it is there
+  (not there: its face, "Not connected"), else the first of its kind there by letter, else its face and why ("Nothing
+  plugged in", "No network drive"; WR-10) (`DriveKindRules.Pick`). Its page: the drive (the first one there, or one of its
+  kind by name). Its sample is a stick or a share. Bar and Ring, Open, Eject and Refresh as the Drive's.
+- **[S-17420]** **One kind, what it shows a setting** (owner, 2026-12-08: "By subject, shape as style": one widget per
+  thing, pick WHAT and SHAPE in settings): the three were one kind each (`drive`, `usbStick`, `networkDrive`); they are the
+  one kind `drive` whose config says what it shows (`DriveConfig.Shows`: `any`, `usbStick`, `networkDrive`; an unknown one
+  is any drive, loudly). Its page starts with **Shows** (each choice by its name; another choice starts on its default
+  drive), then the drive. Each looks exactly as its kind did. Tests `DriveShowsTests.S17420_`.
+- **[S-17421]** Each choice is a widget of its own on the add page, search and the gallery (its preset, `drive/drive`,
+  `drive/usbStick`, `drive/networkDrive`: the old kind's name, words, glyph and place on Devices). Tests
+  `DriveShowsTests.S17421_`.
+- **[S-17422]** A placed USB stick or Network drive widget becomes the drive showing it, alone, in its box with its drive,
+  style and parts (`MergeFrom`, `MergeFold.Alone`). Tests `DriveShowsTests.S17422_`.
 - **[S-2032]** A click on the card ([S-2000]) opens the drive's root in File Explorer: its own
   drive, or the system drive when it shows that (`DriveModule.Opens`).
 - View links: the card is its drive; the pointer on it publishes the drive pointed at, and the whole card takes the

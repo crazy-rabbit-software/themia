@@ -8074,8 +8074,8 @@ The file under the pointer (`HoveredFile`, `FileLink`, a hover; keyed by `LinkKe
 The drive under the pointer (`HoveredDrive`, `DriveLink`, a hover; keyed by `LinkKeys.Drive`, [S-11951]):
 
 - **[S-11950]** A drive is one thing across the view: the `drive` card, a drive fact's card (`driveUsed`, ...,
-  `driveActivity`, [S-11953]), a `disk` reading and a `folder` at its root ([S-11954]) are that drive as a whole card, as are
-  a `usbStick` and a `networkDrive` card; an item of a drive list (`drives`, `usbSticks`, `networkDrives`) is its drive. The pointer on the card (or the row, or the list's keyboard cursor, [S-3307])
+  `driveActivity`, [S-11953]), a `disk` reading and a `folder` at its root ([S-11954]) are that drive as a whole card, a
+  `drive` showing a USB stick or a network drive too; an item of a drive list (`drives`, whatever it lists) is its drive. The pointer on the card (or the row, or the list's keyboard cursor, [S-3307])
   publishes the drive, and while a drive is pointed at anywhere on the view every card that is it takes the item
   layer's hover fill over its whole box (`LinkCard`, [S-11903], [S-11963]) and every row that is it the row's hover
   fill ([S-11901]). The card under the pointer shows that hover too ([S-11962]); cards of the same kind are no
@@ -8123,7 +8123,7 @@ Topics:
 | `HoveredDate` | Hover | `calendar`, `habitTracker`, `screenTimeChart`, `weatherForecast`, `weekPlanner` | `calendar`, `habitTracker`, `screenTimeChart`, `weatherForecast`, `weekPlanner` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
-| `HoveredDrive` | Hover | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder`, `networkDrive`, `networkDrives`, `usbStick`, `usbSticks` | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder`, `networkDrive`, `networkDrives`, `usbStick`, `usbSticks` |
+| `HoveredDrive` | Hover | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
 | `HoveredDevice` | Hover | `bluetooth`, `bluetoothDevice`, `deviceBatteries` | `bluetooth`, `bluetoothDevice`, `deviceBatteries` |
 | `HoveredMessage` | Hover | `email` | `email` |
 <!-- /view-links:table -->

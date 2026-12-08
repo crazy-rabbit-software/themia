@@ -25,9 +25,9 @@ public sealed class DriveMenuTests
     private SettingsLine Drive(DriveConfig config)
     {
         var menu = new WidgetMenuLines(() => _saves++);
-        DriveMenu.Lines(menu, OneDriveKinds.Drive, config, Drives);
+        DriveMenu.Lines(menu, config, Drives);
         Assert.True(menu.Lines[0].IsSeparator);
-        return menu.Lines.First(l => !l.IsSeparator);
+        return menu.Lines.Where(l => !l.IsSeparator).ElementAt(1);
     }
 
     [Fact]

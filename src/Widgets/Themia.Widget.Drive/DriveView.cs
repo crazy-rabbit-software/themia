@@ -28,8 +28,8 @@ namespace Themia.App.Widgets;
 internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions
 {
     /// <inheritdoc />
-    public CardOpen? Opens => _drive is { State: not DriveState.Missing } drive ? OneDriveModule.Opens(drive.Root, null)
-        : _kind.Group is null ? OneDriveModule.Opens(_config.Drive, Path.GetPathRoot(Environment.SystemDirectory)) : null;
+    public CardOpen? Opens => _drive is { State: not DriveState.Missing } drive ? DriveModule.Opens(drive.Root, null)
+        : Kind.Group is null ? DriveModule.Opens(_config.Drive, Path.GetPathRoot(Environment.SystemDirectory)) : null;
 
     /// <summary>[S-16637] The bar style's face: the device family's one face of one device.</summary>
     private readonly ItemFace _face;
@@ -37,17 +37,18 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     private IWidgetSurface? _surface;
     private IDisposable? _watch;
-    private OneDriveConfig _config;
+    private DriveConfig _config;
     private DriveEntry? _drive;
-    private readonly OneDriveKind _kind;
+
+    /// <summary>[S-17420] What the config shows: its kind of drive, words and glyph.</summary>
+    private OneDriveKind Kind => OneDriveKinds.Of(_config.Shows);
 
     /// <summary>[S-6913] What the view asks of the host: the launcher, the drives.</summary>
     private readonly IWidgetHost _widgetHost;
 
-    public DriveView(IWidgetHost host, OneDriveKind kind)
+    public DriveView(IWidgetHost host)
     {
         _widgetHost = host;
-        _kind = kind;
         _config = new DriveConfig();
         _face = new ItemFace(host);
         _status.Hide();
@@ -67,7 +68,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
     {
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
-        _config = config as OneDriveConfig ?? new DriveConfig();
+        _config = config as DriveConfig ?? new DriveConfig();
         UseStyle();
 
         _watch?.Dispose();
@@ -80,7 +81,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     public void ApplyConfig(WidgetConfig config)
     {
-        _config = config as OneDriveConfig ?? new DriveConfig();
+        _config = config as DriveConfig ?? new DriveConfig();
         UseStyle();
         Show();
     }
@@ -103,7 +104,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
             return;
         }
 
-        _drive = _previewDrive ?? DriveKindRules.Pick(_kind.Group, service.Drives, _config.Drive, SystemDrive.Root);
+        _drive = _previewDrive ?? DriveKindRules.Pick(Kind.Group, service.Drives, _config.Drive, SystemDrive.Root);
         LinkDrive();
         Lay();
     }
@@ -116,7 +117,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
     private void Lay()
     {
         var locale = Strings.Current;
-        var item = _drive is { } drive ? DeviceItems.Drive(locale, drive) : DriveKindRules.Nothing(_kind, locale);
+        var item = _drive is { } drive ? DeviceItems.Drive(locale, drive) : DriveKindRules.Nothing(Kind, locale);
         ToolTipService.SetToolTip(this, item.Tooltip);
 
         _status.Hide();

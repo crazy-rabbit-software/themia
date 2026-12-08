@@ -17,10 +17,6 @@ public sealed class ViewLinksDriveKindsTests
     [InlineData("disk")]
     [InlineData("driveActivity")]
     [InlineData("drives")]
-    [InlineData("usbStick")]
-    [InlineData("usbSticks")]
-    [InlineData("networkDrive")]
-    [InlineData("networkDrives")]
     [InlineData("folder")]
     public void S11950_a_drive_card_a_disk_atom_a_drives_item_and_a_folder_point_at_a_drive_and_light_for_one(string id)
     {

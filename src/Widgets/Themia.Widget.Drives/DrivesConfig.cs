@@ -6,13 +6,30 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
 
-/// <summary>
-/// [S-16650]..[S-16654] A drive list, whatever its kind: the device list's one config shape ([S-16636]: the drives hidden,
-/// the user's order, the block gap, the rows). Each kind is its own config type (a config's type is how it knows its id).
-/// Every property is stored; copy each in <see cref="Clone"/>.
-/// </summary>
-public abstract class DriveListConfig : WidgetConfig, IItemList, IItemChoice, IStyled
+/// <summary>[S-17423] What a drive list shows: the PC's own drives, the USB sticks plugged in, the mapped network drives.</summary>
+[JsonConverter(typeof(StyleJsonConverter<DrivesShows>))]
+public enum DrivesShows
 {
+    /// <summary>[S-16650] The PC's own disks and discs.</summary>
+    Local = 0,
+
+    /// <summary>[S-16650] The USB sticks, cards and external disks plugged in.</summary>
+    UsbSticks = 1,
+
+    /// <summary>[S-16650] The mapped network drives.</summary>
+    NetworkDrives = 2,
+}
+
+/// <summary>
+/// [S-16650]..[S-16654] [S-17423] A drive list, whatever it shows (<see cref="Shows"/>): the device list's one config shape
+/// ([S-16636]: the drives hidden, the user's order, the block gap, the rows). Every property is stored; copy each in
+/// <see cref="Clone"/>.
+/// </summary>
+public sealed class DrivesConfig : WidgetConfig, IItemList, IItemChoice, IStyled
+{
+    /// <summary>[S-17423] What it lists (its preset): the PC's drives, the USB sticks, the network drives.</summary>
+    public DrivesShows Shows { get; set; } = DrivesShows.Local;
+
     /// <inheritdoc />
     public List<string> Hidden { get; set; } = [];
 
@@ -66,6 +83,12 @@ public abstract class DriveListConfig : WidgetConfig, IItemList, IItemChoice, IS
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>();
+        if (!Enum.IsDefined(Shows))
+        {
+            notes.Add($"{Kind}: an unknown kind of drive listed; listing the PC's drives");
+            Shows = DrivesShows.Local;
+        }
+
         Hidden = Roots(Hidden, "hidden", notes);
         Order = Roots(Order, "order", notes);
         Gap = ItemOrder.Repaired(Gap, Kind.Value, notes);
@@ -100,36 +123,16 @@ public abstract class DriveListConfig : WidgetConfig, IItemList, IItemChoice, IS
         return kept;
     }
 
-    /// <summary>A copy of the kind's own type with this one's settings.</summary>
-    protected T CopyTo<T>(T copy)
-        where T : DriveListConfig
+    public override WidgetConfig Clone() => new DrivesConfig
     {
-        copy.Hidden = [.. Hidden];
-        copy.Order = [.. Order];
-        copy.Gap = Gap;
-        copy.HiddenParts = [.. HiddenParts];
-        copy.PartOrder = [.. PartOrder];
-        copy.Style = Style;
-        copy.ColumnTitles = ColumnTitles;
-        copy.Rows = Rows;
-        return copy;
-    }
-}
-
-/// <summary>[S-16650] The PC's drives.</summary>
-public sealed class DrivesConfig : DriveListConfig
-{
-    public override WidgetConfig Clone() => CopyTo(new DrivesConfig());
-}
-
-/// <summary>[S-16650] The USB sticks and external disks plugged in.</summary>
-public sealed class UsbSticksConfig : DriveListConfig
-{
-    public override WidgetConfig Clone() => CopyTo(new UsbSticksConfig());
-}
-
-/// <summary>[S-16650] The mapped network drives.</summary>
-public sealed class NetworkDrivesConfig : DriveListConfig
-{
-    public override WidgetConfig Clone() => CopyTo(new NetworkDrivesConfig());
+        Shows = Shows,
+        Hidden = [.. Hidden],
+        Order = [.. Order],
+        Gap = Gap,
+        HiddenParts = [.. HiddenParts],
+        PartOrder = [.. PartOrder],
+        Style = Style,
+        ColumnTitles = ColumnTitles,
+        Rows = Rows,
+    };
 }

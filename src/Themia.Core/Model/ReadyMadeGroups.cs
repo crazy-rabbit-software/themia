@@ -236,7 +236,7 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14607] Drive: the used share over the drive's facts, a single metric each.</summary>
     public static ReadyMadeGroup Drive { get; } = Headed(new("drive", Str.Groups_Recipe_Drive, Str.Groups_Recipe_DriveAbout, Glyphs.Disk, AddFolderId.Devices,
     [
-        new("drive", new(0, 0, 280, 60)),
+        new("drive/drive", new(0, 0, 280, 60)),
         .. Metrics(60, 280, "driveUsed", "driveFree", "driveCapacity", "driveFileSystem"),
     ]));
 

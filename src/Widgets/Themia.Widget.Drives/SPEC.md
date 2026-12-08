@@ -1,7 +1,6 @@
-# Drive lists (drives, usbSticks, networkDrives)
+# Drive lists (drives)
 
-The family `drives`, `usbSticks`, `networkDrives` ([S-6901], [S-6911]): a list of the drives of one kind each, every drive
-a device item ([S-16630]); it replaced Removable drives (owner, 2026-11-23: "the usb sticks should actually not be a widget
+The module `drives` ([S-6911]): a list of the drives of one kind (its config's choice, [S-17423]), every drive a device item ([S-16630]); it replaced Removable drives (owner, 2026-11-23: "the usb sticks should actually not be a widget
 anymore, it should be called list of drives or similar and should show all of the drives. you should be able to filter
 them out or rearrange to your liking"; refined the same day: "there should be individual widgets for the drive, bluetooth
 device, usb stick, network drive and then for all of those there should also be the list version of it that basically
@@ -10,12 +9,12 @@ alone; the root `SPEC.md` holds the device family's ([S-16630]..[S-16640]) and t
 [S-4657]), the drives coming from the host's one walk (`IWidgetHost.Drives`, [S-4655]), Eject the host's launcher's
 ([S-4661]).
 
-Owning files: everything in this folder: `DrivesRules.cs` (the kinds as data, `DriveListKind`, and which drives a list
-shows), `DrivesModule.cs` (one module over the kinds, their descriptors, the JSON context), `DrivesConfig.cs` (the one
-config, `DriveListConfig`, a type a kind), `DrivesView.cs` (an `ItemList` over the walk), `DriveItemMenu.cs`, `Preview/`
-(Debug renders: `--state sample|devices|none`), `Localization/Locales/` (its own `DrivesStr`). Tests: `Tests/DrivesTests.cs`.
+Owning files: everything in this folder: `DrivesRules.cs` (what a list shows as data, `DriveListKind`, its presets and
+merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its page, the JSON context), `DrivesConfig.cs`
+(the one config, `DrivesConfig`, with what it lists), `DrivesView.cs` (an `ItemList` over the walk), `DriveItemMenu.cs`, `Preview/`
+(Debug renders: `--state sample|devices|none`), `Localization/Locales/` (its own `DrivesStr`). Tests: `Tests/DrivesTests.cs`, `Tests/DrivesShowsTests.cs`.
 
-- **[S-16650]** Three lists, one shape, each kind data (`DriveListKinds`): **Drives** (the PC's own disks and discs:
+- **[S-16650]** Three lists, one shape, each choice data (`DriveListKinds`): **Drives** (the PC's own disks and discs:
   fixed, RAM, a disc in its drive), **USB sticks** (removable drives and hot-plug external disks), **Network drives**
   (mapped shares, connected or not); each lists every drive of its kind there by letter, an empty reader left out as
   Explorer hides empty drives (`DriveRules.OfGroup`). Add menu: Devices, each after its one-drive widget. Tests
@@ -27,10 +26,19 @@ config, `DriveListConfig`, a type a kind), `DrivesView.cs` (an `ItemList` over t
 - **[S-16653]** **Gap between items** ([S-16634]): each drive stands as a card of its own ([S-16640]).
 - **[S-16654]** **Rows**: how many drives a new card stands, three by default; the card shows the drives its box holds at
   their one size, the last cut. Tests `DrivesTests.S16654_`.
-- **[S-16655]** Its page: Shown, Order, Gap between items, Rows (`ItemMenuLines.List`, [S-16636]). A hand-edited root
+- **[S-16655]** Its page: Shows ([S-17423]), Shown, Order, Gap between items, Rows (`ItemMenuLines.List`, [S-16636]). A hand-edited root
   that is no drive or is there twice is dropped, loudly. Tests `DrivesTests.S16655_`.
 - **[S-16656]** A placed Removable drives widget becomes the USB sticks' list in place (`MergeFrom`, its rows kept; discs,
   which it also showed, are the Drives list's now). Tests `DrivesTests.S16656_`.
+- **[S-17423]** **One kind, what it lists a setting** (owner, 2026-12-08: "By subject, shape as style"): the three lists
+  were one kind each (`drives`, `usbSticks`, `networkDrives`); they are the one kind `drives` whose config says what it
+  lists (`DrivesConfig.Shows`: `local`, `usbSticks`, `networkDrives`; an unknown one is the PC's drives, loudly), each a
+  preset (`drives/drives`, `drives/usbSticks`, `drives/networkDrives`: the old kind's name, words, glyph and place on
+  Devices) and each looking exactly as its kind did. Its page starts with **Shows** (another choice starts with no drive
+  hidden, in letter order). Tests `DrivesShowsTests.S17423_`.
+- **[S-17424]** A placed USB sticks or Network drives list becomes the drive list showing them, alone, in its box with its
+  settings; a placed Removable drives widget the list of the USB sticks ([S-16656]) (`MergeFrom`, `MergeFold.Alone`).
+  Tests `DrivesShowsTests.S17424_`.
 - **[S-16657]** A click opens a drive in File Explorer; its menu: Open in Explorer, Eject (a removable drive: the shell's
   own, [S-4661]), Refresh; Delete ejects the one under the keyboard cursor. A list with no drive keeps the face: one item,
   the kind's glyph, "--" and why ("No drive to show", "Nothing plugged in", "No network drive"; WR-10).
