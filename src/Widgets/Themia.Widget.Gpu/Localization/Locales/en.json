@@ -1,9 +1,5 @@
 {
-  "$englishOnly": [
-    "styles.gpu.number"
-  ],
   "shell.meters.gpuDescription": "Load of one graphics card",
   "styles.gpu.gauge": "Gauge",
-  "widgetsA.catalog.gpu.label": "GPU",
-  "styles.gpu.number": "Number"
+  "widgetsA.catalog.gpu.label": "GPU"
 }

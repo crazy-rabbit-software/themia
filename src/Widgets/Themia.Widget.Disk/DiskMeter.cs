@@ -22,7 +22,13 @@ internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
     public override MeterLook Look(WidgetConfig config) => Look((config as DiskConfig)?.Style ?? DiskStyle.Number);
 
     /// <summary>[S-6271] The drawing a style is: the bars are rows under the rate.</summary>
-    internal static MeterLook Look(DiskStyle style) => style == DiskStyle.Bars ? MeterLook.Rows : MeterLook.Item;
+    internal static MeterLook Look(DiskStyle style) => style switch
+    {
+        DiskStyle.Bars => MeterLook.Rows,
+        DiskStyle.GraphBehind => MeterLook.GraphBehind,
+        DiskStyle.GraphBelow => MeterLook.GraphUnder,
+        _ => MeterLook.Item,
+    };
 
     /// <summary>[S-17190] Its reads and writes apart ("Read 1.2 MB/s · Write 340 KB/s"), from the snapshot the reading comes from.</summary>
     public override string Detail(MeterReading reading)

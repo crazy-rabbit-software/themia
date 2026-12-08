@@ -99,7 +99,7 @@ public sealed partial class MeterView
     private IMeterLook Make(MeterLook look) => look switch
     {
         MeterLook.Gauge or MeterLook.Ring => new Dial(this, half: look == MeterLook.Gauge),
-        MeterLook.Item => new ItemReading(this),
+        MeterLook.Item or MeterLook.GraphBehind or MeterLook.GraphUnder => new ItemReading(this, MeterSizing.GraphAt(look)),
         MeterLook.Columns => new Columns(this),
         MeterLook.Rows => new Rows(this),
         MeterLook.Tiles => new Tiles(this),
@@ -448,24 +448,33 @@ public sealed partial class MeterView
     /// device widgets: icon, name + detail line, big value right, bar under icon where there is a share. Fixed sizes, no giant
     /// icons."): one List item a reading (the network's two) of the device item's one size from the card's top edge, as an
     /// item's face draws it (<see cref="ItemFace"/>); the card lights as one (the view's <c>OpensLight</c>), the list's own
-    /// light is off.
+    /// light is off. [S-17603] With a graph (<paramref name="graph"/>): the same items on the item base's graphed face
+    /// (<see cref="ItemGraphFace"/>), the series the hub already keeps (the history the meter's band loads) behind each item
+    /// (the network's download behind its download, its upload behind its upload) or under them (the network's two in one
+    /// plot, the upload tertiary).
     /// </summary>
-    private sealed class ItemReading(MeterView view) : IMeterLook
+    private sealed class ItemReading(MeterView view, ItemGraphAt? graph) : IMeterLook
     {
-        private readonly ItemList _list = new(view._host) { LightsItems = false };
+        private readonly ItemGraphFace? _face = graph is { } at ? new ItemGraphFace(view._host, at) : null;
+        private ItemList? _plain;
+
+        private ItemList List => _face?.List ?? (_plain ??= new ItemList(view._host));
+
+        private FrameworkElement Root => _face ?? (FrameworkElement)List;
 
         public void Build()
         {
+            List.LightsItems = false;
             view.Children.Remove(view._reading);
-            SetRowSpan(_list, 2);
-            view.Children.Add(_list);
+            SetRowSpan(Root, 2);
+            view.Children.Add(Root);
         }
 
         public void Show(MeterReading reading, ColourRole role)
         {
             if (view._standsAt is null)
             {
-                Draw(view._part.Items(reading, role));
+                Draw(view._part.Items(reading, role), role);
             }
         }
 
@@ -479,19 +488,58 @@ public sealed partial class MeterView
             }
 
             var split = ReadoutRules.Split(value);
-            Draw([items[0] with { End = ItemEnd.Reading(split.Value, split.Unit), Subtitle = caption }, .. items.Skip(1)]);
+            Draw([items[0] with { End = ItemEnd.Reading(split.Value, split.Unit), Subtitle = caption }, .. items.Skip(1)], ColourRole.Accent);
             return true;
         }
 
-        private void Draw(IReadOnlyList<Item> items)
+        private void Draw(IReadOnlyList<Item> items, ColourRole role)
         {
             var shape = ItemShape.Device with { Bar = items.Any(i => i.Bar is not null), Even = items.Count > 1 };
-            _list.Show(items, new ItemDraw([], shape));
+            var draw = new ItemDraw([], shape);
+            if (_face is null)
+            {
+                List.Show(items, draw);
+                return;
+            }
+
+            _face.Show(items, draw, Graphs(items.Count, role));
         }
 
-        public void Lay(double width, double height) => _list.Size(view._area);
+        /// <summary>[S-17603] The meter's history as the items' graphs: its series' points the hub holds over the span.</summary>
+        private IReadOnlyList<ItemGraph> Graphs(int items, ColourRole role)
+        {
+            var span = view._band.Capacity;
+            var points = view._standIn ? Unavailable.History(span) : (IReadOnlyList<SeriesPoint>?)view._watch?.History(span) ?? [];
+            var added = view._standIn ? points.Count : view._watch?.Added ?? points.Count;
+            var first = points.Select(p => p.First).ToArray();
+            var second = points.Select(p => p.Second).ToArray();
+            // The top the meter's own scale gives the span ([S-1124]: 100 % for a share, the peak doubled up from its floor for a
+            // rate), so a graph says what the meter's history said.
+            var scale = view._part.Scale;
+            ItemGraph Of(double[] values, double[]? also)
+                => new(values, also, 0, scale.Ceiling(values, also ?? []), ItemGraphScale.Fixed, role, span, added);
 
-        public void Release() => view.Children.Remove(_list);
+            if (items < 2)
+            {
+                return [Of(first, null)];
+            }
+
+            return _face!.At == ItemGraphAt.Behind ? [Of(first, null), Of(second, null)] : [Of(first, second)];
+        }
+
+        public void Lay(double width, double height)
+        {
+            if (_face is not null)
+            {
+                _face.Size(view._area);
+            }
+            else
+            {
+                List.Size(view._area);
+            }
+        }
+
+        public void Release() => view.Children.Remove(Root);
     }
 
     /// <summary>[S-6303] [S-1113] [S-14818] A vertical bar per item, the first core on the left in every language, each core's column an item sharing the card's width from its left edge to its right, touching, its bar standing in its middle.</summary>

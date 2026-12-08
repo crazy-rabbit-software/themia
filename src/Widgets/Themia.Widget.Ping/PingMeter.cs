@@ -17,7 +17,13 @@ internal sealed class PingMeter : PingPart
     public override MeterLook Look(WidgetConfig config) => Look((config as PingConfig)?.Style ?? PingStyle.Number);
 
     /// <summary>[S-6273] The drawing a style is.</summary>
-    internal static MeterLook Look(PingStyle style) => style == PingStyle.Signal ? MeterLook.Signal : MeterLook.Item;
+    internal static MeterLook Look(PingStyle style) => style switch
+    {
+        PingStyle.Signal => MeterLook.Signal,
+        PingStyle.GraphBehind => MeterLook.GraphBehind,
+        PingStyle.GraphBelow => MeterLook.GraphUnder,
+        _ => MeterLook.Item,
+    };
 
     private string _host = string.Empty;
 

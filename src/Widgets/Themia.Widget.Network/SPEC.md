@@ -12,9 +12,10 @@ the shared `MeterView`), `Localization/Locales/` (its own `NetworkStr`). Tests: 
 
 - **[S-1191]** Download over upload, two items of one list (the device item, [S-17190]; no face of their own): each led by
   its arrow, its name ("Download", "Upload") over what it has moved since Themia started ("6.9 GB received", "638 MB sent";
-  the chosen adapter's where there is one, `NetworkAdapterRules.Narrow`), its rate at 28 at the end, no bar; the two ends
-  one width. Two items tall (120), 288 wide at least, a new one 300 (`MeterSizing.Item`, two items). It has no style: the
-  old Graph style is the download metric's graph. Was (until 2026-12-08): both readings on one line at 28, 344..480 wide
+  the chosen adapter's where there is one, `NetworkAdapterRules.Narrow`), its rate at the end (its number over its unit,
+  [S-17600]), no bar; the two ends one width. Two items tall (120), a new one 300 (`MeterSizing.Item`, two items). Its
+  styles are the readings' Value, Graph behind and Graph below ([S-17603]): each item its own history behind it, or one
+  plot of both under them. Was (until 2026-12-08): both readings on one line at 28, 344..480 wide
   ([S-6264]). Tests `NetworkTests.S1191_`.
 - **[S-6270]** *(Retired: Network has no styles; its reading is both numbers, its history an atom of its own.)*
 - Its options are on the properties menu ([S-3719]): its Adapter, the network kinds' shared line ([S-14960]..[S-14964],

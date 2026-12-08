@@ -36,7 +36,7 @@ public sealed class PingMenuTests
     public void S1175_the_reading_is_one_height_and_the_signal_bars_a_picture_under_it()
     {
         var kind = ModuleCatalog.Of(new WidgetId("ping"));
-        Assert.Equal(["number", "signal"], WidgetStyles.For(new WidgetId("ping")).Select(s => s.Name));
+        Assert.Equal(["number", "graphBehind", "graphBelow", "signal"], WidgetStyles.For(new WidgetId("ping")).Select(s => s.Name));
         Assert.Equal(60, kind.Sizing(new PingConfig()).Natural.Height);
         Assert.Equal(12 + 44 + 32 + 12, kind.Sizing(new PingConfig { Style = PingStyle.Signal }).Natural.Height);
     }

@@ -30,6 +30,8 @@ internal sealed class MemoryMeter : MeterPart
     {
         MemoryStyle.Bar => MeterLook.Rows,
         MemoryStyle.Gauge => MeterLook.Gauge,
+        MemoryStyle.GraphBehind => MeterLook.GraphBehind,
+        MemoryStyle.GraphBelow => MeterLook.GraphUnder,
         _ => MeterLook.Item,
     };
 

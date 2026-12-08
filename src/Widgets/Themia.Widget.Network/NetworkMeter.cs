@@ -27,14 +27,25 @@ internal sealed class NetworkMeter : MeterPart
 
     public override WidgetId Kind => new WidgetId("network");
 
+    /// <summary>[S-1124] [S-17603] A rate: its graphs stand against the span's peak, never under 1 KB/s, as the hub's series says.</summary>
+    public override ChartScale Scale => ChartScale.Peak(Sources.NetworkChartFloor);
+
     /// <summary>"1023 KB/s": the widest a rate is written.</summary>
     public override ReadoutText Reading => Worst;
 
     /// <summary>"1023 KB/s", the sizing's widest rate too.</summary>
     internal static ReadoutText Worst => ReadoutRules.Split(Formatting.Rate(1023 * 1024));
 
-    /// <summary>[S-17190] Download and upload as two items, each led by its arrow.</summary>
-    public override MeterLook Look(WidgetConfig config) => MeterLook.Item;
+    /// <summary>[S-17190] Download and upload as two items, each led by its arrow; [S-17603] with their histories behind or under them.</summary>
+    public override MeterLook Look(WidgetConfig config) => Look((config as NetworkConfig)?.Style ?? NetworkStyle.Number);
+
+    /// <summary>[S-17603] The drawing a style is.</summary>
+    internal static MeterLook Look(NetworkStyle style) => style switch
+    {
+        NetworkStyle.GraphBehind => MeterLook.GraphBehind,
+        NetworkStyle.GraphBelow => MeterLook.GraphUnder,
+        _ => MeterLook.Item,
+    };
 
     private IFeedWatch<ThroughputSample?>? _samples;
     private string? _adapter;

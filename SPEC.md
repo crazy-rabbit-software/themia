@@ -15500,6 +15500,31 @@ view (current bluetooth))". The device items below became the item base; their r
   wider of the number and the unit (`ItemLayout.ValueWidth`). A Column list row keeps its end in Body on its one line (number
   and unit together: no room for a line under it), a grid's card and a row list's column their Body end, and a table its
   end column as it is. Tests `ItemBaseTests.S17600_`.
+- **[S-17601]** **An item's graph** (owner, 2026-12-08: "i want a graph there as well. one design should be the graph behind
+  the widget and one design should be the graph underneath."; "same graph design should be done for the stocks and exchange
+  rates widget."): a part of the item base any reading with a history reuses. Its data is plain (`ItemGraph`: a series of
+  values oldest first, optionally a second on the same scale drawn tertiary, its scale `ItemGraphScale` (Fixed Low..High, a
+  rate's Peak never under High, a price's own Values range), its colour role, the span's slots and how many values the
+  series ever had); its chart is the one chart's ([S-6750]) area line, Simple, no words (`ItemGraphs.Model`): the newest at
+  the right edge, a history still filling growing in from the right, a span longer than the plot's slots folded (a rate's
+  peak, else the mean, [S-1121]), a gap left out, under two values the plot at its baseline (WR-10). Where it stands is
+  `ItemGraphAt`: **Behind** the items, each item's history its own row's box edge to edge (the last to the card's foot),
+  drawn at `ItemGraphs.BehindStrength` (0.3 of the chart's own line and wash) so every word and number in front reads in
+  both themes; **Under** the item rows, one plot from their foot to the card's foot and both edges (owner, 2026-11-19:
+  "Plot edge to edge"). The face is `ItemGraphFace` (the one `ItemList` and an `ItemGraphView` per graph); nothing of the
+  items moves, grows or goes for the graph (WR-18). Tests `ItemGraphTests.S17601_`.
+- **[S-17602]** **A graph's sizes**: behind, the items' own sizing (`ItemGraphs.Sizing`); under, the item rows and a plot of
+  30 at the least (three grid cells), 60 at a new card's (one item: a reading's card 120, the network's 180) and 180 at the
+  most stated, the widths the items' own, the height a chart's to grow (`StretchRoom.Picture`); a taller card makes the plot
+  taller, nothing else. Tests `ItemGraphTests.S17602_`.
+- **[S-17603]** **The readings' graph styles**: CPU, GPU, Memory, Disk, Ping and Network offer Value (the item alone, the
+  default, stored `number`), Graph behind (`graphBehind`) and Graph below (`graphBelow`) before their other styles
+  (`MeterLook.GraphBehind`, `MeterLook.GraphUnder`, `MeterSizing.Item(look)`), the labels shared (`styles.reading.*`). The
+  graph is the history the hub already keeps for the meter's series over its span (60 points), on the meter's own scale
+  ([S-1124]: a share 0..100 %, a rate against the span's peak from its floor, doubled for the disk; the network now states
+  its rate scale, `ChartScale.Peak(NetworkChartFloor)`), in the reading's role (Caution, Critical; disabled and the stand-in
+  line for a thing not on this PC). The network's two items each have their own history behind them (download, upload);
+  under them one plot holds both, the upload tertiary. Tests `ReadingGraphStylesTests.S17603_`.
 - **[S-17181]** **A device list's columns are one width** (owner, 2026-11-23: "the columns in the device view should also
   all get the same width"; `ItemShape.Even`, the devices'): in a Table every column but the lead's 16 takes one share of the
   row (`ItemTable.Columns(even)`), the last running to the row's end; in a List and a Column list every item's end (its

@@ -1,9 +1,5 @@
 {
-  "$englishOnly": [
-    "styles.cpu.number"
-  ],
   "styles.cpu.gauge": "Gauge",
   "widgetsA.catalog.cpu.label": "CPU",
-  "widgetsA.catalog.cpu.description": "Processor load across all cores",
-  "styles.cpu.number": "Number"
+  "widgetsA.catalog.cpu.description": "Processor load across all cores"
 }

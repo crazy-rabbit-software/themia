@@ -17,6 +17,12 @@ public enum CpuStyle
 
     /// <summary>[S-6314] The load inside a half-circle gauge.</summary>
     Gauge = 1,
+
+    /// <summary>[S-17603] The item with the reading's history faint behind it, edge to edge.</summary>
+    GraphBehind = 2,
+
+    /// <summary>[S-17603] The item with the reading's history under it, to the card's foot.</summary>
+    GraphBelow = 3,
 }
 
 /// <summary>[S-1140] Processor load: the reading alone. Its history is the CPU history atom's, its cores the CPU cores atom's.</summary>
@@ -27,7 +33,9 @@ public sealed class CpuConfig : ReadingConfig, IStyled, IReadsSystem
 
     private static readonly StyleOption[] CpuStyles =
     [
-        StyleOption.Of(CpuStyle.Number, CpuStr.Styles_Cpu_Number.Local(), 0xE8EF),
+        StyleOption.Of(CpuStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
+        StyleOption.Of(CpuStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
+        StyleOption.Of(CpuStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
         StyleOption.Of(CpuStyle.Gauge, CpuStr.Styles_Cpu_Gauge.Local(), 0xEC4A),
     ];
 
@@ -44,7 +52,7 @@ public sealed class CpuConfig : ReadingConfig, IStyled, IReadsSystem
     {
         // [S-17190] The item's detail line (speed and temperature) is the processor's figures: read only where it is drawn.
         var load = SystemInterests.Chart(SystemSource.Cpu);
-        return Style == CpuStyle.Number ? load with { Feeds = [.. load.Feeds, FeedKey.Create(SystemSource.Processor)] } : load;
+        return Style != CpuStyle.Gauge ? load with { Feeds = [.. load.Feeds, FeedKey.Create(SystemSource.Processor)] } : load;
     }
 
     public override WidgetConfig Clone() => new CpuConfig { Style = Style };

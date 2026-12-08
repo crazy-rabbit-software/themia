@@ -17,7 +17,13 @@ internal sealed class GpuMeter : GpuPart
     public override MeterLook Look(WidgetConfig config) => Look((config as GpuConfig)?.Style ?? GpuStyle.Number);
 
     /// <summary>[S-6320] The drawing a style is.</summary>
-    internal static MeterLook Look(GpuStyle style) => style == GpuStyle.Gauge ? MeterLook.Gauge : MeterLook.Item;
+    internal static MeterLook Look(GpuStyle style) => style switch
+    {
+        GpuStyle.Gauge => MeterLook.Gauge,
+        GpuStyle.GraphBehind => MeterLook.GraphBehind,
+        GpuStyle.GraphBelow => MeterLook.GraphUnder,
+        _ => MeterLook.Item,
+    };
 
     /// <summary>[S-17190] The load is a share of the adapter: the bar under its glyph.</summary>
     public override bool Shares => true;
