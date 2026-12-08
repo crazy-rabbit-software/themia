@@ -13,5 +13,5 @@
   "widgetsA.catalog.diskRead.label": "Disk read",
   "widgetsA.catalog.diskWrite.description": "A drive's writes per second",
   "widgetsA.catalog.diskWrite.label": "Disk write",
-  "styles.disk.readWrite": "Read {read} · Write {write}"
+  "styles.disk.readWrite": "R {read} · W {write}"
 }

@@ -30,7 +30,7 @@ internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
         _ => MeterLook.Item,
     };
 
-    /// <summary>[S-17190] Its reads and writes apart ("Read 1.2 MB/s · Write 340 KB/s"), from the snapshot the reading comes from.</summary>
+    /// <summary>[S-17190] Its reads and writes apart ("R 1.2 MB/s · W 340 KB/s", short so both rates stand in an item of the gallery's 270), from the snapshot the reading comes from.</summary>
     public override string Detail(MeterReading reading)
         => Rates is { } rates
             ? DiskStr.Styles_Disk_ReadWrite.Format(("read", Formatting.Rate(rates.Read)), ("write", Formatting.Rate(rates.Write)))
