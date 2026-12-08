@@ -492,9 +492,9 @@ public sealed partial class ItemView : Grid
     /// <summary>
     /// [S-17730] The value block as the item has it now (owner, 2026-12-09: "16 MB/s &lt;- this text should be centered above the
     /// progress bar"; "the progress bar should basically have the width of the height, therfore square"; "when no bar is shown it
-    /// should just align to the right"): with its bar, the block is the bar's width at the item's right inset and the value's
-    /// line is centred over the bar (a line wider than the bar reaches past its ends, at most one inset each side); without
-    /// one, the line alone ends on the inset.
+    /// should just align to the right"): with its bar, the value's line and the bar are centred on each other in a block as wide as
+    /// the wider of the two, the block ending on the item's right inset (a line wider than the bar never leaves the item);
+    /// without one, the line alone ends on the inset.
     /// </summary>
     private void LayValue()
     {
@@ -504,16 +504,9 @@ public sealed partial class ItemView : Grid
         }
 
         var barred = _bar.Visibility == Visibility.Visible;
-        var block = _reading ?? _endBlock;
         FrameworkElement line = _reading is null ? _ends : _figure;
-        if (block is null)
-        {
-            return;
-        }
 
-        block.Width = barred ? _bar.Width : double.NaN;
         line.HorizontalAlignment = barred ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-        line.Margin = barred ? new Thickness(-FamilySpace.Inset, 0, -FamilySpace.Inset, 0) : default;
         _figure.TextAlignment = barred ? TextAlignment.Center : TextAlignment.Right;
     }
 
