@@ -24,22 +24,17 @@ public sealed record MonthLayout(IReadOnlyList<double> Columns, double HeaderHei
 }
 
 /// <summary>
-/// [S-14101] The room a month's cell must have before it shows its day's events as chips: the chip lines under its number
-/// (<see cref="Lanes"/>) and its column's width (<see cref="Column"/>).
+/// [S-17680] A dots month's day cell (WR-20, owner 2026-12-08: "calendar dots intersect the text, this should not be"): its
+/// number's line and its dots' line, each its own box in the cell, the dots' under the number's with a gap between, never
+/// touching. Offsets from the cell's top edge.
 /// </summary>
-public readonly record struct MonthChipRoom(int Lanes, double Column)
+public readonly record struct DotCell(double NumberTop, double NumberLine, double DotTop, double DotHeight)
 {
-    /// <summary>
-    /// [S-14101] [S-15792] A dots month (owner, 2026-11-20: "the calendar shows the individual events too early, the items
-    /// should stay small for a little longer"; WR-9: "A day cell keeps its small marks until it clearly holds a readable chip
-    /// line"): its cells keep their dots until they hold two chip lines under the number in a column where a chip clearly
-    /// reads, its start and a title of words (<see cref="CalendarFit.ChipTimeFrom"/>, 100; at 56 and 74 a title was three
-    /// to six letters).
-    /// </summary>
-    public static MonthChipRoom Dots => new(2, CalendarFit.ChipReadsFrom);
+    /// <summary>The number's box's foot.</summary>
+    public double NumberBottom => NumberTop + NumberLine;
 
-    /// <summary>[S-11547] [S-15792] [S-16448] A month with titles, chosen: a chip line in a column where it clearly reads, 130; narrower, its dots.</summary>
-    public static MonthChipRoom Titles => new(1, CalendarFit.ChipReadsFrom);
+    /// <summary>Whether the two boxes stand apart, the gap between them at least <see cref="MonthLayouts.DotGap"/>.</summary>
+    public bool Apart => DotTop - NumberBottom >= MonthLayouts.DotGap - LayoutMath.Tolerance;
 }
 
 /// <summary>
@@ -49,8 +44,7 @@ public readonly record struct MonthChipRoom(int Lanes, double Column)
 /// sharing the width evenly, the weeks from under the weekday line to the card's foot, as many of the six as hold a day's
 /// number at its optimal (whole cells; the anchor's week among them), sharing that room evenly ([S-14500]: nothing left
 /// over at the foot at any size). A cell is filled by its content: its day's events as chips under its number where it
-/// has the room for them (<see cref="MonthChipRoom"/>; Outlook's month view),
-/// its dots where it does not, its number alone on a day of nothing; the number grows with the cell, as large as what
+/// in the Events style (Outlook's month view), its dots under it in the Dots style (each in its own room, [S-17680]), its number alone on a day of nothing; the number grows with the cell, as large as what
 /// the chips or dots leave of its height and its two figures across the column allow ([S-15782], <see cref="NumberFits"/>).
 /// </summary>
 public static class MonthLayouts
@@ -64,29 +58,28 @@ public static class MonthLayouts
     /// <summary>[S-15794] The largest a day's number line grows over its chip lines: past it a taller week lists more chips.</summary>
     public const double MostChipNumberLine = 32;
 
-    /// <summary>
-    /// [S-16442] How far a day's dots sink into its cell's foot padding (4) under a number line <paramref name="numberLine"/>
-    /// tall centred in a week's row <paramref name="row"/> tall (less the cell's padding over and under): only as far as the room under the
-    /// figures' ink is short of a dot and its gap (<see cref="DotGap"/>), so the dots never touch the figures and keep the
-    /// padding under them where they fit (WR-3: "the inset is padding inside the item"; they stood on the cell's foot, the
-    /// last week's on the card's border).
-    /// </summary>
-    public static double DotSink(double row, double numberLine)
-    {
-        if (!(numberLine > 0) || !double.IsFinite(numberLine) || !double.IsFinite(row))
-        {
-            return 0;
-        }
-
-        var face = row - (2 * FamilySpace.S1);
-
-        var step = new TypeStep(numberLine * FamilyType.Caption.FontSize / FamilyType.Caption.LineHeight, numberLine, false);
-        var under = LineInk.Of(step).Under + Math.Max(0, (face - numberLine) / 2);
-        return Math.Clamp(CalendarFit.Dot + DotGap - under, 0, FamilySpace.S1);
-    }
-
-    /// <summary>[S-16442] The least room between a day's figures and its dots under them.</summary>
+    /// <summary>[S-16442] [S-17680] The least room between a day's figures and its dots under them.</summary>
     public const double DotGap = FamilySpace.S1 / 2;
+
+    /// <summary>[S-17680] What a dots cell keeps under its number for its dots: the gap and a dot.</summary>
+    public static double DotRoom => DotGap + CalendarFit.Dot;
+
+    /// <summary>[S-17680] The least a dots month's week holds: the cell's 4 over and under, a Caption number line and the dots' room.</summary>
+    public static double LeastDotRow => (2 * FamilySpace.S1) + FamilyType.Caption.LineHeight + DotRoom;
+
+    /// <summary>
+    /// [S-17680] A dots cell a week's <paramref name="row"/> tall with its number on a line <paramref name="numberLine"/>
+    /// tall: inside the cell's 4 over and under, the dots on the face's foot, the number centred in the room over the
+    /// dots' room. A dots month reserves that room on every day, with dots or none, so a day's number stands where it
+    /// would without them and never under a dot (WR-18: nothing moves as events arrive).
+    /// </summary>
+    public static DotCell DotCellOf(double row, double numberLine)
+    {
+        var face = Math.Max(0, row - (2 * FamilySpace.S1));
+        var over = Math.Max(0, face - DotRoom);
+        var top = FamilySpace.S1 + Math.Max(0, (over - numberLine) / 2);
+        return new DotCell(top, numberLine, FamilySpace.S1 + face - CalendarFit.Dot, CalendarFit.Dot);
+    }
 
     /// <summary>
     /// [S-16449] How many dots a day's cell in a column <paramref name="column"/> wide draws in a line, the "more" one among
@@ -121,16 +114,18 @@ public static class MonthLayouts
     /// edge and ends at its foot, <paramref name="cardHeight"/> under it, on <paramref name="grid"/>: the anchor's week is
     /// <paramref name="anchorRow"/> (0..5), and the most items a day shown has is <paramref name="mostItems"/>.
     /// </summary>
-    /// <param name="chips">[S-14101] The room a cell must have before it shows chips: a dots month's (the default) or a month with titles'.</param>
-    public static MonthLayout Plan(double width, double cardHeight, double top, ItemGrid grid, int anchorRow, int mostItems, MonthChipRoom? chips = null)
+    /// <param name="events">
+    /// [S-17681] The Events style: every cell its day's events as lines under its number at every size; else the Dots style,
+    /// every cell its dots under its number at every size (WR-18: the face never turns into the other with the card's size).
+    /// </param>
+    public static MonthLayout Plan(double width, double cardHeight, double top, ItemGrid grid, int anchorRow, int mostItems, bool events = false)
     {
-        var need = chips ?? MonthChipRoom.Dots;
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         var columns = ItemSize.Columns(width, 7, grid);
 
         var headerEnd = grid.Whole(top + FamilyType.Caption.LineHeight);
         var room = Math.Max(0, cardHeight - headerEnd);
-        var least = ItemSize.Optimal(LeastRow, grid);
+        var least = ItemSize.Optimal(events ? LeastRow + CalendarFit.ChipLine : LeastDotRow, grid);
         var rows = Math.Clamp((int)Math.Floor((room + LayoutMath.Tolerance) / least), 1, CalendarSizing.MonthWeeks);
         var rowHeight = Math.Max(least, room / rows);
         var first = rows < CalendarSizing.MonthWeeks ? Math.Clamp(anchorRow - ((rows - 1) / 2), 0, CalendarSizing.MonthWeeks - rows) : 0;
@@ -139,18 +134,18 @@ public static class MonthLayouts
         var pad = FamilySpace.S1;
         var chipLine = CalendarFit.ChipLine;
 
-        // [S-15794] With chips the number takes what the chip lines the cell must show (its least) leave of the row, up to
-        // its largest; more chip lines only where the number has grown to it: a taller week grows the number first, never
-        // the chips at its cost (a 700 × 510 month with titles had its numbers at the 16 floor, 9 DIP of ink).
-        var chipNumber = Math.Floor(Math.Clamp(Math.Min(Math.Min(rowHeight - pad - (Math.Max(1, need.Lanes) * chipLine), NumberFits(column)), MostChipNumberLine), FamilyType.Caption.LineHeight, MostNumberLine));
-        var lanesFit = (int)Math.Floor((rowHeight - pad - chipNumber + 1e-6) / chipLine);
-        var lanes = column >= need.Column && lanesFit >= Math.Max(1, need.Lanes) ? Math.Clamp(Math.Min(lanesFit, Math.Max(0, mostItems)), 0, MonthPlan.MaxLines) : 0;
+        if (events)
+        {
+            // [S-15794] [S-17681] The number takes what one chip line leaves of the row, up to its largest; the lines are
+            // every one the rest of the cell holds (the day's "+n" on the number's line says what they leave out).
+            var chipNumber = Math.Floor(Math.Clamp(Math.Min(Math.Min(rowHeight - pad - chipLine, NumberFits(column)), MostChipNumberLine), FamilyType.Caption.LineHeight, MostNumberLine));
+            var lanes = Math.Clamp((int)Math.Floor((rowHeight - pad - chipNumber + 1e-6) / chipLine), 1, MonthPlan.MaxLines);
+            return new MonthLayout(columns, headerEnd - top, rows, first, rowHeight, MonthFace.Chips, lanes, chipNumber);
+        }
 
-        // [S-15794] A day's dots stand in its cell's foot padding, under the number's line, so a cell with dots draws its
-        // number as large as one without (the dots had taken 8 off it: 300 × 220 drew its numbers smaller than 300 × 210).
-        var face = lanes >= 1 ? MonthFace.Chips : mostItems > 0 ? MonthFace.Dots : MonthFace.Number;
-        var tall = face == MonthFace.Chips ? chipNumber : rowHeight - (2 * pad);
-        var number = Math.Floor(Math.Clamp(Math.Min(tall, NumberFits(column)), FamilyType.Caption.LineHeight, MostNumberLine));
-        return new MonthLayout(columns, headerEnd - top, rows, first, rowHeight, face, lanes, number);
+        // [S-17680] The dots have their own room under the number on every day: the number takes the rest.
+        var face = mostItems > 0 ? MonthFace.Dots : MonthFace.Number;
+        var number = Math.Floor(Math.Clamp(Math.Min(rowHeight - (2 * pad) - DotRoom, NumberFits(column)), FamilyType.Caption.LineHeight, MostNumberLine));
+        return new MonthLayout(columns, headerEnd - top, rows, first, rowHeight, face, 0, number);
     }
 }

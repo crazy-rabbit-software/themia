@@ -136,7 +136,7 @@ public sealed class CalendarSizingTests
         // The period's line with the inset (40), the weekday line (20), six weeks of three cells; every cell from there.
         var sizing = Of(new CalendarWidgetConfig());
         Assert.Equal(40 + 20 + (6 * 30), sizing.Natural.Height);
-        Assert.Equal((160d, 210d, 300d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width)); // [S-15798]
+        Assert.Equal((160d, 240d, 300d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width)); // [S-15798]
         Assert.Equal(253, sizing.FitHeight(253));
         Assert.True(sizing.Max.Height > 1000 && sizing.Max.Width > 1000);
         Assert.Empty(sizing.Problems());
@@ -175,7 +175,7 @@ public sealed class CalendarSizingTests
         var grid = Themia.Core.Widgets.ItemGrid.Default();
         var top = FamilySpace.Inset + LineRules.Band(grid);
         var week = FamilySpace.S1 + MonthLayouts.MostChipNumberLine + (5 * CalendarFit.ChipLine);
-        var month = MonthLayouts.Plan(7 * 130, top + 20 + (6 * week), top, grid, anchorRow: 2, mostItems: 9, MonthChipRoom.Titles);
+        var month = MonthLayouts.Plan(7 * 130, top + 20 + (6 * week), top, grid, anchorRow: 2, mostItems: 9, events: true);
         Assert.Equal((MonthFace.Chips, 5), (month.Face, month.ChipLanes));
     }
 
