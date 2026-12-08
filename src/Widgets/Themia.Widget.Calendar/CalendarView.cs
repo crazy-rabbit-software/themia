@@ -74,7 +74,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
     private IWidgetSurface? _surface;
     private ICalendarData? _data;
     private IDisposable? _poll;
-    private CalendarWidgetConfig _config = new();
+    private CalendarKindConfig _config = new CalendarWidgetConfig();
     private DateOnly _anchor = DateOnly.FromDateTime(DateTime.Now);
     private bool _followToday = true;
 
@@ -166,7 +166,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
 
     private DateOnly Today => DateOnly.FromDateTime(_clock().LocalDateTime);
 
-    private CalendarStyle Layout => _config.Style;
+    private CalendarStyle Layout => _config.Layout;
+
+    /// <summary>[S-17686] Whether the day lists its events (its List style) rather than lays them on its hours.</summary>
+    private bool DayLists => _config is CalendarDayConfig { Lists: true };
 
     public void Bind(IWidgetSurface surface)
     {
@@ -178,7 +181,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
     {
         _detached = false;
         _feed.Start();
-        _config = config as CalendarWidgetConfig ?? new CalendarWidgetConfig();
+        _config = config as CalendarKindConfig ?? new CalendarWidgetConfig();
         UseData(_widgetHost.Office is { } source ? new OfficeCalendarData(source) : null);
 
         Strings.Changed += OnLanguage;
@@ -213,7 +216,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
     public void ApplyConfig(WidgetConfig config)
     {
         var before = Layout;
-        _config = config as CalendarWidgetConfig ?? new CalendarWidgetConfig();
+        _config = config as CalendarKindConfig ?? new CalendarWidgetConfig();
 
         if (Layout != before)
         {
@@ -401,13 +404,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
     // Navigation
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>
-    /// [S-568] [S-14502] What the card shows of its period: a week's days what its width holds
-    /// (<see cref="CalendarSizing.WeekDaysIn"/>), a new one's before it is measured; the config's period else.
-    /// </summary>
-    private CalendarPeriod Shown => Layout == CalendarStyle.Week
-        ? _config.Period with { WeekDays = _area.IsMeasured ? CalendarSizing.WeekDaysIn(_area.Width, _config.WeekTitles, _area.Grid(XamlRoot?.RasterizationScale ?? 1)) : CalendarPeriod.WeekDefaultDays }
-        : _config.Period;
+    /// <summary>[S-568] [S-17685] What the card shows of its period: the config's (a week its seven days at every size).</summary>
+    private CalendarPeriod Shown => _config.Period;
 
     /// <summary>[S-568] The days the layout covers, which is what is drawn.</summary>
     private (DateOnly First, DateOnly Last) Range() => CalendarRules.ViewRange(Layout, _anchor, Today, Shown);
@@ -550,7 +548,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
         var screen = Screen;
         var ready = screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
         // The agenda and the narrow week ([S-2285]) draw their rows themselves; no other style has any.
-        if (!ready || Layout is not (CalendarStyle.Agenda or CalendarStyle.Week))
+        if (!ready || !(Layout is CalendarStyle.Agenda or CalendarStyle.Week || DayLists))
         {
             HideAgenda();
         }
@@ -613,6 +611,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
         {
             case CalendarStyle.Week:
                 DrawWeek(width, height);
+                break;
+
+            case CalendarStyle.Day when DayLists:
+                DrawDayList(width, height);
                 break;
 
             case CalendarStyle.Day:

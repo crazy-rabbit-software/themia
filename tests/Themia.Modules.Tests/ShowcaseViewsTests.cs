@@ -277,7 +277,11 @@ public sealed class ShowcaseViewsTests
         // A kind without styles keeps its one plain view; every id stays unique.
         var plain = ModuleCatalog.Widgets.Select(w => w.Id).First(k => !WidgetStyles.Offers(k));
         Assert.Single(views, v => v.Id == ShowcaseViews.ViewId(plain));
-        Assert.Equal(catalog.Count, views.Count);
+
+        // Every kind and style its first view; a style whose large check takes a second work area its next ([S-1812]: the
+        // month's Events style, 1820 × 1080 large).
+        Assert.All(catalog, k => Assert.Single(views, v => v.Id == ShowcaseViews.ViewId(k.Kind, style: k.Style?.Name)));
+        Assert.True(views.Count - catalog.Count <= 1, $"{views.Count - catalog.Count} overflow views");
         var ids = views.SelectMany(v => v.Widgets).Select(w => w.Id).Concat(views.Select(v => v.Id)).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
     }

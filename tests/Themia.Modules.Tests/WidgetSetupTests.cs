@@ -29,7 +29,7 @@ public class WidgetSetupTests
         new WidgetId("weatherTemperature"), new WidgetId("airIndex"),
         new WidgetId("videoStream"), new WidgetId("gallery"), new WidgetId("desktopItem"),
         new WidgetId("email"), new WidgetId("calendar"), new WidgetId("meeting"), new WidgetId("meetings"),
-        new WidgetId("weekPlanner"), new WidgetId("contacts"), new WidgetId("contact"), new WidgetId("tasks"),
+        new WidgetId("calendarWeek"), new WidgetId("calendarDay"), new WidgetId("calendarYear"), new WidgetId("calendarAgenda"), new WidgetId("contacts"), new WidgetId("contact"), new WidgetId("tasks"),
     ];
 
     [Fact]
@@ -127,7 +127,7 @@ public class WidgetSetupTests
     [InlineData("email")]
     [InlineData("calendar")]
     [InlineData("meeting")]
-    [InlineData("weekPlanner")]
+    [InlineData("calendarWeek")]
     [InlineData("contacts")]
     [InlineData("tasks")]
     public void S1862_set_up_goes_to_the_accounts_page_when_an_account_is_all_a_widget_lacks(string kindId)

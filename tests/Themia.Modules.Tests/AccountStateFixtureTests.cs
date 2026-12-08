@@ -11,9 +11,9 @@ namespace Themia.Modules.Tests;
 /// they became projects (`e0d31a3f`; Fixtures/state-account-configured.json, ids w00.., made-up
 /// accounts on reserved names): three mail widgets (a table of chosen columns over two accounts in Sent,
 /// oldest first; a compact one; a fresh one), four calendars (an agenda over two chosen calendars with
-/// their colours and its own range and count, a fortnight's week, a year, a fresh one), two contacts
-/// widgets (a details table of chosen columns, a grid), two next meetings, two week planners (with and
-/// without tasks) and three task lists (an account's list with every filter set, a list kept on this PC,
+/// their colours and its own range and count, a week's strip, a year, a fresh month; [S-17683] each its own kind now), two
+/// contacts widgets (a details table of chosen columns, a grid), two next meetings, two weeks (the week planners they were,
+/// [S-17689]) and three task lists (an account's list with every filter set, a list kept on this PC,
 /// a fresh one). As each widget moves into its project and reads its config from its own module's
 /// context, this pins that the file still loads with no repair and writes back unchanged.
 /// </summary>
@@ -40,7 +40,7 @@ public sealed class AccountStateFixtureTests
         var widgets = Assert.Single(StateDocument.Parse(Fixture()).State!.Views).Widgets;
         Assert.Equal(16, widgets.Count);
         Assert.Equal(
-            ["email", "email", "email", "calendar", "calendar", "calendar", "calendar", "contacts", "contacts", "meeting", "meeting", "weekPlanner", "weekPlanner", "tasks", "tasks", "tasks"],
+            ["email", "email", "email", "calendarAgenda", "calendarWeek", "calendarYear", "calendar", "contacts", "contacts", "meeting", "meeting", "calendarWeek", "calendarWeek", "tasks", "tasks", "tasks"],
             widgets.Select(w => w.Config.Kind.Value));
     }
 }

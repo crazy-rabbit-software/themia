@@ -23,34 +23,6 @@ public sealed class ViewLinksDateTests
     }
 
     [Fact]
-    public void S11927_the_planner_starts_at_the_selected_day_else_today()
-    {
-        var today = new DateOnly(2026, 11, 12);
-
-        Assert.Equal(today, WeekPlannerRules.Start(today, null));
-        Assert.Equal(today.AddDays(9), WeekPlannerRules.Start(today, today.AddDays(9)));
-        Assert.Equal(today.AddDays(-2), WeekPlannerRules.Start(today, today.AddDays(-2)));
-        Assert.Equal((today.AddDays(9), today.AddDays(15)), WeekPlannerRules.Range(today.AddDays(9)));
-    }
-
-    [Fact]
-    public void S11927_a_planner_from_another_day_keeps_todays_tasks_under_today_only()
-    {
-        var today = new DateOnly(2026, 11, 12);
-        var now = new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero);
-        TaskItem[] tasks = [new("due", "list", "due", false, DueRaw: TaskDue.Wire(today))];
-
-        var later = WeekPlannerRules.Build([], [], tasks, today, Utc, now, first: today.AddDays(3));
-        Assert.Equal(today.AddDays(3), later[0].Day);
-        Assert.All(later, day => Assert.Empty(day.Tasks));
-
-        var before = WeekPlannerRules.Build([], [], tasks, today, Utc, now, first: today.AddDays(-2));
-        Assert.Equal(today.AddDays(-2), before[0].Day);
-        Assert.Empty(before[0].Tasks);
-        Assert.Equal(["due"], before[2].Tasks.Select(t => t.Id));
-    }
-
-    [Fact]
     public void S11928_a_selected_day_pins_screen_time_as_far_as_its_arrows_go()
     {
         var today = new LocalDay(new DateOnly(2026, 11, 12));

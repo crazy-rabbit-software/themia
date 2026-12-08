@@ -37,7 +37,8 @@ public sealed class ViewLinksPersonKindsTests
     [InlineData("meetings")]
     [InlineData("meeting")]
     [InlineData("calendar")]
-    [InlineData("weekPlanner")]
+    [InlineData("calendarWeek")]
+    [InlineData("calendarDay")]
     public void S11965_an_event_is_its_event_never_its_organiser(string id)
     {
         var links = Links(id);

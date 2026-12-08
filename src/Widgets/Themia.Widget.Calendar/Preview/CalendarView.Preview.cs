@@ -17,7 +17,7 @@ internal sealed partial class CalendarView : IWidgetPreviewState
     /// <c>days</c>: the style's own range ([S-2719], [S-3636]): the week the next four days from today,
     /// the agenda today and tomorrow; <c>stale</c>: the sample with the Work calendar's last sync failed
     /// (no network), its events held from 20 minutes ago; <c>empty</c>: no event at all; <c>titles</c>:
-    /// the sample in the month with titles ([S-11547]), drawn at that config's sizes.
+    /// the sample in the month's Events style ([S-11547], [S-17684]), drawn at that config's sizes.
     /// </summary>
     public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selected", "linked", "days", "stale", "empty", "titles"];
 
@@ -31,21 +31,28 @@ internal sealed partial class CalendarView : IWidgetPreviewState
             return;
         }
 
-        if (string.Equals(state, "titles", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(state, "titles", StringComparison.OrdinalIgnoreCase) && _config is CalendarWidgetConfig month)
         {
-            var titles = (CalendarWidgetConfig)_config.Clone();
-            titles.Style = CalendarStyle.Month;
-            titles.MonthEvents = MonthEvents.Chips;
+            var titles = (CalendarWidgetConfig)month.Clone();
+            titles.Style = MonthStyle.Events;
             _config = titles;
             DrawnConfig = titles;
         }
 
         if (string.Equals(state, "days", StringComparison.OrdinalIgnoreCase))
         {
-            var days = (CalendarWidgetConfig)_config.Clone();
-            days.WeekFrom = WeekFirstDay.Today;
-            days.AgendaDays = 2;
-            _config = days;
+            switch (_config.Clone())
+            {
+                case CalendarWeekConfig week:
+                    week.WeekFrom = WeekFirstDay.Today;
+                    _config = week;
+                    break;
+
+                case CalendarAgendaConfig agenda:
+                    agenda.AgendaDays = 2;
+                    _config = agenda;
+                    break;
+            }
         }
 
         await HoldSampleAsync(

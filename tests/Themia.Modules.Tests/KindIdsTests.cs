@@ -16,7 +16,7 @@ public sealed class KindIdsTests
         "airPollen", "airQuality", "airRagweed", "airUv", "alarm", "audioVisualizer", "battery",
         "batteryCharge", "batteryChemistry", "batteryCycles", "batteryDesignCapacity", "batteryFullCapacity",
         "batteryHealth", "batteryManufacturer", "batteryRate", "batteryStatus", "batteryTemperature", "batteryTime",
-        "batteryVoltage", "bluetooth", "brightness", "calendar", "character", "clipboard",
+        "batteryVoltage", "bluetooth", "brightness", "calendar", "calendarAgenda", "calendarDay", "calendarWeek", "calendarYear", "character", "clipboard",
         "clock", "contact", "contacts", "countdown", "cpu", "cpuBaseSpeed", "cpuCoreCount",
         "cpuHandles", "cpuLoad", "cpuLogical", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "cpuUptime",
         "date", "dawn", "daylight", "desktopItem", "deviceBatteries", "disk", "divider", "drive",
@@ -36,7 +36,7 @@ public sealed class KindIdsTests
         "sun", "sunrise", "sunset", "tasks", "text", "topProcesses", "videoStream", "volume", "weatherCloudCover",
         "weatherFeelsLike", "weatherForecast", "weatherGusts", "weatherHighLow", "weatherHumidity", "weatherNow",
         "weatherPrecipitation", "weatherPressure", "weatherSunrise", "weatherSunset",
-        "weatherTemperature", "weatherUv", "weatherWind", "weekPlanner",
+        "weatherTemperature", "weatherUv", "weatherWind",
     ];
 
     [Fact]

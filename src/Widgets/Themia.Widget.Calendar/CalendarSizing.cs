@@ -54,7 +54,7 @@ public static class CalendarSizing
     public static int ClampWeekRows(int rows) => Math.Clamp(rows, 1, MaxWeekRows);
 
     /// <summary>[S-11540] The agenda's rows as drawn: the config's rows and lines.</summary>
-    public static KitRowsChoice AgendaShown(CalendarWidgetConfig config)
+    public static KitRowsChoice AgendaShown(CalendarAgendaConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         return new KitRowsChoice(KitSizing.ClampRows(config.Rows), KitSizing.ClampLines(config.Lines));
@@ -193,21 +193,6 @@ public static class CalendarSizing
     /// <summary>[S-11547] The widest a month with titles' column grows.</summary>
     public const double MonthWidestColumn = 180;
 
-    /// <summary>[S-11544] [S-11547] A month cell's height: its number over the config's chip lines, or over a dot (a row of the family's).</summary>
-    public static double MonthCell(MonthEvents events, int lines = MonthPlan.DefaultLines)
-        => events == MonthEvents.Chips
-            ? MonthNumberLine + (MonthPlan.Lines(lines) * CalendarFit.ChipLine)
-            : FamilyShape.Row1;
-
-    /// <summary>[S-11544] [S-11547] What a month grid <paramref name="innerWidth"/> wide (the card less its inset) draws: six weeks, the config's look and lines.</summary>
-    public static MonthFit Month(MonthEvents events, double innerWidth, int lines = MonthPlan.DefaultLines)
-    {
-        var column = Math.Max(0, innerWidth) / 7;
-        var chips = events == MonthEvents.Chips;
-        return new MonthFit(MonthWeeks, CalendarFit.Weekdays(column), FamilyType.Caption.LineHeight, MonthCell(events, lines),
-            chips ? MonthDensity.Chips : MonthDensity.Dots, chips ? MonthPlan.Lines(lines) : 0, CalendarFit.ChipLine, chips && column >= CalendarFit.ChipTimeFrom, false);
-    }
-
     /// <summary>
     /// [S-12832] [S-14101] [S-14500] What stands over a month's weeks, each part whole grid cells from the card's top edge
     /// as the month lays it (<see cref="MonthLayouts.Plan"/>): the period's line with the card's inset over it, the weekday
@@ -235,7 +220,7 @@ public static class CalendarSizing
                 new(7 * MonthWidestColumn, Weeks(MonthPlan.MaxLines)));
         }
 
-        var week = MonthOver + (MonthWeeks * ItemSize.Optimal(MonthCell(MonthEvents.Dots), grid));
+        var week = MonthOver + (MonthWeeks * ItemSize.Optimal(FamilyShape.Row1, grid));
 
         // [S-15798] Its least is where a day's number is still read (WR-14: "sized down to where its smallest text is still
         // read"): a Caption number line of 16 in the cell's 4 over and under, in a column its two figures fit across;
@@ -278,83 +263,86 @@ public static class CalendarSizing
     /// <summary>[S-14410] A day's column in the day strip: its weekday's letters over its number and its marks.</summary>
     public const double StripColumn = 40;
 
-    /// <summary>
-    /// [S-16459] The day strip's least width: its chosen day's rows at their least, the agenda's (<see cref="AgendaWidths"/>;
-    /// WR-14: at one 40 column a row's title was cut to 4 DIP, nothing of it read), its days the columns that width reaches.
-    /// </summary>
-    public static double StripLeast => Math.Max(WeekWidth(CalendarPeriod.WeekMinDays, titles: false), AgendaWidths.Min);
+    /// <summary>[S-17685] The week's days: always its seven ([S-3637]: from its first day or from today).</summary>
+    public const int WeekDays = CalendarPeriod.WeekDefaultDays;
+
+    /// <summary>[S-17685] The least a column of the week with columns is: a title's first letters beside its colour.</summary>
+    public const double WeekLeastColumn = 48;
+
+    /// <summary>[S-17685] The widest a week's column is at a new card's largest.</summary>
+    public const double WeekWidestColumn = 2 * WeekTitleColumn;
+
+    /// <summary>[S-17685] The widest a strip's column is at a new card's largest.</summary>
+    public const double StripWidestColumn = 3 * StripColumn;
 
     /// <summary>
-    /// [S-14410] [S-14502] [S-15780] The width a week of <paramref name="days"/> takes: with titles the inset either side, the
-    /// hour labels and a column a day; the strip its days' columns alone, each its one size, from the card's left edge.
+    /// [S-14410] [S-15780] [S-17685] The width the week takes with its seven columns <paramref name="column"/> wide: with
+    /// columns the inset either side and the hour labels beside them; the strip its days alone, edge to edge.
     /// </summary>
-    public static double WeekWidth(int days, bool titles)
-        => titles ? (2 * FamilySpace.Inset) + HourLabels + (days * WeekTitleColumn) : days * ItemSize.Optimal(StripColumn, ItemGrid.Default());
+    public static double WeekWidth(double column, bool strip)
+        => strip ? WeekDays * column : (2 * FamilySpace.Inset) + HourLabels + (WeekDays * column);
 
     /// <summary>
-    /// [S-14410] [S-14502] [S-15780] The days a week <paramref name="width"/> wide shows: with titles as many 96 columns as
-    /// it holds, sharing it (<see cref="CalendarPeriod.WeekMinDays"/>..<see cref="CalendarPeriod.WeekMaxDays"/>); the strip
-    /// every day the width reaches at its one column (40 in whole cells of <paramref name="grid"/>, WR-4, WR-6), the last cut
-    /// by the card's right edge, [S-16452] however wide the card (up to <see cref="CalendarPeriod.StripMostDays"/>: the
-    /// strip stopped at 14 and left 340 DIP empty at a 900 card's right).
+    /// [S-11545] [S-11546] [S-17685] The week: its seven days at every size (WR-18: a week is its seven days; before, the
+    /// card's width decided how many, 1 to 128), their columns sharing the card's width as the month's do (a grid of the
+    /// card, WR-9). Columns: 96 a column new (740), from 48 (410); its height its hours (a new one 6), every hour its one
+    /// size, as many as the card reaches. Strip: 40 a column new and least (280), its height its chosen day's rows (its
+    /// WeekRows a new one's), as many as the card reaches.
     /// </summary>
-    public static int WeekDaysIn(double width, bool titles, ItemGrid? grid = null)
-    {
-        if (!titles)
-        {
-            return double.IsFinite(width)
-                ? ItemSize.Count(width, StripColumn, grid ?? ItemGrid.Default(), CalendarPeriod.WeekMinDays, CalendarPeriod.StripMostDays)
-                : CalendarPeriod.WeekDefaultDays;
-        }
+    /// <summary>[S-17685] A new week's hours: six, so its large check (twice it) and its least stand on one work area.</summary>
+    public const int WeekNaturalHours = 6;
 
-        var room = width - (2 * FamilySpace.Inset) - HourLabels;
-        var days = double.IsFinite(room) ? (int)Math.Floor((room + LayoutMath.Tolerance) / WeekTitleColumn) : CalendarPeriod.WeekDefaultDays;
-        return Math.Clamp(days, CalendarPeriod.WeekMinDays, CalendarPeriod.WeekMaxDays);
-    }
-
-    /// <summary>
-    /// [S-11545] [S-11546] [S-14410] [S-14500] The week: the day strip a 40 column a day, or the titles' 96 columns beside
-    /// the hours, a new one <see cref="CalendarPeriod.WeekDefaultDays"/> days; the strip's height its chosen day's rows (its
-    /// WeekRows a new one's), the titles' its hours (a new one 8); every cell between, the days, rows and hours what the
-    /// card holds. [S-16459] The strip is never narrower than its rows read (WR-14): the chosen day's rows are the agenda's
-    /// ([S-2285]), so its least width is the agenda's (<see cref="StripLeast"/>).
-    /// </summary>
-    public static WidgetSizing WeekSizing(CalendarWidgetConfig config)
+    public static WidgetSizing WeekSizing(CalendarWeekConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var titles = config.WeekTitles;
         var grid = ItemGrid.Default();
-        double Width(int days) => WeekWidth(days, titles);
-        if (titles)
+        if (!config.Strip)
         {
             var hour = ItemSize.Optimal(Hour, grid);
             return WidgetSizing.Range(
-                new(Width(CalendarPeriod.WeekMinDays), WeekHoursOver + (MinHours * hour)),
-                new(Width(CalendarPeriod.WeekDefaultDays), WeekHoursOver + (DefaultHours * hour)),
-                new(Width(CalendarPeriod.WeekMaxDays), WeekHoursOver + (MaxHours * hour)));
+                new(grid.Whole(WeekWidth(WeekLeastColumn, strip: false)), WeekHoursOver + (MinHours * hour)),
+                new(WeekWidth(WeekTitleColumn, strip: false), WeekHoursOver + (WeekNaturalHours * hour)),
+                new(WeekWidth(WeekWidestColumn, strip: false), WeekHoursOver + (MaxHours * hour)));
         }
 
         var row = ItemSize.Optimal(FamilyShape.Row1, grid);
+        var column = ItemSize.Optimal(StripColumn, grid);
         return Lined(WidgetSizing.Range(
-            new(StripLeast, WeekRowsOver + row),
-            new(Width(CalendarPeriod.WeekDefaultDays), WeekRowsOver + (ClampWeekRows(config.WeekRows) * row)),
-            new(Width(CalendarPeriod.WeekMaxDays), WeekRowsOver + (MaxWeekRows * row))));
+            new(WeekWidth(column, strip: true), WeekRowsOver + row),
+            new(WeekWidth(column, strip: true), WeekRowsOver + (ClampWeekRows(config.WeekRows) * row)),
+            new(WeekWidth(StripWidestColumn, strip: true), WeekRowsOver + (MaxWeekRows * row))));
+    }
+
+    // ---- [S-17686] the day's list ------------------------------------------------------------------
+
+    /// <summary>[S-17686] The day's list: the rows a new card stands.</summary>
+    public const int DefaultDayRows = 5;
+
+    /// <summary>
+    /// [S-17686] The day's list under the period's line: its rows (the agenda's one-line rows, [S-2285]) at their one size
+    /// from the line's foot, the config's rows a new card's height (1..12), the agenda's widths (260..520, a new one 300);
+    /// as many rows as the card reaches show, the last cut by its foot.
+    /// </summary>
+    public static WidgetSizing DayListSizing(CalendarDayConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var row = ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
+        return Lined(WidgetSizing.Range(
+            new(AgendaWidths.Min, row),
+            new(AgendaWidths.Natural, ClampWeekRows(config.Rows) * row),
+            new(AgendaWidths.Max, MaxWeekRows * row)));
     }
 
     // ---- the kind ---------------------------------------------------------------------------------
 
-    /// <summary>[S-11540]..[S-11546] The sizing of <paramref name="config"/>'s style.</summary>
-    public static WidgetSizing Sizing(CalendarWidgetConfig config)
+    /// <summary>[S-11540]..[S-11546] [S-17683] The sizing of <paramref name="config"/>'s kind and style.</summary>
+    public static WidgetSizing Sizing(CalendarKindConfig config) => config switch
     {
-        ArgumentNullException.ThrowIfNull(config);
-        return config.Style switch
-        {
-            CalendarStyle.Agenda => KitSizing.Sizing(AgendaShown(config), addFooter: false, AgendaWidths),
-            CalendarStyle.Year => Lined(YearSizing(config.YearNumbers)),
-            CalendarStyle.Day => Lined(DaySizing()),
-            CalendarStyle.Week => WeekSizing(config),
-            _ => MonthSizing(config.MonthEvents == MonthEvents.Chips),
-        };
-    }
+        CalendarAgendaConfig agenda => KitSizing.Sizing(AgendaShown(agenda), addFooter: false, AgendaWidths),
+        CalendarYearConfig year => Lined(YearSizing(year.YearNumbers)),
+        CalendarDayConfig day => day.Lists ? DayListSizing(day) : Lined(DaySizing()),
+        CalendarWeekConfig week => WeekSizing(week),
+        CalendarWidgetConfig month => MonthSizing(month.ListsEvents),
+        _ => throw new ArgumentOutOfRangeException(nameof(config), config?.GetType().Name, "not a calendar kind"),
+    };
 }
-

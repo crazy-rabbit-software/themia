@@ -43,11 +43,9 @@ public sealed class OfficeConfigTests
         Assert.Empty(c.Calendars["a"]);
         Assert.Equal("#123456", Assert.Single(c.CalendarColors).Value);
 
-        var agenda = StateDocument.Parse(StateWith(new WidgetId("calendar"), """{"kind":"calendar","style":"agenda","agendaCount":900}""").ToJsonString());
+        var agenda = StateDocument.Parse(StateWith(new WidgetId("calendarAgenda"), """{"kind":"calendarAgenda","agendaCount":900}""").ToJsonString());
         Assert.Equal(ParseRefusal.None, agenda.Refusal);
-        var a = ConfigOf<CalendarWidgetConfig>(agenda, new WidgetId("calendar"));
-        Assert.Equal(100, a.AgendaCount);
-        Assert.Equal(CalendarStyle.Agenda, a.Style);
+        Assert.Equal(100, ConfigOf<CalendarAgendaConfig>(agenda, new WidgetId("calendarAgenda")).AgendaCount);
 
         var contacts = StateDocument.Parse(StateWith(new WidgetId("contacts"),
             """{"kind":"contacts","style":"tiles","hiddenParts":["Note","Note"],"count":-4}""").ToJsonString());
@@ -63,123 +61,129 @@ public sealed class OfficeConfigTests
     public void S561_CurrentShapeRoundTrips()
     {
         var state = AppState.CreateDefault();
-        var widget = WidgetInstance.Create(new WidgetId("calendar"), new FracRect(0.1, 0.1, 0.2, 0.2));
+        var widget = WidgetInstance.Create(new WidgetId("calendarYear"), new FracRect(0.1, 0.1, 0.2, 0.2));
         widget.Id = "year";
-        widget.Config = new CalendarWidgetConfig
+        widget.Config = new CalendarYearConfig
         {
-            Style = CalendarStyle.Year,
+            YearNumbers = true,
             AccountIds = ["google:1"],
             Calendars = new() { ["google:1"] = ["work@group.calendar.google.com"] },
             CalendarColors = new() { ["work@group.calendar.google.com"] = "#ff9660" },
             ShowBirthdays = false,
         };
         state.Views[0].Widgets.Add(widget);
-        var agenda = WidgetInstance.Create(new WidgetId("calendar"), new FracRect(0.4, 0.1, 0.2, 0.2));
+        var agenda = WidgetInstance.Create(new WidgetId("calendarAgenda"), new FracRect(0.4, 0.1, 0.2, 0.2));
         agenda.Id = "agenda";
-        agenda.Config = new CalendarWidgetConfig { Style = CalendarStyle.Agenda, AgendaCount = 7 };
+        agenda.Config = new CalendarAgendaConfig { AgendaCount = 7 };
         state.Views[0].Widgets.Add(agenda);
 
         var json = SettingsTransfer.Serialize(state);
 
         var parsed = StateDocument.Parse(json);
-        CalendarWidgetConfig Of(string id) => Assert.IsType<CalendarWidgetConfig>(parsed.State!.Views[0].Widgets.First(w => w.Id == id).Config);
-        var back = Of("year");
+        T Of<T>(string id) => Assert.IsType<T>(parsed.State!.Views[0].Widgets.First(w => w.Id == id).Config);
+        var back = Of<CalendarYearConfig>("year");
         Assert.Equal(["google:1"], back.AccountIds);
         Assert.Equal(["work@group.calendar.google.com"], back.Calendars["google:1"]);
         Assert.Equal("#ff9660", back.CalendarColors["work@group.calendar.google.com"]);
         Assert.Equal(CalendarStyle.Year, back.Layout);
+        Assert.True(back.YearNumbers);
         Assert.False(back.ShowBirthdays);
-        Assert.Equal(7, Of("agenda").AgendaCount);
-        Assert.Equal(CalendarStyle.Agenda, Of("agenda").Style);
+        Assert.Equal(7, Of<CalendarAgendaConfig>("agenda").AgendaCount);
         Assert.DoesNotContain(parsed.Repairs, r => r.Contains("calendar", StringComparison.Ordinal));
     }
 
     [Theory]
-    [InlineData(CalendarStyle.Month, "month")]
-    [InlineData(CalendarStyle.Week, "week")]
-    [InlineData(CalendarStyle.Day, "day")]
-    [InlineData(CalendarStyle.Year, "year")]
-    [InlineData(CalendarStyle.Agenda, "agenda")]
-    public void S3640_one_calendar_kind_stores_its_layout_as_its_style(CalendarStyle style, string wire)
+    [InlineData("calendar", "month", CalendarStyle.Month)]
+    [InlineData("calendarWeek", "columns", CalendarStyle.Week)]
+    [InlineData("calendarDay", "list", CalendarStyle.Day)]
+    [InlineData("calendarYear", null, CalendarStyle.Year)]
+    [InlineData("calendarAgenda", null, CalendarStyle.Agenda)]
+    public void S17683_each_calendar_kind_stores_its_own_style_and_draws_its_span(string kind, string? style, CalendarStyle layout)
     {
-        var config = Assert.IsType<CalendarWidgetConfig>(WidgetConfig.CreateDefault(new WidgetId("calendar")));
-        Assert.Equal(CalendarStyle.Month, config.Style);
-        config.Style = style;
-        Assert.Equal(style, config.Layout);
-
-        var copy = Assert.IsType<CalendarWidgetConfig>(config.Clone());
-        Assert.Equal(style, copy.Style);
+        var config = Assert.IsAssignableFrom<CalendarKindConfig>(WidgetConfig.CreateDefault(new WidgetId(kind)));
+        Assert.Equal(layout, config.Layout);
+        Assert.Equal(layout, Assert.IsAssignableFrom<CalendarKindConfig>(config.Clone()).Layout);
 
         var json = System.Text.Json.JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig);
         using (var document = System.Text.Json.JsonDocument.Parse(json))
         {
-            Assert.Equal("calendar", document.RootElement.GetProperty("kind").GetString());
-            Assert.Equal(wire, document.RootElement.GetProperty("style").GetString());
+            Assert.Equal(kind, document.RootElement.GetProperty("kind").GetString());
+            Assert.Equal(style, document.RootElement.TryGetProperty("style", out var s) ? s.GetString() : null);
             Assert.False(document.RootElement.TryGetProperty("layout", out _));
         }
 
-        var back = Assert.IsType<CalendarWidgetConfig>(System.Text.Json.JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-        Assert.Equal(style, back.Style);
+        var back = Assert.IsAssignableFrom<CalendarKindConfig>(System.Text.Json.JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
+        Assert.Equal(layout, back.Layout);
         Assert.Empty(back.Repair());
     }
 
     [Fact]
-    public void S3640_the_styles_are_listed_month_week_day_year_agenda()
-        => Assert.Equal(["month", "week", "day", "year", "agenda"], Themia.Core.Widgets.WidgetStyles.For(new WidgetId("calendar")).Select(s => s.Name));
+    public void S17684_the_months_styles_are_dots_then_events()
+        => Assert.Equal(["month", "events"], Themia.Core.Widgets.WidgetStyles.For(new WidgetId("calendar")).Select(s => s.Name));
 
     [Fact]
-    public void S3640_an_unknown_calendar_style_is_repaired_to_the_month()
+    public void S3640_an_unknown_calendar_style_is_repaired_to_the_first()
     {
         var parsed = StateDocument.Parse(StateWith(new WidgetId("calendar"), """{"kind":"calendar","style":"fortnight"}""").ToJsonString());
 
         Assert.Equal(ParseRefusal.None, parsed.Refusal);
-        Assert.Equal(CalendarStyle.Month, ConfigOf<CalendarWidgetConfig>(parsed, new WidgetId("calendar")).Style);
-        Assert.Contains(parsed.Repairs, r => r.Contains("calendar style unknown", StringComparison.Ordinal));
+        Assert.Equal(MonthStyle.Month, ConfigOf<CalendarWidgetConfig>(parsed, new WidgetId("calendar")).Style);
+        Assert.Contains(parsed.Repairs, r => r.Contains("style unknown", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void S3641_the_calendar_stores_the_union_of_what_its_styles_use()
+    public static TheoryData<string, string[]> KindKeys() => new()
     {
-        var json = System.Text.Json.JsonSerializer.Serialize(WidgetInstance.Create(new WidgetId("calendar"), new FracRect(0.1, 0.1, 0.2, 0.2)).Config, StateJson.WidgetConfig);
+        { "calendar", ["style"] },
+        { "calendarWeek", ["style", "weekFrom", "weekRows"] },
+        { "calendarDay", ["style", "rows"] },
+        { "calendarYear", ["yearNumbers"] },
+        { "calendarAgenda", ["agendaCount", "agendaDays", "rows", "lines"] },
+    };
+
+    [Theory]
+    [MemberData(nameof(KindKeys))]
+    public void S3641_each_calendar_stores_the_shared_keys_and_its_own(string kind, string[] own)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(WidgetInstance.Create(new WidgetId(kind), new FracRect(0.1, 0.1, 0.2, 0.2)).Config, StateJson.WidgetConfig);
         using var document = System.Text.Json.JsonDocument.Parse(json);
         string[] names = [.. document.RootElement.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal)];
 
         // [S-3770] No calendar stores a week start: it is the shared regional setting.
-        Assert.Equal(
-            [.. new[] { "kind", "style", "accountIds", "calendars", "calendarColors", "showBirthdays", "weekFrom", "agendaCount", "agendaDays", "rows", "lines", "yearNumbers", "monthEvents", "weekRows", "weekTitles" }.Order(StringComparer.Ordinal)],
-            names);
+        Assert.Equal([.. new[] { "kind", "accountIds", "calendars", "calendarColors", "showBirthdays" }.Concat(own).Order(StringComparer.Ordinal)], names);
     }
 
-    public static TheoryData<CalendarStyle, CalendarSetting[]> StyleSettings() => new()
+    public static TheoryData<WidgetConfig, CalendarSetting[]> KindSettings() => new()
     {
-        { CalendarStyle.Month, [CalendarSetting.MonthEvents] },
-        { CalendarStyle.Day, [] },
-        { CalendarStyle.Year, [CalendarSetting.YearNumbers] },
-        { CalendarStyle.Week, [CalendarSetting.WeekFrom, CalendarSetting.WeekTitles, CalendarSetting.WeekRows] },
-        { CalendarStyle.Agenda, [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaRows] },
+        { new CalendarWidgetConfig(), [] },
+        { new CalendarWidgetConfig { Style = MonthStyle.Events }, [] },
+        { new CalendarDayConfig(), [CalendarSetting.DayRows] },
+        { new CalendarDayConfig { Style = DayStyle.Timeline }, [] },
+        { new CalendarYearConfig(), [CalendarSetting.YearNumbers] },
+        { new CalendarWeekConfig(), [CalendarSetting.WeekFrom] },
+        { new CalendarWeekConfig { Style = WeekStyle.Strip }, [CalendarSetting.WeekFrom, CalendarSetting.WeekRows] },
+        { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaRows] },
     };
 
     [Theory]
-    [MemberData(nameof(StyleSettings))]
-    public void S3641_each_style_shows_only_its_own_settings(CalendarStyle style, CalendarSetting[] rows)
-        => Assert.Equal(rows, new CalendarWidgetConfig { Style = style }.ShownSettings);
+    [MemberData(nameof(KindSettings))]
+    public void S3641_each_kind_and_style_shows_only_its_own_settings(WidgetConfig config, CalendarSetting[] rows)
+        => Assert.Equal(rows, Assert.IsAssignableFrom<CalendarKindConfig>(config).ShownSettings);
 
     [Fact]
-    public void S3641_a_style_reads_only_its_own_lengths()
+    public void S3641_each_kind_reads_only_its_own_lengths()
     {
-        var config = new CalendarWidgetConfig { WeekFrom = WeekFirstDay.Today, AgendaDays = 2 };
+        var month = new CalendarWidgetConfig();
+        Assert.Equal(new CalendarPeriod(month.EffectiveWeekStart), month.Period);
 
-        config.Style = CalendarStyle.Month;
-        Assert.Equal(new Themia.Core.Office.CalendarPeriod(config.EffectiveWeekStart), config.Period);
+        // [S-17685] The week is always its seven days.
+        var week = new CalendarWeekConfig { WeekFrom = WeekFirstDay.Today };
+        Assert.Equal(CalendarPeriod.WeekDefaultDays, week.Period.Days);
+        Assert.Equal(7, week.Period.Days);
+        Assert.Equal(WeekFirstDay.Today, week.Period.WeekFrom);
+        Assert.Equal(CalendarPeriod.AgendaDefaultDays, week.Period.AgendaLength);
 
-        // [S-14502] A week's days are its card's: the period read covers the most it may show.
-        config.Style = CalendarStyle.Week;
-        Assert.Equal(CalendarPeriod.WeekMaxDays, config.Period.Days);
-        Assert.Equal(WeekFirstDay.Today, config.Period.WeekFrom);
-        Assert.Equal(CalendarPeriod.AgendaDefaultDays, config.Period.AgendaLength);
-
-        config.Style = CalendarStyle.Agenda;
-        Assert.Equal(2, config.Period.AgendaLength);
-        Assert.Equal(CalendarPeriod.WeekDefaultDays, config.Period.Days);
+        var agenda = new CalendarAgendaConfig { AgendaDays = 2 };
+        Assert.Equal(2, agenda.Period.AgendaLength);
+        Assert.Equal(CalendarPeriod.WeekDefaultDays, agenda.Period.Days);
     }
 }

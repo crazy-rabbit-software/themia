@@ -1,9 +1,0 @@
-{
-  "planner.desc": "接下来几天的日程，以及今天到期的任务",
-  "planner.free": "没有安排",
-  "planner.label": "周计划",
-  "planner.showTasks": "显示今天的任务",
-  "planner.taskAccount": "任务来源",
-  "planner.taskAccountFirst": "第一个有任务的帐户",
-  "weekPlanner.setup.sentence": "添加帐户以规划你的一周"
-}

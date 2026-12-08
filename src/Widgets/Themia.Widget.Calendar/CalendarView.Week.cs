@@ -43,7 +43,7 @@ internal sealed partial class CalendarView
         var showColors = ShowColors;
 
         var inner = new WidgetArea(width, height).Deflate(FamilySpace.Inset, 0);
-        if (!_config.WeekTitles)
+        if (_config is CalendarWeekConfig { Strip: true })
         {
             DrawWeekMarks(width, height, start, days);
             return;
@@ -149,13 +149,14 @@ internal sealed partial class CalendarView
         // [S-11545] [S-14502] [S-14810] The chosen day's rows under the strip at their one size, as many as the card reaches,
         // the last cut by its foot (its WeekRows a new card's).
         var under = Math.Max(0, height + lift - band);
+        var rowsWanted = CalendarSizing.ClampWeekRows((_config as CalendarWeekConfig)?.WeekRows ?? CalendarSizing.DefaultWeekRows);
         var rowsArea = _area.IsMeasured
             ? new WidgetArea(width, Math.Max(0, under - FamilySpace.Inset), _area.Cell, XamlRoot?.RasterizationScale ?? 1)
-            : new WidgetArea(width, CalendarSizing.ClampWeekRows(_config.WeekRows) * FamilyShape.Row1);
-        var strip = new RowReach(ItemSize.Optimal(CalendarSizing.StripColumn, cells), days, cells.Raster);
-        var columns = Enumerable.Range(0, days).Select(strip.Height).ToArray();
-        var labels = CalendarFit.Weekdays(strip.Pitch);
-        var plan = KitPlanner.Plan(rowsArea, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = new KitRowsChoice(CalendarSizing.ClampWeekRows(_config.WeekRows), 1) });
+            : new WidgetArea(width, rowsWanted * FamilyShape.Row1);
+
+        // [S-17685] The week's seven days share the card's width, edge to edge (WR-18: a week is its seven days at every size).
+        var columns = ItemSize.Columns(width, days, cells).ToArray();
+        var labels = CalendarFit.Weekdays(columns.Min());
 
         // The strip, then the empty day's sentence: rows of the content, no margins.
         _content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -216,13 +217,25 @@ internal sealed partial class CalendarView
             return;
         }
 
+        ShowDayRows(chosen, items, top, rowsArea, rowsWanted, showColors);
+    }
+
+    /// <summary>
+    /// [S-2285] [S-17686] A day's events as the agenda's one-line rows ([S-3650]: one row path, the view's one kit list): the
+    /// calendar's colour bar as the lead (a birthday's gift), the title, the start ("All day") as the value; the all-day
+    /// ones first, then by start ([S-570]); <paramref name="top"/> under the rows' host's top, as many as
+    /// <paramref name="area"/> reaches, the last cut by its foot.
+    /// </summary>
+    private void ShowDayRows(DateOnly day, IReadOnlyList<DayItem> items, double top, WidgetArea area, int rowsWanted, bool showColors)
+    {
+        var plan = KitPlanner.Plan(area, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = new KitRowsChoice(rowsWanted, 1) });
         var now = _clock();
         Func<CalendarEvent, string>? mark = showColors ? MarkOf : null;
         var rows = new List<KitItem>(items.Count);
         _agendaItems.Clear();
         foreach (var item in items)
         {
-            var row = AgendaSpec.DayRow(item, chosen, now, mark);
+            var row = AgendaSpec.DayRow(item, day, now, mark);
             _agendaItems[row.Id] = item;
             rows.Add(row);
         }
@@ -230,7 +243,38 @@ internal sealed partial class CalendarView
         _rowsTop.Height = top;
         _agenda.Visibility = Visibility.Visible;
         _agenda.Page = 0;
-        _agenda.Show(rows, plan, rowsArea, now);
+        _agenda.Show(rows, plan, area, now);
+    }
+
+    /// <summary>
+    /// [S-17686] The day's list: under the period's line (the day, back and forward), the day's events as rows from the
+    /// line's foot, every one the card reaches; a day of nothing says so in the Status block's row where the first would be.
+    /// </summary>
+    private void DrawDayList(double width, double height)
+    {
+        var day = _anchor;
+        var items = CalendarRules.DayItems(Events, Birthdays, day, TimeZoneInfo.Local);
+
+        // [S-11923] The day's list is its one day: the pointer on it is that day.
+        var face = new Border { Background = Family.Brush(ColourRole.Clear) };
+        LinkDay(face, day);
+        _content.Children.Add(face);
+
+        if (items.Count == 0)
+        {
+            HideAgenda();
+            var none = new StatusBlock { Margin = default, VerticalAlignment = VerticalAlignment.Top };
+            none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, (day == Today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text());
+            _content.Children.Add(none);
+            return;
+        }
+
+        var lift = _stated ? 0 : FamilySpace.ContentTop;
+        var rowsWanted = CalendarSizing.ClampWeekRows((_config as CalendarDayConfig)?.Rows ?? CalendarSizing.DefaultDayRows);
+        var area = _area.IsMeasured
+            ? new WidgetArea(width, Math.Max(0, height + lift - FamilySpace.Inset), _area.Cell, XamlRoot?.RasterizationScale ?? 1)
+            : new WidgetArea(width, rowsWanted * FamilyShape.Row1);
+        ShowDayRows(day, items, 0, area, rowsWanted, ShowColors);
     }
 
     /// <summary>[S-2284] A click on a day's head or marks chooses it (the selected day, [S-3620]); its hover lists the day.</summary>

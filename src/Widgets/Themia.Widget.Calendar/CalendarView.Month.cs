@@ -49,7 +49,7 @@ internal sealed partial class CalendarView
             }
         }
 
-        var layout = MonthLayouts.Plan(width, height + top, top, _area.Grid(XamlRoot?.RasterizationScale ?? 1), anchorRow, most, _config.MonthEvents == Themia.Core.Model.MonthEvents.Chips);
+        var layout = MonthLayouts.Plan(width, height + top, top, _area.Grid(XamlRoot?.RasterizationScale ?? 1), anchorRow, most, _config is Themia.Core.Model.CalendarWidgetConfig { ListsEvents: true });
 
         // [S-12832] The month stands <paramref name="top"/> under the card's top edge: the view starts the card's inset under
         // it, so the grid stands that much higher (or lower) than the view's top.

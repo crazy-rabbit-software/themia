@@ -272,7 +272,7 @@ public sealed class NoticesBootTests : IDisposable
         Assert.False(clock.ShowSeconds);
         Assert.Equal(FillKind.Transparent, widgets[0].Background.Kind);
 
-        Assert.Equal(CalendarStyle.Month, Assert.IsType<CalendarWidgetConfig>(widgets[1].Config).Style);
+        Assert.Equal(MonthStyle.Month, Assert.IsType<CalendarWidgetConfig>(widgets[1].Config).Style);
         Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, Assert.IsType<TasksConfig>(widgets[2].Config).Density);
         Assert.All(widgets.Skip(1), w => Assert.Equal(FillKind.Default, w.Background.Kind));
         AssertInsideAndApart(widgets);

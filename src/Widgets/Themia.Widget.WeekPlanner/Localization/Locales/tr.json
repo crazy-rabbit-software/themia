@@ -1,9 +1,0 @@
-{
-  "planner.desc": "Önümüzdeki günler etkinlikleriyle ve bugün bitmesi gerekenler",
-  "planner.free": "Plan yok",
-  "planner.label": "Haftalık planlayıcı",
-  "planner.showTasks": "Bugünün görevlerini göster",
-  "planner.taskAccount": "Görevlerin kaynağı",
-  "planner.taskAccountFirst": "Görevi olan ilk hesap",
-  "weekPlanner.setup.sentence": "Haftanızı planlamak için bir hesap ekleyin"
-}

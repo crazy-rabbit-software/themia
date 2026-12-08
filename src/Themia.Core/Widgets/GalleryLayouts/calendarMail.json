@@ -7,16 +7,30 @@
         {
           "widgets": [
             {
-              "pick": "weekPlanner",
+              "pick": "calendarWeek",
               "x": 0,
               "y": 0,
               "w": 44,
-              "h": 14
+              "h": 26
+            },
+            {
+              "pick": "calendarDay",
+              "x": 0,
+              "y": 30,
+              "w": 44,
+              "h": 15
+            },
+            {
+              "pick": "calendarYear",
+              "x": 0,
+              "y": 49,
+              "w": 32,
+              "h": 28
             },
             {
               "pick": "email",
               "x": 0,
-              "y": 18,
+              "y": 81,
               "w": 44,
               "h": 24
             }

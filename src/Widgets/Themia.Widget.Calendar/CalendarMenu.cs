@@ -25,7 +25,7 @@ namespace Themia.Widget.Calendar;
 internal static class CalendarMenu
 {
     /// <param name="office">The host's office source (<see cref="SettingsHost.Office"/>), null before it has started.</param>
-    public static void Lines(WidgetMenuLines menu, CalendarWidgetConfig calendar, IOfficeSource? office)
+    public static void Lines(WidgetMenuLines menu, CalendarKindConfig calendar, IOfficeSource? office)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(calendar);
@@ -46,49 +46,38 @@ internal static class CalendarMenu
         }
     }
 
-    /// <summary>[S-3601] A style's own lines for one setting: what it shows and so how large it is ([S-11540]..[S-11546]).</summary>
-    private static IEnumerable<SettingsLine> StyleLines(WidgetMenuLines menu, CalendarWidgetConfig config, CalendarSetting setting) => setting switch
+    /// <summary>[S-3601] A kind's own lines for one setting: what it shows and so how large it is ([S-11540]..[S-11546], [S-17683]).</summary>
+    private static IEnumerable<SettingsLine> StyleLines(WidgetMenuLines menu, CalendarKindConfig config, CalendarSetting setting) => (setting, config) switch
     {
         // [S-11540] The agenda's rows and their lines (the kit's rows contract).
-        CalendarSetting.AgendaRows => KitMenuLines.Rows(menu, config),
+        (CalendarSetting.AgendaRows, CalendarAgendaConfig agenda) => KitMenuLines.Rows(menu, agenda),
 
         // [S-11542] The year's days: squares, or the day numbers (how large is the card's).
-        CalendarSetting.YearNumbers => [menu.Toggle(null, CalendarStr.Calendar_YearNumbers.Text(), config.YearNumbers, on => config.YearNumbers = on)],
-
-        // [S-11544] A month day's events: their titles as chips, or dots. [S-14410] How many a day lists, a day's or a
-        // week's hours and a week's days are the card's: a resize sets them, no line does.
-        CalendarSetting.MonthEvents => [MonthEventsLine(menu, config)],
-
-        // [S-11546] Titles in the week's columns (each 96).
-        CalendarSetting.WeekTitles => [menu.Toggle(null, CalendarStr.Calendar_WeekTitles.Text(), config.WeekTitles, on => config.WeekTitles = on)],
+        (CalendarSetting.YearNumbers, CalendarYearConfig year) => [menu.Toggle(null, CalendarStr.Calendar_YearNumbers.Text(), year.YearNumbers, on => year.YearNumbers = on)],
 
         // [S-11545] The chosen day's rows under the day strip (the height follows).
-        CalendarSetting.WeekRows => [KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), CalendarSizing.ClampWeekRows(config.WeekRows), 1, CalendarSizing.MaxWeekRows, 1, v => config.WeekRows = v)],
+        (CalendarSetting.WeekRows, CalendarWeekConfig week) => [KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), CalendarSizing.ClampWeekRows(week.WeekRows), 1, CalendarSizing.MaxWeekRows, 1, v => week.WeekRows = v)],
 
-        _ => [StyleLine(menu, config, setting)],
-    };
+        // [S-17686] The day's list's rows (the height follows).
+        (CalendarSetting.DayRows, CalendarDayConfig day) => [KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), CalendarSizing.ClampWeekRows(day.Rows), 1, CalendarSizing.MaxWeekRows, 1, v => day.Rows = v)],
 
-    /// <summary>[S-11544] The month's Events as: Dots or Titles.</summary>
-    private static SettingsLine MonthEventsLine(WidgetMenuLines menu, CalendarWidgetConfig config)
-        => menu.Choice(null, CalendarStr.Calendar_MonthEvents.Text(),
-            [(MonthEvents.Dots, CalendarStr.Calendar_MonthEvents_Dots.Text()), (MonthEvents.Chips, CalendarStr.Calendar_MonthEvents_Chips.Text())],
-            config.MonthEvents, value => config.MonthEvents = value);
+        // [S-3637] Where the week's columns start.
+        (CalendarSetting.WeekFrom, CalendarWeekConfig week) =>
+        [
+            menu.Choice(Glyphs.Calendar, CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text(),
+                [
+                    (WeekFirstDay.Week, CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_WeekStart.Format(("day", CalendarText.WeekdayName(CalendarDays.FirstDay(week.EffectiveWeekStart))))),
+                    (WeekFirstDay.Today, Str.Common_Today.Text()),
+                ],
+                week.WeekFrom, value => week.WeekFrom = value),
+        ],
 
-    /// <summary>[S-3601] One of a style's own lines: the week's first column and length, the agenda's range and count.</summary>
-    private static SettingsLine StyleLine(WidgetMenuLines menu, CalendarWidgetConfig config, CalendarSetting setting) => setting switch
-    {
-        // [S-3637] Where the columns start.
-        CalendarSetting.WeekFrom => menu.Choice(Glyphs.Calendar, CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text(),
-            [
-                (WeekFirstDay.Week, CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_WeekStart.Format(("day", CalendarText.WeekdayName(CalendarDays.FirstDay(config.EffectiveWeekStart))))),
-                (WeekFirstDay.Today, Str.Common_Today.Text()),
-            ],
-            config.WeekFrom, value => config.WeekFrom = value),
-
-        CalendarSetting.AgendaRange => AgendaRange(menu, config),
+        (CalendarSetting.AgendaRange, CalendarAgendaConfig agenda) => [AgendaRange(menu, agenda)],
 
         // [S-571] How many entries the agenda lists.
-        _ => KitMenuLines.Count(menu, Glyphs.Count, CalendarStr.Calendar_AgendaEvents_Label.Text(), config.EffectiveAgendaCount, 1, 100, 1, value => config.AgendaCount = value),
+        (CalendarSetting.AgendaCount, CalendarAgendaConfig agenda) => [KitMenuLines.Count(menu, Glyphs.Count, CalendarStr.Calendar_AgendaEvents_Label.Text(), agenda.EffectiveAgendaCount, 1, 100, 1, value => agenda.AgendaCount = value)],
+
+        _ => [],
     };
 
     /// <summary>
@@ -96,7 +85,7 @@ internal static class CalendarMenu
     /// Custom…, which asks for a number of days of its own (1 to 365) and holds the dot while the
     /// range is not one of the others.
     /// </summary>
-    private static SettingsLine AgendaRange(WidgetMenuLines menu, CalendarWidgetConfig agenda)
+    private static SettingsLine AgendaRange(WidgetMenuLines menu, CalendarAgendaConfig agenda)
     {
         var text = CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Label.Text();
         var days = agenda.EffectiveAgendaDays;

@@ -7,12 +7,10 @@ using Themia.Sdk;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-3640] The five ways the calendar lays out time: its style ([S-6000]). The first is the
-/// default; an unknown stored name is repaired to it ([S-6004]). Each sheds detail within itself at
-/// every size, never turning into another ([S-2700]). The values are not the menu order
-/// (<see cref="CalendarWidgetConfig"/> lists Month, Week, Day, Year, Agenda).
+/// [S-3640] [S-17683] The five ways a calendar lays out time: the timespan its kind draws (the month, the week, the day,
+/// the year, the agenda; each a widget of its own since 2026-12-08). Read by the shared rules for the range, the paging
+/// and the keys; the calendar's stored style it was, so the names stay (a placed calendar's converts on load).
 /// </summary>
-[JsonConverter(typeof(StyleJsonConverter<CalendarStyle>))]
 public enum CalendarStyle
 {
     /// <summary>The weeks of a month, the original's default.</summary>
@@ -55,14 +53,11 @@ public enum CalendarSetting
     /// <summary>[S-11543] Day: the hours its grid shows.</summary>
     DayHours,
 
-    /// <summary>[S-11544] Month: chips or dots.</summary>
-    MonthEvents,
+    /// <summary>[S-17686] Day: the list's rows (a new card's height).</summary>
+    DayRows,
 
     /// <summary>[S-11545] Week: the chosen day's rows under the strip.</summary>
     WeekRows,
-
-    /// <summary>[S-11546] Week: titles in the columns, and then its hours.</summary>
-    WeekTitles,
 }
 
 /// <summary>
@@ -82,7 +77,7 @@ public enum WeekFirstDay
 /// [S-561] [S-3601] What every calendar widget shares: which accounts and calendars, their colours,
 /// and whether birthdays are shown. Data comes from Themia's own accounts ([S-529]). Every value is
 /// read leniently ([S-563]): a wrong one becomes its default rather than refusing the state file.
-/// The calendar itself (<see cref="CalendarWidgetConfig"/>), Next meeting and the week planner build on it.
+/// The calendars by timespan ([S-17683]) and Next meeting build on it.
 /// </summary>
 public abstract class CalendarConfig : WidgetConfig, ISetupRule, IInterests
 {
@@ -107,7 +102,7 @@ public abstract class CalendarConfig : WidgetConfig, ISetupRule, IInterests
 
     bool ISetupRule.SetsUpInPlace => SetsUpInPlace;
 
-    /// <summary>[S-3640] The shape the widget draws: the calendar's style, a fixed one for the others. Never stored here.</summary>
+    /// <summary>[S-3640] [S-17683] The shape the widget draws: its kind's timespan. Never stored.</summary>
     [JsonIgnore]
     public abstract CalendarStyle Layout { get; }
 
