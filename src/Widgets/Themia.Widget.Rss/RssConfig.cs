@@ -110,8 +110,11 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     /// <summary>Show the site the item came from: its favicon, and its name where there is room.</summary>
     public bool ShowSource { get; set; } = true;
 
-    /// <summary>Show the summary under the title.</summary>
-    public bool ShowPreview { get; set; } = true;
+    /// <summary>
+    /// [S-11403] [S-17330] Show the summary: in Regular on the second line, after the site's name (or alone with Show source
+    /// off); a Compact row has no room for it. Off by default, as the two lines a new feed had never drew it.
+    /// </summary>
+    public bool ShowPreview { get; set; }
 
     /// <summary>Show how long ago the item was published.</summary>
     public bool ShowDate { get; set; } = true;

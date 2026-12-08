@@ -33,8 +33,9 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   4 min ago", [S-7042]; the age is never drawn on the widget).
 - **[S-11403]** **Rss states its rows** ([S-2440]): `Rows` (1..20, default 5) headlines a column in its
   **Density** ([S-17330], the shared line; it took the Lines per headline's place): **Regular** by default, the item row (60):
-  the site's icon at 28 (a feed glyph for a headline without a link), the headline over its site (its summary where Source is
-  off), its age at the end; **Compact** one line (30): the site's 16 icon, the headline, the site after it, the age. Its
+  the site's icon at 28 (a feed glyph for a headline without a link), the headline over its site, with its summary after it on
+  the same line where Show preview is on (" · "; the summary alone where Source is off; what Lines 3 drew as a third line,
+  never a third height again; Show preview off by default, as a new feed's two lines never drew it), its age at the end; **Compact** one line (30): the site's 16 icon, the headline, the site after it, the age. Its
   **columns** (1 or 2, [S-11400]): the card's width ([S-14410], no Columns line, none stored, [S-14502]): from 440 two. One
   column is 220..520, a new one 300 × 300. Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); more
   headlines scroll inside them (the wheel as before). Nothing appears or disappears with the size:
