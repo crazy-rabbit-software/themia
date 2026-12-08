@@ -134,18 +134,25 @@ public sealed class RssTests
         Assert.Equal((1, 2), (wide.Columns, wide.Lines));
         Assert.True(wide.Lead && wide.Subtitle && wide.When);
         Assert.False(wide.Preview);
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 5 * 40), new RssModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 5 * 60), new RssModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal((Themia.Sdk.Items.ItemDensity?)Themia.Sdk.Items.ItemDensity.Regular, wide.Density);
     }
 
     [Fact]
-    public void S11403_three_lines_add_the_summary_and_a_wide_card_two_columns()
+    public void S11403_S17330_compact_is_one_line_the_site_after_the_headline_and_a_wide_card_two_columns()
     {
-        var config = new RssConfig { Lines = 3 };
+        var config = new RssConfig { Density = Themia.Sdk.Items.ItemDensity.Compact };
         var plan = Plan(config, 600);
         var sizing = new RssModule().Descriptor.Sizing(config);
 
-        Assert.True(plan.Preview);
+        Assert.Equal((1, 30d), (plan.Lines, plan.RowHeight));
+        Assert.True(plan.Subtitle && plan.Lead && plan.When);
+        Assert.False(plan.Preview);
+        Assert.Equal(5 * 30, sizing.Natural.Height);
         Assert.Equal(2, plan.Columns);
+
+        // Regular without the site: the summary under the headline.
+        Assert.True(Plan(new RssConfig { ShowSource = false }, 400).Preview);
         Assert.Equal((220, 300, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Natural.Width, sizing.Max.Width)); // [S-14502] a new one one column's; relaxed, [S-12411]
     }
 
@@ -163,21 +170,22 @@ public sealed class RssTests
     [Fact]
     public void S11403_switched_off_fields_take_their_lines_with_them()
     {
-        var config = new RssConfig { ShowSource = false, ShowPreview = false, ShowDate = false, Lines = 3 };
+        // [S-17330] A Regular headline keeps its row's height, its title standing centred.
+        var config = new RssConfig { ShowSource = false, ShowPreview = false, ShowDate = false };
         var plan = Plan(config, 400);
 
-        Assert.Equal(1, config.RowsShown.Lines);
         Assert.False(plan.Lead || plan.Subtitle || plan.When || plan.Preview);
-        Assert.Equal(1, plan.Lines);
+        Assert.Equal((2, 60d), (plan.Lines, plan.RowHeight));
     }
 
     [Fact]
-    public void S11403_rows_and_lines_out_of_range_are_repaired_and_copied()
+    public void S11403_rows_and_density_out_of_range_are_repaired_and_copied()
     {
-        var config = new RssConfig { Rows = 40, Lines = 0 };
+        var config = new RssConfig { Rows = 40, Density = (Themia.Sdk.Items.ItemDensity)7 };
         Assert.NotEmpty(config.Repair());
-        var copy = (RssConfig)config.Clone();
-        Assert.Equal((20, 1), (copy.Rows, copy.Lines));
+        var copy = (RssConfig)new RssConfig { Density = Themia.Sdk.Items.ItemDensity.Compact }.Clone();
+        Assert.Equal((20, Themia.Sdk.Items.ItemDensity.Regular), (config.Rows, config.Density));
+        Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, copy.Density);
     }
 
     /// <summary>[S-1306] With nothing focused, every movement key but End lands on the newest headline, as every kit list ([S-7020]); it was the last one for Up and Left.</summary>

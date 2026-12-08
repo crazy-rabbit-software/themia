@@ -5,6 +5,7 @@ using Themia.Core.Localization;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Rss;
 
@@ -31,7 +32,7 @@ public sealed class RssFeed
 /// link and summary that comes back is attacker-controlled text, displayed and never interpreted.
 /// </para>
 /// </summary>
-public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows
+public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, IListDensity
 {
     /// <summary>[S-11403] A new feed widget's rows.</summary>
     public const int DefaultRows = 5;
@@ -39,22 +40,27 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows
     /// <summary>[S-11403] How many headlines each column shows; more scroll inside them. Its height follows.</summary>
     public int Rows { get; set; } = DefaultRows;
 
-    /// <summary>[S-11403] Lines per headline: the headline, then the site, then the summary.</summary>
-    public int Lines { get; set; } = 2;
+    /// <summary>
+    /// [S-11403] [S-17330] The headlines' density: Regular (the site's icon, the headline over its site or its summary, the age
+    /// at its end), or Compact (one line, the site after the headline). It took the Lines per headline's place.
+    /// </summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Regular;
 
-    /// <summary>[S-11403] The lines are the user's where a headline can have more than one.</summary>
-    bool IKitRows.OffersLines => MostLines >= 2;
+    /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
+    int IKitRows.Lines
+    {
+        get => Density == ItemDensity.Regular ? 2 : 1;
+        set => Density = value >= 2 ? ItemDensity.Regular : ItemDensity.Compact;
+    }
 
-    /// <summary>[S-11403] The most lines a headline has with these fields: the site's line and the summary's where on.</summary>
-    [JsonIgnore]
-    public int MostLines => 1 + (ShowSource ? 1 : 0) + (ShowPreview ? 1 : 0);
+    bool IKitRows.OffersLines => false;
 
     /// <summary>
-    /// [S-11403] [S-14410] The rows as drawn: the chosen count (a new card's height), at most the lines a headline has, in up
-    /// to two columns side by side as the card's width holds them (<see cref="KitSizing.ColumnsFor"/>), never stored.
+    /// [S-11403] [S-14410] The rows as drawn: the chosen count (a new card's height) in its density, in up to two columns side
+    /// by side as the card's width holds them (<see cref="KitSizing.ColumnsFor"/>), never stored.
     /// </summary>
     [JsonIgnore]
-    public KitRowsChoice RowsShown => new(KitSizing.ClampRows(Rows), KitSizing.ClampLines(Lines, MostLines), KitSizing.MaxColumns);
+    public KitRowsChoice RowsShown => KitRowsChoice.Of(Rows, Density, KitSizing.MaxColumns);
 
     KitChoices IKitConfig.Choices => new(Shows) { Rows = RowsShown };
 
@@ -178,10 +184,10 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows
             feed.Url ??= string.Empty;
         }
 
-        if (Rows != KitSizing.ClampRows(Rows) || Lines != KitSizing.ClampLines(Lines, KitSizing.MaxLines))
+        if (Rows != KitSizing.ClampRows(Rows) || !Enum.IsDefined(Density))
         {
-            (Rows, Lines) = (KitSizing.ClampRows(Rows), KitSizing.ClampLines(Lines, KitSizing.MaxLines));
-            repairs.Add("rss: rows or lines out of range");
+            (Rows, Density) = (KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : ItemDensity.Regular);
+            repairs.Add("rss: rows or density out of range");
         }
 
         return repairs;
@@ -195,6 +201,6 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows
         ShowPreview = ShowPreview,
         ShowDate = ShowDate,
         Rows = Rows,
-        Lines = Lines,
+        Density = Density,
     };
 }
