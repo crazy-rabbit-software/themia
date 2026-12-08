@@ -12,7 +12,7 @@ namespace Themia.Widget.DeviceBatteries;
 /// [S-10000] [S-10004] What one Device batteries widget remembers: where a battery counts as low, and
 /// whether a device on its charger is listed. Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
-public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IStyled
+public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IItemChoice, IStyled
 {
     /// <summary>[S-11028] [S-16665] How many devices a new card stands (its natural height), 1..20; a new list three.</summary>
     public int Rows { get; set; } = ItemLayout.DefaultRows;
@@ -57,6 +57,12 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IStyled
     /// <summary>[S-16672] The parts its items leave out.</summary>
     public List<ItemPart> HiddenParts { get; set; } = [];
 
+    /// <summary>[S-17621] The devices hidden by their ids (a Bluetooth device's endpoint id, as the Bluetooth list's): the checklist's off ones.</summary>
+    public List<string> Hidden { get; set; } = [];
+
+    /// <summary>[S-17621] The user's order by device ids: these first, every other after them, lowest battery first.</summary>
+    public List<string> Order { get; set; } = [];
+
     /// <summary>[S-10003] The thresholds offered: the tray's 20 % in the middle.</summary>
     public static readonly IReadOnlyList<int> Thresholds = [10, 15, 20, 25, 30];
 
@@ -87,6 +93,8 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IStyled
         }
 
         notes.AddRange(ItemOrder.Repair(this, "deviceBatteries"));
+        Hidden = ItemOrder.Repaired(Hidden, "deviceBatteries", "hidden", notes);
+        Order = ItemOrder.Repaired(Order, "deviceBatteries", "order", notes);
         return notes;
     }
 
@@ -97,6 +105,8 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IStyled
         Gap = Gap,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
+        Hidden = [.. Hidden],
+        Order = [.. Order],
         Rows = Rows,
         Style = Style,
         ColumnTitles = ColumnTitles,
