@@ -403,6 +403,9 @@ internal static partial class EditBarRender
         PropsCard[] stock = [new(new WidgetId("stock"), 140, 160, 300, 200, true)];
         PropsCard[] rate = [new(new WidgetId("exchangeRate"), 140, 160, 300, 200, true)];
 
+        // [S-16671] [S-17623] A device list's checklist open: the drives this PC has, each ticked or not, in the list's order.
+        PropsCard[] drives = [new(new WidgetId("drives"), 140, 160, 300, 180, true)];
+
         // [S-2847] The location searches answer from fixture places, [S-1307] the symbol searches from fixture
         // hits; [S-3323] the screen-time lines read the sample history.
         PlaceRender.UseFixture();
@@ -446,6 +449,7 @@ internal static partial class EditBarRender
             (stock, "stock-symbol-wait", "w/" + Str.Stocks_Tab_Symbols.Text(), SymbolRender.Unanswered, null),
             (stock, "stock-symbol-offline", "w/" + Str.Stocks_Tab_Symbols.Text(), SymbolRender.Unreached, null),
             (stock, "stock-symbol-none", "w/" + Str.Stocks_Tab_Symbols.Text(), "qqqq", null),
+            (drives, "drives-shown", "w/" + Str.Items_Shown.Text(), null, null),
             (rate, "rate-currency", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "e", null),
             (clock, "clock-zone", "w/Timezone", "york", null),
             (weather, "setup-weather", SetupOpen, null, null),
