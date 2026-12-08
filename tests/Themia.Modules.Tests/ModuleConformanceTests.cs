@@ -404,8 +404,9 @@ public sealed partial class ModuleConformanceTests
     private static HashSet<string> PaintingParts()
     {
         var skip = new HashSet<string>(StringComparer.Ordinal) { "ItemFill.cs", "Fluent.cs" };
-        // The SDK's widget parts and the kit's (a kit list paints its rows).
-        var files = new[] { "Widgets", "Kit" }
+        // The SDK's widget parts, the kit's (a kit list paints its rows) and the item base's (its list paints its items, a
+        // single item's face too: [S-16957]).
+        var files = new[] { "Widgets", "Kit", "Items" }
             .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Src, "Themia.Sdk.WinUI", folder), "*.cs", SearchOption.AllDirectories))
             .Where(f => !skip.Contains(Path.GetFileName(f)))
             .Select(f => (Text: Code(f), Types: TopLevelType().Matches(Code(f)).Select(m => m.Groups[1].Value).ToList()))
