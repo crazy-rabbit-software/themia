@@ -11209,8 +11209,9 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
 - **[S-17690]** **No widget of a picked metric** (owner, 2026-12-08: "the metric concept i want gone. this should be put into
   individual widgets again."): the Metric widget (`metrics`, one widget whose metric the user picked from a catalog of 33) is
   gone with its project, its gallery box and its tags ([S-16300]..[S-16341], [S-16900]..[S-16903]); every reading it offered
-  is an individual widget's (the meters, the single metrics here), or none (the readings no widget shows: snowfall, sunshine,
-  pollen as a forecast, a drive's reads and writes apart, a stock's candles; the host data it alone read went with it: the
+  is an individual widget's (the meters, the single metrics here, the stock and rate widgets), or none (the readings no widget
+  shows: snowfall, sunshine, nitrogen dioxide, the hourly chance of rain, the pollen forecast as a graph, a drive's reads and
+  writes apart, the daily graphs of a week's lows to highs, rain, wind and UV; the host data it alone read went with it: the
   hourly snowfall, cloud cover and sunshine, the daily snowfall, the hourly pollen, the `rw|` disk series, a graph's look at a
   point under `--hover`, the kit status's compact line, and the day back the hourly requests asked, `past_hours=1` again as
   [S-12700]). Nothing placed converts: the app keeps no backwards compatibility.
