@@ -33,7 +33,6 @@ public sealed class ReadingFaceFloorTests
         "weatherNow" => WeatherNowStyles.Face((WeatherNowConfig)config),
         "airQuality" => AirLayout.Face((AirQualityConfig)config),
         "screenTime" => ScreenTimeReading.Face(),
-        "moon" => MoonLayout.Face((MoonConfig)config),
         "alarm" => AlarmFace.Face((AlarmConfig)config, Strings.Current),
         "focusSession" => FocusSessionLayout.Face((FocusSessionConfig)config),
         "countdown" => CountdownLayout.Face((CountdownConfig)config, Strings.Current),
@@ -50,7 +49,6 @@ public sealed class ReadingFaceFloorTests
         { "weatherNow", "minimal", 32, 45 },
         { "airQuality", "gauge", 60, 91 },
         { "screenTime", "default", 32, 57 },
-        { "moon", "disc", 36, 57 },
         { "moon", "phaseMonth", 113, 141 },   // [S-15805] its cells' discs at the glyph floor under its name
         { "alarm", "default", 36, 131 },
         { "focusSession", "default", 36, 131 },

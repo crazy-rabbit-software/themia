@@ -8,29 +8,26 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11120] The moon where the observer is, computed offline, on the family's blocks. Disc: a Readout of
-/// how much of it is lit on 28, the moon drawn at its phase as the readout's lead (<see cref="SkyMoonDisc"/>,
-/// mirrored for a southern observer and a role lower while below the horizon, [S-169]) and the phase's
-/// name under it. Phase month ([S-6050]): a disc a day of the month on <see cref="MoonLayout"/>'s fixed
-/// grid, today ringed in the accent, the month's name over it. The rise, set and next full and new moon
-/// are the moon times' atom.
+/// [S-11120] The moon where the observer is, computed offline. Disc: one item of the item base (<see cref="ItemFace"/>, as
+/// the battery's; <see cref="MoonLayout.Item"/>): the moon drawn at its phase as its lead (<see cref="SkyMoonDisc"/>, mirrored
+/// for a southern observer and a role lower while below the horizon, [S-169]), the phase's name, the next full or new moon,
+/// how much is lit at its end and as its bar. Phase month ([S-6050]): a disc a day of the month on the card's grid, today
+/// ringed in the accent, the month's name over it. The rise and set are the moon times' atom.
 /// </summary>
-internal sealed partial class MoonView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware
+internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
 {
+    /// <summary>[S-11120] The moon at its phase: the Disc item's own picture, in its lead's slot.</summary>
     private readonly SkyMoonDisc _disc = new();
-    private readonly ReadoutBlock _value = new() { VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _name = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
-    private readonly StackPanel _valueLine = new() { Orientation = Orientation.Horizontal };
-    private readonly SpreadStack _readout = new() { Visibility = Visibility.Collapsed };
 
-    /// <summary>[S-12808] The block, planned at the natural box and scaled up as one.</summary>
-    private readonly ReadingFit _fit = new();
+    private readonly ItemFace _face;
 
 
     private MoonConfig _config = new();
@@ -62,19 +59,14 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetAligned, IWid
     /// <summary>The day the month was last drawn for: a new day redraws it, a tick on the same day does not.</summary>
     private DateOnly _monthDrawn;
 
-    public MoonView()
+    public MoonView(IWidgetHost host)
     {
+        // [S-11120] The moon at the item's glyph size (28), centred in its lead's slot.
         _disc.Resize(FamilyType.Big28.FontSize);
-        _disc.Root.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
+        _disc.Root.HorizontalAlignment = HorizontalAlignment.Center;
         _disc.Root.VerticalAlignment = VerticalAlignment.Center;
-        _value.Use(FamilyType.Big28);
-        Family.Step(_name, FamilyType.Under(FamilyType.Big28));
-        _valueLine.Children.Add(_disc.Root);
-        _valueLine.Children.Add(_value);
-        _readout.Children.Add(_valueLine);
-        _readout.Children.Add(_name);
-        // [S-12808] The readout (or the month) is one block, planned at the natural box and scaled up as one
-        // ([S-12483]: the same joined or alone).
+        _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
+        _face.List.Lead = (lead, side) => lead.Key == MoonLayout.LeadKey ? Own() : null;
 
         _todayRing.Stroke = Family.Brush(ColourRole.Accent);
 
@@ -93,12 +85,15 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetAligned, IWid
         _month.Children.Add(name);
         _month.Children.Add(_monthGrid);
 
-        _fit.Parts.Add(_readout);
-
-        // [S-12833] The phase's name gives way where the card would draw it under the floor.
-        _fit.GivesWay(_name, FamilyType.Under(FamilyType.Big28).FontSize);
-        Children.Add(_fit);
+        Children.Add(_face);
         Children.Add(_month);
+    }
+
+    /// <summary>The disc in a holder of the slot's size (a picture leaves its old holder first).</summary>
+    private Grid Own()
+    {
+        (_disc.Root.Parent as Panel)?.Children.Remove(_disc.Root);
+        return new Grid { Children = { _disc.Root } };
     }
 
     public void Attach(Ticker ticker, WidgetConfig config)
@@ -121,37 +116,14 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetAligned, IWid
     {
         _config = config as MoonConfig ?? new MoonConfig();
         var month = _config.Style == MoonStyle.PhaseMonth;
-        _fit.Face = MoonLayout.Face(_config);
 
         // One cadence for good: the config cannot change it, so subscribe once.
         _subscription ??= _ticker?.Subscribe(_config.TickInterval, Tick);
-        _fit.Visibility = Show(!month);
-        _readout.Visibility = Show(!month);
+        _face.Visibility = Show(!month);
         _month.Visibility = Show(month);
         _monthDrawn = default;
-        Align();
         Refresh();
     }
-
-    /// <summary>[S-6583] The widget's alignment, from the selection's page: where the readout sits.</summary>
-    public void ApplyAlign(ContentAlign align)
-    {
-        _align = align;
-        Align();
-    }
-
-    /// <summary>
-    /// [S-6583] [S-14324] The block where the card's alignment puts it while the style aligns (the disc's readout); the month,
-    /// which takes no alignment (<c>AlignApplies</c>), centred where the height stops it (owner, 2026-11-20: "Centred is fine").
-    /// </summary>
-    private void Align()
-    {
-        var align = ((IContentAligned)_config).AlignApplies ? _align : ContentAlign.Center;
-        _fit.Align = align;
-        _name.TextAlignment = Aligned.Text(align);
-    }
-
-    private ContentAlign _align = ContentAlign.Center;
 
     public void Detach()
     {
@@ -170,6 +142,7 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetAligned, IWid
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        _face.Size(area);
         SizeMonth();
     }
 
@@ -274,13 +247,12 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetAligned, IWid
 
         var latitude = _config.EffectiveLatitude;
         var longitude = _config.EffectiveLongitude;
-        var moon = MoonPhase.At(_now);
         var up = SkyPath.PositionOf(MoonPhase.SublunarPoint(_now), latitude, longitude).Up;
-        _disc.Update(moon.Phase, latitude < 0, up);
+        _disc.Update(MoonPhase.At(_now).Phase, latitude < 0, up);
 
-        var lit = ReadoutRules.Split(LocaleFormat.Percent(Strings.Current, Math.Round(moon.Illumination * 100)));
-        _value.Show(lit.Value, lit.Unit);
-        _name.Text = MoonPhase.Label(moon.Name);
+        var item = MoonLayout.Item(Strings.Current, _now, TimeZoneInfo.Local);
+        ToolTipService.SetToolTip(this, item.Tooltip);
+        _face.Show(item, new ItemDraw([], MoonLayout.Shape));
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
