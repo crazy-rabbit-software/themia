@@ -96,8 +96,7 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
         JoinDrives();
 
         // [S-15745] A meter that opens something on a click (Task Manager) lights as one item under the pointer.
-        // [S-15768] A meter of items lights the item under the pointer instead (its cells' own lights).
-        _opensLight = new OpensLight(this, () => !_detached && _surface?.EditMode != true && Opens is not null && _part.Atom != MeterAtom.Items);
+        _opensLight = new OpensLight(this, () => !_detached && _surface?.EditMode != true && Opens is not null);
     }
 
     /// <summary>[S-15745] The whole card's hover and pressed light while a click opens something.</summary>
@@ -142,34 +141,14 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
 
         // [S-1121] The span at the series' spacing ([S-2512]: a ping point is five seconds).
         var series = _part.Series(_config);
-        var capacity = MeterTiming.Points((_config as ISpansHistory)?.GraphSpanSeconds ?? 60, series.Key.PeriodSeconds);
+        var capacity = MeterTiming.Points(MeterTiming.SpanChoices[0], series.Key.PeriodSeconds);
         var grew = capacity > _band.Capacity;
         _band.Capacity = capacity;
 
         // [S-6752] The history's chart look; a value on its grid and marks as the reading writes it.
-        var graphs = _shown as Graphs;
         if (_config is IChartLooks looks)
         {
             _band.Looks(ChartLooks.Effective(looks), ChartLooks.EffectiveDetail(looks), TimeSpan.FromSeconds(Math.Max(1, series.Key.PeriodSeconds)), _formatValue, _part.CountsBytes);
-            foreach (var cell in graphs?.Cells ?? [])
-            {
-                cell.Band.Looks(ChartLooks.Effective(looks), ChartDetail.Simple, TimeSpan.FromSeconds(Math.Max(1, series.Key.PeriodSeconds)), null);
-            }
-        }
-
-        // [S-6317] The core graphs span what the graph spans.
-        if (graphs is { Cells.Count: > 0 } && graphs.Cells[0].Band.Capacity != capacity)
-        {
-            var grewCores = capacity > graphs.Cells[0].Band.Capacity;
-            foreach (var cell in graphs.Cells)
-            {
-                cell.Band.Capacity = capacity;
-            }
-
-            if (grewCores)
-            {
-                graphs.Load();
-            }
         }
 
         if (!Rewatch(series) && grew && _watch is not null)
@@ -305,7 +284,7 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
             if (_standIn)
             {
                 _band.Load(Unavailable.History(_band.Holds));
-                ShowItems(_part.AbsentItems, point: false);
+                ShowItems([], point: false);
             }
             else
             {

@@ -9,9 +9,8 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11910]..[S-11914] A meter on its view's links: a history chart (the history atom, the cores' graphs)
-/// publishes the moment under the pointer and draws the hairline at a moment pointed at on any chart of
-/// the view; a reading of the same subject (the same series: the same adapter, drive, host) shows its
+/// [S-11910]..[S-11914] A meter on its view's links: it draws the hairline at a moment pointed at on any chart of
+/// the view, and publishes none (no meter face is a chart the pointer stands on); a reading of the same subject (the same series: the same adapter, drive, host) shows its
 /// value then, with the moment as its caption, for as long as the hover lasts, and is live again after.
 /// A meter whose part names no instant topic takes no part.
 /// <para>
@@ -30,9 +29,6 @@ public sealed partial class MeterView
     private TimeSpan Period => TimeSpan.FromSeconds(Math.Max(1, (_series ?? _part.Series(_config)).Key.PeriodSeconds));
 
     private string Subject => LinkInstants.Subject(_series ?? _part.Series(_config));
-
-    /// <summary>Whether the face draws a history the pointer can stand on.</summary>
-    private bool Charts => _shown is Graphs;
 
     /// <summary>[S-11953] The card as its drive: what it publishes under the pointer and lights for; null for a kind about no drive.</summary>
     private LinkCard<DriveLink>? _driveCard;
@@ -57,34 +53,24 @@ public sealed partial class MeterView
 
     /// <summary>
     /// [S-6756] Take part when the kind names the topic (from the constructor), on the Chart block's one path: it lives as
-    /// long as the view, whose pointer and links hold it.
+    /// long as the view, whose pointer and links hold it. It never takes the pointer: no meter face is a chart to stand on.
     /// </summary>
     private void JoinInstants()
     {
         if (_part.Instant is { } topic)
         {
-            _ = new ChartMoments(_links, topic, this, InstantUnder, () => Subject, Mark, OnInstant, () => !_detached && Charts);
+            _ = new ChartMoments(_links, topic, this, InstantUnder, () => Subject, Mark, OnInstant, static () => false);
         }
     }
 
-    /// <summary>[S-11911] The pointer over a history: the moment under it, on the band it is over (the first one's otherwise).</summary>
+    /// <summary>[S-11911] The pointer over the history: the moment under it.</summary>
     private DateTimeOffset? InstantUnder(PointerRoutedEventArgs args)
-    {
-        var cells = (_shown as Graphs)?.Cells ?? [];
-        var band = cells.Select(cell => cell.Band).FirstOrDefault(b => Inside(b, args)) ?? (cells.Count > 0 ? cells[0].Band : _band);
-        return band.InstantAt(args.GetCurrentPoint(band).Position.X, Period, DateTimeOffset.Now);
-    }
-
-    private static bool Inside(SparkBand band, PointerRoutedEventArgs args)
-    {
-        var at = args.GetCurrentPoint(band).Position;
-        return at.X >= 0 && at.Y >= 0 && at.X <= band.ActualWidth && at.Y <= band.ActualHeight;
-    }
+        => _band.InstantAt(args.GetCurrentPoint(_band).Position.X, Period, DateTimeOffset.Now);
 
     /// <summary>Another widget of the view points at a moment, or let go of it.</summary>
     private void OnInstant(InstantLink? moment)
     {
-        if (_detached || _part.Atom != MeterAtom.Reading)
+        if (_detached)
         {
             return;
         }
@@ -124,10 +110,6 @@ public sealed partial class MeterView
         }
 
         _band.Mark(at, Period);
-        foreach (var cell in (_shown as Graphs)?.Cells ?? [])
-        {
-            cell.Band.Mark(at, Period);
-        }
     }
 
     /// <summary>[S-11913] The reading's own series at <paramref name="at"/>, as the reading writes it; null outside its history.</summary>

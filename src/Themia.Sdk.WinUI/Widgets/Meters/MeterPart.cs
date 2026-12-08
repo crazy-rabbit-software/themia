@@ -31,43 +31,27 @@ public sealed class MeterItemsWatch : IDisposable
 {
     private readonly IDisposable _watch;
     private readonly Func<IReadOnlyList<MeterItem>?> _current;
-    private readonly Func<int, int, SeriesPoint[]>? _history;
-    private readonly Func<long>? _added;
 
-    public MeterItemsWatch(IDisposable watch, Func<IReadOnlyList<MeterItem>?> current, Func<int, int, SeriesPoint[]>? history = null, Func<long>? added = null)
+    public MeterItemsWatch(IDisposable watch, Func<IReadOnlyList<MeterItem>?> current)
     {
         _watch = watch;
         _current = current;
-        _history = history;
-        _added = added;
     }
 
     /// <summary>[S-2506] The items read so far, or null before the first read.</summary>
     public IReadOnlyList<MeterItem>? Current => _current();
 
-    /// <summary>[S-6318] An item's newest <paramref name="max"/> points as the hub keeps them, oldest first; empty for a kind that keeps none.</summary>
-    public SeriesPoint[] History(int item, int max) => _history?.Invoke(item, max) ?? [];
-
-    /// <summary>[S-1121] How many points the items' history ever had: the newest one's absolute position.</summary>
-    public long Added => _added?.Invoke() ?? 0;
-
     public void Dispose() => _watch.Dispose();
 
-    /// <summary>Items mapped from one hub source, and the items' history when the source keeps one.</summary>
+    /// <summary>Items mapped from one hub source.</summary>
     public static MeterItemsWatch Of<T>(
         ISystemFeeds hub,
         SourceId<T> source,
         Func<T, IReadOnlyList<MeterItem>> map,
-        Action<IReadOnlyList<MeterItem>> onItems,
-        Func<T, int, int, SeriesPoint[]>? history = null,
-        Func<T, long>? added = null)
+        Action<IReadOnlyList<MeterItem>> onItems)
     {
         var watch = hub.Watch(source, snapshot => onItems(map(snapshot)));
-        return new MeterItemsWatch(
-            watch,
-            () => watch.HasValue ? map(watch.Value) : null,
-            history is null ? null : (item, max) => watch.HasValue ? history(watch.Value, item, max) : [],
-            added is null ? null : () => watch.HasValue ? added(watch.Value) : 0);
+        return new MeterItemsWatch(watch, () => watch.HasValue ? map(watch.Value) : null);
     }
 }
 
@@ -170,22 +154,14 @@ public abstract class MeterPart
     public abstract MeterLook Look(WidgetConfig config);
 
     /// <summary>
-    /// [S-11000] Which of its subject's atoms this face is: the reading (the default), the history alone,
-    /// or the items alone (the cores, the engines).
-    /// </summary>
-    public virtual MeterAtom Atom => MeterAtom.Reading;
-
-    /// <summary>
-    /// [S-6300] Watch the items a <see cref="MeterLook.Columns"/>, <see cref="MeterLook.Rows"/> or
-    /// <see cref="MeterLook.Tiles"/> look draws; null for a kind that has none. Never calls back
+    /// [S-6300] Watch the items a <see cref="MeterLook.Rows"/> look draws; null for a kind that has none. Never calls back
     /// from inside this call ([S-2506]): what is already read is <see cref="MeterItemsWatch.Current"/>.
     /// </summary>
     public virtual MeterItemsWatch? WatchItems(ISystemFeeds hub, Action<IReadOnlyList<MeterItem>> onItems) => null;
 
     /// <summary>
     /// [S-11910] [S-11906] The view-links topic of a moment pointed at on a history chart, named by the kind
-    /// that takes part (<c>LinkTopics.HoveredInstant</c>), or null for none: a history atom (and the cores'
-    /// graphs) publishes the moment under the pointer and marks the moment pointed at elsewhere; a reading
+    /// that takes part (<c>LinkTopics.HoveredInstant</c>), or null for none: a history atom publishes the moment under the pointer and marks the moment pointed at elsewhere; a reading
     /// atom shows its value at a moment pointed at on a chart of its own subject ([S-11912]).
     /// </summary>
     public virtual LinkTopic<InstantLink>? Instant => null;
@@ -206,9 +182,6 @@ public abstract class MeterPart
     /// </summary>
     public virtual string? ValueAt(SeriesPoint point)
         => Scale.FollowsWindow || !double.IsFinite(point.First) ? null : Formatting.Percent(Math.Clamp(point.First, 0, 1));
-
-    /// <summary>[S-1940] The items a look draws for a thing not on this PC (the GPU's engines, each "--"); none by default.</summary>
-    public virtual IReadOnlyList<MeterItem> AbsentItems => [];
 
     /// <summary>
     /// [S-15161] The items a look draws before the hub's first read of them (WR-10: no data keeps the face, never an empty

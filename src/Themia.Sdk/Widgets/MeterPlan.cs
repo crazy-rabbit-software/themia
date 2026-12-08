@@ -22,7 +22,7 @@ public readonly record struct BatteryPicture(double Height, double CapHeight, do
 
 /// <summary>
 /// [S-6300] [S-11000] Where a meter atom's parts stand in the box it is given, on the family's blocks
-/// ([S-6717]): the items' grids (rings, graphs), the battery's picture, the signal bars and the role a
+/// ([S-6717]): the battery's picture, the signal bars and the role a
 /// pressure paints in. The sizes the atoms state are <see cref="MeterSizing"/>'s.
 /// </summary>
 public static class MeterPlan
@@ -41,44 +41,6 @@ public static class MeterPlan
 
     /// <summary>The signal bars' box: a little wider than tall, as Windows' Wi-Fi glyph.</summary>
     public const double SignalAspect = 1.25;
-
-    /// <summary>
-    /// [S-15746] A core's column (the bars): one grid cell across, its 4 bar standing in the middle from the card's top edge
-    /// to its foot (WR-4, WR-6: one fixed size; "Plot edge to edge").
-    /// </summary>
-    public const double CoreColumn = 10;
-
-    /// <summary>[S-15746] A core's ring cell (the grid): three grid cells square, the ring 4 inside it on every side.</summary>
-    public const double CoreRing = 30;
-
-    /// <summary>[S-15746] A core's graph cell: its history edge to edge with its load in Caption over its top corner.</summary>
-    public static SizeDip CoreGraph => new(60, 40);
-
-    /// <summary>
-    /// [S-15746] The cores' cells in a card <paramref name="width"/> × <paramref name="height"/> (owner, 2026-11-20: "the widget
-    /// items should actually have a fixed size ... the last item will be cutoff to some extent then"; WR-4, WR-6): each
-    /// core's cell its natural (<paramref name="cell"/>) in whole grid cells at every size of its card, touching from the
-    /// card's left and top edges, line by line ([S-15758]); every whole column the width holds and every line the height
-    /// reaches (the last cut by the foot). A core past the cells the card reaches is not drawn; a columns look
-    /// (<paramref name="column"/>) is one line the card's whole height.
-    /// </summary>
-    public static CellReach CoreCells(double width, double height, SizeDip cell, ItemGrid grid, bool column = false)
-    {
-        var reach = ItemSize.Cells(width, height, cell.Width, cell.Height, grid);
-        var tall = double.IsFinite(height) && height > 0 ? height : cell.Height;
-        if (column)
-        {
-            return reach with { Down = new RowReach(tall, 1, grid.Raster) { Room = tall } };
-        }
-
-        // [S-15758] Whole columns only, filled line by line (WR-4: "the last item will be cutoff"): no line's last core is cut
-        // by the right edge while lines go on under it; only the last line the height reaches is cut by the foot. What the
-        // width leaves past the last whole column is less than a cell.
-        var wide = double.IsFinite(width) && width > 0 ? width : cell.Width;
-        var pitch = reach.Across.Pitch;
-        var columns = Math.Max(1, (int)Math.Floor((wide + LayoutMath.Tolerance) / pitch));
-        return reach with { Across = new RowReach(pitch, columns, grid.Raster) { Room = wide } };
-    }
 
     /// <summary>[S-6262] [S-11004] The battery's picture for a body <paramref name="height"/> tall: its cap and the bolt that fits it.</summary>
     public static BatteryPicture Picture(double height)

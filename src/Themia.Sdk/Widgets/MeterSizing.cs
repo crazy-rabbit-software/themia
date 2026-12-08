@@ -18,8 +18,6 @@ public readonly record struct BatteryBody(double Height)
 /// <list type="bullet">
 /// <item>A <b>reading</b> is the item base's item (<see cref="Item"/>): one item tall, its width the item's; its other
 /// drawings (a gauge, a ring, a bar row, the battery, the signal bars) each their own sizing.</item>
-/// <item>A <b>history</b> starts headerless: the band edge to edge, 160..640 × 48..200.</item>
-/// <item><b>Items</b> (cores) start headerless and stand in the card's inset; rows of items (engines) keep the header.</item>
 /// </list>
 /// </summary>
 public static class MeterSizing
@@ -133,7 +131,7 @@ public static class MeterSizing
 
             default:
             {
-                // A look of items (the cores', the engines') states its own sizing; a reading alone on its line otherwise.
+                // A reading alone on its line.
                 var w = Widths(reading);
                 var h = top + Line + foot;
                 return WidgetSizing.Range(new(w.Min, h), new(w.Natural, h), new(w.Max, h));
@@ -222,25 +220,4 @@ public static class MeterSizing
     /// <summary>[S-11004] The signal bars' box height under the reading in a content box.</summary>
     public static double SignalIn(double width, double height)
         => Math.Clamp(Math.Floor(Math.Min(height - PartTop, width / MeterPlan.SignalAspect)), 0, SignalMax);
-
-
-    /// <summary>[S-11005] Items as columns (the cores' bars), headerless, in the card's inset.</summary>
-    public static WidgetSizing Columns { get; } = WidgetSizing.Range(new(120, 48), new(160, 64), new(640, 200)) with { Room = StretchRoom.Picture };
-
-    /// <summary>[S-11005] Items as rings (the cores' grid), headerless, in the card's inset.</summary>
-    public static WidgetSizing Tiles { get; } = WidgetSizing.Range(new(112, 112), new(144, 144), new(360, 360)) with { Room = StretchRoom.Picture };
-
-    /// <summary>[S-11005] Items as graphs (the cores' own histories), headerless, in the card's inset.</summary>
-    public static WidgetSizing Graphs { get; } = WidgetSizing.Range(new(200, 128), new(280, 200), new(640, 400)) with { Room = StretchRoom.Picture };
-
-    /// <summary>
-    /// [S-11006] [S-14810] <paramref name="rows"/> rows of items (the engines): one 28 row each at its optimal (whole grid
-    /// cells), its one fixed size, from the card's top edge; the height takes every cell from them up, the room under the
-    /// last empty, a row the card's foot reaches cut by it (<c>SpreadStack</c>).
-    /// </summary>
-    public static WidgetSizing ItemRows(int rows)
-    {
-        var h = Math.Max(1, rows) * ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
-        return WidgetSizing.Range(new(200, h), new(240, h), new(420, h));
-    }
 }

@@ -98,18 +98,4 @@ public sealed class SystemAtomsTests
         Assert.Equal(30, MeterSizing.BatteryIn(64, 400).Height);
         Assert.Equal(32, MeterSizing.SignalIn(200, 44 + 32));
     }
-
-    [Fact]
-    public void S11005_items_hold_and_S11006_rows_of_items_follow_their_count()
-    {
-        foreach (var sizing in new[] { MeterSizing.Columns, MeterSizing.Tiles, MeterSizing.Graphs, MeterSizing.ItemRows(4) })
-        {
-            Assert.Empty(sizing.Problems());
-        }
-
-        // [S-14500] Four rows at their optimal (30) edge to edge; every cell taller too, the rows stretched to fill it.
-        Assert.Equal(4 * 30, MeterSizing.ItemRows(4).Natural.Height);
-        Assert.Equal(4 * 30, MeterSizing.ItemRows(4).Min.Height);
-        Assert.Equal(137, Themia.Sdk.SizeStretch.Relax(MeterSizing.ItemRows(4)).FitHeight(137));
-    }
 }

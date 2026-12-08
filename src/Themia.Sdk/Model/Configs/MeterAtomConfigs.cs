@@ -3,13 +3,6 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-1121] A config whose face draws a history and says how much of it the chart spans.</summary>
-public interface ISpansHistory
-{
-    /// <summary>How much history the chart spans, in seconds: one of <see cref="MeterTiming.SpanChoices"/>.</summary>
-    int GraphSpanSeconds { get; set; }
-}
-
 /// <summary>
 /// [S-11001] What every reading atom of a system subject shares (CPU, memory, GPU, disk, network, ping,
 /// battery): the reading alone in one of its drawings. It draws no history (that is the history atom's,

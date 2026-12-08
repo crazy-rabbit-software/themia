@@ -18,8 +18,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-6300] The meter's styles, each the reading and one part of the Chart block's under it
-/// (<see cref="MeterLook"/>): the history, a gauge, the items as columns, rows, rings or graphs, the
-/// battery, a ring, the signal bars, or the reading as the item base's item. The reading is the same Readout on the same
+/// (<see cref="MeterLook"/>): a gauge, the items as rows, the battery, a ring, the signal bars, or the reading as the item base's item. The reading is the same Readout on the same
 /// ladder in every look; only the part changes, and what one look builds or watches is released when
 /// another is chosen ([S-6005]). Each look is one <see cref="IMeterLook"/>: it builds its part, shows a reading and the
 /// items on it, lays it in the content box and lets it go; the view holds the one it draws. Where each goes is
@@ -40,7 +39,7 @@ public sealed partial class MeterView
     /// </summary>
     private interface IMeterLook
     {
-        /// <summary>Whether it draws the kind's items (cores, engines), which the view watches for it.</summary>
+        /// <summary>Whether it draws the kind's items (the rows), which the view watches for it.</summary>
         bool WantsItems => false;
 
         /// <summary>Build its part into the view, the reading moved where it stands in it.</summary>
@@ -100,10 +99,7 @@ public sealed partial class MeterView
     {
         MeterLook.Gauge or MeterLook.Ring => new Dial(this, half: look == MeterLook.Gauge),
         MeterLook.Item or MeterLook.GraphBehind or MeterLook.GraphUnder => new ItemReading(this, MeterSizing.GraphAt(look)),
-        MeterLook.Columns => new Columns(this),
         MeterLook.Rows => new Rows(this),
-        MeterLook.Tiles => new Tiles(this),
-        MeterLook.Graphs => new Graphs(this),
         MeterLook.Battery => new Battery(this),
         MeterLook.Signal => new Signal(this),
         _ => new Bare(),
@@ -129,7 +125,7 @@ public sealed partial class MeterView
         SetRow(_reading, 0);
     }
 
-    /// <summary>[S-6300] The items of a columns, rows, rings or graphs look, from the hub; nothing for the others.</summary>
+    /// <summary>[S-6300] The items of a rows look, from the hub; nothing for the others.</summary>
     private void WatchItems()
     {
         if (!_shown.WantsItems || _detached || _frozen)
@@ -155,9 +151,8 @@ public sealed partial class MeterView
 
         if (_items?.Current is { } current)
         {
-            // [S-2506] What is read so far, and (the core graphs) every item's history with it.
+            // [S-2506] What is read so far.
             ShowItems(current, point: false);
-            (_shown as Graphs)?.Load();
         }
         else
         {
@@ -176,52 +171,18 @@ public sealed partial class MeterView
 
     /// <summary>
     /// [S-6330] Put the items on their parts, at once; a different count is a different layout.
-    /// <paramref name="point"/>: a new read, which the core graphs add to their lines.
+    /// <paramref name="point"/>: a new read.
     /// </summary>
     private void ShowItems(IReadOnlyList<MeterItem> items, bool point)
     {
         var recount = items.Count != _itemList.Count;
         _itemList = items;
         _shown.ShowItems(items, point);
-        if (_part.Atom == MeterAtom.Items)
-        {
-            ShowWaiting(items.Count > 0 && items.All(i => i.Fraction is null));
-        }
         if (recount)
         {
             Lay();
         }
     }
-
-    /// <summary>
-    /// [S-15747] Items with no reading yet (the hub's first read not in, [S-15161]): their face stands and a compact line over
-    /// its top end says why (WR-10: "keeps its face ... and says why in a compact line"), the Caption "Loading" in the
-    /// secondary role over the plot, as a graph's labels stand inside it.
-    /// </summary>
-    private void ShowWaiting(bool waiting)
-    {
-        if (waiting && _waitLine is null)
-        {
-            _waitLine = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
-            _waitLine.HorizontalAlignment = HorizontalAlignment.Left;
-            _waitLine.VerticalAlignment = VerticalAlignment.Top;
-            _waitLine.Margin = new Thickness(FamilySpace.S2, FamilySpace.S1, 0, 0);
-            _waitLine.IsHitTestVisible = false;
-            Canvas.SetZIndex(_waitLine, 1);
-            SetRowSpan(_waitLine, 8);
-            SetColumnSpan(_waitLine, 8);
-            Children.Add(_waitLine);
-        }
-
-        if (_waitLine is not null)
-        {
-            _waitLine.Text = waiting ? Str.Shell_Fetch_Loading.Text() : string.Empty;
-            _waitLine.Visibility = waiting ? Visibility.Visible : Visibility.Collapsed;
-        }
-    }
-
-    /// <summary>[S-15747] The line over waiting items, made when first needed.</summary>
-    private TextBlock? _waitLine;
 
     /// <summary>[S-11000] Place the atom's parts for the current area.</summary>
     private void Lay()
@@ -234,13 +195,12 @@ public sealed partial class MeterView
 
     /// <summary>
     /// [S-11000] An atom's face in the box it is given, the same parts at every size ([S-2438]): a
-    /// reading at 28 in its drawing, the history edge to edge, or the items in the card's inset. A
+    /// reading at 28 in its drawing. A
     /// larger card is a longer chart, a larger dial or wider rows, never more parts.
     /// </summary>
     private void LaySized()
     {
-        var atom = _part.Atom;
-        _reading.Visibility = atom == MeterAtom.Reading ? Visibility.Visible : Visibility.Collapsed;
+        _reading.Visibility = Visibility.Visible;
         _reading.Use(FamilyType.Big28);
 
         Padding = default;
@@ -249,7 +209,7 @@ public sealed partial class MeterView
         var width = Math.Max(0, _area.Width - (2 * FamilySpace.Inset));
         var height = Math.Max(0, _area.Height - FamilySpace.Inset);
         _shown.Lay(width, height);
-        Padding = new Thickness(0, atom == MeterAtom.Reading ? Centring(width, height) : 0, 0, 0);
+        Padding = new Thickness(0, Centring(width, height), 0, 0);
     }
 
     /// <summary>
@@ -288,95 +248,6 @@ public sealed partial class MeterView
     {
         SetRow(body, 1);
         Children.Add(body);
-    }
-
-    /// <summary>
-    /// [S-11005] Items alone, from the view's top, which is the card's ([S-11600]: under a header or at the inset). Rows carry
-    /// their own side inset; the cores' bars, rings and graphs stand in the card's inset on the sides and the foot.
-    /// [S-14818] Every look's items stand on the card's top edge and run to its sides and foot: the rows, and the columns', the
-    /// rings' and the graphs' cells, their padding inside them.
-    /// </summary>
-    private void ItemsAlone(FrameworkElement body)
-    {
-        if (_part.Atom == MeterAtom.Items)
-        {
-            SetRow(body, 0);
-            SetRowSpan(body, 2);
-            body.Margin = ListEdge.Margin;
-        }
-    }
-
-    /// <summary>[S-15746] A core's column: its bar from the card's top edge to its foot (the plot edge to edge).</summary>
-    private static Thickness ColumnPadding => default;
-
-    /// <summary>[S-15746] A core's ring: 4 inside its cell on every side.</summary>
-    private static Thickness RingPadding => new(FamilySpace.S1);
-
-    /// <summary>
-    /// [S-14818] Keep one part per item, each in its item's cell (<see cref="ItemMark"/>: the box the checks judge), the
-    /// part centred in it with <paramref name="padding"/> round it; the existing ones kept.
-    /// </summary>
-    private static void ResizeCells<T>(List<T> parts, int count, Panel panel, Func<T> make, Thickness padding)
-        where T : FrameworkElement
-    {
-        while (parts.Count > count)
-        {
-            panel.Children.Remove(Cell(parts[^1]));
-            parts.RemoveAt(parts.Count - 1);
-        }
-
-        while (parts.Count < count)
-        {
-            var part = make();
-            part.HorizontalAlignment = HorizontalAlignment.Center;
-            part.VerticalAlignment = part is ChartBar ? VerticalAlignment.Stretch : VerticalAlignment.Center;
-            // [S-15746] Hidden until the cells are laid: a cell the card does not reach never stands at the first column.
-            var cell = new Border { Child = part, Padding = padding, Background = Family.Brush(ColourRole.Clear), Visibility = Visibility.Collapsed };
-            ItemMark.Mark(cell);
-
-            // [S-15768] Each core is the item under the pointer (WR-13: "Hover lights exactly the item under the pointer").
-            new ItemLight(cell).Set(true);
-            parts.Add(part);
-            panel.Children.Add(cell);
-        }
-    }
-
-    /// <summary>The item cell a part stands in.</summary>
-    private static FrameworkElement Cell(FrameworkElement part) => part.Parent as FrameworkElement ?? part;
-
-    /// <summary>
-    /// [S-15746] The cores' cells at one fixed size (<see cref="MeterPlan.CoreCells"/>), row by row from the card's top left,
-    /// touching: every column the card's width reaches, the last cut by its right edge, every line its height reaches, the
-    /// last cut by its foot; a core past them is not drawn (owner, 2026-11-20: "they should just keep their size and the last
-    /// item will be cutoff to some extent then").
-    /// </summary>
-    private CellReach LayCells(Grid grid, SizeDip cell, IReadOnlyList<FrameworkElement> cells, bool column = false)
-    {
-        var lattice = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-        var reach = MeterPlan.CoreCells(_area.Width, _area.Height + FamilySpace.Inset, cell, lattice, column);
-        grid.Visibility = Visibility.Visible;
-        grid.ColumnDefinitions.Clear();
-        grid.RowDefinitions.Clear();
-        for (var c = 0; c < reach.Columns; c++)
-        {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach.Across.Height(c)) });
-        }
-
-        for (var r = 0; r < reach.Lines; r++)
-        {
-            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(reach.Down.Height(r)) });
-        }
-
-        // [S-15758] Line by line across every whole column, the last line the height reaches cut by the foot.
-        for (var i = 0; i < cells.Count; i++)
-        {
-            var shown = i < reach.Count;
-            cells[i].Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-            SetColumn(cells[i], shown ? i % reach.Columns : 0);
-            SetRow(cells[i], shown ? i / reach.Columns : 0);
-        }
-
-        return reach;
     }
 
     /// <summary>No look yet (before the first config): the reading in its row, nothing beside it.</summary>
@@ -542,51 +413,6 @@ public sealed partial class MeterView
         public void Release() => view.Children.Remove(Root);
     }
 
-    /// <summary>[S-6303] [S-1113] [S-14818] A vertical bar per item, the first core on the left in every language, each core's column an item sharing the card's width from its left edge to its right, touching, its bar standing in its middle.</summary>
-    private sealed class Columns(MeterView view) : IMeterLook
-    {
-        private readonly Grid _body = new() { FlowDirection = FlowDirection.LeftToRight };
-        private readonly List<ChartBar> _columns = [];
-
-        public bool WantsItems => true;
-
-        public void Build() => view.Body(_body);
-
-        public void ShowItems(IReadOnlyList<MeterItem> items, bool point)
-        {
-            if (items.Count != _columns.Count)
-            {
-                ResizeCells(_columns, items.Count, _body, () => new ChartBar(vertical: true), ColumnPadding);
-                LayColumns();
-            }
-
-            for (var i = 0; i < items.Count && i < _columns.Count; i++)
-            {
-                var known = items[i].Fraction is { } f && double.IsFinite(f);
-                _columns[i].Role(known ? MeterPlan.Role(items[i].Pressure, absent: false) : ColourRole.TextDisabled);
-                _columns[i].Show(items[i].Fraction ?? 0);
-            }
-        }
-
-        public void Lay(double width, double height)
-        {
-            view.ItemsAlone(_body);
-            _body.Visibility = Visibility.Visible;
-            LayColumns();
-        }
-
-        /// <summary>[S-15746] The columns at one width from the card's left edge, the last cut by its right edge.</summary>
-        private void LayColumns()
-        {
-            if (view._area.IsMeasured)
-            {
-                view.LayCells(_body, new SizeDip(MeterPlan.CoreColumn, MeterPlan.CoreColumn), [.. _columns.Select(c => Cell(c))], column: true);
-            }
-        }
-
-        public void Release() => view.Children.Remove(_body);
-    }
-
     /// <summary>
     /// [S-6304] [S-12807] [S-14810] Rows of items under the reading at their one size, the last the card's foot reaches cut by
     /// it. [S-14324] The reading's first ink stands on the content's top (WR-1: its figures, not its line's leading) and the
@@ -635,7 +461,6 @@ public sealed partial class MeterView
 
         public void Lay(double width, double height)
         {
-            view.ItemsAlone(_body);
             Stand();
             foreach (var row in _rows)
             {
@@ -654,121 +479,6 @@ public sealed partial class MeterView
             if (view._reading.Margin != margin)
             {
                 view._reading.Margin = margin;
-            }
-        }
-
-        public void Release() => view.Children.Remove(_body);
-    }
-
-    /// <summary>[S-6305] [S-14818] A ring per item, the cores' cells sharing the card from edge to edge, touching, the ring in the middle of each.</summary>
-    private sealed class Tiles(MeterView view) : IMeterLook
-    {
-        private readonly Grid _body = new() { FlowDirection = FlowDirection.LeftToRight };
-        private readonly List<ChartRing> _rings = [];
-
-        public bool WantsItems => true;
-
-        public void Build() => view.Body(_body);
-
-        public void ShowItems(IReadOnlyList<MeterItem> items, bool point)
-        {
-            if (items.Count != _rings.Count)
-            {
-                ResizeCells(_rings, items.Count, _body, () => new ChartRing(), RingPadding);
-            }
-
-            for (var i = 0; i < items.Count && i < _rings.Count; i++)
-            {
-                var known = items[i].Fraction is { } f && double.IsFinite(f);
-                _rings[i].Role(known ? MeterPlan.Role(items[i].Pressure, absent: false) : ColourRole.TextDisabled);
-                _rings[i].Show(items[i].Fraction ?? 0);
-            }
-        }
-
-        public void Lay(double width, double height)
-        {
-            view.ItemsAlone(_body);
-
-            // [S-15746] The rings at one size, each 4 inside its cell.
-            var reach = view.LayCells(_body, new SizeDip(MeterPlan.CoreRing, MeterPlan.CoreRing), [.. _rings.Select(r => Cell(r))]);
-            var side = Math.Max(0, reach.Across.Pitch - (2 * FamilySpace.S1));
-            foreach (var ring in _rings)
-            {
-                ring.Width = side;
-                ring.Height = side;
-            }
-        }
-
-        public void Release() => view.Children.Remove(_body);
-    }
-
-    /// <summary>[S-6317] [S-14818] A cell per item, each the item's own history and figure, the cells sharing the card from edge to edge.</summary>
-    private sealed class Graphs(MeterView view) : IMeterLook
-    {
-        private readonly Grid _body = new() { FlowDirection = FlowDirection.LeftToRight };
-
-        public bool WantsItems => true;
-
-        /// <summary>The cores' cells, first to last.</summary>
-        public List<GraphCell> Cells { get; } = [];
-
-        public void Build() => view.Body(_body);
-
-        public void ShowItems(IReadOnlyList<MeterItem> items, bool point)
-        {
-            if (items.Count != Cells.Count)
-            {
-                while (Cells.Count > items.Count)
-                {
-                    _body.Children.Remove(Cells[^1].Item);
-                    Cells.RemoveAt(Cells.Count - 1);
-                }
-
-                while (Cells.Count < items.Count)
-                {
-                    var cell = new GraphCell(view._band.Capacity);
-                    if (view._config is IChartLooks looks)
-                    {
-                        cell.Band.Looks(ChartLooks.Effective(looks), ChartDetail.Simple, TimeSpan.FromSeconds(1), null);
-                    }
-
-                    cell.Item.Visibility = Visibility.Collapsed;
-                    Cells.Add(cell);
-                    _body.Children.Add(cell.Item);
-                }
-
-                // New cells start from the cores' history, which already holds this read.
-                Load();
-                point = false;
-            }
-
-            for (var i = 0; i < items.Count && i < Cells.Count; i++)
-            {
-                Cells[i].Show(items[i].Fraction, point, MeterPlan.Role(items[i].Pressure, absent: false));
-            }
-        }
-
-        /// <summary>[S-6318] Every core's history as the hub keeps it, onto its cell.</summary>
-        public void Load()
-        {
-            if (view._items is not { } items)
-            {
-                return;
-            }
-
-            for (var i = 0; i < Cells.Count; i++)
-            {
-                Cells[i].Band.Load(items.History(i, Cells[i].Band.Holds), items.Added);
-            }
-        }
-
-        public void Lay(double width, double height)
-        {
-            view.ItemsAlone(_body);
-            view.LayCells(_body, MeterPlan.CoreGraph, [.. Cells.Select(c => (FrameworkElement)c.Item)]);
-            foreach (var cell in Cells)
-            {
-                cell.Overlay();
             }
         }
 
@@ -946,97 +656,6 @@ public sealed partial class MeterView
             for (var i = 0; i < _bars.Count; i++)
             {
                 _bars[i].Background = Family.Brush(i < _signal ? _role : ColourRole.Track);
-            }
-        }
-    }
-
-    /// <summary>
-    /// [S-6317] One core's graph: its load in Caption (primary) over its history, 4 under it, the history
-    /// in the load's role, stepping as the main graph does ([S-6331]).
-    /// </summary>
-    private sealed class GraphCell
-    {
-        private readonly TextBlock _figure = Family.Text(FamilyType.Caption);
-        private string _shown = string.Empty;
-
-        public GraphCell(int capacity)
-        {
-            // [S-15747] WR-15: the load stands in the box of its widest ("100%"), so a running figure never moves; [S-15760] its
-            // figures tabular and the box's end its anchor, so the % sign keeps its place whatever the digits ("9%", "31%",
-            // "100%" had each put it elsewhere).
-            Family.Figures(_figure);
-            var widest = Family.Text(FamilyType.Caption);
-            Family.Figures(widest);
-            widest.Text = Formatting.Percent(1);
-            widest.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-            _figure.Width = Math.Ceiling(widest.DesiredSize.Width);
-            _figure.HorizontalAlignment = HorizontalAlignment.Left;
-            _figure.TextAlignment = TextAlignment.Right;
-            HoldMark.Mark(_figure);
-
-            Band = new SparkBand(capacity, ChartScale.Share) { Captions = false };
-            SetRow(Band, 1);
-            Root = new Grid
-            {
-                RowSpacing = FamilySpace.S1,
-                RowDefinitions =
-                {
-                    new RowDefinition { Height = GridLength.Auto },
-                    new RowDefinition { Height = new GridLength(1, GridUnitType.Star) },
-                },
-                Children = { _figure, Band },
-            };
-
-            // [S-14818] The core's item: its cell, the graph filling it ([S-14324]: the plot edge to edge, owner 2026-11-19, "Plot
-            // edge to edge"; its figure stands inside it, over the plot).
-            Item = new Border { Child = Root, Background = Family.Brush(ColourRole.Clear) };
-            ItemMark.Mark(Item);
-
-            // [S-15768] The core under the pointer lights, not the card.
-            new ItemLight(Item).Set(true);
-        }
-
-        public Grid Root { get; }
-
-        /// <summary>[S-14818] The cell the graph stands in: the item the checks judge, its share of the card.</summary>
-        public Border Item { get; }
-
-        public SparkBand Band { get; }
-
-        /// <summary>[S-11005] The figure over the graph's top corner, the graph the whole cell: one face at every cell size.</summary>
-        public void Overlay()
-        {
-            if (Root.Children[^1] != _figure)
-            {
-                Root.Children.Remove(_figure);
-                Root.Children.Add(_figure);
-                SetRow(Band, 0);
-                SetRowSpan(Band, 2);
-                Root.RowSpacing = 0;
-                _figure.Margin = new Thickness(FamilySpace.S2, FamilySpace.S1, 0, 0);
-            }
-
-            _figure.Visibility = Visibility.Visible;
-        }
-
-        /// <summary>One read of a core: a point on its history when <paramref name="point"/>, its figure and its role.</summary>
-        public void Show(double? load, bool point, ColourRole role)
-        {
-            var known = load is { } l && double.IsFinite(l);
-            if (point && known)
-            {
-                Band.Push(load!.Value);
-            }
-
-            Band.Role(known ? role : ColourRole.TextDisabled);
-
-            // [S-6330] A whole percent, at once, as the reading.
-            var text = known ? Formatting.Percent(Math.Clamp(load!.Value, 0, 1)) : "--";
-            if (text != _shown)
-            {
-                _shown = text;
-                _figure.Text = text;
-                _figure.Foreground = Family.Brush(known ? ColourRole.TextPrimary : ColourRole.TextDisabled);
             }
         }
     }

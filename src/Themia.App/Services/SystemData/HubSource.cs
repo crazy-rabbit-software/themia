@@ -54,14 +54,6 @@ internal abstract class HubSource
     }
 
     /// <summary>
-    /// [S-2513] What the widgets of every view want, on every change of it and when the feed is
-    /// made: for a source that keeps something sized by it (the cores' history, [S-6318]).
-    /// </summary>
-    public virtual void Want(SystemInterests interests)
-    {
-    }
-
-    /// <summary>
     /// [S-437] Whether any watch holds the feed now: a widget on a view a display shows ([S-1880]) or a
     /// render, as against one only in a hidden view, which the state's want keeps read ([S-2513]).
     /// Called when the first watch joins and when the last one lets go of a feed that lives on; for a
