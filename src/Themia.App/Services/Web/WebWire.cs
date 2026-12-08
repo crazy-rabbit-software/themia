@@ -258,6 +258,10 @@ internal sealed class YahooSearchQuote
 
     [JsonPropertyName("exchDisp")]
     public string? Exchange { get; init; }
+
+    /// <summary>[S-17708] The company's logo, sent with <c>enableLogoUrl=true</c> for the few that have one.</summary>
+    [JsonPropertyName("logoUrl")]
+    public string? LogoUrl { get; init; }
 }
 
 internal sealed class YahooTradingPeriod
