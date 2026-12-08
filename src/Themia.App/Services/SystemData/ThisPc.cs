@@ -26,7 +26,6 @@ internal sealed partial class ThisPc(Ticker ticker) : SystemMachine
         SystemSource.Memory => new MemorySource(),
         SystemSource.Performance => new PerformanceSource(),
         SystemSource.Processor => new ProcessorSource(),
-        SystemSource.CpuCores => new CpuCoresSource(),
         SystemSource.Processes => new ProcessesSource(),
         SystemSource.DiskActivity => new DiskActivitySource(ticker),
         SystemSource.LocalAddresses => new LocalAddressesSource(),

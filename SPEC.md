@@ -7325,26 +7325,16 @@ Countdown C-61 keep-open (above).
 - [S-1140], [S-6311], [S-6312], [S-6313], [S-6317]: moved with the CPU widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Cpu/`).
 - **[S-1143]** Uptime wording (`CpuRules.Uptime`, used by the power tile), two largest units:
   `3d 4h`, `2h 5m`, `7m`.
-- **[S-6310]** The core styles read each logical processor from the hub's `CpuCores` source
-  (`\Processor Information(*)\% Processor Time`, the measure the total uses, so cores and number
-  agree; `CpuCoreRules.Loads`: processor order by group then number, the totals left out, a reading
-  that is not a number unknown). One PDH query, read once per tick for every such widget, opened
-  only while a widget in some view has a core style (`SystemInterests`, [S-2513]) and closed with
-  the feed. No counter: the core styles show the reading alone.
+- **[S-6310]** *(Retired with the CPU cores widget, [S-17470]: the hub reads no per-processor counter, no `CpuCores`
+  source, no `CpuCoreRules`.)*
 - **[S-6314]** **Gauge** (CPU, memory, GPU): the reading inside the shared gauge ([S-6302]).
-- **[S-6318]** The per-core history is the hub's, not the view's: the `CpuCores` source keeps one
-  ring for every core together (`CoreHistory`, a `float` per core per second, an unknown load a gap),
-  filled by the same once-a-tick read the other core styles share ([S-2501]), so a meter built again
-  draws every core's history at once ([S-2504]). Unlike a charted series it is not an hour by
-  default: it holds the longest Core graphs span any view shows (`SystemInterests.CoreHistorySeconds`,
-  [S-2513]) plus the slide's lead on a 24-DIP tile (`CoreHistory.CapacityFor`), and nothing while no
-  widget shows the style. Cost: a minute on 16 cores is about 4 KB, an hour on 32 cores about 470 KB.
-  A read with another number of processors starts it again; a shorter span keeps the newest.
+- **[S-6318]** *(Retired with the CPU cores widget, [S-17470]: no per-core history, `CoreHistory` and
+  `SystemInterests.CoreHistorySeconds` are gone.)*
 - **[S-6319]** A core's graph: its history (the main graph's band, stepping as it does, [S-6331]) in its
   load's role, under its load in Caption (primary) 4 above it where the cell is at least 36 tall; the
   cells 8 apart in the grid whose cells come closest to half again as wide as tall, at least 32 wide and
   16 tall, else none (`MeterPlan.Graphs`). Room at L and XL is larger cells, never a larger figure.
-- The original's per-core grid is the Core grid style ([S-6313]).
+- The original's per-core grid went with the CPU cores widget ([S-17470]).
 
 ## Displays (WP2)
 
