@@ -76,7 +76,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     private readonly Grid _ground = new();
     private readonly Image _wallpaper = new() { Stretch = Stretch.Fill, IsHitTestVisible = false };
     private readonly Border _sheet = new() { IsHitTestVisible = false };
-    private readonly SnapGridOverlay _grid = new() { IsHitTestVisible = false };
+    private readonly SnapGridOverlay _grid = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private readonly Canvas _cardLayer = new() { IsHitTestVisible = false };
     private readonly EditMarkerLayer _marks = new();
     private readonly Canvas _markPlates = new() { IsHitTestVisible = false };
@@ -696,8 +696,8 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
         _unplacedRoom.Visibility = Visibility.Visible;
         _input.Visibility = Visibility.Collapsed;
-        // [S-17227] The well's own grid stays, as on every other tab: the page draws none of its own here.
-        _grid.Visibility = Visibility.Visible;
+        // [S-17227] [S-17600] No grid here, as on every other tab: the well draws none, and the page none of its own.
+        _grid.Visibility = Visibility.Collapsed;
         _scrollBar.Visibility = Visibility.Collapsed;
         _scrollBarX.Visibility = Visibility.Collapsed;
         foreach (PageTabButton tab in _tabs.Children)
@@ -727,8 +727,15 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _unplaced = null;
         page.Dispose();
         _input.Visibility = Visibility.Visible;
-        _grid.Visibility = Visibility.Visible;
+        SyncGrid();
     }
+
+    /// <summary>
+    /// [S-17600] The well shows no grid (owner, 2026-12-08: "for the gallery preview you should not actually show the desktop
+    /// grid inside the gallery preview"): the cards stand on the wallpaper alone. The layout editor (Debug) shows it while it
+    /// is on, to place by.
+    /// </summary>
+    private void SyncGrid(bool well = true) => _grid.Visibility = well && _editOn ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>[S-13706] [S-16727] The state or the desktop's listing changed: the tab's count, and its page when shown, follow.</summary>
     internal void SyncUnplaced()

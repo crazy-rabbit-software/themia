@@ -132,6 +132,7 @@ internal sealed partial class WidgetGalleryView
     internal void ToggleEditing()
     {
         _editOn = !_editOn;
+        SyncGrid();
         if (_editOn)
         {
             EndReviewing();
