@@ -79,6 +79,27 @@ public sealed class AddFooterRow
     /// <summary>The row's block: its ring says where the keys are while the box is open.</summary>
     public RowBlock Row => _row;
 
+    /// <summary>
+    /// [S-17332] The lead column as wide as the rows' over it (a Regular row's 36): the + stays 16, centred in it, so it stands
+    /// on the rows' leads and its words start where their titles do.
+    /// </summary>
+    public void LeadSide(double side)
+    {
+        if (_row.LeadWidth == side)
+        {
+            return;
+        }
+
+        _row.LeadWidth = side;
+        if (_row.LeadElement is FrameworkElement glyph)
+        {
+            glyph.Width = FamilyShape.Icon;
+            glyph.Height = FamilyShape.Icon;
+            glyph.HorizontalAlignment = HorizontalAlignment.Center;
+            glyph.VerticalAlignment = VerticalAlignment.Center;
+        }
+    }
+
     /// <summary>Apply the pass: shown (or kept while it holds an editor).</summary>
     public void Fit(bool show) => Element.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 
