@@ -116,10 +116,10 @@ public static class ReadyMadeGroups
     /// </summary>
     public static ReadyMadeGroup WeatherStation { get; } = Headed(new("weatherStation", Str.Groups_Recipe_WeatherStation, Str.Groups_Recipe_WeatherStationAbout, Glyphs.Weather, AddFolderId.Weather,
     [
-        new("weatherNow", new(0, 0, 300, 76)),
-        .. Metrics(76, 300, "weatherHighLow", "weatherWind"),
-        new("weatherForecast", new(0, 76 + (2 * Row), 300, 150)),
-        new("rainNextHour", new(0, 226 + (2 * Row), 300, 148)),
+        new("weatherNow", new(0, 0, 300, 60)),
+        .. Metrics(60, 300, "weatherHighLow", "weatherWind"),
+        new("weatherForecast", new(0, 60 + (2 * Row), 300, 150)),
+        new("rainNextHour", new(0, 210 + (2 * Row), 300, 148)),
     ]) { Starter = 3 }, Str.Groups_Recipe_Weather);
 
     /// <summary>
@@ -243,8 +243,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11172] [S-13900] Weather: the reading over its facts, the old weather card as atoms (a widget a fact).</summary>
     public static ReadyMadeGroup Weather { get; } = Headed(new("weather", Str.Groups_Recipe_Weather, Str.Groups_Recipe_WeatherAbout, Glyphs.Weather, AddFolderId.Weather,
     [
-        new("weatherNow", new(0, 0, 240, 76)),
-        .. Metrics(76, 240, "weatherHighLow", "weatherFeelsLike", "weatherHumidity", "weatherWind"),
+        new("weatherNow", new(0, 0, 240, 60)),
+        .. Metrics(60, 240, "weatherHighLow", "weatherFeelsLike", "weatherHumidity", "weatherWind"),
     ]));
 
     /// <summary>
@@ -267,8 +267,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11172] [S-14607] Moon: how much of the moon is lit, its rise, set and next full moon, a single metric each.</summary>
     public static ReadyMadeGroup Moon { get; } = Headed(new("moon", Str.Groups_Recipe_Moon, Str.Groups_Recipe_MoonAbout, Glyphs.Moon, AddFolderId.Weather,
     [
-        new("moon", new(0, 0, 240, 76)),
-        .. Metrics(76, 240, "moonrise", "moonset", "nextFullMoon"),
+        new("moon", new(0, 0, 280, 80)),
+        .. Metrics(80, 280, "moonrise", "moonset", "nextFullMoon"),
     ]));
 
     /// <summary>
@@ -277,8 +277,8 @@ public static class ReadyMadeGroups
     /// </summary>
     public static ReadyMadeGroup AirQuality { get; } = Headed(new("airQuality", Str.Groups_Recipe_AirQuality, Str.Groups_Recipe_AirQualityAbout, Glyphs.EnergySaver, AddFolderId.Weather,
     [
-        new("airQuality", new(0, 0, 240, 76)),
-        .. Metrics(76, 240, "airUv", "airPm25", "airPm10", "airOzone", "airPollen"),
+        new("airQuality", new(0, 0, 280, 80)),
+        .. Metrics(80, 280, "airUv", "airPm25", "airPm10", "airOzone", "airPollen"),
     ]));
 
     /// <summary>
@@ -295,15 +295,15 @@ public static class ReadyMadeGroups
     /// <summary>[S-11172] Exchange rates: a currency pair's rate today and its last 90 days.</summary>
     public static ReadyMadeGroup ExchangeRates { get; } = Headed(new("exchangeRates", Str.Groups_Recipe_ExchangeRates, Str.Groups_Recipe_ExchangeRatesAbout, Glyphs.Stocks, AddFolderId.Markets,
     [
-        new("exchangeRate", new(0, 0, 280, 76)),
-        new("exchangeHistory", new(0, 76, 280, 96)),
+        new("exchangeRate", new(0, 0, 280, 60)),
+        new("exchangeHistory", new(0, 60, 280, 96)),
     ]));
 
     /// <summary>[S-11172] Stocks: a stock's or a coin's price and its chart.</summary>
     public static ReadyMadeGroup Stocks { get; } = Headed(new("stocks", Str.Groups_Recipe_Stocks, Str.Groups_Recipe_StocksAbout, Glyphs.Stocks, AddFolderId.Markets,
     [
-        new("stock", new(0, 0, 280, 76)),
-        new("stockHistory", new(0, 76, 280, 108)),
+        new("stock", new(0, 0, 300, 60)),
+        new("stockHistory", new(0, 60, 300, 108)),
     ]));
 
     /// <summary>[S-11340] [S-16512] Now playing: the one widget in its side cover, every element shown, under its header.</summary>
