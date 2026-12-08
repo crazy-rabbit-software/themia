@@ -11,8 +11,8 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemList, IStyled, IListDensity
 {
-    /// <summary>[S-11404] A new notification list's rows.</summary>
-    public const int DefaultRows = 4;
+    /// <summary>[S-11404] A new notification list's rows: the dense lists' five (WR-19).</summary>
+    public const int DefaultRows = 5;
 
     /// <summary>[S-11404] How many notifications a new card stands; more scroll inside them.</summary>
     public int Rows { get; set; } = DefaultRows;

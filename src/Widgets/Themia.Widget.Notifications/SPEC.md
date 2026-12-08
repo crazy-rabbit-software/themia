@@ -21,7 +21,7 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|many|empty|deni
   an item (`NotificationsSpec.Item`): its sender's icon the lead ([S-2271]), its title (else its app's name), its body on one
   line under it (its own breaks read as spaces), when it came at its end (the kit's compact age), its app's name the note
   (left out by default); every arrangement of the base (List, Row list, Column list, Grid, Table), its gap and Rows (a new
-  card four), its parts in order. Newest first, or **Grouped by app** ([S-4402]). Its page: Grouped by app, then the item
+  card five, the dense lists' one natural, WR-19), its parts in order. Newest first, or **Grouped by app** ([S-4402]). Its page: Grouped by app, then the item
   base's lines ([S-16950]..[S-16952]). It takes part in no view link (no app headings any more; [S-11930]). Tests
   `NotificationsTests`.
 - **[S-11404]** *(Retired by [S-16970]: rows of one or two lines and the app headings with their "See more" folds are the

@@ -21,7 +21,7 @@ actions), `RecentFilesView.cs` (a kit list, [S-7074]: the binding over Recent It
   Nothing opened, or the folder unread, is the kit's state row ([S-7076]). Its time is the kit's compact age ("2h",
   "3d").
 - **[S-11200]** Converted to the sizing ([S-2438]) on the kit's rows contract (`IKitRows`,
-  `KitSizing`, [S-2440]), though its view is its own: **Rows** (1..20, default 6) and **Density** ([S-17330]: Regular, the
+  `KitSizing`, [S-2440]), though its view is its own: **Rows** (1..20, default 5, the dense lists' one natural, WR-19) and **Density** ([S-17330]: Regular, the
   default, or Compact) are its menu's two lines (`KitMenuLines.Rows`); its height follows them (its rows at their optimal,
   60 or 30, no add footer), 220..520 wide, a new one 300 × 360; Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]). The icon and the time are always shown; more files scroll inside the rows.
   No ladder is left: nothing appears or disappears with its size.
