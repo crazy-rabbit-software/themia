@@ -94,6 +94,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   and one item height for every single item, one width and one row height for every list of a density.
 - **WR-20 Nothing is drawn over text.** 2026-12-08: "calendar dots intersect the text, this should not be". A mark (an
   event dot, a badge, a bar) has its own room; it never touches or covers a number or a word.
+- **WR-21 An item's value stands at one place; its unit elsewhere.** 2026-12-08: "the base of the disk widget should try to
+  display the value of the metric on the same position all the time so that they nicely right align. for this you have to
+  move the unit to somewhere else." The number at an item's end is right-aligned at the same place in every item, whatever
+  its unit; a unit never stands after the number where it would push it.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
@@ -197,6 +201,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **Calendars by timespan; no week planner.** 2026-12-08: "the calendar should also have a style where it shows the events
   for every day"; "there should be different calendar widgets for the different timespans, one should be for the day, week,
   month, and also for the year."; "the week planner should be removed".
+- **System: no cores or engines widget; adapters as the device list.** 2026-12-08: "cpu cores view and gpu engines should
+  also go away."; "network adaptors should have the same design as the usb sticks for example."
 - **Now playing's transport stands right-aligned.** 2026-11-23: "for the now playing widget move the action buttons on
   the right side of the text and right align them". The previous, play/pause and next buttons stand at the right inset,
   beside the texts or alone; the room at their left when they stand alone is not a WR-3 failure.
