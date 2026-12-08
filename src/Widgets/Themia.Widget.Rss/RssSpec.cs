@@ -45,7 +45,7 @@ public static class RssSpec
             entry.Title,
             Subtitle: host.Length > 0 ? host : null,
             Preview: entry.Summary.Length > 0 ? entry.Summary : null,
-            Lead: link is not null ? KitLead.Site(link) : KitLead.None,
+            Lead: link is not null ? KitLead.Site(link) : new KitLead(KitLeadKind.Icon, nameof(KitIcon.Feed)),
             When: entry.Published is { } published ? KitWhen.Instant(published) : null,
             Link: link);
     }
