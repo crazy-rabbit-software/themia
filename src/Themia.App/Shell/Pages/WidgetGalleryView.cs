@@ -696,7 +696,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
         _unplacedRoom.Visibility = Visibility.Visible;
         _input.Visibility = Visibility.Collapsed;
-        // [S-17227] [S-17600] No grid here, as on every other tab: the well draws none, and the page none of its own.
+        // [S-17227] [S-17650] No grid here, as on every other tab: the well draws none, and the page none of its own.
         _grid.Visibility = Visibility.Collapsed;
         _scrollBar.Visibility = Visibility.Collapsed;
         _scrollBarX.Visibility = Visibility.Collapsed;
@@ -731,7 +731,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     }
 
     /// <summary>
-    /// [S-17600] The well shows no grid (owner, 2026-12-08: "for the gallery preview you should not actually show the desktop
+    /// [S-17650] The well shows no grid (owner, 2026-12-08: "for the gallery preview you should not actually show the desktop
     /// grid inside the gallery preview"): the cards stand on the wallpaper alone. The layout editor (Debug) shows it while it
     /// is on, to place by.
     /// </summary>
