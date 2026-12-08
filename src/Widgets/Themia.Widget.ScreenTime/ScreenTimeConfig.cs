@@ -112,7 +112,7 @@ public sealed class ScreenTimeConfig : WidgetConfig, IStyled, IShownSettings<Scr
     [JsonIgnore]
     public KitShow Shows => KitShow.Lead | KitShow.Subtitle | KitShow.When;
 
-    /// <summary>[S-16340] [S-17410] The list's rows and lines are the apps' face's alone; the period is every face's.</summary>
+    /// <summary>[S-17691] [S-17410] The list's rows and lines are the apps' face's alone; the period is every face's.</summary>
     public bool Offers(string key) => key is not ("listRows" or "listLines") || DrawsApps;
 
     /// <summary>[S-6573] Only the apps' list paints items (its rows); the other faces draw none.</summary>

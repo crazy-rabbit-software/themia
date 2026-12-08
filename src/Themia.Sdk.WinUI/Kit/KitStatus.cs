@@ -27,8 +27,6 @@ public sealed partial class KitStatus : StackPanel
     private readonly FontIcon _problem;
     private readonly ProgressRing _ring;
 
-    /// <summary>[S-16327] The compact line saying why, before the glyph, where a face has no data to show (none: collapsed).</summary>
-    private readonly TextBlock _why = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
     private bool _offersAccounts;
 
     public KitStatus(IWidgetHost host)
@@ -49,10 +47,6 @@ public sealed partial class KitStatus : StackPanel
         _problem.Tapped += OnProblemTapped;
         _ring = ToolLine.Busy();
         _ring.IsActive = false;
-        _why.TextWrapping = TextWrapping.NoWrap;
-        _why.VerticalAlignment = VerticalAlignment.Center;
-        _why.Visibility = Visibility.Collapsed;
-        Children.Add(_why);
         Children.Add(_problem);
         Children.Add(_ring);
         Show([], busy: false);
@@ -180,23 +174,6 @@ public sealed partial class KitStatus : StackPanel
                 return;
             }
         }
-    }
-
-    /// <summary>
-    /// [S-16327] Say why in a compact line before the glyph (a face that has nothing to show: "Offline"), whole where it fits
-    /// in <paramref name="most"/>, else not at all (the glyph alone, its tooltip saying every problem); null or empty: no
-    /// line. Its room is the status's, as the glyph's is.
-    /// </summary>
-    public void Say(string? why, double most)
-    {
-        _why.Text = why ?? string.Empty;
-        _why.MaxWidth = double.PositiveInfinity;
-        _why.Visibility = Visibility.Visible;
-        _why.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-
-        // Whole or not at all: a cut word says less than the glyph's tooltip, which always holds every problem.
-        _why.Visibility = string.IsNullOrEmpty(why) || !(_why.DesiredSize.Width <= most) ? Visibility.Collapsed : Visibility.Visible;
-        LeaveRoom();
     }
 
     /// <summary>Nothing to say: the glyph hidden, the ring stopped.</summary>
