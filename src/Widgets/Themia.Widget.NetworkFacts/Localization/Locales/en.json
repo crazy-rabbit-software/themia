@@ -9,11 +9,7 @@
     "networkFacts.networkLinkSpeed.label",
     "networkFacts.networkLinkSpeed.desc",
     "networkFacts.networkPublicAddress.label",
-    "networkFacts.networkPublicAddress.desc",
-    "networkFacts.networkDownload.label",
-    "networkFacts.networkDownload.desc",
-    "networkFacts.networkUpload.label",
-    "networkFacts.networkUpload.desc"
+    "networkFacts.networkPublicAddress.desc"
   ],
   "details.settings.network.public.desc": "Asks api.ipify.org, at most every {minutes} minutes",
   "networkFacts.networkLocalAddress.label": "Local address",
@@ -25,9 +21,5 @@
   "networkFacts.networkLinkSpeed.label": "Link speed",
   "networkFacts.networkLinkSpeed.desc": "How fast the connection is linked",
   "networkFacts.networkPublicAddress.label": "Public address",
-  "networkFacts.networkPublicAddress.desc": "This connection's address on the internet",
-  "networkFacts.networkDownload.label": "Download speed",
-  "networkFacts.networkDownload.desc": "How fast data comes in now",
-  "networkFacts.networkUpload.label": "Upload speed",
-  "networkFacts.networkUpload.desc": "How fast data goes out now"
+  "networkFacts.networkPublicAddress.desc": "This connection's address on the internet"
 }

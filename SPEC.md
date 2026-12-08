@@ -8106,7 +8106,7 @@ Topics:
 | `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `screenTime`, `weatherForecast` |
 | `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | none |
 | `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
-| `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `ping`, `stock` |
+| `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `networkDownload`, `networkUpload`, `ping`, `stock` |
 | `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
@@ -8431,9 +8431,10 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   Ping its host), its value at the end, its number over its unit ([S-17600]), and where the reading is a share (CPU, GPU,
   memory: `MeterPart.Shares`) its bar standing at the item's side ([S-17180]) in the reading's role; a rate or a latency has no
   bar. No reading yet or none: "--", the empty track where it has a bar, and why in the detail's place (WR-10). The
-  **network** draws two items of one list, Download over Upload, each led by its arrow, its detail what it has moved since
-  Themia started ("6.9 GB received", "638 MB sent"; of the chosen adapter where there is one), their ends one width. The
-  face has the item's fixed sizes and never scales: one item tall (the network two, 120, `KeepsHeight`), from its least
+  **network** is one item as the disk is, download and upload apart in its detail ("↓ 4.2 MB/s · ↑ 310 KB/s"), both together
+  its value; download and upload are widgets of their own (the Network widget's SPEC, [S-1193], [S-1194]; until 2026-12-08 it
+  drew two items, Download over Upload). The
+  face has the item's fixed sizes and never scales: one item tall (60, `KeepsHeight`), from its least
   (its glyph, the start of its texts and its widest value block in the insets, at least 220: `MeterSizing.Item`, over
   `ItemLayout.Face`) to no practical most, a new one 300; more width is room between the texts and the value. The card lights
   as the one item and a click opens what the kind opens ([S-15745]); a moment pointed at on a chart of its subject stands
@@ -8474,11 +8475,11 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-11090]** **The groups of the old cards** (`ReadyMadeGroups`, home: the subject's family): each
   old card is a group of its atoms, touching, the first with the header, the others headerless, about
   as wide as the old card and tighter, each history its metric drawing Line ([S-14713], 64 tall, 200 wide at least: a
-  metric's least width; a reading the item's 60, the network's two items 120, [S-17190]): **CPU** (`cpu` over `cpuLoad`, 240
+  metric's least width; a reading the item's 60, [S-17190]): **CPU** (`cpu` over `cpuLoad`, 240
   wide), **CPU details** (`cpu` 240 × 60 over its four metrics, [S-14607]),
   **Memory** (`memory` over `memoryInUse`, 240 wide), **Memory details** (`memory` over its four metrics, 260 wide),
   **GPU** (`gpu` over `gpuLoad`, 240 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
-  **Disk** (`disk` over `driveActivity`, 300 wide), **Network** (`network` over `networkDownload`, 344 wide),
+  **Disk** (`disk` over `driveActivity`, 300 wide), **Network** (`network` over the Download widget in Graph below, `networkDownload`, [S-1194], 344 wide),
   **Network details** (`network` over its four metrics over `networkAdapters` of two device items, 344 wide),
   **Ping** (`ping` over `pingAverage`, 260 wide), **Ping details** (`ping` over its four metrics), **Battery**
   (`battery` over `batteryCharge`, 200 wide), **Battery details** (`battery` over its four metrics), **Drive**
@@ -11303,7 +11304,8 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   pollutant it drew (PM2.5, PM10, ozone) or the air quality index (`airIndex`, also for NO₂, which has no metric);
   `cpuHistory` the CPU load (`cpuLoad`), `memoryHistory` memory in use, `gpuHistory` the GPU load, `diskHistory` the
   drive's activity (`driveActivity`, its drive; every drive together is the system drive's), `networkHistory` the
-  download, `batteryHistory` the battery's charge (`batteryCharge`), `pingHistory` the ping's average. A placed one is
+  download (removed 2026-12-08 with the download's metric: `networkDownload` is the Download widget now, [S-1194], and takes
+  no history's place), `batteryHistory` the battery's charge (`batteryCharge`), `pingHistory` the ping's average. A placed one is
   replaced in place on load (owner, 2026-11-20, of the facts cards: "Replace in place"; `KindMerges`, the load's one kind-replacement pass, before the typed
   read): the metric its config names (`MergeFrom.When`: the air graph's measure) or the one that takes the rest, the same
   id, spot, look and settings (the place, the drive, the adapter, the host, its chart look), its trend Line, its window or
@@ -15511,7 +15513,7 @@ view (current bluetooth))". The device items below became the item base; their r
   "Plot edge to edge"). The face is `ItemGraphFace` (the one `ItemList` and an `ItemGraphView` per graph); nothing of the
   items moves, grows or goes for the graph (WR-18). Tests `ItemGraphTests.S17601_`.
 - **[S-17602]** **A graph's sizes**: behind, the items' own sizing (`ItemGraphs.Sizing`); under, the item rows and a plot of
-  30 at the least (three grid cells), 60 at a new card's (one item: a reading's card 120, the network's 180) and 180 at the
+  30 at the least (three grid cells), 60 at a new card's (one item: a reading's card 120) and 180 at the
   most stated, the widths the items' own, the height a chart's to grow (`StretchRoom.Picture`); a taller card makes the plot
   taller, nothing else. Tests `ItemGraphTests.S17602_`.
 - **[S-17603]** **The readings' graph styles**: CPU, GPU, Memory, Disk, Ping and Network offer Value (the item alone, the
@@ -15520,8 +15522,8 @@ view (current bluetooth))". The device items below became the item base; their r
   graph is the history the hub already keeps for the meter's series over its span (60 points), on the meter's own scale
   ([S-1124]: a share 0..100 %, a rate against the span's peak from its floor, doubled for the disk; the network now states
   its rate scale, `ChartScale.Peak(NetworkChartFloor)`), in the reading's role (Caution, Critical; disabled and the stand-in
-  line for a thing not on this PC). The network's two items each have their own history behind them (download, upload);
-  under them one plot holds both, the upload tertiary. Tests `ReadingGraphStylesTests.S17603_`.
+  line for a thing not on this PC). The network's graph is download and upload together, the Download and Upload widgets'
+  each its own ([S-1195]). Tests `ReadingGraphStylesTests.S17603_`.
 - **[S-17720]** **A graph's type** (owner, 2026-12-08: "there should also be different graph types for the graph versions of
   the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings, the
   Stocks widget) draws its graph as the filled **Area** (the default, the graph until now), the **Line** alone, **Bars** (a

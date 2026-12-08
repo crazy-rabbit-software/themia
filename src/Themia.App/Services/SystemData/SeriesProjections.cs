@@ -30,7 +30,7 @@ internal static class SeriesProjections
         => MeterSample.Of(DiskRules.Reading(Strings.Current, snapshot.Activity?.Rates, instance), DiskRules.Scale);
 
     /// <summary>
-    /// [S-1190] [S-1191] Download (filled) and upload; [S-14963] the instance is an adapter's id (empty: every counted
+    /// [S-1190] [S-1195] Download (filled) and upload; [S-14963] the instance is an adapter's id (empty: every counted
     /// adapter together), a chosen adapter that is not there "--" with the reason, never another's traffic.
     /// </summary>
     public static MeterSample Network(ThroughputSample? snapshot, string instance)

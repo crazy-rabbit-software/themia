@@ -26,7 +26,7 @@ public sealed class NetworkAdapterTests
     private const string Cable = "{11111111-2222-3333-4444-555555555555}";
     private const string Gone = "{99999999-8888-7777-6666-555555555555}";
 
-    /// <summary>[S-14960] The kinds that read one adapter's figures: every network fact but the public address, the reading (the download's graph stands in for the removed history).</summary>
+    /// <summary>[S-14960] The kinds that read one adapter's figures: every network fact but the public address, and the three readings (Network, Download, Upload, [S-1194]).</summary>
     private static readonly string[] Holders = ["network", "networkDownload", "networkLinkSpeed", "networkLocalAddress", "networkReceived", "networkSent", "networkUpload"];
 
     /// <summary>Wi-Fi busy, the cable quiet: each with its own rates, totals, address and link.</summary>
@@ -130,12 +130,12 @@ public sealed class NetworkAdapterTests
     [Fact]
     public void S14963_the_hub_reads_the_chosen_adapter_as_its_series_of_the_one_throughput_feed()
     {
-        // The meter, its history and a rate's line ask the one Network feed for the adapter's own series.
+        // The readings (and their graphs) ask the one Network feed for the adapter's own series.
         var meter = SystemInterests.For(new NetworkConfig { Adapter = Cable }, @"C:\");
         Assert.Equal([FeedKey.Create(SystemSource.Network)], meter.Feeds);
         Assert.Equal(new SeriesInterest(FeedKey.Create(SystemSource.Network), Cable), Assert.Single(meter.Series));
-        Assert.Equal(Cable, Assert.Single(SystemInterests.For(new NetworkDownloadConfig { Adapter = Cable, Trend = MetricTrend.Line }, @"C:\").Series).Instance);
-        Assert.Equal(Cable, Assert.Single(SystemInterests.For(new NetworkUploadConfig { Adapter = Cable, Trend = MetricTrend.Line }, @"C:\").Series).Instance);
+        Assert.Equal(Cable, Assert.Single(SystemInterests.For(new NetworkDownloadConfig { Adapter = Cable }, @"C:\").Series).Instance);
+        Assert.Equal(Cable, Assert.Single(SystemInterests.For(new NetworkUploadConfig { Adapter = Cable }, @"C:\").Series).Instance);
         Assert.Equal(string.Empty, Assert.Single(SystemInterests.For(new NetworkConfig(), @"C:\").Series).Instance); // Automatic: every adapter
 
         // The series of that instance reads that adapter: its download the value, its upload the second.

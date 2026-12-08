@@ -151,9 +151,9 @@ internal sealed partial class AppearancePreview : Grid, IPagePreview
                 var rect = new FracRect((left + box.X) / (double)cols, (top + box.Y) / (double)rows, box.Width / (double)cols, box.Height / (double)rows);
                 var cell = GridGeometry.PaintedCell(rect, _metrics, 1);
                 var model = WidgetInstance.Create(tile.Id, rect);
-                if (tile.Graph && model.Config is IMetricTrend trend)
+                if (tile.Graph && WidgetStyles.Find(tile.Id, "graphBehind") is { } behind)
                 {
-                    trend.Trend = MetricTrend.Line;
+                    WidgetStyles.Set(model.Config, behind.Value);
                 }
 
                 var card = new WidgetCard(host, model) { Width = cell.Width, Height = cell.Height };

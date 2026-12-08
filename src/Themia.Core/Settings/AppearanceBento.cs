@@ -12,7 +12,7 @@ public sealed record BentoTile(string Kind, int Column, int Row, int Columns, in
     /// <summary>The kind as an id.</summary>
     public WidgetId Id => new(Kind);
 
-    /// <summary>[S-14713] A single metric drawn with its graph (its trend Line): the network graph is the download's metric.</summary>
+    /// <summary>[S-17603] A reading drawn with its graph behind its item (its Graph behind style): the Download widget's ([S-1194]).</summary>
     public bool Graph { get; init; }
 }
 

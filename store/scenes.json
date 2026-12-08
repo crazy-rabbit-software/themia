@@ -302,7 +302,7 @@
             70
           ],
           "config": {
-            "trend": "Line"
+            "style": "graphBehind"
           }
         },
         {

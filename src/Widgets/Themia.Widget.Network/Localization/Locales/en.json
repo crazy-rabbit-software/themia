@@ -1,10 +1,20 @@
 {
   "$englishOnly": [
     "styles.network.received",
-    "styles.network.sent"
+    "styles.network.sent",
+    "styles.network.downUp",
+    "widgetsA.catalog.networkDownload.label",
+    "widgetsA.catalog.networkDownload.description",
+    "widgetsA.catalog.networkUpload.label",
+    "widgetsA.catalog.networkUpload.description"
   ],
   "widgetsA.catalog.network.description": "Bytes per second across the active adapters",
   "widgetsA.catalog.network.label": "Network",
+  "widgetsA.catalog.networkDownload.label": "Download speed",
+  "widgetsA.catalog.networkDownload.description": "How fast data comes in now",
+  "widgetsA.catalog.networkUpload.label": "Upload speed",
+  "widgetsA.catalog.networkUpload.description": "How fast data goes out now",
   "styles.network.received": "{size} received",
-  "styles.network.sent": "{size} sent"
+  "styles.network.sent": "{size} sent",
+  "styles.network.downUp": "↓ {down} · ↑ {up}"
 }

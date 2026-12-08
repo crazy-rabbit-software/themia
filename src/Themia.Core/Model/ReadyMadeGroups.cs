@@ -82,8 +82,8 @@ public static class ReadyMadeGroups
 
     /// <summary>
     /// [S-2474] [S-11090] [S-14713] This PC: the four readings in one column of one width, each over its graph, the metric
-    /// it is with its graph shown (owner, 2026-11-15: "the this pc group should be one column not multiple"); the width is
-    /// network's, its download and upload two items ([S-17190]).
+    /// it is with its graph shown (owner, 2026-11-15: "the this pc group should be one column not multiple"); the network's
+    /// graph is the Download widget's, its history under its item ([S-1194]).
     /// </summary>
     public static ReadyMadeGroup ThisPc { get; } = Headed(new("thisPc", Str.Groups_Recipe_ThisPc, Str.Groups_Recipe_ThisPcAbout, Glyphs.Display, AddFolderId.System,
     [
@@ -95,8 +95,8 @@ public static class ReadyMadeGroups
         // group's page reads one Chart span, not "Mixed" ([S-11751]).
         new("disk", new(0, 248, 344, 60)),
         new("driveActivity", new(0, 308, 344, 64), Config: """{ "trend": "Line", "span": 60 }"""),
-        new("network", new(0, 372, 344, 120)),
-        new("networkDownload", new(0, 492, 344, 64), Config: Graph),
+        new("network", new(0, 372, 344, 60)),
+        new("networkDownload", new(0, 432, 344, 120), Config: GraphBelow),
     ]) { Starter = 2 });
 
     /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next meeting and the tasks under them.</summary>
@@ -183,19 +183,19 @@ public static class ReadyMadeGroups
         new("driveActivity", new(0, 60, 300, 64), Config: Graph),
     ]));
 
-    /// <summary>[S-11090] [S-14713] Network: download over upload (two items, [S-17190]), over the download's graph (its metric with its graph shown).</summary>
+    /// <summary>[S-11090] Network: download and upload together (one item, [S-1193]), over the download's own graph ([S-1194]).</summary>
     public static ReadyMadeGroup Network { get; } = Headed(new("network", Str.Groups_Recipe_Network, Str.Groups_Recipe_NetworkAbout, Glyphs.Network, AddFolderId.System,
     [
-        new("network", new(0, 0, 344, 120)),
-        new("networkDownload", new(0, 120, 344, 64), Config: Graph),
+        new("network", new(0, 0, 344, 60)),
+        new("networkDownload", new(0, 60, 344, 120), Config: GraphBelow),
     ]));
 
     /// <summary>[S-11090] Network details: the reading over the connection's facts and its adapters.</summary>
     public static ReadyMadeGroup NetworkDetails { get; } = Headed(new("networkDetails", Str.Groups_Recipe_NetworkDetails, Str.Groups_Recipe_NetworkDetailsAbout, Glyphs.Network, AddFolderId.System,
     [
-        new("network", new(0, 0, 344, 120)),
-        .. Metrics(120, 344, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),
-        new("networkAdapters", new(0, 120 + (4 * Row), 344, 120), Config: """{ "rows": 2 }"""),
+        new("network", new(0, 0, 344, 60)),
+        .. Metrics(60, 344, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),
+        new("networkAdapters", new(0, 60 + (4 * Row), 344, 120), Config: """{ "rows": 2 }"""),
     ]), Str.Groups_Recipe_Network);
 
     /// <summary>[S-11090] [S-14713] Ping: the latency over its graph (its metric with its graph shown).</summary>

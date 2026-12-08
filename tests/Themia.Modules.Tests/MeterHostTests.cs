@@ -24,7 +24,6 @@ public sealed class MeterHostTests
         // [S-14713] The histories' spans are their metrics' graphs' defaults now, the same choices ([S-1121]).
         Assert.Equal(60, MetricGraphs.EffectiveSpan(new Themia.Widget.CpuFacts.CpuLoadConfig()));
         Assert.Equal(60, MetricGraphs.EffectiveSpan(new Themia.Widget.MemoryFacts.MemoryInUseConfig()));
-        Assert.Equal(60, MetricGraphs.EffectiveSpan(new Themia.Widget.NetworkFacts.NetworkDownloadConfig()));
         Assert.Equal(60, MetricGraphs.EffectiveSpan(new Themia.Widget.GpuFacts.GpuLoadConfig()));
         Assert.Equal(300, MetricGraphs.EffectiveSpan(new Themia.Widget.DriveFacts.DriveActivityConfig()));
         Assert.Equal(900, MetricGraphs.EffectiveSpan(new Themia.Widget.BatteryFacts.BatteryChargeConfig()));

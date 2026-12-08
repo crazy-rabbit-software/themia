@@ -269,10 +269,11 @@ public sealed class ReadyMadeGroupsTests
     [Fact]
     public void S2474_this_pc_is_one_column_of_one_width_each_reading_over_its_graph()
     {
-        // [S-14713] Each history is its metric with its graph shown.
+        // [S-14713] Each history is its metric with its graph shown; [S-1194] the network's the Download widget's graph under its item.
         var recipe = ReadyMadeGroups.ThisPc;
         Assert.Equal(["header", "cpu", "cpuLoad", "memory", "memoryInUse", "disk", "driveActivity", "network", "networkDownload"], recipe.Widgets.Select(w => w.Kind));
-        Assert.All(recipe.Widgets.Where((_, i) => i % 2 == 0 && i > 0), w => Assert.Contains("\"trend\": \"Line\"", w.Config!, StringComparison.Ordinal));
+        Assert.All(recipe.Widgets.Where((_, i) => i % 2 == 0 && i > 0).SkipLast(1), w => Assert.Contains("\"trend\": \"Line\"", w.Config!, StringComparison.Ordinal));
+        Assert.Contains("\"style\": \"graphBelow\"", recipe.Widgets[^1].Config!, StringComparison.Ordinal);
 
         // One left edge, one width, each box right under the one before it.
         Assert.All(recipe.Widgets, w => Assert.Equal((0d, recipe.Bounds.Width), (w.Box.X, w.Box.Width)));
