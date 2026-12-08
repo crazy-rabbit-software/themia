@@ -103,11 +103,11 @@ public abstract class DiskSideModule : IWidgetModule
 
 /// <summary>[S-1165] The drive's reads alone.</summary>
 public sealed class DiskReadModule() : DiskSideModule(
-    DiskSide.Read, "diskRead", () => new DiskReadConfig(), DiskStr.WidgetsA_Catalog_DiskRead_Label.Local(), DiskStr.WidgetsA_Catalog_DiskRead_Description.Local(), 6);
+    DiskSide.Read, "diskRead", () => new DiskReadConfig(), DiskStr.WidgetsA_Catalog_DiskRead_Label.Local(), DiskStr.WidgetsA_Catalog_DiskRead_Description.Local(), 8);
 
 /// <summary>[S-1165] The drive's writes alone.</summary>
 public sealed class DiskWriteModule() : DiskSideModule(
-    DiskSide.Write, "diskWrite", () => new DiskWriteConfig(), DiskStr.WidgetsA_Catalog_DiskWrite_Label.Local(), DiskStr.WidgetsA_Catalog_DiskWrite_Description.Local(), 7);
+    DiskSide.Write, "diskWrite", () => new DiskWriteConfig(), DiskStr.WidgetsA_Catalog_DiskWrite_Label.Local(), DiskStr.WidgetsA_Catalog_DiskWrite_Description.Local(), 9);
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>
 [JsonSourceGenerationOptions(

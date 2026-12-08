@@ -35,23 +35,51 @@
               "h": 6
             },
             {
-              "pick": "ping",
+              "pick": "diskRead",
               "x": 0,
               "y": 40,
               "w": 27,
               "h": 6
             },
             {
-              "pick": "network",
+              "pick": "diskWrite",
               "x": 0,
               "y": 50,
               "w": 27,
-              "h": 12
+              "h": 6
+            },
+            {
+              "pick": "network",
+              "x": 0,
+              "y": 60,
+              "w": 27,
+              "h": 6
+            },
+            {
+              "pick": "networkDownload",
+              "x": 0,
+              "y": 70,
+              "w": 27,
+              "h": 6
+            },
+            {
+              "pick": "networkUpload",
+              "x": 0,
+              "y": 80,
+              "w": 27,
+              "h": 6
+            },
+            {
+              "pick": "ping",
+              "x": 0,
+              "y": 90,
+              "w": 27,
+              "h": 6
             },
             {
               "pick": "screenTime",
               "x": 0,
-              "y": 66,
+              "y": 100,
               "w": 27,
               "h": 8
             }
