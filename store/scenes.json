@@ -34,21 +34,12 @@
         {
           "id": "stock",
           "kind": "stock",
+          "style": "graphBelow",
           "at": [
             1212,
             576,
             300,
-            60
-          ]
-        },
-        {
-          "id": "stockHistory",
-          "kind": "stockHistory",
-          "at": [
-            1212,
-            660,
-            300,
-            108
+            120
           ]
         }
       ]
