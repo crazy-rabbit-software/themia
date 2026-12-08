@@ -20,7 +20,7 @@ public enum ItemStyle
     /// <summary>[S-16942] The items side by side across, each a column of its parts.</summary>
     RowList = 1,
 
-    /// <summary>[S-16943] The items stacked in one column of compact rows.</summary>
+    /// <summary>[S-16943] [S-17331] The items stacked in one column of compact rows: the Compact density.</summary>
     ColumnList = 2,
 
     /// <summary>[S-16944] The items as cards in rows and columns.</summary>
@@ -28,6 +28,48 @@ public enum ItemStyle
 
     /// <summary>[S-16945] The items as rows and their parts as aligned columns, with optional column titles.</summary>
     Table = 4,
+}
+
+/// <summary>
+/// [S-17330] How dense a list's rows are (owner, 2026-12-08, asked which row the list widgets should share: "Both, as a
+/// density": "One row component with two densities: Regular (two lines, big lead, exactly the device item) and Compact (one
+/// line, small lead). Each list picks a sensible default; user can switch."). Regular is the List item; Compact is the one-line
+/// row (the Column list arrangement on the item base).
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ItemDensity>))]
+public enum ItemDensity
+{
+    /// <summary>[S-17330] The device item: a 36 lead, the title over its subtitle, the end; 60 on the default grid.</summary>
+    Regular = 0,
+
+    /// <summary>[S-17331] One line: a 16 lead, the title, a secondary text after it where it fits, the end in Body; 30.</summary>
+    Compact = 1,
+}
+
+/// <summary>
+/// [S-17330] A list whose rows come in the two densities: one shared setting (<c>SharedSettings.ListDensity</c>). A kind on the
+/// item base holds it as its arrangement (List is Regular, Column list Compact), a kit list as its own.
+/// </summary>
+public interface IListDensity
+{
+    /// <summary>Its rows' density now.</summary>
+    ItemDensity Density { get; set; }
+
+    /// <summary>Whether the density is the user's to choose now (an item list in its Row list, Grid or Table is neither).</summary>
+    bool OffersDensity => true;
+}
+
+/// <summary>[S-17330] An item list's arrangement as its density and back.</summary>
+public static class ItemDensities
+{
+    /// <summary>The density an arrangement draws: Column list Compact, every other Regular.</summary>
+    public static ItemDensity Of(ItemStyle style) => style == ItemStyle.ColumnList ? ItemDensity.Compact : ItemDensity.Regular;
+
+    /// <summary>The arrangement that draws <paramref name="density"/>: Regular the List, Compact the Column list.</summary>
+    public static ItemStyle Style(ItemDensity density) => density == ItemDensity.Compact ? ItemStyle.ColumnList : ItemStyle.List;
+
+    /// <summary>Whether an arrangement is one of the two densities' (List or Column list).</summary>
+    public static bool IsRow(ItemStyle style) => style is ItemStyle.List or ItemStyle.ColumnList;
 }
 
 /// <summary>

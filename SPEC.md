@@ -15384,9 +15384,33 @@ view (current bluetooth))". The device items below became the item base; their r
   else 140; the forecast's 60) from the card's top edge to its foot: its title, its 32 lead, its end, its bar standing up in
   the room the parts leave, its subtitle (Body, secondary) and its note (Caption), 4 apart, centred; one height (its parts'
   and the insets: the forecast's 184 with the rain), the last column cut by the card's right edge. Tests `ItemBaseTests.S16942_`.
-- **[S-16943]** **Column list**: the items in one column of compact rows, the family's row of one line (28, 30 on the default
-  grid) or two with a subtitle (40): a 16 lead, the title and its subtitle, the end in Body; the bar's track 4 under the row
-  where it has one. Tests `ItemBaseTests.S16946_`.
+- **[S-16943]** **Column list** (the style picker's "Compact list"): the items in one column of the Compact row ([S-17331]);
+  the bar's track 4 under the row where it has one. Tests `ItemBaseTests.S16946_`.
+- **[S-17330]** **One row, two densities** (owner, 2026-12-08, asked which row the list widgets should share: "Both, as a
+  density": "One row component with two densities: Regular (two lines, big lead, exactly the device item) and Compact (one
+  line, small lead). Each list picks a sensible default; user can switch."). `ItemDensity`: **Regular** is the List item
+  ([S-16941]: the inset, a 36 lead, the title (Body) over its subtitle (Caption), the end; 60 on the default grid,
+  `ItemLayout.RowNatural`), **Compact** the Column list's row ([S-17331]). Every list widget draws its rows as one of the two
+  through the item base's `ItemView`, the kit's lists too ([S-17332]): one row, never a second. A list holds its density as one
+  shared setting, **Density** (`IListDensity`, `SharedSettings.ListDensity`, the page of several sets it once): a kind on the
+  item base as its arrangement (List is Regular, Column list Compact, `ItemDensities`; no line of its own), a kit list as its
+  own line (Regular, Compact) in place of the Lines per row it had. A row without a second line in Regular stands its title
+  centred. Column list was a compact row of one line or two (28 or 40); it became the Compact row, so a list has two row
+  heights, 60 and 30, never a third. Tests `ItemBaseTests.S17330_`.
+- **[S-17331]** **The Compact row**: one line, 28 (30 on the default grid) whatever its item has: the card's inset either
+  side, a 16 lead, 8, the title (Body, cut with its ellipsis), the subtitle 8 after it on the same line in Body secondary
+  (a note after it, " · ") in the room the title leaves, dropped where that room is under 24 (`ItemLinePanel`), the end in
+  Body at the row's end; a bar under its 16 lead within the row, or its track 4 under the row. Tests `ItemBaseTests.S16946_`.
+- **[S-17332]** **The kit draws the item row** (a kit view builds no row of its own): a kit list in a density
+  (`KitRowsChoice.Density`, `KitRowsChoice.Of`; the plan's `KitPlan.Density`, its lines following it: Regular two, Compact one,
+  its rows `ItemLayout.RowNatural`'s 60 or 30, the add row 30 under them) draws each item as the item base's `ItemView` in that
+  density, standing as its `RowBlock`'s face (`RowBlock.Face`, `KitItemFace`): the kit's lead (its glyph; the site's icon) or
+  the widget's own (`KitRichLook.LeadAt`, the check) in the item's lead slot at the density's glyph size (28 in Regular's 36,
+  16 in Compact), the subtitle (and its badge) under the title in Regular and after it on its line in Compact, the preview
+  where no subtitle stands (Regular only), the time or a reading in the item's end, an age rewritten on the ticker; the check
+  look's done struck through. The row keeps the kit's keyboard ring, divider, pointer, menu and keys; a rename's box stands in
+  the face's title (`RowBlock.Words`). A list without a density keeps the family's rows of its lines (the agenda, habits, the
+  mixer, screen time). Tests `KitRowsTests.S17332_`.
 - **[S-16944]** **Grid**: the items as cards of one size (the kind's, else 140 wide and its parts' height: the title, the 32
   lead, the end, the subtitle, the note, a bar's track under them, 8 over and under), from the card's left and top edges, the
   whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, the last cut by the foot; the

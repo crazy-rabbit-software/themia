@@ -98,10 +98,10 @@ public sealed class ItemBaseTests
         var meeting = ItemShape.Of([ItemPart.Title, ItemPart.End], [], action: true);
         Assert.Equal(12 + 28 + 12, ItemLayout.ListNatural(meeting));
 
-        // A compact row is the family's row of one or two lines, the bar's 8 under it.
+        // [S-17331] A compact row is the family's row of one line, a subtitle on its line, the bar's 8 under it.
         Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, ItemShape.Of([ItemPart.Title], []), ItemCells.Base, Grid).Height);
-        Assert.Equal(40, ItemLayout.Size(ItemStyle.ColumnList, ItemShape.Of([ItemPart.Title, ItemPart.Subtitle], []), ItemCells.Base, Grid).Height);
-        Assert.Equal(50, ItemLayout.Size(ItemStyle.ColumnList, BarUnder, ItemCells.Base, Grid).Height);
+        Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, ItemShape.Of([ItemPart.Title, ItemPart.Subtitle], []), ItemCells.Base, Grid).Height);
+        Assert.Equal(40, ItemLayout.Size(ItemStyle.ColumnList, BarUnder, ItemCells.Base, Grid).Height);
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public sealed class ItemBaseTests
         Assert.True(36 + ItemLayout.LeadBar <= ItemLayout.ListNatural(device) - (2 * 8));
         Assert.Equal(ItemLayout.ListNatural(DeviceItems.Shape([ItemPart.Bar])), ItemLayout.ListNatural(device));
         Assert.Equal((240.0, 60.0), ItemLayout.Size(ItemStyle.List, device, ItemCells.Base, Grid));
-        Assert.Equal(40, ItemLayout.Size(ItemStyle.ColumnList, device, ItemCells.Base, Grid).Height);
+        Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, device, ItemCells.Base, Grid).Height);
         Assert.True(16 + ItemLayout.LeadBar <= ItemLayout.CompactNatural(DeviceItems.Shape([ItemPart.Subtitle])));
 
         // A card's bar stands under its lead: the card's parts and the 4 and the track, as a bar under them.
@@ -366,6 +366,23 @@ public sealed class ItemBaseTests
         public List<ItemPart> HiddenParts { get; set; } = [];
 
         public List<ItemPart> PartOrder { get; set; } = [];
+    }
+
+    [Fact]
+    public void S17330_one_row_two_densities_regular_the_list_item_compact_one_line()
+    {
+        // Regular is the List item with its lead (the inset, 36, the inset), whatever a kit row has; Compact one line.
+        Assert.Equal(60, ItemSize.Optimal(ItemLayout.RowNatural(ItemDensity.Regular), Grid));
+        Assert.Equal(ItemLayout.ListNatural(ItemShape.Device), ItemLayout.RowNatural(ItemDensity.Regular));
+        Assert.Equal(28, ItemLayout.RowNatural(ItemDensity.Compact));
+        Assert.Equal(30, ItemSize.Optimal(ItemLayout.RowNatural(ItemDensity.Compact), Grid));
+
+        // The item base's arrangement is its density: List Regular, Column list Compact, and back.
+        Assert.Equal(ItemDensity.Regular, ItemDensities.Of(ItemStyle.List));
+        Assert.Equal(ItemDensity.Compact, ItemDensities.Of(ItemStyle.ColumnList));
+        Assert.Equal(ItemStyle.ColumnList, ItemDensities.Style(ItemDensity.Compact));
+        Assert.Equal(ItemStyle.List, ItemDensities.Style(ItemDensity.Regular));
+        Assert.False(ItemDensities.IsRow(ItemStyle.Grid));
     }
 
     private sealed class Parts : IItemParts
