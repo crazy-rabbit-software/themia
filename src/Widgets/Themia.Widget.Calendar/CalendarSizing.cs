@@ -223,11 +223,10 @@ public static class CalendarSizing
     /// does not always stretch the contents to the top and bottom although it would be easily possible"): every cell
     /// between, the days' columns and the weeks sharing the card evenly, its chip lines what a week holds.
     /// </summary>
-    public static WidgetSizing MonthSizing(CalendarWidgetConfig config)
+    public static WidgetSizing MonthSizing(bool events)
     {
-        ArgumentNullException.ThrowIfNull(config);
         var grid = ItemGrid.Default();
-        if (config.MonthEvents == MonthEvents.Chips)
+        if (events)
         {
             double Weeks(int lines) => MonthOver + (MonthWeeks * ItemSize.Optimal(MonthNumberLine + (lines * CalendarFit.ChipLine), grid));
             return WidgetSizing.Range(
@@ -239,10 +238,11 @@ public static class CalendarSizing
         var week = MonthOver + (MonthWeeks * ItemSize.Optimal(MonthCell(MonthEvents.Dots), grid));
 
         // [S-15798] Its least is where a day's number is still read (WR-14: "sized down to where its smallest text is still
-        // read"): a Caption number line of 16 in the cell's 4 over and under, in a column its two figures fit across.
+        // read"): a Caption number line of 16 in the cell's 4 over and under, in a column its two figures fit across;
+        // [S-17680] the dots' own room under it (WR-20).
         var least = new SizeDip(
             grid.Whole((7 * (2 * FamilySpace.S1 + (2 * MonthLayouts.FigureAdvance * FamilyType.Caption.FontSize))) + 1),
-            grid.Whole(MonthOver + (MonthWeeks * (FamilyType.Caption.LineHeight + (2 * FamilySpace.S1)))));
+            grid.Whole(MonthOver + (MonthWeeks * MonthLayouts.LeastDotRow)));
         return WidgetSizing.Range(least, new(300, week), new(420, week));
     }
 
@@ -353,7 +353,7 @@ public static class CalendarSizing
             CalendarStyle.Year => Lined(YearSizing(config.YearNumbers)),
             CalendarStyle.Day => Lined(DaySizing()),
             CalendarStyle.Week => WeekSizing(config),
-            _ => MonthSizing(config),
+            _ => MonthSizing(config.MonthEvents == MonthEvents.Chips),
         };
     }
 }

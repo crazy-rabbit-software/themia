@@ -32,7 +32,7 @@ public sealed class MonthLayoutTests
         // Down: the weekday line ends on a grid line, the weeks alike and at least their optimal, sharing the rest to the
         // card's foot: nothing left over.
         Assert.Equal(0, (top + month.HeaderHeight) % Grid.Pitch, 6);
-        Assert.True(month.RowHeight >= Grid.Whole(MonthLayouts.LeastRow) - 1e-6);
+        Assert.True(month.RowHeight >= Grid.Whole(MonthLayouts.LeastDotRow) - 1e-6);
         Assert.Equal(height, top + month.HeaderHeight + (month.Rows * month.RowHeight), 6);
     }
 
@@ -47,23 +47,51 @@ public sealed class MonthLayoutTests
     }
 
     [Fact]
-    public void S11544_a_cell_with_room_shows_its_days_events_as_chips_and_its_number_grows()
+    public void S17681_each_style_keeps_its_face_at_every_size()
     {
-        var tall = MonthLayouts.Plan(910, 600, 36, Grid, anchorRow: 0, mostItems: 3);
-        Assert.Equal(MonthFace.Chips, tall.Face);
-        Assert.InRange(tall.ChipLanes, 1, 3);
-        Assert.True(tall.NumberLine > FamilyType.Caption.LineHeight);
+        // [S-17681] (WR-18: "a widget should not change its layout with its size") Events lists lines in every cell from its
+        // least to a wall-sized card; Dots keeps its dots however wide its columns are.
+        foreach (var (width, height) in new[] { (392.0, 300.0), (910.0, 540.0), (1820.0, 1080.0), (7 * 56.0, 60 + (6 * 40.0)) })
+        {
+            var events = MonthLayouts.Plan(width, height, 36, Grid, anchorRow: 0, mostItems: 3, events: true);
+            Assert.Equal(MonthFace.Chips, events.Face);
+            Assert.True(events.ChipLanes >= 1);
 
-        // [S-14101] A wide, short month whose cells hold one chip line keeps its dots; a month with titles lists them.
-        var wide = MonthLayouts.Plan(900, 300, 36, Grid, anchorRow: 0, mostItems: 3);
-        Assert.Equal(MonthFace.Dots, wide.Face);
-        Assert.Equal(MonthFace.Chips, MonthLayouts.Plan(910, 300, 36, Grid, anchorRow: 0, mostItems: 3, MonthChipRoom.Titles).Face);
+            var dots = MonthLayouts.Plan(width, height, 36, Grid, anchorRow: 0, mostItems: 3);
+            Assert.Equal((MonthFace.Dots, 0), (dots.Face, dots.ChipLanes));
+        }
 
-        // Nothing on: the number alone, as large as the cell lets it.
+        // Nothing on: the number alone, at the size it has with dots (the dots' room kept).
         var bare = MonthLayouts.Plan(420, 600, 36, Grid, anchorRow: 0, mostItems: 0);
         Assert.Equal(MonthFace.Number, bare.Face);
-        Assert.True(bare.NumberLine >= tall.NumberLine);
+        Assert.Equal(MonthLayouts.Plan(420, 600, 36, Grid, anchorRow: 0, mostItems: 3).NumberLine, bare.NumberLine);
         Assert.True(bare.NumberLine <= MonthLayouts.NumberFits(bare.LeastColumn) + 1e-6);
+    }
+
+    /// <summary>
+    /// [S-17680] (WR-20, owner 2026-12-08: "calendar dots intersect the text, this should not be") A day's number and its dots
+    /// are two boxes apart, the gap between them, inside the cell's padding, at the month's least, natural and max and every
+    /// size between.
+    /// </summary>
+    [Fact]
+    public void S17680_a_days_dots_never_touch_its_number()
+    {
+        var sizing = CalendarSizing.MonthSizing(events: false);
+        var sizes = new List<(double W, double H)> { (sizing.Min.Width, sizing.Min.Height), (sizing.Natural.Width, sizing.Natural.Height), (sizing.Max.Width, sizing.Max.Height), (600, 480), (1200, 900) };
+        for (var n = 0; n <= 40; n++)
+        {
+            sizes.Add((sizing.Min.Width + (n * 10), sizing.Min.Height + (n * 7)));
+        }
+
+        var top = FamilySpace.Inset + LineRules.Band(Grid);
+        foreach (var (width, height) in sizes)
+        {
+            var month = MonthLayouts.Plan(width, height, top, Grid, anchorRow: 2, mostItems: 3);
+            var cell = MonthLayouts.DotCellOf(month.RowHeight, month.NumberLine);
+            Assert.True(cell.Apart, $"{width} x {height}: number {cell.NumberTop}..{cell.NumberBottom}, dots from {cell.DotTop}");
+            Assert.True(cell.NumberTop >= FamilySpace.S1 - 1e-6);
+            Assert.True(cell.DotTop + cell.DotHeight <= month.RowHeight - FamilySpace.S1 + 1e-6, $"{width} x {height}: dots past the cell's padding");
+        }
     }
 
     [Fact]
@@ -80,47 +108,17 @@ public sealed class MonthLayoutTests
         Assert.Equal(80 - (2 * FamilySpace.S1), 2 * MonthLayouts.FigureAdvance * size, 6);
     }
 
-    /// <summary>
-    /// [S-14101] [S-15782] (owner, 2026-11-20: "the calendar shows the individual events too early, the items should stay
-    /// small for a little longer."; WR-9: "until it clearly holds a readable chip line"): a dots month's cell shows chips
-    /// only once it holds two chip lines under its number in a column where a title reads (56, a month with titles' least);
-    /// a month with titles, chosen, from one chip line in that column.
-    /// </summary>
-    [Theory]
-    [InlineData(700, 60 + (6 * 40), MonthFace.Dots)]    // a week of 40: the number and one chip line
-    [InlineData(700, 60 + (6 * 50), MonthFace.Dots)]    // 50: one and a half
-    [InlineData(910, 60 + (6 * 60), MonthFace.Chips)]   // 60: two chip lines under the number, columns of 130
-    [InlineData(420, 60 + (6 * 80), MonthFace.Dots)]    // columns of 60: a title of three letters
-    [InlineData(520, 60 + (6 * 80), MonthFace.Dots)]    // columns of 74: five or six (WR-9's 520 × 600)
-    [InlineData(600, 60 + (6 * 80), MonthFace.Dots)]    // columns of 86: "Brunch w…"
-    [InlineData(700, 60 + (6 * 80), MonthFace.Dots)]    // [S-16448] columns of 100: "09:00 Stand…"
-    [InlineData(910, 60 + (6 * 80), MonthFace.Chips)]   // columns of 130: its start and a title of words
-    public void S14101_S15792_a_dots_month_keeps_its_dots_until_a_cell_holds_two_readable_chip_lines(double width, double height, MonthFace face)
-    {
-        var month = MonthLayouts.Plan(width, height, 40, Grid, anchorRow: 0, mostItems: 3);
-        Assert.Equal(face, month.Face);
-        Assert.True(face == MonthFace.Dots ? month.ChipLanes == 0 : month.ChipLanes >= MonthChipRoom.Dots.Lanes);
-    }
-
-    [Fact]
-    public void S14101_a_month_with_titles_shows_chips_from_one_line_in_its_least_column()
-    {
-        var titles = MonthLayouts.Plan(7 * 130, 60 + (6 * 40), 40, Grid, anchorRow: 0, mostItems: 3, MonthChipRoom.Titles);
-        Assert.Equal((MonthFace.Chips, 1), (titles.Face, titles.ChipLanes));
-        Assert.Equal(MonthFace.Dots, MonthLayouts.Plan(7 * 60, 60 + (6 * 40), 40, Grid, anchorRow: 0, mostItems: 3, MonthChipRoom.Titles).Face); // [S-15792]
-    }
-
     [Fact]
     public void S14101_S14500_at_every_cell_the_weeks_fill_the_card_from_under_the_weekday_line_to_its_foot()
     {
-        foreach (var config in new[] { new Themia.Core.Model.CalendarWidgetConfig(), new Themia.Core.Model.CalendarWidgetConfig { MonthEvents = Themia.Core.Model.MonthEvents.Chips } })
+        foreach (var events in new[] { false, true })
         {
-            var sizing = CalendarSizing.MonthSizing(config);
+            var sizing = CalendarSizing.MonthSizing(events);
             for (var n = 0; n <= 25; n++)
             {
                 var (width, height) = (Math.Ceiling(sizing.Min.Width / 10) * 10 + (n * 10), Math.Ceiling(sizing.Min.Height / 10) * 10 + (n * 10));
                 var top = FamilySpace.Inset + LineRules.Band(Grid);
-                var month = MonthLayouts.Plan(width, height, top, Grid, anchorRow: 2, mostItems: 2);
+                var month = MonthLayouts.Plan(width, height, top, Grid, anchorRow: 2, mostItems: 2, events);
 
                 Assert.Equal(CalendarSizing.MonthWeeks, month.Rows);
                 Assert.Equal(height, top + month.HeaderHeight + (month.Rows * month.RowHeight), 6);
@@ -131,14 +129,6 @@ public sealed class MonthLayoutTests
     }
 
     [Fact]
-    public void S11544_a_narrow_column_shows_dots_not_titles()
-    {
-        var narrow = MonthLayouts.Plan(260, 400, 36, Grid, anchorRow: 0, mostItems: 3);
-        Assert.Equal(MonthFace.Dots, narrow.Face);
-        Assert.Equal(0, narrow.ChipLanes);
-    }
-
-    [Fact]
     public void S15794_a_larger_card_never_draws_smaller_numbers()
     {
         // A dots month 300 wide from its least up (its dots stand in the cell's foot padding), and a month with titles with
@@ -146,8 +136,8 @@ public sealed class MonthLayoutTests
         // card grows within a face.
         foreach (var (chips, widths, heights) in new[]
         {
-            (MonthChipRoom.Dots, new[] { 300.0 }, Enumerable.Range(0, 30).Select(i => 210.0 + (i * 10)).ToArray()),
-            (MonthChipRoom.Titles, Enumerable.Range(0, 11).Select(i => 700.0 + (i * 20)).ToArray(), new[] { 510.0 * 392 / 700 }),
+            (false, new[] { 300.0 }, Enumerable.Range(0, 30).Select(i => 210.0 + (i * 10)).ToArray()),
+            (true, Enumerable.Range(0, 11).Select(i => 700.0 + (i * 20)).ToArray(), new[] { 510.0 * 392 / 700 }),
         })
         {
             var last = 0.0;
@@ -155,7 +145,7 @@ public sealed class MonthLayoutTests
             {
                 foreach (var height in heights)
                 {
-                    var scale = chips.Equals(MonthChipRoom.Titles) ? width / 392 : 1;
+                    var scale = chips ? width / 392 : 1;
                     var month = MonthLayouts.Plan(width, height * scale, 12, Grid, anchorRow: 2, mostItems: 3, chips);
                     Assert.True(month.NumberLine >= last - 1e-6, $"{width} x {height * scale}: {month.NumberLine} after {last}");
                     last = month.NumberLine;
@@ -164,35 +154,11 @@ public sealed class MonthLayoutTests
         }
     }
 
-    /// <summary>
-    /// [S-16442] A day's dots keep its cell's padding under them where the room under the figures holds them (WR-3: they stood
-    /// on the cell's foot, the last week's on the card's border), and sink into it only as far as the figures need, never
-    /// past it.
-    /// </summary>
-    [Theory]
-    [InlineData(88, 40)]
-    [InlineData(48, 32)]
-    [InlineData(25, 17)]
-    [InlineData(24, 16)]
-    [InlineData(20, 16)]
-    public void S16442_the_dots_keep_the_cells_padding_under_them_and_clear_the_figures(double row, double line)
-    {
-        var face = row - (2 * FamilySpace.S1);
-        var sink = MonthLayouts.DotSink(row, line);
-        var under = LineInk.Of(new TypeStep(line * FamilyType.Caption.FontSize / FamilyType.Caption.LineHeight, line, false)).Under + Math.Max(0, (face - line) / 2);
-
-        Assert.InRange(sink, 0, FamilySpace.S1);
-        // The dot and its gap fit under the figures, the sink only what the room is short of (no sink where it holds them).
-        Assert.True(under + sink >= CalendarFit.Dot + MonthLayouts.DotGap - 1e-9 || sink == FamilySpace.S1);
-        Assert.Equal(0, MonthLayouts.DotSink(88, 40));
-        Assert.True(MonthLayouts.DotSink(25, 17) < FamilySpace.S1);
-    }
-
     [Fact]
     public void S15798_the_months_least_holds_a_readable_number_in_every_cell()
     {
-        var sizing = CalendarSizing.MonthSizing(new Themia.Core.Model.CalendarWidgetConfig { MonthEvents = Themia.Core.Model.MonthEvents.Dots });
-        Assert.Equal((160.0, 210.0), (sizing.Min.Width, sizing.Min.Height));
+        var sizing = CalendarSizing.MonthSizing(events: false);
+        Assert.Equal((160.0, 240.0), (sizing.Min.Width, sizing.Min.Height));
 
         // At its least every week's number is a Caption line, its two figures across the column, under the period's line.
         var least = MonthLayouts.Plan(sizing.Min.Width, sizing.Min.Height, FamilySpace.Inset + LineRules.Band(Grid), Grid, anchorRow: 2, mostItems: 2);
@@ -210,13 +176,5 @@ public sealed class MonthLayoutTests
     {
         Assert.Equal(slots, MonthLayouts.DotSlots(column));
         Assert.True(slots == 1 || (slots * CalendarFit.Dot) + ((slots - 1) * FamilySpace.S1) <= column - (2 * FamilySpace.S1) + LayoutMath.Tolerance);
-    }
-
-    /// <summary>[S-16448] Chips only where they read (time and a title of words), dots narrower: a 100 column keeps its dots.</summary>
-    [Fact]
-    public void S16448_a_month_shows_chips_only_where_they_read()
-    {
-        Assert.Equal(MonthFace.Dots, MonthLayouts.Plan(7 * 100, 60 + (6 * 40), 40, Grid, anchorRow: 0, mostItems: 3, MonthChipRoom.Titles).Face);
-        Assert.Equal(MonthFace.Chips, MonthLayouts.Plan(7 * 130, 60 + (6 * 40), 40, Grid, anchorRow: 0, mostItems: 3, MonthChipRoom.Titles).Face);
     }
 }

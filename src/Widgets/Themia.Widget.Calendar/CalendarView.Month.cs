@@ -49,7 +49,7 @@ internal sealed partial class CalendarView
             }
         }
 
-        var layout = MonthLayouts.Plan(width, height + top, top, _area.Grid(XamlRoot?.RasterizationScale ?? 1), anchorRow, most, _config.MonthEvents == Themia.Core.Model.MonthEvents.Chips ? MonthChipRoom.Titles : MonthChipRoom.Dots);
+        var layout = MonthLayouts.Plan(width, height + top, top, _area.Grid(XamlRoot?.RasterizationScale ?? 1), anchorRow, most, _config.MonthEvents == Themia.Core.Model.MonthEvents.Chips);
 
         // [S-12832] The month stands <paramref name="top"/> under the card's top edge: the view starts the card's inset under
         // it, so the grid stands that much higher (or lower) than the view's top.
@@ -266,21 +266,24 @@ internal sealed partial class CalendarView
             numberRow.VerticalAlignment = VerticalAlignment.Top;
             face = numberRow;
         }
-        else if (layout.Face == MonthFace.Dots && items.Count > 0)
-        {
-            // [S-15794] The number in the middle of its line, its dots under it: the dots take nothing off the number.
-            // [S-16442] They sink into the cell's foot padding only as far as the figures leave them no room, so the
-            // padding stays under them (the last week's dots stood on the card's border).
-            numberHost.VerticalAlignment = VerticalAlignment.Center;
-            var dots = Dots(items, showColors, dotLimit);
-            dots.VerticalAlignment = VerticalAlignment.Bottom;
-            dots.Margin = new Thickness(0, 0, 0, -MonthLayouts.DotSink(layout.RowHeight, layout.NumberLine));
-            face = new Grid { Children = { numberHost, dots } };
-        }
         else
         {
-            // A number alone takes the middle of its cell.
-            numberHost.VerticalAlignment = VerticalAlignment.Center;
+            // [S-17680] (WR-20: "calendar dots intersect the text, this should not be") The number on its line over the dots'
+            // own room, the dots on the cell's foot inside its padding, a gap between: never touching, the room kept on a
+            // day without dots too, so every number stands alike.
+            var place = MonthLayouts.DotCellOf(layout.RowHeight, layout.NumberLine);
+            numberHost.VerticalAlignment = VerticalAlignment.Top;
+            numberHost.Margin = new Thickness(numberHost.Margin.Left, place.NumberTop - FamilySpace.S1, numberHost.Margin.Right, 0);
+            var parts = new Grid { Children = { numberHost } };
+            if (items.Count > 0)
+            {
+                var dots = Dots(items, showColors, dotLimit);
+                dots.VerticalAlignment = VerticalAlignment.Top;
+                dots.Margin = new Thickness(0, place.DotTop - FamilySpace.S1, 0, 0);
+                parts.Children.Add(dots);
+            }
+
+            face = parts;
         }
 
         var cell = new Border
