@@ -83,6 +83,17 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   where it stands the inset from the card's top and foot at its width; an axis whose content is of a fixed extent (one item,
   a row of controls) stops at that extent; lists, graphs, pictures, grids and editors keep growing (SPEC [S-17100]..[S-17102]).
 
+- **WR-18 A widget's layout does not change with its size.** 2026-12-08: "generally speaking a widget should not change
+  its layout with its size." A widget shows the same parts in the same arrangement at every size of its range: no face
+  that is a row in a small box and a readout over a graph in a larger one, no part that appears, goes or moves to another
+  place when the card is resized. What may follow the size is what WR-4, WR-6 and WR-17 already say: how many items show,
+  a plot's length, a face that scales as one.
+- **WR-19 Widgets of one base have one size.** 2026-12-08, of the gallery's tabs: "a lot of the widgets that have the same
+  underlying kind have a different size in the preview you just gave me, this should not be." Widgets built on the same
+  base design stand at the same size wherever they are shown side by side (the gallery, a ready-made group): one width
+  and one item height for every single item, one width and one row height for every list of a density.
+- **WR-20 Nothing is drawn over text.** 2026-12-08: "calendar dots intersect the text, this should not be". A mark (an
+  event dot, a badge, a bar) has its own room; it never touches or covers a number or a word.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
@@ -166,10 +177,26 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   glyph for a share (CPU, GPU, Memory); the network's download and upload are two such items. The title naming its own
   kind is not read against "no context in a widget" ([S-12801]), and its fixed size (one item tall, no reading scaled up
   to fill the card) is not read against WR-7 or WR-14.
+  **Changed 2026-12-08, of the renders:** "the progress bar of the general widgets should be moved again, it should be
+  moved underneath the metric the same way it is underneath the icon, but the metric text can also be made a little smaller
+  so that the progress bar fits properly." The bar stands under the value at the item's end, as wide as the value, where
+  it stood under the glyph; the value is set a little smaller for it. And: "i like the design of the memory cpu gpu etc
+  widgets, but i want a graph there as well. one design should be the graph behind the widget and one design should be the
+  graph underneath."; "same graph design should be done for the stocks and exchange rates widget. the stock and exchange
+  rate widget should be unified into one, and the stock chart and rate history should be removed (as they are integrated
+  into the stocks widget now)". And of the Metric widget (one widget, its metric picked): "the metric concept i want gone.
+  this should be put into individual widgets again."
 - **List widgets: one row, two densities.** 2026-12-08: asked "List widgets (Mail, Feed, Recent files, Clipboard, Tasks,
   Folder, Notifications, Contacts): which row should they share?", the owner chose "Both, as a density": "One row component
   with two densities: Regular (two lines, big lead, exactly the device item) and Compact (one line, small lead). Each list
   picks a sensible default; user can switch."
+  **Changed 2026-12-08, of the renders:** "the feed widget is too spacious, i want you to create a dense version for it
+  that you can also use for other widgets"; "the notifications are too spacious, try to use the same dense design as the
+  rss feed there as well"; "mail is too spacious as well"; "contacts are too spacious". The lists' two-line row is a dense
+  one, shared by them; the item-sized row is not their default.
+- **Calendars by timespan; no week planner.** 2026-12-08: "the calendar should also have a style where it shows the events
+  for every day"; "there should be different calendar widgets for the different timespans, one should be for the day, week,
+  month, and also for the year."; "the week planner should be removed".
 - **Now playing's transport stands right-aligned.** 2026-11-23: "for the now playing widget move the action buttons on
   the right side of the text and right align them". The previous, play/pause and next buttons stand at the right inset,
   beside the texts or alone; the room at their left when they stand alone is not a WR-3 failure.
