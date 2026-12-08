@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Storage;
@@ -55,6 +56,25 @@ public sealed class DrivesShowsTests
 
         line.Options.Single(o => o.Text == DriveListKinds.NetworkDrives.Label.Text()).Pick();
         Assert.Equal((DrivesShows.NetworkDrives, 0, 0, 1), (config.Shows, config.Hidden.Count, config.Order.Count, saves));
+    }
+
+    [Fact]
+    public void S16651_each_presets_checklist_offers_its_own_drives_hidden_ones_unticked()
+    {
+        DriveEntry[] walk =
+        [
+            new("C:\\", VolumeKind.Fixed, DriveState.Ready, "System"),
+            new("E:\\", VolumeKind.Removable, DriveState.Ready, "STICK"),
+            new("Z:\\", VolumeKind.Network, DriveState.Ready, string.Empty, Share: @"\\nas\media"),
+        ];
+        foreach (var (shows, root) in new[] { (DrivesShows.Local, "C:\\"), (DrivesShows.UsbSticks, "E:\\"), (DrivesShows.NetworkDrives, "Z:\\") })
+        {
+            var menu = new WidgetMenuLines(() => { });
+            DrivesModule.Lines(menu, new DrivesConfig { Shows = shows, Hidden = [root] }, walk);
+
+            var item = Assert.Single(menu.Lines.Single(l => l.Text == Str.Items_Shown.Text()).Children!.OfType<SettingsItem>());
+            Assert.Equal((root, Themia.App.Shell.Glyphs.Unchecked), (item.Key, item.Tools[0].Glyph));
+        }
     }
 
     [Fact]

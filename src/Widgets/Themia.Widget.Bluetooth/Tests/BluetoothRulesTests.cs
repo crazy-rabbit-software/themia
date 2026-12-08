@@ -167,4 +167,20 @@ public class BluetoothRulesTests
         Assert.Equal("Connected", BluetoothRules.ConnectionLabel(true, Locale.En));
         Assert.Equal("Paired", BluetoothRules.ConnectionLabel(false, Locale.En));
     }
+
+    [Fact]
+    public void S16661_a_hidden_device_is_left_out_and_the_users_order_holds()
+    {
+        BluetoothDeviceEntry[] devices = [Device("Headset", connected: true, id: "bt:a"), Device("Keyboard", connected: true, id: "bt:b"), Device("Phone", id: "bt:c")];
+
+        var all = BluetoothRules.Shown(devices, connectedOnly: false, new Themia.Core.Model.BluetoothConfig(), Locale.En);
+        Assert.Equal(["Headset", "Keyboard", "Phone"], all.Select(d => d.Name));
+
+        // The keyboard hidden (ids ignore case), the phone put first: the rest after it in the kind's order.
+        var chosen = new Themia.Core.Model.BluetoothConfig { Hidden = ["BT:B"], Order = ["bt:c"] };
+        Assert.Equal(["Phone", "Headset"], BluetoothRules.Shown(devices, connectedOnly: false, chosen, Locale.En).Select(d => d.Name));
+
+        // The phone gone: still no keyboard; it comes back in its place.
+        Assert.Equal(["Headset"], BluetoothRules.Shown(devices[..2], connectedOnly: false, chosen, Locale.En).Select(d => d.Name));
+    }
 }

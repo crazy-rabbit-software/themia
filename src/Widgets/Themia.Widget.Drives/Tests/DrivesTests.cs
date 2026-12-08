@@ -49,6 +49,28 @@ public sealed class DrivesTests
     }
 
     [Fact]
+    public void S16651_S16652_each_preset_hides_and_orders_its_own_drives()
+    {
+        // The PC's drives: the system drive hidden leaves the disc.
+        Assert.Equal("H", Roots(DrivesRules.Arrange(Walk, DriveListKinds.Drives, new DrivesConfig { Hidden = ["C:\\"] })));
+
+        // The USB sticks: the stick hidden leaves the external disk; shown again and put after it, the order holds.
+        var sticks = new DrivesConfig { Shows = DrivesShows.UsbSticks, Hidden = ["e:\\"] };
+        Assert.Equal("G", Roots(DrivesRules.Arrange(Walk, DriveListKinds.UsbSticks, sticks)));
+        sticks.Hidden = [];
+        sticks.Order = ["G:\\"];
+        Assert.Equal("G E", Roots(DrivesRules.Arrange(Walk, DriveListKinds.UsbSticks, sticks)));
+
+        // A hidden stick that is not plugged in stays hidden when it comes back.
+        sticks.Hidden = ["E:\\"];
+        Assert.Equal("G", Roots(DrivesRules.Arrange(Walk.Where(d => d != Stick), DriveListKinds.UsbSticks, sticks)));
+        Assert.Equal("G", Roots(DrivesRules.Arrange(Walk, DriveListKinds.UsbSticks, sticks)));
+
+        // The network drives: a connected share hidden leaves the disconnected one.
+        Assert.Equal("Z", Roots(DrivesRules.Arrange(Walk, DriveListKinds.NetworkDrives, new DrivesConfig { Shows = DrivesShows.NetworkDrives, Hidden = ["W:\\"] })));
+    }
+
+    [Fact]
     public void S16654_its_sizing_is_its_rows_of_device_items_and_the_gap_between()
     {
         var kind = ModuleCatalog.Of(new WidgetId("drives"));
