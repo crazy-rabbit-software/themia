@@ -20,7 +20,7 @@ public static class AirLayout
     public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar];
 
     /// <summary>[S-11130] Where the index's bar stands: the one place to move it (under the row now).</summary>
-    public const ItemBarAt BarAt = ItemBarAt.Under;
+    public const ItemBarAt BarAt = ItemBarAt.Lead;
 
     /// <summary>[S-16957] What the Number style's face draws: the parts, the index a reading at the end, its bar.</summary>
     public static ItemShape Shape { get; } = ItemShape.Of(Parts, [], reading: true, barAt: BarAt);

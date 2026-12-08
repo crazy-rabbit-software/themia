@@ -111,7 +111,7 @@ public sealed class AirQualityTests
         var sizing = AirLayout.Sizing(new AirQualityConfig());
 
         Assert.Equal(ItemLayout.Face(AirLayout.Shape, 0, 0).Natural.Height, sizing.Natural.Height);
-        Assert.True(AirLayout.Shape.Under, "the bar under the row");
+        Assert.True(AirLayout.Shape.UnderLead, "the bar under the leaf");
         Assert.True(sizing.FixedHeight);
         Assert.True(sizing.Min.Width >= ItemLayout.LeastWidth && sizing.Max.Width > sizing.Natural.Width);
         Assert.Empty(sizing.Problems());

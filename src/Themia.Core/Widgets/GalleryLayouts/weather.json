@@ -50,23 +50,7 @@
       ]
     },
     {
-      "width": 19,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "airQuality",
-              "x": 0,
-              "y": 0,
-              "w": 19,
-              "h": 8
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 17,
+      "width": 25,
       "sections": [
         {
           "widgets": [
@@ -74,24 +58,22 @@
               "pick": "weatherNow",
               "x": 0,
               "y": 0,
-              "w": 17,
+              "w": 25,
               "h": 6
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 16,
-      "sections": [
-        {
-          "widgets": [
+            },
+            {
+              "pick": "airQuality",
+              "x": 0,
+              "y": 10,
+              "w": 25,
+              "h": 6
+            },
             {
               "pick": "moon",
               "x": 0,
-              "y": 0,
-              "w": 16,
-              "h": 8
+              "y": 20,
+              "w": 25,
+              "h": 6
             }
           ]
         }
