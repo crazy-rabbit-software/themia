@@ -179,6 +179,16 @@ public sealed partial class RowBlock : Grid, IInked
         }
     }
 
+    /// <summary>What stands in the lead (a glyph, an icon), or null.</summary>
+    public UIElement? LeadElement => _lead.Child;
+
+    /// <summary>[S-17332] The lead column's width (its element keeps its own size, centred in it).</summary>
+    public double LeadWidth
+    {
+        get => _lead.Width;
+        set => _lead.Width = value;
+    }
+
     /// <summary>Lead the row with an element of the lead's size (an avatar, an app or file icon, a check).</summary>
     public void Lead(FrameworkElement element) => _lead.Child = element;
 

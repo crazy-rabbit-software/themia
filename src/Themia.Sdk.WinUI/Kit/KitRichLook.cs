@@ -57,7 +57,7 @@ public sealed class KitRichLook : IKitLook
         if (plan.Density is { } density)
         {
             Func<double, FrameworkElement?>? own = LeadAt is { } at ? size => at(item, size)
-                : Lead is { } widgetLead && item.Lead.Kind != KitLeadKind.Icon ? _ => widgetLead(item)
+                : Lead is { } widgetLead ? _ => widgetLead(item)
                 : null;
             var row = KitItemFace.Draw(item, draw, density, own);
             Write(row, item, draw);

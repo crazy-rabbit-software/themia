@@ -263,6 +263,9 @@ public sealed partial class KitList
             _addRow.Element.Height = _plan.FootHeight;
         }
 
+        // [S-17332] The add row's + on the rows' lead column, its words on their titles' line.
+        _addRow?.LeadSide(_plan.Density is { } density ? KitItemFace.LeadSide(density) : FamilyShape.Icon);
+
         CapToWholeLines();
     }
 

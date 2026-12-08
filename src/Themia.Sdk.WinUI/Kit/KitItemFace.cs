@@ -73,9 +73,10 @@ public static class KitItemFace
         }
 
         block.Height = draw.Height;
+        // The widget's own lead (or the site's icon) first, as the kit's rows ask it; else the kit's glyph.
         var lead = !draw.Plan.Lead ? null
-            : item.Lead.Kind == KitLeadKind.Icon && Enum.TryParse<KitIcon>(item.Lead.Value, out var icon) ? new ItemLead(KitIcons.Glyph(icon), KitDraw.Tone(item.Lead.Tone, ColourRole.TextSecondary))
             : view.Lead.Own is not null ? new ItemLead(Glyphs.File, ColourRole.TextSecondary, Key: LeadKey(item))
+            : item.Lead.Kind == KitLeadKind.Icon && Enum.TryParse<KitIcon>(item.Lead.Value, out var icon) ? new ItemLead(KitIcons.Glyph(icon), KitDraw.Tone(item.Lead.Tone, ColourRole.TextSecondary))
             : null;
         var shown = new Item(
             item.Id,

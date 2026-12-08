@@ -87,11 +87,13 @@ public static class KitSizing
     /// <summary>[S-11400] Columns held to 1 or 2.</summary>
     public static int ClampColumns(int columns) => Math.Clamp(columns, 1, MaxColumns);
 
-    /// <summary>[S-2440] The config's choice, held to its ranges: one column.</summary>
+    /// <summary>[S-2440] The config's choice, held to its ranges: one column. [S-17330] A list in a density lays its rows.</summary>
     public static KitRowsChoice Choice(IKitRows rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        return new(ClampRows(rows.Rows), ClampLines(rows.Lines, MaxLines));
+        return rows is Items.IListDensity { OffersDensity: true } list
+            ? KitRowsChoice.Of(rows.Rows, list.Density)
+            : new(ClampRows(rows.Rows), ClampLines(rows.Lines, MaxLines));
     }
 
     /// <summary>
