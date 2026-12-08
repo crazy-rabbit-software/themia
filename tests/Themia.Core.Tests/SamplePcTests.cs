@@ -51,6 +51,20 @@ public sealed class SamplePcTests
         => Assert.Equal(SeriesHistory.Capacity(source), SamplePc.Readings(source).Count);
 
     [Fact]
+    public void S17474_the_sample_has_three_adapters_listed_busiest_first_and_its_totals_are_the_wifis()
+    {
+        var addresses = SamplePc.Readings(Sources.LocalAddresses)[^1];
+        foreach (var sample in SamplePc.Readings(Sources.Network))
+        {
+            Assert.Equal([SamplePc.WifiId, SamplePc.VpnId, SamplePc.SwitchId], sample!.Interfaces.Where(i => NetworkDetailRules.Listed(i, addresses)).Select(i => i.Id));
+            Assert.Equal((sample.Interfaces[0].Down, sample.Interfaces[0].Up), (sample.Down, sample.Up));
+            Assert.True(sample.Interfaces[0].Total >= sample.Interfaces[1].Total);
+        }
+
+        Assert.Equal(SamplePc.LocalAddress, addresses[SamplePc.WifiId]);
+    }
+
+    [Fact]
     public void S1931_the_newest_readings_are_the_sample_laptops_figures()
     {
         Assert.Equal(SamplePc.CpuNow, SamplePc.Readings(Sources.Cpu)[^1].Fraction!.Value, 6);
@@ -64,7 +78,7 @@ public sealed class SamplePcTests
         Assert.Equal(TimeSpan.FromMinutes(221), battery.Remaining);
 
         // A private address and a documentation one: never anybody's real address.
-        Assert.StartsWith("192.168.", SamplePc.Readings(Sources.LocalAddresses)[^1].Values.Single(), StringComparison.Ordinal);
+        Assert.StartsWith("192.168.", SamplePc.Readings(Sources.LocalAddresses)[^1][SamplePc.WifiId], StringComparison.Ordinal);
         Assert.StartsWith("203.0.113.", SamplePc.Readings(Sources.PublicAddress)[^1].Address, StringComparison.Ordinal);
     }
 
