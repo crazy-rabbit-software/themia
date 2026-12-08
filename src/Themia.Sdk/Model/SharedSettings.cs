@@ -210,8 +210,8 @@ public static class SharedSettings
         },
         held => held.Graph is { Spans.Count: > 1 });
 
-    /// <summary>[S-5143] The exchange-rate atoms' pair.</summary>
-    public static SharedSetting<ExchangePairConfig> ExchangePair { get; } = new(
+    /// <summary>[S-5143] A pair of the ECB's reference rates (<see cref="IExchangePair"/>).</summary>
+    public static SharedSetting<IExchangePair> ExchangePair { get; } = new(
         "exchangePair",
         (a, b) => a.BaseCurrency == b.BaseCurrency && a.QuoteCurrency == b.QuoteCurrency,
         (from, to) =>
