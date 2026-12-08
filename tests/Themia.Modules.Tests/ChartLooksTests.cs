@@ -21,6 +21,7 @@ public sealed class ChartLooksTests
     private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
     {
         ["cpu"] = ChartType.Area, ["gpu"] = ChartType.Area, ["memory"] = ChartType.Area, ["disk"] = ChartType.Area,
+        ["diskRead"] = ChartType.Area, ["diskWrite"] = ChartType.Area,
         ["ping"] = ChartType.Area, ["network"] = ChartType.Area, ["stock"] = ChartType.Area,
     };
 
