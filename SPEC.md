@@ -15491,8 +15491,8 @@ view (current bluetooth))". The device items below became the item base; their r
   the moon) draws the family's 4 track under that line, 8 under it (`ItemLayout.BarGap`): line, gap and track are the 36
   band (`ItemLayout.ValueBand`), and the bar is as wide as that block is tall (36, `ItemLayout.BlockSide`), so the block is
   square; the block's right edge stands one inset (12) from the item's right edge (`ItemLayout.EndPlace`), the bar fills
-  from its left in its role, and the value's line is centred over the bar (a line wider than the bar reaches past its ends
-  evenly). An item that shows no bar (a rate, a price, a ping, a device without a level) ends its line on that same inset,
+  from its left in its role, and the value's line is centred over the bar (a line wider than the bar, "25 EAQI", makes the
+  block as wide as itself, the bar centred under it: the line never leaves the item). An item that shows no bar (a rate, a price, a ping, a device without a level) ends its line on that same inset,
   right-aligned. A Dense or Compact row's end is the same block at its own size: its Body or Caption end, 4, the track, the
   bar 24 wide. The bar adds no height and no width of its own; a kind's least width counts the number and its unit on the
   one line (`ItemLayout.ValueWidth`). A grid's card draws its bar as its track under its parts (`ItemLayout.CellBar`), a
