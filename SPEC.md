@@ -7331,16 +7331,16 @@ Countdown C-61 keep-open (above).
 - [S-1140], [S-6311], [S-6312], [S-6313], [S-6317]: moved with the CPU widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Cpu/`).
 - **[S-1143]** Uptime wording (`CpuRules.Uptime`, used by the power tile), two largest units:
   `3d 4h`, `2h 5m`, `7m`.
-- **[S-6310]** *(Retired with the CPU cores widget, [S-17470]: the hub reads no per-processor counter, no `CpuCores`
+- **[S-6310]** *(Retired with the CPU cores widget, [S-17479]: the hub reads no per-processor counter, no `CpuCores`
   source, no `CpuCoreRules`.)*
 - **[S-6314]** **Gauge** (CPU, memory, GPU): the reading inside the shared gauge ([S-6302]).
-- **[S-6318]** *(Retired with the CPU cores widget, [S-17470]: no per-core history, `CoreHistory` and
+- **[S-6318]** *(Retired with the CPU cores widget, [S-17479]: no per-core history, `CoreHistory` and
   `SystemInterests.CoreHistorySeconds` are gone.)*
 - **[S-6319]** A core's graph: its history (the main graph's band, stepping as it does, [S-6331]) in its
   load's role, under its load in Caption (primary) 4 above it where the cell is at least 36 tall; the
   cells 8 apart in the grid whose cells come closest to half again as wide as tall, at least 32 wide and
   16 tall, else none (`MeterPlan.Graphs`). Room at L and XL is larger cells, never a larger figure.
-- The original's per-core grid went with the CPU cores widget ([S-17470]).
+- The original's per-core grid went with the CPU cores widget ([S-17479]).
 
 ## Displays (WP2)
 
@@ -8436,7 +8436,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-11000]** **A subject's atoms.** Each of CPU, memory, GPU, disk, network, ping and battery is
   its **reading** (the kind id stays: `cpu`, `memory`, ...), its **history** (its metric's graph, [S-14713]: `cpuLoad`,
   `memoryInUse`, ... drawing Line), and where it had details its **facts**, a single metric each (`cpuSpeed`, ..., [S-14604]); extra atom: network
-  adapters (the CPU cores and GPU engines atoms are gone, [S-17470], [S-17471]). Every atom of a subject reads the subject's one series or feed from the hub ([S-2504]).
+  adapters (the CPU cores and GPU engines atoms are gone, [S-17479], [S-17471]). Every atom of a subject reads the subject's one series or feed from the hub ([S-2504]).
   Inside its range an atom shows the same parts, nothing appearing with size ([S-11800]).
 - **[S-11001]** **A reading** in its default (Number) style is the item base's item ([S-17190]): one item tall (60),
   its width from its least to no practical most. Its other drawings are styles of the same atom, each its own sizing.
