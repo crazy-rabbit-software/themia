@@ -155,7 +155,8 @@ public static class KitMenuLines
                 v => config.Lines = v));
         }
 
-        if (config is IListDensity { OffersDensity: true } dense)
+        // [S-3590] A list whose style picker holds the density (List, Compact list) has no second line for it.
+        if (config is IListDensity { OffersDensity: true, HeldByStyle: false } dense)
         {
             yield return Density(menu, dense);
         }

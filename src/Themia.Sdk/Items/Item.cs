@@ -57,6 +57,12 @@ public interface IListDensity
 
     /// <summary>Whether the density is the user's to choose now (an item list in its Row list, Grid or Table is neither).</summary>
     bool OffersDensity => true;
+
+    /// <summary>
+    /// [S-3590] [S-17330] Whether the kind's style picker is where the density is set (its List and Compact list are the two
+    /// densities): it then has no Density line of its own, one setting in one place.
+    /// </summary>
+    bool HeldByStyle => false;
 }
 
 /// <summary>[S-17330] An item list's arrangement as its density and back.</summary>

@@ -56,6 +56,16 @@ public static class SharedRowLines
             return [.. marked.Select((line, i) => Wired(line, Spread, differ?[i] ?? false, top: true))];
         }
 
+        // [S-3590] [S-17330] Every holder sets it with its style picker (an item list's List and Compact list): the page of
+        // several has no style picker for kinds apart, so the density's one line stands for them, over the first's copy.
+        if (holding.FirstOrDefault(h => SharedSettings.HeldByStyle(setting, h.Config)) is { Config: Themia.Sdk.Items.IListDensity } styled)
+        {
+            var scratch = styled.Config.Clone();
+            void Spread() => spread(scratch);
+            var line = Themia.Sdk.WinUI.Kit.KitMenuLines.Density(new WidgetMenuLines(Spread), (Themia.Sdk.Items.IListDensity)scratch);
+            return [Wired(line, Spread, mixed, top: true)];
+        }
+
         return [];
     }
 
