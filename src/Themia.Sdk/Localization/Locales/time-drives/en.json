@@ -61,7 +61,7 @@
   "items.columnTitles": "Column titles",
   "items.style.list": "List",
   "items.style.rowList": "Row list",
-  "items.style.columnList": "Column list",
+  "items.style.columnList": "Compact list",
   "items.style.grid": "Grid",
   "items.style.table": "Table"
 }

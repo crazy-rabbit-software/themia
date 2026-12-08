@@ -26,7 +26,8 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// it is just so that they look as similar as possible"). <b>List</b>: in the card's inset its lead (36: a drive's own picture,
 /// a glyph at 28), 8, its title (Body, primary, left-aligned, cut with its ellipsis) with its subtitle right under it
 /// (Caption, secondary), 12, its end (a reading at 28, a text, a button) at the item's end; 12 under that row the bar across
-/// it, the inset under the bar. <b>Column list</b>: the same in a compact row (a 16 lead, the end in Body), the bar under it.
+/// it, the inset under the bar. <b>Column list</b> (the Compact density, [S-17331]): one line, a 16 lead, the title and its
+/// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, the bar under it.
 /// <b>Row list</b> and <b>Grid</b>: a column of its parts, centred: the title, the 32 lead, the end, the bar (standing up in a
 /// row list), the subtitle, the note. <b>Table</b>: each part in its column. [S-17180] A bar under the lead (the devices')
 /// stands 4 under the lead instead, exactly as wide as the lead's box, the lead and its bar centred down the item (the lead
@@ -47,9 +48,12 @@ public sealed partial class ItemView : Grid
     private readonly StackPanel _ends;
     private readonly Button _action;
     private readonly ChartBar _bar;
-    private readonly StackPanel? _texts;
+    private readonly Panel? _texts;
     private readonly bool _underLead;
     private readonly double _leadSide;
+
+    /// <summary>[S-17180] The lead and the bar under it, in the lead's width; null where the bar is not under the lead.</summary>
+    private StackPanel? _leadStack;
 
     /// <summary>An item in <paramref name="style"/>, its bar under it or (<paramref name="barAt"/> Lead) under its lead.</summary>
     public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under)
@@ -76,7 +80,8 @@ public sealed partial class ItemView : Grid
         _leadSide = side;
 
         _title = Line(FamilyType.Body, ColourRole.TextPrimary);
-        _subtitle = Line(vertical || style == ItemStyle.Table ? FamilyType.Body : FamilyType.Caption, ColourRole.TextSecondary);
+        // [S-17331] A compact row's subtitle stands on the title's line, so in its type.
+        _subtitle = Line(vertical || compact ? FamilyType.Body : FamilyType.Caption, ColourRole.TextSecondary);
         _note = Line(FamilyType.Caption, ColourRole.TextSecondary);
         _end = Line(FamilyType.Body, ColourRole.TextSecondary);
         _second = Line(FamilyType.Body, ColourRole.TextSecondary);
@@ -120,7 +125,9 @@ public sealed partial class ItemView : Grid
         }
         else
         {
-            _texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } };
+            _texts = compact
+                ? new ItemLinePanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } }
+                : new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } };
             BuildRow(compact);
         }
     }
@@ -146,6 +153,12 @@ public sealed partial class ItemView : Grid
 
     /// <summary>The lead's slot (a widget's own picture is hooked on it).</summary>
     public ItemLeadSlot Lead => _lead;
+
+    /// <summary>[S-17332] The title's words (a kit row's rename box stands in their box).</summary>
+    public TextBlock TitleText => _title;
+
+    /// <summary>[S-17332] The end's text (a kit row's age, rewritten on the ticker).</summary>
+    public TextBlock EndText => _end;
 
     /// <summary>[S-16948] The end's button was pressed (Join).</summary>
     public event Action<ItemView>? Acted;
@@ -182,7 +195,7 @@ public sealed partial class ItemView : Grid
         {
             // A stack's spacing skips a part not drawn: the lead alone, or the bar alone in the lead's width, stands centred.
             RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            var lead = new StackPanel
+            _leadStack = new StackPanel
             {
                 Spacing = FamilySpace.S1,
                 Width = _leadSide,
@@ -190,12 +203,22 @@ public sealed partial class ItemView : Grid
                 Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0),
                 Children = { _lead, _bar },
             };
-            Place(lead, 0, 0);
+            Place(_leadStack, 0, 0);
+        }
+        else if (compact)
+        {
+            // [S-17331] The Compact row's one line centred in the row, the bar's track 4 under it (its 8 the row's natural adds).
+            _lead.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
+            _bar.Margin = new Thickness(0, 0, 0, FamilySpace.S1);
+            RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Place(_lead, 0, 0);
+            Place(_bar, 1, 0, 3);
         }
         else
         {
             _lead.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
-            _bar.Margin = new Thickness(0, compact ? 0 : FamilySpace.S3, 0, 0);
+            _bar.Margin = new Thickness(0, FamilySpace.S3, 0, 0);
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -343,6 +366,13 @@ public sealed partial class ItemView : Grid
             _bar.Visibility = Visibility.Collapsed;
         }
 
+        // [S-17332] An item with neither a lead nor a bar under it (a kit row whose lead is off) has no lead column: its texts
+        // stand at the inset, as the item base's own rows without a lead do.
+        if (_leadStack is not null)
+        {
+            _leadStack.Visibility = Shown(_lead.Visibility == Visibility.Visible || _bar.Visibility == Visibility.Visible);
+        }
+
         if (_style == ItemStyle.Table && draw.Columns is { } columns)
         {
             Columns(columns, draw.Inner);
@@ -443,5 +473,70 @@ public sealed partial class ItemView : Grid
         SetColumn(element, column);
         SetColumnSpan(element, span);
         Children.Add(element);
+    }
+}
+
+/// <summary>
+/// [S-17331] A compact row's one line: the title as wide as its text (cut with its ellipsis at the line's end), the subtitle
+/// after it 8 apart in the room left, cut too, and dropped where that room would not show a word's start (24): the title is
+/// what is read. Both on one baseline (one type step).
+/// </summary>
+internal sealed partial class ItemLinePanel : Panel
+{
+    /// <summary>The least room a subtitle stands in: under it the line is the title's alone.</summary>
+    private const double Least = 24;
+
+    private double _subtitle;
+
+    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
+    {
+        var width = double.IsFinite(availableSize.Width) ? availableSize.Width : double.PositiveInfinity;
+        var height = 0.0;
+        var used = 0.0;
+        _subtitle = 0;
+        for (var i = 0; i < Children.Count; i++)
+        {
+            var child = Children[i];
+            if (i == 0)
+            {
+                child.Measure(new Windows.Foundation.Size(width, availableSize.Height));
+                used = child.DesiredSize.Width;
+            }
+            else
+            {
+                var room = width - used - FamilySpace.S2;
+                var shown = child.Visibility == Visibility.Visible && room >= Least;
+                child.Measure(new Windows.Foundation.Size(shown ? room : 0, availableSize.Height));
+                if (shown)
+                {
+                    _subtitle = Math.Min(room, child.DesiredSize.Width);
+                    used += FamilySpace.S2 + _subtitle;
+                }
+            }
+
+            height = Math.Max(height, child.DesiredSize.Height);
+        }
+
+        return new Windows.Foundation.Size(double.IsFinite(width) ? Math.Min(width, used) : used, height);
+    }
+
+    protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size finalSize)
+    {
+        if (Children.Count == 0)
+        {
+            return finalSize;
+        }
+
+        var title = Children[0];
+        var titleWidth = Math.Min(finalSize.Width, title.DesiredSize.Width);
+        title.Arrange(new Windows.Foundation.Rect(0, 0, titleWidth, finalSize.Height));
+        for (var i = 1; i < Children.Count; i++)
+        {
+            var x = titleWidth + FamilySpace.S2;
+            var width = i == 1 ? Math.Max(0, Math.Min(_subtitle, finalSize.Width - x)) : 0;
+            Children[i].Arrange(new Windows.Foundation.Rect(x, 0, width, width > 0 ? finalSize.Height : 0));
+        }
+
+        return finalSize;
     }
 }

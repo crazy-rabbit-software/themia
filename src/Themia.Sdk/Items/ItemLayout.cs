@@ -65,8 +65,8 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// should be possible to add a block gap into the widget so that they are dymanic but it looks like different widgets").
 /// Every item has one size in whole grid cells, from the parts the list draws: <b>List</b> the device item (the inset, the
 /// lead's 36 line, 12, the bar's track, the inset: 80 on the default grid), down from the card's top edge the card's whole
-/// width, or across where the card holds one item's height and two items' width; <b>Column list</b> a compact row (28, or
-/// 40 with a second line, the bar's 8 under it); <b>Row list</b> a column of the parts side by side from the card's left
+/// width, or across where the card holds one item's height and two items' width; <b>Column list</b> the Compact row (28 of
+/// one line, the bar's 8 under it); <b>Row list</b> a column of the parts side by side from the card's left
 /// edge; <b>Grid</b> cards of one size from the card's left and top edges, the whole columns the width holds; <b>Table</b>
 /// rows of 28 under the column titles. The block gap is grid cells between two items (not in a table). The first line
 /// shown is the scroll's (<see cref="ItemScroll"/>). Pure.
@@ -133,9 +133,20 @@ public static class ItemLayout
     public static double ListNatural(ItemShape shape)
         => FamilySpace.ContentTop + ListLine(shape) + (shape.Under ? FamilySpace.S3 + FamilyShape.Track : 0) + FamilySpace.Inset;
 
-    /// <summary>[S-16943] [S-17180] A Column list row's natural height: the family's row of one or two lines, the bar's 8 under it where it lies under the row (under the 16 lead it stands in the row).</summary>
+    /// <summary>
+    /// [S-16943] [S-17331] [S-17180] A Column list row's (the Compact density's) natural height: the family's row of one line
+    /// (28, 30 on the default grid) whatever its parts (a subtitle stands on its line), the bar's 8 under it where it lies under
+    /// the row (under the 16 lead it stands in the row).
+    /// </summary>
     public static double CompactNatural(ItemShape shape)
-        => FamilyShape.RowHeight(shape.Subtitle || shape.Note ? 2 : 1) + (shape.Under ? FamilySpace.S1 + FamilyShape.Track : 0);
+        => FamilyShape.Row1 + (shape.Under ? FamilySpace.S1 + FamilyShape.Track : 0);
+
+    /// <summary>
+    /// [S-17330] A row's natural height in <paramref name="density"/> where its list holds every row to one height whatever its
+    /// item has (a kit list's): Regular the List item with its lead (the inset, 36, the inset: 60), Compact the one line (28).
+    /// </summary>
+    public static double RowNatural(ItemDensity density)
+        => density == ItemDensity.Compact ? CompactNatural(default) : ListNatural(new ItemShape(Lead: true, Subtitle: true, End: true, Bar: false, Note: false));
 
     /// <summary>[S-16942] A row list column's parts, top to bottom: the title, the lead, the end, the standing bar, the subtitle and the note, 4 apart.</summary>
     public static double StackNatural(ItemShape shape, bool standingBar)
