@@ -39,7 +39,7 @@ public static class KitChecks
 
         var sized = choices.Rows;
         // [S-17332] A density's rows have its lines (Regular two, Compact one) and its row's height.
-        var rowLines = sized.Density is { } density ? (density == Items.ItemDensity.Regular ? 2 : 1) : choices.OneLine ? 1 : KitSizing.ClampLines(sized.Lines);
+        var rowLines = sized.Density is { } density ? Items.ItemDensities.Lines(density) : choices.OneLine ? 1 : KitSizing.ClampLines(sized.Lines);
         var natural = sized.Density is not null ? sized.RowNatural : FamilyShape.RowHeight(rowLines);
         // [S-12807] The add row is the list's last. [S-14811] A check list's card is its rows and the add row's place
         // (KitSizing.Parts), each at its one size, the add row right under the rows; where the list cannot add (a read-only

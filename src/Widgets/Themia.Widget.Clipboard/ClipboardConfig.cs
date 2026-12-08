@@ -37,8 +37,8 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
     /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
     int Themia.Sdk.Kit.IKitRows.Lines
     {
-        get => Density == Themia.Sdk.Items.ItemDensity.Regular ? 2 : 1;
-        set => Density = value >= 2 ? Themia.Sdk.Items.ItemDensity.Regular : Themia.Sdk.Items.ItemDensity.Compact;
+        get => Themia.Sdk.Items.ItemDensities.Lines(Density);
+        set => Density = Themia.Sdk.Items.ItemDensities.WithLines(Density, value);
     }
 
     bool Themia.Sdk.Kit.IKitRows.OffersLines => false;

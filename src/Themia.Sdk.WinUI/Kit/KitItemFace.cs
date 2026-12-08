@@ -11,7 +11,7 @@ namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
 /// [S-17332] A kit item drawn as the item base's one row (owner, 2026-12-08: "One row component with two densities"): an
-/// <see cref="ItemView"/> in the plan's density (Regular the List item, Compact the Column list's row) standing as a
+/// <see cref="ItemView"/> in the plan's density (Regular the List item, Dense the Dense list's row, Compact the Column list's row) standing as a
 /// <see cref="RowBlock"/>'s face, so a kit list's row is pixel for pixel the item base's and the list keeps what it holds
 /// (the row's keyboard ring, its divider, its pointer, menu and keys). The kit's lead (its glyph, the site's icon) or the
 /// widget's own (a file's icon, the check) stands in the item's lead slot at the density's glyph size (28 in a Regular row's
@@ -20,11 +20,14 @@ namespace Themia.Sdk.WinUI.Kit;
 /// </summary>
 public static class KitItemFace
 {
-    /// <summary>A lead's drawn size in <paramref name="density"/>: a Regular row's glyph (28), a Compact row's (16).</summary>
-    public static double LeadSize(ItemDensity density) => density == ItemDensity.Regular ? FamilyType.Big28.FontSize : FamilyShape.Icon;
+    /// <summary>
+    /// A widget's own lead's drawn size in <paramref name="density"/> (a site's or file's icon, the check): a Regular row's
+    /// glyph (28 in its 36), a Dense row's whole slot (24), a Compact row's (16).
+    /// </summary>
+    public static double LeadSize(ItemDensity density) => density == ItemDensity.Regular ? ItemLayout.LeadGlyph(density) : ItemLayout.LeadSide(density);
 
-    /// <summary>The lead slot's side in <paramref name="density"/>: a Regular row's 36, a Compact row's 16.</summary>
-    public static double LeadSide(ItemDensity density) => density == ItemDensity.Regular ? FamilyType.Big28.LineHeight : FamilyShape.Icon;
+    /// <summary>The lead slot's side in <paramref name="density"/> (<see cref="ItemLayout.LeadSide"/>): 36, 24 or 16.</summary>
+    public static double LeadSide(ItemDensity density) => ItemLayout.LeadSide(density);
 
     /// <summary>
     /// A row for <paramref name="item"/> in <paramref name="density"/>; <paramref name="own"/> draws a lead of the widget's (at

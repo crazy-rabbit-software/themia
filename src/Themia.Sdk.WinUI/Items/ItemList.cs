@@ -284,7 +284,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             Decorate?.Invoke(_items[i], _views[i]);
         }
 
-        if (draw.Shape.Even && _style is ItemStyle.List or ItemStyle.ColumnList && _items.Count > 1)
+        if (draw.Shape.Even && ItemDensities.IsRow(_style) && _items.Count > 1)
         {
             var end = ItemLayout.EvenEnd(_views.Take(_items.Count).Select(v => v.EndWidth()));
             _draw = draw with { EndWidth = end };

@@ -385,6 +385,39 @@ public sealed class ItemBaseTests
         Assert.False(ItemDensities.IsRow(ItemStyle.Grid));
     }
 
+    [Fact]
+    public void S17470_the_dense_row_is_two_lines_in_four_cells_with_a_24_lead()
+    {
+        // Two whole lines, a Body title over a Caption subtitle with 2 over and under: 40, four cells, whatever a kit row has.
+        Assert.Equal(FamilyType.BodyLine + FamilyType.CaptionLine + 4, ItemLayout.RowNatural(ItemDensity.Dense));
+        Assert.Equal(40, ItemLayout.RowNatural(ItemDensity.Dense));
+        Assert.Equal(40, ItemSize.Optimal(ItemLayout.RowNatural(ItemDensity.Dense), Grid));
+        Assert.Equal((24.0, 20.0), (ItemLayout.LeadSide(ItemDensity.Dense), ItemLayout.LeadGlyph(ItemDensity.Dense)));
+        Assert.Equal((36.0, 28.0), (ItemLayout.LeadSide(ItemDensity.Regular), ItemLayout.LeadGlyph(ItemDensity.Regular)));
+        Assert.Equal((16.0, 16.0), (ItemLayout.LeadSide(ItemDensity.Compact), ItemLayout.LeadGlyph(ItemDensity.Compact)));
+
+        // The Dense list: every item that row (a bar under its lead stands in it; under the row it adds its 8), stacked, the last cut.
+        var parts = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End], []);
+        Assert.Equal(40, ItemLayout.Size(ItemStyle.DenseList, parts, ItemCells.Base, Grid).Height);
+        Assert.Equal(40, ItemLayout.Size(ItemStyle.DenseList, ItemShape.Device, ItemCells.Base, Grid).Height);
+        Assert.Equal(50, ItemLayout.Size(ItemStyle.DenseList, BarUnder, ItemCells.Base, Grid).Height);
+        var lay = Lay(ItemStyle.DenseList, 10, 300, 100, shape: parts);
+        Assert.Equal(new[] { 0.0, 40.0, 80.0 }, lay.Boxes.Select(b => b.Y));
+        Assert.All(lay.Boxes, b => Assert.Equal(40, b.Height));
+        Assert.False(lay.Across);
+        Assert.Equal(5 * 40, ItemLayout.Sizing(ItemStyle.DenseList, 5, 0, parts).Natural.Height);
+
+        // Its arrangement is the Dense density and back; two lines, and a list asked for one line steps to Compact.
+        Assert.Equal(ItemDensity.Dense, ItemDensities.Of(ItemStyle.DenseList));
+        Assert.Equal(ItemStyle.DenseList, ItemDensities.Style(ItemDensity.Dense));
+        Assert.True(ItemDensities.IsRow(ItemStyle.DenseList));
+        Assert.Equal((1, 2, 2), (ItemDensities.Lines(ItemDensity.Compact), ItemDensities.Lines(ItemDensity.Dense), ItemDensities.Lines(ItemDensity.Regular)));
+        Assert.Equal(ItemDensity.Dense, ItemDensities.WithLines(ItemDensity.Compact, 2));
+        Assert.Equal(ItemDensity.Regular, ItemDensities.WithLines(ItemDensity.Regular, 2));
+        Assert.Equal(ItemDensity.Dense, ItemDensities.WithLines(ItemDensity.Dense, 3));
+        Assert.Equal(ItemDensity.Compact, ItemDensities.WithLines(ItemDensity.Dense, 1));
+    }
+
     private sealed class Parts : IItemParts
     {
         public List<ItemPart> HiddenParts { get; set; } = [];

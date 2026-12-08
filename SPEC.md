@@ -15403,12 +15403,13 @@ view (current bluetooth))". The device items below became the item base; their r
   `ItemLayout.RowNatural`), **Compact** the Column list's row ([S-17331]). Every list widget draws its rows as one of the two
   through the item base's `ItemView`, the kit's lists too ([S-17332]): one row, never a second. A list holds its density as one
   shared setting, **Density** (`IListDensity`, `SharedSettings.ListDensity`, the page of several sets it once), its line
-  (Regular, Compact, `KitMenuLines.Density`) under Rows: a kit list's in place of the Lines per row it had. A kind on the
+  (Compact, Dense, Regular, `KitMenuLines.Density`) under Rows: a kit list's in place of the Lines per row it had. A kind on the
   item base holds it as its arrangement (List is Regular, Column list Compact, `ItemDensities`): its style picker is the one
   place it is set ([S-3590], `IListDensity.HeldByStyle`, `SharedSettings.HeldByStyle`), no Density line beside it; on the
   page of several, where kinds apart have no style picker, the Density line stands for them (`SharedRowLines`). A row without a second line in Regular stands its title
-  centred. Column list was a compact row of one line or two (28 or 40); it became the Compact row, so a list has two row
-  heights, 60 and 30, never a third. Tests `ItemBaseTests.S17330_`.
+  centred. Column list was a compact row of one line or two (28 or 40); it became the Compact row. A third density, **Dense**
+  ([S-17470]), came on the owner's word of the renders: a list has three row heights, 60, 40 and 30, one per density, whatever
+  the widget. Tests `ItemBaseTests.S17330_`.
 - **[S-17331]** **The Compact row**: one line, 28 (30 on the default grid) whatever its item has: the card's inset either
   side, a 16 lead, 8, the title (Body, cut with its ellipsis), the subtitle 8 after it on the same line in Body secondary
   (a note after it, " · ") in the room the title leaves, dropped where that room is under 24 (`ItemLinePanel`), the end in
@@ -15427,11 +15428,30 @@ view (current bluetooth))". The device items below became the item base; their r
   monogram, the mail glyph where the slot holds no two initials; sender over subject, the age at the end), Notifications (the
   app's icon), Contacts (the person's monogram or picture), Recent files (the file's own icon; name over folder), Feed (the
   site's icon, the feed glyph without one; headline over source) and Top processes (the program's own icon; the program over
-  its other figure, the reading at the end) start **Regular**; Clipboard (its kind's marker), Tasks (the check circle; the
+  its other figure, the reading at the end) start **Dense** ([S-17470]; they started Regular before it); Clipboard (its kind's marker), Tasks (the check circle; the
   add row under the rows) and Folder's List style (the file's own icon; the date modified at the end, the type under the name
   in Regular) start **Compact**. Folder's Details, Grid and Icons keep their own rows and cells (no density there); Top
   processes' rows are the detail list's ([S-2404]) drawn as the item row (`DetailView`'s `ListRow` over an `ItemView`), the
   network adapters' list keeps its family rows. Tests `SharedSettingsTests` (the carriers), each kind's menu and sizing tests.
+- **[S-17470]** **The Dense row** (owner, 2026-12-08, of the renders: "the feed widget is too spacious, i want you to create a
+  dense version for it that you can also use for other widgets"; "the notifications are too spacious, try to use the same dense
+  design as the rss feed there as well"; "mail is too spacious as well"; "contacts are too spacious"): the Regular row at
+  another density, the same parts in the same places, tighter. 40 tall (the family's two-line row, `FamilyShape.Row2`: a Body
+  line over a Caption line with 2 over and under; four cells on the default grid) whatever its item has: the card's inset either
+  side, a **24** lead (`ItemLayout.DenseLead`: a glyph at 20, a person's monogram in a 24 circle with its initials in Caption, a
+  file's, an app's or a site's icon at 24), centred down the row, 8, the title (Body, one line, cut with its ellipsis) over the
+  subtitle (Caption, secondary, the note after it " · "), the end in Caption at the row's end; a bar under the 24 lead within
+  the row, or its track 4 under the row (48, 50 on the grid). Its numbers stand with the other densities' in `ItemLayout`
+  (`RowNatural`, `DenseNatural`, `LeadSide`, `LeadGlyph`); the kit's faces read them (`KitItemFace`). On the item base it is the
+  **Dense list** arrangement (`ItemStyle.DenseList`, the style picker's "Dense list"; `ItemDensities`); a kit list's Density
+  line offers Compact, Dense and Regular, tightest first. What each list's second line holds is its Regular row's (Feed the site
+  and, with Show preview, the summary after it; Mail the subject; Notifications the text; Contacts the role, company or address;
+  Recent files the folder; Top processes the other figure). **Defaults**: Feed, Mail, Notifications, Contacts, Recent files and
+  Top processes start Dense (Mail, Notifications and Contacts in the Dense list, first in their style picker:
+  `ItemStyles.Lists`); Clipboard, Tasks and Folder's List style start Compact; Regular stays selectable and is no list's
+  default. A list that stored no density takes its kind's; a stored Regular or Compact stays. A kit list asked for two lines
+  from Compact steps to Dense (`ItemDensities.WithLines`). WR-19: at one density every list's row has one height and one lead,
+  whatever the widget. Tests `ItemBaseTests.S17470_`, `ListDensityKindsTests.S17470_`.
 - **[S-16944]** **Grid**: the items as cards of one size (the kind's, else 140 wide and its parts' height: the title, the 32
   lead, the end, the subtitle, the note, a bar's track under them, 8 over and under), from the card's left and top edges, the
   whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, the last cut by the foot; the

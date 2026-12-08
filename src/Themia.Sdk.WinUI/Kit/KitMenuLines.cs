@@ -163,8 +163,9 @@ public static class KitMenuLines
     }
 
     /// <summary>
-    /// [S-17330] A list's Density, the one shared setting (owner, 2026-12-08: "One row component with two densities: Regular
-    /// ... and Compact ... Each list picks a sensible default; user can switch."): Regular or Compact.
+    /// [S-17330] [S-17470] A list's Density, the one shared setting (owner, 2026-12-08: "One row component with two densities: Regular
+    /// ... and Compact ... Each list picks a sensible default; user can switch."; and "create a dense version"): Compact, Dense or
+    /// Regular, tightest first.
     /// </summary>
     public static SettingsLine Density(WidgetMenuLines menu, IListDensity config)
     {
@@ -173,9 +174,9 @@ public static class KitMenuLines
         return WidgetMenuLines.Shared(SharedSettings.ListDensity, menu.Choice(
             null,
             Str.Kit_Density.Text(),
-            [((int)ItemDensity.Regular, Str.Kit_DensityRegular.Text()), ((int)ItemDensity.Compact, Str.Kit_DensityCompact.Text())],
+            [((int)ItemDensity.Compact, Str.Kit_DensityCompact.Text()), ((int)ItemDensity.Dense, Str.Kit_DensityDense.Text()), ((int)ItemDensity.Regular, Str.Kit_DensityRegular.Text())],
             (int)config.Density,
-            v => config.Density = v == (int)ItemDensity.Compact ? ItemDensity.Compact : ItemDensity.Regular));
+            v => config.Density = Enum.IsDefined((ItemDensity)v) ? (ItemDensity)v : ItemDensity.Dense));
     }
 
     /// <summary>[S-7063] One switch per optional field the widget offers ([S-6070]: only fields the current style draws).</summary>

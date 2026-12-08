@@ -20,6 +20,7 @@
     "items.style.list",
     "items.style.rowList",
     "items.style.columnList",
+    "items.style.denseList",
     "items.style.grid",
     "items.style.table"
   ],
@@ -62,6 +63,7 @@
   "items.style.list": "List",
   "items.style.rowList": "Row list",
   "items.style.columnList": "Compact list",
+  "items.style.denseList": "Dense list",
   "items.style.grid": "Grid",
   "items.style.table": "Table"
 }

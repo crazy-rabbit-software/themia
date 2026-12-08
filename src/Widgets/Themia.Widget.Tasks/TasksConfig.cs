@@ -50,8 +50,8 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
     int IKitRows.Lines
     {
-        get => Density == ItemDensity.Regular ? 2 : 1;
-        set => Density = value >= 2 ? ItemDensity.Regular : ItemDensity.Compact;
+        get => ItemDensities.Lines(Density);
+        set => Density = ItemDensities.WithLines(Density, value);
     }
 
     bool IKitRows.OffersLines => false;

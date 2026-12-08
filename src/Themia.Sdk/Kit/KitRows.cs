@@ -36,7 +36,7 @@ public readonly record struct KitRowsChoice(int Rows, int Lines, int Columns = 1
 {
     /// <summary>[S-17332] The choice's rows in <paramref name="density"/>: its lines follow it.</summary>
     public static KitRowsChoice Of(int rows, Items.ItemDensity density, int columns = 1)
-        => new(KitSizing.ClampRows(rows), density == Items.ItemDensity.Regular ? 2 : 1, columns, Density: density);
+        => new(KitSizing.ClampRows(rows), Items.ItemDensities.Lines(density), columns, Density: density);
 
     /// <summary>[S-17332] One row's natural height: the density's row, else the family's row of its lines.</summary>
     public double RowNatural => Density is { } density ? Items.ItemLayout.RowNatural(density) : FamilyShape.RowHeight(Lines);

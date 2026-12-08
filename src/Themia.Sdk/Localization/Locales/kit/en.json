@@ -15,6 +15,7 @@
     "kit.density",
     "kit.densityRegular",
     "kit.densityCompact",
+    "kit.densityDense",
     "kit.columns",
     "kit.unitRows",
     "kit.unitColumns",
@@ -40,6 +41,7 @@
   "kit.density": "Density",
   "kit.densityRegular": "Regular",
   "kit.densityCompact": "Compact",
+  "kit.densityDense": "Dense",
   "kit.columns": "Columns",
   "kit.unitRows": {
     "one": "{count} row",

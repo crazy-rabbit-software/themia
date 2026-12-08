@@ -142,11 +142,52 @@ public static class ItemLayout
         => FamilyShape.Row1 + (shape.Under ? FamilySpace.S1 + FamilyShape.Track : 0);
 
     /// <summary>
-    /// [S-17330] A row's natural height in <paramref name="density"/> where its list holds every row to one height whatever its
-    /// item has (a kit list's): Regular the List item with its lead (the inset, 36, the inset: 60), Compact the one line (28).
+    /// [S-17470] A Dense list row's natural height: the family's row of two lines (a Body title over a Caption subtitle, 2 over
+    /// and under them: 40, four cells on the default grid) whatever its parts, the bar's 8 under it where it lies under the row
+    /// (under the 24 lead it stands in the row).
     /// </summary>
-    public static double RowNatural(ItemDensity density)
-        => density == ItemDensity.Compact ? CompactNatural(default) : ListNatural(new ItemShape(Lead: true, Subtitle: true, End: true, Bar: false, Note: false));
+    public static double DenseNatural(ItemShape shape)
+        => FamilyShape.Row2 + (shape.Under ? FamilySpace.S1 + FamilyShape.Track : 0);
+
+    /// <summary>[S-17470] A Dense row's lead: its slot's side (a glyph's box, an avatar's circle, a file's or an app's icon), 24.</summary>
+    public const double DenseLead = FamilyShape.Icon + FamilySpace.S2;
+
+    /// <summary>[S-17470] A Dense row's glyph in its 24 lead: the family's 20.</summary>
+    public const double DenseGlyph = FamilyType.TitleSize;
+
+    /// <summary>
+    /// [S-17330] [S-17470] A row's natural height in <paramref name="density"/> where its list holds every row to one height
+    /// whatever its item has (a kit list's): Regular the List item with its lead (the inset, 36, the inset: 60), Dense the two
+    /// lines (40), Compact the one line (28).
+    /// </summary>
+    public static double RowNatural(ItemDensity density) => density switch
+    {
+        ItemDensity.Compact => CompactNatural(default),
+        ItemDensity.Dense => DenseNatural(default),
+        _ => ListNatural(new ItemShape(Lead: true, Subtitle: true, End: true, Bar: false, Note: false)),
+    };
+
+    /// <summary>
+    /// [S-17330] [S-17470] The lead slot's side in <paramref name="density"/>, every list's alike (WR-19): Regular 36 (the reading's
+    /// line), Dense 24, Compact 16.
+    /// </summary>
+    public static double LeadSide(ItemDensity density) => density switch
+    {
+        ItemDensity.Compact => FamilyShape.Icon,
+        ItemDensity.Dense => DenseLead,
+        _ => FamilyType.Big28.LineHeight,
+    };
+
+    /// <summary>
+    /// [S-17330] [S-17470] The lead's glyph in <paramref name="density"/> (a widget's own picture stands at the slot's side,
+    /// <see cref="LeadSide"/>, in Dense and Compact): Regular 28, Dense 20, Compact 16.
+    /// </summary>
+    public static double LeadGlyph(ItemDensity density) => density switch
+    {
+        ItemDensity.Compact => FamilyShape.Icon,
+        ItemDensity.Dense => DenseGlyph,
+        _ => FamilyType.Big28.FontSize,
+    };
 
     /// <summary>[S-16942] A row list column's parts, top to bottom: the title, the lead, the end, the standing bar, the subtitle and the note, 4 apart.</summary>
     public static double StackNatural(ItemShape shape, bool standingBar)
@@ -178,6 +219,7 @@ public static class ItemLayout
         {
             ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? ColumnWidth, grid), ItemSize.Optimal(ColumnNatural(shape), grid)),
             ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
+            ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
             ItemStyle.Grid => (ItemSize.Optimal(cells.CellWidth ?? CellWidth, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
             _ => (ItemSize.Optimal(AcrossWidth, grid), ItemSize.Optimal(ListNatural(shape), grid)),
@@ -238,7 +280,7 @@ public static class ItemLayout
                 header = titles ? h : 0;
                 (across, columns, pitch) = (false, 1, h);
                 break;
-            case ItemStyle.ColumnList:
+            case ItemStyle.ColumnList or ItemStyle.DenseList:
                 (across, columns, pitch) = (false, 1, h);
                 break;
             default:
