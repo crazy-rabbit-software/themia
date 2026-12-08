@@ -8,19 +8,19 @@ using Themia.Sdk.WinUI;
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-5148] [S-11150] What the exchange-rate atoms share on their pages ([S-3719]): the pair,
-/// the base and the currency priced in it, each a search over the published codes ([S-3722]), and the
-/// source's credit behind a divider (the ECB's terms: free reuse, with the source named).
+/// [S-5148] A pair's lines on its page ([S-3719], any <see cref="IExchangePair"/>): the base and the currency priced in it,
+/// each a search over the published codes ([S-3722]), and the source's credit behind a divider (the ECB's terms: free reuse,
+/// with the source named).
 /// </summary>
 public static class ExchangePairLines
 {
-    public static IReadOnlyList<SettingsLine> Lines(WidgetMenuLines menu, ExchangePairConfig config, string glyph)
+    public static IReadOnlyList<SettingsLine> Lines(WidgetMenuLines menu, IExchangePair config, string glyph)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
         var region = Str.Online_Rates_Settings_Base_Region.Format(("code", RegionCurrency.Current));
-        var quoteDefault = Str.Online_Rates_Settings_Quote_Default.Format(("code", ExchangeRules.DefaultQuote(config.EffectiveBase)));
+        var quoteDefault = Str.Online_Rates_Settings_Quote_Default.Format(("code", ExchangeRules.DefaultQuote(ExchangePairs.EffectiveBase(config))));
         return
         [
             WidgetMenuLines.Shared(SharedSettings.ExchangePair, Currency(menu, glyph, Str.Online_Rates_Settings_Base_Label.Text(), region, config.BaseCurrency, code => config.BaseCurrency = code)),
