@@ -151,8 +151,12 @@ public sealed class RssTests
         Assert.Equal(5 * 30, sizing.Natural.Height);
         Assert.Equal(2, plan.Columns);
 
-        // Regular without the site: the summary under the headline.
-        Assert.True(Plan(new RssConfig { ShowSource = false }, 400).Preview);
+        // [S-17330] The summary is off by default; on, Regular holds it on its second line (after the site, or alone), Compact
+        // has no room for it: never a third line.
+        Assert.False(Plan(new RssConfig(), 400).Preview);
+        Assert.True(Plan(new RssConfig { ShowPreview = true }, 400) is { Preview: true, Subtitle: true, Lines: 2 });
+        Assert.True(Plan(new RssConfig { ShowSource = false, ShowPreview = true }, 400) is { Preview: true, Lines: 2 });
+        Assert.False(Plan(new RssConfig { Density = Themia.Sdk.Items.ItemDensity.Compact, ShowPreview = true }, 400).Preview);
         Assert.Equal((220, 300, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Natural.Width, sizing.Max.Width)); // [S-14502] a new one one column's; relaxed, [S-12411]
     }
 

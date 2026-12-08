@@ -119,9 +119,9 @@ public sealed class RssMenuTests
     public void S7510_a_field_switch_turns_it_off_and_saves()
     {
         var config = new RssConfig();
-        Line(Build(config).Lines, RssStr.WidgetsC_Rss_Settings_Preview_Label.Text()).Action!();
+        Line(Build(config).Lines, RssStr.WidgetsC_Rss_Settings_Source_Label.Text()).Action!();
 
-        Assert.False(config.ShowPreview);
+        Assert.False(config.ShowSource);
         Assert.Equal(1, _saves);
     }
 
