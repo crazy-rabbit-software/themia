@@ -6,7 +6,6 @@ using Themia.Core.SystemData;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Widget.CpuCores;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -19,19 +18,6 @@ namespace Themia.Modules.Tests;
 /// </summary>
 public sealed class MeterHostTests
 {
-    private static AppState State(params WidgetConfig[] configs) => new()
-    {
-        Views =
-        [
-            new ViewState
-            {
-                Id = "v0",
-                Name = "View",
-                Widgets = [.. configs.Select((c, i) => new WidgetInstance { Id = $"w{i}", Config = c })],
-            },
-        ],
-    };
-
     [Fact]
     public void S1120_S14711_each_metric_graph_has_the_span_its_history_had()
     {
@@ -68,52 +54,15 @@ public sealed class MeterHostTests
 
         Assert.Empty(cpu.Repair());
         Assert.Null(typeof(ReadingConfig).GetProperty("IntervalSeconds"));
-        Assert.Null(typeof(HistoryConfig).GetProperty("IntervalSeconds"));
     }
 
     [Fact]
-    public void S6310_only_the_cores_ask_the_hub_for_every_processor()
+    public void S11000_S14714_the_reading_and_the_loads_metric_read_the_one_series()
     {
-        foreach (var style in Enum.GetValues<CpuCoresStyle>())
-        {
-            Assert.Contains(FeedKey.Create(SystemSource.CpuCores), SystemInterests.For(new CpuCoresConfig { Style = style }, @"C:\").Feeds);
-        }
-
-        Assert.DoesNotContain(FeedKey.Create(SystemSource.CpuCores), SystemInterests.For(new CpuConfig(), @"C:\").Feeds);
-        Assert.DoesNotContain(FeedKey.Create(SystemSource.CpuCores), SystemInterests.For(new Themia.Widget.CpuFacts.CpuLoadConfig(), @"C:\").Feeds);
-
-        // [S-11000] [S-14714] The reading, the load's metric and the cores read the one series, so they agree to the point.
+        // [S-11000] [S-14714] The reading and the load's metric read the one series, so they agree to the point.
         var series = new SeriesInterest(FeedKey.Create(SystemSource.Cpu), string.Empty);
         Assert.Contains(series, SystemInterests.For(new CpuConfig(), @"C:\").Series);
         Assert.Contains(series, SystemInterests.For(new Themia.Widget.CpuFacts.CpuLoadConfig(), @"C:\").Series);
-        Assert.Contains(series, SystemInterests.For(new CpuCoresConfig(), @"C:\").Series);
-    }
-
-    [Fact]
-    public void S6318_only_core_graphs_ask_the_hub_for_each_cores_history_and_for_their_span()
-    {
-        var graphs = SystemInterests.For(new CpuCoresConfig { Style = CpuCoresStyle.Graphs, GraphSpanSeconds = 300 }, @"C:\");
-        Assert.Contains(FeedKey.Create(SystemSource.CpuCores), graphs.Feeds);
-        Assert.Equal(300, graphs.CoreHistorySeconds);
-
-        Assert.Equal(0, SystemInterests.For(new CpuCoresConfig { Style = CpuCoresStyle.Grid, GraphSpanSeconds = 300 }, @"C:\").CoreHistorySeconds);
-        Assert.Equal(0, SystemInterests.For(new CpuCoresConfig { Style = CpuCoresStyle.Bars }, @"C:\").CoreHistorySeconds);
-        Assert.Equal(0, SystemInterests.For(new CpuConfig(), @"C:\").CoreHistorySeconds);
-    }
-
-    [Fact]
-    public void S6318_the_hub_keeps_the_longest_span_any_view_shows_and_hears_of_a_change()
-    {
-        var minute = SystemInterests.From(State(new CpuCoresConfig { Style = CpuCoresStyle.Graphs, GraphSpanSeconds = 60 }, new CpuCoresConfig { Style = CpuCoresStyle.Grid, GraphSpanSeconds = 3600 }), @"C:\");
-        Assert.Equal(60, minute.CoreHistorySeconds);
-
-        var both = SystemInterests.From(State(new CpuCoresConfig { Style = CpuCoresStyle.Graphs, GraphSpanSeconds = 60 }, new CpuCoresConfig { Style = CpuCoresStyle.Graphs, GraphSpanSeconds = 900 }), @"C:\");
-        Assert.Equal(900, both.CoreHistorySeconds);
-
-        // The same feeds and series but a longer span is a change the hub must hear of.
-        Assert.False(minute.SameAs(both));
-        Assert.True(both.SameAs(SystemInterests.From(State(new CpuCoresConfig { Style = CpuCoresStyle.Graphs, GraphSpanSeconds = 900 }), @"C:\")));
-        Assert.Equal(0, SystemInterests.From(State(new CpuCoresConfig { Style = CpuCoresStyle.Grid }), @"C:\").CoreHistorySeconds);
     }
 
     [Fact]

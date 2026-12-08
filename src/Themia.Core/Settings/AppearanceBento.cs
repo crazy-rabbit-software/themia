@@ -40,7 +40,7 @@ public static class AppearanceBento
     /// <summary>The bento's rows.</summary>
     public const int Rows = 4;
 
-    /// <summary>A bento cell's side in grid cells: 140 DIPs on a 10-DIP grid, room for each tile's content at its kind's least size (a meter's 124 across on one cell, the clock's 256 on two).</summary>
+    /// <summary>A bento cell's side in grid cells: 140 DIPs on a 10-DIP grid, room for each tile's content at its kind's least size (a tile's on one cell, the clock's 256 on two).</summary>
     public const int UnitCells = 14;
 
     /// <summary>The space between two tiles in grid cells: even, so a join splits it in two whole halves.</summary>
@@ -50,7 +50,7 @@ public static class AppearanceBento
     private const int Station = 1;
 
     /// <summary>
-    /// [S-2311] The tiles, in reading order: the clock and the month on top, a meter and a toggle under the clock, the
+    /// [S-2311] The tiles, in reading order: the clock and the month on top, a power button and a toggle under the clock, the
     /// tasks and a network graph and the music under them; down the right the weather station joined (the reading, a
     /// fact, the days ahead), and under it the battery across both its columns (a device item, wider than a cell, [S-17182]).
     /// </summary>
@@ -59,7 +59,7 @@ public static class AppearanceBento
         new("clock", 0, 0, 2, 1),
         new("calendar", 2, 0, 2, 2),
         new("weatherNow", 4, 0, 2, 1, Station),
-        new("cpuCores", 0, 1, 1, 1),
+        new("power", 0, 1, 1, 1),
         new("quickToggle", 1, 1, 1, 1),
         new("weatherHumidity", 4, 1, 2, 1, Station),
         new("tasks", 0, 2, 2, 2),

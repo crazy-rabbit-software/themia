@@ -16,7 +16,6 @@ public sealed class ChartLooksTests
     /// </summary>
     private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
     {
-        ["cpuCores"] = ChartType.Area,
         ["exchangeHistory"] = ChartType.Area,
         ["stockHistory"] = ChartType.Area,
     };
@@ -50,7 +49,7 @@ public sealed class ChartLooksTests
         {
             Assert.Equal(kind is "stockHistory" or "exchangeHistory", looks.ChartTypes.Contains(ChartType.Candles));
             Assert.Contains(ChartType.Area, looks.ChartTypes);
-            Assert.Equal(kind != "cpuCores", looks.ChartTypes.Contains(ChartType.Line)); // the cores' bars draw no line: no choice
+            Assert.Contains(ChartType.Line, looks.ChartTypes);
         }
     }
 
@@ -61,12 +60,6 @@ public sealed class ChartLooksTests
         history.Chart = ChartType.Candles;
         Assert.Single(ChartLooks.Repair(history, "networkDownload"));
         Assert.Equal(ChartType.Area, history.Chart);
-
-        var cores = (IChartLooks)ModuleCatalog.Of(new WidgetId("cpuCores")).CreateDefault();
-        Assert.False(cores.OffersDetail);
-        cores.Detail = ChartDetail.Detailed;
-        Assert.Equal(ChartDetail.Simple, ChartLooks.EffectiveDetail(cores));
-        Assert.Single(ChartLooks.Repair(cores, "cpuCores"));
     }
 
     [Fact]

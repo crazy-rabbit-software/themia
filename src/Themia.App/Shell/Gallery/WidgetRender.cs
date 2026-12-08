@@ -432,11 +432,6 @@ internal static class WidgetRender
             PlaceRender.Apply(model.Config, _args);
             ChartLook(model.Config);
 
-            if (_span is { } seconds && model.Config is HistoryConfig gauge)
-            {
-                gauge.GraphSpanSeconds = seconds;
-            }
-
             // [S-11601] The box is a size the widget was resized to, fitted into its sizing as a resize on the desktop
             // leaves it; [S-14502] what it shows of a count that follows its card it reads from that box.
             var box = SizeFit.Of(model.Config).Fit(new SizeDip(tier.Width, tier.Height));
