@@ -38,17 +38,20 @@ public static class KitChecks
         bool Has(KitShow field) => (on & field) == field;
 
         var sized = choices.Rows;
-        var rowLines = choices.OneLine ? 1 : KitSizing.ClampLines(sized.Lines);
+        // [S-17332] A density's rows have its lines (Regular two, Compact one) and its row's height.
+        var rowLines = sized.Density is { } density ? (density == Items.ItemDensity.Regular ? 2 : 1) : choices.OneLine ? 1 : KitSizing.ClampLines(sized.Lines);
+        var natural = sized.Density is not null ? sized.RowNatural : FamilyShape.RowHeight(rowLines);
         // [S-12807] The add row is the list's last. [S-14811] A check list's card is its rows and the add row's place
         // (KitSizing.Parts), each at its one size, the add row right under the rows; where the list cannot add (a read-only
         // list) the rows take the add row's room too.
-        var reach = !area.IsMeasured ? ItemSize.Natural(rowLines, area.Grid()) with { Foot = choices.CanAdd ? ItemSize.Optimal(FamilyShape.Row1, area.Grid()) : 0 }
-            : choices.CanAdd ? ItemSize.RowsAbove(Math.Max(0, area.Height), rowLines, area.Grid())
-            : ItemSize.Rows(Math.Max(0, area.Height), rowLines, area.Grid());
-        return new KitPlan(spec.Look, 1, Math.Max(0, area.Width), rowLines, true, rowLines >= 2 && Has(KitShow.Subtitle), false, Has(KitShow.When), HeadingHeight: reach.Pitch)
+        var reach = !area.IsMeasured ? ItemSize.NaturalOf(natural, area.Grid()) with { Foot = choices.CanAdd ? ItemSize.Optimal(FamilyShape.Row1, area.Grid()) : 0 }
+            : choices.CanAdd ? ItemSize.RowsAboveOf(Math.Max(0, area.Height), natural, area.Grid())
+            : ItemSize.RowsOf(Math.Max(0, area.Height), natural, area.Grid());
+        return new KitPlan(spec.Look, 1, Math.Max(0, area.Width), rowLines, true, (rowLines >= 2 || sized.Density == Items.ItemDensity.Compact) && Has(KitShow.Subtitle), false, Has(KitShow.When), HeadingHeight: reach.Pitch)
         {
             AddRow = choices.CanAdd,
             Headings = true,
+            Density = sized.Density,
         }.With(reach);
     }
 

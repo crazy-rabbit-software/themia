@@ -347,7 +347,7 @@ public sealed partial class KitList
         }
 
         CancelEdit();
-        Open(NewEditor(body.NameText, item.Title), item.Id, body);
+        Open(NewEditor(body.Words, item.Title), item.Id, body);
     }
 
     private void OpenAddEditor() => BeginAdd();

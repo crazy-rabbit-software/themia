@@ -195,6 +195,9 @@ public readonly record struct KitPlan(
     double RowHeight = FamilyShape.Row1,
     double HeadingHeight = FamilyShape.Row1)
 {
+    /// <summary>[S-17332] The rows are the item base's row in this density; null: the family's rows of <see cref="Lines"/> lines.</summary>
+    public Items.ItemDensity? Density { get; init; }
+
     /// <summary>[S-7038] The add row under the list.</summary>
     public bool AddRow { get; init; }
 
@@ -310,6 +313,11 @@ public static class KitPlanner
     public static RowReach Reach(WidgetArea area, int lines, double reserved = 0, bool edge = true)
         => area.IsMeasured ? ItemSize.Rows(Math.Max(0, area.Height), lines, area.Grid(), reserved, edge) : ItemSize.Natural(lines, area.Grid());
 
+    /// <summary>[S-17332] <see cref="Reach"/> for the rows <paramref name="rows"/> states: a density's row, else its lines'.</summary>
+    public static RowReach Reach(WidgetArea area, KitRowsChoice rows, double reserved = 0, bool edge = true)
+        => rows.Density is null ? Reach(area, rows.Lines, reserved, edge)
+            : area.IsMeasured ? ItemSize.RowsOf(Math.Max(0, area.Height), rows.RowNatural, area.Grid(), reserved, edge) : ItemSize.NaturalOf(rows.RowNatural, area.Grid());
+
 
     private static KitPlan Rows(WidgetArea area, KitSpec spec, KitChoices choices)
     {
@@ -326,12 +334,15 @@ public static class KitPlanner
     /// </summary>
     private static KitPlan Sized(WidgetArea area, KitSpec spec, KitRowsChoice rows, Func<KitShow, bool> has)
     {
-        var lines = spec.Look == KitRowLook.Line ? 1 : KitSizing.ClampLines(rows.Lines, KitSizing.MaxLines);
-        var subtitle = (has(KitShow.Subtitle) || has(KitShow.Badges)) && lines >= 2;
+        // [S-17332] A density's rows have its lines: Regular two, Compact one.
+        var lines = spec.Look == KitRowLook.Line ? 1 : rows.Density is { } density ? (density == Items.ItemDensity.Regular ? 2 : 1) : KitSizing.ClampLines(rows.Lines, KitSizing.MaxLines);
+        // [S-17331] A Compact row stands its subtitle after its title on its one line.
+        var subtitle = (has(KitShow.Subtitle) || has(KitShow.Badges)) && (lines >= 2 || rows.Density == Items.ItemDensity.Compact);
         var preview = has(KitShow.Preview) && lines >= (subtitle ? 3 : 2);
         // [S-11400] [S-14410] The columns the card's width holds, up to the list's most.
         var columns = Math.Min(KitSizing.ClampColumns(rows.Columns), area.IsMeasured ? KitSizing.ColumnsFor(area.Width) : 1);
-        return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, lines, has(KitShow.Lead), subtitle, preview, has(KitShow.When), has(KitShow.Badges) && subtitle).With(Reach(area, lines));
+        return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, lines, has(KitShow.Lead), subtitle, preview, has(KitShow.When), has(KitShow.Badges) && subtitle) { Density = rows.Density }
+            .With(rows.Density is null ? Reach(area, lines) : Reach(area, rows));
     }
 
     /// <summary>

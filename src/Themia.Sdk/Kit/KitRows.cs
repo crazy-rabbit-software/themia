@@ -30,7 +30,17 @@ public interface IKitRows
 /// ([S-11400], [S-14410]: <see cref="KitSizing.ColumnsFor"/>), with a table's column titles over them where
 /// <paramref name="ColumnTitles"/> ([S-11401]).
 /// </summary>
-public readonly record struct KitRowsChoice(int Rows, int Lines, int Columns = 1, bool ColumnTitles = false);
+/// <param name="Density">[S-17332] The rows are the item base's row in this density (its lines follow: Regular two, Compact one, its
+/// height the row's, <see cref="Items.ItemLayout.RowNatural"/>); null: the family's rows of <paramref name="Lines"/> lines.</param>
+public readonly record struct KitRowsChoice(int Rows, int Lines, int Columns = 1, bool ColumnTitles = false, Items.ItemDensity? Density = null)
+{
+    /// <summary>[S-17332] The choice's rows in <paramref name="density"/>: its lines follow it.</summary>
+    public static KitRowsChoice Of(int rows, Items.ItemDensity density, int columns = 1)
+        => new(KitSizing.ClampRows(rows), density == Items.ItemDensity.Regular ? 2 : 1, columns, Density: density);
+
+    /// <summary>[S-17332] One row's natural height: the density's row, else the family's row of its lines.</summary>
+    public double RowNatural => Density is { } density ? Items.ItemLayout.RowNatural(density) : FamilyShape.RowHeight(Lines);
+}
 
 /// <summary>[S-11401] A list's own width range, where a look needs another than the kit's (a table of columns).</summary>
 public readonly record struct KitWidths(double Min, double Natural, double Max);
@@ -110,7 +120,7 @@ public static class KitSizing
     {
         var w = widths ?? new KitWidths(MinWidth, NaturalWidth, MaxWidth);
         var parts = Parts(shown, addFooter, over);
-        var row = RowOptimal(shown.Lines);
+        var row = ItemSize.Optimal(shown.RowNatural, ItemGrid.Default());
         return WidgetSizing.Range(
             new(w.Min, parts + row),
             new(w.Natural, parts + (ClampRows(shown.Rows) * row)),

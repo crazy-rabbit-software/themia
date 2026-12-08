@@ -1,4 +1,5 @@
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -181,4 +182,30 @@ public sealed class KitRowsTests
     [InlineData(0, 1, 2, 2)]
     public void S14266_the_last_item_of_a_line_the_list_does_not_fill_takes_the_rest_of_it(int index, int count, int columns, int span)
         => Assert.Equal(span, KitPlanner.ColumnSpan(index, count, columns));
+
+    /// <summary>[S-17332] A list in a density: its rows the item base's row (Regular 60, Compact 30), their lines following it.</summary>
+    [Theory]
+    [InlineData(ItemDensity.Regular, 60, 2)]
+    [InlineData(ItemDensity.Compact, 30, 1)]
+    public void S17332_a_density_lays_the_item_rows_at_their_one_height(ItemDensity density, double pitch, int lines)
+    {
+        var rows = KitRowsChoice.Of(5, density);
+        Assert.Equal((5, lines, (ItemDensity?)density), (rows.Rows, rows.Lines, rows.Density));
+        Assert.Equal(5 * pitch, KitSizing.Sizing(rows, addFooter: false).Natural.Height);
+        Assert.Equal((5 * pitch) + 30, KitSizing.Sizing(rows, addFooter: true).Natural.Height);
+
+        var area = new WidgetArea(300, 400);
+        var rich = KitPlanner.Plan(area, Rich, new KitChoices(KitShow.All) { Rows = rows });
+        Assert.Equal((pitch, lines, (ItemDensity?)density), (rich.RowHeight, rich.Lines, rich.Density));
+
+        // The subtitle in both: under the title in Regular, on its line in Compact; the preview only where no subtitle stands.
+        Assert.True(rich.Subtitle);
+        Assert.False(rich.Preview);
+        var noSource = KitPlanner.Plan(area, Rich, new KitChoices(KitShow.Preview | KitShow.When) { Rows = rows });
+        Assert.Equal(density == ItemDensity.Regular, noSource.Preview);
+
+        var checks = KitPlanner.Plan(area, Checks, new KitChoices(KitShow.Subtitle | KitShow.When) { CanAdd = true, Rows = rows });
+        Assert.Equal((pitch, lines, (ItemDensity?)density, 30d), (checks.RowHeight, checks.Lines, checks.Density, checks.FootHeight));
+        Assert.True(checks.Subtitle);
+    }
 }

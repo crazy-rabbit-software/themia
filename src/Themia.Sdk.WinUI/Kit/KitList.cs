@@ -249,7 +249,7 @@ public sealed partial class KitList : Grid, IStatusRoom
 
     /// <summary>A draw of the plan at <paramref name="now"/>: the look's context, wired to this list's shared parts.</summary>
     private KitDraw NewDraw(DateTimeOffset now)
-        => new(_spec, _plan, now, _area.Grid(XamlRoot?.RasterizationScale ?? 1), (text, when, time) => _times.Add((text, when, time)), SiteIcon, HookCheck);
+        => new(_host, _spec, _plan, now, _area.Grid(XamlRoot?.RasterizationScale ?? 1), (text, when, time) => _times.Add((text, when, time)), SiteIcon, HookCheck);
 
     private void BuildRows(DateTimeOffset now)
     {
@@ -537,13 +537,13 @@ public sealed partial class KitList : Grid, IStatusRoom
     }
 
     /// <summary>[S-1304] The site's own icon (the host's one cache), with a globe in its place until it arrives or when the site has none.</summary>
-    private Grid SiteIcon(string link)
+    private Grid SiteIcon(string link, double size)
     {
-        var globe = Family.Glyph(Glyphs.Globe, FamilyShape.Icon, ColourRole.TextSecondary);
+        var globe = Family.Glyph(Glyphs.Globe, size, ColourRole.TextSecondary);
         globe.HorizontalAlignment = HorizontalAlignment.Center;
 
-        var image = new Image { Width = FamilyShape.Icon, Height = FamilyShape.Icon, Visibility = Visibility.Collapsed };
-        var holder = new Grid { Width = FamilyShape.Icon, Height = FamilyShape.Icon, VerticalAlignment = VerticalAlignment.Center };
+        var image = new Image { Width = size, Height = size, Visibility = Visibility.Collapsed };
+        var holder = new Grid { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
         holder.Children.Add(globe);
         holder.Children.Add(image);
 
@@ -599,8 +599,8 @@ public sealed partial class KitList : Grid, IStatusRoom
             await stream.WriteAsync(bytes.AsBuffer());
             stream.Seek(0);
 
-            // Decoded at twice the drawn size, so the icon is sharp at 200% scale and no bigger.
-            var bitmap = new BitmapImage { DecodePixelWidth = (int)(FamilyShape.Icon * 2) };
+            // Decoded at twice a Regular row's drawn size, so the icon is sharp at 200% scale.
+            var bitmap = new BitmapImage { DecodePixelWidth = (int)(FamilyType.Big28.FontSize * 2) };
             await bitmap.SetSourceAsync(stream);
             return bitmap;
         }
