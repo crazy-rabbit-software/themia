@@ -42,7 +42,10 @@ public sealed class DiskModule : IWidgetModule
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => DiskMenu.Lines(menu, (DiskConfig)config, DriveList.Now());
+    {
+        DiskMenu.Lines(menu, (DiskConfig)config, DriveList.Now());
+        MeterMenuLines.Graph(menu, (DiskConfig)config);
+    }
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new DiskMeter(host));
 }

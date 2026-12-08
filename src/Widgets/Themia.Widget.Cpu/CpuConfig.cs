@@ -26,7 +26,7 @@ public enum CpuStyle
 }
 
 /// <summary>[S-1140] Processor load: the reading alone. Its history is the CPU history atom's, its cores the CPU cores atom's.</summary>
-public sealed class CpuConfig : ReadingConfig, IStyled, IReadsSystem
+public sealed class CpuConfig : GraphedReadingConfig, IStyled, IReadsSystem
 {
     /// <summary>[S-6311] The reading's drawing.</summary>
     public CpuStyle Style { get; set; } = CpuStyle.Number;
@@ -55,5 +55,8 @@ public sealed class CpuConfig : ReadingConfig, IStyled, IReadsSystem
         return Style != CpuStyle.Gauge ? load with { Feeds = [.. load.Feeds, FeedKey.Create(SystemSource.Processor)] } : load;
     }
 
-    public override WidgetConfig Clone() => new CpuConfig { Style = Style };
+    /// <inheritdoc />
+    protected override bool GraphStyle => Style is CpuStyle.GraphBehind or CpuStyle.GraphBelow;
+
+    public override WidgetConfig Clone() => new CpuConfig { Style = Style, Chart = Chart };
 }

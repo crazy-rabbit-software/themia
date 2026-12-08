@@ -2,6 +2,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -93,5 +94,33 @@ public sealed class ReadingGraphStylesTests
         {
             Assert.Equal((i * 60.0, 60.0), ItemGraphs.Plot(ItemGraphAt.Behind, i, items, 60, rows));
         }
+    }
+
+    /// <summary>[S-17720] Every widget on the item base's graph: the readings and the Stocks widget.</summary>
+    public static TheoryData<string> Graphed() => ["cpu", "gpu", "memory", "disk", "ping", "network", "stock"];
+
+    [Theory]
+    [MemberData(nameof(Graphed))]
+    public void S17720_a_graphed_item_offers_the_four_graph_types_the_filled_area_first_and_no_detail(string kind)
+    {
+        // Owner, 2026-12-08: "there should also be different graph types for the graph versions of the base widget. like bar
+        // graph, candlestick, filled area and the line one."
+        var descriptor = ModuleCatalog.Of(new WidgetId(kind));
+        var config = descriptor.CreateDefault();
+        var looks = Assert.IsAssignableFrom<IChartLooks>(config);
+        Assert.Equal([ChartType.Area, ChartType.Line, ChartType.Bars, ChartType.Candles], looks.ChartTypes);
+        Assert.Equal(ChartType.Area, looks.Chart);
+        Assert.False(looks.OffersDetail);
+
+        // The type is the config's own: a copy keeps it, and it changes no size.
+        var natural = descriptor.Sizing(config).Natural;
+        looks.Chart = ChartType.Candles;
+        Assert.Equal(ChartType.Candles, ((IChartLooks)config.Clone()).Chart);
+        Assert.Equal(natural, descriptor.Sizing(config).Natural);
+
+        // A type that is none of them (a hand-edited file) is the filled area again, said.
+        looks.Chart = (ChartType)99;
+        Assert.NotEmpty(config.Repair());
+        Assert.Equal(ChartType.Area, looks.Chart);
     }
 }

@@ -140,6 +140,7 @@
           "scale": 1,
           "config": {
             "kind": "stock",
+            "chart": "Area",
             "shows": "exchangeRate",
             "style": "number",
             "symbol": "",
@@ -172,6 +173,7 @@
           "scale": 1,
           "config": {
             "kind": "stock",
+            "chart": "Area",
             "shows": "stock",
             "style": "number",
             "symbol": "bitcoin",

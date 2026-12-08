@@ -44,6 +44,7 @@ public sealed class NetworkModule : IWidgetModule
     {
         ArgumentNullException.ThrowIfNull(menu);
         menu.Lines.Add(AdapterMenuLines.Adapter(menu, (NetworkConfig)config, AdapterList.Now()));
+        MeterMenuLines.Graph(menu, (NetworkConfig)config);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new NetworkMeter());

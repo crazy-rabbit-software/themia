@@ -151,10 +151,17 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
             _band.Looks(ChartLooks.Effective(looks), ChartLooks.EffectiveDetail(looks), TimeSpan.FromSeconds(Math.Max(1, series.Key.PeriodSeconds)), _formatValue, _part.CountsBytes);
         }
 
-        if (!Rewatch(series) && grew && _watch is not null)
+        var rewatched = Rewatch(series);
+        if (!rewatched && grew && _watch is not null)
         {
             // [S-2504] A longer span shows the longer history the hub already holds, at once.
             _band.Load(_watch.History(_band.Holds), _watch.Added);
+        }
+
+        // [S-17720] A setting the look draws from (the graph's type) shows at once, not with the next reading.
+        if (!rewatched && _last is { } last)
+        {
+            Present(last);
         }
 
         Lay();

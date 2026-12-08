@@ -184,6 +184,12 @@ public abstract class MeterPart
         => Scale.FollowsWindow || !double.IsFinite(point.First) ? null : Formatting.Percent(Math.Clamp(point.First, 0, 1));
 
     /// <summary>
+    /// [S-17721] What one point of the series is on the reading's graph: its first value by default (a load, a rate); a kind
+    /// that reads another of the point's values draws that (an upload the second, a total both together). Not finite is a gap.
+    /// </summary>
+    public virtual double GraphValue(SeriesPoint point) => point.First;
+
+    /// <summary>
     /// [S-15161] The items a look draws before the hub's first read of them (WR-10: no data keeps the face, never an empty
     /// card): the kind's items as they will stand, each without a reading ("--", no bar); none by default.
     /// </summary>

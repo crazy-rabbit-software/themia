@@ -46,8 +46,7 @@ public sealed class CpuModule : IWidgetModule
 
     /// <summary>[S-3719] Nothing to set but the style and the card's look.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-    {
-    }
+        => MeterMenuLines.Graph(menu, (CpuConfig)config);
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new CpuMeter());
 }

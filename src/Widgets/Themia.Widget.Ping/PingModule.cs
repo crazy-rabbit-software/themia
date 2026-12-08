@@ -41,7 +41,10 @@ public sealed class PingModule : IWidgetModule
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => PingMenu.Lines(menu, (PingConfig)config);
+    {
+        PingMenu.Lines(menu, (PingConfig)config);
+        MeterMenuLines.Graph(menu, (PingConfig)config);
+    }
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new PingMeter());
 }
