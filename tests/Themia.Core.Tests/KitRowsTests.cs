@@ -198,9 +198,10 @@ public sealed class KitRowsTests
         var rich = KitPlanner.Plan(area, Rich, new KitChoices(KitShow.All) { Rows = rows });
         Assert.Equal((pitch, lines, (ItemDensity?)density), (rich.RowHeight, rich.Lines, rich.Density));
 
-        // The subtitle in both: under the title in Regular, on its line in Compact; the preview only where no subtitle stands.
+        // The subtitle in both: under the title in Regular, on its line in Compact; the preview in Regular alone, on the same
+        // second line (after the subtitle, or alone): never a third line, never a third height.
         Assert.True(rich.Subtitle);
-        Assert.False(rich.Preview);
+        Assert.Equal(density == ItemDensity.Regular, rich.Preview);
         var noSource = KitPlanner.Plan(area, Rich, new KitChoices(KitShow.Preview | KitShow.When) { Rows = rows });
         Assert.Equal(density == ItemDensity.Regular, noSource.Preview);
 
