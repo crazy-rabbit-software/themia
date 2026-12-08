@@ -46,8 +46,10 @@ public sealed class EmailItemTests
         Assert.Equal([ItemPart.Note], config.HiddenParts);
         var sizing = new EmailModule().Descriptor.Sizing(config);
 
-        // No lead, no reading: the sender over the subject in the insets, 60 a message.
-        Assert.Equal(new SizeDip(300, 5 * 60), sizing.Natural);
+        // [S-17470] The Dense list: the sender over the subject beside the 24 monogram, 40 a message; the List's 60.
+        Assert.Equal(ItemStyle.DenseList, config.Style);
+        Assert.Equal(new SizeDip(300, 5 * 40), sizing.Natural);
+        Assert.Equal(5 * 60, new EmailModule().Descriptor.Sizing(new EmailConfig { Style = ItemStyle.List }).Natural.Height);
         Assert.Empty(sizing.Problems());
         Assert.Equal(30 + (5 * 30), new EmailModule().Descriptor.Sizing(new EmailConfig { Style = ItemStyle.Table }).Natural.Height);
     }

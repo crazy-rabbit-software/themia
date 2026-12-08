@@ -404,7 +404,7 @@ public class MailFeedTests
         Assert.Equal(AppState.CreateDefault().Views[0].Widgets.Count + 2, parsed.State!.Views[0].Widgets.Count);
         var config = MailOf(parsed.State);
         Assert.Equal(MailFolder.Inbox, config.Folder);
-        Assert.Equal(Themia.Sdk.Items.ItemStyle.List, config.Style);
+        Assert.Equal(Themia.Sdk.Items.ItemStyle.DenseList, config.Style);
         Assert.Equal(MailSortOrder.NewestFirst, config.SortOrder);
         Assert.Empty(config.AccountIds!);
         Assert.Contains(parsed.Repairs, r => r.Contains("mail", StringComparison.Ordinal));

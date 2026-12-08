@@ -14,13 +14,13 @@ public sealed class RecentFilesConfig : WidgetConfig, IKitLocalConfig, IKitRows,
     public int Rows { get; set; } = KitSizing.DefaultRows;
 
     /// <summary>[S-11200] [S-17330] The files' density: Regular (the icon at 28, the name over its folder) or Compact (one line).</summary>
-    public ItemDensity Density { get; set; } = ItemDensity.Regular;
+    public ItemDensity Density { get; set; } = ItemDensity.Dense;
 
     /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
     int IKitRows.Lines
     {
-        get => Density == ItemDensity.Regular ? 2 : 1;
-        set => Density = value >= 2 ? ItemDensity.Regular : ItemDensity.Compact;
+        get => ItemDensities.Lines(Density);
+        set => Density = ItemDensities.WithLines(Density, value);
     }
 
     bool IKitRows.OffersLines => false;
@@ -44,7 +44,7 @@ public sealed class RecentFilesConfig : WidgetConfig, IKitLocalConfig, IKitRows,
             return [];
         }
 
-        (Rows, Density) = (KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : ItemDensity.Regular);
+        (Rows, Density) = (KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : ItemDensity.Dense);
         return ["a Recent files widget's rows or density were out of range"];
     }
 

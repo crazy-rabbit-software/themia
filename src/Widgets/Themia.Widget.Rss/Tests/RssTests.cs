@@ -134,8 +134,9 @@ public sealed class RssTests
         Assert.Equal((1, 2), (wide.Columns, wide.Lines));
         Assert.True(wide.Lead && wide.Subtitle && wide.When);
         Assert.False(wide.Preview);
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 5 * 60), new RssModule().Descriptor.Sizing(config).Natural);
-        Assert.Equal((Themia.Sdk.Items.ItemDensity?)Themia.Sdk.Items.ItemDensity.Regular, wide.Density);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, 5 * 40), new RssModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal((Themia.Sdk.Items.ItemDensity?)Themia.Sdk.Items.ItemDensity.Dense, wide.Density);
+        Assert.Equal(40d, wide.RowHeight);
     }
 
     [Fact]
@@ -174,12 +175,12 @@ public sealed class RssTests
     [Fact]
     public void S11403_switched_off_fields_take_their_lines_with_them()
     {
-        // [S-17330] A Regular headline keeps its row's height, its title standing centred.
+        // [S-17330] [S-17470] A Dense headline keeps its row's height, its title standing centred.
         var config = new RssConfig { ShowSource = false, ShowPreview = false, ShowDate = false };
         var plan = Plan(config, 400);
 
         Assert.False(plan.Lead || plan.Subtitle || plan.When || plan.Preview);
-        Assert.Equal((2, 60d), (plan.Lines, plan.RowHeight));
+        Assert.Equal((2, 40d), (plan.Lines, plan.RowHeight));
     }
 
     [Fact]
@@ -188,7 +189,7 @@ public sealed class RssTests
         var config = new RssConfig { Rows = 40, Density = (Themia.Sdk.Items.ItemDensity)7 };
         Assert.NotEmpty(config.Repair());
         var copy = (RssConfig)new RssConfig { Density = Themia.Sdk.Items.ItemDensity.Compact }.Clone();
-        Assert.Equal((20, Themia.Sdk.Items.ItemDensity.Regular), (config.Rows, config.Density));
+        Assert.Equal((20, Themia.Sdk.Items.ItemDensity.Dense), (config.Rows, config.Density));
         Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, copy.Density);
     }
 
