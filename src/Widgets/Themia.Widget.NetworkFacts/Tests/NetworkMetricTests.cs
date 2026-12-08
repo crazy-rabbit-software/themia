@@ -28,23 +28,11 @@ public sealed class NetworkMetricTests
     }
 
     [Fact]
-    public void S14640_a_rate_s_line_is_the_throughput_s_series_and_the_totals_draw_no_trend()
+    public void S14640_the_facts_draw_no_trend_and_read_no_series()
     {
-        Assert.Empty(SystemInterests.For(new NetworkDownloadConfig(), @"C:\").Series);
-        Assert.Equal(SystemInterests.Chart(SystemSource.Network).Series, SystemInterests.For(new NetworkUploadConfig { Trend = MetricTrend.Line }, @"C:\").Series);
-        Assert.Equal(MetricHistory.Series, new NetworkDownloadConfig().History);
-        Assert.Equal(MetricHistory.None, new NetworkReceivedConfig().History);
-    }
-
-    [Fact]
-    public void S14640_the_rates_carry_their_figure_for_the_arrow()
-    {
-        var sample = new ThroughputSample(1_200_000, 30_000, [], 5_000_000, 700_000);
-        var sheet = NetworkDetailRules.Sheet(Locale.En, sample, new Dictionary<string, string>(), new PublicAddressReading(PublicAddressState.Off));
-
-        Assert.Equal(1_200_000d, MetricRules.Pick(sheet, "download").Value.Number);
-        Assert.Equal(30_000d, MetricRules.Pick(sheet, "upload").Value.Number);
-        Assert.Equal(MetricValue.Unread, MetricRules.Pick(sheet, "publicAddress").Value);
+        Assert.All(NetworkKinds.All, kind => Assert.Equal(MetricHistory.None, kind.History));
+        Assert.Empty(SystemInterests.For(new NetworkReceivedConfig(), @"C:\").Series);
+        Assert.DoesNotContain(NetworkKinds.All, kind => kind.Id is "networkDownload" or "networkUpload");
     }
 
     [Fact]

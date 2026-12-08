@@ -22,7 +22,8 @@ public sealed class ChartLooksTests
     {
         ["cpu"] = ChartType.Area, ["gpu"] = ChartType.Area, ["memory"] = ChartType.Area, ["disk"] = ChartType.Area,
         ["diskRead"] = ChartType.Area, ["diskWrite"] = ChartType.Area,
-        ["ping"] = ChartType.Area, ["network"] = ChartType.Area, ["stock"] = ChartType.Area,
+        ["ping"] = ChartType.Area, ["network"] = ChartType.Area, ["networkDownload"] = ChartType.Area, ["networkUpload"] = ChartType.Area,
+        ["stock"] = ChartType.Area,
     };
 
     /// <summary>The graph kinds; a single metric's graph is its trend's, its look checked with the metrics (<c>MetricFitTests</c>).</summary>
@@ -61,9 +62,9 @@ public sealed class ChartLooksTests
     [Fact]
     public void S6752_a_type_not_offered_is_repaired_to_the_kinds_own_loudly()
     {
-        var history = (IChartLooks)ModuleCatalog.Of(new WidgetId("networkDownload")).CreateDefault();
+        var history = (IChartLooks)ModuleCatalog.Of(new WidgetId("pingAverage")).CreateDefault();
         history.Chart = ChartType.Candles;
-        Assert.Single(ChartLooks.Repair(history, "networkDownload"));
+        Assert.Single(ChartLooks.Repair(history, "pingAverage"));
         Assert.Equal(ChartType.Area, history.Chart);
     }
 

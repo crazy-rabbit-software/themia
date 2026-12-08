@@ -66,7 +66,6 @@ public sealed class GraphMergeTests
     [InlineData("memoryHistory", "memoryInUse")]
     [InlineData("gpuHistory", "gpuLoad")]
     [InlineData("diskHistory", "driveActivity")]
-    [InlineData("networkHistory", "networkDownload")]
     [InlineData("batteryHistory", "batteryCharge")]
     [InlineData("pingHistory", "pingAverage")]
     [InlineData("airQualityGraph", "airIndex")]

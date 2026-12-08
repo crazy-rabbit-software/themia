@@ -445,7 +445,7 @@ public sealed class SystemDataHubTests
         ((Themia.Widget.CpuFacts.CpuLoadConfig)state.Views[0].Widgets[0].Config).Span = 3600;
         Assert.True(before.SameAs(SystemInterests.From(state, Root)));
 
-        state.Views[0].Widgets.Add(new WidgetInstance { Id = "n", Config = new Themia.Widget.NetworkFacts.NetworkDownloadConfig() });
+        state.Views[0].Widgets.Add(new WidgetInstance { Id = "n", Config = new NetworkDownloadConfig() });
         Assert.False(before.SameAs(SystemInterests.From(state, Root)));
     }
 

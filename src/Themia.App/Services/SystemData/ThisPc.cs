@@ -152,7 +152,7 @@ internal sealed partial class ThisPc(Ticker ticker) : SystemMachine
         }
     }
 
-    /// <summary>[S-1190] [S-1191] Throughput per adapter and in total; the meter's series is download (filled) and upload.</summary>
+    /// <summary>[S-1190] [S-1195] Throughput per adapter and in total; the meter's series is download (filled) and upload.</summary>
     private sealed class NetworkSource : HubSource<ThroughputSample?>
     {
         public override ThroughputSample? Read() => NetworkThroughput.Read();

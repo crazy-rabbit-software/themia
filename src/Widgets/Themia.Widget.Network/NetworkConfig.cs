@@ -6,25 +6,26 @@ using Themia.Sdk;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-17603] The network reading's drawings: download over upload as two items, with their histories or without ([S-6000]).</summary>
+/// <summary>[S-17603] [S-1194] A network reading's drawings (the total's, the download's, the upload's): its item, with its history or without ([S-6000]).</summary>
 [JsonConverter(typeof(StyleJsonConverter<NetworkStyle>))]
 public enum NetworkStyle
 {
-    /// <summary>[S-17190] The two items alone.</summary>
+    /// <summary>[S-1193] The item alone.</summary>
     Number = 0,
 
-    /// <summary>[S-17603] Each item with its own history faint behind it.</summary>
+    /// <summary>[S-17603] The item with its history faint behind it.</summary>
     GraphBehind = 1,
 
-    /// <summary>[S-17603] The two items with their histories under them, one plot.</summary>
+    /// <summary>[S-17603] The item with its history under it.</summary>
     GraphBelow = 2,
 }
 
 /// <summary>
-/// [S-1190] Throughput across the active adapters: the reading alone, download over upload; [S-14960] or one adapter's,
-/// its Adapter. Its history is the Network history atom's, its adapters the Network adapters atom's.
+/// [S-1193] [S-1194] What the three network readings share (Network, the total; Download; Upload): the style, the graph's type
+/// and [S-14960] the adapter, Automatic (every counted adapter together) or one. Their history is the Network history atom's,
+/// one series of download and upload, their adapters the Network adapters atom's.
 /// </summary>
-public sealed class NetworkConfig : GraphedReadingConfig, IStyled, IReadsSystem, IHoldsAdapter
+public abstract class NetworkReadingConfig : GraphedReadingConfig, IStyled, IReadsSystem, IHoldsAdapter
 {
     private static readonly StyleOption[] NetworkStyles =
     [
@@ -56,7 +57,33 @@ public sealed class NetworkConfig : GraphedReadingConfig, IStyled, IReadsSystem,
     /// <inheritdoc />
     protected override bool GraphStyle => Style is NetworkStyle.GraphBehind or NetworkStyle.GraphBelow;
 
-    public override WidgetConfig Clone() => new NetworkConfig { Adapter = Adapter, AdapterName = AdapterName, Style = Style, Chart = Chart };
+    /// <summary>A new config of the same kind, for <see cref="Clone"/>.</summary>
+    protected abstract NetworkReadingConfig Blank();
+
+    public override WidgetConfig Clone()
+    {
+        var copy = Blank();
+        (copy.Adapter, copy.AdapterName, copy.Style, copy.Chart) = (Adapter, AdapterName, Style, Chart);
+        return copy;
+    }
 
     public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. NetworkAdapterRules.Repair(this, Kind.Value)];
+}
+
+/// <summary>[S-1193] Throughput across the active adapters (or the chosen one): download and upload together, one item.</summary>
+public sealed class NetworkConfig : NetworkReadingConfig
+{
+    protected override NetworkReadingConfig Blank() => new NetworkConfig();
+}
+
+/// <summary>[S-1194] The download alone, one item.</summary>
+public sealed class NetworkDownloadConfig : NetworkReadingConfig
+{
+    protected override NetworkReadingConfig Blank() => new NetworkDownloadConfig();
+}
+
+/// <summary>[S-1194] The upload alone, one item.</summary>
+public sealed class NetworkUploadConfig : NetworkReadingConfig
+{
+    protected override NetworkReadingConfig Blank() => new NetworkUploadConfig();
 }
