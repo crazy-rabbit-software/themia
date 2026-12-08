@@ -15392,9 +15392,10 @@ view (current bluetooth))". The device items below became the item base; their r
   ([S-16941]: the inset, a 36 lead, the title (Body) over its subtitle (Caption), the end; 60 on the default grid,
   `ItemLayout.RowNatural`), **Compact** the Column list's row ([S-17331]). Every list widget draws its rows as one of the two
   through the item base's `ItemView`, the kit's lists too ([S-17332]): one row, never a second. A list holds its density as one
-  shared setting, **Density** (`IListDensity`, `SharedSettings.ListDensity`, the page of several sets it once): a kind on the
-  item base as its arrangement (List is Regular, Column list Compact, `ItemDensities`; no line of its own), a kit list as its
-  own line (Regular, Compact) in place of the Lines per row it had. A row without a second line in Regular stands its title
+  shared setting, **Density** (`IListDensity`, `SharedSettings.ListDensity`, the page of several sets it once), its line
+  (Regular, Compact, `KitMenuLines.Density`) under Rows: a kit list's in place of the Lines per row it had; a kind on the item
+  base holds it as its arrangement (List is Regular, Column list Compact, `ItemDensities`), the line shown while the
+  arrangement is one of the two. A row without a second line in Regular stands its title
   centred. Column list was a compact row of one line or two (28 or 40); it became the Compact row, so a list has two row
   heights, 60 and 30, never a third. Tests `ItemBaseTests.S17330_`.
 - **[S-17331]** **The Compact row**: one line, 28 (30 on the default grid) whatever its item has: the card's inset either
@@ -15411,6 +15412,15 @@ view (current bluetooth))". The device items below became the item base; their r
   look's done struck through. The row keeps the kit's keyboard ring, divider, pointer, menu and keys; a rename's box stands in
   the face's title (`RowBlock.Words`). A list without a density keeps the family's rows of its lines (the agenda, habits, the
   mixer, screen time). Tests `KitRowsTests.S17332_`.
+- **[S-17333]** **The lists on the one row** and where each starts (the user switches, [S-17330]): Mail (the sender's
+  monogram, the mail glyph where the slot holds no two initials; sender over subject, the age at the end), Notifications (the
+  app's icon), Contacts (the person's monogram or picture), Recent files (the file's own icon; name over folder), Feed (the
+  site's icon, the feed glyph without one; headline over source) and Top processes (the program's own icon; the program over
+  its other figure, the reading at the end) start **Regular**; Clipboard (its kind's marker), Tasks (the check circle; the
+  add row under the rows) and Folder's List style (the file's own icon; the date modified at the end, the type under the name
+  in Regular) start **Compact**. Folder's Details, Grid and Icons keep their own rows and cells (no density there); Top
+  processes' rows are the detail list's ([S-2404]) drawn as the item row (`DetailView`'s `ListRow` over an `ItemView`), the
+  network adapters' list keeps its family rows. Tests `SharedSettingsTests` (the carriers), each kind's menu and sizing tests.
 - **[S-16944]** **Grid**: the items as cards of one size (the kind's, else 140 wide and its parts' height: the title, the 32
   lead, the end, the subtitle, the note, a bar's track under them, 8 over and under), from the card's left and top edges, the
   whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, the last cut by the foot; the

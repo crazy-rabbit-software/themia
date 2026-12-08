@@ -166,6 +166,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   glyph for a share (CPU, GPU, Memory); the network's download and upload are two such items. The title naming its own
   kind is not read against "no context in a widget" ([S-12801]), and its fixed size (one item tall, no reading scaled up
   to fill the card) is not read against WR-7 or WR-14.
+- **List widgets: one row, two densities.** 2026-12-08: asked "List widgets (Mail, Feed, Recent files, Clipboard, Tasks,
+  Folder, Notifications, Contacts): which row should they share?", the owner chose "Both, as a density": "One row component
+  with two densities: Regular (two lines, big lead, exactly the device item) and Compact (one line, small lead). Each list
+  picks a sensible default; user can switch."
 - **Now playing's transport stands right-aligned.** 2026-11-23: "for the now playing widget move the action buttons on
   the right side of the text and right align them". The previous, play/pause and next buttons stand at the right inset,
   beside the texts or alone; the room at their left when they stand alone is not a WR-3 failure.
