@@ -642,7 +642,7 @@ internal sealed partial class FolderView
         else
         {
             // [S-17332] The item base's row standing as the block's face; the file's icon slot (loaded and primed below) in its lead.
-            var view = new ItemView(_widgetHost, ItemDensities.Style(density), ItemBarAt.Lead);
+            var view = new ItemView(_widgetHost, ItemDensities.Style(density), ItemBarAt.Side);
             block.Face(view, view.TitleText, KitItemFace.LeadSide(density));
             view.Lead.Own = (_, _) => new Grid { Children = { icon } };
             var twoLines = density != ItemDensity.Compact;

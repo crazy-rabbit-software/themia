@@ -40,7 +40,7 @@ public static class KitItemFace
 
         // [S-17180] Built with its lead's column (the lead centred down the row, the texts and the end too): the row is one
         // height whatever its item has, so its parts stand centred in it.
-        var view = new ItemView(draw.Host, ItemDensities.Style(density), ItemBarAt.Lead);
+        var view = new ItemView(draw.Host, ItemDensities.Style(density), ItemBarAt.Side);
         var block = new RowBlock(RowKind.List, 0) { Height = draw.Height };
         block.Face(view, view.TitleText, LeadSide(density));
 

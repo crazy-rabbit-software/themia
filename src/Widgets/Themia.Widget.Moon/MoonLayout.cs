@@ -20,8 +20,8 @@ public static class MoonLayout
     /// <summary>The parts the Disc style's item has.</summary>
     public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar];
 
-    /// <summary>[S-11120] Where the lit share's bar stands: the one place to move it (under the row now).</summary>
-    public const ItemBarAt BarAt = ItemBarAt.Lead;
+    /// <summary>[S-11120] [S-17180] Where the lit share's bar stands: up at the item's right side.</summary>
+    public const ItemBarAt BarAt = ItemBarAt.Side;
 
     /// <summary>[S-16957] What the Disc style's face draws: the parts, the share a reading at the end, its bar.</summary>
     public static ItemShape Shape { get; } = ItemShape.Of(Parts, [], reading: true, barAt: BarAt);

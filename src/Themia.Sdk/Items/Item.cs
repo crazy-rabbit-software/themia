@@ -190,19 +190,19 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
 }
 
 /// <summary>
-/// [S-17180] Where an item's bar stands (owner, 2026-12-08: "put the progress bar from the right side underneath the icon
-/// though"; his pick "A: under icon only": "Short bar, as wide as the icon, directly beneath it. Name, details and the big
-/// percentage stay untouched."): under the item across it (the meetings' running meeting, the forecast's ranges), or under
-/// the item's lead, a short bar exactly as wide as the lead's box (the devices', the system readings'). A row list's bar
-/// stands up in its column and a table's is its column, wherever the kind puts it.
+/// [S-17180] Where an item's bar stands (owner, 2026-12-08, of the item base: "all items, but i want the bar on the right side
+/// actually vertically."): under the item across it (the meetings' running meeting, the forecast's ranges), or standing up at
+/// the item's right side (the devices', the readings'): 4 wide, as tall as the item's content band, in the end inset right of
+/// the value, filling from its foot. A row list's bar stands up in its column and a table's is its column, and a grid's card,
+/// which has no side for it, draws it as a track under its parts, wherever the kind puts it.
 /// </summary>
 public enum ItemBarAt
 {
     /// <summary>Under the item's row, across it.</summary>
     Under = 0,
 
-    /// <summary>Under the item's lead, as wide as it: the devices'.</summary>
-    Lead = 1,
+    /// <summary>Standing at the item's right side, right of its value: the devices', the readings'.</summary>
+    Side = 1,
 }
 
 /// <summary>

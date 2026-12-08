@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -43,7 +44,7 @@ public sealed class SystemAtomsTests
         Assert.Null(one.Shape);
         Assert.Equal(300, one.Natural.Width);
         Assert.InRange(one.Min.Width, 220, 260);
-        Assert.True(one.Min.Width >= 12 + 36 + 8 + 12 + MeterSizing.ReadingWidth(Percent) + 12, "the glyph, the start of the texts and the reading fit");
+        Assert.True(one.Min.Width >= 12 + 36 + 8 + 12 + ItemLayout.ValueWidth(Percent) + 12, "the glyph, the start of the texts and the reading fit");
 
         // The network's download and upload: two such items, one list, as tall as they are together.
         var two = MeterSizing.Item(Rate, items: 2);
