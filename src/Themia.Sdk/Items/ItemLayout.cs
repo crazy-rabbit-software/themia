@@ -7,7 +7,7 @@ namespace Themia.Sdk.Items;
 /// [S-16946] Which parts a list draws, across all its items (a part the kind offers and the user did not leave out): the
 /// items' one size follows it, so a part left out takes no room.
 /// </summary>
-/// <param name="BarAt">[S-17180] Where the bar stands: under the row, or up at the item's right side (the devices').</param>
+/// <param name="BarAt">[S-17180] [S-17730] Where the bar stands: under the row, or under the item's value (the devices').</param>
 /// <param name="Even">[S-17181] Every column of the list the same width (the devices'): a table's columns, a row's end.</param>
 public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool Bar, bool Note, bool Reading = false, bool Action = false, ItemBarAt BarAt = ItemBarAt.Under, bool Even = false)
 {
@@ -23,17 +23,17 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
         return new ItemShape(On(ItemPart.Lead), On(ItemPart.Subtitle), On(ItemPart.End), On(ItemPart.Bar), On(ItemPart.Note), reading && On(ItemPart.End), action && On(ItemPart.End), barAt, even);
     }
 
-    /// <summary>[S-17180] Whether a bar stands up at the item's right side (a grid's card draws it as a track under its parts).</summary>
-    public bool AtSide => Bar && BarAt == ItemBarAt.Side;
+    /// <summary>[S-17730] Whether a bar stands under the item's value (a grid's card draws it as a track under its parts).</summary>
+    public bool AtValue => Bar && BarAt == ItemBarAt.Value;
 
     /// <summary>[S-17180] Whether a bar is drawn under the row (a List or Column list item, a grid's card).</summary>
     public bool Under => Bar && BarAt == ItemBarAt.Under;
 
-    /// <summary>Every part, a reading at the end, the bar at its side, the columns even: the device item.</summary>
-    public static ItemShape Device { get; } = new(true, true, true, true, false, Reading: true, BarAt: ItemBarAt.Side, Even: true);
+    /// <summary>Every part, a reading at the end, the bar under it, the columns even: the device item.</summary>
+    public static ItemShape Device { get; } = new(true, true, true, true, false, Reading: true, BarAt: ItemBarAt.Value, Even: true);
 }
 
-/// <summary>[S-17600] An item's end across its row: the value block's right edge (WR-21) and its side bar's left edge and width (null: no bar).</summary>
+/// <summary>[S-17600] [S-17730] An item's end across its row: the value block's right edge (WR-21) and the left edge and width of the bar under the value (null: no bar).</summary>
 public readonly record struct ItemEndPlace(double ValueRight, double? BarLeft, double BarWidth);
 
 /// <summary>[S-16954] One item's box in its list, in DIPs from the card's top-left edge: its index in the list and where it stands.</summary>
@@ -110,37 +110,66 @@ public static class ItemLayout
     public const int GridColumns = 3, MostGridColumns = 5;
 
     /// <summary>
-    /// [S-17180] [S-17600] A List item's number at its end: the Title step set solid (20 on a line of 20), so the number and its
-    /// unit under it (<see cref="UnitType"/>) are the 36 of the lead's line (owner, 2026-12-08: "Number right-aligned at the
-    /// edge. Under it, small: the unit (MB/s, ms, USD).").
+    /// [S-17730] A List item's value at its end, one line (owner, 2026-12-09: "16 MB/s &lt;- this text should be centered above
+    /// the progress bar"): the number semibold at 16 on a line of 24, between the Body and the Title (2026-12-08: "the metric
+    /// text can also be made a little smaller so that the progress bar fits properly").
     /// </summary>
-    public static TypeStep ValueType => FamilyType.Title with { LineHeight = FamilyType.Title.FontSize };
-
-    /// <summary>[S-17600] A List item's unit, under its number: Caption, in the secondary role.</summary>
-    public static TypeStep UnitType => FamilyType.Caption;
-
-    /// <summary>[S-17180] [S-17600] A List item's content band: the lead's 36, the number over its unit, the side bar's height.</summary>
-    public static double ValueBand => ValueType.LineHeight + UnitType.LineHeight;
+    public static TypeStep ValueType
+    {
+        get
+        {
+            var body = FamilyType.BodyStrong;
+            var scale = body.FontSize / FamilyType.BodySize;
+            return body with { FontSize = 16 * scale, LineHeight = 24 * scale };
+        }
+    }
 
     /// <summary>
-    /// [S-17600] The value block of <paramref name="worst"/> (the widest a kind writes): its number at <see cref="ValueType"/>
-    /// over its unit at <see cref="UnitType"/>, the wider of the two, estimated in DIPs.
+    /// [S-17730] A List item's unit, after its number on its line (owner, 2026-12-09: "the unit should be shown in the same font
+    /// size as the value itself"): the value's size, regular, in the secondary role.
+    /// </summary>
+    public static TypeStep UnitType => FamilyType.Regular(ValueType);
+
+    /// <summary>[S-17730] What stands between a value's line and the bar under it: Regular 8; a Dense or Compact row 4.</summary>
+    public static double BarGap(ItemDensity density) => density == ItemDensity.Regular ? FamilySpace.S2 : FamilySpace.S1;
+
+    /// <summary>
+    /// [S-17730] A List item's content band: the lead's 36, and the value block's (its line of 24, 8, the bar's 4).
+    /// </summary>
+    public static double ValueBand => ValueType.LineHeight + FamilySpace.S2 + FamilyShape.Track;
+
+    /// <summary>
+    /// [S-17730] The value block's side in <paramref name="density"/>, the width of the bar under a value (owner, 2026-12-09:
+    /// "the progress bar should basically have the width of the height, therfore square"): as wide as the block is tall, the
+    /// row's lead box: Regular 36 (the line 24, 8, the bar 4); Dense and Compact 24 (a Caption line 16, 4, the bar 4).
+    /// </summary>
+    public static double BlockSide(ItemDensity density)
+        => density == ItemDensity.Regular ? ValueBand : FamilyType.Caption.LineHeight + FamilySpace.S1 + FamilyShape.Track;
+
+    /// <summary>
+    /// [S-17730] The value's line of <paramref name="worst"/> (the widest a kind writes): its number at <see cref="ValueType"/>,
+    /// a space and its unit at <see cref="UnitType"/> on the one line, estimated in DIPs.
     /// </summary>
     public static double ValueWidth(ReadoutText worst)
-        => Math.Ceiling(Math.Max(HeroFit.Ems(worst.Value) * ValueType.FontSize, HeroFit.Ems((worst.Unit ?? string.Empty).Trim()) * UnitType.FontSize));
+    {
+        var unit = (worst.Unit ?? string.Empty).Trim();
+        return Math.Ceiling((HeroFit.Ems(worst.Value) * ValueType.FontSize) + (unit.Length > 0 ? HeroFit.Ems(" " + unit) * UnitType.FontSize : 0));
+    }
 
     /// <summary>
     /// [S-17600] Where an item's end stands across a row <paramref name="width"/> wide (WR-21, owner, 2026-12-08: "the base of
     /// the disk widget should try to display the value of the metric on the same position all the time so that they nicely
     /// right align"): the value block's right edge one inset from the item's right edge in every item, with a bar or without
-    /// one (so no item without a bar stands a wider inset at its right than at its left), and a <paramref name="bar"/> standing
-    /// up in that inset, <see cref="FamilyShape.Track"/> wide, centred in it (4 from the value, 4 from the edge).
+    /// one. [S-17730] A <paramref name="bar"/> lies under the value, <see cref="BlockSide"/> wide, its right end on that edge;
+    /// the value's line is centred over it (owner, 2026-12-09: "when no bar is shown it should just align to the right":
+    /// without a bar the line ends on the edge).
     /// </summary>
-    public static ItemEndPlace EndPlace(double width, bool bar)
+    public static ItemEndPlace EndPlace(double width, bool bar, ItemDensity density = ItemDensity.Regular)
     {
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         var right = Math.Max(0, width - FamilySpace.Inset);
-        return new ItemEndPlace(right, bar ? right + ((FamilySpace.Inset - FamilyShape.Track) / 2) : null, FamilyShape.Track);
+        var side = BlockSide(density);
+        return new ItemEndPlace(right, bar ? Math.Max(0, right - side) : null, side);
     }
 
     /// <summary>
@@ -156,16 +185,16 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-17180] What a bar adds under a grid card's or a row list column's parts: 4 and the bar's track. A bar at the side of a
-    /// List item or a Column list row stands in its end inset and adds nothing.
+    /// [S-17180] What a bar adds under a grid card's or a row list column's parts: 4 and the bar's track. A bar under the value of a
+    /// List item or a Column list row lies in its end's block and adds nothing.
     /// </summary>
     public const double CellBar = FamilySpace.S1 + FamilyShape.Track;
 
     /// <summary>
     /// [S-16633] [S-17180] A List item's natural height: the inset, its line of parts, 12 and the bar's track where it has one
     /// under the row, the inset under it (owner, 2026-11-23: "there is no proper spacing between the bottom border and the
-    /// progress bar"): 76, 80 on the default grid; a bar at its side adds no height (it stands as tall as the 36 line, in the
-    /// end inset): a device's 60.
+    /// progress bar"): 76, 80 on the default grid; a bar under the value adds no height (it lies in the 36 band, under the
+    /// value's line): a device's 60.
     /// </summary>
     public static double ListNatural(ItemShape shape)
         => FamilySpace.ContentTop + ListLine(shape) + (shape.Under ? FamilySpace.S3 + FamilyShape.Track : 0) + FamilySpace.Inset;
@@ -173,7 +202,7 @@ public static class ItemLayout
     /// <summary>
     /// [S-16943] [S-17331] [S-17180] A Column list row's (the Compact density's) natural height: the family's row of one line
     /// (28, 30 on the default grid) whatever its parts (a subtitle stands on its line), the bar's 8 under it where it lies under
-    /// the row (at its side it stands in the row's end inset).
+    /// the row (under the value it lies in the row's end block).
     /// </summary>
     public static double CompactNatural(ItemShape shape)
         => FamilyShape.Row1 + (shape.Under ? FamilySpace.S1 + FamilyShape.Track : 0);
@@ -444,7 +473,7 @@ public static class ItemLayout
     public static double EvenEnd(IEnumerable<double> ends)
         => Math.Ceiling((ends ?? []).Where(double.IsFinite).DefaultIfEmpty(0).Max());
 
-    /// <summary>[S-16631] [S-17600] A share's widest value block ("100" over "%"), estimated.</summary>
+    /// <summary>[S-16631] [S-17730] A share's widest value line ("100 %"), estimated.</summary>
     public static double ReadingWidth => ValueWidth(new ReadoutText("100", "%"));
 
     /// <summary>[S-16637] The widest of <paramref name="lines"/> on the item's subtitle (Caption), estimated in DIPs.</summary>

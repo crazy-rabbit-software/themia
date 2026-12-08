@@ -98,6 +98,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   display the value of the metric on the same position all the time so that they nicely right align. for this you have to
   move the unit to somewhere else." The number at an item's end is right-aligned at the same place in every item, whatever
   its unit; a unit never stands after the number where it would push it.
+  **Changed 2026-12-09:** "the unit should be shown in the same font size as the value itself"; "when no bar is shown it
+  should just align to the right" and, with a bar, "this text should be centered above the progress bar". The value and
+  its unit are one line; the value block ends at one place in every item (its right edge), the line right-aligned there
+  without a bar and centred over the bar with one.
 - **WR-22 Base designs, and how each widget fills one.** 2026-12-08: "in general i would like the clear distinction
   between base designs and when they get filled. we generally speaking mostly work in the base designs only and then just
   say how they get filled for the different widgets. so as a general rule i want you to try to extract the desingns of all
@@ -216,6 +220,14 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   actually vertically." The bar is a vertical bar at the item's right side, on every item. Asked where an item's unit goes
   so the numbers right-align (WR-21), he chose "Under the number": "Number right-aligned at the edge. Under it, small: the
   unit (MB/s, ms, USD)."
+  **Changed 2026-12-09, of the audit sheets (bases 1 and 2):** "i would like to try a different layout of the base 1 and 2
+  design with the progress bar again: 16 MB/s <- this text should be centered above the progress bar / progress bar here ,
+  should have a fixed width / the whole block is then right aligned as it is now as well. possibly have it be squared (the
+  block)"; "one line but with the progress bar should basically have the width of the height, therfore square"; "and when
+  no bar is shown it should just align to the right. additionally the unit should be shown in the same font size as the
+  value itself." The value and its unit are one line, the unit at the value's size; the bar lies under that line, as wide
+  as the block is tall, the line centred over it and the block at the item's right; an item without a bar ends its line at
+  the right. The vertical bar and the unit under the number are replaced.
 - **List widgets: one row, two densities.** 2026-12-08: asked "List widgets (Mail, Feed, Recent files, Clipboard, Tasks,
   Folder, Notifications, Contacts): which row should they share?", the owner chose "Both, as a density": "One row component
   with two densities: Regular (two lines, big lead, exactly the device item) and Compact (one line, small lead). Each list

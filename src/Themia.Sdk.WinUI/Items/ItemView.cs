@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
 using Themia.App.Widgets;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
@@ -25,17 +26,17 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// [S-16940] [S-16631] One item of the item base, in its arrangement's face (owner, 2026-11-23: "they have to share the base ...
 /// it is just so that they look as similar as possible"). <b>List</b>: in the card's inset its lead (36: a drive's own picture,
 /// a glyph at 28), 8, its title (Body, primary, left-aligned, cut with its ellipsis) with its subtitle right under it
-/// (Caption, secondary), 12, its end (a reading: its number right-aligned, its unit under it, small, [S-17600]; a text; a button) at the item's end; 12 under that row the bar across
+/// (Caption, secondary), 12, its end (a reading: its number and its unit on one line, [S-17730]; a text; a button) at the item's end; 12 under that row the bar across
 /// it, the inset under the bar. <b>Column list</b> (the Compact density, [S-17331]): one line, a 16 lead, the title and its
 /// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, the bar under it.
 /// <b>Dense list</b> (the Dense density, [S-17470]): the List item tighter, 40 tall: a 24 lead, the title (Body) over its subtitle
 /// (Caption), the end in Caption, all centred down the row.
 /// <b>Row list</b> and <b>Grid</b>: a column of its parts, centred: the title, the 32 lead, the end, the bar (standing up in a
-/// row list), the subtitle, the note. <b>Table</b>: each part in its column. [S-17180] A bar at the side (the devices', the
-/// readings') stands up at the item's right instead, 4 wide, as tall as the content band, in the end inset right of the
-/// value (<see cref="ItemLayout.EndPlace"/>): every item's end, with a bar or without, then stands one inset from its right
-/// edge (WR-21), the lead alone centred down the item: in a List item and a Column list row; a grid's card draws it as its
-/// track under the parts. A part the item has none of, or the user left
+/// row list), the subtitle, the note. <b>Table</b>: each part in its column. [S-17730] A bar under the value (the devices', the
+/// readings') lies under the item's end instead, as wide as the value block is tall (<see cref="ItemLayout.BlockSide"/>), its
+/// right end one inset from the item's edge (<see cref="ItemLayout.EndPlace"/>), the value's line centred over it; an item
+/// without a bar ends its line on that edge (WR-21): in a List item, a Dense and a Column list row; a grid's card draws it as
+/// its track under the parts. A part the item has none of, or the user left
 /// out ([S-16670]), takes no room and is not drawn: the others close up. The item is its box edge to edge (WR-3): the list
 /// lights it under the pointer.
 /// </summary>
@@ -48,7 +49,6 @@ public sealed partial class ItemView : Grid
     private readonly TextBlock _note;
     private readonly StackPanel? _reading;
     private readonly TextBlock _figure;
-    private readonly TextBlock _unit;
     private readonly TextBlock _end;
     private readonly TextBlock _second;
     private readonly StackPanel _ends;
@@ -57,6 +57,9 @@ public sealed partial class ItemView : Grid
     private readonly Panel? _texts;
     private readonly ItemBarAt _barAt;
     private readonly bool _side;
+
+    // [S-17730] A Dense or Compact row's end with its bar under it (a List item's is its reading's block).
+    private readonly StackPanel? _endBlock;
 
     /// <summary>An item in <paramref name="style"/>, its bar under it or (<paramref name="barAt"/> Side) up at its right side.</summary>
     public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under)
@@ -67,7 +70,7 @@ public sealed partial class ItemView : Grid
         // [S-17180] A row list's bar stands in its column and a table's is its column, and a grid's card draws it under its
         // parts, wherever the kind puts it.
         _barAt = barAt;
-        _side = barAt == ItemBarAt.Side && style is ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList;
+        _side = barAt == ItemBarAt.Value && style is ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList;
         Background = Family.Brush(ColourRole.Clear);
 
         // [S-12831] An item of its widget: the layout dump and the item check see its box.
@@ -100,22 +103,38 @@ public sealed partial class ItemView : Grid
         _ends = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S2, VerticalAlignment = VerticalAlignment.Center, Children = { _end, _second } };
         _action = ControlsBlock.TextButton(string.Empty, main: true, () => Acted?.Invoke(this));
         _action.VerticalAlignment = VerticalAlignment.Center;
-        _bar = new ChartBar(vertical: style == ItemStyle.RowList || _side);
+        _bar = new ChartBar(vertical: style == ItemStyle.RowList);
 
-        // [S-17600] A reading's number right-aligned, its unit under it, small (owner, 2026-12-08: "Number right-aligned at the
-        // edge. Under it, small: the unit (MB/s, ms, USD)."): numbers of items stacked stand in one column.
+        // [S-17730] A reading's number and its unit on one line, the unit at the number's size (owner, 2026-12-09: "the unit
+        // should be shown in the same font size as the value itself"); right-aligned at the item's edge, or centred over its
+        // bar where it has one (LayValue).
         _figure = Line(ItemLayout.ValueType, ColourRole.TextPrimary);
         _figure.TextTrimming = TextTrimming.None;
         _figure.HorizontalAlignment = HorizontalAlignment.Right;
         _figure.TextAlignment = TextAlignment.Right;
         Family.Figures(_figure);
-        _unit = Line(ItemLayout.UnitType, ColourRole.TextSecondary);
-        _unit.TextTrimming = TextTrimming.None;
-        _unit.HorizontalAlignment = HorizontalAlignment.Right;
-        _unit.TextAlignment = TextAlignment.Right;
         if (style == ItemStyle.List)
         {
-            _reading = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, Children = { _figure, _unit } };
+            _reading = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, Children = { _figure } };
+        }
+
+        if (_side)
+        {
+            // The bar under the value: as wide as the block is tall, its gap over it.
+            var density = ItemDensities.Of(style);
+            _bar.Width = ItemLayout.BlockSide(density);
+            _bar.Height = FamilyShape.Track;
+            _bar.HorizontalAlignment = HorizontalAlignment.Center;
+            _bar.Margin = new Thickness(0, ItemLayout.BarGap(density), 0, 0);
+            if (_reading is not null)
+            {
+                _reading.Children.Add(_bar);
+            }
+            else
+            {
+                _ends.VerticalAlignment = VerticalAlignment.Top;
+                _endBlock = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, Children = { _ends, _bar } };
+            }
         }
 
         if (vertical)
@@ -186,16 +205,17 @@ public sealed partial class ItemView : Grid
     }
 
     /// <summary>
-    /// [S-16631] [S-16943] The row faces: the lead, the texts, the end; the bar under them. [S-17180] Or the bar up at the
-    /// item's right side, in the end inset (<see cref="ItemLayout.EndPlace"/>), as tall as the content band, every part centred
-    /// down the item; the end inset is there with or without a bar, so every item's end stands at one x (WR-21).
+    /// [S-16631] [S-16943] The row faces: the lead, the texts, the end; the bar under them. [S-17730] Or the bar under the
+    /// item's value, in its end's block (<see cref="ItemLayout.EndPlace"/>), every part centred down the item; every item's
+    /// end stands one inset from its right edge with a bar or without (WR-21).
     /// </summary>
     private void BuildRow(bool compact, bool dense)
     {
         Padding = compact || dense || _side
-            ? new Thickness(FamilySpace.Inset, 0, _side ? 0 : FamilySpace.Inset, 0)
+            ? new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0)
             : new Thickness(FamilySpace.Inset, FamilySpace.ContentTop, FamilySpace.Inset, 0);
-        _ends.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
+        FrameworkElement ends = _endBlock is null ? _ends : _endBlock;
+        ends.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
         _ends.HorizontalAlignment = HorizontalAlignment.Right;
         _action.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
         _action.HorizontalAlignment = HorizontalAlignment.Right;
@@ -205,18 +225,11 @@ public sealed partial class ItemView : Grid
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         if (_side)
         {
-            // The end inset as a column of its own, the bar centred in it: Track wide, as tall as the band (the one line's in
-            // a compact row).
+            // One row, every part centred down it: the bar is in the end's block (the reading's, a dense or compact end's).
             RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(FamilySpace.Inset) });
             _lead.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
             _lead.VerticalAlignment = VerticalAlignment.Center;
             Place(_lead, 0, 0);
-            _bar.Width = FamilyShape.Track;
-            _bar.Height = compact ? FamilyType.Body.LineHeight : dense ? ItemLayout.DenseLead : ItemLayout.ValueBand;
-            _bar.HorizontalAlignment = HorizontalAlignment.Center;
-            _bar.VerticalAlignment = VerticalAlignment.Center;
-            Place(_bar, 0, 3);
         }
         else if (compact || dense)
         {
@@ -247,7 +260,7 @@ public sealed partial class ItemView : Grid
             Place(_reading, 0, 2);
         }
 
-        Place(_ends, 0, 2);
+        Place(ends, 0, 2);
         Place(_action, 0, 2);
     }
 
@@ -258,7 +271,7 @@ public sealed partial class ItemView : Grid
     public double EndWidth()
     {
         FrameworkElement? end = _reading is { Visibility: Visibility.Visible } reading ? reading
-            : _ends.Visibility == Visibility.Visible ? _ends
+            : _ends.Visibility == Visibility.Visible ? _endBlock ?? (FrameworkElement)_ends
             : _action.Visibility == Visibility.Visible ? _action
             : null;
         if (end is null)
@@ -372,6 +385,8 @@ public sealed partial class ItemView : Grid
             _bar.Visibility = Visibility.Collapsed;
         }
 
+        LayValue();
+
         if (_style == ItemStyle.Table && draw.Columns is { } columns)
         {
             Columns(columns, draw.Inner);
@@ -412,11 +427,16 @@ public sealed partial class ItemView : Grid
                 return;
 
             case { Kind: ItemEndKind.Reading } when _reading is not null:
-                // [S-17600] The number alone, centred, where it has no unit (a Turkish "%55" is all figure).
+                // [S-17730] One line: the number, a space and its unit at the number's size, regular and secondary; the number
+                // alone where it has no unit (a Turkish "%55" is all figure).
                 _reading.Visibility = Visibility.Visible;
-                _figure.Text = end.Value;
-                _unit.Text = end.Unit.Trim();
-                _unit.Visibility = Shown(_unit.Text.Length > 0);
+                _figure.Inlines.Clear();
+                _figure.Inlines.Add(new Run { Text = end.Value });
+                if (end.Unit.Trim() is { Length: > 0 } unit)
+                {
+                    _figure.Inlines.Add(new Run { Text = " " + unit, FontWeight = Microsoft.UI.Text.FontWeights.Normal, Foreground = Family.Brush(ColourRole.TextSecondary) });
+                }
+
                 return;
 
             default:
@@ -468,6 +488,34 @@ public sealed partial class ItemView : Grid
     }
 
     private static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
+    /// [S-17730] The value block as the item has it now (owner, 2026-12-09: "16 MB/s &lt;- this text should be centered above the
+    /// progress bar"; "the progress bar should basically have the width of the height, therfore square"; "when no bar is shown it
+    /// should just align to the right"): with its bar, the block is the bar's width at the item's right inset and the value's
+    /// line is centred over the bar (a line wider than the bar reaches past its ends, at most one inset each side); without
+    /// one, the line alone ends on the inset.
+    /// </summary>
+    private void LayValue()
+    {
+        if (!_side)
+        {
+            return;
+        }
+
+        var barred = _bar.Visibility == Visibility.Visible;
+        var block = _reading ?? _endBlock;
+        FrameworkElement line = _reading is null ? _ends : _figure;
+        if (block is null)
+        {
+            return;
+        }
+
+        block.Width = barred ? _bar.Width : double.NaN;
+        line.HorizontalAlignment = barred ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        line.Margin = barred ? new Thickness(-FamilySpace.Inset, 0, -FamilySpace.Inset, 0) : default;
+        _figure.TextAlignment = barred ? TextAlignment.Center : TextAlignment.Right;
+    }
 
     private void Place(FrameworkElement element, int row, int column, int span = 1)
     {

@@ -317,7 +317,7 @@ public sealed partial class DetailView : IWidgetKeys
             {
                 // [S-17332] The item base's row standing as the block's face: the block keeps the ring, the pointer and the menu.
                 _leadSize = KitItemFace.LeadSize(d);
-                _view = new ItemView(host, ItemDensities.Style(d), ItemBarAt.Side);
+                _view = new ItemView(host, ItemDensities.Style(d), ItemBarAt.Value);
                 Block = new RowBlock(RowKind.List, 0) { Interactive = true };
                 Block.Face(_view, _view.TitleText, KitItemFace.LeadSide(d));
                 _view.Lead.Own = (lead, _) => AppIcon(lead);

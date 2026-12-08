@@ -19,13 +19,13 @@ public static class AirLayout
     /// <summary>The parts the Number style's item has.</summary>
     public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar];
 
-    /// <summary>[S-11130] [S-17180] Where the index's bar stands: up at the item's right side.</summary>
-    public const ItemBarAt BarAt = ItemBarAt.Side;
+    /// <summary>[S-11130] [S-17730] Where the index's bar lies: under the value at the item's end.</summary>
+    public const ItemBarAt BarAt = ItemBarAt.Value;
 
     /// <summary>[S-16957] What the Number style's face draws: the parts, the index a reading at the end, its bar.</summary>
     public static ItemShape Shape { get; } = ItemShape.Of(Parts, [], reading: true, barAt: BarAt);
 
-    /// <summary>[S-11131] [S-17180] The widest index's value block ("500" over "US AQI"), for the least width.</summary>
+    /// <summary>[S-11131] [S-17180] The widest index's value block ("500 US AQI" on its one line, [S-17730]), for the least width.</summary>
     public static double EndWidth => ItemLayout.ValueWidth(Worst);
 
     /// <summary>[S-11130] The index as the Number style's item: the band its line, the share of its scale its bar in the band's role.</summary>
