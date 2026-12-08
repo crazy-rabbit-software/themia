@@ -46,8 +46,6 @@
   "widgetsC.tasks.settings.firstAccount": "ပထမဆုံး ဝင်ရောက်သော အကောင့်",
   "widgetsC.tasks.settings.firstAccountNamed": "ပထမ အကောင့် ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "အရေးကြီးသည်များသာ",
-  "widgetsC.tasks.settings.layout.compact": "ကျစ်လျစ်",
-  "widgetsC.tasks.settings.layout.list": "စာရင်း",
   "widgetsC.tasks.settings.list.default": "မူလ စာရင်း",
   "widgetsC.tasks.settings.list.defaultNamed": "မူလ စာရင်း ({name})",
   "widgetsC.tasks.settings.list.failed": "စာရင်းများကို မဖတ်နိုင်ခဲ့ပါ",

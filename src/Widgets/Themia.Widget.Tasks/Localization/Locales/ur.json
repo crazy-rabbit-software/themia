@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "سائن ان کرنے والا پہلا اکاؤنٹ",
   "widgetsC.tasks.settings.firstAccountNamed": "پہلا اکاؤنٹ ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "صرف اہم",
-  "widgetsC.tasks.settings.layout.compact": "مختصر",
-  "widgetsC.tasks.settings.layout.list": "فہرست",
   "widgetsC.tasks.settings.list.default": "ڈیفالٹ فہرست",
   "widgetsC.tasks.settings.list.defaultNamed": "ڈیفالٹ فہرست ({name})",
   "widgetsC.tasks.settings.list.failed": "فہرستیں پڑھی نہیں جا سکیں",

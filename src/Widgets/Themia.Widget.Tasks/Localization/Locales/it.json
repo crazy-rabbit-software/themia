@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Primo account che accede",
   "widgetsC.tasks.settings.firstAccountNamed": "Primo account ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Solo importanti",
-  "widgetsC.tasks.settings.layout.compact": "Compatto",
-  "widgetsC.tasks.settings.layout.list": "Elenco",
   "widgetsC.tasks.settings.list.default": "L'elenco predefinito",
   "widgetsC.tasks.settings.list.defaultNamed": "L'elenco predefinito ({name})",
   "widgetsC.tasks.settings.list.failed": "Impossibile leggere gli elenchi",

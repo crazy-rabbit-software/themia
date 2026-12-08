@@ -75,7 +75,7 @@ public sealed class TasksMenuTests
 
         Assert.Equal(
             [
-                From, ListLabel, string.Empty, Str.Kit_Rows.Text(),
+                From, ListLabel, string.Empty, Str.Kit_Rows.Text(), Str.Kit_Density.Text(),
                 TasksStr.WidgetsC_Tasks_Settings_ShowDue_Label.Text(), string.Empty,
                 TasksStr.Todo_ShowCompleted_Label.Text(), TasksStr.WidgetsC_Tasks_Settings_Filter.Text(), TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(),
             ],
@@ -83,14 +83,16 @@ public sealed class TasksMenuTests
     }
 
     [Fact]
-    public void S602_rows_are_offered_always_and_lines_per_row_only_where_a_task_has_a_second_line()
+    public void S602_S17330_rows_and_the_density_are_offered_always_never_lines_per_row()
     {
         var plain = Build(new TasksConfig(), Accounts()).Lines.Select(l => l.Text).ToList();
         var today = Build(new TasksConfig { ListId = Themia.Core.Tasks.TaskRules.TodayListId }, Accounts()).Lines.Select(l => l.Text).ToList();
 
         Assert.Contains(Str.Kit_Rows.Text(), plain);
+        Assert.Contains(Str.Kit_Density.Text(), plain);
+        Assert.Contains(Str.Kit_Density.Text(), today);
         Assert.DoesNotContain(Str.Kit_Lines.Text(), plain);
-        Assert.Contains(Str.Kit_Lines.Text(), today);
+        Assert.DoesNotContain(Str.Kit_Lines.Text(), today);
     }
 
     [Fact]

@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "முதலில் உள்நுழையும் கணக்கு",
   "widgetsC.tasks.settings.firstAccountNamed": "முதல் கணக்கு ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "முக்கியமானவை மட்டும்",
-  "widgetsC.tasks.settings.layout.compact": "கச்சிதம்",
-  "widgetsC.tasks.settings.layout.list": "பட்டியல்",
   "widgetsC.tasks.settings.list.default": "இயல்புநிலைப் பட்டியல்",
   "widgetsC.tasks.settings.list.defaultNamed": "இயல்புநிலைப் பட்டியல் ({name})",
   "widgetsC.tasks.settings.list.failed": "பட்டியல்களைப் படிக்க முடியவில்லை",

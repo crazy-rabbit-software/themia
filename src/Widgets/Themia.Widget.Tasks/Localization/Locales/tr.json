@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Oturum açan ilk hesap",
   "widgetsC.tasks.settings.firstAccountNamed": "İlk hesap ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Yalnızca önemli",
-  "widgetsC.tasks.settings.layout.compact": "Sıkışık",
-  "widgetsC.tasks.settings.layout.list": "Liste",
   "widgetsC.tasks.settings.list.default": "Varsayılan liste",
   "widgetsC.tasks.settings.list.defaultNamed": "Varsayılan liste ({name})",
   "widgetsC.tasks.settings.list.failed": "Listeler okunamadı",

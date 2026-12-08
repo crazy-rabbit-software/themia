@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "साइन इन होणारे पहिले खाते",
   "widgetsC.tasks.settings.firstAccountNamed": "पहिले खाते ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "फक्त महत्त्वाची",
-  "widgetsC.tasks.settings.layout.compact": "संक्षिप्त",
-  "widgetsC.tasks.settings.layout.list": "सूची",
   "widgetsC.tasks.settings.list.default": "डीफॉल्ट सूची",
   "widgetsC.tasks.settings.list.defaultNamed": "डीफॉल्ट सूची ({name})",
   "widgetsC.tasks.settings.list.failed": "सूची वाचता आल्या नाहीत",

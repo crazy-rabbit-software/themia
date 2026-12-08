@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "መጀመሪያ የገባው መለያ",
   "widgetsC.tasks.settings.firstAccountNamed": "የመጀመሪያው መለያ ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "አስፈላጊዎቹ ብቻ",
-  "widgetsC.tasks.settings.layout.compact": "የታመቀ",
-  "widgetsC.tasks.settings.layout.list": "ዝርዝር",
   "widgetsC.tasks.settings.list.default": "ነባሪው ዝርዝር",
   "widgetsC.tasks.settings.list.defaultNamed": "ነባሪው ዝርዝር ({name})",
   "widgetsC.tasks.settings.list.failed": "ዝርዝሮቹን ማንበብ አልተቻለም",

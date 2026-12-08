@@ -46,8 +46,6 @@
   "widgetsC.tasks.settings.firstAccount": "最初にサインインしたアカウント",
   "widgetsC.tasks.settings.firstAccountNamed": "最初のアカウント ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "重要のみ",
-  "widgetsC.tasks.settings.layout.compact": "コンパクト",
-  "widgetsC.tasks.settings.layout.list": "リスト",
   "widgetsC.tasks.settings.list.default": "既定のリスト",
   "widgetsC.tasks.settings.list.defaultNamed": "既定のリスト ({name})",
   "widgetsC.tasks.settings.list.failed": "リストを読み込めませんでした",

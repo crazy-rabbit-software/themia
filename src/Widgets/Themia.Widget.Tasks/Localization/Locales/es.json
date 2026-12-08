@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Primera cuenta que inicie sesión",
   "widgetsC.tasks.settings.firstAccountNamed": "Primera cuenta ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Solo importantes",
-  "widgetsC.tasks.settings.layout.compact": "Compacta",
-  "widgetsC.tasks.settings.layout.list": "Lista",
   "widgetsC.tasks.settings.list.default": "La lista predeterminada",
   "widgetsC.tasks.settings.list.defaultNamed": "La lista predeterminada ({name})",
   "widgetsC.tasks.settings.list.failed": "No se pudieron leer las listas",

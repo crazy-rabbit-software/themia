@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Eerste account dat zich aanmeldt",
   "widgetsC.tasks.settings.firstAccountNamed": "Eerste account ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Alleen belangrijke",
-  "widgetsC.tasks.settings.layout.compact": "Compact",
-  "widgetsC.tasks.settings.layout.list": "Lijst",
   "widgetsC.tasks.settings.list.default": "De standaardlijst",
   "widgetsC.tasks.settings.list.defaultNamed": "De standaardlijst ({name})",
   "widgetsC.tasks.settings.list.failed": "Kan de lijsten niet lezen",

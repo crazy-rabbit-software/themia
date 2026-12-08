@@ -519,7 +519,6 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
         {
             Count = count,
             CanAdd = CanAdd,
-            OneLine = _config.Style == TasksStyle.Compact,
             Rows = _config.RowsShown,
         });
 
@@ -618,9 +617,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
         // the empty rows under it at the rows' pitch, whether or not the add row shows.
         var rows = _config.RowsShown;
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-        var lines = _config.Style == TasksStyle.Compact ? 1 : KitSizing.ClampLines(rows.Lines);
-        // The add row's place is as tall as the add row stands, its own optimal (ItemSize.RowsAbove's foot).
-        var reach = _area.IsMeasured ? ItemSize.RowsAbove(_area.Height, lines, cells) : ItemSize.Natural(lines, cells);
+        // The add row's place is as tall as the add row stands, its own optimal (ItemSize.RowsAbove's foot); the rows the
+        // density's ([S-17330]).
+        var reach = _area.IsMeasured ? ItemSize.RowsAboveOf(_area.Height, rows.RowNatural, cells) : ItemSize.NaturalOf(rows.RowNatural, cells);
         _state.LineHeight = reach.Foot > 0 ? reach.Foot : LineRules.EdgeRow(cells);
         _state.RowPitch = reach.Pitch;
         _state.Show(screen);

@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Akaun pertama yang mendaftar masuk",
   "widgetsC.tasks.settings.firstAccountNamed": "Akaun pertama ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Penting sahaja",
-  "widgetsC.tasks.settings.layout.compact": "Padat",
-  "widgetsC.tasks.settings.layout.list": "Senarai",
   "widgetsC.tasks.settings.list.default": "Senarai lalai",
   "widgetsC.tasks.settings.list.defaultNamed": "Senarai lalai ({name})",
   "widgetsC.tasks.settings.list.failed": "Tidak dapat membaca senarai",

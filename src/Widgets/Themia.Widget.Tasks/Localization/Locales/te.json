@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "సైన్ ఇన్ చేసిన మొదటి ఖాతా",
   "widgetsC.tasks.settings.firstAccountNamed": "మొదటి ఖాతా ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "ముఖ్యమైనవి మాత్రమే",
-  "widgetsC.tasks.settings.layout.compact": "కాంపాక్ట్",
-  "widgetsC.tasks.settings.layout.list": "జాబితా",
   "widgetsC.tasks.settings.list.default": "డిఫాల్ట్ జాబితా",
   "widgetsC.tasks.settings.list.defaultNamed": "డిఫాల్ట్ జాబితా ({name})",
   "widgetsC.tasks.settings.list.failed": "జాబితాలను చదవడం సాధ్యం కాలేదు",

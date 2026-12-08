@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "نخستین حسابی که وارد شود",
   "widgetsC.tasks.settings.firstAccountNamed": "نخستین حساب ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "فقط مهم‌ها",
-  "widgetsC.tasks.settings.layout.compact": "فشرده",
-  "widgetsC.tasks.settings.layout.list": "فهرست",
   "widgetsC.tasks.settings.list.default": "فهرست پیش‌فرض",
   "widgetsC.tasks.settings.list.defaultNamed": "فهرست پیش‌فرض ({name})",
   "widgetsC.tasks.settings.list.failed": "فهرست‌ها خوانده نشدند",

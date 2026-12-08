@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "સાઇન ઇન કરનાર પ્રથમ એકાઉન્ટ",
   "widgetsC.tasks.settings.firstAccountNamed": "પ્રથમ એકાઉન્ટ ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "ફક્ત મહત્વપૂર્ણ",
-  "widgetsC.tasks.settings.layout.compact": "કૉમ્પેક્ટ",
-  "widgetsC.tasks.settings.layout.list": "સૂચિ",
   "widgetsC.tasks.settings.list.default": "ડિફૉલ્ટ સૂચિ",
   "widgetsC.tasks.settings.list.defaultNamed": "ડિફૉલ્ટ સૂચિ ({name})",
   "widgetsC.tasks.settings.list.failed": "સૂચિઓ વાંચી શકાઈ નહીં",

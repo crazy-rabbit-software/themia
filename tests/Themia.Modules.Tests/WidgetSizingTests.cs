@@ -118,11 +118,10 @@ public sealed class WidgetSizingTests
         Assert.Equal(0.12, widget.Rect.H, 9);
         Assert.False(SizeFit.Refit(widget, Screen, 1, SizeFit.Of(widget)));
 
-        // A change that moved the least too (two lines a row) only fits the card into its new range: a taller one stays.
+        // A change that moved the least too (the Regular row) only fits the card into its new range: a taller one stays.
         var tall = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.4));
         var before = SizeFit.Of(tall);
-        ((TasksConfig)tall.Config).Lines = 2;
-        ((TasksConfig)tall.Config).ListId = TaskRules.TodayListId;
+        ((TasksConfig)tall.Config).Density = Themia.Sdk.Items.ItemDensity.Regular;
         SizeFit.Refit(tall, Screen, 1, before);
         Assert.Equal(0.4, tall.Rect.H, 9);
     }
@@ -155,27 +154,30 @@ public sealed class WidgetSizingTests
     }
 
     [Fact]
-    public void S2440_tasks_draws_two_lines_only_where_a_row_has_a_second_line()
+    public void S17330_tasks_rows_are_the_density_s_compact_by_default()
     {
-        var local = new TasksConfig { Source = TaskSource.Local, Lines = 2 };
-        var today = new TasksConfig { ListId = TaskRules.TodayListId, Lines = 2 };
-        var compact = new TasksConfig { ListId = TaskRules.TodayListId, Lines = 2, Style = TasksStyle.Compact };
+        // Owner, 2026-12-08: "One row component with two densities ... Each list picks a sensible default; user can switch."
+        var compact = new TasksConfig();
+        var regular = new TasksConfig { Density = Themia.Sdk.Items.ItemDensity.Regular };
 
-        Assert.Equal(1, local.RowsShown.Lines);
-        Assert.Equal(2, today.RowsShown.Lines);
+        Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, compact.Density);
         Assert.Equal(1, compact.RowsShown.Lines);
-        Assert.Equal((6 * 40) + 30, ModuleCatalog.Of(new WidgetId("tasks")).Sizing(today).Natural.Height);
+        Assert.Equal(2, regular.RowsShown.Lines);
+        var tasks = ModuleCatalog.Of(new WidgetId("tasks"));
+        Assert.Equal((compact.Rows * 30) + 30, tasks.Sizing(compact).Natural.Height);
+        Assert.Equal((regular.Rows * 60) + 30, tasks.Sizing(regular).Natural.Height);
     }
 
     [Fact]
     public void S2440_rows_out_of_range_are_repaired_and_a_copy_keeps_them()
     {
-        var config = new TasksConfig { Rows = 99, Lines = 7 };
+        var config = new TasksConfig { Rows = 99, Density = (Themia.Sdk.Items.ItemDensity)7 };
         Assert.NotEmpty(config.Repair());
-        Assert.Equal((20, 2), (config.Rows, config.Lines));
+        Assert.Equal((20, Themia.Sdk.Items.ItemDensity.Compact), (config.Rows, config.Density));
 
+        config.Density = Themia.Sdk.Items.ItemDensity.Regular;
         var copy = (TasksConfig)config.Clone();
-        Assert.Equal((20, 2), (copy.Rows, copy.Lines));
+        Assert.Equal((20, Themia.Sdk.Items.ItemDensity.Regular), (copy.Rows, copy.Density));
     }
 
     [Fact]

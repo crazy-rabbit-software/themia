@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Erstes angemeldetes Konto",
   "widgetsC.tasks.settings.firstAccountNamed": "Erstes Konto ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Nur wichtige",
-  "widgetsC.tasks.settings.layout.compact": "Kompakt",
-  "widgetsC.tasks.settings.layout.list": "Liste",
   "widgetsC.tasks.settings.list.default": "Die Standardliste",
   "widgetsC.tasks.settings.list.defaultNamed": "Die Standardliste ({name})",
   "widgetsC.tasks.settings.list.failed": "Die Listen konnten nicht gelesen werden",

@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Ο πρώτος λογαριασμός που συνδέθηκε",
   "widgetsC.tasks.settings.firstAccountNamed": "Πρώτος λογαριασμός ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Μόνο σημαντικές",
-  "widgetsC.tasks.settings.layout.compact": "Συμπαγής",
-  "widgetsC.tasks.settings.layout.list": "Λίστα",
   "widgetsC.tasks.settings.list.default": "Η προεπιλεγμένη λίστα",
   "widgetsC.tasks.settings.list.defaultNamed": "Η προεπιλεγμένη λίστα ({name})",
   "widgetsC.tasks.settings.list.failed": "Δεν ήταν δυνατή η ανάγνωση των λιστών",

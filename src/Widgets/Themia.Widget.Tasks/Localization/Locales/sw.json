@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Akaunti ya kwanza kuingia",
   "widgetsC.tasks.settings.firstAccountNamed": "Akaunti ya kwanza ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Muhimu tu",
-  "widgetsC.tasks.settings.layout.compact": "Fupi",
-  "widgetsC.tasks.settings.layout.list": "Orodha",
   "widgetsC.tasks.settings.list.default": "Orodha chaguomsingi",
   "widgetsC.tasks.settings.list.defaultNamed": "Orodha chaguomsingi ({name})",
   "widgetsC.tasks.settings.list.failed": "Haikuweza kusoma orodha",

@@ -47,8 +47,6 @@
   "widgetsC.tasks.settings.firstAccount": "Unang account na mag-sign in",
   "widgetsC.tasks.settings.firstAccountNamed": "Unang account ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Mahahalaga lang",
-  "widgetsC.tasks.settings.layout.compact": "Siksik",
-  "widgetsC.tasks.settings.layout.list": "Listahan",
   "widgetsC.tasks.settings.list.default": "Ang default na listahan",
   "widgetsC.tasks.settings.list.defaultNamed": "Ang default na listahan ({name})",
   "widgetsC.tasks.settings.list.failed": "Hindi mabasa ang mga listahan",

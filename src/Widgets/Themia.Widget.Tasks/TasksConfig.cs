@@ -6,6 +6,7 @@ using Themia.Core.Sync;
 using Themia.Core.Tasks;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Tasks;
 
@@ -34,24 +35,30 @@ public enum TasksSetting
 /// quietly swapped for another — that widget says so instead.
 /// </para>
 /// </summary>
-public sealed class TasksConfig : WidgetConfig, IStyled, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows
+public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListDensity
 {
     /// <summary>[S-2440] How many tasks the list shows; more scroll. Its height follows.</summary>
     public int Rows { get; set; } = KitSizing.DefaultRows;
 
-    /// <summary>[S-2440] Lines per task: two puts the list's name under each task, which only Today's tasks have ([S-596]).</summary>
-    public int Lines { get; set; } = 2;
+    /// <summary>
+    /// [S-602] [S-17330] The tasks' density: Compact (one line: the check, the title, the list's name after it under Today, the
+    /// due at its end) by default, or Regular (the check at 28, the title over the list's name). It took the place of the
+    /// widget's List and Compact styles and of its Lines per task.
+    /// </summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Compact;
 
-    /// <summary>[S-2440] Whether a task's row can have a second line: the list it is on, under Today only, and not in the Compact style.</summary>
+    /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
+    int IKitRows.Lines
+    {
+        get => Density == ItemDensity.Regular ? 2 : 1;
+        set => Density = value >= 2 ? ItemDensity.Regular : ItemDensity.Compact;
+    }
+
+    bool IKitRows.OffersLines => false;
+
+    /// <summary>[S-2440] The rows as drawn: the chosen count in its density.</summary>
     [JsonIgnore]
-    public bool HasSecondLine => Source == TaskSource.Account && TaskRules.IsToday(ListId) && Style != TasksStyle.Compact;
-
-    /// <summary>[S-2440] The lines are the user's only where a task's row can have a second.</summary>
-    bool IKitRows.OffersLines => HasSecondLine;
-
-    /// <summary>[S-2440] The rows as drawn: the chosen count, two lines only where a row has a second line.</summary>
-    [JsonIgnore]
-    public KitRowsChoice RowsShown => new(KitSizing.ClampRows(Rows), HasSecondLine ? KitSizing.ClampLines(Lines) : 1);
+    public KitRowsChoice RowsShown => KitRowsChoice.Of(Rows, Density);
 
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => TasksStr.Tasks_Setup_Sentence.Text();
@@ -89,23 +96,6 @@ public sealed class TasksConfig : WidgetConfig, IStyled, IShownSettings<TasksSet
 
     /// <summary>Show each task's due date.</summary>
     public bool ShowDueDate { get; set; } = true;
-
-    /// <summary>[S-602] [S-6400] Due date under the title, or beside it: the widget's style.</summary>
-    public TasksStyle Style { get; set; } = TasksStyle.List;
-
-    private static readonly StyleOption[] TasksStyles =
-    [
-        StyleOption.Of(TasksStyle.List, TasksStr.WidgetsC_Tasks_Settings_Layout_List.Local(), 0xE8FD),
-        StyleOption.Of(TasksStyle.Compact, TasksStr.WidgetsC_Tasks_Settings_Layout_Compact.Local(), 0xEA37),
-    ];
-
-    IReadOnlyList<StyleOption> IStyled.Styles => TasksStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (TasksStyle)value;
-    }
 
     /// <summary>[S-610] A task added here, or one this widget has not seen before, goes to the top rather than the bottom.</summary>
     public bool NewOnTop { get; set; }
@@ -195,10 +185,10 @@ public sealed class TasksConfig : WidgetConfig, IStyled, IShownSettings<TasksSet
             repairs.Add("a Tasks widget named an unknown source; it reads an account again");
         }
 
-        if (Rows != KitSizing.ClampRows(Rows) || Lines != KitSizing.ClampLines(Lines))
+        if (Rows != KitSizing.ClampRows(Rows) || !Enum.IsDefined(Density))
         {
-            (Rows, Lines) = (KitSizing.ClampRows(Rows), KitSizing.ClampLines(Lines));
-            repairs.Add("a Tasks widget's rows or lines were out of range");
+            (Rows, Density) = (KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : ItemDensity.Compact);
+            repairs.Add("a Tasks widget's rows or density were out of range");
         }
 
         var order = TaskRules.CleanOrder(TaskOrder);
@@ -220,13 +210,12 @@ public sealed class TasksConfig : WidgetConfig, IStyled, IShownSettings<TasksSet
         LocalListId = LocalListId,
         ShowCompleted = ShowCompleted,
         ShowDueDate = ShowDueDate,
-        Style = Style,
         NewOnTop = NewOnTop,
         DueFilter = DueFilter,
         ImportantOnly = ImportantOnly,
         TextFilter = TextFilter,
         TaskOrder = [.. TaskOrder],
         Rows = Rows,
-        Lines = Lines,
+        Density = Density,
     };
 }
