@@ -10,16 +10,13 @@ namespace Themia.App.Widgets.Meters;
 
 
 /// <summary>
-/// [S-430] [S-11000] What every GPU atom's meter shares (the reading, the history, the engines): one
+/// [S-430] [S-11000] What every GPU atom's meter shares (the reading and its history): one
 /// adapter's load from the hub's series for it ([S-2504]), its pressure ([S-432]), its name as the
 /// header's label and whether it is there at all, from the GPU feed's snapshots, watched with the
 /// series. One path, so the three agree on the adapter, its name and its absence.
 /// </summary>
 public abstract class GpuPart : MeterPart
 {
-    /// <summary>[S-6322] The engine types every adapter has, in the order a row of each is drawn.</summary>
-    private static readonly GpuEngineKind[] Engines = [GpuEngineKind.ThreeD, GpuEngineKind.Copy, GpuEngineKind.VideoEncode, GpuEngineKind.VideoDecode];
-
     private int _index;
     private IFeedWatch<GpuSnapshot>? _snapshots;
 
@@ -76,30 +73,6 @@ public abstract class GpuPart : MeterPart
 
         host.SetAbsent(null);
     }
-
-    /// <summary>[S-6322] [S-11006] The four engine types, in their order, as the newest snapshot has them ("--" for one it lacks).</summary>
-    public override MeterItemsWatch? WatchItems(ISystemFeeds hub, Action<IReadOnlyList<MeterItem>> onItems)
-        => MeterItemsWatch.Of(hub, Sources.Gpu, snapshot => Items(_index < snapshot.Readings.Count ? snapshot.Readings[_index].Engines : []), onItems);
-
-    /// <summary>[S-6322] A row per engine type, in the one order, each its load or "--".</summary>
-    public static IReadOnlyList<MeterItem> Items(IReadOnlyList<GpuEngineLoad> engines)
-    {
-        ArgumentNullException.ThrowIfNull(engines);
-        return [.. Engines.Select(kind => engines.Where(e => e.Kind == kind).Select(e => (GpuEngineLoad?)e).FirstOrDefault() is { } e
-            ?new MeterItem(e.Percent / 100, Pressure(e.Percent), Label(kind), Formatting.Percent(e.Percent / 100))
-            : new MeterItem(null, MeterPressure.Normal, Label(kind), "--"))];
-    }
-
-    /// <summary>[S-1940] The engines of an adapter that is not there: each "--", no bar.</summary>
-    public override IReadOnlyList<MeterItem> AbsentItems => Items([]);
-
-    private static string Label(GpuEngineKind kind) => kind switch
-    {
-        GpuEngineKind.ThreeD => Str.Details_Gpu_Engine3d.Text(),
-        GpuEngineKind.Copy => Str.Details_Gpu_EngineCopy.Text(),
-        GpuEngineKind.VideoEncode => Str.Details_Gpu_EngineVideoEncode.Text(),
-        _ => Str.Details_Gpu_EngineVideoDecode.Text(),
-    };
 
 #if DEBUG
     /// <summary>[S-1940] A PC with no adapter to read.</summary>

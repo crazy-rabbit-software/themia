@@ -4893,7 +4893,7 @@ Ported from `widgets/system/{gpu,mixer,screentime}` on `main`. Owning files:
   Video decode, for the types the adapter's counters list (an engine at 0 % is still listed; other
   types, compute or a vendor's own, are not drawn). A type's load is its busiest engine, summed
   across processes as the adapter's load is ([S-434]); always the counters' figure (`nvml` gives one
-  number only). Empty until the counters have a rate: the load alone.
+  number only). Empty until the counters have a rate: the load alone. *(The engines' rows went with the GPU engines widget, [S-17471]: the counters' figures are read, no widget draws them.)*
 
 Not ported: the widget's own `label` (the card's label is the instance's); video memory, the
 driver's sensors and the processes ([S-1762]).
@@ -5928,19 +5928,8 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   Every core is shown at every size (how many there are is the PC's, not the card's), so the cells are the card's, as
   the month's days are, and grow with it; no inset round them and no gap between them. *(The cells' size and the bars'
   insets replaced 2026-11-22 by [S-15746]: WR-4 and WR-6 exempt only the month.)*
-- **[S-15746]** **The cores keep one size; the last the card reaches is cut** (docs/WIDGET-RULES.md WR-4, WR-6, owner
-  2026-11-20: "the widget items should actually have a fixed size ... they should just keep their size and the last item
-  will be cutoff to some extent then"; WR-1: "Plot edge to edge"): each core's cell is its natural in whole grid cells at
-  every size of its card (`MeterPlan.CoreCells` on `ItemSize.Cells`): a bar's column one cell (10) across and the card's
-  whole height, its bar from the card's top edge to its foot; a ring's cell three cells square (30), the ring 4 inside it;
-  a graph's cell 60 × 40, its load over its top corner. The cells touch from the card's top left, row by row; every
-  column the width reaches and every line the height reaches, the last cut by the card's right edge or foot; a core past
-  them is not drawn. They had shared the card (4.67 to 38 DIP bars, 28 to 34 DIP rings, unequal tiles in one card) and
-  the bars stood 12 under the top and over the foot. Tests `MeterPlanTests.S15746_`.
-- **[S-15747]** **Waiting cores say so; a core's load holds its box** (WR-10, WR-15): items with no reading yet
-  ([S-15161]) keep their face and a compact line over its top end says why ("Loading", Caption, secondary, inside the
-  plot as a graph's labels); a core graph's load stands in the box of its widest, "100%" (`HoldMark`), so a running
-  figure never moves its cell's ink.
+- **[S-15746]** *(Retired with the CPU cores widget, [S-17479]: no cores' cells; `MeterPlan.CoreCells` is gone.)*
+- **[S-15747]** *(Retired with the CPU cores widget, [S-17479]: no waiting cores' line, no core's load.)*
 - **[S-2449]** *(Retired 2026-11-20. Owner: "the size should not be settable, it is set by the size of the widget.
   do this for the other widgets too". The readout size setting is gone with everything that existed for it:
   `ReadoutSize`, `IReadoutSized`, `ReadoutSizes`, the shared setting `readoutSize`, `KitMenuLines.ReadoutSize`, the
@@ -6612,7 +6601,7 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   the mean on a share chart, the peak on a rate or latency chart, so the whole span is always on
   screen and a burst is not averaged away. Slots are fixed by each point's absolute position
   (`SampleRing.Added`), so only the newest slot moves as points arrive. Defaults: CPU, memory,
-  network, GPU 1 min; disk 5 min; battery and ping 15 min.
+  network, GPU 1 min; disk 5 min; battery and ping 15 min. *(A meter's own graph (Graph behind, Graph below) spans the shortest, 1 min: no config sets a meter's span since the cores widget went, [S-17479].)*
 - **[S-1122]** *(Superseded by [S-11002]: a history atom's one setting is its span, on its first level, `AtomMenuLines.Span`; `MeterMenuLines` is gone.)* A meter's history lines are shared (`MeterMenuLines`, on the properties menu since 2026-10-19,
   [S-3719]; no settings page): Chart span under Style in the look that draws a history, none in a look
   without one ([S-6074]); no Refresh, no interval ([S-1120]). A styled meter has no Show history: its
@@ -6751,10 +6740,7 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
 - **[S-15754]** **The whole view is the item that lights** ([S-15745]; WR-3, WR-13): `OpensLight` gives a view with no
   fill the clear one, so the pointer anywhere on it (not only over its centred block) lights the card; the disk and the
   drive had lit nothing at 172 × 130, 172 × 200 and 200 × 200 with the pointer over the card above their block.
-- **[S-15758]** **The cores stand in whole columns, the last line cut** ([S-15746]; WR-4: "the last item will be cutoff"):
-  the grid and graphs styles lay their cells line by line across every whole column the width holds, the last line the
-  height reaches cut by the foot; the width past the last whole column is less than a cell. With the columns the width
-  merely reached, the last cell of every line had been cut while the lines went on under it. Test `MeterPlanTests.S15746_`.
+- **[S-15758]** *(Retired with the CPU cores widget, [S-17479]: no cores' cells.)*
 - **[S-15760]** **A core graph's load keeps its % sign in place** (WR-15): its figures are tabular (`Family.Figures`) and it
   stands at the end of its held box (the width of "100%"), so "9%", "31%" and "100%" put the sign in one place.
 - **[S-6302]** **Gauge**: the Chart block's ring, its upper half (`ChartRing` half: from nine o'clock
@@ -6763,17 +6749,11 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   (`MeterPlan.Gauge`; under 48 the reading stands alone). The reading stands centred on the gauge's foot
   on the Readout step its widest case takes in the bowl (its width less 24 a side, its height less 8),
   capped by the area as every reading ([S-6702]).
-- **[S-6303]** **Columns**: one column per item, the Chart block's 4 track standing up (`ChartBar`
-  vertical, round, the track in the Track role, the fill from its foot in the item's role), each centred
-  in an equal share of the content width, from 8 under the reading to the foot's inset; not drawn when
-  the room is under 16 or a share under 8 (`MeterPlan.Columns`). *(The cores' columns: one fixed width, [S-15746].)*
+- **[S-6303]** *(Retired with the CPU cores widget, [S-17479]: no meter draws its items as columns; `MeterLook.Columns` is gone.)*
 - **[S-6304]** **Rows**: per item a fact row ([S-6711]: the label secondary, the value primary and
   end-aligned) whose inline meter (`ChartBar`) takes all the room between them, the label at most half
   the content; whole 28 rows from 8 under the reading, the rest shed from the end (`MeterPlan.Rows`).
-- **[S-6305]** **Rings** (the Grid style): one Chart ring per item (stroke 2, its share in the item's
-  role), in the grid of square cells 8 apart whose ring is largest in the room under the reading and
-  holds every item (16 cores as 4 × 4 or 8 × 2 by the room); not drawn when a ring would be under 16
-  (`MeterPlan.Rings`). *(Replaced for the cores by one fixed cell, the last cut, [S-15746]; `MeterPlan.Rings` is gone.)*
+- **[S-6305]** *(Retired with the CPU cores widget, [S-17479]: no meter draws its items as rings; `MeterLook.Tiles` is gone.)*
 - Not ported / different: the original's `visibleMetrics` multi-select and everything it switched
   (removed by [S-1762]). The audit's `MeterLadder` was not built; `MeterFace` and `Disclosure` went
   with [S-11000] and [S-11800].
@@ -7336,10 +7316,7 @@ Countdown C-61 keep-open (above).
 - **[S-6314]** **Gauge** (CPU, memory, GPU): the reading inside the shared gauge ([S-6302]).
 - **[S-6318]** *(Retired with the CPU cores widget, [S-17479]: no per-core history, `CoreHistory` and
   `SystemInterests.CoreHistorySeconds` are gone.)*
-- **[S-6319]** A core's graph: its history (the main graph's band, stepping as it does, [S-6331]) in its
-  load's role, under its load in Caption (primary) 4 above it where the cell is at least 36 tall; the
-  cells 8 apart in the grid whose cells come closest to half again as wide as tall, at least 32 wide and
-  16 tall, else none (`MeterPlan.Graphs`). Room at L and XL is larger cells, never a larger figure.
+- **[S-6319]** *(Retired with the CPU cores widget, [S-17479]: no core graphs; `MeterLook.Graphs` is gone.)*
 - The original's per-core grid went with the CPU cores widget ([S-17479]).
 
 ## Displays (WP2)
@@ -8477,12 +8454,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-11004]** **A picture under the reading** (the battery, the signal bars): 8 under the reading, its
   height the room left (a battery's body 24..64, twice as wide, its cap 4; the bars' box 24..48), so a
   taller card is a larger picture (`MeterSizing.BatteryIn`, `SignalIn`).
-- **[S-11005]** **Items** (the cores' bars, rings and graphs) start headerless, each in its cell, the cells sharing the
-  card from edge to edge ([S-14818]); they only grow with the card (`MeterSizing.Columns`, `Tiles`, `Graphs`). A
-  graph cell's figure stands over its history's top corner, so every cell draws both at every size.
-- **[S-11006]** **Rows of items** (the GPU's engines): one 28 row per item at a fixed count, 200..420 wide
-  (`MeterSizing.ItemRows`); the height the rows at their optimal, every cell taller too, the rows stretched alike
-  ([S-14500]).
+- **[S-11005]** *(Retired with the CPU cores widget, [S-17479]: no atom of items alone; `MeterAtom` and `MeterSizing.Columns`, `Tiles`, `Graphs` are gone.)*
+- **[S-11006]** *(Retired with the GPU engines widget, [S-17471]: no rows of items alone; `MeterSizing.ItemRows` is gone.)*
 - **[S-11007]** *(Retired by [S-14604]: a fact is a single metric of its own; no card of picked facts.)* **Facts** keep the header and show fact rows alone, no hero (the reading atom is the
   hero): which of the kind's facts and in what order is the config's pick (`FactsConfig.Facts`, keys;
   a new one the kind's first four). Its height is 36 + 28 a fact + 12, stepped by the count, 200..420
@@ -12010,8 +11983,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   over the whole tile, not the circle alone.
 - **[S-15766]** **A toggle not known yet says why** (WR-10): its state line says "Loading", not "--" alone. Test
   `QuickToggleTests.S14202_`.
-- **[S-15768]** **The core under the pointer lights** (WR-13: "Hover lights exactly the item under the pointer"): a meter
-  of items lights each item's cell under the pointer (`ItemLight`), not the whole card; a click still opens Task Manager.
+- **[S-15768]** *(Retired with the CPU cores widget, [S-17479]: no meter of items to light item by item.)*
 - **[S-15762]** **A metric's readout never runs past its room** (the status mark's room at its end; WR-14): the readout's
   fit states its face (`MetricRules.ReadoutFace`: the value on the 28 step its main reading, the caption and the unit
   giving way, smallest first), so where the block at its floor is wider than its room the caption (the kind's glyph and

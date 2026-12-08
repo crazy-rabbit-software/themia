@@ -6,46 +6,10 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-6300] [S-11003]..[S-11005] Where a meter atom's parts stand in the box it is given: the items'
-/// grids, the battery's picture, the signal bars, the pressure's role, the reading's split.
+/// [S-6300] [S-11003] [S-11004] Where a meter atom's parts stand in the box it is given: the battery's picture, the signal bars, the pressure's role, the reading's split.
 /// </summary>
 public sealed class MeterPlanTests
 {
-    [Theory]
-    [InlineData(160, 64)]
-    [InlineData(165, 64)]
-    [InlineData(640, 200)]
-    public void S15746_a_cores_column_keeps_one_width_and_the_last_is_cut(double width, double height)
-    {
-        // Owner, 2026-11-20: "the widget items should actually have a fixed size ... the last item will be cutoff".
-        var grid = ItemGrid.Default();
-        var reach = MeterPlan.CoreCells(width, height, new SizeDip(MeterPlan.CoreColumn, MeterPlan.CoreColumn), grid, column: true);
-        Assert.Equal(MeterPlan.CoreColumn, reach.Across.Pitch);
-        Assert.Equal((int)Math.Ceiling(width / MeterPlan.CoreColumn), reach.Columns);
-        Assert.Equal(1, reach.Lines);
-        Assert.Equal(height, reach.Down.Height(0), 6);
-    }
-
-    [Fact]
-    public void S15746_rings_and_graphs_keep_their_cell_from_the_cards_top_left_and_are_cut_by_its_edges()
-    {
-        // [S-15758] Whole columns only: the cores fill line by line, the last line the height reaches cut by the foot.
-        var grid = ItemGrid.Default();
-        foreach (var (w, h) in new[] { (144.0, 144.0), (150.0, 170.0), (360.0, 360.0) })
-        {
-            var rings = MeterPlan.CoreCells(w, h, new SizeDip(MeterPlan.CoreRing, MeterPlan.CoreRing), grid);
-            Assert.Equal((30.0, 30.0), (rings.Across.Pitch, rings.Down.Pitch));
-            Assert.Equal(((int)Math.Floor(w / 30), (int)Math.Ceiling(h / 30)), (rings.Columns, rings.Lines));
-        }
-
-        foreach (var (w, h) in new[] { (280.0, 200.0), (330.0, 130.0), (280.0, 210.0) })
-        {
-            var graphs = MeterPlan.CoreCells(w, h, MeterPlan.CoreGraph, grid);
-            Assert.Equal((60.0, 40.0), (graphs.Across.Pitch, graphs.Down.Pitch));
-            Assert.Equal(((int)Math.Floor(w / 60), (int)Math.Ceiling(h / 40)), (graphs.Columns, graphs.Lines));
-        }
-    }
-
     [Fact]
     public void S6262_the_battery_is_twice_as_wide_as_tall_its_fill_4_inside_its_outline()
     {

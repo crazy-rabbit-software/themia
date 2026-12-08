@@ -30,7 +30,7 @@ public sealed class ChartMoments
     /// <param name="subject">What the moment is of (<see cref="LinkInstants.Subject(string, string)"/>), asked as it is published.</param>
     /// <param name="mark">Draws the moment shown, or none.</param>
     /// <param name="followed">Hears another widget's moment (or its letting go) after it is marked; null: the mark is all.</param>
-    /// <param name="active">Whether the chart takes the pointer now (a meter draws a history only in its Graphs look); null: always.</param>
+    /// <param name="active">Whether the chart takes the pointer now (a meter: never, it only follows); null: always.</param>
     public ChartMoments(
         WidgetLinks links,
         LinkTopic<InstantLink> topic,
