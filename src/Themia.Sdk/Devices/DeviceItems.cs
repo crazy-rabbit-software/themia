@@ -58,6 +58,51 @@ public static class DeviceItems
             Tooltip: $"{name} · {DriveRules.Description(locale, drive)} · {space}");
     }
 
+    /// <summary>
+    /// [S-17472] The parts a network adapter's item has: the device item's but the bar (an adapter has no share of a whole to
+    /// show, owner, 2026-12-08: "network adaptors should have the same design as the usb sticks for example.").
+    /// </summary>
+    public static IReadOnlyList<ItemPart> AdapterParts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
+
+    /// <summary>[S-17472] What an adapter list draws with <paramref name="hidden"/> left out: the device item's shape on the adapter's parts.</summary>
+    public static ItemShape AdapterShape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(AdapterParts, hidden, reading: true, barAt: ItemBarAt.Lead, even: true);
+
+    /// <summary>[S-17472] An adapter list's sizing in its arrangement, its items drawn as <see cref="AdapterShape"/> says.</summary>
+    public static WidgetSizing AdapterSizing(IItemList config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return ItemLayout.Sizing(config.Arrangement, config.Rows, config.Gap, AdapterShape(config.HiddenParts), titles: config.ColumnTitles);
+    }
+
+    /// <summary>
+    /// [S-17472] [S-2416] A network adapter as an item: its id (Windows' GUID) the id, its kind's glyph the lead, its name the
+    /// title, its address and link speed the line under it (whichever it has, none: no line), its download now the reading at
+    /// the end ("3.4" "MB/s"; an idle adapter "0" "B/s"), no bar. The tooltip says both rates.
+    /// </summary>
+    /// <param name="address">Its local address as <see cref="NetworkDetailRules.LocalAddress"/> chose it; null for none.</param>
+    public static Item Adapter(Locale locale, InterfaceRate adapter, string? address)
+    {
+        var line = NetworkDetailRules.AdapterLine(locale, address, adapter.LinkBitsPerSecond) ?? string.Empty;
+        var rate = ReadoutRules.Split(Formatting.Rate(locale, adapter.Down));
+        var rates = $"{NetworkDetailRules.DownRate(locale, adapter.Down)} · {NetworkDetailRules.UpRate(locale, adapter.Up)}";
+        return new Item(
+            adapter.Id,
+            adapter.Name,
+            new ItemLead(Glyph(adapter.Medium)),
+            line,
+            ItemEnd.Reading(rate.Value, rate.Unit),
+            Tooltip: line.Length > 0 ? $"{adapter.Name} · {rates} · {line}" : $"{adapter.Name} · {rates}");
+    }
+
+    /// <summary>[S-17472] [S-2416] An adapter's glyph by its kind: Wi-Fi, a cable, a cellular modem, any other network.</summary>
+    public static string Glyph(AdapterMedium medium) => medium switch
+    {
+        AdapterMedium.Wireless => Glyphs.Wifi,
+        AdapterMedium.Ethernet => Glyphs.Ethernet,
+        AdapterMedium.Cellular => Glyphs.Signal,
+        _ => Glyphs.Network,
+    };
+
     /// <summary>[S-16632] [S-240] A peripheral's glyph by its kind: headphones, mouse, keyboard, phone, controller, pen, watch, any other device.</summary>
     public static string Glyph(DeviceKind kind) => kind switch
     {
