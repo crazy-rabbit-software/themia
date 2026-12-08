@@ -237,6 +237,9 @@ public static class Glyphs
     public static readonly string GridLayout = From(0xE8A9);
     public static readonly string Stocks = From(0xEB05);
 
+    /// <summary>[S-1311] Market (a line chart rising): a price's item leads with it, a trend rather than the kind's pie.</summary>
+    public static readonly string Market = From(0xEAFC);
+
     public static readonly string Rss = From(0xE8F1);
     public static readonly string Apps = From(0xE71D);
     public static readonly string Search = From(0xE721);
