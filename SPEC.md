@@ -1458,9 +1458,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   it maps the pointer to its moment (the kind's own rule), sets `HoveredInstant` with the kind's subject, and hands the
   moment shown (this chart's own while the pointer is on it, else the one followed) to the kind's mark; a moment another
   widget points at reaches the kind too (a reading standing at it, [S-11912]). The meters' histories (`MeterView`: the
-  cores' graphs) and the two price charts use it; the stock's and the rate's history are one panel, `PriceChart` (the
-  Chart block, its hairline at the moment shown, the stock's readout of the point under the pointer), the sample under
-  the pointer by one rule (`LinkInstants.IndexAt`: the nearest of the samples spread evenly across it).
+  cores' graphs) and the Stocks widget's item graphs use it (its item reads the point under the pointer, [S-17707];
+  until 2026-12-08 the price charts' panel `PriceChart`), the sample under the pointer by one rule (`LinkInstants.IndexAt`: the nearest of the samples spread evenly across it).
 - **[S-6745]** **The shell's measurements** (`ShellMetrics`, `Themia.Sdk/Kit/Family/ShellTokens.cs`): the
   app's own chrome is drawn from the family's tokens like a widget, its own spacings on the scale; what
   Windows or Karpo measure for a piece of chrome and the family has no token for is named there, each
@@ -7911,12 +7910,12 @@ Declared in data:
 A moment in time (`HoveredInstant`, `InstantLink(at, subject)`, a hover):
 
 - **[S-11910]** Every history chart publishes the moment under the pointer, with what it is of (one path, `ChartMoments`, [S-6756]):
-  `stockHistory` (the bar under the
-  pointer) and `exchangeHistory` (the day under the pointer, at its noon). The system histories are their metrics' graphs
+  the Stocks widget in a graph style (the bar under the pointer of a stock, the day of a rate at its noon, [S-17707]; until
+  2026-12-08 the `stockHistory` and `exchangeHistory` charts). The system histories are their metrics' graphs
   now ([S-14713]), one item that lights and opens as a whole ([S-14705]), no moment of their own.
 - **[S-11911]** Every history chart draws a hairline (`FamilyShape.Hairline`, the secondary text role) at
   a moment pointed at on any chart of the view, where its span holds it: one crosshair down a column of
-  charts (`SparkBand.Mark`, the price panel's hairline, `PriceChart`, the stock's and the rate's; `LinkInstants.At`/`X`: the span runs from
+  charts (`SparkBand.Mark`; the item base's graphs draw none, [S-17707]; `LinkInstants.At`/`X`: the span runs from
   the oldest slot at the chart's start to the newest at its end, now). A moment outside a chart's span
   draws nothing on it.
 - **[S-11912]** The reading atom of the same subject shows its value at that moment in place of the live
@@ -8106,7 +8105,7 @@ Topics:
 | `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `screenTime`, `weatherForecast` |
 | `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | none |
 | `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
-| `HoveredInstant` | Hover | `exchangeHistory`, `stockHistory` | `cpu`, `disk`, `exchangeHistory`, `exchangeRate`, `gpu`, `memory`, `network`, `ping`, `stock`, `stockHistory` |
+| `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `gpu`, `memory`, `network`, `ping`, `stock` |
 | `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
@@ -8635,7 +8634,7 @@ strings in `Locales/widgets-details`.
 Ported from `widgets/online/{rss,stocks,video-stream,web-element}` on main, renumbered; the rules
 live in Core (`NetworkGuard`, `NetworkCacheStore`) and the SDK (`FeedParser`, `SiteIcons`,
 `MarketSearch`, `MarketQuote`, `ExchangeTime`), tests in `FeedWidgetTests`/`FeedParserTests`/`StockWidgetTests`.
-Rss and Stocks are modules (`src/Widgets/Themia.Widget.Rss/`, `src/Widgets/Themia.Widget.Stock/` and its chart `Themia.Widget.StockHistory/`, their
+Rss and Stocks are modules (`src/Widgets/Themia.Widget.Rss/`, `src/Widgets/Themia.Widget.Stock/`, the stock and the exchange rate in one, their
 own tags in their `SPEC.md`).
 
 - **[S-1300]** Feeds and quotes survive a restart (classic S-23/S-29): the last good answers are
@@ -8665,7 +8664,7 @@ own tags in their `SPEC.md`).
   origin per session shared by every row and widget, a missing icon retried after 6 h; decoded at
   2× the 16px drawn size. A globe stands in until it arrives or when there is none.
 - [S-1302], [S-1303], [S-1305], [S-1306]: moved with the Rss widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Rss/`).
-- [S-1307], [S-1308], [S-1310], [S-1311], [S-2770], [S-6165], [S-6166], [S-2776], [S-2777]: moved with the Stocks widget into its module's `SPEC.md`, now the price's (`src/Widgets/Themia.Widget.Stock/`; its chart `Themia.Widget.StockHistory/`).
+- [S-1307], [S-1308], [S-1310], [S-1311], [S-2770], [S-6165], [S-6166], [S-2776], [S-2777]: moved with the Stocks widget into its module's `SPEC.md`, now the price's (`src/Widgets/Themia.Widget.Stock/`; its chart its graph styles, [S-17702]).
 - **[S-1309]** Times on the chart are the exchange's (classic S-36): Yahoo's `gmtoffset` and
   `timezone` ("EDT") — not an IANA lookup, which needs ICU the app does not ship — "09:30" for 1 day,
   "Tue 15:00" for 5 days, "Mar 4" beyond, with the year from 2 years; local time when the reply has
@@ -9339,7 +9338,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   2026-11-19 a graph's plot is the whole card and its words keep the inset over it, [S-6754]). Joined or
   not, the content is the same ([S-12483]). A reading block is
   centred in what its sizing counted (Weather now's sat 6 off its middle), and a sizing counts every line its view
-  holds (a stock's line under its price, [S-11161]). Kept on purpose: a grid of cells keeps its foot inside the inset
+  holds (a stock's items, [S-17704]). Kept on purpose: a grid of cells keeps its foot inside the inset
   for the cells' marks (the folder's grid and icons, the contacts' grid); a list keeps the rows its config states,
   so fewer items than rows leave the rest empty ([S-11800]: content decides the size, never the items now). Tests
   `CardContentTests`, the stock's `S11161_`; renders `--render recipe` of every group.
@@ -9531,7 +9530,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   (centred, at the start, or a reflow that fills it) was the owner's open question, answered 2026-11-20 ([S-14301]:
   "Centred is fine"): centred down, as above, and across where the card's alignment puts it, centred for a kind that
   does not align. The pomodoro's side-by-side column ([S-14281]) and the screen-time day line ([S-14282], [S-14284]) follow.
-  Tests `BlockFillTests.S14280_`; renders `--render widget stock|exchangeRate|screenTime|music|focusSession|alarm|moon|
+  Tests `BlockFillTests.S14280_`; renders `--render widget stock|screenTime|music|focusSession|alarm|moon|
   airQuality --sizes range` and `--sizes 330x140,300x164,600x200`.
 - **[S-14283]** **A Controls row's switch is drawn whole** (WR-7: the controls are the block's). The switch
   (`ControlsBlock.Switch`, the alarm's) stands at its template's own height, its track (20, `ControlsRules.SwitchTrack`)
@@ -15685,7 +15684,7 @@ Rain next hour (`RainNextHour`, 129):
 
 Exchange rates (`ExchangeRates`, 130):
 
-- [S-5140], [S-5143], [S-5144], [S-5146], [S-5147], [S-5148], [S-6167], [S-6168]: moved with the Exchange rates widget into its module's `SPEC.md`, now the exchange rate's (`src/Widgets/Themia.Widget.ExchangeRate/`; its 90 days `Themia.Widget.ExchangeHistory/`).
+- [S-5140], [S-5143], [S-5144], [S-5146], [S-5147], [S-5148], [S-6167], [S-6168]: moved with the Exchange rates widget into its module's `SPEC.md`, now the Stocks widget's showing an exchange rate (`src/Widgets/Themia.Widget.Stock/`, [S-17700]; its 90 days its graph styles).
 - **[S-5141]** One document for every pair: `eurofxref-hist-90d.xml` (about 70 KB, the last 90 days,
   newest first; the daily file is the same shape). `EcbWire.Parse`: XML with DTDs prohibited and no
   resolver, at most 320 KB; no dated `Cube` is rejected; a bad date, a rate that is not a positive
