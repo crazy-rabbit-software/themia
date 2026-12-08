@@ -19,7 +19,7 @@ public sealed class TopProcessesMenuTests
     }
 
     [Fact]
-    public void S9700_the_first_level_is_sort_rows_then_grouping_and_a_row_has_no_lines_choice()
+    public void S9700_S17330_the_first_level_is_sort_rows_density_then_grouping_and_a_row_has_no_lines_choice()
     {
         var menu = Build(new TopProcessesConfig());
 
@@ -27,10 +27,11 @@ public sealed class TopProcessesMenuTests
             [
                 TopProcessesStr.Details_Settings_Processes_Sort_Label.Text(),
                 Str.Kit_Rows.Text(),
+                Str.Kit_Density.Text(),
                 TopProcessesStr.Details_Settings_Processes_Group_Label.Text(),
             ],
             menu.Lines.Select(l => l.Text));
-        Assert.True(menu.Lines[2].Checked);
+        Assert.True(menu.Lines[3].Checked);
     }
 
     [Fact]
@@ -41,7 +42,7 @@ public sealed class TopProcessesMenuTests
         Build(config).Lines[0].Children![1].Action!();
         Assert.Equal(ProcessSort.Memory, config.SortBy);
 
-        Build(config).Lines[2].Action!();
+        Build(config).Lines[3].Action!();
         Assert.False(config.GroupByName);
         Assert.Equal(2, _saves);
 

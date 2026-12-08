@@ -18,7 +18,7 @@ internal static class TopProcessesMenu
             [(ProcessSort.Cpu, TopProcessesStr.Details_Settings_Processes_Sort_Cpu.Text()), (ProcessSort.Memory, TopProcessesStr.Details_Settings_Processes_Sort_Memory.Text())],
             config.SortBy, value => config.SortBy = value));
 
-        // [S-2412] How many rows, as every list states them ([S-2440]); a row always has its two lines.
+        // [S-2412] How many rows, as every list states them ([S-2440]), and the row's density ([S-17330]).
         menu.Lines.AddRange(KitMenuLines.Rows(menu, config));
 
         menu.Lines.Add(menu.Toggle(Glyphs.Group, TopProcessesStr.Details_Settings_Processes_Group_Label.Text(), config.GroupByName, on => config.GroupByName = on));
