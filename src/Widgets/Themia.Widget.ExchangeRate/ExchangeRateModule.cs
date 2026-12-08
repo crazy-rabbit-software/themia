@@ -33,8 +33,8 @@ public sealed class ExchangeRateModule : IWidgetModule
         Label = ExchangeRateStr.Online_Rates_Label.Local(),
         Description = ExchangeRateStr.Online_Rates_Desc.Local(),
         Glyph = Glyph,
-        Sizing = _ => RatesLayout.Sizing().ScalesDownTo(RatesLayout.Face()),
-        Traits = WidgetTraits.None,
+        Sizing = _ => RatesLayout.Sizing(),
+        Traits = WidgetTraits.HasItems, // [S-5146] one item of the item base
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.Markets, 0, 2),
     };

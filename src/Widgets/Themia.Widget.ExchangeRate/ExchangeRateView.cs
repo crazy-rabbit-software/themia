@@ -1,4 +1,3 @@
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Services.Web;
@@ -9,38 +8,30 @@ using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.ExchangeRate;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-5140] [S-11150] The ECB's reference rate of one pair as a reading, on the family's blocks: the
-/// rate a Readout on 28 at the top with the quote's code and the day change ([S-6707]: beside it, or on
-/// the line under it) and "per CHF" under it (<see cref="RatesLayout"/>). The change is secondary while
-/// the rate rises or holds, Critical while it falls (no green, [S-6706]). The rate and "per CHF" name the
-/// pair; which day's rate it is stands on its hover ([S-12481]). Its 90 days are the history atom's.
+/// [S-5140] [S-11150] The ECB's reference rate of one pair as one item of the item base (<see cref="ItemFace"/>, as the
+/// battery's; <see cref="RatesLayout"/>): the exchange glyph, the pair, the day's change (Critical while the rate falls, no
+/// green, [S-6706]) and the rate at its end. Which day's rate it is stands on its hover ([S-12481]). Its 90 days are the
+/// history atom's. With no rate the face stays, "--" and why ([S-12813]).
 /// </summary>
-internal sealed partial class ExchangeRateView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetContextActions, IWidgetAligned
+internal sealed partial class ExchangeRateView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetContextActions
 {
     /// <summary>[S-12481] The problem glyph ([S-7042]) over the content's top end: the one stale rule, no age.</summary>
     private readonly KitStatus _mark;
 
-    /// <summary>[S-12410] The rate is one block, centred in the room with the foot's inset counted with it ([S-12483]: the same joined or alone).</summary>
-    private readonly ReadoutBlock _rate = new();
-
-    /// <summary>[S-12808] The block, planned at the natural box and scaled up as one.</summary>
-    private readonly ReadingFit _fit = new();
-
-    /// <summary>[S-6734] No rate to draw: the Status row at the top.</summary>
-    private readonly StatusBlock _state = new();
+    private readonly ItemFace _face;
 
     /// <summary>[S-11171] The rates table the background sync keeps, followed as every sky and money atom follows its answer.</summary>
     private readonly SkyFeed<RatesInterest, RateTable> _feed;
 
     private IWidgetSurface? _surface;
     private ExchangeRateConfig _config = new();
-    private WidgetArea _area;
     private bool _detached;
 
     public ExchangeRateView(IWidgetHost host)
@@ -48,15 +39,8 @@ internal sealed partial class ExchangeRateView : Grid, IWidgetView, IWidgetSurfa
         FollowInstants();
         _mark = new KitStatus(host);
         _feed = new(() => SkyFeeds.Rates(host.Rates), () => new RatesInterest(OnlineCadence.Rates), Render);
-        _rate.Use(FamilyType.Big28);
-
-        // Collapsed until a state is said: a view waiting for setup is never attached.
-        _state.Visibility = Visibility.Collapsed;
-
-        _fit.Parts.Add(_rate);
-        _fit.Face = RatesLayout.Face();
-        Children.Add(_fit);
-        Children.Add(_state);
+        _face = new ItemFace(host);
+        Children.Add(_face);
         _mark.Place(this);
     }
 
@@ -78,35 +62,15 @@ internal sealed partial class ExchangeRateView : Grid, IWidgetView, IWidgetSurfa
         _surface = surface;
     }
 
-    /// <summary>The base, the quote or the style: all drawn from the one table in hand.</summary>
+    /// <summary>The base or the quote: drawn from the one table in hand.</summary>
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as ExchangeRateConfig ?? new ExchangeRateConfig();
         _feed.Reload();
     }
 
-    /// <summary>[S-6583] The Number style's rate across the card: the widget's alignment, from the start by default ([S-6582]).</summary>
-    public void ApplyAlign(ContentAlign align) => _fit.Align = align;
-
-    public void ApplySize(WidgetArea area)
-    {
-        _area = area;
-        Render();
-    }
-
-    private void Stamp()
-    {
-        if (_feed.Held is not { Value: { } table } held)
-        {
-            ToolTipService.SetToolTip(_rate, null);
-            _mark.Clear();
-            return;
-        }
-
-        // [S-5146] [S-12481] Which day's rate this is, on the rate's hover: the card's header said it before.
-        ToolTipService.SetToolTip(_rate, ExchangeRateStr.Online_Rates_FixTooltip.Format(("date", LocaleFormat.Date(table.Latest.Date, DateStyle.Long))));
-        _mark.Show(OnlineParts.Problems(held), busy: false);
-    }
+    /// <summary>The box only: the item keeps its one size.</summary>
+    public void ApplySize(WidgetArea area) => _face.Size(area);
 
     private void Render()
     {
@@ -115,47 +79,28 @@ internal sealed partial class ExchangeRateView : Grid, IWidgetView, IWidgetSurfa
             return;
         }
 
-        var rate = _feed.Held?.Value is { } table ? ExchangeRules.Cross(table, _config.EffectiveBase, _config.EffectiveQuote) : null;
-        Stamp();
+        var held = _feed.Held;
+        var rate = held?.Value is { } table ? ExchangeRules.Cross(table, _config.EffectiveBase, _config.EffectiveQuote) : null;
 
-        // [S-5145] [S-6734] No table yet: how the sync went; the latest day lacks one of the two: said as a state.
-        if (rate is null)
+        // [S-5145] [S-12813] No table yet: how the sync went; the latest day lacks one of the two: said. The face stays.
+        if (rate is null || held?.Value is not { } shown)
         {
-            // [S-12813] The rate stays: "--", the reason its caption.
-            _state.Hide();
-            OnlineParts.ShowDefault(_rate, _feed.Status, sentence: _feed.Held is null ? null : Str.Online_Rates_Missing.Text());
-
+            _mark.Clear();
+            var why = held is null ? OnlineParts.Caption(_feed.Status) : Str.Online_Rates_Missing.Text();
+            var nothing = RatesLayout.Nothing(_config.EffectiveBase, _config.EffectiveQuote, why);
+            ToolTipService.SetToolTip(this, nothing.Tooltip);
+            _face.Show(nothing, new ItemDraw([], RatesLayout.Shape));
             return;
         }
 
-        _state.Hide();
-        if (!_area.IsMeasured)
-        {
-            return;
-        }
+        // [S-5146] [S-12481] Which day's rate this is: the line where there is no change, and the hover.
+        _mark.Show(OnlineParts.Problems(held), busy: false);
+        var day = ExchangeRateStr.Online_Rates_Fix.Format(("date", LocaleFormat.Date(shown.Latest.Date, DateStyle.MonthDay)));
 
-        var value = ExchangeRules.Format(rate.Rate);
-        var code = " " + rate.Quote;
-        var change = RatesText.Change(rate.ChangePercent);
-        var falling = rate.ChangePercent < 0;
-        var fold = RatesLayout.Fold(new ReadoutText(value, code), Math.Max(0, _area.Width - (2 * FamilySpace.Inset)));
-        var changeRole = falling ? ColourRole.Critical : ColourRole.TextSecondary;
-        var beside = fold.DeltaBeside || change.Length == 0;
-        var perBase = ExchangeRateStr.Online_Rates_PerBase.Format(("code", rate.Base));
-        _rate.Show(
-            value,
-            fold.Unit ? code : string.Empty,
-            beside ? perBase : change,
-            beside ? change : null,
-            changeRole,
-            underRole: beside ? ColourRole.TextSecondary : changeRole);
-        _rate.Visibility = Visibility.Visible;
-
-        // [S-11912] At a moment pointed at on a history of this pair: that day's rate, the day under it.
-        if (RateAtInstant(rate) is { } then)
-        {
-            _rate.Show(then.Rate, fold.Unit ? code : string.Empty, then.Caption);
-        }
+        // [S-11912] At a moment pointed at on a history of this pair: that day's rate, the day its line.
+        var item = RatesLayout.Item(rate, day, RateAtInstant(rate));
+        ToolTipService.SetToolTip(this, ExchangeRateStr.Online_Rates_FixTooltip.Format(("date", LocaleFormat.Date(shown.Latest.Date, DateStyle.Long))));
+        _face.Show(item, new ItemDraw([], RatesLayout.Shape));
     }
 
     public void Detach()
