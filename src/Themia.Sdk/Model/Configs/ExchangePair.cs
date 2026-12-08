@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 
@@ -68,40 +66,4 @@ public static class ExchangePairs
     }
 
     private static string Clip(string? text) => text is null ? "null" : text.Length <= 8 ? text : text[..8];
-}
-
-/// <summary>
-/// [S-5140] A config of one pair that asks for the one rates table every pair reads ([S-11171]). Several pairs are several
-/// widgets.
-/// </summary>
-public abstract class ExchangePairConfig : WidgetConfig, IInterests, IExchangePair
-{
-    /// <summary>[S-2608] What the background sync keeps fresh for it: the one table every pair reads.</summary>
-    public void AddInterests(InterestsBuilder interests) => interests.Of<RatesInterest>().Add(new RatesInterest(OnlineCadence.Rates));
-
-    /// <inheritdoc />
-    public string BaseCurrency { get; set; } = string.Empty;
-
-    /// <inheritdoc />
-    public string QuoteCurrency { get; set; } = string.Empty;
-
-    /// <summary>The base in force ([S-5143]).</summary>
-    [JsonIgnore]
-    public string EffectiveBase => ExchangePairs.EffectiveBase(this);
-
-    /// <summary>The quote in force ([S-5143]).</summary>
-    [JsonIgnore]
-    public string EffectiveQuote => ExchangePairs.EffectiveQuote(this);
-
-    /// <summary>[S-5144] A base or quote the ECB does not publish follows the default, loudly.</summary>
-    public override IReadOnlyList<string> Repair() => ExchangePairs.Repair(this);
-
-    /// <summary>Copy the pair onto <paramref name="target"/>.</summary>
-    protected T CopyPairTo<T>(T target) where T : ExchangePairConfig
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        target.BaseCurrency = BaseCurrency;
-        target.QuoteCurrency = QuoteCurrency;
-        return target;
-    }
 }

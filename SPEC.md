@@ -10968,7 +10968,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   (`IDriveChoice`: Drive, Drive facts); a day ahead (`IDayChoice`: the weather facts that take one, [S-15560]); the ping host (`IPingHost`: Ping, Ping facts, Ping history); the
   GPU adapter (`IGpuAdapter`, now settable in the SDK: GPU, GPU engines, GPU facts, GPU history); the network adapter
   (`IHoldsAdapter`: Network, Network history and the network facts but the public address, [S-14960]); the
-  output device (`IAudioOutput`: Volume, Mixer); the currency pair (`ExchangePairConfig`); the stock
+  output device (`IAudioOutput`: Volume, Mixer); the currency pair (`IExchangePair`); the stock
   symbol and its timeframe (`StockQuoteConfig`, two settings); the screen-time period
   (`IScreenTimePeriod`: Screen time, its apps, chart and donut); the history span (`ISpansHistory`: the
   eight history atoms and the cores); a list's Rows, its
