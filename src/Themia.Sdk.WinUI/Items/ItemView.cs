@@ -326,6 +326,7 @@ public sealed partial class ItemView : Grid
         var subtitle = draw.Draws(item, ItemPart.Subtitle) ? item.Subtitle : string.Empty;
         _subtitle.Text = rowFace && note.Length > 0 ? (subtitle.Length > 0 ? $"{subtitle} · {note}" : note) : subtitle;
         _subtitle.Visibility = Shown(_subtitle.Text.Length > 0);
+        _subtitle.Foreground = Family.Brush(item.SubtitleRole);
         _note.Text = note;
         _note.Visibility = Shown(!rowFace && note.Length > 0);
 
@@ -369,6 +370,7 @@ public sealed partial class ItemView : Grid
 
             case { Kind: ItemEndKind.Action }:
                 _action.Visibility = Visibility.Visible;
+                _action.IsEnabled = end.Enabled;
                 if (_action.Content is TextBlock label)
                 {
                     label.Text = end.Value;
