@@ -32,7 +32,7 @@ public sealed class StockModule : IWidgetModule
         Label = StockStr.Widget_Stocks_Label.Local(),
         Description = StockStr.WidgetsA_Catalog_Stocks_Description.Local(),
         Glyph = Glyphs.Stocks,
-        Sizing = c => StockLayout.Sizing((StockConfig)c),
+        Sizing = c => StockLayout.Sizing((StockConfig)c), // [S-11161] one item of the item base, its rows under it
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.Markets, 0, 0),
