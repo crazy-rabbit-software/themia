@@ -60,7 +60,7 @@ public readonly record struct PowerOutcome(PowerFailure Failure, int Win32Error)
 }
 
 /// <summary>
-/// The power widgets' rules: which kind runs which action, which actions need a second click, what
+/// The power buttons' rules: which actions need a second click, what
 /// each one calls, and how a failure reads. Pure, so the decisions are tested here and the Win32
 /// seam stays a few lines of calls.
 /// </summary>
@@ -101,24 +101,6 @@ public static class PowerActionRules
         PowerAction.SignOut,
         PowerAction.ScreenOff,
     ];
-
-    /// <summary>[S-1910] The action a kind stands for, or null for a kind that is not one: its config's own ([S-6906]).</summary>
-    public static PowerAction? ForKind(WidgetId kind) => ByKind.Value.TryGetValue(kind, out var value) ? value : null;
-
-    /// <summary>
-    /// Every installed widget whose config is a <see cref="PowerButtonConfig"/>, read once from the catalogue:
-    /// the kinds are the widgets', no table here names one.
-    /// </summary>
-    private static readonly Lazy<Dictionary<WidgetId, PowerAction>> ByKind = new(() => ModuleCatalog.Widgets
-        .Select(w => (w.Id, Config: w.CreateDefault() as PowerButtonConfig))
-        .Where(p => p.Config is not null)
-        .ToDictionary(p => p.Id, p => p.Config!.Action));
-
-    private static readonly Lazy<Dictionary<PowerAction, WidgetId>> ByValue = new(() => ByKind.Value.ToDictionary(p => p.Value, p => p.Key));
-
-    /// <summary>[S-1910] The widget kind of a action: the inverse of <see cref="ForKind"/>.</summary>
-    public static WidgetId KindOf(PowerAction value)
-        => ByValue.Value.TryGetValue(value, out var kind) ? kind : throw new ArgumentOutOfRangeException(nameof(value), value, "no installed widget stands for it");
 
     /// <summary>
     /// [S-1913] The actions a stray click must not run: shut down, restart and sign out close every

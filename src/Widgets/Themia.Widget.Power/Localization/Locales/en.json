@@ -1,5 +1,8 @@
 {
-  "$englishOnly": [],
+  "$englishOnly": ["power.kind.label", "power.kind.desc", "power.action.label"],
+  "power.kind.label": "Power button",
+  "power.kind.desc": "Shuts down, restarts, sleeps, locks or signs out with one click",
+  "power.action.label": "Action",
   "widgetsC.power.desc.shutdown": "Closes every app and turns the PC off",
   "power.action.shutdown": "Shut down",
   "widgetsC.power.desc.restart": "Closes every app and starts Windows again",

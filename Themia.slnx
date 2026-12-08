@@ -65,7 +65,7 @@
     <Project Path="src/Widgets/Themia.Widget.Ping/Themia.Widget.Ping.csproj" />
     <Project Path="src/Widgets/Themia.Widget.PingFacts/Themia.Widget.PingFacts.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Pomodoro/Themia.Widget.Pomodoro.csproj" />
-    <Project Path="src/Widgets/Themia.Widget.PowerButtons/Themia.Widget.PowerButtons.csproj" />
+    <Project Path="src/Widgets/Themia.Widget.Power/Themia.Widget.Power.csproj" />
     <Project Path="src/Widgets/Themia.Widget.QuickToggle/Themia.Widget.QuickToggle.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Quote/Themia.Widget.Quote.csproj" />
     <Project Path="src/Widgets/Themia.Widget.RainNextHour/Themia.Widget.RainNextHour.csproj" />

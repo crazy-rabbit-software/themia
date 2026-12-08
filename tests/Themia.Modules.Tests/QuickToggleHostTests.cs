@@ -54,7 +54,7 @@ public sealed class QuickToggleHostTests
     public void S3900_a_power_or_meter_kind_is_not_a_quick_setting()
     {
         Assert.Single(ModuleCatalog.Widgets, w => w.CreateDefault() is QuickToggleConfig);
-        Assert.IsNotType<QuickToggleConfig>(WidgetConfig.CreateDefault(new WidgetId("shutdown")));
+        Assert.IsNotType<QuickToggleConfig>(WidgetConfig.CreateDefault(new WidgetId("power")));
         Assert.IsNotType<QuickToggleConfig>(WidgetConfig.CreateDefault(new WidgetId("bluetooth")));
     }
 }

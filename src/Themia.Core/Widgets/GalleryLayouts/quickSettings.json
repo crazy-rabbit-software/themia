@@ -457,49 +457,49 @@
           "title": "Power buttons",
           "widgets": [
             {
-              "pick": "lock",
+              "pick": "power/lock",
               "x": 0,
               "y": 0,
               "w": 10,
               "h": 10
             },
             {
-              "pick": "signOut",
+              "pick": "power/signOut",
               "x": 11,
               "y": 0,
               "w": 10,
               "h": 10
             },
             {
-              "pick": "sleep",
+              "pick": "power/sleep",
               "x": 0,
               "y": 11,
               "w": 10,
               "h": 10
             },
             {
-              "pick": "hibernate",
+              "pick": "power/hibernate",
               "x": 11,
               "y": 11,
               "w": 10,
               "h": 10
             },
             {
-              "pick": "restart",
+              "pick": "power/restart",
               "x": 0,
               "y": 22,
               "w": 10,
               "h": 10
             },
             {
-              "pick": "shutdown",
+              "pick": "power/shutdown",
               "x": 11,
               "y": 22,
               "w": 10,
               "h": 10
             },
             {
-              "pick": "screenOff",
+              "pick": "power/screenOff",
               "x": 0,
               "y": 33,
               "w": 10,
@@ -511,49 +511,49 @@
           "title": "Small power buttons",
           "widgets": [
             {
-              "pick": "lock",
+              "pick": "power/lock",
               "x": 0,
               "y": 0,
               "w": 4,
               "h": 4
             },
             {
-              "pick": "signOut",
+              "pick": "power/signOut",
               "x": 5,
               "y": 0,
               "w": 4,
               "h": 4
             },
             {
-              "pick": "sleep",
+              "pick": "power/sleep",
               "x": 10,
               "y": 0,
               "w": 4,
               "h": 4
             },
             {
-              "pick": "hibernate",
+              "pick": "power/hibernate",
               "x": 15,
               "y": 0,
               "w": 4,
               "h": 4
             },
             {
-              "pick": "restart",
+              "pick": "power/restart",
               "x": 20,
               "y": 0,
               "w": 4,
               "h": 4
             },
             {
-              "pick": "shutdown",
+              "pick": "power/shutdown",
               "x": 0,
               "y": 5,
               "w": 4,
               "h": 4
             },
             {
-              "pick": "screenOff",
+              "pick": "power/screenOff",
               "x": 5,
               "y": 5,
               "w": 4,

@@ -95,8 +95,8 @@ public sealed class ItemKindsHostTests
     [InlineData("pomodoro", "ring", false)]
     [InlineData("pomodoro", "bar", false)]
     [InlineData("pomodoro", "digits", false)]
-    [InlineData("hibernate", "tile", true)]
-    [InlineData("hibernate", "round", false)]
+    [InlineData("power", "tile", true)]
+    [InlineData("power", "round", false)]
     public void S6573_a_style_that_paints_no_item_has_no_item_lines(string kind, string style, bool draws)
     {
         var widget = Styled(new WidgetId(kind), style);

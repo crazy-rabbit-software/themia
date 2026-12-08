@@ -18,7 +18,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-1910] One power action as a whole widget: shut down, restart, sleep, hibernate, lock, sign out
-/// or turn off the display. One view for all seven, parameterised by the action its kind maps to.
+/// or turn off the display. One view for all seven, parameterised by the action its config holds ([S-17400]).
 /// <para>
 /// <b>The tile is the button</b> ([S-1911]): the family's Tile block, ringed ([S-1912], [S-6736]): the
 /// glyph centred inside its arm ring's room with the name under it, and the item layer's hover and
@@ -44,7 +44,8 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
 
     private const string Scope = "power";
 
-    private readonly PowerAction _action;
+    /// <summary>[S-17400] The action the config holds: its Action line, Lock until the config is applied.</summary>
+    private PowerAction _action = PowerAction.Lock;
     // [S-17152] The toggles' tile (owner, 2026-11-23: "the power buttons should have the same base component as the toggle
     // buttons"): the glyph and the name, no ring round the glyph.
     private readonly TileBlock _tile = new(TileLook.Tile) { Padding = Family.Inset };
@@ -91,16 +92,9 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     /// <summary>[S-6913] What the view asks of the host: what runs the action.</summary>
     private readonly IWidgetHost _widgetHost;
 
-    public PowerButtonView(WidgetId kind, IWidgetHost host)
+    public PowerButtonView(IWidgetHost host)
     {
         _widgetHost = host;
-        _action = PowerActionRules.ForKind(kind) ?? PowerAction.Lock;
-
-        if (PowerActionRules.ForKind(kind) is null)
-        {
-            // Unreachable through the catalogue; if it ever happens, the least harmful action.
-            Log.Error(Scope, $"{kind} is not a power widget; showing Lock");
-        }
 
         Children.Add(_tile);
 
@@ -140,6 +134,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
         _detached = false;
 
         // [S-1251] The host's backend: inert unless the card is a real widget on the desktop.
+        _action = ActionOf(config);
         _button = new PowerButton(_action, _widgetHost.Power);
 
         // [S-1881] Subscribed here, not in the constructor: a handler roots the view from the native
@@ -170,12 +165,24 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
         ApplyConfig(config);
     }
 
+    /// <summary>[S-17400] The action a config holds; one this build does not know is the least harmful, Lock.</summary>
+    private static PowerAction ActionOf(WidgetConfig config)
+        => config is PowerButtonConfig { Action: var action } && Enum.IsDefined(action) ? action : PowerAction.Lock;
+
     /// <summary>
-    /// [S-1919] The style is the only setting: the face of that style replaces the last one. A
+    /// [S-1919] [S-17400] The style and the action: the face of that style and action replaces the last one. A
     /// config change cannot leave the widget armed ([S-1913]).
     /// </summary>
     public void ApplyConfig(WidgetConfig config)
     {
+        var action = ActionOf(config);
+        if (action != _action && !_detached)
+        {
+            _action = action;
+            _button = new PowerButton(_action, _widgetHost.Power);
+            AutomationProperties.SetName(this, PowerActionRules.Label(_action));
+        }
+
         var style = config is PowerButtonConfig { Style: var chosen } && Enum.IsDefined(chosen) ? chosen : PowerButtonStyle.Tile;
         _tile.Look = style == PowerButtonStyle.Round ? TileLook.Round : TileLook.Tile;
 

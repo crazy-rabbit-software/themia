@@ -6764,24 +6764,22 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
 
 ## Power and Bluetooth
 
-Power: one widget per action (R7-POWER), replacing the port of `main`'s Power tile
+Power: one power button, its action a setting (R7-POWER), replacing the port of `main`'s Power tile
 (`widgets/system/power`, [S-01]..[S-11]). The SDK: `PowerActionRules`, `PowerButton`,
-`PowerButtonView` (the one view of all seven, on the family's `TileBlock`) and the base `PowerButtonConfig`; App: `Win32PowerActions`
+`PowerButtonView` (the one view of every action, on the family's `TileBlock`) and `PowerButtonConfig`; App: `Win32PowerActions`
 and `InertPowerActions`, behind `IWidgetHost.Power`; tests `PowerActionTests` (the module test host).
-The seven power buttons are one family project (`src/Widgets/Themia.Widget.PowerButtons`, [S-6901]: a kind each with
-its own id, config and tag, [S-7400]..[S-8000], the kinds as data); Bluetooth is a module of its own
-(`src/Widgets/Themia.Widget.Bluetooth`).
+The power button is one kind, `power`, in its project (`src/Widgets/Themia.Widget.Power`, [S-17400]..[S-17402]: the
+action its config's, offered as a widget per action, the seven kinds that were folded into it); Bluetooth is a module of
+its own (`src/Widgets/Themia.Widget.Bluetooth`).
 
-- **[S-1910]** Each power action is its own widget kind and picker entry, with its own glyph, name and
-  description: **Shut down** (`Shutdown`), **Restart**, **Sleep**, **Hibernate**, **Lock**, **Sign
-  out** (`SignOut`) and **Turn off display** (`ScreenOff`), in the add menu's Devices & power › Power buttons ([S-3511]), default size
-  120×120. The kind maps to its `PowerAction` in Core (`PowerActionRules.ForKind`/`KindOf`); one
-  view (`PowerButtonView`) serves all seven. Each kind has a config of its own (`ShutdownConfig` …
-  `ScreenOffConfig`, base `PowerButtonConfig`): nothing to set beyond the card's common settings and
-  the style ([S-1919]), so the menu shows only those, and a power widget never needs setting up.
+- **[S-1910]** Each power action is offered as a widget of its own (a preset of the one `power` kind, [S-17401]), with its
+  own glyph, name and description: **Shut down** (`Shutdown`), **Restart**, **Sleep**, **Hibernate**, **Lock**, **Sign
+  out** (`SignOut`) and **Turn off display** (`ScreenOff`), in the add menu's Devices & power › Power buttons ([S-3511]),
+  default size 100×100. Its config holds its `PowerAction` (`PowerButtonConfig.Action`, its page's Action line); one view
+  (`PowerButtonView`) serves all seven. Nothing to set beyond the action and the style ([S-1919]), and a power button
+  never needs setting up.
   There is no combined power tile, no power-state strip (source, plan, battery saver, time left), no
-  power plans or timeouts, and no power-state sampling. A state file with the old `power` kind fails
-  load validation like any unknown kind ([S-1050]).
+  power plans or timeouts, and no power-state sampling.
 - **[S-1911]** The whole widget is the button. A new power widget has no header ([S-700]); the icon is
   centred with the name under it. Hover and pressed paint the card's item layer's fills
   ([S-6513]) across the whole content area, inside the card's own fill, border and corners; a click

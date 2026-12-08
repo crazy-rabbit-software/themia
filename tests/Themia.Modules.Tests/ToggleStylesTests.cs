@@ -12,8 +12,6 @@ namespace Themia.Core.Tests;
 /// </summary>
 public sealed class ToggleStylesTests
 {
-    private static IEnumerable<WidgetId> PowerKinds => Enum.GetValues<PowerAction>().Select(PowerActionRules.KindOf);
-
     // ---- one style per family ------------------------------------------------------------------
 
     [Fact]
@@ -33,17 +31,17 @@ public sealed class ToggleStylesTests
     [Fact]
     public void S1919_all_seven_power_widgets_share_tile_and_round_named_as_the_toggles_are()
     {
-        var power = WidgetStyles.For(new WidgetId("shutdown"));
+        var power = WidgetStyles.For(new WidgetId("power"));
         var toggles = WidgetStyles.For(new WidgetId("quickToggle"));
         Assert.Equal(["tile", "round"], power.Select(s => s.Name));
 
         // The same look is the same name, label and icon in both families.
         Assert.Equal(toggles.Take(2), power);
 
-        foreach (var kind in PowerKinds)
+        foreach (var action in Enum.GetValues<PowerAction>())
         {
-            Assert.Same(power, WidgetStyles.For(kind));
-            var config = Assert.IsAssignableFrom<PowerButtonConfig>(WidgetConfig.CreateDefault(kind));
+            var config = new PowerButtonConfig { Action = action };
+            Assert.Same(power, ((IStyled)config).Styles);
             Assert.Equal(PowerButtonStyle.Tile, config.Style);
         }
     }
@@ -56,7 +54,7 @@ public sealed class ToggleStylesTests
         Assert.Equal(QuickToggleStyle.Switch, ((QuickToggleConfig)toggle.Clone()).Style);
 
         // "switch" is a toggle's look, not a power widget's: load validation sets the first.
-        var shutdown = (ShutdownConfig)ConfigJson.Read("Shutdown", """{"kind":"shutdown","style":"switch"}""");
+        var shutdown = (PowerButtonConfig)ConfigJson.Read("Power", """{"kind":"power","action":"shutdown","style":"switch"}""");
         Assert.Equal(PowerButtonStyle.Tile, shutdown.Style);
         Assert.False(WidgetStyles.Set(shutdown, (int)QuickToggleStyle.Switch));
     }

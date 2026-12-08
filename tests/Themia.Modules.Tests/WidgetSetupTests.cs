@@ -46,7 +46,7 @@ public class WidgetSetupTests
     public void S1860_widgets_that_work_out_of_the_box_never_ask()
     {
         // Seeded quotes, a default place, a power button, the profile folder.
-        foreach (var kind in new[] { new WidgetId("quote"), new WidgetId("sun"), new WidgetId("moon"), new WidgetId("shutdown"), new WidgetId("folder"), new WidgetId("clock") })
+        foreach (var kind in new[] { new WidgetId("quote"), new WidgetId("sun"), new WidgetId("moon"), new WidgetId("power"), new WidgetId("folder"), new WidgetId("clock") })
         {
             Assert.False(WidgetSetup.Needed(WidgetConfig.CreateDefault(kind), FeatureSet.None), kind.ToString());
         }

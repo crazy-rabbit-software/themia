@@ -337,10 +337,10 @@ public static class ReadyMadeGroups
     /// <summary>[S-11343] Power: Lock, Sleep, Restart and Shut down in a row.</summary>
     public static ReadyMadeGroup Power { get; } = Headed(new("power", Str.Groups_Recipe_Power, Str.Groups_Recipe_PowerAbout, Glyphs.Power, AddFolderId.PowerButtons,
     [
-        new("lock", new(0, 0, 100, 100)),
-        new("sleep", new(100, 0, 100, 100)),
-        new("restart", new(200, 0, 100, 100)),
-        new("shutdown", new(300, 0, 100, 100)),
+        new("power/lock", new(0, 0, 100, 100)),
+        new("power/sleep", new(100, 0, 100, 100)),
+        new("power/restart", new(200, 0, 100, 100)),
+        new("power/shutdown", new(300, 0, 100, 100)),
     ]));
 
     /// <summary>[S-11409] The meeting block over the meetings after it: what the Next meeting card was.</summary>

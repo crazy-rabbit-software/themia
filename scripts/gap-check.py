@@ -108,7 +108,7 @@ WINDOWS_LOOK = {'desktopItem': "a desktop icon is drawn as Windows' own: icon an
 
 # docs/WIDGET-RULES.md, "Exemptions granted by the owner" (2026-11-19): a tile's face and a one-line face stand centred.
 TILE = re.compile(r'Toggle$')
-POWER = {'sleep', 'signOut', 'shutdown', 'screenOff', 'restart', 'lock', 'hibernate'}
+POWER = {'power'}
 ONE_LINE = {'clock', 'date', 'header'}
 
 # docs/WIDGET-RULES.md, "Exemptions granted by the owner" (2026-11-23): Now playing's transport stands right-aligned ("move
@@ -592,14 +592,14 @@ def self_test():
         ('a title cut to its width', card(350, 70, 12, 12, 15.3, 39.3, cuts=[{'x': 12, 'y': 0, 'w': 301.7, 'h': 56}]), [], False),
         ('a cut line under a wider one', card(350, 70, 12, 12, 15.3, 39.3, cuts=[{'x': 12, 'y': 0, 'w': 200, 'h': 56}]), [], True),
         ('a short title, not cut', card(350, 70, 12, 12, 15.3, 39.3), [], True),
-        ('a centred name cut on its second line', card(200, 200, 12, 12, 36.7, 36.0, cuts=[{'x': 30, 'y': 120, 'w': 140, 'h': 60}]), ['hibernate'], False),
+        ('a centred name cut on its second line', card(200, 200, 12, 12, 36.7, 36.0, cuts=[{'x': 30, 'y': 120, 'w': 140, 'h': 60}]), ['power'], False),
         ('an editor short of the foot', card(520, 600, 12, 416.7, 12, 14, fields=[{'x': 0, 'y': 34, 'w': 520, 'h': 400}]), [], True),
         # [S-14305] A tile and a one-line face: centred down, their sides judged as any card's.
         ('a tile centred both ways', card(100, 100, 30, 30, 30, 30), ['quickToggle'], False),
         ('a tile off centre down', card(100, 100, 20, 40, 30, 30), ['quickToggle'], True),
         ('a tile whose face fills its width', card(160, 100, 30, 31, 12, 12), ['quickToggle'], False),
         ('a tile whose face fills its height, centred', card(116, 116, 12, 12, 34.7, 36.7), ['quickToggle'], False),
-        ('a tile whose face stands off centre across, its name short', card(232, 232, 12, 12.7, 60.7, 50), ['sleep'], False),
+        ('a tile whose face stands off centre across, its name short', card(232, 232, 12, 12.7, 60.7, 50), ['power'], False),
         ('a clock line the width stops', card(600, 200, 50, 51, 12, 13), ['clock'], False),
         ('a clock line the height stops, centred', card(900, 160, 12, 12, 200, 201, align='center'), ['clock'], False),
         ('a clock line the height stops, aligned left but centred', card(900, 160, 12, 12, 200, 201, align='left'), ['clock'], True),

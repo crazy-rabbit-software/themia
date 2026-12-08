@@ -204,10 +204,10 @@ internal static class DragBench
         foreach (var (kind, x, y) in new[]
         {
             ("countdown", 0.6, 0.08), ("stopwatch", 0.6, 0.38), ("moon", 0.6, 0.68),
-            ("pomodoro", 0.78, 0.38), ("header", 0.78, 0.08), ("lock", 0.8, 0.68),
+            ("pomodoro", 0.78, 0.38), ("header", 0.78, 0.08), ("power/lock", 0.8, 0.68),
         })
         {
-            view.Widgets.Add(WidgetInstance.Create(new WidgetId(kind), new FracRect(x, y, 0.1, 0.1)));
+            view.Widgets.Add(WidgetInstance.Create(WidgetPick.TryParse(kind, out var pick) ? pick : new WidgetId(kind), new FracRect(x, y, 0.1, 0.1)));
         }
 
         var icons = new List<string>();

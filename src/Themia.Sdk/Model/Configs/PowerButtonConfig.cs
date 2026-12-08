@@ -8,9 +8,11 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-1910] The closed set of things a power widget can do. Never persisted: each action is its own
-/// widget kind, and <see cref="PowerActionRules.ForKind"/> maps the kind to its action.
+/// [S-1910] [S-17400] The closed set of things a power button can do: its config's <see cref="PowerButtonConfig.Action"/>,
+/// written by its camelCase name (<c>shutdown</c>, <c>signOut</c>); a name this build does not know reads as none and load
+/// validation repairs it to Lock.
 /// </summary>
+[JsonConverter(typeof(StyleJsonConverter<PowerAction>))]
 public enum PowerAction
 {
     Shutdown = 0,
@@ -23,7 +25,7 @@ public enum PowerAction
 }
 
 /// <summary>
-/// [S-1919] The looks every power widget shares: one enum for all seven kinds, named as the toggles'
+/// [S-1919] The looks every power button shares: one enum for all seven actions, named as the toggles'
 /// looks of the same shape are (the round button is one part for both). The first is the default;
 /// an unknown stored name is repaired to it ([S-6004]).
 /// </summary>
@@ -38,24 +40,15 @@ public enum PowerButtonStyle
 }
 
 /// <summary>
-/// [S-1910] A one-action power widget: the whole tile is one button. Nothing to configure beyond the
-/// card's own settings and its look, so the config carries which action its kind stands for and the
-/// style every power widget shares ([S-1919]).
+/// [S-1910] [S-17400] The power button (owner, 2026-12-08: "One widget per thing; you pick WHAT it shows ... and its SHAPE
+/// ... in settings"): the whole tile is one button, of the action it holds (<see cref="Action"/>, its Action line), drawn in
+/// the style every action shares ([S-1919]). Offered as a widget per action ([S-17401]).
 /// </summary>
-public abstract class PowerButtonConfig : WidgetConfig, IStyled, IDrawsItems
+public sealed class PowerButtonConfig : WidgetConfig, IStyled, IDrawsItems
 {
     /// <summary>[S-11307] The look as the Tile block draws it.</summary>
     [JsonIgnore]
     public TileLook Look => Style == PowerButtonStyle.Round ? TileLook.Round : TileLook.Tile;
-
-    /// <summary>[S-11307] The shared settings onto a kind's new copy (its <c>Clone</c>).</summary>
-    protected T CopyTo<T>(T copy)
-        where T : PowerButtonConfig
-    {
-        ArgumentNullException.ThrowIfNull(copy);
-        copy.Style = Style;
-        return copy;
-    }
 
     /// <summary>
     /// [S-6573] The tile is an item; the round button's circle is the accent's own fill, an item only
@@ -69,11 +62,10 @@ public abstract class PowerButtonConfig : WidgetConfig, IStyled, IDrawsItems
         StyleOption.Of(PowerButtonStyle.Round, Str.Styles_Toggles_Round.Local(), 0xEA3B),
     ];
 
-    /// <summary>The action this widget runs: each kind states its own.</summary>
-    [JsonIgnore]
-    public abstract PowerAction Action { get; }
+    /// <summary>[S-17400] The action this button runs: its Action line; Lock at first, the least harmful.</summary>
+    public PowerAction Action { get; set; } = PowerAction.Lock;
 
-    /// <summary>[S-1919] How the button is drawn; copied by every kind's <c>Clone</c>.</summary>
+    /// <summary>[S-1919] How the button is drawn; copied by <see cref="Clone"/>.</summary>
     public PowerButtonStyle Style { get; set; } = PowerButtonStyle.Tile;
 
     IReadOnlyList<StyleOption> IStyled.Styles => PowerStyles;
@@ -82,5 +74,19 @@ public abstract class PowerButtonConfig : WidgetConfig, IStyled, IDrawsItems
     {
         get => (int)Style;
         set => Style = (PowerButtonStyle)value;
+    }
+
+    public override WidgetConfig Clone() => new PowerButtonConfig { Action = Action, Style = Style };
+
+    /// <summary>[S-17400] An action this build does not know (a hand edit) is Lock, said.</summary>
+    public override IReadOnlyList<string> Repair()
+    {
+        if (Enum.IsDefined(Action))
+        {
+            return [];
+        }
+
+        Action = PowerAction.Lock;
+        return ["its action was not a power action of this build; it is Lock"];
     }
 }
