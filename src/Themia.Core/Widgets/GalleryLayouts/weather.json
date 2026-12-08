@@ -50,7 +50,7 @@
       ]
     },
     {
-      "width": 25,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -58,21 +58,21 @@
               "pick": "weatherNow",
               "x": 0,
               "y": 0,
-              "w": 25,
+              "w": 27,
               "h": 6
             },
             {
               "pick": "airQuality",
               "x": 0,
               "y": 10,
-              "w": 25,
+              "w": 27,
               "h": 6
             },
             {
               "pick": "moon",
               "x": 0,
               "y": 20,
-              "w": 25,
+              "w": 27,
               "h": 6
             }
           ]

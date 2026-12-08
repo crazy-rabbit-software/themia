@@ -2,7 +2,7 @@
   "titles": true,
   "columns": [
     {
-      "width": 23,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -10,15 +10,22 @@
               "pick": "bluetooth",
               "x": 0,
               "y": 0,
-              "w": 23,
-              "h": 21
+              "w": 27,
+              "h": 18
+            },
+            {
+              "pick": "bluetoothDevice",
+              "x": 0,
+              "y": 22,
+              "w": 27,
+              "h": 6
             }
           ]
         }
       ]
     },
     {
-      "width": 29,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -26,20 +33,13 @@
               "pick": "deviceBatteries",
               "x": 0,
               "y": 0,
-              "w": 29,
-              "h": 26
+              "w": 27,
+              "h": 18
             },
             {
               "pick": "battery",
               "x": 0,
-              "y": 30,
-              "w": 27,
-              "h": 6
-            },
-            {
-              "pick": "bluetoothDevice",
-              "x": 0,
-              "y": 40,
+              "y": 22,
               "w": 27,
               "h": 6
             }
@@ -48,7 +48,7 @@
       ]
     },
     {
-      "width": 29,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -56,14 +56,14 @@
               "pick": "drives/drives",
               "x": 0,
               "y": 0,
-              "w": 29,
-              "h": 27
+              "w": 27,
+              "h": 18
             },
             {
               "pick": "drive/drive",
               "x": 0,
-              "y": 31,
-              "w": 29,
+              "y": 22,
+              "w": 27,
               "h": 6
             }
           ]
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "width": 29,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -79,14 +79,14 @@
               "pick": "drives/usbSticks",
               "x": 0,
               "y": 0,
-              "w": 29,
-              "h": 27
+              "w": 27,
+              "h": 18
             },
             {
               "pick": "drive/usbStick",
               "x": 0,
-              "y": 31,
-              "w": 29,
+              "y": 22,
+              "w": 27,
               "h": 6
             }
           ]
@@ -94,7 +94,7 @@
       ]
     },
     {
-      "width": 29,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -102,14 +102,14 @@
               "pick": "drives/networkDrives",
               "x": 0,
               "y": 0,
-              "w": 29,
-              "h": 27
+              "w": 27,
+              "h": 18
             },
             {
               "pick": "drive/networkDrive",
               "x": 0,
-              "y": 31,
-              "w": 29,
+              "y": 22,
+              "w": 27,
               "h": 6
             }
           ]
