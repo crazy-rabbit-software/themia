@@ -100,7 +100,6 @@ public static class SamplePc
     public static IList Readings(SystemSource source, string? target = null) => source switch
     {
         SystemSource.Cpu => Cpu(),
-        SystemSource.CpuCores => new List<CoreLoads> { CoresNow() },
         SystemSource.Memory => Memory(),
         SystemSource.Performance => new List<PerformanceSnapshot> { Performance() },
         SystemSource.Processor => new List<CpuFigures> { Processor() },
@@ -130,21 +129,6 @@ public static class SamplePc
         }
 
         return list;
-    }
-
-    /// <summary>Every core's load now, and the core graphs' history of the longest span.</summary>
-    private static CoreLoads CoresNow()
-    {
-        var history = new CoreHistory();
-        history.Resize(CoreHistory.CapacityFor(MeterTiming.MaxSpanSeconds));
-        var series = CoreSeries(history.Capacity);
-
-        foreach (var sample in series)
-        {
-            history.Add(sample);
-        }
-
-        return new CoreLoads(series[^1], history);
     }
 
     /// <summary>

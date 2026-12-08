@@ -18,7 +18,6 @@ public static class StateSystemInterests
 
             var feeds = new HashSet<FeedKey>();
             var series = new HashSet<SeriesInterest>();
-            var coreSeconds = 0;
 
             foreach (var widget in state.Views.SelectMany(v => v.Widgets))
             {
@@ -27,16 +26,12 @@ public static class StateSystemInterests
                     var wants = SystemInterests.For(config, systemRoot);
                     feeds.UnionWith(wants.Feeds);
                     series.UnionWith(wants.Series);
-                    coreSeconds = Math.Max(coreSeconds, wants.CoreHistorySeconds);
                 }
             }
 
             return new SystemInterests(
                 [.. feeds.OrderBy(k => k.Source).ThenBy(k => k.Target, StringComparer.Ordinal)],
-                [.. series.OrderBy(s => s.Key.Source).ThenBy(s => s.Key.Target, StringComparer.Ordinal).ThenBy(s => s.Instance, StringComparer.Ordinal)])
-            {
-                CoreHistorySeconds = coreSeconds,
-            };
+                [.. series.OrderBy(s => s.Key.Source).ThenBy(s => s.Key.Target, StringComparer.Ordinal).ThenBy(s => s.Instance, StringComparer.Ordinal)]);
         }
     }
 }

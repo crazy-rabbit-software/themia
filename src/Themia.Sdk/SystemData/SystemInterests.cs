@@ -21,13 +21,6 @@ public sealed record SystemInterests(IReadOnlyList<FeedKey> Feeds, IReadOnlyList
     public static SystemInterests None { get; } = new([], []);
 
     /// <summary>
-    /// [S-6318] The longest Core graphs span in any view, in seconds (0: no widget shows the style):
-    /// how much of every processor's history the hub's <c>CpuCores</c> source keeps
-    /// (<see cref="CoreHistory.CapacityFor"/>), never an hour by default.
-    /// </summary>
-    public int CoreHistorySeconds { get; init; }
-
-    /// <summary>
     /// [S-2513] What one widget reads: every feed its view watches and every series it charts (a
     /// series' feed is in <see cref="Feeds"/> too), as its config says (<see cref="IReadsSystem"/>).
     /// Nothing for a widget that is not a system one.
@@ -41,7 +34,7 @@ public sealed record SystemInterests(IReadOnlyList<FeedKey> Feeds, IReadOnlyList
 
     /// <summary>Whether two sets want the same feeds and series.</summary>
     public bool SameAs(SystemInterests other)
-        => other is not null && Feeds.SequenceEqual(other.Feeds) && Series.SequenceEqual(other.Series) && CoreHistorySeconds == other.CoreHistorySeconds;
+        => other is not null && Feeds.SequenceEqual(other.Feeds) && Series.SequenceEqual(other.Series);
 
     /// <summary>One charted series of a source (and its feed): a meter's wants.</summary>
     public static SystemInterests Chart(SystemSource source, string instance = "") => Chart(FeedKey.Create(source), instance);

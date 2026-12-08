@@ -51,17 +51,6 @@ public sealed class SamplePcTests
         => Assert.Equal(SeriesHistory.Capacity(source), SamplePc.Readings(source).Count);
 
     [Fact]
-    public void S1932_the_core_graphs_have_a_full_history_of_every_core()
-    {
-        var cores = SamplePc.Readings(Sources.CpuCores)[^1];
-
-        Assert.Equal(SamplePc.Logical, cores.Loads.Count);
-        Assert.Equal(cores.History.Capacity, cores.History.Count);
-        Assert.Equal(SamplePc.CpuNow, cores.Loads.Average(l => l ?? 0), 6);
-        Assert.Equal(SamplePc.CpuNow, SamplePc.Readings(Sources.Cpu)[^1].Fraction!.Value, 6);
-    }
-
-    [Fact]
     public void S1931_the_newest_readings_are_the_sample_laptops_figures()
     {
         Assert.Equal(SamplePc.CpuNow, SamplePc.Readings(Sources.Cpu)[^1].Fraction!.Value, 6);
@@ -170,7 +159,6 @@ public sealed class SamplePcTests
         SystemSource.Gpu => [.. SamplePc.Readings(Sources.Gpu).Select(g => g.Readings[0].Utilization)],
         SystemSource.Ping => [.. SamplePc.Readings(Sources.Ping).Select(p => p.Reading.Value ?? double.NaN)],
         SystemSource.Battery => [.. SamplePc.Readings(Sources.Battery).Select(b => (double)(b!.Value.Percent ?? -1))],
-        SystemSource.CpuCores => [.. Enumerable.Range(0, SamplePc.Logical).SelectMany(core => SamplePc.Readings(Sources.CpuCores)[^1].History.Newest(core, 4000).Select(p => p.First))],
         SystemSource.Processes => [.. SamplePc.Readings(Sources.Processes)[^1]!.SelectMany(p => new[] { p.Cpu, p.Memory })],
         SystemSource.Performance => [(double)SamplePc.Readings(Sources.Performance)[^1].Figures!.Value.CommitTotal],
         SystemSource.Processor => [SamplePc.Readings(Sources.Processor)[^1].Mhz!.Value],

@@ -57,7 +57,6 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         SystemSource.Memory => Make(key, Sources.Memory, SeriesProjections.Memory),
         SystemSource.Performance => Make(key, Sources.Performance),
         SystemSource.Processor => Make(key, Sources.Processor),
-        SystemSource.CpuCores => Make(key, Sources.CpuCores),
         SystemSource.Processes => Make(key, Sources.Processes),
         SystemSource.DiskActivity => Make(key, Sources.DiskActivity, SeriesProjections.Disk),
         SystemSource.LocalAddresses => Make(key, Sources.LocalAddresses),
