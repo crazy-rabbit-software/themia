@@ -1,4 +1,9 @@
 {
+  "online.rates.desc": "Iye ìtọ́kasí láti ọ̀dọ̀ European Central Bank",
+  "online.rates.fix": "ECB, {date}",
+  "online.rates.fixTooltip": "Iye ìtọ́kasí ti {date} láti ọ̀dọ̀ European Central Bank",
+  "online.rates.label": "Iye pàṣípààrọ̀ owó",
+  "online.rates.perBase": "fún {code} kan",
   "widget.stocks.label": "Àwọn ìpín ọjà",
   "widgetsA.catalog.stocks.description": "Àwọn àmì ọjà àti owó dígítà, pẹ̀lú àtẹ kékeré",
   "widgetsC.stocks.holding.amount": "{amount} ní ọwọ́",

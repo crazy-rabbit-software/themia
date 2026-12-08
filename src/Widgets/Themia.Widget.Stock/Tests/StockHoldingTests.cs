@@ -176,15 +176,14 @@ public sealed class StockHoldingTests
     // ---- [S-2777] where it shows -------------------------------------------------------------
 
     [Fact]
-    public void S2777_the_row_names_the_amount_held_and_its_value_adds_the_move_from_300_wide()
+    public void S2777_the_holding_names_the_amount_held_its_worth_and_its_move()
     {
         var worth = new Money(4202.70, "USD");
         var move = new Money(82.95, "USD");
 
         Assert.Equal("10 held", StockHolding.Held(Locale.En, 10));
         Assert.Equal("0.5 held", StockHolding.Held(Locale.En, 0.5));
-        Assert.Equal("4,202.70 USD", StockHolding.Value(Locale.En, worth, move, 200));
-        Assert.Equal("4,202.70 USD +82.95", StockHolding.Value(Locale.En, worth, move, 320));
-        Assert.Equal("4,202.70 USD", StockHolding.Value(Locale.En, worth, null, 320));
+        Assert.Equal("4,202.70 USD", StockHolding.Sum(Locale.En, worth));
+        Assert.Equal("+82.95", StockHolding.SignedSum(Locale.En, move));
     }
 }

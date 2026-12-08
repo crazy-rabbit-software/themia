@@ -1,4 +1,9 @@
 {
+  "online.rates.desc": "Viwango rejea kutoka Benki Kuu ya Ulaya",
+  "online.rates.fix": "ECB, {date}",
+  "online.rates.fixTooltip": "Viwango rejea vya {date} kutoka Benki Kuu ya Ulaya",
+  "online.rates.label": "Viwango vya ubadilishaji",
+  "online.rates.perBase": "kwa {code}",
   "widget.stocks.label": "Hisa",
   "widgetsA.catalog.stocks.description": "Hisa na sarafu za kidijitali, na mstari wa mwenendo",
   "widgetsC.stocks.holding.amount": "{amount} unazoshikilia",

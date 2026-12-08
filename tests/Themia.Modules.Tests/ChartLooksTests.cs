@@ -14,11 +14,8 @@ public sealed class ChartLooksTests
     /// What each graph kind drew before there was a choice: a new widget looks as it did, unasked. The weather graphs and
     /// the histories are their metrics' graphs now ([S-14713]), their looks their kinds' graphs' defaults (<c>MetricFitTests</c>).
     /// </summary>
-    private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
-    {
-        ["exchangeHistory"] = ChartType.Area,
-        ["stockHistory"] = ChartType.Area,
-    };
+    /// <remarks>[S-17706] The stock's and the rate's histories went into the Stocks widget's graph styles: no kind is left.</remarks>
+    private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal);
 
     /// <summary>The graph kinds; a single metric's graph is its trend's, its look checked with the metrics (<c>MetricFitTests</c>).</summary>
     private static IEnumerable<(string Kind, IChartLooks Looks)> Graphs()
@@ -47,7 +44,7 @@ public sealed class ChartLooksTests
     {
         foreach (var (kind, looks) in Graphs())
         {
-            Assert.Equal(kind is "stockHistory" or "exchangeHistory", looks.ChartTypes.Contains(ChartType.Candles));
+            Assert.DoesNotContain(ChartType.Candles, looks.ChartTypes);
             Assert.Contains(ChartType.Area, looks.ChartTypes);
             Assert.Contains(ChartType.Line, looks.ChartTypes);
         }

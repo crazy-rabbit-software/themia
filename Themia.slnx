@@ -17,8 +17,6 @@
     <Project Path="src/Widgets/Themia.Widget.ScreenTime/Themia.Widget.ScreenTime.csproj" />
     <Project Path="src/Widgets/Themia.Widget.DriveFacts/Themia.Widget.DriveFacts.csproj" />
     <Project Path="src/Widgets/Themia.Widget.NetworkAdapters/Themia.Widget.NetworkAdapters.csproj" />
-    <Project Path="src/Widgets/Themia.Widget.StockHistory/Themia.Widget.StockHistory.csproj" />
-    <Project Path="src/Widgets/Themia.Widget.ExchangeHistory/Themia.Widget.ExchangeHistory.csproj" />
     <Project Path="src/Widgets/Themia.Widget.AirFacts/Themia.Widget.AirFacts.csproj" />
     <Project Path="src/Widgets/Themia.Widget.MoonTimes/Themia.Widget.MoonTimes.csproj" />
     <Project Path="src/Widgets/Themia.Widget.SunTimes/Themia.Widget.SunTimes.csproj" />
@@ -42,7 +40,6 @@
     <Project Path="src/Widgets/Themia.Widget.Disk/Themia.Widget.Disk.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Drive/Themia.Widget.Drive.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Email/Themia.Widget.Email.csproj" />
-    <Project Path="src/Widgets/Themia.Widget.ExchangeRate/Themia.Widget.ExchangeRate.csproj" />
     <Project Path="src/Widgets/Themia.Widget.FocusSession/Themia.Widget.FocusSession.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Folder/Themia.Widget.Folder.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Gallery/Themia.Widget.Gallery.csproj" />

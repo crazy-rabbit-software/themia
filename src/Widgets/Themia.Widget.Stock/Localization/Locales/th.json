@@ -1,4 +1,9 @@
 {
+  "online.rates.desc": "อัตราอ้างอิงจากธนาคารกลางยุโรป",
+  "online.rates.fix": "ECB, {date}",
+  "online.rates.fixTooltip": "อัตราอ้างอิงวันที่ {date} จากธนาคารกลางยุโรป",
+  "online.rates.label": "อัตราแลกเปลี่ยน",
+  "online.rates.perBase": "ต่อ {code}",
   "widget.stocks.label": "หุ้น",
   "widgetsA.catalog.stocks.description": "หุ้นและคริปโต พร้อมกราฟเส้นขนาดเล็ก",
   "widgetsC.stocks.holding.amount": "ถือ {amount}",

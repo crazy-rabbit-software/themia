@@ -20,8 +20,6 @@ public sealed class WidgetMenuRulesTests
     {
         "R14 airQuality › Index", // its value "Automatic: European in Europe" is 29 characters
         "R14 clock › Timezone", // its value "Current: Amsterdam, Berlin, …" is 57 characters
-        "R13 exchangeHistory › Base currency", // its icon is also Currency's
-        "R13 exchangeRate › Base currency", // its icon is also Currency's
         "R13 fence › Shows", // its icon is also New items's
         "R14 fence › Roll up with a click on the title", // its title is cut (33 characters)
         "R14 fence › Open while the pointer is over it", // its title is cut (33 characters)

@@ -23,7 +23,7 @@ public class WidgetSetupTests
     /// <summary>Every kind whose default config needs setting up, with nothing signed in.</summary>
     private static readonly WidgetId[] NeedSetupByDefault =
     [
-        new WidgetId("countdown"), new WidgetId("rss"), new WidgetId("stock"), new WidgetId("stockHistory"), new WidgetId("weatherNow"), new WidgetId("weatherForecast"), new WidgetId("airQuality"), new WidgetId("rainNextHour"),
+        new WidgetId("countdown"), new WidgetId("rss"), new WidgetId("stock"), new WidgetId("weatherNow"), new WidgetId("weatherForecast"), new WidgetId("airQuality"), new WidgetId("rainNextHour"),
         new WidgetId("airUv"), new WidgetId("airPm25"), new WidgetId("airPollen"), new WidgetId("airPm10"), new WidgetId("airOzone"), new WidgetId("airAlder"), new WidgetId("airBirch"), new WidgetId("airGrass"), new WidgetId("airMugwort"), new WidgetId("airOlive"), new WidgetId("airRagweed"),
         new WidgetId("weatherHighLow"), new WidgetId("weatherFeelsLike"), new WidgetId("weatherHumidity"), new WidgetId("weatherWind"), new WidgetId("weatherPrecipitation"), new WidgetId("weatherPressure"), new WidgetId("weatherUv"), new WidgetId("weatherCloudCover"), new WidgetId("weatherGusts"), new WidgetId("weatherSunrise"), new WidgetId("weatherSunset"),
         new WidgetId("weatherTemperature"), new WidgetId("airIndex"),
@@ -137,7 +137,6 @@ public class WidgetSetupTests
     [InlineData("countdown")]
     [InlineData("rss")]
     [InlineData("stock")]
-    [InlineData("stockHistory")]
     [InlineData("weatherNow")]
     [InlineData("weatherForecast")]
     [InlineData("airQuality")]
@@ -156,7 +155,7 @@ public class WidgetSetupTests
         Assert.Equal(SetupGoes.Menu, WidgetSetup.Goes(new RssConfig(), FeatureSet.None, Everything));
     }
 
-    public static TheoryData<string> WaitingForAnOption() => ["countdown", "rss", "stock", "stockHistory", "weatherNow", "weatherForecast", "airQuality", "rainNextHour", "videoStream", "gallery"];
+    public static TheoryData<string> WaitingForAnOption() => ["countdown", "rss", "stock", "weatherNow", "weatherForecast", "airQuality", "rainNextHour", "videoStream", "gallery"];
 
     [Theory]
     [MemberData(nameof(WaitingForAnOption))]

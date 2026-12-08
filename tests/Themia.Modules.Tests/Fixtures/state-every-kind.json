@@ -613,12 +613,16 @@
           "scale": 1,
           "config": {
             "kind": "stock",
+            "shows": "stock",
+            "style": "number",
             "symbol": "",
             "market": "Listed",
             "displayName": "",
             "range": "Day",
             "showMarketState": true,
-            "showExtendedHours": false
+            "showExtendedHours": false,
+            "baseCurrency": "",
+            "quoteCurrency": ""
           }
         },
         {
@@ -1669,31 +1673,6 @@
             "kind": "rainNextHour",
             "locationName": "",
             "useDeviceLocation": false
-          }
-        },
-        {
-          "id": "w77",
-          "kind": "ExchangeRate",
-          "x": 0.07,
-          "y": 0.07,
-          "w": 0.2,
-          "h": 0.2,
-          "background": {
-            "kind": "Default",
-            "colour": "",
-            "opacity": 1
-          },
-          "itemBackground": {
-            "kind": "Default",
-            "colour": "",
-            "opacity": 1
-          },
-          "itemTextColor": "",
-          "scale": 1,
-          "config": {
-            "kind": "exchangeRate",
-            "baseCurrency": "",
-            "quoteCurrency": ""
           }
         },
         {

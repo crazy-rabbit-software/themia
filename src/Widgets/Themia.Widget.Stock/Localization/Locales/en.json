@@ -1,6 +1,21 @@
 {
-  "$englishOnly": ["stocks.marketHours"],
+  "$englishOnly": [
+    "stocks.marketHours",
+    "stocks.preset.stock.desc",
+    "stocks.shows",
+    "stocks.shows.exchangeRate",
+    "stocks.shows.stock"
+  ],
+  "online.rates.desc": "Reference rates from the European Central Bank",
+  "online.rates.fix": "ECB, {date}",
+  "online.rates.fixTooltip": "Reference rates of {date} from the European Central Bank",
+  "online.rates.label": "Exchange rates",
+  "online.rates.perBase": "per {code}",
   "stocks.marketHours": "Market hours",
+  "stocks.preset.stock.desc": "A stock's or a coin's price and its history",
+  "stocks.shows": "Shows",
+  "stocks.shows.exchangeRate": "Exchange rate",
+  "stocks.shows.stock": "Stock",
   "widget.stocks.label": "Stocks",
   "widgetsA.catalog.stocks.description": "Tickers and crypto, with a sparkline",
   "widgetsC.stocks.holding.amount": "{amount} held",

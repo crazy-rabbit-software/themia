@@ -97,13 +97,12 @@ public sealed class GraphMergeTests
     }
 
     [Fact]
-    public void S14713_no_graph_kind_is_left_and_the_stock_s_and_the_rate_s_histories_stay()
+    public void S14713_no_graph_kind_is_left()
     {
+        // [S-17706] The stock's and the rate's histories too: the Stocks widget's graph styles draw them.
         string[] gone = ["temperatureGraph", "rainGraph", "humidityGraph", "pressureGraph", "windGraph", "uvGraph", "airQualityGraph",
-            "cpuHistory", "memoryHistory", "gpuHistory", "diskHistory", "networkHistory", "batteryHistory", "pingHistory"];
+            "cpuHistory", "memoryHistory", "gpuHistory", "diskHistory", "networkHistory", "batteryHistory", "pingHistory", "stockHistory", "exchangeHistory"];
         Assert.All(gone, id => Assert.False(ModuleCatalog.TryGet(new WidgetId(id), out _), id));
-        Assert.True(ModuleCatalog.TryGet(new WidgetId("stockHistory"), out _));
-        Assert.True(ModuleCatalog.TryGet(new WidgetId("exchangeHistory"), out _));
 
         // Every merge names a removed kind, once ([S-16230]: a fold of a widget's parts is not a graph's merge).
         // [S-16964] The old meeting widgets' stands-in are no graph's.

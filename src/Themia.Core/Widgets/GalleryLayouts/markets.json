@@ -23,50 +23,35 @@
         {
           "widgets": [
             {
-              "pick": "stockHistory",
-              "x": 0,
-              "y": 0,
-              "w": 29,
-              "h": 15
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 29,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "exchangeHistory",
-              "x": 0,
-              "y": 0,
-              "w": 29,
-              "h": 15
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 29,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "stock",
+              "pick": "stock/stock",
               "x": 0,
               "y": 0,
               "w": 29,
               "h": 6
             },
             {
-              "pick": "exchangeRate",
+              "pick": "stock/exchangeRate",
               "x": 0,
               "y": 10,
               "w": 29,
               "h": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 29,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "stock/stock",
+              "style": "graphBelow",
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 12
             }
           ]
         }

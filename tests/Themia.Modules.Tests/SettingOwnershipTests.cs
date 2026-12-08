@@ -387,8 +387,10 @@ public sealed class SettingOwnershipTests
                 .ToList();
             Assert.True(owned.Count == 0, $"{setting} reads {string.Join(", ", owned)}, which a higher level owns: link to it instead ([S-3749])");
 
-            // Held by a widget's config: some kind of the build holds it.
-            Assert.Contains(ModuleRegistry.Widgets, m => setting.Holds(m.Descriptor.CreateDefault()));
+            // Held by a widget's config: some kind of the build holds it, new or as one of its presets ([S-17705]: the pair is the
+            // Stocks widget's as its Exchange rate).
+            Assert.Contains(ModuleRegistry.Widgets, m => setting.Holds(m.Descriptor.CreateDefault())
+                || m.Descriptor.Presets.Any(p => setting.Holds(new WidgetPick(m.Descriptor.Id, p.Key).CreateConfig())));
         }
     }
 }
