@@ -80,7 +80,7 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
 /// [S-580] [S-16972] The Contacts list on the item base: which accounts, how many people, the search box over them (owner,
 /// 2026-11-23: "contacts has the search box that should be kept"), the item base's arrangement, gap, rows and parts.
 /// </summary>
-public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled
+public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, IListDensity
 {
     /// <summary>[S-11406] A new contacts list's rows.</summary>
     public const int DefaultRows = 5;
@@ -108,6 +108,15 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled
 
     [JsonIgnore]
     ItemStyle IItemList.Arrangement => Style;
+
+    /// <summary>[S-17330] Its density is its arrangement: List Regular, Column list Compact; offered in those two only.</summary>
+    ItemDensity IListDensity.Density
+    {
+        get => ItemDensities.Of(Style);
+        set => Style = ItemDensities.Style(value);
+    }
+
+    bool IListDensity.OffersDensity => ItemDensities.IsRow(Style);
 
     IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.All;
 

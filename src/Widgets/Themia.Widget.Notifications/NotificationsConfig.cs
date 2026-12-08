@@ -9,7 +9,7 @@ namespace Themia.Core.Model;
 /// [S-4400] [S-16970] Windows' notification list on the item base: how many notifications a new card stands, their arrangement,
 /// gap and parts, and whether they stand together by app.
 /// </summary>
-public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemList, IStyled
+public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemList, IStyled, IListDensity
 {
     /// <summary>[S-11404] A new notification list's rows.</summary>
     public const int DefaultRows = 4;
@@ -37,6 +37,15 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
 
     [JsonIgnore]
     ItemStyle IItemList.Arrangement => Style;
+
+    /// <summary>[S-17330] Its density is its arrangement: List Regular, Column list Compact; offered in those two only.</summary>
+    ItemDensity IListDensity.Density
+    {
+        get => ItemDensities.Of(Style);
+        set => Style = ItemDensities.Style(value);
+    }
+
+    bool IListDensity.OffersDensity => ItemDensities.IsRow(Style);
 
     IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.All;
 

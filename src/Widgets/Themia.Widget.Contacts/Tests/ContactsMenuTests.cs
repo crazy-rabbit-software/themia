@@ -36,7 +36,7 @@ public sealed class ContactsMenuTests
         Assert.Equal(
             [
                 Str.WidgetUi_AccountsLabel.Text(), string.Empty, Str.Items_Parts.Text(), string.Empty, Str.Items_Gap.Text(),
-                Str.Kit_Rows.Text(), ContactsStr.Contacts_SearchBox.Text(), ContactsStr.WidgetsA_Contacts_Settings_Count_Label.Text(),
+                Str.Kit_Rows.Text(), Str.Kit_Density.Text(), ContactsStr.Contacts_SearchBox.Text(), ContactsStr.WidgetsA_Contacts_Settings_Count_Label.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.Equal(["Icon", "Name", "Role", "Email", "Phone"], lines.Lines[2].Children!.Select(c => c.Text));

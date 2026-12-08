@@ -16,11 +16,14 @@ public sealed class EmailItemTests
         => new("m1", "Dana Ruiz", "Quarterly numbers", preview, When: KitWhen.Instant(Now.AddMinutes(-21)), Emphasis: unread, Badges: [new KitBadge("Work")], Tooltip: "Dana");
 
     [Fact]
-    public void S16971_a_message_is_its_sender_over_its_subject_its_age_at_the_end_its_account_the_note()
+    public void S16971_S17333_a_message_is_its_sender_s_monogram_its_sender_over_its_subject_its_age_at_the_end_its_account_the_note()
     {
         var item = MailSpec.Base(Message(unread: true), preview: false, Now, Locale.En);
 
-        Assert.Equal(("Dana Ruiz", "Quarterly numbers", "Work", (Themia.Sdk.Items.ItemLead?)null), (item.Title, item.Subtitle, item.Note, item.Lead));
+        Assert.Equal(("Dana Ruiz", "Quarterly numbers", "Work"), (item.Title, item.Subtitle, item.Note));
+
+        // [S-17333] The lead: the sender's monogram where the slot holds two initials, the mail glyph where it does not.
+        Assert.Equal(new Themia.Sdk.Items.ItemLead(Themia.App.Shell.Glyphs.Mail, Monogram: "DR"), item.Lead);
         Assert.Equal(KitText.When(Locale.En, KitWhen.Instant(Now.AddMinutes(-21)), KitTime.Compact, Now), item.End!.Value);
 
         // [S-2270] Unread is the name's weight and role alone.
