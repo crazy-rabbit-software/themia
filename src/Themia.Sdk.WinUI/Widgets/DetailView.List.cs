@@ -6,8 +6,10 @@ using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -43,6 +45,9 @@ public sealed partial class DetailView : IWidgetKeys
     private int _focus = -1;
     private string? _focusKey;
     private int _lines = 1;
+
+    /// <summary>[S-17330] The density the list's rows are drawn in (the item base's one row), or null: the part's own lines.</summary>
+    private ItemDensity? _density;
 
     /// <summary>[S-12807] [S-14810] A list row's height: its lines' natural one in whole cells, its one fixed size.</summary>
     private RowReach _reach = new(FamilyShape.Row1, 1);
@@ -84,10 +89,36 @@ public sealed partial class DetailView : IWidgetKeys
         // [S-6712] [S-14810] The rows at their one fixed size from the card's top edge; the viewport is the card's room, the
         // last row in sight cut by its foot.
         _lines = p.ListLines;
-        _reach = ItemSize.Rows(_area.Height, _lines, _area.Grid(XamlRoot?.RasterizationScale ?? 1));
+        var grid = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
+        var density = Density;
+        if (density != _density)
+        {
+            // [S-17330] Another density is another row: the rows built for the old one go.
+            DropRows();
+            _density = density;
+        }
+
+        _reach = _density is { } d ? ItemSize.RowsOf(_area.Height, ItemLayout.RowNatural(d), grid) : ItemSize.Rows(_area.Height, _lines, grid);
         _scroll.Height = _reach.Room;
         ListEdge.Apply(_scroll);
         SetRow(_scroll, 2);
+    }
+
+    /// <summary>[S-17330] The density the config draws its list in, where it offers one.</summary>
+    private ItemDensity? Density => _config is IListDensity { OffersDensity: true } list ? list.Density : null;
+
+    /// <summary>Take down every row built (they are built again in the new density).</summary>
+    private void DropRows()
+    {
+        foreach (var row in _rows)
+        {
+            row.Block.Tapped -= OnRowTapped;
+            row.Block.RightTapped -= OnRowRightTapped;
+            row.Block.Detach();
+            _list.Children.Remove(row.Block);
+        }
+
+        _rows.Clear();
     }
 
     private int ListCount => _scroll.Visibility != Visibility.Visible ? 0 : _sheet.Rows.Count;
@@ -107,7 +138,7 @@ public sealed partial class DetailView : IWidgetKeys
 
         while (_rows.Count < built)
         {
-            var row = new ListRow();
+            var row = new ListRow(_host, _density);
             row.Block.Tag = _rows.Count;
             row.Block.Tapped += OnRowTapped;
             row.Block.RightTapped += OnRowRightTapped;
@@ -265,27 +296,43 @@ public sealed partial class DetailView : IWidgetKeys
     /// <summary>
     /// One list row (<see cref="RowBlock"/>): a 16 lead (an adapter's kind, a program's own icon,
     /// [S-2416], [S-2433]) where the list has any, the name, its figure at the end, a second figure on
-    /// the second line and a detail on the third, as the tier allows.
+    /// the second line and a detail on the third, as the tier allows. [S-17330] In a density (the
+    /// processes) the row is the item base's one row instead (<see cref="ItemView"/> as the block's face):
+    /// Regular the name over the second figure with the app's icon at 28, Compact one line with it at 16.
     /// </summary>
     private sealed class ListRow
     {
         private readonly FontIcon _symbol = Family.Glyph(Glyphs.Program);
-        private readonly Grid _icon;
-        private readonly AppIconLead _appIcon;
+        private readonly Grid? _icon;
+        private readonly AppIconLead? _appIcon;
+        private readonly ItemView? _view;
+        private readonly double _leadSize;
         private DetailRow? _shown;
         private int _lines;
         private bool _available = true;
 
-        public ListRow()
+        public ListRow(IWidgetHost host, ItemDensity? density)
         {
-            Block = new RowBlock(RowKind.List) { Interactive = true };
+            if (density is { } d)
+            {
+                // [S-17332] The item base's row standing as the block's face: the block keeps the ring, the pointer and the menu.
+                _leadSize = KitItemFace.LeadSize(d);
+                _view = new ItemView(host, ItemDensities.Style(d), ItemBarAt.Lead);
+                Block = new RowBlock(RowKind.List, 0) { Interactive = true };
+                Block.Face(_view, _view.TitleText, KitItemFace.LeadSide(d));
+                _view.Lead.Own = (lead, _) => AppIcon(lead);
+            }
+            else
+            {
+                Block = new RowBlock(RowKind.List) { Interactive = true };
 
-            // Decoded at the row's size on this display, so a 16 DIP icon stays sharp at 200%.
-            _appIcon = new AppIconLead(_symbol, () => Block, () => (int)Math.Ceiling(FamilyShape.Icon * Math.Max(1, Block.XamlRoot?.RasterizationScale ?? 2)));
-            _appIcon.Image.Width = FamilyShape.Icon;
-            _appIcon.Image.Height = FamilyShape.Icon;
-            _icon = new Grid { Width = FamilyShape.Icon, Height = FamilyShape.Icon, Children = { _symbol, _appIcon.Image } };
-            Block.Lead(_icon);
+                // Decoded at the row's size on this display, so a 16 DIP icon stays sharp at 200%.
+                _appIcon = new AppIconLead(_symbol, () => Block, () => (int)Math.Ceiling(FamilyShape.Icon * Math.Max(1, Block.XamlRoot?.RasterizationScale ?? 2)));
+                _appIcon.Image.Width = FamilyShape.Icon;
+                _appIcon.Image.Height = FamilyShape.Icon;
+                _icon = new Grid { Width = FamilyShape.Icon, Height = FamilyShape.Icon, Children = { _symbol, _appIcon.Image } };
+                Block.Lead(_icon);
+            }
 
             // [S-814] A row is an item: a press on it is not a press on the background.
             WidgetItems.Mark(Block);
@@ -304,12 +351,47 @@ public sealed partial class DetailView : IWidgetKeys
             _shown = row;
             _lines = lines;
             _available = available;
+            ToolTipService.SetToolTip(Block, row.Detail is null ? null : $"{row.Name} · {row.Detail}");
+            var on = available && row.Value != "--";
+
+            if (_view is not null)
+            {
+                // The program's own icon where it has one (the lead's key its path), else its kind's glyph.
+                var itemLead = lead ? new ItemLead(Glyph(row.Symbol), on ? ColourRole.TextSecondary : ColourRole.TextDisabled, Key: row.IconPath) : null;
+                _view.Show(
+                    new Item(row.Key, row.Name, itemLead, row.Second ?? string.Empty, row.Value is { Length: > 0 } value ? ItemEnd.Text(value) : null, Muted: !on),
+                    new ItemDraw([], default));
+                return;
+            }
+
             Block.Show(row.Name, row.Value, row.Second, row.Detail);
             Block.Lines = lines;
-            Block.Available = available && row.Value != "--";
-            _icon.Visibility = lead ? Visibility.Visible : Visibility.Collapsed;
+            Block.Available = on;
+            _icon!.Visibility = lead ? Visibility.Visible : Visibility.Collapsed;
             ShowIcon(row);
-            ToolTipService.SetToolTip(Block, row.Detail is null ? null : $"{row.Name} · {row.Detail}");
+        }
+
+        /// <summary>
+        /// [S-2433] The program's icon at the density's lead size over its kind's glyph, the glyph standing until the icon is
+        /// extracted (<see cref="AppIconLead"/>, cached by path and size).
+        /// </summary>
+        private FrameworkElement AppIcon(ItemLead lead)
+        {
+            var size = _leadSize;
+            var fallback = Family.Glyph(lead.Glyph, size, lead.Role);
+            var icon = new AppIconLead(fallback, () => Block, () => (int)Math.Ceiling(size * Math.Max(1, Block.XamlRoot?.RasterizationScale ?? 2)));
+            icon.Image.Width = size;
+            icon.Image.Height = size;
+            var held = new Grid
+            {
+                Width = size,
+                Height = size,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Children = { fallback, icon.Image },
+            };
+            icon.Show(lead.Key);
+            return new Grid { Children = { held } };
         }
 
         /// <summary>
@@ -320,7 +402,7 @@ public sealed partial class DetailView : IWidgetKeys
         private void ShowIcon(DetailRow row)
         {
             _symbol.Glyph = Glyph(row.Symbol);
-            _appIcon.Show(row.IconPath);
+            _appIcon!.Show(row.IconPath);
         }
 
         private static string Glyph(RowSymbol symbol) => symbol switch
