@@ -24,6 +24,41 @@ public sealed class ReadingGraphStylesTests
         return (config, kind.Sizing(config));
     }
 
+    /// <summary>[S-17702] The Stocks widget in each subject (its presets), one item: a stock and an exchange rate.</summary>
+    public static TheoryData<string> Markets() => ["stock/stock", "stock/exchangeRate"];
+
+    [Theory]
+    [MemberData(nameof(Markets))]
+    public void S17702_a_stock_and_a_rate_draw_the_readings_three_styles_as_memory_does(string key)
+    {
+        // Owner, 2026-12-08: "same graph design should be done for the stocks and exchange rates widget"; "in the end the stock
+        // widget is just a base design with a different datasource": the same styles, sizes and plot as Memory's, to the DIP.
+        Assert.True(WidgetPick.TryParse(key, out var pick));
+        var memory = ModuleCatalog.Of(new WidgetId("memory"));
+        var styles = ((IStyled)pick.CreateConfig()).Styles;
+        Assert.Equal(["number", "graphBehind", "graphBelow"], styles.Select(s => s.Name));
+        Assert.Equal(["Value", "Graph behind", "Graph below"], styles.Select(s => s.Label.Text()));
+        Assert.Equal(0, ((IStyled)pick.CreateConfig()).StyleValue);
+
+        foreach (var name in new[] { "number", "graphBehind", "graphBelow" })
+        {
+            var config = pick.CreateConfig();
+            var styled = (IStyled)config;
+            styled.StyleValue = styled.Styles.Single(s => s.Name == name).Value;
+            var sizing = pick.Descriptor.Sizing(config);
+            var (_, reading) = Styled(memory, name);
+            Assert.Equal((reading.Natural, reading.Room, reading.KeepsHeight), (sizing.Natural, sizing.Room, sizing.KeepsHeight));
+            Assert.Equal((reading.Min.Height, reading.Max.Height), (sizing.Min.Height, sizing.Max.Height));
+
+            // At its least, its natural and its most the item stands at the card's top at its one size (60); only the plot follows.
+            foreach (var height in new[] { sizing.Min.Height, sizing.Natural.Height, sizing.Max.Height })
+            {
+                Assert.Equal((60.0, height - 60), ItemGraphs.Plot(ItemGraphAt.Under, 0, 1, 60, height));
+                Assert.Equal((0.0, height), ItemGraphs.Plot(ItemGraphAt.Behind, 0, 1, 60, height));
+            }
+        }
+    }
+
     [Theory]
     [MemberData(nameof(Kinds))]
     public void S17603_a_readings_three_styles_draw_the_same_items_at_every_size(string id, int items)

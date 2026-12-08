@@ -285,19 +285,20 @@ public static class ReadyMadeGroups
         new("weatherUv", new(0, 336, 320, 168), Config: Graph),
     ]));
 
-    /// <summary>[S-11172] Exchange rates: a currency pair's rate today and its last 90 days.</summary>
+    /// <summary>[S-11172] [S-17705] Exchange rates: a currency pair's rate today and its last 90 days under it (Graph below).</summary>
     public static ReadyMadeGroup ExchangeRates { get; } = Headed(new("exchangeRates", Str.Groups_Recipe_ExchangeRates, Str.Groups_Recipe_ExchangeRatesAbout, Glyphs.Stocks, AddFolderId.Markets,
     [
-        new("exchangeRate", new(0, 0, 280, 60)),
-        new("exchangeHistory", new(0, 60, 280, 96)),
+        new("stock/exchangeRate", new(0, 0, 300, 120), Config: GraphBelow),
     ]));
 
-    /// <summary>[S-11172] Stocks: a stock's or a coin's price and its chart.</summary>
+    /// <summary>[S-11172] [S-17705] Stocks: a stock's or a coin's price and its period under it (Graph below).</summary>
     public static ReadyMadeGroup Stocks { get; } = Headed(new("stocks", Str.Groups_Recipe_Stocks, Str.Groups_Recipe_StocksAbout, Glyphs.Stocks, AddFolderId.Markets,
     [
-        new("stock", new(0, 0, 300, 60)),
-        new("stockHistory", new(0, 60, 300, 108)),
+        new("stock/stock", new(0, 0, 300, 120), Config: GraphBelow),
     ]));
+
+    /// <summary>[S-17702] A reading's item with its history under it.</summary>
+    private const string GraphBelow = """{ "style": "graphBelow" }""";
 
     /// <summary>[S-11340] [S-16512] Now playing: the one widget in its side cover, every element shown, under its header.</summary>
     public static ReadyMadeGroup NowPlaying { get; } = Headed(new("nowPlaying", Str.Groups_Recipe_NowPlaying, Str.Groups_Recipe_NowPlayingAbout, Glyphs.Music, AddFolderId.Media,

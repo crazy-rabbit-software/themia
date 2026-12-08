@@ -401,7 +401,7 @@ internal static partial class EditBarRender
 
         // [S-3722] Every lookup of a widget's page, side by side: a stock's symbol, a rate's currency, a clock's zone.
         PropsCard[] stock = [new(new WidgetId("stock"), 140, 160, 300, 200, true)];
-        PropsCard[] rate = [new(new WidgetId("exchangeRate"), 140, 160, 300, 200, true)];
+        PropsCard[] rate = [new(new WidgetId("stock"), 140, 160, 300, 200, true, Config: """{ "shows": "exchangeRate" }""")];
 
         // [S-16671] [S-17623] A device list's checklist open: the drives this PC has, each ticked or not, in the list's order.
         PropsCard[] drives = [new(new WidgetId("drives"), 140, 160, 300, 180, true)];

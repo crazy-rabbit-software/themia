@@ -15,11 +15,45 @@ using Themia.Widget.Stock;
 
 namespace Themia.Widget.Stock;
 
-/// <summary>[S-11160] One instrument's price as a reading: the price, its change, the session, and the holding and the extended print where set. SPEC.md beside this file.</summary>
+/// <summary>
+/// [S-17700] A stock's price or a pair's exchange rate as the item base's item, with the readings' graph styles; offered as
+/// two widgets, Stock and Exchange rate (its presets). SPEC.md beside this file.
+/// </summary>
 public sealed class StockModule : IWidgetModule
 {
-    /// <summary>[S-2039] A click on the card opens the symbol's own page: Yahoo Finance for a listed symbol, CoinGecko for a coin.</summary>
-    internal static CardOpen? Opens(StockConfig config) => config.Page();
+    /// <summary>[S-2039] A click on the card opens the symbol's own page: Yahoo Finance for a listed symbol, CoinGecko for a coin; a rate nothing.</summary>
+    internal static CardOpen? Opens(StockConfig config) => config.Shows == StockShows.Stock ? config.Page() : null;
+
+    private static readonly string[] StockWords = ["shares", "ticker", "market", "finance", "crypto", "bitcoin", "portfolio", "price", "chart", "history"];
+
+    private static readonly string[] RateWords = ["currency", "forex", "fx", "exchange", "exchange rate", "money", "euro", "dollar", "franc", "pound", "ecb", "conversion"];
+
+    /// <summary>[S-17705] Each subject as a widget of its own (the gallery, search, groups, the first-run seed).</summary>
+    public static IReadOnlyList<WidgetPreset> Presets { get; } =
+    [
+        new WidgetPreset
+        {
+            Key = "stock",
+            Label = StockStr.Stocks_Shows_Stock.Local(),
+            Description = StockStr.Stocks_Preset_Stock_Desc.Local(),
+            Glyph = Glyphs.Stocks,
+            Keywords = StockWords,
+            Add = new AddPlacement(AddFolderId.Markets, 0, 0),
+            Apply = config => ((StockConfig)config).Shows = StockShows.Stock,
+            Holds = config => config is StockConfig { Shows: StockShows.Stock },
+        },
+        new WidgetPreset
+        {
+            Key = "exchangeRate",
+            Label = StockStr.Stocks_Shows_ExchangeRate.Local(),
+            Description = StockStr.Online_Rates_Desc.Local(),
+            Glyph = Glyphs.CurrencyExchange,
+            Keywords = RateWords,
+            Add = new AddPlacement(AddFolderId.Markets, 0, 1),
+            Apply = config => ((StockConfig)config).Shows = StockShows.ExchangeRate,
+            Holds = config => config is StockConfig { Shows: StockShows.ExchangeRate },
+        },
+    ];
 
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
@@ -28,14 +62,15 @@ public sealed class StockModule : IWidgetModule
         ConfigType = typeof(StockConfig),
         CreateDefault = () => new StockConfig(),
         Json = StockJsonContext.Default,
-        Keywords = ["shares", "ticker", "market", "finance", "crypto", "bitcoin", "forex", "currency", "portfolio", "price"],
+        Keywords = [.. StockWords, .. RateWords],
         Label = StockStr.Widget_Stocks_Label.Local(),
         Description = StockStr.WidgetsA_Catalog_Stocks_Description.Local(),
         Glyph = Glyphs.Stocks,
-        Sizing = c => StockLayout.Sizing((StockConfig)c), // [S-11161] one item of the item base, its rows under it
+        Sizing = c => StockLayout.Sizing((StockConfig)c), // [S-17701] the item base's items, [S-17702] its graph
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
+        Links = LinkUse.Of([LinkTopicId.HoveredInstant], [LinkTopicId.HoveredInstant]), // [S-17707] a graph's moments, as its charts'
         Add = new(AddFolderId.Markets, 0, 0),
+        Presets = Presets,
     };
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>

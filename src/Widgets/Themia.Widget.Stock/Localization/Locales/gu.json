@@ -1,4 +1,9 @@
 {
+  "online.rates.desc": "યુરોપિયન સેન્ટ્રલ બેંકના સંદર્ભ દરો",
+  "online.rates.fix": "ECB, {date}",
+  "online.rates.fixTooltip": "યુરોપિયન સેન્ટ્રલ બેંકના {date} ના સંદર્ભ દરો",
+  "online.rates.label": "વિનિમય દરો",
+  "online.rates.perBase": "પ્રતિ {code}",
   "widget.stocks.label": "સ્ટૉક્સ",
   "widgetsA.catalog.stocks.description": "ટિકર અને ક્રિપ્ટો, સ્પાર્કલાઇન સાથે",
   "widgetsC.stocks.holding.amount": "{amount} ધારિત",

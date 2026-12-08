@@ -1,4 +1,9 @@
 {
+  "online.rates.desc": "Kursy referencyjne Europejskiego Banku Centralnego",
+  "online.rates.fix": "EBC, {date}",
+  "online.rates.fixTooltip": "Kursy referencyjne z {date} Europejskiego Banku Centralnego",
+  "online.rates.label": "Kursy walut",
+  "online.rates.perBase": "za 1 {code}",
   "widget.stocks.label": "Akcje",
   "widgetsA.catalog.stocks.description": "Notowania i kryptowaluty z wykresem",
   "widgetsC.stocks.holding.amount": "Posiadane: {amount}",

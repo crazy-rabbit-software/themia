@@ -34,9 +34,9 @@ public sealed class SharedSettingsTests
         ["pingHost"] = ["ping", "pingAnswered", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum"],
         ["gpuAdapter"] = ["gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"],
         ["audioOutput"] = ["mixer", "volume"],
-        ["exchangePair"] = ["exchangeHistory", "exchangeRate"],
-        ["stockSymbol"] = ["stock", "stockHistory"],
-        ["stockTimeframe"] = ["stock", "stockHistory"],
+        ["exchangePair"] = ["stock"],
+        ["stockSymbol"] = ["stock"],
+        ["stockTimeframe"] = ["stock"],
         ["screenTimePeriod"] = ["screenTime"],
         // [S-17330] The lists on the item base's one row.
         ["listDensity"] = ["clipboard", "contacts", "email", "folder", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
@@ -45,9 +45,9 @@ public sealed class SharedSettingsTests
         // [S-14711] Every single metric whose graph offers a choice of span.
         ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "batteryCharge", "cpuLoad", "driveActivity", "gpuLoad", "memoryInUse", "networkDownload", "networkUpload", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14703] And every single metric with a series: its trend graph's look.
-        ["chartType"] = ["airIndex", "airOzone", "airPm10", "airPm25", "batteryCharge", "cpuLoad", "driveActivity", "exchangeHistory", "gpuLoad", "memoryInUse", "networkDownload", "networkUpload", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "stockHistory", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
+        ["chartType"] = ["airIndex", "airOzone", "airPm10", "airPm25", "batteryCharge", "cpuLoad", "driveActivity", "gpuLoad", "memoryInUse", "networkDownload", "networkUpload", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14703] And every single metric with a series: its trend graph's look.
-        ["chartDetail"] = ["airIndex", "airOzone", "airPm10", "airPm25", "batteryCharge", "cpuLoad", "driveActivity", "exchangeHistory", "gpuLoad", "memoryInUse", "networkDownload", "networkUpload", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "stockHistory", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
+        ["chartDetail"] = ["airIndex", "airOzone", "airPm10", "airPm25", "batteryCharge", "cpuLoad", "driveActivity", "gpuLoad", "memoryInUse", "networkDownload", "networkUpload", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
     };
 
     /// <summary>A value of each setting no kind starts with: written on one config, it differs from every default.</summary>
@@ -68,7 +68,7 @@ public sealed class SharedSettingsTests
         ["pingHost"] = c => ((IPingHost)c).Host = "example.org",
         ["gpuAdapter"] = c => ((IGpuAdapter)c).Adapter = 3,
         ["audioOutput"] = c => (((IAudioOutput)c).DeviceId, ((IAudioOutput)c).DeviceName) = ("device-1", "Headphones"),
-        ["exchangePair"] = c => (((ExchangePairConfig)c).BaseCurrency, ((ExchangePairConfig)c).QuoteCurrency) = ("JPY", "GBP"),
+        ["exchangePair"] = c => (((IExchangePair)c).BaseCurrency, ((IExchangePair)c).QuoteCurrency) = ("JPY", "GBP"),
         ["stockSymbol"] = c => (((StockQuoteConfig)c).Symbol, ((StockQuoteConfig)c).DisplayName) = ("MSFT", "Microsoft"),
         ["stockTimeframe"] = c => (((StockQuoteConfig)c).Range, ((StockQuoteConfig)c).ShowExtendedHours) = (QuoteRange.FiveYears, true),
         ["screenTimePeriod"] = c => ((IScreenTimePeriod)c).Period = ScreenTimePeriod.Month,
@@ -94,11 +94,17 @@ public sealed class SharedSettingsTests
     private static bool SpanJoins(IMetricGraph from, IMetricGraph to)
         => from.Graph!.Series == to.Graph!.Series && to.Graph.Spans.Contains(MetricGraphs.EffectiveSpan(from)) && MetricGraphs.EffectiveSpan(from) != MetricGraphs.EffectiveSpan(to);
 
+    /// <summary>[S-17705] Every kind new and every preset of it new (the Stocks widget holds a pair only as its Exchange rate).</summary>
+    private static IEnumerable<(string Kind, Func<WidgetConfig> Make)> Picks()
+        => ModuleRegistry.Widgets
+            .SelectMany(m => m.Descriptor.Presets.Select(p => new WidgetPick(m.Descriptor.Id, p.Key)).Prepend(new WidgetPick(m.Descriptor.Id)))
+            .Select(p => (p.Kind.Value, (Func<WidgetConfig>)p.CreateConfig));
+
     private static IEnumerable<(string Kind, WidgetConfig Config)> Defaults()
-        => ModuleRegistry.Widgets.Select(m => (m.Descriptor.Id.Value, m.Descriptor.CreateDefault()));
+        => Picks().Select(p => (p.Kind, p.Make()));
 
     private static string[] HeldBy(SharedSetting setting)
-        => [.. Defaults().Where(d => setting.Holds(d.Config)).Select(d => d.Kind).Order(StringComparer.Ordinal)];
+        => [.. Defaults().Where(d => setting.Holds(d.Config)).Select(d => d.Kind).Distinct().Order(StringComparer.Ordinal)];
 
     [Fact]
     public void S11752_each_shared_setting_is_carried_by_the_kinds_the_spec_names()
@@ -124,13 +130,13 @@ public sealed class SharedSettingsTests
     {
         foreach (var setting in SharedSettings.All)
         {
-            var holders = Defaults().Where(d => setting.Holds(d.Config)).ToList();
-            foreach (var (kind, _) in holders)
+            var holders = Picks().Where(p => setting.Holds(p.Make())).ToList();
+            foreach (var (kind, make) in holders)
             {
-                foreach (var (otherKind, _) in holders)
+                foreach (var (otherKind, makeOther) in holders)
                 {
-                    var from = ModuleCatalog.Of(new WidgetId(kind)).CreateDefault();
-                    var to = ModuleCatalog.Of(new WidgetId(otherKind)).CreateDefault();
+                    var from = make();
+                    var to = makeOther();
                     if (setting == SharedSettings.ChartType)
                     {
                         OtherChart(from, to);

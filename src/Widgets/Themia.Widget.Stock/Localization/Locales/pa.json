@@ -1,4 +1,9 @@
 {
+  "online.rates.desc": "ਯੂਰਪੀ ਕੇਂਦਰੀ ਬੈਂਕ ਦੀਆਂ ਹਵਾਲਾ ਦਰਾਂ",
+  "online.rates.fix": "ECB, {date}",
+  "online.rates.fixTooltip": "ਯੂਰਪੀ ਕੇਂਦਰੀ ਬੈਂਕ ਦੀਆਂ {date} ਦੀਆਂ ਹਵਾਲਾ ਦਰਾਂ",
+  "online.rates.label": "ਵਟਾਂਦਰਾ ਦਰਾਂ",
+  "online.rates.perBase": "ਪ੍ਰਤੀ {code}",
   "widget.stocks.label": "ਸਟਾਕ",
   "widgetsA.catalog.stocks.description": "ਟਿਕਰ ਅਤੇ ਕ੍ਰਿਪਟੋ, ਸਪਾਰਕਲਾਈਨ ਨਾਲ",
   "widgetsC.stocks.holding.amount": "{amount} ਕੋਲ",

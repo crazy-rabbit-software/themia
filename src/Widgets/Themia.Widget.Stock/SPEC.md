@@ -1,24 +1,81 @@
-# Stock (OFF-E)
+# Stocks (OFF-E, ONLINE-2)
 
-The module `stock` ([S-6911]): one instrument's **price** as a reading, its move and its session. An
-atom ([S-11170]..[S-11172]): its chart is the `stockHistory` atom, the old Stocks card (id `stocks`,
-gone) the ready-made group "Stocks": its Number style is this atom, its Chart style the group. Its tags
-are this file's alone; the root `SPEC.md` holds the host's sections and what the host and the widget
-share (Feed, stocks and the web widgets: the stored quotes [S-1300], the exchange's clock [S-1309],
-one baseline for the colour, the change and the line [S-2775], in the SDK's `MarketQuote`,
-`TickerQuote` and `ExchangeTime`; the family's blocks it is drawn with, the Readout's fold of a change
-[S-6707] and the online widgets' state row [S-6734]; the background web sync [S-2663]; the market
-cadence [S-3780]).
+The module `stock` ([S-6911]): a stock's or a coin's **price**, or a currency pair's **exchange rate**, as the item base's
+item, offered as two widgets, **Stock** and **Exchange rate** (its presets, [S-17705]). Until 2026-12-08 these were four
+kinds: `stock`, `exchangeRate` and their charts `stockHistory` ("Stock chart") and `exchangeHistory` ("Rate history"); the
+owner, that day: "the stock and exchange rate widget should be unified into one, and the stock chart and rate history should
+be removed (as they are integrated into the stocks widget now)". Its tags are this file's alone; the root `SPEC.md` holds
+the host's sections and what the host and the widget share (Feed, stocks and the web widgets: the stored quotes [S-1300],
+the exchange's clock [S-1309], one baseline for the colour, the change and the line [S-2775], in the SDK's `MarketQuote`,
+`TickerQuote` and `ExchangeTime`; Air quality, rain and exchange rates: the ECB document's wire [S-5141], the published
+codes [S-5142] and the cross rates [S-5145] in the SDK's `ExchangeRates.cs`, the stale rule [S-5160], the offline shelf
+[S-5161]; the online widgets' state row [S-6734]; the background web sync [S-2663]; the market cadence [S-3780]).
 
-Owning files: everything in this folder: `StockModule.cs` (descriptor, view factory, menu lines,
-JSON context), `StockConfig.cs` (over the SDK's `StockQuoteConfig`: the instrument and its period, which
-the chart shares), `StockView.cs` (the quote through `IWidgetHost.Quotes`, the SDK's `SkyFeed`),
-`StockLayout.cs` (its item, its shape and its size), `StockHolding.cs` (shares owned), `StockMenu.cs` (its lines: the
-SDK's `StockQuoteLines` for the symbol, the period and the link, the holding and the closed market its
-own), `Preview/` (`--state sample|falling|stale`: the SDK's `SampleQuote`), `Localization/Locales/` (its
-own `StockStr`; the symbol's, the period's and the states' words moved to the SDK's `stocks` area with
-their translations). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the quote rules' own tests
-stay Core's (`StockWidgetTests`, `S1307_`, `S1308_`, `S1309_`, `S1310_`, `S2775_`, and `MarketQuoteTests`).
+Owning files: everything in this folder: `StockModule.cs` (descriptor, its two presets, view factory, menu lines, JSON
+context), `StockConfig.cs` (what it shows, its style, over the SDK's `StockQuoteConfig`: the instrument and its period;
+the pair an `IExchangePair`), `StockView.cs` (the quote through `IWidgetHost.Quotes`, the rates table through
+`IWidgetHost.Rates`, the SDK's `SkyFeed`; the item base's `ItemList` or `ItemGraphFace`), `StockView.Links.cs` (its
+moments), `StockLayout.cs` (its items, their shape, its graph and its size), `StockHolding.cs` (shares owned),
+`StockMenu.cs` (its lines: what it shows, then the SDK's `StockQuoteLines` for the symbol and the period or the SDK's
+`ExchangePairLines` for the pair; the holding and the closed market its own), `Preview/` (`--state
+sample|falling|stale|held`: the SDK's `SampleQuote` and `SampleRates`), `Localization/Locales/` (its own `StockStr`; the
+symbol's, the period's, the pair's and the states' words in the SDK's `stocks` and `rates` areas). Tests: `Tests/` (run by
+`tests/Themia.Modules.Tests`; `ReadingGraphStylesTests` there holds it beside the readings); the quote rules' and the
+document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `OnlineWidgetsTests`).
+
+## What it shows
+
+- **[S-17700]** **One widget, a stock or an exchange rate** (`StockConfig.Shows`: `stock`, the default, or `exchangeRate`).
+  Its page starts with **Shows** (Stock, Exchange rate); under it only that subject's own lines (a stock's [S-2778], a
+  rate's [S-5148]); the other subject's settings stay in the config for when it is shown again. Only the subject asks
+  anything of the sync: a stock its quote (`QuoteInterest`, none without a symbol), a rate the one rates table
+  (`RatesInterest`, [S-5147]); a stock waits for its symbol (Set up: "Choose a symbol"), a rate needs no setup ([S-5140]).
+  A group's page sets a stock's symbol and period (`stockSymbol`, `stockTimeframe`) and a rate's pair (`exchangePair`), each
+  only on the widgets showing that subject (`IOffersShared`). A click opens a stock's page ([S-2039]); a rate opens nothing.
+  An unknown subject is repaired to a stock, logged. (Tests `StockTests.S17700_`, `StockRateMenuTests.S17700_`.)
+- **[S-17701]** **The item** (owner, 2026-12-08: "in the end the stock widget is just a base design with a different
+  datasource"): the readings' item ([S-17190], `ItemShape.Device` without a bar; `StockLayout`), Memory's to the DIP: the
+  lead glyph at 28 in its 36 (the market's for a stock, the currency exchange's for a rate), the title (a stock's symbol or
+  a coin's name, [S-1311]; a rate's pair, "EUR per CHF", [S-5146]), the detail line (the day's change, secondary while it
+  rises or holds, Critical while it falls, no green, [S-6706]) and at the end the value block (WR-21, [S-17600]): the number
+  right-aligned at the item's one value edge, its unit small under it: a stock's quote currency ("USD"), a rate's quote
+  currency ("EUR": the currency the rate is in, so both subjects have the same block). No bar: a price is no share. One
+  item tall (60), its least the glyph, the change's start and the widest block ("88,888.88" over "USD"), a new one 300 wide
+  as every single reading's ([S-17190], WR-19); extra width is room between the texts and the number. (Tests
+  `S17701_`, `ReadingGraphStylesTests.S17702_`.)
+- **[S-17702]** **Styles**, the readings' three ([S-17603]; owner, 2026-12-08: "same graph design should be done for the
+  stocks and exchange rates widget"): **Value** (the default: the item alone), **Graph behind** (the history faint behind
+  the item, the card one item tall) and **Graph below** (the history under the item, a plot of 30 to 180, a new one 60:
+  120 tall), the shared labels (`styles.reading.*`), the item base's graph part (`ItemGraphFace`, `ItemGraphs.Sizing`):
+  the item stays the same item, the same size, in the same place in every style and at every size (WR-18); only the plot
+  follows the card. The history is the stock's period (its **Timeframe**, [S-2778], what the chart's span was: a setting)
+  or the rate's 90 days.
+- **[S-17703]** **The graph** (`StockLayout.Graph`): the period's closes (a stock, its extended bars among them where they
+  are asked for) or the pair's days (a rate), oldest first, on the Values scale (`ItemGraphScale.Values`: the drawn values'
+  own low to their high, a flat history a level line), spanning the plot, the newest at its right edge; in the colour the
+  removed charts drew: the accent while the change rose or held, Critical while it fell ([S-6706]). A gap is left out;
+  no history or a single value: the plot at its baseline, never no graph (WR-10). The chart looks (Area, Line, Candles;
+  Simple, Detailed) and the High and low markers went with the charts: the item base's graph is its area line, Simple.
+- **[S-17704]** **A stock's own items**: with **Shares owned** set, the holding is an item under the price ([S-2777]);
+  with **Extended hours** asked for (a listed symbol over one or five days), the extended print is one more ([S-1308]):
+  each the same item (lead, title, line, value block), the card as tall as its items (60, 120, 180), the items' columns
+  even; a graph style keeps them on the rows as the network's two (behind: each its own row's plot; under: one plot under
+  them all). A rate is one item. (Tests `S17704_`.)
+- **[S-17705]** **Two widgets in the gallery** (`WidgetPreset`, as the drive's): `stock/stock` **Stock** (the stock glyph,
+  "A stock's or a coin's price and its history") and `stock/exchangeRate` **Exchange rate** (the currency glyph, the ECB's
+  line); search finds each by its own words. The Markets tab shows both at the item's size and the stock once more in
+  Graph below; the ready-made groups "Stocks" and "Exchange rates" are each that preset in Graph below under its header.
+  (Tests `S17705_`.)
+- **[S-17706]** *(Removed 2026-12-08: the kinds `exchangeRate`, `stockHistory` and `exchangeHistory`, their module projects,
+  and the price panel `PriceChart` only they drew; no load conversion: the app is unreleased. Their tags [S-11150],
+  [S-11151], [S-11155]..[S-11157], [S-11165]..[S-11167], [S-6167], [S-6168] are retired by [S-17700]..[S-17705].)*
+- **[S-17707]** **Its moments** ([S-11910], [S-11912]; `StockView.Links.cs`): in a graph style the pointer over the card
+  is the moment of the sample nearest across it (`LinkInstants.IndexAt`: a stock's bar, a rate's day at its noon),
+  published on `HoveredInstant` with the symbol or the pair as its subject (`stock/MSFT`, `rate/CHF/EUR`) while the pointer
+  is there; a moment of the same subject pointed at elsewhere puts the first item at it: the value then at its end, the
+  moment its line (secondary), live again when the pointer goes. The item base's graph draws no hairline.
+
+## A stock
 
 - **[S-1307]** Stocks symbol search on the properties menu (classic `SymbolSearch.tsx`, S-38): the
   Symbol line's search ([S-3722]) asks Yahoo `v1/finance/search` and CoinGecko `search` together after a 300 ms
@@ -31,47 +88,37 @@ stay Core's (`StockWidgetTests`, `S1307_`, `S1308_`, `S1309_`, `S1310_`, `S2775_
   a note under the typed symbol says why (`MarketSearch.Unanswered`), never "no matches".
 - **[S-1308]** Extended hours (classic S-34/S-35, `ShowExtendedHours`, off): listed symbols on the
   1-day and 5-day charts ask `includePrePost=true` (part of the cache key). The last pre-market /
-  after-hours bar against the regular close is a fact row under the item (the name "After hours ·
-  16:42", the value "412.10 −0.36%", primary): pre-market before the bell, after hours after it, the
-  latest of the two while closed; the session is then not said again on the item's line. The chart's bars
-  outside the regular session are its second series, in the tertiary role ([S-6717]); the regular
-  session is the line and its wash. Timestamps are kept paired with closes (nulls drop both halves;
-  out-of-order series are sorted).
-- **[S-1310]** Chart options are the chart's ([S-11165]): its **High and low** markers. The colours are
-  roles, not settings (family decision 2026-10-29, [S-6706]): a rise and an unchanged price are
-  secondary (the change) and the accent (the chart), a fall is Critical in both; no green.
-- **[S-1311]** The price is one item of the item base ([S-16957], `ItemFace`, `StockLayout.Item`; owner, 2026-12-08, of the
-  single readings: "Same anatomy as the device widgets: icon, name + detail line, big value right ... Fixed sizes, no giant
-  icons"): the markets glyph; what it is the price of as its name, a listed symbol by its ticker ("MSFT", the instrument's name on the hover)
-  and a coin by its name from the search pick ([S-12481]: no card has a header to name it); the signed change as its line, secondary for a rise or an unchanged price and Critical for a fall (no
-  green, [S-6706]), with **Market hours** on ([S-11800], off by default, not for a coin) the market's session after it
-  ("+1.51% · Market closed"; [S-1309]: the card's tooltip names the exchange's zone); the price with its currency as the
-  reading at its end. No bar: a price is no share. The session is told every minute on the shared ticker (render only).
-  **Refresh** in the card menu, with the quote's age; a failed refresh under the price on screen is the status's problem
-  glyph over its top end, the item's parts ending before it ([S-7042], [S-12481]). No quote: the face stays, "--" at its end
-  and why its line ([S-12813]): "“X” is not a symbol" for a refused symbol, "No quote for that symbol" for an empty answer,
-  else the fetch's own sentence (the SDK's `StockQuoteLines.Caption`), nothing while not set up (the card's Set up row says
-  it); its rows stay with the dash. No alignment: the item's parts stand where the item base puts them.
+  after-hours print against the regular close is an item under the price ([S-17704]: the session as its title, "After
+  hours", its time and its change as its line, "16:42 · −0.36%", its price over the currency at its end): pre-market
+  before the bell, after hours after it, the latest of the two while closed; the session is then not said again on the
+  price's line. Timestamps are kept paired with closes (nulls drop both halves; out-of-order series are sorted).
+- **[S-1310]** The colours are roles, not settings (family decision 2026-10-29, [S-6706]): a rise and an unchanged price
+  are secondary (the change) and the accent (the graph), a fall is Critical in both; no green. (The chart's High and low
+  markers went with the chart, [S-17703].)
+- **[S-1311]** The price is the item ([S-17701], `StockLayout.Price`): the markets glyph; what it is the price of as its
+  name, a listed symbol by its ticker ("MSFT", the instrument's name on the hover) and a coin by its name from the search
+  pick ([S-12481]: no card has a header to name it); the signed change as its line, with **Market hours** on ([S-11800],
+  off by default, not for a coin) the market's session after it ("+1.51% · Market closed"; [S-1309]: the card's tooltip
+  names the exchange's zone); the price over its currency at its end. The session is told every minute on the shared ticker
+  (render only). **Refresh** in the card menu, with the quote's age; a failed refresh under the price on screen is the
+  status's problem glyph over its top end ([S-7042], [S-12481]). No quote: the face stays, "--" at its end and why its line
+  ([S-12813]): "“X” is not a symbol" for a refused symbol, "No quote for that symbol" for an empty answer, else the fetch's
+  own sentence (the SDK's `StockQuoteLines.Caption`), nothing while not set up (the card's Set up row says it); its other
+  items stay with the dash.
 - **[S-2770]** Stocks is concise ([S-666], user decision): the name, the price, its change, the session,
-  the holding ([S-2777], only when set) and the extended-hours print ([S-1308], off by default); the
-  period's shape is the chart atom's. No facts (previous close, ranges, volume, exchange) and no range
-  chips: the period is the **Timeframe** line ([S-2778]).
-- **[S-11160]** **An atom**: the reading and its rows, the same at every size in its range; no styles
-  (the old Number style is this atom, the Chart style the ready-made group "Stocks", [S-11172]). The
-  price and the chart, set to one instrument, period and extended hours, ask one quote and agree.
-- **[S-11161]** **Sizes** (`StockLayout.Sizing`): one item tall (the item base's one face, `ItemLayout.Face`), from the least
-  that holds the glyph, the change and a price of seven figures with its currency to a relaxed most; extra width is room
-  between the texts and the price. Under it a 30 row (a 28 row at its optimal) for the holding where one is set and one for
-  the extended print where it is asked for (a listed symbol over one or five days): 60, 90, 120 tall, the card as tall as
-  they are. A row with nothing to show yet keeps its place with the dash. It no longer scales as one.
-- **[S-2778]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance
-  ([S-3723]), what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol
-  is chosen the card's Set up row says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]);
-  after a divider the time it covers: **Timeframe** (1 day … 10 years), **Extended hours** (only a
-  listed symbol over one or five days, [S-1308]) and **Market hours** (the session's line, [S-1311]; not for a coin). How often
-  the markets are asked is ⚙ › Online updates › Markets', followed, no link row ([S-3590], [S-3749]). Nothing under Style. (Tests
-  `StockMenuTests`.)
-- **[S-6165]**, **[S-6166]** *(Retired by [S-11160]: no styles; the chart is the `stockHistory` atom, [S-11165].)*
+  the holding ([S-2777], only when set), the extended-hours print ([S-1308], off by default) and the period's history in a
+  graph style. No facts (previous close, ranges, volume, exchange) and no range chips: the period is the **Timeframe**
+  line ([S-2778]).
+- **[S-11160]** *(Retired by [S-17700]: the price is one subject of the Stocks widget, its chart its graph styles.)*
+- **[S-11161]** *(Retired by [S-17701] and [S-17704]: the price, the holding and the extended print are items.)*
+- **[S-2778]** Its options are all on the properties menu ([S-3719]); it has no settings page: after **Shows** ([S-17700])
+  what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol is chosen the card's Set up row
+  says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (1
+  day … 10 years: the change's baseline and the graph's span), **Extended hours** (only a listed symbol over one or five
+  days, [S-1308]) and **Market hours** (the session's line, [S-1311]; not for a coin). How often the markets are asked is ⚙
+  › Online updates › Markets', followed, no link row ([S-3590], [S-3749]). Under Style its three styles ([S-17702]).
+  (Tests `StockMenuTests`.)
+- **[S-6165]**, **[S-6166]** *(Retired by [S-11160], now by [S-17702]: the styles are the readings' three.)*
 - **[S-2776]** **Shares owned** (`StockConfig.SharesOwned`, per widget, a line on its properties menu
   asked beside it, [S-3721]; user request: "put in an amount that you own"). Typed in the language's decimals: one
   separator, the language's, or a point where a point is not the language's grouping (German
@@ -84,14 +131,39 @@ stay Core's (`StockWidgetTests`, `S1307_`, `S1308_`, `S1309_`, `S1310_`, `S2775_
   ZAc → ZAR, ILA → ILS) (`StockHolding.Worth`). Its move is amount × (price − the change's baseline,
   [S-2775]), so its sign is always the percent's: the day's move on the default 1-day period
   (`StockHolding.Change`).
-- **[S-2777]** The holding is a fact row under the item ([S-11161]): the amount held as its name ("10
-  held", secondary) and its worth with its code as its value (primary), the signed move added from 300
-  wide ("4,202.70 USD +82.95", `StockHolding.Held`, `Value`); before the extended print. Numbers
-  through `LocaleFormat`.
+- **[S-2777]** The holding is an item under the price ([S-17704], `StockLayout.Holding`): the amount held as its name ("10
+  held"), the signed move as its line in the change's role ("+82.95"), its worth to the cent at its end over the quote's
+  currency ("4,202.70" over "USD"); before the extended print. Numbers through `LocaleFormat`.
 - **[S-2039]** A click on the card ([S-2000]) opens the symbol's own page: Yahoo Finance's quote
   (`https://finance.yahoo.com/quote/<symbol>/`) for a listed symbol, CoinGecko's coin page
-  (`https://www.coingecko.com/en/coins/<id>`) for a coin; nothing with no symbol
+  (`https://www.coingecko.com/en/coins/<id>`) for a coin; nothing with no symbol, nothing for a rate
   (`StockModule.Opens`).
 
-Needs a live pass: the widget against the real services (a listed symbol through a session and its
-extended hours, a coin), the symbol search, offline with a restored shelf.
+## An exchange rate
+
+- **[S-5140]** The ECB's euro reference rate of **one pair** (user decision; several pairs are several
+  widgets): what one unit of the base buys of the quote. Works out of the box (no setup).
+- **[S-5143]** The base is empty by default, meaning the Windows region's currency
+  (`GetUserDefaultGeoName` → `RegionCurrency`, read with the regional format on every state change):
+  CHF for Switzerland and Liechtenstein, USD for the US, the euro for the euro area and anywhere
+  unmapped. The quote is empty by default, meaning the euro, or the dollar for a euro base
+  (`ExchangeRules.DefaultQuote`); a quote that is the base itself is that default too
+  (`ExchangePairs.EffectiveQuote`).
+- **[S-5144]** Repair at load: a base or quote that is not a published code follows its default,
+  said; a published one is upper-cased (`ExchangePairs.Repair`).
+- **[S-5146]** The rate is the item ([S-17701], `StockLayout.Rate`): the exchange glyph, the pair as its name ("EUR per
+  CHF"), the day change as its line ("+0.21%"; no earlier day: the rate's day, "ECB, 5 December") and the rate over the
+  quote currency at its end. No table yet, or the latest day lacking either code: the face stays, "--" at its end and the
+  fetch's sentence (or "Not published") its line ([S-12813]). The rate's day is on its hover ("Reference rates of … from
+  the European Central Bank", [S-12481]), and the status's problem glyph stands over the top end while the table on screen
+  is one the last refresh could not improve on ([S-7042]).
+- **[S-5147]** One `RatesInterest` for all exchange rates; asked every three hours, no setting
+  (`OnlineCadence.Rates`): the ECB publishes once per working day around 16:00 CET.
+- **[S-5148]** Its options are all on the properties menu ([S-3719], user request 2026-10-19; the SDK's
+  `ExchangePairLines`); it has no settings page. After **Shows** ([S-17700]): **Base currency** (Windows region first,
+  naming it) and **Currency** (the default first, naming it), each a search ([S-3722]) over the published codes that start
+  with what is typed, the one that holds with the dot; then the source's credit as a note. (Tests `StockRateMenuTests`.)
+
+Needs a live pass: the widget against the real services (a listed symbol through a session and its extended hours, a
+coin, an ECB publication day and a weekend), the symbol search, the pointer's moments over a graph, offline with a
+restored shelf, and the Windows region read (`GetUserDefaultGeoName`) in the packaged build.

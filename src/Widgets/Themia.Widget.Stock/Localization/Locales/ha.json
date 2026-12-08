@@ -1,4 +1,9 @@
 {
+  "online.rates.desc": "Farashin tunani daga Babban Bankin Turai",
+  "online.rates.fix": "ECB, {date}",
+  "online.rates.fixTooltip": "Farashin tunani na {date} daga Babban Bankin Turai",
+  "online.rates.label": "Farashin canjin kuɗi",
+  "online.rates.perBase": "kowace {code}",
   "widget.stocks.label": "Hannun jari",
   "widgetsA.catalog.stocks.description": "Hannun jari da crypto, tare da ƙaramin jadawali",
   "widgetsC.stocks.holding.amount": "{amount} ana riƙe",

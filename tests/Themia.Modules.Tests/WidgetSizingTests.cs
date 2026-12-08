@@ -276,7 +276,6 @@ public sealed class WidgetSizingTests
     [InlineData("tasks")]
     [InlineData("calendar")]
     [InlineData("notes")]
-    [InlineData("stockHistory")]
     [InlineData("calendarWeek")]
     [InlineData("calendarYear")]
     public void S17102_lists_grids_editors_and_graphs_stay_relaxed(string id)

@@ -1,4 +1,9 @@
 {
+  "online.rates.desc": "యూరోపియన్ సెంట్రల్ బ్యాంక్ నుండి రిఫరెన్స్ రేట్లు",
+  "online.rates.fix": "ECB, {date}",
+  "online.rates.fixTooltip": "యూరోపియన్ సెంట్రల్ బ్యాంక్ నుండి {date} నాటి రిఫరెన్స్ రేట్లు",
+  "online.rates.label": "మారకపు రేట్లు",
+  "online.rates.perBase": "ప్రతి {code}కి",
   "widget.stocks.label": "స్టాక్‌లు",
   "widgetsA.catalog.stocks.description": "స్పార్క్‌లైన్‌తో టిక్కర్‌లు మరియు క్రిప్టో",
   "widgetsC.stocks.holding.amount": "{amount} ఉన్నాయి",

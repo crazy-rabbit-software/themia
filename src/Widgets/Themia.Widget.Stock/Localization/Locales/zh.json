@@ -1,4 +1,9 @@
 {
+  "online.rates.desc": "欧洲中央银行参考汇率",
+  "online.rates.fix": "欧洲央行，{date}",
+  "online.rates.fixTooltip": "欧洲中央银行 {date} 的参考汇率",
+  "online.rates.label": "汇率",
+  "online.rates.perBase": "每 1 {code}",
   "widget.stocks.label": "股票",
   "widgetsA.catalog.stocks.description": "股票和加密货币，附迷你走势图",
   "widgetsC.stocks.holding.amount": "持有 {amount}",

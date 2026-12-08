@@ -19,8 +19,9 @@ public sealed class OnlineFamilyTests
         var view = ViewState.Create("Online");
         view.Widgets.Add(WidgetInstance.Create(new Sdk.WidgetId("airQuality"), new Geometry.FracRect(0, 0, 0.2, 0.2)));
         view.Widgets.Add(WidgetInstance.Create(new Sdk.WidgetId("rainNextHour"), new Geometry.FracRect(0.3, 0, 0.2, 0.2)));
-        view.Widgets.Add(WidgetInstance.Create(new Sdk.WidgetId("exchangeRate"), new Geometry.FracRect(0.6, 0, 0.2, 0.2)));
-        view.Widgets.Add(WidgetInstance.Create(new Sdk.WidgetId("exchangeHistory"), new Geometry.FracRect(0.6, 0.5, 0.2, 0.2)));
+        var rate = WidgetInstance.Create(new Sdk.WidgetId("stock"), new Geometry.FracRect(0.6, 0, 0.2, 0.2));
+        ((StockConfig)rate.Config).Shows = StockShows.ExchangeRate;
+        view.Widgets.Add(rate);
 
         foreach (var w in view.Widgets)
         {
@@ -56,10 +57,10 @@ public sealed class OnlineFamilyTests
     public void S5100_the_configs_round_trip_and_clone()
     {
         var air = new AirQualityConfig { Latitude = 1, Longitude = 2, LocationName = "X", Scale = AirQualityScale.Us };
-        var rates = new ExchangeRateConfig { BaseCurrency = "CHF", QuoteCurrency = "USD" };
+        var rates = new StockConfig { Shows = StockShows.ExchangeRate, BaseCurrency = "CHF", QuoteCurrency = "USD" };
 
         var airCopy = (AirQualityConfig)air.Clone();
-        var ratesCopy = (ExchangeRateConfig)rates.Clone();
+        var ratesCopy = (StockConfig)rates.Clone();
         rates.QuoteCurrency = "GBP";
 
         Assert.Equal(AirQualityScale.Us, airCopy.Scale);

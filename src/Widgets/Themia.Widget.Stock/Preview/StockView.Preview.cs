@@ -1,20 +1,22 @@
 using Themia.App.Services.Web;
 using Themia.App.Shell.Gallery;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Samples;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// Debug renders only ([S-1917]): <c>quote</c> is the sample (<see cref="ShowSampleAsync"/>); <c>falling</c>
-/// the falling session; <c>stale</c> the sample through a failed refresh; <c>held</c> the sample with ten
-/// shares held, its holding's row counted in the box it is drawn at ([S-11603]).
+/// Debug renders only ([S-1917]): <c>sample</c> is the sample of the card's subject (<see cref="ShowSampleAsync"/>);
+/// <c>falling</c> the falling session (a stock); <c>stale</c> the sample through a failed refresh; <c>held</c> the stock's
+/// sample with ten shares held, its holding's item counted in the box it is drawn at ([S-11603]).
 /// </summary>
 internal sealed partial class StockView : IWidgetPreviewState
 {
     public IReadOnlyList<string> PreviewStates { get; } = ["sample", "falling", "stale", "held"];
 
     /// <inheritdoc />
-    public Themia.Core.Model.WidgetConfig? DrawnConfig { get; private set; }
+    public WidgetConfig? DrawnConfig { get; private set; }
 
     public Task ShowPreviewStateAsync(string state)
     {
@@ -24,19 +26,23 @@ internal sealed partial class StockView : IWidgetPreviewState
                 var quote = SampleConfig(rising: true);
                 _config.SharesOwned = 10;
                 DrawnConfig = _config;
-                _feed.Preview(quote, FetchStatus.Ok);
+                _quote.Preview(quote, FetchStatus.Ok);
                 break;
 
             case "sample":
                 return ShowSampleAsync();
 
             case "falling":
-                _feed.Preview(SampleConfig(rising: false), FetchStatus.Ok);
+                _quote.Preview(SampleConfig(rising: false), FetchStatus.Ok);
+                break;
+
+            case "stale" when _config.Shows == StockShows.ExchangeRate:
+                // [S-7042] The answer on screen, and the last refresh failed: the status's problem glyph.
+                HoldRates(SampleRates.Table().Stale(FetchStatus.Offline, null));
                 break;
 
             case "stale":
-                // [S-7042] The answer on screen, and the last refresh failed: the status's problem glyph.
-                _feed.Preview(SampleConfig(rising: true).Stale(FetchStatus.Offline, null), FetchStatus.Ok);
+                _quote.Preview(SampleConfig(rising: true).Stale(FetchStatus.Offline, null), FetchStatus.Ok);
                 break;
         }
 

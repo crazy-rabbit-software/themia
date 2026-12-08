@@ -139,7 +139,15 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "exchangeRate",
+            "kind": "stock",
+            "shows": "exchangeRate",
+            "style": "number",
+            "symbol": "",
+            "market": "Listed",
+            "displayName": "",
+            "range": "Day",
+            "showMarketState": false,
+            "showExtendedHours": false,
             "baseCurrency": "CHF",
             "quoteCurrency": "JPY"
           }
@@ -164,13 +172,17 @@
           "scale": 1,
           "config": {
             "kind": "stock",
+            "shows": "stock",
+            "style": "number",
             "symbol": "bitcoin",
             "market": "Crypto",
             "displayName": "Bitcoin",
             "range": "Month",
             "showMarketState": true,
             "showExtendedHours": true,
-            "sharesOwned": 0.25
+            "sharesOwned": 0.25,
+            "baseCurrency": "",
+            "quoteCurrency": ""
           }
         }
       ]

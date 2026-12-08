@@ -7,9 +7,8 @@ using Themia.Sdk;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-11160] What the stock atoms share: one instrument and its period. The price (<c>stock</c>) and its
-/// chart (<c>stockHistory</c>) each hold it; set to the same symbol, period and extended hours they ask
-/// the sync one quote ([S-2663]) and agree to the digit ([S-11171]): the change, its colour and the line
+/// [S-2663] What a stock widget holds: one instrument and its period. Widgets set to the same symbol, period and
+/// extended hours ask the sync one quote and agree to the digit ([S-11171]): the change, its colour and the graph
 /// are one baseline ([S-2775]).
 /// <para>
 /// One symbol per widget, as in the original: a desktop that wants three prices holds three widgets.

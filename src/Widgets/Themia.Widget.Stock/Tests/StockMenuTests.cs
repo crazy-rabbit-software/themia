@@ -36,6 +36,7 @@ public sealed class StockMenuTests
 
         Assert.Equal(
             [
+                StockStr.Stocks_Shows.Text(),
                 Str.Stocks_Tab_Symbols.Text(),
                 StockStr.WidgetsC_Stocks_Settings_Holding_Label.Text(),
                 string.Empty,
@@ -44,7 +45,7 @@ public sealed class StockMenuTests
                 StockStr.Stocks_MarketHours.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
-        Assert.Equal("MSFT", lines.Lines[0].Search!.Value);
+        Assert.Equal("MSFT", lines.Lines[1].Search!.Value);
     }
 
     [Fact]
@@ -69,7 +70,7 @@ public sealed class StockMenuTests
     public async Task S1307_the_typed_symbol_comes_first_then_the_hits_and_a_pick_sets_symbol_market_and_name()
     {
         var config = new StockConfig();
-        var search = Build(config, Microsoft).Lines[0].Search!;
+        var search = Build(config, Microsoft).Lines[1].Search!;
 
         var answer = await search.Find("msft", CancellationToken.None);
         Assert.Equal([Str.Stocks_Menu_UseTyped.Format(("symbol", "msft")), StockQuoteLines.Describe(Microsoft)], answer.Lines.Select(l => l.Text));
@@ -86,7 +87,7 @@ public sealed class StockMenuTests
         var config = new StockConfig();
         var lines = new WidgetMenuLines(() => _saves++);
         StockMenu.Lines(lines, config, (_, _) => throw new SymbolSearchFailedException(FetchStatus.TimedOut));
-        var search = lines.Lines[0].Search!;
+        var search = lines.Lines[1].Search!;
 
         // Why is the status line's (the answer's note), never a row among the answers.
         var typed = await search.Find("600519.SS", CancellationToken.None);
@@ -106,9 +107,9 @@ public sealed class StockMenuTests
         var lines = Build(config, Microsoft, new SymbolHit("MSF.DE", "Microsoft Corporation", QuoteMarket.Listed, AssetClass.Equity, "XETRA"));
 
         // Its line leads with the kind's glyph, as the place's, the currency's and the zone's lead with theirs.
-        Assert.Equal(Glyphs.Stocks, lines.Lines[0].Glyph);
+        Assert.Equal(Glyphs.Stocks, lines.Lines[1].Glyph);
 
-        var answer = await lines.Lines[0].Search!.Find("MSFT", CancellationToken.None);
+        var answer = await lines.Lines[1].Search!.Find("MSFT", CancellationToken.None);
         Assert.All(answer.Lines, l =>
         {
             Assert.Null(l.Glyph);
@@ -122,7 +123,7 @@ public sealed class StockMenuTests
     public async Task S1307_a_typed_symbol_is_a_listed_one_and_text_no_symbol_has_is_refused()
     {
         var config = new StockConfig();
-        var search = Build(config).Lines[0].Search!;
+        var search = Build(config).Lines[1].Search!;
 
         (await search.Find("BTC-USD", CancellationToken.None)).Lines[0].Action!();
         Assert.Equal("BTC-USD", config.Symbol);
