@@ -36,7 +36,7 @@ public sealed class EmailMenuTests
         var lines = Build(new EmailConfig());
 
         Assert.Equal(
-            [Str.Items_Parts.Text(), string.Empty, Str.Items_Gap.Text(), Str.Kit_Rows.Text(), Str.Kit_Density.Text(), string.Empty, Str.WidgetUi_AccountsLabel.Text(), EmailStr.Email_Folder_Label.Text()],
+            [Str.Items_Parts.Text(), string.Empty, Str.Items_Gap.Text(), Str.Kit_Rows.Text(), string.Empty, Str.WidgetUi_AccountsLabel.Text(), EmailStr.Email_Folder_Label.Text()],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.Equal(EmailFolders.Listable.Select(f => f.Label()), lines.Lines[^1].Children!.Select(c => c.Text));
 

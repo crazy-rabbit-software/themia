@@ -69,7 +69,7 @@ public sealed class NotificationsTests
         new NotificationsModule().MenuLines(menu, config);
 
         Assert.Equal(
-            [NotificationsStr.Notifications_ByApp.Text(), Str.Items_Parts.Text(), Str.Items_Gap.Text(), Str.Kit_Rows.Text(), Str.Kit_Density.Text()],
+            [NotificationsStr.Notifications_ByApp.Text(), Str.Items_Parts.Text(), Str.Items_Gap.Text(), Str.Kit_Rows.Text()],
             menu.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
         menu.Lines[0].Action!();
         Assert.True(config.ByApp);

@@ -118,6 +118,9 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
 
     bool IListDensity.OffersDensity => ItemDensities.IsRow(Style);
 
+    /// <summary>[S-3590] The style picker sets it (List, Compact list): no Density line.</summary>
+    bool IListDensity.HeldByStyle => true;
+
     IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.All;
 
     int IStyled.StyleValue
