@@ -9,18 +9,18 @@ namespace Themia.Widget.ScreenTime.Tests;
 /// <summary>[S-11515] The donut is a square ring as large as its card holds, the card round it in the family's inset.</summary>
 public sealed class ScreenTimeDonutTests
 {
-    private static WidgetDescriptor Kind => new ScreenTimeDonutModule().Descriptor;
+    private static WidgetDescriptor Kind => new ScreenTimeModule().Descriptor;
 
     private static SizeDip Box(double ring) => new(ring + (2 * FamilySpace.Inset), FamilySpace.ContentTop + ScreenTimeDonutLayout.DayLine(ScreenTimePeriod.Day) + ring + FamilySpace.Inset);
 
     [Fact]
     public void S11515_S2449_retired_a_new_card_rounds_the_natural_ring_the_least_the_least_ring_and_no_practical_max()
     {
-        var sizing = Kind.Sizing(new ScreenTimeDonutConfig());
+        var sizing = Kind.Sizing(new ScreenTimeConfig { Style = ScreenTimeStyle.Donut, Period = ScreenTimePeriod.Day });
         Assert.Equal(Box(ScreenTimeDonutLayout.NaturalRing), sizing.Natural);
         Assert.Equal(Box(ScreenTimeDonutLayout.LeastRing), sizing.Min);
         Assert.Equal(new SizeDip(SizeStretch.Ceiling, SizeStretch.Ceiling), sizing.Max); // relaxed, [S-12411]
-        Assert.Null(typeof(ScreenTimeDonutConfig).GetProperty("Size"));
+        Assert.Null(typeof(ScreenTimeConfig).GetProperty("Size"));
     }
 
     [Fact]

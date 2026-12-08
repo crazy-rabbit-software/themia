@@ -13,7 +13,7 @@ namespace Themia.App.Shell.Config;
 /// </summary>
 internal static class ScreenTimeDonutMenu
 {
-    public static void Lines(WidgetMenuLines menu, ScreenTimeDonutConfig config, IScreenTimeSource? source)
+    public static void Lines(WidgetMenuLines menu, ScreenTimeConfig config, IScreenTimeSource? source)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);

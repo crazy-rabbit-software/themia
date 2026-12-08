@@ -82,7 +82,6 @@ public static class AddTree
         new(AddFolderId.NetworkReading, null, AddFolderId.System, 0, 4),
         new(AddFolderId.NetworkFacts, Str.AddMenu_Family_NetworkFacts, AddFolderId.System, 0, 4),
         new(AddFolderId.PingFacts, Str.AddMenu_Family_PingFacts, AddFolderId.System, 0, 5),
-        new(AddFolderId.ScreenTime, Str.AddMenu_Family_ScreenTime, AddFolderId.System, 1, 0),
         new(AddFolderId.Devices, Str.AddMenu_Subject_Devices, AddFolderId.Browse, 0, 8),
         new(AddFolderId.BatteryFacts, Str.AddMenu_Family_BatteryFacts, AddFolderId.Devices, 0, 0),
         new(AddFolderId.DriveFacts, Str.AddMenu_Family_DriveFacts, AddFolderId.Devices, 2, 1),

@@ -5016,7 +5016,9 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   `ScreenTimeChart` (80), `ScreenTimeDonut` (81), `ScreenTimeApps` (82), each with its own config
   (`screenTimeChart`, `screenTimeDonut`, `screenTimeApps`) and add-menu entry in System › Screen time ([S-3511]). They read the
   one tracker ([S-450], [S-458]); none has a timer or polls. The reading `screenTime` joined them as a
-  fourth (2026-11-12, [S-11500]): the chart's figure became it.
+  fourth (2026-11-12, [S-11500]): the chart's figure became it. Since 2026-12-08 the four are one kind, `screenTime`,
+  whose styles are their faces (Total, Apps, Bars, Calendar, Donut; [S-17410], its module's `SPEC.md`); a placed chart,
+  donut or app list becomes it in its face ([S-17411]).
 - **[S-3321]** Each widget has its own `Period` (Day, Week = last 7 days, Month = last 30 days, rolling
   and ending today; an unknown value reads as Day). A day period has the day navigation of [S-454]
   in the header (the donut and the list, each its own pinned day); a window shows its name there.
@@ -5107,13 +5109,13 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
 ## Screen time, habits and the calendar as atoms (ATOMS-OFFICE)
 
 Owner's decision 2026-11-12 (Widget sizing (SIZE), [S-2438]): the last of the lists' and the office's
-kinds state their sizes and show what their config says at every size. Screen time is four atoms
-(`screenTime`, `screenTimeChart`, `screenTimeApps`, `screenTimeDonut`; [S-11500], [S-11505], [S-11510],
-[S-11515] in their modules' `SPEC.md`), the habit tracker one ([S-11530]..[S-11532]), the calendar one
+kinds state their sizes and show what their config says at every size. Screen time is one widget of five faces, its
+styles (`screenTime`: Total, Apps, Bars, Calendar, Donut; [S-11500], [S-11505], [S-11510], [S-11515], [S-17410] in its
+module's `SPEC.md`), the habit tracker one ([S-11530]..[S-11532]), the calendar one
 with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]; the kit's schedule states its
 rows for it, [S-11541]). Tests: each module's, `OfficeRecipesTests` (the groups).
 
-- **[S-11520]** **Screen time**, a ready-made group (`ReadyMadeGroups.ScreenTime`, home Screen time):
+- **[S-11520]** **Screen time**, a ready-made group (`ReadyMadeGroups.ScreenTime`, home System), three `screenTime` widgets in their faces:
   the reading (300 × 100, with its header) over the bars (300 × 116) over the apps for the week
   (`{ "period": "Week" }`, five rows, headerless, 300 × 164), one column, one panel: what the old
   Screen time card showed, tighter. Each box is the size its kind takes with that header.
@@ -7965,7 +7967,7 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
   [S-11903]), and the agenda's day heading (its event rows are their events, [S-3623], never their day, [S-11965]).
   A day redrawn under the pointer lets its hover go.
 - **[S-11924]** `weatherForecast` publishes and lights a day's row, column, cell or (curve) column marker
-  behind the line; `weekPlanner` its day heads; `screenTimeChart` the day its pointer or Left / Right is on
+  behind the line; `weekPlanner` its day heads; `screenTime`'s Bars and Calendar the day its pointer or Left / Right is on
   ([S-3307]) as it always lit it, and another widget's day the same way (its bar or ring whole, the others at
   0.6) when its period holds it (`ScreenTimeRules.DayIndex`); `habitTracker` the cells of its one heatmap for the
   list as marks of their day, under a daily cadence (`HabitPeriods.Day`, [S-11926]); a habit's dot and a cell of a
@@ -7981,10 +7983,10 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
   `weekPlanner`, which starts at it (`WeekPlannerRules.Start`): that day and the six after it, on either side
   of today, the tasks still under today when today is among them; a selection pages the planner and letting
   it go brings back today.
-- **[S-11928]** The screen-time readings with a day (`screenTime`, `screenTimeDonut`, `screenTimeApps`, their
+- **[S-11928]** The screen-time faces with a day (`screenTime` as Total, Donut or Apps, its
   period Day) show the selected day as far as their day arrows reach (`ScreenTimeRules.PinFor`): a day after
   today is today, a day before the history's oldest (89 days back) that oldest day; a selection let go is
-  today again. `screenTimeChart` draws windows that end today (a week, a month) and does not follow it.
+  today again. The chart (Bars, Calendar) draws windows that end today (a week, a month) and does not follow it.
 
 The event under the pointer (`HoveredEvent`, [S-3623]) beyond the calendars and the next meeting:
 
@@ -8114,13 +8116,13 @@ Topics:
 <!-- view-links:table (made from the descriptors; ViewLinksConformanceTests) -->
 | Topic | Lifetime | Published by | Followed by |
 |---|---|---|---|
-| `HoveredApp` | Hover | `desktopItem`, `mixer`, `screenTimeApps`, `screenTimeChart`, `screenTimeDonut`, `topProcesses` | `desktopItem`, `mixer`, `screenTime`, `screenTimeApps`, `screenTimeChart`, `screenTimeDonut`, `topProcesses` |
-| `SelectedApp` | Sticky | `screenTimeApps`, `screenTimeChart`, `screenTimeDonut` | `desktopItem`, `mixer`, `screenTime`, `screenTimeApps`, `screenTimeChart`, `screenTimeDonut`, `topProcesses` |
-| `SelectedDate` | Sticky | `calendar` | `calendar`, `screenTime`, `screenTimeApps`, `screenTimeDonut`, `weatherForecast`, `weekPlanner` |
+| `HoveredApp` | Hover | `desktopItem`, `mixer`, `screenTime`, `topProcesses` | `desktopItem`, `mixer`, `screenTime`, `topProcesses` |
+| `SelectedApp` | Sticky | `screenTime` | `desktopItem`, `mixer`, `screenTime`, `topProcesses` |
+| `SelectedDate` | Sticky | `calendar` | `calendar`, `screenTime`, `weatherForecast`, `weekPlanner` |
 | `VisibleRange` | Sticky | `calendar` | none |
 | `HoveredEvent` | Hover | `calendar`, `meeting`, `meetings`, `weekPlanner` | `calendar`, `meeting`, `meetings`, `weekPlanner` |
 | `HoveredInstant` | Hover | `cpuCores`, `exchangeHistory`, `stockHistory` | `cpu`, `cpuCores`, `disk`, `exchangeHistory`, `exchangeRate`, `gpu`, `memory`, `network`, `ping`, `stock`, `stockHistory` |
-| `HoveredDate` | Hover | `calendar`, `habitTracker`, `screenTimeChart`, `weatherForecast`, `weekPlanner` | `calendar`, `habitTracker`, `screenTimeChart`, `weatherForecast`, `weekPlanner` |
+| `HoveredDate` | Hover | `calendar`, `habitTracker`, `screenTime`, `weatherForecast`, `weekPlanner` | `calendar`, `habitTracker`, `screenTime`, `weatherForecast`, `weekPlanner` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
 | `HoveredDrive` | Hover | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |

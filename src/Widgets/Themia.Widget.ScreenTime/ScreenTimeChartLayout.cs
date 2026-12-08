@@ -6,6 +6,19 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Widgets;
 
 /// <summary>
+/// [S-3330] [S-3336] [S-17410] How the chart draws its days: the screen-time widget's Bars and Calendar styles
+/// (<see cref="ScreenTimeConfig.Chart"/>).
+/// </summary>
+public enum ScreenTimeChartStyle
+{
+    /// <summary>One bar per day, stacked by app.</summary>
+    Bars = 0,
+
+    /// <summary>A calendar of the window's days, shaded by use ([S-456]).</summary>
+    Calendar = 1,
+}
+
+/// <summary>
 /// [S-11505] [S-15772] The chart's sizes on the family's tokens, pure: its day line ([S-454]) and the drawing (the bars:
 /// the card's whole box, their words in the inset, [S-6754]; the calendar: its head row and its weeks of day cells, from
 /// the card's top-left edge), 200..520 wide, one height per style (and, for the calendar, per period: its weeks). The total

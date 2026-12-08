@@ -193,9 +193,13 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "screenTimeChart",
+            "kind": "screenTime",
+            "style": "calendar",
             "period": "Month",
-            "style": "calendar"
+            "rows": 5,
+            "lines": 1,
+            "showAverage": true,
+            "showPercent": false
           }
         },
         {
@@ -217,8 +221,13 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "screenTimeDonut",
-            "period": "Week"
+            "kind": "screenTime",
+            "style": "donut",
+            "period": "Week",
+            "rows": 5,
+            "lines": 1,
+            "showAverage": true,
+            "showPercent": false
           }
         },
         {
@@ -240,7 +249,8 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "screenTimeApps",
+            "kind": "screenTime",
+            "style": "apps",
             "period": "Month",
             "rows": 8,
             "lines": 2,

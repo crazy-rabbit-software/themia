@@ -45,7 +45,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     private readonly ConditionalWeakTable<FrameworkElement, object> _hooked = [];
 
     private IWidgetSurface? _surface;
-    private ScreenTimeAppsConfig _config = new();
+    private ScreenTimeConfig _config = new();
     private ScreenTimeData? _data;
     private IReadOnlyList<ScreenTimeSegment> _segments = [];
     private WidgetArea _area;
@@ -98,7 +98,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
-        _config = config as ScreenTimeAppsConfig ?? new ScreenTimeAppsConfig();
+        _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
         _attached = true;
         _wiring.Attach(_surface);
         _nav.Update(_config.Period);
@@ -107,7 +107,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
     public void ApplyConfig(WidgetConfig config)
     {
-        _config = config as ScreenTimeAppsConfig ?? new ScreenTimeAppsConfig();
+        _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
         if (_attached)
         {
             _nav.Update(_config.Period);
@@ -135,7 +135,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     {
         var line = _nav.Line.Visibility == Visibility.Visible;
         _binding.List.UnderLine = line;
-        var over = line ? ScreenTimeAppsModule.DayLine(_config.Period) : 0;
+        var over = line ? ScreenTimeModule.DayLine(_config.Period) : 0;
         _binding.Size(_area.IsMeasured ? _area with { Height = Math.Max(0, _area.Height - over) } : _area);
     }
 

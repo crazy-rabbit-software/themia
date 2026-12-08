@@ -1,6 +1,9 @@
 {
   "$englishOnly": [
-    "screenTime.desc"
+    "screenTime.desc",
+    "styles.screenTime.reading",
+    "styles.screenTime.apps",
+    "styles.screenTime.donut"
   ],
   "screenTime.desc": "Your screen time over a day, a week or a month, against your daily limit",
   "screenTime.label": "Screen time",
@@ -12,6 +15,9 @@
   "widgetsC.screenTime.apps.label": "Screen time apps",
   "widgetsC.screenTime.limitOverTip": "limit {limit} (over)",
   "widgetsC.screenTime.limitTip": "limit {limit}",
+  "styles.screenTime.reading": "Total",
+  "styles.screenTime.apps": "Apps",
+  "styles.screenTime.donut": "Donut",
   "styles.screenTimeChart.bars": "Bars",
   "styles.screenTimeChart.calendar": "Calendar",
   "widgetsC.screenTime.chart.desc": "Your screen time day by day, over a week or a month",

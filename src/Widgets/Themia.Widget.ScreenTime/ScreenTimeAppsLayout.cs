@@ -17,7 +17,7 @@ public static class ScreenTimeAppsLayout
     /// holds at their optimal, <see cref="RowsIn"/>; the config's Rows, its natural, before it is measured), its lines (two
     /// only with figures for the second), the icon by the lines.
     /// </summary>
-    public static ScreenTimeAppsPlan Apps(ScreenTimeAppsConfig config, int held = 0)
+    public static ScreenTimeAppsPlan Apps(ScreenTimeConfig config, int held = 0)
     {
         ArgumentNullException.ThrowIfNull(config);
         var shown = config.RowsShown;

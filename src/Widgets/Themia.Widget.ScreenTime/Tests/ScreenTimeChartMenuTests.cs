@@ -14,7 +14,7 @@ public sealed class ScreenTimeChartMenuTests
 {
     private int _saves;
 
-    private WidgetMenuLines Build(ScreenTimeChartConfig config)
+    private WidgetMenuLines Build(ScreenTimeConfig config)
     {
         var lines = new WidgetMenuLines(() => _saves++);
         ScreenTimeChartMenu.Lines(lines, config, null);
@@ -26,7 +26,7 @@ public sealed class ScreenTimeChartMenuTests
     [Fact]
     public void S3335_the_first_level_is_appearance_the_period_and_the_shared_lines()
     {
-        var lines = Build(new ScreenTimeChartConfig());
+        var lines = Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars });
 
         Assert.Equal(Str.Screentime_Cfg_Period.Text(), lines.Lines[0].Text);
         Assert.True(Line(lines.Lines, Str.WidgetsC_ScreenTime_NotRecording.Text()).Note);
@@ -36,7 +36,7 @@ public sealed class ScreenTimeChartMenuTests
     [Fact]
     public void S3335_a_day_is_not_offered_and_reads_as_the_week()
     {
-        var period = Line(Build(new ScreenTimeChartConfig { Period = ScreenTimePeriod.Day }).Lines, Str.Screentime_Cfg_Period.Text());
+        var period = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars, Period = ScreenTimePeriod.Day }).Lines, Str.Screentime_Cfg_Period.Text());
 
         Assert.Equal(
             [ScreenTimeRules.PeriodLabel(ScreenTimePeriod.Week), ScreenTimeRules.PeriodLabel(ScreenTimePeriod.Month)],
@@ -45,25 +45,25 @@ public sealed class ScreenTimeChartMenuTests
     }
 
     [Fact]
-    public void S3336_bars_or_the_calendar_is_the_style_and_no_line_of_its_own()
+    public void S3336_S17410_bars_or_the_calendar_is_the_style_and_no_line_of_its_own()
     {
-        var config = new ScreenTimeChartConfig();
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Bars };
 
-        Assert.Equal(["bars", "calendar"], WidgetStyles.For(config.Kind).Select(s => s.Name));
+        Assert.Equal(["reading", "apps", "bars", "calendar", "donut"], WidgetStyles.For(config.Kind).Select(s => s.Name));
         Assert.DoesNotContain(Build(config).Lines, l => l.Children?.Any(c => c.Text == ScreenTimeStr.Styles_ScreenTimeChart_Calendar.Text()) == true);
 
-        Assert.True(WidgetStyles.Set(config, (int)ScreenTimeChartStyle.Calendar));
-        Assert.Equal(ScreenTimeChartStyle.Calendar, ((ScreenTimeChartConfig)config.Clone()).Style);
+        Assert.True(WidgetStyles.Set(config, (int)ScreenTimeStyle.Calendar));
+        Assert.Equal((ScreenTimeStyle.Calendar, ScreenTimeChartStyle.Calendar), (((ScreenTimeConfig)config.Clone()).Style, config.Chart));
     }
 
     [Fact]
-    public void S3336_it_is_stored_as_its_name_and_an_unknown_one_is_repaired_to_bars()
+    public void S3336_S17410_it_is_stored_as_its_name_and_an_unknown_one_is_repaired_to_the_total()
     {
-        var config = new ScreenTimeChartConfig { Style = ScreenTimeChartStyle.Calendar };
-        Assert.Contains("\"style\": \"calendar\"", System.Text.Json.JsonSerializer.Serialize(config, ScreenTimeJsonContext.Default.ScreenTimeChartConfig));
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Calendar };
+        Assert.Contains("\"style\": \"calendar\"", System.Text.Json.JsonSerializer.Serialize(config, ScreenTimeJsonContext.Default.ScreenTimeConfig));
 
-        var read = System.Text.Json.JsonSerializer.Deserialize("{\"style\": \"heat\"}", ScreenTimeJsonContext.Default.ScreenTimeChartConfig)!;
+        var read = System.Text.Json.JsonSerializer.Deserialize("{\"style\": \"heat\"}", ScreenTimeJsonContext.Default.ScreenTimeConfig)!;
         Assert.NotNull(WidgetStyles.Repair(read));
-        Assert.Equal(ScreenTimeChartStyle.Bars, read.Style);
+        Assert.Equal(ScreenTimeStyle.Reading, read.Style);
     }
 }

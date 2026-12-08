@@ -40,7 +40,7 @@ public sealed class ScreenTimeDonutMenuTests
         public void SetPreferences(ScreenTimePreferences preferences) => Preferences = preferences;
     }
 
-    private WidgetMenuLines Build(ScreenTimeDonutConfig config, IScreenTimeSource? source)
+    private WidgetMenuLines Build(ScreenTimeConfig config, IScreenTimeSource? source)
     {
         var lines = new WidgetMenuLines(() => _saves++);
         ScreenTimeDonutMenu.Lines(lines, config, source);
@@ -52,7 +52,7 @@ public sealed class ScreenTimeDonutMenuTests
     [Fact]
     public void S3345_the_first_level_is_appearance_the_period_then_the_shared_lines()
     {
-        var lines = Build(new ScreenTimeDonutConfig(), new Tracker(new ScreenTimePreferences()));
+        var lines = Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Donut, Period = ScreenTimePeriod.Day }, new Tracker(new ScreenTimePreferences()));
 
         Assert.Equal(
             [Str.Screentime_Cfg_Period.Text(), "|", Str.WidgetsC_ScreenTime_Settings_Limits.Text(), Str.Screentime_Cfg_Hidden.Text(), "|", Str.WidgetsC_ScreenTime_Settings_Privacy.Text()],
@@ -63,7 +63,7 @@ public sealed class ScreenTimeDonutMenuTests
     [Fact]
     public void S3345_the_donut_limits_the_day_never_an_app_and_off_reads_as_off()
     {
-        var limits = Line(Build(new ScreenTimeDonutConfig(), new Tracker(new ScreenTimePreferences())).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
+        var limits = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Donut, Period = ScreenTimePeriod.Day }, new Tracker(new ScreenTimePreferences())).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
 
         Assert.Equal(Str.Toggle_Off.Text(), Line(limits, Str.WidgetsC_ScreenTime_DailyLimit.Text()).Value);
         Assert.DoesNotContain(limits, l => l.Text == Str.WidgetsC_ScreenTime_Settings_LimitApp.Text());
@@ -73,7 +73,7 @@ public sealed class ScreenTimeDonutMenuTests
     public void S3345_the_daily_limit_is_typed_in_quarter_hours_and_stored_in_seconds()
     {
         var tracker = new Tracker(ScreenTimePreferences.From(null, 4 * 3600, null));
-        var limits = Line(Build(new ScreenTimeDonutConfig(), tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
+        var limits = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Donut, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
 
         _asked = Typed.Ask(Line(limits, Str.WidgetsC_ScreenTime_DailyLimit.Text()));
         var ask = Assert.IsType<WidgetTextAsk>(_asked);

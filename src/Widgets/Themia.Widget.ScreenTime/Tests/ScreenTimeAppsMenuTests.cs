@@ -49,7 +49,7 @@ public sealed class ScreenTimeAppsMenuTests
         }
     }
 
-    private WidgetMenuLines Build(ScreenTimeAppsConfig config, IScreenTimeSource? source)
+    private WidgetMenuLines Build(ScreenTimeConfig config, IScreenTimeSource? source)
     {
         var lines = new WidgetMenuLines(() => _saves++);
         ScreenTimeAppsMenu.Lines(lines, config, source);
@@ -61,7 +61,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S3356_the_first_level_is_appearance_the_list_its_figures_then_the_shared_lines()
     {
-        var lines = Build(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week }, new Tracker(new ScreenTimePreferences()));
+        var lines = Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week }, new Tracker(new ScreenTimePreferences()));
 
         Assert.Equal(
             [
@@ -83,7 +83,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S3356_a_day_has_no_average_and_no_tracker_says_so()
     {
-        var lines = Build(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day }, null);
+        var lines = Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, null);
 
         Assert.DoesNotContain(lines.Lines, l => l.Text == ScreenTimeStr.Screentime_Metric_Average.Text());
         Assert.DoesNotContain(lines.Lines, l => l.Text == Str.WidgetsC_ScreenTime_Settings_Limits.Text());
@@ -93,7 +93,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S3356_the_period_sets_once_and_the_current_one_saves_nothing()
     {
-        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day };
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day };
         var period = Line(Build(config, null).Lines, Str.Screentime_Cfg_Period.Text());
 
         Line(period.Children!, Str.Screentime_Cfg_PeriodDay.Text()).Action!();
@@ -107,7 +107,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S11510_rows_are_offered_and_lines_are_offered_only_with_figures_for_a_second()
     {
-        var config = new ScreenTimeAppsConfig();
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day };
         var rows = Line(Build(config, null).Lines, Str.Kit_Rows.Text());
         Assert.Equal("5 rows", rows.Value);
 
@@ -120,7 +120,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S3356_the_figures_switch_and_save_once()
     {
-        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week, ShowAverage = true, ShowPercent = false };
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, ShowAverage = true, ShowPercent = false };
         var lines = Build(config, null).Lines;
 
         Line(lines, ScreenTimeStr.Screentime_Metric_Average.Text()).Action!();
@@ -135,7 +135,7 @@ public sealed class ScreenTimeAppsMenuTests
     public void S3356_the_list_limits_each_app_never_the_day()
     {
         var tracker = new Tracker(ScreenTimePreferences.From(null, 0, [new("edge", 5400)]));
-        var limits = Line(Build(new ScreenTimeAppsConfig(), tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
+        var limits = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
 
         Assert.DoesNotContain(limits, l => l.Text == Str.WidgetsC_ScreenTime_DailyLimit.Text());
         var edge = Line(limits, "Microsoft Edge");
@@ -147,7 +147,7 @@ public sealed class ScreenTimeAppsMenuTests
     public void S3356_an_app_limit_is_changed_and_removed_through_the_tracker()
     {
         var tracker = new Tracker(ScreenTimePreferences.From(null, 0, [new("edge", 3600)]));
-        var config = new ScreenTimeAppsConfig();
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day };
         var edge = Line(Line(Build(config, tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!, "Microsoft Edge").Children!;
 
         _asked = Typed.Ask(Line(edge, Str.WidgetsC_ScreenTime_DailyLimit.Text()));
@@ -166,7 +166,7 @@ public sealed class ScreenTimeAppsMenuTests
     public async Task S3356_limit_an_app_offers_the_known_apps_without_a_limit_and_adds_an_hour()
     {
         var tracker = new Tracker(ScreenTimePreferences.From(null, 0, [new("edge", 3600)]));
-        var limits = Line(Build(new ScreenTimeAppsConfig(), tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
+        var limits = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
         var search = Line(limits, Str.WidgetsC_ScreenTime_Settings_LimitApp.Text()).Search!;
 
         var all = await search.Find(string.Empty, CancellationToken.None);
@@ -183,7 +183,7 @@ public sealed class ScreenTimeAppsMenuTests
     public void S3356_a_hidden_app_is_shown_again_through_the_tracker()
     {
         var tracker = new Tracker(ScreenTimePreferences.From(["spotify", "zz-gone"], 0, null));
-        var hidden = Line(Build(new ScreenTimeAppsConfig(), tracker).Lines, Str.Screentime_Cfg_Hidden.Text()).Children!;
+        var hidden = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.Screentime_Cfg_Hidden.Text()).Children!;
 
         Assert.Contains(hidden, l => l.Text == AppNames.Prettify("zz-gone"));
         Line(Line(hidden, "Spotify").Children!, Str.WidgetsC_ScreenTime_Settings_ShowAgain.Text()).Action!();
@@ -194,7 +194,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S3356_without_hidden_apps_the_submenu_says_how_to_hide_one()
     {
-        var hidden = Line(Build(new ScreenTimeAppsConfig(), new Tracker(new ScreenTimePreferences())).Lines, Str.Screentime_Cfg_Hidden.Text()).Children!;
+        var hidden = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, new Tracker(new ScreenTimePreferences())).Lines, Str.Screentime_Cfg_Hidden.Text()).Children!;
 
         Assert.True(hidden[0].Note);
         Assert.Equal(Str.WidgetsC_ScreenTime_Settings_NoHidden.Text(), hidden[0].Text);
