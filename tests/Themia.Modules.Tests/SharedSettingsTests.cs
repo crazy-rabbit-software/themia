@@ -216,11 +216,15 @@ public sealed class SharedSettingsTests
             var marked = menu.StyleLines.Concat(menu.Lines).Select(l => l.Shares).OfType<string>().ToHashSet(StringComparer.Ordinal);
             foreach (var setting in SharedSettings.All.Where(s => s.Holds(config)))
             {
-                if (!marked.Contains(setting.Key) && !conditional.Contains((kind, setting.Key)) && !TrendGraph(module, setting))
+                // [S-3590] A density the style picker sets (List, Compact list) has no line of its own to mark.
+                if (!marked.Contains(setting.Key) && !SharedSettings.HeldByStyle(setting, config) && !conditional.Contains((kind, setting.Key)) && !TrendGraph(module, setting))
                 {
                     missing.Add($"{kind}: {setting}");
                 }
             }
+
+            // [S-3590] One setting, one place: a density the style holds is never also a marked line.
+            Assert.All(SharedSettings.All.Where(s => SharedSettings.HeldByStyle(s, config)), s => Assert.DoesNotContain(s.Key, marked));
 
             // A mark names a setting the config holds: never a line of something else.
             Assert.All(marked, key => Assert.True(SharedSettings.Find(key) is { } s && s.Holds(config), $"{kind} marks a line '{key}' its config does not hold"));

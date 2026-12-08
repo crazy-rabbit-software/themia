@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.App.Widgets;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Modules.Tests.Modules;
 using Themia.Sdk;
@@ -34,6 +35,28 @@ public sealed class SharedRowLinesTests
         var menu = new WidgetMenuLines(save);
         ModuleRegistry.Widgets.Single(m => m.Descriptor.Id == kind).MenuLines(menu, config);
         return menu;
+    }
+
+    [Fact]
+    public void S3590_S17330_a_density_the_style_holds_has_one_line_alone_and_on_the_page_of_several_one_density_line()
+    {
+        // Mail's List and Compact list are its density: its own page has the style picker and no Density line.
+        var email = new WidgetId("email");
+        var contacts = new WidgetId("contacts");
+        Assert.DoesNotContain(Build(email, WidgetConfig.CreateDefault(email), () => { })!.Lines, l => l.Shares == SharedSettings.ListDensity.Key);
+
+        // Two kinds apart have no style picker: the page of several sets the density with the one Density line.
+        var spread = new List<WidgetConfig>();
+        var lines = SharedRowLines.Of(SharedSettings.ListDensity, false, [(email, WidgetConfig.CreateDefault(email)), (contacts, WidgetConfig.CreateDefault(contacts))], Build, spread.Add);
+        var line = Assert.IsType<Themia.Core.Settings.SettingsChoice>(Assert.Single(lines));
+        Assert.Equal(SharedSettings.ListDensity.Key, line.Shares);
+        line.Options.Single(o => o.Text == Str.Kit_DensityCompact.Text()).Pick();
+        Assert.Equal(Themia.Sdk.Items.ItemStyle.ColumnList, Assert.IsType<EmailConfig>(spread[^1]).Style);
+
+        // With a kit list among them its own Density line stands, as for every shared setting.
+        var rss = new WidgetId("rss");
+        var mixed = SharedRowLines.Of(SharedSettings.ListDensity, true, [(email, WidgetConfig.CreateDefault(email)), (rss, WidgetConfig.CreateDefault(rss))], Build, _ => { });
+        Assert.Equal(SharedSettings.ListDensity.Key, Assert.Single(mixed).Shares);
     }
 
     [Fact]

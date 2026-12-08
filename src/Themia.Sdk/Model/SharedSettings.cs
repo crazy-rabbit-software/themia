@@ -277,6 +277,13 @@ public static class SharedSettings
     ];
 
     /// <summary>The shared setting named <paramref name="key"/>, or null.</summary>
+    /// <summary>
+    /// [S-3590] [S-17330] Whether <paramref name="config"/>'s style picker is <paramref name="setting"/>'s one line (an item list's
+    /// List and Compact list are its density): no line of its own is marked for it, the style sets it.
+    /// </summary>
+    public static bool HeldByStyle(SharedSetting setting, WidgetConfig config)
+        => setting == ListDensity && config is Themia.Sdk.Items.IListDensity { OffersDensity: true, HeldByStyle: true };
+
     public static SharedSetting? Find(string? key) => All.FirstOrDefault(s => string.Equals(s.Key, key, StringComparison.Ordinal));
 
     /// <summary>[S-11751] How <paramref name="setting"/> reads over <paramref name="configs"/>: how many hold it, and whether any two differ.</summary>
