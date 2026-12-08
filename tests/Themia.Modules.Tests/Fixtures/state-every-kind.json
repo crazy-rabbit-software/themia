@@ -185,7 +185,8 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "network"
+            "kind": "network",
+            "style": "number"
           }
         },
         {

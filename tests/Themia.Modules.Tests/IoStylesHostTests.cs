@@ -13,14 +13,14 @@ namespace Themia.Modules.Tests;
 public sealed class IoStylesHostTests
 {
     [Theory]
-    [InlineData("disk", "number,bars")]
-    [InlineData("ping", "number,signal")]
+    [InlineData("disk", "number,graphBehind,graphBelow,bars")]
+    [InlineData("ping", "number,graphBehind,graphBelow,signal")]
     [InlineData("drive", "bar,ring")]
     public void S6270_S6274_each_kind_offers_its_styles_in_menu_order(string kindId, string names)
     {
         var kind = new WidgetId(kindId);
         Assert.Equal(names, string.Join(",", WidgetStyles.For(kind).Select(s => s.Name)));
-        Assert.False(WidgetStyles.Offers(new WidgetId("network")));
+        Assert.True(WidgetStyles.Offers(new WidgetId("network")));
     }
 
     [Fact]

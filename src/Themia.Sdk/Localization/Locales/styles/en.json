@@ -1,3 +1,11 @@
 {
-  "styles.label": "Style"
+  "$englishOnly": [
+    "styles.reading.value",
+    "styles.reading.graphBehind",
+    "styles.reading.graphBelow"
+  ],
+  "styles.label": "Style",
+  "styles.reading.value": "Value",
+  "styles.reading.graphBehind": "Graph behind",
+  "styles.reading.graphBelow": "Graph below"
 }

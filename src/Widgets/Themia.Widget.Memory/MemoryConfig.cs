@@ -20,6 +20,12 @@ public enum MemoryStyle
 
     /// <summary>[S-6314] The reading inside a half-circle gauge.</summary>
     Gauge = 2,
+
+    /// <summary>[S-17603] The item with the reading's history faint behind it, edge to edge.</summary>
+    GraphBehind = 3,
+
+    /// <summary>[S-17603] The item with the reading's history under it, to the card's foot.</summary>
+    GraphBelow = 4,
 }
 
 /// <summary>[S-1130] Physical memory in use: the reading alone. Its history is the Memory history atom's.</summary>
@@ -30,7 +36,9 @@ public sealed class MemoryConfig : ReadingConfig, IStyled, IReadsSystem
 
     private static readonly StyleOption[] MemoryStyles =
     [
-        StyleOption.Of(MemoryStyle.Number, MemoryStr.Styles_Memory_Number.Local(), 0xE8EF),
+        StyleOption.Of(MemoryStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
+        StyleOption.Of(MemoryStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
+        StyleOption.Of(MemoryStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
         StyleOption.Of(MemoryStyle.Bar, MemoryStr.Styles_Memory_Bar.Local(), 0xE7A5),
         StyleOption.Of(MemoryStyle.Gauge, MemoryStr.Styles_Memory_Gauge.Local(), 0xEC4A),
     ];

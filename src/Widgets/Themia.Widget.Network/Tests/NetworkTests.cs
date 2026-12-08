@@ -9,13 +9,13 @@ using Xunit;
 
 namespace Themia.Widget.Network.Tests;
 
-/// <summary>[S-1191] The network reading: download over upload, two items of one list, no style.</summary>
+/// <summary>[S-1191] The network reading: download over upload, two items of one list.</summary>
 public sealed class NetworkTests
 {
     private static readonly ReadoutText Worst = ReadoutRules.Split(Formatting.Rate(1023 * 1024));
 
     [Fact]
-    public void S1191_download_and_upload_are_two_items_two_items_tall_and_no_style()
+    public void S1191_download_and_upload_are_two_items_two_items_tall()
     {
         var kind = ModuleCatalog.Of(new WidgetId("network"));
         var sizing = kind.SizingOf();
@@ -25,7 +25,7 @@ public sealed class NetworkTests
         Assert.Equal(MeterSizing.Item(Worst, items: 2).Min.Width, sizing.Min.Width);
         Assert.True(sizing.Min.Width >= 12 + 36 + 8 + 12 + Themia.Sdk.Items.ItemLayout.ValueWidth(Worst) + 12);
         Assert.Equal(SizeStretch.Ceiling, sizing.Max.Width); // relaxed, [S-12411]
-        Assert.False(WidgetStyles.Offers(new WidgetId("network")));
+        Assert.Equal(["number", "graphBehind", "graphBelow"], WidgetStyles.For(new WidgetId("network")).Select(s => s.Name));
         Assert.Equal(SystemInterests.Chart(SystemSource.Network).Series, SystemInterests.For(new NetworkConfig(), @"C:\").Series);
     }
 

@@ -18,6 +18,12 @@ public enum GpuStyle
 
     /// <summary>[S-6314] The load inside a half-circle gauge.</summary>
     Gauge = 1,
+
+    /// <summary>[S-17603] The item with the reading's history faint behind it, edge to edge.</summary>
+    GraphBehind = 2,
+
+    /// <summary>[S-17603] The item with the reading's history under it, to the card's foot.</summary>
+    GraphBelow = 3,
 }
 
 /// <summary>
@@ -37,7 +43,9 @@ public sealed class GpuConfig : ReadingConfig, IStyled, IReadsSystem, IGpuAdapte
 
     private static readonly StyleOption[] GpuStyles =
     [
-        StyleOption.Of(GpuStyle.Number, GpuStr.Styles_Gpu_Number.Local(), 0xE8EF),
+        StyleOption.Of(GpuStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
+        StyleOption.Of(GpuStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
+        StyleOption.Of(GpuStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
         StyleOption.Of(GpuStyle.Gauge, GpuStr.Styles_Gpu_Gauge.Local(), 0xEC4A),
     ];
 

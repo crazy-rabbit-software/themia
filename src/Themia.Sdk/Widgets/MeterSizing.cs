@@ -73,9 +73,9 @@ public static class MeterSizing
     /// </summary>
     public static WidgetSizing Reading(MeterLook look, ReadoutText worst, int rows = 1)
     {
-        if (look == MeterLook.Item)
+        if (IsItem(look))
         {
-            return Item(worst);
+            return Item(worst, look: look);
         }
 
         // [S-17100] A reading scales as one with its drawing (a dial, the battery, the bars): its height follows its width;
@@ -148,8 +148,26 @@ public static class MeterSizing
     /// value block <paramref name="worst"/> (<see cref="ItemLayout.ValueWidth"/>, <see cref="ItemLayout.Face"/>), relaxed across: more width is room between the
     /// texts and the value.
     /// </summary>
-    public static WidgetSizing Item(ReadoutText worst, int items = 1)
-        => ItemLayout.Face(ItemShape.Device with { Even = false }, ItemLayout.WidestLine(["000.0 GB of 000 GB"]), ItemLayout.ValueWidth(worst with { Lead = false }), items);
+    /// <remarks>
+    /// [S-17603] With its graph (<paramref name="look"/> <see cref="MeterLook.GraphBehind"/> or <see cref="MeterLook.GraphUnder"/>):
+    /// behind, the same sizing; under, the items and a plot under them (<see cref="ItemGraphs.Sizing"/>).
+    /// </remarks>
+    public static WidgetSizing Item(ReadoutText worst, int items = 1, MeterLook look = MeterLook.Item)
+    {
+        var face = ItemLayout.Face(ItemShape.Device with { Even = false }, ItemLayout.WidestLine(["000.0 GB of 000 GB"]), ItemLayout.ValueWidth(worst with { Lead = false }), items);
+        return GraphAt(look) is { } at ? ItemGraphs.Sizing(face, at) : face;
+    }
+
+    /// <summary>[S-17603] Whether <paramref name="look"/> draws the reading as the item base's item (with a graph or without).</summary>
+    public static bool IsItem(MeterLook look) => look is MeterLook.Item or MeterLook.GraphBehind or MeterLook.GraphUnder;
+
+    /// <summary>[S-17603] Where <paramref name="look"/>'s graph stands; null for a look without one.</summary>
+    public static ItemGraphAt? GraphAt(MeterLook look) => look switch
+    {
+        MeterLook.GraphBehind => ItemGraphAt.Behind,
+        MeterLook.GraphUnder => ItemGraphAt.Under,
+        _ => null,
+    };
 
     /// <summary>
     /// [S-12801] Whether a reading in <paramref name="look"/> leads with a glyph: its kind's (what it measures, so a bare

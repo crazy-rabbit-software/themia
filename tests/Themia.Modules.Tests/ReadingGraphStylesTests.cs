@@ -1,0 +1,62 @@
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Items;
+using Xunit;
+
+namespace Themia.Modules.Tests;
+
+/// <summary>
+/// [S-17603] The readings' three item styles (owner, 2026-12-08: "i want a graph there as well. one design should be the graph
+/// behind the widget and one design should be the graph underneath."; WR-18: "a widget should not change its layout with its
+/// size"): Value, Graph behind and Graph below draw the same item rows, of the same size, at the card's top; behind them the
+/// card is the item's own, under them a plot of 30 to 180 takes what the card has past the rows.
+/// </summary>
+public sealed class ReadingGraphStylesTests
+{
+    public static TheoryData<string, int> Kinds() => new() { { "cpu", 1 }, { "gpu", 1 }, { "memory", 1 }, { "disk", 1 }, { "ping", 1 }, { "network", 2 } };
+
+    private static (WidgetConfig Config, WidgetSizing Sizing) Styled(WidgetDescriptor kind, string name)
+    {
+        var config = kind.CreateDefault();
+        var styled = (IStyled)config;
+        styled.StyleValue = styled.Styles.Single(s => s.Name == name).Value;
+        return (config, kind.Sizing(config));
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S17603_a_readings_three_styles_draw_the_same_items_at_every_size(string id, int items)
+    {
+        var kind = ModuleCatalog.Of(new WidgetId(id));
+        var styles = ((IStyled)kind.CreateDefault()).Styles;
+        Assert.Equal(["number", "graphBehind", "graphBelow"], styles.Take(3).Select(s => s.Name));
+        Assert.Equal(0, ((IStyled)kind.CreateDefault()).StyleValue);
+        Assert.Equal(["Value", "Graph behind", "Graph below"], styles.Take(3).Select(s => s.Label.Text()));
+
+        var (_, value) = Styled(kind, "number");
+        var (_, behind) = Styled(kind, "graphBehind");
+        var (_, below) = Styled(kind, "graphBelow");
+        var rows = items * 60.0;
+
+        // The item face: rows of 60, as tall as they are; behind them the same card.
+        Assert.Equal((rows, rows), (value.Min.Height, value.Natural.Height));
+        Assert.Equal((value.Min, value.Natural), (behind.Min, behind.Natural));
+
+        // Under them a plot of 30, 60 (a new card), the widths the item's.
+        Assert.Equal((value.Min.Width, value.Natural.Width), (below.Min.Width, below.Natural.Width));
+        Assert.Equal((rows + 30, rows + 60), (below.Min.Height, below.Natural.Height));
+
+        // At its least, its natural and its most the rows stand at the card's top at their one size, and the plot (behind:
+        // each row's own box; under: the room past them) is all that follows the card.
+        foreach (var height in new[] { below.Min.Height, below.Natural.Height, rows + ItemGraphs.UnderMost })
+        {
+            Assert.Equal((rows, height - rows), ItemGraphs.Plot(ItemGraphAt.Under, 0, items, 60, height));
+        }
+
+        for (var i = 0; i < items; i++)
+        {
+            Assert.Equal((i * 60.0, 60.0), ItemGraphs.Plot(ItemGraphAt.Behind, i, items, 60, rows));
+        }
+    }
+}

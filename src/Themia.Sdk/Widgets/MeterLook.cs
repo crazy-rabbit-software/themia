@@ -38,6 +38,18 @@ public enum MeterLook
     /// two such items.
     /// </summary>
     Item = 10,
+
+    /// <summary>
+    /// [S-17603] The item (<see cref="Item"/>) with the reading's history behind it (owner, 2026-12-08: "one design should be
+    /// the graph behind the widget"): the same card and item, the plot faint behind it edge to edge.
+    /// </summary>
+    GraphBehind = 11,
+
+    /// <summary>
+    /// [S-17603] The item (<see cref="Item"/>) with the reading's history under it ("and one design should be the graph
+    /// underneath"): the item row on top as it is, the plot under it to the card's foot and edges.
+    /// </summary>
+    GraphUnder = 12,
 }
 
 /// <summary>[S-11000] Which of a subject's atoms a meter face is: its reading or its items (a history is its metric's graph, [S-14713]).</summary>

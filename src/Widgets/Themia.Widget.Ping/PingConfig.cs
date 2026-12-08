@@ -17,6 +17,12 @@ public enum PingStyle
 
     /// <summary>[S-6273] The latency over signal bars by it (<see cref="PingSignal"/>).</summary>
     Signal = 1,
+
+    /// <summary>[S-17603] The item with the reading's history faint behind it, edge to edge.</summary>
+    GraphBehind = 2,
+
+    /// <summary>[S-17603] The item with the reading's history under it, to the card's foot.</summary>
+    GraphBelow = 3,
 }
 
 /// <summary>Round-trip time to a host: the reading alone. Its history is the Ping history atom's, its statistics the Ping facts'.</summary>
@@ -27,7 +33,9 @@ public sealed class PingConfig : ReadingConfig, IStyled, IReadsSystem, IPingHost
 
     private static readonly StyleOption[] PingStyles =
     [
-        StyleOption.Of(PingStyle.Number, PingStr.Styles_Ping_Number.Local(), 0xE8EF),
+        StyleOption.Of(PingStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
+        StyleOption.Of(PingStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
+        StyleOption.Of(PingStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
         StyleOption.Of(PingStyle.Signal, PingStr.Styles_Io_Signal.Local(), 0xE870),
     ];
 

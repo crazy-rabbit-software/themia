@@ -27,7 +27,13 @@ internal sealed class CpuMeter : MeterPart
     public override MeterLook Look(WidgetConfig config) => Look((config as CpuConfig)?.Style ?? CpuStyle.Number);
 
     /// <summary>[S-6311] The drawing a style is.</summary>
-    internal static MeterLook Look(CpuStyle style) => style == CpuStyle.Gauge ? MeterLook.Gauge : MeterLook.Item;
+    internal static MeterLook Look(CpuStyle style) => style switch
+    {
+        CpuStyle.Gauge => MeterLook.Gauge,
+        CpuStyle.GraphBehind => MeterLook.GraphBehind,
+        CpuStyle.GraphBelow => MeterLook.GraphUnder,
+        _ => MeterLook.Item,
+    };
 
     private IFeedWatch<CpuFigures>? _figures;
 
