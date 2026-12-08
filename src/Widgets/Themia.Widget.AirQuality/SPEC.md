@@ -39,15 +39,20 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   (alder, birch, olive) 1, 10, 100; grass and mugwort 1, 10, 50; ragweed 1, 5, 20; the worst type first
   (`AirQualityRules.Pollen`, drawn by the air facts, [S-11135]).
 - **[S-5107]** *(Retired by [S-11130]: no readings and no ladder in the index.)*
-- **[S-11130]** **What it shows**, the same at every size in its range: in the **Number** style the
-  index as the Readout on the family's 28 ("25" and " EAQI", [S-2449]), its band the Caption under it
-  (ending in its ellipsis where the card is narrow); in the **Gauge** style [S-6170]. A reading kept
-  through a failed refresh stays and the status's problem glyph says so ([S-7042], [S-12481]); with none, or an
-  answer without this index, the Status row at the top says why ([S-6734]).
-- **[S-11131]** **Sizes** (`AirLayout.Sizing`): the number one height (76),
-  160..320 wide, a new one 200 (the widest index "500 US AQI" fits 160); the gauge one size, its 160
-  ring and the band's line in the inset (184 × 121). In a group the block stands against a side a mate
-  joins ([S-12483]).
+- **[S-11130]** **What it shows**, the same at every size in its range: in the **Number** style one item of the item base
+  ([S-16957], `ItemFace`, `AirLayout.Item`; owner, 2026-12-08, of the single readings: "Same anatomy as the device widgets:
+  icon, name + detail line, big value right, bar under icon where there is a share. Fixed sizes, no giant icons"): the leaf,
+  "Air quality", the band in words as its line ("Fair", cut with its ellipsis where the card is narrow), the index with its
+  scale as the reading at its end ("25" " EAQI") and the index's place on its scale (`AirQualityRules.ScalePosition`) as
+  its bar in the band's role (the accent, Caution or Critical; never green, the words carry it too). The bar stands under
+  the row for now, its place one constant (`AirLayout.BarAt`). In the **Gauge** style [S-6170]. A reading kept through a
+  failed refresh stays and the status's problem glyph says so ([S-7042], [S-12481]); with none, or an answer without this
+  index, the face stays in its style: "--", the empty track (the gauge's empty ring) and why as its line
+  ([S-12813]; the gauge said it with the Number's readout before).
+- **[S-11131]** **Sizes** (`AirLayout.Sizing`): the number one item tall (the item base's one face, `ItemLayout.Face`: 80
+  with its bar under the row), from the least that holds the leaf, the band's start and "500 US AQI" to a relaxed most;
+  extra width is room between the texts and the index; it no longer scales as one. The gauge one size, its 160 ring and the
+  band's line in the inset (184 × 121). In a group the block stands against a side a mate joins ([S-12483]).
 - **[S-5108]** Its options are all on the properties menu ([S-3719]); it has no settings page:
   Appearance ([S-3723]), then behind a divider each Location (the weather family's search, [S-3722])
   and Index (Auto / European / US, the current one with the dot), whose submenu ends with the source
@@ -59,7 +64,8 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   to the index's place on six equal bands (`AirQualityRules.ScalePosition`: the value placed linearly
   inside its band, the open last band as wide as the one before) in the accent, Caution or Critical by
   the band; the index on 28 standing on the ring's foot, the band's words (Caption) centred under the
-  ring. The ring and its band are centred unless the widget is aligned elsewhere ([S-6582]).
+  ring. The ring and its band are centred unless the widget is aligned elsewhere ([S-6582]; the alignment is the gauge's
+  alone, `AlignApplies`).
 
 Needs a live pass: the widget against the real service (a place in and outside Europe for the index),
 offline with a restored shelf.

@@ -11,7 +11,7 @@ namespace Themia.Core.Model;
 [JsonConverter(typeof(StyleJsonConverter<AirQualityStyle>))]
 public enum AirQualityStyle
 {
-    /// <summary>[S-5107] The index and its band as a number, on the ladder.</summary>
+    /// <summary>[S-5107] [S-11130] The index as one item: the band its line, the index at its end, its share of the scale the bar.</summary>
     Number = 0,
 
     /// <summary>[S-6170] The index on an arc of its six bands.</summary>
@@ -47,8 +47,11 @@ public sealed class AirQualityConfig : WeatherConfig, IStyled, IContentAligned, 
     ];
 
 
-    /// <summary>[S-6581] Its one block aligns; where it sits when nothing was chosen.</summary>
-    ContentAlign IContentAligned.DefaultAlign => Style == AirQualityStyle.Gauge ? ContentAlign.Center : ContentAlign.Left;
+    /// <summary>[S-6581] The gauge's block aligns; the Number style is an item, its parts where the item base puts them.</summary>
+    bool IContentAligned.AlignApplies => Style == AirQualityStyle.Gauge;
+
+    /// <summary>[S-6581] Where the gauge sits when nothing was chosen.</summary>
+    ContentAlign IContentAligned.DefaultAlign => ContentAlign.Center;
 
     /// <summary>[S-6169] The widget's look.</summary>
     public AirQualityStyle Style { get; set; } = AirQualityStyle.Number;
