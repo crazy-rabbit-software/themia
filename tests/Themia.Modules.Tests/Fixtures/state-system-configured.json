@@ -280,7 +280,8 @@
             "kind": "topProcesses",
             "sortBy": "Memory",
             "rows": 10,
-            "groupByName": false
+            "groupByName": false,
+            "density": "Regular"
           }
         },
         {

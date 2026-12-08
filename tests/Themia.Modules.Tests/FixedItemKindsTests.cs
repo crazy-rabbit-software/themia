@@ -32,7 +32,7 @@ public sealed class FixedItemKindsTests
 
     private static KitPlan Rss(double cardHeight, int lines = 1)
     {
-        var config = new RssConfig { Lines = lines, ShowSource = lines >= 2 };
+        var config = new RssConfig { Density = lines >= 2 ? Themia.Sdk.Items.ItemDensity.Regular : Themia.Sdk.Items.ItemDensity.Compact, ShowSource = lines >= 2 };
         return KitPlanner.Plan(new WidgetArea(300, cardHeight - FamilySpace.Inset), RssSpec.Spec, ((IKitConfig)config).Choices);
     }
 
@@ -55,7 +55,7 @@ public sealed class FixedItemKindsTests
         foreach (var card in new[] { 90.0, 100, 110, 120, 170 })
         {
             Assert.Equal(30, Rss(card).RowHeight, 9);
-            Assert.Equal(40, Rss(card, 2).RowHeight, 9);
+            Assert.Equal(60, Rss(card, 2).RowHeight, 9);
         }
     }
 
@@ -90,15 +90,15 @@ public sealed class FixedItemKindsTests
         foreach (var (screen, scale) in Displays)
         {
             var grid = SizeFit.Grid(screen, scale);
-            foreach (var lines in new[] { 1, 2 })
+            foreach (var density in new[] { Themia.Sdk.Items.ItemDensity.Compact, Themia.Sdk.Items.ItemDensity.Regular })
             {
-                var config = new TasksConfig { Lines = lines, ListId = Themia.Core.Tasks.TaskRules.TodayListId };
+                var config = new TasksConfig { Density = density, ListId = Themia.Core.Tasks.TaskRules.TodayListId };
                 foreach (var card in Heights(config, screen, scale))
                 {
                     // KitChecks.Plan: the rows over the add row, from the card's top edge (the view less the card's inset).
-                    var reach = ItemSize.RowsAbove(card - FamilySpace.Inset, config.RowsShown.Lines, grid);
+                    var reach = ItemSize.RowsAboveOf(card - FamilySpace.Inset, config.RowsShown.RowNatural, grid);
                     var why = $"{card:0.##} on {screen.Width}x{screen.Height} at {scale}";
-                    Assert.Equal(grid.Whole(FamilyShape.RowHeight(config.RowsShown.Lines)), reach.Pitch, 6);
+                    Assert.Equal(grid.Whole(config.RowsShown.RowNatural), reach.Pitch, 6);
                     Assert.Equal(grid.Whole(FamilyShape.Row1), reach.Foot, 6);
                     Assert.Equal(card, reach.Room + reach.Foot, 6);
                 }

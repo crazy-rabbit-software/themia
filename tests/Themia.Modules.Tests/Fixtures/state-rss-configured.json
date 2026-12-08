@@ -26,7 +26,7 @@
           "config": {
             "kind": "rss",
             "rows": 5,
-            "lines": 2,
+            "density": "Regular",
             "feeds": [
               {
                 "url": "https://news.example/rss"
@@ -65,7 +65,7 @@
           "config": {
             "kind": "rss",
             "rows": 5,
-            "lines": 2,
+            "density": "Regular",
             "feeds": [
               {
                 "url": "https://only.example/atom.xml"
@@ -98,7 +98,7 @@
           "config": {
             "kind": "rss",
             "rows": 5,
-            "lines": 2,
+            "density": "Regular",
             "feeds": [
               {
                 "url": "not a url"
@@ -134,7 +134,7 @@
           "config": {
             "kind": "rss",
             "rows": 5,
-            "lines": 2,
+            "density": "Regular",
             "feeds": [],
             "maxItems": 20,
             "showSource": true,

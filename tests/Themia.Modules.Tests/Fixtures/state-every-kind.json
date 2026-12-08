@@ -269,7 +269,7 @@
           "config": {
             "kind": "tasks",
             "rows": 6,
-            "lines": 2,
+            "density": "Regular",
             "source": "Account",
             "accountId": "",
             "listId": "",
@@ -277,7 +277,6 @@
             "localListId": "",
             "showCompleted": false,
             "showDueDate": true,
-            "style": "list",
             "newOnTop": false,
             "dueFilter": "Any",
             "importantOnly": false,
@@ -434,7 +433,8 @@
             "searchBox": false,
             "showPath": false,
             "columnTitles": true,
-            "showDate": true
+            "showDate": true,
+            "density": "Compact"
           }
         },
         {
@@ -642,7 +642,7 @@
           "config": {
             "kind": "rss",
             "rows": 5,
-            "lines": 2,
+            "density": "Regular",
             "feeds": [],
             "maxItems": 20,
             "showSource": true,
@@ -701,7 +701,7 @@
           "config": {
             "kind": "clipboard",
             "rows": 5,
-            "lines": 1,
+            "density": "Compact",
             "capacity": 50,
             "showTimestamp": true
           }
@@ -1219,7 +1219,8 @@
             "kind": "topProcesses",
             "sortBy": "Cpu",
             "rows": 5,
-            "groupByName": true
+            "groupByName": true,
+            "density": "Regular"
           }
         },
         {
@@ -1789,7 +1790,7 @@
           "config": {
             "kind": "recentFiles",
             "rows": 6,
-            "lines": 2
+            "density": "Regular"
           }
         },
         {
