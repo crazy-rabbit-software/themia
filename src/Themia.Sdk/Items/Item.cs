@@ -92,7 +92,8 @@ public enum ItemEndKind
 /// <param name="Role">A text's colour.</param>
 /// <param name="Second">A second value after the first in the secondary role (a day's low after its high); empty for none.</param>
 /// <param name="Glyph">An action's glyph; null for none.</param>
-public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", ColourRole Role = ColourRole.TextSecondary, string Second = "", string? Glyph = null)
+/// <param name="Enabled">[S-16948] Whether an action can be pressed now (the Recycle Bin's Empty with nothing to empty: drawn, off).</param>
+public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", ColourRole Role = ColourRole.TextSecondary, string Second = "", string? Glyph = null, bool Enabled = true)
 {
     /// <summary>A reading split into its figure and unit.</summary>
     public static ItemEnd Reading(string value, string unit) => new(ItemEndKind.Reading, value, unit, ColourRole.TextPrimary);
@@ -107,8 +108,8 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     /// <summary>A text in <paramref name="role"/>.</summary>
     public static ItemEnd Text(string text, ColourRole role = ColourRole.TextSecondary, string second = "") => new(ItemEndKind.Text, text, Role: role, Second: second);
 
-    /// <summary>A button of <paramref name="label"/>.</summary>
-    public static ItemEnd Action(string label, string? glyph = null) => new(ItemEndKind.Action, label, Glyph: glyph);
+    /// <summary>A button of <paramref name="label"/>; drawn off where it cannot act now (<paramref name="enabled"/> false).</summary>
+    public static ItemEnd Action(string label, string? glyph = null, bool enabled = true) => new(ItemEndKind.Action, label, Glyph: glyph, Enabled: enabled);
 }
 
 /// <summary>
@@ -154,6 +155,7 @@ public sealed record ItemBar(double To, double From = 0, ColourRole Role = Colou
 /// <param name="Tooltip">Everything it says, in words.</param>
 /// <param name="Strong">The title in the strong weight (today, unread).</param>
 /// <param name="Muted">The title in the secondary role (read mail, a device that is not there).</param>
+/// <param name="SubtitleRole">[S-16940] The subtitle's colour: secondary, or a reading's role where the line is its change (a price falling, Critical).</param>
 public sealed record Item(
     string Id,
     string Title,
@@ -164,7 +166,8 @@ public sealed record Item(
     string Note = "",
     string Tooltip = "",
     bool Strong = false,
-    bool Muted = false)
+    bool Muted = false,
+    ColourRole SubtitleRole = ColourRole.TextSecondary)
 {
     /// <summary>[S-16946] Whether the item has <paramref name="part"/> to draw.</summary>
     public bool Has(ItemPart part) => part switch
