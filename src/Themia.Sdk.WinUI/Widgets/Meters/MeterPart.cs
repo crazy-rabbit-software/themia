@@ -228,7 +228,7 @@ public abstract class MeterPart
     /// </summary>
     public virtual string Detail(MeterReading reading) => string.Empty;
 
-    /// <summary>[S-17190] Whether the reading is a share of something (a load, memory in use): its item has the bar under its glyph.</summary>
+    /// <summary>[S-17190] Whether the reading is a share of something (a load, memory in use): its item has the bar at its side.</summary>
     public virtual bool Shares => false;
 
     /// <summary>
@@ -242,7 +242,7 @@ public abstract class MeterPart
     /// <summary>
     /// [S-17190] One reading's item: <paramref name="glyph"/> leads in the secondary role (Caution or Critical under pressure, as
     /// the reading's glyph took), <paramref name="primary"/> split into its figure and unit at the end, <paramref name="share"/>
-    /// the bar under the glyph (null: none).
+    /// the bar at the item's side (null: none).
     /// </summary>
     protected static Item ReadingItem(string id, string title, string glyph, string primary, string detail, double? share, ColourRole role)
     {

@@ -23,7 +23,7 @@ public sealed class NetworkTests
         Assert.Equal(sizing.Min.Height, sizing.Natural.Height);
         Assert.True(sizing.KeepsHeight);
         Assert.Equal(MeterSizing.Item(Worst, items: 2).Min.Width, sizing.Min.Width);
-        Assert.True(sizing.Min.Width >= 12 + 36 + 8 + 12 + MeterSizing.ReadingWidth(Worst) + 12);
+        Assert.True(sizing.Min.Width >= 12 + 36 + 8 + 12 + Themia.Sdk.Items.ItemLayout.ValueWidth(Worst) + 12);
         Assert.Equal(SizeStretch.Ceiling, sizing.Max.Width); // relaxed, [S-12411]
         Assert.False(WidgetStyles.Offers(new WidgetId("network")));
         Assert.Equal(SystemInterests.Chart(SystemSource.Network).Series, SystemInterests.For(new NetworkConfig(), @"C:\").Series);

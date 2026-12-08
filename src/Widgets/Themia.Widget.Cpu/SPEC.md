@@ -16,7 +16,7 @@ what the hub reads is the module host's `MeterHostTests` (`S6310_`).
 - **[S-1140]** CPU: percent of all cores (`GetSystemTimes` delta, shared per tick [S-643]); its Number style is the
   device item ([S-17190], owner 2026-12-08, pick "A: device item"): the processor glyph, "CPU" over its speed now and its
   temperature where Windows reports one ("3.41 GHz · 52 °C", `CpuMeter.Detail` over the hub's processor figures, which
-  this style alone asks for), the load at 28 at the end and its bar under the glyph; one item tall (60), 237 wide at least,
+  this style alone asks for), the load at the end, its number over its unit ([S-17600]), and its bar at the item's side ([S-17180]); one item tall (60), 237 wide at least,
   a new one 300 (`MeterSizing.Item`). Tests `CpuTests.S1140_`.
 - **[S-6311]** CPU styles, `CpuConfig.Style` (`CpuStyle`): **Number** (the reading alone) and **Gauge**
   ([S-6302], [S-11003]: the dial as large as the box takes, 136..320 wide). The old Graph, All cores,

@@ -145,11 +145,11 @@ public static class MeterSizing
     /// [S-17190] A reading as the item base's item (<see cref="MeterLook.Item"/>; owner, 2026-12-08: "Fixed sizes, no giant
     /// icons"): <paramref name="items"/> List items of the device item's one size (60) from the card's top edge, the card as
     /// tall as they are (<c>KeepsHeight</c>), never narrower than its glyph, the start of its name and detail and its widest
-    /// value <paramref name="worst"/> at 28 (<see cref="ItemLayout.Face"/>), relaxed across: more width is room between the
+    /// value block <paramref name="worst"/> (<see cref="ItemLayout.ValueWidth"/>, <see cref="ItemLayout.Face"/>), relaxed across: more width is room between the
     /// texts and the value.
     /// </summary>
     public static WidgetSizing Item(ReadoutText worst, int items = 1)
-        => ItemLayout.Face(ItemShape.Device with { Even = false }, ItemLayout.WidestLine(["000.0 GB of 000 GB"]), ReadingWidth(worst with { Lead = false }), items);
+        => ItemLayout.Face(ItemShape.Device with { Even = false }, ItemLayout.WidestLine(["000.0 GB of 000 GB"]), ItemLayout.ValueWidth(worst with { Lead = false }), items);
 
     /// <summary>
     /// [S-12801] Whether a reading in <paramref name="look"/> leads with a glyph: its kind's (what it measures, so a bare

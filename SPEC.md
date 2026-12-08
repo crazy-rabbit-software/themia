@@ -8457,13 +8457,13 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   the owner's sample "Memory / 16.6 of 32 GB", so [S-12801] does not hold here), one detail under it from what the kind
   reads already (`MeterPart.Detail`: memory "17 GB of 32 GB", CPU its speed and temperature "3.41 GHz · 52 °C" from the
   processor's figures, read only while this style is drawn, GPU its adapter's name, Disk "Read 13 MB/s · Write 3.1 MB/s",
-  Ping its host), its value with its unit at 28 at the end, and where the reading is a share (CPU, GPU, memory:
-  `MeterPart.Shares`) its bar under the glyph as wide as it ([S-17180]) in the reading's role; a rate or a latency has no
+  Ping its host), its value at the end, its number over its unit ([S-17600]), and where the reading is a share (CPU, GPU,
+  memory: `MeterPart.Shares`) its bar standing at the item's side ([S-17180]) in the reading's role; a rate or a latency has no
   bar. No reading yet or none: "--", the empty track where it has a bar, and why in the detail's place (WR-10). The
   **network** draws two items of one list, Download over Upload, each led by its arrow, its detail what it has moved since
   Themia started ("6.9 GB received", "638 MB sent"; of the chosen adapter where there is one), their ends one width. The
   face has the item's fixed sizes and never scales: one item tall (the network two, 120, `KeepsHeight`), from its least
-  (its glyph, the start of its texts and its widest value at 28 in the insets, at least 220: `MeterSizing.Item`, over
+  (its glyph, the start of its texts and its widest value block in the insets, at least 220: `MeterSizing.Item`, over
   `ItemLayout.Face`) to no practical most, a new one 300; more width is room between the texts and the value. The card lights
   as the one item and a click opens what the kind opens ([S-15745]); a moment pointed at on a chart of its subject stands
   in the first item's value, its time in the detail's place ([S-11912]). Tests `SystemAtomsTests.S17190_`, the kinds'
@@ -15470,28 +15470,36 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-16947]** **The lead** (`ItemLeadSlot`): a glyph in its role, a drive's own picture ([S-16631]), a person's monogram
   (their initials on the subtle fill, round, [S-586]) or a picture only its widget draws (an app's icon); 36 in a List item,
   16 in a compact row and a table, 32 in a column and a card.
-- **[S-16948]** **The end** (`ItemEnd`): a reading (its figure and unit, at 28 in a List item), a text in its role with an
+- **[S-16948]** **The end** (`ItemEnd`): a reading (its figure and unit; in a List item its number over its unit, [S-17600]), a text in its role with an
   optional second value (a day's low after its high), or an action's button (the accent's, "Join"): the button acts, never in
   edit mode or a render, and a click elsewhere on the item opens it.
 - **[S-16949]** **The bar** (`ItemBar`): the share from..to of its track in its role (a drive's load, a battery, a day's
   range); an item with a bar and nothing read keeps its empty track (WR-10). Where it stands is the kind's ([S-17180]).
-- **[S-17180]** **The bar under the lead** (owner, 2026-12-08, of the device widgets: "put the progress bar from the right
-  side underneath the icon though"; asked where the bar should go, his pick "A: under icon only": "Short bar, as wide as the
-  icon, directly beneath it. Name, details and the big percentage stay untouched."): the bar slot stands under the row
-  (`ItemBarAt.Under`) or under the item's lead (`ItemBarAt.Lead`, `ItemShape.BarAt`), one place a kind states. Under the
-  lead the bar is the family's 4 track, 4 under the lead, exactly as wide as the lead's box (36 in a List item, 16 in a
-  Column list row, 32 in a grid's card), filled from its start; in a List item and a Column list row the lead and its bar
-  stand together centred down the item (the lead alone where the item has none, WR-10; the bar alone in the lead's width
-  where the lead is left out) and the title, subtitle and end stand centred down it as before, so the item keeps its height
-  (a List item the inset, its 36 line and the inset: 60, the lead and its bar's 44 in it; a Column list row its family row)
-  and a lead is the same size with a bar and without; the texts and the end take the whole width up to the inset. In a
-  grid's card the bar stands under the lead in the card's column of parts (the 4 and the track added to the card, as a bar
-  under the parts was). A row list's bar already stands in its column and a table's is its column: both keep theirs
-  wherever the kind puts it. The device widgets stand it under the lead (`DeviceItems.Shape`: Drive, the drive lists, USB
-  sticks, network drives, Bluetooth, Device batteries, Battery); the meetings'
-  running meeting and the forecast's ranges keep theirs under the row (a range from..to reads along a row). Before
-  (2026-11-23 to 2026-12-08) the devices' bar stood at the item's far end as a vertical track ("it should be all the way on
-  the right side as a vertical bar and not horizontal anymore"). Tests `ItemBaseTests.S17180_`.
+- **[S-17180]** **The bar at the item's side** (owner, 2026-12-08, of the item base: "all items, but i want the bar on the
+  right side actually vertically."): the bar slot stands under the row (`ItemBarAt.Under`) or up at the item's right side
+  (`ItemBarAt.Side`, `ItemShape.BarAt`, `ItemShape.AtSide`), one place a kind states. At the side it is the family's 4 track
+  standing up, filled from its foot in its role, as tall as the item's content band (36 in a List item, `ItemLayout.ValueBand`;
+  the Body line's 20 in a Column list row), centred down the item in the end inset right of the value (4 from the value, 4
+  from the item's edge: `ItemLayout.EndPlace`, [S-17600]); it adds no height and takes no width from the texts. The lead
+  stands alone, centred down the item. A grid's card has no side for it: it draws the bar as its track under its parts (the 4
+  and the track added to the card, `ItemLayout.CellBar`). A row list's bar already stands in its column and a table's is its
+  column: both keep theirs wherever the kind puts it. The device widgets stand it at the side (`DeviceItems.Shape`: Drive,
+  the drive lists, USB sticks, network drives, Bluetooth, Device batteries, Battery), and so do the readings, air quality and
+  the moon; the meetings' running meeting and the forecast's ranges keep theirs under the row (a range from..to reads along a
+  row). Before: 2026-11-23 to 2026-12-08 at the item's far end as a vertical track, then that day under the lead ("put the
+  progress bar from the right side underneath the icon though"). Tests `ItemBaseTests.S17180_`.
+- **[S-17600]** **The value block, right-aligned at one x** (owner, 2026-12-08, WR-21: "the base of the disk widget should try
+  to display the value of the metric on the same position all the time so that they nicely right align. for this you have
+  to move the unit to somewhere else."; asked where the unit goes: "Number right-aligned at the edge. Under it, small: the
+  unit (MB/s, ms, USD)."): a List item's reading at its end is its number (`ItemLayout.ValueType`, the Title step set solid,
+  20 on 20, primary, tabular figures) right-aligned, and directly under it its unit (`ItemLayout.UnitType`, Caption,
+  secondary) right-aligned: the two the 36 band, centred down the item; a reading with no unit (a Turkish "%55") its number
+  alone, centred. The unit never stands after the number. The block's right edge stands one inset (12) from the item's right
+  edge in every item, with a side bar or without, so the numbers of items stacked in a column right-align to the pixel and an
+  item without a bar has its inset at the right as at the left (`ItemLayout.EndPlace`). A kind's least width counts the
+  wider of the number and the unit (`ItemLayout.ValueWidth`). A Column list row keeps its end in Body on its one line (number
+  and unit together: no room for a line under it), a grid's card and a row list's column their Body end, and a table its
+  end column as it is. Tests `ItemBaseTests.S17600_`.
 - **[S-17181]** **A device list's columns are one width** (owner, 2026-11-23: "the columns in the device view should also
   all get the same width"; `ItemShape.Even`, the devices'): in a Table every column but the lead's 16 takes one share of the
   row (`ItemTable.Columns(even)`), the last running to the row's end; in a List and a Column list every item's end (its
@@ -15557,19 +15565,19 @@ widget's individuality, WR-16 retired; this shared design is the device family's
 - **[S-16631]** **The item** (owner, 2026-11-23: "the subtext like x free of y space should be directly under the name of
   the drive, the name should be left aligned. from left to right: icon, then title and subtitle, then right aligned
   percentage, under all of them the progress bar."): in the card's inset the device's icon (36: a drive's own picture, else
-  its kind's glyph at 28 in its role) with its bar 4 under it as wide as it, the two centred down the item ([S-17180]; the
-  bar was under the row, then from later that day at the item's far end, "all the way on the right side as a vertical bar",
-  until 2026-12-08: "put the progress bar from the right side underneath the icon though"), 8, its name (Body, primary,
+  its kind's glyph at 28 in its role) centred down the item, 8, its name (Body, primary,
   left-aligned, cut with its ellipsis) with its details right under it (Caption, secondary: "419 GB free of 931 GB",
-  "Headphones · Connected"), 12, its percentage at 28 right-aligned at the inset. The one-device face ([S-16637]) is the same row.
+  "Headphones · Connected"), 12, its percentage right-aligned at the inset, its number over its unit ([S-17600]), and its bar
+  standing up at the item's right side in the end inset ([S-17180]; the bar was under the row, then at the item's far end,
+  then under the icon, until 2026-12-08: "i want the bar on the right side actually vertically"). The one-device face ([S-16637]) is the same row.
   A network drive not connected (or connecting) keeps its bar, empty, under its "why" line (owner, 2026-11-23: "the
   network drives should show the progress bar even if they are not connected. otherwise they have empty looking space.");
   it has no percentage. Tests `ItemBaseTests.S16631_`.
 - **[S-16632]** The shared mappings (`DeviceItems`): a drive (its root, its name as This PC names it, the used share, the
   space line or why, the bar in the load's role, Caution from 70 %, Critical from 90 %, [S-4653]); a peripheral's glyph by
   its kind; a battery's bar Critical at or below its low, never Caution for being full. Tests `ItemBaseTests.S16632_`.
-- **[S-16633]** **One size, the last cut** (WR-4, WR-6): an item is 60 (the inset, 36, the inset; its bar under its lead in
-  that room, [S-17180]), at every size of its card. A list lays them down (each the card's whole width from its top edge,
+- **[S-16633]** **One size, the last cut** (WR-4, WR-6): an item is 60 (the inset, 36, the inset; its bar at its side in
+  that band, [S-17180]), at every size of its card. A list lays them down (each the card's whole width from its top edge,
   touching, WR-1..WR-3, as many as the card reaches, the last cut by its foot), or across where the card holds one item's
   height but two items' width (each 240 wide from the left edge, the last cut by the right edge) (`ItemLayout.Lay`).
   Items past the card are scrolled to ([S-16955]). Tests `ItemBaseTests.S16633_`.

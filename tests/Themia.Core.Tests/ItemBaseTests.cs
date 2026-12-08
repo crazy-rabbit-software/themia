@@ -294,31 +294,30 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S17180_a_devices_bar_stands_under_its_lead_and_the_item_keeps_its_height()
+    public void S17180_a_devices_bar_stands_at_its_side_and_the_item_keeps_its_height()
     {
-        // Owner, 2026-12-08: "put the progress bar from the right side underneath the icon though"; his pick "A: under icon
-        // only": "Short bar, as wide as the icon, directly beneath it. Name, details and the big percentage stay untouched."
+        // Owner, 2026-12-08: "all items, but i want the bar on the right side actually vertically."
         var device = DeviceItems.Shape([]);
         Assert.Equal(ItemShape.Device, device);
-        Assert.Equal((true, false, ItemBarAt.Lead), (device.UnderLead, device.Under, device.BarAt));
+        Assert.Equal((true, false, ItemBarAt.Side), (device.AtSide, device.Under, device.BarAt));
 
-        // The lead, 4 and the track (44) stand in the 60 of the inset, the 36 line and the inset: no height added, the same
-        // item as one without a bar; a compact row its family row (the 16 lead and its bar, 24, in it).
+        // The bar stands in the end inset, as tall as the 36 band: no height added, the same item as one without a bar; a
+        // compact row its family row.
         Assert.Equal(12 + 36 + 12, ItemLayout.ListNatural(device));
-        Assert.True(36 + ItemLayout.LeadBar <= ItemLayout.ListNatural(device) - (2 * 8));
+        Assert.Equal(36, ItemLayout.ValueBand);
         Assert.Equal(ItemLayout.ListNatural(DeviceItems.Shape([ItemPart.Bar])), ItemLayout.ListNatural(device));
         Assert.Equal((240.0, 60.0), ItemLayout.Size(ItemStyle.List, device, ItemCells.Base, Grid));
         Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, device, ItemCells.Base, Grid).Height);
-        Assert.True(16 + ItemLayout.LeadBar <= ItemLayout.CompactNatural(DeviceItems.Shape([ItemPart.Subtitle])));
+        Assert.Equal(ItemLayout.CompactNatural(DeviceItems.Shape([ItemPart.Bar])), ItemLayout.CompactNatural(device));
 
-        // A card's bar stands under its lead: the card's parts and the 4 and the track, as a bar under them.
+        // A card has no side: its bar is its track under the parts, wherever the kind puts it.
         Assert.Equal(ItemLayout.CellNatural(BarUnder), ItemLayout.CellNatural(device));
-        Assert.Equal(ItemLayout.CellNatural(DeviceItems.Shape([ItemPart.Bar])) + ItemLayout.LeadBar, ItemLayout.CellNatural(device));
+        Assert.Equal(ItemLayout.CellNatural(DeviceItems.Shape([ItemPart.Bar])) + ItemLayout.CellBar, ItemLayout.CellNatural(device));
 
         // A row list's bar stands in its column wherever the kind puts it.
         Assert.Equal(ItemLayout.ColumnNatural(BarUnder), ItemLayout.ColumnNatural(device));
 
-        // The list and the face are rows of 60; the face gives the texts the room a bar at the side took.
+        // The list and the face are rows of 60; the bar takes no width from the texts (it stands in the end inset).
         Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, Lay(ItemStyle.List, 5, 300, 200, shape: device).Boxes.Select(b => b.Y));
         var face = ItemLayout.Face(device, 400, ItemLayout.ReadingWidth);
         Assert.Equal((60.0, 60.0), (face.Min.Height, face.Max.Height));
@@ -326,8 +325,37 @@ public sealed class ItemBaseTests
         Assert.Equal(60, DeviceItems.Sizing(new DeviceList()).Min.Height);
 
         // A bar left out leaves the same row; the meetings and the forecast keep theirs under.
-        Assert.False(DeviceItems.Shape([ItemPart.Bar]).UnderLead);
+        Assert.False(DeviceItems.Shape([ItemPart.Bar]).AtSide);
         Assert.Equal(ItemBarAt.Under, ItemShape.Of([ItemPart.Title, ItemPart.End, ItemPart.Bar], [], action: true).BarAt);
+    }
+
+    [Theory]
+    [InlineData(300)]
+    [InlineData(437)]
+    public void S17600_every_items_value_stands_at_one_x_with_a_bar_or_without(double width)
+    {
+        // Owner, 2026-12-08 (WR-21): "the base of the disk widget should try to display the value of the metric on the same
+        // position all the time so that they nicely right align. for this you have to move the unit to somewhere else."
+        var bar = ItemLayout.EndPlace(width, bar: true);
+        var none = ItemLayout.EndPlace(width, bar: false);
+        Assert.Equal(bar.ValueRight, none.ValueRight);
+        Assert.Equal(width - 12, bar.ValueRight);
+        Assert.Null(none.BarLeft);
+
+        // The bar stands in the end inset, 4 wide, 4 from the value and 4 from the item's edge: no item without a bar stands a
+        // wider inset at its right than its left (12).
+        Assert.Equal((width - 8, 4.0), (bar.BarLeft!.Value, bar.BarWidth));
+        Assert.Equal(width - (bar.BarLeft.Value + bar.BarWidth), bar.BarLeft.Value - bar.ValueRight);
+
+        // A unit stands under its number, not after it: a long unit widens the block, never moves the number's right edge.
+        var shortUnit = ItemLayout.ValueWidth(new ReadoutText("31", "%"));
+        var longUnit = ItemLayout.ValueWidth(new ReadoutText("31", "MB/s"));
+        Assert.True(longUnit >= shortUnit);
+        Assert.Equal(ItemLayout.ValueWidth(new ReadoutText("1023", "%")), ItemLayout.ValueWidth(new ReadoutText("1023", string.Empty)));
+
+        // The number over its unit is the 36 band, the lead's line.
+        Assert.Equal(36, ItemLayout.ValueType.LineHeight + ItemLayout.UnitType.LineHeight);
+        Assert.True(ItemLayout.ValueType.FontSize < 28, "the number a little smaller than the 28 it was");
     }
 
     [Fact]

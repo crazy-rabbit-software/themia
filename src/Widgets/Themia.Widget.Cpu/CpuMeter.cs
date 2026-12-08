@@ -31,7 +31,7 @@ internal sealed class CpuMeter : MeterPart
 
     private IFeedWatch<CpuFigures>? _figures;
 
-    /// <summary>[S-17190] The load is a share of the processor: the bar under its glyph.</summary>
+    /// <summary>[S-17190] The load is a share of the processor: the bar at its side.</summary>
     public override bool Shares => true;
 
     /// <summary>[S-17190] The processor's speed now and its temperature where Windows reports one ("3.42 GHz · 54 °C").</summary>
