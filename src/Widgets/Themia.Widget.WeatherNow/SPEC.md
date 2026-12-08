@@ -10,7 +10,8 @@ web sync [S-2663]; the family's blocks [S-6702] and the online widgets' state ro
 
 Owning files: everything in this folder: `WeatherNowModule.cs` (descriptor, view factory, JSON
 context), `WeatherNowConfig.cs` (with its styles), `WeatherNowView.cs` (it reads the reading through
-`IWidgetHost.Weather`, the SDK's `SkyFeed`), `WeatherNowStyles.cs` (each style's sizes),
+`IWidgetHost.Weather`, the SDK's `SkyFeed`), `WeatherNowStyles.cs` (each style's sizes, Standard's item shape),
+`WeatherNowItems.cs` (Standard's item),
 `WeatherNowMenu.cs` (its properties-menu lines), `Preview/` (Debug renders: `--state
 sample|stale|failed`, the SDK's `SampleWeather` at `SamplePlace`), `Localization/Locales/` (its own
 `WeatherNowStr`). Tests: `Tests/WeatherNowTests.cs`, `Tests/WeatherNowMenuTests.cs`,
@@ -20,23 +21,31 @@ sample|stale|failed`, the SDK's `SampleWeather` at `SamplePlace`), `Localization
 - **[S-13904]** Its name is **Weather summary** in the catalogue, the add page and the selection's page, in every
   language (owner, 2026-11-19: "the weather widget should be called weather summary or similar", when the weather facts
   became a widget a fact, [S-13900]); its id stays `weatherNow`. Test `WeatherNowTests.S13904_`.
-- **[S-723]** *(Retired by [S-11100]: no ladder, no readings, no 40 step.)*
-- **[S-11100]** **What it shows** is the reading and nothing else, the same at every size in its range:
-  the temperature as the Readout on the family's 28 ([S-2449], [S-6702]) with its unit, the condition
-  the Caption under it, the sky's glyph per [S-6160]'s style. The readings are the weather facts'
+- **[S-723]** **Standard is one item of the item base** ([S-16957], `ItemFace`, `WeatherNowItems`; owner, 2026-12-08, of the
+  single readings: "Same anatomy as the device widgets: icon, name + detail line, big value right ... Fixed sizes, no giant
+  icons"): the sky's glyph, the condition as its name ("Overcast"), how it feels and today's high and low as its line
+  ("Feels 8° · 13° / 6°", a part the reply has none of left out), the temperature with its unit as the reading at its end.
+  No bar: a temperature is no share. The place is never named ([S-12801]). No reading: the item stays, the weather glyph,
+  "--°" at its end and why as its line ([S-12813]); a reading kept through a failed refresh: the status's problem glyph
+  over the top end, the item's parts ending before it. (Before 2026-12-08: the sky leading the temperature on 28, the
+  condition under it, scaled as one; that was retired with the ladder, [S-11100].)
+- **[S-11100]** **What it shows** is the reading and nothing else, the same at every size in its range: in Standard the
+  item of [S-723]; in Large icon and Minimal the temperature as the Readout on the family's 28 ([S-2449], [S-6702]) with
+  its unit, the condition the Caption under it (Large icon), the sky's glyph per [S-6160]'s style. The readings are the weather facts'
   ([S-11105]), the days the forecast's: never drawn here. A reading kept through a failed refresh
   stays and the status's problem glyph over its top end says so ([S-7042], [S-12481], [S-16433]); with none, the
   face stays and why is its compact line ([S-16455]). The condition stands alone on its line ("Overcast"): the place
   is the group's Header widget's to name, once ([S-12801], [S-9604]). The reading keeps the inset at its
   sides and foot, so it is centred in what the sizing counted ([S-12800]); in a group it stands against a
   side a mate joins, its foot's inset gone there ([S-12483]).
-- **[S-11101]** **Sizes** (`WeatherNowStyles.Sizing`): each style one height (the inset 12, its
-  content, the inset 12): Standard 76 (the 28's line and the Caption under it), Large icon 76 (the 48
-  glyph beside a 52 block), Minimal 60 (the 28 alone); 140..320 wide, a new one
-  180 (Large icon 200, Minimal 140): the widest reading ("-18°F", led by its glyph or beside the 48) fits
-  140; past 320 the card is only empty. A condition longer than the card ends in its ellipsis.
+- **[S-11101]** **Sizes** (`WeatherNowStyles.Sizing`): Standard one item tall (the item base's one face,
+  `ItemLayout.Face`: 60), from the least that holds the sky, the start of its line and "-18°F" to a relaxed most, a new one
+  300; extra width is room between the texts and the temperature; it does not scale as one. Large icon and Minimal one
+  height each (the inset 12, its content, the inset 12): Large icon 76 (the 48 glyph beside a 52 block), Minimal 60 (the 28
+  alone); 140..320 wide, a new one 200 (Minimal 140): the widest reading ("-18°F" beside the 48) fits 140; past 320 the
+  card is only empty. A condition longer than the card ends in its ellipsis.
 - **[S-6160]** The reading's styles ([S-6000]), `WeatherNowConfig.Style` (`WeatherNowStyle`):
-  **Standard** (the sky's glyph leading the temperature at its step, centred unless aligned elsewhere, [S-16454]),
+  **Standard** (the item, [S-723]),
   **Large icon**
   ([S-6161]) and **Minimal** ([S-6162]), in that order. Nothing is offered under Style.
 - **[S-6161]** **Large icon**: the sky's glyph at 48 beside the temperature, the condition under the
@@ -56,8 +65,8 @@ sample|stale|failed`, the SDK's `SampleWeather` at `SamplePlace`), `Localization
   mark (`HoldMark.Forget`), so a readout held once is judged by what it draws again.
 - **[S-16447]** **No reading keeps the face, drawn as a reading's** (WR-10: "the widget keeps its face ... and says why
   in a compact line"; WR-1, WR-5: the face as large as the sample's): the style's face stays (`WeatherNowStyles.Unread`):
-  the sky unknown (the weather glyph leading the reading in Standard, beside it at 48 in Large icon), the reading "--" with
-  its degree, disabled. Not set up says nothing more (the card's Set up row). Test `WeatherNowTests.S16447_`. (How large
+  the sky unknown (beside it at 48 in Large icon), the reading "--" with its degree, disabled; Standard keeps its item
+  ([S-723]). Not set up says nothing more (the card's Set up row). Test `WeatherNowTests.S16447_`. (How large
   it is drawn and where its why stands: [S-16455], [S-16456].)
 - **[S-16453]** *(Replaced by [S-16455]: why laid in the place of the face's empty, scaled line under stood on that line's
   baseline at the foot, 139 DIP under the reading at 900 × 300, 165 at 520 × 600.)*
@@ -81,7 +90,7 @@ sample|stale|failed`, the SDK's `SampleWeather` at `SamplePlace`), `Localization
   text drawn under 9). Test `WeatherNowTests.S16456_`.
 - **[S-16454]** **The summary centres until an alignment is chosen** (docs/WIDGET-RULES.md, owner 2026-11-20: "Centred
   is fine", the leftover on the other axis shared alike on both sides): every style's default alignment is Center
-  (Standard stood from the start, 253 DIP left over at its end at 350 × 70); beside the status mark ([S-16433]) a
+  (Standard, an item since 2026-12-08, takes none: its parts stand where the item base puts them); beside the status mark ([S-16433]) a
   centred block keeps the mark's room at its start too, so it stays in the middle. Left and Right stay the person's
   choice ([S-6580]). Tests `WeatherNowTests.S16454_`, `ContentAlignmentTests.S6582_`.
 - **[S-16433]** **The problem glyph never stands over the reading** (WR-14: a face scaled down stays read): a reading kept

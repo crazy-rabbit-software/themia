@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Widget.WeatherNow.Tests;
 
-/// <summary>[S-11100] [S-11101] The weather's reading: one thing in three looks, each one height, 140..320 wide.</summary>
+/// <summary>[S-11100] [S-11101] The weather's reading: one thing in three looks, Standard an item, the others one height, 140..320 wide.</summary>
 public sealed class WeatherNowTests
 {
     private static readonly WidgetDescriptor Kind = new WeatherNowModule().Descriptor;
@@ -22,12 +22,41 @@ public sealed class WeatherNowTests
     }
 
     [Fact]
-    public void S11101_each_style_is_one_height_its_content_in_the_inset_and_140_to_320_wide()
+    public void S11101_standard_is_one_item_tall_from_its_least_width_to_a_relaxed_most()
     {
-        Assert.Equal(12 + 36 + 16 + 12, Of(WeatherNowStyle.Standard).Natural.Height);
+        var sizing = Of(WeatherNowStyle.Standard);
+        Assert.Equal(Themia.Sdk.Items.ItemLayout.Face(WeatherNowStyles.Shape, 0, 0).Natural.Height, sizing.Natural.Height);
+        Assert.True(sizing.FixedHeight);
+        Assert.True(sizing.Min.Width >= Themia.Sdk.Items.ItemLayout.LeastWidth && sizing.Max.Width > sizing.Natural.Width);
+        Assert.Empty(sizing.Problems());
+        Assert.Null(WeatherNowStyles.Face(new WeatherNowConfig()));
+    }
+
+    [Fact]
+    public void S723_standard_is_an_item_the_sky_the_condition_how_it_feels_and_today_and_the_temperature_at_its_end()
+    {
+        var reading = new CurrentWeather(7.4, 4.6, 80, 10, 3) { Days = [new ForecastDay(new DateOnly(2026, 12, 8), 3, 2.2, 9.6, 0)] };
+        var item = WeatherNowItems.Item(Locale.En, reading, TemperatureUnit.Celsius);
+        Assert.Equal(WeatherReport.Describe(3), item.Title);
+        Assert.Equal("Feels 5° · 10° / 2°", item.Subtitle);
+        Assert.Equal(("7", "°C"), (item.End!.Value, item.End.Unit));
+        Assert.Equal(WeatherGlyph.Of(WeatherReport.Look(3)), item.Lead!.Glyph);
+        Assert.Null(item.Bar);
+
+        // A part the reply has none of takes no room: no feels-like, no day.
+        Assert.Equal(string.Empty, WeatherNowItems.Line(Locale.En, new CurrentWeather(7, null, null, null, 3)));
+
+        // [S-12813] No reading: "--" and why.
+        var nothing = WeatherNowItems.Nothing("No network");
+        Assert.Equal(("--", "No network"), (nothing.End!.Value, nothing.Subtitle));
+    }
+
+    [Fact]
+    public void S11101_the_scaled_styles_are_one_height_their_content_in_the_inset_and_140_to_320_wide()
+    {
         Assert.Equal(12 + 52 + 12, Of(WeatherNowStyle.LargeIcon).Natural.Height);
         Assert.Equal(12 + 36 + 12, Of(WeatherNowStyle.Minimal).Natural.Height);
-        foreach (var style in Enum.GetValues<WeatherNowStyle>())
+        foreach (var style in WeatherNowStyles.Scaling)
         {
             var sizing = Of(style);
             // [S-12833] One height at its natural size; it scales down as one, the condition giving way.
@@ -47,9 +76,8 @@ public sealed class WeatherNowTests
     [Fact]
     public void S16447_with_no_reading_each_style_keeps_its_face()
     {
-        Assert.Equal(new UnreadFace(true, false), WeatherNowStyles.Unread(WeatherNowStyle.Standard));
-        Assert.Equal(new UnreadFace(false, true), WeatherNowStyles.Unread(WeatherNowStyle.LargeIcon));
-        Assert.Equal(new UnreadFace(false, false), WeatherNowStyles.Unread(WeatherNowStyle.Minimal));
+        Assert.Equal(new UnreadFace(true), WeatherNowStyles.Unread(WeatherNowStyle.LargeIcon));
+        Assert.Equal(new UnreadFace(false), WeatherNowStyles.Unread(WeatherNowStyle.Minimal));
     }
 
     [Fact]
@@ -59,7 +87,7 @@ public sealed class WeatherNowTests
         Assert.Equal(2, WeatherNowStyles.UnreadHold.Length);
         Assert.All(WeatherNowStyles.UnreadHold, c => Assert.True(char.IsDigit(c)));
 
-        foreach (var style in Enum.GetValues<WeatherNowStyle>())
+        foreach (var style in WeatherNowStyles.Scaling)
         {
             var config = new WeatherNowConfig { Style = style };
             var natural = Of(style).Natural;
@@ -71,8 +99,7 @@ public sealed class WeatherNowTests
             Assert.False(WeatherNowStyles.WhyUnder(config, double.NaN, 276), $"{style}");
         }
 
-        // Standard's natural card holds the line (the face 28 at its own size); Minimal's and Large icon's say it by the mark.
-        Assert.True(WeatherNowStyles.WhyUnder(new WeatherNowConfig(), 156, 52));
+        // Minimal's and Large icon's natural cards say it by the mark.
         Assert.False(WeatherNowStyles.WhyUnder(new WeatherNowConfig { Style = WeatherNowStyle.Minimal }, 116, 36));
         Assert.False(WeatherNowStyles.WhyUnder(new WeatherNowConfig { Style = WeatherNowStyle.LargeIcon }, 176, 52));
     }
@@ -92,11 +119,11 @@ public sealed class WeatherNowTests
     [Fact]
     public void S16456_the_least_card_keeps_the_mark_beside_the_face()
     {
-        foreach (var style in Enum.GetValues<WeatherNowStyle>())
+        foreach (var style in WeatherNowStyles.Scaling)
         {
             var config = new WeatherNowConfig { Style = style };
             var sizing = Of(style);
-            var face = WeatherNowStyles.Face(config);
+            var face = WeatherNowStyles.Face(config)!;
 
             // The least card holds the main reading at the floor ([S-12833]) and the mark's room beside it, at its start too.
             Assert.True(sizing.Min.Width - 24 >= face.LeastBox().Width + (2 * WeatherNowStyles.MarkRoom) - 0.01, $"{style}");
@@ -141,10 +168,9 @@ public sealed class WeatherNowTests
     }
 
     [Fact]
-    public void S11101_the_widest_reading_fits_its_narrowest_card_in_every_style()
+    public void S11101_the_widest_reading_fits_its_narrowest_card_in_the_large_icon_style()
     {
         var room = WeatherNowStyles.Narrowest - (2 * FamilySpace.Inset);
-        Assert.True(ReadoutRules.Width(FamilyType.Big28, WeatherNowStyles.Worst) <= room);
         Assert.True(WeatherNowStyles.LargeGlyph + FamilySpace.GlyphGap + ReadoutRules.Width(FamilyType.Big28, WeatherNowStyles.Beside) <= room + 0.01);
     }
 }

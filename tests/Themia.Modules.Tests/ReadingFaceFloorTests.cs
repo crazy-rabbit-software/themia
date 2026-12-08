@@ -46,7 +46,6 @@ public sealed class ReadingFaceFloorTests
     /// </summary>
     public static TheoryData<string, string, double, double> Faces() => new()
     {
-        { "weatherNow", "standard", 32, 57 },
         { "weatherNow", "largeIcon", 40, 57 },
         { "weatherNow", "minimal", 32, 45 },
         { "airQuality", "gauge", 60, 91 },
