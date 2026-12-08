@@ -6893,11 +6893,17 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
   it sets the hub): Drive and Drive facts show System (C:), the USB sticks list the stick, and a scene or a
   recipe never shows this PC's drives or a drive that is not connected. The disk meter's volumes are the
   same two fixed drives, named alike. Tests `SamplePcTests.S11802_`.
+- **[S-17474]** The sample machine's network has three adapters with an address, busiest first: the Wi-Fi (all of the
+  totals), a work VPN (`10.8.0.12`, a small share of the Wi-Fi's traffic as its own) and the WSL virtual switch
+  (`172.27.240.1`, none); the dock's Ethernet stays unplugged and unlisted. The throughput's totals, the busiest adapter
+  and its address are the Wi-Fi's as before, so no reading changes. Tests `SamplePcTests.S17474_`.
 - **[S-1931]** Debug: `--render widget ... --machine sample` draws the system widgets (the meters, the
   details, Top processes) on the sample machine instead of this PC; without it they read this PC, as
   a developer wants. The sample machine (`SamplePc`, Core) is one ordinary good laptop: a 12-core
   processor (16 logical) at 31 %, 32 GB of memory 52 % used, a discrete GPU at 14 %, a system drive,
-  a data drive and a USB stick ([S-11802]), Wi-Fi at 3.4 MB/s down, a ping of 12 ms, a battery at 78 % discharging (3 h 41 min
+  a data drive and a USB stick ([S-11802]), Wi-Fi at 3.4 MB/s down (beside it a work VPN with a little traffic and
+  the WSL virtual switch with none, each with a private address, so the adapters' list reads as a list; the totals
+  stay the Wi-Fi's, [S-17474]), a ping of 12 ms, a battery at 78 % discharging (3 h 41 min
   left), a private local address (`192.168.1.42`) and a documentation public one (`203.0.113.24`).
   It answers every `Sources` member in its own snapshot type, through the hub (`SystemHub` over a
   `SystemMachine`: `ThisPc` or the recording), so the widgets' own code and the hub's rules
@@ -8502,7 +8508,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   **Memory** (`memory` over `memoryInUse`, 240 wide), **Memory details** (`memory` over its four metrics, 260 wide),
   **GPU** (`gpu` over `gpuLoad`, 240 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
   **Disk** (`disk` over `driveActivity`, 300 wide), **Network** (`network` over `networkDownload`, 344 wide),
-  **Network details** (`network` over its four metrics over `networkAdapters` of two rows, 344 wide),
+  **Network details** (`network` over its four metrics over `networkAdapters` of two device items, 344 wide),
   **Ping** (`ping` over `pingAverage`, 260 wide), **Ping details** (`ping` over its four metrics), **Battery**
   (`battery` over `batteryCharge`, 200 wide), **Battery details** (`battery` over its four metrics), **Drive**
   (`drive` over its four metrics, 260 wide).

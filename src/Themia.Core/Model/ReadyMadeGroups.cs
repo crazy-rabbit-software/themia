@@ -195,7 +195,7 @@ public static class ReadyMadeGroups
     [
         new("network", new(0, 0, 344, 120)),
         .. Metrics(120, 344, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),
-        new("networkAdapters", new(0, 120 + (4 * Row), 344, 80), Config: """{ "rows": 2 }"""),
+        new("networkAdapters", new(0, 120 + (4 * Row), 344, 120), Config: """{ "rows": 2 }"""),
     ]), Str.Groups_Recipe_Network);
 
     /// <summary>[S-11090] [S-14713] Ping: the latency over its graph (its metric with its graph shown).</summary>
