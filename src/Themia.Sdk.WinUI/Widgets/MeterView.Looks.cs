@@ -320,9 +320,8 @@ public sealed partial class MeterView
     /// icons."): one List item a reading (the network's two) of the device item's one size from the card's top edge, as an
     /// item's face draws it (<see cref="ItemFace"/>); the card lights as one (the view's <c>OpensLight</c>), the list's own
     /// light is off. [S-17603] With a graph (<paramref name="graph"/>): the same items on the item base's graphed face
-    /// (<see cref="ItemGraphFace"/>), the series the hub already keeps (the history the meter's band loads) behind each item
-    /// (the network's download behind its download, its upload behind its upload) or under them (the network's two in one
-    /// plot, the upload tertiary).
+    /// (<see cref="ItemGraphFace"/>), the series the hub already keeps (the history the meter's band loads) behind the item
+    /// or under it, one series a reading (<see cref="MeterPart.GraphValue"/>), in the config's graph type ([S-17720]).
     /// </summary>
     private sealed class ItemReading(MeterView view, ItemGraphAt? graph) : IMeterLook
     {
@@ -382,20 +381,13 @@ public sealed partial class MeterView
             var span = view._band.Capacity;
             var points = view._standIn ? Unavailable.History(span) : (IReadOnlyList<SeriesPoint>?)view._watch?.History(span) ?? [];
             var added = view._standIn ? points.Count : view._watch?.Added ?? points.Count;
-            var first = points.Select(p => p.First).ToArray();
-            var second = points.Select(p => p.Second).ToArray();
+            // [S-17721] One series a reading: what the kind draws of each point (its first value, an upload its second, a total both).
+            var values = points.Select(view._part.GraphValue).ToArray();
+
             // The top the meter's own scale gives the span ([S-1124]: 100 % for a share, the peak doubled up from its floor for a
-            // rate), so a graph says what the meter's history said.
-            var scale = view._part.Scale;
-            ItemGraph Of(double[] values, double[]? also)
-                => new(values, also, 0, scale.Ceiling(values, also ?? []), ItemGraphScale.Fixed, role, span, added);
-
-            if (items < 2)
-            {
-                return [Of(first, null)];
-            }
-
-            return _face!.At == ItemGraphAt.Behind ? [Of(first, null), Of(second, null)] : [Of(first, second)];
+            // rate), so a graph says what the meter's history said. [S-17720] In the type the config says.
+            var type = view._config is IChartLooks looks ? ChartLooks.Effective(looks) : ChartType.Area;
+            return [new ItemGraph(values, null, 0, view._part.Scale.Ceiling(values, []), ItemGraphScale.Fixed, role, span, added, type)];
         }
 
         public void Lay(double width, double height)

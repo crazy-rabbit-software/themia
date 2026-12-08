@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
@@ -92,5 +93,38 @@ public sealed class ItemGraphTests
         var model = ItemGraphs.Model(new ItemGraph(values, null, 0, 1, ItemGraphScale.Peak, Slots: 600, Added: 600), 100);
         Assert.True(model.Series.Count <= 50, $"{model.Series.Count} slots on 100 DIPs");
         Assert.Equal(1000, model.Series.Max(s => s.Value));
+    }
+
+    [Theory]
+    [InlineData(ChartType.Area)]
+    [InlineData(ChartType.Line)]
+    [InlineData(ChartType.Bars)]
+    [InlineData(ChartType.Candles)]
+    public void S17720_a_graph_is_drawn_in_its_type_on_the_same_series_and_scale(ChartType type)
+    {
+        // Owner, 2026-12-08: "there should also be different graph types for the graph versions of the base widget. like bar
+        // graph, candlestick, filled area and the line one."
+        double[] values = [0.2, 0.4, 0.3, 0.9, 0.5, 0.6];
+        var area = ItemGraphs.Model(new ItemGraph(values), 200);
+        var typed = ItemGraphs.Model(new ItemGraph(values, Type: type), 200);
+        Assert.Equal(ChartType.Area, area.Type);
+        Assert.Equal(type, typed.Type);
+        Assert.Equal(ChartDetail.Simple, typed.Detail);
+        Assert.Equal(area.Series, typed.Series);
+        Assert.Equal((area.Low, area.High), (typed.Low, typed.High));
+        Assert.Contains(type, ChartLooks.Graphs);
+    }
+
+    [Fact]
+    public void S17720_candles_are_a_prices_real_periods_where_it_has_them_and_made_of_the_values_otherwise()
+    {
+        double[] closes = [10, 12, 11, 13];
+        Candle[] periods = [new(9, 11, 8, 10), new(10, 13, 10, 12), new(12, 12, 10, 11), new(11, 14, 11, 13)];
+
+        Assert.Equal(periods, ItemGraphs.Model(new ItemGraph(closes, Scale: ItemGraphScale.Values, Type: ChartType.Candles, Ohlc: periods), 200).Ohlc);
+        Assert.Null(ItemGraphs.Model(new ItemGraph(closes, Scale: ItemGraphScale.Values, Type: ChartType.Candles), 200).Ohlc);
+
+        // Another type draws the closes alone: the periods are the candles'.
+        Assert.Null(ItemGraphs.Model(new ItemGraph(closes, Scale: ItemGraphScale.Values, Type: ChartType.Line, Ohlc: periods), 200).Ohlc);
     }
 }

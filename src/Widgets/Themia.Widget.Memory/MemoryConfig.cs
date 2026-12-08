@@ -29,7 +29,7 @@ public enum MemoryStyle
 }
 
 /// <summary>[S-1130] Physical memory in use: the reading alone. Its history is the Memory history atom's.</summary>
-public sealed class MemoryConfig : ReadingConfig, IStyled, IReadsSystem
+public sealed class MemoryConfig : GraphedReadingConfig, IStyled, IReadsSystem
 {
     /// <summary>[S-6315] The reading's drawing.</summary>
     public MemoryStyle Style { get; set; } = MemoryStyle.Number;
@@ -54,5 +54,8 @@ public sealed class MemoryConfig : ReadingConfig, IStyled, IReadsSystem
     /// <summary>[S-2513] Memory in use and its history.</summary>
     public SystemInterests SystemWants(string systemRoot) => SystemInterests.Chart(SystemSource.Memory);
 
-    public override WidgetConfig Clone() => new MemoryConfig { Style = Style };
+    /// <inheritdoc />
+    protected override bool GraphStyle => Style is MemoryStyle.GraphBehind or MemoryStyle.GraphBelow;
+
+    public override WidgetConfig Clone() => new MemoryConfig { Style = Style, Chart = Chart };
 }

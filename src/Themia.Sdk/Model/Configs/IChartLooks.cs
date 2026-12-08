@@ -38,6 +38,13 @@ public static class ChartLooks
     /// <summary>The weather graphs' types: the line with its wash, the line alone, or a column per hour.</summary>
     public static IReadOnlyList<ChartType> Hours { get; } = [ChartType.Area, ChartType.Line, ChartType.Bars];
 
+    /// <summary>
+    /// [S-17720] An item's graph's types (owner, 2026-12-08: "there should also be different graph types for the graph versions
+    /// of the base widget. like bar graph, candlestick, filled area and the line one."): the filled area (the graph until now),
+    /// the line alone, a column per slot, or candles (a price's real periods; a reading's made of its samples).
+    /// </summary>
+    public static IReadOnlyList<ChartType> Graphs { get; } = [ChartType.Area, ChartType.Line, ChartType.Bars, ChartType.Candles];
+
     /// <summary>The type drawn: the chosen one when the kind offers it, else the kind's own.</summary>
     public static ChartType Effective(IChartLooks looks)
     {

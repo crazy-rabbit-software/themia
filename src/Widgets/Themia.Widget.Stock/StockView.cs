@@ -162,7 +162,8 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         var draw = new ItemDraw([], StockLayout.ShapeOf(items.Count));
         if (_graphed is not null)
         {
-            _graphed.Show(items, draw, [graph]);
+            // [S-17720] In the graph type the config says.
+            _graphed.Show(items, draw, [graph with { Type = ChartLooks.Effective(_config) }]);
         }
         else
         {
@@ -275,7 +276,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         var full = _config.DisplayName.Trim();
         ToolTipService.SetToolTip(this, full.Length > 0 && full != name ? $"{full} · {tip}" : tip);
         _history = [.. quote.Bars.Select(b => (DateTimeOffset.FromUnixTimeSeconds(b.Time), MarketQuote.Price(b.Close, quote.PriceHint)))];
-        Show(AtInstant(items, InstantCaption.DayAndTime), StockLayout.Graph([.. quote.Bars.Select(b => b.Close)], quote.ChangePercent));
+        Show(AtInstant(items, InstantCaption.DayAndTime), StockLayout.Graph([.. quote.Bars.Select(b => b.Close)], quote.ChangePercent, [.. quote.Bars.Select(b => b.Ohlc ?? Candle.Point(b.Close))]));
     }
 
     /// <summary>[S-1308] The extended print's item: "After hours", "16:42 · −0.36%" and "412.10" over the currency; the dash while there is none.</summary>

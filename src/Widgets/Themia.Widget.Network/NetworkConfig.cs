@@ -24,7 +24,7 @@ public enum NetworkStyle
 /// [S-1190] Throughput across the active adapters: the reading alone, download over upload; [S-14960] or one adapter's,
 /// its Adapter. Its history is the Network history atom's, its adapters the Network adapters atom's.
 /// </summary>
-public sealed class NetworkConfig : ReadingConfig, IStyled, IReadsSystem, IHoldsAdapter
+public sealed class NetworkConfig : GraphedReadingConfig, IStyled, IReadsSystem, IHoldsAdapter
 {
     private static readonly StyleOption[] NetworkStyles =
     [
@@ -53,7 +53,10 @@ public sealed class NetworkConfig : ReadingConfig, IStyled, IReadsSystem, IHolds
     /// <summary>[S-2513] The throughput's series, the history's too; [S-14963] the chosen adapter's own.</summary>
     public SystemInterests SystemWants(string systemRoot) => SystemInterests.Chart(SystemSource.Network, NetworkAdapterRules.Normalise(Adapter) ?? string.Empty);
 
-    public override WidgetConfig Clone() => new NetworkConfig { Adapter = Adapter, AdapterName = AdapterName, Style = Style };
+    /// <inheritdoc />
+    protected override bool GraphStyle => Style is NetworkStyle.GraphBehind or NetworkStyle.GraphBelow;
+
+    public override WidgetConfig Clone() => new NetworkConfig { Adapter = Adapter, AdapterName = AdapterName, Style = Style, Chart = Chart };
 
     public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. NetworkAdapterRules.Repair(this, Kind.Value)];
 }

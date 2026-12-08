@@ -5,6 +5,7 @@ using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Widget.Stock;
 
 namespace Themia.Core.Model;
@@ -45,13 +46,29 @@ public enum StockStyle
 /// <see cref="StockQuoteConfig"/>; the pair is an <see cref="IExchangePair"/>. Its <see cref="Shows"/> says which it asks for,
 /// waits for and offers on its page; the other's settings are kept for when it is shown again.
 /// </summary>
-public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IStyled, IExchangePair, IOffersShared
+public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IStyled, IExchangePair, IOffersShared, IChartLooks
 {
     /// <summary>[S-17700] What it shows: a stock (the default) or an exchange rate.</summary>
     public StockShows Shows { get; set; } = StockShows.Stock;
 
     /// <summary>[S-17702] Its drawing.</summary>
     public StockStyle Style { get; set; } = StockStyle.Number;
+
+    /// <summary>[S-17720] How its graph draws the history: the filled area, the line, columns or candles (a stock's real periods).</summary>
+    public ChartType Chart { get; set; } = ChartType.Area;
+
+    /// <summary>An item's graph is Simple: it writes no grid, values or times.</summary>
+    ChartDetail IChartLooks.Detail
+    {
+        get => ChartDetail.Simple;
+        set { }
+    }
+
+    IReadOnlyList<ChartType> IChartLooks.ChartTypes => ChartLooks.Graphs;
+
+    ChartType IChartLooks.DefaultChart => ChartType.Area;
+
+    bool IChartLooks.OffersDetail => false;
 
     /// <inheritdoc />
     public string BaseCurrency { get; set; } = string.Empty;
@@ -136,9 +153,12 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
     string? ISetupRule.SetupSentence => Str.Stocks_Setup.Text();
 
     /// <summary>[S-17700] A group's page sets the subject's own settings: a stock's symbol and period, a rate's pair.</summary>
+    /// <remarks>[S-17720] The graph's type only while the style draws the graph.</remarks>
     bool IOffersShared.Offers(string key) => key == SharedSettings.ExchangePair.Key
         ? Shows == StockShows.ExchangeRate
-        : key is not ("stockSymbol" or "stockTimeframe") || Shows == StockShows.Stock;
+        : key == SharedSettings.ChartType.Key
+            ? GraphAt is not null
+            : key is not ("stockSymbol" or "stockTimeframe") || Shows == StockShows.Stock;
 
     /// <summary>An unusable amount owned goes to none, an unpublished currency to its default, a subject or style this build does not know to the default, each logged.</summary>
     public override IReadOnlyList<string> Repair()
@@ -157,6 +177,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
         }
 
         problems.AddRange(ExchangePairs.Repair(this));
+        problems.AddRange(ChartLooks.Repair(this, "stock"));
         return problems;
     }
 
@@ -164,6 +185,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
     {
         Shows = Shows,
         Style = Style,
+        Chart = Chart,
         BaseCurrency = BaseCurrency,
         QuoteCurrency = QuoteCurrency,
         ShowMarketState = ShowMarketState,

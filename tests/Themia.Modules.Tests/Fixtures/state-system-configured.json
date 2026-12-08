@@ -25,6 +25,7 @@
           "scale": 1,
           "config": {
             "kind": "cpu",
+            "chart": "Area",
             "style": "gauge"
           }
         },
@@ -48,6 +49,7 @@
           "scale": 1,
           "config": {
             "kind": "memory",
+            "chart": "Area",
             "style": "bar"
           }
         },
@@ -95,6 +97,7 @@
           "scale": 1,
           "config": {
             "kind": "disk",
+            "chart": "Area",
             "style": "bars",
             "scope": 0,
             "drive": "D:\\"
@@ -119,7 +122,8 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "network"
+            "kind": "network",
+            "chart": "Area"
           }
         },
         {
@@ -142,6 +146,7 @@
           "scale": 1,
           "config": {
             "kind": "ping",
+            "chart": "Area",
             "style": "signal",
             "host": "example.com"
           }
@@ -166,6 +171,7 @@
           "scale": 1,
           "config": {
             "kind": "gpu",
+            "chart": "Area",
             "adapter": 1,
             "style": "gauge"
           }

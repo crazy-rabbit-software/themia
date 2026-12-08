@@ -43,7 +43,10 @@ public sealed class GpuModule : IWidgetModule
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => GpuMenu.Lines(menu, (GpuConfig)config, GpuAdapters.List());
+    {
+        GpuMenu.Lines(menu, (GpuConfig)config, GpuAdapters.List());
+        MeterMenuLines.Graph(menu, (GpuConfig)config);
+    }
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new GpuMeter());
 }

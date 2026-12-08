@@ -35,6 +35,8 @@ public enum ItemGraphScale
 /// (drawn tertiary: a download's upload), its scale (<see cref="ItemGraphScale"/> over <see cref="Low"/>..<see cref="High"/>)
 /// and its colour role. <see cref="Slots"/> is the span the plot stands for (a history still filling grows in from the right;
 /// 0: the values span the plot), <see cref="Added"/> how many values the series ever had (folded slots keep their members).
+/// [S-17720] <see cref="Type"/> is how the series is drawn (the filled area, the line alone, columns, candles); <see cref="Ohlc"/>
+/// a price's real periods for the candles, one per value (null: the candles are made of the values).
 /// Plain data: a widget maps its own history onto it (the meters their hub series, a quote its prices).
 /// </summary>
 public sealed record ItemGraph(
@@ -45,7 +47,9 @@ public sealed record ItemGraph(
     ItemGraphScale Scale = ItemGraphScale.Fixed,
     ColourRole Role = ColourRole.Accent,
     int Slots = 0,
-    long Added = 0)
+    long Added = 0,
+    ChartType Type = ChartType.Area,
+    IReadOnlyList<Candle>? Ohlc = null)
 {
     /// <summary>Nothing yet: the plot stands at its baseline (WR-10, never no graph).</summary>
     public static ItemGraph Empty { get; } = new([]);
@@ -117,8 +121,8 @@ public static class ItemGraphs
     }
 
     /// <summary>
-    /// [S-17601] <paramref name="graph"/> on the one chart ([S-6750]) <paramref name="width"/> wide: the area line, Simple, no
-    /// words written. A span of more values than the plot has slots for (<see cref="MeterTiming.MinSlotWidth"/> each) folds
+    /// [S-17601] <paramref name="graph"/> on the one chart ([S-6750]) <paramref name="width"/> wide: in its type ([S-17720]: the
+    /// area line unless it says another), Simple, no words written. A span of more values than the plot has slots for (<see cref="MeterTiming.MinSlotWidth"/> each) folds
     /// neighbours into one (<see cref="MeterTiming.Fold"/>: their peak on a <see cref="ItemGraphScale.Peak"/> scale, their mean
     /// otherwise); the newest on the right edge, a history still filling its slots growing in from the right ([S-6331]); a gap
     /// left out; with fewer than two values the plot lies at its baseline (WR-10).
@@ -126,7 +130,7 @@ public static class ItemGraphs
     public static ChartModel Model(ItemGraph graph, double width)
     {
         ArgumentNullException.ThrowIfNull(graph);
-        var model = new ChartModel { Type = ChartType.Area, Detail = ChartDetail.Simple, Low = graph.Low, High = Math.Max(graph.Low, graph.High) };
+        var model = new ChartModel { Type = graph.Type, Detail = ChartDetail.Simple, Low = graph.Low, High = Math.Max(graph.Low, graph.High) };
         if (!(width > 0) || !double.IsFinite(width))
         {
             return model;
@@ -167,6 +171,8 @@ public static class ItemGraphs
             _ => (graph.Low, graph.High),
         };
 
-        return model with { Low = low, High = Math.Max(low, high), Series = Trace(first), Second = second.Length > 0 ? Trace(second) : [] };
+        // [S-17720] Candles of a price's real periods where it has them; else the chart makes them of the series' values.
+        var ohlc = graph.Type == ChartType.Candles && graph.Ohlc is { Count: > 0 } periods ? periods : null;
+        return model with { Low = low, High = Math.Max(low, high), Series = Trace(first), Second = second.Length > 0 ? Trace(second) : [], Ohlc = ohlc };
     }
 }

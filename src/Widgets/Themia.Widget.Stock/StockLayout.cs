@@ -160,6 +160,7 @@ public static class StockLayout
     /// to their high), the values spanning the plot, in the role the old charts drew it: the accent while the change rose or
     /// held, Critical while it fell ([S-6706]). Gaps (non-finite values) are left out by the model.
     /// </summary>
-    public static ItemGraph Graph(IReadOnlyList<double> history, double? changePercent)
-        => new(history ?? [], Scale: ItemGraphScale.Values, Role: changePercent < 0 ? ColourRole.Critical : ColourRole.Accent);
+    /// <remarks>[S-17720] <paramref name="periods"/>: a stock's real open, high, low and close, one per value, for the candles; a rate has none.</remarks>
+    public static ItemGraph Graph(IReadOnlyList<double> history, double? changePercent, IReadOnlyList<Candle>? periods = null)
+        => new(history ?? [], Scale: ItemGraphScale.Values, Role: changePercent < 0 ? ColourRole.Critical : ColourRole.Accent, Ohlc: periods);
 }

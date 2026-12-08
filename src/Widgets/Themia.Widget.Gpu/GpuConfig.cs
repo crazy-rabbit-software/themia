@@ -30,7 +30,7 @@ public enum GpuStyle
 /// [S-430] The graphics reading: one adapter's load of the busiest engine, alone. Its history is the
 /// GPU history atom's, its engines the GPU engines atom's. Two adapters are two widgets ([S-433]).
 /// </summary>
-public sealed class GpuConfig : ReadingConfig, IStyled, IReadsSystem, IGpuAdapter
+public sealed class GpuConfig : GraphedReadingConfig, IStyled, IReadsSystem, IGpuAdapter
 {
     /// <summary>
     /// [S-433] The adapter, as its position in DXGI's list (software adapters left out). DXGI lists
@@ -60,8 +60,11 @@ public sealed class GpuConfig : ReadingConfig, IStyled, IReadsSystem, IGpuAdapte
     /// <summary>[S-2513] Every adapter's sample, and its adapter's series (the history's and the engines' too).</summary>
     public SystemInterests SystemWants(string systemRoot) => GpuInterests.Of(Adapter);
 
-    public override WidgetConfig Clone() => new GpuConfig { Adapter = Adapter, Style = Style };
+    /// <inheritdoc />
+    protected override bool GraphStyle => Style is GpuStyle.GraphBehind or GpuStyle.GraphBelow;
+
+    public override WidgetConfig Clone() => new GpuConfig { Adapter = Adapter, Style = Style, Chart = Chart };
 
     /// <summary>[S-433] A position that is none (negative, hand-edited) is the first adapter, loudly.</summary>
-    public override IReadOnlyList<string> Repair() => GpuInterests.Repair(Kind, Adapter, a => Adapter = a);
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. GpuInterests.Repair(Kind, Adapter, a => Adapter = a)];
 }

@@ -26,7 +26,7 @@ public enum DiskStyle
 }
 
 /// <summary>[S-1820] Disk throughput (reads and writes) of one drive or every drive: the reading alone. Its history is the Disk history atom's.</summary>
-public sealed class DiskConfig : ReadingConfig, IStyled, IReadsSystem, IDiskScope
+public sealed class DiskConfig : GraphedReadingConfig, IStyled, IReadsSystem, IDiskScope
 {
     private static readonly StyleOption[] DiskStyles =
     [
@@ -56,8 +56,11 @@ public sealed class DiskConfig : ReadingConfig, IStyled, IReadsSystem, IDiskScop
     /// <summary>[S-2513] The disk activity of its series (<see cref="DiskScopes.Instance"/>).</summary>
     public SystemInterests SystemWants(string systemRoot) => DiskScopes.Wants(this, systemRoot);
 
-    public override WidgetConfig Clone() => new DiskConfig { Style = Style, Scope = Scope, Drive = Drive };
+    /// <inheritdoc />
+    protected override bool GraphStyle => Style is DiskStyle.GraphBehind or DiskStyle.GraphBelow;
+
+    public override WidgetConfig Clone() => new DiskConfig { Style = Style, Scope = Scope, Drive = Drive, Chart = Chart };
 
     /// <summary>[S-1160] [S-1822] Keep the drive as a root; one that is not a drive letter, or an unknown scope, is repaired loudly.</summary>
-    public override IReadOnlyList<string> Repair() => DiskScopes.Repair(this, Kind.ToString());
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. DiskScopes.Repair(this, Kind.ToString())];
 }

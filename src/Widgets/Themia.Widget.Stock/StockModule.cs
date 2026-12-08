@@ -75,7 +75,15 @@ public sealed class StockModule : IWidgetModule
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => StockMenu.Lines(menu, (StockConfig)config);
+    {
+        StockMenu.Lines(menu, (StockConfig)config);
+
+        // [S-17720] The graph's type, while its style draws the graph.
+        if (((StockConfig)config).GraphAt is not null)
+        {
+            ChartMenuLines.Add(menu, (StockConfig)config);
+        }
+    }
 
     public FrameworkElement CreateView(IWidgetHost host) => new StockView(host);
 }

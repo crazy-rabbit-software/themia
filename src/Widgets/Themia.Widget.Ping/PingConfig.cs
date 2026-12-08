@@ -26,7 +26,7 @@ public enum PingStyle
 }
 
 /// <summary>Round-trip time to a host: the reading alone. Its history is the Ping history atom's, its statistics the Ping facts'.</summary>
-public sealed class PingConfig : ReadingConfig, IStyled, IReadsSystem, IPingHost
+public sealed class PingConfig : GraphedReadingConfig, IStyled, IReadsSystem, IPingHost
 {
     /// <summary>A public resolver: reachable without configuration, and not a service this app talks to.</summary>
     public const string DefaultHost = HostAddress.DefaultPingHost;
@@ -60,12 +60,15 @@ public sealed class PingConfig : ReadingConfig, IStyled, IReadsSystem, IPingHost
     /// <summary>[S-2513] Probes of its host and their history (the history atom's and the facts' too).</summary>
     public SystemInterests SystemWants(string systemRoot) => PingHosts.Wants(this);
 
-    public override WidgetConfig Clone() => new PingConfig { Style = Style, Host = Host };
+    /// <inheritdoc />
+    protected override bool GraphStyle => Style is PingStyle.GraphBehind or PingStyle.GraphBelow;
+
+    public override WidgetConfig Clone() => new PingConfig { Style = Style, Host = Host, Chart = Chart };
 
     /// <summary>A hand-edited null host is the default one. [S-1173] The header names the host; a name for it is the card's own title.</summary>
     public override IReadOnlyList<string> Repair()
     {
         Host ??= DefaultHost;
-        return [];
+        return base.Repair();
     }
 }

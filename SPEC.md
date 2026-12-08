@@ -15502,6 +15502,19 @@ view (current bluetooth))". The device items below became the item base; their r
   its rate scale, `ChartScale.Peak(NetworkChartFloor)`), in the reading's role (Caution, Critical; disabled and the stand-in
   line for a thing not on this PC). The network's two items each have their own history behind them (download, upload);
   under them one plot holds both, the upload tertiary. Tests `ReadingGraphStylesTests.S17603_`.
+- **[S-17720]** **A graph's type** (owner, 2026-12-08: "there should also be different graph types for the graph versions of
+  the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings, the
+  Stocks widget) draws its graph as the filled **Area** (the default, the graph until now), the **Line** alone, **Bars** (a
+  column per slot) or **Candles** (`ItemGraph.Type`, one of `ChartLooks.Graphs`, on the one chart, [S-6750]). A stock's
+  candles are its periods' real open, high, low and close (`ItemGraph.Ohlc`); a reading's and a rate's are made of their
+  values (`ChartPlot.Bucket`). The type is the shared chart setting `chartType` ([S-6752], [S-11750]), stored `chart`, a
+  line under the Style picker while the style draws the graph (`GraphedReadingConfig.DrawsGraph`, `MeterMenuLines.Graph`;
+  the config offers it only then, `IOffersShared`); no Detailed (an item's graph writes nothing on itself). It changes no
+  size and nothing of the item. A type that is none of them is the Area again, said. Tests `ItemGraphTests.S17720_`,
+  `ReadingGraphStylesTests.S17720_`, `ChartLooksTests.S17720_`.
+- **[S-17721]** **One series a reading**: a reading's graph draws what its kind reads of each point of its hub series
+  (`MeterPart.GraphValue`: the first value by default), so a reading of a point's other value (an upload) or of both
+  together (a total) draws that, on the meter's own scale.
 - **[S-17181]** **A device list's columns are one width** (owner, 2026-11-23: "the columns in the device view should also
   all get the same width"; `ItemShape.Even`, the devices'): in a Table every column but the lead's 16 takes one share of the
   row (`ItemTable.Columns(even)`), the last running to the row's end; in a List and a Column list every item's end (its

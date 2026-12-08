@@ -14,8 +14,15 @@ public sealed class ChartLooksTests
     /// What each graph kind drew before there was a choice: a new widget looks as it did, unasked. The weather graphs and
     /// the histories are their metrics' graphs now ([S-14713]), their looks their kinds' graphs' defaults (<c>MetricFitTests</c>).
     /// </summary>
-    /// <remarks>[S-17706] The stock's and the rate's histories went into the Stocks widget's graph styles: no kind is left.</remarks>
-    private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal);
+    /// <remarks>
+    /// [S-17706] The stock's and the rate's histories went into the Stocks widget's graph styles. [S-17720] The item base's
+    /// graphs (the readings', the Stocks widget's) start as the filled area they were before there was a choice.
+    /// </remarks>
+    private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
+    {
+        ["cpu"] = ChartType.Area, ["gpu"] = ChartType.Area, ["memory"] = ChartType.Area, ["disk"] = ChartType.Area,
+        ["ping"] = ChartType.Area, ["network"] = ChartType.Area, ["stock"] = ChartType.Area,
+    };
 
     /// <summary>The graph kinds; a single metric's graph is its trend's, its look checked with the metrics (<c>MetricFitTests</c>).</summary>
     private static IEnumerable<(string Kind, IChartLooks Looks)> Graphs()
@@ -40,13 +47,13 @@ public sealed class ChartLooksTests
     }
 
     [Fact]
-    public void S6752_candles_are_offered_for_a_price_only()
+    public void S17720_an_items_graph_offers_the_area_the_line_the_bars_and_the_candles()
     {
+        // Owner, 2026-12-08: "there should also be different graph types for the graph versions of the base widget. like bar
+        // graph, candlestick, filled area and the line one." A reading's candles are made of its samples, a stock's are its periods.
         foreach (var (kind, looks) in Graphs())
         {
-            Assert.DoesNotContain(ChartType.Candles, looks.ChartTypes);
-            Assert.Contains(ChartType.Area, looks.ChartTypes);
-            Assert.Contains(ChartType.Line, looks.ChartTypes);
+            Assert.Equal(ChartLooks.Graphs, looks.ChartTypes);
         }
     }
 
