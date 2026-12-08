@@ -3617,10 +3617,10 @@ able to set the width of a column in blocks exactly."*). Owning files as above; 
   grid drawn on it, [S-13712]) is at least as tall as the well leaves under its search box (`UnplacedPageView.FillHeight`,
   set by the gallery to the well's height), as the other tabs' grid fills their well.
 - **[S-17227]** **Not on view looks as the other tabs do** (owner, 2026-11-24: *"the grid on not on home should look the same
-  as in the other pages"*): on the Not on view tab the well is what every other tab shows (no grid since [S-17600]), down to
+  as in the other pages"*): on the Not on view tab the well is what every other tab shows (no grid since [S-17650]), down to
   its foot, with icons to show or none; the Unplaced page hosted there draws no grid of its own and its icons' area has no padding of its own, so
   its icons stand on the same cell lines (`UnplacedPageView.InGallery`). The page elsewhere keeps its own grid ([S-13712]).
-- **[S-17600]** **No grid in the gallery** (owner, 2026-12-08: *"for the gallery preview you should not actually show the
+- **[S-17650]** **No grid in the gallery** (owner, 2026-12-08: *"for the gallery preview you should not actually show the
   desktop grid inside the gallery preview"*): the well draws the wallpaper and the cards alone, on every tab, a search and
   Not on view; the cards still stand on the display's cells. The layout editor (Debug, [S-16745]) shows the grid while it is
   on, to place by.
