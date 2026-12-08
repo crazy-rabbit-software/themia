@@ -11009,6 +11009,9 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   the screen-time period, the span, Size, Rows, Lines, Columns and Hide when idle. Every kind that holds
   a setting marks its line wherever its look offers it (a look that offers none, a calendar's month, has
   no row to share), and a mark names only a setting its config holds.
+- **[S-17691]** **A setting held only while offered** (`IOffersShared`): a config that carries a shared setting's contract
+  for some of what it shows alone (Screen time: the list's rows and lines in its apps' face) holds the setting only while it
+  offers it, so the page of several sets it on the members it means something to and shows its line only then.
 - **[S-11754]** **Several selected**: the bar's entry is "2 × Clock" for several of one kind, "n widgets" for
   several kinds, with the kind's glyph or the apps glyph ([S-2341]). Their page (`SelectionPage.Of`,
   `SelectionKind.Several`): the header card with Cut, Copy and Remove, "n widgets" or "n × Kind" and the kinds under
@@ -11230,6 +11233,14 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   details**, **Memory details**, **GPU details**, **Network details** with its adapters, **Ping details**, **Battery
   details**, **Drive**), **Sun** and **Moon** the graphic or reading over its three times, **Weather** and **Weather
   station** the reading over its metrics; each starts with its Header ([S-12485]), every metric one row tall, touching.
+- **[S-17690]** **No widget of a picked metric** (owner, 2026-12-08: "the metric concept i want gone. this should be put into
+  individual widgets again."): the Metric widget (`metrics`, one widget whose metric the user picked from a catalog of 33) is
+  gone with its project, its gallery box and its tags ([S-16300]..[S-16341], [S-16900]..[S-16903]); every reading it offered
+  is an individual widget's (the meters, the single metrics here), or none (the readings no widget shows: snowfall, sunshine,
+  pollen as a forecast, a drive's reads and writes apart, a stock's candles; the host data it alone read went with it: the
+  hourly snowfall, cloud cover and sunshine, the daily snowfall, the hourly pollen, the `rw|` disk series, a graph's look at a
+  point under `--hover`, the kit status's compact line, and the day back the hourly requests asked, `past_hours=1` again as
+  [S-12700]). Nothing placed converts: the app keeps no backwards compatibility.
 - **[S-14700]** **A metric fits its box** (owner, 2026-11-20: "the widgets like the PM2.5 one should be resizable in height
   and change its style so that it fits."): every single metric's height is resizable from its least ([S-14600]) by one
   cell, with no most, and its face changes its look to fit the box: the same parts (the glyph, the name, the value, its

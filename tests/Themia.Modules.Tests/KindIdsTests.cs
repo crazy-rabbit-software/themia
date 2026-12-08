@@ -25,7 +25,7 @@ public sealed class KindIdsTests
         "gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock",
         "gpuSharedMemory", "gpuTemperature", "habitTracker", "header", "icon", "memory",
         "memoryAvailable", "memoryCached", "memoryCommitted", "memoryInUse", "memoryNonPagedPool", "memoryPageFile",
-        "memoryPagedPool", "meeting", "meetings", "metrics", "mixer", "moon", "moonrise", "moonset", "music",
+        "memoryPagedPool", "meeting", "meetings", "mixer", "moon", "moonrise", "moonset", "music",
         "network", "networkAdapters", "networkDownload", "networkLinkSpeed", "networkLocalAddress",
         "networkPublicAddress", "networkReceived", "networkSent", "networkUpload", "nextFullMoon",
         "nextNewMoon", "notes", "notifications", "ping", "pingAnswered", "pingAverage",
