@@ -1,5 +1,6 @@
 using Themia.App.Widgets.Meters;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
@@ -15,7 +16,7 @@ public readonly record struct BatteryBody(double Height)
 /// tokens (inset 12, header 36, the reading at 28, rows 28): one rule for the sizing a kind states and
 /// the view that draws it, so the two agree. Pure.
 /// <list type="bullet">
-/// <item>A <b>reading</b> keeps its header: the number at 28 under it, 120..320 wide, one height; its other
+/// <item>A <b>reading</b> is the item base's item (<see cref="Item"/>): one item tall, its width the item's; its other
 /// drawings (a gauge, a ring, a bar row, the battery, the signal bars) each their own sizing.</item>
 /// <item>A <b>history</b> starts headerless: the band edge to edge, 160..640 × 48..200.</item>
 /// <item><b>Items</b> (cores) start headerless and stand in the card's inset; rows of items (engines) keep the header.</item>
@@ -58,15 +59,6 @@ public static class MeterSizing
     /// <summary>The widest reading at 28 (its lead glyph, value and unit).</summary>
     public static double ReadingWidth(ReadoutText worst) => Math.Ceiling(ReadoutRules.Width(FamilyType.Big28, worst));
 
-    /// <summary>[S-6264] The room between two readings on one line (download's unit, upload's arrow): the family's 24.</summary>
-    public const double NumbersGap = FamilySpace.S6;
-
-    /// <summary>[S-6264] The widest the two readings' card goes: the bar rows' widest.</summary>
-    public const double NumbersMaxWidth = 480;
-
-    /// <summary>[S-6264] Two readings on one line, each led by its arrow, <see cref="NumbersGap"/> apart: their widest together.</summary>
-    public static double NumbersWidth(ReadoutText worst) => (2 * ReadingWidth(worst with { Lead = true })) + NumbersGap;
-
     /// <summary>[S-11001] The width range of a reading whose content is <paramref name="content"/> wide at least.</summary>
     private static (double Min, double Natural, double Max) Widths(double content, double natural = 0)
     {
@@ -81,6 +73,11 @@ public static class MeterSizing
     /// </summary>
     public static WidgetSizing Reading(MeterLook look, ReadoutText worst, int rows = 1)
     {
+        if (look == MeterLook.Item)
+        {
+            return Item(worst);
+        }
+
         // [S-17100] A reading scales as one with its drawing (a dial, the battery, the bars): its height follows its width;
         // [S-17101] its bar rows are as many as it states, so the Rows look is as tall as they are.
         var sizing = Stated(look, worst, rows);
@@ -96,15 +93,6 @@ public static class MeterSizing
 
         switch (look)
         {
-            case MeterLook.Numbers:
-            {
-                // [S-6264] Both directions on the reading's one line: as tall as one reading, from the
-                // line's own width to the bar rows' 480, so it lines up beside wider cards.
-                var w = Widths(NumbersWidth(worst));
-                var h = top + Line + foot;
-                return WidgetSizing.Range(new(w.Min, h), new(w.Natural, h), new(Math.Max(w.Max, NumbersMaxWidth), h));
-            }
-
             case MeterLook.Gauge:
             {
                 var (least, start) = GaugeDiameters(worst);
@@ -145,34 +133,28 @@ public static class MeterSizing
 
             default:
             {
-                // [S-11001] One reading on its line runs as wide as two do ([S-6264]), so a column of readings
-                // and the network's two lines up at one width (This PC, [S-2474]).
+                // A look of items (the cores', the engines') states its own sizing; a reading alone on its line otherwise.
                 var w = Widths(reading);
                 var h = top + Line + foot;
-
-                // [S-12833] [S-15752] The reading alone scales down as one, its glyph, figures and unit together, to its unit at the floor.
-                var alone = WidgetSizing.Range(new(w.Min, h), new(w.Natural, h), new(Math.Max(w.Max, NumbersMaxWidth), h));
-                return look == MeterLook.Number ? alone.ScalesDownTo(Face(worst)) : alone;
+                return WidgetSizing.Range(new(w.Min, h), new(w.Natural, h), new(w.Max, h));
             }
         }
     }
 
     /// <summary>
-    /// [S-12833] [S-15752] The Number look's parts (<see cref="FaceParts"/>): its kind's glyph, its figures and its unit are
-    /// one block (WR-7: "A reading and its caption stay together"), scaled down as one to where its smallest text, the unit,
-    /// is read at 9 (WR-14); nothing gives way (its smallest piece is the face's main size). At 48 × 32 the disk had drawn
-    /// its figures alone, its glyph and unit dropped.
+    /// [S-17190] A reading as the item base's item (<see cref="MeterLook.Item"/>; owner, 2026-12-08: "Fixed sizes, no giant
+    /// icons"): <paramref name="items"/> List items of the device item's one size (60) from the card's top edge, the card as
+    /// tall as they are (<c>KeepsHeight</c>), never narrower than its glyph, the start of its name and detail and its widest
+    /// value <paramref name="worst"/> at 28 (<see cref="ItemLayout.Face"/>), relaxed across: more width is room between the
+    /// texts and the value.
     /// </summary>
-    public static FaceParts Face(ReadoutText worst)
-    {
-        var parts = FaceParts.Readout(FamilyType.Big28, Identified(MeterLook.Number, worst));
-        return parts with { Main = parts.Sizes.Min() };
-    }
+    public static WidgetSizing Item(ReadoutText worst, int items = 1)
+        => ItemLayout.Face(ItemShape.Device with { Even = false }, ItemLayout.WidestLine(["000.0 GB of 000 GB"]), ReadingWidth(worst with { Lead = false }), items);
 
     /// <summary>
     /// [S-12801] Whether a reading in <paramref name="look"/> leads with a glyph: its kind's (what it measures, so a bare
     /// "31 %" in a group says it is the processor's, the Header widget naming the group), the battery's level, the
-    /// Numbers look's arrows; not where the look draws the charge itself (the battery's body, the ring).
+    /// network items' arrows; not where the look draws the charge itself (the battery's body, the ring).
     /// </summary>
     public static bool Leads(MeterLook look) => look is not (MeterLook.Battery or MeterLook.Ring);
 

@@ -1,4 +1,7 @@
 using Themia.App.Services;
+using Themia.App.Services.SystemData;
+using Themia.Core.Localization;
+using Themia.Core.SystemData;
 using Themia.Core.Links;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -24,5 +27,39 @@ internal sealed class CpuMeter : MeterPart
     public override MeterLook Look(WidgetConfig config) => Look((config as CpuConfig)?.Style ?? CpuStyle.Number);
 
     /// <summary>[S-6311] The drawing a style is.</summary>
-    internal static MeterLook Look(CpuStyle style) => style == CpuStyle.Gauge ? MeterLook.Gauge : MeterLook.Number;
+    internal static MeterLook Look(CpuStyle style) => style == CpuStyle.Gauge ? MeterLook.Gauge : MeterLook.Item;
+
+    private IFeedWatch<CpuFigures>? _figures;
+
+    /// <summary>[S-17190] The load is a share of the processor: the bar under its glyph.</summary>
+    public override bool Shares => true;
+
+    /// <summary>[S-17190] The processor's speed now and its temperature where Windows reports one ("3.42 GHz · 54 °C").</summary>
+    public override string Detail(MeterReading reading)
+        => _figures is { HasValue: true, Value: { } figures } ? Detail(Strings.Current, figures) : string.Empty;
+
+    /// <summary>[S-17190] The detail of <paramref name="figures"/>: its speed, its temperature, each left off where it is not read.</summary>
+    internal static string Detail(Locale locale, CpuFigures figures)
+    {
+        ArgumentNullException.ThrowIfNull(figures);
+        string?[] parts =
+        [
+            figures.Mhz is { } mhz && mhz > 0 ? CpuDetailRules.Gigahertz(locale, mhz) : null,
+            figures.Temperature is { } t ? CpuDetailRules.Celsius(locale, t.Celsius) : null,
+        ];
+        return string.Join(" · ", parts.Where(p => p is not null));
+    }
+
+    public override void Watch(ISystemFeeds hub, IMeterHost host)
+    {
+        ArgumentNullException.ThrowIfNull(hub);
+        _figures?.Dispose();
+        _figures = hub.Watch(Sources.Processor, _ => { });
+    }
+
+    public override void Unwatch()
+    {
+        _figures?.Dispose();
+        _figures = null;
+    }
 }

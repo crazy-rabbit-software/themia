@@ -6725,14 +6725,13 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   look (`MeterLook.Rows`: the disk's bars, the memory's bar) is as tall as its reading's line from its first ink on the
   content's top and its rows at their one size right under it, touching (`MeterSizing.Reading`): no 8 between them and no
   inset under the rows, which carry their own (the disk's bars had stood 28.7 DIP of empty card under Write at 240 × 124).
-  The Number look's reading is held to its kind's widest (`ReadoutBlock.Hold` with `FigureTemplate`, [S-14319]), so the
-  block is sized and stood by it, never by the value it shows ("1.7 MB/s" and "4.3 MB/s" had drawn at different scales).
+  The item's value stands at the item's end in its column (`ItemLayout.Face` holds the widest), so a new value never
+  moves the texts ([S-17190]; the Number look before it held its kind's widest, `ReadoutBlock.Hold`, [S-14319]).
  ([S-1123]: the accent, Caution from 70 %, Critical
   from 90 %); an item with no reading is the disabled role, never "idle". The heat-map shades
   (`LoadTint`) are gone with the tiles ([S-6305]).
-- **[S-15752]** **A meter's number scales down whole** (WR-7, WR-14): the Number look's glyph, figures and unit are one
-  block scaled down together to where its unit is read at 9 (`MeterSizing.Face`: its smallest piece is its main size, so
-  nothing gives way); the disk had drawn "16" alone at 48 × 32. Its least card rises with it (the disk's 119 × 42).
+- **[S-15752]** *(Retired 2026-12-08 with the Number look, [S-17190]: a reading is the item, of fixed sizes.)* **A
+  meter's number scales down whole**: the Number look's glyph, figures and unit were one block scaled down together.
 - **[S-15754]** **The whole view is the item that lights** ([S-15745]; WR-3, WR-13): `OpensLight` gives a view with no
   fill the clear one, so the pointer anywhere on it (not only over its centred block) lights the card; the disk and the
   drive had lit nothing at 172 × 130, 172 × 200 and 200 × 200 with the pointer over the card above their block.
@@ -8283,13 +8282,9 @@ and their history are the same in every style. Tests `MeterPlanTests`, `IoStyles
   round when a bar is narrower than 8), as many in the reading's role (the accent, Caution, Critical) as
   the last answer earns: up to 50 ms 4 bars, up to 100 ms 3, up to 200 ms 2, slower 1, an unanswered
   probe or none yet 0 (`PingSignal.Thresholds`); the rest the Track role. The latency is the reading.
-- **[S-6264]** **Numbers** (network): download and upload, two Readouts at 28 each behind its arrow (the
-  lead glyph, secondary), always on one line as Task Manager writes send and receive (user request
-  2026-11-15): download's column as wide as its widest case, so upload never moves, then 24
-  (`MeterSizing.NumbersGap`), then upload; one reading's height (84), from the line's own width
-  (`MeterSizing.NumbersWidth` and the inset) to 480; in a larger card the two scale up as one block
-  ([S-14241]). No history. The disk's two directions are its Bars
-  style's rows ([S-6265]): each carries a bar, so each keeps its row; its Number style is one figure.
+- **[S-6264]** *(Retired 2026-12-08 by [S-17190]: the network's download and upload are two items of one list.)*
+  **Numbers** (network): download and upload, two Readouts at 28 on one line, scaled up as one block. The disk's two
+  directions are its Bars style's rows ([S-6265]).
 - **[S-6265]** **Bars** (disk): the total rate as the reading, and under it a labelled row for reads
   and one for writes ("Read  42 MB/s"), each with a bar (the shared bar rows, [S-6304]).
 - **[S-6266]** **Ring** (battery): the Chart block's ring of the charge in its role, as large as the
@@ -8433,12 +8428,32 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   `memoryInUse`, ... drawing Line), and where it had details its **facts**, a single metric each (`cpuSpeed`, ..., [S-14604]); extra atoms: CPU cores, GPU engines, network
   adapters. Every atom of a subject reads the subject's one series or feed from the hub ([S-2504]).
   Inside its range an atom shows the same parts, nothing appearing with size ([S-11800]).
-- **[S-11001]** **A reading** keeps its header (the subject's name; the device as its label) and draws
-  the number at the family's 28 with its unit (`FamilyType.Big28`): one height (36 + 36 + 12 = 84),
-  120..480 wide (as wide as two readings run, so a column of readings and the network's two line up at one
-  width; 320 until 2026-11-15), a new one 160 (`MeterSizing.Reading`); two readings (network's both directions) stand
-  on its one line, 24 apart ([S-6264]). Its other drawings are styles of the same atom, each its own
-  sizing.
+- **[S-11001]** **A reading** in its default (Number) style is the item base's item ([S-17190]): one item tall (60),
+  its width from its least to no practical most. Its other drawings are styles of the same atom, each its own sizing.
+  (Before 2026-12-08 the reading was the number at 28 alone, scaled as one with its card, the network's two on one line,
+  [S-6264].)
+- **[S-17190]** **A system reading is the device item** (owner, 2026-12-08: "there are just too many different component
+  styles ... it is important that the components have the same look and feel ... use the same base components to create
+  the component compositions"; "the device and bluetooth widgets etc should be left alone more or less. i like them how
+  they are, you can orient yourself on those"; asked which look the single readings should share, his pick "A: device
+  item": "Same anatomy as the device widgets: icon, name + detail line, big value right, bar under icon where there is a
+  share. Fixed sizes, no giant icons."). The Number style of CPU, GPU, Memory, Disk, Ping and Network draws its reading as
+  List items of the item base (`MeterLook.Item`, `MeterView`'s item look over an `ItemList`, `MeterPart.Items`): the
+  kind's glyph as the lead (36; Caution or Critical under pressure), its name as the title (the kind's own label, "Memory":
+  the owner's sample "Memory / 16.6 of 32 GB", so [S-12801] does not hold here), one detail under it from what the kind
+  reads already (`MeterPart.Detail`: memory "17 GB of 32 GB", CPU its speed and temperature "3.41 GHz · 52 °C" from the
+  processor's figures, read only while this style is drawn, GPU its adapter's name, Disk "Read 13 MB/s · Write 3.1 MB/s",
+  Ping its host), its value with its unit at 28 at the end, and where the reading is a share (CPU, GPU, memory:
+  `MeterPart.Shares`) its bar under the glyph as wide as it ([S-17180]) in the reading's role; a rate or a latency has no
+  bar. No reading yet or none: "--", the empty track where it has a bar, and why in the detail's place (WR-10). The
+  **network** draws two items of one list, Download over Upload, each led by its arrow, its detail what it has moved since
+  Themia started ("6.9 GB received", "638 MB sent"; of the chosen adapter where there is one), their ends one width. The
+  face has the item's fixed sizes and never scales: one item tall (the network two, 120, `KeepsHeight`), from its least
+  (its glyph, the start of its texts and its widest value at 28 in the insets, at least 220: `MeterSizing.Item`, over
+  `ItemLayout.Face`) to no practical most, a new one 300; more width is room between the texts and the value. The card lights
+  as the one item and a click opens what the kind opens ([S-15745]); a moment pointed at on a chart of its subject stands
+  in the first item's value, its time in the detail's place ([S-11912]). Tests `SystemAtomsTests.S17190_`, the kinds'
+  tests.
 - **[S-11002]** *(Retired by [S-14713] as a kind: a history is its metric's graph; what follows is `cpuCores`' Graphs
   style's band.)* **A history** starts headerless and draws the band alone, edge to edge, no number:
   160..640 wide, 48..200 tall, a new one 160 × 64 (`MeterSizing.History`); a wider card is a longer
@@ -8478,13 +8493,13 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-11090]** **The groups of the old cards** (`ReadyMadeGroups`, home: the subject's family): each
   old card is a group of its atoms, touching, the first with the header, the others headerless, about
   as wide as the old card and tighter, each history its metric drawing Line ([S-14713], 64 tall, 200 wide at least: a
-  metric's least width): **CPU** (`cpu` over `cpuLoad`, 200 wide), **CPU cores**
-  (`cpu` over `cpuCores`), **CPU details** (`cpu` 240 × 84 over its four metrics, [S-14607]), **Memory**
-  (`memory` over `memoryInUse`, 200 wide), **Memory details** (`memory` over its four metrics, 260 wide),
-  **GPU** (`gpu` over `gpuLoad`, 200 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
-  **Disk** (`disk` over `driveActivity`, 200 wide), **Network** (`network` over `networkDownload`, 344 wide: its one line, [S-6264]),
+  metric's least width; a reading the item's 60, the network's two items 120, [S-17190]): **CPU** (`cpu` over `cpuLoad`, 240
+  wide), **CPU cores** (`cpu` over `cpuCores`, 240 wide), **CPU details** (`cpu` 240 × 60 over its four metrics, [S-14607]),
+  **Memory** (`memory` over `memoryInUse`, 240 wide), **Memory details** (`memory` over its four metrics, 260 wide),
+  **GPU** (`gpu` over `gpuLoad`, 240 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
+  **Disk** (`disk` over `driveActivity`, 300 wide), **Network** (`network` over `networkDownload`, 344 wide),
   **Network details** (`network` over its four metrics over `networkAdapters` of two rows, 344 wide),
-  **Ping** (`ping` over `pingAverage`, 200 wide), **Ping details** (`ping` over its four metrics), **Battery**
+  **Ping** (`ping` over `pingAverage`, 260 wide), **Ping details** (`ping` over its four metrics), **Battery**
   (`battery` over `batteryCharge`, 200 wide), **Battery details** (`battery` over its four metrics), **Drive**
   (`drive` over its four metrics, 260 wide).
 
@@ -9873,7 +9888,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   focus session (48 × 32), countdown (text 82 × 32, ring 103 × 103, flip 76 × 36; its date or units and its name give
   way, the bar stays), music (its lines are its reading, Body: 166 × 44; the transport gives way), music progress (its
   times are its reading: nothing gives way, 156 × 32), next meeting (its title: 116 × 32; its lines and the end column
-  give way), the meters' Number look (cpu, gpu, memory, ping, battery 40 × 32, disk 48 × 32: the kind's glyph and the unit give way). Was:
+  give way); the meters' Number look until 2026-12-08 (cpu, gpu, memory, ping 40 × 32, disk 48 × 32; now the item, [S-17190]). Was:
   each at its Caption's floor, three quarters of its natural box (a recycle bin 135 × 84, a countdown 345 × 104).
   Tests `FaceFloorTests.S12833_` (a Readout's parts, a Controls row, a stated face only shrinking),
   `ReadingFaceFloorTests.S12833_` (each kind's least height bound, every part at its natural box, monotonic).
@@ -9881,7 +9896,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   be a space at the top"; WR-3, WR-4). A FontIcon's box is its em (Segoe Fluent Icons: ascent the em, descent 0), but
   most glyphs ink only part of it: the memory chip leaves an eighth over and under, the drive is a flat bar through
   the middle, the battery a third over and under and an eighth before it. A Readout led by one (`ReadoutBlock`: the
-  meters' Number look, the network's arrows, Weather now's sky) reads its ink as where the glyph draws in its box,
+  meters' gauge and pictures, Weather now's sky) reads its ink as where the glyph draws in its box,
   measured as every glyph's is ([S-14200]: `InkMeter`, `Ink`'s glyph; unmeasured, its whole box;
   `LineInk.With(LineInk, …)`), so its block scales until the glyph's or the figures' ink, whichever reaches further,
   fills the height, and on the start side its box reaches back over the room its glyph leaves there, as measured
@@ -9889,8 +9904,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   does; the gap to the value is still from its box. One path: the meter, never a table of the font's glyphs beside it.
   Was: a memory card 320 × 120 had 24 over its chip and 21 under it, a disk card 29 over its drive, a battery 39 over
   and under. Tests `GlyphInkTests.S14240_`.
-- **[S-14241]** **The network's two readings fill their card as one block** (owner, 2026-11-19, WR-7: "All together,
-  scaled"). The Numbers look ([S-6264]) stands its two Readouts, download and upload on the one line, as one part of
+- **[S-14241]** *(Retired 2026-12-08 with [S-6264]: the network's readings are two items, [S-17190].)* **The network's
+  two readings fill their card as one block** (owner, 2026-11-19, WR-7: "All together, scaled"). The Numbers look ([S-6264]) stands its two Readouts, download and upload on the one line, as one part of
   the reading's fit (`ReadingFit`, [S-12808]): they scale up together until their ink fills the height or the width
   stops them, the download's column still holding its widest so the upload never moves as the figures change. Was:
   both at 28 in the left half of any card, centred in its height (688 × 120: 46 over, 46 under, 403 to the right).

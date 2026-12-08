@@ -83,7 +83,7 @@ public static class ReadyMadeGroups
     /// <summary>
     /// [S-2474] [S-11090] [S-14713] This PC: the four readings in one column of one width, each over its graph, the metric
     /// it is with its graph shown (owner, 2026-11-15: "the this pc group should be one column not multiple"); the width is
-    /// network's, whose two readings stand on one line ([S-6264]).
+    /// network's, its download and upload two items ([S-17190]).
     /// </summary>
     public static ReadyMadeGroup ThisPc { get; } = Headed(new("thisPc", Str.Groups_Recipe_ThisPc, Str.Groups_Recipe_ThisPcAbout, Glyphs.Display, AddFolderId.System,
     [
@@ -95,8 +95,8 @@ public static class ReadyMadeGroups
         // group's page reads one Chart span, not "Mixed" ([S-11751]).
         new("disk", new(0, 248, 344, 60)),
         new("driveActivity", new(0, 308, 344, 64), Config: """{ "trend": "Line", "span": 60 }"""),
-        new("network", new(0, 372, 344, 60)),
-        new("networkDownload", new(0, 432, 344, 64), Config: Graph),
+        new("network", new(0, 372, 344, 120)),
+        new("networkDownload", new(0, 492, 344, 64), Config: Graph),
     ]) { Starter = 2 });
 
     /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next meeting and the tasks under them.</summary>
@@ -137,15 +137,15 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14713] CPU: the reading over its graph (its metric with its graph shown).</summary>
     public static ReadyMadeGroup Cpu { get; } = Headed(new("cpu", Str.Groups_Recipe_Cpu, Str.Groups_Recipe_CpuAbout, Glyphs.Cpu, AddFolderId.Processor,
     [
-        new("cpu", new(0, 0, 200, 60)),
-        new("cpuLoad", new(0, 60, 200, 64), Config: Graph),
+        new("cpu", new(0, 0, 240, 60)),
+        new("cpuLoad", new(0, 60, 240, 64), Config: Graph),
     ]));
 
     /// <summary>[S-11090] CPU cores: the reading over a bar per core.</summary>
     public static ReadyMadeGroup CpuCores { get; } = Headed(new("cpuCores", Str.Groups_Recipe_CpuCores, Str.Groups_Recipe_CpuCoresAbout, Glyphs.Cpu, AddFolderId.Processor,
     [
-        new("cpu", new(0, 0, 160, 60)),
-        new("cpuCores", new(0, 60, 160, 64)),
+        new("cpu", new(0, 0, 240, 60)),
+        new("cpuCores", new(0, 60, 240, 64)),
     ]), Str.Groups_Recipe_Cpu);
 
     /// <summary>[S-11090] [S-14607] CPU details: the reading over the processor's facts, a single metric each (the old card's four).</summary>
@@ -158,8 +158,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14713] Memory: the reading over its graph (its metric with its graph shown).</summary>
     public static ReadyMadeGroup Memory { get; } = Headed(new("memory", Str.Groups_Recipe_Memory, Str.Groups_Recipe_MemoryAbout, Glyphs.Memory, AddFolderId.System,
     [
-        new("memory", new(0, 0, 200, 60)),
-        new("memoryInUse", new(0, 60, 200, 64), Config: Graph),
+        new("memory", new(0, 0, 240, 60)),
+        new("memoryInUse", new(0, 60, 240, 64), Config: Graph),
     ]));
 
     /// <summary>[S-11090] [S-14607] Memory details: the reading over its facts, a single metric each.</summary>
@@ -172,8 +172,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14713] GPU: the reading over its graph (its metric with its graph shown).</summary>
     public static ReadyMadeGroup Gpu { get; } = Headed(new("gpu", Str.Groups_Recipe_Gpu, Str.Groups_Recipe_GpuAbout, Glyphs.Gpu, AddFolderId.Graphics,
     [
-        new("gpu", new(0, 0, 200, 60)),
-        new("gpuLoad", new(0, 60, 200, 64), Config: Graph),
+        new("gpu", new(0, 0, 240, 60)),
+        new("gpuLoad", new(0, 60, 240, 64), Config: Graph),
     ]));
 
     /// <summary>[S-11090] [S-14607] GPU details: the reading over its facts, a single metric each.</summary>
@@ -186,30 +186,30 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14713] Disk: the reading over its graph (its metric with its graph shown).</summary>
     public static ReadyMadeGroup Disk { get; } = Headed(new("disk", Str.Groups_Recipe_Disk, Str.Groups_Recipe_DiskAbout, Glyphs.Disk, AddFolderId.System,
     [
-        new("disk", new(0, 0, 200, 60)),
-        new("driveActivity", new(0, 60, 200, 64), Config: Graph),
+        new("disk", new(0, 0, 300, 60)),
+        new("driveActivity", new(0, 60, 300, 64), Config: Graph),
     ]));
 
-    /// <summary>[S-11090] [S-14713] Network: download and upload on one line, over the download's graph (its metric with its graph shown).</summary>
+    /// <summary>[S-11090] [S-14713] Network: download over upload (two items, [S-17190]), over the download's graph (its metric with its graph shown).</summary>
     public static ReadyMadeGroup Network { get; } = Headed(new("network", Str.Groups_Recipe_Network, Str.Groups_Recipe_NetworkAbout, Glyphs.Network, AddFolderId.NetworkReading,
     [
-        new("network", new(0, 0, 344, 60)),
-        new("networkDownload", new(0, 60, 344, 64), Config: Graph),
+        new("network", new(0, 0, 344, 120)),
+        new("networkDownload", new(0, 120, 344, 64), Config: Graph),
     ]));
 
     /// <summary>[S-11090] Network details: the reading over the connection's facts and its adapters.</summary>
     public static ReadyMadeGroup NetworkDetails { get; } = Headed(new("networkDetails", Str.Groups_Recipe_NetworkDetails, Str.Groups_Recipe_NetworkDetailsAbout, Glyphs.Network, AddFolderId.NetworkReading,
     [
-        new("network", new(0, 0, 344, 60)),
-        .. Metrics(60, 344, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),
-        new("networkAdapters", new(0, 60 + (4 * Row), 344, 80), Config: """{ "rows": 2 }"""),
+        new("network", new(0, 0, 344, 120)),
+        .. Metrics(120, 344, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),
+        new("networkAdapters", new(0, 120 + (4 * Row), 344, 80), Config: """{ "rows": 2 }"""),
     ]), Str.Groups_Recipe_Network);
 
     /// <summary>[S-11090] [S-14713] Ping: the latency over its graph (its metric with its graph shown).</summary>
     public static ReadyMadeGroup Ping { get; } = Headed(new("ping", Str.Groups_Recipe_Ping, Str.Groups_Recipe_PingAbout, Glyphs.Network, AddFolderId.System,
     [
-        new("ping", new(0, 0, 200, 60)),
-        new("pingAverage", new(0, 60, 200, 64), Config: Graph),
+        new("ping", new(0, 0, 260, 60)),
+        new("pingAverage", new(0, 60, 260, 64), Config: Graph),
     ]));
 
     /// <summary>[S-11090] [S-14607] Ping details: the latency over its statistics, a single metric each.</summary>

@@ -22,7 +22,8 @@ I/O meters' are `IoStylesHostTests`.
 - **[S-1175]** Its options are on the properties menu ([S-3719], user request 2026-10-19), no settings
   page: Appearance, then Host (the host measured at its end, the default resolver while none is typed;
   a click asks for another beside the menu, refused as typed when it is not a host, [S-109]).
-- **[S-6273]** Ping: `PingConfig.Style`, **Number** (the latency at 28, [S-11001]: one height, 84) and
+- **[S-6273]** Ping: `PingConfig.Style`, **Number** (the device item, [S-17190]: its glyph, "Ping" over the host it asks,
+  or why a probe went unanswered, the latency at 28 at the end, no bar; one item tall, 60, 250 wide at least) and
   **Signal bars** ([S-6263], [S-11004]: the bars under the latency, 24..48 tall as the card is); the
   header's problem glyph ([S-1170]) and Refresh are the same in both. The old Graph style is the Ping
   history atom. No tier ladder is left.

@@ -258,7 +258,6 @@ public sealed class WidgetSizingTests
     [Theory]
     [InlineData("music")]
     [InlineData("clock")]
-    [InlineData("cpu")]
     [InlineData("quickToggle")]
     public void S17100_the_scaled_faces_stop_their_height_at_their_shape(string id)
     {

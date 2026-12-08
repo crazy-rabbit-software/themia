@@ -33,7 +33,7 @@ public sealed class NetworkModule : IWidgetModule
         Label = NetworkStr.WidgetsA_Catalog_Network_Label.Local(),
         Description = NetworkStr.WidgetsA_Catalog_Network_Description.Local(),
         Glyph = Glyphs.Network,
-        Sizing = _ => MeterSizing.Reading(MeterLook.Numbers, NetworkMeter.Worst),
+        Sizing = _ => MeterSizing.Item(NetworkMeter.Worst, items: 2),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.NetworkReading, 0, 0),

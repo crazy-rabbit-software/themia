@@ -1,5 +1,10 @@
 {
-  "$englishOnly": [],
+  "$englishOnly": [
+    "styles.network.received",
+    "styles.network.sent"
+  ],
   "widgetsA.catalog.network.description": "Bytes per second across the active adapters",
-  "widgetsA.catalog.network.label": "Network"
+  "widgetsA.catalog.network.label": "Network",
+  "styles.network.received": "{size} received",
+  "styles.network.sent": "{size} sent"
 }

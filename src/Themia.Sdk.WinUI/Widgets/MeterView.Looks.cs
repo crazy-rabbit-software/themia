@@ -9,7 +9,9 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -17,7 +19,7 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// [S-6300] The meter's styles, each the reading and one part of the Chart block's under it
 /// (<see cref="MeterLook"/>): the history, a gauge, the items as columns, rows, rings or graphs, the
-/// battery, a ring, the signal bars, or two readings. The reading is the same Readout on the same
+/// battery, a ring, the signal bars, or the reading as the item base's item. The reading is the same Readout on the same
 /// ladder in every look; only the part changes, and what one look builds or watches is released when
 /// another is chosen ([S-6005]). Each look is one <see cref="IMeterLook"/>: it builds its part, shows a reading and the
 /// items on it, lays it in the content box and lets it go; the view holds the one it draws. Where each goes is
@@ -40,12 +42,6 @@ public sealed partial class MeterView
     {
         /// <summary>Whether it draws the kind's items (cores, engines), which the view watches for it.</summary>
         bool WantsItems => false;
-
-        /// <summary>[S-12814] The block the reading stands in, scaled as one (the Number looks); null for the others.</summary>
-        ReadingFit? Fit => null;
-
-        /// <summary>[S-12833] The parts its block states (the Number look's: its glyph and unit give way first); null: all drawn.</summary>
-        FaceParts? Face => null;
 
         /// <summary>Build its part into the view, the reading moved where it stands in it.</summary>
         void Build();
@@ -71,6 +67,15 @@ public sealed partial class MeterView
         /// </summary>
         double Block(double width, double height) => 0;
 
+        /// <summary>[S-12814] The block the reading stands in, scaled as one (the battery's, the signal bars'); null for the others.</summary>
+        ReadingFit? Fit => null;
+
+        /// <summary>
+        /// [S-11912] The reading standing at a moment pointed at on a chart: <paramref name="value"/> then, <paramref name="caption"/>
+        /// its time; false where the view's own reading says it (every look but the item's).
+        /// </summary>
+        bool Moment(string value, string caption) => false;
+
         /// <summary>Take its part down, the reading back in its row.</summary>
         void Release();
     }
@@ -87,13 +92,6 @@ public sealed partial class MeterView
             _shown.Build();
         }
 
-        // [S-12833] The Number look's parts: in a smaller card its glyph and unit give way before its figures. The Numbers
-        // look's two readings never go under their own size ([S-6264]): every part is drawn.
-        if (_shown.Fit is { } fit)
-        {
-            fit.Face = _shown.Face;
-        }
-
         WatchItems();
     }
 
@@ -101,8 +99,7 @@ public sealed partial class MeterView
     private IMeterLook Make(MeterLook look) => look switch
     {
         MeterLook.Gauge or MeterLook.Ring => new Dial(this, half: look == MeterLook.Gauge),
-        MeterLook.Number => new Number(this),
-        MeterLook.Numbers => new Numbers(this),
+        MeterLook.Item => new ItemReading(this),
         MeterLook.Columns => new Columns(this),
         MeterLook.Rows => new Rows(this),
         MeterLook.Tiles => new Tiles(this),
@@ -447,96 +444,54 @@ public sealed partial class MeterView
     }
 
     /// <summary>
-    /// [S-12814] [S-11001] The reading alone, scaled up as one to fill the content (its first ink on the top): the largest
-    /// size its width and height take (the fit keeps the sides' and the foot's insets).
+    /// [S-17190] The reading as the item base's items (owner, 2026-12-08, his pick "A: device item": "Same anatomy as the
+    /// device widgets: icon, name + detail line, big value right, bar under icon where there is a share. Fixed sizes, no giant
+    /// icons."): one List item a reading (the network's two) of the device item's one size from the card's top edge, as an
+    /// item's face draws it (<see cref="ItemFace"/>); the card lights as one (the view's <c>OpensLight</c>), the list's own
+    /// light is off.
     /// </summary>
-    private sealed class Number(MeterView view) : IMeterLook
+    private sealed class ItemReading(MeterView view) : IMeterLook
     {
-        public ReadingFit Fit { get; } = new();
-
-        public FaceParts? Face => MeterSizing.Face(view.Worst);
+        private readonly ItemList _list = new(view._host) { LightsItems = false };
 
         public void Build()
         {
-            SetRowSpan(Fit, 2);
             view.Children.Remove(view._reading);
-            view._reading.Margin = default;
-            Fit.Parts.Add(view._reading);
-            view.Children.Add(Fit);
-            Hold();
-        }
-
-        /// <summary>The worst case may follow the config (a drive, an adapter): held again with every layout.</summary>
-        public void Lay(double width, double height) => Hold();
-
-
-        /// <summary>
-        /// [S-15748] WR-15 (owner, 2026-11-20: "the clock right now changes its layout depending on the time that it shows"): the
-        /// running reading is sized and stood by its kind's widest (<see cref="FigureTemplate"/>), so a new value never
-        /// re-lays or rescales the block ("1.7 MB/s" and "4.3 MB/s" had drawn at different scales and places).
-        /// </summary>
-        private void Hold()
-        {
-            var worst = view.Worst;
-            view._reading.Hold(FigureTemplate.Of(worst.Value), worst.Unit);
-        }
-
-        public void Release()
-        {
-            view._reading.Hold(string.Empty);
-            view.Children.Remove(Fit);
-            Fit.Parts.Remove(view._reading);
-        }
-    }
-
-    /// <summary>
-    /// [S-6264] [S-14241] Download then upload on the one line, NumbersGap apart, both at 28: one block in the fit, as the
-    /// Number look's one is (WR-7, owner 2026-11-19: "All together, scaled"), scaled up as one until their ink fills the
-    /// height or the width stops them.
-    /// </summary>
-    private sealed class Numbers(MeterView view) : IMeterLook
-    {
-        private readonly ReadoutBlock _second = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
-        private readonly Grid _box = new() { ColumnSpacing = MeterSizing.NumbersGap, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
-
-        public ReadingFit Fit { get; } = new();
-
-        public void Build()
-        {
-            view.Move(view._reading, _box);
-            view._reading.Margin = default;
-            _box.Children.Add(_second);
-            SetRowSpan(Fit, 2);
-            Fit.Parts.Add(_box);
-            view.Children.Add(Fit);
+            SetRowSpan(_list, 2);
+            view.Children.Add(_list);
         }
 
         public void Show(MeterReading reading, ColourRole role)
         {
-            var up = reading.Available && reading.Second is { } second && double.IsFinite(second) ? Formatting.Rate(second) : "--";
-            ShowReading(_second, up, reading.Available, Glyphs.Upload, role);
+            if (view._standsAt is null)
+            {
+                Draw(view._part.Items(reading, role));
+            }
         }
 
-        public void Lay(double width, double height)
+        public bool Moment(string value, string caption)
         {
-            _box.RowDefinitions.Clear();
-            _box.ColumnDefinitions.Clear();
+            // The first item (the network's download) at the moment, its time in the detail's place.
+            var items = view._part.Items(view._last ?? view._part.Waiting, ColourRole.Accent);
+            if (items.Count == 0)
+            {
+                return true;
+            }
 
-            // The download's column holds its widest, so the upload never moves as the figures change.
-            _box.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(MeterSizing.ReadingWidth(view.Worst)) });
-            _box.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            SetColumn(view._reading, 0);
-            SetColumn(_second, 1);
-            SetRow(_second, 0);
-            _second.Use(FamilyType.Big28);
+            var split = ReadoutRules.Split(value);
+            Draw([items[0] with { End = ItemEnd.Reading(split.Value, split.Unit), Subtitle = caption }, .. items.Skip(1)]);
+            return true;
         }
 
-        public void Release()
+        private void Draw(IReadOnlyList<Item> items)
         {
-            view.Children.Remove(Fit);
-            _box.Children.Remove(view._reading);
-            SetColumn(view._reading, 0);
+            var shape = ItemShape.Device with { Bar = items.Any(i => i.Bar is not null), Even = items.Count > 1 };
+            _list.Show(items, new ItemDraw([], shape));
         }
+
+        public void Lay(double width, double height) => _list.Size(view._area);
+
+        public void Release() => view.Children.Remove(_list);
     }
 
     /// <summary>[S-6303] [S-1113] [S-14818] A vertical bar per item, the first core on the left in every language, each core's column an item sharing the card's width from its left edge to its right, touching, its bar standing in its middle.</summary>

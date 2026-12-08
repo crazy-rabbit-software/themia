@@ -63,11 +63,6 @@ public sealed class ReadingFaceFloorTests
         { "countdown", "text", 40, 104 },
         { "countdown", "ring", 104, 281 },
         { "countdown", "flip", 40, 74 },
-        { "cpu", "number", 45, 45 },
-        { "gpu", "number", 45, 45 },
-        { "memory", "number", 45, 45 },
-        { "disk", "number", 45, 45 },
-        { "ping", "number", 45, 45 },
     };
 
     [Theory]

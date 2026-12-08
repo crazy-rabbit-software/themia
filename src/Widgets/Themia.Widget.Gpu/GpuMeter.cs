@@ -1,3 +1,4 @@
+using Themia.App.Services;
 using Themia.Core.Links;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -16,5 +17,11 @@ internal sealed class GpuMeter : GpuPart
     public override MeterLook Look(WidgetConfig config) => Look((config as GpuConfig)?.Style ?? GpuStyle.Number);
 
     /// <summary>[S-6320] The drawing a style is.</summary>
-    internal static MeterLook Look(GpuStyle style) => style == GpuStyle.Gauge ? MeterLook.Gauge : MeterLook.Number;
+    internal static MeterLook Look(GpuStyle style) => style == GpuStyle.Gauge ? MeterLook.Gauge : MeterLook.Item;
+
+    /// <summary>[S-17190] The load is a share of the adapter: the bar under its glyph.</summary>
+    public override bool Shares => true;
+
+    /// <summary>[S-17190] Which adapter it is ("NVIDIA GeForce RTX 4070"), as the GPU feed names it.</summary>
+    public override string Detail(MeterReading reading) => AdapterName ?? string.Empty;
 }
