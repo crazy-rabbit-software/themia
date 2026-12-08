@@ -9,7 +9,7 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.Sdk.WinUI.Items;
 
 /// <summary>
-/// [S-16947] [S-16631] [S-4657] [S-15165] An item's lead in its slot (36 in a List item, the reading's line; 16 in a compact row
+/// [S-16947] [S-16631] [S-4657] [S-15165] An item's lead in its slot (36 in a List item, the reading's line; 24 in a dense row; 16 in a compact row
 /// and a table; 32 in a column and a card): a drive's own picture as This PC draws it (the system icon of its root, asked once
 /// per drive and medium; its kind's stock icon where the drive is a render's or not there), a person's monogram in its
 /// ring, a picture only the widget draws (an app's icon, through <see cref="Own"/>), else the glyph in its role. The glyph
@@ -62,8 +62,9 @@ public sealed partial class ItemLeadSlot : Grid
         _glyph.Glyph = lead.Glyph;
         _glyph.Foreground = Family.Brush(lead.Role);
 
-        // [S-586] A monogram where it reads (a 16 slot holds no two initials: the glyph there).
-        if (lead.Monogram is { Length: > 0 } initials && _side >= FamilyShape.IconLarge)
+        // [S-586] [S-17470] A monogram where it reads (a 16 slot holds no two initials: the glyph there; a Dense row's 24 does,
+        // its initials a step down).
+        if (lead.Monogram is { Length: > 0 } initials && _side > FamilyShape.Icon)
         {
             ShowMonogram(initials);
             return;

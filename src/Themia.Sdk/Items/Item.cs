@@ -28,6 +28,9 @@ public enum ItemStyle
 
     /// <summary>[S-16945] The items as rows and their parts as aligned columns, with optional column titles.</summary>
     Table = 4,
+
+    /// <summary>[S-17470] The items stacked in one column of dense rows: the Dense density.</summary>
+    DenseList = 5,
 }
 
 /// <summary>
@@ -44,6 +47,12 @@ public enum ItemDensity
 
     /// <summary>[S-17331] One line: a 16 lead, the title, a secondary text after it where it fits, the end in Body; 30.</summary>
     Compact = 1,
+
+    /// <summary>
+    /// [S-17470] The Regular row tighter (owner, 2026-12-08: "the feed widget is too spacious, i want you to create a dense
+    /// version for it that you can also use for other widgets"): a 24 lead, the title over its subtitle, the end in Caption; 40.
+    /// </summary>
+    Dense = 2,
 }
 
 /// <summary>
@@ -68,14 +77,34 @@ public interface IListDensity
 /// <summary>[S-17330] An item list's arrangement as its density and back.</summary>
 public static class ItemDensities
 {
-    /// <summary>The density an arrangement draws: Column list Compact, every other Regular.</summary>
-    public static ItemDensity Of(ItemStyle style) => style == ItemStyle.ColumnList ? ItemDensity.Compact : ItemDensity.Regular;
+    /// <summary>The density an arrangement draws: Column list Compact, Dense list Dense, every other Regular.</summary>
+    public static ItemDensity Of(ItemStyle style) => style switch
+    {
+        ItemStyle.ColumnList => ItemDensity.Compact,
+        ItemStyle.DenseList => ItemDensity.Dense,
+        _ => ItemDensity.Regular,
+    };
 
-    /// <summary>The arrangement that draws <paramref name="density"/>: Regular the List, Compact the Column list.</summary>
-    public static ItemStyle Style(ItemDensity density) => density == ItemDensity.Compact ? ItemStyle.ColumnList : ItemStyle.List;
+    /// <summary>The arrangement that draws <paramref name="density"/>: Regular the List, Dense the Dense list, Compact the Column list.</summary>
+    public static ItemStyle Style(ItemDensity density) => density switch
+    {
+        ItemDensity.Compact => ItemStyle.ColumnList,
+        ItemDensity.Dense => ItemStyle.DenseList,
+        _ => ItemStyle.List,
+    };
 
-    /// <summary>Whether an arrangement is one of the two densities' (List or Column list).</summary>
-    public static bool IsRow(ItemStyle style) => style is ItemStyle.List or ItemStyle.ColumnList;
+    /// <summary>Whether an arrangement is one of the densities' (List, Dense list or Column list).</summary>
+    public static bool IsRow(ItemStyle style) => style is ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList;
+
+    /// <summary>[S-17470] The lines a row of <paramref name="density"/> stands: Compact one, Dense and Regular two.</summary>
+    public static int Lines(ItemDensity density) => density == ItemDensity.Compact ? 1 : 2;
+
+    /// <summary>
+    /// [S-17470] The density a list in <paramref name="density"/> takes for <paramref name="lines"/> lines a row: one is Compact,
+    /// two or more keep a two-line density (Compact steps to Dense, the two-line rows' default).
+    /// </summary>
+    public static ItemDensity WithLines(ItemDensity density, int lines)
+        => lines >= 2 ? (density == ItemDensity.Compact ? ItemDensity.Dense : density) : ItemDensity.Compact;
 }
 
 /// <summary>

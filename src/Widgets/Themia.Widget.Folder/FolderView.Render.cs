@@ -645,14 +645,14 @@ internal sealed partial class FolderView
             var view = new ItemView(_widgetHost, ItemDensities.Style(density), ItemBarAt.Lead);
             block.Face(view, view.TitleText, KitItemFace.LeadSide(density));
             view.Lead.Own = (_, _) => new Grid { Children = { icon } };
-            var regular = density == ItemDensity.Regular;
+            var twoLines = density != ItemDensity.Compact;
             var modified = plan?.Modified == true ? FolderFormatting.Modified(entry.Modified, now) : null;
             view.Show(
                 new Item(
                     entry.FullPath,
                     FileNamesDisplay(entry),
                     new ItemLead(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, Key: entry.FullPath),
-                    regular ? _widgetHost.FileIcons.TypeName(entry) : string.Empty,
+                    twoLines ? _widgetHost.FileIcons.TypeName(entry) : string.Empty,
                     modified is { Length: > 0 } ? ItemEnd.Text(modified) : null),
                 new ItemDraw([], default));
             name = view.TitleText;

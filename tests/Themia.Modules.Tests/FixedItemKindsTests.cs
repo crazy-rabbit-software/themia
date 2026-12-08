@@ -90,7 +90,7 @@ public sealed class FixedItemKindsTests
         foreach (var (screen, scale) in Displays)
         {
             var grid = SizeFit.Grid(screen, scale);
-            foreach (var density in new[] { Themia.Sdk.Items.ItemDensity.Compact, Themia.Sdk.Items.ItemDensity.Regular })
+            foreach (var density in new[] { Themia.Sdk.Items.ItemDensity.Compact, Themia.Sdk.Items.ItemDensity.Dense, Themia.Sdk.Items.ItemDensity.Regular })
             {
                 var config = new TasksConfig { Density = density, ListId = Themia.Core.Tasks.TaskRules.TodayListId };
                 foreach (var card in Heights(config, screen, scale))

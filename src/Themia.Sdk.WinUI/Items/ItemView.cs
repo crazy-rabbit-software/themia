@@ -28,6 +28,8 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// (Caption, secondary), 12, its end (a reading at 28, a text, a button) at the item's end; 12 under that row the bar across
 /// it, the inset under the bar. <b>Column list</b> (the Compact density, [S-17331]): one line, a 16 lead, the title and its
 /// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, the bar under it.
+/// <b>Dense list</b> (the Dense density, [S-17470]): the List item tighter, 40 tall: a 24 lead, the title (Body) over its subtitle
+/// (Caption), the end in Caption, all centred down the row.
 /// <b>Row list</b> and <b>Grid</b>: a column of its parts, centred: the title, the 32 lead, the end, the bar (standing up in a
 /// row list), the subtitle, the note. <b>Table</b>: each part in its column. [S-17180] A bar under the lead (the devices')
 /// stands 4 under the lead instead, exactly as wide as the lead's box, the lead and its bar centred down the item (the lead
@@ -62,7 +64,7 @@ public sealed partial class ItemView : Grid
         _style = style;
 
         // [S-17180] A row list's bar stands in its column and a table's is its column, wherever the kind puts it.
-        _underLead = barAt == ItemBarAt.Lead && style is ItemStyle.List or ItemStyle.ColumnList or ItemStyle.Grid;
+        _underLead = barAt == ItemBarAt.Lead && style is ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList or ItemStyle.Grid;
         Background = Family.Brush(ColourRole.Clear);
 
         // [S-12831] An item of its widget: the layout dump and the item check see its box.
@@ -70,9 +72,12 @@ public sealed partial class ItemView : Grid
 
         var vertical = style is ItemStyle.RowList or ItemStyle.Grid;
         var compact = style is ItemStyle.ColumnList or ItemStyle.Table;
+        var dense = style == ItemStyle.DenseList;
+
+        // [S-17330] [S-17470] A density's row takes its lead from the one place every list's does (ItemLayout).
         var (side, glyph) = style switch
         {
-            ItemStyle.List => (FamilyType.Big28.LineHeight, FamilyType.Big28.FontSize),
+            _ when ItemDensities.IsRow(style) => (ItemLayout.LeadSide(ItemDensities.Of(style)), ItemLayout.LeadGlyph(ItemDensities.Of(style))),
             _ when vertical => (FamilyShape.IconLarge, FamilyShape.IconLarge),
             _ => (FamilyShape.Icon, FamilyShape.Icon),
         };
@@ -83,8 +88,9 @@ public sealed partial class ItemView : Grid
         // [S-17331] A compact row's subtitle stands on the title's line, so in its type.
         _subtitle = Line(vertical || compact ? FamilyType.Body : FamilyType.Caption, ColourRole.TextSecondary);
         _note = Line(FamilyType.Caption, ColourRole.TextSecondary);
-        _end = Line(FamilyType.Body, ColourRole.TextSecondary);
-        _second = Line(FamilyType.Body, ColourRole.TextSecondary);
+        // [S-17470] A dense row's end in Caption, as its second line.
+        _end = Line(dense ? FamilyType.Caption : FamilyType.Body, ColourRole.TextSecondary);
+        _second = Line(dense ? FamilyType.Caption : FamilyType.Body, ColourRole.TextSecondary);
         _end.TextTrimming = TextTrimming.None;
         _second.TextTrimming = TextTrimming.None;
         Family.Figures(_end);
@@ -128,7 +134,7 @@ public sealed partial class ItemView : Grid
             _texts = compact
                 ? new ItemLinePanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } }
                 : new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _title, _subtitle } };
-            BuildRow(compact);
+            BuildRow(compact, dense);
         }
     }
 
@@ -178,9 +184,9 @@ public sealed partial class ItemView : Grid
     /// lead, its width, the two centred down the item (the lead alone where there is no bar), the texts and the end centred
     /// down it too: where they stand without the bar.
     /// </summary>
-    private void BuildRow(bool compact)
+    private void BuildRow(bool compact, bool dense)
     {
-        Padding = compact || _underLead
+        Padding = compact || dense || _underLead
             ? new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0)
             : new Thickness(FamilySpace.Inset, FamilySpace.ContentTop, FamilySpace.Inset, 0);
         _ends.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
@@ -205,9 +211,10 @@ public sealed partial class ItemView : Grid
             };
             Place(_leadStack, 0, 0);
         }
-        else if (compact)
+        else if (compact || dense)
         {
-            // [S-17331] The Compact row's one line centred in the row, the bar's track 4 under it (its 8 the row's natural adds).
+            // [S-17331] [S-17470] The Compact row's one line (a Dense row's two) centred in the row, the bar's track 4 under it
+            // (its 8 the row's natural adds).
             _lead.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
             _bar.Margin = new Thickness(0, 0, 0, FamilySpace.S1);
             RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -259,7 +266,7 @@ public sealed partial class ItemView : Grid
     /// <summary>[S-17181] Hold its end's column to <paramref name="width"/> (0: its own), the end on the column's end.</summary>
     public void HoldEnd(double width)
     {
-        if (_style is ItemStyle.List or ItemStyle.ColumnList && ColumnDefinitions.Count > 2)
+        if (ItemDensities.IsRow(_style) && ColumnDefinitions.Count > 2)
         {
             ColumnDefinitions[2].MinWidth = double.IsFinite(width) ? Math.Max(0, width) : 0;
         }
@@ -344,7 +351,7 @@ public sealed partial class ItemView : Grid
         _title.Visibility = Shown(draw.Draws(item, ItemPart.Title));
 
         // The row faces carry the note on the subtitle's line; the columns and the table draw it on its own.
-        var rowFace = _style is ItemStyle.List or ItemStyle.ColumnList;
+        var rowFace = ItemDensities.IsRow(_style);
         var note = draw.Draws(item, ItemPart.Note) ? item.Note : string.Empty;
         var subtitle = draw.Draws(item, ItemPart.Subtitle) ? item.Subtitle : string.Empty;
         _subtitle.Text = rowFace && note.Length > 0 ? (subtitle.Length > 0 ? $"{subtitle} · {note}" : note) : subtitle;
