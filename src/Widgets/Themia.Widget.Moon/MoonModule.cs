@@ -29,8 +29,8 @@ public sealed class MoonModule : IWidgetModule
         Label = MoonStr.WidgetsC_Moon_Label.Local(),
         Description = MoonStr.WidgetsC_Moon_Desc.Local(),
         Glyph = Glyphs.Moon,
-        Sizing = c => MoonLayout.Face((MoonConfig)c) is { } face ? MoonLayout.Sizing((MoonConfig)c).ScalesDownTo(face) : MoonLayout.Sizing((MoonConfig)c),
-        Traits = WidgetTraits.None,
+        Sizing = c => MoonLayout.Sizing((MoonConfig)c),
+        Traits = WidgetTraits.HasItems, // [S-11120] the Disc style is one item of the item base
         Add = new(AddFolderId.Weather, 1, 2),
     };
 
@@ -38,7 +38,7 @@ public sealed class MoonModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => MoonMenu.Lines(menu, (MoonConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new MoonView();
+    public FrameworkElement CreateView(IWidgetHost host) => new MoonView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

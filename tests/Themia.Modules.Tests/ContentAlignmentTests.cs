@@ -60,11 +60,11 @@ public sealed partial class ContentAlignmentTests
     [Fact]
     public void S6581_readouts_align_and_lists_charts_and_buttons_do_not()
     {
-        WidgetId[] aligned = [new WidgetId("clock"), new WidgetId("countdown"), new WidgetId("date"), new WidgetId("weatherNow"), new WidgetId("quote"), new WidgetId("moon"), new WidgetId("airQuality"), new WidgetId("header"),
+        WidgetId[] aligned = [new WidgetId("clock"), new WidgetId("countdown"), new WidgetId("date"), new WidgetId("weatherNow"), new WidgetId("quote"), new WidgetId("airQuality"), new WidgetId("header"),
             new WidgetId("text")];
         Assert.Equal(aligned.Order(), ContentAlignment.All);
 
-        foreach (var kind in (WidgetId[])[new WidgetId("tasks"), new WidgetId("email"), new WidgetId("calendar"), new WidgetId("cpu"), new WidgetId("mixer"), new WidgetId("quickToggle"), new WidgetId("shutdown"), new WidgetId("folder"), new WidgetId("stock"), new WidgetId("exchangeRate")])
+        foreach (var kind in (WidgetId[])[new WidgetId("tasks"), new WidgetId("email"), new WidgetId("calendar"), new WidgetId("cpu"), new WidgetId("mixer"), new WidgetId("quickToggle"), new WidgetId("shutdown"), new WidgetId("folder"), new WidgetId("stock"), new WidgetId("exchangeRate"), new WidgetId("moon")])
         {
             Assert.False(ContentAlignment.Offers(kind), $"{kind}");
             Assert.False(ContentAlignment.Applies(Widget(kind)), $"{kind}");
@@ -74,9 +74,6 @@ public sealed partial class ContentAlignmentTests
     [Fact]
     public void S6581_some_styles_of_a_kind_align_and_others_do_not()
     {
-        Assert.True(ContentAlignment.Applies(Widget(new WidgetId("moon"), (int)MoonStyle.Disc)));
-        Assert.False(ContentAlignment.Applies(Widget(new WidgetId("moon"), (int)MoonStyle.PhaseMonth)));
-
         // Every face of the clock has one block to place.
         foreach (var style in Enum.GetValues<ClockStyle>())
         {
@@ -96,8 +93,6 @@ public sealed partial class ContentAlignmentTests
     public void S6582_without_a_choice_each_widget_sits_where_it_always_did()
     {
         Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("clock"))));
-        // [S-15810] The moon's readout centres, as the clock's: it fills one axis and shares the other alike (WR-3).
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("moon"))));
         // [S-16454] The weather summary's readout styles centre (their leftover shared alike).
         Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("weatherNow"), (int)WeatherNowStyle.LargeIcon)));
         Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("weatherNow"), (int)WeatherNowStyle.Minimal)));
@@ -117,12 +112,12 @@ public sealed partial class ContentAlignmentTests
         weather.Align = ContentAlign.Right;
         Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(weather));
 
-        // The moon's month keeps the choice, and draws its own default, until the disc is back.
-        var moon = Widget(new WidgetId("moon"), (int)MoonStyle.PhaseMonth);
-        moon.Align = ContentAlign.Right;
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(moon));
-        Assert.True(WidgetStyles.Set(moon.Config, (int)MoonStyle.Disc));
-        Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(moon));
+        // The air's Number keeps the choice, and draws its own default, until the gauge is back.
+        var air = Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number);
+        air.Align = ContentAlign.Right;
+        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(air));
+        Assert.True(WidgetStyles.Set(air.Config, (int)AirQualityStyle.Gauge));
+        Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(air));
 
         // A value outside the set never reaches a view.
         var clock = Widget(new WidgetId("clock"));
@@ -166,7 +161,7 @@ public sealed partial class ContentAlignmentTests
     {
         var quote = Widget(new WidgetId("quote"));
         quote.Align = ContentAlign.Right;
-        var (state, view, selection) = Selected(Widget(new WidgetId("clock")), quote, Widget(new WidgetId("tasks")), Widget(new WidgetId("moon"), (int)MoonStyle.PhaseMonth));
+        var (state, view, selection) = Selected(Widget(new WidgetId("clock")), quote, Widget(new WidgetId("tasks")), Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number));
 
         var offer = QuickSet.For(state, selection, view.Id);
         Assert.True(offer.CanAlign);
@@ -196,8 +191,8 @@ public sealed partial class ContentAlignmentTests
         var (state, view, selection) = Selected(Widget(new WidgetId("tasks")));
         Assert.False(QuickSet.For(state, selection, view.Id).CanAlign);
 
-        // The moon aligns, only not in its month style: no line either.
-        (state, view, selection) = Selected(Widget(new WidgetId("moon"), (int)MoonStyle.PhaseMonth));
+        // The air quality aligns, only not in its Number style: no line either.
+        (state, view, selection) = Selected(Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number));
         Assert.False(QuickSet.For(state, selection, view.Id).CanAlign);
     }
 
@@ -215,10 +210,10 @@ public sealed partial class ContentAlignmentTests
         Assert.Null(tasks.Align);
 
         // A choice on a style that does not take it is kept for the style that does.
-        var moon = Widget(new WidgetId("moon"), (int)MoonStyle.PhaseMonth);
-        moon.Align = ContentAlign.Left;
-        Assert.Null(ContentAlignment.Repair(moon));
-        Assert.Equal(ContentAlign.Left, moon.Align);
+        var air = Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number);
+        air.Align = ContentAlign.Left;
+        Assert.Null(ContentAlignment.Repair(air));
+        Assert.Equal(ContentAlign.Left, air.Align);
 
         var none = Widget(new WidgetId("clock"));
         Assert.Null(ContentAlignment.Repair(none));

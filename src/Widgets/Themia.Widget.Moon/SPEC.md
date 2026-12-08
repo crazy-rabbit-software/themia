@@ -12,14 +12,19 @@ phases), `MoonView.cs`, `MoonMenu.cs` (the shared place line, `SkyPlaceRows`), `
 renders), `Localization/Locales/` (its own `MoonStr`). Tests: `Tests/MoonTests.cs`, `Tests/MoonMenuTests.cs`.
 
 - **[S-3105]** *(Retired by [S-11120]: no rows and no ladder; the rows are the moon times' atom, [S-11125].)*
-- **[S-11120]** **What it shows**, the same at every size in its range: in the **Disc** style a Readout
-  of how much of the moon is lit on the family's 28 ("23%", [S-2449]), the moon drawn at its phase as
-  its lead at the step's size (`SkyMoonDisc`, [S-169]), the phase's name the Caption under it, centred
-  by default ([S-15810]); in **Phase month** the month's discs ([S-6050]). A Header widget over it
-  names it ([S-12481]); in a group it stands against a side a mate joins ([S-12483]).
-- **[S-11121]** **Sizes** (`MoonLayout.Sizing`): the disc one height (76: the 28's
-  line, the Caption, the insets), 140..320 wide, a new one 160; the month a new card's size of seven columns and
-  five rows of 28 cells (a 20 disc in each), the month's name 8 over them (212 × 180: the grid its discs' ink, [S-15673]).
+- **[S-11120]** **What it shows**, the same at every size in its range: in the **Disc** style one item of the item
+  base ([S-16957]; owner, 2026-12-08: "Same anatomy as the device widgets: icon, name + detail line, big value right ...
+  Fixed sizes, no giant icons"; `MoonLayout.Item`, drawn by `ItemFace` as the battery's): its lead the moon drawn at its
+  phase (`SkyMoonDisc`, [S-169]: mirrored for a southern observer, a role lower while below the horizon) at the item's
+  glyph size, the widget's own picture through the lead's key (`MoonLayout.LeadKey`); its name the phase's ("Waxing
+  gibbous"); its line the next full or new moon, whichever comes first, on its day where the observer is ("Full moon ·
+  Dec 24", `MoonLayout.Next`, [S-1491]); at its end how much of it is lit ("23%"), and that share as its bar under the row
+  (`MoonLayout.BarAt`, the one place to move it). In **Phase month** the month's discs ([S-6050]). A Header widget over it
+  names it ([S-12481]); in a group it stands against a side a mate joins ([S-12483]). Neither style takes a content
+  alignment ([S-6581]): the item's parts stand where the item base puts them, the month is the card's grid.
+- **[S-11121]** **Sizes** (`MoonLayout.Sizing`): the disc the item base's one face (`ItemLayout.Face`: one item tall,
+  never taller, a new one 300 wide, its least holding the moon, the line's start and "100%"); the month a new card's
+  size of seven columns and five rows of 28 cells (a 20 disc in each), the month's name 8 over them (212 × 180).
 - **[S-6050]** The moon's styles ([S-6000]), `MoonConfig.Style` (`MoonStyle`): **Disc** (the default)
   and **Phase month**: one small disc a day of the month holding now, each that day's phase at its
   local noon (`MoonMonth`, [S-6051]; the [S-169] drawing, mirrored for a southern observer), in reading
@@ -37,10 +42,7 @@ renders), `Localization/Locales/` (its own `MoonStr`). Tests: `Tests/MoonTests.c
   card has larger cells and discs; a smaller one goes down to where a disc is the glyph floor, 12 (WR-14), its name kept
   over the cells (119 × 113, `MoonLayout.Sizing`). Before, the discs stood on a fixed pitch centred in the card: 275 DIP of a 900 × 300
   card empty either side. Tests `MoonTests.S15805_`.
-- **[S-15810]** **The readout centres by default** (WR-3; owner, 2026-11-20, asked whether a reading that fills the card's
-  height but not its width may stand centred: "Centred is fine", the leftover shared alike on both sides): with no
-  alignment chosen the Disc's block stands centred (`MoonConfig.DefaultAlign`); at the start it left the whole spare
-  width on its right (267 DIP at 900 × 300). A chosen alignment still places it.
+- **[S-15810]** *(Retired by [S-11120]: the Disc is an item, which takes no alignment.)*
 - **[S-15811]** **The month's name inks on the card's top inset** (WR-1): its line's leading over its capitals reaches back
   over the inset (measured, `InkMeter.Line`), so its first ink stands 12 under the card's top as every face's, not 16;
   the cells start right under its line.

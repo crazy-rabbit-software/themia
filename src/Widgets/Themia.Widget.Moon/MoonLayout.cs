@@ -1,21 +1,68 @@
+using Themia.App.Shell;
+using Themia.Core.Astronomy;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-11120] [S-11121] The moon's two looks and their sizes. Disc: a Readout of how much of the moon is
-/// lit on the family's 28 ("23%"), the moon drawn at its phase as its lead at the step's size, the
-/// phase's name the Caption under it: one height, 140..320 wide. Phase month: a disc a day of the month
-/// holding now on a fixed grid of seven columns and five rows (31 days at most), a 20 disc on a 28 pitch,
-/// the month's name the Caption 8 over it: one size. The rise, set and the next full and new moon are
-/// the moon times' atom.
+/// [S-11120] [S-11121] The moon's two looks and their sizes. Disc: one item of the item base ([S-16957]; owner, 2026-12-08:
+/// "Same anatomy as the device widgets: icon, name + detail line, big value right ... Fixed sizes, no giant icons"): the moon
+/// drawn at its phase as its lead (its own picture), the phase's name as its name, the next full or new moon as its line, how
+/// much of it is lit at its end and as its bar: the item base's one face. Phase month: a disc a day of the month holding now
+/// on the card's grid, the month's name over it.
 /// </summary>
 public static class MoonLayout
 {
-    /// <summary>The widest share the moon prints, led by its disc, its phase's name under it.</summary>
-    public static ReadoutText Worst(string full = "100%") => ReadoutRules.Split(full) with { Lead = true, LineUnder = true };
+    /// <summary>The parts the Disc style's item has.</summary>
+    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar];
+
+    /// <summary>[S-11120] Where the lit share's bar stands: the one place to move it (under the row now).</summary>
+    public const ItemBarAt BarAt = ItemBarAt.Under;
+
+    /// <summary>[S-16957] What the Disc style's face draws: the parts, the share a reading at the end, its bar.</summary>
+    public static ItemShape Shape { get; } = ItemShape.Of(Parts, [], reading: true, barAt: BarAt);
+
+    /// <summary>[S-11120] The lead's key: the moon is the widget's own picture (<see cref="ItemLead.Key"/>), not a glyph.</summary>
+    public const string LeadKey = "moon";
+
+    /// <summary>[S-11120] The line: the next full or new moon and its day ("Full moon · Dec 4"), that day in <paramref name="zone"/>.</summary>
+    public static string Next(Locale locale, MoonEvent next, TimeZoneInfo zone)
+    {
+        ArgumentNullException.ThrowIfNull(zone);
+        var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(next.At, zone).DateTime);
+        return $"{MoonPhase.Label(locale, next.Name)} · {LocaleFormat.Date(locale, day, DateStyle.MonthDay)}";
+    }
+
+    /// <summary>
+    /// [S-11120] The moon at <paramref name="moment"/> as the Disc style's item: its phase's name, the next full or new moon,
+    /// how much is lit (end and bar). The picture is the view's (<see cref="LeadKey"/>); the glyph stands until it draws.
+    /// </summary>
+    public static Item Item(Locale locale, DateTimeOffset moment, TimeZoneInfo zone)
+    {
+        var moon = MoonPhase.At(moment);
+        var name = MoonPhase.Label(locale, moon.Name);
+        var line = Next(locale, MoonPhase.NextMajor(moment), zone);
+        var end = ItemEnd.Percent(locale, moon.Illumination);
+        return new Item(
+            "moon",
+            name,
+            new ItemLead(Glyphs.Moon, ColourRole.TextPrimary, Key: LeadKey),
+            line,
+            end,
+            new ItemBar(Math.Clamp(moon.Illumination, 0, 1)),
+            Tooltip: $"{name} · {end.Value}{end.Unit} · {line}");
+    }
+
+    /// <summary>[S-11121] The widest line the item says: the longer of the two events on the longest day's figures.</summary>
+    private static IEnumerable<string> Lines(Locale locale)
+    {
+        var day = LocaleFormat.Date(locale, new DateOnly(2026, 9, 28), DateStyle.MonthDay);
+        return new[] { MoonPhaseName.FullMoon, MoonPhaseName.NewMoon }.Select(n => $"{MoonPhase.Label(locale, n)} · {day}");
+    }
 
     /// <summary>[S-11121] A day's cell on the month's grid, and its disc in it (the gap round it holds today's ring).</summary>
     public const double Pitch = FamilyShape.Row1;
@@ -25,10 +72,6 @@ public static class MoonLayout
     public const int Columns = 7;
 
     public const int Rows = 5;
-
-    public const double Narrowest = 140;
-
-    public const double Widest = 320;
 
     /// <summary>[S-11121] The discs of a full month at a new card's size on their pitch: 188 × 132, what its natural size is made for.</summary>
     public static SizeDip Grid => new(((Columns - 1) * Pitch) + Disc, ((Rows - 1) * Pitch) + Disc);
@@ -52,24 +95,6 @@ public static class MoonLayout
         return new MoonCells(rows, cellWidth, cellHeight, room * Disc / Pitch, room);
     }
 
-    /// <summary>
-    /// [S-12833] The disc's parts (<see cref="FaceParts"/>): the share its main reading, at 9 in its least card, the moon
-    /// beside it; its unit and the phase's name give way on the way down. The phase month is no face scaled as one but the
-    /// card's grid ([S-15805]): none.
-    /// </summary>
-    public static FaceParts? Face(MoonConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        if (config.Style == MoonStyle.PhaseMonth)
-        {
-            return null;
-        }
-
-        var disc = FamilyType.Big28.FontSize + FamilySpace.GlyphGap;
-        return FaceParts.Readout(FamilyType.Big28, Worst() with { Lead = false }, 160 - (2 * FamilySpace.Inset) - disc)
-            .Led(FacePiece.Box(disc, FamilyType.Big28.LineHeight));
-    }
-
     /// <summary>[S-11121] The moon's sizing.</summary>
     public static WidgetSizing Sizing(MoonConfig config)
     {
@@ -83,8 +108,9 @@ public static class MoonLayout
             return WidgetSizing.Range(least, natural, natural);
         }
 
-        var height = FamilySpace.ContentTop + ReadoutRules.Height(FamilyType.Big28, Worst()) + FamilySpace.Inset;
-        return WidgetSizing.Range(new(Narrowest, height), new(160, height), new(Widest, height));
+        // [S-11121] Disc: one item tall (the item base's one face), from the least that holds the moon, the line's start and
+        // "100%" to a relaxed most.
+        return ItemLayout.Face(Shape, ItemLayout.WidestLine(Lines(Strings.Current)), ItemLayout.ReadingWidth);
     }
 }
 
