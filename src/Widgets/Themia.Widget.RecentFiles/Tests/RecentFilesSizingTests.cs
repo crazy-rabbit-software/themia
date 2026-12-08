@@ -1,6 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -12,16 +13,16 @@ public sealed class RecentFilesSizingTests
     private static WidgetDescriptor Kind => ModuleCatalog.Of(new WidgetId("recentFiles"));
 
     [Fact]
-    public void S11200_a_new_one_shows_six_files_of_two_lines_and_its_height_follows_the_rows()
+    public void S11200_a_new_one_shows_six_regular_files_and_its_height_follows_the_rows()
     {
         var config = new RecentFilesConfig();
-        Assert.Equal((6, 2), (config.Rows, config.Lines));
+        Assert.Equal((6, ItemDensity.Regular), (config.Rows, config.Density));
 
         var sizing = Kind.Sizing(config);
-        Assert.Equal(new SizeDip(300, 6 * 40), sizing.Natural);
+        Assert.Equal(new SizeDip(300, 6 * 60), sizing.Natural);
         Assert.Equal((220.0, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
 
-        Assert.Equal(3 * 30, Kind.Sizing(new RecentFilesConfig { Rows = 3, Lines = 1 }).Natural.Height);
+        Assert.Equal(3 * 30, Kind.Sizing(new RecentFilesConfig { Rows = 3, Density = ItemDensity.Compact }).Natural.Height);
     }
 
     [Fact]
@@ -29,29 +30,29 @@ public sealed class RecentFilesSizingTests
     {
         var sizing = Kind.Sizing(new RecentFilesConfig { Rows = 4 });
 
-        Assert.Equal(4 * 40, sizing.Natural.Height);
-        Assert.Equal(40, sizing.Min.Height);
+        Assert.Equal(4 * 60, sizing.Natural.Height);
+        Assert.Equal(60, sizing.Min.Height);
         Assert.Equal(6, new RecentFilesConfig().Rows);
     }
 
     [Fact]
-    public void S11200_its_menu_is_rows_and_lines_per_row()
+    public void S11200_its_menu_is_rows_and_density()
     {
         var lines = new Themia.Sdk.WinUI.WidgetMenuLines(() => { });
         new RecentFilesModule().MenuLines(lines, new RecentFilesConfig());
 
-        Assert.Equal([Str.Kit_Rows.Text(), Str.Kit_Lines.Text()], lines.Lines.Select(l => l.Text));
+        Assert.Equal([Str.Kit_Rows.Text(), Str.Kit_Density.Text()], lines.Lines.Select(l => l.Text));
     }
 
     [Fact]
-    public void S11200_rows_and_lines_out_of_range_are_repaired_and_a_copy_keeps_them()
+    public void S11200_rows_and_density_out_of_range_are_repaired_and_a_copy_keeps_them()
     {
-        var config = new RecentFilesConfig { Rows = 40, Lines = 0 };
+        var config = new RecentFilesConfig { Rows = 40, Density = (ItemDensity)9 };
         Assert.NotEmpty(config.Repair());
-        Assert.Equal((KitSizing.MaxRows, 1), (config.Rows, config.Lines));
+        Assert.Equal((KitSizing.MaxRows, ItemDensity.Regular), (config.Rows, config.Density));
 
-        var copy = (RecentFilesConfig)config.Clone();
-        Assert.Equal((config.Rows, config.Lines), (copy.Rows, copy.Lines));
+        var copy = (RecentFilesConfig)new RecentFilesConfig { Rows = 3, Density = ItemDensity.Compact }.Clone();
+        Assert.Equal((3, ItemDensity.Compact), (copy.Rows, copy.Density));
         Assert.Empty(new RecentFilesConfig().Repair());
     }
 }
