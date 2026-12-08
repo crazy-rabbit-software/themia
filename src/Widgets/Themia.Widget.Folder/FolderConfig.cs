@@ -3,6 +3,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Widget.Folder;
 
 namespace Themia.Core.Model;
@@ -60,7 +61,7 @@ public enum FolderSetting
 /// grid) and the columns (details). The rows and cells are the family's ([S-6711], [S-6713]): no size of their own.
 /// A style ignores the fields it does not use, and its page shows only its own ([S-4122]).
 /// </summary>
-public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>
+public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>, IListDensity
 {
     /// <summary>[S-4123] The layout; what were four widget kinds.</summary>
     public FolderStyle Style { get; set; } = FolderStyle.List;
@@ -119,6 +120,16 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
     public bool ShowDate { get; set; } = true;
 
     /// <summary>
+    /// [S-17330] The list's row (the item base's one row): Compact, one line with the file's icon at 16 (a file browser's
+    /// list), or Regular, the name over the file's type with its icon at 28. The list style's alone.
+    /// </summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Compact;
+
+    /// <summary>[S-17330] Only the list is drawn in the item base's row; the table, the grid and the icons have their own.</summary>
+    [JsonIgnore]
+    bool IListDensity.OffersDensity => Style == FolderStyle.List;
+
+    /// <summary>
     /// [S-4121] [S-4122] [S-6070] The lines the selection's page shows for the current style, in
     /// menu order: only what that style draws.
     /// </summary>
@@ -160,12 +171,20 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
         }
 
         Columns = clean;
+
+        if (!Enum.IsDefined(Density))
+        {
+            notes.Add($"{Kind}: density {(int)Density} is unknown; using Compact");
+            Density = ItemDensity.Compact;
+        }
+
         return notes;
     }
 
     public override WidgetConfig Clone() => new FolderConfig
     {
         Style = Style,
+        Density = Density,
         Path = Path,
         Navigation = Navigation,
         ClickMode = ClickMode,

@@ -24,7 +24,7 @@ public sealed class FolderPropertiesMenuTests
     }
 
     [Theory]
-    [InlineData(FolderStyle.List, new[] { "date", "search", "path", "ext", "sort" })]
+    [InlineData(FolderStyle.List, new[] { "date", "density", "search", "path", "ext", "sort" })]
     [InlineData(FolderStyle.Details, new[] { "columns", "titles", "search", "path", "ext" })]
     [InlineData(FolderStyle.Grid, new[] { "search", "path", "ext", "sort" })]
     [InlineData(FolderStyle.Icons, new[] { "search", "path", "sort" })]
@@ -35,6 +35,7 @@ public sealed class FolderPropertiesMenuTests
             [FolderStr.WidgetsB_Settings_Folder_Columns_Label.Text()] = "columns",
             [FolderStr.Folder_Settings_ColumnTitles.Text()] = "titles",
             [FolderStr.WidgetsB_Settings_Folder_DateModified.Text()] = "date",
+            [Str.Kit_Density.Text()] = "density",
             [FolderStr.Folder_Settings_SearchBox.Text()] = "search",
             [FolderStr.Folder_Settings_Path.Text()] = "path",
             [Str.Folder_ShowExtMenu.Text()] = "ext",
