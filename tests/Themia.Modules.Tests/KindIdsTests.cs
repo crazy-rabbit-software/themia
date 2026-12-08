@@ -19,7 +19,7 @@ public sealed class KindIdsTests
         "batteryVoltage", "bluetooth", "brightness", "calendar", "calendarAgenda", "calendarDay", "calendarWeek", "calendarYear", "character", "clipboard",
         "clock", "contact", "contacts", "countdown", "cpu", "cpuBaseSpeed", "cpuCoreCount",
         "cpuHandles", "cpuLoad", "cpuLogical", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "cpuUptime",
-        "date", "dawn", "daylight", "desktopItem", "deviceBatteries", "disk", "divider", "drive",
+        "date", "dawn", "daylight", "desktopItem", "deviceBatteries", "disk", "diskRead", "diskWrite", "divider", "drive",
         "driveActivity", "driveCapacity", "drives", "bluetoothDevice", "driveFileSystem", "driveFree", "driveType", "driveUsed", "dusk", "email",
         "fence", "focusSession", "folder", "gallery",
         "gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock",

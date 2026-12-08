@@ -22,30 +22,12 @@ internal static class SeriesProjections
             ? MeterSample.Of(new MeterReading(fraction, Formatting.Percent(fraction), true), ChartScale.Share)
             : new MeterSample(MeterReading.Unavailable(Str.WidgetsB_Meters_Unavailable.Text()), null);
 
-    /// <summary>[S-1162] [S-1820] Reads and writes per drive; the instance is a root or <see cref="Sources.AllDrives"/>.</summary>
+    /// <summary>
+    /// [S-1162] [S-1820] Reads and writes per drive; the instance is a root or <see cref="Sources.AllDrives"/>. [S-1164] A point
+    /// is the total and the writes (<see cref="DiskRules.Reading"/>).
+    /// </summary>
     public static MeterSample Disk(DiskSnapshot snapshot, string instance)
-    {
-        var all = instance == Sources.AllDrives;
-        var root = all ? SystemDrive.Root : instance;
-        var sample = DiskRules.Read(all ? DiskScope.AllDrives : DiskScope.OneDrive, root, snapshot.Activity?.Rates);
-
-        var reading = sample.State switch
-        {
-            // The fraction is only the "this is a sample" mark: a window-scaled chart plots the value.
-            DiskReadingState.Rate => new MeterReading(
-                ChartScale.Fraction(sample.Rates.Total, DiskRules.ChartFloor),
-                Formatting.Rate(sample.Rates.Total),
-                true,
-                Value: sample.Rates.Total),
-
-            // The counters' first collection: no rate yet, so no number and no point on the chart.
-            DiskReadingState.Waiting => new MeterReading(null, "--", false),
-            DiskReadingState.DriveMissing => MeterReading.Unavailable(Str.WidgetsB_Disk_Unavailable.Format(("drive", DiskRules.Instance(root)))),
-            _ => MeterReading.Unavailable(Str.WidgetsB_Meters_Unavailable.Text()),
-        };
-
-        return MeterSample.Of(reading, DiskRules.Scale);
-    }
+        => MeterSample.Of(DiskRules.Reading(Strings.Current, snapshot.Activity?.Rates, instance), DiskRules.Scale);
 
     /// <summary>
     /// [S-1190] [S-1191] Download (filled) and upload; [S-14963] the instance is an adapter's id (empty: every counted

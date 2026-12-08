@@ -1,4 +1,7 @@
+using Themia.App.Services;
+using Themia.App.Services.SystemData;
 using Themia.Core.Localization;
+using Themia.Sdk;
 
 namespace Themia.Core.Widgets;
 
@@ -190,6 +193,34 @@ public static class DiskRules
         return byInstance.Count == 0
             ? new DiskReading(DiskReadingState.Waiting)
             : new DiskReading(DiskReadingState.DriveMissing);
+    }
+
+    /// <summary>
+    /// [S-1820] [S-1164] What the hub's disk series reads for <paramref name="instance"/> (a root, or
+    /// <see cref="Sources.AllDrives"/>): the total as its value and the writes as its second,
+    /// so a point carries both (the reads are the one less the other), or why there is none.
+    /// </summary>
+    public static MeterReading Reading(Locale locale, IReadOnlyDictionary<string, DiskRates>? byInstance, string instance)
+    {
+        var all = instance == Sources.AllDrives;
+        var root = all ? SystemDrive.Root : instance;
+        var sample = Read(all ? Themia.Core.Model.DiskScope.AllDrives : Themia.Core.Model.DiskScope.OneDrive, root, byInstance);
+
+        return sample.State switch
+        {
+            // The fraction is only the "this is a sample" mark: a window-scaled chart plots the value.
+            DiskReadingState.Rate => new MeterReading(
+                ChartScale.Fraction(sample.Rates.Total, ChartFloor),
+                Formatting.Rate(locale, sample.Rates.Total),
+                true,
+                Value: sample.Rates.Total,
+                Second: sample.Rates.Write),
+
+            // The counters' first collection: no rate yet, so no number and no point on the chart.
+            DiskReadingState.Waiting => new MeterReading(null, "--", false),
+            DiskReadingState.DriveMissing => MeterReading.Unavailable(Strings.Format(locale, Str.WidgetsB_Disk_Unavailable, ("drive", Instance(root)))),
+            _ => MeterReading.Unavailable(Strings.Get(locale, Str.WidgetsB_Meters_Unavailable)),
+        };
     }
 
     private static double Clean(double value) => double.IsFinite(value) && value > 0 ? value : 0;

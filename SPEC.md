@@ -7547,7 +7547,8 @@ they show the label, the reading and the history only ([S-1762]).
 - **[S-1820]** **The disk reading is throughput, never space** (user requirement: the disk widget
   shows disk I/O, not the storage space): reads and writes together per second
   (`DiskRates.Total`), formatted as a rate ("12 MB/s", `Formatting.Rate`), and the chart is that
-  same total, one series. Space used, free space and a drive pressure colour are neither read nor
+  same total, one series; its points carry the writes as their second value, which the Disk read and
+  Disk write widgets draw from (the Disk module's [S-1164], [S-1165]). Space used, free space and a drive pressure colour are neither read nor
   shown. A sample is a rate, a wait (the counters' first collection lists nothing: a dimmed "--"
   and no point on the chart, never a 0), a missing drive (dimmed "--", "C: unavailable" on hover)
   or no counters ("unavailable") — `DiskRules.Read`.
@@ -8105,11 +8106,11 @@ Topics:
 | `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `screenTime`, `weatherForecast` |
 | `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | none |
 | `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
-| `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `gpu`, `memory`, `network`, `ping`, `stock` |
+| `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `ping`, `stock` |
 | `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
-| `HoveredDrive` | Hover | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
+| `HoveredDrive` | Hover | `disk`, `diskRead`, `diskWrite`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `diskRead`, `diskWrite`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
 | `HoveredDevice` | Hover | `bluetooth`, `bluetoothDevice`, `deviceBatteries` | `bluetooth`, `bluetoothDevice`, `deviceBatteries` |
 | `HoveredMessage` | Hover | `email` | `email` |
 <!-- /view-links:table -->

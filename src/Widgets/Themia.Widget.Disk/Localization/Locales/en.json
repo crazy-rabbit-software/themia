@@ -1,9 +1,17 @@
 {
   "$englishOnly": [
-    "styles.disk.readWrite"
+    "styles.disk.readWrite",
+    "widgetsA.catalog.diskRead.label",
+    "widgetsA.catalog.diskRead.description",
+    "widgetsA.catalog.diskWrite.label",
+    "widgetsA.catalog.diskWrite.description"
   ],
   "styles.io.bars": "Bars",
   "widgetsA.catalog.disk.description": "Disk reads and writes per second",
   "widgetsA.catalog.disk.label": "Disk",
+  "widgetsA.catalog.diskRead.description": "A drive's reads per second",
+  "widgetsA.catalog.diskRead.label": "Disk read",
+  "widgetsA.catalog.diskWrite.description": "A drive's writes per second",
+  "widgetsA.catalog.diskWrite.label": "Disk write",
   "styles.disk.readWrite": "Read {read} · Write {write}"
 }

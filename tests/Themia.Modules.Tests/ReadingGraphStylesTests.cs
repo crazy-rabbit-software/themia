@@ -15,7 +15,7 @@ namespace Themia.Modules.Tests;
 /// </summary>
 public sealed class ReadingGraphStylesTests
 {
-    public static TheoryData<string, int> Kinds() => new() { { "cpu", 1 }, { "gpu", 1 }, { "memory", 1 }, { "disk", 1 }, { "ping", 1 }, { "network", 2 } };
+    public static TheoryData<string, int> Kinds() => new() { { "cpu", 1 }, { "gpu", 1 }, { "memory", 1 }, { "disk", 1 }, { "diskRead", 1 }, { "diskWrite", 1 }, { "ping", 1 }, { "network", 2 } };
 
     private static (WidgetConfig Config, WidgetSizing Sizing) Styled(WidgetDescriptor kind, string name)
     {
@@ -97,7 +97,7 @@ public sealed class ReadingGraphStylesTests
     }
 
     /// <summary>[S-17720] Every widget on the item base's graph: the readings and the Stocks widget.</summary>
-    public static TheoryData<string> Graphed() => ["cpu", "gpu", "memory", "disk", "ping", "network", "stock"];
+    public static TheoryData<string> Graphed() => ["cpu", "gpu", "memory", "disk", "diskRead", "diskWrite", "ping", "network", "stock"];
 
     [Theory]
     [MemberData(nameof(Graphed))]
