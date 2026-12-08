@@ -2,7 +2,7 @@
   "titles": true,
   "columns": [
     {
-      "width": 30,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -10,15 +10,15 @@
               "pick": "rss",
               "x": 0,
               "y": 0,
-              "w": 30,
-              "h": 18
+              "w": 27,
+              "h": 20
             }
           ]
         }
       ]
     },
     {
-      "width": 29,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -26,14 +26,14 @@
               "pick": "stock/stock",
               "x": 0,
               "y": 0,
-              "w": 29,
+              "w": 27,
               "h": 6
             },
             {
               "pick": "stock/exchangeRate",
               "x": 0,
               "y": 10,
-              "w": 29,
+              "w": 27,
               "h": 6
             }
           ]
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "width": 29,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -50,7 +50,7 @@
               "style": "graphBelow",
               "x": 0,
               "y": 0,
-              "w": 29,
+              "w": 27,
               "h": 12
             }
           ]
