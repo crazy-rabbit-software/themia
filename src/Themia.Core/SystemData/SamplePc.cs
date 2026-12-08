@@ -35,18 +35,31 @@ public static class SamplePc
     /// <summary>[S-14961] The dock's Ethernet adapter's id: unplugged on the sample day (the laptop is on Wi-Fi).</summary>
     public const string EthernetId = "{C81E7D42-6F0A-4B3D-8E25-71A9D0F4B6C8}";
 
+    /// <summary>[S-17474] The work VPN's adapter's id: up, a little traffic through the Wi-Fi.</summary>
+    public const string VpnId = "{3E9B6D20-48C1-4F7A-B5D3-9A0C2E61F84B}";
+
+    /// <summary>[S-17474] The WSL virtual switch's id: up with an address, no traffic.</summary>
+    public const string SwitchId = "{91D4A7C3-2B5E-4C08-A6F1-E37B0D9C5A26}";
+
     /// <summary>
-    /// [S-14961] The sample PC's adapters as the Adapter line lists them: its Wi-Fi, connected, and the dock's Ethernet,
-    /// not connected (so a card on it shows "--" and why). The throughput counts the Wi-Fi alone, as Windows would.
+    /// [S-14961] [S-17474] The sample PC's adapters as the Adapter line lists them: its Wi-Fi, connected, the work VPN and
+    /// the WSL virtual switch, up, and the dock's Ethernet, not connected (so a card on it shows "--" and why).
     /// </summary>
     public static IReadOnlyList<NetworkAdapterEntry> Adapters { get; } =
     [
         new(WifiId, "Wi-Fi", AdapterMedium.Wireless, true),
+        new(VpnId, "Work VPN", AdapterMedium.Other, true),
+        new(SwitchId, "vEthernet (WSL)", AdapterMedium.Ethernet, true),
         new(EthernetId, "Ethernet", AdapterMedium.Ethernet, false),
     ];
 
     /// <summary>A private sample address (RFC 1918), never this PC's.</summary>
     public const string LocalAddress = "192.168.1.42";
+
+    /// <summary>[S-17474] The VPN's and the WSL switch's private addresses (RFC 1918), never this PC's.</summary>
+    public const string VpnAddress = "10.8.0.12";
+
+    public const string SwitchAddress = "172.27.240.1";
 
     /// <summary>A documentation address (RFC 5737, TEST-NET-3), never this PC's.</summary>
     public const string PublicAddress = "203.0.113.24";
@@ -105,7 +118,7 @@ public static class SamplePc
         SystemSource.Processor => new List<CpuFigures> { Processor() },
         SystemSource.Processes => new List<IReadOnlyList<ProcessSample>?> { Processes() },
         SystemSource.DiskActivity => Disk(),
-        SystemSource.LocalAddresses => new List<IReadOnlyDictionary<string, string>> { new Dictionary<string, string> { [WifiId] = LocalAddress } },
+        SystemSource.LocalAddresses => new List<IReadOnlyDictionary<string, string>> { new Dictionary<string, string> { [WifiId] = LocalAddress, [VpnId] = VpnAddress, [SwitchId] = SwitchAddress } },
         SystemSource.PublicAddress => new List<PublicAddressReading> { new(PublicAddressState.Known, PublicAddress) },
         SystemSource.Network => Network(),
         SystemSource.Battery => Battery(),
@@ -377,7 +390,11 @@ public static class SamplePc
 
     // ---- network --------------------------------------------------------------------------------
 
-    /// <summary>Wi-Fi: idle chatter with downloads in bursts, uploads a small share of them; now in the middle of one.</summary>
+    /// <summary>
+    /// Wi-Fi: idle chatter with downloads in bursts, uploads a small share of them; now in the middle of one. [S-17474] Beside
+    /// it, busiest first, the VPN (a small share of the Wi-Fi's, its traffic) and the WSL switch (none); the totals stay the
+    /// Wi-Fi's, so every reading of the throughput reads what it read with the Wi-Fi alone.
+    /// </summary>
     private static List<ThroughputSample?> Network()
     {
         var count = SeriesHistory.Capacity(SystemSource.Network);
@@ -412,7 +429,9 @@ public static class SamplePc
             sessionDown += (long)down[t];
             sessionUp += (long)up[t];
             var wifi = new InterfaceRate(WifiId, "Wi-Fi", down[t], up[t], sessionDown, sessionUp, AdapterMedium.Wireless, LinkBitsPerSecond: 1_201_000_000);
-            list.Add(new ThroughputSample(down[t], up[t], [wifi], sessionDown, sessionUp));
+            var vpn = new InterfaceRate(VpnId, "Work VPN", down[t] * 0.012, up[t] * 0.03, sessionDown / 80, sessionUp / 40, AdapterMedium.Other);
+            var wsl = new InterfaceRate(SwitchId, "vEthernet (WSL)", 0, 0, 0, 0, AdapterMedium.Ethernet, LinkBitsPerSecond: 10_000_000_000);
+            list.Add(new ThroughputSample(down[t], up[t], [wifi, vpn, wsl], sessionDown, sessionUp));
         }
 
         return list;
