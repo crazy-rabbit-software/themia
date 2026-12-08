@@ -141,11 +141,12 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         {
             _graphed = new ItemGraphFace(_host, where);
             _graphed.List.LightsItems = false;
+            _graphed.List.Lead = LogoLead;
             face = _graphed;
         }
         else
         {
-            _plain = new ItemList(_host) { LightsItems = false };
+            _plain = new ItemList(_host) { LightsItems = false, Lead = LogoLead };
             face = _plain;
         }
 
@@ -255,7 +256,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
         // [S-11800] The session after the change where the config asks for it, unless the extended print's item names it.
         var session = !_config.ShowsSession || extended is not null ? string.Empty : MarketQuote.SessionLine(phase);
-        List<Item> items = [StockLayout.Price(name, MarketQuote.Price(quote.Price, quote.PriceHint), quote.Currency, quote.ChangePercent, session)];
+        List<Item> items = [StockLayout.Price(name, MarketQuote.Price(quote.Price, quote.PriceHint), quote.Currency, quote.ChangePercent, session, StockLayout.Logo(quote, _host.IsPreview))];
         if (_config.SharesOwned is { } shares)
         {
             items.Add(StockLayout.Holding(

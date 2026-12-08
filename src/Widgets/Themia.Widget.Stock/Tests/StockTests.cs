@@ -61,6 +61,29 @@ public sealed class StockTests
     }
 
     [Fact]
+    public void S17708_a_stock_with_a_logo_leads_with_it_live_and_with_the_glyph_otherwise()
+    {
+        var logo = new Uri("https://s.yimg.com/lb/brands/150x150_microsoft.png");
+        var quote = new TickerQuote("MSFT", "Microsoft", 420.27, 1.51, "USD", 2, [], TradingSessions.None) { Logo = logo };
+
+        // Live: the logo's address is the lead's key; the markets glyph stays under it, for until it draws or if it never does.
+        var live = StockLayout.Price("MSFT", "420.27", "USD", 1.51, string.Empty, StockLayout.Logo(quote, preview: false));
+        Assert.Equal(logo.AbsoluteUri, live.Lead?.Key);
+        Assert.Equal(Glyphs.Market, live.Lead?.Glyph);
+
+        // A preview or a render asks nothing: the glyph alone.
+        Assert.Null(StockLayout.Logo(quote, preview: true));
+        Assert.Null(StockLayout.Price("MSFT", "420.27", "USD", 1.51, string.Empty, StockLayout.Logo(quote, preview: true)).Lead?.Key);
+
+        // No logo sent, no quote yet, a rate: the glyph, never an empty box.
+        var none = quote with { Logo = null };
+        Assert.Null(StockLayout.Price("MSFT", "420.27", "USD", 1.51, string.Empty, StockLayout.Logo(none, preview: false)).Lead?.Key);
+        Assert.Null(StockLayout.Nothing(StockShows.Stock, "MSFT", string.Empty, string.Empty).Lead?.Key);
+        Assert.Null(StockLayout.Nothing(StockShows.ExchangeRate, "EUR per CHF", "EUR", string.Empty).Lead?.Key);
+        Assert.Equal(Glyphs.Market, StockLayout.Nothing(StockShows.Stock, "MSFT", string.Empty, string.Empty).Lead?.Glyph);
+    }
+
+    [Fact]
     public void S1311_the_session_line_is_a_setting_off_by_default_after_the_change()
     {
         Assert.False(new StockConfig().ShowMarketState);

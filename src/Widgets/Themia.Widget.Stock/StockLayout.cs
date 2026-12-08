@@ -57,6 +57,16 @@ public static class StockLayout
             : symbol;
     }
 
+    /// <summary>
+    /// [S-17708] The logo the price's item leads with: the quote's, on a live card only (a preview or a render asks the
+    /// network for nothing, so its sample, which has none anyway, keeps the glyph).
+    /// </summary>
+    public static Uri? Logo(TickerQuote quote, bool preview)
+    {
+        ArgumentNullException.ThrowIfNull(quote);
+        return preview ? null : quote.Logo;
+    }
+
     /// <summary>[S-5146] The pair as the item's name: "EUR per CHF".</summary>
     public static string Pair(string baseCode, string quoteCode)
         => $"{quoteCode} {StockStr.Online_Rates_PerBase.Format(("code", baseCode))}";
@@ -67,15 +77,17 @@ public static class StockLayout
     /// <summary>
     /// [S-1311] [S-17701] The price as its item: <paramref name="price"/> at its end over its <paramref name="currency"/>, the
     /// change (<paramref name="changePercent"/>) its line in its role with <paramref name="session"/> after it (empty for none).
+    /// [S-17708] <paramref name="logo"/>: the company's logo, the lead's picture (its address the lead's key), the markets glyph
+    /// under it until it draws and in its place without one.
     /// </summary>
-    public static Item Price(string name, string price, string currency, double? changePercent, string session)
+    public static Item Price(string name, string price, string currency, double? changePercent, string session, Uri? logo = null)
     {
         var line = string.Join(" · ", new[] { Change(changePercent), session }.Where(s => s.Length > 0));
         var unit = currency.Trim();
         return new Item(
             "price",
             name,
-            new ItemLead(Glyphs.Market, ColourRole.TextPrimary),
+            new ItemLead(Glyphs.Market, ColourRole.TextPrimary, Key: logo?.AbsoluteUri),
             line,
             ItemEnd.Reading(price, unit),
             Tooltip: $"{name} · {price} {unit} · {line}",
