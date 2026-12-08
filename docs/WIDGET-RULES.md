@@ -208,6 +208,14 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   month, and also for the year."; "the week planner should be removed".
 - **System: no cores or engines widget; adapters as the device list.** 2026-12-08: "cpu cores view and gpu engines should
   also go away."; "network adaptors should have the same design as the usb sticks for example."
+- **One of a list is a widget too; a device list's items are chosen.** 2026-12-08: "an individual contact should be
+  placable as a widget as well. the widgets like network drives or usb sticks i should be able to select the ones shown".
+  A list of people or devices has its single-item widget beside it in the gallery (a contact, a drive, a Bluetooth
+  device), and every device list's settings let the user tick which of its devices show.
+- **The gallery shows no desktop grid.** 2026-12-08: "for the gallery preview you should not actually show the desktop grid
+  inside the gallery preview."
+- **No backwards compatibility.** 2026-12-08, of the kinds this redesign removes or reshapes: "you dont have to keep
+  backwards compatibility."
 - **Now playing's transport stands right-aligned.** 2026-11-23: "for the now playing widget move the action buttons on
   the right side of the text and right align them". The previous, play/pause and next buttons stand at the right inset,
   beside the texts or alone; the room at their left when they stand alone is not a WR-3 failure.
