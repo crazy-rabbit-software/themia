@@ -22,8 +22,8 @@ public sealed class AddPageTests
     private static IEnumerable<AddTile> AllTiles(AddPage page, bool withStart)
         => page.Rail.Where(t => withStart || t.Id != AddFolderId.Start).SelectMany(t => page.Sections(t.Id)).SelectMany(s => s.Tiles);
 
-    private static AddFamily Processor(AddPage page)
-        => page.Sections(AddFolderId.System).Single(s => s.Family?.Id == AddFolderId.Processor).Family!;
+    private static AddFamily PingFacts(AddPage page)
+        => page.Sections(AddFolderId.System).Single(s => s.Family?.Id == AddFolderId.PingFacts).Family!;
 
     // ---- [S-13610] the rail ---------------------------------------------------------------------
 
@@ -125,15 +125,16 @@ public sealed class AddPageTests
         Assert.Equal(AddSectionKind.Widgets, system[1].Kind);
         Assert.All(system.Skip(2), s => Assert.Equal(AddSectionKind.Family, s.Kind));
 
-        // A family's groups are its subject's: CPU (Processor) and This PC (System) both stand in System.
+        // A subject's groups: CPU and This PC both stand in System.
         var groups = system[0].Tiles.Cast<AddGroupTile>().Select(t => t.Group.Id).ToList();
         Assert.Contains("thisPc", groups);
         Assert.Contains("cpu", groups);
 
-        // The processor family under its reading's name, its meter first.
-        var processor = system.Single(s => s.Key == $"{AddFolderId.System}/family:{AddFolderId.Processor}");
-        Assert.Equal(new WidgetId("cpu"), Assert.IsType<AddWidgetTile>(processor.Tiles[0]).Kind);
-        Assert.Equal(ModuleCatalog.Of(new WidgetId("cpu")).Label.Text(Locale.En), processor.Heading.Text(Locale.En));
+        // [S-17430] The CPU's reading and its lists are the subject's own widgets; the ping's facts a family under its name.
+        Assert.Contains(new AddWidgetTile(new WidgetId("cpu")), system[1].Tiles);
+        Assert.Contains(new AddWidgetTile(new WidgetId("topProcesses")), system[1].Tiles);
+        var ping = system.Single(s => s.Key == $"{AddFolderId.System}/family:{AddFolderId.PingFacts}");
+        Assert.Equal(Str.AddMenu_Family_PingFacts.Local().Text(Locale.En), ping.Heading.Text(Locale.En));
 
         // [S-13612] Each family section carries its family, its tiles and name the section's; no other section has one.
         Assert.All(system.Where(s => s.Kind == AddSectionKind.Family), s =>
@@ -150,13 +151,13 @@ public sealed class AddPageTests
     [Fact]
     public void S13611_a_family_left_with_one_widget_is_that_widget_among_its_subjects_own()
     {
-        WidgetId[] gone = [new("cpuHistory"), new("cpuCores"), new("topProcesses")];
+        WidgetId[] gone = [new("pingMinimum"), new("pingMaximum"), new("pingJitter"), new("pingLoss"), new("pingAnswered")];
         var page = AddPage.Of([.. Every.Except(gone)], ReadyMadeGroups.Offered());
 
         var system = page.Sections(AddFolderId.System);
-        Assert.DoesNotContain(system, s => s.Key.EndsWith($"family:{AddFolderId.Processor}", StringComparison.Ordinal));
-        Assert.Contains(new AddWidgetTile(new WidgetId("cpu")), system.Single(s => s.Kind == AddSectionKind.Widgets).Tiles);
-        Assert.Equal([AddFolderId.System], page.Homes.Single(h => h.Kind == new WidgetId("cpu")).Path.Select(s => s.Id));
+        Assert.DoesNotContain(system, s => s.Key.EndsWith($"family:{AddFolderId.PingFacts}", StringComparison.Ordinal));
+        Assert.Contains(new AddWidgetTile(new WidgetId("pingAverage")), system.Single(s => s.Kind == AddSectionKind.Widgets).Tiles);
+        Assert.Equal([AddFolderId.System], page.Homes.Single(h => h.Kind == new WidgetId("pingAverage")).Path.Select(s => s.Id));
     }
 
     [Fact]
@@ -191,7 +192,7 @@ public sealed class AddPageTests
     [Fact]
     public void S11705_a_family_is_in_its_subject_and_a_subject_is_its_own()
     {
-        Assert.Equal(AddFolderId.System, AddTree.SubjectOf(AddFolderId.Processor));
+        Assert.Equal(AddFolderId.System, AddTree.SubjectOf(AddFolderId.PingFacts));
         Assert.Equal(AddFolderId.Devices, AddTree.SubjectOf(AddFolderId.PowerButtons));
         Assert.Equal(AddFolderId.Weather, AddTree.SubjectOf(AddFolderId.Weather));
         Assert.Null(AddTree.SubjectOf(AddFolderId.Popular));
@@ -213,7 +214,7 @@ public sealed class AddPageTests
         // A subject of 20 own widgets and 30 families of 12 one-row parts: 380 kinds.
         WidgetId Kind(string name) => new(name);
         var own = Enumerable.Range(0, 20).Select(i => (AddNode)new AddLeaf(Kind($"own{i}"))).ToList();
-        AddFolderId[] ids = [AddFolderId.Processor, AddFolderId.Graphics, AddFolderId.NetworkReading];
+        AddFolderId[] ids = [AddFolderId.CpuFacts, AddFolderId.GpuFacts, AddFolderId.NetworkFacts];
         var families = Enumerable.Range(0, 30).Select(f => (AddNode)new AddShelf(ids[f % ids.Length], LocalText.Fixed($"Family {f}"), Kind($"f{f}p0"),
             [.. Enumerable.Range(0, 12).Select(p => (AddNode)new AddLeaf(Kind($"f{f}p{p}")))])).ToList();
         var subject = new AddShelf(AddFolderId.Weather, LocalText.Fixed("Weather"), Kind("own0"), [.. own, .. families]);
@@ -238,10 +239,9 @@ public sealed class AddPageTests
     public void S13614_a_familys_preview_is_its_first_widgets_picture_under_its_own_key()
     {
         var page = Page;
-        var processor = Processor(page);
+        var processor = PingFacts(page);
 
-        Assert.Equal("family:Processor", processor.Key);
-        Assert.Equal(new AddWidgetTile(new WidgetId("cpu")), processor.Picture);
+        Assert.Equal("family:PingFacts", processor.Key);
         Assert.Equal(processor.Tiles[0], processor.Picture);
 
         // Its key is no tile's: the preview tells a family from its first widget.
@@ -287,7 +287,7 @@ public sealed class AddPageTests
     public void S13615_a_search_is_flat_a_familys_widgets_each_on_their_own()
     {
         var page = Page;
-        var processor = Processor(page);
+        var processor = PingFacts(page);
 
         // The family's name finds every one of its widgets, none stacked, none behind a "+N".
         var found = page.Find(processor.Title.Text(Locale.En));

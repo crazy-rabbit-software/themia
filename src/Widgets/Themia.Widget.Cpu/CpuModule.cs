@@ -36,7 +36,7 @@ public sealed class CpuModule : IWidgetModule
         Sizing = c => Sizing((CpuConfig)c),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
-        Add = new(AddFolderId.Processor, 0, 0, Popular: 8),
+        Add = new(AddFolderId.System, 0, 0, Popular: 8),
     };
 
     /// <summary>[S-1140] [S-11001] The reading's sizing in its drawing: the number one height, 120..320 wide; the gauge as its dial.</summary>

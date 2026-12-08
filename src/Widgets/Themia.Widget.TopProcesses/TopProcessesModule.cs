@@ -37,7 +37,7 @@ public sealed class TopProcessesModule : IWidgetModule
         Sizing = c => KitSizing.Sizing(Shown((TopProcessesConfig)c), addFooter: false),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredApp], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp]),
-        Add = new(AddFolderId.Processor, 0, 4),
+        Add = new(AddFolderId.System, 1, 0),
     };
 
     /// <summary>[S-2412] [S-2440] Its rows as drawn: the config's count, two lines each (the list scrolls the rest).</summary>

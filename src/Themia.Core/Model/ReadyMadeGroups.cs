@@ -135,21 +135,21 @@ public static class ReadyMadeGroups
     // ---- [S-11090] The system readings' groups: each old card's look, made of its atoms ----------------
 
     /// <summary>[S-11090] [S-14713] CPU: the reading over its graph (its metric with its graph shown).</summary>
-    public static ReadyMadeGroup Cpu { get; } = Headed(new("cpu", Str.Groups_Recipe_Cpu, Str.Groups_Recipe_CpuAbout, Glyphs.Cpu, AddFolderId.Processor,
+    public static ReadyMadeGroup Cpu { get; } = Headed(new("cpu", Str.Groups_Recipe_Cpu, Str.Groups_Recipe_CpuAbout, Glyphs.Cpu, AddFolderId.System,
     [
         new("cpu", new(0, 0, 240, 60)),
         new("cpuLoad", new(0, 60, 240, 64), Config: Graph),
     ]));
 
     /// <summary>[S-11090] CPU cores: the reading over a bar per core.</summary>
-    public static ReadyMadeGroup CpuCores { get; } = Headed(new("cpuCores", Str.Groups_Recipe_CpuCores, Str.Groups_Recipe_CpuCoresAbout, Glyphs.Cpu, AddFolderId.Processor,
+    public static ReadyMadeGroup CpuCores { get; } = Headed(new("cpuCores", Str.Groups_Recipe_CpuCores, Str.Groups_Recipe_CpuCoresAbout, Glyphs.Cpu, AddFolderId.System,
     [
         new("cpu", new(0, 0, 240, 60)),
         new("cpuCores", new(0, 60, 240, 64)),
     ]), Str.Groups_Recipe_Cpu);
 
     /// <summary>[S-11090] [S-14607] CPU details: the reading over the processor's facts, a single metric each (the old card's four).</summary>
-    public static ReadyMadeGroup CpuDetails { get; } = Headed(new("cpuDetails", Str.Groups_Recipe_CpuDetails, Str.Groups_Recipe_CpuDetailsAbout, Glyphs.Cpu, AddFolderId.Processor,
+    public static ReadyMadeGroup CpuDetails { get; } = Headed(new("cpuDetails", Str.Groups_Recipe_CpuDetails, Str.Groups_Recipe_CpuDetailsAbout, Glyphs.Cpu, AddFolderId.System,
     [
         new("cpu", new(0, 0, 240, 60)),
         .. Metrics(60, 240, "cpuSpeed", "cpuBaseSpeed", "cpuCoreCount", "cpuLogical"),
@@ -170,14 +170,14 @@ public static class ReadyMadeGroups
     ]), Str.Groups_Recipe_Memory);
 
     /// <summary>[S-11090] [S-14713] GPU: the reading over its graph (its metric with its graph shown).</summary>
-    public static ReadyMadeGroup Gpu { get; } = Headed(new("gpu", Str.Groups_Recipe_Gpu, Str.Groups_Recipe_GpuAbout, Glyphs.Gpu, AddFolderId.Graphics,
+    public static ReadyMadeGroup Gpu { get; } = Headed(new("gpu", Str.Groups_Recipe_Gpu, Str.Groups_Recipe_GpuAbout, Glyphs.Gpu, AddFolderId.System,
     [
         new("gpu", new(0, 0, 240, 60)),
         new("gpuLoad", new(0, 60, 240, 64), Config: Graph),
     ]));
 
     /// <summary>[S-11090] [S-14607] GPU details: the reading over its facts, a single metric each.</summary>
-    public static ReadyMadeGroup GpuDetails { get; } = Headed(new("gpuDetails", Str.Groups_Recipe_GpuDetails, Str.Groups_Recipe_GpuDetailsAbout, Glyphs.Gpu, AddFolderId.Graphics,
+    public static ReadyMadeGroup GpuDetails { get; } = Headed(new("gpuDetails", Str.Groups_Recipe_GpuDetails, Str.Groups_Recipe_GpuDetailsAbout, Glyphs.Gpu, AddFolderId.System,
     [
         new("gpu", new(0, 0, 260, 60)),
         .. Metrics(60, 260, "gpuDedicatedMemory", "gpuSharedMemory", "gpuTemperature", "gpuFan"),
@@ -191,14 +191,14 @@ public static class ReadyMadeGroups
     ]));
 
     /// <summary>[S-11090] [S-14713] Network: download over upload (two items, [S-17190]), over the download's graph (its metric with its graph shown).</summary>
-    public static ReadyMadeGroup Network { get; } = Headed(new("network", Str.Groups_Recipe_Network, Str.Groups_Recipe_NetworkAbout, Glyphs.Network, AddFolderId.NetworkReading,
+    public static ReadyMadeGroup Network { get; } = Headed(new("network", Str.Groups_Recipe_Network, Str.Groups_Recipe_NetworkAbout, Glyphs.Network, AddFolderId.System,
     [
         new("network", new(0, 0, 344, 120)),
         new("networkDownload", new(0, 120, 344, 64), Config: Graph),
     ]));
 
     /// <summary>[S-11090] Network details: the reading over the connection's facts and its adapters.</summary>
-    public static ReadyMadeGroup NetworkDetails { get; } = Headed(new("networkDetails", Str.Groups_Recipe_NetworkDetails, Str.Groups_Recipe_NetworkDetailsAbout, Glyphs.Network, AddFolderId.NetworkReading,
+    public static ReadyMadeGroup NetworkDetails { get; } = Headed(new("networkDetails", Str.Groups_Recipe_NetworkDetails, Str.Groups_Recipe_NetworkDetailsAbout, Glyphs.Network, AddFolderId.System,
     [
         new("network", new(0, 0, 344, 120)),
         .. Metrics(120, 344, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),

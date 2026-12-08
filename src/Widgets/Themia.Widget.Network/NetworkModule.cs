@@ -36,7 +36,7 @@ public sealed class NetworkModule : IWidgetModule
         Sizing = _ => MeterSizing.Item(NetworkMeter.Worst, items: 2),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
-        Add = new(AddFolderId.NetworkReading, 0, 0),
+        Add = new(AddFolderId.System, 0, 4),
     };
 
     /// <summary>[S-14962] Its adapter, the network kinds' shared line; then the card's look.</summary>

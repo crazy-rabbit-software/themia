@@ -2,7 +2,7 @@
   "titles": true,
   "columns": [
     {
-      "width": 73,
+      "width": 29,
       "sections": [
         {
           "widgets": [
@@ -10,38 +10,121 @@
               "pick": "metrics",
               "x": 0,
               "y": 0,
-              "w": 27,
+              "w": 29,
               "h": 9
             },
             {
-              "pick": "disk",
-              "x": 28,
-              "y": 0,
+              "pick": "cpu",
+              "x": 0,
+              "y": 13,
               "w": 29,
               "h": 6
+            },
+            {
+              "pick": "memory",
+              "x": 0,
+              "y": 23,
+              "w": 29,
+              "h": 6
+            },
+            {
+              "pick": "gpu",
+              "x": 0,
+              "y": 33,
+              "w": 29,
+              "h": 6
+            },
+            {
+              "pick": "disk",
+              "x": 0,
+              "y": 43,
+              "w": 29,
+              "h": 6
+            },
+            {
+              "pick": "network",
+              "x": 0,
+              "y": 53,
+              "w": 29,
+              "h": 12
+            },
+            {
+              "pick": "ping",
+              "x": 0,
+              "y": 69,
+              "w": 29,
+              "h": 6
+            },
+            {
+              "pick": "screenTime",
+              "x": 0,
+              "y": 79,
+              "w": 29,
+              "h": 8
             }
           ]
         }
       ]
     },
     {
-      "width": 72,
+      "width": 29,
       "sections": [
         {
           "widgets": [
             {
-              "pick": "memory",
+              "pick": "topProcesses",
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 29,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "networkAdapters",
+              "x": 0,
+              "y": 0,
+              "w": 29,
+              "h": 16
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 24,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "gpuEngines",
               "x": 0,
               "y": 0,
               "w": 24,
-              "h": 6
-            },
+              "h": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 16,
+      "sections": [
+        {
+          "widgets": [
             {
-              "pick": "ping",
-              "x": 25,
+              "pick": "cpuCores",
+              "x": 0,
               "y": 0,
-              "w": 25,
-              "h": 6
+              "w": 16,
+              "h": 7
             }
           ]
         }
