@@ -21,11 +21,10 @@ public static class DeviceItems
 
     /// <summary>
     /// [S-17180] [S-17181] What a device list draws with <paramref name="hidden"/> left out: its reading at the end, the bar
-    /// standing beside it at the item's far end (owner, 2026-11-23: "it should be all the way on the right side as a vertical
-    /// bar and not horizontal anymore"), its columns even ("the columns in the device view should also all get the same
-    /// width").
+    /// under the lead as wide as it (owner, 2026-12-08: "put the progress bar from the right side underneath the icon
+    /// though"), its columns even (2026-11-23: "the columns in the device view should also all get the same width").
     /// </summary>
-    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Side, even: true);
+    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Lead, even: true);
 
     /// <summary>[S-16634] [S-17180] A device list's sizing in its arrangement, its items drawn as <see cref="Shape"/> says.</summary>
     public static WidgetSizing Sizing(IItemList config)

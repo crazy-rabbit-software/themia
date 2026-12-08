@@ -294,32 +294,39 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S17180_a_devices_bar_stands_at_its_end_and_the_item_is_its_row_alone()
+    public void S17180_a_devices_bar_stands_under_its_lead_and_the_item_keeps_its_height()
     {
-        // Owner, 2026-11-23: "the devices should actually get their percentage bar reoriented, it should be all the way on the
-        // right side as a vertical bar and not horizontal anymore".
+        // Owner, 2026-12-08: "put the progress bar from the right side underneath the icon though"; his pick "A: under icon
+        // only": "Short bar, as wide as the icon, directly beneath it. Name, details and the big percentage stay untouched."
         var device = DeviceItems.Shape([]);
         Assert.Equal(ItemShape.Device, device);
-        Assert.Equal((true, false, ItemBarAt.Side), (device.Side, device.Under, device.BarAt));
+        Assert.Equal((true, false, ItemBarAt.Lead), (device.UnderLead, device.Under, device.BarAt));
 
-        // No bar row under it: the inset, the 36 line, the inset (60); a compact row its family row; a card its parts alone.
+        // The lead, 4 and the track (44) stand in the 60 of the inset, the 36 line and the inset: no height added, the same
+        // item as one without a bar; a compact row its family row (the 16 lead and its bar, 24, in it).
         Assert.Equal(12 + 36 + 12, ItemLayout.ListNatural(device));
+        Assert.True(36 + ItemLayout.LeadBar <= ItemLayout.ListNatural(device) - (2 * 8));
+        Assert.Equal(ItemLayout.ListNatural(DeviceItems.Shape([ItemPart.Bar])), ItemLayout.ListNatural(device));
         Assert.Equal((240.0, 60.0), ItemLayout.Size(ItemStyle.List, device, ItemCells.Base, Grid));
         Assert.Equal(40, ItemLayout.Size(ItemStyle.ColumnList, device, ItemCells.Base, Grid).Height);
-        Assert.Equal(ItemLayout.CellNatural(BarUnder) - 4 - 4, ItemLayout.CellNatural(device));
+        Assert.True(16 + ItemLayout.LeadBar <= ItemLayout.CompactNatural(DeviceItems.Shape([ItemPart.Subtitle])));
+
+        // A card's bar stands under its lead: the card's parts and the 4 and the track, as a bar under them.
+        Assert.Equal(ItemLayout.CellNatural(BarUnder), ItemLayout.CellNatural(device));
+        Assert.Equal(ItemLayout.CellNatural(DeviceItems.Shape([ItemPart.Bar])) + ItemLayout.LeadBar, ItemLayout.CellNatural(device));
 
         // A row list's bar stands in its column wherever the kind puts it.
         Assert.Equal(ItemLayout.ColumnNatural(BarUnder), ItemLayout.ColumnNatural(device));
 
-        // The list and the face are rows of 60; the face leaves its bar its 16 across.
+        // The list and the face are rows of 60; the face gives the texts the room a bar at the side took.
         Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, Lay(ItemStyle.List, 5, 300, 200, shape: device).Boxes.Select(b => b.Y));
         var face = ItemLayout.Face(device, 400, ItemLayout.ReadingWidth);
         Assert.Equal((60.0, 60.0), (face.Min.Height, face.Max.Height));
-        Assert.Equal(ItemLayout.Face(BarUnder, 400, ItemLayout.ReadingWidth).Min.Width + ItemLayout.SideBar, face.Min.Width);
+        Assert.Equal(ItemLayout.Face(BarUnder, 400, ItemLayout.ReadingWidth).Min.Width, face.Min.Width);
         Assert.Equal(60, DeviceItems.Sizing(new DeviceList()).Min.Height);
 
         // A bar left out leaves the same row; the meetings and the forecast keep theirs under.
-        Assert.False(DeviceItems.Shape([ItemPart.Bar]).Side);
+        Assert.False(DeviceItems.Shape([ItemPart.Bar]).UnderLead);
         Assert.Equal(ItemBarAt.Under, ItemShape.Of([ItemPart.Title, ItemPart.End, ItemPart.Bar], [], action: true).BarAt);
     }
 

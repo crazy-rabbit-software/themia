@@ -112,19 +112,19 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
 }
 
 /// <summary>
-/// [S-17180] Where an item's bar stands (owner, 2026-11-23: "the devices should actually get their percentage bar reoriented, it
-/// should be all the way on the right side as a vertical bar and not horizontal anymore"): under the item across it (the
-/// meetings' running meeting, the forecast's ranges), or at the item's far end as a vertical bar the item's content tall,
-/// filling from its foot, its reading right-aligned beside it (the devices'). A row list's bar stands up in its column and a
-/// table's is its column, wherever the kind puts it.
+/// [S-17180] Where an item's bar stands (owner, 2026-12-08: "put the progress bar from the right side underneath the icon
+/// though"; his pick "A: under icon only": "Short bar, as wide as the icon, directly beneath it. Name, details and the big
+/// percentage stay untouched."): under the item across it (the meetings' running meeting, the forecast's ranges), or under
+/// the item's lead, a short bar exactly as wide as the lead's box (the devices', the system readings'). A row list's bar
+/// stands up in its column and a table's is its column, wherever the kind puts it.
 /// </summary>
 public enum ItemBarAt
 {
     /// <summary>Under the item's row, across it.</summary>
     Under = 0,
 
-    /// <summary>At the item's far end, standing: the devices'.</summary>
-    Side = 1,
+    /// <summary>Under the item's lead, as wide as it: the devices'.</summary>
+    Lead = 1,
 }
 
 /// <summary>

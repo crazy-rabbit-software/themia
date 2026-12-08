@@ -151,6 +151,13 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   be settable as blocks, from 0 to x blocks." With a device list's "Gap between items" at 1 to 4 blocks (none by default),
   that many grid cells stand between two items and the card paints a ground under each item alone, so each
   looks like a widget of its own; that room is not a WR-2 or WR-5 failure. Every item keeps WR-1, WR-3, WR-4 and WR-6.
+- **Device items: the bar under the icon.** 2026-12-08: "the device and bluetooth widgets etc should be left alone more or
+  less. i like them how they are, you can orient yourself on those. put the progress bar from the right side underneath the
+  icon though." Asked "Device widgets: where should the progress bar go now that it leaves the right side?", the owner chose
+  "A: under icon only": "Short bar, as wide as the icon, directly beneath it. Name, details and the big percentage stay
+  untouched." A device item's bar is that short bar under its icon, the two centred down the item; the bar no longer
+  stands at the item's right side (from 2026-11-23, "it should be all the way on the right side as a vertical bar and not
+  horizontal anymore", replaced).
 - **Now playing's transport stands right-aligned.** 2026-11-23: "for the now playing widget move the action buttons on
   the right side of the text and right align them". The previous, play/pause and next buttons stand at the right inset,
   beside the texts or alone; the room at their left when they stand alone is not a WR-3 failure.
