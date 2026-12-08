@@ -54,6 +54,9 @@ public sealed record TickerQuote(
 
     /// <summary>Whether the series includes pre- and after-hours bars (asked for and sent).</summary>
     public bool HasPrePost { get; init; }
+
+    /// <summary>[S-17708] The company's logo on Yahoo's image host (<see cref="StockLogos.Parse"/>), or null: none sent, not a listed symbol.</summary>
+    public Uri? Logo { get; init; }
 }
 
 /// <summary>[S-1307] One symbol search result.</summary>

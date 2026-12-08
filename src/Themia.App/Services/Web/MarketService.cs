@@ -142,6 +142,9 @@ internal static class MarketService
             + $"?range={RangeParameter(range)}&interval={IntervalParameter(range)}"
             + (prePost ? "&includePrePost=true" : string.Empty));
 
+        // [S-17708] The logo's address beside the chart: the search names it, held a day; its failure is no logo.
+        var logo = QuoteLogos.AddressAsync(symbol, token);
+
         var (status, reply, detail, retryAt) = await WebFetch
             .GetJsonAsync(uri, WebJsonContext.Default.YahooChartReply, token)
             .ConfigureAwait(false);
@@ -192,6 +195,7 @@ internal static class MarketService
             ZoneName = ExchangeTime.Zone(meta.Timezone),
             QuoteType = (meta.InstrumentType ?? string.Empty).Trim(),
             HasPrePost = prePost && meta.HasPrePostMarketData == true,
+            Logo = await logo.ConfigureAwait(false),
         };
 
         return new Fetched<TickerQuote>(FetchStatus.Ok, quote, null, now);

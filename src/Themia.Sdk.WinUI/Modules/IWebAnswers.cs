@@ -82,6 +82,12 @@ public interface IQuoteAnswers
 
     /// <summary>A shown widget's quote; <paramref name="refresh"/> is the user's Refresh ([S-1311]).</summary>
     void Show(QuoteInterest want, bool refresh);
+
+    /// <summary>
+    /// [S-17708] The picture of a quote's <see cref="TickerQuote.Logo"/>, fetched once and shared by every card; null when it
+    /// is not on the provider's image host or did not come (logged). Never asked by a preview.
+    /// </summary>
+    Task<byte[]?> LogoAsync(Uri logo);
 }
 
 /// <summary>

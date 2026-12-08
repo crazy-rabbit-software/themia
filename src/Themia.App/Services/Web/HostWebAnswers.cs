@@ -110,6 +110,8 @@ internal sealed class HostQuoteAnswers : IQuoteAnswers
         => AppServices.WebSync is { } web ? web.Quote(want) : MarketService.Peek(want.Symbol, want.Market, want.Range, want.PrePost);
 
     public void Show(QuoteInterest want, bool refresh) => AppServices.WebSync?.Show(want, refresh);
+
+    public Task<byte[]?> LogoAsync(Uri logo) => QuoteLogos.PictureAsync(logo);
 }
 
 /// <summary>[S-5147] The ECB table every exchange-rate widget shares: the one <see cref="WebSync"/>, else the shared cache.</summary>

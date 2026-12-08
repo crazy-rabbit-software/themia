@@ -15,7 +15,7 @@ Owning files: everything in this folder: `StockModule.cs` (descriptor, its two p
 context), `StockConfig.cs` (what it shows, its style, over the SDK's `StockQuoteConfig`: the instrument and its period;
 the pair an `IExchangePair`), `StockView.cs` (the quote through `IWidgetHost.Quotes`, the rates table through
 `IWidgetHost.Rates`, the SDK's `SkyFeed`; the item base's `ItemList` or `ItemGraphFace`), `StockView.Links.cs` (its
-moments), `StockLayout.cs` (its items, their shape, its graph and its size), `StockHolding.cs` (shares owned),
+moments), `StockView.Logo.cs` (the company's logo as the lead, [S-17708]), `StockLayout.cs` (its items, their shape, its graph and its size), `StockHolding.cs` (shares owned),
 `StockMenu.cs` (its lines: what it shows, then the SDK's `StockQuoteLines` for the symbol and the period or the SDK's
 `ExchangePairLines` for the pair; the holding and the closed market its own), `Preview/` (`--state
 sample|falling|stale|held`: the SDK's `SampleQuote` and `SampleRates`), `Localization/Locales/` (its own `StockStr`; the
@@ -74,6 +74,19 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   published on `HoveredInstant` with the symbol or the pair as its subject (`stock/MSFT`, `rate/CHF/EUR`) while the pointer
   is there; a moment of the same subject pointed at elsewhere puts the first item at it: the value then at its end, the
   moment its line (secondary), live again when the pointer goes. The item base's graph draws no hairline.
+- **[S-17708]** **A company's logo as the lead** (owner, 2026-12-08: "for the stock like msft you should try to show the
+  image of the company / logo if this is available via the api that we use"): Yahoo's chart answer names no logo, its
+  symbol search does (`v1/finance/search` with `enableLogoUrl=true`, the hit that is the symbol itself, its `logoUrl`,
+  "https://s.yimg.com/lb/brands/150x150_microsoft.png"; the quote and summary endpoints want a session crumb and are not
+  used). A listed symbol's quote asks it beside its chart, the address held a day (six hours when there is none) app-wide
+  (`QuoteLogos`), and carries it as `TickerQuote.Logo` only when it is an https address on Yahoo's image host (`yimg.com`
+  or under it, default port, no user info: `StockLogos.Parse`); anything else is no logo, said in the log. The picture
+  comes through the same web layer once a session (`IWidgetHost.Quotes.LogoAsync`, at most 256 KB, a bitmap by its magic
+  number) and stands as the price's lead, round, at the lead's side, as a person's monogram does. The markets glyph stands
+  until it is in, and for good with no logo: none sent (most shares outside a few large companies, every ETF, index,
+  currency, future and coin), not yet loaded, failed, a rate, the holding's and the extended print's items, and every
+  preview and render (`StockLayout.Logo`: a preview asks the network for nothing). (Tests `StockLogoTests.S17708_`,
+  `StockTests.S17708_`.)
 
 ## A stock
 
