@@ -5,6 +5,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.App.Widgets.Meters;
@@ -214,4 +215,40 @@ public abstract class MeterPart
     /// card): the kind's items as they will stand, each without a reading ("--", no bar); none by default.
     /// </summary>
     public virtual IReadOnlyList<MeterItem> WaitingItems => [];
+
+    /// <summary>
+    /// [S-17190] The reading's name as its item's title (owner, 2026-12-08, his sample "Memory / 16.6 of 32 GB"): the kind's
+    /// own label.
+    /// </summary>
+    public virtual string ReadingName => ModuleCatalog.Of(Kind).Label.Text();
+
+    /// <summary>
+    /// [S-17190] One useful detail of the reading under its name, from what the kind reads already ("16.6 GB of 32 GB",
+    /// "3.42 GHz · 54 °C"); empty for none. A reading not available says why instead (<see cref="MeterReading.Reason"/>).
+    /// </summary>
+    public virtual string Detail(MeterReading reading) => string.Empty;
+
+    /// <summary>[S-17190] Whether the reading is a share of something (a load, memory in use): its item has the bar under its glyph.</summary>
+    public virtual bool Shares => false;
+
+    /// <summary>
+    /// [S-17190] The reading as the item base's items (the Item look): one by default, its glyph, its name, its
+    /// detail (or why it has no reading), its value at the end ("--" without one) and, where it <see cref="Shares"/>, its bar
+    /// in <paramref name="role"/> (the empty track without a reading, WR-10). The network's are two.
+    /// </summary>
+    public virtual IReadOnlyList<Item> Items(MeterReading reading, ColourRole role)
+        => [ReadingItem(Kind.Value, ReadingName, Badge(reading) ?? string.Empty, reading.Available ? reading.Primary : "--", reading.Available ? Detail(reading) : reading.Reason ?? Detail(reading), Shares ? (reading.Available ? reading.Fraction ?? 0 : 0) : null, role)];
+
+    /// <summary>
+    /// [S-17190] One reading's item: <paramref name="glyph"/> leads in the secondary role (Caution or Critical under pressure, as
+    /// the reading's glyph took), <paramref name="primary"/> split into its figure and unit at the end, <paramref name="share"/>
+    /// the bar under the glyph (null: none).
+    /// </summary>
+    protected static Item ReadingItem(string id, string title, string glyph, string primary, string detail, double? share, ColourRole role)
+    {
+        var split = ReadoutRules.Split(primary);
+        var lead = new ItemLead(glyph, role is ColourRole.Caution or ColourRole.Critical ? role : ColourRole.TextSecondary);
+        var bar = share is { } fraction ? new ItemBar(Math.Clamp(fraction, 0, 1), 0, role is ColourRole.Caution or ColourRole.Critical ? role : ColourRole.Accent) : null;
+        return new Item(id, title, lead, detail, ItemEnd.Reading(split.Value, split.Unit), bar, Tooltip: detail.Length > 0 ? $"{title} · {primary} · {detail}" : $"{title} · {primary}");
+    }
 }

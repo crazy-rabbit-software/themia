@@ -335,11 +335,12 @@ public static class ItemLayout
     /// [S-16637] One item's face's sizing (a Drive, a Bluetooth device, a Meeting, a Contact): one List item from the card's top
     /// edge, the card one item tall, 220..520 wide, a new one 300; never narrower than its lead, its end and the start of its
     /// subtitle (<paramref name="widestLine"/> up to 96 DIP: past it the subtitle is cut with its ellipsis) and
-    /// <paramref name="end"/> wide at its end. [S-17101] One item that does not repeat: the card is as tall as it, never taller.
+    /// <paramref name="end"/> wide at its end. [S-17101] One item that does not repeat: the card is as tall as it, never taller;
+    /// [S-17190] <paramref name="count"/> such items (the network's download and upload) as tall as they are together.
     /// </summary>
-    public static WidgetSizing Face(ItemShape shape, double widestLine, double end)
+    public static WidgetSizing Face(ItemShape shape, double widestLine, double end, int count = 1)
     {
-        var h = ItemSize.Optimal(ListNatural(shape), ItemGrid.Default());
+        var h = Math.Max(1, count) * ItemSize.Optimal(ListNatural(shape), ItemGrid.Default());
         var lead = shape.Lead ? FamilyType.Big28.LineHeight + FamilySpace.GlyphGap : 0;
         var least = Math.Max(LeastWidth, Math.Ceiling(Math.Min(widestLine, FamilySpace.ColumnGap * 8) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
         return WidgetSizing.Range(new(least, h), new(Math.Max(NaturalWidth, least), h), new(Math.Max(MostWidth, least), h)) with { KeepsHeight = true };
