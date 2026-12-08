@@ -80,6 +80,10 @@ public abstract class DiskPart(IWidgetHost widgetHost) : MeterPart
         _volumes = snapshot.Volumes;
     }
 
+    /// <summary>[S-17190] The reads and writes of the drive (or every drive) the reading is about, from the newest snapshot; null for none.</summary>
+    protected DiskRates? Rates
+        => _snapshots is { HasValue: true } watch && watch.Value.Activity?.Rates is { } byInstance ? DiskRules.RatesOf(_config.Scope, _root, byInstance) : null;
+
     /// <summary>"1023 KB/s", as the network meter's.</summary>
     public override ReadoutText Reading => ReadoutRules.Split(Formatting.Rate(1023 * 1024));
 

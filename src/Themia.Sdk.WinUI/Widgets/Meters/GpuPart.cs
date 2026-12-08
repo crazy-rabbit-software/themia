@@ -59,8 +59,13 @@ public abstract class GpuPart : MeterPart
         _snapshots = null;
     }
 
+    /// <summary>[S-17190] The chosen adapter's name as the newest snapshot has it; null before the first or without it.</summary>
+    protected string? AdapterName { get; private set; }
+
     private void Name(GpuSnapshot snapshot, IMeterHost host)
     {
+        AdapterName = _index < snapshot.Adapters.Count ? snapshot.Adapters[_index].Name : null;
+
         // [S-433] [S-1940] No adapter at all, or not the chosen one (an eGPU unplugged): the same tile
         // in the disabled look, the reason on hover — never an empty state in its place.
         if (snapshot.Adapters.Count == 0 || _index >= snapshot.Readings.Count)
