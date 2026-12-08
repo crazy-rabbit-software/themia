@@ -2880,15 +2880,22 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   hour, air quality | sun, moon); **News & markets** (stocks, exchange rates | feed); **Music & media** (now playing,
   audio visualizer, volume, mixer | gallery, video stream); **Notes & tools** (notes,
   scratchpad, clipboard | habits, quote); **Files & apps** (folder,
-  shortcut, recent files, recycle bin); **System** (CPU › meter, details, top processes; Memory ›,
-  GPU ›, Network ›, Ping ›, each a meter and its details; the disk meter | Screen
-  time › chart, donut, apps); **Devices & power** (Battery › meter and details, Power buttons › the
-  seven | brightness, Bluetooth | drive, removable drives); **Quick settings** (the thirteen
+  shortcut, recent files, recycle bin); **System** (the CPU, memory, GPU, disk, network and ping readings, each
+  beside its facts' family › | the top processes, the CPU's cores, the GPU's engines, the network adapters, screen time;
+  [S-17430]); **Devices & power** (Battery › meter and details, Power buttons › the
+  seven | brightness, Bluetooth | drive, drive list); **Quick settings** (the thirteen
   toggles). Every kind has exactly one home; only Popular shows kinds again. The calendar, the audio
   visualizer and the folder are one widget each, their former variants its styles ([S-3640], [S-3216],
   [S-4123]), found by the variants' old names too ([S-943]). A family left with one widget is that
   widget among its subject's own; a subject with none is not on the rail; a kind the tree does not know stands
   in **More**, the rail's last item, never missing, while `AddMenuTests` fail until it has a home.
+- **[S-17430]** **The system's widgets stand in System itself** (owner, 2026-12-08: "By subject, shape as style"): the CPU,
+  GPU and network readings and the system's lists and grids (`topProcesses`, `cpuCores`, `gpuEngines`, `networkAdapters`,
+  `screenTime`) are System's own widgets (their `AddPlacement` in `AddFolderId.System`: the readings in its first group, the
+  lists in its second), no family of their own (the untitled Processor, Graphics and network folders are gone), so the
+  gallery and search find each; the System tab's layout (`GalleryLayouts/system.json`) holds them in tidy columns, the
+  readings stacked in one, each list or grid in its own. The one-fact kinds stay in their facts' families, off the gallery.
+  Tests `AddMenuTests.S3513_`, `AddPageTests`.
 - **[S-3512]** *(Retired by [S-11707]: there is no cascade and no column of rows; the page is tiles.)*
 - **[S-3513]** Search lists each widget once, at its home, and matches it on its name, keywords,
   kind, description and **the names of the folders it is in** (subject and family: [S-940]'s

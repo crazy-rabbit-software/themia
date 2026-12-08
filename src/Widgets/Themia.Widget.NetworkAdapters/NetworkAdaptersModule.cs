@@ -38,7 +38,7 @@ public sealed class NetworkAdaptersModule : IWidgetModule
         Glyph = Glyphs.Network,
         Sizing = c => KitSizing.Sizing(Shown((NetworkAdaptersConfig)c), addFooter: false),
         Traits = WidgetTraits.HasItems,
-        Add = new(AddFolderId.NetworkReading, 0, 3),
+        Add = new(AddFolderId.System, 1, 3),
     };
 
     /// <summary>[S-11021] Its rows, two lines each.</summary>

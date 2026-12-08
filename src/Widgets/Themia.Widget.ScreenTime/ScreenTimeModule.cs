@@ -40,7 +40,7 @@ public sealed class ScreenTimeModule : IWidgetModule
         Links = LinkUse.Of(
             [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp, LinkTopicId.HoveredDate],
             [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp, LinkTopicId.SelectedDate, LinkTopicId.HoveredDate]),
-        Add = new(AddFolderId.System, 1, 0),
+        Add = new(AddFolderId.System, 1, 4),
         Merges =
         [
             new MergeFrom("screenTimeApps") { Fold = MergeFold.Alone, Sets = ("style", "apps") },

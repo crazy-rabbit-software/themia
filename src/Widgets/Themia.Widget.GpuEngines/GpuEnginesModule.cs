@@ -36,7 +36,7 @@ public sealed class GpuEnginesModule : IWidgetModule
         Glyph = Glyphs.Gpu,
         Sizing = _ => MeterSizing.ItemRows(Rows),
         Traits = WidgetTraits.HasItems,
-        Add = new(AddFolderId.Graphics, 0, 2),
+        Add = new(AddFolderId.System, 1, 2),
     };
 
     /// <summary>[S-11015] The adapter (offered with two or more, [S-433]).</summary>

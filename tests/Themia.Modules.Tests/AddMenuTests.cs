@@ -97,8 +97,9 @@ public sealed class AddMenuTests
     {
         var homes = AddPage.Of(Every, ReadyMadeGroups.Offered()).Homes;
 
+        // [S-17430] The system's lists and grids stand in System itself, no family of their own.
         var cores = homes.Single(home => home.Kind == new WidgetId("cpuCores"));
-        Assert.Equal([AddFolderId.System, AddFolderId.Processor], cores.Path.Select(shelf => shelf.Id));
+        Assert.Equal([AddFolderId.System], cores.Path.Select(shelf => shelf.Id));
 
         // [S-14713] A reading whose history is its metric's graph now stands in its subject alone, never a family of one.
         Assert.Equal([AddFolderId.System], homes.Single(home => home.Kind == new WidgetId("memory")).Path.Select(shelf => shelf.Id));
@@ -125,5 +126,23 @@ public sealed class AddMenuTests
         var popular = AddTree.Popular.Rows.OfType<AddLeaf>().Select(leaf => leaf.Kind).ToList();
         Assert.Contains(new WidgetId("calendar"), popular);
         Assert.Equal(popular.Count, popular.Distinct().Count());
+    }
+
+    [Fact]
+    public void S17430_the_systems_readings_and_lists_are_systems_own_and_each_on_its_tab_in_tidy_columns()
+    {
+        var homes = AddPage.Of(Every, ReadyMadeGroups.Offered()).Homes;
+        string[] readings = ["cpu", "gpu", "network", "screenTime"];
+        string[] lists = ["topProcesses", "cpuCores", "gpuEngines", "networkAdapters"];
+        foreach (var id in readings.Concat(lists))
+        {
+            Assert.Equal([AddFolderId.System], homes.Single(home => home.Kind == new WidgetId(id)).Path.Select(shelf => shelf.Id));
+        }
+
+        // The readings stacked in one column (with the memory, disk and ping readings); each list or grid alone in its own.
+        var layout = CuratedLayouts.Load(AddFolderId.System, 0)!;
+        var columns = layout.Columns.Select(c => c.Sections.SelectMany(s => s.Widgets).Select(w => w.Pick).ToList()).ToList();
+        Assert.Contains(columns, c => readings.Concat(["memory", "disk", "ping"]).All(c.Contains));
+        Assert.All(lists, id => Assert.Contains(columns, c => c.SequenceEqual([id])));
     }
 }

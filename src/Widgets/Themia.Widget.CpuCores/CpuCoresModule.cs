@@ -45,7 +45,7 @@ public sealed class CpuCoresModule : IWidgetModule
         },
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredInstant], [LinkTopicId.HoveredInstant]),
-        Add = new(AddFolderId.Processor, 0, 2),
+        Add = new(AddFolderId.System, 1, 1),
     };
 
     /// <summary>[S-11011] The Graphs style's span ([S-1121]), under Style; the bars and the rings draw none.</summary>

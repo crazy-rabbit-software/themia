@@ -37,7 +37,7 @@ public sealed class GpuModule : IWidgetModule
         Sizing = c => MeterSizing.Reading(GpuMeter.Look(((GpuConfig)c).Style), ReadoutRules.Split(Formatting.Percent(1))),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
-        Add = new(AddFolderId.Graphics, 0, 0),
+        Add = new(AddFolderId.System, 0, 2),
     };
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
