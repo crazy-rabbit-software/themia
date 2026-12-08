@@ -10,17 +10,18 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.WeatherNow;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11100] The weather's reading where the user says they are, from open-meteo, on the family's
-/// blocks: the temperature as the Readout on 28, the condition the line under it, the sky's glyph
-/// leading it (Standard) or beside it at 48 (Large icon), or the temperature alone (Minimal); the
-/// sizes are <see cref="WeatherNowStyles"/>'. The readings are the weather facts card's, the days the
-/// forecast's: never drawn here, at any size.
+/// [S-11100] The weather's reading where the user says they are, from open-meteo. Standard: one item of the item base
+/// (<see cref="ItemFace"/>, as the battery's; <see cref="WeatherNowItems"/>): the sky's glyph, the condition, how it feels and
+/// today's high and low, the temperature at its end. Large icon: the temperature as the Readout on 28, the condition the line
+/// under it, the sky's glyph beside it at 48; Minimal: the temperature alone; the sizes are <see cref="WeatherNowStyles"/>'.
+/// The readings are the weather facts card's, the days the forecast's: never drawn here, at any size.
 /// <para>
 /// [S-7042] A reading kept through a failed refresh stays on screen and the status's problem glyph says
 /// so ([S-12481]), the block leaving it room at its end where it would stand under it, the glyph giving way to the face's
@@ -46,6 +47,9 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
 
     /// <summary>[S-12808] The block, planned at the natural box and scaled up as one.</summary>
     private readonly ReadingFit _fit = new();
+
+    /// <summary>[S-723] Standard's face: the reading as one item.</summary>
+    private readonly ItemFace _item;
 
     /// <summary>[S-16434] The card lit under the pointer while a click opens something (WR-13).</summary>
     private readonly OpensLight _opensLight;
@@ -93,6 +97,8 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
         SetColumn(_reading, 1);
         _fit.Parts.Add(_face);
         Children.Add(_fit);
+        _item = new ItemFace(host) { Visibility = Visibility.Collapsed };
+        Children.Add(_item);
 
         _why.TextWrapping = TextWrapping.NoWrap;
         _why.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -110,6 +116,7 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        _item.Size(area);
         Lay();
     }
 
@@ -131,6 +138,9 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
 
         // [S-12833] Its parts: in a smaller card the condition, the unit and the glyph give way, the temperature stays.
         _fit.Face = WeatherNowStyles.Face(_config);
+        var item = _config.Style == WeatherNowStyle.Standard;
+        _item.Visibility = item ? Visibility.Visible : Visibility.Collapsed;
+        _fit.Visibility = item ? Visibility.Collapsed : Visibility.Visible;
         _feed.Cadence(_config.TickInterval);
         _feed.Reload();
     }
@@ -151,10 +161,16 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
     /// <summary>Draw the reading in hand in the style's look; with none, say which state it is ([S-6734]).</summary>
     private void Render()
     {
+        if (_config.Style == WeatherNowStyle.Standard)
+        {
+            ShowItem();
+            return;
+        }
+
         if (_feed.Held is not { Value: { } reading } held)
         {
-            // [S-12813] [S-16455] The face stays (WR-10), filling its card as a reading's: the sky unknown in the style's
-            // place, the face standing on its ink (Minimal, with no sky, "--" held to a reading's figures); why is the compact
+            // [S-12813] [S-16455] The face stays (WR-10), filling its card as a reading's: the sky unknown beside it (Large
+            // icon), the face standing on its ink (Minimal, with no sky, "--" held to a reading's figures); why is the compact
             // line under it, or the mark ([S-16456]).
             var why = OnlineParts.Caption(_feed.Status);
             _whyText = why.Length > 0 ? why : null;
@@ -164,8 +180,8 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
             _bigGlyph.Visibility = face.BigGlyph ? Visibility.Visible : Visibility.Collapsed;
             _bigGlyph.Glyph = Glyphs.Weather;
             _bigGlyph.Foreground = Family.Brush(ColourRole.TextDisabled);
-            _reading.Hold(face.Lead || face.BigGlyph ? string.Empty : WeatherNowStyles.UnreadHold, face.Lead || face.BigGlyph ? string.Empty : "°");
-            _reading.Show("--", "°", lead: face.Lead ? Glyphs.Weather : null, valueRole: ColourRole.TextDisabled);
+            _reading.Hold(face.BigGlyph ? string.Empty : WeatherNowStyles.UnreadHold, face.BigGlyph ? string.Empty : "°");
+            _reading.Show("--", "°", valueRole: ColourRole.TextDisabled);
             _why.Text = _whyText ?? string.Empty;
             Lay();
             return;
@@ -185,20 +201,39 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
         _face.Visibility = Visibility.Visible;
         _bigGlyph.Visibility = _config.Style == WeatherNowStyle.LargeIcon ? Visibility.Visible : Visibility.Collapsed;
         _bigGlyph.Glyph = sky;
-        switch (_config.Style)
+        if (_config.Style == WeatherNowStyle.Minimal)
         {
-            case WeatherNowStyle.Minimal:
-                _reading.Show(number, degrees);
-                break;
-            case WeatherNowStyle.LargeIcon:
-                _reading.Show(number, degrees, condition);
-                break;
-            default:
-                _reading.Show(number, degrees, condition, lead: sky);
-                break;
+            _reading.Show(number, degrees);
+        }
+        else
+        {
+            _reading.Show(number, degrees, condition);
         }
 
         Lay();
+    }
+
+    /// <summary>
+    /// [S-723] Standard: the reading as its item; a reading kept through a failed refresh says so by the status's problem glyph
+    /// (the item's parts end before it); with none the item stays, "--" and why its line ([S-12813]).
+    /// </summary>
+    private void ShowItem()
+    {
+        _status.StandAt(null);
+        var unit = _feed.Want?.Unit ?? RegionFormat.Current.Temperature;
+        if (_feed.Held is not { Value: { } reading } held)
+        {
+            _status.Clear();
+            var nothing = WeatherNowItems.Nothing(OnlineParts.Caption(_feed.Status));
+            ToolTipService.SetToolTip(this, nothing.Tooltip);
+            _item.Show(nothing, new ItemDraw([], WeatherNowStyles.Shape));
+            return;
+        }
+
+        _status.Show(OnlineParts.Problems(held), busy: false);
+        var item = WeatherNowItems.Item(Strings.Current, reading, unit);
+        ToolTipService.SetToolTip(this, item.Tooltip);
+        _item.Show(item, new ItemDraw([], WeatherNowStyles.Shape));
     }
 
     /// <summary>
@@ -210,6 +245,12 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
     /// </summary>
     private void Lay()
     {
+        // [S-723] Standard is an item: the item base lays it (and the mark's room beside its parts).
+        if (_config.Style == WeatherNowStyle.Standard)
+        {
+            return;
+        }
+
         var measured = _area.IsMeasured;
         var width = measured ? _area.Width - (2 * FamilySpace.Inset) : double.NaN;
         var share = measured ? _area.Height - FamilySpace.Inset : double.NaN;
@@ -223,7 +264,7 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
         {
             _face.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             var block = new SizeDip(_face.DesiredSize.Width, _face.DesiredSize.Height);
-            place = WeatherNowStyles.Mark(width, share, block, WeatherNowStyles.Face(_config).LeastBox(), _status.Room, FamilySpace.S1 + KitStatus.Side);
+            place = WeatherNowStyles.Mark(width, share, block, WeatherNowStyles.Face(_config)!.LeastBox(), _status.Room, FamilySpace.S1 + KitStatus.Side);
         }
 
         if (place == MarkPlace.Yields)
@@ -241,7 +282,7 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
         // [S-16454] Beside the mark a centred block keeps the same room at its start, so it stays in the card's middle, as far
         // as the room left holds the block at its least ([S-16456]: the least card has the mark's room once).
         var beside = place == MarkPlace.Beside ? _status.Room : 0;
-        var least = WeatherNowStyles.Face(_config).LeastBox().Width;
+        var least = WeatherNowStyles.Face(_config)!.LeastBox().Width;
         var start = FamilySpace.Inset + (_fit.Align == ContentAlign.Center && measured ? Math.Clamp(width - beside - least, 0, beside) : 0);
         var end = FamilySpace.Inset + beside;
 

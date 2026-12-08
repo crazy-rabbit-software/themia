@@ -11,7 +11,7 @@ namespace Themia.Core.Model;
 [JsonConverter(typeof(StyleJsonConverter<WeatherNowStyle>))]
 public enum WeatherNowStyle
 {
-    /// <summary>[S-723] The sky's glyph leading the temperature, the condition under it.</summary>
+    /// <summary>[S-723] One item: the sky's glyph, the condition and how it feels, the temperature at its end.</summary>
     Standard = 0,
 
     /// <summary>[S-6161] The sky's glyph large, the temperature beside it.</summary>
@@ -50,6 +50,9 @@ public sealed class WeatherNowConfig : WeatherConfig, IStyled, IContentAligned, 
     /// 253 DIP left over at its end at 350 × 70). Left and Right stay the person's choice.
     /// </summary>
     ContentAlign IContentAligned.DefaultAlign => ContentAlign.Center;
+
+    /// <summary>[S-723] Standard is an item: its parts stand where the item base puts them; the readout styles align.</summary>
+    bool IContentAligned.AlignApplies => Style != WeatherNowStyle.Standard;
 
     /// <summary>[S-6160] The widget's look.</summary>
     public WeatherNowStyle Style { get; set; } = WeatherNowStyle.Standard;

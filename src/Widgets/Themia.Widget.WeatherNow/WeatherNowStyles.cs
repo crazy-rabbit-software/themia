@@ -1,21 +1,31 @@
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-723] [S-6161] [S-6162] [S-11101] The reading's three looks and their sizes: the temperature on the
-/// family's 28 ([S-2449]: a data widget's number, never larger with the card), the condition the
-/// Caption under it. Standard leads the temperature with the sky's glyph at its step; Large icon puts
-/// the sky's 48 glyph beside the temperature and its condition; Minimal is the temperature alone. Each
-/// is one height (nothing in the card can use more) and 140..320 wide: narrower and the widest
-/// reading does not fit, wider is only empty.
+/// [S-723] [S-6161] [S-6162] [S-11101] The reading's three looks and their sizes. Standard is one item of the item base
+/// ([S-16957]; owner, 2026-12-08: "Same anatomy as the device widgets: icon, name + detail line, big value right ... Fixed
+/// sizes, no giant icons"): the sky's glyph, the condition, how it feels and today's high and low, the temperature at its
+/// end. Large icon and Minimal are a readout scaled as one: the temperature on the family's 28 ([S-2449]), Large icon with
+/// the sky's 48 glyph beside it and the condition the Caption under it, Minimal the temperature alone; each one height and
+/// 140..320 wide.
 /// </summary>
 public static class WeatherNowStyles
 {
-    /// <summary>The widest reading the widget prints ("-18°F"), led by its glyph, its condition under it.</summary>
-    public static readonly ReadoutText Worst = new("-18", "°F", Lead: true, LineUnder: true);
+    /// <summary>The parts Standard's item has.</summary>
+    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
+
+    /// <summary>[S-723] What Standard's face draws: the parts, the temperature a reading at the end. The one place its item's shape is said.</summary>
+    public static ItemShape Shape { get; } = ItemShape.Of(Parts, [], reading: true);
+
+    /// <summary>[S-11101] The widest temperature at 28 with its unit ("-18°F"), for Standard's least width.</summary>
+    public static double EndWidth => Math.Ceiling((HeroFit.Ems("-18") * FamilyType.Big28.FontSize) + (HeroFit.Ems("°F") * FamilyType.Unit(FamilyType.Big28).FontSize));
+
+    /// <summary>The styles that scale as one (Standard is an item of one size).</summary>
+    public static IReadOnlyList<WeatherNowStyle> Scaling { get; } = [WeatherNowStyle.LargeIcon, WeatherNowStyle.Minimal];
 
     /// <summary>The large-icon style's reading: the condition under it, the glyph beside, not leading.</summary>
     public static readonly ReadoutText Beside = new("-18", "°F", LineUnder: true);
@@ -31,35 +41,36 @@ public static class WeatherNowStyles
     public const double Widest = 320;
 
     /// <summary>[S-11101] The content's height for a style: the readout's block (the large icon's glyph where it is taller).</summary>
-    public static double Content(WeatherNowStyle style) => style switch
-    {
-        WeatherNowStyle.Minimal => ReadoutRules.Height(FamilyType.Big28, Bare),
-        WeatherNowStyle.LargeIcon => Math.Max(LargeGlyph, ReadoutRules.Height(FamilyType.Big28, Beside)),
-        _ => ReadoutRules.Height(FamilyType.Big28, Worst),
-    };
+    public static double Content(WeatherNowStyle style) => style == WeatherNowStyle.LargeIcon
+        ? Math.Max(LargeGlyph, ReadoutRules.Height(FamilyType.Big28, Beside))
+        : ReadoutRules.Height(FamilyType.Big28, Bare);
 
     /// <summary>[S-11101] A style's natural width.</summary>
-    public static double NaturalWidth(WeatherNowStyle style) => style switch
-    {
-        WeatherNowStyle.LargeIcon => 200,
-        WeatherNowStyle.Minimal => 140,
-        _ => 180,
-    };
+    public static double NaturalWidth(WeatherNowStyle style) => style == WeatherNowStyle.LargeIcon ? 200 : 140;
 
-    /// <summary>[S-11101] The reading's sizing: one height (the inset, the content, the inset), 140..320 wide.</summary>
+    /// <summary>
+    /// [S-11101] The reading's sizing: Standard one item tall (the item base's one face), from the least that holds the sky,
+    /// the start of its line and "-18°F" to a relaxed most; the others one height (the inset, the content, the inset), 140..320
+    /// wide.
+    /// </summary>
     public static WidgetSizing Sizing(WeatherNowConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
+        if (config.Style == WeatherNowStyle.Standard)
+        {
+            return ItemLayout.Face(Shape, ItemLayout.WidestLine(["Feels -18° · -10° / -22°"]), EndWidth);
+        }
+
         var height = FamilySpace.ContentTop + Content(config.Style) + FamilySpace.Inset;
         return WidgetSizing.Range(new(Narrowest, height), new(NaturalWidth(config.Style), height), new(Widest, height));
     }
 
     /// <summary>
-    /// [S-12833] The reading's parts (<see cref="FaceParts"/>): the temperature its main reading, at 9 in its least card;
-    /// the condition under it, its unit and its glyph give way on the way down (the large icon is larger than the reading
-    /// and stays).
+    /// [S-12833] The reading's parts (<see cref="FaceParts"/>) in a style that scales as one: the temperature its main reading,
+    /// at 9 in its least card; the condition under it, its unit and its glyph give way on the way down (the large icon is
+    /// larger than the reading and stays). Standard is an item of one size: none.
     /// </summary>
-    public static FaceParts Face(WeatherNowConfig config)
+    public static FaceParts? Face(WeatherNowConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         var room = NaturalWidth(config.Style) - (2 * FamilySpace.Inset);
@@ -68,20 +79,15 @@ public static class WeatherNowStyles
             WeatherNowStyle.Minimal => FaceParts.Readout(FamilyType.Big28, Bare),
             WeatherNowStyle.LargeIcon => FaceParts.Readout(FamilyType.Big28, Beside, room - LargeGlyph - FamilySpace.GlyphGap)
                 .Led(FacePiece.Box(LargeGlyph + FamilySpace.GlyphGap, FamilyType.Big28.LineHeight)),
-            _ => FaceParts.Readout(FamilyType.Big28, Worst, room),
+            _ => null,
         };
     }
 
     /// <summary>
     /// [S-16447] The face with no reading in <paramref name="style"/> (WR-10: the face kept, its reading "--"): the unknown sky
-    /// where the style draws one (leading the reading in Standard, beside it at 48 in Large icon).
+    /// beside it at 48 in Large icon; Minimal has none (Standard keeps its item, "--" at its end).
     /// </summary>
-    public static UnreadFace Unread(WeatherNowStyle style) => style switch
-    {
-        WeatherNowStyle.Minimal => new UnreadFace(false, false),
-        WeatherNowStyle.LargeIcon => new UnreadFace(false, true),
-        _ => new UnreadFace(true, false),
-    };
+    public static UnreadFace Unread(WeatherNowStyle style) => new(style == WeatherNowStyle.LargeIcon);
 
     /// <summary>
     /// [S-16455] What Minimal's "--" is held to (<c>ReadoutBlock.Hold</c>; the other styles stand on their sky's ink): two
@@ -96,7 +102,7 @@ public static class WeatherNowStyles
     /// </summary>
     public static double UnreadInk(WeatherNowStyle style)
     {
-        var row = FaceParts.Readout(FamilyType.Big28, new ReadoutText("-18", "°F", Lead: style == WeatherNowStyle.Standard)).Plan(0).Ink;
+        var row = FaceParts.Readout(FamilyType.Big28, new ReadoutText("-18", "°F")).Plan(0).Ink;
         return style == WeatherNowStyle.LargeIcon ? Math.Max(LargeGlyph, row) : row;
     }
 
@@ -124,13 +130,19 @@ public static class WeatherNowStyles
     /// </summary>
     public static SizeDip Least(WeatherNowConfig config)
     {
-        var least = Face(config).LeastBox();
+        var least = (Face(config) ?? throw new ArgumentException("Standard is an item: no least box", nameof(config))).LeastBox();
         return new SizeDip(least.Width + (2 * MarkRoom), least.Height);
     }
 
     /// <summary>[S-11101] [S-16456] The kind's sizing: its stated range scaling down to its least box in the card's inset.</summary>
     public static WidgetSizing Scaled(WeatherNowConfig config)
     {
+        ArgumentNullException.ThrowIfNull(config);
+        if (config.Style == WeatherNowStyle.Standard)
+        {
+            return Sizing(config);
+        }
+
         var least = Least(config);
         var inset = 2 * FamilySpace.Inset;
         return Sizing(config).ScalesDownTo(new SizeDip(least.Width + inset, least.Height + inset));
@@ -154,8 +166,8 @@ public static class WeatherNowStyles
     }
 }
 
-/// <summary>[S-16447] The face with no reading: the sky leading the reading, or the 48 sky beside it.</summary>
-public readonly record struct UnreadFace(bool Lead, bool BigGlyph);
+/// <summary>[S-16447] The face with no reading: the 48 sky beside it (Large icon) or none.</summary>
+public readonly record struct UnreadFace(bool BigGlyph);
 
 /// <summary>[S-16433] Where the status mark stands against a reading's block (<see cref="WeatherNowStyles.Mark"/>).</summary>
 public enum MarkPlace
