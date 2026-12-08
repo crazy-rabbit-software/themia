@@ -1,6 +1,8 @@
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Mail;
 using Themia.Core.Model;
+using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
@@ -22,8 +24,8 @@ public static class MailSpec
     public const string JunkId = "junk";
     public const string DeleteId = "delete";
 
-    /// <summary>[S-16971] The parts a message has, in its own order: the sender, the subject, the account, the time.</summary>
-    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End];
+    /// <summary>[S-16971] [S-17333] The parts a message has, in its own order: the sender's monogram, the sender, the subject, the account, the time.</summary>
+    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End];
 
     /// <summary>
     /// [S-16971] The kit's spec of the list: its screens' words (an empty folder says which folder it is, "No messages in
@@ -37,8 +39,9 @@ public static class MailSpec
     }
 
     /// <summary>
-    /// [S-16971] [S-2270] A message as the item base's item at <paramref name="now"/>: the sender the title (unread strong and
-    /// primary, read plain and secondary: no lead), the subject under it (the preview after it where
+    /// [S-16971] [S-2270] [S-17333] A message as the item base's item at <paramref name="now"/>: the sender's monogram its lead (the
+    /// mail glyph where the row's 16 lead holds no initials), the sender the title (unread strong and primary, read plain and
+    /// secondary), the subject under it (the preview after it where
     /// <paramref name="preview"/>), when it came at the end (the kit's compact age), the account's name the note.
     /// </summary>
     public static Themia.Sdk.Items.Item Base(KitItem message, bool preview, DateTimeOffset now, Locale locale)
@@ -50,7 +53,7 @@ public static class MailSpec
         return new Themia.Sdk.Items.Item(
             message.Id,
             message.Title,
-            null,
+            new ItemLead(Glyphs.Mail, Monogram: Formatting.Monogram(message.Title)),
             line,
             when.Length > 0 ? ItemEnd.Text(when) : null,
             Note: message.Badges is [{ Text: { Length: > 0 } account }, ..] ? account : string.Empty,

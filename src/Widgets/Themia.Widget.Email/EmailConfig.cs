@@ -22,7 +22,7 @@ namespace Themia.Core.Model;
 /// desktop.
 /// </para>
 /// </summary>
-public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests, IItemList, IChoosesAccounts
+public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests, IItemList, IChoosesAccounts, IListDensity
 {
     /// <summary>[S-11402] A new Mail widget's rows.</summary>
     public const int DefaultRows = 5;
@@ -53,6 +53,15 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
 
     [JsonIgnore]
     ItemStyle IItemList.Arrangement => Style;
+
+    /// <summary>[S-17330] Its density is its arrangement: List Regular, Column list Compact; offered in those two only.</summary>
+    ItemDensity IListDensity.Density
+    {
+        get => ItemDensities.Of(Style);
+        set => Style = ItemDensities.Style(value);
+    }
+
+    bool IListDensity.OffersDensity => ItemDensities.IsRow(Style);
 
     IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.All;
 
