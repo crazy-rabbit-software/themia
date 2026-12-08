@@ -41,16 +41,17 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     public int Rows { get; set; } = DefaultRows;
 
     /// <summary>
-    /// [S-11403] [S-17330] The headlines' density: Regular (the site's icon, the headline over its site or its summary, the age
-    /// at its end), or Compact (one line, the site after the headline). It took the Lines per headline's place.
+    /// [S-11403] [S-17330] [S-17470] The headlines' density: Dense by default or Regular (the site's icon, the headline over its
+    /// site or its summary, the age at its end), or Compact (one line, the site after the headline). It took the Lines per
+    /// headline's place.
     /// </summary>
-    public ItemDensity Density { get; set; } = ItemDensity.Regular;
+    public ItemDensity Density { get; set; } = ItemDensity.Dense;
 
     /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
     int IKitRows.Lines
     {
-        get => Density == ItemDensity.Regular ? 2 : 1;
-        set => Density = value >= 2 ? ItemDensity.Regular : ItemDensity.Compact;
+        get => ItemDensities.Lines(Density);
+        set => Density = ItemDensities.WithLines(Density, value);
     }
 
     bool IKitRows.OffersLines => false;
@@ -189,7 +190,7 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
 
         if (Rows != KitSizing.ClampRows(Rows) || !Enum.IsDefined(Density))
         {
-            (Rows, Density) = (KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : ItemDensity.Regular);
+            (Rows, Density) = (KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : ItemDensity.Dense);
             repairs.Add("rss: rows or density out of range");
         }
 

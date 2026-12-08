@@ -52,8 +52,10 @@ public sealed class NotificationsTests
         var config = new NotificationsConfig();
         Assert.Equal([ItemPart.Note], config.HiddenParts);
 
-        // The 16..36 lead and the reading-less end: the lead's line, the insets: 60 a notification.
-        Assert.Equal(new SizeDip(300, 4 * 60), new NotificationsModule().Descriptor.Sizing(config).Natural);
+        // [S-17470] The Dense list: the app's 24 icon beside two lines, 40 a notification; the List's 60.
+        Assert.Equal(ItemStyle.DenseList, config.Style);
+        Assert.Equal(new SizeDip(300, 4 * 40), new NotificationsModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal(4 * 60, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.List }).Natural.Height);
         Assert.Equal(4 * 30, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.Table, ColumnTitles = false }).Natural.Height);
 
         var wild = new NotificationsConfig { Rows = 0, Gap = 9 };

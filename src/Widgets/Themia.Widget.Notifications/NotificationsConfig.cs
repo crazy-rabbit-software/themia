@@ -20,8 +20,8 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
     /// <summary>[S-16970] The notifications together by app, the app with the newest first (off: newest first).</summary>
     public bool ByApp { get; set; }
 
-    /// <summary>[S-16940] The item base's arrangement, the list first.</summary>
-    public ItemStyle Style { get; set; } = ItemStyle.List;
+    /// <summary>[S-16940] [S-17470] The item base's arrangement, the Dense list first.</summary>
+    public ItemStyle Style { get; set; } = ItemStyle.DenseList;
 
     /// <summary>[S-16673] The grid blocks between two notifications.</summary>
     public int Gap { get; set; }
@@ -38,7 +38,7 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
     [JsonIgnore]
     ItemStyle IItemList.Arrangement => Style;
 
-    /// <summary>[S-17330] Its density is its arrangement: List Regular, Column list Compact; offered in those two only.</summary>
+    /// <summary>[S-17330] Its density is its arrangement: List Regular, Dense list Dense, Column list Compact; offered in those three only.</summary>
     ItemDensity IListDensity.Density
     {
         get => ItemDensities.Of(Style);
@@ -47,10 +47,10 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
 
     bool IListDensity.OffersDensity => ItemDensities.IsRow(Style);
 
-    /// <summary>[S-3590] The style picker sets it (List, Compact list): no Density line.</summary>
+    /// <summary>[S-3590] The style picker sets it (Dense list, List, Compact list): no Density line.</summary>
     bool IListDensity.HeldByStyle => true;
 
-    IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.All;
+    IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.Lists;
 
     int IStyled.StyleValue
     {

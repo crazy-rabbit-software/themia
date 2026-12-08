@@ -54,7 +54,7 @@ public sealed class OfficeConfigTests
 
         Assert.Equal(ParseRefusal.None, contacts.Refusal);
         var k = ConfigOf<ContactsConfig>(contacts, new WidgetId("contacts"));
-        Assert.Equal(Themia.Sdk.Items.ItemStyle.List, k.Style);
+        Assert.Equal(Themia.Sdk.Items.ItemStyle.DenseList, k.Style);
         Assert.Equal([Themia.Sdk.Items.ItemPart.Note], k.HiddenParts);
         Assert.Equal(5, k.Count);
     }
