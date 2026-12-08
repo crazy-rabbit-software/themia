@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Themia.App.Widgets;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Items;
 
 namespace Themia.Sdk.WinUI.Kit;
 
@@ -30,7 +31,13 @@ public sealed class KitRichLook : IKitLook
     /// <summary>[S-11510] The lead grows to a picture's 32 on rows of two lines or more (an app's icon beside its figures).</summary>
     public bool LargeOnTwoLines { get; init; }
 
-    /// <summary>A part at the row's end, in the meter's place, for an item, or null for none.</summary>
+    /// <summary>
+    /// [S-17332] The widget's own lead for an item at a size (a density's row: 28 in Regular, 16 in Compact), or null for
+    /// the kit's; where unset a density's row asks <see cref="Lead"/>.
+    /// </summary>
+    public Func<KitItem, double, FrameworkElement?>? LeadAt { get; init; }
+
+    /// <summary>A part at the row's end, in the meter's place, for an item, or null for none (not on a density's row).</summary>
     public Func<KitItem, KitTrail?>? Trail { get; init; }
 
     /// <summary>The widget's last touch of a drawn row (a stand-in name in the secondary role).</summary>
@@ -45,6 +52,18 @@ public sealed class KitRichLook : IKitLook
         ArgumentNullException.ThrowIfNull(draw);
 
         var plan = draw.Plan;
+
+        // [S-17332] A density's row is the item base's: the kit's or the widget's lead in its slot, its words on its face.
+        if (plan.Density is { } density)
+        {
+            Func<double, FrameworkElement?>? own = LeadAt is { } at ? size => at(item, size)
+                : Lead is { } widgetLead && item.Lead.Kind != KitLeadKind.Icon ? _ => widgetLead(item)
+                : null;
+            var row = KitItemFace.Draw(item, draw, density, own);
+            Write(row, item, draw);
+            return row;
+        }
+
         var block = new RowBlock(RowKind.List, plan.Lead ? LeadOf(plan) : 0);
         Write(block, item, draw);
 
@@ -91,6 +110,12 @@ public sealed class KitRichLook : IKitLook
     private void Write(RowBlock block, KitItem item, KitDraw draw)
     {
         var plan = draw.Plan;
+        if (plan.Density is not null)
+        {
+            WriteFace(block, item, draw);
+            return;
+        }
+
         block.Lines = plan.Lines;
         block.Strong = item.Emphasis;
         block.Quiet = draw.Spec.Unread && !item.Emphasis;
@@ -113,6 +138,25 @@ public sealed class KitRichLook : IKitLook
         {
             var trail = Trail(item);
             block.Meter(trail?.Part, trail?.Width ?? 0);
+        }
+
+        Touch?.Invoke(item, block);
+    }
+
+    /// <summary>
+    /// [S-17332] A density's row's words: the subtitle (its badge after it) under the title in Regular and after it on its line
+    /// in Compact, else the preview; the time, or a reading in its place, at its end in the item's tone, an age rewritten on
+    /// the ticker. A read row of a list that tells unread by its names stands in the secondary role.
+    /// </summary>
+    private void WriteFace(RowBlock block, KitItem item, KitDraw draw)
+    {
+        var plan = draw.Plan;
+        var second = plan.Subtitle ? SubtitleLine(item, plan) : plan.Preview ? item.Preview : null;
+        var when = plan.When ? item.Value ?? draw.When(item.When, draw.Spec.Time) : null;
+        var view = KitItemFace.Show(block, item, draw, second, when, KitDraw.Tone(item.Tone, ColourRole.TextSecondary), item.Emphasis, draw.Spec.Unread && !item.Emphasis);
+        if (view is not null && plan.When && item.Value is null)
+        {
+            draw.Times(view.EndText, item.When, draw.Spec.Time);
         }
 
         Touch?.Invoke(item, block);

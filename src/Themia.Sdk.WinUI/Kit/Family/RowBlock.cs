@@ -234,6 +234,46 @@ public sealed partial class RowBlock : Grid, IInked
 
     private FrameworkElement? _cells;
 
+    /// <summary>[S-17332] The item row standing as this row's face; null: the row's own parts.</summary>
+    private FrameworkElement? _face;
+    private TextBlock? _faceWords;
+    private double _faceLead;
+
+    /// <summary>
+    /// [S-17332] The row's face is the item base's one row (an <c>ItemView</c> in a density, owner 2026-12-08: "One row component
+    /// with two densities"): its own lead, texts, meter and value stand down and take no room, its side inset goes (the item
+    /// carries the card's inset as its own padding), and the face spans it edge to edge. The row stays what a kit list holds:
+    /// its keyboard ring, its divider, its height. <paramref name="words"/> is the face's title (a rename box stands in its box),
+    /// <paramref name="lead"/> its lead's side (its ink). Null gives the row its own parts back.
+    /// </summary>
+    public void Face(FrameworkElement? face, TextBlock? words = null, double lead = 0)
+    {
+        if (_face is not null)
+        {
+            Children.Remove(_face);
+        }
+
+        _face = face;
+        _faceWords = face is null ? null : words;
+        _faceLead = face is null ? 0 : lead;
+        var own = face is null ? Visibility.Visible : Visibility.Collapsed;
+        _texts.Visibility = own;
+        _lead.Visibility = face is null && _lead.Width > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (face is not null)
+        {
+            ValueText.Visibility = Visibility.Collapsed;
+            _meter.Visibility = Visibility.Collapsed;
+            SetColumnSpan(face, 4);
+            Children.Insert(0, face);
+        }
+
+        Padding = face is null ? Family.SideInset : default;
+        Apply();
+    }
+
+    /// <summary>[S-13950] [S-17332] The words a rename box stands in: the face's title, else the row's name.</summary>
+    public TextBlock Words => _faceWords ?? NameText;
+
     /// <summary>
     /// [S-1288] The keyboard's ring on the row: a stroke-2 outline over the row's whole width (its side
     /// inset included), in the accent while focused, clear otherwise, so focusing a row moves nothing.
@@ -399,8 +439,9 @@ public sealed partial class RowBlock : Grid, IInked
         Second.Visibility = _lines >= 2 && Second.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Third.Visibility = _lines >= 3 && Third.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
-        // [S-12807] Its natural height by its lines, growing to what its list gives it (its texts stay centred).
-        MinHeight = FamilyShape.RowHeight(_lines);
+        // [S-12807] Its natural height by its lines, growing to what its list gives it (its texts stay centred); a face is as
+        // tall as its list gives it.
+        MinHeight = _face is null ? FamilyShape.RowHeight(_lines) : 0;
     }
 
     /// <inheritdoc />
@@ -416,11 +457,12 @@ public sealed partial class RowBlock : Grid, IInked
         get
         {
             var lines = Math.Clamp(_lines, 1, 3);
-            var last = lines switch { 1 => NameText, 2 => Second, _ => Third };
-            var font = Themia.App.Widgets.Ink.FontOf(NameText.FontFamily);
-            var over = InkMeter.Line(FamilyType.Body, NameText.Text, font, NameText.FontWeight.Weight).Over;
+            var name = Words;
+            var last = _face is not null ? name : lines switch { 1 => NameText, 2 => Second, _ => Third };
+            var font = Themia.App.Widgets.Ink.FontOf(name.FontFamily);
+            var over = InkMeter.Line(FamilyType.Body, name.Text, font, name.FontWeight.Weight).Over;
             var under = InkMeter.Line(lines == 1 ? FamilyType.Body : FamilyType.Caption, last.Text, Themia.App.Widgets.Ink.FontOf(last.FontFamily), last.FontWeight.Weight).Under;
-            var lead = _lead.Visibility == Visibility.Visible && _lead.Child is not null ? _lead.Width : 0;
+            var lead = _face is not null ? _faceLead : _lead.Visibility == Visibility.Visible && _lead.Child is not null ? _lead.Width : 0;
             return new LineInk(over, under).With(lead, FamilyType.BodyLine + ((lines - 1) * FamilyType.CaptionLine));
         }
     }

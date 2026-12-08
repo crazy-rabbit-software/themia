@@ -56,11 +56,12 @@ public interface IKitLook
 public sealed class KitDraw
 {
     private readonly Action<TextBlock, KitWhen?, KitTime> _time;
-    private readonly Func<string, FrameworkElement> _site;
+    private readonly Func<string, double, FrameworkElement> _site;
     private readonly Action<FrameworkElement, int> _check;
 
-    internal KitDraw(KitSpec spec, KitPlan plan, DateTimeOffset now, ItemGrid grid, Action<TextBlock, KitWhen?, KitTime> time, Func<string, FrameworkElement> site, Action<FrameworkElement, int> check)
+    internal KitDraw(IWidgetHost host, KitSpec spec, KitPlan plan, DateTimeOffset now, ItemGrid grid, Action<TextBlock, KitWhen?, KitTime> time, Func<string, double, FrameworkElement> site, Action<FrameworkElement, int> check)
     {
+        Host = host;
         Spec = spec;
         Plan = plan;
         Now = now;
@@ -69,6 +70,9 @@ public sealed class KitDraw
         _site = site;
         _check = check;
     }
+
+    /// <summary>[S-17332] The list's host: what an item row's lead asks for its picture.</summary>
+    public IWidgetHost Host { get; }
 
     public KitSpec Spec { get; }
 
@@ -110,11 +114,14 @@ public sealed class KitDraw
         ArgumentNullException.ThrowIfNull(item);
         return item.Lead.Kind switch
         {
-            KitLeadKind.SiteIcon when item.Lead.Value is { Length: > 0 } link => _site(link),
+            KitLeadKind.SiteIcon when item.Lead.Value is { Length: > 0 } link => _site(link, FamilyShape.Icon),
             KitLeadKind.Icon when Enum.TryParse<KitIcon>(item.Lead.Value, out var icon) => Family.Glyph(KitIcons.Glyph(icon), FamilyShape.Icon, Tone(item.Lead.Tone, ColourRole.TextSecondary)),
             _ => null,
         };
     }
+
+    /// <summary>[S-1304] [S-17332] The site's own icon at <paramref name="size"/> (a Regular row's 28), the globe until it arrives.</summary>
+    public FrameworkElement SiteIcon(string link, double size) => _site(link, size);
 
     /// <summary>A text's colour for a tone: Caution and Critical say a state; every other tone is the plain role.</summary>
     public static ColourRole Tone(KitTone tone, ColourRole plain) => tone switch

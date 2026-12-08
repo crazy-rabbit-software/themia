@@ -38,6 +38,26 @@ public sealed class KitCheckLook : IKitLook
 
         var plan = draw.Plan;
         var done = item.Lead.IsDone;
+
+        // [S-17332] A density's row is the item base's: the check its lead at the density's size, the words on its face.
+        if (plan.Density is { } density)
+        {
+            var check = Marker(done, item.Lead.Tone, KitItemFace.LeadSize(density));
+            draw.Check(check);
+            var row = KitItemFace.Draw(item, draw, density, _ => check);
+            if (KitItemFace.Show(row, item, draw, plan.Subtitle ? item.Subtitle : null, plan.When ? item.Value ?? DueText(item, plan) : null, done ? ColourRole.TextSecondary : KitDraw.Tone(item.Tone, ColourRole.TextSecondary), item.Emphasis && !done, false) is { } face)
+            {
+                // [S-186] Done is struck through and tertiary.
+                face.TitleText.TextDecorations = done ? Windows.UI.Text.TextDecorations.Strikethrough : Windows.UI.Text.TextDecorations.None;
+                if (done)
+                {
+                    face.TitleText.Foreground = Family.Brush(ColourRole.TextTertiary);
+                }
+            }
+
+            return row;
+        }
+
         var marker = Marker(done, item.Lead.Tone);
         draw.Check(marker);
 
@@ -96,13 +116,13 @@ public sealed class KitCheckLook : IKitLook
     /// [S-780] The check: drawn rather than taken from the icon font (there is no hollow circle in it), sized from the
     /// row, never from the tile.
     /// </summary>
-    private static Border Marker(bool done, KitTone tone)
+    private static Border Marker(bool done, KitTone tone, double size = FamilyShape.Icon)
     {
         var marker = new Border
         {
-            Width = FamilyShape.Icon,
-            Height = FamilyShape.Icon,
-            CornerRadius = Family.Round(FamilyShape.Icon, FamilyShape.Icon),
+            Width = size,
+            Height = size,
+            CornerRadius = Family.Round(size, size),
             VerticalAlignment = VerticalAlignment.Center,
         };
 

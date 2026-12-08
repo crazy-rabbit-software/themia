@@ -4,6 +4,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.WinUI.Kit;
@@ -153,6 +154,27 @@ public static class KitMenuLines
                 KitSizing.ClampLines(config.Lines, most),
                 v => config.Lines = v));
         }
+
+        if (config is IListDensity { OffersDensity: true } dense)
+        {
+            yield return Density(menu, dense);
+        }
+    }
+
+    /// <summary>
+    /// [S-17330] A list's Density, the one shared setting (owner, 2026-12-08: "One row component with two densities: Regular
+    /// ... and Compact ... Each list picks a sensible default; user can switch."): Regular or Compact.
+    /// </summary>
+    public static SettingsLine Density(WidgetMenuLines menu, IListDensity config)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(config);
+        return WidgetMenuLines.Shared(SharedSettings.ListDensity, menu.Choice(
+            null,
+            Str.Kit_Density.Text(),
+            [((int)ItemDensity.Regular, Str.Kit_DensityRegular.Text()), ((int)ItemDensity.Compact, Str.Kit_DensityCompact.Text())],
+            (int)config.Density,
+            v => config.Density = v == (int)ItemDensity.Compact ? ItemDensity.Compact : ItemDensity.Regular));
     }
 
     /// <summary>[S-7063] One switch per optional field the widget offers ([S-6070]: only fields the current style draws).</summary>
