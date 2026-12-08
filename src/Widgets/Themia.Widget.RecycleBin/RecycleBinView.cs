@@ -1,6 +1,4 @@
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Localization;
@@ -8,32 +6,26 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Widget.RecycleBin;
 using Themia.Sdk;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-4860] How full the Recycle Bin is, on the family's blocks: its size as a Readout with the item
-/// count under it, and Empty as the one main action in the Controls row at the bottom inset, which
-/// hands the emptying to Windows, confirmation and all: all three always there, at one fixed size
-/// ([S-11201]); an empty bin reads "0 bytes", "No items", with Empty disabled. A click
-/// elsewhere on the tile opens the bin. The answer is the host's one answer
-/// (<see cref="IWidgetHost.RecycleBin"/>) a shortcut pointing at the bin reads too, on its cadence: one query for
-/// every widget showing the bin.
+/// [S-4860] [S-4862] How full the Recycle Bin is, as one item of the item base (<see cref="ItemFace"/>, as the battery's): the
+/// bin's glyph, its name, how many items and how much, and Empty as the item's action at its end, which hands the emptying to
+/// Windows, confirmation and all; drawn off with nothing to empty. A click elsewhere on the card opens the bin. The answer is
+/// the host's one answer (<see cref="IWidgetHost.RecycleBin"/>) a shortcut pointing at the bin reads too, on its cadence: one
+/// query for every widget showing the bin.
 /// </summary>
-internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions
+internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => RecycleBinModule.Opens;
 
-    private readonly ReadoutBlock _size = new() { VerticalAlignment = VerticalAlignment.Top };
-    /// <summary>[S-12808] The block, planned at the natural box and scaled up as one.</summary>
-    private readonly ReadingFit _fit = new();
-
-    private readonly ControlsBlock _controls = new();
-    private readonly Button _empty;
+    private readonly ItemFace _face;
+    private readonly OpensLight _opensLight;
 
     private IWidgetSurface? _surface;
     private IDisposable? _binWatch;
@@ -49,17 +41,12 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
     {
         _widgetHost = host;
         _state = () => host.RecycleBin.Current;
-        _empty = _controls.Main(RecycleBinStr.RecycleBin_Empty.Text(), () => _ = EmptyAsync());
-        _size.Use(FamilyType.Big28);
+        _face = new ItemFace(host);
+        _face.List.Acted = item => _ = EmptyAsync();
+        Children.Add(_face);
 
-        // [S-12808] The size, its count and Empty: one block, planned at the natural box and scaled up as one.
-        _fit.Parts.Add(_size);
-        _fit.AddGivesWay(_controls, ControlsRules.GivesWayAt);
-        _fit.Face = RecycleBinLayout.Face();
-        Children.Add(_fit);
-
-        // The whole tile is the way into the bin, as its icon on the desktop is.
-        Background = Family.Brush(ColourRole.Clear);
+        // The whole card is the way into the bin, as its icon on the desktop is.
+        _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
     }
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
@@ -70,6 +57,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         Strings.Changed += OnLanguage;
         _widgetHost.RecycleBin.Changed += Render;
         _binWatch ??= _widgetHost.RecycleBin.Watch();
+        _opensLight.Attach();
         Render();
     }
 
@@ -77,6 +65,9 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
     {
         Render();
     }
+
+    /// <summary>The box only: the item keeps its one size.</summary>
+    public void ApplySize(WidgetArea area) => _face.Size(area);
 
     /// <summary>[S-4863] Open the bin, and Empty: the same command as the button, from the card's menu too.</summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
@@ -97,11 +88,12 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         _widgetHost.RecycleBin.Changed -= Render;
         _binWatch?.Dispose();
         _binWatch = null;
+        _opensLight.Detach();
     }
 
     private void OnLanguage(Locale locale) => Render();
 
-    /// <summary>[S-4861] [S-11201] The size, its count and Empty, always; Empty disabled while there is nothing to empty.</summary>
+    /// <summary>[S-4861] [S-11201] The bin as its item; Empty off while there is nothing to empty or an empty is out.</summary>
     private void Render()
     {
         if (_detached)
@@ -109,20 +101,9 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
             return;
         }
 
-        var locale = Strings.Current;
-        var state = _state();
-        ToolTipService.SetToolTip(this, RecycleBinState.Tooltip(locale, RecycleBinStr.WidgetsC_Location_RecycleBin.Text(), state));
-
-        if (_empty.Content is TextBlock label)
-        {
-            label.Text = RecycleBinStr.RecycleBin_Empty.Text();
-        }
-
-        var size = ReadoutRules.Split(RecycleBinLayout.SizeText(locale, state));
-        _size.Show(size.Value, size.Unit, RecycleBinLayout.CountText(locale, state) ?? string.Empty);
-
-        // Empty is always there; it works only when there is something to empty, and not twice at once (process-wide).
-        _empty.IsEnabled = RecycleBinState.CanEmpty(state, _widgetHost.RecycleBin.Emptying);
+        var item = RecycleBinLayout.Item(Strings.Current, _state(), _widgetHost.RecycleBin.Emptying);
+        ToolTipService.SetToolTip(this, item.Tooltip);
+        _face.Show(item, new ItemDraw([], RecycleBinLayout.Shape));
     }
 
     /// <summary>[S-4863] Windows asks; the widget never empties on its own say. The shared status guards and redraws.</summary>

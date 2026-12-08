@@ -15,7 +15,7 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Widget.RecycleBin;
 
-/// <summary>[S-4860] The Recycle Bin: its size and item count, with Empty. SPEC.md beside this file.</summary>
+/// <summary>[S-4860] The Recycle Bin as one item: its count and size, with Empty. SPEC.md beside this file.</summary>
 public sealed class RecycleBinModule : IWidgetModule
 {
     /// <summary>[S-2034] What a click on the card opens ([S-2000]).</summary>
@@ -32,8 +32,8 @@ public sealed class RecycleBinModule : IWidgetModule
         Label = RecycleBinStr.WidgetsC_Location_RecycleBin.Local(),
         Description = RecycleBinStr.RecycleBin_Desc.Local(),
         Glyph = Glyphs.RecycleBin,
-        Sizing = _ => WidgetSizing.Fixed(RecycleBinLayout.Size).ScalesDownTo(RecycleBinLayout.Face()),
-        Traits = WidgetTraits.None,
+        Sizing = _ => RecycleBinLayout.Sizing(),
+        Traits = WidgetTraits.HasItems, // [S-4862] one item, lit whole under the pointer (OpensLight)
         Add = new(AddFolderId.Files, 0, 3),
     };
 
