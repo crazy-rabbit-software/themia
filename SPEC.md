@@ -10029,7 +10029,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   titles, the first row of any `SpreadStack`, a facts list's) ends that much sooner (`IStatusRoom`, found however deep
   the part stands; a list built after the status spoke asks for its room, `KitStatus.Ask`). Tests
   `FamilyBlockRulesTests.S12834_`, `KitRowsTests.S11541_`, the folder's `S11203_`; renders
-  `--render widget folder|tasks|habitTracker|weekPlanner|contacts|screenTimeApps|email --state sample|done|search|stale
+  `--render widget folder|tasks|habitTracker|weekPlanner|contacts|screenTime|email --state sample|done|search|stale
   --sizes range` judged by `scripts/item-check.py`.
 - **[S-12835]** **No data, no account, not set up: the face is kept under one compact line** (owner, 2026-11-19,
   docs/WIDGET-RULES.md WR-10: "even if there is no rain in the next two hours or even if there is no cpu data available
@@ -10064,7 +10064,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   its right on the card's top edge, the side inset inside it, at the list's pitch, and it is one of the list's items
   (`ItemMark`), as its empty rows under it are. In a list's least card (one row) it is that one row, laid and judged as
   the row it stands for; its sentence never stretches. Renders `--render widget email|rss|notifications|recentFiles|
-  usbSticks|deviceBatteries --state empty --sizes range`, `clipboard --state confirm`, `bluetooth --state off`,
+  drives|deviceBatteries --state empty --sizes range`, `clipboard --state confirm`, `bluetooth --state off`,
   judged by `scripts/item-check.py` and `scripts/gap-check.py`.
 - **[S-12816]** **The pointer never changes a widget's layout** (owner, 2026-11-19: "some widgets like the now playing
   scrubber changes text sizes when hovering over it with the mouse … this should not be"). Hover and press are paint:
