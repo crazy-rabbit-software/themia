@@ -63,24 +63,10 @@ def find_exe(root, exe=None):
     return found[0]
 
 
-# [S-16316] The kinds whose other styles are drawn in every state, not their first alone: their styles are faces of their own
-# (the Metric widget's graph and value), so the empty and stale faces of each are judged. [S-16515] Now playing too: its
-# styles lay their states differently (Full art keeps an idle face over its scrim, Strip one line; its element sets as states).
-EVERY_STATE_STYLES = {'metrics', 'music'}
-
-
-# [S-16316] A state whose face is another config of its kind (the Metric widget's graph types, each a metric of its own): the
-# config it is drawn with, so the card is sized as that config sizes it, as on the desktop. The place and the symbol the
-# sample's are, so no Set up line stands over it.
-_PLACE = {"latitude": 47.37, "longitude": 8.54, "locationName": "Z\u00fcrich, Switzerland"}
-STATE_CONFIGS = {
-    ('metrics', 'line'): dict(_PLACE, metric='temperature', step='Hour', way='Future', span=24, graph='Line'),
-    ('metrics', 'bars'): dict(_PLACE, metric='uv', step='Hour', way='Future', span=24, graph='Bars'),
-    ('metrics', 'step'): dict(_PLACE, metric='pressure', step='Hour', way='Future', span=24, graph='Step'),
-    ('metrics', 'range'): dict(_PLACE, metric='temperature', step='Day', way='Future', span=7, graph='Range'),
-    ('metrics', 'candles'): dict(_PLACE, metric='stock', step='Day', way='Past', span=1, graph='Candles', symbol='MSFT'),
-    ('metrics', 'pair'): dict(_PLACE, metric='drive', step='Live', way='Past', span=300, graph='Line'),
-}
+# [S-16515] The kinds whose other styles are drawn in every state, not their first alone: their styles lay their states
+# differently (Now playing's Full art keeps an idle face over its scrim, Strip one line; its element sets as states), so the
+# empty and stale faces of each are judged.
+EVERY_STATE_STYLES = {'music'}
 
 
 class Lock:
@@ -150,11 +136,6 @@ class Job:
     flags: tuple = ('--transparent',)
     style: str = ''
 
-    def config(self):
-        """[S-16316] The config fragment its state is drawn with (none for most)."""
-        found = STATE_CONFIGS.get((self.kind, self.state))
-        return json.dumps(found, sort_keys=True) if found else ''
-
     def key(self, theme):
         parts = [self.kind, self.state, self.sizes, theme, list(self.flags)] + ([self.style] if self.style else []) \
             + ([self.config()] if self.config() else [])
@@ -167,8 +148,6 @@ class Job:
             args += ['--state', self.state]
         if self.style:
             args += ['--style', self.style]
-        if self.config():
-            args += ['--config', self.config()]
         return args
 
     @property
@@ -290,7 +269,7 @@ class Renders:
         out = {}
         for k in kinds:
             styles = (by_id.get(k) or {}).get('styles') or []
-            # [S-16316] A kind whose styles are faces of their own (a graph, a value alone) is drawn in every state in each.
+            # [S-16515] A kind whose styles lay their states differently is drawn in every state in each.
             firsts = states[k] if k in EVERY_STATE_STYLES else states[k][:1]
             out[k] = [(s, '') for s in states[k]] + [(s, style) for style in styles[1:] for s in firsts]
         return out
@@ -545,8 +524,7 @@ def main():
                           for k in kinds], indent=1))
         return
     # [S-14814] Every state in the default style and every other style in the first state, as the checks draw them.
-    # [S-16316] One state of a kind whose styles are faces of their own is drawn in each of them (the Metric widget's graph and
-    # value under the pointer alike).
+    # [S-16515] One state of a kind whose styles lay their states differently is drawn in each of them.
     styles = {k['id']: k.get('styles') or [] for k in renders.catalog()} if a.state else {}
     looks = ({k: [(a.state, '')] + ([(a.state, st) for st in styles.get(k, [])[1:]] if k in EVERY_STATE_STYLES else [])
               for k in kinds} if a.state else renders.looks(kinds))

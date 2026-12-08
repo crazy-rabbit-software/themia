@@ -118,14 +118,14 @@ TRANSPORT_RIGHT = {'music'}
 # [S-6754] The graph kinds: drawn on the one chart, their plot edge to edge in every state.
 GRAPH = re.compile(r'(History|Graph)$')
 GRAPHS = {'rainNextHour'}
-# [S-16316] A kind that is a graph in some of its styles: the styles (the default '') whose face is its plot edge to edge.
-GRAPH_STYLES = {'metrics': {'', 'graph'}}
+# A kind that is a graph in some of its styles: the styles (the default '') whose face is its plot edge to edge (none today).
+GRAPH_STYLES = {}
 EDGE = 0.5  # DIP: layout rounding
 RIM = 4.0  # DIP: the card's own rim the measure leaves out (its outline and antialiased corners)
 
 
 def classify(kind, style=''):
-    """[S-14305] The one place a kind's class is read, from its name (and [S-16316] its style, for a kind that is a graph
+    """[S-14305] The one place a kind's class is read, from its name (and its style, for a kind that is a graph
     in some styles alone): 'picture' and 'windows' (the owner's exemptions, not judged), 'tile' and 'one-line' (centred
     down, judged across), 'graph' (its plot edge to edge) or 'card' (any other). A catalog of the kinds' traits can stand in
     for it here alone."""
@@ -552,11 +552,6 @@ def self_test():
                                                    plots=[{'x': 0, 'y': 0, 'w': 330, 'h': 130}]), [], False),
         ('a graph whose plot stops short', card(330, 130, 12.7, 0, 12.7, 254.7,
                                                 plots=[{'x': 0, 'y': 0, 'w': 300, 'h': 130}]), [], True),
-        # [S-16316] The Metric widget is a graph in its graph style (its default) and a reading in its value style.
-        ('a metric in its graph style with no plot', card(330, 130, 12, 12, 12, 12), ['metrics'], True),
-        ('a metric in its graph style, its plot edge to edge', card(330, 130, 12, 0, 12, 12,
-                                                                    plots=[{'x': 0, 'y': 0, 'w': 330, 'h': 130}]), ['metrics'], False),
-        ('a metric in its value style, no plot', card(330, 130, 30, 30, 12, 12), ['metrics@value'], False),
         # [S-14810] A forecast's 14 days as columns from the left edge in a card wider than them: the room past the last.
         ('columns side by side, fewer than the room', card(900, 300, 12, 12, 11.3, 74,
                                                             items=[{'x': 60.0 * n, 'y': 0, 'w': 60, 'h': 300} for n in range(14)]), [], False),
