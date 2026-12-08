@@ -37,7 +37,7 @@ internal sealed partial class RecentFilesView : Grid, IWidgetView, IWidgetOpens,
         _source = new RecentSource(host.RecentFiles);
         _binding = new KitBinding(host, RecentFilesSpec.Spec, RecentFilesModule.Glyph, RecentFilesSpec.Actions, Run)
         {
-            Look = new KitRichLook { Lead = item => FileIcon(item.Lead.Value) },
+            Look = new KitRichLook { Lead = item => FileIcon(item.Lead.Value, FamilyShape.Icon), LeadAt = (item, size) => FileIcon(item.Lead.Value, size) },
             Decorate = LinkRow,
             Redrawing = ForgetRows,
             CursorMoved = PointCursor,
@@ -112,17 +112,17 @@ internal sealed partial class RecentFilesView : Grid, IWidgetView, IWidgetOpens,
         }
     }
 
-    /// <summary>[S-6631] The shell's icon for the file, the row's lead: a page glyph until it comes, and for a file that has none.</summary>
-    private FrameworkElement FileIcon(string? path)
+    /// <summary>[S-6631] [S-17332] The shell's icon for the file at the row's lead size (28 in Regular, 16 in Compact): a page glyph until it comes, and for a file that has none.</summary>
+    private FrameworkElement FileIcon(string? path, double size)
     {
-        var icon = new IconSlot(FamilyShape.Icon, Family.Glyph(Glyphs.File)) { VerticalAlignment = VerticalAlignment.Center };
+        var icon = new IconSlot(size, Family.Glyph(Glyphs.File, size)) { VerticalAlignment = VerticalAlignment.Center };
         if (path is null)
         {
             return icon;
         }
 
         var entry = new FolderEntry(System.IO.Path.GetFileName(path), path, false, 0, DateTimeOffset.MinValue, false);
-        var pixels = (int)Math.Ceiling(FamilyShape.Icon * (XamlRoot?.RasterizationScale ?? 1));
+        var pixels = (int)Math.Ceiling(size * (XamlRoot?.RasterizationScale ?? 1));
         if (_host.FileIcons.TryIcon(entry, pixels, out var known))
         {
             icon.Show(known);

@@ -15,14 +15,15 @@ actions), `RecentFilesView.cs` (a kit list, [S-7074]: the binding over Recent It
 
 - **[S-4840]** `RecentFiles` (126): the files opened last, as Windows lists them. Its settings are
   its rows ([S-11200]).
-- **[S-4842]** On the family's rows ([S-6711], [S-6712]): the file's icon (16) as the lead, the name
-  primary, when it was opened the value, and its folder on the second line where Lines per row is two.
+- **[S-4842]** On the item row ([S-17330], [S-17332]): the file's icon as the lead (28 in a Regular row's 36, 16 in a
+  Compact row), the name primary, when it was opened at the end, and its folder under the name (Regular, the default) or
+  after it on its line (Compact).
   Nothing opened, or the folder unread, is the kit's state row ([S-7076]). Its time is the kit's compact age ("2h",
   "3d").
 - **[S-11200]** Converted to the sizing ([S-2438]) on the kit's rows contract (`IKitRows`,
-  `KitSizing`, [S-2440]), though its view is its own: **Rows** (1..20, default 6) and **Lines per row**
-  (1 or 2, default 2: the folder line) are its menu's two lines (`KitMenuLines.Rows`); its height
-  follows them (its rows at their optimal, no add footer), 220..520 wide, a new one 300 × 288; Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]). The icon and the time are always shown; more files scroll inside the rows.
+  `KitSizing`, [S-2440]), though its view is its own: **Rows** (1..20, default 6) and **Density** ([S-17330]: Regular, the
+  default, or Compact) are its menu's two lines (`KitMenuLines.Rows`); its height follows them (its rows at their optimal,
+  60 or 30, no add footer), 220..520 wide, a new one 300 × 360; Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]). The icon and the time are always shown; more files scroll inside the rows.
   No ladder is left: nothing appears or disappears with its size.
 - **[S-4844]** It is a kit list ([S-7074]): a click focuses the row (the kit's ring; the row under the pointer the item
   layer's hover, as every list's: it was the desktop's selection chrome, [S-6627]); a double-click or Enter opens the

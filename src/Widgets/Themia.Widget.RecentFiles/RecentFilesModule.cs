@@ -45,7 +45,7 @@ public sealed class RecentFilesModule : IWidgetModule
 
     public FrameworkElement CreateView(IWidgetHost host) => new RecentFilesView(host);
 
-    /// <summary>[S-11200] Rows and Lines per row, the kit's two lines ([S-2440]): its only settings.</summary>
+    /// <summary>[S-11200] Rows and Density, the kit's two lines ([S-2440], [S-17330]): its only settings.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => menu.Lines.AddRange(KitMenuLines.Rows(menu, (RecentFilesConfig)config));
 }
