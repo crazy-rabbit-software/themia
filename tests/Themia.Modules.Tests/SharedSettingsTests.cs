@@ -39,6 +39,8 @@ public sealed class SharedSettingsTests
         ["stockTimeframe"] = ["stock", "stockHistory"],
         ["screenTimePeriod"] = ["screenTime", "screenTimeApps", "screenTimeChart", "screenTimeDonut"],
         ["historySpan"] = ["cpuCores"],
+        // [S-17330] The lists on the item base's one row.
+        ["listDensity"] = ["clipboard", "contacts", "email", "folder", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
         ["hideWhenIdle"] = ["music"],
         ["metricTrend"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airRagweed", "airUv", "batteryCharge", "batteryRate", "batteryTemperature", "batteryTime", "batteryVoltage", "cpuHandles", "cpuLoad", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "driveActivity", "driveFree", "driveUsed", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature", "memoryAvailable", "memoryCached", "memoryCommitted", "memoryInUse", "memoryNonPagedPool", "memoryPageFile", "memoryPagedPool", "networkDownload", "networkUpload", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherCloudCover", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14711] Every single metric whose graph offers a choice of span.
@@ -74,6 +76,7 @@ public sealed class SharedSettingsTests
         ["historySpan"] = c => ((ISpansHistory)c).GraphSpanSeconds = 1800,
         ["listRows"] = c => ((IKitRows)c).Rows = 17,
         ["listLines"] = c => ((IKitRows)c).Lines = 3,
+        ["listDensity"] = c => ((Themia.Sdk.Items.IListDensity)c).Density = ((Themia.Sdk.Items.IListDensity)c).Density == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular,
         ["hideWhenIdle"] = c => ((IHidesWhenIdle)c).HideWhenIdle = MusicHideWhenIdle.NotPlaying,
         ["chartDetail"] = c => ((IChartLooks)c).Detail = ChartDetail.Detailed,
         ["metricTrend"] = c => ((Themia.Core.Widgets.IMetricTrend)c).Trend = Themia.Core.Widgets.MetricTrend.Arrow,
@@ -133,6 +136,12 @@ public sealed class SharedSettingsTests
                     if (setting == SharedSettings.ChartType)
                     {
                         OtherChart(from, to);
+                    }
+                    else if (setting == SharedSettings.ListDensity)
+                    {
+                        // [S-17330] The kinds' defaults differ (Regular, Compact): set apart from what the other holds.
+                        var held = ((Themia.Sdk.Items.IListDensity)to).Density;
+                        ((Themia.Sdk.Items.IListDensity)from).Density = held == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular;
                     }
                     else
                     {

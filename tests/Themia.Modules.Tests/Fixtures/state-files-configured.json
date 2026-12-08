@@ -43,7 +43,8 @@
             "searchBox": false,
             "showPath": false,
             "columnTitles": true,
-            "showDate": true
+            "showDate": true,
+            "density": "Compact"
           }
         },
         {
@@ -82,7 +83,8 @@
             "searchBox": false,
             "showPath": false,
             "columnTitles": true,
-            "showDate": true
+            "showDate": true,
+            "density": "Compact"
           }
         },
         {
@@ -117,7 +119,8 @@
             "searchBox": false,
             "showPath": false,
             "columnTitles": true,
-            "showDate": true
+            "showDate": true,
+            "density": "Compact"
           }
         },
         {
@@ -141,7 +144,7 @@
           "config": {
             "kind": "recentFiles",
             "rows": 6,
-            "lines": 2
+            "density": "Regular"
           }
         },
         {

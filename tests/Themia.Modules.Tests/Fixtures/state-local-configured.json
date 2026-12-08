@@ -111,7 +111,7 @@
           "config": {
             "kind": "clipboard",
             "rows": 5,
-            "lines": 1,
+            "density": "Compact",
             "capacity": 120,
             "showTimestamp": false
           }
