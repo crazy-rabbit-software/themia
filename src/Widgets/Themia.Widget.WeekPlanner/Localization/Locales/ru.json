@@ -1,9 +1,0 @@
-{
-  "planner.desc": "Ближайшие дни с событиями и то, что нужно сделать сегодня",
-  "planner.free": "Ничего не запланировано",
-  "planner.label": "Планировщик недели",
-  "planner.showTasks": "Показывать задачи на сегодня",
-  "planner.taskAccount": "Задачи из",
-  "planner.taskAccountFirst": "Первая учётная запись с задачами",
-  "weekPlanner.setup.sentence": "Добавьте учётную запись, чтобы планировать неделю"
-}

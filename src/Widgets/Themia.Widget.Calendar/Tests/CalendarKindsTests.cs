@@ -1,0 +1,81 @@
+using Themia.Core.Model;
+using Themia.Core.Office;
+using Xunit;
+
+namespace Themia.Widget.Calendar.Tests;
+
+/// <summary>
+/// [S-17685] [S-17686] The calendars by timespan (owner, 2026-12-08: "there should be different calendar widgets for the
+/// different timespans, one should be for the day, week, month, and also for the year."): each kind shows its span's days,
+/// and the day lists its events in their order.
+/// </summary>
+public sealed class CalendarKindsTests
+{
+    [Fact]
+    public void S17685_the_week_is_its_seven_days_from_its_first_day_or_from_today()
+    {
+        var today = new DateOnly(2026, 12, 9); // a Wednesday
+        var week = new CalendarPeriod(WeekStartDay.Monday, CalendarPeriod.WeekDefaultDays, WeekFirstDay.Week);
+        Assert.Equal((new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13)), CalendarRules.ViewRange(CalendarStyle.Week, today, today, week));
+        var rolling = week with { WeekFrom = WeekFirstDay.Today };
+        Assert.Equal((today, today.AddDays(6)), CalendarRules.ViewRange(CalendarStyle.Week, today, today, rolling));
+        Assert.Equal((today, today), CalendarRules.ViewRange(CalendarStyle.Day, today, today, week));
+
+        // The week start is the regional setting's: from Sunday the same Wednesday's week is the 6th to the 12th.
+        var sunday = week with { WeekStart = WeekStartDay.Sunday };
+        Assert.Equal((new DateOnly(2026, 12, 6), new DateOnly(2026, 12, 12)), CalendarRules.ViewRange(CalendarStyle.Week, today, today, sunday));
+        Assert.Equal(7, new CalendarWeekConfig().Period.Days);
+    }
+
+    [Fact]
+    public void S17684_the_month_shows_its_weeks_from_the_week_start()
+    {
+        var today = new DateOnly(2026, 12, 9);
+        foreach (var start in new[] { WeekStartDay.Monday, WeekStartDay.Sunday })
+        {
+            var (from, to) = CalendarRules.ViewRange(CalendarStyle.Month, today, today, new CalendarPeriod(start));
+            Assert.Equal(start == WeekStartDay.Monday ? DayOfWeek.Monday : DayOfWeek.Sunday, from.DayOfWeek);
+            Assert.True(from <= new DateOnly(2026, 12, 1) && to >= new DateOnly(2026, 12, 31), $"{start}: {from}..{to}");
+        }
+    }
+
+    [Fact]
+    public void S17687_the_year_is_its_twelve_months()
+    {
+        var today = new DateOnly(2026, 12, 9);
+        var period = new CalendarYearConfig().Period;
+        Assert.Equal((new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31)), CalendarRules.ViewRange(CalendarStyle.Year, today, today, period));
+        Assert.Equal(CalendarStyle.Year, new CalendarYearConfig().Layout);
+    }
+
+    [Fact]
+    public void S17688_the_agenda_is_a_kind_of_its_own_over_its_range()
+    {
+        var agenda = new CalendarAgendaConfig { AgendaDays = 3 };
+        Assert.Equal(CalendarStyle.Agenda, agenda.Layout);
+        Assert.Equal(3, agenda.Period.AgendaLength);
+    }
+
+    [Fact]
+    public void S17689_the_week_planner_is_gone_and_the_week_is_the_calendars()
+    {
+        Assert.False(Themia.Sdk.ModuleCatalog.TryGet(new Themia.Sdk.WidgetId("weekPlanner"), out _));
+        Assert.True(Themia.Sdk.ModuleCatalog.TryGet(new Themia.Sdk.WidgetId("calendarWeek"), out _));
+    }
+
+    [Fact]
+    public void S17686_the_days_list_has_its_all_day_events_first_then_by_start()
+    {
+        var day = new DateOnly(2026, 12, 9);
+        CalendarEvent At(string id, int hour) => new()
+        {
+            Id = id,
+            Subject = id,
+            Start = new DateTimeOffset(day.ToDateTime(new TimeOnly(hour, 0)), TimeSpan.Zero),
+            End = new DateTimeOffset(day.ToDateTime(new TimeOnly(hour, 30)), TimeSpan.Zero),
+        };
+
+        var items = CalendarRules.DayItems([At("late", 16), CalendarEvent.AllDayEvent("trip", "trip", day, day.AddDays(1)), At("early", 9)], [], day, TimeZoneInfo.Utc);
+        Assert.Equal(["trip", "early", "late"], items.Select(i => i.Event!.Id));
+    }
+}

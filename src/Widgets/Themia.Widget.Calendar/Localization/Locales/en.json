@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["calendar.monthEvents", "calendar.monthEvents.dots", "calendar.monthEvents.chips", "calendar.weekTitles", "calendar.moreCount", "calendar.yearNumbers"],
+  "$englishOnly": ["calendar.moreCount", "calendar.yearNumbers", "styles.calendar.dots", "styles.calendar.events", "styles.calendar.columns", "styles.calendar.strip", "styles.calendar.list", "styles.calendar.timeline", "calendar.desc.month", "calendar.desc.week", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda"],
   "calendar.agendaEvents.label": "Agenda events",
   "calendar.noEventsToday": "No events today",
   "calendar.noUpcoming": "No upcoming events.",
@@ -7,8 +7,6 @@
   "common.next": "Next",
   "styles.calendar.agenda": "Agenda",
   "styles.calendar.day": "Day",
-  "styles.calendar.desc": "Your events and birthdays by month, week, day or year, or as an agenda",
-  "styles.calendar.label": "Calendar",
   "styles.calendar.month": "Month",
   "styles.calendar.week": "Week",
   "styles.calendar.year": "Year",
@@ -26,17 +24,24 @@
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Today and tomorrow",
   "widgetsA.calendar.settings.days.label": "Days shown",
   "widgetsA.calendar.settings.weekFrom.label": "Starts on",
-  "widgetsA.calendar.settings.weekFrom.weekStart": "First day of the week ({day})",
+  "widgetsA.calendar.settings.weekFrom.weekStart": "Week start ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
   "widgetsA.clock.date": "{weekday}, {date}",
   "calendar.setup.sentence": "Add an account to show your calendar",
-  "calendar.monthEvents": "Events as",
-  "calendar.monthEvents.dots": "Dots",
-  "calendar.monthEvents.chips": "Titles",
-  "calendar.weekTitles": "Titles in the week",
   "calendar.yearNumbers": "Day numbers",
   "calendar.moreCount": {
     "one": "+{count} more",
     "other": "+{count} more"
-  }
+  },
+  "styles.calendar.dots": "Dots",
+  "styles.calendar.events": "Events",
+  "styles.calendar.columns": "Columns",
+  "styles.calendar.strip": "Strip",
+  "styles.calendar.list": "List",
+  "styles.calendar.timeline": "Timeline",
+  "calendar.desc.month": "The month's days with your events and birthdays",
+  "calendar.desc.week": "The week's seven days with your events",
+  "calendar.desc.day": "One day's events in time order",
+  "calendar.desc.year": "The twelve months of the year",
+  "calendar.desc.agenda": "What is coming up, day by day"
 }

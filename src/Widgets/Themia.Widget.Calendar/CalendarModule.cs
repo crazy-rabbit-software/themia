@@ -13,49 +13,148 @@ using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Calendar;
 
+[assembly: ThemiaWidgetFamily]
 [assembly: ThemiaWidget("calendar", typeof(CalendarModule))]
+[assembly: ThemiaWidget("calendarWeek", typeof(CalendarWeekModule))]
+[assembly: ThemiaWidget("calendarDay", typeof(CalendarDayModule))]
+[assembly: ThemiaWidget("calendarYear", typeof(CalendarYearModule))]
+[assembly: ThemiaWidget("calendarAgenda", typeof(CalendarAgendaModule))]
 
 namespace Themia.Widget.Calendar;
 
-/// <summary>Calendar: the synced calendars as a month, a week, a day, an agenda or a year. SPEC.md beside this file.</summary>
-public sealed class CalendarModule : IWidgetModule
+/// <summary>
+/// [S-17683] The calendars by timespan, one family (owner, 2026-12-08: "there should be different calendar widgets for the
+/// different timespans, one should be for the day, week, month, and also for the year."): each kind its own module and
+/// config over the one view (<see cref="CalendarView"/>), sizing and menu. SPEC.md beside this file.
+/// </summary>
+public abstract class CalendarKindModule : IWidgetModule
 {
     /// <summary>[S-2040] A click on the card opens the calendar of the account it reads, on the web ([S-2005]).</summary>
     internal static CardOpen? Opens(IReadOnlyList<string> accountIds, IReadOnlyList<AccountInfo> accounts)
         => AccountPages.Home(HostFeatures.Calendar, accountIds, accounts);
 
+    /// <summary>[S-3620]..[S-3625] [S-11923] What every calendar publishes and follows: the one view draws them all.</summary>
+    internal static LinkUse CalendarLinks => LinkUse.Of(
+        [LinkTopicId.SelectedDate, LinkTopicId.VisibleRange, LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate],
+        [LinkTopicId.SelectedDate, LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate]);
+
+    /// <summary>[S-560] Where every calendar's events come from.</summary>
+    internal static IReadOnlyList<ProviderId> CalendarProviders => [HostProviders.Microsoft, HostProviders.Google, HostProviders.CalDav];
+
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
-    public WidgetDescriptor Descriptor { get; } = new()
+    public abstract WidgetDescriptor Descriptor { get; }
+
+    /// <summary>[S-3719] [S-7513] Every option is on the selection's page: the widget has no settings page.</summary>
+    public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
+        => CalendarMenu.Lines(menu, (CalendarKindConfig)config, SettingsHost.Office);
+
+    public FrameworkElement CreateView(IWidgetHost host) => new CalendarView(host);
+}
+
+/// <summary>[S-17684] The month (kind <c>calendar</c>): its six weeks, a day's events as dots or as lines.</summary>
+public sealed class CalendarModule : CalendarKindModule
+{
+    public override WidgetDescriptor Descriptor { get; } = new()
     {
         Id = new("calendar"),
         ConfigType = typeof(CalendarWidgetConfig),
         CreateDefault = () => new CalendarWidgetConfig(),
         Json = CalendarJsonContext.Default,
-        // [S-3640] The five former calendar widgets' names and words find the one calendar.
-        Keywords =
-        [
-            "events", "meetings", "appointments", "schedule", "outlook", "birthdays",
-            "month calendar", "week calendar", "day calendar", "year calendar", "agenda", "upcoming", "next", "today",
-            "timeline", "holidays", "overview",
-        ],
-        Providers = [HostProviders.Microsoft, HostProviders.Google, HostProviders.CalDav],
-        Label = CalendarStr.Styles_Calendar_Label.Local(),
-        Description = CalendarStr.Styles_Calendar_Desc.Local(),
+        Keywords = ["calendar", "events", "meetings", "appointments", "schedule", "outlook", "birthdays", "month calendar", "holidays", "overview"],
+        Providers = CalendarProviders,
+        Label = CalendarStr.Styles_Calendar_Month.Local(),
+        Description = CalendarStr.Calendar_Desc_Month.Local(),
         Glyph = Glyphs.Calendar,
-        Sizing = c => CalendarSizing.Sizing((CalendarWidgetConfig)c),
+        Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Of([LinkTopicId.SelectedDate, LinkTopicId.VisibleRange, LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate], [LinkTopicId.SelectedDate, LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate]),
+        Links = CalendarLinks,
         Add = new(AddFolderId.CalendarMail, 0, 0, Popular: 3),
-
-        // [S-16230] Its header, a widget of its own 21-22 Nov, folds into the calendar under it.
         Merges = [new MergeFrom("calendarHeader") { Fold = MergeFold.Under }],
     };
+}
 
-    /// <summary>[S-3719] [S-7513] Every option is on the selection's page: the widget has no settings page.</summary>
-    public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => CalendarMenu.Lines(menu, (CalendarWidgetConfig)config, SettingsHost.Office);
+/// <summary>[S-17685] The week (kind <c>calendarWeek</c>): its seven days as columns or as the day strip.</summary>
+public sealed class CalendarWeekModule : CalendarKindModule
+{
+    public override WidgetDescriptor Descriptor { get; } = new()
+    {
+        Id = new("calendarWeek"),
+        ConfigType = typeof(CalendarWeekConfig),
+        CreateDefault = () => new CalendarWeekConfig(),
+        Json = CalendarJsonContext.Default,
+        Keywords = ["calendar", "week calendar", "week", "planner", "week planner", "schedule", "events", "plan"],
+        Providers = CalendarProviders,
+        Label = CalendarStr.Styles_Calendar_Week.Local(),
+        Description = CalendarStr.Calendar_Desc_Week.Local(),
+        Glyph = Glyphs.WeekPlanner,
+        Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
+        Traits = WidgetTraits.HasItems,
+        Links = CalendarLinks,
+        Add = new(AddFolderId.CalendarMail, 0, 3),
+    };
+}
 
-    public FrameworkElement CreateView(IWidgetHost host) => new CalendarView(host);
+/// <summary>[S-17686] The day (kind <c>calendarDay</c>): one day's events as a list or on its hours.</summary>
+public sealed class CalendarDayModule : CalendarKindModule
+{
+    public override WidgetDescriptor Descriptor { get; } = new()
+    {
+        Id = new("calendarDay"),
+        ConfigType = typeof(CalendarDayConfig),
+        CreateDefault = () => new CalendarDayConfig(),
+        Json = CalendarJsonContext.Default,
+        Keywords = ["calendar", "day calendar", "today", "day", "timeline", "schedule", "events"],
+        Providers = CalendarProviders,
+        Label = CalendarStr.Styles_Calendar_Day.Local(),
+        Description = CalendarStr.Calendar_Desc_Day.Local(),
+        Glyph = Glyphs.Calendar,
+        Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
+        Traits = WidgetTraits.HasItems,
+        Links = CalendarLinks,
+        Add = new(AddFolderId.CalendarMail, 0, 4),
+    };
+}
+
+/// <summary>[S-17687] The year (kind <c>calendarYear</c>): its twelve small months.</summary>
+public sealed class CalendarYearModule : CalendarKindModule
+{
+    public override WidgetDescriptor Descriptor { get; } = new()
+    {
+        Id = new("calendarYear"),
+        ConfigType = typeof(CalendarYearConfig),
+        CreateDefault = () => new CalendarYearConfig(),
+        Json = CalendarJsonContext.Default,
+        Keywords = ["calendar", "year calendar", "year", "months", "overview", "holidays"],
+        Providers = CalendarProviders,
+        Label = CalendarStr.Styles_Calendar_Year.Local(),
+        Description = CalendarStr.Calendar_Desc_Year.Local(),
+        Glyph = Glyphs.Calendar,
+        Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
+        Traits = WidgetTraits.HasItems,
+        Links = CalendarLinks,
+        Add = new(AddFolderId.CalendarMail, 0, 5),
+    };
+}
+
+/// <summary>[S-17688] The agenda (kind <c>calendarAgenda</c>): what is coming up, by day.</summary>
+public sealed class CalendarAgendaModule : CalendarKindModule
+{
+    public override WidgetDescriptor Descriptor { get; } = new()
+    {
+        Id = new("calendarAgenda"),
+        ConfigType = typeof(CalendarAgendaConfig),
+        CreateDefault = () => new CalendarAgendaConfig(),
+        Json = CalendarJsonContext.Default,
+        Keywords = ["calendar", "agenda", "upcoming", "next", "events", "schedule", "appointments"],
+        Providers = CalendarProviders,
+        Label = CalendarStr.Styles_Calendar_Agenda.Local(),
+        Description = CalendarStr.Calendar_Desc_Agenda.Local(),
+        Glyph = Glyphs.Calendar,
+        Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
+        Traits = WidgetTraits.HasItems,
+        Links = CalendarLinks,
+        Add = new(AddFolderId.CalendarMail, 0, 6),
+    };
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>
@@ -64,4 +163,8 @@ public sealed class CalendarModule : IWidgetModule
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(CalendarWidgetConfig))]
+[JsonSerializable(typeof(CalendarWeekConfig))]
+[JsonSerializable(typeof(CalendarDayConfig))]
+[JsonSerializable(typeof(CalendarYearConfig))]
+[JsonSerializable(typeof(CalendarAgendaConfig))]
 internal sealed partial class CalendarJsonContext : JsonSerializerContext;

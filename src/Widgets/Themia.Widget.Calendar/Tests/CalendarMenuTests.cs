@@ -26,7 +26,7 @@ public sealed class CalendarMenuTests
         new("dav", HostProviders.CalDav, "dav@example.com", "Dav", null, "https://dav.example.com/", null),
     ];
 
-    private WidgetMenuLines Build(CalendarWidgetConfig config, IOfficeSource? office = null)
+    private WidgetMenuLines Build(CalendarKindConfig config, IOfficeSource? office = null)
     {
         var lines = new WidgetMenuLines(() => _saves++);
         CalendarMenu.Lines(lines, config, office ?? new Office(Accounts));
@@ -57,28 +57,27 @@ public sealed class CalendarMenuTests
 
     private static string Range => CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Label.Text();
 
-    [Theory]
-    [InlineData(CalendarStyle.Month)]
-    [InlineData(CalendarStyle.Year)]
-    public void S7513_a_month_and_a_year_follow_the_start_of_the_week_without_a_link(CalendarStyle style)
+    [Fact]
+    public void S7513_a_month_and_a_year_follow_the_start_of_the_week_without_a_link()
     {
-        var lines = Build(new CalendarWidgetConfig { Style = style });
-
-        Assert.DoesNotContain(lines.StyleLines.Concat(lines.Lines), l => l.Text == Str.Calendar_WeekStart_Label.Text());
+        foreach (var config in new CalendarKindConfig[] { new CalendarWidgetConfig(), new CalendarYearConfig() })
+        {
+            var lines = Build(config);
+            Assert.DoesNotContain(lines.StyleLines.Concat(lines.Lines), l => l.Text == Str.Calendar_WeekStart_Label.Text());
+        }
     }
 
     [Fact]
-    public void S11543_S14410_a_day_offers_nothing_under_style_its_hours_are_the_cards()
-        => Assert.Empty(Build(new CalendarWidgetConfig { Style = CalendarStyle.Day }).StyleLines);
+    public void S11543_S14410_a_days_timeline_offers_nothing_under_style_its_hours_are_the_cards()
+        => Assert.Empty(Build(new CalendarDayConfig { Style = DayStyle.Timeline }).StyleLines);
 
     [Fact]
-    public void S11544_a_month_offers_chips_or_dots_and_a_year_its_day_numbers_never_a_size()
+    public void S17684_a_month_offers_no_line_of_its_own_its_looks_are_styles_and_a_year_its_day_numbers()
     {
-        Assert.Equal([CalendarStr.Calendar_MonthEvents.Text()], Build(new CalendarWidgetConfig { Style = CalendarStyle.Month }).StyleLines.Select(l => l.Text));
-
-        // [S-14410] With titles, how many events a day lists is the card's height: no line.
-        Assert.Equal([CalendarStr.Calendar_MonthEvents.Text()], Build(new CalendarWidgetConfig { Style = CalendarStyle.Month, MonthEvents = MonthEvents.Chips }).StyleLines.Select(l => l.Text));
-        var config = new CalendarWidgetConfig { Style = CalendarStyle.Year };
+        // [S-17684] Dots or Events is the Style picker's, [S-14410] how many events a day lists the card's: no line.
+        Assert.Empty(Build(new CalendarWidgetConfig()).StyleLines);
+        Assert.Empty(Build(new CalendarWidgetConfig { Style = MonthStyle.Events }).StyleLines);
+        var config = new CalendarYearConfig();
         var line = Assert.Single(Build(config).StyleLines);
         Assert.Equal(CalendarStr.Calendar_YearNumbers.Text(), line.Text);
         line.Action!();
@@ -86,17 +85,18 @@ public sealed class CalendarMenuTests
     }
 
     [Fact]
-    public void S11545_S14410_the_week_offers_its_first_column_its_titles_and_rows_never_its_days_or_hours_and_the_agenda_its_range_length_and_rows()
+    public void S11545_S17685_the_week_offers_its_first_column_and_the_strip_its_rows_the_day_its_rows_and_the_agenda_its_range_length_and_rows()
     {
         Assert.Equal(
-            [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text(), CalendarStr.Calendar_WeekTitles.Text(), Str.Kit_Rows.Text()],
-            Build(new CalendarWidgetConfig { Style = CalendarStyle.Week }).StyleLines.Select(l => l.Text));
+            [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text(), Str.Kit_Rows.Text()],
+            Build(new CalendarWeekConfig { Style = WeekStyle.Strip }).StyleLines.Select(l => l.Text));
         Assert.Equal(
-            [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text(), CalendarStr.Calendar_WeekTitles.Text()],
-            Build(new CalendarWidgetConfig { Style = CalendarStyle.Week, WeekTitles = true }).StyleLines.Select(l => l.Text));
+            [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text()],
+            Build(new CalendarWeekConfig()).StyleLines.Select(l => l.Text));
+        Assert.Equal([Str.Kit_Rows.Text()], Build(new CalendarDayConfig()).StyleLines.Select(l => l.Text));
         Assert.Equal(
             [Range, CalendarStr.Calendar_AgendaEvents_Label.Text(), Str.Kit_Rows.Text(), Str.Kit_Lines.Text()],
-            Build(new CalendarWidgetConfig { Style = CalendarStyle.Agenda }).StyleLines.Select(l => l.Text));
+            Build(new CalendarAgendaConfig()).StyleLines.Select(l => l.Text));
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public sealed class CalendarMenuTests
     [Fact]
     public void S7513_a_preset_range_holds_the_dot_and_picking_it_again_saves_nothing()
     {
-        var config = new CalendarWidgetConfig { Style = CalendarStyle.Agenda, AgendaDays = 7 };
+        var config = new CalendarAgendaConfig { AgendaDays = 7 };
         var range = Line(Build(config).StyleLines, Range).Children!;
         var week = Line(range, CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Days.Plural(7));
 
@@ -142,7 +142,7 @@ public sealed class CalendarMenuTests
     [InlineData("a week")]
     public void S7513_a_custom_range_refuses_what_is_not_one_to_365_days(string typed)
     {
-        var range = Line(Build(new CalendarWidgetConfig { Style = CalendarStyle.Agenda }).StyleLines, Range).Children!;
+        var range = Line(Build(new CalendarAgendaConfig()).StyleLines, Range).Children!;
         _asked = Typed.Ask(range[^1]);
 
         Assert.NotNull(_asked!.Refuse(typed));
@@ -151,7 +151,7 @@ public sealed class CalendarMenuTests
     [Fact]
     public void S7513_a_custom_range_is_stored_and_then_holds_the_dot()
     {
-        var config = new CalendarWidgetConfig { Style = CalendarStyle.Agenda };
+        var config = new CalendarAgendaConfig();
         _asked = Typed.Ask(Line(Build(config).StyleLines, Range).Children![^1]);
         _asked!.Done("45");
 

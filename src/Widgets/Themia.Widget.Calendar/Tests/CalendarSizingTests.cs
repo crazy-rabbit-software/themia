@@ -7,27 +7,34 @@ using Xunit;
 
 namespace Themia.Widget.Calendar.Tests;
 
-/// <summary>[S-11540]..[S-11546] Each calendar style's size follows its own settings, never the box.</summary>
+/// <summary>[S-11540]..[S-11546] [S-17683] Each calendar kind's and style's size follows its own settings, never the box.</summary>
 public sealed class CalendarSizingTests
 {
-    private static WidgetDescriptor Kind => new CalendarModule().Descriptor;
+    private static WidgetDescriptor KindOf(CalendarKindConfig config) => config switch
+    {
+        CalendarAgendaConfig => new CalendarAgendaModule().Descriptor,
+        CalendarYearConfig => new CalendarYearModule().Descriptor,
+        CalendarDayConfig => new CalendarDayModule().Descriptor,
+        CalendarWeekConfig => new CalendarWeekModule().Descriptor,
+        _ => new CalendarModule().Descriptor,
+    };
 
-    private static WidgetSizing Of(CalendarWidgetConfig config) => Kind.Sizing(config);
+    private static WidgetSizing Of(CalendarKindConfig config) => KindOf(config).Sizing(config);
 
     [Fact]
     public void S11540_S14500_the_agenda_is_six_rows_of_its_lines_new_and_every_cell_from_one_row_up()
     {
-        var config = new CalendarWidgetConfig { Style = CalendarStyle.Agenda };
+        var config = new CalendarAgendaConfig();
         Assert.Equal(new SizeDip(300, 6 * 30), Of(config).Natural);
         Assert.Equal((260d, 30d), (Of(config).Min.Width, Of(config).Min.Height));
-        Assert.Equal(4 * 40, Of(new CalendarWidgetConfig { Style = CalendarStyle.Agenda, Rows = 4, Lines = 2 }).Natural.Height);
+        Assert.Equal(4 * 40, Of(new CalendarAgendaConfig { Rows = 4, Lines = 2 }).Natural.Height);
         Assert.Equal(277, Of(config).FitHeight(277));
     }
 
     [Fact]
     public void S11540_the_agenda_plans_one_column_of_its_lines_at_every_width()
     {
-        var choices = new KitChoices(KitShow.None) { Rows = CalendarSizing.AgendaShown(new CalendarWidgetConfig { Lines = 2 }) };
+        var choices = new KitChoices(KitShow.None) { Rows = CalendarSizing.AgendaShown(new CalendarAgendaConfig { Lines = 2 }) };
         var plan = KitPlanner.Plan(new WidgetArea(900, 300), AgendaSpec.Spec, choices);
         Assert.Equal((1, 2), (plan.Columns, plan.Lines));
     }
@@ -37,7 +44,7 @@ public sealed class CalendarSizingTests
     [InlineData(true)]
     public void S11542_S15672_a_year_is_twelve_months_cells_edge_to_edge_and_a_larger_card_draws_them_larger(bool numbers)
     {
-        var sizing = Of(new CalendarWidgetConfig { Style = CalendarStyle.Year, YearNumbers = numbers });
+        var sizing = Of(new CalendarYearConfig { YearNumbers = numbers });
 
         // [S-15789] Its least is one month's cell under the period's line ([S-16231]).
         var least = CalendarSizing.YearCell(CalendarSizing.Year(numbers));
@@ -52,7 +59,7 @@ public sealed class CalendarSizingTests
         var cell = CalendarSizing.YearCell(fit);
         Assert.Equal(numbers ? new SizeDip(130, 150) : new SizeDip(80, 80), cell);
         Assert.Equal(new SizeDip(4 * cell.Width, CalendarSizing.LineBand + (3 * cell.Height)), sizing.Natural);
-        Assert.True(Of(new CalendarWidgetConfig { Style = CalendarStyle.Year, YearNumbers = true }).Natural.Width > Of(new CalendarWidgetConfig { Style = CalendarStyle.Year }).Natural.Width);
+        Assert.True(Of(new CalendarYearConfig { YearNumbers = true }).Natural.Width > Of(new CalendarYearConfig()).Natural.Width);
 
         // A new card: 4 × 3 cells at their one size.
         var natural = CalendarSizing.YearCells(fit, sizing.Natural.Width, sizing.Natural.Height - CalendarSizing.LineBand, ItemGrid.Default());
@@ -84,7 +91,7 @@ public sealed class CalendarSizingTests
     {
         // A new one's eight hours at their optimal (30) under its band row; [S-14810] [S-15671] the hours shown after are every
         // one its timeline reaches, the last cut by the card's foot, 4..24 (a day's).
-        var config = new CalendarWidgetConfig { Style = CalendarStyle.Day };
+        var config = new CalendarDayConfig { Style = DayStyle.Timeline };
         // [S-16231] Under the period's line (40).
         Assert.Equal(40 + 30 + (8 * 30), Of(config).Natural.Height); // [S-15789] the band's row an hour's size
         Assert.Equal(40 + 30 + 30, Of(config).Min.Height); // [S-15789] one hour at its least
@@ -140,31 +147,21 @@ public sealed class CalendarSizingTests
         Assert.Equal(253, sizing.FitHeight(253));
         Assert.True(sizing.Max.Height > 1000 && sizing.Max.Width > 1000);
         Assert.Empty(sizing.Problems());
-
-        var fit = CalendarSizing.Month(MonthEvents.Dots, 236);
-        Assert.Equal((6, MonthDensity.Dots, 0), (fit.Rows, fit.Density, fit.ChipLines));
-        Assert.Equal(MonthEvents.Dots, new CalendarWidgetConfig().MonthEvents);
+        Assert.Equal(MonthStyle.Month, new CalendarWidgetConfig().Style); // [S-17684] Dots, a new one's
     }
 
     [Fact]
     public void S11547_a_month_with_titles_is_seven_columns_of_56_to_180_its_height_its_lines()
     {
-        var config = new CalendarWidgetConfig { MonthEvents = MonthEvents.Chips };
+        var config = new CalendarWidgetConfig { Style = MonthStyle.Events };
         var sizing = Of(config);
         // [S-14500] Seven columns from 56, a new one 130 each ([S-16448]: where a chip reads), edge to edge, every cell between.
         Assert.Equal((7 * 56d, 7 * 130d), (sizing.Min.Width, sizing.Natural.Width));
         Assert.True(sizing.Max.Width >= 7 * 180);
 
         // The period's line with the inset, the weekday line, six weeks of a number line over three chip lines, whole cells each.
-        var cell = FamilySpace.S1 + FamilyType.Caption.LineHeight + (3 * CalendarFit.ChipLine);
         Assert.Equal(40 + 20 + (6 * (20 + (3 * 20))), sizing.Natural.Height);
-        Assert.Equal(cell, CalendarSizing.MonthCell(MonthEvents.Chips, MonthPlan.DefaultLines));
         Assert.True(sizing.Max.Height > sizing.Natural.Height && sizing.Natural.Height > sizing.Min.Height);
-
-        // A new one's column leads its chips with their start time.
-        var fit = CalendarSizing.Month(MonthEvents.Chips, 7 * 130, MonthPlan.DefaultLines);
-        Assert.Equal((MonthDensity.Chips, 3, true), (fit.Density, fit.ChipLines, fit.Times));
-        Assert.False(CalendarSizing.Month(MonthEvents.Chips, 7 * 56, 3).Times);
     }
 
     [Fact]
@@ -180,70 +177,71 @@ public sealed class CalendarSizingTests
     }
 
     [Fact]
-    public void S11545_S14410_the_day_strip_is_a_40_column_a_day_over_the_chosen_days_rows()
+    public void S11545_S17685_the_day_strip_is_the_weeks_seven_days_over_the_chosen_days_rows()
     {
-        var config = new CalendarWidgetConfig { Style = CalendarStyle.Week };
+        var config = new CalendarWeekConfig { Style = WeekStyle.Strip };
         // [S-12815] The strip's day items stand on the card's top edge, their heads at the inset, the band whole cells (100),
         // the rows right under it and cut by the foot: no gap and no inset under them.
         Assert.Equal(100, CalendarSizing.WeekRowsOver);
         Assert.Equal(CalendarSizing.LineBand + CalendarSizing.WeekRowsOver + (3 * 30), Of(config).Natural.Height); // [S-16231]
 
-        // [S-14410] [S-14502] [S-15780] The days are the card's width: a 40 column a day from its left edge, every one the
-        // width reaches (the last cut by its right edge), however many, a new one's seven, never stored.
+        // [S-17685] Its seven days, 40 a column new and least, sharing a wider card (WR-18: a week is its seven days).
         Assert.Equal(7 * CalendarSizing.StripColumn, Of(config).Natural.Width);
-        // [S-16459] Its least is as wide as its chosen day's rows read at, the agenda's least (one 40 column cut a row's title
-        // to 4 DIP); a narrower width still lays its one column, cut by the edge.
-        Assert.Equal(CalendarSizing.AgendaWidths.Min, Of(config).Min.Width);
-        Assert.True(Of(config).Min.Width >= CalendarSizing.StripColumn);
-        Assert.Equal(7, CalendarSizing.WeekDaysIn(7 * CalendarSizing.StripColumn, titles: false));
-        Assert.Equal(8, CalendarSizing.WeekDaysIn(300, titles: false));
-        // [S-16452] The days never run out: a 900 card shows 23 (its last cut), a 5000 one 125, never a band left at the right.
-        Assert.Equal(23, CalendarSizing.WeekDaysIn(900, titles: false));
-        Assert.Equal(125, CalendarSizing.WeekDaysIn(5000, titles: false));
-        Assert.Equal(CalendarPeriod.WeekMaxDays, CalendarSizing.WeekDaysIn(5000, titles: true));
-        Assert.Equal(1, CalendarSizing.WeekDaysIn(10, titles: false));
+        Assert.Equal(7 * CalendarSizing.StripColumn, Of(config).Min.Width);
+        Assert.True(Of(config).Min.Width >= CalendarSizing.AgendaWidths.Min); // [S-16459] its rows read at its least
+        Assert.Equal(7, config.Period.WeekDays);
+        Assert.Equal(7, new CalendarWeekConfig { WeekFrom = WeekFirstDay.Today }.Period.Days);
     }
 
     [Fact]
-    public void S11546_S14410_titles_in_the_week_are_96_a_column_and_the_days_and_hours_follow_the_card()
+    public void S11546_S17685_the_weeks_columns_are_its_seven_days_96_a_column_new_and_the_hours_follow_the_card()
     {
-        var config = new CalendarWidgetConfig { Style = CalendarStyle.Week, WeekTitles = true };
-        var sizing = Of(config);
+        var sizing = Of(new CalendarWeekConfig());
         Assert.Equal((2 * FamilySpace.Inset) + CalendarSizing.HourLabels + (7 * 96), sizing.Natural.Width);
-        Assert.Equal(CalendarSizing.ContentTop + CalendarSizing.WeekHead + CalendarFit.ChipLine + (8 * 30) + FamilySpace.Inset, sizing.Natural.Height);
-        Assert.Equal(3, CalendarSizing.WeekDaysIn((2 * FamilySpace.Inset) + CalendarSizing.HourLabels + (3 * 96) + 50, titles: true));
+        Assert.Equal(CalendarSizing.ContentTop + CalendarSizing.WeekHead + CalendarFit.ChipLine + (CalendarSizing.WeekNaturalHours * 30) + FamilySpace.Inset, sizing.Natural.Height);
+        Assert.True(sizing.Min.Width >= (2 * FamilySpace.Inset) + CalendarSizing.HourLabels + (7 * CalendarSizing.WeekLeastColumn));
+        Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Natural.Width < sizing.Max.Width);
     }
 
-    [Theory]
-    [InlineData(CalendarStyle.Month)]
-    [InlineData(CalendarStyle.Week)]
-    [InlineData(CalendarStyle.Day)]
-    [InlineData(CalendarStyle.Year)]
-    [InlineData(CalendarStyle.Agenda)]
-    public void S16231_every_style_but_the_agenda_counts_its_periods_line_over_its_content(CalendarStyle style)
+    [Fact]
+    public void S17686_the_days_list_is_its_rows_under_the_periods_line()
+    {
+        var config = new CalendarDayConfig();
+        Assert.Equal(DayStyle.List, config.Style);
+        var sizing = Of(config);
+        Assert.Equal(new SizeDip(300, CalendarSizing.LineBand + (5 * 30)), sizing.Natural);
+        Assert.Equal(new SizeDip(260, CalendarSizing.LineBand + 30), sizing.Min);
+        Assert.Equal(CalendarSizing.LineBand + (8 * 30), Of(new CalendarDayConfig { Rows = 8 }).Natural.Height);
+        Assert.Equal([CalendarSetting.DayRows], config.ShownSettings);
+        Assert.Empty(new CalendarDayConfig { Style = DayStyle.Timeline }.ShownSettings);
+    }
+
+    [Fact]
+    public void S16231_every_kind_but_the_agenda_counts_its_periods_line_over_its_content()
     {
         // The period's line with the card's inset and its gap: whole cells from the card's top edge (40 on the default grid).
         Assert.Equal(40, CalendarSizing.LineBand);
-        var sizing = Of(new CalendarWidgetConfig { Style = style });
-        var expected = style switch
-        {
-            CalendarStyle.Month => CalendarSizing.MonthOver + (6 * 30),
-            CalendarStyle.Week => 40 + CalendarSizing.StripBand(Themia.Core.Widgets.ItemGrid.Default()) + (3 * 30),
-            CalendarStyle.Day => 40 + 30 + (8 * 30), // [S-15789] the band's row an hour's size
-            CalendarStyle.Year => 40 + (3 * CalendarSizing.YearCell(CalendarSizing.Year(false)).Height),
-            _ => 6 * 30d,
-        };
-        Assert.Equal(expected, sizing.Natural.Height);
+        Assert.Equal(CalendarSizing.MonthOver + (6 * 30), Of(new CalendarWidgetConfig()).Natural.Height);
+        Assert.Equal(40 + CalendarSizing.StripBand(ItemGrid.Default()) + (3 * 30), Of(new CalendarWeekConfig { Style = WeekStyle.Strip }).Natural.Height);
+        Assert.Equal(40 + 30 + (8 * 30), Of(new CalendarDayConfig { Style = DayStyle.Timeline }).Natural.Height); // [S-15789]
+        Assert.Equal(40 + (3 * CalendarSizing.YearCell(CalendarSizing.Year(false)).Height), Of(new CalendarYearConfig()).Natural.Height);
+        Assert.Equal(6 * 30d, Of(new CalendarAgendaConfig()).Natural.Height);
     }
 
     [Fact]
     public void S11540_settings_out_of_range_are_repaired_and_a_copy_keeps_them()
     {
-        var config = new CalendarWidgetConfig { Rows = 40, Lines = 3, WeekRows = 99 };
-        Assert.NotEmpty(config.Repair());
-        Assert.Equal((20, 2, 12), (config.Rows, config.Lines, config.WeekRows));
+        var agenda = new CalendarAgendaConfig { Rows = 40, Lines = 3 };
+        Assert.NotEmpty(agenda.Repair());
+        Assert.Equal((20, 2), (agenda.Rows, agenda.Lines));
+        var week = new CalendarWeekConfig { WeekRows = 99 };
+        Assert.NotEmpty(week.Repair());
+        Assert.Equal(12, week.WeekRows);
 
-        var copy = (CalendarWidgetConfig)new CalendarWidgetConfig { WeekTitles = true, MonthEvents = MonthEvents.Chips, WeekRows = 5 }.Clone();
-        Assert.Equal((true, MonthEvents.Chips, 5), (copy.WeekTitles, copy.MonthEvents, copy.WeekRows));
+        var copy = (CalendarWeekConfig)new CalendarWeekConfig { Style = WeekStyle.Strip, WeekFrom = WeekFirstDay.Today, WeekRows = 5 }.Clone();
+        Assert.Equal((WeekStyle.Strip, WeekFirstDay.Today, 5), (copy.Style, copy.WeekFrom, copy.WeekRows));
+        Assert.Equal(MonthStyle.Events, ((CalendarWidgetConfig)new CalendarWidgetConfig { Style = MonthStyle.Events }.Clone()).Style);
+        Assert.Equal((DayStyle.Timeline, 7), ((CalendarDayConfig)new CalendarDayConfig { Style = DayStyle.Timeline, Rows = 7 }.Clone()) is var d ? (d.Style, d.Rows) : default);
+        Assert.True(((CalendarYearConfig)new CalendarYearConfig { YearNumbers = true }.Clone()).YearNumbers);
     }
 }

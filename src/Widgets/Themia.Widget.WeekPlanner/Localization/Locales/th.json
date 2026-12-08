@@ -1,9 +1,0 @@
-{
-  "planner.desc": "วันข้างหน้าพร้อมกิจกรรม และสิ่งที่ครบกำหนดวันนี้",
-  "planner.free": "ไม่มีแผน",
-  "planner.label": "ตัววางแผนรายสัปดาห์",
-  "planner.showTasks": "แสดงงานวันนี้",
-  "planner.taskAccount": "งานจาก",
-  "planner.taskAccountFirst": "บัญชีแรกที่มีงาน",
-  "weekPlanner.setup.sentence": "เพิ่มบัญชีเพื่อวางแผนสัปดาห์ของคุณ"
-}

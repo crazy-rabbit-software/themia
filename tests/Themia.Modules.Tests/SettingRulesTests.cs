@@ -81,13 +81,6 @@ public class SettingRulesTests
         => Assert.Equal(longitude, new MoonConfig { Style = style }.Offers(MoonSetting.Longitude));
 
     [Fact]
-    public void S6074_the_planner_offers_the_task_account_while_its_tasks_show()
-    {
-        Assert.Equal([WeekPlannerSetting.TaskAccount], new WeekPlannerConfig { ShowTasks = true }.ShownSettings);
-        Assert.Empty(new WeekPlannerConfig { ShowTasks = false }.ShownSettings);
-    }
-
-    [Fact]
     public void S6074_due_dates_and_importance_are_an_accounts()
     {
         var account = new TasksConfig { Source = TaskSource.Account, ShowDueDate = true };

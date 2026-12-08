@@ -265,10 +265,11 @@ public sealed class WidgetSearchTests
     }
 
     [Theory]
-    [InlineData("agenda", "calendar")]
+    [InlineData("agenda", "calendarAgenda")]
     [InlineData("month calendar", "calendar")]
-    [InlineData("year calendar", "calendar")]
-    [InlineData("timeline", "calendar")]
+    [InlineData("year calendar", "calendarYear")]
+    [InlineData("week planner", "calendarWeek")]
+    [InlineData("timeline", "calendarDay")]
     [InlineData("waveform", "audioVisualizer")]
     [InlineData("oscilloscope", "audioVisualizer")]
     [InlineData("led", "audioVisualizer")]

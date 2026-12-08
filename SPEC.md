@@ -21,7 +21,7 @@ Sections, grouped by area (file order below; search for the heading).
 - **Accounts and sign-in.** Where account data comes from; Accounts and sign-in.
 - **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
 - **Time, desk and launch widgets.** (Clock, Countdown, Stopwatch, Pomodoro, Quote, Sun, Moon, Scratchpad, Recycle Bin, Alarm, Notes, Clipboard, the Habit tracker, the Gallery, Recent files, the Desktop icon and the Folder are modules: their sections are their projects' `SPEC.md`, `src/Widgets/Themia.Widget.<Name>/`; so are Bluetooth, the seven power buttons and the thirteen quick-setting toggles, under System widgets, whose shared rules stay here.) Clock; Countdown and pomodoro; Stopwatch, alarm and drives (KARPO-2); Sun and moon; Audio visualizer (VISUALIZER); Clock, Sun & moon, Quote and Scratchpad: parity and the whole tile (PJ); Music and Pomodoro: parity and the whole tile (PF); Notes; Notes: note store and markdown editor; Clipboard and Countdown: the whole tile; Recent files (RECENT-FILES, the host's list); Recycle Bin (RECYCLE-BIN); Date (DATE); Habits; Own desktop icons: drops and app layouts (PD); Folder: the file browser (FOLDER, the host's file services); About and the settings file.
-- **Mail, calendar, tasks and online widgets.** (Every widget here is a module: Email, Calendar, Contacts, Next meeting, Week planner, Tasks, RSS, Weather now, Weather forecast, Rain next hour, Air quality, Exchange rates, Stocks and the Video stream; their own behaviour is their projects' `SPEC.md`, and the sections named here keep what they share with the host: the mail, office and task services, the offline sync and the SDK's rules.) Mail; Calendar and contacts; Tasks; Mail: the whole tile; Calendar and contacts: the whole tile; Calendar: five styles and shared dates (CAL-SPLIT); Tasks: using the whole tile, and the rest of the original; Weather: current conditions and forecast; Feed, stocks and the web widgets: parity and the whole tile (OFF-E); Web widgets: video stream; Web widgets: size ladder and overlay; Offline sync (SYNC); Next meeting (NEXT-MEETING); Week planner (WEEK-PLANNER); Air quality, rain and exchange rates (ONLINE-2); Weather graphs (WEATHER-GRAPHS).
+- **Mail, calendar, tasks and online widgets.** (Every widget here is a module: Email, Calendar, Contacts, Next meeting, Tasks, RSS, Weather now, Weather forecast, Rain next hour, Air quality, Exchange rates, Stocks and the Video stream; their own behaviour is their projects' `SPEC.md`, and the sections named here keep what they share with the host: the mail, office and task services, the offline sync and the SDK's rules.) Mail; Calendar and contacts; Tasks; Mail: the whole tile; Calendar and contacts: the whole tile; Calendar: five styles and shared dates (CAL-SPLIT); Tasks: using the whole tile, and the rest of the original; Weather: current conditions and forecast; Feed, stocks and the web widgets: parity and the whole tile (OFF-E); Web widgets: video stream; Web widgets: size ladder and overlay; Offline sync (SYNC); Next meeting (NEXT-MEETING); Week planner (WEEK-PLANNER, removed); Air quality, rain and exchange rates (ONLINE-2); Weather graphs (WEATHER-GRAPHS).
 
 ---
 
@@ -7181,7 +7181,8 @@ partial per layout), `CalendarData.cs` (the data seam), `ContactsView.cs`.
 
 ## Calendar: five styles and shared dates (CAL-SPLIT)
 
-The calendar's layouts are its five styles, and the calendars on one view share the day selected and
+*(Since 2026-12-08 the layouts are five kinds again, the calendars by timespan: the Calendar module's `SPEC.md`,
+[S-17683]; what follows holds for each of them.)* The calendar's layouts were its five styles, and the calendars on one view share the day selected and
 the event pointed at. Configs and their descriptors in Core's `Model/Configs/OfficeConfigs.cs`;
 the sharing rules in `Office/CalendarShare.cs`; provider reading in `Office/OfficeWire.cs`,
 `Office/CalendarRules.cs`, `Office/IcsEvents.cs`. One view, `CalendarView*.cs` (`CalendarView.Links.cs`
@@ -7191,22 +7192,20 @@ for the links), one set of menu lines, the SDK's `OfficeMenuLines`. Tests `Offic
 - **[S-3600]** *(Retired: five widget kinds, one per layout; they are one kind with five styles,
   [S-3640].)*
 - **[S-3601]** One set of menu lines for every calendar widget (`OfficeMenuLines`: the calendar, Next
-  meeting, the week planner): accounts and their calendars with colours ([S-562], [S-566], [S-567]) and birthdays,
+  meeting): accounts and their calendars with colours ([S-562], [S-566], [S-567]) and birthdays,
   plus only what the calendar's style uses ([S-3641]). No calendar stores a week start ([S-564]).
 - **[S-3602]** One data seam and one sync for every style ([S-2701], [S-588]): two calendar widgets on
   a desktop ask the same shared source and store, never their own.
-- **[S-3636]** The agenda's date range (`CalendarWidgetConfig.AgendaDays`, 1–365, 30): how many days it
+- **[S-3636]** The agenda's date range (`CalendarAgendaConfig.AgendaDays`, 1–365, 30): how many days it
   covers from today, today included; it replaces the fixed 30 days in the one range path
   (`CalendarRules.ViewRange`). The menu offers Today, Today and tomorrow, 3, 7 and 30 days, and
   Custom…, which asks for a number of days of its own; the length (`agendaCount`) still caps the entries within
   it. A value out of range is brought inside it at load and logged.
-- **[S-3637]** The week's own days (`CalendarWidgetConfig`): `weekFrom` (`week`, the regional first day of the week,
-  or `today`); how many days (1–14, a new one 7) is the card's width as it is laid out (`CalendarSizing.WeekDaysIn`,
-  [S-14410]: no "Days shown" line since 2026-11-20; [S-14502]: no `weekDays` stored, a state file's is dropped
-  loudly); a working week is 5 from the week start, the next days any count from today ([S-2719]). Setting: "Starts
-  on" (First day of the week (Monday) or Today). It overrides the regional week start for this widget only and
+- **[S-3637]** The week's own days (`CalendarWeekConfig`): `weekFrom` (`week`, the regional first day of the week,
+  or `today`); always seven ([S-17685]; [S-14502]: no `weekDays` stored, a state file's is dropped loudly). Setting:
+  "Starts on" (Week start (Monday) or Today). It overrides the regional week start for this widget only and
   stores no `weekStart`; an unknown first day falls back to the week start at load.
-- **[S-3640]** One kind, **Calendar** (`Calendar`, 71, `CalendarWidgetConfig`, discriminator
+- **[S-3640]** *(Replaced by [S-17683], 2026-12-08: a kind a timespan, the month keeping `calendar`.)* One kind, **Calendar** (`Calendar`, 71, `CalendarWidgetConfig`, discriminator
   `calendar`, 340×260, glyph E787, Popular and Calendar & mail's first row), with five styles
   ([S-6000]; `CalendarStyle`, stored as `"style"`, menu order): **Month** (the default, E787),
   **Week** (E8C0), **Day** (E8BF), **Year** (EA89) and **Agenda** (E8FD). Month calendar, Week
@@ -7218,7 +7217,8 @@ for the links), one set of menu lines, the SDK's `OfficeMenuLines`. Tests `Offic
   when it differs, starts the agenda on its first page, anchors a dated style on the selected day
   ([S-3621]) and publishes the new range (an agenda clears its own, [S-3625]); the selected day and
   the hovered event keep working across calendars of any styles on a view ([S-3620]..[S-3624]).
-- **[S-3641]** The config holds what every style shares and the union of the styles' own fields
+- **[S-3641]** *(Since [S-17683] each kind's config holds the shared keys and its own alone; the lines below are
+  its kind's: `ShownSettings`.)* The config holds what every style shares and the union of the styles' own fields
   (`weekFrom`, `agendaCount`, `agendaDays`); a style reads only its own
   (`Period`: a month, day or year is the week start alone). The menu shows only the
   current style's rows (`CalendarWidgetConfig.ShownSettings`, [S-6070]): Week: "Starts on" (its days are the card's, [S-14410]);
@@ -7977,7 +7977,7 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
   [S-11903]), and the agenda's day heading (its event rows are their events, [S-3623], never their day, [S-11965]).
   A day redrawn under the pointer lets its hover go.
 - **[S-11924]** `weatherForecast` publishes and lights a day's row, column, cell or (curve) column marker
-  behind the line; `weekPlanner` its day heads; `screenTime`'s Bars and Calendar the day its pointer or Left / Right is on
+  behind the line; `screenTime`'s Bars and Calendar the day its pointer or Left / Right is on
   ([S-3307]) as it always lit it, and another widget's day the same way (its bar or ring whole, the others at
   0.6) when its period holds it (`ScreenTimeRules.DayIndex`); `habitTracker` the cells of its one heatmap for the
   list as marks of their day, under a daily cadence (`HabitPeriods.Day`, [S-11926]); a habit's dot and a cell of a
@@ -7989,10 +7989,8 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
 - **[S-11926]** A habit's period is a day only when it is daily: an hour, a week, a month or a custom
   interval is none, so a weekly habit's dots take no part.
 - **[S-11927]** The selected day is also followed by `weatherForecast`, which marks it with the picked look
-  where it shows it (the selected fill and the accent pill on its row, column or cell), and by
-  `weekPlanner`, which starts at it (`WeekPlannerRules.Start`): that day and the six after it, on either side
-  of today, the tasks still under today when today is among them; a selection pages the planner and letting
-  it go brings back today.
+  where it shows it (the selected fill and the accent pill on its row, column or cell). *(The week planner, which
+  started at it, was removed 2026-12-08, [S-17689].)*
 - **[S-11928]** The screen-time faces with a day (`screenTime` as Total, Donut or Apps, its
   period Day) show the selected day as far as their day arrows reach (`ScreenTimeRules.PinFor`): a day after
   today is today, a day before the history's oldest (89 days back) that oldest day; a selection let go is
@@ -8003,7 +8001,7 @@ The event under the pointer (`HoveredEvent`, [S-3623]) beyond the calendars and 
 - **[S-11935]** `meetings` (what After this's rows did, [S-16961]): an item is its meeting (`CalendarShare.Key`): the pointer on it publishes the
   meeting and lights that item alone, and the row takes the item layer's hover fill while that same meeting is
   pointed at elsewhere on the view, never for its day or its organiser ([S-11965]); the rows are lit in place.
-- **[S-11936]** `weekPlanner`: an event's row publishes its event under the pointer and takes the hover fill
+- **[S-11936]** *(Retired 2026-12-08 with the week planner, [S-17689].)* `weekPlanner`: an event's row publishes its event under the pointer and takes the hover fill
   while that event is pointed at elsewhere (a birthday is no event and takes no part); a row redrawn under
   the pointer lets its hover go.
 - **[S-11937]** A store scene can point at an event: `"hoveredEvent": { "account": "sample:work", "calendar":
@@ -8128,11 +8126,11 @@ Topics:
 |---|---|---|---|
 | `HoveredApp` | Hover | `desktopItem`, `mixer`, `screenTime`, `topProcesses` | `desktopItem`, `mixer`, `screenTime`, `topProcesses` |
 | `SelectedApp` | Sticky | `screenTime` | `desktopItem`, `mixer`, `screenTime`, `topProcesses` |
-| `SelectedDate` | Sticky | `calendar` | `calendar`, `screenTime`, `weatherForecast`, `weekPlanner` |
-| `VisibleRange` | Sticky | `calendar` | none |
-| `HoveredEvent` | Hover | `calendar`, `meeting`, `meetings`, `weekPlanner` | `calendar`, `meeting`, `meetings`, `weekPlanner` |
+| `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `screenTime`, `weatherForecast` |
+| `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | none |
+| `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
 | `HoveredInstant` | Hover | `exchangeHistory`, `stockHistory` | `cpu`, `disk`, `exchangeHistory`, `exchangeRate`, `gpu`, `memory`, `network`, `ping`, `stock`, `stockHistory` |
-| `HoveredDate` | Hover | `calendar`, `habitTracker`, `screenTime`, `weatherForecast`, `weekPlanner` | `calendar`, `habitTracker`, `screenTime`, `weatherForecast`, `weekPlanner` |
+| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
 | `HoveredDrive` | Hover | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
@@ -15774,35 +15772,12 @@ The clock's Date style (issues #150, #131), with the clock in its module.
 
 - [S-5300], [S-5301], [S-5302], [S-5303], [S-5304]: moved with the Clock widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Clock/`).
 
-## Week planner (WEEK-PLANNER)
+## Week planner (WEEK-PLANNER, removed)
 
-The widget is the module `weekPlanner` (`src/Widgets/Themia.Widget.WeekPlanner/`, its `SPEC.md`: the
-config, its page, setup and sync); the SDK's rules it is drawn by stay here. Tests:
-`tests/Themia.Core.Tests/WeekPlannerTests.cs`. Issue #160.
-
-- **[S-5321]** A rolling week: today and the six days after (`WeekPlannerRules.Range`), fetched whole
-  whatever it shows. *(How many days stand side by side is the card's width's, [S-11410], [S-14410]: a whole
-  column a day; nothing stacks and no column drops the start times.)*
-- **[S-11410]** **The planner states its sizes** (owner decision 2026-11-12): `Days` (1..7, default
-  3) stand side by side, today first, each a column of 200 (`WeekPlannerRules.ColumnWidth`; its rows
-  carry the card's side inset, so the columns meet), as many as hold a day's column at its optimal, sharing the
-  width alike ([S-14500]); the days are the card's (2026-11-20, [S-14410], [S-14502]: read from its width, no Days
-  line, none stored); `RowsPerDay` (1..12, default 5) rows under each day's heading, the natural height the heading and
-  the rows at their optimal (30 each on the default grid), every cell taller too, the rows stretched to fill it; a
-  resize stores no RowsPerDay ([S-14502]). Every event row has its start. Its menu has Rows per day
-  first. Tests `WeekPlannerTests.S11410_`, `WeekPlannerTests.S5320_S14410_`, `WeekPlannerMenuTests`.
-- **[S-5322]** A day's rows (`WeekPlannerRules.Build`), each a Row block of 32 ([S-6711]): its
-  events as a calendar day lists them ([S-570]: birthdays, all-day, then timed by start), today
-  without the timed events already over; an event row is its calendar's colour as a 2 px bar in the
-  lead ([S-566], a data colour, [S-6705]; the secondary role with one calendar), its title as the
-  name and its start in the region's clock as the value (secondary, also while it runs; none for a
-  whole day); a click opens it as a calendar's does ([S-1268]). Under today only: the open tasks due
-  today or overdue, oldest first ([S-596]), led by a 16 ring of stroke 2 (critical when overdue);
-  the ring ticks the task off through the service ([S-597]), inert in a preview and in edit mode.
-- **[S-5323]** Its rows (`Columns`): a day shows its heading (one row of 28, BodyStrong: "Today"
-  primary, "Tomorrow", then the short date secondary; never the accent) and its rows, as many as
-  [S-11410]'s RowsPerDay; when it has more, the last row says "+N" (secondary), except in a single
-  row, which shows the day's first item. An empty today says "Nothing planned". Loading and a problem are the state row at the content top ([S-7039]).
+Removed 2026-12-08 (owner: "the week planner should be removed"): the kind `weekPlanner`, its module and
+`WeekPlannerRules` are gone; a week's days are the Week calendar's (`calendarWeek`, the Calendar module's `SPEC.md`,
+[S-17685]). [S-5321], [S-11410], [S-5322] and [S-5323] are retired with it; its tasks under today have no successor (the
+Tasks widget lists them).
 
 ## The assistants' server (MCP, retired)
 

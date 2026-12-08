@@ -6,8 +6,6 @@
   "common.next": "နောက်",
   "styles.calendar.agenda": "အစီအစဉ်",
   "styles.calendar.day": "နေ့",
-  "styles.calendar.desc": "သင့်ဖြစ်ရပ်များနှင့် မွေးနေ့များကို လ၊ ရက်သတ္တပတ်၊ နေ့ သို့မဟုတ် နှစ်အလိုက်၊ သို့မဟုတ် အစီအစဉ်အဖြစ်",
-  "styles.calendar.label": "ပြက္ခဒိန်",
   "styles.calendar.month": "လ",
   "styles.calendar.week": "ရက်သတ္တပတ်",
   "styles.calendar.year": "နှစ်",

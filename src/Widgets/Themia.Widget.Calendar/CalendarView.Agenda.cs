@@ -61,8 +61,9 @@ internal sealed partial class CalendarView
     private void DrawAgenda(double width, double height)
     {
         var today = Today;
+        var agenda = _config as CalendarAgendaConfig ?? new CalendarAgendaConfig();
         var (first, last) = CalendarRules.ViewRange(CalendarStyle.Agenda, _anchor, today, _config.Period);
-        var groups = CalendarRules.Agenda(Events, Birthdays, first, last, TimeZoneInfo.Local, _config.EffectiveAgendaCount, _clock());
+        var groups = CalendarRules.Agenda(Events, Birthdays, first, last, TimeZoneInfo.Local, agenda.EffectiveAgendaCount, _clock());
         var rows = groups.SelectMany(g => g.Items.Select(i => (g.Day, Item: i))).ToList();
 
         _agendaItems.Clear();
@@ -87,7 +88,7 @@ internal sealed partial class CalendarView
 
         var area = new Themia.Core.Widgets.WidgetArea(width, height);
         // [S-11540] The config's rows and lines at every size: the height was made for them.
-        var plan = KitPlanner.Plan(area, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = Themia.Widget.Calendar.CalendarSizing.AgendaShown(_config) });
+        var plan = KitPlanner.Plan(area, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = Themia.Widget.Calendar.CalendarSizing.AgendaShown(agenda) });
         _rowsTop.Height = 0;
         _agenda.Visibility = Visibility.Visible;
         _agenda.Page = _agendaPage;
