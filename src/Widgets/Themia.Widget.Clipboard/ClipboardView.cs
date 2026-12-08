@@ -45,7 +45,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         _source = new HistorySource(() => _config);
         _binding = new KitBinding(host, ClipboardSpec.Spec, ClipboardModule.Glyph, item => ClipboardSpec.Actions(_source.TextOf(item.Id)), Run)
         {
-            Look = new KitRichLook { Lead = item => Marker(item.Lead.Value) },
+            Look = new KitRichLook { Lead = item => Marker(item.Lead.Value, FamilyShape.Icon), LeadAt = (item, size) => Marker(item.Lead.Value, size) },
         };
 
         Children.Add(_binding.List);
@@ -107,22 +107,22 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
 
     /// <summary>
     /// [S-1442] What the entry looks like it is: the tick for what is on the clipboard now, a dot of a colour's own
-    /// colour (a data colour, [S-6705]), else its kind's glyph, all 16.
+    /// colour (a data colour, [S-6705]), else its kind's glyph, all at the row's lead size (16; a Regular row's 28).
     /// </summary>
-    private static FrameworkElement Marker(string? key)
+    private static FrameworkElement Marker(string? key, double size)
     {
         if (key == ClipboardSpec.Current)
         {
-            return Family.Glyph(Glyphs.Done);
+            return Family.Glyph(Glyphs.Done, size);
         }
 
         if (key?.StartsWith(ClipboardSpec.ColourLead, StringComparison.Ordinal) == true)
         {
             return new Border
             {
-                Width = FamilyShape.Icon,
-                Height = FamilyShape.Icon,
-                CornerRadius = Family.Round(FamilyShape.Icon, FamilyShape.Icon),
+                Width = size,
+                Height = size,
+                CornerRadius = Family.Round(size, size),
 
                 // The user's own colour, which is the content here, not a design choice.
                 Background = Family.Data(key[ClipboardSpec.ColourLead.Length..]),
@@ -136,7 +136,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
             ClipboardContent.Number => Glyphs.Calculator,
             ClipboardContent.Lines => Glyphs.Note,
             _ => Glyphs.Copy,
-        } : Glyphs.Copy);
+        } : Glyphs.Copy, size);
     }
 
     private async Task ConfirmClearAsync()

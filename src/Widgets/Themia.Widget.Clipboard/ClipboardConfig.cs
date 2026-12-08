@@ -20,7 +20,7 @@ namespace Themia.Core.Model;
 /// the one control that genuinely reduces exposure.
 /// </para>
 /// </summary>
-public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows
+public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows, Themia.Sdk.Items.IListDensity
 {
     /// <summary>[S-11405] A new clipboard list's rows.</summary>
     public const int DefaultRows = 5;
@@ -28,23 +28,34 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
     /// <summary>[S-11405] How many entries show; the rest of what is kept scrolls inside them.</summary>
     public int Rows { get; set; } = DefaultRows;
 
-    /// <summary>[S-11405] Lines per entry: its preview, then how much it is.</summary>
-    public int Lines { get; set; } = 1;
+    /// <summary>
+    /// [S-11405] [S-17330] The entries' density: Compact (one line: the preview, how much it is after it, the time) by default,
+    /// or Regular (the marker at 28, the preview over how much it is). It took the Lines per entry's place.
+    /// </summary>
+    public Themia.Sdk.Items.ItemDensity Density { get; set; } = Themia.Sdk.Items.ItemDensity.Compact;
 
-    /// <summary>[S-11405] The rows as drawn.</summary>
+    /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
+    int Themia.Sdk.Kit.IKitRows.Lines
+    {
+        get => Density == Themia.Sdk.Items.ItemDensity.Regular ? 2 : 1;
+        set => Density = value >= 2 ? Themia.Sdk.Items.ItemDensity.Regular : Themia.Sdk.Items.ItemDensity.Compact;
+    }
+
+    bool Themia.Sdk.Kit.IKitRows.OffersLines => false;
+
+    /// <summary>[S-11405] The rows as drawn, in their density.</summary>
     [JsonIgnore]
-    public Themia.Sdk.Kit.KitRowsChoice RowsShown => new(Themia.Sdk.Kit.KitSizing.ClampRows(Rows), Themia.Sdk.Kit.KitSizing.ClampLines(Lines));
+    public Themia.Sdk.Kit.KitRowsChoice RowsShown => Themia.Sdk.Kit.KitRowsChoice.Of(Rows, Density);
 
     public override IReadOnlyList<string> Repair()
     {
-        var shown = RowsShown;
-        if ((shown.Rows, shown.Lines) == (Rows, Lines))
+        if (Rows == Themia.Sdk.Kit.KitSizing.ClampRows(Rows) && Enum.IsDefined(Density))
         {
             return [];
         }
 
-        (Rows, Lines) = (shown.Rows, shown.Lines);
-        return ["clipboard: rows or lines out of range"];
+        (Rows, Density) = (Themia.Sdk.Kit.KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : Themia.Sdk.Items.ItemDensity.Compact);
+        return ["clipboard: rows or density out of range"];
     }
 
     /// <summary>[S-1441] The marker and how much it is always; when it was copied as the timestamps switch says.</summary>
@@ -76,6 +87,6 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
         Capacity = Capacity,
         ShowTimestamp = ShowTimestamp,
         Rows = Rows,
-        Lines = Lines,
+        Density = Density,
     };
 }
