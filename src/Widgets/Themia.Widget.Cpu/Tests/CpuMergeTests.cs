@@ -5,11 +5,11 @@ using Xunit;
 
 namespace Themia.Widget.Cpu.Tests;
 
-/// <summary>[S-17470] A placed CPU cores widget loads as the CPU reading, in its own box, in the reading's first style.</summary>
+/// <summary>[S-17479] A placed CPU cores widget loads as the CPU reading, in its own box, in the reading's first style.</summary>
 public sealed class CpuMergeTests
 {
     [Fact]
-    public void S17470_a_placed_cpu_cores_widget_in_any_style_becomes_the_cpu_reading_where_it_stood()
+    public void S17479_a_placed_cpu_cores_widget_in_any_style_becomes_the_cpu_reading_where_it_stood()
     {
         var json = """
             { "schemaVersion": 1, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
