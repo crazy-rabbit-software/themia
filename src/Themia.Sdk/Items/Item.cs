@@ -190,19 +190,20 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
 }
 
 /// <summary>
-/// [S-17180] Where an item's bar stands (owner, 2026-12-08, of the item base: "all items, but i want the bar on the right side
-/// actually vertically."): under the item across it (the meetings' running meeting, the forecast's ranges), or standing up at
-/// the item's right side (the devices', the readings'): 4 wide, as tall as the item's content band, in the end inset right of
-/// the value, filling from its foot. A row list's bar stands up in its column and a table's is its column, and a grid's card,
-/// which has no side for it, draws it as a track under its parts, wherever the kind puts it.
+/// [S-17180] [S-17730] Where an item's bar stands: under the item across it (the meetings' running meeting, the forecast's
+/// ranges), or under the item's value (the devices', the readings'; owner, 2026-12-09: "16 MB/s &lt;- this text should be
+/// centered above the progress bar / progress bar here , should have a fixed width / the whole block is then right aligned";
+/// "the progress bar should basically have the width of the height, therfore square"): a bar as wide as the value block is
+/// tall, at the item's right inset, the value's one line centred over it. A row list's bar stands up in its column and a
+/// table's is its column, and a grid's card draws it as a track under its parts, wherever the kind puts it.
 /// </summary>
 public enum ItemBarAt
 {
     /// <summary>Under the item's row, across it.</summary>
     Under = 0,
 
-    /// <summary>Standing at the item's right side, right of its value: the devices', the readings'.</summary>
-    Side = 1,
+    /// <summary>Under the item's value, as wide as the value block is tall: the devices', the readings'.</summary>
+    Value = 1,
 }
 
 /// <summary>

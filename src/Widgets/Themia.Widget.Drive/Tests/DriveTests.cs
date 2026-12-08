@@ -32,7 +32,7 @@ public sealed class DriveTests
     [Fact]
     public void S4672_the_bar_is_one_height_and_the_ring_its_dial_with_its_line()
     {
-        // [S-16637] [S-17180] The bar style is the device item itself: one item tall (60, its bar standing at its end), 220..520 wide at least.
+        // [S-16637] [S-17730] The bar style is the device item itself: one item tall (60, its bar lying under its value), 220..520 wide at least.
         var bar = DriveFace.Scaled(DriveStyle.Bar);
         Assert.Equal(60, bar.Natural.Height);
         Assert.True(bar.FixedHeight);

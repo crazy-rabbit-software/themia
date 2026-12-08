@@ -294,14 +294,15 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S17180_a_devices_bar_stands_at_its_side_and_the_item_keeps_its_height()
+    public void S17730_a_devices_bar_lies_under_its_value_and_the_item_keeps_its_height()
     {
-        // Owner, 2026-12-08: "all items, but i want the bar on the right side actually vertically."
+        // Owner, 2026-12-09: "this text should be centered above the progress bar"; "the progress bar should basically have the
+        // width of the height, therfore square".
         var device = DeviceItems.Shape([]);
         Assert.Equal(ItemShape.Device, device);
-        Assert.Equal((true, false, ItemBarAt.Side), (device.AtSide, device.Under, device.BarAt));
+        Assert.Equal((true, false, ItemBarAt.Value), (device.AtValue, device.Under, device.BarAt));
 
-        // The bar stands in the end inset, as tall as the 36 band: no height added, the same item as one without a bar; a
+        // The bar lies in the 36 band under the value's line: no height added, the same item as one without a bar; a
         // compact row its family row.
         Assert.Equal(12 + 36 + 12, ItemLayout.ListNatural(device));
         Assert.Equal(36, ItemLayout.ValueBand);
@@ -310,14 +311,14 @@ public sealed class ItemBaseTests
         Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, device, ItemCells.Base, Grid).Height);
         Assert.Equal(ItemLayout.CompactNatural(DeviceItems.Shape([ItemPart.Bar])), ItemLayout.CompactNatural(device));
 
-        // A card has no side: its bar is its track under the parts, wherever the kind puts it.
+        // A card has no value block: its bar is its track under the parts, wherever the kind puts it.
         Assert.Equal(ItemLayout.CellNatural(BarUnder), ItemLayout.CellNatural(device));
         Assert.Equal(ItemLayout.CellNatural(DeviceItems.Shape([ItemPart.Bar])) + ItemLayout.CellBar, ItemLayout.CellNatural(device));
 
         // A row list's bar stands in its column wherever the kind puts it.
         Assert.Equal(ItemLayout.ColumnNatural(BarUnder), ItemLayout.ColumnNatural(device));
 
-        // The list and the face are rows of 60; the bar takes no width from the texts (it stands in the end inset).
+        // The list and the face are rows of 60; the bar takes no width of its own (it lies in the value's block).
         Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, Lay(ItemStyle.List, 5, 300, 200, shape: device).Boxes.Select(b => b.Y));
         var face = ItemLayout.Face(device, 400, ItemLayout.ReadingWidth);
         Assert.Equal((60.0, 60.0), (face.Min.Height, face.Max.Height));
@@ -325,37 +326,43 @@ public sealed class ItemBaseTests
         Assert.Equal(60, DeviceItems.Sizing(new DeviceList()).Min.Height);
 
         // A bar left out leaves the same row; the meetings and the forecast keep theirs under.
-        Assert.False(DeviceItems.Shape([ItemPart.Bar]).AtSide);
+        Assert.False(DeviceItems.Shape([ItemPart.Bar]).AtValue);
         Assert.Equal(ItemBarAt.Under, ItemShape.Of([ItemPart.Title, ItemPart.End, ItemPart.Bar], [], action: true).BarAt);
     }
 
     [Theory]
     [InlineData(300)]
     [InlineData(437)]
-    public void S17600_every_items_value_stands_at_one_x_with_a_bar_or_without(double width)
+    public void S17730_an_items_value_is_one_line_over_a_bar_as_wide_as_the_block_is_tall(double width)
     {
-        // Owner, 2026-12-08 (WR-21): "the base of the disk widget should try to display the value of the metric on the same
-        // position all the time so that they nicely right align. for this you have to move the unit to somewhere else."
+        // Owner, 2026-12-09: "16 MB/s <- this text should be centered above the progress bar"; "one line but with the progress
+        // bar should basically have the width of the height, therfore square"; "and when no bar is shown it should just align
+        // to the right. additionally the unit should be shown in the same font size as the value itself."
         var bar = ItemLayout.EndPlace(width, bar: true);
         var none = ItemLayout.EndPlace(width, bar: false);
+
+        // The block ends one inset from the item's right edge with a bar or without (WR-21), as at its left.
         Assert.Equal(bar.ValueRight, none.ValueRight);
         Assert.Equal(width - 12, bar.ValueRight);
         Assert.Null(none.BarLeft);
 
-        // The bar stands in the end inset, 4 wide, 4 from the value and 4 from the item's edge: no item without a bar stands a
-        // wider inset at its right than its left (12).
-        Assert.Equal((width - 8, 4.0), (bar.BarLeft!.Value, bar.BarWidth));
-        Assert.Equal(width - (bar.BarLeft.Value + bar.BarWidth), bar.BarLeft.Value - bar.ValueRight);
+        // Square: the value's line, the gap and the track are the 36 band, and the bar is that wide, ending on the inset.
+        Assert.Equal(36, ItemLayout.ValueType.LineHeight + ItemLayout.BarGap(ItemDensity.Regular) + FamilyShape.Track);
+        Assert.Equal(ItemLayout.ValueBand, ItemLayout.BlockSide(ItemDensity.Regular));
+        Assert.Equal((width - 12 - 36, 36.0), (bar.BarLeft!.Value, bar.BarWidth));
+        Assert.Equal(bar.ValueRight, bar.BarLeft.Value + bar.BarWidth);
 
-        // A unit stands under its number, not after it: a long unit widens the block, never moves the number's right edge.
-        var shortUnit = ItemLayout.ValueWidth(new ReadoutText("31", "%"));
-        var longUnit = ItemLayout.ValueWidth(new ReadoutText("31", "MB/s"));
-        Assert.True(longUnit >= shortUnit);
-        Assert.Equal(ItemLayout.ValueWidth(new ReadoutText("1023", "%")), ItemLayout.ValueWidth(new ReadoutText("1023", string.Empty)));
+        // A dense or compact row's block is its own line, gap and track, square too.
+        Assert.Equal(24, ItemLayout.BlockSide(ItemDensity.Dense));
+        Assert.Equal(24, ItemLayout.EndPlace(width, bar: true, ItemDensity.Compact).BarWidth);
 
-        // The number over its unit is the 36 band, the lead's line.
-        Assert.Equal(36, ItemLayout.ValueType.LineHeight + ItemLayout.UnitType.LineHeight);
-        Assert.True(ItemLayout.ValueType.FontSize < 28, "the number a little smaller than the 28 it was");
+        // The unit stands after its number at the number's size: it widens the line.
+        Assert.Equal(ItemLayout.ValueType.FontSize, ItemLayout.UnitType.FontSize);
+        Assert.Equal(ItemLayout.ValueType.LineHeight, ItemLayout.UnitType.LineHeight);
+        var alone = ItemLayout.ValueWidth(new ReadoutText("31", string.Empty));
+        var percent = ItemLayout.ValueWidth(new ReadoutText("31", "%"));
+        var rate = ItemLayout.ValueWidth(new ReadoutText("31", "MB/s"));
+        Assert.True(alone < percent && percent < rate, $"{alone} < {percent} < {rate}");
     }
 
     [Fact]

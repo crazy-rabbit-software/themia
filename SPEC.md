@@ -15452,9 +15452,9 @@ view (current bluetooth))". The device items below became the item base; their r
   edit mode or a render, and a click elsewhere on the item opens it.
 - **[S-16949]** **The bar** (`ItemBar`): the share from..to of its track in its role (a drive's load, a battery, a day's
   range); an item with a bar and nothing read keeps its empty track (WR-10). Where it stands is the kind's ([S-17180]).
-- **[S-17180]** **The bar at the item's side** (owner, 2026-12-08, of the item base: "all items, but i want the bar on the
-  right side actually vertically."): the bar slot stands under the row (`ItemBarAt.Under`) or up at the item's right side
-  (`ItemBarAt.Side`, `ItemShape.BarAt`, `ItemShape.AtSide`), one place a kind states. At the side it is the family's 4 track
+- **[S-17180]** *(Replaced 2026-12-09 by [S-17730]: the bar lies under the value.)* **The bar at the item's side** (owner, 2026-12-08, of the item base: "all items, but i want the bar on the
+  right side actually vertically."): the bar slot stood under the row (`ItemBarAt.Under`) or up at the item's right side, one place a kind states
+  (`ItemShape.BarAt`; today `ItemBarAt.Value`, `ItemShape.AtValue`). At the side it is the family's 4 track
   standing up, filled from its foot in its role, as tall as the item's content band (36 in a List item, `ItemLayout.ValueBand`;
   the Body line's 20 in a Column list row), centred down the item in the end inset right of the value (4 from the value, 4
   from the item's edge: `ItemLayout.EndPlace`, [S-17600]); it adds no height and takes no width from the texts. The lead
@@ -15464,8 +15464,8 @@ view (current bluetooth))". The device items below became the item base; their r
   the drive lists, USB sticks, network drives, Bluetooth, Device batteries, Battery), and so do the readings, air quality and
   the moon; the meetings' running meeting and the forecast's ranges keep theirs under the row (a range from..to reads along a
   row). Before: 2026-11-23 to 2026-12-08 at the item's far end as a vertical track, then that day under the lead ("put the
-  progress bar from the right side underneath the icon though"). Tests `ItemBaseTests.S17180_`.
-- **[S-17600]** **The value block, right-aligned at one x** (owner, 2026-12-08, WR-21: "the base of the disk widget should try
+  progress bar from the right side underneath the icon though").
+- **[S-17600]** *(The unit under the number replaced 2026-12-09 by [S-17730]; the one right edge stays.)* **The value block, right-aligned at one x** (owner, 2026-12-08, WR-21: "the base of the disk widget should try
   to display the value of the metric on the same position all the time so that they nicely right align. for this you have
   to move the unit to somewhere else."; asked where the unit goes: "Number right-aligned at the edge. Under it, small: the
   unit (MB/s, ms, USD)."): a List item's reading at its end is its number (`ItemLayout.ValueType`, the Title step set solid,
@@ -15476,7 +15476,26 @@ view (current bluetooth))". The device items below became the item base; their r
   item without a bar has its inset at the right as at the left (`ItemLayout.EndPlace`). A kind's least width counts the
   wider of the number and the unit (`ItemLayout.ValueWidth`). A Column list row keeps its end in Body on its one line (number
   and unit together: no room for a line under it), a grid's card and a row list's column their Body end, and a table its
-  end column as it is. Tests `ItemBaseTests.S17600_`.
+  end column as it is.
+- **[S-17730]** **The value block: one line, its bar under it, square** (owner, 2026-12-09, of the item and the item with
+  its graph: "16 MB/s <- this text should be centered above the progress bar / progress bar here , should have a fixed width /
+  the whole block is then right aligned as it is now as well. possibly have it be squared (the block)"; "one line but with
+  the progress bar should basically have the width of the height, therfore square"; "and when no bar is shown it should
+  just align to the right. additionally the unit should be shown in the same font size as the value itself."): a List
+  item's reading at its end is one line, its number (`ItemLayout.ValueType`, 16 on 24, semibold, primary, tabular figures),
+  a space and its unit at the same size (`ItemLayout.UnitType`, regular, secondary); a reading with no unit its number
+  alone. An item with a bar at its value (`ItemBarAt.Value`, `ItemShape.AtValue`: the devices, the readings, air quality,
+  the moon) draws the family's 4 track under that line, 8 under it (`ItemLayout.BarGap`): line, gap and track are the 36
+  band (`ItemLayout.ValueBand`), and the bar is as wide as that block is tall (36, `ItemLayout.BlockSide`), so the block is
+  square; the block's right edge stands one inset (12) from the item's right edge (`ItemLayout.EndPlace`), the bar fills
+  from its left in its role, and the value's line is centred over the bar (a line wider than the bar reaches past its ends
+  evenly). An item that shows no bar (a rate, a price, a ping, a device without a level) ends its line on that same inset,
+  right-aligned. A Dense or Compact row's end is the same block at its own size: its Body or Caption end, 4, the track, the
+  bar 24 wide. The bar adds no height and no width of its own; a kind's least width counts the number and its unit on the
+  one line (`ItemLayout.ValueWidth`). A grid's card draws its bar as its track under its parts (`ItemLayout.CellBar`), a
+  row list's and a table's stand in their column, and the meetings' running meeting and the forecast's ranges keep theirs
+  under the row (`ItemBarAt.Under`). Before: 2026-12-08 the number over its small unit, a vertical bar in the end inset
+  ([S-17180], [S-17600]). Tests `ItemBaseTests.S17730_`.
 - **[S-17601]** **An item's graph** (owner, 2026-12-08: "i want a graph there as well. one design should be the graph behind
   the widget and one design should be the graph underneath."; "same graph design should be done for the stocks and exchange
   rates widget."): a part of the item base any reading with a history reuses. Its data is plain (`ItemGraph`: a series of

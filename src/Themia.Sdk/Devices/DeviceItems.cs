@@ -24,7 +24,7 @@ public static class DeviceItems
     /// standing at the item's right side (owner, 2026-12-08: "all items, but i want the bar on the right side actually
     /// vertically."), its columns even (2026-11-23: "the columns in the device view should also all get the same width").
     /// </summary>
-    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Side, even: true);
+    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(Parts, hidden, reading: true, barAt: ItemBarAt.Value, even: true);
 
     /// <summary>[S-16634] [S-17180] A device list's sizing in its arrangement, its items drawn as <see cref="Shape"/> says.</summary>
     public static WidgetSizing Sizing(IItemList config)
@@ -65,7 +65,7 @@ public static class DeviceItems
     public static IReadOnlyList<ItemPart> AdapterParts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
 
     /// <summary>[S-17472] What an adapter list draws with <paramref name="hidden"/> left out: the device item's shape on the adapter's parts.</summary>
-    public static ItemShape AdapterShape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(AdapterParts, hidden, reading: true, barAt: ItemBarAt.Side, even: true);
+    public static ItemShape AdapterShape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(AdapterParts, hidden, reading: true, barAt: ItemBarAt.Value, even: true);
 
     /// <summary>[S-17472] An adapter list's sizing in its arrangement, its items drawn as <see cref="AdapterShape"/> says.</summary>
     public static WidgetSizing AdapterSizing(IItemList config)
