@@ -267,8 +267,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11172] [S-14607] Moon: how much of the moon is lit, its rise, set and next full moon, a single metric each.</summary>
     public static ReadyMadeGroup Moon { get; } = Headed(new("moon", Str.Groups_Recipe_Moon, Str.Groups_Recipe_MoonAbout, Glyphs.Moon, AddFolderId.Weather,
     [
-        new("moon", new(0, 0, 280, 80)),
-        .. Metrics(80, 280, "moonrise", "moonset", "nextFullMoon"),
+        new("moon", new(0, 0, 280, 60)),
+        .. Metrics(60, 280, "moonrise", "moonset", "nextFullMoon"),
     ]));
 
     /// <summary>
@@ -277,8 +277,8 @@ public static class ReadyMadeGroups
     /// </summary>
     public static ReadyMadeGroup AirQuality { get; } = Headed(new("airQuality", Str.Groups_Recipe_AirQuality, Str.Groups_Recipe_AirQualityAbout, Glyphs.EnergySaver, AddFolderId.Weather,
     [
-        new("airQuality", new(0, 0, 280, 80)),
-        .. Metrics(80, 280, "airUv", "airPm25", "airPm10", "airOzone", "airPollen"),
+        new("airQuality", new(0, 0, 280, 60)),
+        .. Metrics(60, 280, "airUv", "airPm25", "airPm10", "airOzone", "airPollen"),
     ]));
 
     /// <summary>

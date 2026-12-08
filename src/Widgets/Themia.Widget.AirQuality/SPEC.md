@@ -49,8 +49,8 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   failed refresh stays and the status's problem glyph says so ([S-7042], [S-12481]); with none, or an answer without this
   index, the face stays in its style: "--", the empty track (the gauge's empty ring) and why as its line
   ([S-12813]; the gauge said it with the Number's readout before).
-- **[S-11131]** **Sizes** (`AirLayout.Sizing`): the number one item tall (the item base's one face, `ItemLayout.Face`: 80
-  with its bar under the row), from the least that holds the leaf, the band's start and "500 US AQI" to a relaxed most;
+- **[S-11131]** **Sizes** (`AirLayout.Sizing`): the number one item tall (the item base's one face, `ItemLayout.Face`: 60,
+  its bar under the leaf, as wide as it), from the least that holds the leaf, the band's start and "500 US AQI" to a relaxed most;
   extra width is room between the texts and the index; it no longer scales as one. The gauge one size, its 160 ring and the
   band's line in the inset (184 × 121). In a group the block stands against a side a mate joins ([S-12483]).
 - **[S-5108]** Its options are all on the properties menu ([S-3719]); it has no settings page:

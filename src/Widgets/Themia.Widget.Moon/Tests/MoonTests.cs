@@ -29,7 +29,7 @@ public sealed class MoonTests
         Assert.Equal(300, sizing.Natural.Width);
         Assert.InRange(sizing.Min.Width, 220, 300);
         Assert.True(MoonLayout.Shape.Reading);
-        Assert.Equal(ItemBarAt.Under, MoonLayout.BarAt);
+        Assert.Equal(ItemBarAt.Lead, MoonLayout.BarAt);
     }
 
     [Fact]

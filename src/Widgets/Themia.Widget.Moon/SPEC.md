@@ -18,7 +18,7 @@ renders), `Localization/Locales/` (its own `MoonStr`). Tests: `Tests/MoonTests.c
   phase (`SkyMoonDisc`, [S-169]: mirrored for a southern observer, a role lower while below the horizon) at the item's
   glyph size, the widget's own picture through the lead's key (`MoonLayout.LeadKey`); its name the phase's ("Waxing
   gibbous"); its line the next full or new moon, whichever comes first, on its day where the observer is ("Full moon ·
-  Dec 24", `MoonLayout.Next`, [S-1491]); at its end how much of it is lit ("23%"), and that share as its bar under the row
+  Dec 24", `MoonLayout.Next`, [S-1491]); at its end how much of it is lit ("23%"), and that share as its bar under the disc
   (`MoonLayout.BarAt`, the one place to move it). In **Phase month** the month's discs ([S-6050]). A Header widget over it
   names it ([S-12481]); in a group it stands against a side a mate joins ([S-12483]). Neither style takes a content
   alignment ([S-6581]): the item's parts stand where the item base puts them, the month is the card's grid.
