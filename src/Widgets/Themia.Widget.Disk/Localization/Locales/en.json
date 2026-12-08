@@ -1,9 +1,11 @@
 {
   "$englishOnly": [
-    "styles.disk.number"
+    "styles.disk.number",
+    "styles.disk.readWrite"
   ],
   "styles.io.bars": "Bars",
   "widgetsA.catalog.disk.description": "Disk reads and writes per second",
   "widgetsA.catalog.disk.label": "Disk",
-  "styles.disk.number": "Number"
+  "styles.disk.number": "Number",
+  "styles.disk.readWrite": "Read {read} · Write {write}"
 }

@@ -1,5 +1,10 @@
 using System.Text.Json;
+using Themia.App.Services;
+using Themia.App.Widgets.Meters;
+using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Sdk.Kit;
+using Themia.Core.SystemData;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -30,15 +35,29 @@ public sealed class CpuTests
     }
 
     [Fact]
-    public void S1140_the_number_is_one_height_the_inset_the_reading_at_28_and_the_inset()
+    public void S1140_the_number_is_one_device_item_tall_its_width_relaxed()
     {
         var sizing = Kind.Sizing(new CpuConfig());
         Assert.Empty(sizing.Problems());
-        Assert.Equal(12 + 36 + 12, sizing.Natural.Height);
-        Assert.InRange(sizing.Min.Height, 33, 45); // [S-12833] [S-15752] scales down as one, glyph, figures and unit together, to its unit at 9
-        Assert.Equal(Themia.Sdk.SizeStretch.Ceiling, sizing.Max.Height); // relaxed, [S-12411]: no practical Max
-        Assert.Equal((160d, Themia.Sdk.SizeStretch.Ceiling), (sizing.Natural.Width, sizing.Max.Width)); // [S-12411] no practical Max
-        Assert.InRange(sizing.Min.Width, 40, 160); // [S-15752] its least: glyph, "100" and unit at the unit's 9 in the inset
+        Assert.Equal((60d, 60d), (sizing.Min.Height, sizing.Natural.Height));
+        Assert.True(sizing.KeepsHeight);
+        Assert.Equal((300d, Themia.Sdk.SizeStretch.Ceiling), (sizing.Natural.Width, sizing.Max.Width)); // [S-12411] no practical Max
+        Assert.InRange(sizing.Min.Width, 220, 260);
+    }
+
+    [Fact]
+    public void S1140_the_item_is_the_load_its_bar_under_the_glyph_and_the_speed_and_temperature_under_its_name()
+    {
+        var item = Assert.Single(new CpuMeter().Items(new MeterReading(0.31, "31%", true), ColourRole.Accent));
+        Assert.Equal(("CPU", "31", "%", 0.31), (item.Title, item.End!.Value, item.End.Unit, item.Bar!.To));
+
+        Assert.Equal("3.41 GHz · 52 °C", CpuMeter.Detail(Locale.En, new CpuFigures(Mhz: 3410, Temperature: new CpuTemperature(52, CpuTemperatureSource.ThermalZone))));
+        Assert.Equal("3.41 GHz", CpuMeter.Detail(Locale.En, new CpuFigures(Mhz: 3410)));
+        Assert.Equal(string.Empty, CpuMeter.Detail(Locale.En, new CpuFigures()));
+
+        // The figures are read only where the item draws them.
+        Assert.Contains(FeedKey.Create(SystemSource.Processor), SystemInterests.For(new CpuConfig(), @"C:\").Feeds);
+        Assert.DoesNotContain(FeedKey.Create(SystemSource.Processor), SystemInterests.For(new CpuConfig { Style = CpuStyle.Gauge }, @"C:\").Feeds);
     }
 
     [Fact]

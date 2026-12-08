@@ -114,11 +114,11 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
     private ReadoutText Worst => MeterSizing.Identified(_look, _part.Reading);
 
     /// <summary>
-    /// [S-1187] [S-12801] The glyph before the reading: the Numbers look's download arrow (as its upload), else the
-    /// kind's badge (its glyph, the battery's level) where the look does not draw the charge already.
+    /// [S-1187] [S-12801] The glyph before the reading: the kind's badge (its glyph, the battery's level) where the look does
+    /// not draw the charge already.
     /// </summary>
     private string? Lead(MeterReading reading)
-        => _look == MeterLook.Numbers ? Glyphs.Download : MeterSizing.Leads(_look) ? _part.Badge(reading) : null;
+        => MeterSizing.Leads(_look) ? _part.Badge(reading) : null;
 
     /// <inheritdoc />
     public CardOpen? Opens => _part.Opens(_config);

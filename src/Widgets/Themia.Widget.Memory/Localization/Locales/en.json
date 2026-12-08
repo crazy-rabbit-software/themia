@@ -1,6 +1,7 @@
 {
   "$englishOnly": [
-    "styles.memory.number"
+    "styles.memory.number",
+    "styles.memory.usedOf"
   ],
   "styles.memory.bar": "Bar",
   "styles.memory.free": "{size} free",
@@ -8,5 +9,6 @@
   "styles.memory.used": "{size} used",
   "widgetsA.catalog.memory.description": "Physical memory in use",
   "widgetsA.catalog.memory.label": "Memory",
-  "styles.memory.number": "Number"
+  "styles.memory.number": "Number",
+  "styles.memory.usedOf": "{used} of {total}"
 }

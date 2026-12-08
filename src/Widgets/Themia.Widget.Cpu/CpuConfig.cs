@@ -40,7 +40,12 @@ public sealed class CpuConfig : ReadingConfig, IStyled, IReadsSystem
     }
 
     /// <summary>[S-2513] The load, the one series the CPU history and the CPU cores read too.</summary>
-    public SystemInterests SystemWants(string systemRoot) => SystemInterests.Chart(SystemSource.Cpu);
+    public SystemInterests SystemWants(string systemRoot)
+    {
+        // [S-17190] The item's detail line (speed and temperature) is the processor's figures: read only where it is drawn.
+        var load = SystemInterests.Chart(SystemSource.Cpu);
+        return Style == CpuStyle.Number ? load with { Feeds = [.. load.Feeds, FeedKey.Create(SystemSource.Processor)] } : load;
+    }
 
     public override WidgetConfig Clone() => new CpuConfig { Style = Style };
 }

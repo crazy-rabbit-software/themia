@@ -4,6 +4,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Widget.Disk;
 
 namespace Themia.App.Widgets.Meters;
 
@@ -21,5 +22,11 @@ internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
     public override MeterLook Look(WidgetConfig config) => Look((config as DiskConfig)?.Style ?? DiskStyle.Number);
 
     /// <summary>[S-6271] The drawing a style is: the bars are rows under the rate.</summary>
-    internal static MeterLook Look(DiskStyle style) => style == DiskStyle.Bars ? MeterLook.Rows : MeterLook.Number;
+    internal static MeterLook Look(DiskStyle style) => style == DiskStyle.Bars ? MeterLook.Rows : MeterLook.Item;
+
+    /// <summary>[S-17190] Its reads and writes apart ("Read 1.2 MB/s · Write 340 KB/s"), from the snapshot the reading comes from.</summary>
+    public override string Detail(MeterReading reading)
+        => Rates is { } rates
+            ? DiskStr.Styles_Disk_ReadWrite.Format(("read", Formatting.Rate(rates.Read)), ("write", Formatting.Rate(rates.Write)))
+            : string.Empty;
 }

@@ -24,8 +24,9 @@ I/O meters' are `IoStylesHostTests`.
   offers no such command.
 - **[S-1168]** Its options are on the properties menu ([S-3719], user request 2026-10-19), no settings
   page: Appearance, then Drive (system drive / all drives / each drive Windows lists, a removed one
-  offered as "not connected", the one held with the dot). Its styles (`DiskStyle`): **Number** (the rate
-  alone, [S-11001]) and **Bars** (the rate over reads and writes as two rows, [S-6271]: one height, 148,
+  offered as "not connected", the one held with the dot). Its styles (`DiskStyle`): **Number** (the device
+  item, [S-17190]: the drive glyph, "Disk" over its reads and writes apart, "Read 13 MB/s · Write 3.1 MB/s", the rate at 28
+  at the end, no bar: a rate is no share; one item tall, 60, 288 wide at least) and **Bars** (the rate over reads and writes as two rows, [S-6271]: one height, 148,
   240..480 wide); the old Graph style is the drive activity metric's graph. No tier ladder is left.
 - **[S-15164]** Before a rate (the counters' first collection, a drive they do not list) the Bars style's two rows stand,
   Read and Write, each "--" without a bar (`DiskPart.WaitingItems`, the root's [S-15161]); it drew its glyph and "--"

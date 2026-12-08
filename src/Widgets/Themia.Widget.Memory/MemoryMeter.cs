@@ -30,8 +30,32 @@ internal sealed class MemoryMeter : MeterPart
     {
         MemoryStyle.Bar => MeterLook.Rows,
         MemoryStyle.Gauge => MeterLook.Gauge,
-        _ => MeterLook.Number,
+        _ => MeterLook.Item,
     };
+
+    private IFeedWatch<MemorySnapshot?>? _memory;
+
+    /// <summary>[S-17190] Memory in use is a share of the memory there is: the bar under its glyph.</summary>
+    public override bool Shares => true;
+
+    /// <summary>[S-17190] What is in use of what there is ("16.6 GB of 32 GB"), from the snapshot the reading comes from.</summary>
+    public override string Detail(MeterReading reading)
+        => _memory is { HasValue: true, Value: { } snapshot } && snapshot.Total > 0
+            ? MemoryStr.Styles_Memory_UsedOf.Format(("used", Formatting.Bytes(MemoryFigures.Used(snapshot))), ("total", Formatting.Bytes(snapshot.Total)))
+            : string.Empty;
+
+    public override void Watch(ISystemFeeds hub, IMeterHost host)
+    {
+        ArgumentNullException.ThrowIfNull(hub);
+        _memory?.Dispose();
+        _memory = hub.Watch(Sources.Memory, _ => { });
+    }
+
+    public override void Unwatch()
+    {
+        _memory?.Dispose();
+        _memory = null;
+    }
 
     /// <summary>[S-6316] One bar, used against free, from the snapshot the reading itself comes from.</summary>
     public override MeterItemsWatch? WatchItems(ISystemFeeds hub, Action<IReadOnlyList<MeterItem>> onItems)

@@ -362,7 +362,7 @@ public sealed class SystemDataHubTests
         var interests = SystemInterests.From(state, Root);
 
         Assert.Equal(
-            [SystemSource.Cpu, SystemSource.Memory, SystemSource.Processes, SystemSource.Ping],
+            [SystemSource.Cpu, SystemSource.Memory, SystemSource.Processor, SystemSource.Processes, SystemSource.Ping],
             interests.Feeds.Select(k => k.Source));
         Assert.Equal("example.com", interests.Feeds[^1].Target);
 

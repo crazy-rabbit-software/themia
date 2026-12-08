@@ -10,9 +10,12 @@ Owning files: everything in this folder: `NetworkModule.cs` (descriptor, sizing,
 context), `NetworkConfig.cs` (what it asks the hub, `IReadsSystem`), `NetworkMeter.cs` (its half of
 the shared `MeterView`), `Localization/Locales/` (its own `NetworkStr`). Tests: `Tests/NetworkTests.cs`.
 
-- **[S-1191]** Download and upload on one line ("↓ 3.4 MB/s   ↑ 286 KB/s"), both at 28, each led by its
-  arrow ([S-6264], [S-11001]): one height (84), 344..480 wide (the line's own width at 100 %). It has no style: the old Graph style is the download metric's graph, and the old
-  Numbers style is this reading. Nothing appears with size; no tier ladder is left.
+- **[S-1191]** Download over upload, two items of one list (the device item, [S-17190]; no face of their own): each led by
+  its arrow, its name ("Download", "Upload") over what it has moved since Themia started ("6.9 GB received", "638 MB sent";
+  the chosen adapter's where there is one, `NetworkAdapterRules.Narrow`), its rate at 28 at the end, no bar; the two ends
+  one width. Two items tall (120), 288 wide at least, a new one 300 (`MeterSizing.Item`, two items). It has no style: the
+  old Graph style is the download metric's graph. Was (until 2026-12-08): both readings on one line at 28, 344..480 wide
+  ([S-6264]). Tests `NetworkTests.S1191_`.
 - **[S-6270]** *(Retired: Network has no styles; its reading is both numbers, its history an atom of its own.)*
 - Its options are on the properties menu ([S-3719]): its Adapter, the network kinds' shared line ([S-14960]..[S-14964],
   Network facts' SPEC: Automatic, every counted adapter together; or one adapter's own download and upload), then Appearance.

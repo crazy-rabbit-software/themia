@@ -30,8 +30,9 @@ engines share: the adapter's series, its name and whether it is there, the absen
   "This adapter is not connected") is the tile's tooltip. No panels, no stacking. Render `--state unavailable`.
 - **[S-436]** Read on the hub's one cadence, every second ([S-2503]). Choosing another adapter
   watches that adapter's own series, so its history is its own.
-- **[S-6320]** GPU styles, `GpuConfig.Style` (`GpuStyle`): **Number** (the reading alone, [S-11001]:
-  one height, 84, 120..320 wide) and **Gauge** ([S-6321], [S-11003]). The old Graph and Engines styles
+- **[S-6320]** GPU styles, `GpuConfig.Style` (`GpuStyle`): **Number** (the device item, [S-17190]: the card glyph, "GPU"
+  over the adapter's name as the GPU feed lists it, the load at 28 and its bar under the glyph; one item tall, 60, 237 wide
+  at least) and **Gauge** ([S-6321], [S-11003]). The old Graph and Engines styles
   are the GPU history and GPU engines atoms.
 - **[S-6321]** The GPU is a meter as the CPU and memory are (`MeterView` with `GpuMeter`, user decision
   of the family's G1, 2026-10-29): its styles are the meters' looks ([S-6300]): the number and the

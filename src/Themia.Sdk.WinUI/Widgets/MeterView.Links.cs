@@ -98,7 +98,11 @@ public sealed partial class MeterView
             }
 
             _standsAt = moment;
-            ShowReading(_reading, value, true, null, ColourRole.TextPrimary, LinkInstants.Caption(moment.At, DateTimeOffset.Now));
+            var caption = LinkInstants.Caption(moment.At, DateTimeOffset.Now);
+            if (!_shown.Moment(value, caption))
+            {
+                ShowReading(_reading, value, true, null, ColourRole.TextPrimary, caption);
+            }
         }
         else if (_standsAt is not null)
         {

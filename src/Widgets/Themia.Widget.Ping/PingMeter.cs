@@ -1,3 +1,4 @@
+using Themia.App.Services;
 using Themia.Core.Links;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -16,5 +17,16 @@ internal sealed class PingMeter : PingPart
     public override MeterLook Look(WidgetConfig config) => Look((config as PingConfig)?.Style ?? PingStyle.Number);
 
     /// <summary>[S-6273] The drawing a style is.</summary>
-    internal static MeterLook Look(PingStyle style) => style == PingStyle.Signal ? MeterLook.Signal : MeterLook.Number;
+    internal static MeterLook Look(PingStyle style) => style == PingStyle.Signal ? MeterLook.Signal : MeterLook.Item;
+
+    private string _host = string.Empty;
+
+    /// <summary>[S-17190] The host it asks ("1.1.1.1"); a probe not answered says why instead.</summary>
+    public override string Detail(MeterReading reading) => _host;
+
+    public override void ApplyConfig(WidgetConfig config, IMeterHost host)
+    {
+        base.ApplyConfig(config, host);
+        _host = config is IPingHost ping ? PingHosts.Effective(ping) : string.Empty;
+    }
 }

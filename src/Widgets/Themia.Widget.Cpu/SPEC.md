@@ -13,9 +13,11 @@ of the shared `MeterView`: the pressure, the drawing per style), `Localization/L
 `CpuStr`, its style names included). Tests: `Tests/CpuTests.cs` (run by `tests/Themia.Modules.Tests`);
 what the hub reads is the module host's `MeterHostTests` (`S6310_`).
 
-- **[S-1140]** CPU: percent of all cores (`GetSystemTimes` delta, shared per tick [S-643]), the reading
-  alone ([S-11001]): the header ("CPU") and the number at 28 with its unit, one height (84), 120..320
-  wide, a new one 160 (`MeterSizing.Reading`). Nothing appears with size; no tier ladder is left.
+- **[S-1140]** CPU: percent of all cores (`GetSystemTimes` delta, shared per tick [S-643]); its Number style is the
+  device item ([S-17190], owner 2026-12-08, pick "A: device item"): the processor glyph, "CPU" over its speed now and its
+  temperature where Windows reports one ("3.41 GHz · 52 °C", `CpuMeter.Detail` over the hub's processor figures, which
+  this style alone asks for), the load at 28 at the end and its bar under the glyph; one item tall (60), 237 wide at least,
+  a new one 300 (`MeterSizing.Item`). Tests `CpuTests.S1140_`.
 - **[S-6311]** CPU styles, `CpuConfig.Style` (`CpuStyle`): **Number** (the reading alone) and **Gauge**
   ([S-6302], [S-11003]: the dial as large as the box takes, 136..320 wide). The old Graph, All cores,
   Core grid and Core graphs styles are the CPU history and CPU cores atoms.

@@ -16,7 +16,7 @@ public sealed class SystemAtomsTests
     private static readonly ReadoutText Rate = ReadoutRules.Split("1023 KB/s");
 
     public static TheoryData<MeterLook> ReadingLooks() =>
-        [MeterLook.Number, MeterLook.Numbers, MeterLook.Gauge, MeterLook.Ring, MeterLook.Rows, MeterLook.Battery, MeterLook.Signal];
+        [MeterLook.Gauge, MeterLook.Ring, MeterLook.Rows, MeterLook.Battery, MeterLook.Signal];
 
     [Theory]
     [MemberData(nameof(ReadingLooks))]
@@ -26,39 +26,39 @@ public sealed class SystemAtomsTests
         {
             var sizing = MeterSizing.Reading(look, worst, rows: 2);
             Assert.Empty(sizing.Problems());
-            // [S-12833] The Number look's least is its figures alone at 9 in the inset.
-            Assert.True(look == MeterLook.Number ? sizing.Min.Width == Math.Min(MeterSizing.ReadingMinWidth, Math.Ceiling(MeterSizing.Face(worst).LeastBox().Width + 24)) : sizing.Min.Width >= MeterSizing.ReadingMinWidth);
-            // [S-12833] The reading alone holds at its natural width and draws scaled down under it.
-            var held = look == MeterLook.Number ? sizing.Natural.Width : sizing.Min.Width;
-            Assert.True(held >= MeterSizing.ReadingWidth(MeterSizing.Identified(look, worst)) + 24, $"{look}: the reading is cut at its least");
+            Assert.True(sizing.Min.Width >= MeterSizing.ReadingMinWidth);
+            Assert.True(sizing.Min.Width >= MeterSizing.ReadingWidth(MeterSizing.Identified(look, worst)) + 24, $"{look}: the reading is cut at its least");
             Assert.True(sizing.Max.Width <= 480);
         }
     }
 
     [Fact]
-    public void S11001_the_number_is_the_header_the_reading_at_28_and_the_inset_and_two_stand_8_apart()
+    public void S17190_a_reading_is_the_device_item_one_item_tall_its_width_relaxed_from_its_least()
     {
-        var one = MeterSizing.Reading(MeterLook.Number, Percent);
+        // Owner, 2026-12-08, his pick "A: device item": "Same anatomy as the device widgets: icon, name + detail line, big value
+        // right, bar under icon where there is a share. Fixed sizes, no giant icons."
+        var one = MeterSizing.Reading(MeterLook.Item, Percent);
+        Assert.Equal((60.0, 60.0, 60.0), (one.Min.Height, one.Natural.Height, one.Max.Height));
+        Assert.True(one.KeepsHeight);
+        Assert.Null(one.Shape);
+        Assert.Equal(300, one.Natural.Width);
+        Assert.InRange(one.Min.Width, 220, 260);
+        Assert.True(one.Min.Width >= 12 + 36 + 8 + 12 + MeterSizing.ReadingWidth(Percent) + 12, "the glyph, the start of the texts and the reading fit");
 
-        // [S-12833] [S-15752] The reading alone is 60 tall at its natural size and scales down as one, its glyph, figures and
-        // unit together, to its unit at 9 in the inset; nothing gives way.
-        var face = MeterSizing.Face(Percent).LeastBox();
-        Assert.Equal((Math.Max(WidgetSizing.LeastScaled, Math.Ceiling(face.Height + 24)), 60), (one.Min.Height, one.Max.Height));
-        Assert.InRange(one.Min.Height, 33, 45);
-        Assert.Equal(MeterSizing.Face(Percent).Sizes.Min(), MeterSizing.Face(Percent).Main);
-        var least = Math.Max(120, Math.Ceiling((MeterSizing.ReadingWidth(Percent with { Lead = true }) + 24) / 4) * 4);
-        Assert.Equal((Math.Min(least, Math.Ceiling(face.Width + 24)), 160, 480), (one.Min.Width, one.Natural.Width, one.Max.Width));
+        // The network's download and upload: two such items, one list, as tall as they are together.
+        var two = MeterSizing.Item(Rate, items: 2);
+        Assert.Equal((120.0, 120.0), (two.Min.Height, two.Max.Height));
+        Assert.True(two.Min.Width >= MeterSizing.Item(Percent).Min.Width);
 
         // [S-15748] The rows right under the reading's line (its first ink on the content's top), at their one size, to their foot.
         Assert.Equal(12 + 36 - LineInk.Of(FamilyType.Big28).Over + 60, MeterSizing.Reading(MeterLook.Rows, Percent, rows: 2).Natural.Height, 6);
     }
 
     [Theory]
-    [InlineData(MeterLook.Number, true)]
+    [InlineData(MeterLook.Item, true)]
     [InlineData(MeterLook.Gauge, true)]
     [InlineData(MeterLook.Rows, true)]
     [InlineData(MeterLook.Signal, true)]
-    [InlineData(MeterLook.Numbers, true)]
     [InlineData(MeterLook.Battery, false)]
     [InlineData(MeterLook.Ring, false)]
     public void S12801_a_reading_leads_with_its_kinds_glyph_unless_its_look_draws_the_charge(MeterLook look, bool leads)
@@ -70,25 +70,7 @@ public sealed class SystemAtomsTests
 
         // The sizing counts the glyph where it is drawn: never narrower than the reading with it.
         var sizing = MeterSizing.Reading(look, Percent, rows: 2);
-        var held = look == MeterLook.Number ? sizing.Natural.Width : sizing.Min.Width; // [S-12833] the reading alone scales down
-        Assert.True(held >= MeterSizing.ReadingWidth(MeterSizing.Identified(look, Percent)) + 24, $"{look}: the glyph and the reading fit");
-    }
-
-    [Fact]
-    public void S6264_both_directions_stand_on_one_line_as_tall_as_one_reading_and_never_cut()
-    {
-        var both = MeterSizing.Reading(MeterLook.Numbers, Rate);
-        var one = MeterSizing.Reading(MeterLook.Number, Rate);
-        Assert.True(both.FixedHeight);
-        Assert.Equal(one.Natural.Height, both.Natural.Height);
-
-        // Two arrow-led readings and the gap between them fit inside the card's inset at its least.
-        var line = (2 * MeterSizing.ReadingWidth(Rate with { Lead = true })) + MeterSizing.NumbersGap;
-        Assert.Equal(line, MeterSizing.NumbersWidth(Rate));
-        Assert.True(both.Min.Width >= line + 24);
-        Assert.True(both.Min.Width < line + 24 + 4, "the least is the line itself, up to the next 4");
-        Assert.Equal(both.Min.Width, both.Natural.Width);
-        Assert.Equal(MeterSizing.NumbersMaxWidth, both.Max.Width);
+        Assert.True(sizing.Min.Width >= MeterSizing.ReadingWidth(MeterSizing.Identified(look, Percent)) + 24, $"{look}: the glyph and the reading fit");
     }
 
     [Fact]

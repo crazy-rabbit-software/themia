@@ -9,12 +9,13 @@ memory in use metric's graph (`memoryInUse`, [S-14713]), its details `memoryFact
 
 Owning files: everything in this folder: `MemoryModule.cs` (descriptor, sizing, view factory, JSON
 context), `MemoryConfig.cs` (its styles and what it asks the hub, `IReadsSystem`), `MemoryMeter.cs`
-(its half of the shared `MeterView`: the pressure, the drawing per style, the used and free bar),
+(its half of the shared `MeterView`: the pressure, the drawing per style, the item's detail, the used and free bar),
 `Localization/Locales/` (its own `MemoryStr`). Tests: `Tests/MemoryTests.cs`.
 
-- **[S-1130]** Memory: percent used, from `GlobalMemoryStatusEx` (total less available), the reading
-  alone ([S-11001]): the header and the number at 28, one height (84), 120..320 wide, a new one 160.
-  Nothing appears with size; no tier ladder is left.
+- **[S-1130]** Memory: percent used, from `GlobalMemoryStatusEx` (total less available); its Number style is the device
+  item ([S-17190]; owner 2026-12-08, his sample "Memory / 16.6 of 32 GB"): the chip glyph, "Memory" over what is in use of
+  what there is ("17 GB of 32 GB", from the snapshot the reading comes from), the share at 28 at the end and its bar under
+  the glyph; one item tall (60), 237 wide at least, a new one 300 (`MeterSizing.Item`). Tests `MemoryTests.S1130_`.
 - **[S-6315]** Memory styles, `MemoryConfig.Style` (`MemoryStyle`): **Number** (the reading alone),
   **Bar** ([S-6316]) and **Gauge** ([S-6302], [S-11003]). The old Graph style is the memory in use metric's graph.
 - **[S-6316]** **Bar**: the reading over one row ([S-6304]), the used share filled against the free:

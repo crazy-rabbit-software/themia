@@ -158,6 +158,14 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   untouched." A device item's bar is that short bar under its icon, the two centred down the item; the bar no longer
   stands at the item's right side (from 2026-11-23, "it should be all the way on the right side as a vertical bar and not
   horizontal anymore", replaced).
+- **Single readings: the device item.** 2026-12-08: asked "Single readings (Memory, Ping, Disk, Stock, Exchange rate, Air
+  quality, Weather now, Moon, Recycle Bin): which one look should all of them share?", the owner chose "A: device item":
+  "Same anatomy as the device widgets: icon, name + detail line, big value right, bar under icon where there is a share.
+  Fixed sizes, no giant icons." His sample: "Memory / 16.6 of 32 GB". A single reading's default style is that item: its
+  kind's glyph, the kind's own name as the title over one detail line, the value at 28 at the end, the bar under the
+  glyph for a share (CPU, GPU, Memory); the network's download and upload are two such items. The title naming its own
+  kind is not read against "no context in a widget" ([S-12801]), and its fixed size (one item tall, no reading scaled up
+  to fill the card) is not read against WR-7 or WR-14.
 - **Now playing's transport stands right-aligned.** 2026-11-23: "for the now playing widget move the action buttons on
   the right side of the text and right align them". The previous, play/pause and next buttons stand at the right inset,
   beside the texts or alone; the room at their left when they stand alone is not a WR-3 failure.
