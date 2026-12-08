@@ -48,7 +48,8 @@ public sealed class WidgetGalleryPlacementTests
         var own = sections.Where(s => s.Section.Kind == AddSectionKind.Widgets).SelectMany(s => s.Section.Tiles.OfType<AddWidgetTile>().Select(t => (s.Subject, t.Kind))).ToList();
         var families = sections.Where(s => s.Section.Kind == AddSectionKind.Family).ToList();
         var parts = families.Where(s => !WidgetGallery.InQuickSettings.Contains(s.Section.Family!.Id)).SelectMany(s => s.Section.Tiles.OfType<AddWidgetTile>().Select(t => t.Kind)).ToHashSet();
-        var power = families.Where(s => WidgetGallery.InQuickSettings.Contains(s.Section.Family!.Id)).SelectMany(s => s.Section.Tiles.OfType<AddWidgetTile>().Select(t => (Subject: AddFolderId.QuickSettings, t.Kind))).Distinct().ToList();
+        // [S-17401] The power button's presets: one kind, a tile each.
+        var power = families.Where(s => WidgetGallery.InQuickSettings.Contains(s.Section.Family!.Id)).SelectMany(s => s.Section.Tiles.OfType<AddWidgetTile>()).DistinctBy(t => t.Key).Select(t => (Subject: AddFolderId.QuickSettings, t.Kind)).ToList();
         var kinds = categories.SelectMany(c => c.Pieces.Where(p => p.Kind is not null && !p.Least && p.Style is null).Select(p => (Subject: c.Id, Kind: p.Kind!.Value))).ToList();
         Assert.Equal(own.Concat(power).OrderBy(o => o.Kind.Value, StringComparer.Ordinal), kinds.OrderBy(k => k.Kind.Value, StringComparer.Ordinal));
         Assert.NotEmpty(parts);
@@ -330,7 +331,7 @@ public sealed class WidgetGalleryPlacementTests
 
         // The power buttons last, lock first and the screen off last, each at its two sizes.
         var power = sections[^1].Pieces;
-        var order = power.Where(p => !p.Least).Select(p => p.Kind!.Value.Value).ToList();
+        var order = power.Where(p => !p.Least).Select(p => p.Preset!).ToList();
         Assert.Equal(WidgetGallery.PowerOrder.Where(order.Contains), order);
         Assert.Equal("lock", order[0]);
         Assert.Equal([false, true], power.Take(2).Select(p => p.Least));

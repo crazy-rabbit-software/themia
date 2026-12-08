@@ -9,7 +9,7 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// The power widgets' decisions: which kind runs which action, which actions arm, the arm state
+/// The power button's decisions: which action its config holds, which actions arm, the arm state
 /// machine, what each action calls, how failures read, and the face ladder. [S-1240..S-1251],
 /// [S-1910..S-1916]
 /// <para>
@@ -21,8 +21,7 @@ public class PowerActionTests
 {
     private static readonly DateTimeOffset T0 = new(2026, 10, 4, 12, 0, 0, TimeSpan.Zero);
 
-    private static readonly WidgetId[] PowerKinds =
-        [new WidgetId("shutdown"), new WidgetId("restart"), new WidgetId("sleep"), new WidgetId("hibernate"), new WidgetId("lock"), new WidgetId("signOut"), new WidgetId("screenOff")];
+    private static readonly WidgetId Power = new("power");
 
     /// <summary>A backend that records what it was asked to run and answers what the test says.</summary>
     private sealed class FakeBackend(bool canHibernate = true) : IPowerBackend
@@ -51,40 +50,14 @@ public class PowerActionTests
     // ---- kinds -----------------------------------------------------------------------------
 
     [Fact]
-    public void S1910_every_power_kind_maps_to_its_own_action_and_back()
+    public void S17400_one_power_kind_holds_its_action_and_every_preset_is_one_action()
     {
-        var actions = PowerKinds.Select(k => PowerActionRules.ForKind(k)).ToList();
+        var config = Assert.IsType<PowerButtonConfig>(WidgetConfig.CreateDefault(Power));
+        Assert.Equal((PowerAction.Lock, PowerButtonStyle.Tile), (config.Action, config.Style));
 
-        Assert.All(actions, a => Assert.NotNull(a));
-        Assert.Equal(PowerKinds.Length, actions.Distinct().Count());
-        Assert.Equal(Enum.GetValues<PowerAction>().Order(), actions.Select(a => a!.Value).Order());
-        Assert.Equal(PowerActionRules.All, actions.Select(a => a!.Value));
-
-        foreach (var kind in PowerKinds)
-        {
-            Assert.Equal(kind, PowerActionRules.KindOf(PowerActionRules.ForKind(kind)!.Value));
-        }
-    }
-
-    [Fact]
-    public void S1910_no_other_kind_is_a_power_widget()
-    {
-        foreach (var kind in ModuleCatalog.Widgets.Select(w => w.Id).ToArray().Except(PowerKinds))
-        {
-            Assert.Null(PowerActionRules.ForKind(kind));
-        }
-    }
-
-    [Fact]
-    public void S1910_each_kind_has_a_config_of_its_own_that_names_its_action()
-    {
-        foreach (var kind in PowerKinds)
-        {
-            var config = Assert.IsAssignableFrom<PowerButtonConfig>(WidgetConfig.CreateDefault(kind));
-            Assert.Equal(kind, config.Kind);
-            Assert.Equal(PowerActionRules.ForKind(kind), config.Action);
-            Assert.Equal(config.GetType(), config.Clone().GetType());
-        }
+        var presets = ModuleCatalog.Of(Power).Presets;
+        Assert.Equal(PowerActionRules.All, presets.Select(p => ((PowerButtonConfig)new WidgetPick(Power, p.Key).CreateConfig()).Action));
+        Assert.Single(ModuleCatalog.Widgets, w => w.ConfigType == typeof(PowerButtonConfig));
     }
 
     [Fact]
@@ -98,14 +71,14 @@ public class PowerActionTests
         {
             var state = AppState.CreateDefault();
             var widget = state.ActiveView().Widgets[0];
-            widget.Config = new SignOutConfig();
+            widget.Config = new PowerButtonConfig { Action = PowerAction.SignOut };
 
             var store = new AppStateStore(path);
             store.SaveSoon(StateSnapshot.Take(state));
             await store.FlushAsync();
 
             var loaded = new AppStateStore(path).Load();
-            var config = Assert.IsType<SignOutConfig>(loaded.State.ActiveView().Widgets[0].Config);
+            var config = Assert.IsType<PowerButtonConfig>(loaded.State.ActiveView().Widgets[0].Config);
             Assert.Equal(PowerAction.SignOut, config.Action);
         }
         finally
@@ -117,9 +90,9 @@ public class PowerActionTests
     [Fact]
     public void S1910_power_widgets_need_no_setting_up()
     {
-        foreach (var kind in PowerKinds)
+        foreach (var preset in ModuleCatalog.Of(Power).Presets)
         {
-            Assert.False(WidgetSetup.Needed(WidgetConfig.CreateDefault(kind), FeatureSet.None), kind.ToString());
+            Assert.False(WidgetSetup.Needed(new WidgetPick(Power, preset.Key).CreateConfig(), FeatureSet.None), preset.Key);
         }
     }
 
@@ -354,7 +327,7 @@ public class PowerActionTests
         // icon and the text. the power buttons should have the same base component as the toggle buttons"; and "from the
         // toggles and the buttons remove the on/off text in general".
         Assert.True(ModuleCatalog.TryGet(new WidgetId("quickToggle"), out var toggle));
-        Assert.True(ModuleCatalog.TryGet(new WidgetId("shutdown"), out var shutdown));
+        Assert.True(ModuleCatalog.TryGet(Power, out var shutdown));
         Assert.Equal(toggle.Natural, shutdown.Natural);
         Assert.Equal(new SizeDip(100, 100), toggle.Natural);
     }

@@ -555,7 +555,7 @@ internal static class WidgetGalleryRender
                 var (pw, ph) = (surface.Metrics.Width / cols, surface.Metrics.Height / rows);
                 Expect(square.Count > 0 && square.TrueForAll(w => Math.Abs((w.Rect.W * surface.Metrics.Width) - (w.Rect.H * surface.Metrics.Height)) <= Math.Max(pw, ph) + 1e-6),
                     $"{at}: [S-16724] {square.Count} tiles and power buttons square to a cell");
-                Expect(sections.Count >= 2 && sections[^1].Pieces.All(p => WidgetGallery.PowerOrder.Contains(p.Kind!.Value.Value)) && sections.SkipLast(1).All(s => s.Pieces.All(p => !WidgetGallery.PowerOrder.Contains(p.Kind!.Value.Value))),
+                Expect(sections.Count >= 2 && sections[^1].Pieces.All(p => WidgetGallery.PowerOrder.Contains(p.Preset ?? p.Kind!.Value.Value)) && sections.SkipLast(1).All(s => s.Pieces.All(p => !WidgetGallery.PowerOrder.Contains(p.Preset ?? p.Kind!.Value.Value))),
                     $"{at}: [S-16725] {sections.Count} sections ({string.Join(", ", sections.Select(s => s.Heading.Text()))}): the power buttons apart, last");
             }
 

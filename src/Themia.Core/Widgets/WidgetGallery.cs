@@ -217,7 +217,7 @@ public static class WidgetGallery
     /// </summary>
     public static readonly bool ShowsGroups = false;
 
-    /// <summary>[S-16726] The power actions' order in Quick settings: lock first, the screen off last.</summary>
+    /// <summary>[S-16726] [S-17401] The power button's presets' order in Quick settings: lock first, the screen off last.</summary>
     public static readonly IReadOnlyList<string> PowerOrder = ["lock", "signOut", "sleep", "hibernate", "restart", "shutdown", "screenOff"];
 
     /// <summary>
@@ -238,7 +238,7 @@ public static class WidgetGallery
             .Where(s => s.Kind == AddSectionKind.Family && s.Family is { } f && InQuickSettings.Contains(f.Id))
             .SelectMany(s => s.Tiles.OfType<AddWidgetTile>())
             .DistinctBy(t => t.Key)
-            .OrderBy(t => PowerRank(t.Kind.Value))
+            .OrderBy(t => PowerRank(t.Preset ?? t.Kind.Value))
             .ToList();
         foreach (var item in page.Rail)
         {
@@ -274,7 +274,7 @@ public static class WidgetGallery
         return categories;
     }
 
-    /// <summary>[S-16726] Where a power action stands in <see cref="PowerOrder"/>; any other after them.</summary>
+    /// <summary>[S-16726] Where a power button's preset stands in <see cref="PowerOrder"/>; any other after them.</summary>
     private static int PowerRank(string id)
     {
         for (var i = 0; i < PowerOrder.Count; i++)
