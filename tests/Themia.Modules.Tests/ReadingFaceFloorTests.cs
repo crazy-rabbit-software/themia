@@ -49,7 +49,6 @@ public sealed class ReadingFaceFloorTests
         { "weatherNow", "standard", 32, 57 },
         { "weatherNow", "largeIcon", 40, 57 },
         { "weatherNow", "minimal", 32, 45 },
-        { "airQuality", "number", 32, 57 },
         { "airQuality", "gauge", 60, 91 },
         { "screenTime", "default", 32, 57 },
         { "moon", "disc", 36, 57 },

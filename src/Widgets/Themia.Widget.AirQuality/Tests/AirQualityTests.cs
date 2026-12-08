@@ -2,6 +2,7 @@ using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Items;
 using Xunit;
 using static Themia.Core.Tests.OnlineReplies;
 
@@ -105,14 +106,32 @@ public sealed class AirQualityTests
     }
 
     [Fact]
-    public void S11131_the_number_is_the_28_readout_and_its_band_at_one_height_160_to_320_wide()
+    public void S11131_the_number_is_one_item_tall_with_its_bar_from_its_least_width_to_a_relaxed_most()
     {
         var sizing = AirLayout.Sizing(new AirQualityConfig());
 
-        Assert.Equal(12 + 36 + 16 + 12, sizing.Natural.Height);
+        Assert.Equal(ItemLayout.Face(AirLayout.Shape, 0, 0).Natural.Height, sizing.Natural.Height);
+        Assert.True(AirLayout.Shape.Under, "the bar under the row");
         Assert.True(sizing.FixedHeight);
-        Assert.Equal((160.0, 200.0, 320.0), (sizing.Min.Width, sizing.Natural.Width, sizing.Max.Width));
-        Assert.True(ReadoutRules.Width(FamilyType.Big28, AirLayout.Worst) <= 160 - 24);
+        Assert.True(sizing.Min.Width >= ItemLayout.LeastWidth && sizing.Max.Width > sizing.Natural.Width);
+        Assert.Empty(sizing.Problems());
+        Assert.Null(AirLayout.Face(new AirQualityConfig()));
+    }
+
+    [Fact]
+    public void S11130_the_number_is_an_item_its_band_its_index_with_its_scale_and_its_share_as_the_bar_in_the_bands_role()
+    {
+        var fair = AirLayout.Item(AirQualityScale.European, 25);
+        Assert.Equal("Air quality", fair.Title);
+        Assert.Equal("Fair", fair.Subtitle);
+        Assert.Equal(("25", " EAQI"), (fair.End!.Value, fair.End.Unit));
+        Assert.Equal(AirQualityRules.ScalePosition(AirQualityScale.European, 25), fair.Bar!.To, 6);
+        Assert.Equal(ColourRole.Accent, fair.Bar.Role);
+        Assert.Equal(ColourRole.Critical, AirLayout.Item(AirQualityScale.Us, 250).Bar!.Role);
+
+        // [S-12813] No index: "--", the empty track and why.
+        var nothing = AirLayout.Nothing("No network");
+        Assert.Equal(("--", 0.0, "No network"), (nothing.End!.Value, nothing.Bar!.To, nothing.Subtitle));
     }
 
     [Theory]
