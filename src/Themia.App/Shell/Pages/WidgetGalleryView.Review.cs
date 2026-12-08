@@ -239,7 +239,7 @@ internal sealed partial class WidgetGalleryView
         _cardLayer.Visibility = shown;
         _markPlates.Visibility = shown;
         _input.Visibility = shown;
-        _grid.Visibility = shown;
+        SyncGrid(on);
         if (on)
         {
             ShowScroll();
