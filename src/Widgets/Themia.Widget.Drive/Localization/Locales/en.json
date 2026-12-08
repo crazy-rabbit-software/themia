@@ -6,7 +6,8 @@
     "drives.networkDrive.desc",
     "drives.nothingPlugged",
     "drives.noShare",
-    "drives.first"
+    "drives.first",
+    "drives.shows"
   ],
   "drives.drive.desc": "One drive's space and file system, mapped drives too",
   "drives.drive.label": "Drive",
@@ -17,5 +18,6 @@
   "drives.networkDrive.desc": "One mapped network drive: its space, or why it cannot be reached",
   "drives.nothingPlugged": "Nothing plugged in",
   "drives.noShare": "No network drive",
-  "drives.first": "The first one there"
+  "drives.first": "The first one there",
+  "drives.shows": "Shows"
 }

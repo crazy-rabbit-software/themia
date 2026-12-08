@@ -19,11 +19,25 @@ public enum DriveStyle
     Ring = 1,
 }
 
+/// <summary>[S-17420] What a drive widget shows: any drive (the system drive by default), a USB stick, a network drive.</summary>
+[JsonConverter(typeof(StyleJsonConverter<DriveShows>))]
+public enum DriveShows
+{
+    /// <summary>[S-4670] Any drive: the one named, else the system drive.</summary>
+    Any = 0,
+
+    /// <summary>[S-16646] A USB stick or external disk: the one named, else the first plugged in.</summary>
+    UsbStick = 1,
+
+    /// <summary>[S-16646] A mapped network drive: the one named, else the first there.</summary>
+    NetworkDrive = 2,
+}
+
 /// <summary>
-/// [S-4670] [S-16646] One drive's widget, whatever its kind (a Drive, a USB stick, a network drive): which drive and its
-/// look. Each kind is its own config type (a config's type is how it knows its id); everything else is this one's.
+/// [S-4670] [S-16646] [S-17420] One drive's widget, whatever it shows (any drive, a USB stick, a network drive): what it
+/// shows, which drive and its look.
 /// </summary>
-public abstract class OneDriveConfig : WidgetConfig, IStyled, IDriveChoice, Themia.Sdk.Items.IItemParts
+public sealed class DriveConfig : WidgetConfig, IStyled, IDriveChoice, Themia.Sdk.Items.IItemParts
 {
     private static readonly StyleOption[] DriveStyles =
     [
@@ -42,6 +56,9 @@ public abstract class OneDriveConfig : WidgetConfig, IStyled, IDriveChoice, Them
         set => Style = (DriveStyle)value;
     }
 
+    /// <summary>[S-17420] What it shows (its preset): any drive, a USB stick, a network drive.</summary>
+    public DriveShows Shows { get; set; } = DriveShows.Any;
+
     /// <summary>The drive's root (<c>C:\</c>); empty for the kind's default (the system drive, the first stick or share there).</summary>
     public string Drive { get; set; } = string.Empty;
 
@@ -55,6 +72,12 @@ public abstract class OneDriveConfig : WidgetConfig, IStyled, IDriveChoice, Them
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>();
+        if (!Enum.IsDefined(Shows))
+        {
+            notes.Add($"{Kind} widget showed an unknown kind of drive; showing any drive");
+            Shows = DriveShows.Any;
+        }
+
         HiddenParts = Themia.Sdk.Items.ItemOrder.Repaired(HiddenParts, Kind.Value, notes);
         PartOrder = Themia.Sdk.Items.ItemOrder.Repaired(PartOrder, Kind.Value, notes);
         if (string.IsNullOrEmpty(Drive))
@@ -73,32 +96,12 @@ public abstract class OneDriveConfig : WidgetConfig, IStyled, IDriveChoice, Them
         return notes;
     }
 
-    /// <summary>A copy of the kind's own type with this one's settings.</summary>
-    protected T CopyTo<T>(T copy)
-        where T : OneDriveConfig
+    public override WidgetConfig Clone() => new DriveConfig
     {
-        copy.Drive = Drive;
-        copy.Style = Style;
-        copy.HiddenParts = [.. HiddenParts];
-        copy.PartOrder = [.. PartOrder];
-        return copy;
-    }
-}
-
-/// <summary>[S-4670] One drive (any: the system drive by default).</summary>
-public sealed class DriveConfig : OneDriveConfig
-{
-    public override WidgetConfig Clone() => CopyTo(new DriveConfig());
-}
-
-/// <summary>[S-16646] One USB stick or external disk (the first plugged in by default).</summary>
-public sealed class UsbStickConfig : OneDriveConfig
-{
-    public override WidgetConfig Clone() => CopyTo(new UsbStickConfig());
-}
-
-/// <summary>[S-16646] One mapped network drive (the first there by default).</summary>
-public sealed class NetworkDriveConfig : OneDriveConfig
-{
-    public override WidgetConfig Clone() => CopyTo(new NetworkDriveConfig());
+        Shows = Shows,
+        Drive = Drive,
+        Style = Style,
+        HiddenParts = [.. HiddenParts],
+        PartOrder = [.. PartOrder],
+    };
 }

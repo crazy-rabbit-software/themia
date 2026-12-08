@@ -12,65 +12,61 @@ using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Drives;
 
-[assembly: ThemiaWidgetFamily]
 [assembly: ThemiaWidget("drives", typeof(DrivesModule))]
-[assembly: ThemiaWidget("usbSticks", typeof(UsbSticksModule))]
-[assembly: ThemiaWidget("networkDrives", typeof(NetworkDrivesModule))]
 
 namespace Themia.Widget.Drives;
 
 /// <summary>
-/// [S-16650] A drive list, whatever its kind: every drive of its kind as a device item ([S-16630]), the drives shown and
-/// their order the user's, with the block gap between them where it is on. Each kind is its module over this one (owner,
-/// 2026-11-23: "they should still try to share the same structure in the backen"). SPEC.md beside this file.
+/// [S-16650] [S-17423] A drive list, whatever it shows (the PC's drives, the USB sticks, the network drives: its config's
+/// <see cref="DrivesConfig.Shows"/>): every drive of that kind as a device item ([S-16630]), the drives shown and their
+/// order the user's, with the block gap between them where it is on. Offered as a widget per choice. SPEC.md beside this file.
 /// </summary>
-public abstract class DriveListModule : IWidgetModule
+public sealed class DrivesModule : IWidgetModule
 {
-    protected DriveListModule(DriveListKind kind, Func<DriveListConfig> create)
-    {
-        Kind = kind;
-        Descriptor = new()
-        {
-            Id = new(kind.Id),
-            ConfigType = create().GetType(),
-            CreateDefault = create,
-            Json = DrivesJsonContext.Default,
-            Keywords = kind.Keywords,
-            Label = kind.Label,
-            Description = kind.Description,
-            Glyph = kind.Glyph,
-            Sizing = c => DeviceItems.Sizing((DriveListConfig)c),
-            Traits = WidgetTraits.HasItems,
-            Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
-            Add = new(AddFolderId.Devices, 2, kind.Rank),
-            Merges = kind.Merges,
-        };
-    }
-
-    /// <summary>The kind it is.</summary>
-    public DriveListKind Kind { get; }
-
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
-    public WidgetDescriptor Descriptor { get; }
-
-    /// <summary>[S-16655] Its options, all on its page ([S-3719]): the device list's (shown, order, gap, rows).</summary>
-    public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
+    public WidgetDescriptor Descriptor { get; } = new()
     {
+        Id = new("drives"),
+        ConfigType = typeof(DrivesConfig),
+        CreateDefault = () => new DrivesConfig(),
+        Json = DrivesJsonContext.Default,
+        Keywords = DriveListKinds.Drives.Keywords,
+        Label = DriveListKinds.Drives.Label,
+        Description = DriveListKinds.Drives.Description,
+        Glyph = DriveListKinds.Drives.Glyph,
+        Sizing = c => DeviceItems.Sizing((DrivesConfig)c),
+        Traits = WidgetTraits.HasItems,
+        Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
+        Add = new(AddFolderId.Devices, 2, DriveListKinds.Drives.Rank),
+        Presets = DriveListKinds.Presets,
+        Merges = DriveListKinds.Merges,
+    };
+
+    /// <summary>
+    /// [S-16655] [S-17423] Its options, all on its page ([S-3719]): what it lists (another choice starts with none hidden,
+    /// in letter order), then the device list's (shown, order, gap, rows).
+    /// </summary>
+    public void MenuLines(WidgetMenuLines menu, WidgetConfig config) => Lines(menu, (DrivesConfig)config, DriveList.Now());
+
+    /// <param name="drives">Every drive Windows has (the host's walk, <c>DriveList.Now()</c>).</param>
+    internal static void Lines(WidgetMenuLines menu, DrivesConfig list, IReadOnlyList<DriveEntry> drives)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(list);
         var locale = Strings.Current;
-        ItemMenuLines.List(menu, (DriveListConfig)config, DeviceItems.Parts, [.. DrivesRules.OfKind(DriveList.Now(), Kind).Select(d => new ItemChoice(d.Root, DriveRules.Title(locale, d), DriveRules.Glyph(d)))], name: ItemMenuLines.DevicePartName);
+        var kind = DriveListKinds.Of(list.Shows);
+        (DrivesShows, string)[] shows = [.. DriveListKinds.All.Select(k => (k.Shows, k.Label.Text()))];
+        menu.Lines.Add(menu.Choice(kind.Glyph, DrivesStr.Drives_Shows.Text(), shows, list.Shows, value =>
+        {
+            list.Shows = value;
+            list.Hidden = [];
+            list.Order = [];
+        }));
+        ItemMenuLines.List(menu, list, DeviceItems.Parts, [.. DrivesRules.OfKind(drives, kind).Select(d => new ItemChoice(d.Root, DriveRules.Title(locale, d), DriveRules.Glyph(d)))], name: ItemMenuLines.DevicePartName);
     }
 
-    public FrameworkElement CreateView(IWidgetHost host) => new DrivesView(host, Kind);
+    public FrameworkElement CreateView(IWidgetHost host) => new DrivesView(host);
 }
-
-/// <summary>[S-16650] The PC's drives: its disks and discs.</summary>
-public sealed class DrivesModule() : DriveListModule(DriveListKinds.Drives, () => new DrivesConfig());
-
-/// <summary>[S-16650] [S-16656] The USB sticks and external disks plugged in; a placed Removable drives widget becomes it.</summary>
-public sealed class UsbSticksModule() : DriveListModule(DriveListKinds.UsbSticks, () => new UsbSticksConfig());
-
-/// <summary>[S-16650] The mapped network drives.</summary>
-public sealed class NetworkDrivesModule() : DriveListModule(DriveListKinds.NetworkDrives, () => new NetworkDrivesConfig());
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>
 [JsonSourceGenerationOptions(
@@ -78,6 +74,4 @@ public sealed class NetworkDrivesModule() : DriveListModule(DriveListKinds.Netwo
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(DrivesConfig))]
-[JsonSerializable(typeof(UsbSticksConfig))]
-[JsonSerializable(typeof(NetworkDrivesConfig))]
 internal sealed partial class DrivesJsonContext : JsonSerializerContext;

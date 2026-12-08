@@ -1451,7 +1451,7 @@
         },
         {
           "id": "w66",
-          "kind": "UsbSticks",
+          "kind": "Drives",
           "x": 0.06,
           "y": 0.06,
           "w": 0.2,
@@ -1469,7 +1469,8 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "usbSticks",
+            "kind": "drives",
+            "shows": "usbSticks",
             "hidden": [],
             "order": [],
             "gap": 0,
@@ -1502,6 +1503,7 @@
           "config": {
             "kind": "drive",
             "style": "bar",
+            "shows": "any",
             "drive": "",
             "hiddenParts": [],
             "partOrder": []

@@ -10,7 +10,7 @@ using Xunit;
 namespace Themia.Widget.Drives.Tests;
 
 /// <summary>
-/// [S-16650]..[S-16656] The drive lists, one per kind (the PC's drives, the USB sticks, the network drives), each the device
+/// [S-16650]..[S-16656] The drive lists, one per choice (the PC's drives, the USB sticks, the network drives), each the device
 /// list's one shape: its drives filtered and in the user's order, the block gap in its sizing; a placed Removable drives
 /// widget becoming the USB sticks' list in place.
 /// </summary>
@@ -34,14 +34,14 @@ public sealed class DrivesTests
     public void S16650_each_list_shows_its_kind_by_letter_an_empty_reader_left_out()
     {
         Assert.Equal("C H", Roots(DrivesRules.Arrange(Walk, DriveListKinds.Drives, new DrivesConfig())));
-        Assert.Equal("E G", Roots(DrivesRules.Arrange(Walk, DriveListKinds.UsbSticks, new UsbSticksConfig())));
-        Assert.Equal("W Z", Roots(DrivesRules.Arrange(Walk, DriveListKinds.NetworkDrives, new NetworkDrivesConfig())));
+        Assert.Equal("E G", Roots(DrivesRules.Arrange(Walk, DriveListKinds.UsbSticks, new DrivesConfig { Shows = DrivesShows.UsbSticks })));
+        Assert.Equal("W Z", Roots(DrivesRules.Arrange(Walk, DriveListKinds.NetworkDrives, new DrivesConfig { Shows = DrivesShows.NetworkDrives })));
     }
 
     [Fact]
     public void S16651_S16652_drives_are_hidden_and_put_in_the_users_order()
     {
-        var config = new NetworkDrivesConfig { Order = ["Z:\\"] };
+        var config = new DrivesConfig { Shows = DrivesShows.NetworkDrives, Order = ["Z:\\"] };
         Assert.Equal("Z W", Roots(DrivesRules.Arrange(Walk, DriveListKinds.NetworkDrives, config)));
 
         config.Hidden = ["z:\\"];
@@ -51,25 +51,27 @@ public sealed class DrivesTests
     [Fact]
     public void S16654_its_sizing_is_its_rows_of_device_items_and_the_gap_between()
     {
-        foreach (var id in new[] { "drives", "usbSticks", "networkDrives" })
+        var kind = ModuleCatalog.Of(new WidgetId("drives"));
+        foreach (var shows in Enum.GetValues<DrivesShows>())
         {
-            var kind = ModuleCatalog.Of(new WidgetId(id));
-            Assert.Equal((300.0, 180.0), (kind.SizingOf().Natural.Width, kind.SizingOf().Natural.Height));
-            Assert.Equal(60, kind.SizingOf().Min.Height);
+            var sizing = kind.SizingOf(new DrivesConfig { Shows = shows });
+            Assert.Equal((300.0, 180.0), (sizing.Natural.Width, sizing.Natural.Height));
+            Assert.Equal(60, sizing.Min.Height);
         }
 
-        Assert.Equal(140, ModuleCatalog.Of(new WidgetId("usbSticks")).SizingOf(new UsbSticksConfig { Rows = 2, Gap = 2 }).Natural.Height);
+        Assert.Equal(140, kind.SizingOf(new DrivesConfig { Shows = DrivesShows.UsbSticks, Rows = 2, Gap = 2 }).Natural.Height);
     }
 
     [Fact]
     public void S16655_its_config_is_repaired_and_copied_whole_as_its_own_kind()
     {
-        var config = new UsbSticksConfig { Hidden = ["E:\\", "nonsense", "e:"], Order = ["Z:\\"], Rows = 40, Gap = 1 };
+        var config = new DrivesConfig { Shows = DrivesShows.UsbSticks, Hidden = ["E:\\", "nonsense", "e:"], Order = ["Z:\\"], Rows = 40, Gap = 1 };
         Assert.Equal(3, config.Repair().Count);
         Assert.Equal(["E:\\"], config.Hidden);
         Assert.Equal(20, config.Rows);
 
-        var copy = Assert.IsType<UsbSticksConfig>(config.Clone());
+        var copy = Assert.IsType<DrivesConfig>(config.Clone());
+        Assert.Equal(DrivesShows.UsbSticks, copy.Shows);
         Assert.Equal(config.Hidden, copy.Hidden);
         Assert.Equal(config.Order, copy.Order);
         Assert.Equal((config.Gap, config.Rows), (copy.Gap, copy.Rows));
@@ -79,16 +81,16 @@ public sealed class DrivesTests
     [Fact]
     public void S16656_a_placed_removable_drives_widget_becomes_the_usb_sticks_list_in_place()
     {
-        var config = Assert.IsType<UsbSticksConfig>(ConfigJson.Read("RemovableDrives", """{ "kind": "removableDrives", "rows": 5 }"""));
+        var config = Assert.IsType<DrivesConfig>(ConfigJson.Read("RemovableDrives", """{ "kind": "removableDrives", "rows": 5 }"""));
 
-        Assert.Equal((5, 0), (config.Rows, config.Gap));
+        Assert.Equal((DrivesShows.UsbSticks, 5, 0), (config.Shows, config.Rows, config.Gap));
         Assert.Equal("E G", Roots(DrivesRules.Arrange(Walk, DriveListKinds.UsbSticks, config)));
     }
 
     [Fact]
     public void S16650_a_shown_drive_is_a_device_item()
     {
-        var items = DrivesRules.Arrange(Walk, DriveListKinds.NetworkDrives, new NetworkDrivesConfig()).Select(d => DeviceItems.Drive(Locale.En, d)).ToList();
+        var items = DrivesRules.Arrange(Walk, DriveListKinds.NetworkDrives, new DrivesConfig { Shows = DrivesShows.NetworkDrives }).Select(d => DeviceItems.Drive(Locale.En, d)).ToList();
         Assert.Equal(["projects (\\\\server) (W:)", "media (\\\\nas) (Z:)"], items.Select(i => i.Title));
         Assert.True(items[^1].Absent);
     }

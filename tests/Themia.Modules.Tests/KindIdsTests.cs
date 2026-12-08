@@ -20,7 +20,7 @@ public sealed class KindIdsTests
         "clock", "contact", "contacts", "countdown", "cpu", "cpuBaseSpeed", "cpuCoreCount", "cpuCores",
         "cpuHandles", "cpuLoad", "cpuLogical", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "cpuUptime",
         "date", "dawn", "daylight", "desktopItem", "deviceBatteries", "disk", "divider", "drive",
-        "driveActivity", "driveCapacity", "drives", "networkDrive", "networkDrives", "usbStick", "usbSticks", "bluetoothDevice", "driveFileSystem", "driveFree", "driveType", "driveUsed", "dusk", "email",
+        "driveActivity", "driveCapacity", "drives", "bluetoothDevice", "driveFileSystem", "driveFree", "driveType", "driveUsed", "dusk", "email",
         "exchangeHistory", "exchangeRate", "fence", "focusSession", "folder", "gallery",
         "gpu", "gpuClock", "gpuDedicatedMemory", "gpuEngines", "gpuFan", "gpuLoad", "gpuMemoryClock",
         "gpuSharedMemory", "gpuTemperature", "habitTracker", "header", "icon", "memory",

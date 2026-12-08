@@ -29,16 +29,17 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
     private readonly ItemList _list;
     private IDisposable? _watch;
     private IWidgetSurface? _surface;
-    private DriveListConfig _config = new DrivesConfig();
-    private readonly DriveListKind _kind;
+    private DrivesConfig _config = new();
+
+    /// <summary>[S-17423] What the config lists: its kinds of drive, why none, its glyph.</summary>
+    private DriveListKind Kind => DriveListKinds.Of(_config.Shows);
 
     /// <summary>[S-11850] A sample's or a render's drives in place of the walk, or null.</summary>
     private IReadOnlyList<DriveEntry>? _held;
 
-    public DrivesView(IWidgetHost host, DriveListKind kind)
+    public DrivesView(IWidgetHost host)
     {
         _host = host;
-        _kind = kind;
         _list = new ItemList(host)
         {
             Opened = Open,
@@ -68,7 +69,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
     {
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
-        _config = config as DriveListConfig ?? new DrivesConfig();
+        _config = config as DrivesConfig ?? new DrivesConfig();
         _watch?.Dispose();
         _watch = _host.Drives.Watch(ticker, Show);
         _links.Join(_surface?.Links);
@@ -77,7 +78,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
 
     public void ApplyConfig(WidgetConfig config)
     {
-        _config = config as DriveListConfig ?? new DrivesConfig();
+        _config = config as DrivesConfig ?? new DrivesConfig();
         Show();
     }
 
@@ -104,7 +105,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         }
 
         var locale = Strings.Current;
-        var drives = DrivesRules.Arrange(_held ?? _host.Drives.Drives, _kind, _config);
+        var drives = DrivesRules.Arrange(_held ?? _host.Drives.Drives, Kind, _config);
         IReadOnlyList<Item> items = drives.Count > 0 ? [.. drives.Select(d => DeviceItems.Drive(locale, d))] : [Nothing(locale)];
         _list.PartTitle = ItemMenuLines.DevicePartName;
         _list.Show(items, _config, DeviceItems.Parts, DeviceItems.Shape(_config.HiddenParts), stock: _held is not null || _host.IsPreview);
@@ -116,8 +117,8 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
     /// </summary>
     private Item Nothing(Locale locale)
     {
-        var why = _kind.Nothing(locale);
-        return new Item(string.Empty, string.Empty, new ItemLead(_kind.Glyph), why, Tooltip: why);
+        var why = Kind.Nothing(locale);
+        return new Item(string.Empty, string.Empty, new ItemLead(Kind.Glyph), why, Tooltip: why);
     }
 
     private DriveEntry? DriveOf(Item item) => item.Lead?.Drive;

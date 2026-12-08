@@ -7,7 +7,8 @@
     "drives.sticks.desc",
     "drives.shares.label",
     "drives.shares.desc",
-    "drives.shares.none"
+    "drives.shares.none",
+    "drives.shows"
   ],
   "drives.nothing": "Nothing plugged in",
   "drives.list.label": "Drives",
@@ -17,5 +18,6 @@
   "drives.sticks.desc": "Every USB stick, card and external disk plugged in, with Eject",
   "drives.shares.label": "Network drives",
   "drives.shares.desc": "Every mapped network drive, with its space or why it cannot be reached",
-  "drives.shares.none": "No network drive"
+  "drives.shares.none": "No network drive",
+  "drives.shows": "Shows"
 }

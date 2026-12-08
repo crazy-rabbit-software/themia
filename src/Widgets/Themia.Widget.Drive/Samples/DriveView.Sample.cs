@@ -10,7 +10,7 @@ internal sealed partial class DriveView : IWidgetSample
     public Task ShowSampleAsync()
     {
         // [S-16646] Each kind its own: the system disk, a stick, a mapped share.
-        HoldSample(_kind.Group switch
+        HoldSample(Kind.Group switch
         {
             DriveGroup.External => new DriveEntry("E:\\", VolumeKind.Removable, DriveState.Ready, "STICK", "exFAT", 58 * Gb, 31 * Gb),
             DriveGroup.Network => new DriveEntry("Z:\\", VolumeKind.Network, DriveState.Ready, string.Empty, "NTFS", 3726 * Gb, 1201 * Gb, @"\\nas\media"),
