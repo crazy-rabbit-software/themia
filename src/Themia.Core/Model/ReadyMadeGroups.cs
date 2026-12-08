@@ -141,13 +141,6 @@ public static class ReadyMadeGroups
         new("cpuLoad", new(0, 60, 240, 64), Config: Graph),
     ]));
 
-    /// <summary>[S-11090] CPU cores: the reading over a bar per core.</summary>
-    public static ReadyMadeGroup CpuCores { get; } = Headed(new("cpuCores", Str.Groups_Recipe_CpuCores, Str.Groups_Recipe_CpuCoresAbout, Glyphs.Cpu, AddFolderId.System,
-    [
-        new("cpu", new(0, 0, 240, 60)),
-        new("cpuCores", new(0, 60, 240, 64)),
-    ]), Str.Groups_Recipe_Cpu);
-
     /// <summary>[S-11090] [S-14607] CPU details: the reading over the processor's facts, a single metric each (the old card's four).</summary>
     public static ReadyMadeGroup CpuDetails { get; } = Headed(new("cpuDetails", Str.Groups_Recipe_CpuDetails, Str.Groups_Recipe_CpuDetailsAbout, Glyphs.Cpu, AddFolderId.System,
     [
@@ -395,7 +388,7 @@ public static class ReadyMadeGroups
     }
 
     /// <summary>[S-2470] Every ready-made group, in the add menu's order.</summary>
-    public static IReadOnlyList<ReadyMadeGroup> All { get; } = [ThisPc, MyDay, WeatherStation, MyFiles, Cpu, CpuCores, CpuDetails, Memory, MemoryDetails, Gpu, GpuDetails, Disk, Network, NetworkDetails, Ping, PingDetails, Battery, BatteryDetails, Drive, Weather, WeatherFacts, Sun, Moon, AirQuality, WeatherGraphs, ExchangeRates, Stocks, NextMeetings, InboxAndTasks, NowPlaying, NowPlayingLarge, Sound, QuickSettings, Power, ScreenTime];
+    public static IReadOnlyList<ReadyMadeGroup> All { get; } = [ThisPc, MyDay, WeatherStation, MyFiles, Cpu, CpuDetails, Memory, MemoryDetails, Gpu, GpuDetails, Disk, Network, NetworkDetails, Ping, PingDetails, Battery, BatteryDetails, Drive, Weather, WeatherFacts, Sun, Moon, AirQuality, WeatherGraphs, ExchangeRates, Stocks, NextMeetings, InboxAndTasks, NowPlaying, NowPlayingLarge, Sound, QuickSettings, Power, ScreenTime];
 
     /// <summary>The ready-made group named <paramref name="id"/>, or null.</summary>
     public static ReadyMadeGroup? Find(string? id) => All.FirstOrDefault(r => string.Equals(r.Id, id, StringComparison.Ordinal));

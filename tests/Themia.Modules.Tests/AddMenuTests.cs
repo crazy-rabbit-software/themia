@@ -98,8 +98,8 @@ public sealed class AddMenuTests
         var homes = AddPage.Of(Every, ReadyMadeGroups.Offered()).Homes;
 
         // [S-17430] The system's lists and grids stand in System itself, no family of their own.
-        var cores = homes.Single(home => home.Kind == new WidgetId("cpuCores"));
-        Assert.Equal([AddFolderId.System], cores.Path.Select(shelf => shelf.Id));
+        var adapters = homes.Single(home => home.Kind == new WidgetId("networkAdapters"));
+        Assert.Equal([AddFolderId.System], adapters.Path.Select(shelf => shelf.Id));
 
         // [S-14713] A reading whose history is its metric's graph now stands in its subject alone, never a family of one.
         Assert.Equal([AddFolderId.System], homes.Single(home => home.Kind == new WidgetId("memory")).Path.Select(shelf => shelf.Id));
@@ -133,7 +133,7 @@ public sealed class AddMenuTests
     {
         var homes = AddPage.Of(Every, ReadyMadeGroups.Offered()).Homes;
         string[] readings = ["cpu", "gpu", "network", "screenTime"];
-        string[] lists = ["topProcesses", "cpuCores", "gpuEngines", "networkAdapters"];
+        string[] lists = ["topProcesses", "networkAdapters"];
         foreach (var id in readings.Concat(lists))
         {
             Assert.Equal([AddFolderId.System], homes.Single(home => home.Kind == new WidgetId(id)).Path.Select(shelf => shelf.Id));

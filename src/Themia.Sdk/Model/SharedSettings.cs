@@ -168,12 +168,6 @@ public static class SharedSettings
             to.AdapterName = to.Adapter is null ? null : from.AdapterName;
         });
 
-    /// <summary>[S-1121] How much history the history atoms' charts span.</summary>
-    public static SharedSetting<ISpansHistory> HistorySpan { get; } = new(
-        "historySpan",
-        (a, b) => a.GraphSpanSeconds == b.GraphSpanSeconds,
-        (from, to) => to.GraphSpanSeconds = from.GraphSpanSeconds);
-
     /// <summary>[S-6752] A graph's chart type; written only onto a kind that offers it (a history draws no candles).</summary>
     public static SharedSetting<IChartLooks> ChartType { get; } = new(
         "chartType",
@@ -273,7 +267,7 @@ public static class SharedSettings
     public static IReadOnlyList<SharedSetting> All { get; } =
     [
         Place, CalendarAccounts, MailAccounts, ContactAccounts, DiskScope, Drive, Day, NetworkAdapter, PingHost, GpuAdapter, AudioOutput,
-        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, HistorySpan, ChartType, ChartDetail, MetricTrend, MetricSpan, ListRows, ListLines, ListDensity, HideWhenIdle,
+        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, ChartDetail, MetricTrend, MetricSpan, ListRows, ListLines, ListDensity, HideWhenIdle,
     ];
 
     /// <summary>The shared setting named <paramref name="key"/>, or null.</summary>

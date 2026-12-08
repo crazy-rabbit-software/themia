@@ -97,38 +97,6 @@
           ]
         }
       ]
-    },
-    {
-      "width": 24,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "gpuEngines",
-              "x": 0,
-              "y": 0,
-              "w": 24,
-              "h": 12
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 16,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "cpuCores",
-              "x": 0,
-              "y": 0,
-              "w": 16,
-              "h": 7
-            }
-          ]
-        }
-      ]
     }
   ]
 }

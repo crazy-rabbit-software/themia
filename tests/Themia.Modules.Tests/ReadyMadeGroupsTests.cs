@@ -182,7 +182,6 @@ public sealed class ReadyMadeGroupsTests
     private static readonly Dictionary<string, Str> ShorterTitles = new(StringComparer.Ordinal)
     {
         ["weatherStation"] = Str.Groups_Recipe_Weather,
-        ["cpuCores"] = Str.Groups_Recipe_Cpu,
         ["cpuDetails"] = Str.Groups_Recipe_Cpu,
         ["memoryDetails"] = Str.Groups_Recipe_Memory,
         ["gpuDetails"] = Str.Groups_Recipe_Gpu,

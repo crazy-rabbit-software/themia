@@ -18,8 +18,6 @@
     <Project Path="src/Widgets/Themia.Widget.ScreenTime/Themia.Widget.ScreenTime.csproj" />
     <Project Path="src/Widgets/Themia.Widget.DriveFacts/Themia.Widget.DriveFacts.csproj" />
     <Project Path="src/Widgets/Themia.Widget.NetworkAdapters/Themia.Widget.NetworkAdapters.csproj" />
-    <Project Path="src/Widgets/Themia.Widget.GpuEngines/Themia.Widget.GpuEngines.csproj" />
-    <Project Path="src/Widgets/Themia.Widget.CpuCores/Themia.Widget.CpuCores.csproj" />
     <Project Path="src/Widgets/Themia.Widget.StockHistory/Themia.Widget.StockHistory.csproj" />
     <Project Path="src/Widgets/Themia.Widget.ExchangeHistory/Themia.Widget.ExchangeHistory.csproj" />
     <Project Path="src/Widgets/Themia.Widget.AirFacts/Themia.Widget.AirFacts.csproj" />

@@ -32,13 +32,12 @@ public sealed class SharedSettingsTests
         ["day"] = ["weatherHighLow", "weatherPrecipitation", "weatherSunrise", "weatherSunset", "weatherUv", "weatherWind"],
         ["networkAdapter"] = ["network", "networkDownload", "networkLinkSpeed", "networkLocalAddress", "networkReceived", "networkSent", "networkUpload"],
         ["pingHost"] = ["ping", "pingAnswered", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum"],
-        ["gpuAdapter"] = ["gpu", "gpuClock", "gpuDedicatedMemory", "gpuEngines", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"],
+        ["gpuAdapter"] = ["gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"],
         ["audioOutput"] = ["mixer", "volume"],
         ["exchangePair"] = ["exchangeHistory", "exchangeRate"],
         ["stockSymbol"] = ["stock", "stockHistory"],
         ["stockTimeframe"] = ["stock", "stockHistory"],
         ["screenTimePeriod"] = ["screenTime"],
-        ["historySpan"] = ["cpuCores"],
         // [S-17330] The lists on the item base's one row.
         ["listDensity"] = ["clipboard", "contacts", "email", "folder", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
         ["hideWhenIdle"] = ["music"],
@@ -73,7 +72,6 @@ public sealed class SharedSettingsTests
         ["stockSymbol"] = c => (((StockQuoteConfig)c).Symbol, ((StockQuoteConfig)c).DisplayName) = ("MSFT", "Microsoft"),
         ["stockTimeframe"] = c => (((StockQuoteConfig)c).Range, ((StockQuoteConfig)c).ShowExtendedHours) = (QuoteRange.FiveYears, true),
         ["screenTimePeriod"] = c => ((IScreenTimePeriod)c).Period = ScreenTimePeriod.Month,
-        ["historySpan"] = c => ((ISpansHistory)c).GraphSpanSeconds = 1800,
         ["listRows"] = c => ((IKitRows)c).Rows = 17,
         ["listLines"] = c => ((IKitRows)c).Lines = 3,
         ["listDensity"] = c => ((Themia.Sdk.Items.IListDensity)c).Density = ((Themia.Sdk.Items.IListDensity)c).Density == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular,
@@ -187,13 +185,13 @@ public sealed class SharedSettingsTests
     public void S11753_every_kind_that_holds_a_shared_setting_marks_the_line_that_sets_it()
     {
         // The kinds whose lines read a list only the running host installs: their helpers are checked below.
-        string[] hosted = ["brightness", "desktopItem", "disk", "drive", "driveActivity", "driveCapacity", "driveFileSystem", "driveFree", "driveType", "driveUsed", "drives", "gpu", "gpuClock", "gpuDedicatedMemory", "gpuEngines", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"];
+        string[] hosted = ["brightness", "desktopItem", "disk", "drive", "driveActivity", "driveCapacity", "driveFileSystem", "driveFree", "driveType", "driveUsed", "drives", "gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"];
 
         // A line offered only when it changes something (one output device), or only in a look (the calendar's
         // rows in its agenda, the cores' span in their graphs): the default look of these offers none.
         (string Kind, string Key)[] conditional =
         [
-            ("mixer", "audioOutput"), ("volume", "audioOutput"), ("calendar", "listRows"), ("calendar", "listLines"), ("cpuCores", "historySpan"),
+            ("mixer", "audioOutput"), ("volume", "audioOutput"), ("calendar", "listRows"), ("calendar", "listLines"),
         ];
 
         // [S-14703] A single metric's chart look stands under its Trend line only while the trend is Line (MetricFitTests

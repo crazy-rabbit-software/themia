@@ -1,7 +1,7 @@
 # GPU (reading)
 
 The module `gpu` ([S-6911]): one graphics adapter's load, the reading alone (the id stays the reading's;
-its history is the GPU load metric's graph (`gpuLoad`, [S-14713]), its engines `gpuEngines`, its details `gpuFacts`, and the old card's look the
+its history is the GPU load metric's graph (`gpuLoad`, [S-14713]), its engines were `gpuEngines` (gone, [S-17471]), its details `gpuFacts`, and the old card's look the
 ready-made group "GPU"). Its tags are this file's alone; the root
 `SPEC.md` holds the host's sections and what the meters share (the meter framework [S-1120]..[S-1126],
 [S-1762], [S-1824], the styles' looks [S-6300]..[S-6305] and the gauge [S-6314], the readouts' rule [S-6330],
@@ -43,6 +43,9 @@ engines share: the adapter's series, its name and whether it is there, the absen
   else; no tier ladder is left.
 - **[S-2014]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system
   folder's `Taskmgr.exe`); the module decides it (`GpuModule.Opens`, through its part's `Opens`).
+- **[S-17471]** The GPU engines widget is gone (owner, 2026-12-08: "cpu cores view and gpu engines should also go away."): a
+  placed one becomes this reading where it stood, alone, on the same adapter (`GpuMerges`, `MergeFrom`, `MergeFold.Alone`).
+  Its row per engine type (3D, Copy, Video encode, Video decode) has no successor. Tests `GpuMergeTests.S17471_`.
 
 Needs a manual pass: the meter on a live desktop (a game or a video moving the load, each style, two
 adapters and the choice between them, an eGPU unplugged).

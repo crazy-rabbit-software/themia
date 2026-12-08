@@ -2380,7 +2380,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   style preview should show a whole bento grid of widgets not just three"): `AppearanceBento` (Core, pure), 6 × 4
   bento cells, each 14 grid cells square ([S-06]: 140 DIPs on a 10-DIP grid), the tiles 2 grid cells apart, twelve
   cards of 1 × 1, 2 × 1 and 2 × 2 cells packed with no hole and no overlap: Clock and Calendar (the month) on top, a
-  CPU meter and the Wi-Fi toggle tile under the clock, Tasks, the network history graph and Music (now playing) under
+  power button and the Wi-Fi toggle tile under the clock, Tasks, the network history graph and Music (now playing) under
   them, down the right the weather station joined (Weather summary, its humidity ([S-13900]), the forecast: one join's tiles split the gap
   between them and meet, so they draw as one panel, [S-2240]), and under it the Battery item across both columns ([S-17182]). Each
   box holds its kind's least size; a kind whose size follows a count shows what its box holds ([S-2442]). The bento
@@ -2890,7 +2890,7 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   widget among its subject's own; a subject with none is not on the rail; a kind the tree does not know stands
   in **More**, the rail's last item, never missing, while `AddMenuTests` fail until it has a home.
 - **[S-17430]** **The system's widgets stand in System itself** (owner, 2026-12-08: "By subject, shape as style"): the CPU,
-  GPU and network readings and the system's lists and grids (`topProcesses`, `cpuCores`, `gpuEngines`, `networkAdapters`,
+  GPU and network readings and the system's lists and grids (`topProcesses`, `networkAdapters`,
   `screenTime`) are System's own widgets (their `AddPlacement` in `AddFolderId.System`: the readings in its first group, the
   lists in its second), no family of their own (the untitled Processor, Graphics and network folders are gone), so the
   gallery and search find each; the System tab's layout (`GalleryLayouts/system.json`) holds them in tidy columns, the
@@ -5936,7 +5936,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   a graph's cell 60 × 40, its load over its top corner. The cells touch from the card's top left, row by row; every
   column the width reaches and every line the height reaches, the last cut by the card's right edge or foot; a core past
   them is not drawn. They had shared the card (4.67 to 38 DIP bars, 28 to 34 DIP rings, unequal tiles in one card) and
-  the bars stood 12 under the top and over the foot. Tests `MeterPlanTests.S15746_`, `CpuCoresTests.S15746_`.
+  the bars stood 12 under the top and over the foot. Tests `MeterPlanTests.S15746_`.
 - **[S-15747]** **Waiting cores say so; a core's load holds its box** (WR-10, WR-15): items with no reading yet
   ([S-15161]) keep their face and a compact line over its top end says why ("Loading", Caption, secondary, inside the
   plot as a graph's labels); a core graph's load stands in the box of its widest, "100%" (`HoldMark`), so a running
@@ -7937,8 +7937,8 @@ Declared in data:
 
 A moment in time (`HoveredInstant`, `InstantLink(at, subject)`, a hover):
 
-- **[S-11910]** Every history chart publishes the moment under the pointer, with what it is of (one path, `ChartMoments`, [S-6756]): `cpuCores` in its
-  Graphs style (the shared `MeterView`, its part naming the topic, `MeterPart.Instant`), `stockHistory` (the bar under the
+- **[S-11910]** Every history chart publishes the moment under the pointer, with what it is of (one path, `ChartMoments`, [S-6756]):
+  `stockHistory` (the bar under the
   pointer) and `exchangeHistory` (the day under the pointer, at its noon). The system histories are their metrics' graphs
   now ([S-14713]), one item that lights and opens as a whole ([S-14705]), no moment of their own.
 - **[S-11911]** Every history chart draws a hairline (`FamilyShape.Hairline`, the secondary text role) at
@@ -8135,7 +8135,7 @@ Topics:
 | `SelectedDate` | Sticky | `calendar` | `calendar`, `screenTime`, `weatherForecast`, `weekPlanner` |
 | `VisibleRange` | Sticky | `calendar` | none |
 | `HoveredEvent` | Hover | `calendar`, `meeting`, `meetings`, `weekPlanner` | `calendar`, `meeting`, `meetings`, `weekPlanner` |
-| `HoveredInstant` | Hover | `cpuCores`, `exchangeHistory`, `stockHistory` | `cpu`, `cpuCores`, `disk`, `exchangeHistory`, `exchangeRate`, `gpu`, `memory`, `network`, `ping`, `stock`, `stockHistory` |
+| `HoveredInstant` | Hover | `exchangeHistory`, `stockHistory` | `cpu`, `disk`, `exchangeHistory`, `exchangeRate`, `gpu`, `memory`, `network`, `ping`, `stock`, `stockHistory` |
 | `HoveredDate` | Hover | `calendar`, `habitTracker`, `screenTime`, `weatherForecast`, `weekPlanner` | `calendar`, `habitTracker`, `screenTime`, `weatherForecast`, `weekPlanner` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
@@ -8439,8 +8439,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 
 - **[S-11000]** **A subject's atoms.** Each of CPU, memory, GPU, disk, network, ping and battery is
   its **reading** (the kind id stays: `cpu`, `memory`, ...), its **history** (its metric's graph, [S-14713]: `cpuLoad`,
-  `memoryInUse`, ... drawing Line), and where it had details its **facts**, a single metric each (`cpuSpeed`, ..., [S-14604]); extra atoms: CPU cores, GPU engines, network
-  adapters. Every atom of a subject reads the subject's one series or feed from the hub ([S-2504]).
+  `memoryInUse`, ... drawing Line), and where it had details its **facts**, a single metric each (`cpuSpeed`, ..., [S-14604]); extra atom: network
+  adapters (the CPU cores and GPU engines atoms are gone, [S-17470], [S-17471]). Every atom of a subject reads the subject's one series or feed from the hub ([S-2504]).
   Inside its range an atom shows the same parts, nothing appearing with size ([S-11800]).
 - **[S-11001]** **A reading** in its default (Number) style is the item base's item ([S-17190]): one item tall (60),
   its width from its least to no practical most. Its other drawings are styles of the same atom, each its own sizing.
@@ -8508,7 +8508,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   old card is a group of its atoms, touching, the first with the header, the others headerless, about
   as wide as the old card and tighter, each history its metric drawing Line ([S-14713], 64 tall, 200 wide at least: a
   metric's least width; a reading the item's 60, the network's two items 120, [S-17190]): **CPU** (`cpu` over `cpuLoad`, 240
-  wide), **CPU cores** (`cpu` over `cpuCores`, 240 wide), **CPU details** (`cpu` 240 × 60 over its four metrics, [S-14607]),
+  wide), **CPU details** (`cpu` 240 × 60 over its four metrics, [S-14607]),
   **Memory** (`memory` over `memoryInUse`, 240 wide), **Memory details** (`memory` over its four metrics, 260 wide),
   **GPU** (`gpu` over `gpuLoad`, 240 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
   **Disk** (`disk` over `driveActivity`, 300 wide), **Network** (`network` over `networkDownload`, 344 wide),

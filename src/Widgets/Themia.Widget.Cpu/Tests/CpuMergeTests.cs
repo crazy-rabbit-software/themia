@@ -1,0 +1,31 @@
+using Themia.Core.Model;
+using Themia.Core.Storage;
+using Themia.Sdk;
+using Xunit;
+
+namespace Themia.Widget.Cpu.Tests;
+
+/// <summary>[S-17470] A placed CPU cores widget loads as the CPU reading, in its own box, in the reading's first style.</summary>
+public sealed class CpuMergeTests
+{
+    [Fact]
+    public void S17470_a_placed_cpu_cores_widget_in_any_style_becomes_the_cpu_reading_where_it_stood()
+    {
+        var json = """
+            { "schemaVersion": 1, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
+              { "id": "b", "x": 0.1, "y": 0.2, "w": 0.1, "h": 0.05, "config": { "kind": "cpuCores", "style": "bars" } },
+              { "id": "g", "x": 0.3, "y": 0.2, "w": 0.2, "h": 0.2, "config": { "kind": "cpuCores", "style": "graphs", "graphSpanSeconds": 300 } },
+              { "id": "c", "x": 0.6, "y": 0.2, "w": 0.1, "h": 0.05, "config": { "kind": "cpu", "style": "gauge" } } ] } ] }
+            """;
+        var result = StateDocument.Parse(json);
+
+        var widgets = result.State!.Views[0].Widgets;
+        Assert.Equal(["b", "g", "c"], widgets.Select(w => w.Id));
+        Assert.All(widgets, w => Assert.Equal(new WidgetId("cpu"), w.Kind));
+        Assert.Equal([CpuStyle.Number, CpuStyle.Number, CpuStyle.Gauge], widgets.Select(w => Assert.IsType<CpuConfig>(w.Config).Style));
+        Assert.Equal((0.3, 0.2, 0.2, 0.2), (widgets[1].X, widgets[1].Y, widgets[1].W, widgets[1].H));
+        Assert.Contains(result.Repairs, r => r.Contains("cpuCores 'b'", StringComparison.Ordinal));
+        Assert.Contains(result.Repairs, r => r.Contains("cpuCores 'g'", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Repairs, r => r.Contains("'c'", StringComparison.Ordinal));
+    }
+}

@@ -38,6 +38,7 @@ public sealed class GpuModule : IWidgetModule
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.System, 0, 2),
+        Merges = GpuMerges.All,
     };
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
