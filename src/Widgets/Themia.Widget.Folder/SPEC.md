@@ -37,9 +37,11 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   ([S-11203]), the search box (a 32 text box at the side inset, 8 over the items; also while the tool line's Search
   has it open), the path as a row of 28 (tail first, clickable: the folders above in Body secondary, the shown one
   primary, 16 chevrons tertiary, 4 apart) and the details column titles (a Caption line and 8, as the kit's table,
-  [S-7034]); no status footer ("24 items · 2 selected", retired [S-666]). Rows are the Row block's one line of 28
-  ([S-6711], [S-6712]): the file's own 16 icon as the lead, the name primary; List's one value is the date modified
-  (secondary) where Date modified is on, Details puts every chosen column in the name's place (`RowBlock.Cells`, Body
+  [S-7034]); no status footer ("24 items · 2 selected", retired [S-666]). List's rows are the item base's one row in the
+  list's Density (root [S-17330], [S-17333]; its line under the style's, List only): Compact by default, one line of 28 (the
+  file's own 16 icon, the name primary, the date modified at the end where Date modified is on), Regular the List item of 60
+  (the icon at 28, the name over the file's type, the date at the end). Details' rows are the Row block's one line of 28
+  ([S-6711], [S-6712]): the file's own 16 icon as the lead, the name primary; Details puts every chosen column in the name's place (`RowBlock.Cells`, Body
   secondary, 12 apart; none dropped for want of room). Grid and Icons are Row.Cell grids ([S-6713],
   `RowRules.Cells`): the icon (or the picture's thumbnail) 32 at every width, Grid's name one
   Caption line under it (the whole name on selection, [S-6629]), Icons the icon alone; each cell's box one size (80 × 70

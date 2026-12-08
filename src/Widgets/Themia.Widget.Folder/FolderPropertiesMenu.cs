@@ -3,7 +3,9 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Folder;
 
 namespace Themia.App.Shell.Config;
@@ -60,6 +62,12 @@ internal static class FolderPropertiesMenu
         if (config.Offers(FolderSetting.Date))
         {
             look.Add(menu.Toggle(null, FolderStr.WidgetsB_Settings_Folder_DateModified.Text(), config.ShowDate, on => config.ShowDate = on));
+        }
+
+        // [S-17330] The list's row density, the setting every list shares.
+        if (((IListDensity)config).OffersDensity)
+        {
+            look.Add(KitMenuLines.Density(menu, config));
         }
 
         look.Add(menu.Toggle(null, FolderStr.Folder_Settings_SearchBox.Text(), config.SearchBox, on => config.SearchBox = on));

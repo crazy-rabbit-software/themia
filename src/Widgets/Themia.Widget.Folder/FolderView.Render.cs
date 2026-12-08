@@ -6,8 +6,10 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Folder;
 using Windows.Foundation;
@@ -264,7 +266,7 @@ internal sealed partial class FolderView
         {
             // [S-12807] [S-14810] The list's rows at their one fixed size from the items' top, the viewport the card's room,
             // the last row in sight cut by its foot; each on whole device pixels.
-            var reach = FolderLayout.Reach(height, _area.Grid(XamlRoot?.RasterizationScale ?? 1));
+            var reach = FolderLayout.Reach(height, _area.Grid(XamlRoot?.RasterizationScale ?? 1), FolderLayout.RowOf(_config));
             if (reach != _rowReach)
             {
                 _rowReach = reach;
@@ -608,24 +610,27 @@ internal sealed partial class FolderView
     // ---- rows -----------------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-6711] A row: the Row block of 32, the file's own icon (16) as its lead, the name primary, and
-    /// the list's date modified as its value or the details table's columns in the name's place
-    /// ([S-7034]). The selection's mark lies behind the whole row, so marking it moves nothing.
+    /// [S-6711] A row: the Row block of 28, the file's own icon (16) as its lead, the name primary, and the details table's
+    /// columns in the name's place ([S-7034]). [S-17330] The list's row is the item base's one row in the list's density
+    /// (<see cref="ItemView"/> as the block's face): Compact the name and the date modified on one line, the icon at 16;
+    /// Regular the name over the file's type, the date at the end, the icon at 28. The selection's mark lies behind the
+    /// whole row, so marking it moves nothing.
     /// </summary>
     private ItemVisual BuildRow(FolderEntry entry, int index, FolderPlan? plan, DateTimeOffset now)
     {
         var columns = plan?.Columns ?? [];
         var details = _config.Style == FolderStyle.Details;
-        var icon = IconBox(entry, FolderLayout.Lead);
+        var density = _config.Density;
+        var icon = IconBox(entry, details ? FolderLayout.Lead : KitItemFace.LeadSize(density));
 
-        var block = new RowBlock(RowKind.List, FolderLayout.Lead) { Lines = 1 };
-        block.Lead(icon);
+        var block = new RowBlock(RowKind.List, details ? FolderLayout.Lead : 0) { Lines = 1 };
 
         TextBlock name;
         Grid? cells = null;
 
         if (details)
         {
+            block.Lead(icon);
             block.Show(string.Empty);
             cells = new Grid { ColumnSpacing = FolderColumns.Gap };
             cells.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -636,8 +641,21 @@ internal sealed partial class FolderView
         }
         else
         {
-            block.Show(FileNamesDisplay(entry), plan?.Modified == true ? FolderFormatting.Modified(entry.Modified, now) : null);
-            name = block.NameText;
+            // [S-17332] The item base's row standing as the block's face; the file's icon slot (loaded and primed below) in its lead.
+            var view = new ItemView(_widgetHost, ItemDensities.Style(density), ItemBarAt.Lead);
+            block.Face(view, view.TitleText, KitItemFace.LeadSide(density));
+            view.Lead.Own = (_, _) => new Grid { Children = { icon } };
+            var regular = density == ItemDensity.Regular;
+            var modified = plan?.Modified == true ? FolderFormatting.Modified(entry.Modified, now) : null;
+            view.Show(
+                new Item(
+                    entry.FullPath,
+                    FileNamesDisplay(entry),
+                    new ItemLead(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, Key: entry.FullPath),
+                    regular ? _widgetHost.FileIcons.TypeName(entry) : string.Empty,
+                    modified is { Length: > 0 } ? ItemEnd.Text(modified) : null),
+                new ItemDraw([], default));
+            name = view.TitleText;
         }
 
         // [S-6412] As wide as its text: a press on the rest of the row selects, never drags the item out.

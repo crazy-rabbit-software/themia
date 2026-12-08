@@ -1,5 +1,6 @@
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
@@ -144,7 +145,7 @@ public static class FolderLayout
         ArgumentNullException.ThrowIfNull(config);
         var one = config.Style is FolderStyle.Grid or FolderStyle.Icons
             ? RowRules.CellHeight(CellIcon, config.Style == FolderStyle.Grid) + FamilySpace.S3
-            : RowHeight;
+            : RowOf(config);
         var over = ToolLineHeight + (config.SearchBox ? SearchHeight : 0) + (config.ShowPath ? BreadcrumbHeight : 0)
             + (config.Style == FolderStyle.Details && config.ColumnTitles ? ColumnHeaderHeight : 0);
         var grid = ItemGrid.Default();
@@ -178,7 +179,7 @@ public static class FolderLayout
     {
         ArgumentNullException.ThrowIfNull(config);
         var tiles = config.Style is FolderStyle.Grid or FolderStyle.Icons;
-        var (row, gap) = tiles ? (RowRules.CellHeight(CellIcon, config.Style == FolderStyle.Grid), FamilySpace.S3) : (RowHeight, 0.0);
+        var (row, gap) = tiles ? (RowRules.CellHeight(CellIcon, config.Style == FolderStyle.Grid), FamilySpace.S3) : (RowOf(config), 0.0);
         var over = ToolLineHeight + (config.SearchBox ? SearchHeight : 0) + (config.ShowPath ? BreadcrumbHeight : 0)
             + (config.Style == FolderStyle.Details && config.ColumnTitles ? ColumnHeaderHeight : 0);
         var room = 280 - FamilySpace.ContentTop - FamilySpace.Inset - over;
@@ -208,8 +209,18 @@ public static class FolderLayout
     /// card's foot): rows of 28 at their one fixed size (three cells), touching, as many as it reaches, the last cut by the
     /// card's foot (the cells of the grid and the icons keep the inset: their marks stand inside it).
     /// </summary>
-    public static RowReach Reach(double height, ItemGrid grid)
-        => ItemSize.Reach(height, RowHeight, grid);
+    public static RowReach Reach(double height, ItemGrid grid, double row = RowHeight)
+        => ItemSize.Reach(height, row, grid);
+
+    /// <summary>
+    /// [S-17330] A row's natural height: the list's is its density's (the item base's one row: Compact 28, Regular 60), the
+    /// table's the Row block's 28.
+    /// </summary>
+    public static double RowOf(FolderConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return config.Style == FolderStyle.List ? ItemLayout.RowNatural(config.Density) : RowHeight;
+    }
 
     /// <summary>
     /// [S-1326] The tool line's parts ([S-6710]: at most two buttons): Back and Up in navigate mode, else
