@@ -13,7 +13,7 @@ cadence [S-3780]).
 Owning files: everything in this folder: `StockModule.cs` (descriptor, view factory, menu lines,
 JSON context), `StockConfig.cs` (over the SDK's `StockQuoteConfig`: the instrument and its period, which
 the chart shares), `StockView.cs` (the quote through `IWidgetHost.Quotes`, the SDK's `SkyFeed`),
-`StockLayout.cs` (its layout and size), `StockHolding.cs` (shares owned), `StockMenu.cs` (its lines: the
+`StockLayout.cs` (its item, its shape and its size), `StockHolding.cs` (shares owned), `StockMenu.cs` (its lines: the
 SDK's `StockQuoteLines` for the symbol, the period and the link, the holding and the closed market its
 own), `Preview/` (`--state sample|falling|stale`: the SDK's `SampleQuote`), `Localization/Locales/` (its
 own `StockStr`; the symbol's, the period's and the states' words moved to the SDK's `stocks` area with
@@ -31,31 +31,27 @@ stay Core's (`StockWidgetTests`, `S1307_`, `S1308_`, `S1309_`, `S1310_`, `S2775_
   a note under the typed symbol says why (`MarketSearch.Unanswered`), never "no matches".
 - **[S-1308]** Extended hours (classic S-34/S-35, `ShowExtendedHours`, off): listed symbols on the
   1-day and 5-day charts ask `includePrePost=true` (part of the cache key). The last pre-market /
-  after-hours bar against the regular close is a fact row under the price (the name "After hours ·
+  after-hours bar against the regular close is a fact row under the item (the name "After hours ·
   16:42", the value "412.10 −0.36%", primary): pre-market before the bell, after hours after it, the
-  latest of the two while closed; the session is then not said again under the price. The chart's bars
+  latest of the two while closed; the session is then not said again on the item's line. The chart's bars
   outside the regular session are its second series, in the tertiary role ([S-6717]); the regular
   session is the line and its wash. Timestamps are kept paired with closes (nulls drop both halves;
   out-of-order series are sorted).
 - **[S-1310]** Chart options are the chart's ([S-11165]): its **High and low** markers. The colours are
   roles, not settings (family decision 2026-10-29, [S-6706]): a rise and an unchanged price are
   secondary (the change) and the accent (the chart), a fall is Critical in both; no green.
-- **[S-1311]** The price (`StockLayout`), on the family's blocks and read as a meter reads ([S-1762]):
-  the price a Readout on the family's 28 at the content's top ([S-2449]), start-aligned (or where the
-  widget's alignment puts it, [S-6582]); the currency after it and the signed change (Body) beside it
-  where they fit the card's width, else the currency gives way (`ReadoutRules.Fold`, [S-6707]; the
-  narrowest card, 240, keeps a price of eight figures and the change side by side). With **Market
-  hours** on ([S-11800], off by default, not for a coin) the line under says the market's session
-  ("Market open", "Pre-market", "After hours", "Market closed"; [S-1309]: the price's tooltip names the
-  exchange's zone); without it the card has no such line. Until 2026-11-12 that line was always kept
-  and empty while the market was open, a spare 16 (28 with its gap) at the card's foot. The session is
-  told every minute on the shared ticker (render only).
-  **Refresh** in the card menu, with the quote's age; a failed refresh under the price on screen is the
-  status's problem glyph over its top end ([S-7042], [S-12481]). No quote: the Status row at the top ([S-6734]): "“X” is not a
-  symbol" for a refused symbol, "No quote for that symbol" for an empty answer, else the fetch's own
-  sentence (the SDK's `StockQuoteLines.ShowState`). [S-12481] What it is the price of leads the line
-  under the price ("AAPL · +1.2%"): the user's name, else the symbol (no card has a header to name it).
-  In a group the block stands against a side a mate joins ([S-12483]).
+- **[S-1311]** The price is one item of the item base ([S-16957], `ItemFace`, `StockLayout.Item`; owner, 2026-12-08, of the
+  single readings: "Same anatomy as the device widgets: icon, name + detail line, big value right ... Fixed sizes, no giant
+  icons"): the markets glyph; what it is the price of as its name, a listed symbol by its ticker ("MSFT", the instrument's name on the hover)
+  and a coin by its name from the search pick ([S-12481]: no card has a header to name it); the signed change as its line, secondary for a rise or an unchanged price and Critical for a fall (no
+  green, [S-6706]), with **Market hours** on ([S-11800], off by default, not for a coin) the market's session after it
+  ("+1.51% · Market closed"; [S-1309]: the card's tooltip names the exchange's zone); the price with its currency as the
+  reading at its end. No bar: a price is no share. The session is told every minute on the shared ticker (render only).
+  **Refresh** in the card menu, with the quote's age; a failed refresh under the price on screen is the status's problem
+  glyph over its top end, the item's parts ending before it ([S-7042], [S-12481]). No quote: the face stays, "--" at its end
+  and why its line ([S-12813]): "“X” is not a symbol" for a refused symbol, "No quote for that symbol" for an empty answer,
+  else the fetch's own sentence (the SDK's `StockQuoteLines.Caption`), nothing while not set up (the card's Set up row says
+  it); its rows stay with the dash. No alignment: the item's parts stand where the item base puts them.
 - **[S-2770]** Stocks is concise ([S-666], user decision): the name, the price, its change, the session,
   the holding ([S-2777], only when set) and the extended-hours print ([S-1308], off by default); the
   period's shape is the chart atom's. No facts (previous close, ranges, volume, exchange) and no range
@@ -63,12 +59,11 @@ stay Core's (`StockWidgetTests`, `S1307_`, `S1308_`, `S1309_`, `S1310_`, `S2775_
 - **[S-11160]** **An atom**: the reading and its rows, the same at every size in its range; no styles
   (the old Number style is this atom, the Chart style the ready-made group "Stocks", [S-11172]). The
   price and the chart, set to one instrument, period and extended hours, ask one quote and agree.
-- **[S-11161]** **Sizes** (`StockLayout.Sizing`): the 28's line, the line under it (always: it names the
-  quote, [S-12481], the session after the name where Market hours is on; the sizing counted it only with Market
-  hours while the view always held its place, so a stock without it ran 16 past its card, [S-12800]), then 8 down
-  a 28 row for the holding where one is set and one for the extended print where it is asked for (a listed symbol
-  over one or five days), its natural height by those rows (76; with rows the price's band of whole cells and the
-  rows at their optimal under it: 110, 140), every cell taller too, the rows stretched to fill it ([S-14500]); 240..360 wide, a new one 240. A row with nothing to show yet keeps its place with the dash.
+- **[S-11161]** **Sizes** (`StockLayout.Sizing`): one item tall (the item base's one face, `ItemLayout.Face`), from the least
+  that holds the glyph, the change and a price of seven figures with its currency to a relaxed most; extra width is room
+  between the texts and the price. Under it a 30 row (a 28 row at its optimal) for the holding where one is set and one for
+  the extended print where it is asked for (a listed symbol over one or five days): 60, 90, 120 tall, the card as tall as
+  they are. A row with nothing to show yet keeps its place with the dash. It no longer scales as one.
 - **[S-2778]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance
   ([S-3723]), what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol
   is chosen the card's Set up row says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]);
@@ -89,7 +84,7 @@ stay Core's (`StockWidgetTests`, `S1307_`, `S1308_`, `S1309_`, `S1310_`, `S2775_
   ZAc → ZAR, ILA → ILS) (`StockHolding.Worth`). Its move is amount × (price − the change's baseline,
   [S-2775]), so its sign is always the percent's: the day's move on the default 1-day period
   (`StockHolding.Change`).
-- **[S-2777]** The holding is a fact row under the price ([S-11161]): the amount held as its name ("10
+- **[S-2777]** The holding is a fact row under the item ([S-11161]): the amount held as its name ("10
   held", secondary) and its worth with its code as its value (primary), the signed move added from 300
   wide ("4,202.70 USD +82.95", `StockHolding.Held`, `Value`); before the extended print. Numbers
   through `LocaleFormat`.

@@ -1,58 +1,89 @@
+using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-1311] [S-11161] The price's one layout and its size, on the family's blocks ([S-6702], [S-6711]):
-/// the price a Readout on the family's 28 at the content's top ([S-2449]), the currency after it and the
-/// change beside it ([S-6707]: the currency gives way on a narrow card); the line under it says the
-/// session where the config asks for it ([S-11800]). Then 8 down a fact row each for the holding and the
-/// extended print where the config has them. One height by the rows; 240..360 wide.
+/// [S-1311] [S-11161] The price as one item of the item base ([S-16957]; owner, 2026-12-08: "Same anatomy as the device
+/// widgets: icon, name + detail line, big value right ... Fixed sizes, no giant icons"): the markets glyph, the instrument's
+/// name (a listed symbol, a coin's name), the day's change as its line (Critical while it falls, no green, [S-6706]; the
+/// session after it where the config asks, [S-11800]) and the price with its currency as the reading at its end. No bar:
+/// a price is no share. Under the item a fact row each for the holding and the extended print where the config has them.
 /// </summary>
 public static class StockLayout
 {
-    /// <summary>[S-11800] The narrowest card: a price of eight figures and the widest change still stand side by side.</summary>
-    public const double Narrowest = 240;
+    /// <summary>The parts its item has.</summary>
+    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
 
-    public const double Widest = 360;
+    /// <summary>[S-16957] What its face draws: the parts, the price a reading at the end. The one place its item's shape is said.</summary>
+    public static ItemShape Shape { get; } = ItemShape.Of(Parts, [], reading: true);
 
-    /// <summary>The widest change the price prints, in the language's figures: the fold does not move with the price.</summary>
+    /// <summary>The widest change the price prints, in the language's figures.</summary>
     public static string WorstChange => MarketQuote.ChangePercent(88.88);
 
-    /// <summary>[S-6707] Whether the currency is drawn and where the change stands, for a content <paramref name="width"/> wide.</summary>
-    public static ReadoutFold Fold(ReadoutText price, double width) => ReadoutRules.Fold(FamilyType.Big28, price, WorstChange, width);
+    /// <summary>[S-11161] The widest price at 28 with its currency after it, for the least width.</summary>
+    public static double EndWidth => Math.Ceiling((HeroFit.Ems("88,888.88") * FamilyType.Big28.FontSize) + (HeroFit.Ems(" USD") * FamilyType.Unit(FamilyType.Big28).FontSize));
 
     /// <summary>
-    /// [S-11161] [S-12481] The price's sizing: the reading, the line under it (always: it names the quote, its session
-    /// after the name where asked for; the view holds its place, so the sizing counts it, [S-12800]) and its rows.
+    /// [S-11161] The price's sizing: one item tall (the item base's one face, <see cref="ItemLayout.Face"/>), its least holding
+    /// the glyph, the change and the widest price, a relaxed most; with rows, each row's optimal under it, the card as tall as
+    /// they are.
     /// </summary>
     public static WidgetSizing Sizing(StockConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var rows = config.Rows;
-        var height = FamilySpace.ContentTop + FamilyType.Big28.LineHeight
-            + FamilyType.Under(FamilyType.Big28).LineHeight
-            + (rows > 0 ? FamilySpace.S2 + (rows * FamilyShape.Row1) : 0) + FamilySpace.Inset;
-        // [S-12834] [S-14500] Over rows the price stands at its own lines from its first ink on the card's inset, grown to a
-        // grid line (the view's band), and the rows at their optimal from there to the card's foot, every cell taller too:
-        // the rows stretch to fill it.
-        if (rows > 0)
+        var face = ItemLayout.Face(Shape, ItemLayout.WidestLine([WorstChange]), EndWidth);
+        if (config.Rows == 0)
         {
-            var grid = ItemGrid.Default();
-            height = ItemSize.Optimal(PriceBand, grid) + (rows * ItemSize.Optimal(FamilyShape.Row1, grid));
+            return face;
         }
 
-        // [S-17100] [S-17101] The price alone scales as one; over its rows the card is as tall as they are.
-        var sizing = WidgetSizing.Range(new(Narrowest, height), new(Narrowest, height), new(Widest, height));
-        return rows > 0 ? sizing with { KeepsHeight = true } : sizing.ScalesAsOne();
+        var height = face.Natural.Height + RowsHeight(config.Rows);
+        return WidgetSizing.Range(face.Min with { Height = height }, face.Natural with { Height = height }, face.Max with { Height = height }) with { KeepsHeight = true };
+    }
+
+    /// <summary>[S-14500] The rows under the item, each at its optimal on the grid.</summary>
+    public static double RowsHeight(int rows) => rows * ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
+
+    /// <summary>
+    /// [S-12481] What the price is of, short enough for the item's name: a listed symbol ("MSFT"; the instrument's name is on
+    /// the hover); a coin, whose id is no ticker ("bitcoin"), by its name from the search pick, else its id.
+    /// </summary>
+    public static string Name(StockConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var symbol = config.EffectiveSymbol;
+        return (config.Market == QuoteMarket.Crypto || symbol.Length == 0) && !string.IsNullOrWhiteSpace(config.DisplayName)
+            ? config.DisplayName.Trim()
+            : symbol;
     }
 
     /// <summary>
-    /// [S-12834] [S-14500] The price over rows as one length from the card's top edge: the inset less the value's ink over
-    /// its capitals, its line and its line under (the view grows it to a grid line, <c>StockView.Place</c>).
+    /// [S-1311] The price as its item: <paramref name="price"/> and its <paramref name="currency"/> at its end, the change
+    /// (<paramref name="changePercent"/>) its line in its role with <paramref name="session"/> after it (empty for none);
+    /// <paramref name="then"/> a moment pointed at on a history ([S-11912]): the price then, the moment its line.
     /// </summary>
-    public static double PriceBand => FamilySpace.Inset - LineInk.Of(FamilyType.Big28).Over
-        + FamilyType.Big28.LineHeight + FamilyType.Under(FamilyType.Big28).LineHeight;
+    public static Item Item(string name, string price, string currency, double? changePercent, string session, (string Price, string Caption)? then = null)
+    {
+        var change = MarketQuote.ChangePercent(changePercent);
+        var line = then?.Caption ?? string.Join(" · ", new[] { change, session }.Where(s => s.Length > 0));
+        var falling = then is null && changePercent < 0;
+        var value = then?.Price ?? price;
+        var unit = currency.Length > 0 ? " " + currency : string.Empty;
+        return new Item(
+            "price",
+            name,
+            new ItemLead(Glyphs.Market, ColourRole.TextPrimary),
+            line,
+            ItemEnd.Reading(value, unit),
+            Tooltip: $"{name} · {value}{unit} · {line}",
+            SubtitleRole: falling ? ColourRole.Critical : ColourRole.TextSecondary);
+    }
+
+    /// <summary>[S-12813] No quote: the instrument's item, "--" and why (<paramref name="why"/>; empty while not set up).</summary>
+    public static Item Nothing(string name, string why)
+        => new("price", name, new ItemLead(Glyphs.Market, ColourRole.TextSecondary), why, ItemEnd.Reading("--", string.Empty), Tooltip: why.Length > 0 ? $"{name} · {why}" : name);
 }

@@ -8,7 +8,7 @@ namespace Themia.Core.Model;
 /// holding where one is set and a row for the extended-hours print where it is asked for. Its chart is
 /// the <c>stockHistory</c> atom's. The instrument and its period are the SDK's <see cref="StockQuoteConfig"/>.
 /// </summary>
-public sealed class StockConfig : StockQuoteConfig, IContentAligned
+public sealed class StockConfig : StockQuoteConfig
 {
     /// <summary>
     /// [S-11800] The "Market hours" line under the price: the listing's session ("Market open", "Pre-market",
