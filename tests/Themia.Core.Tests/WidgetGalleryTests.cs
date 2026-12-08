@@ -24,7 +24,7 @@ public sealed class WidgetGalleryTests
 
     /// <summary>
     /// Sizes by the piece's name: "w30x20" is 30 × 20 cells and stretches both ways (least 3 each way); "m30x20" too, up to
-    /// twice that; "f30x20" keeps that size; "g30x20" may be wider (to every third width) but neither smaller nor taller (a ready-made group); a letter
+    /// twice that; "r30x6" may be wider, up to twice that, and keeps its height (one item, a reading); "f30x20" keeps that size; "g30x20" may be wider (to every third width) but neither smaller nor taller (a ready-made group); a letter
     /// after the height tells two of a size apart.
     /// </summary>
     private static PieceSize Size(GalleryPiece piece)
@@ -38,6 +38,7 @@ public sealed class WidgetGalleryTests
             'f' => new PieceSize(w, h, w, h, false, false),
             'g' => new PieceSize(w, h, w, h, true, false) { Widths = [.. Enumerable.Range(0, 40).Select(i => w + (3 * i))] },
             'm' => new PieceSize(w, h, 3, 3, true, true) { MaxW = 2 * w, MaxH = 2 * h },
+            'r' => new PieceSize(w, h, w, h, true, false) { MaxW = 2 * w },
             _ => new PieceSize(w, h, 3, 3, true, true),
         };
     }
@@ -97,6 +98,24 @@ public sealed class WidgetGalleryTests
         Assert.Equal(Wide, top.Sum(c => c.W) + ((top.Count - 1) * WidgetGallery.Gap));
         Assert.True(sheet.Columns.Count >= 2, $"{sheet.Columns.Count} columns");
         Assert.Equal(0, WidgetGallery.Ragged(sheet));
+    }
+
+    /// <summary>
+    /// [S-16552] A search of a few pieces, one far taller than the rest (a list beside readings): the short ones stand in a
+    /// column together, not each in a column of its own under which the room stays empty. Found by the search for "cpu"
+    /// once its four widgets stood whole in the gallery: one row of four, their feet 30 rows apart.
+    /// </summary>
+    [Theory]
+    [InlineData(147)]
+    [InlineData(114)]
+    [InlineData(102)]
+    public void S16552_a_tall_piece_beside_short_ones_still_has_even_feet(int width)
+    {
+        var sheet = WidgetGallery.Lay(Category("r30x6", "m12x8", "m30x12", "m30x30"), width, Size, title: 3);
+
+        AssertTidy(sheet, width);
+        AssertColumns(sheet, width);
+        Assert.True(WidgetGallery.Ragged(sheet) <= 10, $"feet {WidgetGallery.Ragged(sheet)} rows apart: {string.Join(", ", sheet.Columns)}");
     }
 
     [Fact]

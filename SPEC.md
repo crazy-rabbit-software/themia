@@ -3372,7 +3372,10 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   of such pieces, or the widest piece's least; the fewest widths that take every piece alone), each is filled
   ([S-16551]) and evened ([S-16552]), and the one that costs least is kept: the room under the shorter columns' feet (most),
   a piece no column takes whole (far the most: never in practice), the width left unfilled, how far the pieces are from their
-  own sizes, and a little for pieces side by side. Deterministic.
+  own sizes, and a little for pieces side by side; a way whose feet stand near each other (within 8 rows, or a piece that
+  keeps its height where that is taller) is kept before one that costs less with its feet further apart, and while none of
+  the three cheapest is such a way the next by cost are settled too (24 at the most): a list far taller than the readings
+  found with it stands beside them stacked, never four in a row over empty room (the search for "cpu"). Deterministic.
 - **[S-16551]** **A piece's size is its column's.** The shortest column (then the left-most) takes next the row that suits its
   width best, the larger pieces first: one piece **as wide as the column**, or, where one alone would be stretched or
   squeezed by more than a third (or cannot be that wide), several **side by side at one height** (up to 16: small ones that
