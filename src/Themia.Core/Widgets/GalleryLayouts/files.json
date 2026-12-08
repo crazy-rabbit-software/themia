@@ -18,7 +18,7 @@
       ]
     },
     {
-      "width": 33,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -26,15 +26,15 @@
               "pick": "folder",
               "x": 0,
               "y": 0,
-              "w": 33,
-              "h": 21
+              "w": 27,
+              "h": 22
             }
           ]
         }
       ]
     },
     {
-      "width": 33,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -42,8 +42,8 @@
               "pick": "recentFiles",
               "x": 0,
               "y": 0,
-              "w": 33,
-              "h": 24
+              "w": 27,
+              "h": 20
             }
           ]
         }
@@ -66,7 +66,7 @@
       ]
     },
     {
-      "width": 32,
+      "width": 27,
       "sections": [
         {
           "widgets": [
@@ -74,7 +74,7 @@
               "pick": "recycleBin",
               "x": 0,
               "y": 0,
-              "w": 32,
+              "w": 27,
               "h": 6
             }
           ]
