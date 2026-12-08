@@ -1,4 +1,5 @@
 using Themia.Sdk.Devices;
+using Themia.Sdk.Items;
 
 namespace Themia.Widget.DeviceBatteries;
 
@@ -54,9 +55,12 @@ public static class DeviceBatteriesRules
     /// source's level wins, <see cref="DeviceBatterySource"/>; the charging state, the kind and the
     /// name fill in from the others where it has none), a charging device left out unless
     /// <paramref name="showCharging"/>, ordered lowest battery first (then by name, then by id, so two
-    /// identical reads give one order), at most <paramref name="max"/>.
+    /// identical reads give one order), at most <paramref name="max"/>. [S-17622] With the user's
+    /// <paramref name="choice"/>: its hidden devices left out (one absent stays hidden for when it is back), the ones its
+    /// order names first as it names them, every other (a new device too) after them lowest battery first; the ceiling
+    /// counts the shown ones. Without one (the checklist's offer): every device.
     /// </summary>
-    public static List<DeviceBatteryRow> Arrange(IEnumerable<DeviceBatteryReading> readings, bool showCharging, int max)
+    public static List<DeviceBatteryRow> Arrange(IEnumerable<DeviceBatteryReading> readings, bool showCharging, int max, IItemChoice? choice = null)
     {
         ArgumentNullException.ThrowIfNull(readings);
 
@@ -85,15 +89,13 @@ public static class DeviceBatteriesRules
             }, container ?? reading.Container);
         }
 
-        return
-        [
-            .. rows
-                .Select(r => r.Row)
-                .Where(row => showCharging || row.Charging != true)
-                .OrderBy(row => row.Percent)
-                .ThenBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(row => row.Id, StringComparer.Ordinal)
-                .Take(Math.Max(1, max)),
-        ];
+        var listed = rows
+            .Select(r => r.Row)
+            .Where(row => showCharging || row.Charging != true)
+            .OrderBy(row => row.Percent)
+            .ThenBy(row => row.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(row => row.Id, StringComparer.Ordinal);
+        IEnumerable<DeviceBatteryRow> shown = choice is null ? listed : ItemOrder.Arrange(listed, row => row.Id, choice.Hidden, choice.Order);
+        return [.. shown.Take(Math.Max(1, max))];
     }
 }

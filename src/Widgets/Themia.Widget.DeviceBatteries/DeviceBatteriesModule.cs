@@ -35,7 +35,7 @@ public sealed class DeviceBatteriesModule : IWidgetModule
 
     /// <summary>[S-10006] Its two options are on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, Themia.Core.Model.WidgetConfig config)
-        => DeviceBatteriesMenu.Lines(menu, (DeviceBatteriesConfig)config);
+        => DeviceBatteriesMenu.Lines(menu, (DeviceBatteriesConfig)config, DeviceBatteryList.Now());
 
     public FrameworkElement CreateView(IWidgetHost host) => new DeviceBatteriesView(host);
 }

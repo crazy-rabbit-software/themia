@@ -99,13 +99,13 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
 
     private void OnLanguage(Locale locale) => Show();
 
-    /// <summary>[S-10001] The last read folded and ordered as device items; none: the face with why.</summary>
+    /// <summary>[S-10001] [S-17622] The last read folded and ordered as device items, the hidden ones left out, the user's order first; none: the face with why.</summary>
     private void Show()
     {
         var snapshot = _held ?? _host.DeviceBatteries.Last;
         var locale = Strings.Current;
         var rows = snapshot.Status == DeviceBatteryStatus.Ok
-            ? DeviceBatteriesRules.Arrange(snapshot.Readings, _config.ShowCharging, DeviceBatteriesConfig.MaxDevices)
+            ? DeviceBatteriesRules.Arrange(snapshot.Readings, _config.ShowCharging, DeviceBatteriesConfig.MaxDevices, _config)
             : [];
         IReadOnlyList<Item> items = rows.Count > 0
             ? [.. rows.Select(row => DeviceBatteriesItems.Item(row, _config.EffectiveThreshold, locale))]

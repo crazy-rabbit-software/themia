@@ -42,7 +42,7 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   Bluetooth & devices, Refresh. The card's Refresh reads Windows again now; the kit status's ring ([S-12481])
   turns while a read is out.
 - **[S-10006]** Its options are on the properties menu ([S-3719]) after Appearance: **Low battery
-  at** (a choice of the five thresholds) and **Show charging devices** (a switch). Nothing else: how
+  at** (a choice of the five thresholds), **Show charging devices** (a switch) and the devices shown ([S-17623]). Nothing else: how
   often Windows is asked is the host's ([S-4472], [S-4473]).
 
 Verified live on the development PC (2026-11-07): a Sony WH-1000XM4 headset over Bluetooth Classic
@@ -60,6 +60,21 @@ receiver here reports no battery to Windows and is correctly not listed.
   device items (three by default); a click opens Bluetooth & devices, its menu that and Refresh. Tests
   `DeviceBatteriesTests.S16665_`.
 - **[S-16666]** **Gap between items** on its page before Rows ([S-16634]): each device stands as a card of its own.
+- **[S-17620]** **Its devices are chosen** (owner, 2026-12-08: "the widgets like network drives or usb sticks i should be able
+  to select the ones shown"; WIDGET-RULES "a device list's items are chosen"). Its page reads the devices there now from
+  the SDK's `DeviceBatteryList.Now()`, the host's last read installed at start (`App()`, as `BluetoothList` and `DriveList`
+  are; a list of its own, since it holds device containers and game controllers no Bluetooth pass sees).
+- **[S-17621]** Its config is an `IItemChoice`: `hidden` and `order`, the device ids (a Bluetooth device's its endpoint id, as
+  the Bluetooth list's; a container's `container:{guid}`, a controller's `controller:{id}`; all stable across restarts),
+  copied by `Clone`, repaired by `ItemOrder` (an id empty or there twice dropped, a note each).
+- **[S-17622]** The list leaves out the hidden devices and puts the ones the order names first, as it names them; every
+  other, a new device too, after them lowest battery first (`DeviceBatteriesRules.Arrange` with the choice). A hidden
+  device that is gone stays hidden when it comes back; an ordered one keeps its place. The ceiling of 30 counts the shown
+  devices. A folded device is known by its most trusted reading's id ([S-10002]).
+- **[S-17623]** Its page offers them as the device list's one checklist (Shown, `ItemMenuLines.Checklist`, [S-16671]) after
+  Show charging devices: every device there now, hidden ones too, in the list's order, each with its kind's glyph and its
+  name ("Unknown device" for none); a box shows or hides it, a drag (or Ctrl+Up/Down) orders it. Before the first read it
+  says there is none. Tests `DeviceBatteriesChoiceTests`.
 - View links: a row read through a Bluetooth endpoint is that device by its address (a container's or a
   controller's reading none); the pointer on it publishes the device, and a row takes the hover fill while its device
   is pointed at elsewhere on the view ([S-11955], [S-11958]).
