@@ -9,17 +9,23 @@ namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-723] The Standard style's reading as one item of the item base ([S-16957]; owner, 2026-12-08: "Same anatomy as the device
-/// widgets: icon, name + detail line, big value right ... Fixed sizes, no giant icons"): the sky's glyph, the condition as its
-/// name ("Overcast"), how it feels and today's high and low as its line ("Feels 9° · 14° / 6°"), the temperature with its unit
-/// at its end. The place is never named ([S-12801]: the Header widget's). No bar: a temperature is no share.
+/// widgets: icon, name + detail line, big value right ... Fixed sizes, no giant icons"; a single reading's title is "the kind's
+/// own name ... over one detail line"): the sky's glyph, the kind's own name as its title, the condition leading its line with
+/// how it feels and today's high and low ("Overcast · Feels 9° · 14° / 6°"), the temperature with its unit at its end. The
+/// place is never named ([S-12801]: the Header widget's). No bar: a temperature is no share.
 /// </summary>
 public static class WeatherNowItems
 {
-    /// <summary>[S-723] The line: "Feels 9°" where the reply has it, today's "14° / 6°" where it has them; empty for neither.</summary>
+    /// <summary>[S-723] The item's title: the kind's own name in <paramref name="locale"/>.</summary>
+    public static string Title(Locale locale) => WeatherNowStr.Widget_WeatherCurrent_Label.Text(locale);
+
+    /// <summary>
+    /// [S-723] The line: the condition first, then "Feels 9°" where the reply has it and today's "14° / 6°" where it has them.
+    /// </summary>
     public static string Line(Locale locale, CurrentWeather reading)
     {
         ArgumentNullException.ThrowIfNull(reading);
-        var parts = new List<string>(2);
+        var parts = new List<string>(3) { WeatherReport.Describe(reading.Code) };
         if (reading.FeelsLike is { } feels && double.IsFinite(feels))
         {
             parts.Add(WeatherNowStr.WidgetsC_Weather_FeelsShort.Format(locale, ("temperature", WeatherReport.Degrees(feels))));
@@ -38,18 +44,30 @@ public static class WeatherNowItems
     {
         ArgumentNullException.ThrowIfNull(reading);
         var (number, degrees) = WeatherReport.TemperatureParts(reading.Temperature, unit);
-        var condition = WeatherReport.Describe(reading.Code);
+        var title = Title(locale);
         var line = Line(locale, reading);
         return new Item(
             "now",
-            condition,
+            title,
             new ItemLead(WeatherGlyph.Of(WeatherReport.Look(reading.Code)), ColourRole.TextPrimary),
             line,
             ItemEnd.Reading(number, degrees),
-            Tooltip: line.Length > 0 ? $"{condition} · {number}{degrees} · {line}" : $"{condition} · {number}{degrees}");
+            Tooltip: $"{title} · {number}{degrees} · {line}");
     }
 
-    /// <summary>[S-12813] No reading: the unknown sky, "--" at its end and why (<paramref name="why"/>; empty while not set up).</summary>
-    public static Item Nothing(string why)
-        => new("now", string.Empty, new ItemLead(Glyphs.Weather, ColourRole.TextSecondary), why, ItemEnd.Reading("--", "°"), Tooltip: why);
+    /// <summary>
+    /// [S-12813] No reading (WR-10, WR-11): the same two-line item, the unknown sky, the kind's name over why
+    /// (<paramref name="why"/>; empty while not set up), "--" at its end with the unit a reading has in <paramref name="unit"/>.
+    /// </summary>
+    public static Item Nothing(Locale locale, string why, TemperatureUnit unit)
+    {
+        var title = Title(locale);
+        return new(
+            "now",
+            title,
+            new ItemLead(Glyphs.Weather, ColourRole.TextSecondary),
+            why,
+            ItemEnd.Reading("--", WeatherReport.UnitSymbol(unit)),
+            Tooltip: why.Length > 0 ? $"{title} · {why}" : title);
+    }
 }

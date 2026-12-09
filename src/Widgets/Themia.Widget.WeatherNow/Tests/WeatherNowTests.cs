@@ -33,22 +33,31 @@ public sealed class WeatherNowTests
     }
 
     [Fact]
-    public void S723_standard_is_an_item_the_sky_the_condition_how_it_feels_and_today_and_the_temperature_at_its_end()
+    public void S723_standard_is_an_item_the_kinds_name_over_the_condition_how_it_feels_and_today_and_the_temperature_at_its_end()
     {
         var reading = new CurrentWeather(7.4, 4.6, 80, 10, 3) { Days = [new ForecastDay(new DateOnly(2026, 12, 8), 3, 2.2, 9.6, 0)] };
         var item = WeatherNowItems.Item(Locale.En, reading, TemperatureUnit.Celsius);
-        Assert.Equal(WeatherReport.Describe(3), item.Title);
-        Assert.Equal("Feels 5° · 10° / 2°", item.Subtitle);
+
+        // The kind's own name is the title (the owner's single readings), the condition leads the line.
+        Assert.Equal(Kind.Label.Text(Locale.En), item.Title);
+        Assert.Equal($"{WeatherReport.Describe(3)} · Feels 5° · 10° / 2°", item.Subtitle);
         Assert.Equal(("7", "°C"), (item.End!.Value, item.End.Unit));
         Assert.Equal(WeatherGlyph.Of(WeatherReport.Look(3)), item.Lead!.Glyph);
         Assert.Null(item.Bar);
 
         // A part the reply has none of takes no room: no feels-like, no day.
-        Assert.Equal(string.Empty, WeatherNowItems.Line(Locale.En, new CurrentWeather(7, null, null, null, 3)));
+        Assert.Equal(WeatherReport.Describe(3), WeatherNowItems.Line(Locale.En, new CurrentWeather(7, null, null, null, 3)));
+    }
 
-        // [S-12813] No reading: "--" and why.
-        var nothing = WeatherNowItems.Nothing("No network");
-        Assert.Equal(("--", "No network"), (nothing.End!.Value, nothing.Subtitle));
+    [Fact]
+    public void S723_with_no_reading_the_item_keeps_its_title_over_why_and_the_readings_unit()
+    {
+        // WR-10, WR-11: the same two-line item as a reading's, never a status line alone; the unit stays the reading's.
+        var nothing = WeatherNowItems.Nothing(Locale.En, "No network", TemperatureUnit.Celsius);
+        Assert.Equal(Kind.Label.Text(Locale.En), nothing.Title);
+        Assert.Equal("No network", nothing.Subtitle);
+        Assert.Equal(("--", "°C"), (nothing.End!.Value, nothing.End.Unit));
+        Assert.Equal("°F", WeatherNowItems.Nothing(Locale.En, "No network", TemperatureUnit.Fahrenheit).End!.Unit);
     }
 
     [Fact]
