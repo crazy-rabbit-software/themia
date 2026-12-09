@@ -120,6 +120,26 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   versions of the base widget. like bar graph, candlestick, filled area and the line one. (others as well if they make
   sense)". The graph behind or under an item is drawn as the filled area, the line, bars or candles, the user's choice;
   the item itself is the same in each.
+- **WR-25 What a base is.** 2026-12-09, on the review of the six base sheets: "we need to bring some order into this.
+  first propose what you think a base even is. a base for me should be just the basic layout of an individual item designed
+  in a way that individual components can be used or left out but that it still looks very similar. a base then gets used
+  by differnt widgets, a widget is always scoped to display something like the cpu usage, memory usage, weather forecast
+  etc." A base is one item's layout, its parts each used or left out; a widget is one thing shown in a base.
+- **WR-26 A list is its base several times; a list and the gallery are no bases.** 2026-12-09: "the list version of a
+  base is mostly just multiple of the individual bases together, except for maybe a special case like a table view."; of
+  the device list sheet: "okey so device list is a base too, this should not be the case actually. we start with the most
+  basic bases like the individual device, and then a device list is just that but with multiple devices, so it should not
+  appear as own base here."; "gallery is not a base."
+- **WR-27 The bases are code of their own; the widgets use it.** 2026-12-09: "now i want to go ahead and just work on the
+  bases. the bases should also be completely extracted from the widgets code, the widgets than use the bases code. if we
+  change something in the layout it should then automatically change for all the widgets because they use the base."
+- **WR-28 The gauge is a base of its own; bar, bars, ring, signal and the phase month go.** 2026-12-09, of the item with
+  its graph: "base 2 i like, but gauge style should be its own base, disk bars and memoery bars should not be a thing
+  either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed, the gauge
+  look should be improved on though."
+- **WR-29 A grid's cell is a design of its own.** 2026-12-09, of the list rows: "base 3 i like except for the grid types,
+  the grid types should be designed not just rows inside an item, but actual fluent design. maybe icon on the topleft,
+  etc... also so that it can be reused everywhere".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
