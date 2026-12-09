@@ -6589,8 +6589,8 @@ is gone ([S-3585]). Owning files: `Shell/ColorChoice.cs`, `Interop/ScreenColorPi
 and, for the CPU and the GPU, its items, each a widget of its own with its sizes; where a line below
 speaks of the reading over its history in one card, or of a size ladder, it is the atoms' now.*
 
-The six meters (CPU, memory, disk, battery, network, ping) share one view, `MeterView` (the SDK's,
-`Themia.Sdk.WinUI`), and differ only in a `MeterPart` per kind, each in its module project
+The six meters (CPU, memory, disk, battery, network, ping) each have their own view over the bases ([S-17862]; the
+shared `MeterView` is gone), and differ in a `MeterSource` per kind, each in its module project
 (`src/Widgets/Themia.Widget.<Kind>/<Kind>Meter.cs`): where the number comes from, what the chart
 plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceTests`).
 
@@ -8365,8 +8365,8 @@ Tests `SystemDataHubTests` (`S25xx_`).
 Owner's decision 2026-11-12 (Widget sizing (SIZE), [S-2438]): the system readings are split into
 small widgets (atoms) that each show one part at a fixed content, composed side by side or in a group;
 the old big cards come back only as ready-made groups ([S-2470]). Shared code (one path, so atoms of
-one subject read the same source and agree to the digit): `MeterView` (the reading, history and items
-faces), `MeterPart.Atom`, `MeterLook`, `MeterSizing` and `MeterPlan` (the sizes and where the parts
+one subject read the same source and agree to the digit): `MeterFeed` and `MeterSource` (non-visual; each widget's own
+view fills the bases, [S-17862]), `MeterLook`, `MeterSizing` and `MeterPlan` (the sizes and where the parts
 stand), `DetailView` (the list face), `AtomMenuLines`; configs `ReadingConfig`, `HistoryConfig`. A fact is a
 single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 (Core), each atom's module tests.
