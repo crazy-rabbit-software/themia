@@ -14,7 +14,7 @@ adapter as an item is the SDK's `DeviceItems.Adapter`. Tests: `Tests/NetworkAdap
   every counted adapter with an address or traffic, busiest first ([S-2416]). A click opens Windows' network status page.
 - **[S-17472]** **The device item list** (owner, 2026-12-08: "network adaptors should have the same design as the usb sticks
   for example."): the adapters are drawn exactly as the USB sticks' list draws its sticks, on the item base (`ItemList`,
-  `ItemView`), in its arrangements (List, Row list, Column list, Grid, Table: `ItemStyles.All`). One adapter is one item
+  `ItemView`), in its arrangements (List, Column list, Grid, Table: `ItemStyles.All`). One adapter is one item
   (`DeviceItems.Adapter`): its kind's glyph as the lead (Wi-Fi, Ethernet, cellular, any other network), its name as the
   title, its address and link speed under it ("192.168.1.42 · 1.2 Gbps"; whichever it has; neither: no line), its download
   now as the reading at the end ("3.4" "MB/s"; an idle adapter "0" "B/s"), both rates in its tooltip. No bar: an adapter has

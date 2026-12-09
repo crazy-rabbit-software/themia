@@ -147,12 +147,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
         get => _cells;
         set
         {
-            var (own, narrow) = (OwnCell, Narrow);
+            var own = OwnCell;
             _cells = value ?? ItemCells.Base;
 
-            // [S-18646] [S-18647] A grid's items are the tile on the base's cells and a row list's the column item (the narrow
-            // column item on its cells); in a kind's own cells both are its stack: made again.
-            if (own != OwnCell || narrow != Narrow)
+            // [S-18646] A grid's items are the tile on the base's cells; in a kind's own cells its stack: made again.
+            if (own != OwnCell)
             {
                 Unmake();
             }
@@ -161,19 +160,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
     }
 
-    /// <summary>[S-18647] Whether a row list's items are the narrow column item.</summary>
-    private bool Narrow => _style == ItemStyle.RowList && _cells.Narrow;
-
     /// <summary>
-    /// [S-18646] Whether the kind states its own cell for the arrangement (the forecast's day): its grid and its row list draw
-    /// the stack of its parts, not the tile and the column item.
+    /// [S-18646] Whether the kind states its own cell for the arrangement (the forecast's day): its grid draws the stack of its
+    /// parts, not the tile (a row list is a kind's own columns alone, [S-16942]).
     /// </summary>
-    private bool OwnCell => _style switch
-    {
-        ItemStyle.Grid => _cells.CellWidth is not null,
-        ItemStyle.RowList => _cells.AcrossWidth is not null,
-        _ => false,
-    };
+    private bool OwnCell => _style == ItemStyle.Grid && _cells.CellWidth is not null;
 
     /// <summary>[S-16634] The grid blocks between two items (0..4: touching to four cells), each then a card of its own.</summary>
     public int Gap
@@ -303,7 +294,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         while (_views.Count < items.Count)
         {
-            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell, Narrow);
+            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell);
             view.Lead.Own = Lead;
             Hook(view);
             _views.Add(view);

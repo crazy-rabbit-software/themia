@@ -23,7 +23,7 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   contacts has the search box that should be kept"): a person is an item (`ContactItems.Item`): their monogram the lead
   ([S-586]; the people glyph in a 16 slot, where two initials do not read), their name, their role ("Engineer · Contoso")
   under it, their address the note, their number at the end (left out by default); every arrangement of the base (List,
-  Row list, Column list, Grid, Table: its columns Name, Role, Email, Phone in the parts' order under their titles), its
+  Column list, Grid, Table: its columns Name, Role, Email, Phone in the parts' order under their titles), its
   gap and Rows (a new card five) under the search field's band where **Search box** is on (`ContactsModule.Sizing`: the
   base's sizing and the band's 30). A click writes to them, else calls them ([S-1277]); the keys are the item base's
   ([S-16955]) and type-ahead puts the cursor on a name ([S-1983]); their menu is [S-587]'s. With the box off the card

@@ -17,7 +17,7 @@ public enum ItemStyle
     /// <summary>[S-16941] Each item its own block, stacked (the device list: icon, name over details, value, bar under).</summary>
     List = 0,
 
-    /// <summary>[S-16942] The items side by side across, each a column of its parts.</summary>
+    /// <summary>[S-16942] The items side by side across, each a column of its parts on its kind's own column (the forecast's days, <see cref="ItemCells.AcrossWidth"/>): no base's arrangement.</summary>
     RowList = 1,
 
     /// <summary>[S-16943] [S-17331] The items stacked in one column of compact rows: the Compact density.</summary>
@@ -305,14 +305,11 @@ public interface IItemChoice
 
 /// <summary>
 /// [S-16953] A kind's own measures of its items where the base's do not fit its data (the forecast's 60 columns and
-/// 80 × 100 cells): a row list's item width and a grid's cell; null takes the base's from the parts drawn. [S-18647]
-/// <paramref name="Narrow"/>: a row list's items are the narrow column item (a single item in that base).
+/// 80 × 100 cells): a row list's item width (a row list is a kind's own columns alone: it has no base, [S-16942]) and a grid's
+/// cell; null takes the base's from the parts drawn.
 /// </summary>
-public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = null, double? CellHeight = null, bool Narrow = false)
+public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = null, double? CellHeight = null)
 {
     /// <summary>The base's own.</summary>
     public static ItemCells Base { get; } = new();
-
-    /// <summary>[S-18647] The narrow column item's: a row list of narrow columns.</summary>
-    public static ItemCells NarrowColumn { get; } = new(Narrow: true);
 }

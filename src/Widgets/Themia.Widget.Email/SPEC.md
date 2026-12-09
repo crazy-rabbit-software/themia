@@ -38,7 +38,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   also be a base style where this data is shown as a table"): a message is an item (`MailSpec.Base`): its sender the title
   (unread strong and primary, read plain and secondary: no lead, [S-2270]), its subject under it (its preview after it,
   "Subject – preview", where **Preview** is on), when it came at its end (the kit's compact age), its account's name the
-  note (left out by default, [S-12801]); every arrangement (List, Row list, Column list, Grid, Table: its columns From,
+  note (left out by default, [S-12801]); every arrangement (List, Column list, Grid, Table: its columns From,
   Subject, Account, Date in the parts' order, its column titles on by default), its gap and Rows (a new card five). It
   stays a kit view through `ItemKit` ([S-16958]): a click opens a message, the Menu key and a right click its menu
   ([S-544]), Delete deletes it where its account allows. Tests `EmailItemTests`, `EmailMenuTests`.
