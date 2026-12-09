@@ -163,6 +163,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-37 A gauge has a critical section, and takes the colour of the segment its value is in.** 2026-12-09: "or for cpu
   you should have a critical section like the last 5% or so. same for other metrics. the color of the gauge should then
   change to show the color of the segment the value is currently in."
+- **WR-38 A column item is a column, not a tile.** 2026-12-09, shown four column designs (140 wide, 130 to 180 tall)
+  and three narrow ones (70 to 90 wide): "none of these. the column items are more like tiles, they almost have an aspect
+  ratio of 1 to 1. this should obviously not be. you can also rotate text if needed. redesign".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
