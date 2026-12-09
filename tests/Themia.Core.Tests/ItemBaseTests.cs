@@ -311,12 +311,10 @@ public sealed class ItemBaseTests
         Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, device, ItemCells.Base, Grid).Height);
         Assert.Equal(ItemLayout.CompactNatural(DeviceItems.Shape([ItemPart.Bar])), ItemLayout.CompactNatural(device));
 
-        // A card has no value block: its bar is its track under the parts, wherever the kind puts it.
-        Assert.Equal(ItemLayout.CellNatural(BarUnder), ItemLayout.CellNatural(device));
-        Assert.Equal(ItemLayout.CellNatural(DeviceItems.Shape([ItemPart.Bar])) + ItemLayout.CellBar, ItemLayout.CellNatural(device));
-
-        // A row list's bar stands in its column wherever the kind puts it.
-        Assert.Equal(ItemLayout.ColumnNatural(BarUnder), ItemLayout.ColumnNatural(device));
+        // [S-17740] A card's and a column's bar at the value lies in its value block too: the end's slot holds the line, 8 and
+        // the track, 36.
+        Assert.Equal(36, ItemLayout.EndSlot(device));
+        Assert.Equal(24, ItemLayout.EndSlot(DeviceItems.Shape([ItemPart.Bar])));
 
         // The list and the face are rows of 60; the bar takes no width of its own (it lies in the value's block).
         Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, Lay(ItemStyle.List, 5, 300, 200, shape: device).Boxes.Select(b => b.Y));
@@ -352,9 +350,13 @@ public sealed class ItemBaseTests
         Assert.Equal((width - 12 - 36, 36.0), (bar.BarLeft!.Value, bar.BarWidth));
         Assert.Equal(bar.ValueRight, bar.BarLeft.Value + bar.BarWidth);
 
-        // A dense or compact row's block is its own line, gap and track, square too.
+        // [S-17740] A dense or compact row's block is its own line, gap and track, square too: Compact the Body's 20, 4, 4.
         Assert.Equal(24, ItemLayout.BlockSide(ItemDensity.Dense));
-        Assert.Equal(24, ItemLayout.EndPlace(width, bar: true, ItemDensity.Compact).BarWidth);
+        Assert.Equal(28, ItemLayout.EndPlace(width, bar: true, ItemDensity.Compact).BarWidth);
+        foreach (var density in new[] { ItemDensity.Regular, ItemDensity.Dense, ItemDensity.Compact })
+        {
+            Assert.Equal(ItemLayout.ValueTypeOf(density).LineHeight + ItemLayout.BarGap(density) + FamilyShape.Track, ItemLayout.BlockSide(density));
+        }
 
         // The unit stands after its number at the number's size: it widens the line.
         Assert.Equal(ItemLayout.ValueType.FontSize, ItemLayout.UnitType.FontSize);
@@ -363,6 +365,61 @@ public sealed class ItemBaseTests
         var percent = ItemLayout.ValueWidth(new ReadoutText("31", "%"));
         var rate = ItemLayout.ValueWidth(new ReadoutText("31", "MB/s"));
         Assert.True(alone < percent && percent < rate, $"{alone} < {percent} < {rate}");
+    }
+
+    [Fact]
+    public void S17740_every_arrangement_draws_the_value_block_at_its_density()
+    {
+        // A grid's card and a row list's column draw the List item's block; a table's row the Compact row's.
+        Assert.Equal(ItemDensity.Regular, ItemLayout.ValueDensity(ItemStyle.Grid));
+        Assert.Equal(ItemDensity.Regular, ItemLayout.ValueDensity(ItemStyle.RowList));
+        Assert.Equal(ItemDensity.Regular, ItemLayout.ValueDensity(ItemStyle.List));
+        Assert.Equal(ItemDensity.Compact, ItemLayout.ValueDensity(ItemStyle.ColumnList));
+        Assert.Equal(ItemDensity.Compact, ItemLayout.ValueDensity(ItemStyle.Table));
+        Assert.Equal(ItemDensity.Dense, ItemLayout.ValueDensity(ItemStyle.DenseList));
+        Assert.Equal(ItemLayout.ValueType, ItemLayout.ValueTypeOf(ItemDensity.Regular));
+        Assert.All(new[] { ItemDensity.Regular, ItemDensity.Dense, ItemDensity.Compact }, d => Assert.True(ItemLayout.ValueTypeOf(d).SemiBold));
+
+        // The Compact block (28) stands in the Compact row (28).
+        Assert.Equal(FamilyShape.Row1, ItemLayout.BlockSide(ItemDensity.Compact));
+    }
+
+    [Theory]
+    [InlineData(ItemStyle.Grid, 140, 160)]
+    [InlineData(ItemStyle.RowList, 140, 170)]
+    public void S17741_a_column_and_a_card_are_one_size_whatever_parts_a_kind_draws(ItemStyle style, double width, double height)
+    {
+        // Owner, 2026-12-08 (WR-19): "a lot of the widgets that have the same underlying kind have a different size in the
+        // preview you just gave me, this should not be." The devices, the adapters, the meetings and the contacts.
+        ItemShape[] kinds =
+        [
+            DeviceItems.Shape([]),
+            DeviceItems.AdapterShape([]),
+            ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End], [], action: true),
+            ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End], []),
+            ItemShape.Of([ItemPart.Title], []),
+            DeviceItems.Shape([ItemPart.Bar, ItemPart.Subtitle]),
+        ];
+        Assert.All(kinds, shape => Assert.Equal((width, height), ItemLayout.Size(style, shape, ItemCells.Base, Grid)));
+
+        // Whole grid cells, and every part the base has fits in it.
+        Assert.Equal(0, height % Grid.Pitch);
+        Assert.All(kinds, shape => Assert.True(ItemLayout.CellNatural(shape) <= ItemLayout.CellOne && ItemLayout.CellOne <= 160));
+
+        // A kind with its own column or card (the forecast's) keeps its parts' measures.
+        var day = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note], []);
+        Assert.Equal(190, ItemLayout.Size(ItemStyle.RowList, day, new ItemCells(AcrossWidth: 56), Grid).Height);
+        Assert.Equal(100, ItemLayout.Size(ItemStyle.Grid, day, new ItemCells(CellWidth: 80, CellHeight: 96), Grid).Height);
+    }
+
+    [Fact]
+    public void S17742_a_cards_end_slot_is_as_tall_as_the_tallest_end_its_list_draws()
+    {
+        // Every card of a line stands its end at one place: a Join button and a time in one slot of 28, a reading with its bar 36.
+        var meeting = ItemShape.Of([ItemPart.Title, ItemPart.Subtitle, ItemPart.End], [], action: true);
+        Assert.Equal(FamilyShape.Button, ItemLayout.EndSlot(meeting));
+        Assert.Equal(FamilyType.Body.LineHeight, ItemLayout.EndSlot(ItemShape.Of([ItemPart.Title, ItemPart.End], [])));
+        Assert.Equal(ItemLayout.BlockSide(ItemDensity.Regular), ItemLayout.EndSlot(DeviceItems.Shape([])));
     }
 
     [Fact]

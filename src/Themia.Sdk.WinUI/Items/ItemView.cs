@@ -31,14 +31,14 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, the bar under it.
 /// <b>Dense list</b> (the Dense density, [S-17470]): the List item tighter, 40 tall: a 24 lead, the title (Body) over its subtitle
 /// (Caption), the end in Caption, all centred down the row.
-/// <b>Row list</b> and <b>Grid</b>: a column of its parts, centred: the title, the 32 lead, the end, the bar (standing up in a
-/// row list), the subtitle, the note. <b>Table</b>: each part in its column. [S-17730] A bar under the value (the devices', the
-/// readings') lies under the item's end instead, as wide as the value block is tall (<see cref="ItemLayout.BlockSide"/>), its
-/// right end one inset from the item's edge (<see cref="ItemLayout.EndPlace"/>), the value's line centred over it; an item
-/// without a bar ends its line on that edge (WR-21): in a List item, a Dense and a Column list row; a grid's card draws it as
-/// its track under the parts. A part the item has none of, or the user left
-/// out ([S-16670]), takes no room and is not drawn: the others close up. The item is its box edge to edge (WR-3): the list
-/// lights it under the pointer.
+/// <b>Row list</b> and <b>Grid</b>: a column of its parts, centred as one block: the title, the 32 lead, the end's slot, a bar
+/// under the row (standing up in a row list), the subtitle, the note, each at one place in every cell ([S-17742]).
+/// <b>Table</b>: each part in its column. [S-17730] [S-17740] A reading is the value block in every arrangement (its number and
+/// its unit at one size on one line, at the arrangement's density); a bar at the value (the devices', the readings') lies under
+/// that line, as wide as the block is tall (<see cref="ItemLayout.BlockSide"/>), the line centred over it; in a row the block
+/// ends one inset from the item's edge (<see cref="ItemLayout.EndPlace"/>) and an item without a bar ends its line on that edge
+/// (WR-21); a table's bar is its column. A part the user left out ([S-16670]) takes no room and is not drawn: the others close
+/// up. The item is its box edge to edge (WR-3): the list lights it under the pointer.
 /// </summary>
 public sealed partial class ItemView : Grid
 {
@@ -47,36 +47,39 @@ public sealed partial class ItemView : Grid
     private readonly TextBlock _title;
     private readonly TextBlock _subtitle;
     private readonly TextBlock _note;
-    private readonly StackPanel? _reading;
     private readonly TextBlock _figure;
     private readonly TextBlock _end;
     private readonly TextBlock _second;
-    private readonly StackPanel _ends;
+    private readonly ItemEndsPanel _ends;
     private readonly Button _action;
     private readonly ChartBar _bar;
     private readonly Panel? _texts;
     private readonly ItemBarAt _barAt;
-    private readonly bool _side;
+    private readonly bool _vertical;
 
-    // [S-17730] A Dense or Compact row's end with its bar under it (a List item's is its reading's block).
-    private readonly StackPanel? _endBlock;
+    // [S-17730] [S-17740] The value block, one in every arrangement: the end's line (a reading's number and unit, a text, a
+    // button) and, where the bar lies at the value, the bar under it (a table's bar is its column).
+    private readonly Grid _line;
+    private readonly StackPanel _block;
+    private readonly bool _atValue;
 
-    /// <summary>An item in <paramref name="style"/>, its bar under it or (<paramref name="barAt"/> Side) up at its right side.</summary>
+    /// <summary>An item in <paramref name="style"/>, its bar under the row or (<paramref name="barAt"/> Value) under its value.</summary>
     public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under)
     {
         ArgumentNullException.ThrowIfNull(host);
         _style = style;
 
-        // [S-17180] A row list's bar stands in its column and a table's is its column, and a grid's card draws it under its
-        // parts, wherever the kind puts it.
+        // [S-17740] A bar at the value lies under the value's line in every arrangement but a table, whose bar is its column; a
+        // bar under the row stands up in a row list's column and is a track under a card's parts.
         _barAt = barAt;
-        _side = barAt == ItemBarAt.Value && style is ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList;
+        _atValue = barAt == ItemBarAt.Value && style != ItemStyle.Table;
         Background = Family.Brush(ColourRole.Clear);
 
         // [S-12831] An item of its widget: the layout dump and the item check see its box.
         ItemMark.Mark(this);
 
         var vertical = style is ItemStyle.RowList or ItemStyle.Grid;
+        _vertical = vertical;
         var compact = style is ItemStyle.ColumnList or ItemStyle.Table;
         var dense = style == ItemStyle.DenseList;
 
@@ -96,45 +99,36 @@ public sealed partial class ItemView : Grid
         // [S-17470] A dense row's end in Caption, as its second line.
         _end = Line(dense ? FamilyType.Caption : FamilyType.Body, ColourRole.TextSecondary);
         _second = Line(dense ? FamilyType.Caption : FamilyType.Body, ColourRole.TextSecondary);
-        _end.TextTrimming = TextTrimming.None;
+        // [S-17742] An end text cut with its ellipsis where its card is narrower than it (a row's end column takes its whole width).
         _second.TextTrimming = TextTrimming.None;
         Family.Figures(_end);
         Family.Figures(_second);
-        _ends = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S2, VerticalAlignment = VerticalAlignment.Center, Children = { _end, _second } };
+        _ends = new ItemEndsPanel { Children = { _end, _second } };
         _action = ControlsBlock.TextButton(string.Empty, main: true, () => Acted?.Invoke(this));
-        _action.VerticalAlignment = VerticalAlignment.Center;
-        _bar = new ChartBar(vertical: style == ItemStyle.RowList);
+        _bar = new ChartBar(vertical: style == ItemStyle.RowList && !_atValue);
 
-        // [S-17730] A reading's number and its unit on one line, the unit at the number's size (owner, 2026-12-09: "the unit
-        // should be shown in the same font size as the value itself"); right-aligned at the item's edge, or centred over its
-        // bar where it has one (LayValue).
-        _figure = Line(ItemLayout.ValueType, ColourRole.TextPrimary);
+        // [S-17730] [S-17740] A reading's number and its unit on one line, the unit at the number's size (owner, 2026-12-09: "the
+        // unit should be shown in the same font size as the value itself"), at the arrangement's density; right-aligned at the
+        // item's edge, or centred over its bar where it has one (LayValue).
+        var density = ItemLayout.ValueDensity(style);
+        _figure = Line(ItemLayout.ValueTypeOf(density), ColourRole.TextPrimary);
         _figure.TextTrimming = TextTrimming.None;
-        _figure.HorizontalAlignment = HorizontalAlignment.Right;
-        _figure.TextAlignment = TextAlignment.Right;
         Family.Figures(_figure);
-        if (style == ItemStyle.List)
+        _line = new Grid { Children = { _figure, _ends, _action } };
+        foreach (var part in new FrameworkElement[] { _figure, _ends, _action })
         {
-            _reading = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, Children = { _figure } };
+            part.VerticalAlignment = vertical ? VerticalAlignment.Top : VerticalAlignment.Center;
         }
 
-        if (_side)
+        _block = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Stretch, Children = { _line } };
+        if (_atValue)
         {
             // The bar under the value: as wide as the block is tall, its gap over it.
-            var density = ItemDensities.Of(style);
             _bar.Width = ItemLayout.BlockSide(density);
             _bar.Height = FamilyShape.Track;
             _bar.HorizontalAlignment = HorizontalAlignment.Center;
             _bar.Margin = new Thickness(0, ItemLayout.BarGap(density), 0, 0);
-            if (_reading is not null)
-            {
-                _reading.Children.Add(_bar);
-            }
-            else
-            {
-                _ends.VerticalAlignment = VerticalAlignment.Top;
-                _endBlock = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, Children = { _ends, _bar } };
-            }
+            _block.Children.Add(_bar);
         }
 
         if (vertical)
@@ -144,15 +138,19 @@ public sealed partial class ItemView : Grid
         else if (style == ItemStyle.Table)
         {
             Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0);
-            foreach (var part in new FrameworkElement[] { _lead, _title, _subtitle, _note, _ends, _action, _bar })
+            foreach (var part in new FrameworkElement[] { _lead, _title, _subtitle, _note, _block, _bar })
             {
                 part.VerticalAlignment = VerticalAlignment.Center;
                 Children.Add(part);
             }
 
             _bar.HorizontalAlignment = HorizontalAlignment.Stretch;
-            _ends.HorizontalAlignment = HorizontalAlignment.Right;
-            _action.HorizontalAlignment = HorizontalAlignment.Right;
+            foreach (var part in new FrameworkElement[] { _figure, _ends, _action })
+            {
+                part.HorizontalAlignment = HorizontalAlignment.Right;
+            }
+
+            _figure.TextAlignment = TextAlignment.Right;
         }
         else
         {
@@ -184,30 +182,19 @@ public sealed partial class ItemView : Grid
         _room = end is null ? 0 : room;
         if (row)
         {
-            // Every part of the end column (one shows): the gap before it and the mark's room.
-            var before = new Thickness(FamilySpace.S3 + _room, 0, 0, 0);
-            foreach (var part in new FrameworkElement?[] { _reading, _endBlock ?? _ends, _action })
-            {
-                if (part is not null)
-                {
-                    part.Margin = before;
-                }
-            }
+            // [S-17740] The end column holds the one value block: the gap before it and the mark's room.
+            _block.Margin = new Thickness(FamilySpace.S3 + _room, 0, 0, 0);
+            ApplyHeld();
         }
 
-        return end switch
-        {
-            null => null,
-            _ when ReferenceEquals(end, _reading) => _figure,
-            _ when ReferenceEquals(end, _endBlock) => _ends,
-            _ => end,
-        };
+        return end;
     }
 
-    /// <summary>The end part shown in the row's end column (the reading, the end's texts or block, the button), or null.</summary>
+    /// <summary>The part shown on the value block's line in the row's end column (the reading, the end's texts, the button), or null.</summary>
     private FrameworkElement? ShownEnd()
-        => _reading is { Visibility: Visibility.Visible } reading ? reading
-            : _ends.Visibility == Visibility.Visible ? _endBlock ?? (FrameworkElement)_ends
+        => _block.Visibility != Visibility.Visible ? null
+            : _figure.Visibility == Visibility.Visible ? _figure
+            : _ends.Visibility == Visibility.Visible ? _ends
             : _action.Visibility == Visibility.Visible ? _action
             : null;
 
@@ -246,19 +233,17 @@ public sealed partial class ItemView : Grid
     /// </summary>
     private void BuildRow(bool compact, bool dense)
     {
-        Padding = compact || dense || _side
+        Padding = compact || dense || _atValue
             ? new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0)
             : new Thickness(FamilySpace.Inset, FamilySpace.ContentTop, FamilySpace.Inset, 0);
-        FrameworkElement ends = _endBlock is null ? _ends : _endBlock;
-        ends.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
+        _block.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
         _ends.HorizontalAlignment = HorizontalAlignment.Right;
-        _action.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
         _action.HorizontalAlignment = HorizontalAlignment.Right;
 
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        if (_side)
+        if (_atValue)
         {
             // One row, every part centred down it: the bar is in the end's block (the reading's, a dense or compact end's).
             RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -289,42 +274,49 @@ public sealed partial class ItemView : Grid
         }
 
         Place(_texts!, 0, 1);
-        if (_reading is not null)
-        {
-            _reading.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
-            Place(_reading, 0, 2);
-        }
-
-        Place(ends, 0, 2);
-        Place(_action, 0, 2);
+        Place(_block, 0, 2);
     }
 
     /// <summary>
-    /// [S-17181] The width its end takes now (the reading, the text or the button with the 12 before it; 0 for none): a list
-    /// of even columns holds every item's end to the widest.
+    /// [S-17181] The width its end takes now (the value block: the reading, the text or the button, its bar, with the 12 before
+    /// it; 0 for none): a list of even columns holds every item's end to the widest, its block filling that column.
     /// </summary>
     public double EndWidth()
     {
-        if (ShownEnd() is not { } end)
+        if (_block.Visibility != Visibility.Visible)
         {
             return 0;
         }
 
         // [S-12834] The status mark's room before the top end item's end is the texts', never the end's.
-        end.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        return Math.Max(0, end.DesiredSize.Width - _room);
+        _block.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return Math.Max(0, _block.DesiredSize.Width - _room);
     }
 
     /// <summary>[S-17181] Hold its end's column to <paramref name="width"/> (0: its own), the end on the column's end.</summary>
     public void HoldEnd(double width)
     {
+        _held = double.IsFinite(width) ? Math.Max(0, width) : 0;
+        ApplyHeld();
+    }
+
+    private double _held;
+
+    /// <summary>[S-12834] The held end column and the status mark's room before it: the block's own box is every item's.</summary>
+    private void ApplyHeld()
+    {
         if (ItemDensities.IsRow(_style) && ColumnDefinitions.Count > 2)
         {
-            ColumnDefinitions[2].MinWidth = double.IsFinite(width) ? Math.Max(0, width) : 0;
+            ColumnDefinitions[2].MinWidth = _held > 0 ? _held + _room : 0;
         }
     }
 
-    /// <summary>[S-16942] [S-16944] The column faces: the parts stacked and centred; a row list's bar standing up in what is left.</summary>
+    /// <summary>
+    /// [S-16942] [S-16944] [S-17742] The column faces: the parts stacked 4 apart from the cell's top, each centred across it:
+    /// the title, the lead, the end's slot (the value block, [S-17740]), a bar under the row (standing up in the room left in a
+    /// row list, the subtitle and the note at its foot; a track in a card), the subtitle and the note. A part the kind draws keeps its slot in every cell, empty where an item has none of it, so the
+    /// parts of every cell stand at one place; a part the kind does not draw takes no room (<see cref="Show"/>).
+    /// </summary>
     private void BuildStack()
     {
         var standing = _style == ItemStyle.RowList;
@@ -334,34 +326,48 @@ public sealed partial class ItemView : Grid
         _title.TextAlignment = TextAlignment.Center;
         _subtitle.TextAlignment = TextAlignment.Center;
         _note.TextAlignment = TextAlignment.Center;
-        _ends.HorizontalAlignment = HorizontalAlignment.Center;
-        _action.HorizontalAlignment = HorizontalAlignment.Center;
-        _lead.HorizontalAlignment = HorizontalAlignment.Center;
-        _bar.HorizontalAlignment = standing ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
-
-        // The parts in stacks (a stack's spacing skips a part not drawn, a grid's row spacing would not): over and under a
-        // row list's standing bar, which takes the room they leave; a card's parts together in its middle, the bar a track.
-        var top = new StackPanel { Spacing = FamilySpace.S1, Children = { _title, _lead, _ends, _action } };
-        var under = new StackPanel { Spacing = FamilySpace.S1, Children = { _subtitle, _note } };
-        RowDefinitions.Add(new RowDefinition { Height = standing ? GridLength.Auto : new GridLength(1, GridUnitType.Star) });
-        RowDefinitions.Add(new RowDefinition { Height = standing ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = standing ? GridLength.Auto : new GridLength(1, GridUnitType.Star) });
-        if (standing)
+        _figure.TextAlignment = TextAlignment.Center;
+        _title.MinHeight = FamilyType.Body.LineHeight;
+        _subtitle.MinHeight = FamilyType.Body.LineHeight;
+        _note.MinHeight = FamilyType.Caption.LineHeight;
+        foreach (var part in new FrameworkElement[] { _figure, _ends, _action, _lead })
         {
+            part.HorizontalAlignment = HorizontalAlignment.Center;
+        }
+
+        _block.VerticalAlignment = VerticalAlignment.Top;
+
+        // The stacks (a stack's spacing skips a part not drawn) from the cell's top (WR-1; the room a kind's parts leave in the
+        // one cell is at its foot, WR-5): every cell's parts at one place.
+        var top = new StackPanel { Spacing = FamilySpace.S1, VerticalAlignment = VerticalAlignment.Top, Children = { _title, _lead, _block } };
+        var under = new StackPanel { Spacing = FamilySpace.S1, VerticalAlignment = VerticalAlignment.Top, Children = { _subtitle, _note } };
+        if (standing && !_atValue)
+        {
+            // A row list's bar under the row stands up in the room its parts leave in the column, the subtitle and the note
+            // under it at the column's foot.
+            RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            _bar.HorizontalAlignment = HorizontalAlignment.Center;
             _bar.Margin = new Thickness(0, FamilySpace.S1, 0, FamilySpace.S1);
             Place(top, 0, 0);
             Place(_bar, 1, 0);
             Place(under, 2, 0);
+            return;
         }
-        else
+
+        var stack = new StackPanel { Spacing = FamilySpace.S1, VerticalAlignment = VerticalAlignment.Top, Children = { top } };
+        if (!_atValue)
         {
+            // A card's bar under the row: the track across it under the end.
+            _bar.HorizontalAlignment = HorizontalAlignment.Stretch;
+            _bar.Height = FamilyShape.Track;
             _bar.Margin = new Thickness(FamilySpace.S2, 0, FamilySpace.S2, 0);
-            top.VerticalAlignment = VerticalAlignment.Bottom;
-            var middle = new StackPanel { Spacing = FamilySpace.S1, Children = { top, under } };
-            top.Children.Add(_bar);
-            Place(middle, 1, 0);
+            stack.Children.Add(_bar);
         }
+
+        stack.Children.Add(under);
+        Children.Add(stack);
     }
 
     /// <summary>
@@ -381,9 +387,11 @@ public sealed partial class ItemView : Grid
         }
         else
         {
-            // [S-16590] A table's lead column keeps its width on a row that has none.
-            _lead.Visibility = _style == ItemStyle.Table ? Visibility.Visible : Visibility.Collapsed;
-            if (_style == ItemStyle.Table)
+            // [S-16590] A table's lead column keeps its width on a row that has none; [S-17742] a card's or a column's lead its
+            // slot where its list draws leads.
+            var keeps = _style == ItemStyle.Table || (_vertical && draw.Shape.Lead);
+            _lead.Visibility = Shown(keeps);
+            if (keeps)
             {
                 _lead.Show(new ItemLead(string.Empty), draw.Stock);
             }
@@ -392,29 +400,48 @@ public sealed partial class ItemView : Grid
         _title.Text = item.Title;
         Family.Step(_title, item.Strong ? FamilyType.BodyStrong : FamilyType.Body);
         _title.Foreground = Family.Brush(item.Muted ? ColourRole.TextSecondary : ColourRole.TextPrimary);
-        _title.Visibility = Shown(draw.Draws(item, ItemPart.Title));
+        _title.Visibility = Shown(_vertical || draw.Draws(item, ItemPart.Title));
 
-        // The row faces carry the note on the subtitle's line; the columns and the table draw it on its own.
+        // The row faces carry the note on the subtitle's line; the columns and the table draw it on its own. [S-17742] A card's
+        // or a column's subtitle and note keep their lines where its list draws them, empty on an item without.
         var rowFace = ItemDensities.IsRow(_style);
         var note = draw.Draws(item, ItemPart.Note) ? item.Note : string.Empty;
         var subtitle = draw.Draws(item, ItemPart.Subtitle) ? item.Subtitle : string.Empty;
         _subtitle.Text = rowFace && note.Length > 0 ? (subtitle.Length > 0 ? $"{subtitle} · {note}" : note) : subtitle;
-        _subtitle.Visibility = Shown(_subtitle.Text.Length > 0);
+        _subtitle.Visibility = Shown(_subtitle.Text.Length > 0 || (_vertical && draw.Shape.Subtitle));
         _subtitle.Foreground = Family.Brush(item.SubtitleRole);
         _note.Text = note;
-        _note.Visibility = Shown(!rowFace && note.Length > 0);
+        _note.Visibility = Shown(!rowFace && (note.Length > 0 || (_vertical && draw.Shape.Note)));
 
         ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null);
 
         if (item.Bar is { } bar && !draw.Hidden.Contains(ItemPart.Bar))
         {
             _bar.Visibility = Visibility.Visible;
+            _bar.Opacity = 1;
             _bar.Show(Math.Clamp(bar.To, 0, 1), Math.Clamp(bar.From, 0, 1));
             _bar.Role(bar.Role);
         }
         else
         {
-            _bar.Visibility = Visibility.Collapsed;
+            // [S-17742] A bar under a card's or a column's parts keeps its slot, undrawn, where its list draws bars there; a bar at
+            // the value takes no room (WR-10: the line stands at its place over it either way).
+            var keeps = _vertical && draw.Shape.Under;
+            _bar.Visibility = Shown(keeps);
+            _bar.Opacity = 0;
+        }
+
+        // [S-17742] A card's or a column's end slot: as tall as the tallest end its list draws, its end at the slot's top.
+        var drawsEnd = _line.Children.Any(c => c.Visibility == Visibility.Visible);
+        var valueBar = _atValue && _bar.Visibility == Visibility.Visible;
+        if (_vertical)
+        {
+            _block.Height = draw.Shape.End ? ItemLayout.EndSlot(draw.Shape) : double.NaN;
+            _block.Visibility = Shown(draw.Shape.End || drawsEnd || valueBar);
+        }
+        else
+        {
+            _block.Visibility = Shown(drawsEnd || valueBar);
         }
 
         LayValue();
@@ -429,15 +456,12 @@ public sealed partial class ItemView : Grid
         ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
     }
 
-    /// <summary>[S-16948] The end slot: a reading (at 28 in a List item, Body elsewhere), a text, or the action's button.</summary>
+    /// <summary>[S-16948] [S-17740] The end slot: a reading (the value block's line in every arrangement), a text, or the action's button.</summary>
     private void ShowEnd(ItemEnd? end)
     {
         _action.Visibility = Visibility.Collapsed;
         _ends.Visibility = Visibility.Collapsed;
-        if (_reading is not null)
-        {
-            _reading.Visibility = Visibility.Collapsed;
-        }
+        _figure.Visibility = Visibility.Collapsed;
 
         switch (end)
         {
@@ -458,10 +482,10 @@ public sealed partial class ItemView : Grid
 
                 return;
 
-            case { Kind: ItemEndKind.Reading } when _reading is not null:
+            case { Kind: ItemEndKind.Reading }:
                 // [S-17730] One line: the number, a space and its unit at the number's size, regular and secondary; the number
-                // alone where it has no unit (a Turkish "%55" is all figure).
-                _reading.Visibility = Visibility.Visible;
+                // alone where it has no unit (a Turkish "%55" is all figure). [S-17740] The same line in every arrangement.
+                _figure.Visibility = Visibility.Visible;
                 _figure.Inlines.Clear();
                 _figure.Inlines.Add(new Run { Text = end.Value });
                 if (end.Unit.Trim() is { Length: > 0 } unit)
@@ -473,8 +497,8 @@ public sealed partial class ItemView : Grid
 
             default:
                 _ends.Visibility = Visibility.Visible;
-                _end.Text = end.Kind == ItemEndKind.Reading ? end.Value + end.Unit : end.Value;
-                _end.Foreground = Family.Brush(end.Kind == ItemEndKind.Reading ? ColourRole.TextPrimary : end.Role);
+                _end.Text = end.Value;
+                _end.Foreground = Family.Brush(end.Role);
                 _second.Text = end.Second;
                 _second.Visibility = Shown(end.Second.Length > 0);
                 return;
@@ -484,7 +508,7 @@ public sealed partial class ItemView : Grid
     /// <summary>[S-16956] A table row: each part shown in its column, every row's the same; the end on its column's end.</summary>
     private void Columns(IReadOnlyList<ItemColumn> columns, double inner)
     {
-        FrameworkElement[] all = [_lead, _title, _subtitle, _note, _ends, _action, _bar];
+        FrameworkElement[] all = [_lead, _title, _subtitle, _note, _block, _bar];
         var placed = new HashSet<FrameworkElement>();
         foreach (var column in columns)
         {
@@ -494,7 +518,7 @@ public sealed partial class ItemView : Grid
                 ItemPart.Title => [_title],
                 ItemPart.Subtitle => [_subtitle],
                 ItemPart.Note => [_note],
-                ItemPart.End => [_ends, _action],
+                ItemPart.End => [_block],
                 _ => [_bar],
             };
             foreach (var part in parts)
@@ -522,23 +546,25 @@ public sealed partial class ItemView : Grid
     private static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
-    /// [S-17730] The value block as the item has it now (owner, 2026-12-09: "16 MB/s &lt;- this text should be centered above the
-    /// progress bar"; "the progress bar should basically have the width of the height, therfore square"; "when no bar is shown it
-    /// should just align to the right"): with its bar, the value's line and the bar are centred on each other in a block as wide as
-    /// the wider of the two, the block ending on the item's right inset (a line wider than the bar never leaves the item);
-    /// without one, the line alone ends on the inset.
+    /// [S-17730] [S-17740] The value block as the item has it now (owner, 2026-12-09: "16 MB/s &lt;- this text should be centered
+    /// above the progress bar"; "the progress bar should basically have the width of the height, therfore square"; "when no bar
+    /// is shown it should just align to the right"): in a row, with its bar, the value's line and the bar are centred on each
+    /// other in a block as wide as its end column (the widest of the list's blocks where its columns are even, so every bar
+    /// stands at one place), the block ending on the item's right inset (a line wider than the bar never leaves the item);
+    /// without one, the line alone ends on the inset. A card's and a column's block stands centred in it as one block; a table's
+    /// line ends on its column's end.
     /// </summary>
     private void LayValue()
     {
-        if (!_side)
+        if (_vertical || _style == ItemStyle.Table)
         {
             return;
         }
 
-        var barred = _bar.Visibility == Visibility.Visible;
-        FrameworkElement line = _reading is null ? _ends : _figure;
-
-        line.HorizontalAlignment = barred ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        var barred = _atValue && _bar.Visibility == Visibility.Visible;
+        var align = barred ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        _figure.HorizontalAlignment = align;
+        _ends.HorizontalAlignment = align;
         _figure.TextAlignment = barred ? TextAlignment.Center : TextAlignment.Right;
     }
 
@@ -548,6 +574,42 @@ public sealed partial class ItemView : Grid
         SetColumn(element, column);
         SetColumnSpan(element, span);
         Children.Add(element);
+    }
+}
+
+/// <summary>
+/// [S-17742] An end's text and its second value side by side, 8 apart: the second whole, the text in the room left (cut with its
+/// ellipsis where a card or a column is narrower than it; a row's end column gives it all it asks).
+/// </summary>
+internal sealed partial class ItemEndsPanel : Panel
+{
+    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
+    {
+        if (Children.Count < 2)
+        {
+            return default;
+        }
+
+        var (text, second) = (Children[0], Children[1]);
+        second.Measure(new Windows.Foundation.Size(double.PositiveInfinity, availableSize.Height));
+        var after = second.Visibility == Visibility.Visible ? FamilySpace.S2 + second.DesiredSize.Width : 0;
+        text.Measure(new Windows.Foundation.Size(Math.Max(0, availableSize.Width - after), availableSize.Height));
+        return new Windows.Foundation.Size(text.DesiredSize.Width + after, Math.Max(text.DesiredSize.Height, second.DesiredSize.Height));
+    }
+
+    protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size finalSize)
+    {
+        if (Children.Count < 2)
+        {
+            return finalSize;
+        }
+
+        var (text, second) = (Children[0], Children[1]);
+        var after = second.Visibility == Visibility.Visible ? FamilySpace.S2 + second.DesiredSize.Width : 0;
+        var width = Math.Max(0, Math.Min(text.DesiredSize.Width, finalSize.Width - after));
+        text.Arrange(new Windows.Foundation.Rect(0, 0, width, finalSize.Height));
+        second.Arrange(new Windows.Foundation.Rect(width + (after > 0 ? FamilySpace.S2 : 0), 0, second.DesiredSize.Width, finalSize.Height));
+        return finalSize;
     }
 }
 

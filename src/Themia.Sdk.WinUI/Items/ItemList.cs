@@ -340,7 +340,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
             ItemPart.End => _items.Select(i => i.End is { } end
                 ? end.Kind == ItemEndKind.Action
                     ? Width(end.Value, FamilyType.Body) + (2 * FamilyShape.ButtonPadding)
-                    : Width(end.Kind == ItemEndKind.Reading ? end.Value + end.Unit : end.Value, FamilyType.Body) + (end.Second.Length > 0 ? FamilySpace.S2 + Width(end.Second, FamilyType.Body) : 0)
+                    : end.Kind == ItemEndKind.Reading
+                        ? Width(end.Unit.Trim().Length > 0 ? $"{end.Value} {end.Unit.Trim()}" : end.Value, ItemLayout.ValueTypeOf(ItemLayout.ValueDensity(ItemStyle.Table)))
+                        : Width(end.Value, FamilyType.Body) + (end.Second.Length > 0 ? FamilySpace.S2 + Width(end.Second, FamilyType.Body) : 0)
                 : 0).DefaultIfEmpty(0).Max(),
             _ => 0,
         };

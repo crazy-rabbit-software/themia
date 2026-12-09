@@ -15382,9 +15382,11 @@ view (current bluetooth))". The device items below became the item base; their r
   list**, **Column list**, **Grid** and **Table**; every kind on the base offers all of them. Tests `ItemBaseTests`.
 - **[S-16941]** **List**: each item its own block stacked from the card's top edge ([S-16631], [S-16633]).
 - **[S-16942]** **Row list**: the items side by side from the card's left edge, each a column of its one width (the kind's,
-  else 140; the forecast's 60) from the card's top edge to its foot: its title, its 32 lead, its end, its bar standing up in
-  the room the parts leave, its subtitle (Body, secondary) and its note (Caption), 4 apart, centred; one height (its parts'
-  and the insets: the forecast's 184 with the rain), the last column cut by the card's right edge. Tests `ItemBaseTests.S16942_`.
+  else 140; the forecast's 60) from the card's top edge to its foot: its title, its 32 lead, its end's slot (the value block,
+  [S-17740]), a bar under the row standing up in the room the parts leave, its subtitle (Body, secondary) and its note
+  (Caption), 4 apart from the column's top, each centred across it ([S-17742]); one height (the base's one column, 170,
+  [S-17741]; a kind with its own column its parts' and the insets: the forecast's 184 with the rain), the last column cut by
+  the card's right edge. Tests `ItemBaseTests.S16942_`.
 - **[S-16943]** **Column list** (the style picker's "Compact list"): the items in one column of the Compact row ([S-17331]);
   the bar's track 4 under the row where it has one. Tests `ItemBaseTests.S16946_`.
 - **[S-17330]** **One row, two densities** (owner, 2026-12-08, asked which row the list widgets should share: "Both, as a
@@ -15443,8 +15445,9 @@ view (current bluetooth))". The device items below became the item base; their r
   default. A list that stored no density takes its kind's; a stored Regular or Compact stays. A kit list asked for two lines
   from Compact steps to Dense (`ItemDensities.WithLines`). WR-19: at one density every list's row has one height and one lead,
   whatever the widget. Tests `ItemBaseTests.S17470_`, `ListDensityKindsTests.S17470_`.
-- **[S-16944]** **Grid**: the items as cards of one size (the kind's, else 140 wide and its parts' height: the title, the 32
-  lead, the end, the subtitle, the note, a bar's track under them, 8 over and under), from the card's left and top edges, the
+- **[S-16944]** **Grid**: the items as cards of one size (the kind's, else the base's one card, 140 × 160, [S-17741]: the
+  title, the 32 lead, the end's slot (the value block, [S-17740]), a bar under the row as a track, the subtitle, the note, 4
+  apart from 8 under the card's top, each centred across it, [S-17742]), from the card's left and top edges, the
   whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, the last cut by the foot; the
   block gap between them both ways. A new one three across. Tests `ItemBaseTests.S16944_`.
 - **[S-16945]** **Table** (owner: "a base style where this data is shown as a table"; the forecast's Rows view is its model):
@@ -15500,12 +15503,41 @@ view (current bluetooth))". The device items below became the item base; their r
   square; the block's right edge stands one inset (12) from the item's right edge (`ItemLayout.EndPlace`), the bar fills
   from its left in its role, and the value's line is centred over the bar (a line wider than the bar, "25 EAQI", makes the
   block as wide as itself, the bar centred under it: the line never leaves the item). An item that shows no bar (a rate, a price, a ping, a device without a level) ends its line on that same inset,
-  right-aligned. A Dense or Compact row's end is the same block at its own size: its Body or Caption end, 4, the track, the
-  bar 24 wide. The bar adds no height and no width of its own; a kind's least width counts the number and its unit on the
-  one line (`ItemLayout.ValueWidth`). A grid's card draws its bar as its track under its parts (`ItemLayout.CellBar`), a
-  row list's and a table's stand in their column, and the meetings' running meeting and the forecast's ranges keep theirs
-  under the row (`ItemBarAt.Under`). Before: 2026-12-08 the number over its small unit, a vertical bar in the end inset
-  ([S-17180], [S-17600]). Tests `ItemBaseTests.S17730_`.
+  right-aligned. A Dense or Compact row's end is the same block at its own size ([S-17740]): a Compact line of 20 (Body), 4,
+  the track, the bar 28 wide; a Dense line of 16 (Caption), 4, the track, 24 wide. The bar adds no height and no width of its
+  own; a kind's least width counts the number and its unit on the one line (`ItemLayout.ValueWidth`). Where a list's columns
+  are even ([S-17181]) its end column is the widest block of its items and every block fills it, the bar centred in it, so
+  every bar stands at one place ("100 %" no longer pushes its bar 4 off the others'). A grid's card and a row list's column
+  draw the same block ([S-17740]); a table's bar stays its column, and the meetings' running meeting and the forecast's ranges
+  keep theirs under the row (`ItemBarAt.Under`). Before: 2026-12-08 the number over its small unit, a vertical bar in the end
+  inset ([S-17180], [S-17600]). Tests `ItemBaseTests.S17730_`.
+- **[S-17740]** **One value block in every arrangement** (WR-21, WR-11; owner, 2026-12-09: "the unit should be shown in the
+  same font size as the value itself"; 2026-11-19: "they should reuse the same base"): a reading at an item's end is the value
+  block of [S-17730] in the List, the Row list, the Column list, the Dense list, the Grid and the Table alike: its number, a
+  space and its unit at the number's size (regular, secondary) on one line, semibold, at the arrangement's density
+  (`ItemLayout.ValueDensity`, `ValueTypeOf`: a List item, a grid's card and a row list's column the Regular 16 on 24; a Column
+  list row and a table row the Compact 14 on 20; a Dense row 12 on 16), and a bar at the value under that line as wide as the
+  block is tall (`ItemLayout.BlockSide`: 36, 28, 24). In a card and a column the block stands centred across it as one block,
+  the line at the top of the end's slot and the bar under it; a table's line ends on its end column's end (its bar is its own
+  column). No arrangement writes "46%" or draws the vertical bar of [S-17180] for a value any more. Tests
+  `ItemBaseTests.S17740_`.
+- **[S-17741]** **A column and a card are one size on the base** (WR-19, owner, 2026-12-08: "a lot of the widgets that have the
+  same underlying kind have a different size in the preview you just gave me, this should not be"; WR-6): every kind on the
+  base's cells (the devices, the network adapters, Bluetooth, the meetings, the contacts, mail, notifications) lays its row
+  list's columns 140 × 170 (`ItemLayout.ColumnOne`: the insets and the stack of every part the base has, a bar under the row
+  standing up in the room left so adding none) and its grid's cards 140 × 160 (`ItemLayout.CellOne`: every part, 8 over and
+  under), whatever parts it draws: a part a kind has none of takes no room in the stack, the room left at the cell's foot
+  (WR-5), but never makes the cell smaller. A kind with its own column or card (`ItemCells`, the forecast's 60 and 96) keeps its
+  parts' measures. A grid keeps its whole cells with the room past them at the right, never stretched (owner, 2026-11-23,
+  of the item base's Grid: "Fixed, gap at right"). Tests `ItemBaseTests.S17741_`.
+- **[S-17742]** **The parts of a card or a column stand at one place in every cell** (WR-11; the audit: a Bluetooth phone
+  without a battery, a contact without a role, a meeting with a Join button re-centred their cells): the stack runs from the
+  cell's top (the inset in a column, 8 in a card), each part centred across the cell; a part the list draws (its `ItemShape`)
+  keeps its slot in every cell, empty on an item that has none of it (its lead, its subtitle's line, its note's line, a bar
+  under the row undrawn), and the end's slot is as tall as the tallest end the list draws (`ItemLayout.EndSlot`: a Body text,
+  the reading's line and its bar, an action's 28 button), its end at the slot's top; a part the user left out or the kind
+  has none of takes no room ([S-16670]). An end's text too wide for its card is cut with its ellipsis (`ItemEndsPanel`),
+  never clipped mid-glyph. Tests `ItemBaseTests.S17742_`.
 - **[S-17601]** **An item's graph** (owner, 2026-12-08: "i want a graph there as well. one design should be the graph behind
   the widget and one design should be the graph underneath."; "same graph design should be done for the stocks and exchange
   rates widget."): a part of the item base any reading with a history reuses. Its data is plain (`ItemGraph`: a series of
