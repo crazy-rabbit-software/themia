@@ -14,8 +14,8 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-4860] [S-4862] How full the Recycle Bin is, as one item of the item base (<see cref="ItemFace"/>, as the battery's): the
-/// bin's glyph, its name, how many items and how much, and Empty as the item's action at its end, which hands the emptying to
-/// Windows, confirmation and all; drawn off with nothing to empty. A click elsewhere on the card opens the bin. The answer is
+/// bin's glyph, its name, how many items as its line and how much as its value at the end (a single reading's anatomy). Empty
+/// is the card menu's, which hands the emptying to Windows, confirmation and all. A click on the card opens the bin. The answer is
 /// the host's one answer (<see cref="IWidgetHost.RecycleBin"/>) a shortcut pointing at the bin reads too, on its cadence: one
 /// query for every widget showing the bin.
 /// </summary>
@@ -42,7 +42,6 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         _widgetHost = host;
         _state = () => host.RecycleBin.Current;
         _face = new ItemFace(host);
-        _face.List.Acted = item => _ = EmptyAsync();
         Children.Add(_face);
 
         // The whole card is the way into the bin, as its icon on the desktop is.
@@ -69,12 +68,15 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
     /// <summary>The box only: the item keeps its one size.</summary>
     public void ApplySize(WidgetArea area) => _face.Size(area);
 
-    /// <summary>[S-4863] Open the bin, and Empty: the same command as the button, from the card's menu too.</summary>
+    /// <summary>[S-4863] Open the bin, and Empty: the widget's way to empty it, offered while there is something to empty and no empty is out.</summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
-    [
-        new(Glyphs.Open, RecycleBinStr.RecycleBin_Open.Text(), OpenBin),
-        new(Glyphs.RecycleBin, RecycleBinStr.RecycleBin_EmptyEllipsis.Text(), () => _ = EmptyAsync()),
-    ];
+        RecycleBinState.CanEmpty(_state(), _widgetHost.RecycleBin.Emptying)
+            ?
+            [
+                new(Glyphs.Open, RecycleBinStr.RecycleBin_Open.Text(), OpenBin),
+                new(Glyphs.RecycleBin, RecycleBinStr.RecycleBin_EmptyEllipsis.Text(), () => _ = EmptyAsync()),
+            ]
+            : [new(Glyphs.Open, RecycleBinStr.RecycleBin_Open.Text(), OpenBin)];
 
     public void Detach()
     {
@@ -93,7 +95,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
 
     private void OnLanguage(Locale locale) => Render();
 
-    /// <summary>[S-4861] [S-11201] The bin as its item; Empty off while there is nothing to empty or an empty is out.</summary>
+    /// <summary>[S-4861] [S-11201] The bin as its item: its count the line, its size the value.</summary>
     private void Render()
     {
         if (_detached)
@@ -101,7 +103,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
             return;
         }
 
-        var item = RecycleBinLayout.Item(Strings.Current, _state(), _widgetHost.RecycleBin.Emptying);
+        var item = RecycleBinLayout.Item(Strings.Current, _state());
         ToolTipService.SetToolTip(this, item.Tooltip);
         _face.Show(item, new ItemDraw([], RecycleBinLayout.Shape));
     }
