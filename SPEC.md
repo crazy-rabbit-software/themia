@@ -8476,7 +8476,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-17843]** **The bar rows on whole cells, one row height** (WR-6, WR-11): the Rows look's head (the card's top and the
   reading's line from its first ink, `MeterSizing.RowsHead`) is whole cells (40) and its rows the family's row in whole
   cells (`MeterSizing.RowHeight`, 30), so the memory's bar is 70 tall (one row) and the disk's bars 100 (Read and Write),
-  their rows one height; the view stands the reading's ink on the content's top in that head (`MeterView` Rows). Tests
+  their rows one height; the view stands the reading's line box on that head, ending where the first row starts (WR-1,
+  WR-2), its first ink within its figures' leading of the content's top (`MeterView` Rows). Tests
   `SystemAtomsTests.S17190_`, `MemoryTests.S1130_`.
 - **[S-17844]** **A dial and its reading scale as one** (WR-7, WR-14, owner 2026-11-19: "All together, scaled"; "you should
   be able to make the clock even smaller"): the gauge or the ring and its reading (glyph, number, unit) are one face, the
