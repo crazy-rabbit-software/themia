@@ -43,7 +43,7 @@ internal sealed partial class CalendarView
         // reading order, the last line the card reaches cut by its foot; each an item, its small month centred in its padding.
         var lift = _stated ? 0 : FamilySpace.ContentTop;
         var box = height + lift;
-        var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
+        var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 0);
         var reach = Themia.Widget.Calendar.CalendarSizing.YearCells(fit, width, box, cells);
         var across = reach.Columns;
         var lines = (fit.Months + across - 1) / across;
@@ -68,7 +68,7 @@ internal sealed partial class CalendarView
         for (var i = 0; i < fit.Months; i++)
         {
             var month = firstMonth + i;
-            var mini = MiniMonth(year, month, start, fit, nameWidth, today, byDay, showColors);
+            var mini = MiniMonth(year, month, start, fit, nameWidth, today, byDay, showColors, cells.Raster);
             mini.VerticalAlignment = VerticalAlignment.Center;
             var cell = new Border
             {
@@ -94,7 +94,8 @@ internal sealed partial class CalendarView
         NameWidth nameWidth,
         DateOnly today,
         IReadOnlyDictionary<DateOnly, IReadOnlyList<DayItem>> byDay,
-        bool showColors)
+        bool showColors,
+        double scale)
     {
         var current = today.Year == year && today.Month == month;
         var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
@@ -104,7 +105,9 @@ internal sealed partial class CalendarView
         name.FontWeight = FontWeights.SemiBold;
         stack.Children.Add(name);
 
-        var cell = Math.Floor(fit.DayCell);
+        // [S-17797] Every day on whole device pixels: the cells one size, the squares one size, the gaps one size.
+        var on = Themia.Widget.Calendar.CalendarSizing.YearDayOn(Math.Floor(fit.DayCell), scale);
+        var cell = on.Cell;
         var days = new Grid();
         for (var c = 0; c < 7; c++)
         {
@@ -145,8 +148,8 @@ internal sealed partial class CalendarView
 
             var items = byDay.TryGetValue(day, out var list) ? list : [];
             var element = fit.Numbers
-                ? YearNumber(day, day == today, day == _selected, items, cell, showColors)
-                : YearSquare(day == today, day == _selected, items, cell, showColors);
+                ? YearNumber(day, day == today, day == _selected, items, cell, showColors, scale)
+                : YearSquare(day == today, day == _selected, items, on, showColors, scale);
 
             if (items.Count > 0)
             {
@@ -183,8 +186,12 @@ internal sealed partial class CalendarView
     }
 
     /// <summary>A day with its number: today the accent disc, a day with something a strong number over a stripe of its first item's colour.</summary>
-    private Border YearNumber(DateOnly day, bool isToday, bool isSelected, IReadOnlyList<DayItem> items, double cell, bool showColors)
+    private Border YearNumber(DateOnly day, bool isToday, bool isSelected, IReadOnlyList<DayItem> items, double cell, bool showColors, double scale)
     {
+        // [S-17797] The ring and the stripe in whole device pixels.
+        var hairline = Themia.Widget.Calendar.CalendarSizing.WholeLine(FamilyShape.Hairline, scale);
+        var stripe = Themia.Widget.Calendar.CalendarSizing.WholeLine(FamilyShape.Stroke, scale);
+
         var number = Family.Text(FamilyType.Caption, isToday ? ColourRole.TextOnAccent : ColourRole.TextPrimary, day.Day.ToString(CultureInfo.InvariantCulture));
         number.TextTrimming = TextTrimming.None;
         number.HorizontalAlignment = HorizontalAlignment.Center;
@@ -204,22 +211,27 @@ internal sealed partial class CalendarView
             Height = cell,
             CornerRadius = isToday || isSelected ? Family.Round(cell, cell) : new CornerRadius(0),
             Background = isToday ? Accent() : Family.Brush(ColourRole.Clear),
-            BorderThickness = isSelected ? new Thickness(FamilyShape.Hairline) : new Thickness(0, 0, 0, marked ? FamilyShape.Stroke : 0),
+            BorderThickness = isSelected ? new Thickness(hairline) : new Thickness(0, 0, 0, marked ? stripe : 0),
             BorderBrush = isSelected ? (isToday ? Family.Brush(ColourRole.TextPrimary) : Accent()) : marked ? MarkOf(items[0], showColors) : null,
         };
     }
 
     /// <summary>A day too small for its number: a square, filled with its first item's colour when it has something, today ringed.</summary>
-    private Border YearSquare(bool isToday, bool isSelected, IReadOnlyList<DayItem> items, double cell, bool showColors)
+    private Border YearSquare(bool isToday, bool isSelected, IReadOnlyList<DayItem> items, Themia.Widget.Calendar.YearDay on, bool showColors, double scale)
     {
-        var side = Math.Max(FamilyShape.Stroke, cell - FamilyShape.Hairline);
+        // [S-17797] The square from its cell's start, the gap after it: whole device pixels each, so no two squares differ.
+        var side = on.Side;
         var ring = isToday || isSelected;
         var square = new Border
         {
             Width = side,
             Height = side,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
             Background = items.Count > 0 ? MarkOf(items[0], showColors) : null,
-            BorderThickness = new Thickness(ring ? (side >= RingStrokeFrom ? FamilyShape.Stroke : FamilyShape.Hairline) : 0),
+            BorderThickness = new Thickness(ring
+                ? Themia.Widget.Calendar.CalendarSizing.WholeLine(side >= RingStrokeFrom ? FamilyShape.Stroke : FamilyShape.Hairline, scale)
+                : 0),
             BorderBrush = isSelected ? Accent() : isToday ? Family.Brush(ColourRole.TextPrimary) : null,
         };
 

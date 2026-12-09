@@ -6,6 +6,9 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Calendar;
 
+/// <summary>[S-17797] A small year's day in DIPs: its cell, the square in it and the gap after the square, each whole device pixels.</summary>
+public readonly record struct YearDay(double Cell, double Side, double Gap);
+
 /// <summary>
 /// [S-11540]..[S-11546] The calendar's sizes, each style its own and from the config alone, on the
 /// family's tokens (inset 12, the period's line 24 over every style but the agenda, [S-12481], rows 28/40): what a style
@@ -82,6 +85,27 @@ public static class CalendarSizing
 
     /// <summary>[S-11542] A small year's day: a square.</summary>
     public const double YearSquare = FamilySpace.S2;
+
+    /// <summary>
+    /// [S-17797] A small year's day on whole device pixels at <paramref name="scale"/> (owner, 2026-12-09: "the year calendar also
+    /// does not look pixel perfect, i mean the individual day cells"): the cell (<paramref name="cell"/> DIPs) a whole count of
+    /// pixels, the gap between two squares the hairline on its nearest whole pixel (never under one), the square the rest; so every
+    /// square is the same pixels wide and every gap the same, at 100 % 7 and 1, at 150 % 10 and 2, at 200 % 14 and 2.
+    /// </summary>
+    public static YearDay YearDayOn(double cell, double scale)
+    {
+        var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
+        var pixels = Math.Max(2, Math.Round(Math.Max(0, cell) * s, MidpointRounding.AwayFromZero));
+        var gap = Math.Min(pixels - 1, WholeLine(FamilyShape.Hairline, s) * s);
+        return new YearDay(pixels / s, (pixels - gap) / s, gap / s);
+    }
+
+    /// <summary>[S-17797] A line <paramref name="dips"/> thick on its nearest whole device pixel at <paramref name="scale"/>, never under one.</summary>
+    public static double WholeLine(double dips, double scale)
+    {
+        var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
+        return Math.Max(1, Math.Round(Math.Max(0, dips) * s, MidpointRounding.AwayFromZero)) / s;
+    }
 
     /// <summary>
     /// [S-15780] The padding inside a month's cell round its small month: the cells stand edge to edge (WR-3), the inset's

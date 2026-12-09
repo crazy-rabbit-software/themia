@@ -380,6 +380,11 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 
 ## The calendar header (`calendarHeader`, retired)
 
+- **[S-17797]** **A year's day squares are whole device pixels** (owner, 2026-12-09: "the year calendar also does not look pixel
+  perfect, i mean the individual day cells"). A day's cell, its square and the gap after it are each a whole count of
+  device pixels at the display's scale (`CalendarSizing.YearDayOn`: at 100 % 7 and 1 in a cell of 8, at 150 % 10 and 2 in
+  12, at 200 % 14 and 2 in 16), the square from its cell's start; so no two squares differ in size and no two gaps in
+  width. Today's and the selected day's ring and a numbered day's stripe are whole pixels too (`WholeLine`, never under one).
 - **[S-14900]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* The calendar split into a header widget (`calendarHeader`) and its body. The calendar is one widget
   again with its period's line; a placed header folds into the calendar under it on load ([S-16230]).
 - **[S-14901]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* The header's one line.
