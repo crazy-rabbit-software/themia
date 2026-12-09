@@ -15407,7 +15407,7 @@ view (current bluetooth))". The device items below became the item base; their r
   where no subtitle stands (Regular only), the time or a reading in the item's end, an age rewritten on the ticker; the check
   look's done struck through. The row keeps the kit's keyboard ring, divider, pointer, menu and keys; a rename's box stands in
   the face's title (`RowBlock.Words`). A list without a density keeps the family's rows of its lines (the agenda, habits, the
-  mixer, screen time). Tests `KitRowsTests.S17332_`.
+  mixer, screen time). Tests `KitRowsTests.S17332_`. The status glyph's room at the list's top end corner ([S-12813]) is added to the face's own end inset, never to its block's, so the first row's end stands where every row's does while nothing is in the corner (WR-21).
 - **[S-17333]** **The lists on the one row** and where each starts (the user switches, [S-17330]): Mail (the sender's
   monogram, the mail glyph where the slot holds no two initials; sender over subject, the age at the end), Notifications (the
   app's icon), Contacts (the person's monogram or picture), Recent files (the file's own icon; name over folder), Feed (the
