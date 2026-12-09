@@ -65,7 +65,8 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   inside its band, the open last band as wide as the one before) in the accent, Caution or Critical by
   the band; the index on 28 standing on the ring's foot, the band's words (Caption) centred under the
   ring. The ring and its band are centred unless the widget is aligned elsewhere ([S-6582]; the alignment is the gauge's
-  alone, `AlignApplies`).
+  alone, `AlignApplies`). The gauge's box inks whole, its ring's top included (`GaugeBox`): the face is centred on the
+  ring, never on the index in its bowl with the ring cut by the card's top edge.
 
 Needs a live pass: the widget against the real service (a place in and outside Europe for the index),
 offline with a restored shelf.
