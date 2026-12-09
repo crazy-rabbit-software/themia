@@ -50,11 +50,12 @@ public sealed class CalendarSizingTests
     {
         var sizing = Of(new CalendarYearConfig { YearNumbers = numbers });
 
-        // [S-15789] Its least is one month's cell under the period's line ([S-16231]), [S-17795] as wide as the line holds the
-        // year and its arrows whole: 12 + "2026" + 8 + two arrows of 24 - 4 + 12 in whole cells, 110 (one cell, 80, cut it).
+        // [S-15789] Its least is one month's cell under the period's line ([S-16231]), [S-17795] as many whole cells across as
+        // the line needs for the year and its arrows: 12 + "2026" + 8 + two arrows of 24 - 4 + 12, 110 (one cell, 80, cut it):
+        // two squares' months (160), one numbers' month (130).
         var least = CalendarSizing.YearCell(CalendarSizing.Year(numbers));
         Assert.Equal(110, CalendarSizing.YearLineWidth);
-        Assert.Equal(new SizeDip(Math.Max(least.Width, 110), CalendarSizing.LineBand + least.Height), sizing.Min);
+        Assert.Equal(new SizeDip(numbers ? 130 : 160, CalendarSizing.LineBand + least.Height), sizing.Min);
 
         // Relaxed, [S-12411]: the card's size is the user's ([S-2449] retired).
         Assert.Equal(new SizeDip(SizeStretch.Ceiling, SizeStretch.Ceiling), sizing.Max);

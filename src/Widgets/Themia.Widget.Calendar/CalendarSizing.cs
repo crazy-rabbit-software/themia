@@ -120,9 +120,10 @@ public static class CalendarSizing
         var fit = Year(numbers);
         var cell = YearCell(fit);
 
-        // [S-15789] Its least is one month's cell (WR-14: "a list's least is one item"), [S-17795] at least as wide as its
-        // period's line holds the year and both arrows whole (at one cell, 80, the year read "2…" between them).
-        var least = new SizeDip(Math.Max(cell.Width, YearLineWidth), cell.Height);
+        // [S-15789] Its least is one month's cell (WR-14: "a list's least is one item"), [S-17795] as many whole cells across
+        // as its period's line needs to hold the year and both arrows whole (at one cell, 80, the year read "2…" between
+        // them): whole cells, so the months still reach the card's right edge at its least.
+        var least = new SizeDip(Math.Ceiling((YearLineWidth - LayoutMath.Tolerance) / cell.Width) * cell.Width, cell.Height);
         return WidgetSizing.Range(least, new SizeDip(fit.Columns * cell.Width, fit.Rows * cell.Height), new SizeDip(fit.Columns * cell.Width, fit.Rows * cell.Height));
     }
 
