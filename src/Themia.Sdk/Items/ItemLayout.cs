@@ -84,9 +84,6 @@ public static class ItemLayout
     /// <summary>[S-16633] A List item's natural width side by side: its icon, the reading held to "100%" and a name worth reading.</summary>
     public const double AcrossWidth = 240;
 
-    /// <summary>[S-16942] A row list's column, where the kind states none: a name worth reading.</summary>
-    public const double ColumnWidth = 140;
-
     /// <summary>[S-16942] A row list's standing bar.</summary>
     public const double StandingBar = FamilyShape.IconLarge;
 
@@ -298,28 +295,13 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-17741] Every part the base has, the bar under the row or at the value: the stack the one size of a column and a card
-    /// holds, whatever parts a kind draws.
+    /// [S-16942] [S-18647] A narrow column's natural height for <paramref name="shape"/>'s parts and the inset over and under them (a
+    /// kind's own column, the forecast's day; the narrow column item).
     /// </summary>
-    private static readonly ItemShape[] Whole =
-    [
-        new(true, true, true, true, true, Reading: true, Action: true, BarAt: ItemBarAt.Under),
-        new(true, true, true, true, true, Reading: true, Action: true, BarAt: ItemBarAt.Value),
-    ];
-
-    /// <summary>[S-16942] A row list column's natural height for <paramref name="shape"/>'s parts and the inset over and under them (a kind with its own column).</summary>
     public static double ColumnNatural(ItemShape shape) => FamilySpace.ContentTop + StackNatural(shape, standingBar: true) + FamilySpace.Inset;
 
     /// <summary>[S-16944] A kind's own grid cell's natural height for <paramref name="shape"/>'s parts and 8 over and under them (the column's stack).</summary>
     public static double CellNatural(ItemShape shape) => StackNatural(shape, standingBar: false) + (2 * FamilySpace.S2);
-
-    /// <summary>
-    /// [S-17741] The base's one row list column height, for every kind on the base's cells (WR-19, owner, 2026-12-08: "a lot of
-    /// the widgets that have the same underlying kind have a different size ... this should not be"): the column of every part
-    /// the base has, whatever a kind draws (a bar under the row stands up in the room the parts leave, so it adds none); a part
-    /// a kind has none of takes no room in the column but never makes it shorter.
-    /// </summary>
-    public static double ColumnOne => FamilySpace.ContentTop + Whole.Max(s => StackNatural(s, standingBar: false)) + FamilySpace.Inset;
 
     /// <summary>[S-16945] A table row's one height (28, 30 on the default grid), its column titles' too.</summary>
     public static double TableNatural => FamilyShape.RowHeight(1);
@@ -330,9 +312,9 @@ public static class ItemLayout
         ArgumentNullException.ThrowIfNull(cells);
         return style switch
         {
-            // [S-17741] A kind on the base's cells takes the base's one column and card; a kind with its own column (the forecast's
-            // 60) its parts' height.
-            ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? ColumnWidth, grid), ItemSize.Optimal(cells.AcrossWidth is null ? ColumnOne : ColumnNatural(shape), grid)),
+            // [S-18643] A kind on the base's cells takes the column item (140, as tall as the parts the kind draws); [S-18647] a kind
+            // with its own column (the forecast's 60, the narrow column item's 80) the narrow column's parts' height.
+            ItemStyle.RowList => cells.AcrossWidth is { } across ? (ItemSize.Optimal(across, grid), ItemSize.Optimal(ColumnNatural(shape), grid)) : ColumnLayout.Size(shape, grid),
             ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
             ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.

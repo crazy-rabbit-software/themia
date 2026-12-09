@@ -387,8 +387,7 @@ public sealed class ItemBaseTests
     [Theory]
     // [S-18646] The grid's cell is the tile.
     [InlineData(ItemStyle.Grid, 110, 100)]
-    [InlineData(ItemStyle.RowList, 140, 170)]
-    public void S17741_a_column_and_a_card_are_one_size_whatever_parts_a_kind_draws(ItemStyle style, double width, double height)
+    public void S17741_a_card_is_one_size_whatever_parts_a_kind_draws(ItemStyle style, double width, double height)
     {
         // Owner, 2026-12-08 (WR-19): "a lot of the widgets that have the same underlying kind have a different size in the
         // preview you just gave me, this should not be." The devices, the adapters, the meetings and the contacts.
