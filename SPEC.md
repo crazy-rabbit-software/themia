@@ -15763,6 +15763,34 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   dashes are not drawn on the grounds (their fill and border are). Needs a manual pass: the gap on the live desktop, frosted
   and in Liquid glass.
 
+
+#### The item bases (BASES)
+
+The owner, 2026-12-09 (WR-25, WR-26, WR-27, WR-31): "a base for me should be just the basic layout of an individual item
+designed in a way that individual components can be used or left out but that it still looks very similar"; "the list
+version of a base is mostly just multiple of the individual bases together, except for maybe a special case like a table
+view"; "also as an item base add column item which is aranged in column form. also add a thinner version of the "row
+item/normal item"". The item base's machinery above draws them; what each base is stands in one place, the SDK's
+`Themia.Sdk/Bases/Items` (`ItemBases`, pure), its view the item base's `ItemView` in that base's face.
+
+- **[S-18640]** **An item base is one item's layout.** Its parts are the `Item`'s: the lead, the title, the subtitle (the note
+  after it on its line in a row), the end (the value block: a reading, a text or a button), the bar and, in a column, the note
+  on its own line; each is drawn or left out ([S-16670]) and the others close up, so an item looks alike whatever it has. A
+  widget maps its data onto the `Item` and names the base; it builds no layout. Tests `ItemBasesTests`.
+- **[S-18641]** **The row item** (the normal item, the device item): in the inset its 36 lead, 8, the title (Body) over the
+  subtitle (Caption), 12, the value block ending one inset from the right edge (WR-21, [S-17730]); a bar under the value in
+  the block, or under the row across it. 60 tall on the default grid ([S-16633]); its card 220..520 wide, a new one 300.
+- **[S-18642]** **The thin row item**: the row item tighter, the Dense row of the lists ([S-17470]): a 24 lead, the title over
+  the subtitle, the value block in the Caption's size (its bar 24 wide under it), all centred down the row; 40 tall. One
+  design, alone and in a list. The one-line Compact row (30, the Column list's, [S-17331]) stays a list density, not a base.
+- **[S-18643]** **The column item**: the same parts stacked in a column, each centred across it (the title, the 32 lead, the
+  end's slot, a bar under the row standing up in the room left, the subtitle, the note, [S-17742]): 140 × 170, every kind
+  alike ([S-17741]).
+- **[S-18644]** **A list is one base several times** (WR-26): the List repeats the row item down, the Dense list the thin row
+  item down, the Row list the column item across (`ItemBases.Style`, `ItemBases.Of`); the Column list's Compact row is a
+  density and the Table the special case (each part a column across every row). An item of a list and the same item alone
+  are one size and one look (WR-19).
+
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick
 plugged in, ejected and pulled; a mapped share connected, unplugged (the cross, no hang) and remembered
