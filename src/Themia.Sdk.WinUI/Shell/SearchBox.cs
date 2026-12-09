@@ -97,26 +97,41 @@ public sealed partial class SearchBox : Grid
     /// [S-12834] A widget's field over its rows, in a band of whole grid cells (WR-1, WR-5: the rows start right under it,
     /// on a grid line): the box fills <paramref name="height"/> exactly (<c>LineRules.Under</c>: the family's control of 28
     /// grown to end on a grid line), its words centred in it. A page's field keeps its 32.
+    /// [S-18783] <paramref name="edgeToEdge"/>: the field is its band's item (WR-3, "Items reach from edge to edge": padding
+    /// is inside the item, never a margin round it): its fill and the line at its foot run across the whole band, square
+    /// (the card's clip rounds its corners), its words at the items' inset inside it.
     /// </summary>
-    public void Fill(double height)
+    public void Fill(double height, bool edgeToEdge = false)
     {
-        if (Size != SearchSize.Field || !double.IsFinite(height) || height <= 0 || height.Equals(_fill))
+        if (Size != SearchSize.Field || !double.IsFinite(height) || height <= 0 || (height.Equals(_fill) && edgeToEdge == _edge))
         {
             return;
         }
 
         _fill = height;
+        _edge = edgeToEdge;
         Height = height;
         VerticalAlignment = VerticalAlignment.Top;
         _suggest.MinHeight = 0;
         _suggest.VerticalAlignment = VerticalAlignment.Stretch;
+        if (edgeToEdge)
+        {
+            _suggest.CornerRadius = new CornerRadius(0);
+        }
+
         if (Inner() is { } box)
         {
             FitBox(box);
         }
     }
 
-    /// <summary>[S-12834] The field's text box in its band: no 32 minimum, its words centred in the band's height.</summary>
+    /// <summary>[S-18783] Whether the filled field runs edge to edge in its band.</summary>
+    private bool _edge;
+
+    /// <summary>
+    /// [S-12834] The field's text box in its band: no 32 minimum, its words centred in the band's height; [S-18783] edge to
+    /// edge, square and its words at the items' inset.
+    /// </summary>
     private void FitBox(TextBox box)
     {
         if (!double.IsFinite(_fill))
@@ -128,6 +143,11 @@ public sealed partial class SearchBox : Grid
         var spare = Math.Max(0, _fill - FamilyType.Body.LineHeight - (2 * FamilyShape.Hairline));
         var over = Math.Floor(spare / 2);
         box.Padding = box.Padding with { Top = over, Bottom = spare - over };
+        if (_edge)
+        {
+            box.CornerRadius = new CornerRadius(0);
+            box.Padding = box.Padding with { Left = FamilySpace.Inset - FamilyShape.Hairline };
+        }
     }
 
     /// <summary>[S-13950] The line's lead slot: the magnifier is centred in it (a list row's lead, 32 with an avatar; 16 by default).</summary>
