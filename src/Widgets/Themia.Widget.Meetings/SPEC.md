@@ -51,6 +51,11 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   a placed After this becomes a Meetings list coming up with the next one left out, in compact rows (`{ "afterNext": true,
   "style": "columnList" }`, its rows, accounts and calendars kept). The ready-made groups My day and Next meeting stand a
   Meeting over such a list. Tests `MeetingsTests.S16964_`.
+- **[S-16965]** **The Table's least** (`MeetingItems.Sizing`, `TableLeast`; WR-14): the Meetings as a Table is never
+  narrower than its row's insets and every column shown (in the user's order) as wide as its head, where the titles are on,
+  and a sample cell ("Design review", "11:00 AM – 11:45 AM", "Room 4.12", Join's button), the lead's glyph and a bar's most
+  where they are shown, with the gaps between (the shared 260 had read "M…", "W…" over one letter each). Its natural and
+  most never under it; the List, Column list and Grid keep the item base's. Tests `MeetingsTests.S16965_`.
 
 What Next meeting and After this said that still holds, and what went:
 

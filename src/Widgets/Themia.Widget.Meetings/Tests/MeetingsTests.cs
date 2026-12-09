@@ -152,4 +152,24 @@ public sealed class MeetingsTests
         var face = new MeetingModule().Descriptor.Sizing(new MeetingConfig());
         Assert.Equal((60.0, 60.0), (face.Min.Height, face.Natural.Height));
     }
+
+    [Fact]
+    public void S16965_a_table_at_its_least_holds_every_column_head_and_a_cell()
+    {
+        // WR-14: the table at the shared least (260) read "M…", "W…", "W…" over one letter each.
+        var table = new MeetingsConfig { Style = ItemStyle.Table };
+        var least = MeetingItems.TableLeast(table, Locale.En);
+        var sizing = MeetingItems.Sizing(table, Locale.En);
+        Assert.Equal(least, sizing.Min.Width);
+        Assert.True(least > ItemLayout.TableWidths.Min, $"{least}");
+        Assert.True(sizing.Natural.Width >= least && sizing.Max.Width >= sizing.Natural.Width);
+
+        // Each column shown takes room: hiding the place makes it narrower; the titles off never make it wider.
+        Assert.True(MeetingItems.TableLeast(new MeetingsConfig { Style = ItemStyle.Table, HiddenParts = [ItemPart.Lead, ItemPart.Bar, ItemPart.Note] }, Locale.En) < least);
+        Assert.True(MeetingItems.TableLeast(new MeetingsConfig { Style = ItemStyle.Table, ColumnTitles = false }, Locale.En) <= least);
+
+        // The list, thin and grid keep the item base's own.
+        var list = new MeetingsConfig();
+        Assert.Equal(ItemLayout.Sizing(list, MeetingItems.Parts, action: true).Min, MeetingItems.Sizing(list, Locale.En).Min);
+    }
 }
