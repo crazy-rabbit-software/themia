@@ -470,6 +470,11 @@ public sealed partial class KitList : Grid, IStatusRoom
         var part = row is Border { Child: FrameworkElement child } ? child : row;
         switch (part)
         {
+            case RowBlock block when KitItemFace.FaceOf(block) is { } face:
+                // [S-17332] An item face keeps the side inset itself (its block has none): the room is added to its own,
+                // so the top end row's value ends where every row's does (WR-21) while nothing stands in the corner.
+                face.Padding = face.Padding with { Right = FamilySpace.Inset + room };
+                break;
             case Control control:
                 control.Padding = control.Padding with { Right = FamilySpace.Inset + room };
                 break;
