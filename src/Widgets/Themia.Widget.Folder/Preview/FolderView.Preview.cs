@@ -98,6 +98,13 @@ internal sealed partial class FolderView : IWidgetPreviewState, IWidgetPreviewMe
 
         await ShowFolderAsync(path).ConfigureAwait(true);
 
+        // [S-6627] The four items the state acts on built first: a card of one row builds only the rows in sight and one
+        // viewport more, and the state was skipped there, the least card drawn as the sample (the audit of 2026-12-09).
+        if (state is "selected" or "inactive")
+        {
+            RealizeThrough(3);
+        }
+
         if (state is "selected" or "inactive" && _visuals.Count >= 4)
         {
             // The calls a click, a Ctrl+click, a pointer over a third and Ctrl+Right make.

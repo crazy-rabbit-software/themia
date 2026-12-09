@@ -4,6 +4,7 @@ using Themia.Core.Files;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Xunit;
 
 namespace Themia.Widget.Folder.Tests;
@@ -160,17 +161,23 @@ public sealed class FolderBrowserTests
     // ---- the layout and the sizing ----------------------------------------------------------------
 
     [Theory]
-    [InlineData(FolderStyle.Grid, 330, true, 5)]
-    [InlineData(FolderStyle.Icons, 330, false, 7)]
+    [InlineData(FolderStyle.Grid, 330, true, 4)]
+    [InlineData(FolderStyle.Icons, 330, false, 6)]
     [InlineData(FolderStyle.Grid, 560, true, 7)]
-    public void S11203_cells_are_the_family_s_32_at_every_width_and_more_room_shows_more_of_them(FolderStyle style, double width, bool named, int columns)
+    [InlineData(FolderStyle.Grid, 300, true, 3)]
+    [InlineData(FolderStyle.Grid, 600, true, 7)]
+    public void S11203_S14816_cells_are_the_family_s_32_at_every_width_and_more_room_shows_more_whole_columns_of_them(FolderStyle style, double width, bool named, int columns)
     {
         var plan = FolderLayout.Plan(new WidgetArea(width, 300), new FolderConfig { Style = style }, 20, true, false, false);
         var grid = plan.Grid!.Value;
 
         Assert.Equal(32, grid.Icon);
         Assert.Equal(named, grid.Named);
+        // [S-14816] The cells wrap a list: whole columns only, the room past the last one (less than a cell) left at the right
+        // (owner, 2026-11-23: "Fixed size, gap at right"), never a column cut on every line.
         Assert.Equal(columns, grid.Columns);
+        Assert.True(grid.Left(grid.Columns) <= width);
+        Assert.True(width - grid.Left(grid.Columns) < grid.Width);
         // [S-14816] A cell's box: its lead and name with 8 round them, in whole grid cells, from the card's left edge.
         Assert.Equal(named ? (80.0, 70.0) : (50.0, 50.0), (grid.Width, grid.Height));
     }
@@ -216,18 +223,20 @@ public sealed class FolderBrowserTests
     public void S11203_a_folder_keeps_a_free_size_in_its_range_and_details_is_as_wide_as_its_columns()
     {
         // [S-12834] Over the items: the card's inset and the tool line's whole-cell band (12 + 28 = 40). [S-14102] The list's
-        // rows run to the card's foot: a new one the whole rows of 28 nearest 280 (on whole cells 280: eight rows of 30), its
-        // range free from 160 to 640 ([S-11203]), every cell between.
+        // rows run to the card's foot: a new one the whole rows of 30 (28 in whole cells) nearest 280, eight; its range free
+        // from its least to 640 ([S-11203]), every cell between.
         var list = FolderLayout.Sizing(new FolderConfig());
-        Assert.Equal((new SizeDip(220, 70), new SizeDip(300, 276), new SizeDip(800, 640)), (list.Min, list.Natural, list.Max)); // [S-15790] its least one row
-        Assert.Equal(40 + (8 * 30), Math.Ceiling(list.Natural.Height / 10) * 10);
-        Assert.Equal(40 + (4 * 64) - 12 + 12, FolderLayout.Sizing(new FolderConfig { Style = FolderStyle.Grid }).Natural.Height);
+        Assert.Equal((new SizeDip(220, 70), new SizeDip(300, 40 + (8 * 30)), new SizeDip(800, 640)), (list.Min, list.Natural, list.Max)); // [S-15790] its least one row
+        // The grid's lines of cells of 70 (68 in whole cells): three nearest 280; its least one line.
+        var tiles = FolderLayout.Sizing(new FolderConfig { Style = FolderStyle.Grid });
+        Assert.Equal((40 + 70, 40 + (3 * 70)), (tiles.Min.Height, tiles.Natural.Height));
         Assert.Empty(list.Problems());
 
+        // The table's least: the insets, the lead, the name and every column with its gap (492 for the defaults), in whole cells.
         var details = new FolderConfig { Style = FolderStyle.Details };
         var least = 24 + 24 + 120 + (72 + 12) + (96 + 12) + (120 + 12);
-        Assert.Equal(least, FolderLayout.Sizing(details).Min.Width);
-        Assert.Equal(least + 60, FolderLayout.Sizing(details).Natural.Width);
+        Assert.Equal(Math.Ceiling(least / 10.0) * 10, FolderLayout.Sizing(details).Min.Width);
+        Assert.Equal((Math.Ceiling(least / 10.0) * 10) + 60, FolderLayout.Sizing(details).Natural.Width);
 
         details.Columns = [.. FolderColumns.All];
         Assert.Empty(FolderLayout.Sizing(details).Problems());
@@ -240,6 +249,35 @@ public sealed class FolderBrowserTests
         Assert.Equal(FolderLayout.LeastHeight(tall), FolderLayout.Sizing(tall).Min.Height);
         Assert.True(FolderLayout.LeastHeight(tall) >= 12 + 28 + 28 + 28 + 28);
         Assert.Equal(70, FolderLayout.LeastHeight(new FolderConfig()));
+    }
+
+    /// <summary>
+    /// [S-11203] WR-6 ("incrementable in steps of one"): the least, natural and greatest of every style and every config of
+    /// what stands over the items are whole grid cells, and the natural card ends on its last whole item.
+    /// </summary>
+    [Fact]
+    public void S11203_every_style_s_least_natural_and_greatest_are_whole_cells()
+    {
+        var grid = ItemGrid.Default();
+        foreach (var style in Enum.GetValues<FolderStyle>())
+        {
+            foreach (var (search, path) in new[] { (false, false), (true, false), (false, true), (true, true) })
+            {
+                foreach (var density in Enum.GetValues<ItemDensity>())
+                {
+                    var config = new FolderConfig { Style = style, SearchBox = search, ShowPath = path, Density = density };
+                    var sizing = FolderLayout.Sizing(config);
+                    foreach (var size in new[] { sizing.Min, sizing.Natural, sizing.Max })
+                    {
+                        Assert.True(grid.IsWhole(size.Width, 0.001) && grid.IsWhole(size.Height, 0.001), $"{style} {search} {path} {density}: {size}");
+                    }
+
+                    var items = sizing.Natural.Height - FolderLayout.OverOf(config, grid);
+                    var pitch = FolderLayout.ItemPitch(config, grid);
+                    Assert.Equal(0, items % pitch, 6);
+                }
+            }
+        }
     }
 
     /// <summary>

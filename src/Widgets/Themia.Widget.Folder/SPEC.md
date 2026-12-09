@@ -45,8 +45,10 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   secondary, 12 apart; none dropped for want of room). Grid and Icons are Row.Cell grids ([S-6713],
   `RowRules.Cells`): the icon (or the picture's thumbnail) 32 at every width, Grid's name one
   Caption line under it (the whole name on selection, [S-6629]), Icons the icon alone; each cell's box one size (80 × 70
-  named, 50 × 50 icons) from the card's left edge, touching, every column the width reaches, the last cut by its right edge, the lines from the
-  items' top to the card's foot, the last in sight cut by it ([S-14816]); the rest scrolls under the fade.
+  named, 50 × 50 icons) from the card's left edge, touching; the entries run into lines, so only the whole columns the
+  width holds, the room past the last (less than a cell) left at the right edge ([S-16438], owner 2026-11-23: "Fixed size,
+  gap at right"; never a column cut on every line), the lines from the items' top to the card's foot, the last in sight
+  cut by it ([S-14816]); the rest scrolls under the fade.
   Over 1000 items: the first 1000 and a "N more in Explorer…" row (a Row block with the open glyph, its name
   secondary). Retired with group G6: the list's unlabelled Size and Type columns (Details is the table), XL's one-size-up
   tiles and the tiles' two- and three-line names.
@@ -58,9 +60,12 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   the line has no Search), **Path** (off), and in Details **Column
   titles** (on) and in List **Date modified** (on). Each style states its own natural size and least: the
   list, the grid and the icons 300 wide, Details its least width and 60 more, its least the insets, the 16
-  lead, a name of 120 and every chosen column with its 12 (492 for Size, Modified, Type); a new one's height
-  the whole rows (or rows of cells) nearest 280 under what stands over them (the list 272, the grid 292,
-  the icons 300, Details 268); its least height holds what stands over the items and one row. No tier
+  lead, a name of 120 and every chosen column with its 12 (492 for Size, Modified, Type) in whole cells (500); a new
+  one's height what stands over the items (`FolderLayout.OverOf`, whole cells) and the whole items at their pitch
+  (`FolderLayout.ItemPitch`: a row of 30, a Regular row of 60, a cell's box of 70 or 50) nearest 280 (the list and
+  Details 280, the grid 250, the icons 290); its least height what stands over the items and one item. Every size of
+  every style is whole grid cells (WR-6: "incrementable in steps of one"; the audit of 2026-12-09 found 300 × 276 and
+  492 × 100). No tier
   decides anything: the path at Expanded × Expanded, the columns that fit, the 48 cells and the list's date
   from 180 are gone (`FolderColumns.Fit` with them).
 - **[S-14102]** **The folder's rows reach its foot** ([S-14500]): in the list and the table the path, the search box and

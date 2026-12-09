@@ -5905,7 +5905,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   by the card's right edge (never the room past the last whole column left empty, WR-3), down every line the height
   reaches, the last cut by the card's foot. Every edge on a whole device pixel. On it: the family's Row.Cell grid
   (`RowRules.Cells`, `CellGrid`: the folder's grid and icons, the box the lead and name with 8 round them, 80 × 70 for a
-  named 32 cell, 50 × 50 unnamed, [S-6713]), the contacts' grid ([S-14817]) and the forecast's grid ([S-14815]). Tests
+  named 32 cell, 50 × 50 unnamed, [S-6713]; its columns wrapped, [S-16438]), the contacts' grid ([S-14817]) and the forecast's grid ([S-14815]). Tests
   `ItemSizeTests.S14816_`, `FamilyCellGridTests.S14816_`, `FamilyBlockRulesTests.S2220_S14816_`.
 - **[S-16438]** **A list wrapped into lines takes whole columns of fixed cells, a gap at the right** (docs/WIDGET-RULES.md
   WR-4, owner 2026-11-20: "they should just keep their size and the last item will be cutoff to some extent then"; the
@@ -5916,8 +5916,10 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   every card width, touching from the card's left and top edges; across only the whole columns the width holds, so the
   last item the card reaches is the last line's, cut by the foot, and the room past the last whole column (less than a
   cell) stays empty at the right edge. The gap check takes exactly that right band as no WR-3 finding (`wrapped`, its
-  self-test), for the forecast, the calendar and every widget on the item base in its Grid (owner, 2026-11-23, of the item
-  grids: "Fixed, gap at right"). A grid of cells that is no list run into lines keeps [S-14816]. Tests `ItemSizeTests.S16438_`, `ItemBaseTests.S16944_`,
+  self-test), for the forecast, the calendar, every widget on the item base in its Grid (owner, 2026-11-23, of the item
+  grids: "Fixed, gap at right") and the family's Row.Cell grid (`RowRules.Cells`: the folder's Grid and Icons, a folder's
+  entries run into lines; the audit of 2026-12-09: at 300 wide its fourth column was 60 of 80 on every line). A grid of
+  cells that is no list run into lines keeps [S-14816]. Tests `ItemSizeTests.S16438_`, `ItemBaseTests.S16944_`,
   `CalendarSizingTests.S15780_S16438_`.
 - **[S-14818]** **The cores' cells share the card from edge to edge** (owner, 2026-11-21: "the weather forecast widget
   grid view items do not go from edge to edge, they have space everywhere. same for the columns view and maybe also other

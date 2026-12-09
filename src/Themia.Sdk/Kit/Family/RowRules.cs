@@ -76,19 +76,21 @@ public static class RowRules
     /// the items' top to the card's foot) on <paramref name="grid"/> (owner, 2026-11-21: "the weather forecast widget grid
     /// view items do not go from edge to edge, they have space everywhere. ... fix this, also for other widgets if
     /// applicable."): each cell's box one fixed size (<see cref="CellBoxWidth"/> × <see cref="CellBoxHeight"/> in whole grid
-    /// cells, its hover and selection the whole box), touching, from the card's left edge and the items' top: every
-    /// column the width reaches, the last cut by the card's right edge, and the lines the height reaches, the last cut by the card's foot
-    /// (<see cref="ItemSize.Cells"/>).
+    /// cells, its hover and selection the whole box), touching, from the card's left edge and the items' top. [S-16438] The
+    /// cells are a list wrapped into lines, so across only the whole columns the width holds, the room past the last one,
+    /// less than a cell, left empty at the right edge (owner, 2026-11-23: "Fixed size, gap at right"); never a column in
+    /// the middle of the list cut on every line. Down, the lines the height reaches, the last cut by the card's foot
+    /// (<see cref="ItemSize.Wrapped"/>).
     /// </summary>
     public static CellGrid Cells(double width, double height, double icon, bool named, ItemGrid grid)
     {
-        var reach = ItemSize.Cells(width, height, CellBoxWidth(icon, named), CellBoxHeight(icon, named), grid);
+        var reach = ItemSize.Wrapped(width, height, CellBoxWidth(icon, named), CellBoxHeight(icon, named), grid);
         return new CellGrid(reach.Columns, reach.Lines, reach.Across.Pitch, reach.Down.Pitch, icon, named) { Scale = grid.Raster };
     }
 }
 
 /// <summary>[S-6713] [S-14816] A grid of cells: its columns and the lines the box reaches, one cell's box and its lead.</summary>
-/// <param name="Columns">Cells side by side, at least one.</param>
+/// <param name="Columns">Whole cells side by side, at least one.</param>
 /// <param name="Rows">Lines of cells the box reaches, the last cut by its foot (more scroll).</param>
 /// <param name="Width">A cell's box: its one width, the padding inside it.</param>
 /// <param name="Height">A cell's box's one height.</param>

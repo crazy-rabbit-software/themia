@@ -127,7 +127,8 @@ public static class FolderLayout
 
     /// <summary>
     /// [S-11203] The details table's least width: the insets, the lead, a name of 120 and every chosen
-    /// column with its gap. It never drops a column for want of room.
+    /// column with its gap. It never drops a column for want of room. [S-11203] The card's least is this in whole cells
+    /// (<see cref="Sizing"/>).
     /// </summary>
     public static double DetailsLeast(FolderConfig config)
     {
@@ -137,32 +138,47 @@ public static class FolderLayout
     }
 
     /// <summary>
-    /// [S-11203] [S-15790] The least height: the inset, the tool line and what the config stands over the items in whole
-    /// cells, and one row of them (or one row of cells) at its optimal to the foot (WR-14: "a list's least is one item").
+    /// [S-11203] One item's pitch down on <paramref name="grid"/>, the one fixed size the view lays them at: a list's row
+    /// (its density's), a table's row of 28, or a cell's box (<see cref="RowRules.CellBoxHeight"/>), each in whole cells.
+    /// </summary>
+    public static double ItemPitch(FolderConfig config, ItemGrid grid)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return ItemSize.Optimal(config.Style is FolderStyle.Grid or FolderStyle.Icons
+            ? RowRules.CellBoxHeight(CellIcon, config.Style == FolderStyle.Grid)
+            : RowOf(config), grid);
+    }
+
+    /// <summary>[S-11203] What stands over the items for <paramref name="config"/>, from the card's top edge, in whole cells (<see cref="Over"/>).</summary>
+    public static double OverOf(FolderConfig config, ItemGrid grid)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return Over(grid, config.SearchBox, config.Style == FolderStyle.Details && config.ColumnTitles, config.ShowPath);
+    }
+
+    /// <summary>
+    /// [S-11203] [S-15790] The least height: what stands over the items (the inset, the tool line and what the
+    /// config stands there, each a band of whole cells) and one item at its pitch (WR-14: "a list's least is one item"):
+    /// the card the view lays, in whole cells.
     /// </summary>
     public static double LeastHeight(FolderConfig config)
     {
-        ArgumentNullException.ThrowIfNull(config);
-        var one = config.Style is FolderStyle.Grid or FolderStyle.Icons
-            ? RowRules.CellHeight(CellIcon, config.Style == FolderStyle.Grid) + FamilySpace.S3
-            : RowOf(config);
-        var over = ToolLineHeight + (config.SearchBox ? SearchHeight : 0) + (config.ShowPath ? BreadcrumbHeight : 0)
-            + (config.Style == FolderStyle.Details && config.ColumnTitles ? ColumnHeaderHeight : 0);
         var grid = ItemGrid.Default();
-        return grid.Whole(FamilySpace.ContentTop + over) + ItemSize.Optimal(one, grid);
+        return OverOf(config, grid) + ItemPitch(config, grid);
     }
 
     /// <summary>
     /// [S-11203] A folder keeps a free size, as a file browser's window does: 220..800 wide (the details
-    /// table from the width its columns need) and 160..640 high (more if what stands over the items needs
-    /// it); more room shows more of the folder's entries and the rest scrolls. A new one: the list, the grid
-    /// and the icons 300 × 280; the details table its least width and 60 more, 280 high. [S-14500] Every cell between:
-    /// the list's and the table's rows the card holds stretch to fill it.
+    /// table from the width its columns need) and its least..640 high; more room shows more of the folder's entries and the
+    /// rest scrolls. A new one: the list, the grid and the icons 300 wide; the details table its least width and 60 more;
+    /// the whole items nearest 280 high ([S-11203]: every size whole cells, WR-6). [S-14500] Every cell between: the items keep
+    /// their one size, the last cut by the foot.
     /// </summary>
     public static WidgetSizing Sizing(FolderConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var leastWidth = config.Style == FolderStyle.Details ? Math.Max(Least.Width, DetailsLeast(config)) : Least.Width;
+        var grid = ItemGrid.Default();
+        var leastWidth = config.Style == FolderStyle.Details ? Math.Max(Least.Width, grid.Whole(DetailsLeast(config))) : Least.Width;
         var leastHeight = LeastHeight(config);
         var natural = config.Style == FolderStyle.Details ? leastWidth + 60 : 300;
         return WidgetSizing.Range(
@@ -172,19 +188,16 @@ public static class FolderLayout
     }
 
     /// <summary>
-    /// [S-11203] A new folder's height: the whole rows (or rows of cells) that come nearest 280 under
-    /// what stands over them, and not a part of one more, so no room at its foot is spare.
+    /// [S-11203] A new folder's height: what stands over the items and the whole items (rows, or lines of cells,
+    /// at their pitch) that come nearest 280, so the card ends on the last one's foot, in whole cells.
     /// </summary>
     public static double NaturalHeight(FolderConfig config)
     {
-        ArgumentNullException.ThrowIfNull(config);
-        var tiles = config.Style is FolderStyle.Grid or FolderStyle.Icons;
-        var (row, gap) = tiles ? (RowRules.CellHeight(CellIcon, config.Style == FolderStyle.Grid), FamilySpace.S3) : (RowOf(config), 0.0);
-        var over = ToolLineHeight + (config.SearchBox ? SearchHeight : 0) + (config.ShowPath ? BreadcrumbHeight : 0)
-            + (config.Style == FolderStyle.Details && config.ColumnTitles ? ColumnHeaderHeight : 0);
-        var room = 280 - FamilySpace.ContentTop - FamilySpace.Inset - over;
-        var rows = Math.Max(1, (int)Math.Round((room + gap) / (row + gap)));
-        return FamilySpace.ContentTop + over + (rows * (row + gap)) - gap + FamilySpace.Inset;
+        var grid = ItemGrid.Default();
+        var over = OverOf(config, grid);
+        var pitch = ItemPitch(config, grid);
+        var rows = Math.Max(1, (int)Math.Round((280 - over) / pitch));
+        return over + (rows * pitch);
     }
 
     /// <summary>
