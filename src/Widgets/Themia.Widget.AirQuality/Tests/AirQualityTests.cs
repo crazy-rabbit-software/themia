@@ -144,6 +144,35 @@ public sealed class AirQualityTests
     public void S6170_the_gauge_fills_to_the_index_s_place_on_six_equal_bands(AirQualityScale scale, double index, double fraction)
         => Assert.Equal(fraction, AirQualityRules.ScalePosition(scale, index), 6);
 
+    [Theory]
+    [InlineData(AirQualityScale.European)]
+    [InlineData(AirQualityScale.Us)]
+    public void S6170_the_gauges_segments_are_the_six_bands_in_their_colours_where_the_arc_puts_their_indexes(AirQualityScale scale)
+    {
+        // WR-36 (owner, 2026-12-09): "those segments should for example show the air quality segments".
+        var bands = AirLayout.Bands(scale);
+        Assert.Equal(6, bands.Count);
+        Assert.Equal(
+            [ColourRole.Accent, ColourRole.Accent, ColourRole.Caution, ColourRole.Caution, ColourRole.Critical, ColourRole.Critical],
+            bands.Select(b => b.Role!.Value));
+        Assert.Equal((0.0, 1.0), (bands[0].From, bands[^1].To));
+
+        // Every index inside a band stands on its band's segment and the arc there is the band's colour.
+        var edges = AirQualityRules.Breakpoints(scale);
+        for (var index = 1.0; index < edges[^1] * 1.5; index += 7)
+        {
+            if (edges.Contains(index))
+            {
+                continue;
+            }
+
+            var share = AirQualityRules.ScalePosition(scale, index);
+            var whole = Themia.Sdk.Bases.Gauge.GaugeSegments.Whole(bands);
+            Assert.Equal((int)AirQualityRules.Band(scale, index), Themia.Sdk.Bases.Gauge.GaugeSegments.At(whole, share));
+            Assert.Equal(AirQualityRules.ArcRole(AirQualityRules.Tone(AirQualityRules.Band(scale, index))), Themia.Sdk.Bases.Gauge.GaugeSegments.ArcRole(bands, share, null));
+        }
+    }
+
     [Fact]
     public void S11131_the_gauge_is_the_gauge_base_its_name_its_one_line_no_band_line()
     {

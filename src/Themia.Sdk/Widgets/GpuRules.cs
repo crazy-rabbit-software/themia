@@ -2,14 +2,6 @@ using System.Globalization;
 
 namespace Themia.Core.Widgets;
 
-/// <summary>How hard a reading is pressing against its limit. The view maps it to a theme colour.</summary>
-public enum GpuPressure
-{
-    Normal = 0,
-    High = 1,
-    Critical = 2,
-}
-
 /// <summary>One adapter's load for one sample.</summary>
 /// <param name="Name">What the driver calls the adapter.</param>
 /// <param name="Utilization">0..100: the busiest engine.</param>
@@ -219,14 +211,6 @@ public static class GpuRules
 
         return [.. busiest.Select(pair => new GpuEngineLoad(pair.Key, pair.Value))];
     }
-
-    /// <summary>[S-432] Load pressure: high from 70%, critical from 90%.</summary>
-    public static GpuPressure LoadPressure(double percent) => percent switch
-    {
-        >= 90 => GpuPressure.Critical,
-        >= 70 => GpuPressure.High,
-        _ => GpuPressure.Normal,
-    };
 
     /// <summary>
     /// [S-430] The adapter's name as a card title: the model, without the vendor and trademark noise

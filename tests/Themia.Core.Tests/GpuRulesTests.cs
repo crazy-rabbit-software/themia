@@ -91,17 +91,6 @@ public sealed class GpuRulesTests
         Assert.Equal(100, GpuRules.ChooseUtilization(null, 250));
     }
 
-    // ---- [S-432] pressure ------------------------------------------------------------------------
-
-    [Theory]
-    [InlineData(0, GpuPressure.Normal)]
-    [InlineData(69.9, GpuPressure.Normal)]
-    [InlineData(70, GpuPressure.High)]
-    [InlineData(89.9, GpuPressure.High)]
-    [InlineData(90, GpuPressure.Critical)]
-    public void S432_load_pressure_thresholds(double percent, GpuPressure expected)
-        => Assert.Equal(expected, GpuRules.LoadPressure(percent));
-
     [Theory]
     [InlineData("NVIDIA GeForce RTX 4060 Ti", "RTX 4060 Ti")]
     [InlineData("Intel(R) UHD Graphics 770", "UHD Graphics 770")]

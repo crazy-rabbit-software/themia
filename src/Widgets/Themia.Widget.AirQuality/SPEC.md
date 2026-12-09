@@ -71,7 +71,12 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   band's word in the gauge (owner, 2026-12-09, WR-36: "there should not be a second text line like the air quality uses
   for the "Fair" word"): the arc's colour says the band; without an index "--", the empty track, the name, and why on
   hover. The ring and its band are centred unless the widget is
-  aligned elsewhere ([S-6582]; the alignment is the gauge's alone, `AlignApplies`). The base's box inks whole, its ring's
+  aligned elsewhere ([S-6582]; the alignment is the gauge's alone, `AlignApplies`). Its track is the six bands as the
+  gauge's segments ([S-18660], `AirLayout.Bands`; owner, 2026-12-09, WR-36: "those segments should for example show the
+  air quality segments"): each band its sixth of the arc, where the arc puts its indexes (so the open last band is as
+  wide as the one before, as the arc's share has it), in its band's colour (the accent, Caution, Critical), the value
+  arc in its band's (the band's own rule, so an index on a boundary keeps the better band's colour, [S-5104]); EAQI and
+  the US scale alike, each on its own breakpoints. The base's box inks whole, its ring's
   top included: the face is centred on the ring's box, never on the index with the ring cut by the card's top edge.
 
 Needs a live pass: the widget against the real service (a place in and outside Europe for the index),

@@ -1,3 +1,5 @@
+using Themia.Sdk.Bases.Gauge;
+
 namespace Themia.Core.Widgets;
 
 /// <summary>[S-1123] What a meter's colour says about its reading.</summary>
@@ -38,6 +40,36 @@ public enum PressureScale
 /// </summary>
 public static class MeterPressures
 {
+    /// <summary>[S-1123] [S-18662] The whole percent a load turns Caution at.</summary>
+    public const int UsageCaution = 70;
+
+    /// <summary>[S-1123] [S-18662] The whole percent a load turns Critical at.</summary>
+    public const int UsageCritical = 90;
+
+    /// <summary>
+    /// [S-1123] A reading's share as it reads and is coloured: in whole percent, as the original compared (0.895 reads
+    /// "90%" and is coloured as it reads); not finite stays so.
+    /// </summary>
+    public static double AsRead(double fraction)
+        => double.IsFinite(fraction) ? Math.Round(Math.Clamp(fraction, 0, 1) * 100, MidpointRounding.AwayFromZero) / 100 : fraction;
+
+    /// <summary>
+    /// [S-18662] The gauge's segments of a scale, from the same thresholds as <see cref="For"/> (one rule, so the item
+    /// style's colour and the gauge's segments agree; owner, 2026-12-09, WR-37: "or for cpu you should have a critical
+    /// section like the last 5% or so. same for other metrics"): a load neutral to 70 %, Caution to 90 %, Critical to
+    /// the end, each in the role its pressure paints (<see cref="MeterPlan.Role"/>); a scale without thresholds none.
+    /// </summary>
+    public static IReadOnlyList<GaugeSegment> Sections(PressureScale scale) => scale switch
+    {
+        PressureScale.Usage =>
+        [
+            new GaugeSegment(0, UsageCaution / 100.0),
+            new GaugeSegment(UsageCaution / 100.0, UsageCritical / 100.0, MeterPlan.Role(MeterPressure.Elevated, absent: false)),
+            new GaugeSegment(UsageCritical / 100.0, 1, MeterPlan.Role(MeterPressure.Critical, absent: false)),
+        ],
+        _ => [],
+    };
+
     /// <summary>The pressure of <paramref name="fraction"/> (0..1) on <paramref name="scale"/>; normal when unknown.</summary>
     public static MeterPressure For(PressureScale scale, double? fraction, bool charging = false)
     {
@@ -51,7 +83,7 @@ public static class MeterPressures
 
         return scale switch
         {
-            PressureScale.Usage => percent >= 90 ? MeterPressure.Critical : percent >= 70 ? MeterPressure.Elevated : MeterPressure.Normal,
+            PressureScale.Usage => percent >= UsageCritical ? MeterPressure.Critical : percent >= UsageCaution ? MeterPressure.Elevated : MeterPressure.Normal,
 
             // Charging is good news whatever the level, so it is the accent, not a warning.
             PressureScale.Charge when charging => MeterPressure.Normal,

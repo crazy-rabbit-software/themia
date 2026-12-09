@@ -8457,7 +8457,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   sweep (0..1; none: the empty track, WR-10), the value with its unit at its size ([S-17841]) at 28 (a glyph before it
   where the fill has one) and at most one line under it (Caption, the title), the two one block centred in the ring, each
   part optional (`GaugeFill`). **One line under the value at most** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): the
-  base has no detail line; the air index's band is said by its arc's colour, never by a word in the gauge. A widget maps its reading to that record and lays nothing out: the CPU's, the memory's and the
+  base has no detail line; the air index's band is said by its arc's colour and its segments ([S-18660]), never by a
+  word in the gauge. A widget maps its reading to that record and lays nothing out: the CPU's, the memory's and the
   GPU's gauge and the air index's ([S-6170]) are drawn on it; a change to the base changes them all. **The kind's name
   under the arc** (owner, 2026-12-09, WR-33: "for gauge i like name under arc, but the arc should actually go over the name as well if the space allows it"): the
   meters' gauge and the air index's carry no glyph and name their kind on the title line ("CPU", "Memory", "GPU", "Air
@@ -8475,6 +8476,30 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   cells ([S-17840]) from where its smallest text reaches the floor with every part drawn ([S-17842]) up to the 296 dial;
   its parts (`GaugeLayout.Parts`) are the ring's box with the value and its Caption line in it. Tests
   `GaugeBaseTests.S17861_`.
+- **[S-18660]** **The gauge's segments, an optional part** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): a fill may
+  give the arc a list of segments (`GaugeFill.Segments`, `GaugeSegment`: a range of the share, from..to inside 0..1, and
+  an optional colour role, none the neutral track), in order and none overlapping the next (touching is fine;
+  `GaugeSegments.Checked`, anything else throws: the widget's bug). A stretch they leave open is the neutral track
+  (`GaugeSegments.Whole`): the track is always the whole arc. None given: the plain track. Optional for the widget that
+  fills the base, never a user's setting. Tests `GaugeBaseTests.S18660_`.
+- **[S-18661]** **How segments are drawn and coloured** (owner, 2026-12-09, WR-37: "or for cpu you should have a critical section like the last 5% or so. same for other metrics. the color of the gauge should then change to show the color of the segment the value is currently in."): the track is drawn
+  in its segments (`GaugeSegments.Track`, `GaugeArc`), a neutral one in the Track role, a coloured one in its role at 0.4
+  (`GaugeLayout.SegmentTone`: the scale reads without shouting, the value arc is the loud part), a gap of 2 between two
+  (`GaugeLayout.Gap`) rounded to whole device pixels at the scale the face is drawn at, never under one
+  (`GaugeSegments.GapDegrees`, the block's scale times the display's), the segments' ends flat there and round at the
+  arc's own two ends. A share is in one segment (`GaugeSegments.At`: on a boundary the upper one, 1 the last, under 0 or
+  not finite the first), and the value arc takes that segment's colour, the accent on a neutral one and without segments
+  (`GaugeSegments.ArcRole`, `GaugeFill.ArcRole`); a role the fill states wins (a thing not here: disabled; a kind whose
+  own rule places a boundary value in the lower band, the air index). Tests `GaugeBaseTests.S18661_`.
+- **[S-18662]** **A meter's critical section is its pressure** (WR-37): the CPU's, the memory's and the GPU's gauges have
+  the segments of their pressure (`MeterSource.Sections`, `MeterPressures.Sections`): neutral to 70 %, Caution from 70 %
+  to 90 %, Critical from 90 % to the end, the thresholds the item style's bar already turns at ([S-1123],
+  `MeterPressures.UsageCaution`, `UsageCritical`; one rule, the GPU's own copy of it gone): the owner's "last 5% or so"
+  is the last tenth, where the loads already turned red, and the Caution section stands before it because the kinds
+  have one. The gauge's share is the reading as it reads (whole percent, `MeterPressures.AsRead`), so its segment is the
+  one its pressure says at every reading; the arc takes the segment's colour (no role stated while the reading is there).
+  A kind without thresholds (the disk, the network, ping) has none and keeps its own role. Debug renders: `--state
+  critical` puts such a kind at 97 %. Tests `MeterFrameworkTests.S18662_`.
 - **[S-11004]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no picture is drawn under a reading; `MeterSizing.BatteryIn` and `SignalIn` are gone.)*
 - **[S-11005]** *(Retired with the CPU cores widget, [S-17479]: no atom of items alone; `MeterAtom` and `MeterSizing.Columns`, `Tiles`, `Graphs` are gone.)*
 - **[S-11006]** *(Retired with the GPU engines widget, [S-17471]: no rows of items alone; `MeterSizing.ItemRows` is gone.)*

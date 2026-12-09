@@ -31,7 +31,9 @@ public sealed class GaugeBaseTests
         Assert.Equal(0, fill.Sweep);
         Assert.Null(fill.Glyph);
         Assert.Null(fill.Title);
-        Assert.Equal(ColourRole.Accent, fill.Role);
+        Assert.Null(fill.Role);
+        Assert.Empty(fill.Segments);
+        Assert.Equal(ColourRole.Accent, fill.ArcRole);
     }
 
     [Fact]
@@ -111,6 +113,99 @@ public sealed class GaugeBaseTests
         Assert.Equal(FamilyType.Big28.FontSize, parts.Main);
         Assert.Contains(FamilyType.Caption.FontSize, parts.Sizes);
         Assert.DoesNotContain(FamilyType.Caption.FontSize, GaugeLayout.Parts(Percent).Sizes);
+    }
+
+    private static readonly GaugeSegment[] Load =
+    [
+        new(0, 0.7),
+        new(0.7, 0.9, ColourRole.Caution),
+        new(0.9, 1, ColourRole.Critical),
+    ];
+
+    [Fact]
+    public void S18660_segments_are_optional_in_order_without_overlap_inside_0_1()
+    {
+        // WR-36 (owner, 2026-12-09): "they are optional though and can also be colored".
+        Assert.Empty(new GaugeFill(0.5, "50").Segments);
+        Assert.Equal(Load, new GaugeFill(0.5, "50", Segments: Load).Segments);
+        Assert.Single(GaugeSegments.Whole(null));
+        Assert.Equal(new GaugeSegment(0, 1), GaugeSegments.Whole([])[0]);
+
+        // Touching is fine; out of order, overlapping, empty, reversed or outside 0..1 is the widget's bug.
+        Assert.Throws<ArgumentException>(() => new GaugeFill(0.5, "50", Segments: [new(0.5, 1), new(0, 0.5)]));
+        Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(0, 0.6), new(0.5, 1)]));
+        Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(0.3, 0.3)]));
+        Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(0.5, 0.2)]));
+        Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(-0.1, 0.2)]));
+        Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(0.5, 1.2)]));
+        Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(double.NaN, 0.2)]));
+
+        // A stretch the segments leave open is the neutral track: the track is always the whole arc.
+        var whole = GaugeSegments.Whole([new(0.2, 0.4, ColourRole.Caution), new(0.6, 0.8, ColourRole.Critical)]);
+        Assert.Equal(
+            [new(0, 0.2), new(0.2, 0.4, ColourRole.Caution), new(0.4, 0.6), new(0.6, 0.8, ColourRole.Critical), new(0.8, 1)],
+            whole);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0.31, 0)]
+    [InlineData(0.7, 1)]
+    [InlineData(0.89, 1)]
+    [InlineData(0.9, 2)]
+    [InlineData(1, 2)]
+    [InlineData(1.5, 2)]
+    [InlineData(-1, 0)]
+    [InlineData(double.NaN, 0)]
+    public void S18661_a_share_is_in_one_segment_on_a_boundary_the_upper_one_1_the_last(double share, int segment)
+        => Assert.Equal(segment, GaugeSegments.At(GaugeSegments.Whole(Load), share));
+
+    [Fact]
+    public void S18661_the_value_arc_takes_the_colour_of_the_segment_its_value_is_in()
+    {
+        // WR-37 (owner, 2026-12-09): "the color of the gauge should then change to show the color of the segment the value is
+        // currently in". A neutral segment, or no segments: the accent; a role the widget states wins (a thing not here).
+        Assert.Equal(ColourRole.Accent, new GaugeFill(0.31, "31", Segments: Load).ArcRole);
+        Assert.Equal(ColourRole.Caution, new GaugeFill(0.75, "75", Segments: Load).ArcRole);
+        Assert.Equal(ColourRole.Critical, new GaugeFill(0.97, "97", Segments: Load).ArcRole);
+        Assert.Equal(ColourRole.Critical, new GaugeFill(0.9, "90", Segments: Load).ArcRole);
+        Assert.Equal(ColourRole.Accent, new GaugeFill(0.97, "97").ArcRole);
+        Assert.Equal(ColourRole.TextDisabled, new GaugeFill(0.97, "97", Segments: Load, Role: ColourRole.TextDisabled).ArcRole);
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(2.0)]
+    [InlineData(0.75 * 1.5)]
+    [InlineData(0.1)]
+    public void S18661_the_gap_between_segments_is_whole_device_pixels_never_under_one(double pixels)
+    {
+        const double r = 66;
+        var degrees = GaugeSegments.GapDegrees(r, pixels);
+        var dip = 2 * r * Math.Sin(degrees * Math.PI / 360);
+        var drawn = dip * pixels;
+        Assert.Equal(Math.Round(drawn), drawn, 6);
+        Assert.True(drawn >= 1 - 1e-9);
+        Assert.Equal(Math.Max(1, Math.Round(GaugeLayout.Gap * pixels, MidpointRounding.AwayFromZero)), drawn, 6);
+        Assert.Equal(0, GaugeSegments.GapDegrees(0, pixels));
+    }
+
+    [Fact]
+    public void S18661_the_track_is_drawn_in_its_segments_a_gap_between_two_round_at_the_arcs_ends()
+    {
+        // No segments: one stretch, the whole 240, round at both ends.
+        Assert.Equal([new GaugeSpan(150, 390, null, true, true)], GaugeSegments.Track(null, 2));
+
+        var spans = GaugeSegments.Track(Load, 2);
+        Assert.Equal(3, spans.Count);
+        Assert.Equal(new GaugeSpan(150, GaugeLayout.Angle(0.7) - 1, null, true, false), spans[0]);
+        Assert.Equal(new GaugeSpan(GaugeLayout.Angle(0.7) + 1, GaugeLayout.Angle(0.9) - 1, ColourRole.Caution, false, false), spans[1]);
+        Assert.Equal(new GaugeSpan(GaugeLayout.Angle(0.9) + 1, 390, ColourRole.Critical, false, true), spans[2]);
+
+        // A segment too short for its gaps is not drawn.
+        Assert.Equal(2, GaugeSegments.Track([new(0, 0.5), new(0.5, 0.501), new(0.501, 1)], 2).Count);
     }
 
     public static TheoryData<GaugeSpec> Specs() => new() { Percent, Named, Index };

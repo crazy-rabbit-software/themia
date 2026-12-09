@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Shapes;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
@@ -13,38 +12,72 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// <summary>
 /// [S-6302] [S-17861] The gauge base's arc: 240 degrees of the track's stroke (<see cref="GaugeLayout.Stroke"/>) from lower
 /// left over the top to lower right, open 120 at its foot (<see cref="GaugeLayout.Start"/>, <see cref="GaugeLayout.Sweep"/>),
-/// the track in the Track role and the reading's arc over it in its role from the arc's start by its share, round caps. As
-/// wide as its box, <see cref="GaugeLayout.Height"/> of that tall. The track is drawn again only for a new size.
+/// the reading's arc over the track in its role from the arc's start by its share, round caps. As wide as its box,
+/// <see cref="GaugeLayout.Height"/> of that tall.
+/// <para>
+/// [S-18661] The track is drawn in its segments (<see cref="GaugeSegments.Track"/>): a neutral one in the Track role, a
+/// coloured one in its role at <see cref="GaugeLayout.SegmentTone"/>, a gap of whole device pixels between two
+/// (<see cref="Pixels"/>), flat there, round at the arc's own ends. It is drawn again only for a new size, new segments or
+/// a new scale.
+/// </para>
 /// </summary>
 public sealed partial class GaugeArc : Grid
 {
-    private readonly Path _track = Stroked(ColourRole.Track);
-    private readonly Path _arc = Stroked(ColourRole.Accent);
+    private readonly List<Path> _track = [];
+    private readonly Path _arc = Stroked(ColourRole.Accent, roundStart: true, roundEnd: true);
+    private IReadOnlyList<GaugeSegment> _segments = [];
     private double _share = double.NaN;
+    private double _pixels = 1;
     private ColourRole? _role;
 
     public GaugeArc()
     {
         IsHitTestVisible = false;
-        Children.Add(_track);
         Children.Add(_arc);
         Role(ColourRole.Accent);
-        SizeChanged += (_, _) => Draw(resized: true);
+        SizeChanged += (_, _) => Draw(track: true);
     }
 
-    /// <summary>[S-6330] The reading's share, drawn at once; the same share again draws nothing.</summary>
-    public void Show(double share)
+    /// <summary>
+    /// [S-18661] Device pixels a DIP of the face as it is drawn (its block's scale times the display's): the gaps between
+    /// segments are whole ones of them.
+    /// </summary>
+    public double Pixels
     {
-        if (share.Equals(_share))
+        get => _pixels;
+        set
+        {
+            if (double.IsFinite(value) && value > 0 && !value.Equals(_pixels))
+            {
+                _pixels = value;
+                if (_segments.Count > 0)
+                {
+                    Draw(track: true);
+                }
+            }
+        }
+    }
+
+    /// <summary>[S-6330] [S-18660] The reading's share and the track's segments, drawn at once; the same again draws nothing.</summary>
+    public void Show(double share, IReadOnlyList<GaugeSegment> segments)
+    {
+        ArgumentNullException.ThrowIfNull(segments);
+        var track = !segments.SequenceEqual(_segments);
+        if (!track && share.Equals(_share))
         {
             return;
         }
 
         _share = share;
-        Draw(resized: false);
+        if (track)
+        {
+            _segments = [.. segments];
+        }
+
+        Draw(track);
     }
 
-    /// <summary>The arc's role, set again only when it changes.</summary>
+    /// <summary>The value arc's role, set again only when it changes.</summary>
     public void Role(ColourRole role)
     {
         if (role != _role)
@@ -54,23 +87,42 @@ public sealed partial class GaugeArc : Grid
         }
     }
 
-    private void Draw(bool resized)
+    private void Draw(bool track)
     {
         var r = Radius;
         if (r <= 0)
         {
-            _track.Data = null;
+            ClearTrack();
             _arc.Data = null;
             return;
         }
 
-        if (resized || _track.Data is null)
+        if (track || _track.Count == 0)
         {
-            _track.Data = Arc(GaugeLayout.Start, GaugeLayout.Start + GaugeLayout.Sweep);
+            ClearTrack();
+            var gap = _segments.Count > 0 ? GaugeSegments.GapDegrees(r, _pixels) : 0;
+            foreach (var span in GaugeSegments.Track(_segments, gap))
+            {
+                var path = Stroked(span.Role ?? ColourRole.Track, span.RoundStart, span.RoundEnd);
+                path.Opacity = span.Role is null ? 1 : GaugeLayout.SegmentTone;
+                path.Data = Arc(span.From, span.To);
+                _track.Add(path);
+                Children.Insert(_track.Count - 1, path);
+            }
         }
 
         var end = GaugeLayout.Angle(_share);
         _arc.Data = double.IsFinite(_share) && end > GaugeLayout.Start ? Arc(GaugeLayout.Start, end) : null;
+    }
+
+    private void ClearTrack()
+    {
+        foreach (var path in _track)
+        {
+            Children.Remove(path);
+        }
+
+        _track.Clear();
     }
 
     /// <summary>The ring's radius at the stroke's middle: as wide as the box.</summary>
@@ -90,11 +142,11 @@ public sealed partial class GaugeArc : Grid
         return new PathGeometry { Figures = { figure } };
     }
 
-    private static Path Stroked(ColourRole role) => new()
+    private static Path Stroked(ColourRole role, bool roundStart, bool roundEnd) => new()
     {
         Stroke = Family.Brush(role),
         StrokeThickness = GaugeLayout.Stroke,
-        StrokeStartLineCap = PenLineCap.Round,
-        StrokeEndLineCap = PenLineCap.Round,
+        StrokeStartLineCap = roundStart ? PenLineCap.Round : PenLineCap.Flat,
+        StrokeEndLineCap = roundEnd ? PenLineCap.Round : PenLineCap.Flat,
     };
 }

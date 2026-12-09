@@ -5,6 +5,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
@@ -66,6 +67,12 @@ public abstract class MeterSource
 
     /// <summary>[S-1123] The colour a reading deserves. Never applied to the reading's own text.</summary>
     public virtual MeterPressure PressureOf(MeterReading reading) => MeterPressure.Normal;
+
+    /// <summary>
+    /// [S-18662] The gauge's segments: the same thresholds as <see cref="PressureOf"/> (<see cref="MeterPressures.Sections"/>),
+    /// so the gauge's arc takes the colour the item's bar has; none (the plain track, the arc in the kind's own role) by default.
+    /// </summary>
+    public virtual IReadOnlyList<GaugeSegment> Sections => [];
 
     /// <summary>
     /// [S-1187] [S-12801] The glyph drawn before the reading, in the pressure colour where it is under pressure: the
