@@ -80,11 +80,9 @@ public sealed partial class ContentAlignmentTests
             Assert.True(ContentAlignment.Applies(Widget(new WidgetId("clock"), (int)style)), $"{style}");
         }
 
-        // [S-723] [S-16957] An item's parts stand where the item base puts them: the weather's Standard and the air's Number
-        // take none; their readout styles do.
-        Assert.False(ContentAlignment.Applies(Widget(new WidgetId("weatherNow"), (int)WeatherNowStyle.Standard)));
-        Assert.True(ContentAlignment.Applies(Widget(new WidgetId("weatherNow"), (int)WeatherNowStyle.LargeIcon)));
-        Assert.True(ContentAlignment.Applies(Widget(new WidgetId("weatherNow"), (int)WeatherNowStyle.Minimal)));
+        // [S-723] [S-16957] An item's parts stand where the item base puts them: the weather summary (an item alone) and the
+        // air's Number take none; the air's gauge does.
+        Assert.False(ContentAlignment.Applies(Widget(new WidgetId("weatherNow"))));
         Assert.False(ContentAlignment.Applies(Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number)));
         Assert.True(ContentAlignment.Applies(Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Gauge)));
     }
@@ -93,24 +91,21 @@ public sealed partial class ContentAlignmentTests
     public void S6582_without_a_choice_each_widget_sits_where_it_always_did()
     {
         Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("clock"))));
-        // [S-16454] The weather summary's readout styles centre (their leftover shared alike).
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("weatherNow"), (int)WeatherNowStyle.LargeIcon)));
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("weatherNow"), (int)WeatherNowStyle.Minimal)));
         Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Gauge)));
         Assert.Equal(ContentAlign.Left, ContentAlignment.Shown(Widget(new WidgetId("quote"))));
         // [S-6739] A timer centres its readout.
         Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("countdown"))));
 
         // A new widget stores no choice: its default follows its style.
-        Assert.Null(Widget(new WidgetId("weatherNow")).Align);
+        Assert.Null(Widget(new WidgetId("airQuality")).Align);
     }
 
     [Fact]
     public void S6583_the_card_draws_the_choice_only_where_the_style_takes_one()
     {
-        var weather = Widget(new WidgetId("weatherNow"), (int)WeatherNowStyle.LargeIcon);
-        weather.Align = ContentAlign.Right;
-        Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(weather));
+        var gauge = Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Gauge);
+        gauge.Align = ContentAlign.Right;
+        Assert.Equal(ContentAlign.Right, ContentAlignment.Shown(gauge));
 
         // The air's Number keeps the choice, and draws its own default, until the gauge is back.
         var air = Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Number);

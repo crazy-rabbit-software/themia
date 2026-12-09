@@ -4488,7 +4488,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   choice, else the kind's default for its style, and the default for a value outside the set or a
   style that does not align) before the view attaches and before every config it hears. In the
   view: the clock's column; the weather's and air quality's Readout ([S-6702]: its value row and
-  the line under it together), the fact rows beside or under it keep their places; the large-icon and minimal reading and the gauge; the
+  the line under it together), the fact rows beside or under it keep their places; the gauge; the
   rate and the price; the countdown's lines, ring and cards; the quote's mark, lines and author; the
   moon's readout (the moon, its lit share and the phase's name under them) over or beside its rows.
 - **[S-6584]** The properties panel's **Alignment** row, first in Appearance: a level of Left, Centre
@@ -8423,7 +8423,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   least, natural and greatest boxes up to whole desktop grid cells (10) and, for a face that scales as one, its most height
   at a width up to whole cells too (`FaceShape.Cell`): every step of one cell is a whole cell, and the face is fitted inside
   the card (the block rule, centred on the axis it does not fill, under one cell of room), never the card to the face. The
-  meters' dials, the air index's gauge and Weather now's Large icon and Minimal are whole. Tests
+  meters' dials and the air index's gauge are whole. Tests
   `SystemAtomsTests.S17844_`, `ReadingFaceFloorTests.S17842_`.
 - **[S-17841]** **A reading's unit at the value's size** (WR-21, owner 2026-12-09: "the unit should be shown in the same
   font size as the value itself"): a meter's reading in every look that draws it (the gauge; the item's value block draws it so too) draws its unit on the value's line at the value's size, regular and secondary, as the
@@ -8431,8 +8431,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   `ReadoutRules.UnitSize`, `MeterSizing.Identified`). Such a unit is the value's line and never gives way before it.
   Tests `SystemAtomsTests.S17844_`.
 - **[S-17842]** **A face that keeps its parts at every size** (WR-18, owner 2026-12-08: "generally speaking a widget should
-  not change its layout with its size"; WR-7): a face whose kind states its parts and keeps them (the air index's gauge,
-  Weather now's Large icon and Minimal) has its least box with every part drawn, the whole face at the scale its smallest
+  not change its layout with its size"; WR-7): a face whose kind states its parts and keeps them (the air index's gauge) has its least box with every part drawn, the whole face at the scale its smallest
   text reaches the legibility floor (`FaceParts.WholeLeastBox`, [S-12833]'s 9 DIP), so no unit, glyph or caption gives way
   inside its range; the range starts there, raised over the stated least where that one would cut a part. Tests
   `ReadingFaceFloorTests.S17842_`, the kinds' tests.
@@ -12685,7 +12684,7 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   named Home and Work (translated, `shell.view.homeName`/`workName`); Home is active. Laid out on a
   2560×1440 grid and stored as fractions, so it holds on any display. Home, clock first: Clock (digital,
   no seconds, no date) top right (2250, 0, 310×180); no shortcuts (Windows' own desktop icons are the
-  desktop items, [S-5500]; the Shortcuts grid of six Windows places went with that widget, 2026-11-13); Weather now (large icon) top left (0, 0, 310×180); CPU,
+  desktop items, [S-5500]; the Shortcuts grid of six Windows places went with that widget, 2026-11-13); Weather now (its row item) top left (0, 0, 300×60); CPU,
   Memory, GPU and Network as graphs down the right edge (x 2250, y 920/1040/1160/1280, 310 wide,
   89/1080 of the screen tall); these seven are transparent and headerless. Along the top centre, six
   60×60 quick-setting tiles from x 1090: Do not disturb, Color filters, Night light, Airplane mode,
@@ -15814,8 +15813,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   `ItemFace` in that base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card
   one item tall (60, 30), 220..520 wide; the tile's its one tile, 110 × 100, neither wider nor taller); the stock's items (a
   price, its holding, the extended print) stand down in a row base and side by side in the tile. A look that draws a face of its
-  own keeps it and offers no Item line (`IItemBase.OffersBase`): the Weather summary's Large icon and Minimal, and the
-  stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
+  own keeps it and offers no Item line (`IItemBase.OffersBase`): the stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
   `ItemBasesTests.S18645_`, `SharedSettingsTests`.
 - **[S-18647]** *(Retired 2026-12-09, owner: "remove the column design as they dont look good. both narrow and normal"
   (WR-40): the narrow column item (40 × 240) is gone with `NarrowLayout`, `ItemCells.NarrowColumn` and

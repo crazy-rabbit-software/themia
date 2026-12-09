@@ -30,7 +30,6 @@ public sealed class ReadingFaceFloorTests
     /// <summary>The parts a kind states for its face: the same its sizing and its view take.</summary>
     private static FaceParts? Face(string kind, WidgetConfig config) => kind switch
     {
-        "weatherNow" => WeatherNowStyles.Face((WeatherNowConfig)config),
         "airQuality" => AirLayout.Face((AirQualityConfig)config),
         "screenTime" => ScreenTimeReading.Face(),
         "alarm" => AlarmFace.Face((AlarmConfig)config, Strings.Current),
@@ -56,8 +55,6 @@ public sealed class ReadingFaceFloorTests
     /// <summary>The faces that keep every part at every size of their range ([S-17842]).</summary>
     public static TheoryData<string, string> Whole() => new()
     {
-        { "weatherNow", "largeIcon" },
-        { "weatherNow", "minimal" },
         { "airQuality", "gauge" },
     };
 

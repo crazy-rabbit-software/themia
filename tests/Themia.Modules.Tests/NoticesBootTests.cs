@@ -229,7 +229,7 @@ public sealed class NoticesBootTests : IDisposable
         // through the reconcile ([S-5500], [S-5520]), and an own icon is the user's to add.
         Assert.DoesNotContain(widgets, w => w.Kind == new WidgetId("desktopItem"));
 
-        Assert.Equal(WeatherNowStyle.LargeIcon, Assert.IsType<WeatherNowConfig>(widgets[1].Config).Style);
+        Assert.IsType<WeatherNowConfig>(widgets[1].Config);
         Assert.Equal(CpuStyle.Number, Assert.IsType<CpuConfig>(widgets[2].Config).Style);
         Assert.Equal(MemoryStyle.Number, Assert.IsType<MemoryConfig>(widgets[3].Config).Style);
         Assert.Equal(GpuStyle.Number, Assert.IsType<GpuConfig>(widgets[4].Config).Style);

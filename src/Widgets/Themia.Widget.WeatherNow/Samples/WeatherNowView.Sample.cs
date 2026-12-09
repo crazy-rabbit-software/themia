@@ -17,10 +17,10 @@ internal sealed partial class WeatherNowView : IWidgetSample
         return Task.CompletedTask;
     }
 
-    /// <summary>The card's style at the sample place; the sample day's reading there.</summary>
+    /// <summary>The card's base at the sample place; the sample day's reading there.</summary>
     private Fetched<CurrentWeather> SamplePlaceReading()
     {
-        _config = new WeatherNowConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName, Style = _config.Style, Base = _config.Base };
+        _config = new WeatherNowConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName, Base = _config.Base };
         return new Fetched<CurrentWeather>(FetchStatus.Ok, SampleWeather.Reading(), null, SampleDay.MinutesAgo(4));
     }
 }

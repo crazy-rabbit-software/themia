@@ -47,7 +47,7 @@ public sealed class WeatherNowFoldTests
 
         var summary = Assert.Single(widgets, w => w.Id == "f287-weatherSky");
         Assert.Equal("weatherNow", summary.Kind.Value);
-        Assert.Equal(WeatherNowStyle.Standard, ((WeatherNowConfig)summary.Config).Style);
+        Assert.IsType<WeatherNowConfig>(summary.Config);
         Assert.Equal((47.3615, 9.45356), (((WeatherConfig)summary.Config).Latitude, ((WeatherConfig)summary.Config).Longitude));
         Assert.Equal((0.8516, 0.0069, 0.1249, 0.0556), (Math.Round(summary.Rect.X, 4), Math.Round(summary.Rect.Y, 4), Math.Round(summary.Rect.W, 4), Math.Round(summary.Rect.H, 4)));
 

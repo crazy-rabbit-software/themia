@@ -20,12 +20,9 @@ public sealed class WeatherNowMenuTests
     }
 
     [Fact]
-    public void S6174_nothing_stands_under_style_in_any_style()
+    public void S6174_nothing_stands_under_style()
     {
-        foreach (var style in Enum.GetValues<WeatherNowStyle>())
-        {
-            Assert.Empty(Build(new WeatherNowConfig { Style = style }).StyleLines);
-        }
+        Assert.Empty(Build(new WeatherNowConfig()).StyleLines);
     }
 
     [Fact]
@@ -34,7 +31,7 @@ public sealed class WeatherNowMenuTests
         var lines = Build(new WeatherNowConfig());
 
         Assert.Collection(lines.Lines,
-            itemBase => Assert.Equal(Str.Items_Base.Text(), itemBase.Text), // [S-18645] Standard's item base
+            itemBase => Assert.Equal(Str.Items_Base.Text(), itemBase.Text), // [S-18645] its item base
             divider => Assert.True(divider.IsSeparator),
             use => Assert.Equal(Str.Shell_Place_UseDevice.Text(), use.Text),
             location =>
