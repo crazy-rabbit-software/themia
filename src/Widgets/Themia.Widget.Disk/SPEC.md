@@ -39,7 +39,8 @@ I/O meters' are `IoStylesHostTests`.
   read/write and up/download."): `disk` stays the combined one (one item, "Disk", "R … · W …", the total), and
   **Disk read** (`diskRead`) and **Disk write** (`diskWrite`) are whole widgets beside it on the add page (System), each a
   `MeterView` over `DiskSideMeter`: one item, the disk glyph, "Read" or "Write" over the drive it is about as Explorer
-  names it ("System (C:)", "All drives"), its own rate at the end ("--" before one), no bar. Their styles are the
+  names it ("System (C:)", "All drives"; before a rate why there is none, [S-15167]), its own rate at the end ("--" before
+  one), no bar. Their styles are the
   readings' three, **Value**, **Graph behind** and **Graph below** (`DiskRateStyle`; no Bars: one rate is one item), with
   the graph's type ([S-17720]), sized as Memory's; their settings the drive (Disk's line, the shared `diskScope`); their
   links, their drive's and a moment's, and their click (Task Manager) Disk's.
@@ -49,6 +50,11 @@ I/O meters' are `IoStylesHostTests`.
 - **[S-15164]** Before a rate (the counters' first collection, a drive they do not list) the Bars style's two rows stand,
   Read and Write, each "--" without a bar (`DiskPart.WaitingItems`, the root's [S-15161]); it drew its glyph and "--"
   alone over an empty card.
+- **[S-15167]** Before a rate the item (Disk, Disk read, Disk write) keeps its title over a line saying why there is none
+  (WR-10): the reading's own reason where the hub gives one (a drive the counters do not list), else "Loading…" (the
+  counters' first collection, the hub's first read), as the other kinds' waiting lines say; the value "--"
+  (`DiskWaiting.Why`). Before, Disk's title stood alone and moved to the item's middle, and Read and Write named their
+  drive over "--" with nothing saying why.
 - **[S-2016]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system
   folder's `Taskmgr.exe`); the module decides it (`DiskModule.Opens`, through its part's `Opens`).
 - View links: a reading of one drive is that drive as a card: the pointer on it publishes the drive and the card

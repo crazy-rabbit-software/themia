@@ -80,11 +80,12 @@ public sealed class DiskSideTests
         Assert.Equal(Formatting.Rate(side == DiskSide.Read ? 3_000_000 : 1_000_000), meter.Own(new DiskRates(3_000_000, 1_000_000)));
         Assert.Equal("--", meter.Own(null));
 
-        // Before the hub's disk snapshot: its name, the drive it is about (the system drive's letter, no walk yet), "--", no bar.
+        // Before the hub's disk snapshot: its name, why there is no rate yet ([S-15167], WR-10; it named the drive over "--"),
+        // "--", no bar.
         var reading = DiskRules.Reading(Locale.En, Rates, @"C:\");
         var item = Assert.Single(meter.Items(reading, ColourRole.Accent));
         Assert.Equal(title, item.Title);
-        Assert.Equal(DiskRules.Instance(SystemDrive.Root), item.Subtitle);
+        Assert.Equal(Str.Common_Loading.Text(), item.Subtitle);
         Assert.Equal("--", item.End!.Value);
         Assert.Null(item.Bar);
         Assert.Equal(Glyphs.Disk, item.Lead!.Glyph);

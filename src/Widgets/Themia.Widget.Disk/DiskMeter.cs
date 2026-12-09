@@ -1,5 +1,6 @@
 using Themia.App.Services;
 using Themia.Core.Links;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -30,9 +31,24 @@ internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
         _ => MeterLook.Item,
     };
 
-    /// <summary>[S-17190] Its reads and writes apart ("R 1.2 MB/s · W 340 KB/s", short so both rates stand in an item of the gallery's 270), from the snapshot the reading comes from.</summary>
+    /// <summary>
+    /// [S-17190] Its reads and writes apart ("R 1.2 MB/s · W 340 KB/s", short so both rates stand in an item of the gallery's 270),
+    /// from the snapshot the reading comes from; [S-15167] before a rate, why there is none yet (WR-10).
+    /// </summary>
     public override string Detail(MeterReading reading)
         => Rates is { } rates
             ? DiskStr.Styles_Disk_ReadWrite.Format(("read", Formatting.Rate(rates.Read)), ("write", Formatting.Rate(rates.Write)))
-            : string.Empty;
+            : DiskWaiting.Why(reading);
+}
+
+/// <summary>
+/// [S-15167] Why a disk item has no rate yet (WR-10: the item keeps its title over a line saying why, never its title alone):
+/// a reading the hub could not take says its own reason (a drive it does not list); one not taken yet (the counters' first
+/// collection, the hub's first read) says it is loading, as the other kinds' waiting lines do.
+/// </summary>
+internal static class DiskWaiting
+{
+    /// <summary>The line for <paramref name="reading"/> without a rate; empty for one that has its reading.</summary>
+    public static string Why(MeterReading reading)
+        => reading.Available ? string.Empty : reading.Reason ?? Str.Common_Loading.Text();
 }
