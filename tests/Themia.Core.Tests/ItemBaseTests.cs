@@ -260,7 +260,7 @@ public sealed class ItemBaseTests
 
         var row = ItemLayout.Sizing(ItemStyle.RowList, 3, gap: 0, BarUnder);
         Assert.Equal(row.Min.Height, row.Max.Height);
-        Assert.Equal(3 * 140, row.Natural.Width);
+        Assert.Equal(3 * 80, row.Natural.Width);
 
         var grid = ItemLayout.Sizing(ItemStyle.Grid, 6, gap: 0, BarUnder);
         Assert.Equal(3 * 110, grid.Natural.Width);

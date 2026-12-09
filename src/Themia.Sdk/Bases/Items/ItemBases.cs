@@ -21,13 +21,13 @@ public enum ItemBase
     /// <summary>[S-18642] The thin row item: the row item on one line (the Compact row), a 16 lead, the subtitle after the title; 30 tall.</summary>
     Thin = 1,
 
-    /// <summary>[S-18643] The column item: a portrait piece on one centred axis, the lead its hero, the value, the texts, the bar at its foot; 140 wide, as tall as its parts.</summary>
+    /// <summary>[S-18643] The column item: the row item stood upright, the lead at the top, the title and subtitle turned along the column beside a standing bar, the value at the foot; 80 × 240.</summary>
     Column = 2,
 
     /// <summary>[S-18646] The tile: the grid's cell as a Fluent card, the lead top left, the end top right, the texts under, the bar along the foot; 110 × 100.</summary>
     Tile = 3,
 
-    /// <summary>[S-18647] The narrow column item: the forecast day's column, the title, the lead, the value, the bar, each on one line, centred; 90 wide.</summary>
+    /// <summary>[S-18647] The narrow column item: the column item's thin version, the lead, the title turned beside a standing bar, the value at the foot; 40 × 240.</summary>
     NarrowColumn = 4,
 }
 
@@ -53,8 +53,8 @@ public static class ItemBases
     /// <summary>
     /// [S-18644] The arrangement whose items are this base: the row item's is the List, the thin row item's the Column list (its
     /// one-line rows down), the column item's the Row list (its columns side by side), the tile's the Grid. [S-18647] The narrow
-    /// column item's is the Row list on a kind's own narrow columns (<see cref="Cells"/>: the forecast's days), offered as no
-    /// arrangement of its own.
+    /// column item's is the Row list on its own narrow cells (<see cref="Cells"/>), offered as no arrangement of its own: a single
+    /// item's base.
     /// </summary>
     public static ItemStyle Style(ItemBase itemBase) => itemBase switch
     {
@@ -81,15 +81,15 @@ public static class ItemBases
     /// <summary>[S-18640] A base's parts, in the order it lays them: every one is optional.</summary>
     public static IReadOnlyList<ItemPart> Parts(ItemBase itemBase) => itemBase switch
     {
-        // The columns stack the note on a line of its own; the rows carry it after the subtitle on its line.
-        ItemBase.Column => [ItemPart.Lead, ItemPart.End, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar],
-        ItemBase.NarrowColumn => [ItemPart.Title, ItemPart.Lead, ItemPart.End, ItemPart.Bar],
+        // The column item carries the note after the subtitle on its turned line, as the rows do on theirs.
+        ItemBase.Column => [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End],
+        ItemBase.NarrowColumn => [ItemPart.Lead, ItemPart.Title, ItemPart.Bar, ItemPart.End],
         _ => [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End, ItemPart.Bar],
     };
 
     /// <summary>
-    /// [S-18647] What a base leaves out of a single item: the narrow column item, a glance at 90 wide, draws no subtitle and no
-    /// note (a sentence there would be cut to a word); every other base draws every part the item has.
+    /// [S-18647] What a base leaves out of a single item: the narrow column item, a glance 40 wide, draws no subtitle and no note
+    /// (a sentence there would be cut to a word); every other base draws every part the item has.
     /// </summary>
     public static IReadOnlyList<ItemPart> LeavesOut(ItemBase itemBase)
         => itemBase == ItemBase.NarrowColumn ? [ItemPart.Subtitle, ItemPart.Note] : [];
@@ -98,26 +98,20 @@ public static class ItemBases
     public static ItemShape Drawn(ItemBase itemBase, ItemShape shape)
         => itemBase == ItemBase.NarrowColumn ? shape with { Subtitle = false, Note = false } : shape;
 
-    /// <summary>[S-18647] The cells a single item's one-item list takes in <paramref name="itemBase"/>: the narrow column's own width, the base's elsewhere.</summary>
+    /// <summary>[S-18647] The cells a single item's one-item list takes in <paramref name="itemBase"/>: the narrow column's, the base's elsewhere.</summary>
     public static ItemCells Cells(ItemBase itemBase)
-        => itemBase == ItemBase.NarrowColumn ? NarrowCells : ItemCells.Base;
-
-    /// <summary>[S-18647] The narrow column item's width on the base: a value as wide as "100 %" and a short name on a line.</summary>
-    public const double NarrowWidth = 90;
-
-    private static readonly ItemCells NarrowCells = new(AcrossWidth: NarrowWidth);
+        => itemBase == ItemBase.NarrowColumn ? ItemCells.NarrowColumn : ItemCells.Base;
 
     /// <summary>
     /// [S-18641]..[S-18643] [S-18646] [S-18647] A base's natural box for <paramref name="shape"/>'s parts, in DIPs: a row's width is its
-    /// card's (300 a new one), its height the row's (60, 30); the column item 140 wide and as tall as its parts
-    /// (<see cref="ColumnLayout"/>), the narrow column 90 wide and as tall as the parts it draws (the forecast day's column,
-    /// <see cref="ItemLayout.ColumnNatural"/>), the tile 110 × 100.
+    /// card's (300 a new one), its height the row's (60, 30); the column item 80 × 240 (<see cref="ColumnLayout"/>), the narrow
+    /// column 40 × 240 (<see cref="NarrowLayout"/>), the tile 110 × 100, each whatever the parts.
     /// </summary>
     public static (double Width, double Height) Natural(ItemBase itemBase, ItemShape shape) => itemBase switch
     {
         ItemBase.Thin => (ItemLayout.NaturalWidth, ItemLayout.CompactNatural(shape)),
-        ItemBase.Column => (ColumnLayout.Width, ColumnLayout.Natural(shape)),
-        ItemBase.NarrowColumn => (NarrowWidth, ItemLayout.ColumnNatural(Drawn(itemBase, shape))),
+        ItemBase.Column => (ColumnLayout.Width, ColumnLayout.Height),
+        ItemBase.NarrowColumn => (NarrowLayout.Width, NarrowLayout.Height),
         ItemBase.Tile => (TileLayout.Width, TileLayout.Natural),
         _ => (ItemLayout.NaturalWidth, ItemLayout.ListNatural(shape)),
     };
@@ -129,12 +123,12 @@ public static class ItemBases
         return (ItemSize.Optimal(w, grid), ItemSize.Optimal(h, grid));
     }
 
-    /// <summary>[S-18642] A base's lead slot: the row item's 36, the thin row item's 16, the column item's 48, the narrow column's 32, the tile's 28.</summary>
+    /// <summary>[S-18642] A base's lead slot: the row item's 36, the thin row item's 16, the column item's 36 (the row's), the narrow column's 32, the tile's 28.</summary>
     public static double LeadSide(ItemBase itemBase) => itemBase switch
     {
         ItemBase.Thin => ItemLayout.LeadSide(ItemDensity.Compact),
         ItemBase.Column => ColumnLayout.LeadSide,
-        ItemBase.NarrowColumn => FamilyShape.IconLarge,
+        ItemBase.NarrowColumn => NarrowLayout.LeadSide,
         ItemBase.Tile => TileLayout.LeadSide,
         _ => ItemLayout.LeadSide(ItemDensity.Regular),
     };
@@ -142,8 +136,8 @@ public static class ItemBases
     /// <summary>
     /// [S-18645] A single item's card in <paramref name="itemBase"/> (content decides the size): a row item or a thin one is one
     /// item tall and 220..520 wide, a new one 300, never narrower than its lead, the start of its subtitle
-    /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; the column items and the tile are their one cell
-    /// (a column as tall as the parts the kind draws), the card neither wider nor taller. <paramref name="count"/> such items (a
+    /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; the column items and the tile are their one cell,
+    /// the card neither wider nor taller. <paramref name="count"/> such items (a
     /// price and its holding) stand down in a row base, side by side in the columns and the tile.
     /// </summary>
     public static WidgetSizing Face(ItemBase itemBase, ItemShape shape, double widestLine, double end, int count = 1)

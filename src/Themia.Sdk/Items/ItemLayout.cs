@@ -295,8 +295,8 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-16942] [S-18647] A narrow column's natural height for <paramref name="shape"/>'s parts and the inset over and under them (a
-    /// kind's own column, the forecast's day; the narrow column item).
+    /// [S-16942] A kind's own column's natural height for <paramref name="shape"/>'s parts and the inset over and under them (the
+    /// forecast's day).
     /// </summary>
     public static double ColumnNatural(ItemShape shape) => FamilySpace.ContentTop + StackNatural(shape, standingBar: true) + FamilySpace.Inset;
 
@@ -312,9 +312,11 @@ public static class ItemLayout
         ArgumentNullException.ThrowIfNull(cells);
         return style switch
         {
-            // [S-18643] A kind on the base's cells takes the column item (140, as tall as the parts the kind draws); [S-18647] a kind
-            // with its own column (the forecast's 60, the narrow column item's 80) the narrow column's parts' height.
-            ItemStyle.RowList => cells.AcrossWidth is { } across ? (ItemSize.Optimal(across, grid), ItemSize.Optimal(ColumnNatural(shape), grid)) : ColumnLayout.Size(shape, grid),
+            // [S-18643] A kind on the base's cells takes the column item (80 × 240), [S-18647] the narrow column item's cells the
+            // narrow column (40 × 240); a kind with its own column (the forecast's 60) the stack of its parts' height.
+            ItemStyle.RowList => cells.Narrow ? NarrowLayout.Size(grid)
+                : cells.AcrossWidth is { } across ? (ItemSize.Optimal(across, grid), ItemSize.Optimal(ColumnNatural(shape), grid))
+                : ColumnLayout.Size(grid),
             ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
             ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
