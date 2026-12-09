@@ -40,10 +40,11 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   `MeetingsTests.S16962_`.
 - **[S-16963]** **A meeting as an item** (`MeetingItems.Item`): its title the subject ("No title"), its lead the meeting's glyph
   (an online meeting's, else the calendar's; left out by default: "they dont neccesarily need to have an icon"), its
-  subtitle when (the time range, "Tomorrow · 9:30 – 10:00" on another day, "in 18 min · 11:00 – 11:45" soon or under way
-  beside Join), its end **Join** where it has a join link and is not over, else the start or how long until it (none once
-  over), its bar how far one under way has run (left out by default), its note the place and the organiser as **Place** and
-  **Organiser** show them; one under way strong, one over secondary. Its parts' words: Meeting, When, Join or starts,
+  subtitle when (the time range, "Tomorrow · 9:30 – 10:00" on another day, "in 18 min · 11:00 – 11:45" soon or under way,
+  with a join link or without: WR-21, "An item's value stands at one place"), its end **Join** where it has a join link and
+  is not over, else nothing (the start or how long until it stood at the end without a link until 2026-12-10, when the
+  widget audit found "in 18 min." at two places under WR-21), its bar how far one under way has run (left out by default), its note the place and the organiser as **Place** and
+  **Organiser** show them; one under way strong, one over secondary. Its parts' words: Meeting, When, Join,
   Progress, Where. Tests `MeetingsTests.S16963_`.
 - **[S-16964]** **The old meeting widgets replaced in place** (owner: "Replace them"): a placed Next meeting becomes a Meeting
   showing the next meeting (`MergeFrom` `{ "pick": "Next" }`, its place and organiser switches, accounts and calendars kept);

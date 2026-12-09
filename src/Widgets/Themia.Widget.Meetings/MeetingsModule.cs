@@ -34,7 +34,7 @@ public sealed class MeetingModule : IWidgetModule
     internal static CardOpen? Opens(IReadOnlyList<string> accountIds, IReadOnlyList<AccountInfo> accounts)
         => AccountPages.Home(HostFeatures.Calendar, accountIds, accounts);
 
-    /// <summary>[S-16960] The end's widest: Join, or a start on another day.</summary>
+    /// <summary>[S-16960] The end's room: Join's button.</summary>
     internal const double EndWidth = 96;
 
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
