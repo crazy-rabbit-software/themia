@@ -52,8 +52,8 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   item does (WR-13; the card opens nothing, so its list's own light is on).
 - **[S-11131]** **Sizes** (`AirLayout.Sizing`): the number one item tall (the item base's one face, `ItemLayout.Face`: 60,
   its bar standing at the item's side, [S-17180]; its number over its scale, [S-17600]), from the least that holds the leaf, the band's start and "500 US AQI" to a relaxed most;
-  extra width is room between the texts and the index; it no longer scales as one. The gauge one size, its 160 ring and the
-  band's line in the inset (184 × 121). In a group the block stands against a side a mate joins ([S-12483]).
+  extra width is room between the texts and the index; it no longer scales as one. The gauge its 160 ring and the
+  band's line in the inset at its natural (190 × 130, whole cells, [S-17840]), scaled as one down to where the band's words are 9 with every part drawn (150 × 100, [S-17842]: the index, its scale and its band at every size). In a group the block stands against a side a mate joins ([S-12483]).
 - **[S-5108]** Its options are all on the properties menu ([S-3719]); it has no settings page:
   Appearance ([S-3723]), then behind a divider each Location (the weather family's search, [S-3722])
   and Index (Auto / European / US, the current one with the dot), whose submenu ends with the source

@@ -45,9 +45,6 @@ public sealed class ReadingFaceFloorTests
     /// </summary>
     public static TheoryData<string, string, double, double> Faces() => new()
     {
-        { "weatherNow", "largeIcon", 40, 57 },
-        { "weatherNow", "minimal", 32, 45 },
-        { "airQuality", "gauge", 60, 91 },
         { "screenTime", "default", 32, 57 },
         { "moon", "phaseMonth", 113, 141 },   // [S-15805] its cells' discs at the glyph floor under its name
         { "alarm", "default", 36, 131 },
@@ -56,6 +53,39 @@ public sealed class ReadingFaceFloorTests
         { "countdown", "ring", 104, 281 },
         { "countdown", "flip", 40, 74 },
     };
+
+    /// <summary>The faces that keep every part at every size of their range ([S-17842]).</summary>
+    public static TheoryData<string, string> Whole() => new()
+    {
+        { "weatherNow", "largeIcon" },
+        { "weatherNow", "minimal" },
+        { "airQuality", "gauge" },
+    };
+
+    [Theory]
+    [MemberData(nameof(Whole))]
+    public void S17842_a_face_keeps_every_part_down_to_its_least_card_in_whole_cells(string kind, string style)
+    {
+        // WR-18, owner 2026-12-08: "generally speaking a widget should not change its layout with its size": the unit, the
+        // glyph and the caption stay with the reading; the least card is where the whole face's smallest text reaches 9.
+        var config = Config(kind, style);
+        var face = Assert.IsType<FaceParts>(Face(kind, config));
+        var sizing = ModuleCatalog.Of(new WidgetId(kind)).Sizing(config);
+        Assert.Empty(sizing.Problems());
+        Assert.True(sizing.Min.Width < sizing.Natural.Width || sizing.Min.Height < sizing.Natural.Height, $"{kind} {style}: no least under the natural");
+
+        var grid = ItemGrid.Default();
+        Assert.All(new[] { sizing.Min, sizing.Natural }, box => Assert.True(grid.IsWhole(box.Width, 1e-6) && grid.IsWhole(box.Height, 1e-6), $"{kind} {style}: {box} not whole cells"));
+
+        for (var t = 1.0; t >= 0; t -= 0.02)
+        {
+            var width = sizing.Min.Width + (t * (sizing.Natural.Width - sizing.Min.Width)) - 24;
+            var height = sizing.Min.Height + (t * (sizing.Natural.Height - sizing.Min.Height)) - 24;
+            var fit = face.Fit(width, height);
+            Assert.All(face.Sizes, size => Assert.True(fit.Draws(size), $"{kind} {style} {width}x{height}: {size} gave way"));
+            Assert.All(face.Sizes, size => Assert.True(size * fit.Scale >= ScaleFloor.Text - 1e-6, $"{kind} {style}: {size} at {size * fit.Scale}"));
+        }
+    }
 
     [Theory]
     [MemberData(nameof(Faces))]

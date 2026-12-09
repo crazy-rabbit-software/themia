@@ -96,4 +96,22 @@ public static class AirLayout
         // and the widest index to a relaxed most.
         return ItemLayout.Face(Shape, ItemLayout.WidestLine([AirText.Band(AirQualityScale.European, AirBand.Fifth)]), EndWidth);
     }
+
+    /// <summary>
+    /// [S-11131] The kind's sizing: the gauge [S-17842] scaling down as one to where its smallest text, the band's words, reaches
+    /// the legibility floor with every part drawn (WR-18, owner 2026-12-08: "generally speaking a widget should not change its
+    /// layout with its size": the index, its scale and its band at every size), [S-17840] in whole cells (WR-6); the Number
+    /// style its item.
+    /// </summary>
+    public static WidgetSizing Scaled(AirQualityConfig config)
+    {
+        if (Face(config) is not { } face)
+        {
+            return Sizing(config);
+        }
+
+        var least = face.WholeLeastBox();
+        var inset = 2 * FamilySpace.Inset;
+        return Sizing(config).ScalesDownTo(new SizeDip(least.Width + inset, least.Height + inset)).Whole();
+    }
 }
