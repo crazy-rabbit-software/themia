@@ -146,6 +146,15 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   into the individual widgets)".
 - **WR-31 The item bases: the row item, a thinner one, and a column item.** 2026-12-09: "also as an item base add column
   item which is aranged in column form. also add a thinner version of the "row item/normal item"".
+- **WR-32 The thin row item is one line.** 2026-12-09, shown the thin row as the 40-tall row of two lines: "the thin row
+  should not show the text in two rows."
+- **WR-33 The gauge carries its name, and the arc goes over it.** 2026-12-09, shown four gauge designs: "for gauge i like
+  name under arc, but the arc should actually go over the name as well if the space allows it."
+- **WR-34 The tile is the compact one.** 2026-12-09, shown four tile designs (A 160 x 120, B value forward, C compact
+  110 x 100, D wide strip): "for the tiles i like how variant C looks".
+- **WR-35 The column item is to be reworked; a narrow column too.** 2026-12-09, shown the column item (140 x 170, the
+  parts stacked and centred): "the column items look very bad. they need to be overworked extremely. there should also be
+  a narrow column design as well."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
