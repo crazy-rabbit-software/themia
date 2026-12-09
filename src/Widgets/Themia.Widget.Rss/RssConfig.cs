@@ -57,11 +57,11 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     bool IKitRows.OffersLines => false;
 
     /// <summary>
-    /// [S-11403] [S-14410] The rows as drawn: the chosen count (a new card's height) in its density, in up to two columns side
-    /// by side as the card's width holds them (<see cref="KitSizing.ColumnsFor"/>), never stored.
+    /// [S-11403] [S-17943] The rows as drawn: the chosen count (a new card's height) in its density, one column at every width
+    /// (WR-18: no item moves to another place when the card is resized).
     /// </summary>
     [JsonIgnore]
-    public KitRowsChoice RowsShown => KitRowsChoice.Of(Rows, Density, KitSizing.MaxColumns);
+    public KitRowsChoice RowsShown => KitRowsChoice.Of(Rows, Density);
 
     KitChoices IKitConfig.Choices => new(Shows) { Rows = RowsShown };
 

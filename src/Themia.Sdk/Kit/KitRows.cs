@@ -26,8 +26,8 @@ public interface IKitRows
 
 /// <summary>
 /// [S-2440] What a kit list with rows of its own shows, for its plan: rows of a number of lines (its
-/// <paramref name="Rows"/> its natural height's), in up to <paramref name="Columns"/> columns as the card's width holds them
-/// ([S-11400], [S-14410]: <see cref="KitSizing.ColumnsFor"/>), with a table's column titles over them where
+/// <paramref name="Rows"/> its natural height's), in <paramref name="Columns"/> columns where a style asks for them, at every
+/// width ([S-17943]), with a table's column titles over them where
 /// <paramref name="ColumnTitles"/> ([S-11401]).
 /// </summary>
 /// <param name="Density">[S-17332] The rows are the item base's row in this density (its lines follow: Regular two, Compact one, its
@@ -115,7 +115,7 @@ public static class KitSizing
     /// <summary>
     /// [S-2440] [S-14500] The sizing of a kit list showing <paramref name="shown"/> (the config's rows and the lines
     /// its rows really have: a one-line style has one): its width range (the kit's, or the look's own
-    /// <paramref name="widths"/>; a card wide enough for two columns' least shows two, [S-11400], [S-14410]), its height its
+    /// <paramref name="widths"/>; a style of two columns reaches twice as wide, [S-17943]), its height its
     /// parts (<see cref="Parts"/>) and one row at least, its rows at natural, every cell between.
     /// </summary>
     public static WidgetSizing Sizing(KitRowsChoice shown, bool addFooter, KitWidths? widths = null, double over = 0)
@@ -128,8 +128,4 @@ public static class KitSizing
             new(w.Natural, parts + (ClampRows(shown.Rows) * row)),
             new(w.Max * ClampColumns(shown.Columns), parts + (MaxRows * row))) with { Room = StretchRoom.List };
     }
-
-    /// <summary>[S-11400] [S-14410] The columns a list <paramref name="width"/> wide shows: two where it holds two columns' least, else one.</summary>
-    public static int ColumnsFor(double width, KitWidths? widths = null)
-        => double.IsFinite(width) && width + LayoutMath.Tolerance >= MaxColumns * (widths ?? new KitWidths(MinWidth, NaturalWidth, MaxWidth)).Min ? MaxColumns : 1;
 }

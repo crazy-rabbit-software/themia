@@ -331,7 +331,7 @@ public sealed class KitBinding : IDisposable
 
         // [S-12835] WR-10: the state is the compact line over the list's face, its rows kept empty under it.
         ClearFace();
-        State.RowPitch = KitPlanner.Plan(_area, _spec, _config.Choices).RowHeight;
+        State.RowPitch = StateRowPitch();
         State.Show(Screen);
         Status.Show(read.Notes, _source.Busy);
     }
@@ -340,10 +340,18 @@ public sealed class KitBinding : IDisposable
     private void ShowFace(KitRead read)
     {
         ClearFace();
-        State.RowPitch = KitPlanner.Plan(_area, _spec, _config!.Choices).RowHeight;
+        State.RowPitch = StateRowPitch();
         State.ShowFace();
         Status.Show(read.Notes, _source?.Busy ?? false);
     }
+
+    /// <summary>
+    /// [S-17941] The height of the state's line and the placeholder rows under it: the list's own rows' (WR-6, WR-11), the
+    /// item base's row in its arrangement where the items are drawn on it (a message row of 40 with its avatar, a meeting's
+    /// 60), else the kit plan's.
+    /// </summary>
+    private double StateRowPitch()
+        => Arranged?.RowPitch(_area) is { } pitch && double.IsFinite(pitch) && pitch > 0 ? pitch : KitPlanner.Plan(_area, _spec, _config!.Choices).RowHeight;
 
     /// <summary>The face with nothing in it, taken down under the state's line.</summary>
     private void ClearFace()

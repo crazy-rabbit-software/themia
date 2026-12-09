@@ -22,15 +22,14 @@ public readonly record struct StatusLook(ColourRole Glyph, bool MainAction);
 /// jumps when data arrives. [state glyph 16] 8 [one sentence, Body secondary, ellipsis, its whole
 /// text in the tooltip] 12 [its one action]. Tile widgets show their state in the tile instead.
 /// <para>
-/// When the row is too narrow for both, the sentence goes and the glyph and the action stay (XS,
-/// S): the sentence shows only with <see cref="MinSentence"/> left for it.
+/// [S-17940] The sentence is never dropped: a narrow row cuts it with its ellipsis beside the action (WR-10, WR-18).
 /// </para>
 /// </summary>
 public static class StatusRules
 {
     /// <summary>
-    /// The least room a sentence is drawn in beside an action: about twelve characters of Body, so the
-    /// row of an S tile (168 wide, with Set up) is the glyph and the button (DECISIONS 5).
+    /// The least room words are worth drawing in: about twelve characters of Body (a tile's name and state,
+    /// <see cref="TileRules"/>; a face's why line, WhyLine).
     /// </summary>
     public const double MinSentence = 96;
 
@@ -41,21 +40,6 @@ public static class StatusRules
         StatusKind.Setup => new StatusLook(ColourRole.TextTertiary, MainAction: true),
         _ => new StatusLook(ColourRole.TextTertiary, MainAction: false),
     };
-
-    /// <summary>
-    /// Whether the sentence shows in a row <paramref name="width"/> wide whose action is
-    /// <paramref name="actionWidth"/> wide (0 for none). An unmeasured row shows it, and so does a row
-    /// with no action: the sentence is all it has to say.
-    /// </summary>
-    public static bool ShowsSentence(double width, double actionWidth)
-    {
-        if (!double.IsFinite(width) || width <= 0 || actionWidth <= 0)
-        {
-            return true;
-        }
-
-        return Room(width, actionWidth) >= MinSentence;
-    }
 
     /// <summary>The room the sentence has: the row less the glyph and its gap, and the action and its gap.</summary>
     public static double Room(double width, double actionWidth)

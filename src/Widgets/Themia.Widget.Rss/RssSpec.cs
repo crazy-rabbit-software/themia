@@ -13,14 +13,13 @@ namespace Themia.Core.Widgets;
 /// </summary>
 public static class RssSpec
 {
-    /// <summary>The rich look with all four fields and up to three columns.</summary>
+    /// <summary>The rich look with all four fields, one column ([S-17943]).</summary>
     public static KitSpec Spec { get; } = new(
         KitRowLook.Rich,
         KitShow.All,
         () => RssStr.WidgetsC_Rss_Untitled.Text(),
         () => RssStr.WidgetsC_Rss_NoArticles.Text(),
-        KitTime.Age,
-        MaxColumns: 3);
+        KitTime.Age);
 
     /// <summary>The fields the settings turn on: the source is the site's icon and its name, together.</summary>
     public static KitShow Shows(bool source, bool preview, bool date)

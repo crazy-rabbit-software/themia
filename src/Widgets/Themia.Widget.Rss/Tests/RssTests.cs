@@ -140,7 +140,7 @@ public sealed class RssTests
     }
 
     [Fact]
-    public void S11403_S17330_compact_is_one_line_the_site_after_the_headline_and_a_wide_card_two_columns()
+    public void S11403_S17330_compact_is_one_line_the_site_after_the_headline()
     {
         var config = new RssConfig { Density = Themia.Sdk.Items.ItemDensity.Compact };
         var plan = Plan(config, 600);
@@ -150,7 +150,7 @@ public sealed class RssTests
         Assert.True(plan.Subtitle && plan.Lead && plan.When);
         Assert.False(plan.Preview);
         Assert.Equal(5 * 30, sizing.Natural.Height);
-        Assert.Equal(2, plan.Columns);
+        Assert.Equal(1, plan.Columns);
 
         // [S-17330] The summary is off by default; on, Regular holds it on its second line (after the site, or alone), Compact
         // has no room for it: never a third line.
@@ -162,14 +162,15 @@ public sealed class RssTests
     }
 
     [Fact]
-    public void S11403_S14502_its_columns_are_the_cards_width_never_stored()
+    public void S11403_S17943_a_feed_is_one_column_at_every_width()
     {
-        // [S-14410] No Columns line: a card that holds two columns' least (440) shows two, a narrower one one.
+        // WR-18: the headlines never flow into a second column as the card widens (they would move on a resize).
         var config = new RssConfig();
-        Assert.Equal(2, Plan(config, 600).Columns);
-        Assert.Equal(2, Plan(config, 440).Columns);
-        Assert.Equal(1, Plan(config, 439).Columns);
+        Assert.Equal(1, Plan(config, 900).Columns);
+        Assert.Equal(1, Plan(config, 600).Columns);
+        Assert.Equal(1, Plan(config, 440).Columns);
         Assert.Equal(1, Plan(config, 300).Columns);
+        Assert.Equal(1, Plan(new RssConfig { Density = Themia.Sdk.Items.ItemDensity.Compact }, 600).Columns);
     }
 
     [Fact]

@@ -35,9 +35,9 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   **Density** ([S-17330], the shared line; it took the Lines per headline's place): **Regular** by default, the item row (60):
   the site's icon at 28 (a feed glyph for a headline without a link), the headline over its site, with its summary after it on
   the same line where Show preview is on (" · "; the summary alone where Source is off; what Lines 3 drew as a third line,
-  never a third height again; Show preview off by default, as a new feed's two lines never drew it), its age at the end; **Compact** one line (30): the site's 16 icon, the headline, the site after it, the age. Its
-  **columns** (1 or 2, [S-11400]): the card's width ([S-14410], no Columns line, none stored, [S-14502]): from 440 two. One
-  column is 220..520, a new one 300 × 300. Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); more
+  never a third height again; Show preview off by default, as a new feed's two lines never drew it), its age at the end; **Compact** one line (30): the site's 16 icon, the headline, the site after it, the age. One
+  **column** at every width ([S-17943], WR-18; until 2026-12-09 a card from 440 wide flowed its headlines into two columns,
+  so they moved on a resize), 220 wide at least, a new one 300 × 300. Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); more
   headlines scroll inside them (the wheel as before). Nothing appears or disappears with the size:
   [S-1305]'s ladder is gone. Tests `RssTests.S11403_`, `RssMenuTests`.
 - **[S-1305]** *(Retired by [S-11403]: the lines, the columns and the fields are the config's.)* Rss ladder (the kit's rich look, `KitLadder.Plan` over `RssSpec.Spec` ([S-7031]) on the
