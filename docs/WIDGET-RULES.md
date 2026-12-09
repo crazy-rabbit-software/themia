@@ -250,6 +250,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **A stock shows its company's logo.** 2026-12-08: "for the stock like msft you should try to show the image of the
   company / logo if this is available via the api that we use." Where the quotes' own source gives a logo it leads the
   stock's item; without one, the glyph.
+- **The graph behind runs behind the item's text.** 2026-12-09, asked of the graph behind an item (the audit read its
+  line under the title and the value against WR-20) "Graph behind: may the line run under the item's text?": "Yes, keep
+  it". A graph behind an item is drawn behind its words and numbers and is not read against WR-20; a mark in front (a
+  dot, a badge, a bar, the status glyph) still is.
 - **No backwards compatibility.** 2026-12-08, of the kinds this redesign removes or reshapes: "you dont have to keep
   backwards compatibility."
 - **Now playing's transport stands right-aligned.** 2026-11-23: "for the now playing widget move the action buttons on
