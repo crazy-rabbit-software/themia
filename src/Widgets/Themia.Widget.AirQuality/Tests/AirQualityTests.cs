@@ -145,13 +145,13 @@ public sealed class AirQualityTests
         => Assert.Equal(fraction, AirQualityRules.ScalePosition(scale, index), 6);
 
     [Fact]
-    public void S11131_the_gauge_is_one_size_its_160_ring_and_its_band_in_the_inset()
+    public void S11131_the_gauge_is_the_gauge_base_its_band_the_detail_line()
     {
+        // [S-17861] The gauge base's sizing: the widest index and its scale in the bowl, the band's line under the arc.
         var sizing = AirLayout.Sizing(new AirQualityConfig { Style = AirQualityStyle.Gauge });
 
-        Assert.True(sizing.FixedHeight && sizing.FixedWidth);
-        Assert.Equal(24 + 160, sizing.Natural.Width);
-        Assert.Equal(12 + Math.Ceiling(ChartRules.GaugeHeight(160) + 16) + 12, sizing.Natural.Height);
-        Assert.True(ReadoutRules.Width(FamilyType.Big28, AirLayout.Worst with { LineUnder = false }) <= 160 - 48, "the widest index fits the bowl");
+        Assert.Equal(Themia.Sdk.Bases.Gauge.GaugeLayout.Sizing(AirLayout.Gauge), sizing);
+        Assert.True(AirLayout.Gauge.Detail && !AirLayout.Gauge.Title);
+        Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(AirLayout.Gauge) - 48 >= Themia.Sdk.Bases.Gauge.GaugeLayout.ValueWidth(AirLayout.Gauge), "the widest index fits the bowl");
     }
 }

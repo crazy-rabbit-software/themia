@@ -1,5 +1,6 @@
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.AirQuality;
@@ -10,9 +11,8 @@ namespace Themia.Core.Widgets;
 /// [S-11130] [S-11131] The air index's two looks and their sizes. Number: one item of the item base ([S-16957]; owner,
 /// 2026-12-08: "Same anatomy as the device widgets: icon, name + detail line, big value right, bar under icon where there is
 /// a share. Fixed sizes, no giant icons"): the leaf, "Air quality", the band in words, the index with its scale at its end,
-/// and the index's share of its scale as the bar in the band's role. Gauge: the index on the Chart's half ring ([S-6717]) of
-/// a fixed 160, the index on 28 in its bowl, the band's words centred under it: one size. Its pollutants and pollen are the
-/// air facts' atom.
+/// and the index's share of its scale as the bar in the band's role. Gauge: the gauge base ([S-17860]): the index and its
+/// scale in the bowl, the band's words its detail line. Its pollutants and pollen are the air facts' atom.
 /// </summary>
 public static class AirLayout
 {
@@ -56,62 +56,35 @@ public static class AirLayout
         return new Item("air", name, new ItemLead(AirQualityModule.Glyph, ColourRole.TextSecondary), why, ItemEnd.Reading("--", string.Empty), ItemBar.Track, Tooltip: why.Length > 0 ? $"{name} · {why}" : name);
     }
 
-    /// <summary>The widest index the widget prints ("500 US AQI") with its band under it.</summary>
-    public static readonly ReadoutText Worst = new("500", " US AQI", LineUnder: true);
-
-    /// <summary>[S-11131] The half ring's width.</summary>
-    public const double Diameter = 160;
+    /// <summary>The widest index the widget prints ("500 US AQI").</summary>
+    public static readonly ReadoutText Worst = new("500", " US AQI");
 
     /// <summary>
-    /// [S-12833] The gauge's parts (<see cref="FaceParts"/>): its half ring scales with its index, at 9 in its least card; its
-    /// band's words give way on the way down. The Number style is an item of one fixed size: none.
+    /// [S-6170] [S-17861] The Gauge style on the gauge base: the index and its scale in the bowl, the band's words its detail
+    /// line.
+    /// </summary>
+    public static GaugeSpec Gauge { get; } = new(Worst, Detail: true);
+
+    /// <summary>
+    /// [S-12833] [S-17842] The gauge's parts (<see cref="FaceParts"/>), the gauge base's: every part kept down to its least.
+    /// The Number style is an item of one fixed size: none.
     /// </summary>
     public static FaceParts? Face(AirQualityConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        if (config.Style != AirQualityStyle.Gauge)
-        {
-            return null;
-        }
-
-        var unit = FamilyType.Unit(FamilyType.Big28).FontSize;
-        return new FaceParts(FamilyType.Big28.FontSize,
-        [
-            new FaceRow([FacePiece.Box(Diameter, ChartRules.GaugeHeight(Diameter)), new FacePiece(0, 0, unit)]),
-            new FaceRow([FacePiece.Text(FamilyType.Caption, Diameter, FamilyType.Caption.FontSize)]),
-        ]);
-    }
-
-    /// <summary>[S-11131] The index's sizing.</summary>
-    public static WidgetSizing Sizing(AirQualityConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        if (config.Style == AirQualityStyle.Gauge)
-        {
-            var gauge = ChartRules.GaugeHeight(Diameter) + FamilyType.Caption.LineHeight;
-            return WidgetSizing.Fixed(new((2 * FamilySpace.Inset) + Diameter, FamilySpace.ContentTop + Math.Ceiling(gauge) + FamilySpace.Inset));
-        }
-
-        // [S-11131] Number: one item tall (the item base's one face), from the least that holds the leaf, the band's start
-        // and the widest index to a relaxed most.
-        return ItemLayout.Face(Shape, ItemLayout.WidestLine([AirText.Band(AirQualityScale.European, AirBand.Fifth)]), EndWidth);
+        return config.Style == AirQualityStyle.Gauge ? GaugeLayout.Parts(Gauge) : null;
     }
 
     /// <summary>
-    /// [S-11131] The kind's sizing: the gauge [S-17842] scaling down as one to where its smallest text, the band's words, reaches
-    /// the legibility floor with every part drawn (WR-18, owner 2026-12-08: "generally speaking a widget should not change its
-    /// layout with its size": the index, its scale and its band at every size), [S-17840] in whole cells (WR-6); the Number
-    /// style its item.
+    /// [S-11131] The index's sizing: the gauge the gauge base's ([S-17861]: scaled as one in whole cells, every part down to
+    /// its least); the Number style one item tall (the item base's one face), from the least that holds the leaf, the band's
+    /// start and the widest index to a relaxed most.
     /// </summary>
-    public static WidgetSizing Scaled(AirQualityConfig config)
+    public static WidgetSizing Sizing(AirQualityConfig config)
     {
-        if (Face(config) is not { } face)
-        {
-            return Sizing(config);
-        }
-
-        var least = face.WholeLeastBox();
-        var inset = 2 * FamilySpace.Inset;
-        return Sizing(config).ScalesDownTo(new SizeDip(least.Width + inset, least.Height + inset)).Whole();
+        ArgumentNullException.ThrowIfNull(config);
+        return config.Style == AirQualityStyle.Gauge
+            ? GaugeLayout.Sizing(Gauge)
+            : ItemLayout.Face(Shape, ItemLayout.WidestLine([AirText.Band(AirQualityScale.European, AirBand.Fifth)]), EndWidth);
     }
 }

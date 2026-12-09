@@ -10,7 +10,9 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
+using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Gauge;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
@@ -48,8 +50,10 @@ public sealed partial class MeterView
         {
         }
 
-        /// <summary>[S-12814] The block the reading stands in, scaled as one (the gauge's); null for the others.</summary>
-        ReadingFit? Fit => null;
+        /// <summary>[S-12814] Hold the block the reading stands in at its scale (the gauge's) while a moment stands on it.</summary>
+        void Hold(bool held)
+        {
+        }
 
         /// <summary>
         /// [S-11912] The reading standing at a moment pointed at on a chart: <paramref name="value"/> then, <paramref name="caption"/>
@@ -148,54 +152,53 @@ public sealed partial class MeterView
     }
 
     /// <summary>
-    /// [S-6302] The gauge: the dial and the reading in one box, the reading inside it. [S-17844] One face
-    /// scaled as one, up and down (WR-7, WR-14, owner 2026-11-19: "All together, scaled"): the dial at its natural diameter
-    /// (<see cref="MeterSizing.DialNatural"/>) with the reading at 28 in its bowl, the box drawn in the one block panel
-    /// (<see cref="ReadingFit"/>) until one axis stops it, centred on the other ([S-14324], owner 2026-11-20: "Centred is
-    /// fine"): the arc, the glyph, the number and its unit grow and shrink together.
+    /// [S-6302] [S-17860] The gauge: the gauge base (<see cref="GaugeView"/>), the reading's share on its arc and the reading
+    /// with the kind's glyph in its bowl, one face scaled as one ([S-17844]).
     /// </summary>
     private sealed class Dial(MeterView view) : IMeterLook
     {
-        private readonly ChartRing _dial = new(half: true);
-        private readonly PictureBox _box = new();
-
-        public ReadingFit Fit { get; } = new();
+        private readonly GaugeView _gauge = new();
 
         public void Build()
         {
-            SetRowSpan(Fit, 2);
-            view.Move(view._reading, _box);
-            view._reading.HorizontalAlignment = HorizontalAlignment.Center;
-            view._reading.VerticalAlignment = VerticalAlignment.Bottom;
-            view._reading.Margin = default;
-            _box.Children.Insert(0, _dial);
-            Fit.Parts.Add(_box);
-            view.Children.Add(Fit);
+            view.Children.Remove(view._reading);
+            SetRowSpan(_gauge, 2);
+            _gauge.Use(new GaugeSpec(view.Worst));
+            view.Children.Add(_gauge);
         }
 
         public void Show(MeterReading reading, ColourRole role)
         {
+            if (view._standsAt is not null)
+            {
+                return;
+            }
+
             // [S-6302] The reading's own share, in the colour the history would have; [S-1941] the middle for a thing not here.
-            _dial.Role(role);
-            _dial.Show(Unavailable.Fraction(reading) ?? 0);
+            var split = ReadoutRules.Split(reading.Primary);
+            _gauge.Show(new GaugeFill(
+                Unavailable.Fraction(reading) ?? 0,
+                split.Value,
+                split.Unit,
+                view.Lead(reading),
+                Role: role,
+                ValueRole: reading.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled,
+                GlyphRole: role is ColourRole.Caution or ColourRole.Critical ? role : ColourRole.TextSecondary));
         }
 
-        /// <summary>[S-17844] The face at its natural diameter for the kind's widest reading: the block scales it to the box.</summary>
-        public void Lay(double width, double height)
+        /// <summary>[S-11914] The moment's value in the bowl, its time beside it; the arc stays at the reading's.</summary>
+        public bool Moment(string value, string caption)
         {
-            var face = MeterSizing.DialFace(MeterLook.Gauge, MeterSizing.DialNatural(MeterLook.Gauge, view.Worst));
-            _box.Width = face.Width;
-            _box.Height = face.Height;
-            _dial.Visibility = Visibility.Visible;
+            var split = ReadoutRules.Split(value);
+            var last = view._last ?? view._part.Waiting;
+            var role = MeterPlan.Role(view._part.PressureOf(last), last.Absent);
+            _gauge.Show(new GaugeFill(Unavailable.Fraction(last) ?? 0, split.Value, split.Unit, Role: role, Aside: caption));
+            return true;
         }
 
-        public void Release()
-        {
-            view.Children.Remove(Fit);
-            Fit.Parts.Remove(_box);
-            _box.Children.Remove(view._reading);
-            _box.Children.Remove(_dial);
-        }
+        public void Hold(bool held) => _gauge.Hold = held;
+
+        public void Release() => view.Children.Remove(_gauge);
     }
 
     /// <summary>
@@ -287,13 +290,5 @@ public sealed partial class MeterView
         }
 
         public void Release() => view.Children.Remove(Root);
-    }
-
-    /// <summary>[S-14324] A picture in a block (the gauge's): it inks its whole box.</summary>
-    private sealed partial class PictureBox : Grid, IInked
-    {
-        public LineInk Ink => LineInk.None;
-
-        public bool IsRow => false;
     }
 }
