@@ -115,6 +115,21 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
+    public void S18646_a_value_line_too_wide_for_the_band_is_drawn_smaller_as_one_and_keeps_its_unit()
+    {
+        // WR-21 (2026-12-09): "the unit should be shown in the same font size as the value itself"; the value and its unit are
+        // one line. "866 KB/s" (about 63 wide at 16) in a tile's 50 had dropped its unit and read "866".
+        Assert.Equal(16, TileLayout.ValueSize(35.5, 50, 16));
+        Assert.Equal(16, TileLayout.ValueSize(50, 50, 16));
+        var size = TileLayout.ValueSize(63, 50, 16);
+        Assert.True(size < 16 && 63 * size / 16 <= 50, $"{size}");
+        Assert.True(size >= 16 * 50 / 63 - 0.5, $"{size}");
+
+        // Never under the legibility floor.
+        Assert.Equal(Themia.Core.Widgets.ScaleFloor.Text, TileLayout.ValueSize(400, 50, 16));
+    }
+
+    [Fact]
     public void S18645_a_single_item_card_is_its_base_size()
     {
         var shape = DeviceItems.Shape([]);
