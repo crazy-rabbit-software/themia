@@ -373,7 +373,7 @@ def side_by_side(items, height):
 # of the right edge.
 WRAPPED = {'weatherForecast', 'calendar',
            'drives', 'bluetooth', 'deviceBatteries',
-           'meetings', 'notifications', 'email', 'contacts'}
+           'meetings', 'notifications', 'email', 'contacts', 'folder'}
 
 
 def wrapped(items, width):

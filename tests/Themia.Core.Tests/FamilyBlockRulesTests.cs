@@ -150,14 +150,15 @@ public sealed class FamilyBlockRulesTests
     [InlineData(320)]
     [InlineData(560)]
     [InlineData(800)]
-    public void S2220_S14816_a_grids_cells_start_on_the_card_edge_and_reach_its_right_edge(double card)
+    public void S2220_S14816_S16438_a_grids_cells_start_on_the_card_edge_and_leave_less_than_a_cell_at_its_right(double card)
     {
-        // [S-14816] The cells' boxes stand from the card's left edge, touching, every one the card reaches: the last ends on
-        // the card's right edge or is cut by it, no room left past it.
+        // [S-14816] The cells' boxes stand from the card's left edge, touching; [S-16438] a wrapped list, so whole columns
+        // only: the last ends on the card's right edge or less than a cell short of it (owner, 2026-11-23: "Fixed size, gap
+        // at right").
         var grid = RowRules.Cells(card, 400, FamilyShape.IconLarge, named: true, ItemGrid.Default());
         Assert.Equal(0, grid.Left(0));
-        Assert.True(grid.Left(grid.Columns) >= card - 0.01, $"{card}: {grid.Left(grid.Columns)}");
-        Assert.True(grid.Left(grid.Columns - 1) < card, $"{card}: {grid.Left(grid.Columns - 1)}");
+        Assert.True(grid.Left(grid.Columns) <= card + 0.01, $"{card}: {grid.Left(grid.Columns)}");
+        Assert.True(card - grid.Left(grid.Columns) < grid.Width, $"{card}: {grid.Left(grid.Columns)}");
     }
 
     [Fact]
