@@ -372,7 +372,7 @@ def side_by_side(items, height):
 # calendar's year view; then "Fixed, gap at right" for the item base's Grid); no other kind's row of cells may stop short
 # of the right edge.
 WRAPPED = {'weatherForecast', 'calendar',
-           'drives', 'bluetooth', 'deviceBatteries',
+           'drives', 'bluetooth', 'deviceBatteries', 'networkAdapters',
            'meetings', 'notifications', 'email', 'contacts', 'folder'}
 
 
@@ -382,6 +382,9 @@ def wrapped(items, width):
     card's left edge (on one line where the card's height reaches only the first: the days after it wrap below its foot),
     the right edge of the widest line less than a cell short of the card's (owner, 2026-11-23: "Fixed size, gap at
     right"). A list shorter than one line keeps its cells too, the rest of the line empty."""
+    if len(items) == 1 and items[0].get('cell'):
+        # One cell of fixed size from the left edge: a list shorter than one line, the rest of the line empty.
+        return items[0]['x'] <= EDGE
     if len(items) < 2:
         return False
     widths = [i.get('fw', i['w']) for i in items]
@@ -577,6 +580,11 @@ def self_test():
                                                                             items=[{'x': 80.0 * (n % 6), 'y': 100.0 * (n // 6), 'w': 80, 'h': 100} for n in range(14)]), ['weatherForecast'], False),
         ('a wrapped grid the height shows one line of', card(350, 100, 12, 12, 20, 50,
                                                              items=[{'x': 80.0 * n, 'y': 0, 'w': 80, 'h': 100} for n in range(4)]), ['weatherForecast'], False),
+        # [S-16438] One adapter as a Grid cell at the left of a wide card: a list shorter than one line.
+        ('one fixed cell at the left of a wide card', card(840, 320, 8, 150, 8, 700,
+                                                           items=[{'x': 0, 'y': 0, 'w': 140, 'h': 160, 'cell': True}]), ['networkAdapters'], False),
+        ('one item that is no cell, short of the right edge', card(840, 320, 8, 150, 8, 700,
+                                                                   items=[{'x': 0, 'y': 0, 'w': 140, 'h': 160}]), ['networkAdapters'], True),
         ('a grid of two cells, a list shorter than a line', card(900, 300, 12, 12, 10, 630,
                                                              items=[{'x': 130.0 * n, 'y': 0, 'w': 130, 'h': 80} for n in range(2)]), ['drives'], False),
         ('a wrapped grid a whole cell short of the right', card(600, 600, 12, 12, 20, 132,

@@ -198,6 +198,9 @@ public sealed partial class ItemView : Grid
             : _action.Visibility == Visibility.Visible ? _action
             : null;
 
+    /// <summary>The arrangement it is drawn in (the layout dump states a row's fixed size from it, [S-14813]).</summary>
+    public ItemStyle Arrangement => _style;
+
     /// <summary>[S-17180] Where its bar stands (made so: a list whose bar moves makes its items again).</summary>
     public ItemBarAt BarAt => _barAt;
 
