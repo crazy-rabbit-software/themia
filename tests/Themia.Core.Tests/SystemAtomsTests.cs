@@ -110,17 +110,19 @@ public sealed class SystemAtomsTests
         Assert.False(spec.Worst.Lead);
         Assert.True(spec.Worst.UnitAtValue);
         Assert.True(spec.Title);
-        Assert.False(spec.Detail);
+        Assert.Equal(1, spec.Lines);
         Assert.Equal(GaugeLayout.Sizing(spec), MeterSizing.Reading(MeterLook.Gauge, Percent));
     }
 
     [Fact]
-    public void S11003_a_gauge_at_its_least_holds_the_reading_and_the_name_in_its_bowl()
+    public void S11003_a_gauge_at_its_least_holds_the_reading_and_the_name_centred_inside_its_ring()
     {
+        // WR-36 (owner, 2026-12-09: "the text should be more centered though"): the value's line and the name's are one
+        // block on the ring's centre, its top corners inside the ring's inner edge.
         var spec = MeterSizing.Gauge(Percent);
         var (gauge, _) = GaugeLayout.Diameters(spec);
-        Assert.True(gauge - 48 >= MeterSizing.ReadingWidth(spec.Drawn));
-        Assert.True((gauge / 2) - GaugeLayout.Stroke >= 36 + 16, "the value's line and the name's stand under the ring");
+        var corner = Math.Sqrt(Math.Pow(MeterSizing.ReadingWidth(spec.Drawn) / 2, 2) + Math.Pow((36 + 16) / 2.0, 2));
+        Assert.True((gauge / 2) - GaugeLayout.Stroke >= corner, "the value's line and the name's stand inside the ring");
         Assert.Equal(0, gauge % 4);
     }
 }

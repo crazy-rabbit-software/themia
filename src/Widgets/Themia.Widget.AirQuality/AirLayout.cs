@@ -12,7 +12,7 @@ namespace Themia.Core.Widgets;
 /// 2026-12-08: "Same anatomy as the device widgets: icon, name + detail line, big value right, bar under icon where there is
 /// a share. Fixed sizes, no giant icons"): the leaf, "Air quality", the band in words, the index with its scale at its end,
 /// and the index's share of its scale as the bar in the band's role. Gauge: the gauge base ([S-17860]): the index and its
-/// scale in the bowl, the band's words its detail line. Its pollutants and pollen are the air facts' atom.
+/// scale in the ring, the kind's name under it. Its pollutants and pollen are the air facts' atom.
 /// </summary>
 public static class AirLayout
 {
@@ -60,10 +60,10 @@ public static class AirLayout
     public static readonly ReadoutText Worst = new("500", " US AQI");
 
     /// <summary>
-    /// [S-6170] [S-17861] The Gauge style on the gauge base: the index and its scale, the kind's name its title line and the
-    /// band's words its detail line, all in the bowl.
+    /// [S-6170] [S-17861] The Gauge style on the gauge base: the index and its scale, the kind's name its one line under it
+    /// (no band's word, WR-36).
     /// </summary>
-    public static GaugeSpec Gauge { get; } = new(Worst, Title: true, Detail: true);
+    public static GaugeSpec Gauge { get; } = new(Worst, Title: true);
 
     /// <summary>
     /// [S-12833] [S-17842] The gauge's parts (<see cref="FaceParts"/>), the gauge base's: every part kept down to its least.
