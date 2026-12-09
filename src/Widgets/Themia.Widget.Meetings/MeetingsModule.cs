@@ -80,7 +80,7 @@ public sealed class MeetingsModule : IWidgetModule
         Label = MeetingsStr.Meetings_List_Label.Local(),
         Description = MeetingsStr.Meetings_List_Desc.Local(),
         Glyph = Glyphs.Calendar,
-        Sizing = c => ItemLayout.Sizing((MeetingsConfig)c, MeetingItems.Parts, action: true),
+        Sizing = c => MeetingItems.Sizing((MeetingsConfig)c, Strings.Current),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredEvent),
         Add = new(AddFolderId.CalendarMail, 0, 2),

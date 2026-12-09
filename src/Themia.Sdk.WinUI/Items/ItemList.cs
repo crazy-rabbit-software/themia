@@ -419,7 +419,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             ItemPart.Note => _items.Select(i => Width(i.Note, FamilyType.Caption)).DefaultIfEmpty(0).Max(),
             ItemPart.End => _items.Select(i => i.End is { } end
                 ? end.Kind == ItemEndKind.Action
-                    ? Width(end.Value, FamilyType.Body) + (2 * FamilyShape.ButtonPadding)
+                    ? Width(end.Value, FamilyType.Body) + (2 * (FamilyShape.ButtonPadding + FamilyShape.Hairline)) // the button's padding and its border either side
                     : end.Kind == ItemEndKind.Reading
                         ? Width(end.Unit.Trim().Length > 0 ? $"{end.Value} {end.Unit.Trim()}" : end.Value, ItemLayout.ValueTypeOf(ItemLayout.ValueDensity(ItemStyle.Table)))
                         : Width(end.Value, FamilyType.Body) + (end.Second.Length > 0 ? FamilySpace.S2 + Width(end.Second, FamilyType.Body) : 0)

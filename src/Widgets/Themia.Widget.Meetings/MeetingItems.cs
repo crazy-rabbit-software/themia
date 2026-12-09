@@ -4,6 +4,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
@@ -168,6 +169,61 @@ public static class MeetingItems
         ItemPart.Note => MeetingsStr.Meetings_Part_Note.Text(locale),
         _ => Strings.Get(locale, Str.Items_Part_Lead),
     };
+
+    /// <summary>
+    /// [S-16965] The Meetings' sizing in <paramref name="config"/>'s arrangement: the item base's, a Table never narrower than
+    /// <see cref="TableLeast"/> (WR-14: at its least every column's head and a cell read, never "M…" over "D…").
+    /// </summary>
+    public static WidgetSizing Sizing(MeetingsConfig config, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var sizing = ItemLayout.Sizing(config, Parts, action: true);
+        if (config.Style != ItemStyle.Table)
+        {
+            return sizing;
+        }
+
+        var least = TableLeast(config, locale);
+        return sizing with
+        {
+            Min = new(Math.Max(sizing.Min.Width, least), sizing.Min.Height),
+            Natural = new(Math.Max(sizing.Natural.Width, least), sizing.Natural.Height),
+            Max = new(Math.Max(sizing.Max.Width, least), sizing.Max.Height),
+        };
+    }
+
+    /// <summary>
+    /// [S-16965] A table's least width: its row's insets, then each column shown (in the user's order) as wide as its head
+    /// (where the titles are on) and a sample cell ("Design review", "11:00 AM – 11:45 AM", "Room 4.12", Join's button), the
+    /// lead's glyph and a bar's most where they are shown, the gaps between them; estimated by <see cref="HeroFit.Ems"/>.
+    /// </summary>
+    public static double TableLeast(MeetingsConfig config, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var range = $"{LocaleFormat.Time(locale, new TimeOnly(11, 0))} – {LocaleFormat.Time(locale, new TimeOnly(11, 45))}";
+        double Text(string text, TypeStep step) => Math.Ceiling(HeroFit.Ems(text) * step.FontSize);
+        double Cell(ItemPart part) => part switch
+        {
+            ItemPart.Lead => FamilyShape.Icon,
+            ItemPart.Bar => ItemTable.BarMost,
+            ItemPart.Title => Text("Design review", FamilyType.Body),
+            ItemPart.Subtitle => Text(range, FamilyType.Body),
+            ItemPart.Note => Text("Room 4.12", FamilyType.Caption),
+            _ => Text(MeetingsStr.Meeting_Join.Text(locale), FamilyType.Body) + (2 * (FamilyShape.ButtonPadding + FamilyShape.Hairline)),
+        };
+        double Column(ItemPart part) => part is ItemPart.Lead or ItemPart.Bar || !config.ColumnTitles
+            ? Cell(part)
+            : Math.Max(Cell(part), Text(PartName(part, locale), FamilyType.Caption) + FamilySpace.S1);
+
+        var shown = ItemOrder.Shown(Parts, config);
+        var width = 2 * FamilySpace.Inset;
+        for (var i = 0; i < shown.Count; i++)
+        {
+            width += Column(shown[i]) + (i == 0 ? 0 : shown[i - 1] == ItemPart.Lead ? FamilySpace.GlyphGap : FamilySpace.ColumnGap);
+        }
+
+        return Math.Ceiling(width);
+    }
 
     private static DateTimeOffset Midnight(DateOnly day, TimeZoneInfo zone)
     {
