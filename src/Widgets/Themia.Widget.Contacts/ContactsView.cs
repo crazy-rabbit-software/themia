@@ -42,8 +42,8 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
 
     private readonly SearchBox _search = new(ContactsStr.Contacts_SearchPlaceholder.Text());
 
-    /// <summary>[S-15775] The field's band: on the card's top edge (WR-1), whole cells tall, the field in it at the card's side inset.</summary>
-    private readonly Border _fieldSlot = new() { Padding = Family.SideInset, VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed, Margin = ListEdge.Margin };
+    /// <summary>[S-15775] [S-18783] The field's band: on the card's top edge (WR-1), whole cells tall, the field across it edge to edge (WR-3).</summary>
+    private readonly Border _fieldSlot = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed, Margin = ListEdge.Margin };
     private readonly ItemList _list;
     private readonly KitStatePanel _state;
     private readonly KitStatus _status;
@@ -315,10 +315,15 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         var grid = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
 
         // [S-15785] The field is part of the face: it stands where the config has it in every state, the state's row under it.
+        // [S-18784] Opened with the box off, it stands in the first row's box at the row's height, the other rows in place.
         var field = FieldShown;
+        var row = ItemLayout.Size(_config.Style, ItemShape.Of(ContactItems.Parts, _config.HiddenParts), ItemCells.Base, grid).Height;
+        var opened = field && ContactRules.Search(_config.SearchBox) != ContactSearch.Shown;
         _fieldSlot.Visibility = field ? Visibility.Visible : Visibility.Collapsed;
-        _fieldSlot.Height = ContactItems.Band(grid);
-        _search.Fill(_fieldSlot.Height);
+        _fieldSlot.Height = ContactItems.Band(grid, row, opened);
+
+        // [S-18783] The field is its band's item, edge to edge (WR-3), its words at the inset.
+        _search.Fill(_fieldSlot.Height, edgeToEdge: true);
         _search.VerticalAlignment = VerticalAlignment.Center;
         _list.Margin = field ? default : ListEdge.Margin;
         _state.Margin = field ? new Thickness(0, FamilySpace.Inset, 0, 0) : default;
@@ -335,7 +340,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         // [S-7042] [S-7077] The one stale rule: each account whose last sync could not improve on the people held.
         var problems = ready && _feed.Held is null ? KitFreshness.Lines(locale, _feed.Outcomes, DateTimeOffset.Now) : [];
         _status.Show(problems, _feed.Busy, ready && screen.OffersAccounts);
-        _state.RowPitch = ItemLayout.Size(_config.Style, ItemShape.Of(ContactItems.Parts, _config.HiddenParts), ItemCells.Base, grid).Height;
+        _state.RowPitch = row;
 
         if (screen.Kind == KitScreenKind.NoAccounts)
         {
