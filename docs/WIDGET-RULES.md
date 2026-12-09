@@ -140,6 +140,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-29 A grid's cell is a design of its own.** 2026-12-09, of the list rows: "base 3 i like except for the grid types,
   the grid types should be designed not just rows inside an item, but actual fluent design. maybe icon on the topleft,
   etc... also so that it can be reused everywhere".
+- **WR-30 A look is a base or it goes; no shared view that is no base.** 2026-12-09, told that the gauge, bar, bars,
+  signal and ring "live inside the shared meter view, not as a base": "no, either they are their own base or they get
+  removed. also the metric view should be removed as it does not fit into our concept. (the features of it should be moved
+  into the individual widgets)".
+- **WR-31 The item bases: the row item, a thinner one, and a column item.** 2026-12-09: "also as an item base add column
+  item which is aranged in column form. also add a thinner version of the "row item/normal item"".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
