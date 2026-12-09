@@ -15576,7 +15576,7 @@ view (current bluetooth))". The device items below became the item base; their r
   under the row undrawn), and the end's slot is as tall as the tallest end the list draws (`ItemLayout.EndSlot`: a Body text,
   the reading's line and its bar, an action's 28 button), its end at the slot's top; a part the user left out or the kind
   has none of takes no room ([S-16670]). An end's text too wide for its card is cut with its ellipsis (`ItemEndsPanel`),
-  never clipped mid-glyph. Tests `ItemBaseTests.S17742_`.
+  never clipped mid-glyph. Tests `ItemBaseTests.S17742_`. A row list's column whose list draws no bar under the row keeps no standing room for one: the subtitle and the note follow the end, the room the cell leaves at its foot (WR-5).
 - **[S-17601]** **An item's graph** (owner, 2026-12-08: "i want a graph there as well. one design should be the graph behind
   the widget and one design should be the graph underneath."; "same graph design should be done for the stocks and exchange
   rates widget."): a part of the item base any reading with a history reuses. Its data is plain (`ItemGraph`: a series of
