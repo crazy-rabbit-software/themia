@@ -70,8 +70,8 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// Every item has one size in whole grid cells, from the parts the list draws: <b>List</b> the device item (the inset, the
 /// lead's 36 line, 12, the bar's track, the inset: 80 on the default grid), down from the card's top edge the card's whole
 /// width, or across where the card holds one item's height and two items' width; <b>Column list</b> the Compact row (28 of
-/// one line, the bar's 8 under it); <b>Row list</b> a column of the parts side by side from the card's left
-/// edge; <b>Grid</b> tiles of one size ([S-18646], <see cref="TileLayout"/>) from the card's left and top edges, the whole
+/// one line, the bar's 8 under it); <b>Row list</b> a kind's own column of the parts (the forecast's day) side by side from
+/// the card's left edge; <b>Grid</b> tiles of one size ([S-18646], <see cref="TileLayout"/>) from the card's left and top edges, the whole
 /// columns the width holds; <b>Table</b>
 /// rows of 28 under the column titles. The block gap is grid cells between two items (not in a table). The first line
 /// shown is the scroll's (<see cref="ItemScroll"/>). Pure.
@@ -312,11 +312,8 @@ public static class ItemLayout
         ArgumentNullException.ThrowIfNull(cells);
         return style switch
         {
-            // [S-18643] A kind on the base's cells takes the column item (80 × 240), [S-18647] the narrow column item's cells the
-            // narrow column (40 × 240); a kind with its own column (the forecast's 60) the stack of its parts' height.
-            ItemStyle.RowList => cells.Narrow ? NarrowLayout.Size(grid)
-                : cells.AcrossWidth is { } across ? (ItemSize.Optimal(across, grid), ItemSize.Optimal(ColumnNatural(shape), grid))
-                : ColumnLayout.Size(grid),
+            // [S-16942] A kind's own column (the forecast's 60), the stack of its parts' height: the row list has no base's cells.
+            ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? throw new ArgumentException("A row list is a kind's own columns: it states their width.", nameof(cells)), grid), ItemSize.Optimal(ColumnNatural(shape), grid)),
             ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
             ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.

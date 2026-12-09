@@ -77,7 +77,7 @@ public sealed class SharedSettingsTests
         ["listRows"] = c => ((IKitRows)c).Rows = 17,
         ["listLines"] = c => ((IKitRows)c).Lines = 3,
         ["listDensity"] = c => ((Themia.Sdk.Items.IListDensity)c).Density = ((Themia.Sdk.Items.IListDensity)c).Density == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular,
-        ["itemBase"] = c => ((Themia.Sdk.Bases.IItemBase)c).Base = Themia.Sdk.Bases.ItemBase.Column,
+        ["itemBase"] = c => ((Themia.Sdk.Bases.IItemBase)c).Base = Themia.Sdk.Bases.ItemBase.Tile,
         ["hideWhenIdle"] = c =>((IHidesWhenIdle)c).HideWhenIdle = MusicHideWhenIdle.NotPlaying,
         ["chartDetail"] = c => ((IChartLooks)c).Detail = ChartDetail.Detailed,
         ["metricTrend"] = c => ((Themia.Core.Widgets.IMetricTrend)c).Trend = Themia.Core.Widgets.MetricTrend.Arrow,

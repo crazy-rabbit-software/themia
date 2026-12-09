@@ -29,7 +29,7 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   `MeetingsTests.S16960_`.
 - **[S-16961]** **Meetings** (`meetings`): the meetings of the chosen accounts and calendars as an item list on the kit
   ([S-16958]): the office feed's screens (no account, loading, a problem) and the stale rule are the kit's, the items the
-  item base's in the config's arrangement (List, Row list, Column list, Grid, Table), its gap and rows; a click opens a
+  item base's in the config's arrangement (List, Column list, Grid, Table), its gap and rows; a click opens a
   meeting in its calendar, its menu Open and Join, Join on its end joins it. Nothing in its time says which: "Nothing coming
   up", "Nothing after this" with the next one left out, "No meetings in this time" for the past.
 - **[S-16962]** **What the list shows** (`MeetingItems.Select`): the timed meetings not declined: **Coming up** (not over: one

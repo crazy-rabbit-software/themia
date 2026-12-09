@@ -133,7 +133,8 @@ public sealed class NetworkAdaptersTests
     public void S17472_WR19_its_sizing_is_the_usb_sticks_lists_in_every_arrangement_with_its_rows()
     {
         var drives = ModuleCatalog.Of(new WidgetId("drives"));
-        foreach (var style in Enum.GetValues<ItemStyle>())
+        // Every arrangement but the Row list, a kind's own columns alone (WR-40).
+        foreach (var style in Enum.GetValues<ItemStyle>().Where(s => s != ItemStyle.RowList))
         {
             var adapters = Kind.SizingOf(new NetworkAdaptersConfig { Style = style });
             var sticks = drives.SizingOf(new DrivesConfig { Shows = DrivesShows.UsbSticks, Style = style });

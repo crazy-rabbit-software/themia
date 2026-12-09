@@ -161,6 +161,9 @@ public sealed class ItemBaseTests
         // The forecast's column: the day, the 32 sky, the high, the standing bar, the low and the rain, 4 apart, the insets.
         var day = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note], []);
         Assert.Equal(184, ItemLayout.ColumnNatural(day));
+
+        // No base's columns (the owner's "remove the column design", WR-40): a row list is a kind's own columns, their width its own.
+        Assert.Throws<ArgumentException>(() => ItemLayout.Size(ItemStyle.RowList, day, ItemCells.Base, Grid));
     }
 
     [Fact]
@@ -258,9 +261,9 @@ public sealed class ItemBaseTests
         Assert.Equal((300.0, 240.0), (plain.Natural.Width, plain.Natural.Height));
         Assert.Equal(280, ItemLayout.Sizing(ItemStyle.List, 3, gap: 2, BarUnder).Natural.Height);
 
-        var row = ItemLayout.Sizing(ItemStyle.RowList, 3, gap: 0, BarUnder);
+        var row = ItemLayout.Sizing(ItemStyle.RowList, 3, gap: 0, BarUnder, new ItemCells(AcrossWidth: 56));
         Assert.Equal(row.Min.Height, row.Max.Height);
-        Assert.Equal(3 * 80, row.Natural.Width);
+        Assert.Equal(3 * 60, row.Natural.Width);
 
         var grid = ItemLayout.Sizing(ItemStyle.Grid, 6, gap: 0, BarUnder);
         Assert.Equal(3 * 110, grid.Natural.Width);
