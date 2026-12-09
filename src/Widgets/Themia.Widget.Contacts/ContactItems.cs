@@ -25,6 +25,15 @@ public static class ContactItems
     public static double Band(ItemGrid grid) => ItemSize.Optimal(SearchHeight, grid);
 
     /// <summary>
+    /// [S-18784] The field's band where it shows: the Search box setting's own band (<see cref="Band(ItemGrid)"/>) over the
+    /// rows; opened from the card menu with the box off (<paramref name="opened"/>), the first row's box at the row's own
+    /// height <paramref name="row"/> (WR-12: "An inline input stands in exactly the box of what it replaces: opening, typing,
+    /// committing or cancelling it moves nothing else"), so every other row keeps its place and what is found fills the rows
+    /// from the second row's place on.
+    /// </summary>
+    public static double Band(ItemGrid grid, double row, bool opened) => opened && double.IsFinite(row) && row > 0 ? row : Band(grid);
+
+    /// <summary>
     /// [S-16972] A person as an item: their monogram (the people glyph where they have no name), their name, their role ("Engineer
     /// · Contoso") under it, their address the note, their number at the end, everything they have in the tooltip.
     /// </summary>

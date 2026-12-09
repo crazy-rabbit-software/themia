@@ -84,3 +84,14 @@ the menu's email, call and message hand-offs), and the search box under the keyb
   menu's Search, [S-1275]) opens it without the focus. The renders draw several cards in one window, where only the last
   kept the focus and the others' empty box folded away on its blur, so the field seemed to come and go with the card's
   size (present at 600x460 only). Renders `--render widget contacts --state opened --sizes range`.
+- **[S-18783]** **The field reaches from edge to edge** (WR-3: "Items reach from edge to edge": padding is inside the item,
+  never a margin round it): the search field is its band's item, its fill and the line at its foot across the card's whole
+  width, square (the card's clip rounds the top corners), its words at the items' inset inside it (the one search box's
+  `SearchBox.Fill(height, edgeToEdge: true)`). Before, the band's side inset stood round it and the card's ground showed in
+  a 12 band left and right. Renders `--state sample`, `--state search`.
+- **[S-18784]** **The search opened with the box off stands in the first row's box** (WR-12: "An inline input stands in
+  exactly the box of what it replaces: opening, typing, committing or cancelling it moves nothing else"): the card menu's
+  Search ([S-1275]) opens the field in the first row's place at the row's own height (`ContactItems.Band(grid, row,
+  opened)`), every other row keeps its place, what is found filling the rows from the second row's place on. Before, it
+  was the Search box setting's band of 30 over the rows and pushed every row down 30 (at 220 x 40 leaving 10 of the only
+  row). With the box on, its band of 30 stays over the rows ([S-15775]). Tests `ContactItemsTests.S18784_`.

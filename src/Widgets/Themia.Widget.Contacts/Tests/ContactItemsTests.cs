@@ -1,5 +1,6 @@
 using Themia.Core.Model;
 using Themia.Core.Office;
+using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Xunit;
@@ -37,6 +38,21 @@ public sealed class ContactItemsTests
         var wild = new ContactsConfig { Count = 2, Rows = 0, AccountIds = ["a", "a"] };
         Assert.NotEmpty(wild.Repair());
         Assert.Equal((5, 1, 1), (wild.Count, wild.Rows, wild.AccountIds.Count));
+    }
+
+    [Fact]
+    public void S18784_the_search_opened_with_the_box_off_stands_in_the_first_rows_box()
+    {
+        // WR-12: opened from the card menu it takes the first row's box at the row's height, so every other row keeps its
+        // place; before, it was the box's band of 30 over the rows and pushed them all down 30.
+        var grid = ItemGrid.Default();
+        var dense = ItemLayout.Size(ItemStyle.DenseList, ItemShape.Of(ContactItems.Parts, [ItemPart.End]), ItemCells.Base, grid).Height;
+        Assert.Equal(40.0, dense);
+        Assert.Equal(dense, ContactItems.Band(grid, dense, opened: true));
+        Assert.Equal(60.0, ContactItems.Band(grid, 60, opened: true));
+
+        // The Search box setting's own band stays the field's 30 over the rows.
+        Assert.Equal(30.0, ContactItems.Band(grid, dense, opened: false));
     }
 
     [Fact]
