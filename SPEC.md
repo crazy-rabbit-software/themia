@@ -10037,7 +10037,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   corner) never covers an item's text: the row standing at that corner (a kit list's top end row, a table's column
   titles, the first row of any `SpreadStack`, a facts list's) ends that much sooner (`IStatusRoom`, found however deep
   the part stands; a list built after the status spoke asks for its room, `KitStatus.Ask`). **The mark never moves an
-  item's end** (WR-21; the coordinator's call on the 2026-12-09 audit, which found a stale stock, weather now and air quality
+  item's end** (WR-21; the coordinator's call on the 2026-12-09 audit, passed by the owner on its before/after sheets the
+  same day: "All pass"; which found a stale stock, weather now and air quality
   value 24 short of its fresh place and a stale RSS or mail list's first time 24 to 36 short of the others): in an item of the
   item base whose end holds something (a value, a time, a button: `ItemView.Room`) the room is taken from its texts, never
   its end. The mark stands before that end, the S2 gap between them and centred on the end's line (`KitStatus.Before`, laid
