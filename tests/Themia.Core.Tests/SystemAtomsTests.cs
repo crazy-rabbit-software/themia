@@ -26,8 +26,8 @@ public sealed class SystemAtomsTests
             Assert.Empty(sizing.Problems());
             Assert.True(sizing.Max.Width <= 480);
 
-            // [S-17844] A dial scales as one: its natural face holds the reading at 28, its least is that face scaled.
-            Assert.True(sizing.Natural.Width >= MeterSizing.ReadingWidth(MeterSizing.Identified(MeterLook.Gauge, worst)) + 24, "the reading is cut");
+            // [S-17844] A dial scales as one: its natural face holds the reading at 28 (no glyph), its least is that face scaled.
+            Assert.True(sizing.Natural.Width >= MeterSizing.ReadingWidth(worst with { Lead = false, UnitAtValue = true }) + 24, "the reading is cut");
         }
     }
 
@@ -48,12 +48,12 @@ public sealed class SystemAtomsTests
         Assert.Equal(StretchRoom.Face, sizing.Room);
         Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Min.Height < sizing.Natural.Height, $"{look}: no least under the natural");
 
-        // [S-17861] The meters' gauge is the gauge base's.
-        var spec = new GaugeSpec(worst);
+        // [S-17861] The meters' gauge is the gauge base's, the kind's name its Caption line: the least where that is 9.
+        var spec = MeterSizing.Gauge(worst);
         Assert.Equal(GaugeLayout.Sizing(spec), sizing);
         var natural = GaugeLayout.Natural(spec);
         var least = natural * GaugeLayout.Least(spec);
-        Assert.Equal(12.0 / 28, GaugeLayout.Least(spec), 9);
+        Assert.Equal(9.0 / 12, GaugeLayout.Least(spec), 9);
         Assert.InRange(sizing.Min.Width - 24, least, least + 10);
 
         // WR-6: every box and the most height at every width whole cells (10), one cell a step.
@@ -90,26 +90,37 @@ public sealed class SystemAtomsTests
         Assert.True(two.Min.Width >= MeterSizing.Item(Percent).Min.Width);
     }
 
-    [Theory]
-    [InlineData(MeterLook.Item)]
-    [InlineData(MeterLook.Gauge)]
-    public void S12801_a_reading_leads_with_its_kinds_glyph(MeterLook look)
+    [Fact]
+    public void S12801_a_reading_leads_with_its_kinds_glyph()
     {
         // A bare "31 %" in a group under one Header says which meter it is by its glyph, never by a word.
-        Assert.True(MeterSizing.Identified(look, Percent).Lead);
+        Assert.True(MeterSizing.Identified(MeterLook.Item, Percent).Lead);
 
-        // The sizing counts the glyph where it is drawn: never narrower than the reading with it (a dial at its natural face,
-        // which it scales as one, [S-17844]).
-        var sizing = MeterSizing.Reading(look, Percent);
-        Assert.True((look is MeterLook.Gauge ? sizing.Natural.Width : sizing.Min.Width) >= MeterSizing.ReadingWidth(MeterSizing.Identified(look, Percent)) + 24, $"{look}: the glyph and the reading fit");
+        // The sizing counts the glyph where it is drawn: never narrower than the reading with it.
+        var sizing = MeterSizing.Reading(MeterLook.Item, Percent);
+        Assert.True(sizing.Min.Width >= MeterSizing.ReadingWidth(MeterSizing.Identified(MeterLook.Item, Percent)) + 24, "the glyph and the reading fit");
     }
 
     [Fact]
-    public void S11003_a_gauge_at_its_least_holds_the_reading()
+    public void S17860_the_meters_gauge_names_its_kind_under_its_value_without_a_glyph()
     {
-        var (gauge, _) = GaugeLayout.Diameters(new GaugeSpec(Percent));
-        Assert.True(gauge - 48 >= MeterSizing.ReadingWidth(Percent));
-        Assert.True((gauge / 2) - 8 >= 36);
+        // The owner's exception to [S-12800]/[S-12801] (2026-12-09: "for gauge i like name under arc, but the arc should
+        // actually go over the name as well if the space allows it"): the kind's name is the gauge's title line, no glyph.
+        var spec = MeterSizing.Gauge(Percent);
+        Assert.False(spec.Worst.Lead);
+        Assert.True(spec.Worst.UnitAtValue);
+        Assert.True(spec.Title);
+        Assert.False(spec.Detail);
+        Assert.Equal(GaugeLayout.Sizing(spec), MeterSizing.Reading(MeterLook.Gauge, Percent));
+    }
+
+    [Fact]
+    public void S11003_a_gauge_at_its_least_holds_the_reading_and_the_name_in_its_bowl()
+    {
+        var spec = MeterSizing.Gauge(Percent);
+        var (gauge, _) = GaugeLayout.Diameters(spec);
+        Assert.True(gauge - 48 >= MeterSizing.ReadingWidth(spec.Drawn));
+        Assert.True((gauge / 2) - GaugeLayout.Stroke >= 36 + 16, "the value's line and the name's stand under the ring");
         Assert.Equal(0, gauge % 4);
     }
 }

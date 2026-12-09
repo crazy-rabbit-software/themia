@@ -66,12 +66,12 @@ public sealed class CpuTests
         var sizing = Kind.Sizing(new CpuConfig { Style = CpuStyle.Gauge });
         Assert.Empty(sizing.Problems());
 
-        // Its natural face holds "100 %" with its glyph, the unit at the value's size, in its bowl; the least is that face scaled
-        // to where the glyph is 12 (WR-14), well under the natural.
-        var worst = MeterSizing.Identified(MeterLook.Gauge, Themia.Sdk.Kit.ReadoutRules.Split(Formatting.Percent(1)));
-        Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(new(worst)) - 48 >= MeterSizing.ReadingWidth(worst));
+        // Its natural face holds "100 %", the unit at the value's size, and "CPU" under it in its bowl ([S-17860]); the least is
+        // that face scaled to where the name's Caption is 9 (WR-14), well under the natural.
+        var spec = MeterSizing.Gauge(Themia.Sdk.Kit.ReadoutRules.Split(Formatting.Percent(1)));
+        Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(spec) - 48 >= MeterSizing.ReadingWidth(spec.Drawn));
         Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Min.Height < sizing.Natural.Height);
-        Assert.Equal((100d, 60d, 190d, 110d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
+        Assert.Equal((130d, 80d, 170d, 100d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
         Assert.Equal(Themia.Sdk.SizeStretch.Ceiling, sizing.Max.Width); // relaxed, [S-12411]: no practical Max
     }
 }

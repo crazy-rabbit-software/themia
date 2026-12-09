@@ -32,7 +32,13 @@ public static class MeterSizing
     /// (with its graph or without), or the gauge.
     /// </summary>
     public static WidgetSizing Reading(MeterLook look, ReadoutText worst)
-        => IsItem(look) ? Item(worst, look: look) : GaugeLayout.Sizing(new GaugeSpec(Identified(look, worst)));
+        => IsItem(look) ? Item(worst, look: look) : GaugeLayout.Sizing(Gauge(worst));
+
+    /// <summary>
+    /// [S-17860] A reading as the gauge base draws it (<see cref="MeterLook.Gauge"/>): its widest value and unit with no glyph,
+    /// the kind's name under it (owner, 2026-12-09: "for gauge i like name under arc").
+    /// </summary>
+    public static GaugeSpec Gauge(ReadoutText worst) => new(worst with { Lead = false, UnitAtValue = true }, Title: true);
 
     /// <summary>
     /// [S-17190] A reading as the item base's item (<see cref="MeterLook.Item"/>; owner, 2026-12-08: "Fixed sizes, no giant

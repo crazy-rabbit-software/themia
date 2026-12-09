@@ -12,6 +12,8 @@ public sealed class GaugeBaseTests
 {
     private static readonly GaugeSpec Percent = new(ReadoutRules.Split("100%") with { Lead = true });
 
+    private static readonly GaugeSpec Named = new(ReadoutRules.Split("100%"), Title: true);
+
     private static readonly GaugeSpec Index = new(new ReadoutText("500", " US AQI"), Detail: true);
 
     [Theory]
@@ -34,29 +36,42 @@ public sealed class GaugeBaseTests
     }
 
     [Fact]
-    public void S17861_the_natural_gauge_holds_its_widest_value_with_the_unit_at_the_values_size()
+    public void S17861_the_natural_gauge_holds_its_widest_value_and_its_lines_inside_its_ring()
     {
-        // [S-17841] WR-21: the unit on the value's line at its size, measured so; 24 either side of the bowl, 8 over its foot.
+        // [S-17841] WR-21: the unit on the value's line at its size, measured so. WR-33 (owner, 2026-12-09: "the arc should
+        // actually go over the name as well"): the value and its lines stand on the ring's foot, the value's top corners 4
+        // inside its inner edge; the lines' chord holds them.
         Assert.True(Percent.Drawn.UnitAtValue);
-        foreach (var spec in new[] { Percent, Index })
+        foreach (var spec in new[] { Percent, Named, Index, Index with { Title = true } })
         {
             var (least, natural) = GaugeLayout.Diameters(spec);
-            Assert.True(least - 48 >= GaugeLayout.ValueWidth(spec), $"{spec}: the value is cut");
-            Assert.True((least / 2) - 8 >= FamilyType.Big28.LineHeight);
+            var inner = (least / 2) - GaugeLayout.Stroke;
+            var corner = Math.Sqrt(Math.Pow(GaugeLayout.ValueWidth(spec) / 2, 2) + Math.Pow(GaugeLayout.Stack(spec) - (GaugeLayout.Stroke / 2), 2));
+            Assert.True(corner + GaugeLayout.Room <= inner + 1e-9, $"{spec}: the value crosses the ring");
             Assert.Equal(0, least % 4);
             Assert.True(natural >= GaugeLayout.NaturalFloor);
+            if (spec.Lines > 0)
+            {
+                Assert.InRange(GaugeLayout.LineWidth(spec), 2 * FamilyShape.IconHuge, natural - (2 * GaugeLayout.Stroke));
+            }
         }
     }
 
     [Fact]
-    public void S17861_a_line_under_the_arc_adds_its_caption_line_to_the_face()
+    public void S17861_the_lines_stand_in_the_bowl_the_ring_grows_for_them_and_the_face_is_the_rings_box()
     {
-        var bare = GaugeLayout.Face(Index with { Detail = false });
-        var one = GaugeLayout.Face(Index);
-        var two = GaugeLayout.Face(Index with { Title = true });
-        Assert.Equal(FamilyType.Caption.LineHeight, one.Height - bare.Height, 9);
-        Assert.Equal(2 * FamilyType.Caption.LineHeight, two.Height - bare.Height, 9);
-        Assert.Equal(ChartRules.GaugeHeight(bare.Width), bare.Height, 9);
+        var bare = Index with { Detail = false };
+        var one = Index;
+        var two = Index with { Title = true };
+        Assert.True(GaugeLayout.Natural(bare) < GaugeLayout.Natural(one) && GaugeLayout.Natural(one) < GaugeLayout.Natural(two));
+        foreach (var spec in new[] { bare, one, two })
+        {
+            var face = GaugeLayout.Face(spec);
+            Assert.Equal((face.Width / 2) + (GaugeLayout.Stroke / 2), face.Height, 9);
+            Assert.True(face.Height >= GaugeLayout.Stack(spec) + GaugeLayout.Room, $"{spec}: the text is taller than the bowl");
+        }
+
+        Assert.Equal(FamilyShape.Track, GaugeLayout.Stroke);
     }
 
     [Theory]
@@ -88,5 +103,5 @@ public sealed class GaugeBaseTests
         Assert.DoesNotContain(FamilyType.Caption.FontSize, GaugeLayout.Parts(Percent).Sizes);
     }
 
-    public static TheoryData<GaugeSpec> Specs() => new() { Percent, Index, Index with { Title = true } };
+    public static TheoryData<GaugeSpec> Specs() => new() { Percent, Named, Index, Index with { Title = true } };
 }

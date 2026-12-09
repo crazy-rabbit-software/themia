@@ -265,6 +265,18 @@ public sealed partial class ChartRing : Grid
         _geometry.Radius = new Vector2((float)Math.Max(0, (side - FamilyShape.Stroke) / 2));
     }
 
+    /// <summary>[S-17861] The half ring's stroke (the gauge base's, <c>GaugeLayout.Stroke</c>); the full ring keeps the family's.</summary>
+    public double Stroke
+    {
+        get => _arc.StrokeThickness;
+        set
+        {
+            _arc.StrokeThickness = value;
+            _halfTrack.StrokeThickness = value;
+            Draw(resized: true);
+        }
+    }
+
     /// <summary>[S-6330] The reading's share, drawn at once; the same share again draws nothing.</summary>
     public void Show(double fraction)
     {
@@ -315,9 +327,10 @@ public sealed partial class ChartRing : Grid
     /// <summary>The gauge: its track drawn again only for a new size, its arc from nine o'clock by the share of a half turn.</summary>
     private void DrawHalf(double w, double h, bool resized)
     {
-        var diameter = Math.Min(w, 2 * (h - (FamilyShape.Stroke / 2)));
-        var r = (diameter - FamilyShape.Stroke) / 2;
-        var (cx, cy) = (w / 2, (FamilyShape.Stroke / 2) + r);
+        var stroke = _arc.StrokeThickness;
+        var diameter = Math.Min(w, 2 * (h - (stroke / 2)));
+        var r = (diameter - stroke) / 2;
+        var (cx, cy) = (w / 2, (stroke / 2) + r);
         if (r <= 0)
         {
             _halfTrack.Data = null;

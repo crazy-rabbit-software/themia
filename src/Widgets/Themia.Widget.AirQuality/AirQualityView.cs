@@ -120,11 +120,12 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
         var band = AirQualityRules.Band(scale, index);
         var tone = AirQualityRules.Tone(band);
 
-        // [S-12801] The band alone: the place is the group's Header widget's to say, once.
+        // [S-17860] The kind's name under the index (the owner's exception to [S-12801]) and the band; the place is the group's Header widget's to say, once.
         _gauge.Show(new GaugeFill(
             AirQualityRules.ScalePosition(scale, index),
             AirText.Index(index),
             " " + AirText.ScaleUnit(scale),
+            Title: AirQualityStr.Online_Air_Label.Text(),
             Detail: AirText.Band(scale, band),
             Role: AirQualityRules.ArcRole(tone),
             ValueRole: AirQualityRules.ValueRole(tone)));

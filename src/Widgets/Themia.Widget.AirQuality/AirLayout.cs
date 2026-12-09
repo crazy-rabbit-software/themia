@@ -60,10 +60,10 @@ public static class AirLayout
     public static readonly ReadoutText Worst = new("500", " US AQI");
 
     /// <summary>
-    /// [S-6170] [S-17861] The Gauge style on the gauge base: the index and its scale in the bowl, the band's words its detail
-    /// line.
+    /// [S-6170] [S-17861] The Gauge style on the gauge base: the index and its scale, the kind's name its title line and the
+    /// band's words its detail line, all in the bowl.
     /// </summary>
-    public static GaugeSpec Gauge { get; } = new(Worst, Detail: true);
+    public static GaugeSpec Gauge { get; } = new(Worst, Title: true, Detail: true);
 
     /// <summary>
     /// [S-12833] [S-17842] The gauge's parts (<see cref="FaceParts"/>), the gauge base's: every part kept down to its least.

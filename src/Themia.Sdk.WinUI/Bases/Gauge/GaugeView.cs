@@ -9,19 +9,21 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.Sdk.WinUI.Bases.Gauge;
 
 /// <summary>
-/// [S-17860] [S-17861] The gauge base's view (owner, 2026-12-09: "gauge style should be its own base"): the Chart block's half
-/// ring (<see cref="ChartRing"/>, [S-6302]) with the value at 28 in its bowl (the glyph before it, the unit at its size,
-/// [S-17841]) and the title and detail lines under it, one face drawn at its natural (<see cref="GaugeLayout.Face"/>) in the
-/// one block panel (<see cref="ReadingFit"/>) and scaled as one until one axis stops it, centred on the other ([S-17844]).
-/// A widget hands it its <see cref="GaugeSpec"/> once (<see cref="Use"/>) and a <see cref="GaugeFill"/> a reading
-/// (<see cref="Show"/>); it lays nothing out of its own.
+/// [S-17860] [S-17861] The gauge base's view (owner, 2026-12-09: "gauge style should be its own base"; "the arc should
+/// actually go over the name as well if the space allows it"): a half ring of the track's stroke (<see cref="ChartRing"/>,
+/// [S-6302]) over all of its text, the value at 28 (a glyph before it if the fill has one, the unit at its size, [S-17841])
+/// and the title and detail lines under it standing in the bowl on its foot, one face drawn at its natural
+/// (<see cref="GaugeLayout.Face"/>) in the one block panel (<see cref="ReadingFit"/>) and scaled as one until one axis stops
+/// it, centred on the other ([S-17844]). A widget hands it its <see cref="GaugeSpec"/> once (<see cref="Use"/>) and a
+/// <see cref="GaugeFill"/> a reading (<see cref="Show"/>); it lays nothing out of its own.
 /// </summary>
 public sealed partial class GaugeView : Grid
 {
     private readonly ReadingFit _fit = new();
     private readonly GaugeBox _box = new();
-    private readonly ChartRing _ring = new(half: true);
-    private readonly ReadoutBlock _value = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, UnitAtValue = true };
+    private readonly ChartRing _ring = new(half: true) { Stroke = GaugeLayout.Stroke };
+    private readonly StackPanel _text = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
+    private readonly ReadoutBlock _value = new() { HorizontalAlignment = HorizontalAlignment.Center, UnitAtValue = true };
     private readonly TextBlock _title = Line(ColourRole.TextPrimary);
     private readonly TextBlock _detail = Line(ColourRole.TextSecondary);
     private GaugeSpec? _spec;
@@ -30,8 +32,11 @@ public sealed partial class GaugeView : Grid
     {
         _value.Use(FamilyType.Big28);
         _value.Show("--", valueRole: ColourRole.TextDisabled);
+        _text.Children.Add(_value);
+        _text.Children.Add(_title);
+        _text.Children.Add(_detail);
         _box.Children.Add(_ring);
-        _box.Children.Add(_value);
+        _box.Children.Add(_text);
         _fit.Parts.Add(_box);
         Children.Add(_fit);
     }
@@ -50,7 +55,7 @@ public sealed partial class GaugeView : Grid
         set => _fit.Hold = value;
     }
 
-    /// <summary>[S-17861] The widget's gauge at its widest: the face at its natural, its lines under it.</summary>
+    /// <summary>[S-17861] The widget's gauge at its widest: the face at its natural, its lines in the bowl.</summary>
     public void Use(GaugeSpec spec)
     {
         if (_spec == spec)
@@ -61,11 +66,12 @@ public sealed partial class GaugeView : Grid
         _spec = spec;
         var face = GaugeLayout.Face(spec);
         _box.Width = face.Width;
-        _box.Height = ChartRules.GaugeHeight(face.Width);
-        _title.MaxWidth = face.Width;
-        _detail.MaxWidth = face.Width;
-        Keep(_title, spec.Title);
-        Keep(_detail, spec.Detail);
+        _box.Height = face.Height;
+        var width = GaugeLayout.LineWidth(spec);
+        _title.MaxWidth = width;
+        _detail.MaxWidth = width;
+        _title.Visibility = spec.Title ? Visibility.Visible : Visibility.Collapsed;
+        _detail.Visibility = spec.Detail ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>[S-6330] One reading on the face, at once: the arc, the value and the lines.</summary>
@@ -77,26 +83,6 @@ public sealed partial class GaugeView : Grid
         _value.Show(fill.Value, fill.Unit, delta: fill.Aside, lead: fill.Glyph, valueRole: fill.ValueRole, leadRole: fill.GlyphRole);
         Set(_title, fill.Title);
         Set(_detail, fill.Detail);
-    }
-
-    /// <summary>A line under the arc in the block (a part of it) while the widget's gauge has it.</summary>
-    private void Keep(TextBlock line, bool shown)
-    {
-        if (shown && !_fit.Parts.Contains(line))
-        {
-            _fit.Parts.Add(line);
-        }
-        else if (!shown)
-        {
-            _fit.Parts.Remove(line);
-        }
-
-        // The title over the detail, whichever were added first.
-        if (_fit.Parts.Contains(_title) && _fit.Parts.Contains(_detail) && _fit.Children.IndexOf(_title) > _fit.Children.IndexOf(_detail))
-        {
-            _fit.Parts.Remove(_detail);
-            _fit.Parts.Add(_detail);
-        }
     }
 
     private static void Set(TextBlock line, string? text)
@@ -113,12 +99,13 @@ public sealed partial class GaugeView : Grid
         line.HorizontalAlignment = HorizontalAlignment.Center;
         line.TextAlignment = TextAlignment.Center;
         line.TextTrimming = TextTrimming.CharacterEllipsis;
+        line.Visibility = Visibility.Collapsed;
         return line;
     }
 
     /// <summary>
     /// [S-14324] [S-6170] The arc's box inks whole, its ring's top included: the fit centres the face on the ring, never on the
-    /// value standing in its bowl.
+    /// text standing in its bowl.
     /// </summary>
     private sealed partial class GaugeBox : Grid, IInked
     {
