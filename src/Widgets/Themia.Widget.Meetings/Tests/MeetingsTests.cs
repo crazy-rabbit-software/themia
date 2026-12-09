@@ -97,11 +97,14 @@ public sealed class MeetingsTests
     }
 
     [Fact]
-    public void S16963_without_a_link_its_end_is_its_start_under_way_its_bar_how_far_and_over_none()
+    public void S16963_without_a_link_its_end_is_empty_how_long_until_leads_its_line_under_way_its_bar_how_far_and_over_none()
     {
+        // WR-21: "An item's value stands at one place": how long until it leads the line, link or none; no end without a link.
         var oneOnOne = MeetingItems.Item(Day[3], new MeetingConfig(), Now, Utc, Locale.En);
-        Assert.Equal(ItemEndKind.Text, oneOnOne.End!.Kind);
-        Assert.Equal(LocaleFormat.Time(Locale.En, Today.AddHours(14).DateTime), oneOnOne.End.Value);
+        Assert.Null(oneOnOne.End);
+        var soon = MeetingItems.Item(Day[3], new MeetingConfig(), Today.AddHours(14).AddMinutes(-18), Utc, Locale.En);
+        Assert.Null(soon.End);
+        Assert.StartsWith("in 18 min", soon.Subtitle, StringComparison.Ordinal);
 
         var running = MeetingItems.Item(Day[1], new MeetingConfig(), Today.AddHours(11), Utc, Locale.En);
         Assert.True(running.Strong);

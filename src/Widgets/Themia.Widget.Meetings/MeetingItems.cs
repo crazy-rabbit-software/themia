@@ -13,8 +13,7 @@ namespace Themia.Widget.Meetings;
 /// [S-16960]..[S-16963] The meetings on the item base (owner, 2026-11-23: "the meetings should get a join button on the right side
 /// for example instead of the percent thingy"): which meetings a list shows and in what order, which one a Meeting shows,
 /// and a meeting as an item: its title the subject, its subtitle when (the time range, the day where it is not today, how
-/// long until it where it is soon or under way), its end Join where it has a join link and is not over (else the start, or
-/// how long until it), its bar how far an under-way one has run, its note the place and the organiser. Pure.
+/// long until it where it is soon or under way), its end Join where it has a join link and is not over (else nothing), its bar how far an under-way one has run, its note the place and the organiser. Pure.
 /// </summary>
 public static class MeetingItems
 {
@@ -103,8 +102,8 @@ public static class MeetingItems
     /// <summary>
     /// [S-16963] A meeting as an item at <paramref name="now"/>: the subject (or "No title"), its lead the meeting's glyph (an
     /// online one's, else the calendar's), its subtitle when ("11:00 – 11:45"; "Tomorrow · 9:30 – 10:00" on another day; "in 18
-    /// min · 11:00 – 11:45" soon or under way with Join), its end Join where it has a join link and is not over, else the start
-    /// or how long until it (none once over), its bar how far an under-way one has run, its note the place and the organiser
+    /// min · 11:00 – 11:45" soon or under way, link or none), its end Join where it has a join link and is not over, else
+    /// nothing, its bar how far an under-way one has run, its note the place and the organiser
     /// as <paramref name="config"/> shows them; under way strong.
     /// </summary>
     public static Item Item(CalendarEvent meeting, MeetingsBaseConfig config, DateTimeOffset now, TimeZoneInfo zone, Locale locale)
@@ -124,10 +123,10 @@ public static class MeetingItems
         var when = NextMeetingRules.When(locale, meeting, now, zone);
         var join = !over && meeting.JoinUrl is not null;
 
-        ItemEnd? end = join
-            ? ItemEnd.Action(MeetingsStr.Meeting_Join.Text(locale))
-            : over ? null : ItemEnd.Text(soon ? when : NextMeetingRules.Start(locale, meeting, now, zone), running ? ColourRole.TextPrimary : ColourRole.TextSecondary);
-        var subtitle = join && soon ? $"{when} · {range}" : dayed;
+        // [S-16963] WR-21: how long until it stands at one place, leading the line under the subject, link or none; the end is
+        // Join where there is a link, else nothing (the start is the range's own first figure).
+        ItemEnd? end = join ? ItemEnd.Action(MeetingsStr.Meeting_Join.Text(locale)) : null;
+        var subtitle = soon ? $"{when} · {range}" : dayed;
 
         var notes = new List<string>(2);
         if (config.ShowPlace && !string.IsNullOrWhiteSpace(meeting.Location))
@@ -159,7 +158,7 @@ public static class MeetingItems
     /// <summary>[S-14262] No meeting keeps the face: one item, the calendar's glyph, "--" and why (WR-10).</summary>
     public static Item Nothing(string why) => new(string.Empty, EmptyRows.Placeholder, new ItemLead(Glyphs.Calendar), why, Tooltip: why, Muted: true);
 
-    /// <summary>[S-16963] A meeting item's words for its parts: "Meeting", "When", "Join or starts", "Progress", "Where".</summary>
+    /// <summary>[S-16963] A meeting item's words for its parts: "Meeting", "When", "Join", "Progress", "Where".</summary>
     public static string PartName(ItemPart part, Locale locale) => part switch
     {
         ItemPart.Title => MeetingsStr.Meetings_Part_Title.Text(locale),
