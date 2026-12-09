@@ -23,6 +23,9 @@ public enum ItemBase
 
     /// <summary>[S-18643] The column item: the same parts stacked in a column, centred across it; 140 × 170.</summary>
     Column = 2,
+
+    /// <summary>[S-18646] The tile: the grid's cell as a Fluent card, the lead top left, the end top right, the texts under, the bar along the foot; 160 × 120.</summary>
+    Tile = 3,
 }
 
 /// <summary>[S-18645] A single-item widget whose item is drawn in one of the item bases: the one shared setting <c>itemBase</c>.</summary>
@@ -42,16 +45,17 @@ public interface IItemBase
 public static class ItemBases
 {
     /// <summary>Every item base, the row item first (the default).</summary>
-    public static IReadOnlyList<ItemBase> All { get; } = [ItemBase.Row, ItemBase.Thin, ItemBase.Column];
+    public static IReadOnlyList<ItemBase> All { get; } = [ItemBase.Row, ItemBase.Thin, ItemBase.Column, ItemBase.Tile];
 
     /// <summary>
     /// [S-18644] The arrangement whose items are this base: the row item's is the List, the thin row item's the Dense list, the
-    /// column item's the Row list (its columns side by side).
+    /// column item's the Row list (its columns side by side), the tile's the Grid.
     /// </summary>
     public static ItemStyle Style(ItemBase itemBase) => itemBase switch
     {
         ItemBase.Thin => ItemStyle.DenseList,
         ItemBase.Column => ItemStyle.RowList,
+        ItemBase.Tile => ItemStyle.Grid,
         _ => ItemStyle.List,
     };
 
@@ -64,6 +68,7 @@ public static class ItemBases
         ItemStyle.List => ItemBase.Row,
         ItemStyle.DenseList => ItemBase.Thin,
         ItemStyle.RowList => ItemBase.Column,
+        ItemStyle.Grid => ItemBase.Tile,
         _ => null,
     };
 
@@ -76,13 +81,14 @@ public static class ItemBases
     };
 
     /// <summary>
-    /// [S-18641]..[S-18643] A base's natural box for <paramref name="shape"/>'s parts, in DIPs: a row's width is its card's (300 a
-    /// new one), its height the row's (60, 40); the column item is the base's one column (140 × 170, WR-19).
+    /// [S-18641]..[S-18643] [S-18646] A base's natural box for <paramref name="shape"/>'s parts, in DIPs: a row's width is its card's (300 a
+    /// new one), its height the row's (60, 40); the column item is the base's one column (140 × 170, WR-19), the tile 160 × 112.
     /// </summary>
     public static (double Width, double Height) Natural(ItemBase itemBase, ItemShape shape) => itemBase switch
     {
         ItemBase.Thin => (ItemLayout.NaturalWidth, ItemLayout.DenseNatural(shape)),
         ItemBase.Column => (ItemLayout.ColumnWidth, ItemLayout.ColumnOne),
+        ItemBase.Tile => (TileLayout.Width, TileLayout.Natural),
         _ => (ItemLayout.NaturalWidth, ItemLayout.ListNatural(shape)),
     };
 
@@ -93,20 +99,21 @@ public static class ItemBases
         return (ItemSize.Optimal(w, grid), ItemSize.Optimal(h, grid));
     }
 
-    /// <summary>[S-18642] A base's lead slot: the row item's 36, the thin row item's 24, the column item's 32.</summary>
+    /// <summary>[S-18642] A base's lead slot: the row item's 36, the thin row item's 24, the column item's and the tile's 32.</summary>
     public static double LeadSide(ItemBase itemBase) => itemBase switch
     {
         ItemBase.Thin => ItemLayout.LeadSide(ItemDensity.Dense),
         ItemBase.Column => FamilyShape.IconLarge,
+        ItemBase.Tile => TileLayout.LeadSide,
         _ => ItemLayout.LeadSide(ItemDensity.Regular),
     };
 
     /// <summary>
     /// [S-18645] A single item's card in <paramref name="itemBase"/> (content decides the size): a row item or a thin one is one
     /// item tall and 220..520 wide, a new one 300, never narrower than its lead, the start of its subtitle
-    /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; the column item is its one column, the card
+    /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; the column item and the tile are their one cell, the card
     /// neither wider nor taller (WR-19: one size for every single item of the base). <paramref name="count"/> such items (a
-    /// price and its holding) stand down in a row base, side by side in the column item's.
+    /// price and its holding) stand down in a row base, side by side in the column item's and the tile's.
     /// </summary>
     public static WidgetSizing Face(ItemBase itemBase, ItemShape shape, double widestLine, double end, int count = 1)
     {

@@ -147,10 +147,21 @@ public sealed partial class ItemList : Panel, IStatusRoom
         get => _cells;
         set
         {
+            var own = OwnCell;
             _cells = value ?? ItemCells.Base;
+
+            // [S-18646] A grid's items are the tile on the base's cells and the column's stack in a kind's own: made again.
+            if (own != OwnCell)
+            {
+                Unmake();
+            }
+
             InvalidateMeasure();
         }
     }
+
+    /// <summary>[S-18646] Whether the kind states its own grid cell (the forecast's day): its grid draws the column's stack, not the tile.</summary>
+    private bool OwnCell => _cells.CellWidth is not null;
 
     /// <summary>[S-16634] The grid blocks between two items (0..4: touching to four cells), each then a card of its own.</summary>
     public int Gap
@@ -280,7 +291,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         while (_views.Count < items.Count)
         {
-            var view = new ItemView(_host, _style, draw.Shape.BarAt);
+            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell);
             view.Lead.Own = Lead;
             Hook(view);
             _views.Add(view);
