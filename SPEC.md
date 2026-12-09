@@ -6731,6 +6731,7 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   over the top to three, stroke 2, the track in the Track role, the arc the reading's share in its role,
   round caps). The reading stands centred on the gauge's foot at 28 in the bowl (its width less 24 a side, its height
   less 8), the gauge and its reading one face scaled as one in the card ([S-17844]), its unit at the value's size ([S-17841]).
+  It is the gauge base ([S-17860]).
 - **[S-6303]** *(Retired with the CPU cores widget, [S-17479]: no meter draws its items as columns; `MeterLook.Columns` is gone.)*
 - **[S-6304]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the bar rows were the disk's bars' and the memory's bar's; `MeterLook.Rows` is gone.)*
 - **[S-6305]** *(Retired with the CPU cores widget, [S-17479]: no meter draws its items as rings; `MeterLook.Tiles` is gone.)*
@@ -8412,7 +8413,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   too (`MeterView` owns it, [S-5700]; the plot edge to edge, [S-6754]): Simple, its line runs from the card's top to
   its foot; the kind's mark (Ping's problem glyph) keeps the inset over it.
 - **[S-11003]** **The gauge**: its face's natural diameter holds the widest reading at 28 there (24 either side of its
-  bowl, 8 over its foot), up to 296; the face is scaled as one in its card ([S-17844]). (The ring retired 2026-12-09, WR-28.)
+  bowl, 8 over its foot; never under 136), up to 296; the face is scaled as one in its card ([S-17844]). The rule is the
+  gauge base's (`GaugeLayout.Diameters`, [S-17861]). (The ring retired 2026-12-09, WR-28.)
 - **[S-17840]** **Whole cells, the face fitted inside** (WR-6, owner 2026-11-20: "the widgets should not have the size
   increments anymore but should be incrementable in steps of one"): a sizing made whole (`WidgetSizing.Whole`) has its
   least, natural and greatest boxes up to whole desktop grid cells (10) and, for a face that scales as one, its most height
@@ -8434,10 +8436,22 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-17843]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no bar rows are left; `MeterSizing.RowsHead` and `RowHeight` are gone.)*
 - **[S-17844]** **A dial and its reading scale as one** (WR-7, WR-14, owner 2026-11-19: "All together, scaled"; "you should
   be able to make the clock even smaller"): the gauge and its reading (glyph, number, unit) are one face, the
-  dial at its natural diameter (`MeterSizing.DialNatural`) with the reading at 28 in it, drawn in the one block panel
+  dial at its natural diameter (`GaugeLayout.Natural`) with the reading at 28 in it, drawn in the one block panel
   (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its least is
-  that face where the reading reaches the floor (`MeterSizing.DialLeast`: its glyph at 12), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 100 × 60, 190 × 110, 380 × 210 (relaxed
-  past it). Tests `SystemAtomsTests.S17844_`, `CpuTests.S6311_`.
+  that face where its smallest text reaches the floor (`GaugeLayout.Least`: its glyph at 12; a Caption line at 9), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 100 × 60, 190 × 110, 380 × 210 (relaxed
+  past it). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S6311_`.
+- **[S-17860]** **The gauge base** (owner, 2026-12-09: "gauge style should be its own base"; "either they are their own
+  base or they get removed", WR-29): one item's layout with optional parts, in the SDK (`Themia.Sdk.Bases.Gauge`, its
+  view `GaugeView` in `Themia.Sdk.WinUI.Bases.Gauge`): the Chart block's half ring ([S-6302]) with its arc at a share of
+  the sweep (0..1; none: the empty track, WR-10), the value with its unit at its size ([S-17841]) and the kind's glyph
+  before it at 28 in the bowl, a title and a detail line under the arc (Caption), each part optional (`GaugeFill`). A
+  widget maps its reading to that record and lays nothing out: the CPU's, the memory's and the GPU's gauge and the air
+  index's ([S-6170]) are drawn on it; a change to the base changes them all. Tests `GaugeBaseTests.S17860_`.
+- **[S-17861]** **The gauge base's layout and sizing** (`GaugeLayout`, pure): a widget states its widest value, whether a
+  glyph leads it and which lines stand under the arc (`GaugeSpec`); the face's natural diameter holds that value
+  ([S-11003]), the lines add a Caption line each, the face is scaled as one ([S-17844]) in whole cells ([S-17840]) from
+  where its smallest text reaches the floor with every part drawn ([S-17842]) up to the 296 dial; its parts
+  (`GaugeLayout.Parts`) are the arc with the value and a Caption line a line. Tests `GaugeBaseTests.S17861_`.
 - **[S-11004]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no picture is drawn under a reading; `MeterSizing.BatteryIn` and `SignalIn` are gone.)*
 - **[S-11005]** *(Retired with the CPU cores widget, [S-17479]: no atom of items alone; `MeterAtom` and `MeterSizing.Columns`, `Tiles`, `Graphs` are gone.)*
 - **[S-11006]** *(Retired with the GPU engines widget, [S-17471]: no rows of items alone; `MeterSizing.ItemRows` is gone.)*

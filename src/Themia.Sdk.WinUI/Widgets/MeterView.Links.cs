@@ -78,11 +78,7 @@ public sealed partial class MeterView
         if (moment is not null && moment.Subject == Subject && ValueAt(moment.At) is { } value)
         {
             // [S-12814] WR-12: the moment's value and time are drawn at the reading's scale, never a scale of their own.
-            if (_shown.Fit is { } fit)
-            {
-                fit.Hold = true;
-            }
-
+            _shown.Hold(true);
             _standsAt = moment;
             var caption = LinkInstants.Caption(moment.At, DateTimeOffset.Now);
             if (!_shown.Moment(value, caption))
@@ -94,10 +90,7 @@ public sealed partial class MeterView
         {
             _standsAt = null;
             Present(_last ?? _part.Waiting);
-            if (_shown.Fit is { } fit)
-            {
-                fit.Hold = false;
-            }
+            _shown.Hold(false);
         }
     }
 

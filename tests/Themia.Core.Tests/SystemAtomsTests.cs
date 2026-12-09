@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -47,9 +48,12 @@ public sealed class SystemAtomsTests
         Assert.Equal(StretchRoom.Face, sizing.Room);
         Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Min.Height < sizing.Natural.Height, $"{look}: no least under the natural");
 
-        var natural = MeterSizing.DialNatural(look, worst);
-        var least = natural * MeterSizing.DialLeast(true);
-        Assert.Equal(12.0 / 28, MeterSizing.DialLeast(true), 9);
+        // [S-17861] The meters' gauge is the gauge base's.
+        var spec = new GaugeSpec(worst);
+        Assert.Equal(GaugeLayout.Sizing(spec), sizing);
+        var natural = GaugeLayout.Natural(spec);
+        var least = natural * GaugeLayout.Least(spec);
+        Assert.Equal(12.0 / 28, GaugeLayout.Least(spec), 9);
         Assert.InRange(sizing.Min.Width - 24, least, least + 10);
 
         // WR-6: every box and the most height at every width whole cells (10), one cell a step.
@@ -61,7 +65,7 @@ public sealed class SystemAtomsTests
             Assert.True(grid.IsWhole(most, 1e-9), $"{look} at {width}: {most}");
 
             // The face fitted inside the card: at most one cell of room over and under it together.
-            var face = MeterSizing.DialFace(look, natural);
+            var face = GaugeLayout.Face(spec);
             var scale = Math.Min((width - 24) / face.Width, (most - 24) / face.Height);
             Assert.InRange(most - 24 - (scale * face.Height), -1e-9, 10);
         }
@@ -103,7 +107,7 @@ public sealed class SystemAtomsTests
     [Fact]
     public void S11003_a_gauge_at_its_least_holds_the_reading()
     {
-        var (gauge, _) = MeterSizing.GaugeDiameters(Percent);
+        var (gauge, _) = GaugeLayout.Diameters(new GaugeSpec(Percent));
         Assert.True(gauge - 48 >= MeterSizing.ReadingWidth(Percent));
         Assert.True((gauge / 2) - 8 >= 36);
         Assert.Equal(0, gauge % 4);
