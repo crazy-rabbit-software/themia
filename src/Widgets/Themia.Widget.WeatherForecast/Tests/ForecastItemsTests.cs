@@ -55,11 +55,14 @@ public sealed class ForecastItemsTests
     }
 
     [Fact]
-    public void S16440_S16441_no_figures_keep_the_empty_track_and_the_problem_glyph_leads_the_first_day()
+    public void S16440_S16441_S18782_no_figures_keep_the_empty_track_one_default_reading_and_the_problem_glyph_leads_the_first_day()
     {
         var unread = ForecastItems.Item(new ForecastDay(Today, null, null, null, null), ForecastStyle.Table, Today, 0, 1, true, Locale.En);
         Assert.Equal((0.0, 0.0), (unread.Bar!.From, unread.Bar.To));
-        Assert.Equal("--", unread.End!.Value.Split(' ')[0]);
+
+        // WR-10: the default reading whole, "--", never "-- --" (cut to "--…" in its column); a day with one figure keeps both places.
+        Assert.Equal("--", unread.End!.Value);
+        Assert.Equal($"-- {WeatherReport.Degrees(13)}", ForecastItems.LowHigh(new ForecastDay(Today, null, null, 13, null)));
 
         var stale = Of(ForecastStyle.Table, problem: "No network");
         Assert.Equal((Themia.App.Shell.Glyphs.Warning, "No network"), (stale.Lead!.Glyph, stale.Tooltip));
@@ -80,6 +83,29 @@ public sealed class ForecastItemsTests
         // [S-6171] A new grid three cells across, two lines down.
         var grid = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.Grid });
         Assert.Equal((240.0, 200.0), (grid.Natural.Width, grid.Natural.Height));
+    }
+
+    [Fact]
+    public void S18780_the_lists_days_are_the_row_item_and_the_thin_row_item_at_their_own_heights()
+    {
+        // WR-19: the List's rows 60 and the Column list's 30, as every list's of their density; before, the range bar under
+        // the row made them 80 and 40.
+        var list = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.List });
+        Assert.Equal((300.0, 5 * ItemLayout.RowNatural(ItemDensity.Regular)), (list.Natural.Width, list.Natural.Height));
+        Assert.Equal(60.0, ItemLayout.RowNatural(ItemDensity.Regular));
+        var thin = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.ColumnList });
+        Assert.Equal(5 * 30.0, thin.Natural.Height);
+
+        // The range bar is the row base's bar part, under the figures at the day's end, every end one width (WR-21).
+        foreach (var style in new[] { ForecastStyle.List, ForecastStyle.ColumnList })
+        {
+            var shape = ForecastItems.Shape(style, [], precipitation: true);
+            Assert.Equal((true, false, true), (shape.AtValue, shape.Under, shape.Even));
+        }
+
+        // The table, the row list and the grid keep their own.
+        Assert.False(ForecastItems.Shape(ForecastStyle.Table, [], true).Even);
+        Assert.True(ForecastItems.Shape(ForecastStyle.RowList, [], true).Under);
     }
 
     [Fact]

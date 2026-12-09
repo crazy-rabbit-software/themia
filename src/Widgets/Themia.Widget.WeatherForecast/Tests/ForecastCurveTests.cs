@@ -24,6 +24,32 @@ public sealed class ForecastCurveTests
     }
 
     [Fact]
+    public void S18781_a_figure_clears_its_line_over_its_whole_width_on_a_steep_stretch()
+    {
+        // WR-20: three days steeply up: the highs' line under the middle day's figure runs higher at the figure's right edge
+        // than at the day's point. Before, the figure stood over its point alone and the line ran into its digits' feet.
+        var highs = ForecastCurve.Points([10, 14, 20], 10, 20, 56, 20, 120);
+        var run = ForecastCurve.Smooth(highs).Single();
+        IReadOnlyList<CurvePoint>[] lines = [ForecastCurve.Edged(run, ForecastCurve.Sample(run), 3, 168)];
+        var point = highs[1]!.Value;
+        const double width = 24, line = 16;
+
+        var top = ForecastCurve.FigureTop(lines, point.X, width, point, above: true, line);
+        var foot = top + line;
+        var highest = ForecastCurve.Reach(lines, point.X - (width / 2), point.X + (width / 2), highest: true)!.Value;
+        Assert.True(highest < point.Y - 1, "the stretch is steep under the figure");
+        Assert.True(foot <= highest - (FamilyShape.Stroke / 2) + 1e-9, $"foot {foot} over the line's highest {highest}");
+
+        // A low's figure under its line clears the line's lowest point under it the same way.
+        var lowTop = ForecastCurve.FigureTop(lines, point.X, width, point, above: false, line);
+        Assert.True(lowTop >= ForecastCurve.Reach(lines, point.X - (width / 2), point.X + (width / 2), highest: false)!.Value + (FamilyShape.Stroke / 2) - 1e-9);
+
+        // On a flat line the figure stands right over its point, as before.
+        IReadOnlyList<CurvePoint>[] flat = [[new CurvePoint(0, 50), new CurvePoint(100, 50)]];
+        Assert.Equal(50 - (FamilyShape.Stroke / 2) - line, ForecastCurve.FigureTop(flat, 50, width, new CurvePoint(50, 50), above: true, line), 6);
+    }
+
+    [Fact]
     public void S6164_one_temperature_all_week_is_a_flat_line_in_the_middle()
     {
         var points = ForecastCurve.Points([12, 12], 12, 12, 40, 0, 100);
