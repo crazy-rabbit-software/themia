@@ -129,6 +129,7 @@
           "scale": 1,
           "config": {
             "kind": "battery",
+            "base": "Row",
             "hiddenParts": [],
             "partOrder": []
           }
@@ -559,6 +560,7 @@
           "scale": 1,
           "config": {
             "kind": "weatherNow",
+            "base": "Row",
             "style": "standard",
             "locationName": "",
             "useDeviceLocation": false
@@ -618,6 +620,7 @@
           "scale": 1,
           "config": {
             "kind": "stock",
+            "base": "Row",
             "chart": "Area",
             "shows": "stock",
             "style": "number",
@@ -1569,6 +1572,7 @@
           "scale": 1,
           "config": {
             "kind": "meeting",
+            "base": "Row",
             "pick": "Next",
             "chosen": "",
             "showPlace": true,
@@ -1629,7 +1633,8 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "recycleBin"
+            "kind": "recycleBin",
+            "base": "Row"
           }
         },
         {

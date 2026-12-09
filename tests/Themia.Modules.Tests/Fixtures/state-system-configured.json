@@ -73,6 +73,7 @@
           "scale": 1,
           "config": {
             "kind": "battery",
+            "base": "Row",
             "hiddenParts": [],
             "partOrder": []
           }
