@@ -335,8 +335,9 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   rows under them, [S-11545]; **Rows** 1..12; 280 × 230 new). Tests `CalendarKindsTests.S17685_`,
   `CalendarSizingTests.S11545_S17685_`, `S11546_S17685_`, `CalendarMenuTests.S11545_S17685_`.
 - **[S-17686]** **Day** (`calendarDay`): one day, today until paged. Styles **List** (a new one's: the day's events as the
-  agenda's one-line rows, all-day first then by start, "+n" on the last row when more; **Rows** 1..12, a new one 5:
-  300 × 190) and **Timeline** (the all-day band over the hours, [S-11543]). Tests `CalendarKindsTests.S17686_`,
+  agenda's one-line rows, all-day first then by start, "+n" on the last row when more, the first row on the period line's
+  foot (40 under the card's top, a grid line) so a new one's last row ends on the card's foot, and a day of nothing its
+  sentence as that first row, one of the list's items, [S-14260]; **Rows** 1..12, a new one 5: 300 × 190) and **Timeline** (the all-day band over the hours, [S-11543]). Tests `CalendarKindsTests.S17686_`,
   `CalendarSizingTests.S17686_`.
 - **[S-17687]** **Year** (`calendarYear`): its twelve months at their one cell size, the room at the right empty
   ([S-15780], [S-16438]); **Day numbers** its one line. 320 × 280 new. Test `CalendarKindsTests.S17687_`.

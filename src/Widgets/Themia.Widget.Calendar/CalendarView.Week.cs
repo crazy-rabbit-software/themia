@@ -263,7 +263,9 @@ internal sealed partial class CalendarView
         if (items.Count == 0)
         {
             HideAgenda();
-            var none = new StatusBlock { Margin = default, VerticalAlignment = VerticalAlignment.Top };
+            // [S-14260] The state's row is the list's first row: one of its items, on the line's foot.
+            var none = StatusBlock.Line();
+            none.Margin = default;
             none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, (day == Today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text());
             _content.Children.Add(none);
             return;
@@ -274,7 +276,9 @@ internal sealed partial class CalendarView
         var area = _area.IsMeasured
             ? new WidgetArea(width, Math.Max(0, height + lift - FamilySpace.Inset), _area.Cell, XamlRoot?.RasterizationScale ?? 1)
             : new WidgetArea(width, rowsWanted * FamilyShape.Row1);
-        ShowDayRows(day, items, 0, area, rowsWanted, ShowColors);
+        // The rows' list stands the card's inset over its host's top (ListEdge): under the period's line that room is given
+        // back, so the first row starts on the line's foot, on its grid line, and the last ends on the card's foot (WR-1, WR-6).
+        ShowDayRows(day, items, FamilySpace.ContentTop - lift, area, rowsWanted, ShowColors);
     }
 
     /// <summary>[S-2284] A click on a day's head or marks chooses it (the selected day, [S-3620]); its hover lists the day.</summary>
