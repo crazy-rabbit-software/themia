@@ -31,7 +31,9 @@ last row and column of ink (a pixel off the card's own colour), and judges:
   the layout's `setup`). Where it does, the plot is the card's top and foot (WR-1, WR-4: a line chart's line stands
   where its value is, its plot still reaches the edges) and, where it reaches the card's left and right edges, its sides
   too (WR-3: a flat zero line with only a status text over it is a plot edge to edge); a graph kind drawn with no plot is
-  a finding (WR-10).
+  a finding (WR-10). [S-17601] A graph under its items (owner, 2026-12-08: "one design should be the graph behind the
+  widget and one design should be the graph underneath") starts on the foot of the items standing on the card's top
+  edge: its sides and foot are the card's as any plot's.
 - [S-14303] a free field (`fields` in the layout: the note's editor, the scratchpad's pad) holds what its person put in
   it where they put it: it runs from the card's left edge to its right (a field short of either is a finding) and is the
   card's sides; where it reaches the card's foot it is the foot, and where it starts on the card's top the top, so the
@@ -299,7 +301,11 @@ def judge(kind, card, layout, style=''):
         l, t, r, b = plot
         cw, ch = layout['w'], layout['h']
         top_edge = layout.get('setup', 0) + EDGE
-        if l > EDGE or r < cw - EDGE or t > top_edge or b < ch - EDGE:
+        # [S-17601] A graph under its items (owner, 2026-12-08: "one design should be the graph behind the widget and one
+        # design should be the graph underneath"): the items stand on the card's top edge and the plot starts on the foot
+        # of the last of them, running to the card's foot and both edges.
+        under_items = on_top and any(abs(i['y'] + i['h'] - t) <= EDGE for i in items)
+        if l > EDGE or r < cw - EDGE or (t > top_edge and not under_items) or b < ch - EDGE:
             found.append(f'plot not edge to edge {l:.1f}..{r:.1f} x {t:.1f}..{b:.1f} of {cw:.0f}x{ch:.0f}')
         plot_top, plot_foot = t <= top_edge, b >= ch - EDGE
         # [S-6754] A plot from the card's left edge to its right is the card's sides, as it is its top and foot (WR-3).
@@ -552,6 +558,13 @@ def self_test():
                                                    plots=[{'x': 0, 'y': 0, 'w': 330, 'h': 130}]), [], False),
         ('a graph whose plot stops short', card(330, 130, 12.7, 0, 12.7, 254.7,
                                                 plots=[{'x': 0, 'y': 0, 'w': 300, 'h': 130}]), [], True),
+        # [S-17601] A graph under its item: the plot from the item's foot to the card's foot and both edges.
+        ('a graph under its item', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],
+                                        plots=[{'x': 0, 'y': 60, 'w': 300, 'h': 60}]), [], False),
+        ('a graph a gap under its item', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],
+                                              plots=[{'x': 0, 'y': 70, 'w': 300, 'h': 50}]), [], True),
+        ('a graph under its item short of the foot', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],
+                                                          plots=[{'x': 0, 'y': 60, 'w': 300, 'h': 40}]), [], True),
         # [S-14810] A forecast's 14 days as columns from the left edge in a card wider than them: the room past the last.
         ('columns side by side, fewer than the room', card(900, 300, 12, 12, 11.3, 74,
                                                             items=[{'x': 60.0 * n, 'y': 0, 'w': 60, 'h': 300} for n in range(14)]), [], False),
