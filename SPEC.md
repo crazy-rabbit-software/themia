@@ -15457,7 +15457,7 @@ view (current bluetooth))". The device items below became the item base; their r
   default. A list that stored no density takes its kind's; a stored Regular or Compact stays. A kit list asked for two lines
   from Compact steps to Dense (`ItemDensities.WithLines`). WR-19: at one density every list's row has one height and one lead,
   whatever the widget. Tests `ItemBaseTests.S17470_`, `ListDensityKindsTests.S17470_`.
-- **[S-16944]** **Grid**: the items as tiles of one size (the base's tile, 160 × 120, [S-18646]; a kind with its own cell,
+- **[S-16944]** **Grid**: the items as tiles of one size (the base's tile, 110 × 100, [S-18646]; a kind with its own cell,
   the forecast's day, the column's stack in it, [S-17742]), from the card's left and top edges, the
   whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, the last cut by the foot; the
   block gap between them both ways. A new one three across. Tests `ItemBaseTests.S16944_`.
@@ -15536,7 +15536,7 @@ view (current bluetooth))". The device items below became the item base; their r
   same underlying kind have a different size in the preview you just gave me, this should not be"; WR-6): every kind on the
   base's cells (the devices, the network adapters, Bluetooth, the meetings, the contacts, mail, notifications) lays its row
   list's columns 140 × 170 (`ItemLayout.ColumnOne`: the insets and the stack of every part the base has, a bar under the row
-  standing up in the room left so adding none) and its grid's tiles 160 × 120 (`TileLayout`, [S-18646]), whatever parts it draws: a part a kind has none of takes no room in the stack, the room left at the cell's foot
+  standing up in the room left so adding none) and its grid's tiles 110 × 100 (`TileLayout`, [S-18646]), whatever parts it draws: a part a kind has none of takes no room in the stack, the room left at the cell's foot
   (WR-5), but never makes the cell smaller. A kind with its own column or card (`ItemCells`, the forecast's 60 and 96) keeps its
   parts' measures. A grid keeps its whole cells with the room past them at the right, never stretched (owner, 2026-11-23,
   of the item base's Grid: "Fixed, gap at right"). Tests `ItemBaseTests.S17741_`.
@@ -15764,19 +15764,22 @@ item/normal item"". The item base's machinery above draws them; what each base i
   Meeting, Weather summary, the stock and the exchange rate) holds one shared setting, **Item** (`IItemBase`, `itemBase`,
   `ItemMenuLines.Base`, the same line on every kind): Row (the default), Thin row, Column, Tile. Its face is `ItemFace` in that
   base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card one item tall,
-  220..520 wide; the column item's card its one column, 140 × 170, the tile's its one tile, 160 × 120, neither wider nor
+  220..520 wide; the column item's card its one column, 140 × 170, the tile's its one tile, 110 × 100, neither wider nor
   taller); the stock's items (a price,
   its holding, the extended print) stand down in a row base and side by side in the column. A look that draws a face of its
   own keeps it and offers no Item line (`IItemBase.OffersBase`): the Weather summary's Large icon and Minimal, and the
   stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
   `ItemBasesTests.S18645_`, `SharedSettingsTests`.
 - **[S-18646]** **The tile** (owner, 2026-12-09: "the grid types should be designed not just rows inside an item, but actual
-  fluent design. maybe icon on the topleft, etc... also so that it can be reused everywhere"): the Grid's item and a base of
-  its own, a Fluent card read from its top-left, nothing centred (`TileLayout`, pure; its view `ItemView.Tile.cs`). In the
-  inset the head band, 32 tall: the lead's 32 slot (its glyph 24) at the left, the end (the value block's one line, a text or
-  the button) at the right, both centred down the band; 8 under it the title (Body) over the subtitle (Caption, the note after
-  it on its line), from the inset's left, cut at its right; the bar along the foot across the inset, one inset over the
-  tile's edge. 160 × 112, 160 × 120 in whole cells of the default grid, for every kind (WR-19); a part an item has none of
+  fluent design. maybe icon on the topleft, etc... also so that it can be reused everywhere"; WR-34, "for the tiles i like how
+  variant C looks"): the Grid's item and a base of its own, a compact Fluent card read from its top-left, nothing centred
+  (`TileLayout`, pure; its view `ItemView.Tile.cs`). In the inset the head band, 28 tall: the lead's 28 slot (its glyph 20) at
+  the left, the end (the value block's one line, a text or the button) at the right, both centred down the band; 4 under it
+  the title (Body) over the subtitle (Caption, the note after it on its line), from the inset's left, cut at its right; 4
+  under them the bar along the foot across the inset, one inset over the tile's edge. An item without a subtitle gives its
+  title two lines (the subtitle's line and the gap over the bar hold the second, `TileLayout.TitleLines`); a reading whose
+  number and unit the band right of the lead cannot hold drops its unit, the number never cut (`TileLayout.EndRoom`).
+  110 × 100, whole cells of the default grid, for every kind (WR-19); a part an item has none of
   leaves its place empty and moves nothing (WR-11); a grid's cells keep that size, whole columns with the room past them at
   the right (WR-4). Tests `ItemBasesTests.S18646_`.
 

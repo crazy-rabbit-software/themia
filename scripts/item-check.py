@@ -283,9 +283,9 @@ def self_test():
          dict(card([col(x) for x in (0.0, 60.0, 120.0, 180.0, 240.0)] + [col(300.0, w=10.0, fw=60.0, cut=True)]), w=310.0), True),
         ('columns of 60 from the left edge, fewer than the width', card([col(x) for x in (0.0, 60.0, 120.0)]), True),
         ('a column in the middle cut', card([col(0.0), col(60.0, w=30.0, fw=60.0, cut=True), col(90.0)]), False),
-        # [S-18646] A narrow card's grid: tiles of 160 one column wide, the room at the right the list's.
-        ('tiles of 160 down a 300 card, room at the right',
-         card([row(0, h=50, o=50, w=160, cell=True), row(50, h=50, o=50, w=160, cell=True)]), True),
+        # [S-18646] A narrow card's grid: tiles of 110 one column wide, the room at the right the list's.
+        ('tiles of 110 down a 300 card, room at the right',
+         card([row(0, h=50, o=50, w=110, cell=True), row(50, h=50, o=50, w=110, cell=True)]), True),
         ('rows of 160 down a 300 card (not cells)', card([row(0, w=160), row(30, w=160)]), False),
     ]
     failed = 0

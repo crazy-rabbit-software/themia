@@ -43,7 +43,7 @@ public sealed class ItemBasesTests
         Assert.All(Kinds, shape => Assert.Equal(60, ItemBases.Size(ItemBase.Row, shape, Grid).Height));
         Assert.All(Kinds, shape => Assert.Equal(40, ItemBases.Size(ItemBase.Thin, shape, Grid).Height));
         Assert.All(Kinds, shape => Assert.Equal((140.0, 170.0), ItemBases.Size(ItemBase.Column, shape, Grid)));
-        Assert.All(Kinds, shape => Assert.Equal((160.0, 120.0), ItemBases.Size(ItemBase.Tile, shape, Grid)));
+        Assert.All(Kinds, shape => Assert.Equal((110.0, 100.0), ItemBases.Size(ItemBase.Tile, shape, Grid)));
 
         // The base's size is the size its arrangement lays every item at.
         foreach (var itemBase in new[] { ItemBase.Thin, ItemBase.Column, ItemBase.Tile })
@@ -59,7 +59,8 @@ public sealed class ItemBasesTests
     public void S18646_the_tile_lays_its_parts_from_its_top_left_and_its_bar_along_the_foot()
     {
         var (w, h) = TileLayout.Size(Grid);
-        Assert.Equal((160.0, 120.0), (w, h));
+        Assert.Equal((110.0, 100.0), (w, h));
+        Assert.Equal(100, TileLayout.Natural);
         Assert.Equal(0, w % Grid.Pitch);
         Assert.Equal(0, h % Grid.Pitch);
 
@@ -83,6 +84,24 @@ public sealed class ItemBasesTests
 
         // Squeezed under its natural, the bar keeps its place under the texts.
         Assert.True(TileLayout.Slots(w, 40).Bar.Y > slots.Subtitle.Bottom);
+    }
+
+    [Fact]
+    public void S18646_a_tile_name_takes_the_subtitle_line_where_there_is_none_and_the_value_its_room()
+    {
+        var slots = TileLayout.Slots(110, 100);
+
+        // Without a subtitle the title has two lines: its own, the subtitle's and the gap over the bar hold them, the bar untouched.
+        Assert.Equal(1, TileLayout.TitleLines(subtitle: true));
+        Assert.Equal(2, TileLayout.TitleLines(subtitle: false));
+        Assert.Equal(slots.Title.Y, slots.Texts.Y);
+        Assert.True(slots.Texts.Height >= 2 * Themia.Sdk.Kit.FamilyType.Body.LineHeight);
+        Assert.True(slots.Texts.Bottom <= slots.Bar.Y);
+
+        // The end's room in the band: right of the lead's slot and its gap, or the whole band without a lead.
+        Assert.Equal(110 - 24 - 28 - 8, TileLayout.EndRoom(110, lead: true));
+        Assert.Equal(110 - 24, TileLayout.EndRoom(110, lead: false));
+        Assert.Equal(0, TileLayout.EndRoom(10, lead: true));
     }
 
     [Fact]

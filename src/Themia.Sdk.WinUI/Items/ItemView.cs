@@ -428,6 +428,10 @@ public sealed partial class ItemView : Grid
         _subtitle.Foreground = Family.Brush(item.SubtitleRole);
         _note.Text = note;
         _note.Visibility = Shown(!rowFace && (note.Length > 0 || (_vertical && draw.Shape.Note)));
+        if (_tile)
+        {
+            TileTitle();
+        }
 
         ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null);
 
@@ -511,9 +515,12 @@ public sealed partial class ItemView : Grid
                 _figure.Visibility = Visibility.Visible;
                 _figure.Inlines.Clear();
                 _figure.Inlines.Add(new Run { Text = end.Value });
+                _unit = null;
                 if (end.Unit.Trim() is { Length: > 0 } unit)
                 {
-                    _figure.Inlines.Add(new Run { Text = " " + unit, FontWeight = Microsoft.UI.Text.FontWeights.Normal, Foreground = Family.Brush(ColourRole.TextSecondary) });
+                    _unitText = " " + unit;
+                    _unit = new Run { Text = _unitText, FontWeight = Microsoft.UI.Text.FontWeights.Normal, Foreground = Family.Brush(ColourRole.TextSecondary) };
+                    _figure.Inlines.Add(_unit);
                 }
 
                 return;
