@@ -15509,7 +15509,8 @@ view (current bluetooth))". The device items below became the item base; their r
   peak, else the mean, [S-1121]), a gap left out, under two values the plot at its baseline (WR-10). Where it stands is
   `ItemGraphAt`: **Behind** the items, each item's history its own row's box edge to edge (the last to the card's foot),
   drawn at `ItemGraphs.BehindStrength` (0.3 of the chart's own line and wash) so every word and number in front reads in
-  both themes; **Under** the item rows, one plot from their foot to the card's foot and both edges (owner, 2026-11-19:
+  both themes (owner, 2026-12-09, asked "Graph behind: may the line run under the item's text?": "Yes, keep it"; not read
+  against WR-20); **Under** the item rows, one plot from their foot to the card's foot and both edges (owner, 2026-11-19:
   "Plot edge to edge"). The face is `ItemGraphFace` (the one `ItemList` and an `ItemGraphView` per graph); nothing of the
   items moves, grows or goes for the graph (WR-18). Tests `ItemGraphTests.S17601_`.
 - **[S-17602]** **A graph's sizes**: behind, the items' own sizing (`ItemGraphs.Sizing`); under, the item rows and a plot of
