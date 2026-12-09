@@ -67,6 +67,16 @@ public static class BluetoothItems
         return new Item(string.Empty, string.Empty, new ItemLead(Glyphs.Bluetooth, problem ? ColourRole.Caution : ColourRole.TextSecondary), why, Tooltip: why);
     }
 
+    /// <summary>
+    /// [S-16660] [S-16959] [S-244] WR-10: the list with no device to show is in a state: the Bluetooth glyph and which empty
+    /// list it is (a problem where the radio could not be read or access is refused), its line over the list's placeholders.
+    /// </summary>
+    public static ItemListState State(BluetoothStatus status, Locale locale)
+    {
+        var problem = status is BluetoothStatus.Failed or BluetoothStatus.PermissionDenied;
+        return new ItemListState(problem ? StatusKind.Problem : StatusKind.Empty, Glyphs.Bluetooth, BluetoothRules.StatusMessage(status, locale));
+    }
+
     /// <summary>[S-1259] A device's menu: Refresh, the radios read again now (read-only: nothing connects or unpairs).</summary>
     public static IReadOnlyList<Themia.App.Widgets.ItemMenuEntry> Menu(Action refresh)
         => [new Themia.App.Widgets.ItemMenuEntry(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh)];

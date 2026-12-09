@@ -97,8 +97,8 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   item (`BluetoothItems`): the kind's glyph (primary connected, secondary paired), the name, the battery the reading with
   its bar (Critical at or below 20 %; a device that reports none has neither, [S-16670]; none read with both left out, [S-16672]), the kind,
   connection and signal its line. Its rows are device items (three by default; [S-1254]'s rows, the Lines choice and the
-  Device icon and Battery switches went with them: the parts are the section's, [S-16672]). Every empty list keeps the face, one item: "--" and which
-  empty list it is ([S-244], WR-10). Read-only: its menu is Refresh. Tests `BluetoothLadderTests.S16660_`.
+  Device icon and Battery switches went with them: the parts are the section's, [S-16672]). Every empty list keeps the face: which
+  empty list it is as its first item, the devices as "--" placeholders under it to the card's foot ([S-244], WR-10, root [S-16959]). Read-only: its menu is Refresh. Tests `BluetoothLadderTests.S16660_`.
 - **[S-16661]** Its page after what an item shows: the device list's lines ([S-16636]): Shown and order (one checklist, [S-16671]), Each item
   shows (its connection word and signal with the parts, [S-16672]), Gap between items in blocks ([S-16673]), Rows; the paired devices it lists are the host's last pass (`BluetoothList`, installed at start).
 - **[S-16662]** **Bluetooth device** (`bluetoothDevice`; owner, 2026-11-23: "there should be individual widgets for the

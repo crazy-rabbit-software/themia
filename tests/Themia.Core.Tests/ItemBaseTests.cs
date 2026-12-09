@@ -510,6 +510,45 @@ public sealed class ItemBaseTests
         Assert.Equal(ItemDensity.Compact, ItemDensities.WithLines(ItemDensity.Dense, 1));
     }
 
+    [Fact]
+    public void S16959_a_list_in_a_state_reaches_the_cards_foot_with_placeholders_under_its_line_the_last_cut()
+    {
+        var shape = ItemShape.Device;
+        var pitch = ItemLayout.Size(ItemStyle.List, shape, ItemCells.Base, Grid).Height;
+        int Reach(double height) => ItemStateRows.Reach(ItemStyle.List, 300, height, 0, shape, ItemCells.Base, Grid);
+
+        // As many items as the card reaches, the last cut by its foot; one at its least.
+        Assert.Equal(1, Reach(pitch));
+        Assert.Equal(3, Reach(3 * pitch));
+        Assert.Equal(4, Reach((3 * pitch) + 1));
+
+        var state = new ItemListState(StatusKind.Empty, "", "Bluetooth is turned off");
+        var rows = ItemStateRows.Rows(state, 4);
+        Assert.True(ItemStateRows.Lined(4));
+        Assert.Equal(4, rows.Count);
+
+        // The first is the line's place; under it the list's own items: the kind's glyph, "--" for the name and the value, no bar.
+        Assert.Equal("Bluetooth is turned off", rows[0].Subtitle);
+        Assert.All(rows.Skip(1), r =>
+        {
+            Assert.Equal(("--", "--", ""), (r.Title, r.End!.Value, r.Lead!.Glyph));
+            Assert.Null(r.Bar);
+            Assert.Equal(string.Empty, r.Subtitle);
+            Assert.Equal(string.Empty, r.Id);
+        });
+    }
+
+    [Fact]
+    public void S16959_a_card_of_one_item_keeps_the_placeholder_and_says_why_on_its_line()
+    {
+        var problem = new ItemListState(StatusKind.Problem, "", "Couldn't read the batteries");
+        Assert.False(ItemStateRows.Lined(1));
+
+        var only = Assert.Single(ItemStateRows.Rows(problem, 1));
+        Assert.Equal(("--", "Couldn't read the batteries", ColourRole.Caution), (only.Title, only.Subtitle, only.Lead!.Role));
+        Assert.Null(only.Bar);
+    }
+
     private sealed class Parts : IItemParts
     {
         public List<ItemPart> HiddenParts { get; set; } = [];
