@@ -25,6 +25,7 @@
           "scale": 1,
           "config": {
             "kind": "weatherNow",
+            "base": "Row",
             "style": "largeIcon",
             "latitude": 47.3667,
             "longitude": 8.55,
@@ -140,6 +141,7 @@
           "scale": 1,
           "config": {
             "kind": "stock",
+            "base": "Row",
             "chart": "Area",
             "shows": "exchangeRate",
             "style": "number",
@@ -173,6 +175,7 @@
           "scale": 1,
           "config": {
             "kind": "stock",
+            "base": "Row",
             "chart": "Area",
             "shows": "stock",
             "style": "number",

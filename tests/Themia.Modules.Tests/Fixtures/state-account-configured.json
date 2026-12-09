@@ -321,6 +321,7 @@
           "scale": 1,
           "config": {
             "kind": "meeting",
+            "base": "Row",
             "pick": "Next",
             "chosen": "",
             "showPlace": true,
@@ -362,6 +363,7 @@
           "scale": 1,
           "config": {
             "kind": "meeting",
+            "base": "Row",
             "pick": "Next",
             "chosen": "",
             "showPlace": true,
