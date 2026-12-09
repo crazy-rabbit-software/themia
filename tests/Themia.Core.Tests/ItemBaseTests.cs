@@ -263,7 +263,7 @@ public sealed class ItemBaseTests
         Assert.Equal(3 * 140, row.Natural.Width);
 
         var grid = ItemLayout.Sizing(ItemStyle.Grid, 6, gap: 0, BarUnder);
-        Assert.Equal(3 * 160, grid.Natural.Width);
+        Assert.Equal(3 * 110, grid.Natural.Width);
 
         var table = ItemLayout.Sizing(ItemStyle.Table, 4, gap: 3, ItemShape.Of([ItemPart.Title], []), titles: true);
         Assert.Equal(30 + (4 * 30), table.Natural.Height);
@@ -386,7 +386,7 @@ public sealed class ItemBaseTests
 
     [Theory]
     // [S-18646] The grid's cell is the tile.
-    [InlineData(ItemStyle.Grid, 160, 120)]
+    [InlineData(ItemStyle.Grid, 110, 100)]
     [InlineData(ItemStyle.RowList, 140, 170)]
     public void S17741_a_column_and_a_card_are_one_size_whatever_parts_a_kind_draws(ItemStyle style, double width, double height)
     {

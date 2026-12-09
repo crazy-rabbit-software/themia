@@ -24,7 +24,7 @@ public enum ItemBase
     /// <summary>[S-18643] The column item: the same parts stacked in a column, centred across it; 140 × 170.</summary>
     Column = 2,
 
-    /// <summary>[S-18646] The tile: the grid's cell as a Fluent card, the lead top left, the end top right, the texts under, the bar along the foot; 160 × 120.</summary>
+    /// <summary>[S-18646] The tile: the grid's cell as a Fluent card, the lead top left, the end top right, the texts under, the bar along the foot; 110 × 100.</summary>
     Tile = 3,
 }
 
@@ -82,7 +82,7 @@ public static class ItemBases
 
     /// <summary>
     /// [S-18641]..[S-18643] [S-18646] A base's natural box for <paramref name="shape"/>'s parts, in DIPs: a row's width is its card's (300 a
-    /// new one), its height the row's (60, 40); the column item is the base's one column (140 × 170, WR-19), the tile 160 × 112.
+    /// new one), its height the row's (60, 40); the column item is the base's one column (140 × 170, WR-19), the tile 110 × 100.
     /// </summary>
     public static (double Width, double Height) Natural(ItemBase itemBase, ItemShape shape) => itemBase switch
     {
