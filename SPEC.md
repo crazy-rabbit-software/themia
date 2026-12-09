@@ -8440,6 +8440,13 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its least is
   that face where its smallest text reaches the floor (`GaugeLayout.Least`: its glyph at 12; a Caption line at 9), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 100 × 60, 190 × 110, 380 × 210 (relaxed
   past it). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S6311_`.
+- **[S-17862]** **No shared meter view** (owner, 2026-12-09: "the metric view should be removed as it does not fit into
+  our concept. (the features of it should be moved into the individual widgets)"): `MeterView` and `MeterPart` are gone.
+  Each meter widget (CPU, memory, GPU, the disks, the networks, ping) has its own view in its project that fills the bases
+  its style draws (the item base's item, its graph behind or under it, the gauge base) from its reading (`MeterSource`, the
+  kind's non-visual rules); the shared plumbing is non-visual (`MeterFeed`: the hub series watched, absent and waiting,
+  the stand-in history, the view links, the hover light, the gauge's and the items' fills) and lays nothing out. What each
+  draws is unchanged.
 - **[S-17860]** **The gauge base** (owner, 2026-12-09: "gauge style should be its own base"; "either they are their own
   base or they get removed", WR-29): one item's layout with optional parts, in the SDK (`Themia.Sdk.Bases.Gauge`, its
   view `GaugeView` in `Themia.Sdk.WinUI.Bases.Gauge`): the Chart block's half ring ([S-6302]) with its arc at a share of

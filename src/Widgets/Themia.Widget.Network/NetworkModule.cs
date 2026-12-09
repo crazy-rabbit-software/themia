@@ -22,7 +22,7 @@ namespace Themia.Widget.Network;
 /// <summary>
 /// [S-1193] [S-1194] The network readings, whole widgets under System (owner, 2026-12-08: "there should be separate widgets as
 /// well for upload, download, read and write, and the combined ones"): Network (download and upload together), Download and
-/// Upload, each one item on the shared <see cref="MeterView"/>, the same styles, graph type and Adapter. SPEC.md beside this file.
+/// Upload, each one item on its own <see cref="NetworkView"/>, the same styles, graph type and Adapter. SPEC.md beside this file.
 /// </summary>
 public abstract class NetworkReadingModule : IWidgetModule
 {
@@ -58,7 +58,7 @@ public abstract class NetworkReadingModule : IWidgetModule
         MeterMenuLines.Graph(menu, (NetworkReadingConfig)config);
     }
 
-    public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, Part());
+    public FrameworkElement CreateView(IWidgetHost host) => new NetworkView(host, Part());
 
     /// <summary>The kind's half of the meter.</summary>
     private protected abstract NetworkPart Part();

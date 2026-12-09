@@ -11,7 +11,7 @@ using Themia.Widget.Cpu;
 namespace Themia.App.Widgets.Meters;
 
 /// <summary>[S-1140] Processor load across all cores, the reading alone: the number at 28, or in a gauge ([S-6311]).</summary>
-internal sealed class CpuMeter : MeterPart
+internal sealed class CpuMeter : MeterSource
 {
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
     public override LinkTopic<InstantLink>? Instant => LinkTopics.HoveredInstant;
@@ -56,7 +56,7 @@ internal sealed class CpuMeter : MeterPart
         return string.Join(" · ", parts.Where(p => p is not null));
     }
 
-    public override void Watch(ISystemFeeds hub, IMeterHost host)
+    public override void Watch(ISystemFeeds hub, IMeterFeed host)
     {
         ArgumentNullException.ThrowIfNull(hub);
         _figures?.Dispose();

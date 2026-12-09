@@ -13,8 +13,7 @@ scope), and the drives come from the host's walk ([S-4655]).
 
 Owning files: everything in this folder: `DiskModule.cs` (the three descriptors, view factories, menu lines,
 JSON context), `DiskConfig.cs` (the three configs on one base, `DiskRateConfig`, with their styles, their drive and scope,
-and what they ask the hub, `IReadsSystem`), `DiskSideMeter.cs` (the reads' and the writes' part on `DiskPart`), `DiskMeter.cs` (its half of the shared `MeterView` on the SDK's `DiskPart`, which the
-disk history shares: the rate, the header's title from the host's drives, Open in
+and what they ask the hub, `IReadsSystem`), `DiskSideMeter.cs` (the reads' and the writes' part on `DiskPart`), `DiskMeter.cs` (its reading on `DiskPart`, the SDK's `MeterSource`, which the three share: the rate, the header's title from the host's drives, Open in
 Explorer through the host's launcher), `DiskMenu.cs` (its properties menu: the drive, the SDK's
 `DiskMenuLines`),
 `Localization/Locales/` (its own `DiskStr`, 30 languages, its style names included). Tests: its
@@ -38,14 +37,14 @@ I/O meters' are `IoStylesHostTests`.
   them. there should be separate widgets as well for upload, download, read and write, and the combined ones that are
   read/write and up/download."): `disk` stays the combined one (one item, "Disk", "R … · W …", the total), and
   **Disk read** (`diskRead`) and **Disk write** (`diskWrite`) are whole widgets beside it on the add page (System), each a
-  `MeterView` over `DiskSideMeter`: one item, the disk glyph, "Read" or "Write" over the drive it is about as Explorer
+  `DiskView` over `DiskSideMeter`: one item, the disk glyph, "Read" or "Write" over the drive it is about as Explorer
   names it ("System (C:)", "All drives"; before a rate why there is none, [S-15167]), its own rate at the end ("--" before
   one), no bar. Their styles are the
   readings' three, **Value**, **Graph behind** and **Graph below** (`DiskRateStyle`; no Bars: one rate is one item), with
   the graph's type ([S-17720]), sized as Memory's; their settings the drive (Disk's line, the shared `diskScope`); their
   links, their drive's and a moment's, and their click (Task Manager) Disk's.
 - **[S-15166]** The reads' and the writes' graph and a moment pointed at are their own rate out of the series' points
-  (`MeterPart.GraphValue`, `ValueAt`, [S-17721]): the reads the total less the writes (never under 0), the writes the
+  (`MeterSource.GraphValue`, `ValueAt`, [S-17721]): the reads the total less the writes (never under 0), the writes the
   second value; a point without its second is a gap. Tests `DiskSideTests`.
 - **[S-15164]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the disk has no bars; before a rate its item says why ([S-15167]).)*
 - **[S-15167]** Before a rate the item (Disk, Disk read, Disk write) keeps its title over a line saying why there is none

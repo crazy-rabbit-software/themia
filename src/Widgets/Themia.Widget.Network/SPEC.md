@@ -8,7 +8,8 @@ throughput's rules, the SDK's `NetworkRules` ([S-1190] per adapter, [S-1192] the
 
 Owning files: everything in this folder: `NetworkModule.cs` (the three descriptors over one module base, sizing, view factory,
 JSON context), `NetworkConfig.cs` (the configs over one base, what they ask the hub, `IReadsSystem`), `NetworkMeter.cs` (their
-halves of the shared `MeterView`: the total's and one parameterised part for download and upload), `Localization/Locales/` (its own
+readings on the SDK's `MeterSource`: the total's and one parameterised part for download and upload), `NetworkView.cs`
+(their own view on the item base, [S-17862]), `Localization/Locales/` (its own
 `NetworkStr`). Tests: `Tests/NetworkTests.cs`, `Tests/NetworkOpenTests.cs`.
 
 The owner, 2026-12-08: "i like how base 1 looks, i like how base 2 looks, but for both the up and download should be combined
@@ -18,7 +19,7 @@ for upload, download, read and write, and the combined ones that are read/write 
 - **[S-1191]** *(Removed 2026-12-08 by [S-1193]: download over upload as two items of one list; the network is one item now, and
   download and upload are widgets of their own, [S-1194].)*
 - **[S-1193]** **Network is one item**, as the disk's reads and writes are (`NetworkMeter`, the device item, [S-17190]): led by the
-  kind's glyph, its name "Network" (`MeterPart.ReadingName`) over download and upload apart, "↓ 4.2 MB/s · ↑ 310 KB/s"
+  kind's glyph, its name "Network" (`MeterSource.ReadingName`) over download and upload apart, "↓ 4.2 MB/s · ↑ 310 KB/s"
   (`styles.network.downUp`; an upload not read "--"), download and upload together at its end (`Formatting.Rate` of the sum, its
   number over its unit, [S-17600]; an upload not read is the download alone), no bar (a rate is no share). No reading: "--" and
   why in the detail's place (WR-10). One item tall (60, `MeterSizing.Item`, one item), a new one 300: Memory's card in every
@@ -31,7 +32,7 @@ for upload, download, read and write, and the combined ones that are read/write 
   graph's type ([S-17720]) and the Adapter ([S-14960]); one config base (`NetworkReadingConfig`), Memory's card in every style.
   They took the ids of the single metrics Download speed and Upload speed, removed from Network facts the same day (no
   migration: their trend and span are not theirs). Tests `NetworkTests.S1194_`.
-- **[S-1195]** **Each graph draws its reading** ([S-17721], `MeterPart.GraphValue` over the throughput's series, download its
+- **[S-1195]** **Each graph draws its reading** ([S-17721], `MeterSource.GraphValue` over the throughput's series, download its
   first value, upload its second): Network the two together (an upload not read is the download alone), Download the first,
   Upload the second (not read: a gap); a moment pointed at reads the same (`ValueAt`, [S-11912]). One scale for the three, the
   rate's against the span's peak ([S-1124]). Tests `NetworkTests.S1195_`.

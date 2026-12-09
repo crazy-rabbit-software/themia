@@ -48,7 +48,7 @@ public sealed class GpuModule : IWidgetModule
         MeterMenuLines.Graph(menu, (GpuConfig)config);
     }
 
-    public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new GpuMeter());
+    public FrameworkElement CreateView(IWidgetHost host) => new GpuView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

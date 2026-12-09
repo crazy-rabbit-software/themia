@@ -10,8 +10,8 @@ the probe's rules are the SDK's with their root tags ([S-109] the host checked a
 
 Owning files: everything in this folder: `PingModule.cs` (descriptor, view factory, menu lines,
 JSON context), `PingConfig.cs` (with its styles, its host and what it asks the hub, `IReadsSystem`),
-`PingMeter.cs` (its half of the shared `MeterView` on the SDK's `PingPart`, which the ping history
-shares: the header's problem glyph, the host as the header's label ([S-2260]), the Refresh command),
+`PingMeter.cs` (its reading on `PingPart`, the SDK's `MeterSource`: the host as its detail ([S-2260]), the Refresh
+command), `PingView.cs` (its own view on the item base and its problem glyph, [S-17862]),
 `PingMenu.cs` (its properties menu: the host), `Localization/Locales/` (its own `PingStr`, 30 languages, its style names included). Tests:
 its config under the root's rules is the module host's `PingHostTests`; its styles beside the other
 I/O meters' are `IoStylesHostTests`.

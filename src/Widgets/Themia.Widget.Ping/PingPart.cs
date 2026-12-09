@@ -1,5 +1,3 @@
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Localization;
@@ -8,7 +6,6 @@ using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets.Meters;
 
@@ -23,14 +20,8 @@ namespace Themia.App.Widgets.Meters;
 /// user has since changed belongs to the old host's prober, never this chart.
 /// </para>
 /// </summary>
-public abstract class PingPart : MeterPart
+internal abstract class PingPart : MeterSource
 {
-    // [S-1170] [S-12481] The problem glyph over the content's top end: the caution warning while the host
-    // does not answer, nothing while it does or while the first probe is out (no success green, [S-6706]).
-    private readonly FontIcon _problem = ToolLine.Problem(string.Empty);
-
-    protected PingPart() => _problem.Visibility = Visibility.Collapsed;
-
     /// <summary>[S-2021] A click on the card opens Windows' network status page.</summary>
     public override CardOpen? Opens(WidgetConfig config) => CardOpen.Settings("network-status");
 
@@ -51,18 +42,8 @@ public abstract class PingPart : MeterPart
 
     public override MeterPressure PressureOf(MeterReading reading) => PingStats.Pressure(StatusOf(reading));
 
-    public override FrameworkElement? Mark => _problem;
-
-    /// <summary>[S-1170] The problem glyph while the host does not answer, its status on hover; nothing otherwise.</summary>
-    public override void Observe(MeterReading reading, IMeterHost host)
-    {
-        var status = StatusOf(reading);
-        _problem.Visibility = status == PingStatus.Offline ? Visibility.Visible : Visibility.Collapsed;
-        ToolTipService.SetToolTip(_problem, status == PingStatus.Offline ? PingStats.StatusText(status) : null);
-    }
-
     /// <summary>[S-1174] Refresh: probe now — unless one is already out, which is the answer coming.</summary>
-    public override IReadOnlyList<WidgetAction> ContextActions(IMeterHost host)
+    public override IReadOnlyList<WidgetAction> ContextActions(IMeterFeed host)
     {
         ArgumentNullException.ThrowIfNull(host);
         return [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), host.SampleNow)];
@@ -72,7 +53,7 @@ public abstract class PingPart : MeterPart
     /// [S-1170] Online when the last probe was answered; Offline when it was not (an unanswered probe
     /// still carries its baseline fraction, [S-1172]); Checking before the first one is back.
     /// </summary>
-    private static PingStatus StatusOf(MeterReading reading)
+    internal static PingStatus StatusOf(MeterReading reading)
         => reading.Available ? PingStatus.Online
             : reading.Fraction is not null ? PingStatus.Offline
             : PingStatus.Checking;
