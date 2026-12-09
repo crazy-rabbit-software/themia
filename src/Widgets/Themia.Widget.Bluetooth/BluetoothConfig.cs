@@ -136,6 +136,12 @@ public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts
     /// <summary>[S-16662] The device's endpoint id; empty for the first connected one (else the first paired).</summary>
     public string Device { get; set; } = string.Empty;
 
+    /// <summary>
+    /// [S-16663] The chosen device's name as it was when chosen: its item's title while the radio cannot name it (paired no
+    /// more, the radio off; WR-10: the item keeps its name). Empty with no device chosen.
+    /// </summary>
+    public string DeviceName { get; set; } = string.Empty;
+
     /// <summary>[S-16672] The parts its face leaves out (its percentage and bar both: no battery is read).</summary>
     public List<ItemPart> HiddenParts { get; set; } = [];
 
@@ -155,6 +161,7 @@ public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts
     public override WidgetConfig Clone() => new BluetoothDeviceConfig
     {
         Device = Device,
+        DeviceName = DeviceName,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
         ShowConnection = ShowConnection,

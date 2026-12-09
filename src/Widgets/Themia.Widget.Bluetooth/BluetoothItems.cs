@@ -77,6 +77,18 @@ public static class BluetoothItems
         return new ItemListState(problem ? StatusKind.Problem : StatusKind.Empty, Glyphs.Bluetooth, BluetoothRules.StatusMessage(status, locale));
     }
 
+    /// <summary>
+    /// [S-16663] The Bluetooth device widget with no device to show (WR-10, WR-11: "the item keeps its icon, its name and its
+    /// details saying why"): the empty item of <paramref name="status"/>, titled with the chosen device's name as it was
+    /// chosen (<paramref name="deviceName"/>; the widget's own name with none), <paramref name="why"/> its line; no battery is
+    /// drawn, as for a device that reports none.
+    /// </summary>
+    public static Item Unread(BluetoothStatus status, string deviceName, string why, Locale locale)
+    {
+        var title = string.IsNullOrEmpty(deviceName) ? BluetoothStr.Bluetooth_Device_Label.Text(locale) : deviceName;
+        return Empty(status, locale) with { Title = title, Subtitle = why, Tooltip = $"{title} · {why}" };
+    }
+
     /// <summary>[S-1259] A device's menu: Refresh, the radios read again now (read-only: nothing connects or unpairs).</summary>
     public static IReadOnlyList<Themia.App.Widgets.ItemMenuEntry> Menu(Action refresh)
         => [new Themia.App.Widgets.ItemMenuEntry(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh)];

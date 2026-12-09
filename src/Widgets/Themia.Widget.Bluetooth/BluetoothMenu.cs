@@ -57,9 +57,11 @@ internal static class BluetoothMenu
 
         var locale = Strings.Current;
         var options = new List<(string Value, string Text)> { (string.Empty, BluetoothStr.Bluetooth_Device_First.Text()) };
+        var paired = new List<(string Value, string Text)>();
         if (BluetoothList.Now() is { Status: BluetoothStatus.Ok } pass)
         {
-            options.AddRange(BluetoothRules.Arrange(pass.Devices, connectedOnly: false, locale).Select(d => (d.Id, d.Name)));
+            paired.AddRange(BluetoothRules.Arrange(pass.Devices, connectedOnly: false, locale).Select(d => (d.Id, d.Name)));
+            options.AddRange(paired);
         }
 
         if (!options.Any(o => string.Equals(o.Value, config.Device, StringComparison.OrdinalIgnoreCase)))
@@ -69,7 +71,31 @@ internal static class BluetoothMenu
 
         var held = options.First(o => string.Equals(o.Value, config.Device, StringComparison.OrdinalIgnoreCase)).Value;
         var lines = menu.Lines;
-        lines.Add(menu.Choice(Glyphs.Bluetooth, BluetoothStr.Bluetooth_Device_Which.Text(), options, held, value => config.Device = value));
+        lines.Add(menu.Choice(Glyphs.Bluetooth, BluetoothStr.Bluetooth_Device_Which.Text(), options, held, value => Choose(config, value, paired)));
         lines.Add(ItemMenuLines.Parts(menu, config, DeviceItems.Parts, Own(menu, true, config.ShowConnection, on => config.ShowConnection = on, config.ShowSignal, on => config.ShowSignal = on), ItemMenuLines.DevicePartName));
+    }
+
+    /// <summary>
+    /// [S-16663] Choose <paramref name="device"/>: its id, and its name from the radio's pass (<paramref name="paired"/>) so the
+    /// item keeps it while the radio cannot name it; the first connected, or a device paired no more, keeps what was there.
+    /// </summary>
+    public static void Choose(BluetoothDeviceConfig config, string device, IReadOnlyList<(string Value, string Text)> paired)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(paired);
+        var changed = !string.Equals(config.Device, device, StringComparison.OrdinalIgnoreCase);
+        config.Device = device;
+        if (device.Length == 0)
+        {
+            config.DeviceName = string.Empty;
+        }
+        else if (paired.FirstOrDefault(p => string.Equals(p.Value, device, StringComparison.OrdinalIgnoreCase)) is { Value: not null } found)
+        {
+            config.DeviceName = found.Text;
+        }
+        else if (changed)
+        {
+            config.DeviceName = string.Empty;
+        }
     }
 }

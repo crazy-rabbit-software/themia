@@ -55,6 +55,36 @@ public class BluetoothLadderTests
         Assert.Equal(BluetoothRules.StatusMessage(BluetoothStatus.RadioOff, Locale.En), off.Subtitle);
     }
 
+    /// <summary>
+    /// [S-16663] The device widget with no device to show drew its glyph and one centred line ("Not connected", "Bluetooth is
+    /// turned off"), its name gone (WR-10, WR-11): it keeps its two lines, the chosen device's name over why, no battery drawn.
+    /// </summary>
+    [Fact]
+    public void S16663_a_device_widget_without_its_device_keeps_the_devices_name_over_why()
+    {
+        var why = BluetoothRules.StatusMessage(BluetoothStatus.RadioOff, Locale.En);
+        var off = BluetoothItems.Unread(BluetoothStatus.RadioOff, "Keychron K3", why, Locale.En);
+        Assert.Equal(("Keychron K3", why), (off.Title, off.Subtitle));
+        Assert.Null(off.End);
+        Assert.Null(off.Bar);
+        Assert.NotNull(off.Lead);
+
+        // No device chosen: the widget's own name stands as the title, never none.
+        var none = BluetoothItems.Unread(BluetoothStatus.RadioOff, string.Empty, why, Locale.En);
+        Assert.Equal(new BluetoothDeviceModule().Descriptor.Label.Text(Locale.En), none.Title);
+
+        // Choosing a device keeps its name; the first connected keeps none; a device paired no more keeps the one it had.
+        var config = new BluetoothDeviceConfig();
+        IReadOnlyList<(string, string)> paired = [("fixture:keyboard", "Keychron K3")];
+        Themia.App.Shell.Config.BluetoothMenu.Choose(config, "fixture:keyboard", paired);
+        Assert.Equal(("fixture:keyboard", "Keychron K3"), (config.Device, config.DeviceName));
+        Themia.App.Shell.Config.BluetoothMenu.Choose(config, "fixture:keyboard", []);
+        Assert.Equal("Keychron K3", config.DeviceName);
+        Assert.Equal("Keychron K3", ((BluetoothDeviceConfig)config.Clone()).DeviceName);
+        Themia.App.Shell.Config.BluetoothMenu.Choose(config, string.Empty, paired);
+        Assert.Equal(string.Empty, config.DeviceName);
+    }
+
     [Theory]
     [InlineData(-45, "-45 dBm", 4)]
     [InlineData(-60, "-60 dBm", 4)]

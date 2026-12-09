@@ -107,6 +107,12 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   one first); one paired no more keeps the face, "Not connected"; no radio, off or no access is the face with why. Its
   page: the device (the first connected, or one by name), Battery, Connection, Signal strength. A click opens Bluetooth &
   devices; Refresh on its card menu. The same family as the list (one module project, its kinds' data and rules shared).
+- **[S-16663]** **No device keeps the item's two lines** (WR-10: "the item keeps its icon, its name and its details saying
+  why"; WR-11): paired no more, the radio off, no radio or no access, the Bluetooth device's item is its glyph, the chosen
+  device's name as its title over why as its line ("Keychron K3" / "Bluetooth is turned off"), no battery drawn (a part it
+  has none of is not drawn). The name is the one the radio gave when the device was chosen on its page (the config's
+  `deviceName`, kept while the device is paired no more; `BluetoothMenu.Choose`); with no device chosen the title is the
+  widget's own name. `BluetoothItems.Unread`. Before, the glyph and one centred status line stood alone.
 
 Not ported: Bluetooth's 1–30 s refresh choices (kept 5–300 s: enumeration and GATT reads take
 seconds); per-metric `visibleMetrics` ordering (fixed ladder order).
