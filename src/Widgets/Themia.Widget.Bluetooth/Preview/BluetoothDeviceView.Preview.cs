@@ -15,10 +15,12 @@ internal sealed partial class BluetoothDeviceView : IWidgetPreviewState
             case "sample":
                 return ShowSampleAsync();
             case "gone":
-                _config = new Themia.Core.Model.BluetoothDeviceConfig { Device = "fixture:gone" };
+                // A device chosen by name and paired no more: its name as it was chosen stays its title ([S-16663]).
+                _config = new Themia.Core.Model.BluetoothDeviceConfig { Device = "fixture:gone", DeviceName = "Sony WH-1000XM4" };
                 HoldSample(BluetoothView.SampleSnapshot());
                 break;
             case "off":
+                _config = new Themia.Core.Model.BluetoothDeviceConfig { Device = "fixture:keyboard", DeviceName = "Keychron K3" };
                 HoldSample(BluetoothSnapshot.Of(BluetoothStatus.RadioOff));
                 break;
         }

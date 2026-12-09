@@ -17,8 +17,9 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// [S-16662] One paired Bluetooth device on the device family's face (<see cref="ItemFace"/>, as the Drive widget's):
 /// its kind's glyph and its battery at 28 over the bar, its kind, connection and signal as the line; the device the config
-/// names, else the first connected. Read-only, as the list ([S-1254]). No device keeps the face: "--" and which empty pass
-/// it is, or "Not connected" for one paired no more (WR-10). A click opens Windows' Bluetooth &amp; devices page.
+/// names, else the first connected. Read-only, as the list ([S-1254]). No device keeps the item's two lines ([S-16663],
+/// WR-10): the chosen device's name (the widget's own with none) over which empty pass it is, or "Not connected" for one
+/// paired no more; no battery drawn. A click opens Windows' Bluetooth &amp; devices page.
 /// </summary>
 internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSurfaceAware, IWidgetSizeAware
 {
@@ -118,7 +119,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         Item item;
         if (snapshot.Status != BluetoothStatus.Ok)
         {
-            item = BluetoothItems.Empty(snapshot.Status, locale);
+            item = BluetoothItems.Unread(snapshot.Status, _config.DeviceName, BluetoothRules.StatusMessage(snapshot.Status, locale), locale);
         }
         else if (BluetoothItems.Pick(BluetoothRules.Arrange(snapshot.Devices, connectedOnly: false, locale), _config.Device) is { } device)
         {
@@ -127,7 +128,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         else
         {
             var why = _config.Device.Length > 0 ? Strings.Get(locale, Str.Details_Disk_NotConnected) : BluetoothRules.StatusMessage(BluetoothStatus.Ok, locale);
-            item = BluetoothItems.Empty(BluetoothStatus.Ok, locale) with { Subtitle = why, Tooltip = why };
+            item = BluetoothItems.Unread(BluetoothStatus.Ok, _config.Device.Length > 0 ? _config.DeviceName : string.Empty, why, locale);
         }
 
         ToolTipService.SetToolTip(this, item.Tooltip);
