@@ -166,6 +166,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-38 A column item is a column, not a tile.** 2026-12-09, shown four column designs (140 wide, 130 to 180 tall)
   and three narrow ones (70 to 90 wide): "none of these. the column items are more like tiles, they almost have an aspect
   ratio of 1 to 1. this should obviously not be. you can also rotate text if needed. redesign".
+- **WR-39 A usage gauge's sections: caution from 70 %, critical from 90 %.** 2026-12-09, asked where the critical section
+  should start, 95 % with no caution section or the rule the row item's bar already follows (caution 70 to 90 %, critical
+  90 to 100 %): "Keep 70 / 90".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
