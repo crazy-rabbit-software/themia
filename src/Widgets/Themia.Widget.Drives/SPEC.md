@@ -40,8 +40,8 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
   settings; a placed Removable drives widget the list of the USB sticks ([S-16656]) (`MergeFrom`, `MergeFold.Alone`).
   Tests `DrivesShowsTests.S17424_`.
 - **[S-16657]** A click opens a drive in File Explorer; its menu: Open in Explorer, Eject (a removable drive: the shell's
-  own, [S-4661]), Refresh; Delete ejects the one under the keyboard cursor. A list with no drive keeps the face: one item,
-  the kind's glyph, "--" and why ("No drive to show", "Nothing plugged in", "No network drive"; WR-10).
+  own, [S-4661]), Refresh; Delete ejects the one under the keyboard cursor. A list with no drive keeps the face: why as its first item, placeholders of
+  the kind's glyph and "--" under it ("No drive to show", "Nothing plugged in", "No network drive"; WR-10, root [S-16959]).
 - **[S-4661]** Eject is the shell's own verb on the drive root (`ShellExecute` "eject", as in Karpo and
   Explorer): Windows flushes the volume and says how it went in its own notice. Only a drive root is
   accepted, and it runs on the pool. A render never ejects.

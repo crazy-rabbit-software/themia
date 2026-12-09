@@ -44,6 +44,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private double _statusRoom;
     private ItemView? _roomed;
 
+    /// <summary>[S-16959] The state the list is in with nothing to list (null: it lists its items).</summary>
+    private ItemListState? _state;
+
+    /// <summary>[S-16959] The state's line, the list's first item while it is in a state ([S-14260]).</summary>
+    private readonly StatusBlock _stateRow = StatusBlock.Line();
+
     public ItemList(IWidgetHost host)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
@@ -51,6 +57,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
         Background = Family.Brush(ColourRole.Clear);
         ItemMark.Mark(_titles);
         Children.Add(_titles);
+
+        // The line stands in the first item's box: the list's own edge is its edge, no margin of its own.
+        _stateRow.Margin = default;
+        _stateRow.Visibility = Visibility.Collapsed;
+        Children.Add(_stateRow);
         AddHandler(PointerWheelChangedEvent, new PointerEventHandler(OnWheel), true);
     }
 
@@ -97,7 +108,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     public ItemLay Lay => _lay;
 
     /// <summary>[S-16955] Whether there is anything to walk or scroll to: a click takes the keyboard then.</summary>
-    public bool WantsKeys => _items.Count > 0;
+    public bool WantsKeys => _state is null && _items.Count > 0;
 
     /// <summary>The arrangement: its items are made again when it changes.</summary>
     public ItemStyle Arrangement
@@ -198,6 +209,53 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(draw);
+        _state = null;
+        _stateRow.Visibility = Visibility.Collapsed;
+        Fill(items, draw, parts);
+        InvalidateMeasure();
+    }
+
+    /// <summary>
+    /// [S-16959] Nothing to list: <paramref name="state"/>'s line as the first item and the list's own items as placeholders
+    /// under it (<see cref="ItemStateRows"/>) in <paramref name="config"/>'s arrangement, as many as the card reaches, laid
+    /// again as the card is resized. Nothing in it opens, takes the keys or scrolls.
+    /// </summary>
+    public void ShowState(ItemListState state, IItemList config, IReadOnlyList<ItemPart> offered, ItemShape shape, bool stock = false)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(offered);
+        Arrangement = config.Arrangement;
+        Gap = config.Gap;
+        Titles = config.ColumnTitles;
+        PartTitle ??= ItemMenuLines.PartName;
+        _state = state;
+        _first = 0;
+        _carry = 0;
+        MoveCursor(-1);
+        _draw = new ItemDraw(config.HiddenParts, shape, stock);
+        _parts = ItemOrder.Shown(offered, config);
+        _stateRow.Show(state.Kind, state.Glyph, state.Sentence);
+        FillState(_items.Count > 0 ? _items.Count : 1);
+        InvalidateMeasure();
+    }
+
+    /// <summary>[S-16959] The state's items for a card that reaches <paramref name="reach"/>: its line over the placeholders.</summary>
+    private void FillState(int reach)
+    {
+        Fill(ItemStateRows.Rows(_state!, reach), _draw, _parts);
+        // With the line, it stands in the first item's place and that item is not drawn (ArrangeOverride).
+        _stateRow.Visibility = ItemStateRows.Lined(reach) ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var view in _views)
+        {
+            // Placeholders are no thing to point at, open or ask a menu of: the list's face only.
+            view.IsHitTestVisible = false;
+        }
+    }
+
+    /// <summary>The item views made, taken down and shown again for <paramref name="items"/>.</summary>
+    private void Fill(IReadOnlyList<Item> items, ItemDraw draw, IReadOnlyList<ItemPart>? parts)
+    {
         var was = _items.Count;
         _items = items;
         _draw = draw;
@@ -234,7 +292,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
             MoveCursor(items.Count - 1);
         }
 
-        InvalidateMeasure();
+        foreach (var view in _views)
+        {
+            view.IsHitTestVisible = true;
+        }
+
         if (_gap > 0 && was != items.Count)
         {
             GroundsChanged?.Invoke();
@@ -282,6 +344,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             _views[i].Show(_items[i], draw);
             Paint(_views[i]);
             Decorate?.Invoke(_items[i], _views[i]);
+            Preview(_views[i]);
         }
 
         if (draw.Shape.Even && ItemDensities.IsRow(_style) && _items.Count > 1)
@@ -392,6 +455,16 @@ public sealed partial class ItemList : Panel, IStatusRoom
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : ItemLayout.NaturalWidth;
         var height = double.IsFinite(availableSize.Height) ? availableSize.Height : _area.IsMeasured ? _area.Height + FamilySpace.Inset : 0;
 
+        // [S-16959] A state's placeholders follow the card: as many as it reaches, made again where that changed.
+        if (_state is not null)
+        {
+            var reach = ItemStateRows.Reach(_style, width, height, _gap, _draw.Shape, _cells, Grid(), Titles && _style == ItemStyle.Table && PartTitle is not null);
+            if (reach != _items.Count)
+            {
+                FillState(reach);
+            }
+        }
+
         // The measure's own lay: the arranged one (what the grounds are) is the arrange's alone.
         var lay = LayIn(width, height);
         var sizes = new Size[_views.Count];
@@ -406,6 +479,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
 
         _titles.Measure(new Size(width, lay.Header));
+        MeasureStateRow(lay);
         return new Size(width, height);
     }
 
@@ -419,10 +493,18 @@ public sealed partial class ItemList : Panel, IStatusRoom
         var shown = new bool[_views.Count];
         var down = !_lay.Across;
         var viewBottom = _lay.Header + _lay.Viewport;
-        var more = _lay.First < _lay.LastFirst;
+        // [S-16959] A state's placeholders are its face, cut by the card's edge (WR-4): nothing is below to fade for.
+        var more = _state is null && _lay.First < _lay.LastFirst;
+        var lined = _stateRow.Visibility == Visibility.Visible;
+        _stateRow.Arrange(lined && FirstBox(_lay) is { } first ? new Rect(first.X, first.Y, first.Width, first.Height) : default);
         foreach (var box in _lay.Boxes.Where(b => b.Index < _views.Count))
         {
             var view = _views[box.Index];
+            if (lined && box.Index == 0)
+            {
+                continue;
+            }
+
             shown[box.Index] = true;
             view.Visibility = Visibility.Visible;
             view.Arrange(new Rect(box.X, box.Y, box.Width, box.Height));
@@ -480,6 +562,36 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     private ItemGrid Grid() => _area.Grid(XamlRoot?.RasterizationScale ?? 1);
 
+    /// <summary>The first item's box as laid, when the card shows it.</summary>
+    private static ItemPlace? FirstBox(ItemLay lay)
+    {
+        foreach (var box in lay.Boxes)
+        {
+            if (box.Index == 0)
+            {
+                return box;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>[S-16959] The state's line at the first item's one height (WR-6, WR-11: the items' fixed height, 60 by default).</summary>
+    private void MeasureStateRow(ItemLay lay)
+    {
+        if (_stateRow.Visibility != Visibility.Visible || FirstBox(lay) is not { } first)
+        {
+            return;
+        }
+
+        if (!_stateRow.Height.Equals(first.Height))
+        {
+            _stateRow.Height = first.Height;
+        }
+
+        _stateRow.Measure(new Size(first.Width, first.Height));
+    }
+
     private static bool SameBoxes(ItemLay a, ItemLay b) => a.Across == b.Across && a.Boxes.SequenceEqual(b.Boxes);
 
     // ---- scrolling ------------------------------------------------------------------------------
@@ -487,7 +599,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>[S-16955] A wheel or touchpad turn: a line a notch, the rest carried; a list that shows every item lets it go on.</summary>
     private void OnWheel(object sender, PointerRoutedEventArgs args)
     {
-        if (_lay.LastFirst == 0)
+        if (_lay.LastFirst == 0 || _state is not null)
         {
             return;
         }
@@ -526,7 +638,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     public bool HandleKey(WidgetKey key)
     {
         var count = _items.Count;
-        if (count == 0)
+        if (count == 0 || _state is not null)
         {
             return false;
         }
@@ -597,9 +709,19 @@ public sealed partial class ItemList : Panel, IStatusRoom
         view.Tapped += OnTapped;
         view.RightTapped += OnRightTapped;
         view.Acted += OnActed;
+    }
+
+    /// <summary>
+    /// [S-16939] What an item shows under the pointer, for the renders' --hover and --pressed (WR-13): the item layer's row
+    /// fill over its whole box, pressed where a click on it does something. Registered after the widget decorated it, so a
+    /// view link's part on the same item (which lights only an item that is a linked thing, a device with an address) never
+    /// stands in for it: every item lights under the pointer, as the pointer itself lights it (<see cref="OnEntered"/>).
+    /// </summary>
+    private void Preview(ItemView view)
+    {
         if (LightsItems)
         {
-            PointerPreview.Register(view, pressed => ItemFill.Paint(view, ItemRole.Row, pressed ? ItemState.Pressed : ItemState.Hover));
+            PointerPreview.Register(view, pressed => ItemFill.Paint(view, ItemRole.Row, pressed && Opened is not null ? ItemState.Pressed : ItemState.Hover));
         }
     }
 

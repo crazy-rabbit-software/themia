@@ -54,10 +54,11 @@ public static class DeviceBatteriesItems
     }
 
     /// <summary>
-    /// [S-10000] [S-16665] WR-10: no battery to show keeps the face, one item: the devices glyph, "--", the empty bar and why
-    /// ("No connected device reports its battery", "Couldn't read the batteries", reading).
+    /// [S-10000] [S-16665] [S-16959] WR-10: no battery to show keeps the face: the list is in a state, the devices glyph and
+    /// why ("No connected device reports its battery", "Couldn't read the batteries" a problem, reading), its line over the
+    /// list's placeholders.
     /// </summary>
-    public static Item Empty(DeviceBatteryStatus status, Locale locale)
+    public static ItemListState State(DeviceBatteryStatus status, Locale locale)
     {
         var why = status switch
         {
@@ -65,8 +66,7 @@ public static class DeviceBatteriesItems
             DeviceBatteryStatus.Loading => Strings.Get(locale, Str.Common_Loading),
             _ => DeviceBatteriesStr.DeviceBatteries_Empty.Text(locale),
         };
-        var role = status == DeviceBatteryStatus.Failed ? ColourRole.Caution : ColourRole.TextSecondary;
-        return new Item(string.Empty, string.Empty, new ItemLead(Glyphs.Devices, role), why, Tooltip: why);
+        return new ItemListState(status == DeviceBatteryStatus.Failed ? StatusKind.Problem : StatusKind.Empty, Glyphs.Devices, why);
     }
 
     /// <summary>[S-10005] A device's menu: Windows' Bluetooth &amp; devices page, and Refresh.</summary>

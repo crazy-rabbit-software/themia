@@ -15619,6 +15619,18 @@ view (current bluetooth))". The device items below became the item base; their r
   base's and drawn by one `ItemList` in the config's arrangement in place of the kit's rows: a click or Enter runs an item's
   primary action, a right click or the Menu key the kit's menu of it, Delete its delete action, the end's button the
   widget's (Join).
+- **[S-16959]** **Nothing to list keeps the face** (WR-10: "it never swaps its face for a status line alone"; `ItemList.ShowState`,
+  `ItemStateRows`): a list with nothing to show (the radio off, a failed read, reading, nothing plugged in) only says which
+  state it is in (`ItemListState`: the Status block's kind, the kind's glyph, the sentence). The base draws the state's line as
+  its first item ([S-14260], `StatusBlock.Line`, the item's one height: 60 on the default grid), and under it the list's own
+  items as placeholders, the kind's glyph and "--" where the name and the value would stand, no bar (a part it has none of is
+  not drawn), as many as the card reaches in its arrangement, the last cut by its edge, laid again on a resize. A card that
+  reaches one item shows that placeholder with the sentence as its line. Nothing in it lights, opens, scrolls or takes the
+  keys. Tests `ItemBaseTests.S16959_`.
+- **[S-16939]** **Every item lights under the pointer** (WR-13): the list's item lights edge to edge with the item layer's row
+  fill under the pointer, pressed where a click on it opens something, also where a view link's part stands on the same item
+  (a device without an address is no linked thing, yet still an item under the pointer); the renders' `--hover` and
+  `--pressed` show the list's own look, registered after the widget decorated the item.
 
 Device items (the device family, on the item base):
 
@@ -15666,7 +15678,8 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   edge to edge, WR-13; only its fill changes, WR-12); a click opens what the item opens (a drive in File Explorer,
   Bluetooth & devices), never in edit mode or a render; a right click shows its menu; the keys walk the items (Up/Down,
   Left/Right, Home/End), Enter opens, the Menu key shows its menu, Delete is the list's own step (a drive's Eject), Escape
-  lets go. A list with nothing to show keeps the face: one item, its kind's glyph, "--" and why (WR-10).
+  lets go. A list with nothing to show keeps the face: why as its first item, its items as "--" placeholders under it to the
+  card's foot (WR-10, [S-16959]).
 - **[S-16636]** **One list config shape** (`IItemList`, `IItemChoice`): the devices hidden (by id: a drive's root, a device's
   endpoint id), the user's order, the style, the gap, the rows; the same lines on every list's page (`ItemMenuLines.List`):
   **Shown and order** ([S-16671]), **Each item shows** ([S-16672]), **Gap between items** ([S-16673]; a table's **Column

@@ -133,11 +133,17 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         var devices = snapshot.Status == BluetoothStatus.Ok
             ? BluetoothRules.Shown(snapshot.Devices, _config.ConnectedOnly, _config, locale)
             : [];
-        IReadOnlyList<Item> items = devices.Count > 0
-            ? [.. devices.Select(d => BluetoothItems.Item(d, _config.Shows, locale))]
-            : [BluetoothItems.Empty(snapshot.Status, locale)];
         _list.PartTitle = ItemMenuLines.DevicePartName;
-        _list.Show(items, _config, DeviceItems.Parts, DeviceItems.Shape(_config.HiddenParts), stock: true);
+        var shape = DeviceItems.Shape(_config.HiddenParts);
+        if (devices.Count > 0)
+        {
+            _list.Show([.. devices.Select(d => BluetoothItems.Item(d, _config.Shows, locale))], _config, DeviceItems.Parts, shape, stock: true);
+        }
+        else
+        {
+            // [S-16959] Which empty list it is, over the list's placeholders.
+            _list.ShowState(BluetoothItems.State(snapshot.Status, locale), _config, DeviceItems.Parts, shape, stock: true);
+        }
     }
 
     /// <summary>Hold <paramref name="snapshot"/> in place of the radio's.</summary>

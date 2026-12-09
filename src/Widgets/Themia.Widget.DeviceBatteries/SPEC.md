@@ -18,7 +18,8 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   (the host's one read, [S-4470]: Bluetooth Classic and LE, device containers carrying a level,
   game controllers); a device that reports none is not listed. It needs no setup. With none the
   Status row says "No connected device reports its battery"; a failed read "Couldn't read the
-  batteries" (the warning); before the first read "Loading". Add menu: Devices, after Bluetooth.
+  batteries" (the warning); before the first read "Loading": the list's state, its line over the list's
+  placeholders (the item base's, root SPEC [S-16959]). Add menu: Devices, after Bluetooth.
 - **[S-10001]** A kit list ([S-7060]) of the rich look held to two lines: per device a Row, the kind's
   icon as the lead (headphones, mouse, keyboard, phone, controller, pen, watch, any other device),
   its name, its battery as the value (a reading, [S-7072], kept at every width, [S-7073]; the name
@@ -56,7 +57,7 @@ receiver here reports no battery to Windows and is correctly not listed.
   scroll inside them. Its menu: Low battery at, Show charging devices, Rows.
 - **[S-16665]** **On the device design** ([S-16630], owner, 2026-11-23): every device a device item
   (`DeviceBatteriesItems`): the kind's glyph, the name, the battery the reading with its bar (Critical at or below the
-  threshold), what it is and "Charging" its line; a list with none keeps the face, "--" and why (WR-10). Its rows are
+  threshold), what it is and "Charging" its line; a list with none keeps the face: why as its first item, "--" placeholders under it (WR-10, root [S-16959]). Its rows are
   device items (three by default); a click opens Bluetooth & devices, its menu that and Refresh. Tests
   `DeviceBatteriesTests.S16665_`.
 - **[S-16666]** **Gap between items** on its page before Rows ([S-16634]): each device stands as a card of its own.

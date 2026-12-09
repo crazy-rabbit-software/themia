@@ -107,11 +107,17 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         var rows = snapshot.Status == DeviceBatteryStatus.Ok
             ? DeviceBatteriesRules.Arrange(snapshot.Readings, _config.ShowCharging, DeviceBatteriesConfig.MaxDevices, _config)
             : [];
-        IReadOnlyList<Item> items = rows.Count > 0
-            ? [.. rows.Select(row => DeviceBatteriesItems.Item(row, _config.EffectiveThreshold, locale))]
-            : [DeviceBatteriesItems.Empty(snapshot.Status, locale)];
         _list.PartTitle = ItemMenuLines.DevicePartName;
-        _list.Show(items, _config, DeviceItems.Parts, DeviceItems.Shape(_config.HiddenParts), stock: true);
+        var shape = DeviceItems.Shape(_config.HiddenParts);
+        if (rows.Count > 0)
+        {
+            _list.Show([.. rows.Select(row => DeviceBatteriesItems.Item(row, _config.EffectiveThreshold, locale))], _config, DeviceItems.Parts, shape, stock: true);
+        }
+        else
+        {
+            // [S-16959] Why there is none, over the list's placeholders.
+            _list.ShowState(DeviceBatteriesItems.State(snapshot.Status, locale), _config, DeviceItems.Parts, shape, stock: true);
+        }
     }
 
     /// <summary>[S-10005] Windows' Bluetooth &amp; devices page; a preview opens nothing.</summary>

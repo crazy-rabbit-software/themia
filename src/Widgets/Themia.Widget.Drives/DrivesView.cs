@@ -21,7 +21,7 @@ namespace Themia.App.Widgets;
 /// the host's one walk (<see cref="IDrives"/>, walked again on <c>WM_DEVICECHANGE</c>: a stick plugged in or out comes and
 /// goes at once), the drives shown and their order its config's (<see cref="DrivesRules.Arrange"/>). A click opens a drive in File Explorer; its menu has Open, Eject (a
 /// removable drive) and Refresh; Delete ejects the one under the keyboard cursor. With the block gap on every drive stands
-/// as a card of its own (<see cref="IWidgetGrounds"/>). Nothing to show keeps the face: one item, "--" and why (WR-10).
+/// as a card of its own (<see cref="IWidgetGrounds"/>). Nothing to show keeps the face: why as the first item, placeholders under it (WR-10, [S-16959]).
 /// </summary>
 internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetGrounds
 {
@@ -106,19 +106,19 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
 
         var locale = Strings.Current;
         var drives = DrivesRules.Arrange(_held ?? _host.Drives.Drives, Kind, _config);
-        IReadOnlyList<Item> items = drives.Count > 0 ? [.. drives.Select(d => DeviceItems.Drive(locale, d))] : [Nothing(locale)];
         _list.PartTitle = ItemMenuLines.DevicePartName;
-        _list.Show(items, _config, DeviceItems.Parts, DeviceItems.Shape(_config.HiddenParts), stock: _held is not null || _host.IsPreview);
-    }
-
-    /// <summary>
-    /// [S-16657] WR-10: nothing to show keeps the face, one item: the kind's glyph, "--", the empty bar and why ("Nothing
-    /// plugged in", "No network drive", "No drive to show").
-    /// </summary>
-    private Item Nothing(Locale locale)
-    {
-        var why = Kind.Nothing(locale);
-        return new Item(string.Empty, string.Empty, new ItemLead(Kind.Glyph), why, Tooltip: why);
+        var shape = DeviceItems.Shape(_config.HiddenParts);
+        var stock = _held is not null || _host.IsPreview;
+        if (drives.Count > 0)
+        {
+            _list.Show([.. drives.Select(d => DeviceItems.Drive(locale, d))], _config, DeviceItems.Parts, shape, stock);
+        }
+        else
+        {
+            // [S-16657] [S-16959] WR-10: nothing to show keeps the face: why ("Nothing plugged in", "No network drive", "No
+            // drive to show") over the list's placeholders, the kind's glyph and "--".
+            _list.ShowState(new ItemListState(StatusKind.Empty, Kind.Glyph, Kind.Nothing(locale)), _config, DeviceItems.Parts, shape, stock);
+        }
     }
 
     private DriveEntry? DriveOf(Item item) => item.Lead?.Drive;
