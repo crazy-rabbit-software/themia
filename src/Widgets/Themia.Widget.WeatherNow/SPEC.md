@@ -43,8 +43,8 @@ sample|stale|failed`, the SDK's `SampleWeather` at `SamplePlace`), `Localization
 - **[S-11101]** **Sizes** (`WeatherNowStyles.Sizing`): Standard one item tall (the item base's one face,
   `ItemLayout.Face`: 60), from the least that holds the sky, the start of its line and "-18°F" to a relaxed most, a new one
   300; extra width is room between the texts and the temperature; it does not scale as one. Large icon and Minimal one
-  height each (the inset 12, its content, the inset 12): Large icon 76 (the 48 glyph beside a 52 block), Minimal 60 (the 28
-  alone); 140..320 wide, a new one 200 (Minimal 140): the widest reading ("-18°F" beside the 48) fits 140; past 320 the
+  height each (the inset 12, its content, the inset 12, up to whole cells, [S-17840]): Large icon 80 (the 48 glyph beside a 52 block), Minimal 60 (the 28
+  alone); a new one 200 (Minimal 140), scaled as one down to where its smallest text is 9 with every part drawn and the mark beside it ([S-17842]: Large icon 170 × 70, Minimal 120 × 40); past 320 the
   card is only empty. A condition longer than the card ends in its ellipsis.
 - **[S-6160]** The reading's styles ([S-6000]), `WeatherNowConfig.Style` (`WeatherNowStyle`):
   **Standard** (the item, [S-723]),

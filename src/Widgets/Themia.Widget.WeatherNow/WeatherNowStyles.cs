@@ -123,18 +123,22 @@ public static class WeatherNowStyles
     public static double MarkRoom => FamilyShape.Icon + FamilySpace.S2;
 
     /// <summary>
-    /// [S-16456] The least content box (no inset) of a style: its main reading alone at the legibility floor ([S-12833]: its
-    /// unit, glyph and condition give way first, none drawn under 9) and the status mark's room beside it, kept at its start
-    /// too so a centred reading stays centred ([S-16454]) (WR-10, WR-14: a stale reading or no reading says so by the mark
-    /// there, never by nothing).
+    /// [S-16456] The least content box (no inset) of a style: [S-17842] its whole face, the unit, the glyph and the condition
+    /// with the reading, at the scale its smallest text reaches the legibility floor (WR-18, owner 2026-12-08: "generally
+    /// speaking a widget should not change its layout with its size": no part gives way inside its range), and the status
+    /// mark's room beside it, kept at its start too so a centred reading stays centred ([S-16454]) (WR-10, WR-14: a stale
+    /// reading or no reading says so by the mark there, never by nothing).
     /// </summary>
     public static SizeDip Least(WeatherNowConfig config)
     {
-        var least = (Face(config) ?? throw new ArgumentException("Standard is an item: no least box", nameof(config))).LeastBox();
+        var least = (Face(config) ?? throw new ArgumentException("Standard is an item: no least box", nameof(config))).WholeLeastBox();
         return new SizeDip(least.Width + (2 * MarkRoom), least.Height);
     }
 
-    /// <summary>[S-11101] [S-16456] The kind's sizing: its stated range scaling down to its least box in the card's inset.</summary>
+    /// <summary>
+    /// [S-11101] [S-16456] The kind's sizing: its stated range scaling down to its least box in the card's inset, [S-17840] in
+    /// whole cells (WR-6).
+    /// </summary>
     public static WidgetSizing Scaled(WeatherNowConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
@@ -143,9 +147,12 @@ public static class WeatherNowStyles
             return Sizing(config);
         }
 
+        // Its least is that box, whatever the stated range's: a least the stated one cuts would drop a part or the mark.
         var least = Least(config);
         var inset = 2 * FamilySpace.Inset;
-        return Sizing(config).ScalesDownTo(new SizeDip(least.Width + inset, least.Height + inset));
+        var sizing = Sizing(config);
+        var min = new SizeDip(Math.Max(WidgetSizing.LeastScaled, least.Width + inset), Math.Max(WidgetSizing.LeastScaled, least.Height + inset));
+        return (sizing with { Min = min }).ScalesAsOne().Whole();
     }
 
     /// <summary>

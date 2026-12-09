@@ -32,7 +32,7 @@ public sealed class AirQualityModule : IWidgetModule
         Label = AirQualityStr.Online_Air_Label.Local(),
         Description = AirQualityStr.Online_Air_Desc.Local(),
         Glyph = Glyph,
-        Sizing = c => AirLayout.Face((AirQualityConfig)c) is { } face ? AirLayout.Sizing((AirQualityConfig)c).ScalesDownTo(face) : AirLayout.Sizing((AirQualityConfig)c),
+        Sizing = c => AirLayout.Scaled((AirQualityConfig)c),
         Traits = WidgetTraits.HasItems, // [S-11130] the Number style is one item of the item base
         Add = new(AddFolderId.Weather, 0, 4),
     };

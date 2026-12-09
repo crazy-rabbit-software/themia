@@ -63,20 +63,21 @@ public sealed class WeatherNowTests
     [Fact]
     public void S11101_the_scaled_styles_are_one_height_their_content_in_the_inset_and_140_to_320_wide()
     {
-        Assert.Equal(12 + 52 + 12, Of(WeatherNowStyle.LargeIcon).Natural.Height);
-        Assert.Equal(12 + 36 + 12, Of(WeatherNowStyle.Minimal).Natural.Height);
+        // [S-17840] Whole cells (WR-6): the inset, the content, the inset, up to the next cell.
+        Assert.Equal(80, Of(WeatherNowStyle.LargeIcon).Natural.Height);
+        Assert.Equal(60, Of(WeatherNowStyle.Minimal).Natural.Height);
+        var grid = Themia.Core.Widgets.ItemGrid.Default();
         foreach (var style in WeatherNowStyles.Scaling)
         {
             var sizing = Of(style);
-            // [S-12833] One height at its natural size; it scales down as one, the condition giving way.
+            // [S-12833] One height at its natural size; it scales down as one, [S-17842] every part kept.
             Assert.True(sizing.Min.Height < sizing.Natural.Height && !sizing.FixedWidth, $"{style}");
 
-            // Relaxed, [S-12411]: twice its natural on each axis, never under the content's 320; its least the lesser of
-            // 140 and its least box in the inset ([S-16456]: its unit kept, the mark's room beside it).
+            // Relaxed, [S-12411]: twice its natural on each axis, never under the content's 320; its least its whole face's
+            // least box in the inset ([S-16456]: the mark's room beside it), in whole cells.
             var least = WeatherNowStyles.Least(new WeatherNowConfig { Style = style });
-            var scaled = Math.Max(WidgetSizing.LeastScaled, Math.Ceiling(least.Width + 24));
-            Assert.Equal((Math.Min(140.0, scaled), Math.Max(320.0, SizeStretch.Ceiling)), (sizing.Min.Width, sizing.Max.Width));
-            Assert.Equal(Math.Max(WidgetSizing.LeastScaled, Math.Ceiling(least.Height + 24)), sizing.Min.Height);
+            Assert.Equal((grid.Whole(Math.Max(WidgetSizing.LeastScaled, least.Width + 24)), Math.Max(320.0, SizeStretch.Ceiling)), (sizing.Min.Width, sizing.Max.Width));
+            Assert.Equal(grid.Whole(Math.Max(WidgetSizing.LeastScaled, least.Height + 24)), sizing.Min.Height);
             Assert.Equal(SizeStretch.Ceiling, sizing.Max.Height);
             Assert.Empty(sizing.Problems());
         }
@@ -134,9 +135,10 @@ public sealed class WeatherNowTests
             var sizing = Of(style);
             var face = WeatherNowStyles.Face(config)!;
 
-            // The least card holds the main reading at the floor ([S-12833]) and the mark's room beside it, at its start too.
-            Assert.True(sizing.Min.Width - 24 >= face.LeastBox().Width + (2 * WeatherNowStyles.MarkRoom) - 0.01, $"{style}");
-            Assert.Equal(Math.Max(WidgetSizing.LeastScaled, Math.Ceiling(face.LeastBox().Height + 24)), sizing.Min.Height);
+            // [S-17842] The least card holds the whole face, its smallest text at the floor (WR-18: no part gives way), and the
+            // mark's room beside it, at its start too, in whole cells (WR-6).
+            Assert.True(sizing.Min.Width - 24 >= face.WholeLeastBox().Width + (2 * WeatherNowStyles.MarkRoom) - 0.01, $"{style}");
+            Assert.Equal(Themia.Core.Widgets.ItemGrid.Default().Whole(Math.Max(WidgetSizing.LeastScaled, face.WholeLeastBox().Height + 24)), sizing.Min.Height);
 
             // There the mark never gives way: a stale reading or no reading says so beside the face (it was dropped at 39 x 32).
             var block = new SizeDip(sizing.Natural.Width - 24, sizing.Natural.Height - 24);
