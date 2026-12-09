@@ -422,10 +422,7 @@ public sealed partial class KitList : Grid, IStatusRoom
         }
 
         _roomed = top;
-        if (top is not null)
-        {
-            EndRoom(top, _statusRoom);
-        }
+        KitStatus.Before(this, top is null ? null : EndRoom(top, _statusRoom));
     }
 
     /// <summary>The row (or heading, or column titles) standing at the list's top end corner, under the status.</summary>
@@ -464,17 +461,18 @@ public sealed partial class KitList : Grid, IStatusRoom
         return end >= 0 ? _rowElements[end] : null;
     }
 
-    /// <summary>A row's (a heading's) end inset: the side inset and <paramref name="room"/> more.</summary>
-    private static void EndRoom(FrameworkElement row, double room)
+    /// <summary>
+    /// A row's (a heading's) room for the mark: an item face's from its texts, its end kept where every row's is (WR-21), the
+    /// part returned the mark stands before ([S-17332], <see cref="ItemView.Room"/>); any other row's end inset the side
+    /// inset and <paramref name="room"/> more, the mark in the corner (null).
+    /// </summary>
+    private static FrameworkElement? EndRoom(FrameworkElement row, double room)
     {
         var part = row is Border { Child: FrameworkElement child } ? child : row;
         switch (part)
         {
             case RowBlock block when KitItemFace.FaceOf(block) is { } face:
-                // [S-17332] An item face keeps the side inset itself (its block has none): the room is added to its own,
-                // so the top end row's value ends where every row's does (WR-21) while nothing stands in the corner.
-                face.Padding = face.Padding with { Right = FamilySpace.Inset + room };
-                break;
+                return face.Room(room);
             case Control control:
                 control.Padding = control.Padding with { Right = FamilySpace.Inset + room };
                 break;
@@ -485,6 +483,8 @@ public sealed partial class KitList : Grid, IStatusRoom
                 border.Padding = border.Padding with { Right = FamilySpace.Inset + room };
                 break;
         }
+
+        return null;
     }
 
     /// <summary>

@@ -10002,7 +10002,14 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   holding its place with empty cells. A **status mark** (`KitStatus`'s problem glyph or ring over the content's top end
   corner) never covers an item's text: the row standing at that corner (a kit list's top end row, a table's column
   titles, the first row of any `SpreadStack`, a facts list's) ends that much sooner (`IStatusRoom`, found however deep
-  the part stands; a list built after the status spoke asks for its room, `KitStatus.Ask`). Tests
+  the part stands; a list built after the status spoke asks for its room, `KitStatus.Ask`). **The mark never moves an
+  item's end** (WR-21; the coordinator's call on the 2026-12-09 audit, which found a stale stock, weather now and air quality
+  value 24 short of its fresh place and a stale RSS or mail list's first time 24 to 36 short of the others): in an item of the
+  item base whose end holds something (a value, a time, a button: `ItemView.Room`) the room is taken from its texts, never
+  its end. The mark stands before that end, the S2 gap between them and centred on the end's line (`KitStatus.Before`, laid
+  from where the end was laid), the title and detail cut that much sooner; the end's right edge is the same in every state
+  and the even end column a list holds is measured without the room. An item with no end, a face of another shape (a table's
+  row, a stack) and any other top end row keep the mark in the corner and end that much sooner, as before. Tests
   `FamilyBlockRulesTests.S12834_`, `KitRowsTests.S11541_`, the folder's `S11203_`; renders
   `--render widget folder|tasks|habitTracker|weekPlanner|contacts|screenTime|email --state sample|done|search|stale
   --sizes range` judged by `scripts/item-check.py`.
@@ -15407,7 +15414,7 @@ view (current bluetooth))". The device items below became the item base; their r
   where no subtitle stands (Regular only), the time or a reading in the item's end, an age rewritten on the ticker; the check
   look's done struck through. The row keeps the kit's keyboard ring, divider, pointer, menu and keys; a rename's box stands in
   the face's title (`RowBlock.Words`). A list without a density keeps the family's rows of its lines (the agenda, habits, the
-  mixer, screen time). Tests `KitRowsTests.S17332_`. The status glyph's room at the list's top end corner ([S-12813]) is added to the face's own end inset, never to its block's, so the first row's end stands where every row's does while nothing is in the corner (WR-21).
+  mixer, screen time). Tests `KitRowsTests.S17332_`. The status glyph's room at the list's top end corner ([S-12813]) is the face's own (`ItemView.Room`), never its block's: taken from its texts before its end, the glyph standing there ([S-12834]), so the first row's end stands where every row's does in every state (WR-21).
 - **[S-17333]** **The lists on the one row** and where each starts (the user switches, [S-17330]): Mail (the sender's
   monogram, the mail glyph where the slot holds no two initials; sender over subject, the age at the end), Notifications (the
   app's icon), Contacts (the person's monogram or picture), Recent files (the file's own icon; name over folder), Feed (the

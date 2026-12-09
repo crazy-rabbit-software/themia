@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
+using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.WinUI.Kit;
@@ -65,6 +66,7 @@ public sealed partial class KitStatus : StackPanel
         if (Parent is null)
         {
             _placedTop = (view is IWidgetTopEdge { OwnsTopEdge: true } ? FamilySpace.Inset : 0) + FamilySpace.S1;
+            _top = _placedTop;
             Margin = Margin with { Top = _placedTop };
             view.Children.Add(this);
             LeaveRoom();
@@ -80,7 +82,77 @@ public sealed partial class KitStatus : StackPanel
     /// or, null, where <see cref="Place"/> put it (the inset in from the end).
     /// </summary>
     public void StandAt(double? top, double? end = null)
-        => Margin = Margin with { Top = top ?? _placedTop, Right = end ?? FamilySpace.Inset };
+    {
+        _top = top ?? _placedTop;
+        _end = end ?? FamilySpace.Inset;
+        if (_before is null)
+        {
+            Margin = Margin with { Top = _top, Right = _end };
+        }
+    }
+
+    private double _top = FamilySpace.S1;
+    private double _end = FamilySpace.Inset;
+
+    /// <summary>
+    /// [S-12813] [S-12834] The part under the corner whose end (a value, a time) the mark stands before, centred on it; null: where
+    /// <see cref="StandAt"/> puts it. The room is the texts' (<see cref="IStatusRoom"/>), so the end stays where every item's
+    /// is in every state (WR-21) and the mark keeps its own room, over nothing (WR-20).
+    /// </summary>
+    private FrameworkElement? _before;
+
+    /// <summary>[S-12834] <paramref name="part"/>'s top end part has <paramref name="end"/> (null: none): the status over it stands before it.</summary>
+    public static void Before(FrameworkElement part, FrameworkElement? end)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        if (Over(part) is { } status)
+        {
+            status.StandBefore(end);
+        }
+    }
+
+    private void StandBefore(FrameworkElement? end)
+    {
+        if (ReferenceEquals(_before, end))
+        {
+            return;
+        }
+
+        if (_before is null)
+        {
+            LayoutUpdated += OnLayoutUpdated;
+        }
+
+        _before = end;
+        if (end is null)
+        {
+            LayoutUpdated -= OnLayoutUpdated;
+            Margin = Margin with { Top = _top, Right = _end };
+        }
+        else
+        {
+            InvalidateArrange();
+        }
+    }
+
+    /// <summary>After a pass: stand before the end where it was laid (its box in the view's own coordinates).</summary>
+    private void OnLayoutUpdated(object? sender, object args)
+    {
+        if (_before is not { } end || Parent is not FrameworkElement view || end.XamlRoot is null || XamlRoot is null
+            || end.ActualWidth <= 0 || Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        var box = end.TransformToVisual(view).TransformBounds(new Windows.Foundation.Rect(0, 0, end.ActualWidth, end.ActualHeight));
+        var slot = Microsoft.UI.Xaml.Controls.Primitives.LayoutInformation.GetLayoutSlot(this);
+        var right = Math.Max(FamilySpace.Inset, slot.Right - box.Left + FamilySpace.S2);
+        var top = Math.Max(0, box.Top - slot.Top + ((box.Height - ActualHeight) / 2));
+        if (Math.Abs(Margin.Right - right) > LayoutMath.Tolerance || Math.Abs(Margin.Top - top) > LayoutMath.Tolerance)
+        {
+            Margin = Margin with { Top = top, Right = right };
+        }
+    }
 
     /// <summary>[S-12813] How much of the content's top end the status takes, from the inset in (0: none shown).</summary>
     public double Room => _room;
@@ -161,19 +233,27 @@ public sealed partial class KitStatus : StackPanel
     public static void Ask(FrameworkElement part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        if (part is not IStatusRoom room)
+        if (part is IStatusRoom room && Over(part) is { } status)
         {
-            return;
+            room.StatusRoom(status._room);
         }
+    }
 
-        for (DependencyObject? node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(part); node is not null; node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
+    /// <summary>The status of the nearest panel over <paramref name="part"/> that has one (up the visual tree, or the logical one before it stands in it).</summary>
+    private static KitStatus? Over(FrameworkElement part)
+    {
+        static DependencyObject? Up(DependencyObject node)
+            => Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node) ?? (node as FrameworkElement)?.Parent;
+
+        for (var node = Up(part); node is not null; node = Up(node))
         {
             if (node is Panel panel && panel.Children.OfType<KitStatus>().FirstOrDefault() is { } status)
             {
-                room.StatusRoom(status._room);
-                return;
+                return status;
             }
         }
+
+        return null;
     }
 
     /// <summary>Nothing to say: the glyph hidden, the ring stopped.</summary>

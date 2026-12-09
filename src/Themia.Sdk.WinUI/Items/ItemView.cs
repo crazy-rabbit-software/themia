@@ -164,17 +164,52 @@ public sealed partial class ItemView : Grid
     }
 
     private Thickness? _padding;
+    private double _room;
 
     /// <summary>
-    /// [S-12834] The status glyph over the card's top end corner stands beside the top end item's parts, never over them: that
-    /// item's parts end <paramref name="width"/> sooner (0: as laid).
+    /// [S-12834] The status mark stands beside the top end item's parts, never over them, and never moves its end (WR-21: the
+    /// value at one place in every item and state). A row with an end (a value, a time, a button) takes the
+    /// <paramref name="width"/> from its texts, between them and the end, and returns the part the mark stands before (centred
+    /// on it); a row with none, or a face of another shape, ends its parts that much sooner and returns null (the mark keeps
+    /// the card's top end corner). 0: as laid.
     /// </summary>
-    public void Room(double width)
+    public FrameworkElement? Room(double width)
     {
+        var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
         _padding ??= Padding;
         var basis = _padding.Value;
-        Padding = basis with { Right = basis.Right + (double.IsFinite(width) ? Math.Max(0, width) : 0) };
+        var row = ItemDensities.IsRow(_style) && ColumnDefinitions.Count > 2;
+        var end = row ? ShownEnd() : null;
+        Padding = basis with { Right = basis.Right + (end is null ? room : 0) };
+        _room = end is null ? 0 : room;
+        if (row)
+        {
+            // Every part of the end column (one shows): the gap before it and the mark's room.
+            var before = new Thickness(FamilySpace.S3 + _room, 0, 0, 0);
+            foreach (var part in new FrameworkElement?[] { _reading, _endBlock ?? _ends, _action })
+            {
+                if (part is not null)
+                {
+                    part.Margin = before;
+                }
+            }
+        }
+
+        return end switch
+        {
+            null => null,
+            _ when ReferenceEquals(end, _reading) => _figure,
+            _ when ReferenceEquals(end, _endBlock) => _ends,
+            _ => end,
+        };
     }
+
+    /// <summary>The end part shown in the row's end column (the reading, the end's texts or block, the button), or null.</summary>
+    private FrameworkElement? ShownEnd()
+        => _reading is { Visibility: Visibility.Visible } reading ? reading
+            : _ends.Visibility == Visibility.Visible ? _endBlock ?? (FrameworkElement)_ends
+            : _action.Visibility == Visibility.Visible ? _action
+            : null;
 
     /// <summary>[S-17180] Where its bar stands (made so: a list whose bar moves makes its items again).</summary>
     public ItemBarAt BarAt => _barAt;
@@ -270,17 +305,14 @@ public sealed partial class ItemView : Grid
     /// </summary>
     public double EndWidth()
     {
-        FrameworkElement? end = _reading is { Visibility: Visibility.Visible } reading ? reading
-            : _ends.Visibility == Visibility.Visible ? _endBlock ?? (FrameworkElement)_ends
-            : _action.Visibility == Visibility.Visible ? _action
-            : null;
-        if (end is null)
+        if (ShownEnd() is not { } end)
         {
             return 0;
         }
 
+        // [S-12834] The status mark's room before the top end item's end is the texts', never the end's.
         end.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        return end.DesiredSize.Width;
+        return Math.Max(0, end.DesiredSize.Width - _room);
     }
 
     /// <summary>[S-17181] Hold its end's column to <paramref name="width"/> (0: its own), the end on the column's end.</summary>
