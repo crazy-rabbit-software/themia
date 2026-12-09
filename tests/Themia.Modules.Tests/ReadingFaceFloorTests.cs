@@ -46,7 +46,6 @@ public sealed class ReadingFaceFloorTests
     public static TheoryData<string, string, double, double> Faces() => new()
     {
         { "screenTime", "default", 32, 57 },
-        { "moon", "phaseMonth", 113, 141 },   // [S-15805] its cells' discs at the glyph floor under its name
         { "alarm", "default", 36, 131 },
         { "focusSession", "default", 36, 131 },
         { "countdown", "text", 40, 104 },

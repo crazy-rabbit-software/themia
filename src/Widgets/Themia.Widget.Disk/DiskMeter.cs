@@ -9,7 +9,7 @@ using Themia.Widget.Disk;
 
 namespace Themia.App.Widgets.Meters;
 
-/// <summary>[S-1820] Disk activity, the reading alone: the rate at 28, or over reads and writes as two bars ([S-6271]); the drive's watch is the SDK's <see cref="DiskPart"/>.</summary>
+/// <summary>[S-1820] Disk activity, the reading as an item, with its graph or without ([S-6271]); the drive's watch is the SDK's <see cref="DiskPart"/>.</summary>
 internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
 {
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
@@ -22,10 +22,9 @@ internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
 
     public override MeterLook Look(WidgetConfig config) => Look((config as DiskConfig)?.Style ?? DiskStyle.Number);
 
-    /// <summary>[S-6271] The drawing a style is: the bars are rows under the rate.</summary>
+    /// <summary>[S-6271] The drawing a style is.</summary>
     internal static MeterLook Look(DiskStyle style) => style switch
     {
-        DiskStyle.Bars => MeterLook.Rows,
         DiskStyle.GraphBehind => MeterLook.GraphBehind,
         DiskStyle.GraphBelow => MeterLook.GraphUnder,
         _ => MeterLook.Item,

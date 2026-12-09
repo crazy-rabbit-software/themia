@@ -1,7 +1,7 @@
 namespace Themia.App.Widgets.Meters;
 
 /// <summary>
-/// [S-6300] What a meter's face draws: the reading in one of its drawings, or beside it the kind's items as rows. The shared <c>MeterView</c> lays each out; a kind only says which
+/// [S-6300] What a meter's face draws: the reading as the item (with its graph or without) or in the gauge. The shared <c>MeterView</c> lays each out; a kind only says which
 /// (<c>MeterPart.Look</c>). Pure, so the sizing rules (<see cref="Themia.Core.Widgets.MeterSizing"/>) read it.
 /// </summary>
 public enum MeterLook
@@ -9,17 +9,6 @@ public enum MeterLook
     /// <summary>[S-6302] The reading inside a half-circle gauge of the same share.</summary>
     Gauge = 1,
 
-    /// <summary>[S-6304] A labelled bar row per item (<c>MeterPart.WatchItems</c>).</summary>
-    Rows = 3,
-
-    /// <summary>[S-6262] A battery filled to the reading, the figure over it.</summary>
-    Battery = 6,
-
-    /// <summary>[S-6266] A ring filled to the reading, the figure inside it.</summary>
-    Ring = 7,
-
-    /// <summary>[S-6263] Signal bars by the reading's latency, the figure over them.</summary>
-    Signal = 8,
 
     /// <summary>
     /// [S-17190] The reading as the item base's item (owner, 2026-12-08, his pick "A: device item": "Same anatomy as the

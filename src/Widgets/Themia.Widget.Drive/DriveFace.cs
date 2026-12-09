@@ -12,11 +12,9 @@ namespace Themia.Widget.Drive;
 public readonly record struct DriveStatus(StatusKind Kind, string Sentence);
 
 /// <summary>
-/// [S-4671] [S-4672] [S-6274] The drive reading on the family's blocks ([S-6702], [S-6717]): the used
-/// share at 28 with the space line ("419 GB free of 931 GB", Caption) under it and the bar 8 under that
-/// (Bar); or the share in a ring's hole with the space line 8 under the ring (Ring). The same parts at
-/// every size: a wider card is a longer bar, a larger card a larger ring. A drive without figures shows
-/// one Status row instead ([S-6714]). Its facts are the Drive facts atom's.
+/// [S-4671] [S-4672] The drive reading on the family's blocks ([S-6702], [S-6717]): the device item, the used
+/// share with the space line ("419 GB free of 931 GB", Caption) and its bar. The same parts at every size: a wider card is a
+/// longer bar. A drive without figures shows one Status row instead ([S-6714]). Its facts are the Drive facts atom's.
 /// </summary>
 public static class DriveFace
 {
@@ -24,35 +22,11 @@ public static class DriveFace
     public static readonly ReadoutText Worst = new("100", "%");
 
     /// <summary>
-    /// [S-16645] The Bar style's one height, the device item's (<see cref="ItemLayout.ListNatural"/>): the inset, the share and
-    /// its line, 8, the bar, the inset.
+    /// [S-16637] [S-15749] The reading's sizing: the device family's one face, never narrower than its widest line (WR-10: the
+    /// line saying why stays).
     /// </summary>
-    public static double BarHeight => ItemLayout.ListNatural(ItemShape.Device);
-
-    /// <summary>Under the ring: 8, then the space line (Body).</summary>
-    public static double RingLine => FamilySpace.S2 + FamilyType.Body.LineHeight;
-
-    /// <summary>
-    /// [S-15749] The reading's sizing in its style, scaled down as one block to where its smallest text (the space line, or
-    /// the reason line in its place: Caption under the bar, Body under the ring) is still read (WR-14: "sized down to where
-    /// its smallest text is still read (9 DIP)"): its content box at that scale in the card's inset, which does not scale.
-    /// No part gives way (WR-7: "A reading and its caption stay together"; WR-10: the line saying why stays).
-    /// </summary>
-    public static WidgetSizing Scaled(DriveStyle style)
-    {
-        if (style == DriveStyle.Bar)
-        {
-            // [S-16637] The device family's one face: its sizing, never narrower than its widest line.
-            return ItemLayout.Face(ItemShape.Device, WidestLine(Strings.Current) - FamilyType.Big28.LineHeight - FamilySpace.GlyphGap, ItemLayout.ReadingWidth);
-        }
-
-        var sizing = Sizing(style);
-        var k = ScaleFloor.Least(FamilyType.Body.FontSize);
-        var natural = sizing.Natural;
-        return sizing.ScalesDownTo(new SizeDip(
-            ((natural.Width - (2 * FamilySpace.Inset)) * k) + (2 * FamilySpace.Inset),
-            ((natural.Height - FamilySpace.ContentTop - FamilySpace.Inset) * k) + FamilySpace.ContentTop + FamilySpace.Inset));
-    }
+    public static WidgetSizing Sizing()
+        => ItemLayout.Face(ItemShape.Device, WidestLine(Strings.Current) - FamilyType.Big28.LineHeight - FamilySpace.GlyphGap, ItemLayout.ReadingWidth);
 
     /// <summary>
     /// [S-15759] The bar face's widest row at its own size: the drive's icon, the glyph gap and the widest line under the share
@@ -85,26 +59,6 @@ public static class DriveFace
         return [.. sizes.SelectMany(free => sizes.Where(total => total >= free).Select(total =>
             FigureTemplate.Of(DriveRules.SpaceLine(locale, new DriveEntry("C:\\", VolumeKind.Fixed, DriveState.Ready, string.Empty, "NTFS", total, free)))))
             .Distinct()];
-    }
-
-    /// <summary>[S-15749] The ring style's ring as it is planned, before the block is scaled to its card: the natural one.</summary>
-    public static double PlannedRing => MeterSizing.RingDiameters(Worst).Natural;
-
-    /// <summary>[S-4672] [S-6274] [S-11026] The reading's sizing in its style.</summary>
-    public static WidgetSizing Sizing(DriveStyle style)
-    {
-        if (style == DriveStyle.Bar)
-        {
-            var h = BarHeight;
-            return WidgetSizing.Range(new(160, h), new(220, h), new(360, h));
-        }
-
-        var (least, start) = MeterSizing.RingDiameters(Worst);
-        double Height(double d) => FamilySpace.ContentTop + d + RingLine + FamilySpace.Inset;
-        return WidgetSizing.Range(
-            new(Math.Max(160, least + (2 * FamilySpace.Inset)), Height(least)),
-            new(200, Height(start)),
-            new(320, Height(MeterSizing.DialMax)));
     }
 
 

@@ -1,8 +1,5 @@
 {
-  "styles.memory.bar": "Bilah",
-  "styles.memory.free": "{size} kosong",
   "styles.memory.gauge": "Pengukur",
-  "styles.memory.used": "{size} terpakai",
   "widgetsA.catalog.memory.description": "Memori fisik yang terpakai",
   "widgetsA.catalog.memory.label": "Memori"
 }

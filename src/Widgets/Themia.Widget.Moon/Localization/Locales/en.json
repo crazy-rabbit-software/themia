@@ -1,7 +1,5 @@
 {
   "$englishOnly": [],
-  "styles.moon.disc": "Disc",
-  "styles.moon.phaseMonth": "Phase month",
   "widgetsC.moon.desc": "The moon's phase, rise and set",
   "widgetsC.moon.label": "Moon"
 }

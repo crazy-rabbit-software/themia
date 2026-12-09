@@ -8,15 +8,13 @@ using Themia.Widget.Ping;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-6273] The ping reading's drawings: the latency alone, or with signal bars.</summary>
+/// <summary>[S-6273] The ping reading's drawings: the item alone, or with its history behind it or under it (the signal bars retired 2026-12-09).</summary>
 [JsonConverter(typeof(StyleJsonConverter<PingStyle>))]
 public enum PingStyle
 {
     /// <summary>[S-1172] The latency alone, at 28.</summary>
     Number = 0,
 
-    /// <summary>[S-6273] The latency over signal bars by it (<see cref="PingSignal"/>).</summary>
-    Signal = 1,
 
     /// <summary>[S-17603] The item with the reading's history faint behind it, edge to edge.</summary>
     GraphBehind = 2,
@@ -36,7 +34,7 @@ public sealed class PingConfig : GraphedReadingConfig, IStyled, IReadsSystem, IP
         StyleOption.Of(PingStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
         StyleOption.Of(PingStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
         StyleOption.Of(PingStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
-        StyleOption.Of(PingStyle.Signal, PingStr.Styles_Io_Signal.Local(), 0xE870),
+
     ];
 
     /// <summary>[S-6273] The reading's drawing.</summary>

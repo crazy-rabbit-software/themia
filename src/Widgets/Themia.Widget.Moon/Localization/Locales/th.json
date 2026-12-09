@@ -1,6 +1,4 @@
 {
-  "styles.moon.disc": "ดวงจันทร์",
-  "styles.moon.phaseMonth": "ข้างขึ้นข้างแรมทั้งเดือน",
   "widgetsC.moon.desc": "ข้างขึ้นข้างแรม เวลาดวงจันทร์ขึ้นและตก",
   "widgetsC.moon.label": "ดวงจันทร์"
 }

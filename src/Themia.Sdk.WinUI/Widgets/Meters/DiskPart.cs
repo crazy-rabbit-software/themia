@@ -25,10 +25,6 @@ namespace Themia.App.Widgets.Meters;
 /// <param name="widgetHost">[S-6913] Opens the drive in Explorer.</param>
 public abstract class DiskPart(IWidgetHost widgetHost) : MeterPart
 {
-    /// <summary>[S-6271] The bars' window: the totals of the last minute's readings, the graph's own top over them.</summary>
-    private const int BarWindow = 60;
-
-    private readonly Queue<double> _recent = new(BarWindow);
     private IDiskScope _config = new TheSystemDrive();
     private string _root = SystemDrive.Root;
 
@@ -95,64 +91,11 @@ public abstract class DiskPart(IWidgetHost widgetHost) : MeterPart
 
     public override bool CountsBytes => true;
 
-    /// <summary>[S-6271] Reads and writes of the drive the reading is about, from the snapshot the reading itself comes from.</summary>
-    public override MeterItemsWatch? WatchItems(ISystemFeeds hub, Action<IReadOnlyList<MeterItem>> onItems)
-        => MeterItemsWatch.Of(hub, Sources.DiskActivity, snapshot => Items(snapshot.Activity?.Rates), onItems);
-
     public override void ApplyConfig(WidgetConfig config, IMeterHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        var previous = (_config.Scope, _root);
         _config = config as IDiskScope ?? new TheSystemDrive();
         _root = DiskRules.Root(_config.Drive) ?? SystemDrive.Root;
-
-        // Another drive is another history ([S-1160]): the bars' window starts again with it.
-        if (previous != (_config.Scope, _root))
-        {
-            _recent.Clear();
-        }
-
-    }
-
-    /// <summary>[S-1161] The title follows the hub's walk of the volumes (a label renamed, a drive plugged in).</summary>
-    public override void Observe(MeterReading reading, IMeterHost host)
-    {
-        ArgumentNullException.ThrowIfNull(host);
-
-        if (reading is { Available: true, Value: { } total })
-        {
-            if (_recent.Count == BarWindow)
-            {
-                _recent.Dequeue();
-            }
-
-            _recent.Enqueue(total);
-        }
-    }
-
-    /// <summary>[S-15161] A read without a rate (the counters' first collection, a drive not there) keeps the rows, each "--".</summary>
-    private IReadOnlyList<MeterItem> Items(IReadOnlyDictionary<string, DiskRates>? byInstance)
-    {
-        var sample = DiskRules.Read(_config.Scope, _root, byInstance);
-        return sample.State == DiskReadingState.Rate ? Items(sample.Rates, [.. _recent]) : WaitingItems;
-    }
-
-    /// <summary>[S-15161] [S-6271] Before a rate: "Read --" and "Write --", no bar (WR-10: the bars' face, never the reading alone).</summary>
-    public override IReadOnlyList<MeterItem> WaitingItems =>
-    [
-        new MeterItem(null, MeterPressure.Normal, Str.Details_Disk_Read.Text(), "--"),
-        new MeterItem(null, MeterPressure.Normal, Str.Details_Disk_Write.Text(), "--"),
-    ];
-
-    /// <summary>[S-6271] "Read 42 MB/s" and "Write 8 MB/s", each a bar against the graph's top.</summary>
-    private static IReadOnlyList<MeterItem> Items(DiskRates rates, double[] recent)
-    {
-        var (read, write) = DiskRules.BarShares(rates, recent);
-        return
-        [
-            new MeterItem(read, MeterPressure.Normal, Str.Details_Disk_Read.Text(), Formatting.Rate(rates.Read)),
-            new MeterItem(write, MeterPressure.Normal, Str.Details_Disk_Write.Text(), Formatting.Rate(rates.Write)),
-        ];
     }
 
     /// <summary>[S-1166] Open the drive the reading is about in Explorer. Every drive at once has no one folder to open.</summary>

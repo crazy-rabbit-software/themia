@@ -23,13 +23,13 @@ public sealed class DriveShowsTests
     {
         foreach (var (shows, key) in new[] { (DriveShows.Any, "any"), (DriveShows.UsbStick, "usbStick"), (DriveShows.NetworkDrive, "networkDrive") })
         {
-            var config = new DriveConfig { Shows = shows, Drive = "E:\\", Style = DriveStyle.Ring };
+            var config = new DriveConfig { Shows = shows, Drive = "E:\\" };
             var json = JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig);
             Assert.Equal(key, (string)System.Text.Json.Nodes.JsonNode.Parse(json)!["shows"]!);
             var back = Assert.IsType<DriveConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-            Assert.Equal((shows, "E:\\", DriveStyle.Ring, Kind), (back.Shows, back.Drive, back.Style, back.Kind));
+            Assert.Equal((shows, "E:\\", Kind), (back.Shows, back.Drive, back.Kind));
             var copy = (DriveConfig)config.Clone();
-            Assert.Equal((shows, "E:\\", DriveStyle.Ring), (copy.Shows, copy.Drive, copy.Style));
+            Assert.Equal((shows, "E:\\"), (copy.Shows, copy.Drive));
         }
     }
 
@@ -78,7 +78,7 @@ public sealed class DriveShowsTests
     {
         var json = """
             { "schemaVersion": 1, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
-              { "id": "u", "x": 0.1, "y": 0.2, "w": 0.1, "h": 0.05, "config": { "kind": "usbStick", "drive": "E:\\", "style": "ring" } },
+              { "id": "u", "x": 0.1, "y": 0.2, "w": 0.1, "h": 0.05, "config": { "kind": "usbStick", "drive": "E:\\" } },
               { "id": "n", "x": 0.3, "y": 0.2, "w": 0.1, "h": 0.05, "config": { "kind": "networkDrive", "hiddenParts": ["subtitle"] } } ] } ] }
             """;
         var result = StateDocument.Parse(json);
@@ -86,9 +86,9 @@ public sealed class DriveShowsTests
         var widgets = result.State!.Views[0].Widgets;
         Assert.Equal(2, widgets.Count);
         var stick = Assert.IsType<DriveConfig>(widgets[0].Config);
-        Assert.Equal(("u", Kind, DriveShows.UsbStick, "E:\\", DriveStyle.Ring), (widgets[0].Id, widgets[0].Kind, stick.Shows, stick.Drive, stick.Style));
+        Assert.Equal(("u", Kind, DriveShows.UsbStick, "E:\\"), (widgets[0].Id, widgets[0].Kind, stick.Shows, stick.Drive));
         var share = Assert.IsType<DriveConfig>(widgets[1].Config);
-        Assert.Equal(("n", Kind, DriveShows.NetworkDrive, DriveStyle.Bar), (widgets[1].Id, widgets[1].Kind, share.Shows, share.Style));
+        Assert.Equal(("n", Kind, DriveShows.NetworkDrive), (widgets[1].Id, widgets[1].Kind, share.Shows));
         Assert.Equal([Themia.Sdk.Items.ItemPart.Subtitle], share.HiddenParts);
         Assert.Contains(result.Repairs, r => r.Contains("usbStick 'u'", StringComparison.Ordinal));
         Assert.Contains(result.Repairs, r => r.Contains("networkDrive 'n'", StringComparison.Ordinal));

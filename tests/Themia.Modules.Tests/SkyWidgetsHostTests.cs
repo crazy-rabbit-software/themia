@@ -63,10 +63,10 @@ public sealed class SkyWidgetsHostTests
     public void S3100_clone_copies_every_field()
     {
         var sun = (SunConfig)new SunConfig { Latitude = 1, Longitude = 2, Place = "P", Style = SunStyle.DayBar }.Clone();
-        var moon = (MoonConfig)new MoonConfig { Latitude = 3, Longitude = 4, Place = "Q", Style = MoonStyle.PhaseMonth }.Clone();
+        var moon = (MoonConfig)new MoonConfig { Latitude = 3, Longitude = 4, Place = "Q" }.Clone();
 
         Assert.Equal((1d, 2d, "P", SunStyle.DayBar), (sun.Latitude, sun.Longitude, sun.Place, sun.Style));
-        Assert.Equal((3d, 4d, "Q", MoonStyle.PhaseMonth), (moon.Latitude, moon.Longitude, moon.Place, moon.Style));
+        Assert.Equal((3d, 4d, "Q"), (moon.Latitude, moon.Longitude, moon.Place));
     }
 
     [Theory]

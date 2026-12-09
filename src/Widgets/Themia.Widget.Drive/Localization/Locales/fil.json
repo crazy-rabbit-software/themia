@@ -1,5 +1,4 @@
 {
   "drives.drive.desc": "Espasyo at file system ng isang drive, pati mga mapped drive",
-  "drives.drive.label": "Drive",
-  "styles.io.bar": "Bar"
+  "drives.drive.label": "Drive"
 }

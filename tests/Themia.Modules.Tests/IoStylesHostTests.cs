@@ -13,9 +13,8 @@ namespace Themia.Modules.Tests;
 public sealed class IoStylesHostTests
 {
     [Theory]
-    [InlineData("disk", "number,graphBehind,graphBelow,bars")]
-    [InlineData("ping", "number,graphBehind,graphBelow,signal")]
-    [InlineData("drive", "bar,ring")]
+    [InlineData("disk", "number,graphBehind,graphBelow")]
+    [InlineData("ping", "number,graphBehind,graphBelow")]
     public void S6270_S6274_each_kind_offers_its_styles_in_menu_order(string kindId, string names)
     {
         var kind = new WidgetId(kindId);
@@ -26,8 +25,7 @@ public sealed class IoStylesHostTests
     [Fact]
     public void S6270_S6274_a_clone_keeps_the_style()
     {
-        Assert.Equal(DiskStyle.Bars, ((DiskConfig)new DiskConfig { Style = DiskStyle.Bars }.Clone()).Style);
-        Assert.Equal(PingStyle.Signal, ((PingConfig)new PingConfig { Style = PingStyle.Signal }.Clone()).Style);
-        Assert.Equal(DriveStyle.Ring, ((DriveConfig)new DriveConfig { Style = DriveStyle.Ring, Drive = "D:\\" }.Clone()).Style);
+        Assert.Equal(DiskStyle.GraphBelow, ((DiskConfig)new DiskConfig { Style = DiskStyle.GraphBelow }.Clone()).Style);
+        Assert.Equal(PingStyle.GraphBehind, ((PingConfig)new PingConfig { Style = PingStyle.GraphBehind }.Clone()).Style);
     }
 }

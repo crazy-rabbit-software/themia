@@ -8,15 +8,13 @@ using Themia.Widget.Memory;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-6315] The memory reading's drawings: the same share in use, three ways ([S-6000]).</summary>
+/// <summary>[S-6315] The memory reading's drawings: the same share in use, four ways ([S-6000]; the bar retired 2026-12-09).</summary>
 [JsonConverter(typeof(StyleJsonConverter<MemoryStyle>))]
 public enum MemoryStyle
 {
     /// <summary>[S-1130] The share alone, at 28.</summary>
     Number = 0,
 
-    /// <summary>[S-6316] The reading over one bar, used against free.</summary>
-    Bar = 1,
 
     /// <summary>[S-6314] The reading inside a half-circle gauge.</summary>
     Gauge = 2,
@@ -39,7 +37,7 @@ public sealed class MemoryConfig : GraphedReadingConfig, IStyled, IReadsSystem
         StyleOption.Of(MemoryStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
         StyleOption.Of(MemoryStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
         StyleOption.Of(MemoryStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
-        StyleOption.Of(MemoryStyle.Bar, MemoryStr.Styles_Memory_Bar.Local(), 0xE7A5),
+
         StyleOption.Of(MemoryStyle.Gauge, MemoryStr.Styles_Memory_Gauge.Local(), 0xEC4A),
     ];
 

@@ -6,7 +6,7 @@ using Themia.Sdk;
 
 namespace Themia.App.Widgets.Meters;
 
-/// <summary>[S-1170] Round-trip time to a host, the reading alone: the latency at 28, or over signal bars ([S-6273]); the host's prober and header are the SDK's <see cref="PingPart"/>.</summary>
+/// <summary>[S-1170] Round-trip time to a host, the reading as an item, with its graph or without ([S-6273]); the host's prober is the SDK's <see cref="PingPart"/>.</summary>
 internal sealed class PingMeter : PingPart
 {
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
@@ -19,7 +19,7 @@ internal sealed class PingMeter : PingPart
     /// <summary>[S-6273] The drawing a style is.</summary>
     internal static MeterLook Look(PingStyle style) => style switch
     {
-        PingStyle.Signal => MeterLook.Signal,
+
         PingStyle.GraphBehind => MeterLook.GraphBehind,
         PingStyle.GraphBelow => MeterLook.GraphUnder,
         _ => MeterLook.Item,

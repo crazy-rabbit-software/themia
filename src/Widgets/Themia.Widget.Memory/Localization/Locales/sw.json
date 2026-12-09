@@ -1,8 +1,5 @@
 {
-  "styles.memory.bar": "Upau",
-  "styles.memory.free": "{size} wazi",
   "styles.memory.gauge": "Kipimo",
-  "styles.memory.used": "{size} inatumika",
   "widgetsA.catalog.memory.description": "Kumbukumbu halisi inayotumika",
   "widgetsA.catalog.memory.label": "Kumbukumbu"
 }

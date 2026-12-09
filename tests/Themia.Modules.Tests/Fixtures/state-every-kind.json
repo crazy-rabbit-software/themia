@@ -1241,7 +1241,6 @@
           "scale": 1,
           "config": {
             "kind": "moon",
-            "style": "disc",
             "latitude": 47.37,
             "longitude": 8.54,
             "place": "Zurich",
@@ -1462,7 +1461,6 @@
           "scale": 1,
           "config": {
             "kind": "drive",
-            "style": "bar",
             "shows": "any",
             "drive": "",
             "hiddenParts": [],

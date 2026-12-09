@@ -1,5 +1,4 @@
 {
   "drives.drive.desc": "Espaço e sistema de arquivos de uma unidade, inclusive mapeadas",
-  "drives.drive.label": "Unidade",
-  "styles.io.bar": "Barra"
+  "drives.drive.label": "Unidade"
 }

@@ -6,7 +6,6 @@
     "widgetsA.catalog.diskWrite.label",
     "widgetsA.catalog.diskWrite.description"
   ],
-  "styles.io.bars": "Bars",
   "widgetsA.catalog.disk.description": "Disk reads and writes per second",
   "widgetsA.catalog.disk.label": "Disk",
   "widgetsA.catalog.diskRead.description": "A drive's reads per second",

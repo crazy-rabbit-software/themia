@@ -60,14 +60,14 @@ public sealed class SystemStateFixtureTests
         var cpu = Assert.IsType<CpuConfig>(configs[0]);
         Assert.Equal(CpuStyle.Gauge, cpu.Style);
         var memory = Assert.IsType<MemoryConfig>(configs[1]);
-        Assert.Equal(MemoryStyle.Bar, memory.Style);
+        Assert.Equal(MemoryStyle.Gauge, memory.Style);
         // [S-17182] The battery is a device item now: its parts, no style.
         Assert.Empty(Assert.IsType<BatteryConfig>(configs[2]).HiddenParts);
         var disk = Assert.IsType<DiskConfig>(configs[3]);
-        Assert.Equal((DiskStyle.Bars, DiskScope.OneDrive, "D:\\"), (disk.Style, disk.Scope, disk.Drive));
+        Assert.Equal((DiskStyle.GraphBelow, DiskScope.OneDrive, "D:\\"), (disk.Style, disk.Scope, disk.Drive));
         Assert.IsType<NetworkConfig>(configs[4]);
         var ping = Assert.IsType<PingConfig>(configs[5]);
-        Assert.Equal((PingStyle.Signal, "example.com"), (ping.Style, ping.Host));
+        Assert.Equal((PingStyle.GraphBehind, "example.com"), (ping.Style, ping.Host));
         var gpu = Assert.IsType<GpuConfig>(configs[6]);
         Assert.Equal((GpuStyle.Gauge, 1), (gpu.Style, gpu.Adapter));
 
@@ -79,7 +79,7 @@ public sealed class SystemStateFixtureTests
         Assert.True(Assert.IsType<Themia.Widget.NetworkFacts.NetworkPublicAddressConfig>(configs[12]).ShowsPublicAddress);
 
         var drive = Assert.IsType<DriveConfig>(configs[18]);
-        Assert.Equal((DriveStyle.Ring, "E:\\"), (drive.Style, drive.Drive));
+        Assert.Equal("E:\\", drive.Drive);
         // [S-17423] The drive list of the USB sticks, its rows kept.
         var sticks = Assert.IsType<DrivesConfig>(configs[19]);
         Assert.Equal((DrivesShows.UsbSticks, 3), (sticks.Shows, sticks.Rows));

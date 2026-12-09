@@ -29,16 +29,14 @@ public sealed class PingMenuTests
         var host = Assert.Single(menu.Lines);
         Assert.Equal(Str.WidgetsB_Settings_Ping_Host_Label.Text(), host.Text);
         Assert.Empty(menu.StyleLines);
-        Assert.Empty(Build(new PingConfig { Style = PingStyle.Signal }).StyleLines);
     }
 
     [Fact]
-    public void S1175_the_reading_is_one_height_and_the_signal_bars_a_picture_under_it()
+    public void S1175_the_reading_is_one_item_tall_and_has_no_signal_bars()
     {
         var kind = ModuleCatalog.Of(new WidgetId("ping"));
-        Assert.Equal(["number", "graphBehind", "graphBelow", "signal"], WidgetStyles.For(new WidgetId("ping")).Select(s => s.Name));
+        Assert.Equal(["number", "graphBehind", "graphBelow"], WidgetStyles.For(new WidgetId("ping")).Select(s => s.Name));
         Assert.Equal(60, kind.Sizing(new PingConfig()).Natural.Height);
-        Assert.Equal(12 + 44 + 32 + 12, kind.Sizing(new PingConfig { Style = PingStyle.Signal }).Natural.Height);
     }
 
     [Fact]

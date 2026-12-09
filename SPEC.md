@@ -993,8 +993,8 @@ shared row and moon drawing) and `SkyPlaceRows` (the shared place line on their 
 
 - **[S-3100]** The sky is two atoms and two families ([S-14604]): **Sun** (`sun`, the sun's day as a graphic: the
   path or the day bar, headerless by default, [S-11110]), **Sun times** (a widget a time: sunrise, sunset, daylight,
-  solar noon, dawn, dusk, [S-11115], [S-14690]), **Moon** (`moon`, the lit share and the phase, or the month's phases,
-  [S-11120]) and **Moon times** (moonrise, moonset, the next full and new moon, [S-11125], [S-14695]); the ready-made groups "Sun" and "Moon" are the old
+  solar noon, dawn, dusk, [S-11115], [S-14690]), **Moon** (`moon`, the lit share and the phase,
+  [S-11120]; the month's phases retired 2026-12-09) and **Moon times** (moonrise, moonset, the next full and new moon, [S-11125], [S-14695]); the ready-made groups "Sun" and "Moon" are the old
   cards ([S-11172]). All sit in the add menu's Weather & sky subject ([S-3511]), name their place in
   the header's label where they show a header ([S-2260]), start at Zürich ([S-11801]), so they
   need setting up only once their place is cleared ([S-2848]), and have no keys ([S-1996]). There is no combined kind: `SunMoon` (16) is gone and
@@ -6706,38 +6706,19 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   starts or exits instead of laying the whole tile out, and the rows reused by position that show
   the same process are not touched ([S-6332]).
 - **[S-6300]** **Meter styles** ([S-6000]): a meter's style says what stands under its reading
-  (`MeterLook`: the history, a gauge, the kind's items as columns, rows, rings or graphs, the battery,
-  a ring, the signal bars, two readings); the reading is the same Readout in every style. The parts are
-  the family's Chart and Row blocks ([S-6711], [S-6717]), laid out by `MeterPlan` (tests
-  `MeterPlanTests`), so a CPU gauge and a memory gauge of one size are one gauge; each stands 8 under
-  the reading, inside the content inset. A kind's items come from the hub like its reading
-  (`MeterPart.WatchItems`, [S-2500]): one read per tick for every widget, watched only while a style
-  draws them and let go when another style is chosen ([S-6005]). Show history and Chart span stay
-  the Graph style's settings. Debug: `--machine sample` draws the sample machine's reading and items ([S-1931]) in
-  every style.
-- **[S-15161]** **Items before the first read** (WR-10: no data keeps the face): until the hub's first read of a kind's
-  items (or while a read has none for it: the disk counters' first collection, a drive not listed) its looks draw the
-  kind's items as they will stand, each without a reading ("--", no bar lit, the disabled role; `MeterPart.WaitingItems`):
-  the disk's Read and Write rows. Never the reading alone over an empty card (the bars style showed its glyph and "--"
-  alone wherever a render or a start beat the counters' first rate). Debug renders: `--state waiting` draws it.
+  (`MeterLook`: the item, the item with its graph behind it or under it, or the gauge; the bar rows, the
+  battery, the ring and the signal bars retired 2026-12-09, WR-28); a CPU gauge and a memory gauge of one size are one
+  gauge. Debug: `--machine sample` draws the sample machine's reading ([S-1931]) in every style.
+- **[S-15161]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no meter draws items any more (the disk's bars and the memory's bar were the last); `MeterPart.WaitingItems` and `--state waiting` are gone.)*
 - **[S-15744]** **A meter's sample state** (WR-10, WR-15: the audit judges a running reading by its pictures): every
   meter (`MeterView`) offers the render state `sample` first, drawn on the sample machine ([S-1931]: the render installs
-  it for a system kind's `sample` state, as `--machine sample`), so each style is drawn with its readings and items (the
-  cores' bars, rings and graphs, the disk's rate and rows) and a hover or pressed render reads the same values as rest.
+  it for a system kind's `sample` state, as `--machine sample`), so each style is drawn with its readings and a hover or pressed render reads the same values as rest.
 - **[S-15745]** **A card that opens something lights under the pointer** (WR-13, owner 2026-11-19: "when hovering over a
   widget it also does not show the hover effect"): a meter whose click opens Task Manager (`MeterView`) and the drive card
   (its root in Explorer) light as one item, the item layer's hover fill over the card's whole box and its pressed fill
   pressed (`OpensLight`, through `LinkLook.Opens`), registered for the pointer renders; never in edit mode, never while
   the click opens nothing. A meter of one drive still publishes its drive and lights for it elsewhere ([S-11953]).
-- **[S-15748]** **A meter is as tall as it draws, and its running number never moves** (WR-1, WR-5, WR-15): the bar rows'
-  look (`MeterLook.Rows`: the disk's bars, the memory's bar) is as tall as its reading's line from its first ink on the
-  content's top, in whole cells ([S-17843]), and its rows at their one size right under it, touching (`MeterSizing.Reading`): no 8 between them and no
-  inset under the rows, which carry their own (the disk's bars had stood 28.7 DIP of empty card under Write at 240 × 124).
-  The item's value stands at the item's end in its column (`ItemLayout.Face` holds the widest), so a new value never
-  moves the texts ([S-17190]; the Number look before it held its kind's widest, `ReadoutBlock.Hold`, [S-14319]).
- ([S-1123]: the accent, Caution from 70 %, Critical
-  from 90 %); an item with no reading is the disabled role, never "idle". The heat-map shades
-  (`LoadTint`) are gone with the tiles ([S-6305]).
+- **[S-15748]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the bar rows' look is gone; the item's value standing in its column is [S-17190]'s.)*
 - **[S-15752]** *(Retired 2026-12-08 with the Number look, [S-17190]: a reading is the item, of fixed sizes.)* **A
   meter's number scales down whole**: the Number look's glyph, figures and unit were one block scaled down together.
 - **[S-15754]** **The whole view is the item that lights** ([S-15745]; WR-3, WR-13): `OpensLight` gives a view with no
@@ -6751,9 +6732,7 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   round caps). The reading stands centred on the gauge's foot at 28 in the bowl (its width less 24 a side, its height
   less 8), the gauge and its reading one face scaled as one in the card ([S-17844]), its unit at the value's size ([S-17841]).
 - **[S-6303]** *(Retired with the CPU cores widget, [S-17479]: no meter draws its items as columns; `MeterLook.Columns` is gone.)*
-- **[S-6304]** **Rows**: per item a fact row ([S-6711]: the label secondary, the value primary and
-  end-aligned) whose inline meter (`ChartBar`) takes all the room between them, the label at most half
-  the content; whole 28 rows from 8 under the reading, the rest shed from the end (`MeterPlan.Rows`).
+- **[S-6304]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the bar rows were the disk's bars' and the memory's bar's; `MeterLook.Rows` is gone.)*
 - **[S-6305]** *(Retired with the CPU cores widget, [S-17479]: no meter draws its items as rings; `MeterLook.Tiles` is gone.)*
 - Not ported / different: the original's `visibleMetrics` multi-select and everything it switched
   (removed by [S-1762]). The audit's `MeterLadder` was not built; `MeterFace` and `Disclosure` went
@@ -8252,40 +8231,21 @@ Package SYS-P3. Both meters are modules (`src/Widgets/Themia.Widget.Battery`, `.
 
 ### The network, disk, battery and ping styles
 
-Styles ([S-6000]) of the I/O meters, on the shared `MeterView` (`MeterLook`, [S-6300]), each the
-Readout and a part of the family's Chart block under it, laid out by `MeterPlan`. The hub, the series
-and their history are the same in every style. Tests `MeterPlanTests`, `IoStylesTests` (`S626x_`, `S627x_`).
+Styles ([S-6000]) of the I/O meters (`MeterLook`, [S-6300]). The picture styles (the battery, the signal bars, the
+ring, the disk's bars) retired 2026-12-09 (WR-28). The hub, the series and their history are the same in every style.
 
-- **[S-6261]** A picture style (the battery, the signal bars) is the reading at the top on its step and
-  the picture 8 under it, start-aligned, as large as the rest of the content allows at its own aspect;
-  a picture under 16 is not drawn and the reading stands alone (`MeterPlan.Battery`, `MeterPlan.Signal`).
-- **[S-6262]** **Battery** (battery): a battery drawn as Windows' battery glyph is: a body twice as wide
-  as tall with an outline of 2 in the secondary role and the one radius, a 4-wide round cap at its right
-  (two fifths of its height, centred), and, 4 inside the outline, a fill from the left to the charge in
-  its role ([S-1123]). While charging the bolt (16, 32 or 48: the largest within three quarters of the
-  fill's room) stands in the middle of the body. Not on this PC: outline and fill disabled, at the middle.
-- **[S-6263]** **Signal bars** (ping): four bars 4 apart rising left to right on one line, as Windows'
-  Wi-Fi signal (a box a quarter wider than tall, as tall as the room under the reading; the one radius,
-  round when a bar is narrower than 8), as many in the reading's role (the accent, Caution, Critical) as
-  the last answer earns: up to 50 ms 4 bars, up to 100 ms 3, up to 200 ms 2, slower 1, an unanswered
-  probe or none yet 0 (`PingSignal.Thresholds`); the rest the Track role. The latency is the reading.
+- **[S-6261]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no picture style is left (the battery became a device item, [S-17182]; the signal bars went).)*
+- **[S-6262]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no meter draws the battery picture; `MeterPlan.Picture` is gone.)*
+- **[S-6263]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the ping has no signal bars; `PingSignal` is gone.)*
 - **[S-6264]** *(Retired 2026-12-08 by [S-17190]: the network's download and upload are two items of one list.)*
   **Numbers** (network): download and upload, two Readouts at 28 on one line, scaled up as one block. The disk's two
   directions are its Bars style's rows ([S-6265]).
-- **[S-6265]** **Bars** (disk): the total rate as the reading, and under it a labelled row for reads
-  and one for writes ("Read  42 MB/s"), each with a bar (the shared bar rows, [S-6304]).
-- **[S-6266]** **Ring** (battery): the Chart block's ring of the charge in its role, as large as the
-  content's short side, start-aligned, the reading centred in it on the step its widest case takes in
-  three quarters of the hole's width and half its height (`MeterPlan.Ring`, `RingReading`); under 48
-  the reading stands alone. The drive's ring ([S-6274]) is the same ring with the space line under it
-  (G6); `RingFace` is gone.
+- **[S-6265]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the disk has no bars; its reads and writes are its item's line ([S-1168]) and the Disk read and Disk write widgets ([S-1165]).)*
+- **[S-6266]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no meter draws a ring (the drive's went too, [S-6274]); `MeterLook.Ring` is gone.)*
 - **[S-6267]** Only the graph style draws the history (`GaugeConfig.DrawsHistory`); a styled meter's
   menu offers no Show history switch ([S-1122]), the chart span stays (under Style).
 - [S-6270]: moved with the Network widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Network/`).
-- **[S-6271]** Disk: `DiskConfig.Style`, **Graph** ([S-1820]) and **Bars** ([S-6265]). A bar's share
-  is its rate against the top the graph would have: the doubling of 1 MB/s past the peak of the last
-  minute's totals and this sample's ([S-1821], `DiskRules.BarShares`), so idle reads as a sliver; the
-  window starts again when the drive or the scope changes.
+- **[S-6271]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the disk's styles are Number, Graph behind and Graph below ([S-1168]); `DiskRules.BarShares` is gone.)*
 - [S-6272]: moved with the Battery widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Battery/`).
 - [S-6273]: moved with the Ping widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Ping/`).
 
@@ -8451,9 +8411,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   No samples yet is the band at its baseline with "No data yet" ([S-6753]). The band is the whole card, its top edge
   too (`MeterView` owns it, [S-5700]; the plot edge to edge, [S-6754]): Simple, its line runs from the card's top to
   its foot; the kind's mark (Ping's problem glyph) keeps the inset over it.
-- **[S-11003]** **A dial** (Gauge, Ring): its face's natural diameter holds the widest reading at 28 there (24 either
-  side of a gauge's bowl, 8 over its foot; three quarters of a ring's hole), up to 296; the face is scaled as one in its
-  card ([S-17844]). `MeterSizing.GaugeIn` and `RingIn` remain the box rules of a dial laid in a content box (the drive's ring).
+- **[S-11003]** **The gauge**: its face's natural diameter holds the widest reading at 28 there (24 either side of its
+  bowl, 8 over its foot), up to 296; the face is scaled as one in its card ([S-17844]). (The ring retired 2026-12-09, WR-28.)
 - **[S-17840]** **Whole cells, the face fitted inside** (WR-6, owner 2026-11-20: "the widgets should not have the size
   increments anymore but should be incrementable in steps of one"): a sizing made whole (`WidgetSizing.Whole`) has its
   least, natural and greatest boxes up to whole desktop grid cells (10) and, for a face that scales as one, its most height
@@ -8462,8 +8421,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   meters' dials, the air index's gauge and Weather now's Large icon and Minimal are whole. Tests
   `SystemAtomsTests.S17844_`, `ReadingFaceFloorTests.S17842_`.
 - **[S-17841]** **A reading's unit at the value's size** (WR-21, owner 2026-12-09: "the unit should be shown in the same
-  font size as the value itself"): a meter's reading in every look that draws it (the gauge, the ring, the head of the bar
-  rows, the battery, the signal bars) draws its unit on the value's line at the value's size, regular and secondary, as the
+  font size as the value itself"): a meter's reading in every look that draws it (the gauge; the item's value block draws it so too) draws its unit on the value's line at the value's size, regular and secondary, as the
   item's value block does ([S-17730]): `ReadoutBlock.UnitAtValue`, measured so (`ReadoutText.UnitAtValue`,
   `ReadoutRules.UnitSize`, `MeterSizing.Identified`). Such a unit is the value's line and never gives way before it.
   Tests `SystemAtomsTests.S17844_`.
@@ -8473,22 +8431,14 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   text reaches the legibility floor (`FaceParts.WholeLeastBox`, [S-12833]'s 9 DIP), so no unit, glyph or caption gives way
   inside its range; the range starts there, raised over the stated least where that one would cut a part. Tests
   `ReadingFaceFloorTests.S17842_`, the kinds' tests.
-- **[S-17843]** **The bar rows on whole cells, one row height** (WR-6, WR-11): the Rows look's head (the card's top and the
-  reading's line from its first ink, `MeterSizing.RowsHead`) is whole cells (40) and its rows the family's row in whole
-  cells (`MeterSizing.RowHeight`, 30), so the memory's bar is 70 tall (one row) and the disk's bars 100 (Read and Write),
-  their rows one height; the view stands the reading's line box on that head, ending where the first row starts (WR-1,
-  WR-2), its first ink within its figures' leading of the content's top (`MeterView` Rows). Tests
-  `SystemAtomsTests.S17190_`, `MemoryTests.S1130_`.
+- **[S-17843]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no bar rows are left; `MeterSizing.RowsHead` and `RowHeight` are gone.)*
 - **[S-17844]** **A dial and its reading scale as one** (WR-7, WR-14, owner 2026-11-19: "All together, scaled"; "you should
-  be able to make the clock even smaller"): the gauge or the ring and its reading (glyph, number, unit) are one face, the
+  be able to make the clock even smaller"): the gauge and its reading (glyph, number, unit) are one face, the
   dial at its natural diameter (`MeterSizing.DialNatural`) with the reading at 28 in it, drawn in the one block panel
   (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its least is
-  that face where the reading reaches the floor (`MeterSizing.DialLeast`: its glyph at 12 where it leads, else its figures
-  at 9), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 100 × 60, 190 × 110, 380 × 210 (relaxed
+  that face where the reading reaches the floor (`MeterSizing.DialLeast`: its glyph at 12), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 100 × 60, 190 × 110, 380 × 210 (relaxed
   past it). Tests `SystemAtomsTests.S17844_`, `CpuTests.S6311_`.
-- **[S-11004]** **A picture under the reading** (the battery, the signal bars): 8 under the reading, its
-  height the room left (a battery's body 24..64, twice as wide, its cap 4; the bars' box 24..48), so a
-  taller card is a larger picture (`MeterSizing.BatteryIn`, `SignalIn`).
+- **[S-11004]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no picture is drawn under a reading; `MeterSizing.BatteryIn` and `SignalIn` are gone.)*
 - **[S-11005]** *(Retired with the CPU cores widget, [S-17479]: no atom of items alone; `MeterAtom` and `MeterSizing.Columns`, `Tiles`, `Graphs` are gone.)*
 - **[S-11006]** *(Retired with the GPU engines widget, [S-17471]: no rows of items alone; `MeterSizing.ItemRows` is gone.)*
 - **[S-11007]** *(Retired by [S-14604]: a fact is a single metric of its own; no card of picked facts.)* **Facts** keep the header and show fact rows alone, no hero (the reading atom is the

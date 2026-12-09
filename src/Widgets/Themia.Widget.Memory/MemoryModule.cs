@@ -42,7 +42,7 @@ public sealed class MemoryModule : IWidgetModule
 
     /// <summary>[S-1130] [S-11001] The reading's sizing in its drawing: the number one height, the bar one row under it, the gauge as its dial.</summary>
     internal static WidgetSizing Sizing(MemoryConfig config)
-        => MeterSizing.Reading(MemoryMeter.Look(config.Style), ReadoutRules.Split(Formatting.Percent(1)), rows: 1);
+        => MeterSizing.Reading(MemoryMeter.Look(config.Style), ReadoutRules.Split(Formatting.Percent(1)));
 
     /// <summary>[S-3719] Nothing to set but the style and the card's look.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

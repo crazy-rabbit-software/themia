@@ -24,16 +24,9 @@ public sealed class MoonMenuTests
 
         Assert.Empty(lines.StyleLines);
         Assert.Equal(["-", Str.Shell_Place_UseDevice.Text(), Str.Shell_Place_Location.Text()], lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));
-    }
 
-    [Fact]
-    public void S3108_the_month_of_phases_offers_no_longitude()
-    {
-        var disc = Assert.Single(Build(new MoonConfig { Style = MoonStyle.Disc }).Lines, l => l.Search is not null).Search!;
-        var month = Assert.Single(Build(new MoonConfig { Style = MoonStyle.PhaseMonth }).Lines, l => l.Search is not null).Search!;
-
-        Assert.Contains(disc.Fixed, f => f.Text == Str.SunMoon_Longitude_Label.Text());
-        Assert.DoesNotContain(month.Fixed, f => f.Text == Str.SunMoon_Longitude_Label.Text());
-        Assert.Contains(month.Fixed, f => f.Text == Str.SunMoon_Latitude_Label.Text());
+        // The place's search offers the longitude: the disc's rise and set are the place's.
+        var search = Assert.Single(lines.Lines, l => l.Search is not null).Search!;
+        Assert.Contains(search.Fixed, f => f.Text == Str.SunMoon_Longitude_Label.Text());
     }
 }

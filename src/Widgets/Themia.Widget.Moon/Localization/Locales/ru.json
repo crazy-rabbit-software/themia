@@ -1,6 +1,4 @@
 {
-  "styles.moon.disc": "Диск",
-  "styles.moon.phaseMonth": "Фазы месяца",
   "widgetsC.moon.desc": "Фаза луны, восход и заход",
   "widgetsC.moon.label": "Луна"
 }

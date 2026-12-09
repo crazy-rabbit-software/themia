@@ -1,5 +1,4 @@
 {
   "drives.drive.desc": "Miejsce i system plików jednego dysku, także zamapowanego",
-  "drives.drive.label": "Dysk",
-  "styles.io.bar": "Pasek"
+  "drives.drive.label": "Dysk"
 }
