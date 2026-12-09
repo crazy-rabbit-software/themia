@@ -11,12 +11,13 @@ export const meta = {
 }
 
 // args: { repo: '<checkout to audit>', out: '<scratch dir for renders and reports>', exe?: '<Debug Themia.exe>',
-//         kinds?: ['calendar', ...] | 'all', changed?: '<git range>' }
+//         kinds?: ['calendar', ...] | 'all', changed?: '<git range>', model?: '<the model every agent of the audit runs on>' }
 // [S-14344] The kinds: the ones given, 'all' for the full sweep, or by default those the branch changed against winui
 // (scripts/changes.py, each pick printed with why); the pictures come from the one cached render pass the checks share
 // (scripts/renders.py), so what the checks already drew on this build is not drawn again.
 const A = args || {}
 if (!A.repo || !A.out) throw new Error('widget-audit needs args.repo and args.out')
+const ON = A.model ? { model: A.model } : {}
 const RULES = `${A.repo}/docs/WIDGET-RULES.md`
 const SELECT = A.kinds === 'all' ? '--all' : Array.isArray(A.kinds) ? `--kinds ${A.kinds.join(',')}` : `--changed${A.changed ? ` ${A.changed}` : ''}`
 const HYGIENE = 'Build only with --artifacts-path under args.out and -nodeReuse:false. Every Themia.exe run has a hard timeout and is killed when it overruns; never start Themia.exe without --render or --check as its first argument; never touch %APPDATA%\\Themia or %LOCALAPPDATA%\\Programs\\Themia. Leave no process running when you return.'
@@ -113,7 +114,7 @@ const rendered = await agent(
 4. Machine checks over one render pass (the second script draws nothing new): \`python scripts/item-check.py --exe <exe> ${SELECT} --out ${A.out}/item\` (item boxes from the render's layout dump: edge to edge, no gaps or overlaps, whole grid cells, nothing above the first item), then \`python scripts/gap-check.py --exe <exe> ${SELECT} --out ${A.out}/gap\`. Every finding either script prints goes into "machine". A render option the rules need that does not exist goes into "missing" with what is missing.
 5. For each kind, list the PNGs the checks linked into ${A.out}/gap/png and ${A.out}/item/png (every state, every style as <state>@<style>, the range, the cells round its natural and every desktop size). Also draw, per kind, its sample state at 10, 13 and 20 grid cells tall (the cell is 10 DIP at the render's scale) at its natural width: \`python scripts/renders.py --exe <exe> --kinds <kind> --state sample --sizes "<w>x100;<w>x130;<w>x200" --out ${A.out}/cells\`, and the same under the pointer (WR-12, WR-13): add \`--flags="--hover 0.5,0.3"\`, then \`--flags="--pressed 0.5,0.3"\`, with --out ${A.out}/hover. Return absolute paths.
 Do not judge anything yourself. ${HYGIENE}`,
-  { phase: 'Render', schema: RENDER_SCHEMA, label: 'render + machine checks' },
+  { ...ON, phase: 'Render', schema: RENDER_SCHEMA, label: 'render + machine checks' },
 )
 if (!rendered) throw new Error('render stage died')
 if (!rendered.rules || !rendered.rules.length) throw new Error(`no rule ids read from ${RULES}`)
@@ -134,7 +135,7 @@ ${batch.map(k => `- ${k.kind} (states: ${k.states.join(', ') || 'default'})\n  $
 Machine findings already known for these kinds (confirm them in the picture, and look for what they missed):
 ${rendered.machine.filter(m => batch.some(k => k.kind === m.kind)).map(m => `- ${m.kind} ${m.state || ''} ${m.size || ''} ${m.check}: ${m.detail}`).join('\n') || '- none'}
 For EVERY kind give a verdict for EVERY rule ${ruleIds.join(', ')} (${ruleIds.length} verdicts per kind, no rule skipped): pass, fail, na (the rule cannot apply to this kind, say why), or unverified (no picture shows it, e.g. no hover render). A fail names the png, state, size and what you see, measured: where it matters, measure with python + PIL (card edge = alpha, item band/ink edges) instead of eyeballing, and give the DIP numbers. Typical misses to look for: items standing inside a padding band instead of reaching the card's left/right edges (WR-3); a gap over the first item (WR-1); gaps between rows (WR-2); rows of unequal or non-whole-cell height at 10/13/20 cells (WR-6); a status line in place of the face when there is no data (WR-10); a reading and caption drifting apart (WR-7).`,
-    { phase: 'Review', schema: VERDICTS_SCHEMA, label: `review ${i + 1}/${batches.length}: ${batch.map(k => k.kind).join(', ')}` },
+    { ...ON, phase: 'Review', schema: VERDICTS_SCHEMA, label: `review ${i + 1}/${batches.length}: ${batch.map(k => k.kind).join(', ')}` },
   ),
   (review, batch, i) => {
     if (!review) return null
@@ -144,7 +145,7 @@ For EVERY kind give a verdict for EVERY rule ${ruleIds.join(', ')} (${ruleIds.le
       `A reviewer says these Themia widgets break the owner's rules (${RULES}). Try to REFUTE each: open the png, measure it with python + PIL (card edges by alpha, item bands and ink by colour), and decide whether the rule's words are really broken. Default to real=true when the picture is ambiguous: the owner judges by these pictures.
 ${fails.map(f => `- ${f.kind} ${f.rule} (${f.state || ''} ${f.size || ''}) ${f.png || ''}: ${f.evidence}`).join('\n')}
 Return one result per item, with what you measured.`,
-      { phase: 'Refute', schema: REFUTE_SCHEMA, label: `refute ${i + 1}/${batches.length}` },
+      { ...ON, phase: 'Refute', schema: REFUTE_SCHEMA, label: `refute ${i + 1}/${batches.length}` },
     ).then(r => ({ verdicts: review.verdicts, refuted: r ? r.results.filter(x => !x.real) : [] }))
   },
 )
@@ -164,7 +165,7 @@ const coverage = await agent(
   `Completeness critic for the Themia widget audit of ${A.repo}. Rules: ${RULES}.
 1. Read scripts/gap-check.py and scripts/item-check.py and every exemption, allowance or tolerance they encode (gap-check.py: PICTURES, WINDOWS_LOOK, TILE, POWER, ONE_LINE, GRAPH/GRAPHS, INSET, TOLERANCE, EDGE; item-check.py: TOL, PX, sliver_of; and any added since: insets, slack, side allowances, …), and the SPEC entries they cite. List every one the owner did not grant in words in ${RULES} ("Exemptions granted by the owner" or a rule's own quote) as ungrantedExemptions, saying which rule it weakens. An allowance that keeps items inside a padding band is one.
 2. Gaps in coverage: kinds in src/Widgets with no renders, states or styles a kind offers that were not rendered, rules marked unverified (${verdicts.filter(v => v.verdict === 'unverified').map(v => `${v.kind} ${v.rule}`).join('; ') || 'none'}), and these holes: ${holes.join('; ') || 'none'}. Missing checks reported by the render stage: ${rendered.missing.join('; ') || 'none'}.`,
-  { phase: 'Coverage', schema: COVERAGE_SCHEMA, label: 'completeness critic' },
+  { ...ON, phase: 'Coverage', schema: COVERAGE_SCHEMA, label: 'completeness critic' },
 )
 
 const failures = verdicts.filter(v => v.verdict === 'fail')
