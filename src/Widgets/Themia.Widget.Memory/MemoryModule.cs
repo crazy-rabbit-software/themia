@@ -48,7 +48,7 @@ public sealed class MemoryModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => MeterMenuLines.Graph(menu, (MemoryConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new MemoryMeter());
+    public FrameworkElement CreateView(IWidgetHost host) => new MemoryView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

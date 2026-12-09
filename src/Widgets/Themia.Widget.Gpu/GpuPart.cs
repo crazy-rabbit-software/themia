@@ -15,7 +15,7 @@ namespace Themia.App.Widgets.Meters;
 /// header's label and whether it is there at all, from the GPU feed's snapshots, watched with the
 /// series. One path, so the three agree on the adapter, its name and its absence.
 /// </summary>
-public abstract class GpuPart : MeterPart
+internal abstract partial class GpuPart : MeterSource
 {
     private int _index;
     private IFeedWatch<GpuSnapshot>? _snapshots;
@@ -34,11 +34,11 @@ public abstract class GpuPart : MeterPart
         _ => MeterPressure.Normal,
     };
 
-    public override void ApplyConfig(WidgetConfig config, IMeterHost host)
+    public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
         => _index = Math.Max(0, (config as IGpuAdapter)?.Adapter ?? 0);
 
     /// <summary>[S-430] [S-433] The adapters: the chosen one names the card; none at its place draws the meter absent.</summary>
-    public override void Watch(ISystemFeeds hub, IMeterHost host)
+    public override void Watch(ISystemFeeds hub, IMeterFeed host)
     {
         ArgumentNullException.ThrowIfNull(hub);
         ArgumentNullException.ThrowIfNull(host);
@@ -59,7 +59,7 @@ public abstract class GpuPart : MeterPart
     /// <summary>[S-17190] The chosen adapter's name as the newest snapshot has it; null before the first or without it.</summary>
     protected string? AdapterName { get; private set; }
 
-    private void Name(GpuSnapshot snapshot, IMeterHost host)
+    private void Name(GpuSnapshot snapshot, IMeterFeed host)
     {
         AdapterName = _index < snapshot.Adapters.Count ? snapshot.Adapters[_index].Name : null;
 
@@ -73,9 +73,4 @@ public abstract class GpuPart : MeterPart
 
         host.SetAbsent(null);
     }
-
-#if DEBUG
-    /// <summary>[S-1940] A PC with no adapter to read.</summary>
-    public override MeterReading? AbsentReading => MeterReading.Missing(Str.Details_Gpu_NoAdapter.Text());
-#endif
 }

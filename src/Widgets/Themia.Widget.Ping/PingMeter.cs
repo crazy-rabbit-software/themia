@@ -30,7 +30,7 @@ internal sealed class PingMeter : PingPart
     /// <summary>[S-17190] The host it asks ("1.1.1.1"); a probe not answered says why instead.</summary>
     public override string Detail(MeterReading reading) => _host;
 
-    public override void ApplyConfig(WidgetConfig config, IMeterHost host)
+    public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
     {
         base.ApplyConfig(config, host);
         _host = config is IPingHost ping ? PingHosts.Effective(ping) : string.Empty;

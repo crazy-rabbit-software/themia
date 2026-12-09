@@ -12,8 +12,8 @@ the busiest engine, [S-435] NVML, [S-6322] the engines, `GpuRules`), the adapter
 
 Owning files: everything in this folder: `GpuModule.cs` (descriptor, view factory, menu lines,
 JSON context), `GpuConfig.cs` (with its styles, its adapter and what it asks the hub, `IReadsSystem`),
-`GpuMeter.cs` (its half of the shared `MeterView` on the SDK's `GpuPart`, which the GPU history and
-engines share: the adapter's series, its name and whether it is there, the absent stand-in), `GpuMenu.cs`
+`GpuMeter.cs` (its reading on `GpuPart`, the SDK's `MeterSource`: the adapter's series, its name and whether it is
+there, the absent stand-in), `GpuView.cs` (its own view on the item and gauge bases, [S-17862]), `GpuMenu.cs`
 (its properties menu: the adapter),
 `Localization/Locales/` (its own `GpuStr`, 30 languages, its style names included). Tests:
 `Tests/GpuTests.cs` (run by `tests/Themia.Modules.Tests`).
@@ -34,7 +34,7 @@ engines share: the adapter's series, its name and whether it is there, the absen
   over the adapter's name as the GPU feed lists it, the load, its number over its unit ([S-17600]), and its bar at the item's side ([S-17180]); one item tall, 60, 237 wide
   at least) and **Gauge** ([S-6321], [S-11003]). The old Graph and Engines styles
   are the GPU history and GPU engines atoms.
-- **[S-6321]** The GPU is a meter as the CPU and memory are (`MeterView` with `GpuMeter`, user decision
+- **[S-6321]** The GPU is a meter as the CPU and memory are (`GpuView` with `GpuMeter`, user decision
   of the family's G1, 2026-10-29): its styles are the meters' looks ([S-6300]): the number and the
   Gauge (the load in the bowl, [S-6302]).
 - **[S-1200]** Its options are on the properties menu ([S-3719]), no settings page: Appearance and the

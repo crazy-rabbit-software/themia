@@ -46,7 +46,7 @@ public sealed class PingModule : IWidgetModule
         MeterMenuLines.Graph(menu, (PingConfig)config);
     }
 
-    public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new PingMeter());
+    public FrameworkElement CreateView(IWidgetHost host) => new PingView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

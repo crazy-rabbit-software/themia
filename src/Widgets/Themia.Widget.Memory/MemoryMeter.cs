@@ -10,7 +10,7 @@ using Themia.Widget.Memory;
 namespace Themia.App.Widgets.Meters;
 
 /// <summary>[S-1130] Physical memory in use, coloured by how full it is; its styles [S-6315].</summary>
-internal sealed class MemoryMeter : MeterPart
+internal sealed class MemoryMeter : MeterSource
 {
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
     public override LinkTopic<InstantLink>? Instant => LinkTopics.HoveredInstant;
@@ -46,7 +46,7 @@ internal sealed class MemoryMeter : MeterPart
             ? MemoryStr.Styles_Memory_UsedOf.Format(("used", Formatting.Bytes(MemoryFigures.Used(snapshot))), ("total", Formatting.Bytes(snapshot.Total)))
             : string.Empty;
 
-    public override void Watch(ISystemFeeds hub, IMeterHost host)
+    public override void Watch(ISystemFeeds hub, IMeterFeed host)
     {
         ArgumentNullException.ThrowIfNull(hub);
         _memory?.Dispose();

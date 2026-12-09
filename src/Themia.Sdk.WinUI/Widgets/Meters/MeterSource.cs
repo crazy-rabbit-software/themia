@@ -10,8 +10,8 @@ using Themia.Sdk.Kit;
 
 namespace Themia.App.Widgets.Meters;
 
-/// <summary>What a meter part may ask of the shared <see cref="MeterView"/>.</summary>
-public interface IMeterHost
+/// <summary>What a meter's source may ask of its widget's <see cref="MeterFeed"/>.</summary>
+public interface IMeterFeed
 {
     /// <summary>[S-1167] [S-2510] Read now rather than at the next tick (a Refresh command).</summary>
     void SampleNow();
@@ -25,16 +25,16 @@ public interface IMeterHost
 
 
 /// <summary>
-/// [S-1762] One meter kind's half of a meter: which series it shows, what its chart plots and how it
-/// is coloured. <see cref="MeterView"/> owns the other half — the reading, the history and where each
-/// goes at each size ([S-1762]) — so a kind never lays anything out itself, and each kind lives in
-/// its own file (<c>Meters/&lt;Kind&gt;Meter.cs</c>).
+/// [S-1762] [S-17862] One meter kind's reading, non-visual: which series it shows, how a reading is coloured, written and
+/// mapped to the item base's items. Its widget's own view watches it through a <see cref="MeterFeed"/> and fills the bases
+/// (the item base's items, their graph, the gauge base); nothing here lays anything out. Each kind lives in its own
+/// project (<c>&lt;Kind&gt;Meter.cs</c>).
 /// <para>
-/// [S-2500] A part reads nothing: the readings and their history come from the system hub's series
+/// [S-2500] A source reads nothing: the readings and their history come from the system hub's series
 /// (<see cref="Series"/>), which every meter of the same series shares.
 /// </para>
 /// </summary>
-public abstract class MeterPart
+public abstract class MeterSource
 {
     protected const string Scope = "meter";
 
@@ -90,7 +90,7 @@ public abstract class MeterPart
     public SeriesInterest Series(WidgetConfig config) => SystemInterests.For(config, SystemDrive.Root).Series[0];
 
     /// <summary>Take a new config (it is already the right kind): a title, a drive.</summary>
-    public virtual void ApplyConfig(WidgetConfig config, IMeterHost host)
+    public virtual void ApplyConfig(WidgetConfig config, IMeterFeed host)
     {
     }
 
@@ -99,7 +99,7 @@ public abstract class MeterPart
     /// whether it is there), with the meter's series; never calls back from inside this call. Let go in
     /// <see cref="Unwatch"/>.
     /// </summary>
-    public virtual void Watch(ISystemFeeds hub, IMeterHost host)
+    public virtual void Watch(ISystemFeeds hub, IMeterFeed host)
     {
     }
 
@@ -108,16 +108,8 @@ public abstract class MeterPart
     {
     }
 
-    /// <summary>One reading reached the screen: for what a kind derives from it (a title, a problem glyph).</summary>
-    public virtual void Observe(MeterReading reading, IMeterHost host)
-    {
-    }
-
     /// <summary>[S-1167] Commands for the card's right-click menu (Refresh, Open in Explorer); read each time it opens.</summary>
-    public virtual IReadOnlyList<WidgetAction> ContextActions(IMeterHost host) => [];
-
-    /// <summary>[S-12481] A mark over the content's top end (Ping's problem glyph), or null. Read once.</summary>
-    public virtual Microsoft.UI.Xaml.FrameworkElement? Mark => null;
+    public virtual IReadOnlyList<WidgetAction> ContextActions(IMeterFeed host) => [];
 
     /// <summary>[S-6300] What this config's style draws besides the reading.</summary>
     public abstract MeterLook Look(WidgetConfig config);

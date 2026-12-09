@@ -54,7 +54,7 @@ public sealed class DiskModule : IWidgetModule
         MeterMenuLines.Graph(menu, (DiskConfig)config);
     }
 
-    public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new DiskMeter(host));
+    public FrameworkElement CreateView(IWidgetHost host) => new DiskView(host, new DiskMeter(host));
 }
 
 /// <summary>
@@ -98,7 +98,7 @@ public abstract class DiskSideModule : IWidgetModule
         MeterMenuLines.Graph(menu, (DiskSideConfig)config);
     }
 
-    public FrameworkElement CreateView(IWidgetHost host) => new MeterView(host, new DiskSideMeter(host, _side));
+    public FrameworkElement CreateView(IWidgetHost host) => new DiskView(host, new DiskSideMeter(host, _side));
 }
 
 /// <summary>[S-1165] The drive's reads alone.</summary>

@@ -8,8 +8,9 @@ was split (2026-11-12): its history is the CPU load metric's graph (`cpuLoad`, [
 old card's look is the ready-made group "CPU" ([S-11090]).
 
 Owning files: everything in this folder: `CpuModule.cs` (descriptor, sizing, view factory, JSON
-context), `CpuConfig.cs` (its styles and what it asks the hub, `IReadsSystem`), `CpuMeter.cs` (its half
-of the shared `MeterView`: the pressure, the drawing per style), `Localization/Locales/` (its own
+context), `CpuConfig.cs` (its styles and what it asks the hub, `IReadsSystem`), `CpuMeter.cs` (its reading
+on the SDK's `MeterSource`: the pressure, the look per style), `CpuView.cs` (its own view on the item and gauge bases,
+[S-17862]; `Preview/CpuView.Preview.cs` its render states), `Localization/Locales/` (its own
 `CpuStr`, its style names included). Tests: `Tests/CpuTests.cs` (run by `tests/Themia.Modules.Tests`);
 what the hub reads is the module host's `MeterHostTests` (`S6310_`).
 

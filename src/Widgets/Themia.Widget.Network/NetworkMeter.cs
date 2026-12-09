@@ -17,7 +17,7 @@ namespace Themia.App.Widgets.Meters;
 /// [S-1193] [S-1194] What the three network readings share: the throughput's series (download first, upload second, of the
 /// chosen adapter or every counted one), its rate scale, its styles and what a click opens. Each says what of a point it reads.
 /// </summary>
-internal abstract class NetworkPart : MeterPart
+internal abstract class NetworkPart : MeterSource
 {
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
     public override LinkTopic<InstantLink>? Instant => LinkTopics.HoveredInstant;
@@ -119,9 +119,9 @@ internal sealed class NetworkDirectionMeter(bool upload) : NetworkPart
         return [ReadingItem(Kind.Value, ReadingName, Badge(reading) ?? string.Empty, value, detail, null, role)];
     }
 
-    public override void ApplyConfig(WidgetConfig config, IMeterHost host) => _adapter = (config as NetworkReadingConfig)?.Adapter;
+    public override void ApplyConfig(WidgetConfig config, IMeterFeed host) => _adapter = (config as NetworkReadingConfig)?.Adapter;
 
-    public override void Watch(ISystemFeeds hub, IMeterHost host)
+    public override void Watch(ISystemFeeds hub, IMeterFeed host)
     {
         ArgumentNullException.ThrowIfNull(hub);
         _samples?.Dispose();

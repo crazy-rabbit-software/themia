@@ -1,8 +1,8 @@
 namespace Themia.App.Widgets.Meters;
 
 /// <summary>
-/// [S-6300] What a meter's face draws: the reading as the item (with its graph or without) or in the gauge. The shared <c>MeterView</c> lays each out; a kind only says which
-/// (<c>MeterPart.Look</c>). Pure, so the sizing rules (<see cref="Themia.Core.Widgets.MeterSizing"/>) read it.
+/// [S-6300] What a meter's face draws: the reading as the item (with its graph or without) or in the gauge. Each meter widget's own view draws it on the bases; a kind only says
+/// which (<c>MeterSource.Look</c>). Pure, so the sizing rules (<see cref="Themia.Core.Widgets.MeterSizing"/>) read it.
 /// </summary>
 public enum MeterLook
 {

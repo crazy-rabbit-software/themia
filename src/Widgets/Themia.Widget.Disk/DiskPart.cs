@@ -23,7 +23,7 @@ namespace Themia.App.Widgets.Meters;
 /// </para>
 /// </summary>
 /// <param name="widgetHost">[S-6913] Opens the drive in Explorer.</param>
-public abstract class DiskPart(IWidgetHost widgetHost) : MeterPart
+internal abstract class DiskPart(IWidgetHost widgetHost) : MeterSource
 {
     private IDiskScope _config = new TheSystemDrive();
     private string _root = SystemDrive.Root;
@@ -53,7 +53,7 @@ public abstract class DiskPart(IWidgetHost widgetHost) : MeterPart
     /// [S-1161] The volumes come with the disk feed's snapshot, the one the reading itself is read
     /// from: no second walk, and a render on the sample machine names its drives ([S-1931]).
     /// </summary>
-    public override void Watch(ISystemFeeds hub, IMeterHost host)
+    public override void Watch(ISystemFeeds hub, IMeterFeed host)
     {
         ArgumentNullException.ThrowIfNull(hub);
         ArgumentNullException.ThrowIfNull(host);
@@ -71,7 +71,7 @@ public abstract class DiskPart(IWidgetHost widgetHost) : MeterPart
         _snapshots = null;
     }
 
-    private void Volumes(DiskSnapshot snapshot, IMeterHost host)
+    private void Volumes(DiskSnapshot snapshot, IMeterFeed host)
     {
         _volumes = snapshot.Volumes;
     }
@@ -91,7 +91,7 @@ public abstract class DiskPart(IWidgetHost widgetHost) : MeterPart
 
     public override bool CountsBytes => true;
 
-    public override void ApplyConfig(WidgetConfig config, IMeterHost host)
+    public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
     {
         ArgumentNullException.ThrowIfNull(host);
         _config = config as IDiskScope ?? new TheSystemDrive();
@@ -99,7 +99,7 @@ public abstract class DiskPart(IWidgetHost widgetHost) : MeterPart
     }
 
     /// <summary>[S-1166] Open the drive the reading is about in Explorer. Every drive at once has no one folder to open.</summary>
-    public override IReadOnlyList<WidgetAction> ContextActions(IMeterHost host)
+    public override IReadOnlyList<WidgetAction> ContextActions(IMeterFeed host)
     {
         if (_config.Scope == DiskScope.AllDrives)
         {

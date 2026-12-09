@@ -9,7 +9,8 @@ memory in use metric's graph (`memoryInUse`, [S-14713]), its details `memoryFact
 
 Owning files: everything in this folder: `MemoryModule.cs` (descriptor, sizing, view factory, JSON
 context), `MemoryConfig.cs` (its styles and what it asks the hub, `IReadsSystem`), `MemoryMeter.cs`
-(its half of the shared `MeterView`: the pressure, the drawing per style, the item's detail),
+(its reading on the SDK's `MeterSource`: the pressure, the look per style, the item's detail), `MemoryView.cs` (its own
+view on the item and gauge bases, [S-17862]),
 `Localization/Locales/` (its own `MemoryStr`). Tests: `Tests/MemoryTests.cs`.
 
 - **[S-1130]** Memory: percent used, from `GlobalMemoryStatusEx` (total less available); its Number style is the device
