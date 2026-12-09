@@ -80,3 +80,7 @@ the menu's email, call and message hand-offs), and the search box under the keyb
   (`ISetupRule.SetsUpInPlace`): its own line "Add an account to show your contacts" (its setup sentence) with the way to
   Accounts over the empty rows, never the rows alone. Tests `ContactsPlanTests.S11406_S15785_`, `WidgetLivenessTests`.
 - **[S-15797]** *(Retired by [S-16972]: the item base lays the people.)*
+- **[S-17942]** **The `opened` render holds the field open** (WR-18): the Debug state `opened` (the box after the card
+  menu's Search, [S-1275]) opens it without the focus. The renders draw several cards in one window, where only the last
+  kept the focus and the others' empty box folded away on its blur, so the field seemed to come and go with the card's
+  size (present at 600x460 only). Renders `--render widget contacts --state opened --sizes range`.

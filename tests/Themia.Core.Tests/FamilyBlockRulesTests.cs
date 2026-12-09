@@ -168,15 +168,8 @@ public sealed class FamilyBlockRulesTests
     }
 
     [Fact]
-    public void S6714_a_status_keeps_its_glyph_and_action_and_sheds_the_sentence()
+    public void S6714_a_status_is_its_glyph_its_sentence_and_its_action()
     {
-        // S's content is 168 wide: "Set up" (about 55) leaves too little for a sentence; M's 288 has room.
-        Assert.False(StatusRules.ShowsSentence(168, 55));
-        Assert.True(StatusRules.ShowsSentence(288, 55));
-
-        // With no action the sentence is all the row says: it stays, cut, at XS too.
-        Assert.True(StatusRules.ShowsSentence(88, 0));
-        Assert.True(StatusRules.ShowsSentence(0, 70));
         Assert.Equal(288 - 24 - 82, StatusRules.Room(288, 70));
 
         Assert.Equal(new StatusLook(ColourRole.TextTertiary, MainAction: true), StatusRules.Look(StatusKind.Setup));

@@ -82,13 +82,12 @@ public sealed class KitRowsTests
         Assert.Equal(1, KitSizing.ClampLines(-1));
     }
     [Fact]
-    public void S11400_S14502_a_list_of_two_columns_stands_one_column_new_and_splits_a_width_that_holds_two()
+    public void S11400_S17943_a_list_a_style_puts_in_two_columns_reaches_twice_as_wide()
     {
         var one = KitSizing.Sizing(new KitRowsChoice(5, 2), addFooter: false);
         var two = KitSizing.Sizing(new KitRowsChoice(5, 2, Columns: 2), addFooter: false);
 
-        // [S-14410] [S-14502] The columns are the card's width, never stored: a new card is one column's, its least too, so a
-        // narrower drag goes back to one; the largest twice one column's.
+        // The same least and natural; the largest twice one column's.
         Assert.Equal(one.Min.Width, two.Min.Width);
         Assert.Equal(one.Natural.Width, two.Natural.Width);
         Assert.Equal(2 * one.Max.Width, two.Max.Width);
@@ -102,18 +101,19 @@ public sealed class KitRowsTests
         Assert.Equal(1, KitPlanner.Plan(new WidgetArea(600, 300), Rich, new KitChoices(KitShow.All) { Rows = new KitRowsChoice(5, 2) }).Columns);
     }
 
-    [Fact]
-    public void S11400_S14410_the_columns_are_the_cards_width_two_where_it_holds_two_columns_least()
+    [Theory]
+    [InlineData(220)]
+    [InlineData(300)]
+    [InlineData(440)]
+    [InlineData(600)]
+    [InlineData(900)]
+    public void S17943_the_columns_never_follow_the_cards_width(double width)
     {
-        // Owner, 2026-11-20: "Anything that's just 'how many of the same item' (days, hours, weeks, processes) follows
-        // the card's size": no Columns line; the width a resize lands on decides them.
-        Assert.Equal(1, KitSizing.ColumnsFor(300));
-        Assert.Equal(1, KitSizing.ColumnsFor(439));
-        Assert.Equal(2, KitSizing.ColumnsFor(440));
-        Assert.Equal(2, KitSizing.ColumnsFor(1200));
-        Assert.Equal(2, KitSizing.ColumnsFor(600, new KitWidths(300, 400, 600)));
-        Assert.Equal(1, KitSizing.ColumnsFor(599, new KitWidths(300, 400, 600)));
-        Assert.Equal(1, KitSizing.ColumnsFor(double.NaN));
+        // WR-18 (owner, 2026-12-08): no part "moves to another place when the card is resized". A default list is one column
+        // at every width; a style that asks for two has two at every width.
+        var area = new WidgetArea(width, 300);
+        Assert.Equal(1, KitPlanner.Plan(area, Rich, new KitChoices(KitShow.All) { Rows = new KitRowsChoice(5, 2) }).Columns);
+        Assert.Equal(2, KitPlanner.Plan(area, Rich, new KitChoices(KitShow.All) { Rows = new KitRowsChoice(5, 2, Columns: 2) }).Columns);
     }
 
     [Fact]

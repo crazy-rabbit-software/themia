@@ -340,8 +340,9 @@ public static class KitPlanner
         var subtitle = (has(KitShow.Subtitle) || has(KitShow.Badges)) && (lines >= 2 || rows.Density == Items.ItemDensity.Compact);
         // [S-17332] A Regular row's one second line holds the preview too, after the subtitle: no third line, no third height.
         var preview = has(KitShow.Preview) && (rows.Density is Items.ItemDensity.Regular or Items.ItemDensity.Dense || lines >= (subtitle ? 3 : 2));
-        // [S-11400] [S-14410] The columns the card's width holds, up to the list's most.
-        var columns = Math.Min(KitSizing.ClampColumns(rows.Columns), area.IsMeasured ? KitSizing.ColumnsFor(area.Width) : 1);
+        // [S-17943] The columns a style asks for, at every width: never more as the card widens, so no item moves to
+        // another place on a resize (WR-18); a list of the default arrangement is one column.
+        var columns = KitSizing.ClampColumns(rows.Columns);
         return new KitPlan(spec.Look, columns, Math.Max(0, area.Width) / columns, lines, has(KitShow.Lead), subtitle, preview, has(KitShow.When), has(KitShow.Badges) && subtitle) { Density = rows.Density }
             .With(rows.Density is null ? Reach(area, lines) : Reach(area, rows));
     }

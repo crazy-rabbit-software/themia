@@ -1292,8 +1292,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   be, under the header: [state glyph 16] 8 [one sentence, Body, secondary, ellipsis, its whole text
   in the tooltip] 12 [its one action] (`StatusBlock`). Empty: the widget's glyph, tertiary. Problem:
   the caution warning; Try again or Open Accounts as a standard button. Set up: the widget's glyph and
-  the accent Set up button ([S-1862]). A row with an action and less than 96 left for the sentence
-  drops it and keeps the glyph and the action (`StatusRules`); without an action the sentence stays. Tile widgets show their state in the tile.
+  the accent Set up button ([S-1862]). The sentence is never dropped: a narrow row cuts it with its ellipsis beside the
+  action ([S-17940]; it was dropped under 96 of room). Tile widgets show their state in the tile.
 - **[S-6715]** **Tile** (`TileBlock`), a one-readout widget's body: the glyph centred on the step its
   box holds (`TileRules.Face`, [S-11882]) above its label (Body, 8 under it) and its state line (Caption), in
   the card's inset of 12. On,
@@ -1951,11 +1951,10 @@ The shared parts a list widget is built from, and the rules they keep (design an
   With nothing to show the extras are collapsed: they take no room and no gap.
 - **[S-7039]** `KitStatePanel` is the Status block's one row at the top of the content ([S-6714],
   where the first row would be): the widget's glyph (the caution warning for a problem), one
-  sentence (its lines in the tooltip) and its one way out, a standard button: Accounts ("Open
-  Accounts", "Accounts" under 200px) where only the user can mend it there, else the page that widens
+  sentence (its lines in the tooltip) and its one way out, a standard button: "Accounts" at every width
+  ([S-17940]) where only the user can mend it there, else the page that widens
   what the account may read ([S-9919]), else the widget's own (its words and what it does: Tasks'
-  "Try again", "Start a list"). Too narrow for both, the sentence goes and the glyph and the button
-  stay.
+  "Try again", "Start a list"). Narrow, the sentence is cut with its ellipsis, never dropped ([S-17940]).
 - **[S-7062]** One launcher: a kit item's address opens through the host's one launcher
   (`IWidgetHost.Launcher`, which classifies it again on the literal string it hands the shell), never
   a process of the widget's own; a preview opens nothing. Nothing in the source starts a process but
@@ -5593,12 +5592,15 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   went with the legacy kinds ([S-11800]). Tests `KitRowsTests`.
 - **[S-11400]** **Three lines, as a setting, and two columns, the card's.** A kit list whose rows have a preview may
   offer three lines a row (the title, the subtitle, the preview; 56 a row, `KitMenuLines.Rows(..,
-  mostLines: 3)`, `KitSizing.ClampLines(lines, most)`); a list that grows columns with its width (RSS) has
-  **columns** that are the card's width (owner, 2026-11-20: "Anything that's just 'how many of the same item' ...
-  follows the card's size", [S-14410]; no Columns line and no stored count, [S-14502]): a width that holds two
-  columns' least (440 for the kit's 220) shows two, split evenly, a narrower one one (`KitSizing.ColumnsFor`, read
-  from the card's box as it is laid out); the least and the natural stay one column's; its rows count down each
-  column, the height follows them as before. Tests `KitRowsTests.S11400_`.
+  mostLines: 3)`, `KitSizing.ClampLines(lines, most)`); a list a style puts in two columns (`KitRowsChoice.Columns`)
+  splits its width evenly at every width and reaches twice as wide; none does today. Tests `KitRowsTests.S11400_`.
+- **[S-17943]** **A list's columns never follow the card's width** (WR-18, owner 2026-12-08: "generally speaking a widget
+  should not change its layout with its size"; no part "moves to another place when the card is resized"). A kit list is
+  one column at every width; only a style the user picks may ask for columns, and then has them at every width
+  (`KitPlanner`'s rows, no width rule: `KitSizing.ColumnsFor` is gone). Searched for the owner's words allowing a list to
+  flow into columns when wide: none ([S-11400]'s "the card's width" leaned on his 2026-11-20 words on counts of the same
+  item, "how many ... follows the card's size", which WR-18 keeps as how many items show, not where they stand). Until
+  2026-12-09 RSS flowed into two columns from 440 wide. Tests `KitRowsTests.S17943_`, `RssTests.S11403_S17943_`.
 - **[S-11401]** **A table that states its rows** (`KitRowLook.Table` with `KitChoices.Rows`): one line
   a row, every one of the user's columns in the user's order (`KitPlanner.TableColumns`: the title, the
   time and the badge at their widths, the subtitle and the preview sharing the rest), its column titles
@@ -10028,18 +10030,23 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   line (`KitStatePanel.ShowFace`, `KitBinding`), as the contacts and the week planner do without an account. Tests
   `WidgetLivenessTests.S12835_`, `PlaceClearTests.S2848_`; renders `--render widget rss|email|deviceBatteries --state
   empty|failed|loading --sizes range`.
-- **[S-15784]** **A card too short for the line and the face keeps the face** (WR-10: "it never swaps its face for a
-  status line alone"; coordinator's call 2026-11-22 pending the owner): where a kit list's slot holds the state's line
-  (on the card's top edge, its row's whole height) and nothing of a row under it (`KitStateFit.Squeezed`: an email card
-  of 40 under a line of 40), the line goes and the face's empty rows stand from the card's top edge, the sentence on the
-  panel's tooltip. The line keeps its place in the layout (unseen, taking no pointer), so a panel its content sizes asks
-  for the same height either way and never swings between the two (a first build that collapsed it hung the calendar's
-  renders in a layout cycle). Only a panel given a slot of its own (a list's room) keeps the face so; one its content sizes
-  (the calendar's line over its month) always shows its line. Whether such a card should rather say why is an owner question. Tests `KitPagesTests.S15784_`.
-- **[S-15796]** **The state's line says why before it offers the way out** (WR-10): a state row whose action's own
-  words ("Open Accounts settings") would leave its sentence no room takes the action's short words ("Accounts",
-  `StatusBlock.ShortAction`) and keeps the sentence; contacts with no account at 300 wide had shown only its glyph and
-  the button.
+- **[S-15784]** *(Retired 2026-12-09 by [S-17940]: a card of one row's height hid the state's line and kept a "--" row,
+  so rss, notifications, recentFiles, contacts and clipboard said nothing at their least; `KitStateFit` is gone.)*
+- **[S-15796]** *(Retired 2026-12-09 by [S-17940]: the Accounts button no longer re-words with the width.)*
+- **[S-17940]** **A kit list's state is one face at every size, always saying why** (WR-10: "says why in a compact
+  line"; WR-18: no part "appears, goes or moves to another place when the card is resized"; [S-14260]). The state's line
+  (`KitStatePanel`'s `StatusBlock`) is the list's first row at every height of the range, its placeholder rows under it; a
+  card of one row's height shows that one row, the line saying why (the one row is the line, a row of the list's face).
+  Its sentence is never dropped: beside its action it is cut with its ellipsis (`StatusBlock`, `StatusRules` keep no
+  width rule); the Accounts button says "Accounts" at every width. Only how many placeholder rows show follows the size.
+  Renders `--render widget rss|notifications|recentFiles --state empty --sizes range`, `contacts --state noAccount`,
+  `clipboard --state confirm`, `tasks --state failed|nolocal|empty`, judged by `scripts/item-check.py`.
+- **[S-17941]** **The state's rows are the list's own rows** (WR-6: "all items of a widget are the same size"; WR-11:
+  "Rows look like rows everywhere"). The state's line and its placeholder rows take the height of the list's rows in its
+  density and arrangement: a kit list's plan row, or where the items are drawn on the item base (`KitBinding.Arranged`)
+  that base's row in the config's arrangement (`ItemKit.RowPitch`: email's message row of 40 with its avatar, meetings'
+  60); an arrangement that is not rows (a grid, a row list) keeps the plan's. Before, email's and meetings' states drew
+  30-DIP rows under 40- and 60-DIP items.
 - **[S-14260]** **The state's line is a row of the list** (owner, 2026-11-19, docs/WIDGET-RULES.md WR-3: "the items dont
   reach from edge to edge"; WR-10 above). The compact line a list's state stands in (`KitStatePanel`'s, Bluetooth's off,
   removable drives' none: `StatusBlock.Line`) is in the list's first row's place, its box from the card's left edge to

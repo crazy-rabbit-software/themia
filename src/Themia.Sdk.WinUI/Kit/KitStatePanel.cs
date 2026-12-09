@@ -25,13 +25,15 @@ namespace Themia.Sdk.WinUI.Kit;
 /// whole, so the widget keeps its rows with nothing in them. A view that draws its own face under the row (the
 /// calendar's month) gives the panel no room under it and no row is drawn.
 /// </para>
+/// <para>
+/// [S-17940] One face at every size of the range (WR-18): the line is the list's first row at every height, its
+/// placeholders under it; a card of one row's height shows that one row, the line saying why (WR-10). Nothing else
+/// appears, goes or re-words with the card's size: only how many rows show.
+/// </para>
 /// </summary>
 public sealed partial class KitStatePanel : Grid
 {
     private const string Scope = "kit";
-
-    /// <summary>Under this width the Accounts button says only "Accounts".</summary>
-    private const double ShortLabelBelow = 200;
 
     /// <summary>[S-14260] The state's row: the list's first row's place, one of its items.</summary>
     private readonly StatusBlock _row = StatusBlock.Line();
@@ -40,7 +42,6 @@ public sealed partial class KitStatePanel : Grid
     private Uri? _grantPage;
     private Action? _run;
     private (string Message, bool Accounts, Uri? Grant, (string Label, Action Run)? Action, bool Problem, IReadOnlyList<string> Details)? _shown;
-    private bool _short;
 
     public KitStatePanel(string glyph, IWidgetHost host)
     {
@@ -92,7 +93,7 @@ public sealed partial class KitStatePanel : Grid
 
     private double _lineHeight = double.NaN;
 
-    /// <summary>The panel's height as laid: the room the state's row and the empty rows under it share.</summary>
+    /// <summary>The panel's height as laid.</summary>
     private double _height;
 
     private void ApplyRowHeight()
@@ -100,14 +101,12 @@ public sealed partial class KitStatePanel : Grid
         if (double.IsFinite(_lineHeight) && _lineHeight > 0)
         {
             _row.Height = _lineHeight;
-            Fit();
             return;
         }
 
         // [S-14810] The state's row is the first of the list's rows at their one size (unset: a one-line row's optimal).
         var pitch = _empty.Pitch;
         _row.Height = double.IsFinite(pitch) && pitch > 0 ? pitch : LineRules.EdgeRow(ItemGrids.Of(this));
-        Fit();
     }
 
     /// <summary>
@@ -175,7 +174,9 @@ public sealed partial class KitStatePanel : Grid
         string? label = null;
         if (shown.Accounts)
         {
-            label = (_short ? Str.WidgetUi_AccountsLabel : Str.WidgetsA_Office_OpenAccounts).Text();
+            // [S-17940] One word at every width ("Accounts"): a narrow row keeps room for the sentence beside it, and
+            // nothing re-words with the card's size (WR-18).
+            label = Str.WidgetUi_AccountsLabel.Text();
             _run = OpenAccounts;
         }
         else if (shown.Grant is not null)
@@ -193,52 +194,12 @@ public sealed partial class KitStatePanel : Grid
             _run = null;
         }
 
-        // [S-15796] The Accounts button's short words where its own would take the sentence's room.
-        _row.ShortAction = shown.Accounts ? Str.WidgetUi_AccountsLabel.Text() : null;
         _row.Show(shown.Problem ? StatusKind.Problem : StatusKind.Empty, _glyph, shown.Message, label, label is null ? null : () => _run?.Invoke());
 
         if (shown.Details.Count > 1)
         {
             ToolTipService.SetToolTip(_row.Sentence, string.Join("\n", shown.Details));
         }
-
-        Fit();
-    }
-
-    /// <summary>
-    /// [S-15784] A card too short for the state's line and any of the face under it (its least: one row, the line's whole
-    /// height) keeps the face, never the line alone (WR-10: "it never swaps its face for a status line alone"): the rows
-    /// stand from the card's top edge with nothing in them, the sentence on the panel's tooltip. Whether a card that
-    /// cannot hold both should rather say why is the owner's to decide; until then the face stays.
-    /// </summary>
-    /// <summary>
-    /// [S-15784] Whether the panel was given a slot of its own (a list's room): a panel its content sizes (a view that draws
-    /// its own face under the line, the calendar's month) has none to keep a face in, and its line always shows.
-    /// </summary>
-    private bool _bounded;
-
-    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
-    {
-        _bounded = double.IsFinite(availableSize.Height);
-        return base.MeasureOverride(availableSize);
-    }
-
-    private void Fit()
-    {
-        if (_shown is not { } shown)
-        {
-            return;
-        }
-
-        // The line keeps its place in the layout (shown or not, the panel asks for the same height, so a panel its content
-        // sizes never swings between the two); the face's rows stand over it from the card's top edge.
-        var squeezed = _bounded && _height > 0 && KitStateFit.Squeezed(_height, _row.Height, FamilySpace.Inset);
-        _row.Opacity = squeezed ? 0 : 1;
-        _row.IsHitTestVisible = !squeezed;
-        SetRow(_empty, squeezed ? 0 : 1);
-        SetRowSpan(_empty, squeezed ? 2 : 1);
-        _empty.Margin = squeezed ? ListEdge.Margin : default;
-        ToolTipService.SetToolTip(this, squeezed ? shown.Message : null);
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs args)
@@ -247,18 +208,6 @@ public sealed partial class KitStatePanel : Grid
         {
             _height = args.NewSize.Height;
             ApplyRowHeight();
-            Fit();
-        }
-
-        // A narrow tile gets the short form, rather than a button that leaves no room for the sentence.
-        var narrow = args.NewSize.Width is > 0 and < ShortLabelBelow;
-        if (narrow != _short)
-        {
-            _short = narrow;
-            if (_shown is { Accounts: true })
-            {
-                Draw();
-            }
         }
     }
 

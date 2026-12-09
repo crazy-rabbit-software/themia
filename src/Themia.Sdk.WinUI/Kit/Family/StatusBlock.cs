@@ -8,8 +8,8 @@ namespace Themia.Sdk.WinUI.Kit;
 /// [S-6714] The Status block (empty, problem, set up): one row of 28 where the content's first row
 /// would be — [state glyph 16] 8 [one sentence, Body, secondary, ellipsis, its whole text in the
 /// tooltip] 12 [its one action]. A set-up's action is the accent main action; Try again and Open
-/// Accounts are standard buttons. Too narrow for both, the sentence goes and the glyph and action
-/// stay (<see cref="StatusRules.ShowsSentence"/>). Like a row, it carries the side inset itself.
+/// Accounts are standard buttons. [S-17940] The sentence is never dropped: in a narrow row it is cut with its ellipsis
+/// beside the action, the same parts and words at every width (WR-10, WR-18). Like a row, it carries the side inset itself.
 /// [S-12834] Its row is whole grid cells (<see cref="LineRules.EdgeRow"/>: 30 on the default grid), the sentence's box
 /// filling it with its words centred, so the rows a face keeps under it (WR-10) start right under it on a grid line.
 /// </summary>
@@ -56,14 +56,8 @@ public sealed partial class StatusBlock : Grid
         return row;
     }
 
-    /// <summary>Fold to the width the layout offers, in the measure pass.</summary>
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
     {
-        if (double.IsFinite(availableSize.Width))
-        {
-            Fold(availableSize.Width);
-        }
-
         // [S-12834] The row's whole cells; the sentence's words centred in its box, which fills the row.
         var row = double.IsFinite(Height) ? Height : LineRules.EdgeRow(Themia.App.Widgets.ItemGrids.Of(this));
         SectionHeading.Fill(_sentence, row);
@@ -77,15 +71,6 @@ public sealed partial class StatusBlock : Grid
 
     /// <summary>The action's button, when there is one.</summary>
     public Button? ActionButton => _action;
-
-    /// <summary>
-    /// [S-15796] The action's short words ("Accounts"), taken where its own words would leave the sentence no room: the row
-    /// says why before it offers the way out (WR-10: "says why in a compact line"); null, the action keeps its words.
-    /// </summary>
-    public string? ShortAction { get; set; }
-
-    /// <summary>The action's own words, as <see cref="Show"/> was given them.</summary>
-    private string? _longAction;
 
     /// <summary>
     /// Say <paramref name="sentence"/> as a <paramref name="kind"/> state, led by <paramref name="glyph"/>
@@ -106,7 +91,6 @@ public sealed partial class StatusBlock : Grid
         }
 
         _run = run;
-        _longAction = action;
         if (action is not null && run is not null)
         {
             _action = ControlsBlock.TextButton(action, look.MainAction, () => _run?.Invoke());
@@ -124,32 +108,4 @@ public sealed partial class StatusBlock : Grid
     }
 
     public void Hide() => Visibility = Visibility.Collapsed;
-
-    private void Fold(double width)
-    {
-        var inner = width - Padding.Left - Padding.Right;
-        var actionWidth = 0.0;
-        if (_action is not null)
-        {
-            // [S-15796] Its own words where the sentence keeps its room beside them, else its short words.
-            if (_longAction is not null && ShortAction is not null && _action.Content is TextBlock words)
-            {
-                words.Text = _longAction;
-                _action.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-                if (!StatusRules.ShowsSentence(inner, _action.DesiredSize.Width - _action.Margin.Left))
-                {
-                    words.Text = ShortAction;
-                }
-            }
-
-            _action.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-            actionWidth = _action.DesiredSize.Width - _action.Margin.Left;
-        }
-
-        var visibility = width <= 0 || StatusRules.ShowsSentence(inner, actionWidth) ? Visibility.Visible : Visibility.Collapsed;
-        if (_sentence.Visibility != visibility)
-        {
-            _sentence.Visibility = visibility;
-        }
-    }
 }

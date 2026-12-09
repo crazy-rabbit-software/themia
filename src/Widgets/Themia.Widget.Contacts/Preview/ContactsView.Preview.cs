@@ -40,7 +40,17 @@ internal sealed partial class ContactsView : IWidgetPreviewState
         }
 
         await ShowSampleAsync().ConfigureAwait(true);
-        if (state is "search" or "searching" or "opened")
+        if (state == "opened")
+        {
+            // [S-17942] Opened and held, not focused: the renders draw several cards in one window, where only the last
+            // keeps the focus and the others' empty box folded away on its blur ([S-1275]), so the field had seemed to come
+            // and go with the card's size (WR-18).
+            _searchOpen = true;
+            Render();
+            return;
+        }
+
+        if (state is "search" or "searching")
         {
             OpenSearch();
             if (state == "searching")

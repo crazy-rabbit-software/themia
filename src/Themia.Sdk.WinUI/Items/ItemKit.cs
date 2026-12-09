@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
+using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
@@ -113,6 +114,20 @@ public sealed class ItemKit
     {
         _byId.Clear();
         List.Show([], _config(), Offered, action: Action);
+    }
+
+    /// <summary>
+    /// [S-17941] The height of one of its rows in the config's arrangement on <paramref name="area"/>'s grid (WR-6, WR-11: the
+    /// state's line and the placeholder rows under it are the list's own rows); NaN where the arrangement is not rows (a grid,
+    /// a row list), whose items are no row's height.
+    /// </summary>
+    internal double RowPitch(WidgetArea area)
+    {
+        var config = _config();
+        var style = config.Arrangement;
+        return ItemDensities.IsRow(style) || style == ItemStyle.Table
+            ? ItemLayout.Size(style, ItemShape.Of(Offered, config.HiddenParts, action: Action), ItemCells.Base, area.Grid()).Height
+            : double.NaN;
     }
 
     internal void Detach() => _detached = true;
