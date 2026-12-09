@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Documents;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Windows.Foundation;
@@ -16,9 +15,6 @@ public sealed partial class ItemView
 {
     /// <summary>[S-18646] Whether it is drawn as the tile (the Grid's cell on the base's cells).</summary>
     private bool _tile;
-
-    /// <summary>[S-18646] A reading's unit on the value's line, dropped in a tile whose band cannot hold it (the number stays whole).</summary>
-    private Run? _unit;
 
     /// <summary>[S-18646] The tile: every part from its top-left, nothing centred.</summary>
     private void BuildTile()
@@ -51,26 +47,24 @@ public sealed partial class ItemView
     }
 
     /// <summary>
-    /// [S-18646] Fit the value's line in <paramref name="room"/>: a reading's unit stays where the number and it fit, and falls
-    /// away where they do not (the number, what is read, is never cut for it).
+    /// [S-18646] Fit the value's line in <paramref name="room"/> (WR-21: the number and its unit one line at one size): at its
+    /// own size where it fits, else the whole line smaller as one (<see cref="TileLayout.ValueSize"/>); the unit never falls away.
     /// </summary>
     internal void FitEnd(double room)
     {
-        if (_unit is null || _figure.Visibility != Visibility.Visible)
+        if (_figure.Visibility != Visibility.Visible)
         {
             return;
         }
 
-        _unit.Text = _unitText;
+        _figureSize ??= _figure.FontSize;
+        _figure.FontSize = _figureSize.Value;
         _figure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        if (_figure.DesiredSize.Width > room + Themia.Core.Widgets.LayoutMath.Tolerance)
-        {
-            _unit.Text = string.Empty;
-        }
+        _figure.FontSize = TileLayout.ValueSize(_figure.DesiredSize.Width, room, _figureSize.Value);
     }
 
-    /// <summary>The unit's words on the value's line (a space and the unit), put back wherever the band holds them.</summary>
-    private string _unitText = string.Empty;
+    /// <summary>The value line's own size (its step's), which <see cref="FitEnd"/> draws it at wherever it fits.</summary>
+    private double? _figureSize;
 }
 
 /// <summary>

@@ -76,6 +76,22 @@ public static class TileLayout
     /// </summary>
     public static double EndRoom(double width, bool lead)
         => Math.Max(0, Math.Max(0, width - (2 * FamilySpace.Inset)) - (lead ? LeadSide + FamilySpace.S2 : 0));
+
+    /// <summary>
+    /// [S-18646] The size a value's line (the number and its unit, one line at one size, WR-21) is drawn at in
+    /// <paramref name="room"/> when at <paramref name="size"/> it is <paramref name="width"/> wide: its own size where it fits,
+    /// else the line smaller as one until it does, never under the legibility floor (<see cref="Themia.Core.Widgets.ScaleFloor.Text"/>).
+    /// The unit is never dropped ("866 KB/s" in a tile had read "866").
+    /// </summary>
+    public static double ValueSize(double width, double room, double size)
+    {
+        if (!(width > room + Themia.Core.Widgets.LayoutMath.Tolerance) || !(width > 0) || !(size > 0))
+        {
+            return size;
+        }
+
+        return Math.Max(Math.Min(size, Themia.Core.Widgets.ScaleFloor.Text), Math.Floor(size * Math.Max(0, room) / width * 2) / 2);
+    }
 }
 
 /// <summary>[S-18646] A box of a tile, in DIPs from its top-left.</summary>

@@ -15826,7 +15826,9 @@ item base's machinery above draws them; what each base is stands in one place, t
   the title (Body) over the subtitle (Caption, the note after it on its line), from the inset's left, cut at its right; 4
   under them the bar along the foot across the inset, one inset over the tile's edge. An item without a subtitle gives its
   title two lines (the subtitle's line and the gap over the bar hold the second, `TileLayout.TitleLines`); a reading whose
-  number and unit the band right of the lead cannot hold drops its unit, the number never cut (`TileLayout.EndRoom`).
+  number and unit the band right of the lead cannot hold (`TileLayout.EndRoom`) is that one line drawn smaller as one until
+  it fits, never under the legibility floor, its unit never dropped (`TileLayout.ValueSize`; WR-21, 2026-12-09: "the unit
+  should be shown in the same font size as the value itself": "866 KB/s" had read "866", the widget audit, 2026-12-10).
   110 × 100, whole cells of the default grid, for every kind (WR-19); a part an item has none of
   leaves its place empty and moves nothing (WR-11); a grid's cells keep that size, whole columns with the room past them at
   the right (WR-4). Tests `ItemBasesTests.S18646_`.

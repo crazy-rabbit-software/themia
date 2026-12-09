@@ -516,12 +516,9 @@ public sealed partial class ItemView : Grid
                 _figure.Visibility = Visibility.Visible;
                 _figure.Inlines.Clear();
                 _figure.Inlines.Add(new Run { Text = end.Value });
-                _unit = null;
                 if (end.Unit.Trim() is { Length: > 0 } unit)
                 {
-                    _unitText = " " + unit;
-                    _unit = new Run { Text = _unitText, FontWeight = Microsoft.UI.Text.FontWeights.Normal, Foreground = Family.Brush(ColourRole.TextSecondary) };
-                    _figure.Inlines.Add(_unit);
+                    _figure.Inlines.Add(new Run { Text = " " + unit, FontWeight = Microsoft.UI.Text.FontWeights.Normal, Foreground = Family.Brush(ColourRole.TextSecondary) });
                 }
 
                 return;
@@ -600,8 +597,8 @@ public sealed partial class ItemView : Grid
     }
 
     /// <summary>
-    /// [S-16942] A kind's own column's value fits its column as the tile's fits its band: a reading's unit falls away where the
-    /// number and it are wider than the column (the number, what is read, is never cut for it).
+    /// [S-16942] A kind's own column's value fits its column as the tile's fits its band: a reading's line (its number and unit)
+    /// drawn smaller as one where it is wider than the column, the unit never dropped (WR-21).
     /// </summary>
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
     {
