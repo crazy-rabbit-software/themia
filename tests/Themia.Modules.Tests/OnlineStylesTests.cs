@@ -17,11 +17,11 @@ public sealed class OnlineStylesTests
     [Fact]
     public void S6160_each_kind_offers_its_styles_in_menu_order_the_default_first()
     {
-        Assert.Equal(["standard", "largeIcon", "minimal"], Names(new WidgetId("weatherNow")));
+        // [S-6160] retired 2026-12-09 (WR-30): the weather summary is its item alone, no Style choice.
+        Assert.Empty(Names(new WidgetId("weatherNow")));
         Assert.Equal(["table", "rowList", "curve", "grid", "list", "columnList"], Names(new WidgetId("weatherForecast")));
         Assert.Equal(["number", "gauge"], Names(new WidgetId("airQuality")));
 
-        Assert.Equal(WeatherNowStyle.Standard, new WeatherNowConfig().Style);
         Assert.Equal(ForecastStyle.Table, new WeatherForecastConfig().Style);
         Assert.Equal(AirQualityStyle.Number, new AirQualityConfig().Style);
     }
@@ -29,7 +29,6 @@ public sealed class OnlineStylesTests
     [Fact]
     public void S6160_every_style_survives_a_clone()
     {
-        Assert.Equal(WeatherNowStyle.Minimal, ((WeatherNowConfig)new WeatherNowConfig { Style = WeatherNowStyle.Minimal }.Clone()).Style);
         Assert.Equal(AirQualityStyle.Gauge, ((AirQualityConfig)new AirQualityConfig { Style = AirQualityStyle.Gauge }.Clone()).Style);
     }
 }

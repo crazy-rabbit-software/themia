@@ -35,7 +35,7 @@ internal static class FirstRunDesktop
         new("clock", Grid(2250, 0, 310, 180), Bare: true),
 
         // No place: the widget asks for one ([S-2848]) rather than showing someone else's town.
-        new("weatherNow", Grid(0, 0, 310, 180), Bare: true, Config: """{ "style": "largeIcon" }"""),
+        new("weatherNow", Grid(0, 0, 300, 60), Bare: true),
 
         // The meters stack on a 120-DIP stride; each is 1/1080 of the screen shorter than it, so they never touch.
         new("cpu", Meter(0), Bare: true),

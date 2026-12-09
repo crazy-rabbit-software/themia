@@ -26,7 +26,6 @@
           "config": {
             "kind": "weatherNow",
             "base": "Row",
-            "style": "largeIcon",
             "latitude": 47.3667,
             "longitude": 8.55,
             "locationName": "Zürich, Zurich, Switzerland",

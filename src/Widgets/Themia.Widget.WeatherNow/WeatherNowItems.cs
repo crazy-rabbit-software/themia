@@ -8,7 +8,7 @@ using Themia.Widget.WeatherNow;
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-723] The Standard style's reading as one item of the item base ([S-16957]; owner, 2026-12-08: "Same anatomy as the device
+/// [S-723] [S-11101] The reading as one item of the item base ([S-16957]; owner, 2026-12-08: "Same anatomy as the device
 /// widgets: icon, name + detail line, big value right ... Fixed sizes, no giant icons"; a single reading's title is "the kind's
 /// own name ... over one detail line"): the sky's glyph, the kind's own name as its title, the condition leading its line with
 /// how it feels and today's high and low ("Overcast · Feels 9° · 14° / 6°"), the temperature with its unit at its end. The
@@ -16,6 +16,25 @@ namespace Themia.Core.Widgets;
 /// </summary>
 public static class WeatherNowItems
 {
+    /// <summary>The parts its item has.</summary>
+    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
+
+    /// <summary>[S-723] What its face draws: the parts, the temperature a reading at the end. The one place its item's shape is said.</summary>
+    public static ItemShape Shape { get; } = ItemShape.Of(Parts, [], reading: true);
+
+    /// <summary>[S-11101] The widest temperature at 28 with its unit ("-18°F"), for the least width.</summary>
+    public static double EndWidth => Math.Ceiling((HeroFit.Ems("-18") * FamilyType.Big28.FontSize) + (HeroFit.Ems("°F") * FamilyType.Unit(FamilyType.Big28).FontSize));
+
+    /// <summary>
+    /// [S-11101] The reading's sizing: its item on its base (the item base's one face), from the least that holds the sky, the
+    /// start of its line and "-18°F" to a relaxed most.
+    /// </summary>
+    public static Themia.Sdk.WidgetSizing Sizing(WeatherNowConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return Themia.Sdk.Bases.ItemBases.Face(config.Base, Shape, ItemLayout.WidestLine(["Feels -18° · -10° / -22°"]), EndWidth);
+    }
+
     /// <summary>[S-723] The item's title: the kind's own name in <paramref name="locale"/>.</summary>
     public static string Title(Locale locale) => WeatherNowStr.Widget_WeatherCurrent_Label.Text(locale);
 
