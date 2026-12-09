@@ -49,8 +49,12 @@ internal sealed class DiskSideMeter(IWidgetHost host, DiskSide side) : DiskPart(
     /// <summary>[S-1165] "Read" or "Write": the rate's name as its item's title.</summary>
     public override string ReadingName => (side == DiskSide.Read ? Str.Details_Disk_Read : Str.Details_Disk_Write).Text();
 
-    /// <summary>[S-1165] The drive it is about as Explorer names it ("System (C:)", "All drives").</summary>
-    public override string Detail(MeterReading reading) => ReadingTip ?? string.Empty;
+    /// <summary>
+    /// [S-1165] The drive it is about as Explorer names it ("System (C:)", "All drives"); [S-15167] before its rate, why there is
+    /// none yet (WR-10).
+    /// </summary>
+    public override string Detail(MeterReading reading)
+        => reading.Available && Rates is not null ? ReadingTip ?? string.Empty : DiskWaiting.Why(reading with { Available = false });
 
     /// <summary>[S-1165] One item: its own rate at the end ("--" before one), never the total the series' reading writes.</summary>
     public override IReadOnlyList<Item> Items(MeterReading reading, ColourRole role)
