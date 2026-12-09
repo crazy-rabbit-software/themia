@@ -147,12 +147,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
         get => _cells;
         set
         {
-            var own = OwnCell;
+            var (own, narrow) = (OwnCell, Narrow);
             _cells = value ?? ItemCells.Base;
 
-            // [S-18646] [S-18647] A grid's items are the tile on the base's cells and a row list's the column item; in a kind's own
-            // cells both are the narrow column's stack: made again.
-            if (own != OwnCell)
+            // [S-18646] [S-18647] A grid's items are the tile on the base's cells and a row list's the column item (the narrow
+            // column item on its cells); in a kind's own cells both are its stack: made again.
+            if (own != OwnCell || narrow != Narrow)
             {
                 Unmake();
             }
@@ -161,9 +161,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
     }
 
+    /// <summary>[S-18647] Whether a row list's items are the narrow column item.</summary>
+    private bool Narrow => _style == ItemStyle.RowList && _cells.Narrow;
+
     /// <summary>
-    /// [S-18646] [S-18647] Whether the kind states its own cell for the arrangement (the forecast's day, the narrow column item's
-    /// column): its grid and its row list draw the narrow column's stack, not the tile and the column item.
+    /// [S-18646] Whether the kind states its own cell for the arrangement (the forecast's day): its grid and its row list draw
+    /// the stack of its parts, not the tile and the column item.
     /// </summary>
     private bool OwnCell => _style switch
     {
@@ -300,7 +303,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         while (_views.Count < items.Count)
         {
-            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell);
+            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell, Narrow);
             view.Lead.Own = Lead;
             Hook(view);
             _views.Add(view);

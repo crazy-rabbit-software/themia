@@ -305,10 +305,14 @@ public interface IItemChoice
 
 /// <summary>
 /// [S-16953] A kind's own measures of its items where the base's do not fit its data (the forecast's 60 columns and
-/// 80 × 100 cells): a row list's item width and a grid's cell; null takes the base's from the parts drawn.
+/// 80 × 100 cells): a row list's item width and a grid's cell; null takes the base's from the parts drawn. [S-18647]
+/// <paramref name="Narrow"/>: a row list's items are the narrow column item (a single item in that base).
 /// </summary>
-public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = null, double? CellHeight = null)
+public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = null, double? CellHeight = null, bool Narrow = false)
 {
     /// <summary>The base's own.</summary>
     public static ItemCells Base { get; } = new();
+
+    /// <summary>[S-18647] The narrow column item's: a row list of narrow columns.</summary>
+    public static ItemCells NarrowColumn { get; } = new(Narrow: true);
 }

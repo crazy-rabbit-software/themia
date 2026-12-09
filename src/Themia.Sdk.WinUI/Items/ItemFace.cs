@@ -28,11 +28,11 @@ public sealed partial class ItemFace : Grid
 
     /// <summary>
     /// [S-18645] The base the item is drawn in: its list's arrangement of that base ([S-18647] the narrow column item's the Row
-    /// list on its own narrow column).
+    /// list on the narrow column's cells).
     /// </summary>
     public ItemBase Base
     {
-        get => List.Arrangement == ItemStyle.RowList && List.Cells.AcrossWidth is not null ? ItemBase.NarrowColumn : ItemBases.Of(List.Arrangement) ?? ItemBase.Row;
+        get => List.Arrangement == ItemStyle.RowList && List.Cells.Narrow ? ItemBase.NarrowColumn : ItemBases.Of(List.Arrangement) ?? ItemBase.Row;
         set => InBase(List, value);
     }
 

@@ -31,10 +31,10 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, the bar under it.
 /// <b>Dense list</b> (the Dense density, [S-17470]): the List item tighter, 40 tall: a 24 lead, the title (Body) over its subtitle
 /// (Caption), the end in Caption, all centred down the row.
-/// <b>Row list</b>: the column item ([S-18643], <c>ItemView.Column.cs</c>): the 48 lead, the value, the texts, the bar at its
-/// foot on one centred axis. A kind's own column or grid cell (the forecast's day) and the narrow column item ([S-18647]): a
-/// column of its parts, centred as one block: the title, the 32 lead, the end's slot, a bar under the row (standing up in a row
-/// list), the subtitle, the note, each at one place in every cell ([S-17742]). <b>Grid</b>: the tile ([S-18646], <c>ItemView.Tile.cs</c>): the lead top left, the end top right, the title over
+/// <b>Row list</b>: the column item ([S-18643], <c>ItemView.Column.cs</c>; the narrow column item, [S-18647]): the lead upright at
+/// the top, the texts turned along the column beside a standing bar, the value at the foot. A kind's own column or grid cell
+/// (the forecast's day): a column of its parts, centred as one block: the title, the 32 lead, the end's slot, a bar under the
+/// row (standing up in a row list), the subtitle, the note, each at one place in every cell ([S-17742]). <b>Grid</b>: the tile ([S-18646], <c>ItemView.Tile.cs</c>): the lead top left, the end top right, the title over
 /// the subtitle under them, the bar along the foot.
 /// <b>Table</b>: each part in its column. [S-17730] [S-17740] A reading is the value block in every arrangement (its number and
 /// its unit at one size on one line, at the arrangement's density); a bar at the value (the devices', the readings') lies under
@@ -69,14 +69,16 @@ public sealed partial class ItemView : Grid
     /// <summary>
     /// An item in <paramref name="style"/>, its bar under the row or (<paramref name="barAt"/> Value) under its value. [S-18646] A
     /// Grid's item is the tile, or, where its kind states its own cell (<paramref name="ownCell"/>: the forecast's day), the
-    /// column item's stack in that cell.
+    /// stack of its parts in that cell. [S-18647] A Row list's item is the column item, or the narrow column item where its list
+    /// draws <paramref name="narrow"/> columns.
     /// </summary>
-    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, bool ownCell = false)
+    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, bool ownCell = false, bool narrow = false)
     {
         ArgumentNullException.ThrowIfNull(host);
         _style = style;
         _tile = style == ItemStyle.Grid && !ownCell;
         _column = style == ItemStyle.RowList && !ownCell;
+        _narrow = _column && narrow;
 
         // [S-17740] A bar at the value lies under the value's line in every arrangement but a table, whose bar is its column, and
         // the tile, whose bar runs along its foot; a bar under the row stands up in a row list's column and is a track under a
@@ -98,6 +100,7 @@ public sealed partial class ItemView : Grid
         {
             _ when ItemDensities.IsRow(style) => (ItemLayout.LeadSide(ItemDensities.Of(style)), ItemLayout.LeadGlyph(ItemDensities.Of(style))),
             _ when _tile => (Themia.Sdk.Bases.TileLayout.LeadSide, Themia.Sdk.Bases.TileLayout.LeadGlyph),
+            _ when _narrow => (Themia.Sdk.Bases.NarrowLayout.LeadSide, Themia.Sdk.Bases.NarrowLayout.LeadGlyph),
             _ when _column => (Themia.Sdk.Bases.ColumnLayout.LeadSide, Themia.Sdk.Bases.ColumnLayout.LeadGlyph),
             _ when vertical => (FamilyShape.IconLarge, FamilyShape.IconLarge),
             _ => (FamilyShape.Icon, FamilyShape.Icon),
@@ -117,7 +120,8 @@ public sealed partial class ItemView : Grid
         Family.Figures(_second);
         _ends = new ItemEndsPanel { Children = { _end, _second } };
         _action = ControlsBlock.TextButton(string.Empty, main: true, () => Acted?.Invoke(this));
-        _bar = new ChartBar(vertical: vertical && style == ItemStyle.RowList && !_atValue);
+        // [S-18643] [S-18647] The columns' bar stands along their run, filling from the foot.
+        _bar = new ChartBar(vertical: (vertical && style == ItemStyle.RowList && !_atValue) || _column);
 
         // [S-17730] [S-17740] A reading's number and its unit on one line, the unit at the number's size (owner, 2026-12-09: "the
         // unit should be shown in the same font size as the value itself"), at the arrangement's density; right-aligned at the
@@ -425,9 +429,10 @@ public sealed partial class ItemView : Grid
         _title.Foreground = Family.Brush(item.Muted ? ColourRole.TextSecondary : ColourRole.TextPrimary);
         _title.Visibility = Shown(_vertical || _tile || _column || draw.Draws(item, ItemPart.Title));
 
-        // The row faces and the tile carry the note on the subtitle's line; the columns and the table draw it on its own.
-        // [S-17742] A card's or a column's subtitle and note keep their lines where its list draws them, empty on an item without.
-        var rowFace = ItemDensities.IsRow(_style) || _tile;
+        // The row faces, the tile and the column item carry the note on the subtitle's line; a kind's own columns and the table
+        // draw it on its own. [S-17742] A card's or a column's subtitle and note keep their lines where its list draws them, empty
+        // on an item without.
+        var rowFace = ItemDensities.IsRow(_style) || _tile || _column;
         var note = draw.Draws(item, ItemPart.Note) ? item.Note : string.Empty;
         var subtitle = draw.Draws(item, ItemPart.Subtitle) ? item.Subtitle : string.Empty;
         _subtitle.Text = rowFace && note.Length > 0 ? (subtitle.Length > 0 ? $"{subtitle} · {note}" : note) : subtitle;
@@ -611,8 +616,8 @@ public sealed partial class ItemView : Grid
     }
 
     /// <summary>
-    /// [S-18647] A narrow column's value fits its column as the tile's fits its band: a reading's unit falls away where the number
-    /// and it are wider than the column (the number, what is read, is never cut for it).
+    /// [S-16942] A kind's own column's value fits its column as the tile's fits its band: a reading's unit falls away where the
+    /// number and it are wider than the column (the number, what is read, is never cut for it).
     /// </summary>
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
     {

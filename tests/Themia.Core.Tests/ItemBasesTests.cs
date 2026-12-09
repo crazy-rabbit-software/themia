@@ -32,9 +32,11 @@ public sealed class ItemBasesTests
             Assert.Equal(ItemCells.Base, ItemBases.Cells(itemBase));
         }
 
-        // [S-18647] The narrow column is the Row list on its own narrow column, no arrangement of its own.
+        // [S-18647] The narrow column is the Row list on the narrow column's cells, no arrangement of its own.
         Assert.Equal(ItemStyle.RowList, ItemBases.Style(ItemBase.NarrowColumn));
-        Assert.Equal(ItemBases.NarrowWidth, ItemBases.Cells(ItemBase.NarrowColumn).AcrossWidth);
+        Assert.Equal(ItemCells.NarrowColumn, ItemBases.Cells(ItemBase.NarrowColumn));
+        Assert.True(ItemCells.NarrowColumn.Narrow);
+        Assert.Null(ItemCells.NarrowColumn.AcrossWidth);
         Assert.Equal(ItemBase.Column, ItemBases.Of(ItemStyle.RowList));
 
         // [S-18642] The thin row item is the one-line Compact row; the two-line Dense row is a list density and the table the
@@ -54,10 +56,15 @@ public sealed class ItemBasesTests
         Assert.All(Kinds, shape => Assert.Equal(30, ItemBases.Size(ItemBase.Thin, shape, Grid).Height));
         Assert.All(Kinds, shape => Assert.Equal((110.0, 100.0), ItemBases.Size(ItemBase.Tile, shape, Grid)));
 
-        // The columns: one width, as tall as the parts the kind draws, whole cells.
-        Assert.All(Kinds, shape => Assert.Equal(140, ItemBases.Size(ItemBase.Column, shape, Grid).Width));
-        Assert.All(Kinds, shape => Assert.Equal(90, ItemBases.Size(ItemBase.NarrowColumn, shape, Grid).Width));
-        Assert.All(Kinds, shape => Assert.Equal(0, ItemBases.Size(ItemBase.Column, shape, Grid).Height % Grid.Pitch));
+        // The columns: one size whatever the parts, tall and narrow, whole cells.
+        Assert.All(Kinds, shape => Assert.Equal((80.0, 240.0), ItemBases.Size(ItemBase.Column, shape, Grid)));
+        Assert.All(Kinds, shape => Assert.Equal((40.0, 240.0), ItemBases.Size(ItemBase.NarrowColumn, shape, Grid)));
+        foreach (var itemBase in new[] { ItemBase.Column, ItemBase.NarrowColumn })
+        {
+            var (w, h) = ItemBases.Size(itemBase, Kinds[0], Grid);
+            Assert.Equal((0.0, 0.0), (w % Grid.Pitch, h % Grid.Pitch));
+            Assert.True(h >= 3 * w, $"{itemBase} reads as a column, not a tile");
+        }
 
         // The base's size is the size its arrangement lays every item at.
         foreach (var itemBase in ItemBases.All.Where(b => b != ItemBase.Row))
@@ -70,51 +77,90 @@ public sealed class ItemBasesTests
         }
     }
 
-    [Fact]
-    public void S18643_the_column_item_is_as_tall_as_its_parts_on_one_axis()
+    /// <summary>Every box inside the column and none overlapping another.</summary>
+    private static void Apart(ColumnSlots slots, double w, double h)
     {
-        var device = DeviceItems.Shape([]);
-        var meeting = ItemShape.Of([ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End], [], action: true);
-
-        // No empty room at the foot: the parts it draws and the insets, in whole cells (a device 180, a meeting without lead 130).
-        Assert.Equal(180, ColumnLayout.Size(device, Grid).Height);
-        Assert.Equal(130, ColumnLayout.Size(meeting, Grid).Height);
-        Assert.True(ColumnLayout.Natural(device) > ColumnLayout.Natural(device with { Lead = false }));
-        Assert.True(ColumnLayout.Natural(device) > ColumnLayout.Natural(device with { Bar = false }));
-        Assert.True(ColumnLayout.Size(device, Grid).Height - ColumnLayout.Natural(device) < Grid.Pitch);
-
-        // Top down: the lead, the value's line, the title, the subtitle, the note; the bar at the foot, every box across the inset.
-        var (w, h) = ColumnLayout.Size(device, Grid);
-        var slots = ColumnLayout.Slots(device, w, h, titleLines: 1);
-        Assert.Equal((12.0, 12.0, ColumnLayout.LeadSide), (slots.Lead.X, slots.Lead.Y, slots.Lead.Height));
-        Assert.True(slots.End.Y >= slots.Lead.Bottom);
-        Assert.True(slots.Title.Y >= slots.End.Bottom);
-        Assert.Equal(slots.Title.Bottom, slots.Subtitle.Y);
-        Assert.All(new[] { slots.Lead, slots.End, slots.Title, slots.Subtitle, slots.Bar }, b => Assert.Equal((12.0, w - 24), (b.X, b.Width)));
-        Assert.Equal(h - 12, slots.Bar.Bottom);
-        Assert.True(slots.Bar.Y >= slots.Subtitle.Bottom + ColumnLayout.BarGap);
-
-        // A one-line title leaves the subtitle two lines; a two-line title one. The value and the bar never move with them.
-        Assert.Equal(2, slots.SubtitleLines);
-        var two = ColumnLayout.Slots(device, w, h, titleLines: 2);
-        Assert.Equal(1, two.SubtitleLines);
-        Assert.Equal(slots.Title.Bottom + FamilyType.Body.LineHeight, two.Title.Bottom);
-        Assert.Equal((slots.End, slots.Bar), (two.End, two.Bar));
-        Assert.True(two.Subtitle.Bottom <= two.Bar.Y);
-
-        // The note follows the subtitle's last line.
-        var noted = ColumnLayout.Slots(meeting, 140, 130, titleLines: 1, subtitleLines: 1);
-        Assert.Equal(noted.Subtitle.Y + FamilyType.Caption.LineHeight, noted.Note.Y);
-        Assert.True(ColumnLayout.Slots(meeting, 140, 130, titleLines: 1).Note.Bottom <= 130 - 12);
-
-        // A part the kind does not draw takes no room.
-        var bare = ColumnLayout.Slots(ItemShape.Of([ItemPart.Title], []), 140, 100, titleLines: 1);
-        Assert.Equal(12, bare.Title.Y);
-        Assert.Equal(0, bare.Lead.Height + bare.End.Height + bare.Subtitle.Height + bare.Note.Height + bare.Bar.Height);
+        var boxes = new[] { slots.Lead, slots.End, slots.Title, slots.Subtitle, slots.Bar }.Where(b => b.Width > 0 && b.Height > 0).ToArray();
+        Assert.All(boxes, b => Assert.True(b.X >= 0 && b.Y >= 0 && b.Right <= w && b.Bottom <= h, $"{b} inside {w} × {h}"));
+        for (var i = 0; i < boxes.Length; i++)
+        {
+            for (var j = i + 1; j < boxes.Length; j++)
+            {
+                var (a, b) = (boxes[i], boxes[j]);
+                Assert.False(a.X < b.Right && b.X < a.Right && a.Y < b.Bottom && b.Y < a.Bottom, $"{a} overlaps {b}");
+            }
+        }
     }
 
     [Fact]
-    public void S18647_the_narrow_column_leaves_out_the_sentences_of_a_single_item()
+    public void S18643_the_column_item_stands_the_row_item_upright_its_texts_turned_along_the_column()
+    {
+        var device = DeviceItems.Shape([]);
+        var (w, h) = ColumnLayout.Size(Grid);
+        var slots = ColumnLayout.Slots(device, w, h);
+
+        // The lead upright at the top, the value upright at the foot, across the inset.
+        Assert.Equal((12.0, 12.0, ColumnLayout.LeadSide), (slots.Lead.X, slots.Lead.Y, slots.Lead.Height));
+        Assert.Equal(h - 12, slots.End.Bottom);
+        Assert.False(slots.Lead.Turned || slots.End.Turned);
+
+        // The title and the subtitle turned along the run between them, a line's height across; the bar standing beside them.
+        Assert.True(slots.Title.Turned && slots.Subtitle.Turned);
+        Assert.Equal(FamilyType.Body.LineHeight, slots.Title.Width);
+        Assert.Equal(FamilyType.Caption.LineHeight, slots.Subtitle.Width);
+        Assert.Equal(slots.Lead.Bottom + ColumnLayout.Gap, slots.Title.Y);
+        Assert.Equal(slots.End.Y - ColumnLayout.Gap, slots.Title.Bottom);
+        Assert.Equal(ColumnLayout.Run(device, h), slots.Title.Length);
+        Assert.Equal((slots.Title.Y, slots.Title.Height), (slots.Bar.Y, slots.Bar.Height));
+        Assert.True(slots.Bar.Height > slots.Bar.Width);
+        Assert.True(slots.Subtitle.X >= slots.Title.Right && slots.Bar.X >= slots.Subtitle.Right);
+        Apart(slots, w, h);
+
+        // The group stands centred on the column's axis.
+        Assert.Equal(w / 2, (slots.Title.X + slots.Bar.Right) / 2, 3);
+
+        // A name of about twenty Body letters runs along the run before its ellipsis: far longer than the column is wide.
+        Assert.True(slots.Title.Length >= 6 * w / 4);
+    }
+
+    [Fact]
+    public void S18643_a_part_the_kind_does_not_draw_gives_its_room_to_the_run_the_size_stays()
+    {
+        var (w, h) = ColumnLayout.Size(Grid);
+        var meeting = ItemShape.Of([ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End], [], action: true);
+        var contact = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle], []);
+        var bare = ItemShape.Of([ItemPart.Title], []);
+
+        // No lead (a meeting): the run starts at the inset; its button at the foot.
+        var m = ColumnLayout.Slots(meeting, w, h);
+        Assert.Equal(12, m.Title.Y);
+        Assert.Equal(0, m.Lead.Height);
+        Assert.Equal(FamilyShape.Button, m.End.Height);
+        Apart(m, w, h);
+
+        // No value (a contact): the run reaches the inset at the foot.
+        var c = ColumnLayout.Slots(contact, w, h);
+        Assert.Equal(h - 12, c.Title.Bottom);
+        Assert.Equal(0, c.End.Height);
+        Apart(c, w, h);
+
+        // A title alone: the whole height less the insets; no subtitle line, no bar, the title on the axis.
+        var t = ColumnLayout.Slots(bare, w, h);
+        Assert.Equal(h - 24, t.Title.Length);
+        Assert.Equal(0, t.Subtitle.Height + t.Bar.Height + t.Lead.Height + t.End.Height);
+        Assert.Equal(w / 2, t.Title.X + (t.Title.Width / 2), 3);
+
+        // A note without a subtitle still has the subtitle's line (it rides it, as in the row).
+        Assert.True(ColumnLayout.Slots(ItemShape.Of([ItemPart.Title, ItemPart.Note], []), w, h).Subtitle.Height > 0);
+
+        // The size never follows the parts; a squeezed column keeps no negative run.
+        Assert.Equal((80.0, 240.0), ColumnLayout.Size(Grid));
+        Assert.Equal(0, ColumnLayout.Run(DeviceItems.Shape([]), 60));
+        Assert.True(ColumnLayout.Slots(DeviceItems.Shape([]), w, 60).Title.Height >= 0);
+    }
+
+    [Fact]
+    public void S18647_the_narrow_column_turns_its_title_and_leaves_out_the_sentences()
     {
         var device = DeviceItems.Shape([]);
         Assert.Equal([ItemPart.Subtitle, ItemPart.Note], ItemBases.LeavesOut(ItemBase.NarrowColumn));
@@ -123,10 +169,35 @@ public sealed class ItemBasesTests
         Assert.False(drawn.Subtitle || drawn.Note);
         Assert.Equal(device, ItemBases.Drawn(ItemBase.Column, device));
 
-        // The narrow column's height is the forecast day's stack of the parts it draws: a device 120.
-        Assert.Equal((90.0, 120.0), ItemBases.Size(ItemBase.NarrowColumn, device, Grid));
+        // One size, the column item's height: the two stand side by side.
+        Assert.Equal((40.0, 240.0), ItemBases.Size(ItemBase.NarrowColumn, device, Grid));
+        Assert.Equal(ColumnLayout.Height, NarrowLayout.Height);
         var face = ItemBases.Face(ItemBase.NarrowColumn, device, 100, 40);
         Assert.Equal(face.Min, face.Max);
+
+        // The lead upright at the top, the title turned along the run, the bar standing beside it, nothing overlapping.
+        var (w, h) = NarrowLayout.Size(Grid);
+        var up = NarrowLayout.Slots(drawn, w, h, endTurned: false);
+        Assert.Equal((4.0, 12.0, 32.0), (up.Lead.X, up.Lead.Y, up.Lead.Width));
+        Assert.True(up.Title.Turned);
+        Assert.Equal(NarrowLayout.Run(drawn, h), up.Title.Length);
+        Assert.Equal(0, up.Subtitle.Width);
+        Assert.True(up.Bar.X >= up.Title.Right && up.Bar.Height == up.Title.Height);
+        Apart(up, w, h);
+
+        // The value upright at the foot where it fits the column's width, turned along the foot where it does not; the run is the same.
+        Assert.True(NarrowLayout.Upright(32));
+        Assert.False(NarrowLayout.Upright(33));
+        Assert.Equal(h - 12, up.End.Bottom);
+        Assert.False(up.End.Turned);
+        var turned = NarrowLayout.Slots(drawn, w, h, endTurned: true);
+        Assert.True(turned.End.Turned);
+        Assert.Equal((NarrowLayout.Foot, h - 12), (turned.End.Length, turned.End.Bottom));
+        Assert.Equal(up.Title, turned.Title);
+        Apart(turned, w, h);
+
+        // No lead, no value: the title's run takes the whole height less the insets.
+        Assert.Equal(h - 24, NarrowLayout.Run(ItemShape.Of([ItemPart.Title], []), h));
     }
 
     [Fact]
@@ -192,9 +263,9 @@ public sealed class ItemBasesTests
 
         var column = ItemBases.Face(ItemBase.Column, shape, 100, 40);
         Assert.Equal(column.Min, column.Max);
-        Assert.Equal((140.0, 180.0), (column.Natural.Width, column.Natural.Height));
+        Assert.Equal((80.0, 240.0), (column.Natural.Width, column.Natural.Height));
 
         // Two items (a price and its holding) stand side by side in the column.
-        Assert.Equal(280, ItemBases.Face(ItemBase.Column, shape, 100, 40, count: 2).Natural.Width);
+        Assert.Equal(160, ItemBases.Face(ItemBase.Column, shape, 100, 40, count: 2).Natural.Width);
     }
 }
