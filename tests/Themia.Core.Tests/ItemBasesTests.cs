@@ -30,7 +30,8 @@ public sealed class ItemBasesTests
             Assert.Equal(itemBase, ItemBases.Of(ItemBases.Style(itemBase)));
         }
 
-        // The one-line Compact row is a list density and the table the special case: no base.
+        // The one-line Compact row is a list density and the table the special case: no base. The grid repeats the tile.
+        Assert.Equal(ItemBase.Tile, ItemBases.Of(ItemStyle.Grid));
         Assert.Null(ItemBases.Of(ItemStyle.ColumnList));
         Assert.Null(ItemBases.Of(ItemStyle.Table));
         Assert.Equal(ItemBase.Row, ItemBases.All[0]);
@@ -42,15 +43,46 @@ public sealed class ItemBasesTests
         Assert.All(Kinds, shape => Assert.Equal(60, ItemBases.Size(ItemBase.Row, shape, Grid).Height));
         Assert.All(Kinds, shape => Assert.Equal(40, ItemBases.Size(ItemBase.Thin, shape, Grid).Height));
         Assert.All(Kinds, shape => Assert.Equal((140.0, 170.0), ItemBases.Size(ItemBase.Column, shape, Grid)));
+        Assert.All(Kinds, shape => Assert.Equal((160.0, 120.0), ItemBases.Size(ItemBase.Tile, shape, Grid)));
 
         // The base's size is the size its arrangement lays every item at.
-        foreach (var itemBase in new[] { ItemBase.Thin, ItemBase.Column })
+        foreach (var itemBase in new[] { ItemBase.Thin, ItemBase.Column, ItemBase.Tile })
         {
             var (w, h) = ItemBases.Size(itemBase, Kinds[0], Grid);
             var (lw, lh) = ItemLayout.Size(ItemBases.Style(itemBase), Kinds[0], ItemCells.Base, Grid);
             Assert.Equal(h, lh);
             Assert.True(lw == 0 || lw == w);
         }
+    }
+
+    [Fact]
+    public void S18646_the_tile_lays_its_parts_from_its_top_left_and_its_bar_along_the_foot()
+    {
+        var (w, h) = TileLayout.Size(Grid);
+        Assert.Equal((160.0, 120.0), (w, h));
+        Assert.Equal(0, w % Grid.Pitch);
+        Assert.Equal(0, h % Grid.Pitch);
+
+        var slots = TileLayout.Slots(w, h);
+
+        // The lead at the top left in the inset; the band (the end at its right) as wide as the inset.
+        Assert.Equal((12.0, 12.0), (slots.Lead.X, slots.Lead.Y));
+        Assert.Equal(w - 24, slots.Band.Width);
+
+        // The title under the band, the subtitle under it, nothing centred: every text from the inset's left.
+        Assert.True(slots.Title.Y >= slots.Band.Bottom);
+        Assert.Equal(slots.Title.Bottom, slots.Subtitle.Y);
+        Assert.All(new[] { slots.Title, slots.Subtitle, slots.Bar }, b => Assert.Equal(12, b.X));
+
+        // The bar along the foot, one inset over it; a taller tile leaves its room over the bar, never moving the texts.
+        Assert.Equal(h - 12, slots.Bar.Bottom);
+        Assert.True(slots.Bar.Y > slots.Subtitle.Bottom);
+        var taller = TileLayout.Slots(w, h + 40);
+        Assert.Equal(slots.Subtitle, taller.Subtitle);
+        Assert.Equal(h + 40 - 12, taller.Bar.Bottom);
+
+        // Squeezed under its natural, the bar keeps its place under the texts.
+        Assert.True(TileLayout.Slots(w, 40).Bar.Y > slots.Subtitle.Bottom);
     }
 
     [Fact]

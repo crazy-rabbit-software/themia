@@ -26,7 +26,8 @@
     "items.base",
     "items.base.row",
     "items.base.thin",
-    "items.base.column"
+    "items.base.column",
+    "items.base.tile"
   ],
   "alarm.untitled": "Alarm",
   "alarm.off": "Off",
@@ -73,5 +74,6 @@
   "items.base": "Item",
   "items.base.row": "Row",
   "items.base.thin": "Thin row",
-  "items.base.column": "Column"
+  "items.base.column": "Column",
+  "items.base.tile": "Tile"
 }

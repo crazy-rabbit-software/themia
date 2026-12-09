@@ -31,8 +31,10 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, the bar under it.
 /// <b>Dense list</b> (the Dense density, [S-17470]): the List item tighter, 40 tall: a 24 lead, the title (Body) over its subtitle
 /// (Caption), the end in Caption, all centred down the row.
-/// <b>Row list</b> and <b>Grid</b>: a column of its parts, centred as one block: the title, the 32 lead, the end's slot, a bar
-/// under the row (standing up in a row list), the subtitle, the note, each at one place in every cell ([S-17742]).
+/// <b>Row list</b> (the column item) and a kind's own grid cell: a column of its parts, centred as one block: the title, the 32
+/// lead, the end's slot, a bar under the row (standing up in a row list), the subtitle, the note, each at one place in every cell
+/// ([S-17742]). <b>Grid</b>: the tile ([S-18646], <c>ItemView.Tile.cs</c>): the lead top left, the end top right, the title over
+/// the subtitle under them, the bar along the foot.
 /// <b>Table</b>: each part in its column. [S-17730] [S-17740] A reading is the value block in every arrangement (its number and
 /// its unit at one size on one line, at the arrangement's density); a bar at the value (the devices', the readings') lies under
 /// that line, as wide as the block is tall (<see cref="ItemLayout.BlockSide"/>), the line centred over it; in a row the block
@@ -63,22 +65,28 @@ public sealed partial class ItemView : Grid
     private readonly StackPanel _block;
     private readonly bool _atValue;
 
-    /// <summary>An item in <paramref name="style"/>, its bar under the row or (<paramref name="barAt"/> Value) under its value.</summary>
-    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under)
+    /// <summary>
+    /// An item in <paramref name="style"/>, its bar under the row or (<paramref name="barAt"/> Value) under its value. [S-18646] A
+    /// Grid's item is the tile, or, where its kind states its own cell (<paramref name="ownCell"/>: the forecast's day), the
+    /// column item's stack in that cell.
+    /// </summary>
+    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, bool ownCell = false)
     {
         ArgumentNullException.ThrowIfNull(host);
         _style = style;
+        _tile = style == ItemStyle.Grid && !ownCell;
 
-        // [S-17740] A bar at the value lies under the value's line in every arrangement but a table, whose bar is its column; a
-        // bar under the row stands up in a row list's column and is a track under a card's parts.
+        // [S-17740] A bar at the value lies under the value's line in every arrangement but a table, whose bar is its column, and
+        // the tile, whose bar runs along its foot; a bar under the row stands up in a row list's column and is a track under a
+        // card's parts.
         _barAt = barAt;
-        _atValue = barAt == ItemBarAt.Value && style != ItemStyle.Table;
+        _atValue = barAt == ItemBarAt.Value && style != ItemStyle.Table && !_tile;
         Background = Family.Brush(ColourRole.Clear);
 
         // [S-12831] An item of its widget: the layout dump and the item check see its box.
         ItemMark.Mark(this);
 
-        var vertical = style is ItemStyle.RowList or ItemStyle.Grid;
+        var vertical = style == ItemStyle.RowList || (style == ItemStyle.Grid && !_tile);
         _vertical = vertical;
         var compact = style is ItemStyle.ColumnList or ItemStyle.Table;
         var dense = style == ItemStyle.DenseList;
@@ -87,6 +95,7 @@ public sealed partial class ItemView : Grid
         var (side, glyph) = style switch
         {
             _ when ItemDensities.IsRow(style) => (ItemLayout.LeadSide(ItemDensities.Of(style)), ItemLayout.LeadGlyph(ItemDensities.Of(style))),
+            _ when _tile => (Themia.Sdk.Bases.TileLayout.LeadSide, Themia.Sdk.Bases.TileLayout.LeadGlyph),
             _ when vertical => (FamilyShape.IconLarge, FamilyShape.IconLarge),
             _ => (FamilyShape.Icon, FamilyShape.Icon),
         };
@@ -131,7 +140,11 @@ public sealed partial class ItemView : Grid
             _block.Children.Add(_bar);
         }
 
-        if (vertical)
+        if (_tile)
+        {
+            BuildTile();
+        }
+        else if (vertical)
         {
             BuildStack();
         }
@@ -392,7 +405,7 @@ public sealed partial class ItemView : Grid
         {
             // [S-16590] A table's lead column keeps its width on a row that has none; [S-17742] a card's or a column's lead its
             // slot where its list draws leads.
-            var keeps = _style == ItemStyle.Table || (_vertical && draw.Shape.Lead);
+            var keeps = _style == ItemStyle.Table || ((_vertical || _tile) && draw.Shape.Lead);
             _lead.Visibility = Shown(keeps);
             if (keeps)
             {
@@ -403,15 +416,15 @@ public sealed partial class ItemView : Grid
         _title.Text = item.Title;
         Family.Step(_title, item.Strong ? FamilyType.BodyStrong : FamilyType.Body);
         _title.Foreground = Family.Brush(item.Muted ? ColourRole.TextSecondary : ColourRole.TextPrimary);
-        _title.Visibility = Shown(_vertical || draw.Draws(item, ItemPart.Title));
+        _title.Visibility = Shown(_vertical || _tile || draw.Draws(item, ItemPart.Title));
 
-        // The row faces carry the note on the subtitle's line; the columns and the table draw it on its own. [S-17742] A card's
-        // or a column's subtitle and note keep their lines where its list draws them, empty on an item without.
-        var rowFace = ItemDensities.IsRow(_style);
+        // The row faces and the tile carry the note on the subtitle's line; the columns and the table draw it on its own.
+        // [S-17742] A card's or a column's subtitle and note keep their lines where its list draws them, empty on an item without.
+        var rowFace = ItemDensities.IsRow(_style) || _tile;
         var note = draw.Draws(item, ItemPart.Note) ? item.Note : string.Empty;
         var subtitle = draw.Draws(item, ItemPart.Subtitle) ? item.Subtitle : string.Empty;
         _subtitle.Text = rowFace && note.Length > 0 ? (subtitle.Length > 0 ? $"{subtitle} · {note}" : note) : subtitle;
-        _subtitle.Visibility = Shown(_subtitle.Text.Length > 0 || (_vertical && draw.Shape.Subtitle));
+        _subtitle.Visibility = Shown(_subtitle.Text.Length > 0 || ((_vertical || _tile) && draw.Shape.Subtitle));
         _subtitle.Foreground = Family.Brush(item.SubtitleRole);
         _note.Text = note;
         _note.Visibility = Shown(!rowFace && (note.Length > 0 || (_vertical && draw.Shape.Note)));
@@ -429,7 +442,7 @@ public sealed partial class ItemView : Grid
         {
             // [S-17742] A bar under a card's or a column's parts keeps its slot, undrawn, where its list draws bars there; a bar at
             // the value takes no room (WR-10: the line stands at its place over it either way).
-            var keeps = _vertical && draw.Shape.Under;
+            var keeps = (_vertical && draw.Shape.Under) || (_tile && draw.Shape.Bar);
             _bar.Visibility = Shown(keeps);
             _bar.Opacity = 0;
         }
@@ -566,7 +579,7 @@ public sealed partial class ItemView : Grid
     /// </summary>
     private void LayValue()
     {
-        if (_vertical || _style == ItemStyle.Table)
+        if (_vertical || _tile || _style == ItemStyle.Table)
         {
             return;
         }

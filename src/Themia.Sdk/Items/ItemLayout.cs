@@ -1,4 +1,5 @@
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Items;
@@ -70,7 +71,8 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// lead's 36 line, 12, the bar's track, the inset: 80 on the default grid), down from the card's top edge the card's whole
 /// width, or across where the card holds one item's height and two items' width; <b>Column list</b> the Compact row (28 of
 /// one line, the bar's 8 under it); <b>Row list</b> a column of the parts side by side from the card's left
-/// edge; <b>Grid</b> cards of one size from the card's left and top edges, the whole columns the width holds; <b>Table</b>
+/// edge; <b>Grid</b> tiles of one size ([S-18646], <see cref="TileLayout"/>) from the card's left and top edges, the whole
+/// columns the width holds; <b>Table</b>
 /// rows of 28 under the column titles. The block gap is grid cells between two items (not in a table). The first line
 /// shown is the scroll's (<see cref="ItemScroll"/>). Pure.
 /// </summary>
@@ -84,9 +86,6 @@ public static class ItemLayout
 
     /// <summary>[S-16942] A row list's column, where the kind states none: a name worth reading.</summary>
     public const double ColumnWidth = 140;
-
-    /// <summary>[S-16944] A grid's card, where the kind states none.</summary>
-    public const double CellWidth = 140;
 
     /// <summary>[S-16942] A row list's standing bar.</summary>
     public const double StandingBar = FamilyShape.IconLarge;
@@ -311,7 +310,7 @@ public static class ItemLayout
     /// <summary>[S-16942] A row list column's natural height for <paramref name="shape"/>'s parts and the inset over and under them (a kind with its own column).</summary>
     public static double ColumnNatural(ItemShape shape) => FamilySpace.ContentTop + StackNatural(shape, standingBar: true) + FamilySpace.Inset;
 
-    /// <summary>[S-16944] A grid card's natural height for <paramref name="shape"/>'s parts and 8 over and under them (a kind with its own card).</summary>
+    /// <summary>[S-16944] A kind's own grid cell's natural height for <paramref name="shape"/>'s parts and 8 over and under them (the column's stack).</summary>
     public static double CellNatural(ItemShape shape) => StackNatural(shape, standingBar: false) + (2 * FamilySpace.S2);
 
     /// <summary>
@@ -321,9 +320,6 @@ public static class ItemLayout
     /// a kind has none of takes no room in the column but never makes it shorter.
     /// </summary>
     public static double ColumnOne => FamilySpace.ContentTop + Whole.Max(s => StackNatural(s, standingBar: false)) + FamilySpace.Inset;
-
-    /// <summary>[S-17741] The base's one grid card height, for every kind on the base's cells: the card of every part the base has.</summary>
-    public static double CellOne => Whole.Max(CellNatural);
 
     /// <summary>[S-16945] A table row's one height (28, 30 on the default grid), its column titles' too.</summary>
     public static double TableNatural => FamilyShape.RowHeight(1);
@@ -339,7 +335,8 @@ public static class ItemLayout
             ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? ColumnWidth, grid), ItemSize.Optimal(cells.AcrossWidth is null ? ColumnOne : ColumnNatural(shape), grid)),
             ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
             ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
-            ItemStyle.Grid => (ItemSize.Optimal(cells.CellWidth ?? CellWidth, grid), ItemSize.Optimal(cells.CellHeight ?? CellOne, grid)),
+            // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
+            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
             _ => (ItemSize.Optimal(AcrossWidth, grid), ItemSize.Optimal(ListNatural(shape), grid)),
         };
