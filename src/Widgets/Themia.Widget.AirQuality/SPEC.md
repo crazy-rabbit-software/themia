@@ -48,7 +48,8 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   the row for now, its place one constant (`AirLayout.BarAt`). In the **Gauge** style [S-6170]. A reading kept through a
   failed refresh stays and the status's problem glyph says so ([S-7042], [S-12481]); with none, or an answer without this
   index, the face stays in its style: "--", the empty track (the gauge's empty ring) and why as its line
-  ([S-12813]; the gauge said it with the Number's readout before).
+  ([S-12813]; the gauge said it with the Number's readout before). The Number's item lights under the pointer as a list's
+  item does (WR-13; the card opens nothing, so its list's own light is on).
 - **[S-11131]** **Sizes** (`AirLayout.Sizing`): the number one item tall (the item base's one face, `ItemLayout.Face`: 60,
   its bar standing at the item's side, [S-17180]; its number over its scale, [S-17600]), from the least that holds the leaf, the band's start and "500 US AQI" to a relaxed most;
   extra width is room between the texts and the index; it no longer scales as one. The gauge one size, its 160 ring and the

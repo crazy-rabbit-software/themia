@@ -52,6 +52,9 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
         // [S-12410] The gauge is one block, centred in the room with the foot's inset counted with it ([S-12483]: the same
         // joined or alone): at its natural box nothing moves, a larger box spaces it, never huddled.
         _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
+
+        // [S-11130] WR-13: the card opens nothing (no OpensLight), so its one item lights under the pointer as a list's does.
+        _face.List.LightsItems = true;
         _gaugeReading.Use(FamilyType.Big28);
         _gaugeBand.HorizontalAlignment = HorizontalAlignment.Center;
         _gaugeBand.TextAlignment = TextAlignment.Center;
