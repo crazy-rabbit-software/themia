@@ -20,7 +20,7 @@ namespace Themia.App.Widgets;
 /// [S-11130] The air quality index at a place. Number: one item of the item base (<see cref="ItemFace"/>, as the battery's;
 /// <see cref="AirLayout.Item"/>): the leaf, "Air quality", the band in words, the index with its scale at its end and its share
 /// of the scale as the bar in the band's role ([S-5104]: never green, the colour never the only carrier). Gauge ([S-6170]): the
-/// gauge base (<see cref="GaugeView"/>, [S-17860]): the index on its arc, its band the detail line. The pollutants and pollen are the air facts' atom. The answer comes
+/// gauge base (<see cref="GaugeView"/>, [S-17860]): the index on its arc, the kind's name its one line. The pollutants and pollen are the air facts' atom. The answer comes
 /// through the SDK's <see cref="SkyFeed{TWant, T}"/>, the same the air facts read.
 /// </summary>
 internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContextActions, IWidgetAligned, IWidgetSizeAware
@@ -31,7 +31,7 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
     /// <summary>[S-11130] The Number style's face: the index as one item.</summary>
     private readonly ItemFace _face;
 
-    /// <summary>[S-6170] The Gauge style: the gauge base, the index on its arc, the band its detail line.</summary>
+    /// <summary>[S-6170] The Gauge style: the gauge base, the index on its arc, the kind's name its one line.</summary>
     private readonly GaugeView _gauge = new() { Visibility = Visibility.Collapsed };
 
     private readonly SkyFeed<AirInterest, AirReading> _feed;
@@ -99,7 +99,7 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
             ToolTipService.SetToolTip(this, nothing.Tooltip);
             if (gauge)
             {
-                _gauge.Show(new GaugeFill(null, "--", Detail: why, ValueRole: ColourRole.TextDisabled));
+                _gauge.Show(new GaugeFill(null, "--", Title: AirQualityStr.Online_Air_Label.Text(), ValueRole: ColourRole.TextDisabled));
                 return;
             }
 
@@ -120,13 +120,13 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
         var band = AirQualityRules.Band(scale, index);
         var tone = AirQualityRules.Tone(band);
 
-        // [S-17860] The kind's name under the index (the owner's exception to [S-12801]) and the band; the place is the group's Header widget's to say, once.
+        // [S-17860] The kind's name under the index (the owner's exception to [S-12801]), no band's word (WR-36: "there should
+        // not be a second text line like the air quality uses for the "Fair" word"); the place is the group's Header widget's.
         _gauge.Show(new GaugeFill(
             AirQualityRules.ScalePosition(scale, index),
             AirText.Index(index),
             " " + AirText.ScaleUnit(scale),
             Title: AirQualityStr.Online_Air_Label.Text(),
-            Detail: AirText.Band(scale, band),
             Role: AirQualityRules.ArcRole(tone),
             ValueRole: AirQualityRules.ValueRole(tone)));
     }

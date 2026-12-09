@@ -61,17 +61,17 @@ public sealed class CpuTests
     }
 
     [Fact]
-    public void S6311_the_gauge_holds_the_reading_in_its_bowl_and_scales_as_one_in_whole_cells()
+    public void S6311_the_gauge_holds_the_reading_in_its_ring_and_scales_as_one_in_whole_cells()
     {
         var sizing = Kind.Sizing(new CpuConfig { Style = CpuStyle.Gauge });
         Assert.Empty(sizing.Problems());
 
-        // Its natural face holds "100 %", the unit at the value's size, and "CPU" under it in its bowl ([S-17860]); the least is
+        // Its natural face holds "100 %", the unit at the value's size, and "CPU" under it, one block centred in its ring ([S-17860]); the least is
         // that face scaled to where the name's Caption is 9 (WR-14), well under the natural.
         var spec = MeterSizing.Gauge(Themia.Sdk.Kit.ReadoutRules.Split(Formatting.Percent(1)));
         Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(spec) - 48 >= MeterSizing.ReadingWidth(spec.Drawn));
         Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Min.Height < sizing.Natural.Height);
-        Assert.Equal((130d, 80d, 170d, 100d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
+        Assert.Equal((130d, 110d, 160d, 130d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
         Assert.Equal(Themia.Sdk.SizeStretch.Ceiling, sizing.Max.Width); // relaxed, [S-12411]: no practical Max
     }
 }

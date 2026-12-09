@@ -145,14 +145,17 @@ public sealed class AirQualityTests
         => Assert.Equal(fraction, AirQualityRules.ScalePosition(scale, index), 6);
 
     [Fact]
-    public void S11131_the_gauge_is_the_gauge_base_its_name_the_title_its_band_the_detail_line()
+    public void S11131_the_gauge_is_the_gauge_base_its_name_its_one_line_no_band_line()
     {
-        // [S-17861] The gauge base's sizing: the widest index and its scale, the kind's name and the band's line in the bowl.
+        // [S-17861] The gauge base's sizing: the widest index and its scale and the kind's name in the ring; no band's word
+        // (owner, 2026-12-09, WR-36: "there should not be a second text line like the air quality uses for the "Fair" word").
         var sizing = AirLayout.Sizing(new AirQualityConfig { Style = AirQualityStyle.Gauge });
 
         Assert.Equal(Themia.Sdk.Bases.Gauge.GaugeLayout.Sizing(AirLayout.Gauge), sizing);
-        Assert.True(AirLayout.Gauge.Detail && AirLayout.Gauge.Title);
-        Assert.Equal((200d, 120d, 260d, 150d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
-        Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(AirLayout.Gauge) - 48 >= Themia.Sdk.Bases.Gauge.GaugeLayout.ValueWidth(AirLayout.Gauge), "the widest index fits the bowl");
+        Assert.True(AirLayout.Gauge.Title);
+        Assert.Equal(1, AirLayout.Gauge.Lines);
+        Assert.Equal((170d, 140d, 220d, 170d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
+        var inner = (Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(AirLayout.Gauge) / 2) - Themia.Sdk.Bases.Gauge.GaugeLayout.Stroke - Themia.Sdk.Bases.Gauge.GaugeLayout.Room;
+        Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.ValueWidth(AirLayout.Gauge) <= 2 * inner, "the widest index fits the ring");
     }
 }

@@ -103,7 +103,7 @@ public sealed partial class ChartBar : Grid
 /// <summary>
 /// [S-6717] A meter's ring: a track ring in the Track role at the Chart's stroke, and the reading's
 /// arc over it in the accent (or Caution/Critical), from twelve, clockwise, round caps. Square, the
-/// size of its box's short side. A gauge is its upper half, the arc from nine o'clock.
+/// size of its box's short side. (The gauge base draws its own arc, <c>GaugeArc</c>.)
 /// <para>
 /// [S-6736] [S-1913] A ring that drains (a power button's arm ring, the Tile's) draws its arc on the
 /// compositor instead (<see cref="Drain"/>): one linear animation of the arc's end over the time that
@@ -121,33 +121,21 @@ public sealed partial class ChartRing : Grid
     private CompositionColorBrush? _drainBrush;
     private bool _drainFailed;
     private readonly Ellipse _track = new() { StrokeThickness = FamilyShape.Stroke };
-    private readonly Path _halfTrack = new() { StrokeThickness = FamilyShape.Stroke, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
     private readonly Path _arc = new() { StrokeThickness = FamilyShape.Stroke, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round };
-    private readonly bool _half;
     private double _fraction = double.NaN;
     private ColourRole? _role;
 
-    /// <summary>
-    /// A ring, or a <paramref name="half"/> one (a gauge): the upper half from nine o'clock over the
-    /// top to three, as wide as its box and <see cref="ChartRules.GaugeHeight"/> of that tall.
-    /// </summary>
-    public ChartRing(bool half = false)
+    public ChartRing()
     {
-        _half = half;
         IsHitTestVisible = false;
-        var track = Family.Brush(ColourRole.Track);
-        _track.Stroke = track;
-        _halfTrack.Stroke = track;
-        _track.Visibility = half ? Visibility.Collapsed : Visibility.Visible;
-        _halfTrack.Visibility = half ? Visibility.Visible : Visibility.Collapsed;
+        _track.Stroke = Family.Brush(ColourRole.Track);
         Children.Add(_track);
-        Children.Add(_halfTrack);
         Children.Add(_arc);
         Children.Add(_drainHost);
         Role(ColourRole.Accent);
         SizeChanged += (_, _) =>
         {
-            Draw(resized: true);
+            Draw();
             SizeDrain();
         };
     }
@@ -265,18 +253,6 @@ public sealed partial class ChartRing : Grid
         _geometry.Radius = new Vector2((float)Math.Max(0, (side - FamilyShape.Stroke) / 2));
     }
 
-    /// <summary>[S-17861] The half ring's stroke (the gauge base's, <c>GaugeLayout.Stroke</c>); the full ring keeps the family's.</summary>
-    public double Stroke
-    {
-        get => _arc.StrokeThickness;
-        set
-        {
-            _arc.StrokeThickness = value;
-            _halfTrack.StrokeThickness = value;
-            Draw(resized: true);
-        }
-    }
-
     /// <summary>[S-6330] The reading's share, drawn at once; the same share again draws nothing.</summary>
     public void Show(double fraction)
     {
@@ -286,7 +262,7 @@ public sealed partial class ChartRing : Grid
         }
 
         _fraction = fraction;
-        Draw(resized: false);
+        Draw();
     }
 
     /// <summary>The arc's role, set again only when it changes.</summary>
@@ -299,15 +275,9 @@ public sealed partial class ChartRing : Grid
         }
     }
 
-    private void Draw(bool resized)
+    private void Draw()
     {
         var (w, h) = (ActualWidth, ActualHeight);
-        if (_half)
-        {
-            DrawHalf(w, h, resized);
-            return;
-        }
-
         var side = Math.Min(w, h);
         _track.Width = side;
         _track.Height = side;
@@ -322,36 +292,6 @@ public sealed partial class ChartRing : Grid
         var (cx, cy) = (w / 2, h / 2);
         var end = Math.Min(sweep, 359.99) * Math.PI / 180;
         _arc.Data = Arc(new Point(cx, cy - r), new Point(cx + (r * Math.Sin(end)), cy - (r * Math.Cos(end))), r, sweep > 180);
-    }
-
-    /// <summary>The gauge: its track drawn again only for a new size, its arc from nine o'clock by the share of a half turn.</summary>
-    private void DrawHalf(double w, double h, bool resized)
-    {
-        var stroke = _arc.StrokeThickness;
-        var diameter = Math.Min(w, 2 * (h - (stroke / 2)));
-        var r = (diameter - stroke) / 2;
-        var (cx, cy) = (w / 2, (stroke / 2) + r);
-        if (r <= 0)
-        {
-            _halfTrack.Data = null;
-            _arc.Data = null;
-            return;
-        }
-
-        if (resized || _halfTrack.Data is null)
-        {
-            _halfTrack.Data = Arc(new Point(cx - r, cy), new Point(cx + r, cy), r, large: false);
-        }
-
-        var sweep = ChartRules.GaugeSweep(_fraction);
-        if (sweep <= 0)
-        {
-            _arc.Data = null;
-            return;
-        }
-
-        var angle = Math.Min(sweep, 179.99) * Math.PI / 180;
-        _arc.Data = Arc(new Point(cx - r, cy), new Point(cx - (r * Math.Cos(angle)), cy - (r * Math.Sin(angle))), r, large: false);
     }
 
     private static PathGeometry Arc(Point from, Point to, double r, bool large)

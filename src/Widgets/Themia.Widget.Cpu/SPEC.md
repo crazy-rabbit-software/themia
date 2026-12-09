@@ -20,7 +20,7 @@ what the hub reads is the module host's `MeterHostTests` (`S6310_`).
   this style alone asks for), the load at the end, its number over its unit ([S-17600]), and its bar at the item's side ([S-17180]); one item tall (60), 237 wide at least,
   a new one 300 (`MeterSizing.Item`). Tests `CpuTests.S1140_`.
 - **[S-6311]** CPU styles, `CpuConfig.Style` (`CpuStyle`): **Number** (the reading alone) and **Gauge**
-  ([S-6302], [S-11003], [S-17844]: the dial and its reading one face scaled as one, 100 × 60 to 380 × 210 in whole cells, relaxed past it). The old Graph, All cores,
+  ([S-6302], [S-11003], [S-17844]: the 240-degree dial and its reading one face scaled as one, 130 × 110 at its least, 160 × 130 natural, in whole cells, relaxed past it). The old Graph, All cores,
   Core grid and Core graphs styles are the CPU history and CPU cores atoms.
 - Its options are on the properties menu ([S-3719]): Style and Appearance; nothing of its own.
 - **[S-2010]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system

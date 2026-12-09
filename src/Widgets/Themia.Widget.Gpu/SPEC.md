@@ -36,7 +36,7 @@ there, the absent stand-in), `GpuView.cs` (its own view on the item and gauge ba
   are the GPU history and GPU engines atoms.
 - **[S-6321]** The GPU is a meter as the CPU and memory are (`GpuView` with `GpuMeter`, user decision
   of the family's G1, 2026-10-29): its styles are the meters' looks ([S-6300]): the number and the
-  Gauge (the load in the bowl, [S-6302]).
+  Gauge (the load in the ring, [S-6302]).
 - **[S-1200]** Its options are on the properties menu ([S-3719]), no settings page: Appearance and the
   Adapter choice ([S-433]). The chart and its span are the GPU load metric's graph's.
 - **[S-1201]** The tile is a reading atom's face ([S-11001]): the load at 28 under the header, nothing

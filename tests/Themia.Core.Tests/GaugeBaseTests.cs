@@ -14,7 +14,7 @@ public sealed class GaugeBaseTests
 
     private static readonly GaugeSpec Named = new(ReadoutRules.Split("100%"), Title: true);
 
-    private static readonly GaugeSpec Index = new(new ReadoutText("500", " US AQI"), Detail: true);
+    private static readonly GaugeSpec Index = new(new ReadoutText("500", " US AQI"), Title: true);
 
     [Theory]
     [InlineData(0.31, 0.31)]
@@ -31,44 +31,54 @@ public sealed class GaugeBaseTests
         Assert.Equal(0, fill.Sweep);
         Assert.Null(fill.Glyph);
         Assert.Null(fill.Title);
-        Assert.Null(fill.Detail);
         Assert.Equal(ColourRole.Accent, fill.Role);
     }
 
     [Fact]
-    public void S17861_the_natural_gauge_holds_its_widest_value_and_its_lines_inside_its_ring()
+    public void S17861_the_natural_gauge_holds_its_widest_value_and_its_line_as_one_block_centred_inside_its_ring()
     {
-        // [S-17841] WR-21: the unit on the value's line at its size, measured so. WR-33 (owner, 2026-12-09: "the arc should
-        // actually go over the name as well"): the value and its lines stand on the ring's foot, the value's top corners 4
-        // inside its inner edge; the lines' chord holds them.
+        // [S-17841] WR-21: the unit on the value's line at its size, measured so. WR-36 (owner, 2026-12-09: "the text should
+        // be more centered though"): the value and its line are one block centred on the ring's centre, its corners 4 inside
+        // the ring's inner edge; the line is cut to the chord at the block's foot.
         Assert.True(Percent.Drawn.UnitAtValue);
-        foreach (var spec in new[] { Percent, Named, Index, Index with { Title = true } })
+        foreach (var spec in new[] { Percent, Named, Index })
         {
             var (least, natural) = GaugeLayout.Diameters(spec);
             var inner = (least / 2) - GaugeLayout.Stroke;
-            var corner = Math.Sqrt(Math.Pow(GaugeLayout.ValueWidth(spec) / 2, 2) + Math.Pow(GaugeLayout.Stack(spec) - (GaugeLayout.Stroke / 2), 2));
+            var corner = Math.Sqrt(Math.Pow(GaugeLayout.ValueWidth(spec) / 2, 2) + Math.Pow(GaugeLayout.Stack(spec) / 2, 2));
             Assert.True(corner + GaugeLayout.Room <= inner + 1e-9, $"{spec}: the value crosses the ring");
             Assert.Equal(0, least % 4);
             Assert.True(natural >= GaugeLayout.NaturalFloor);
+            Assert.Equal(natural / 2, GaugeLayout.TextTop(spec) + (GaugeLayout.Stack(spec) / 2), 9);
             if (spec.Lines > 0)
             {
-                Assert.InRange(GaugeLayout.LineWidth(spec), 2 * FamilyShape.IconHuge, natural - (2 * GaugeLayout.Stroke));
+                var line = GaugeLayout.LineWidth(spec);
+                Assert.InRange(line, 2 * FamilyShape.IconHuge, natural - (2 * GaugeLayout.Stroke));
+                var foot = Math.Sqrt(Math.Pow(line / 2, 2) + Math.Pow(GaugeLayout.Stack(spec) / 2, 2));
+                Assert.True(foot + GaugeLayout.Room <= (natural / 2) - GaugeLayout.Stroke + 1e-9, $"{spec}: the line crosses the ring");
             }
         }
     }
 
     [Fact]
-    public void S17861_the_lines_stand_in_the_bowl_the_ring_grows_for_them_and_the_face_is_the_rings_box()
+    public void S17861_the_arc_sweeps_240_degrees_open_120_at_its_foot_and_the_face_is_its_box()
     {
-        var bare = Index with { Detail = false };
-        var one = Index;
-        var two = Index with { Title = true };
-        Assert.True(GaugeLayout.Natural(bare) < GaugeLayout.Natural(one) && GaugeLayout.Natural(one) < GaugeLayout.Natural(two));
-        foreach (var spec in new[] { bare, one, two })
+        // WR-36 (owner, 2026-12-09: "i like the 240 deg one"): from lower left (150) over the top to lower right (390).
+        Assert.Equal(150, GaugeLayout.Angle(0));
+        Assert.Equal(270, GaugeLayout.Angle(0.5));
+        Assert.Equal(390, GaugeLayout.Angle(1));
+        Assert.Equal(150, GaugeLayout.Angle(double.NaN));
+        Assert.Equal(390, GaugeLayout.Angle(3));
+
+        // One line at most: the name. The face is the ring's box: its top to the arc's ends' feet, half the radius under its centre.
+        Assert.Equal(1, Index.Lines);
+        Assert.True(GaugeLayout.Natural(Index with { Title = false }) <= GaugeLayout.Natural(Index));
+        foreach (var spec in new[] { Percent, Named, Index })
         {
             var face = GaugeLayout.Face(spec);
-            Assert.Equal((face.Width / 2) + (GaugeLayout.Stroke / 2), face.Height, 9);
-            Assert.True(face.Height >= GaugeLayout.Stack(spec) + GaugeLayout.Room, $"{spec}: the text is taller than the bowl");
+            var r = (face.Width - GaugeLayout.Stroke) / 2;
+            Assert.Equal((GaugeLayout.Stroke / 2) + r + (r / 2) + (GaugeLayout.Stroke / 2), face.Height, 9);
+            Assert.True(GaugeLayout.TextTop(spec) + GaugeLayout.Stack(spec) <= face.Height, $"{spec}: the text is taller than the face");
         }
 
         Assert.Equal(FamilyShape.Track, GaugeLayout.Stroke);
@@ -95,7 +105,7 @@ public sealed class GaugeBaseTests
     }
 
     [Fact]
-    public void S17861_a_gauges_parts_are_its_arc_and_value_and_a_caption_line_each()
+    public void S17861_a_gauges_parts_are_its_arc_and_value_and_its_caption_line()
     {
         var parts = GaugeLayout.Parts(Index);
         Assert.Equal(FamilyType.Big28.FontSize, parts.Main);
@@ -103,5 +113,5 @@ public sealed class GaugeBaseTests
         Assert.DoesNotContain(FamilyType.Caption.FontSize, GaugeLayout.Parts(Percent).Sizes);
     }
 
-    public static TheoryData<GaugeSpec> Specs() => new() { Percent, Named, Index, Index with { Title = true } };
+    public static TheoryData<GaugeSpec> Specs() => new() { Percent, Named, Index };
 }

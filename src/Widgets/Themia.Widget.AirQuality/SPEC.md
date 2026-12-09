@@ -53,9 +53,9 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
 - **[S-11131]** **Sizes** (`AirLayout.Sizing`): the number one item tall (the item base's one face, `ItemLayout.Face`: 60,
   its bar standing at the item's side, [S-17180]; its number over its scale, [S-17600]), from the least that holds the leaf, the band's start and "500 US AQI" to a relaxed most;
   extra width is room between the texts and the index; it no longer scales as one. The gauge the gauge base's sizing
-  ([S-17861]): its ring holding "500 US AQI" at 28, the kind's name and the band's line in its bowl, in the inset at its
-  natural (260 × 150, whole cells, [S-17840]), scaled as one down to where the Caption lines are 9 with every part drawn
-  (200 × 120, [S-17842]: the index, its scale, the name and the band at every size). In a group the block stands against a side a mate joins ([S-12483]).
+  ([S-17861]): its ring holding "500 US AQI" at 28 and the kind's name under it, one block centred in the ring, in the
+  inset at its natural (220 × 170, whole cells, [S-17840]), scaled as one down to where the name's Caption is 9 with every
+  part drawn (170 × 140, [S-17842]: the index, its scale and the name at every size). In a group the block stands against a side a mate joins ([S-12483]).
 - **[S-5108]** Its options are all on the properties menu ([S-3719]); it has no settings page:
   Appearance ([S-3723]), then behind a divider each Location (the weather family's search, [S-3722])
   and Index (Auto / European / US, the current one with the dot), whose submenu ends with the source
@@ -66,11 +66,13 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
 - **[S-6170]** **Gauge**: the gauge base ([S-17860], the meters' gauge, [S-6302]; `AirLayout.Gauge`), its arc
   to the index's place on six equal bands (`AirQualityRules.ScalePosition`: the value placed linearly
   inside its band, the open last band as wide as the one before) in the accent, Caution or Critical by
-  the band; the index and its scale on 28 (the scale at the index's size, [S-17841]), the kind's name ("Air quality") its
-  title line and the band's words its detail line (Caption), all centred in the ring's bowl on its foot, the arc over them
-  (the owner's exception to [S-12801], [S-17860]). The ring and its band are centred unless the widget is
+  the band; the index and its scale on 28 (the scale at the index's size, [S-17841]) and the kind's name ("Air quality")
+  its one line under it (Caption), one block centred in the ring (the owner's exception to [S-12801], [S-17860]). No
+  band's word in the gauge (owner, 2026-12-09, WR-36: "there should not be a second text line like the air quality uses
+  for the "Fair" word"): the arc's colour says the band; without an index "--", the empty track, the name, and why on
+  hover. The ring and its band are centred unless the widget is
   aligned elsewhere ([S-6582]; the alignment is the gauge's alone, `AlignApplies`). The base's box inks whole, its ring's
-  top included: the face is centred on the ring, never on the index in its bowl with the ring cut by the card's top edge.
+  top included: the face is centred on the ring's box, never on the index with the ring cut by the card's top edge.
 
 Needs a live pass: the widget against the real service (a place in and outside Europe for the index),
 offline with a restored shelf.
