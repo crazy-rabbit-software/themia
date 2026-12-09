@@ -193,7 +193,7 @@ public static class ItemMenuLines
     /// <summary>
     /// [S-18645] The base a single item is drawn in, the one shared setting every single-item kind holds (owner, 2026-12-09: "also
     /// as an item base add column item which is aranged in column form. also add a thinner version of the "row item/normal
-    /// item""): Row (the default), Thin row, Column, Tile. The card takes the base's size.
+    /// item""): Row (the default), Thin row, Column, Narrow column ([S-18647]), Tile. The card takes the base's size.
     /// </summary>
     public static SettingsLine Base(WidgetMenuLines menu, IItemBase config)
     {
@@ -213,6 +213,7 @@ public static class ItemMenuLines
     {
         ItemBase.Thin => Str.Items_Base_Thin,
         ItemBase.Column => Str.Items_Base_Column,
+        ItemBase.NarrowColumn => Str.Items_Base_NarrowColumn,
         ItemBase.Tile => Str.Items_Base_Tile,
         _ => Str.Items_Base_Row,
     }).Text();

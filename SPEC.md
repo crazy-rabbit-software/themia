@@ -15393,12 +15393,12 @@ view (current bluetooth))". The device items below became the item base; their r
   Its styles are the base's arrangements (`ItemStyle`, the style picker's, [S-6001]): **List** (the device list's), **Row
   list**, **Column list**, **Grid** and **Table**; every kind on the base offers all of them. Tests `ItemBaseTests`.
 - **[S-16941]** **List**: each item its own block stacked from the card's top edge ([S-16631], [S-16633]).
-- **[S-16942]** **Row list**: the items side by side from the card's left edge, each a column of its one width (the kind's,
-  else 140; the forecast's 60) from the card's top edge to its foot: its title, its 32 lead, its end's slot (the value block,
-  [S-17740]), a bar under the row standing up in the room the parts leave, its subtitle (Body, secondary) and its note
-  (Caption), 4 apart from the column's top, each centred across it ([S-17742]); one height (the base's one column, 170,
-  [S-17741]; a kind with its own column its parts' and the insets: the forecast's 184 with the rain), the last column cut by
-  the card's right edge. Tests `ItemBaseTests.S16942_`.
+- **[S-16942]** **Row list**: the items side by side from the card's left edge, each a column of its one width from the
+  card's top edge: on the base's cells the column item ([S-18643], 140 wide, as tall as the parts the kind draws); a kind with
+  its own column (the forecast's 60) the narrow column's stack ([S-18647]): its title, its 32 lead, its end's slot (the value
+  block, [S-17740]), a bar under the row standing up in the room the parts leave, its subtitle (Body, secondary) and its note
+  (Caption), 4 apart from the column's top, each centred across it ([S-17742]), its parts' height and the insets (the
+  forecast's 184 with the rain); the last column cut by the card's right edge. Tests `ItemBaseTests.S16942_`.
 - **[S-16943]** **Column list** (the style picker's "Compact list"): the items in one column of the Compact row ([S-17331]);
   the bar's track 4 under the row where it has one. Tests `ItemBaseTests.S16946_`.
 - **[S-17330]** **One row, two densities** (owner, 2026-12-08, asked which row the list widgets should share: "Both, as a
@@ -15532,13 +15532,13 @@ view (current bluetooth))". The device items below became the item base; their r
   the line at the top of the end's slot and the bar under it; a table's line ends on its end column's end (its bar is its own
   column). No arrangement writes "46%" or draws the vertical bar of [S-17180] for a value any more. Tests
   `ItemBaseTests.S17740_`.
-- **[S-17741]** **A column and a card are one size on the base** (WR-19, owner, 2026-12-08: "a lot of the widgets that have the
-  same underlying kind have a different size in the preview you just gave me, this should not be"; WR-6): every kind on the
-  base's cells (the devices, the network adapters, Bluetooth, the meetings, the contacts, mail, notifications) lays its row
-  list's columns 140 × 170 (`ItemLayout.ColumnOne`: the insets and the stack of every part the base has, a bar under the row
-  standing up in the room left so adding none) and its grid's tiles 110 × 100 (`TileLayout`, [S-18646]), whatever parts it draws: a part a kind has none of takes no room in the stack, the room left at the cell's foot
-  (WR-5), but never makes the cell smaller. A kind with its own column or card (`ItemCells`, the forecast's 60 and 96) keeps its
-  parts' measures. A grid keeps its whole cells with the room past them at the right, never stretched (owner, 2026-11-23,
+- **[S-17741]** **A card is one size on the base, a column one width** (WR-19, owner, 2026-12-08: "a lot of the widgets that
+  have the same underlying kind have a different size in the preview you just gave me, this should not be"; WR-6): every kind
+  on the base's cells (the devices, the network adapters, Bluetooth, the meetings, the contacts, mail, notifications) lays its
+  grid's tiles 110 × 100 (`TileLayout`, [S-18646]) whatever parts it draws, and its row list's columns 140 wide, as tall as
+  the parts it draws (WR-35, owner, 2026-12-09, of the column that stood a third empty: "the column items look very bad";
+  `ColumnLayout.Natural`, [S-18643]): every item of one list the same size. A kind with its own column or card (`ItemCells`,
+  the forecast's 60 and 96) keeps its parts' measures. A grid keeps its whole cells with the room past them at the right, never stretched (owner, 2026-11-23,
   of the item base's Grid: "Fixed, gap at right"). Tests `ItemBaseTests.S17741_`.
 - **[S-17742]** **The parts of a card or a column stand at one place in every cell** (WR-11; the audit: a Bluetooth phone
   without a battery, a contact without a role, a meeting with a Join button re-centred their cells): the stack runs from the
@@ -15756,23 +15756,40 @@ item/normal item"". The item base's machinery above draws them; what each base i
   value block at the end in Body's size (its bar 28 wide under it); 30 tall, 40 with a bar under the row. One design, alone
   and in the Column list: one path. The two-line Dense row (40, [S-17470]) stays a list density of the kit lists and of the
   item lists' Dense list, no base.
-- **[S-18643]** **The column item**: the same parts stacked in a column, each centred across it (the title, the 32 lead, the
-  end's slot, a bar under the row standing up in the room left, the subtitle, the note, [S-17742]): 140 × 170, every kind
-  alike ([S-17741]).
+- **[S-18643]** **The column item** (WR-35, owner, 2026-12-09: "the column items look very bad. they need to be overworked
+  extremely"), made anew as a portrait piece on one centred axis whose hero is its lead (`ColumnLayout`, pure; its view
+  `ItemView.Column.cs`). In the inset, top down: the lead in a 48 slot (its glyph 40, a monogram's ring 48), 8, the value's line
+  (the row item's value block, 16 semibold with its unit regular at the same size, [S-17730]; a text; the button), 4, the
+  texts: the title (Body) on up to two lines, the subtitle (Caption, secondary) on the lines the title leaves (two under a
+  one-line title, one under a two-line one), the note (Caption) right under the subtitle's last line, each wrapping at whole
+  words before it is cut with its ellipsis; 12 under the texts' room the bar along the foot across the inset, one inset over
+  the column's edge (a bar under the value and one under the row alike). Type sizes differ on purpose (48, 16, 14, 12). 140
+  wide; as tall as the parts the kind draws in whole cells (`ColumnLayout.Natural`: no empty room at its foot, 180 a device,
+  130 a meeting); a part the kind does not draw takes no room, one an item has none of keeps its place empty (WR-11), so the
+  lead, the value and the bar stand at one place in every column of a list. Tests `ItemBasesTests.S18643_`.
 - **[S-18644]** **A list is one base several times** (WR-26): the List repeats the row item down, the Column list the thin row
-  item down, the Row list the column item across, the Grid the tile in whole cells (`ItemBases.Style`, `ItemBases.Of`); the Dense list's two-line row is a
+  item down, the Row list the column item across (on a kind's own narrow columns the narrow column item, [S-18647]), the Grid the
+  tile in whole cells (`ItemBases.Style`, `ItemBases.Of`); the Dense list's two-line row is a
   density and the Table the special case (each part a column across every row). An item of a list and the same item alone
   are one size and one look (WR-19).
 - **[S-18645]** **A single item picks its base.** Every single-item kind (Bluetooth device, Battery, Recycle Bin, Contact,
   Meeting, Weather summary, the stock and the exchange rate) holds one shared setting, **Item** (`IItemBase`, `itemBase`,
-  `ItemMenuLines.Base`, the same line on every kind): Row (the default), Thin row, Column, Tile. Its face is `ItemFace` in that
-  base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card one item tall (60, 30),
-  220..520 wide; the column item's card its one column, 140 × 170, the tile's its one tile, 110 × 100, neither wider nor
-  taller); the stock's items (a price,
-  its holding, the extended print) stand down in a row base and side by side in the column. A look that draws a face of its
+  `ItemMenuLines.Base`, the same line on every kind): Row (the default), Thin row, Column, Narrow column, Tile. Its face is
+  `ItemFace` in that base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card
+  one item tall (60, 30), 220..520 wide; the column item's card its one column, 140 wide and as tall as the kind's parts, the
+  narrow column's 90 wide, the tile's its one tile, 110 × 100, neither wider nor taller); the stock's items (a price, its
+  holding, the extended print) stand down in a row base and side by side in the columns and the tile. A look that draws a face of its
   own keeps it and offers no Item line (`IItemBase.OffersBase`): the Weather summary's Large icon and Minimal, and the
   stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
   `ItemBasesTests.S18645_`, `SharedSettingsTests`.
+- **[S-18647]** **The narrow column item** (WR-35, owner, 2026-12-09: "there should also be a narrow column design as well"):
+  the forecast day's column as a base, a glance at 90 wide: the title, the 32 lead, the value's line, the bar (a bar under the
+  value lies under it, one under the row stands up in the column), each on one line and centred, 4 apart from the inset (the
+  stack of [S-16942], [S-17742]), as tall as those parts in whole cells. A single item in it leaves its subtitle and its note
+  out (`ItemBases.LeavesOut`: a sentence at 90 would be cut to a word; a kind's own narrow columns, the forecast's days, draw
+  what the kind states), and a reading whose number and unit the column cannot hold drops its unit, the number never cut. It
+  is the Row list on a kind's own narrow column (`ItemBases.Cells`, `ItemCells.AcrossWidth`), offered as no arrangement of its
+  own: the Row list of the base's cells is the column item's. Tests `ItemBasesTests.S18647_`.
 - **[S-18646]** **The tile** (owner, 2026-12-09: "the grid types should be designed not just rows inside an item, but actual
   fluent design. maybe icon on the topleft, etc... also so that it can be reused everywhere"; WR-34, "for the tiles i like how
   variant C looks"): the Grid's item and a base of its own, a compact Fluent card read from its top-left, nothing centred

@@ -26,18 +26,40 @@ public sealed partial class ItemFace : Grid
     /// <summary>The one-item list: its end's action, its lead's own picture.</summary>
     public ItemList List { get; }
 
-    /// <summary>[S-18645] The base the item is drawn in: its list's arrangement of that base.</summary>
+    /// <summary>
+    /// [S-18645] The base the item is drawn in: its list's arrangement of that base ([S-18647] the narrow column item's the Row
+    /// list on its own narrow column).
+    /// </summary>
     public ItemBase Base
     {
-        get => ItemBases.Of(List.Arrangement) ?? ItemBase.Row;
-        set => List.Arrangement = ItemBases.Style(value);
+        get => List.Arrangement == ItemStyle.RowList && List.Cells.AcrossWidth is not null ? ItemBase.NarrowColumn : ItemBases.Of(List.Arrangement) ?? ItemBase.Row;
+        set => InBase(List, value);
     }
 
-    /// <summary>[S-16637] Show <paramref name="item"/> without the parts <paramref name="draw"/> leaves out.</summary>
+    /// <summary>[S-18645] [S-18647] Lay <paramref name="list"/>'s items in <paramref name="itemBase"/>: its arrangement and cells.</summary>
+    public static void InBase(ItemList list, ItemBase itemBase)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        list.Cells = ItemBases.Cells(itemBase);
+        list.Arrangement = ItemBases.Style(itemBase);
+    }
+
+    /// <summary>[S-18647] <paramref name="draw"/> without the parts <paramref name="itemBase"/> leaves out of a single item.</summary>
+    public static ItemDraw Drawn(ItemBase itemBase, ItemDraw draw)
+    {
+        ArgumentNullException.ThrowIfNull(draw);
+        var leftOut = ItemBases.LeavesOut(itemBase);
+        return leftOut.Count == 0 ? draw : draw with { Hidden = [.. draw.Hidden.Union(leftOut)], Shape = ItemBases.Drawn(itemBase, draw.Shape) };
+    }
+
+    /// <summary>
+    /// [S-16637] Show <paramref name="item"/> without the parts <paramref name="draw"/> leaves out, nor those its base leaves out
+    /// ([S-18647]: the narrow column's subtitle and note).
+    /// </summary>
     public void Show(Item item, ItemDraw draw)
     {
         ArgumentNullException.ThrowIfNull(item);
-        List.Show([item], draw);
+        List.Show([item], Drawn(Base, draw));
     }
 
     /// <summary>The card's box: the item stands from its top edge.</summary>
