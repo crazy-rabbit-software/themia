@@ -1,5 +1,4 @@
 {
   "drives.drive.desc": "1 つのドライブの容量とファイル システム (ネットワーク ドライブも)",
-  "drives.drive.label": "ドライブ",
-  "styles.io.bar": "バー"
+  "drives.drive.label": "ドライブ"
 }

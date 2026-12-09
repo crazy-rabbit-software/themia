@@ -11,7 +11,6 @@
   ],
   "drives.drive.desc": "One drive's space and file system, mapped drives too",
   "drives.drive.label": "Drive",
-  "styles.io.bar": "Bar",
   "drives.usbStick.label": "USB stick",
   "drives.usbStick.desc": "One USB stick, card or external disk: its space, with Eject",
   "drives.networkDrive.label": "Network drive",

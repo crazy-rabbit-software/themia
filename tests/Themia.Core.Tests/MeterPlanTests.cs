@@ -6,36 +6,10 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-6300] [S-11003] [S-11004] Where a meter atom's parts stand in the box it is given: the battery's picture, the signal bars, the pressure's role, the reading's split.
+/// [S-6300] The meters' shared rules: the pressure's role, the reading's split.
 /// </summary>
 public sealed class MeterPlanTests
 {
-    [Fact]
-    public void S6262_the_battery_is_twice_as_wide_as_tall_its_fill_4_inside_its_outline()
-    {
-        var picture = MeterPlan.Picture(40);
-        Assert.Equal(2 * picture.Height, picture.BodyWidth);
-        Assert.Equal(picture.BodyWidth - (2 * (FamilyShape.Stroke + FamilySpace.S1)), picture.InnerWidth);
-        Assert.Equal(picture.InnerWidth * 0.64, picture.FillWidth(0.64), 6);
-        Assert.Equal(0, picture.FillWidth(double.NaN));
-        Assert.Contains(picture.Bolt, FamilyShape.Icons);
-    }
-
-    [Fact]
-    public void S6263_the_signal_bars_rise_left_to_right_and_stand_on_one_line()
-    {
-        var bars = MeterPlan.SignalBars(200, 32);
-        Assert.Equal(PingSignal.BarCount, bars.Count);
-        Assert.All(bars, b => Assert.Equal(bars[0].Width, b.Width));
-        for (var i = 1; i < bars.Count; i++)
-        {
-            Assert.True(bars[i].Height > bars[i - 1].Height);
-        }
-
-        Assert.Equal(32, bars[^1].Height);
-        Assert.Empty(MeterPlan.SignalBars(8, 32));
-    }
-
     [Theory]
     [InlineData(MeterPressure.Normal, ColourRole.Accent)]
     [InlineData(MeterPressure.Healthy, ColourRole.Accent)]

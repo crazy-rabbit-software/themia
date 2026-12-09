@@ -1,5 +1,4 @@
 {
   "drives.drive.desc": "Ruimte en bestandssysteem van één station, ook toegewezen stations",
-  "drives.drive.label": "Station",
-  "styles.io.bar": "Balk"
+  "drives.drive.label": "Station"
 }

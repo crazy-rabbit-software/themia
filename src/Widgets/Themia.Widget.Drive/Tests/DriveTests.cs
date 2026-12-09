@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Themia.Widget.Drive.Tests;
 
-/// <summary>[S-4671] [S-4672] [S-6274] The drive card on the family's blocks: its Status row, the Bar and Ring ladders.</summary>
+/// <summary>[S-4671] [S-4672] The drive card on the family's blocks: its Status row, its one face.</summary>
 public sealed class DriveTests
 {
     private const ulong Gb = 1024UL * 1024 * 1024;
@@ -30,34 +30,13 @@ public sealed class DriveTests
     }
 
     [Fact]
-    public void S4672_the_bar_is_one_height_and_the_ring_its_dial_with_its_line()
+    public void S4672_the_drive_is_one_device_item_tall()
     {
-        // [S-16637] [S-17730] The bar style is the device item itself: one item tall (60, its bar lying under its value), 220..520 wide at least.
-        var bar = DriveFace.Scaled(DriveStyle.Bar);
+        // [S-16637] [S-17730] The device item itself: one item tall (60, its bar lying under its value), 220..520 wide at least.
+        var bar = DriveFace.Sizing();
         Assert.Equal(60, bar.Natural.Height);
         Assert.True(bar.FixedHeight);
         Assert.True(bar.Min.Width >= 220 && bar.Natural.Width >= 300 && bar.Max.Width >= 520);
-
-        var ring = DriveFace.Sizing(DriveStyle.Ring);
-        Assert.Empty(ring.Problems());
-        Assert.Equal(104, DriveFace.PlannedRing);
-        Assert.True(ChartRules.Hole(DriveFace.PlannedRing).Width >= MeterSizing.ReadingWidth(DriveFace.Worst));
-    }
-
-    [Theory]
-    [InlineData(DriveStyle.Ring, 14)]
-    public void S15749_the_drive_scales_down_as_one_block_to_its_line_at_9(DriveStyle style, double line)
-    {
-        // WR-7: the share and its line stay together; WR-14: down to where the smallest text is still read. The least card
-        // is the content box at the line's 9 in the inset, which does not scale; nothing gives way.
-        var sizing = DriveFace.Scaled(style);
-        var natural = DriveFace.Sizing(style).Natural;
-        var k = 9 / line;
-        // [S-15759] The bar's never narrower than its widest line beside its icon at that scale.
-        var least = style == DriveStyle.Bar ? Math.Max(Math.Ceiling(((natural.Width - 24) * k) + 24), Math.Ceiling(((DriveFace.WidestLine(Locale.En) + 12 + Themia.Sdk.Items.ItemLayout.ReadingWidth) * k) + 24)) : Math.Ceiling(((natural.Width - 24) * k) + 24);
-        Assert.Equal(least, sizing.Min.Width);
-        Assert.Equal(Math.Ceiling(((natural.Height - 24) * k) + 24), sizing.Min.Height);
-        Assert.Empty(sizing.Problems());
     }
 
     [Fact]

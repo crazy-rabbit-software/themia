@@ -1,6 +1,4 @@
 {
-  "styles.moon.disc": "Disco",
-  "styles.moon.phaseMonth": "Fases do mês",
   "widgetsC.moon.desc": "Fase, nascer e pôr da lua",
   "widgetsC.moon.label": "Lua"
 }

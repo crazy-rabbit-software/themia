@@ -1,5 +1,4 @@
 {
   "drives.drive.desc": "Место и файловая система одного диска, включая сетевые",
-  "drives.drive.label": "Диск",
-  "styles.io.bar": "Полоса"
+  "drives.drive.label": "Диск"
 }

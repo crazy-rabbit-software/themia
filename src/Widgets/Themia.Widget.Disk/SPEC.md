@@ -9,12 +9,12 @@ framework [S-1120]..[S-1126], [S-1762], [S-1167], the readouts' rule [S-6330], t
 the header the meters start with [S-700]); the disk's rules are the SDK's `DiskRules` with their root
 tags ([S-1160] the drive's root, [S-1161] the header's title and no drive in the body, [S-1162] the
 counters, [S-1163] all drives, [S-1820] throughput never space, [S-1821] the doubling top, [S-1822] the
-scope, [S-6265] and [S-6271] the bars), and the drives come from the host's walk ([S-4655]).
+scope), and the drives come from the host's walk ([S-4655]).
 
 Owning files: everything in this folder: `DiskModule.cs` (the three descriptors, view factories, menu lines,
 JSON context), `DiskConfig.cs` (the three configs on one base, `DiskRateConfig`, with their styles, their drive and scope,
 and what they ask the hub, `IReadsSystem`), `DiskSideMeter.cs` (the reads' and the writes' part on `DiskPart`), `DiskMeter.cs` (its half of the shared `MeterView` on the SDK's `DiskPart`, which the
-disk history shares: the rate, the bars' window, the header's title from the host's drives, Open in
+disk history shares: the rate, the header's title from the host's drives, Open in
 Explorer through the host's launcher), `DiskMenu.cs` (its properties menu: the drive, the SDK's
 `DiskMenuLines`),
 `Localization/Locales/` (its own `DiskStr`, 30 languages, its style names included). Tests: its
@@ -27,8 +27,8 @@ I/O meters' are `IoStylesHostTests`.
   page: Appearance, then Drive (system drive / all drives / each drive Windows lists, a removed one
   offered as "not connected", the one held with the dot). Its styles (`DiskStyle`): **Number** (the device
   item, [S-17190]: the drive glyph, "Disk" over its reads and writes apart, "R 13 MB/s · W 3.1 MB/s" (short: both rates stand in an item 270 wide), the rate at 28
-  at the end, no bar: a rate is no share; one item tall, 60, 288 wide at least) and **Bars** (the rate over reads and writes as two rows, [S-6271]: one height, 100, its head 40 over two rows of 30 ([S-17843]),
-  240..480 wide); the old Graph style is the drive activity metric's graph. No tier ladder is left.
+  at the end, no bar: a rate is no share; one item tall, 60, 288 wide at least), **Graph behind** and **Graph below** ([S-17603]); the
+  Bars retired 2026-12-09 (owner: "disk bars ... should not be a thing either", WR-28); the old Graph style is the drive activity metric's graph. No tier ladder is left.
 - **[S-1164]** **The disk series carries the writes**: a point of the hub's disk series is the drive's total (its first
   value, what `disk` and the drive activity metric read) and its writes (its second, `MeterReading.Second`;
   `DiskRules.Reading`), so the reads are the one less the other and one series serves all three widgets. A reading
@@ -47,9 +47,7 @@ I/O meters' are `IoStylesHostTests`.
 - **[S-15166]** The reads' and the writes' graph and a moment pointed at are their own rate out of the series' points
   (`MeterPart.GraphValue`, `ValueAt`, [S-17721]): the reads the total less the writes (never under 0), the writes the
   second value; a point without its second is a gap. Tests `DiskSideTests`.
-- **[S-15164]** Before a rate (the counters' first collection, a drive they do not list) the Bars style's two rows stand,
-  Read and Write, each "--" without a bar (`DiskPart.WaitingItems`, the root's [S-15161]); it drew its glyph and "--"
-  alone over an empty card.
+- **[S-15164]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the disk has no bars; before a rate its item says why ([S-15167]).)*
 - **[S-15167]** Before a rate the item (Disk, Disk read, Disk write) keeps its title over a line saying why there is none
   (WR-10): the reading's own reason where the hub gives one (a drive the counters do not list), else "Loading…" (the
   counters' first collection, the hub's first read), as the other kinds' waiting lines say; the value "--"

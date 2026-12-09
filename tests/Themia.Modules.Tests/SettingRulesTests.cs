@@ -74,12 +74,6 @@ public class SettingRulesTests
         }
     }
 
-    [Theory]
-    [InlineData(MoonStyle.Disc, true)]
-    [InlineData(MoonStyle.PhaseMonth, false)]
-    public void S6074_the_month_of_phases_reads_no_longitude(MoonStyle style, bool longitude)
-        => Assert.Equal(longitude, new MoonConfig { Style = style }.Offers(MoonSetting.Longitude));
-
     [Fact]
     public void S6074_due_dates_and_importance_are_an_accounts()
     {

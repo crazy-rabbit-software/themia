@@ -8,16 +8,6 @@ using Themia.Widget.Drive;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-6274] The drive card's looks: the capacity bar, or a ring of the used share.</summary>
-[JsonConverter(typeof(StyleJsonConverter<DriveStyle>))]
-public enum DriveStyle
-{
-    /// <summary>[S-4653] The picture and name, the capacity bar and the space line.</summary>
-    Bar = 0,
-
-    /// <summary>[S-6274] A ring of the used share with the share inside; the name and the space line beside or under it.</summary>
-    Ring = 1,
-}
 
 /// <summary>[S-17420] What a drive widget shows: any drive (the system drive by default), a USB stick, a network drive.</summary>
 [JsonConverter(typeof(StyleJsonConverter<DriveShows>))]
@@ -35,27 +25,10 @@ public enum DriveShows
 
 /// <summary>
 /// [S-4670] [S-16646] [S-17420] One drive's widget, whatever it shows (any drive, a USB stick, a network drive): what it
-/// shows, which drive and its look.
+/// shows and which drive. One look, the device item ([S-16645]; the ring retired 2026-12-09, [S-6274]): no Style choice.
 /// </summary>
-public sealed class DriveConfig : WidgetConfig, IStyled, IDriveChoice, Themia.Sdk.Items.IItemParts
+public sealed class DriveConfig : WidgetConfig, IDriveChoice, Themia.Sdk.Items.IItemParts
 {
-    private static readonly StyleOption[] DriveStyles =
-    [
-        StyleOption.Of(DriveStyle.Bar, DriveStr.Styles_Io_Bar.Local(), 0xEDA2),
-        StyleOption.Of(DriveStyle.Ring, Str.Styles_Io_Ring.Local(), 0xEA3A),
-    ];
-
-    /// <summary>[S-6274] The card's look.</summary>
-    public DriveStyle Style { get; set; } = DriveStyle.Bar;
-
-    IReadOnlyList<StyleOption> IStyled.Styles => DriveStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (DriveStyle)value;
-    }
-
     /// <summary>[S-17420] What it shows (its preset): any drive, a USB stick, a network drive.</summary>
     public DriveShows Shows { get; set; } = DriveShows.Any;
 
@@ -100,7 +73,6 @@ public sealed class DriveConfig : WidgetConfig, IStyled, IDriveChoice, Themia.Sd
     {
         Shows = Shows,
         Drive = Drive,
-        Style = Style,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
     };

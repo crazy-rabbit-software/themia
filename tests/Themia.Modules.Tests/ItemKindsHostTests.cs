@@ -85,11 +85,11 @@ public sealed class ItemKindsHostTests
     [InlineData("memory", "number", false)]
     [InlineData("memory", "gauge", true)]
     [InlineData("disk", "number", false)]
-    [InlineData("disk", "bars", true)]
+
     [InlineData("gpu", "number", false)]
     [InlineData("gpu", "gauge", true)]
     [InlineData("ping", "number", false)]
-    [InlineData("ping", "signal", true)]
+
     [InlineData("pomodoro", "ring", false)]
     [InlineData("pomodoro", "bar", false)]
     [InlineData("pomodoro", "digits", false)]

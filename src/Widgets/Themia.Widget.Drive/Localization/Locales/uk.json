@@ -1,5 +1,4 @@
 {
   "drives.drive.desc": "Місце й файлова система одного диска, також підключених мережевих",
-  "drives.drive.label": "Диск",
-  "styles.io.bar": "Смуга"
+  "drives.drive.label": "Диск"
 }

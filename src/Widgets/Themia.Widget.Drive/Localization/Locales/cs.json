@@ -1,6 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "drives.drive.desc": "Místo a systém souborů jedné jednotky, i namapované jednotky",
-  "drives.drive.label": "Jednotka",
-  "styles.io.bar": "Pruh"
+  "drives.drive.label": "Jednotka"
 }

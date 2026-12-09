@@ -31,7 +31,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
     public CardOpen? Opens => _drive is { State: not DriveState.Missing } drive ? DriveModule.Opens(drive.Root, null)
         : Kind.Group is null ? DriveModule.Opens(_config.Drive, Path.GetPathRoot(Environment.SystemDirectory)) : null;
 
-    /// <summary>[S-16637] The bar style's face: the device family's one face of one device.</summary>
+    /// <summary>[S-16637] Its face: the device family's one face of one device.</summary>
     private readonly ItemFace _face;
     private readonly StatusBlock _status = new();
 
@@ -69,7 +69,6 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _config = config as DriveConfig ?? new DriveConfig();
-        UseStyle();
 
         _watch?.Dispose();
         _watch = _widgetHost.Drives.Watch(ticker, Show);
@@ -82,7 +81,6 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as DriveConfig ?? new DriveConfig();
-        UseStyle();
         Show();
     }
 
@@ -111,7 +109,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     /// <summary>
     /// [S-4671] [S-4672] [S-16645] The drive as the device family's item ([S-16630], <see cref="DeviceItems.Drive"/>) on its
-    /// one face (<see cref="ItemFace"/>) or the ring; a drive without figures keeps the face, "--", the empty bar and why;
+    /// one face (<see cref="ItemFace"/>); a drive without figures keeps the face, "--", the empty bar and why;
     /// none of the kind there is the face with its kind's why ("Nothing plugged in").
     /// </summary>
     private void Lay()
@@ -121,19 +119,8 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
         ToolTipService.SetToolTip(this, item.Tooltip);
 
         _status.Hide();
-        if (!item.Absent && _ringParts is not null)
-        {
-            LayRing(item);
-            return;
-        }
 
         // [S-12813] [S-16670] Not connected, no media: its icon and name, the reason under it, no percentage and no bar.
-        if (_ringParts is not null)
-        {
-            _ringParts.Root.Visibility = Visibility.Collapsed;
-        }
-
-        _face.Visibility = Visibility.Visible;
         _face.Show(item, new ItemDraw(_config.HiddenParts, DeviceItems.Shape(_config.HiddenParts), Stock: _previewDrive is not null));
     }
 

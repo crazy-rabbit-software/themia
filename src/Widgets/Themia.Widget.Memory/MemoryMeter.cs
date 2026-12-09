@@ -28,7 +28,7 @@ internal sealed class MemoryMeter : MeterPart
     /// <summary>[S-6315] The drawing a style is.</summary>
     internal static MeterLook Look(MemoryStyle style) => style switch
     {
-        MemoryStyle.Bar => MeterLook.Rows,
+
         MemoryStyle.Gauge => MeterLook.Gauge,
         MemoryStyle.GraphBehind => MeterLook.GraphBehind,
         MemoryStyle.GraphBelow => MeterLook.GraphUnder,
@@ -57,29 +57,5 @@ internal sealed class MemoryMeter : MeterPart
     {
         _memory?.Dispose();
         _memory = null;
-    }
-
-    /// <summary>[S-6316] One bar, used against free, from the snapshot the reading itself comes from.</summary>
-    public override MeterItemsWatch? WatchItems(ISystemFeeds hub, Action<IReadOnlyList<MeterItem>> onItems)
-        => MeterItemsWatch.Of(hub, Sources.Memory, snapshot => snapshot is { } s ? Items(s) : [], onItems);
-
-    private static IReadOnlyList<MeterItem> Items(MemorySnapshot snapshot)
-    {
-        // The reading's own figures ([S-1130]), so the bar and the number agree to the byte.
-        if (MemoryFigures.UsedFraction(snapshot) is not { } fraction)
-        {
-            return [];
-        }
-
-        var used = MemoryFigures.Used(snapshot);
-
-        return
-        [
-            new MeterItem(
-                fraction,
-                MeterPressures.For(PressureScale.Usage, fraction),
-                MemoryStr.Styles_Memory_Used.Format(("size", Formatting.Bytes(used))),
-                MemoryStr.Styles_Memory_Free.Format(("size", Formatting.Bytes(snapshot.Total - used)))),
-        ];
     }
 }

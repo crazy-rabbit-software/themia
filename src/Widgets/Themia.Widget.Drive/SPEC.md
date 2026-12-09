@@ -4,24 +4,23 @@ The module `drive` ([S-6911]): one drive's used share, the reading alone (the id
 its facts are `driveFacts`, and the old card's look the ready-made group "Drive"). Its tags are this file's alone; the root `SPEC.md`
 holds the host's sections and what the drive widgets share (the walk and its rules, the SDK's
 `DriveRules` and the host's `DriveCatalog`, with their root tags: [S-4650]..[S-4657], the pick of the
-named or system drive [S-4670]; the capacity bar, the SDK's `DriveBar`; the ring, the Chart block's
-`ChartRing` [S-6266]), the drives coming from the host's one walk
+named or system drive [S-4670]; the capacity bar, the SDK's `DriveBar`), the drives coming from the host's one walk
 (`IWidgetHost.Drives`, [S-4655]).
 
 Owning files: everything in this folder: `DriveModule.cs` (what it shows as data, its presets and merges, descriptor,
-view factory, menu lines, JSON context), `DriveConfig.cs` (with what it shows, its styles and its drive), `DriveFace.cs` (the two styles' sizes and
+view factory, menu lines, JSON context), `DriveConfig.cs` (with what it shows and its drive), `DriveFace.cs` (its size and
 the Status row's rule), `DriveView.cs` (the card: the figure, the bar, Open and Refresh
-through its host) and `DriveView.Ring.cs` (the Ring style), `DriveMenu.cs` (its properties menu: what it
+through its host), `DriveMenu.cs` (its properties menu: what it
 shows, the drive), `Preview/` (Debug renders: `--state sample|full|usb|network|disconnected|pending|missing`),
-`Localization/Locales/` (its own `DriveStr`, 30 languages, its style names included). Tests:
+`Localization/Locales/` (its own `DriveStr`, 30 languages). Tests:
 `Tests/DriveTests.cs`, `Tests/DriveShowsTests.cs` (run by `tests/Themia.Modules.Tests`); its config under the root's drive rule is
-the module host's `DriveHostTests`, its styles beside the meters' `IoStylesHostTests`.
+the module host's `DriveHostTests`.
 
 - **[S-4671]** The reading on the family's blocks: a Header widget over it names the drive
   ([S-12481]: no card has a header), the drive's name on the reading's hover; the body is the used share at 28 ("55%", [S-11001]) with the space
   line ("419 GB free of 931 GB", [S-4653]) as its line under and the Chart block's bar 8 under it in the
   load's role; the kind and file system ([S-4652]) are in the tooltip. The figure keeps the primary role
-  whatever the load: only the bar and the ring take Caution and Critical. A drive without figures is
+  whatever the load: only the bar takes Caution and Critical. A drive without figures is
   one Status row at the top ([S-6714], `DriveFace.Status`): a mapped share Windows cannot reach is a
   problem ("Disconnected network drive", the caution warning; Refresh is on the card menu), a share
   still answering ("Connecting…"), a reader with nothing in it ("No media") and a drive that is gone
@@ -33,19 +32,11 @@ the module host's `DriveHostTests`, its styles beside the meters' `IoStylesHostT
   its line, 8, the bar's track, the inset), 160..320 wide, a new one 200; a wider card is a longer bar.
   No tier ladder is left.
 - **[S-4673]** *(Retired in G6: the share is the figure at every width, so the narrow "57% used" line went.)*
-- **[S-6274]** Styles ([S-6000], `DriveConfig.Style`): **Bar** (above) and **Ring**: the used share as
-  the Chart block's ring (stroke 2, the bar's role, [S-6717]) with the share at 28 in its hole, as large
-  as the box takes with the space line (Body, secondary) 8 under it ([S-11003]); 160..320 wide, a new one
-  200 × 180. The options, the menu and the drive walk are the same for both.
+- **[S-6274]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the drive has one look, the device item ([S-16645]), and no Style choice; `DriveView.Ring.cs` and `DriveStyle` are gone.)*
 - **[S-15749]** **The share and its line are one block at every size, down to the line at 9** (docs/WIDGET-RULES.md WR-7:
   "A reading and its caption stay together and scale up"; WR-10: a drive without figures says why; WR-14: "sized down to
-  where its smallest text is still read (9 DIP)"). Both styles scale as one block in the card's inset (`ReadingFit`), and
-  no part gives way: the least card is the content box at the line's 9 (Caption under the bar, Body under the ring) in
-  the inset, which does not scale (`DriveFace.Scaled`). The bar style had dropped its space line (and a disconnected
-  share's reason) under 88 tall, down to 54 × 40, its icon flush with the card's top. The ring style is planned at the
-  natural ring (104, `DriveFace.PlannedRing`) with its share at 28 and its line 8 under it, and scales as one, centred
-  where one axis stops it; the ring had grown alone while the share and its line kept their size (and its line was cut at
-  its least). Tests `DriveTests.S15749_`.
+  where its smallest text is still read (9 DIP)"). The item keeps every part down to its least (`DriveFace.Sizing`). The bar style had dropped its space line (and a disconnected
+  share's reason) under 88 tall, down to 54 × 40, its icon flush with the card's top. (The ring style retired 2026-12-09, [S-6274].)
 - **[S-15759]** **The bar's share stands centred over its bar, never cut** (owner, 2026-11-20, of a reading that fills one
   axis: "Centred is fine"; WR-10): the icon and the share stand centred across the bar that spans the card (all the
   room had stood on their right at 350 × 72), and the bar style is never narrower than its widest line (its space line's
@@ -61,15 +52,14 @@ the module host's `DriveHostTests`, its styles beside the meters' `IoStylesHostT
   in Explorer, Eject for a removable drive, and Refresh.
 - **[S-16645]** **On the device design** ([S-16630], owner, 2026-11-23: "create a base design that all of those widgets
   can use. it should look very similar to how todays drive widget looks like"): the drive is the device family's item
-  (`DeviceItems.Drive`) on its one face (`ItemFace`, [S-16637]: the bar style; the ring keeps its own parts over the same
-  item): the same icon, reading, line, bar and states as every device widget; its sizing the face's (`ItemLayout.Face`).
+  (`DeviceItems.Drive`) on its one face (`ItemFace`, [S-16637]): the same icon, reading, line, bar and states as every device widget; its sizing the face's (`ItemLayout.Face`).
 - **[S-16646]** **USB stick and Network drive** (owner, 2026-11-23: "there should be individual widgets for the drive,
-  bluetooth device, usb stick, network drive"): one view, one config (`DriveConfig`: what it shows, the drive, the style)
+  bluetooth device, usb stick, network drive"): one view, one config (`DriveConfig`: what it shows, the drive)
   and what it shows as data (`OneDriveKind`): the Drive any drive (the system drive by default), the USB stick a removable
   drive or external disk, the Network drive a mapped share. A widget of a kind shows the drive named while it is there
   (not there: its face, "Not connected"), else the first of its kind there by letter, else its face and why ("Nothing
   plugged in", "No network drive"; WR-10) (`DriveKindRules.Pick`). Its page: the drive (the first one there, or one of its
-  kind by name). Its sample is a stick or a share. Bar and Ring, Open, Eject and Refresh as the Drive's.
+  kind by name). Its sample is a stick or a share. Open, Eject and Refresh as the Drive's.
 - **[S-17420]** **One kind, what it shows a setting** (owner, 2026-12-08: "By subject, shape as style": one widget per
   thing, pick WHAT and SHAPE in settings): the three were one kind each (`drive`, `usbStick`, `networkDrive`); they are the
   one kind `drive` whose config says what it shows (`DriveConfig.Shows`: `any`, `usbStick`, `networkDrive`; an unknown one

@@ -94,7 +94,7 @@ public sealed class DriveModule : IWidgetModule
         Label = OneDriveKinds.Drive.Label,
         Description = OneDriveKinds.Drive.Description,
         Glyph = OneDriveKinds.Drive.Glyph,
-        Sizing = c => DriveFace.Scaled(((DriveConfig)c).Style),
+        Sizing = _ => DriveFace.Sizing(),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
         Add = new(AddFolderId.Devices, 2, OneDriveKinds.Drive.Rank),

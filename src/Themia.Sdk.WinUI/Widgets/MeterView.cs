@@ -57,13 +57,6 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
     // [S-1881] Until Attach: a parked view watches nothing, whatever config it is handed.
     private bool _detached = true;
 
-#if DEBUG
-    // Debug renders: a fixture state stands still; no live items are watched over it again.
-    private bool _frozen;
-#else
-    private const bool _frozen = false;
-#endif
-
     public MeterView(IWidgetHost host, MeterPart part)
     {
         _host = host;
@@ -114,12 +107,8 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
     /// <summary>The widest reading the step is chosen for, with the lead glyph where the look draws one ([S-12801]).</summary>
     private ReadoutText Worst => MeterSizing.Identified(_look, _part.Reading);
 
-    /// <summary>
-    /// [S-1187] [S-12801] The glyph before the reading: the kind's badge (its glyph, the battery's level) where the look does
-    /// not draw the charge already.
-    /// </summary>
-    private string? Lead(MeterReading reading)
-        => MeterSizing.Leads(_look) ? _part.Badge(reading) : null;
+    /// <summary>[S-1187] [S-12801] The glyph before the reading: the kind's badge (its glyph).</summary>
+    private string? Lead(MeterReading reading) => _part.Badge(reading);
 
     /// <inheritdoc />
     public CardOpen? Opens => _part.Opens(_config);
@@ -293,7 +282,6 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
             if (_standIn)
             {
                 _band.Load(Unavailable.History(_band.Holds));
-                ShowItems([], point: false);
             }
             else
             {
@@ -334,8 +322,6 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
         _watch?.Dispose();
         _watch = null;
         _series = null;
-        _items?.Dispose();
-        _items = null;
         _part.Unwatch();
     }
 }

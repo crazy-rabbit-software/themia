@@ -1,6 +1,4 @@
 {
-  "styles.moon.disc": "Scheibe",
-  "styles.moon.phaseMonth": "Mondmonat",
   "widgetsC.moon.desc": "Mondphase, Mondaufgang und Monduntergang",
   "widgetsC.moon.label": "Mond"
 }

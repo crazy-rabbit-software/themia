@@ -1,8 +1,5 @@
 {
-  "styles.memory.bar": "Balken",
-  "styles.memory.free": "{size} frei",
   "styles.memory.gauge": "Tacho",
-  "styles.memory.used": "{size} belegt",
   "widgetsA.catalog.memory.description": "Belegter Arbeitsspeicher",
   "widgetsA.catalog.memory.label": "Arbeitsspeicher"
 }

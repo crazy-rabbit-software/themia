@@ -23,37 +23,6 @@ public interface IMeterHost
     void SetAbsent(string? reason);
 }
 
-/// <summary>[S-6300] One item a bar or tile look draws: its share (null: no reading), its colour, and a row's words.</summary>
-public readonly record struct MeterItem(double? Fraction, MeterPressure Pressure, string? Label = null, string? Value = null);
-
-/// <summary>[S-6300] A kind's items as the hub reads them: the latest, and every read after through the callback.</summary>
-public sealed class MeterItemsWatch : IDisposable
-{
-    private readonly IDisposable _watch;
-    private readonly Func<IReadOnlyList<MeterItem>?> _current;
-
-    public MeterItemsWatch(IDisposable watch, Func<IReadOnlyList<MeterItem>?> current)
-    {
-        _watch = watch;
-        _current = current;
-    }
-
-    /// <summary>[S-2506] The items read so far, or null before the first read.</summary>
-    public IReadOnlyList<MeterItem>? Current => _current();
-
-    public void Dispose() => _watch.Dispose();
-
-    /// <summary>Items mapped from one hub source.</summary>
-    public static MeterItemsWatch Of<T>(
-        ISystemFeeds hub,
-        SourceId<T> source,
-        Func<T, IReadOnlyList<MeterItem>> map,
-        Action<IReadOnlyList<MeterItem>> onItems)
-    {
-        var watch = hub.Watch(source, snapshot => onItems(map(snapshot)));
-        return new MeterItemsWatch(watch, () => watch.HasValue ? map(watch.Value) : null);
-    }
-}
 
 /// <summary>
 /// [S-1762] One meter kind's half of a meter: which series it shows, what its chart plots and how it
@@ -153,11 +122,6 @@ public abstract class MeterPart
     /// <summary>[S-6300] What this config's style draws besides the reading.</summary>
     public abstract MeterLook Look(WidgetConfig config);
 
-    /// <summary>
-    /// [S-6300] Watch the items a <see cref="MeterLook.Rows"/> look draws; null for a kind that has none. Never calls back
-    /// from inside this call ([S-2506]): what is already read is <see cref="MeterItemsWatch.Current"/>.
-    /// </summary>
-    public virtual MeterItemsWatch? WatchItems(ISystemFeeds hub, Action<IReadOnlyList<MeterItem>> onItems) => null;
 
     /// <summary>
     /// [S-11910] [S-11906] The view-links topic of a moment pointed at on a history chart, named by the kind
@@ -189,11 +153,6 @@ public abstract class MeterPart
     /// </summary>
     public virtual double GraphValue(SeriesPoint point) => point.First;
 
-    /// <summary>
-    /// [S-15161] The items a look draws before the hub's first read of them (WR-10: no data keeps the face, never an empty
-    /// card): the kind's items as they will stand, each without a reading ("--", no bar); none by default.
-    /// </summary>
-    public virtual IReadOnlyList<MeterItem> WaitingItems => [];
 
     /// <summary>
     /// [S-17190] The reading's name as its item's title (owner, 2026-12-08, his sample "Memory / 16.6 of 32 GB"): the kind's

@@ -14,21 +14,16 @@ public sealed class MemoryTests
     private static WidgetDescriptor Kind => ModuleCatalog.Of(new WidgetId("memory"));
 
     [Fact]
-    public void S6315_memory_offers_the_number_a_bar_and_a_gauge()
-        => Assert.Equal(["number", "graphBehind", "graphBelow", "bar", "gauge"], WidgetStyles.For(new WidgetId("memory")).Select(s => s.Name));
+    public void S6315_memory_offers_the_number_its_graphs_and_a_gauge_and_no_bar()
+        => Assert.Equal(["number", "graphBehind", "graphBelow", "gauge"], WidgetStyles.For(new WidgetId("memory")).Select(s => s.Name));
 
     [Fact]
-    public void S1130_the_number_and_the_bar_are_one_height_and_the_bar_needs_240()
+    public void S1130_the_number_is_one_item_tall()
     {
         var number = Kind.Sizing(new MemoryConfig());
         // [S-17190] One device item tall, never taller or shorter.
         Assert.Equal((60d, 60d), (number.Min.Height, number.Natural.Height));
         Assert.True(number.KeepsHeight);
-
-        var bar = Kind.Sizing(new MemoryConfig { Style = MemoryStyle.Bar });
-        // [S-15748] [S-17843] As tall as it draws: the reading's head in whole cells (40), the bar row's whole cells (30) under it.
-        Assert.Equal((240d, 70d), (bar.Min.Width, bar.Natural.Height));
-        Assert.Equal(bar.Min.Height, bar.Natural.Height);
         Assert.Empty(Kind.Sizing(new MemoryConfig { Style = MemoryStyle.Gauge }).Problems());
     }
 

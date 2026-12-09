@@ -9,8 +9,7 @@ namespace Themia.App.Shell.Config;
 /// <summary>
 /// [S-3108] The Moon's options, all on its page ([S-3719]): Appearance ([S-3723]), then the
 /// shared place, a search ([S-3101], [S-3722]). The phase is the same everywhere; the rise and set,
-/// and which way round the lit side is drawn, are the place's, so the month's phases ([S-6050]) offer
-/// no longitude ([S-6074]). It has no settings page.
+/// and which way round the lit side is drawn, are the place's. It has no settings page.
 /// </summary>
 internal static class MoonMenu
 {
@@ -21,6 +20,6 @@ internal static class MoonMenu
 
         // The look (Style, Appearance), a divider, then the place.
         menu.Lines.Add(SettingsLine.Separator);
-        menu.Lines.AddRange(SkyPlaceRows.Lines(menu, config, longitude: config.Offers(MoonSetting.Longitude)));
+        menu.Lines.AddRange(SkyPlaceRows.Lines(menu, config, longitude: true));
     }
 }

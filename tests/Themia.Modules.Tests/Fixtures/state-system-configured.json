@@ -50,7 +50,7 @@
           "config": {
             "kind": "memory",
             "chart": "Area",
-            "style": "bar"
+            "style": "gauge"
           }
         },
         {
@@ -99,7 +99,7 @@
           "config": {
             "kind": "disk",
             "chart": "Area",
-            "style": "bars",
+            "style": "graphBelow",
             "scope": 0,
             "drive": "D:\\"
           }
@@ -148,7 +148,7 @@
           "config": {
             "kind": "ping",
             "chart": "Area",
-            "style": "signal",
+            "style": "graphBehind",
             "host": "example.com"
           }
         },
@@ -448,7 +448,6 @@
           "scale": 1,
           "config": {
             "kind": "drive",
-            "style": "ring",
             "drive": "E:\\",
             "hiddenParts": []
           }

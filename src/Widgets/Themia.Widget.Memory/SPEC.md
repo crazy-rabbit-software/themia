@@ -9,7 +9,7 @@ memory in use metric's graph (`memoryInUse`, [S-14713]), its details `memoryFact
 
 Owning files: everything in this folder: `MemoryModule.cs` (descriptor, sizing, view factory, JSON
 context), `MemoryConfig.cs` (its styles and what it asks the hub, `IReadsSystem`), `MemoryMeter.cs`
-(its half of the shared `MeterView`: the pressure, the drawing per style, the item's detail, the used and free bar),
+(its half of the shared `MeterView`: the pressure, the drawing per style, the item's detail),
 `Localization/Locales/` (its own `MemoryStr`). Tests: `Tests/MemoryTests.cs`.
 
 - **[S-1130]** Memory: percent used, from `GlobalMemoryStatusEx` (total less available); its Number style is the device
@@ -17,10 +17,8 @@ context), `MemoryConfig.cs` (its styles and what it asks the hub, `IReadsSystem`
   what there is ("17 GB of 32 GB", from the snapshot the reading comes from), the share at 28 at the end and its bar under
   the glyph; one item tall (60), 237 wide at least, a new one 300 (`MeterSizing.Item`). Tests `MemoryTests.S1130_`.
 - **[S-6315]** Memory styles, `MemoryConfig.Style` (`MemoryStyle`): **Number** (the reading alone),
-  **Bar** ([S-6316]) and **Gauge** ([S-6302], [S-11003]). The old Graph style is the memory in use metric's graph.
-- **[S-6316]** **Bar**: the reading over one row ([S-6304]), the used share filled against the free:
-  "9.6 GB used" as its label and "6.4 GB free" as its value, from the snapshot the reading comes from
-  (`MemoryFigures`), so bar and number agree. One height (70: its head 40 over a row of 30, [S-17843]), 240..480 wide (its meter needs the room).
+  **Graph behind**, **Graph below** ([S-17603]) and **Gauge** ([S-6302], [S-11003]); the Bar retired 2026-12-09 ([S-6316]). The old Graph style is the memory in use metric's graph.
+- **[S-6316]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the memory has no bar; its share is its item's bar ([S-1130]).)*
 - Its options are on the properties menu ([S-3719]): Style and Appearance; nothing of its own.
 - **[S-2012]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system
   folder's `Taskmgr.exe`); the module decides it (`MemoryModule.Opens`, through its part's `Opens`).

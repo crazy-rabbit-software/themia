@@ -8,15 +8,13 @@ using Themia.Widget.Disk;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-6271] The disk reading's drawings: the rate alone, or reads and writes as two bars.</summary>
+/// <summary>[S-6271] The disk reading's drawings: the item alone, or with its history behind it or under it (the bars retired 2026-12-09).</summary>
 [JsonConverter(typeof(StyleJsonConverter<DiskStyle>))]
 public enum DiskStyle
 {
     /// <summary>[S-1820] Reads and writes together, the rate alone at 28.</summary>
     Number = 0,
 
-    /// <summary>[S-6271] The rate over reads and writes apart, each its rate and a bar against the last minute's top.</summary>
-    Bars = 1,
 
     /// <summary>[S-17603] The item with the reading's history faint behind it, edge to edge.</summary>
     GraphBehind = 2,
@@ -77,7 +75,7 @@ public sealed class DiskConfig : DiskRateConfig, IStyled
         StyleOption.Of(DiskStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
         StyleOption.Of(DiskStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
         StyleOption.Of(DiskStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
-        StyleOption.Of(DiskStyle.Bars, DiskStr.Styles_Io_Bars.Local(), 0xE8E4),
+
     ];
 
     /// <summary>[S-6271] The reading's drawing.</summary>
