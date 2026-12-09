@@ -137,8 +137,7 @@ class Job:
     style: str = ''
 
     def key(self, theme):
-        parts = [self.kind, self.state, self.sizes, theme, list(self.flags)] + ([self.style] if self.style else []) \
-            + ([self.config()] if self.config() else [])
+        parts = [self.kind, self.state, self.sizes, theme, list(self.flags)] + ([self.style] if self.style else [])
         return hashlib.sha1(json.dumps(parts).encode('utf-8')).hexdigest()[:20]
 
     def args(self, png):
