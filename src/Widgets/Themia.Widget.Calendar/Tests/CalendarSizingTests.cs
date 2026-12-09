@@ -280,4 +280,32 @@ public sealed class CalendarSizingTests
         Assert.Equal((DayStyle.Timeline, 7), ((CalendarDayConfig)new CalendarDayConfig { Style = DayStyle.Timeline, Rows = 7 }.Clone()) is var d ? (d.Style, d.Rows) : default);
         Assert.True(((CalendarYearConfig)new CalendarYearConfig { YearNumbers = true }.Clone()).YearNumbers);
     }
+
+    [Theory]
+    [InlineData(1.0, 8, 7, 1)]
+    [InlineData(1.25, 10, 9, 1)]
+    [InlineData(1.5, 12, 10, 2)]
+    [InlineData(1.75, 14, 12, 2)]
+    [InlineData(2.0, 16, 14, 2)]
+    [InlineData(2.5, 20, 17, 3)]
+    [InlineData(3.0, 24, 21, 3)]
+    public void S17797_a_years_day_square_and_its_gap_are_whole_device_pixels(double scale, double cell, double side, double gap)
+    {
+        var day = CalendarSizing.YearDayOn(CalendarSizing.YearSquare, scale);
+
+        Assert.Equal(cell, day.Cell * scale, 6);
+        Assert.Equal(side, day.Side * scale, 6);
+        Assert.Equal(gap, day.Gap * scale, 6);
+        Assert.Equal(day.Cell, day.Side + day.Gap, 6);
+    }
+
+    [Fact]
+    public void S17797_a_line_is_never_under_one_device_pixel_and_never_a_part_of_one()
+    {
+        Assert.Equal(2, CalendarSizing.WholeLine(1, 1.5) * 1.5, 6);
+        Assert.Equal(3, CalendarSizing.WholeLine(2, 1.5) * 1.5, 6);
+        Assert.Equal(3, CalendarSizing.WholeLine(2, 1.25) * 1.25, 6);
+        Assert.Equal(1, CalendarSizing.WholeLine(0.2, 1) * 1, 6);
+        Assert.Equal(1, CalendarSizing.WholeLine(1, double.NaN), 6);
+    }
 }
