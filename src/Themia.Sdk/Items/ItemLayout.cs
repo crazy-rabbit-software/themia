@@ -130,21 +130,39 @@ public static class ItemLayout
     /// </summary>
     public static TypeStep UnitType => FamilyType.Regular(ValueType);
 
+    /// <summary>
+    /// [S-17730] [S-17740] The value's line in <paramref name="density"/>, the same block in every arrangement: Regular (a List
+    /// item, a grid's card, a row list's column) <see cref="ValueType"/>'s 16 on 24; Compact (a Column list row, a table row)
+    /// the Body's 14 on 20; Dense the Caption's 12 on 16; semibold, its unit at the same size (<see cref="FamilyType.Regular"/>).
+    /// </summary>
+    public static TypeStep ValueTypeOf(ItemDensity density) => density switch
+    {
+        ItemDensity.Compact => FamilyType.BodyStrong,
+        ItemDensity.Dense => FamilyType.Caption with { SemiBold = true },
+        _ => ValueType,
+    };
+
+    /// <summary>
+    /// [S-17740] The density of an arrangement's value block: a table's rows are the Compact row's height, so its block is the
+    /// Compact one; a grid and a row list draw the Regular block; a list its density's.
+    /// </summary>
+    public static ItemDensity ValueDensity(ItemStyle style) => style == ItemStyle.Table ? ItemDensity.Compact : ItemDensities.Of(style);
+
     /// <summary>[S-17730] What stands between a value's line and the bar under it: Regular 8; a Dense or Compact row 4.</summary>
     public static double BarGap(ItemDensity density) => density == ItemDensity.Regular ? FamilySpace.S2 : FamilySpace.S1;
 
     /// <summary>
     /// [S-17730] A List item's content band: the lead's 36, and the value block's (its line of 24, 8, the bar's 4).
     /// </summary>
-    public static double ValueBand => ValueType.LineHeight + FamilySpace.S2 + FamilyShape.Track;
+    public static double ValueBand => BlockSide(ItemDensity.Regular);
 
     /// <summary>
-    /// [S-17730] The value block's side in <paramref name="density"/>, the width of the bar under a value (owner, 2026-12-09:
-    /// "the progress bar should basically have the width of the height, therfore square"): as wide as the block is tall, the
-    /// row's lead box: Regular 36 (the line 24, 8, the bar 4); Dense and Compact 24 (a Caption line 16, 4, the bar 4).
+    /// [S-17730] [S-17740] The value block's side in <paramref name="density"/>, the width of the bar under a value (owner,
+    /// 2026-12-09: "the progress bar should basically have the width of the height, therfore square"): as wide as the block is
+    /// tall, its line, the gap and the bar: Regular 36 (24, 8, 4), Compact 28 (20, 4, 4), Dense 24 (16, 4, 4).
     /// </summary>
     public static double BlockSide(ItemDensity density)
-        => density == ItemDensity.Regular ? ValueBand : FamilyType.Caption.LineHeight + FamilySpace.S1 + FamilyShape.Track;
+        => ValueTypeOf(density).LineHeight + BarGap(density) + FamilyShape.Track;
 
     /// <summary>
     /// [S-17730] The value's line of <paramref name="worst"/> (the widest a kind writes): its number at <see cref="ValueType"/>,
@@ -185,8 +203,8 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-17180] What a bar adds under a grid card's or a row list column's parts: 4 and the bar's track. A bar under the value of a
-    /// List item or a Column list row lies in its end's block and adds nothing.
+    /// [S-17180] What a bar under the row adds under a grid card's parts: 4 and the bar's track. [S-17740] A bar at the value lies
+    /// in the value block under the end's line in every arrangement but the table (its bar is its column).
     /// </summary>
     public const double CellBar = FamilySpace.S1 + FamilyShape.Track;
 
@@ -255,24 +273,57 @@ public static class ItemLayout
         _ => FamilyType.Big28.FontSize,
     };
 
-    /// <summary>[S-16942] A row list column's parts, top to bottom: the title, the lead, the end, the standing bar, the subtitle and the note, 4 apart.</summary>
+    /// <summary>
+    /// [S-17742] The end's slot in a column or a card, as tall as the tallest end the kind's items draw (every item's end then
+    /// stands at one place): a Body text, a reading's line (<see cref="ValueType"/>), an action's button, and under it the value's
+    /// bar where the bar lies at the value (<see cref="BarGap"/> and the track: the Regular value block, 36).
+    /// </summary>
+    public static double EndSlot(ItemShape shape)
+        => Math.Max(FamilyType.Body.LineHeight, Math.Max(shape.Reading ? ValueType.LineHeight : 0, shape.Action ? FamilyShape.Button : 0))
+            + (shape.AtValue ? BarGap(ItemDensity.Regular) + FamilyShape.Track : 0);
+
+    /// <summary>
+    /// [S-16942] [S-17742] A column's or a card's parts, top to bottom, 4 apart: the title, the lead, the end's slot
+    /// (<see cref="EndSlot"/>), a bar under the row (standing up in a row list, a track in a card), the subtitle and the note.
+    /// </summary>
     public static double StackNatural(ItemShape shape, bool standingBar)
     {
         var body = FamilyType.Body.LineHeight;
         var parts = body
             + (shape.Lead ? FamilySpace.S1 + FamilyShape.IconLarge : 0)
-            + (shape.End ? FamilySpace.S1 + (shape.Action ? FamilyShape.Button : body) : 0)
-            + (standingBar ? (shape.Bar ? FamilySpace.S1 + StandingBar : 0) : shape.Bar ? CellBar : 0)
+            + (shape.End ? FamilySpace.S1 + EndSlot(shape) : 0)
+            + (shape.Under ? (standingBar ? FamilySpace.S1 + StandingBar : CellBar) : 0)
             + (shape.Subtitle ? FamilySpace.S1 + body : 0)
             + (shape.Note ? FamilySpace.S1 + FamilyType.Caption.LineHeight : 0);
         return parts;
     }
 
-    /// <summary>[S-16942] A row list column's natural height: its parts and the inset over and under them, inside it.</summary>
+    /// <summary>
+    /// [S-17741] Every part the base has, the bar under the row or at the value: the stack the one size of a column and a card
+    /// holds, whatever parts a kind draws.
+    /// </summary>
+    private static readonly ItemShape[] Whole =
+    [
+        new(true, true, true, true, true, Reading: true, Action: true, BarAt: ItemBarAt.Under),
+        new(true, true, true, true, true, Reading: true, Action: true, BarAt: ItemBarAt.Value),
+    ];
+
+    /// <summary>[S-16942] A row list column's natural height for <paramref name="shape"/>'s parts and the inset over and under them (a kind with its own column).</summary>
     public static double ColumnNatural(ItemShape shape) => FamilySpace.ContentTop + StackNatural(shape, standingBar: true) + FamilySpace.Inset;
 
-    /// <summary>[S-16944] [S-17180] A grid card's natural height: its parts (the bar a track under them, wherever the kind puts it) and 8 over and under them.</summary>
+    /// <summary>[S-16944] A grid card's natural height for <paramref name="shape"/>'s parts and 8 over and under them (a kind with its own card).</summary>
     public static double CellNatural(ItemShape shape) => StackNatural(shape, standingBar: false) + (2 * FamilySpace.S2);
+
+    /// <summary>
+    /// [S-17741] The base's one row list column height, for every kind on the base's cells (WR-19, owner, 2026-12-08: "a lot of
+    /// the widgets that have the same underlying kind have a different size ... this should not be"): the column of every part
+    /// the base has, whatever a kind draws (a bar under the row stands up in the room the parts leave, so it adds none); a part
+    /// a kind has none of takes no room in the column but never makes it shorter.
+    /// </summary>
+    public static double ColumnOne => FamilySpace.ContentTop + Whole.Max(s => StackNatural(s, standingBar: false)) + FamilySpace.Inset;
+
+    /// <summary>[S-17741] The base's one grid card height, for every kind on the base's cells: the card of every part the base has.</summary>
+    public static double CellOne => Whole.Max(CellNatural);
 
     /// <summary>[S-16945] A table row's one height (28, 30 on the default grid), its column titles' too.</summary>
     public static double TableNatural => FamilyShape.RowHeight(1);
@@ -283,10 +334,12 @@ public static class ItemLayout
         ArgumentNullException.ThrowIfNull(cells);
         return style switch
         {
-            ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? ColumnWidth, grid), ItemSize.Optimal(ColumnNatural(shape), grid)),
+            // [S-17741] A kind on the base's cells takes the base's one column and card; a kind with its own column (the forecast's
+            // 60) its parts' height.
+            ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? ColumnWidth, grid), ItemSize.Optimal(cells.AcrossWidth is null ? ColumnOne : ColumnNatural(shape), grid)),
             ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
             ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
-            ItemStyle.Grid => (ItemSize.Optimal(cells.CellWidth ?? CellWidth, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)),
+            ItemStyle.Grid => (ItemSize.Optimal(cells.CellWidth ?? CellWidth, grid), ItemSize.Optimal(cells.CellHeight ?? CellOne, grid)),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
             _ => (ItemSize.Optimal(AcrossWidth, grid), ItemSize.Optimal(ListNatural(shape), grid)),
         };
