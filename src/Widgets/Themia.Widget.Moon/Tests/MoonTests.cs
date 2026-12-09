@@ -40,10 +40,11 @@ public sealed class MoonTests
         var moon = MoonPhase.At(moment);
         var item = MoonLayout.Item(Locale.En, moment, Zurich);
 
-        Assert.Equal(MoonPhase.Label(Locale.En, moon.Name), item.Title);
+        // The kind's own name is the title (the owner's single readings), the phase leads the line before the next event.
+        Assert.Equal("Moon", item.Title);
         Assert.Equal(MoonLayout.LeadKey, item.Lead!.Key);
         Assert.Equal(Glyphs.Moon, item.Lead.Glyph);
-        Assert.StartsWith(MoonPhase.Label(Locale.En, MoonPhaseName.NewMoon) + " · ", item.Subtitle, StringComparison.Ordinal);
+        Assert.StartsWith($"{MoonPhase.Label(Locale.En, moon.Name)} · {MoonPhase.Label(Locale.En, MoonPhaseName.NewMoon)} · ", item.Subtitle, StringComparison.Ordinal);
         Assert.Equal(ItemEndKind.Reading, item.End!.Kind);
         Assert.Equal(ItemEnd.Percent(Locale.En, moon.Illumination), item.End);
         Assert.Equal(moon.Illumination, item.Bar!.To, 9);

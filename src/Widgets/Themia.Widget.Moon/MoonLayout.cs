@@ -5,13 +5,15 @@ using Themia.Core.Model;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Widget.Moon;
 
 namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-11120] [S-11121] The moon's two looks and their sizes. Disc: one item of the item base ([S-16957]; owner, 2026-12-08:
 /// "Same anatomy as the device widgets: icon, name + detail line, big value right ... Fixed sizes, no giant icons"): the moon
-/// drawn at its phase as its lead (its own picture), the phase's name as its name, the next full or new moon as its line, how
+/// drawn at its phase as its lead (its own picture), the kind's own name ("Moon") as its name, the phase's name and the next
+/// full or new moon as its line, how
 /// much of it is lit at its end and as its bar: the item base's one face. Phase month: a disc a day of the month holding now
 /// on the card's grid, the month's name over it.
 /// </summary>
@@ -37,31 +39,37 @@ public static class MoonLayout
         return $"{MoonPhase.Label(locale, next.Name)} · {LocaleFormat.Date(locale, day, DateStyle.MonthDay)}";
     }
 
+    /// <summary>[S-11120] The item's title: the kind's own name ("Moon") in <paramref name="locale"/>.</summary>
+    public static string Title(Locale locale) => MoonStr.WidgetsC_Moon_Label.Text(locale);
+
     /// <summary>
-    /// [S-11120] The moon at <paramref name="moment"/> as the Disc style's item: its phase's name, the next full or new moon,
-    /// how much is lit (end and bar). The picture is the view's (<see cref="LeadKey"/>); the glyph stands until it draws.
+    /// [S-11120] The moon at <paramref name="moment"/> as the Disc style's item: the kind's own name over its phase's name and
+    /// the next full or new moon, how much is lit (end and bar). The picture is the view's (<see cref="LeadKey"/>); the glyph
+    /// stands until it draws.
     /// </summary>
     public static Item Item(Locale locale, DateTimeOffset moment, TimeZoneInfo zone)
     {
         var moon = MoonPhase.At(moment);
-        var name = MoonPhase.Label(locale, moon.Name);
-        var line = Next(locale, MoonPhase.NextMajor(moment), zone);
+        var title = Title(locale);
+        var line = $"{MoonPhase.Label(locale, moon.Name)} · {Next(locale, MoonPhase.NextMajor(moment), zone)}";
         var end = ItemEnd.Percent(locale, moon.Illumination);
         return new Item(
             "moon",
-            name,
+            title,
             new ItemLead(Glyphs.Moon, ColourRole.TextPrimary, Key: LeadKey),
             line,
             end,
             new ItemBar(Math.Clamp(moon.Illumination, 0, 1)),
-            Tooltip: $"{name} · {end.Value}{end.Unit} · {line}");
+            Tooltip: $"{title} · {end.Value}{end.Unit} · {line}");
     }
 
-    /// <summary>[S-11121] The widest line the item says: the longer of the two events on the longest day's figures.</summary>
+    /// <summary>[S-11121] The widest line the item says: the longest phase before the longer of the two events on the longest day's figures.</summary>
     private static IEnumerable<string> Lines(Locale locale)
     {
         var day = LocaleFormat.Date(locale, new DateOnly(2026, 9, 28), DateStyle.MonthDay);
-        return new[] { MoonPhaseName.FullMoon, MoonPhaseName.NewMoon }.Select(n => $"{MoonPhase.Label(locale, n)} · {day}");
+        return from phase in Enum.GetValues<MoonPhaseName>()
+               from next in new[] { MoonPhaseName.FullMoon, MoonPhaseName.NewMoon }
+               select $"{MoonPhase.Label(locale, phase)} · {MoonPhase.Label(locale, next)} · {day}";
     }
 
     /// <summary>[S-11121] A day's cell on the month's grid, and its disc in it (the gap round it holds today's ring).</summary>
