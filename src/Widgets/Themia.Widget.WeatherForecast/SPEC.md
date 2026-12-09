@@ -121,6 +121,21 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   switch, then on the base's styles **Each item shows** (Sky, Day, Conditions, Range, Low and high in order: the table's
   columns) and the gap or the table's column titles. A click on the card opens the forecast's page ([S-2036]); a day publishes
   and lights its day on the view ([S-11924]). Tests `ForecastItemsTests`, `WeatherForecastMenuTests.S16974_`.
+- **[S-18780]** **The lists' days are the row bases at their own heights** (docs/WIDGET-RULES.md WR-19, WR-21): in the List a
+  day is the row item (60 tall), in the Column list the thin row item (one line, 30), as every list of those densities; the
+  range bar is the row base's bar part under the day's "low high" at its end, the figures centred over it, every day's
+  end one width so the bars stand at one place (`ForecastItems.Shape`: the bar at the value, even ends, as the drives' and
+  the batteries' rows). A new List is 300 x 300, a new Column list 300 x 150. Before, the bar lay under the row and made
+  the rows 80 and 40 (natural 300 x 400). The table, the row list's day columns, the grid's 80 x 100 cell and the curve
+  keep their shapes. Tests `ForecastItemsTests.S18780_`.
+- **[S-18781]** **A figure clears its line over its whole width** (WR-20: "Nothing is drawn over text"): the curve's high
+  figure stands half the stroke over the highest point of the highs' line under the figure's box, a low's half the stroke
+  under the lowest point of the lows' line under it (`ForecastCurve.FigureTop`, `Reach`), not over the line's height at the
+  day's point: on a steep stretch the line ran into the figures' feet ("12°", "14°" at 600 x 384). Tests
+  `ForecastCurveTests.S18781_`.
+- **[S-18782]** **The default reading shows whole** (WR-10): a day with neither figure read says "--" at its end in the table
+  and the lists (`ForecastItems.LowHigh`), never "-- --", which its column cut to "--…" at every size. A day with one figure
+  keeps both places ("-- 13°"). Tests `ForecastItemsTests.S16440_S16441_S18782_`.
 
 Needs a live pass: the widget against the real service (1 and 14 days), offline with a restored shelf.
 - View links: a day publishes and lights the day under the pointer and marks the day selected on the view ([S-11924], [S-11927]).

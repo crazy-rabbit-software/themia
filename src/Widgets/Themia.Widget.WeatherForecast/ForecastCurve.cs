@@ -144,6 +144,65 @@ public static class ForecastCurve
     }
 
     /// <summary>
+    /// [S-18781] Where a day's figure stands down the chart (WR-20: "Nothing is drawn over text"): a high's box over its line, a
+    /// low's under it, clear of the line over the figure's whole width (<paramref name="width"/> about <paramref name="centre"/>),
+    /// not only at the day's point: on a steep stretch the line runs higher (or lower) under the figure's edge than at its
+    /// middle. The box's foot stands half the stroke over the line's highest point under it (its top half the stroke under
+    /// the lowest point, for a low); where no line runs under it, over its own <paramref name="point"/>.
+    /// </summary>
+    /// <param name="lines">The series' lines as drawn (each run's <see cref="Sample"/>, held out to the edges).</param>
+    /// <param name="line">The figure's line height.</param>
+    public static double FigureTop(IEnumerable<IReadOnlyList<CurvePoint>> lines, double centre, double width, CurvePoint point, bool above, double line)
+    {
+        var half = Math.Max(0, width) / 2;
+        var reach = Reach(lines, centre - half, centre + half, highest: above);
+        var edge = FamilyShape.Stroke / 2;
+        return above
+            ? Math.Min(point.Y, reach ?? point.Y) - edge - line
+            : Math.Max(point.Y, reach ?? point.Y) + edge;
+    }
+
+    /// <summary>
+    /// [S-18781] The highest (least y, <paramref name="highest"/>) or lowest point of <paramref name="lines"/> between
+    /// <paramref name="from"/> and <paramref name="to"/> across, each line straight between its points; null where none runs there.
+    /// </summary>
+    public static double? Reach(IEnumerable<IReadOnlyList<CurvePoint>> lines, double from, double to, bool highest)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        double? best = null;
+        void Take(double y) => best = best is not { } held ? y : highest ? Math.Min(held, y) : Math.Max(held, y);
+        foreach (var points in lines)
+        {
+            if (points.Count == 1 && points[0].X >= from && points[0].X <= to)
+            {
+                Take(points[0].Y);
+            }
+
+            for (var k = 0; k + 1 < points.Count; k++)
+            {
+                var (a, b) = points[k].X <= points[k + 1].X ? (points[k], points[k + 1]) : (points[k + 1], points[k]);
+                var lo = Math.Max(from, a.X);
+                var hi = Math.Min(to, b.X);
+                if (lo > hi)
+                {
+                    continue;
+                }
+
+                var dx = b.X - a.X;
+                double At(double x) => dx > 0 ? a.Y + ((b.Y - a.Y) * (x - a.X) / dx) : Math.Min(a.Y, b.Y);
+                Take(At(lo));
+                Take(At(hi));
+                if (dx <= 0)
+                {
+                    Take(Math.Max(a.Y, b.Y));
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>
     /// [S-16440] The curve with no forecast to draw (WR-10: "the default values in the graph"): a flat line across the
     /// plot, from its left edge to <paramref name="end"/>, in the band's middle between <paramref name="top"/> and
     /// <paramref name="bottom"/>, never no chart.

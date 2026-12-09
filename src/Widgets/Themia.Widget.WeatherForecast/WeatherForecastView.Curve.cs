@@ -140,14 +140,14 @@ internal sealed partial class WeatherForecastView
         }
 
         var highPoints = ForecastCurve.Points(highs, coldest, warmest, plan.ColumnWidth, plan.Top, plan.Bottom);
-        Lines(chart, highPoints, high: true, days.Count, end);
-        Figures(figures, highPoints, highs, plan.ColumnWidth, above: true);
+        var highLines = Lines(chart, highPoints, high: true, days.Count, end);
+        Figures(figures, highPoints, highs, plan.ColumnWidth, above: true, highLines);
 
         if (plan.Low)
         {
             var lowPoints = ForecastCurve.Points(lows, coldest, warmest, plan.ColumnWidth, plan.Top, plan.Bottom);
-            Lines(chart, lowPoints, high: false, days.Count, end);
-            Figures(figures, lowPoints, lows, plan.ColumnWidth, above: false);
+            var lowLines = Lines(chart, lowPoints, high: false, days.Count, end);
+            Figures(figures, lowPoints, lows, plan.ColumnWidth, above: false, lowLines);
         }
 
         chart.Children.Add(figures);
@@ -157,13 +157,15 @@ internal sealed partial class WeatherForecastView
     /// <summary>
     /// One line per unbroken run of days ([S-6164]): the highs as the one chart's series (the accent,
     /// its wash under it), the lows as its second series (tertiary). [S-16439] A run on the first or the last day is held out
-    /// to that edge of the plot.
+    /// to that edge of the plot. Returns the lines as drawn, which the figures keep clear of ([S-18781]).
     /// </summary>
-    private static void Lines(Grid chart, IReadOnlyList<CurvePoint?> points, bool high, int days, double end)
+    private static List<IReadOnlyList<CurvePoint>> Lines(Grid chart, IReadOnlyList<CurvePoint?> points, bool high, int days, double end)
     {
+        var drawn = new List<IReadOnlyList<CurvePoint>>();
         foreach (var run in ForecastCurve.Smooth(points))
         {
             var edged = ForecastCurve.Edged(run, ForecastCurve.Sample(run), days, end);
+            drawn.Add(edged);
             if (edged.Count < 2)
             {
                 continue;
@@ -175,13 +177,17 @@ internal sealed partial class WeatherForecastView
             series.Show(new ChartModel { Low = double.NaN, Series = high ? line : [], Second = high ? [] : line });
             chart.Children.Add(series);
         }
+
+        return drawn;
     }
 
-    /// <summary>Each day's figure in Caption over its point (the highs, primary) or under it (the lows, secondary), on its column.</summary>
-    private static void Figures(Canvas canvas, IReadOnlyList<CurvePoint?> points, List<double?> values, double columnWidth, bool above)
+    /// <summary>
+    /// Each day's figure in Caption over its point (the highs, primary) or under it (the lows, secondary), on its column;
+    /// [S-18781] clear of its line over the figure's whole width (WR-20).
+    /// </summary>
+    private static void Figures(Canvas canvas, IReadOnlyList<CurvePoint?> points, List<double?> values, double columnWidth, bool above, IReadOnlyList<IReadOnlyList<CurvePoint>> lines)
     {
         var line = FamilyType.Caption.LineHeight;
-        var edge = FamilyShape.Stroke / 2;
         for (var i = 0; i < points.Count; i++)
         {
             if (points[i] is not { } p)
@@ -192,9 +198,10 @@ internal sealed partial class WeatherForecastView
             // The figure centred on its column: a column-wide box, the text in its middle.
             var text = Family.Text(FamilyType.Caption, above ? ColourRole.TextPrimary : ColourRole.TextSecondary, WeatherReport.Degrees(values[i]));
             text.HorizontalAlignment = HorizontalAlignment.Center;
+            text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             var slot = new Grid { Width = columnWidth, Children = { text } };
             Canvas.SetLeft(slot, i * columnWidth);
-            Canvas.SetTop(slot, above ? p.Y - edge - line : p.Y + edge);
+            Canvas.SetTop(slot, ForecastCurve.FigureTop(lines, p.X, Math.Min(columnWidth, text.DesiredSize.Width), p, above, line));
             canvas.Children.Add(slot);
         }
     }

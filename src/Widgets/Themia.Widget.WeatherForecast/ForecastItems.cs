@@ -59,9 +59,20 @@ public static class ForecastItems
         };
     }
 
-    /// <summary>[S-16974] The parts a day draws in <paramref name="style"/> (its rain the row list's note where the precipitation is on).</summary>
+    /// <summary>
+    /// [S-16974] The parts a day draws in <paramref name="style"/> (its rain the row list's note where the precipitation is on).
+    /// [S-18780] In the List and the Column list a day is the row item and the thin row item at their own heights (60, 30;
+    /// WR-19: "one width and one row height for every list of a density"): its range bar is the row base's bar part, under
+    /// the day's figures at its end, the figures centred over it, every day's end one width so the bars stand at one place
+    /// (WR-21), as the drives' and the batteries' rows carry theirs; never a band of its own under the row.
+    /// </summary>
     public static ItemShape Shape(ForecastStyle style, IReadOnlyCollection<ItemPart> hidden, bool precipitation)
-        => ItemShape.Of(style == ForecastStyle.RowList && precipitation ? [.. Parts, ItemPart.Note] : Parts, Hidden(style, hidden));
+    {
+        IReadOnlyList<ItemPart> offered = style == ForecastStyle.RowList && precipitation ? [.. Parts, ItemPart.Note] : Parts;
+        return style is ForecastStyle.List or ForecastStyle.ColumnList
+            ? ItemShape.Of(offered, Hidden(style, hidden), barAt: ItemBarAt.Value, even: true)
+            : ItemShape.Of(offered, Hidden(style, hidden));
+    }
 
     /// <summary>
     /// [S-16974] A day as an item in <paramref name="style"/>: its sky's glyph the lead (the problem glyph in the first day's place
@@ -92,9 +103,20 @@ public static class ForecastItems
             ForecastStyle.RowList => (WeatherReport.Degrees(day.Low), ItemEnd.Text(WeatherReport.Degrees(day.High), ColourRole.TextPrimary),
                 precipitation ? Or(WeatherReport.PrecipitationAmount(locale, day.Precipitation)) : string.Empty),
             ForecastStyle.Grid => (string.Empty, ItemEnd.Text(WeatherReport.Degrees(day.High), ColourRole.TextPrimary, WeatherReport.Degrees(day.Low)), string.Empty),
-            _ => (Second(day, precipitation, locale), ItemEnd.Text($"{WeatherReport.Degrees(day.Low)} {WeatherReport.Degrees(day.High)}", ColourRole.TextPrimary), string.Empty),
+            _ => (Second(day, precipitation, locale), ItemEnd.Text(LowHigh(day), ColourRole.TextPrimary), string.Empty),
         };
         return new Item(day.Day.ToString("O", System.Globalization.CultureInfo.InvariantCulture), label, lead, subtitle, end, bar, note, tooltip, Strong: day.Day == today);
+    }
+
+    /// <summary>
+    /// [S-16590] [S-18782] A day's "low high" in the table and the lists; a day with neither read is the one default reading "--"
+    /// (WR-10: the default value shown whole), never "-- --", which its end column cut to "--…".
+    /// </summary>
+    public static string LowHigh(ForecastDay day)
+    {
+        ArgumentNullException.ThrowIfNull(day);
+        var (low, high, none) = (WeatherReport.Degrees(day.Low), WeatherReport.Degrees(day.High), WeatherReport.Degrees(null));
+        return low == none && high == none ? none : $"{low} {high}";
     }
 
     /// <summary>A blank line kept where there is nothing to say, so the columns' parts line up.</summary>
