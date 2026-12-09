@@ -68,6 +68,9 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
         _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
         _face.List.Lead = (lead, side) => lead.Key == MoonLayout.LeadKey ? Own() : null;
 
+        // [S-11120] WR-13: the card opens nothing (no OpensLight), so its one item lights under the pointer as a list's does.
+        _face.List.LightsItems = true;
+
         _todayRing.Stroke = Family.Brush(ColourRole.Accent);
 
         // [S-15805] The name in the inset at the card's top (the card gives it); the cells from under it to the card's sides
