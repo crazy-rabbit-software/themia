@@ -452,7 +452,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     /// <summary>
     /// [S-12813] [S-12834] The status glyph over the card's top end corner (a stale list's warning, the busy ring) stands beside
-    /// the top end item's text, never over it: that item (or a table's column titles) ends that much sooner.
+    /// the top end item's text, never over it: that item's texts (or a table's column titles) end that much sooner, its end
+    /// where every item's is; the mark stands before that end (<see cref="ItemView.Room"/>, <see cref="KitStatus.Before"/>).
     /// </summary>
     public void StatusRoom(double width)
     {
@@ -472,7 +473,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
 
         _roomed = top;
-        top?.Room(_statusRoom);
+        KitStatus.Before(this, top?.Room(_statusRoom));
     }
 
     private ItemGrid Grid() => _area.Grid(XamlRoot?.RasterizationScale ?? 1);
