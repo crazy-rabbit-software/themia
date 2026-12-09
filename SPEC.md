@@ -6731,7 +6731,7 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   the click opens nothing. A meter of one drive still publishes its drive and lights for it elsewhere ([S-11953]).
 - **[S-15748]** **A meter is as tall as it draws, and its running number never moves** (WR-1, WR-5, WR-15): the bar rows'
   look (`MeterLook.Rows`: the disk's bars, the memory's bar) is as tall as its reading's line from its first ink on the
-  content's top and its rows at their one size right under it, touching (`MeterSizing.Reading`): no 8 between them and no
+  content's top, in whole cells ([S-17843]), and its rows at their one size right under it, touching (`MeterSizing.Reading`): no 8 between them and no
   inset under the rows, which carry their own (the disk's bars had stood 28.7 DIP of empty card under Write at 240 × 124).
   The item's value stands at the item's end in its column (`ItemLayout.Face` holds the widest), so a new value never
   moves the texts ([S-17190]; the Number look before it held its kind's widest, `ReadoutBlock.Hold`, [S-14319]).
@@ -6748,10 +6748,8 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   stands at the end of its held box (the width of "100%"), so "9%", "31%" and "100%" put the sign in one place.
 - **[S-6302]** **Gauge**: the Chart block's ring, its upper half (`ChartRing` half: from nine o'clock
   over the top to three, stroke 2, the track in the Track role, the arc the reading's share in its role,
-  round caps), as wide as the content while its half and a stroke fit the height, start-aligned
-  (`MeterPlan.Gauge`; under 48 the reading stands alone). The reading stands centred on the gauge's foot
-  on the Readout step its widest case takes in the bowl (its width less 24 a side, its height less 8),
-  capped by the area as every reading ([S-6702]).
+  round caps). The reading stands centred on the gauge's foot at 28 in the bowl (its width less 24 a side, its height
+  less 8), the gauge and its reading one face scaled as one in the card ([S-17844]), its unit at the value's size ([S-17841]).
 - **[S-6303]** *(Retired with the CPU cores widget, [S-17479]: no meter draws its items as columns; `MeterLook.Columns` is gone.)*
 - **[S-6304]** **Rows**: per item a fact row ([S-6711]: the label secondary, the value primary and
   end-aligned) whose inline meter (`ChartBar`) takes all the room between them, the label at most half
@@ -8453,9 +8451,40 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   No samples yet is the band at its baseline with "No data yet" ([S-6753]). The band is the whole card, its top edge
   too (`MeterView` owns it, [S-5700]; the plot edge to edge, [S-6754]): Simple, its line runs from the card's top to
   its foot; the kind's mark (Ping's problem glyph) keeps the inset over it.
-- **[S-11003]** **A dial** (Gauge, Ring): as large as the content box takes (`MeterSizing.GaugeIn`,
-  `RingIn`), the reading at 28 in its bowl or hole; its least diameter holds the widest reading there
-  (24 either side of a gauge's bowl, 8 over its foot; three quarters of a ring's hole), up to 296.
+- **[S-11003]** **A dial** (Gauge, Ring): its face's natural diameter holds the widest reading at 28 there (24 either
+  side of a gauge's bowl, 8 over its foot; three quarters of a ring's hole), up to 296; the face is scaled as one in its
+  card ([S-17844]). `MeterSizing.GaugeIn` and `RingIn` remain the box rules of a dial laid in a content box (the drive's ring).
+- **[S-17840]** **Whole cells, the face fitted inside** (WR-6, owner 2026-11-20: "the widgets should not have the size
+  increments anymore but should be incrementable in steps of one"): a sizing made whole (`WidgetSizing.Whole`) has its
+  least, natural and greatest boxes up to whole desktop grid cells (10) and, for a face that scales as one, its most height
+  at a width up to whole cells too (`FaceShape.Cell`): every step of one cell is a whole cell, and the face is fitted inside
+  the card (the block rule, centred on the axis it does not fill, under one cell of room), never the card to the face. The
+  meters' dials, the air index's gauge and Weather now's Large icon and Minimal are whole. Tests
+  `SystemAtomsTests.S17844_`, `ReadingFaceFloorTests.S17842_`.
+- **[S-17841]** **A reading's unit at the value's size** (WR-21, owner 2026-12-09: "the unit should be shown in the same
+  font size as the value itself"): a meter's reading in every look that draws it (the gauge, the ring, the head of the bar
+  rows, the battery, the signal bars) draws its unit on the value's line at the value's size, regular and secondary, as the
+  item's value block does ([S-17730]): `ReadoutBlock.UnitAtValue`, measured so (`ReadoutText.UnitAtValue`,
+  `ReadoutRules.UnitSize`, `MeterSizing.Identified`). Such a unit is the value's line and never gives way before it.
+  Tests `SystemAtomsTests.S17844_`.
+- **[S-17842]** **A face that keeps its parts at every size** (WR-18, owner 2026-12-08: "generally speaking a widget should
+  not change its layout with its size"; WR-7): a face whose kind states its parts and keeps them (the air index's gauge,
+  Weather now's Large icon and Minimal) has its least box with every part drawn, the whole face at the scale its smallest
+  text reaches the legibility floor (`FaceParts.WholeLeastBox`, [S-12833]'s 9 DIP), so no unit, glyph or caption gives way
+  inside its range; the range starts there, raised over the stated least where that one would cut a part. Tests
+  `ReadingFaceFloorTests.S17842_`, the kinds' tests.
+- **[S-17843]** **The bar rows on whole cells, one row height** (WR-6, WR-11): the Rows look's head (the card's top and the
+  reading's line from its first ink, `MeterSizing.RowsHead`) is whole cells (40) and its rows the family's row in whole
+  cells (`MeterSizing.RowHeight`, 30), so the memory's bar is 70 tall (one row) and the disk's bars 100 (Read and Write),
+  their rows one height; the view stands the reading's ink on the content's top in that head (`MeterView` Rows). Tests
+  `SystemAtomsTests.S17190_`, `MemoryTests.S1130_`.
+- **[S-17844]** **A dial and its reading scale as one** (WR-7, WR-14, owner 2026-11-19: "All together, scaled"; "you should
+  be able to make the clock even smaller"): the gauge or the ring and its reading (glyph, number, unit) are one face, the
+  dial at its natural diameter (`MeterSizing.DialNatural`) with the reading at 28 in it, drawn in the one block panel
+  (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its least is
+  that face where the reading reaches the floor (`MeterSizing.DialLeast`: its glyph at 12 where it leads, else its figures
+  at 9), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 100 × 60, 190 × 110, 380 × 210 (relaxed
+  past it). Tests `SystemAtomsTests.S17844_`, `CpuTests.S6311_`.
 - **[S-11004]** **A picture under the reading** (the battery, the signal bars): 8 under the reading, its
   height the room left (a battery's body 24..64, twice as wide, its cap 4; the bars' box 24..48), so a
   taller card is a larger picture (`MeterSizing.BatteryIn`, `SignalIn`).

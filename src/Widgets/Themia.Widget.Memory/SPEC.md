@@ -20,7 +20,7 @@ context), `MemoryConfig.cs` (its styles and what it asks the hub, `IReadsSystem`
   **Bar** ([S-6316]) and **Gauge** ([S-6302], [S-11003]). The old Graph style is the memory in use metric's graph.
 - **[S-6316]** **Bar**: the reading over one row ([S-6304]), the used share filled against the free:
   "9.6 GB used" as its label and "6.4 GB free" as its value, from the snapshot the reading comes from
-  (`MemoryFigures`), so bar and number agree. One height (120), 240..480 wide (its meter needs the room).
+  (`MemoryFigures`), so bar and number agree. One height (70: its head 40 over a row of 30, [S-17843]), 240..480 wide (its meter needs the room).
 - Its options are on the properties menu ([S-3719]): Style and Appearance; nothing of its own.
 - **[S-2012]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system
   folder's `Taskmgr.exe`); the module decides it (`MemoryModule.Opens`, through its part's `Opens`).

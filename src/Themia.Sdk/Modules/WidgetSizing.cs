@@ -120,6 +120,19 @@ public sealed record WidgetSizing
             ? this with { Room = StretchRoom.Face, Shape = new FaceShape(face, Around(over)) }
             : this;
 
+    /// <summary>
+    /// [S-17840] This sizing in whole desktop grid cells (WR-6, owner 2026-11-20: "the widgets should not have the size
+    /// increments anymore but should be incrementable in steps of one"): its least, natural and greatest boxes up to whole
+    /// cells, and a face's most height at a width too (<see cref="FaceShape.Cell"/>), so every step of one cell is a whole
+    /// cell and its face is fitted inside the card.
+    /// </summary>
+    public WidgetSizing Whole()
+    {
+        var grid = ItemGrid.Default();
+        SizeDip Up(SizeDip size) => new(grid.Whole(size.Width), grid.Whole(size.Height));
+        return this with { Min = Up(Min), Natural = Up(Natural), Max = Up(Max), Shape = Shape is { } shape ? shape with { Cell = grid.Pitch } : null };
+    }
+
     private static SizeDip Around(double over)
         => new(2 * Kit.FamilySpace.Inset, (2 * Kit.FamilySpace.Inset) + (double.IsFinite(over) ? Math.Max(0, over) : 0));
 
@@ -203,15 +216,20 @@ public sealed record WidgetSizing
 /// <summary>
 /// [S-17100] The shape of a face that scales as one: its parts' box at scale 1 (<see cref="Face"/>) and what stands round them
 /// at its own size (<see cref="Around"/>: the inset on every side, a line over them). Scaled to a width, the parts are as tall
-/// as their shape there; the card no taller than that and what is round them (<see cref="HeightAt"/>).
+/// as their shape there; the card no taller than that and what is round them (<see cref="HeightAt"/>). [S-17840] With a
+/// <see cref="Cell"/> that height is up to whole cells (WR-6): the face is fitted inside the card, never the card to the face.
 /// </summary>
-public readonly record struct FaceShape(SizeDip Face, SizeDip Around)
+public readonly record struct FaceShape(SizeDip Face, SizeDip Around, double Cell = 0)
 {
     /// <summary>[S-17100] How much taller the card may be per DIP wider: the face's own height per width.</summary>
     public double PerWidth => Face.Height / Face.Width;
 
     /// <summary>[S-17100] The card's height at which a face scaled to fill <paramref name="width"/> stands the inset from its top and foot.</summary>
-    public double HeightAt(double width) => Around.Height + (Math.Max(0, width - Around.Width) * PerWidth);
+    public double HeightAt(double width)
+    {
+        var height = Around.Height + (Math.Max(0, width - Around.Width) * PerWidth);
+        return Cell > 0 ? new ItemGrid(Cell).Whole(height) : height;
+    }
 }
 
 /// <summary>[S-12411] What a kind's parts are, for how its parts stretch in a larger box.</summary>

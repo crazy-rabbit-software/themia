@@ -263,24 +263,29 @@ public sealed partial class MeterView
     }
 
     /// <summary>
-    /// [S-6302] [S-6266] The gauge or the ring: the dial and the reading in one box, the reading inside it. [S-14324] The dial
-    /// grows until one axis stops it and stands centred on the other (owner, 2026-11-20, of a reading that fills one axis:
-    /// "Centred is fine"): across in the content's middle, down by the block rule (<see cref="Block"/>).
+    /// [S-6302] [S-6266] The gauge or the ring: the dial and the reading in one box, the reading inside it. [S-17844] One face
+    /// scaled as one, up and down (WR-7, WR-14, owner 2026-11-19: "All together, scaled"): the dial at its natural diameter
+    /// (<see cref="MeterSizing.DialNatural"/>) with the reading at 28 in its bowl or hole, the box drawn in the one block panel
+    /// (<see cref="ReadingFit"/>) until one axis stops it, centred on the other ([S-14324], owner 2026-11-20: "Centred is
+    /// fine"): the arc, the glyph, the number and its unit grow and shrink together.
     /// </summary>
     private sealed class Dial(MeterView view, bool half) : IMeterLook
     {
         private readonly ChartRing _dial = new(half: half);
-        private readonly Grid _box = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = Family.SideInset };
+        private readonly PictureBox _box = new();
+
+        public ReadingFit Fit { get; } = new();
 
         public void Build()
         {
-            SetRowSpan(_box, 2);
+            SetRowSpan(Fit, 2);
             view.Move(view._reading, _box);
             view._reading.HorizontalAlignment = HorizontalAlignment.Center;
             view._reading.VerticalAlignment = half ? VerticalAlignment.Bottom : VerticalAlignment.Center;
             view._reading.Margin = default;
             _box.Children.Insert(0, _dial);
-            view.Children.Add(_box);
+            Fit.Parts.Add(_box);
+            view.Children.Add(Fit);
         }
 
         public void Show(MeterReading reading, ColourRole role)
@@ -290,27 +295,22 @@ public sealed partial class MeterView
             _dial.Show(Unavailable.Fraction(reading) ?? 0);
         }
 
-        /// <summary>[S-11003] The gauge or the ring as large as the content box takes, the reading at 28 in it.</summary>
+        /// <summary>[S-17844] The face at its natural diameter for the kind's widest reading: the block scales it to the box.</summary>
         public void Lay(double width, double height)
         {
-            var diameter = half ? MeterSizing.GaugeIn(width, height) : MeterSizing.RingIn(width, height);
+            var look = half ? MeterLook.Gauge : MeterLook.Ring;
+            var face = MeterSizing.DialFace(look, MeterSizing.DialNatural(look, view.Worst));
+            _box.Width = face.Width;
+            _box.Height = face.Height;
             _dial.Visibility = Visibility.Visible;
-            _box.Width = diameter;
-            _box.Height = half ? ChartRules.GaugeHeight(diameter) : diameter;
-            view._reading.HorizontalAlignment = HorizontalAlignment.Center;
-            view._reading.VerticalAlignment = half ? VerticalAlignment.Bottom : VerticalAlignment.Center;
-        }
-
-        public double Block(double width, double height)
-        {
-            var diameter = half ? MeterSizing.GaugeIn(width, height) : MeterSizing.RingIn(width, height);
-            return half ? ChartRules.GaugeHeight(diameter) : diameter;
         }
 
         public void Release()
         {
-            view.Children.Remove(_box);
+            view.Children.Remove(Fit);
+            Fit.Parts.Remove(_box);
             _box.Children.Remove(view._reading);
+            _box.Children.Remove(_dial);
         }
     }
 
@@ -464,10 +464,15 @@ public sealed partial class MeterView
         /// <summary>A reading shown: its ink may stand higher or lower (a placeholder's dashes), so it is stood again.</summary>
         public void Show(MeterReading reading, ColourRole role) => Stand();
 
-        /// <summary>[S-14324] The reading's first ink, as drawn, on the content's top.</summary>
+        /// <summary>
+        /// [S-14324] The reading's first ink, as drawn, on the content's top; [S-17843] its row the head's whole cells
+        /// (<see cref="MeterSizing.RowsHead"/>), so the rows stand on whole cells at their one height (WR-6, WR-11).
+        /// </summary>
         private void Stand()
         {
-            var margin = Family.SideInset with { Top = -view._reading.Ink.Over };
+            var over = view._reading.Ink.Over;
+            var head = MeterSizing.RowsHead - FamilySpace.ContentTop;
+            var margin = Family.SideInset with { Top = -over, Bottom = head - (view._reading.Step.LineHeight - over) };
             if (view._reading.Margin != margin)
             {
                 view._reading.Margin = margin;

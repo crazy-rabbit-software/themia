@@ -7,9 +7,11 @@ namespace Themia.Sdk.Kit;
 /// after it (" KB/s", "%", empty for none, a space included where one is drawn), whether a glyph
 /// leads it, whether a line stands under it, and whether the widget is a one-readout widget (a
 /// clock, a timer, a quick toggle, a power button: <see cref="ReadoutRules.OneReadout"/> of its
-/// module's traits), which alone may use the Hero steps.
+/// module's traits), which alone may use the Hero steps. [S-17841] <c>UnitAtValue</c>: the unit is drawn at the value's
+/// size on its line (WR-21, owner 2026-12-09: "the unit should be shown in the same font size as the value itself"), not
+/// at its own smaller step.
 /// </summary>
-public readonly record struct ReadoutText(string Value, string Unit = "", bool Lead = false, bool LineUnder = false, bool OneReadout = false);
+public readonly record struct ReadoutText(string Value, string Unit = "", bool Lead = false, bool LineUnder = false, bool OneReadout = false, bool UnitAtValue = false);
 
 /// <summary>[S-6707] How a Readout with a delta folds: whether its unit is drawn, and whether the delta stands beside the value or on the line under it.</summary>
 public readonly record struct ReadoutFold(bool Unit, bool DeltaBeside);
@@ -63,13 +65,19 @@ public static class ReadoutRules
         return chosen;
     }
 
-    /// <summary>How wide the readout is on <paramref name="step"/>: the lead glyph and its gap, the value, the unit at its step.</summary>
+    /// <summary>
+    /// How wide the readout is on <paramref name="step"/>: the lead glyph and its gap, the value, the unit at its step (at the
+    /// value's size where it is drawn so, [S-17841]).
+    /// </summary>
     public static double Width(TypeStep step, ReadoutText text)
     {
         var lead = text.Lead ? step.FontSize + FamilySpace.GlyphGap : 0;
-        var unit = string.IsNullOrEmpty(text.Unit) ? 0 : HeroFit.Ems(text.Unit) * FamilyType.Unit(step).FontSize;
+        var unit = string.IsNullOrEmpty(text.Unit) ? 0 : HeroFit.Ems(text.Unit) * UnitSize(step, text);
         return lead + (HeroFit.Ems(text.Value) * step.FontSize) + unit;
     }
+
+    /// <summary>[S-17841] The size the unit of <paramref name="text"/> is drawn at on <paramref name="step"/>: its own step's, or the value's.</summary>
+    public static double UnitSize(TypeStep step, ReadoutText text) => text.UnitAtValue ? step.FontSize : FamilyType.Unit(step).FontSize;
 
     /// <summary>How tall the readout is on <paramref name="step"/>: its line, and the line under it when it has one.</summary>
     public static double Height(TypeStep step, ReadoutText text)

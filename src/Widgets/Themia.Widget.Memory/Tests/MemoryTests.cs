@@ -26,8 +26,8 @@ public sealed class MemoryTests
         Assert.True(number.KeepsHeight);
 
         var bar = Kind.Sizing(new MemoryConfig { Style = MemoryStyle.Bar });
-        // [S-15748] As tall as it draws: the reading's line from its first ink, the bar row's whole cells right under it.
-        Assert.Equal((240, 12 + 36 - Themia.Sdk.Kit.LineInk.Of(Themia.Sdk.Kit.FamilyType.Big28).Over + 30), (bar.Min.Width, bar.Natural.Height));
+        // [S-15748] [S-17843] As tall as it draws: the reading's head in whole cells (40), the bar row's whole cells (30) under it.
+        Assert.Equal((240d, 70d), (bar.Min.Width, bar.Natural.Height));
         Assert.Equal(bar.Min.Height, bar.Natural.Height);
         Assert.Empty(Kind.Sizing(new MemoryConfig { Style = MemoryStyle.Gauge }).Problems());
     }

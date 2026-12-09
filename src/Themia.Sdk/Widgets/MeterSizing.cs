@@ -91,24 +91,15 @@ public static class MeterSizing
 
         switch (look)
         {
-            case MeterLook.Gauge:
-            {
-                var (least, start) = GaugeDiameters(worst);
-                return Dial(least, start, d => top + ChartRules.GaugeHeight(d) + foot);
-            }
-
-            case MeterLook.Ring:
-            {
-                var (least, start) = RingDiameters(worst);
-                return Dial(least, start, d => top + d + foot);
-            }
+            case MeterLook.Gauge or MeterLook.Ring:
+                return Dial(look, DialNatural(look, worst), worst.Lead);
 
             case MeterLook.Rows:
             {
                 // [S-11001] The bar row keeps its meter between its two figures only from 240 wide. [S-15748] As tall as what
-                // it draws (WR-1, WR-5): the reading's first ink on the content's top and its rows right under its line,
-                // touching, to the last row's foot; no 8 between them and no inset under the rows, which carry their own.
-                var h = top + Line - LineInk.Of(FamilyType.Big28).Over + (Math.Max(1, rows) * ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default()));
+                // it draws (WR-1, WR-5): the reading's head, then its rows touching, to the last row's foot; no inset under the
+                // rows, which carry their own. [S-17843] The head and the rows whole cells (WR-6, WR-11).
+                var h = RowsHead + (Math.Max(1, rows) * RowHeight);
                 return WidgetSizing.Range(new(240, h), new(280, h), new(480, h));
             }
 
@@ -174,19 +165,61 @@ public static class MeterSizing
     /// </summary>
     public static bool Leads(MeterLook look) => look is not (MeterLook.Battery or MeterLook.Ring);
 
-    /// <summary>[S-12801] The widest reading as <paramref name="look"/> draws it: with its lead glyph where it <see cref="Leads"/>.</summary>
-    public static ReadoutText Identified(MeterLook look, ReadoutText worst) => worst with { Lead = Leads(look) };
+    /// <summary>
+    /// [S-12801] The widest reading as <paramref name="look"/> draws it: with its lead glyph where it <see cref="Leads"/>;
+    /// [S-17841] its unit at the value's size on its line (WR-21, owner 2026-12-09: "the unit should be shown in the same font
+    /// size as the value itself"), as the item's value block draws it.
+    /// </summary>
+    public static ReadoutText Identified(MeterLook look, ReadoutText worst) => worst with { Lead = Leads(look), UnitAtValue = true };
 
-    private static WidgetSizing Dial(double least, double start, Func<double, double> height)
+    /// <summary>
+    /// [S-17843] The Rows look's head: the card's top, the reading's line from its first ink to its foot, up to whole cells
+    /// (WR-6), so the rows under it stand on whole cells too.
+    /// </summary>
+    public static double RowsHead => ItemGrid.Default().Whole(FamilySpace.ContentTop + Line - LineInk.Of(FamilyType.Big28).Over);
+
+    /// <summary>[S-17843] One bar row of the Rows look: the family's row in whole cells, the one height of every such row (WR-11).</summary>
+    public static double RowHeight => ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
+
+    /// <summary>
+    /// [S-17844] A dial's face (the gauge or the ring with the reading in it) at scale 1: <paramref name="diameter"/> wide and
+    /// as tall as its look draws it (the gauge its half and half a stroke, the ring its diameter).
+    /// </summary>
+    public static SizeDip DialFace(MeterLook look, double diameter)
+        => new(diameter, look == MeterLook.Gauge ? ChartRules.GaugeHeight(diameter) : diameter);
+
+    /// <summary>
+    /// [S-17844] The diameter a dial's face is drawn at, scale 1, in <paramref name="look"/> for its widest reading
+    /// <paramref name="worst"/>: the natural one, which holds that reading at 28 in its bowl or hole.
+    /// </summary>
+    public static double DialNatural(MeterLook look, ReadoutText worst)
+        => look == MeterLook.Gauge ? GaugeDiameters(worst).Natural : RingDiameters(worst).Natural;
+
+    /// <summary>
+    /// [S-17844] The least scale of a dial's face: where its reading at 28 (its glyph, where it leads, at 28 too) reaches the
+    /// legibility floor (WR-14: 9 DIP, a glyph 12).
+    /// </summary>
+    public static double DialLeast(bool lead) => ScaleFloor.Least(FamilyType.Big28.FontSize, lead ? FamilyType.Big28.FontSize : 0);
+
+    /// <summary>
+    /// [S-17844] A dial's sizing (WR-7, WR-14: the dial and its reading one face, scaled as one up and down, owner 2026-11-19:
+    /// "All together, scaled"): its face at <paramref name="natural"/> in the card's inset, from its least scale
+    /// (<see cref="DialLeast"/>) to the widest dial (<see cref="DialMax"/>), each box up to whole cells and the most height at a
+    /// width too (WR-6, <see cref="WidgetSizing.Whole"/>): the card is whole cells and the face is fitted inside it.
+    /// </summary>
+    private static WidgetSizing Dial(MeterLook look, double natural, bool lead)
     {
         var inset = 2 * FamilySpace.Inset;
-        least = Math.Max(least, ReadingMinWidth - inset);
-        start = Math.Max(least, start);
-        var most = Math.Max(start, DialMax);
-        return WidgetSizing.Range(
-            new(least + inset, height(least)),
-            new(start + inset, height(start)),
-            new(most + inset, height(most)));
+        SizeDip Card(double diameter)
+        {
+            var face = DialFace(look, diameter);
+            return new(face.Width + inset, face.Height + inset);
+        }
+
+        var most = Math.Max(natural, DialMax);
+        return WidgetSizing.Range(Card(natural * DialLeast(lead)), Card(natural), Card(most))
+            .ScalesAsOne(DialFace(look, natural))
+            .Whole();
     }
 
     /// <summary>[S-11003] The gauge's least diameter (the reading at 28 in its bowl: 24 either side, 8 over its foot) and its natural one.</summary>

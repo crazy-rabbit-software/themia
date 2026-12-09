@@ -249,13 +249,35 @@ public sealed partial class ReadoutBlock : SpreadStack, IInked, IFacePieces
         Apply();
     }
 
+    /// <summary>
+    /// [S-17841] The unit drawn at the value's size on its line, regular and secondary (WR-21, owner 2026-12-09: "the unit
+    /// should be shown in the same font size as the value itself"), as the item's value block draws it; else at its own
+    /// smaller step. A unit at the value's size never gives way before the value.
+    /// </summary>
+    public bool UnitAtValue
+    {
+        get => _unitAtValue;
+        set
+        {
+            if (value != _unitAtValue)
+            {
+                _unitAtValue = value;
+                Apply();
+            }
+        }
+    }
+
+    private bool _unitAtValue;
+
+    /// <summary>[S-17841] The size the unit is drawn at.</summary>
+    private double UnitSize => _unitAtValue ? _step.FontSize : FamilyType.Unit(_step).FontSize;
+
     private void Apply()
     {
         Family.Step(_line, _step);
-        var unit = FamilyType.Unit(_step);
-        _unit.FontSize = unit.FontSize;
+        _unit.FontSize = UnitSize;
         _unit.FontWeight = Microsoft.UI.Text.FontWeights.Normal;
-        _heldUnit.FontSize = unit.FontSize;
+        _heldUnit.FontSize = UnitSize;
         _heldUnit.FontWeight = Microsoft.UI.Text.FontWeights.Normal;
         _delta.FontSize = FamilyType.Body.FontSize;
         _delta.FontWeight = Microsoft.UI.Text.FontWeights.Normal;
@@ -300,7 +322,7 @@ public sealed partial class ReadoutBlock : SpreadStack, IInked, IFacePieces
     public void Keep(double floor)
     {
         _floor = double.IsFinite(floor) && floor > 0 ? floor : 0;
-        Set(_unit, Draws(FamilyType.Unit(_step).FontSize) ? _unitText : string.Empty);
+        Set(_unit, _unitAtValue || Draws(UnitSize) ? _unitText : string.Empty);
         Set(_heldUnit, _unit.Text.Length > 0 ? _templateUnit : string.Empty);
         Set(_delta, Draws(FamilyType.Body.FontSize) ? _deltaText : string.Empty);
         if (_lead.Glyph != _leadGlyph)
