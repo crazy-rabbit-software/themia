@@ -40,25 +40,28 @@ public sealed class RecycleBinTests
         Assert.Equal("1 item", RecycleBinLayout.CountText(Locale.En, new RecycleBinState(1, 10)));
         Assert.Equal("37 items", RecycleBinLayout.CountText(Locale.En, new RecycleBinState(37, 10)));
         Assert.Equal("No items", RecycleBinLayout.Line(Locale.En, new RecycleBinState(0, 0)));
-        Assert.StartsWith("37 items · 1.2", RecycleBinLayout.Line(Locale.En, new RecycleBinState(37, 1_288_490_189)), StringComparison.Ordinal);
+        Assert.Equal("37 items", RecycleBinLayout.Line(Locale.En, new RecycleBinState(37, 1_288_490_189)));
     }
 
     [Fact]
-    public void S4862_the_bin_is_one_item_its_glyph_name_line_and_empty_at_its_end_off_with_nothing_to_empty()
+    public void S4862_the_bin_is_one_single_reading_its_glyph_name_count_and_its_size_as_the_value_at_its_end()
     {
-        var full = RecycleBinLayout.Item(Locale.En, new RecycleBinState(37, 1_288_490_189), emptying: false);
+        // The owner's single readings list the Recycle Bin: "big value right". The size is that value, never in the line.
+        var full = RecycleBinLayout.Item(Locale.En, new RecycleBinState(37, 1_288_490_189));
         Assert.Equal("Recycle Bin", full.Title);
         Assert.NotNull(full.Lead);
-        Assert.Equal(ItemEndKind.Action, full.End!.Kind);
-        Assert.Equal("Empty", full.End.Value);
-        Assert.True(full.End.Enabled);
+        Assert.Equal("37 items", full.Subtitle);
+        Assert.Equal(ItemEndKind.Reading, full.End!.Kind);
+        Assert.Equal(("1.2", " GB"), (full.End.Value, full.End.Unit));
         Assert.Null(full.Bar);
+        Assert.True(RecycleBinLayout.Shape.Reading);
 
-        Assert.False(RecycleBinLayout.Item(Locale.En, new RecycleBinState(0, 0), emptying: false).End!.Enabled);
-        Assert.False(RecycleBinLayout.Item(Locale.En, new RecycleBinState(37, 10), emptying: true).End!.Enabled);
-        var unknown = RecycleBinLayout.Item(Locale.En, null, emptying: false);
-        Assert.False(unknown.End!.Enabled);
-        Assert.Equal("Loading…", unknown.Subtitle);
+        var empty = RecycleBinLayout.Item(Locale.En, new RecycleBinState(0, 0));
+        Assert.Equal(("No items", "0"), (empty.Subtitle, empty.End!.Value));
+
+        // WR-10: before the first answer the value is "--", the line why.
+        var unknown = RecycleBinLayout.Item(Locale.En, null);
+        Assert.Equal(("--", "Loading…"), (unknown.End!.Value, unknown.Subtitle));
     }
 
     [Fact]
