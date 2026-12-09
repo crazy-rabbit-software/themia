@@ -82,7 +82,7 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
   column), the whole day on hover. The days around the month carry their events too (the month fetches
   all six weeks, [S-568]), dimmed as their numbers are: a chip wholly on them in tertiary text
   (`MonthPlan.Dimmed`), a span reaching into the month not. Today keeps its accent pill, the selected day its fill; a hairline
-  parts the weeks. Seven columns of 56..180 (a new one 100) + the inset: 416..1284 wide (a new one 724);
+  parts the weeks. Seven columns from where a chip reads ([S-17794], 560 wide at least) to 180 (a new one 130);
   the height is the period's line with the inset, the weekday line and six times (4 + the number's 16 + the lines' 20
   each), every part whole grid cells ([S-14101]),
   the chip lines are what a week holds ([S-14502]). Debug render:
@@ -110,7 +110,7 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
 - **[S-15789]** **The day's band is an hour's size; a list's least is one item** (WR-6, WR-14): the day's all-day band row is
   an hour row's one size (30 on the default grid, its line centred in it, `DayBandRow`), so the hours under it stand on
   the grid (before: 44, every hour at 44 + 30k); the day's least is its band and one hour (the hours every one the card
-  reaches, at least one), the year's one month's cell (80 × 80).
+  reaches, at least one), the year's one month's cell (80 × 80; 110 wide for its line, [S-17795]).
 - **[S-15791]** **The event pointed at elsewhere is the one lit** (WR-13): every part of the calendar dims while an event it
   draws is pointed at in another widget, the parts drawn before that event's too (they had been drawn whole while it was
   not yet drawn: the 22nd's Standup, days 1..21), a birthday's chip with them (`LinkOther`); a dots month's dots are their
@@ -141,7 +141,7 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
   "Fixed size, gap at right" (docs/WIDGET-RULES.md, exemptions). The months keep their own cell at every card size in the
   wrapped cells of [S-15780] and [S-16438], the room past the last whole column and under the last line empty; they no
   longer share the card nor scale up with it.)*
-- **[S-16448]** *(Retired by [S-17681] for the dots month; the Events style's least column stays 56.)* **Chips only where they read** (WR-9, owner 2026-11-20: "the calendar shows the individual events too early,
+- **[S-16448]** *(Retired by [S-17681] for the dots month; the Events style's least column is where a chip reads, [S-17794].)* **Chips only where they read** (WR-9, owner 2026-11-20: "the calendar shows the individual events too early,
   the items should stay small for a little longer"): a month shows its events as chips only in columns of 130 or more
   (`CalendarFit.ChipReadsFrom`: a start and about ten letters of a title in Caption; at 100 a chip read "09:00 Stand…"),
   its dots narrower; a new month with titles is 130 a column. Test `MonthLayoutTests.S16448_`.
@@ -300,7 +300,7 @@ view), and the showcase views on the live desktop.
   right under it (`MonthOver`), the year's months, the day's band row and hours and the week's day strip from its foot as
   they stood from the card's top edge ([S-15780], [S-15671], [S-11545]: each its own sizing that band taller,
   `CalendarSizing.Lined`); a state's row stands in the band's place. The least of a month is 160 by 210 ([S-15798] under
-  the line), a year one month's cell under it. The line's problem glyph and ring are the state over a style with a
+  the line), a year one month's cell under it (as wide as its line, [S-17795]). The line's problem glyph and ring are the state over a style with a
   line; the agenda keeps the kit's status. Back and forward on the line, the keys and the card menu page the calendar
   alone: no wheel ([S-3629] retired). Tests `CalendarSizingTests.S16231_`.
 
@@ -330,8 +330,9 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   more than its lines, [S-11547]; 910 × 540 new). No line of its own. Tests `CalendarMenuTests.S17684_`,
   `OfficeConfigTests.S17684_`, `CalendarKindsTests.S17684_`, `MonthPlanTests`.
 - **[S-17685]** **Week** (`calendarWeek`): always its seven days from the week start or today (**Starts on**), today marked.
-  Styles **Columns** (a new one's: seven day columns sharing the width, 48..192 each, all-day bars over the hours with the
-  timed events, [S-11546]; six hours new: 740 × 292) and **Strip** (the seven days' heads and marks sharing the width, the chosen day's
+  Styles **Columns** (a new one's: seven day columns sharing the width, from where a chip reads ([S-17794]) to 192 each,
+  all-day bars over the hours with the timed events, [S-11546]; the hours its rows to the card's foot, [S-17793]; six hours
+  new: 728 × 280, least 620 × 220) and **Strip** (the seven days' heads and marks sharing the width, the chosen day's
   rows under them, [S-11545]; **Rows** 1..12; 280 × 230 new). Tests `CalendarKindsTests.S17685_`,
   `CalendarSizingTests.S11545_S17685_`, `S11546_S17685_`, `CalendarMenuTests.S11545_S17685_`.
 - **[S-17686]** **Day** (`calendarDay`): one day, today until paged. Styles **List** (a new one's: the day's events as the
@@ -345,6 +346,34 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   beside the four (no timespan); not on the gallery's Calendar & mail tab. Test `CalendarKindsTests.S17688_`.
 - **[S-17689]** **No week planner**: the kind `weekPlanner` and its module are removed; its days are the Week's columns. Its
   tasks under today are gone (the Tasks widget lists them). Test `CalendarKindsTests.S17689_`.
+- **[S-17793]** **The week's hours are its rows, edge to edge, to the foot** (WR-3, WR-4; the audit of 2026-12-09: the day grid
+  stopped 12 short of the card's right edge, and the last hour ended 8.7 over the foot with a blank band under it): the
+  Columns week's hours are rows as the day's are ([S-15671], `HourRow`): each an item (`ItemMark`, so the layout dump and the
+  gap check read them as a list's rows, not a centred reading) at an hour's one size from the card's left edge to its
+  right, its label in the hour labels' column on the row's inset (`WeekGutter`: the inset and 44), its rule across the days,
+  touching from under the band, every one the room reaches and the last cut by the card's foot (`DayHours`); the day columns
+  and their events share the rest of the width to the right edge, the band's bars reaching it. No inset under the hours
+  (`WeekHoursOver`: 100, a grid line). Tests `CalendarSizingTests.S11546_S17685_S17793_`, `S17793_`.
+- **[S-17794]** **A chip line only where it reads** (WR-9: "A day cell keeps its small marks until it clearly holds a readable
+  chip line"): readable is one rule, `CalendarSizing.ChipReadsColumn`: the widest chip's chrome (`ChipChrome`, 24: its 4 from
+  the day's edges, its padding, a dot and its 4) and eight Caption letters of its title (`ChipReadsLetters`, a word:
+  "Standup", "Brunch w"). The faces whose cells are chips at every size, the month with titles and the week with columns,
+  keep their chips at every size (WR-18, [S-17681]: no size turns them into marks), so their least column is that width:
+  the month with titles 560 wide at least (was 392, where chips read "Bru…", "Sta…"), the week 620 (was 410, "Spri…",
+  "Desi…"). Tests `CalendarSizingTests.S17794_`, `S11547_S17794_`.
+- **[S-17795]** **The year's line reads at its least; its days light** (WR-14, WR-13): the year's least width is where its
+  period's line holds the year's four figures and both arrows (`YearLineWidth`, 110: at one month's cell, 80, it read
+  "2…" between the arrows); the room past its one month's cell is the wrapped grid's gap at the right. What acts on a click
+  in the year is a day (it selects it, [S-3620]): a plain day lights under the pointer, a number with the row's hover
+  fill, a square with the item layer's chip hover ([S-11923]); today and a day in its event's colour keep their face; a
+  month's cell, its
+  name and the room round its small month do nothing on a click and light nothing. Test `CalendarSizingTests.S11542_S15672_`.
+- **[S-17796]** **The agenda's least is its first item; its state's glyph stands in the heading row** (WR-14: "a list's least
+  is one item"; WR-20): the agenda's least height is the first day's heading and one event's row (60 with one-line rows:
+  at 30 only "Today · Wed, Dec 9" showed); a stale sync's warning stands at the end of the first heading row, on the card's
+  top edge, centred down it (`KitStatus.StandAt`), the heading's words ending before it (the kit's status room): it stood
+  4 under the content's top, 16..32 on the card, cut by a 30 card's foot and across into the second row. Test
+  `CalendarSizingTests.S11540_S14500_S17796_`.
 
 ## The calendar header (`calendarHeader`, retired)
 

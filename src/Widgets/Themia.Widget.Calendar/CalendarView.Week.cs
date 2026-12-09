@@ -42,7 +42,6 @@ internal sealed partial class CalendarView
         var zone = TimeZoneInfo.Local;
         var showColors = ShowColors;
 
-        var inner = new WidgetArea(width, height).Deflate(FamilySpace.Inset, 0);
         if (_config is CalendarWeekConfig { Strip: true })
         {
             DrawWeekMarks(width, height, start, days);
@@ -51,17 +50,19 @@ internal sealed partial class CalendarView
 
         HideAgenda();
 
-        // [S-11546] Titles in the columns: the heads, the band's one line, the config's hours under it.
-        var gutter = HourLabelWidth;
-        var columnWidth = Math.Max(0, (inner.Width - gutter) / days);
+        // [S-11546] Titles in the columns: the heads, the band's one line, the hours under it.
+        // [S-17793] The hours' labels hold the card's inset and their column at the left; the days share the rest to the
+        // card's right edge (WR-3: the grid stood 12 short of it), the hours run to its foot, the last cut (WR-4).
+        var gutter = CalendarSizing.WeekGutter;
+        var columnWidth = Math.Max(0, (width - gutter) / days);
         var labels = CalendarFit.Weekdays(columnWidth);
         var bars = CalendarFit.Bars(Events, Birthdays, start, days, zone, singleTimed: false);
         var barLine = CalendarFit.ChipLine;
         var bandLines = Math.Min(CalendarFit.LaneCount(bars), 1);
-        var bodyHeight = Math.Max(0, inner.Height - FamilySpace.Inset - CalendarSizing.WeekHead - (bandLines * barLine));
+        var bodyHeight = Math.Max(0, height - CalendarSizing.WeekHead - (bandLines * barLine));
 
         // The heads, one row per band line (a bar sits in its lane's row: no margin of its own), the body.
-        var grid = new Grid { Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, FamilySpace.Inset) };
+        var grid = new Grid();
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         for (var lane = 0; lane < bandLines; lane++)
         {
@@ -377,23 +378,29 @@ internal sealed partial class CalendarView
         var focusDay = today >= start && today < start.AddDays(days) ? today : start;
         var focus = CalendarFit.FocusHour(all.Where(e => CalendarRules.StartDay(e, zone) >= focusDay), focusDay, today, _clock(), zone);
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-        var window = CalendarFit.HoursOf(CalendarSizing.HoursIn(height, cells), ItemSize.Optimal(CalendarSizing.Hour, cells), earliest, latest, focus);
 
-        var labels = HourLabels(window, long_: true);
-        SetRow(labels, body);
-        SetColumn(labels, 0);
-        grid.Children.Add(labels);
+        // [S-17793] The hours are the week's rows, as the day's are ([S-15671]): each an item at an hour's one fixed size from
+        // the card's left edge to its right (WR-3), its label in the gutter on the row's inset, its rule across the days,
+        // touching from under the band, every one the room reaches, the last cut by the card's foot (WR-4).
+        var hours = CalendarSizing.DayHours(height, cells);
+        var window = CalendarFit.HoursOf(hours.Shown, hours.Pitch, earliest, latest, focus);
 
-        var rules = HourRules(window);
-        SetRow(rules, body);
-        SetColumn(rules, 1);
-        SetColumnSpan(rules, days);
-        grid.Children.Add(rules);
+        var rows = new StackPanel { VerticalAlignment = VerticalAlignment.Top };
+        for (var i = 0; i < window.Count; i++)
+        {
+            rows.Children.Add(HourRow(window.First + i, hours.Height(i), HourLabelWidth, long_: true, rule: true));
+        }
+
+        SetRow(rows, body);
+        SetColumnSpan(rows, 1 + days);
+        grid.Children.Add(rows);
 
         for (var c = 0; c < days; c++)
         {
             var day = start.AddDays(c);
             var canvas = TimelineCanvas(timedByDay[c], day, window, columnWidth, showColors);
+            canvas.VerticalAlignment = VerticalAlignment.Top;
+            canvas.Height = hours.Start(window.Count);
             var hidden = CalendarFit.Hidden(bars, c, bandLines) + timedByDay[c].Count(e => CalendarFit.Place(e.Start, e.End, day, zone, window) is null);
             if (hidden > 0)
             {
@@ -404,43 +411,6 @@ internal sealed partial class CalendarView
             SetColumn(canvas, 1 + c);
             grid.Children.Add(canvas);
         }
-    }
-
-    /// <summary>The hours' labels down a timeline's gutter.</summary>
-    private static Canvas HourLabels(HourWindow window, bool long_)
-    {
-        var canvas = new Canvas { IsHitTestVisible = false };
-        for (var h = window.First; h < window.End; h++)
-        {
-            var label = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, LocaleFormat.Digits(Strings.Current, h.ToString("00", CultureInfo.InvariantCulture) + (long_ ? ":00" : string.Empty)));
-            label.TextTrimming = TextTrimming.None;
-            Canvas.SetTop(label, (h - window.First) * window.HourHeight);
-            canvas.Children.Add(label);
-        }
-
-        return canvas;
-    }
-
-    /// <summary>A hairline at the top of every hour, across the timeline.</summary>
-    private static Canvas HourRules(HourWindow window)
-    {
-        var rules = new Canvas { IsHitTestVisible = false };
-        rules.SizeChanged += (_, args) =>
-        {
-            foreach (var rule in rules.Children.OfType<Border>())
-            {
-                rule.Width = args.NewSize.Width;
-            }
-        };
-
-        for (var h = 0; h < window.Count; h++)
-        {
-            var rule = new Border { Height = FamilyShape.Hairline, Background = Family.Brush(ColourRole.Track) };
-            Canvas.SetTop(rule, h * window.HourHeight);
-            rules.Children.Add(rule);
-        }
-
-        return rules;
     }
 
     /// <summary>

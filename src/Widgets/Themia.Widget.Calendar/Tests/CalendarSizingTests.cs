@@ -22,11 +22,15 @@ public sealed class CalendarSizingTests
     private static WidgetSizing Of(CalendarKindConfig config) => KindOf(config).Sizing(config);
 
     [Fact]
-    public void S11540_S14500_the_agenda_is_six_rows_of_its_lines_new_and_every_cell_from_one_row_up()
+    public void S11540_S14500_S17796_the_agenda_is_six_rows_of_its_lines_new_and_every_cell_from_its_first_item_up()
     {
         var config = new CalendarAgendaConfig();
         Assert.Equal(new SizeDip(300, 6 * 30), Of(config).Natural);
-        Assert.Equal((260d, 30d), (Of(config).Min.Width, Of(config).Min.Height));
+
+        // [S-17796] Its least is its first item in view: the day's heading and one event's row (at 30 only the heading showed).
+        Assert.Equal((260d, 60d), (Of(config).Min.Width, Of(config).Min.Height));
+        Assert.Equal(2 * 40, Of(new CalendarAgendaConfig { Lines = 2 }).Min.Height);
+        Assert.Equal(60, Of(new CalendarAgendaConfig { Rows = 1 }).Natural.Height);
         Assert.Equal(4 * 40, Of(new CalendarAgendaConfig { Rows = 4, Lines = 2 }).Natural.Height);
         Assert.Equal(277, Of(config).FitHeight(277));
     }
@@ -46,9 +50,11 @@ public sealed class CalendarSizingTests
     {
         var sizing = Of(new CalendarYearConfig { YearNumbers = numbers });
 
-        // [S-15789] Its least is one month's cell under the period's line ([S-16231]).
+        // [S-15789] Its least is one month's cell under the period's line ([S-16231]), [S-17795] as wide as the line holds the
+        // year and its arrows whole: 12 + "2026" + 8 + two arrows of 24 - 4 + 12 in whole cells, 110 (one cell, 80, cut it).
         var least = CalendarSizing.YearCell(CalendarSizing.Year(numbers));
-        Assert.Equal(new SizeDip(least.Width, CalendarSizing.LineBand + least.Height), sizing.Min);
+        Assert.Equal(110, CalendarSizing.YearLineWidth);
+        Assert.Equal(new SizeDip(Math.Max(least.Width, 110), CalendarSizing.LineBand + least.Height), sizing.Min);
 
         // Relaxed, [S-12411]: the card's size is the user's ([S-2449] retired).
         Assert.Equal(new SizeDip(SizeStretch.Ceiling, SizeStretch.Ceiling), sizing.Max);
@@ -151,12 +157,14 @@ public sealed class CalendarSizingTests
     }
 
     [Fact]
-    public void S11547_a_month_with_titles_is_seven_columns_of_56_to_180_its_height_its_lines()
+    public void S11547_S17794_a_month_with_titles_is_seven_columns_from_where_a_chip_reads_to_180_its_height_its_lines()
     {
         var config = new CalendarWidgetConfig { Style = MonthStyle.Events };
         var sizing = Of(config);
-        // [S-14500] Seven columns from 56, a new one 130 each ([S-16448]: where a chip reads), edge to edge, every cell between.
-        Assert.Equal((7 * 56d, 7 * 130d), (sizing.Min.Width, sizing.Natural.Width));
+        // [S-14500] Seven columns from where a chip reads ([S-17794], 560 in whole cells: at 56 a chip read "Bru…"), a new one
+        // 130 each ([S-16448]), edge to edge, every cell between.
+        Assert.Equal((560d, 7 * 130d), (sizing.Min.Width, sizing.Natural.Width));
+        Assert.True(sizing.Min.Width >= 7 * CalendarSizing.ChipReadsColumn);
         Assert.True(sizing.Max.Width >= 7 * 180);
 
         // The period's line with the inset, the weekday line, six weeks of a number line over three chip lines, whole cells each.
@@ -194,13 +202,40 @@ public sealed class CalendarSizingTests
     }
 
     [Fact]
-    public void S11546_S17685_the_weeks_columns_are_its_seven_days_96_a_column_new_and_the_hours_follow_the_card()
+    public void S11546_S17685_S17793_the_weeks_columns_are_its_seven_days_96_a_column_new_and_the_hours_follow_the_card()
     {
         var sizing = Of(new CalendarWeekConfig());
-        Assert.Equal((2 * FamilySpace.Inset) + CalendarSizing.HourLabels + (7 * 96), sizing.Natural.Width);
-        Assert.Equal(CalendarSizing.ContentTop + CalendarSizing.WeekHead + CalendarFit.ChipLine + (CalendarSizing.WeekNaturalHours * 30) + FamilySpace.Inset, sizing.Natural.Height);
-        Assert.True(sizing.Min.Width >= (2 * FamilySpace.Inset) + CalendarSizing.HourLabels + (7 * CalendarSizing.WeekLeastColumn));
+
+        // [S-17793] The hour labels' column at the left, the days to the card's right edge (no inset there), the hours from a
+        // grid line (100: the inset and line, the heads, the band) at 30 each to the card's foot (no inset under them).
+        Assert.Equal(FamilySpace.Inset + CalendarSizing.HourLabels + (7 * 96), sizing.Natural.Width);
+        Assert.Equal(100, CalendarSizing.WeekHoursOver);
+        Assert.Equal(100 + (CalendarSizing.WeekNaturalHours * 30), sizing.Natural.Height);
+
+        // [S-17794] Its least column is where a chip reads (at 48 a chip read "Spri…"): 620 in whole cells.
+        Assert.Equal(620, sizing.Min.Width);
+        Assert.True(sizing.Min.Width >= FamilySpace.Inset + CalendarSizing.HourLabels + (7 * CalendarSizing.ChipReadsColumn));
         Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Natural.Width < sizing.Max.Width);
+    }
+
+    [Fact]
+    public void S17794_a_chip_line_reads_from_eight_letters_of_its_title_in_its_column()
+    {
+        // The widest chip's chrome (4 + 4 either end, a dot and its 4) and eight Caption letters: about 80.
+        Assert.Equal(24, CalendarSizing.ChipChrome);
+        Assert.Equal(CalendarSizing.ChipChrome + FamilyType.EstimateWidth(FamilyType.Caption, 8), CalendarSizing.ChipReadsColumn);
+        Assert.InRange(CalendarSizing.ChipReadsColumn, 72, 88);
+        Assert.Equal(CalendarSizing.ChipReadsColumn, CalendarSizing.MonthTitleColumn);
+        Assert.Equal(CalendarSizing.ChipReadsColumn, CalendarSizing.WeekLeastColumn);
+    }
+
+    [Fact]
+    public void S17793_the_weeks_hours_run_to_the_foot_the_last_cut()
+    {
+        // 520 tall: the hours from 100 to the foot, 420, are fourteen whole rows; 530 cuts a fifteenth by its foot.
+        var grid = ItemGrid.Default();
+        Assert.Equal(14, CalendarSizing.DayHours(520 - CalendarSizing.WeekHoursOver, grid).Shown);
+        Assert.Equal(15, CalendarSizing.DayHours(530 - CalendarSizing.WeekHoursOver, grid).Shown);
     }
 
     [Fact]

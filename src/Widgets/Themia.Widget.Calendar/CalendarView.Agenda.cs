@@ -89,6 +89,11 @@ internal sealed partial class CalendarView
         var area = new Themia.Core.Widgets.WidgetArea(width, height);
         // [S-11540] The config's rows and lines at every size: the height was made for them.
         var plan = KitPlanner.Plan(area, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = Themia.Widget.Calendar.CalendarSizing.AgendaShown(agenda) });
+
+        // [S-17796] (WR-20) The status's glyph has its room in the first day's heading row, on the card's top edge: centred
+        // down that row at its end (the heading's words end before it, the kit's status room), never past the row's foot
+        // (it stood 4 under the view's top, 16..32 on the card: cut by a 30 card's foot, across into the second row).
+        _status.StandAt(((plan.HeadingHeight - KitStatus.Side) / 2) - FamilySpace.ContentTop);
         _rowsTop.Height = 0;
         _agenda.Visibility = Visibility.Visible;
         _agenda.Page = _agendaPage;
