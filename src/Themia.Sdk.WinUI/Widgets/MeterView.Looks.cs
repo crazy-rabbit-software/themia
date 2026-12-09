@@ -465,14 +465,14 @@ public sealed partial class MeterView
         public void Show(MeterReading reading, ColourRole role) => Stand();
 
         /// <summary>
-        /// [S-14324] The reading's first ink, as drawn, on the content's top; [S-17843] its row the head's whole cells
-        /// (<see cref="MeterSizing.RowsHead"/>), so the rows stand on whole cells at their one height (WR-6, WR-11).
+        /// [S-14324] [S-17843] The reading's line on the head's whole cells (<see cref="MeterSizing.RowsHead"/>): its box ends
+        /// where the first row starts (WR-1, WR-2: nothing between them), so the rows stand on whole cells at their one height
+        /// (WR-6, WR-11) and the reading's first ink on the content's top within its figures' own leading.
         /// </summary>
         private void Stand()
         {
-            var over = view._reading.Ink.Over;
             var head = MeterSizing.RowsHead - FamilySpace.ContentTop;
-            var margin = Family.SideInset with { Top = -over, Bottom = head - (view._reading.Step.LineHeight - over) };
+            var margin = Family.SideInset with { Top = head - view._reading.Step.LineHeight };
             if (view._reading.Margin != margin)
             {
                 view._reading.Margin = margin;
