@@ -434,6 +434,13 @@ public sealed partial class ItemView : Grid
             _bar.Opacity = 0;
         }
 
+        if (_style == ItemStyle.RowList && !_atValue && RowDefinitions.Count == 3)
+        {
+            // [S-17742] A column whose list draws no bar under the row has no standing room to keep for one: its subtitle and
+            // note follow its end, and the room the cell leaves is at its foot (WR-5), never between its parts.
+            RowDefinitions[1].Height = _bar.Visibility == Visibility.Visible ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        }
+
         // [S-17742] A card's or a column's end slot: as tall as the tallest end its list draws, its end at the slot's top.
         var drawsEnd = _line.Children.Any(c => c.Visibility == Visibility.Visible);
         var valueBar = _atValue && _bar.Visibility == Visibility.Visible;
