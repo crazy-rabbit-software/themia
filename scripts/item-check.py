@@ -58,7 +58,9 @@ def near(a, b):
 
 def axis_of(items):
     if len(items) == 1:
-        return 'column'
+        # [S-16438] One cell of fixed size (the item base's Grid or Row list with one item) is a short line of cells, the
+        # room at its right the list's (owner, 2026-11-23: "Fixed, gap at right"; [S-14810]: fewer items leave room).
+        return 'row' if items[0].get('cell') else 'column'
     xs = {round(i['x']) for i in items}
     ys = {round(i['y']) for i in items}
     if len(xs) == 1 and all(near(i['w'], items[0]['w']) for i in items):

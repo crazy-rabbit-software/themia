@@ -90,7 +90,19 @@ internal static class ItemDump
                 // [S-14813] A family row's optimal height: its lines' natural in whole cells of the card's grid.
                 if ((item as RowBlock ?? (item as Border)?.Child as RowBlock) is { } row)
                 {
-                    w.WriteNumber("o", Math.Round(ItemSize.Optimal(Themia.Sdk.Kit.FamilyShape.RowHeight(row.Lines), new ItemGrid(card.CellPitch)), 2));
+                    // [S-17332] A row whose face is the item base's item is that item's row in its density (60, 40, 30), not
+                    // the family row's lines.
+                    var natural = KitItemFace.FaceOf(row) is { } face && Themia.Sdk.Items.ItemDensities.IsRow(face.Arrangement)
+                        ? Themia.Sdk.Items.ItemLayout.RowNatural(Themia.Sdk.Items.ItemDensities.Of(face.Arrangement))
+                        : Themia.Sdk.Kit.FamilyShape.RowHeight(row.Lines);
+                    w.WriteNumber("o", Math.Round(ItemSize.Optimal(natural, new ItemGrid(card.CellPitch)), 2));
+                }
+
+                // [S-16438] An item drawn as a cell of fixed size (the item base's Grid and Row list): the checks read a line
+                // of one such cell as a short list, the room at its right the list's (owner, 2026-11-23: "Fixed, gap at right").
+                if (item is Themia.Sdk.WinUI.Items.ItemView { Arrangement: Themia.Sdk.Items.ItemStyle.Grid or Themia.Sdk.Items.ItemStyle.RowList })
+                {
+                    w.WriteBoolean("cell", true);
                 }
 
                 if (cut)
