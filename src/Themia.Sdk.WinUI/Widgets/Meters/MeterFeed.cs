@@ -223,8 +223,8 @@ public sealed class MeterFeed : IMeterFeed
 
     /// <summary>
     /// [S-6302] [S-17860] A reading on the gauge base: its share on the arc in <paramref name="role"/> ([S-1941]: the middle
-    /// for a thing not here), its figure and unit with the kind's glyph in the bowl (the glyph Caution or Critical under
-    /// pressure, the figure disabled without a reading).
+    /// for a thing not here), its figure and unit in the bowl and the kind's name under it (owner, 2026-12-09: "for gauge i
+    /// like name under arc"; no glyph), the figure disabled without a reading.
     /// </summary>
     public GaugeFill Gauge(MeterReading reading, ColourRole role)
     {
@@ -233,18 +233,17 @@ public sealed class MeterFeed : IMeterFeed
             Unavailable.Fraction(reading) ?? 0,
             split.Value,
             split.Unit,
-            Source.Badge(reading),
+            Title: Source.ReadingName,
             Role: role,
-            ValueRole: reading.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled,
-            GlyphRole: role is ColourRole.Caution or ColourRole.Critical ? role : ColourRole.TextSecondary);
+            ValueRole: reading.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled);
     }
 
-    /// <summary>[S-11914] A moment on the gauge base: its value in the bowl, its time beside it; the arc at the last reading's.</summary>
+    /// <summary>[S-11914] A moment on the gauge base: its value in the bowl, its time beside it, the name under it; the arc at the last reading's.</summary>
     public GaugeFill Gauge(string value, string caption)
     {
         var split = ReadoutRules.Split(value);
         var last = Last;
-        return new GaugeFill(Unavailable.Fraction(last) ?? 0, split.Value, split.Unit, Role: Role(last), Aside: caption);
+        return new GaugeFill(Unavailable.Fraction(last) ?? 0, split.Value, split.Unit, Title: Source.ReadingName, Role: Role(last), Aside: caption);
     }
 
     /// <summary>

@@ -7,7 +7,6 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -90,7 +89,7 @@ internal sealed partial class MemoryView : Grid, IWidgetView, IWidgetOpens, IWid
         if (look == MeterLook.Gauge)
         {
             _gauge = new GaugeView();
-            _gauge.Use(new GaugeSpec(MeterSizing.Identified(look, _feed.Source.Reading)));
+            _gauge.Use(MeterSizing.Gauge(_feed.Source.Reading));
             _shown = _gauge;
         }
         else if (MeterSizing.GraphAt(look) is { } at)

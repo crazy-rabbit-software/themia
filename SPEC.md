@@ -6728,9 +6728,10 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
 - **[S-15760]** **A core graph's load keeps its % sign in place** (WR-15): its figures are tabular (`Family.Figures`) and it
   stands at the end of its held box (the width of "100%"), so "9%", "31%" and "100%" put the sign in one place.
 - **[S-6302]** **Gauge**: the Chart block's ring, its upper half (`ChartRing` half: from nine o'clock
-  over the top to three, stroke 2, the track in the Track role, the arc the reading's share in its role,
-  round caps). The reading stands centred on the gauge's foot at 28 in the bowl (its width less 24 a side, its height
-  less 8), the gauge and its reading one face scaled as one in the card ([S-17844]), its unit at the value's size ([S-17841]).
+  over the top to three, the stroke the family's track, 4 (`ChartRing.Stroke`, `GaugeLayout.Stroke`), the track in the
+  Track role, the arc the reading's share in its role, round caps). The reading at 28 and the kind's name under it
+  (Caption) stand centred on the gauge's foot in the bowl, the arc over all of them, its ends coming down to the name's
+  foot; the gauge and its text one face scaled as one in the card ([S-17844]), its unit at the value's size ([S-17841]).
   It is the gauge base ([S-17860]).
 - **[S-6303]** *(Retired with the CPU cores widget, [S-17479]: no meter draws its items as columns; `MeterLook.Columns` is gone.)*
 - **[S-6304]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the bar rows were the disk's bars' and the memory's bar's; `MeterLook.Rows` is gone.)*
@@ -8212,7 +8213,7 @@ Package SYS-P3. Both meters are modules (`src/Widgets/Themia.Widget.Battery`, `.
   not the plug. The no-battery decision is `BatteryRules.Read`'s (bit 7 of a known flag with no
   usable percentage; 255 is "unknown", not "none"); a machine with no battery shows an empty state.
 - **[S-1186]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
-- **[S-1187]** A meter's reading leads with its kind's glyph ([S-12801], `MeterPart.Badge`: the processor's,
+- **[S-1187]** A meter's reading leads with its kind's glyph ([S-12801], `MeterSource.Badge`; the gauge names its kind instead, [S-17860]: the processor's,
   the memory's, the disk's, the GPU's, the ping's) and the battery's with the Segoe Fluent battery glyph filled
   to the nearest tenth, with a bolt while charging, at the reading's step in the secondary role, Caution or
   Critical while the reading is ([S-1123]); the Battery and Ring looks draw the charge themselves and have no
@@ -8412,9 +8413,10 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   No samples yet is the band at its baseline with "No data yet" ([S-6753]). The band is the whole card, its top edge
   too (`MeterView` owns it, [S-5700]; the plot edge to edge, [S-6754]): Simple, its line runs from the card's top to
   its foot; the kind's mark (Ping's problem glyph) keeps the inset over it.
-- **[S-11003]** **The gauge**: its face's natural diameter holds the widest reading at 28 there (24 either side of its
-  bowl, 8 over its foot; never under 136), up to 296; the face is scaled as one in its card ([S-17844]). The rule is the
-  gauge base's (`GaugeLayout.Diameters`, [S-17861]). (The ring retired 2026-12-09, WR-28.)
+- **[S-11003]** **The gauge**: its face's natural diameter holds the widest reading at 28 and the lines under it in its
+  bowl (the value's line's top corners 4 inside the ring's inner edge; never under 136), up to 296; the face is scaled as
+  one in its card ([S-17844]). The rule is the gauge base's (`GaugeLayout.Diameters`, [S-17861]). (The ring retired
+  2026-12-09, WR-28.)
 - **[S-17840]** **Whole cells, the face fitted inside** (WR-6, owner 2026-11-20: "the widgets should not have the size
   increments anymore but should be incrementable in steps of one"): a sizing made whole (`WidgetSizing.Whole`) has its
   least, natural and greatest boxes up to whole desktop grid cells (10) and, for a face that scales as one, its most height
@@ -8438,8 +8440,9 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   be able to make the clock even smaller"): the gauge and its reading (glyph, number, unit) are one face, the
   dial at its natural diameter (`GaugeLayout.Natural`) with the reading at 28 in it, drawn in the one block panel
   (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its least is
-  that face where its smallest text reaches the floor (`GaugeLayout.Least`: its glyph at 12; a Caption line at 9), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 100 × 60, 190 × 110, 380 × 210 (relaxed
-  past it). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S6311_`.
+  that face where its smallest text reaches the floor (`GaugeLayout.Least`: a Caption line at 9; a glyph at 12 where it
+  has no line), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 130 × 80 at its least, 170 × 100 at
+  its natural (relaxed past its greatest). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S6311_`.
 - **[S-17862]** **No shared meter view** (owner, 2026-12-09: "the metric view should be removed as it does not fit into
   our concept. (the features of it should be moved into the individual widgets)"): `MeterView` and `MeterPart` are gone.
   Each meter widget (CPU, memory, GPU, the disks, the networks, ping) has its own view in its project that fills the bases
@@ -8450,15 +8453,23 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-17860]** **The gauge base** (owner, 2026-12-09: "gauge style should be its own base"; "either they are their own
   base or they get removed", WR-29): one item's layout with optional parts, in the SDK (`Themia.Sdk.Bases.Gauge`, its
   view `GaugeView` in `Themia.Sdk.WinUI.Bases.Gauge`): the Chart block's half ring ([S-6302]) with its arc at a share of
-  the sweep (0..1; none: the empty track, WR-10), the value with its unit at its size ([S-17841]) and the kind's glyph
-  before it at 28 in the bowl, a title and a detail line under the arc (Caption), each part optional (`GaugeFill`). A
-  widget maps its reading to that record and lays nothing out: the CPU's, the memory's and the GPU's gauge and the air
-  index's ([S-6170]) are drawn on it; a change to the base changes them all. Tests `GaugeBaseTests.S17860_`.
+  the sweep (0..1; none: the empty track, WR-10), the value with its unit at its size ([S-17841]) at 28 (a glyph before it
+  where the fill has one), a title and a detail line under it (Caption), all of them standing in the arc's bowl, each part
+  optional (`GaugeFill`). A widget maps its reading to that record and lays nothing out: the CPU's, the memory's and the
+  GPU's gauge and the air index's ([S-6170]) are drawn on it; a change to the base changes them all. **The kind's name
+  under the arc** (owner, 2026-12-09, WR-33: "for gauge i like name under arc, but the arc should actually go over the name as well if the space allows it"): the
+  meters' gauge and the air index's carry no glyph and name their kind on the title line ("CPU", "Memory", "GPU", "Air
+  quality"; `MeterSource.ReadingName`, `MeterSizing.Gauge`), the air index its band on the detail line; this is his
+  exception to [S-12801] (no kind's own name; the glyph leads a reading) for the gauge alone, and the arc goes over the
+  name: the ring is as wide as its text takes ([S-17861]), so the name never stands under it. Tests
+  `GaugeBaseTests.S17860_`, `SystemAtomsTests.S17860_`.
 - **[S-17861]** **The gauge base's layout and sizing** (`GaugeLayout`, pure): a widget states its widest value, whether a
-  glyph leads it and which lines stand under the arc (`GaugeSpec`); the face's natural diameter holds that value
-  ([S-11003]), the lines add a Caption line each, the face is scaled as one ([S-17844]) in whole cells ([S-17840]) from
+  glyph leads it and which lines stand under it (`GaugeSpec`); the value and its lines stand on the ring's foot inside its
+  bowl and the face's natural diameter holds them ([S-11003]: a line more makes the ring wider, never the face taller
+  than the ring's box, half the diameter and half the stroke; a line is as wide as the chord at its top, cut with an
+  ellipsis past it, `GaugeLayout.LineWidth`), the face is scaled as one ([S-17844]) in whole cells ([S-17840]) from
   where its smallest text reaches the floor with every part drawn ([S-17842]) up to the 296 dial; its parts
-  (`GaugeLayout.Parts`) are the arc with the value and a Caption line a line. Tests `GaugeBaseTests.S17861_`.
+  (`GaugeLayout.Parts`) are the ring's box with the value and a Caption line a line in it. Tests `GaugeBaseTests.S17861_`.
 - **[S-11004]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no picture is drawn under a reading; `MeterSizing.BatteryIn` and `SignalIn` are gone.)*
 - **[S-11005]** *(Retired with the CPU cores widget, [S-17479]: no atom of items alone; `MeterAtom` and `MeterSizing.Columns`, `Tiles`, `Graphs` are gone.)*
 - **[S-11006]** *(Retired with the GPU engines widget, [S-17471]: no rows of items alone; `MeterSizing.ItemRows` is gone.)*
@@ -9359,7 +9370,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   their condition, the screen time widgets' window line ([S-12803]), the ping facts' host in its note, the email's
   account badge by default (a choice for an inbox of several), an untitled alarm's "Alarm". **What a reading is**
   stays readable in a group without words: **the kind's glyph leads the reading**, one rule for the meters
-  ([S-1187]) and the graphs (the top line: [glyph 16] 8 [the reading, BodyStrong] 8 [a measure the kind offers a
+  ([S-1187]; the gauge excepted by the owner, 2026-12-09, WR-33: "for gauge i like name under arc, but the arc should actually go over the name as well if the space allows it": its kind's name under the value, no glyph, [S-17860]) and the graphs (the top line: [glyph 16] 8 [the reading, BodyStrong] 8 [a measure the kind offers a
   choice of, Body secondary: the air graph's "PM2.5 µg/m³"]). Data a single widget needs stays: a world clock's
   city, a stock's symbol, a countdown's or an alarm's own name, the names in a list of several (adapters, drives,
   apps), the calendar's period with its arrows, the folder's tool line (where its tools act), the volume's output

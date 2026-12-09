@@ -292,6 +292,7 @@ public sealed class FamilyBlockRulesTests
         Assert.Equal(180, ChartRules.GaugeSweep(2));
         Assert.Equal(0, ChartRules.GaugeSweep(double.NaN));
         Assert.Equal(51, ChartRules.GaugeHeight(100));
+        Assert.Equal(52, ChartRules.GaugeHeight(100, FamilyShape.Track));
     }
 
     [Fact]

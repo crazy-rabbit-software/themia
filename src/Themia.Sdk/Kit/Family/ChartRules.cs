@@ -69,8 +69,11 @@ public static class ChartRules
     /// </summary>
     public static double GaugeSweep(double fraction) => double.IsFinite(fraction) ? Math.Clamp(fraction, 0, 1) * 180 : 0;
 
-    /// <summary>A gauge <paramref name="diameter"/> wide stands this tall: half of it and half a stroke, its round caps inside.</summary>
-    public static double GaugeHeight(double diameter) => Math.Max(0, diameter / 2) + (FamilyShape.Stroke / 2);
+    /// <summary>
+    /// A gauge <paramref name="diameter"/> wide stands this tall: half of it and half its <paramref name="stroke"/>, its round
+    /// caps inside.
+    /// </summary>
+    public static double GaugeHeight(double diameter, double stroke = FamilyShape.Stroke) => Math.Max(0, diameter / 2) + (stroke / 2);
 
     /// <summary>
     /// A bar's fill on a track <paramref name="width"/> wide, from <paramref name="from"/> to
