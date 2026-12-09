@@ -92,6 +92,10 @@ internal sealed partial class CalendarView
 
             var header = WeekHeader(day, day == today, labels == WeekdayLabel.None ? WeekdayLabel.Narrow : labels);
 
+            // [S-17793] The head's 4 stands over its words, so on a day of no band its number ends on the first hour's top
+            // (WR-1: nothing between it and the rows).
+            header.Padding = new Thickness(0, FamilySpace.S1, 0, 0);
+
             // [S-3620] The selected day's head is underlined; a click on a head selects its day.
             if (_selected == day)
             {
@@ -110,7 +114,9 @@ internal sealed partial class CalendarView
         foreach (var bar in bars.Where(b => b.Lane < bandLines))
         {
             var chip = MonthChip(bar, showColors, times: false, zone);
-            chip.VerticalAlignment = VerticalAlignment.Top;
+
+            // [S-17793] The bar on its line's foot, the line's 4 over it: the hours start right under it (WR-1).
+            chip.VerticalAlignment = VerticalAlignment.Bottom;
             SetRow(chip, 1 + bar.Lane);
             SetColumn(chip, first + bar.First);
             SetColumnSpan(chip, bar.Last - bar.First + 1);

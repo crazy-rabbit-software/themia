@@ -110,7 +110,7 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
 - **[S-15789]** **The day's band is an hour's size; a list's least is one item** (WR-6, WR-14): the day's all-day band row is
   an hour row's one size (30 on the default grid, its line centred in it, `DayBandRow`), so the hours under it stand on
   the grid (before: 44, every hour at 44 + 30k); the day's least is its band and one hour (the hours every one the card
-  reaches, at least one), the year's one month's cell (80 × 80; 110 wide for its line, [S-17795]).
+  reaches, at least one), the year's one month's cell (80 × 80; two cells across for its line, [S-17795]).
 - **[S-15791]** **The event pointed at elsewhere is the one lit** (WR-13): every part of the calendar dims while an event it
   draws is pointed at in another widget, the parts drawn before that event's too (they had been drawn whole while it was
   not yet drawn: the 22nd's Standup, days 1..21), a birthday's chip with them (`LinkOther`); a dots month's dots are their
@@ -352,7 +352,9 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   gap check read them as a list's rows, not a centred reading) at an hour's one size from the card's left edge to its
   right, its label in the hour labels' column on the row's inset (`WeekGutter`: the inset and 44), its rule across the days,
   touching from under the band, every one the room reaches and the last cut by the card's foot (`DayHours`); the day columns
-  and their events share the rest of the width to the right edge, the band's bars reaching it. No inset under the hours
+  and their events share the rest of the width to the right edge, the band's bars reaching it. The heads' 4 stands over
+  their words and a bar stands on its line's foot, so the first hour starts right under the last ink over it (WR-1). No
+  inset under the hours
   (`WeekHoursOver`: 100, a grid line). Tests `CalendarSizingTests.S11546_S17685_S17793_`, `S17793_`.
 - **[S-17794]** **A chip line only where it reads** (WR-9: "A day cell keeps its small marks until it clearly holds a readable
   chip line"): readable is one rule, `CalendarSizing.ChipReadsColumn`: the widest chip's chrome (`ChipChrome`, 24: its 4 from
@@ -361,9 +363,10 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   keep their chips at every size (WR-18, [S-17681]: no size turns them into marks), so their least column is that width:
   the month with titles 560 wide at least (was 392, where chips read "Bru…", "Sta…"), the week 620 (was 410, "Spri…",
   "Desi…"). Tests `CalendarSizingTests.S17794_`, `S11547_S17794_`.
-- **[S-17795]** **The year's line reads at its least; its days light** (WR-14, WR-13): the year's least width is where its
-  period's line holds the year's four figures and both arrows (`YearLineWidth`, 110: at one month's cell, 80, it read
-  "2…" between the arrows); the room past its one month's cell is the wrapped grid's gap at the right. What acts on a click
+- **[S-17795]** **The year's line reads at its least; its days light** (WR-14, WR-13): the year's least width is as many
+  whole month cells as its period's line needs to hold the year's four figures and both arrows (`YearLineWidth`, 110: at
+  one month's cell, 80, it read "2…" between the arrows): two squares' months, 160, or one numbers' month, 130, so the
+  months reach the card's right edge at the least too. What acts on a click
   in the year is a day (it selects it, [S-3620]): a plain day lights under the pointer, a number with the row's hover
   fill, a square with the item layer's chip hover ([S-11923]); today and a day in its event's colour keep their face; a
   month's cell, its
