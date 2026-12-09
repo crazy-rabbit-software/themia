@@ -15750,20 +15750,23 @@ item/normal item"". The item base's machinery above draws them; what each base i
 - **[S-18641]** **The row item** (the normal item, the device item): in the inset its 36 lead, 8, the title (Body) over the
   subtitle (Caption), 12, the value block ending one inset from the right edge (WR-21, [S-17730]); a bar under the value in
   the block, or under the row across it. 60 tall on the default grid ([S-16633]); its card 220..520 wide, a new one 300.
-- **[S-18642]** **The thin row item**: the row item tighter, the Dense row of the lists ([S-17470]): a 24 lead, the title over
-  the subtitle, the value block in the Caption's size (its bar 24 wide under it), all centred down the row; 40 tall. One
-  design, alone and in a list. The one-line Compact row (30, the Column list's, [S-17331]) stays a list density, not a base.
+- **[S-18642]** **The thin row item** (WR-32, owner, 2026-12-09: "the thin row should not show the text in two rows"): the row
+  item on one line, the Compact row of the lists ([S-17331]): a 16 lead, the title (Body), the subtitle after it on the same
+  line in Body secondary, the first thing cut (with its ellipsis, dropped where its room would not show a word's start), the
+  value block at the end in Body's size (its bar 28 wide under it); 30 tall, 40 with a bar under the row. One design, alone
+  and in the Column list: one path. The two-line Dense row (40, [S-17470]) stays a list density of the kit lists and of the
+  item lists' Dense list, no base.
 - **[S-18643]** **The column item**: the same parts stacked in a column, each centred across it (the title, the 32 lead, the
   end's slot, a bar under the row standing up in the room left, the subtitle, the note, [S-17742]): 140 × 170, every kind
   alike ([S-17741]).
-- **[S-18644]** **A list is one base several times** (WR-26): the List repeats the row item down, the Dense list the thin row
-  item down, the Row list the column item across, the Grid the tile in whole cells (`ItemBases.Style`, `ItemBases.Of`); the Column list's Compact row is a
+- **[S-18644]** **A list is one base several times** (WR-26): the List repeats the row item down, the Column list the thin row
+  item down, the Row list the column item across, the Grid the tile in whole cells (`ItemBases.Style`, `ItemBases.Of`); the Dense list's two-line row is a
   density and the Table the special case (each part a column across every row). An item of a list and the same item alone
   are one size and one look (WR-19).
 - **[S-18645]** **A single item picks its base.** Every single-item kind (Bluetooth device, Battery, Recycle Bin, Contact,
   Meeting, Weather summary, the stock and the exchange rate) holds one shared setting, **Item** (`IItemBase`, `itemBase`,
   `ItemMenuLines.Base`, the same line on every kind): Row (the default), Thin row, Column, Tile. Its face is `ItemFace` in that
-  base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card one item tall,
+  base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card one item tall (60, 30),
   220..520 wide; the column item's card its one column, 140 × 170, the tile's its one tile, 110 × 100, neither wider nor
   taller); the stock's items (a price,
   its holding, the extended print) stand down in a row base and side by side in the column. A look that draws a face of its

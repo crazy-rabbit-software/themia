@@ -30,9 +30,11 @@ public sealed class ItemBasesTests
             Assert.Equal(itemBase, ItemBases.Of(ItemBases.Style(itemBase)));
         }
 
-        // The one-line Compact row is a list density and the table the special case: no base. The grid repeats the tile.
+        // [S-18642] The thin row item is the one-line Compact row; the two-line Dense row is a list density and the table the
+        // special case: no base. The grid repeats the tile.
         Assert.Equal(ItemBase.Tile, ItemBases.Of(ItemStyle.Grid));
-        Assert.Null(ItemBases.Of(ItemStyle.ColumnList));
+        Assert.Equal(ItemBase.Thin, ItemBases.Of(ItemStyle.ColumnList));
+        Assert.Null(ItemBases.Of(ItemStyle.DenseList));
         Assert.Null(ItemBases.Of(ItemStyle.Table));
         Assert.Equal(ItemBase.Row, ItemBases.All[0]);
     }
@@ -41,7 +43,7 @@ public sealed class ItemBasesTests
     public void S18641_S18642_S18643_each_base_has_its_one_size_whatever_the_parts()
     {
         Assert.All(Kinds, shape => Assert.Equal(60, ItemBases.Size(ItemBase.Row, shape, Grid).Height));
-        Assert.All(Kinds, shape => Assert.Equal(40, ItemBases.Size(ItemBase.Thin, shape, Grid).Height));
+        Assert.All(Kinds, shape => Assert.Equal(30, ItemBases.Size(ItemBase.Thin, shape, Grid).Height));
         Assert.All(Kinds, shape => Assert.Equal((140.0, 170.0), ItemBases.Size(ItemBase.Column, shape, Grid)));
         Assert.All(Kinds, shape => Assert.Equal((110.0, 100.0), ItemBases.Size(ItemBase.Tile, shape, Grid)));
 
@@ -112,7 +114,7 @@ public sealed class ItemBasesTests
         Assert.Equal(ItemLayout.Face(shape, 100, 40), row);
 
         var thin = ItemBases.Face(ItemBase.Thin, shape, 100, 40);
-        Assert.Equal((40.0, 40.0, 40.0), (thin.Min.Height, thin.Natural.Height, thin.Max.Height));
+        Assert.Equal((30.0, 30.0, 30.0), (thin.Min.Height, thin.Natural.Height, thin.Max.Height));
         Assert.Equal(row.Natural.Width, thin.Natural.Width);
         Assert.True(thin.KeepsHeight);
 
