@@ -18,8 +18,8 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-11100] The weather's reading where the user says they are, from open-meteo. Standard: one item of the item base
-/// (<see cref="ItemFace"/>, as the battery's; <see cref="WeatherNowItems"/>): the sky's glyph, the condition, how it feels and
-/// today's high and low, the temperature at its end. Large icon: the temperature as the Readout on 28, the condition the line
+/// (<see cref="ItemFace"/>, as the battery's; <see cref="WeatherNowItems"/>): the sky's glyph, the kind's name over the
+/// condition, how it feels and today's high and low, the temperature at its end. Large icon: the temperature as the Readout on 28, the condition the line
 /// under it, the sky's glyph beside it at 48; Minimal: the temperature alone; the sizes are <see cref="WeatherNowStyles"/>'.
 /// The readings are the weather facts card's, the days the forecast's: never drawn here, at any size.
 /// <para>
@@ -224,7 +224,7 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
         if (_feed.Held is not { Value: { } reading } held)
         {
             _status.Clear();
-            var nothing = WeatherNowItems.Nothing(OnlineParts.Caption(_feed.Status));
+            var nothing = WeatherNowItems.Nothing(Strings.Current, OnlineParts.Caption(_feed.Status), unit);
             ToolTipService.SetToolTip(this, nothing.Tooltip);
             _item.Show(nothing, new ItemDraw([], WeatherNowStyles.Shape));
             return;

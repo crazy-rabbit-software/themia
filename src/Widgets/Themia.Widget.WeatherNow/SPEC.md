@@ -23,10 +23,12 @@ sample|stale|failed`, the SDK's `SampleWeather` at `SamplePlace`), `Localization
   became a widget a fact, [S-13900]); its id stays `weatherNow`. Test `WeatherNowTests.S13904_`.
 - **[S-723]** **Standard is one item of the item base** ([S-16957], `ItemFace`, `WeatherNowItems`; owner, 2026-12-08, of the
   single readings: "Same anatomy as the device widgets: icon, name + detail line, big value right ... Fixed sizes, no giant
-  icons"): the sky's glyph, the condition as its name ("Overcast"), how it feels and today's high and low as its line
-  ("Feels 8° · 13° / 6°", a part the reply has none of left out), the temperature with its unit as the reading at its end.
-  No bar: a temperature is no share. The place is never named ([S-12801]). No reading: the item stays, the weather glyph,
-  "--°" at its end and why as its line ([S-12813]); a reading kept through a failed refresh: the status's problem glyph
+  icons"; a single reading's title is "the kind's own name ... over one detail line"): the sky's glyph, the kind's own name as
+  its title ("Weather summary", `WeatherNowItems.Title`), the condition leading its line with how it feels and today's high
+  and low ("Overcast · Feels 8° · 13° / 6°", a part the reply has none of left out), the temperature with its unit as the
+  reading at its end. No bar: a temperature is no share. The place is never named ([S-12801]). No reading (WR-10, WR-11):
+  the same two-line item, the weather glyph, the kind's name over why as its line and "--" at its end with the unit a
+  reading has ("°C", [S-12813]); never the glyph and a status line alone; a reading kept through a failed refresh: the status's problem glyph
   over the top end, the item's parts ending before it. (Before 2026-12-08: the sky leading the temperature on 28, the
   condition under it, scaled as one; that was retired with the ladder, [S-11100].)
 - **[S-11100]** **What it shows** is the reading and nothing else, the same at every size in its range: in Standard the
