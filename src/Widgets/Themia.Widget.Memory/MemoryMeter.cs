@@ -23,6 +23,9 @@ internal sealed class MemoryMeter : MeterSource
     public override MeterPressure PressureOf(MeterReading reading)
         => MeterPressures.For(PressureScale.Usage, reading.Available ? reading.Fraction : null);
 
+    /// <summary>[S-18662] Memory in use on its gauge: neutral to 70 %, Caution to 90 %, Critical to the end, as its pressure.</summary>
+    public override IReadOnlyList<Themia.Sdk.Bases.Gauge.GaugeSegment> Sections => MeterPressures.Sections(PressureScale.Usage);
+
     public override MeterLook Look(WidgetConfig config) => Look((config as MemoryConfig)?.Style ?? MemoryStyle.Number);
 
     /// <summary>[S-6315] The drawing a style is.</summary>

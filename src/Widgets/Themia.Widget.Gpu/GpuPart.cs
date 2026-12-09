@@ -23,16 +23,12 @@ internal abstract partial class GpuPart : MeterSource
     /// <summary>[S-2014] A click on the card opens Task Manager.</summary>
     public override CardOpen? Opens(WidgetConfig config) => CardOpen.TaskManager;
 
-    /// <summary>[S-432] The load's pressure: high from 70 %, critical from 90 %.</summary>
+    /// <summary>[S-432] The load's pressure: a load's, Caution from 70 %, Critical from 90 % (the processor's one rule, [S-18662]).</summary>
     public override MeterPressure PressureOf(MeterReading reading)
-        => reading is { Available: true, Value: { } percent } ? Pressure(percent) : MeterPressure.Normal;
+        => MeterPressures.For(PressureScale.Usage, reading.Available ? reading.Fraction : null);
 
-    private static MeterPressure Pressure(double percent) => GpuRules.LoadPressure(percent) switch
-    {
-        GpuPressure.Critical => MeterPressure.Critical,
-        GpuPressure.High => MeterPressure.Elevated,
-        _ => MeterPressure.Normal,
-    };
+    /// <summary>[S-18662] The load's gauge: neutral to 70 %, Caution to 90 %, Critical to the end, as its pressure.</summary>
+    public override IReadOnlyList<Themia.Sdk.Bases.Gauge.GaugeSegment> Sections => MeterPressures.Sections(PressureScale.Usage);
 
     public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
         => _index = Math.Max(0, (config as IGpuAdapter)?.Adapter ?? 0);

@@ -5,16 +5,23 @@ namespace Themia.Sdk.Bases.Gauge;
 /// <summary>
 /// [S-17860] What fills the gauge base (owner, 2026-12-09: "gauge style should be its own base"): the arc's share of its
 /// sweep, the value with its unit and at most one line under it (the kind's name; owner, 2026-12-09, WR-36: "there should
-/// not be a second text line like the air quality uses for the "Fair" word"), the colour roles. Each part is optional
-/// (WR-29: "individual components can be used or left out but ... it still looks very similar"): a widget maps its reading
-/// to this and builds no layout of its own.
+/// not be a second text line like the air quality uses for the "Fair" word"), the colour roles and the arc's optional
+/// segments ([S-18660]). Each part is optional (WR-29: "individual components can be used or left out but ... it still
+/// looks very similar"): a widget maps its reading to this and builds no layout of its own.
 /// </summary>
 /// <param name="Share">The arc's share of the sweep, 0..1; null: the empty track (no reading, WR-10).</param>
 /// <param name="Value">The figure in the ring ("31", "--").</param>
 /// <param name="Unit">Its unit with its space ("%", " EAQI"), drawn at the value's size ([S-17841]); empty for none.</param>
 /// <param name="Glyph">The kind's glyph before the value; null for none.</param>
 /// <param name="Title">The line under the value (the kind's name, [S-17860]); null for none.</param>
-/// <param name="Role">The arc's role (the accent, Caution, Critical, a band's).</param>
+/// <param name="Segments">
+/// [S-18660] The track's segments, in order, none overlapping, inside 0..1 (<see cref="GaugeSegments.Checked"/>); null or
+/// empty: the plain track.
+/// </param>
+/// <param name="Role">
+/// [S-18661] The value arc's role where the widget states one (a thing not here: the disabled role; a kind's own pressure
+/// without segments); null: the colour of the segment the share is in, the accent on a neutral one or without segments.
+/// </param>
 /// <param name="ValueRole">The value's role (the primary, the disabled one without a reading, a band's tone).</param>
 /// <param name="GlyphRole">The glyph's role (the secondary, Caution or Critical under pressure).</param>
 /// <param name="Aside">[S-11914] A word beside the value (a moment's time while the value stands at it); null for none.</param>
@@ -24,13 +31,20 @@ public sealed record GaugeFill(
     string Unit = "",
     string? Glyph = null,
     string? Title = null,
-    ColourRole Role = ColourRole.Accent,
+    IReadOnlyList<GaugeSegment>? Segments = null,
+    ColourRole? Role = null,
     ColourRole ValueRole = ColourRole.TextPrimary,
     ColourRole GlyphRole = ColourRole.TextSecondary,
     string? Aside = null)
 {
+    /// <summary>[S-18660] The segments as given, checked: a list out of order or overlapping is the widget's bug and throws.</summary>
+    public IReadOnlyList<GaugeSegment> Segments { get; init; } = GaugeSegments.Checked(Segments);
+
     /// <summary>The arc's share as drawn: 0..1, none (NaN, null) the empty track.</summary>
     public double Sweep => Share is { } share && double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0;
+
+    /// <summary>[S-18661] The value arc's role as drawn (<see cref="GaugeSegments.ArcRole"/>).</summary>
+    public ColourRole ArcRole => GaugeSegments.ArcRole(Segments, Sweep, Role);
 }
 
 /// <summary>

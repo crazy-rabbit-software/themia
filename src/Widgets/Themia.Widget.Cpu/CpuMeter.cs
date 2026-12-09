@@ -24,6 +24,9 @@ internal sealed class CpuMeter : MeterSource
     public override MeterPressure PressureOf(MeterReading reading)
         => MeterPressures.For(PressureScale.Usage, reading.Available ? reading.Fraction : null);
 
+    /// <summary>[S-18662] The load's gauge: neutral to 70 %, Caution to 90 %, Critical to the end, as its pressure.</summary>
+    public override IReadOnlyList<Themia.Sdk.Bases.Gauge.GaugeSegment> Sections => MeterPressures.Sections(PressureScale.Usage);
+
     public override MeterLook Look(WidgetConfig config) => Look((config as CpuConfig)?.Style ?? CpuStyle.Number);
 
     /// <summary>[S-6311] The drawing a style is.</summary>

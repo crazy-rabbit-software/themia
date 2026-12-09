@@ -1,10 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Core.Model;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
+using Windows.Foundation;
 
 namespace Themia.Sdk.WinUI.Bases.Gauge;
 
@@ -14,7 +16,8 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// [S-6302]) round its text, the value at 28 (a glyph before it if the fill has one, the unit at its size, [S-17841]) and
 /// at most one line under it, one block centred on the ring's centre (<see cref="GaugeLayout.TextTop"/>), one face drawn at
 /// its natural (<see cref="GaugeLayout.Face"/>) in the one block panel (<see cref="ReadingFit"/>) and scaled as one until
-/// one axis stops it, centred on the other ([S-17844]). A widget hands it its <see cref="GaugeSpec"/> once
+/// one axis stops it, centred on the other ([S-17844]); its track in the fill's segments where it has any, the value arc in
+/// the colour of the segment the value is in ([S-18660], [S-18661]). A widget hands it its <see cref="GaugeSpec"/> once
 /// (<see cref="Use"/>) and a <see cref="GaugeFill"/> a reading (<see cref="Show"/>); it lays nothing out of its own.
 /// </summary>
 public sealed partial class GaugeView : Grid
@@ -74,13 +77,25 @@ public sealed partial class GaugeView : Grid
     public void Show(GaugeFill fill)
     {
         ArgumentNullException.ThrowIfNull(fill);
-        _arc.Role(fill.Role);
-        _arc.Show(fill.Sweep);
+        _arc.Role(fill.ArcRole);
+        _arc.Show(fill.Sweep, fill.Segments);
         _value.Show(fill.Value, fill.Unit, delta: fill.Aside, lead: fill.Glyph, valueRole: fill.ValueRole, leadRole: fill.GlyphRole);
         if (_title.Text != (fill.Title ?? string.Empty))
         {
             _title.Text = fill.Title ?? string.Empty;
         }
+    }
+
+    /// <summary>
+    /// [S-18661] After the block is laid at its scale: the arc learns how many device pixels a DIP of the face is drawn at
+    /// (the block's scale times the display's), so the gaps between its segments are whole pixels.
+    /// </summary>
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var size = base.ArrangeOverride(finalSize);
+        var scale = _fit.RenderTransform is ScaleTransform fit ? fit.ScaleX : 1;
+        _arc.Pixels = scale * (XamlRoot?.RasterizationScale ?? 1);
+        return size;
     }
 
     private static TextBlock Line(ColourRole role)

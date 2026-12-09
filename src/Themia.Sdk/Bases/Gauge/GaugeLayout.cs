@@ -35,6 +35,15 @@ public static class GaugeLayout
     /// <summary>How far the arc sweeps: 240 degrees, open 120 at its foot.</summary>
     public const double Sweep = 240;
 
+    /// <summary>[S-18661] The gap between two segments of the track at scale 1, rounded to whole device pixels where drawn: the family's stroke, 2.</summary>
+    public const double Gap = FamilyShape.Stroke;
+
+    /// <summary>
+    /// [S-18661] How strong a coloured segment's colour stands on the track (an opacity on its role's brush): the scale reads
+    /// without shouting, the value arc in the full colour is the loud part.
+    /// </summary>
+    public const double SegmentTone = 0.4;
+
     /// <summary>The value's line: the family's 28.</summary>
     public static double Line => FamilyType.Big28.LineHeight;
 

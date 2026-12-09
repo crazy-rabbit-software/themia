@@ -230,11 +230,12 @@ public sealed class MeterFeed : IMeterFeed
     {
         var split = ReadoutRules.Split(reading.Primary);
         return new GaugeFill(
-            Unavailable.Fraction(reading) ?? 0,
+            Share(reading),
             split.Value,
             split.Unit,
             Title: Source.ReadingName,
-            Role: role,
+            Segments: Source.Sections,
+            Role: ArcRole(reading, role),
             ValueRole: reading.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled);
     }
 
@@ -243,8 +244,19 @@ public sealed class MeterFeed : IMeterFeed
     {
         var split = ReadoutRules.Split(value);
         var last = Last;
-        return new GaugeFill(Unavailable.Fraction(last) ?? 0, split.Value, split.Unit, Title: Source.ReadingName, Role: Role(last), Aside: caption);
+        return new GaugeFill(Share(last), split.Value, split.Unit, Title: Source.ReadingName, Segments: Source.Sections, Role: ArcRole(last, Role(last)), Aside: caption);
     }
+
+    /// <summary>[S-1123] [S-18662] The gauge's share: as the reading reads (whole percent), so its segment is the one its pressure says ([S-1941]: the middle for a thing not here).</summary>
+    private static double Share(MeterReading reading)
+        => reading.Available ? MeterPressures.AsRead(Unavailable.Fraction(reading) ?? 0) : Unavailable.Fraction(reading) ?? 0;
+
+    /// <summary>
+    /// [S-18661] [S-18662] The arc's role the gauge is told: none where the kind has segments and a reading (the segment's
+    /// colour, which is its pressure's), else <paramref name="role"/> (a thing not here, a kind's own pressure without segments).
+    /// </summary>
+    private ColourRole? ArcRole(MeterReading reading, ColourRole role)
+        => Source.Sections.Count > 0 && !reading.Absent ? null : role;
 
     /// <summary>
     /// [S-17190] [S-11912] The items at a moment: the first (the network's download) with its value then and its time in the
@@ -271,23 +283,34 @@ public sealed class MeterFeed : IMeterFeed
 
 #if DEBUG
     /// <summary>[S-1917] Debug renders: the kind's preview states.</summary>
-    public IReadOnlyList<string> PreviewStates => ["sample", .. Source.AbsentReading is null ? [] : new[] { "unavailable" }];
+    public IReadOnlyList<string> PreviewStates => ["sample", .. Source.AbsentReading is null ? [] : new[] { "unavailable" }, .. Source.Sections.Count == 0 ? [] : new[] { "critical" }];
 
     /// <summary>
     /// [S-15744] "sample": the sample machine's reading, which the render hands the card's host; [S-1940] "unavailable": the
-    /// kind's reading for a thing not on this machine, the live series and the source's own watch let go first.
+    /// kind's reading for a thing not on this machine; [S-18662] "critical": a share kind at 97 %, in its critical segment;
+    /// the live series and the source's own watch let go first.
     /// </summary>
     public void ShowPreviewState(string state)
     {
-        if (state == "unavailable" && Source.AbsentReading is { } absent)
+        MeterReading? held = state switch
+        {
+            "unavailable" => Source.AbsentReading,
+            "critical" when Source.Sections.Count > 0 => new MeterReading(Critical, Formatting.Percent(Critical), true),
+            _ => null,
+        };
+
+        if (held is { } reading)
         {
             _watch?.Dispose();
             _watch = null;
             Source.Unwatch();
             _standIn = false;
-            Present(absent);
+            Present(reading);
         }
     }
+
+    /// <summary>The "critical" state's share: near the top of the scale.</summary>
+    private const double Critical = 0.97;
 #endif
 
     private TimeSpan Period => TimeSpan.FromSeconds(Math.Max(1, (_series ?? Source.Series(_config)).Key.PeriodSeconds));

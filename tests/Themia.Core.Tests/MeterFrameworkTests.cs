@@ -1,5 +1,7 @@
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -120,6 +122,26 @@ public sealed class MeterFrameworkTests
         Assert.Equal(MeterPressure.Normal, MeterPressures.For(PressureScale.Usage, null));
         Assert.Equal(MeterPressure.Normal, MeterPressures.For(PressureScale.Charge, double.NaN));
         Assert.Equal(MeterPressure.Normal, MeterPressures.For(PressureScale.None, 1));
+    }
+
+    [Fact]
+    public void S18662_a_loads_gauge_segments_are_its_pressure_one_rule()
+    {
+        // WR-37 (owner, 2026-12-09): "or for cpu you should have a critical section like the last 5% or so. same for other
+        // metrics": the item style's colour and the gauge's segment agree at every reading as it reads (whole percent).
+        var sections = MeterPressures.Sections(PressureScale.Usage);
+        Assert.Equal(
+            [new GaugeSegment(0, 0.7), new GaugeSegment(0.7, 0.9, ColourRole.Caution), new GaugeSegment(0.9, 1, ColourRole.Critical)],
+            sections);
+        for (var raw = 0.0; raw <= 1.0; raw += 0.0025)
+        {
+            var read = MeterPressures.AsRead(raw);
+            Assert.Equal(MeterPlan.Role(MeterPressures.For(PressureScale.Usage, raw), absent: false), GaugeSegments.ArcRole(sections, read, null));
+        }
+
+        Assert.Equal(0.9, MeterPressures.AsRead(0.895));
+        Assert.Empty(MeterPressures.Sections(PressureScale.None));
+        Assert.Empty(MeterPressures.Sections(PressureScale.Charge));
     }
 
     // ---- S-1124: chart scale ---------------------------------------------------------------------

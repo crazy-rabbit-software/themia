@@ -66,6 +66,18 @@ public static class AirLayout
     public static GaugeSpec Gauge { get; } = new(Worst, Title: true);
 
     /// <summary>
+    /// [S-6170] [S-18660] The gauge's segments on <paramref name="scale"/>: its six bands, each its sixth of the arc (the
+    /// arc's share is the index's place on six equal bands, <see cref="AirQualityRules.ScalePosition"/>, so a band's segment
+    /// is where its indexes stand; the open last band as wide as the one before), each in its band's colour
+    /// (<see cref="AirQualityRules.ArcRole"/>: the accent, Caution, Critical), the value arc in its band's.
+    /// </summary>
+    public static IReadOnlyList<GaugeSegment> Bands(AirQualityScale scale)
+    {
+        var bands = Enum.GetValues<AirBand>();
+        return [.. bands.Select(b => new GaugeSegment((int)b / (double)bands.Length, ((int)b + 1) / (double)bands.Length, AirQualityRules.ArcRole(AirQualityRules.Tone(b))))];
+    }
+
+    /// <summary>
     /// [S-12833] [S-17842] The gauge's parts (<see cref="FaceParts"/>), the gauge base's: every part kept down to its least.
     /// The Number style is an item of one fixed size: none.
     /// </summary>
