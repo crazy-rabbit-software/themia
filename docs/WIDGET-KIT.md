@@ -48,7 +48,7 @@ The kit is distilled from the widgets that already show a service's data. What e
 | Stocks, Exchange rates | `WebSync` over `AnswerSync<T>` | hero figure, chart band | none ([S-1996]) | none | none | `Fluent.EmptyState` | age text in caution colour (own copy of the freshness rule) | `StocksView.Preview.cs`, `OnlineViews.Preview.cs` |
 | Weather now | `WebSync` | hero, styles (`WeatherNowStyles`) | none | none | none | `Fluent.EmptyState` | age via `OnlineParts` | `WeatherNowView.Preview.cs` |
 | Clock | none | hero (`HeroFit`, `ClockText`), six styles | none | none | none | none | none | `ClockView.Preview.cs` |
-| Meters (`MeterView`) | `SystemHub` | the meter framework (`MeterFace`, `IMeterHost`), already a kit of its own | lane rule [S-1564] | card actions only | none | own | none | `MeterView.Preview.cs` |
+| Meters (each its own view on the bases, [S-17862]) | `SystemHub` | the meters' non-visual plumbing (`MeterSource`, `MeterFeed`) over the item and gauge bases | lane rule [S-1564] | card actions only | none | own | none | each view's `Preview/` partial |
 | Folder | `FolderListing`, watcher | Explorer semantics (multi-select, drag, rename) | rich, grid aware | `ItemMenu` + Explorer commands | Enter/double-click | own | busy ring (14) | `FolderView.Preview.cs` |
 
 Shared pieces that already exist and that the kit builds on (*exists*):
@@ -1772,7 +1772,7 @@ registration path: when a table becomes a descriptor member, the table is delete
   capture). What a settings page lists from the host is a seam installed in `App()`, as `SymbolLookup`
   is: `DriveList`, `AudioDevices`, `GpuAdapters`; so are a process's executable (`ProcessPaths`) and a
   row's shell icon (`AppIconSource`, `ThemeOf` with it). The shared parts into the SDK, public,
-  namespaces kept: `MeterView` with its looks, faces and preview states, `MeterPart`/`MeterItemsWatch`,
+  namespaces kept: the meters' `MeterSource` and `MeterFeed` (their views are each widget's own, [S-17862]),
   `BarList`/`TileGrid`, `CoreGraphGrid`, `SparkBand` (`SparkScroll` with the data), `MeterMenuLines` (was `MeterSettingsRows`),
   `GaugeConfig`/`MeterTiming`; `DetailView` and `DetailPart` (the unavailable state asks the part for its
   absent sheet, `DetailPart.AbsentSheet`, instead of naming the battery details), `DetailFace`,
@@ -2906,7 +2906,7 @@ is `TextDisabled` (`UnavailableLook`).
 
 Layout around them is the family's too: content from the card's inset (12, joined to another card or
 not, [S-12483]); rows, the status and a band full width (they carry their own inset); everything
-else inside the 12 inset; Controls at the bottom inset. The meters (`MeterView`, `MeterPlan`) and the
+else inside the 12 inset; Controls at the bottom inset. The meters (each widget's view, `MeterPlan`) and the
 detail widgets (`DetailView`, `DetailFace`) are the reference for a widget of a Readout and a part under
 it, or a Readout and rows under it. A block is looked at in its widgets' renders (`--render widget`,
 `--tree` for the visual tree).
@@ -3206,7 +3206,7 @@ A kind takes part in four moves:
    `Links = LinkUse.Of([LinkTopicId.HoveredFile], [LinkTopicId.HoveredFile])`. There is no per-widget
    opt-out. The kind's code must name exactly those topics (`LinkTopics.X`, the conformance test
    `S11906_`), so a shared part takes its topics as arguments (`ScreenTimeLinks`, `LinkLights<T>`,
-   `MeterPart.Instant`, `MeterPart.Drive`). SPEC's topic table is made from the declarations
+   `MeterSource.Instant`, `MeterSource.Drive`). SPEC's topic table is made from the declarations
    (`S11907_` prints the table it wants).
 2. **Key it through `LinkKeys`.** An app is its lower-case executable stem, a person the address
    lower-cased else the name folded, a file its full path case-folded, a drive "C:", a device its twelve hex

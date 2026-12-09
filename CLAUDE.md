@@ -167,8 +167,10 @@ src/Themia.Sdk.WinUI/  the widget SDK, WinUI: IWidgetModule, IWidgetHost (+ IShe
                    a widget's own; KitStatus, KitStatePanel, KitBinding, KitMenuLines: the kit's UI parts),
                    contracts (IWidgetView, IWidgetSurface, IWidgetKeys, IWidgetDropTarget, ...), Ticker, Fluent,
                    ThemeBrush, ItemFill, ItemMenu, RowFocus, WidgetItems, ConfirmFlyout, RingPart,
-                   UiLanguage, ScrollFade, Notices, the meters' and details' shared views (MeterView,
-                   DetailView, SparkBand, CoreGraphGrid), AudioFeed, the screen-time widgets' shared parts, AddFooterRow,
+                   UiLanguage, ScrollFade, Notices, the bases (Bases/: Items' tile, Gauge's GaugeView; Items/: the
+                   item base's ItemView, ItemFace, ItemGraphFace, ItemList), the meters' non-visual plumbing
+                   (Widgets/Meters: MeterSource, MeterFeed), the details' shared views (DetailView, SparkBand,
+                   CoreGraphGrid), AudioFeed, the screen-time widgets' shared parts, AddFooterRow,
                    RotatedBox; Modules/: the host's contracts (IWidgetHost's members, among them the file shell's:
                    FileIcons, FileClipboard, Folders, FileOps, ExplorerMenus, RecentFiles, AppLayouts, Streams; DesktopItems with its
                    Fences, IDesktopFences;
@@ -353,6 +355,15 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   A one-readout face (clock, date, the timers) is planned on the family's one-readout step (no Size setting, [S-2449]
   retired) and scaled up and down as one to fill its card ([S-12804], [S-12833]);
   the date is the Date widget's, never the clock's ([S-12805]); a quick toggle has no real minimum ([S-12806]).
+- **Bases** (docs/WIDGET-RULES.md WR-25..WR-31; SPEC "The item bases (BASES)", [S-18640]..[S-18646], the gauge
+  [S-17860]..[S-17862]): a base is one item's layout with optional parts, code of its own in the SDK
+  (`Themia.Sdk/Bases/<Base>` pure and tested, `Themia.Sdk.WinUI/Bases/<Base>` its view; the item base's machinery in
+  `Items/`): the row item, the thin row item, the column item, the tile (`ItemBase`, `ItemBases`, `TileLayout`) and the
+  gauge (`GaugeFill`, `GaugeLayout`, `GaugeView`). A widget maps its data to the base's record and builds no layout; a
+  list, columns, a grid or a table is several of one base, never a base. A look is a base or it does not exist: no
+  shared view that is not a base (`MeterView` is gone; each meter widget has its own view over `MeterSource` and
+  `MeterFeed`, which lay nothing out). A single-item kind offers its base as the shared setting `SharedSettings.ItemBase`
+  (`ItemMenuLines.Base`).
 - **Concise first** ([S-666], user rule): a setting may only add more of the widget's own items (rows,
   columns, a larger number, a meter's history) or one closely related detail of them — never a control,
   panel or fact that is another widget's or Windows' job (a device picker, a detail/reading pane, a note
