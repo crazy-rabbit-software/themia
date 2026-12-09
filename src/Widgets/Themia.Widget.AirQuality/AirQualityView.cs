@@ -36,7 +36,7 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
     private readonly ChartRing _dial = new(half: true);
     private readonly ReadoutBlock _gaugeReading = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom };
     private readonly TextBlock _gaugeBand = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
-    private readonly Grid _gauge;
+    private readonly GaugeBox _gauge;
 
     private readonly SkyFeed<AirInterest, AirReading> _feed;
     private AirQualityConfig _config = new();
@@ -57,7 +57,7 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
         _gaugeBand.TextAlignment = TextAlignment.Center;
         _gaugeBand.TextTrimming = TextTrimming.CharacterEllipsis;
         _gaugeBand.MaxWidth = AirLayout.Diameter;
-        _gauge = new Grid { Width = AirLayout.Diameter, Height = ChartRules.GaugeHeight(AirLayout.Diameter), Children = { _dial, _gaugeReading } };
+        _gauge = new GaugeBox { Width = AirLayout.Diameter, Height = ChartRules.GaugeHeight(AirLayout.Diameter), Children = { _dial, _gaugeReading } };
 
         // [S-12833] The gauge is the fit's too: its half ring and its index scale as one, its band's words give way.
         _gauge.Visibility = Visibility.Collapsed;
@@ -146,5 +146,17 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
         // [S-12801] The band alone: the place is the group's Header widget's to say, once.
         _gaugeReading.Show(AirText.Index(index), " " + AirText.ScaleUnit(scale), valueRole: AirQualityRules.ValueRole(tone));
         _gaugeBand.Text = AirText.Band(scale, band);
+    }
+
+    /// <summary>
+    /// [S-6170] The gauge's box inks whole, its ring's top included: the fit centres the face on the ring, not on the index
+    /// standing in its bowl (read as a panel of texts, the ring over the index was room, and the face stood 20 over its place,
+    /// its ring cut by the card's top edge).
+    /// </summary>
+    private sealed partial class GaugeBox : Grid, IInked
+    {
+        public LineInk Ink => LineInk.None;
+
+        public bool IsRow => false;
     }
 }
