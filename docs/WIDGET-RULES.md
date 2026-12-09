@@ -155,6 +155,14 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-35 The column item is to be reworked; a narrow column too.** 2026-12-09, shown the column item (140 x 170, the
   parts stacked and centred): "the column items look very bad. they need to be overworked extremely. there should also be
   a narrow column design as well."
+- **WR-36 The gauge is the 240 degree arc, its text centred, one line under the value, segments optional.** 2026-12-09,
+  shown the half arc over value and name beside a 240 degree arc wrapping round them: "i like the 240 deg one. the text
+  should be more centered though. now the arcs should also have the option to have segments, those segments should for
+  example show the air quality segments, they are optional though and can also be colored. there should not be a second
+  text line like the air quality uses for the "Fair" word".
+- **WR-37 A gauge has a critical section, and takes the colour of the segment its value is in.** 2026-12-09: "or for cpu
+  you should have a critical section like the last 5% or so. same for other metrics. the color of the gauge should then
+  change to show the color of the segment the value is currently in."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
