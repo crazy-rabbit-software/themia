@@ -484,6 +484,28 @@ def bands(items):
         row = sorted(row, key=lambda i: i['x'])
         if len(row) > 1 and all(abs(a['x'] + a['w'] - b['x']) <= EDGE for a, b in zip(row, row[1:])):
             out.append({'x': row[0]['x'], 'y': row[0]['y'], 'w': row[-1]['x'] + row[-1]['w'] - row[0]['x'], 'h': row[0]['h']})
+    return out + stacks(items)
+
+
+def stacks(items):
+    """[S-14314] The items that stand on one another as one column (a day's hour rows), each run as one box: a text laid
+    across two of them (the title of an event that starts on the half hour) stands in their rows as one in a single row
+    does. The run carries its last item's cut, so the foot is the items' where the list runs on to it (WR-4, [S-14810])."""
+    columns = {}
+    for i in items:
+        columns.setdefault((round(i['x'], 1), round(i['w'], 1)), []).append(i)
+    out = []
+    for column in columns.values():
+        column = sorted(column, key=lambda i: i['y'])
+        run = [column[0]]
+        for i in column[1:] + [None]:
+            if i is not None and abs(run[-1]['y'] + run[-1]['h'] - i['y']) <= EDGE:
+                run.append(i)
+                continue
+            if len(run) > 1:
+                out.append({'x': run[0]['x'], 'y': run[0]['y'], 'w': run[0]['w'],
+                            'h': run[-1]['y'] + run[-1]['h'] - run[0]['y'], 'cut': any(r.get('cut') for r in run)})
+            run = [i]
     return out
 
 
@@ -670,6 +692,14 @@ def self_test():
         print('FAIL a chip spanning cells stands in their band')
     else:
         failed_bands = 0
+    # [S-14314] An event's title across two hour rows of a day, the last row cut at the foot: in the rows' one column.
+    hours = [{'x': 0, 'y': 40 + 30 * n, 'w': 300, 'h': 30} for n in range(4)] + [{'x': 0, 'y': 160, 'w': 300, 'h': 4, 'cut': True}]
+    title = {'x': 62, 'y': 145, 'w': 90, 'h': 16}
+    apart = [dict(hours[0]), dict(hours[2])]
+    if (any(inside(title, i) for i in hours) or not any(inside(title, b) and b.get('cut') for b in stacks(hours))
+            or stacks(apart) or stacks(hours[:1])):
+        failed_bands += 1
+        print('FAIL a title across two stacked rows stands in their column')
     failed = failed_bands
     for name, card_layout, kinds, finds in cases:
         if card_layout is None:

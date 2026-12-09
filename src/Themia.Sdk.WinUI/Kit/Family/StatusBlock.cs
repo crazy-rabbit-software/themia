@@ -56,6 +56,21 @@ public sealed partial class StatusBlock : Grid
         return row;
     }
 
+    /// <summary>
+    /// [S-16959] The glyph centred in a lead column <paramref name="side"/> wide, the sentence starting where the titles of the
+    /// items under the line start (WR-1: every row's parts at one place); never narrower than the glyph.
+    /// </summary>
+    public void Lead(double side)
+    {
+        var column = Math.Max(FamilyShape.Icon, double.IsFinite(side) ? side : 0) + FamilySpace.GlyphGap;
+        if (!ColumnDefinitions[0].MinWidth.Equals(column))
+        {
+            ColumnDefinitions[0].MinWidth = column;
+            _glyph.HorizontalAlignment = HorizontalAlignment.Center;
+            InvalidateMeasure();
+        }
+    }
+
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
     {
         // [S-12834] The row's whole cells; the sentence's words centred in its box, which fills the row.

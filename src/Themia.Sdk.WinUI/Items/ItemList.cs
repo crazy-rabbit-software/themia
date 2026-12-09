@@ -236,6 +236,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
         _draw = new ItemDraw(config.HiddenParts, shape, stock);
         _parts = ItemOrder.Shown(offered, config);
         _stateRow.Show(state.Kind, state.Glyph, state.Sentence);
+        // [S-16959] A row arrangement's line stands its glyph in the items' lead column, as the placeholders under it do.
+        var leads = ItemDensities.IsRow(_style) && !config.HiddenParts.Contains(ItemPart.Lead);
+        _stateRow.Lead(leads ? ItemLayout.LeadSide(ItemDensities.Of(_style)) : FamilyShape.Icon);
         FillState(_items.Count > 0 ? _items.Count : 1);
         InvalidateMeasure();
     }

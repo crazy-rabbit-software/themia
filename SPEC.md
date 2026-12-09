@@ -9791,7 +9791,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   stands on as an item's text: the column's padding stands there in the inset's place ([S-14312]). A head is no item: it
   is not one of the cells that tile the card alike (WR-6) and the item check does not judge it. A span's chip laid over
   several cells of a week is read the same way, in their band (the week's cells as one box). Was: "text in the inset
-  left 4.0" on every month with chips; moving the letters to 12 would have stood them 8 off their numbers.
+  left 4.0" on every month with chips; moving the letters to 12 would have stood them 8 off their numbers. Items that stand on one another are one column the same way (`stacks`: a day's hour rows): the title of an event that starts on the half hour lies across two of them and stands in their rows, the foot theirs where the list runs on to it (WR-4).
 - **[S-14315]** **A fence's title bar is its first row** (WR-3, [S-13040]). The title bar (the name, the count, the
   chevron) is a band from the card's left edge to its right on its top, three grid rows tall, marked as the fence's item
   (`ItemMark`): its name stands in its own padding (12 at the sides, centred down in its rows as a row's text is in its
@@ -15666,7 +15666,7 @@ view (current bluetooth))". The device items below became the item base; their r
   items as placeholders, the kind's glyph and "--" where the name and the value would stand, no bar (a part it has none of is
   not drawn), as many as the card reaches in its arrangement, the last cut by its edge, laid again on a resize. A card that
   reaches one item shows that placeholder with the sentence as its line. Nothing in it lights, opens, scrolls or takes the
-  keys. Tests `ItemBaseTests.S16959_`.
+  keys. Tests `ItemBaseTests.S16959_`. In a row arrangement the line's glyph stands centred in the items' lead column and its sentence starts where their titles do (`StatusBlock.Lead`, WR-1).
 - **[S-16939]** **Every item lights under the pointer** (WR-13): the list's item lights edge to edge with the item layer's row
   fill under the pointer, pressed where a click on it opens something, also where a view link's part stands on the same item
   (a device without an address is no linked thing, yet still an item under the pointer); the renders' `--hover` and
