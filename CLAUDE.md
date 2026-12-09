@@ -355,11 +355,14 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   A one-readout face (clock, date, the timers) is planned on the family's one-readout step (no Size setting, [S-2449]
   retired) and scaled up and down as one to fill its card ([S-12804], [S-12833]);
   the date is the Date widget's, never the clock's ([S-12805]); a quick toggle has no real minimum ([S-12806]).
-- **Bases** (docs/WIDGET-RULES.md WR-25..WR-31; SPEC "The item bases (BASES)", [S-18640]..[S-18646], the gauge
-  [S-17860]..[S-17862]): a base is one item's layout with optional parts, code of its own in the SDK
+- **Bases** (docs/WIDGET-RULES.md WR-25..WR-39; SPEC "The item bases (BASES)", [S-18640]..[S-18646], the gauge
+  [S-17860]..[S-17862], its segments [S-18660]..[S-18662]): a base is one item's layout with optional parts, code of its own in the SDK
   (`Themia.Sdk/Bases/<Base>` pure and tested, `Themia.Sdk.WinUI/Bases/<Base>` its view; the item base's machinery in
-  `Items/`): the row item, the thin row item, the column item, the tile (`ItemBase`, `ItemBases`, `TileLayout`) and the
-  gauge (`GaugeFill`, `GaugeLayout`, `GaugeView`). A widget maps its data to the base's record and builds no layout; a
+  `Items/`): the row item (60 tall), the thin row item (one line, 30 tall), the column item (the row stood upright, 80 x 240, its
+  texts turned to read from the foot up, `ColumnLayout`), the narrow column (40 x 240, `NarrowLayout`), the tile
+  (110 x 100, `TileLayout`; all in `ItemBase`, `ItemBases`) and the gauge (a 240 degree arc, the value and one name line
+  centred in it, optional coloured segments whose colour the value arc takes: `GaugeFill`, `GaugeSegments`, `GaugeLayout`,
+  `GaugeView`; a usage gauge's sections are the one pressure rule's, `MeterPressures`). A widget maps its data to the base's record and builds no layout; a
   list, columns, a grid or a table is several of one base, never a base. A look is a base or it does not exist: no
   shared view that is not a base (`MeterView` is gone; each meter widget has its own view over `MeterSource` and
   `MeterFeed`, which lay nothing out). A single-item kind offers its base as the shared setting `SharedSettings.ItemBase`
