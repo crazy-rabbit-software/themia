@@ -83,6 +83,11 @@ public sealed class StockModule : IWidgetModule
         {
             ChartMenuLines.Add(menu, (StockConfig)config);
         }
+        else
+        {
+            // [S-18645] The Number style's items in the item base picked; a graph style keeps the row item.
+            menu.Lines.Add(Themia.Sdk.WinUI.Items.ItemMenuLines.Base(menu, (StockConfig)config));
+        }
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new StockView(host);

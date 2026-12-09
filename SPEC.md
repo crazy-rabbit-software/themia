@@ -11022,7 +11022,8 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   (`IScreenTimePeriod`: Screen time, its apps, chart and donut); the history span (`ISpansHistory`: the
   eight history atoms and the cores); a list's Rows, its
   Lines where they are the user's (`IKitRows.OffersLines`), shared only
-  among lists; when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
+  among lists; the item base a single item is drawn in (`IItemBase`, while its look draws the item: Bluetooth device,
+  Battery, Recycle Bin, Contact, Meeting, Weather summary's Standard, the stock's Number, [S-18645]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); a list's own source (a feed, a folder, a task list).
 - **[S-11753]** Each shared setting's standard line marks the setting it sets (`ItemMenuEntry.Shares`,
   `WidgetMenuLines.Shared`): the place rows, the calendar and mail and contacts accounts, the disk and
@@ -15790,6 +15791,15 @@ item/normal item"". The item base's machinery above draws them; what each base i
   item down, the Row list the column item across (`ItemBases.Style`, `ItemBases.Of`); the Column list's Compact row is a
   density and the Table the special case (each part a column across every row). An item of a list and the same item alone
   are one size and one look (WR-19).
+- **[S-18645]** **A single item picks its base.** Every single-item kind (Bluetooth device, Battery, Recycle Bin, Contact,
+  Meeting, Weather summary, the stock and the exchange rate) holds one shared setting, **Item** (`IItemBase`, `itemBase`,
+  `ItemMenuLines.Base`, the same line on every kind): Row (the default), Thin row, Column. Its face is `ItemFace` in that
+  base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card one item tall,
+  220..520 wide; the column item's card its one column, 140 × 170, neither wider nor taller); the stock's items (a price,
+  its holding, the extended print) stand down in a row base and side by side in the column. A look that draws a face of its
+  own keeps it and offers no Item line (`IItemBase.OffersBase`): the Weather summary's Large icon and Minimal, and the
+  stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
+  `ItemBasesTests.S18645_`, `SharedSettingsTests`.
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick

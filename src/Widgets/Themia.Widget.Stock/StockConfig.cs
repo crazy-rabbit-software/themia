@@ -46,8 +46,13 @@ public enum StockStyle
 /// <see cref="StockQuoteConfig"/>; the pair is an <see cref="IExchangePair"/>. Its <see cref="Shows"/> says which it asks for,
 /// waits for and offers on its page; the other's settings are kept for when it is shown again.
 /// </summary>
-public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IStyled, IExchangePair, IOffersShared, IChartLooks
+public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IStyled, IExchangePair, IOffersShared, IChartLooks, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18645] The item base the Number style's items are drawn in; a graph style keeps the row item.</summary>
+    public Themia.Sdk.Bases.ItemBase Base { get; set; }
+
+    bool Themia.Sdk.Bases.IItemBase.OffersBase => GraphAt is null;
+
     /// <summary>[S-17700] What it shows: a stock (the default) or an exchange rate.</summary>
     public StockShows Shows { get; set; } = StockShows.Stock;
 
@@ -190,5 +195,6 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
         QuoteCurrency = QuoteCurrency,
         ShowMarketState = ShowMarketState,
         SharesOwned = SharesOwned,
+        Base = Base,
     });
 }

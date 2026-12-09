@@ -22,7 +22,11 @@
     "items.style.columnList",
     "items.style.denseList",
     "items.style.grid",
-    "items.style.table"
+    "items.style.table",
+    "items.base",
+    "items.base.row",
+    "items.base.thin",
+    "items.base.column"
   ],
   "alarm.untitled": "Alarm",
   "alarm.off": "Off",
@@ -65,5 +69,9 @@
   "items.style.columnList": "Compact list",
   "items.style.denseList": "Dense list",
   "items.style.grid": "Grid",
-  "items.style.table": "Table"
+  "items.style.table": "Table",
+  "items.base": "Item",
+  "items.base.row": "Row",
+  "items.base.thin": "Thin row",
+  "items.base.column": "Column"
 }

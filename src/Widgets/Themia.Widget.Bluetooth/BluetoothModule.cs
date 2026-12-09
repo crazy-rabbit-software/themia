@@ -63,7 +63,7 @@ public sealed class BluetoothDeviceModule : IWidgetModule
         Label = BluetoothStr.Bluetooth_Device_Label.Local(),
         Description = BluetoothStr.Bluetooth_Device_Desc.Local(),
         Glyph = Glyphs.Bluetooth,
-        Sizing = c => ItemLayout.Face(DeviceItems.Shape(((BluetoothDeviceConfig)c).HiddenParts), ItemLayout.WidestLine(["Headphones · Connected · -88 dBm", "Couldn't read the Bluetooth devices"]), ItemLayout.ReadingWidth),
+        Sizing = c => Themia.Sdk.Bases.ItemBases.Face(((BluetoothDeviceConfig)c).Base, DeviceItems.Shape(((BluetoothDeviceConfig)c).HiddenParts), ItemLayout.WidestLine(["Headphones · Connected · -88 dBm", "Couldn't read the Bluetooth devices"]), ItemLayout.ReadingWidth),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 1),

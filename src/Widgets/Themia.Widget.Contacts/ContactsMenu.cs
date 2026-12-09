@@ -59,6 +59,7 @@ internal static class ContactsMenu
 
         menu.Lines.Add(menu.Choice(Glyphs.Emoji, ContactsStr.Contacts_Person.Text(), options, config.Person, value => config.Person = value));
         menu.Lines.Add(ItemMenuLines.Parts(menu, config, ContactItems.Parts, name: part => ContactItems.PartName(part, locale)));
+        menu.Lines.Add(ItemMenuLines.Base(menu, config));
         menu.Lines.Add(SettingsLine.Separator);
         AccountLine(menu, config, accounts);
     }

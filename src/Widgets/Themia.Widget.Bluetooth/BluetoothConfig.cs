@@ -131,8 +131,11 @@ public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSett
 }
 
 /// <summary>[S-16662] One paired Bluetooth device's widget: which device and what its face says besides its battery.</summary>
-public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts
+public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18645] The item base its device is drawn in.</summary>
+    public Themia.Sdk.Bases.ItemBase Base { get; set; }
+
     /// <summary>[S-16662] The device's endpoint id; empty for the first connected one (else the first paired).</summary>
     public string Device { get; set; } = string.Empty;
 
@@ -166,5 +169,6 @@ public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts
         PartOrder = [.. PartOrder],
         ShowConnection = ShowConnection,
         ShowSignal = ShowSignal,
+        Base = Base,
     };
 }

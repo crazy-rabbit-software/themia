@@ -19,7 +19,12 @@ internal static class WeatherNowMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        // The look (Style, Appearance), a divider, then the place.
+        // The look (Style, Appearance), Standard's item base ([S-18645]), a divider, then the place.
+        if (((Themia.Sdk.Bases.IItemBase)config).OffersBase)
+        {
+            menu.Lines.Add(Themia.Sdk.WinUI.Items.ItemMenuLines.Base(menu, config));
+        }
+
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
     }

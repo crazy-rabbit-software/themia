@@ -38,7 +38,7 @@ public sealed class BatteryModule : IWidgetModule
         Label = BatteryStr.Widget_Battery_Label.Local(),
         Description = BatteryStr.Shell_Meters_BatteryDescription.Local(),
         Glyph = Glyphs.Battery,
-        Sizing = c => ItemLayout.Face(DeviceItems.Shape(((BatteryConfig)c).HiddenParts), ItemLayout.WidestLine(WidestLines), ItemLayout.ReadingWidth),
+        Sizing = c => Themia.Sdk.Bases.ItemBases.Face(((BatteryConfig)c).Base, DeviceItems.Shape(((BatteryConfig)c).HiddenParts), ItemLayout.WidestLine(WidestLines), ItemLayout.ReadingWidth),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.None,
         Add = new(AddFolderId.Devices, 0, 0),
@@ -46,7 +46,10 @@ public sealed class BatteryModule : IWidgetModule
 
     /// <summary>[S-16672] What its item shows, the device family's one section.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => menu.Lines.Add(ItemMenuLines.Parts(menu, (BatteryConfig)config, DeviceItems.Parts, name: ItemMenuLines.DevicePartName));
+    {
+        menu.Lines.Add(ItemMenuLines.Parts(menu, (BatteryConfig)config, DeviceItems.Parts, name: ItemMenuLines.DevicePartName));
+        menu.Lines.Add(ItemMenuLines.Base(menu, (BatteryConfig)config));
+    }
 
     public FrameworkElement CreateView(IWidgetHost host) => new BatteryView(host);
 }

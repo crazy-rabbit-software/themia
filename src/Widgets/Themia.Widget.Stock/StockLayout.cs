@@ -40,7 +40,9 @@ public static class StockLayout
     public static WidgetSizing Sizing(StockConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var face = ItemLayout.Face(ItemShape.Device with { Even = false }, ItemLayout.WidestLine([WorstChange]), ItemLayout.ValueWidth(WorstValue), config.Items);
+        // [S-18645] The Number style draws its items in the item base the config names; a graph style keeps the row item.
+        var itemBase = config.GraphAt is null ? config.Base : Themia.Sdk.Bases.ItemBase.Row;
+        var face = Themia.Sdk.Bases.ItemBases.Face(itemBase, ItemShape.Device with { Even = false }, ItemLayout.WidestLine([WorstChange]), ItemLayout.ValueWidth(WorstValue), config.Items);
         return config.GraphAt is { } at ? ItemGraphs.Sizing(face, at) : face;
     }
 

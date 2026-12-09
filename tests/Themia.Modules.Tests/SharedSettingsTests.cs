@@ -40,6 +40,8 @@ public sealed class SharedSettingsTests
         ["screenTimePeriod"] = ["screenTime"],
         // [S-17330] The lists on the item base's one row.
         ["listDensity"] = ["clipboard", "contacts", "email", "folder", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
+        // [S-18645] The single items on the item bases.
+        ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "stock", "weatherNow"],
         ["hideWhenIdle"] = ["music"],
         ["metricTrend"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airRagweed", "airUv", "batteryCharge", "batteryRate", "batteryTemperature", "batteryTime", "batteryVoltage", "cpuHandles", "cpuLoad", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "driveActivity", "driveFree", "driveUsed", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature", "memoryAvailable", "memoryCached", "memoryCommitted", "memoryInUse", "memoryNonPagedPool", "memoryPageFile", "memoryPagedPool", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherCloudCover", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14711] Every single metric whose graph offers a choice of span.
@@ -75,7 +77,8 @@ public sealed class SharedSettingsTests
         ["listRows"] = c => ((IKitRows)c).Rows = 17,
         ["listLines"] = c => ((IKitRows)c).Lines = 3,
         ["listDensity"] = c => ((Themia.Sdk.Items.IListDensity)c).Density = ((Themia.Sdk.Items.IListDensity)c).Density == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular,
-        ["hideWhenIdle"] = c => ((IHidesWhenIdle)c).HideWhenIdle = MusicHideWhenIdle.NotPlaying,
+        ["itemBase"] = c => ((Themia.Sdk.Bases.IItemBase)c).Base = Themia.Sdk.Bases.ItemBase.Column,
+        ["hideWhenIdle"] = c =>((IHidesWhenIdle)c).HideWhenIdle = MusicHideWhenIdle.NotPlaying,
         ["chartDetail"] = c => ((IChartLooks)c).Detail = ChartDetail.Detailed,
         ["metricTrend"] = c => ((Themia.Core.Widgets.IMetricTrend)c).Trend = Themia.Core.Widgets.MetricTrend.Arrow,
         ["metricSpan"] = c => ((Themia.Core.Widgets.IMetricGraph)c).Span = ((Themia.Core.Widgets.IMetricGraph)c).Graph!.Spans[^1],

@@ -1,6 +1,8 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Settings;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
@@ -187,4 +189,30 @@ public static class ItemMenuLines
         })).ToList();
         return menu.Choice(Glyphs.Grid, Str.Items_Gap.Text(), options, Math.Clamp(gap, 0, ItemLayout.MostGap), set);
     }
+
+    /// <summary>
+    /// [S-18645] The base a single item is drawn in, the one shared setting every single-item kind holds (owner, 2026-12-09: "also
+    /// as an item base add column item which is aranged in column form. also add a thinner version of the "row item/normal
+    /// item""): Row (the default), Thin row, Column. The card takes the base's size.
+    /// </summary>
+    public static SettingsLine Base(WidgetMenuLines menu, IItemBase config)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(config);
+        var options = ItemBases.All.Select(b => ((int)b, BaseName(b))).ToList();
+        return WidgetMenuLines.Shared(SharedSettings.ItemBase, menu.Choice(
+            Glyphs.View,
+            Str.Items_Base.Text(),
+            options,
+            (int)config.Base,
+            v => config.Base = Enum.IsDefined((ItemBase)v) ? (ItemBase)v : ItemBase.Row));
+    }
+
+    /// <summary>[S-18645] A base's words.</summary>
+    public static string BaseName(ItemBase itemBase) => (itemBase switch
+    {
+        ItemBase.Thin => Str.Items_Base_Thin,
+        ItemBase.Column => Str.Items_Base_Column,
+        _ => Str.Items_Base_Row,
+    }).Text();
 }

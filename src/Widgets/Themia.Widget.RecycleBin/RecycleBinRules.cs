@@ -29,7 +29,7 @@ public static class RecycleBinLayout
     private static readonly string[] WidestLines = ["9,999 items"];
 
     /// <summary>[S-11201] One item tall, 220..520 wide: the item base's one face (<see cref="ItemLayout.Face"/>).</summary>
-    public static WidgetSizing Sizing() => ItemLayout.Face(Shape, ItemLayout.WidestLine(WidestLines), EndWidth);
+    public static WidgetSizing Sizing(Themia.Sdk.Bases.ItemBase itemBase = Themia.Sdk.Bases.ItemBase.Row) => Themia.Sdk.Bases.ItemBases.Face(itemBase, Shape, ItemLayout.WidestLine(WidestLines), EndWidth);
 
     /// <summary>[S-4861] "12 items" / "No items", in <paramref name="locale"/>; null before the first answer.</summary>
     public static string? CountText(Locale locale, RecycleBinState? state)

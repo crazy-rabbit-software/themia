@@ -34,6 +34,8 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
     /// <summary>The answer drawn: the shared one, which a preview replaces.</summary>
     private Func<RecycleBinState?> _state;
 
+    private RecycleBinConfig _config = new();
+
     /// <summary>[S-6913] What the view asks of the host: the launcher, the Recycle Bin.</summary>
     private readonly IWidgetHost _widgetHost;
 
@@ -53,6 +55,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _detached = false;
+        _config = config as RecycleBinConfig ?? new RecycleBinConfig();
         Strings.Changed += OnLanguage;
         _widgetHost.RecycleBin.Changed += Render;
         _binWatch ??= _widgetHost.RecycleBin.Watch();
@@ -62,6 +65,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
 
     public void ApplyConfig(WidgetConfig config)
     {
+        _config = config as RecycleBinConfig ?? new RecycleBinConfig();
         Render();
     }
 
@@ -105,6 +109,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
 
         var item = RecycleBinLayout.Item(Strings.Current, _state());
         ToolTipService.SetToolTip(this, item.Tooltip);
+        _face.Base = _config.Base;
         _face.Show(item, new ItemDraw([], RecycleBinLayout.Shape));
     }
 

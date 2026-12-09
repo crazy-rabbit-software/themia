@@ -32,10 +32,13 @@ public sealed class RecycleBinModule : IWidgetModule
         Label = RecycleBinStr.WidgetsC_Location_RecycleBin.Local(),
         Description = RecycleBinStr.RecycleBin_Desc.Local(),
         Glyph = Glyphs.RecycleBin,
-        Sizing = _ => RecycleBinLayout.Sizing(),
+        Sizing = c => RecycleBinLayout.Sizing(((RecycleBinConfig)c).Base),
         Traits = WidgetTraits.HasItems, // [S-4862] one item, lit whole under the pointer (OpensLight)
         Add = new(AddFolderId.Files, 0, 3),
     };
+
+    /// <summary>[S-18645] The item base its item is drawn in.</summary>
+    public void MenuLines(WidgetMenuLines menu, WidgetConfig config) => menu.Lines.Add(Themia.Sdk.WinUI.Items.ItemMenuLines.Base(menu, (RecycleBinConfig)config));
 
     public FrameworkElement CreateView(IWidgetHost host) => new RecycleBinView(host);
 }

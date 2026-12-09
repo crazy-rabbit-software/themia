@@ -174,8 +174,11 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
 /// [S-16973] The Contact widget: one person the user picked (owner, 2026-11-23: "contact should get a single too"), on the item
 /// base's face. Empty: none picked yet (the face says so).
 /// </summary>
-public sealed class ContactConfig : ContactsBaseConfig
+public sealed class ContactConfig : ContactsBaseConfig, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18645] The item base its item is drawn in.</summary>
+    public Themia.Sdk.Bases.ItemBase Base { get; set; }
+
     /// <summary>[S-16973] The person's id in their address book; empty for none.</summary>
     public string Person { get; set; } = string.Empty;
 
@@ -185,6 +188,7 @@ public sealed class ContactConfig : ContactsBaseConfig
     {
         var copy = CopySharedTo(new ContactConfig());
         copy.Person = Person;
+        copy.Base = Base;
         return copy;
     }
 }

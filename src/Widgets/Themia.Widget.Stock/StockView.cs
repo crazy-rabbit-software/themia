@@ -168,7 +168,12 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
         else
         {
-            _plain?.Show(items, draw);
+            if (_plain is not null)
+            {
+                // [S-18645] The Number style in the item base the config names.
+                _plain.Arrangement = Themia.Sdk.Bases.ItemBases.Style(_config.Base);
+                _plain.Show(items, draw);
+            }
         }
     }
 
