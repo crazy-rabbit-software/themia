@@ -27,9 +27,54 @@ public sealed class SystemAtomsTests
         {
             var sizing = MeterSizing.Reading(look, worst, rows: 2);
             Assert.Empty(sizing.Problems());
+            Assert.True(sizing.Max.Width <= 480);
+            if (look is MeterLook.Gauge or MeterLook.Ring)
+            {
+                // [S-17844] A dial scales as one: its natural face holds the reading at 28, its least is that face scaled.
+                Assert.True(sizing.Natural.Width >= MeterSizing.ReadingWidth(MeterSizing.Identified(look, worst)) + 24, $"{look}: the reading is cut");
+                continue;
+            }
+
             Assert.True(sizing.Min.Width >= MeterSizing.ReadingMinWidth);
             Assert.True(sizing.Min.Width >= MeterSizing.ReadingWidth(MeterSizing.Identified(look, worst)) + 24, $"{look}: the reading is cut at its least");
-            Assert.True(sizing.Max.Width <= 480);
+        }
+    }
+
+    [Theory]
+    [InlineData(MeterLook.Gauge)]
+    [InlineData(MeterLook.Ring)]
+    public void S17844_a_dial_and_its_reading_scale_as_one_in_whole_cells(MeterLook look)
+    {
+        // WR-7, WR-14 (owner 2026-11-19: "All together, scaled"; "you should be able to make the clock even smaller"): the
+        // dial's face at its natural diameter, scaled down to where its reading at 28 reaches the floor and up to the widest.
+        var worst = MeterSizing.Identified(look, Percent);
+        var sizing = MeterSizing.Reading(look, worst);
+
+        // [S-17841] WR-21: the unit at the value's size on its line, measured so.
+        Assert.True(worst.UnitAtValue);
+        Assert.Equal(FamilyType.Big28.FontSize, ReadoutRules.UnitSize(FamilyType.Big28, worst));
+        Assert.True(ReadoutRules.Width(FamilyType.Big28, worst) > ReadoutRules.Width(FamilyType.Big28, worst with { UnitAtValue = false }));
+        Assert.Empty(sizing.Problems());
+        Assert.Equal(StretchRoom.Face, sizing.Room);
+        Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Min.Height < sizing.Natural.Height, $"{look}: no least under the natural");
+
+        var natural = MeterSizing.DialNatural(look, worst);
+        var least = natural * MeterSizing.DialLeast(MeterSizing.Leads(look));
+        Assert.Equal(look == MeterLook.Gauge ? 12.0 / 28 : 9.0 / 28, MeterSizing.DialLeast(MeterSizing.Leads(look)), 9);
+        Assert.InRange(sizing.Min.Width - 24, least, least + 10);
+
+        // WR-6: every box and the most height at every width whole cells (10), one cell a step.
+        var grid = ItemGrid.Default();
+        Assert.All(new[] { sizing.Min, sizing.Natural, sizing.Max }, box => Assert.True(grid.IsWhole(box.Width, 1e-9) && grid.IsWhole(box.Height, 1e-9), $"{box}"));
+        for (var width = sizing.Min.Width; width <= 400; width += 10)
+        {
+            var most = sizing.MostHeight(width);
+            Assert.True(grid.IsWhole(most, 1e-9), $"{look} at {width}: {most}");
+
+            // The face fitted inside the card: at most one cell of room over and under it together.
+            var face = MeterSizing.DialFace(look, natural);
+            var scale = Math.Min((width - 24) / face.Width, (most - 24) / face.Height);
+            Assert.InRange(most - 24 - (scale * face.Height), -1e-9, 10);
         }
     }
 
@@ -51,8 +96,12 @@ public sealed class SystemAtomsTests
         Assert.Equal((120.0, 120.0), (two.Min.Height, two.Max.Height));
         Assert.True(two.Min.Width >= MeterSizing.Item(Percent).Min.Width);
 
-        // [S-15748] The rows right under the reading's line (its first ink on the content's top), at their one size, to their foot.
-        Assert.Equal(12 + 36 - LineInk.Of(FamilyType.Big28).Over + 60, MeterSizing.Reading(MeterLook.Rows, Percent, rows: 2).Natural.Height, 6);
+        // [S-15748] [S-17843] The rows right under the reading's head (its first ink on the content's top, whole cells), at their
+        // one size, to their foot: 40 and two rows of 30 (WR-6, WR-11: memory's bar row and disk's Read/Write rows one height).
+        Assert.Equal(40, MeterSizing.RowsHead);
+        Assert.Equal(30, MeterSizing.RowHeight);
+        Assert.Equal(100, MeterSizing.Reading(MeterLook.Rows, Percent, rows: 2).Natural.Height);
+        Assert.Equal(70, MeterSizing.Reading(MeterLook.Rows, Percent, rows: 1).Natural.Height);
     }
 
     [Theory]
@@ -69,9 +118,10 @@ public sealed class SystemAtomsTests
         Assert.Equal(leads, MeterSizing.Identified(look, Percent).Lead);
         Assert.Equal(leads, MeterSizing.Identified(look, Percent with { Lead = true }).Lead);
 
-        // The sizing counts the glyph where it is drawn: never narrower than the reading with it.
+        // The sizing counts the glyph where it is drawn: never narrower than the reading with it (a dial at its natural face,
+        // which it scales as one, [S-17844]).
         var sizing = MeterSizing.Reading(look, Percent, rows: 2);
-        Assert.True(sizing.Min.Width >= MeterSizing.ReadingWidth(MeterSizing.Identified(look, Percent)) + 24, $"{look}: the glyph and the reading fit");
+        Assert.True((look is MeterLook.Gauge or MeterLook.Ring ? sizing.Natural.Width : sizing.Min.Width) >=MeterSizing.ReadingWidth(MeterSizing.Identified(look, Percent)) + 24, $"{look}: the glyph and the reading fit");
     }
 
     [Fact]

@@ -155,6 +155,18 @@ public sealed record FaceParts(double Main, IReadOnlyList<FaceRow> Rows)
     public SizeDip LeastBox() => FaceFloor.LeastBox(Sizes, Plan);
 
     /// <summary>
+    /// [S-17842] Its least box (no inset) with every part drawn (WR-18, owner 2026-12-08: "generally speaking a widget should
+    /// not change its layout with its size"): the whole face at the scale its smallest text reaches the legibility floor
+    /// (<see cref="ScaleFloor.Least"/>), so no part gives way inside a range that starts there.
+    /// </summary>
+    public SizeDip WholeLeastBox()
+    {
+        var plan = Plan(0);
+        var k = ScaleFloor.Least(Sizes.Min());
+        return new SizeDip(plan.Width * k, plan.Ink * k);
+    }
+
+    /// <summary>
     /// [S-12833] A Readout on <paramref name="step"/> (<c>ReadoutBlock</c>) as rows: the lead glyph (giving way as the text
     /// it reads like, <see cref="ScaleFloor.AsText"/>), the value (the main reading), the unit (at its step) and the line
     /// under (<paramref name="underWidth"/> wide, its estimate: it is cut to the face's width where it is longer).
@@ -172,9 +184,10 @@ public sealed record FaceParts(double Main, IReadOnlyList<FaceRow> Rows)
         pieces.Add(FacePiece.Text(step, HeroFit.Ems(text.Value) * step.FontSize));
         if (!string.IsNullOrEmpty(text.Unit))
         {
-            var unit = FamilyType.Unit(step);
-            var cap = (step.LineHeight * LineInk.FaceBaseline) - (unit.FontSize * LineInk.FaceCap);
-            pieces.Add(new FacePiece(HeroFit.Ems(text.Unit) * unit.FontSize, step.LineHeight, unit.FontSize, Math.Max(line.Over, cap), line.Under));
+            // [S-17841] A unit at the value's size is the value's line: it never gives way before it.
+            var size = ReadoutRules.UnitSize(step, text);
+            var cap = (step.LineHeight * LineInk.FaceBaseline) - (size * LineInk.FaceCap);
+            pieces.Add(new FacePiece(HeroFit.Ems(text.Unit) * size, step.LineHeight, text.UnitAtValue ? 0 : size, Math.Max(line.Over, cap), line.Under));
         }
 
         List<FaceRow> rows = [new FaceRow(pieces)];

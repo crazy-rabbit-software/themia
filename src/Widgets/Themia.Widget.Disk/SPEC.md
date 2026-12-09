@@ -27,7 +27,7 @@ I/O meters' are `IoStylesHostTests`.
   page: Appearance, then Drive (system drive / all drives / each drive Windows lists, a removed one
   offered as "not connected", the one held with the dot). Its styles (`DiskStyle`): **Number** (the device
   item, [S-17190]: the drive glyph, "Disk" over its reads and writes apart, "R 13 MB/s · W 3.1 MB/s" (short: both rates stand in an item 270 wide), the rate at 28
-  at the end, no bar: a rate is no share; one item tall, 60, 288 wide at least) and **Bars** (the rate over reads and writes as two rows, [S-6271]: one height, 148,
+  at the end, no bar: a rate is no share; one item tall, 60, 288 wide at least) and **Bars** (the rate over reads and writes as two rows, [S-6271]: one height, 100, its head 40 over two rows of 30 ([S-17843]),
   240..480 wide); the old Graph style is the drive activity metric's graph. No tier ladder is left.
 - **[S-1164]** **The disk series carries the writes**: a point of the hub's disk series is the drive's total (its first
   value, what `disk` and the drive activity metric read) and its writes (its second, `MeterReading.Second`;

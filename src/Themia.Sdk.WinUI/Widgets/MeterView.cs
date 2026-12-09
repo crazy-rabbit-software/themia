@@ -74,6 +74,8 @@ public sealed partial class MeterView : Grid, IWidgetView, IWidgetOpens, IWidget
         _band = new SparkBand(60, _part.Scale);
         _formatValue = value => _part.ValueAt(new SeriesPoint(value)) ?? LocaleFormat.Number(Strings.Current, value, 1);
 
+        // [S-17841] The unit at the value's size on its line, as the item's value block draws it (WR-21).
+        _reading.UnitAtValue = true;
         _reading.Show("--", valueRole: ColourRole.TextDisabled);
         _reading.Margin = Family.SideInset;
 
