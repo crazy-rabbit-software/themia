@@ -226,6 +226,7 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
             _status.Clear();
             var nothing = WeatherNowItems.Nothing(Strings.Current, OnlineParts.Caption(_feed.Status), unit);
             ToolTipService.SetToolTip(this, nothing.Tooltip);
+            _item.Base = _config.Base;
             _item.Show(nothing, new ItemDraw([], WeatherNowStyles.Shape));
             return;
         }
@@ -233,6 +234,7 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
         _status.Show(OnlineParts.Problems(held), busy: false);
         var item = WeatherNowItems.Item(Strings.Current, reading, unit);
         ToolTipService.SetToolTip(this, item.Tooltip);
+        _item.Base = _config.Base;
         _item.Show(item, new ItemDraw([], WeatherNowStyles.Shape));
     }
 

@@ -49,7 +49,7 @@ public sealed class MeetingModule : IWidgetModule
         Label = MeetingsStr.Meetings_Single_Label.Local(),
         Description = MeetingsStr.Meetings_Single_Desc.Local(),
         Glyph = Glyphs.Meeting,
-        Sizing = c => ItemLayout.Face(ItemShape.Of(MeetingItems.Parts, ((MeetingConfig)c).HiddenParts, action: true), ItemLayout.WidestLine(["in 18 min · 11:00 AM – 11:45 AM", "Tomorrow · 9:30 AM – 10:00 AM"]), EndWidth),
+        Sizing = c => Themia.Sdk.Bases.ItemBases.Face(((MeetingConfig)c).Base, ItemShape.Of(MeetingItems.Parts, ((MeetingConfig)c).HiddenParts, action: true), ItemLayout.WidestLine(["in 18 min · 11:00 AM – 11:45 AM", "Tomorrow · 9:30 AM – 10:00 AM"]), EndWidth),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredEvent),
         Add = new(AddFolderId.CalendarMail, 0, 1),
@@ -137,6 +137,7 @@ internal static class MeetingsMenu
             config.Chosen = value;
         }));
         menu.Lines.Add(ItemMenuLines.Parts(menu, config, MeetingItems.Parts, Own(menu, config), p => MeetingItems.PartName(p, locale)));
+        menu.Lines.Add(ItemMenuLines.Base(menu, config));
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
     }

@@ -58,7 +58,7 @@ public static class WeatherNowStyles
         ArgumentNullException.ThrowIfNull(config);
         if (config.Style == WeatherNowStyle.Standard)
         {
-            return ItemLayout.Face(Shape, ItemLayout.WidestLine(["Feels -18° · -10° / -22°"]), EndWidth);
+            return Themia.Sdk.Bases.ItemBases.Face(config.Base, Shape, ItemLayout.WidestLine(["Feels -18° · -10° / -22°"]), EndWidth);
         }
 
         var height = FamilySpace.ContentTop + Content(config.Style) + FamilySpace.Inset;

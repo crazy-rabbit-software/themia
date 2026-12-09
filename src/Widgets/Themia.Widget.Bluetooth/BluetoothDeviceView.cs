@@ -133,6 +133,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
 
         ToolTipService.SetToolTip(this, item.Tooltip);
         Card.Key = item.Id.Length > 0 ? LinkKeys.DeviceOfEndpoint(item.Id) : null;
+        _face.Base = _config.Base;
         _face.Show(item, new ItemDraw(_config.HiddenParts, DeviceItems.Shape(_config.HiddenParts), Stock: true));
     }
 

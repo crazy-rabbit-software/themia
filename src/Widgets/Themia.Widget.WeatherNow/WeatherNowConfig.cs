@@ -22,8 +22,13 @@ public enum WeatherNowStyle
 }
 
 /// <summary>[S-11100] The reading right now, from open-meteo's <c>current</c> block: the sky, the temperature, the condition.</summary>
-public sealed class WeatherNowConfig : WeatherConfig, IStyled, IContentAligned, IInterests
+public sealed class WeatherNowConfig : WeatherConfig, IStyled, IContentAligned, IInterests, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18645] The item base Standard's item is drawn in; the readout styles draw a face of their own.</summary>
+    public Themia.Sdk.Bases.ItemBase Base { get; set; }
+
+    bool Themia.Sdk.Bases.IItemBase.OffersBase => Style == WeatherNowStyle.Standard;
+
     [JsonIgnore]
     public override bool ReadsWeather => true;
 
@@ -67,7 +72,7 @@ public sealed class WeatherNowConfig : WeatherConfig, IStyled, IContentAligned, 
 
     public override WidgetConfig Clone()
     {
-        var copy = new WeatherNowConfig { Style = Style };
+        var copy = new WeatherNowConfig { Style = Style, Base = Base };
         CopyTo(copy);
         return copy;
     }

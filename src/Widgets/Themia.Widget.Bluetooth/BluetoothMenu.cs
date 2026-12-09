@@ -73,6 +73,7 @@ internal static class BluetoothMenu
         var lines = menu.Lines;
         lines.Add(menu.Choice(Glyphs.Bluetooth, BluetoothStr.Bluetooth_Device_Which.Text(), options, held, value => Choose(config, value, paired)));
         lines.Add(ItemMenuLines.Parts(menu, config, DeviceItems.Parts, Own(menu, true, config.ShowConnection, on => config.ShowConnection = on, config.ShowSignal, on => config.ShowSignal = on), ItemMenuLines.DevicePartName));
+        lines.Add(ItemMenuLines.Base(menu, config));
     }
 
     /// <summary>

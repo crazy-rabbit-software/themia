@@ -83,7 +83,7 @@ public sealed class ContactModule : IWidgetModule
         Label = ContactsStr.Contacts_Single_Label.Local(),
         Description = ContactsStr.Contacts_Single_Desc.Local(),
         Glyph = Glyphs.Contact,
-        Sizing = c => ItemLayout.Face(ItemShape.Of(ContactItems.Parts, ((ContactConfig)c).HiddenParts), ItemLayout.WidestLine(["Engineer · Contoso", "ana.silva@contoso.example"]), 0),
+        Sizing = c => Themia.Sdk.Bases.ItemBases.Face(((ContactConfig)c).Base, ItemShape.Of(ContactItems.Parts, ((ContactConfig)c).HiddenParts), ItemLayout.WidestLine(["Engineer · Contoso", "ana.silva@contoso.example"]), 0),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredPerson], [LinkTopicId.HoveredPerson]),
         Add = new(AddFolderId.CalendarMail, 1, 3),

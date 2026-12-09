@@ -105,21 +105,25 @@ public static class ItemBases
     /// [S-18645] A single item's card in <paramref name="itemBase"/> (content decides the size): a row item or a thin one is one
     /// item tall and 220..520 wide, a new one 300, never narrower than its lead, the start of its subtitle
     /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; the column item is its one column, the card
-    /// neither wider nor taller (WR-19: one size for every single item of the base).
+    /// neither wider nor taller (WR-19: one size for every single item of the base). <paramref name="count"/> such items (a
+    /// price and its holding) stand down in a row base, side by side in the column item's.
     /// </summary>
-    public static WidgetSizing Face(ItemBase itemBase, ItemShape shape, double widestLine, double end)
+    public static WidgetSizing Face(ItemBase itemBase, ItemShape shape, double widestLine, double end, int count = 1)
     {
+        count = Math.Max(1, count);
         if (itemBase == ItemBase.Row)
         {
-            return ItemLayout.Face(shape, widestLine, end);
+            return ItemLayout.Face(shape, widestLine, end, count);
         }
 
         var grid = ItemGrid.Default();
         var (w, h) = Size(itemBase, shape, grid);
         if (itemBase != ItemBase.Thin)
         {
-            return WidgetSizing.Fixed(new(w, h)) with { KeepsHeight = true, KeepsWidth = true };
+            return WidgetSizing.Fixed(new(w * count, h)) with { KeepsHeight = true, KeepsWidth = true };
         }
+
+        h *= count;
 
         var lead = shape.Lead ? LeadSide(itemBase) + FamilySpace.GlyphGap : 0;
         var least = Math.Max(ItemLayout.LeastWidth, Math.Ceiling(Math.Min(widestLine, FamilySpace.ColumnGap * 8) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));

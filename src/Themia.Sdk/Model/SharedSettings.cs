@@ -250,6 +250,9 @@ public static class SharedSettings
     /// <summary>[S-17330] How dense a list's rows are: Regular or Compact, held only while the list offers the choice.</summary>
     public static SharedSetting<Themia.Sdk.Items.IListDensity> ListDensity { get; } = new("listDensity", (a, b) => a.Density == b.Density, (from, to) => to.Density = from.Density, list => list.OffersDensity);
 
+    /// <summary>[S-18645] The item base a single item is drawn in (the row item, the thin row item, the column item), held while its look draws the item.</summary>
+    public static SharedSetting<Themia.Sdk.Bases.IItemBase> ItemBase { get; } = new("itemBase", (a, b) => a.Base == b.Base, (from, to) => to.Base = from.Base, held => held.OffersBase);
+
     /// <summary>[S-1464] When the music atoms paint nothing.</summary>
     public static SharedSetting<IHidesWhenIdle> HideWhenIdle { get; } = new("hideWhenIdle", (a, b) => a.HideWhenIdle == b.HideWhenIdle, (from, to) => to.HideWhenIdle = from.HideWhenIdle);
 
@@ -267,7 +270,7 @@ public static class SharedSettings
     public static IReadOnlyList<SharedSetting> All { get; } =
     [
         Place, CalendarAccounts, MailAccounts, ContactAccounts, DiskScope, Drive, Day, NetworkAdapter, PingHost, GpuAdapter, AudioOutput,
-        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, ChartDetail, MetricTrend, MetricSpan, ListRows, ListLines, ListDensity, HideWhenIdle,
+        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, ChartDetail, MetricTrend, MetricSpan, ListRows, ListLines, ListDensity, ItemBase, HideWhenIdle,
     ];
 
     /// <summary>The shared setting named <paramref name="key"/>, or null.</summary>

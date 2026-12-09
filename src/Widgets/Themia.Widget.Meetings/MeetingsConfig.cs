@@ -111,8 +111,11 @@ public abstract class MeetingsBaseConfig : CalendarConfig, IItemParts
 /// "there should also be a single meeting that you can place (you can choose it to show your next meeting for example)").
 /// A placed Next meeting becomes it, showing the next meeting ([S-16964]).
 /// </summary>
-public sealed class MeetingConfig : MeetingsBaseConfig
+public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18645] The item base its item is drawn in.</summary>
+    public Themia.Sdk.Bases.ItemBase Base { get; set; }
+
     /// <summary>[S-16960] The next meeting, or the one picked.</summary>
     public MeetingPick Pick { get; set; } = MeetingPick.Next;
 
@@ -133,6 +136,7 @@ public sealed class MeetingConfig : MeetingsBaseConfig
         var copy = CopyMeetingTo(new MeetingConfig());
         copy.Pick = Pick;
         copy.Chosen = Chosen;
+        copy.Base = Base;
         return copy;
     }
 }
