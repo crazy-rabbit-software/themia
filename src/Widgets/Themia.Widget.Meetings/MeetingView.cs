@@ -141,7 +141,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetOpens, IWi
             ? MeetingItems.Item(meeting, _config, now, TimeZoneInfo.Local, locale)
             : MeetingItems.Nothing(screen.Kind == KitScreenKind.Items ? MeetingsStr.Meeting_None.Text(locale) : screen.Sentence);
         Card.Key = _shown is { } key ? CalendarShare.Key(key) : null;
-        _face.Base = _config.Base;
+        _face.In(_config);
         _face.Show(item, new ItemDraw(_config.HiddenParts, ItemShape.Of(MeetingItems.Parts, _config.HiddenParts, action: true)));
     }
 

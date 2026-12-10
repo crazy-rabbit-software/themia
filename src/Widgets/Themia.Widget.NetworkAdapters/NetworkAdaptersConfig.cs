@@ -15,6 +15,9 @@ namespace Themia.Widget.NetworkAdapters;
 /// </summary>
 public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemList, IItemChoice, IStyled
 {
+    /// <summary>[S-18649] Its tiles' widest value (WR-51): a download rate, "1023 MB/s".</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Rate(locale);
+
     /// <summary>[S-17473] The adapters hidden by their ids (Windows' GUIDs): the checklist's off ones.</summary>
     public List<string> Hidden { get; set; } = [];
 

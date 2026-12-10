@@ -26,7 +26,7 @@ public enum ItemBase
 }
 
 /// <summary>[S-18645] A single-item widget whose item is drawn in one of the item bases: the one shared setting <c>itemBase</c>.</summary>
-public interface IItemBase
+public interface IItemBase : ITileValue
 {
     /// <summary>The base its item is drawn in.</summary>
     ItemBase Base { get; set; }

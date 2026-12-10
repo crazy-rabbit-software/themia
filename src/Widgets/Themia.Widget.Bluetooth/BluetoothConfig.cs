@@ -19,6 +19,9 @@ public enum BluetoothSetting
 /// </summary>
 public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSetting>, IItemList, IItemChoice, IStyled
 {
+    /// <summary>[S-18649] Its tiles' widest value (WR-51): a device's battery, "100 %".</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
+
     /// <summary>[S-11310] [S-16660] How many devices a new card stands (its natural height), 1 to 20; a new list three.</summary>
     public int Rows { get; set; } = ItemLayout.DefaultRows;
 
@@ -133,6 +136,9 @@ public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSett
 /// <summary>[S-16662] One paired Bluetooth device's widget: which device and what its face says besides its battery.</summary>
 public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18649] Its tiles' widest value (WR-51): the device's battery, "100 %".</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
+
     /// <summary>[S-18645] The item base its device is drawn in.</summary>
     public Themia.Sdk.Bases.ItemBase Base { get; set; }
 

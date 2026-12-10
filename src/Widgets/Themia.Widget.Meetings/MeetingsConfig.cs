@@ -113,6 +113,9 @@ public abstract class MeetingsBaseConfig : CalendarConfig, IItemParts
 /// </summary>
 public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18649] Its tiles carry no reading (WR-51): its end is the Join button.</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
+
     /// <summary>[S-18645] The item base its item is drawn in.</summary>
     public Themia.Sdk.Bases.ItemBase Base { get; set; }
 
@@ -150,6 +153,9 @@ public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Bases.IItemBa
 /// </summary>
 public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemList, IStyled
 {
+    /// <summary>[S-18649] Its tiles carry no reading (WR-51): their end is the Join button.</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
+
     /// <summary>[S-16962] The days it reaches, today counting as one: the choices.</summary>
     public static IReadOnlyList<int> Spans { get; } = [1, 2, 7, 14];
 

@@ -27,6 +27,9 @@ public enum DrivesShows
 /// </summary>
 public sealed class DrivesConfig : WidgetConfig, IItemList, IItemChoice, IStyled
 {
+    /// <summary>[S-18649] Its tiles' widest value (WR-51): a drive's used share, "100 %".</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
+
     /// <summary>[S-17423] What it lists (its preset): the PC's drives, the USB sticks, the network drives.</summary>
     public DrivesShows Shows { get; set; } = DrivesShows.Local;
 

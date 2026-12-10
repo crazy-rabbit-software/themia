@@ -114,7 +114,7 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
 
         var item = BatteryItems.Item(Strings.Current, read, power, pack);
         ToolTipService.SetToolTip(this, item.Tooltip);
-        _face.Base = _config.Base;
+        _face.In(_config);
         _face.Show(item, new ItemDraw(_config.HiddenParts, DeviceItems.Shape(_config.HiddenParts)));
     }
 }

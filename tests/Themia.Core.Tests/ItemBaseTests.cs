@@ -461,6 +461,8 @@ public sealed class ItemBaseTests
         public List<ItemPart> HiddenParts { get; set; } = [];
 
         public List<ItemPart> PartOrder { get; set; } = [];
+
+        public ReadoutText? TileWidest(Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
     }
 
     [Fact]

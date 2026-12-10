@@ -1,3 +1,4 @@
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Devices;
@@ -151,19 +152,81 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
-    public void S18646_a_value_line_too_wide_for_the_band_is_drawn_smaller_as_one_and_keeps_its_unit()
+    public void S18649_a_kind_draws_every_tile_value_at_the_one_step_its_widest_value_fits()
     {
-        // WR-21 (2026-12-09): "the unit should be shown in the same font size as the value itself"; the value and its unit are
-        // one line. "866 KB/s" (about 63 wide at 16) in a tile's 50 had dropped its unit and read "866".
-        Assert.Equal(16, TileLayout.ValueSize(35.5, 50, 16));
-        Assert.Equal(16, TileLayout.ValueSize(50, 50, 16));
-        var size = TileLayout.ValueSize(63, 50, 16);
-        Assert.True(size < 16 && 63 * size / 16 <= 50, $"{size}");
-        Assert.True(size >= 16 * 50 / 63 - 0.5, $"{size}");
+        // WR-51 (owner, 2026-12-10): "One size per kind". "3.4 MB/s" had drawn smaller than its neighbours, per tile, per update.
+        var room = TileLayout.EndRoom(TileLayout.Width, lead: true);
+        var steps = TileLayout.ValueSteps;
+        Assert.Equal(ItemLayout.ValueType, steps[0]);
+        Assert.True(steps.Zip(steps.Skip(1)).All(p => p.First.FontSize > p.Second.FontSize));
 
-        // Never under the legibility floor.
-        Assert.Equal(Themia.Core.Widgets.ScaleFloor.Text, TileLayout.ValueSize(400, 50, 16));
+        // A percentage's widest ("100 %") fits at the value's own size; no reading keeps it too.
+        Assert.Equal(steps[0], TileLayout.ValueStep(TileValues.Percent(Locale.En), lead: true));
+        Assert.Equal(steps[0], TileLayout.ValueStep(null, lead: true));
+
+        foreach (var widest in new[] { TileValues.Percent(Locale.En), TileValues.Size(Locale.En), TileValues.Rate(Locale.En), TileValues.Temperature(Locale.En), TileValues.Price(Locale.En) })
+        {
+            var step = TileLayout.ValueStep(widest, lead: true);
+            var at = steps.ToList().IndexOf(step);
+            if (TileLayout.Fits(widest, lead: true))
+            {
+                // The largest step it fits at: it fits there, and not at the step over it.
+                Assert.True(TileLayout.LineWidth(step, widest) <= room, $"{widest}");
+                Assert.True(at == 0 || TileLayout.LineWidth(steps[at - 1], widest) > room, $"{widest}");
+            }
+            else
+            {
+                // Wider than the smallest step allows: drawn at it and cut with its ellipsis.
+                Assert.Equal(steps[^1], step);
+            }
+        }
+
+        // A price over its currency does not fit a tile at the smallest step: a value that wide is cut.
+        Assert.False(TileLayout.Fits(TileValues.Price(Locale.En), lead: true));
     }
+
+    /// <summary>No value <paramref name="format"/> gives over <paramref name="values"/> is wider on a tile than <paramref name="widest"/>.</summary>
+    private static void NeverWider(Func<Locale, ReadoutText> widest, Func<Locale, double, string> format, IEnumerable<double> values)
+    {
+        var step = TileLayout.ValueSteps[0];
+        var all = values.ToList();
+        foreach (var locale in LanguageResolver.All)
+        {
+            var most = TileLayout.LineWidth(step, widest(locale));
+            foreach (var value in all)
+            {
+                var shown = ReadoutRules.Split(format(locale, value));
+                Assert.True(TileLayout.LineWidth(step, shown) <= most, $"{locale}: {shown} wider than {widest(locale)}");
+            }
+        }
+    }
+
+    private static IEnumerable<double> Bytes => Enumerable.Range(0, 360).Select(i => Math.Pow(1.1, i)).Concat(Enumerable.Range(0, 5).Select(u => 1023 * Math.Pow(1024, u)));
+
+    [Fact]
+    public void S18649_percent_the_widest_is_100()
+        => NeverWider(TileValues.Percent, Formatting.Percent, Enumerable.Range(0, 1001).Select(i => i / 1000.0));
+
+    [Fact]
+    public void S18649_size_the_widest_is_four_figures_in_the_widest_unit()
+        => NeverWider(TileValues.Size, Formatting.Bytes, Bytes);
+
+    [Fact]
+    public void S18649_rate_the_widest_is_four_figures_per_second()
+        => NeverWider(TileValues.Rate, Formatting.Rate, Bytes);
+
+    [Fact]
+    public void S18649_temperature_the_widest_is_the_coldest_in_either_unit()
+    {
+        NeverWider(TileValues.Temperature, (_, t) => Join(WeatherReport.TemperatureParts(t, Themia.Core.Model.TemperatureUnit.Fahrenheit)), Enumerable.Range(-129, 264).Select(i => (double)i));
+        NeverWider(TileValues.Temperature, (_, t) => Join(WeatherReport.TemperatureParts(t, Themia.Core.Model.TemperatureUnit.Celsius)), Enumerable.Range(-89, 147).Select(i => (double)i));
+
+        static string Join((string Number, string Unit) parts) => parts.Number + parts.Unit;
+    }
+
+    [Fact]
+    public void S18649_price_the_widest_is_five_figures_over_a_currency()
+        => NeverWider(TileValues.Price, (l, p) => MarketQuote.Price(l, p, 2) + " USD", Enumerable.Range(0, 1000).Select(i => (i * 100.0) + 0.99));
 
     [Fact]
     public void S18645_a_single_item_card_is_its_base_size()
