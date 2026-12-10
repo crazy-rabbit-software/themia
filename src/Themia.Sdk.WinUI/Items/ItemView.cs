@@ -195,14 +195,37 @@ public sealed partial class ItemView : Grid
     /// [S-12834] The status mark stands beside the top end item's parts, never over them, and never moves its end (WR-21: the
     /// value at one place in every item and state). A row with an end (a value, a time, a button) takes the
     /// <paramref name="width"/> from its texts, between them and the end, and returns the part the mark stands before (centred
-    /// on it); a row with none, or a face of another shape, ends its parts that much sooner and returns null (the mark keeps
-    /// the card's top end corner). 0: as laid.
+    /// on it); a row with none ends its parts that much sooner and returns null (the mark keeps the card's top end corner).
+    /// [S-18676] A face that is no row shortens only the line the mark stands on, never the whole item (<see cref="ItemRoom"/>):
+    /// a table row's widest flexible column gives it before the end (the mark before the end); a column's or a cell's centred
+    /// title moves back while it stays whole (the mark in the corner), else the mark stands before the title; a tile's end
+    /// moves back in its head band where the band holds it whole, else the mark stands before it. <paramref name="reach"/>: how
+    /// much of the item the card shows from its left (a last column cut by the card's edge). 0: as laid.
     /// </summary>
-    public FrameworkElement? Room(double width)
+    public FrameworkElement? Room(double width, double reach = double.PositiveInfinity)
     {
         var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
         _padding ??= Padding;
         var basis = _padding.Value;
+        if (_style == ItemStyle.Table && _columns is { } columns)
+        {
+            Padding = basis;
+            Columns(ItemRoom.Table(columns, room), _inner);
+            return room > 0 && columns.Any(c => c.Part == ItemPart.End) ? ShownEnd() : null;
+        }
+
+        if (_tile)
+        {
+            Padding = basis;
+            return TileRoom(room);
+        }
+
+        if (_vertical)
+        {
+            Padding = basis;
+            return StackRoom(room, reach);
+        }
+
         var row = ItemDensities.IsRow(_style) && ColumnDefinitions.Count > 2;
         var end = row ? ShownEnd() : null;
         Padding = basis with { Right = basis.Right + (end is null ? room : 0) };
@@ -215,6 +238,69 @@ public sealed partial class ItemView : Grid
         }
 
         return end;
+    }
+
+    /// <summary>[S-18676] A table row's columns as the list laid them, before the mark's room (null: no table).</summary>
+    private IReadOnlyList<ItemColumn>? _columns;
+    private double _inner;
+
+    /// <summary>
+    /// [S-18676] A column's or a grid cell's title, centred at its top: moved back from the mark as far as it must while whole
+    /// (its box that much narrower at its end, its words centred in it); where it cannot, the mark stands before its words.
+    /// </summary>
+    private FrameworkElement? StackRoom(double room, double reach)
+    {
+        if (room <= 0 || _title.Visibility != Visibility.Visible)
+        {
+            _title.Margin = default;
+            _title.HorizontalAlignment = HorizontalAlignment.Stretch;
+            return null;
+        }
+
+        var width = RenderSize.Width;
+        var box = Math.Max(0, width - Padding.Left - Padding.Right);
+        var shift = ItemRoom.Title(width, reach, box, Math.Min(box, WordsWidth(_title)), room);
+
+        // The words' own box, centred where the stretched line centred them: the mark stands before the words, not the cell.
+        _title.HorizontalAlignment = HorizontalAlignment.Center;
+        var back = shift ?? 0;
+        _title.Margin = new Thickness(0, 0, back + back, 0);
+        return shift is null ? _title : null;
+    }
+
+    /// <summary>
+    /// The width <paramref name="line"/>'s words take whole, measured on a copy out of the tree: measuring the line itself in an
+    /// arrange pass would give it a constraint its panel does not, and the layout would never settle.
+    /// </summary>
+    private static double WordsWidth(TextBlock line)
+    {
+        var copy = new TextBlock
+        {
+            Text = line.Text,
+            FontSize = line.FontSize,
+            FontFamily = line.FontFamily,
+            FontWeight = line.FontWeight,
+            CharacterSpacing = line.CharacterSpacing,
+            TextWrapping = TextWrapping.NoWrap,
+        };
+        copy.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return copy.DesiredSize.Width;
+    }
+
+    /// <summary>
+    /// [S-18676] A tile's head band: its end moved back by the mark's room where the band holds it whole there (the mark in the
+    /// tile's corner), else where it was and the mark before it.
+    /// </summary>
+    private FrameworkElement? TileRoom(double room)
+    {
+        if (Children.OfType<TilePanel>().FirstOrDefault() is not { } panel)
+        {
+            return null;
+        }
+
+        var fits = room > 0 && panel.HoldsEnd(room);
+        panel.Mark = fits ? room : 0;
+        return room > 0 && !fits ? ShownEnd() : null;
     }
 
     /// <summary>The part shown on the value block's line in the row's end column (the reading, the end's texts, the button), or null.</summary>
@@ -499,6 +585,8 @@ public sealed partial class ItemView : Grid
 
         if (_style == ItemStyle.Table && draw.Columns is { } columns)
         {
+            _columns = columns;
+            _inner = draw.Inner;
             Columns(columns, draw.Inner);
         }
 

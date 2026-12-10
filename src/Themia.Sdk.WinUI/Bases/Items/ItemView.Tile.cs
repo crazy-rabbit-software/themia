@@ -58,6 +58,26 @@ public sealed partial class ItemView
 /// </summary>
 internal sealed partial class TilePanel : Panel
 {
+    /// <summary>[S-18676] The status mark's room at the head band's end: the end stands that much further in (0: none).</summary>
+    public double Mark
+    {
+        get => _mark;
+        set
+        {
+            if (!_mark.Equals(value))
+            {
+                _mark = value;
+                InvalidateArrange();
+            }
+        }
+    }
+
+    private double _mark;
+
+    /// <summary>[S-18676] Whether the head band holds the end whole with <paramref name="room"/> taken at its end.</summary>
+    public bool HoldsEnd(double room)
+        => Children.Count >= 5 && Children[1].DesiredSize.Width <= EndRoom(ActualWidth > 0 ? ActualWidth : TileLayout.Width) - room;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : TileLayout.Width;
@@ -88,9 +108,9 @@ internal sealed partial class TilePanel : Panel
         var (lead, end, title, subtitle, bar) = (Children[0], Children[1], Children[2], Children[3], Children[4]);
         var leadSize = lead.DesiredSize;
         lead.Arrange(new Rect(slots.Lead.X + ((slots.Lead.Width - leadSize.Width) / 2), slots.Lead.Y + ((slots.Lead.Height - leadSize.Height) / 2), leadSize.Width, leadSize.Height));
-        var endWidth = Math.Min(end.DesiredSize.Width, EndRoom(finalSize.Width));
+        var endWidth = Math.Min(end.DesiredSize.Width, EndRoom(finalSize.Width) - _mark);
         var endHeight = Math.Min(end.DesiredSize.Height, slots.Band.Height);
-        end.Arrange(new Rect(slots.Band.X + slots.Band.Width - endWidth, slots.Band.Y + ((slots.Band.Height - endHeight) / 2), endWidth, endHeight));
+        end.Arrange(new Rect(slots.Band.X + slots.Band.Width - _mark - endWidth, slots.Band.Y + ((slots.Band.Height - endHeight) / 2), endWidth, endHeight));
         title.Arrange(Rect(TitleBox(slots)));
         subtitle.Arrange(Rect(slots.Subtitle));
         bar.Arrange(Rect(slots.Bar));

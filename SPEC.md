@@ -15858,6 +15858,13 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-18675]** **The checks see the message** (`ItemDump`'s `messages`: its box, form, tone, parts and whether its action or
   sentence is cut): `scripts/item-check.py` and `scripts/gap-check.py` judge a card that shows it by its rules (`scripts/messages.py`:
   inside the inset, centred, its action whole, its sentence on a second line where one fits), never as items or a face.
+- **[S-18676]** **The stale mark's room in an item that is no row** (WR-54: "a little warning icon somewhere in the corner";
+  the face stays whole, the mark over no part): the top end item shortens only the line the mark stands on, never the whole
+  item (`ItemRoom`, `ItemView.Room`). A table row's widest flexible column (the bar, else the title) gives the room just before
+  the end, the lead and the end where every row has them, the mark before the end. A column's or a grid cell's centred title
+  moves back from the mark as far as it must while it stays whole, the mark at the card's top end inset; where it would have
+  to be cut (a row list's 60 column, a last column cut by the card's edge) the mark stands before its words. A tile's end
+  moves back in its head band where the band holds it whole, else the mark stands before it. Tests `ItemRoomTests.S18676_`.
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick
