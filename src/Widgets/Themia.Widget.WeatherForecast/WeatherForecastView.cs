@@ -35,8 +35,8 @@ namespace Themia.App.Widgets;
 /// [S-16440] WR-44, WR-46, WR-47 (owner, 2026-12-10): with no forecast the days are not drawn: the message base says why
 /// (<see cref="MessageView"/>) in place of the list, whatever the state (loading and offline quiet), and in place of the curve on a
 /// real error; the curve without a forecast for another reason keeps its face, a flat line (WR-48). [S-16441] A forecast kept
-/// through a failed refresh keeps its rows the same as a fresh one's: in the rows style the problem glyph stands in the first
-/// day's lead in place of its sky (no row gives up room for it); in the other styles it is the kit's status over the top end.
+/// through a failed refresh keeps its face whole, every day its sky (WR-54): the problem glyph is the kit's status at the
+/// content's top end in every style, before the top end day's end in the lists and the grid, at the inset over the curve.
 /// </para>
 /// </summary>
 internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOpens,
@@ -75,7 +75,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     /// <summary>[S-16440] The box the face is laid in: the view's, less a state's row over it.</summary>
     private WidgetArea _laid;
 
-    /// <summary>[S-16441] The problem lines the face says now (the rows' first lead, or the kit's status).</summary>
+    /// <summary>[S-16441] The problem lines the kit's status says now.</summary>
     private IReadOnlyList<string> _shownProblems = [];
 
     /// <summary>What is on screen: the style, its plan and the day the labels were computed for.</summary>
@@ -222,18 +222,16 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         var arrangement = ForecastItems.Arrangement(style);
         var area = _area;
 
-        // [S-16441] What the problem glyph says: a stale forecast's lines. In the table and the lists it is the first day's
-        // lead; elsewhere the kit's status over the top end.
+        // [S-16441] WR-54: a stale forecast's lines on the kit's status at the top end, in every style; the face stays whole.
         var problems = _problems;
         _shownProblems = problems;
-        var inLead = style is ForecastStyle.Table or ForecastStyle.List or ForecastStyle.ColumnList;
-        _mark.Show(inLead ? [] : problems, busy: false);
+        _mark.Show(problems, busy: false);
 
         // One clock reading for the whole build, so a forecast drawn across midnight cannot label two different days "Today".
         var today = DateOnly.FromDateTime(DateTime.Now);
         if (arrangement is { } items)
         {
-            ShowItems(days, today, items, area, inLead ? problems : []);
+            ShowItems(days, today, items, area);
             return;
         }
 
@@ -253,15 +251,18 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         ClearBody();
         _built = key;
 
-        _body.Children.Add(BuildCurve(days, today, (ForecastCurvePlan)plan));
+        var curve = BuildCurve(days, today, (ForecastCurvePlan)plan);
+        _body.Children.Add(curve);
+
+        // [S-16441] WR-54: the curve's columns reach the card's end; the mark stands before the last day's title, never over it.
+        KitStatus.Before(curve, problems.Count > 0 ? _lastTitle : null);
     }
 
     /// <summary>
     /// [S-16974] Every fetched day on the item base in <paramref name="arrangement"/>, its bars on the scale of every day laid
-    /// (the ones scrolled to too, so a scroll never redraws them, [S-16591]); the problem glyph in the first day's lead where
-    /// <paramref name="problems"/> say one ([S-16441]).
+    /// (the ones scrolled to too, so a scroll never redraws them, [S-16591]).
     /// </summary>
-    private void ShowItems(IReadOnlyList<ForecastDay> days, DateOnly today, ItemStyle arrangement, WidgetArea area, IReadOnlyList<string> problems)
+    private void ShowItems(IReadOnlyList<ForecastDay> days, DateOnly today, ItemStyle arrangement, WidgetArea area)
     {
         if (!_body.Children.Contains(_list))
         {
@@ -274,8 +275,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         var style = _config.Style;
         var (coldest, warmest) = ForecastItems.Extremes(days);
         var locale = Strings.Current;
-        var problem = problems.Count > 0 ? string.Join("\n", problems) : null;
-        var items = days.Select((day, i) => ForecastItems.Item(day, style, today, coldest, warmest, _config.ShowPrecipitation, locale, i == 0 ? problem : null)).ToList();
+        var items = days.Select(day => ForecastItems.Item(day, style, today, coldest, warmest, _config.ShowPrecipitation, locale)).ToList();
         _list.Arrangement = arrangement;
         _list.Gap = _config.Gap;
         _list.Titles = _config.ColumnTitles;

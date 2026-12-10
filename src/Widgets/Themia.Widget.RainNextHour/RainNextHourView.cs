@@ -101,7 +101,17 @@ internal sealed partial class RainNextHourView : Grid, IWidgetView, IWidgetOpens
         _words.ScaleX = scale;
         _words.ScaleY = scale;
         _top.Margin = new Thickness(FamilySpace.Inset, RainLayout.SentenceTopAt(scale), 0, 0);
-        _top.Width = area.IsMeasured ? Math.Max(0, (area.Width - (2 * FamilySpace.Inset)) / scale) : double.NaN;
+        FitTop();
+    }
+
+    /// <summary>
+    /// [S-16451] The sentence's room across the card at its scale; [S-12813] WR-54: less the stale mark's at the top end, so
+    /// the sentence and its caption end before the mark, never under it.
+    /// </summary>
+    private void FitTop()
+    {
+        var scale = _words.ScaleX > 0 ? _words.ScaleX : 1;
+        _top.Width = _area.IsMeasured ? Math.Max(0, (_area.Width - (2 * FamilySpace.Inset) - _status.Room) / scale) : double.NaN;
     }
 
     public IReadOnlyList<WidgetAction> ContextActions =>
@@ -155,6 +165,8 @@ internal sealed partial class RainNextHourView : Grid, IWidgetView, IWidgetOpens
         {
             _status.Clear();
         }
+
+        FitTop();
 
         // [S-16437] One face in every state (WR-10): the answer's sentence and its caption, a dry hour's too; with no nowcast
         // the sentence "--" and why the caption (not set up says nothing more: the card's Set up row says it).

@@ -75,20 +75,18 @@ public static class ForecastItems
     }
 
     /// <summary>
-    /// [S-16974] A day as an item in <paramref name="style"/>: its sky's glyph the lead (the problem glyph in the first day's place
-    /// where <paramref name="problem"/>, [S-16441]), the day its title (today strong, [S-727]), its range bar on the scale of
+    /// [S-16974] A day as an item in <paramref name="style"/>: its sky's glyph the lead (always: a stale forecast's glyph is the
+    /// kit's status at the content's top end, never a part of a day, [S-16441]), the day its title (today strong, [S-727]), its range bar on the scale of
     /// every day laid (<paramref name="coldest"/>..<paramref name="warmest"/>, its empty track without figures, [S-16440]). In the
     /// table and the lists: the sky in words with its chance and amount under it where the precipitation is on ([S-11147]),
     /// "low high" at its end in tabular figures ([S-16590]). In the row list: the high at its end over the standing bar, the low
     /// under it, the rain's amount at the foot (a blank one on a dry day, so the columns line up, [S-726]). In the grid: the high
     /// beside the low ([S-6171]).
     /// </summary>
-    public static Item Item(ForecastDay day, ForecastStyle style, DateOnly today, double coldest, double warmest, bool precipitation, Locale locale, string? problem = null)
+    public static Item Item(ForecastDay day, ForecastStyle style, DateOnly today, double coldest, double warmest, bool precipitation, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(day);
-        var lead = problem is { Length: > 0 }
-            ? new ItemLead(Glyphs.Warning, ColourRole.Caution)
-            : new ItemLead(WeatherGlyph.Of(WeatherReport.Look(day.Code)), ColourRole.TextSecondary);
+        var lead = new ItemLead(WeatherGlyph.Of(WeatherReport.Look(day.Code)), ColourRole.TextSecondary);
         var bar = ItemBar.Track;
         if (day.Low is { } low && day.High is { } high)
         {
@@ -97,7 +95,7 @@ public static class ForecastItems
         }
 
         var label = WeatherReport.DayLabel(locale, day.Day, today);
-        var tooltip = problem is { Length: > 0 } ? problem : Describe(day, locale);
+        var tooltip = Describe(day, locale);
         var (subtitle, end, note) = style switch
         {
             ForecastStyle.RowList => (WeatherReport.Degrees(day.Low), ItemEnd.Text(WeatherReport.Degrees(day.High), ColourRole.TextPrimary),

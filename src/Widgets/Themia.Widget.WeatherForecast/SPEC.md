@@ -95,7 +95,7 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   glyph is the kit's status in the card's corner (WR-54), never in a row's lead.
 - **[S-16590]** **The temperature bars line up** (owner, 2026-11-23: "for the weather forecast widget the temperature bars
   should be aligned to each other"): the table's columns are every row's ([S-16956]): the values in tabular figures, their
-  column the widest value's, the bar before it, the lead one width whatever it holds (the sky or the problem glyph); the row
+  column the widest value's, the bar before it, the lead one width whatever sky it holds; the row
   list's standing bars share their top and foot (each part above and under them one line on every column). Test
   `ItemBaseTests.S16956_`.
 - **[S-16591]** **The days past the card are scrolled to** (owner, 2026-11-23: "the weather forecast lists are not scrollable
@@ -107,8 +107,7 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
 
 - **[S-16974]** **The forecast on the item base** (owner, 2026-11-23: "the weather should be integrated into the same component
   too ... weather should not loose any features"): a day is an item (`ForecastItems.Item`) in every style but the curve:
-  its sky the lead (the problem glyph in the first day's place where the forecast is stale, in the table and the lists,
-  [S-16441]), the day the title (today strong), the range bar ([S-16949]: its empty track without figures, [S-16440]), and in
+  its sky the lead (in every state: a stale forecast's glyph is the kit's status at the top end, [S-16441]), the day the title (today strong), the range bar ([S-16949]: its empty track without figures, [S-16440]), and in
   the table and the lists the conditions under it and "low high" at its end, in the row list the high over the standing bar,
   the low under it and the rain at its foot, in the grid the high beside the low. Its page: the place, the precipitation
   switch, then on the base's styles **Each item shows** (Sky, Day, Conditions, Range, Low and high in order: the table's

@@ -528,9 +528,37 @@ public sealed partial class ItemList : Panel, IStatusRoom
         InvalidateArrange();
     }
 
+    /// <summary>
+    /// [S-12834] WR-54: whether the list stands at the content's top end, under the status's corner (true by default). A list
+    /// under a field of its own (the contacts' search) is not: the field takes the mark (<see cref="SearchBox.TakesStatus"/>),
+    /// and the list leaves its top item whole and the mark where the field puts it.
+    /// </summary>
+    public bool TakesStatus
+    {
+        get => _takesStatus;
+        set
+        {
+            if (_takesStatus != value)
+            {
+                _takesStatus = value;
+                InvalidateArrange();
+            }
+        }
+    }
+
+    private bool _takesStatus = true;
+
     /// <summary>The room laid on the item (or the titles) at the card's top end corner, the one before let go.</summary>
     private void ApplyRoom()
     {
+        if (!_takesStatus)
+        {
+            _titles.Margin = default;
+            _roomed?.Room(0);
+            _roomed = null;
+            return;
+        }
+
         var titled = _titles.Visibility == Visibility.Visible;
         _titles.Margin = new Thickness(0, 0, titled ? _statusRoom : 0, 0);
         var top = titled ? null : _lay.Boxes.Where(b => b.Index < _views.Count && b.Y <= _lay.Header + LayoutMath.Tolerance).OrderByDescending(b => b.Right).Select(b => _views[b.Index]).FirstOrDefault();

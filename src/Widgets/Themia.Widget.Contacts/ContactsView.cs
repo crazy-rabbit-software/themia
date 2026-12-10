@@ -329,6 +329,10 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         _search.Fill(_fieldSlot.Height, edgeToEdge: true);
         _search.VerticalAlignment = VerticalAlignment.Center;
         _list.Margin = field ? default : ListEdge.Margin;
+
+        // [S-12834] WR-54: with the field on the top edge the stale mark stands in it, before its magnifier; else on the top person.
+        _list.TakesStatus = !field;
+        _search.TakesStatus = field;
         _state.Margin = field ? new Thickness(0, FamilySpace.Inset, 0, 0) : default;
 
         var screen = _feed.Screen(locale);
