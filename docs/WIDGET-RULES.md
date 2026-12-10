@@ -182,6 +182,13 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   inside of the segment with the given color, not all of the segements in the max segment color." This changes WR-37's
   "the color of the gauge should then change to show the color of the segment the value is currently in": the value's arc
   is no longer one colour.
+- **WR-44 An error or a widget not set up shows no items: its own base design.** 2026-12-10, shown lists whose first "--"
+  item carried the reason and its button (WR-41) in every state, errors and the missing account included: "when there is
+  an error or the widget is not properly setup it should not show the individual items anymore. there it should show a
+  separate base design of the error message or of the setup prompt." For an error and for a widget not set up this takes
+  back WR-41's first item and WR-10's kept face.
+- **WR-45 The thin row's button has its own size.** 2026-12-10, shown a thin row (30 tall) whose button filled its height:
+  "in the thin row the button should have a different size."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
