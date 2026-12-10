@@ -48,6 +48,9 @@ public enum StockStyle
 /// </summary>
 public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IStyled, IExchangePair, IOffersShared, IChartLooks, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18649] Its tiles' widest value (WR-51): a price, a holding's worth or a rate over its currency, "99,999.99 USD".</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Price(locale);
+
     /// <summary>[S-18645] The item base the Number style's items are drawn in; a graph style keeps the row item.</summary>
     public Themia.Sdk.Bases.ItemBase Base { get; set; }
 

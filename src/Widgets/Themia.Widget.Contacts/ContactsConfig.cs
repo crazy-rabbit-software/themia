@@ -82,6 +82,9 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
 /// </summary>
 public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, IListDensity
 {
+    /// <summary>[S-18649] Its tiles carry no reading (WR-51): a phone number is a text at the end.</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
+
     /// <summary>[S-11406] A new contacts list's rows.</summary>
     public const int DefaultRows = 5;
 
@@ -176,6 +179,9 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
 /// </summary>
 public sealed class ContactConfig : ContactsBaseConfig, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18649] Its tiles carry no reading (WR-51): a phone number is a text at the end.</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
+
     /// <summary>[S-18645] The item base its item is drawn in.</summary>
     public Themia.Sdk.Bases.ItemBase Base { get; set; }
 

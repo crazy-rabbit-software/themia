@@ -1,0 +1,51 @@
+using Themia.Core.Localization;
+using Themia.Modules.Tests.Modules;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Items;
+using Xunit;
+
+namespace Themia.Modules.Tests;
+
+/// <summary>
+/// [S-18649] Every kind whose items can stand as tiles (a single item's Tile base, a list's Grid) states its tiles' widest value
+/// (WR-51: "One size per kind"), so a new kind cannot draw tiles whose value size follows the value shown.
+/// </summary>
+public sealed class TileValueTests
+{
+    /// <summary>The kinds whose widest value does not fit a tile at the smallest step: a value that wide is cut with its ellipsis.</summary>
+    private static readonly HashSet<string> Cut = new(StringComparer.Ordinal) { "networkAdapters", "recycleBin", "stock" };
+
+    [Fact]
+    public void S18649_every_tile_kind_states_its_widest_value()
+    {
+        var tiles = new List<string>();
+        var cut = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var module in ModuleRegistry.Widgets)
+        {
+            var kind = module.Descriptor.Id.Value;
+            var config = module.Descriptor.CreateDefault();
+            if (config is not (IItemBase or IItemList))
+            {
+                continue;
+            }
+
+            tiles.Add(kind);
+            var stated = Assert.IsAssignableFrom<ITileValue>(config);
+            foreach (var locale in LanguageResolver.All)
+            {
+                if (stated.TileWidest(locale) is { } widest)
+                {
+                    Assert.False(string.IsNullOrWhiteSpace(widest.Value), $"{kind} ({locale}) states an empty widest value");
+                    // Which kinds are cut is named in English: the estimate of other scripts' figures is wider than they draw.
+                    if (locale == Locale.En && !TileLayout.Fits(widest, lead: true))
+                    {
+                        cut.Add(kind);
+                    }
+                }
+            }
+        }
+
+        Assert.NotEmpty(tiles);
+        Assert.True(Cut.SetEquals(cut), $"cut: {string.Join(", ", cut)}");
+    }
+}

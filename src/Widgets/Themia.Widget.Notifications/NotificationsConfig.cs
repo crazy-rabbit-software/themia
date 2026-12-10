@@ -11,6 +11,9 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemList, IStyled, IListDensity
 {
+    /// <summary>[S-18649] Its tiles carry no reading (WR-51): a notification's time is a text at the end.</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
+
     /// <summary>[S-11404] A new notification list's rows: the dense lists' five (WR-19).</summary>
     public const int DefaultRows = 5;
 

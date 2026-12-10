@@ -171,7 +171,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             if (_plain is not null)
             {
                 // [S-18645] The Number style in the item base the config names.
-                Themia.Sdk.WinUI.Items.ItemFace.InBase(_plain, _config.Base);
+                Themia.Sdk.WinUI.Items.ItemFace.InBase(_plain, _config);
                 _plain.Show(items, draw);
             }
         }

@@ -27,17 +27,21 @@ public sealed partial class ItemFace : Grid
     public ItemList List { get; }
 
     /// <summary>[S-18645] The base the item is drawn in: its list's arrangement of that base.</summary>
-    public ItemBase Base
-    {
-        get => ItemBases.Of(List.Arrangement) ?? ItemBase.Row;
-        set => InBase(List, value);
-    }
+    public ItemBase Base => ItemBases.Of(List.Arrangement) ?? ItemBase.Row;
 
-    /// <summary>[S-18645] Lay <paramref name="list"/>'s items in <paramref name="itemBase"/>: its arrangement.</summary>
-    public static void InBase(ItemList list, ItemBase itemBase)
+    /// <summary>[S-18645] [S-18649] Draw the item as <paramref name="config"/> says: in its base, a tile's value at its kind's one size.</summary>
+    public void In(IItemBase config) => InBase(List, config);
+
+    /// <summary>
+    /// [S-18645] Lay <paramref name="list"/>'s items in <paramref name="config"/>'s base: its arrangement; [S-18649] a tile's value
+    /// at the one size its kind's widest value fits (WR-51).
+    /// </summary>
+    public static void InBase(ItemList list, IItemBase config)
     {
         ArgumentNullException.ThrowIfNull(list);
-        list.Arrangement = ItemBases.Style(itemBase);
+        ArgumentNullException.ThrowIfNull(config);
+        list.Arrangement = ItemBases.Style(config.Base);
+        list.TileWidest = config.TileWidest(Themia.Core.Localization.Strings.Current);
     }
 
     /// <summary>[S-16637] Show <paramref name="item"/> without the parts <paramref name="draw"/> leaves out.</summary>

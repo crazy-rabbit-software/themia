@@ -25,6 +25,10 @@ public sealed partial class ItemView
         }
 
         _figure.TextAlignment = TextAlignment.Right;
+
+        // [S-18649] A value wider than its kind's one size allows (a kind whose widest does not fit at the smallest step) is cut
+        // with its ellipsis, its size kept.
+        _figure.TextTrimming = TextTrimming.CharacterEllipsis;
         foreach (var part in new FrameworkElement[] { _figure, _ends, _action })
         {
             part.HorizontalAlignment = HorizontalAlignment.Right;
@@ -35,7 +39,7 @@ public sealed partial class ItemView
         _bar.HorizontalAlignment = HorizontalAlignment.Stretch;
         _bar.Height = Themia.Sdk.Kit.FamilyShape.Track;
         _bar.Margin = default;
-        Children.Add(new TilePanel(this) { Children = { _lead, _block, _title, _subtitle, _bar } });
+        Children.Add(new TilePanel { Children = { _lead, _block, _title, _subtitle, _bar } });
     }
 
     /// <summary>[S-18646] The title on two lines where the item has no subtitle (<see cref="TileLayout.TitleLines"/>), else one.</summary>
@@ -45,26 +49,6 @@ public sealed partial class ItemView
         _title.MaxLines = lines;
         _title.TextWrapping = lines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
     }
-
-    /// <summary>
-    /// [S-18646] Fit the value's line in <paramref name="room"/> (WR-21: the number and its unit one line at one size): at its
-    /// own size where it fits, else the whole line smaller as one (<see cref="TileLayout.ValueSize"/>); the unit never falls away.
-    /// </summary>
-    internal void FitEnd(double room)
-    {
-        if (_figure.Visibility != Visibility.Visible)
-        {
-            return;
-        }
-
-        _figureSize ??= _figure.FontSize;
-        _figure.FontSize = _figureSize.Value;
-        _figure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        _figure.FontSize = TileLayout.ValueSize(_figure.DesiredSize.Width, room, _figureSize.Value);
-    }
-
-    /// <summary>The value line's own size (its step's), which <see cref="FitEnd"/> draws it at wherever it fits.</summary>
-    private double? _figureSize;
 }
 
 /// <summary>
@@ -72,7 +56,7 @@ public sealed partial class ItemView
 /// in the head band and centred down it (no wider than the band left of the lead), the title and the subtitle across (a
 /// two-line title over both their lines), the bar along the foot.
 /// </summary>
-internal sealed partial class TilePanel(ItemView owner) : Panel
+internal sealed partial class TilePanel : Panel
 {
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -85,7 +69,6 @@ internal sealed partial class TilePanel(ItemView owner) : Panel
         }
 
         Children[0].Measure(new Size(slots.Lead.Width, slots.Lead.Height));
-        owner.FitEnd(EndRoom(width));
         Children[1].Measure(new Size(EndRoom(width), slots.Band.Height));
         var title = TitleBox(slots);
         Children[2].Measure(new Size(title.Width, title.Height));

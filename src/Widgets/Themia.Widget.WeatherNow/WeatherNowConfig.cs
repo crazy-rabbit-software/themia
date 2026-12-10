@@ -10,6 +10,9 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class WeatherNowConfig : WeatherConfig, IInterests, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18649] Its tiles' widest value (WR-51): the temperature, "-129 °F".</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Temperature(locale);
+
     /// <summary>[S-18645] The item base its item is drawn in.</summary>
     public Themia.Sdk.Bases.ItemBase Base { get; set; }
 

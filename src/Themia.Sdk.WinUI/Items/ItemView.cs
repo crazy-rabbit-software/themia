@@ -18,6 +18,9 @@ namespace Themia.Sdk.WinUI.Items;
 /// <param name="EndWidth">[S-17181] The one width of a List or Column list item's end where the list's columns are even; 0 its own.</param>
 public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Shape, bool Stock = false, IReadOnlyList<ItemColumn>? Columns = null, double Inner = 0, double EndWidth = 0)
 {
+    /// <summary>[S-18649] The kind's widest value (<see cref="Themia.Sdk.Bases.ITileValue"/>): a tile's value draws at the one step it fits; null for none.</summary>
+    public Themia.Sdk.Kit.ReadoutText? Widest { get; init; }
+
     /// <summary>Whether <paramref name="item"/> draws <paramref name="part"/>: it has one and the user did not leave it out.</summary>
     public bool Draws(Item item, ItemPart part) => item.Has(part) && !Hidden.Contains(part);
 }
@@ -352,6 +355,7 @@ public sealed partial class ItemView : Grid
         _subtitle.TextAlignment = TextAlignment.Center;
         _note.TextAlignment = TextAlignment.Center;
         _figure.TextAlignment = TextAlignment.Center;
+        _figure.TextTrimming = TextTrimming.CharacterEllipsis;
         _title.MinHeight = FamilyType.Body.LineHeight;
         _subtitle.MinHeight = FamilyType.Body.LineHeight;
         _note.MinHeight = FamilyType.Caption.LineHeight;
@@ -444,6 +448,11 @@ public sealed partial class ItemView : Grid
         }
 
         ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null);
+        if (_tile)
+        {
+            // [S-18649] One value size per kind (WR-51): its widest value's step, never the value's own.
+            Family.Step(_figure, Themia.Sdk.Bases.TileLayout.ValueStep(draw.Widest, draw.Shape.Lead || _lead.Visibility == Visibility.Visible));
+        }
 
         // [S-18642] The thin row item draws no bar (WR-42): its value stands alone at its end.
         if (item.Bar is { } bar && !draw.Hidden.Contains(ItemPart.Bar) && ItemLayout.DrawsBar(_style))
@@ -604,20 +613,6 @@ public sealed partial class ItemView : Grid
         _figure.HorizontalAlignment = align;
         _ends.HorizontalAlignment = align;
         _figure.TextAlignment = barred ? TextAlignment.Center : TextAlignment.Right;
-    }
-
-    /// <summary>
-    /// [S-16942] A kind's own column's value fits its column as the tile's fits its band: a reading's line (its number and unit)
-    /// drawn smaller as one where it is wider than the column, the unit never dropped (WR-21).
-    /// </summary>
-    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
-    {
-        if (_vertical && double.IsFinite(availableSize.Width))
-        {
-            FitEnd(Math.Max(0, availableSize.Width - Padding.Left - Padding.Right));
-        }
-
-        return base.MeasureOverride(availableSize);
     }
 
     private void Place(FrameworkElement element, int row, int column, int span = 1)

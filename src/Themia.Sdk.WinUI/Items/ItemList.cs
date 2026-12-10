@@ -260,12 +260,18 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
     }
 
+    /// <summary>
+    /// [S-18649] The kind's widest value (<see cref="Themia.Sdk.Bases.ITileValue"/>), from its config: every tile draws its value
+    /// at the one step it fits (WR-51); null for none.
+    /// </summary>
+    public Themia.Sdk.Kit.ReadoutText? TileWidest { get; set; }
+
     /// <summary>The item views made, taken down and shown again for <paramref name="items"/>.</summary>
     private void Fill(IReadOnlyList<Item> items, ItemDraw draw, IReadOnlyList<ItemPart>? parts)
     {
         var was = _items.Count;
         _items = items;
-        _draw = draw;
+        _draw = draw with { Widest = TileWidest };
         _parts = parts ?? [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.Bar, ItemPart.End];
 
         // [S-17180] An item's bar place is how it is built: made again where it moves.
@@ -332,6 +338,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         Gap = config.Gap;
         Titles = config.ColumnTitles;
         PartTitle ??= ItemMenuLines.PartName;
+        TileWidest = config.TileWidest(Themia.Core.Localization.Strings.Current);
         Show(items, new ItemDraw(config.HiddenParts, shape, stock), ItemOrder.Shown(offered, config));
     }
 

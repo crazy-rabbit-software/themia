@@ -133,7 +133,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetOpens, IWi
             : ContactsStr.WidgetsA_Contacts_None.Text(locale);
         var item = _shown is { } person ? ContactItems.Item(person) : ContactItems.Nobody(why);
         Card.Key = _shown is { } key ? LinkKeys.PersonLink(key.Email, key.Name) : null;
-        _face.Base = _config.Base;
+        _face.In(_config);
         _face.Show(item, new ItemDraw(_config.HiddenParts, ItemShape.Of(ContactItems.Parts, _config.HiddenParts)));
     }
 

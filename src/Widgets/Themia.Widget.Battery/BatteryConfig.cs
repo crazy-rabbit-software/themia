@@ -9,6 +9,9 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class BatteryConfig : WidgetConfig, IItemParts, IReadsSystem, Themia.Sdk.Bases.IItemBase
 {
+    /// <summary>[S-18649] Its tiles' widest value (WR-51): its charge, "100 %".</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
+
     /// <summary>[S-18645] The item base its battery is drawn in.</summary>
     public Themia.Sdk.Bases.ItemBase Base { get; set; }
 

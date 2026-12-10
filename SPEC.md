@@ -15862,13 +15862,25 @@ item base's machinery above draws them; what each base is stands in one place, t
   the left, the end (the value block's one line, a text or the button) at the right, both centred down the band; 4 under it
   the title (Body) over the subtitle (Caption, the note after it on its line), from the inset's left, cut at its right; 4
   under them the bar along the foot across the inset, one inset over the tile's edge. An item without a subtitle gives its
-  title two lines (the subtitle's line and the gap over the bar hold the second, `TileLayout.TitleLines`); a reading whose
-  number and unit the band right of the lead cannot hold (`TileLayout.EndRoom`) is that one line drawn smaller as one until
-  it fits, never under the legibility floor, its unit never dropped (`TileLayout.ValueSize`; WR-21, 2026-12-09: "the unit
-  should be shown in the same font size as the value itself": "866 KB/s" had read "866", the widget audit, 2026-12-10).
+  title two lines (the subtitle's line and the gap over the bar hold the second, `TileLayout.TitleLines`); a reading's
+  number and unit stand on one line at one size, the unit never dropped (WR-21, 2026-12-09: "the unit should be shown in the
+  same font size as the value itself": "866 KB/s" had read "866"), at its kind's one size ([S-18649]).
   110 × 100, whole cells of the default grid, for every kind (WR-19); a part an item has none of
   leaves its place empty and moves nothing (WR-11); a grid's cells keep that size, whole columns with the room past them at
   the right (WR-4). Tests `ItemBasesTests.S18646_`.
+- **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew smaller
+  than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind whose items can
+  stand as tiles (an `IItemBase`, an `IItemList`: both are `ITileValue`, so none can leave it out) states its widest value
+  once, the widest text its formatter can give (`TileValues`: a percentage "100 %", a size "1023 MB", a rate "1023 MB/s", a
+  temperature "-129 °F", a price "99,999.99 USD"; none where its end is a text, a time or a button). Every tile of the kind
+  draws its value at the largest step that widest fits beside the lead at the tile's one width (`TileLayout.ValueStep`: the
+  value's own 16, then 14, then 12, semibold, the unit at the number's size), whatever the value is now: it never changes
+  while running, and a grid of one kind's tiles is equal by construction. A value still wider at the smallest step is cut
+  with its ellipsis (`TileLayout.Fits`): the stock's prices and rates over their currency (its usual "418.62 USD" too), a
+  network adapter's rate of four figures ("1023 MB/s") and the Recycle Bin's size of four figures ("1023 MB"); those three
+  kinds draw at the smallest step. The step is chosen in the language's own figures (an estimate, wider than other scripts'
+  figures draw, so a percentage in Arabic figures draws smaller than in Latin ones). This replaces the per-tile fit of the value's own text (`TileLayout.ValueSize`, the widget
+  audit's, 2026-12-10). Tests `ItemBasesTests.S18649_`, `TileValueTests.S18649_`.
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick

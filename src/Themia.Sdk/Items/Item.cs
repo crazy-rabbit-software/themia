@@ -279,7 +279,7 @@ public interface IItemParts
 /// <summary>
 /// [S-16951] An item list's shared shape: its style, the grid blocks between two items, its rows and a table's column titles.
 /// </summary>
-public interface IItemList : IItemParts, IKitRows
+public interface IItemList : IItemParts, IKitRows, Themia.Sdk.Bases.ITileValue
 {
     /// <summary>The arrangement it draws now.</summary>
     ItemStyle Arrangement { get; }

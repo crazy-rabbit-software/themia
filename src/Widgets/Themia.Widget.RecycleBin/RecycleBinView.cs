@@ -109,7 +109,7 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
 
         var item = RecycleBinLayout.Item(Strings.Current, _state());
         ToolTipService.SetToolTip(this, item.Tooltip);
-        _face.Base = _config.Base;
+        _face.In(_config);
         _face.Show(item, new ItemDraw([], RecycleBinLayout.Shape));
     }
 

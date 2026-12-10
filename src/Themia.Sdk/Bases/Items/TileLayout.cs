@@ -1,4 +1,5 @@
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Bases;
@@ -78,20 +79,50 @@ public static class TileLayout
         => Math.Max(0, Math.Max(0, width - (2 * FamilySpace.Inset)) - (lead ? LeadSide + FamilySpace.S2 : 0));
 
     /// <summary>
-    /// [S-18646] The size a value's line (the number and its unit, one line at one size, WR-21) is drawn at in
-    /// <paramref name="room"/> when at <paramref name="size"/> it is <paramref name="width"/> wide: its own size where it fits,
-    /// else the line smaller as one until it does, never under the legibility floor (<see cref="Themia.Core.Widgets.ScaleFloor.Text"/>).
-    /// The unit is never dropped ("866 KB/s" in a tile had read "866").
+    /// [S-18649] The steps a tile's value line may take, largest first: the value block's own (16 on 24), then the Body's 14 and
+    /// the Caption's 12, all semibold, the unit at the number's size (WR-21).
     /// </summary>
-    public static double ValueSize(double width, double room, double size)
+    public static IReadOnlyList<TypeStep> ValueSteps => [ItemLayout.ValueType, FamilyType.BodyStrong, ItemLayout.ValueTypeOf(ItemDensity.Dense)];
+
+    /// <summary>[S-18649] The value line of <paramref name="text"/> on <paramref name="step"/>: the number, a space and its unit at one size, estimated in DIPs.</summary>
+    public static double LineWidth(TypeStep step, ReadoutText text)
     {
-        if (!(width > room + Themia.Core.Widgets.LayoutMath.Tolerance) || !(width > 0) || !(size > 0))
+        var unit = (text.Unit ?? string.Empty).Trim();
+        return Math.Ceiling((HeroFit.Ems(text.Value) + (unit.Length > 0 ? HeroFit.Ems(" " + unit) : 0)) * step.FontSize);
+    }
+
+    /// <summary>
+    /// [S-18649] The one step every tile of a kind draws its value at (owner, 2026-12-10, WR-51: "One size per kind"): the largest
+    /// of <see cref="ValueSteps"/> at which the kind's <paramref name="widest"/> value (<see cref="ITileValue"/>) fits the head
+    /// band's room right of the lead (<see cref="EndRoom"/> at the tile's one width), the smallest where none does; the value's
+    /// own step where the kind has no reading. Never chosen from the value shown now: it does not change while running, and the
+    /// tiles of a grid are equal by construction.
+    /// </summary>
+    public static TypeStep ValueStep(ReadoutText? widest, bool lead)
+    {
+        var steps = ValueSteps;
+        if (widest is not { } text)
         {
-            return size;
+            return steps[0];
         }
 
-        return Math.Max(Math.Min(size, Themia.Core.Widgets.ScaleFloor.Text), Math.Floor(size * Math.Max(0, room) / width * 2) / 2);
+        var room = EndRoom(Width, lead);
+        foreach (var step in steps)
+        {
+            if (LineWidth(step, text) <= room + LayoutMath.Tolerance)
+            {
+                return step;
+            }
+        }
+
+        return steps[^1];
     }
+
+    /// <summary>
+    /// [S-18649] Whether a kind's <paramref name="widest"/> value fits its tile at the smallest step; where it does not, a value
+    /// that wide is cut with its ellipsis (the stock's prices, a rate of four figures).
+    /// </summary>
+    public static bool Fits(ReadoutText widest, bool lead) => LineWidth(ValueSteps[^1], widest) <= EndRoom(Width, lead) + LayoutMath.Tolerance;
 }
 
 /// <summary>[S-18646] A box of a tile, in DIPs from its top-left.</summary>

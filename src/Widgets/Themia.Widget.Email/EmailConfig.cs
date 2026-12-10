@@ -24,6 +24,9 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests, IItemList, IChoosesAccounts, IListDensity
 {
+    /// <summary>[S-18649] Its tiles carry no reading (WR-51): a message's time is a text at the end.</summary>
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
+
     /// <summary>[S-11402] A new Mail widget's rows.</summary>
     public const int DefaultRows = 5;
 
