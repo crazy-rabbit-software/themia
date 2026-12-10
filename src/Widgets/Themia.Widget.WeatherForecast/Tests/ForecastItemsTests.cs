@@ -14,8 +14,8 @@ public sealed class ForecastItemsTests
 
     private static readonly ForecastDay Rainy = new(Today, 61, 6, 13, 2.6) { PrecipitationChance = 75 };
 
-    private static Item Of(ForecastStyle style, bool precipitation = true, string? problem = null)
-        => ForecastItems.Item(Rainy, style, Today, 3, 14, precipitation, Locale.En, problem);
+    private static Item Of(ForecastStyle style, bool precipitation = true)
+        => ForecastItems.Item(Rainy, style, Today, 3, 14, precipitation, Locale.En);
 
     [Fact]
     public void S16974_S725_a_tables_day_is_its_sky_its_day_its_range_and_low_high()
@@ -55,7 +55,7 @@ public sealed class ForecastItemsTests
     }
 
     [Fact]
-    public void S16440_S16441_S18782_no_figures_keep_the_empty_track_one_default_reading_and_the_problem_glyph_leads_the_first_day()
+    public void S16440_S16441_S18782_no_figures_keep_the_empty_track_one_default_reading_and_every_day_keeps_its_sky()
     {
         var unread = ForecastItems.Item(new ForecastDay(Today, null, null, null, null), ForecastStyle.Table, Today, 0, 1, true, Locale.En);
         Assert.Equal((0.0, 0.0), (unread.Bar!.From, unread.Bar.To));
@@ -64,8 +64,8 @@ public sealed class ForecastItemsTests
         Assert.Equal("--", unread.End!.Value);
         Assert.Equal($"-- {WeatherReport.Degrees(13)}", ForecastItems.LowHigh(new ForecastDay(Today, null, null, 13, null)));
 
-        var stale = Of(ForecastStyle.Table, problem: "No network");
-        Assert.Equal((Themia.App.Shell.Glyphs.Warning, "No network"), (stale.Lead!.Glyph, stale.Tooltip));
+        // WR-54: a day's lead is its sky whatever the forecast's state; a stale forecast's glyph is the kit's status, never a lead.
+        Assert.Equal(WeatherGlyph.Of(WeatherReport.Look(Rainy.Code)), Of(ForecastStyle.Table).Lead!.Glyph);
     }
 
     [Fact]

@@ -33,7 +33,7 @@ namespace Themia.Sdk.WinUI;
 /// of inputs should never happen"). Its keys are the field's.
 /// </para>
 /// </summary>
-public sealed partial class SearchBox : Grid
+public sealed partial class SearchBox : Grid, IStatusRoom
 {
     private const string Scope = "search";
 
@@ -140,6 +140,8 @@ public sealed partial class SearchBox : Grid
         }
 
         box.MinHeight = 0;
+        _basePadding ??= box.Padding;
+        box.Padding = box.Padding with { Right = _basePadding.Value.Right + (_takesStatus ? _statusRoom : 0) };
         var spare = Math.Max(0, _fill - FamilyType.Body.LineHeight - (2 * FamilyShape.Hairline));
         var over = Math.Floor(spare / 2);
         box.Padding = box.Padding with { Top = over, Bottom = spare - over };
@@ -460,7 +462,76 @@ public sealed partial class SearchBox : Grid
         }
 
         FitBox(box);
+        StandStatus();
     }
+
+    /// <summary>The text box's own padding, before the status's room is added at its end.</summary>
+    private Thickness? _basePadding;
+
+    private double _statusRoom;
+    private bool _takesStatus;
+
+    /// <summary>
+    /// [S-12834] WR-54: a field on the content's top edge takes the status's mark (a stale list's warning): it stands inside the
+    /// field before the magnifier, the family's gap between them (<see cref="KitStatus.Before"/>), and the words and the
+    /// placeholder end before it, so the two never overlap at any size. Off (the default), the field leaves the mark alone.
+    /// </summary>
+    public bool TakesStatus
+    {
+        get => _takesStatus;
+        set
+        {
+            if (_takesStatus == value)
+            {
+                return;
+            }
+
+            _takesStatus = value;
+            if (Inner() is { } box)
+            {
+                FitBox(box);
+            }
+
+            StandStatus();
+        }
+    }
+
+    /// <inheritdoc />
+    public void StatusRoom(double width)
+    {
+        _statusRoom = double.IsFinite(width) ? Math.Max(0, width) : 0;
+        if (Inner() is { } box)
+        {
+            FitBox(box);
+        }
+
+        StandStatus();
+    }
+
+    /// <summary>The mark before the magnifier while the field takes it; let go (back to its corner) when it stops.</summary>
+    private void StandStatus()
+    {
+        if (Size != SearchSize.Field)
+        {
+            return;
+        }
+
+        if (_takesStatus)
+        {
+            if (Inner() is { } box && Named(box, "QueryButton") is { } query)
+            {
+                KitStatus.Before(this, query);
+                _standing = true;
+            }
+        }
+        else if (_standing)
+        {
+            KitStatus.Before(this, null);
+            _standing = false;
+        }
+    }
+
+    private bool _standing;
 
     /// <summary>
     /// [S-13950] The line's text box: no 32 minimum, no padding (the words at the line's text edge), and neither the clear

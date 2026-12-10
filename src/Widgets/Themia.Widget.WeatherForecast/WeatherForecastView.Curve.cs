@@ -78,7 +78,9 @@ internal sealed partial class WeatherForecastView
             Grid.SetColumn(hit, i);
             columns.Children.Add(hit);
 
-            Put(grid, DayText(day, today), 0, i);
+            var title = DayText(day, today);
+            Put(grid, title, 0, i);
+            _lastTitle = title;
 
             if (plan.Icon)
             {
@@ -102,6 +104,9 @@ internal sealed partial class WeatherForecastView
         columns.Children.Add(grid);
         return columns;
     }
+
+    /// <summary>[S-16441] WR-54: the last day's title on the curve: a stale forecast's mark stands before it, over no part.</summary>
+    private FrameworkElement? _lastTitle;
 
     /// <summary>[S-16439] The room past the days' columns as a column of its own (none where the days reach the edge).</summary>
     private static void Past(Grid grid, double right)
