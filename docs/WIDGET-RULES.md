@@ -189,6 +189,25 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   back WR-41's first item and WR-10's kept face.
 - **WR-45 The thin row's button has its own size.** 2026-12-10, shown a thin row (30 tall) whose button filled its height:
   "in the thin row the button should have a different size."
+- **WR-46 A list with nothing to show shows that base design too.** 2026-12-10, asked what a list that works but has
+  nothing to show does (empty inbox, Bluetooth turned off, still loading) now that an error and a widget not set up have
+  their own base design (WR-44): "New base design too" (the choice read: empty, turned off and loading also drop the
+  "--" items and show the same message design as an error, without the warning look). This takes back WR-41.
+- **WR-47 Every widget switches to that base design.** 2026-12-10, asked which widgets switch to it on an error or when
+  not set up: "Every widget" (the choice read: lists, single items, gauges, graphs and calendars all show the error or
+  setup design in place of their face).
+- **WR-48 A reading without data keeps its face.** 2026-12-10, asked what a gauge, graph or single item without data
+  shows under WR-44 (no GPU in this PC, a sensor that gives nothing, ping without an answer): "Keep face with "--""
+  (the choice read: the 19 Nov words stay; only real errors and missing setup switch to the new base design).
+- **WR-49 The forecast's Row list stays.** 2026-12-10, asked whether the weather forecast's Row list style (each day a
+  column: day, icon, high, upright bar, low) goes with the column item (WR-40): "Keep it".
+- **WR-50 A drive without usage has no bar.** 2026-12-10, asked whether a network drive that is not connected keeps its
+  empty bar now that the bar is a short one at the item's end (2026-11-23 he had said: "the network drives should show
+  the progress bar even if they are not connected. otherwise they have empty looking space."): "No bar".
+- **WR-51 A tile's value has one size per kind.** 2026-12-10, asked what a tile does with a value too wide for it
+  ("3.4 MB/s"), shown that one tile drew its value smaller than its neighbours: "One size per kind" (the choice read:
+  each kind's tiles use one fixed value size that fits its widest possible value; never changes while running, all tiles
+  of a grid equal).
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
