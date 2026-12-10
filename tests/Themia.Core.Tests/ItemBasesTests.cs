@@ -81,6 +81,27 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
+    public void S18648_the_thin_row_button_has_its_own_smaller_size_with_room_over_and_under()
+    {
+        // WR-45 (owner, 2026-12-10): "in the thin row the button should have a different size."
+        var thin = ItemLayout.ActionButton(ItemStyle.ColumnList);
+        var row = ItemLayout.ActionButton(ItemStyle.List);
+        Assert.Equal((FamilyShape.Button, FamilyType.Body, FamilyShape.ButtonPadding), (row.Height, row.Type, row.Padding));
+        Assert.True(thin.Height < row.Height, $"{thin.Height}");
+        Assert.True(thin.Type.FontSize < row.Type.FontSize);
+        Assert.Equal(FamilyType.Caption, thin.Type);
+
+        // Its words' line fits inside it, and it stands in the thin row's line (28, 30 on the grid) with room over and under.
+        Assert.True(thin.Type.LineHeight < thin.Height);
+        var line = ItemLayout.Size(ItemStyle.ColumnList, DeviceItems.Shape([]), ItemCells.Base, Grid).Height;
+        Assert.Equal(FamilySpace.S1, (line - thin.Height) / 2);
+        Assert.True(FamilyShape.Row1 - thin.Height > 0);
+
+        // Every other arrangement keeps the family's text button.
+        Assert.All(Enum.GetValues<ItemStyle>().Where(s => s != ItemStyle.ColumnList), s => Assert.Equal(row, ItemLayout.ActionButton(s)));
+    }
+
+    [Fact]
     public void S18646_the_tile_lays_its_parts_from_its_top_left_and_its_bar_along_the_foot()
     {
         var (w, h) = TileLayout.Size(Grid);

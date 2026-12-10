@@ -28,7 +28,7 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// a glyph at 28), 8, its title (Body, primary, left-aligned, cut with its ellipsis) with its subtitle right under it
 /// (Caption, secondary), 12, its end (a reading: its number and its unit on one line, [S-17730]; a text; a button) at the item's end; 12 under that row the bar across
 /// it, the inset under the bar. <b>Column list</b> (the Compact density, [S-17331]): one line, a 16 lead, the title and its
-/// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, no bar ([S-18642], WR-42).
+/// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, no bar ([S-18642], WR-42), a button its own smaller one ([S-18648], WR-45).
 /// <b>Dense list</b> (the Dense density, [S-17470]): the List item tighter, 40 tall: a 24 lead, the title (Body) over its subtitle
 /// (Caption), the end in Caption, all centred down the row.
 /// <b>Row list</b> (a kind's own columns alone, no base's) and a kind's own grid cell (the forecast's day): a column of its parts, centred as one block: the title, the 32 lead, the end's slot, a bar under the
@@ -113,6 +113,15 @@ public sealed partial class ItemView : Grid
         Family.Figures(_second);
         _ends = new ItemEndsPanel { Children = { _end, _second } };
         _action = ControlsBlock.TextButton(string.Empty, main: true, () => Acted?.Invoke(this));
+        // [S-18648] The thin row's button has its own size (WR-45): smaller type and height, centred on its one line.
+        var button = ItemLayout.ActionButton(style);
+        _action.Height = button.Height;
+        _action.Padding = new Thickness(button.Padding, 0, button.Padding, 0);
+        _action.FontSize = button.Type.FontSize;
+        if (_action.Content is TextBlock words)
+        {
+            Family.Step(words, button.Type);
+        }
         // [S-16942] A row list's bar under the row stands up in its column, filling from the foot.
         _bar = new ChartBar(vertical: style == ItemStyle.RowList && !_atValue);
 

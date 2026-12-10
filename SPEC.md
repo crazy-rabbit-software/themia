@@ -15830,6 +15830,12 @@ item base's machinery above draws them; what each base is stands in one place, t
   (until then its bar lay 28 wide under the value, or under the row at 40 tall). One design, alone
   and in the Column list: one path. Tests `ItemBasesTests.S18642_`. The two-line Dense row (40, [S-17470]) stays a list density of the kit lists and of the
   item lists' Dense list, no base.
+- **[S-18648]** **The thin row's button has its own size** (owner, 2026-12-10, WR-45, shown a thin row whose button filled its
+  30 height: "in the thin row the button should have a different size."): the action at a thin row's end (a meeting's Join,
+  a state's Retry) is 22 tall (`FamilyShape.SmallButton`), its words Caption, 8 either side, centred on the row's line with 4
+  over and under it; the row item and every other arrangement keep the family's text button (28, Body, 12 either side;
+  `ItemLayout.ActionButton`). Its words are never cut: the end's column takes them whole and the title gives way at the
+  row's least width. Chosen from 24 Body, 22 Caption and 20 Caption drawn side by side. Tests `ItemBasesTests.S18648_`.
 - **[S-18643]** *(Retired 2026-12-09, owner: "remove the column design as they dont look good. both narrow and normal"
   (WR-40): the column item (80 × 240, the row item stood upright, its texts turned) is gone with `ColumnLayout` and its view;
   the Row list is a kind's own columns alone, [S-16942].)*

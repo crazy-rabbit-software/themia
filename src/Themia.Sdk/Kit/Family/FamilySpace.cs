@@ -161,6 +161,12 @@ public static class FamilyShape
     /// <summary>A text button's height (Body text, 12 either side): a one-line row's.</summary>
     public const double Button = Row1;
 
+    /// <summary>
+    /// [S-18648] A small text button (Caption text, 8 either side): the thin row item's action, a Caption line with 3 over and
+    /// under it, standing in its 30 row with 4 clear over and under (WR-45).
+    /// </summary>
+    public const double SmallButton = 22;
+
     /// <summary>A text button's side padding.</summary>
     public const double ButtonPadding = 12;
 
