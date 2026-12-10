@@ -33,6 +33,13 @@ public static class ForecastItems
     /// <summary>[S-16974] The days' own measures: the row list's columns and the grid's cells.</summary>
     public static ItemCells Cells { get; } = new(ColumnMin, CellNaturalWidth, CellNaturalHeight);
 
+    /// <summary>
+    /// [S-16440] The days' measures in <paramref name="style"/>: <see cref="Cells"/>; a grid whose first day carries a state
+    /// (<paramref name="stated"/>, WR-41) its cells as tall as their parts with the state's detail line and button (their natural).
+    /// </summary>
+    public static ItemCells CellsOf(ForecastStyle style, bool stated)
+        => stated && style == ForecastStyle.Grid ? Cells with { CellHeight = null } : Cells;
+
     /// <summary>[S-16974] The item base's arrangement of a style (the curve has none: it is its own chart).</summary>
     public static ItemStyle? Arrangement(ForecastStyle style) => style switch
     {
@@ -46,16 +53,20 @@ public static class ForecastItems
 
     /// <summary>
     /// [S-16974] The parts left out in <paramref name="style"/>: the user's; a row list's subtitle is its low and always drawn
-    /// (the column's foot under the standing bar, [S-726]); a grid's cell is the day, its sky and its figures alone ([S-6171]).
+    /// (the column's foot under the standing bar, [S-726]); a grid's cell is the day, its sky and its figures alone ([S-6171]),
+    /// and while its first day carries a state (<paramref name="stated"/>, [S-16440]) every style draws the line that says why
+    /// (<see cref="ItemStateRows.Hidden"/>), the grid's under its parts.
     /// </summary>
-    public static IReadOnlyCollection<ItemPart> Hidden(ForecastStyle style, IReadOnlyCollection<ItemPart> hidden)
+    public static IReadOnlyCollection<ItemPart> Hidden(ForecastStyle style, IReadOnlyCollection<ItemPart> hidden, bool stated = false)
     {
         ArgumentNullException.ThrowIfNull(hidden);
+        var shown = stated ? ItemStateRows.Hidden(hidden) : hidden;
         return style switch
         {
-            ForecastStyle.RowList => [.. hidden.Where(p => p != ItemPart.Subtitle)],
-            ForecastStyle.Grid => [.. hidden.Union([ItemPart.Subtitle, ItemPart.Bar])],
-            _ => hidden,
+            ForecastStyle.RowList => [.. shown.Where(p => p != ItemPart.Subtitle)],
+            ForecastStyle.Grid when stated => [.. shown.Union([ItemPart.Bar])],
+            ForecastStyle.Grid => [.. shown.Union([ItemPart.Subtitle, ItemPart.Bar])],
+            _ => shown,
         };
     }
 
@@ -64,14 +75,18 @@ public static class ForecastItems
     /// [S-18780] In the List and the Column list a day is the row item and the thin row item at their own heights (60, 30;
     /// WR-19: "one width and one row height for every list of a density"): its range bar is the row base's bar part, under
     /// the day's figures at its end, the figures centred over it, every day's end one width so the bars stand at one place
-    /// (WR-21), as the drives' and the batteries' rows carry theirs; never a band of its own under the row.
+    /// (WR-21), as the drives' and the batteries' rows carry theirs; never a band of its own under the row. [S-16440] While the
+    /// first day carries a <paramref name="state"/> (WR-41) the grid keeps the detail line for its sentence and the end's slot
+    /// is sized for its Retry where it has one.
     /// </summary>
-    public static ItemShape Shape(ForecastStyle style, IReadOnlyCollection<ItemPart> hidden, bool precipitation)
+    public static ItemShape Shape(ForecastStyle style, IReadOnlyCollection<ItemPart> hidden, bool precipitation, ItemListState? state = null)
     {
         IReadOnlyList<ItemPart> offered = style == ForecastStyle.RowList && precipitation ? [.. Parts, ItemPart.Note] : Parts;
-        return style is ForecastStyle.List or ForecastStyle.ColumnList
-            ? ItemShape.Of(offered, Hidden(style, hidden), barAt: ItemBarAt.Value, even: true)
-            : ItemShape.Of(offered, Hidden(style, hidden));
+        var shown = Hidden(style, hidden, stated: state is not null);
+        var shape = style is ForecastStyle.List or ForecastStyle.ColumnList
+            ? ItemShape.Of(offered, shown, barAt: ItemBarAt.Value, even: true)
+            : ItemShape.Of(offered, shown);
+        return shape with { Action = shape.End && state?.Action is not null };
     }
 
     /// <summary>

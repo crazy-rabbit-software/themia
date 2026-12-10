@@ -88,15 +88,21 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   and one day drew no plot. Test `ForecastCurveTests.S16439_`.
 - **[S-16440]** **No forecast keeps the face and says why** (WR-10: "the widget keeps its face (its graph, its rows ...) and
   says why in a compact line"): the style's days from today stay, "--" and the unknown sky, every range bar its track (a
-  row's and a column's), the curve a flat line across the plot in the disabled role (`ForecastCurve.Unread`); why is the
-  Status block's one row on the card's top edge ([S-6734], `OnlineParts.ShowState`: the sentence and Retry where it offers
-  it), the face right under it in the box it leaves, where the card holds the row over a day's (one row tall, the problem
-  glyph in the first day's lead says it, [S-16441]: never the status line alone); not set up is the card's Set up row
-  alone. Before, the bars and
+  row's and a column's), the curve a flat line across the plot in the disabled role (`ForecastCurve.Unread`). Why stands inside the first
+  day at every size in the table, the list, the column list, the grid and the row list (2026-12-10, WR-41: "Inside first
+  item"; root [S-16959], `ItemStateRows.Carry` over `OnlineParts.State`): the weather glyph in its lead (in the caution
+  role for a problem), its day its name, the sentence its detail line (drawn though the detail part is left out by
+  default), Retry at its end where it offers it (no range bar under the button), the other days "--" after it; the grid's
+  cells then take the detail line and the button's slot, as tall as those parts (130 on the default grid, 100 at rest,
+  `ForecastItems.CellsOf`). The curve, a graph and no list, keeps the Status block's one row on the card's top edge
+  ([S-6734], `OnlineParts.ShowState`), the face right under it in the box it leaves, where the card holds the row over a
+  day's (one row tall, the problem glyph says it, [S-16441]: never the status line alone). Not set up is the card's Set up
+  row alone. Before 2026-12-10 every style stood the Status block row over the days, and at the least only the problem
+  glyph in the first day's lead said it. Before, the bars and
   their tracks vanished and only a tooltip said why. Test `ForecastCurveTests.S16440_`.
 - **[S-16441]** **The rows are the same in every state** (WR-11: "Rows look like rows everywhere (same heights, type,
   padding ...)"): in the rows style the problem glyph (a forecast kept through a failed refresh, or a failure in a card
-  too short for the state's row) stands in the first day's lead in place of its sky, its lines its tooltip; no row gives
+  too short for the curve's state row) stands in the first day's lead in place of its sky, its lines its tooltip; no row gives
   up room for it (the first row's alone was cut to "T…"; a room every row gave up made the rows end 37 DIP from the edge
   stale against 13 fresh). The other styles keep the kit's status over the top end. `ForecastDefaults.Problems`; test
   `ForecastDaysTests.S16441_`.
