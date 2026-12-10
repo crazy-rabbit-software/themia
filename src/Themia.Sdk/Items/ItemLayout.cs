@@ -37,6 +37,9 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
 /// <summary>[S-17600] [S-17730] An item's end across its row: the value block's right edge (WR-21) and the left edge and width of the bar under the value (null: no bar).</summary>
 public readonly record struct ItemEndPlace(double ValueRight, double? BarLeft, double BarWidth);
 
+/// <summary>[S-18648] An item's action button: its height, its words' type step and its padding either side.</summary>
+public readonly record struct ItemButton(double Height, TypeStep Type, double Padding);
+
 /// <summary>[S-16954] One item's box in its list, in DIPs from the card's top-left edge: its index in the list and where it stands.</summary>
 public readonly record struct ItemPlace(int Index, double X, double Y, double Width, double Height)
 {
@@ -219,6 +222,17 @@ public static class ItemLayout
     /// alone at the item's end, and a bar takes no room.
     /// </summary>
     public static bool DrawsBar(ItemStyle style) => style != ItemStyle.ColumnList;
+
+    /// <summary>
+    /// [S-18648] The action's button at an item's end in <paramref name="style"/> (a meeting's Join, a state's Retry): the row
+    /// item's and every other arrangement's the family's text button (28 tall, Body, 12 either side); the thin row item's a size
+    /// of its own (owner, 2026-12-10, WR-45: "in the thin row the button should have a different size."): 22 tall
+    /// (<see cref="FamilyShape.SmallButton"/>), Caption, 8 either side, centred on the row's one line with room over and under
+    /// it (4 in the 30 row). Its words are never cut: the end's column takes them whole and the title gives way.
+    /// </summary>
+    public static ItemButton ActionButton(ItemStyle style) => style == ItemStyle.ColumnList
+        ? new ItemButton(FamilyShape.SmallButton, FamilyType.Caption, FamilySpace.S2)
+        : new ItemButton(FamilyShape.Button, FamilyType.Body, FamilyShape.ButtonPadding);
 
     /// <summary>
     /// [S-16943] [S-17331] [S-18642] A Column list row's (the Compact density's, the thin row item's) natural height: the
