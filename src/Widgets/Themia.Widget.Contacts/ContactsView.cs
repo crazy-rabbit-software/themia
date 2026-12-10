@@ -344,7 +344,6 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         // [S-7042] [S-7077] The one stale rule: each account whose last sync could not improve on the people held.
         var problems = ready && _feed.Held is null ? KitFreshness.Lines(locale, _feed.Outcomes, DateTimeOffset.Now) : [];
         _status.Show(problems, _feed.Busy, ready && screen.OffersAccounts);
-        _state.RowPitch = row;
 
         if (screen.Kind == KitScreenKind.NoAccounts)
         {

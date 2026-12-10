@@ -109,36 +109,11 @@ public sealed class ItemKit
         List.Show(mapped, _config(), Offered, action: Action);
     }
 
-    /// <summary>Nothing drawn (the card's own Set up line says why, the state panel's plain rows under it).</summary>
+    /// <summary>Nothing drawn (the message stands in place of the list).</summary>
     internal void Clear()
     {
         _byId.Clear();
         List.Show([], _config(), Offered, action: Action);
-    }
-
-    /// <summary>
-    /// [S-16959] Nothing to list: the list's own items as placeholders in the config's arrangement, the first carrying
-    /// <paramref name="state"/> (WR-41: inside the first item at every size, in a grid its first tile, in a table its first row).
-    /// </summary>
-    internal void ShowState(ItemListState state)
-    {
-        _byId.Clear();
-        var config = _config();
-        List.ShowState(state, config, Offered, ItemShape.Of(Offered, config.HiddenParts, action: Action));
-    }
-
-    /// <summary>
-    /// [S-17941] The height of one of its rows in the config's arrangement on <paramref name="area"/>'s grid (WR-6, WR-11: the
-    /// state's line and the placeholder rows under it are the list's own rows); NaN where the arrangement is not rows (a grid,
-    /// a row list), whose items are no row's height.
-    /// </summary>
-    internal double RowPitch(WidgetArea area)
-    {
-        var config = _config();
-        var style = config.Arrangement;
-        return ItemDensities.IsRow(style) || style == ItemStyle.Table
-            ? ItemLayout.Size(style, ItemShape.Of(Offered, config.HiddenParts, action: Action), ItemCells.Base, area.Grid()).Height
-            : double.NaN;
     }
 
     internal void Detach() => _detached = true;

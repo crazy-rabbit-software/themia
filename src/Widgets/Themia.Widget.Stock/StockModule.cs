@@ -67,6 +67,7 @@ public sealed class StockModule : IWidgetModule
         Description = StockStr.WidgetsA_Catalog_Stocks_Description.Local(),
         Glyph = Glyphs.Stocks,
         Sizing = c => StockLayout.Sizing((StockConfig)c), // [S-17701] the item base's items, [S-17702] its graph
+        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredInstant], [LinkTopicId.HoveredInstant]), // [S-17707] a graph's moments, as its charts'
         Add = new(AddFolderId.Markets, 0, 0),

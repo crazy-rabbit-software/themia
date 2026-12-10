@@ -11,6 +11,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk;
@@ -66,7 +67,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurface
     private readonly Canvas _pad = new();
 
     /// <summary>[S-6714] "Draw here": the Status row at the top of an empty pad.</summary>
-    private readonly StatusBlock _hint = new();
+    private readonly MessageView _hint = new();
 
     /// <summary>One visual per committed stroke, in the same order, so an erase can remove both together.</summary>
     private readonly List<UIElement> _visuals = [];

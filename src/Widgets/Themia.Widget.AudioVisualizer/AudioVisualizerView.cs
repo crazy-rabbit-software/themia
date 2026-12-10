@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk;
@@ -41,10 +42,10 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
     private bool _available = true;
 
     /// <summary>
-    /// [S-14265] Why the spectrum rests (owner, 2026-11-19, WR-10: "No data, no account, not set up, offline: the widget
-    /// keeps its face ... and says why in a compact line"): the Status block's line on the card's top edge, over the plot.
+    /// [S-14265] [S-18670] Why the spectrum cannot be drawn (no output to listen to): the message in the problem tone in place
+    /// of the plot (owner, 2026-12-10, WR-44: "it should show a separate base design of the error message").
     /// </summary>
-    private readonly StatusBlock _why = StatusBlock.Line();
+    private readonly MessageView _why = new();
 
     /// <summary>The newest frame drawn, so a new style's drawing starts from it rather than from nothing.</summary>
     private AudioFrame? _last;
@@ -68,7 +69,7 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
 
         Children.Add(_bars);
 
-        // [S-14265] It owns its top edge: the line stands on it, not over an inset the card does not give.
+        // [S-14265] It owns its top edge: the message is laid in its whole box.
         _why.Margin = default;
         _why.IsHitTestVisible = false;
         _why.Hide();
@@ -109,7 +110,8 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
     /// <summary>A new drawing for the style and the availability, laid out for the tile at once, from the newest frame.</summary>
     private void Redraw()
     {
-        var next = new SpectrumCanvas(_style, _available);
+        // [S-14265] Unavailable, the message stands in the spectrum's place.
+        var next = new SpectrumCanvas(_style, _available) { Visibility = _available ? Visibility.Visible : Visibility.Collapsed };
         Children[Children.IndexOf(_bars)] = next;
         _bars = next;
         _bars.Arrange(VisualizerLayout.Plan(_area, _style));
@@ -204,6 +206,8 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         {
             _why.Show(StatusKind.Problem, Glyphs.Visualizer, reason);
         }
+
+        _bars.Visibility = reason is null ? Visibility.Visible : Visibility.Collapsed;
 
         if (available != _available)
         {

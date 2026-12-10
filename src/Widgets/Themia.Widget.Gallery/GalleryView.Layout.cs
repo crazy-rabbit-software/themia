@@ -11,6 +11,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Gallery;
@@ -40,7 +41,7 @@ internal sealed partial class GalleryView
     /// [S-6714] A scan with nothing to draw: the Status row at the top, never a centred panel. [S-12815] The view
     /// owns the card's top edge ([S-5700]): the row stands on its own top, no inset over it to take back.
     /// </summary>
-    private readonly StatusBlock _status = new() { Visibility = Visibility.Collapsed, Margin = default };
+    private readonly MessageView _status = new() { Margin = default };
 
     private WidgetArea _area;
     private GalleryPlan? _plan;
@@ -289,7 +290,7 @@ internal sealed partial class GalleryView
             return;
         }
 
-        // [S-6714] One line: the reason and its advice in one sentence, cut with an ellipsis, all of it in the tooltip.
+        // [S-6714] [S-18670] The message: the reason and its advice in one sentence, all of it in the tooltip.
         var sentence = text.Replace('\n', ' ');
         if (GalleryFormatting.Retries(status))
         {

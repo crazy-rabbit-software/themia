@@ -14,6 +14,7 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
@@ -52,10 +53,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
     private static readonly string ChevronRight = Glyphs.ChevronRight;
 
     private readonly Grid _content = new();
-    // [S-12832] The month is no list: its state is a Status block row in the period line's place ([S-6734]), its way out
-    // worked out by the kit's panel; a list's placeholder rows with the state inside the first ([S-16959]) are not the month's.
+    // [S-12832] [S-18670] Its state (no account, a problem with nothing held) is the message in place of the whole face, its
+    // way out worked out by the kit's panel.
     private readonly KitStatePanel _ways;
-    private readonly StatusBlock _state = StatusBlock.Line();
+    private readonly MessageView _state = new();
     /// <summary>[S-12481] The agenda's state over its rows' top end; the other styles' is on their line.</summary>
     private readonly KitStatus _status;
 
@@ -138,9 +139,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
         SetRow(_content, 1);
         SetRow(rows, 1);
 
-        // [S-12832] [S-12834] A state (no account, a problem) is one compact row in the period line's place, on the card's
-        // top edge (whole cells, as every state's row), the face kept under it.
-        SetRow(_state, 0);
+        // [S-12832] [S-18670] A state (no account, a problem with nothing held) is the message in the whole card.
+        SetRowSpan(_state, 2);
         Children.Add(_line);
         Children.Add(_content);
         Children.Add(rows);
@@ -564,10 +564,9 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
         _navigable = ready;
         UpdateState();
 
-        // [S-12832] (owner, 2026-11-19: "even if there is no rain in the next two hours or even if there is no cpu data
-        // available it should show the default values ... also for other widgets") No account, an account gone or a
-        // problem is one compact row in the period line's place; the style's face stays under it with nothing on it
-        // (the month, today marked). Loading shows the face and the line's ring.
+        // [S-12832] [S-18672] No account, an account gone or a problem with nothing held is the message in place of the face
+        // (owner, 2026-12-10, WR-44); events held and a sync that failed keep the face with the corner glyph (WR-54);
+        // loading shows the face and the line's ring (WR-53).
         var stated = true;
         switch (screen.Kind)
         {
@@ -586,6 +585,12 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
         }
 
         _line.Visibility = stated || !ShowsLine ? Visibility.Collapsed : Visibility.Visible;
+        _content.Visibility = stated ? Visibility.Collapsed : Visibility.Visible;
+        if (stated)
+        {
+            _stated = true;
+            return;
+        }
 
         var width = _area.Width;
 

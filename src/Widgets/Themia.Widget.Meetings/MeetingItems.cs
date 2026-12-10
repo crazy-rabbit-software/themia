@@ -157,7 +157,7 @@ public static class MeetingItems
     }
 
     /// <summary>[S-14262] No meeting keeps the face: one item, the calendar's glyph, "--" and why (WR-10).</summary>
-    public static Item Nothing(string why) => new(string.Empty, EmptyRows.Placeholder, new ItemLead(Glyphs.Calendar), why, Tooltip: why, Muted: true);
+    public static Item Nothing(string why) => new(string.Empty, MetricRules.Default, new ItemLead(Glyphs.Calendar), why, Tooltip: why, Muted: true);
 
     /// <summary>[S-16963] A meeting item's words for its parts: "Meeting", "When", "Join", "Progress", "Where".</summary>
     public static string PartName(ItemPart part, Locale locale) => part switch

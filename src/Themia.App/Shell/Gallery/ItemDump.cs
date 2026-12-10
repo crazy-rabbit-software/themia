@@ -8,6 +8,8 @@ using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Widgets;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Message;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 
@@ -48,10 +50,6 @@ internal static class ItemDump
             w.WriteNumber("cell", Math.Round(card.CellPitch, 4));
             w.WriteNumber("scale", card.XamlRoot?.RasterizationScale ?? 1);
 
-            // [S-12835] [S-6754] The card's compact Set up line over the view: a plot stands right under it ([S-15814]: or
-            // under none, where the line stands over a plot with nothing written at its top).
-            w.WriteNumber("setup", Math.Round(card.SetupUnder, 2));
-
             // [S-14301] Where the card's content stands across: the alignment it draws where its kind aligns in its style
             // ([S-6583]), else centred (the owner's "Centred is fine": the leftover shared alike on both sides).
             w.WriteString("align", Across(card.Model));
@@ -66,9 +64,10 @@ internal static class ItemDump
             var cuts = new List<Rect>();
             var heads = new List<Rect>();
             var holds = new List<(FrameworkElement Part, Rect Box)>();
+            var messages = new List<(MessageView View, Rect Box)>();
             if (card.View is { } view)
             {
-                Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds);
+                Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
             }
 
             var groups = new Dictionary<DependencyObject, int>();
@@ -239,6 +238,42 @@ internal static class ItemDump
             }
 
             w.WriteEndArray();
+
+            // [S-18675] The message base where it stands in place of the face: its box, its form and tone, its parts' boxes
+            // in the card, and whether its action or its sentence is cut (by their natural widths), for the checks' message
+            // rules (inset from every edge, centred, the action uncut, the sentence on a second line where one fits).
+            w.WriteStartArray("messages");
+            foreach (var (message, box) in messages)
+            {
+                if (message.Laid is not { } lay)
+                {
+                    continue;
+                }
+
+                w.WriteStartObject();
+                Box(w, box);
+                w.WriteString("form", lay.Form.ToString().ToLowerInvariant());
+                w.WriteString("tone", message.State?.Kind.ToString().ToLowerInvariant() ?? string.Empty);
+                var m = message.Measured;
+                foreach (var (name, part) in new[] { ("glyph", lay.Glyph), ("sentence", lay.Sentence), ("detail", lay.Detail), ("action", lay.Action) })
+                {
+                    if (part.Width > 0 && part.Height > 0)
+                    {
+                        w.WritePropertyName(name);
+                        w.WriteStartObject();
+                        Box(w, new Rect(box.X + part.X, box.Y + part.Y, part.Width, part.Height));
+                        w.WriteEndObject();
+                    }
+                }
+
+                var natural = lay.Form == MessageForm.Line ? m.SmallAction : m.Action;
+                w.WriteBoolean("actionCut", m.HasAction && lay.Action.Width + 0.5 < natural);
+                w.WriteBoolean("sentenceCut", (lay.Sentence.Width * lay.SentenceLines) + 0.5 < m.Sentence);
+                w.WriteNumber("lines", lay.SentenceLines);
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
             w.WriteEndObject();
         }
 
@@ -282,7 +317,7 @@ internal static class ItemDump
     }
 
     /// <summary>The items and the free ink under <paramref name="node"/>, each as it shows inside <paramref name="clip"/> (card coordinates).</summary>
-    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds)
+    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages)
     {
         if (node is UIElement { Visibility: not Visibility.Visible } || node is UIElement { Opacity: <= 0 })
         {
@@ -317,6 +352,11 @@ internal static class ItemDump
             if (fe is KitStatus)
             {
                 marks.Add(shown.Value);
+            }
+
+            if (fe is MessageView message)
+            {
+                messages.Add((message, box));
             }
 
             if (HeadMark.IsHead(fe))
@@ -359,7 +399,7 @@ internal static class ItemDump
         var n = VisualTreeHelper.GetChildrenCount(node);
         for (var i = 0; i < n; i++)
         {
-            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds);
+            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
         }
     }
 

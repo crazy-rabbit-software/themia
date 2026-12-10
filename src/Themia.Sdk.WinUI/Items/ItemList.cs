@@ -6,6 +6,7 @@ using Themia.Core.Geometry;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 
@@ -44,8 +45,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private double _statusRoom;
     private ItemView? _roomed;
 
-    /// <summary>[S-16959] The state the list is in with nothing to list (null: it lists its items).</summary>
+    /// <summary>WR-44, WR-46: the state the list is in with nothing to list (null: it lists its items).</summary>
     private ItemListState? _state;
+
+    /// <summary>WR-44, WR-46: the message base, in place of the items while the list is in a state.</summary>
+    private readonly MessageView _message = new() { Margin = default };
 
     public ItemList(IWidgetHost host)
     {
@@ -54,6 +58,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         Background = Family.Brush(ColourRole.Clear);
         ItemMark.Mark(_titles);
         Children.Add(_titles);
+        Children.Add(_message);
         AddHandler(PointerWheelChangedEvent, new PointerEventHandler(OnWheel), true);
     }
 
@@ -216,48 +221,27 @@ public sealed partial class ItemList : Panel, IStatusRoom
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(draw);
         _state = null;
+        _message.Hide();
         Fill(items, draw, parts);
         InvalidateMeasure();
     }
 
     /// <summary>
-    /// [S-16959] Nothing to list: the list's own items as placeholders (<see cref="ItemStateRows"/>) in
-    /// <paramref name="config"/>'s arrangement, as many as the card reaches, laid again as the card is resized, the first
-    /// carrying <paramref name="state"/> (WR-41: its sentence its detail line, its action the button at its end). Nothing in it
-    /// lights, opens, takes the keys or scrolls; the first item's button runs the state's action and its tooltip says why.
+    /// WR-44, WR-46 (owner, 2026-12-10: "it should not show the individual items anymore"; a list with nothing to show "New base
+    /// design too"): nothing to list, so no item is drawn: the message base (<see cref="MessageView"/>) says
+    /// <paramref name="state"/> in the list's whole box. Nothing in it lights, opens, takes the keys or scrolls; its action runs
+    /// the state's way out and its tooltip says why.
     /// </summary>
-    public void ShowState(ItemListState state, IItemList config, IReadOnlyList<ItemPart> offered, ItemShape shape, bool stock = false)
+    public void ShowState(ItemListState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        ArgumentNullException.ThrowIfNull(config);
-        ArgumentNullException.ThrowIfNull(offered);
-        Arrangement = config.Arrangement;
-        Gap = config.Gap;
-        Titles = config.ColumnTitles;
-        PartTitle ??= ItemMenuLines.PartName;
         _state = state;
         _first = 0;
         _carry = 0;
         MoveCursor(-1);
-
-        // The state's button stands where an item's action button stands, the end's slot sized for it.
-        // The reason's line is drawn whatever the user left out (ItemStateRows.Hidden).
-        _draw = new ItemDraw(ItemStateRows.Hidden(config.HiddenParts), shape with { Subtitle = shape.Subtitle || offered.Contains(ItemPart.Subtitle), Action = shape.Action || (shape.End && state.Action is not null) }, stock);
-        _parts = ItemStateRows.Order(ItemOrder.Shown(offered, config), offered);
-        FillState(_items.Count > 0 ? _items.Count : 1);
+        Fill([], _draw, _parts);
+        _message.Show(state);
         InvalidateMeasure();
-    }
-
-    /// <summary>[S-16959] The state's items for a card that reaches <paramref name="reach"/>: the first carrying it, placeholders after it.</summary>
-    private void FillState(int reach)
-    {
-        Fill(ItemStateRows.Rows(_state!, reach), _draw, _parts);
-        for (var i = 0; i < _views.Count; i++)
-        {
-            // Placeholders are no thing to point at, open or ask a menu of: the list's face only. The first takes the pointer
-            // for its button and its tooltip alone (it lights, opens and shows a menu in no state).
-            _views[i].IsHitTestVisible = i == 0;
-        }
     }
 
     /// <summary>
@@ -469,15 +453,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : ItemLayout.NaturalWidth;
         var height = double.IsFinite(availableSize.Height) ? availableSize.Height : _area.IsMeasured ? _area.Height + FamilySpace.Inset : 0;
 
-        // [S-16959] A state's placeholders follow the card: as many as it reaches, made again where that changed.
-        if (_state is not null)
-        {
-            var reach = ItemStateRows.Reach(_style, width, height, _gap, _draw.Shape, _cells, Grid(), Titles && _style == ItemStyle.Table && PartTitle is not null);
-            if (reach != _items.Count)
-            {
-                FillState(reach);
-            }
-        }
+        // WR-44: the message in the list's whole box while it is in a state.
+        _message.Measure(_state is null ? default : new Size(width, height));
 
         // The measure's own lay: the arranged one (what the grounds are) is the arrange's alone.
         var lay = LayIn(width, height);
@@ -506,7 +483,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
         var shown = new bool[_views.Count];
         var down = !_lay.Across;
         var viewBottom = _lay.Header + _lay.Viewport;
-        // [S-16959] A state's placeholders are its face, cut by the card's edge (WR-4): nothing is below to fade for.
         var more = _state is null && _lay.First < _lay.LastFirst;
         foreach (var box in _lay.Boxes.Where(b => b.Index < _views.Count))
         {
@@ -530,6 +506,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
 
         _titles.Arrange(new Rect(0, 0, finalSize.Width, _lay.Header));
+        _message.Arrange(_state is null ? default : new Rect(0, 0, finalSize.Width, finalSize.Height));
         ApplyRoom();
         Clip = new Microsoft.UI.Xaml.Media.RectangleGeometry { Rect = new Rect(0, 0, finalSize.Width, finalSize.Height) };
         if (_gap > 0 && (resized || !SameBoxes(before, _lay)))

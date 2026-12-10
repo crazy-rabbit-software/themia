@@ -71,7 +71,7 @@ releases everything.
   live stream (2026-10-29). (Tests `TickLeaseTests`.)
 
 - **[S-1314]** On the family's blocks (G6, 2026-10-29). A stream with no picture to draw says why in
-  the Status block's one row at the top of the content ([S-6714]), never a centred panel
+  the message in place of the picture ([S-18670]), never a centred panel
   (`StreamChromeRules.Look`): a refused address or a reply this widget cannot show is a problem (the
   caution warning) with no action, only the menu mends it; a dropped stream is a problem with Retry
   (reconnect now, the backoff reset; why the last attempt failed is in the sentence's tooltip); a paused

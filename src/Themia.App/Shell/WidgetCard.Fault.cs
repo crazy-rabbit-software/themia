@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Shell;
@@ -358,79 +359,54 @@ internal sealed partial class WidgetCard
         => LogRedactor.Redact($"Themia {kind} widget stopped working.\r\n{error}");
 
     /// <summary>
-    /// [S-891] The body of a card whose view is not running: the Status block's row (the warning, one
-    /// sentence, Retry; paused: the pause glyph and Start) and, when it failed, Details (the error
-    /// itself) under it. On a small tile the details go and the sentence shortens, so Retry is still
-    /// there at XS.
+    /// [S-891] [S-18670] The body of a card whose view is not running: the message base (a failed view a problem: the warning, one
+    /// sentence, Retry; a paused one quiet: the pause glyph and Start), laid in the whole card as every message (WR-52). The error
+    /// itself is the message's tooltip, and a right-click on it opens Details (the error and Copy): the message has one action
+    /// (a coordinator's call, 2026-12-10, where the Details button stood under the row). On a small card the sentence shortens.
     /// </summary>
     private sealed partial class FaultCard : Grid
     {
-        private readonly StatusBlock _status = new();
-
-        private readonly FrameworkElement? _detailsRow;
+        private readonly MessageView _message = new() { Margin = default };
 
         public FaultCard(WidgetCard owner, bool paused)
         {
             Paused = paused;
-
-            // [S-891] [S-6714] The Status block's row where the content's first row would be: a failed
-            // view is a problem (the caution warning, Retry), a paused one an empty state (its pause
-            // glyph, Start); on a tile too narrow for the whole sentence the short one stands in.
             var full = paused ? Str.Shell_Card_Paused.Text() : Str.Shell_Card_Failed.Text();
             var brief = paused ? Str.Shell_Card_PausedShort.Text() : Str.Shell_Card_FailedShort.Text();
             var action = paused ? Str.Shell_Card_Start.Text() : Str.Common_Retry.Text();
             var kind = paused ? StatusKind.Empty : StatusKind.Problem;
+            var glyph = paused ? Glyphs.Pause : Glyphs.Warning;
             var said = full;
+            Children.Add(_message);
             Show(full);
 
-            RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            Children.Add(_status);
-
-            // The error itself, under the row: a standard button opening the details' flyout.
             if (!paused && owner._fault is { } error)
             {
-                Button? details = null;
                 var kindId = owner.Model.Kind;
-                details = ControlsBlock.TextButton(Str.CtxMenu_Details.Text(), main: false, () => ShowDetails(details!, Describe(error), Report(kindId, error)));
-                details.AllowFocusOnInteraction = false;
-                _detailsRow = new Border
+                _message.RightTapped += (_, e) =>
                 {
-                    Child = details,
-                    Padding = Family.SideInset,
-                    Margin = new Thickness(0, FamilySpace.S2, 0, 0),
-                    HorizontalAlignment = HorizontalAlignment.Left,
+                    e.Handled = true;
+                    ShowDetails(_message, Describe(error), Report(kindId, error));
                 };
-                SetRow(_detailsRow, 1);
-                Children.Add(_detailsRow);
             }
 
-            // The ladder down: below 150 × 110 the short sentence and no details; the details also go
-            // where their row does not fit under the status row.
+            // Below 150 x 110 the short sentence.
             SizeChanged += (_, e) =>
             {
-                var narrow = e.NewSize.Width < 150 || e.NewSize.Height < 110;
-                var text = narrow ? brief : full;
+                var text = e.NewSize.Width < 150 || e.NewSize.Height < 110 ? brief : full;
                 if (!string.Equals(text, said, StringComparison.Ordinal))
                 {
                     said = text;
                     Show(text);
                 }
-
-                if (_detailsRow is not null)
-                {
-                    var room = e.NewSize.Height - FamilyShape.Row1 - FamilySpace.S2;
-                    _detailsRow.Visibility = narrow || room < FamilyShape.Button ? Visibility.Collapsed : Visibility.Visible;
-                }
             };
 
             void Show(string sentence)
             {
-                _status.Show(kind, Glyphs.Pause, sentence, action, owner.Retry);
-                if (_status.ActionButton is { } button)
+                _message.Show(kind, glyph, sentence, action, owner.Retry);
+                if (!paused && owner._fault is { } fault)
                 {
-                    button.AllowFocusOnInteraction = false;
-                    Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, action);
+                    ToolTipService.SetToolTip(_message, $"{sentence}\n{Describe(fault)}");
                 }
             }
         }

@@ -2,6 +2,8 @@ using System.Text.Json.Serialization.Metadata;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Message;
+using Themia.Sdk.Kit;
 
 namespace Themia.Sdk;
 
@@ -153,9 +155,22 @@ public sealed record WidgetDescriptor
         init
         {
             ArgumentNullException.ThrowIfNull(value);
-            _sizing = config => SizeStretch.Relax(value(config));
+            _sizing = config => HoldsMessage(config) ? MessageLayout.Holding(SizeStretch.Relax(value(config))) : SizeStretch.Relax(value(config));
         }
     }
+
+    /// <summary>
+    /// [S-18674] The kind's own view shows the message base with an action when its load fails (an online face: Retry), whatever
+    /// its config; its least then holds the message whole (<see cref="MessageLayout.Holding"/>).
+    /// </summary>
+    public bool ShowsMessage { get; init; }
+
+    /// <summary>
+    /// [S-18674] Whether a widget of <paramref name="config"/> can show the message with its action: its own view's
+    /// (<see cref="ShowsMessage"/>), a kit list's states, or the card's Set up while it waits for setup.
+    /// </summary>
+    public bool HoldsMessage(WidgetConfig config)
+        => ShowsMessage || config is IKitConfig || (config is ISetupRule { SetsUpInPlace: false } setup && setup.NeedsSetup(FeatureSet.None));
 
     /// <summary>[S-2438] The sizing of <paramref name="config"/> (the defaults when null).</summary>
     public WidgetSizing SizingOf(WidgetConfig? config = null) => Sizing(config ?? CreateDefault());

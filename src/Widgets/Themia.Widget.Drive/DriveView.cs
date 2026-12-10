@@ -33,7 +33,6 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     /// <summary>[S-16637] Its face: the device family's one face of one device.</summary>
     private readonly ItemFace _face;
-    private readonly StatusBlock _status = new();
 
     private IWidgetSurface? _surface;
     private IDisposable? _watch;
@@ -51,9 +50,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
         _widgetHost = host;
         _config = new DriveConfig();
         _face = new ItemFace(host);
-        _status.Hide();
         Children.Add(_face);
-        Children.Add(_status);
 
         // [S-15745] A click opens the drive's root: the card lights as that one item under the pointer and pressed.
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true && Opens is not null);
@@ -117,8 +114,6 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
         var locale = Strings.Current;
         var item = _drive is { } drive ? DeviceItems.Drive(locale, drive) : DriveKindRules.Nothing(Kind, locale);
         ToolTipService.SetToolTip(this, item.Tooltip);
-
-        _status.Hide();
 
         // [S-12813] [S-16670] Not connected, no media: its icon and name, the reason under it, no percentage and no bar.
         _face.Show(item, new ItemDraw(_config.HiddenParts, DeviceItems.Shape(_config.HiddenParts), Stock: _previewDrive is not null));

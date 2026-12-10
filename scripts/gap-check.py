@@ -89,6 +89,7 @@ import sys
 import numpy as np
 from PIL import Image
 
+import messages
 import renders
 
 INSET = 12.0
@@ -251,6 +252,10 @@ def held(w, h, top, foot, left, right, holds):
 
 def judge(kind, card, layout, style=''):
     w, h, top, foot, left, right = card
+    # [S-18675] The message base in place of the face: judged by its own rules (inset from every edge, centred, its action
+    # whole), never as the face's top and foot.
+    if (layout or {}).get('messages'):
+        return messages.judge(dict(layout, w=w, h=h))
     if top is None:
         # [S-14712] A card one grid cell tall (a metric's graph alone: owner, 2026-11-21, "i want it to scale down all the
         # way to a one or two block height") is all rim to the measure; a plot from its edges to its edges is its face
@@ -700,6 +705,14 @@ def self_test():
             or stacks(apart) or stacks(hours[:1])):
         failed_bands += 1
         print('FAIL a title across two stacked rows stands in their column')
+    # [S-18675] A state card: the message judged by its rules, not as a list's first item on the top edge.
+    stack = {'form': 'stack', 'glyph': {'x': 134, 'y': 49, 'w': 32, 'h': 32}, 'sentence': {'x': 100, 'y': 89, 'w': 100, 'h': 20},
+             'action': {'x': 120, 'y': 121, 'w': 60, 'h': 28}}
+    cases += [
+        ('a message centred in its card', card(300, 198, 49, 49, 100, 100, messages=[stack]), ['email'], False),
+        ('a message on the card top', card(300, 300, 49, 151, 100, 100, messages=[stack]), ['email'], True),
+        ('a message with its action cut', card(300, 198, 49, 49, 100, 100, messages=[dict(stack, actionCut=True)]), ['email'], True),
+    ]
     failed = failed_bands
     for name, card_layout, kinds, finds in cases:
         if card_layout is None:

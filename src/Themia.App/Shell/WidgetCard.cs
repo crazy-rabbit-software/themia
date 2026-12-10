@@ -462,39 +462,15 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// </summary>
     public void ApplyEdges()
     {
-        // [S-12835] Under the card's compact Set up line the view keeps its face: it stands under the line's whole cells.
-        // [S-15814] A plot with nothing written at its top keeps the whole card: the line stands over it.
         var edge = _view as IWidgetTopEdge;
-        var under = edge is { OwnsTopEdge: true, SetupOver: true } ? 0 : SetupBand;
-        SetupUnder = under;
         // [S-17250] A transparent card takes back the view's side inset: the content's words stand on its edges.
         _bare = !DrawsSurface;
         var (left, top, right, bottom) = CardContent.Margins(edge?.OwnsTopEdge == true, _view is IWidgetCorners, _bare);
-        _view.Margin = new Thickness(left, top + under, right, bottom);
-
-        // [S-1862] The Set up and waiting rows never own the edge.
-        if (_setup is not null)
-        {
-            _setup.Margin = OverlayTop;
-        }
-
-        if (_waiting is not null)
-        {
-            _waiting.Margin = OverlayTop;
-        }
+        _view.Margin = new Thickness(left, top, right, bottom);
     }
 
     /// <summary>[S-17250] Whether the card drew nothing when its edges were last laid (its view then has no inset).</summary>
     private bool _bare;
-
-    /// <summary>[S-15814] The band the view stands under: the Set up line's, none where the line stands over a plot.</summary>
-    internal double SetupUnder { get; private set; }
-
-    /// <summary>[S-12835] [S-6754] The band the card's compact Set up line takes over the view (its whole cells); none without it.</summary>
-    internal double SetupBand => _setup is not null ? LineRules.EdgeRow(new ItemGrid(CellPitch, XamlRoot?.RasterizationScale ?? 1)) : 0;
-
-    /// <summary>[S-1862] [S-5700] Where a row the card lays over the view starts: at the inset.</summary>
-    private static Thickness OverlayTop => new(0, CardContent.TopInset(ownsTopEdge: false), 0, 0);
 
     /// <summary>[S-873] Whether the card draws anything: a hidden one draws only in edit mode.</summary>
     public bool IsShown(bool editMode) => !_hidden || editMode;

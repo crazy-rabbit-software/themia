@@ -54,27 +54,6 @@ public static class StockQuoteLines
         }
     }
 
-    /// <summary>
-    /// [S-6734] No quote, said in the Status row: the symbol refused ("“X” is not a symbol"), nothing quoted
-    /// for it, or how the sync went (not set up is the card's Set up row, [S-1862]).
-    /// </summary>
-    public static void ShowState(StatusBlock state, FetchStatus status, string symbol, Action retry)
-    {
-        ArgumentNullException.ThrowIfNull(state);
-        switch (status)
-        {
-            case FetchStatus.Refused:
-                state.Show(StatusKind.Problem, Glyphs.Stocks, Str.WidgetsC_Stocks_NotSymbol.Format(("symbol", symbol)));
-                break;
-            case FetchStatus.Empty:
-                state.Show(StatusKind.Empty, Glyphs.Stocks, Str.WidgetsC_Stocks_NoQuote.Text());
-                break;
-            default:
-                OnlineParts.ShowState(state, status, Glyphs.Stocks, retry);
-                break;
-        }
-    }
-
     /// <summary>[S-6753] The same sentence as a chart's caption, written with the chart at its baseline; not set up says nothing.</summary>
     public static string Caption(FetchStatus status, string symbol) => status switch
     {

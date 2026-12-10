@@ -6,6 +6,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -31,7 +32,7 @@ public sealed partial class DetailView : Grid, IWidgetView, IWidgetOpens, IWidge
     private readonly IWidgetHost _host;
     private readonly WidgetId _kind;
 
-    private readonly StatusBlock _empty = new() { VerticalAlignment = VerticalAlignment.Top };
+    private readonly MessageView _empty = new();
 
     private WidgetConfig _config;
     private WidgetArea _area;
@@ -150,8 +151,8 @@ public sealed partial class DetailView : Grid, IWidgetView, IWidgetOpens, IWidge
     }
 
     /// <summary>
-    /// [S-6714] A sheet with nothing but a note (the processes cannot be read) is the empty state, one
-    /// Status row at the top; a thing not on this machine is not: its sheet is its own facts, disabled ([S-1942]).
+    /// [S-6714] A sheet with nothing but a note (the processes cannot be read) is the empty state, the quiet message
+    /// ([S-18670]); a thing not on this machine is not: its sheet is its own facts, disabled ([S-1942]).
     /// </summary>
     private bool ShowsEmpty => _sheet.Hero is null && _sheet.Facts.Count == 0 && _sheet.Rows.Count == 0 && _sheet.Note is not null;
 
@@ -171,7 +172,7 @@ public sealed partial class DetailView : Grid, IWidgetView, IWidgetOpens, IWidge
             return;
         }
 
-        // [S-12813] A list with no rows to draw says why in its Status row.
+        // [S-12813] [S-18670] A list with no rows to draw says why in the message, in place of it.
         if (ShowsEmpty)
         {
             _empty.Show(StatusKind.Empty, ModuleCatalog.Of(_kind).Glyph, _sheet.Note ?? string.Empty);

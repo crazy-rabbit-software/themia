@@ -10,6 +10,7 @@ using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.RainNextHour;
 
@@ -30,6 +31,9 @@ internal sealed partial class RainNextHourView : Grid, IWidgetView, IWidgetOpens
 {
     /// <summary>[S-5700] [S-6754] The plot is drawn to the card's top edge; the sentence keeps the inset over it.</summary>
     public bool OwnsTopEdge => true;
+
+    /// <summary>[S-18673] The message in place of the chart: the nowcast failed with nothing held.</summary>
+    private readonly MessageView _fault = new() { Margin = default };
 
     /// <inheritdoc />
     public CardOpen? Opens => RainNextHourModule.Opens(_config, RegionFormat.Current.Temperature, Strings.Current);
@@ -79,6 +83,7 @@ internal sealed partial class RainNextHourView : Grid, IWidgetView, IWidgetOpens
         // [S-6754] The plot first, the card's whole box; the sentence over its top.
         Children.Add(_chart);
         Children.Add(_top);
+        Children.Add(_fault);
         _status.Place(this);
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true && Opens is not null);
     }
@@ -125,6 +130,21 @@ internal sealed partial class RainNextHourView : Grid, IWidgetView, IWidgetOpens
     /// </summary>
     private void Render()
     {
+        // [S-18673] A real error with nothing held is the message in place of the chart (by the one rule); loading, offline and
+        // no nowcast keep the chart (owner, 2026-12-10, WR-53).
+        var fault = _feed.Held is not { Value: not null } && OnlineParts.ShowFault(_fault, _feed.Status, Glyphs.Rain, _feed.Refresh);
+        if (!fault)
+        {
+            _fault.Hide();
+        }
+
+        _chart.Visibility = _top.Visibility = fault ? Visibility.Collapsed : Visibility.Visible;
+        if (fault)
+        {
+            _status.Clear();
+            return;
+        }
+
         var now = _pinnedNow ?? DateTimeOffset.Now;
         var outlook = _feed.Held is { Value: { } cast } ? RainRules.Outlook(cast, now) : null;
         if (_feed.Held is { Value: not null } held)

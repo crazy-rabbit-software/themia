@@ -32,6 +32,7 @@ public sealed class VideoStreamModule : IWidgetModule
         Description = VideoStreamStr.WidgetsA_Catalog_VideoStream_Description.Local(),
         Glyph = Glyph,
         Sizing = c => VideoStreamSizing.Sizing((VideoStreamConfig)c),
+        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.None,
         Add = new(AddFolderId.Media, 1, 1),
     };

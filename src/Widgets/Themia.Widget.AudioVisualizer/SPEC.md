@@ -39,14 +39,10 @@ the wave and the waveform), `Preview/` (Debug renders: `--state sample|unavailab
   device the capture cannot reach ([S-3204]) draws that baseline in the disabled role ([S-1940],
   `UnavailableLook.Fill`) and says why in the compact line over it ([S-14265]); the spectrum comes back in the
   accent when the worker reaches it.
-- **[S-14265]** **Unavailable keeps the bars and says why** (owner, 2026-11-19, WR-10: "No data, no account, not set up,
-  offline: the widget keeps its face ... and says why in a compact line; it never swaps its face for a status line
-  alone"). A device the capture cannot reach: the bars at rest in the disabled role on the card's floor, and the Status
-  block's line on the card's top edge (`StatusBlock.Line`, the warning, "Audio output unavailable", the tooltip too),
-  over the spectrum, taking no pointer. The spectrum is the family's Chart drawn off the one chart, so it is reported as
-  the card's plot (`PlotMark`): edge to edge, its bars standing at their levels inside it ([S-6754]). Before, the line was
-  a tooltip alone and a render of the state showed nothing a reader could see. Renders `--render widget audioVisualizer
-  --state unavailable|sample --sizes range`, judged by `scripts/gap-check.py`.
+- **[S-14265]** **Unavailable is the message** (owner, 2026-12-10, WR-44: "it should show a separate base design of the error
+  message"): a device the capture cannot reach is the message in the problem tone in place of the spectrum ([S-18670]: the
+  visualizer's glyph, "Audio output unavailable"), taking no pointer. Before 2026-12-10 the bars rested in the disabled role
+  with the Status block's line over them (owner, 2026-11-19, WR-10).
 - **[S-3207]** Debug renders cannot capture sound: `--render widget AudioVisualizer --style <name> --state sample`
   draws a still synthetic spectrum, `--state unavailable` the disabled baseline.
 - **[S-3211]** A frame writes numbers only, never allocates: a scale per bar or spoke, the fill (the

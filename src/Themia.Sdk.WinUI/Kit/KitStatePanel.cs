@@ -3,29 +3,23 @@ using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
-using Themia.App.Widgets;
+using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Message;
 
 namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
-/// [S-7039] [S-588] Every kit widget's empty and problem states (and the calendar's agenda, the contacts', the tasks', the
-/// folder's and the habits'): the list's own rows kept as placeholders (<see cref="EmptyRows"/>, at the list's pitch,
-/// <see cref="RowPitch"/>), as many as the card reaches, the first carrying the state ([S-16959], WR-41: "Inside first item"):
-/// the widget's glyph in its lead (in the caution role for a problem), "--" its name, one sentence its detail line (several
-/// sources' problems in one, "World News and 2 more could not be loaded", every line in its tooltip) and at its end its one
-/// way out as the button an item's action stands in: settings › Accounts when only the user can mend it there ("Account
-/// gone", "sign in again", "access not granted"), else the page that widens what the account may read ([S-9919]), else the
-/// widget's own (Try again, start a list on this PC); else "--". Loading, offline and "nothing on" need no action. No
-/// account at all is the card's Set up row instead ([S-1862]).
-/// <para>
-/// [S-12835] [S-17940] One face at every size of the range (WR-10, WR-18): the first row says why at every height, a card of
-/// one row's height shows that one row; nothing else appears, goes or re-words with the card's size, only how many rows show.
-/// No row of its own for the reason (WR-30, WR-41). A view that draws its own face under its state (the calendar's month) is
-/// no list: it says the state worked out here (<see cref="Stated(KitScreen)"/>) in a Status block row of its own.
-/// </para>
+/// [S-7039] [S-588] Every kit widget's empty and problem states (and the contacts', the tasks', the folder's and the habits'):
+/// WR-44, WR-46 (owner, 2026-12-10: "it should not show the individual items anymore. there it should show a separate base
+/// design of the error message or of the setup prompt"; a list with nothing to show "New base design too") the message base
+/// (<see cref="MessageView"/>) in place of the list, no item drawn: the widget's glyph, one sentence (several sources' problems
+/// in one, "World News and 2 more could not be loaded", the lines its detail and its tooltip), and its one way out: settings ›
+/// Accounts when only the user can mend it there ("Account gone", "sign in again", "access not granted"), else the page that
+/// widens what the account may read ([S-9919]), else the widget's own (Try again, start a list on this PC). Loading, offline
+/// and "nothing on" are quiet and need no action. No account at all is the card's Set up message instead ([S-1862]).
 /// </summary>
 public sealed partial class KitStatePanel : Grid
 {
@@ -33,7 +27,7 @@ public sealed partial class KitStatePanel : Grid
 
     private readonly IWidgetHost _widgetHost;
     private readonly string _glyph;
-    private readonly EmptyRows _empty;
+    private readonly MessageView _message = new();
 
     public KitStatePanel(string glyph, IWidgetHost host)
     {
@@ -42,78 +36,59 @@ public sealed partial class KitStatePanel : Grid
 
         _widgetHost = host;
         _glyph = glyph;
-
-        // [S-12815] The rows stand from the card's top edge, as the list's own would.
-        _empty = new EmptyRows(host) { Margin = ListEdge.Margin };
-        Children.Add(_empty);
+        Children.Add(_message);
     }
 
     /// <summary>
-    /// [S-12835] The pitch of the list's rows the face keeps (unset: a one-line row's whole cells). [S-14810] [S-17941] Every row
-    /// at that one size, the first saying why among them.
-    /// </summary>
-    public double RowPitch
-    {
-        get => _empty.Pitch;
-        set => _empty.Pitch = value;
-    }
-
-    /// <summary>
-    /// [S-14811] The first row's own height where it stands in another row's place than the list's first (a check list's add
-    /// row: a row of one line, the card being its rows and that row); unset (NaN): the list's pitch.
-    /// </summary>
-    public double LineHeight
-    {
-        get => _empty.FirstHeight;
-        set => _empty.FirstHeight = value;
-    }
-
-    /// <summary>
-    /// Show a sentence, as a problem or a plain state, in the first row, with its one action: the Accounts button when
+    /// Show a sentence, as a problem or a plain state, with its one action: the Accounts button when
     /// <paramref name="offerAccounts"/>, else the grant page's when there is one, else the widget's own
-    /// (<paramref name="action"/>: its words and what it does). <paramref name="details"/> are the lines behind the sentence,
-    /// for its tooltip.
+    /// (<paramref name="action"/>: its words and what it does). <paramref name="details"/> are the lines behind the sentence.
     /// </summary>
     public void Show(string message, bool offerAccounts, Uri? grant = null, (string Label, Action Run)? action = null, bool problem = false, IReadOnlyList<string>? details = null)
-    {
-        _empty.Show(_glyph, Stated(message, offerAccounts, grant, action, problem, details));
-        Visibility = Visibility.Visible;
-    }
+        => Show(Stated(message, offerAccounts, grant, action, problem, details));
 
-    /// <summary>
-    /// [S-12835] Nothing for the panel to say (the card's compact Set up line says it over the face): the list's rows alone,
-    /// placeholders, from the card's top edge as the list's own would stand.
-    /// </summary>
+    /// <summary>Nothing for the panel to say (the card's Set up message stands in place of the face): nothing drawn.</summary>
     public void ShowFace()
     {
-        _empty.Show(_glyph, null);
-        Visibility = Visibility.Visible;
+        _message.Hide();
+        Visibility = Visibility.Collapsed;
     }
 
     /// <summary>[S-7040] A kit screen's state: its sentence, as a problem where it is one, with its way out.</summary>
     public void Show(KitScreen screen) => Show(Stated(screen));
 
-    /// <summary>[S-16959] A state worked out (its way out included) in the first row.</summary>
-    private void Show(ItemListState state)
+    /// <summary>WR-44: a state worked out (its way out included) as the message.</summary>
+    public void Show(ItemListState state)
     {
-        _empty.Show(_glyph, state);
+        _message.Show(state);
         Visibility = Visibility.Visible;
     }
 
+    /// <summary>[S-18672] What Try again runs on a load that failed with nothing held (the source's Refresh); null: none offered.</summary>
+    public Action? Retry { get; set; }
+
     /// <summary>
-    /// [S-16959] A kit screen as the list's state, for a list that draws it in its own first item (a kit list on the item base,
-    /// <see cref="KitBinding.Arranged"/>): the widget's glyph, the sentence, the problem role, its way out and its lines.
+    /// [S-18672] A kit screen as the message's record, its tone by the one rule (<see cref="MessageRules.Of(KitScreen)"/>): no
+    /// account, an account gone, a sign-in again or access refused the set-up tone with Accounts; a failed load with nothing held
+    /// the problem tone with its way out (the source's own fix, the grant page, else Retry); loading, empty and no match quiet.
     /// </summary>
     public ItemListState Stated(KitScreen screen)
     {
         ArgumentNullException.ThrowIfNull(screen);
-        var problem = screen.Kind is KitScreenKind.Problem or KitScreenKind.AccountsGone or KitScreenKind.SignInRequired or KitScreenKind.Forbidden;
-        return Stated(screen.Sentence, screen.OffersAccounts, screen.Grant, screen.Fix is { } fix ? (fix.Label, fix.Run) : null, problem, screen.Details);
+        var @case = MessageRules.Of(screen);
+        (string Label, Action Run)? fix = screen.Fix is { } own ? (own.Label, own.Run)
+            : @case == MessageCase.Problem && Retry is { } retry ? (Str.Common_Retry.Text(), retry)
+            : null;
+        return Stated(screen.Sentence, screen.OffersAccounts, screen.Grant, fix, MessageRules.Tone(@case), screen.Details);
     }
 
-    public void Hide() => Visibility = Visibility.Collapsed;
+    public void Hide()
+    {
+        _message.Hide();
+        Visibility = Visibility.Collapsed;
+    }
 
-    public void Detach() => _empty.Show(_glyph, null);
+    public void Detach() => _message.Hide();
 
     /// <summary>Open settings › Accounts, the one place accounts are added and mended.</summary>
     public void OpenAccounts()
@@ -125,18 +100,20 @@ public sealed partial class KitStatePanel : Grid
     }
 
     /// <summary>
-    /// The state with its one way out: Accounts where only the user mends it there ([S-17940]: one word at every width, nothing
-    /// re-words with the card's size), else the grant page, else the widget's own. A face that is no list says it in its own
-    /// Status block row (<see cref="StatusBlock.Show(ItemListState)"/>: the calendar's month, [S-12832]).
+    /// The state with its one way out: Accounts where only the user mends it there ([S-17940]: one word at every width), else
+    /// the grant page, else the widget's own.
     /// </summary>
     public ItemListState Stated(string message, bool offerAccounts, Uri? grant = null, (string Label, Action Run)? action = null, bool problem = false, IReadOnlyList<string>? details = null)
+        => Stated(message, offerAccounts, grant, action, problem ? StatusKind.Problem : offerAccounts ? StatusKind.Setup : StatusKind.Empty, details);
+
+    private ItemListState Stated(string message, bool offerAccounts, Uri? grant, (string Label, Action Run)? action, StatusKind tone, IReadOnlyList<string>? details)
     {
         ArgumentNullException.ThrowIfNull(message);
         ItemStateAction? way = offerAccounts ? new ItemStateAction(Str.WidgetUi_AccountsLabel.Text(), OpenAccounts)
             : grant is { } page ? new ItemStateAction(Str.Kit_GrantPage.Text(), () => OpenGrant(page))
             : action is { } own ? new ItemStateAction(own.Label, own.Run)
             : null;
-        return new ItemListState(problem ? StatusKind.Problem : StatusKind.Empty, _glyph, message, way, details);
+        return new ItemListState(tone, _glyph, message, way, details);
     }
 
     /// <summary>[S-9919] The grant page, through the host's one launcher; a preview opens nothing.</summary>

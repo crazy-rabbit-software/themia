@@ -17,28 +17,6 @@ public sealed class ForecastItemsTests
     private static Item Of(ForecastStyle style, bool precipitation = true, string? problem = null)
         => ForecastItems.Item(Rainy, style, Today, 3, 14, precipitation, Locale.En, problem);
 
-    /// <summary>[S-16440] WR-41: without a forecast the first day carries why and Retry; the grid keeps its detail line for it.</summary>
-    [Fact]
-    public void S16440_a_failed_forecasts_grid_keeps_the_detail_line_and_the_buttons_slot_while_its_first_day_carries_why()
-    {
-        var failed = new Themia.Sdk.Items.ItemListState(Themia.Sdk.Kit.StatusKind.Problem, "W", "Can't reach the service", new ItemStateAction("Retry", () => { }));
-
-        // At rest the grid's cell is the day, its sky and its figures alone, its height fixed.
-        var plain = ForecastItems.Shape(ForecastStyle.Grid, [], precipitation: false);
-        Assert.Equal((false, false), (plain.Subtitle, plain.Action));
-        Assert.Equal(ForecastItems.Cells, ForecastItems.CellsOf(ForecastStyle.Grid, stated: false));
-
-        // Stated: the detail line for the sentence, the end's slot for Retry, the cell as tall as those parts.
-        var stated = ForecastItems.Shape(ForecastStyle.Grid, [], precipitation: false, failed);
-        Assert.Equal((true, true, false), (stated.Subtitle, stated.Action, stated.Bar));
-        Assert.Null(ForecastItems.CellsOf(ForecastStyle.Grid, stated: true).CellHeight);
-        Assert.Equal(ForecastItems.Cells, ForecastItems.CellsOf(ForecastStyle.List, stated: true));
-
-        // The lists keep their shape; their end's slot takes the button. Loading offers no way out: no button's slot.
-        Assert.True(ForecastItems.Shape(ForecastStyle.List, [], false, failed).Action);
-        Assert.False(ForecastItems.Shape(ForecastStyle.List, [], false, failed with { Action = null }).Action);
-    }
-
     [Fact]
     public void S16974_S725_a_tables_day_is_its_sky_its_day_its_range_and_low_high()
     {

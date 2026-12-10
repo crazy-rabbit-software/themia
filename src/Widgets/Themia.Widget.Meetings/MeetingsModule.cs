@@ -50,6 +50,7 @@ public sealed class MeetingModule : IWidgetModule
         Description = MeetingsStr.Meetings_Single_Desc.Local(),
         Glyph = Glyphs.Meeting,
         Sizing = c => Themia.Sdk.Bases.ItemBases.Face(((MeetingConfig)c).Base, ItemShape.Of(MeetingItems.Parts, ((MeetingConfig)c).HiddenParts, action: true), ItemLayout.WidestLine(["in 18 min · 11:00 AM – 11:45 AM", "Tomorrow · 9:30 AM – 10:00 AM"]), EndWidth),
+        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredEvent),
         Add = new(AddFolderId.CalendarMail, 0, 1),

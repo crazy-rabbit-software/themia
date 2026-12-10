@@ -98,11 +98,17 @@ internal sealed partial class WeatherFactView : MetricView
     {
         if (_feed.Held is not { Value: { } reading } held)
         {
-            // [S-13902] The row stays, "--", the reason its tooltip and the readout's line ([S-15710]); [S-15711] a failure
-            // the status glyph's, as a stale reading's.
-            Present(new MetricShown(MetricValue.Unread) { Why = OnlineParts.Caption(_feed.Status), Problems = OnlineParts.Failure(_feed.Status) });
+            // [S-13902] [S-18673] A real error with nothing held is the message; loading, offline and no data keep the row, "--",
+            // the reason its tooltip and the readout's line ([S-15710]).
+            if (!PresentFault(_feed.Status, Refresh))
+            {
+                Present(new MetricShown(MetricValue.Unread) { Why = OnlineParts.Caption(_feed.Status) });
+            }
+
             return;
         }
+
+        PresentFault(FetchStatus.Ok, Refresh);
 
         // [S-15513] A day from today: that day's reading, its name and its sky; no trend over the hours under way.
         var day = _config.TakesDay ? _config.Day : 0;

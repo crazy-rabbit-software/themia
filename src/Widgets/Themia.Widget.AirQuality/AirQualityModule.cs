@@ -33,6 +33,7 @@ public sealed class AirQualityModule : IWidgetModule
         Description = AirQualityStr.Online_Air_Desc.Local(),
         Glyph = Glyph,
         Sizing = c => AirLayout.Sizing((AirQualityConfig)c),
+        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems, // [S-11130] the Number style is one item of the item base
         Add = new(AddFolderId.Weather, 0, 4),
     };
