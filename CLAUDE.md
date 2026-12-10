@@ -365,14 +365,17 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   list, columns, a grid or a table is several of one base, never a base. A look is a base or it does not exist: no
   shared view that is not a base (`MeterView` is gone; each meter widget has its own view over `MeterSource` and
   `MeterFeed`, which lay nothing out). A single-item kind offers its base as the shared setting `SharedSettings.ItemBase`
-  (`ItemMenuLines.Base`).
+  (`ItemMenuLines.Base`). A widget's error, set-up and empty states are the **message base** (`Bases/Message`: `MessageView`
+  in place of the face, stacked and centred, WR-52; one data rule, `MessageRules`: old data keeps the face with the corner
+  glyph, WR-54; a kind that can show it is never under its least, `MessageLayout.Holding`; SPEC [S-18670]..[S-18675]).
 - **Concise first** ([S-666], user rule): a setting may only add more of the widget's own items (rows,
   columns, a larger number, a meter's history) or one closely related detail of them — never a control,
   panel or fact that is another widget's or Windows' job (a device picker, a detail/reading pane, a note
   list, a counts footer, the next days on "weather now").
 - **One family** (SPEC "FAMILY", [S-6700]..[S-6732]; docs/WIDGET-KIT.md 16): a widget is drawn from the
   family's tokens (`FamilyType`, `FamilySpace`, `FamilyShape`, `ColourRole`; `Family.*` in WinUI) and its
-  seven blocks (Header (the Header widget's only), Row, Readout, Chart, Status, Tile, Controls in `Themia.Sdk.WinUI.Kit`; a
+  seven blocks (Header (the Header widget's only), Row, Readout, Chart, Tile, Controls in `Themia.Sdk.WinUI.Kit`, and the message
+  base in place of the old Status block; a
   tool line `ToolLine`); the design's look tokens
   (`DesignState.Tokens`, `LookTokens`, [S-2130]..[S-2143]: frost, glass, text levels, weights, tracking, surfaces, row
   dividers, rendering mode) reach a widget only through them (`FamilyLook`, `Family.Brush`'s widget keys, the item

@@ -11,6 +11,7 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Calendar;
@@ -216,8 +217,8 @@ internal sealed partial class CalendarView
         {
             HideAgenda();
 
-            // [S-2285] A day with nothing says so in the Status block's row where the first row would be.
-            var none = new StatusBlock { Margin = default };
+            // [S-2285] [S-18670] A day with nothing says so in the quiet message in its rows' place.
+            var none = new MessageView { Margin = default };
             SetRow(none, 1);
             none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, (chosen == today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text());
             _content.Children.Add(none);
@@ -255,7 +256,7 @@ internal sealed partial class CalendarView
 
     /// <summary>
     /// [S-17686] The day's list: under the period's line (the day, back and forward), the day's events as rows from the
-    /// line's foot, every one the card reaches; a day of nothing says so in the Status block's row where the first would be.
+    /// line's foot, every one the card reaches; a day of nothing says so in the quiet message in their place.
     /// </summary>
     private void DrawDayList(double width, double height)
     {
@@ -270,9 +271,8 @@ internal sealed partial class CalendarView
         if (items.Count == 0)
         {
             HideAgenda();
-            // [S-14260] The state's row is the list's first row: one of its items, on the line's foot.
-            var none = StatusBlock.Line();
-            none.Margin = default;
+            // [S-14260] [S-18670] The quiet message in the list's place, under the line.
+            var none = new MessageView { Margin = default };
             none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, (day == Today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text());
             _content.Children.Add(none);
             return;

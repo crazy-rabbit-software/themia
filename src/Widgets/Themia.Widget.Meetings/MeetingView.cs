@@ -12,8 +12,11 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Bases.Message;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.Widget.Meetings;
 
@@ -57,6 +60,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetOpens, IWi
         _face.List.Acted = _ => Join();
         _face.List.CanOpen = () => _shown is not null && _surface is not { EditMode: true } && !_host.IsPreview;
         Children.Add(_face);
+        Children.Add(_message);
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
     }
 
@@ -120,6 +124,33 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetOpens, IWi
 
     private void OnLanguage(Locale locale) => Render();
 
+    /// <summary>[S-18673] The message in place of the face, and the kit's ways out for it (Accounts, Retry).</summary>
+    private readonly MessageView _message = new();
+    private KitStatePanel? _ways;
+
+    /// <summary>
+    /// [S-18673] The one rule over the kit's screen for a face that is one item: an account to mend or a load that failed with
+    /// nothing held is the message (its way out the kit's); loading and nothing to show keep the face with why (WR-53, WR-48);
+    /// no account at all is the card's Set up ([S-1862]). True when the message shows.
+    /// </summary>
+    private bool Stated(KitScreen screen)
+    {
+        var @case = MessageRules.Of(screen);
+        var shown = screen.Kind != KitScreenKind.NoAccounts && @case is MessageCase.Problem or MessageCase.Setup;
+        if (shown)
+        {
+            _ways ??= new KitStatePanel(Glyphs.Meeting, _host) { Retry = () => _ = _feed.RefreshAsync(force: true) };
+            _message.Show(_ways.Stated(screen));
+        }
+        else
+        {
+            _message.Hide();
+        }
+
+        _face.Visibility = shown ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+        return shown;
+    }
+
     /// <summary>[S-16960] The meeting picked (else the next) on the face; none: the face with why (WR-10).</summary>
     private void Render()
     {
@@ -131,6 +162,11 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetOpens, IWi
         var locale = Strings.Current;
         var now = _clock();
         var screen = _feed.Screen(locale);
+        if (Stated(screen))
+        {
+            return;
+        }
+
         if (_surface is not { IsPreview: true } && screen.Kind == KitScreenKind.Items)
         {
             MeetingsSeen.Last = _feed.Events;

@@ -115,9 +115,8 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         }
         else
         {
-            // [S-16657] [S-16959] WR-10: nothing to show keeps the face: why ("Nothing plugged in", "No network drive", "No
-            // drive to show") inside the first of the list's placeholders, the kind's glyph and "--".
-            _list.ShowState(new ItemListState(StatusKind.Empty, Kind.Glyph, Kind.Nothing(locale)), _config, DeviceItems.Parts, shape, stock);
+            // [S-16657] WR-46: nothing to show ("Nothing plugged in", "No network drive", "No drive to show"): the message base.
+            _list.ShowState(new ItemListState(StatusKind.Empty, Kind.Glyph, Kind.Nothing(locale)));
         }
     }
 

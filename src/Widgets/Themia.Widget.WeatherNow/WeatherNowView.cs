@@ -9,6 +9,7 @@ using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.WeatherNow;
@@ -38,6 +39,9 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
     /// <summary>[S-723] Its face: the reading as one item.</summary>
     private readonly ItemFace _item;
 
+    /// <summary>WR-47: a real error's message base, in place of the item.</summary>
+    private readonly MessageView _message = new();
+
     /// <summary>[S-16434] The card lit under the pointer while a click opens something (WR-13).</summary>
     private readonly OpensLight _opensLight;
     private IWidgetSurface? _surface;
@@ -55,6 +59,7 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
 
         _item = new ItemFace(host);
         Children.Add(_item);
+        Children.Add(_message);
         _status.Place(this);
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true && Opens is not null);
     }
@@ -100,6 +105,16 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
         if (_feed.Held is not { Value: { } reading } held)
         {
             _status.Clear();
+
+            // WR-47: a real error is the message base in place of the item; WR-48: loading or offline keeps the item, "--".
+            var fault = OnlineParts.ShowFault(_message, _feed.Status, Glyphs.Weather, _feed.Refresh);
+            _item.Visibility = fault ? Visibility.Collapsed : Visibility.Visible;
+            if (fault)
+            {
+                ToolTipService.SetToolTip(this, null);
+                return;
+            }
+
             var nothing = WeatherNowItems.Nothing(Strings.Current, OnlineParts.Caption(_feed.Status), unit);
             ToolTipService.SetToolTip(this, nothing.Tooltip);
             _item.In(_config);
@@ -107,6 +122,8 @@ internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
             return;
         }
 
+        _message.Hide();
+        _item.Visibility = Visibility.Visible;
         _status.Show(OnlineParts.Problems(held), busy: false);
         var item = WeatherNowItems.Item(Strings.Current, reading, unit);
         ToolTipService.SetToolTip(this, item.Tooltip);

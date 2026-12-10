@@ -1288,12 +1288,9 @@ module author's guide is docs/WIDGET-KIT.md 16.
   text moves down by the difference (`InlineFit.BaselineShift`, its top padding; 0.74 for Body on 20); with the words'
   face ([S-15778]) a renamed folder item's "Northwind" inks every pixel row where it did at rest. Tests
   `InlineFitTests.S15793_`.
-- **[S-6714]** **Status** (empty, problem, set up): one 28 row where the content's first row would
-  be, under the header: [state glyph 16] 8 [one sentence, Body, secondary, ellipsis, its whole text
-  in the tooltip] 12 [its one action] (`StatusBlock`). Empty: the widget's glyph, tertiary. Problem:
-  the caution warning; Try again or Open Accounts as a standard button. Set up: the widget's glyph and
-  the accent Set up button ([S-1862]). The sentence is never dropped: a narrow row cuts it with its ellipsis beside the
-  action ([S-17940]; it was dropped under 96 of room). Tile widgets show their state in the tile.
+- **[S-6714]** **Status** *(retired 2026-12-10)*: the one row of 28 where the content's first row would be (`StatusBlock`)
+  is gone. A widget's state is the message base in place of its face ([S-18670]; owner, 2026-12-10, WR-44: "it should show a
+  separate base design of the error message or of the setup prompt"), its tone by the one rule ([S-18672]).
 - **[S-6715]** **Tile** (`TileBlock`), a one-readout widget's body: the glyph centred on the step its
   box holds (`TileRules.Face`, [S-11882]) above its label (Body, 8 under it) and its state line (Caption), in
   the card's inset of 12. On,
@@ -1485,7 +1482,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   motion effects' own palettes: the hacker tiles' phosphor, the warp's black space and its stars).
 - **[S-6720]** The blocks replace the SDK's older parts as each widget group moves onto them, in
   place, never beside them (the order is the family's phase plan): the card's header is the Header
-  block now and `Fluent.Header` is gone; the Set up row is the Status block now. `KitHeader`,
+  block now and `Fluent.Header` is gone; the Set up is the message base now ([S-18670]). `KitHeader`,
   `KitStatePanel`, `EmptyStatePanel`/`Fluent.EmptyState`, `Fluent.Row`/`Fluent.Badge`,
   `AddFooterRow`, `HeroFit`'s fill rules, `FluentType.Hero`/`Fit`/`FitWidth`/`Scaled` and the
   off-family ramp steps and `RingPart` stayed until the group that migrated their callers rebuilt them
@@ -1496,7 +1493,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   `BatteryShape`, `MeterNumbers`, `LoadTint`, `BarLayout`, `CoreGraphLayout`, `HeroLayout.Split` and
   the GPU's own view are gone. The lists and the calendar are on the blocks (G2, 2026-10-29): the
   kit's `KitHeader` is the Header block's parts (`HeaderParts`, at most two 24 buttons, the neutral
-  count), `KitStatePanel` the Status block's row at the top, every `KitList` look (rich, message,
+  count), `KitStatePanel` the message base in the list's place ([S-18670]), every `KitList` look (rich, message,
   table, schedule, check) the Row block of 28, 40 or 56 by its lines, `AddFooterRow` a Row block of
   32; `HeaderTrail`, `Fluent.Badge`, `KitHeaderParts` (folded into `HeaderRules.Wants`),
   `KitList.Lined` and the old ladders' measures are gone. `Fluent.Row`, `SetDensity`, `RowHeight`,
@@ -1598,14 +1595,13 @@ module author's guide is docs/WIDGET-KIT.md 16.
   `FamilyShape.TextShadowOffset` (1 DIP) down and to the right, so it reads on a light or a busy
   wallpaper too (`WallpaperLabel`, Themia.Sdk.WinUI.Kit). Two texts, not a composition shadow, so the
   renders show what the desktop shows. Only a widget that draws on no card uses them.
-- **[S-6734]** An **online widget with no answer** to draw (weather now, the forecast, rain, air quality,
-  stocks, the rates) says why inside its list's first item where its face is a list (the forecast's days, [S-16959],
-  2026-12-10, WR-41), else in the Status block's one row at the top of its content ([S-6714]), never
-  a centred panel: still waiting, offline or an answer with nothing in it is a plain state (the widget's
-  glyph, tertiary, no action); every other failure is a problem (the caution warning), with Retry as a
-  standard button where asking again can help, never after a 429 nor for a refusal only an edit mends
-  (`FetchState.Look`, `OnlineParts.ShowState`). An answer kept through a failure stays on screen and the
-  header's problem glyph says so ([S-7042]); not set up is the card's Set up row ([S-1862]).
+- **[S-6734]** An **online widget with no answer** to draw (weather now, the forecast, rain, air quality, the weather and air
+  facts, stocks and rates) goes by the one rule ([S-18672]): an answer from before stays on its face with the small warning
+  glyph in the card's corner, its tooltip why and how old (owner, 2026-12-10, WR-54: "i want the widget to show normally and
+  just somewhere in the corner show that the network is unavailable or similar"); with none, a list shows the message in place
+  of its items (a failed load, offline too, the problem tone with Retry; loading and an empty answer quiet), and a face that is
+  no list keeps its face with "--" while loading, offline or without data (WR-53: "Keep face with "--"") and is the message on
+  a real error alone ([S-18673]). `OnlineParts.State`, `OnlineParts.Fault`, `MetricView.PresentFault`.
 - **[S-6738]** A control that draws a text colour **without its alpha** (the note editor's RichEdit) is
   given the role's opaque equivalent on the card instead: the role over the card's fill over its base, as
   the theme and the user's design have them now (`HexBrush.OnCard`, `HexColor.Over`; asked again when the
@@ -1950,12 +1946,12 @@ The shared parts a list widget is built from, and the rules they keep (design an
   Which have something to say is `HeaderRules.Wants`; where they show is the header's fold (the
   label first, then the buttons from the last, then the count). The age is never drawn in a header.
   With nothing to show the extras are collapsed: they take no room and no gap.
-- **[S-7039]** `KitStatePanel` is the list's rows kept as placeholders from the top of the content, the state inside the
-  first ([S-16959], 2026-12-10, WR-41: "Inside first item"; no Status block row of its own): the widget's glyph (in the
-  caution role for a problem), "--", one sentence its detail line (its lines in the tooltip) and at its end its one way
-  out, the item's action button: "Accounts" at every width ([S-17940]) where only the user can mend it there, else the
-  page that widens what the account may read ([S-9919]), else the widget's own (its words and what it does: Tasks'
-  "Try again", "Start a list"); else "--". Narrow, the sentence is cut with its ellipsis, never dropped ([S-17940]).
+- **[S-7039]** `KitStatePanel` holds the message base ([S-18670]) in the list's place: the kit screen's state, its tone by the
+  one rule ([S-18672], `MessageRules.Of(KitScreen)`): no account, an account gone, a sign-in again or access refused the set-up
+  tone with Accounts; a failed load with nothing held the problem tone with its way out (the grant page, the source's own fix,
+  else Retry, the source's Refresh: `KitStatePanel.Retry`); loading, empty and no match quiet. Items held with a source that
+  failed are the list with the corner glyph (`KitStatus`, `KitFreshness`, WR-54). Before 2026-12-10 the list's rows stood as
+  placeholders with the state inside the first ([S-16959], WR-41).
 - **[S-7062]** One launcher: a kit item's address opens through the host's one launcher
   (`IWidgetHost.Launcher`, which classifies it again on the literal string it hands the shell), never
   a process of the widget's own; a preview opens nothing. Nothing in the source starts a process but
@@ -2001,7 +1997,7 @@ The shared parts a list widget is built from, and the rules they keep (design an
 - **[S-7075]** A list whose rows do one light thing runs it on a single click too (`KitSpec.ClickRuns`: a clipboard
   entry copied back, [S-1444]; a meeting opened in its calendar, [S-1268]); every other list focuses on the click.
   The primary action of an item with neither an Open nor a Rename is its first copy.
-- **[S-7076]** A state only the widget's own source knows is said in the kit's one state, inside the list's first row ([S-16959]) (`KitRead.Stated`,
+- **[S-7076]** A state only the widget's own source knows is said in the kit's one state, as the message ([S-18670]) (`KitRead.Stated`,
   `KitStated`): an address its rules refuse, access Windows has not given, a radio that is off, a history whose
   listener never started; a problem (the warning) or a plain state (the widget's glyph), with its one way out where it
   has one (`KitFix`: "Allow", "Open settings", "Try again").
@@ -6356,7 +6352,7 @@ their `SPEC.md`); this section keeps what they share. Shared rules in `Themia.Sd
   knows where its coordinates came from; the stored config is never written by it. The name is "My
   location": the geocoder answers names, not places, so there is no reverse lookup.
 - **[S-2854]** While the switch is on and Windows gives no position, the card's body is the widget's
-  wait (`DevicePlaces.Waits`): the Status block's row at the top ([S-6714]), Windows' location glyph
+  wait (`DevicePlaces.Waits`): the message ([S-18670]), Windows' location glyph
   and the sentence of the state (finding it,
   turned off in Windows settings, not available), the view parked as under Set up ([S-1881]), so
   nothing is fetched or drawn for a place it does not have and no other place stands in.
@@ -10038,8 +10034,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   the screen time's day) is a band of whole cells under the card's inset (`LineRules.Band`: its 20 and the gap under
   it grown to end on a grid line counted from the card's top edge, 28 on the default grid of 10), its label's box
   filling the band (its words on the line's top, `SectionHeading.Fill`), so the rows under it start right under it on
-  a grid line; a kind's sizing counts `LineRules.NaturalBand`. A **state's or Set up's compact line** (`StatusBlock`)
-  is one row of whole cells on the card's top edge (`LineRules.EdgeRow`, 30), its sentence's box filling it. A
+  a grid line; a kind's sizing counts `LineRules.NaturalBand`. A state or a Set up is the message base in place of the
+  face ([S-18670]); its compact line on the card's top edge (`StatusBlock`) is gone (2026-12-10, WR-44). A
   **section heading** (`SectionHeading`, [S-12812]) is one of its list's rows: as tall as they are (`KitPlan.HeadingHeight`
   = the rows' pitch) and an item of the list's, so a section's rows touch it. A widget's **search field** over its
   rows is the family's control of 28 grown to a grid line (`SearchBox.Fill`, `LineRules.Under`), the rows right under it;
@@ -10068,51 +10064,23 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   `FamilyBlockRulesTests.S12834_`, `KitRowsTests.S11541_`, the folder's `S11203_`; renders
   `--render widget folder|tasks|habitTracker|weekPlanner|contacts|screenTime|email --state sample|done|search|stale
   --sizes range` judged by `scripts/item-check.py`.
-- **[S-12835]** **No data, no account, not set up: the face is kept and says why** (owner, 2026-11-19,
-  docs/WIDGET-RULES.md WR-10: "even if there is no rain in the next two hours or even if there is no cpu data available
-  it should show the default values in the graph and not just not show the graph. for both cases. also for other
-  widgets."; "No data, no account, not set up, offline: the widget keeps its face (its graph, its rows, its month, its
-  reading as "--") and says why in a compact line; it never swaps its face for a status line alone"). A widget waiting
-  for setup runs ([S-1881], `WidgetLiveness.Runs`): the card lays its compact Set up line on its top edge
-  ([S-1862]) and the view under it (`WidgetCard.ApplyEdges`), drawing its face with what it has; the calendar's model
-  (`SetsUpInPlace`, [S-12832]) is the rule for every kind, the card drawing the line for the views that do not draw
-  their own. A list with nothing to list keeps its rows (`KitStatePanel`: loading, empty, a problem, an account gone):
-  they stand at the list's pitch from the card's top edge, each the list's own row as a placeholder, the kind's glyph and
-  "--" for its name and its value (`EmptyRows` over the item base's `ItemStateRows`, [S-16959]), at their size, as many as
-  the room reaches, the last cut ([S-14810]), the first saying why inside it (2026-12-10, WR-41: "Inside first item"; no
-  line of its own over them); a kit list not set up or without an account shows them alone, plain, under the card's
-  line (`KitStatePanel.ShowFace`, `KitBinding`), as the contacts and the week planner do without an account. Tests
-  `WidgetLivenessTests.S12835_`, `PlaceClearTests.S2848_`; renders `--render widget rss|email|deviceBatteries --state
-  empty|failed|loading --sizes range`.
+- **[S-12835]** **A widget's states go by one rule** ([S-18672], owner, 2026-12-10): data from before stays on the face with
+  the corner glyph (WR-54); no data and a failed load is the message in the problem tone with its way out; a list empty, turned
+  off or loading the quiet message (WR-46); not set up, no account or access denied the set-up message (WR-44); a single item,
+  gauge or graph keeps its face with "--" while loading or offline (WR-53: "Keep face with "--""). Before, from 2026-11-19
+  (WR-10: "even if there is no rain in the next two hours or even if there is no cpu data available it should show the default
+  values in the graph"), every face was kept and said why in a compact line; meters keep that face still (WR-48).
 - **[S-15784]** *(Retired 2026-12-09 by [S-17940]: a card of one row's height hid the state's line and kept a "--" row,
   so rss, notifications, recentFiles, contacts and clipboard said nothing at their least; `KitStateFit` is gone.)*
 - **[S-15796]** *(Retired 2026-12-09 by [S-17940]: the Accounts button no longer re-words with the width.)*
-- **[S-17940]** **A kit list's state is one face at every size, always saying why** (WR-10: "says why in a compact
-  line"; WR-18: no part "appears, goes or moves to another place when the card is resized"; 2026-12-10, WR-41: "Inside
-  first item"; [S-14260]). The state stands inside the list's first row at every height of the range, the placeholder
-  rows after it ([S-16959]: `KitStatePanel`'s rows, or on the item base the list's own first item, `KitBinding.Arranged`,
-  `ItemKit.ShowState`); a card of one row's height shows that one row whole, saying why. Its sentence is never dropped:
-  beside its action it is the row's detail line cut with its ellipsis; the Accounts button says "Accounts" at every width.
-  Only how many placeholder rows show follows the size. Before 2026-12-10 the state was a Status block row of its own
-  (`StatusBlock`) over the placeholders.
-  Renders `--render widget rss|notifications|recentFiles --state empty --sizes range`, `contacts --state noAccount`,
-  `clipboard --state confirm`, `tasks --state failed|nolocal|empty`, judged by `scripts/item-check.py`.
-- **[S-17941]** **The state's rows are the list's own rows** (WR-6: "all items of a widget are the same size"; WR-11:
-  "Rows look like rows everywhere"). The state's placeholder rows, the first saying why ([S-16959]), are the list's own
-  rows in its density and arrangement: a kit list's plan row in the density of that height (`EmptyRows`: 30 Compact, 40
-  Dense, 60 Regular), or where the items are drawn on the item base (`KitBinding.Arranged`) the list's own items in the
-  config's arrangement (`ItemKit.ShowState`: email's message row of 40, meetings' 60, a grid's tiles, a table's rows);
-  not set up, the panel's plain rows at that base's row (`ItemKit.RowPitch`), an arrangement that is not rows keeping
-  the plan's. Before, email's and meetings' states drew 30-DIP rows under 40- and 60-DIP items.
-- **[S-14260]** **A list's state stands inside a row of the list** (owner, 2026-11-19, docs/WIDGET-RULES.md WR-3: "the
-  items dont reach from edge to edge"; WR-10 above; 2026-12-10, WR-41: "Inside first item"). A list's state
-  (`KitStatePanel`'s, Bluetooth's off, removable drives' none) is said inside the list's first row (`ItemStateRows.Carry`,
-  [S-16959]), never in a row of its own: that row is one of the list's items, its box from the card's left edge to its
-  right on the card's top edge, the side inset inside it, at the list's pitch (`ItemMark`), as the placeholders after it
-  are. In a list's least card (one row) it is that one row, laid and judged as the list's rows are; its sentence never
-  stretches. Before 2026-12-10 the state's compact line (`StatusBlock.Line`) stood in the first row's place. Renders `--render widget email|rss|notifications|recentFiles|
-  drives|deviceBatteries --state empty --sizes range`, `clipboard --state confirm`, `bluetooth --state off`,
-  judged by `scripts/item-check.py` and `scripts/gap-check.py`.
+- **[S-17940]** **A kit list's state is the message at every size, always saying why**: the stack where the card holds it, the
+  centred row where it does not, the line in a card one line tall (owner, 2026-12-10, WR-52: "V3 Stacked centred"); its sentence
+  whole in the tooltip, its action whole at the kind's least ([S-18674]).
+- **[S-17941]** **The state's rows are the list's own rows** *(retired 2026-12-10)*: the message stands in place of the rows
+  (WR-44); no placeholder rows are drawn under it.
+- **[S-14260]** **A list's state stands in place of the list** ([S-18670]): the message in the list's box, under a tool line
+  from its foot (the folder's, the calendar's day under its period line). Before 2026-12-10 it stood inside a row of the list
+  (owner, 2026-11-19, WR-3), retired by WR-44.
 - **[S-12816]** **The pointer never changes a widget's layout** (owner, 2026-11-19: "some widgets like the now playing
   scrubber changes text sizes when hovering over it with the mouse … this should not be"). Hover and press are paint:
   a fill, a colour, a thumb or a ring drawn over the parts, never a part shown or hidden, resized or re-texted in a way
@@ -12678,7 +12646,7 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   routes the faults of subscriptions made inside a card's `CatchFaults` scope (Attach, ApplyConfig)
   to that card; a fault on the first tick during Attach counts as an attach failure, a later one
   swaps on the next UI-queue pass. The card keeps its header (the view's trailing part goes) and
-  shows the Status block's row where its content's first row would be ([S-6714]; at the top inset
+  shows the message in place of its face ([S-18670]; at the top inset
   without a header above): the caution warning, "This widget stopped working." and Retry, and under
   it Details, a standard button opening a flyout with the exception type and
   message (scrolling past 240 DIPs) and **Copy**, which puts the widget's kind and the whole
@@ -14534,32 +14502,11 @@ gallery ([S-1863]).
 - **[S-1861]** An account widget needs setting up while no signed-in account offers its feature: Mail,
   Calendar, Contacts, Tasks (account source only). The features are the union of the signed-in providers' (`WidgetSetup.Offered`); an
   account that needs signing in again still counts (the widget says so itself, with the Accounts link).
-- **[S-1862]** Such a widget's Set up is the Status block's set-up row ([S-6714]) as one compact line on the card's
-  top edge, whole grid cells ([S-12834], `LineRules.EdgeRow`), its face kept under it ([S-12835]: never the row alone):
-  the widget's glyph, one sentence saying what it waits for, and one accent button ("Set up"; its
-  tooltip the sentence). The sentence is the config's own (`ISetupRule.SetupSentence`, in the
-  module's words: "Choose a place" for every widget about a place; "Add a feed", "Add an account to
-  show your mail", "… your tasks", "… your calendar", "… your contacts", "Add an account to plan
-  your week", "… your next meeting" for the lists, G2; "Choose a symbol" for Stocks and "Add a quote"
-  for a Quote with no quote to show, G3; "Choose what it opens" for an own desktop icon, "Choose a folder of pictures" or "Choose a picture" for Pictures and "Add a stream" for a Video stream, G6), else "Add an account to show this" where an
-  account is all it lacks, else "Set up what this widget needs". On a row too narrow for both (XS, S) the sentence
-  goes and the glyph and the button stay, at every size. The button takes
-  no focus, so it works outside edit mode on the `WS_EX_NOACTIVATE` surface. A click goes where what
-  the widget waits for is set (`WidgetSetup.Goes`): where an **account** is all it lacks (it would be
-  set up with every feature the installed providers offer: Mail, Calendar, Contacts, Next meeting, the
-  week planner, Tasks from an account), **⚙ › Accounts** on that display, edit mode entered ([S-3558]),
-  since an account is added there and never from a widget's menu ([S-3745]); otherwise **edit mode**
-  is entered, the widget is selected alone and its **page** ([S-2340]) opens at the row its module
-  names for it (`WidgetMenuLines.SetsUp`, one per widget), as a deep link opens a row
-  (`PageView.OpenSetup`): its card opened where it opens (a choice, a lookup), the row scrolled into
-  view and lit. The lines named: the location's search for Weather now, the forecast, Air
-  quality and Rain; the feeds for Feed; the symbol's search for Stocks; the day, asked for, for
-  Countdown; the address, asked for, for Video stream; the quotes for Quote; Target for an own desktop icon; the
-  folder or the picture for Pictures. A module that names none leaves the menu as it stands. The card
-  owns the button, not the view: the view underneath is parked, not running ([S-1881]), invisible and
-  not hit-testable, and the button goes the moment the config (from the menu, or a change the view
-  saves itself such as a drop onto an own desktop icon that waits, [S-9508]) or a newly signed-in account makes the widget
-  useful. The views carry no "add one in settings" sentences of their own.
+- **[S-1862]** Such a widget's Set up is the message base in the set-up tone ([S-18670]): the kind's glyph, its sentence, Set
+  up as the accent action, laid in the whole card (the stack, the centred row or the line by the card's size, WR-52), the view
+  hidden under it (owner, 2026-12-10, WR-44: "it should show a separate base design of the error message or of the setup
+  prompt"). A kind waiting for setup is never under the message's least ([S-18674]). Before 2026-12-10 it was one compact line
+  on the card's top edge over the kept face (`SetupOver`, `SetupUnder`: gone).
 
 - **[S-1863]** There is no widget gallery: no `--gallery` window, no `--render gallery` render, no
   toolbar entry, and no `#if DEBUG` sample data inside widget views or services. A widget's layout at
@@ -15687,25 +15634,9 @@ view (current bluetooth))". The device items below became the item base; their r
   base's and drawn by one `ItemList` in the config's arrangement in place of the kit's rows: a click or Enter runs an item's
   primary action, a right click or the Menu key the kit's menu of it, Delete its delete action, the end's button the
   widget's (Join).
-- **[S-16959]** **Nothing to list keeps the face, its reason inside its first item** (2026-12-10, docs/WIDGET-RULES.md WR-41:
-  shown a list with nothing to show whose reason stood inside the one item at the least and as a row of its own over the "--"
-  items at larger sizes, asked where it should stand: "Inside first item"; WR-10: "it never swaps its face for a status line
-  alone"; WR-18; WR-30: a status row in a list was a shared view that is no base; `ItemList.ShowState`, `ItemStateRows`): a
-  list with nothing to show (the radio off, a failed read, reading, nothing plugged in, no mail) only says which state it is
-  in (`ItemListState`: the Status block's kind, the kind's glyph, the sentence, its one way out `ItemStateAction`, the lines
-  behind the sentence). The list draws its own items as placeholders, the kind's glyph and "--" where the name and the value
-  would stand, no bar (a part it has none of is not drawn), as many as the card reaches in its arrangement, the last cut by
-  its edge, laid again on a resize; the first of them carries the state at every reach (`ItemStateRows.Carry`): the kind's
-  glyph in the caution role for a problem, "--" its name, the sentence its detail line (drawn whatever parts the user left
-  out, `ItemStateRows.Hidden`; cut with its ellipsis, the sentence and its lines its tooltip) and at its end the state's way
-  out as the item's action button (where the meetings' Join stands: Accounts, the grant page, Retry, Allow, Open settings,
-  Start a list), else "--". In a thin row (the Column list) the sentence stands after the "--" on its line, cut first; in a
-  grid the first tile carries it where a tile's subtitle stands; in a table the first row, the sentence in the detail's
-  column. No row of its own for the reason anywhere in a list, at any size. Nothing in it lights, opens, scrolls or takes
-  the keys; the first item's button runs the way out. The kit's state panel (`KitStatePanel`, `EmptyRows`), the kit lists
-  on the item base (`ItemKit.ShowState`) and the forecast's days ([S-16440]) draw by the same rule. Before 2026-12-10 a
-  Status block line (`StatusBlock.Line`) stood as the first item from two items' reach up, the reason inside the one item
-  only at the least. Tests `ItemBaseTests.S16959_`.
+- **[S-16959]** **Nothing to list keeps the face, its reason inside its first item** *(retired 2026-12-10)*: owner, 2026-12-10,
+  WR-44 and WR-46: a list with nothing to show is the quiet message in place of its items ([S-18670]); `ItemStateRows` and the
+  placeholder rows are gone.
 - **[S-16939]** **Every item lights under the pointer** (WR-13): the list's item lights edge to edge with the item layer's row
   fill under the pointer, pressed where a click on it opens something, also where a view link's part stands on the same item
   (a device without an address is no linked thing, yet still an item under the pointer); the renders' `--hover` and
@@ -15881,6 +15812,39 @@ item base's machinery above draws them; what each base is stands in one place, t
   kinds draw at the smallest step. The step is chosen in the language's own figures (an estimate, wider than other scripts'
   figures draw, so a percentage in Arabic figures draws smaller than in Latin ones). This replaces the per-tile fit of the value's own text (`TileLayout.ValueSize`, the widget
   audit's, 2026-12-10). Tests `ItemBasesTests.S18649_`, `TileValueTests.S18649_`.
+- **[S-18670]** **The message base** (owner, 2026-12-10, WR-44: "it should show a separate base design of the error message
+  or of the setup prompt"): what a widget says in place of its face when it has an error, is not set up, or is a list with
+  nothing to show: the kind's glyph, one sentence, an optional detail line, one optional action (`ItemListState`,
+  `ItemStateAction`; `Themia.Sdk/Bases/Message`, its view `MessageView`). Its tone: a problem's glyph in the caution role, a
+  set-up's action the accent main action, a quiet one (empty, off, loading) neither and its sentence secondary. It is laid in
+  the card's whole box and never stands beside a face; the crash card is one too (its error the tooltip, Details on a
+  right-click: a coordinator's call, the message has one action). Every state path draws it: the kit's panel, `ItemList`, the
+  card's Set up, the forecast, the online readings, the calendar, the gallery, notes, the video stream, the visualizer.
+- **[S-18671]** **Stacked and centred** (owner, 2026-12-10, WR-52: "V3 Stacked centred"): the glyph (32) over the sentence (up
+  to two lines) over the detail over the action, centred on both axes, one inset inside every edge; where that stack does not
+  fit, the same parts as one row as wide as they are, centred, where it leaves its words at least 48 (`MessageLayout.MinText`);
+  else the tight stack (16 glyph, small gaps, one line); in a card less tall than a row, one line centred down it with the thin
+  row item's small action ([S-18648], WR-45). `MessageLayout.Lay`; tests `MessageBaseTests.S18671_`.
+- **[S-18672]** **One rule for a widget's data** (`MessageRules`, owner, 2026-12-10): data from before and a refresh that
+  failed, for any reason, is the face from the old data with the small warning glyph in the card's corner (`KitStatus`, its
+  tooltip why and how old, `KitFreshness`), never the message (WR-54: "they should as good as possible keep their old state and
+  keep showing it with a little warning icon somewhere"); no data and not set up, no account or access denied the set-up
+  message; no data and a failed load the problem message with Retry (a coordinator's call, 2026-12-10: nothing is left to keep);
+  a list empty, off or loading the quiet message. Previews: every syncing kind has `stale` (old data, the corner glyph) and a
+  state with nothing held (`offline`, `failed`). Tests `MessageBaseTests.S18672_`.
+- **[S-18673]** **A face that is no list keeps its face until a real error** (owner, 2026-12-10, WR-53: "Keep face with
+  "--""): a single item, a gauge or a graph only loading, offline or without data keeps its face with "--"; a real error with
+  nothing held swaps it for the message (`OnlineParts.Fault`, `MetricView.PresentFault`: weather now, air quality, the forecast's
+  curve, rain, the weather and air facts, stocks and rates, a meeting, a contact). Meters keep their no-data face (WR-48).
+- **[S-18674]** **The message's least** (a coordinator's call, 2026-12-10, after the forecast curve's least of 60 cut its Retry
+  to "R"): a card holds the message when its action stands whole and its sentence keeps at least 48 (`MessageLayout.Holds`, at
+  the widest English message, `MessageLayout.Widest`); a kind that can show it with an action (its own view's,
+  `WidgetDescriptor.ShowsMessage`; a kit list; a kind waiting for setup) is never sized under it (`MessageLayout.Holding` in the
+  descriptor's sizing): 168 wide under 56 tall (the line), 204 under 100 (the row), 104 from 100 (the tight stack). Tests
+  `MessageBaseTests.S18674_`, `MessageLeastTests.S18674_`.
+- **[S-18675]** **The checks see the message** (`ItemDump`'s `messages`: its box, form, tone, parts and whether its action or
+  sentence is cut): `scripts/item-check.py` and `scripts/gap-check.py` judge a card that shows it by its rules (`scripts/messages.py`:
+  inside the inset, centred, its action whole, its sentence on a second line where one fits), never as items or a face.
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick

@@ -206,10 +206,17 @@ internal sealed partial class AirMetricView : MetricView
     {
         if (_feed.Held is not { Value: { } air } held)
         {
-            // [S-12813] The row stays, "--", the reason its tooltip (a status glyph would stand over the "--").
-            Present(new MetricShown(MetricValue.Unread) { Why = OnlineParts.Caption(_feed.Status), Problems = OnlineParts.Failure(_feed.Status) });
+            // [S-12813] [S-18673] A real error with nothing held is the message; loading, offline and no data keep the row, "--",
+            // the reason its tooltip.
+            if (!PresentFault(_feed.Status, Refresh))
+            {
+                Present(new MetricShown(MetricValue.Unread) { Why = OnlineParts.Caption(_feed.Status) });
+            }
+
             return;
         }
+
+        PresentFault(FetchStatus.Ok, Refresh);
 
         var shown = new MetricShown(AirFactRules.Metric(_fact, air, IndexScale(_config))) { Reading = held.At.UtcTicks, Problems = OnlineParts.Problems(held) };
         if (History == MetricHistory.Series && _hours.Held is { Value: { } hours })

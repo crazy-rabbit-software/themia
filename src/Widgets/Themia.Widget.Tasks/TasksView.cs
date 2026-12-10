@@ -612,16 +612,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <summary>[S-617] A state on the kit's panel, with its way out (the Accounts link, Try again, Start a list).</summary>
     private void ShowState(KitScreen screen)
     {
-        // [S-14810] The state's row and the empty rows under it at the list's one row size, from the card's top edge.
-        // A check list's card is its rows and its add row: the state stands in the add row's place (a row of one line),
-        // the empty rows under it at the rows' pitch, whether or not the add row shows.
-        var rows = _config.RowsShown;
-        var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-        // The add row's place is as tall as the add row stands, its own optimal (ItemSize.RowsAbove's foot); the rows the
-        // density's ([S-17330]).
-        var reach = _area.IsMeasured ? ItemSize.RowsAboveOf(_area.Height, rows.RowNatural, cells) : ItemSize.NaturalOf(rows.RowNatural, cells);
-        _state.LineHeight = reach.Foot > 0 ? reach.Foot : LineRules.EdgeRow(cells);
-        _state.RowPitch = reach.Pitch;
+        // WR-44, WR-46: the message base in place of the list.
         _state.Show(screen);
     }
 

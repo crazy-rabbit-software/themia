@@ -130,7 +130,7 @@ lines), `ScreenTimeChartLayout.cs` (its sizes and how it draws its days, `Screen
   calendar's rings still show the focused app's seconds per day ([S-3333]). Tests `ScreenTimeChartTests.S15773_`.
 - **[S-15774]** **No recording keeps the chart** (WR-10: "the widget keeps its face ... and says why in a compact line"):
   with no tracker the chart draws the window's days with nothing in them (`NoRecording`, read by the same rules) and the
-  "recorded while Themia runs" sentence as its caption, never the Status block's row alone; the caption stands over the
+  "recorded while Themia runs" sentence as its caption, never the message alone; the caption stands over the
   bars' empty plot at the inset, or on the calendar's foot. Preview states `empty` (a recording with nothing in the window)
   and `off`.
 - **[S-15788]** **Bars touch; an empty window keeps its bars** (WR-2: "the items have no spacing between them"; WR-3; WR-10):
@@ -199,7 +199,7 @@ properties menu, ending with the shared lines), `Preview/` (Debug renders: `--st
   Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]). Every row has its icon, its name and its
   time at every width; the busiest apps fill the rows, the last one Other when apps are left over
   ([S-3351]); fewer apps leave the rows under them empty. No headline, no footer ([S-666]): the total
-  is the reading's. Nothing to list (not recording, no activity) is the Status block's one row at the
+  is the reading's. Nothing to list (not recording, no activity) is the quiet message ([S-18670]) at the
   top ([S-6714]). Stored rows or lines out of range are repaired to the nearest.
 - **[S-3353]** Linked focus in the links' one look ([S-11901]): the row of the app pointed at has the item
   layer's hover fill, the row of the app picked the selected fill and the accent pill at its start;

@@ -56,6 +56,9 @@ public sealed class KitBinding : IDisposable
         _handle = handle;
         Status = new KitStatus(host);
         State = new KitStatePanel(glyph, host) { Visibility = Visibility.Collapsed };
+
+        // [S-18672] A load that failed with nothing held offers Retry: the user's Refresh.
+        State.Retry = () => _source?.Show(refresh: true);
     }
 
     /// <summary>The list part: the view puts it in its slot (and the new one after <see cref="UseSpec"/>).</summary>
@@ -329,42 +332,21 @@ public sealed class KitBinding : IDisposable
             }
         }
 
-        // [S-16959] WR-41: the list keeps its face, its own items as placeholders, the first saying why with its way out. On
-        // the item base the list draws it in its arrangement (a grid's first tile, a table's first row); else the panel draws
-        // the list's rows.
-        if (Arranged is { } placeholders)
-        {
-            State.Hide();
-            Face.Visibility = Visibility.Visible;
-            placeholders.List.Size(_area);
-            placeholders.ShowState(State.Stated(Screen));
-            Status.Show(read.Notes, _source.Busy);
-            return;
-        }
-
+        // WR-44, WR-46: the message base in place of the list, on the item base and the kit's list alike: no item drawn.
         ClearFace();
-        State.RowPitch = StateRowPitch();
         State.Show(Screen);
         Status.Show(read.Notes, _source.Busy);
     }
 
-    /// <summary>[S-12835] The list's face with nothing in it: its rows empty, no line of the panel's (the card's says why).</summary>
+    /// <summary>[S-1862] Not set up: nothing drawn (the card's Set up message stands in place of the face).</summary>
     private void ShowFace(KitRead read)
     {
         ClearFace();
-        State.RowPitch = StateRowPitch();
         State.ShowFace();
         Status.Show(read.Notes, _source?.Busy ?? false);
     }
 
-    /// <summary>
-    /// [S-17941] The height of the placeholder rows: the list's own rows' (WR-6, WR-11), the item base's row in its arrangement
-    /// where the items are drawn on it (a message row of 40 with its avatar, a meeting's 60), else the kit plan's.
-    /// </summary>
-    private double StateRowPitch()
-        => Arranged?.RowPitch(_area) is { } pitch && double.IsFinite(pitch) && pitch > 0 ? pitch : KitPlanner.Plan(_area, _spec, _config!.Choices).RowHeight;
-
-    /// <summary>The face with nothing in it, taken down under the state panel's rows.</summary>
+    /// <summary>The face with nothing in it, taken down under the message.</summary>
     private void ClearFace()
     {
         if (Arranged is { } arranged)

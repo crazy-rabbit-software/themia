@@ -2,8 +2,10 @@ using Microsoft.UI.Xaml;
 using Themia.App.Services.Web;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -12,9 +14,9 @@ namespace Themia.App.Widgets;
 /// [S-5160] [S-7042] What the online widgets share: their one answer as the kit's one stale rule
 /// reads it. While the answer on screen is one the last attempt could not improve on, the status's
 /// problem glyph (<c>KitStatus</c>, [S-12481]) says so ("No network · updated 10:42"); the card menu's
-/// Refresh line says how old it is. The age itself is never drawn on the widget. With no answer at all, the
-/// state stands inside a list's first item (<see cref="State"/>, [S-16959]), else, over a face that is no list (a graph),
-/// in the Status block's row at the top of the content ([S-6734]).
+/// Refresh line says how old it is. The age itself is never drawn on the widget: an old answer keeps the face (WR-54). With no
+/// answer at all, a list shows the message base in place of its items (<see cref="State"/>, WR-46); a face that is no list does
+/// on a real error alone (<see cref="Fault"/>, WR-53); both by the one rule, <see cref="MessageRules"/> ([S-18672]).
 /// </summary>
 public static class OnlineParts
 {
@@ -65,35 +67,49 @@ public static class OnlineParts
         => FetchState.Look(status).Kind == StatusKind.Setup ? string.Empty : FetchState.Message(status);
 
     /// <summary>
-    /// [S-6734] [S-16959] Why there is no answer, as a list's state: the sentence for <paramref name="status"/>
-    /// (<see cref="FetchState.Message(FetchStatus)"/>), the widget's <paramref name="glyph"/>, a problem where it is one, with
-    /// Retry running <paramref name="retry"/> where <see cref="FetchState.Look"/> offers it; null while not set up (the card's Set
-    /// up row says it, [S-1862]). A list carries it in its first item (WR-41, <see cref="ItemStateRows.Carry"/>).
+    /// [S-6734] [S-18672] Why a list has no answer, as the message base's record, by the one rule (<see cref="MessageRules"/>):
+    /// the sentence for <paramref name="status"/> (<see cref="FetchState.Message(FetchStatus)"/>), the widget's
+    /// <paramref name="glyph"/>; a failed load (offline too) a problem with Retry running <paramref name="retry"/> where it may be
+    /// asked again, loading and empty quiet; null while not set up (the card's Set up message says it, [S-1862]).
     /// </summary>
     public static ItemListState? State(FetchStatus status, string glyph, Action retry)
+        => Stated(MessageRules.Of(status, held: false, list: true), status, glyph, retry);
+
+    /// <summary>
+    /// [S-18672] [S-18673] Why a face that is no list (one item, a gauge, a graph) has no answer, by the one rule: the message
+    /// only for a real error (owner, 2026-12-10, WR-53: loading or offline "Keep face with "--""; WR-48: an answer with nothing
+    /// in it keeps the face too); null otherwise.
+    /// </summary>
+    public static ItemListState? Fault(FetchStatus status, string glyph, Action retry)
+        => Stated(MessageRules.Of(status, held: false, list: false), status, glyph, retry);
+
+    private static ItemListState? Stated(MessageCase @case, FetchStatus status, string glyph, Action retry)
     {
         ArgumentNullException.ThrowIfNull(glyph);
         ArgumentNullException.ThrowIfNull(retry);
-        var look = FetchState.Look(status);
-        return look.Kind == StatusKind.Setup
-            ? null
-            : new ItemListState(look.Kind, glyph, FetchState.Message(status), look.OffersRetry ? new ItemStateAction(Str.Common_Retry.Text(), retry) : null);
+        if (status == FetchStatus.NotConfigured || !MessageRules.ShowsMessage(@case))
+        {
+            return null;
+        }
+
+        var retries = @case == MessageCase.Problem && (FetchState.Look(status).OffersRetry || status == FetchStatus.Offline);
+        return new ItemListState(MessageRules.Tone(@case), glyph, FetchState.Message(status), retries ? new ItemStateAction(Str.Common_Retry.Text(), retry) : null);
     }
 
     /// <summary>
-    /// [S-6734] Say why there is no answer in <paramref name="row"/> where the face is no list (a graph, one item): the
-    /// <see cref="State"/> of <paramref name="status"/>, led by the widget's <paramref name="glyph"/> (the warning for a
-    /// problem), with its Retry. Not set up shows nothing here: the card's Set up row says it ([S-1862]).
+    /// WR-47: say why there is no answer in <paramref name="message"/> in place of a face that is no list: the
+    /// <see cref="Fault"/> of <paramref name="status"/>, with its Retry; true when it shows (the face is hidden then).
     /// </summary>
-    public static void ShowState(StatusBlock row, FetchStatus status, string glyph, Action retry)
+    public static bool ShowFault(MessageView message, FetchStatus status, string glyph, Action retry)
     {
-        ArgumentNullException.ThrowIfNull(row);
-        if (State(status, glyph, retry) is not { } state)
+        ArgumentNullException.ThrowIfNull(message);
+        if (Fault(status, glyph, retry) is not { } fault)
         {
-            row.Hide();
-            return;
+            message.Hide();
+            return false;
         }
 
-        row.Show(state.Kind, glyph, state.Sentence, state.Action?.Label, state.Action?.Run);
+        message.Show(fault);
+        return true;
     }
 }

@@ -8,7 +8,9 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Shell;
@@ -17,10 +19,9 @@ namespace Themia.App.Shell;
 /// [S-1862] A widget that waits to be set up gets one compact "Set up" line, decided here for every widget by
 /// <see cref="WidgetSetup.Needed"/> rather than by each view in its own words.
 /// <para>
-/// [S-12835] (owner, 2026-11-19, WR-10: "No data, no account, not set up, offline: the widget keeps its face ... and says
-/// why in a compact line; it never swaps its face for a status line alone") The line stands on the card's top edge,
-/// whole cells (<see cref="LineRules.EdgeRow"/>), and the view keeps its face under it: it runs, set up or not, laid under
-/// the line, drawing what it has (its rows empty, its reading "--", its month). A widget whose view draws its own line
+/// WR-44 (owner, 2026-12-10: "when there is an error or the widget is not properly setup it should not show the individual
+/// items anymore. there it should show a separate base design of the error message or of the setup prompt") The Set up
+/// message stands in place of the face, laid in the card's whole box; the view runs under it, hidden. A widget whose view draws its own line
 /// (<see cref="ISetupRule.SetsUpInPlace"/>: the calendar's in its period line's place, a shortcut that opens nothing yet
 /// and takes the drop that sets it up) gets none from the card. The check runs whenever the config arrives, when the
 /// view saves a change itself (a target dropped onto it), and when the accounts change. [S-1881] A view parked is one
@@ -64,8 +65,8 @@ internal sealed partial class WidgetCard
         }
     }
 
-    /// <summary>[S-2854] The sentence in place of the body while the widget waits for the device's location, and the state it says.</summary>
-    private StatusBlock? _waiting;
+    /// <summary>[S-2854] The message in place of the body while the widget waits for the device's location, and the state it says.</summary>
+    private MessageView? _waiting;
 
     private DeviceLocationState? _waitingFor;
 
@@ -101,9 +102,9 @@ internal sealed partial class WidgetCard
         _waitingFor = waits;
         if (waits is { } state)
         {
-            // [S-6714] The Status block's row at the top, as the Set up row: Windows' location glyph and the state's sentence.
-            _waiting = new StatusBlock { Margin = OverlayTop };
-            _waiting.Show(StatusKind.Empty, Glyphs.Location, Config.DevicePlaceRows.Sentence(state));
+            // WR-44: the message base in place of the face, quiet: Windows' location glyph and the state's sentence.
+            _waiting = new MessageView { Margin = default };
+            _waiting.Show(new ItemListState(StatusKind.Empty, Glyphs.Location, Config.DevicePlaceRows.Sentence(state)));
             _content.Children.Add(_waiting);
         }
     }
@@ -120,7 +121,6 @@ internal sealed partial class WidgetCard
         if (needed && _setup is null)
         {
             _setup = new SetupPrompt(ModuleCatalog.Of(Model.Kind).Glyph, SetupSentence(signedIn), () => _host.RequestSetup(this));
-            _setup.Margin = OverlayTop;
             _content.Children.Add(_setup);
         }
         else if (!needed && _setup is not null)
@@ -129,7 +129,6 @@ internal sealed partial class WidgetCard
             _setup = null;
         }
 
-        // [S-12835] The view stands under the Set up line while there is one.
         ApplyEdges();
 
         // [S-1881] Run exactly when the widget is useful. Unparking swaps a fresh view in, which runs
@@ -139,9 +138,9 @@ internal sealed partial class WidgetCard
             return;
         }
 
-        // Every time, not only on a change: a retried view arrives fresh, fully visible. [S-12835] The Set up line never
-        // covers the face; only the device location's wait parks it.
-        var covered = _waiting is not null;
+        // Every time, not only on a change: a retried view arrives fresh, fully visible. WR-44: the Set up message and the
+        // device location's wait stand in place of the face.
+        var covered = _waiting is not null || _setup is not null;
         _view.Opacity = covered ? 0 : 1;
         _view.IsHitTestVisible = !covered;
     }
@@ -220,9 +219,9 @@ internal sealed partial class WidgetCard
         }
 
         _setup = new SetupPrompt(ModuleCatalog.Of(Model.Kind).Glyph, SetupSentence(signedIn), () => _host.RequestSetup(this));
-        _setup.Margin = OverlayTop;
         _content.Children.Add(_setup);
-        ApplyEdges();
+        _view.Opacity = 0;
+        _view.IsHitTestVisible = false;
     }
 #endif
 
@@ -242,7 +241,6 @@ internal sealed partial class WidgetCard
         {
             _content.Children.Remove(_setup);
             _setup = null;
-            ApplyEdges();
         }
 
         _view.Opacity = 1;

@@ -132,9 +132,6 @@ internal sealed partial class ScreenTimeFaces : Grid, IWidgetView, IWidgetSurfac
 
     /// <inheritdoc />
     public bool OwnsTopEdge => _face is IWidgetTopEdge { OwnsTopEdge: true };
-
-    /// <inheritdoc />
-    public bool SetupOver => _face is IWidgetTopEdge { SetupOver: true };
 }
 
 /// <summary>[S-17410] The four views the screen-time styles draw with.</summary>

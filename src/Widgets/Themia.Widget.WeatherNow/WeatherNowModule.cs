@@ -33,6 +33,7 @@ public sealed class WeatherNowModule : IWidgetModule
         Description = WeatherNowStr.WidgetsA_Catalog_Weather_Description.Local(),
         Glyph = Glyphs.Weather,
         Sizing = c => WeatherNowItems.Sizing((WeatherNowConfig)c),
+        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems, // [S-16434] lit whole under the pointer: one item (OpensLight)
         Add = new(AddFolderId.Weather, 0, 0, Popular: 1),
 

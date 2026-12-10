@@ -45,6 +45,7 @@ import json
 import os
 import sys
 
+import messages
 import renders
 
 TOL = 0.5  # DIP: layout rounding
@@ -189,6 +190,9 @@ def sliver_of(card, kind):
 
 
 def judge(card, kind=None):
+    # [S-18675] A card that shows the message base shows no items: the message's rules judge it, never the items'.
+    if card.get('messages'):
+        return [{'group': 'message', 'axis': '-', 'items': 0, 'findings': messages.judge(card)}]
     groups = {}
     for i in card.get('items', []):
         groups.setdefault(i['g'], []).append(i)
@@ -309,7 +313,20 @@ def self_test():
             failed += 1
             print(f'FAIL {name}')
     cases += marks
-    print(f'item-check self-test: {len(cases) - failed} of {len(cases)} passed')
+    # [S-18675] A state card: the message judged, no items expected of it.
+    stated = card([])
+    stated['messages'] = [{'form': 'stack', 'glyph': {'x': 134, 'y': 25, 'w': 32, 'h': 32},
+                           'sentence': {'x': 100, 'y': 65, 'w': 100, 'h': 20}}]
+    if findings(stated):
+        failed += 1
+        print(f'FAIL a state card with its message centred: {findings(stated)}')
+    stated['messages'][0]['actionCut'] = True
+    if not findings(stated):
+        failed += 1
+        print('FAIL a state card whose action is cut')
+    count, bad = messages.self_test()
+    failed += bad
+    print(f'item-check self-test: {len(cases) + 2 + count - failed} of {len(cases) + 2 + count} passed')
     sys.exit(1 if failed else 0)
 
 

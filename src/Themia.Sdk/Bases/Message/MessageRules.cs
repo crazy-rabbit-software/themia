@@ -1,0 +1,93 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Bases.Message;
+
+/// <summary>What a widget shows for the state its data is in.</summary>
+public enum MessageCase
+{
+    /// <summary>Its face, from its data (or, with none, its "--" face: a reading only loading, offline or without data).</summary>
+    Face,
+
+    /// <summary>Its face from the data it had, and the small warning glyph in the card's corner saying why and how old.</summary>
+    Stale,
+
+    /// <summary>The message in the problem tone, its way out (Try again, Retry): nothing to keep and the load failed.</summary>
+    Problem,
+
+    /// <summary>The quiet message: a list empty, turned off or loading.</summary>
+    Quiet,
+
+    /// <summary>The set-up message: not set up, no account, access denied.</summary>
+    Setup,
+}
+
+/// <summary>
+/// [S-18672] [S-18673] The one rule every state path goes through: what a widget shows for its data and its last attempt.
+/// <list type="bullet">
+/// <item>Data from before and a refresh that failed, for any reason (offline, unreachable, rate limited, sign-in expired): the face
+/// stays, drawn from the old data, with the small warning glyph in the card's corner (owner, 2026-12-10, WR-54: "if it is just a
+/// stale cache lets say, i want the widget to show normally and just somewhere in the corner show that the network is unavailable
+/// or similar. i dont want every widget to change if the network goes offline for example"). Never the message.</item>
+/// <item>No data and not set up, no account or access denied: the set-up message (WR-44).</item>
+/// <item>No data and the load failed: the message in the problem tone with its way out (the coordinator's call, 2026-12-10: there
+/// is nothing to keep). For a face that is no list only a real error: loading and offline keep the face with "--" (WR-53: "Keep
+/// face with "--""), and so does an answer with nothing in it (WR-48).</item>
+/// <item>A list with nothing to show (empty, turned off, loading): the quiet message (WR-46).</item>
+/// </list>
+/// </summary>
+public static class MessageRules
+{
+    /// <summary>
+    /// The case of a widget whose one source last answered <paramref name="status"/>, holding data from before
+    /// (<paramref name="held"/>) or not; <paramref name="list"/>: its face is a list.
+    /// </summary>
+    public static MessageCase Of(FetchStatus status, bool held, bool list)
+    {
+        if (status == FetchStatus.NotConfigured)
+        {
+            return MessageCase.Setup;
+        }
+
+        if (held)
+        {
+            return status is FetchStatus.Ok or FetchStatus.Loading or FetchStatus.Empty ? MessageCase.Face : MessageCase.Stale;
+        }
+
+        return status switch
+        {
+            FetchStatus.SignInRequired or FetchStatus.Forbidden => MessageCase.Setup,
+            FetchStatus.Ok or FetchStatus.Empty or FetchStatus.Loading => list ? MessageCase.Quiet : MessageCase.Face,
+            FetchStatus.Offline => list ? MessageCase.Problem : MessageCase.Face,
+            _ => MessageCase.Problem,
+        };
+    }
+
+    /// <summary>
+    /// The case of a kit list's screen (<see cref="KitScreens.Decide"/>): its items (with the corner glyph where a source's last
+    /// attempt failed, <see cref="KitFreshness"/>), or the message: set up for no account, gone accounts, a sign-in again or access
+    /// refused; problem for failed sources with nothing held; quiet for loading, empty and no match.
+    /// </summary>
+    public static MessageCase Of(KitScreen screen)
+    {
+        ArgumentNullException.ThrowIfNull(screen);
+        return screen.Kind switch
+        {
+            KitScreenKind.Items => screen.HeaderProblems.Count > 0 ? MessageCase.Stale : MessageCase.Face,
+            KitScreenKind.NoAccounts or KitScreenKind.AccountsGone or KitScreenKind.SignInRequired or KitScreenKind.Forbidden => MessageCase.Setup,
+            KitScreenKind.Problem => MessageCase.Problem,
+            _ => MessageCase.Quiet,
+        };
+    }
+
+    /// <summary>Whether the case draws the message in place of the face.</summary>
+    public static bool ShowsMessage(MessageCase @case) => @case is MessageCase.Problem or MessageCase.Quiet or MessageCase.Setup;
+
+    /// <summary>The message's tone for <paramref name="case"/> (the Status kind its glyph and action are drawn by).</summary>
+    public static StatusKind Tone(MessageCase @case) => @case switch
+    {
+        MessageCase.Problem => StatusKind.Problem,
+        MessageCase.Setup => StatusKind.Setup,
+        _ => StatusKind.Empty,
+    };
+}

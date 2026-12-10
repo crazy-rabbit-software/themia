@@ -84,6 +84,7 @@ public sealed class ContactModule : IWidgetModule
         Description = ContactsStr.Contacts_Single_Desc.Local(),
         Glyph = Glyphs.Contact,
         Sizing = c => Themia.Sdk.Bases.ItemBases.Face(((ContactConfig)c).Base, ItemShape.Of(ContactItems.Parts, ((ContactConfig)c).HiddenParts), ItemLayout.WidestLine(["Engineer · Contoso", "ana.silva@contoso.example"]), 0),
+        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredPerson], [LinkTopicId.HoveredPerson]),
         Add = new(AddFolderId.CalendarMail, 1, 3),

@@ -40,8 +40,9 @@ public sealed class ScreenTimeStylesTests
     [Fact]
     public void S17410_each_face_is_sized_as_its_kind_was()
     {
+        // [S-18674] Not recording yet, it waits for its Set up: its least holds the message whole.
         var reading = new ScreenTimeConfig();
-        Assert.Equal(Box(ScreenTimeReading.Sizing(reading.Period).ScalesDownTo(ScreenTimeReading.Face(), over: ScreenTimeReading.DayLine(reading.Period))), Box(Descriptor.Sizing(reading)));
+        Assert.Equal(Box(Themia.Sdk.Bases.Message.MessageLayout.Holding(ScreenTimeReading.Sizing(reading.Period).ScalesDownTo(ScreenTimeReading.Face(), over: ScreenTimeReading.DayLine(reading.Period)))), Box(Descriptor.Sizing(reading)));
 
         var apps = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, Rows = 7 };
         Assert.Equal(Box(KitSizing.Sizing(apps.RowsShown, addFooter: false, over: ScreenTimeModule.DayLine(ScreenTimePeriod.Day))), Box(Descriptor.Sizing(apps)));

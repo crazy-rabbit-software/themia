@@ -22,7 +22,9 @@ public sealed class ScreenTimeTests
         Assert.Equal(new SizeDip(200, height), sizing.Natural);
         // [S-12833] It scales down as one to its figure at 9, its line under giving way; the day line stays.
         var least = ScreenTimeReading.Face().LeastBox();
-        Assert.Equal((Math.Ceiling(least.Width + 24), Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
+        // [S-18674] Waiting for its Set up (not recording), its least is no narrower than the message's.
+        var message = Themia.Sdk.Bases.Message.MessageLayout.LeastWidth(sizing.Min.Height, Themia.Sdk.Bases.Message.MessageLayout.Widest);
+        Assert.Equal((Math.Max(Math.Ceiling(least.Width + 24), message), Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
         Assert.Equal(Math.Max(Themia.Sdk.WidgetSizing.LeastScaled, Math.Ceiling(least.Height + 24 + ScreenTimeReading.DayLine(ScreenTimePeriod.Week))), sizing.Min.Height);
         Assert.Equal(SizeStretch.Ceiling, sizing.Max.Height);
         Assert.Empty(sizing.Problems());

@@ -40,9 +40,6 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
     /// <summary>[S-15812] The plot draws to the card's top edge: the card hands it its whole box.</summary>
     public bool OwnsTopEdge => true;
 
-    /// <summary>[S-15814] Nothing is written at the plot's top: the card's Set up line stands over it, inside the plot.</summary>
-    public bool SetupOver => true;
-
     /// <summary>[S-15812] The plot: the card's whole box (<see cref="PlotMark"/>), clipped there.</summary>
     private readonly Canvas _plot = new()
     {

@@ -12,6 +12,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Stock;
@@ -65,6 +66,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             () => SkyFeeds.Rates(host.Rates),
             () => _config.Shows == StockShows.ExchangeRate ? new RatesInterest(OnlineCadence.Rates) : null,
             Render);
+        Children.Add(_fault);
         _mark.Place(this);
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true && Opens is not null);
         JoinInstants();
@@ -158,8 +160,30 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
     }
 
+    /// <summary>[S-18673] The message in place of the face: a quote or a table that failed with nothing held.</summary>
+    private readonly MessageView _fault = new();
+
+    /// <summary>
+    /// [S-18673] Nothing held: a real error (by the one rule, <see cref="OnlineParts.Fault"/>) is the message with Retry in place of
+    /// the face; loading, offline and no quote keep the face with "--" (owner, 2026-12-10, WR-53). True when the message shows.
+    /// </summary>
+    private bool Fault(FetchStatus status, Action retry)
+    {
+        var shown = OnlineParts.ShowFault(_fault, status, Glyphs.Stocks, retry);
+        foreach (var face in new FrameworkElement?[] { _graphed, _plain })
+        {
+            if (face is not null)
+            {
+                face.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
+            }
+        }
+
+        return shown;
+    }
+
     private void Show(IReadOnlyList<Item> items, ItemGraph graph)
     {
+        Fault(FetchStatus.Ok, static () => { });
         var draw = new ItemDraw([], StockLayout.ShapeOf(items.Count));
         if (_graphed is not null)
         {
@@ -200,6 +224,11 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         if (rate is null || held?.Value is not { } shown)
         {
             _mark.Clear();
+            if (held is null && Fault(_rates.Status, _rates.Refresh))
+            {
+                return;
+            }
+
             var why = held is null ? OnlineParts.Caption(_rates.Status) : Str.Online_Rates_Missing.Text();
             _history = [];
             var nothing = StockLayout.Nothing(StockShows.ExchangeRate, StockLayout.Pair(basis, quote), quote, why);
@@ -234,6 +263,11 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             // holding's and the extended print's items with the dash.
             _mark.Clear();
             var status = _quote.Want is null ? StockQuoteLines.Unasked(_config) : _quote.Status;
+            if (Fault(status, _quote.Refresh))
+            {
+                return;
+            }
+
             _history = [];
             var nothing = StockLayout.Nothing(StockShows.Stock, name, string.Empty, StockQuoteLines.Caption(status, _config.Symbol));
             ToolTipService.SetToolTip(this, nothing.Tooltip);

@@ -231,7 +231,6 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         if (habits.Count == 0)
         {
             var (problem, sentence) = EmptyState();
-            _state.RowPitch = kitPlan.RowHeight;
             _state.Show(sentence, offerAccounts: false, problem: problem);
         }
         else

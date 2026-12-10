@@ -9,13 +9,14 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// Debug renders only ([S-1917], [S-2053]): <c>sample</c> is the contacts' sample (<see cref="ShowSampleAsync"/>); <c>search</c>
 /// with the keys in the box, <c>searching</c> with a name typed; <c>nobox</c> the sample with the box off, <c>opened</c> the same
-/// after the card menu's Search; [S-15776] WR-10's states, the face kept: <c>none</c> (an account with no people),
-/// <c>noAccount</c> (no account offers contacts) and <c>offline</c> (the one account could not be reached). Each arrangement is
-/// the style's (<c>--style</c>).
+/// after the card menu's Search; [S-15776] [S-18672] the states by the one rule: <c>none</c> (an account with no people: the
+/// quiet message), <c>noAccount</c> (no account offers contacts: the card's Set up), <c>offline</c> (the one account could not be
+/// reached and nothing is held: the problem message with Retry) and <c>stale</c> (the people held from before, the refresh
+/// failed: the list with the corner glyph, WR-54). Each arrangement is the style's (<c>--style</c>).
 /// </summary>
 internal sealed partial class ContactsView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "nobox", "opened", "none", "noAccount", "offline"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "nobox", "opened", "none", "noAccount", "offline", "stale"];
 
     /// <summary>[S-11603] [S-14500] A state without the box is sized without it.</summary>
     public Themia.Core.Model.WidgetConfig? DrawnConfig { get; private set; }
@@ -24,7 +25,7 @@ internal sealed partial class ContactsView : IWidgetPreviewState
     {
         _config.SearchBox = state is not ("nobox" or "opened");
         DrawnConfig = _config.SearchBox ? null : _config;
-        if (state is "none" or "noAccount" or "offline")
+        if (state is "none" or "noAccount" or "offline" or "stale")
         {
             // A load held as if it had come back; the feed stopped so no real load replaces it.
             _feed.Stop();
@@ -33,6 +34,7 @@ internal sealed partial class ContactsView : IWidgetPreviewState
             {
                 "none" => new OfficeLoad<IReadOnlyList<Contact>>(OfficeLoadState.Asked, [], true, [], new Dictionary<string, string>()),
                 "noAccount" => OfficeLoad<IReadOnlyList<Contact>>.Of(OfficeLoadState.NoAccounts),
+                "stale" => new OfficeLoad<IReadOnlyList<Contact>>(OfficeLoadState.Asked, SamplePeople(), true, [new OfficeProblem("work", FetchStatus.Offline, null)], new Dictionary<string, string> { ["work"] = "Work" }),
                 _ => new OfficeLoad<IReadOnlyList<Contact>>(OfficeLoadState.Asked, null, false, [new OfficeProblem("work", FetchStatus.Offline, null)], new Dictionary<string, string> { ["work"] = "Work" }),
             });
             Render();

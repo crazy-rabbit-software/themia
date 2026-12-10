@@ -10,6 +10,7 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Gauge;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.AirQuality;
@@ -34,6 +35,9 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
     /// <summary>[S-6170] The Gauge style: the gauge base, the index on its arc, the kind's name its one line.</summary>
     private readonly GaugeView _gauge = new() { Visibility = Visibility.Collapsed };
 
+    /// <summary>WR-47: a real error's message base, in place of the item or the gauge.</summary>
+    private readonly MessageView _message = new();
+
     private readonly SkyFeed<AirInterest, AirReading> _feed;
     private AirQualityConfig _config = new();
 
@@ -52,6 +56,7 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
         _gauge.Use(AirLayout.Gauge);
         Children.Add(_gauge);
         Children.Add(_face);
+        Children.Add(_message);
         _status.Place(this);
     }
 
@@ -69,9 +74,6 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as AirQualityConfig ?? new AirQualityConfig();
-        var gauge = _config.Style == AirQualityStyle.Gauge;
-        _gauge.Visibility = gauge ? Visibility.Visible : Visibility.Collapsed;
-        _face.Visibility = gauge ? Visibility.Collapsed : Visibility.Visible;
         _feed.Reload();
     }
 
@@ -89,6 +91,23 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
     {
         var scale = InForce;
         var gauge = _config.Style == AirQualityStyle.Gauge;
+
+        // WR-47: a real error with nothing held is the message base in place of the face; WR-48: no index keeps the face, "--".
+        var fault = _feed.Held is null && OnlineParts.ShowFault(_message, _feed.Status, AirQualityModule.Glyph, _feed.Refresh);
+        if (!fault)
+        {
+            _message.Hide();
+        }
+
+        _gauge.Visibility = gauge && !fault ? Visibility.Visible : Visibility.Collapsed;
+        _face.Visibility = !gauge && !fault ? Visibility.Visible : Visibility.Collapsed;
+        if (fault)
+        {
+            _status.Clear();
+            ToolTipService.SetToolTip(this, null);
+            return;
+        }
+
         if (_feed.Held is not { Value: { } air } held || AirQualityRules.Index(air, scale) is not { } index)
         {
             // [S-6734] Not set up is the card's Set up row; an answer without this index is one with nothing in it.

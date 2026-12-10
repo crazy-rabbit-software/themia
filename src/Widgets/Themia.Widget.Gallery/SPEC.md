@@ -101,7 +101,7 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   colour submenu, [S-3724]) and **Outline width** (1..24 px). A typed path is checked by `FolderPath`
   as it is typed and refused with the reason, never repaired; empty means nothing chosen.
   (Tests `GalleryMenuTests`.)
-- **[S-779]** A gallery with nothing to draw says why in the Status block's one row at the top of its
+- **[S-779]** A gallery with nothing to draw says why in the message ([S-18670]) in place of its
   content ([S-6714], G6 2026-10-29), never a centred panel: still reading, a folder with no picture in
   it and no network for the photo of the day are plain (the gallery's glyph, tertiary); a path that
   cannot be, a folder or picture that is gone, refused or unreadable, a file that is not a picture and

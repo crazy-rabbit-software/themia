@@ -12,6 +12,7 @@ using Themia.Core.Model;
 using Themia.Core.Notes;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Notes;
@@ -68,7 +69,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     private readonly MarkdownEditor _editor = new();
 
     /// <summary>[S-1347] [S-6714] What the widget says instead of the note it cannot show: the Status row at the top.</summary>
-    private readonly StatusBlock _message = new();
+    private readonly MessageView _message = new();
 
     /// <summary>[S-1362] The pill's problem glyph while the note's last write failed.</summary>
     private readonly FontIcon _notSavedGlyph;

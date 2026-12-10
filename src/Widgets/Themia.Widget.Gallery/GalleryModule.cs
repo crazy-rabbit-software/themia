@@ -32,6 +32,7 @@ public sealed class GalleryModule : IWidgetModule
         Description = GalleryStr.WidgetsA_Catalog_Gallery_Description.Local(),
         Glyph = Glyph,
         Sizing = c => GalleryPlan.Sizing((GalleryConfig)c),
+        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.None,
         Add = new(AddFolderId.Media, 1, 0),
     };

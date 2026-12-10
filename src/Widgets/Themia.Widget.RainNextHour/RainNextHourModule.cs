@@ -32,6 +32,7 @@ public sealed class RainNextHourModule : IWidgetModule
         Description = RainNextHourStr.Online_Rain_Desc.Local(),
         Glyph = Glyphs.Rain,
         Sizing = _ => RainLayout.Sizing(),
+        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         DescriptionFacts = [("minutes", (long)RainRules.Step.TotalMinutes)],
         Traits = WidgetTraits.HasItems, // [S-16435] lit whole under the pointer: one item (OpensLight)
         Add = new(AddFolderId.Weather, 0, 3),

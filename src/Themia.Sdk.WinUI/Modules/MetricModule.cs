@@ -36,6 +36,8 @@ public abstract class MetricModule : IWidgetModule
             Description = kind.Description,
             Glyph = kind.Glyph,
             Sizing = MetricRules.SizingOf,
+            // [S-18674] An online reading (weather, air) shows the message with Retry when its load fails with nothing held.
+            ShowsMessage = typeof(WeatherConfig).IsAssignableFrom(kind.ConfigType),
             Traits = WidgetTraits.HasItems,
             Links = links ?? LinkUse.None,
             Add = new(folder, 0, rank),

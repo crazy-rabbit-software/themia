@@ -8,6 +8,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
@@ -142,7 +143,23 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         _rowWhy.SizeChanged += (_, e) => RowWhy(e.NewSize.Width);
 
         Children.Add(_item);
+        Children.Add(_fault);
         _status.Place(this);
+    }
+
+    /// <summary>[S-18673] The message in place of the face, for an online reading that failed with nothing held.</summary>
+    private readonly MessageView _fault = new() { Margin = default };
+
+    /// <summary>
+    /// [S-18673] An online reading with nothing held: a real error (<see cref="OnlineParts.Fault"/>, by the one rule) is the
+    /// message in the problem tone with Retry running <paramref name="retry"/>, in place of the face; loading, offline and no data
+    /// keep the face with "--" (owner, 2026-12-10, WR-53). True when the message shows.
+    /// </summary>
+    protected bool PresentFault(FetchStatus status, Action retry)
+    {
+        var shown = OnlineParts.ShowFault(_fault, status, _kind.Glyph, retry);
+        _item.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
+        return shown;
     }
 
     /// <summary>

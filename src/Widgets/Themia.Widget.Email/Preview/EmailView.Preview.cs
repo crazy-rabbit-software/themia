@@ -8,7 +8,8 @@ namespace Themia.App.Widgets;
 /// which; <c>empty</c> is an empty folder, which still offers compose. <c>focused</c> is the messages
 /// with the second row under the keyboard, so its quick actions show ([S-1284]). <c>stale</c> is the
 /// messages with the last refresh of the account failed (no network), the list held from 20 minutes
-/// ago; <c>offline</c> the same failure with nothing held.
+/// ago (the list with the corner glyph, WR-54); <c>offline</c> the same failure with nothing held (the problem message with
+/// Retry, [S-18672]).
 /// </summary>
 internal sealed partial class EmailView : IWidgetPreviewState
 {
