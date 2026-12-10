@@ -220,6 +220,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   widget to show normally and just somewhere in the corner show that the network is unavailable or similar. i dont want
   every widget to change if the network goes offline for example. they should as good as possible keep their old state
   and keep showing it with a little warning icon somewhere. makes sense?"
+- **WR-55 The value block and its bar are wider; a long value grows to the left, the bar stays.** 2026-12-10, shown a
+  tile whose price was cut ("418.62...") and the row items with their square bar (36 wide) under the value: "could we
+  increase the width of the text area and the progress bar? (for all widgets in that matter) and additionally allow the
+  value to grow to the left side as well. it should not move the progress bar though." Asked which part he meant:
+  "Row item's value block". This changes his 2026-12-09 square bar ("the progress bar should basically have the width
+  of the height, therfore square"). Same day, on the thin row's button in three sizes (WR-45): "B: 22 tall".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
