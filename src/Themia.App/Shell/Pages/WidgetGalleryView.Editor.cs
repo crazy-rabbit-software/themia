@@ -72,6 +72,9 @@ internal sealed partial class WidgetGalleryView
     /// <summary>A drag of the editor's under way (a column's edge, a widget's corner, a widget moved): the pointer is the cards' room's.</summary>
     private EditGesture? _gesture;
 
+    /// <summary>[S-17650] The editor's switch as the well's grid reads it (the Release build has none: never on).</summary>
+    private bool EditorOn => _editOn;
+
     /// <summary>[S-16745] Whether the tab shown is being edited: the editor on, a tab (never a search, never Not on view).</summary>
     private bool Editing => _editOn && _unplaced is null && !Searching;
 
