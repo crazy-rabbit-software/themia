@@ -69,6 +69,25 @@ public static class ItemStateRows
     }
 
     /// <summary>
+    /// [S-16959] The parts a list in a state draws, in order: <paramref name="shown"/> with the detail line put back after the
+    /// title where the user left it out (a table's column for the reason), when the kind offers one.
+    /// </summary>
+    public static IReadOnlyList<ItemPart> Order(IReadOnlyList<ItemPart> shown, IReadOnlyList<ItemPart> offered)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        ArgumentNullException.ThrowIfNull(offered);
+        if (shown.Contains(ItemPart.Subtitle) || !offered.Contains(ItemPart.Subtitle))
+        {
+            return shown;
+        }
+
+        var parts = shown.ToList();
+        var title = parts.IndexOf(ItemPart.Title);
+        parts.Insert(title < 0 ? parts.Count : title + 1, ItemPart.Subtitle);
+        return parts;
+    }
+
+    /// <summary>
     /// The items of <paramref name="state"/> in a card that reaches <paramref name="reach"/> (at least one): the first a
     /// placeholder carrying the state, the rest plain placeholders.
     /// </summary>
