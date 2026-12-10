@@ -15,7 +15,7 @@ public sealed class OnlineStylesTests
     private static string[] Names(WidgetId kind) => [.. WidgetStyles.For(kind).Select(s => s.Name)];
 
     [Fact]
-    public void S6160_each_kind_offers_its_styles_in_menu_order_the_default_first()
+    public void S6000_each_online_kind_offers_its_styles_in_menu_order_the_default_first()
     {
         // [S-6160] retired 2026-12-09 (WR-30): the weather summary is its item alone, no Style choice.
         Assert.Empty(Names(new WidgetId("weatherNow")));
@@ -27,7 +27,7 @@ public sealed class OnlineStylesTests
     }
 
     [Fact]
-    public void S6160_every_style_survives_a_clone()
+    public void S6000_every_online_style_survives_a_clone()
     {
         Assert.Equal(AirQualityStyle.Gauge, ((AirQualityConfig)new AirQualityConfig { Style = AirQualityStyle.Gauge }.Clone()).Style);
     }

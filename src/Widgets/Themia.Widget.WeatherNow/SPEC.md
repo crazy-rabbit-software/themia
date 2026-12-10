@@ -33,11 +33,11 @@ sample|stale|failed`, the SDK's `SampleWeather` at `SamplePlace`), `Localization
   retired with the ladder, [S-11100].) Tests `WeatherNowTests.S723_`.
 - **[S-11100]** **What it shows** is the reading and nothing else, the same at every size in its range: the item of
   [S-723]. The readings are the weather facts' ([S-11105]), the days the forecast's: never drawn here. The place is the
-  group's Header widget's to name, once ([S-12801], [S-9604]).
+  group's Header widget's to name, once ([S-12801], [S-9604]). It has no Style choice ([S-6160] retired). Test `WeatherNowTests.S11100_`.
 - **[S-11101]** **Sizes** (`WeatherNowItems.Sizing`): its base's one face (`ItemBases.Face`: the row item 60 tall, the thin
   row 30, the tile 110 × 100), from the least that holds the sky, the start of its line and "-18°F" to a relaxed most, a new
   row 300; extra width is room between the texts and the temperature; it does not scale as one. Tests `WeatherNowTests.S11101_`.
-- **[S-6160]** *(Retired 2026-12-09, owner: "no, either they are their own base or they get removed" (WR-30), of the looks that are no base; his pick for Weather now, 2026-12-08: "device item ... Fixed sizes, no giant icons": Large icon and Minimal are gone, the summary is its item on its base and has no Style choice.)* Test `WeatherNowTests.S6160_`.
+- **[S-6160]** *(Retired 2026-12-09, owner: "no, either they are their own base or they get removed" (WR-30), of the looks that are no base; his pick for Weather now, 2026-12-08: "device item ... Fixed sizes, no giant icons": Large icon and Minimal are gone, the summary is its item on its base and has no Style choice.)*
 - **[S-6161]** *(Retired 2026-12-09, owner: "no, either they are their own base or they get removed" (WR-30), of the looks that are no base; his pick for Weather now, 2026-12-08: "device item ... Fixed sizes, no giant icons": Large icon and Minimal are gone, the summary is its item on its base and has no Style choice.)*
 - **[S-6162]** *(Retired 2026-12-09, owner: "no, either they are their own base or they get removed" (WR-30), of the looks that are no base; his pick for Weather now, 2026-12-08: "device item ... Fixed sizes, no giant icons": Large icon and Minimal are gone, the summary is its item on its base and has no Style choice.)*
 - **[S-6174]** Its options are all on the properties menu ([S-3719]); it has no settings page. Its **Item** base
