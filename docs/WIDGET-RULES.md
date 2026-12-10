@@ -176,6 +176,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   mail empty) whose reason stood inside the one item at the least size and as a row of its own over the "--" items at
   larger ones, and asked where it should stand, inside the first item at every size or as a row of its own with a least of
   two rows: "Inside first item".
+- **WR-42 The thin row item has no progress bar.** 2026-12-10: "the narrow base item should not have the progress bar."
+- **WR-43 A gauge always shows its segments, each part of the value in its own segment's colour.** 2026-12-10: "the gauge
+  should always show the segments, when the value is over the segment value as well." And: "the gauge should only show
+  inside of the segment with the given color, not all of the segements in the max segment color." This changes WR-37's
+  "the color of the gauge should then change to show the color of the segment the value is currently in": the value's arc
+  is no longer one colour.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
