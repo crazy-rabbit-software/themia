@@ -735,7 +735,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// grid inside the gallery preview"): the cards stand on the wallpaper alone. The layout editor (Debug) shows it while it
     /// is on, to place by.
     /// </summary>
-    private void SyncGrid(bool well = true) => _grid.Visibility = well && _editOn ? Visibility.Visible : Visibility.Collapsed;
+    private void SyncGrid(bool well = true) => _grid.Visibility = well && EditorOn ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>[S-13706] [S-16727] The state or the desktop's listing changed: the tab's count, and its page when shown, follow.</summary>
     internal void SyncUnplaced()
@@ -866,6 +866,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 #if !DEBUG
     /// <summary>[S-16745] The owner's editor is Debug's alone: never on in this build.</summary>
     private static bool Editing => false;
+
+    /// <summary>[S-17650] The editor's switch: never on in this build, so the well never shows the grid.</summary>
+    private static bool EditorOn => false;
 #endif
 
     /// <summary>[S-16557] How long the last bento took to lay (a search's share of a keystroke), for a check.</summary>
