@@ -33,7 +33,7 @@ public sealed class GaugeBaseTests
         Assert.Null(fill.Title);
         Assert.Null(fill.Role);
         Assert.Empty(fill.Segments);
-        Assert.Equal(ColourRole.Accent, fill.ArcRole);
+        Assert.Empty(GaugeSegments.Value(fill.Segments, double.NaN, 0, fill.Role));
     }
 
     [Fact]
@@ -161,16 +161,52 @@ public sealed class GaugeBaseTests
         => Assert.Equal(segment, GaugeSegments.At(GaugeSegments.Whole(Load), share));
 
     [Fact]
-    public void S18661_the_value_arc_takes_the_colour_of_the_segment_its_value_is_in()
+    public void S18661_the_role_at_the_values_tip_is_its_segments()
     {
-        // WR-37 (owner, 2026-12-09): "the color of the gauge should then change to show the color of the segment the value is
-        // currently in". A neutral segment, or no segments: the accent; a role the widget states wins (a thing not here).
-        Assert.Equal(ColourRole.Accent, new GaugeFill(0.31, "31", Segments: Load).ArcRole);
-        Assert.Equal(ColourRole.Caution, new GaugeFill(0.75, "75", Segments: Load).ArcRole);
-        Assert.Equal(ColourRole.Critical, new GaugeFill(0.97, "97", Segments: Load).ArcRole);
-        Assert.Equal(ColourRole.Critical, new GaugeFill(0.9, "90", Segments: Load).ArcRole);
-        Assert.Equal(ColourRole.Accent, new GaugeFill(0.97, "97").ArcRole);
-        Assert.Equal(ColourRole.TextDisabled, new GaugeFill(0.97, "97", Segments: Load, Role: ColourRole.TextDisabled).ArcRole);
+        // The segment a value is in, as the item style's pressure reads it: a neutral one, or no segments, the accent; a
+        // role the widget states wins (a thing not here).
+        Assert.Equal(ColourRole.Accent, GaugeSegments.ArcRole(Load, 0.31, null));
+        Assert.Equal(ColourRole.Caution, GaugeSegments.ArcRole(Load, 0.75, null));
+        Assert.Equal(ColourRole.Critical, GaugeSegments.ArcRole(Load, 0.97, null));
+        Assert.Equal(ColourRole.Critical, GaugeSegments.ArcRole(Load, 0.9, null));
+        Assert.Equal(ColourRole.Accent, GaugeSegments.ArcRole(null, 0.97, null));
+        Assert.Equal(ColourRole.TextDisabled, GaugeSegments.ArcRole(Load, 0.97, ColourRole.TextDisabled));
+    }
+
+    [Fact]
+    public void S18663_the_value_is_drawn_in_its_segments_each_stretch_its_own_colour()
+    {
+        // WR-43 (owner, 2026-12-10): "the gauge should always show the segments, when the value is over the segment value as
+        // well"; "the gauge should only show inside of the segment with the given color, not all of the segements in the max
+        // segment color". At 97 %: the accent to 70 %, Caution to 90 %, Critical to the value, the track's gaps kept.
+        const double gap = 2;
+        var track = GaugeSegments.Track(Load, gap);
+        var value = GaugeSegments.Value(Load, 0.97, gap);
+        Assert.Equal(new ColourRole?[] { ColourRole.Accent, ColourRole.Caution, ColourRole.Critical }, value.Select(s => s.Role));
+        Assert.Equal(track[0], value[0] with { Role = null });
+        Assert.Equal(track[1], value[1] with { Role = ColourRole.Caution });
+        Assert.Equal(track[2].From, value[2].From);
+        Assert.Equal(GaugeLayout.Angle(0.97), value[2].To);
+        Assert.True(value[0].RoundStart);
+        Assert.False(value[0].RoundEnd);
+        Assert.False(value[2].RoundStart);
+        Assert.True(value[2].RoundEnd);
+
+        // Inside the first segment: one stretch, the accent, round at the value.
+        var low = Assert.Single(GaugeSegments.Value(Load, 0.31, gap));
+        Assert.Equal((GaugeLayout.Start, GaugeLayout.Angle(0.31), (ColourRole?)ColourRole.Accent, true, true), (low.From, low.To, low.Role, low.RoundStart, low.RoundEnd));
+
+        // On a boundary the value fills the lower segment whole and nothing of the upper one; in a gap likewise.
+        Assert.Equal(track[0], Assert.Single(GaugeSegments.Value(Load, 0.7, gap)) with { Role = null });
+        Assert.Single(GaugeSegments.Value(Load, 0.7 + (gap / 4 / GaugeLayout.Sweep), gap));
+
+        // Without segments: one stretch in the accent. A stated role (a thing not here) colours every stretch.
+        Assert.Equal(ColourRole.Accent, Assert.Single(GaugeSegments.Value(null, 0.97, 0)).Role);
+        Assert.All(GaugeSegments.Value(Load, 0.97, gap, ColourRole.TextDisabled), s => Assert.Equal(ColourRole.TextDisabled, s.Role));
+
+        // No reading, or none of the sweep: no value arc.
+        Assert.Empty(GaugeSegments.Value(Load, double.NaN, gap));
+        Assert.Empty(GaugeSegments.Value(Load, 0, gap));
     }
 
     [Theory]

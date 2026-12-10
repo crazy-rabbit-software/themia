@@ -16,8 +16,8 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// [S-6302]) round its text, the value at 28 (a glyph before it if the fill has one, the unit at its size, [S-17841]) and
 /// at most one line under it, one block centred on the ring's centre (<see cref="GaugeLayout.TextTop"/>), one face drawn at
 /// its natural (<see cref="GaugeLayout.Face"/>) in the one block panel (<see cref="ReadingFit"/>) and scaled as one until
-/// one axis stops it, centred on the other ([S-17844]); its track in the fill's segments where it has any, the value arc in
-/// the colour of the segment the value is in ([S-18660], [S-18661]). A widget hands it its <see cref="GaugeSpec"/> once
+/// one axis stops it, centred on the other ([S-17844]); its track in the fill's segments where it has any, the value drawn
+/// in the same segments, each stretch in its own segment's colour ([S-18660], [S-18661], [S-18663]). A widget hands it its <see cref="GaugeSpec"/> once
 /// (<see cref="Use"/>) and a <see cref="GaugeFill"/> a reading (<see cref="Show"/>); it lays nothing out of its own.
 /// </summary>
 public sealed partial class GaugeView : Grid
@@ -77,8 +77,7 @@ public sealed partial class GaugeView : Grid
     public void Show(GaugeFill fill)
     {
         ArgumentNullException.ThrowIfNull(fill);
-        _arc.Role(fill.ArcRole);
-        _arc.Show(fill.Sweep, fill.Segments);
+        _arc.Show(fill.Share is null ? double.NaN : fill.Sweep, fill.Segments, fill.Role);
         _value.Show(fill.Value, fill.Unit, delta: fill.Aside, lead: fill.Glyph, valueRole: fill.ValueRole, leadRole: fill.GlyphRole);
         if (_title.Text != (fill.Title ?? string.Empty))
         {

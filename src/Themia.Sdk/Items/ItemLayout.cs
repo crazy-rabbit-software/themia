@@ -214,12 +214,18 @@ public static class ItemLayout
         => FamilySpace.ContentTop + ListLine(shape) + (shape.Under ? FamilySpace.S3 + FamilyShape.Track : 0) + FamilySpace.Inset;
 
     /// <summary>
-    /// [S-16943] [S-17331] [S-17180] A Column list row's (the Compact density's) natural height: the family's row of one line
-    /// (28, 30 on the default grid) whatever its parts (a subtitle stands on its line), the bar's 8 under it where it lies under
-    /// the row (under the value it lies in the row's end block).
+    /// [S-18642] Whether an item in <paramref name="style"/> draws its bar: every arrangement but the Column list, the thin row
+    /// item (owner, 2026-12-10, WR-42: "the narrow base item should not have the progress bar."). There the value stands
+    /// alone at the item's end, and a bar takes no room.
     /// </summary>
-    public static double CompactNatural(ItemShape shape)
-        => FamilyShape.Row1 + (shape.Under ? FamilySpace.S1 + FamilyShape.Track : 0);
+    public static bool DrawsBar(ItemStyle style) => style != ItemStyle.ColumnList;
+
+    /// <summary>
+    /// [S-16943] [S-17331] [S-18642] A Column list row's (the Compact density's, the thin row item's) natural height: the
+    /// family's row of one line (28, 30 on the default grid) whatever its parts: a subtitle stands on its line and it has no
+    /// bar (<see cref="DrawsBar"/>).
+    /// </summary>
+    public static double CompactNatural(ItemShape shape) => FamilyShape.Row1;
 
     /// <summary>
     /// [S-17470] A Dense list row's natural height: the family's row of two lines (a Body title over a Caption subtitle, 2 over

@@ -66,6 +66,21 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
+    public void S18642_the_thin_row_has_no_bar_and_keeps_no_room_for_one()
+    {
+        // WR-42 (owner, 2026-12-10): "the narrow base item should not have the progress bar."
+        Assert.False(ItemLayout.DrawsBar(ItemStyle.ColumnList));
+        Assert.All(Enum.GetValues<ItemStyle>().Where(s => s != ItemStyle.ColumnList), s => Assert.True(ItemLayout.DrawsBar(s)));
+
+        // A bar under the row added 8 (40 on the grid) until then: the thin row is 30 with any parts.
+        var under = new ItemShape(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, BarAt: ItemBarAt.Under);
+        Assert.True(under.Under);
+        Assert.Equal(FamilyShape.Row1, ItemLayout.CompactNatural(under));
+        Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, under, ItemCells.Base, Grid).Height);
+        Assert.Equal(30, ItemBases.Size(ItemBase.Thin, under, Grid).Height);
+    }
+
+    [Fact]
     public void S18646_the_tile_lays_its_parts_from_its_top_left_and_its_bar_along_the_foot()
     {
         var (w, h) = TileLayout.Size(Grid);

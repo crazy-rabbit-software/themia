@@ -12,7 +12,7 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// <summary>
 /// [S-6302] [S-17861] The gauge base's arc: 240 degrees of the track's stroke (<see cref="GaugeLayout.Stroke"/>) from lower
 /// left over the top to lower right, open 120 at its foot (<see cref="GaugeLayout.Start"/>, <see cref="GaugeLayout.Sweep"/>),
-/// the reading's arc over the track in its role from the arc's start by its share, round caps. As wide as its box,
+/// the reading's arc over the track from the arc's start by its share, round at its two ends. As wide as its box,
 /// <see cref="GaugeLayout.Height"/> of that tall.
 /// <para>
 /// [S-18661] The track is drawn in its segments (<see cref="GaugeSegments.Track"/>): a neutral one in the Track role, a
@@ -20,11 +20,15 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// (<see cref="Pixels"/>), flat there, round at the arc's own ends. It is drawn again only for a new size, new segments or
 /// a new scale.
 /// </para>
+/// <para>
+/// [S-18663] The value is drawn in the same segments over the track (<see cref="GaugeSegments.Value"/>, WR-43): each
+/// stretch in its own segment's colour, the gaps kept, so the segments show under the value too.
+/// </para>
 /// </summary>
 public sealed partial class GaugeArc : Grid
 {
     private readonly List<Path> _track = [];
-    private readonly Path _arc = Stroked(ColourRole.Accent, roundStart: true, roundEnd: true);
+    private readonly List<Path> _value = [];
     private IReadOnlyList<GaugeSegment> _segments = [];
     private double _share = double.NaN;
     private double _pixels = 1;
@@ -33,8 +37,6 @@ public sealed partial class GaugeArc : Grid
     public GaugeArc()
     {
         IsHitTestVisible = false;
-        Children.Add(_arc);
-        Role(ColourRole.Accent);
         SizeChanged += (_, _) => Draw(track: true);
     }
 
@@ -58,17 +60,21 @@ public sealed partial class GaugeArc : Grid
         }
     }
 
-    /// <summary>[S-6330] [S-18660] The reading's share and the track's segments, drawn at once; the same again draws nothing.</summary>
-    public void Show(double share, IReadOnlyList<GaugeSegment> segments)
+    /// <summary>
+    /// [S-6330] [S-18660] [S-18663] The reading's share, the track's segments and the role the fill states for the whole
+    /// value (none: each stretch its segment's colour), drawn at once; the same again draws nothing.
+    /// </summary>
+    public void Show(double share, IReadOnlyList<GaugeSegment> segments, ColourRole? stated)
     {
         ArgumentNullException.ThrowIfNull(segments);
         var track = !segments.SequenceEqual(_segments);
-        if (!track && share.Equals(_share))
+        if (!track && share.Equals(_share) && stated == _role)
         {
             return;
         }
 
         _share = share;
+        _role = stated;
         if (track)
         {
             _segments = [.. segments];
@@ -77,30 +83,20 @@ public sealed partial class GaugeArc : Grid
         Draw(track);
     }
 
-    /// <summary>The value arc's role, set again only when it changes.</summary>
-    public void Role(ColourRole role)
-    {
-        if (role != _role)
-        {
-            _role = role;
-            _arc.Stroke = Family.Brush(role);
-        }
-    }
-
     private void Draw(bool track)
     {
         var r = Radius;
         if (r <= 0)
         {
             ClearTrack();
-            _arc.Data = null;
+            ClearValue();
             return;
         }
 
+        var gap = _segments.Count > 0 ? GaugeSegments.GapDegrees(r, _pixels) : 0;
         if (track || _track.Count == 0)
         {
             ClearTrack();
-            var gap = _segments.Count > 0 ? GaugeSegments.GapDegrees(r, _pixels) : 0;
             foreach (var span in GaugeSegments.Track(_segments, gap))
             {
                 var path = Stroked(span.Role ?? ColourRole.Track, span.RoundStart, span.RoundEnd);
@@ -111,8 +107,25 @@ public sealed partial class GaugeArc : Grid
             }
         }
 
-        var end = GaugeLayout.Angle(_share);
-        _arc.Data = double.IsFinite(_share) && end > GaugeLayout.Start ? Arc(GaugeLayout.Start, end) : null;
+        // [S-18663] The value over the track, in the track's own stretches: each its segment's colour, the gaps kept.
+        ClearValue();
+        foreach (var span in GaugeSegments.Value(_segments, _share, gap, _role))
+        {
+            var path = Stroked(span.Role ?? ColourRole.Accent, span.RoundStart, span.RoundEnd);
+            path.Data = Arc(span.From, span.To);
+            _value.Add(path);
+            Children.Add(path);
+        }
+    }
+
+    private void ClearValue()
+    {
+        foreach (var path in _value)
+        {
+            Children.Remove(path);
+        }
+
+        _value.Clear();
     }
 
     private void ClearTrack()

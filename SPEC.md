@@ -8456,7 +8456,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   sweep (0..1; none: the empty track, WR-10), the value with its unit at its size ([S-17841]) at 28 (a glyph before it
   where the fill has one) and at most one line under it (Caption, the title), the two one block centred in the ring, each
   part optional (`GaugeFill`). **One line under the value at most** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): the
-  base has no detail line; the air index's band is said by its arc's colour and its segments ([S-18660]), never by a
+  base has no detail line; the air index's band is said by its segments and the value's colour over them ([S-18660], [S-18663]), never by a
   word in the gauge. A widget maps its reading to that record and lays nothing out: the CPU's, the memory's and the
   GPU's gauge and the air index's ([S-6170]) are drawn on it; a change to the base changes them all. **The kind's name
   under the arc** (owner, 2026-12-09, WR-33: "for gauge i like name under arc, but the arc should actually go over the name as well if the space allows it"): the
@@ -8487,16 +8487,24 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   (`GaugeLayout.Gap`) rounded to whole device pixels at the scale the face is drawn at, never under one
   (`GaugeSegments.GapDegrees`, the block's scale times the display's), the segments' ends flat there and round at the
   arc's own two ends. A share is in one segment (`GaugeSegments.At`: on a boundary the upper one, 1 the last, under 0 or
-  not finite the first), and the value arc takes that segment's colour, the accent on a neutral one and without segments
-  (`GaugeSegments.ArcRole`, `GaugeFill.ArcRole`); a role the fill states wins (a thing not here: disabled; a kind whose
-  own rule places a boundary value in the lower band, the air index). Tests `GaugeBaseTests.S18661_`.
+  not finite the first; its role `GaugeSegments.ArcRole`, the accent on a neutral one and without segments). Until
+  2026-12-10 the whole value arc took that one colour; [S-18663] changed it. Tests `GaugeBaseTests.S18661_`.
+- **[S-18663]** **The segments always show, the value in each segment's own colour** (owner, 2026-12-10, WR-43: "the gauge
+  should always show the segments, when the value is over the segment value as well."; "the gauge should only show inside
+  of the segment with the given color, not all of the segements in the max segment color."): the value's arc is drawn in
+  the track's own stretches up to the share (`GaugeSegments.Value`, `GaugeArc`), each in its segment's colour at full
+  strength (the accent on a neutral one and without segments), cut by the same gaps as the track, so a usage gauge at
+  97 % is the accent to 70 %, Caution to 90 % and Critical to the value; round at the arc's start and at the value, flat
+  at the gaps; a value on a boundary or in a gap fills the lower segment whole and nothing of the upper. A role the fill
+  states colours every stretch (a thing not here: disabled; a kind's own pressure without segments). The air index states
+  none: its value is drawn over each band in that band's colour. Tests `GaugeBaseTests.S18663_`.
 - **[S-18662]** **A meter's critical section is its pressure** (WR-37): the CPU's, the memory's and the GPU's gauges have
   the segments of their pressure (`MeterSource.Sections`, `MeterPressures.Sections`): neutral to 70 %, Caution from 70 %
   to 90 %, Critical from 90 % to the end, the thresholds the item style's bar already turns at ([S-1123],
   `MeterPressures.UsageCaution`, `UsageCritical`; one rule, the GPU's own copy of it gone): the owner's "last 5% or so"
   is the last tenth, where the loads already turned red, and the Caution section stands before it because the kinds
   have one. The gauge's share is the reading as it reads (whole percent, `MeterPressures.AsRead`), so its segment is the
-  one its pressure says at every reading; the arc takes the segment's colour (no role stated while the reading is there).
+  one its pressure says at every reading; the value is drawn in each section's colour ([S-18663]; no role stated while the reading is there).
   A kind without thresholds (the disk, the network, ping) has none and keeps its own role. Debug renders: `--state
   critical` puts such a kind at 97 %. Tests `MeterFrameworkTests.S18662_`.
 - **[S-11004]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no picture is drawn under a reading; `MeterSizing.BatteryIn` and `SignalIn` are gone.)*
@@ -15462,7 +15470,8 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-17331]** **The Compact row**: one line, 28 (30 on the default grid) whatever its item has: the card's inset either
   side, a 16 lead, 8, the title (Body, cut with its ellipsis), the subtitle 8 after it on the same line in Body secondary
   (a note after it, " · ") in the room the title leaves, dropped where that room is under 24 (`ItemLinePanel`), the end in
-  Body at the row's end; a bar under its 16 lead within the row, or its track 4 under the row. Tests `ItemBaseTests.S16946_`.
+  Body at the row's end; no bar ([S-18642], WR-42, 2026-12-10; until then its bar lay under the value or under the row).
+  Tests `ItemBaseTests.S16946_`.
 - **[S-17332]** **The kit draws the item row** (a kit view builds no row of its own): a kit list in a density
   (`KitRowsChoice.Density`, `KitRowsChoice.Of`; the plan's `KitPlan.Density`, its lines following it: Regular two, Compact one,
   its rows `ItemLayout.RowNatural`'s 60 or 30, the add row 30 under them) draws each item as the item base's `ItemView` in that
@@ -15796,8 +15805,10 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-18642]** **The thin row item** (WR-32, owner, 2026-12-09: "the thin row should not show the text in two rows"): the row
   item on one line, the Compact row of the lists ([S-17331]): a 16 lead, the title (Body), the subtitle after it on the same
   line in Body secondary, the first thing cut (with its ellipsis, dropped where its room would not show a word's start), the
-  value block at the end in Body's size (its bar 28 wide under it); 30 tall, 40 with a bar under the row. One design, alone
-  and in the Column list: one path. The two-line Dense row (40, [S-17470]) stays a list density of the kit lists and of the
+  value at the end in Body's size; 30 tall. **No bar** (owner, 2026-12-10, WR-42: "the narrow base item should not have
+  the progress bar."; `ItemLayout.DrawsBar`): a thin row draws none and keeps no room for one, whatever its kind gives it
+  (until then its bar lay 28 wide under the value, or under the row at 40 tall). One design, alone
+  and in the Column list: one path. Tests `ItemBasesTests.S18642_`. The two-line Dense row (40, [S-17470]) stays a list density of the kit lists and of the
   item lists' Dense list, no base.
 - **[S-18643]** *(Retired 2026-12-09, owner: "remove the column design as they dont look good. both narrow and normal"
   (WR-40): the column item (80 × 240, the row item stood upright, its texts turned) is gone with `ColumnLayout` and its view;
