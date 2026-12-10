@@ -172,6 +172,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-40 No column item, narrow or normal.** 2026-12-09, shown the column item and the narrow column as tall columns
   (80 x 240 and 40 x 240, their texts turned): "remove the column design as they dont look good. both narrow and normal".
   This takes back the column item of WR-31 and the narrow column of WR-35.
+- **WR-41 A list's reason stands inside its first item.** 2026-12-10, shown a list with nothing to show (Bluetooth off,
+  mail empty) whose reason stood inside the one item at the least size and as a row of its own over the "--" items at
+  larger ones, and asked where it should stand, inside the first item at every size or as a row of its own with a least of
+  two rows: "Inside first item".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
