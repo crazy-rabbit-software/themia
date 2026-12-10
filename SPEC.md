@@ -15738,9 +15738,12 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   "Headphones · Connected"), 12, its percentage right-aligned at the inset, its number over its unit ([S-17600]), and its bar
   standing up at the item's right side in the end inset ([S-17180]; the bar was under the row, then at the item's far end,
   then under the icon, until 2026-12-08: "i want the bar on the right side actually vertically"). The one-device face ([S-16637]) is the same row.
-  A network drive not connected (or connecting) keeps its bar, empty, under its "why" line (owner, 2026-11-23: "the
-  network drives should show the progress bar even if they are not connected. otherwise they have empty looking space.");
-  it has no percentage. Tests `ItemBaseTests.S16631_`.
+  A network drive not connected (or connecting) shows its icon, its name and its "why" line ("Disconnected network
+  drive") and nothing at its end: no percentage and no bar, in the row, the thin row, the tile (its bar's place along the
+  foot left empty, the tile its one size) and the lists (owner, 2026-12-10, WR-50, asked whether it keeps its empty bar
+  now that the bar is a short one at the item's end: "No bar". This decides over his words of 2026-11-23: "the network
+  drives should show the progress bar even if they are not connected. otherwise they have empty looking space.", which
+  kept an empty bar under the why line until then). Tests `ItemBaseTests.S16631_`.
 - **[S-16632]** The shared mappings (`DeviceItems`): a drive (its root, its name as This PC names it, the used share, the
   space line or why, the bar in the load's role, Caution from 70 %, Critical from 90 %, [S-4653]); a peripheral's glyph by
   its kind; a battery's bar Critical at or below its low, never Caution for being full. Tests `ItemBaseTests.S16632_`.

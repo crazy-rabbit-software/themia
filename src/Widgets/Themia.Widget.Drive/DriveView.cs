@@ -109,7 +109,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     /// <summary>
     /// [S-4671] [S-4672] [S-16645] The drive as the device family's item ([S-16630], <see cref="DeviceItems.Drive"/>) on its
-    /// one face (<see cref="ItemFace"/>); a drive without figures keeps the face, "--", the empty bar and why;
+    /// one face (<see cref="ItemFace"/>); a drive without figures keeps its icon, name and why, no percentage and no bar (WR-50);
     /// none of the kind there is the face with its kind's why ("Nothing plugged in").
     /// </summary>
     private void Lay()

@@ -49,16 +49,17 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S16631_a_network_drive_not_connected_keeps_its_empty_bar()
+    public void S16631_a_network_drive_not_connected_has_no_bar()
     {
-        // Owner, 2026-11-23: "the network drives should show the progress bar even if they are not connected. otherwise
-        // they have empty looking space."
+        // WR-50, owner, 2026-12-10, asked whether a network drive not connected keeps its empty bar: "No bar".
         var share = DeviceItems.Drive(Locale.En, new DriveEntry("Z:\\", VolumeKind.Network, DriveState.Disconnected, Share: "\\\\nas\\media"));
         Assert.True(share.Absent);
-        Assert.Equal(((ItemEnd?)null, "Disconnected network drive", 0.0), (share.End, share.Subtitle, share.Bar!.To));
+        Assert.Equal(((ItemEnd?)null, "Disconnected network drive", (ItemBar?)null), (share.End, share.Subtitle, share.Bar));
+        Assert.False(share.Has(ItemPart.Bar));
 
         var pending = DeviceItems.Drive(Locale.En, new DriveEntry("Y:\\", VolumeKind.Network, DriveState.Pending));
-        Assert.Equal(((ItemEnd?)null, "Connecting…", 0.0), (pending.End, pending.Subtitle, pending.Bar!.To));
+        Assert.Equal(((ItemEnd?)null, "Connecting…", (ItemBar?)null), (pending.End, pending.Subtitle, pending.Bar));
+        Assert.False(pending.Has(ItemPart.Bar));
     }
 
     [Fact]
