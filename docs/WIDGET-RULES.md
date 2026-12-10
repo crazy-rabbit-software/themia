@@ -208,6 +208,18 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   ("3.4 MB/s"), shown that one tile drew its value smaller than its neighbours: "One size per kind" (the choice read:
   each kind's tiles use one fixed value size that fits its widest possible value; never changes while running, all tiles
   of a grid equal).
+- **WR-52 The message is stacked and centred.** 2026-12-10, shown the error / setup / empty base (WR-44) as real renders
+  in three variants (a row at the card's top, that row centred, stacked and centred): "V3 Stacked centred" (the choice
+  read: icon over sentence over button, centred; the classic empty-state look on big cards, but it switches to the row
+  form whenever the card is under about 100 tall).
+- **WR-53 A single item, gauge or graph that is loading or offline keeps its face.** 2026-12-10, asked what one shows
+  while it is only loading or offline, no error yet (lists switch to the message for these): "Keep face with "--""
+  (the choice read: only a real error or missing setup swaps it for the message).
+- **WR-54 Old data stays on show, with a little warning icon.** 2026-12-10, asked whether a list that cannot load for
+  lack of network takes the error look or the quiet look: "actually if it is just a stale cache lets say, i want the
+  widget to show normally and just somewhere in the corner show that the network is unavailable or similar. i dont want
+  every widget to change if the network goes offline for example. they should as good as possible keep their old state
+  and keep showing it with a little warning icon somewhere. makes sense?"
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
