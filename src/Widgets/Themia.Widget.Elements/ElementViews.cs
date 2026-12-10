@@ -33,7 +33,7 @@ internal sealed partial class TextElementView : TextView
 }
 
 /// <summary>[S-10103] A divider: one hairline in the track role through its box's middle, along its long side, edge to edge.</summary>
-internal sealed partial class DividerElementView : Grid, IWidgetView
+internal sealed partial class DividerElementView : Grid, IWidgetView, IWidgetTopEdge
 {
     /// <summary>Its least side: one grid cell.</summary>
     public const double Least = WidgetSizing.Floor;
@@ -56,6 +56,12 @@ internal sealed partial class DividerElementView : Grid, IWidgetView
     public void Detach()
     {
     }
+
+    /// <summary>
+    /// [S-10103] The hairline stands through the card's middle, so the card adds no inset above it: under the inset the
+    /// line stood half an inset low, and a card one cell tall (its least) had no room left and drew nothing.
+    /// </summary>
+    public bool OwnsTopEdge => true;
 
     /// <summary>Across a box wider than tall, down one taller than wide.</summary>
     private void Lay()

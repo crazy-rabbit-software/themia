@@ -70,6 +70,13 @@ internal static class ItemDump
                 Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
             }
 
+            // [S-18675] The card's own message (its Set up prompt, its waiting for a place) stands in the face's place beside
+            // the view: it is the card's message as a view's own is, judged by the same rules.
+            foreach (var own in card.OwnMessages())
+            {
+                Walk(card, own, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
+            }
+
             var groups = new Dictionary<DependencyObject, int>();
             w.WriteStartArray("items");
             foreach (var (item, box, cut) in items)

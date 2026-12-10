@@ -190,6 +190,20 @@ internal sealed partial class WidgetCard
     }
 
 #if DEBUG
+    /// <summary>[S-18675] Debug renders only: the messages the card itself shows in the face's place, for the layout dump.</summary>
+    internal IEnumerable<FrameworkElement> OwnMessages()
+    {
+        if (_setup is not null)
+        {
+            yield return _setup;
+        }
+
+        if (_waiting is not null)
+        {
+            yield return _waiting;
+        }
+    }
+
     /// <summary>[S-6731] Debug renders only: what the card draws for the widget, for the family's render walk: its Set up line and its view.</summary>
     internal IEnumerable<FrameworkElement> FamilyRoots()
     {
