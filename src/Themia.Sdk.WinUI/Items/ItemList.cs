@@ -425,6 +425,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
 
         _titles.Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0);
+        _titleColumns = draw.Columns!;
+        _titleInner = draw.Inner;
         foreach (var column in draw.Columns!)
         {
             if (column.Part is ItemPart.Lead)
@@ -437,6 +439,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             title.MaxLines = 1;
             title.VerticalAlignment = VerticalAlignment.Center;
             title.Margin = new Thickness(column.X, 0, Math.Max(0, draw.Inner - column.Right), 0);
+            title.Tag = column.Part;
             title.HorizontalAlignment = column.Part == ItemPart.End ? HorizontalAlignment.Right : HorizontalAlignment.Left;
             title.TextAlignment = column.Part == ItemPart.End ? TextAlignment.Right : TextAlignment.Left;
             _titles.Children.Add(title);
@@ -548,27 +551,56 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     private bool _takesStatus = true;
 
+    /// <summary>[S-18676] The table's columns its titles stand in, as laid (before the mark's room).</summary>
+    private IReadOnlyList<ItemColumn> _titleColumns = [];
+    private double _titleInner;
+
+    /// <summary>
+    /// [S-18676] The column titles over a table take the mark's room as its rows do: from the widest flexible column, the end's
+    /// title where every row's end is; the mark stands before it.
+    /// </summary>
+    private FrameworkElement? TitlesRoom(double room)
+    {
+        var laid = ItemRoom.Table(_titleColumns, room);
+        FrameworkElement? end = null;
+        foreach (var title in _titles.Children.OfType<TextBlock>())
+        {
+            if (title.Tag is ItemPart part && laid.FirstOrDefault(c => c.Part == part) is { Width: > 0 } column)
+            {
+                title.Margin = new Thickness(column.X, 0, Math.Max(0, _titleInner - column.Right), 0);
+                end = part == ItemPart.End ? title : end;
+            }
+        }
+
+        return room > 0 ? end : null;
+    }
+
     /// <summary>The room laid on the item (or the titles) at the card's top end corner, the one before let go.</summary>
     private void ApplyRoom()
     {
         if (!_takesStatus)
         {
             _titles.Margin = default;
+            TitlesRoom(0);
             _roomed?.Room(0);
             _roomed = null;
             return;
         }
 
         var titled = _titles.Visibility == Visibility.Visible;
-        _titles.Margin = new Thickness(0, 0, titled ? _statusRoom : 0, 0);
-        var top = titled ? null : _lay.Boxes.Where(b => b.Index < _views.Count && b.Y <= _lay.Header + LayoutMath.Tolerance).OrderByDescending(b => b.Right).Select(b => _views[b.Index]).FirstOrDefault();
+        _titles.Margin = default;
+        var box = titled ? null : _lay.Boxes.Where(b => b.Index < _views.Count && b.Y <= _lay.Header + LayoutMath.Tolerance).OrderByDescending(b => b.Right).Cast<ItemPlace?>().FirstOrDefault();
+        var top = box is { } at ? _views[at.Index] : null;
         if (_roomed is not null && !ReferenceEquals(_roomed, top))
         {
             _roomed.Room(0);
         }
 
         _roomed = top;
-        KitStatus.Before(this, top?.Room(_statusRoom));
+
+        // [S-18676] A last column cut by the card's edge shows only what reaches it; a table under its titles: the titles' end.
+        var before = top?.Room(_statusRoom, box is { } shown ? _arranged.Width - shown.X : double.PositiveInfinity);
+        KitStatus.Before(this, titled ? TitlesRoom(_statusRoom) : before);
     }
 
     private ItemGrid Grid() => _area.Grid(XamlRoot?.RasterizationScale ?? 1);
