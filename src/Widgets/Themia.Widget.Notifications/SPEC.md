@@ -33,8 +33,8 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|many|empty|deni
 - **[S-4409]** Keys while the widget holds the lease, the item base's ([S-16955]): the arrows, Page Up/Down and Home/End
   walk the items, Enter opens the app, Delete dismisses, the Menu key opens the item's menu (Open, Clear all from the app,
   Dismiss), Escape lets go. In edit mode nothing is opened or cleared. Access Windows has not given (Denied: a problem with
-  Open settings; Unspecified: Allow) and an unsupported Windows are the kit's state row ([S-7076]); before Windows answers,
-  its loading row.
+  Open settings; Unspecified: Allow) and an unsupported Windows are the kit's state inside the list's first item ([S-7076], root
+  [S-16959]: Open settings or Allow at its end); before Windows answers, its loading state there.
 
 Needs a manual pass: the widget on a live desktop ([S-4409]: real toasts arriving, a sender opened, one,
 an app's and all dismissed, access asked for and denied, the keys through the lease) and in the packaged

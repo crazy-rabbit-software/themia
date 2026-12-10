@@ -8,8 +8,7 @@ widget settings [S-3790], the ladder rules [S-660]..[S-666]).
 Owning files: everything in this folder: `BluetoothModule.cs` (descriptor, view factory, menu
 lines, JSON context), `BluetoothConfig.cs` (an `IKitLocalConfig`), `BluetoothSpec.cs` (its kit spec, a device as a kit item),
 `BluetoothRules.cs` (the wording, the fold and the order), `BluetoothLayout.cs`, `BluetoothView.cs` (a kit list,
-[S-7074], over the host's one pass, [S-4474]: the kind's glyph as the rich look's lead, every empty state the kit's
-state row, a failed pass with Try again), `BluetoothMenu.cs` (its properties-menu lines), `Preview/` (Debug
+[S-7074], over the host's one pass, [S-4474]: the kind's glyph as the rich look's lead, every empty state inside the list's first item, root [S-16959]), `BluetoothMenu.cs` (its properties-menu lines), `Preview/` (Debug
 renders), `Localization/Locales/` (its own `BluetoothStr`, 30 languages). Tests: `Tests/` (run by
 `tests/Themia.Modules.Tests`).
 
@@ -97,8 +96,8 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   item (`BluetoothItems`): the kind's glyph (primary connected, secondary paired), the name, the battery the reading with
   its bar (Critical at or below 20 %; a device that reports none has neither, [S-16670]; none read with both left out, [S-16672]), the kind,
   connection and signal its line. Its rows are device items (three by default; [S-1254]'s rows, the Lines choice and the
-  Device icon and Battery switches went with them: the parts are the section's, [S-16672]). Every empty list keeps the face: which
-  empty list it is as its first item, the devices as "--" placeholders under it to the card's foot ([S-244], WR-10, root [S-16959]). Read-only: its menu is Refresh. Tests `BluetoothLadderTests.S16660_`.
+  Device icon and Battery switches went with them: the parts are the section's, [S-16672]). Every empty list keeps the face: the devices as "--" placeholders to the card's foot, the first saying which
+  empty list it is inside it at every size ([S-244], WR-10, WR-41, root [S-16959]). Read-only: its menu is Refresh. Tests `BluetoothLadderTests.S16660_`.
 - **[S-16661]** Its page after what an item shows: the device list's lines ([S-16636]): Shown and order (one checklist, [S-16671]), Each item
   shows (its connection word and signal with the parts, [S-16672]), Gap between items in blocks ([S-16673]), Rows; the paired devices it lists are the host's last pass (`BluetoothList`, installed at start).
 - **[S-16662]** **Bluetooth device** (`bluetoothDevice`; owner, 2026-11-23: "there should be individual widgets for the

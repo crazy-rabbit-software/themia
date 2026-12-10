@@ -42,33 +42,16 @@ public sealed partial class StatusBlock : Grid
     }
 
     /// <summary>
-    /// [S-14260] A state's row standing in a list's first row's place, over the list's face (its rows kept empty under it,
-    /// WR-10): one of the list's items, as any row is (owner, 2026-11-19, WR-3: "the items dont reach from edge to edge";
-    /// docs/WIDGET-RULES.md: "An item's box (its row band, cell, hover area) runs from the card's left edge to its right
-    /// edge"). Its box runs edge to edge with the side inset inside it, and it is reported as an item
-    /// (<see cref="Themia.App.Widgets.ItemMark"/>), so a list whose card holds one row (its least) and nothing to list is
-    /// laid and judged as that one row, its sentence never stretched.
+    /// [S-6734] A state's row on the card's top edge over a face that is no list (a graph, one item: the forecast's curve, the
+    /// audio visualizer); a list says its state inside its first item instead ([S-16959], WR-41). It runs edge to edge with the
+    /// side inset inside it, and it is reported as an item (<see cref="Themia.App.Widgets.ItemMark"/>), so a card that holds
+    /// that row alone is laid and judged as one row, its sentence never stretched (owner, 2026-11-19, WR-3).
     /// </summary>
     public static StatusBlock Line()
     {
         var row = new StatusBlock();
         Themia.App.Widgets.ItemMark.Mark(row);
         return row;
-    }
-
-    /// <summary>
-    /// [S-16959] The glyph centred in a lead column <paramref name="side"/> wide, the sentence starting where the titles of the
-    /// items under the line start (WR-1: every row's parts at one place); never narrower than the glyph.
-    /// </summary>
-    public void Lead(double side)
-    {
-        var column = Math.Max(FamilyShape.Icon, double.IsFinite(side) ? side : 0) + FamilySpace.GlyphGap;
-        if (!ColumnDefinitions[0].MinWidth.Equals(column))
-        {
-            ColumnDefinitions[0].MinWidth = column;
-            _glyph.HorizontalAlignment = HorizontalAlignment.Center;
-            InvalidateMeasure();
-        }
     }
 
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
@@ -120,6 +103,20 @@ public sealed partial class StatusBlock : Grid
 
         Visibility = Visibility.Visible;
         InvalidateMeasure();
+    }
+
+    /// <summary>
+    /// [S-6734] A list's state (<see cref="Themia.Sdk.Items.ItemListState"/>) said in this row, for a face that is no list (the
+    /// calendar's month): its sentence, its lines in the sentence's tooltip, its one way out.
+    /// </summary>
+    public void Show(Themia.Sdk.Items.ItemListState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        Show(state.Kind, state.Glyph, state.Sentence, state.Action?.Label, state.Action?.Run);
+        if (state.Details is { Count: > 1 } lines)
+        {
+            ToolTipService.SetToolTip(_sentence, $"{state.Sentence}\n{string.Join("\n", lines)}");
+        }
     }
 
     public void Hide() => Visibility = Visibility.Collapsed;

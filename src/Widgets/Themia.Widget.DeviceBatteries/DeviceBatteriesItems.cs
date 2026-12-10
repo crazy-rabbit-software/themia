@@ -55,8 +55,8 @@ public static class DeviceBatteriesItems
 
     /// <summary>
     /// [S-10000] [S-16665] [S-16959] WR-10: no battery to show keeps the face: the list is in a state, the devices glyph and
-    /// why ("No connected device reports its battery", "Couldn't read the batteries" a problem, reading), its line over the
-    /// list's placeholders.
+    /// why ("No connected device reports its battery", "Couldn't read the batteries" a problem, reading), said inside the first of the
+    /// list's placeholders ([S-16959]).
     /// </summary>
     public static ItemListState State(DeviceBatteryStatus status, Locale locale)
     {

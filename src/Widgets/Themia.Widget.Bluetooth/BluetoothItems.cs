@@ -69,7 +69,7 @@ public static class BluetoothItems
 
     /// <summary>
     /// [S-16660] [S-16959] [S-244] WR-10: the list with no device to show is in a state: the Bluetooth glyph and which empty
-    /// list it is (a problem where the radio could not be read or access is refused), its line over the list's placeholders.
+    /// list it is (a problem where the radio could not be read or access is refused), inside the first of the list's placeholders ([S-16959]).
     /// </summary>
     public static ItemListState State(BluetoothStatus status, Locale locale)
     {

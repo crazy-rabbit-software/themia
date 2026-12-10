@@ -18,7 +18,7 @@ actions), `RecentFilesView.cs` (a kit list, [S-7074]: the binding over Recent It
 - **[S-4842]** On the item row ([S-17330], [S-17332]): the file's icon as the lead (28 in a Regular row's 36, 16 in a
   Compact row), the name primary, when it was opened at the end, and its folder under the name (Regular, the default) or
   after it on its line (Compact).
-  Nothing opened, or the folder unread, is the kit's state row ([S-7076]). Its time is the kit's compact age ("2h",
+  Nothing opened, or the folder unread, is the kit's state inside the first row ([S-7076], root [S-16959]). Its time is the kit's compact age ("2h",
   "3d").
 - **[S-11200]** Converted to the sizing ([S-2438]) on the kit's rows contract (`IKitRows`,
   `KitSizing`, [S-2440]), though its view is its own: **Rows** (1..20, default 5, the dense lists' one natural, WR-19) and **Density** ([S-17330]: Regular, the

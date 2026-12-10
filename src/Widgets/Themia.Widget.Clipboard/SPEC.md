@@ -34,7 +34,7 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   second line from a regular tile (M, Tall, L, XL); the marker and the time from a column of 180; as
   many whole rows as fit, the rest a scroll away under the fade; no count footer (concise: the entries
   only). Clear history is the card menu's line ([S-12481]), there only while there is something to clear.
-  An empty or unwatched history is the state row's sentence at the top. A preview card never subscribes
+  An empty or unwatched history says so inside the first of its "--" rows (root [S-16959]). A preview card never subscribes
   to the real clipboard; its `sample` state is a fixed history.
 - **[S-1444]** It is a kit list ([S-7074], `ClipboardSpec`): a row's menu is the kit's (`KitMenu`): Copy, then Remove
   (its Delete); Clear history is the card menu's line alone, confirmed ([S-1500]). A click copies the entry back
