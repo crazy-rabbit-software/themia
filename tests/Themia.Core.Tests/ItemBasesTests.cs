@@ -225,8 +225,31 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
-    public void S18649_price_the_widest_is_five_figures_over_a_currency()
-        => NeverWider(TileValues.Price, (l, p) => MarketQuote.Price(l, p, 2) + " USD", Enumerable.Range(0, 1000).Select(i => (i * 100.0) + 0.99));
+    public void S18649_S18681_price_the_widest_is_five_figures_without_its_currency()
+    {
+        NeverWider(TileValues.Price, (l, p) => MarketQuote.Price(l, p, 2), Enumerable.Range(0, 1000).Select(i => (i * 100.0) + 0.99));
+
+        // WR-56 (owner, 2026-12-10): "Price without currency": the widest states no unit, so the tile draws none.
+        Assert.Equal(string.Empty, TileValues.Price(Locale.En).Unit);
+    }
+
+    [Fact]
+    public void S18680_a_rows_value_block_is_five_insets_wide_its_bar_and_value_ending_on_the_items_inset()
+    {
+        // WR-55 (owner, 2026-12-10): "could we increase the width of the text area and the progress bar?"; "B: 60 wide".
+        Assert.Equal(60, ItemLayout.BlockWide(ItemDensity.Regular));
+        Assert.Equal(48, ItemLayout.BlockWide(ItemDensity.Compact));
+        Assert.Equal(36, ItemLayout.BlockWide(ItemDensity.Dense));
+
+        // "it should not move the progress bar though": the bar's place is the item's width alone, never the value's.
+        var place = ItemLayout.EndPlace(300, bar: true);
+        Assert.Equal((300 - 12 - 60, 60.0), (place.BarLeft!.Value, place.BarWidth));
+        Assert.Equal(place.ValueRight, place.BarLeft.Value + place.BarWidth);
+        Assert.Equal(place.ValueRight, ItemLayout.EndPlace(300, bar: false).ValueRight);
+
+        // The block's height stays the square's 36: a row is 60 tall as before.
+        Assert.Equal(36, ItemLayout.BlockSide(ItemDensity.Regular));
+    }
 
     [Fact]
     public void S18645_a_single_item_card_is_its_base_size()

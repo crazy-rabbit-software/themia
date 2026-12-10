@@ -15528,6 +15528,19 @@ view (current bluetooth))". The device items below became the item base; their r
   draw the same block ([S-17740]); a table's bar stays its column, and the meetings' running meeting and the forecast's ranges
   keep theirs under the row (`ItemBarAt.Under`). Before: 2026-12-08 the number over its small unit, a vertical bar in the end
   inset ([S-17180], [S-17600]). Tests `ItemBaseTests.S17730_`.
+- **[S-18680]** **A row's value block is 60 wide, value and bar ending on the item's edge** (WR-55, owner, 2026-12-10:
+  "could we increase the width of the text area and the progress bar? (for all widgets in that matter) and additionally
+  allow the value to grow to the left side as well. it should not move the progress bar though."; asked which part: "Row
+  item's value block"; of 36, 48, 60 and 72 as renders: "B: 60 wide"; where a value narrower than its bar stands: "Right
+  edge"). This changes [S-17730]'s square and its centring for a row: the bar under a row's value is `ItemLayout.BlockWide`
+  wide (Regular 60, five insets; Compact 48; Dense 36), its right end on the item's right inset whatever the value's width
+  (`ItemLayout.EndPlace`); the value's line ends on that inset too, with a bar or without, so the values of a view line up,
+  and a line wider than its bar grows to the left. The block stays 36 tall (`BlockSide`, the row 60); a card's and a
+  column's block keeps the square, centred. Tests `ItemBasesTests.S18680_`.
+- **[S-18681]** **The stock tile shows its price without the currency** (WR-56, owner, 2026-12-10, shown the tile cutting
+  "418.62 USD" under [S-18649]: "Price without currency"): a kind whose widest tile value states no unit
+  (`TileValues.Price`) draws the number alone in its tiles, the unit in the value's tooltip; the row and the thin row keep
+  the unit. Tests `ItemBasesTests.S18649_S18681_`.
 - **[S-17740]** **One value block in every arrangement** (WR-21, WR-11; owner, 2026-12-09: "the unit should be shown in the
   same font size as the value itself"; 2026-11-19: "they should reuse the same base"): a reading at an item's end is the value
   block of [S-17730] in the List, the Row list, the Column list, the Dense list, the Grid and the Table alike: its number, a

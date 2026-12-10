@@ -144,10 +144,12 @@ public sealed partial class ItemView : Grid
         _block = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Stretch, Children = { _line } };
         if (_atValue)
         {
-            // The bar under the value: as wide as the block is tall, its gap over it.
-            _bar.Width = ItemLayout.BlockSide(density);
+            // The bar under the value, its gap over it. [S-18680] In a row it is the block's width (60) and ends on the item's
+            // right inset whatever the value's width (WR-55); in a card or a column it is as wide as the block is tall, centred.
+            var row = !_tile && !vertical;
+            _bar.Width = row ? ItemLayout.BlockWide(density) : ItemLayout.BlockSide(density);
             _bar.Height = FamilyShape.Track;
-            _bar.HorizontalAlignment = HorizontalAlignment.Center;
+            _bar.HorizontalAlignment = row ? HorizontalAlignment.Right : HorizontalAlignment.Center;
             _bar.Margin = new Thickness(0, ItemLayout.BarGap(density), 0, 0);
             _block.Children.Add(_bar);
         }
@@ -447,7 +449,9 @@ public sealed partial class ItemView : Grid
             TileTitle();
         }
 
-        ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null);
+        // [S-18681] A tile whose kind states its widest value without a unit draws the number alone (WR-56: the stock's price).
+        var bare = _tile && draw.Widest is { } widest && string.IsNullOrWhiteSpace(widest.Unit);
+        ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null, unit: !bare);
         if (_tile)
         {
             // [S-18649] One value size per kind (WR-51): its widest value's step, never the value's own.
@@ -504,8 +508,9 @@ public sealed partial class ItemView : Grid
     }
 
     /// <summary>[S-16948] [S-17740] The end slot: a reading (the value block's line in every arrangement), a text, or the action's button.</summary>
-    private void ShowEnd(ItemEnd? end)
+    private void ShowEnd(ItemEnd? end, bool unit = true)
     {
+        ToolTipService.SetToolTip(_figure, null);
         _action.Visibility = Visibility.Collapsed;
         _ends.Visibility = Visibility.Collapsed;
         _figure.Visibility = Visibility.Collapsed;
@@ -535,9 +540,17 @@ public sealed partial class ItemView : Grid
                 _figure.Visibility = Visibility.Visible;
                 _figure.Inlines.Clear();
                 _figure.Inlines.Add(new Run { Text = end.Value });
-                if (end.Unit.Trim() is { Length: > 0 } unit)
+                if (end.Unit.Trim() is { Length: > 0 } of)
                 {
-                    _figure.Inlines.Add(new Run { Text = " " + unit, FontWeight = Microsoft.UI.Text.FontWeights.Normal, Foreground = Family.Brush(ColourRole.TextSecondary) });
+                    if (unit)
+                    {
+                        _figure.Inlines.Add(new Run { Text = " " + of, FontWeight = Microsoft.UI.Text.FontWeights.Normal, Foreground = Family.Brush(ColourRole.TextSecondary) });
+                    }
+                    else
+                    {
+                        // [S-18681] The unit the tile leaves out is in the value's tooltip.
+                        ToolTipService.SetToolTip(_figure, end.Value + " " + of);
+                    }
                 }
 
                 return;
@@ -608,11 +621,11 @@ public sealed partial class ItemView : Grid
             return;
         }
 
-        var barred = _atValue && _bar.Visibility == Visibility.Visible;
-        var align = barred ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-        _figure.HorizontalAlignment = align;
-        _ends.HorizontalAlignment = align;
-        _figure.TextAlignment = barred ? TextAlignment.Center : TextAlignment.Right;
+        // [S-18680] In a row the value ends on the item's right inset with a bar or without (WR-55, owner 2026-12-10:
+        // "Right edge"): values line up down a view; one wider than its bar grows to the left, the bar where it is.
+        _figure.HorizontalAlignment = HorizontalAlignment.Right;
+        _ends.HorizontalAlignment = HorizontalAlignment.Right;
+        _figure.TextAlignment = TextAlignment.Right;
     }
 
     private void Place(FrameworkElement element, int row, int column, int span = 1)
