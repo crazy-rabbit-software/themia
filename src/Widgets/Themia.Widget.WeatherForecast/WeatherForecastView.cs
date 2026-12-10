@@ -32,10 +32,12 @@ namespace Themia.App.Widgets;
 /// </para>
 /// <para>
 /// [S-16440] With no forecast the style's face stays (the days from today, "--", the unknown sky, every range bar its
-/// track, the curve a flat line) and why is the Status block's one compact row on the card's top edge, the face right
-/// under it; in a card one row tall the problem glyph in the first day's lead says it. [S-16441] A forecast kept through a
-/// failed refresh keeps its rows the same as a fresh one's: in the rows style the problem glyph stands in the first day's
-/// lead in place of its sky (no row gives up room for it); in the other styles it is the kit's status over the top end.
+/// track, the curve a flat line) and why stands inside the first day at every size (WR-41, <see cref="ItemStateRows.Carry"/>:
+/// its glyph, the sentence its detail line, Retry at its end); the curve, a graph and no list, keeps the Status block's one
+/// compact row on the card's top edge, the face right under it, in a card one row tall the problem glyph saying it.
+/// [S-16441] A forecast kept through a failed refresh keeps its rows the same as a fresh one's: in the rows style the problem
+/// glyph stands in the first day's lead in place of its sky (no row gives up room for it); in the other styles it is the
+/// kit's status over the top end.
 /// </para>
 /// </summary>
 internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOpens,
@@ -53,8 +55,11 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     /// <summary>[S-16974] The days on the item base, in every style but the curve.</summary>
     private readonly ItemList _list;
 
-    /// <summary>[S-16440] Without a forecast: why, the Status block's one row on the card's top edge, the face under it.</summary>
+    /// <summary>[S-16440] Without a forecast, over the curve (a graph, no list): why, the Status block's one row on the card's top edge, the face under it.</summary>
     private readonly StatusBlock _state = StatusBlock.Line();
+
+    /// <summary>[S-16440] Without a forecast: why, carried by the first day in the item styles (WR-41); null with a forecast or not set up.</summary>
+    private ItemListState? _stated;
 
     // [S-16440] Whether there is a state to say (the row shows where the card holds it over a day).
     private bool _stateWanted;
@@ -194,6 +199,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
             _body.Visibility = Visibility.Visible;
             _problems = [];
             OnlineParts.ShowState(_state, _feed.Status, Glyphs.Weather, _feed.Refresh);
+            _stated = OnlineParts.State(_feed.Status, Glyphs.Weather, _feed.Refresh);
             _stateWanted = _state.Visibility == Visibility.Visible;
             _failure = _stateWanted && OnlineParts.Caption(_feed.Status) is { Length: > 0 } said ? [said] : [];
             ToolTipService.SetToolTip(_body, OnlineParts.Caption(_feed.Status) is { Length: > 0 } why ? why : null);
@@ -204,6 +210,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
         _unread = null;
         _state.Hide();
+        _stated = null;
         _stateWanted = false;
         _failure = [];
         ToolTipService.SetToolTip(_body, null);
@@ -223,30 +230,30 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
             return;
         }
 
-        // [S-16440] A state's row on the card's top edge: the face stands right under it, in the box it leaves.
+        // [S-16440] Over the curve, a state's row on the card's top edge: the face stands right under it, in the box it leaves.
         // Only where the card holds it over a day's row: a card one row tall keeps its face, why its tooltip (WR-10: never
-        // the status line alone).
+        // the status line alone). The days of the item styles carry it in the first (WR-41): no row of its own.
+        var style = _config.Style;
+        var arrangement = ForecastItems.Arrangement(style);
         var edge = LineRules.EdgeRow(_area.Grid());
-        var stated = _stateWanted && _area.Height + FamilySpace.Inset >= edge + ItemSize.Optimal(FamilyShape.RowHeight(1), _area.Grid());
+        var stated = arrangement is null && _stateWanted && _area.Height + FamilySpace.Inset >= edge + ItemSize.Optimal(FamilyShape.RowHeight(1), _area.Grid());
         _state.Visibility = stated ? Visibility.Visible : Visibility.Collapsed;
         var over = stated ? edge - FamilySpace.Inset : 0;
         var area = _area with { Height = Math.Max(1, _area.Height - over) };
         _body.Margin = new Thickness(0, stated ? FamilySpace.Inset : 0, 0, 0);
 
-        var style = _config.Style;
-
         // [S-16441] What the problem glyph says: a stale forecast's lines, or a failure the state's row has no room for. In the
         // table and the lists it is the first day's lead; elsewhere the kit's status over the top end.
-        var problems = ForecastDefaults.Problems(_problems, _failure, stated);
+        var problems = ForecastDefaults.Problems(_problems, _failure, stated || (arrangement is not null && _stated is not null));
         _shownProblems = problems;
         var inLead = style is ForecastStyle.Table or ForecastStyle.List or ForecastStyle.ColumnList;
         _mark.Show(inLead ? [] : problems, busy: false);
 
         // One clock reading for the whole build, so a forecast drawn across midnight cannot label two different days "Today".
         var today = DateOnly.FromDateTime(DateTime.Now);
-        if (ForecastItems.Arrangement(style) is { } arrangement)
+        if (arrangement is { } items)
         {
-            ShowItems(days, today, arrangement, area, inLead ? problems : []);
+            ShowItems(days, today, items, area, inLead ? problems : []);
             return;
         }
 
@@ -273,7 +280,8 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     /// <summary>
     /// [S-16974] Every fetched day on the item base in <paramref name="arrangement"/>, its bars on the scale of every day laid
     /// (the ones scrolled to too, so a scroll never redraws them, [S-16591]); the problem glyph in the first day's lead where
-    /// <paramref name="problems"/> say one ([S-16441]).
+    /// <paramref name="problems"/> say one ([S-16441]). [S-16440] Without a forecast the first day carries why and Retry
+    /// (WR-41): in the grid its cell takes the detail line and the button's slot (its height their natural, [S-16440]).
     /// </summary>
     private void ShowItems(IReadOnlyList<ForecastDay> days, DateOnly today, ItemStyle arrangement, WidgetArea area, IReadOnlyList<string> problems)
     {
@@ -291,12 +299,25 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         var locale = Strings.Current;
         var problem = problems.Count > 0 ? string.Join("\n", problems) : null;
         var items = days.Select((day, i) => ForecastItems.Item(day, style, today, coldest, warmest, _config.ShowPrecipitation, locale, i == 0 ? problem : null)).ToList();
+        var state = _stated;
+        if (state is not null)
+        {
+            // [S-16959] The reason's line is drawn for the list; the days after the first say nothing on it ("Unknown" on
+            // every day repeated what the first says).
+            for (var i = 1; i < items.Count; i++)
+            {
+                items[i] = items[i] with { Subtitle = string.Empty };
+            }
+
+            items[0] = ItemStateRows.Carry(items[0], state);
+        }
+
         _list.Arrangement = arrangement;
         _list.Gap = _config.Gap;
         _list.Titles = _config.ColumnTitles;
+        _list.Cells = ForecastItems.CellsOf(style, state is not null);
         _list.Size(area);
-        var hidden = ForecastItems.Hidden(style, _config.HiddenParts);
-        _list.Show(items, new ItemDraw(hidden, ForecastItems.Shape(style, _config.HiddenParts, _config.ShowPrecipitation)), ItemOrder.Shown(ForecastItems.Parts, _config));
+        _list.Show(items, new ItemDraw(ForecastItems.Hidden(style, _config.HiddenParts, state is not null), ForecastItems.Shape(style, _config.HiddenParts, _config.ShowPrecipitation, state)), ItemOrder.Shown(ForecastItems.Parts, _config));
     }
 
     /// <summary>The same glyph the current-conditions widget draws for a condition. [S-652]</summary>
