@@ -52,9 +52,9 @@ public static class DeviceItems
             new ItemLead(DriveRules.Glyph(drive), ColourRole.TextSecondary, drive),
             line,
             used is { } share ? ItemEnd.Percent(locale, share) : null,
-            // [S-16631] A network drive not connected keeps its bar, empty (owner, 2026-11-23: "the network drives should show
-            // the progress bar even if they are not connected. otherwise they have empty looking space.").
-            used is { } fill ? new ItemBar(fill, 0, DriveRules.Role(drive)) : drive.Kind == VolumeKind.Network ? new ItemBar(0, 0, DriveRules.Role(drive)) : null,
+            // [S-16631] A drive without usage (a network drive not connected or connecting too) has no bar (WR-50, owner,
+            // 2026-12-10: "No bar").
+            used is { } fill ? new ItemBar(fill, 0, DriveRules.Role(drive)) : null,
             Tooltip: $"{name} · {DriveRules.Description(locale, drive)} · {space}");
     }
 
