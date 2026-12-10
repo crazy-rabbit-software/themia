@@ -60,7 +60,7 @@ public sealed partial class ContentAlignmentTests
     [Fact]
     public void S6581_readouts_align_and_lists_charts_and_buttons_do_not()
     {
-        WidgetId[] aligned = [new WidgetId("clock"), new WidgetId("countdown"), new WidgetId("date"), new WidgetId("weatherNow"), new WidgetId("quote"), new WidgetId("airQuality"), new WidgetId("header"),
+        WidgetId[] aligned = [new WidgetId("clock"), new WidgetId("countdown"), new WidgetId("date"), new WidgetId("quote"), new WidgetId("airQuality"), new WidgetId("header"),
             new WidgetId("text")];
         Assert.Equal(aligned.Order(), ContentAlignment.All);
 

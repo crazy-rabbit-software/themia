@@ -29,7 +29,7 @@ public sealed class WeatherNowTests
     }
 
     [Fact]
-    public void S6160_it_has_no_style_choice_and_offers_its_item_base()
+    public void S11100_it_has_no_style_choice_and_offers_its_item_base()
     {
         // Owner, 2026-12-09 (WR-30): "no, either they are their own base or they get removed": Large icon and Minimal are gone.
         var config = new WeatherNowConfig();
