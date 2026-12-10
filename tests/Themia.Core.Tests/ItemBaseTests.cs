@@ -348,15 +348,15 @@ public sealed class ItemBaseTests
         Assert.Equal(width - 12, bar.ValueRight);
         Assert.Null(none.BarLeft);
 
-        // Square: the value's line, the gap and the track are the 36 band, and the bar is that wide, ending on the inset.
+        // The value's line, the gap and the track are the 36 band; [S-18680] the bar is 60 wide (WR-55), ending on the inset.
         Assert.Equal(36, ItemLayout.ValueType.LineHeight + ItemLayout.BarGap(ItemDensity.Regular) + FamilyShape.Track);
         Assert.Equal(ItemLayout.ValueBand, ItemLayout.BlockSide(ItemDensity.Regular));
-        Assert.Equal((width - 12 - 36, 36.0), (bar.BarLeft!.Value, bar.BarWidth));
+        Assert.Equal((width - 12 - 60, 60.0), (bar.BarLeft!.Value, bar.BarWidth));
         Assert.Equal(bar.ValueRight, bar.BarLeft.Value + bar.BarWidth);
 
         // [S-17740] A dense or compact row's block is its own line, gap and track, square too: Compact the Body's 20, 4, 4.
         Assert.Equal(24, ItemLayout.BlockSide(ItemDensity.Dense));
-        Assert.Equal(28, ItemLayout.EndPlace(width, bar: true, ItemDensity.Compact).BarWidth);
+        Assert.Equal(48, ItemLayout.EndPlace(width, bar: true, ItemDensity.Compact).BarWidth);
         foreach (var density in new[] { ItemDensity.Regular, ItemDensity.Dense, ItemDensity.Compact })
         {
             Assert.Equal(ItemLayout.ValueTypeOf(density).LineHeight + ItemLayout.BarGap(density) + FamilyShape.Track, ItemLayout.BlockSide(density));

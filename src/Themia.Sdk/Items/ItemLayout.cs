@@ -164,6 +164,16 @@ public static class ItemLayout
         => ValueTypeOf(density).LineHeight + BarGap(density) + FamilyShape.Track;
 
     /// <summary>
+    /// [S-18680] A row's value block across, the width of the bar under a row's value (WR-55, owner, 2026-12-10: "could we
+    /// increase the width of the text area and the progress bar? (for all widgets in that matter) and additionally allow the
+    /// value to grow to the left side as well. it should not move the progress bar though."; of 36, 48, 60 and 72 he picked
+    /// "B: 60 wide"): Regular five insets (60), Compact four (48), Dense three (36). The square of 2026-12-09
+    /// (<see cref="BlockSide"/>) stays the block's height, and its width in a card or a column.
+    /// </summary>
+    public static double BlockWide(ItemDensity density)
+        => FamilySpace.Inset * density switch { ItemDensity.Regular => 5, ItemDensity.Compact => 4, _ => 3 };
+
+    /// <summary>
     /// [S-17730] The value's line of <paramref name="worst"/> (the widest a kind writes): its number at <see cref="ValueType"/>,
     /// a space and its unit at <see cref="UnitType"/> on the one line, estimated in DIPs.
     /// </summary>
@@ -177,15 +187,15 @@ public static class ItemLayout
     /// [S-17600] Where an item's end stands across a row <paramref name="width"/> wide (WR-21, owner, 2026-12-08: "the base of
     /// the disk widget should try to display the value of the metric on the same position all the time so that they nicely
     /// right align"): the value block's right edge one inset from the item's right edge in every item, with a bar or without
-    /// one. [S-17730] A <paramref name="bar"/> lies under the value, <see cref="BlockSide"/> wide, its right end on that edge;
-    /// the value's line is centred over it (owner, 2026-12-09: "when no bar is shown it should just align to the right":
-    /// without a bar the line ends on the edge).
+    /// one. [S-17730] [S-18680] A <paramref name="bar"/> lies under the value, <see cref="BlockWide"/> wide, its right end on
+    /// that edge; the value's line ends on that edge too, with a bar or without (WR-55: "Right edge"), and a line wider than
+    /// its bar grows to the left, the bar where it is.
     /// </summary>
     public static ItemEndPlace EndPlace(double width, bool bar, ItemDensity density = ItemDensity.Regular)
     {
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         var right = Math.Max(0, width - FamilySpace.Inset);
-        var side = BlockSide(density);
+        var side = BlockWide(density);
         return new ItemEndPlace(right, bar ? Math.Max(0, right - side) : null, side);
     }
 

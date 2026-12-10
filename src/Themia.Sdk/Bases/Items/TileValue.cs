@@ -44,10 +44,11 @@ public static class TileValues
     }
 
     /// <summary>
-    /// [S-18649] A market price over its currency at its widest worth stating: five figures and two decimals over a
-    /// three-letter code ("99,999.99" "USD"); a price has no top, so a wider one is cut.
+    /// [S-18649] [S-18681] A market price at its widest worth stating: five figures and two decimals ("99,999.99"); a price
+    /// has no top, so a wider one is cut. No unit: a tile draws the price without its currency (WR-56, owner, 2026-12-10:
+    /// "Price without currency"), which its tooltip keeps.
     /// </summary>
-    public static ReadoutText Price(Locale locale) => new(MarketQuote.Price(locale, 99_999.99, 2), "USD");
+    public static ReadoutText Price(Locale locale) => new(MarketQuote.Price(locale, 99_999.99, 2));
 
     /// <summary>[S-18649] The widest of <paramref name="texts"/> on the tile's value line at its own size.</summary>
     public static ReadoutText Widest(IEnumerable<ReadoutText> texts)

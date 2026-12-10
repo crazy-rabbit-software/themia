@@ -226,6 +226,13 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   value to grow to the left side as well. it should not move the progress bar though." Asked which part he meant:
   "Row item's value block". This changes his 2026-12-09 square bar ("the progress bar should basically have the width
   of the height, therfore square"). Same day, on the thin row's button in three sizes (WR-45): "B: 22 tall".
+  Shown the block 36 (as it was), 48, 60 and 72 wide as renders: "B: 60 wide". Asked where a value narrower than its
+  bar stands: "Right edge" (the choice read: the value ends at the item's right edge like values without a bar, so all
+  values in a view line up; it grows to the left). This changes his 2026-12-09 "this text should be centered above the
+  progress bar".
+- **WR-56 The stock tile shows its price without the currency.** 2026-12-10, shown the stock tile cutting its price
+  ("418.62...") under WR-51: "Price without currency" (the choice read: the tile shows "418.62"; row and thin row
+  keep "418.62 USD"; currency in the tooltip).
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
