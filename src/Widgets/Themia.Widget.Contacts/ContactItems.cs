@@ -34,6 +34,18 @@ public static class ContactItems
     public static double Band(ItemGrid grid, double row, bool opened) => opened && double.IsFinite(row) && row > 0 ? row : Band(grid);
 
     /// <summary>
+    /// [S-18784] The people under the field opened with the box off: while nothing is typed, the first is the one the field
+    /// stands in place of, so the people from the second on keep their rows (WR-12: opening "moves nothing else", a person
+    /// stepping down a row is a move too); once something is typed, everyone found, from the second row's place on.
+    /// </summary>
+    public static IReadOnlyList<T> Under<T>(IReadOnlyList<T> people, bool opened, string query)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        ArgumentNullException.ThrowIfNull(query);
+        return opened && query.Length == 0 && people.Count > 0 ? [.. people.Skip(1)] : people;
+    }
+
+    /// <summary>
     /// [S-16972] A person as an item: their monogram (the people glyph where they have no name), their name, their role ("Engineer
     /// · Contoso") under it, their address the note, their number at the end, everything they have in the tooltip.
     /// </summary>

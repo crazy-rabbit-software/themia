@@ -92,6 +92,7 @@ the menu's email, call and message hand-offs), and the search box under the keyb
 - **[S-18784]** **The search opened with the box off stands in the first row's box** (WR-12: "An inline input stands in
   exactly the box of what it replaces: opening, typing, committing or cancelling it moves nothing else"): the card menu's
   Search ([S-1275]) opens the field in the first row's place at the row's own height (`ContactItems.Band(grid, row,
-  opened)`), every other row keeps its place, what is found filling the rows from the second row's place on. Before, it
+  opened)`), every other row keeps its place and its person: while nothing is typed the first person is the one the field
+  stands in place of (`ContactItems.Under`), and what is found fills the rows from the second row's place on. Before, it
   was the Search box setting's band of 30 over the rows and pushed every row down 30 (at 220 x 40 leaving 10 of the only
   row). With the box on, its band of 30 stays over the rows ([S-15775]). Tests `ContactItemsTests.S18784_`.

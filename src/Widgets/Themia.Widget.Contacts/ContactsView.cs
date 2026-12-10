@@ -56,6 +56,9 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
     private string _query = string.Empty;
     private bool _searchOpen;
     private IReadOnlyList<Contact> _visible = [];
+
+    /// <summary>[S-18784] The people the list draws: the visible ones, less the one an opened, empty field stands in place of.</summary>
+    private IReadOnlyList<Contact> _listed = [];
     private bool _detached;
 
     /// <summary>[S-1983] Type-ahead over the names on screen.</summary>
@@ -228,7 +231,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
     /// <summary>[S-13607] Enter or Down in the box: the first person shown takes the cursor.</summary>
     private void SelectFirst()
     {
-        if (_visible.Count > 0)
+        if (_listed.Count > 0)
         {
             _list.Point(0);
         }
@@ -281,7 +284,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
             return false;
         }
 
-        if (_typeAhead.Type(character, Environment.TickCount64, [.. _visible.Select(c => c.Name)], -1) is not { } index)
+        if (_typeAhead.Type(character, Environment.TickCount64, [.. _listed.Select(c => c.Name)], -1) is not { } index)
         {
             return _typeAhead.Prefix.Length > 0;
         }
@@ -336,6 +339,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         }
 
         _visible = ready ? ContactRules.Visible(_feed.People, _query, _config.EffectiveCount) : [];
+        _listed = ContactItems.Under(_visible, opened, _query);
 
         // [S-7042] [S-7077] The one stale rule: each account whose last sync could not improve on the people held.
         var problems = ready && _feed.Held is null ? KitFreshness.Lines(locale, _feed.Outcomes, DateTimeOffset.Now) : [];
@@ -368,7 +372,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
 
         _state.Hide();
         _list.Visibility = Visibility.Visible;
-        _list.Show([.. _visible.Select(ContactItems.Item)], _config, ContactItems.Parts);
+        _list.Show([.. _listed.Select(ContactItems.Item)], _config, ContactItems.Parts);
     }
 
     private void Empty()
