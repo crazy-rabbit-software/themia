@@ -251,7 +251,7 @@ def held(w, h, top, foot, left, right, holds):
 
 
 def judge(kind, card, layout, style=''):
-    w, h, top, foot, left, right = card
+    w, h, top, foot, left, right = with_rings(card, layout)
     # [S-18675] The message base in place of the face: judged by its own rules (inset from every edge, centred, its action
     # whole), never as the face's top and foot.
     if (layout or {}).get('messages'):
@@ -440,6 +440,10 @@ def texts_in_inset(path, layouts, kind):
                 continue
             if any(inside(t, o) for o in owners):
                 continue
+            # [S-18675] A message's words are the message's: its own rules judge them (a line in a card of one line's
+            # height stands centred down it, inside its sides), not the inset rule of a face's text.
+            if in_message(t, card):
+                continue
             if any(all(abs(t[k] - g[k]) <= EDGE for k in ('x', 'y', 'w', 'h')) for g in glyphs):
                 continue
             # An item's own box edge on a card edge is the item's: its padding stands there in the inset's place (a row centres
@@ -520,6 +524,25 @@ def inside(box, owner):
             and box['x'] + box['w'] <= owner['x'] + owner['w'] + EDGE and box['y'] + box['h'] <= owner['y'] + owner['h'] + EDGE)
 
 
+def in_message(text, card):
+    """[S-18675] Whether a text stands in one of the card's messages (scripts/messages.py judges those)."""
+    return any(inside(text, m) for m in card.get('messages', []) or [] if 'w' in m)
+
+
+def with_rings(card, layout):
+    """[S-14301] The card's measure with its rings counted as ink: a ring's track at its thinnest (a countdown's ring in
+    its least card) is fainter than the measure's threshold, so the pixels see the value's arc alone and call a centred
+    ring off centre. The dump's box of every ellipse drawn is ink where the pixels stop short of it."""
+    w, h, top, foot, left, right = card
+    if top is None:
+        return card
+    for e in (layout or {}).get('ink', []) or []:
+        if e.get('t') == 'Ellipse' and e['w'] > 0 and e['h'] > 0:
+            left, top = min(left, e['x']), min(top, e['y'])
+            right, foot = min(right, w - e['x'] - e['w']), min(foot, h - e['y'] - e['h'])
+    return w, h, top, foot, left, right
+
+
 def inset_findings(w, h, inks):
     """[S-14312] The texts' ink boxes (left, top, right, bottom in the card's DIPs) that stand inside the inset."""
     floor = INSET - TOLERANCE
@@ -579,6 +602,11 @@ def self_test():
         ('a reading aligned right at the end', card(600, 200, 12, 12, 300, 12, align='right'), [], False),
         ('a reading aligned right standing at the start', card(600, 200, 12, 12, 12, 300, align='right'), [], True),
         ('a centred reading', card(600, 200, 12, 12, 150, 152), [], False),
+        # [S-14301] A ring whose faint track the pixels miss: the dump's ellipse is ink, the ring centred.
+        ('a ring seen by its arc alone, its ellipse centred', card(104, 103.3, 12, 12, 24.7, 12,
+                                                              ink=[{'t': 'Ellipse', 'x': 12.3, 'y': 12, 'w': 79.3, 'h': 79.3}]), [], False),
+        ('a ring off centre, its ellipse too', card(104, 103.3, 12, 12, 24.7, 12,
+                                               ink=[{'t': 'Ellipse', 'x': 24.7, 'y': 12, 'w': 67.3, 'h': 79.3}]), [], True),
         ('a centred reading, its card aligned centre', card(600, 200, 12, 12, 150, 152, align='center'), [], False),
         # Down it is always centred, whatever the alignment.
         ('a width-held reading centred down', card(300, 164, 30, 31, 12, 12, align='left'), [], False),
@@ -697,6 +725,12 @@ def self_test():
         print('FAIL a chip spanning cells stands in their band')
     else:
         failed_bands = 0
+    # [S-18675] A message's line under a header: its words are the message's, the header's are the face's.
+    under = {'messages': [{'x': 0, 'y': 40, 'w': 220, 'h': 30, 'form': 'line'}]}
+    if not in_message({'x': 60, 'y': 45, 'w': 124, 'h': 20}, under) or in_message({'x': 12, 'y': 12, 'w': 39, 'h': 28}, under) \
+            or in_message({'x': 60, 'y': 45, 'w': 124, 'h': 20}, {'messages': []}):
+        failed_bands += 1
+        print('FAIL a text in a message is the message\'s alone')
     # [S-14314] An event's title across two hour rows of a day, the last row cut at the foot: in the rows' one column.
     hours = [{'x': 0, 'y': 40 + 30 * n, 'w': 300, 'h': 30} for n in range(4)] + [{'x': 0, 'y': 160, 'w': 300, 'h': 4, 'cut': True}]
     title = {'x': 62, 'y': 145, 'w': 90, 'h': 16}

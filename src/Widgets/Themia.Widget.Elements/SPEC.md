@@ -24,6 +24,8 @@ Owning files: everything in this folder.
   `ElementsTests.S16431_`.
 - **[S-10102]** **The Icon widget** (`icon`, its own module, [S-15010]) is a design element too: there is one icon widget, on the icon base ([S-15003]), never a second here.
 - **[S-10103]** **Divider** (`divider`): a hairline in the track role through its box's middle along its long side, edge
-  to edge: across a box wider than tall, down one taller than wide; nothing to set; at least one grid cell.
+  to edge: across a box wider than tall, down one taller than wide; nothing to set; at least one grid cell. Its view
+  owns the card's top edge (`IWidgetTopEdge`): the line stands in the card's middle, not half an inset under it, and a
+  card one cell tall draws it.
 
 Needs a manual pass: each at its min, natural and max on the live desktop (showcase views, [S-1810]).

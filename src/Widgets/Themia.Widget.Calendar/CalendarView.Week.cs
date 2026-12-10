@@ -111,6 +111,19 @@ internal sealed partial class CalendarView
             grid.Children.Add(header);
         }
 
+        // [S-14314] The band is its day columns' head: a bar in the last column ends on the column's own padding, as the
+        // events in the hours under it do, so the dump reads its words against that edge as a head's.
+        if (bandLines > 0)
+        {
+            var band = new Border { IsHitTestVisible = false };
+            HeadMark.Mark(band);
+            SetRow(band, 1);
+            SetRowSpan(band, bandLines);
+            SetColumn(band, first);
+            SetColumnSpan(band, 7);
+            grid.Children.Add(band);
+        }
+
         // [S-2703] The band: one bar per all-day or multi-day event and birthday, across its days.
         foreach (var bar in bars.Where(b => b.Lane < bandLines))
         {
