@@ -69,7 +69,8 @@ public static class AirLayout
     /// [S-6170] [S-18660] The gauge's segments on <paramref name="scale"/>: its six bands, each its sixth of the arc (the
     /// arc's share is the index's place on six equal bands, <see cref="AirQualityRules.ScalePosition"/>, so a band's segment
     /// is where its indexes stand; the open last band as wide as the one before), each in its band's colour
-    /// (<see cref="AirQualityRules.ArcRole"/>: the accent, Caution, Critical), the value arc in its band's.
+    /// (<see cref="AirQualityRules.ArcRole"/>: the accent, Caution, Critical), the value's arc over each in that band's
+    /// colour ([S-18663], WR-43).
     /// </summary>
     public static IReadOnlyList<GaugeSegment> Bands(AirQualityScale scale)
     {

@@ -360,7 +360,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   (`Themia.Sdk/Bases/<Base>` pure and tested, `Themia.Sdk.WinUI/Bases/<Base>` its view; the item base's machinery in
   `Items/`): the row item (60 tall), the thin row item (one line, 30 tall), the tile (110 x 100, `TileLayout`; all in
   `ItemBase`, `ItemBases`; no column item, narrow or normal: WR-40) and the gauge (a 240 degree arc, the value and one name line
-  centred in it, optional coloured segments whose colour the value arc takes: `GaugeFill`, `GaugeSegments`, `GaugeLayout`,
+  centred in it, optional coloured segments that always show, the value drawn over each in that segment's colour (WR-43): `GaugeFill`, `GaugeSegments`, `GaugeLayout`,
   `GaugeView`; a usage gauge's sections are the one pressure rule's, `MeterPressures`). A widget maps its data to the base's record and builds no layout; a
   list, columns, a grid or a table is several of one base, never a base. A look is a base or it does not exist: no
   shared view that is not a base (`MeterView` is gone; each meter widget has its own view over `MeterSource` and

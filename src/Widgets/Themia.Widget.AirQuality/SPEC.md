@@ -69,7 +69,8 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   the band; the index and its scale on 28 (the scale at the index's size, [S-17841]) and the kind's name ("Air quality")
   its one line under it (Caption), one block centred in the ring (the owner's exception to [S-12801], [S-17860]). No
   band's word in the gauge (owner, 2026-12-09, WR-36: "there should not be a second text line like the air quality uses
-  for the "Fair" word"): the arc's colour says the band; without an index "--", the empty track, the name, and why on
+  for the "Fair" word"): the arc's segments and the value's colour say the band (the value's arc drawn over each band in
+  that band's colour, [S-18663], WR-43); without an index "--", the empty track, the name, and why on
   hover. The ring and its band are centred unless the widget is
   aligned elsewhere ([S-6582]; the alignment is the gauge's alone, `AlignApplies`). Its track is the six bands as the
   gauge's segments ([S-18660], `AirLayout.Bands`; owner, 2026-12-09, WR-36: "those segments should for example show the

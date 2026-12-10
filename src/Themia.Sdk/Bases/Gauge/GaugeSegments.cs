@@ -15,9 +15,10 @@ public readonly record struct GaugeSpan(double From, double To, ColourRole? Role
 
 /// <summary>
 /// [S-18660] [S-18661] The gauge's segments, pure: the list a widget gives checked (in order, no overlap, inside 0..1), the
-/// track cut into them with a gap of whole device pixels between two, which segment a share is in and the colour the value
-/// arc takes there (owner, 2026-12-09, WR-37: "the color of the gauge should then change to show the color of the segment
-/// the value is currently in").
+/// track cut into them with a gap of whole device pixels between two, which segment a share is in, and the value's arc cut
+/// into the same segments, each stretch in its own segment's colour (owner, 2026-12-10, WR-43: "the gauge should always show
+/// the segments, when the value is over the segment value as well"; "the gauge should only show inside of the segment with
+/// the given color, not all of the segements in the max segment color").
 /// </summary>
 public static class GaugeSegments
 {
@@ -95,8 +96,8 @@ public static class GaugeSegments
     }
 
     /// <summary>
-    /// [S-18661] The value arc's role: the one the fill states where it states one (no reading: the disabled role), else the
-    /// colour of the segment <paramref name="share"/> is in, the accent on a neutral one and without segments.
+    /// [S-18661] The role at the value's tip: the one the fill states where it states one (no reading: the disabled role),
+    /// else the colour of the segment <paramref name="share"/> is in, the accent on a neutral one and without segments.
     /// </summary>
     public static ColourRole ArcRole(IReadOnlyList<GaugeSegment>? segments, double share, ColourRole? stated)
     {
@@ -143,6 +144,35 @@ public static class GaugeSegments
             {
                 spans.Add(new GaugeSpan(from, to, whole[i].Role, first, last));
             }
+        }
+
+        return spans;
+    }
+
+    /// <summary>
+    /// [S-18663] The value's arc as drawn (WR-43): the <see cref="Track"/>'s stretches up to <paramref name="share"/>, each in
+    /// its own segment's colour (the accent on a neutral one and without segments; <paramref name="stated"/> on all of them
+    /// where the fill states a role), cut by the same gaps, so the segments show under the value too. The last stretch ends
+    /// at the value, round there; a value that ends in a gap ends flat at the segment before it. No reading, or none: nothing.
+    /// </summary>
+    public static IReadOnlyList<GaugeSpan> Value(IReadOnlyList<GaugeSegment>? segments, double share, double gap, ColourRole? stated = null)
+    {
+        if (!double.IsFinite(share) || share <= 0)
+        {
+            return [];
+        }
+
+        var end = GaugeLayout.Angle(share);
+        var spans = new List<GaugeSpan>();
+        foreach (var span in Track(segments, gap))
+        {
+            if (span.From >= end)
+            {
+                break;
+            }
+
+            var tip = end <= span.To;
+            spans.Add(new GaugeSpan(span.From, tip ? end : span.To, stated ?? span.Role ?? ColourRole.Accent, span.RoundStart, tip || span.RoundEnd));
         }
 
         return spans;

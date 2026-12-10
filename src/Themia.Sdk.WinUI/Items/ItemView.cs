@@ -28,7 +28,7 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
 /// a glyph at 28), 8, its title (Body, primary, left-aligned, cut with its ellipsis) with its subtitle right under it
 /// (Caption, secondary), 12, its end (a reading: its number and its unit on one line, [S-17730]; a text; a button) at the item's end; 12 under that row the bar across
 /// it, the inset under the bar. <b>Column list</b> (the Compact density, [S-17331]): one line, a 16 lead, the title and its
-/// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, the bar under it.
+/// subtitle after it on that line in Body secondary (dropped where the title leaves it no room), the end in Body, no bar ([S-18642], WR-42).
 /// <b>Dense list</b> (the Dense density, [S-17470]): the List item tighter, 40 tall: a 24 lead, the title (Body) over its subtitle
 /// (Caption), the end in Caption, all centred down the row.
 /// <b>Row list</b> (a kind's own columns alone, no base's) and a kind's own grid cell (the forecast's day): a column of its parts, centred as one block: the title, the 32 lead, the end's slot, a bar under the
@@ -436,7 +436,8 @@ public sealed partial class ItemView : Grid
 
         ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null);
 
-        if (item.Bar is { } bar && !draw.Hidden.Contains(ItemPart.Bar))
+        // [S-18642] The thin row item draws no bar (WR-42): its value stands alone at its end.
+        if (item.Bar is { } bar && !draw.Hidden.Contains(ItemPart.Bar) && ItemLayout.DrawsBar(_style))
         {
             _bar.Visibility = Visibility.Visible;
             _bar.Opacity = 1;

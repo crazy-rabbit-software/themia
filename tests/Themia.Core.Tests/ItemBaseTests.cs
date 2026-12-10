@@ -98,10 +98,10 @@ public sealed class ItemBaseTests
         var meeting = ItemShape.Of([ItemPart.Title, ItemPart.End], [], action: true);
         Assert.Equal(12 + 28 + 12, ItemLayout.ListNatural(meeting));
 
-        // [S-17331] A compact row is the family's row of one line, a subtitle on its line, the bar's 8 under it.
+        // [S-17331] [S-18642] A compact row is the family's row of one line, a subtitle on its line, and no bar (WR-42).
         Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, ItemShape.Of([ItemPart.Title], []), ItemCells.Base, Grid).Height);
         Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, ItemShape.Of([ItemPart.Title, ItemPart.Subtitle], []), ItemCells.Base, Grid).Height);
-        Assert.Equal(40, ItemLayout.Size(ItemStyle.ColumnList, BarUnder, ItemCells.Base, Grid).Height);
+        Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, BarUnder, ItemCells.Base, Grid).Height);
     }
 
     [Fact]

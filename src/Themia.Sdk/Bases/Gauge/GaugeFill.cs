@@ -19,8 +19,9 @@ namespace Themia.Sdk.Bases.Gauge;
 /// empty: the plain track.
 /// </param>
 /// <param name="Role">
-/// [S-18661] The value arc's role where the widget states one (a thing not here: the disabled role; a kind's own pressure
-/// without segments); null: the colour of the segment the share is in, the accent on a neutral one or without segments.
+/// [S-18663] The value arc's role where the widget states one (a thing not here: the disabled role; a kind's own pressure
+/// without segments); null: each stretch of the value in its own segment's colour, the accent on a neutral one or without
+/// segments (<see cref="GaugeSegments.Value"/>).
 /// </param>
 /// <param name="ValueRole">The value's role (the primary, the disabled one without a reading, a band's tone).</param>
 /// <param name="GlyphRole">The glyph's role (the secondary, Caution or Critical under pressure).</param>
@@ -42,9 +43,6 @@ public sealed record GaugeFill(
 
     /// <summary>The arc's share as drawn: 0..1, none (NaN, null) the empty track.</summary>
     public double Sweep => Share is { } share && double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0;
-
-    /// <summary>[S-18661] The value arc's role as drawn (<see cref="GaugeSegments.ArcRole"/>).</summary>
-    public ColourRole ArcRole => GaugeSegments.ArcRole(Segments, Sweep, Role);
 }
 
 /// <summary>

@@ -128,7 +128,6 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
             " " + AirText.ScaleUnit(scale),
             Title: AirQualityStr.Online_Air_Label.Text(),
             Segments: AirLayout.Bands(scale),
-            Role: AirQualityRules.ArcRole(tone),
             ValueRole: AirQualityRules.ValueRole(tone)));
     }
 }
