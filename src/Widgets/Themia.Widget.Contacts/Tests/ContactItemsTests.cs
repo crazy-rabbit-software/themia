@@ -56,6 +56,21 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
+    public void S18784_opening_the_search_keeps_every_person_on_their_row()
+    {
+        // WR-12: the field stands in place of the first person; while nothing is typed the others stay where they were.
+        string[] people = ["Alex", "Ana", "Bea"];
+        Assert.Equal(["Ana", "Bea"], ContactItems.Under(people, opened: true, query: string.Empty));
+
+        // Typed in, everyone found shows, from the second row's place on.
+        Assert.Equal(people, ContactItems.Under(people, opened: true, query: "a"));
+
+        // The Search box setting's own band is over the rows: nobody is under it.
+        Assert.Equal(people, ContactItems.Under(people, opened: false, query: string.Empty));
+        Assert.Empty(ContactItems.Under(System.Array.Empty<string>(), opened: true, query: string.Empty));
+    }
+
+    [Fact]
     public void S16973_a_contact_is_one_item_tall_and_a_copy_keeps_its_person()
     {
         var face = new ContactModule().Descriptor.Sizing(new ContactConfig());
