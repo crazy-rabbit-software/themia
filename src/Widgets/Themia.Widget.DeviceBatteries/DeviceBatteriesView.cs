@@ -115,7 +115,7 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         }
         else
         {
-            // [S-16959] Why there is none, over the list's placeholders.
+            // [S-16959] Why there is none, inside the first of the list's placeholders.
             _list.ShowState(DeviceBatteriesItems.State(snapshot.Status, locale), _config, DeviceItems.Parts, shape, stock: true);
         }
     }

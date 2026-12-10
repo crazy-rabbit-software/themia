@@ -329,7 +329,19 @@ public sealed class KitBinding : IDisposable
             }
         }
 
-        // [S-12835] WR-10: the state is the compact line over the list's face, its rows kept empty under it.
+        // [S-16959] WR-41: the list keeps its face, its own items as placeholders, the first saying why with its way out. On
+        // the item base the list draws it in its arrangement (a grid's first tile, a table's first row); else the panel draws
+        // the list's rows.
+        if (Arranged is { } placeholders)
+        {
+            State.Hide();
+            Face.Visibility = Visibility.Visible;
+            placeholders.List.Size(_area);
+            placeholders.ShowState(State.Stated(Screen));
+            Status.Show(read.Notes, _source.Busy);
+            return;
+        }
+
         ClearFace();
         State.RowPitch = StateRowPitch();
         State.Show(Screen);
@@ -346,14 +358,13 @@ public sealed class KitBinding : IDisposable
     }
 
     /// <summary>
-    /// [S-17941] The height of the state's line and the placeholder rows under it: the list's own rows' (WR-6, WR-11), the
-    /// item base's row in its arrangement where the items are drawn on it (a message row of 40 with its avatar, a meeting's
-    /// 60), else the kit plan's.
+    /// [S-17941] The height of the placeholder rows: the list's own rows' (WR-6, WR-11), the item base's row in its arrangement
+    /// where the items are drawn on it (a message row of 40 with its avatar, a meeting's 60), else the kit plan's.
     /// </summary>
     private double StateRowPitch()
         => Arranged?.RowPitch(_area) is { } pitch && double.IsFinite(pitch) && pitch > 0 ? pitch : KitPlanner.Plan(_area, _spec, _config!.Choices).RowHeight;
 
-    /// <summary>The face with nothing in it, taken down under the state's line.</summary>
+    /// <summary>The face with nothing in it, taken down under the state panel's rows.</summary>
     private void ClearFace()
     {
         if (Arranged is { } arranged)

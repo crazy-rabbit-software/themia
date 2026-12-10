@@ -42,7 +42,8 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   refresh failed with tasks on screen is one line in the kit's words, stamped with when they are
   from ("Work: No network · updated 10:42", `TaskFreshness`); the card menu's Refresh line says the
   age. A state the user must know went wrong (an account gone or to sign in again, a failed fetch)
-  is the kit's state row with the warning and its way out (Accounts, Try again, Start a list).
+  is the kit's state inside the first row, its glyph in caution and its way out at its end (Accounts, Try again, Start a
+  list; root [S-16959]).
 - **[S-616]** A task's menu and keys are the kit's ([S-7011], [S-7020]; `TaskSpec`): the menu is
   Mark as done (Mark as not done, with the undo glyph), then Rename, then Delete, Rename and Delete in
   its icon row with F2 and Delete shown; a task opens for editing, so a double-click and Enter rename

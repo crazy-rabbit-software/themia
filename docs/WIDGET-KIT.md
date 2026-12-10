@@ -1060,11 +1060,16 @@ menu lines (`ContextActions`), never buttons on the widget; tools that act on wh
 
 ### 6.3 `KitStatePanel`
 
-The Status block's one row at the top of the content (16.2, [S-6714]): the widget's glyph (the
-warning for a problem: `Show(..., problem: true)`, or a `KitScreen` of a problem kind), one sentence
-(several sources' failures in one, `KitScreen.Details` in its tooltip) and one standard button:
-Accounts when `OffersAccounts`, else the grant page, else the widget's own action. The Set up state
-is not here: the card owns it, with the config's `ISetupRule.SetupSentence` ([S-1862]).
+The list's own rows kept as placeholders from the top of the content (`EmptyRows`, at the list's pitch, as many as
+the card reaches), the state inside the first (2026-12-10, WR-41: "Inside first item"; [S-16959], `ItemStateRows`; no
+Status block row of its own in a list): the widget's glyph in its lead (in the caution role for a problem:
+`Show(..., problem: true)`, or a `KitScreen` of a problem kind), "--" its name, one sentence its detail line (several
+sources' failures in one, `KitScreen.Details` in its tooltip) and at its end one button, where an item's action stands:
+Accounts when `OffersAccounts`, else the grant page, else the widget's own action; else "--". A kit list on the item base
+(`KitBinding.Arranged`) draws the same state in its own first item (`ItemKit.ShowState`, `Stated(KitScreen)`). A face that
+is no list (the calendar's month) says the state worked out here in a Status block row of its own
+(`StatusBlock.Show(ItemListState)`). The Set up state is not here: the card owns it, with the config's
+`ISetupRule.SetupSentence` ([S-1862]), the panel's plain rows under it (`ShowFace`).
 
 ### 6.4 `KitBinding` and the view
 
@@ -2914,7 +2919,7 @@ it, or a Readout and rows under it. A block is looked at in its widgets' renders
 ### 16.2a The kit on the blocks (G2, 2026-10-29)
 
 A list widget gets the family for free through the kit: `KitStatus` is its state over the content,
-`KitStatePanel` the Status row, `KitList` the Row block for every look, `AddFooterRow` a Row block
+`KitStatePanel` the list's placeholder rows with the state inside the first ([S-16959]), `KitList` the Row block for every look, `AddFooterRow` a Row block
 of 28. What a list widget still decides is its data (the `KitItem`s: title, subtitle, preview, time,
 lead, tone, emphasis) and its Set up sentence. A widget with a list of its own (notifications, recent
 files, the clipboard, contacts, the week planner) builds `RowBlock`s the same way: the rows and lines

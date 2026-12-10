@@ -141,7 +141,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         }
         else
         {
-            // [S-16959] Which empty list it is, over the list's placeholders.
+            // [S-16959] Which empty list it is, inside the first of the list's placeholders.
             _list.ShowState(BluetoothItems.State(snapshot.Status, locale), _config, DeviceItems.Parts, shape, stock: true);
         }
     }

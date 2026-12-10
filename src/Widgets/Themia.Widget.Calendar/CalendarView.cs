@@ -52,7 +52,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
     private static readonly string ChevronRight = Glyphs.ChevronRight;
 
     private readonly Grid _content = new();
-    private readonly KitStatePanel _state;
+    // [S-12832] The month is no list: its state is a Status block row in the period line's place ([S-6734]), its way out
+    // worked out by the kit's panel; a list's placeholder rows with the state inside the first ([S-16959]) are not the month's.
+    private readonly KitStatePanel _ways;
+    private readonly StatusBlock _state = StatusBlock.Line();
     /// <summary>[S-12481] The agenda's state over its rows' top end; the other styles' is on their line.</summary>
     private readonly KitStatus _status;
 
@@ -100,7 +103,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
         _widgetHost = host;
         _feed = new OfficeFeed<CalendarSlice>(LoadAsync, SyncSubject.Calendar, static locale => Strings.Get(locale, Str.WidgetsA_Calendar_ReadFailed));
         _feed.Changed += OnFeed;
-        _state = new(Glyphs.Calendar, host) { Visibility = Visibility.Collapsed };
+        _ways = new(Glyphs.Calendar, host);
+        _state.Visibility = Visibility.Collapsed;
         _status = new KitStatus(host);
 
         // [S-569] [S-12481] The period's line: its title, then the problem glyph, the ring, back and forward.
@@ -310,7 +314,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
         LeaveLinks();
 
         _status.Detach();
-        _state.Detach();
         ClearDrawing();
         _agenda.Detach();
     }
@@ -569,11 +572,11 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
         switch (screen.Kind)
         {
             case Themia.Sdk.Kit.KitScreenKind.NoAccounts:
-                _state.Show(_config.SetupSentence ?? OfficeProblems.Message(FetchStatus.NotConfigured, SyncSubject.Calendar, Strings.Current), offerAccounts: true);
+                _state.Show(_ways.Stated(_config.SetupSentence ?? OfficeProblems.Message(FetchStatus.NotConfigured, SyncSubject.Calendar, Strings.Current), offerAccounts: true));
                 break;
 
             case Themia.Sdk.Kit.KitScreenKind.AccountsGone or Themia.Sdk.Kit.KitScreenKind.Problem:
-                _state.Show(screen);
+                _state.Show(_ways.Stated(screen));
                 break;
 
             default:

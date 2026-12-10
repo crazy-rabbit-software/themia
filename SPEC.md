@@ -1599,7 +1599,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   wallpaper too (`WallpaperLabel`, Themia.Sdk.WinUI.Kit). Two texts, not a composition shadow, so the
   renders show what the desktop shows. Only a widget that draws on no card uses them.
 - **[S-6734]** An **online widget with no answer** to draw (weather now, the forecast, rain, air quality,
-  stocks, the rates) says why in the Status block's one row at the top of its content ([S-6714]), never
+  stocks, the rates) says why inside its list's first item where its face is a list (the forecast's days, [S-16959],
+  2026-12-10, WR-41), else in the Status block's one row at the top of its content ([S-6714]), never
   a centred panel: still waiting, offline or an answer with nothing in it is a plain state (the widget's
   glyph, tertiary, no action); every other failure is a problem (the caution warning), with Retry as a
   standard button where asking again can help, never after a 429 nor for a refusal only an edit mends
@@ -1920,7 +1921,7 @@ The shared parts a list widget is built from, and the rules they keep (design an
   ("World News: HTTP 404 Not Found"); a source not answered yet: loading; every source answering
   with nothing: the spec's empty sentence (a filter on: its no-match one); else every failed
   source's line in the sources' order, as one sentence: the one source's line, or with several
-  "World News and 2 more could not be loaded", every line in its details (the state row's tooltip).
+  "World News and 2 more could not be loaded", every line in its details (the first row's tooltip, [S-16959]).
   A source's line uses its own words when it has them, else the shared sentence ([S-62]).
 - **[S-7041]** The accounts a kit widget reads: every account offering its need when it names none,
   else the named ones still signed in.
@@ -1949,12 +1950,12 @@ The shared parts a list widget is built from, and the rules they keep (design an
   Which have something to say is `HeaderRules.Wants`; where they show is the header's fold (the
   label first, then the buttons from the last, then the count). The age is never drawn in a header.
   With nothing to show the extras are collapsed: they take no room and no gap.
-- **[S-7039]** `KitStatePanel` is the Status block's one row at the top of the content ([S-6714],
-  where the first row would be): the widget's glyph (the caution warning for a problem), one
-  sentence (its lines in the tooltip) and its one way out, a standard button: "Accounts" at every width
-  ([S-17940]) where only the user can mend it there, else the page that widens
-  what the account may read ([S-9919]), else the widget's own (its words and what it does: Tasks'
-  "Try again", "Start a list"). Narrow, the sentence is cut with its ellipsis, never dropped ([S-17940]).
+- **[S-7039]** `KitStatePanel` is the list's rows kept as placeholders from the top of the content, the state inside the
+  first ([S-16959], 2026-12-10, WR-41: "Inside first item"; no Status block row of its own): the widget's glyph (in the
+  caution role for a problem), "--", one sentence its detail line (its lines in the tooltip) and at its end its one way
+  out, the item's action button: "Accounts" at every width ([S-17940]) where only the user can mend it there, else the
+  page that widens what the account may read ([S-9919]), else the widget's own (its words and what it does: Tasks'
+  "Try again", "Start a list"); else "--". Narrow, the sentence is cut with its ellipsis, never dropped ([S-17940]).
 - **[S-7062]** One launcher: a kit item's address opens through the host's one launcher
   (`IWidgetHost.Launcher`, which classifies it again on the literal string it hands the shell), never
   a process of the widget's own; a preview opens nothing. Nothing in the source starts a process but
@@ -2000,7 +2001,7 @@ The shared parts a list widget is built from, and the rules they keep (design an
 - **[S-7075]** A list whose rows do one light thing runs it on a single click too (`KitSpec.ClickRuns`: a clipboard
   entry copied back, [S-1444]; a meeting opened in its calendar, [S-1268]); every other list focuses on the click.
   The primary action of an item with neither an Open nor a Rename is its first copy.
-- **[S-7076]** A state only the widget's own source knows is said in the kit's one state row (`KitRead.Stated`,
+- **[S-7076]** A state only the widget's own source knows is said in the kit's one state, inside the list's first row ([S-16959]) (`KitRead.Stated`,
   `KitStated`): an address its rules refuse, access Windows has not given, a radio that is off, a history whose
   listener never started; a problem (the warning) or a plain state (the widget's glyph), with its one way out where it
   has one (`KitFix`: "Allow", "Open settings", "Try again").
@@ -5801,8 +5802,8 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   40 is 40). Was, until [S-14810]: along the axis it repeats the card showed as many items as held their optimal and
   they shared the room evenly to its foot, an add row and column titles stretching with them, a list's empty rows at the
   foot. A check list whose last line in the room would be a heading (the done
-  group's, more under it) ends over it ([S-639], [S-14810]); a state's row is the first of the rows its panel holds, at
-  their size ([S-12835]). A kind's natural is its stated
+  group's, more under it) ends over it ([S-639], [S-14810]); a state stands inside the first of the rows its panel holds, at
+  their size ([S-12835], [S-16959]). A kind's natural is its stated
   count at the optimal (a list's Rows times its row), its least one item. A view tells the item check each family row's
   optimal (`ItemDump`'s `o`). Tests `FixedItemTests.S14500_`, `WidgetSizingTests.S14500_`
   (Core: every size in range is its own; module host: `S14500_every_kind_resizes_by_one_grid_cell_on_both_axes`),
@@ -5863,7 +5864,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   place (Tasks, Habits) stands its rows from the card's top edge and its add row right under the last of them, each at
   its optimal (`ItemSize.RowsAbove`: the rows' room the card less the add row's, `RowReach.Foot` the add row's own): a
   list longer than its card has its last row in sight cut by the add row, which then stands on the card's foot; a
-  shorter one has the room under its add row empty. A state's line standing in the add row's place is that row's size.
+  shorter one has the room under its add row empty. A state's first row standing in the add row's place is that row's size.
   Tests `ItemSizeTests.S14811_`, `FixedItemTests.S14811_`, `FixedItemKindsTests.S14811_`.
 - **[S-15786]** **An empty list with an add row keeps its rows** (WR-10): the state over a list that adds in place takes
   the whole rows of the rows' room (the card's less the add row's, `RowReach.Room`), its line and the face's empty rows
@@ -10067,7 +10068,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   `FamilyBlockRulesTests.S12834_`, `KitRowsTests.S11541_`, the folder's `S11203_`; renders
   `--render widget folder|tasks|habitTracker|weekPlanner|contacts|screenTime|email --state sample|done|search|stale
   --sizes range` judged by `scripts/item-check.py`.
-- **[S-12835]** **No data, no account, not set up: the face is kept under one compact line** (owner, 2026-11-19,
+- **[S-12835]** **No data, no account, not set up: the face is kept and says why** (owner, 2026-11-19,
   docs/WIDGET-RULES.md WR-10: "even if there is no rain in the next two hours or even if there is no cpu data available
   it should show the default values in the graph and not just not show the graph. for both cases. also for other
   widgets."; "No data, no account, not set up, offline: the widget keeps its face (its graph, its rows, its month, its
@@ -10075,10 +10076,11 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   for setup runs ([S-1881], `WidgetLiveness.Runs`): the card lays its compact Set up line on its top edge
   ([S-1862]) and the view under it (`WidgetCard.ApplyEdges`), drawing its face with what it has; the calendar's model
   (`SetsUpInPlace`, [S-12832]) is the rule for every kind, the card drawing the line for the views that do not draw
-  their own. A list with nothing to list keeps its rows: under the state's line (`KitStatePanel`: loading, empty, a
-  problem, an account gone) its stated rows stand at the list's pitch, each the family's row with "--" for its name and
-  its value, drawn unavailable (`EmptyRows`, as a facts list's missing fact, [S-12813]), at their size, as many as the
-  room reaches, the last cut ([S-14810]), the first right under the line; a kit list not set up or without an account shows them alone under the card's
+  their own. A list with nothing to list keeps its rows (`KitStatePanel`: loading, empty, a problem, an account gone):
+  they stand at the list's pitch from the card's top edge, each the list's own row as a placeholder, the kind's glyph and
+  "--" for its name and its value (`EmptyRows` over the item base's `ItemStateRows`, [S-16959]), at their size, as many as
+  the room reaches, the last cut ([S-14810]), the first saying why inside it (2026-12-10, WR-41: "Inside first item"; no
+  line of its own over them); a kit list not set up or without an account shows them alone, plain, under the card's
   line (`KitStatePanel.ShowFace`, `KitBinding`), as the contacts and the week planner do without an account. Tests
   `WidgetLivenessTests.S12835_`, `PlaceClearTests.S2848_`; renders `--render widget rss|email|deviceBatteries --state
   empty|failed|loading --sizes range`.
@@ -10086,25 +10088,29 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   so rss, notifications, recentFiles, contacts and clipboard said nothing at their least; `KitStateFit` is gone.)*
 - **[S-15796]** *(Retired 2026-12-09 by [S-17940]: the Accounts button no longer re-words with the width.)*
 - **[S-17940]** **A kit list's state is one face at every size, always saying why** (WR-10: "says why in a compact
-  line"; WR-18: no part "appears, goes or moves to another place when the card is resized"; [S-14260]). The state's line
-  (`KitStatePanel`'s `StatusBlock`) is the list's first row at every height of the range, its placeholder rows under it; a
-  card of one row's height shows that one row, the line saying why (the one row is the line, a row of the list's face).
-  Its sentence is never dropped: beside its action it is cut with its ellipsis (`StatusBlock`, `StatusRules` keep no
-  width rule); the Accounts button says "Accounts" at every width. Only how many placeholder rows show follows the size.
+  line"; WR-18: no part "appears, goes or moves to another place when the card is resized"; 2026-12-10, WR-41: "Inside
+  first item"; [S-14260]). The state stands inside the list's first row at every height of the range, the placeholder
+  rows after it ([S-16959]: `KitStatePanel`'s rows, or on the item base the list's own first item, `KitBinding.Arranged`,
+  `ItemKit.ShowState`); a card of one row's height shows that one row whole, saying why. Its sentence is never dropped:
+  beside its action it is the row's detail line cut with its ellipsis; the Accounts button says "Accounts" at every width.
+  Only how many placeholder rows show follows the size. Before 2026-12-10 the state was a Status block row of its own
+  (`StatusBlock`) over the placeholders.
   Renders `--render widget rss|notifications|recentFiles --state empty --sizes range`, `contacts --state noAccount`,
   `clipboard --state confirm`, `tasks --state failed|nolocal|empty`, judged by `scripts/item-check.py`.
 - **[S-17941]** **The state's rows are the list's own rows** (WR-6: "all items of a widget are the same size"; WR-11:
-  "Rows look like rows everywhere"). The state's line and its placeholder rows take the height of the list's rows in its
-  density and arrangement: a kit list's plan row, or where the items are drawn on the item base (`KitBinding.Arranged`)
-  that base's row in the config's arrangement (`ItemKit.RowPitch`: email's message row of 40 with its avatar, meetings'
-  60); an arrangement that is not rows (a grid) keeps the plan's. Before, email's and meetings' states drew
-  30-DIP rows under 40- and 60-DIP items.
-- **[S-14260]** **The state's line is a row of the list** (owner, 2026-11-19, docs/WIDGET-RULES.md WR-3: "the items dont
-  reach from edge to edge"; WR-10 above). The compact line a list's state stands in (`KitStatePanel`'s, Bluetooth's off,
-  removable drives' none: `StatusBlock.Line`) is in the list's first row's place, its box from the card's left edge to
-  its right on the card's top edge, the side inset inside it, at the list's pitch, and it is one of the list's items
-  (`ItemMark`), as its empty rows under it are. In a list's least card (one row) it is that one row, laid and judged as
-  the row it stands for; its sentence never stretches. Renders `--render widget email|rss|notifications|recentFiles|
+  "Rows look like rows everywhere"). The state's placeholder rows, the first saying why ([S-16959]), are the list's own
+  rows in its density and arrangement: a kit list's plan row in the density of that height (`EmptyRows`: 30 Compact, 40
+  Dense, 60 Regular), or where the items are drawn on the item base (`KitBinding.Arranged`) the list's own items in the
+  config's arrangement (`ItemKit.ShowState`: email's message row of 40, meetings' 60, a grid's tiles, a table's rows);
+  not set up, the panel's plain rows at that base's row (`ItemKit.RowPitch`), an arrangement that is not rows keeping
+  the plan's. Before, email's and meetings' states drew 30-DIP rows under 40- and 60-DIP items.
+- **[S-14260]** **A list's state stands inside a row of the list** (owner, 2026-11-19, docs/WIDGET-RULES.md WR-3: "the
+  items dont reach from edge to edge"; WR-10 above; 2026-12-10, WR-41: "Inside first item"). A list's state
+  (`KitStatePanel`'s, Bluetooth's off, removable drives' none) is said inside the list's first row (`ItemStateRows.Carry`,
+  [S-16959]), never in a row of its own: that row is one of the list's items, its box from the card's left edge to its
+  right on the card's top edge, the side inset inside it, at the list's pitch (`ItemMark`), as the placeholders after it
+  are. In a list's least card (one row) it is that one row, laid and judged as the list's rows are; its sentence never
+  stretches. Before 2026-12-10 the state's compact line (`StatusBlock.Line`) stood in the first row's place. Renders `--render widget email|rss|notifications|recentFiles|
   drives|deviceBatteries --state empty --sizes range`, `clipboard --state confirm`, `bluetooth --state off`,
   judged by `scripts/item-check.py` and `scripts/gap-check.py`.
 - **[S-12816]** **The pointer never changes a widget's layout** (owner, 2026-11-19: "some widgets like the now playing
@@ -15280,7 +15286,7 @@ tests `DeskInfoWidgetsTests` (Core).
   where that stands under them; the first line that does not fit ends the ladder. A larger tile shows
   more of the meeting's own lines, never a larger title (concise first, [S-666]). The when line is the
   countdown at the end column's top ([S-5710]), never the accent. Nothing coming up, loading
-  and a problem are the state row at the content top ([S-7039]). A click elsewhere on the event
+  and a problem are the kit's state, inside the first row at the content top ([S-7039], [S-16959]). A click elsewhere on the event
   opens it in its calendar ([S-1268]).
 
 ## Recent files (RECENT-FILES)
@@ -15677,18 +15683,29 @@ view (current bluetooth))". The device items below became the item base; their r
   same alone as in its list ([S-16637]).
 
 - **[S-16958]** **A kit widget on the item base** (`ItemKit`, `KitBinding.Arranged`): a kit list (the Meetings, Notifications,
-  Email) keeps its source, its screens, its state row, its status and its actions ([S-7061]); its items are mapped onto the
+  Email) keeps its source, its screens, its state (drawn inside the list's own first item, `ItemKit.ShowState`, [S-16959]), its status and its actions ([S-7061]); its items are mapped onto the
   base's and drawn by one `ItemList` in the config's arrangement in place of the kit's rows: a click or Enter runs an item's
   primary action, a right click or the Menu key the kit's menu of it, Delete its delete action, the end's button the
   widget's (Join).
-- **[S-16959]** **Nothing to list keeps the face** (WR-10: "it never swaps its face for a status line alone"; `ItemList.ShowState`,
-  `ItemStateRows`): a list with nothing to show (the radio off, a failed read, reading, nothing plugged in) only says which
-  state it is in (`ItemListState`: the Status block's kind, the kind's glyph, the sentence). The base draws the state's line as
-  its first item ([S-14260], `StatusBlock.Line`, the item's one height: 60 on the default grid), and under it the list's own
-  items as placeholders, the kind's glyph and "--" where the name and the value would stand, no bar (a part it has none of is
-  not drawn), as many as the card reaches in its arrangement, the last cut by its edge, laid again on a resize. A card that
-  reaches one item shows that placeholder with the sentence as its line. Nothing in it lights, opens, scrolls or takes the
-  keys. Tests `ItemBaseTests.S16959_`. In a row arrangement the line's glyph stands centred in the items' lead column and its sentence starts where their titles do (`StatusBlock.Lead`, WR-1).
+- **[S-16959]** **Nothing to list keeps the face, its reason inside its first item** (2026-12-10, docs/WIDGET-RULES.md WR-41:
+  shown a list with nothing to show whose reason stood inside the one item at the least and as a row of its own over the "--"
+  items at larger sizes, asked where it should stand: "Inside first item"; WR-10: "it never swaps its face for a status line
+  alone"; WR-18; WR-30: a status row in a list was a shared view that is no base; `ItemList.ShowState`, `ItemStateRows`): a
+  list with nothing to show (the radio off, a failed read, reading, nothing plugged in, no mail) only says which state it is
+  in (`ItemListState`: the Status block's kind, the kind's glyph, the sentence, its one way out `ItemStateAction`, the lines
+  behind the sentence). The list draws its own items as placeholders, the kind's glyph and "--" where the name and the value
+  would stand, no bar (a part it has none of is not drawn), as many as the card reaches in its arrangement, the last cut by
+  its edge, laid again on a resize; the first of them carries the state at every reach (`ItemStateRows.Carry`): the kind's
+  glyph in the caution role for a problem, "--" its name, the sentence its detail line (drawn whatever parts the user left
+  out, `ItemStateRows.Hidden`; cut with its ellipsis, the sentence and its lines its tooltip) and at its end the state's way
+  out as the item's action button (where the meetings' Join stands: Accounts, the grant page, Retry, Allow, Open settings,
+  Start a list), else "--". In a thin row (the Column list) the sentence stands after the "--" on its line, cut first; in a
+  grid the first tile carries it where a tile's subtitle stands; in a table the first row, the sentence in the detail's
+  column. No row of its own for the reason anywhere in a list, at any size. Nothing in it lights, opens, scrolls or takes
+  the keys; the first item's button runs the way out. The kit's state panel (`KitStatePanel`, `EmptyRows`), the kit lists
+  on the item base (`ItemKit.ShowState`) and the forecast's days ([S-16440]) draw by the same rule. Before 2026-12-10 a
+  Status block line (`StatusBlock.Line`) stood as the first item from two items' reach up, the reason inside the one item
+  only at the least. Tests `ItemBaseTests.S16959_`.
 - **[S-16939]** **Every item lights under the pointer** (WR-13): the list's item lights edge to edge with the item layer's row
   fill under the pointer, pressed where a click on it opens something, also where a view link's part stands on the same item
   (a device without an address is no linked thing, yet still an item under the pointer); the renders' `--hover` and

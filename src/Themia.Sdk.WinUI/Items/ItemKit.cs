@@ -10,8 +10,8 @@ namespace Themia.Sdk.WinUI.Items;
 
 /// <summary>
 /// [S-16958] A kit widget drawn on the item base (owner, 2026-11-23: "notifications and upcoming meetings should get the same
-/// base widget as the bluetooth and drive devices"): the kit's binding keeps its source, its screens, its state row, its
-/// status and its actions ([S-7061]); its items are mapped onto the base's (<see cref="Map"/>) and drawn by one
+/// base widget as the bluetooth and drive devices"): the kit's binding keeps its source, its screens, its state, its
+/// status and its actions ([S-7061]), a state drawn inside the list's first item ([S-16959]); its items are mapped onto the base's (<see cref="Map"/>) and drawn by one
 /// <see cref="ItemList"/> in the config's arrangement in place of the kit's rows. A click or Enter runs an item's primary
 /// action, a right click or the Menu key shows the kit's menu of it, Delete its delete action; the end's button is the
 /// widget's (<see cref="Acted"/>: Join).
@@ -109,11 +109,22 @@ public sealed class ItemKit
         List.Show(mapped, _config(), Offered, action: Action);
     }
 
-    /// <summary>Nothing drawn (the state row says why).</summary>
+    /// <summary>Nothing drawn (the card's own Set up line says why, the state panel's plain rows under it).</summary>
     internal void Clear()
     {
         _byId.Clear();
         List.Show([], _config(), Offered, action: Action);
+    }
+
+    /// <summary>
+    /// [S-16959] Nothing to list: the list's own items as placeholders in the config's arrangement, the first carrying
+    /// <paramref name="state"/> (WR-41: inside the first item at every size, in a grid its first tile, in a table its first row).
+    /// </summary>
+    internal void ShowState(ItemListState state)
+    {
+        _byId.Clear();
+        var config = _config();
+        List.ShowState(state, config, Offered, ItemShape.Of(Offered, config.HiddenParts, action: Action));
     }
 
     /// <summary>

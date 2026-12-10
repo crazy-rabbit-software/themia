@@ -208,8 +208,8 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
   DIP wider over "Northwind". The `renaming` render opens the box in every card without the keys (one box holds the
   focus at a time; the focus moving on closed the others' boxes).
 - **[S-15779]** **A folder with nothing to show keeps its rows** (WR-10): the state (empty, no matches, missing,
-  unreadable, loading) is the kit's state row where the first item would be (`KitStatePanel`: the folder's glyph, or
-  the warning for a problem), the list's rows kept empty under it at their one size; renders `empty` (an empty folder)
+  unreadable, loading) is said inside the list's first row (`KitStatePanel`, root [S-16959]: the folder's glyph, in
+  the caution role for a problem), the list's rows kept "--" after it at their one size; renders `empty` (an empty folder)
   and `missing` (a folder that is not there).
 - **[S-15790]** **A folder's least is one row** (WR-14: "a list's least is one item"): the least height is what stands over
   the items in whole cells (the inset and the tool line, 40; a path, a search box, column titles) and one row of them, or

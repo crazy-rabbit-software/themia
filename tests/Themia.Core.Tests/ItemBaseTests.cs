@@ -513,7 +513,7 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S16959_a_list_in_a_state_reaches_the_cards_foot_with_placeholders_under_its_line_the_last_cut()
+    public void S16959_a_list_in_a_state_reaches_the_cards_foot_with_placeholders_the_last_cut()
     {
         var shape = ItemShape.Device;
         var pitch = ItemLayout.Size(ItemStyle.List, shape, ItemCells.Base, Grid).Height;
@@ -523,32 +523,73 @@ public sealed class ItemBaseTests
         Assert.Equal(1, Reach(pitch));
         Assert.Equal(3, Reach(3 * pitch));
         Assert.Equal(4, Reach((3 * pitch) + 1));
+    }
 
-        var state = new ItemListState(StatusKind.Empty, "", "Bluetooth is turned off");
-        var rows = ItemStateRows.Rows(state, 4);
-        Assert.True(ItemStateRows.Lined(4));
-        Assert.Equal(4, rows.Count);
+    /// <summary>[S-16959] WR-41: the reason stands inside the first item at every reach, never a row of its own.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(7)]
+    public void S16959_the_first_item_carries_the_reason_at_every_reach_the_rest_plain_placeholders(int reach)
+    {
+        var state = new ItemListState(StatusKind.Empty, "B", "Bluetooth is turned off");
+        var rows = ItemStateRows.Rows(state, reach);
+        Assert.Equal(reach, rows.Count);
 
-        // The first is the line's place; under it the list's own items: the kind's glyph, "--" for the name and the value, no bar.
-        Assert.Equal("Bluetooth is turned off", rows[0].Subtitle);
+        // The first: the kind's glyph, "--" its name, the sentence its detail line, "--" at its end (no way out), no bar.
+        var first = rows[0];
+        Assert.Equal(("--", "Bluetooth is turned off", "B", ColourRole.TextSecondary), (first.Title, first.Subtitle, first.Lead!.Glyph, first.Lead.Role));
+        Assert.Equal((ItemEndKind.Text, "--"), (first.End!.Kind, first.End.Value));
+        Assert.Equal("Bluetooth is turned off", first.Tooltip);
+        Assert.Null(first.Bar);
+
+        // After it the list's own items: the kind's glyph, "--" for the name and the value, nothing else.
         Assert.All(rows.Skip(1), r =>
         {
-            Assert.Equal(("--", "--", ""), (r.Title, r.End!.Value, r.Lead!.Glyph));
+            Assert.Equal(ItemStateRows.Placeholder("B"), r);
+            Assert.Equal(("--", "--", string.Empty), (r.Title, r.End!.Value, r.Subtitle));
             Assert.Null(r.Bar);
-            Assert.Equal(string.Empty, r.Subtitle);
-            Assert.Equal(string.Empty, r.Id);
         });
     }
 
     [Fact]
-    public void S16959_a_card_of_one_item_keeps_the_placeholder_and_says_why_on_its_line()
+    public void S16959_a_problem_leads_in_caution_and_its_way_out_is_the_button_at_the_first_items_end()
     {
-        var problem = new ItemListState(StatusKind.Problem, "", "Couldn't read the batteries");
-        Assert.False(ItemStateRows.Lined(1));
+        var retried = 0;
+        var problem = new ItemListState(StatusKind.Problem, "D", "Couldn't read the batteries", new ItemStateAction("Try again", () => retried++), ["Bluetooth: timed out", "USB: refused"]);
 
         var only = Assert.Single(ItemStateRows.Rows(problem, 1));
-        Assert.Equal(("--", "Couldn't read the batteries", ColourRole.Caution), (only.Title, only.Subtitle, only.Lead!.Role));
-        Assert.Null(only.Bar);
+        Assert.Equal(("--", "Couldn't read the batteries", "D", ColourRole.Caution), (only.Title, only.Subtitle, only.Lead!.Glyph, only.Lead.Role));
+        Assert.Equal((ItemEndKind.Action, "Try again"), (only.End!.Kind, only.End.Value));
+        Assert.Equal("Couldn't read the batteries\nBluetooth: timed out\nUSB: refused", only.Tooltip);
+        problem.Action!.Run();
+        Assert.Equal(1, retried);
+
+        // Only the first carries it: the rest are plain placeholders, no button.
+        Assert.All(ItemStateRows.Rows(problem, 3).Skip(1), r => Assert.Equal(ItemEndKind.Text, r.End!.Kind));
+    }
+
+    [Fact]
+    public void S16959_a_day_carries_the_state_keeping_its_name_and_a_plain_face_is_placeholders_alone()
+    {
+        // A list of its own items (the forecast's first day) carries the state: its name stays, its detail and end are the state's.
+        var day = new Item("2026-12-10", "Today", new ItemLead("S"), "Sunny", ItemEnd.Text("4 9"), ItemBar.Track, Note: "2 mm", Strong: true);
+        var carried = ItemStateRows.Carry(day, new ItemListState(StatusKind.Problem, "W", "Can't reach the service", new ItemStateAction("Retry", () => { })));
+        Assert.Equal(("Today", "Can't reach the service", string.Empty, "W", ColourRole.Caution), (carried.Title, carried.Subtitle, carried.Note, carried.Lead!.Glyph, carried.Lead.Role));
+        Assert.Equal((ItemEndKind.Action, "Retry"), (carried.End!.Kind, carried.End.Value));
+        Assert.Null(carried.Bar);
+
+        // Without a way out the item keeps its own end and its bar.
+        var loading = ItemStateRows.Carry(day, new ItemListState(StatusKind.Empty, "W", "Loading"));
+        Assert.Equal(("4 9", ItemBar.Track), (loading.End!.Value, loading.Bar));
+
+        // A list in a state never leaves out the line the reason stands in; the user's other choices stay.
+        Assert.Equal([ItemPart.Bar], ItemStateRows.Hidden([ItemPart.Subtitle, ItemPart.Bar]));
+
+        // Nothing to say (the card's Set up line says it): the placeholders alone.
+        var plain = ItemStateRows.Plain("B", 3);
+        Assert.Equal(3, plain.Count);
+        Assert.All(plain, r => Assert.Equal(ItemStateRows.Placeholder("B"), r));
     }
 
     private sealed class Parts : IItemParts

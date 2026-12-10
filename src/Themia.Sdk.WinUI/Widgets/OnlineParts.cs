@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Themia.App.Services.Web;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 
@@ -12,7 +13,8 @@ namespace Themia.App.Widgets;
 /// reads it. While the answer on screen is one the last attempt could not improve on, the status's
 /// problem glyph (<c>KitStatus</c>, [S-12481]) says so ("No network · updated 10:42"); the card menu's
 /// Refresh line says how old it is. The age itself is never drawn on the widget. With no answer at all, the
-/// state is the Status block's row at the top of the content ([S-6734]).
+/// state stands inside a list's first item (<see cref="State"/>, [S-16959]), else, over a face that is no list (a graph),
+/// in the Status block's row at the top of the content ([S-6734]).
 /// </summary>
 public static class OnlineParts
 {
@@ -63,22 +65,35 @@ public static class OnlineParts
         => FetchState.Look(status).Kind == StatusKind.Setup ? string.Empty : FetchState.Message(status);
 
     /// <summary>
-    /// [S-6734] Say why there is no answer in <paramref name="row"/>: the sentence for <paramref name="status"/>
-    /// (<see cref="FetchState.Message(FetchStatus)"/>), led by the widget's <paramref name="glyph"/> (the
-    /// warning for a problem), with Retry running <paramref name="retry"/> where <see cref="FetchState.Look"/>
-    /// offers it. Not set up shows nothing here: the card's Set up row says it ([S-1862]).
+    /// [S-6734] [S-16959] Why there is no answer, as a list's state: the sentence for <paramref name="status"/>
+    /// (<see cref="FetchState.Message(FetchStatus)"/>), the widget's <paramref name="glyph"/>, a problem where it is one, with
+    /// Retry running <paramref name="retry"/> where <see cref="FetchState.Look"/> offers it; null while not set up (the card's Set
+    /// up row says it, [S-1862]). A list carries it in its first item (WR-41, <see cref="ItemStateRows.Carry"/>).
+    /// </summary>
+    public static ItemListState? State(FetchStatus status, string glyph, Action retry)
+    {
+        ArgumentNullException.ThrowIfNull(glyph);
+        ArgumentNullException.ThrowIfNull(retry);
+        var look = FetchState.Look(status);
+        return look.Kind == StatusKind.Setup
+            ? null
+            : new ItemListState(look.Kind, glyph, FetchState.Message(status), look.OffersRetry ? new ItemStateAction(Str.Common_Retry.Text(), retry) : null);
+    }
+
+    /// <summary>
+    /// [S-6734] Say why there is no answer in <paramref name="row"/> where the face is no list (a graph, one item): the
+    /// <see cref="State"/> of <paramref name="status"/>, led by the widget's <paramref name="glyph"/> (the warning for a
+    /// problem), with its Retry. Not set up shows nothing here: the card's Set up row says it ([S-1862]).
     /// </summary>
     public static void ShowState(StatusBlock row, FetchStatus status, string glyph, Action retry)
     {
         ArgumentNullException.ThrowIfNull(row);
-        ArgumentNullException.ThrowIfNull(retry);
-        var look = FetchState.Look(status);
-        if (look.Kind == StatusKind.Setup)
+        if (State(status, glyph, retry) is not { } state)
         {
             row.Hide();
             return;
         }
 
-        row.Show(look.Kind, glyph, FetchState.Message(status), look.OffersRetry ? Str.Common_Retry.Text() : null, look.OffersRetry ? retry : null);
+        row.Show(state.Kind, glyph, state.Sentence, state.Action?.Label, state.Action?.Run);
     }
 }
