@@ -242,8 +242,8 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         // The state's button stands where an item's action button stands, the end's slot sized for it.
         // The reason's line is drawn whatever the user left out (ItemStateRows.Hidden).
-        _draw = new ItemDraw(ItemStateRows.Hidden(config.HiddenParts), shape with { Action = shape.Action || (shape.End && state.Action is not null) }, stock);
-        _parts = ItemOrder.Shown(offered, config);
+        _draw = new ItemDraw(ItemStateRows.Hidden(config.HiddenParts), shape with { Subtitle = shape.Subtitle || offered.Contains(ItemPart.Subtitle), Action = shape.Action || (shape.End && state.Action is not null) }, stock);
+        _parts = ItemStateRows.Order(ItemOrder.Shown(offered, config), offered);
         FillState(_items.Count > 0 ? _items.Count : 1);
         InvalidateMeasure();
     }

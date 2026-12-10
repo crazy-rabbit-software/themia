@@ -585,6 +585,10 @@ public sealed class ItemBaseTests
 
         // A list in a state never leaves out the line the reason stands in; the user's other choices stay.
         Assert.Equal([ItemPart.Bar], ItemStateRows.Hidden([ItemPart.Subtitle, ItemPart.Bar]));
+        // A table without the detail column gets it back after the title for the reason; a kind with no detail line none.
+        Assert.Equal([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End],
+            ItemStateRows.Order([ItemPart.Lead, ItemPart.Title, ItemPart.End], [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End]));
+        Assert.Equal([ItemPart.Title, ItemPart.End], ItemStateRows.Order([ItemPart.Title, ItemPart.End], [ItemPart.Title, ItemPart.End]));
 
         // Nothing to say (the card's Set up line says it): the placeholders alone.
         var plain = ItemStateRows.Plain("B", 3);

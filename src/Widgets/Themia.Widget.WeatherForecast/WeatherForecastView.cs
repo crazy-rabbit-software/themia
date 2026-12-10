@@ -317,7 +317,9 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         _list.Titles = _config.ColumnTitles;
         _list.Cells = ForecastItems.CellsOf(style, state is not null);
         _list.Size(area);
-        _list.Show(items, new ItemDraw(ForecastItems.Hidden(style, _config.HiddenParts, state is not null), ForecastItems.Shape(style, _config.HiddenParts, _config.ShowPrecipitation, state)), ItemOrder.Shown(ForecastItems.Parts, _config));
+        // [S-16959] In a state the reason's line is among the parts drawn (a table's column for it) whatever the user left out.
+        var parts = ItemOrder.Shown(ForecastItems.Parts, _config);
+        _list.Show(items, new ItemDraw(ForecastItems.Hidden(style, _config.HiddenParts, state is not null), ForecastItems.Shape(style, _config.HiddenParts, _config.ShowPrecipitation, state)), state is null ? parts : ItemStateRows.Order(parts, ForecastItems.Parts));
     }
 
     /// <summary>The same glyph the current-conditions widget draws for a condition. [S-652]</summary>
