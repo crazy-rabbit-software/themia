@@ -34,6 +34,7 @@ internal sealed class CpuMeter : MeterSource
     internal static MeterLook Look(CpuStyle style) => style switch
     {
         CpuStyle.Gauge => MeterLook.Gauge,
+        CpuStyle.GaugeGraphBehind => MeterLook.GaugeGraphBehind,
         CpuStyle.GraphBehind => MeterLook.GraphBehind,
         CpuStyle.GraphBelow => MeterLook.GraphUnder,
         _ => MeterLook.Item,

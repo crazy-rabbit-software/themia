@@ -24,6 +24,9 @@ public enum MemoryStyle
 
     /// <summary>[S-17603] The item with the reading's history under it, to the card's foot.</summary>
     GraphBelow = 4,
+
+    /// <summary>[S-18910] The gauge with the reading's history faint behind it, edge to edge (WR-76).</summary>
+    GaugeGraphBehind = 5,
 }
 
 /// <summary>[S-1130] Physical memory in use: the reading alone. Its history is the Memory history atom's.</summary>
@@ -39,6 +42,7 @@ public sealed class MemoryConfig : GraphedReadingConfig, IStyled, IReadsSystem
         StyleOption.Of(MemoryStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
 
         StyleOption.Of(MemoryStyle.Gauge, MemoryStr.Styles_Memory_Gauge.Local(), 0xEC4A),
+        StyleOption.Of(MemoryStyle.GaugeGraphBehind, Str.Styles_Reading_GaugeGraphBehind.Local(), 0xEC49),
     ];
 
     IReadOnlyList<StyleOption> IStyled.Styles => MemoryStyles;
@@ -53,7 +57,7 @@ public sealed class MemoryConfig : GraphedReadingConfig, IStyled, IReadsSystem
     public SystemInterests SystemWants(string systemRoot) => SystemInterests.Chart(SystemSource.Memory);
 
     /// <inheritdoc />
-    protected override bool GraphStyle => Style is MemoryStyle.GraphBehind or MemoryStyle.GraphBelow;
+    protected override bool GraphStyle => Style is MemoryStyle.GraphBehind or MemoryStyle.GraphBelow or MemoryStyle.GaugeGraphBehind;
 
     public override WidgetConfig Clone() => new MemoryConfig { Style = Style, Chart = Chart };
 }

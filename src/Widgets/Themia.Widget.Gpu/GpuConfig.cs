@@ -24,6 +24,9 @@ public enum GpuStyle
 
     /// <summary>[S-17603] The item with the reading's history under it, to the card's foot.</summary>
     GraphBelow = 3,
+
+    /// <summary>[S-18910] The gauge with the reading's history faint behind it, edge to edge (WR-76).</summary>
+    GaugeGraphBehind = 4,
 }
 
 /// <summary>
@@ -47,6 +50,7 @@ public sealed class GpuConfig : GraphedReadingConfig, IStyled, IReadsSystem, IGp
         StyleOption.Of(GpuStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
         StyleOption.Of(GpuStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
         StyleOption.Of(GpuStyle.Gauge, GpuStr.Styles_Gpu_Gauge.Local(), 0xEC4A),
+        StyleOption.Of(GpuStyle.GaugeGraphBehind, Str.Styles_Reading_GaugeGraphBehind.Local(), 0xEC49),
     ];
 
     IReadOnlyList<StyleOption> IStyled.Styles => GpuStyles;
@@ -61,7 +65,7 @@ public sealed class GpuConfig : GraphedReadingConfig, IStyled, IReadsSystem, IGp
     public SystemInterests SystemWants(string systemRoot) => GpuInterests.Of(Adapter);
 
     /// <inheritdoc />
-    protected override bool GraphStyle => Style is GpuStyle.GraphBehind or GpuStyle.GraphBelow;
+    protected override bool GraphStyle => Style is GpuStyle.GraphBehind or GpuStyle.GraphBelow or GpuStyle.GaugeGraphBehind;
 
     public override WidgetConfig Clone() => new GpuConfig { Adapter = Adapter, Style = Style, Chart = Chart };
 

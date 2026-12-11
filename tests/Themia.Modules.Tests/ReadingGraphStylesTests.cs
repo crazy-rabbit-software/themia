@@ -124,4 +124,26 @@ public sealed class ReadingGraphStylesTests
         Assert.NotEmpty(config.Repair());
         Assert.Equal(ChartType.Area, looks.Chart);
     }
+
+    /// <summary>[S-18910] The readings on the gauge base: CPU, GPU and Memory.</summary>
+    public static TheoryData<string> Gauged() => ["cpu", "gpu", "memory"];
+
+    [Theory]
+    [MemberData(nameof(Gauged))]
+    public void S18910_a_gauge_reading_offers_its_gauge_with_the_graph_behind_sized_as_the_gauge(string id)
+    {
+        // Owner, 2026-12-11 (WR-76): "gauge base style should also have the option to have the graph behind".
+        var kind = ModuleCatalog.Of(new WidgetId(id));
+        var styles = ((IStyled)kind.CreateDefault()).Styles;
+        Assert.Equal(["gauge", "gaugeGraphBehind"], styles.Skip(3).Select(s => s.Name));
+        Assert.Equal("Gauge, graph behind", styles[^1].Label.Text());
+
+        var (gauge, gaugeSizing) = Styled(kind, "gauge");
+        var (behind, behindSizing) = Styled(kind, "gaugeGraphBehind");
+        Assert.Equal(gaugeSizing, behindSizing);
+
+        // Its graph's type is its setting while it draws the graph, as the row's graph styles'.
+        Assert.False(((GraphedReadingConfig)gauge).DrawsGraph);
+        Assert.True(((GraphedReadingConfig)behind).DrawsGraph);
+    }
 }

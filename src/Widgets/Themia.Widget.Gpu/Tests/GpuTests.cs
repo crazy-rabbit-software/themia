@@ -41,7 +41,7 @@ public sealed class GpuTests
     [Fact]
     public void S6320_the_gpu_reading_offers_the_number_and_a_gauge_and_keeps_its_adapter_through_a_clone()
     {
-        Assert.Equal(["number", "graphBehind", "graphBelow", "gauge"], WidgetStyles.For(new WidgetId("gpu")).Select(s => s.Name));
+        Assert.Equal(["number", "graphBehind", "graphBelow", "gauge", "gaugeGraphBehind"], WidgetStyles.For(new WidgetId("gpu")).Select(s => s.Name));
 
         var gpu = new GpuConfig { Adapter = 1, Style = GpuStyle.Gauge };
         var copy = (GpuConfig)gpu.Clone();

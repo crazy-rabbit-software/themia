@@ -15,7 +15,7 @@ public sealed class MemoryTests
 
     [Fact]
     public void S6315_memory_offers_the_number_its_graphs_and_a_gauge_and_no_bar()
-        => Assert.Equal(["number", "graphBehind", "graphBelow", "gauge"], WidgetStyles.For(new WidgetId("memory")).Select(s => s.Name));
+        => Assert.Equal(["number", "graphBehind", "graphBelow", "gauge", "gaugeGraphBehind"], WidgetStyles.For(new WidgetId("memory")).Select(s => s.Name));
 
     [Fact]
     public void S1130_the_number_is_one_item_tall()

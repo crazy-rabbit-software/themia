@@ -32,7 +32,7 @@ there, the absent stand-in), `GpuView.cs` (its own view on the item and gauge ba
   watches that adapter's own series, so its history is its own.
 - **[S-6320]** GPU styles, `GpuConfig.Style` (`GpuStyle`): **Number** (the device item, [S-17190]: the card glyph, "GPU"
   (with the adapter's short name in brackets where the PC has more than one, [S-18903]) over its memory and temperature, the load, its number over its unit ([S-17600]), and its bar at the item's side ([S-17180]); one item tall, 60, 237 wide
-  at least) and **Gauge** ([S-6321], [S-11003]). The old Graph and Engines styles
+  at least), **Gauge** ([S-6321], [S-11003]) and **Gauge, graph behind** (root [S-18910]). The old Graph and Engines styles
   are the GPU history and GPU engines atoms.
 - **[S-18903]** **Its item's texts** (WR-77, owner 2026-12-11: "for the gpu widget it should not show the static gpu name as
   description. it should show values there."; root [S-18900], [S-18901]): the title "GPU", with the chosen adapter's short name
