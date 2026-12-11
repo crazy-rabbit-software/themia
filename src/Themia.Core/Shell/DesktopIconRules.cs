@@ -73,6 +73,12 @@ public static class DesktopIconRules
     public static bool Rehide(bool holding, bool? shown, int rehidesSoFar) => holding && shown == true && rehidesSoFar < MaxRehides;
 
     /// <summary>
+    /// [S-5577] Whether a press on Themia's desktop hides a held list found shown: always while the hide is held,
+    /// whatever was spent before (the user came back to the desktop; the cap is against a loop, and starts over).
+    /// </summary>
+    public static bool HideOnReturn(bool holding, bool? shown) => holding && shown == true;
+
+    /// <summary>
     /// [S-5504] Whether Windows' own setting hides the desktop icons: Explorer's <c>HideIcons</c>
     /// value (absent: shown) or the <c>NoDesktop</c> policy. Read from the registry, which needs no
     /// Explorer reply, so a crash handler can ask it.

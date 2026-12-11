@@ -43,6 +43,9 @@ internal static unsafe class ShellClicks
             Log.Error(Scope, "dismissing Start or a menu threw", ex);
         }
 
+        // [S-5577] Explorer's icons found shown under Themia's desktop are hidden again.
+        DesktopIcons.Look();
+
         if (Interlocked.Exchange(ref _clearing, 1) == 0)
         {
             _ = Task.Run(() =>
