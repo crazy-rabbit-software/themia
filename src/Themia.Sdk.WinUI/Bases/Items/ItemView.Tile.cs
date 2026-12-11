@@ -42,6 +42,21 @@ public sealed partial class ItemView
         Children.Add(new TilePanel { Children = { _lead, _block, _title, _subtitle, _bar } });
     }
 
+    /// <summary>
+    /// [S-18685] Whether its tile is a single item's drawn alone, scaled as one to its box (WR-60); a list's tile keeps its cell.
+    /// No effect on another face.
+    /// </summary>
+    internal bool ScalesTile
+    {
+        set
+        {
+            if (Children.OfType<TilePanel>().FirstOrDefault() is { } panel)
+            {
+                panel.Scales = value;
+            }
+        }
+    }
+
     /// <summary>[S-18646] The title on two lines where the item has no subtitle (<see cref="TileLayout.TitleLines"/>), else one.</summary>
     private void TileTitle()
     {
@@ -74,18 +89,57 @@ internal sealed partial class TilePanel : Panel
 
     private double _mark;
 
-    /// <summary>[S-18676] Whether the head band holds the end whole with <paramref name="room"/> taken at its end.</summary>
+    /// <summary>
+    /// [S-18685] Whether the tile is a single item's, drawn alone (WR-60): it scales as one to its box
+    /// (<see cref="TileLayout.Scale"/>), the inset kept; a list's tile never does (its cell is fixed).
+    /// </summary>
+    public bool Scales
+    {
+        get => _scales;
+        set
+        {
+            if (value != _scales)
+            {
+                _scales = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private bool _scales;
+    private double _scale = 1;
+    private double _laidWidth = TileLayout.Width;
+    private readonly Microsoft.UI.Xaml.Media.CompositeTransform _transform = new();
+
+    public TilePanel() => RenderTransform = _transform;
+
+    /// <summary>[S-18676] Whether the head band holds the end whole with <paramref name="room"/> (card DIPs) taken at its end.</summary>
     public bool HoldsEnd(double room)
-        => Children.Count >= 5 && Children[1].DesiredSize.Width <= EndRoom(ActualWidth > 0 ? ActualWidth : TileLayout.Width) - room;
+        => Children.Count >= 5 && Children[1].DesiredSize.Width <= EndRoom(_laidWidth) - (room / _scale);
+
+    /// <summary>[S-18685] The box the parts are laid in and the scale they are drawn at, for a box of <paramref name="size"/>.</summary>
+    private (double Width, double Height, double Scale) Laid(Size size)
+    {
+        var width = double.IsFinite(size.Width) ? size.Width : TileLayout.Width;
+        var height = double.IsFinite(size.Height) ? size.Height : TileLayout.Natural;
+        if (!_scales)
+        {
+            return (width, height, 1);
+        }
+
+        var scale = TileLayout.Scale(width, height);
+        var (w, h) = TileLayout.Laid(width, height, scale);
+        return (w, h, scale);
+    }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var width = double.IsFinite(availableSize.Width) ? availableSize.Width : TileLayout.Width;
-        var height = double.IsFinite(availableSize.Height) ? availableSize.Height : TileLayout.Natural;
+        var (width, height, _) = Laid(availableSize);
+        var outer = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : width, double.IsFinite(availableSize.Height) ? availableSize.Height : height);
         var slots = TileLayout.Slots(width, height);
         if (Children.Count < 5)
         {
-            return new Size(width, height);
+            return outer;
         }
 
         Children[0].Measure(new Size(slots.Lead.Width, slots.Lead.Height));
@@ -94,23 +148,30 @@ internal sealed partial class TilePanel : Panel
         Children[2].Measure(new Size(title.Width, title.Height));
         Children[3].Measure(new Size(slots.Subtitle.Width, slots.Subtitle.Height));
         Children[4].Measure(new Size(slots.Bar.Width, slots.Bar.Height));
-        return new Size(width, height);
+        return outer;
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        var (width, height, scale) = Laid(finalSize);
+        (_scale, _laidWidth) = (scale, width);
+
+        // [S-18685] Drawn scale times larger from the inset's corner: the inset stays the family's.
+        var shift = Themia.Sdk.Kit.FamilySpace.Inset * (1 - scale);
+        (_transform.ScaleX, _transform.ScaleY, _transform.TranslateX, _transform.TranslateY) = (scale, scale, shift, shift);
         if (Children.Count < 5)
         {
             return finalSize;
         }
 
-        var slots = TileLayout.Slots(finalSize.Width, finalSize.Height);
+        var mark = _mark / scale;
+        var slots = TileLayout.Slots(width, height);
         var (lead, end, title, subtitle, bar) = (Children[0], Children[1], Children[2], Children[3], Children[4]);
         var leadSize = lead.DesiredSize;
         lead.Arrange(new Rect(slots.Lead.X + ((slots.Lead.Width - leadSize.Width) / 2), slots.Lead.Y + ((slots.Lead.Height - leadSize.Height) / 2), leadSize.Width, leadSize.Height));
-        var endWidth = Math.Min(end.DesiredSize.Width, EndRoom(finalSize.Width) - _mark);
+        var endWidth = Math.Max(0, Math.Min(end.DesiredSize.Width, EndRoom(width) - mark));
         var endHeight = Math.Min(end.DesiredSize.Height, slots.Band.Height);
-        end.Arrange(new Rect(slots.Band.X + slots.Band.Width - _mark - endWidth, slots.Band.Y + ((slots.Band.Height - endHeight) / 2), endWidth, endHeight));
+        end.Arrange(new Rect(slots.Band.X + slots.Band.Width - mark - endWidth, slots.Band.Y + ((slots.Band.Height - endHeight) / 2), endWidth, endHeight));
         title.Arrange(Rect(TitleBox(slots)));
         subtitle.Arrange(Rect(slots.Subtitle));
         bar.Arrange(Rect(slots.Bar));

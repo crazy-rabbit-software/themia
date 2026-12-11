@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
@@ -264,10 +265,59 @@ public sealed class ItemBasesTests
         Assert.True(thin.KeepsHeight);
 
         var tile = ItemBases.Face(ItemBase.Tile, shape, 100, 40);
-        Assert.Equal(tile.Min, tile.Max);
+        Assert.Equal(tile.Min, tile.Natural);
         Assert.Equal((110.0, 100.0), (tile.Natural.Width, tile.Natural.Height));
 
         // Two items (a price and its holding) stand side by side in the tile.
         Assert.Equal(220, ItemBases.Face(ItemBase.Tile, shape, 100, 40, count: 2).Natural.Width);
+    }
+
+    [Fact]
+    public void S18685_a_single_tile_changes_its_size_scaled_as_one()
+    {
+        // WR-60: no longer a fixed card; it scales as one, its height held to its shape at its width (S-17100).
+        var shape = DeviceItems.Shape([]);
+        var tile = SizeStretch.Relax(ItemBases.Face(ItemBase.Tile, shape, 100, 40));
+        Assert.False(tile.KeepsWidth);
+        Assert.False(tile.KeepsHeight);
+        Assert.Equal(StretchRoom.Face, tile.Room);
+        Assert.Empty(tile.Problems());
+        Assert.True(tile.Max.Width > 110);
+        Assert.Equal(100, tile.MostHeight(110), 6);
+
+        // Twice as wide inside the inset, twice as tall inside it: the inset kept on every side.
+        var inset = FamilySpace.Inset;
+        var wide = 110 + (110 - (2 * inset));
+        Assert.Equal(100 + (100 - (2 * inset)), tile.MostHeight(wide), 6);
+        Assert.Equal(2, TileLayout.Scale(wide, 100 + (100 - (2 * inset))), 6);
+
+        // Two tiles alone share the card's width alike, each the whole height.
+        var two = TileLayout.Alone(2, 440, 180);
+        Assert.Equal([(0.0, 220.0), (220.0, 220.0)], two.Select(b => (b.X, b.Width)));
+        Assert.All(two, b => Assert.Equal(180, b.Height));
+    }
+
+    [Fact]
+    public void S18685_the_tile_scales_its_parts_inside_the_kept_inset()
+    {
+        var inset = FamilySpace.Inset;
+
+        // Never under 1: the tile's own box, a smaller or odd one, draws at its size.
+        Assert.Equal(1, TileLayout.Scale(TileLayout.Width, TileLayout.Natural));
+        Assert.Equal(1, TileLayout.Scale(60, 60));
+        Assert.Equal(1, TileLayout.Scale(double.NaN, 100));
+
+        // The smaller axis decides: a wide short card scales by its height, the band's room past it at the right.
+        var scale = TileLayout.Scale(400, 176);
+        Assert.Equal((176 - (2 * inset)) / (TileLayout.Natural - (2 * inset)), scale, 6);
+        var (w, h) = TileLayout.Laid(400, 176, scale);
+        Assert.Equal(TileLayout.Natural, h, 6);
+        Assert.True(w > TileLayout.Width);
+
+        // Drawn scaled from the inset's corner, the laid box fills the card less its inset exactly.
+        Assert.Equal(400 - (2 * inset), (w - (2 * inset)) * scale, 6);
+
+        // WR-51: one value step per kind whatever the scale (the laid width is never under the tile's).
+        Assert.True(TileLayout.Laid(220, 200, TileLayout.Scale(220, 200)).Width >= TileLayout.Width - 1e-9);
     }
 }

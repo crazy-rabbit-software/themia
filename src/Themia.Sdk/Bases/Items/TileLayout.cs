@@ -41,6 +41,46 @@ public static class TileLayout
     public static (double Width, double Height) Size(ItemGrid grid) => (ItemSize.Optimal(Width, grid), ItemSize.Optimal(Natural, grid));
 
     /// <summary>
+    /// [S-18685] How much larger a single item's tile is drawn in its card <paramref name="width"/> × <paramref name="height"/>
+    /// (WR-60, owner 2026-12-11: "the base tile should be able to change its size"): its parts inside the inset scale as one
+    /// until they fill the inset's width or its height, the inset itself kept (WR-17); never under 1 (the card is never under
+    /// the tile's 110 × 100). A list's tiles are never scaled: a grid keeps its fixed cells (WR-4).
+    /// </summary>
+    public static double Scale(double width, double height)
+    {
+        var across = (width - (2 * FamilySpace.Inset)) / (Width - (2 * FamilySpace.Inset));
+        var down = (height - (2 * FamilySpace.Inset)) / (Natural - (2 * FamilySpace.Inset));
+        var scale = Math.Min(across, down);
+        return double.IsFinite(scale) && scale > 1 ? scale : 1;
+    }
+
+    /// <summary>
+    /// [S-18685] The box a tile drawn <paramref name="scale"/> times larger in <paramref name="width"/> × <paramref name="height"/>
+    /// lays its parts in (<see cref="Slots"/>): the inset kept, the room inside it shrunk by the scale, so drawn scaled from the
+    /// inset's corner the parts fill the card's inset exactly.
+    /// </summary>
+    public static (double Width, double Height) Laid(double width, double height, double scale)
+    {
+        scale = double.IsFinite(scale) && scale > 1 ? scale : 1;
+        static double Axis(double size, double scale) => (2 * FamilySpace.Inset) + (Math.Max(0, (double.IsFinite(size) ? size : 0) - (2 * FamilySpace.Inset)) / scale);
+        return (Axis(width, scale), Axis(height, scale));
+    }
+
+    /// <summary>
+    /// [S-18685] <paramref name="count"/> tiles of one item drawn alone (a price and its holding) in a card
+    /// <paramref name="width"/> × <paramref name="height"/>: side by side, each an equal share of the width and the whole height,
+    /// so each scales as one (<see cref="Scale"/>) and all of them alike.
+    /// </summary>
+    public static IReadOnlyList<ItemPlace> Alone(int count, double width, double height)
+    {
+        count = Math.Max(1, count);
+        width = double.IsFinite(width) ? Math.Max(0, width) : 0;
+        height = double.IsFinite(height) ? Math.Max(0, height) : 0;
+        var each = width / count;
+        return [.. Enumerable.Range(0, count).Select(i => new ItemPlace(i, i * each, 0, each, height))];
+    }
+
+    /// <summary>
     /// [S-18646] Where each part stands in a tile <paramref name="width"/> × <paramref name="height"/>, from its top-left: the
     /// lead and the band (the end right-aligned in it), the title, the subtitle, the texts' whole room (the title's two lines on
     /// an item without a subtitle, <see cref="TitleLines"/>) and the bar (its foot one inset over the cell's).

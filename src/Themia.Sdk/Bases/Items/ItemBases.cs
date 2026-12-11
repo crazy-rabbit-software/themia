@@ -98,9 +98,9 @@ public static class ItemBases
     /// <summary>
     /// [S-18645] A single item's card in <paramref name="itemBase"/> (content decides the size): a row item or a thin one is one
     /// item tall and 220..520 wide, a new one 300, never narrower than its lead, the start of its subtitle
-    /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; the tile is its one cell, the card neither wider
-    /// nor taller. <paramref name="count"/> such items (a price and its holding) stand down in a row base, side by side in the
-    /// tile.
+    /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; [S-18685] the tile is at least and at first its
+    /// one cell and grows scaled as one (WR-60), its height held to its shape. <paramref name="count"/> such items (a price and
+    /// its holding) stand down in a row base, side by side in the tile.
     /// </summary>
     public static WidgetSizing Face(ItemBase itemBase, ItemShape shape, double widestLine, double end, int count = 1)
     {
@@ -114,7 +114,10 @@ public static class ItemBases
         var (w, h) = Size(itemBase, shape, grid);
         if (itemBase != ItemBase.Thin)
         {
-            return WidgetSizing.Fixed(new(w * count, h)) with { KeepsHeight = true, KeepsWidth = true };
+            // [S-18685] WR-60: the tile changes its size, scaled as one (TileLayout.Scale): its least and natural its tiles at
+            // 110 × 100, its width relaxed, its height held to the tiles' shape at that width (S-17100), the inset kept.
+            var tiles = new SizeDip(w * count, h);
+            return WidgetSizing.Range(tiles, tiles, tiles).ScalesAsOne();
         }
 
         h *= count;

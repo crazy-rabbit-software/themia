@@ -15814,7 +15814,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   `ItemMenuLines.Base`, the same line on every kind): Row (the default), Thin row, Tile (a stored base that is none of them,
   the removed Column and Narrow column, is repaired to the default on load). Its face is
   `ItemFace` in that base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card
-  one item tall (60, 30), 220..520 wide; the tile's its one tile, 110 × 100, neither wider nor taller); the stock's items (a
+  one item tall (60, 30), 220..520 wide; the tile's at least and at first its one tile, 110 × 100, larger scaled as one,
+  [S-18685]); the stock's items (a
   price, its holding, the extended print) stand down in a row base and side by side in the tile. A look that draws a face of its
   own keeps it and offers no Item line (`IItemBase.OffersBase`): the stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
   `ItemBasesTests.S18645_`, `SharedSettingsTests`.
@@ -15833,7 +15834,21 @@ item base's machinery above draws them; what each base is stands in one place, t
   same font size as the value itself": "866 KB/s" had read "866"), at its kind's one size ([S-18649]).
   110 × 100, whole cells of the default grid, for every kind (WR-19); a part an item has none of
   leaves its place empty and moves nothing (WR-11); a grid's cells keep that size, whole columns with the room past them at
-  the right (WR-4). Tests `ItemBasesTests.S18646_`.
+  the right (WR-4); a single item's tile alone grows scaled as one ([S-18685]). Tests `ItemBasesTests.S18646_`.
+- **[S-18685]** **A single item's tile changes its size** (owner, 2026-12-11, WR-60: "the base tile should be able to change its
+  size. for example the weather summary is now not able to change its size, this should not be."; the session lead's call
+  on WR-60's choice: the tile itself scales, for every single-item kind on the tile base, no weather style of its own): a
+  single item drawn in the tile (Battery, Bluetooth device, Contact, Meeting, Recycle Bin, the stock's Number, Weather
+  summary; `ItemFace.InBase`, `ItemList.Alone`) is no fixed card. Its least and natural box is its tiles at 110 × 100 (the
+  stock's two side by side 220 × 100); its width is relaxed and its height held to the tiles' shape at that width
+  (`ItemBases.Face`: `ScalesAsOne`, [S-17100], WR-17). In a larger card its tiles share the width alike and each takes the
+  whole height (`TileLayout.Alone`); a tile's parts inside the inset scale as one, glyph, value, name and bar together, by
+  the smaller of the inset's width and height over the tile's (`TileLayout.Scale`, never under 1), laid in the box that
+  scale shrinks it to (`TileLayout.Laid`) and drawn that much larger from the inset's corner, so the inset stays the
+  family's and the tile keeps its proportions; room the height leaves across widens its head band, the end at its right.
+  The type steps are the tile's own scaled (WR-51: one value step per kind, the laid width never under the tile's; WR-56
+  holds). A list's tiles (the Grid) keep their fixed cells (WR-4, owner 2026-11-23); the row and thin row items are
+  unchanged. Tests `ItemBasesTests.S18685_`.
 - **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew smaller
   than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind whose items can
   stand as tiles (an `IItemBase`, an `IItemList`: both are `ITileValue`, so none can leave it out) states its widest value
