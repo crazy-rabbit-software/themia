@@ -28,7 +28,7 @@ rules and the book under its config are the module host's `AlarmTests`.
   timers' one face, [S-11301].)*
 - **[S-11301]** *(Retired: its face on the timers' sized face; [S-18705].)* The value is sized on every figure an 8
   with the language's wider meridiem where its clock writes one ("88:88 AM", `AlarmFace.Unit`; none on a 24-hour
-  clock). Tests `AlarmFaceTests.S11301_`, `AlarmMenuTests.S11301_`.
+  clock). Tests `AlarmFaceTests.S18705_`.
 - **[S-18705]** **One item on the bases** (WR-59, WR-63; [S-18700]). Its Style picks the base: Row (the default),
   Thin row, Tile; no gauge (an arc would mean nothing). The item: the alarm glyph (the accent while it rings), its
   name ("Alarm" untitled), what it repeats on or is doing as its second line ("Weekdays", "Tomorrow", "Ringing",

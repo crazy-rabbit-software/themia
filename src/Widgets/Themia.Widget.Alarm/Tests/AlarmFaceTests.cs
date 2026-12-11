@@ -28,7 +28,7 @@ public sealed class AlarmFaceTests
         => Assert.Equal((value, unit), AlarmFace.Split(time));
 
     [Fact]
-    public void S11301_the_meridiem_is_the_languages_widest_and_none_on_a_24_hour_clock()
+    public void S18705_the_meridiem_is_the_languages_widest_and_none_on_a_24_hour_clock()
     {
         Assert.Equal(" AM", AlarmFace.Unit(Locale.En));
         Assert.Equal(string.Empty, AlarmFace.Unit(Locale.De));
