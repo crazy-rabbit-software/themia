@@ -1,7 +1,9 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Themia.App.Shell.Motion;
 using Themia.Sdk.Kit;
 using Windows.Foundation;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
@@ -21,13 +23,42 @@ namespace Themia.Sdk.WinUI.Kit;
 /// model names, the line kept clear of them. A series with nothing to draw is drawn at its baseline, the frame and all,
 /// with its caption: never no chart ([S-6753]). Geometry is <see cref="ChartPlot"/>'s and <see cref="ChartRules"/>'; the
 /// chart redraws when its box or its model changes. Time runs left to right in every language: its owner says so.
+/// <para>
+/// [S-6334] Smooth graphs (WR-72): with the mode on, a live history's line (<see cref="ChartModel.Live"/>) that moved a
+/// slot on is drawn where it stood and glides to where it stands (<see cref="ChartGlide"/>): the series is a layer of its
+/// own, clipped to the plot, moved by the compositor alone, so nothing of ours runs between two readings ([S-6330]). What
+/// is written (a Detailed chart), columns and candles step as ever, and so does everything while the mode or Windows'
+/// animation effects are off.
+/// </para>
 /// </summary>
 public sealed partial class Chart : Grid
 {
     /// <summary>[S-1310] A marked point's dot: the line's stroke either side of the track, so it reads on the 2 px line.</summary>
     public const double MarkerDot = FamilyShape.Track + FamilyShape.Stroke;
 
+    // Three layers in the drawing's order: what lies behind the series, the series (in a host that clips it to the plot
+    // while it glides, [S-6334]) and what stands over it.
+    private readonly Canvas _back = new();
+    private readonly Grid _plot = new();
+    private readonly Canvas _series = new();
     private readonly Canvas _canvas = new();
+    private Canvas _into;
+
+    // [S-6334] The last draw's live history and its series as the owner gave them, when its window last moved on
+    // (Environment.TickCount64; 0: not yet), and the glide under way: its slot, the box it was laid for, when it ends and
+    // the samples it draws before the series' first.
+    private ChartLive? _live;
+    private IReadOnlyList<ChartSample> _shown = [];
+    private IReadOnlyList<ChartSample> _shownSecond = [];
+    private long _movedAt;
+    private (long Slot, double Width, long Until, IReadOnlyList<ChartSample> Lead, IReadOnlyList<ChartSample> LeadSecond)? _glide;
+    private bool _glides;
+
+    /// <summary>[S-6334] Whether the last draw left its line gliding (what a check reads; the motion is the compositor's).</summary>
+    public bool Gliding => _glide is not null;
+
+    /// <summary>[S-6334] How many samples the glide under way draws before the line's first (0: none, or no glide).</summary>
+    public int GlideLead => _glide?.Lead.Count ?? 0;
 
     // What is drawn in the chart's role (a sample with no role of its own): recoloured in place when the role changes.
     private readonly List<(Shape? Shape, Border? Bar, bool Fill)> _roled = [];
@@ -40,6 +71,10 @@ public sealed partial class Chart : Grid
     public Chart()
     {
         IsHitTestVisible = false;
+        _into = _canvas;
+        _plot.Children.Add(_series);
+        Children.Add(_back);
+        Children.Add(_plot);
         Children.Add(_canvas);
         SizeChanged += (_, _) => Draw();
     }
@@ -100,7 +135,10 @@ public sealed partial class Chart : Grid
 
     private void Draw()
     {
+        _back.Children.Clear();
+        _series.Children.Clear();
         _canvas.Children.Clear();
+        _into = _back;
         _roled.Clear();
         _written.Clear();
         var (w, h) = (ActualWidth, ActualHeight);
@@ -129,6 +167,9 @@ public sealed partial class Chart : Grid
         var samples = model.Laid ? model.Series : ChartPlot.Drawn(model, w);
         var empty = !ChartPlot.HasLine(model.Series) && candles.Count == 0;
 
+        // [S-6334] A live line that moved a slot on: drawn with the slots that left before its first, then glided in.
+        var glide = Glide(ref model, ref samples, plot.Detailed || candles.Count > 0, w, h);
+
         foreach (var shade in model.Shades)
         {
             var from = Math.Clamp(shade.From, 0, w);
@@ -149,6 +190,7 @@ public sealed partial class Chart : Grid
             Grid(model, plot, frame, labels: false);
         }
 
+        _into = _series;
         if (model.Type == ChartType.Bars && !model.Laid)
         {
             Bars(samples, plot, w, h);
@@ -163,6 +205,7 @@ public sealed partial class Chart : Grid
             Lines(model, samples, plot, h);
         }
 
+        _into = _canvas;
         if (model.Now is { } now && now >= 0 && now <= w)
         {
             Now(model, samples, plot, frame, now);
@@ -198,8 +241,121 @@ public sealed partial class Chart : Grid
         }
 
         Settle();
+        if (glide is { } start)
+        {
+            Slide(start.From, start.Over);
+        }
+
         Frame = frame;
         Drawn?.Invoke(frame);
+    }
+
+    /// <summary>
+    /// [S-6334] What this draw glides: where Smooth graphs is on and the model is a live line that moved one or two slots
+    /// on since the last draw, at a steady pace, the series gets the samples that left the window before its first
+    /// (<see cref="ChartGlide.Lead"/>) and the layer starts that far to the right, gliding home over the time the last
+    /// move took. The same slot drawn again while its glide runs (a new box height, a slot still filling) keeps those
+    /// samples and the glide; anything else (the mode off, a written chart, another history, an unsteady pace) is drawn
+    /// settled, the layer at rest.
+    /// </summary>
+    private (double From, TimeSpan Over)? Glide(ref ChartModel model, ref IReadOnlyList<ChartSample> samples, bool written, double w, double h)
+    {
+        var (was, before, beforeSecond) = (_live, _shown, _shownSecond);
+        var live = model.Live;
+        (_live, _shown, _shownSecond) = (live, model.Series, model.Second);
+
+        var smooth = live is not null && FamilyMotion.SmoothGraphs && !written && !model.Laid
+            && model.Type is ChartType.Area or ChartType.Line && ChartPlot.HasLine(model.Series) && SystemMotion.AnimationsEnabled;
+        if (!smooth || live is not { } at)
+        {
+            _plot.Clip = null;
+            _movedAt = 0;
+            Rest();
+            return null;
+        }
+
+        // The glide's samples stand outside the plot: the series' layer is cut at its box.
+        _plot.Clip = new RectangleGeometry { Rect = new Rect(0, 0, w, h) };
+        var now = Environment.TickCount64;
+        var moved = ChartGlide.Moved(was, live);
+        if (moved > 0)
+        {
+            var over = _movedAt > 0 ? ChartGlide.Over(now - _movedAt) : null;
+            _movedAt = now;
+            if (over is not { } time)
+            {
+                // The first move of a history, or an unsteady one: there is no pace to glide at yet.
+                Rest();
+                return null;
+            }
+
+            var lead = ChartGlide.Lead(before, model.Series, moved, at.Step);
+            var leadSecond = ChartGlide.Lead(beforeSecond, model.Second, moved, at.Step);
+            _glide = (at.Slot, w, now + (long)time.TotalMilliseconds, lead, leadSecond);
+            Leading(ref model, ref samples, lead, leadSecond);
+            return (moved * at.Step, time);
+        }
+
+        if (was is { } last && last.Slot == at.Slot && _glide is { } running && running.Slot == at.Slot && Math.Abs(running.Width - w) < 0.5 && now < running.Until)
+        {
+            Leading(ref model, ref samples, running.Lead, running.LeadSecond);
+            return null;
+        }
+
+        if (was is not { } same || same.Slot != at.Slot)
+        {
+            // Another history, or one that jumped: its pace starts again.
+            _movedAt = 0;
+        }
+
+        Rest();
+        return null;
+    }
+
+    /// <summary>[S-6334] The series and the second series with a glide's samples before their first.</summary>
+    private static void Leading(ref ChartModel model, ref IReadOnlyList<ChartSample> samples, IReadOnlyList<ChartSample> lead, IReadOnlyList<ChartSample> leadSecond)
+    {
+        if (lead.Count > 0)
+        {
+            samples = [.. lead, .. samples];
+        }
+
+        if (leadSecond.Count > 0)
+        {
+            model = model with { Second = [.. leadSecond, .. model.Second] };
+        }
+    }
+
+    /// <summary>[S-6334] Start the series' layer <paramref name="from"/> DIPs to the right and glide it home, evenly, on the compositor.</summary>
+    private void Slide(double from, TimeSpan over)
+    {
+        if (!_glides)
+        {
+            ElementCompositionPreview.SetIsTranslationEnabled(_series, true);
+            _glides = true;
+        }
+
+        var visual = ElementCompositionPreview.GetElementVisual(_series);
+        var compositor = visual.Compositor;
+        var home = compositor.CreateScalarKeyFrameAnimation();
+        home.InsertKeyFrame(0f, (float)from);
+        home.InsertKeyFrame(1f, 0f, compositor.CreateLinearEasingFunction());
+        home.Duration = over;
+        visual.StartAnimation("Translation.X", home);
+    }
+
+    /// <summary>[S-6334] The series' layer where it is drawn, no glide under way (nothing to do for a chart that never glided).</summary>
+    private void Rest()
+    {
+        _glide = null;
+        if (!_glides)
+        {
+            return;
+        }
+
+        var visual = ElementCompositionPreview.GetElementVisual(_series);
+        visual.StopAnimation("Translation.X");
+        visual.Properties.InsertVector3("Translation", System.Numerics.Vector3.Zero);
     }
 
     /// <summary>The value scale in the frame's band: where a value stands on the line and as a column's top.</summary>
@@ -736,7 +892,7 @@ public sealed partial class Chart : Grid
             _roled.Add((shape, null, fill));
         }
 
-        _canvas.Children.Add(shape);
+        _into.Children.Add(shape);
     }
 
     private void Paint(Border bar, ColourRole? role)
@@ -752,7 +908,7 @@ public sealed partial class Chart : Grid
     {
         Canvas.SetLeft(element, left);
         Canvas.SetTop(element, top);
-        _canvas.Children.Add(element);
+        _into.Children.Add(element);
     }
 
     private static PathGeometry? Figure(IReadOnlyList<ChartPoint> points, bool closed)

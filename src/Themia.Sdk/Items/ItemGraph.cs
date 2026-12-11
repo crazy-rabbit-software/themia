@@ -173,6 +173,11 @@ public static class ItemGraphs
 
         // [S-17720] Candles of a price's real periods where it has them; else the chart makes them of the series' values.
         var ohlc = graph.Type == ChartType.Candles && graph.Ohlc is { Count: > 0 } periods ? periods : null;
-        return model with { Low = low, High = Math.Max(low, high), Series = Trace(first), Second = second.Length > 0 ? Trace(second) : [], Ohlc = ohlc };
+
+        // [S-6334] A line whose series says how many values it ever had is a live history: its newest slot and the slots' spacing.
+        ChartLive? live = graph.Added > 0 && xs.Length > 1 && graph.Type is ChartType.Area or ChartType.Line
+            ? new ChartLive((graph.Added - 1) / Math.Max(1, size), xs[1] - xs[0])
+            : null;
+        return model with { Low = low, High = Math.Max(low, high), Series = Trace(first), Second = second.Length > 0 ? Trace(second) : [], Ohlc = ohlc, Live = live };
     }
 }
