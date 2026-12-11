@@ -254,7 +254,7 @@ internal sealed partial class VideoStreamView
         }
 
         // The age counts up while it is on screen, and only then.
-        var ticking = strip && live;
+        var ticking = StreamChromeRules.AgeTicks(strip, live, _still);
         if (_ticker is { } ticker)
         {
             _ageTick.Want(ticking, () => ticker.Subscribe(TimeSpan.FromSeconds(1), RenderChrome));

@@ -132,6 +132,13 @@ public static class StreamChromeRules
     public static ColourRole DotRole(bool live, bool paused) => live ? ColourRole.Accent : paused ? ColourRole.TextTertiary : ColourRole.Caution;
 
     /// <summary>
+    /// [S-1313] Whether the frame age counts up each second: while the strip is on screen over a live stream, and never
+    /// on a still (the sample, [S-11850]: its age is "now" for good, and a tick redrew the strip every second, so a
+    /// render of it never came to rest).
+    /// </summary>
+    public static bool AgeTicks(bool strip, bool live, bool still) => strip && live && !still;
+
+    /// <summary>
     /// [S-1312] [S-11208] The hover strip with its controls and details while Hover controls is on, the
     /// status chip while Show status is on; never by size.
     /// </summary>
