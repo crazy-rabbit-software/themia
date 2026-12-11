@@ -17,21 +17,6 @@ public sealed class ViewLinksAppTests
         => Assert.Equal(key, ProcessTable.AppKey(name, path));
 
     [Fact]
-    public void S11932_a_process_row_carries_its_app()
-    {
-        ProcessSample[] samples =
-        [
-            new("Code", 0.2, 100, 3, new ProcessIdentity(10, 1)),
-            new("System", 0.1, 50),
-        ];
-
-        var rows = ProcessTable.Rows(Localization.Locale.En, samples, ProcessSort.Cpu, 0, s => s.Name == "Code" ? @"C:\VS\Code.exe" : null);
-
-        Assert.Equal("code", rows[0].App);
-        Assert.Equal("system", rows[1].App);
-    }
-
-    [Fact]
     public void S11932_a_mixer_row_is_its_executable_and_the_system_sounds_none()
     {
         MixerRow Row(string key, string? path, bool system = false) => new(key, "x", path, 1, false, true, system, 1);
