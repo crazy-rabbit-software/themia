@@ -23,6 +23,7 @@ internal sealed class BluetoothDeviceService : IBluetoothDevices
 
     private readonly DispatcherQueue _dispatcher;
     private readonly List<Watcher> _watchers = [];
+    private readonly List<Listener> _listeners = [];
     private BluetoothInventory.Pass _pass = BluetoothInventory.Pass.Of(BluetoothStatus.Loading);
     private IDisposable? _tick;
     private IDisposable? _batteries;
@@ -71,6 +72,18 @@ internal sealed class BluetoothDeviceService : IBluetoothDevices
         }
 
         return watcher;
+    }
+
+    /// <summary>
+    /// [S-16664] Be told after every pass, and when one starts (<paramref name="told"/> on the UI thread), until disposed: what a
+    /// page lists of the paired devices (<c>BluetoothList.Watch</c>). It is no watcher: it starts no pass of its own.
+    /// </summary>
+    public IDisposable Listen(Action told)
+    {
+        ArgumentNullException.ThrowIfNull(told);
+        var listener = new Listener(this, told);
+        _listeners.Add(listener);
+        return listener;
     }
 
     public void Refresh()
@@ -141,6 +154,11 @@ internal sealed class BluetoothDeviceService : IBluetoothDevices
         {
             watcher.Tell();
         }
+
+        foreach (var listener in _listeners.ToArray())
+        {
+            listener.Tell();
+        }
     }
 
     private void Leave(Watcher watcher)
@@ -160,6 +178,24 @@ internal sealed class BluetoothDeviceService : IBluetoothDevices
         _cancel = null;
         _again = false;
         _pass = BluetoothInventory.Pass.Of(BluetoothStatus.Loading);
+    }
+
+    /// <summary>[S-16664] A page's listener: told as the widgets are, never a reason to read.</summary>
+    private sealed class Listener(BluetoothDeviceService owner, Action told) : IDisposable
+    {
+        public void Tell()
+        {
+            try
+            {
+                told();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(Scope, "a page failed to take a new pass", ex);
+            }
+        }
+
+        public void Dispose() => owner._listeners.Remove(this);
     }
 
     private sealed class Watcher(BluetoothDeviceService owner, bool signal, Action onChanged) : IDisposable

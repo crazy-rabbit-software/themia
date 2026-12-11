@@ -34,6 +34,7 @@ internal sealed class DeviceBatteryService : IDeviceBatteries
 
     private readonly DispatcherQueue _dispatcher;
     private readonly List<Watcher> _watchers = [];
+    private readonly List<Listener> _listeners = [];
     private readonly List<DeviceWatch> _devices = [];
     private DeviceWatch? _nodes;
     private HashSet<Guid> _nodeContainers = [];
@@ -73,6 +74,18 @@ internal sealed class DeviceBatteryService : IDeviceBatteries
         }
 
         return watcher;
+    }
+
+    /// <summary>
+    /// [S-17624] Be told after every read, and when one starts (<paramref name="told"/> on the UI thread), until disposed: what a
+    /// page lists of the batteries (<c>DeviceBatteryList.Watch</c>). It is no watcher: it starts no read of its own.
+    /// </summary>
+    public IDisposable Listen(Action told)
+    {
+        ArgumentNullException.ThrowIfNull(told);
+        var listener = new Listener(this, told);
+        _listeners.Add(listener);
+        return listener;
     }
 
     public void Refresh() => Read(full: true);
@@ -167,6 +180,11 @@ internal sealed class DeviceBatteryService : IDeviceBatteries
         foreach (var watcher in _watchers.ToArray())
         {
             watcher.Tell();
+        }
+
+        foreach (var listener in _listeners.ToArray())
+        {
+            listener.Tell();
         }
     }
 
@@ -370,6 +388,24 @@ internal sealed class DeviceBatteryService : IDeviceBatteries
                 Log.Debug(Scope, $"device watcher stop: {ex.GetType().Name}");
             }
         }
+    }
+
+    /// <summary>[S-17624] A page's listener: told as the widgets are, never a reason to read.</summary>
+    private sealed class Listener(DeviceBatteryService owner, Action told) : IDisposable
+    {
+        public void Tell()
+        {
+            try
+            {
+                told();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(Scope, "a page failed to take a new read", ex);
+            }
+        }
+
+        public void Dispose() => owner._listeners.Remove(this);
     }
 
     private sealed class Watcher(DeviceBatteryService owner, Action onChanged) : IDisposable
