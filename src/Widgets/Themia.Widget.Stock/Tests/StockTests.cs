@@ -18,6 +18,42 @@ namespace Themia.Widget.Stock.Tests;
 public sealed class StockTests
 {
     [Fact]
+    public void S17702_its_one_style_picker_holds_the_three_bases_and_the_two_graphs_over_the_stored_pair()
+    {
+        // WR-60: one picker, five choices, stored as Style and Base as before.
+        var config = new StockConfig();
+        var styled = (IStyled)config;
+        Assert.Equal(["row", "thinRow", "tile", "graphBehind", "graphBelow"], styled.Styles.Select(s => s.Name));
+        Assert.Equal(0, styled.StyleValue);
+
+        int Of(string name) => styled.Styles.Single(s => s.Name == name).Value;
+
+        // A base choice is the Number style in that base.
+        Assert.True(WidgetStyles.Set(config, Of("tile")));
+        Assert.Equal((StockStyle.Number, Themia.Sdk.Bases.ItemBase.Tile), (config.Style, config.Base));
+        Assert.Equal(Of("tile"), styled.StyleValue);
+
+        // A graph choice leaves the base as stored; the graph keeps the row item whatever it is.
+        Assert.True(WidgetStyles.Set(config, Of("graphBelow")));
+        Assert.Equal((StockStyle.GraphBelow, Themia.Sdk.Bases.ItemBase.Tile), (config.Style, config.Base));
+        Assert.Equal(Of("graphBelow"), styled.StyleValue);
+        Assert.Equal(StockLayout.Sizing(new StockConfig { Style = StockStyle.GraphBelow }), StockLayout.Sizing(config));
+
+        Assert.True(WidgetStyles.Set(config, Of("thinRow")));
+        Assert.Equal((StockStyle.Number, Themia.Sdk.Bases.ItemBase.Thin), (config.Style, config.Base));
+        Assert.True(WidgetStyles.Set(config, Of("row")));
+        Assert.Equal((StockStyle.Number, Themia.Sdk.Bases.ItemBase.Row), (config.Style, config.Base));
+
+        // Its base is never the shared base line (a second line called Style).
+        Assert.False(((Themia.Sdk.Bases.IItemBase)config).OffersBase);
+
+        // A stored style this build does not know is repaired to the first choice.
+        styled.StyleValue = 9;
+        Assert.NotNull(WidgetStyles.Repair(config));
+        Assert.Equal((StockStyle.Number, Themia.Sdk.Bases.ItemBase.Row), (config.Style, config.Base));
+    }
+
+    [Fact]
     public void S1308_ExtendedBarsAreAskedForOnlyWhereTheyExist()
     {
         Assert.True(new StockConfig { ShowExtendedHours = true, Range = QuoteRange.FiveDays }.WantsPrePost);

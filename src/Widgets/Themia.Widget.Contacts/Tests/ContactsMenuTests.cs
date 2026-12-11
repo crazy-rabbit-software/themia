@@ -50,7 +50,7 @@ public sealed class ContactsMenuTests
         ContactsMenu.Lines(lines, config, Work);
 
         Assert.Equal(
-            [ContactsStr.Contacts_Person.Text(), Str.Items_Parts.Text(), Str.Items_Base.Text(), string.Empty, Str.WidgetUi_AccountsLabel.Text()],
+            [ContactsStr.Contacts_Person.Text(), Str.Items_Parts.Text(), Str.Styles_Label.Text(), string.Empty, Str.WidgetUi_AccountsLabel.Text()],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
     }
 

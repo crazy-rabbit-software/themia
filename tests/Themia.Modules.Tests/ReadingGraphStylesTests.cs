@@ -37,17 +37,18 @@ public sealed class ReadingGraphStylesTests
         Assert.True(WidgetPick.TryParse(key, out var pick));
         var memory = ModuleCatalog.Of(new WidgetId("memory"));
         var styles = ((IStyled)pick.CreateConfig()).Styles;
-        Assert.Equal(["number", "graphBehind", "graphBelow"], styles.Select(s => s.Name));
-        Assert.Equal(["Value", "Graph behind", "Graph below"], styles.Select(s => s.Label.Text()));
+        // [S-18686] Memory's Value is the stock's Row, its choice of the item alone in the row item beside Thin row and Tile.
+        Assert.Equal(["row", "thinRow", "tile", "graphBehind", "graphBelow"], styles.Select(s => s.Name));
+        Assert.Equal(["Row", "Thin row", "Tile", "Graph behind", "Graph below"], styles.Select(s => s.Label.Text()));
         Assert.Equal(0, ((IStyled)pick.CreateConfig()).StyleValue);
 
-        foreach (var name in new[] { "number", "graphBehind", "graphBelow" })
+        foreach (var (name, memorys) in new[] { ("row", "number"), ("graphBehind", "graphBehind"), ("graphBelow", "graphBelow") })
         {
             var config = pick.CreateConfig();
             var styled = (IStyled)config;
             styled.StyleValue = styled.Styles.Single(s => s.Name == name).Value;
             var sizing = pick.Descriptor.Sizing(config);
-            var (_, reading) = Styled(memory, name);
+            var (_, reading) = Styled(memory, memorys);
             Assert.Equal((reading.Natural, reading.Room, reading.KeepsHeight), (sizing.Natural, sizing.Room, sizing.KeepsHeight));
             Assert.Equal((reading.Min.Height, reading.Max.Height), (sizing.Min.Height, sizing.Max.Height));
 

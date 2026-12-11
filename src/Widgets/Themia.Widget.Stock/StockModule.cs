@@ -79,15 +79,11 @@ public sealed class StockModule : IWidgetModule
     {
         StockMenu.Lines(menu, (StockConfig)config);
 
-        // [S-17720] The graph's type, while its style draws the graph.
+        // [S-17720] The graph's type, while its style draws the graph. [S-18686] The item base is a choice of its Style
+        // picker (Row, Thin row, Tile), never a second line called Style.
         if (((StockConfig)config).GraphAt is not null)
         {
             ChartMenuLines.Add(menu, (StockConfig)config);
-        }
-        else
-        {
-            // [S-18645] The Number style's items in the item base picked; a graph style keeps the row item.
-            menu.Lines.Add(Themia.Sdk.WinUI.Items.ItemMenuLines.Base(menu, (StockConfig)config));
         }
     }
 
