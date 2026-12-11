@@ -8419,9 +8419,10 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   List items of the item base (`MeterLook.Item`, `MeterView`'s item look over an `ItemList`, `MeterPart.Items`): the
   kind's glyph as the lead (36; Caution or Critical under pressure), its name as the title (the kind's own label, "Memory":
   the owner's sample "Memory / 16.6 of 32 GB", so [S-12801] does not hold here), one detail under it from what the kind
-  reads already (`MeterPart.Detail`: memory "17 GB of 32 GB", CPU its speed and temperature "3.41 GHz · 52 °C" from the
-  processor's figures, read only while this style is drawn, GPU its adapter's name, Disk "Read 13 MB/s · Write 3.1 MB/s",
-  Ping its host), its value at the end, its number over its unit ([S-17600]), and where the reading is a share (CPU, GPU,
+  reads already (`MeterPart.Detail`; since 2026-12-11 its live values and its thing in the title's brackets, [S-18900],
+  [S-18901]: memory "17 GB of 32 GB · 15 GB free", CPU its speed and temperature "3.41 GHz · 52 °C" from the
+  processor's figures, read only while this style is drawn, GPU its memory and temperature, Disk "R 13 MB/s · W 3.1 MB/s",
+  Ping its average and loss), its value at the end, its number over its unit ([S-17600]), and where the reading is a share (CPU, GPU,
   memory: `MeterPart.Shares`) its bar standing at the item's side ([S-17180]) in the reading's role; a rate or a latency has no
   bar. No reading yet or none: "--", the empty track where it has a bar, and why in the detail's place (WR-10). The
   **network** is one item as the disk is, download and upload apart in its detail ("↓ 4.2 MB/s · ↑ 310 KB/s"), both together
@@ -8433,6 +8434,22 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   as the one item and a click opens what the kind opens ([S-15745]); a moment pointed at on a chart of its subject stands
   in the first item's value, its time in the detail's place ([S-11912]). Tests `SystemAtomsTests.S17190_`, the kinds'
   tests.
+- **[S-18900]** **A reading's title names the thing it reads** (WR-77, owner 2026-12-11: "the disk widget should show the disk
+  name (C:) after the Disk title in brackets"; "generally speaking apply the pattern: Disk (C:/) / Metric1 12B/s - Metric2
+  15B/s - etc..."): an item of a system reading (and the gauge's name line, which is the same title) is its kind's name and,
+  where the widget is about one chosen thing among several, that thing in brackets after it through one format key the
+  languages order (`shell.items.titleOf`, `ReadingTexts.Title`, `MeterSource.Thing`, `MeterSource.ReadingTitle`): the disk's
+  drive as Windows writes it "Disk (C:)" (every drive together "Disk (All drives)"), a chosen network adapter "Network
+  (Wi-Fi)" (Automatic: none), a ping's host "Ping (1.1.1.1)", a GPU only where the PC has more than one adapter, by its short
+  name "GPU (RTX 4070)"; nothing in brackets where there is one such thing (CPU, Memory). This names what a Header may name
+  once over its group ([S-12800]); WR-77 is newer and wins for these items. Tests `ReadingTextsTests.S18900_`.
+- **[S-18901]** **A reading's subtitle is its live values** (WR-77: "for the gpu widget it should not show the static gpu name
+  as description. it should show values there."): the kind's most telling secondary readings from what its source reads
+  already (no new sampler, no faster polling), joined by the family's separator " · " (`ReadingTexts.Values`, as every item's
+  subtitle joins its parts; one not read is left off), never a static name; the item's value at its end stays what it is. The
+  item's least width stays its texts' start ([S-16637]: past it the line is cut with its ellipsis). A reading not there keeps
+  its face (WR-10): its name and "--" with why in the subtitle's place. Each kind's values are its module's SPEC. Tests
+  `ReadingTextsTests.S18901_`.
 - **[S-11002]** *(Retired by [S-14713] as a kind: a history is its metric's graph; what follows is `cpuCores`' Graphs
   style's band.)* **A history** starts headerless and draws the band alone, edge to edge, no number:
   160..640 wide, 48..200 tall, a new one 160 × 64 (`MeterSizing.History`); a wider card is a longer

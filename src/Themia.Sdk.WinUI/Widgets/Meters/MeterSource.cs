@@ -22,6 +22,9 @@ public interface IMeterFeed
     /// back (null): the meter is drawn absent, the reason on hover, and its series ignored meanwhile.
     /// </summary>
     void SetAbsent(string? reason);
+
+    /// <summary>[S-18901] The series' points over the reading's span, oldest first (none before the watch): what a kind's values over its window are read from (the ping's average and loss).</summary>
+    IReadOnlyList<SeriesPoint> Recent { get; }
 }
 
 
@@ -154,14 +157,23 @@ public abstract class MeterSource
 
 
     /// <summary>
-    /// [S-17190] The reading's name as its item's title (owner, 2026-12-08, his sample "Memory / 16.6 of 32 GB"): the kind's
-    /// own label.
+    /// [S-17190] The reading's name (owner, 2026-12-08, his sample "Memory / 16.6 of 32 GB"): the kind's own label.
     /// </summary>
     public virtual string ReadingName => ModuleCatalog.Of(Kind).Label.Text();
 
     /// <summary>
-    /// [S-17190] One useful detail of the reading under its name, from what the kind reads already ("16.6 GB of 32 GB",
-    /// "3.42 GHz · 54 °C"); empty for none. A reading not available says why instead (<see cref="MeterReading.Reason"/>).
+    /// [S-18900] The one thing the reading is about where its kind reads one chosen thing among several (the disk's drive "C:",
+    /// a chosen network adapter, a ping's host, a GPU where the PC has more than one); null where there is only one such thing.
+    /// </summary>
+    public virtual string? Thing => null;
+
+    /// <summary>[S-18900] The item's title and the gauge's name line (WR-77): <see cref="ReadingName"/>, <see cref="Thing"/> in brackets after it.</summary>
+    public string ReadingTitle => ReadingTexts.Title(ReadingName, Thing);
+
+    /// <summary>
+    /// [S-17190] [S-18901] The reading's live values under its name, from what the kind reads already, joined by
+    /// <see cref="ReadingTexts.Values"/> ("16.6 GB of 32 GB · 15.4 GB free", "3.42 GHz · 54 °C"), never a static name (WR-77);
+    /// empty for none. A reading not available says why instead (<see cref="MeterReading.Reason"/>).
     /// </summary>
     public virtual string Detail(MeterReading reading) => string.Empty;
 
@@ -174,7 +186,7 @@ public abstract class MeterSource
     /// in <paramref name="role"/> (the empty track without a reading, WR-10). The network's are two.
     /// </summary>
     public virtual IReadOnlyList<Item> Items(MeterReading reading, ColourRole role)
-        => [ReadingItem(Kind.Value, ReadingName, Badge(reading) ?? string.Empty, reading.Available ? reading.Primary : "--", reading.Available ? Detail(reading) : reading.Reason ?? Detail(reading), Shares ? (reading.Available ? reading.Fraction ?? 0 : 0) : null, role)];
+        => [ReadingItem(Kind.Value, ReadingTitle, Badge(reading) ?? string.Empty, reading.Available ? reading.Primary : "--", reading.Available ? Detail(reading) : reading.Reason ?? Detail(reading), Shares ? (reading.Available ? reading.Fraction ?? 0 : 0) : null, role)];
 
     /// <summary>
     /// [S-17190] One reading's item: <paramref name="glyph"/> leads in the secondary role (Caution or Critical under pressure, as
