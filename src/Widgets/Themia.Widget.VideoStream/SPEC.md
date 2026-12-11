@@ -65,7 +65,8 @@ releases everything.
   through `IStreamSink.OnFrame`; for MP4/HLS the player's natural video size); frame rate over the
   last 5 s of arrivals (`FrameRateMeter`, monotonic timestamps, "12 fps" / "2.5 fps"), shown only
   for an open MJPEG stream; transport MJPEG / Snapshot / Video / HLS. The age ticks through the
-  shared ticker at 1 s only while the strip is on screen and the stream is live, held once
+  shared ticker at 1 s only while the strip is on screen and the stream is live, never on a still (the
+  sample: `StreamChromeRules.AgeTicks`), held once
   (`TickLease`): the ticker fires a new subscription at once, inside Subscribe, and that first tick
   asked again and subscribed again until the stack overflowed whenever the strip first showed on a
   live stream (2026-10-29). (Tests `TickLeaseTests`.)

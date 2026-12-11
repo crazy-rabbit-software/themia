@@ -106,6 +106,14 @@ public sealed class StreamChromeTests
         Assert.Equal(string.Empty, StreamChromeRules.Transport(StreamTransport.Unsupported));
     }
 
+    [Theory]
+    [InlineData(true, true, false, true)]
+    [InlineData(false, true, false, false)]
+    [InlineData(true, false, false, false)]
+    [InlineData(true, true, true, false)]
+    public void S1313_the_age_ticks_over_a_live_stream_on_screen_and_never_on_a_still(bool strip, bool live, bool still, bool expected)
+        => Assert.Equal(expected, StreamChromeRules.AgeTicks(strip, live, still));
+
     [Fact]
     public void S1313_the_rate_is_frames_over_the_span_they_arrived_in()
     {
