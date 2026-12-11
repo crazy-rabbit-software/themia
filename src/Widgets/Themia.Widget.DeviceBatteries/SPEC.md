@@ -76,6 +76,9 @@ receiver here reports no battery to Windows and is correctly not listed.
   Show charging devices: every device there now, hidden ones too, in the list's order, each with its kind's glyph and its
   name ("Unknown device" for none); a box shows or hides it, a drag (or Ctrl+Up/Down) orders it. Before the first read it
   says there is none. Tests `DeviceBatteriesChoiceTests`.
+- **[S-17624]** The page follows the host's reads while it is shown (`DeviceBatteryList.Watch`, `MenuFollow`, [S-3746]): one
+  built before the first read is built again, once, when a read offers other devices (WR-73's cause on the Bluetooth device,
+  [S-16664]). Tests `DeviceBatteriesChoiceTests.S17624_`.
 - View links: a row read through a Bluetooth endpoint is that device by its address (a container's or a
   controller's reading none); the pointer on it publishes the device, and a row takes the hover fill while its device
   is pointed at elsewhere on the view ([S-11955], [S-11958]).
