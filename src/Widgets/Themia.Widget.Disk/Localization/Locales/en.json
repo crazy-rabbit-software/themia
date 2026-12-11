@@ -1,6 +1,7 @@
 {
   "$englishOnly": [
-    "styles.disk.readWrite",
+    "styles.disk.read",
+    "styles.disk.write",
     "widgetsA.catalog.diskRead.label",
     "widgetsA.catalog.diskRead.description",
     "widgetsA.catalog.diskWrite.label",
@@ -12,5 +13,6 @@
   "widgetsA.catalog.diskRead.label": "Disk read",
   "widgetsA.catalog.diskWrite.description": "A drive's writes per second",
   "widgetsA.catalog.diskWrite.label": "Disk write",
-  "styles.disk.readWrite": "R {read} · W {write}"
+  "styles.disk.read": "R {rate}",
+  "styles.disk.write": "W {rate}"
 }

@@ -25,7 +25,7 @@ I/O meters' are `IoStylesHostTests`.
 - **[S-1168]** Its options are on the properties menu ([S-3719], user request 2026-10-19), no settings
   page: Appearance, then Drive (system drive / all drives / each drive Windows lists, a removed one
   offered as "not connected", the one held with the dot). Its styles (`DiskStyle`): **Number** (the device
-  item, [S-17190]: the drive glyph, "Disk" over its reads and writes apart, "R 13 MB/s · W 3.1 MB/s" (short: both rates stand in an item 270 wide), the rate at 28
+  item, [S-17190]: the drive glyph, "Disk (C:)" ([S-18902]) over its reads and writes apart, "R 13 MB/s · W 3.1 MB/s" (short: both rates stand in an item 270 wide), the rate at 28
   at the end, no bar: a rate is no share; one item tall, 60, 288 wide at least), **Graph behind** and **Graph below** ([S-17603]); the
   Bars retired 2026-12-09 (owner: "disk bars ... should not be a thing either", WR-28); the old Graph style is Graph below. No tier ladder is left.
 - **[S-1164]** **The disk series carries the writes**: a point of the hub's disk series is the drive's total (its first
@@ -37,12 +37,15 @@ I/O meters' are `IoStylesHostTests`.
   them. there should be separate widgets as well for upload, download, read and write, and the combined ones that are
   read/write and up/download."): `disk` stays the combined one (one item, "Disk", "R … · W …", the total), and
   **Disk read** (`diskRead`) and **Disk write** (`diskWrite`) are whole widgets beside it on the add page (System), each a
-  `DiskView` over `DiskSideMeter`: one item, the disk glyph, "Read" or "Write" over the drive it is about as Explorer
-  names it ("System (C:)", "All drives"; before a rate why there is none, [S-15167]), its own rate at the end ("--" before
-  one), no bar. Their styles are the
+  `DiskView` over `DiskSideMeter`: one item, the disk glyph, "Read (C:)" or "Write (C:)" over the other side's rate
+  ([S-18902]; before a rate why there is none, [S-15167]), its own rate at the end ("--" before one), no bar. Their styles are the
   readings' three, **Value**, **Graph behind** and **Graph below** (`DiskRateStyle`; no Bars: one rate is one item), with
   the graph's type ([S-17720]), sized as Memory's; their settings the drive (Disk's line, the shared `diskScope`); their
   links, their drive's and a moment's, and their click (Task Manager) Disk's.
+- **[S-18902]** **Its items' texts** (WR-77, root [S-18900], [S-18901]): the title the kind's name with the drive as Windows
+  writes it in brackets, "Disk (C:)", "Read (C:)", "Write (C:)" (every drive together "Disk (All drives)"); the subtitle its
+  values, Disk "R 13 MB/s · W 3.1 MB/s", Read the writes "W 3.1 MB/s", Write the reads "R 13 MB/s" (`DiskTexts`; the drive's
+  Explorer name, "System (C:)", stays the reading's tooltip, [S-1161]). Tests `DiskTextsTests.S18902_`.
 - **[S-15166]** The reads' and the writes' graph and a moment pointed at are their own rate out of the series' points
   (`MeterSource.GraphValue`, `ValueAt`, [S-17721]): the reads the total less the writes (never under 0), the writes the
   second value; a point without its second is a gap. Tests `DiskSideTests`.

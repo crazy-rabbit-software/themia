@@ -86,6 +86,9 @@ internal abstract class DiskPart(IWidgetHost widgetHost) : MeterSource
     /// <summary>[S-1161] The drive the reading is about, on the reading's hover.</summary>
     public override string? ReadingTip => Title();
 
+    /// <summary>[S-18902] The drive in the item's title, "Disk (C:)" (WR-77); every drive together "Disk (All drives)".</summary>
+    public override string? Thing => DiskTexts.Thing(Strings.Current, _config.Scope, _root);
+
     /// <summary>[S-1821] Against the window's peak, rounded up to a doubling of 1 MB/s.</summary>
     public override ChartScale Scale => DiskRules.Scale;
 

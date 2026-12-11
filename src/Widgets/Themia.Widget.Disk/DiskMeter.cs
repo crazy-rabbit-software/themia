@@ -4,6 +4,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Disk;
 
@@ -31,13 +32,32 @@ internal sealed class DiskMeter(IWidgetHost host) : DiskPart(host)
     };
 
     /// <summary>
-    /// [S-17190] Its reads and writes apart ("R 1.2 MB/s · W 340 KB/s", short so both rates stand in an item of the gallery's 270),
+    /// [S-17190] [S-18902] Its reads and writes apart ("R 1.2 MB/s · W 340 KB/s", short so both rates stand in an item of the gallery's 270),
     /// from the snapshot the reading comes from; [S-15167] before a rate, why there is none yet (WR-10).
     /// </summary>
     public override string Detail(MeterReading reading)
-        => Rates is { } rates
-            ? DiskStr.Styles_Disk_ReadWrite.Format(("read", Formatting.Rate(rates.Read)), ("write", Formatting.Rate(rates.Write)))
-            : DiskWaiting.Why(reading);
+        => Rates is { } rates ? DiskTexts.Values(rates) : DiskWaiting.Why(reading);
+}
+
+/// <summary>[S-18902] The disk items' texts (WR-77): the drive in the title's brackets, the rates as the values under it.</summary>
+internal static class DiskTexts
+{
+    /// <summary>"R 1.2 MB/s · W 340 KB/s": both rates, the reads first.</summary>
+    public static string Values(DiskRates rates)
+        => ReadingTexts.Values(Rate(DiskSide.Read, rates), Rate(DiskSide.Write, rates));
+
+    /// <summary>"R 1.2 MB/s" or "W 340 KB/s": one side's rate after its letter.</summary>
+    public static string Rate(DiskSide side, DiskRates rates)
+        => side == DiskSide.Read
+            ? DiskStr.Styles_Disk_Read.Format(("rate", Formatting.Rate(rates.Read)))
+            : DiskStr.Styles_Disk_Write.Format(("rate", Formatting.Rate(rates.Write)));
+
+    /// <summary>
+    /// The drive as Windows writes it ("C:") for the title's brackets, the one the config names or the system's; every drive
+    /// together "All drives".
+    /// </summary>
+    public static string Thing(Locale locale, DiskScope scope, string root)
+        => scope == DiskScope.AllDrives ? Strings.Get(locale, Str.WidgetsB_Disk_AllDrives) : DiskRules.Instance(root);
 }
 
 /// <summary>

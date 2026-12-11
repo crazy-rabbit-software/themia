@@ -73,18 +73,18 @@ public sealed class DiskSideTests
     [Theory]
     [InlineData(DiskSide.Read, "diskRead", "Read")]
     [InlineData(DiskSide.Write, "diskWrite", "Write")]
-    public void S1165_one_item_its_name_the_drive_under_it_its_own_rate_and_no_bar(DiskSide side, string kind, string title)
+    public void S1165_one_item_its_name_with_its_drive_its_own_rate_and_no_bar(DiskSide side, string kind, string title)
     {
         var meter = new DiskSideMeter(null!, side);
         Assert.Equal(kind, meter.Kind.Value);
         Assert.Equal(Formatting.Rate(side == DiskSide.Read ? 3_000_000 : 1_000_000), meter.Own(new DiskRates(3_000_000, 1_000_000)));
         Assert.Equal("--", meter.Own(null));
 
-        // Before the hub's disk snapshot: its name, why there is no rate yet ([S-15167], WR-10; it named the drive over "--"),
-        // "--", no bar.
+        // Before the hub's disk snapshot: its name with its drive ("Read (C:)", [S-18902]), why there is no rate yet ([S-15167],
+        // WR-10), "--", no bar.
         var reading = DiskRules.Reading(Locale.En, Rates, @"C:\");
         var item = Assert.Single(meter.Items(reading, ColourRole.Accent));
-        Assert.Equal(title, item.Title);
+        Assert.Equal($"{title} (C:)", item.Title);
         Assert.Equal(Str.Common_Loading.Text(), item.Subtitle);
         Assert.Equal("--", item.End!.Value);
         Assert.Null(item.Bar);

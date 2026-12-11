@@ -23,7 +23,7 @@ public enum DiskSide
 
 /// <summary>
 /// [S-1165] The drive's reads or its writes alone (owner, 2026-12-08: "there should be separate widgets as well for upload,
-/// download, read and write"): one item, the disk glyph, "Read" or "Write" over the drive it is about, its own rate at the end,
+/// download, read and write"): one item, the disk glyph, "Read (C:)" or "Write (C:)" over the other side's rate, its own rate at the end,
 /// no bar; its graph is that rate out of the disk series' points ([S-15166]). The drive's watch is the SDK's <see cref="DiskPart"/>.
 /// </summary>
 internal sealed class DiskSideMeter(IWidgetHost host, DiskSide side) : DiskPart(host)
@@ -50,11 +50,11 @@ internal sealed class DiskSideMeter(IWidgetHost host, DiskSide side) : DiskPart(
     public override string ReadingName => (side == DiskSide.Read ? Str.Details_Disk_Read : Str.Details_Disk_Write).Text();
 
     /// <summary>
-    /// [S-1165] The drive it is about as Explorer names it ("System (C:)", "All drives"); [S-15167] before its rate, why there is
-    /// none yet (WR-10).
+    /// [S-1165] [S-18902] The other side's rate ("W 340 KB/s" under Read: its drive is the title's, WR-77); [S-15167] before its
+    /// rate, why there is none yet (WR-10).
     /// </summary>
     public override string Detail(MeterReading reading)
-        => reading.Available && Rates is not null ? ReadingTip ?? string.Empty : DiskWaiting.Why(reading with { Available = false });
+        => reading.Available && Rates is { } rates ? DiskTexts.Rate(side == DiskSide.Read ? DiskSide.Write : DiskSide.Read, rates) : DiskWaiting.Why(reading with { Available = false });
 
     /// <summary>[S-1165] One item: its own rate at the end ("--" before one), never the total the series' reading writes.</summary>
     public override IReadOnlyList<Item> Items(MeterReading reading, ColourRole role)
