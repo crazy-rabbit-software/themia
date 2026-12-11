@@ -1,15 +1,12 @@
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
-using Themia.App.Shell.Config;
-using Themia.App.Widgets;
-using Themia.App.Widgets.Details;
 using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Themia.Widget.TopProcesses;
 
@@ -17,7 +14,10 @@ using Themia.Widget.TopProcesses;
 
 namespace Themia.Widget.TopProcesses;
 
-/// <summary>[S-2410] The busiest processes, ranked by processor or memory, one row each or one per program. SPEC.md beside this file.</summary>
+/// <summary>
+/// [S-2410] [S-9701] The busiest processes, ranked by processor or memory, one item each or one per program, on the item base in
+/// its styles as the other system lists (owner, 2026-12-11, WR-57). SPEC.md beside this file.
+/// </summary>
 public sealed class TopProcessesModule : IWidgetModule
 {
     /// <summary>[S-2017] A click on the card opens Task Manager.</summary>
@@ -34,20 +34,17 @@ public sealed class TopProcessesModule : IWidgetModule
         Label = TopProcessesStr.Details_Catalog_Processes_Label.Local(),
         Description = TopProcessesStr.Details_Catalog_Processes_Desc.Local(),
         Glyph = Glyphs.ListLayout,
-        Sizing = c => KitSizing.Sizing(Shown((TopProcessesConfig)c), addFooter: false),
+        Sizing = c => DeviceItems.Sizing((TopProcessesConfig)c),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredApp], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp]),
         Add = new(AddFolderId.System, 1, 0),
     };
 
-    /// <summary>[S-2412] [S-2440] Its rows as drawn: the config's count, two lines each (the list scrolls the rest).</summary>
-    private static KitRowsChoice Shown(TopProcessesConfig config) => KitRowsChoice.Of(config.Rows, config.Density);
-
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => TopProcessesMenu.Lines(menu, (TopProcessesConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new DetailView(host, new ProcessesPart());
+    public FrameworkElement CreateView(IWidgetHost host) => new TopProcessesView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

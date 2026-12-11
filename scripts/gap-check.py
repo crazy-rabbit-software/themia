@@ -377,7 +377,7 @@ def side_by_side(items, height):
 # calendar's year view; then "Fixed, gap at right" for the item base's Grid); no other kind's row of cells may stop short
 # of the right edge.
 WRAPPED = {'weatherForecast', 'calendar',
-           'drives', 'bluetooth', 'deviceBatteries', 'networkAdapters',
+           'drives', 'bluetooth', 'deviceBatteries', 'networkAdapters', 'topProcesses',
            'meetings', 'notifications', 'email', 'contacts', 'folder'}
 
 

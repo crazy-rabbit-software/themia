@@ -1089,9 +1089,13 @@
           "config": {
             "kind": "topProcesses",
             "sortBy": "Cpu",
-            "rows": 5,
             "groupByName": true,
-            "density": "Regular"
+            "rows": 5,
+            "gap": 0,
+            "hiddenParts": [],
+            "partOrder": [],
+            "style": "list",
+            "columnTitles": true
           }
         },
         {
