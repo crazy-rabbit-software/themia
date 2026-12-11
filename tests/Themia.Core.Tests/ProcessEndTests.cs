@@ -1,4 +1,3 @@
-using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Xunit;
@@ -18,22 +17,22 @@ public class ProcessEndTests
     [Fact]
     public void S2437_one_row_per_process_keys_each_by_its_pid_so_two_rows_of_one_name_are_two_rows()
     {
-        var rows = ProcessTable.Rows(Locale.En, ProcessTable.Rank(Read, ProcessSort.Cpu, group: false), ProcessSort.Cpu, 0, grouped: false);
+        var keys = ProcessTable.Rank(Read, ProcessSort.Cpu, group: false).Select(s => ProcessTable.RowKey(s, grouped: false)).ToList();
 
-        Assert.Equal(rows.Count, rows.Select(r => r.Key).Distinct().Count());
-        Assert.Contains("svchost#10", rows.Select(r => r.Key));
-        Assert.Contains("svchost#11", rows.Select(r => r.Key));
+        Assert.Equal(keys.Count, keys.Distinct().Count());
+        Assert.Contains("svchost#10", keys);
+        Assert.Contains("svchost#11", keys);
     }
 
     [Fact]
     public void S2437_a_grouped_row_is_keyed_by_its_program_and_stands_for_every_process_of_it()
     {
-        var rows = ProcessTable.Rows(Locale.En, ProcessTable.Rank(Read, ProcessSort.Cpu, group: true), ProcessSort.Cpu, 0, grouped: true);
-        var chrome = Assert.Single(rows, r => r.Key.Equals("chrome", StringComparison.OrdinalIgnoreCase));
+        var keys = ProcessTable.Rank(Read, ProcessSort.Cpu, group: true).Select(s => ProcessTable.RowKey(s, grouped: true));
+        var chrome = Assert.Single(keys, k => k.Equals("chrome", StringComparison.OrdinalIgnoreCase));
 
         Assert.Equal(
             [new ProcessIdentity(20, 5), new ProcessIdentity(21, 6)],
-            ProcessTable.Members(Read, chrome.Key, grouped: true).OrderBy(p => p.Pid));
+            ProcessTable.Members(Read, chrome, grouped: true).OrderBy(p => p.Pid));
     }
 
     [Fact]

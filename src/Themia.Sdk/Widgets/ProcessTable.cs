@@ -232,37 +232,6 @@ public static class ProcessTable
     }
 
     /// <summary>
-    /// [S-2412] The rows to list: the ranking cut to <paramref name="maxRows"/> (0 = no ceiling), the
-    /// ranked figure first and the other beside it. A group of several shows its count after the name.
-    /// [S-2433] Each row leads with its executable's icon (<paramref name="iconPath"/>), or the
-    /// program symbol when the path cannot be had. [S-2437] Each row's key is <see cref="RowKey"/>.
-    /// </summary>
-    public static List<DetailRow> Rows(Locale locale, IReadOnlyList<ProcessSample> ranked, ProcessSort sort, int maxRows, Func<ProcessSample, string?>? iconPath = null, bool grouped = true)
-    {
-        ArgumentNullException.ThrowIfNull(ranked);
-        var take = maxRows > 0 ? Math.Min(maxRows, ranked.Count) : ranked.Count;
-        var rows = new List<DetailRow>(take);
-
-        for (var i = 0; i < take; i++)
-        {
-            var s = ranked[i];
-            var cpu = Formatting.Percent(locale, s.Cpu);
-            var memory = Formatting.Bytes(locale, s.Memory);
-            var name = s.Count > 1 ? $"{s.Name} ({LocaleFormat.Integer(locale, s.Count)})" : s.Name;
-            var icon = iconPath?.Invoke(s);
-            var key = RowKey(s, grouped);
-
-            // [S-11965] Grouped, a row is its program; one row per process is one of the program's processes: no app.
-            var app = grouped ? AppKey(s.Name, icon) : null;
-            rows.Add(sort == ProcessSort.Memory
-                ? new DetailRow(key, name, memory, cpu, Symbol: RowSymbol.App, IconPath: icon, App: app)
-                : new DetailRow(key, name, cpu, memory, Symbol: RowSymbol.App, IconPath: icon, App: app));
-        }
-
-        return rows;
-    }
-
-    /// <summary>
     /// [S-11932] The app a process is on its view's links, keyed as screen time keys it: its executable's
     /// lower-case stem when its path is known, else its image name lower-cased (<c>Code</c> → <c>code</c>).
     /// </summary>

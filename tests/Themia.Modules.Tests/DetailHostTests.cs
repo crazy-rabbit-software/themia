@@ -24,7 +24,7 @@ public sealed class DetailHostTests
         // A hand-edited cadence is not a setting: the hub's one cadence reads every kind ([S-2503]).
         var processes = (TopProcessesConfig)ConfigJson.Read("TopProcesses", """{ "kind": "topProcesses", "intervalSeconds": 0 }""");
         Assert.Empty(processes.Repair());
-        Assert.Null(typeof(DetailConfig).GetProperty("IntervalSeconds"));
+        Assert.Null(typeof(TopProcessesConfig).GetProperty("IntervalSeconds"));
     }
 
     [Fact]

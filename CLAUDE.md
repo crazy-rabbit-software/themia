@@ -133,7 +133,7 @@ src/Themia.Sdk/    the widget SDK, pure (docs/WIDGET-KIT.md 4.2): no assembly of
   Kit/ (the widget kit's pure parts: KitItem, KitAction/KitMenu, KitKeys, KitSpec/KitPlanner (rich, lined, table, schedule, check looks), KitPages/KitDays, KitChecks, KitScreens, KitFreshness, IKitConfig, IKitSource)
   Services/ (the service layer: ServiceDescriptor and its strategy sets, sign-in members, RateLimitRules, ServiceFailures, paging, GraphQL/form envelopes)
   Model/ (WidgetConfig, FillChoice, RefreshPreferences, ContentAlign; Configs/: the shared config bases QuickToggle-,
-  PowerButton-, Weather-, SkyPlace-, Detail-, GaugeConfig and the config contracts ISetupRule, IPlaced, IContentAligned)
+  PowerButton-, Weather-, SkyPlace-, GaugeConfig and the config contracts ISetupRule, IPlaced, IContentAligned)
   SystemData/ (the hub's data: FeedKey, SourceId, Sources and their snapshots, MeterReading, series, SystemInterests
   with IReadsSystem, ISystemFeeds, WatchSlot) and the system rules in Widgets/ (meters, details, drives, audio, music)
   and the local stores' shared data and rules (clipboard history, alarms, focus, notifications, Notes/NoteMeta,
@@ -169,7 +169,7 @@ src/Themia.Sdk.WinUI/  the widget SDK, WinUI: IWidgetModule, IWidgetHost (+ IShe
                    ThemeBrush, ItemFill, ItemMenu, RowFocus, WidgetItems, ConfirmFlyout, RingPart,
                    UiLanguage, ScrollFade, Notices, the bases (Bases/: Items' tile, Gauge's GaugeView; Items/: the
                    item base's ItemView, ItemFace, ItemGraphFace, ItemList), the meters' non-visual plumbing
-                   (Widgets/Meters: MeterSource, MeterFeed), the details' shared views (DetailView, SparkBand,
+                   (Widgets/Meters: MeterSource, MeterFeed), the details' shared views (SparkBand,
                    CoreGraphGrid), AudioFeed, the screen-time widgets' shared parts, AddFooterRow,
                    RotatedBox; Modules/: the host's contracts (IWidgetHost's members, among them the file shell's:
                    FileIcons, FileClipboard, Folders, FileOps, ExplorerMenus, RecentFiles, AppLayouts, Streams; DesktopItems with its

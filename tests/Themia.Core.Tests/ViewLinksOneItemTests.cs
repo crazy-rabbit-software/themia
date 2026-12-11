@@ -221,17 +221,9 @@ public sealed class ViewLinksOneItemTests
         => Assert.Equal(drive is null ? null : new DriveLink(drive), LinkKeys.DriveRootLink(path));
 
     [Fact]
-    public void S11965_one_row_per_process_or_per_audio_session_is_no_app()
+    public void S11965_one_audio_session_is_no_app()
     {
-        ProcessSample[] samples =
-        [
-            new("chrome", 0.2, 100, 1, new ProcessIdentity(10, 1)),
-            new("chrome", 0.1, 90, 1, new ProcessIdentity(11, 1)),
-        ];
-
-        Assert.All(ProcessTable.Rows(Localization.Locale.En, samples, ProcessSort.Cpu, 0, _ => @"C:\chrome.exe", grouped: false), row => Assert.Null(row.App));
-        Assert.Equal("chrome", Assert.Single(ProcessTable.Rows(Localization.Locale.En, ProcessTable.Rank(samples, ProcessSort.Cpu, group: true), ProcessSort.Cpu, 0, _ => @"C:\chrome.exe", grouped: true)).App);
-
+        // One item per process is no app either: the module's TopProcessesTests.S9702_S11965_.
         var session = new MixerRow("{0.0.0}|chrome.exe%b{1}", "Chrome", @"C:\chrome.exe", 1, false, true, false, 1);
         Assert.Null(MixerRules.AppKey(session, grouped: false));
         Assert.Equal("chrome", MixerRules.AppKey(session, grouped: true));

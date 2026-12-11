@@ -150,16 +150,12 @@ public sealed class SystemDetailsTests
     }
 
     [Fact]
-    public void S2411_S2412_rows_rank_by_the_chosen_figure_and_stop_at_the_ceiling()
+    public void S2411_processes_rank_by_the_chosen_figure()
     {
         ProcessSample[] samples = [new("a", 0.9, 10), new("b", 0.1, 5000), new("c", 0.5, 20)];
 
-        var byMemory = ProcessTable.Rank(samples, ProcessSort.Memory, group: false);
-        var rows = ProcessTable.Rows(Locale.En, byMemory, ProcessSort.Memory, maxRows: 2);
-
-        Assert.Equal(["b", "c"], rows.Select(r => r.Key));
-        Assert.Equal("10%", rows[0].Second);
-        Assert.Equal(3, ProcessTable.Rows(Locale.En, byMemory, ProcessSort.Memory, 0).Count);
+        Assert.Equal(["b", "c", "a"], ProcessTable.Rank(samples, ProcessSort.Memory, group: false).Select(s => s.Name));
+        Assert.Equal(["a", "c", "b"], ProcessTable.Rank(samples, ProcessSort.Cpu, group: false).Select(s => s.Name));
     }
 
     // ---- [S-2433] process icons ------------------------------------------------------------------
@@ -204,7 +200,7 @@ public sealed class SystemDetailsTests
     }
 
     [Fact]
-    public void S2433_a_group_takes_its_oldest_members_icon_and_every_row_leads_with_one()
+    public void S2433_a_group_takes_its_oldest_members_icon()
     {
         ProcessSample[] samples =
         [
@@ -215,11 +211,6 @@ public sealed class SystemDetailsTests
 
         var grouped = ProcessTable.Rank(samples, ProcessSort.Cpu, group: true);
         Assert.Equal(new ProcessIdentity(20, 100), grouped[0].Process);
-
-        var rows = ProcessTable.Rows(Locale.En, grouped, ProcessSort.Cpu, 0, s => s.Process.Pid == 20 ? @"C:\chrome.exe" : null);
-        Assert.Equal(@"C:\chrome.exe", rows[0].IconPath);
-        Assert.Null(rows[1].IconPath);
-        Assert.All(rows, r => Assert.Equal(RowSymbol.App, r.Symbol));
     }
 
     [Fact]
