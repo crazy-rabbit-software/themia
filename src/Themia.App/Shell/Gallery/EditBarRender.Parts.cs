@@ -100,6 +100,10 @@ internal static partial class EditBarRender
             WidgetLines: id => lines is not null ? Stand(lines) : view.Find(id) is { } found ? Over(found.Kind, found.Config, () => { }) : null)
         {
             SharedLines = row => SharedRowLines.Of(row.Setting, row.Mixed, [.. view.Widgets.Where(w => row.Holders.Contains(w.Id)).Select(w => (w.Kind, w.Config))], Over, _ => { }),
+
+            // [S-2380] The Style tab's pictures as the surface draws them: the first selected widget, on a 1920 × 1080 display.
+            Subject = () => view.Widgets.FirstOrDefault(w => selection.Contains(w.Id)),
+            Looks = new StyleGround(new ScreenMetrics(1920, 1080), () => new DesignState()),
         };
 
         var kinds = view.Widgets.Where(w => selection.Contains(w.Id)).Select(w => WidgetPick.Of(w.Config)).Distinct().ToList();
