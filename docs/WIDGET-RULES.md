@@ -258,6 +258,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-63 The timer widgets may have a base design of their own.** 2026-12-11, shown three variants of where the
   controls go on the bases and asked which: "you dont have to follow the perfect base design, you may also create a new
   base design for these types of widgets or multiple base designs."
+- **WR-64 The timer widgets' buttons sit at the right edge.** 2026-12-11, shown the five timer widgets on the bases:
+  "the buttons generally should be all the way on the right side, for the views where it makes sense."
+- **WR-65 The timer widgets' progress bar is at the bottom, across the whole width.** 2026-12-11, same pictures: "the
+  progress bars for these widgets should be on the bottom and span the whole width."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
