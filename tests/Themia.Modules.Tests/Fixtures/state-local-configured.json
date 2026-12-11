@@ -136,6 +136,7 @@
           "scale": 1,
           "config": {
             "kind": "alarm",
+            "style": "row",
             "time": "07:30",
             "days": [
               "mon",
@@ -169,7 +170,7 @@
           "scale": 1,
           "config": {
             "kind": "focusSession",
-            "ring": false,
+            "style": "row",
             "minutes": 50,
             "doNotDisturb": false
           }
