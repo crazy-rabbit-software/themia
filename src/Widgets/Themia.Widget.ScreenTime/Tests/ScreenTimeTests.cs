@@ -36,12 +36,14 @@ public sealed class ScreenTimeTests
     {
         var hour = 3600L;
         var week = ScreenTimeReading.Total(window: true, total: 28 * hour, days: 7, dayLabel: "Today", []);
-        Assert.Equal(Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(4 * hour))), week.Title);
+        // WR-77: its name, its values under it.
+        Assert.Equal(ScreenTimeReading.Name, week.Title);
+        Assert.Equal(Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(4 * hour))), week.Subtitle);
         Assert.Equal(ScreenTimeRules.FormatDuration(28 * hour), week.End!.Value);
-        Assert.Equal(string.Empty, week.Subtitle);
 
         var day = ScreenTimeReading.Total(false, 7 * hour, 1, "Yesterday", []);
-        Assert.Equal("Yesterday", day.Title);
+        Assert.Equal(ScreenTimeReading.Name, day.Title);
+        Assert.Equal("Yesterday", day.Subtitle);
         Assert.Equal(Glyphs.Hours, day.Lead!.Glyph);
     }
 

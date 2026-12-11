@@ -32,8 +32,9 @@ sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `T
   at its right edge (WR-64..71), the forward one off on today, the back one off at the history's end ([S-454]). One item
   tall, 252..∞ wide (a new one 300; the least holds the widest total and the steps, `ScreenTimeReading.Sizing`). Tests
   `ScreenTimeTests.S11500_`.
-- **[S-11501]** **Its words** (`ScreenTimeReading.Total`): nothing more than the title and the time (no "Last 7 days", no
-  kind name, [S-12801]). Nothing recorded keeps the face (WR-48, [S-12813]): "--" drawn disabled, "Screen time is recorded
+- **[S-11501]** **Its words** (`ScreenTimeReading.Total`; WR-77, owner 2026-12-11: "generally speaking apply the pattern:
+  Disk (C:/) / Metric1 12B/s - Metric2 15B/s"): its name, "Screen time", as the title, under it its values (a window's
+  average per day, a day's label) and the total as the value; no "Last 7 days". Nothing recorded keeps the face (WR-48, [S-12813]): "--" drawn disabled, "Screen time is recorded
   while Themia runs" under the title; a period with nothing reads "<1m" with "No activity" under it. Tests
   `ScreenTimeTests.S11501_`.
 - **[S-11502]** Its page: **Period** (Day, Week, Month; a new one Week), then the shared hidden apps ([S-3323]). Tests
