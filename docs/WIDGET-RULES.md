@@ -268,6 +268,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   buttons for the focus widget should not be on the row under the time. they should be on the same row as the time all
   the way on the right side."; then "same for stopwatch and the other widgets that use the same base"; then "it should be
   like the focus session one does it."
+- **WR-68 A tile has one button, at its top right.** 2026-12-11, of the timers' tiles: "in the tile view there should just be
+  one button, it should be placed on the topright"
+- **WR-69 At most three buttons; the rest in the right-click menu.** 2026-12-11, same pass: "you can also remove some of the
+  unimportant buttons and move them into the right click context menu. i would say max should be 3 buttons."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
