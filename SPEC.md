@@ -15853,11 +15853,12 @@ item base's machinery above draws them; what each base is stands in one place, t
   should not be on the row under the time. they should be on the same row as the time all the way on the right side.",
   "same for stopwatch and the other widgets that use the same base", "it should be like the focus session one does it."):
   the controls stand in the row's button slot, after the value block and 12 from it, ending on the item's right inset, the
-  row staying 60: the primary a text button in the accent at the row's button size (a switch the family's switch), every
-  further one an icon square of that button's height (28, `ItemControls.SlotSquare`; WR-70, owner 2026-12-11: "the buttons
-  dont have the same size (e.g. start and the icon buttons. they shoudl have the same size)") 4 apart (a state of two, the
-  alarm ringing, keeps its second there). Never a line of their
-  own under the face. The card is at least as wide as they need (`BaseStyles.Beside`). Tests `ItemControlsTests.S18691_`.
+  row staying 60: every one an icon square, the primary's in the accent (WR-71, owner 2026-12-11: "start and pause should
+  also be icon buttons", "generally if possible for these widgets it should just be icon buttons"; no control is a text
+  button), all at the row's button height (28, `ItemControls.SlotSquare`; WR-70: "the buttons dont have the same size
+  (e.g. start and the icon buttons. they shoudl have the same size)") 4 apart; a switch is the family's switch (a state of
+  two, the alarm ringing, stands as two squares in its place). Never a line of their own under the face. The card is at
+  least as wide as they need (`BaseStyles.Beside`). Tests `ItemControlsTests.S18691_`, `BaseStylesTests.S18700_`.
 - **[S-18692]** **On the thin row**: inline after the value, on the row's right inset (WR-64), 22 icon squares 4 apart, the
   primary's in the accent, at most three; the row stays 30. Tests `ItemControlsTests.S18692_`.
 - **[S-18697]** **At most three controls on a face** (WR-69, owner 2026-12-11: "you can also remove some of the unimportant

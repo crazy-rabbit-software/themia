@@ -64,9 +64,6 @@ public static class AlarmFace
     /// <summary>[S-18705] Its item's parts: the lead, the hint, the time; no bar; one control's slot (two while it rings).</summary>
     public static ItemShape Shape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: false, Note: false, Reading: true, BarAt: ItemBarAt.Value, Controls: 1);
 
-    /// <summary>[S-18705] The words its slot may hold: Snooze and Dismiss while it rings.</summary>
-    public static IReadOnlyList<string> Words(Locale locale) => [Strings.Get(locale, Str.Alarm_Snooze), Strings.Get(locale, Str.Alarm_Dismiss)];
-
     /// <summary>
     /// [S-18705] Its card: its base's (<see cref="BaseStyles.Sizing"/>) with the switch or the ring's two answers beside the
     /// texts; the thin row holds two squares (as wide as the switch).
@@ -83,8 +80,10 @@ public static class AlarmFace
             new AlarmStatus(AlarmPhase.Set, at.AddDays(1)),
         }.Select(s => AlarmWords.Hint(locale, s, plan, at, TimeZoneInfo.Utc));
         var lines = ItemLayout.WidestLine([AlarmWords.Name(locale, config), .. hints]);
-        var shape = on == ItemBase.Thin ? Shape with { Controls = 2 } : Shape;
-        return BaseStyles.Sizing(on, shape, lines, ItemLayout.ValueWidth(Worst(Unit(locale))), new GaugeSpec(Worst(Unit(locale))), Words(locale), aSwitch: true);
+
+        // Two squares while it rings (Snooze, Dismiss) stand where its switch does, on the row and the thin row.
+        var shape = on == ItemBase.Tile ? Shape : Shape with { Controls = 2 };
+        return BaseStyles.Sizing(on, shape, lines, ItemLayout.ValueWidth(Worst(Unit(locale))), new GaugeSpec(Worst(Unit(locale))), aSwitch: true);
     }
 
     /// <summary>
