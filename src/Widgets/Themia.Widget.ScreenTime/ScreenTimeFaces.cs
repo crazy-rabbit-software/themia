@@ -9,8 +9,8 @@ using Themia.Sdk.WinUI;
 namespace Themia.Widget.ScreenTime;
 
 /// <summary>
-/// [S-17410] The screen-time widget's one view: the face its style draws (the reading, the apps, the chart's bars or calendar,
-/// the ring), each the view it was as a kind of its own, built here and swapped for another when the style changes (the
+/// [S-17410] The screen-time widget's one view: the face its style draws (the total, the apps, the bars), built here and
+/// swapped for another when the style changes (the
 /// face left detached, the new one bound, attached and sized as the card stands). Everything the card asks of a view is
 /// the face's: its keys, its actions, its top edge, its size; a face without the part answers as a view without it does.
 /// </summary>
@@ -34,20 +34,18 @@ internal sealed partial class ScreenTimeFaces : Grid, IWidgetView, IWidgetSurfac
         Children.Add(_face);
     }
 
-    /// <summary>[S-17410] Which of the four views a style draws: the chart's two styles are the one chart view.</summary>
+    /// <summary>[S-17410] Which view a style draws.</summary>
     internal static ScreenTimeFace FaceOf(ScreenTimeStyle style) => style switch
     {
         ScreenTimeStyle.Apps => ScreenTimeFace.Apps,
-        ScreenTimeStyle.Bars or ScreenTimeStyle.Calendar => ScreenTimeFace.Chart,
-        ScreenTimeStyle.Donut => ScreenTimeFace.Donut,
+        ScreenTimeStyle.Bars => ScreenTimeFace.Bars,
         _ => ScreenTimeFace.Reading,
     };
 
     private FrameworkElement Make(ScreenTimeFace face) => face switch
     {
         ScreenTimeFace.Apps => new ScreenTimeAppsView(_host),
-        ScreenTimeFace.Chart => new ScreenTimeChartView(_host),
-        ScreenTimeFace.Donut => new ScreenTimeDonutView(_host),
+        ScreenTimeFace.Bars => new ScreenTimeBarsView(_host),
         _ => new ScreenTimeView(_host),
     };
 
@@ -134,11 +132,10 @@ internal sealed partial class ScreenTimeFaces : Grid, IWidgetView, IWidgetSurfac
     public bool OwnsTopEdge => _face is IWidgetTopEdge { OwnsTopEdge: true };
 }
 
-/// <summary>[S-17410] The four views the screen-time styles draw with.</summary>
+/// <summary>[S-17410] The three views the screen-time styles draw with.</summary>
 internal enum ScreenTimeFace
 {
     Reading,
     Apps,
-    Chart,
-    Donut,
+    Bars,
 }

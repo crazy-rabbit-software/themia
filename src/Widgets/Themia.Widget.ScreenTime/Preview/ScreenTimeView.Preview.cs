@@ -7,7 +7,7 @@ namespace Themia.Widget.ScreenTime;
 internal sealed partial class ScreenTimeView : IWidgetPreviewState
 {
     /// <summary>The sample history's states and <c>off</c>: nothing recording, the default kept ([S-12813]).</summary>
-    public IReadOnlyList<string> PreviewStates => [.. SampleScreenTime.States, "off"];
+    public IReadOnlyList<string> PreviewStates => [.. SampleScreenTime.States, "empty", "off"];
 
     public Task ShowPreviewStateAsync(string state)
     {

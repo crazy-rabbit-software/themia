@@ -1325,7 +1325,6 @@
             "style": "reading",
             "period": "Week",
             "rows": 5,
-            "lines": 1,
             "showAverage": true,
             "showPercent": false
           }

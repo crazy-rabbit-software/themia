@@ -2,6 +2,5 @@
   "screenTime.label": "የማያ ገጽ ጊዜ",
   "screentime.metric.average": "የዕለት አማካይ",
   "screentime.metric.percent": "ከጠቅላላው ድርሻ",
-  "styles.screenTimeChart.bars": "አሞሌዎች",
-  "styles.screenTimeChart.calendar": "ቀን መቁጠሪያ"
+  "styles.screenTimeChart.bars": "አሞሌዎች"
 }

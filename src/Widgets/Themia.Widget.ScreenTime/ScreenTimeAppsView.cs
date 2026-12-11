@@ -1,15 +1,17 @@
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.ScreenTime;
 using Glyphs = Themia.App.Shell.Glyphs;
@@ -17,18 +19,17 @@ using Glyphs = Themia.App.Shell.Glyphs;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-3350] The apps of the day (or the week, or the month), busiest first, as a kit list ([S-7074]) shaped by
-/// <see cref="ScreenTimeAppsSpec"/> under the day's line ([S-454]). A row is hovered or selected for every screen-time
-/// widget on the view: the chart and the donut light the same app ([S-3353]), and a click picks it.
+/// [S-3350] The apps of the day (or the week, or the month), busiest first, as row items on the item base
+/// (<see cref="ItemList"/>, WR-25, WR-30; <see cref="ScreenTimeApps"/> maps them) under the day's line ([S-454]). An item is
+/// hovered or selected for every screen-time widget on the view: the total and the bars follow the same app ([S-3353]), and
+/// a click picks it. Nothing recorded, or nothing in the period, is the message base ([S-18670]).
 /// <para>
 /// The history is the app's one tracker ([S-458]); the widget has no timer of its own.
 /// </para>
 /// </summary>
 internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetSizeAware
 {
-    /// <summary>Nothing on a row ages: the list is redrawn when the tracker says; this is only the binding's slowest tick.</summary>
-    private static readonly TimeSpan Redraw = TimeSpan.FromMinutes(15);
-
+    private readonly IWidgetHost _host;
     private readonly ScreenTimeLinks _links;
     private readonly ScreenTimeDayNav _nav;
 
@@ -37,10 +38,9 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
     /// <summary>[S-450] The tracker, followed as every screen-time widget follows it.</summary>
     private readonly ScreenTimeFeed _feed;
-    private readonly KitBinding _binding;
-    private readonly AppsSource _source;
+    private readonly ItemList _list;
 
-    /// <summary>Each row the list drew and its app, for the links' one look; and the rows already hooked for the pointer.</summary>
+    /// <summary>Each item the list drew and its app, for the links' one look; and the items already hooked for the pointer.</summary>
     private readonly Dictionary<FrameworkElement, string> _rows = [];
     private readonly ConditionalWeakTable<FrameworkElement, object> _hooked = [];
 
@@ -50,18 +50,18 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     private IReadOnlyList<ScreenTimeSegment> _segments = [];
     private WidgetArea _area;
 
-    /// <summary>Whether the binding is attached: before the first attach and after a detach, a change draws nothing.</summary>
-    private bool _attached;
-
     public ScreenTimeAppsView(IWidgetHost host)
     {
-        _wiring = new ScreenTimeWiring(host, Changed, ApplyFocus);
+        _host = host;
+        _wiring = new ScreenTimeWiring(host, Render, ApplyFocus);
         (_links, _nav, _feed) = (_wiring.Links, _wiring.Nav, _wiring.Feed);
-        _source = new AppsSource(this);
-        _binding = new KitBinding(host, ScreenTimeAppsSpec.Spec, Glyphs.ScreenTime, ScreenTimeAppsSpec.Actions, Run)
+        _list = new ItemList(host)
         {
-            Look = new KitRichLook { Lead = item => AppIcon(item), LargeOnTwoLines = true },
-            Decorate = HookRow,
+            Arrangement = ItemStyle.List,
+            Opened = item => Select(item.Id),
+            Menu = item => ScreenTimeApps.Menu(item, _host.IsPreview, () => _feed.Source),
+            Lead = (lead, side) => lead.Key is { Length: > 0 } path ? AppIcon(lead, path, side) : null,
+            Decorate = Hook,
             Redrawing = _rows.Clear,
             CursorMoved = item => Hover(item?.Id),
         };
@@ -69,26 +69,23 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         // [S-11928] A day selected on the view (a calendar's click) is the day a Day period shows.
         _wiring.FollowSelectedDay(() => _config.Period);
 
-        // The space under the rows takes taps, so a click there lets the selection go ([S-3302]).
+        // The space under the items takes taps, so a click there lets the selection go ([S-3302]).
         Background = Family.Brush(ColourRole.Clear);
-        Tapped += (_, _) =>
+        Tapped += (_, e) =>
         {
-            if (_links.ClearSelection())
+            if (ReferenceEquals(e.OriginalSource, this) && _links.ClearSelection())
             {
                 ApplyFocus();
             }
         };
 
-        // [S-454] [S-12481] The day and its arrows, the content's first line; the list under it.
+        // [S-454] [S-12481] The day and its arrows, the content's first line; the items under it.
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         _nav.Line.Margin = Family.SideInset;
-        SetRow(_binding.List, 1);
-        SetRow(_binding.State, 1);
+        SetRow(_list, 1);
         Children.Add(_nav.Line);
-        Children.Add(_binding.List);
-        Children.Add(_binding.State);
-        _binding.Status.Place(this);
+        Children.Add(_list);
     }
 
     /// <summary>[S-454] Back to today, while a past day is pinned.</summary>
@@ -99,66 +96,64 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
-        _attached = true;
         _wiring.Attach(_surface);
-        _nav.Update(_config.Period);
-        _binding.Attach(ticker, _source, _config, Redraw);
+        Render();
     }
 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
-        if (_attached)
-        {
-            _nav.Update(_config.Period);
-            Size();
-            _binding.Apply(_source, _config, Redraw, show: false);
-        }
+        Render();
     }
 
     public void ApplySize(WidgetArea area)
     {
+        var rows = Held();
         _area = area;
         Size();
+        if (Held() != rows)
+        {
+            Render();
+        }
     }
 
     public void Detach()
     {
-        _attached = false;
         _wiring.Detach();
-        _binding.Dispose();
         _rows.Clear();
     }
 
-    /// <summary>[S-12815] Under the day line the rows start under it and have the room under it; with none, on the card's top edge.</summary>
+    /// <summary>[S-12815] Under the day line the items start under it and have the room under it; with none, on the card's top edge.</summary>
     private void Size()
     {
-        var line = _nav.Line.Visibility == Visibility.Visible;
-        _binding.List.UnderLine = line;
-        var over = line ? ScreenTimeModule.DayLine(_config.Period) : 0;
-        _binding.Size(_area.IsMeasured ? _area with { Height = Math.Max(0, _area.Height - over) } : _area);
-    }
-
-    private void Changed()
-    {
-        if (_attached)
-        {
-            _nav.Update(_config.Period);
-            _source.Raise();
-        }
+        var over = ScreenTimeModule.DayLine(_config.Period);
+        _list.Size(_area.IsMeasured ? _area with { Height = Math.Max(0, _area.Height - over) } : _area);
     }
 
     /// <summary>
-    /// [S-3351] [S-11510] The rows the card reaches; when apps are left over the last row is "Other", so the rows add up to
-    /// the total. Nothing recorded, or no activity in the period, is the state row.
+    /// [S-11510] The items the card holds whole: the room under the day's line down to the card's foot (the area stands one inset
+    /// under the card's top, which the list's items take too); its rows' natural before it is measured.
     /// </summary>
-    private KitRead Read()
+    private int Held() => ScreenTimeApps.Held(_area.IsMeasured ? _area.Height + FamilySpace.Inset - ScreenTimeModule.DayLine(_config.Period) : double.NaN, _config, ItemGrid.Default());
+
+    /// <summary>
+    /// [S-3351] [S-11510] The items the card holds; when apps are left over the last is "Other", so the items add up to the
+    /// total. Nothing recorded, or no activity in the period, is the message base.
+    /// </summary>
+    private void Render()
     {
+        if (_wiring.Detached)
+        {
+            return;
+        }
+
+        _nav.Update(_config.Period);
+        Size();
         if (_feed.Source is null)
         {
-            _data = null;
-            _segments = [];
-            return new KitRead([], [], Stated: new KitStated(Str.WidgetsC_ScreenTime_NotRecording.Text(), Problem: false));
+            (_data, _segments) = (null, []);
+            _list.ShowState(new ItemListState(StatusKind.Empty, Glyphs.Hours, Str.WidgetsC_ScreenTime_NotRecording.Text()));
+            return;
         }
 
         var data = ScreenTimeData.Build(_feed.Source, _config.Period, _nav.Pinned);
@@ -166,96 +161,44 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         if (data.Total <= 0)
         {
             _segments = [];
-            return new KitRead([], [], Stated: new KitStated((data.Window ? Str.WidgetsC_ScreenTime_NoActivityPeriod : Str.Screentime_NoActivity).Text(), Problem: false));
-        }
-
-        var shown = _config.RowsShown;
-        var held = _binding.Area.IsMeasured ? KitPlanner.Reach(_binding.Area, shown.Lines).Shown : shown.Rows;
-        var plan = ScreenTimeAppsLayout.Apps(_config, held);
-        var named = ScreenTimeRules.ListNamed(plan.Rows, data.Apps.Count);
-        _segments = plan.Rows == 0 ? [] : ScreenTimeRules.Segments(data.Apps, data.Total, named, Str.Screentime_Other.Text());
-        var average = data.Window && _config.ShowAverage;
-        var locale = Strings.Current;
-
-        var items = new List<KitItem>();
-        foreach (var segment in _segments.Take(plan.Rows))
-        {
-            var perDay = ScreenTimeRules.DailyAverage(segment.Seconds, data.Days);
-
-            // [S-3350] The second line: the share, then a window's average, as far as they are on.
-            List<string> figures = [];
-            if (_config.ShowPercent)
-            {
-                figures.Add(ScreenTimeLook.Percent(segment.Seconds, data.Total));
-            }
-
-            if (average)
-            {
-                figures.Add(Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(perDay))));
-            }
-
-            items.Add(ScreenTimeAppsSpec.Item(segment, figures.Count == 0 ? null : string.Join(" · ", figures)));
-        }
-
-        return new KitRead(items, [new KitOutcome(null, FetchStatus.Ok)]);
-    }
-
-    /// <summary>[S-2272] The app's icon at the lead's size; while it loads, or when it has none, the dot of its tone.</summary>
-    private FrameworkElement AppIcon(KitItem item)
-    {
-        var size = _config.RowsShown.Lines > 1 ? FamilyShape.IconLarge : FamilyShape.Icon;
-        var tones = ScreenTimeRules.Tones(_segments);
-        var tone = ScreenTimeRules.ToneOf(tones, item.Id);
-        var dot = new Border
-        {
-            Width = FamilyShape.Icon,
-            Height = FamilyShape.Icon,
-            CornerRadius = Family.Round(FamilyShape.Icon, FamilyShape.Icon),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            Background = ScreenTimeLook.Brush(tone),
-            Opacity = tone.Alpha,
-        };
-
-        var icon = new Grid { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center, Children = { dot } };
-        var lead = new AppIconLead(dot, () => icon);
-        lead.Image.Width = size;
-        lead.Image.Height = size;
-        icon.Children.Add(lead.Image);
-        icon.ActualThemeChanged += (_, _) => lead.ThemeChanged();
-        lead.Show(_segments.FirstOrDefault(s => s.Key == item.Id)?.Path);
-        return icon;
-    }
-
-    /// <summary>[S-3350] Hide an app from every screen-time widget.</summary>
-    private void Run(KitItem item, KitAction action)
-    {
-        if (action.Id == ScreenTimeAppsSpec.HideId && item.Id != ScreenTimeRules.OtherKey)
-        {
-            ScreenTimeLook.Hide(_feed.Source, item.Id);
-        }
-    }
-
-    /// <summary>[S-3353] A row the list drew: its app, lit by the links, the pointer on it the view's hover, a click its pick.</summary>
-    private void HookRow(KitItem item, FrameworkElement row)
-    {
-        _rows[row] = item.Id;
-        if (_hooked.TryGetValue(row, out _))
-        {
+            _list.ShowState(new ItemListState(StatusKind.Empty, Glyphs.Hours, (data.Window ? Str.WidgetsC_ScreenTime_NoActivityPeriod : Str.Screentime_NoActivity).Text()));
             return;
         }
 
-        _hooked.Add(row, row);
-        row.PointerEntered += (_, _) => Hover(_rows.GetValueOrDefault(row), pointer: true);
-        row.PointerExited += (_, _) => Hover(null, pointer: true);
-        row.PointerCanceled += (_, _) => Hover(null, pointer: true);
-        row.Tapped += (_, _) =>
+        var held = Held();
+        _segments = ScreenTimeRules.Segments(data.Apps, data.Total, ScreenTimeRules.ListNamed(held, data.Apps.Count), Str.Screentime_Other.Text());
+        var items = _segments.Take(held).Select(s => ScreenTimeApps.Item(s, data, _config)).ToList();
+        _list.Show(items, new ItemDraw([], ScreenTimeApps.Shape(_config)));
+        ApplyFocus();
+    }
+
+    /// <summary>[S-2272] The app's icon at the lead's side over its glyph, the glyph standing until the icon is extracted.</summary>
+    private static Grid AppIcon(ItemLead lead, string path, double side)
+    {
+        var fallback = Family.Glyph(lead.Glyph, Math.Min(side, FamilyShape.IconLarge), lead.Role);
+        var holder = new Grid { Width = side, Height = side };
+        var icon = new AppIconLead(fallback, () => holder, () => (int)Math.Ceiling(side * Math.Max(1, holder.XamlRoot?.RasterizationScale ?? 2)));
+        icon.Image.Width = side;
+        icon.Image.Height = side;
+        holder.Children.Add(fallback);
+        holder.Children.Add(icon.Image);
+        holder.ActualThemeChanged += (_, _) => icon.ThemeChanged();
+        icon.Show(path);
+        return holder;
+    }
+
+    /// <summary>[S-3353] An item the list drew: its app, lit by the links, the pointer on it the view's hover.</summary>
+    private void Hook(Item item, FrameworkElement row)
+    {
+        _rows[row] = item.Id;
+        if (!_hooked.TryGetValue(row, out _))
         {
-            if (_rows.GetValueOrDefault(row) is { } app)
-            {
-                Select(app);
-            }
-        };
+            _hooked.Add(row, row);
+            row.PointerEntered += (_, _) => Hover(_rows.GetValueOrDefault(row), pointer: true);
+            row.PointerExited += (_, _) => Hover(null, pointer: true);
+            row.PointerCanceled += (_, _) => Hover(null, pointer: true);
+        }
+
         ApplyFocus();
     }
 
@@ -273,10 +216,10 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         ApplyFocus();
     }
 
-    /// <summary>[S-3353] [S-11901] Light the row pointed at and the row picked (the links' one look).</summary>
+    /// <summary>[S-3353] [S-11901] Light the item pointed at and the item picked (the links' one look).</summary>
     private void ApplyFocus()
     {
-        if (!_attached || _data is not { } data)
+        if (_wiring.Detached || _data is not { } data)
         {
             return;
         }
@@ -292,15 +235,15 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     // ---- keys ([S-3307], [S-1989]) -------------------------------------------------------------
 
     /// <summary>[S-1989] The list, or the days to step, take the keyboard on a click.</summary>
-    public bool WantsKeys => _attached && (_binding.List.WantsKeys || ScreenTimeRules.ClampPeriod(_config.Period) == ScreenTimePeriod.Day);
+    public bool WantsKeys => !_wiring.Detached && (_list.WantsKeys || ScreenTimeRules.ClampPeriod(_config.Period) == ScreenTimePeriod.Day);
 
     /// <summary>
-    /// [S-3307] [S-1989] The kit's keys move the cursor down the list, which lights the app in every screen-time widget on
-    /// the view; Enter and Space pick it; Left/Right step the day (a day period); Escape lets the cursor go.
+    /// [S-3307] [S-1989] The list's keys move the cursor down the items, which lights the app in every screen-time widget on
+    /// the view; Enter picks it; Left/Right step the day (a day period); Escape lets the cursor go.
     /// </summary>
     public bool HandleKey(WidgetKey key)
     {
-        if (!_attached)
+        if (_wiring.Detached)
         {
             return false;
         }
@@ -310,30 +253,6 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
             return ScreenTimeRules.ClampPeriod(_config.Period) == ScreenTimePeriod.Day && _nav.StepKey(key == WidgetKey.Right);
         }
 
-        var index = _binding.List.CursorIndex;
-        if (key is WidgetKey.Enter or WidgetKey.Space && index >= 0 && index < _binding.List.Items.Count)
-        {
-            Select(_binding.List.Items[index].Id);
-            return true;
-        }
-
-        return _binding.HandleKey(key);
-    }
-
-    /// <summary>[S-450] The tracker as a kit source: the apps of the period as the card holds them.</summary>
-    private sealed class AppsSource(ScreenTimeAppsView owner) : IKitSource
-    {
-        public event Action? Changed;
-
-        public bool Busy => false;
-
-        public void Show(bool refresh)
-        {
-            // ignore: the tracker says every change itself.
-        }
-
-        public KitRead Read() => owner.Read();
-
-        public void Raise() => Changed?.Invoke();
+        return _list.HandleKey(key);
     }
 }

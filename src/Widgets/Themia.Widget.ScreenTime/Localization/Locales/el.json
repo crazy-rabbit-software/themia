@@ -2,6 +2,5 @@
   "screenTime.label": "Χρόνος οθόνης",
   "screentime.metric.average": "Ημερήσιος μέσος όρος",
   "screentime.metric.percent": "Ποσοστό του συνόλου",
-  "styles.screenTimeChart.bars": "Μπάρες",
-  "styles.screenTimeChart.calendar": "Ημερολόγιο"
+  "styles.screenTimeChart.bars": "Μπάρες"
 }

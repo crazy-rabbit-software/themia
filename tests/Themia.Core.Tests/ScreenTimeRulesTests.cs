@@ -50,123 +50,6 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal(named, ScreenTimeRules.ListNamed(rows, apps));
     }
 
-    [Theory]
-    [InlineData(30, "<1m")]
-    [InlineData(37 * 60, "37m")]
-    [InlineData((4 * 3600) + (37 * 60), "4.6h")]
-    [InlineData((9 * 3600) + (58 * 60), "10h")]
-    [InlineData((12 * 3600) + (40 * 60), "13h")]
-    [InlineData(double.NaN, "<1m")]
-    public void S1210_compact_durations_drop_the_minutes(double seconds, string text)
-    {
-        Assert.Equal(text, ScreenTimeRules.CompactDuration(seconds));
-    }
-
-    [Fact]
-    public void S1210_the_ring_figure_is_a_readout_step_that_stands_inside_the_hole()
-    {
-        var seconds = (4 * 3600) + (37 * 60);
-
-        // A large hole that may take 40: the full duration on the largest step, its line under.
-        var large = ScreenTimeRules.Figure(seconds, FamilyType.Big40, 400, under: true);
-        Assert.Equal("4h 37m", large.Text);
-        Assert.Equal(FamilyType.Big40, large.Step);
-        Assert.True(large.Under);
-
-        // The same hole held to 28: the number stops there ([S-6702], [S-2220]).
-        Assert.Equal(FamilyType.Big28, ScreenTimeRules.Figure(seconds, FamilyType.Big28, 400, under: true).Step);
-
-        // A hole too small for "4h 37m" on 28: the compact duration on the step that holds it, never cut.
-        var mid = ScreenTimeRules.Figure(seconds, FamilyType.Big28, 72, under: true);
-        Assert.Equal("4.6h", mid.Text);
-        Assert.Equal(FamilyType.Big28, mid.Step);
-        Assert.True(ScreenTimeRules.InHole(ReadoutRules.Width(mid.Step, new ReadoutText(mid.Text)), mid.Step.LineHeight, 72));
-
-        // Smaller still: the compact duration in BodyStrong, the family's floor, and no line under.
-        var small = ScreenTimeRules.Figure(seconds, FamilyType.Big28, 40, under: true);
-        Assert.Equal("4.6h", small.Text);
-        Assert.Equal(FamilyType.BodyStrong, small.Step);
-        Assert.False(small.Under);
-    }
-
-    [Fact]
-    public void S1210_the_line_under_the_figure_is_shown_only_where_it_fits()
-    {
-        var seconds = (6 * 3600) + (50 * 60);
-
-        // A hole that holds "6.8h" on 28 but not its line under: the value keeps its step, the line goes.
-        var tight = ScreenTimeRules.Figure(seconds, FamilyType.Big28, 70, under: true);
-        Assert.Equal(FamilyType.Big28, tight.Step);
-        Assert.False(tight.Under);
-
-        // The figure's lines are cut to the hole's width at their height: a 3-4-5 circle, and none past it.
-        Assert.Equal(300, ScreenTimeRules.HoleWidth(400, 500), 3);
-        Assert.Equal(0, ScreenTimeRules.HoleWidth(60, 40));
-
-        // A roomy one keeps both; none is asked for, none is shown.
-        Assert.True(ScreenTimeRules.Figure(seconds, FamilyType.Big28, 180, under: true).Under);
-        Assert.False(ScreenTimeRules.Figure(seconds, FamilyType.Big28, 180, under: false).Under);
-    }
-
-    [Fact]
-    public void S2272_apps_are_a_ramp_of_the_accent_by_rank_and_other_is_tertiary_at_the_wash()
-    {
-        var segments = ScreenTimeRules.Segments([App("e", 5), App("a", 60), App("c", 15), App("b", 30), App("d", 10), App("f", 1)], 121, 5, "Other");
-
-        var tones = ScreenTimeRules.Tones(segments);
-
-        Assert.Equal(new ScreenTimeTone(true, 1), tones["a"]);
-        Assert.Equal(new ScreenTimeTone(true, 0.72), tones["b"]);
-        Assert.Equal(new ScreenTimeTone(true, 0.50), tones["c"]);
-        Assert.Equal(new ScreenTimeTone(true, 0.32), tones["d"]);
-
-        // Past the fourth and Other: the tertiary text role at the family's wash.
-        Assert.Equal(new ScreenTimeTone(false, FamilyShape.Wash), tones["e"]);
-        Assert.Equal(new ScreenTimeTone(false, FamilyShape.Wash), tones[ScreenTimeRules.OtherKey]);
-        Assert.Equal(new ScreenTimeTone(false, FamilyShape.Wash), ScreenTimeRules.ToneOf(tones, "not-drawn"));
-    }
-
-    [Fact]
-    public void S2272_an_apps_tone_is_its_rank_in_the_period_in_every_bar_and_stable_on_a_tie()
-    {
-        // The period's legend ranks the apps; each day's stack takes its tone from there, whatever that day's order.
-        var days = new[] { Day("2026-10-12", App("a", 10), App("b", 50)), Day("2026-10-13", App("a", 70), App("b", 5)) };
-        var legend = ScreenTimeRules.Segments(ScreenTimeRules.Aggregate(days, None), 135, 7, "Other");
-        var tones = ScreenTimeRules.Tones(legend);
-
-        Assert.True(tones["a"].Alpha > tones["b"].Alpha);
-        foreach (var day in days)
-        {
-            Assert.All(ScreenTimeRules.Stack(day.Apps, legend, 75), part => Assert.Equal(tones[part.Key], ScreenTimeRules.ToneOf(tones, part.Key)));
-        }
-
-        // Two apps with the same time keep one order: by key, so the tones do not swap between draws.
-        var tied = ScreenTimeRules.Tones(ScreenTimeRules.Segments([App("y", 30), App("x", 30)], 60, 7, "Other"));
-        Assert.Equal((1d, 0.72), (tied["x"].Alpha, tied["y"].Alpha));
-    }
-
-    [Theory]
-    [InlineData(0, null, null, 1)]
-    [InlineData(1, null, null, 0.72)]
-    [InlineData(3, "a", null, 1)]
-    [InlineData(3, null, "a", 1)]
-    public void S2272_a_parts_opacity_is_its_tone_full_when_lit(int rank, string? pointed, string? picked, double expected)
-        => Assert.Equal(expected, ScreenTimeRules.Opacity(ScreenTimeRules.Tone(rank), "a", pointed, picked), 6);
-
-    [Fact]
-    public void S11902_a_part_not_lit_keeps_its_tone_times_the_links_less()
-    {
-        // Pointed at elsewhere: the rest at 0.6 of their tone; picked: at 0.3.
-        Assert.Equal(FamilyShape.LinkPointed, ScreenTimeRules.Opacity(ScreenTimeRules.Tone(0), "a", "b", null), 6);
-        Assert.Equal(0.72 * FamilyShape.LinkPointed, ScreenTimeRules.Opacity(ScreenTimeRules.Tone(1), "a", "b", null), 6);
-        Assert.Equal(FamilyShape.LinkPicked, ScreenTimeRules.Opacity(ScreenTimeRules.Tone(0), "a", null, "b"), 6);
-
-        // Pointed and picked together: the picked look, the pointed part whole too.
-        Assert.Equal(1, ScreenTimeRules.Opacity(ScreenTimeRules.Tone(2), "b", "b", "c"), 6);
-        Assert.Equal(1, ScreenTimeRules.Opacity(ScreenTimeRules.Tone(2), "c", "b", "c"), 6);
-        Assert.Equal(0.5 * FamilyShape.LinkPicked, ScreenTimeRules.Opacity(ScreenTimeRules.Tone(2), "a", "b", "c"), 6);
-    }
-
     [Fact]
     public void S452_segments_are_shares_with_cumulative_offsets()
     {
@@ -200,14 +83,6 @@ public sealed class ScreenTimeRulesTests
         var over = ScreenTimeRules.Segments([App("a", 120)], 100, 5, "Other");
         Assert.Single(over);
         Assert.Equal(1, over[0].Fraction);
-    }
-
-    [Fact]
-    public void S452_initials_fall_back_to_a_question_mark()
-    {
-        Assert.Equal("G", ScreenTimeRules.Initial("Google Chrome"));
-        Assert.Equal("C", ScreenTimeRules.Initial("code"));
-        Assert.Equal("?", ScreenTimeRules.Initial("   "));
     }
 
     // ---- [S-455] hidden apps ----------------------------------------------------------------------
@@ -291,66 +166,6 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal(30, apps.Single().Seconds);
     }
 
-    [Fact]
-    public void S456_stacks_split_a_day_in_legend_order()
-    {
-        var legend = ScreenTimeRules.Segments(ScreenTimeRules.Aggregate(Window, None), 7500, 5, "Other");
-        var parts = ScreenTimeRules.Stack(Window[0].Apps, legend, 5400);
-
-        Assert.Equal(["code", "chrome"], parts.Select(p => p.Key));
-        Assert.Equal(1, parts.Sum(p => p.Fraction), 6);
-
-        var quiet = ScreenTimeRules.Stack(Window[1].Apps, legend, 5400);
-        Assert.Equal(600.0 / 5400, quiet.Single().Fraction, 6);
-    }
-
-    [Fact]
-    public void S456_apps_below_the_cap_fold_into_the_other_part()
-    {
-        var legend = ScreenTimeRules.Segments(ScreenTimeRules.Aggregate(Window, None), 7500, 1, "Other");
-        Assert.Equal(["code", ScreenTimeRules.OtherKey], legend.Select(s => s.Key));
-
-        var parts = ScreenTimeRules.Stack(Window[0].Apps, legend, 5400);
-        Assert.Equal(["code", ScreenTimeRules.OtherKey], parts.Select(p => p.Key));
-        Assert.Equal(1800, parts[1].Seconds);
-        Assert.Equal(1, parts.Sum(p => p.Fraction), 6);
-    }
-
-    [Fact]
-    public void S456_no_stack_for_an_empty_day_or_scale()
-    {
-        var legend = ScreenTimeRules.Segments(ScreenTimeRules.Aggregate(Window, None), 7500, 5, "Other");
-        Assert.Empty(ScreenTimeRules.Stack([], legend, 5400));
-        Assert.Empty(ScreenTimeRules.Stack(Window[0].Apps, legend, 0));
-    }
-
-    [Theory]
-    [InlineData(0, 100, 0)]
-    [InlineData(-5, 100, 0)]
-    [InlineData(100, 100, 4)]
-    [InlineData(1, 100_000, 1)]
-    [InlineData(25, 100, 1)]
-    [InlineData(26, 100, 2)]
-    [InlineData(50, 100, 2)]
-    [InlineData(75, 100, 3)]
-    [InlineData(76, 100, 4)]
-    [InlineData(10, 0, 0)]
-    [InlineData(200, 100, 4)]
-    public void S456_heat_levels(long seconds, long busiest, int expected)
-        => Assert.Equal(expected, ScreenTimeRules.HeatLevel(seconds, busiest));
-
-    [Fact]
-    public void S456_the_heatmap_is_padded_so_the_window_ends_on_the_last_cell()
-    {
-        var cells = ScreenTimeRules.HeatmapCells(30);
-        Assert.Equal(35, cells.Count);
-        Assert.All(cells.Take(5), c => Assert.Null(c));
-        Assert.Equal(0, cells[5]);
-        Assert.Equal(29, cells[^1]);
-        Assert.Equal(14, ScreenTimeRules.HeatmapCells(14).Count);
-        Assert.Empty(ScreenTimeRules.HeatmapCells(0));
-    }
-
     // ---- [S-453] averages, shares, switches -------------------------------------------------------
 
     [Fact]
@@ -372,13 +187,6 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal(1, ScreenTimeRules.Share(9000, 7200));
         Assert.Equal(0, ScreenTimeRules.Share(3600, 0));
         Assert.Equal(0, ScreenTimeRules.Share(-60, 7200));
-    }
-
-    [Fact]
-    public void S453_switches_add_up_across_the_window()
-    {
-        Assert.Equal(7, ScreenTimeRules.TotalSwitches([Day("a") with { Switches = 3 }, Day("b") with { Switches = 4 }]));
-        Assert.Equal(0, ScreenTimeRules.TotalSwitches([]));
     }
 
     // ---- [S-3322] [S-455] the hidden apps -------------------------------------------------------------
@@ -502,7 +310,6 @@ public sealed class ScreenTimeRulesTests
     public void S1210_durations_are_worded_per_language()
     {
         Assert.Equal("3 h 24 min", ScreenTimeRules.FormatDuration(Locale.De, (3 * 3600) + (24 * 60)));
-        Assert.Equal("4,6 h", ScreenTimeRules.CompactDuration(Locale.De, (4 * 3600) + (37 * 60)));
         Assert.Equal("<1m", ScreenTimeRules.FormatDuration(Locale.En, 5));
     }
 

@@ -31,17 +31,7 @@ public sealed class ReadingFaceFloorTests
     private static FaceParts? Face(string kind, WidgetConfig config) => kind switch
     {
         "airQuality" => AirLayout.Face((AirQualityConfig)config),
-        "screenTime" => ScreenTimeReading.Face(),
         _ => null,
-    };
-
-    /// <summary>
-    /// Each one-reading face in each style: the most its least height may be now and what it was (2026-11-19, the
-    /// caption's floor: its natural box at 0.75; the bar drive's ring keeps its own).
-    /// </summary>
-    public static TheoryData<string, string, double, double> Faces() => new()
-    {
-        { "screenTime", "default", 32, 57 },
     };
 
     /// <summary>The faces that keep every part at every size of their range ([S-17842]).</summary>
@@ -73,52 +63,5 @@ public sealed class ReadingFaceFloorTests
             Assert.All(face.Sizes, size => Assert.True(fit.Draws(size), $"{kind} {style} {width}x{height}: {size} gave way"));
             Assert.All(face.Sizes, size => Assert.True(size * fit.Scale >= ScaleFloor.Text - 1e-6, $"{kind} {style}: {size} at {size * fit.Scale}"));
         }
-    }
-
-    [Theory]
-    [MemberData(nameof(Faces))]
-    public void S12833_each_one_reading_faces_least_card_is_its_main_reading_at_9(string kind, string style, double most, double before)
-    {
-        var sizing = ModuleCatalog.Of(new WidgetId(kind)).Sizing(Config(kind, style));
-
-        Assert.InRange(sizing.Min.Height, WidgetSizing.LeastScaled, most);
-        Assert.True(sizing.Min.Height <= before, $"{kind} {style}: {sizing.Min.Height} over {before}");
-        Assert.True(sizing.Min.Width >= WidgetSizing.LeastScaled && sizing.Min.Width <= sizing.Natural.Width, $"{kind} {style}");
-        Assert.Empty(sizing.Problems());
-    }
-
-    [Theory]
-    [MemberData(nameof(Faces))]
-    public void S12833_each_face_draws_every_part_at_its_natural_box_and_its_parts_only_go_as_its_card_shrinks(string kind, string style, double most, double before)
-    {
-        _ = (most, before);
-        var config = Config(kind, style);
-        if (Face(kind, config) is not { } face)
-        {
-            return;
-        }
-
-        var sizing = ModuleCatalog.Of(new WidgetId(kind)).Sizing(config);
-        var over = kind == "screenTime" ? ScreenTimeReading.DayLine(((ScreenTimeConfig)config).Period) : 0;
-        var natural = face.Fit(sizing.Natural.Width - 24, sizing.Natural.Height - 24 - over);
-        Assert.All(face.Sizes, size => Assert.True(natural.Draws(size), $"{kind} {style}: {size} gave way at its natural box"));
-
-        // Its fit fills the card (WR-1, WR-4: the block grows back into the room a part left), so its scale may rise where a
-        // part goes; a part that went never comes back, and nothing it draws is under 9.
-        var lastFloor = 0.0;
-        var least = face.Fit(sizing.Min.Width - 24, sizing.Min.Height - 24 - over);
-        for (var t = 1.0; t >= 0; t -= 0.02)
-        {
-            var width = sizing.Min.Width + (t * (sizing.Natural.Width - sizing.Min.Width)) - 24;
-            var height = sizing.Min.Height + (t * (sizing.Natural.Height - sizing.Min.Height)) - 24 - over;
-            var fit = face.Fit(width, height);
-            Assert.True(fit.Floor >= lastFloor, $"{kind} {style} {width}x{height}: a part came back");
-            Assert.All(face.Sizes.Where(fit.Draws), size => Assert.True(size * fit.Scale >= ScaleFloor.Text - 1e-6, $"{kind} {style}: {size} at {size * fit.Scale}"));
-            lastFloor = fit.Floor;
-        }
-
-        // At its least card the main reading alone, at the floor.
-        Assert.All(face.Sizes.Where(s => s < face.Main), size => Assert.False(least.Draws(size), $"{kind} {style}: {size} at its least"));
-        Assert.InRange(least.Scale * face.Main, ScaleFloor.Text - 1e-6, ScaleFloor.Text + 3);
     }
 }

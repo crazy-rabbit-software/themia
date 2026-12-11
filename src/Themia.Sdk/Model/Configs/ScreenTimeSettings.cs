@@ -18,10 +18,3 @@ public enum ScreenTimePeriod
     /// <summary>The last 30 days, never the calendar month.</summary>
     Month = 2,
 }
-
-/// <summary>[S-6074] The screen-time rows only some faces draw with.</summary>
-public enum ScreenTimeSetting
-{
-    /// <summary>Each app's average per day: the list, over a week or a month.</summary>
-    Average,
-}

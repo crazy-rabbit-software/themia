@@ -6,7 +6,7 @@ internal sealed partial class ScreenTimeAppsView : IWidgetSample
     public Task ShowSampleAsync()
     {
         _feed.Use(new SampleScreenTime());
-        Changed();
+        Render();
         return Task.CompletedTask;
     }
 }

@@ -2,6 +2,5 @@
   "screenTime.label": "Timp petrecut pe ecran",
   "screentime.metric.average": "Medie zilnică",
   "screentime.metric.percent": "Procent din total",
-  "styles.screenTimeChart.bars": "Bare",
-  "styles.screenTimeChart.calendar": "Calendar"
+  "styles.screenTimeChart.bars": "Bare"
 }

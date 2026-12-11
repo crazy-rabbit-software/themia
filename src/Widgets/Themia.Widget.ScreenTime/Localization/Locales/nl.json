@@ -2,6 +2,5 @@
   "screenTime.label": "Schermtijd",
   "screentime.metric.average": "Daggemiddelde",
   "screentime.metric.percent": "Aandeel van totaal",
-  "styles.screenTimeChart.bars": "Staven",
-  "styles.screenTimeChart.calendar": "Kalender"
+  "styles.screenTimeChart.bars": "Staven"
 }
