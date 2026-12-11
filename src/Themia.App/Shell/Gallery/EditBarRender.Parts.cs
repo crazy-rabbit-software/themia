@@ -79,8 +79,19 @@ internal static partial class EditBarRender
     internal static PageView SelectionPageOf(ViewState view, WidgetSelection selection, Action<WidgetMenuLines>? lines = null)
     {
         var state = new AppState { Views = [view] };
+        PageView? page = null;
+
+        // [S-3746] A line still reading (a pass not yet come) draws the page again once its answer has come, as the surface's.
         WidgetMenuLines? Over(WidgetId kind, WidgetConfig config, Action save)
-            => Services.ModuleHost.MenuLines(kind, config, save, openSetting: _ => { });
+        {
+            var built = Services.ModuleHost.MenuLines(kind, config, save, openSetting: _ => { });
+            if (built is not null)
+            {
+                built.Outdated += () => page?.DispatcherQueue?.TryEnqueue(() => page.Show());
+            }
+
+            return built;
+        }
 
         var commands = new SelectionCommands(_ => { }, _ => { }, _ => { }, _ => { }, _ => { },
             Cut: () => { },
@@ -92,7 +103,7 @@ internal static partial class EditBarRender
         };
 
         var kinds = view.Widgets.Where(w => selection.Contains(w.Id)).Select(w => WidgetPick.Of(w.Config)).Distinct().ToList();
-        var page = new PageView(() => SelectionPage.Of(state, selection, view.Id) is { } model
+        page = new PageView(() => SelectionPage.Of(state, selection, view.Id) is { } model
             ? SelectionRows.Of(model, commands, kinds)
             : new PageModel("selection", []));
         UiLanguage.ApplyFlow(page);
