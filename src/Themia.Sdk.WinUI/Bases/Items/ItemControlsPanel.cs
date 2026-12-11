@@ -74,6 +74,10 @@ public sealed partial class ItemControlsPanel : StackPanel
                 MinWidth = 0,
                 Width = ControlsRules.SwitchWidth,
                 MinHeight = 0,
+
+                // [S-18690] Laid out as its 20 track alone, as the tile block's ([S-17150]): the template stands 10 over and 8
+                // under it, which a thin row or the tile's band would otherwise clip.
+                Margin = new Thickness(0, -10, 0, -8),
                 VerticalAlignment = VerticalAlignment.Center,
                 AllowFocusOnInteraction = false,
                 IsTabStop = false,
