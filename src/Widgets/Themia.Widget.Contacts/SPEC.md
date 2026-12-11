@@ -96,3 +96,9 @@ the menu's email, call and message hand-offs), and the search box under the keyb
   stands in place of (`ContactItems.Under`), and what is found fills the rows from the second row's place on. Before, it
   was the Search box setting's band of 30 over the rows and pushed every row down 30 (at 220 x 40 leaving 10 of the only
   row). With the box on, its band of 30 stays over the rows ([S-15775]). Tests `ContactItemsTests.S18784_`.
+- **[S-18785]** **The field draws no frame** (WR-78, owner 2026-12-11: "the contacts search bar should not have the thick
+  white border in between itself and the widget"): the edge-to-edge field ([S-18783]) is its fill alone, no line on any side
+  at rest or under the pointer, the accent hairline at its foot while it has the keys, as the one search box's line size
+  (root [S-13950]); its words at the items' inset. Before, WinUI's text box frame stood round it, its foot a light 1 (2 in the
+  accent focused) between the field and the first person. The shared box's `SearchBox.Fill(height, edgeToEdge: true)`,
+  which only this widget asks for. Renders `--state sample`, `--state search` (focused), both themes.
