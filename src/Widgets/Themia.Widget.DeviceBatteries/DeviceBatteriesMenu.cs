@@ -16,12 +16,17 @@ namespace Themia.Widget.DeviceBatteries;
 /// </summary>
 internal static class DeviceBatteriesMenu
 {
-    /// <param name="batteries">What the host read last (<c>DeviceBatteryList.Now()</c>): the devices the checklist offers.</param>
-    public static void Lines(WidgetMenuLines menu, DeviceBatteriesConfig config, DeviceBatterySnapshot batteries)
+    /// <param name="batteries">What the host read last (<c>DeviceBatteryList.Now</c>): the devices the checklist offers.</param>
+    /// <param name="watch">
+    /// The host's reads (<c>DeviceBatteryList.Watch</c>): [S-17624] a page built before the first read is built again when a read
+    /// offers other devices.
+    /// </param>
+    public static void Lines(WidgetMenuLines menu, DeviceBatteriesConfig config, Func<DeviceBatterySnapshot> batteries, Func<Action, IDisposable> watch)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(batteries);
+        ArgumentNullException.ThrowIfNull(watch);
 
         menu.Lines.Add(menu.Choice(
             Glyphs.Battery,
@@ -34,7 +39,9 @@ internal static class DeviceBatteriesMenu
 
         // [S-17623] The devices there now as one checklist in the list's order (hidden ones too), [S-16672] what an item shows,
         // [S-16673] the gap between the devices, then [S-11028] how many a new card stands.
-        ItemMenuLines.List(menu, config, DeviceItems.Parts, Choices(batteries, config.ShowCharging), name: ItemMenuLines.DevicePartName);
+        var shown = Choices(batteries(), config.ShowCharging);
+        MenuFollow.Follow(menu, watch, shown, () => Choices(batteries(), config.ShowCharging));
+        ItemMenuLines.List(menu, config, DeviceItems.Parts, shown, name: ItemMenuLines.DevicePartName);
     }
 
     /// <summary>[S-17623] Every device the list can show now, hidden ones too, in its own order (lowest battery first): id, name, glyph.</summary>

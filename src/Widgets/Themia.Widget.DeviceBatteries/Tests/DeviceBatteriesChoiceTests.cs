@@ -91,7 +91,7 @@ public sealed class DeviceBatteriesChoiceTests
         var saves = 0;
         var config = new DeviceBatteriesConfig { Hidden = ["le:pen"], Order = ["bt:headset"] };
         var menu = new WidgetMenuLines(() => saves++);
-        DeviceBatteriesMenu.Lines(menu, config, new DeviceBatterySnapshot(DeviceBatteryStatus.Ok, Readings));
+        DeviceBatteriesMenu.Lines(menu, config, () => new DeviceBatterySnapshot(DeviceBatteryStatus.Ok, Readings), DeviceBatteryList.Watch);
 
         var shown = menu.Lines.Single(l => l.Text == Str.Items_Shown.Text());
         var items = shown.Children!.OfType<SettingsItem>().ToList();
@@ -115,10 +115,34 @@ public sealed class DeviceBatteriesChoiceTests
     public void S17623_before_the_first_read_the_checklist_says_there_is_none()
     {
         var menu = new WidgetMenuLines(() => { });
-        DeviceBatteriesMenu.Lines(menu, new DeviceBatteriesConfig(), DeviceBatterySnapshot.Loading);
+        DeviceBatteriesMenu.Lines(menu, new DeviceBatteriesConfig(), () => DeviceBatterySnapshot.Loading, DeviceBatteryList.Watch);
 
         var shown = menu.Lines.Single(l => l.Text == Str.Items_Shown.Text());
         Assert.DoesNotContain(shown.Children!, l => l is SettingsItem);
+    }
+
+    [Fact]
+    public void S17624_a_page_built_before_the_first_read_is_built_again_once_when_the_read_comes()
+    {
+        var batteries = DeviceBatterySnapshot.Loading;
+        Action? told = null;
+        var menu = new WidgetMenuLines(() => { });
+        DeviceBatteriesMenu.Lines(menu, new DeviceBatteriesConfig(), () => batteries, changed =>
+        {
+            told = changed;
+            return DeviceBatteryList.Watch(changed);
+        });
+        var outdated = 0;
+        menu.Outdated += () => outdated++;
+
+        // A read starting offers the same: nothing to build again.
+        told!();
+        Assert.Equal(0, outdated);
+
+        batteries = new DeviceBatterySnapshot(DeviceBatteryStatus.Ok, Readings);
+        told();
+        told();
+        Assert.Equal(1, outdated);
     }
 
     [Fact]

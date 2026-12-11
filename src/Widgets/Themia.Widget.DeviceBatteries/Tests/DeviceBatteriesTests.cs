@@ -187,7 +187,7 @@ public sealed class DeviceBatteriesTests
         var saves = 0;
         var config = new DeviceBatteriesConfig();
         var menu = new WidgetMenuLines(() => saves++);
-        DeviceBatteriesMenu.Lines(menu, config, DeviceBatterySnapshot.Loading);
+        DeviceBatteriesMenu.Lines(menu, config, () => DeviceBatterySnapshot.Loading, DeviceBatteryList.Watch);
 
         Assert.Equal(
             [DeviceBatteriesStr.DeviceBatteries_Settings_Low.Text(), DeviceBatteriesStr.DeviceBatteries_Settings_Charging.Text(), Str.Items_Shown.Text(), Str.Items_Parts.Text(), Str.Items_Gap.Text(), Str.Kit_Rows.Text()],
