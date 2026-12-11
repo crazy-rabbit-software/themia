@@ -49,9 +49,11 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
     /// [S-16946] [S-12801] The parts left out: the account (a choice for an inbox of several accounts; on every message of one
     /// it only repeats the context) by default.
     /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [ItemPart.Note];
 
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     [JsonIgnore]

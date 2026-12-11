@@ -43,9 +43,11 @@ public sealed class DrivesConfig : WidgetConfig, IItemList, IItemChoice, IStyled
     public int Gap { get; set; }
 
     /// <inheritdoc />
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <inheritdoc />
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-16940] How its drives are arranged: the item base's styles, the device list first.</summary>
@@ -95,7 +97,7 @@ public sealed class DrivesConfig : WidgetConfig, IItemList, IItemChoice, IStyled
         Hidden = Roots(Hidden, "hidden", notes);
         Order = Roots(Order, "order", notes);
         Gap = ItemOrder.Repaired(Gap, Kind.Value, notes);
-        HiddenParts = ItemOrder.Repaired(HiddenParts, Kind.Value, notes);
+        notes.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, Kind.Value));
         PartOrder = ItemOrder.Repaired(PartOrder, Kind.Value, notes);
         var rows = KitSizing.ClampRows(Rows);
         if (rows != Rows)

@@ -354,7 +354,7 @@
             "gap": 0,
             "columnTitles": true,
             "hiddenParts": [
-              "Note"
+              "note"
             ],
             "partOrder": []
           }

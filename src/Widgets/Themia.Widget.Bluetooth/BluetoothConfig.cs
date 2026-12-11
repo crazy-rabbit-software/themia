@@ -43,6 +43,7 @@ public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSett
     public bool ColumnTitles { get; set; } = true;
 
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-16660] A device item has its one face: no lines to choose.</summary>
@@ -78,6 +79,7 @@ public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSett
     /// [S-16672] The parts its items leave out. [S-3252] With both the percentage and the bar left out no battery is read:
     /// the GATT read opens a BLE connection per device, the slowest part of a refresh.
     /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-16661] The devices hidden by their endpoint ids: the checklist's off ones.</summary>
@@ -152,9 +154,11 @@ public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts, Themia.Sdk
     public string DeviceName { get; set; } = string.Empty;
 
     /// <summary>[S-16672] The parts its face leaves out (its percentage and bar both: no battery is read).</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-16950] The parts' order (a face has no columns).</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-1257] Its connection word in the line.</summary>

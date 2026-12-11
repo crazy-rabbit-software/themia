@@ -28,9 +28,11 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
     public int Gap { get; set; }
 
     /// <inheritdoc />
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <inheritdoc />
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-16940] How its adapters are arranged: the item base's styles, the device list first.</summary>

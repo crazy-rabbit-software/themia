@@ -1,0 +1,7 @@
+{
+  "$englishOnly": ["parts.group.content", "parts.group.details", "parts.group.progress", "parts.group.controls"],
+  "parts.group.content": "Content",
+  "parts.group.details": "Details",
+  "parts.group.progress": "Progress",
+  "parts.group.controls": "Controls"
+}

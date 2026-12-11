@@ -40,9 +40,11 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemList, 
     public int Gap { get; set; }
 
     /// <inheritdoc />
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <inheritdoc />
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-9701] How its processes are arranged: the item base's styles, the List first.</summary>

@@ -38,6 +38,7 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IItemChoice
     public bool ColumnTitles { get; set; } = true;
 
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-16665] A device item has its one face: the menu offers no lines.</summary>
@@ -58,6 +59,7 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemList, IItemChoice
     public int Gap { get; set; }
 
     /// <summary>[S-16672] The parts its items leave out.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-17621] The devices hidden by their ids (a Bluetooth device's endpoint id, as the Bluetooth list's): the checklist's off ones.</summary>
