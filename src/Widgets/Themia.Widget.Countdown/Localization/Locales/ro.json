@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Alege o dată până la care să numere",
-  "styles.countdown.ring": "Inel",
-  "styles.countdown.text": "Text",
-  "styles.countdown.unitDays": "zile",
-  "styles.countdown.unitHours": "ore",
-  "styles.countdown.unitMinutes": "min",
-  "styles.countdown.unitSeconds": "sec",
   "widget.countdown.label": "Numărătoare inversă",
   "widgetsA.catalog.countdown.description": "Timpul rămas până la o dată importantă pentru tine",
   "widgetsA.countdown.ago": "acum {duration}",
@@ -49,6 +43,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Nume",
-  "widgetsA.countdown.untitled": "Fără titlu",
-  "styles.clock.flip": "Răsturnare"
+  "widgetsA.countdown.untitled": "Fără titlu"
 }

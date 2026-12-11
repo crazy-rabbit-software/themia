@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Yan ọjọ́ tí a ó kà dé",
-  "styles.countdown.ring": "Òrùka",
-  "styles.countdown.text": "Ọ̀rọ̀",
-  "styles.countdown.unitDays": "ọjọ́",
-  "styles.countdown.unitHours": "wákàtí",
-  "styles.countdown.unitMinutes": "ìṣẹ́jú",
-  "styles.countdown.unitSeconds": "àáyá",
   "widget.countdown.label": "Ìkàsẹ̀yìn",
   "widgetsA.catalog.countdown.description": "Àkókò tó kù títí di ọjọ́ kan tó ṣe pàtàkì sí ọ",
   "widgetsA.countdown.ago": "{duration} sẹ́yìn",
@@ -39,6 +33,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Ìgbékalẹ̀",
   "widgetsA.countdown.settings.name.label": "Orúkọ",
-  "widgetsA.countdown.untitled": "Aláìlórúkọ",
-  "styles.clock.flip": "Yíyí"
+  "widgetsA.countdown.untitled": "Aláìlórúkọ"
 }

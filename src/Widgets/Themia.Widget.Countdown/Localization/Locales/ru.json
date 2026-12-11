@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Выберите дату для обратного отсчёта",
-  "styles.countdown.ring": "Кольцо",
-  "styles.countdown.text": "Текст",
-  "styles.countdown.unitDays": "дн.",
-  "styles.countdown.unitHours": "ч",
-  "styles.countdown.unitMinutes": "мин",
-  "styles.countdown.unitSeconds": "с",
   "widget.countdown.label": "Обратный отсчет",
   "widgetsA.catalog.countdown.description": "Сколько осталось до важной для вас даты",
   "widgetsA.countdown.ago": "{duration} назад",
@@ -54,6 +48,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Формат",
   "widgetsA.countdown.settings.name.label": "Название",
-  "widgetsA.countdown.untitled": "Без названия",
-  "styles.clock.flip": "Перекидной"
+  "widgetsA.countdown.untitled": "Без названия"
 }

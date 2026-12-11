@@ -1,12 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "countdown.setup": "Vyber datum, ke kterému se má odpočítávat",
-  "styles.countdown.ring": "Kruh",
-  "styles.countdown.text": "Text",
-  "styles.countdown.unitDays": "dní",
-  "styles.countdown.unitHours": "hod",
-  "styles.countdown.unitMinutes": "min",
-  "styles.countdown.unitSeconds": "s",
   "widget.countdown.label": "Odpočet",
   "widgetsA.catalog.countdown.description": "Zbývající čas do data, na kterém ti záleží",
   "widgetsA.countdown.ago": "před {duration}",
@@ -50,6 +44,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Formát",
   "widgetsA.countdown.settings.name.label": "Název",
-  "widgetsA.countdown.untitled": "Bez názvu",
-  "styles.clock.flip": "Překlápěcí"
+  "widgetsA.countdown.untitled": "Bez názvu"
 }

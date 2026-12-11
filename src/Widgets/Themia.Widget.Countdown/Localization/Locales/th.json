@@ -1,11 +1,5 @@
 {
   "countdown.setup": "เลือกวันที่ที่จะนับถอยหลัง",
-  "styles.countdown.ring": "วงแหวน",
-  "styles.countdown.text": "ข้อความ",
-  "styles.countdown.unitDays": "วัน",
-  "styles.countdown.unitHours": "ชม.",
-  "styles.countdown.unitMinutes": "นาที",
-  "styles.countdown.unitSeconds": "วิ",
   "widget.countdown.label": "นับถอยหลัง",
   "widgetsA.catalog.countdown.description": "เวลาที่เหลือจนถึงวันสำคัญของคุณ",
   "widgetsA.countdown.ago": "{duration} ที่แล้ว",
@@ -39,6 +33,5 @@
   },
   "widgetsA.countdown.settings.format.label": "รูปแบบ",
   "widgetsA.countdown.settings.name.label": "ชื่อ",
-  "widgetsA.countdown.untitled": "ไม่มีชื่อ",
-  "styles.clock.flip": "พลิก"
+  "widgetsA.countdown.untitled": "ไม่มีชื่อ"
 }

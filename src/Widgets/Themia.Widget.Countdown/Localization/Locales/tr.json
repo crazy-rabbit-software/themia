@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Geri sayım için bir tarih seçin",
-  "styles.countdown.ring": "Halka",
-  "styles.countdown.text": "Metin",
-  "styles.countdown.unitDays": "gün",
-  "styles.countdown.unitHours": "saat",
-  "styles.countdown.unitMinutes": "dk",
-  "styles.countdown.unitSeconds": "sn",
   "widget.countdown.label": "Geri sayım",
   "widgetsA.catalog.countdown.description": "Önem verdiğiniz bir tarihe kalan süre",
   "widgetsA.countdown.ago": "{duration} önce",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Biçim",
   "widgetsA.countdown.settings.name.label": "Ad",
-  "widgetsA.countdown.untitled": "Adsız",
-  "styles.clock.flip": "Çevirmeli"
+  "widgetsA.countdown.untitled": "Adsız"
 }

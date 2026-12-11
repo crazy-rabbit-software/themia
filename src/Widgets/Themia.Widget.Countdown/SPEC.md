@@ -1,17 +1,16 @@
 # Countdown
 
-The module `countdown` ([S-6911]): one target, its name and the time to go (or gone), in words, a
-ring or flip cards. Its tags are this file's alone; the root `SPEC.md` holds the host's sections
-(styles [S-6000], the timers' face [S-6739], the ring [S-6717], the flip cards [S-6740], setup [S-1860], alignment
-[S-6580], the shared ticker [S-155], the ladder rules [S-660]..[S-666]).
+The module `countdown` ([S-6911]): one target, its name and the time to go (or gone), as one item on the bases ([S-18703]). Its tags are this file's alone; the root `SPEC.md` holds the host's sections
+(styles [S-6000], the item bases [S-18640], the timers on them [S-18700], setup [S-1860],
+the shared ticker [S-155], the ladder rules [S-660]..[S-666]).
 
 Owning files: everything in this folder: `CountdownModule.cs` (descriptor, view factory, menu
 lines, JSON context), `CountdownConfig.cs` (with `CountdownFormat`), `CountdownFormatter.cs` (the
-words), `CountdownLayout.cs` (the ladder, the ring's share, the flip cards), `CountdownView.cs`,
+words), `CountdownLayout.cs` (its value width, item, gauge, sizing and progress), `CountdownView.cs`,
 `CountdownMenu.cs` (its properties-menu lines), `Preview/` (Debug renders), `Localization/Locales/` (its own
 `CountdownStr`, 30 languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
-- **[S-140]** A countdown reads its name (over its face, [S-6037], [S-12481]), the duration and the absolute
+- **[S-140]** A countdown reads its name ([S-6037], [S-18703]), the duration and the absolute
   local target. A target in the past is not hidden: it reads "… ago" in the critical role, because how
   long ago a deadline went is the thing you want to know.
 - **[S-141]** `auto` picks the coarsest unit that still says something: "in a moment", "N mins",
@@ -23,24 +22,10 @@ words), `CountdownLayout.cs` (the ladder, the ring's share, the flip cards), `Co
 - **[S-143]** *(Retired: one target per widget, [S-6036]; there are no rows to keep.)*
 - **[S-144]** A cleared, impossible or non-existent (DST-skipped) target leaves the countdown pointing
   where it did. Writing "now" is what the original did, and it silently retargeted a timer mid-edit.
-- **[S-6030]** The countdown's styles ([S-6000]), `CountdownConfig.Style` (`CountdownStyle`):
-  **Text** (the default: the readout as [S-1447]), **Ring** and **Flip**. A style is how the
-  duration is drawn, on the timers' sized face ([S-11303], `CountdownLayout.Plan`); every style draws
-  its own look at every size. Debug: `--state sample` (a launch in three days, set two
-  days ago).
-- **[S-6031]** **Ring**: the time left as the Chart block's ring (`ChartRing`, stroke 2 over its
-  Track, the arc in the accent), the duration and its date in the ring's hole (`ChartRules.Hole`) one
-  step under the face's (40), the ring the least that holds them ([S-11300]); the ring is the share still
-  to go from when the target was set to the target (`CountdownLayout.Left`), so it empties as the day
-  comes; without that time ([S-1448]) it draws its track alone. The ring is the progress: no bar
-  under it.
-- **[S-6032]** **Flip**: split-flap cards ([S-6740], `FlipCard` sized by `FlipRules`) side by side,
-  8 apart, each with its unit under it ("days", "hours", "min", "sec") on the cards' line under
-  (`FamilyType.Under`, secondary), the cards one step under the face's (40) and each as wide as three
-  figures ([S-11303]): days while there is at least one (as many figures
-  as it takes), then hours and minutes, two figures each, and seconds when the format shows them
-  (`CountdownLayout.Cards`); a target gone by counts up in the critical role. A card whose figures
-  change on a tick turns over; the days card going at the last day re-lays the row.
+- **[S-6030]** *(Retired: the Text, Ring and Flip styles; [S-18703]. Debug: `--state sample`, a launch in three
+  days, set two days ago.)*
+- **[S-6031]** *(Retired: the Ring style; the gauge draws the share gone, [S-18703].)*
+- **[S-6032]** *(Retired: the Flip style, [S-18703].)*
 - **[S-6036]** A countdown widget counts to **one** target (user decision): `CountdownConfig` is its
   name (one line, at most 60 characters; shown over the face in the header's look, [S-12481]; no
   line while it is empty), its target (an instant kept in UTC), its format and when
@@ -60,35 +45,32 @@ words), `CountdownLayout.cs` (the ladder, the ring's share, the flip cards), `Co
 - **[S-1445]** *(Retired: one target per widget, [S-6036]; removing a countdown is removing its widget.)*
   The format is chosen on the properties menu only ([S-1746]); original C-60 and C-61 are moot.
 - **[S-1446]** *(Retired: one target per widget, [S-6036]; nothing is featured and there is no "Next" line.)*
-- **[S-1447]** *(Retired: the face by the tile's size and the bar on L and XL; the face is the
-  Size's and the bar a setting, [S-11303].)* A reading's shape is its figures as 8s
-  (`CountdownLayout.Shape`). No Controls row: there is nothing to start or stop. The whole instant is
-  the tooltip.
-- **[S-11303]** **Its bar is a setting** (under its Style; no Size since 2026-11-20, [S-2449] retired: the card's
-  size is the user's and the face scales with it, [S-11300]): the Text style's duration on the family's one-readout
-  step (68) with the target's date always under it, the Ring's readout and the Flip's cards one step under (40);
-  **Progress bar**
-  (off for a new one; Text and Flip only, a ring is its own progress) stands the bar ([S-1448]) 8
-  under the face, the content's width. The face is sized on the widest reading its format writes in
-  the language for its own target's day count ([S-11803]), every figure an 8, ahead or gone by
-  (`CountdownLayout.Widest`: Auto's widest of its wordings, "88 days ago" in English for a target under
-  100 days away), the Flip cards on as many figures each and as many
-  cards as the format can show (days, hours, minutes, and seconds with them), so nothing moves as it
-  counts. The card follows (`CountdownLayout.Sizing`): the event's name where it has one (its 20
-  line and 4, `NameCost`, [S-12481]), the face, the bar where it is on, the inset; one height, up to half again wider; it sits
-  where the widget's alignment puts it ([S-6580]), centred by default. A reading wider than that
-  (a thousand days and more) is cut. No tier ladder is left. Tests `CountdownLayoutTests.S11303_`.
-- **[S-1448]** `CountdownConfig.Created` (set with the target on the properties menu): the bar, where
-  it is on ([S-11303]), is the Chart block's (`ChartBar`, the 4 track, the accent) from then to the
-  target. Unknown (unset) or not before the target: its track alone.
+- **[S-1447]** *(Retired: the face by the tile's size.)* A reading's shape is its figures as 8s
+  (`CountdownLayout.Shape`). No controls: there is nothing to start or stop. The whole instant is the item's
+  tooltip.
+- **[S-11303]** *(Retired: the timers' sized face and its Progress bar setting, [S-18703]: the bar is drawn
+  wherever the span is known.)* The value is sized on the widest reading its format writes in the language for
+  its own target's day count ([S-11803]), every figure an 8, ahead or gone by (`CountdownLayout.Widest`: Auto's
+  widest of its wordings, "88 days ago" in English for a target under 100 days away), so nothing moves as it
+  counts. Tests `CountdownLayoutTests.S11303_`.
+- **[S-18703]** **One item on the bases** (WR-59, WR-63; [S-18700]). Its Style picks the base: Row (the default),
+  Thin row, Tile, Gauge; no migration (an unknown stored style is repaired at load), no alignment (the base
+  places its parts). The item: the countdown glyph, the event's name ("Untitled" without one), the target's date
+  line ("Dec 14, 4:00 PM", [C-03]), the time left as its value (gone by, critical, [S-140]), the share of the span
+  gone as its bar where it is known ([S-1448]; else none); no controls. On the gauge the arc is that share (unknown:
+  the track alone), the time left in it, the name under. Without a target the card asks to be set up ([S-1862]).
+  Tests `CountdownLayoutTests.S18703_`.
+- **[S-1448]** `CountdownConfig.Created` (set with the target on the properties menu): the bar and the gauge's
+  arc ([S-18703]) run from then to the target. Unknown (unset) or not before the target: no bar, the gauge's
+  track alone.
 - **[S-1986]** *(Retired: one target per widget, [S-6036]; with no list the countdown takes no keys.)*
 
-Needs a manual pass: the three styles at their min, natural and max on the live desktop (showcase views, [S-1810]).
+Needs a manual pass: the four styles at their min, natural and max on the live desktop (showcase views, [S-1810]).
 - **[S-11803]** **Sized for its own target** (2026-11-12): the readout is sized on the widest wording the
   countdown's own target makes, not on its format's widest ("999 days ago" made an Auto card about 600
   wide at Medium and a large ring): the day count has as many figures as the target was days away when
   it was set (`CountdownLayout.DayFigures`, at least two, so "88 days ago" fits once it is past), within
-  a day it is hours and minutes; the flip cards are as wide as those figures. A pure function of the
+  a day it is hours and minutes. A pure function of the
   config: the card changes when the target or the format changes, never as the clock runs. A target
   more than 99 days past on a card sized for two figures is cut with its ellipsis. A moment has no "ago" form ("just now" says it), so "in a moment ago", once the widest English wording, sizes nothing. Tests
   `CountdownLayoutTests.S11803_`.

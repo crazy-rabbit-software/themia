@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Вибери дату для зворотного відліку",
-  "styles.countdown.ring": "Кільце",
-  "styles.countdown.text": "Текст",
-  "styles.countdown.unitDays": "дн.",
-  "styles.countdown.unitHours": "год",
-  "styles.countdown.unitMinutes": "хв",
-  "styles.countdown.unitSeconds": "с",
   "widget.countdown.label": "Зворотний відлік",
   "widgetsA.catalog.countdown.description": "Скільки лишилося до важливої для тебе дати",
   "widgetsA.countdown.ago": "{duration} тому",
@@ -54,6 +48,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Формат",
   "widgetsA.countdown.settings.name.label": "Назва",
-  "widgetsA.countdown.untitled": "Без назви",
-  "styles.clock.flip": "Перекидний"
+  "widgetsA.countdown.untitled": "Без назви"
 }

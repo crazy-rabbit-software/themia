@@ -36,12 +36,6 @@ internal static class CountdownMenu
 
         var locale = Strings.Current;
 
-        // [S-11303] Under the look: the bar under the time left where the style has one.
-        if (config.Style != CountdownStyle.Ring)
-        {
-            menu.StyleLines.Add(menu.Toggle(null, CountdownStr.Countdown_Progress.Text(), config.ShowProgress, on => config.ShowProgress = on));
-        }
-
         // [S-6037] After the look, each group behind a divider: what is counted to (its name, its
         // day and time); how the time left reads.
         menu.Lines.Add(SettingsLine.Separator);

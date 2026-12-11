@@ -1,11 +1,5 @@
 {
   "countdown.setup": "उलटी गिनतीसाठी तारीख निवडा",
-  "styles.countdown.ring": "वलय",
-  "styles.countdown.text": "मजकूर",
-  "styles.countdown.unitDays": "दिवस",
-  "styles.countdown.unitHours": "तास",
-  "styles.countdown.unitMinutes": "मिनिटे",
-  "styles.countdown.unitSeconds": "सेकंद",
   "widget.countdown.label": "काउंटडाउन",
   "widgetsA.catalog.countdown.description": "तुमच्या एखाद्या महत्त्वाच्या तारखेपर्यंत उरलेला वेळ",
   "widgetsA.countdown.ago": "{duration} पूर्वी",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "स्वरूप",
   "widgetsA.countdown.settings.name.label": "नाव",
-  "widgetsA.countdown.untitled": "शीर्षकहीन",
-  "styles.clock.flip": "फ्लिप"
+  "widgetsA.countdown.untitled": "शीर्षकहीन"
 }

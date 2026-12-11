@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Choisissez une date à décompter",
-  "styles.countdown.ring": "Anneau",
-  "styles.countdown.text": "Texte",
-  "styles.countdown.unitDays": "jours",
-  "styles.countdown.unitHours": "heures",
-  "styles.countdown.unitMinutes": "min",
-  "styles.countdown.unitSeconds": "s",
   "widget.countdown.label": "Compte à rebours",
   "widgetsA.catalog.countdown.description": "Le temps restant avant une date qui compte pour toi",
   "widgetsA.countdown.ago": "il y a {duration}",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Nom",
-  "widgetsA.countdown.untitled": "Sans titre",
-  "styles.clock.flip": "Palettes"
+  "widgetsA.countdown.untitled": "Sans titre"
 }

@@ -1,11 +1,5 @@
 {
   "countdown.setup": "تاریخی برای شمارش معکوس انتخاب کنید",
-  "styles.countdown.ring": "حلقه",
-  "styles.countdown.text": "متن",
-  "styles.countdown.unitDays": "روز",
-  "styles.countdown.unitHours": "ساعت",
-  "styles.countdown.unitMinutes": "دقیقه",
-  "styles.countdown.unitSeconds": "ثانیه",
   "widget.countdown.label": "شمارش معکوس",
   "widgetsA.catalog.countdown.description": "زمان باقی‌مانده تا یک تاریخ مهم برای شما",
   "widgetsA.countdown.ago": "{duration} پیش",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "قالب",
   "widgetsA.countdown.settings.name.label": "نام",
-  "widgetsA.countdown.untitled": "بدون عنوان",
-  "styles.clock.flip": "ورقی"
+  "widgetsA.countdown.untitled": "بدون عنوان"
 }

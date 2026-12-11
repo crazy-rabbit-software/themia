@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Elige una fecha para la cuenta atrás",
-  "styles.countdown.ring": "Anillo",
-  "styles.countdown.text": "Texto",
-  "styles.countdown.unitDays": "días",
-  "styles.countdown.unitHours": "horas",
-  "styles.countdown.unitMinutes": "min",
-  "styles.countdown.unitSeconds": "s",
   "widget.countdown.label": "Cuenta atrás",
   "widgetsA.catalog.countdown.description": "El tiempo que falta para una fecha que te importa",
   "widgetsA.countdown.ago": "hace {duration}",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Formato",
   "widgetsA.countdown.settings.name.label": "Nombre",
-  "widgetsA.countdown.untitled": "Sin título",
-  "styles.clock.flip": "Tarjetas"
+  "widgetsA.countdown.untitled": "Sin título"
 }

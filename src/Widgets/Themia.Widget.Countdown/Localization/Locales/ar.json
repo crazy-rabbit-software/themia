@@ -1,11 +1,5 @@
 {
   "countdown.setup": "اختر تاريخًا للعد التنازلي",
-  "styles.countdown.ring": "حلقة",
-  "styles.countdown.text": "نص",
-  "styles.countdown.unitDays": "أيام",
-  "styles.countdown.unitHours": "ساعات",
-  "styles.countdown.unitMinutes": "دقيقة",
-  "styles.countdown.unitSeconds": "ثانية",
   "widget.countdown.label": "العد التنازلي",
   "widgetsA.catalog.countdown.description": "الوقت المتبقي حتى تاريخ يهمك",
   "widgetsA.countdown.ago": "منذ {duration}",
@@ -64,6 +58,5 @@
   },
   "widgetsA.countdown.settings.format.label": "التنسيق",
   "widgetsA.countdown.settings.name.label": "الاسم",
-  "widgetsA.countdown.untitled": "بلا عنوان",
-  "styles.clock.flip": "قلّابة"
+  "widgetsA.countdown.untitled": "بلا عنوان"
 }

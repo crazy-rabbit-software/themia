@@ -1,46 +1,21 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Countdown;
 
 namespace Themia.Core.Widgets;
 
-/// <summary>[S-6032] What one flip card counts.</summary>
-public enum CountdownUnit
-{
-    Days = 0,
-    Hours = 1,
-    Minutes = 2,
-    Seconds = 3,
-}
-
-/// <summary>[S-6032] One split-flap card of the Flip style: its figures and what they count.</summary>
-public readonly record struct CountdownCard(string Digits, CountdownUnit Unit);
-
-/// <summary>[S-6030] What a countdown tile draws: the text, the ring with the text in it, or the flip cards.</summary>
-public enum CountdownLook
-{
-    Text,
-    Ring,
-    Flip,
-}
-
 /// <summary>
-/// [S-11303] The countdown's face at its Size: its look, the readout's step (the cards' on the Flip
-/// look), the ring's diameter (0 off the ring), the cards' plan, and the face's own width and height.
-/// </summary>
-public readonly record struct CountdownPlan(CountdownLook Look, TypeStep Step, double Ring, FlipPlan Flip, double Width, double Height);
-
-/// <summary>
-/// The Countdown widget's face and the rules behind its readout: how far along it is, the widest
-/// its reading gets, its ring and its flip cards. Pure; the view only draws.
+/// [S-18703] The countdown as one item on the bases (WR-59, WR-63): its glyph, the event's name, the target's date line
+/// ("Dec 14, 4:00 PM"), the time left as its value ("3d 5h"; gone by, in the critical role), the share of the span gone as
+/// its bar where the span is known ([S-1448]); no controls. On the gauge the arc is that share.
 /// </summary>
 public static class CountdownLayout
 {
-    /// <summary>What the progress bar takes under the face: the gap and the track.</summary>
-    public const double BarCost = FamilySpace.S2 + FamilyShape.Track;
-
     /// <summary>[S-11803] The least figures a day count is sized on: two, so "88 days ago" fits after the target.</summary>
     public const int LeastDayFigures = 2;
 
@@ -74,8 +49,8 @@ public static class CountdownLayout
     /// <summary>
     /// [S-11303] [S-11803] The widest reading <paramref name="format"/> writes in <paramref name="locale"/> for a
     /// day count of <paramref name="dayFigures"/> figures, every figure an 8, ahead or gone by ("88 days ago";
-    /// within a day hours and minutes): the readout is sized on it, so the card does not move as the time
-    /// left changes.
+    /// within a day hours and minutes): the value is sized on it (WR-51: one value width), so the card does not
+    /// move as the time left changes.
     /// </summary>
     public static string Widest(CountdownFormat format, Locale locale, int dayFigures = LeastDayFigures)
     {
@@ -107,103 +82,37 @@ public static class CountdownLayout
         return Shape(all.OrderByDescending(HeroFit.Ems).First());
     }
 
-    /// <summary>[S-11303] The Flip style's cards at their widest: a days card of three figures, hours, minutes and the seconds where the format shows them.</summary>
-    public static int WidestCards(CountdownFormat format) => format == CountdownFormat.DaysHoursMinutesSeconds ? 4 : 3;
-
-    /// <summary>[S-11803] The figures every card is sized on: as many as the countdown's day count needs ("88" at least).</summary>
-    public static string CardFigures(CountdownConfig config) => new('8', DayFigures(config));
-
-    /// <summary>
-    /// [S-11303] The face of <paramref name="config"/>: the Text style the reading on the family's one-readout step
-    /// (68) with the target's date under it; Ring that reading one step under in the least ring
-    /// that holds it ([S-11300]); Flip the cards one step under, each as wide as three figures, their units
-    /// under them. The progress bar is not part of the face.
-    /// </summary>
-    public static CountdownPlan Plan(CountdownConfig config, Locale locale)
+    /// <summary>[S-18703] Its widest value: the widest reading of its format and day count.</summary>
+    public static ReadoutText Worst(CountdownConfig config, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var worst = new ReadoutText(Widest(config.Format, locale, DayFigures(config)), LineUnder: true, OneReadout: true);
-        switch (config.Style)
-        {
-            case CountdownStyle.Ring:
-            {
-                var ring = TimerFace.Sized(worst, ring: true);
-                return new CountdownPlan(CountdownLook.Ring, ring.Step, ring.Ring, default, ring.Width, ring.Height);
-            }
-
-            case CountdownStyle.Flip:
-            {
-                var step = TimerFace.RingStep;
-                var cards = WidestCards(config.Format);
-                var figures = CardFigures(config);
-                var flip = new FlipPlan(step, FlipRules.CardWidth(step, figures), Under: true);
-                return new CountdownPlan(CountdownLook.Flip, step, 0, flip, FlipRules.RowWidth(step, cards, figures), step.LineHeight + FamilyType.Under(step).LineHeight);
-            }
-
-            default:
-            {
-                var text = TimerFace.Sized(worst);
-                return new CountdownPlan(CountdownLook.Text, text.Step, 0, default, text.Width, text.Height);
-            }
-        }
+        return new ReadoutText(Widest(config.Format, locale, DayFigures(config)), LineUnder: true, OneReadout: true);
     }
 
-    /// <summary>
-    /// [S-11303] The countdown's sizing ([S-2438]): its face with the bar under it where it is
-    /// on, no Controls row (a countdown has nothing to start or stop), [S-12481] the event's name over it
-    /// where it has one (<see cref="NameCost"/>); one height, up to half again wider.
-    /// </summary>
+    /// <summary>[S-18703] Its item's parts: the lead, the date line, the time left, the bar under it.</summary>
+    public static ItemShape ItemShape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Value);
+
+    /// <summary>[S-18703] Its gauge: the widest reading, the name line under it.</summary>
+    public static GaugeSpec Gauge(CountdownConfig config, Locale locale) => new(Worst(config, locale), Title: true);
+
+    /// <summary>[S-18703] The name it reads: its own, or "Untitled".</summary>
+    public static string Name(CountdownConfig config, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return string.IsNullOrWhiteSpace(config.Label) ? CountdownFormatter.Untitled(locale) : config.Label.Trim();
+    }
+
+    /// <summary>[S-18703] The widest date line, a target in another year at its longest hour, sized once.</summary>
+    private static string WidestDate(Locale locale)
+        => CountdownFormatter.TargetLabel(new DateTimeOffset(2088, 12, 28, 23, 58, 0, TimeSpan.Zero), new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc, locale);
+
+    /// <summary>[S-18703] Its card: its base's (<see cref="BaseStyles.Sizing"/>), no controls.</summary>
     public static WidgetSizing Sizing(CountdownConfig config, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var plan = Plan(config, locale);
-        var extra = (config.DrawsProgress ? BarCost : 0) + (Named(config) ? NameCost : 0);
-        return TimerFace.Sizing(new TimerSized(plan.Step, plan.Ring, plan.Width, plan.Height), controls: 0, header: false, extra: extra);
+        var lines = ItemLayout.WidestLine([Name(config, locale), WidestDate(locale)]);
+        return BaseStyles.Sizing(config.OnBase, ItemShape, lines, ItemLayout.ValueWidth(Worst(config, locale)), Gauge(config, locale));
     }
-
-    /// <summary>
-    /// [S-12833] The countdown's parts (<see cref="FaceParts"/>): its time left the main reading, at 9 in its least card;
-    /// the date under it (the cards' units), the event's name over it give way on the way down; the ring and the cards
-    /// scale with it, the bar under it stays.
-    /// </summary>
-    public static FaceParts Face(CountdownConfig config, Locale locale)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        var plan = Plan(config, locale);
-        var step = plan.Step;
-        var under = FamilyType.Under(step);
-        FaceRow face = plan.Look switch
-        {
-            CountdownLook.Ring => new FaceRow([FacePiece.Box(plan.Ring, plan.Ring), new FacePiece(0, 0, under.FontSize)]),
-            CountdownLook.Flip => new FaceRow([FacePiece.Box(plan.Width, step.LineHeight)]),
-            _ => new FaceRow([FacePiece.Text(step, plan.Width)]),
-        };
-        var rows = new List<FaceRow>(4);
-        if (Named(config))
-        {
-            rows.Add(new FaceRow([FacePiece.Text(FamilyType.BodyStrong, plan.Width, FamilyType.BodyStrong.FontSize)]));
-            face = face with { GapOver = FamilySpace.HeaderGap };
-        }
-
-        rows.Add(face);
-        if (plan.Look != CountdownLook.Ring)
-        {
-            rows.Add(new FaceRow([FacePiece.Text(under, plan.Width, under.FontSize)]));
-        }
-
-        if (config.DrawsProgress)
-        {
-            rows.Add(new FaceRow([FacePiece.Box(0, FamilyShape.Track)], GapOver: FamilySpace.S2));
-        }
-
-        return new FaceParts(step.FontSize, rows);
-    }
-
-    /// <summary>[S-12481] The event's name over the face: its one line and the 4 under it (what the card's header cost before).</summary>
-    public const double NameCost = FamilySpace.HeaderLine + FamilySpace.HeaderGap;
-
-    /// <summary>[S-12481] Whether the countdown has a name to show over its face.</summary>
-    public static bool Named(CountdownConfig config) => !string.IsNullOrWhiteSpace(config?.Label);
 
     /// <summary>
     /// [S-1448] How far along the countdown is, 0 to 1, from when its target was set to the target;
@@ -225,40 +134,38 @@ public static class CountdownLayout
     }
 
     /// <summary>
-    /// [S-6031] The share still to go, 1 when the target was set and 0 at the target: what the Ring
-    /// style draws. Null when that cannot be said ([S-1448]); the ring then draws its track alone.
+    /// [S-18703] Its one item at <paramref name="now"/>, or null without a target (the card asks to be set up, [S-1862]):
+    /// the name, the date line, the time left (gone by: critical, [C-40]), the share gone as its bar where known.
     /// </summary>
-    public static double? Left(CountdownConfig config, DateTimeOffset now)
-        => Progress(config, now) is { } gone ? 1 - gone : null;
-
-    /// <summary>
-    /// [S-6032] The Flip style's cards for the time between <paramref name="now"/> and
-    /// <paramref name="target"/>, either way round (a target gone by counts up, as its text does).
-    /// Days only while there is at least one, then hours and minutes, two figures each, and the
-    /// seconds when the timer's format shows them. ASCII figures in every language, as the clock's
-    /// flip cards: a split-flap shows digits.
-    /// </summary>
-    public static IReadOnlyList<CountdownCard> Cards(DateTimeOffset target, DateTimeOffset now, bool seconds)
+    public static Item? Item(CountdownConfig config, DateTimeOffset now, TimeZoneInfo zone, Locale locale)
     {
-        var total = (long)Math.Floor((target - now).Duration().TotalSeconds);
-        var days = total / 86400;
-        var cards = new List<CountdownCard>(4);
-
-        if (days > 0)
+        ArgumentNullException.ThrowIfNull(config);
+        if (config.Target is not { } target)
         {
-            cards.Add(new CountdownCard(days.ToString(System.Globalization.CultureInfo.InvariantCulture), CountdownUnit.Days));
+            return null;
         }
 
-        cards.Add(new CountdownCard(Two(total / 3600 % 24), CountdownUnit.Hours));
-        cards.Add(new CountdownCard(Two(total / 60 % 60), CountdownUnit.Minutes));
+        var reading = CountdownFormatter.Read(target, now, config.Format, locale);
+        return new Item(
+            "countdown",
+            Name(config, locale),
+            new ItemLead(Themia.App.Shell.Glyphs.Countdown),
+            CountdownFormatter.TargetLabel(target, now, zone, locale),
+            new ItemEnd(ItemEndKind.Reading, reading.Text, Role: reading.Elapsed ? ColourRole.Critical : ColourRole.TextPrimary),
+            Progress(config, now) is { } share ? new ItemBar(share) : null,
+            Tooltip: CountdownFormatter.FullTargetLabel(target, zone, locale));
+    }
 
-        if (seconds)
+    /// <summary>[S-18703] On the gauge: the share gone (unknown: the track alone), the time left, the name under it.</summary>
+    public static GaugeFill? Fill(CountdownConfig config, DateTimeOffset now, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        if (config.Target is not { } target)
         {
-            cards.Add(new CountdownCard(Two(total % 60), CountdownUnit.Seconds));
+            return null;
         }
 
-        return cards;
-
-        static string Two(long value) => value.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+        var reading = CountdownFormatter.Read(target, now, config.Format, locale);
+        return new GaugeFill(Progress(config, now), reading.Text, Title: Name(config, locale), ValueRole: reading.Elapsed ? ColourRole.Critical : ColourRole.TextPrimary);
     }
 }

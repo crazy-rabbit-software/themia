@@ -35,7 +35,7 @@ public sealed class StopwatchModule : IWidgetModule
         Description = StopwatchStr.Stopwatch_Desc.Local(),
         Glyph = Glyph,
         Sizing = c => StopwatchFace.Sizing((StopwatchConfig)c, Strings.Current),
-        Traits = WidgetTraits.HasItems | WidgetTraits.OneReadout,
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Time, 0, 3),
     };
 

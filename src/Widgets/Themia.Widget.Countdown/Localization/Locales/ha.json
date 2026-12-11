@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Zaɓi ranar da za a ƙirga zuwa gare ta",
-  "styles.countdown.ring": "Zobe",
-  "styles.countdown.text": "Rubutu",
-  "styles.countdown.unitDays": "kwanaki",
-  "styles.countdown.unitHours": "awanni",
-  "styles.countdown.unitMinutes": "minti",
-  "styles.countdown.unitSeconds": "daƙ",
   "widget.countdown.label": "Ƙirga baya",
   "widgetsA.catalog.countdown.description": "Lokacin da ya rage har zuwa wata rana mai muhimmanci a gare ka",
   "widgetsA.countdown.ago": "{duration} da suka wuce",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Tsari",
   "widgetsA.countdown.settings.name.label": "Suna",
-  "widgetsA.countdown.untitled": "Ba shi da suna",
-  "styles.clock.flip": "Juyawa"
+  "widgetsA.countdown.untitled": "Ba shi da suna"
 }

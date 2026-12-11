@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Datum zum Herunterzählen auswählen",
-  "styles.countdown.ring": "Ring",
-  "styles.countdown.text": "Text",
-  "styles.countdown.unitDays": "Tage",
-  "styles.countdown.unitHours": "Std.",
-  "styles.countdown.unitMinutes": "Min.",
-  "styles.countdown.unitSeconds": "Sek.",
   "widget.countdown.label": "Countdown",
   "widgetsA.catalog.countdown.description": "Die verbleibende Zeit bis zu einem Termin, der dir wichtig ist",
   "widgetsA.countdown.ago": "vor {duration}",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Name",
-  "widgetsA.countdown.untitled": "Ohne Titel",
-  "styles.clock.flip": "Klappzahlen"
+  "widgetsA.countdown.untitled": "Ohne Titel"
 }

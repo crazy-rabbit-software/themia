@@ -1,11 +1,5 @@
 {
   "countdown.setup": "ਗਿਣਤੀ ਲਈ ਇੱਕ ਤਾਰੀਖ ਚੁਣੋ",
-  "styles.countdown.ring": "ਛੱਲਾ",
-  "styles.countdown.text": "ਲਿਖਤ",
-  "styles.countdown.unitDays": "ਦਿਨ",
-  "styles.countdown.unitHours": "ਘੰਟੇ",
-  "styles.countdown.unitMinutes": "ਮਿੰਟ",
-  "styles.countdown.unitSeconds": "ਸਕਿੰਟ",
   "widget.countdown.label": "ਕਾਊਂਟਡਾਊਨ",
   "widgetsA.catalog.countdown.description": "ਤੁਹਾਡੀ ਕਿਸੇ ਖ਼ਾਸ ਮਿਤੀ ਤੱਕ ਬਾਕੀ ਸਮਾਂ",
   "widgetsA.countdown.ago": "{duration} ਪਹਿਲਾਂ",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "ਫਾਰਮੈਟ",
   "widgetsA.countdown.settings.name.label": "ਨਾਮ",
-  "widgetsA.countdown.untitled": "ਬਿਨਾਂ ਸਿਰਲੇਖ",
-  "styles.clock.flip": "ਫਲਿੱਪ"
+  "widgetsA.countdown.untitled": "ਬਿਨਾਂ ਸਿਰਲੇਖ"
 }

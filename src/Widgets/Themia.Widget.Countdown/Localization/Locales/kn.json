@@ -1,11 +1,5 @@
 {
   "countdown.setup": "ಎಣಿಸಬೇಕಾದ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡು",
-  "styles.countdown.ring": "ಉಂಗುರ",
-  "styles.countdown.text": "ಪಠ್ಯ",
-  "styles.countdown.unitDays": "ದಿನಗಳು",
-  "styles.countdown.unitHours": "ಗಂಟೆಗಳು",
-  "styles.countdown.unitMinutes": "ನಿಮಿ",
-  "styles.countdown.unitSeconds": "ಸೆಕೆಂ",
   "widget.countdown.label": "ಕೌಂಟ್‌ಡೌನ್",
   "widgetsA.catalog.countdown.description": "ನಿನಗೆ ಮುಖ್ಯವಾದ ದಿನಾಂಕಕ್ಕೆ ಉಳಿದ ಸಮಯ",
   "widgetsA.countdown.ago": "{duration} ಹಿಂದೆ",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "ಸ್ವರೂಪ",
   "widgetsA.countdown.settings.name.label": "ಹೆಸರು",
-  "widgetsA.countdown.untitled": "ಶೀರ್ಷಿಕೆ ಇಲ್ಲ",
-  "styles.clock.flip": "ಫ್ಲಿಪ್"
+  "widgetsA.countdown.untitled": "ಶೀರ್ಷಿಕೆ ಇಲ್ಲ"
 }
