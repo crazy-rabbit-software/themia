@@ -53,7 +53,7 @@ public static class BaseStyles
         return place switch
         {
             ControlsPlace.Slot => FamilySpace.S3 + Math.Max(aSwitch ? ControlsRules.SwitchWidth : 0, Words(words, ItemLayout.ActionButton(ItemStyle.List)))
-                + (Math.Max(Math.Min(stated, ItemControls.MostShown) - 1, aSwitch && words.Count > 0 ? 1 : 0) * (ItemControls.Gap + ItemControls.Square)),
+                + (Math.Max(Math.Min(stated, ItemControls.MostShown) - 1, aSwitch && words.Count > 0 ? 1 : 0) * (ItemControls.Gap + ItemControls.SlotSquare)),
             ControlsPlace.Inline => FamilySpace.S3 + ItemControls.Width(Math.Min(stated, ItemControls.MostShown)),
             _ => 0,
         };

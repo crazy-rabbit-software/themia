@@ -12,8 +12,8 @@ namespace Themia.Sdk.WinUI.Items;
 /// <summary>
 /// [S-18690] [S-18691] The controls part drawn (WR-59, WR-63): a line of the controls a face shows, 4 apart. In the row item's
 /// slot the primary is a text button in the accent at the row's button size (WR-67: every row as the focus session's); every
-/// other control, and every control inline in the thin row, in the tile's band and under the gauge's name, is a 22 icon
-/// square, the primary's in the accent. A switch is the family's switch wherever it stands. Built once for a shape (how
+/// other control there is an icon square of that button's height (WR-70: one size); every control inline in the thin row, at the
+/// tile's top right and under the gauge's name is a 22 icon square, the primary's in the accent. A switch is the family's switch wherever it stands. Built once for a shape (how
 /// many, which are switches) and updated in place on every reading, so a tick never makes a button again; a press runs the
 /// control the face shows now. Greyed while it does nothing (WR-12); its name its tooltip and accessible name.
 /// </summary>
@@ -112,8 +112,11 @@ public sealed partial class ItemControlsPanel : StackPanel
         }
 
         var square = ControlsBlock.IconButton(control.Glyph, control.Name, () => Run(index), main: index == 0);
-        square.Width = ItemControls.Square;
-        square.Height = ItemControls.Square;
+
+        // [S-18691] WR-70: in the row's slot a square is as tall as the text button beside it.
+        var side = place == ControlsPlace.Slot ? ItemControls.SlotSquare : ItemControls.Square;
+        square.Width = side;
+        square.Height = side;
         return square;
     }
 

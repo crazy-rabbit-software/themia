@@ -52,6 +52,13 @@ public static class ItemControls
     /// <summary>An icon control's square: the thin row's button height (WR-45).</summary>
     public const double Square = FamilyShape.SmallButton;
 
+    /// <summary>
+    /// [S-18691] An icon control's square in the row item's slot: the row's button height (WR-70, owner 2026-12-11: "the buttons
+    /// dont have the same size ... they shoudl have the same size"), so the primary's text button and the squares beside it are
+    /// one height.
+    /// </summary>
+    public const double SlotSquare = FamilyShape.Button;
+
     /// <summary>Between two controls.</summary>
     public const double Gap = FamilySpace.S1;
 

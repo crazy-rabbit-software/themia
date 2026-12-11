@@ -42,7 +42,10 @@ public sealed class BaseStylesTests
 
         // WR-67, WR-69: the row's slot holds the primary's words and a square for each further control, three at most.
         var start = BaseStyles.Words(["Start"], ItemLayout.ActionButton(ItemStyle.List));
-        Assert.Equal(FamilySpace.S3 + start + (2 * (ItemControls.Gap + ItemControls.Square)), BaseStyles.Beside(ControlsPlace.Slot, 3, ["Start"]));
+        Assert.Equal(FamilySpace.S3 + start + (2 * (ItemControls.Gap + ItemControls.SlotSquare)), BaseStyles.Beside(ControlsPlace.Slot, 3, ["Start"]));
+
+        // WR-70: the slot's squares are as tall as its text button.
+        Assert.Equal(ItemControls.SlotSquare, ItemLayout.ActionButton(ItemStyle.List).Height);
         Assert.Equal(BaseStyles.Beside(ControlsPlace.Slot, 3, ["Start"]), BaseStyles.Beside(ControlsPlace.Slot, 5, ["Start"]));
         Assert.Equal(0, BaseStyles.Beside(ControlsPlace.Corner, 3, ["Start"]));
     }
