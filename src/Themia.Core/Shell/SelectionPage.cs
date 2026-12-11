@@ -8,8 +8,11 @@ namespace Themia.Core.Shell;
 /// <summary>[S-2342] [S-11754] A section of the selection's page, in its order under the header card.</summary>
 public enum SelectionSection
 {
-    /// <summary>What it shows: the style first with what that look draws under it, then the widget's own lines.</summary>
+    /// <summary>What it shows: the widget's own lines.</summary>
     Shows,
+
+    /// <summary>[S-2378] Style: every look the widget offers as a picture of it, then what the look held draws.</summary>
+    Style,
 
     /// <summary>[S-11751] For all of them: every setting two or more of the widgets share, once.</summary>
     Shared,
@@ -26,6 +29,9 @@ public enum SelectionTab
 {
     /// <summary>Settings: What it shows, For all of them.</summary>
     Settings,
+
+    /// <summary>[S-2378] Style: the looks to choose, second (owner, 2026-12-11: "style should be the second tab").</summary>
+    Style,
 
     /// <summary>Appearance: the Appearance section alone.</summary>
     Appearance,
@@ -49,7 +55,14 @@ public sealed record SharedRow(SharedSetting Setting, IReadOnlyList<string> Hold
 /// the header, the look) and the settings its widgets share. Several widgets' page shows no widget one by
 /// one ([S-11755]): what they share, and how they look.
 /// </summary>
-public sealed record SelectionModel(SelectionKind Kind, QuickSetOffer Offer, IReadOnlyList<SharedRow> Shared);
+public sealed record SelectionModel(SelectionKind Kind, QuickSetOffer Offer, IReadOnlyList<SharedRow> Shared)
+{
+    /// <summary>
+    /// [S-2379] Several widgets of one kind whose look is their item's base: that shared setting, which their Style tab sets
+    /// (never among <see cref="Shared"/> as well); null otherwise.
+    /// </summary>
+    public SharedRow? BaseRow { get; init; }
+}
 
 /// <summary>
 /// [S-2340]..[S-2343] [S-11754] [S-11755] The selection's entry on the edit bar and its page, after
@@ -103,9 +116,15 @@ public static class SelectionPage
 
         var picked = new HashSet<string>(selection.Ids, StringComparer.Ordinal);
         var widgets = view.Widgets.Where(w => picked.Contains(w.Id)).ToList();
-        return widgets.Count == 1
-            ? new SelectionModel(SelectionKind.One, offer, [])
-            : new SelectionModel(SelectionKind.Several, offer, Shared(widgets));
+        if (widgets.Count == 1)
+        {
+            return new SelectionModel(SelectionKind.One, offer, []);
+        }
+
+        // [S-2379] Their look, the item base, stands on the Style tab: one setting, one place ([S-3590]).
+        var shared = Shared(widgets);
+        var looks = offer.BaseKind is null ? null : shared.FirstOrDefault(r => r.Setting == SharedSettings.ItemBase);
+        return new SelectionModel(SelectionKind.Several, offer, [.. shared.Where(r => r != looks)]) { BaseRow = looks };
     }
 
     /// <summary>[S-11751] The settings two or more of <paramref name="widgets"/> share, each with its holders and whether they disagree.</summary>
@@ -155,9 +174,10 @@ public static class SelectionPage
     }
 
     /// <summary>
-    /// [S-2342] [S-11754] The sections under the header card. One widget: What it shows where the look has a style or the widget has lines of its own
-    /// (<paramref name="ownLines"/>) or what its look draws with (<paramref name="styleLines"/>); Appearance.
-    /// Several: the style for one kind, For all of them where they share a setting, Appearance ([S-3702]).
+    /// [S-2342] [S-11754] The sections under the header card. One widget: What it shows where the widget has lines of its own
+    /// (<paramref name="ownLines"/>); [S-2378] Style where it has looks to choose (a style, its item's base), what its look draws
+    /// with (<paramref name="styleLines"/>) under them, or with its own lines where there is one look alone; Appearance.
+    /// Several: For all of them where they share a setting, [S-2379] Style for one kind with looks, Appearance ([S-3702]).
     /// [S-12480] No Header section: no card has a header; a title is a Header widget of its own.
     /// </summary>
     public static IReadOnlyList<SelectionSection> Sections(SelectionModel model, bool ownLines, bool styleLines)
@@ -166,7 +186,7 @@ public static class SelectionPage
 
         var offer = model.Offer;
         var sections = new List<SelectionSection>(4);
-        if (offer.HasStyle || (offer.HasTitle && (ownLines || styleLines)))
+        if (offer.HasTitle && (ownLines || (styleLines && !offer.HasLooks)))
         {
             sections.Add(SelectionSection.Shows);
         }
@@ -176,17 +196,26 @@ public static class SelectionPage
             sections.Add(SelectionSection.Shared);
         }
 
+        if (offer.HasLooks)
+        {
+            sections.Add(SelectionSection.Style);
+        }
+
         sections.Add(SelectionSection.Appearance);
         return sections;
     }
 
-    /// <summary>[S-2345] The tab a section stands on: Appearance its own, every other Settings.</summary>
-    public static SelectionTab TabOf(SelectionSection section)
-        => section == SelectionSection.Appearance ? SelectionTab.Appearance : SelectionTab.Settings;
+    /// <summary>[S-2345] [S-2378] The tab a section stands on: Appearance and Style their own, every other Settings.</summary>
+    public static SelectionTab TabOf(SelectionSection section) => section switch
+    {
+        SelectionSection.Appearance => SelectionTab.Appearance,
+        SelectionSection.Style => SelectionTab.Style,
+        _ => SelectionTab.Settings,
+    };
 
     /// <summary>
     /// [S-2345] The tabs of <paramref name="sections"/>, in order, each with its sections: Settings while one
-    /// stands on it, then Appearance. One tab alone is no strip: its sections stand under the header card.
+    /// stands on it, then Style ([S-2378]) while it has looks, then Appearance. One tab alone is no strip: its sections stand under the header card.
     /// </summary>
     public static IReadOnlyList<(SelectionTab Tab, IReadOnlyList<SelectionSection> Sections)> Tabs(IReadOnlyList<SelectionSection> sections)
     {
@@ -203,6 +232,7 @@ public static class SelectionPage
     public static string TabTitle(SelectionTab tab) => tab switch
     {
         SelectionTab.Settings => Str.EditBar_Page_SettingsTab.Text(),
+        SelectionTab.Style => Str.Styles_Label.Text(),
         SelectionTab.Appearance => Str.Settings_Section_Appearance.Text(),
         _ => throw new ArgumentOutOfRangeException(nameof(tab), tab, "not a tab"),
     };
@@ -212,6 +242,7 @@ public static class SelectionPage
     {
         SelectionSection.Shows => Str.EditBar_Page_Shows.Text(),
         SelectionSection.Shared => Str.Groups_Page_Shared.Text(),
+        SelectionSection.Style => Str.Styles_Label.Text(),
         SelectionSection.Appearance => Str.Settings_Section_Appearance.Text(),
         _ => throw new ArgumentOutOfRangeException(nameof(section), section, "not a section"),
     };
