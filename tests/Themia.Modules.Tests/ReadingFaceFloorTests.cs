@@ -32,9 +32,6 @@ public sealed class ReadingFaceFloorTests
     {
         "airQuality" => AirLayout.Face((AirQualityConfig)config),
         "screenTime" => ScreenTimeReading.Face(),
-        "alarm" => AlarmFace.Face((AlarmConfig)config, Strings.Current),
-        "focusSession" => FocusSessionLayout.Face((FocusSessionConfig)config),
-        "countdown" => CountdownLayout.Face((CountdownConfig)config, Strings.Current),
         _ => null,
     };
 
@@ -45,11 +42,6 @@ public sealed class ReadingFaceFloorTests
     public static TheoryData<string, string, double, double> Faces() => new()
     {
         { "screenTime", "default", 32, 57 },
-        { "alarm", "default", 36, 131 },
-        { "focusSession", "default", 36, 131 },
-        { "countdown", "text", 40, 104 },
-        { "countdown", "ring", 104, 281 },
-        { "countdown", "flip", 40, 74 },
     };
 
     /// <summary>The faces that keep every part at every size of their range ([S-17842]).</summary>

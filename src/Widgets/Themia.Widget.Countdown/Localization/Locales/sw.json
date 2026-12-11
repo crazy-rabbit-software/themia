@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Chagua tarehe ya kuhesabu kuelekea",
-  "styles.countdown.ring": "Pete",
-  "styles.countdown.text": "Maandishi",
-  "styles.countdown.unitDays": "siku",
-  "styles.countdown.unitHours": "saa",
-  "styles.countdown.unitMinutes": "dak",
-  "styles.countdown.unitSeconds": "sek",
   "widget.countdown.label": "Kuhesabu kurudi nyuma",
   "widgetsA.catalog.countdown.description": "Muda uliobaki hadi tarehe muhimu kwako",
   "widgetsA.countdown.ago": "{duration} zilizopita",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Muundo",
   "widgetsA.countdown.settings.name.label": "Jina",
-  "widgetsA.countdown.untitled": "Bila jina",
-  "styles.clock.flip": "Kugeuza"
+  "widgetsA.countdown.untitled": "Bila jina"
 }

@@ -1,11 +1,5 @@
 {
   "countdown.setup": "ગણતરી માટે તારીખ પસંદ કરો",
-  "styles.countdown.ring": "વલય",
-  "styles.countdown.text": "લખાણ",
-  "styles.countdown.unitDays": "દિવસ",
-  "styles.countdown.unitHours": "કલાક",
-  "styles.countdown.unitMinutes": "મિનિટ",
-  "styles.countdown.unitSeconds": "સેકન્ડ",
   "widget.countdown.label": "કાઉન્ટડાઉન",
   "widgetsA.catalog.countdown.description": "તમારા માટે મહત્ત્વની એક તારીખ સુધી બાકી સમય",
   "widgetsA.countdown.ago": "{duration} પહેલાં",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "ફોર્મેટ",
   "widgetsA.countdown.settings.name.label": "નામ",
-  "widgetsA.countdown.untitled": "શીર્ષક વિનાનું",
-  "styles.clock.flip": "ફ્લિપ"
+  "widgetsA.countdown.untitled": "શીર્ષક વિનાનું"
 }

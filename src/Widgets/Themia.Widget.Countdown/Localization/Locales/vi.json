@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Chọn ngày để đếm ngược",
-  "styles.countdown.ring": "Vòng",
-  "styles.countdown.text": "Chữ",
-  "styles.countdown.unitDays": "ngày",
-  "styles.countdown.unitHours": "giờ",
-  "styles.countdown.unitMinutes": "phút",
-  "styles.countdown.unitSeconds": "giây",
   "widget.countdown.label": "Đếm ngược",
   "widgetsA.catalog.countdown.description": "Thời gian còn lại đến một ngày bạn quan tâm",
   "widgetsA.countdown.ago": "{duration} trước",
@@ -39,6 +33,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Định dạng",
   "widgetsA.countdown.settings.name.label": "Tên",
-  "widgetsA.countdown.untitled": "Không có tên",
-  "styles.clock.flip": "Lật"
+  "widgetsA.countdown.untitled": "Không có tên"
 }

@@ -1,11 +1,5 @@
 {
   "countdown.setup": "എണ്ണാൻ ഒരു തീയതി തിരഞ്ഞെടുക്കുക",
-  "styles.countdown.ring": "വളയം",
-  "styles.countdown.text": "വാചകം",
-  "styles.countdown.unitDays": "ദിവസം",
-  "styles.countdown.unitHours": "മണിക്കൂർ",
-  "styles.countdown.unitMinutes": "മിനിറ്റ്",
-  "styles.countdown.unitSeconds": "സെക്കൻഡ്",
   "widget.countdown.label": "കൗണ്ട്‌ഡൗൺ",
   "widgetsA.catalog.countdown.description": "നിങ്ങൾക്ക് പ്രധാനപ്പെട്ട ഒരു തീയതി വരെയുള്ള ബാക്കി സമയം",
   "widgetsA.countdown.ago": "{duration} മുമ്പ്",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "ഫോർമാറ്റ്",
   "widgetsA.countdown.settings.name.label": "പേര്",
-  "widgetsA.countdown.untitled": "പേരില്ലാത്തത്",
-  "styles.clock.flip": "ഫ്ലിപ്പ്"
+  "widgetsA.countdown.untitled": "പേരില്ലാത്തത്"
 }

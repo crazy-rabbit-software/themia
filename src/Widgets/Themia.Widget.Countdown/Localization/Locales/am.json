@@ -1,11 +1,5 @@
 {
   "countdown.setup": "የሚቆጠርበትን ቀን ይምረጡ",
-  "styles.countdown.ring": "ቀለበት",
-  "styles.countdown.text": "ጽሑፍ",
-  "styles.countdown.unitDays": "ቀናት",
-  "styles.countdown.unitHours": "ሰዓታት",
-  "styles.countdown.unitMinutes": "ደቂቃ",
-  "styles.countdown.unitSeconds": "ሰከንድ",
   "widget.countdown.label": "ቆጠራ",
   "widgetsA.catalog.countdown.description": "እስከሚያስቡት ቀን የቀረው ጊዜ",
   "widgetsA.countdown.ago": "ከ{duration} በፊት",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "ቅርጸት",
   "widgetsA.countdown.settings.name.label": "ስም",
-  "widgetsA.countdown.untitled": "ርዕስ የሌለው",
-  "styles.clock.flip": "ገልባጭ"
+  "widgetsA.countdown.untitled": "ርዕስ የሌለው"
 }

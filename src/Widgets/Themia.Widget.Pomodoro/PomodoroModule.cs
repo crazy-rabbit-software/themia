@@ -34,7 +34,7 @@ public sealed class PomodoroModule : IWidgetModule
         Glyph = Glyph,
         // [S-8117] [S-12833] The card is the face's size: stacked or side by side, scaled down to its floor, never a Size setting.
         Sizing = c => PomodoroFace.Sizing((PomodoroConfig)c, Strings.Current),
-        Traits = WidgetTraits.OneReadout,
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Time, 1, 0),
     };
 

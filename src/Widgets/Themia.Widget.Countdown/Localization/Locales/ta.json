@@ -1,11 +1,5 @@
 {
   "countdown.setup": "எண்ணுவதற்கு ஒரு தேதியைத் தேர்ந்தெடுக்கவும்",
-  "styles.countdown.ring": "வளையம்",
-  "styles.countdown.text": "உரை",
-  "styles.countdown.unitDays": "நாள்",
-  "styles.countdown.unitHours": "மணி",
-  "styles.countdown.unitMinutes": "நிமி",
-  "styles.countdown.unitSeconds": "வினா",
   "widget.countdown.label": "கவுண்ட்டவுன்",
   "widgetsA.catalog.countdown.description": "உங்களுக்கு முக்கியமான ஒரு தேதி வரை மீதமுள்ள நேரம்",
   "widgetsA.countdown.ago": "{duration} முன்பு",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "வடிவம்",
   "widgetsA.countdown.settings.name.label": "பெயர்",
-  "widgetsA.countdown.untitled": "தலைப்பில்லாதது",
-  "styles.clock.flip": "ஃபிளிப்"
+  "widgetsA.countdown.untitled": "தலைப்பில்லாதது"
 }

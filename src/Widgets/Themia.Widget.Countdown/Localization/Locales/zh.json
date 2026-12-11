@@ -1,11 +1,5 @@
 {
   "countdown.setup": "选择倒计时的日期",
-  "styles.countdown.ring": "圆环",
-  "styles.countdown.text": "文字",
-  "styles.countdown.unitDays": "天",
-  "styles.countdown.unitHours": "小时",
-  "styles.countdown.unitMinutes": "分",
-  "styles.countdown.unitSeconds": "秒",
   "widget.countdown.label": "倒计时",
   "widgetsA.catalog.countdown.description": "距离重要日期的剩余时间",
   "widgetsA.countdown.ago": "{duration}前",
@@ -39,6 +33,5 @@
   },
   "widgetsA.countdown.settings.format.label": "格式",
   "widgetsA.countdown.settings.name.label": "名称",
-  "widgetsA.countdown.untitled": "未命名",
-  "styles.clock.flip": "翻页"
+  "widgetsA.countdown.untitled": "未命名"
 }

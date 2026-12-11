@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Escolha uma data para a contagem regressiva",
-  "styles.countdown.ring": "Anel",
-  "styles.countdown.text": "Texto",
-  "styles.countdown.unitDays": "dias",
-  "styles.countdown.unitHours": "horas",
-  "styles.countdown.unitMinutes": "min",
-  "styles.countdown.unitSeconds": "s",
   "widget.countdown.label": "Contagem regressiva",
   "widgetsA.catalog.countdown.description": "O tempo que falta para uma data importante para você",
   "widgetsA.countdown.ago": "há {duration}",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Formato",
   "widgetsA.countdown.settings.name.label": "Nome",
-  "widgetsA.countdown.untitled": "Sem título",
-  "styles.clock.flip": "Flip"
+  "widgetsA.countdown.untitled": "Sem título"
 }

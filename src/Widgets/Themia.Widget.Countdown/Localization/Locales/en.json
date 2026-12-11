@@ -1,6 +1,5 @@
 {
   "$englishOnly": [
-    "countdown.progress",
     "widgetsA.countdown.menu.date",
     "widgetsA.countdown.menu.dateRefused",
     "widgetsA.countdown.menu.nameTooLong",
@@ -8,12 +7,6 @@
     "widgetsA.countdown.menu.timeRefused"
   ],
   "countdown.setup": "Choose a date to count to",
-  "styles.countdown.ring": "Ring",
-  "styles.countdown.text": "Text",
-  "styles.countdown.unitDays": "days",
-  "styles.countdown.unitHours": "hours",
-  "styles.countdown.unitMinutes": "min",
-  "styles.countdown.unitSeconds": "sec",
   "widget.countdown.label": "Countdown",
   "widgetsA.catalog.countdown.description": "Time left until a date you care about",
   "widgetsA.countdown.ago": "{duration} ago",
@@ -57,7 +50,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Name",
-  "widgetsA.countdown.untitled": "Untitled",
-  "styles.clock.flip": "Flip",
-  "countdown.progress": "Progress bar"
+  "widgetsA.countdown.untitled": "Untitled"
 }

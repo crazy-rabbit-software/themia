@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Διάλεξε μια ημερομηνία για την αντίστροφη μέτρηση",
-  "styles.countdown.ring": "Δακτύλιος",
-  "styles.countdown.text": "Κείμενο",
-  "styles.countdown.unitDays": "ημέρες",
-  "styles.countdown.unitHours": "ώρες",
-  "styles.countdown.unitMinutes": "λεπ.",
-  "styles.countdown.unitSeconds": "δευτ.",
   "widget.countdown.label": "Αντίστροφη μέτρηση",
   "widgetsA.catalog.countdown.description": "Ο χρόνος που απομένει ως μια ημερομηνία που σε ενδιαφέρει",
   "widgetsA.countdown.ago": "πριν από {duration}",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Μορφή",
   "widgetsA.countdown.settings.name.label": "Όνομα",
-  "widgetsA.countdown.untitled": "Χωρίς τίτλο",
-  "styles.clock.flip": "Αναδιπλούμενο"
+  "widgetsA.countdown.untitled": "Χωρίς τίτλο"
 }

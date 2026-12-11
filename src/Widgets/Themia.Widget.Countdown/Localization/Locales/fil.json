@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Pumili ng petsang bibilangan",
-  "styles.countdown.ring": "Singsing",
-  "styles.countdown.text": "Teksto",
-  "styles.countdown.unitDays": "araw",
-  "styles.countdown.unitHours": "oras",
-  "styles.countdown.unitMinutes": "min",
-  "styles.countdown.unitSeconds": "seg",
   "widget.countdown.label": "Pagbilang pababa",
   "widgetsA.catalog.countdown.description": "Natitirang oras hanggang sa isang petsang mahalaga sa iyo",
   "widgetsA.countdown.ago": "{duration} na ang nakalipas",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Pangalan",
-  "widgetsA.countdown.untitled": "Walang pamagat",
-  "styles.clock.flip": "Flip"
+  "widgetsA.countdown.untitled": "Walang pamagat"
 }

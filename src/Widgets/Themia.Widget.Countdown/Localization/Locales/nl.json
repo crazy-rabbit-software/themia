@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Kies een datum om naar af te tellen",
-  "styles.countdown.ring": "Ring",
-  "styles.countdown.text": "Tekst",
-  "styles.countdown.unitDays": "dagen",
-  "styles.countdown.unitHours": "uur",
-  "styles.countdown.unitMinutes": "min",
-  "styles.countdown.unitSeconds": "sec",
   "widget.countdown.label": "Aftellen",
   "widgetsA.catalog.countdown.description": "Resterende tijd tot een datum die je belangrijk vindt",
   "widgetsA.countdown.ago": "{duration} geleden",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Notatie",
   "widgetsA.countdown.settings.name.label": "Naam",
-  "widgetsA.countdown.untitled": "Naamloos",
-  "styles.clock.flip": "Flipklok"
+  "widgetsA.countdown.untitled": "Naamloos"
 }

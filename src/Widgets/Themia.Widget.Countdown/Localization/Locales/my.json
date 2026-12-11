@@ -1,11 +1,5 @@
 {
   "countdown.setup": "ရေတွက်မည့် ရက်စွဲ ရွေးပါ",
-  "styles.countdown.ring": "ကွင်း",
-  "styles.countdown.text": "စာသား",
-  "styles.countdown.unitDays": "ရက်",
-  "styles.countdown.unitHours": "နာရီ",
-  "styles.countdown.unitMinutes": "မိနစ်",
-  "styles.countdown.unitSeconds": "စက္ကန့်",
   "widget.countdown.label": "နောက်ပြန်ရေတွက်",
   "widgetsA.catalog.countdown.description": "သင်ဂရုစိုက်သော ရက်စွဲအထိ ကျန်ရှိချိန်",
   "widgetsA.countdown.ago": "{duration} အကြာက",
@@ -39,6 +33,5 @@
   },
   "widgetsA.countdown.settings.format.label": "ပုံစံ",
   "widgetsA.countdown.settings.name.label": "အမည်",
-  "widgetsA.countdown.untitled": "အမည်မဲ့",
-  "styles.clock.flip": "လှန်"
+  "widgetsA.countdown.untitled": "အမည်မဲ့"
 }

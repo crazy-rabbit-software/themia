@@ -1,11 +1,5 @@
 {
   "countdown.setup": "গণনার জন্য একটি তারিখ বেছে নিন",
-  "styles.countdown.ring": "বলয়",
-  "styles.countdown.text": "লেখা",
-  "styles.countdown.unitDays": "দিন",
-  "styles.countdown.unitHours": "ঘণ্টা",
-  "styles.countdown.unitMinutes": "মিনিট",
-  "styles.countdown.unitSeconds": "সেকেন্ড",
   "widget.countdown.label": "কাউন্টডাউন",
   "widgetsA.catalog.countdown.description": "আপনার গুরুত্বপূর্ণ একটি তারিখ পর্যন্ত বাকি সময়",
   "widgetsA.countdown.ago": "{duration} আগে",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "ফরম্যাট",
   "widgetsA.countdown.settings.name.label": "নাম",
-  "widgetsA.countdown.untitled": "শিরোনামহীন",
-  "styles.clock.flip": "ফ্লিপ"
+  "widgetsA.countdown.untitled": "শিরোনামহীন"
 }

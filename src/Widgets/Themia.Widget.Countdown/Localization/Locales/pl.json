@@ -1,11 +1,5 @@
 {
   "countdown.setup": "Wybierz datę do odliczania",
-  "styles.countdown.ring": "Pierścień",
-  "styles.countdown.text": "Tekst",
-  "styles.countdown.unitDays": "dni",
-  "styles.countdown.unitHours": "godz.",
-  "styles.countdown.unitMinutes": "min",
-  "styles.countdown.unitSeconds": "s",
   "widget.countdown.label": "Odliczanie",
   "widgetsA.catalog.countdown.description": "Czas pozostały do ważnej dla Ciebie daty",
   "widgetsA.countdown.ago": "{duration} temu",
@@ -54,6 +48,5 @@
   },
   "widgetsA.countdown.settings.format.label": "Format",
   "widgetsA.countdown.settings.name.label": "Nazwa",
-  "widgetsA.countdown.untitled": "Bez nazwy",
-  "styles.clock.flip": "Klapkowy"
+  "widgetsA.countdown.untitled": "Bez nazwy"
 }

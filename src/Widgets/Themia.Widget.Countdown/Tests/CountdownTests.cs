@@ -172,7 +172,7 @@ public class CountdownFormatterTests
         Assert.Null(config.Target);
         Assert.Equal(string.Empty, config.Label);
         Assert.Equal(CountdownFormat.Auto, config.Format);
-        Assert.Equal(CountdownStyle.Text, config.Style);
+        Assert.Equal(CountdownStyle.Row, config.Style);
         Assert.True(WidgetSetup.Needed(config, FeatureSet.None));
     }
 
@@ -193,14 +193,14 @@ public class CountdownFormatterTests
     public void S6036_the_target_round_trips_through_the_file_and_a_clone()
     {
         var config = (CountdownConfig)ConfigJson.Read("countdown", """
-            { "kind": "countdown", "style": "flip", "label": "Launch", "target": "2026-12-24T17:00:00+00:00",
+            { "kind": "countdown", "style": "tile", "label": "Launch", "target": "2026-12-24T17:00:00+00:00",
               "format": 3, "created": "2026-10-01T08:00:00+00:00" }
             """);
 
         Assert.Equal("Launch", config.Label);
         Assert.Equal(new DateTimeOffset(2026, 12, 24, 17, 0, 0, TimeSpan.Zero), config.Target);
         Assert.Equal(CountdownFormat.DaysHoursMinutesSeconds, config.Format);
-        Assert.Equal(CountdownStyle.Flip, config.Style);
+        Assert.Equal(CountdownStyle.Tile, config.Style);
 
         var copy = (CountdownConfig)config.Clone();
         Assert.Equal((config.Label, config.Target, config.Format, config.Created, config.Style), (copy.Label, copy.Target, copy.Format, copy.Created, copy.Style));

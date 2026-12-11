@@ -15,7 +15,7 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Countdown;
 
-/// <summary>[S-6036] The countdown: one target, its name and the time to go (or gone), in words, a ring or flip cards. SPEC.md beside this file.</summary>
+/// <summary>[S-6036] The countdown: one target, its name and the time to go (or gone), one item on the bases ([S-18703]). SPEC.md beside this file.</summary>
 public sealed class CountdownModule : IWidgetModule
 {
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
@@ -29,8 +29,8 @@ public sealed class CountdownModule : IWidgetModule
         Label = CountdownStr.Widget_Countdown_Label.Local(),
         Description = CountdownStr.WidgetsA_Catalog_Countdown_Description.Local(),
         Glyph = Glyphs.Countdown,
-        Sizing = c => CountdownLayout.Sizing((CountdownConfig)c, Strings.Current).ScalesDownTo(CountdownLayout.Face((CountdownConfig)c, Strings.Current)),
-        Traits = WidgetTraits.HasItems | WidgetTraits.OneReadout,
+        Sizing = c => CountdownLayout.Sizing((CountdownConfig)c, Strings.Current),
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Time, 0, 2),
     };
 
@@ -38,7 +38,7 @@ public sealed class CountdownModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => CountdownMenu.Lines(menu, (CountdownConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new CountdownView();
+    public FrameworkElement CreateView(IWidgetHost host) => new CountdownView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

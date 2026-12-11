@@ -1,11 +1,5 @@
 {
   "countdown.setup": "الٹی گنتی کے لیے ایک تاریخ منتخب کریں",
-  "styles.countdown.ring": "حلقہ",
-  "styles.countdown.text": "متن",
-  "styles.countdown.unitDays": "دن",
-  "styles.countdown.unitHours": "گھنٹے",
-  "styles.countdown.unitMinutes": "منٹ",
-  "styles.countdown.unitSeconds": "سیکنڈ",
   "widget.countdown.label": "الٹی گنتی",
   "widgetsA.catalog.countdown.description": "آپ کی کسی اہم تاریخ تک باقی وقت",
   "widgetsA.countdown.ago": "{duration} پہلے",
@@ -44,6 +38,5 @@
   },
   "widgetsA.countdown.settings.format.label": "فارمیٹ",
   "widgetsA.countdown.settings.name.label": "نام",
-  "widgetsA.countdown.untitled": "بلا عنوان",
-  "styles.clock.flip": "فلپ"
+  "widgetsA.countdown.untitled": "بلا عنوان"
 }

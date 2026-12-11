@@ -24,40 +24,31 @@ public enum CountdownFormat
     DaysHoursMinutesSeconds = 3,
 }
 
-/// <summary>
-/// [S-6030] How the Countdown draws its duration: in words, a ring of the time left, or
-/// split-flap cards.
-/// </summary>
+/// <summary>[S-18703] The countdown's look: its one item on a base (WR-59, WR-63).</summary>
 [JsonConverter(typeof(StyleJsonConverter<CountdownStyle>))]
 public enum CountdownStyle
 {
-    Text = 0,
+    /// <summary>The row item.</summary>
+    Row = 0,
 
-    /// <summary>[S-6031] The time left as a ring, from when the target was set to the target.</summary>
-    Ring = 1,
+    /// <summary>The thin row item.</summary>
+    Thin = 1,
 
-    /// <summary>[S-6032] Days, hours and minutes on the Clock's split-flap cards.</summary>
-    Flip = 2,
+    /// <summary>The tile.</summary>
+    Tile = 2,
+
+    /// <summary>The gauge: the share of the span gone.</summary>
+    Gauge = 3,
 }
 
 /// <summary>
 /// [S-6036] One countdown: a target, its name and how it reads. A widget counts to one target;
 /// several countdowns are several widgets. A new widget has no target and asks to be set up.
 /// </summary>
-public sealed class CountdownConfig : WidgetConfig, IStyled, IContentAligned, ISetupRule
+public sealed class CountdownConfig : WidgetConfig, IStyled, ISetupRule, Themia.Sdk.Bases.IItemBase
 {
-    /// <summary>[S-11303] Whether the progress bar stands under the time left (the Text and Flip styles); off for a new one.</summary>
-    public bool ShowProgress { get; set; }
-
-    /// <summary>[S-11303] Whether the bar is drawn: asked for, on a style that has it (a ring is its own progress).</summary>
-    [JsonIgnore]
-    public bool DrawsProgress => ShowProgress && Style != CountdownStyle.Ring;
-
     /// <summary>[S-6906] It waits for setup while this holds.</summary>
     public bool NeedsSetup(FeatureSet signedIn) => Target is null;
-
-    /// <summary>[S-6582] [S-6739] A timer centres its readout: the countdown sits in the middle until its alignment is chosen.</summary>
-    ContentAlign IContentAligned.DefaultAlign => ContentAlign.Center;
 
     /// <summary>[S-1862] Its Set up row says what it waits for.</summary>
     string? ISetupRule.SetupSentence => CountdownStr.Countdown_Setup.Text();
@@ -67,14 +58,40 @@ public sealed class CountdownConfig : WidgetConfig, IStyled, IContentAligned, IS
 
     private static readonly StyleOption[] CountdownStyles =
     [
-        StyleOption.Of(CountdownStyle.Text, CountdownStr.Styles_Countdown_Text.Local(), 0xE8D2),
-        StyleOption.Of(CountdownStyle.Ring, CountdownStr.Styles_Countdown_Ring.Local(), 0xEA3A),
-        StyleOption.Of(CountdownStyle.Flip, CountdownStr.Styles_Clock_Flip.Local(), 0xE8A9),
+        Themia.Sdk.Bases.BaseStyles.Row(CountdownStyle.Row),
+        Themia.Sdk.Bases.BaseStyles.Thin(CountdownStyle.Thin),
+        Themia.Sdk.Bases.BaseStyles.Tile(CountdownStyle.Tile),
+        Themia.Sdk.Bases.BaseStyles.Gauge(CountdownStyle.Gauge),
     ];
 
+    /// <summary>[S-18703] Its look: Row (the default), Thin row, Tile, Gauge.</summary>
+    public CountdownStyle Style { get; set; } = CountdownStyle.Row;
 
-    /// <summary>[S-6030] The duration's look.</summary>
-    public CountdownStyle Style { get; set; } = CountdownStyle.Text;
+    /// <summary>[S-18700] The base its item stands on; null on the gauge.</summary>
+    [JsonIgnore]
+    public Themia.Sdk.Bases.ItemBase? OnBase => Style switch
+    {
+        CountdownStyle.Thin => Themia.Sdk.Bases.ItemBase.Thin,
+        CountdownStyle.Tile => Themia.Sdk.Bases.ItemBase.Tile,
+        CountdownStyle.Gauge => null,
+        _ => Themia.Sdk.Bases.ItemBase.Row,
+    };
+
+    Themia.Sdk.Bases.ItemBase Themia.Sdk.Bases.IItemBase.Base
+    {
+        get => OnBase ?? Themia.Sdk.Bases.ItemBase.Row;
+        set => Style = value switch
+        {
+            Themia.Sdk.Bases.ItemBase.Thin => CountdownStyle.Thin,
+            Themia.Sdk.Bases.ItemBase.Tile => CountdownStyle.Tile,
+            _ => CountdownStyle.Row,
+        };
+    }
+
+    // [S-18686] Its base is its Style picker: no base line beside it.
+    bool Themia.Sdk.Bases.IItemBase.OffersBase => false;
+
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Locale locale) => CountdownLayout.Worst(this, locale);
 
     IReadOnlyList<StyleOption> IStyled.Styles => CountdownStyles;
 
@@ -122,7 +139,6 @@ public sealed class CountdownConfig : WidgetConfig, IStyled, IContentAligned, IS
         Target = Target,
         Format = Format,
         Created = Created,
-        ShowProgress = ShowProgress,
     };
 
     /// <summary>[S-6036] A hand-edited file: an unknown format reads Auto, a name is one line of at most <see cref="MostLabel"/>.</summary>
