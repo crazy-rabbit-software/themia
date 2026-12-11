@@ -10,8 +10,8 @@ the probe's rules are the SDK's with their root tags ([S-109] the host checked a
 
 Owning files: everything in this folder: `PingModule.cs` (descriptor, view factory, menu lines,
 JSON context), `PingConfig.cs` (with its styles, its host and what it asks the hub, `IReadsSystem`),
-`PingMeter.cs` (its reading on `PingPart`, the SDK's `MeterSource`: the host as its detail ([S-2260]), the Refresh
-command), `PingView.cs` (its own view on the item base and its problem glyph, [S-17862]),
+`PingMeter.cs` (its reading on `PingPart`, the SDK's `MeterSource`: the host in its title, its average and loss as its
+detail ([S-18906]), the Refresh command), `PingView.cs` (its own view on the item base and its problem glyph, [S-17862]),
 `PingMenu.cs` (its properties menu: the host), `Localization/Locales/` (its own `PingStr`, 30 languages, its style names included). Tests:
 its config under the root's rules is the module host's `PingHostTests`; its styles beside the other
 I/O meters' are `IoStylesHostTests`.
@@ -21,11 +21,15 @@ I/O meters' are `IoStylesHostTests`.
 - **[S-1175]** Its options are on the properties menu ([S-3719], user request 2026-10-19), no settings
   page: Appearance, then Host (the host measured at its end, the default resolver while none is typed;
   a click asks for another beside the menu, refused as typed when it is not a host, [S-109]).
-- **[S-6273]** Ping: `PingConfig.Style`, **Number** (the device item, [S-17190]: its glyph, "Ping" over the host it asks,
+- **[S-6273]** Ping: `PingConfig.Style`, **Number** (the device item, [S-17190]: its glyph, "Ping (1.1.1.1)" over its average and loss ([S-18906]),
   or why a probe went unanswered, the latency at 28 at the end, no bar; one item tall, 60, 250 wide at least),
   **Graph behind** and **Graph below** ([S-17603]); the Signal bars retired 2026-12-09 (owner: "ping signal as well",
   WR-28). The problem glyph ([S-1170]) and Refresh are the same in each. The old Graph style is the Ping
   history atom. No tier ladder is left.
+- **[S-18906]** **Its item's texts** (WR-77, root [S-18900], [S-18901]): the title "Ping" with its host in brackets, "Ping
+  (1.1.1.1)"; the subtitle the answers' average and the share not answered over the span its graph shows (the series' points the
+  meter already holds, `IMeterFeed.Recent`, through the SDK's `PingWindow`; a gap is no probe), "avg 14 ms · 0% loss"; the
+  latest answer stays the value at its end. Tests `PingTextsTests.S18906_`.
 - **[S-2020]** A click on the card ([S-2000]) opens Windows' network status page
   (`ms-settings:network-status`); the module decides it (`PingModule.Opens`, through its part's
   `Opens`).
