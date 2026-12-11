@@ -29,7 +29,7 @@ public static class MeterSizing
 
     /// <summary>
     /// [S-11001] A reading atom's sizing in <paramref name="look"/>, for its widest reading <paramref name="worst"/>: the item
-    /// (with its graph or without), or the gauge.
+    /// (with its graph or without), or the gauge ([S-18910]: with its graph behind or without, one sizing).
     /// </summary>
     public static WidgetSizing Reading(MeterLook look, ReadoutText worst)
         => IsItem(look) ? Item(worst, look: look) : GaugeLayout.Sizing(Gauge(worst));
@@ -60,7 +60,13 @@ public static class MeterSizing
     /// <summary>[S-17603] Whether <paramref name="look"/> draws the reading as the item base's item (with a graph or without).</summary>
     public static bool IsItem(MeterLook look) => look is MeterLook.Item or MeterLook.GraphBehind or MeterLook.GraphUnder;
 
-    /// <summary>[S-17603] Where <paramref name="look"/>'s graph stands; null for a look without one.</summary>
+    /// <summary>[S-17860] [S-18910] Whether <paramref name="look"/> draws the reading on the gauge base (with its graph behind or without).</summary>
+    public static bool IsGauge(MeterLook look) => look is MeterLook.Gauge or MeterLook.GaugeGraphBehind;
+
+    /// <summary>[S-18910] Whether <paramref name="look"/> is the gauge with the reading's history behind it.</summary>
+    public static bool GaugeGraphBehind(MeterLook look) => look == MeterLook.GaugeGraphBehind;
+
+    /// <summary>[S-17603] Where <paramref name="look"/>'s item graph stands; null for a look without one (the gauge's graph is its own, <see cref="GaugeGraphBehind"/>).</summary>
     public static ItemGraphAt? GraphAt(MeterLook look) => look switch
     {
         MeterLook.GraphBehind => ItemGraphAt.Behind,

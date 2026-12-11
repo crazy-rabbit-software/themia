@@ -2,10 +2,12 @@
   "$englishOnly": [
     "styles.reading.value",
     "styles.reading.graphBehind",
-    "styles.reading.graphBelow"
+    "styles.reading.graphBelow",
+    "styles.reading.gaugeGraphBehind"
   ],
   "styles.label": "Style",
   "styles.reading.value": "Value",
   "styles.reading.graphBehind": "Graph behind",
-  "styles.reading.graphBelow": "Graph below"
+  "styles.reading.graphBelow": "Graph below",
+  "styles.reading.gaugeGraphBehind": "Gauge, graph behind"
 }

@@ -29,4 +29,11 @@ public enum MeterLook
     /// underneath"): the item row on top as it is, the plot under it to the card's foot and edges.
     /// </summary>
     GraphUnder = 12,
+
+    /// <summary>
+    /// [S-18910] The gauge (<see cref="Gauge"/>) with the reading's history behind it (WR-76, owner 2026-12-11: "gauge base
+    /// style should also have the option to have the graph behind"): the same gauge, sized as it, the plot faint behind it
+    /// over the card's whole box.
+    /// </summary>
+    GaugeGraphBehind = 13,
 }

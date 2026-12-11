@@ -5,6 +5,7 @@ using Themia.App.Widgets;
 using Themia.Core.Model;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
@@ -19,7 +20,8 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// at most one line under it, one block centred on the ring's centre (<see cref="GaugeLayout.TextTop"/>), one face drawn at
 /// its natural (<see cref="GaugeLayout.Face"/>) in the one block panel (<see cref="ReadingFit"/>) and scaled as one until
 /// one axis stops it, centred on the other ([S-17844]); its track in the fill's segments where it has any, the value drawn
-/// in the same segments, each stretch in its own segment's colour ([S-18660], [S-18661], [S-18663]). A widget hands it its <see cref="GaugeSpec"/> once
+/// in the same segments, each stretch in its own segment's colour ([S-18660], [S-18661], [S-18663]); [S-18910] optionally the
+/// reading's history faint behind it, edge to edge (<see cref="Behind"/>). A widget hands it its <see cref="GaugeSpec"/> once
 /// (<see cref="Use"/>) and a <see cref="GaugeFill"/> a reading (<see cref="Show"/>); it lays nothing out of its own.
 /// </summary>
 public sealed partial class GaugeView : Grid
@@ -87,6 +89,36 @@ public sealed partial class GaugeView : Grid
     }
 
     private ItemControlsPanel? _controls;
+    private ItemGraphView? _behind;
+
+    /// <summary>
+    /// [S-18910] The reading's history behind the gauge (WR-76, owner 2026-12-11: "gauge base style should also have the option to
+    /// have the graph behind"): the item base's graph behind (<see cref="ItemGraphView"/>, <see cref="ItemGraphAt.Behind"/>, faint
+    /// at <see cref="ItemGraphs.BehindStrength"/>) over the card's whole box edge to edge, under the ring and its text; nothing
+    /// of the gauge moves or scales for it (WR-18) and its sizing is the gauge's. Null takes it away.
+    /// </summary>
+    public void Behind(ItemGraph? graph)
+    {
+        if (graph is null)
+        {
+            if (_behind is not null)
+            {
+                Children.Remove(_behind);
+                _behind = null;
+            }
+
+            return;
+        }
+
+        if (_behind is null)
+        {
+            // From the card's top edge (the card gives the top inset, the view the sides and foot), under the face.
+            _behind = new ItemGraphView(ItemGraphAt.Behind) { Margin = ListEdge.Margin };
+            Children.Insert(0, _behind);
+        }
+
+        _behind.Show(graph);
+    }
 
     /// <summary>
     /// [S-18694] The item's controls under the gauge's name (WR-59, WR-63): icon squares in the arc's open foot where they fit its

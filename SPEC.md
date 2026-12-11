@@ -15663,6 +15663,15 @@ view (current bluetooth))". The device items below became the item base; their r
   its rate scale, `ChartScale.Peak(NetworkChartFloor)`), in the reading's role (Caution, Critical; disabled and the stand-in
   line for a thing not on this PC). The network's graph is download and upload together, the Download and Upload widgets'
   each its own ([S-1195]). Tests `ReadingGraphStylesTests.S17603_`.
+- **[S-18910]** **The gauge with its graph behind** (WR-76, owner 2026-12-11: "gauge base style should also have the option
+  to have the graph behind"): the gauge base may draw the reading's history behind it as the row item does (`GaugeView.Behind`,
+  the item base's `ItemGraphView` at `ItemGraphAt.Behind`): the card's whole box edge to edge, faint (`ItemGraphs.BehindStrength`),
+  under the ring and its text; nothing of the gauge moves or scales for it (WR-18) and its sizing is the gauge's
+  (`MeterSizing.Reading`, `MeterLook.GaugeGraphBehind`). The readings on the gauge (CPU, GPU, Memory) offer it as the style
+  **Gauge, graph behind** (`gaugeGraphBehind`, after Gauge; `styles.reading.gaugeGraphBehind`), their graph's type its setting
+  as for the row's graph styles ([S-17720]); the graph is the same history ([S-17603]). No gauge with its graph under it: a
+  plot under the ring would change the gauge's sizing. Tests `GaugeGraphBehindTests.S18910_`,
+  `ReadingGraphStylesTests.S18910_`.
 - **[S-17720]** **A graph's type** (owner, 2026-12-08: "there should also be different graph types for the graph versions of
   the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings, the
   Stocks widget) draws its graph as the filled **Area** (the default, the graph until now), the **Line** alone, **Bars** (a
