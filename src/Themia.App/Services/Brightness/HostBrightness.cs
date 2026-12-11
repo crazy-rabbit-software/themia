@@ -18,6 +18,8 @@ internal sealed class HostBrightness : IBrightness
 
     public void Refresh() => BrightnessService.Refresh();
 
+    public void Look() => BrightnessService.Look();
+
     public bool Set(string? own, BrightnessScreens screens, int level) => BrightnessService.Set(own, screens, level);
 
     public int? Asked(string device) => BrightnessService.Asked(device);

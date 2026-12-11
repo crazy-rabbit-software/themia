@@ -12246,8 +12246,15 @@ strings in `Locales/panels/`; tests `WindowsPanelsTests`, the module host's `Win
   settings, adaptive brightness); **an external monitor** over DDC/CI (dxva2
   `GetMonitorBrightness`/`SetMonitorBrightness`, VCP 0x10), its own range read as percent; a monitor
   that does not answer the read has no brightness. Karpo takes WMI for the panel. DDC/CI has no
-  notification: monitors are read when a widget comes up and when the pointer comes onto it; a missed
-  reply keeps the level last said.
+  notification: monitors are read when a widget comes up, when the pointer comes onto it and at the
+  regular look ([S-4448]); a missed reply keeps the level last said.
+- **[S-4448]** **A level moved from outside shows** (owner, 2026-12-11: "when the brightness gets changed
+  from the outside it does not immediately reflect in the slider value in themia"): a shown brightness
+  widget asks the shared ticker for a look every second (`BrightnessRules.LookEvery`; paused with the
+  ticker while no widget window shows), and the worker reads every DDC/CI monitor again
+  (`BrightnessService.Look`), but one a level is being written to; the widgets are told only where a
+  level moved, and a slider under the hand is not looked at. A built-in panel needs none: Windows
+  announces it.
 - **[S-4442]** Which displays: every display with a brightness together (default, Karpo's), or **Only
   the screen it's on** — the display of the widget's surface window. It shows its own display's level,
   else (all screens) the first display's; only its own and that one has none: "This display's

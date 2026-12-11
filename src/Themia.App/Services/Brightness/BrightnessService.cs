@@ -18,8 +18,9 @@ namespace Themia.App.Services.Brightness;
 /// (Karpo takes WMI's <c>WmiMonitorBrightness</c> for the panel; WMI is not available under AOT.)</item>
 /// <item><b>An external monitor</b> over DDC/CI, the Monitor Configuration API's luminance (VCP 0x10):
 /// <c>GetMonitorBrightness</c>/<c>SetMonitorBrightness</c>, where the monitor says it has it. DDC/CI has no
-/// notification: it is read when a widget comes up and when the pointer comes onto it (a monitor's own
-/// buttons may have moved it).</item>
+/// notification: it is read when a widget comes up, when the pointer comes onto it, and at
+/// <see cref="BrightnessRules.LookEvery"/> while a widget shows ([S-4448]: a monitor's own buttons or another
+/// program may have moved it).</item>
 /// </list>
 /// A display neither way reaches has no brightness, as Windows shows no slider for it.
 /// <para>
@@ -43,6 +44,7 @@ internal static unsafe class BrightnessService
     private static Thread? _worker;
     private static bool _scan;
     private static bool _read;
+    private static bool _look;
     private static bool _stop;
 
     // The built-in panel's notification.
@@ -123,6 +125,20 @@ internal static unsafe class BrightnessService
         Signal();
     }
 
+    /// <summary>
+    /// [S-4448] Read the monitors that announce nothing (DDC/CI) again, a widget's regular look; the widgets hear of it
+    /// only where a level moved.
+    /// </summary>
+    public static void Look()
+    {
+        lock (Gate)
+        {
+            _look = true;
+        }
+
+        Signal();
+    }
+
     /// <summary>[S-4442] Ask <paramref name="level"/> of every display one slider sets; false where it sets none.</summary>
     public static bool Set(string? own, BrightnessScreens screens, int level)
     {
@@ -158,11 +174,11 @@ internal static unsafe class BrightnessService
         while (true)
         {
             Wake.Wait();
-            bool scan, read, stop;
+            bool scan, read, look, stop;
             lock (Gate)
             {
-                (scan, read, stop) = (_scan, _read, _stop);
-                (_scan, _read) = (false, false);
+                (scan, read, look, stop) = (_scan, _read, _look, _stop);
+                (_scan, _read, _look) = (false, false, false);
             }
 
             try
@@ -187,7 +203,7 @@ internal static unsafe class BrightnessService
                     continue;
                 }
 
-                Step(scan, read);
+                Step(scan, read, look);
             }
             catch (Exception ex)
             {
@@ -197,7 +213,7 @@ internal static unsafe class BrightnessService
         }
     }
 
-    private static void Step(bool scan, bool read)
+    private static void Step(bool scan, bool read, bool look)
     {
         var changed = false;
         if (scan)
@@ -213,6 +229,10 @@ internal static unsafe class BrightnessService
             }
 
             changed = true;
+        }
+        else if (look)
+        {
+            changed = Looked();
         }
 
         foreach (var (device, _) in Wanted.Pending())
@@ -255,6 +275,28 @@ internal static unsafe class BrightnessService
         {
             Publish();
         }
+    }
+
+    /// <summary>
+    /// [S-4448] The regular look: every DDC/CI monitor read again, but one a level is being written to (its write reads
+    /// it); true where one moved.
+    /// </summary>
+    private static bool Looked()
+    {
+        var moved = false;
+        foreach (var screen in _screens)
+        {
+            if (screen.Path != BrightnessPath.Ddc || Wanted.Asked(screen.Device) is not null)
+            {
+                continue;
+            }
+
+            var before = screen.Level;
+            ReadLevel(screen);
+            moved |= screen.Level != before;
+        }
+
+        return moved;
     }
 
     /// <summary>Find the displays again: the built-in panel by its output technology, the rest by DDC/CI.</summary>
