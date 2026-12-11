@@ -297,6 +297,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   15B/s - etc..." (two lines: the first the title, the second the metrics)
 - **WR-78 The contacts' search bar has no thick border.** 2026-12-11: "the contacts search bar should not have the thick
   white border in between itself and the widget."
+- **WR-79 The gallery shows the new designs, as a nice composition.** 2026-12-12: "go ahead and update the gallery to
+  include the new designs as well and just that there is a nice composition in general."
+- **WR-80 Sample pictures are not AI generated.** 2026-12-12: "the images that are displayed in the album cover art for
+  example should not be ai generated ones. use similar styled ones as we use for the screenshot backgrounds."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
