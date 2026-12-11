@@ -117,6 +117,7 @@ public sealed partial class SearchBox : Grid, IStatusRoom
         if (edgeToEdge)
         {
             _suggest.CornerRadius = new CornerRadius(0);
+            Frameless();
         }
 
         if (Inner() is { } box)
@@ -127,6 +128,22 @@ public sealed partial class SearchBox : Grid, IStatusRoom
 
     /// <summary>[S-18783] Whether the filled field runs edge to edge in its band.</summary>
     private bool _edge;
+
+    /// <summary>
+    /// [S-18785] The edge-to-edge field draws no frame (WR-78, owner 2026-12-11: "the contacts search bar should not have the
+    /// thick white border in between itself and the widget"): WinUI's text box frames its words with a line on every side and
+    /// a heavier one at its foot (2 in the accent while it has the keys), which on the band's edges read as a thick light rule
+    /// between the field and the rows. As the line size (<see cref="BuildLine"/>): none at rest or under the pointer, the
+    /// accent hairline at its foot while it has the keys, through the box's own resource keys (its states set the focused
+    /// frame straight on its border).
+    /// </summary>
+    private void Frameless()
+    {
+        _suggest.BorderThickness = new Thickness(0);
+        _suggest.Resources["TextControlBorderThemeThickness"] = new Thickness(0);
+        _suggest.Resources["TextControlBorderThemeThicknessFocused"] = new Thickness(0, 0, 0, FamilyShape.Hairline);
+        _suggest.Resources["TextControlBorderBrushFocused"] = Family.Brush(ColourRole.Accent);
+    }
 
     /// <summary>
     /// [S-12834] The field's text box in its band: no 32 minimum, its words centred in the band's height; [S-18783] edge to
@@ -142,13 +159,15 @@ public sealed partial class SearchBox : Grid, IStatusRoom
         box.MinHeight = 0;
         _basePadding ??= box.Padding;
         box.Padding = box.Padding with { Right = _basePadding.Value.Right + (_takesStatus ? _statusRoom : 0) };
-        var spare = Math.Max(0, _fill - FamilyType.Body.LineHeight - (2 * FamilyShape.Hairline));
+        var spare = Math.Max(0, _fill - FamilyType.Body.LineHeight - (_edge ? 0 : 2 * FamilyShape.Hairline));
         var over = Math.Floor(spare / 2);
         box.Padding = box.Padding with { Top = over, Bottom = spare - over };
         if (_edge)
         {
+            // [S-18785] No frame: the words at the inset itself, the frame's hairline gone.
             box.CornerRadius = new CornerRadius(0);
-            box.Padding = box.Padding with { Left = FamilySpace.Inset - FamilyShape.Hairline };
+            box.BorderThickness = new Thickness(0);
+            box.Padding = box.Padding with { Left = FamilySpace.Inset };
         }
     }
 
