@@ -110,12 +110,12 @@ public sealed class SceneWidgetsTests
             Assert.True(names.Contains(scene.WallpaperFile!), $"{scene.Name}: store/wallpapers.json lists no {scene.WallpaperFile} (has: {string.Join(", ", names.Order())})");
         }
 
-        // [S-2210] A sample wallpaper names a picture this build paints.
+        // [S-2210] A sample wallpaper names a picture this build ships.
         foreach (var scene in file.Scenes.Where(s => s.SampleWallpaper is not null))
         {
             Assert.True(
-                Themia.Sdk.Samples.SamplePictures.WallpaperSlugs.Contains(scene.SampleWallpaper!, StringComparer.Ordinal),
-                $"{scene.Name}: no sample picture \"{scene.SampleWallpaper}\" (has: {string.Join(", ", Themia.Sdk.Samples.SamplePictures.WallpaperSlugs)})");
+                Themia.Sdk.Samples.SamplePictures.Slugs.Contains(scene.SampleWallpaper!, StringComparer.Ordinal),
+                $"{scene.Name}: no sample picture \"{scene.SampleWallpaper}\" (has: {string.Join(", ", Themia.Sdk.Samples.SamplePictures.Slugs)})");
         }
     }
 }

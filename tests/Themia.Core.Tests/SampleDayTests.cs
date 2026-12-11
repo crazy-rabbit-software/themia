@@ -1,5 +1,6 @@
 using Themia.Core.Astronomy;
 using Themia.Sdk.Samples;
+using Themia.Tests;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -149,81 +150,103 @@ public class SampleDayTests
     }
 
     [Fact]
-    public void S2056_a_sample_picture_is_the_same_every_run_opaque_and_unlike_the_others()
+    public void S2056_the_sample_pictures_are_ten_embedded_jpegs_each_named_by_its_slug()
     {
-        var first = SamplePictures.Pixels(0, 32, 20);
+        Assert.Equal(10, SamplePictures.Count);
+        Assert.Equal(SamplePictures.Count, SamplePictures.Names.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(SamplePictures.Count, SamplePictures.Slugs.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(SamplePictures.All, picture =>
+        {
+            Assert.Matches("^[a-z0-9]+(-[a-z0-9]+)*$", picture.Slug);
+            var words = picture.Slug.Replace('-', ' ');
+            Assert.Equal(char.ToUpperInvariant(words[0]) + words[1..] + ".png", picture.Name);
 
-        Assert.Equal(first, SamplePictures.Pixels(0, 32, 20));
-        Assert.Equal(32 * 20 * 4, first.Length);
-        Assert.All(Enumerable.Range(0, 32 * 20), i => Assert.Equal(255, first[(i * 4) + 3]));
-        Assert.Equal(SamplePictures.Count, Enumerable.Range(0, SamplePictures.Count)
-            .Select(i => Convert.ToHexString(SamplePictures.Pixels(i, 32, 20))).Distinct().Count());
-        Assert.Equal(SamplePictures.Names.Count, SamplePictures.Names.Distinct().Count());
-        Assert.Equal(SamplePictures.Count, SamplePictures.Names.Count);
+            var bytes = picture.Bytes();
+            Assert.True(bytes.Length > 10_000, $"{picture.Slug}: {bytes.Length} bytes");
+            Assert.Equal([0xFF, 0xD8], bytes[..2]);
+            Assert.Equal([0xFF, 0xD9], bytes[^2..]);
+        });
+        Assert.Same(SamplePictures.All[3], SamplePictures.At(3 + SamplePictures.Count));
     }
 
     [Fact]
-    public void S2210_every_sample_picture_has_one_unique_slug_of_its_names_words()
+    public void S2056_the_album_cover_is_a_square_of_one_of_the_pictures()
     {
-        Assert.Equal(SamplePictures.Names.Count, SamplePictures.Slugs.Count);
-        Assert.Equal(SamplePictures.Slugs.Count + 1, SamplePictures.WallpaperSlugs.Distinct(StringComparer.Ordinal).Count());
-        Assert.Contains(SamplePictures.CoverSlug, SamplePictures.WallpaperSlugs);
-        Assert.All(SamplePictures.Names.Zip(SamplePictures.Slugs), pair =>
+        var crop = SamplePictures.CoverCrop;
+
+        Assert.Contains(SamplePictures.Cover, SamplePictures.All);
+        Assert.Equal(SamplePictures.CoverSlug, SamplePictures.Cover.Slug);
+        Assert.InRange(crop.X, 0, 1);
+        Assert.InRange(crop.Y, 0, 1);
+        Assert.InRange(crop.X + crop.Width, 0, 1);
+        Assert.InRange(crop.Y + crop.Height, 0, 1);
+        Assert.Equal(crop.Height, crop.Width * SamplePictures.Aspect, 6);
+    }
+
+    [Fact]
+    public void S2056_every_sample_picture_is_credited_in_the_notices_and_listed_with_the_store_wallpapers()
+    {
+        var notices = File.ReadAllLines(RepoFiles.At("THIRD-PARTY-NOTICES.md"));
+        using var listed = System.Text.Json.JsonDocument.Parse(File.ReadAllText(RepoFiles.At("store", "wallpapers.json")));
+        var wallpapers = listed.RootElement.GetProperty("wallpapers").EnumerateArray()
+            .ToDictionary(w => w.GetProperty("name").GetString()!, StringComparer.Ordinal);
+
+        Assert.All(SamplePictures.All, picture =>
         {
-            var words = System.IO.Path.GetFileNameWithoutExtension(pair.First).ToLowerInvariant().Split(' ');
-            Assert.Equal(string.Join('-', words), pair.Second);
+            var line = Assert.Single(notices, l => l.Contains($"`{picture.Slug}.jpg`", StringComparison.Ordinal));
+            Assert.Contains($"by {picture.Author},", line, StringComparison.Ordinal);
+            Assert.Contains(picture.Page.ToString(), line, StringComparison.Ordinal);
+            Assert.Contains("Unsplash License (https://unsplash.com/license)", line, StringComparison.Ordinal);
+
+            Assert.True(wallpapers.TryGetValue(picture.Slug, out var wallpaper), $"store/wallpapers.json lists no {picture.Slug}");
+            Assert.Equal(picture.Author, wallpaper.GetProperty("author").GetString());
+            Assert.Equal(picture.Page.ToString(), wallpaper.GetProperty("page").GetString());
+            Assert.Equal("Unsplash License", wallpaper.GetProperty("licence").GetString());
         });
     }
 
     [Fact]
-    public void S2210_a_sample_wallpaper_is_painted_by_its_slug_at_the_size_asked_and_an_unknown_slug_is_none()
+    public void S2056_no_source_paints_a_sample_picture_in_code()
     {
-        for (var i = 0; i < SamplePictures.Count; i++)
-        {
-            Assert.Equal(SamplePictures.Pixels(i, 48, 27), SamplePictures.Wallpaper(SamplePictures.Slugs[i], 48, 27));
-        }
+        var painters = RepoFiles.Sources("src").Where(f => File.ReadAllText(f).Contains("LandscapePainter", StringComparison.Ordinal));
 
-        Assert.Equal(SamplePictures.AlbumCover(48, 27), SamplePictures.Wallpaper(SamplePictures.CoverSlug, 48, 27));
-        Assert.Null(SamplePictures.Wallpaper("nowhere", 48, 27));
+        Assert.Empty(painters.Select(RepoFiles.Relative));
+    }
+
+    [Theory]
+    [InlineData(1600, 900, 1280, 800, 1423, 800)]
+    [InlineData(1600, 900, 100, 400, 712, 400)]
+    [InlineData(1600, 900, 1600, 900, 1600, 900)]
+    [InlineData(1600, 900, 3840, 2160, 3840, 2160)]
+    public void S2056_a_picture_fills_its_box_scaled_to_cover_it_with_its_middle_kept(int width, int height, int boxWidth, int boxHeight, int scaledWidth, int scaledHeight)
+    {
+        var fit = PictureFit.Cover(width, height, PictureCrop.Whole, boxWidth, boxHeight);
+
+        Assert.Equal((scaledWidth, scaledHeight), (fit.ScaledWidth, fit.ScaledHeight));
+        Assert.InRange(fit.X, 0, fit.ScaledWidth - boxWidth);
+        Assert.InRange(fit.Y, 0, fit.ScaledHeight - boxHeight);
+        Assert.InRange(Math.Abs((fit.X + (boxWidth / 2.0)) - (fit.ScaledWidth / 2.0)), 0, 1);
+        Assert.InRange(Math.Abs((fit.Y + (boxHeight / 2.0)) - (fit.ScaledHeight / 2.0)), 0, 1);
     }
 
     [Fact]
-    public void S2056_a_sample_picture_is_the_same_at_every_size_and_tells_its_landscape_apart_even_as_a_thumbnail()
+    public void S2056_the_album_cover_is_its_crop_scaled_to_the_square_asked()
     {
-        // Thumbnails and odd shapes repeat byte for byte too (the rows are painted in parallel).
-        Assert.Equal(SamplePictures.Pixels(7, 64, 64), SamplePictures.Pixels(7, 64, 64));
-        Assert.Equal(SamplePictures.Pixels(3, 33, 91), SamplePictures.Pixels(3, 33, 91));
-        Assert.Equal(SamplePictures.Pixels(1, 16, 10), SamplePictures.Pixels(1 + SamplePictures.Count, 16, 10));
+        var fit = PictureFit.Cover(1600, 900, SamplePictures.CoverCrop, 600, 600);
 
-        // Each picture differs from every other by more than grain: compare their mean colours at 64 px.
-        var means = Enumerable.Range(0, SamplePictures.Count).Select(i => Mean(SamplePictures.Pixels(i, 64, 64))).ToList();
-        for (var a = 0; a < means.Count; a++)
-        {
-            for (var b = a + 1; b < means.Count; b++)
-            {
-                var d = Math.Abs(means[a].R - means[b].R) + Math.Abs(means[a].G - means[b].G) + Math.Abs(means[a].B - means[b].B);
-                Assert.True(d > 6, $"{SamplePictures.Names[a]} and {SamplePictures.Names[b]} look alike ({d:F1})");
-            }
-        }
+        // The crop is 800 × 800 from x 550: three quarters of it is the 600 square, from x 412.5 of the 1200 × 675 picture.
+        Assert.Equal((1200, 675), (fit.ScaledWidth, fit.ScaledHeight));
+        Assert.InRange(fit.X, 412, 413);
+        Assert.Equal(0, fit.Y);
+    }
 
-        var cover = SamplePictures.AlbumCover(48, 48);
-        Assert.Equal(cover, SamplePictures.AlbumCover(48, 48));
-        Assert.All(Enumerable.Range(0, 48 * 48), i => Assert.Equal(255, cover[(i * 4) + 3]));
-        Assert.All(Enumerable.Range(0, SamplePictures.Count), i => Assert.NotEqual(cover, SamplePictures.Pixels(i, 48, 48)));
-
-        static (double R, double G, double B) Mean(byte[] bgra)
-        {
-            double r = 0, g = 0, b = 0;
-            for (var i = 0; i < bgra.Length; i += 4)
-            {
-                b += bgra[i];
-                g += bgra[i + 1];
-                r += bgra[i + 2];
-            }
-
-            var n = bgra.Length / 4.0;
-            return (r / n, g / n, b / n);
-        }
+    [Fact]
+    public void S2210_a_sample_wallpaper_is_found_by_its_slug_and_an_unknown_slug_is_none()
+    {
+        Assert.All(SamplePictures.All, picture => Assert.Same(picture, SamplePictures.Find(picture.Slug)));
+        Assert.Equal(SamplePictures.All.Select(p => p.Slug), SamplePictures.Slugs);
+        Assert.Null(SamplePictures.Find("nowhere"));
+        Assert.Null(SamplePictures.Find("Warm-mountains"));
     }
 
     [Fact]

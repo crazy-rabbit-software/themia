@@ -193,9 +193,9 @@ internal static class SceneRender
         }
 
         // [S-2210] What knows the sample pictures refuses a name it does not have, before drawing.
-        if (scene.SampleWallpaper is { } sample && !SamplePictures.WallpaperSlugs.Contains(sample, StringComparer.Ordinal))
+        if (scene.SampleWallpaper is { } sample && !SamplePictures.Slugs.Contains(sample, StringComparer.Ordinal))
         {
-            throw run.Usage($"{path}: scene \"{scene.Name}\" names the wallpaper {Scene.SamplePrefix}{sample}, and there is no such sample picture (has: {string.Join(", ", SamplePictures.WallpaperSlugs.Select(s => Scene.SamplePrefix + s))})");
+            throw run.Usage($"{path}: scene \"{scene.Name}\" names the wallpaper {Scene.SamplePrefix}{sample}, and there is no such sample picture (has: {string.Join(", ", SamplePictures.Slugs.Select(s => Scene.SamplePrefix + s))})");
         }
 
         string? wallpaper = null;

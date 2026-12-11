@@ -36,3 +36,26 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE
 ```
+
+## Sample pictures
+
+- Source: illustrations published on Unsplash (https://unsplash.com), each under the Unsplash License
+  (https://unsplash.com/license): free to use, commercial use and use inside software included, no
+  attribution required (given here all the same).
+- Used for: the sample day's pictures: the music widget's album cover, the Gallery widget's pictures, the
+  Folder widget's pictures folder, the widget gallery's sample cards and the `sample:` scene wallpapers
+- Files: `src/Themia.Sdk/Samples/Pictures/*.jpg` (made by `scripts/sample-pictures.py` from the
+  Store wallpapers listed in `store/wallpapers.json`: each scaled and cropped to 16:9, 1600 x 900, and
+  re-encoded as JPEG; at run time each is scaled and cropped again to the size a preview asks for, the
+  album cover cut to a square of `night-trees`)
+
+- Warm mountains (`warm-mountains.jpg`): by Anna Magenta, https://unsplash.com/illustrations/warm-toned-mountain-landscape-with-foliage-ua598LHEvBE, Unsplash License (https://unsplash.com/license)
+- Beach sunset (`beach-sunset.jpg`): by karem adem, https://unsplash.com/illustrations/sunset-over-the-beach-and-mountains-29qWkaivnac, Unsplash License (https://unsplash.com/license)
+- Tropical bay (`tropical-bay.jpg`): by Alghozy, https://unsplash.com/illustrations/lush-green-hills-overlooking-a-tropical-beach-and-ocean-fkMae_hrBrI, Unsplash License (https://unsplash.com/license)
+- Red canyon (`red-canyon.jpg`): by Alghozy, https://unsplash.com/illustrations/desert-canyon-landscape-with-mesas-and-sparse-vegetation-gOq_ruZyxns, Unsplash License (https://unsplash.com/license)
+- Night trees (`night-trees.jpg`): by saatvik 5554, https://unsplash.com/illustrations/silhouetted-trees-under-moon-and-stars-jwBJOj6gakI, Unsplash License (https://unsplash.com/license)
+- Cactus island (`cactus-island.jpg`): by WILLIAN REIS, https://unsplash.com/illustrations/tall-cacti-on-rocky-island-in-vast-white-desert-V2P8NmvecQE, Unsplash License (https://unsplash.com/license)
+- Desert arch (`desert-arch.jpg`): by Alghozy, https://unsplash.com/illustrations/hiker-stands-on-natural-arch-in-desert-landscape-hjG1ACswZXk, Unsplash License (https://unsplash.com/license)
+- Golden dunes (`golden-dunes.jpg`): by Balaji Krishnamurty, https://unsplash.com/illustrations/desert-landscape-with-stylized-sand-dunes-wOddDcCnuZ8, Unsplash License (https://unsplash.com/license)
+- Desert cave (`desert-cave.jpg`): by Alghozy, https://unsplash.com/illustrations/lone-figure-stands-at-cave-entrance-overlooking-desert-landscape-P65M-hx199k, Unsplash License (https://unsplash.com/license)
+- Pale dunes (`pale-dunes.jpg`): by Alghozy, https://unsplash.com/illustrations/footprints-trail-across-rolling-sand-dunes-under-a-pale-sky-MqdHWXVBWcI, Unsplash License (https://unsplash.com/license)

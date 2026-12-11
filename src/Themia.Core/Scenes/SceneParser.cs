@@ -375,7 +375,7 @@ public static class SceneParser
             var name = text[Scene.SamplePrefix.Length..];
             return name.Length > 0 && name.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-')
                 ? text
-                : throw Refuse(path, $"\"{text}\" is not a sample picture's name (sample: and its name of a-z, 0-9 and '-', as sample:lake-at-dusk)");
+                : throw Refuse(path, $"\"{text}\" is not a sample picture's name (sample: and its name of a-z, 0-9 and '-', as sample:warm-mountains)");
         }
 
         if (text.Trim().Length == 0 || System.IO.Path.IsPathRooted(text))

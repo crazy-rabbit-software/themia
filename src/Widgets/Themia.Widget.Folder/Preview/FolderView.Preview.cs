@@ -9,7 +9,7 @@ namespace Themia.App.Widgets;
 /// Debug renders only ([S-4122], [S-2056]): point the widget at the sample day's folders, written
 /// under the temp folder (<see cref="SampleFiles"/>), so a render shows ordinary names, the shell's
 /// stock icons and thumbnails, and never a name, path or picture of this PC. "sample" is the
-/// folder's sample (<see cref="ShowSampleAsync"/>), "pictures" the sample pictures (drawn in code),
+/// folder's sample (<see cref="ShowSampleAsync"/>), "pictures" the sample pictures (the sample day's illustrations),
 /// "selected" the documents with two items selected, a third under the pointer and the focus moved
 /// on by Ctrl+Right ([S-6627]), "inactive" the same selection after the widget lost the keyboard
 /// ([S-6626]), and "fullname" a tile whose long name is selected and shown in full ([S-6629]). [S-15779] "empty" an empty

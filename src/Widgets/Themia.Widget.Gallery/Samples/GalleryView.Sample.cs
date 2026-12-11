@@ -6,8 +6,8 @@ using Themia.Sdk.WinUI;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11850] [S-2056] The gallery's sample: the sample day's pictures, drawn in code
-/// (<see cref="SamplePictures"/>) and written under the temp folder, in the card's own style; never a
+/// [S-11850] [S-2056] The gallery's sample: the sample day's pictures, real
+/// illustrations (<see cref="SamplePictures"/>) and written under the temp folder, in the card's own style; never a
 /// picture of this PC. The scan is handed in, so no folder is walked; the decoding goes through the
 /// gallery service the card's host hands it.
 /// </summary>

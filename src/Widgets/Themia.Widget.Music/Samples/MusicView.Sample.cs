@@ -7,7 +7,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-11850] [S-2056] Now playing's sample: a paused track on screen (its title, artist and album, a third of the way in,
-/// its cover drawn in code) without anything playing, owned by Windows' Media Player so its face lights as a real one does.
+/// its cover the sample day's moon picture) without anything playing, owned by Windows' Media Player so its face lights as a real one does.
 /// The real session is ignored while it shows.
 /// </summary>
 internal sealed partial class MusicView : IWidgetSample
@@ -17,7 +17,7 @@ internal sealed partial class MusicView : IWidgetSample
 
     public Task ShowSampleAsync() => ShowTrackAsync(NowPlayingFeed.SampleTrack(SampleDay.Now), art: true);
 
-    /// <summary>Show <paramref name="track"/> as the sample does, its cover drawn in code or none.</summary>
+    /// <summary>Show <paramref name="track"/> as the sample does, with the sample cover or none.</summary>
     private async Task ShowTrackAsync(NowPlaying track, bool art)
     {
         var shown = track with { AppId = SamplePlayer };

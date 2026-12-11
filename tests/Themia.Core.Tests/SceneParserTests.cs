@@ -300,8 +300,8 @@ public sealed class SceneParserTests
     }
 
     [Theory]
-    [InlineData("sample:lake-at-dusk", "lake-at-dusk", null)]
-    [InlineData("sample:cover", "cover", null)]
+    [InlineData("sample:warm-mountains", "warm-mountains", null)]
+    [InlineData("sample:night-trees", "night-trees", null)]
     [InlineData("walls/dusk.jpg", null, "walls/dusk.jpg")]
     [InlineData("samples/a.png", null, "samples/a.png")]
     public void S2210_a_wallpaper_is_a_file_or_a_sample_picture_by_name(string wallpaper, string? sample, string? file)
@@ -315,9 +315,9 @@ public sealed class SceneParserTests
 
     [Theory]
     [InlineData("sample:")]
-    [InlineData("sample:Lake at dusk")]
-    [InlineData("sample:lake_at_dusk")]
-    [InlineData("sample:../lake.png")]
+    [InlineData("sample:Warm mountains")]
+    [InlineData("sample:warm_mountains")]
+    [InlineData("sample:../mountains.png")]
     public void S2210_a_sample_wallpaper_is_refused_when_its_name_is_not_in_form(string wallpaper)
     {
         var refusal = Refused($$"""{ "scenes": [ { "name": "a", "wallpaper": "{{wallpaper}}", "widgets": [] } ] }""");
