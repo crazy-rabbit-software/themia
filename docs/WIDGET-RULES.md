@@ -264,6 +264,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   progress bars for these widgets should be on the bottom and span the whole width."
 - **WR-66 The pomodoro's bar at the bottom still shows its segments.** 2026-12-11, after WR-65: "for the pomodoro timer it
   should still show the individual segments on the bottom if you dont do that already"
+- **WR-67 A row's buttons stand on the time's row, at the far right.** 2026-12-11, shown the timers with WR-64..66: "the
+  buttons for the focus widget should not be on the row under the time. they should be on the same row as the time all
+  the way on the right side."; then "same for stopwatch and the other widgets that use the same base"; then "it should be
+  like the focus session one does it."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
