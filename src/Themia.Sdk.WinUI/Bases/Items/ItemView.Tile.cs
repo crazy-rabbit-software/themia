@@ -173,9 +173,10 @@ internal sealed partial class TilePanel : Panel
         var slots = TileLayout.Slots(width, height, Controls);
         if (Controls)
         {
-            // [S-18693] The controls band from the inset's start, over the bar.
+            // [S-18693] The controls band over the bar, ending on the tile's right inset (WR-64).
             var band = Children[5];
-            band.Arrange(new Rect(slots.Controls.X, slots.Controls.Y, Math.Min(band.DesiredSize.Width, slots.Controls.Width), slots.Controls.Height));
+            var bandWidth = Math.Min(band.DesiredSize.Width, slots.Controls.Width);
+            band.Arrange(new Rect(slots.Controls.X + slots.Controls.Width - bandWidth, slots.Controls.Y, bandWidth, slots.Controls.Height));
         }
 
         var (lead, end, title, subtitle, bar) = (Children[0], Children[1], Children[2], Children[3], Children[4]);

@@ -27,7 +27,7 @@ public static class FocusSessionLayout
     }
 
     /// <summary>[S-18706] Its item's parts: the lead, the status line, the time, the session's bar; one control.</summary>
-    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Value, Controls: 1);
+    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Under, Controls: 1);
 
     /// <summary>[S-18706] Its gauge: the widest time, the status line under it, its one control.</summary>
     public static GaugeSpec Gauge(FocusSessionConfig config) => new(Worst(config), Title: true, Controls: 1);

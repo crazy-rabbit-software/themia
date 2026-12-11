@@ -576,4 +576,31 @@ public sealed class FamilyBlockRulesTests
         Assert.Equal(30, LineRules.Under(grid, 40, FamilyShape.Button), 6);
         Assert.True(grid.IsWhole(40 + LineRules.Under(grid, 40, FamilyShape.Button), 1e-6));
     }
+    [Fact]
+    public void S18696_a_bars_segments_take_the_gaps_first_and_share_the_rest_end_to_end()
+    {
+        BarSegment[] three = [new(0.25, 1, ColourRole.Accent), new(0.25, 0.5, ColourRole.TextSecondary), new(0.5, 0, ColourRole.Accent)];
+        var bar = ChartRules.Segments(312, three);
+
+        // 312 less two gaps of 4 is 304: 76, 76 and 152.
+        Assert.Equal([0, 80, 160], bar.Select(r => r.Left));
+        Assert.Equal([76, 76, 152], bar.Select(r => r.Width));
+        Assert.Equal([76, 38, 0], bar.Select(r => r.Filled));
+        Assert.Equal([ColourRole.Accent, ColourRole.TextSecondary, ColourRole.Accent], bar.Select(r => r.Role));
+        Assert.Equal(312, bar[^1].Left + bar[^1].Width, 9);
+        Assert.Equal(FamilySpace.S1, ChartRules.SegmentGap);
+    }
+
+    [Fact]
+    public void S18696_a_bar_too_short_for_its_gaps_lays_its_segments_touching_and_no_bar_none()
+    {
+        BarSegment[] three = [new(1, 0, ColourRole.Accent), new(1, 0, ColourRole.Accent), new(1, 2, ColourRole.Accent)];
+
+        // Shares are of their sum; a fill is held to the segment.
+        Assert.Equal([0, 2, 4], ChartRules.Segments(6, three).Select(r => r.Left));
+        Assert.Equal(2, ChartRules.Segments(6, three)[2].Filled);
+        Assert.Empty(ChartRules.Segments(0, three));
+        Assert.Empty(ChartRules.Segments(double.NaN, three));
+        Assert.Empty(ChartRules.Segments(100, []));
+    }
 }

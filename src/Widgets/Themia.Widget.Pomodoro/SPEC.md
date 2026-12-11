@@ -62,7 +62,9 @@ from the tests that pinned them under those numbers, which are the root's geomet
   filled, the current one filling from its start with its progress, the ones to come the track. A focus
   section fills in the accent, a break's in the calm role (the secondary text's, never the accent, never
   green): the colour says the kind, no word does ([S-6706] holds for the text). The gauge
-  draws them as its segments ([S-18704]); the item's bar is the current phase's alone. Tests `PomodoroSectionsTests`.
+  draws them as its segments ([S-18704]) and the item's bar at its foot is cut in them too (WR-66, owner 2026-12-11: "for
+  the pomodoro timer it should still show the individual segments on the bottom"; [S-18696]; a cycle of one phase: the one
+  bar). Tests `PomodoroSectionsTests`, `PomodoroFaceTests.S8115_`.
 - **[S-8116]** The **caption**: the current phase's name and its place in the cycle, "Focus · 3 of 8"
   (`PomodoroCycle.Caption`; a cycle of one phase says its name alone), Body in the secondary text, the item's
   name; "Next: Short break 5:00" its second line ([S-18704]).
@@ -73,7 +75,7 @@ from the tests that pinned them under those numbers, which are the root's geomet
   Thin row, Tile, Gauge; no migration (an unknown stored style is repaired at load). The item: the phase's glyph
   (focus the Pomodoro's, a break the timer's), the caption "Focus · 3 of 8" ([S-8116]) as its name, "Next: Short
   break 5:00" (`PomodoroCycle.NextLine`; none in a cycle of one) as its second line, the time left as its value,
-  the phase's progress as its bar in the phase's colour ([S-8115]). Its controls ([S-18690]): Start or Pause (the
+  the whole cycle as its bar, a segment a phase in its colour ([S-8115], WR-66), across the item's foot under its controls ([S-18695], WR-65). Its controls ([S-18690]): Start or Pause (the
   primary), − and + (greyed where the nudge cannot go, [S-8111]), Reset, Skip; the Row's line holds all five, the
   thin row and the tile keep Start, Skip, Reset; every enabled one is a line of the card's menu. On the gauge the
   arc is the whole cycle, a segment a phase in its colour (the phases done full, the current by its progress),

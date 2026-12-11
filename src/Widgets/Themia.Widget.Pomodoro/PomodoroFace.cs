@@ -12,8 +12,8 @@ namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-18704] The Pomodoro as one item on the bases (WR-59, WR-63): the phase's glyph (focus or break), "Focus · 3 of 8", what
-/// comes next ("Next: Short break 5:00"), the time left as its value, the phase's progress as its bar in the phase's colour
-/// ([S-8115]: focus the accent, a break calm); its controls Start or Pause (the primary), 5 minutes shorter and longer,
+/// comes next ("Next: Short break 5:00"), the time left as its value, the whole cycle as its bar at the item's foot, a segment
+/// a phase in its colour ([S-8115], WR-66: focus the accent, a break calm); its controls Start or Pause (the primary), 5 minutes shorter and longer,
 /// Reset and Skip, kept by the thin row and the tile as Start, Skip, Reset. On the gauge the arc is the whole cycle, one
 /// segment a phase in its colour.
 /// </summary>
@@ -42,7 +42,7 @@ public static class PomodoroFace
     public const int Controls = 5;
 
     /// <summary>[S-18704] Its item's parts: the lead, the next line, the time, the phase's bar under it.</summary>
-    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Value, Controls: Controls);
+    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Under, Controls: Controls);
 
     /// <summary>[S-18704] Its gauge: the widest time, the caption line, its controls (five: under the ring).</summary>
     public static GaugeSpec Gauge(PomodoroConfig config) => new(Worst(config) with { LineUnder = true }, Title: true, Controls: Controls);
@@ -84,16 +84,37 @@ public static class PomodoroFace
         var at = PomodoroCycle.Normalise(index, phases.Count);
         var kind = phases.Count > 0 ? phases[at].Kind : PomodoroPhaseKind.Focus;
         var progress = PomodoroCycle.Progress(new PomodoroState(at, remaining), length);
+        var sections = Sections(config, at, remaining, length);
         return new Item(
             "pomodoro",
             PomodoroCycle.Caption(locale, phases, at),
             new ItemLead(GlyphOf(kind)),
             phases.Count > 1 ? PomodoroCycle.NextLine(locale, config, at) : string.Empty,
             ItemEnd.Reading(PomodoroCycle.Clock(remaining), string.Empty),
-            new ItemBar(progress, Role: PomodoroSections.Role(kind)))
+            new ItemBar(progress, Role: PomodoroSections.Role(kind))
+            {
+                // [S-8115] WR-66: the bar at the item's foot is the whole cycle, a segment a phase.
+                Segments = sections.Count > 1 ? [.. sections.Select(s => new BarSegment(s.Share, s.Fill, s.Role))] : null,
+            })
         {
             Controls = controls,
         };
+    }
+
+    /// <summary>
+    /// [S-8115] The cycle's sections at phase <paramref name="at"/>, <paramref name="remaining"/> seconds left of
+    /// <paramref name="length"/> (the current phase's length as it runs now, a nudge included).
+    /// </summary>
+    private static IReadOnlyList<PomodoroSection> Sections(PomodoroConfig config, int at, int remaining, int length)
+    {
+        var phases = PomodoroCycle.Phases(config);
+        var lengths = PomodoroCycle.Lengths(config);
+        if (lengths.Length > 0)
+        {
+            lengths[at] = length;
+        }
+
+        return PomodoroSections.Of(lengths, [.. phases.Select(p => p.Kind)], at, PomodoroCycle.Progress(new PomodoroState(at, remaining), length));
     }
 
     /// <summary>
@@ -105,13 +126,7 @@ public static class PomodoroFace
         ArgumentNullException.ThrowIfNull(config);
         var phases = PomodoroCycle.Phases(config);
         var at = PomodoroCycle.Normalise(index, phases.Count);
-        var lengths = PomodoroCycle.Lengths(config);
-        if (lengths.Length > 0)
-        {
-            lengths[at] = length;
-        }
-
-        var sections = PomodoroSections.Of(lengths, [.. phases.Select(p => p.Kind)], at, PomodoroCycle.Progress(new PomodoroState(at, remaining), length));
+        var sections = Sections(config, at, remaining, length);
         var segments = new List<GaugeSegment>();
         var from = 0.0;
         var share = 0.0;

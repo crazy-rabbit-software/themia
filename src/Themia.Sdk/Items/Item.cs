@@ -214,6 +214,12 @@ public sealed record ItemBar(double To, double From = 0, ColourRole Role = Colou
 {
     /// <summary>The empty track: a bar with nothing read (WR-10: the default values, never no bar).</summary>
     public static ItemBar Track { get; } = new(0);
+
+    /// <summary>
+    /// [S-18696] The bar cut in segments (the Pomodoro's phases, WR-66): each its share of the bar, its own fill and role, a gap
+    /// between two; null or fewer than two: the one bar of <see cref="To"/> and <see cref="From"/>.
+    /// </summary>
+    public IReadOnlyList<Themia.Sdk.Kit.BarSegment>? Segments { get; init; }
 }
 
 /// <summary>

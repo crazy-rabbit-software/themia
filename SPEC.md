@@ -15848,15 +15848,32 @@ item base's machinery above draws them; what each base is stands in one place, t
   face and the menu; a control that does nothing now is greyed on the face, WR-12, and left out of the menu). Built once per
   shape and updated in place: a tick never makes a button again. The timers are its kinds (Stopwatch, Pomodoro, Alarm, Focus
   session). Tests `ItemControlsTests.S18690_`.
-- **[S-18691]** **On the row item**: a kind of one control stands it in the row's one button slot, after the texts and 12
-  before the value block, the row staying 60 (a text button in the accent at the row's button size; a switch the family's
-  switch); a state of two (the alarm ringing) keeps its second there as an icon square. A kind of two or more draws them on
-  a line of their own under the face, from the title's start: 8 under the texts, the primary a text button in the accent at
-  the thin row's button size ([S-18648]), the rest 22 icon squares 4 apart, the inset under them (60 + 30 = 90). Nothing is
-  ever dropped from a row's line. Tests `ItemControlsTests.S18691_`.
-- **[S-18692]** **On the thin row**: inline before the value, 22 icon squares 4 apart, the primary's in the accent, at most
-  three (the title keeps its room at the row's natural 300); the row stays 30. Tests `ItemControlsTests.S18692_`.
-- **[S-18693]** **On the tile**: a band of icon squares under the subtitle, over the bar, at most three (what 110 holds): the
+- **[S-18691]** **On the row item**, at its right edge (WR-64, owner 2026-12-11: "the buttons generally should be all the
+  way on the right side, for the views where it makes sense"): a kind of one control stands it in the row's one button
+  slot, after the value block and 12 from it, ending on the item's right inset, the row staying 60 (a text button in the
+  accent at the row's button size; a switch the family's switch); a state of two (the alarm ringing) keeps its second there
+  as an icon square. A kind of two or more draws them on a line of their own under the face, ending on the item's right
+  inset: 8 under the texts, the primary a text button in the accent at the thin row's button size ([S-18648]), the rest 22
+  icon squares 4 apart, the inset under them (60 + 30 = 90). Nothing is ever dropped from a row's line. Tests
+  `ItemControlsTests.S18691_`.
+- **[S-18692]** **On the thin row**: inline after the value, on the row's right inset (WR-64), 22 icon squares 4 apart, the
+  primary's in the accent, at most three (the title keeps its room at the row's natural 300); the row stays 30. Tests
+  `ItemControlsTests.S18692_`.
+- **[S-18695]** **A timer's bar lies at the foot of its item, across its whole width** (WR-65, owner 2026-12-11: "the
+  progress bars for these widgets should be on the bottom and span the whole width"): countdown, pomodoro and focus session
+  state their bar under the row (`ItemBarAt.Under`), never under the value: on the row item it runs from inset to inset 12
+  under the face, under the controls line where the item has one (the face, the line, the bar: 12 + 36 + 16 + 12 = 76, 80
+  on the grid; with a line 106, 110 on the grid) and under the slot's control too; the tile's bar is along its foot as
+  every tile's ([S-18646]); the thin row draws none ([S-18642]). The gauge's ring is its bar. Tests
+  `ItemControlsTests.S18695_`.
+- **[S-18696]** **An item's bar may be cut in segments** (WR-66, owner 2026-12-11: "for the pomodoro timer it should still
+  show the individual segments on the bottom"; [S-8115]): `ItemBar.Segments` (two or more `BarSegment`s: a share of the
+  bar, its own fill 0..1, its fill's role) draws the bar as that many round tracks with their own fills, 4 between two
+  (`ChartRules.Segments`: the gaps first, the rest by the shares, the first on the bar's start, the last on its end; a bar
+  too short for its gaps lays them touching), wherever the item's bar lies (under the row, along a tile's foot); none or
+  one: the one bar as before. The Pomodoro is its kind. Tests `FamilyBlockRulesTests.S18696_`.
+- **[S-18693]** **On the tile**: a band of icon squares under the subtitle, over the bar, ending on the tile's right inset
+  (WR-64), at most three (what 110 holds): the
   tile with controls is 110 x 126 (`TileLayout.NaturalOf`, `TileSlots.Controls`), without them 110 x 100 as before; a single
   item's tile scales as one with its band ([S-18685]). Tests `ItemControlsTests.S18693_`.
 - **[S-18694]** **On the gauge**: icon squares 4 under the name line, between the arc's ends where they fit the ring's inner

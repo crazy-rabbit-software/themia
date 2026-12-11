@@ -57,6 +57,25 @@ public sealed class ItemControlsTests
     }
 
     [Fact]
+    public void S18695_a_bar_under_the_row_is_the_items_last_part_under_the_controls_line()
+    {
+        // WR-65: the timers' bar runs across the whole item at its foot: 12 and its track under the face (76, 80 on the grid),
+        // under the controls line where the item has one (106, 110 on the grid).
+        var under = new ItemShape(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Under);
+        var grid = ItemGrid.Default();
+        Assert.True(under.Under);
+        Assert.False(under.AtValue);
+        Assert.Equal(76, ItemLayout.ListNatural(under with { Controls = 1 }));
+        Assert.Equal(80, ItemBases.Size(ItemBase.Row, under with { Controls = 1 }, grid).Height);
+        Assert.Equal(106, ItemLayout.ListNatural(under with { Controls = 5 }));
+        Assert.Equal(110, ItemBases.Size(ItemBase.Row, under with { Controls = 5 }, grid).Height);
+
+        // The thin row draws no bar and stays 30; the tile's bar is along its foot as every tile's.
+        Assert.Equal(30, ItemBases.Size(ItemBase.Thin, under with { Controls = 5 }, grid).Height);
+        Assert.Equal(ItemBases.Size(ItemBase.Tile, under with { BarAt = ItemBarAt.Value, Controls = 5 }, grid), ItemBases.Size(ItemBase.Tile, under with { Controls = 5 }, grid));
+    }
+
+    [Fact]
     public void S18692_the_thin_row_stays_30_with_at_most_three()
     {
         var shape = new ItemShape(Lead: true, Subtitle: true, End: true, Bar: false, Note: false, Reading: true, Controls: 5);

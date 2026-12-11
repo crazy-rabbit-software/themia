@@ -88,7 +88,7 @@ public sealed class CountdownLayoutTests
     public void S18703_each_style_is_its_bases_card_and_no_progress_setting_is_left()
     {
         Assert.Equal(CountdownStyle.Row, new CountdownConfig().Style);
-        Assert.Equal(60, CountdownLayout.Sizing(new CountdownConfig(), Locale.En).Natural.Height);
+        Assert.Equal(80, CountdownLayout.Sizing(new CountdownConfig(), Locale.En).Natural.Height);
         Assert.Equal(30, CountdownLayout.Sizing(new CountdownConfig { Style = CountdownStyle.Thin }, Locale.En).Natural.Height);
         Assert.Equal(new SizeDip(110, 100), CountdownLayout.Sizing(new CountdownConfig { Style = CountdownStyle.Tile }, Locale.En).Natural);
         Assert.Equal(GaugeLayout.Sizing(CountdownLayout.Gauge(new CountdownConfig(), Locale.En)), CountdownLayout.Sizing(new CountdownConfig { Style = CountdownStyle.Gauge }, Locale.En));

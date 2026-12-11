@@ -28,7 +28,7 @@ gauge, control, status and sizing), `FocusSessionMenu.cs` (its properties-menu l
   Thin row, Tile, Gauge; no migration (an unknown stored style is repaired at load). The item: its glyph (the accent
   while it runs), "Focus session", the status line (do not disturb, Windows' focus, or what Start will do;
   `FocusSessionLayout.Status`) as its second line, the time left as its value (its length before it runs), the
-  session's progress as its bar (empty before it runs). Its one control: Start, or End session while it runs, also
+  session's progress as its bar (empty before it runs), across the item's foot ([S-18695], WR-65). Its one control: Start, or End session while it runs, also
   on the card's menu; the length is the menu's and the keys' ([S-4427]). On the gauge the arc is the session's
   progress, the status under the time. Tests `FocusSessionTests.S18706_`.
 - **[S-4427]** Keys: Space/Enter start or end; Up/Right/+ and Down/Left/− change the length while idle.
