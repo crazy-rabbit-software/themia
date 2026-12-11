@@ -277,6 +277,14 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-71 The timers' buttons are icon buttons.** 2026-12-11, shown the timers' rows with Start / Pause as a text button
   beside icon buttons: "start and pause should also be icon buttons"; then: "generally if possible for these widgets it
   should just be icon buttons"
+- **WR-72 A smooth mode for the graphs.** 2026-12-11: "for the whole application there should be a smooth mode that can be
+  enabled that smoothens out the graph movements over time. so that they dont jitter every second."
+- **WR-73 The Bluetooth device widget's device is chosen.** 2026-12-11: "in the bluetooth device widget i am not able to
+  select what device it should show. it only shows first one connected but i should be able to select my headphones for
+  example."
+- **WR-74 Style is the settings' second tab, with a preview.** 2026-12-11: "style should get an own tab in the settings
+  everywhere and should show a preview of how the style would look for the specific widget. style should be the second
+  tab"
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
