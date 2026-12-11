@@ -323,14 +323,17 @@ internal sealed partial class PageView
         }
         else
         {
-            results = [.. (row.Rows ?? []).Where(o => o.Kind == SettingsRowKind.Radio && SettingsMenu.Matches(o.Text, o.Keywords, typed))];
+            // [S-2352] A list of ticked lines filters its own toggles as an options' lookup filters its radios.
+            results = [.. (row.Rows ?? []).Where(o => (o.Kind == SettingsRowKind.Radio || (row.Ticks && o.Kind == SettingsRowKind.Toggle)) && SettingsMenu.Matches(o.Text, o.Keywords, typed))];
         }
 
-        var shown = results.Take(I.Found).ToList();
+        // [S-2352] A list of ticked lines shows every match, its card as tall as all its lines whatever is typed (typing moves
+        // nothing); a lookup its first eight.
+        var shown = row.Ticks ? results : results.Take(I.Found).ToList();
 #if DEBUG
         _shownFound[row.Key] = shown;
 #endif
-        var list = new StackPanel { Height = I.Found * I.Option };
+        var list = new StackPanel { Height = (row.Ticks ? Math.Max(1, row.Rows?.Count ?? 0) : I.Found) * I.Option };
         foreach (var result in shown)
         {
             var found = Found(result);
@@ -356,7 +359,7 @@ internal sealed partial class PageView
             }
         };
         box.Count = () => shown.Count;
-        box.PickBest = () => Do(shown[0].Run);
+        box.PickBest = () => Do(shown[0].Toggle is { } flip ? () => flip(!shown[0].On) : shown[0].Run);
         box.ToFirst = () => list.Children.OfType<Control>().FirstOrDefault()?.Focus(FocusState.Keyboard);
         box.Results(list, source => source is DependencyObject node && Ancestor(node, list) is { } child ? list.Children.IndexOf(child) : null);
 
@@ -379,9 +382,41 @@ internal sealed partial class PageView
     private FrameworkElement Found(PageRow result) => result.Kind switch
     {
         SettingsRowKind.Radio => RadioRow(result with { Icon = null }),
+        SettingsRowKind.Toggle => TickRow(result),
         SettingsRowKind.Action or SettingsRowKind.Item => RadioRow(result with { Kind = SettingsRowKind.Radio, Icon = null, Holds = false }),
         _ => RowOf(result, inside: true, first: false),
     };
+
+    /// <summary>
+    /// [S-2352] [S-12952] One ticked line of a list of them: a plain line 36 tall, its check in the icon slot while on and that
+    /// slot empty while off (never a switch or a box of its own), then its words; a click flips it and the list stays open.
+    /// </summary>
+    private Button TickRow(PageRow row)
+    {
+        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space2 };
+        var slot = new Grid { Width = P.IconSlot, Height = P.IconSlot };
+        if (Themia.Core.Shell.MenuMarks.Slot(row.On, choice: false, null) is { } mark)
+        {
+            slot.Children.Add(IconSlot(new FontIcon { Glyph = mark }));
+        }
+
+        content.Children.Add(slot);
+        content.Children.Add(BodyText(row.Text));
+        var button = Plain(new Button
+        {
+            Content = content,
+            MinHeight = I.Option,
+            Padding = new Thickness(Fluent.Space2, 0, 0, 0),
+            Margin = new Thickness(P.IconAt, 0, P.EndInset, 0),
+            IsEnabled = !row.Disabled,
+            Tag = row.Key + "#head",
+        });
+        button.HorizontalContentAlignment = HorizontalAlignment.Left;
+        button.VerticalContentAlignment = VerticalAlignment.Center;
+        AutomationProperties.SetName(button, row.Text);
+        button.Click += (_, _) => Do(row.Toggle is { } flip ? () => flip(!row.On) : null);
+        return button;
+    }
 
     /// <summary>The child of <paramref name="parent"/> that <paramref name="node"/> stands in, or null.</summary>
     private static UIElement? Ancestor(DependencyObject node, Panel parent)

@@ -48,6 +48,7 @@ public sealed class WidgetMenuRulesTests
             SettingsSlider => Row(RuleKind.Number),
             SettingsColour or SettingsFill or SettingsIcon or SettingsAsk => Row(RuleKind.Value),
             SettingsSearch => Row(RuleKind.Value),
+            SettingsTicks ticks => Row(RuleKind.Level) with { Below = [.. ticks.Lines.Select(Inside)] },
             SettingsChoice choice => Row(RuleKind.Choice) with { Below = [.. entry.Children!.Select(Inside)] },
             SettingsSubmenu submenu => Row(RuleKind.Level) with { Thing = submenu.Order is not null, Below = [.. submenu.Lines.Select(Inside)] },
             SettingsRadio => Row(RuleKind.Option),

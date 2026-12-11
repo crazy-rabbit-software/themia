@@ -84,6 +84,9 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// <summary>A lookup over its own options: the box's hint.</summary>
     public string? Filter { get; init; }
 
+    /// <summary>[S-2352] A lookup over its own ticked lines: every match shown, each a plain line with its check in the icon slot.</summary>
+    public bool Ticks { get; init; }
+
     /// <summary>Words a lookup finds an option by besides its own.</summary>
     public string? Keywords { get; init; }
 

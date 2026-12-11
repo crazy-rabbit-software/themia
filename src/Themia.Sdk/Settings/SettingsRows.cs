@@ -91,6 +91,9 @@ public static class SettingsRows
             SettingsLink => SettingsRowKind.Link,
             SettingsSearch => SettingsRowKind.Lookup,
 
+            // [S-2352] A searchable list of ticked lines: the lookup's box over its own lines.
+            SettingsTicks => SettingsRowKind.Lookup,
+
             // [S-2351] A command asked first asks in place, in its own card.
             SettingsCommand { Confirm: not null } => SettingsRowKind.Ask,
             SettingsCommand => SettingsRowKind.Action,

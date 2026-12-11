@@ -410,3 +410,23 @@ public sealed record SettingsSearch(
 
 /// <summary>[S-3722] What a search found: its lines (a pick chooses), or a word in their place (searching, no match, offline).</summary>
 public sealed record SettingsSearchAnswer(IReadOnlyList<SettingsLine> Lines, string? Note = null);
+
+/// <summary>
+/// [S-2352] A searchable list of ticked lines (owner, 2026-12-11, of the screen-time widgets' hidden apps: "hidden apps should
+/// just be a searchable list with a tick mark when the app is shown"): one card, a search box over every line whose words hold
+/// what is typed (<see cref="Matching"/>), each a toggle drawn as a plain line with its check in the icon slot while on and
+/// nothing there while off ([S-12952]); a click flips it and the list stays open. Nothing else: no page of its own, no add or
+/// remove ([S-2351]). <see cref="Value"/> at the card's end says how many are ticked.
+/// </summary>
+public sealed record SettingsTicks(string Key, string Text, string? Glyph, string Placeholder, IReadOnlyList<SettingsToggle> Lines) : SettingsLine(Key)
+{
+    /// <summary>What the card says at its end (how many are ticked); null for nothing.</summary>
+    public string? Value { get; init; }
+
+    /// <summary>[S-2352] The lines whose words hold <paramref name="typed"/> (any case; trimmed; nothing typed: every line), in their order.</summary>
+    public IReadOnlyList<SettingsToggle> Matching(string? typed)
+    {
+        var wanted = (typed ?? string.Empty).Trim();
+        return wanted.Length == 0 ? Lines : [.. Lines.Where(l => l.Text.Contains(wanted, StringComparison.OrdinalIgnoreCase))];
+    }
+}
