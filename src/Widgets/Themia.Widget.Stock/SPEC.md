@@ -44,9 +44,16 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   as every single reading's ([S-17190], WR-19); extra width is room between the texts and the number. (Tests
   `S17701_`, `ReadingGraphStylesTests.S17702_`.)
 - **[S-17702]** **Styles**, the readings' three ([S-17603]; owner, 2026-12-08: "same graph design should be done for the
-  stocks and exchange rates widget"): **Value** (the default: the item alone), **Graph behind** (the history faint behind
+  stocks and exchange rates widget"): **Value** (stored `number`: the item alone), **Graph behind** (the history faint behind
   the item, the card one item tall) and **Graph below** (the history under the item, a plot of 30 to 180, a new one 60:
-  120 tall), the shared labels (`styles.reading.*`), the item base's graph part (`ItemGraphFace`, `ItemGraphs.Sizing`):
+  120 tall), the shared labels (`styles.reading.*`), the item base's graph part (`ItemGraphFace`, `ItemGraphs.Sizing`).
+  [S-18686] Its one Style picker holds the item alone in each item base and the two graphs, five choices (WR-60, the
+  session lead's call, so the page never holds two lines called Style): **Row** (`row`, the default), **Thin row**
+  (`thinRow`), **Tile** (`tile`), **Graph behind** (`graphBehind`), **Graph below** (`graphBelow`), named by the bases' own
+  words (`items.base.*`) and the readings'. Stored as before, `style` (number, graphBehind, graphBelow) and `itemBase`: a
+  base choice sets the Value style in that base, a graph choice leaves the stored base (a graph keeps the row item); the
+  choices are `StockConfig`'s `IStyled` view of that pair, and the stock has no item base line of its own
+  (`IItemBase.OffersBase` false). Tests `StockTests.S17702_its_one_style_picker…`, `StockRateMenuTests`. In each style:
   the item stays the same item, the same size, in the same place in every style and at every size (WR-18); only the plot
   follows the card. The history is the stock's period (its **Timeframe**, [S-2778], what the chart's span was: a setting)
   or the rate's 90 days.
@@ -129,7 +136,8 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (1
   day … 10 years: the change's baseline and the graph's span), **Extended hours** (only a listed symbol over one or five
   days, [S-1308]) and **Market hours** (the session's line, [S-1311]; not for a coin). How often the markets are asked is ⚙
-  › Online updates › Markets', followed, no link row ([S-3590], [S-3749]). Under Style its three styles ([S-17702]).
+  › Online updates › Markets', followed, no link row ([S-3590], [S-3749]). Under Style its five choices ([S-17702],
+  [S-18686]: the three bases and the two graphs).
   (Tests `StockMenuTests`.)
 - **[S-6165]**, **[S-6166]** *(Retired by [S-11160], now by [S-17702]: the styles are the readings' three.)*
 - **[S-2776]** **Shares owned** (`StockConfig.SharesOwned`, per widget, a line on its properties menu

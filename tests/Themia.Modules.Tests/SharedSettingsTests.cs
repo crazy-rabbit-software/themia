@@ -40,8 +40,8 @@ public sealed class SharedSettingsTests
         ["screenTimePeriod"] = ["screenTime"],
         // [S-17330] The lists on the item base's one row.
         ["listDensity"] = ["clipboard", "contacts", "email", "folder", "notifications", "recentFiles", "rss", "tasks"],
-        // [S-18645] The single items on the item bases.
-        ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "stock", "weatherNow"],
+        // [S-18645] The single items on the item bases; [S-18686] the stock's is a choice of its Style picker, never this line.
+        ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "weatherNow"],
         ["hideWhenIdle"] = ["music"],
         ["metricTrend"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airRagweed", "airUv", "batteryRate", "batteryTemperature", "batteryTime", "batteryVoltage", "cpuHandles", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "driveFree", "driveUsed", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature", "memoryAvailable", "memoryCached", "memoryCommitted", "memoryNonPagedPool", "memoryPageFile", "memoryPagedPool", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherCloudCover", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14711] Every single metric whose graph offers a choice of span.

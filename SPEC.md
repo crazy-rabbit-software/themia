@@ -11020,7 +11020,8 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   eight history atoms and the cores); a list's Rows, its
   Lines where they are the user's (`IKitRows.OffersLines`), shared only
   among lists; the item base a single item is drawn in (`IItemBase`, while its look draws the item: Bluetooth device,
-  Battery, Recycle Bin, Contact, Meeting, Weather summary's Standard, the stock's Number, [S-18645]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
+  Battery, Recycle Bin, Contact, Meeting, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
+  Style picker, [S-18686]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); a list's own source (a feed, a folder, a task list).
 - **[S-11753]** Each shared setting's standard line marks the setting it sets (`ItemMenuEntry.Shares`,
   `WidgetMenuLines.Shared`): the place rows, the calendar and mail and contacts accounts, the disk and
@@ -15810,15 +15811,22 @@ item base's machinery above draws them; what each base is stands in one place, t
   density, the Row list a kind's own columns (the forecast's days, [S-16942]) and the Table the special case (each part a
   column across every row). An item of a list and the same item alone are one size and one look (WR-19).
 - **[S-18645]** **A single item picks its base.** Every single-item kind (Bluetooth device, Battery, Recycle Bin, Contact,
-  Meeting, Weather summary, the stock and the exchange rate) holds one shared setting, **Item** (`IItemBase`, `itemBase`,
-  `ItemMenuLines.Base`, the same line on every kind): Row (the default), Thin row, Tile (a stored base that is none of them,
+  Meeting, Weather summary, the stock and the exchange rate) holds one shared setting, **Style** ([S-18686]; `IItemBase`, `itemBase`,
+  `ItemMenuLines.Base`, the same line on every kind but the stock, whose one Style picker holds it): Row (the default), Thin row, Tile (a stored base that is none of them,
   the removed Column and Narrow column, is repaired to the default on load). Its face is
   `ItemFace` in that base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card
   one item tall (60, 30), 220..520 wide; the tile's at least and at first its one tile, 110 × 100, larger scaled as one,
   [S-18685]); the stock's items (a
   price, its holding, the extended print) stand down in a row base and side by side in the tile. A look that draws a face of its
-  own keeps it and offers no Item line (`IItemBase.OffersBase`): the stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
+  own keeps it and offers no base line (`IItemBase.OffersBase`): the stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
   `ItemBasesTests.S18645_`, `SharedSettingsTests`.
+- **[S-18686]** **The base's line is called Style** (owner, 2026-12-11, WR-60: "right now it is called "Item" in the
+  settings. it should be called the same way it is called everywhere else"; the session lead's call on WR-60): the line reads
+  the Style picker's own word (`Str.Styles_Label`; the `items.base` label is gone), its options keep theirs (Row, Thin row,
+  Tile). A page never holds two lines called Style: a kind with a Style picker folds its base into that picker instead of
+  adding the line. The stock does (its five choices Row, Thin row, Tile, Graph behind, Graph below over its stored `style`
+  and `itemBase`, Stock SPEC [S-17702]; `IItemBase.OffersBase` false, so the page of several never adds the shared line
+  for it either). Tests `OneStyleLineTests.S18686_` (every kind in every style), `StockTests.S17702_its_one_style_picker…`.
 - **[S-18647]** *(Retired 2026-12-09, owner: "remove the column design as they dont look good. both narrow and normal"
   (WR-40): the narrow column item (40 × 240) is gone with `NarrowLayout`, `ItemCells.NarrowColumn` and
   `ItemBases.LeavesOut`.)*

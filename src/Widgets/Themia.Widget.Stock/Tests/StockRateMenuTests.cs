@@ -47,10 +47,10 @@ public sealed class StockRateMenuTests
         Assert.Equal(
             [Str.Online_Rates_Settings_Base_Label.Text(), Str.Online_Rates_Settings_Quote_Label.Text()],
             lines.Lines.Where(l => l.Search is not null).Select(l => l.Text));
-        Assert.True(lines.Lines[^2].Note);
+        Assert.True(lines.Lines[^1].Note);
 
-        // [S-18645] Then the item base its items are drawn in.
-        Assert.Equal(Str.Items_Base.Text(), lines.Lines[^1].Text);
+        // [S-18686] Its item base is a choice of its Style picker, never a line of its own.
+        Assert.DoesNotContain(lines.Lines, l => l.Shares == SharedSettings.ItemBase.Key);
     }
 
     [Fact]

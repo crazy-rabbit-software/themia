@@ -23,7 +23,6 @@
     "items.style.denseList",
     "items.style.grid",
     "items.style.table",
-    "items.base",
     "items.base.row",
     "items.base.thin",
     "items.base.tile"
@@ -70,7 +69,6 @@
   "items.style.denseList": "Dense list",
   "items.style.grid": "Grid",
   "items.style.table": "Table",
-  "items.base": "Item",
   "items.base.row": "Row",
   "items.base.thin": "Thin row",
   "items.base.tile": "Tile"

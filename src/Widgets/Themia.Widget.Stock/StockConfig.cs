@@ -54,7 +54,8 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
     /// <summary>[S-18645] The item base the Number style's items are drawn in; a graph style keeps the row item.</summary>
     public Themia.Sdk.Bases.ItemBase Base { get; set; }
 
-    bool Themia.Sdk.Bases.IItemBase.OffersBase => GraphAt is null;
+    /// <summary>[S-18686] Its base is a choice of its one Style picker, never the shared base line (a second line called Style).</summary>
+    bool Themia.Sdk.Bases.IItemBase.OffersBase => false;
 
     /// <summary>[S-17700] What it shows: a stock (the default) or an exchange rate.</summary>
     public StockShows Shows { get; set; } = StockShows.Stock;
@@ -126,19 +127,55 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
         _ => null,
     };
 
+    /// <summary>[S-18686] The Style choice of the Number style in the thin row item (the row item's is Number's own value, 0).</summary>
+    private const int ThinValue = 3;
+
+    /// <summary>[S-18686] The Style choice of the Number style in the tile.</summary>
+    private const int TileValue = 4;
+
+    /// <summary>
+    /// [S-18686] Its one Style picker (WR-60, the lead's call: a kind never shows two lines called Style): the Number style in each
+    /// item base (Row, Thin row, Tile, named and marked as the base's own and the arrangement it repeats) and the two graph
+    /// styles. Stored as today: <see cref="Style"/> and <see cref="Base"/>; the five choices are a view of that pair.
+    /// </summary>
     private static readonly StyleOption[] StockStyles =
     [
-        StyleOption.Of(StockStyle.Number, Str.Styles_Reading_Value.Local(), 0xE8EF),
+        new((int)StockStyle.Number, "row", Str.Items_Base_Row.Local(), 0xEA37),
+        new(ThinValue, "thinRow", Str.Items_Base_Thin.Local(), 0xE8FD),
+        new(TileValue, "tile", Str.Items_Base_Tile.Local(), 0xF0E2),
         StyleOption.Of(StockStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
         StyleOption.Of(StockStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
     ];
 
     IReadOnlyList<StyleOption> IStyled.Styles => StockStyles;
 
+    /// <summary>
+    /// [S-18686] The choice the stored pair is: a graph style whatever the base (a graph keeps the row item), else the Number
+    /// style's base. Set: a graph choice leaves the base as stored; a base choice sets Number and that base; anything else is
+    /// stored as the style for load repair to report ([S-6004]).
+    /// </summary>
     int IStyled.StyleValue
     {
-        get => (int)Style;
-        set => Style = (StockStyle)value;
+        get => Style switch
+        {
+            StockStyle.Number => Base switch
+            {
+                Themia.Sdk.Bases.ItemBase.Thin => ThinValue,
+                Themia.Sdk.Bases.ItemBase.Tile => TileValue,
+                _ => (int)StockStyle.Number,
+            },
+            _ => (int)Style,
+        };
+        set
+        {
+            (Style, Base) = value switch
+            {
+                (int)StockStyle.Number => (StockStyle.Number, Themia.Sdk.Bases.ItemBase.Row),
+                ThinValue => (StockStyle.Number, Themia.Sdk.Bases.ItemBase.Thin),
+                TileValue => (StockStyle.Number, Themia.Sdk.Bases.ItemBase.Tile),
+                _ => ((StockStyle)value, Base),
+            };
+        }
     }
 
     /// <summary>[S-17700] [S-2608] What the sync keeps fresh for it: the quote of a stock, the one rates table for a rate.</summary>

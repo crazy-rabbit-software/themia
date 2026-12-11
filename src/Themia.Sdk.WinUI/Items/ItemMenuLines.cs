@@ -193,7 +193,8 @@ public static class ItemMenuLines
     /// <summary>
     /// [S-18645] The base a single item is drawn in, the one shared setting every single-item kind holds (owner, 2026-12-09: "also
     /// add a thinner version of the "row item/normal item""; WR-40: "remove the column design"): Row (the default), Thin row,
-    /// Tile. The card takes the base's size.
+    /// Tile. The card takes the base's size. [S-18686] Named "Style" as the Style picker is everywhere else (WR-60); a styled
+    /// kind folds its base into its one Style picker instead of adding this line (the stock).
     /// </summary>
     public static SettingsLine Base(WidgetMenuLines menu, IItemBase config)
     {
@@ -202,7 +203,7 @@ public static class ItemMenuLines
         var options = ItemBases.All.Select(b => ((int)b, BaseName(b))).ToList();
         return WidgetMenuLines.Shared(SharedSettings.ItemBase, menu.Choice(
             Glyphs.View,
-            Str.Items_Base.Text(),
+            Str.Styles_Label.Text(),
             options,
             (int)config.Base,
             v => config.Base = Enum.IsDefined((ItemBase)v) ? (ItemBase)v : ItemBase.Row));
