@@ -73,7 +73,7 @@ public sealed class PomodoroConfigTests
     public void S8112_the_phases_and_repeat_read_from_json_kinds_by_name_leniently()
     {
         var config = Assert.IsType<PomodoroConfig>(ConfigJson.Read("Pomodoro", """
-            {"kind":"pomodoro","style":"bar","repeat":false,"phases":[
+            {"kind":"pomodoro","style":"thin","repeat":false,"phases":[
               {"kind":"focus","minutes":50,"name":"Deep work"},
               {"kind":"LongBreak","minutes":10},
               {"kind":"nap","minutes":20}
@@ -81,7 +81,7 @@ public sealed class PomodoroConfigTests
             """));
 
         Assert.False(config.Repeat);
-        Assert.Equal(PomodoroStyle.Bar, config.Style);
+        Assert.Equal(PomodoroStyle.Thin, config.Style);
         Assert.Equal([PomodoroPhaseKind.Focus, PomodoroPhaseKind.LongBreak, PomodoroPhaseKind.Focus], config.Phases.Select(p => p.Kind));
         Assert.Equal([50, 10, 20], config.Phases.Select(p => p.Minutes));
         Assert.Equal("Deep work", config.Phases[0].Name);
@@ -105,7 +105,7 @@ public sealed class PomodoroConfigTests
     [Fact]
     public void S8112_a_copy_holds_its_own_phases()
     {
-        var config = new PomodoroConfig { Repeat = false, Style = PomodoroStyle.Digits };
+        var config = new PomodoroConfig { Repeat = false, Style = PomodoroStyle.Tile };
         config.Phases[0].Name = "Writing";
         var copy = Assert.IsType<PomodoroConfig>(config.Clone());
 
@@ -116,6 +116,6 @@ public sealed class PomodoroConfigTests
         Assert.Equal(8, config.Phases.Count);
         Assert.Equal("Writing", copy.Phases[0].Name);
         Assert.False(copy.Repeat);
-        Assert.Equal(PomodoroStyle.Digits, copy.Style);
+        Assert.Equal(PomodoroStyle.Tile, copy.Style);
     }
 }

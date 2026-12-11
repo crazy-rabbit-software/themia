@@ -5,14 +5,13 @@ sounding on each flip. Its tags are this file's alone; the root `SPEC.md` holds 
 what the pomodoro shares with the alarm (the ringtones themselves [S-1461]..[S-1463], the cue's player
 [S-153], reached through the SDK's `SoundCue`; styles [S-6000], the Readout [S-6702], the Controls
 [S-6716], the one-readout block [S-12808], the scale-down floor [S-12833], the keyboard lease [S-800]).
-It is no longer on the timers' sized face ([S-6739], [S-11300]): it has no Size ([S-8117]).
+It is one item on the bases ([S-18640], its controls [S-18690], [S-18704]): it has no Size.
 
 Owning files: everything in this folder: `PomodoroModule.cs` (descriptor, view factory, menu
 lines, JSON context, glyph), `PomodoroConfig.cs` (the style, the phases, Repeat, the sound),
 `PomodoroCycle.cs` (the cycle as arithmetic, the nudge, the key map `PomodoroKeys`),
-`PomodoroSections.cs` (the sectioned progress's geometry), `PomodoroFace.cs` (the face's plan, its
-arrangements, the layout in a room, the sizing), `PomodoroBlock.cs` (the panel that lays the parts where the plan puts them),
-`PomodoroProgress.cs` (the sectioned bar and ring), `PomodoroView.cs`, `PomodoroMenu.cs` (its
+`PomodoroSections.cs` (the sectioned progress), `PomodoroFace.cs` (its item, gauge, controls and
+sizing), `PomodoroView.cs`, `PomodoroMenu.cs` (its
 properties-menu lines), `Preview/` (Debug renders), `Localization/Locales/` (its own `PomodoroStr`).
 Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
@@ -62,94 +61,25 @@ from the tests that pinned them under those numbers, which are the root's geomet
   nudge included), a gap of the family's least space (4, `FamilySpace.S1`) between two; the phases done
   filled, the current one filling from its start with its progress, the ones to come the track. A focus
   section fills in the accent, a break's in the calm role (the secondary text's, never the accent, never
-  green): the colour says the kind, no word does ([S-6706] holds for the text). The **Bar** style lays
-  them along one 4 track (`PomodoroBar`: the first section on the bar's start, the last on its end; upright, its top and
-  its foot, [S-16604]);
-  the **Ring** style round the Chart's ring at its stroke from twelve, clockwise, twelve standing in a
-  gap, the gap measured on the ring's line between the round caps (`PomodoroRing`); a cycle of one
-  phase is the whole bar or ring. Tests `PomodoroSectionsTests`.
+  green): the colour says the kind, no word does ([S-6706] holds for the text). The gauge
+  draws them as its segments ([S-18704]); the item's bar is the current phase's alone. Tests `PomodoroSectionsTests`.
 - **[S-8116]** The **caption**: the current phase's name and its place in the cycle, "Focus · 3 of 8"
-  (`PomodoroCycle.Caption`; a cycle of one phase says its name alone), Body in the secondary text, under
-  the time stacked, in the ring and upright beside the bar, and at the head of the column beside the time side by side
-  ([S-16603]). "Next: Short break 5:00" is the face's tooltip.
-- **[S-6035]** The pomodoro's styles ([S-6000]), `PomodoroConfig.Style` (`PomodoroStyle`):
-  **Ring** (the default: the phases as the sectioned ring with the time, the caption and the controls inside it,
-  [S-8115], [S-16601]), **Bar** (the phases as the sectioned bar, across or upright by the card's shape, [S-16604]) and
-  **Digits** (the time, the caption and the controls alone). `DrawsRing` /
-  `DrawsBar`. Debug: `--state sample` (the second focus, 9:24 left, paused).
-- **[S-8117]** **The face fills the card** (owner, 2026-11-20: "the pomodoro timer should be designed more fluently not
-  all in just one column. especially the bar style."; "the size should not be settable, it is set by the size of the
-  widget."): the time left as the Readout, the caption ([S-8116]), the sectioned progress ([S-8115]) and the Controls row
-  are planned once at their own size and laid in the card by one pure rule (`PomodoroFace.Lay`, drawn by `PomodoroBlock`):
-  the card's shape picks the arrangement ([S-16603]), the parts scale as one until one axis stops them (WR-7, [S-12808])
-  and stand centred on the other ("Centred is fine"), down to the floor (WR-14, [S-12833]: its Body text at 9, its glyphs
-  at 12). The parts keep their size whatever they read (WR-12, WR-15): the time is held to the longest phase's widest time
-  ("88:88", [S-14319]), the caption to the cycle's longest, Start as wide as Pause, so neither a tick, a flip nor a press
-  moves the scale. No Size setting: there is no `IReadoutSized` here. Tests `PomodoroFaceTests`.
-- **[S-16600]** **The time is smaller** (owner, 2026-11-23: "the pomodoro timer should generally show the time
-  smaller"): in every style the time stands on the larger Readout step, 40 (`PomodoroFace.TimeStep`), never a Hero step
-  (it was 68 stacked and 96 side by side, where it dominated the card): at most three times the caption's and the
-  buttons' Body 14 (`TimeRatio`), its figures no taller than the caption over the controls, and in the ring under a sixth
-  of its diameter. Tests `PomodoroFaceTests.S16600_`.
-- **[S-16601]** **The Ring style holds everything inside its ring** (owner, 2026-11-23: "the version that has the circle
-  should show everything inside of the circle, not outside too"): the ring is as large as the card's smaller side and
-  centred on the other; the time, the caption right under it and the Controls row 8 under that stand inside its hole and
-  scale with it, at every size. Before, the caption and the controls stood beside the ring (330x140) or under it
-  (220x400). Tests `PomodoroFaceTests.S16601_`.
-- **[S-16602]** **The ring's rule** (`PomodoroFace.RingRows`, `Circle`, `RingOf`): the parts inside are lines of ink (the
-  time's figures as wide as its held box, the caption's capitals to its line's foot, the whole Controls row), each centred
-  across and, as a dial, centred down on the ring's middle (as much ring over the time as under the controls); the circle
-  through the farthest of their corners is found, and the ring is the least diameter in fours whose hole (its line inks
-  inwards from its edge by its stroke) holds that circle with 8 to spare (`RingPad`). The lines fill the circle better
-  than an inner square would (a ring 1.41 times the controls' width); laid in a card, the ring and its lines scale as one,
-  so they keep within its hole at every size.
-  Tests `PomodoroFaceTests.S16602_`, `S16601_`.
-- **[S-16603]** **The card's shape picks the arrangement** (owner, 2026-11-23: "the version that has the progress bar
-  should better scale to fill out the size of the container, right now all the components are placed underneath each
-  other but they can also be placed side by side. (the progress bar would then be vertical for example)";
-  `PomodoroFace.Choose`, `Arrangements`): the Ring style its ring ([S-16601]); the Bar style **upright** beside its bar
-  where the card is taller than wide ([S-16604]); else, Bar and Digits, **stacked** (the time, the caption right under it,
-  on the Bar style the bar 8 under that, the controls 8 under the last, all centred) or **side by side** (the time on the
-  left, 24 from a column of the caption and the controls 8 under it, the time's figures and the column's ink centred on
-  one band, [S-14281]; on the Bar style the bar 8 under them both), side by side where the card is wider than the
-  geometric mean of the two blocks' aspects. Where the one chosen would draw the parts under the floor and another would
-  not fall as far, that other. Within its range an arrangement only scales: every part keeps its place against the others
-  (owner, of another widget: "it should scale to the size properly but it should not change its layout drastically"); the
-  arrangement changes only at those thresholds of the card's shape. In every room the parts' ink fills one axis edge to
-  edge and stands centred on the other, and no two parts overlap. Tests `PomodoroFaceTests.S16603_`.
-- **[S-16604]** **The bar runs the card's whole length**: across the card's whole width stacked and side by side (its
-  thickness the track's at the parts' scale), and upright in a card taller than wide, on its left from the card's top to
-  its foot with the time, the caption and the controls stacked 16 beside it (`BarGap`), on their start, the sections from
-  its top down (`PomodoroBar.Upright`). Its length is the card's, so it never limits the parts' scale. Upright, the stack is
-  the narrowest block ([S-16608]), so a tall card reads it at least as large as stacked ([S-16603]). Tests `PomodoroFaceTests.S16604_`.
-- **[S-16608]** **The Controls as two blocks, one width each** (widget audit 2026-11-23, WR-12 and the Column's empty
-  bands): the main action and the four icon buttons are two `ControlsBlock`s, 8 apart in one row (stacked, side by side,
-  in the ring); upright beside the bar the icon buttons stand 8 under the main action, so the stack is as narrow as its
-  widest line and fills more of a tall card (at 240x440 it was held to the one row's width, wide bands over and under
-  it). The main action is held to the widest of its labels in the current language (`PomodoroFace.MainLabels`: Start,
-  Pause; unseen copies of each under its words): Start becoming Pause moves neither it nor a neighbour (before, a press
-  shifted every button beside it by 0.6 to 2 DIP). The time stands unpadded in its held box ([S-16607]), centred where
-  the block is centred (the ring, stacked) and on its start beside the caption and controls (side by side, upright), so
-  "9:24" lines up with the caption as "25:00" does (WR-7; before, it stood 8 to 46 DIP off it). Tests
-  `PomodoroFaceTests.S16608_`.
-- **[S-16605]** **Digits** keeps its two arrangements, stacked and side by side, with the smaller time ([S-16600]); it
-  never stands upright and draws no bar. Tests `PomodoroFaceTests.S16605_`.
-- **[S-16606]** **Sizing** (`PomodoroFace.Sizing`, [S-2438]): the least card is the stacked block (the ring) at its floor
-  in its inset, so every card the person can make holds an arrangement at a scale it is read at; a new card is the
-  side-by-side block (the Ring style: its ring) in its inset, grown as one where the least card is taller, so it keeps the
-  block's shape and the block fills it (raised to the least height alone, the side-by-side block stood with a band of 9
-  over and under it at 362x106, 40 at twice that); the descriptor relaxes the most ([S-12411]). Tests `PomodoroFaceTests.S16606_`.
-- **[S-14281]** **The column beside the face is one block** (owner, 2026-11-20: "the pomodoro timer should be designed
-  more fluently not all in just one column. especially the bar style."; docs/WIDGET-RULES.md WR-7: "Keep them
-  together"). Side by side, the caption and the Controls row 8 under it stand right under one another, the column
-  centred on the band beside the time's figures, never its caption on the band's top and its controls on its foot with a
-  band between (the Bar style's bar 8 under them both, [S-16604]); stacked, in the ring and upright, each part right under
-  the one before (`PomodoroFace.Lay`, [S-16603]). The whole block is scaled as one to the card ([S-14280]). Before, at
-  330x140 on the Ring style, "Focus · 3 of 8" stood on the card's top and the controls on its foot beside the ring (the
-  ring now holds them, [S-16601]). Tests `PomodoroFaceTests.S14281_`.
-- **[S-1466]** The face's words and controls: the time left (`M:SS`, never coloured), the caption
-  ([S-8116]), "Next: …" its tooltip; Start (Pause while it runs) as the one main action, worded, and −,
-  +, Reset and Skip as 28 icon buttons after it, always all of them. Skip loads the next phase in full,
+  (`PomodoroCycle.Caption`; a cycle of one phase says its name alone), Body in the secondary text, the item's
+  name; "Next: Short break 5:00" its second line ([S-18704]).
+- **[S-6035]** *(Retired: the Ring, Bar and Digits styles; [S-18704].)*
+- **[S-8117]**, **[S-16600]**..**[S-16606]**, **[S-16608]**, **[S-14281]** *(Retired with the face that filled the card,
+  its ring, bar, arrangements and Controls blocks: the Pomodoro is one item on the bases, [S-18704].)*
+- **[S-18704]** **One item on the bases** (WR-59, WR-63; [S-18700]). Its Style picks the base: Row (the default),
+  Thin row, Tile, Gauge; no migration (an unknown stored style is repaired at load). The item: the phase's glyph
+  (focus the Pomodoro's, a break the timer's), the caption "Focus · 3 of 8" ([S-8116]) as its name, "Next: Short
+  break 5:00" (`PomodoroCycle.NextLine`; none in a cycle of one) as its second line, the time left as its value,
+  the phase's progress as its bar in the phase's colour ([S-8115]). Its controls ([S-18690]): Start or Pause (the
+  primary), − and + (greyed where the nudge cannot go, [S-8111]), Reset, Skip; the Row's line holds all five, the
+  thin row and the tile keep Start, Skip, Reset; every enabled one is a line of the card's menu. On the gauge the
+  arc is the whole cycle, a segment a phase in its colour (the phases done full, the current by its progress),
+  the time in it, the caption under, the five controls under the ring. One value width, the longest phase's
+  ("88:88", `PomodoroFace.Worst`, `TileWidest`). Tests `PomodoroFaceTests.S18704_`.
+- **[S-1466]** The time left `M:SS`, never coloured; its controls are [S-18704]'s. Skip loads the next phase in full,
   silently, keeping the running state ([S-8114] at the cycle's end).
 - **[S-11304]** *(Retired 2026-11-20: the Size setting (Small, Medium, Large) is gone, owner: "the size
   should not be settable, it is set by the size of the widget." The card is the size: [S-8117].)*
