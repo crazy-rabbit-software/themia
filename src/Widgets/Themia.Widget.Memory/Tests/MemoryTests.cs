@@ -38,4 +38,12 @@ public sealed class MemoryTests
         var none = Assert.Single(new MemoryMeter().Items(new MeterReading(null, "--", false), ColourRole.Accent));
         Assert.Equal(("--", 0d), (none.End!.Value, none.Bar!.To));
     }
+
+    [Fact]
+    public void S18904_the_values_are_in_use_of_the_total_and_what_is_free()
+    {
+        const ulong gb = 1UL << 30;
+        Assert.Equal("24 GB of 32 GB · 8.0 GB free", MemoryMeter.Values(Themia.Core.Localization.Locale.En, new MemorySnapshot(32 * gb, 8 * gb)));
+        Assert.Equal(string.Empty, MemoryMeter.Values(Themia.Core.Localization.Locale.En, new MemorySnapshot(0, 0)));
+    }
 }

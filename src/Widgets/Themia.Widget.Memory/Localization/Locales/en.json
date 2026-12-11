@@ -1,9 +1,11 @@
 {
   "$englishOnly": [
-    "styles.memory.usedOf"
+    "styles.memory.usedOf",
+    "styles.memory.free"
   ],
   "styles.memory.gauge": "Gauge",
   "widgetsA.catalog.memory.description": "Physical memory in use",
   "widgetsA.catalog.memory.label": "Memory",
-  "styles.memory.usedOf": "{used} of {total}"
+  "styles.memory.usedOf": "{used} of {total}",
+  "styles.memory.free": "{size} free"
 }
