@@ -1,19 +1,17 @@
 # Stopwatch (KARPO-2)
 
 The module `stopwatch` ([S-6911]): a stopwatch after Karpo (`karpo-app`, `docs/widgets.md` §84 and
-§92). Its tags, [S-4600]..[S-4605] and [S-11302], are this file's alone; the root `SPEC.md` holds the host's
-sections (the keyboard lease [S-800], the shared ticker [S-155], the timers' sized face [S-11300]).
+§92). Its tags, [S-4600]..[S-4605], [S-11302], [S-18701] and [S-18702], are this file's alone; the root `SPEC.md` holds the host's
+sections (the keyboard lease [S-800], the shared ticker [S-155], the item bases [S-18640], their controls [S-18690] and the timers on them [S-18700]).
 
 Owning files: everything in this folder: `StopwatchModule.cs` (descriptor, view factory, JSON
 context, glyph), `StopwatchConfig.cs`, `StopwatchRules.cs` (the record, the state, the text and the
-key map `StopwatchKeys`), `StopwatchFace.cs` (the face, the sizing and its lap rows), `StopwatchView.cs`,
+key map `StopwatchKeys`), `StopwatchFace.cs` (its item, gauge, controls, sizing and lap rows), `StopwatchView.cs`,
 `Preview/` (Debug renders), `Localization/Locales/` (its own `StopwatchStr`, 30 languages). Tests:
 `Tests/StopwatchTests.cs`, `Tests/StopwatchFaceTests.cs` (run by `tests/Themia.Modules.Tests`).
 
-- **[S-4600]** A stopwatch (add menu: Time, [S-3511]) on the timers' sized face ([S-11300]): the time
-  as its Readout, the lap under way its line under, the Controls row under it: Start, Pause or Resume as
-  the one main action (worded; at Small an icon button, Play or Pause), then Lap and Reset as icon
-  buttons; under them the newest laps it lists ([S-11302]). No settings page ([S-1750]).
+- **[S-4600]** A stopwatch (add menu: Time, [S-3511]): one item on the bases ([S-18701]), its laps under the
+  Row ([S-18702]). No settings page ([S-1750]): its one setting is its Style.
 - **[S-4601]** One start button: idle starts, running pauses, paused resumes. Lap only while running (at
   most 999), Reset from any state but idle. A lap is a total; its length is the difference to the one
   before. Lap and Reset are greyed (the disabled role) where they do nothing, never taken away, so the
@@ -38,18 +36,20 @@ key map `StopwatchKeys`), `StopwatchFace.cs` (the face, the sizing and its lap r
 - **[S-4604]** Keys (the lease, [S-800]): Space or Enter start and pause, Right takes a lap, Home resets;
   the letters L and R do the same (type-ahead, `StopwatchKeys.Letter`).
 - **[S-4605]** *(Retired: the face by the tile's size, the laps' column from an expanded width; [S-11302].)*
-- **[S-11302]** **Its laps.** Each stopwatch widget is its own stopwatch (its state is its config, [S-4602]; two
-  widgets never share one), so its laps are the one widget's, not a widget of their own. The time on the family's
-  one-readout step (no Size since 2026-11-20, [S-2449] retired: the face scales with the card, [S-11300]). It has no
-  menu lines: its **laps** (0 to 10, a new one 0) are the card's height (owner, 2026-11-20: "Anything that's just
-  'how many of the same item' (days, hours, weeks, processes) follows the card's size", [S-14410]): that many
-  one-line fact rows (`RowBlock`, no lead,
-  28 each) under the Controls row, edge to edge, newest first, "Lap N" and its length; "No laps yet" in
-  the first row until the first lap. The card follows (`StopwatchFace.Sizing`): the inset, the face, 8
-  and the row as one band of whole grid cells (`StopwatchFace.FaceHeight`), the lap rows at their optimal to the
-  card's foot, as many as its height holds, stretched to fill it ([S-14500]; never stored, the `LapRows` count is
-  gone, [S-14502]), up to half again wider with the face centred. It
-  starts without a header. No tier ladder is left. Tests `StopwatchFaceTests.S11302_`.
+- **[S-11302]** *(Retired: the face on the timers' sized face with its lap rows under the Controls row; [S-18701],
+  [S-18702]. Each stopwatch widget is still its own stopwatch, [S-4602].)*
+- **[S-18701]** **One item on the bases** (WR-59, WR-63; [S-18700]). Its Style picks the base: Row (the default),
+  Thin row, Tile, Gauge; the old big face is gone, no migration (an unknown stored style is repaired at load).
+  The item: the timer glyph, "Stopwatch", the lap under way as its second line ("Lap 2 · 0:52"; none before the
+  first lap), the elapsed time as its value ([S-4603]; paused secondary), no bar. Its controls ([S-18690]): Start,
+  Pause or Resume (the primary), Lap, Reset, greyed where they do nothing ([S-4601]): on the Row's line, inline on
+  the thin row, in the tile's band; every enabled one is a line of the card's menu. On the gauge the arc is a
+  second hand (the seconds of the minute under way), the time in it, the lap line under, the controls at its foot.
+  One value width, "88:88:88" (`StopwatchFace.Worst`, `TileWidest`). Tests `StopwatchFaceTests.S18701_`.
+- **[S-18702]** **Its laps under the Row.** A Row card taller than its item lists the laps under it as thin rows
+  (30 each, no bar), newest first, "Lap N" and its length; "No laps yet" until the first. As many as the card
+  holds ([S-14410], never stored); the card reaches 10 rows (`StopwatchFace.MostLapRows`). The other styles show
+  no laps. Tests `StopwatchFaceTests.S18702_`.
 
 Not ported: Karpo's 100 ms tick in an open folder; a running time here is whole seconds.
 

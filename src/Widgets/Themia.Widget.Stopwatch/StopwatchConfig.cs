@@ -1,15 +1,79 @@
 using System.Text.Json.Serialization;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
+
+/// <summary>[S-18701] The stopwatch's look: its one item on a base (WR-59, WR-63).</summary>
+[JsonConverter(typeof(StyleJsonConverter<StopwatchStyle>))]
+public enum StopwatchStyle
+{
+    /// <summary>The row item, its controls on a line under it, its laps under that where the card is taller.</summary>
+    Row = 0,
+
+    /// <summary>The thin row item, its controls inline.</summary>
+    Thin = 1,
+
+    /// <summary>The tile, its controls in its band.</summary>
+    Tile = 2,
+
+    /// <summary>The gauge: the second hand, the share of the minute under way.</summary>
+    Gauge = 3,
+}
 
 /// <summary>
 /// [S-4602] A stopwatch widget: what it holds is the stopwatch itself, kept here so a running
 /// stopwatch is still running after a restart (<see cref="StopwatchRecord"/>), and so each widget is a
 /// stopwatch of its own. How many laps it lists is the card's height ([S-14410], [S-14500]), never stored.
 /// </summary>
-public sealed class StopwatchConfig : WidgetConfig
+public sealed class StopwatchConfig : WidgetConfig, IStyled, IItemBase
 {
+    private static readonly StyleOption[] StopwatchStyles =
+    [
+        BaseStyles.Row(StopwatchStyle.Row),
+        BaseStyles.Thin(StopwatchStyle.Thin),
+        BaseStyles.Tile(StopwatchStyle.Tile),
+        BaseStyles.Gauge(StopwatchStyle.Gauge),
+    ];
+
+    /// <summary>[S-18701] Its look: Row (the default), Thin row, Tile, Gauge.</summary>
+    public StopwatchStyle Style { get; set; } = StopwatchStyle.Row;
+
+    IReadOnlyList<StyleOption> IStyled.Styles => StopwatchStyles;
+
+    int IStyled.StyleValue
+    {
+        get => (int)Style;
+        set => Style = (StopwatchStyle)value;
+    }
+
+    /// <summary>[S-18700] The base its item stands on; null on the gauge.</summary>
+    [JsonIgnore]
+    public ItemBase? OnBase => Style switch
+    {
+        StopwatchStyle.Thin => ItemBase.Thin,
+        StopwatchStyle.Tile => ItemBase.Tile,
+        StopwatchStyle.Gauge => null,
+        _ => ItemBase.Row,
+    };
+
+    ItemBase IItemBase.Base
+    {
+        get => OnBase ?? ItemBase.Row;
+        set => Style = value switch
+        {
+            ItemBase.Thin => StopwatchStyle.Thin,
+            ItemBase.Tile => StopwatchStyle.Tile,
+            _ => StopwatchStyle.Row,
+        };
+    }
+
+    // [S-18686] Its base is its Style picker: no base line beside it.
+    bool IItemBase.OffersBase => false;
+
+    ReadoutText? ITileValue.TileWidest(Locale locale) => StopwatchFace.Worst();
 
     public StopwatchPhase Phase { get; set; }
 
@@ -73,6 +137,7 @@ public sealed class StopwatchConfig : WidgetConfig
 
     public override WidgetConfig Clone() => new StopwatchConfig
     {
+        Style = Style,
         Phase = Phase,
         BankedMs = BankedMs,
         StartedAt = StartedAt,
