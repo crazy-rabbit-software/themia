@@ -30,7 +30,7 @@ public sealed class ScreenTimeModule : IWidgetModule
         ConfigType = typeof(ScreenTimeConfig),
         CreateDefault = () => new ScreenTimeConfig(),
         Json = ScreenTimeJsonContext.Default,
-        Keywords = ["usage", "productivity", "time tracking", "screen time", "total", "limit", "statistics", "app usage", "list", "limits",
+        Keywords = ["usage", "productivity", "time tracking", "screen time", "total", "statistics", "app usage", "list",
             "history", "week", "chart", "calendar", "share", "pie", "ring", "donut"],
         Label = ScreenTimeStr.ScreenTime_Label.Local(),
         Description = ScreenTimeStr.ScreenTime_Desc.Local(),
@@ -82,7 +82,7 @@ public sealed class ScreenTimeModule : IWidgetModule
                 break;
             default:
                 menu.Lines.Add(ScreenTimeMenuLines.Period(menu, screen.Period, value => screen.Period = value));
-                ScreenTimeMenuLines.AddShared(menu, screen, SettingsHost.ScreenTime);
+                ScreenTimeMenuLines.AddShared(menu, SettingsHost.ScreenTime);
                 break;
         }
     }

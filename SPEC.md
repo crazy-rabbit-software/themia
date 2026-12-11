@@ -3939,7 +3939,7 @@ tests `WidgetMenuLinesTests` (`S3749_`), Core `SettingsMenuTests.Ownership.cs` a
   just follows them. Followed now
   that was not: the alarm's days start on the start of the week ([S-4631]), a note's own font size
   composes with the text size ([S-1349]). Left as they are, each the one place it is set: the
-  screen-time limits and hidden apps (one store, set from any screen-time widget's menu, each saying
+  screen-time hidden apps (one store, set from any screen-time widget's menu, each saying
   it is shared, [S-3322]); a clipboard widget's Entries kept (its own, the history keeping the most
   any widget asks); a quote's change cadence and a video stream's refresh (their own, no ⚙ row).
 - **[S-3592]** The guard (Karpo's `NoSettingIsSetAtTwoLevels`): Core runs every setting line of ⚙,
@@ -4607,8 +4607,8 @@ widget on the properties panel ([S-6007], its one place, [S-6536]). Owning files
   week planner: Show contact birthdays while a chosen account has contacts (not CalDAV alone). Next
   meeting: no calendar colours (it draws none), so Calendars only for an account with two or more. Habits: Interval under the custom period, streaks
   and history in Dots. Pomodoro and Alarm: Volume while a sound is chosen. Contacts: the columns in
-  Details. Screen time: the daily limit on the chart and the donut, the per-app limits on the app
-  list, its Daily average over a week or a month. Debug: `--render editbar` opens a kind's menu (and a
+  Details. Screen time: the app list's Daily average over a week or a
+  month. Debug: `--render editbar` opens a kind's menu (and a
   style's lines under Style) to look at them.
 
 Needs a live pass: picking a style on the strip for one widget and for several of one kind, the
@@ -4993,17 +4993,16 @@ are cited from there, the ones it replaced are marked.
   app so past days have icons; at start, apps in the history with no path or name are filled from
   running processes.
 - **[S-455]** *(The list moved out of the config into the shared preferences, [S-3322].)*
-  Right-click "Hide from list" adds an app key to `HiddenApps`; hidden apps leave every
-  view and the totals re-base. The properties menu lists them with a way back ([S-3323]).
+  Right-click "Hide from list" adds an app key to `Hidden`; hidden apps leave every
+  view and the totals re-base. The page lists every app with its tick while it is shown ([S-3323]).
 - **[S-456]** A window of Bars: one bar per day, stacked by app in the legend's order, scaled to the
   busiest day, its two ends labelled ([S-3331]). Calendar: seven columns, padded so the window ends on the
   last cell, each day a ring of its share of the busiest day (the Chart block's ring, [S-6717]; a dot
   under 16), today's weekday letter primary (the quartile shades and today's outline went: an opacity per
   level is not a token).
-- **[S-457]** *(Stored in the shared preferences since [S-3322].)* Limits are daily, in seconds:
-  `GoalSeconds` for the whole and `AppLimits` per app; zero
-  or less is no limit. Shown as "of 4h" beside the figure (a window judges its daily average, "of
-  4h/day"); over the limit, the figure turns critical. Edited in quarter hours.
+- **[S-457]** *(Retired, owner 2026-12-11: "remove app limit functionality".)* No daily limit and no app's limit: no
+  setting, no "of 4h", no critical figure, no limit in the store. A `usage_stats.json` that still names `goalSeconds` or
+  `appLimits` loads with them dropped loudly as unknown keys and is saved without them ([S-3322]).
 - **[S-458]** Tracking: `SetWinEventHook(EVENT_SYSTEM_FOREGROUND)` (out of context, skipping
   Themia's own process) names the app (the lower-case executable stem), and a 30 s sampling tick of
   the service's own timer accrues it (not the shared widget ticker, which may pause while widgets are
@@ -5016,7 +5015,7 @@ are cited from there, the ones it replaced are marked.
   preferred when the description is identifier-shaped. A loaded history is merged into the live one.
 - **[S-459]** The history lives in `usage_stats.json` beside the state file, never in a widget's
   config, so it is never copied, pasted or exported. `{schemaVersion, days, names, paths?,
-  switches?, hidden?, goalSeconds?, appLimits?}` ([S-3322]), the optional parts omitted when empty (bytes pinned by a characterization test). Saved
+  switches?, hidden?}` ([S-3322]), the optional parts omitted when empty (bytes pinned by a characterization test). Saved
   atomically (unique temp file and rename), one writer, in order, at most once a minute while dirty,
   on lock, and synchronously at exit; only the newest 90 dates are kept. A corrupt or
   version-mismatched file is moved to `.corrupt` and an empty history started; junk keys are dropped
@@ -5054,26 +5053,24 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
 - **[S-3321]** Each widget has its own `Period` (Day, Week = last 7 days, Month = last 30 days, rolling
   and ending today; an unknown value reads as Day). A day period has the day navigation of [S-454]
   in the header (the donut and the list, each its own pinned day); a window shows its name there.
-- **[S-3322]** The hidden apps ([S-455]) and the limits ([S-457]) are **shared**: one set for the
-  machine, `ScreenTimePreferences`, kept in `usage_stats.json` with the history (`hidden`,
-  `goalSeconds`, `appLimits`, omitted when empty) and saved by the tracker on its flush ([S-459]). So
-  the three always add up to the same figures, and app keys never travel with a layout or an
-  export. Every screen-time widget's properties menu shows them ([S-3323]) and
+- **[S-3322]** The hidden apps ([S-455]) are **shared**: one set for the
+  machine, `ScreenTimePreferences`, kept in `usage_stats.json` with the history (`hidden`, omitted when empty) and saved
+  by the tracker on its flush ([S-459]). So every face always adds up to the same figures, and app keys never travel with
+  a layout or an export. Every screen-time widget's page shows them ([S-3323]) and
   writes them through `IScreenTimeSource.SetPreferences`, which replaces the whole set and redraws
-  every widget. On load, blank keys and limits of zero or less are dropped; preferences changed
-  before the file was read win the merge. Right-click "Hide from list" works in all three, never
-  on Other.
+  every widget. On load, blank keys are dropped and a key the file holds that this build does not know (the retired
+  limits, [S-457]) is dropped, named in the log, and the file saved again without it; preferences changed
+  before the file was read win the merge. Right-click "Hide from list" works on an app's item, never on Other.
 - **[S-3323]** The shared lines (`ScreenTimeMenuLines`, user request 2026-10-19: no settings page),
   after each widget's own on its properties menu ([S-3719]) and apart from them under a divider
-  (they change every screen-time widget, user request 2026-10-19): **Limits**, a submenu of the kind the
-  widget draws with ([S-6074]): the chart and the donut the **Daily limit** (typed minutes, 0 to
-  1440 in quarter hours, [S-3726]; 0 is no limit and reads Off), the list each app's (an app's line
-  with its limit at the end, its submenu the limit, typed minutes 15 to 720 in quarter hours, and
-  Remove; "No app has a limit of its own." while none; then **Limit an app**, a search over the
-  apps of the last month without a limit, a pick starting at an hour); **Hidden apps**, each with
-  Show again ("No hidden apps…" while none); both end with the note that they apply to every
-  screen-time widget. Last, under another divider, the privacy note. Without a tracker the lines are the not-recording and
-  privacy notes alone. Every change replaces the whole set through the tracker.
+  (they change every screen-time widget, user request 2026-10-19): **Hidden apps** (owner, 2026-12-11: "hidden apps
+  should just be a searchable list with a tick mark when the app is shown"), one searchable list of ticked lines
+  ([S-2352]): every app of the last month's history and every hidden app it no longer knows, by name
+  (`ScreenTimeRules.ShownApps`), each ticked while it is shown; a click hides it or shows it again; the box finds one by
+  its name; at the card's end how many are hidden. Nothing else (the Limits went, [S-457]; no Show again, no "No hidden
+  apps" note, no shared note). Last, under another divider, the privacy note. Without a tracker the lines are the
+  not-recording and privacy notes alone. Every change replaces the whole set through the tracker. Tests
+  `ScreenTimeAppsMenuTests.S455_`, `ScreenTimeRulesTests.S455_`.
 - **[S-3324]** The tracker tells its widgets only what changed (CPU audit 2026-10-26: it said "changed"
   every 30 s for as long as Themia ran). `ScreenTimeTracker.Revision` moves on with every change a
   read can see (seconds credited, a switch, a name, a path, the preferences, a merge or a prune,

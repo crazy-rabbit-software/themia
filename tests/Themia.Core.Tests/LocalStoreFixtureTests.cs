@@ -101,8 +101,6 @@ public sealed class LocalStoreFixtureTests
         Assert.Equal("Visual Studio Code", tracker.Names["code.exe"]);
         Assert.Equal(140, tracker.Switches["2026-09-29"]);
         Assert.Equal(["spotify.exe"], tracker.Preferences.Hidden);
-        Assert.Equal(6 * 3600, tracker.Preferences.GoalSeconds);
-        Assert.Equal(3600, tracker.Preferences.AppLimits["msedge.exe"]);
         Assert.Equal(File.ReadAllText(Fixture("usage_stats.json")), ScreenTimeStore.Serialize(tracker));
     }
 }

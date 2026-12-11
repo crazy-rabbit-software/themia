@@ -132,7 +132,7 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
         var part = ScreenTimeRules.FocusPart(_links.Focus, _segments, data.Apps);
         var reading = part is not null && _segments.FirstOrDefault(s => s.Key == part) is { } focused
             ? new ScreenTimeReadingText(focused.Seconds, $"{focused.Name} · {ScreenTimeLook.Percent(focused.Seconds, data.Total)}", false)
-            : ScreenTimeReading.Headline(data.Window, data.Total, data.Days, data.DayLimit);
+            : ScreenTimeReading.Headline(data.Window, data.Total, data.Days);
 
         _readout.Show(
             ScreenTimeRules.FormatDuration(reading.Seconds),

@@ -74,43 +74,55 @@ public sealed class ScreenTimeStoreTests : IDisposable
     public void S3322_the_preferences_are_saved_beside_the_history()
     {
         var t = ThirtySecondsOfChrome();
-        t.Preferences = ScreenTimePreferences.From(["spotify", "explorer"], 4 * 3600, [new("chrome", 3600)]);
+        t.Preferences = ScreenTimePreferences.From(["spotify", "explorer"]);
 
         Assert.True(t.Dirty);
         Assert.Equal(
             "{\"schemaVersion\":1,\"days\":{\"2026-07-01\":{\"chrome\":30}},\"names\":{\"chrome\":\"Google Chrome\"},"
-            + "\"hidden\":[\"explorer\",\"spotify\"],\"goalSeconds\":14400,\"appLimits\":{\"chrome\":3600}}",
+            + "\"hidden\":[\"explorer\",\"spotify\"]}",
             ScreenTimeStore.Serialize(t));
 
         var loaded = ScreenTimeStore.Parse(ScreenTimeStore.Serialize(t))!;
         Assert.Equal(["explorer", "spotify"], loaded.Preferences.Hidden.Order());
-        Assert.Equal(4 * 3600, loaded.Preferences.GoalSeconds);
-        Assert.Equal(3600, loaded.Preferences.AppLimits["chrome"]);
         Assert.False(loaded.Dirty);
     }
 
     [Fact]
     public void S3322_junk_preferences_are_repaired_on_load()
     {
-        var json = "{\"schemaVersion\":1,\"days\":{},\"names\":{},\"hidden\":[\"\",\" a \"],\"goalSeconds\":-5,\"appLimits\":{\"code\":0,\"chrome\":60}}";
+        var json = "{\"schemaVersion\":1,\"days\":{},\"names\":{},\"hidden\":[\"\",\" a \"]}";
 
         var loaded = ScreenTimeStore.Parse(json)!;
 
         Assert.Equal(["a"], loaded.Preferences.Hidden);
-        Assert.Equal(0, loaded.Preferences.GoalSeconds);
-        Assert.Equal(["chrome"], loaded.Preferences.AppLimits.Keys);
+    }
+
+    [Fact]
+    public void S3322_a_file_still_naming_the_retired_limits_loads_with_them_dropped_and_is_saved_without_them()
+    {
+        // [S-457] retired (owner, 2026-12-11: "remove app limit functionality"): its keys are unknown now, dropped loudly.
+        var json = "{\"schemaVersion\":1,\"days\":{\"2026-07-01\":{\"chrome\":30}},\"names\":{\"chrome\":\"Google Chrome\"},"
+            + "\"hidden\":[\"a\"],\"goalSeconds\":14400,\"appLimits\":{\"chrome\":3600}}";
+
+        var loaded = ScreenTimeStore.Parse(json)!;
+
+        Assert.Equal(["a"], loaded.Preferences.Hidden);
+        Assert.Equal(30, loaded.Days["2026-07-01"]["chrome"]);
+        Assert.True(loaded.Dirty);
+        Assert.DoesNotContain("goalSeconds", ScreenTimeStore.Serialize(loaded), StringComparison.Ordinal);
+        Assert.DoesNotContain("appLimits", ScreenTimeStore.Serialize(loaded), StringComparison.Ordinal);
     }
 
     [Fact]
     public void S3322_preferences_set_before_the_file_was_read_win_the_merge()
     {
-        var file = new ScreenTimeTracker { Preferences = ScreenTimePreferences.From(["from-file"], 0, null) };
+        var file = new ScreenTimeTracker { Preferences = ScreenTimePreferences.From(["from-file"]) };
 
         var untouched = new ScreenTimeTracker();
         untouched.Merge(file);
         Assert.Equal(["from-file"], untouched.Preferences.Hidden);
 
-        var touched = new ScreenTimeTracker { Preferences = ScreenTimePreferences.From(["live"], 0, null) };
+        var touched = new ScreenTimeTracker { Preferences = ScreenTimePreferences.From(["live"]) };
         touched.Merge(file);
         Assert.Equal(["live"], touched.Preferences.Hidden);
     }

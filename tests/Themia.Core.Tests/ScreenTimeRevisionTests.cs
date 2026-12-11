@@ -116,7 +116,7 @@ public sealed class ScreenTimeRevisionTests
         Moved(() => t.OnForeground(D1(20), "chrome"));
         Moved(() => t.NoteExePath("chrome", @"C:\chrome.exe"));
         Moved(() => t.NoteName("chrome", "Google Chrome"));
-        Moved(() => t.Preferences = new ScreenTimePreferences { GoalSeconds = 3600 });
+        Moved(() => t.Preferences = ScreenTimePreferences.From(["code"]));
         Moved(() => t.OnLock(D1(40)));
         Moved(() => t.OnUnlock(D1(50)));
 

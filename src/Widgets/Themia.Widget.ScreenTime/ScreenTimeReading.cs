@@ -48,24 +48,8 @@ public static class ScreenTimeReading
     /// a window's total with its average per day and "of 4h/day"; over the limit (a window: its average)
     /// the figure is critical ([S-457]).
     /// </summary>
-    public static ScreenTimeReadingText Headline(bool window, long total, int days, long? dayLimit)
-    {
-        if (!window)
-        {
-            return ScreenTimeRules.Goal(total, dayLimit) is { } goal
-                ? new(total, ScreenTimeStr.Screentime_OfGoal.Format(("value", ScreenTimeRules.FormatLimit(goal.Limit))), goal.Over)
-                : new(total, string.Empty, false);
-        }
-
-        var average = ScreenTimeRules.DailyAverage(total, days);
-        var parts = new List<string> { Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(average))) };
-        var over = false;
-        if (ScreenTimeRules.Goal(average, dayLimit) is { } limit)
-        {
-            parts.Add(ScreenTimeStr.Screentime_GoalPerDay.Format(("value", ScreenTimeRules.FormatLimit(limit.Limit))));
-            over = limit.Over;
-        }
-
-        return new(total, string.Join(" · ", parts), over);
-    }
+    public static ScreenTimeReadingText Headline(bool window, long total, int days)
+        => window
+            ? new(total, Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(ScreenTimeRules.DailyAverage(total, days)))), false)
+            : new(total, string.Empty, false);
 }

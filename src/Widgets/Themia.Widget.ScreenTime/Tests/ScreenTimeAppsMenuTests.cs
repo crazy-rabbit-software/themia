@@ -12,14 +12,12 @@ using Xunit;
 namespace Themia.Widget.ScreenTime.Tests;
 
 /// <summary>
-/// [S-3356] The app list's options on its page, with the shared limits and hidden apps
+/// [S-3356] The app list's options on its page, with the shared hidden apps
 /// ([S-3323]) over a stand-in tracker: the sample month, its preferences kept here.
 /// </summary>
 public sealed class ScreenTimeAppsMenuTests
 {
     private int _saves;
-
-    private WidgetTextAsk? _asked;
 
     /// <summary>The sample history with preferences of its own, counting what is handed to it.</summary>
     internal sealed class Tracker(ScreenTimePreferences preferences) : IScreenTimeSource
@@ -58,6 +56,9 @@ public sealed class ScreenTimeAppsMenuTests
 
     private static SettingsLine Line(IEnumerable<SettingsLine> lines, string text) => Assert.Single(lines, l => l.Text == text);
 
+    private static IEnumerable<SettingsLine> All(IEnumerable<SettingsLine> lines)
+        => lines.SelectMany(l => l.Children is { } under ? [l, .. All(under)] : (IEnumerable<SettingsLine>)[l]);
+
     [Fact]
     public void S3356_the_first_level_is_appearance_the_list_its_figures_then_the_shared_lines()
     {
@@ -72,7 +73,6 @@ public sealed class ScreenTimeAppsMenuTests
                 ScreenTimeStr.Screentime_Metric_Average.Text(),
                 ScreenTimeStr.Screentime_Metric_Percent.Text(),
                 "|",
-                Str.WidgetsC_ScreenTime_Settings_Limits.Text(),
                 Str.Screentime_Cfg_Hidden.Text(),
                 "|",
                 Str.WidgetsC_ScreenTime_Settings_Privacy.Text(),
@@ -86,7 +86,7 @@ public sealed class ScreenTimeAppsMenuTests
         var lines = Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, null);
 
         Assert.DoesNotContain(lines.Lines, l => l.Text == ScreenTimeStr.Screentime_Metric_Average.Text());
-        Assert.DoesNotContain(lines.Lines, l => l.Text == Str.WidgetsC_ScreenTime_Settings_Limits.Text());
+        Assert.DoesNotContain(lines.Lines, l => l.Text == Str.Screentime_Cfg_Hidden.Text());
         Assert.True(Line(lines.Lines, Str.WidgetsC_ScreenTime_NotRecording.Text()).Note);
     }
 
@@ -131,72 +131,51 @@ public sealed class ScreenTimeAppsMenuTests
         Assert.Equal(2, _saves);
     }
 
-    [Fact]
-    public void S3356_the_list_limits_each_app_never_the_day()
-    {
-        var tracker = new Tracker(ScreenTimePreferences.From(null, 0, [new("edge", 5400)]));
-        var limits = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
+    /// <summary>The hidden apps' one card: its ticked lines.</summary>
+    private SettingsTicks Hidden(Tracker tracker)
+        => Assert.IsType<SettingsTicks>(Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.Screentime_Cfg_Hidden.Text()));
 
-        Assert.DoesNotContain(limits, l => l.Text == Str.WidgetsC_ScreenTime_DailyLimit.Text());
-        var edge = Line(limits, "Microsoft Edge");
-        Assert.Equal(ScreenTimeRules.FormatLimit(5400), edge.Value);
-        Assert.NotNull(Line(limits, Str.WidgetsC_ScreenTime_Settings_LimitApp.Text()).Search);
+    [Fact]
+    public void S455_the_hidden_apps_are_one_searchable_list_ticked_while_an_app_is_shown()
+    {
+        var hidden = Hidden(new Tracker(ScreenTimePreferences.From(["spotify", "zz-gone"])));
+
+        Assert.Equal(SettingsRowKind.Lookup, SettingsRows.KindOf(hidden));
+        Assert.Contains(hidden.Lines, l => l.Text == "Visual Studio Code" && l.On);
+        Assert.Contains(hidden.Lines, l => l.Text == "Spotify" && !l.On);
+
+        // A hidden app the history no longer knows stays to be shown again.
+        Assert.Contains(hidden.Lines, l => l.Text == AppNames.Prettify("zz-gone") && !l.On);
+        Assert.Equal(["Spotify"], hidden.Matching("spot").Select(l => l.Text));
+        Assert.Equal("2", hidden.Value);
     }
 
     [Fact]
-    public void S3356_an_app_limit_is_changed_and_removed_through_the_tracker()
+    public void S455_a_tick_hides_an_app_or_shows_it_again_through_the_tracker()
     {
-        var tracker = new Tracker(ScreenTimePreferences.From(null, 0, [new("edge", 3600)]));
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day };
-        var edge = Line(Line(Build(config, tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!, "Microsoft Edge").Children!;
+        var tracker = new Tracker(ScreenTimePreferences.From(["spotify"]));
+        var hidden = Hidden(tracker);
 
-        _asked = Typed.Ask(Line(edge, Str.WidgetsC_ScreenTime_DailyLimit.Text()));
-        var ask = Assert.IsType<WidgetTextAsk>(_asked);
-        // [S-2370] A number box: words that read as no number are refused, a number is held to its range.
-        Assert.NotNull(ask.Refuse("long"));
-        ask.Done("90");
-        Assert.Equal(5400, tracker.Preferences.AppLimits["edge"]);
+        var spotify = Assert.Single(hidden.Lines, l => l.Text == "Spotify");
+        spotify.Set(!spotify.On);
+        Assert.Empty(tracker.Preferences.Hidden);
 
-        Line(edge, Str.Common_Remove.Text()).Action!();
-        Assert.Empty(tracker.Preferences.AppLimits);
+        var code = Assert.Single(Hidden(tracker).Lines, l => l.Text == "Visual Studio Code");
+        code.Set(!code.On);
+        Assert.Equal(["code"], tracker.Preferences.Hidden);
         Assert.Equal(2, tracker.Sets);
+        Assert.Equal(2, _saves);
     }
 
     [Fact]
-    public async Task S3356_limit_an_app_offers_the_known_apps_without_a_limit_and_adds_an_hour()
+    public void S457_no_limit_is_offered_anywhere()
     {
-        var tracker = new Tracker(ScreenTimePreferences.From(null, 0, [new("edge", 3600)]));
-        var limits = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
-        var search = Line(limits, Str.WidgetsC_ScreenTime_Settings_LimitApp.Text()).Search!;
-
-        var all = await search.Find(string.Empty, CancellationToken.None);
-        Assert.DoesNotContain(all.Lines, l => l.Text == "Microsoft Edge");
-        Assert.Contains(all.Lines, l => l.Text == "Visual Studio Code");
-
-        var found = Assert.Single((await search.Find("spot", CancellationToken.None)).Lines);
-        found.Action!();
-        Assert.Equal(ScreenTimeMenuLines.NewAppLimitSeconds, tracker.Preferences.AppLimits["spotify"]);
-        Assert.Equal(1, tracker.Sets);
-    }
-
-    [Fact]
-    public void S3356_a_hidden_app_is_shown_again_through_the_tracker()
-    {
-        var tracker = new Tracker(ScreenTimePreferences.From(["spotify", "zz-gone"], 0, null));
-        var hidden = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.Screentime_Cfg_Hidden.Text()).Children!;
-
-        Assert.Contains(hidden, l => l.Text == AppNames.Prettify("zz-gone"));
-        Line(Line(hidden, "Spotify").Children!, Str.WidgetsC_ScreenTime_Settings_ShowAgain.Text()).Action!();
-
-        Assert.Equal(["zz-gone"], tracker.Preferences.Hidden);
-    }
-
-    [Fact]
-    public void S3356_without_hidden_apps_the_submenu_says_how_to_hide_one()
-    {
-        var hidden = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, new Tracker(new ScreenTimePreferences())).Lines, Str.Screentime_Cfg_Hidden.Text()).Children!;
-
-        Assert.True(hidden[0].Note);
-        Assert.Equal(Str.WidgetsC_ScreenTime_Settings_NoHidden.Text(), hidden[0].Text);
+        // [S-457] retired (owner, 2026-12-11: "remove app limit functionality").
+        foreach (var style in Enum.GetValues<ScreenTimeStyle>())
+        {
+            var lines = new WidgetMenuLines(() => { });
+            new ScreenTimeModule().MenuLines(lines, new ScreenTimeConfig { Style = style });
+            Assert.DoesNotContain(All(lines.Lines), l => l.Text.Contains("limit", StringComparison.OrdinalIgnoreCase));
+        }
     }
 }

@@ -19,6 +19,6 @@ internal static class ScreenTimeDonutMenu
         ArgumentNullException.ThrowIfNull(config);
 
         menu.Lines.Add(ScreenTimeMenuLines.Period(menu, config.Period, value => config.Period = value));
-        ScreenTimeMenuLines.AddShared(menu, config, source);
+        ScreenTimeMenuLines.AddShared(menu, source);
     }
 }

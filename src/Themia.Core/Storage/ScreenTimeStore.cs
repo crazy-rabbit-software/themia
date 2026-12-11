@@ -35,11 +35,12 @@ internal sealed class ScreenTimeFile
     /// <summary>[S-3322] App keys every widget leaves out. Omitted when empty.</summary>
     public List<string>? Hidden { get; set; }
 
-    /// <summary>[S-3322] The daily limit on the whole, seconds. Omitted when there is none.</summary>
-    public long? GoalSeconds { get; set; }
-
-    /// <summary>[S-3322] Daily limits per app key, seconds. Omitted when empty.</summary>
-    public SortedDictionary<string, long>? AppLimits { get; set; }
+    /// <summary>
+    /// [S-3322] Keys this build does not know (the retired limits, <c>goalSeconds</c> and <c>appLimits</c>, [S-457], or a
+    /// hand edit): read only to be named in the log and dropped, never written back.
+    /// </summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Unknown { get; set; }
 }
 
 [JsonSourceGenerationOptions(
@@ -172,10 +173,16 @@ public static class ScreenTimeStore
             }
         }
 
-        // [S-3322] Repaired on the way in: blank keys and limits of zero or less are dropped.
-        tracker.LoadPreferences(ScreenTimePreferences.From(file.Hidden, file.GoalSeconds ?? 0, file.AppLimits));
+        // [S-3322] Repaired on the way in: blank keys are dropped; a key this build does not know is dropped loudly.
+        if (file.Unknown is { Count: > 0 } unknown)
+        {
+            Log.Warn(Scope, $"dropped unknown keys of the history: {string.Join(", ", unknown.Keys.Order(StringComparer.Ordinal))}");
+        }
 
-        tracker.Dirty = false;
+        tracker.LoadPreferences(ScreenTimePreferences.From(file.Hidden));
+
+        // A file that held a dropped key is saved again without it.
+        tracker.Dirty = file.Unknown is { Count: > 0 };
         return tracker;
     }
 
@@ -202,16 +209,6 @@ public static class ScreenTimeStore
         if (preferences.Hidden.Count > 0)
         {
             file.Hidden = [.. preferences.Hidden.Order(StringComparer.Ordinal)];
-        }
-
-        if (preferences.GoalSeconds > 0)
-        {
-            file.GoalSeconds = preferences.GoalSeconds;
-        }
-
-        if (preferences.AppLimits.Count > 0)
-        {
-            file.AppLimits = new SortedDictionary<string, long>(preferences.AppLimits, StringComparer.Ordinal);
         }
 
         foreach (var (date, per) in tracker.Days)

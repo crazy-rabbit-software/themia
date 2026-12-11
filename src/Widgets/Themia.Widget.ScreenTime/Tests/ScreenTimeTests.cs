@@ -34,19 +34,13 @@ public sealed class ScreenTimeTests
     }
 
     [Fact]
-    public void S11501_a_window_says_its_average_and_limit_a_day_its_limit()
+    public void S11501_a_window_says_its_average_a_day_nothing_more()
     {
         var hour = 3600L;
-        var week = ScreenTimeReading.Headline(window: true, total: 28 * hour, days: 7, dayLimit: 6 * hour);
+        var week = ScreenTimeReading.Headline(window: true, total: 28 * hour, days: 7);
         Assert.Equal(28 * hour, week.Seconds);
-        Assert.Equal($"{Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(4 * hour)))} · {ScreenTimeStr.Screentime_GoalPerDay.Format(("value", ScreenTimeRules.FormatLimit(6 * hour)))}", week.Line);
-        Assert.False(week.Over);
-        Assert.True(ScreenTimeReading.Headline(true, 49 * hour, 7, 6 * hour).Over);
-
-        var day = ScreenTimeReading.Headline(window: false, total: 7 * hour, days: 1, dayLimit: 6 * hour);
-        Assert.Equal(ScreenTimeStr.Screentime_OfGoal.Format(("value", ScreenTimeRules.FormatLimit(6 * hour))), day.Line);
-        Assert.True(day.Over);
-        Assert.Equal(string.Empty, ScreenTimeReading.Headline(false, hour, 1, null).Line);
+        Assert.Equal(Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(4 * hour))), week.Line);
+        Assert.Equal(string.Empty, ScreenTimeReading.Headline(false, 7 * hour, 1).Line);
     }
 
     [Fact]

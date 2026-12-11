@@ -25,8 +25,8 @@ public static class ScreenTimeAppsSpec
         Readings = true,
     };
 
-    /// <summary>[S-3350] A segment as a kit item: its key the id, its time the value, over its limit Critical, its figures and the tip.</summary>
-    public static KitItem Item(ScreenTimeSegment segment, string? figures, ScreenTimeGoal? goal, Locale locale)
+    /// <summary>[S-3350] A segment as a kit item: its key the id, its time the value, its figures and the tip.</summary>
+    public static KitItem Item(ScreenTimeSegment segment, string? figures)
     {
         ArgumentNullException.ThrowIfNull(segment);
 
@@ -37,17 +37,12 @@ public static class ScreenTimeAppsSpec
             tip += $" · {figures}";
         }
 
-        if (goal is { } g)
-        {
-            tip += $" · {(g.Over ? ScreenTimeStr.WidgetsC_ScreenTime_LimitOverTip : ScreenTimeStr.WidgetsC_ScreenTime_LimitTip).Format(locale, ("limit", ScreenTimeRules.FormatLimit(g.Limit)))}";
-        }
-
         return new KitItem(
             segment.Key,
             segment.Name,
             Subtitle: figures,
             Lead: new KitLead(KitLeadKind.Icon, segment.Path ?? segment.Key),
-            Tone: goal is { Over: true } ? KitTone.Critical : KitTone.Neutral,
+            Tone: KitTone.Neutral,
             Tooltip: tip,
             Value: time);
     }

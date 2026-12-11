@@ -19,18 +19,9 @@ public enum ScreenTimePeriod
     Month = 2,
 }
 
-/// <summary>
-/// [S-6074] The screen-time rows only some of the three widgets draw with. The limits and the
-/// hidden apps are one set for the machine ([S-3322]); a menu offers the part its widget shows.
-/// </summary>
+/// <summary>[S-6074] The screen-time rows only some faces draw with.</summary>
 public enum ScreenTimeSetting
 {
-    /// <summary>The daily limit: the chart's and the donut's summary.</summary>
-    DailyLimit,
-
-    /// <summary>The per-app limits: the list's times turn red past them.</summary>
-    AppLimits,
-
     /// <summary>Each app's average per day: the list, over a week or a month.</summary>
     Average,
 }

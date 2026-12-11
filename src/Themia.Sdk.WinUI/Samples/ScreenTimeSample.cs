@@ -41,14 +41,10 @@ public sealed class SampleScreenTime : IScreenTimeSource
         // [S-15774] "empty": a recording with nothing in the window, for the chart's empty face.
         _apps = state == "packaged" ? RunningPackagedApps() : state == "empty" ? [] : SampleApps;
 
-        // [S-2056] The sample is under its limits (six hours a day, an hour of Edge); "over" is
-        // the same morning against tight ones (ninety minutes, a quarter of an hour of Edge).
-        _preferences = state == "over"
-            ? ScreenTimePreferences.From(null, 90 * 60, [new("edge", 15 * 60)])
-            : ScreenTimePreferences.From(null, 6 * 3600, [new("edge", 3600)]);
+        _preferences = new ScreenTimePreferences();
     }
 
-    public static IReadOnlyList<string> States { get; } = ["sample", "hovered", "selected", "over", "packaged"];
+    public static IReadOnlyList<string> States { get; } = ["sample", "hovered", "selected", "packaged"];
 
     /// <summary>[S-2050] The sample day.</summary>
     public LocalDay Today => LocalDay.From(SampleDay.Now);

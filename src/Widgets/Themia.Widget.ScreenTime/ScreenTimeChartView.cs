@@ -784,7 +784,7 @@ internal sealed class NoRecording : IScreenTimeSource
 
     public LocalDay Today => LocalDay.From(DateTimeOffset.Now);
 
-    public ScreenTimePreferences Preferences { get; } = ScreenTimePreferences.From(null, 0, null);
+    public ScreenTimePreferences Preferences { get; } = new ScreenTimePreferences();
 
     public event Action? Changed
     {

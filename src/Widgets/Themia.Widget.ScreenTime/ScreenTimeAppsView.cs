@@ -181,8 +181,6 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         foreach (var segment in _segments.Take(plan.Rows))
         {
             var perDay = ScreenTimeRules.DailyAverage(segment.Seconds, data.Days);
-            var judged = data.Window ? perDay : segment.Seconds;
-            var goal = segment.IsOther ? null : ScreenTimeRules.Goal(judged, data.AppLimit(segment.Key));
 
             // [S-3350] The second line: the share, then a window's average, as far as they are on.
             List<string> figures = [];
@@ -196,7 +194,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
                 figures.Add(Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(perDay))));
             }
 
-            items.Add(ScreenTimeAppsSpec.Item(segment, figures.Count == 0 ? null : string.Join(" · ", figures), goal, locale));
+            items.Add(ScreenTimeAppsSpec.Item(segment, figures.Count == 0 ? null : string.Join(" · ", figures)));
         }
 
         return new KitRead(items, [new KitOutcome(null, FetchStatus.Ok)]);
