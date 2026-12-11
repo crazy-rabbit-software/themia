@@ -301,6 +301,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   include the new designs as well and just that there is a nice composition in general."
 - **WR-80 Sample pictures are not AI generated.** 2026-12-12: "the images that are displayed in the album cover art for
   example should not be ai generated ones. use similar styled ones as we use for the screenshot backgrounds."
+- **WR-81 Every widget's parts are options, set the same way everywhere.** 2026-12-12: "the now playing widget has
+  individual customization options to show the individual buttons for example. this should implemented for all the other
+  widgets where it makes sense as well." "make sure that you implement it in the same way that it is already implemented.
+  with that i mean i would like the settings to actually always have the same structure, for all the configuration
+  options. think of a system that we can use here, possibly one that is compile save"
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
