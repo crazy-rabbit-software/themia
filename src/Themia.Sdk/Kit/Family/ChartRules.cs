@@ -4,6 +4,14 @@ namespace Themia.Sdk.Kit;
 public readonly record struct ChartPoint(double X, double Y);
 
 /// <summary>
+/// [S-18696] One segment of a bar cut in segments: its share of the bar's length, how much of it is filled (0..1), its fill's role.
+/// </summary>
+public readonly record struct BarSegment(double Share, double Fill, ColourRole Role);
+
+/// <summary>[S-18696] A segment laid along its bar: where it starts, how long it is, how much of that is filled, its fill's role.</summary>
+public readonly record struct BarSegmentRect(double Left, double Width, double Filled, ColourRole Role);
+
+/// <summary>
 /// [S-6717] The Chart block: one series in the accent at 2 with a 16 % wash under it, a second series
 /// tertiary; Caution or Critical stand in for the accent only while the reading is over its threshold.
 /// A meter is a 4 track (round) with an accent fill (along its length or up a column), a ring of stroke 2
@@ -78,6 +86,45 @@ public static class ChartRules
         var b = Math.Clamp(double.IsFinite(to) ? to : 0, 0, 1);
         var (lo, hi) = a <= b ? (a, b) : (b, a);
         return (lo * width, (hi - lo) * width);
+    }
+
+    /// <summary>[S-18696] Between two segments of a bar: the family's least space.</summary>
+    public const double SegmentGap = FamilySpace.S1;
+
+    /// <summary>
+    /// [S-18696] [S-8115] The segments along a bar <paramref name="width"/> long: the gaps taken first, the rest shared by the
+    /// segments' shares, the first on the bar's start and the last on its end; a bar too short for its gaps lays them touching.
+    /// </summary>
+    public static IReadOnlyList<BarSegmentRect> Segments(double width, IReadOnlyList<BarSegment> segments, double gap = SegmentGap)
+    {
+        ArgumentNullException.ThrowIfNull(segments);
+        if (segments.Count == 0 || !(width > 0) || !double.IsFinite(width))
+        {
+            return [];
+        }
+
+        var gaps = gap * (segments.Count - 1);
+        if (gaps >= width)
+        {
+            gap = 0;
+            gaps = 0;
+        }
+
+        var room = width - gaps;
+        var total = segments.Sum(s => Math.Max(0, s.Share));
+        var rects = new BarSegmentRect[segments.Count];
+        var left = 0.0;
+        for (var i = 0; i < segments.Count; i++)
+        {
+            // The last ends on the bar's end exactly, whatever the shares add up to.
+            var share = total > 0 ? Math.Max(0, segments[i].Share) / total : 1.0 / segments.Count;
+            var w = i == segments.Count - 1 ? Math.Max(0, width - left) : room * share;
+            var fill = double.IsFinite(segments[i].Fill) ? Math.Clamp(segments[i].Fill, 0, 1) : 0;
+            rects[i] = new BarSegmentRect(left, w, w * fill, segments[i].Role);
+            left += w + gap;
+        }
+
+        return rects;
     }
 
     /// <summary>A ring's sweep in degrees for <paramref name="fraction"/> (clamped; not finite is none), from twelve, clockwise.</summary>

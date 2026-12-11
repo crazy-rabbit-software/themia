@@ -57,7 +57,7 @@ words), `CountdownLayout.cs` (its value width, item, gauge, sizing and progress)
   Thin row, Tile, Gauge; no migration (an unknown stored style is repaired at load), no alignment (the base
   places its parts). The item: the countdown glyph, the event's name ("Untitled" without one), the target's date
   line ("Dec 14, 4:00 PM", [C-03]), the time left as its value (gone by, critical, [S-140]), the share of the span
-  gone as its bar where it is known ([S-1448]; else none); no controls. On the gauge the arc is that share (unknown:
+  gone as its bar where it is known ([S-1448]; else none), across the item's foot ([S-18695], WR-65); no controls. On the gauge the arc is that share (unknown:
   the track alone), the time left in it, the name under. Without a target the card asks to be set up ([S-1862]).
   Tests `CountdownLayoutTests.S18703_`.
 - **[S-1448]** `CountdownConfig.Created` (set with the target on the properties menu): the bar and the gauge's

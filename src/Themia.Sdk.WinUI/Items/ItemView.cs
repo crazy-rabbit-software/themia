@@ -551,6 +551,9 @@ public sealed partial class ItemView : Grid
             _bar.Opacity = 1;
             _bar.Show(Math.Clamp(bar.To, 0, 1), Math.Clamp(bar.From, 0, 1));
             _bar.Role(bar.Role);
+
+            // [S-18696] A bar cut in segments (the Pomodoro's phases) draws them; one that is not draws its one fill.
+            _bar.Segments(bar.Segments);
         }
         else
         {

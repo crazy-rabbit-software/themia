@@ -26,18 +26,18 @@ public enum ControlsPlace
     None,
 
     /// <summary>
-    /// [S-18691] The row item's one button slot, left of the value block: a kind of one control; the row stays 60. A kind of one
+    /// [S-18691] The row item's one button slot, after the value block on the item's right inset (WR-64): a kind of one control; the row stays 60. A kind of one
     /// control in a state of two (the alarm ringing: Snooze, Dismiss) keeps both there, the second an icon square.
     /// </summary>
     Slot,
 
-    /// <summary>[S-18691] A line of their own under the row item (60 + 30): a kind of two or more controls.</summary>
+    /// <summary>[S-18691] A line of their own under the row item (60 + 30), ending on its right inset (WR-64): a kind of two or more controls.</summary>
     Line,
 
-    /// <summary>[S-18692] Inline before the thin row's value, icon squares, at most <see cref="ItemControls.ThinMost"/>.</summary>
+    /// <summary>[S-18692] Inline after the thin row's value, on its right inset (WR-64), icon squares, at most <see cref="ItemControls.ThinMost"/>.</summary>
     Inline,
 
-    /// <summary>[S-18693] A band at the tile's foot over its bar, icon squares, at most <see cref="ItemControls.TileMost"/>.</summary>
+    /// <summary>[S-18693] A band at the tile's foot over its bar, ending on its right inset (WR-64), icon squares, at most <see cref="ItemControls.TileMost"/>.</summary>
     Band,
 }
 

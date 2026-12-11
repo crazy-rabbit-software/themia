@@ -32,7 +32,7 @@ public sealed class FocusSessionTests
     public void S18706_each_style_is_its_bases_card_and_no_ring_setting_is_left()
     {
         Assert.Equal(FocusSessionStyle.Row, new FocusSessionConfig().Style);
-        Assert.Equal(60, FocusSessionLayout.Sizing(new FocusSessionConfig(), Locale.En).Natural.Height);
+        Assert.Equal(80, FocusSessionLayout.Sizing(new FocusSessionConfig(), Locale.En).Natural.Height);
         Assert.Equal(30, FocusSessionLayout.Sizing(new FocusSessionConfig { Style = FocusSessionStyle.Thin }, Locale.En).Natural.Height);
         Assert.Equal(new SizeDip(110, 130), FocusSessionLayout.Sizing(new FocusSessionConfig { Style = FocusSessionStyle.Tile }, Locale.En).Natural);
         Assert.Null(typeof(FocusSessionConfig).GetProperty("Ring"));

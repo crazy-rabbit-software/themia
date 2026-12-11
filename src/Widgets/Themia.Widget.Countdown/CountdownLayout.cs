@@ -90,7 +90,7 @@ public static class CountdownLayout
     }
 
     /// <summary>[S-18703] Its item's parts: the lead, the date line, the time left, the bar under it.</summary>
-    public static ItemShape ItemShape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Value);
+    public static ItemShape ItemShape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Under);
 
     /// <summary>[S-18703] Its gauge: the widest reading, the name line under it.</summary>
     public static GaugeSpec Gauge(CountdownConfig config, Locale locale) => new(Worst(config, locale), Title: true);

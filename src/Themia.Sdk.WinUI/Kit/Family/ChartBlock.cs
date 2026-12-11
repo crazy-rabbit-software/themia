@@ -18,10 +18,13 @@ namespace Themia.Sdk.WinUI.Kit;
 /// (a core's load, a day's range standing up): the same track standing up, filled upwards from one
 /// fraction of its height to another (from its foot when the first is 0). The fill is moved along the
 /// track, never set off by a margin, so a range starting past the track's start stays on the family's
-/// space scale ([S-6731]).
+/// space scale ([S-6731]). [S-18696] Or cut in segments (<see cref="Segments"/>): each a round track of its own with its own
+/// fill, a gap between two (<see cref="ChartRules.Segments"/>).
 /// </summary>
 public sealed partial class ChartBar : Grid
 {
+    private readonly Border _track;
+    private ChartBarSegments? _segments;
     private readonly Border _fill;
     private readonly TranslateTransform _offset = new();
     private readonly bool _vertical;
@@ -45,7 +48,8 @@ public sealed partial class ChartBar : Grid
         }
 
         var round = Family.Round(FamilyShape.Track, FamilyShape.Track);
-        Children.Add(new Border { Background = Family.Brush(ColourRole.Track), CornerRadius = round });
+        _track = new Border { Background = Family.Brush(ColourRole.Track), CornerRadius = round };
+        Children.Add(_track);
         _fill = new Border
         {
             CornerRadius = round,
@@ -69,6 +73,33 @@ public sealed partial class ChartBar : Grid
         _to = to;
         _from = from;
         Draw();
+    }
+
+    /// <summary>
+    /// [S-18696] Draw the bar cut in <paramref name="segments"/> (two or more, along its length), or as its one track and fill
+    /// again (null or fewer).
+    /// </summary>
+    public void Segments(IReadOnlyList<BarSegment>? segments)
+    {
+        var cut = !_vertical && segments is { Count: > 1 };
+        if (cut)
+        {
+            if (_segments is null)
+            {
+                _segments = new ChartBarSegments();
+                Children.Add(_segments);
+            }
+
+            _segments.Show(segments!);
+        }
+
+        if (_segments is not null)
+        {
+            _segments.Visibility = cut ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        _track.Visibility = cut ? Visibility.Collapsed : Visibility.Visible;
+        _fill.Visibility = cut ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>The fill's role, set again only when it changes.</summary>
@@ -97,6 +128,93 @@ public sealed partial class ChartBar : Grid
         _offset.X = left;
         _fill.Width = width;
         _fill.CornerRadius = Family.Round(width, FamilyShape.Track);
+    }
+}
+
+/// <summary>
+/// [S-18696] A bar's segments drawn: a round track per segment with its fill from its start in its role, laid by
+/// <see cref="ChartRules.Segments"/> along the length it is given, as thick as its box.
+/// </summary>
+internal sealed partial class ChartBarSegments : Panel
+{
+    private readonly List<(Border Track, Border Fill)> _parts = [];
+    private BarSegment[] _shown = [];
+
+    public ChartBarSegments()
+    {
+        IsHitTestVisible = false;
+    }
+
+    /// <summary>[S-6330] The segments as they are now; the same again draws nothing.</summary>
+    public void Show(IReadOnlyList<BarSegment> segments)
+    {
+        if (segments.SequenceEqual(_shown))
+        {
+            return;
+        }
+
+        _shown = [.. segments];
+        while (_parts.Count < _shown.Length)
+        {
+            var round = Family.Round(FamilyShape.Track, FamilyShape.Track);
+            var part = (new Border { Background = Family.Brush(ColourRole.Track), CornerRadius = round }, new Border { CornerRadius = round });
+            _parts.Add(part);
+            Children.Add(part.Item1);
+            Children.Add(part.Item2);
+        }
+
+        while (_parts.Count > _shown.Length)
+        {
+            var (track, fill) = _parts[^1];
+            _parts.RemoveAt(_parts.Count - 1);
+            Children.Remove(track);
+            Children.Remove(fill);
+        }
+
+        for (var i = 0; i < _shown.Length; i++)
+        {
+            var brush = Family.Brush(_shown[i].Role);
+            if (!ReferenceEquals(_parts[i].Fill.Background, brush))
+            {
+                _parts[i].Fill.Background = brush;
+            }
+        }
+
+        InvalidateArrange();
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        foreach (var child in Children)
+        {
+            child.Measure(new Size(0, FamilyShape.Track));
+        }
+
+        return new Size(0, 0);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var rects = ChartRules.Segments(finalSize.Width, _shown);
+        var thick = finalSize.Height;
+        for (var i = 0; i < _parts.Count; i++)
+        {
+            var (track, fill) = _parts[i];
+            if (i >= rects.Count || !(thick > 0))
+            {
+                track.Arrange(default);
+                fill.Arrange(default);
+                continue;
+            }
+
+            var r = rects[i];
+            track.Arrange(new Rect(r.Left, 0, r.Width, thick));
+            track.CornerRadius = Family.Round(Math.Min(r.Width, thick), thick);
+            fill.Arrange(new Rect(r.Left, 0, r.Filled, thick));
+            fill.CornerRadius = Family.Round(Math.Min(r.Filled, thick), thick);
+        }
+
+        return finalSize;
     }
 }
 

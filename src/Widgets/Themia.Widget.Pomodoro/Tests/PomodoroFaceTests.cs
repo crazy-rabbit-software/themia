@@ -25,6 +25,22 @@ public sealed class PomodoroFaceTests
     }
 
     [Fact]
+    public void S8115_the_items_bar_is_the_whole_cycle_a_segment_a_phase()
+    {
+        // WR-66: the bar at the item's foot still shows every phase: the two done filled, the third by its progress.
+        var config = new PomodoroConfig();
+        var bar = PomodoroFace.Item(Locale.En, config, 2, (9 * 60) + 24, 25 * 60, []).Bar!;
+        Assert.Equal(8, bar.Segments!.Count);
+        Assert.Equal([1, 1, 1 - (564.0 / 1500), 0], bar.Segments.Take(4).Select(s => Math.Round(s.Fill, 6)));
+        Assert.Equal([ColourRole.Accent, ColourRole.TextSecondary], bar.Segments.Take(2).Select(s => s.Role));
+        Assert.Equal(1, bar.Segments.Sum(s => s.Share), 9);
+
+        // A cycle of one phase is the one bar.
+        var one = new PomodoroConfig { Phases = [PomodoroPhaseSpec.Of(PomodoroPhaseKind.Focus)] };
+        Assert.Null(PomodoroFace.Item(Locale.En, one, 0, 60, 1500, []).Bar!.Segments);
+    }
+
+    [Fact]
     public void S8116_the_caption_is_sized_on_the_cycles_longest()
         => Assert.Equal("Short break · 2 of 8", PomodoroFace.WorstCaption(new PomodoroConfig(), Locale.En));
 
@@ -32,7 +48,7 @@ public sealed class PomodoroFaceTests
     public void S18704_each_style_is_its_bases_card()
     {
         Assert.Equal(PomodoroStyle.Row, new PomodoroConfig().Style);
-        Assert.Equal(90, Sizing(PomodoroStyle.Row).Natural.Height);
+        Assert.Equal(110, Sizing(PomodoroStyle.Row).Natural.Height);
         Assert.Equal(30, Sizing(PomodoroStyle.Thin).Natural.Height);
         Assert.Equal(new SizeDip(110, 130), Sizing(PomodoroStyle.Tile).Natural);
         Assert.Equal(Themia.Sdk.Bases.Gauge.GaugeLayout.Sizing(PomodoroFace.Gauge(new PomodoroConfig())), Sizing(PomodoroStyle.Gauge));

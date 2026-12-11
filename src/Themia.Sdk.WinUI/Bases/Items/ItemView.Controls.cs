@@ -8,9 +8,10 @@ namespace Themia.Sdk.WinUI.Items;
 
 /// <summary>
 /// [S-18690]..[S-18693] The item's controls part, where its base puts it (<see cref="ItemControls.Place"/>, from the most its kind
-/// states, <see cref="ItemShape.Controls"/>, so the place never changes with a state): the row item's slot after the texts, 12
-/// before the value block; its line under the face from the title's start; inline in the thin row the same way as the slot; the
-/// tile's band over its bar (<see cref="TilePanel"/>'s sixth part).
+/// states, <see cref="ItemShape.Controls"/>, so the place never changes with a state), at the item's right edge wherever it stands
+/// (WR-64, owner 2026-12-11: "the buttons generally should be all the way on the right side"): the row item's slot after the value
+/// block, 12 from it, ending on the item's right inset; its line under the face, ending on that inset; inline in the thin row the
+/// same way as the slot; the tile's band over its bar, ending on the tile's right inset (<see cref="TilePanel"/>'s sixth part).
 /// </summary>
 public sealed partial class ItemView
 {
@@ -54,43 +55,41 @@ public sealed partial class ItemView
                 return;
 
             case ControlsPlace.Line:
-                // [S-18691] The face keeps its 60; the line stands 8 under its texts, from the title's start to the item's end.
+                // [S-18691] The face keeps its 60; the line stands 8 under its texts and ends on the item's right inset (WR-64).
                 controls.VerticalAlignment = VerticalAlignment.Top;
+                controls.HorizontalAlignment = HorizontalAlignment.Right;
                 if (_atValue)
                 {
                     var face = ItemLayout.ListNatural(shape with { Controls = 0 });
                     RowDefinitions[0].Height = new GridLength(face);
                     RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
                     controls.Margin = new Thickness(0, FamilySpace.S2 - FamilySpace.Inset, 0, 0);
+                    Place(controls, 1, 0, 3);
                 }
                 else
                 {
+                    // [S-18695] A bar under the row lies under the controls line, the item's last part (WR-65): the face, the
+                    // line, the bar.
                     RowDefinitions[^1].Height = GridLength.Auto;
                     RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+                    SetRow(_bar, 2);
                     controls.Margin = new Thickness(0, FamilySpace.S2, 0, 0);
+                    Place(controls, 1, 0, 3);
                 }
 
-                Place(controls, RowDefinitions.Count - 1, 1, 2);
                 return;
 
             default:
-                // [S-18691] [S-18692] The slot and the thin row's inline controls: after the texts, 12 before the value block.
-                if (_texts is not { } texts)
+                // [S-18691] [S-18692] The slot and the thin row's inline controls: after the value block, 12 from it, on the
+                // item's right inset (WR-64); a bar under the row runs under them too.
+                ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                controls.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
+                if (Children.Contains(_bar))
                 {
-                    return;
+                    SetColumnSpan(_bar, ColumnDefinitions.Count);
                 }
 
-                Children.Remove(texts);
-                SetColumn(texts, 0);
-                SetRow(texts, 0);
-                controls.Margin = new Thickness(FamilySpace.S3, 0, 0, 0);
-                var wrap = new Grid { VerticalAlignment = VerticalAlignment.Stretch };
-                wrap.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                wrap.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                SetColumn(controls, 1);
-                wrap.Children.Add(texts);
-                wrap.Children.Add(controls);
-                Place(wrap, 0, 1);
+                Place(controls, 0, ColumnDefinitions.Count - 1);
                 return;
         }
     }
