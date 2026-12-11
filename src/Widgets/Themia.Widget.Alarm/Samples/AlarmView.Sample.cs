@@ -16,14 +16,11 @@ internal sealed partial class AlarmView : IWidgetSample
     /// <summary>The sample's weekday alarm (switched <paramref name="on"/> or off) at the sample moment, doing what <paramref name="status"/> says.</summary>
     internal void HoldSample(bool on, Func<DateTime, AlarmStatus> status)
     {
-        _config = new AlarmConfig { Time = "06:45", Days = ["mon", "tue", "wed", "thu", "fri"], On = on, Label = "Wake up" };
+        _config = new AlarmConfig { Style = _config.Style, Time = "06:45", Days = ["mon", "tue", "wed", "thu", "fri"], On = on, Label = "Wake up" };
 
         var now = SampleDay.Now.UtcDateTime;
         _clock = () => now;
         _previewStatus = status(now);
         Lay();
-
-        // A picture is drawn at once: the switch shows where it is, not on its way there.
-        Microsoft.UI.Xaml.VisualStateManager.GoToState(_switch, on ? "On" : "Off", useTransitions: false);
     }
 }
