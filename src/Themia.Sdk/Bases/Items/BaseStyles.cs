@@ -31,7 +31,7 @@ public static class BaseStyles
     /// (<see cref="ItemShape.Controls"/>, <see cref="GaugeSpec.Controls"/>). <paramref name="end"/> is the value block's width;
     /// controls beside the texts (the slot, the thin row's) add theirs (<see cref="Beside"/>).
     /// </summary>
-    public static WidgetSizing Sizing(ItemBase? itemBase, ItemShape shape, double widestLine, double end, GaugeSpec gauge, IReadOnlyList<string>? words = null, bool aSwitch = false)
+    public static WidgetSizing Sizing(ItemBase? itemBase, ItemShape shape, double widestLine, double end, GaugeSpec gauge, bool aSwitch = false)
     {
         if (itemBase is not { } on)
         {
@@ -39,30 +39,22 @@ public static class BaseStyles
         }
 
         var place = ItemControls.Place(on, shape.Controls);
-        return ItemBases.Face(on, shape, widestLine, end + Beside(place, shape.Controls, words ?? [], aSwitch));
+        return ItemBases.Face(on, shape, widestLine, end + Beside(place, shape.Controls, aSwitch));
     }
 
     /// <summary>
-    /// [S-18691] [S-18692] The room controls on the value's row take (12 before them): the slot's text button (its widest
-    /// <paramref name="words"/>, at the row's button size) or switch, and an icon square for every further control the kind
-    /// states (a switch's state of two, the alarm ringing, its one), at most three; the thin row's squares. The tile's one takes none across.
+    /// [S-18691] [S-18692] The room controls on the value's row take (12 before them): an icon square for every control the
+    /// kind states, at most three, at the slot's size on the row and the small one on the thin row (WR-71: icon buttons, no
+    /// words), and at least a switch where the kind has one (<paramref name="aSwitch"/>). The tile's one takes none across.
     /// </summary>
-    public static double Beside(ControlsPlace place, int stated, IReadOnlyList<string> words, bool aSwitch = false)
+    public static double Beside(ControlsPlace place, int stated, bool aSwitch = false)
     {
-        ArgumentNullException.ThrowIfNull(words);
+        var shown = Math.Min(stated, ItemControls.MostShown);
         return place switch
         {
-            ControlsPlace.Slot => FamilySpace.S3 + Math.Max(aSwitch ? ControlsRules.SwitchWidth : 0, Words(words, ItemLayout.ActionButton(ItemStyle.List)))
-                + (Math.Max(Math.Min(stated, ItemControls.MostShown) - 1, aSwitch && words.Count > 0 ? 1 : 0) * (ItemControls.Gap + ItemControls.SlotSquare)),
-            ControlsPlace.Inline => FamilySpace.S3 + ItemControls.Width(Math.Min(stated, ItemControls.MostShown)),
+            ControlsPlace.Slot => FamilySpace.S3 + Math.Max(aSwitch ? ControlsRules.SwitchWidth : 0, ItemControls.SlotWidth(shown)),
+            ControlsPlace.Inline => FamilySpace.S3 + Math.Max(aSwitch ? ControlsRules.SwitchWidth : 0, ItemControls.Width(shown)),
             _ => 0,
         };
-    }
-
-    /// <summary>The widest of <paramref name="words"/> as a text button of <paramref name="button"/>'s size, estimated.</summary>
-    public static double Words(IReadOnlyList<string> words, ItemButton button)
-    {
-        ArgumentNullException.ThrowIfNull(words);
-        return words.Count == 0 ? 0 : Math.Ceiling((words.Select(HeroFit.Ems).Max() * button.Type.FontSize) + (2 * button.Padding));
     }
 }

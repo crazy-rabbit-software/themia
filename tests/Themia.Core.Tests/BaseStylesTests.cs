@@ -37,16 +37,16 @@ public sealed class BaseStylesTests
     [Fact]
     public void S18700_controls_on_the_values_row_take_their_room_the_tiles_none()
     {
-        Assert.Equal(FamilySpace.S3 + ItemControls.Width(3), BaseStyles.Beside(ControlsPlace.Inline, 5, []));
-        Assert.Equal(FamilySpace.S3 + ControlsRules.SwitchWidth, BaseStyles.Beside(ControlsPlace.Slot, 1, [], aSwitch: true));
+        Assert.Equal(FamilySpace.S3 + ItemControls.Width(3), BaseStyles.Beside(ControlsPlace.Inline, 5));
+        Assert.Equal(FamilySpace.S3 + ControlsRules.SwitchWidth, BaseStyles.Beside(ControlsPlace.Slot, 1, aSwitch: true));
 
-        // WR-67, WR-69: the row's slot holds the primary's words and a square for each further control, three at most.
-        var start = BaseStyles.Words(["Start"], ItemLayout.ActionButton(ItemStyle.List));
-        Assert.Equal(FamilySpace.S3 + start + (2 * (ItemControls.Gap + ItemControls.SlotSquare)), BaseStyles.Beside(ControlsPlace.Slot, 3, ["Start"]));
-
-        // WR-70: the slot's squares are as tall as its text button.
+        // WR-67, WR-69, WR-71: the row's slot holds an icon square for each control, three at most, at the row's button size
+        // (WR-70: one size); a switch's state of two squares (the alarm ringing) has their room.
+        Assert.Equal(FamilySpace.S3 + (3 * ItemControls.SlotSquare) + (2 * ItemControls.Gap), BaseStyles.Beside(ControlsPlace.Slot, 3));
+        Assert.Equal(BaseStyles.Beside(ControlsPlace.Slot, 3), BaseStyles.Beside(ControlsPlace.Slot, 5));
+        Assert.Equal(FamilySpace.S3 + ItemControls.SlotSquare, BaseStyles.Beside(ControlsPlace.Slot, 1));
+        Assert.Equal(FamilySpace.S3 + ItemControls.SlotWidth(2), BaseStyles.Beside(ControlsPlace.Slot, 2, aSwitch: true));
         Assert.Equal(ItemControls.SlotSquare, ItemLayout.ActionButton(ItemStyle.List).Height);
-        Assert.Equal(BaseStyles.Beside(ControlsPlace.Slot, 3, ["Start"]), BaseStyles.Beside(ControlsPlace.Slot, 5, ["Start"]));
-        Assert.Equal(0, BaseStyles.Beside(ControlsPlace.Corner, 3, ["Start"]));
+        Assert.Equal(0, BaseStyles.Beside(ControlsPlace.Corner, 3));
     }
 }

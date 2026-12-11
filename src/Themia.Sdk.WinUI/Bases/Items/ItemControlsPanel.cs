@@ -10,10 +10,10 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.Sdk.WinUI.Items;
 
 /// <summary>
-/// [S-18690] [S-18691] The controls part drawn (WR-59, WR-63): a line of the controls a face shows, 4 apart. In the row item's
-/// slot the primary is a text button in the accent at the row's button size (WR-67: every row as the focus session's); every
-/// other control there is an icon square of that button's height (WR-70: one size); every control inline in the thin row, at the
-/// tile's top right and under the gauge's name is a 22 icon square, the primary's in the accent. A switch is the family's switch wherever it stands. Built once for a shape (how
+/// [S-18690] [S-18691] The controls part drawn (WR-59, WR-63): a line of the controls a face shows, 4 apart, every one an
+/// icon square, the primary's in the accent (WR-71, owner 2026-12-11: "generally if possible for these widgets it should just
+/// be icon buttons"): at the row's button size in the row item's slot (WR-67, WR-70: one size), 22 inline in the thin row, at
+/// the tile's top right and under the gauge's name. A switch is the family's switch wherever it stands. Built once for a shape (how
 /// many, which are switches) and updated in place on every reading, so a tick never makes a button again; a press runs the
 /// control the face shows now. Greyed while it does nothing (WR-12); its name its tooltip and accessible name.
 /// </summary>
@@ -62,9 +62,6 @@ public sealed partial class ItemControlsPanel : StackPanel
         Visibility = shown.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Whether the control at <paramref name="index"/> is drawn as words: the primary in the row's slot.</summary>
-    private static bool Worded(int index, ControlsPlace place) => index == 0 && place == ControlsPlace.Slot;
-
     private FrameworkElement Make(int index, ItemControl control, ControlsPlace place)
     {
         if (control.IsSwitch)
@@ -95,25 +92,9 @@ public sealed partial class ItemControlsPanel : StackPanel
             return toggle;
         }
 
-        if (Worded(index, place))
-        {
-            // At the row's button size, as an item's action button.
-            var button = ControlsBlock.TextButton(control.Name, main: true, () => Run(index));
-            var size = ItemLayout.ActionButton(ItemStyle.List);
-            button.Height = size.Height;
-            button.Padding = new Thickness(size.Padding, 0, size.Padding, 0);
-            button.FontSize = size.Type.FontSize;
-            if (button.Content is TextBlock words)
-            {
-                Family.Step(words, size.Type);
-            }
-
-            return button;
-        }
-
         var square = ControlsBlock.IconButton(control.Glyph, control.Name, () => Run(index), main: index == 0);
 
-        // [S-18691] WR-70: in the row's slot a square is as tall as the text button beside it.
+        // [S-18691] WR-70: the row's slot draws its squares at the row's button size.
         var side = place == ControlsPlace.Slot ? ItemControls.SlotSquare : ItemControls.Square;
         square.Width = side;
         square.Height = side;
@@ -141,11 +122,6 @@ public sealed partial class ItemControlsPanel : StackPanel
                     }
                 }
 
-                break;
-
-            case Button { Content: TextBlock } button:
-                button.IsEnabled = control.Enabled;
-                ControlsBlock.Relabel(button, control.Name);
                 break;
 
             case Button button:

@@ -32,10 +32,7 @@ public static class FocusSessionLayout
     /// <summary>[S-18706] Its gauge: the widest time, the status line under it, its one control.</summary>
     public static GaugeSpec Gauge(FocusSessionConfig config) => new(Worst(config), Title: true, Controls: 1);
 
-    /// <summary>[S-18706] The words its control may say: Start, End session.</summary>
-    public static IReadOnlyList<string> Words(Locale locale) => [FocusSessionStr.Panels_Focus_Start.Text(locale), FocusSessionStr.Panels_Focus_End.Text(locale)];
-
-    /// <summary>[S-18706] Its card: its base's (<see cref="BaseStyles.Sizing"/>), the control's widest words beside the texts.</summary>
+    /// <summary>[S-18706] Its card: its base's (<see cref="BaseStyles.Sizing"/>), its one control's square beside the texts.</summary>
     public static WidgetSizing Sizing(FocusSessionConfig config, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
@@ -44,7 +41,7 @@ public static class FocusSessionLayout
             FocusSessionStr.Panels_Focus_Label.Text(locale), FocusSessionStr.Panels_Focus_QuietOn.Text(locale), FocusSessionStr.Panels_Focus_QuietUnavailable.Text(locale),
             FocusSessionStr.Panels_Focus_Windows.Text(locale), FocusSessionStr.Panels_Focus_WillQuiet.Text(locale), FocusSessionRules.Length(FocusSessionRules.MaxMinutes),
         ];
-        return BaseStyles.Sizing(config.OnBase, Shape, ItemLayout.WidestLine(lines), ItemLayout.ValueWidth(Worst(config)), Gauge(config), Words(locale));
+        return BaseStyles.Sizing(config.OnBase, Shape, ItemLayout.WidestLine(lines), ItemLayout.ValueWidth(Worst(config)), Gauge(config));
     }
 
     /// <summary>[S-4423] [S-4424] What do not disturb is doing, or Windows' own session, or what Start will do.</summary>

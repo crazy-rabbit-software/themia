@@ -34,10 +34,6 @@ public static class PomodoroFace
         return Enumerable.Range(0, phases.Count).Select(i => PomodoroCycle.Caption(locale, phases, i)).MaxBy(c => c.Length) ?? string.Empty;
     }
 
-    /// <summary>[S-16608] The primary's labels: Start and Pause.</summary>
-    public static IReadOnlyList<string> MainLabels(Locale locale)
-        => [PomodoroStr.WidgetsC_Pomodoro_Start.Text(locale), PomodoroStr.WidgetsC_Pomodoro_Pause.Text(locale)];
-
     /// <summary>[S-18704] Its five controls.</summary>
     public const int Controls = 5;
 
@@ -53,7 +49,7 @@ public static class PomodoroFace
         ArgumentNullException.ThrowIfNull(config);
         var phases = PomodoroCycle.Phases(config);
         var lines = Enumerable.Range(0, phases.Count).Select(i => PomodoroCycle.NextLine(locale, config, i)).Append(WorstCaption(config, locale));
-        return BaseStyles.Sizing(config.OnBase, Shape, ItemLayout.WidestLine(lines), ItemLayout.ValueWidth(Worst(config)), Gauge(config), MainLabels(locale));
+        return BaseStyles.Sizing(config.OnBase, Shape, ItemLayout.WidestLine(lines), ItemLayout.ValueWidth(Worst(config)), Gauge(config));
     }
 
     /// <summary>

@@ -59,8 +59,7 @@ public static class StopwatchFace
     {
         ArgumentNullException.ThrowIfNull(config);
         string[] lines = [$"{StopwatchStr.Stopwatch_LapNumber.Format(locale, ("n", "999"))} · {Widest(hours: true, tenths: false)}", StopwatchStr.Stopwatch_Paused.Text(locale)];
-        string[] words = [StopwatchStr.Stopwatch_Start.Text(locale), StopwatchStr.Stopwatch_Pause.Text(locale), StopwatchStr.Stopwatch_Resume.Text(locale)];
-        var face = BaseStyles.Sizing(config.OnBase, Shape, ItemLayout.WidestLine(lines), ItemLayout.ValueWidth(Worst()), Gauge, words);
+        var face = BaseStyles.Sizing(config.OnBase, Shape, ItemLayout.WidestLine(lines), ItemLayout.ValueWidth(Worst()), Gauge);
         if (config.Style != StopwatchStyle.Row)
         {
             return face;

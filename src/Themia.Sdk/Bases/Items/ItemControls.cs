@@ -3,12 +3,11 @@ using Themia.Sdk.Kit;
 namespace Themia.Sdk.Bases;
 
 /// <summary>
-/// [S-18690] One control of an item's controls part (WR-59, WR-63): its glyph, its name (its tooltip and accessible name, and the
-/// words of the primary where it is drawn as a text button), whether it acts now (WR-12: greyed, never gone) and what it does.
+/// [S-18690] One control of an item's controls part (WR-59, WR-63): its glyph, its name (its tooltip, accessible name and menu line), whether it acts now (WR-12: greyed, never gone) and what it does.
 /// A switch (<see cref="On"/> set) is the alarm's on/off: drawn as the family's switch wherever it stands.
 /// </summary>
 /// <param name="Glyph">A Segoe Fluent code point.</param>
-/// <param name="Name">Its words: tooltip, accessible name, a text button's label, its menu line.</param>
+/// <param name="Name">Its words: tooltip, accessible name, its menu line.</param>
 /// <param name="Run">What a press (or a switch's flip) does.</param>
 /// <param name="Enabled">Whether it acts now.</param>
 /// <param name="On">A switch's state; null for a button.</param>
@@ -27,7 +26,7 @@ public enum ControlsPlace
 
     /// <summary>
     /// [S-18691] The row item's button slot, on the value's row after the value block, ending on the item's right inset (WR-64,
-    /// WR-67): the primary a text button (or the switch), the rest icon squares, at most <see cref="ItemControls.MostShown"/> (WR-69);
+    /// WR-67): every control an icon square (WR-71) or the switch, at most <see cref="ItemControls.MostShown"/> (WR-69);
     /// the row stays 60.
     /// </summary>
     Slot,
@@ -53,9 +52,10 @@ public static class ItemControls
     public const double Square = FamilyShape.SmallButton;
 
     /// <summary>
-    /// [S-18691] An icon control's square in the row item's slot: the row's button height (WR-70, owner 2026-12-11: "the buttons
-    /// dont have the same size ... they shoudl have the same size"), so the primary's text button and the squares beside it are
-    /// one height.
+    /// [S-18691] A control's square in the row item's slot: the row's button height. Every control there is an icon square of
+    /// this one size, the primary too (WR-70, owner 2026-12-11: "the buttons dont have the same size ... they shoudl have the
+    /// same size"; WR-71: "start and pause should also be icon buttons", "generally if possible for these widgets it should
+    /// just be icon buttons").
     /// </summary>
     public const double SlotSquare = FamilyShape.Button;
 
@@ -122,6 +122,9 @@ public static class ItemControls
 
     /// <summary>The width of <paramref name="count"/> icon squares, <see cref="Gap"/> apart.</summary>
     public static double Width(int count) => count <= 0 ? 0 : (count * Square) + ((count - 1) * Gap);
+
+    /// <summary>[S-18691] The width of <paramref name="count"/> squares in the row item's slot.</summary>
+    public static double SlotWidth(int count) => count <= 0 ? 0 : (count * SlotSquare) + ((count - 1) * Gap);
 
     /// <summary>How many icon squares stand in <paramref name="width"/>.</summary>
     public static int Fits(double width) => double.IsFinite(width) && width >= Square ? (int)Math.Floor((width + Gap) / (Square + Gap)) : 0;
