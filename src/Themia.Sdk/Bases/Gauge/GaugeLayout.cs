@@ -120,9 +120,10 @@ public static class GaugeLayout
     /// <summary>
     /// [S-17844] [S-17842] The face's least scale: where its smallest text reaches the floor (WR-14: 9 DIP; a glyph 12) with
     /// every part drawn (WR-18): the line's Caption where it has one, else the value at 28 and its glyph.
+    /// [S-18694] Its controls' 16 glyphs hold it at 0.75 too.
     /// </summary>
     public static double Least(GaugeSpec spec)
-        => ScaleFloor.Least(spec.Lines > 0 ? FamilyType.Caption.FontSize : FamilyType.Big28.FontSize, spec.Worst.Lead ? FamilyType.Big28.FontSize : 0);
+        => ScaleFloor.Least(spec.Lines > 0 ? FamilyType.Caption.FontSize : FamilyType.Big28.FontSize, spec.Controls > 0 ? FamilyShape.Icon : spec.Worst.Lead ? FamilyType.Big28.FontSize : 0);
 
     /// <summary>
     /// [S-17844] [S-17840] The gauge's sizing: its face in the card's inset at its natural, from its least scale to the widest

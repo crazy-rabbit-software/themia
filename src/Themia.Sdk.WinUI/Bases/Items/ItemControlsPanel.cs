@@ -107,13 +107,6 @@ public sealed partial class ItemControlsPanel : StackPanel
         var square = ControlsBlock.IconButton(control.Glyph, control.Name, () => Run(index), main: index == 0);
         square.Width = ItemControls.Square;
         square.Height = ItemControls.Square;
-        if (square.Content is FontIcon icon)
-        {
-            icon.FontSize = FamilyType.Caption.FontSize;
-            icon.Width = FamilyType.Caption.FontSize;
-            icon.Height = FamilyType.Caption.FontSize;
-        }
-
         return square;
     }
 

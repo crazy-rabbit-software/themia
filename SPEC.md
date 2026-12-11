@@ -15881,6 +15881,15 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-18694]** **On the gauge**: icon squares 4 under the name line, between the arc's ends where they fit the ring's inner
   chord at that depth, else 4 under the ring; the face then as tall as they reach (`GaugeLayout.ControlsTop`, `GaugeSpec.Controls`,
   the sizing follows). Tests `ItemControlsTests.S18694_`.
+- **[S-18700]** **The timers on the bases** (WR-59, WR-63: the owner let the lead design them): stopwatch, countdown,
+  pomodoro, alarm and focus session are each one item on the bases, their Style picking it: Row (the default), Thin row,
+  Tile, and Gauge where an arc means something (not the alarm). The four style options are one set (`BaseStyles.Row`,
+  `Thin`, `Tile`, `Gauge`: one label and glyph each), the card is the base's (`BaseStyles.Sizing`: the item's widest line,
+  its value width and the room its controls take beside it on the Row's slot and the thin row; the gauge's own sizing),
+  and the view is one `ItemFace` that shows the item or the gauge (`ItemFace.In`, `InGauge`, `ShowGauge`). Their old faces
+  and styles are gone without a migration: an unknown stored style is repaired at load ([S-6004]). The kinds:
+  stopwatch [S-18701], [S-18702]; countdown [S-18703]; pomodoro [S-18704]; alarm [S-18705]; focus session [S-18706].
+  Tests `BaseStylesTests.S18700_`.
 - **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew smaller
   than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind whose items can
   stand as tiles (an `IItemBase`, an `IItemList`: both are `ITileValue`, so none can leave it out) states its widest value
