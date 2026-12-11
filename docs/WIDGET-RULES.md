@@ -285,6 +285,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-74 Style is the settings' second tab, with a preview.** 2026-12-11: "style should get an own tab in the settings
   everywhere and should show a preview of how the style would look for the specific widget. style should be the second
   tab"
+- **WR-75 The screen-time widgets are cleaned up by the same rules.** 2026-12-11: "the whole screentime related widgets
+  should be cleaned up with the rules i already gave you for earlier widgets as well." "remove app limit functionality"
+  "hidden apps should just be a searchable list with a tick mark when the app is shown." "share of total does not do
+  anything."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
