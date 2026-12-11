@@ -11,9 +11,9 @@ namespace Themia.Sdk.WinUI.Items;
 
 /// <summary>
 /// [S-18690] [S-18691] The controls part drawn (WR-59, WR-63): a line of the controls a face shows, 4 apart. In the row item's
-/// slot and on its line the primary is a text button in the accent (the slot's at the row's button size, the line's at the thin
-/// row's); every other control, and every control inline in the thin row, in the tile's band and under the gauge's name, is a
-/// 22 icon square, the primary's in the accent. A switch is the family's switch wherever it stands. Built once for a shape (how
+/// slot the primary is a text button in the accent at the row's button size (WR-67: every row as the focus session's); every
+/// other control, and every control inline in the thin row, in the tile's band and under the gauge's name, is a 22 icon
+/// square, the primary's in the accent. A switch is the family's switch wherever it stands. Built once for a shape (how
 /// many, which are switches) and updated in place on every reading, so a tick never makes a button again; a press runs the
 /// control the face shows now. Greyed while it does nothing (WR-12); its name its tooltip and accessible name.
 /// </summary>
@@ -62,8 +62,8 @@ public sealed partial class ItemControlsPanel : StackPanel
         Visibility = shown.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Whether the control at <paramref name="index"/> is drawn as words: the primary in the row's slot and on its line.</summary>
-    private static bool Worded(int index, ControlsPlace place) => index == 0 && place is ControlsPlace.Slot or ControlsPlace.Line;
+    /// <summary>Whether the control at <paramref name="index"/> is drawn as words: the primary in the row's slot.</summary>
+    private static bool Worded(int index, ControlsPlace place) => index == 0 && place == ControlsPlace.Slot;
 
     private FrameworkElement Make(int index, ItemControl control, ControlsPlace place)
     {
@@ -97,9 +97,9 @@ public sealed partial class ItemControlsPanel : StackPanel
 
         if (Worded(index, place))
         {
-            // The slot's at the row's button size; the line's at the thin row's (its squares' height).
+            // At the row's button size, as an item's action button.
             var button = ControlsBlock.TextButton(control.Name, main: true, () => Run(index));
-            var size = ItemLayout.ActionButton(place == ControlsPlace.Slot ? ItemStyle.List : ItemStyle.ColumnList);
+            var size = ItemLayout.ActionButton(ItemStyle.List);
             button.Height = size.Height;
             button.Padding = new Thickness(size.Padding, 0, size.Padding, 0);
             button.FontSize = size.Type.FontSize;

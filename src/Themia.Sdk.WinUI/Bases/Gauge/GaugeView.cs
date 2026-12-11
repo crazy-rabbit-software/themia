@@ -101,7 +101,7 @@ public sealed partial class GaugeView : Grid
             return;
         }
 
-        _controls.Show(ItemControls.Kept(controls, spec.Controls), ControlsPlace.Band);
+        _controls.Show(ItemControls.Kept(controls, Math.Min(spec.Controls, ItemControls.MostShown)), ControlsPlace.Inline);
     }
 
     /// <summary>[S-6330] One reading on the face, at once: the arc, the value and the line.</summary>

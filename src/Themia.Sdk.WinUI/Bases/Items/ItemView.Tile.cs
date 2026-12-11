@@ -9,7 +9,8 @@ namespace Themia.Sdk.WinUI.Items;
 /// <summary>
 /// [S-18646] The tile's face of an item (the Grid's cell, and a single item in the Tile base): its parts placed where the tile's
 /// one rule puts them (<see cref="TileLayout.Slots"/>): the lead at the top left, the end at the top right, the title over the
-/// subtitle under them, the bar along the foot. A part the kind draws keeps its place, empty on an item without it.
+/// subtitle under them, the bar along the foot. [S-18693] An item with a control has it at the top right and its value under the
+/// title (WR-68). A part the kind draws keeps its place, empty on an item without it.
 /// </summary>
 public sealed partial class ItemView
 {
@@ -58,9 +59,10 @@ public sealed partial class ItemView
     }
 
     /// <summary>[S-18646] The title on two lines where the item has no subtitle (<see cref="TileLayout.TitleLines"/>), else one.</summary>
-    private void TileTitle()
+    private void TileTitle(bool control)
     {
-        var lines = TileLayout.TitleLines(_subtitle.Text.Length > 0);
+        // [S-18693] A tile with a control has its value under the title: the title keeps its one line.
+        var lines = control ? 1 : TileLayout.TitleLines(_subtitle.Text.Length > 0);
         _title.MaxLines = lines;
         _title.TextWrapping = lines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
     }
@@ -121,13 +123,13 @@ internal sealed partial class TilePanel : Panel
     private (double Width, double Height, double Scale) Laid(Size size)
     {
         var width = double.IsFinite(size.Width) ? size.Width : TileLayout.Width;
-        var height = double.IsFinite(size.Height) ? size.Height : TileLayout.NaturalOf(Controls);
+        var height = double.IsFinite(size.Height) ? size.Height : TileLayout.Natural;
         if (!_scales)
         {
             return (width, height, 1);
         }
 
-        var scale = TileLayout.Scale(width, height, Controls);
+        var scale = TileLayout.Scale(width, height);
         var (w, h) = TileLayout.Laid(width, height, scale);
         return (w, h, scale);
     }
@@ -136,7 +138,7 @@ internal sealed partial class TilePanel : Panel
     {
         var (width, height, _) = Laid(availableSize);
         var outer = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : width, double.IsFinite(availableSize.Height) ? availableSize.Height : height);
-        var slots = TileLayout.Slots(width, height, Controls);
+        var slots = TileLayout.Slots(width, height);
         if (Children.Count < 5)
         {
             return outer;
@@ -144,11 +146,11 @@ internal sealed partial class TilePanel : Panel
 
         if (Controls)
         {
-            Children[5].Measure(new Size(slots.Controls.Width, slots.Controls.Height));
+            Children[5].Measure(new Size(EndRoom(width), slots.Band.Height));
         }
 
         Children[0].Measure(new Size(slots.Lead.Width, slots.Lead.Height));
-        Children[1].Measure(new Size(EndRoom(width), slots.Band.Height));
+        Children[1].Measure(Controls ? new Size(slots.Value.Width, slots.Value.Height) : new Size(EndRoom(width), slots.Band.Height));
         var title = TitleBox(slots);
         Children[2].Measure(new Size(title.Width, title.Height));
         Children[3].Measure(new Size(slots.Subtitle.Width, slots.Subtitle.Height));
@@ -170,18 +172,27 @@ internal sealed partial class TilePanel : Panel
         }
 
         var mark = _mark / scale;
-        var slots = TileLayout.Slots(width, height, Controls);
-        if (Controls)
-        {
-            // [S-18693] The controls band over the bar, ending on the tile's right inset (WR-64).
-            var band = Children[5];
-            var bandWidth = Math.Min(band.DesiredSize.Width, slots.Controls.Width);
-            band.Arrange(new Rect(slots.Controls.X + slots.Controls.Width - bandWidth, slots.Controls.Y, bandWidth, slots.Controls.Height));
-        }
-
+        var slots = TileLayout.Slots(width, height);
         var (lead, end, title, subtitle, bar) = (Children[0], Children[1], Children[2], Children[3], Children[4]);
         var leadSize = lead.DesiredSize;
         lead.Arrange(new Rect(slots.Lead.X + ((slots.Lead.Width - leadSize.Width) / 2), slots.Lead.Y + ((slots.Lead.Height - leadSize.Height) / 2), leadSize.Width, leadSize.Height));
+        if (Controls)
+        {
+            // [S-18693] WR-68: the one control at the top right, where the end stood; the value on the texts' second line, from
+            // the inset's start, in the subtitle's place.
+            var control = Children[5];
+            var controlWidth = Math.Min(control.DesiredSize.Width, EndRoom(width));
+            var controlHeight = Math.Min(control.DesiredSize.Height, slots.Band.Height);
+            control.Arrange(new Rect(slots.Band.X + slots.Band.Width - controlWidth, slots.Band.Y + ((slots.Band.Height - controlHeight) / 2), controlWidth, controlHeight));
+            var valueWidth = Math.Min(end.DesiredSize.Width, slots.Value.Width);
+            var valueHeight = Math.Min(end.DesiredSize.Height, slots.Value.Height);
+            end.Arrange(new Rect(slots.Value.X, slots.Value.Y + ((slots.Value.Height - valueHeight) / 2), valueWidth, valueHeight));
+            title.Arrange(Rect(slots.Title));
+            subtitle.Arrange(new Rect(slots.Subtitle.X, slots.Subtitle.Y, 0, 0));
+            bar.Arrange(Rect(slots.Bar));
+            return finalSize;
+        }
+
         var endWidth = Math.Max(0, Math.Min(end.DesiredSize.Width, EndRoom(width) - mark));
         var endHeight = Math.Min(end.DesiredSize.Height, slots.Band.Height);
         end.Arrange(new Rect(slots.Band.X + slots.Band.Width - mark - endWidth, slots.Band.Y + ((slots.Band.Height - endHeight) / 2), endWidth, endHeight));
@@ -192,13 +203,13 @@ internal sealed partial class TilePanel : Panel
     }
 
     /// <summary>The title's box: its line, or the texts' whole room where it takes two lines.</summary>
-    private TileBox TitleBox(TileSlots slots) => Children[2] is TextBlock { MaxLines: > 1 } ? slots.Texts : slots.Title;
+    private TileBox TitleBox(TileSlots slots) => !Controls && Children[2] is TextBlock { MaxLines: > 1 } ? slots.Texts : slots.Title;
 
     /// <summary>The head band's room for the end: right of the lead (and its gap) where a lead is drawn.</summary>
     private double EndRoom(double width) => TileLayout.EndRoom(width, Children[0].Visibility == Visibility.Visible);
 
     private static Rect Rect(TileBox box) => new(box.X, box.Y, box.Width, box.Height);
 
-    /// <summary>[S-18693] Whether the tile has its controls band (its sixth part): 126 tall at its natural.</summary>
+    /// <summary>[S-18693] Whether the tile has a control (its sixth part), at its top right (WR-68).</summary>
     private bool Controls => Children.Count > 5;
 }

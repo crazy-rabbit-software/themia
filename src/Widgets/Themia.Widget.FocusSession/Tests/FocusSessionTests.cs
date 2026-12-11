@@ -34,7 +34,7 @@ public sealed class FocusSessionTests
         Assert.Equal(FocusSessionStyle.Row, new FocusSessionConfig().Style);
         Assert.Equal(80, FocusSessionLayout.Sizing(new FocusSessionConfig(), Locale.En).Natural.Height);
         Assert.Equal(30, FocusSessionLayout.Sizing(new FocusSessionConfig { Style = FocusSessionStyle.Thin }, Locale.En).Natural.Height);
-        Assert.Equal(new SizeDip(110, 130), FocusSessionLayout.Sizing(new FocusSessionConfig { Style = FocusSessionStyle.Tile }, Locale.En).Natural);
+        Assert.Equal(new SizeDip(110, 100), FocusSessionLayout.Sizing(new FocusSessionConfig { Style = FocusSessionStyle.Tile }, Locale.En).Natural);
         Assert.Null(typeof(FocusSessionConfig).GetProperty("Ring"));
         Assert.Null(typeof(FocusSessionConfig).GetProperty("Size"));
         Assert.Equal(FocusSessionStyle.Gauge, ((FocusSessionConfig)new FocusSessionConfig { Style = FocusSessionStyle.Gauge }.Clone()).Style);

@@ -26,25 +26,24 @@ public enum ControlsPlace
     None,
 
     /// <summary>
-    /// [S-18691] The row item's one button slot, after the value block on the item's right inset (WR-64): a kind of one control; the row stays 60. A kind of one
-    /// control in a state of two (the alarm ringing: Snooze, Dismiss) keeps both there, the second an icon square.
+    /// [S-18691] The row item's button slot, on the value's row after the value block, ending on the item's right inset (WR-64,
+    /// WR-67): the primary a text button (or the switch), the rest icon squares, at most <see cref="ItemControls.MostShown"/> (WR-69);
+    /// the row stays 60.
     /// </summary>
     Slot,
 
-    /// <summary>[S-18691] A line of their own under the row item (60 + 30), ending on its right inset (WR-64): a kind of two or more controls.</summary>
-    Line,
-
-    /// <summary>[S-18692] Inline after the thin row's value, on its right inset (WR-64), icon squares, at most <see cref="ItemControls.ThinMost"/>.</summary>
+    /// <summary>[S-18692] Inline after the thin row's value, on its right inset (WR-64), icon squares, at most <see cref="ItemControls.MostShown"/>.</summary>
     Inline,
 
-    /// <summary>[S-18693] A band at the tile's foot over its bar, ending on its right inset (WR-64), icon squares, at most <see cref="ItemControls.TileMost"/>.</summary>
-    Band,
+    /// <summary>[S-18693] The tile's top right corner, in its head band (WR-68): the primary alone, an icon square or the switch.</summary>
+    Corner,
 }
 
 /// <summary>
 /// [S-18690]..[S-18694] The controls part of the bases (WR-59, WR-63: the timers' controls; the session lead's design): an ordered
 /// list of controls, the first the primary, standing where its base puts them (<see cref="Place"/>): the row item's button slot
-/// (one) or a line under it (two or more), inline in the thin row, a band in the tile, under the gauge's name. What a face has no
+/// on the value's row (WR-67: never a line of their own under it), inline in the thin row, the tile's top right corner (WR-68),
+/// under the gauge's name; never more than three on a face (WR-69). What a face has no
 /// room for is dropped by <see cref="ItemControl.Keep"/>; every control, on the face or dropped, is a line of the item's menu
 /// (one list feeds both). Pure.
 /// </summary>
@@ -56,17 +55,14 @@ public static class ItemControls
     /// <summary>Between two controls.</summary>
     public const double Gap = FamilySpace.S1;
 
-    /// <summary>[S-18691] The row item's controls line: 8 under the face's texts, a square, the inset under it (the row's 60 + 30).</summary>
-    public const double LineBand = FamilySpace.S2 + Square;
+    /// <summary>
+    /// [S-18697] The most controls a face shows (WR-69, owner 2026-12-11: "i would say max should be 3 buttons"): the row's slot,
+    /// the thin row and the gauge; the rest are the card's menu's alone.
+    /// </summary>
+    public const int MostShown = 3;
 
-    /// <summary>[S-18692] The thin row's most controls: its title keeps its room at the row's natural 300.</summary>
-    public const int ThinMost = 3;
-
-    /// <summary>[S-18693] The tile's controls band over its bar: a square and the tile's gap (110 × 126 with controls).</summary>
-    public const double TileBand = Square + TileLayout.Gap;
-
-    /// <summary>[S-18693] The tile's most controls: the icon squares its inset's width holds (3 at 110).</summary>
-    public static int TileMost => Fits(TileLayout.Width - (2 * FamilySpace.Inset));
+    /// <summary>[S-18693] The tile's one control (WR-68: "in the tile view there should just be one button").</summary>
+    public const int TileMost = 1;
 
     /// <summary>
     /// [S-18690] Where a kind's controls stand on <paramref name="itemBase"/>, for the most controls it ever shows
@@ -77,17 +73,16 @@ public static class ItemControls
         : itemBase switch
         {
             ItemBase.Thin => ControlsPlace.Inline,
-            ItemBase.Tile => ControlsPlace.Band,
-            _ => stated == 1 ? ControlsPlace.Slot : ControlsPlace.Line,
+            ItemBase.Tile => ControlsPlace.Corner,
+            _ => ControlsPlace.Slot,
         };
 
-    /// <summary>[S-18690] The most controls <paramref name="place"/> holds: the slot two (its kind's one and a state's second), the line all, the thin row and the tile three.</summary>
+    /// <summary>[S-18690] [S-18697] The most controls <paramref name="place"/> holds: the row's slot and the thin row three, the tile one.</summary>
     public static int Most(ControlsPlace place) => place switch
     {
-        ControlsPlace.Slot => 2,
-        ControlsPlace.Line => int.MaxValue,
-        ControlsPlace.Inline => ThinMost,
-        ControlsPlace.Band => TileMost,
+        ControlsPlace.Slot => MostShown,
+        ControlsPlace.Inline => MostShown,
+        ControlsPlace.Corner => TileMost,
         _ => 0,
     };
 
@@ -123,7 +118,4 @@ public static class ItemControls
 
     /// <summary>How many icon squares stand in <paramref name="width"/>.</summary>
     public static int Fits(double width) => double.IsFinite(width) && width >= Square ? (int)Math.Floor((width + Gap) / (Square + Gap)) : 0;
-
-    /// <summary>[S-18691] What the controls add to a row item's natural height for <paramref name="stated"/> controls: the line under two or more.</summary>
-    public static double RowAdds(int stated) => stated >= 2 ? LineBand : 0;
 }

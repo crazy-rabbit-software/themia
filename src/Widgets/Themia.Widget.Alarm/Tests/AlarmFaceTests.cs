@@ -41,7 +41,7 @@ public sealed class AlarmFaceTests
         Assert.Equal(AlarmStyle.Row, new AlarmConfig().Style);
         Assert.Equal(60, AlarmFace.Sizing(new AlarmConfig(), Locale.En).Natural.Height);
         Assert.Equal(30, AlarmFace.Sizing(new AlarmConfig { Style = AlarmStyle.Thin }, Locale.En).Natural.Height);
-        Assert.Equal(new SizeDip(110, 130), AlarmFace.Sizing(new AlarmConfig { Style = AlarmStyle.Tile }, Locale.En).Natural);
+        Assert.Equal(new SizeDip(110, 100), AlarmFace.Sizing(new AlarmConfig { Style = AlarmStyle.Tile }, Locale.En).Natural);
         Assert.Equal(3, ((IStyled)new AlarmConfig()).Styles.Count);
         Assert.Equal(AlarmStyle.Tile, ((AlarmConfig)new AlarmConfig { Style = AlarmStyle.Tile }.Clone()).Style);
     }

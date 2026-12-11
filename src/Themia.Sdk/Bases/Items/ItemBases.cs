@@ -76,7 +76,7 @@ public static class ItemBases
     public static (double Width, double Height) Natural(ItemBase itemBase, ItemShape shape) => itemBase switch
     {
         ItemBase.Thin => (ItemLayout.NaturalWidth, ItemLayout.CompactNatural(shape)),
-        ItemBase.Tile => (TileLayout.Width, TileLayout.NaturalOf(shape.Controls > 0)),
+        ItemBase.Tile => (TileLayout.Width, TileLayout.Natural),
         _ => (ItemLayout.NaturalWidth, ItemLayout.ListNatural(shape)),
     };
 

@@ -43,9 +43,9 @@ public static class BaseStyles
     }
 
     /// <summary>
-    /// [S-18691] [S-18692] The room controls beside the texts take (12 before them): the slot's text button (its widest
-    /// <paramref name="words"/>, at the row's button size) or switch and a state's second square; the thin row's squares.
-    /// A line under the row or a band in the tile takes none across.
+    /// [S-18691] [S-18692] The room controls on the value's row take (12 before them): the slot's text button (its widest
+    /// <paramref name="words"/>, at the row's button size) or switch, and an icon square for every further control the kind
+    /// states (a switch's state of two, the alarm ringing, its one), at most three; the thin row's squares. The tile's one takes none across.
     /// </summary>
     public static double Beside(ControlsPlace place, int stated, IReadOnlyList<string> words, bool aSwitch = false)
     {
@@ -53,8 +53,8 @@ public static class BaseStyles
         return place switch
         {
             ControlsPlace.Slot => FamilySpace.S3 + Math.Max(aSwitch ? ControlsRules.SwitchWidth : 0, Words(words, ItemLayout.ActionButton(ItemStyle.List)))
-                + (aSwitch && words.Count > 0 ? ItemControls.Gap + ItemControls.Square : 0),
-            ControlsPlace.Inline => FamilySpace.S3 + ItemControls.Width(Math.Min(stated, ItemControls.ThinMost)),
+                + (Math.Max(Math.Min(stated, ItemControls.MostShown) - 1, aSwitch && words.Count > 0 ? 1 : 0) * (ItemControls.Gap + ItemControls.Square)),
+            ControlsPlace.Inline => FamilySpace.S3 + ItemControls.Width(Math.Min(stated, ItemControls.MostShown)),
             _ => 0,
         };
     }

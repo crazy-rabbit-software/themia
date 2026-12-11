@@ -38,10 +38,7 @@ public static class TileLayout
     public static double Natural => (2 * FamilySpace.Inset) + Rows.Sum();
 
     /// <summary>[S-18646] The tile on <paramref name="grid"/>: its natural in whole cells (110 × 100 on the default grid).</summary>
-    public static (double Width, double Height) Size(ItemGrid grid, bool controls = false) => (ItemSize.Optimal(Width, grid), ItemSize.Optimal(NaturalOf(controls), grid));
-
-    /// <summary>[S-18693] The tile's natural height, with its controls band over the bar where its item has controls (126).</summary>
-    public static double NaturalOf(bool controls) => Natural + (controls ? ItemControls.TileBand : 0);
+    public static (double Width, double Height) Size(ItemGrid grid) => (ItemSize.Optimal(Width, grid), ItemSize.Optimal(Natural, grid));
 
     /// <summary>
     /// [S-18685] How much larger a single item's tile is drawn in its card <paramref name="width"/> × <paramref name="height"/>
@@ -49,10 +46,10 @@ public static class TileLayout
     /// until they fill the inset's width or its height, the inset itself kept (WR-17); never under 1 (the card is never under
     /// the tile's 110 × 100). A list's tiles are never scaled: a grid keeps its fixed cells (WR-4).
     /// </summary>
-    public static double Scale(double width, double height, bool controls = false)
+    public static double Scale(double width, double height)
     {
         var across = (width - (2 * FamilySpace.Inset)) / (Width - (2 * FamilySpace.Inset));
-        var down = (height - (2 * FamilySpace.Inset)) / (NaturalOf(controls) - (2 * FamilySpace.Inset));
+        var down = (height - (2 * FamilySpace.Inset)) / (Natural - (2 * FamilySpace.Inset));
         var scale = Math.Min(across, down);
         return double.IsFinite(scale) && scale > 1 ? scale : 1;
     }
@@ -86,9 +83,11 @@ public static class TileLayout
     /// <summary>
     /// [S-18646] Where each part stands in a tile <paramref name="width"/> × <paramref name="height"/>, from its top-left: the
     /// lead and the band (the end right-aligned in it), the title, the subtitle, the texts' whole room (the title's two lines on
-    /// an item without a subtitle, <see cref="TitleLines"/>) and the bar (its foot one inset over the cell's).
+    /// an item without a subtitle, <see cref="TitleLines"/>) and the bar (its foot one inset over the cell's). [S-18693] An item
+    /// with a control (WR-68) stands it at the head band's end, where the end was, and its value on the texts' second line under
+    /// the title (<see cref="TileSlots.Value"/>: the subtitle gives it its place), the tile's one size kept.
     /// </summary>
-    public static TileSlots Slots(double width, double height, bool controls = false)
+    public static TileSlots Slots(double width, double height)
     {
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         height = double.IsFinite(height) ? Math.Max(0, height) : 0;
@@ -96,9 +95,9 @@ public static class TileLayout
         var top = FamilySpace.Inset;
         var title = top + Band + Gap;
         var subtitle = title + FamilyType.Body.LineHeight;
-        // [S-18693] The controls band stands under the subtitle, the bar under it.
         var band = subtitle + FamilyType.Caption.LineHeight + Gap;
-        var bar = Math.Max(band + (controls ? ItemControls.TileBand : 0), height - FamilySpace.Inset - FamilyShape.Track);
+        var bar = Math.Max(band, height - FamilySpace.Inset - FamilyShape.Track);
+        var texts = FamilyType.Body.LineHeight + FamilyType.Caption.LineHeight + Gap;
         return new TileSlots(
             new TileBox(FamilySpace.Inset, top, LeadSide, LeadSide),
             new TileBox(FamilySpace.Inset, top, inner, Band),
@@ -106,8 +105,8 @@ public static class TileLayout
             new TileBox(FamilySpace.Inset, subtitle, inner, FamilyType.Caption.LineHeight),
             new TileBox(FamilySpace.Inset, bar, inner, FamilyShape.Track))
         {
-            Texts = new TileBox(FamilySpace.Inset, title, inner, FamilyType.Body.LineHeight + FamilyType.Caption.LineHeight + Gap),
-            Controls = new TileBox(FamilySpace.Inset, controls ? bar - ItemControls.TileBand : band, inner, controls ? ItemControls.Square : 0),
+            Texts = new TileBox(FamilySpace.Inset, title, inner, texts),
+            Value = new TileBox(FamilySpace.Inset, subtitle, inner, texts - FamilyType.Body.LineHeight),
         };
     }
 
@@ -144,15 +143,17 @@ public static class TileLayout
     /// own step where the kind has no reading. Never chosen from the value shown now: it does not change while running, and the
     /// tiles of a grid are equal by construction.
     /// </summary>
-    public static TypeStep ValueStep(ReadoutText? widest, bool lead)
+    public static TypeStep ValueStep(ReadoutText? widest, bool lead, bool control = false)
     {
-        var steps = ValueSteps;
+        // [S-18693] A tile with a control draws its value on the texts' second line: the Body's step at most (its line's 20),
+        // across the inset's whole width.
+        var steps = control ? [.. ValueSteps.Skip(1)] : ValueSteps;
         if (widest is not { } text)
         {
             return steps[0];
         }
 
-        var room = EndRoom(Width, lead);
+        var room = control ? Math.Max(0, Width - (2 * FamilySpace.Inset)) : EndRoom(Width, lead);
         foreach (var step in steps)
         {
             if (LineWidth(step, text) <= room + LayoutMath.Tolerance)
@@ -183,6 +184,6 @@ public readonly record struct TileSlots(TileBox Lead, TileBox Band, TileBox Titl
     /// <summary>[S-18646] The title's and the subtitle's room together, down to the gap over the bar: a two-line title's.</summary>
     public TileBox Texts { get; init; }
 
-    /// <summary>[S-18693] The controls band, a square tall over the bar; 0 tall for an item without controls.</summary>
-    public TileBox Controls { get; init; }
+    /// <summary>[S-18693] The value's line on a tile with a control (WR-68): the texts' second line, under the title.</summary>
+    public TileBox Value { get; init; }
 }

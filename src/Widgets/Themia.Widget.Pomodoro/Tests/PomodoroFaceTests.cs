@@ -48,9 +48,9 @@ public sealed class PomodoroFaceTests
     public void S18704_each_style_is_its_bases_card()
     {
         Assert.Equal(PomodoroStyle.Row, new PomodoroConfig().Style);
-        Assert.Equal(110, Sizing(PomodoroStyle.Row).Natural.Height);
+        Assert.Equal(80, Sizing(PomodoroStyle.Row).Natural.Height);
         Assert.Equal(30, Sizing(PomodoroStyle.Thin).Natural.Height);
-        Assert.Equal(new SizeDip(110, 130), Sizing(PomodoroStyle.Tile).Natural);
+        Assert.Equal(new SizeDip(110, 100), Sizing(PomodoroStyle.Tile).Natural);
         Assert.Equal(Themia.Sdk.Bases.Gauge.GaugeLayout.Sizing(PomodoroFace.Gauge(new PomodoroConfig())), Sizing(PomodoroStyle.Gauge));
         Assert.Equal(4, ((IStyled)new PomodoroConfig()).Styles.Count);
     }
@@ -62,8 +62,8 @@ public sealed class PomodoroFaceTests
         Assert.Equal("Pause", Controls(running: true)[0].Name);
         Assert.False(Controls(shorter: false)[1].Enabled);
         Assert.Equal(["Start", "Reset", "Skip to the next phase"], ItemControls.Shown(Controls(), ControlsPlace.Inline).Select(c => c.Name));
-        Assert.Equal(["Start", "Reset", "Skip to the next phase"], ItemControls.Shown(Controls(), ControlsPlace.Band).Select(c => c.Name));
-        Assert.Equal(5, ItemControls.Shown(Controls(), ControlsPlace.Line).Count);
+        Assert.Equal(["Start", "Reset", "Skip to the next phase"], ItemControls.Shown(Controls(), ControlsPlace.Slot).Select(c => c.Name));
+        Assert.Equal(["Start"], ItemControls.Shown(Controls(), ControlsPlace.Corner).Select(c => c.Name));
     }
 
     [Fact]

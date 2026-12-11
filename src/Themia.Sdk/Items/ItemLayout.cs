@@ -225,7 +225,7 @@ public static class ItemLayout
     /// value's line): a device's 60.
     /// </summary>
     public static double ListNatural(ItemShape shape)
-        => FamilySpace.ContentTop + ListLine(shape) + (shape.Under ? FamilySpace.S3 + FamilyShape.Track : 0) + FamilySpace.Inset + ItemControls.RowAdds(shape.Controls);
+        => FamilySpace.ContentTop + ListLine(shape) + (shape.Under ? FamilySpace.S3 + FamilyShape.Track : 0) + FamilySpace.Inset;
 
     /// <summary>
     /// [S-18642] Whether an item in <paramref name="style"/> draws its bar: every arrangement but the Column list, the thin row
@@ -348,7 +348,7 @@ public static class ItemLayout
             ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
             ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
-            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid, shape.Controls > 0),
+            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
             _ => (ItemSize.Optimal(AcrossWidth, grid), ItemSize.Optimal(ListNatural(shape), grid)),
         };
