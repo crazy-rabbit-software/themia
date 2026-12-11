@@ -15854,7 +15854,9 @@ item base's machinery above draws them; what each base is stands in one place, t
   "same for stopwatch and the other widgets that use the same base", "it should be like the focus session one does it."):
   the controls stand in the row's button slot, after the value block and 12 from it, ending on the item's right inset, the
   row staying 60: the primary a text button in the accent at the row's button size (a switch the family's switch), every
-  further one a 22 icon square 4 apart (a state of two, the alarm ringing, keeps its second there). Never a line of their
+  further one an icon square of that button's height (28, `ItemControls.SlotSquare`; WR-70, owner 2026-12-11: "the buttons
+  dont have the same size (e.g. start and the icon buttons. they shoudl have the same size)") 4 apart (a state of two, the
+  alarm ringing, keeps its second there). Never a line of their
   own under the face. The card is at least as wide as they need (`BaseStyles.Beside`). Tests `ItemControlsTests.S18691_`.
 - **[S-18692]** **On the thin row**: inline after the value, on the row's right inset (WR-64), 22 icon squares 4 apart, the
   primary's in the accent, at most three; the row stays 30. Tests `ItemControlsTests.S18692_`.
