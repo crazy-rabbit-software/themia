@@ -72,9 +72,11 @@ public abstract class MeetingsBaseConfig : CalendarConfig, IItemParts
     public bool ShowOrganizer { get; set; } = true;
 
     /// <summary>[S-16946] The parts left out: the lead and the bar by default (a meeting needs no icon, owner 2026-11-23).</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [ItemPart.Lead, ItemPart.Bar];
 
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     protected override void RepairOwn(List<string> repairs)
@@ -85,7 +87,7 @@ public abstract class MeetingsBaseConfig : CalendarConfig, IItemParts
             ShowBirthdays = false;
         }
 
-        HiddenParts = ItemOrder.Repaired(HiddenParts, Kind.Value, repairs);
+        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, Kind.Value));
         PartOrder = ItemOrder.Repaired(PartOrder, Kind.Value, repairs);
         RepairMeeting(repairs);
     }

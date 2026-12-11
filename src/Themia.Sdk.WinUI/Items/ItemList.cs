@@ -346,7 +346,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         Arrangement = config.Arrangement;
         Gap = config.Gap;
         Titles = config.ColumnTitles;
-        PartTitle ??= ItemMenuLines.PartName;
+        PartTitle ??= Themia.Sdk.Items.ItemParts.Name;
         TileWidest = config.TileWidest(Themia.Core.Localization.Strings.Current);
         Show(items, new ItemDraw(config.HiddenParts, shape, stock), ItemOrder.Shown(offered, config));
     }

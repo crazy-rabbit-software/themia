@@ -36,9 +36,11 @@ public sealed class DriveConfig : WidgetConfig, IDriveChoice, Themia.Sdk.Items.I
     public string Drive { get; set; } = string.Empty;
 
     /// <summary>[S-16672] The parts its face leaves out.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<Themia.Sdk.Items.ItemPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-16950] The parts' order (a face has no columns).</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<Themia.Sdk.Items.ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>Anything that is not a drive letter (a folder, a typo) is the kind's default again, loudly.</summary>
@@ -51,7 +53,7 @@ public sealed class DriveConfig : WidgetConfig, IDriveChoice, Themia.Sdk.Items.I
             Shows = DriveShows.Any;
         }
 
-        HiddenParts = Themia.Sdk.Items.ItemOrder.Repaired(HiddenParts, Kind.Value, notes);
+        notes.AddRange(Themia.Sdk.Parts.PartRules.Repair<Themia.Sdk.Items.ItemPart, Themia.Sdk.Items.ItemParts>(this, Kind.Value));
         PartOrder = Themia.Sdk.Items.ItemOrder.Repaired(PartOrder, Kind.Value, notes);
         if (string.IsNullOrEmpty(Drive))
         {

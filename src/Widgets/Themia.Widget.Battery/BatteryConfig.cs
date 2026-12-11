@@ -16,9 +16,11 @@ public sealed class BatteryConfig : WidgetConfig, IItemParts, IReadsSystem, Them
     public Themia.Sdk.Bases.ItemBase Base { get; set; }
 
     /// <summary>[S-16672] The parts its item leaves out.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-16950] The parts' order (a face has no columns).</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-2513] [S-17182] The charge and the state, and the pack while there is a battery (the time to full).</summary>

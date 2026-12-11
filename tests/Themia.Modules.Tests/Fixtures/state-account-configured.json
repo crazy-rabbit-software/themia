@@ -37,7 +37,7 @@
             "showPreview": false,
             "gap": 0,
             "hiddenParts": [
-              "Note"
+              "note"
             ],
             "partOrder": []
           }
@@ -71,7 +71,7 @@
             "showPreview": false,
             "gap": 0,
             "hiddenParts": [
-              "Note"
+              "note"
             ],
             "partOrder": []
           }
@@ -105,7 +105,7 @@
             "showPreview": false,
             "gap": 0,
             "hiddenParts": [
-              "Note"
+              "note"
             ],
             "partOrder": []
           }
@@ -257,7 +257,7 @@
               "carddav:me@dav.example/addressbooks/me/contacts"
             ],
             "hiddenParts": [
-              "End"
+              "end"
             ],
             "partOrder": [],
             "rows": 5,
@@ -290,7 +290,7 @@
             "kind": "contacts",
             "accountIds": [],
             "hiddenParts": [
-              "End"
+              "end"
             ],
             "partOrder": [],
             "rows": 5,
@@ -327,8 +327,8 @@
             "showPlace": true,
             "showOrganizer": true,
             "hiddenParts": [
-              "Lead",
-              "Bar"
+              "lead",
+              "bar"
             ],
             "partOrder": [],
             "accountIds": [
@@ -369,8 +369,8 @@
             "showPlace": true,
             "showOrganizer": true,
             "hiddenParts": [
-              "Lead",
-              "Bar"
+              "lead",
+              "bar"
             ],
             "partOrder": [],
             "accountIds": [],

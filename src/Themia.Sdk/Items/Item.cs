@@ -113,7 +113,6 @@ public static class ItemDensities
 /// or one an item has none of, takes no room and the others close up. In the table each part shown is a column, in the
 /// list's order of them.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ItemPart>))]
 public enum ItemPart
 {
     /// <summary>The icon, picture, monogram or glyph that leads the item.</summary>
@@ -279,11 +278,10 @@ public sealed record Item(
 /// together under a section"; "Table columns: You pick and order"): which are left out and the order they stand in as
 /// the table's columns.
 /// </summary>
-public interface IItemParts
+/// <remarks>[S-19007] Its parts are the parts' one contract (<see cref="Themia.Sdk.Parts.IHasParts{TPart}"/>, the table
+/// <see cref="ItemParts"/>): stored as <c>"hiddenParts"</c> and <c>"partOrder"</c>, camelCase names, through the one converter.</remarks>
+public interface IItemParts : Themia.Sdk.Parts.IHasParts<ItemPart>
 {
-    /// <summary>The parts left out; none by default.</summary>
-    List<ItemPart> HiddenParts { get; set; }
-
     /// <summary>The parts' order, a table's columns; empty for the kind's own order.</summary>
     List<ItemPart> PartOrder { get; set; }
 }

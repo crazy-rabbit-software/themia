@@ -4,6 +4,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- [S-19001] A switch over an enum with an arm per member and no discard is exhaustive for us: CS8524 (an undefined
+         value, which the load's repair drops first) is off, so a member without an arm stays an error (CS8509). The part
+         tables (IPartTable) rely on it. -->
+    <NoWarn>$(NoWarn);CS8524</NoWarn>
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     <InvariantGlobalization>true</InvariantGlobalization>
     <Company>Lometics GmbH</Company>

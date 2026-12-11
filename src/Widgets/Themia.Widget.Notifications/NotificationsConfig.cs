@@ -33,9 +33,11 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
     public bool ColumnTitles { get; set; } = true;
 
     /// <summary>[S-16946] The parts left out: the app's name (its icon says it) by default.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [ItemPart.Note];
 
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     [JsonIgnore]

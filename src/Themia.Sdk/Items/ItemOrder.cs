@@ -88,7 +88,7 @@ public static class ItemOrder
         return held;
     }
 
-    /// <summary>[S-16672] [S-16950] Parts once each, every one a part: a hand-edited list repaired, a note per one dropped.</summary>
+    /// <summary>[S-16950] A part order once each, every one a part: a hand-edited list repaired, a note per one dropped (the hidden parts: <see cref="Themia.Sdk.Parts.PartRules.Repair{TPart, TTable}"/>).</summary>
     public static List<ItemPart> Repaired(List<ItemPart> parts, string kind, List<string> notes)
     {
         ArgumentNullException.ThrowIfNull(notes);
@@ -134,7 +134,7 @@ public static class ItemOrder
         ArgumentNullException.ThrowIfNull(config);
         var notes = new List<string>();
         config.Gap = Repaired(config.Gap, kind, notes);
-        config.HiddenParts = Repaired(config.HiddenParts, kind, notes);
+        notes.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(config, kind));
         config.PartOrder = Repaired(config.PartOrder, kind, notes);
         var rows = Kit.KitSizing.ClampRows(config.Rows);
         if (rows != config.Rows)

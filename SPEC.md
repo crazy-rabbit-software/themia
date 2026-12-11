@@ -16,7 +16,7 @@ Owning files: `Themia.Core/Geometry/*`, `Themia.Core/Model/*`, `Themia.Core/Stor
 Sections, grouped by area (file order below; search for the heading).
 
 - **Foundations.** Geometry model; Rendering; Grid snap aid; Constraints; Defaults & placement; Views & displays; Window layering; Transparency; Ticking; Live widgets and resource use (R6-RESOURCES); Memory; Persistence; Failure rules; Not on this machine (UNAVAILABLE); Clipboard & transfer between displays; No backwards compatibility; Widget modules and the registry (MODULES); The widget kit (KIT); The service layer (SERVICES).
-- **Shell, windows and settings.** Displays (WP2); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Gallery.
+- **Shell, windows and settings.** Displays (WP2); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); The parts (PARTS); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Gallery.
 - **Look and layout.** Rows and the card edge; Single metrics (METRICS); Text widgets (TEXTS); Icon widgets (ICONS); Atoms and the universal spacing (ATOMS, retired); Looking like Windows; No card header (HEADERLESS); The widget family: tokens and blocks (FAMILY); Widget sizing (SIZE); Responsive layout (shared foundation); Adding a widget; Layout pass over the ported widgets; Widget polish 1 (POLISH-1); Widget polish 2: leftover parity and layout gaps (POLISH-2); The Set up button (R5-SETUP); One sample day (SAMPLE-DAY).
 - **Accounts and sign-in.** Where account data comes from; Accounts and sign-in.
 - **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
@@ -4620,6 +4620,53 @@ widget on the properties panel ([S-6007], its one place, [S-6536]). Owning files
 Needs a live pass: picking a style on the strip for one widget and for several of one kind, the
 undo of it, the gear opening the right page, and the flip turning over on the desktop with Windows'
 animation effects on and off.
+
+## The parts (PARTS)
+
+What a widget's face shows of itself, set the same way on every widget (docs/WIDGET-RULES.md WR-81, owner 2026-12-12: "the
+now playing widget has individual customization options to show the individual buttons for example. this should
+implemented for all the other widgets where it makes sense as well."; "make sure that you implement it in the same way that
+it is already implemented. with that i mean i would like the settings to actually always have the same structure, for all
+the configuration options. think of a system that we can use here, possibly one that is compile save"). Owning files:
+`Themia.Sdk/Parts/*` (the contract, the table, the converter, the rules), `Themia.Sdk.WinUI/Parts/PartLines.cs` (the page's
+lines), `Themia.Sdk/Items/ItemParts.cs` (the item base's table). Tests: `PartsTests` (Core), `PartsGuardTests` (Modules).
+How a widget declares its parts: docs/WIDGET-KIT.md 15.
+
+- **[S-19000]** **A part is an enum member; a config holds the ones left out.** A kind whose face has parts that can be left
+  out declares `enum <Kind>Part` (a kind drawn by the item base uses `ItemPart`) and its config implements
+  `IHasParts<TPart>`: `HiddenParts`, the parts left out. Hidden, not shown: a part added to the enum later shows on every card
+  that exists. A new card holds what its table starts hidden (`PartRules.Initial`: a clock's seconds, a stream's status
+  chip); every other part shows. Copied in `Clone`.
+- **[S-19001]** **The kind's part table, checked by the compiler.** `IPartTable<TPart>` is a type of the kind's
+  (`<Kind>Parts`) with static `Group(part)` and `Name(part)` (through the kind's `Str`), each a switch expression with an arm
+  per member and no discard arm, and optional `StartsHidden(part)` and `KeepsOne`. The build treats warnings as errors and
+  silences only CS8524 (an undefined value, which the repair drops first, `Directory.Build.props`), so a member added without a
+  group or a name fails the build with CS8509 (checked 2026-12-12: a member added to `ItemPart` failed both of
+  `ItemParts`' switches).
+- **[S-19002]** **What the look draws.** A part shows where the look the config is in offers it (`IHasParts.Offers`, every
+  part by default; Now playing's strip offers no cover) and it is not hidden (`PartRules.Shows`, `PartRules.Shown` in the
+  enum's order). A part not offered is neither drawn nor on the page. A hidden part takes no room: the face closes up as it
+  did when the part was a yes/no property.
+- **[S-19003]** **One page structure, one builder.** `PartLines.Add<TPart, TTable>(menu, config)` adds to the lines under the
+  looks (`WidgetMenuLines.StyleLines`: the Style tab where a kind has looks, the Settings tab where it has none) one card per
+  group that has a part the look offers, in `PartGroup`'s order (Content, Details, Progress, Controls: one closed set for every
+  widget, its words and glyphs `PartGroups`'), each part a switch named by the table. No widget builds a part's switch by
+  hand. The item lists keep their one reorderable checklist of parts (`ItemMenuLines.Parts`, [S-16672], [S-16950]) over the
+  same contract and rules.
+- **[S-19004]** **Turning a part on or off** (`PartRules.Set`) keeps the list in the enum's order. Where the face is its parts
+  and nothing else (`KeepsOne`: Now playing, [S-16501]) the last offered part shown stays: the switch does nothing (a face
+  of nothing is no face). A face that stands without its parts (a clock without its seconds) may leave every one out.
+- **[S-19005]** **One wire shape.** `"hiddenParts": ["album", "next"]`, the members' camelCase names, through the one
+  `PartsJsonConverter<TPart>` on the property (an item list's `"partOrder"` too). It never throws: an unknown name, a number or
+  any other token in the list reads as an undefined value the repair drops; a value that is no list reads as none hidden. It
+  is attribute-made and generic, so the source-generated contexts build it under Native AOT as they build
+  `StyleJsonConverter<T>`.
+- **[S-19006]** **The load's repair** (`PartRules.Repair`, from the config's `Repair`): unknown and repeated parts dropped with
+  one note, the rest in the enum's order; where the face is its parts and every part it offers is hidden, every part shows
+  again, with a note.
+- **[S-19007]** **The item base is on the contract.** `IItemParts` is `IHasParts<ItemPart>` plus its `PartOrder`; its table is
+  `ItemParts` (the base's words; a kind may name a part its own way on its checklist, a device's end its "Percentage"). An
+  item list may leave every part out (no `KeepsOne`): its items then show their title ([S-16950]).
 
 ## About and the settings file
 

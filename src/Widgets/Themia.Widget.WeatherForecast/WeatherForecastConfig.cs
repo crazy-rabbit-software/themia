@@ -82,9 +82,11 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     public const int MostDays = 14;
 
     /// <summary>[S-16946] The parts left out: the sky in words (what was the table's second line) by default.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [ItemPart.Subtitle];
 
     /// <summary>[S-16950] The parts' order: the table's columns.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-16673] The grid blocks between two days (not in the table).</summary>
@@ -112,7 +114,7 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     {
         var repairs = new List<string>();
         Gap = ItemOrder.Repaired(Gap, "forecast", repairs);
-        HiddenParts = ItemOrder.Repaired(HiddenParts, "forecast", repairs);
+        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, "forecast"));
         PartOrder = ItemOrder.Repaired(PartOrder, "forecast", repairs);
         return repairs;
     }

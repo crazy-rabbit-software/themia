@@ -22,24 +22,13 @@ public readonly record struct ItemChoice(string Id, string Name, string Glyph);
 /// </summary>
 public static class ItemMenuLines
 {
-    /// <summary>The base's words for a part (the kind may say its own: a device's end is its "Percentage").</summary>
-    public static string PartName(ItemPart part) => (part switch
-    {
-        ItemPart.Lead => Str.Items_Part_Lead,
-        ItemPart.Title => Str.Items_Part_Title,
-        ItemPart.Subtitle => Str.Items_Part_Subtitle,
-        ItemPart.End => Str.Items_Part_End,
-        ItemPart.Bar => Str.Items_Part_Bar,
-        _ => Str.Items_Part_Note,
-    }).Text();
-
     /// <summary>[S-16672] A device item's words for its parts: its end is its "Percentage".</summary>
-    public static string DevicePartName(ItemPart part) => part == ItemPart.End ? Str.Items_Part_Reading.Text() : PartName(part);
+    public static string DevicePartName(ItemPart part) => part == ItemPart.End ? Str.Items_Part_Reading.Text() : ItemParts.Name(part);
 
     /// <param name="offered">The parts the kind's items have, in its own order.</param>
     /// <param name="choices">Every item of the kind there now, hidden ones too, in its own order; null where the items are data, not picked (mail, meetings).</param>
     /// <param name="own">The kind's own lines in the parts' section (a Bluetooth item's connection word, a meeting's place).</param>
-    /// <param name="name">The kind's word for a part; null for the base's.</param>
+    /// <param name="name">The kind's word for a part; null for the base's (<see cref="ItemParts.Name"/>).</param>
     public static void List<TConfig>(WidgetMenuLines menu, TConfig config, IReadOnlyList<ItemPart> offered, IReadOnlyList<ItemChoice>? choices = null, IReadOnlyList<SettingsLine>? own = null, Func<ItemPart, string>? name = null)
         where TConfig : IItemList
     {
@@ -132,7 +121,7 @@ public static class ItemMenuLines
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(offered);
-        name ??= PartName;
+        name ??= ItemParts.Name;
 
         var ordered = ItemOrder.Parts(offered, config.PartOrder).ToList();
         void Move(int from, int to)
@@ -152,16 +141,8 @@ public static class ItemMenuLines
         for (var i = 0; i < ordered.Count; i++)
         {
             var part = ordered[i];
-            var shown = !config.HiddenParts.Contains(part);
-            var flip = menu.Command(null, name(part), () =>
-            {
-                config.HiddenParts.Remove(part);
-                if (shown)
-                {
-                    config.HiddenParts.Add(part);
-                    config.HiddenParts.Sort();
-                }
-            });
+            var shown = Themia.Sdk.Parts.PartRules.Shows(config, part);
+            var flip = menu.Command(null, name(part), () => Themia.Sdk.Parts.PartRules.Set<ItemPart, ItemParts>(config, part, !shown));
             var moved = new Action<int, int>((from, to) => menu.Command(null, name(part), () => Move(from, to)).Run());
             lines.Add(new SettingsItem($"part:{part}", name(part), null,
             [

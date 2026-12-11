@@ -59,7 +59,7 @@
             "locationName": "Sydney, New South Wales, Australia",
             "useDeviceLocation": false,
             "hiddenParts": [
-              "Subtitle"
+              "subtitle"
             ],
             "partOrder": [],
             "gap": 0,

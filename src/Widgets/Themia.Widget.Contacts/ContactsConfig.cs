@@ -44,9 +44,11 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
     }
 
     /// <summary>[S-16946] The parts left out: the number (it is on the menu) by default.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [ItemPart.End];
 
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
     /// <summary>[S-563] The shared keys brought back inside their range; a note each.</summary>
@@ -60,7 +62,7 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
         }
 
         AccountIds = ids;
-        HiddenParts = ItemOrder.Repaired(HiddenParts, kind, repairs);
+        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, kind));
         PartOrder = ItemOrder.Repaired(PartOrder, kind, repairs);
         return repairs;
     }
