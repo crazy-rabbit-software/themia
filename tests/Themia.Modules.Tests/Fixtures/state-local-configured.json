@@ -195,10 +195,9 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
-            "style": "calendar",
+            "style": "bars",
             "period": "Month",
             "rows": 5,
-            "lines": 1,
             "showAverage": true,
             "showPercent": false
           }
@@ -223,10 +222,9 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
-            "style": "donut",
+            "style": "reading",
             "period": "Week",
             "rows": 5,
-            "lines": 1,
             "showAverage": true,
             "showPercent": false
           }
@@ -254,7 +252,6 @@
             "style": "apps",
             "period": "Month",
             "rows": 8,
-            "lines": 2,
             "showAverage": false,
             "showPercent": true
           }

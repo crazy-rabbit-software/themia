@@ -221,28 +221,13 @@ public sealed class ScreenTimeLinks
 }
 
 /// <summary>
-/// The screen-time widgets' shared look on the family's roles ([S-6705]): an app is the accent at its
-/// rank's step ([S-2272]), a part not in focus is drawn as its wash, durations in tooltips.
+/// The screen-time widgets' shared words and the one way to hide an app.
 /// </summary>
 public static class ScreenTimeLook
 {
-    /// <summary>
-    /// [S-2272] [S-6706] A part's brush: the accent for an app on the ramp, the tertiary text role for
-    /// Other and the apps past it. Shared brushes: the tone's alpha goes on the shape
-    /// (<see cref="ScreenTimeRules.Opacity"/>), never on the brush.
-    /// </summary>
-    public static Brush Brush(ScreenTimeTone tone) => Family.Brush(tone.Accent ? ColourRole.Accent : ColourRole.TextTertiary);
-
-    /// <summary>"Name — 3h 24m · 41%".</summary>
-    public static string Tip(ScreenTimeSegment segment, long total)
-        => $"{segment.Name} — {ScreenTimeRules.FormatDuration(segment.Seconds)} · {Percent(segment.Seconds, total)}";
-
+    /// <summary>[S-453] An app's share of the shown total as a percent ("34%").</summary>
     public static string Percent(long seconds, long total)
         => LocaleFormat.Percent(Strings.Current, Math.Round(ScreenTimeRules.Share(seconds, total) * 100));
-
-    /// <summary>A day's date as a tooltip reads it: "Today", "Yesterday", "Mon 6 Oct".</summary>
-    public static string DayTip(string date, LocalDay today)
-        => LocalDay.TryParse(date, out var day) ? Formatting.DayHeading(day.Date, today.Date) : date;
 
     /// <summary>
     /// [S-455] [S-3322] Hide an app from every screen-time widget. Its time is still recorded; the

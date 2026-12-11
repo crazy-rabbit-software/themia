@@ -2,6 +2,5 @@
   "screenTime.label": "Czas ekranu",
   "screentime.metric.average": "Średnia dzienna",
   "screentime.metric.percent": "Udział w całości",
-  "styles.screenTimeChart.bars": "Słupki",
-  "styles.screenTimeChart.calendar": "Kalendarz"
+  "styles.screenTimeChart.bars": "Słupki"
 }

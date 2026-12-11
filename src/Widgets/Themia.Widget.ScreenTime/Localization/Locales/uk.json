@@ -2,6 +2,5 @@
   "screenTime.label": "Час використання",
   "screentime.metric.average": "Середнє за день",
   "screentime.metric.percent": "Частка від загального",
-  "styles.screenTimeChart.bars": "Стовпчики",
-  "styles.screenTimeChart.calendar": "Календар"
+  "styles.screenTimeChart.bars": "Стовпчики"
 }

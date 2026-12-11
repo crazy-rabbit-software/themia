@@ -2,6 +2,5 @@
   "screenTime.label": "Bildschirmzeit",
   "screentime.metric.average": "Tagesdurchschnitt",
   "screentime.metric.percent": "Anteil an der Gesamtzeit",
-  "styles.screenTimeChart.bars": "Balken",
-  "styles.screenTimeChart.calendar": "Kalender"
+  "styles.screenTimeChart.bars": "Balken"
 }

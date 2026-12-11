@@ -2,6 +2,5 @@
   "screenTime.label": "Lokacin allo",
   "screentime.metric.average": "Matsakaicin kullum",
   "screentime.metric.percent": "Kaso na jimla",
-  "styles.screenTimeChart.bars": "Sanduna",
-  "styles.screenTimeChart.calendar": "Kalanda"
+  "styles.screenTimeChart.bars": "Sanduna"
 }

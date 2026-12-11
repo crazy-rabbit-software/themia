@@ -2,6 +2,5 @@
   "screenTime.label": "Ekran süresi",
   "screentime.metric.average": "Günlük ortalama",
   "screentime.metric.percent": "Toplamdaki pay",
-  "styles.screenTimeChart.bars": "Çubuklar",
-  "styles.screenTimeChart.calendar": "Takvim"
+  "styles.screenTimeChart.bars": "Çubuklar"
 }

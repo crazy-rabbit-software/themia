@@ -2,6 +2,5 @@
   "screenTime.label": "স্ক্রিন টাইম",
   "screentime.metric.average": "দৈনিক গড়",
   "screentime.metric.percent": "মোটের অংশ",
-  "styles.screenTimeChart.bars": "বার",
-  "styles.screenTimeChart.calendar": "ক্যালেন্ডার"
+  "styles.screenTimeChart.bars": "বার"
 }

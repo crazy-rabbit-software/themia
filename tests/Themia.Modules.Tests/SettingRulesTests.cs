@@ -103,11 +103,13 @@ public class SettingRulesTests
     }
 
     [Fact]
-    public void S6074_the_screen_time_list_offers_its_average_over_a_window_alone()
+    public void S6074_the_screen_time_list_offers_its_figures_on_its_own_face_and_the_average_over_a_window_alone()
     {
-        Assert.Empty(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars }.ShownSettings);
-        Assert.Empty(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }.ShownSettings);
-        Assert.Equal([ScreenTimeSetting.Average], new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week }.ShownSettings);
+        Assert.False(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars }.Offers(ScreenTimeKeys.Percent));
+        Assert.False(new ScreenTimeConfig { Style = ScreenTimeStyle.Reading }.Offers(ScreenTimeKeys.Average));
+        Assert.True(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }.Offers(ScreenTimeKeys.Percent));
+        Assert.False(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }.Offers(ScreenTimeKeys.Average));
+        Assert.True(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week }.Offers(ScreenTimeKeys.Average));
     }
 
     [Fact]

@@ -4995,8 +4995,8 @@ are cited from there, the ones it replaced are marked.
 - **[S-455]** *(The list moved out of the config into the shared preferences, [S-3322].)*
   Right-click "Hide from list" adds an app key to `Hidden`; hidden apps leave every
   view and the totals re-base. The page lists every app with its tick while it is shown ([S-3323]).
-- **[S-456]** A window of Bars: one bar per day, stacked by app in the legend's order, scaled to the
-  busiest day, its two ends labelled ([S-3331]). Calendar: seven columns, padded so the window ends on the
+- **[S-456]** A window of Bars: one column per day on the one chart, scaled to the busiest day, its two ends labelled
+  ([S-3331]; the stacks by app went 2026-12-11). *(The Calendar is retired with its style, [S-17410]:)* Calendar: seven columns, padded so the window ends on the
   last cell, each day a ring of its share of the busiest day (the Chart block's ring, [S-6717]; a dot
   under 16), today's weekday letter primary (the quartile shades and today's outline went: an opacity per
   level is not a token).
@@ -5036,8 +5036,7 @@ SPEC.md with a section each, what every view holds alike (the tracker, the day l
 (`ScreenTimeWiring`); no ladder is left. What they share stays here: the SDK's `Widgets/{ScreenTimeRules,
 ScreenTimePreferences,ScreenTimeDay}.cs` and `Model/Configs/ScreenTimeSettings.cs` (the period, the chart
 style and the settings the configs share), Themia.Sdk.WinUI's `Widgets/ScreenTimeShared.cs`
-(data, links, the look on the family's roles with each app the accent at its rank's step, `ScreenTimeLook.Brush`,
-and a part not in focus at its wash, the day navigation on the Header block's parts), `Widgets/ScreenTimeSample.cs` (the previews' fixture) and
+(data, links, the share's words and the one way to hide an app, `ScreenTimeLook`, the day navigation on the tool line), `Widgets/ScreenTimeSample.cs` (the previews' fixture) and
 `Shell/ScreenTimeMenuLines.cs` (the menus' shared lines), the `IScreenTimeSource` contract; Core's
 `Widgets/ScreenTimeTracker.cs` and `Storage/ScreenTimeStore.cs`; the host's `Services/ScreenTimeService.cs`.
 Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, the module host's
@@ -5048,8 +5047,9 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   (`screenTimeChart`, `screenTimeDonut`, `screenTimeApps`) and add-menu entry in System › Screen time ([S-3511]). They read the
   one tracker ([S-450], [S-458]); none has a timer or polls. The reading `screenTime` joined them as a
   fourth (2026-11-12, [S-11500]): the chart's figure became it. Since 2026-12-08 the four are one kind, `screenTime`,
-  whose styles are their faces (Total, Apps, Bars, Calendar, Donut; [S-17410], its module's `SPEC.md`); a placed chart,
-  donut or app list becomes it in its face ([S-17411]).
+  whose styles are its faces; since 2026-12-11 (owner: the screen-time widgets "cleaned up with the rules i already gave
+  you") Total, Apps and Bars, each one item base or the one chart ([S-17410], its module's `SPEC.md`); the Calendar and
+  the Donut went, and the folded kinds are no longer read ([S-17411] retired).
 - **[S-3321]** Each widget has its own `Period` (Day, Week = last 7 days, Month = last 30 days, rolling
   and ending today; an unknown value reads as Day). A day period has the day navigation of [S-454]
   in the header (the donut and the list, each its own pinned day); a window shows its name there.
@@ -5079,18 +5079,14 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   day period's today turns over at midnight while nothing accrues). Idle, locked or with Themia in
   front, the history stands still and nothing redraws. A lock, an unlock, the preferences, the
   history loaded and the icons filled in still tell them at once.
-- **[S-3325]** A screen-time drawing moves in place (`KeyedParts`): the donut keeps one wedge per app
-  and Other across reads (a read writes an arc's geometry and its tooltip only when they say
-  something else; a new app gets a new wedge, one that left is let go); the chart builds its drawing
-  only for a new style, number of days, plan, size, today, first day or language, and otherwise
-  sets each bar's parts (kept per app in their bar, the stack laid again only when its apps or
-  their order changed) and each tooltip that changed, and shades the calendar in place. The app
-  list reuses its rows by position ([S-3351]).
+- **[S-3325]** A screen-time drawing moves in place: the total and the apps are item bases (`ItemFace`, `ItemList`), which
+  reuse their items; the bars are the one chart, which sets its model in place ([S-3331]). (The donut's keyed wedges and
+  the chart's own bars went with them, 2026-12-11.)
 
 ### Chart
 
-- **[S-3330]** `ScreenTimeChartConfig`: `Period` Week (default) or Month (a day reads as the week)
-  and its style Bars (default) or Calendar ([S-3336]: an unknown one is repaired to Bars at load).
+- **[S-3330]** The Bars face's period: Week (default) or Month; a day reads as the week (`ScreenTimeRules.ChartPeriod`).
+  (Its Calendar style went 2026-12-11, [S-17410].)
 - [S-3331], [S-3332], [S-3333], [S-3334]: moved with the Screen time: chart widget into its module's `SPEC.md` (now the screen-time family's, `src/Widgets/Themia.Widget.ScreenTime/`).
 
 ### Donut
@@ -5120,7 +5116,8 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   again when their theme changes.
 - **[S-3351]** The config's rows ([S-11510]); when apps are left over the last row is
   Other, so the rows add up to the total (`ScreenTimeRules.ListNamed`). Rows are reused by position.
-- **[S-2272]** **One palette: the apps of a period are a ramp of the accent by rank**
+- **[S-2272]** *(Retired 2026-12-11: the stacked bars, the ring and the list's dots it coloured are gone; an app is its icon,
+  [S-3350].)* **One palette: the apps of a period are a ramp of the accent by rank**
   (`ScreenTimeRules.Ramp`, `Tones`, `ToneOf`, `ScreenTimeTone`): the app with the most time among what
   the widget shows (its segments, busiest first, ties by key, so the order is stable) the accent at
   100 %, then 72 %, 50 %, 32 %; Other and every app past the fourth the tertiary text role at the
@@ -5128,9 +5125,8 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   every bar of the period, the list's dot and the ring. The alpha is the shape's opacity, never the
   shared brush's (`ScreenTimeLook.Brush`); a part pointed at or picked on the view is drawn at full
   strength and every other at its tone times the links' 0.6 or 0.3 (`ScreenTimeRules.Opacity`, [S-11902]). Tests `ScreenTimeRulesTests.S2272_`.
-- **[S-3355]** Debug renders: `--render widget <ScreenTimeChart|ScreenTimeDonut|ScreenTimeApps>
-  --state sample|hovered|selected` draw a fixed month of sample use (ten apps, quieter weekends, a
-  6 h day limit, Microsoft Edge over its 1 h; Google is named nowhere Themia shows of itself, [S-3562]) through
+- **[S-3355]** Debug renders: `--render widget screenTime --style reading|apps|bars
+  --state sample|hovered|selected|empty|off` draw a fixed month of sample use (ten apps, quieter weekends; Google is named nowhere Themia shows of itself, [S-3562]) through
   `SampleScreenTime`; `hovered` lights Code and `selected` selects Edge through the render's one board, so every card on the page shows it.
   `packaged` lists the packaged apps running on the machine by their real executables, and
   Explorer, so their icons go through [S-3960]'s path.
@@ -5145,9 +5141,9 @@ with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]; the kit's
 rows for it, [S-11541]). Tests: each module's, `OfficeRecipesTests` (the groups).
 
 - **[S-11520]** **Screen time**, a ready-made group (`ReadyMadeGroups.ScreenTime`, home System), three `screenTime` widgets in their faces:
-  the reading (300 × 100, with its header) over the bars (300 × 116) over the apps for the week
-  (`{ "period": "Week" }`, five rows, headerless, 300 × 164), one column, one panel: what the old
-  Screen time card showed, tighter. Each box is the size its kind takes with that header.
+  the total (300 × 60, one row item) over the bars (300 × 116) over the apps for the week (`{ "period": "Week" }`, five
+  row items, 300 × 300), one column, one panel: what the old Screen time card showed, tighter. Each box is its face's
+  natural.
 
 ## Layout pass over the ported widgets
 
@@ -7971,9 +7967,8 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
   [S-11903]), and the agenda's day heading (its event rows are their events, [S-3623], never their day, [S-11965]).
   A day redrawn under the pointer lets its hover go.
 - **[S-11924]** `weatherForecast` publishes and lights a day's row, column, cell or (curve) column marker
-  behind the line; `screenTime`'s Bars and Calendar the day its pointer or Left / Right is on
-  ([S-3307]) as it always lit it, and another widget's day the same way (its bar or ring whole, the others at
-  0.6) when its period holds it (`ScreenTimeRules.DayIndex`); `habitTracker` the cells of its one heatmap for the
+  behind the line (`screenTime`'s Bars no longer: they are the one chart, which has no pointed day, 2026-12-11);
+  `habitTracker` the cells of its one heatmap for the
   list as marks of their day, under a daily cadence (`HabitPeriods.Day`, [S-11926]); a habit's dot and a cell of a
   habit's own grid are that habit's day, one of several on it, and take no part ([S-11965]).
 - **[S-11925]** *(Retired by [S-11965], 2026-11-19: the rows on a day are not the day; `tasks` takes no part,
@@ -7985,10 +7980,10 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
 - **[S-11927]** The selected day is also followed by `weatherForecast`, which marks it with the picked look
   where it shows it (the selected fill and the accent pill on its row, column or cell). *(The week planner, which
   started at it, was removed 2026-12-08, [S-17689].)*
-- **[S-11928]** The screen-time faces with a day (`screenTime` as Total, Donut or Apps, its
+- **[S-11928]** The screen-time faces with a day (`screenTime` as Total or Apps, its
   period Day) show the selected day as far as their day arrows reach (`ScreenTimeRules.PinFor`): a day after
   today is today, a day before the history's oldest (89 days back) that oldest day; a selection let go is
-  today again. The chart (Bars, Calendar) draws windows that end today (a week, a month) and does not follow it.
+  today again. The Bars draw windows that end today (a week, a month) and does not follow it.
 
 The event under the pointer (`HoveredEvent`, [S-3623]) beyond the calendars and the next meeting:
 
@@ -8123,7 +8118,7 @@ Topics:
 | `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | none |
 | `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
 | `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `networkDownload`, `networkUpload`, `ping`, `stock` |
-| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` |
+| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `weatherForecast` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
 | `HoveredDrive` | Hover | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
@@ -9455,8 +9450,9 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   `ReadyMadeGroupsTests.S12802_`.
 - **[S-12803]** **The screen time widgets' day line is a day's alone**: for a day it says which with its arrows
   ([S-454]); for a window (the last 7 or 30 days) there is no line and its sizing counts none
-  (`ScreenTimeRules.DayLine`: 24 or 0), so the reading is 76, the chart and the apps 24 shorter; the window is the
-  page's choice and the Header's to name. The ready-made Screen time group's boxes follow (76, 116, 164). Test
+  (`ScreenTimeRules.DayLine`: 24 or 0), so the apps are 24 shorter; the total's day is its own title and steps
+  ([S-11500]), the bars draw no day line. The window is the page's choice and the Header's to name. The ready-made Screen
+  time group's boxes follow (60, 116, 300). Test
   `ScreenTimeRulesTests.S12803_`.
 - **[S-12804]** **A one-readout face fills its card** (owner, 2026-11-17: "the clock widget does not stretch out to
   fill the space properly, there is way too much spacing in it"; 2026-11-19: "the clock widget has too big of a

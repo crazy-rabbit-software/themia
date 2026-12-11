@@ -347,9 +347,9 @@ public static class ReadyMadeGroups
     /// <summary>[S-11520] Screen time: the week's total over its bars over the apps, one panel.</summary>
     public static ReadyMadeGroup ScreenTime { get; } = Headed(new("screenTime", Str.Groups_Recipe_ScreenTime, Str.Groups_Recipe_ScreenTimeAbout, Glyphs.ScreenTime, AddFolderId.System,
     [
-        new("screenTime", new(0, 0, 300, 76)),
-        new("screenTime", new(0, 76, 300, 116), Config: """{ "style": "bars" }"""),
-        new("screenTime", new(0, 192, 300, 150), Config: """{ "style": "apps", "period": "Week" }"""),
+        new("screenTime", new(0, 0, 300, 60)),
+        new("screenTime", new(0, 60, 300, 116), Config: """{ "style": "bars" }"""),
+        new("screenTime", new(0, 176, 300, 300), Config: """{ "style": "apps", "period": "Week" }"""),
     ]) { Starter = 6 });
 
     /// <summary>[S-14600] A single metric's height in a group: its one row, whole grid cells.</summary>

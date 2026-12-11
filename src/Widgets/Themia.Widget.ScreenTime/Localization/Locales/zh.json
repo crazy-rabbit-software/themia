@@ -2,6 +2,5 @@
   "screenTime.label": "屏幕使用时间",
   "screentime.metric.average": "日均用时",
   "screentime.metric.percent": "占总时长比例",
-  "styles.screenTimeChart.bars": "柱状图",
-  "styles.screenTimeChart.calendar": "日历"
+  "styles.screenTimeChart.bars": "柱状图"
 }

@@ -1,46 +1,70 @@
+using Themia.App.Shell;
 using Themia.App.Shell.Config;
+using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Xunit;
 
 namespace Themia.Widget.ScreenTime.Tests;
 
-/// <summary>[S-11500]..[S-11502] The screen-time reading: its one height, its words, its menu.</summary>
+/// <summary>[S-11500]..[S-11503] The screen-time total: one row item, its words, its steps, its menu.</summary>
 public sealed class ScreenTimeTests
 {
-    private static WidgetDescriptor Kind => new ScreenTimeModule().Descriptor;
-
     [Fact]
-    public void S11500_one_height_the_28_and_its_line_under_160_to_320_wide()
+    public void S11500_one_row_item_one_item_tall_220_to_520_wide()
     {
-        var sizing = Kind.Sizing(new ScreenTimeConfig());
-        var height = FamilySpace.ContentTop + ScreenTimeReading.DayLine(ScreenTimePeriod.Week) + FamilyType.Big28.LineHeight + FamilyType.Under(FamilyType.Big28).LineHeight + FamilySpace.Inset;
-        Assert.Equal(new SizeDip(200, height), sizing.Natural);
-        // [S-12833] It scales down as one to its figure at 9, its line under giving way; the day line stays.
-        var least = ScreenTimeReading.Face().LeastBox();
-        // [S-18674] Waiting for its Set up (not recording), its least is no narrower than the message's.
-        var message = Themia.Sdk.Bases.Message.MessageLayout.LeastWidth(sizing.Min.Height, Themia.Sdk.Bases.Message.MessageLayout.Widest);
-        Assert.Equal((Math.Max(Math.Ceiling(least.Width + 24), message), Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
-        Assert.Equal(Math.Max(Themia.Sdk.WidgetSizing.LeastScaled, Math.Ceiling(least.Height + 24 + ScreenTimeReading.DayLine(ScreenTimePeriod.Week))), sizing.Min.Height);
-        Assert.Equal(SizeStretch.Ceiling, sizing.Max.Height);
+        var sizing = ScreenTimeReading.Sizing(ScreenTimePeriod.Week);
+        Assert.Equal(ItemBases.Face(ItemBase.Row, ScreenTimeReading.Shape(ScreenTimePeriod.Week), 0, 0).Natural.Height, sizing.Natural.Height);
+        Assert.True(sizing.KeepsHeight);
+        Assert.Equal(300, sizing.Natural.Width);
         Assert.Empty(sizing.Problems());
 
-        // The widest figure fits its natural width inside the inset (a smaller card draws it scaled down, [S-12833]).
-        Assert.True(ReadoutRules.Width(FamilyType.Big28, new ReadoutText(ScreenTimeRules.FormatDuration(ScreenTimeReading.WorstSeconds))) <= sizing.Natural.Width - (2 * FamilySpace.Inset));
+        // A day's two steps stand in the row's slot: the card keeps room for them beside the widest total.
+        Assert.Equal(0, ScreenTimeReading.Shape(ScreenTimePeriod.Week).Controls);
+        Assert.Equal(2, ScreenTimeReading.Shape(ScreenTimePeriod.Day).Controls);
+        Assert.True(ScreenTimeReading.Sizing(ScreenTimePeriod.Day).Min.Width >= sizing.Min.Width);
     }
 
     [Fact]
-    public void S11501_a_window_says_its_average_a_day_nothing_more()
+    public void S11501_a_window_reads_its_average_per_day_a_day_its_label()
     {
         var hour = 3600L;
-        var week = ScreenTimeReading.Headline(window: true, total: 28 * hour, days: 7);
-        Assert.Equal(28 * hour, week.Seconds);
-        Assert.Equal(Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(4 * hour))), week.Line);
-        Assert.Equal(string.Empty, ScreenTimeReading.Headline(false, 7 * hour, 1).Line);
+        var week = ScreenTimeReading.Total(window: true, total: 28 * hour, days: 7, dayLabel: "Today", []);
+        Assert.Equal(Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(4 * hour))), week.Title);
+        Assert.Equal(ScreenTimeRules.FormatDuration(28 * hour), week.End!.Value);
+        Assert.Equal(string.Empty, week.Subtitle);
+
+        var day = ScreenTimeReading.Total(false, 7 * hour, 1, "Yesterday", []);
+        Assert.Equal("Yesterday", day.Title);
+        Assert.Equal(Glyphs.Hours, day.Lead!.Glyph);
+    }
+
+    [Fact]
+    public void S11501_nothing_recorded_keeps_the_face_and_says_why()
+    {
+        // WR-48: the reading keeps its face, "--" drawn unavailable, why under it.
+        var off = ScreenTimeReading.Total(false, null, 1, "Today", []);
+        Assert.Equal("--", off.End!.Value);
+        Assert.Equal(ColourRole.TextDisabled, off.End.Role);
+        Assert.Equal(Str.WidgetsC_ScreenTime_NotRecording.Text(), off.Subtitle);
+
+        var none = ScreenTimeReading.Total(true, 0, 7, "Today", []);
+        Assert.Equal(Str.WidgetsC_ScreenTime_NoActivityPeriod.Text(), none.Subtitle);
+        Assert.Equal(ScreenTimeRules.FormatDuration(0), none.End!.Value);
+    }
+
+    [Fact]
+    public void S11503_a_focused_app_stands_in_place_of_the_total()
+    {
+        var app = new ScreenTimeSegment("code", "Visual Studio Code", @"C:\code.exe", 3600, 0.25, 0, false);
+        var item = ScreenTimeReading.Focused(app, 4 * 3600, []);
+        Assert.Equal(("Visual Studio Code", ScreenTimeLook.Percent(3600, 4 * 3600), ScreenTimeRules.FormatDuration(3600)), (item.Title, item.Subtitle, item.End!.Value));
     }
 
     [Fact]

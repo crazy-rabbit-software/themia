@@ -50,7 +50,7 @@ public sealed class ScreenTimeAppsMenuTests
     private WidgetMenuLines Build(ScreenTimeConfig config, IScreenTimeSource? source)
     {
         var lines = new WidgetMenuLines(() => _saves++);
-        ScreenTimeAppsMenu.Lines(lines, config, source);
+        ScreenTimeMenu.Lines(lines, config, source);
         return lines;
     }
 
@@ -69,7 +69,6 @@ public sealed class ScreenTimeAppsMenuTests
                 Str.Screentime_Cfg_Period.Text(),
                 "|",
                 Str.Kit_Rows.Text(),
-                Str.Kit_Lines.Text(),
                 ScreenTimeStr.Screentime_Metric_Average.Text(),
                 ScreenTimeStr.Screentime_Metric_Percent.Text(),
                 "|",
@@ -105,16 +104,11 @@ public sealed class ScreenTimeAppsMenuTests
     }
 
     [Fact]
-    public void S11510_rows_are_offered_and_lines_are_offered_only_with_figures_for_a_second()
+    public void S11510_rows_are_offered_and_no_lines()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day };
-        var rows = Line(Build(config, null).Lines, Str.Kit_Rows.Text());
-        Assert.Equal("5 rows", rows.Value);
-
-        // A day with no share shown has nothing for a second line; the share gives it one.
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, ShowPercent = true };
+        Assert.Equal("5 rows", Line(Build(config, null).Lines, Str.Kit_Rows.Text()).Value);
         Assert.DoesNotContain(Build(config, null).Lines, l => l.Text == Str.Kit_Lines.Text());
-        config.ShowPercent = true;
-        Assert.Single(Build(config, null).Lines, l => l.Text == Str.Kit_Lines.Text());
     }
 
     [Fact]
@@ -136,7 +130,7 @@ public sealed class ScreenTimeAppsMenuTests
         => Assert.IsType<SettingsTicks>(Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.Screentime_Cfg_Hidden.Text()));
 
     [Fact]
-    public void S455_the_hidden_apps_are_one_searchable_list_ticked_while_an_app_is_shown()
+    public void S3356_the_hidden_apps_are_one_searchable_list_ticked_while_an_app_is_shown()
     {
         var hidden = Hidden(new Tracker(ScreenTimePreferences.From(["spotify", "zz-gone"])));
 
@@ -151,7 +145,7 @@ public sealed class ScreenTimeAppsMenuTests
     }
 
     [Fact]
-    public void S455_a_tick_hides_an_app_or_shows_it_again_through_the_tracker()
+    public void S3356_a_tick_hides_an_app_or_shows_it_again_through_the_tracker()
     {
         var tracker = new Tracker(ScreenTimePreferences.From(["spotify"]));
         var hidden = Hidden(tracker);
@@ -168,7 +162,7 @@ public sealed class ScreenTimeAppsMenuTests
     }
 
     [Fact]
-    public void S457_no_limit_is_offered_anywhere()
+    public void S3356_no_limit_is_offered_anywhere()
     {
         // [S-457] retired (owner, 2026-12-11: "remove app limit functionality").
         foreach (var style in Enum.GetValues<ScreenTimeStyle>())

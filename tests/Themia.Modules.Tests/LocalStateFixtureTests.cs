@@ -57,11 +57,11 @@ public sealed class LocalStateFixtureTests
         var focus = Assert.IsType<FocusSessionConfig>(configs[5]);
         Assert.Equal((50, false), (focus.Minutes, focus.DoNotDisturb));
         var chart = Assert.IsType<ScreenTimeConfig>(configs[6]);
-        Assert.Equal((ScreenTimePeriod.Month, ScreenTimeStyle.Calendar), (chart.Period, chart.Style));
+        Assert.Equal((ScreenTimePeriod.Month, ScreenTimeStyle.Bars), (chart.Period, chart.Style));
         var donut = Assert.IsType<ScreenTimeConfig>(configs[7]);
-        Assert.Equal((ScreenTimePeriod.Week, ScreenTimeStyle.Donut), (donut.Period, donut.Style));
+        Assert.Equal((ScreenTimePeriod.Week, ScreenTimeStyle.Reading), (donut.Period, donut.Style));
         var apps = Assert.IsType<ScreenTimeConfig>(configs[8]);
-        Assert.Equal((ScreenTimeStyle.Apps, ScreenTimePeriod.Month, 8, 2, false, true), (apps.Style, apps.Period, apps.Rows, apps.Lines, apps.ShowAverage, apps.ShowPercent));
+        Assert.Equal((ScreenTimeStyle.Apps, ScreenTimePeriod.Month, 8, false, true), (apps.Style, apps.Period, apps.Rows, apps.ShowAverage, apps.ShowPercent));
         var folder = Assert.IsType<GalleryConfig>(configs[9]);
         Assert.Equal((GallerySource.Folder, @"D:\Pictures\Holidays", true, GalleryStyle.Mosaic, GalleryFit.Fit, false, 30, 12),
             (folder.Source, folder.Path, folder.Recursive, folder.Style, folder.Fit, folder.Shuffle, folder.SlideshowSeconds, folder.MaxImages));

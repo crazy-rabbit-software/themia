@@ -32,13 +32,4 @@ public sealed class ViewLinksDateTests
         Assert.Equal("2026-11-10", ScreenTimeRules.PinFor(today.Date.AddDays(-2), today));
         Assert.Equal(today.AddDays(-ScreenTimeRules.MaxHistoryOffset).Key, ScreenTimeRules.PinFor(today.Date.AddDays(-400), today));
     }
-
-    [Fact]
-    public void S11924_a_day_is_found_among_a_periods_days_or_not()
-    {
-        ScreenTimeDay[] days = [new("2026-11-10", 0, [], 0), new("2026-11-11", 0, [], 0), new("2026-11-12", 0, [], 0)];
-
-        Assert.Equal(1, ScreenTimeRules.DayIndex(days, new DateOnly(2026, 11, 11)));
-        Assert.Null(ScreenTimeRules.DayIndex(days, new DateOnly(2026, 11, 13)));
-    }
 }

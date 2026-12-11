@@ -2,6 +2,5 @@
   "screenTime.label": "Экранное время",
   "screentime.metric.average": "Среднее за день",
   "screentime.metric.percent": "Доля от общего",
-  "styles.screenTimeChart.bars": "Столбцы",
-  "styles.screenTimeChart.calendar": "Календарь"
+  "styles.screenTimeChart.bars": "Столбцы"
 }

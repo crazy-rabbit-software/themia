@@ -2,6 +2,5 @@
   "screenTime.label": "زمان استفاده",
   "screentime.metric.average": "میانگین روزانه",
   "screentime.metric.percent": "سهم از کل",
-  "styles.screenTimeChart.bars": "میله‌ها",
-  "styles.screenTimeChart.calendar": "تقویم"
+  "styles.screenTimeChart.bars": "میله‌ها"
 }

@@ -2,6 +2,5 @@
   "screenTime.label": "स्क्रीन टाइम",
   "screentime.metric.average": "दैनिक सरासरी",
   "screentime.metric.percent": "एकूणातील वाटा",
-  "styles.screenTimeChart.bars": "बार",
-  "styles.screenTimeChart.calendar": "कॅलेंडर"
+  "styles.screenTimeChart.bars": "बार"
 }
