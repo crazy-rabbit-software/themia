@@ -226,17 +226,7 @@
             936,
             24,
             290,
-            84
-          ]
-        },
-        {
-          "id": "gpuHistory",
-          "kind": "gpu",
-          "at": [
-            936,
-            108,
-            290,
-            64
+            148
           ],
           "config": {
             "style": "graphBelow"
@@ -362,17 +352,7 @@
             1250,
             24,
             262,
-            84
-          ]
-        },
-        {
-          "id": "cpuHistory",
-          "kind": "cpu",
-          "at": [
-            1250,
-            108,
-            262,
-            64
+            148
           ],
           "config": {
             "style": "graphBelow"
@@ -425,38 +405,18 @@
             1250,
             324,
             262,
-            84
-          ]
-        },
-        {
-          "id": "memoryHistory",
-          "kind": "memory",
-          "at": [
-            1250,
-            408,
-            262,
-            64
+            148
           ],
           "config": {
             "style": "graphBelow"
           }
         },
         {
-          "id": "memoryNow",
-          "kind": "memory",
-          "at": [
-            1250,
-            472,
-            262,
-            30
-          ]
-        },
-        {
           "id": "memoryAvailable",
           "kind": "memoryAvailable",
           "at": [
             1250,
-            502,
+            472,
             262,
             30
           ]
@@ -466,7 +426,7 @@
           "kind": "memoryCommitted",
           "at": [
             1250,
-            532,
+            502,
             262,
             30
           ]
@@ -476,7 +436,7 @@
           "kind": "memoryCached",
           "at": [
             1250,
-            562,
+            532,
             262,
             30
           ]
@@ -486,19 +446,9 @@
           "kind": "battery",
           "at": [
             1250,
-            624,
+            594,
             262,
             60
-          ]
-        },
-        {
-          "id": "batteryHistory",
-          "kind": "battery",
-          "at": [
-            1250,
-            684,
-            262,
-            64
           ]
         }
       ]
