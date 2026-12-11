@@ -155,6 +155,28 @@ internal static unsafe class DesktopIcons
         HookAndHide();
     }
 
+    /// <summary>
+    /// [S-5577] A press landed on Themia's desktop: a held list found shown is hidden again and hooked anew, the re-hide
+    /// cap starting over (the user came back to the desktop: no loop), and said in the log, so a show the hook did not
+    /// hear leaves a trace. UI thread.
+    /// </summary>
+    public static void Look()
+    {
+        if (!_holding || Find() is not { } shell || shell.List == 0)
+        {
+            return;
+        }
+
+        if (!DesktopIconRules.HideOnReturn(_holding, IsShown(shell.List)))
+        {
+            return;
+        }
+
+        Log.Warn(Scope, $"the desktop's icons were found shown at a press on Themia's desktop (list {shell.List:X}, {_rehides} re-hide(s) spent); hidden again");
+        _rehides = 0;
+        HookAndHide();
+    }
+
     /// <summary>[S-5504] Quit: the hold ends (unhooked first, so the show is not answered with a hide) and the list is shown as Windows has it. UI thread.</summary>
     public static void Release()
     {
@@ -338,7 +360,8 @@ internal static unsafe class DesktopIcons
             {
                 foreach (var watch in Watches)
                 {
-                    if (watch.Hook == hook && watch.List == hwnd)
+                    // [S-5503] Any icon list of that thread, not the one found at the hook: Explorer may have built a new one.
+                    if (watch.Hook == hook && (watch.List == hwnd || IsIconList(hwnd)))
                     {
                         match = watch;
                         break;
@@ -352,6 +375,15 @@ internal static unsafe class DesktopIcons
         {
             Log.Error(Scope, "the desktop icons hook threw", ex);
         }
+    }
+
+    /// <summary>[S-5503] Whether a window is an icon list by its class; the held list is looked up afresh by what hears it.</summary>
+    private static bool IsIconList(nint hwnd)
+    {
+        const string ListClass = "SysListView32";
+        var name = stackalloc char[ListClass.Length + 2];
+        var length = Win32.GetClassName(hwnd, name, ListClass.Length + 2);
+        return length == ListClass.Length && new ReadOnlySpan<char>(name, length).SequenceEqual(ListClass);
     }
 
     private sealed class IconWatch(nint list, Action changed) : IDisposable

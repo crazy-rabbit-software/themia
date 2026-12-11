@@ -132,6 +132,17 @@ public sealed class DesktopIntegrationTests
         Assert.False(DesktopIconRules.Rehide(holding: false, shown: true, rehidesSoFar: 0));
     }
 
+    [Fact]
+    public void S5577_a_press_on_the_desktop_hides_a_held_list_found_shown()
+    {
+        Assert.True(DesktopIconRules.HideOnReturn(holding: true, shown: true));
+
+        // A hidden list, an unreadable one and a released hold are left alone.
+        Assert.False(DesktopIconRules.HideOnReturn(holding: true, shown: false));
+        Assert.False(DesktopIconRules.HideOnReturn(holding: true, shown: null));
+        Assert.False(DesktopIconRules.HideOnReturn(holding: false, shown: true));
+    }
+
     [Theory]
     [InlineData(null, null, false)]
     [InlineData(0, null, false)]

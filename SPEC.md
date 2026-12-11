@@ -13021,7 +13021,17 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   `TaskbarCreated` (Explorer restarted) the new list is found, hooked and hidden. A list shown again
   more than `DesktopIconRules.MaxRehides` (8) times since the hold began (at start, and anew for each
   new Explorer) is left
-  shown, logged once: Themia never fights Explorer in a loop ([S-5575]).
+  shown, logged once: Themia never fights Explorer in a loop ([S-5575]). The hook answers the show of any
+  icon list of that thread (by its class), not only the window found when it was installed: a list
+  Explorer builds anew is looked up and hidden as the first was.
+- **[S-5577]** **Back on the desktop, Themia's icons are back** (owner, 2026-12-11: "sometimes when moving
+  the desktop icons around it looses focus of our application and then they look like the file explorer
+  native items, this is somewhat alright, but if i go back onto the desktop it never changes back to the
+  themia native look"): a press on Themia's desktop looks at the held list
+  (`DesktopIcons.Look`, from `ShellClicks.OnSurfacePressed`); found shown, it is hidden again and hooked
+  anew, the re-hide cap starting over (`DesktopIconRules.HideOnReturn`: the user came back, no loop),
+  and a warning says so in the log with the list and the re-hides spent. Not reproduced when written:
+  the cause of the show is not known, the log line is how the next one is told.
 - **[S-5576]** To UI Automation the surface's root outside edit mode is the desktop's list: its children are
   the items in the desktop's order (each by its place in the set), then the rest as the tree has them
   (`DesktopAutomation.Order`), reordered in the list XAML hands over. A managed list handed back instead
