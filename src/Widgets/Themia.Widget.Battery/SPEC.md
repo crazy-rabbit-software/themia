@@ -1,8 +1,8 @@
 # Battery (device item)
 
 The module `battery` ([S-6911]): this PC's battery as a device item on the item base (the root's ITEMS, DEVICES:
-[S-16630]..[S-16673], [S-16940]..[S-16957], [S-17180]); its history is the battery charge metric's graph (`batteryCharge`,
-[S-14713]), its facts `batteryFacts`, and the ready-made groups "Battery" and "Battery details" put it over them. Its tags
+[S-16630]..[S-16673], [S-16940]..[S-16957], [S-17180]); the battery charge metric that drew its history (`batteryCharge`)
+retired 2026-12-11 (WR-58), its facts are `batteryFacts`, and the ready-made groups "Battery" and "Battery details" put it over them. Its tags
 are this file's alone; the root `SPEC.md` holds the SDK's `BatteryRules` ([S-1180] the charge and the no-battery decision,
 [S-1187] the glyph) and `BatteryDetailRules` ([S-2425] the state in words, the times to full and to empty).
 

@@ -17,9 +17,7 @@
     "cpuFacts.cpuUptime.label",
     "cpuFacts.cpuUptime.desc",
     "cpuFacts.cpuTemperature.label",
-    "cpuFacts.cpuTemperature.desc",
-    "cpuFacts.cpuLoad.label",
-    "cpuFacts.cpuLoad.desc"
+    "cpuFacts.cpuTemperature.desc"
   ],
   "cpuFacts.cpuBaseSpeed.desc": "The processor's rated speed",
   "cpuFacts.cpuBaseSpeed.label": "CPU base speed",
@@ -27,8 +25,6 @@
   "cpuFacts.cpuCoreCount.label": "CPU core count",
   "cpuFacts.cpuHandles.desc": "How many kernel handles are open",
   "cpuFacts.cpuHandles.label": "Handles",
-  "cpuFacts.cpuLoad.desc": "How busy the processor is, with its history",
-  "cpuFacts.cpuLoad.label": "CPU load",
   "cpuFacts.cpuLogical.desc": "How many threads the processor runs at once",
   "cpuFacts.cpuLogical.label": "Logical processors",
   "cpuFacts.cpuProcesses.desc": "How many processes are running",

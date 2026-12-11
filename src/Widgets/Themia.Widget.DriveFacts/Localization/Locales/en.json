@@ -9,12 +9,8 @@
     "driveFacts.driveFileSystem.label",
     "driveFacts.driveFileSystem.desc",
     "driveFacts.driveType.label",
-    "driveFacts.driveType.desc",
-    "driveFacts.driveActivity.label",
-    "driveFacts.driveActivity.desc"
+    "driveFacts.driveType.desc"
   ],
-  "driveFacts.driveActivity.desc": "How much a drive reads and writes, with its history",
-  "driveFacts.driveActivity.label": "Drive activity",
   "driveFacts.driveCapacity.desc": "How much a drive holds",
   "driveFacts.driveCapacity.label": "Drive capacity",
   "driveFacts.driveFileSystem.desc": "A drive's file system",

@@ -11,7 +11,6 @@ using Themia.Widget.GpuFacts;
 [assembly: ThemiaWidget("gpuFan", typeof(GpuFanModule))]
 [assembly: ThemiaWidget("gpuClock", typeof(GpuClockModule))]
 [assembly: ThemiaWidget("gpuMemoryClock", typeof(GpuMemoryClockModule))]
-[assembly: ThemiaWidget("gpuLoad", typeof(GpuLoadModule))]
 
 namespace Themia.Widget.GpuFacts;
 
@@ -23,7 +22,7 @@ namespace Themia.Widget.GpuFacts;
 /// </summary>
 internal static class GpuKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } = Graphed(MetricKind.Opening(
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Opening(
     [
         new("gpuDedicatedMemory", "dedicated", Glyphs.Memory, MetricHistory.Readings, Str.Details_Gpu_Dedicated.Local(), GpuFactsStr.GpuFacts_GpuDedicatedMemory_Label.Local(), GpuFactsStr.GpuFacts_GpuDedicatedMemory_Desc.Local(),
             ["gpu", "graphics", "video memory", "vram", "dedicated memory"], () => new GpuDedicatedMemoryConfig()),
@@ -37,19 +36,7 @@ internal static class GpuKinds
             ["gpu", "graphics", "clock", "core clock", "mhz"], () => new GpuClockConfig()),
         new("gpuMemoryClock", "memoryClock", Glyphs.Gauge, MetricHistory.Readings, Str.Details_Gpu_MemoryClock.Local(), GpuFactsStr.GpuFacts_GpuMemoryClock_Label.Local(), GpuFactsStr.GpuFacts_GpuMemoryClock_Desc.Local(),
             ["gpu", "graphics", "memory clock", "mhz"], () => new GpuMemoryClockConfig()),
-        new("gpuLoad", "load", Glyphs.Gpu, MetricHistory.Series, Str.Details_Gpu_Load.Local(), GpuFactsStr.GpuFacts_GpuLoad_Label.Local(), GpuFactsStr.GpuFacts_GpuLoad_Desc.Local(),
-            ["gpu", "graphics", "load", "usage", "utilization"], () => new GpuLoadConfig()),
-    ], MetricOpens.TaskManager));
-
-    /// <summary>
-    /// [S-14710] [S-14713] Each series' graph (the hub's history: Area or Line, a span of the meters') and the history widget
-    /// it stands in for, a placed one replaced in place with its graph shown.
-    /// </summary>
-    private static IReadOnlyList<MetricKind> Graphed(IReadOnlyList<MetricKind> kinds) => [.. kinds.Select(kind => kind.Key switch
-    {
-        "load" => kind.Graphed(MetricGraph.Hub(), new MergeFrom("gpuHistory")),
-        _ => kind,
-    })];
+    ], MetricOpens.TaskManager);
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);
@@ -73,8 +60,6 @@ public sealed class GpuClockModule() : GpuMetricModule("clock");
 
 public sealed class GpuMemoryClockModule() : GpuMetricModule("memoryClock");
 
-public sealed class GpuLoadModule() : GpuMetricModule("load");
-
 public sealed class GpuDedicatedMemoryConfig() : GpuMetricConfig("dedicated");
 
 public sealed class GpuSharedMemoryConfig() : GpuMetricConfig("shared");
@@ -86,5 +71,3 @@ public sealed class GpuFanConfig() : GpuMetricConfig("fan");
 public sealed class GpuClockConfig() : GpuMetricConfig("clock");
 
 public sealed class GpuMemoryClockConfig() : GpuMetricConfig("memoryClock");
-
-public sealed class GpuLoadConfig() : GpuMetricConfig("load");

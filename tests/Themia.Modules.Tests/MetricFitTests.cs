@@ -127,7 +127,6 @@ public sealed class MetricFitTests
         Assert.Equal(ChartType.Bars, Default("weatherPrecipitation"));
         Assert.Equal(ChartType.Bars, Default("weatherUv"));
         Assert.Equal(ChartType.Area, Default("weatherTemperature"));
-        Assert.Equal(ChartType.Area, Default("cpuLoad"));
     }
 
     private static ChartType Default(string id) => ((IChartLooks)Metrics().Single(m => m.Kind.Id == id).Descriptor.CreateDefault()).Chart;

@@ -12,11 +12,11 @@ namespace Themia.Widget.CpuFacts.Tests;
 public sealed class CpuMetricTests
 {
     [Fact]
-    public void S14610_each_reads_the_load_the_counts_and_the_processor_and_charts_nothing()
+    public void S14610_each_reads_the_counts_and_the_processor_and_charts_nothing()
     {
         var wants = SystemInterests.For(new CpuSpeedConfig { Trend = MetricTrend.Arrow }, @"C:\");
 
-        Assert.Equal([FeedKey.Create(SystemSource.Cpu), FeedKey.Create(SystemSource.Performance), FeedKey.Create(SystemSource.Processor)], wants.Feeds);
+        Assert.Equal([FeedKey.Create(SystemSource.Performance), FeedKey.Create(SystemSource.Processor)], wants.Feeds);
         Assert.Empty(wants.Series);
     }
 

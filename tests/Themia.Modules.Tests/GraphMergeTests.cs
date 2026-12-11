@@ -62,11 +62,6 @@ public sealed class GraphMergeTests
     [InlineData("pressureGraph", "weatherPressure")]
     [InlineData("uvGraph", "weatherUv")]
     [InlineData("rainGraph", "weatherPrecipitation")]
-    [InlineData("cpuHistory", "cpuLoad")]
-    [InlineData("memoryHistory", "memoryInUse")]
-    [InlineData("gpuHistory", "gpuLoad")]
-    [InlineData("diskHistory", "driveActivity")]
-    [InlineData("batteryHistory", "batteryCharge")]
     [InlineData("pingHistory", "pingAverage")]
     [InlineData("airQualityGraph", "airIndex")]
     public void S14713_every_graph_kind_has_the_metric_that_stands_in_for_it(string graph, string metric)
@@ -87,7 +82,7 @@ public sealed class GraphMergeTests
         Assert.Equal("example.org", ((IPingHost)ping.Config).Host);
 
         // The span a history had by default is its metric's default: stored as none.
-        Assert.Equal(0, ((IMetricGraph)Merged(Load("""{ "kind": "cpuHistory", "graphSpanSeconds": 60 }""")).Config).Span);
+        Assert.Equal(0, ((IMetricGraph)Merged(Load("""{ "kind": "pingHistory", "graphSpanSeconds": 900 }""")).Config).Span);
 
         Assert.Equal("airPm10", Merged(Load("""{ "kind": "airQualityGraph", "measure": "Pm10", "hours": 96 }""")).Kind.Value);
         Assert.Equal("airOzone", Merged(Load("""{ "kind": "airQualityGraph", "measure": "ozone" }""")).Kind.Value);

@@ -11,9 +11,7 @@
     "gpuFacts.gpuClock.label",
     "gpuFacts.gpuClock.desc",
     "gpuFacts.gpuMemoryClock.label",
-    "gpuFacts.gpuMemoryClock.desc",
-    "gpuFacts.gpuLoad.label",
-    "gpuFacts.gpuLoad.desc"
+    "gpuFacts.gpuMemoryClock.desc"
   ],
   "details.gpu.none": "No graphics adapter",
   "gpuFacts.gpuDedicatedMemory.label": "GPU dedicated memory",
@@ -27,7 +25,5 @@
   "gpuFacts.gpuClock.label": "GPU clock",
   "gpuFacts.gpuClock.desc": "How fast the graphics card's engine runs now",
   "gpuFacts.gpuMemoryClock.label": "GPU memory clock",
-  "gpuFacts.gpuMemoryClock.desc": "How fast the graphics card's memory runs now",
-  "gpuFacts.gpuLoad.label": "GPU load",
-  "gpuFacts.gpuLoad.desc": "How busy the graphics card is"
+  "gpuFacts.gpuMemoryClock.desc": "How fast the graphics card's memory runs now"
 }

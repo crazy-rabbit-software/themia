@@ -7,19 +7,15 @@ using Xunit;
 
 namespace Themia.Widget.MemoryFacts.Tests;
 
-/// <summary>[S-2408] [S-14630] The memory's facts, a single metric each: the feeds, the fact a kind reads, the in-use line.</summary>
+/// <summary>[S-2408] [S-14630] The memory's facts, a single metric each: the feed, the fact a kind reads.</summary>
 public sealed class MemoryMetricTests
 {
     [Fact]
-    public void S14630_each_reads_the_performance_figures_and_in_use_s_line_the_memory_s_share_series()
+    public void S14630_each_reads_the_performance_figures_and_charts_nothing()
     {
-        Assert.Equal([FeedKey.Create(SystemSource.Performance)], SystemInterests.For(new MemoryAvailableConfig(), @"C:\").Feeds);
-        Assert.Empty(SystemInterests.For(new MemoryInUseConfig { Trend = MetricTrend.Arrow }, @"C:\").Series);
-
-        var line = SystemInterests.For(new MemoryInUseConfig { Trend = MetricTrend.Line }, @"C:\");
-        Assert.Equal(SystemInterests.Chart(SystemSource.Memory).Series, line.Series);
-        Assert.Contains(FeedKey.Create(SystemSource.Performance), line.Feeds);
-        Assert.Equal(MetricHistory.Series, new MemoryInUseConfig().History);
+        var wants = SystemInterests.For(new MemoryAvailableConfig { Trend = MetricTrend.Arrow }, @"C:\");
+        Assert.Equal([FeedKey.Create(SystemSource.Performance)], wants.Feeds);
+        Assert.Empty(wants.Series);
         Assert.Equal(MetricHistory.Readings, new MemoryPageFileConfig().History);
     }
 

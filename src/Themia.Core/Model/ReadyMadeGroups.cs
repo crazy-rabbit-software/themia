@@ -81,22 +81,21 @@ public static class ReadyMadeGroups
     private const string Scope = "ready-made";
 
     /// <summary>
-    /// [S-2474] [S-11090] [S-14713] This PC: the four readings in one column of one width, each over its graph, the metric
-    /// it is with its graph shown (owner, 2026-11-15: "the this pc group should be one column not multiple"); the network's
-    /// graph is the Download widget's, its history under its item ([S-1194]).
+    /// [S-2474] [S-11090] [S-14713] This PC: the four readings in one column of one width, each over its graph, the reading
+    /// again with its history under its item (owner, 2026-11-15: "the this pc group should be one column not multiple"; the
+    /// old single metrics drawing Line gone, WR-58); the network's graph is the Download widget's ([S-1194]). The graphs stand
+    /// at their least height so the column fits the work area under its header.
     /// </summary>
     public static ReadyMadeGroup ThisPc { get; } = Headed(new("thisPc", Str.Groups_Recipe_ThisPc, Str.Groups_Recipe_ThisPcAbout, Glyphs.Display, AddFolderId.System,
     [
         new("cpu", new(0, 0, 344, 60)),
-        new("cpuLoad", new(0, 60, 344, 64), Config: Graph),
-        new("memory", new(0, 124, 344, 60)),
-        new("memoryInUse", new(0, 184, 344, 64), Config: Graph),
-        // The drive's activity's own span is five minutes; in this group the four graphs span one minute alike, so the
-        // group's page reads one Chart span, not "Mixed" ([S-11751]).
-        new("disk", new(0, 248, 344, 60)),
-        new("driveActivity", new(0, 308, 344, 64), Config: """{ "trend": "Line", "span": 60 }"""),
-        new("network", new(0, 372, 344, 60)),
-        new("networkDownload", new(0, 432, 344, 120), Config: GraphBelow),
+        new("cpu", new(0, 60, 344, 90), Config: GraphBelow),
+        new("memory", new(0, 150, 344, 60)),
+        new("memory", new(0, 210, 344, 90), Config: GraphBelow),
+        new("disk", new(0, 300, 344, 60)),
+        new("disk", new(0, 360, 344, 90), Config: GraphBelow),
+        new("network", new(0, 450, 344, 60)),
+        new("networkDownload", new(0, 510, 344, 120), Config: GraphBelow),
     ]) { Starter = 2 });
 
     /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next meeting and the tasks under them.</summary>
@@ -134,11 +133,11 @@ public static class ReadyMadeGroups
 
     // ---- [S-11090] The system readings' groups: each old card's look, made of its atoms ----------------
 
-    /// <summary>[S-11090] [S-14713] CPU: the reading over its graph (its metric with its graph shown).</summary>
+    /// <summary>[S-11090] [S-14713] CPU: the reading over its graph (the reading again, its history under its item, WR-58).</summary>
     public static ReadyMadeGroup Cpu { get; } = Headed(new("cpu", Str.Groups_Recipe_Cpu, Str.Groups_Recipe_CpuAbout, Glyphs.Cpu, AddFolderId.System,
     [
         new("cpu", new(0, 0, 240, 60)),
-        new("cpuLoad", new(0, 60, 240, 64), Config: Graph),
+        new("cpu", new(0, 60, 240, 120), Config: GraphBelow),
     ]));
 
     /// <summary>[S-11090] [S-14607] CPU details: the reading over the processor's facts, a single metric each (the old card's four).</summary>
@@ -148,25 +147,26 @@ public static class ReadyMadeGroups
         .. Metrics(60, 240, "cpuSpeed", "cpuBaseSpeed", "cpuCoreCount", "cpuLogical"),
     ]), Str.Groups_Recipe_Cpu);
 
-    /// <summary>[S-11090] [S-14713] Memory: the reading over its graph (its metric with its graph shown).</summary>
+    /// <summary>[S-11090] [S-14713] Memory: the reading over its graph (the reading again, its history under its item, WR-58).</summary>
     public static ReadyMadeGroup Memory { get; } = Headed(new("memory", Str.Groups_Recipe_Memory, Str.Groups_Recipe_MemoryAbout, Glyphs.Memory, AddFolderId.System,
     [
         new("memory", new(0, 0, 240, 60)),
-        new("memoryInUse", new(0, 60, 240, 64), Config: Graph),
+        new("memory", new(0, 60, 240, 120), Config: GraphBelow),
     ]));
 
     /// <summary>[S-11090] [S-14607] Memory details: the reading over its facts, a single metric each.</summary>
     public static ReadyMadeGroup MemoryDetails { get; } = Headed(new("memoryDetails", Str.Groups_Recipe_MemoryDetails, Str.Groups_Recipe_MemoryDetailsAbout, Glyphs.Memory, AddFolderId.System,
     [
         new("memory", new(0, 0, 260, 60)),
-        .. Metrics(60, 260, "memoryInUse", "memoryAvailable", "memoryCommitted", "memoryCached"),
+        new("memory", new(0, 60, 260, 60)),
+        .. Metrics(120, 260, "memoryAvailable", "memoryCommitted", "memoryCached"),
     ]), Str.Groups_Recipe_Memory);
 
-    /// <summary>[S-11090] [S-14713] GPU: the reading over its graph (its metric with its graph shown).</summary>
+    /// <summary>[S-11090] [S-14713] GPU: the reading over its graph (the reading again, its history under its item, WR-58).</summary>
     public static ReadyMadeGroup Gpu { get; } = Headed(new("gpu", Str.Groups_Recipe_Gpu, Str.Groups_Recipe_GpuAbout, Glyphs.Gpu, AddFolderId.System,
     [
         new("gpu", new(0, 0, 240, 60)),
-        new("gpuLoad", new(0, 60, 240, 64), Config: Graph),
+        new("gpu", new(0, 60, 240, 120), Config: GraphBelow),
     ]));
 
     /// <summary>[S-11090] [S-14607] GPU details: the reading over its facts, a single metric each.</summary>
@@ -176,11 +176,11 @@ public static class ReadyMadeGroups
         .. Metrics(60, 260, "gpuDedicatedMemory", "gpuSharedMemory", "gpuTemperature", "gpuFan"),
     ]), Str.Groups_Recipe_Gpu);
 
-    /// <summary>[S-11090] [S-14713] Disk: the reading over its graph (its metric with its graph shown).</summary>
+    /// <summary>[S-11090] [S-14713] Disk: the reading over its graph (the reading again, its history under its item, WR-58).</summary>
     public static ReadyMadeGroup Disk { get; } = Headed(new("disk", Str.Groups_Recipe_Disk, Str.Groups_Recipe_DiskAbout, Glyphs.Disk, AddFolderId.System,
     [
         new("disk", new(0, 0, 300, 60)),
-        new("driveActivity", new(0, 60, 300, 64), Config: Graph),
+        new("disk", new(0, 60, 300, 120), Config: GraphBelow),
     ]));
 
     /// <summary>[S-11090] Network: download and upload together (one item, [S-1193]), over the download's own graph ([S-1194]).</summary>
@@ -212,11 +212,14 @@ public static class ReadyMadeGroups
         .. Metrics(60, 260, "pingAverage", "pingMinimum", "pingMaximum", "pingJitter"),
     ]), Str.Groups_Recipe_Ping);
 
-    /// <summary>[S-11090] [S-14713] Battery: the charge over its graph (its metric with its graph shown).</summary>
+    /// <summary>
+    /// [S-11090] Battery: the charge, twice (the battery widget has no graph of its own; the old charge metric that drew it
+    /// is gone, WR-58).
+    /// </summary>
     public static ReadyMadeGroup Battery { get; } = Headed(new("battery", Str.Groups_Recipe_Battery, Str.Groups_Recipe_BatteryAbout, Glyphs.Battery, AddFolderId.Devices,
     [
         new("battery", new(0, 0, 280, 60)),
-        new("batteryCharge", new(0, 60, 280, 64), Config: Graph),
+        new("battery", new(0, 60, 280, 60)),
     ]));
 
     /// <summary>[S-11090] [S-14607] Battery details: the charge over the battery's facts, a single metric each.</summary>

@@ -21,12 +21,8 @@
     "batteryFacts.batteryChemistry.label",
     "batteryFacts.batteryChemistry.desc",
     "batteryFacts.batteryManufacturer.label",
-    "batteryFacts.batteryManufacturer.desc",
-    "batteryFacts.batteryCharge.label",
-    "batteryFacts.batteryCharge.desc"
+    "batteryFacts.batteryManufacturer.desc"
   ],
-  "batteryFacts.batteryCharge.desc": "The battery's charge, with its history",
-  "batteryFacts.batteryCharge.label": "Battery charge",
   "batteryFacts.batteryChemistry.desc": "What the battery is made of",
   "batteryFacts.batteryChemistry.label": "Battery chemistry",
   "batteryFacts.batteryCycles.desc": "How many charge cycles the battery has done",

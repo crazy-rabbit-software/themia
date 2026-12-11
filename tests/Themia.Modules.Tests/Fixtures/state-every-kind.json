@@ -1064,7 +1064,7 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "memoryInUse"
+            "kind": "memoryAvailable"
           }
         },
         {
@@ -1191,7 +1191,7 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "gpuLoad",
+            "kind": "gpuClock",
             "adapter": 0
           }
         },

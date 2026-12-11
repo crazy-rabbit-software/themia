@@ -2,7 +2,7 @@
 
 The module `disk` ([S-6911]), a family of three ([S-6901]): `disk`, a drive's activity, reads and writes per second, the
 reading alone, and `diskRead` and `diskWrite`, its reads and its writes alone ([S-1165]) (the `disk` id
-stays the reading's; its history is the drive activity metric's graph (`driveActivity`, [S-14713]), and the old card's look the ready-made group
+stays the reading's; its history is its own Graph below and Graph behind styles (the drive activity metric, `driveActivity`, retired 2026-12-11, WR-58), and the old card's look the ready-made group
 "Disk"). Its tags are this
 file's alone; the root `SPEC.md` holds the host's sections and what the meters share (the meter
 framework [S-1120]..[S-1126], [S-1762], [S-1167], the readouts' rule [S-6330], the system hub [S-2500]..[S-2513],
@@ -27,9 +27,9 @@ I/O meters' are `IoStylesHostTests`.
   offered as "not connected", the one held with the dot). Its styles (`DiskStyle`): **Number** (the device
   item, [S-17190]: the drive glyph, "Disk" over its reads and writes apart, "R 13 MB/s · W 3.1 MB/s" (short: both rates stand in an item 270 wide), the rate at 28
   at the end, no bar: a rate is no share; one item tall, 60, 288 wide at least), **Graph behind** and **Graph below** ([S-17603]); the
-  Bars retired 2026-12-09 (owner: "disk bars ... should not be a thing either", WR-28); the old Graph style is the drive activity metric's graph. No tier ladder is left.
+  Bars retired 2026-12-09 (owner: "disk bars ... should not be a thing either", WR-28); the old Graph style is Graph below. No tier ladder is left.
 - **[S-1164]** **The disk series carries the writes**: a point of the hub's disk series is the drive's total (its first
-  value, what `disk` and the drive activity metric read) and its writes (its second, `MeterReading.Second`;
+  value, what `disk` reads) and its writes (its second, `MeterReading.Second`;
   `DiskRules.Reading`), so the reads are the one less the other and one series serves all three widgets. A reading
   without a rate has no second value.
 - **[S-1165]** **Reads and writes apart** (owner, 2026-12-08: "i like how base 1 looks, i like how base 2 looks, but for both
