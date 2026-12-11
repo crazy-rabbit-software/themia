@@ -273,16 +273,9 @@ internal sealed partial class ScreenTimeDonutView : Grid, IWidgetView, IWidgetSu
     /// <summary>[S-3343] [S-457] The total, and under it the day's limit ("of 4h") or a window's average per day.</summary>
     private static (double Seconds, string Line, bool Over) Headline(ScreenTimeData data)
     {
-        if (!data.Window)
-        {
-            return ScreenTimeRules.Goal(data.Total, data.DayLimit) is { } goal
-                ? (data.Total, ScreenTimeStr.Screentime_OfGoal.Format(("value", ScreenTimeRules.FormatLimit(goal.Limit))), goal.Over)
-                : (data.Total, string.Empty, false);
-        }
-
-        var average = ScreenTimeRules.DailyAverage(data.Total, data.Days);
-        var over = ScreenTimeRules.Goal(average, data.DayLimit) is { Over: true };
-        return (data.Total, Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(average))), over);
+        return data.Window
+            ? (data.Total, Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(ScreenTimeRules.DailyAverage(data.Total, data.Days)))), false)
+            : (data.Total, string.Empty, false);
     }
 
     /// <summary>[S-3325] A new app on the ring: its wedge, its hover, tap and hide menu, once (its tone is set as the ring is drawn).</summary>

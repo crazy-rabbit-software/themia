@@ -93,9 +93,7 @@ public sealed class ScreenTimeConfig : WidgetConfig, IStyled, IShownSettings<Scr
     /// over one day; every other face sums the period against the daily limit.
     /// </summary>
     [JsonIgnore]
-    public IReadOnlyList<ScreenTimeSetting> ShownSettings => !DrawsApps
-        ? [ScreenTimeSetting.DailyLimit]
-        : Period == ScreenTimePeriod.Day ? [ScreenTimeSetting.AppLimits] : [ScreenTimeSetting.AppLimits, ScreenTimeSetting.Average];
+    public IReadOnlyList<ScreenTimeSetting> ShownSettings => DrawsApps && Period != ScreenTimePeriod.Day ? [ScreenTimeSetting.Average] : [];
 
     /// <summary>[S-11510] A second line only where a row has figures to hold.</summary>
     bool IKitRows.OffersLines => DrawsApps && HasFigures;

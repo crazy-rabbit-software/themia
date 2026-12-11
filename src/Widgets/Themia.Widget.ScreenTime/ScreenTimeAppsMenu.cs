@@ -37,6 +37,6 @@ internal static class ScreenTimeAppsMenu
 
         menu.Lines.Add(menu.Toggle(Glyphs.ScreenTimeDonut, ScreenTimeStr.Screentime_Metric_Percent.Text(), config.ShowPercent, on => config.ShowPercent = on));
 
-        ScreenTimeMenuLines.AddShared(menu, config, source);
+        ScreenTimeMenuLines.AddShared(menu, source);
     }
 }

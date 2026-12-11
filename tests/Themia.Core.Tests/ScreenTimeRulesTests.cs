@@ -381,48 +381,47 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal(0, ScreenTimeRules.TotalSwitches([]));
     }
 
-    // ---- [S-457] limits ---------------------------------------------------------------------------
-
-    [Theory]
-    [InlineData(4 * 3600, "4h")]
-    [InlineData((4 * 3600) + (15 * 60), "4h 15m")]
-    [InlineData(45 * 60, "45m")]
-    public void S457_limits_read_as_whole_hours(long seconds, string expected)
-        => Assert.Equal(expected, ScreenTimeRules.FormatLimit(seconds));
+    // ---- [S-3322] [S-455] the hidden apps -------------------------------------------------------------
 
     [Fact]
-    public void S457_a_limit_is_a_positive_number_of_seconds()
+    public void S3322_preferences_drop_entries_without_a_key()
     {
-        Assert.Equal(3600, ScreenTimeRules.Limit(3600));
-        Assert.Null(ScreenTimeRules.Limit(0));
-        Assert.Null(ScreenTimeRules.Limit(-60));
-    }
-
-    [Fact]
-    public void S3322_preferences_drop_entries_without_a_key_or_a_limit()
-    {
-        var preferences = ScreenTimePreferences.From(
-            ["a", string.Empty, " ", " b ", "a"],
-            -60,
-            [new("chrome", 3600), new("code", 0), new(" ", 60), new("spotify", -5)]);
+        var preferences = ScreenTimePreferences.From(["a", string.Empty, " ", " b ", "a"]);
 
         Assert.Equal(["a", "b"], preferences.Hidden.Order());
-        Assert.Equal(0, preferences.GoalSeconds);
-        Assert.Equal(["chrome"], preferences.AppLimits.Keys);
-        Assert.True(ScreenTimePreferences.From(null, 0, null).IsEmpty);
+        Assert.True(ScreenTimePreferences.From(null).IsEmpty);
     }
 
     [Fact]
     public void S3322_a_copy_is_its_own()
     {
-        var original = ScreenTimePreferences.From(["a"], 3600, [new("chrome", 60)]);
+        var original = ScreenTimePreferences.From(["a"]);
         var copy = original.Copy();
         copy.Hidden.Add("b");
-        copy.AppLimits["code"] = 120;
 
         Assert.Equal(["a"], original.Hidden);
-        Assert.Equal(["chrome"], original.AppLimits.Keys);
-        Assert.Equal(3600, copy.GoalSeconds);
+        Assert.Equal(["a", "b"], copy.Hidden.Order());
+    }
+
+    [Fact]
+    public void S455_the_hidden_apps_list_every_known_app_by_name_ticked_while_shown()
+    {
+        ScreenTimeApp[] known = [new("msedge", "Microsoft Edge", 300, null), new("code", "Visual Studio Code", 900, null), new("ax", "Arc", 10, null)];
+        var list = ScreenTimeRules.ShownApps(known, new HashSet<string> { "msedge" });
+
+        Assert.Equal(["Arc", "Microsoft Edge", "Visual Studio Code"], list.Select(a => a.Name));
+        Assert.Equal([true, false, true], list.Select(a => a.Shown));
+    }
+
+    [Fact]
+    public void S455_a_hidden_app_the_history_no_longer_knows_stays_on_the_list_to_be_shown_again()
+    {
+        var list = ScreenTimeRules.ShownApps([new("code", "Visual Studio Code", 900, null)], new HashSet<string> { "spotify" });
+
+        var gone = Assert.Single(list, a => a.App == "spotify");
+        Assert.False(gone.Shown);
+        Assert.Equal(AppNames.Prettify("spotify"), gone.Name);
+        Assert.Equal(2, list.Count);
     }
 
     // ---- [S-3310] [S-3312] the linked focus -------------------------------------------------------------
@@ -450,24 +449,6 @@ public sealed class ScreenTimeRulesTests
         Assert.Null(ScreenTimeRules.FocusPart("spotify", parts, apps));
         var all = ScreenTimeRules.Segments([App("code", 100)], 100, 7, "Other");
         Assert.Null(ScreenTimeRules.FocusPart("slack", all, [App("code", 100)]));
-    }
-
-    [Fact]
-    public void S457_goal_state_reports_ratio_and_over()
-    {
-        Assert.Equal(new ScreenTimeGoal(3600, 1800, 0.5, false), ScreenTimeRules.Goal(1800, 3600));
-        Assert.Equal(new ScreenTimeGoal(3600, 3600, 1, false), ScreenTimeRules.Goal(3600, 3600));
-        Assert.True(ScreenTimeRules.Goal(5040, 3600)!.Value.Over);
-        Assert.Equal(0, ScreenTimeRules.Goal(-60, 3600)!.Value.Used);
-        Assert.Null(ScreenTimeRules.Goal(3600, null));
-    }
-
-    [Fact]
-    public void S457_a_window_judges_its_daily_average()
-    {
-        // 14h over a week is 2h a day: under a 3h daily limit although the total is far above it.
-        Assert.False(ScreenTimeRules.Goal(ScreenTimeRules.DailyAverage(14 * 3600, 7), 3 * 3600)!.Value.Over);
-        Assert.True(ScreenTimeRules.Goal(14 * 3600, 3 * 3600)!.Value.Over);
     }
 
     // ---- [S-454] the day navigation --------------------------------------------------------------
@@ -522,7 +503,6 @@ public sealed class ScreenTimeRulesTests
     {
         Assert.Equal("3 h 24 min", ScreenTimeRules.FormatDuration(Locale.De, (3 * 3600) + (24 * 60)));
         Assert.Equal("4,6 h", ScreenTimeRules.CompactDuration(Locale.De, (4 * 3600) + (37 * 60)));
-        Assert.Equal("4 h", ScreenTimeRules.FormatLimit(Locale.De, 4 * 3600));
         Assert.Equal("<1m", ScreenTimeRules.FormatDuration(Locale.En, 5));
     }
 

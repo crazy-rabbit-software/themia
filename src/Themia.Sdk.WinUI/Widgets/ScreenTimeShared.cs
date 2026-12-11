@@ -51,12 +51,6 @@ public sealed record ScreenTimeData(
 
         return new ScreenTimeData(true, length, ScreenTimeRules.Sum(aggregate), aggregate, range, totals, ScreenTimeRules.Busiest(totals), preferences);
     }
-
-    /// <summary>[S-457] The daily limit on the whole, or null.</summary>
-    public long? DayLimit => ScreenTimeRules.Limit(Preferences.GoalSeconds);
-
-    /// <summary>[S-457] An app's own daily limit, or null.</summary>
-    public long? AppLimit(string app) => Preferences.AppLimits.TryGetValue(app, out var limit) ? ScreenTimeRules.Limit(limit) : null;
 }
 
 /// <summary>

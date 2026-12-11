@@ -16,8 +16,6 @@ public sealed class ScreenTimeDonutMenuTests
 {
     private int _saves;
 
-    private WidgetTextAsk? _asked;
-
     /// <summary>The sample history with preferences of its own.</summary>
     private sealed class Tracker(ScreenTimePreferences preferences) : IScreenTimeSource
     {
@@ -55,37 +53,8 @@ public sealed class ScreenTimeDonutMenuTests
         var lines = Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Donut, Period = ScreenTimePeriod.Day }, new Tracker(new ScreenTimePreferences()));
 
         Assert.Equal(
-            [Str.Screentime_Cfg_Period.Text(), "|", Str.WidgetsC_ScreenTime_Settings_Limits.Text(), Str.Screentime_Cfg_Hidden.Text(), "|", Str.WidgetsC_ScreenTime_Settings_Privacy.Text()],
+            [Str.Screentime_Cfg_Period.Text(), "|", Str.Screentime_Cfg_Hidden.Text(), "|", Str.WidgetsC_ScreenTime_Settings_Privacy.Text()],
             lines.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
         Assert.Equal(3, Line(lines.Lines, Str.Screentime_Cfg_Period.Text()).Children!.Count);
-    }
-
-    [Fact]
-    public void S3345_the_donut_limits_the_day_never_an_app_and_off_reads_as_off()
-    {
-        var limits = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Donut, Period = ScreenTimePeriod.Day }, new Tracker(new ScreenTimePreferences())).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
-
-        Assert.Equal(Str.Toggle_Off.Text(), Line(limits, Str.WidgetsC_ScreenTime_DailyLimit.Text()).Value);
-        Assert.DoesNotContain(limits, l => l.Text == Str.WidgetsC_ScreenTime_Settings_LimitApp.Text());
-    }
-
-    [Fact]
-    public void S3345_the_daily_limit_is_typed_in_quarter_hours_and_stored_in_seconds()
-    {
-        var tracker = new Tracker(ScreenTimePreferences.From(null, 4 * 3600, null));
-        var limits = Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Donut, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.WidgetsC_ScreenTime_Settings_Limits.Text()).Children!;
-
-        _asked = Typed.Ask(Line(limits, Str.WidgetsC_ScreenTime_DailyLimit.Text()));
-        var ask = Assert.IsType<WidgetTextAsk>(_asked);
-        // [S-2370] A number box saying its unit; a number held to the day's 1440 minutes in quarter hours.
-        Assert.StartsWith("240", ask.Initial, StringComparison.Ordinal);
-        Assert.NotNull(ask.Refuse("never"));
-        ask.Done("100");
-
-        Assert.Equal(105 * 60, tracker.Preferences.GoalSeconds);
-        Assert.Equal(1, _saves);
-
-        ask.Done("0");
-        Assert.Equal(0, tracker.Preferences.GoalSeconds);
     }
 }

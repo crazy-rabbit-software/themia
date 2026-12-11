@@ -23,10 +23,6 @@ public sealed record ScreenTimeSegment(
 /// <param name="Fraction">Share of the window's busiest day, so bars compare across the window.</param>
 public sealed record ScreenTimeStackPart(string Key, long Seconds, double Fraction, bool IsOther);
 
-/// <summary>How a figure stands against its daily limit.</summary>
-/// <param name="Ratio">Share of the limit, uncapped: 1.4 is 40% over.</param>
-public readonly record struct ScreenTimeGoal(long Limit, double Used, double Ratio, bool Over);
-
 /// <summary>
 /// [S-2272] How one app's part is drawn: in the accent at a ramp step of its rank, or (Other, and every
 /// app past the ramp) in the tertiary text role at the family's wash. The alpha goes on the shape, never
@@ -88,15 +84,6 @@ public static class ScreenTimeRules
 
         return Strings.Format(locale, Str.WidgetsC_ScreenTime_Dur_Minutes, ("minutes", whole / 60));
     }
-
-    /// <summary>[S-457] A limit as it reads beside a figure: whole hours drop their minutes, "of 4h".</summary>
-    public static string FormatLimit(long seconds) => FormatLimit(Strings.Current, seconds);
-
-    /// <summary><see cref="FormatLimit(long)"/> in an explicit language.</summary>
-    public static string FormatLimit(Locale locale, long seconds)
-        => seconds >= 3600 && seconds % 3600 < 60
-            ? Strings.Format(locale, Str.WidgetsC_ScreenTime_Dur_Hours, ("hours", LocaleFormat.Integer(locale, seconds / 3600)))
-            : FormatDuration(locale, seconds);
 
     /// <summary>
     /// [S-3351] How many apps a list of <paramref name="rows"/> rows names: all of them when they fit,
@@ -297,6 +284,32 @@ public static class ScreenTimeRules
     }
 
     /// <summary>
+    /// [S-455] The hidden apps' list (owner, 2026-12-11: "hidden apps should just be a searchable list with a tick mark when the
+    /// app is shown"): every app the history knows (<paramref name="known"/>, hidden ones too) and every hidden key it no longer
+    /// knows (named from its key), once each, by name (any case, then key), each shown unless <paramref name="hidden"/> holds it.
+    /// </summary>
+    public static List<(string App, string Name, bool Shown)> ShownApps(IEnumerable<ScreenTimeApp> known, IReadOnlySet<string> hidden)
+    {
+        ArgumentNullException.ThrowIfNull(known);
+        ArgumentNullException.ThrowIfNull(hidden);
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var app in known)
+        {
+            names.TryAdd(app.App, app.Name);
+        }
+
+        foreach (var key in hidden)
+        {
+            names.TryAdd(key, AppNames.Prettify(key));
+        }
+
+        return [.. names
+            .OrderBy(a => a.Value, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(a => a.Key, StringComparer.Ordinal)
+            .Select(a => (a.Key, a.Value, !hidden.Contains(a.Key)))];
+    }
+
+    /// <summary>
     /// [S-456] The window's apps summed into one list, busiest first, hidden apps left out: the
     /// window's legend, and the order every stacked bar is split in.
     /// </summary>
@@ -388,21 +401,6 @@ public static class ScreenTimeRules
 
     /// <summary>[S-453] The window's switch count.</summary>
     public static long TotalSwitches(IEnumerable<ScreenTimeDay> days) => days.Sum(day => Math.Max(0, day.Switches));
-
-    /// <summary>[S-457] A limit is a positive number of seconds; anything else is "no limit", never a zero-second one.</summary>
-    public static long? Limit(long seconds) => seconds > 0 ? seconds : null;
-
-    /// <summary>[S-457] A figure against its limit; null when no limit is set, so nothing is drawn.</summary>
-    public static ScreenTimeGoal? Goal(double used, long? limit)
-    {
-        if (limit is not { } l || l <= 0)
-        {
-            return null;
-        }
-
-        var u = Math.Max(0, used);
-        return new ScreenTimeGoal(l, u, u / l, u > l);
-    }
 
     /// <summary>[S-454] What a pinned day is relative to today. A null pin follows today.</summary>
     public static ScreenTimeDayKind Describe(string? pinned, LocalDay today)

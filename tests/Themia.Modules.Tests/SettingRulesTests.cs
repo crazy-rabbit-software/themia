@@ -103,12 +103,11 @@ public class SettingRulesTests
     }
 
     [Fact]
-    public void S6074_each_screen_time_widget_offers_the_limit_it_draws_and_the_list_its_average_over_a_window()
+    public void S6074_the_screen_time_list_offers_its_average_over_a_window_alone()
     {
-        Assert.Equal([ScreenTimeSetting.DailyLimit], new ScreenTimeConfig { Style = ScreenTimeStyle.Bars }.ShownSettings);
-        Assert.Equal([ScreenTimeSetting.DailyLimit], new ScreenTimeConfig { Style = ScreenTimeStyle.Donut }.ShownSettings);
-        Assert.Equal([ScreenTimeSetting.AppLimits], new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }.ShownSettings);
-        Assert.Equal([ScreenTimeSetting.AppLimits, ScreenTimeSetting.Average], new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week }.ShownSettings);
+        Assert.Empty(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars }.ShownSettings);
+        Assert.Empty(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }.ShownSettings);
+        Assert.Equal([ScreenTimeSetting.Average], new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week }.ShownSettings);
     }
 
     [Fact]
