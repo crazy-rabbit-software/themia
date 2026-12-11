@@ -35,8 +35,8 @@ public sealed class AlarmModule : IWidgetModule
         Label = AlarmStr.Alarm_Label.Local(),
         Description = AlarmStr.Alarm_Desc.Local(),
         Glyph = Glyph,
-        Sizing = c => AlarmFace.Sizing((AlarmConfig)c, Strings.Current).ScalesDownTo(AlarmFace.Face((AlarmConfig)c, Strings.Current)),
-        Traits = WidgetTraits.OneReadout,
+        Sizing = c => AlarmFace.Sizing((AlarmConfig)c, Strings.Current),
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Time, 0, 1),
     };
 

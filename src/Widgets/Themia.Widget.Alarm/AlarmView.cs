@@ -1,41 +1,30 @@
-using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
-using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Alarm;
 using Themia.Sdk;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-4628]..[S-4630] One alarm (Karpo §106) on the timers' face ([S-6739]): its time as the Readout on
-/// the Hero steps, centred, its name and what it is doing ("Tomorrow", "Weekdays", "Ringing") the line
-/// under, and its switch in the Controls row — Dismiss and Snooze in the switch's place while it rings.
-/// What the alarm is <i>doing</i> is the app's alarm service's ([S-4623]), which rings it whether or not
-/// this view exists. Several alarms are several widgets.
+/// [S-4628]..[S-4630] One alarm (Karpo §106), [S-18705] as one item on the base its Style picks (<see cref="AlarmFace"/>): its
+/// name, what it is doing ("Weekdays", "Ringing"), its time, and its switch, or Snooze and Dismiss while it rings. What the
+/// alarm is <i>doing</i> is the app's alarm service's ([S-4623]), which rings it whether or not this view exists. Several
+/// alarms are several widgets.
 /// </summary>
-internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions
+internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetSizeAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => AlarmModule.Opens;
 
-    /// <summary>[S-12808] The block, planned at the natural box and scaled up as one (in the view's padding).</summary>
-    private readonly ReadingFit _fit = new() { Margin = default };
-
-    private readonly ReadoutBlock _time = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-
-    // The rows of controls, one shown: the switch, and while it rings or is snoozed the buttons that
-    // answer it, worded or (at Small, [S-11301]) as icon buttons.
-    private readonly ControlsBlock _switchRow = new();
-    private readonly ControlsBlock _ringRow = new();
-    private readonly ControlsBlock _snoozedRow = new();
-    private readonly ToggleSwitch _switch;
+    private readonly ItemFace _face;
 
     private Ticker? _ticker;
     private IDisposable? _minute;
@@ -45,6 +34,7 @@ internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     /// <summary>[S-2050] The clock the alarm reads (UTC): the real one, or a preview's sample moment.</summary>
     private Func<DateTime> _clock = static () => DateTime.UtcNow;
+
     private bool _detached;
 
     /// <summary>[S-11850] A sample's or a render's: what the alarm is doing, in place of the service's answer.</summary>
@@ -53,23 +43,8 @@ internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidg
     public AlarmView(IWidgetHost host)
     {
         _host = host;
-        Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, FamilySpace.Inset);
-
-        _switch = _switchRow.Switch(false, string.Empty, Switch);
-        _ringRow.Main(Str.Alarm_Dismiss.Text(), Dismiss);
-        _ringRow.Button(Str.Alarm_Snooze.Text(), Snooze);
-        _snoozedRow.Main(Str.Alarm_Dismiss.Text(), Dismiss);
-        // [S-12808] The time, its line and its row of controls: one block, planned at the natural box and scaled up
-        // as one.
-        _fit.Spacing = FamilySpace.S2;
-        _fit.Parts.Add(_time);
-        foreach (var row in new[] { _switchRow, _ringRow, _snoozedRow })
-        {
-            row.HorizontalAlignment = HorizontalAlignment.Center;
-            _fit.AddGivesWay(row, ControlsRules.GivesWayAt);
-        }
-
-        Children.Add(_fit);
+        _face = new ItemFace(host);
+        Children.Add(_face);
     }
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
@@ -80,7 +55,6 @@ internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidg
         _detached = false;
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
-
         if (_host.Alarms is { } alarms)
         {
             alarms.Changed -= Render;
@@ -97,6 +71,8 @@ internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidg
         _config = config as AlarmConfig ?? new AlarmConfig();
         Lay();
     }
+
+    public void ApplySize(WidgetArea area) => _face.Size(area);
 
     private void OnLanguage(Locale locale) => Lay();
 
@@ -138,13 +114,11 @@ internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     private void Dismiss() => _host.Alarms?.Dismiss(WidgetId);
 
-    /// <summary>[S-4628] The card menu answers a ring too, and a snooze.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => Status().Phase switch
-    {
-        AlarmPhase.Ringing => [new WidgetAction(AlarmModule.Glyph, Str.Alarm_Snooze.Text(), Snooze), new WidgetAction(Glyphs.Dismiss, Str.Alarm_Dismiss.Text(), Dismiss)],
-        AlarmPhase.Snoozed => [new WidgetAction(Glyphs.Dismiss, Str.Alarm_Dismiss.Text(), Dismiss)],
-        _ => [],
-    };
+    private IReadOnlyList<ItemControl> Controls(AlarmStatus status)
+        => AlarmFace.ControlsOf(Strings.Current, status, _config, () => Switch(!_config.On), Snooze, Dismiss);
+
+    /// <summary>[S-4628] [S-18690] The card menu answers a ring too, and a snooze, and switches it.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => ItemControlsPanel.Actions(Controls(Status()));
 
     // ---- keys ([S-4630]) ----------------------------------------------------------------------
 
@@ -180,22 +154,16 @@ internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidg
         return true;
     }
 
-    // ---- the face ([S-4629]) ------------------------------------------------------------------
+    // ---- the face ([S-18705]) -----------------------------------------------------------------
 
-    /// <summary>[S-11301] The face at the alarm's Size: the time's step, whatever the box.</summary>
     private void Lay()
     {
-        // [S-12833] In a smaller card its line under, its meridiem and its row of controls give way before its time.
-        _fit.Face = AlarmFace.Face(_config, Strings.Current);
         if (_detached)
         {
             return;
         }
 
-        _time.Use(AlarmFace.Sized(_config, Strings.Current).Step, centred: true);
-
-        // [S-14319] Held to the widest time: another alarm time never moves the face.
-        _time.Hold(FigureTemplate.Of(LocaleFormat.Digits(Strings.Current, AlarmFace.WidestTime)));
+        _face.In(_config);
         Render();
     }
 
@@ -207,39 +175,16 @@ internal sealed partial class AlarmView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
 
         var locale = Strings.Current;
-        var now = _clock();
-        var zone = _host.Alarms?.Zone ?? TimeZoneInfo.Local;
         var status = Status();
-        var ringing = status.Phase == AlarmPhase.Ringing;
-        var snoozed = status.Phase == AlarmPhase.Snoozed;
-        var time = AlarmWords.Time(locale, _config.Plan);
-        var (value, unit) = AlarmFace.Split(time);
-
-        // [S-4628] Off, the time and its words are secondary: the alarm is there, not set.
-        var role = status.Phase == AlarmPhase.Off ? ColourRole.TextSecondary : ColourRole.TextPrimary;
-        // [S-12801] The alarm's own name leads the hint; an untitled one says no "Alarm": that names the kind, not the alarm.
-        var hint = AlarmWords.Hint(locale, status, _config.Plan, now, zone);
-        _time.Show(value, unit, string.IsNullOrWhiteSpace(_config.Label) ? hint : $"{_config.Label.Trim()} · {hint}", valueRole: role);
-
-        // [S-4628] While it rings (or waits out a snooze), the buttons that answer it stand where the switch was.
-        Show(_switchRow, !ringing && !snoozed);
-        Show(_ringRow, ringing);
-        Show(_snoozedRow, snoozed);
-
-        _switchRow.Set(_switch, _config.On);
-        var name = AlarmWords.Name(locale, _config);
-        var label = (_config.On ? AlarmStr.Alarm_SwitchOff : AlarmStr.Alarm_SwitchOn).Format(("name", name));
-        ToolTipService.SetToolTip(_switch, label);
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_switch, $"{name} {time}");
+        var item = AlarmFace.Item(locale, _config, status, _clock(), _host.Alarms?.Zone ?? TimeZoneInfo.Local, Controls(status));
+        _face.Show(item, new ItemDraw([], AlarmFace.Shape));
+        AutomationProperties.SetName(this, item.Tooltip);
     }
-
-    private static void Show(UIElement element, bool shown) => element.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
 
     public void Detach()
     {
         _detached = true;
         Strings.Changed -= OnLanguage;
-
         if (_host.Alarms is { } alarms)
         {
             alarms.Changed -= Render;
