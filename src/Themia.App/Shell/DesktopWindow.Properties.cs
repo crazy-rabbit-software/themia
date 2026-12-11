@@ -44,6 +44,10 @@ internal sealed partial class DesktopWindow
         SetBackgroundImage: path => _host.SetBackgroundImage(ids, path))
     {
         SharedLines = SharedLinesOf,
+
+        // [S-2380] The Style tab pictures the first selected widget as it is now, on this display's grid, in the design as it stands.
+        Subject = () => ViewForThisMonitor(_host.State).Widgets.FirstOrDefault(w => ids.Contains(w.Id, StringComparer.Ordinal)),
+        Looks = new StyleGround(Metrics, () => _host.State.Design),
     };
 
     /// <summary>[S-3719] One widget's own lines over its live config; [S-2351] what they ask they ask in place on the page.</summary>

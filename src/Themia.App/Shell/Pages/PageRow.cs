@@ -104,7 +104,19 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// beside its name): its words, its glyph, what it does. Null for none.
     /// </summary>
     public PageRow? Beside { get; init; }
+
+    /// <summary>
+    /// [S-2380] The Style tab's pictures' row: each look's widget (its <see cref="Rows"/>' option of the same key says its
+    /// words, whether it holds and what a pick does); null for any other row.
+    /// </summary>
+    public IReadOnlyList<StyleLook>? Looks { get; init; }
 }
+
+/// <summary>
+/// [S-2380] One look the Style tab pictures: its option's key and the widget as it would be in it (a copy of the selected
+/// widget, its config's style or base alone swapped; at no place, at scale 1: the picture sizes it).
+/// </summary>
+internal sealed record StyleLook(string Key, Themia.Core.Model.WidgetInstance Widget);
 
 /// <summary>
 /// [S-2302] A text box's: its hint, what it starts with, what keeping it does; why a text cannot be kept

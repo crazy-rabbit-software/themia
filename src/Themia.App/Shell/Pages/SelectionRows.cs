@@ -9,6 +9,7 @@ using Themia.Core.Settings;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
 
@@ -43,6 +44,12 @@ internal sealed record SelectionCommands(
 {
     /// <summary>[S-11751] A shared setting's lines, wired to every widget that holds it (<see cref="SharedRowLines"/>); null: none.</summary>
     public Func<SharedRow, IReadOnlyList<SettingsLine>>? SharedLines { get; init; }
+
+    /// <summary>[S-2380] The widget the Style tab pictures (the first selected, as it is now); null: the looks are named alone.</summary>
+    public Func<WidgetInstance?>? Subject { get; init; }
+
+    /// <summary>[S-2380] What the Style tab's pictures are drawn on; null: the looks are named alone.</summary>
+    public StyleGround? Looks { get; init; }
 }
 
 /// <summary>[S-3731] What the selected cards show while a value is tried: a scale or a fill not yet kept.</summary>
@@ -51,10 +58,10 @@ internal sealed record CardPreview(double? Scale = null, FillChoice? Background 
 /// <summary>
 /// [S-2340]..[S-2343] [S-11754] [S-11755] The selection's page as rows, after Karpo's widget page
 /// (karpo-app, docs/widgets.md §529): the header card (the kind's glyph on a tile, the widget's name over
-/// its kind, Cut / Copy / Remove); then What it shows (the style first as an inline picker, what that look
-/// draws under it, the widget's own lines) and Appearance (alignment, background, item background, item text, background image, scale). Several
+/// its kind, Cut / Copy / Remove); then What it shows (the widget's own lines), Style ([S-2378]: every look pictured, what
+/// the look held draws under them) and Appearance (alignment, background, item background, item text, background image, scale). Several
 /// selected: their count, For all of them (each setting two or more share, once) and what else they share
-/// ([S-3702]), never a widget one by one ([S-11755]). [S-2345] The Appearance a tab of its own beside the rest's Settings. It is where a
+/// ([S-3702]), never a widget one by one ([S-11755]). [S-2345] Style and Appearance tabs of their own after the rest's Settings. It is where a
 /// widget's options are: there is no widget settings page ([S-6536]).
 /// </summary>
 internal static class SelectionRows
@@ -73,21 +80,26 @@ internal static class SelectionRows
 
         var offer = model.Offer;
         var widget = offer.TitleWidgetId is { } one ? commands.WidgetLines?.Invoke(one) : null;
+
+        // [S-2378] [S-3590] The base line, where the item's base is the look, is the Style tab's alone: out of the widget's lines.
+        var baseLine = offer.BaseKind is null ? null : widget?.Lines.OfType<SettingsChoice>().FirstOrDefault(l => l.Shares == SharedSettings.ItemBase.Key);
+        var own = widget is null ? [] : Without(widget.Lines, baseLine);
         var sections = new List<PageSection>();
-        var shown = SelectionPage.Sections(model, widget is { Lines.Count: > 0 }, widget is { StyleLines.Count: > 0 });
+        var shown = SelectionPage.Sections(model, own.Any(l => l is not SettingsSeparator), widget is { StyleLines.Count: > 0 });
         foreach (var section in shown)
         {
             var rows = section switch
             {
-                SelectionSection.Shows => Shows(offer, commands, widget),
+                SelectionSection.Shows => Shows(own, widget, offer.HasLooks),
                 SelectionSection.Shared => Shared(model, commands),
+                SelectionSection.Style => Style(model, commands, widget, baseLine),
                 _ => Appearance(offer, commands),
             };
 
             sections.Add(new PageSection(KeyOf(section), SelectionPage.Heading(section), rows));
         }
 
-        // [S-2345] Two tabs or none: one tab alone is no strip.
+        // [S-2345] Two tabs or more, or none: one tab alone is no strip.
         var tabs = SelectionPage.Tabs(shown);
         return new PageModel("selection", sections)
         {
@@ -97,6 +109,33 @@ internal static class SelectionRows
     }
 
     private static string KeyOf(SelectionSection section) => section.ToString().ToLowerInvariant();
+
+    /// <summary><paramref name="lines"/> without <paramref name="gone"/>, a separator it leaves at an end or twice in a row gone with it.</summary>
+    private static List<SettingsLine> Without(IReadOnlyList<SettingsLine> lines, SettingsLine? gone)
+    {
+        if (gone is null)
+        {
+            return [.. lines];
+        }
+
+        var kept = new List<SettingsLine>(lines.Count);
+        foreach (var line in lines)
+        {
+            if (ReferenceEquals(line, gone) || (line is SettingsSeparator && (kept.Count == 0 || kept[^1] is SettingsSeparator)))
+            {
+                continue;
+            }
+
+            kept.Add(line);
+        }
+
+        if (kept.Count > 0 && kept[^1] is SettingsSeparator)
+        {
+            kept.RemoveAt(kept.Count - 1);
+        }
+
+        return kept;
+    }
 
     /// <summary>[S-2340] [S-11754] The header card: the kind, the name, its tools (their words with their keys).</summary>
     private static PageHeader HeaderCard(SelectionModel model, SelectionCommands commands, IReadOnlyList<WidgetPick> kinds)
@@ -166,45 +205,87 @@ internal static class SelectionRows
     }
 
     /// <summary>
-    /// [S-2342] [S-6007] What it shows: the style first, as an inline picker (only for one kind with
-    /// styles), what that look draws under it ([S-3719]), then the widget's own lines in its order.
+    /// [S-2342] What it shows: the widget's own lines in its order ([S-3719]); [S-2378] what its look draws first where it
+    /// has one look alone (no Style tab to stand under).
     /// </summary>
-    private static List<PageRow> Shows(QuickSetOffer offer, SelectionCommands commands, WidgetMenuLines? widget)
+    private static List<PageRow> Shows(IReadOnlyList<SettingsLine> own, WidgetMenuLines? widget, bool looks)
     {
         var rows = new List<PageRow>();
-        if (offer.StyleKind is { } styled && WidgetStyles.For(styled) is { Count: > 0 } styles)
+        if (!looks && widget is { StyleLines.Count: > 0 })
         {
-            var now = offer.Style;
-            var current = styles.FirstOrDefault(s => s.Value == now);
-            var shown = now is null || current.Glyph == 0 ? styles[0] : current;
-            rows.Add(new PageRow("style", SettingsRowKind.Choice)
-            {
-                Text = Str.Styles_Label.Text(),
-                Value = now is null ? Mixed : shown.Label.Text(),
-                Icon = PageRows.IconOf(char.ConvertFromUtf32(shown.Glyph), null),
-                IconKey = char.ConvertFromUtf32(shown.Glyph),
-                Rows =
-                [
-                    .. styles.Select(style => new PageRow("style/" + style.Value, SettingsRowKind.Radio)
-                    {
-                        Text = style.Label.Text(),
-                        Icon = PageRows.IconOf(char.ConvertFromUtf32(style.Glyph), null),
-                        IconKey = char.ConvertFromUtf32(style.Glyph),
-                        Holds = now == style.Value,
-                        Run = () => commands.SetStyle(style.Value),
-                    }),
-                ],
-            });
+            rows.AddRange(PageRows.Of(widget.StyleLines, "style/w"));
+            rows.Add(new PageRow("-own", SettingsRowKind.Break));
         }
 
-        if (widget is { } own)
+        rows.AddRange(PageRows.Of(own, "w"));
+        return rows;
+    }
+
+    /// <summary>
+    /// [S-2378] [S-2379] [S-2380] Style: every look as a picture of the widget in it (<see cref="StyleGallery"/>), its option
+    /// row picking it as the Style picker did (the style through <see cref="SelectionCommands.SetStyle"/>; the base through
+    /// the module's own base line, or the shared one setting every holder); under them what the look held draws ([S-3719]).
+    /// </summary>
+    private static List<PageRow> Style(SelectionModel model, SelectionCommands commands, WidgetMenuLines? widget, SettingsChoice? baseLine)
+    {
+        var offer = model.Offer;
+        var subject = commands.Subject?.Invoke();
+        var options = new List<PageRow>();
+        var looks = new List<StyleLook>();
+        void Add(string key, string words, bool holds, Action pick, Action<WidgetConfig> swap)
         {
-            rows.AddRange(PageRows.Of(own.StyleLines, "style/w"));
-            if (own.Lines.Count > 0)
+            options.Add(new PageRow(key, SettingsRowKind.Radio) { Text = words, Holds = holds, Run = pick });
+            if (subject?.Clone() is { } look)
             {
-                rows.Add(new PageRow("-own", SettingsRowKind.Break));
-                rows.AddRange(PageRows.Of(own.Lines, "w"));
+                // At no place and at scale 1: the picture sizes it ([S-2380]); its id the look's, so the same look reads the same.
+                look.Id = key;
+                look.Rect = default;
+                look.Scale = 1;
+                swap(look.Config);
+                looks.Add(new StyleLook(key, look));
             }
+        }
+
+        if (offer.StyleKind is { } styled)
+        {
+            foreach (var style in WidgetStyles.For(styled))
+            {
+                var value = style.Value;
+                Add("style/" + value, style.Label.Text(), offer.Style == value, () => commands.SetStyle(value), config => WidgetStyles.Set(config, value));
+            }
+        }
+        else if (offer.BaseKind is not null)
+        {
+            // The base line's options are the bases' in their order (ItemMenuLines.Base): the one's own, or the several's shared.
+            var line = baseLine ?? (model.BaseRow is { } shared ? commands.SharedLines?.Invoke(shared).OfType<SettingsChoice>().FirstOrDefault(l => l.Shares == SharedSettings.ItemBase.Key) : null);
+            if (line is { } choice && choice.Options.Count == ItemBases.All.Count)
+            {
+                for (var i = 0; i < choice.Options.Count; i++)
+                {
+                    var itemBase = ItemBases.All[i];
+                    var radio = choice.Options[i];
+                    Add("style/" + itemBase, radio.Text, offer.Base == itemBase, radio.Pick, config => ((IItemBase)config).Base = itemBase);
+                }
+            }
+        }
+
+        var rows = new List<PageRow>
+        {
+            new("style/looks", SettingsRowKind.Preview)
+            {
+                Text = Str.Styles_Label.Text(),
+                Rows = options,
+                Looks = looks,
+                Picker = () => new StyleGallery(new PageRow("style/looks", SettingsRowKind.Preview) { Text = Str.Styles_Label.Text() }, commands.Looks),
+                // [S-2361] What the pictures draw: a look's widget changed (another setting of it) draws them again.
+                PickerKey = string.Join('\u001f', looks.Select(l => System.Text.Json.JsonSerializer.Serialize(l.Widget, Themia.Core.Storage.StateJson.WidgetInstance))),
+            },
+        };
+
+        // [S-3735] Under the looks what the one held draws, as under the Style picker before.
+        if (widget is { StyleLines.Count: > 0 })
+        {
+            rows.AddRange(PageRows.Of(widget.StyleLines, "style/w"));
         }
 
         return rows;
