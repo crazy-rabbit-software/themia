@@ -30,7 +30,51 @@ public sealed partial class ItemFace : Grid
     public ItemBase Base => ItemBases.Of(List.Arrangement) ?? ItemBase.Row;
 
     /// <summary>[S-18645] [S-18649] Draw the item as <paramref name="config"/> says: in its base, a tile's value at its kind's one size.</summary>
-    public void In(IItemBase config) => InBase(List, config);
+    public void In(IItemBase config)
+    {
+        InBase(List, config);
+        List.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+        if (_gauge is not null)
+        {
+            _gauge.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+        }
+    }
+
+    private Themia.Sdk.WinUI.Bases.Gauge.GaugeView? _gauge;
+
+    /// <summary>[S-18700] Whether the item is drawn on the gauge base (<see cref="InGauge"/>).</summary>
+    public bool OnGauge => _gauge is { Visibility: Microsoft.UI.Xaml.Visibility.Visible };
+
+    /// <summary>
+    /// [S-18700] Draw the item on the gauge base instead (a timer's Gauge style): <paramref name="spec"/> its widest, its name line
+    /// and its controls (<see cref="ShowGauge"/>); the list is hidden.
+    /// </summary>
+    public void InGauge(Themia.Sdk.Bases.Gauge.GaugeSpec spec)
+    {
+        if (_gauge is null)
+        {
+            _gauge = new Themia.Sdk.WinUI.Bases.Gauge.GaugeView();
+            Children.Add(_gauge);
+        }
+
+        _gauge.Use(spec);
+        _gauge.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+        List.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+    }
+
+    /// <summary>[S-18700] [S-18694] The item's reading on the gauge (<see cref="InGauge"/>) and its controls under its name.</summary>
+    public void ShowGauge(Themia.Sdk.Bases.Gauge.GaugeFill fill, IReadOnlyList<ItemControl> controls)
+    {
+        ArgumentNullException.ThrowIfNull(fill);
+        ArgumentNullException.ThrowIfNull(controls);
+        if (_gauge is null)
+        {
+            return;
+        }
+
+        _gauge.Show(fill);
+        _gauge.Controls(controls);
+    }
 
     /// <summary>
     /// [S-18645] Lay <paramref name="list"/>'s items in <paramref name="config"/>'s base: its arrangement; [S-18649] a tile's value
