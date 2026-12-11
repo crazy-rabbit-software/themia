@@ -42,7 +42,7 @@ public sealed class StopwatchModule : IWidgetModule
     // [S-11302] [S-14410] [S-14500] No options of its own: how many laps it lists is what the card's height holds under
     // its face, how big its time is the card's size.
 
-    public FrameworkElement CreateView(IWidgetHost host) => new StopwatchView();
+    public FrameworkElement CreateView(IWidgetHost host) => new StopwatchView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

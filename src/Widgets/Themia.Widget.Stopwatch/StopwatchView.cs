@@ -1,103 +1,47 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
-using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Stopwatch;
 using Themia.Sdk;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-4600]..[S-4606] A stopwatch (Karpo §84) on the timers' sized face ([S-11302]): the time as the
-/// Readout on the family's one-readout step, centred, the lap under way its line under, the Controls row under
-/// it (Start, Pause or Resume as the one main action, Lap and Reset greyed, never gone, where they do
-/// nothing) and under that the newest laps, as many rows as it lists.
-/// <para>
-/// The stopwatch is the widget's config ([S-4602]): written on every press, read back on attach, so
-/// it keeps running across a restart. In memory it counts on the monotonic clock; the shared ticker
-/// wakes it once a second only while it runs ([S-155]), so a running time is whole seconds and a
-/// paused one shows its tenth ([S-4603]).
-/// </para>
+/// [S-18701] The stopwatch: its one item on the base its Style picks (<see cref="StopwatchFace"/>), its controls on the item
+/// and every one of them on the card's menu. [S-18702] In the Row style its laps stand under the item as thin rows, as many
+/// as the card's height holds.
 /// </summary>
-internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys
+internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions
 {
-    /// <summary>Every view of one stopwatch (the same view on two displays): one press reaches all of them.</summary>
     private static event Action<StopwatchConfig>? Acted;
 
-    /// <summary>[S-12808] The block, planned at the natural box and scaled up as one (in the view's padding).</summary>
-    private readonly ReadingFit _fit = new() { Margin = default };
-
-    private readonly ReadoutBlock _clock = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-    private readonly ControlsBlock _controls = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Button _startButton;
-    private readonly Button _lapButton;
-    private readonly Button _resetButton;
-    /// <summary>[S-12811] The laps as the rows every facts widget draws.</summary>
-    private readonly FactList _laps = new();
+    private readonly ItemFace _face;
+    private readonly ItemList _laps;
 
     private Ticker? _ticker;
     private StopwatchConfig _config = new();
     private StopwatchState _state = StopwatchState.None;
     private IDisposable? _subscription;
     private IWidgetSurface? _surface;
-    private bool _hours;
+    private WidgetArea _area;
 
-    public StopwatchView()
+    public StopwatchView(IWidgetHost host)
     {
-        // [S-11302] The face, its controls 8 under it, the laps under them; the inset at the sides and the foot.
-        Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, FamilySpace.Inset);
-        // [S-12808] The face, its controls and the laps: one block, planned at the natural box and scaled up as one.
-        _controls.Margin = new Thickness(0, FamilySpace.S2, 0, 0);
-
-        // A Row carries the side inset itself, so the laps reach the card's edges with their hover. [S-12834] The laps are
-        // rows (WR-6: whole grid cells, never scaled with the face): under the block, to the card's foot edge.
-        _laps.Margin = new Thickness(-FamilySpace.Inset, 0, -FamilySpace.Inset, -FamilySpace.Inset);
-        _fit.Parts.Add(_clock);
-        _fit.Parts.Add(_controls);
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        _face = new ItemFace(host);
+        _laps = new ItemList(host) { LightsItems = false, Arrangement = ItemStyle.ColumnList };
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         SetRow(_laps, 1);
-        Children.Add(_fit);
+        Children.Add(_face);
         Children.Add(_laps);
-
-        // [S-4601] Start first, then Lap and Reset.
-        _startButton = _controls.Main(StopwatchStr.Stopwatch_Start.Text(), () => Act(state => state.Act(Now())));
-        _lapButton = _controls.Icon(StopwatchModule.LapGlyph, StopwatchStr.Stopwatch_Lap.Text(), () => Act(state => state.Lap(Now())));
-        _resetButton = _controls.Icon(Glyphs.Reset, StopwatchStr.Stopwatch_Reset.Text(), () => Act(_ => StopwatchState.None));
-
-        // [S-11302] [S-14500] How many laps it lists is what the card holds under the face: a height that holds another
-        // count lays the face and the laps again.
-        SizeChanged += (_, args) =>
-        {
-            var rows = LapRowsIn(args.NewSize.Height);
-            if (rows != _lapRows)
-            {
-                _lapRows = rows;
-                Lay();
-            }
-        };
     }
 
-    /// <summary>[S-11302] [S-14500] The lap rows the card lists now: what it holds under its face (none before it is measured).</summary>
-    private int _lapRows;
-
-    /// <summary>
-    /// [S-11302] [S-14500] The lap rows a view <paramref name="height"/> tall holds under the face's band (the face as stated,
-    /// never less than its natural lines, grown to a grid line), the rows at their optimal running to the card's foot.
-    /// </summary>
-    private int LapRowsIn(double height)
-    {
-        var grid = ItemGrids.Of(this);
-        return StopwatchFace.LapRowsIn(height, LineRules.Under(grid, FamilySpace.Inset, Math.Max(StopwatchFace.FaceHeight(_config, Strings.Current), _fit.Natural())), grid);
-    }
-
-    /// <summary>The monotonic clock the stopwatch counts on: setting Windows' clock never moves it.</summary>
     private static TimeSpan Now() => System.Diagnostics.Stopwatch.GetElapsedTime(0);
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
@@ -127,13 +71,14 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
         Lay();
     }
 
-    private void OnLanguage(Locale locale)
+    public void ApplySize(WidgetArea area)
     {
-        Tooltips();
-        Render();
+        _area = area;
+        Lay();
     }
 
-    /// <summary>Another view of the same stopwatch pressed a button: take what it wrote.</summary>
+    private void OnLanguage(Locale locale) => Render();
+
     private void OnActed(StopwatchConfig config)
     {
         if (!ReferenceEquals(config, _config) || _ticker is null)
@@ -146,7 +91,6 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
         Render();
     }
 
-    /// <summary>A press: the new state, written into the config ([S-4602]) and saved, every view of it told.</summary>
     private void Act(Func<StopwatchState, StopwatchState> change)
     {
         if (_ticker is null)
@@ -168,7 +112,12 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
         Acted?.Invoke(_config);
     }
 
-    /// <summary>[S-155] Subscribed to the second only while it runs.</summary>
+    private void Toggle() => Act(state => state.Act(Now()));
+
+    private void Lap() => Act(state => state.Lap(Now()));
+
+    private void Reset() => Act(_ => StopwatchState.None);
+
     private void Run()
     {
         var wanted = _state.Running && _ticker is not null;
@@ -189,10 +138,8 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
         }
     }
 
-    /// <summary>[S-4604] Space or Enter start and pause, Right a lap, Home reset.</summary>
     public bool HandleKey(WidgetKey key) => Do(StopwatchKeys.Of(key));
 
-    /// <summary>[S-4604] L a lap, R reset.</summary>
     public bool HandleText(char character) => Do(StopwatchKeys.Letter(character));
 
     private bool Do(ControlKey command)
@@ -205,112 +152,71 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
         switch (command)
         {
             case ControlKey.Toggle:
-                Act(state => state.Act(Now()));
+                Toggle();
                 return true;
             case ControlKey.Lap:
-                Act(state => state.Lap(Now()));
+                Lap();
                 return true;
             case ControlKey.Reset:
-                Act(_ => StopwatchState.None);
+                Reset();
                 return true;
             default:
                 return false;
         }
     }
 
-    private void Tooltips()
-    {
-        ControlsBlock.Reglyph(_lapButton, StopwatchModule.LapGlyph, StopwatchStr.Stopwatch_Lap.Text());
-        ControlsBlock.Reglyph(_resetButton, Glyphs.Reset, StopwatchStr.Stopwatch_Reset.Text());
-        ToolTipService.SetToolTip(_lapButton, StopwatchStr.Stopwatch_Lap.Text());
-        ToolTipService.SetToolTip(_resetButton, StopwatchStr.Stopwatch_Reset.Text());
-    }
+    /// <summary>[S-18690] Every control is a line of the card's menu.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => ItemControlsPanel.Actions(Controls());
+
+    private IReadOnlyList<Themia.Sdk.Bases.ItemControl> Controls() => StopwatchFace.ControlsOf(Strings.Current, _state, Toggle, Lap, Reset);
 
     // ---- drawing ----------------------------------------------------------------------------
 
-    private string Time(TimeSpan elapsed, bool tenths)
+    private void Lay()
     {
-        var locale = Strings.Current;
-        return LocaleFormat.Digits(locale, StopwatchText.Time(elapsed, tenths, LocaleFormat.DecimalSeparator(locale)));
+        if (_config.OnBase is null)
+        {
+            _face.InGauge(StopwatchFace.Gauge);
+        }
+        else
+        {
+            _face.In(_config);
+        }
+
+        // [S-18702] The laps under the Row's item, in the room the card leaves under it.
+        var row = _config.Style == StopwatchStyle.Row;
+        var item = Themia.Sdk.Bases.ItemBases.Size(Themia.Sdk.Bases.ItemBase.Row, StopwatchFace.Shape, ItemGrids.Of(this)).Height;
+        _face.Height = row ? item : double.NaN;
+        RowDefinitions[0].Height = row ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
+        RowDefinitions[1].Height = row ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        _laps.Visibility = row ? Visibility.Visible : Visibility.Collapsed;
+        if (_area.Width > 0)
+        {
+            _face.Size(row ? _area with { Height = item } : _area);
+            _laps.Size(_area with { Height = Math.Max(0, _area.Height - item) });
+        }
+
+        Render();
     }
 
     private void Render()
     {
+        var locale = Strings.Current;
         var now = Now();
-        var elapsed = _state.Elapsed(now);
-
-        // [S-11302] From an hour up the time shows its hours and no tenth: the face is sized for both.
-        _hours = elapsed >= TimeSpan.FromHours(1);
-        var tenths = StopwatchFace.Tenths(_hours);
-
-        // [S-14319] Held to the widest time of its form: a tick never moves the figures.
-        var shownTenths = tenths && !_state.Running && !_state.Idle;
-        _clock.Hold(FigureTemplate.Of(LocaleFormat.Digits(Strings.Current, StopwatchFace.Widest(_hours, shownTenths).Replace(".", LocaleFormat.DecimalSeparator(Strings.Current).ToString(), StringComparison.Ordinal))));
-
-        // [S-4603] Running: whole seconds, the one the ticker can keep. Stopped: the tenth too.
-        var laps = _state.Splits;
-        var lapLine = _state.Phase == StopwatchPhase.Paused && laps.Length == 0
-            ? StopwatchStr.Stopwatch_Paused.Text()
-            : laps.Length == 0 ? null
-            : $"{StopwatchStr.Stopwatch_LapNumber.Format(("n", LocaleFormat.Integer(laps.Length + 1)))} · {Time(_state.CurrentLap(now), tenths: tenths && !_state.Running)}";
-        _clock.Show(
-            Time(elapsed, tenths: tenths && !_state.Running && !_state.Idle),
-            under: lapLine,
-            valueRole: _state.Phase == StopwatchPhase.Paused ? ColourRole.TextSecondary : ColourRole.TextPrimary);
-
-        var main = (_state.Running ? StopwatchStr.Stopwatch_Pause : _state.Idle ? StopwatchStr.Stopwatch_Start : StopwatchStr.Stopwatch_Resume).Text();
-        ControlsBlock.Relabel(_startButton, main);
-
-        // [S-4601] Greyed where they do nothing, never taken away: the row never moves.
-        _lapButton.IsEnabled = _state.CanLap;
-        _resetButton.IsEnabled = _state.CanReset;
-
-        FillLaps();
-    }
-
-    /// <summary>[S-11302] The newest laps, one fact row each ("Lap N" and its length), as many as the card holds; "No laps yet" in the first while there is none.</summary>
-    private void FillLaps()
-    {
-        var laps = _state.Splits;
-        var rows = _lapRows;
-
-        var lines = new List<FactLine>();
-        if (rows > 0 && laps.Length == 0)
+        var controls = Controls();
+        if (_config.OnBase is null)
         {
-            lines.Add(new FactLine(string.Empty, StopwatchStr.Stopwatch_NoLaps.Text(), string.Empty));
+            _face.ShowGauge(StopwatchFace.Fill(locale, _state, now), controls);
+        }
+        else
+        {
+            _face.Show(StopwatchFace.Item(locale, _state, now, controls), new ItemDraw([], StopwatchFace.Shape));
         }
 
-        for (var i = 0; i < rows && i < laps.Length; i++)
+        if (_config.Style == StopwatchStyle.Row)
         {
-            if (_state.LapAt(laps.Length - 1 - i) is { } lap)
-            {
-                lines.Add(new FactLine(string.Empty, StopwatchStr.Stopwatch_LapNumber.Format(("n", LocaleFormat.Integer(laps.Length - i))), Time(lap.Length, true)));
-            }
+            _laps.Show(StopwatchFace.Laps(locale, _state), new ItemDraw([], StopwatchFace.LapShape));
         }
-
-        _laps.Show(lines);
-    }
-
-    // ---- the face ---------------------------------------------------------------------------
-
-    /// <summary>[S-11302] The face, its controls and its lap rows.</summary>
-    private void Lay()
-    {
-        var laps = _lapRows;
-        _laps.Visibility = laps > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _clock.Use(StopwatchFace.Sized(_config).Step, centred: true);
-
-        // [S-12834] With laps the block takes its natural lines grown to a grid line (its last ink on the laps' top, WR-1)
-        // and the laps grow from there to the card's foot (WR-4, WR-6); without, the block fills the card.
-        RowDefinitions[0].Height = laps > 0 ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
-
-        // [S-14319] Held to its widest time the face may be stopped by its width: its controls still on the laps' top.
-        _fit.Foot = laps > 0;
-        RowDefinitions[1].Height = laps > 0 ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
-        Render();
-        // [S-14500] The band the sizing counts (the face as stated, never less than its natural lines); the lap rows under it
-        // stretch to the card's foot.
-        _fit.Height = laps > 0 ? LineRules.Under(ItemGrids.Of(this), FamilySpace.Inset, Math.Max(StopwatchFace.FaceHeight(_config, Strings.Current), _fit.Natural())) : double.NaN;
     }
 
     public void Detach()
