@@ -60,7 +60,7 @@ public sealed partial class ContentAlignmentTests
     [Fact]
     public void S6581_readouts_align_and_lists_charts_and_buttons_do_not()
     {
-        WidgetId[] aligned = [new WidgetId("clock"), new WidgetId("countdown"), new WidgetId("date"), new WidgetId("quote"), new WidgetId("airQuality"), new WidgetId("header"),
+        WidgetId[] aligned = [new WidgetId("clock"), new WidgetId("date"), new WidgetId("quote"), new WidgetId("airQuality"), new WidgetId("header"),
             new WidgetId("text")];
         Assert.Equal(aligned.Order(), ContentAlignment.All);
 
@@ -93,8 +93,8 @@ public sealed partial class ContentAlignmentTests
         Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("clock"))));
         Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("airQuality"), (int)AirQualityStyle.Gauge)));
         Assert.Equal(ContentAlign.Left, ContentAlignment.Shown(Widget(new WidgetId("quote"))));
-        // [S-6739] A timer centres its readout.
-        Assert.Equal(ContentAlign.Center, ContentAlignment.Shown(Widget(new WidgetId("countdown"))));
+        // [S-18703] A timer is an item on a base now: the base places its parts, it takes no alignment.
+        Assert.False(ContentAlignment.Applies(Widget(new WidgetId("countdown"))));
 
         // A new widget stores no choice: its default follows its style.
         Assert.Null(Widget(new WidgetId("airQuality")).Align);

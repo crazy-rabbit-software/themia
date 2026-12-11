@@ -1335,27 +1335,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   (the one `Chart`, [S-6750]) is the whole card, edge to edge ([S-215], [S-6754]), its samples laid out by its owner (a
   meter's history on fixed slots, a weather graph's cells, a price's bars evenly). A part's role, fraction and points
   are set again only when they change ([S-6330]).
-- **[S-6739]** **A timer's face** (Alarm, Countdown, Stopwatch, Focus session; `TimerFace`; the Pomodoro has its own, [S-8117]):
-  a one-readout widget ([S-6737]) whose Readout is on the family's one-readout step, with its line under,
-  over its Controls row at the bottom inset; a ring face sets the readout in the Chart block's ring,
-  in its hole, three quarters of the hole wide and half of it tall (`ChartRules.Hole`). *(The face by
-  the box, the row given way on a short tile and the ring as large as the box are retired with the
-  ladder: [S-11300].)*
-- **[S-11300]** **A timer's face** (owner decision 2026-11-12: content decides the size; 2026-11-20: "the size
-  should not be settable, it is set by the size of the widget"; `TimerFace.Sized`, `.Sizing`): a timer converted to
-  the sizing ([S-2438]) plans its Readout on the family's one-readout step (68, `TimerFace.Step`), its line under
-  always; a ring face plans the readout one step under (40, `TimerFace.RingStep`) in the least ring (in fours) whose
-  hole holds it with its line under. The Controls row is always there, 8 under the face at the bottom inset: the main
-  action and the other worded buttons as text, the icon buttons after them (`TimerFace.ControlsWidth`, each worded
-  button at its longest label; the icon-button row of the old Small is gone). The natural card is the inset all round
-  (the header's content top over it where the kind starts with one), the face, what the kind adds under it (a bar,
-  laps), the row and its 8, plus 2 of slack, as wide as the wider of the face and the row, the width up to half again
-  wider with the face centred; the card's size past that is the user's ([S-12411]) and the block scales up with it
-  as one ([S-12808]); it scales down as one too, to where its Body text (the line under, the buttons) is at the floor
-  ([S-12833], WR-14), the insets kept (`TimerFace.Least`): that is its Min. A timer whose face states its parts (alarm,
-  countdown, focus session: `TimerFace.Face`, [S-12833]) goes further, to its time left alone at 9 in the inset, its
-  line under and Controls row giving way on the way down; nothing else appears or goes with the size. Tests
-  `TimerFaceTests.S11300_`, `ReadingFaceFloorTests.S12833_`.
+- **[S-6739]** *(Retired: a timer's face, `TimerFace`; the timers are items on the bases, [S-18700].)*
+- **[S-11300]** *(Retired with [S-6739]: the timers' sized face, `TimerFace.Sized`, `.Sizing`, `.Face`; [S-18700].)*
 - **[S-6740]** **Split-flap cards** (the clock's Flip style, the Countdown's; `FlipCard`, `FlipRules`):
   one card per part of the time, 8 apart, each its figures' widest case on a family step with 12
   either side and the step's line tall, an item of the card's item layer in the one radius with a

@@ -32,8 +32,8 @@ public sealed class FocusSessionModule : IWidgetModule
         Label = FocusSessionStr.Panels_Focus_Label.Local(),
         Description = FocusSessionStr.Panels_Focus_Desc.Local(),
         Glyph = Glyph,
-        Sizing = c => FocusSessionLayout.Sizing((FocusSessionConfig)c, Strings.Current).ScalesDownTo(FocusSessionLayout.Face((FocusSessionConfig)c)),
-        Traits = WidgetTraits.OneReadout,
+        Sizing = c => FocusSessionLayout.Sizing((FocusSessionConfig)c, Strings.Current),
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Time, 1, 1),
     };
 

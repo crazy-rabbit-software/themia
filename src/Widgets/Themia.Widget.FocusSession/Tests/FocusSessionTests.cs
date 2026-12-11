@@ -1,47 +1,67 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI;
 using Xunit;
 
 namespace Themia.Widget.FocusSession.Tests;
 
-/// <summary>[S-11305] The focus widget on the timers' sized face.</summary>
+/// <summary>[S-11305] [S-18706] The focus session as one item on the bases.</summary>
 public sealed class FocusSessionTests
 {
-    [Fact]
-    public void S11305_the_time_is_on_its_sizes_step_and_in_a_ring_only_where_ring_is_on()
-    {
-        var plain = FocusSessionLayout.Sized(new FocusSessionConfig());
-        Assert.Equal(FamilyType.Hero68, plain.Step);
-        Assert.Equal(0, plain.Ring);
+    private static readonly DateTimeOffset Now = new(2026, 12, 11, 9, 0, 0, TimeSpan.Zero);
 
-        var ring = FocusSessionLayout.Sized(new FocusSessionConfig { Ring = true });
-        Assert.Equal(FamilyType.Big40, ring.Step);
-        Assert.True(ring.Ring > 0);
-        Assert.False(new FocusSessionConfig().Ring);
-    }
+    private static FocusSnapshot Idle => new(FocusSessionState.Idle, ToggleReading.Pending, false, false);
+
+    private static FocusSnapshot Running(bool quiet) => new(new FocusSessionState(Now.AddMinutes(-12), Now.AddMinutes(18)), quiet ? ToggleReading.Of(true) : ToggleReading.Pending, quiet, false);
 
     [Fact]
     public void S11305_a_session_of_an_hour_or_more_is_sized_for_its_hours()
     {
+        Assert.Equal("88:88", FocusSessionLayout.Worst(new FocusSessionConfig { Minutes = 30 }).Value);
+        Assert.Equal("8:88:88", FocusSessionLayout.Worst(new FocusSessionConfig { Minutes = 90 }).Value);
         var minutes = FocusSessionLayout.Sizing(new FocusSessionConfig { Minutes = 30 }, Locale.En);
         var hours = FocusSessionLayout.Sizing(new FocusSessionConfig { Minutes = 90 }, Locale.En);
-        Assert.True(hours.Natural.Width > minutes.Natural.Width);
+        Assert.True(hours.Natural.Width >= minutes.Natural.Width);
         Assert.Equal(minutes.Natural.Height, hours.Natural.Height);
     }
 
     [Fact]
-    public void S11305_the_card_is_the_face_and_its_row_one_height_up_to_half_again_wider()
+    public void S18706_each_style_is_its_bases_card_and_no_ring_setting_is_left()
     {
-        var sizing = FocusSessionLayout.Sizing(new FocusSessionConfig(), Locale.En);
-        Assert.True(sizing.Natural.Height == sizing.Max.Height && !sizing.FixedWidth);
-        Assert.Equal(12 + 92 + 20 + 8 + 28 + 12 + 2, sizing.Natural.Height);
-
-        // [S-2449] retired: no Size; [S-12833] the face scales down as one to its Body text's floor.
-        Assert.True(sizing.Min.Height < sizing.Natural.Height);
-        var copy = (FocusSessionConfig)new FocusSessionConfig { Ring = true }.Clone();
-        Assert.True(copy.Ring);
+        Assert.Equal(FocusSessionStyle.Row, new FocusSessionConfig().Style);
+        Assert.Equal(60, FocusSessionLayout.Sizing(new FocusSessionConfig(), Locale.En).Natural.Height);
+        Assert.Equal(30, FocusSessionLayout.Sizing(new FocusSessionConfig { Style = FocusSessionStyle.Thin }, Locale.En).Natural.Height);
+        Assert.Equal(new SizeDip(110, 130), FocusSessionLayout.Sizing(new FocusSessionConfig { Style = FocusSessionStyle.Tile }, Locale.En).Natural);
+        Assert.Null(typeof(FocusSessionConfig).GetProperty("Ring"));
         Assert.Null(typeof(FocusSessionConfig).GetProperty("Size"));
+        Assert.Equal(FocusSessionStyle.Gauge, ((FocusSessionConfig)new FocusSessionConfig { Style = FocusSessionStyle.Gauge }.Clone()).Style);
+    }
+
+    [Fact]
+    public void S18706_its_one_control_is_start_or_end_session()
+    {
+        Assert.Equal("Start", Assert.Single(FocusSessionLayout.ControlsOf(Locale.En, false, () => { })).Name);
+        Assert.Equal("End session", Assert.Single(FocusSessionLayout.ControlsOf(Locale.En, true, () => { })).Name);
+    }
+
+    [Fact]
+    public void S18706_the_item_reads_the_status_the_time_left_and_the_sessions_progress()
+    {
+        var config = new FocusSessionConfig();
+        var idle = FocusSessionLayout.Item(config, Idle, Now, Locale.En, []);
+        Assert.Equal("Focus session", idle.Title);
+        Assert.Equal("Turns on do not disturb", idle.Subtitle);
+        Assert.Equal("30:00", idle.End!.Value);
+        Assert.Equal(0, idle.Bar!.To);
+
+        var running = FocusSessionLayout.Item(config, Running(quiet: true), Now, Locale.En, []);
+        Assert.Equal("Do not disturb is on", running.Subtitle);
+        Assert.Equal("18:00", running.End!.Value);
+        Assert.Equal(0.4, running.Bar!.To, 6);
+        Assert.Equal(0.4, FocusSessionLayout.Fill(config, Running(quiet: true), Now, Locale.En).Share!.Value, 6);
+        Assert.Equal("A Windows focus session is on", FocusSessionLayout.Status(config, Idle with { WindowsFocus = true }, Locale.En));
     }
 }

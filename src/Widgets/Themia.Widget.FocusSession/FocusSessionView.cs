@@ -1,15 +1,14 @@
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Services;
-using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Widget.FocusSession;
 using Themia.Sdk;
 
@@ -19,31 +18,12 @@ namespace Themia.App.Widgets;
 /// [S-4420] A focus session, as Windows' Focus: a length, Start, the time left counting down, End. While
 /// it runs it holds Windows' do not disturb ([S-4423]); a Windows focus session started elsewhere shows
 /// as such ([S-4424]). The session is the app's one (<see cref="IWidgetHost.Focus"/>): every focus
-/// widget shows it.
-/// <para>
-/// [S-4426] On the timers' face ([S-6739]): the time as the Readout, centred, the line that says what do
-/// not disturb is doing under it; the Controls row (Start with −/+ while idle, End session while it
-/// runs) where it fits, the time alone otherwise (a click on it starts or ends); the Chart ring of the
-/// time gone around the time from expanded both ways. The second tick runs only while a session does
-/// ([S-4422]).
-/// </para>
+/// widget shows it. [S-18706] Its one item on the base its Style picks, or the gauge; its control Start or End session.
+/// The second tick runs only while a session does ([S-4422]).
 /// </summary>
-internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys
+internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions
 {
-    /// <summary>[S-12808] The block, planned at the natural box and scaled up as one (in the view's padding).</summary>
-    private readonly ReadingFit _fit = new() { Margin = default };
-
-    private readonly Grid _dial = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-    private readonly ChartRing _ring = new();
-    private readonly ReadoutBlock _clock = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-
-    // Idle and running have rows of their own: a row folds its own parts, so a part is never hidden by hand.
-    private readonly ControlsBlock _idleRow = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly ControlsBlock _runningRow = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Button _start;
-    private readonly Button _shorter;
-    private readonly Button _longer;
-    private readonly Button _end;
+    private readonly ItemFace _face;
 
     private FocusSessionConfig _config = new();
     private readonly IWidgetHost _host;
@@ -51,7 +31,6 @@ internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfa
     private IDisposable? _lease;
     private Ticker? _ticker;
     private IDisposable? _seconds;
-    private TimerSized _face;
     private FocusSnapshot _preview = new(FocusSessionState.Idle, ToggleReading.Pending, false, false);
     private bool _ticking;
     private bool _detached = true;
@@ -59,26 +38,8 @@ internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfa
     public FocusSessionView(IWidgetHost host)
     {
         _host = host;
-        Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, FamilySpace.Inset);
-
-        _dial.Children.Add(_ring);
-        _dial.Children.Add(_clock);
-
-        // Start first, so the steppers give way before it (+, then -).
-        _start = _idleRow.Main(FocusSessionStr.Panels_Focus_Start.Text(), Toggle);
-        _shorter = _idleRow.Icon(Glyphs.Minus, FocusSessionStr.Panels_Focus_Shorter.Text(), () => StepLength(-1));
-        _longer = _idleRow.Icon(Glyphs.Add, FocusSessionStr.Panels_Focus_Longer.Text(), () => StepLength(+1));
-        _end = _runningRow.Button(FocusSessionStr.Panels_Focus_End.Text(), Toggle);
-
-        // [S-12808] The dial and its row of controls: one block, planned at the natural box and scaled up as one.
-        _fit.Spacing = FamilySpace.S2;
-        _fit.Parts.Add(_dial);
-        foreach (var row in new[] { _idleRow, _runningRow })
-        {
-            _fit.AddGivesWay(row, ControlsRules.GivesWayAt);
-        }
-
-        Children.Add(_fit);
+        _face = new ItemFace(host);
+        Children.Add(_face);
     }
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
@@ -103,6 +64,8 @@ internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfa
         Lay();
     }
 
+    public void ApplySize(WidgetArea area) => _face.Size(area);
+
     public void Detach()
     {
         if (_detached)
@@ -123,33 +86,33 @@ internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfa
 
     private FocusSnapshot Snapshot => _lease is null ? _preview : _host.Focus.Snapshot;
 
+    /// <summary>[S-18690] Its one control is a line of the card's menu too.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => ItemControlsPanel.Actions(Controls());
+
+    private IReadOnlyList<ItemControl> Controls() => FocusSessionLayout.ControlsOf(Strings.Current, Snapshot.Session.Running, Toggle);
+
     // ---- layout ------------------------------------------------------------------------------
 
-    /// <summary>[S-11305] The face at the widget's Size: the time's step, in its ring where Ring is on.</summary>
     private void Lay()
     {
-        // [S-12833] In a smaller card its line under and its row of controls give way before its time.
-        _fit.Face = FocusSessionLayout.Face(_config);
         if (_detached)
         {
             return;
         }
 
-        _face = FocusSessionLayout.Sized(_config);
-        _dial.Width = _face.Ring > 0 ? _face.Ring : double.NaN;
-        _dial.Height = _face.Ring > 0 ? _face.Ring : double.NaN;
-        _ring.Visibility = _face.Ring > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _clock.Use(_face.Step, centred: true);
+        if (_config.OnBase is null)
+        {
+            _face.InGauge(FocusSessionLayout.Gauge(_config));
+        }
+        else
+        {
+            _face.In(_config);
+        }
 
-        // [S-14319] Held to the widest time the session counts: a tick never moves the figures.
-        _clock.Hold(FigureTemplate.Of(FocusSessionRules.WidestClock(_config.Minutes)));
-
-        // In the ring the status line is cut at the hole's edge, never drawn over the arc.
-        _clock.MaxWidth = _face.Ring > 0 ? ChartRules.Hole(_face.Ring).Width : double.PositiveInfinity;
         Paint();
     }
 
-    /// <summary>The time, the ring, the line and the controls, from the snapshot.</summary>
+    /// <summary>The item or the gauge, from the snapshot.</summary>
     private void Paint()
     {
         if (_detached)
@@ -159,33 +122,20 @@ internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfa
 
         var snapshot = Snapshot;
         var now = DateTimeOffset.Now;
+        var locale = Strings.Current;
         var running = snapshot.Session.Running;
-
-        var clock = running
-            ? FocusSessionRules.Clock(snapshot.Session.Remaining(now))
-            : FocusSessionRules.Clock(TimeSpan.FromMinutes(FocusSessionRules.ClampMinutes(_config.Minutes)));
-        var status = Status(snapshot);
-        _clock.Show(clock, under: status);
-
-        if (_face.Ring > 0)
+        if (_config.OnBase is null)
         {
-            _ring.Show(running ? snapshot.Session.Progress(now) : 0);
+            _face.ShowGauge(FocusSessionLayout.Fill(_config, snapshot, now, locale), Controls());
+        }
+        else
+        {
+            _face.Show(FocusSessionLayout.Item(_config, snapshot, now, locale, Controls()), new ItemDraw([], FocusSessionLayout.Shape));
         }
 
-        _idleRow.Visibility = !running ? Visibility.Visible : Visibility.Collapsed;
-        _runningRow.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
-        ControlsBlock.Relabel(_start, FocusSessionStr.Panels_Focus_Start.Text());
-        ControlsBlock.Relabel(_end, FocusSessionStr.Panels_Focus_End.Text());
-        ControlsBlock.Reglyph(_shorter, Glyphs.Minus, FocusSessionStr.Panels_Focus_Shorter.Text());
-        ControlsBlock.Reglyph(_longer, Glyphs.Add, FocusSessionStr.Panels_Focus_Longer.Text());
-        ToolTipService.SetToolTip(_shorter, FocusSessionStr.Panels_Focus_Shorter.Text());
-        ToolTipService.SetToolTip(_longer, FocusSessionStr.Panels_Focus_Longer.Text());
-        _shorter.IsEnabled = _config.Minutes > FocusSessionRules.MinMinutes;
-        _longer.IsEnabled = _config.Minutes < FocusSessionRules.MaxMinutes;
-
-        var left = FocusSessionStr.Panels_Focus_Left.Format(("time", clock));
-        AutomationProperties.SetName(this, running ? left : FocusSessionRules.Length(_config.Minutes));
-        AutomationProperties.SetHelpText(this, status);
+        var clock = FocusSessionLayout.Clock(_config, snapshot, now);
+        AutomationProperties.SetName(this, running ? FocusSessionStr.Panels_Focus_Left.Format(("time", clock)) : FocusSessionRules.Length(_config.Minutes));
+        AutomationProperties.SetHelpText(this, FocusSessionLayout.Status(_config, snapshot, locale));
 
         // [S-4422] The second tick only while it runs.
         // The flag first: Subscribe calls back at once, into this method.
@@ -200,32 +150,6 @@ internal sealed partial class FocusSessionView : Grid, IWidgetView, IWidgetSurfa
             _seconds?.Dispose();
             _seconds = null;
         }
-    }
-
-    /// <summary>[S-4423] [S-4424] What do not disturb is doing, or Windows' own session, or what Start will do.</summary>
-    private string Status(FocusSnapshot snapshot)
-    {
-        if (snapshot.Session.Running)
-        {
-            if (!snapshot.WantsQuiet)
-            {
-                return FocusSessionRules.Length(_config.Minutes);
-            }
-
-            return snapshot.Quiet switch
-            {
-                { On: true } => FocusSessionStr.Panels_Focus_QuietOn.Text(),
-                { Block: not ToggleBlock.None and not ToggleBlock.Reading } => FocusSessionStr.Panels_Focus_QuietUnavailable.Text(),
-                _ => FocusSessionRules.Length(_config.Minutes),
-            };
-        }
-
-        if (snapshot.WindowsFocus == true)
-        {
-            return FocusSessionStr.Panels_Focus_Windows.Text();
-        }
-
-        return _config.DoNotDisturb ? FocusSessionStr.Panels_Focus_WillQuiet.Text() : FocusSessionRules.Length(_config.Minutes);
     }
 
     // ---- input -------------------------------------------------------------------------------

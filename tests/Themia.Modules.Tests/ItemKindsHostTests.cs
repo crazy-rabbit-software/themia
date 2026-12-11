@@ -18,7 +18,7 @@ public sealed class ItemKindsHostTests
         Assert.True(ItemKinds.Has(new WidgetId("tasks")));
         Assert.True(ItemKinds.Has(new WidgetId("cpu")));
         Assert.True(ItemKinds.Has(new WidgetId("clipboard")));
-        Assert.False(ItemKinds.Has(new WidgetId("alarm")));
+        Assert.True(ItemKinds.Has(new WidgetId("alarm")));
         Assert.False(ItemKinds.Has(new WidgetId("gallery")));
     }
 
@@ -40,7 +40,7 @@ public sealed class ItemKindsHostTests
     [Fact]
     public void S6571_a_widget_without_items_offers_no_item_background()
     {
-        var (state, view, selection) = Selected(new WidgetId("alarm"));
+        var (state, view, selection) = Selected(new WidgetId("gallery"));
 
         Assert.False(QuickSet.For(state, selection, view.Id).HasItems);
         Assert.Equal(0, QuickSet.SetItemBackground(view, ["w0"], FillChoice.Transparent()));
@@ -54,7 +54,7 @@ public sealed class ItemKindsHostTests
     [Fact]
     public void S6572_a_mixed_selection_offers_it_when_any_has_items_and_sets_only_those()
     {
-        var (state, view, selection) = Selected(new WidgetId("alarm"), new WidgetId("tasks"));
+        var (state, view, selection) = Selected(new WidgetId("gallery"), new WidgetId("tasks"));
         view.Widgets[0].ItemBackground = FillChoice.Of("#123456", 1);
 
         var offer = QuickSet.For(state, selection, view.Id);
@@ -90,9 +90,9 @@ public sealed class ItemKindsHostTests
     [InlineData("gpu", "gauge", true)]
     [InlineData("ping", "number", false)]
 
-    [InlineData("pomodoro", "ring", false)]
-    [InlineData("pomodoro", "bar", false)]
-    [InlineData("pomodoro", "digits", false)]
+    [InlineData("pomodoro", "row", true)]
+    [InlineData("pomodoro", "thin", true)]
+    [InlineData("pomodoro", "gauge", true)]
     [InlineData("power", "tile", true)]
     [InlineData("power", "round", false)]
     public void S6573_a_style_that_paints_no_item_has_no_item_lines(string kind, string style, bool draws)
@@ -107,12 +107,12 @@ public sealed class ItemKindsHostTests
     }
 
     [Fact]
-    public void S6570_the_focus_session_draws_no_items_its_ring_is_the_charts()
+    public void S18706_the_focus_session_is_an_item_on_the_bases()
     {
-        // [S-4426] The ring is the Chart block's (its track the Track role), not an item of the item layer.
-        Assert.False(ItemKinds.Has(new WidgetId("focusSession")));
+        // [S-18706] Its old face's ring is gone: it is one item, which the item layer paints.
+        Assert.True(ItemKinds.Has(new WidgetId("focusSession")));
         var (state, view, selection) = Selected(new WidgetId("focusSession"));
-        Assert.False(QuickSet.For(state, selection, view.Id).HasItems);
+        Assert.True(QuickSet.For(state, selection, view.Id).HasItems);
     }
 
     [Fact]

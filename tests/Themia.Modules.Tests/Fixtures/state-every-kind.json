@@ -335,8 +335,7 @@
           "scale": 1,
           "config": {
             "kind": "countdown",
-            "showProgress": false,
-            "style": "text",
+            "style": "row",
             "label": "",
             "format": "Auto",
             "created": "0001-01-01T00:00:00+00:00"
@@ -363,7 +362,7 @@
           "scale": 1,
           "config": {
             "kind": "pomodoro",
-            "style": "ring",
+            "style": "row",
             "phases": [
               {
                 "kind": "focus",
@@ -1377,6 +1376,7 @@
           "scale": 1,
           "config": {
             "kind": "stopwatch",
+            "style": "row",
             "phase": "Idle",
             "bankedMs": 0,
             "lapsMs": []
@@ -1403,6 +1403,7 @@
           "scale": 1,
           "config": {
             "kind": "alarm",
+            "style": "row",
             "time": "07:00",
             "on": false,
             "label": "",
@@ -1523,7 +1524,7 @@
           "scale": 1,
           "config": {
             "kind": "focusSession",
-            "ring": false,
+            "style": "row",
             "minutes": 30,
             "doNotDisturb": true
           }

@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["focusSession.ring"],
+  "$englishOnly": [],
   "panels.focus.desc": "Time to focus, with notifications held back",
   "panels.focus.end": "End session",
   "panels.focus.label": "Focus session",
@@ -12,6 +12,5 @@
   "panels.focus.shorter": "Shorter",
   "panels.focus.start": "Start",
   "panels.focus.willQuiet": "Turns on do not disturb",
-  "panels.focus.windows": "A Windows focus session is on",
-  "focusSession.ring": "Ring"
+  "panels.focus.windows": "A Windows focus session is on"
 }
