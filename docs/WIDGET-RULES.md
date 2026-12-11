@@ -262,6 +262,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   "the buttons generally should be all the way on the right side, for the views where it makes sense."
 - **WR-65 The timer widgets' progress bar is at the bottom, across the whole width.** 2026-12-11, same pictures: "the
   progress bars for these widgets should be on the bottom and span the whole width."
+- **WR-66 The pomodoro's bar at the bottom still shows its segments.** 2026-12-11, after WR-65: "for the pomodoro timer it
+  should still show the individual segments on the bottom if you dont do that already"
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
