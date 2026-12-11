@@ -49,6 +49,7 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
     private IDisposable? _lease;
     private string? _own;
     private BrightnessSnapshot _preview = BrightnessSnapshot.Pending;
+    private IDisposable? _look;
     private int _wheelCarry;
     private bool _echoing;
     private bool _grabbed;
@@ -105,6 +106,9 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         if (_surface is not { IsPreview: true })
         {
             _lease = _brightness.Acquire(Lay);
+
+            // [S-4448] A monitor says nothing when its level moves: look every second while the widget shows.
+            _look = ticker.Subscribe(BrightnessRules.LookEvery, OnLook);
         }
         else if (!_preview.Ready)
         {
@@ -143,6 +147,8 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         RemoveHandler(PointerWheelChangedEvent, _wheel);
         PointerEntered -= OnPointerEntered;
         Strings.Changed -= OnLanguage;
+        _look?.Dispose();
+        _look = null;
         _lease?.Dispose();
         _lease = null;
     }
@@ -276,6 +282,15 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         if (_lease is not null && !_grabbed)
         {
             _brightness.Refresh();
+        }
+    }
+
+    /// <summary>[S-4448] The regular look, not under the hand: a drag's own writes read the monitor.</summary>
+    private void OnLook()
+    {
+        if (_lease is not null && !_grabbed)
+        {
+            _brightness.Look();
         }
     }
 

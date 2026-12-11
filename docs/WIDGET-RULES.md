@@ -250,6 +250,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   should not be. you can choose yourself, either you implement that the tile can have different sizes or you implement
   a new style for the weather summary. also right now it is called "Item" in the settings. it should be called the
   same way it is called everywhere else."
+- **WR-61 A brightness changed from outside shows on the slider.** 2026-12-11: "when the brightness gets changed from the
+  outside it does not immediately reflect in the slider value in themia."
+- **WR-62 Desktop icons get the Themia look back.** 2026-12-11: "sometimes when moving the desktop icons around it looses
+  focus of our application and then they look like the file explorer native items, this is somewhat alright, but if i go
+  back onto the desktop it never changes back to the themia native look."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

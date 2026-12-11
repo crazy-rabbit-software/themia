@@ -67,6 +67,12 @@ public static class BrightnessRules
     }
 
     /// <summary>
+    /// [S-4448] How often a shown brightness widget looks at the monitors that announce nothing (DDC/CI): a level moved by
+    /// the monitor's buttons or another program is on the slider within a second.
+    /// </summary>
+    public static TimeSpan LookEvery { get; } = TimeSpan.FromSeconds(1);
+
+    /// <summary>
     /// [S-4441] A monitor's own reading (<c>GetMonitorBrightness</c>: minimum, current, maximum) in
     /// percent. Null for a range that is no range (a monitor that answered nonsense).
     /// </summary>

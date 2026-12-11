@@ -19,6 +19,9 @@ public interface IBrightness
     /// <summary>Read every level again (the pointer came by: a monitor's own buttons may have moved one).</summary>
     void Refresh();
 
+    /// <summary>[S-4448] The regular look at the monitors that announce nothing (DDC/CI); the widgets hear of it only where a level moved.</summary>
+    void Look();
+
     /// <summary>[S-4442] Ask <paramref name="level"/> of every display one slider sets (<paramref name="own"/>: the widget's display); false where it sets none.</summary>
     bool Set(string? own, BrightnessScreens screens, int level);
 
