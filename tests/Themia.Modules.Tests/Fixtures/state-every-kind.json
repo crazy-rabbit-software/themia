@@ -1753,7 +1753,8 @@
     "transitionAnimation": "Scale",
     "transitionAnimationMs": 500,
     "unlockAnimation": "Scale",
-    "unlockAnimationMs": 500
+    "unlockAnimationMs": 500,
+    "smoothGraphs": false
   },
   "preferences": {
     "language": "System",

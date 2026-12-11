@@ -171,6 +171,9 @@ internal static class DesignApplier
                 }
             }
 
+            // [S-6334] Smooth graphs: in force for every chart from its next reading.
+            FamilyMotion.Set(design.SmoothGraphs);
+
             // [S-6510] The app-wide item layer, for an item painted before it stands in a card.
             Widgets.ItemPalette.App.Apply(design.ItemBackground ?? new FillChoice(), ItemLook.TextColour(design, null), dark, _tokens);
 

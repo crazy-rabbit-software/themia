@@ -536,6 +536,22 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(Str.Shell_Motion_AnimationsOff.Text(), note.Text);
     }
 
+    [Fact]
+    public void S6334_motion_holds_the_smooth_graphs_switch_off_by_default_and_stores_it()
+    {
+        var host = new FakeHost();
+        var toggle = At<SettingsToggle>(host, "motion", "motion/smoothGraphs");
+        Assert.Equal(Str.Shell_Motion_SmoothGraphs.Text(), toggle.Text);
+        Assert.False(toggle.On);
+        Assert.False(new DesignState().SmoothGraphs);
+
+        toggle.Set(true);
+
+        Assert.True(host.State.Design.SmoothGraphs);
+        Assert.True(host.State.Design.Clone().SmoothGraphs);
+        Assert.True(At<SettingsToggle>(host, "motion", "motion/smoothGraphs").On);
+    }
+
     // ---- [S-3530] Online updates -------------------------------------------------------------------
 
     [Fact]
