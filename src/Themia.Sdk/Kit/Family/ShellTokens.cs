@@ -377,6 +377,27 @@ public static class ShellMetrics
         public const double TabGap = 4;
 
         /// <summary>
+        /// [S-2380] The Style tab's pictures: fixed cells two across the page's cards, 8 apart both ways; in each, 12 in, the
+        /// look's picture in a box 132 tall (the card scaled down as one to fit it, never up) and its name's line 8 under it.
+        /// </summary>
+        public const int StyleColumns = 2;
+
+        public const double StyleGap = 8;
+
+        public const double StyleCell = (Flyout.Cards - ((StyleColumns - 1) * StyleGap)) / StyleColumns;
+
+        public const double StylePad = 12;
+
+        public const double StylePicture = 132;
+
+        public const double StyleName = 20;
+
+        public const double StyleCellHeight = StylePad + StylePicture + StyleGap + StyleName + StylePad;
+
+        /// <summary>[S-2380] The held look's rim, the accent's, as a focused control's ring is thick.</summary>
+        public const double StyleRim = 2;
+
+        /// <summary>
         /// [S-2317] A thing put in order's handle at its row's start (Karpo's §551 <c>Handle</c>, <c>HandleIn</c>,
         /// <c>HandleLead</c>): 16 wide, 4 in, its icon and name 12 further in.
         /// </summary>
