@@ -233,6 +233,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-56 The stock tile shows its price without the currency.** 2026-12-10, shown the stock tile cutting its price
   ("418.62...") under WR-51: "Price without currency" (the choice read: the tile shows "418.62"; row and thin row
   keep "418.62 USD"; currency in the tooltip).
+- **WR-57 Top processes takes the standard looks and styles.** 2026-12-11, of the installed build: "the top processes
+  dont have our standardized looks yet. they just have a density selector which does not do anything. they should also
+  have the different styles as well. possibly not even a density selector".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
