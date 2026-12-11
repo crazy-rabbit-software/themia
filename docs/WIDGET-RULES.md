@@ -272,6 +272,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   one button, it should be placed on the topright"
 - **WR-69 At most three buttons; the rest in the right-click menu.** 2026-12-11, same pass: "you can also remove some of the
   unimportant buttons and move them into the right click context menu. i would say max should be 3 buttons."
+- **WR-70 A row's buttons are one size.** 2026-12-11, shown the timers' rows with a text button beside smaller icon
+  buttons: "the buttons dont have the same size (e.g. start and the icon buttons. they shoudl have the same size)"
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
