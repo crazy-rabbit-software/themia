@@ -50,6 +50,21 @@ internal abstract class NetworkPart : MeterSource
 
     /// <summary>[S-1193] Download and upload together; an upload not read is the download alone. A download not read is a gap.</summary>
     internal static double Total(double down, double up) => double.IsFinite(up) ? down + up : down;
+
+    /// <summary>[S-14960] The chosen adapter's id (null: Automatic, every counted adapter together).</summary>
+    protected string? Adapter { get; private set; }
+
+    private string? _adapterName;
+
+    /// <summary>[S-18905] The chosen adapter in the item's title, "Network (Wi-Fi)" (WR-77); none on Automatic.</summary>
+    public override string? Thing => AdapterThing(Adapter, _adapterName);
+
+    /// <summary>[S-18905] The adapter's name as last seen where one is chosen; null on Automatic or without a name.</summary>
+    internal static string? AdapterThing(string? adapter, string? name)
+        => NetworkAdapterRules.Normalise(adapter) is null || string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+
+    public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
+        => (Adapter, _adapterName) = config is NetworkReadingConfig reading ? (reading.Adapter, reading.AdapterName) : (null, null);
 }
 
 /// <summary>
@@ -87,7 +102,6 @@ internal sealed class NetworkMeter : NetworkPart
 internal sealed class NetworkDirectionMeter(bool upload) : NetworkPart
 {
     private IFeedWatch<ThroughputSample?>? _samples;
-    private string? _adapter;
 
     public override WidgetId Kind => new(upload ? "networkUpload" : "networkDownload");
 
@@ -97,17 +111,29 @@ internal sealed class NetworkDirectionMeter(bool upload) : NetworkPart
     /// <summary>[S-1194] "Download", "Upload": what the item measures, not the add page's longer name.</summary>
     public override string ReadingName => (upload ? Str.Details_Network_Upload : Str.Details_Network_Download).Text();
 
-    /// <summary>[S-1194] What it has moved since Themia started, of the chosen adapter where there is one; nothing before the first read.</summary>
+    /// <summary>
+    /// [S-1194] [S-18905] What it has moved since Themia started and the other direction's rate now ("6.9 GB received · ↑ 310 KB/s"),
+    /// of the chosen adapter where there is one; nothing before the first read.
+    /// </summary>
     public override string Detail(MeterReading reading)
     {
-        if (_samples is not { HasValue: true, Value: { } all } || NetworkAdapterRules.Narrow(all, _adapter) is not { } sample)
+        if (_samples is not { HasValue: true, Value: { } all } || NetworkAdapterRules.Narrow(all, Adapter) is not { } sample)
         {
             return string.Empty;
         }
 
-        return upload
-            ? NetworkStr.Styles_Network_Sent.Format(("size", Formatting.Bytes((ulong)Math.Max(0, sample.SessionUp))))
-            : NetworkStr.Styles_Network_Received.Format(("size", Formatting.Bytes((ulong)Math.Max(0, sample.SessionDown))));
+        return Values(Strings.Current, upload, sample, upload ? reading.Value : reading.Second);
+    }
+
+    /// <summary>[S-18905] The direction's values (WR-77): its session total, then the other direction's rate where it is read.</summary>
+    internal static string Values(Locale locale, bool upload, ThroughputSample sample, double? other)
+    {
+        ArgumentNullException.ThrowIfNull(sample);
+        var moved = upload
+            ? NetworkStr.Styles_Network_Sent.Format(locale, ("size", Formatting.Bytes(locale, (ulong)Math.Max(0, sample.SessionUp))))
+            : NetworkStr.Styles_Network_Received.Format(locale, ("size", Formatting.Bytes(locale, (ulong)Math.Max(0, sample.SessionDown))));
+        var rate = other is { } r && double.IsFinite(r) ? upload ? NetworkDetailRules.DownRate(locale, r) : NetworkDetailRules.UpRate(locale, r) : null;
+        return ReadingTexts.Values(moved, rate);
     }
 
     /// <summary>[S-1194] One item: its value its own rate ("--" without one, why in the detail's place, WR-10).</summary>
@@ -118,8 +144,6 @@ internal sealed class NetworkDirectionMeter(bool upload) : NetworkPart
         var detail = reading.Available ? Detail(reading) : reading.Reason ?? Detail(reading);
         return [ReadingItem(Kind.Value, ReadingName, Badge(reading) ?? string.Empty, value, detail, null, role)];
     }
-
-    public override void ApplyConfig(WidgetConfig config, IMeterFeed host) => _adapter = (config as NetworkReadingConfig)?.Adapter;
 
     public override void Watch(ISystemFeeds hub, IMeterFeed host)
     {
