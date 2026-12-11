@@ -292,6 +292,8 @@ internal sealed partial class PageView : ContentControl
                 _kept.Remove(gone);
             }
 
+            DropUndrawnPreview();
+
             if (focused is not null)
             {
                 Refocus(focused.Value);

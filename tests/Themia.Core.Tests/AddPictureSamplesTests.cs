@@ -149,10 +149,10 @@ public sealed partial class AddPictureSamplesTests
             }
 
             // [S-2311] The Appearance's preview is a picture of cards on sample data too, its world handed to its host.
-            // [S-14912] The widget gallery's cards too.
-            if (name is not ("AppearancePreview.cs" or "WidgetGalleryView.cs") && code.Contains("new SampleWorld(", StringComparison.Ordinal))
+            // [S-14912] The widget gallery's cards too, [S-2380] and the Style tab's pictures.
+            if (name is not ("AppearancePreview.cs" or "WidgetGalleryView.cs" or "StyleGallery.cs") && code.Contains("new SampleWorld(", StringComparison.Ordinal))
             {
-                offending.Add($"{Relative(file)}: a sample world outside the Appearance's preview and the widget gallery");
+                offending.Add($"{Relative(file)}: a sample world outside the Appearance's preview, the widget gallery and the Style tab");
             }
         }
 

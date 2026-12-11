@@ -17,6 +17,9 @@ internal interface IPagePreview : IDisposable
 {
     /// <summary>The settings changed: draw the cards in the look as it stands now.</summary>
     void Refresh();
+
+    /// <summary>[S-2380] Drawn again from <paramref name="row"/>, the newest model's row it stands for (what it pictures may have changed).</summary>
+    void Show(PageRow row) => Refresh();
 }
 
 /// <summary>
@@ -103,6 +106,12 @@ internal sealed partial class PageView
             try
             {
                 _preview = row.Picker?.Invoke();
+
+                // [S-2380] [S-2361] The Style tab's pictures pick through this drawing's rows, bound late: never a model's before.
+                if (row.Looks is not null && _preview is IPagePreview built)
+                {
+                    built.Show(row);
+                }
             }
             catch (Exception ex)
             {
@@ -111,7 +120,7 @@ internal sealed partial class PageView
         }
         else if (_preview is IPagePreview live)
         {
-            live.Refresh();
+            live.Show(row);
         }
 
         if (_preview is null)
@@ -122,6 +131,18 @@ internal sealed partial class PageView
         _preview.Margin = new Thickness(0, 0, 0, P.CardGap);
         AutomationProperties.SetName(_preview, row.Text);
         return _preview;
+    }
+
+    /// <summary>
+    /// [S-2380] After a drawing: a preview it did not put (its tab left, a sub-page standing over it) goes with its cards, so
+    /// none ticks or holds its samples unseen; drawn again, it is built anew.
+    /// </summary>
+    private void DropUndrawnPreview()
+    {
+        if (_preview is not null && !_drawn.Contains(_preview))
+        {
+            DropPreview();
+        }
     }
 
     /// <summary>[S-2311] The page goes: the preview's cards and their samples go with it.</summary>
