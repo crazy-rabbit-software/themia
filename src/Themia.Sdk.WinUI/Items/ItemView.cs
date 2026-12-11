@@ -591,6 +591,7 @@ public sealed partial class ItemView : Grid
         }
 
         HoldEnd(draw.EndWidth);
+        ShowControls(item, draw);
 
         ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
     }

@@ -3,7 +3,9 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Core.Model;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
@@ -71,6 +73,35 @@ public sealed partial class GaugeView : Grid
         _text.Margin = new Thickness(0, GaugeLayout.TextTop(spec), 0, 0);
         _title.MaxWidth = GaugeLayout.LineWidth(spec);
         _title.Visibility = spec.Title ? Visibility.Visible : Visibility.Collapsed;
+        if (spec.Controls > 0 && _controls is null)
+        {
+            _controls = new ItemControlsPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
+            _box.Children.Add(_controls);
+        }
+
+        if (_controls is not null)
+        {
+            _controls.Margin = new Thickness(0, GaugeLayout.ControlsTop(spec), 0, 0);
+            _controls.Visibility = spec.Controls > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private ItemControlsPanel? _controls;
+
+    /// <summary>
+    /// [S-18694] The item's controls under the gauge's name (WR-59, WR-63): icon squares in the arc's open foot where they fit its
+    /// chord, else under the ring (<see cref="GaugeLayout.ControlsTop"/>); as many as its spec states, kept by their
+    /// <see cref="ItemControl.Keep"/>. The rest are its menu's lines.
+    /// </summary>
+    public void Controls(IReadOnlyList<ItemControl> controls)
+    {
+        ArgumentNullException.ThrowIfNull(controls);
+        if (_controls is null || _spec is not { } spec)
+        {
+            return;
+        }
+
+        _controls.Show(ItemControls.Kept(controls, spec.Controls), ControlsPlace.Band);
     }
 
     /// <summary>[S-6330] One reading on the face, at once: the arc, the value and the line.</summary>

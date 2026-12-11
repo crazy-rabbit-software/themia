@@ -25,7 +25,8 @@
     "items.style.table",
     "items.base.row",
     "items.base.thin",
-    "items.base.tile"
+    "items.base.tile",
+    "items.base.gauge"
   ],
   "alarm.untitled": "Alarm",
   "alarm.off": "Off",
@@ -71,5 +72,6 @@
   "items.style.table": "Table",
   "items.base.row": "Row",
   "items.base.thin": "Thin row",
-  "items.base.tile": "Tile"
+  "items.base.tile": "Tile",
+  "items.base.gauge": "Gauge"
 }

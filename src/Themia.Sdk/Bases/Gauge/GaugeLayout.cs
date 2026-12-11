@@ -98,7 +98,23 @@ public static class GaugeLayout
     public static SizeDip Face(GaugeSpec spec, double scale = 1)
     {
         var diameter = Natural(spec);
-        return new(diameter * scale, Height(diameter) * scale);
+        var height = spec.Controls > 0 ? Math.Max(Height(diameter), ControlsTop(spec) + ItemControls.Square) : Height(diameter);
+        return new(diameter * scale, height * scale);
+    }
+
+    /// <summary>
+    /// [S-18694] Where the controls' line stands at scale 1 (its top): 4 under the text block inside the arc's open foot when its
+    /// squares fit the ring's inner chord at its foot (<see cref="Room"/> either side), else 4 under the ring; the face then that
+    /// much taller (<see cref="Face"/>).
+    /// </summary>
+    public static double ControlsTop(GaugeSpec spec)
+    {
+        var diameter = Natural(spec);
+        var inside = TextTop(spec) + Stack(spec) + FamilySpace.S1;
+        var inner = (diameter / 2) - Stroke - Room;
+        var foot = inside + ItemControls.Square - (diameter / 2);
+        var chord = 2 * Math.Sqrt(Math.Max(0, (inner * inner) - (foot * foot)));
+        return ItemControls.Width(spec.Controls) <= chord ? inside : Height(diameter) + FamilySpace.S1;
     }
 
     /// <summary>
@@ -134,7 +150,7 @@ public static class GaugeLayout
     public static FaceParts Parts(GaugeSpec spec)
     {
         var diameter = Natural(spec);
-        List<FacePiece> pieces = [FacePiece.Box(diameter, Height(diameter)), new FacePiece(0, 0, FamilyType.Big28.FontSize)];
+        List<FacePiece> pieces = [FacePiece.Box(diameter, Face(spec).Height), new FacePiece(0, 0, FamilyType.Big28.FontSize)];
         if (spec.Lines > 0)
         {
             pieces.Add(new FacePiece(0, 0, FamilyType.Caption.FontSize));

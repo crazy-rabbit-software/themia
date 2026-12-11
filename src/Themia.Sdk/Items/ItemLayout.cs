@@ -10,7 +10,8 @@ namespace Themia.Sdk.Items;
 /// </summary>
 /// <param name="BarAt">[S-17180] [S-17730] Where the bar stands: under the row, or under the item's value (the devices').</param>
 /// <param name="Even">[S-17181] Every column of the list the same width (the devices'): a table's columns, a row's end.</param>
-public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool Bar, bool Note, bool Reading = false, bool Action = false, ItemBarAt BarAt = ItemBarAt.Under, bool Even = false)
+/// <param name="Controls">[S-18690] The most controls its items show (their controls part, <see cref="ItemControls"/>): where they stand and what they add.</param>
+public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool Bar, bool Note, bool Reading = false, bool Action = false, ItemBarAt BarAt = ItemBarAt.Under, bool Even = false, int Controls = 0)
 {
     /// <summary>
     /// The parts of <paramref name="offered"/> not in <paramref name="hidden"/>; a reading or an action at the end where the kind
@@ -224,7 +225,7 @@ public static class ItemLayout
     /// value's line): a device's 60.
     /// </summary>
     public static double ListNatural(ItemShape shape)
-        => FamilySpace.ContentTop + ListLine(shape) + (shape.Under ? FamilySpace.S3 + FamilyShape.Track : 0) + FamilySpace.Inset;
+        => FamilySpace.ContentTop + ListLine(shape) + (shape.Under ? FamilySpace.S3 + FamilyShape.Track : 0) + FamilySpace.Inset + ItemControls.RowAdds(shape.Controls);
 
     /// <summary>
     /// [S-18642] Whether an item in <paramref name="style"/> draws its bar: every arrangement but the Column list, the thin row
@@ -347,7 +348,7 @@ public static class ItemLayout
             ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
             ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
-            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
+            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid, shape.Controls > 0),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
             _ => (ItemSize.Optimal(AcrossWidth, grid), ItemSize.Optimal(ListNatural(shape), grid)),
         };

@@ -49,7 +49,8 @@ public sealed record GaugeFill(
 /// [S-17861] What a widget's gauge holds at its widest, for its sizing: its widest value and unit (<see cref="Worst"/>, its
 /// <see cref="ReadoutText.Lead"/> the glyph before it) and whether the line under it (the title) stands there.
 /// </summary>
-public readonly record struct GaugeSpec(ReadoutText Worst, bool Title = false)
+/// <param name="Controls">[S-18694] The most controls the gauge shows under its name (icon squares); 0 for none.</param>
+public readonly record struct GaugeSpec(ReadoutText Worst, bool Title = false, int Controls = 0)
 {
     /// <summary>The lines under the value: one at most.</summary>
     public int Lines => Title ? 1 : 0;
