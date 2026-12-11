@@ -241,6 +241,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   ones you removed". Asked which of the 87 single-reading widgets: "only remove the ones that have a replacement
   implemented already". Asked what happens to one a desktop still holds: "Drop them" (the choice read: every removed
   widget disappears from the desktop and leaves a hole where it stood).
+- **WR-59 The stopwatch and the widgets of its category are reworked on the base philosophy.** 2026-12-11: "a widget
+  like the stopwatch one is not implemented in the same style as the other widgets. it just does not fit into it. you
+  should improve its design and keep our base philosophy in mind. also the other widgets in the same category, like
+  the timer one should get the same rework. decide yourself which ones need the rework as well."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
