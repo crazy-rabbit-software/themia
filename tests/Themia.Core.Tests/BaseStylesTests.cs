@@ -29,17 +29,21 @@ public sealed class BaseStylesTests
     public void S18700_no_base_is_the_gauges_sizing_and_a_base_counts_its_controls()
     {
         Assert.Equal(GaugeLayout.Sizing(Gauge), BaseStyles.Sizing(null, Shape, 100, 40, Gauge));
-        Assert.Equal(90, BaseStyles.Sizing(ItemBase.Row, Shape, 100, 40, Gauge).Natural.Height);
+        Assert.Equal(60, BaseStyles.Sizing(ItemBase.Row, Shape, 100, 40, Gauge).Natural.Height);
         Assert.Equal(30, BaseStyles.Sizing(ItemBase.Thin, Shape, 100, 40, Gauge).Natural.Height);
-        Assert.Equal(new SizeDip(110, 130), BaseStyles.Sizing(ItemBase.Tile, Shape, 100, 40, Gauge).Natural);
+        Assert.Equal(new SizeDip(110, 100), BaseStyles.Sizing(ItemBase.Tile, Shape, 100, 40, Gauge).Natural);
     }
 
     [Fact]
-    public void S18700_controls_beside_the_texts_take_their_room_a_line_or_band_none()
+    public void S18700_controls_on_the_values_row_take_their_room_the_tiles_none()
     {
         Assert.Equal(FamilySpace.S3 + ItemControls.Width(3), BaseStyles.Beside(ControlsPlace.Inline, 5, []));
         Assert.Equal(FamilySpace.S3 + ControlsRules.SwitchWidth, BaseStyles.Beside(ControlsPlace.Slot, 1, [], aSwitch: true));
-        Assert.Equal(0, BaseStyles.Beside(ControlsPlace.Line, 3, ["Start"]));
-        Assert.Equal(0, BaseStyles.Beside(ControlsPlace.Band, 3, ["Start"]));
+
+        // WR-67, WR-69: the row's slot holds the primary's words and a square for each further control, three at most.
+        var start = BaseStyles.Words(["Start"], ItemLayout.ActionButton(ItemStyle.List));
+        Assert.Equal(FamilySpace.S3 + start + (2 * (ItemControls.Gap + ItemControls.Square)), BaseStyles.Beside(ControlsPlace.Slot, 3, ["Start"]));
+        Assert.Equal(BaseStyles.Beside(ControlsPlace.Slot, 3, ["Start"]), BaseStyles.Beside(ControlsPlace.Slot, 5, ["Start"]));
+        Assert.Equal(0, BaseStyles.Beside(ControlsPlace.Corner, 3, ["Start"]));
     }
 }

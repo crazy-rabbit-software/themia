@@ -75,9 +75,10 @@ from the tests that pinned them under those numbers, which are the root's geomet
   Thin row, Tile, Gauge; no migration (an unknown stored style is repaired at load). The item: the phase's glyph
   (focus the Pomodoro's, a break the timer's), the caption "Focus · 3 of 8" ([S-8116]) as its name, "Next: Short
   break 5:00" (`PomodoroCycle.NextLine`; none in a cycle of one) as its second line, the time left as its value,
-  the whole cycle as its bar, a segment a phase in its colour ([S-8115], WR-66), across the item's foot under its controls ([S-18695], WR-65). Its controls ([S-18690]): Start or Pause (the
-  primary), − and + (greyed where the nudge cannot go, [S-8111]), Reset, Skip; the Row's line holds all five, the
-  thin row and the tile keep Start, Skip, Reset; every enabled one is a line of the card's menu. On the gauge the
+  the whole cycle as its bar, a segment a phase in its colour ([S-8115], WR-66), across the item's foot ([S-18695], WR-65). Its controls ([S-18690]): Start or Pause (the
+  primary), − and + (greyed where the nudge cannot go, [S-8111]), Reset, Skip; the Row, the thin row and the gauge
+  keep Start, Skip, Reset (WR-69: three at most, [S-18697]), the tile Start alone at its top right (WR-68); − and +
+  are the card's menu's; every enabled one is a line of the card's menu. On the gauge the
   arc is the whole cycle, a segment a phase in its colour (the phases done full, the current by its progress),
   the time in it, the caption under, the five controls under the ring. One value width, the longest phase's
   ("88:88", `PomodoroFace.Worst`, `TileWidest`). Tests `PomodoroFaceTests.S18704_`.

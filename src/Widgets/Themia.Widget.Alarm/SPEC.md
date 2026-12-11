@@ -33,8 +33,8 @@ rules and the book under its config are the module host's `AlarmTests`.
   Thin row, Tile; no gauge (an arc would mean nothing). The item: the alarm glyph (the accent while it rings), its
   name ("Alarm" untitled), what it repeats on or is doing as its second line ("Weekdays", "Tomorrow", "Ringing",
   "Snoozed until 6:54 AM", `AlarmWords.Hint`), its time as its value, no bar. Its one control is its switch; while it
-  rings Snooze (the primary) and Dismiss stand in its place, while it is snoozed Dismiss: beside the texts on the
-  row and the thin row, in the tile's band. Tests `AlarmFaceTests.S18705_`.
+  rings Snooze (the primary) and Dismiss stand in its place, while it is snoozed Dismiss: after the time on the
+  row and the thin row (WR-64, WR-67), the primary alone at the tile's top right (WR-68, the time under its name). Tests `AlarmFaceTests.S18705_`.
 - **[S-4630]** Keys: Space or Enter switch the alarm, or dismiss it while it rings or is snoozed; S
   snoozes it while it rings; Escape lets go. The minute tick turns "Today" into "Tomorrow".
 - **[S-4631]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it

@@ -45,7 +45,7 @@ public static class PomodoroFace
     public static ItemShape Shape { get; } = new(Lead: true, Subtitle: true, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Under, Controls: Controls);
 
     /// <summary>[S-18704] Its gauge: the widest time, the caption line, its controls (five: under the ring).</summary>
-    public static GaugeSpec Gauge(PomodoroConfig config) => new(Worst(config) with { LineUnder = true }, Title: true, Controls: Controls);
+    public static GaugeSpec Gauge(PomodoroConfig config) => new(Worst(config) with { LineUnder = true }, Title: true, Controls: Math.Min(Controls, ItemControls.MostShown));
 
     /// <summary>[S-18704] Its card: its base's (<see cref="BaseStyles.Sizing"/>).</summary>
     public static WidgetSizing Sizing(PomodoroConfig config, Locale locale)

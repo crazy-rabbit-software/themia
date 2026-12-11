@@ -532,7 +532,7 @@ public sealed partial class ItemView : Grid
         _note.Visibility = Shown(!rowFace && (note.Length > 0 || (_vertical && draw.Shape.Note)));
         if (_tile)
         {
-            TileTitle();
+            TileTitle(draw.Shape.Controls > 0);
         }
 
         // [S-18681] A tile whose kind states its widest value without a unit draws the number alone (WR-56: the stock's price).
@@ -541,7 +541,7 @@ public sealed partial class ItemView : Grid
         if (_tile)
         {
             // [S-18649] One value size per kind (WR-51): its widest value's step, never the value's own.
-            Family.Step(_figure, Themia.Sdk.Bases.TileLayout.ValueStep(draw.Widest, draw.Shape.Lead || _lead.Visibility == Visibility.Visible));
+            Family.Step(_figure, Themia.Sdk.Bases.TileLayout.ValueStep(draw.Widest, draw.Shape.Lead || _lead.Visibility == Visibility.Visible, draw.Shape.Controls > 0));
         }
 
         // [S-18642] The thin row item draws no bar (WR-42): its value stands alone at its end.

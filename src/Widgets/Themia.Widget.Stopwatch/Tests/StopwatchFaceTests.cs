@@ -32,11 +32,11 @@ public sealed class StopwatchFaceTests
     public void S18701_each_style_is_its_bases_card_row_line_thin_tile_and_gauge()
     {
         // Row: the item with its controls' line (60 + 30); the thin row 30 with its three inline; the tile 110 x 126.
-        Assert.Equal(90, Sizing(StopwatchStyle.Row).Natural.Height);
+        Assert.Equal(60, Sizing(StopwatchStyle.Row).Natural.Height);
         Assert.Equal(30, Sizing(StopwatchStyle.Thin).Natural.Height);
-        Assert.Equal(new SizeDip(110, 130), Sizing(StopwatchStyle.Tile).Natural);
+        Assert.Equal(new SizeDip(110, 100), Sizing(StopwatchStyle.Tile).Natural);
         Assert.Equal(Themia.Sdk.Bases.Gauge.GaugeLayout.Sizing(StopwatchFace.Gauge), Sizing(StopwatchStyle.Gauge));
-        Assert.Equal(ControlsPlace.Line, ItemControls.Place(ItemBase.Row, StopwatchFace.Shape.Controls));
+        Assert.Equal(ControlsPlace.Slot, ItemControls.Place(ItemBase.Row, StopwatchFace.Shape.Controls));
     }
 
     [Fact]

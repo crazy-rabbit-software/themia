@@ -42,8 +42,9 @@ key map `StopwatchKeys`), `StopwatchFace.cs` (its item, gauge, controls, sizing 
   Thin row, Tile, Gauge; the old big face is gone, no migration (an unknown stored style is repaired at load).
   The item: the timer glyph, "Stopwatch", the lap under way as its second line ("Lap 2 · 0:52"; none before the
   first lap), the elapsed time as its value ([S-4603]; paused secondary), no bar. Its controls ([S-18690]): Start,
-  Pause or Resume (the primary), Lap, Reset, greyed where they do nothing ([S-4601]): on the Row's line, inline on
-  the thin row, in the tile's band; every enabled one is a line of the card's menu. On the gauge the arc is a
+  Pause or Resume (the primary), Lap, Reset, greyed where they do nothing ([S-4601]): on the Row's value row at its
+  right edge (WR-67), inline on the thin row, the primary alone at the tile's top right (WR-68, its time under the
+  title); every enabled one is a line of the card's menu. On the gauge the arc is a
   second hand (the seconds of the minute under way), the time in it, the lap line under, the controls at its foot.
   One value width, "88:88:88" (`StopwatchFace.Worst`, `TileWidest`). Tests `StopwatchFaceTests.S18701_`.
 - **[S-18702]** **Its laps under the Row.** A Row card taller than its item lists the laps under it as thin rows
