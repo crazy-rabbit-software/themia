@@ -15857,6 +15857,30 @@ item base's machinery above draws them; what each base is stands in one place, t
   The type steps are the tile's own scaled (WR-51: one value step per kind, the laid width never under the tile's; WR-56
   holds). A list's tiles (the Grid) keep their fixed cells (WR-4, owner 2026-11-23); the row and thin row items are
   unchanged. Tests `ItemBasesTests.S18685_`.
+- **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you
+  may also create a new base design for these types of widgets or multiple base designs"; the design is the session lead's
+  call, picked from three drawn variants): an item may carry controls (`Item.Controls`, `ItemControl`: a glyph, a name that is
+  its tooltip, accessible name and menu line, whether it acts now, a switch's state, what it does), the first the primary.
+  Where they stand is its base's (`ItemControls.Place`), from the most its kind ever shows (`ItemShape.Controls`), so a card
+  never changes its size with a state; a face that has no room for all keeps the lowest `Keep`s in their own order
+  (`ItemControls.Shown`) and **every control is a line of the card's menu** (`ItemControlsPanel.Actions`: one list feeds the
+  face and the menu; a control that does nothing now is greyed on the face, WR-12, and left out of the menu). Built once per
+  shape and updated in place: a tick never makes a button again. The timers are its kinds (Stopwatch, Pomodoro, Alarm, Focus
+  session). Tests `ItemControlsTests.S18690_`.
+- **[S-18691]** **On the row item**: a kind of one control stands it in the row's one button slot, after the texts and 12
+  before the value block, the row staying 60 (a text button in the accent at the row's button size; a switch the family's
+  switch); a state of two (the alarm ringing) keeps its second there as an icon square. A kind of two or more draws them on
+  a line of their own under the face, from the title's start: 8 under the texts, the primary a text button in the accent at
+  the thin row's button size ([S-18648]), the rest 22 icon squares 4 apart, the inset under them (60 + 30 = 90). Nothing is
+  ever dropped from a row's line. Tests `ItemControlsTests.S18691_`.
+- **[S-18692]** **On the thin row**: inline before the value, 22 icon squares 4 apart, the primary's in the accent, at most
+  three (the title keeps its room at the row's natural 300); the row stays 30. Tests `ItemControlsTests.S18692_`.
+- **[S-18693]** **On the tile**: a band of icon squares under the subtitle, over the bar, at most three (what 110 holds): the
+  tile with controls is 110 x 126 (`TileLayout.NaturalOf`, `TileSlots.Controls`), without them 110 x 100 as before; a single
+  item's tile scales as one with its band ([S-18685]). Tests `ItemControlsTests.S18693_`.
+- **[S-18694]** **On the gauge**: icon squares 4 under the name line, between the arc's ends where they fit the ring's inner
+  chord at that depth, else 4 under the ring; the face then as tall as they reach (`GaugeLayout.ControlsTop`, `GaugeSpec.Controls`,
+  the sizing follows). Tests `ItemControlsTests.S18694_`.
 - **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew smaller
   than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind whose items can
   stand as tiles (an `IItemBase`, an `IItemList`: both are `ITileValue`, so none can leave it out) states its widest value

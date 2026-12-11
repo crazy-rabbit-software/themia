@@ -247,6 +247,12 @@ public sealed record Item(
     bool Muted = false,
     ColourRole SubtitleRole = ColourRole.TextSecondary)
 {
+    /// <summary>
+    /// [S-18690] Its controls part (WR-59, WR-63): its controls, the first the primary, standing where its base puts them
+    /// (<see cref="Themia.Sdk.Bases.ItemControls.Place"/>); none for an item without (every item but the timers').
+    /// </summary>
+    public IReadOnlyList<Themia.Sdk.Bases.ItemControl> Controls { get; init; } = [];
+
     /// <summary>[S-16946] Whether the item has <paramref name="part"/> to draw.</summary>
     public bool Has(ItemPart part) => part switch
     {

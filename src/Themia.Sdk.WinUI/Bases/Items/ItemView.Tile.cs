@@ -121,13 +121,13 @@ internal sealed partial class TilePanel : Panel
     private (double Width, double Height, double Scale) Laid(Size size)
     {
         var width = double.IsFinite(size.Width) ? size.Width : TileLayout.Width;
-        var height = double.IsFinite(size.Height) ? size.Height : TileLayout.Natural;
+        var height = double.IsFinite(size.Height) ? size.Height : TileLayout.NaturalOf(Controls);
         if (!_scales)
         {
             return (width, height, 1);
         }
 
-        var scale = TileLayout.Scale(width, height);
+        var scale = TileLayout.Scale(width, height, Controls);
         var (w, h) = TileLayout.Laid(width, height, scale);
         return (w, h, scale);
     }
@@ -136,10 +136,15 @@ internal sealed partial class TilePanel : Panel
     {
         var (width, height, _) = Laid(availableSize);
         var outer = new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : width, double.IsFinite(availableSize.Height) ? availableSize.Height : height);
-        var slots = TileLayout.Slots(width, height);
+        var slots = TileLayout.Slots(width, height, Controls);
         if (Children.Count < 5)
         {
             return outer;
+        }
+
+        if (Controls)
+        {
+            Children[5].Measure(new Size(slots.Controls.Width, slots.Controls.Height));
         }
 
         Children[0].Measure(new Size(slots.Lead.Width, slots.Lead.Height));
@@ -165,7 +170,14 @@ internal sealed partial class TilePanel : Panel
         }
 
         var mark = _mark / scale;
-        var slots = TileLayout.Slots(width, height);
+        var slots = TileLayout.Slots(width, height, Controls);
+        if (Controls)
+        {
+            // [S-18693] The controls band from the inset's start, over the bar.
+            var band = Children[5];
+            band.Arrange(new Rect(slots.Controls.X, slots.Controls.Y, Math.Min(band.DesiredSize.Width, slots.Controls.Width), slots.Controls.Height));
+        }
+
         var (lead, end, title, subtitle, bar) = (Children[0], Children[1], Children[2], Children[3], Children[4]);
         var leadSize = lead.DesiredSize;
         lead.Arrange(new Rect(slots.Lead.X + ((slots.Lead.Width - leadSize.Width) / 2), slots.Lead.Y + ((slots.Lead.Height - leadSize.Height) / 2), leadSize.Width, leadSize.Height));
@@ -185,4 +197,7 @@ internal sealed partial class TilePanel : Panel
     private double EndRoom(double width) => TileLayout.EndRoom(width, Children[0].Visibility == Visibility.Visible);
 
     private static Rect Rect(TileBox box) => new(box.X, box.Y, box.Width, box.Height);
+
+    /// <summary>[S-18693] Whether the tile has its controls band (its sixth part): 126 tall at its natural.</summary>
+    private bool Controls => Children.Count > 5;
 }
