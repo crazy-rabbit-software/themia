@@ -8525,17 +8525,17 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   floors that shed it (96 high, 160 wide, `HeaderStrip.Sheds`) went with the legacy kinds ([S-11800]).
 - **[S-11090]** **The groups of the old cards** (`ReadyMadeGroups`, home: the subject's family): each
   old card is a group of its atoms, touching, the first with the header, the others headerless, about
-  as wide as the old card and tighter, each history the reading again in Graph below (120 tall, [S-17603]; owner,
-  2026-12-11, WR-58: the old single metrics that drew it are gone, "only remove the ones that have a replacement
-  implemented already") or the ping's metric drawing Line ([S-14713], 64 tall, 200 wide at least: a metric's least width;
-  a reading the item's 60, [S-17190]): **CPU** (`cpu` over `cpu` in Graph below, 240
-  wide), **CPU details** (`cpu` 240 × 60 over its four metrics, [S-14607]),
-  **Memory** (`memory` over `memory` in Graph below, 240 wide), **Memory details** (`memory` over `memory` and three
-  metrics, 260 wide), **GPU** (`gpu` over `gpu` in Graph below, 240 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
-  **Disk** (`disk` over `disk` in Graph below, 300 wide), **Network** (`network` over the Download widget in Graph below, `networkDownload`, [S-1194], 344 wide),
+  as wide as the old card and tighter, each history the reading's own Graph below (one widget, 120 tall, [S-17603];
+  owner, 2026-12-11, WR-58: the old single metrics that drew it under the reading are gone, "only remove the ones that
+  have a replacement implemented already"; no group shows a reading twice) or the ping's metric drawing Line ([S-14713],
+  64 tall, 200 wide at least: a metric's least width; a reading the item's 60, [S-17190]): **CPU** (`cpu` in Graph below,
+  240 wide), **CPU details** (`cpu` 240 × 60 over its four metrics, [S-14607]),
+  **Memory** (`memory` in Graph below, 240 wide), **Memory details** (`memory` over three metrics, 260 wide),
+  **GPU** (`gpu` in Graph below, 240 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
+  **Disk** (`disk` in Graph below, 300 wide), **Network** (`network` over the Download widget in Graph below, `networkDownload`, [S-1194], 344 wide),
   **Network details** (`network` over its four metrics over `networkAdapters` of two device items, 344 wide),
   **Ping** (`ping` over `pingAverage`, 260 wide), **Ping details** (`ping` over its four metrics), **Battery**
-  (`battery` over `battery`, the battery widget having no graph, 280 wide), **Battery details** (`battery` over its four metrics), **Drive**
+  (`battery` alone, the battery widget having no graph, 280 wide), **Battery details** (`battery` over its four metrics), **Drive**
   (`drive` over its four metrics, 260 wide).
 
 ## System details (SYS-DETAILS)
@@ -11074,8 +11074,8 @@ placement they will just be a collection of regular widgets like any others").
   how many widgets it places ("4 widgets"); picked as a widget's tile is. The search finds recipes with
   the widgets, by name, description and the names of the widgets they hold, under their own heading
   ([S-13615]).
-- **[S-2474]** **The seeds**: **This PC** (one column of one width, network's 344: CPU, memory, disk and network, each reading over its history, the
-  histories at their least height, 90, so the column fits a 1280 × 720 work area, [S-11090]; owner, 2026-11-15: "the this pc group should be one column not multiple"), **My day**
+- **[S-2474]** **The seeds**: **This PC** (one column of one width, network's 344: CPU, memory, disk and network, each reading with its history under its item
+  (Graph below, the network's the Download widget's under it), [S-11090]; owner, 2026-11-15: "the this pc group should be one column not multiple"), **My day**
   (the clock on top, the next meeting, After this and the tasks under it as one panel, [S-11409]) and **Weather station** ([S-11172]: the
   reading, its facts, the forecast and the rain in the next hour, stacked), each with its kinds'
   default configs. The weather, sky and money family adds its own ([S-11172]).
