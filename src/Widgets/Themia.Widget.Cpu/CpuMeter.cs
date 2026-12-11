@@ -6,6 +6,7 @@ using Themia.Core.Links;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Widget.Cpu;
 
 namespace Themia.App.Widgets.Meters;
@@ -51,12 +52,9 @@ internal sealed class CpuMeter : MeterSource
     internal static string Detail(Locale locale, CpuFigures figures)
     {
         ArgumentNullException.ThrowIfNull(figures);
-        string?[] parts =
-        [
+        return ReadingTexts.Values(
             figures.Mhz is { } mhz && mhz > 0 ? CpuDetailRules.Gigahertz(locale, mhz) : null,
-            figures.Temperature is { } t ? CpuDetailRules.Celsius(locale, t.Celsius) : null,
-        ];
-        return string.Join(" · ", parts.Where(p => p is not null));
+            figures.Temperature is { } t ? CpuDetailRules.Celsius(locale, t.Celsius) : null);
     }
 
     public override void Watch(ISystemFeeds hub, IMeterFeed host)

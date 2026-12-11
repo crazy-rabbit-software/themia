@@ -5,6 +5,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Widget.Memory;
 
 namespace Themia.App.Widgets.Meters;
@@ -43,10 +44,16 @@ internal sealed class MemoryMeter : MeterSource
     /// <summary>[S-17190] Memory in use is a share of the memory there is: the bar under its glyph.</summary>
     public override bool Shares => true;
 
-    /// <summary>[S-17190] What is in use of what there is ("16.6 GB of 32 GB"), from the snapshot the reading comes from.</summary>
+    /// <summary>[S-17190] [S-18904] What is in use of what there is and what is free ("16.6 GB of 32 GB · 15.4 GB free"), from the snapshot the reading comes from.</summary>
     public override string Detail(MeterReading reading)
-        => _memory is { HasValue: true, Value: { } snapshot } && snapshot.Total > 0
-            ? MemoryStr.Styles_Memory_UsedOf.Format(("used", Formatting.Bytes(MemoryFigures.Used(snapshot))), ("total", Formatting.Bytes(snapshot.Total)))
+        => _memory is { HasValue: true, Value: { } snapshot } ? Values(Strings.Current, snapshot) : string.Empty;
+
+    /// <summary>[S-18904] The memory item's values (WR-77): in use of the total, then what is available; empty without a total.</summary>
+    internal static string Values(Locale locale, MemorySnapshot snapshot)
+        => snapshot.Total > 0
+            ? ReadingTexts.Values(
+                MemoryStr.Styles_Memory_UsedOf.Format(locale, ("used", Formatting.Bytes(locale, MemoryFigures.Used(snapshot))), ("total", Formatting.Bytes(locale, snapshot.Total))),
+                MemoryStr.Styles_Memory_Free.Format(locale, ("size", Formatting.Bytes(locale, snapshot.Available))))
             : string.Empty;
 
     public override void Watch(ISystemFeeds hub, IMeterFeed host)
