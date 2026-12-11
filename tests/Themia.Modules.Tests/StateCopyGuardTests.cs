@@ -98,6 +98,7 @@ public sealed class StateCopyGuardTests
         TransitionAnimationMs = 250,
         UnlockAnimation = IntroAnimation.None,
         UnlockAnimationMs = 200,
+        SmoothGraphs = true,
     };
 
     private static AppPreferences VariedPreferences()

@@ -8,9 +8,9 @@ namespace Themia.Core.Settings;
 /// <summary>
 /// [S-3529] Appearance › Motion: the startup, unlock and view-change intros ([S-1014]), each a
 /// submenu of the same three things (its style, its length, Play now), and any change replays that
-/// moment on the desktop, so the user sees what they picked. Live values never move ([S-6330]), so
-/// there is nothing of theirs here. Deliberately not part of a style preset: motion is the user's
-/// accessibility choice.
+/// moment on the desktop, so the user sees what they picked; and Smooth graphs ([S-6334]), the one
+/// switch for the widgets' live values, which step unless it is on ([S-6330]). Deliberately not part
+/// of a style preset: motion is the user's accessibility choice.
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -40,6 +40,11 @@ public static partial class SettingsMenu
             Moment(host, key + "/startup", IntroMode.Startup, Glyphs.Startup, Str.Shell_Motion_Startup.Text()),
             Moment(host, key + "/unlock", IntroMode.Unlock, Glyphs.Lock, Str.Shell_Motion_Unlock.Text()),
             Moment(host, key + "/transition", IntroMode.Transition, Glyphs.View, Str.Shell_Motion_Transition.Text()),
+
+            // [S-6334] WR-72: the one switch for the widgets' live values: their graphs glide between two readings.
+            new SettingsSeparator(key + "/-graphs"),
+            new SettingsToggle(key + "/smoothGraphs", Str.Shell_Motion_SmoothGraphs.Text(), Glyphs.ChartType, host.State.Design.SmoothGraphs,
+                on => host.Mutate(s => s.Design.SmoothGraphs = on)),
         };
 
         // [S-1010] Said, not hidden: with Windows' animation effects off nothing here plays.

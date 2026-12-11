@@ -3759,8 +3759,9 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
 - **[S-3529]** **Motion ›** ([S-1014]): Startup animation ›, Unlock animation ›, View change
   animation ›, each with its style at its end and as its level the ten styles, the tick on the one that holds,
   **Length** (the animation's, a slider from 0.1 to 5 s in tenths, written in seconds) and **Play it now**;
-  and, while Windows' animation effects are off, a note that nothing plays ([S-1010]). Live values
-  have no line here: they never move ([S-6330]; the Smooth value changes switch is gone).
+  and, while Windows' animation effects are off, a note that nothing plays ([S-1010]); under them, apart,
+  the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise
+  never move ([S-6330]; the old Smooth value changes switch is gone).
   A new style or length is stored and played on the desktop at once.
 - **[S-3530]** **Online updates ›** ([S-3780]): one line per cadence row (the host's, then any
   provider's own, [S-6910]), its value the interval that holds ("Every 30 minutes") and its level
@@ -6652,9 +6653,24 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   battery's fill, a core tile's shade and every pressure colour — shows each reading **at once, when
   it arrives**, and stands still until the next: on the hub's one cadence ([S-2503]: every second; a
   ping every five, [S-2512]), which is not a setting ([S-1120]). Nothing runs between two readings:
-  no frame callback, no timer, no storyboard or compositor animation, no setting to turn any of it
+  no frame callback, no timer, no storyboard or compositor animation (but a live line's glide where the user
+  turned Smooth graphs on, [S-6334]), no setting to turn any of it
   on. The reading and its point are never delayed. Not the clock's flip, the intros or the menus'
   motion: those are a style's or a moment's, not a value's.
+- **[S-6334]** **Smooth graphs** (WR-72, owner 2026-12-11: "for the whole application there should be a smooth mode
+  that can be enabled that smoothens out the graph movements over time. so that they dont jitter every second."): one
+  switch for the whole app, Appearance › Motion › Smooth graphs (`DesignState.SmoothGraphs`, off by default, never a
+  style preset's; in force through `FamilyMotion`). On, a live history's line (a chart whose model states `ChartModel.Live`:
+  the meters', the single metrics' trend, every item's graph behind or under it; Area and Line, Simple) that moved one
+  or two slots on is drawn where it stood and glides to where it stands over the time its last move took, evenly, so it
+  arrives as the next reading does and the window scrolls instead of stepping; the slots that left the window are drawn
+  before its first so the line reaches the plot's left edge all the way (`ChartGlide`: `Moved`, `Over`, `Lead`), the series a
+  layer of its own cut at the plot. It amends [S-6330] in one point only: the chart is still drawn once a reading and
+  nothing of ours runs between two (no frame callback, no timer); the one thing that moves is that layer, on the
+  compositor. The first move of a history, an unsteady pace (under 0.2 s or over 15 s between slots), a resize, another
+  history, a written (Detailed) chart, columns, candles, the vertical scale, every number, bar, gauge and ring step as
+  ever, and so does everything while the switch or Windows' animation effects are off: then a chart is drawn exactly as
+  without it.
 - **[S-6331]** A history chart is drawn **settled** (`SparkSlots`): the newest finished slot on the
   right edge, half a stroke inside it ([S-1824]), each older one a whole slot to its left, the oldest
   half a stroke from the left edge once the window is full (a young one grows in from the right,

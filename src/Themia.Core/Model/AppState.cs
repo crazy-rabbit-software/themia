@@ -320,6 +320,12 @@ public sealed partial class DesignState
 
     public double UnlockAnimationMs { get; set; } = 500;
 
+    /// <summary>
+    /// [S-6334] Smooth graphs (WR-72): a live history glides from one reading to the next instead of stepping; off by
+    /// default ([S-6330]). The user's own choice, never a style preset's.
+    /// </summary>
+    public bool SmoothGraphs { get; set; }
+
     public DesignState Clone() => new()
     {
         Theme = Theme,
@@ -343,6 +349,7 @@ public sealed partial class DesignState
         TransitionAnimationMs = TransitionAnimationMs,
         UnlockAnimation = UnlockAnimation,
         UnlockAnimationMs = UnlockAnimationMs,
+        SmoothGraphs = SmoothGraphs,
     };
 }
 

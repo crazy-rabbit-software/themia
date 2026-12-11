@@ -1,5 +1,6 @@
 {
   "$englishOnly": [
+    "shell.motion.smoothGraphs",
     "shell.place.placeIcons",
     "shell.setup.place",
     "shell.setup.account",
@@ -219,6 +220,7 @@
   "shell.motion.transition": "View change animation",
   "shell.motion.animationsOff": "Animation effects are off in Windows (Accessibility › Visual effects), so these animations do not play.",
   "shell.motion.playNow": "Play it now",
+  "shell.motion.smoothGraphs": "Smooth graphs",
   "shell.motion.length": "Length",
   "shell.display.showLast": "Themia has to stay on at least one display",
   "shell.display.size": "{width} × {height}",
