@@ -236,6 +236,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-57 Top processes takes the standard looks and styles.** 2026-12-11, of the installed build: "the top processes
   dont have our standardized looks yet. they just have a density selector which does not do anything. they should also
   have the different styles as well. possibly not even a density selector".
+- **WR-58 An old single-reading widget that has a replacement goes.** 2026-12-11: "cpu load, memory in use, these
+  "old" widgets are not needed anymore as they dont match the design properly anymore", "remove them. tell me which
+  ones you removed". Asked which of the 87 single-reading widgets: "only remove the ones that have a replacement
+  implemented already". Asked what happens to one a desktop still holds: "Drop them" (the choice read: every removed
+  widget disappears from the desktop and leaves a hole where it stood).
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
