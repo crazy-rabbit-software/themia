@@ -112,6 +112,13 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   has none of is not drawn). The name is the one the radio gave when the device was chosen on its page (the config's
   `deviceName`, kept while the device is paired no more; `BluetoothMenu.Choose`); with no device chosen the title is the
   widget's own name. `BluetoothItems.Unread`. Before, the glyph and one centred status line stood alone.
+- **[S-16664]** **Every paired device can be chosen** (WR-73, owner, 2026-12-11: "in the bluetooth device widget i am not able
+  to select what device it should show. it only shows first one connected but i should be able to select my headphones for
+  example."): the Device line (and the list's checklist, [S-16661]) offers the host's last pass, and the page follows the
+  host's passes while it is shown (`BluetoothList.Watch`, `MenuFollow`, [S-3746]): a page built before the radios were read
+  (it offered "The first connected" alone) is built again, once, when a pass offers other devices. A device chosen by name
+  is stored with its name and shown, connected or not ([S-16663]). Before, the page read one snapshot and was never built
+  again. Tests `BluetoothDeviceMenuTests.S16664_`; `--render editbar --only select --case bluetooth-device`.
 
 Not ported: Bluetooth's 1–30 s refresh choices (kept 5–300 s: enumeration and GATT reads take
 seconds); per-metric `visibleMetrics` ordering (fixed ladder order).
