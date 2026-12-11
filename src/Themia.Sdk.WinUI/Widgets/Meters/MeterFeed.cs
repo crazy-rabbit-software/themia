@@ -174,6 +174,9 @@ public sealed class MeterFeed : IMeterFeed
         Source.Unwatch();
     }
 
+    /// <inheritdoc />
+    public IReadOnlyList<SeriesPoint> Recent => _standIn ? [] : (IReadOnlyList<SeriesPoint>?)_watch?.History(_capacity) ?? [];
+
     /// <summary>[S-2510] A read outside the cadence (Refresh). Not while detached.</summary>
     public void SampleNow()
     {
@@ -233,7 +236,7 @@ public sealed class MeterFeed : IMeterFeed
             Share(reading),
             split.Value,
             split.Unit,
-            Title: Source.ReadingName,
+            Title: Source.ReadingTitle,
             Segments: Source.Sections,
             Role: ArcRole(reading, role),
             ValueRole: reading.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled);
@@ -244,7 +247,7 @@ public sealed class MeterFeed : IMeterFeed
     {
         var split = ReadoutRules.Split(value);
         var last = Last;
-        return new GaugeFill(Share(last), split.Value, split.Unit, Title: Source.ReadingName, Segments: Source.Sections, Role: ArcRole(last, Role(last)), Aside: caption);
+        return new GaugeFill(Share(last), split.Value, split.Unit, Title: Source.ReadingTitle, Segments: Source.Sections, Role: ArcRole(last, Role(last)), Aside: caption);
     }
 
     /// <summary>[S-1123] [S-18662] The gauge's share: as the reading reads (whole percent), so its segment is the one its pressure says ([S-1941]: the middle for a thing not here).</summary>

@@ -2,8 +2,10 @@
   "$englishOnly": [
     "shell.fill.image",
     "shell.fill.imageChoose",
-    "shell.fill.imageRemove"
+    "shell.fill.imageRemove",
+    "shell.items.titleOf"
   ],
+  "shell.items.titleOf": "{name} ({thing})",
   "shell.items.background": "Item background",
   "shell.items.text": "Item text colour",
   "shell.items.textShort": "Item text",
