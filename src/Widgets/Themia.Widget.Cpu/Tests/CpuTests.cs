@@ -20,7 +20,7 @@ public sealed class CpuTests
     [Fact]
     public void S6311_the_cpu_reading_offers_the_number_and_a_gauge()
     {
-        Assert.Equal(["number", "graphBehind", "graphBelow", "gauge"], WidgetStyles.For(new WidgetId("cpu")).Select(s => s.Name));
+        Assert.Equal(["number", "graphBehind", "graphBelow", "gauge", "gaugeGraphBehind"], WidgetStyles.For(new WidgetId("cpu")).Select(s => s.Name));
         Assert.Equal(CpuStyle.Number, new CpuConfig().Style);
     }
 

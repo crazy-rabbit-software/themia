@@ -23,6 +23,9 @@ public enum CpuStyle
 
     /// <summary>[S-17603] The item with the reading's history under it, to the card's foot.</summary>
     GraphBelow = 3,
+
+    /// <summary>[S-18910] The gauge with the reading's history faint behind it, edge to edge (WR-76).</summary>
+    GaugeGraphBehind = 4,
 }
 
 /// <summary>[S-1140] Processor load: the reading alone. Its history is the CPU history atom's, its cores the CPU cores atom's.</summary>
@@ -37,6 +40,7 @@ public sealed class CpuConfig : GraphedReadingConfig, IStyled, IReadsSystem
         StyleOption.Of(CpuStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2),
         StyleOption.Of(CpuStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9),
         StyleOption.Of(CpuStyle.Gauge, CpuStr.Styles_Cpu_Gauge.Local(), 0xEC4A),
+        StyleOption.Of(CpuStyle.GaugeGraphBehind, Str.Styles_Reading_GaugeGraphBehind.Local(), 0xEC49),
     ];
 
     IReadOnlyList<StyleOption> IStyled.Styles => CpuStyles;
@@ -52,11 +56,11 @@ public sealed class CpuConfig : GraphedReadingConfig, IStyled, IReadsSystem
     {
         // [S-17190] The item's detail line (speed and temperature) is the processor's figures: read only where it is drawn.
         var load = SystemInterests.Chart(SystemSource.Cpu);
-        return Style != CpuStyle.Gauge ? load with { Feeds = [.. load.Feeds, FeedKey.Create(SystemSource.Processor)] } : load;
+        return Style is not (CpuStyle.Gauge or CpuStyle.GaugeGraphBehind) ? load with { Feeds = [.. load.Feeds, FeedKey.Create(SystemSource.Processor)] } : load;
     }
 
     /// <inheritdoc />
-    protected override bool GraphStyle => Style is CpuStyle.GraphBehind or CpuStyle.GraphBelow;
+    protected override bool GraphStyle => Style is CpuStyle.GraphBehind or CpuStyle.GraphBelow or CpuStyle.GaugeGraphBehind;
 
     public override WidgetConfig Clone() => new CpuConfig { Style = Style, Chart = Chart };
 }

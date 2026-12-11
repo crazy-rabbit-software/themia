@@ -23,6 +23,7 @@ internal sealed class GpuMeter : GpuPart
     internal static MeterLook Look(GpuStyle style) => style switch
     {
         GpuStyle.Gauge => MeterLook.Gauge,
+        GpuStyle.GaugeGraphBehind => MeterLook.GaugeGraphBehind,
         GpuStyle.GraphBehind => MeterLook.GraphBehind,
         GpuStyle.GraphBelow => MeterLook.GraphUnder,
         _ => MeterLook.Item,

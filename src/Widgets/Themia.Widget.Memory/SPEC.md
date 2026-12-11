@@ -21,7 +21,7 @@ view on the item and gauge bases, [S-17862]),
   subtitle in use of the total, then what is available, "24 GB of 32 GB · 8.0 GB free" (`MemoryMeter.Values`; the committed
   memory is not read by its source, so it is not shown). Tests `MemoryTests.S18904_`.
 - **[S-6315]** Memory styles, `MemoryConfig.Style` (`MemoryStyle`): **Number** (the reading alone),
-  **Graph behind**, **Graph below** ([S-17603]) and **Gauge** ([S-6302], [S-11003]); the Bar retired 2026-12-09 ([S-6316]). The old Graph style is Graph below.
+  **Graph behind**, **Graph below** ([S-17603]) **Gauge** ([S-6302], [S-11003]) and **Gauge, graph behind** (root [S-18910]); the Bar retired 2026-12-09 ([S-6316]). The old Graph style is Graph below.
 - **[S-6316]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the memory has no bar; its share is its item's bar ([S-1130]).)*
 - Its options are on the properties menu ([S-3719]): Style and Appearance; nothing of its own.
 - **[S-2012]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system

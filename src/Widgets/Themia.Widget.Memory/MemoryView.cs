@@ -19,7 +19,7 @@ namespace Themia.App.Widgets;
 /// [S-17862] The memory meter: its own view (owner, 2026-12-09: "the metric view should be removed as it does not fit into our concept.
 /// (the features of it should be moved into the individual widgets)"): its reading (<see cref="MemoryMeter"/>, watched through
 /// the <see cref="MeterFeed"/>) on the bases its style draws: the item base's item (<see cref="ItemList"/>), the same item over
-/// its graph or with its graph under it (<see cref="ItemGraphFace"/>, [S-17603]), or the gauge base (<see cref="GaugeView"/>, [S-17860]). It lays nothing out of its own.
+/// its graph or with its graph under it (<see cref="ItemGraphFace"/>, [S-17603]), or the gauge base (<see cref="GaugeView"/>, [S-17860]; with its graph behind, [S-18910]). It lays nothing out of its own.
 /// </summary>
 internal sealed partial class MemoryView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IMeterFace
 {
@@ -86,7 +86,7 @@ internal sealed partial class MemoryView : Grid, IWidgetView, IWidgetOpens, IWid
         _list = null;
         _graph = null;
         _gauge = null;
-        if (look == MeterLook.Gauge)
+        if (MeterSizing.IsGauge(look))
         {
             _gauge = new GaugeView();
             _gauge.Use(MeterSizing.Gauge(_feed.Source.Reading));
@@ -127,6 +127,9 @@ internal sealed partial class MemoryView : Grid, IWidgetView, IWidgetOpens, IWid
         {
             gauge.Show(_feed.Gauge(reading, role));
             ToolTipService.SetToolTip(gauge, _feed.Tip(reading));
+
+            // [S-18910] Gauge, graph behind: the reading's history faint behind the gauge, edge to edge (WR-76).
+            gauge.Behind(_look is { } look && MeterSizing.GaugeGraphBehind(look) ? _feed.Graph(role) : null);
             return;
         }
 
