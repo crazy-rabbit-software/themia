@@ -1,4 +1,10 @@
 {
+  "$englishOnly": [
+    "styles.ping.average",
+    "styles.ping.loss"
+  ],
   "widget.ping.label": "Ping",
-  "widgetsA.catalog.ping.description": "Round-trip time to a host"
+  "widgetsA.catalog.ping.description": "Round-trip time to a host",
+  "styles.ping.average": "avg {time}",
+  "styles.ping.loss": "{share} loss"
 }
