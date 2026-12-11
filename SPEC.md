@@ -10715,13 +10715,13 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 - **[S-2206]** On the left Windows' weather button: the sample day's condition glyph, temperature and
   condition (`SampleWeather`, `WeatherReport`, the region's unit), so it agrees with the scene's weather
   widgets.
-- **[S-2210]** A scene's `wallpaper` may be `sample:<name>`: one of the sample pictures painted in code
-  ([S-2056]) by its stable name, defined once beside the pictures (`SamplePictures.Slugs`: the file name's
-  words in lower case joined by `-`, `lake-at-dusk`, `sunset-over-the-hills`, …) or `sample:cover`, the
-  album cover. The parser checks the form (`sample:` and `[a-z0-9-]+`); the renderer, which knows the names,
-  refuses one it does not have before drawing, listing those it has (exit 2). The picture is painted at the
-  output's pixel size (the display's DIPs times `--scale`: 3840 × 2160 for a full-HD display at 2, sharp
-  at 1:1), written as a PNG of the run's own under `%TEMP%\themia-sample\wallpapers` (named for the
+- **[S-2210]** A scene's `wallpaper` may be `sample:<name>`: one of the sample pictures ([S-2056]) by its
+  stable name, defined once beside the pictures (`SamplePictures.Slugs`: the file name's words in lower case
+  joined by `-`, `warm-mountains`, `beach-sunset`, …; the Store wallpapers' names). The parser checks the
+  form (`sample:` and `[a-z0-9-]+`); the renderer, which knows the names, refuses one it does not have before
+  drawing, listing those it has (exit 2). The picture fills the output's pixel size (the display's DIPs times
+  `--scale`: 3840 × 2160 for a full-HD display at 2, scaled up from its 1600 × 900; the Store scenes name the
+  4K files themselves), written as a PNG of the run's own under `%TEMP%\themia-sample\wallpapers` (named for the
   process, deleted when the run ends) and used exactly as a file wallpaper: filling the display, the cards
   and the taskbar frosting over it ([S-2119]). A file path keeps working. `SceneWidgetsTests.S1078_` checks a
   checked-in sample wallpaper's name as it checks a file wallpaper's existence. Tests
@@ -14631,9 +14631,15 @@ samples and previews read them; tests `SampleDayTests`.
   twelve items. Numbers are believable: the rates and the stock are seeded random walks, the main
   screen-time sample is under its limits (`over` is the state over them), battery devices sit at
   ordinary levels with one low. No preview reads a picture, a folder or a name from this PC: the
-  music art and the gallery's pictures are drawn in code (`SamplePictures`: each a flat, poster-like
-  landscape matching its file name, the same bytes for the same picture and size on every run; the
-  album cover the northern lights over a winter lake), the folder, recent files and recycle bin
+  music art, the gallery's pictures and the folder widget's pictures folder are the sample day's ten
+  pictures, real illustrations by real illustrators, never painted in code or generated (WR-80, owner
+  2026-12-12): the Store wallpapers under the Unsplash License (`store/wallpapers.json`), scaled and cropped
+  to 1600 × 900 JPEGs by `scripts/sample-pictures.py` and embedded in the pure SDK (`Samples/Pictures/`,
+  manifest resources by name). `SamplePictures` is their catalogue: each one's file name (its slug's words,
+  the first capitalised: `Beach sunset.png`), slug, author and source page, and its bytes; THIRD-PARTY-NOTICES.md
+  names each with its author and licence. A picture fills the size asked ("cover": scaled to fill, its middle
+  kept, `PictureFit.Cover`), decoded off the UI thread (`SamplePictureFiles`); the album cover is the square
+  round the moon of `night-trees` (`SamplePictures.CoverCrop`). The folder, recent files and recycle bin
   list invented documents with the shell's stock icons by extension.
 - **[S-15163]** The sample's folders (`SampleFiles.Write`) are each process's own (`%TEMP%\themia-sample\<process id>\`),
   written once while their files stay the same: several folder cards of one render and renders drawing at once list the

@@ -23,6 +23,14 @@
   </ItemGroup>
 
   <!--
+    [S-2056] The sample day's pictures (SamplePictures), made by scripts/sample-pictures.py. Logical names set
+    here, so the resource name never depends on the folder (GetManifestResourceStream, Native AOT clean).
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="Samples\Pictures\*.jpg" LogicalName="Themia.Sdk.Samples.Pictures.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!--
     [S-1101] The UI strings (all of them, one Str enum for now; per-module tables come in M3): one JSON file per language (optionally split into area fragments, Locales\<area>\<code>.json), compiled into static tables by the
     generator at build time (no ResourceManager, no files read at run time — Native AOT clean).
   -->

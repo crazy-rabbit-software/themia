@@ -17,7 +17,7 @@ public static class ReadyMadeScene
     public const double Origin = 160;
 
     /// <summary>The wallpaper the pictures share.</summary>
-    public const string Wallpaper = Scene.SamplePrefix + "lake-at-dusk";
+    public const string Wallpaper = Scene.SamplePrefix + "warm-mountains";
 
     /// <summary>
     /// The scene of <paramref name="recipe"/>: one widget per recipe widget, named by its kind (a second

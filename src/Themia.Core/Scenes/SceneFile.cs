@@ -31,7 +31,7 @@ public sealed record SceneScreen(double Width, double Height)
 /// <param name="Links">[S-11909] What the picture points at and has picked on the scene's one board, or null.</param>
 public sealed record Scene(string Name, AppTheme Theme, string Design, string? Wallpaper, IReadOnlyList<SceneWidget> Widgets, SceneEdit? Edit, double Scale = 1, bool Taskbar = false, SceneLinks? Links = null)
 {
-    /// <summary>[S-2210] The prefix of a wallpaper that is one of the sample pictures, drawn in code: <c>sample:lake-at-dusk</c>.</summary>
+    /// <summary>[S-2210] The prefix of a wallpaper that is one of the sample pictures: <c>sample:warm-mountains</c>.</summary>
     public const string SamplePrefix = "sample:";
 
     /// <summary>
@@ -40,7 +40,7 @@ public sealed record Scene(string Name, AppTheme Theme, string Design, string? W
     /// </summary>
     public IEnumerable<SceneWidget> Selected => Widgets.Where(w => w.Selected);
 
-    /// <summary>[S-2210] The sample picture's name when the wallpaper is one (<c>lake-at-dusk</c>), else null.</summary>
+    /// <summary>[S-2210] The sample picture's name when the wallpaper is one (<c>warm-mountains</c>), else null.</summary>
     public string? SampleWallpaper => Wallpaper is { } w && w.StartsWith(SamplePrefix, StringComparison.Ordinal) ? w[SamplePrefix.Length..] : null;
 
     /// <summary>[S-1075] The wallpaper's path relative to the scenes file when it is a file, else null.</summary>
