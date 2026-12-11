@@ -39,7 +39,7 @@ public sealed class SharedSettingsTests
         ["stockTimeframe"] = ["stock"],
         ["screenTimePeriod"] = ["screenTime"],
         // [S-17330] The lists on the item base's one row.
-        ["listDensity"] = ["clipboard", "contacts", "email", "folder", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
+        ["listDensity"] = ["clipboard", "contacts", "email", "folder", "notifications", "recentFiles", "rss", "tasks"],
         // [S-18645] The single items on the item bases.
         ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "stock", "weatherNow"],
         ["hideWhenIdle"] = ["music"],

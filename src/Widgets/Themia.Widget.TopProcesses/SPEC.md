@@ -1,40 +1,61 @@
 # Top processes
 
 The module `topProcesses` ([S-6911]): the busiest processes, by processor or by memory. Its tags are
-this file's alone; the root `SPEC.md` holds the host's sections and what the detail widgets share (the
-detail list [S-2404], the list atoms [S-11008], the virtualized list [S-6603], the system hub [S-2500]..[S-2513]);
-the list's rules are the SDK's `ProcessTable` with their root tags ([S-2410] the snapshot, [S-2411] the
-ranking, [S-2412] the ceiling, [S-2413] grouping, [S-2414] the share, [S-2433] the icons).
+this file's alone; the root `SPEC.md` holds the host's sections and what the lists share (the item bases
+[S-18640]..[S-18646], the item list [S-16940]..[S-16955], the message base [S-18670]..[S-18675], the system hub
+[S-2500]..[S-2513]); the process rules are the SDK's `ProcessTable` with their root tags ([S-2410] the snapshot,
+[S-2411] the ranking, [S-2412] the rows, [S-2413] grouping, [S-2414] the share, [S-2433] the icons, [S-2437] End task).
 
 Owning files: everything in this folder: `TopProcessesModule.cs` (descriptor, view factory, menu
-lines, JSON context), `TopProcessesConfig.cs` (the ranking, the ceiling, the grouping, what it asks the
-hub, `IReadsSystem`), `ProcessesPart.cs` (its half of the shared `DetailView`: the rows, each with its
-program's icon through the host's `AppIconSource` and `ProcessPaths`), `TopProcessesMenu.cs` (its
-properties menu), `Localization/Locales/` (its own `TopProcessesStr`, 30 languages). Tests:
-`Tests/TopProcessesTests.cs` (run by `tests/Themia.Modules.Tests`); its config under the root's rules
-is the module host's `DetailHostTests`.
+lines, JSON context), `TopProcessesConfig.cs` (the item list's config, the ranking, the grouping, what it asks the
+hub), `TopProcessesRules.cs` (the read as items, the list's state, which items End task; pure),
+`TopProcessesView.cs` (the items over `ItemList`, each with its program's icon through the host's `AppIconSource`
+and `ProcessPaths`; End task), `TopProcessesView.Links.cs` (its view links), `TopProcessesMenu.cs` (its
+properties menu), `Preview/` (its render states, Debug), `Localization/Locales/` (its own `TopProcessesStr`, 40
+languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-9700]** Top processes as a module: it reads the hub's process snapshot
-  (`SystemSource.Processes`) and charts nothing; it ranks by processor, shows five rows and groups a
-  program's processes into one row by default, and a clone keeps all three. It is a list atom
-  ([S-11008]): its rows are a setting (`Rows`, 1..20, `IKitRows`), each the item base's one row in the
-  list's density (root [S-17330], [S-17333]: Regular by default, the program's icon at 28, the program over
-  the other figure, the reading at the end; Compact one line, the icon at 16); every process is in the list
-  and the rows past its count scroll inside them. Its height follows the rows (60 a row, 30 in Compact,
-  `KitSizing`, 220..520 wide, a new one 300 × 300); Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); "Fit" is gone, and no tier ladder is
-  left. Its options are on the properties menu ([S-3719]), no settings page: Appearance, Sort by, Rows
-  and Density (`KitMenuLines.Rows`, no lines choice), Group by program.
+  (`SystemSource.Processes`) and charts nothing; it ranks by processor, shows five items and groups a
+  program's processes into one item by default, and a clone keeps every setting. Its options are on the
+  properties menu ([S-3719]), no settings page: Rank by, Group by app, then the item list's (the parts, the gap or
+  a table's column titles, Rows, `ItemMenuLines.List`).
+- **[S-9701]** **On the item base, in its styles** (owner, 2026-12-11, WR-57: "the top processes dont have our
+  standardized looks yet. they just have a density selector which does not do anything. they should also have the
+  different styles as well. possibly not even a density selector"): its config is an item list (`IItemList`,
+  `IStyled` over `ItemStyle`) as the other system lists' (`networkAdapters`, `drives`): List (the default), Compact
+  list (the thin row), Grid and Table (`ItemStyles.All`), the parts hidden and ordered, the block gap, a table's
+  column titles, Rows (1..20). No density and no density line (the coordinator's call on the owner's "possibly not
+  even a density selector": the standard lists have none; the thin row is a style); a stored `density` is an
+  unknown key the load drops. Its sizing is the device list's (`DeviceItems.Sizing`: Rows of the style's item, a
+  grid's tiles), every process in the list and the ones past the card scrolling inside it ([S-14810]). Its tiles'
+  value is one size per kind (WR-51): the widest whole percentage by processor, the widest size by memory.
+- **[S-9702]** **A process as an item** (`TopProcessesRules.Items`): its id the row key
+  (`ProcessTable.RowKey`); its lead its program's own icon (`ItemLead.Key` the executable's path, the view drawing it
+  through `AppIconLead`, [S-2433]), the program glyph without one; its title its name (a group of several with its
+  count, "brave (26)"); its subtitle the other figure (memory when ranked by processor, processor when ranked by
+  memory); its end the ranked figure as a reading and its bar beside it where the style draws one (the thin row has
+  none, WR-42): the processor share ([S-2414]) or the item's share of the memory every listed process uses. The
+  parts are the device item's (`DeviceItems.Parts`, its words: "Reading" for the end). Grouped, an item is its app
+  ([S-11932]); one item per process is none ([S-11965]).
+- **[S-9703]** **Its states through the one rule** (`MessageRules`, WR-44, WR-54): Windows not listing the
+  processes with no read shown is the problem message in place of the items ("Windows would not list the
+  processes", `TopProcessesRules.Unavailable`); with a read shown its items stay. Before the hub's first read the
+  list stands empty, as the other system lists do. No "--" items of its own.
 - **[S-2017]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system
-  folder's `Taskmgr.exe`) (a row's click stays the row's, [S-2004]); the module decides it
-  (`TopProcessesModule.Opens`, through its part's `Opens`).
+  folder's `Taskmgr.exe`), a click on an item too; the module decides it (`TopProcessesModule.Opens`, the view's
+  `IWidgetOpens`).
 
-- End task (root [S-2437], issue 197): a row's right-click menu (or the Menu key on the focused row) has
-  End task, drawn as a destructive line, which ends what the row stands for (`ProcessesPart.RowMenu`
-  over `ProcessTable.Members`): the program's every process when grouped, else that one process. A
-  refused end (a system or elevated process) is a warning notice; the list reads again at once. Themia's
-  own row, and a row whose processes have gone, have no menu of their own (the card's opens).
-- View links: grouped, a row is its program (one row per process is none, [S-11965]); the pointer or the keyboard cursor on it publishes the app pointed at, and
-  a row lights for the app pointed at or picked on the view, never picking it ([S-11930], [S-11932]).
+- **[S-9704]** End task (root [S-2437], issue 197): an item's right-click menu (or the Menu key on the item under the keyboard
+  cursor) has End task, drawn as a destructive line, which ends what the item stands for (`TopProcessesView.Menu`
+  over `ProcessTable.Members`): the program's every process when grouped, else that one process. A refused end (a
+  system or elevated process) is a warning notice; the list reads again at once. Themia's own item, and an item
+  whose processes have gone, have no menu of their own (`TopProcessesRules.Ends`; the card's opens).
+- View links: grouped, an item is its program (one item per process is none, [S-11965]); the pointer or the
+  keyboard cursor on it publishes the app pointed at, and an item lights for the app pointed at or picked on the
+  view, never picking it ([S-11930], [S-11932]).
+
+Render states (`--render states topProcesses`): `sample` (the sample PC's processes, `--machine sample`: the view has
+no sample of its own), `unavailable` (the problem message), `focus` (the keyboard cursor on the second item).
 
 Needs a manual pass: the widget on a live desktop (a busy program rising, sort by memory, grouping
 off, a list of 50 scrolled; End task on a program of one and of several processes, grouped and not,

@@ -1,4 +1,3 @@
-using Themia.App.Shell.Config;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Sdk.WinUI;
@@ -6,7 +5,7 @@ using Xunit;
 
 namespace Themia.Widget.TopProcesses.Tests;
 
-/// <summary>[S-9700] The top processes' options on its page: Appearance, Sort by, Rows, Group by program.</summary>
+/// <summary>[S-9700] [S-9701] The top processes' options on its page: Rank by, Group by app, then the item list's; no density.</summary>
 public sealed class TopProcessesMenuTests
 {
     private int _saves;
@@ -19,19 +18,15 @@ public sealed class TopProcessesMenuTests
     }
 
     [Fact]
-    public void S9700_S17330_the_first_level_is_sort_rows_density_then_grouping_and_a_row_has_no_lines_choice()
+    public void S9701_sort_and_grouping_lead_then_the_item_lists_lines_and_no_density_line()
     {
-        var menu = Build(new TopProcessesConfig());
+        var texts = Build(new TopProcessesConfig()).Lines.Select(l => l.Text).ToList();
 
         Assert.Equal(
-            [
-                TopProcessesStr.Details_Settings_Processes_Sort_Label.Text(),
-                Str.Kit_Rows.Text(),
-                Str.Kit_Density.Text(),
-                TopProcessesStr.Details_Settings_Processes_Group_Label.Text(),
-            ],
-            menu.Lines.Select(l => l.Text));
-        Assert.True(menu.Lines[3].Checked);
+            [TopProcessesStr.Details_Settings_Processes_Sort_Label.Text(), TopProcessesStr.Details_Settings_Processes_Group_Label.Text(), Str.Items_Parts.Text()],
+            texts.Take(3));
+        Assert.Contains(Str.Kit_Rows.Text(), texts);
+        Assert.DoesNotContain(Str.Kit_Density.Text(), texts);
     }
 
     [Fact]
@@ -42,7 +37,7 @@ public sealed class TopProcessesMenuTests
         Build(config).Lines[0].Children![1].Action!();
         Assert.Equal(ProcessSort.Memory, config.SortBy);
 
-        Build(config).Lines[3].Action!();
+        Build(config).Lines[1].Action!();
         Assert.False(config.GroupByName);
         Assert.Equal(2, _saves);
 

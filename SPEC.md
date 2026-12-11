@@ -6694,7 +6694,8 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   bars and tiles write only what changed ([S-6330]). The audio visualizer's capture counts a packet
   flagged silent as no sound ([S-3202], `Spectrum.Heard`), so an app holding its stream open while
   paused leaves the worker on the idle wait instead of an analysis every frame.
-- **[S-6333]** **A detail tile is laid out again only when its face changes** (CPU audit 2026-10-26,
+- **[S-6333]** *(Retired 2026-12-11 with the shared `DetailView`, owner, 2026-12-11, WR-57: "the top processes dont have our standardized looks yet. they just have a density selector which does not do anything. they should also have the different styles as well. possibly not even a density selector": the last list on it, Top
+  processes, is on the item base, whose items are shown again in place, [S-16635].)* **A detail tile is laid out again only when its face changes** (CPU audit 2026-10-26,
   `DetailFace.Relays`): a read with another number of facts, a caption or hero coming or going, the
   thing turning absent, a value longer than the columns were measured for, or a list emptying or
   filling plans the tile anew; a read with only another number of list rows does so only when the
@@ -7977,8 +7978,8 @@ The app under the pointer (`HoveredApp`) and the app picked (`SelectedApp`) beyo
   audio session of a program (ungrouped), a notification (its app is its heading's) ([S-11965]).
 - **[S-11932]** Every kind keys an app as screen time records it (`LinkKeys.App`, the executable's lower-case
   stem): a process by its executable's path when it is known, else by its image name (`ProcessTable.AppKey`,
-  each row's `DetailRow.App`, grouped rows only; the detail list's rows light through `DetailPart.AppLinks`, the
-  topics its part names); a grouped mixer row by its executable (`MixerRules.AppKey`: its path, or the row's key,
+  each grouped item's `ProcessItem.App`, [S-9702]; the items light through `LinkLights` over `LinkTopics.HoveredApp`
+  and `SelectedApp`, `TopProcessesView.Links.cs`); a grouped mixer row by its executable (`MixerRules.AppKey`: its path, or the row's key,
   which is that path); the system sounds, a session whose process could not be read and every ungrouped row are none.
 - **[S-11933]** A sender is its app (the app's icon a notification leads with, an own icon's app) where its AppUserModelID says which
   (`NotificationRules.AppKey`): an id that is the executable's path (a desktop app's, a known folder and the
@@ -8538,16 +8539,16 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 ## System details (SYS-DETAILS)
 
 *Split into atoms (2026-11-12, [S-11007], [S-11008]), and the facts into single metrics (2026-11-20, [S-14604]):
-each detail fact is a widget of its own (`cpuSpeed`, `memoryInUse`, ...), Top processes and Network adapters lists of rows; `DetailView` has no
-ladder left. The ladder lines below ([S-2400]'s "shows more as it grows", [S-2402]) hold for no kind of
+each detail fact is a widget of its own (`cpuSpeed`, `memoryInUse`, ...), Top processes and Network adapters lists on the item
+base ([S-9701], [S-17472]; the shared `DetailView` went 2026-12-11 with the last list on it, WR-57). The ladder lines below ([S-2400]'s "shows more as it grows", [S-2402]) hold for no kind of
 this section any more; `DetailFace.Plan` is gone ([S-11800]).*
 
 The details the original's meters showed, back as their own placeable widgets; the meters themselves
 stay label, reading and history ([S-1762]). Seven kinds, each in its meter's family of the
 add menu ([S-3511]): CPU details, Memory details, Top processes, Network details, Battery
-details, Ping statistics, GPU details. One view, the SDK's `DetailView` (+ `.List.cs`), one `DetailPart` per
-kind in its module project (`src/Widgets/Themia.Widget.<Kind>Details`, `.TopProcesses`, with its config,
-menu and `SPEC.md`); rules in the SDK (`DetailFace`, `DetailSheet`, `CpuDetailRules`,
+details, Ping statistics, GPU details. Each kind in its module project (`src/Widgets/Themia.Widget.<Kind>Details`,
+`.TopProcesses`, with its config, view, menu and `SPEC.md`; the shared `DetailView` and its `DetailPart`s are gone,
+2026-12-11); rules in the SDK (`DetailSheet`, `CpuDetailRules`,
 `MemoryDetailRules`, `ProcessTable`, `NetworkDetailRules`, `BatteryDetailRules`, `GpuDetailRules`; the
 ping window's `PingWindow` is the ping details module's). Tests `SystemDetailsTests` (`S24xx_`). Shared
 strings in `Locales/widgets-details`.
@@ -8557,7 +8558,7 @@ strings in `Locales/widgets-details`.
   Every source is Win32, PDH, `NtQuerySystemInformation`, DXGI, D3DKMT or a battery IOCTL: no WMI, no
   `PerformanceCounter`, no driver, no admin rights. Every figure is a hub feed ([S-2500]), watched in `Attach` and let go in
   `Detach` ([S-1881]); a parked widget holds none.
-- **[S-2401]** A detail widget reads on the hub's one cadence ([S-2503]); `DetailConfig` has no cadence
+- **[S-2401]** A detail widget reads on the hub's one cadence ([S-2503]); no detail config has a cadence
   of its own and a stored `intervalSeconds` is not read.
 - **[S-2402]** *(Retired by [S-11007], [S-11008] and [S-11800]: `DetailFace.Plan` is gone; an atom shows
   its config's facts or rows.)* The ladder, on the family's blocks: the
@@ -8615,29 +8616,30 @@ strings in `Locales/widgets-details`.
   per-process handle, so elevated and protected processes are counted), parsed in Core; memory is the
   private working set (Task Manager's column). One hub read per due tick for every list ([S-2501]). The pinned buffer goes with the last list. The idle process is left out.
   A new widget: the removed process list ([S-1902]) stays removed.
-- **[S-2433]** Every process row leads with its program's icon, as Task Manager's does: the executable's
+- **[S-2433]** Every process item leads with its program's icon ([S-9702]: the item's own lead, `ItemLead.Key` its path), as Task Manager's does: the executable's
   path (`QueryFullProcessImageName` on a limited handle) is asked once per process, pid and start time
   (`ProcessPathCache`, shared by every list; an exited process is forgotten, one Windows will not open
   is remembered as having none: a system process is drawn by its image in System32, as Task Manager does), and the icon once per path and pixel size (`AppIcons`, the shell's
-  icon at the row's 16 DIP times the display scale; a packaged app's package logo). A group takes its
-  oldest member's. A row without an icon, or before it is extracted, shows the program glyph.
-- **[S-2437]** End task (issue 197): a process row's right-click menu (and the Menu key's) ends what the
-  row stands for, as Task Manager's End task does: grouped, every process of that program; one row per
+  icon at the lead's side times the display scale; a packaged app's package logo). A group takes its
+  oldest member's. An item without an icon, or before it is extracted, shows the program glyph.
+- **[S-2437]** End task (issue 197): a process item's right-click menu (and the Menu key's) ends what the
+  item stands for, as Task Manager's End task does: grouped, every process of that program; one row per
   process, that process (its key is the name and the pid, `ProcessTable.RowKey`, so two "svchost" rows
   are two rows; `ProcessTable.Members`). Only in that menu, never a button on the row. The host
   (`ProcessControl`, `ProcessEnding`) opens the process to terminate it and ends it only while its pid
   still names the process the list read (its start time), so a pid Windows has handed on is never
   ended. Themia runs unelevated: a protected, elevated or system process refuses, and a notice says
-  Windows would not let it be ended. Themia's own row has no End task. A detail list's rows have no
-  menu of their own unless their part gives one (`DetailPart.RowMenu`); without one a right-click is
-  the card's menu, as before.
+  Windows would not let it be ended; the list reads again at once. Themia's own item, an item whose processes
+  have gone and a render's items have no End task (`TopProcessesRules.Ends`), and then no menu of their own: a
+  right-click is the card's menu.
 - **[S-2411]** `SortBy`: processor (default) or memory; ties by the other figure, then name.
 - **[S-2412]** `Rows`: how many rows the list shows (1..20, five for a new one, [S-11008]); every process is in the list, the rest scroll inside them. The old `MaxRows` ceiling and its "Fit" are gone.
 - **[S-2413]** `GroupByName` (on): every process of one image name is one row, figures added, the count
   after the name ("brave (26)").
 - **[S-2414]** A share is processor time over wall time over the logical processors (the CPU meter's
   scale). A process first seen reads 0; a pid with another start time is another process and starts over.
-  From 280 px a row shows the other figure beside the ranked one.
+  *("From 280 px a row shows the other figure beside the ranked one" retired 2026-12-11: owner, 2026-12-11, WR-57: "the top processes dont have our standardized looks yet. they just have a density selector which does not do anything. they should also have the different styles as well. possibly not even a density selector"; the other
+  figure is the item's subtitle, [S-9702].)*
 - **[S-2415]** Network details, laid out as Task Manager's Wi-Fi/Ethernet page: download as the hero,
   captioned with the connection it comes over ("Download over Wi-Fi", the busiest adapter); then upload,
   the busiest adapter's local address, received and sent since Themia started, its link speed
@@ -14780,7 +14782,7 @@ power buttons, whose whole body is their button) open nothing.
   (`CardOpen? Opens`, read on the click so it follows what the view shows now: the playing app, the
   folder it is in). Null opens nothing (not set up, no data yet, nothing fits); a view with nothing
   to open at all does not implement it. The shared views ask their module's part: `MeterPart.Opens`
-  and `DetailPart.Opens` (default nothing). What is opened is a `CardOpen`, built only through its
+  (default nothing). What is opened is a `CardOpen`, built only through its
   factories, and opened only through `IWidgetHost.Launcher.OpenCard`.
 - **[S-2002]** A `CardOpen` is one of three kinds, each with its own gate, checked when it is built
   and again by the launcher on the literal value: a **target** `LaunchTargets` accepts (`Target`,
@@ -14796,7 +14798,7 @@ power buttons, whose whole body is their button) open nothing.
   running desktop app's visible window to the front (restored when minimised) and otherwise opens
   its Apps-folder item.
 - **[S-2004]** A widget's own clicks stay its own: a kit row (`KitList`, plain and checked), a
-  detail row (`DetailView`), a calendar event, a header's button (`HeaderBlock`), the Quote widget's
+  an item (`ItemList`), a calendar event, a header's button (`HeaderBlock`), the Quote widget's
   next-quote click and every WinUI control (buttons, sliders, toggles, links, which handle their
   presses) mark the click handled, so the card never opens on top of them. Empty space between
   them, the header's icon and title, and a widget's readouts are the card's.
@@ -15446,11 +15448,10 @@ view (current bluetooth))". The device items below became the item base; their r
   monogram, the mail glyph where the slot holds no two initials; sender over subject, the age at the end), Notifications (the
   app's icon), Contacts (the person's monogram or picture), Recent files (the file's own icon; name over folder), Feed (the
   site's icon, the feed glyph without one; headline over source) and Top processes (the program's own icon; the program over
-  its other figure, the reading at the end) start **Dense** ([S-17470]; they started Regular before it); Clipboard (its kind's marker), Tasks (the check circle; the
+  its other figure, the reading at the end; *retired 2026-12-11*, owner, 2026-12-11, WR-57: "the top processes dont have our standardized looks yet. they just have a density selector which does not do anything. they should also have the different styles as well. possibly not even a density selector": it is on the item base in its styles, List
+  first, no density, [S-9701]) start **Dense** ([S-17470]; they started Regular before it); Clipboard (its kind's marker), Tasks (the check circle; the
   add row under the rows) and Folder's List style (the file's own icon; the date modified at the end, the type under the name
-  in Regular) start **Compact**. Folder's Details, Grid and Icons keep their own rows and cells (no density there); Top
-  processes' rows are the detail list's ([S-2404]) drawn as the item row (`DetailView`'s `ListRow` over an `ItemView`), the
-  network adapters' list keeps its family rows. Tests `SharedSettingsTests` (the carriers), each kind's menu and sizing tests.
+  in Regular) start **Compact**. Folder's Details, Grid and Icons keep their own rows and cells (no density there). Tests `SharedSettingsTests` (the carriers), each kind's menu and sizing tests.
 - **[S-17470]** **The Dense row** (owner, 2026-12-08, of the renders: "the feed widget is too spacious, i want you to create a
   dense version for it that you can also use for other widgets"; "the notifications are too spacious, try to use the same dense
   design as the rss feed there as well"; "mail is too spacious as well"; "contacts are too spacious"): the Regular row at
@@ -15464,8 +15465,8 @@ view (current bluetooth))". The device items below became the item base; their r
   **Dense list** arrangement (`ItemStyle.DenseList`, the style picker's "Dense list"; `ItemDensities`); a kit list's Density
   line offers Compact, Dense and Regular, tightest first. What each list's second line holds is its Regular row's (Feed the site
   and, with Show preview, the summary after it; Mail the subject; Notifications the text; Contacts the role, company or address;
-  Recent files the folder; Top processes the other figure). **Defaults**: Feed, Mail, Notifications, Contacts, Recent files and
-  Top processes start Dense (Mail, Notifications and Contacts in the Dense list, first in their style picker:
+  Recent files the folder). **Defaults**: Feed, Mail, Notifications, Contacts and Recent files start Dense (Top processes
+  too until 2026-12-11, retired by [S-9701]; Mail, Notifications and Contacts in the Dense list, first in their style picker:
   `ItemStyles.Lists`); Clipboard, Tasks and Folder's List style start Compact; Regular stays selectable and is no list's
   default. A list that stored no density takes its kind's; a stored Regular or Compact stays. A kit list asked for two lines
   from Compact steps to Dense (`ItemDensities.WithLines`). WR-19: at one density every list's row has one height and one lead,
