@@ -2632,22 +2632,54 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   (`SelectionPage.Words`, `.Glyph`): the kind's glyph and name for one widget (an entered member too); "2 ×
   Clock" for several of one kind (`QuickSetOffer.CommonKind`); "3 widgets" for several kinds; a whole group's
   name and glyph ([S-11754]).
-- **[S-2342]** Its sections (`SelectionPage.Sections`): **What it shows** (the style first as an inline
-  picker, only for one kind with styles ([S-6007]), what that look draws under it, then the widget's own
-  lines, [S-3719]; for one widget); **Header** (the one widget's title as a text box, the kind's name its
+- **[S-2342]** Its sections (`SelectionPage.Sections`): **What it shows** (the widget's own lines, [S-3719]; for one
+  widget; what its look draws with too where it has one look alone); **Style** (the looks to choose and what the look
+  held draws, [S-2378]); **Header** (the one widget's title as a text box, the kind's name its
   hint, [S-3704]; where the header stands, an inline picker; not where a widget selected can never have
   a header, [S-3711]); **Appearance** (Alignment ([S-6584]), Background, Item background, Item text
   ([S-6566], [S-6571], [S-6574]), the background image ([S-6593]), Scale ([S-6531])). Several selected:
   the count in the header card and the shared sections only ([S-3702]), For all of them among them
   ([S-11754]); a mixed value of the card's own rows says Mixed ([S-2376]).
-- **[S-2345]** **Two tabs** (owner, 2026-11-15: "the appearance in the widget settings should get an own tab";
+- **[S-2345]** **Three tabs** (owner, 2026-11-15: "the appearance in the widget settings should get an own tab"; 2026-12-11,
+  WR-74: "style should get an own tab in the settings everywhere ... style should be the second tab";
   Karpo's tab strip, §592, WinUI's SelectorBar; `SelectionPage.Tabs`, `PageTabButton`):
   under the header card a strip of **Settings** (the link to an entered member's group, What it shows, For all of
-  them, Header) and **Appearance** (the Appearance section, its heading the tab's words so not said twice), the
-  chosen tab's sections under it; the strip 8 under the header card and 8 over the cards. Only where both have
-  something: several widgets sharing nothing have their look alone, no strip. The tab chosen is kept while the page lives;
+  them, Header), **Style** where the selection has looks to choose ([S-2378]) and **Appearance** (the Appearance
+  section, its heading the tab's words so not said twice), in that order, the
+  chosen tab's sections under it; the strip 8 under the header card and 8 over the cards. A tab with nothing on it is
+  not there (a widget with no lines of its own and one look has Appearance alone, no strip); several widgets sharing
+  nothing have their look alone, no strip. The tab chosen is kept while the page lives;
   a way in (`RequestSettings`, Set up) lands on the tab its section stands on. Renders `select-<theme>-one-appearance`,
   `-many-appearance`, `-group`, `-group-appearance`. Tests `EditBarLayoutTests.S2345_`.
+- **[S-2378]** **The Style tab** (owner, 2026-12-11, WR-74: "style should get an own tab in the settings everywhere and
+  should show a preview of how the style would look for the specific widget. style should be the second tab"): every
+  widget with looks to choose has it, second, and only those (`QuickSetOffer.HasLooks`, `SelectionPage.Sections`): a kind
+  whose config is `IStyled` with two styles or more ([S-6007]), or a single-item kind whose look is its item's base
+  (`IItemBase.OffersBase`, [S-18645]: Row, Thin row, Tile; `QuickSetOffer.BaseKind`). A kind with one look has no Style tab,
+  never an empty one. On it, every look as a picture of **this widget** in it ([S-2380]), its name under it, the look held
+  marked; a click picks it, written exactly as the Style picker wrote it (`SelectionCommands.SetStyle`, the same refit;
+  the base through the module's own base line, `ItemMenuLines.Base`). Under the pictures the lines that stood under the
+  Style picker (`StyleLines`: what the look held draws), unchanged. The Style picker and its lines are on the Style tab
+  alone, never on Settings as well ([S-3590]): Settings holds the widget's own lines, the base line taken out of them.
+  Tests `EditBarLayoutTests.S2378_`.
+- **[S-2379]** **Style on the page of several** ([S-11754]): the Style tab stands where every widget selected is of one
+  kind with looks (`QuickSetOffer.StyleKind`, `.BaseKind`), and a pick sets every one of them; several kinds have none (a
+  look means one thing for one kind only, [S-6007]). The pictures are the first selected widget's; none is marked while
+  they differ (Mixed). Their item base, a setting they share, is the Style tab's then (`SelectionModel.BaseRow`, written
+  through the shared line on every holder, [S-11751]), never under For all of them as well; for several kinds that share
+  it, it stays under For all of them. Tests `EditBarLayoutTests.S2379_`, `SharedSettingsTests.S2379_`.
+- **[S-2380]** **The pictures of the looks** (`StyleGallery`): each look is a real card of the widget (`WidgetCard` on a
+  `PreviewCardHost`, its kind's sample through `SampleCards`, [S-11850], the reads of the sample PC through `SampleWorld`)
+  over its own config with only the style (or the base) swapped, at that look's natural size on the display's grid
+  (`SizeFit`), scaled down as one to fit its cell (never up, never stretched), centred, in the design as it stands. The
+  cells are a wrapping grid of fixed cells (two across the 580 page; a gap at the end of a short row, never stretched),
+  Windows' secondary card fill, the look's name under the picture; the held one an accent rim and its name strong. They
+  are built when the Style tab is drawn, never when the page opens, and go (cards detached, samples and ticker disposed)
+  when another tab is drawn or the page closes; they never tick (their ticker held), take no keys or pointer of their
+  own and write nothing (no store, clipboard or config of the user's: the cards are previews). Keys: Tab reaches the
+  pictures, the arrows move between them, Enter or Space picks, as the page's other pickers. Renders
+  `select-<theme>-styletab-clock`, `-styletab-stopwatch`, `-styletab-list`, `-styletab-base`, `-styletab-several`,
+  `-styletab-none` (no Style tab).
 - **[S-2346]** **Every press on a flyout is the flyout's, and lands** (owner, 2026-11-15: "sometimes i cannot open a
   section in the configuration when a widget is behind it ... the mouse click does not reach the component"). The
   page was drawn again whenever the state changed (a widget's view writing its config, a line that finished reading,

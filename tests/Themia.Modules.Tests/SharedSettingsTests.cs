@@ -284,6 +284,42 @@ public sealed class SharedSettingsTests
     }
 
     [Fact]
+    public void S2379_the_item_base_is_the_style_tabs_for_one_kind_and_shared_for_several_kinds()
+    {
+        var view = ViewState.Create("v");
+        view.Widgets.AddRange([Widget("battery", "b1"), Widget("battery", "b2"), Widget("recycleBin", "bin"), Widget("clock", "c1"), Widget("clock", "c2")]);
+        ((Themia.Sdk.Bases.IItemBase)view.Find("b2")!.Config).Base = Themia.Sdk.Bases.ItemBase.Tile;
+        var state = new AppState { Views = [view] };
+
+        // One widget whose item base is its look: the Style tab holds it, read as the widget holds it.
+        var one = SelectionPage.Of(state, Selecting(view, "b1"), view.Id)!;
+        Assert.Equal(new WidgetId("battery"), one.Offer.BaseKind);
+        Assert.Equal(Themia.Sdk.Bases.ItemBase.Row, one.Offer.Base);
+        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(one, ownLines: true, styleLines: false));
+
+        // Several of that kind: the base on the Style tab (Mixed while they differ), not under For all of them.
+        var two = SelectionPage.Of(state, Selecting(view, "b1", "b2"), view.Id)!;
+        Assert.Null(two.Offer.Base);
+        Assert.Equal(SharedSettings.ItemBase, two.BaseRow?.Setting);
+        Assert.True(two.BaseRow!.Mixed);
+        Assert.DoesNotContain(two.Shared, r => r.Setting == SharedSettings.ItemBase);
+        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(two, ownLines: true, styleLines: false));
+
+        // Several kinds that share it: no Style tab, the base one of what they share.
+        var kinds = SelectionPage.Of(state, Selecting(view, "b1", "bin"), view.Id)!;
+        Assert.Null(kinds.Offer.BaseKind);
+        Assert.Null(kinds.BaseRow);
+        Assert.Contains(kinds.Shared, r => r.Setting == SharedSettings.ItemBase);
+        Assert.DoesNotContain(SelectionSection.Style, SelectionPage.Sections(kinds, ownLines: true, styleLines: false));
+
+        // A styled kind's style is its look; a style and a base are never both offered.
+        var clocks = SelectionPage.Of(state, Selecting(view, "c1", "c2"), view.Id)!;
+        Assert.True(clocks.Offer.HasStyle);
+        Assert.Null(clocks.Offer.BaseKind);
+        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(clocks, ownLines: false, styleLines: false));
+    }
+
+    [Fact]
     public void S11751_a_place_the_members_disagree_on_is_mixed_and_one_write_makes_them_agree()
     {
         var (state, view) = Station();

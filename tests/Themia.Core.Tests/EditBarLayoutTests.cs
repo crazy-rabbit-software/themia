@@ -279,6 +279,46 @@ public sealed class EditBarLayoutTests
     }
 
     [Fact]
+    public void S2378_a_widget_with_looks_to_choose_has_a_style_tab_second_and_its_settings_tab_no_style_picker()
+    {
+        // Owner, 2026-12-11 (WR-74): "style should get an own tab in the settings everywhere ... style should be the second tab".
+        var styled = new QuickSetOffer(1, null, "w", Clock, StyleKind: Clock, Style: 0);
+        var one = new SelectionModel(SelectionKind.One, styled, []);
+
+        // The style and what that look draws stand on the Style tab; Settings holds the widget's own lines alone.
+        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(one, ownLines: true, styleLines: true));
+        var tabs = SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: true, styleLines: true));
+        Assert.Equal([SelectionTab.Settings, SelectionTab.Style, SelectionTab.Appearance], tabs.Select(t => t.Tab));
+        Assert.Equal([SelectionSection.Style], tabs[1].Sections);
+
+        // No lines of its own: no Settings tab, the Style tab first.
+        Assert.Equal([SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: false, styleLines: true)).Select(t => t.Tab));
+
+        // A single item's base is its look to choose ([S-18645]): a Style tab too.
+        var based = new SelectionModel(SelectionKind.One, new QuickSetOffer(1, null, "w", Clock) { BaseKind = Clock }, []);
+        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(based, ownLines: true, styleLines: false));
+
+        // One look only: no Style tab, never an empty one; what its look draws stays with its lines.
+        var plain = new SelectionModel(SelectionKind.One, new QuickSetOffer(1, null, "w", Clock), []);
+        Assert.DoesNotContain(SelectionSection.Style, SelectionPage.Sections(plain, ownLines: true, styleLines: true));
+        Assert.Equal([SelectionSection.Shows, SelectionSection.Appearance], SelectionPage.Sections(plain, ownLines: false, styleLines: true));
+
+        Assert.Equal(SelectionTab.Style, SelectionPage.TabOf(SelectionSection.Style));
+        Assert.Equal(SelectionPage.TabTitle(SelectionTab.Style), SelectionPage.Heading(SelectionSection.Style));
+    }
+
+    [Fact]
+    public void S2379_several_of_one_kind_have_the_style_tab_several_kinds_none()
+    {
+        SharedRow[] place = [new(SharedSettings.Place, ["a", "b"], Mixed: false)];
+        var same = new SelectionModel(SelectionKind.Several, new QuickSetOffer(2, null, null, null, StyleKind: Clock, Style: null) { CommonKind = Clock }, place);
+        var mixed = new SelectionModel(SelectionKind.Several, new QuickSetOffer(2, null, null, null), place);
+
+        Assert.Equal([SelectionTab.Settings, SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(same, ownLines: true, styleLines: true)).Select(t => t.Tab));
+        Assert.Equal([SelectionTab.Settings, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(mixed, ownLines: true, styleLines: true)).Select(t => t.Tab));
+    }
+
+    [Fact]
     public void S2345_the_selection_page_has_a_settings_tab_and_an_appearance_tab()
     {
         SharedRow[] place = [new(SharedSettings.Place, ["a", "b"], Mixed: false)];
@@ -299,7 +339,9 @@ public sealed class EditBarLayoutTests
 
         // Nothing to set but the look: one tab, which the page draws as no strip.
         Assert.Equal([SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(bare, ownLines: true, styleLines: true)).Select(t => t.Tab));
-        Assert.All(Enum.GetValues<SelectionSection>(), s => Assert.Equal(s == SelectionSection.Appearance ? SelectionTab.Appearance : SelectionTab.Settings, SelectionPage.TabOf(s)));
+        Assert.All(Enum.GetValues<SelectionSection>(), s => Assert.Equal(
+            s switch { SelectionSection.Appearance => SelectionTab.Appearance, SelectionSection.Style => SelectionTab.Style, _ => SelectionTab.Settings },
+            SelectionPage.TabOf(s)));
     }
 
     [Fact]
