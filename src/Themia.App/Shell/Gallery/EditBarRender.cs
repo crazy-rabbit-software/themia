@@ -406,6 +406,9 @@ internal static partial class EditBarRender
         // [S-16671] [S-17623] A device list's checklist open: the drives this PC has, each ticked or not, in the list's order.
         PropsCard[] drives = [new(new WidgetId("drives"), 140, 160, 300, 180, true)];
 
+        // [S-16662] WR-73 A Bluetooth device's Device line open: the first connected and every device this PC has paired.
+        PropsCard[] bluetoothDevice = [new(new WidgetId("bluetoothDevice"), 140, 160, 300, 60, true)];
+
         // [S-2847] The location searches answer from fixture places, [S-1307] the symbol searches from fixture
         // hits; [S-3323] the screen-time lines read the sample history.
         PlaceRender.UseFixture();
@@ -450,6 +453,7 @@ internal static partial class EditBarRender
             (stock, "stock-symbol-offline", "w/" + Str.Stocks_Tab_Symbols.Text(), SymbolRender.Unreached, null),
             (stock, "stock-symbol-none", "w/" + Str.Stocks_Tab_Symbols.Text(), "qqqq", null),
             (drives, "drives-shown", "w/" + Str.Items_Shown.Text(), null, null),
+            (bluetoothDevice, "bluetooth-device", "w/Device", null, null),
             (rate, "rate-currency", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "e", null),
             (clock, "clock-zone", "w/Timezone", "york", null),
             (weather, "setup-weather", SetupOpen, null, null),
@@ -735,9 +739,13 @@ internal static partial class EditBarRender
         // The page drawn (and what was typed into it answered) before the flyout is hung at its height. A search that never
         // answers (the -wait shots draw it waiting, on purpose) is waited for until it is asked, not answered.
         var name = System.IO.Path.GetFileName(path);
-        Func<string?> searching = string.Equals(type, PlaceRender.Unanswered, StringComparison.Ordinal) || string.Equals(type, SymbolRender.Unanswered, StringComparison.Ordinal)
+        Func<string?> asked = string.Equals(type, PlaceRender.Unanswered, StringComparison.Ordinal) || string.Equals(type, SymbolRender.Unanswered, StringComparison.Ordinal)
             ? () => page.DebugTyping
             : () => page.DebugSearching;
+
+        // [S-16664] A Bluetooth card's page waits for the radios' first pass, which builds it again with the paired devices.
+        var radios = layout.Any(c => c.Kind.Value.StartsWith("bluetooth", StringComparison.Ordinal));
+        Func<string?> searching = () => asked() ?? (radios && Themia.Sdk.Devices.BluetoothList.Now().Status == Themia.Core.Widgets.BluetoothStatus.Loading ? "the radios' first pass" : null);
         await RenderHarness.SettleAsync(canvas, name, busy: searching, looks: false).ConfigureAwait(true);
         if (type is not null && type.EndsWith(PickFirst, StringComparison.Ordinal))
         {
