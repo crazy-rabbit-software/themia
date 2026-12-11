@@ -1,5 +1,9 @@
 {
+  "$englishOnly": [
+    "styles.gpu.memoryOf"
+  ],
   "shell.meters.gpuDescription": "Load of one graphics card",
   "styles.gpu.gauge": "Gauge",
-  "widgetsA.catalog.gpu.label": "GPU"
+  "widgetsA.catalog.gpu.label": "GPU",
+  "styles.gpu.memoryOf": "{used} of {total}"
 }
