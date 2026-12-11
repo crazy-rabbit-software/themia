@@ -2764,6 +2764,15 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   (no widget's line, nothing in the SDK), `WidgetMenuLinesTests.S2351_`; renders `select-*-fence*`, `-vocabulary-add*`,
   `-vocabulary-rename`, `-vocabulary-confirm*` and ⚙'s `page-*-views-delete`, `-accounts-signout`,
   `-general-backup-reset`, `-general-backup-import`, `-general-uninstall-*confirm`, `-appearance-replace`.
+- **[S-2352]** **A searchable list of ticked lines** (owner, 2026-12-11, of the screen-time widgets' hidden apps: "hidden
+  apps should just be a searchable list with a tick mark when the app is shown"): the row model's `SettingsTicks` (its words,
+  glyph, the box's hint, its lines, each a `SettingsToggle`, and what it says at its end) is a lookup's card
+  (`SettingsRowKind.Lookup`): the one search box over every line whose words hold what is typed (`SettingsTicks.Matching`, any
+  case; nothing typed, all of them), in their order; each line a plain row 36 tall with its check in the icon slot while on and
+  that slot empty while off ([S-12952], `MenuMarks.Slot`: no switch, no box of its own), then its words; a click (or Enter on
+  the box, its first match) flips it and the list stays open where it was. Every match is shown and the list is as tall as
+  all its lines whatever is typed, so typing moves nothing. No page of its own, no add or remove ([S-2351]). Tests
+  `SettingsTicksTests.S2352_`.
 - **[S-2360]** **What the edit mode's steps cost is measured** (owner, 2026-11-20: "when expanding or closing a section,
   when opening or closing a settings page or also when doing other stuff, it lags a little bit"): Debug's
   `--check ui-bench <out.txt> [--frames n] [--repeat n]` drives each step `--repeat` times (8) on a real host and surface parked

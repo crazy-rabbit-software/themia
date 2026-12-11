@@ -35,6 +35,7 @@ internal static class LineReads
             SettingsLink l => l.Text,
             SettingsPrompt l => l.Text,
             SettingsSearch l => l.Text,
+            SettingsTicks l => l.Text,
             _ => string.Empty,
         };
 
@@ -52,6 +53,7 @@ internal static class LineReads
             SettingsLink l => l.Glyph,
             SettingsPrompt l => l.Glyph,
             SettingsSearch l => l.Glyph,
+            SettingsTicks l => l.Glyph,
             _ => null,
         };
 
@@ -66,6 +68,7 @@ internal static class LineReads
             SettingsCommand l => l.Value,
             SettingsPrompt l => l.Value,
             SettingsSearch l => l.Value,
+            SettingsTicks l => l.Value,
             SettingsReading l => l.Value,
             SettingsRadio l => l.Value,
             _ => null,
@@ -76,6 +79,7 @@ internal static class LineReads
         {
             SettingsSubmenu l => l.Lines,
             SettingsChoice l => [.. l.Options, .. l.More],
+            SettingsTicks l => l.Lines,
             _ => null,
         };
 

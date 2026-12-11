@@ -125,6 +125,7 @@ internal static class PageRows
         SettingsPrompt l => l.Glyph,
         SettingsLink l => l.Glyph,
         SettingsSearch l => l.Glyph,
+        SettingsTicks l => l.Glyph,
         SettingsItem l => l.Glyph,
         _ => null,
     };
@@ -312,6 +313,17 @@ internal static class PageRows
                 Icon = Icon(search.Glyph),
                 Search = search,
                 Rows = Under(search.Fixed, key + "/fixed"),
+            },
+
+            // [S-2352] A searchable list of ticked lines: the lookup's box over its own lines, each flipped where it stands.
+            SettingsTicks ticks => row with
+            {
+                Text = ticks.Text,
+                Value = ticks.Value,
+                Icon = Icon(ticks.Glyph),
+                Rows = Under(ticks.Lines, key),
+                Filter = ticks.Placeholder,
+                Ticks = true,
             },
 
             // [S-2311] The Appearance's preview, the page host's; none where the page was built without one (a test's).
