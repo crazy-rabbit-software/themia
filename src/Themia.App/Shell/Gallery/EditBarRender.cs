@@ -409,6 +409,11 @@ internal static partial class EditBarRender
         // [S-16662] WR-73 A Bluetooth device's Device line open: the first connected and every device this PC has paired.
         PropsCard[] bluetoothDevice = [new(new WidgetId("bluetoothDevice"), 140, 160, 300, 60, true)];
 
+        // [S-2378] A timer whose look is its base, and a single item on the bases.
+        PropsCard[] stopwatch = [new(new WidgetId("stopwatch"), 140, 160, 300, 60, true)];
+        PropsCard[] battery = [new(new WidgetId("battery"), 140, 160, 300, 60, true)];
+
+
         // [S-2847] The location searches answer from fixture places, [S-1307] the symbol searches from fixture
         // hits; [S-3323] the screen-time lines read the sample history.
         PlaceRender.UseFixture();
@@ -424,7 +429,15 @@ internal static partial class EditBarRender
             (covered, "covered", null, null, null),
             (coveredGroup, "covered-two", null, null, null),
             (under, "under-another", null, null, null),
-            (clock, "style", "style", null, null),
+            // [S-2378] [S-2380] The Style tab: this widget in every look, the one held marked, what it draws under them; a
+            // timer's bases, a list's arrangements, a single item's base, several of one kind; a kind of one look has none.
+            (clock, "style", "tab:style", null, null),
+            (clock, "style-end", "tab:style", null, null),
+            (stopwatch, "styletab-stopwatch", "tab:style", null, null),
+            (drives, "styletab-list", "tab:style", null, null),
+            (battery, "styletab-base", "tab:style", null, null),
+            (two, "styletab-several", "tab:style", null, null),
+            (header, "styletab-none", null, null, null),
             (clock, "background", "background", null, null),
             (clock, "appearance-end", null, null, null),
             (two, "two", null, null, null),

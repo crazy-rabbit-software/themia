@@ -2788,8 +2788,12 @@ Since 2026-11-12 (SPEC "EDITBAR-PAGES", [S-2300]..[S-2343]) the selection is an 
 Karpo's command bar, and its options its **page**: a flyout hung from that entry, drawn as Windows'
 settings cards by the one page view (`src/Themia.App/Shell/Pages/`) that draws the app's own pages
 (General, Accounts, Display, Views, Appearance). The page is a header card (the kind's tile, the name,
-Cut / Copy / Remove), then **What it shows** (the Style picker, the widget's `StyleLines`, its
-`Lines`), **Header** and **Appearance** (the card's own look). A row is 48 tall (60 with a caption); a
+Cut / Copy / Remove), then three tabs: **Settings** (What it shows: the widget's `Lines`), **Style**, second
+(since 2026-12-11, WR-74, [S-2378]..[S-2380]: only where the kind has looks to choose, an `IStyled` config with two
+styles or more or a single item's base, `ItemMenuLines.Base`; every look pictured as this widget's own card in it,
+the held one marked, a click picks it; under the pictures the widget's `StyleLines`) and **Appearance** (the card's
+own look). The host draws the Style tab from the config alone: a module adds no style line, and its base line
+(marked `SharedSettings.ItemBase`) is taken out of its `Lines` onto the Style tab. A row is 48 tall (60 with a caption); a
 card opens one level inside it (a choice, a colour, a lookup, a group of lines), never a third; a line
 of text asked or an "are you sure?" opens in place in its own card, never a page of its own ([S-2351]). A
 widget writes lines, never a layout.
@@ -2824,8 +2828,8 @@ change, so a closure may keep the value it was built with.
 | a group | `WidgetMenuLines.Submenu(glyph, text, lines)`, `ItemMenuEntry.Separator` | an expander card (its lines inside it); a separator ends a card |
 | the accounts it reads (add or manage one) | `menu.AccountsLine(glyph, text)` | a link row: its icon and words, "open in new window" after it, no chevron; a pick closes the menu and opens ⚙ › Accounts ([S-3749]); it changes and saves nothing. A setting the widget merely follows (the time format, the start of the week, the temperature unit, an update interval) gets no line and no link: the widget just follows it ([S-3590]) |
 
-Where lines go: `menu.StyleLines` (on the first level right under the Style row, in its section;
-the Style picker holds the styles only) for what only the current look draws, `menu.Lines` for the
+Where lines go: `menu.StyleLines` (on the Style tab, under the looks' pictures; a kind of one look shows
+them first on Settings) for what only the current look draws, `menu.Lines` for the
 rest, in groups the widget marks with `ItemMenuEntry.Separator` (the host parts the cards there).
 The host draws the Header section (title and positions) for every widget that can have a header and
 the card's Appearance section ([S-2342]): a widget never places them. Something the vocabulary lacks is an SDK change first, in its own commit, with tests
