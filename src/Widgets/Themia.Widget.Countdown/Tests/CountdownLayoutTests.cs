@@ -45,7 +45,7 @@ public sealed class CountdownLayoutTests
     }
 
     [Fact]
-    public void S11303_the_value_is_sized_on_the_widest_reading_of_its_format()
+    public void S18703_the_value_is_sized_on_the_widest_reading_of_its_format()
     {
         Assert.Equal("88 days ago", CountdownLayout.Widest(CountdownFormat.Days, Locale.En));
         Assert.Equal("888 days ago", CountdownLayout.Widest(CountdownFormat.Days, Locale.En, dayFigures: 3));

@@ -18,7 +18,7 @@ public sealed class FocusSessionTests
     private static FocusSnapshot Running(bool quiet) => new(new FocusSessionState(Now.AddMinutes(-12), Now.AddMinutes(18)), quiet ? ToggleReading.Of(true) : ToggleReading.Pending, quiet, false);
 
     [Fact]
-    public void S11305_a_session_of_an_hour_or_more_is_sized_for_its_hours()
+    public void S18706_a_session_of_an_hour_or_more_is_sized_for_its_hours()
     {
         Assert.Equal("88:88", FocusSessionLayout.Worst(new FocusSessionConfig { Minutes = 30 }).Value);
         Assert.Equal("8:88:88", FocusSessionLayout.Worst(new FocusSessionConfig { Minutes = 90 }).Value);

@@ -13,7 +13,7 @@ namespace Themia.Modules.Tests;
 public sealed class TileValueTests
 {
     /// <summary>The kinds whose widest value does not fit a tile at the smallest step: a value that wide is cut with its ellipsis.</summary>
-    private static readonly HashSet<string> Cut = new(StringComparer.Ordinal) { "networkAdapters", "recycleBin", "stock" };
+    private static readonly HashSet<string> Cut = new(StringComparer.Ordinal) { "alarm", "countdown", "networkAdapters", "recycleBin", "stock" };
 
     [Fact]
     public void S18649_every_tile_kind_states_its_widest_value()

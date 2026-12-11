@@ -23,6 +23,9 @@ public sealed partial class ItemControlsPanel : StackPanel
     private string _shape = string.Empty;
     private readonly HashSet<ToggleSwitch> _setting = [];
 
+    /// <summary>[S-17150] The room WinUI's ToggleSwitch template keeps over and under its 20 track (as the tile block's).</summary>
+    private const double SwitchTemplateAbove = 10, SwitchTemplateBelow = 8;
+
     public ItemControlsPanel()
     {
         Orientation = Orientation.Horizontal;
@@ -77,7 +80,7 @@ public sealed partial class ItemControlsPanel : StackPanel
 
                 // [S-18690] Laid out as its 20 track alone, as the tile block's ([S-17150]): the template stands 10 over and 8
                 // under it, which a thin row or the tile's band would otherwise clip.
-                Margin = new Thickness(0, -10, 0, -8),
+                Margin = new Thickness(0, -SwitchTemplateAbove, 0, -SwitchTemplateBelow),
                 VerticalAlignment = VerticalAlignment.Center,
                 AllowFocusOnInteraction = false,
                 IsTabStop = false,

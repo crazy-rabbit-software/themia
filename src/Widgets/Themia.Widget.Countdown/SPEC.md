@@ -52,7 +52,7 @@ words), `CountdownLayout.cs` (its value width, item, gauge, sizing and progress)
   wherever the span is known.)* The value is sized on the widest reading its format writes in the language for
   its own target's day count ([S-11803]), every figure an 8, ahead or gone by (`CountdownLayout.Widest`: Auto's
   widest of its wordings, "88 days ago" in English for a target under 100 days away), so nothing moves as it
-  counts. Tests `CountdownLayoutTests.S11303_`.
+  counts. Tests `CountdownLayoutTests.S18703_`.
 - **[S-18703]** **One item on the bases** (WR-59, WR-63; [S-18700]). Its Style picks the base: Row (the default),
   Thin row, Tile, Gauge; no migration (an unknown stored style is repaired at load), no alignment (the base
   places its parts). The item: the countdown glyph, the event's name ("Untitled" without one), the target's date

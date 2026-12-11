@@ -23,7 +23,7 @@ gauge, control, status and sizing), `FocusSessionMenu.cs` (its properties-menu l
   ring from Expanded both ways; [S-11305].)*
 - **[S-11305]** *(Retired: the timers' sized face and its Ring setting; [S-18706].)* The value is sized for the widest
   reading of its length ("88:88", "8:88:88" from an hour: a session started elsewhere longer than that is drawn as
-  it comes). Tests `FocusSessionTests.S11305_`.
+  it comes). Tests `FocusSessionTests.S18706_`.
 - **[S-18706]** **One item on the bases** (WR-59, WR-63; [S-18700]). Its Style picks the base: Row (the default),
   Thin row, Tile, Gauge; no migration (an unknown stored style is repaired at load). The item: its glyph (the accent
   while it runs), "Focus session", the status line (do not disturb, Windows' focus, or what Start will do;

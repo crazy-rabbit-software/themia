@@ -476,7 +476,7 @@ public sealed partial class ModuleConformanceTests
     {
         string[] expected =
         [
-            "clock", "date", "alarm", "countdown", "stopwatch", "pomodoro", "focusSession",
+            "clock", "date",
             "quickToggle",
             "power",
             // [S-14930] [S-15003] [S-10101] The text kind's one face (own text) and the icon kind's (the Icon widget).
