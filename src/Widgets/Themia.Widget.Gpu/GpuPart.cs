@@ -52,12 +52,18 @@ internal abstract partial class GpuPart : MeterSource
         _snapshots = null;
     }
 
-    /// <summary>[S-17190] The chosen adapter's name as the newest snapshot has it; null before the first or without it.</summary>
-    protected string? AdapterName { get; private set; }
+    /// <summary>[S-18903] The chosen adapter in the item's title where the PC has more than one, by its short name (WR-77).</summary>
+    public override string? Thing { get => _thing; }
+
+    private string? _thing;
+
+    /// <summary>[S-18903] The chosen adapter's memory and sensors as the newest snapshot has them; null before the first or without them.</summary>
+    protected GpuDetail? AdapterDetail
+        => _snapshots is { HasValue: true } watch && _index < watch.Value.Details.Count ? watch.Value.Details[_index] : null;
 
     private void Name(GpuSnapshot snapshot, IMeterFeed host)
     {
-        AdapterName = _index < snapshot.Adapters.Count ? snapshot.Adapters[_index].Name : null;
+        _thing = GpuTexts.Thing(snapshot.Adapters, _index);
 
         // [S-433] [S-1940] No adapter at all, or not the chosen one (an eGPU unplugged): the same tile
         // in the disabled look, the reason on hover — never an empty state in its place.

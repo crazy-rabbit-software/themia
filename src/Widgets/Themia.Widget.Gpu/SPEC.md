@@ -31,9 +31,15 @@ there, the absent stand-in), `GpuView.cs` (its own view on the item and gauge ba
 - **[S-436]** Read on the hub's one cadence, every second ([S-2503]). Choosing another adapter
   watches that adapter's own series, so its history is its own.
 - **[S-6320]** GPU styles, `GpuConfig.Style` (`GpuStyle`): **Number** (the device item, [S-17190]: the card glyph, "GPU"
-  over the adapter's name as the GPU feed lists it, the load, its number over its unit ([S-17600]), and its bar at the item's side ([S-17180]); one item tall, 60, 237 wide
+  (with the adapter's short name in brackets where the PC has more than one, [S-18903]) over its memory and temperature, the load, its number over its unit ([S-17600]), and its bar at the item's side ([S-17180]); one item tall, 60, 237 wide
   at least) and **Gauge** ([S-6321], [S-11003]). The old Graph and Engines styles
   are the GPU history and GPU engines atoms.
+- **[S-18903]** **Its item's texts** (WR-77, owner 2026-12-11: "for the gpu widget it should not show the static gpu name as
+  description. it should show values there."; root [S-18900], [S-18901]): the title "GPU", with the chosen adapter's short name
+  in brackets only where the PC has more than one adapter ("GPU (RTX 4070)", `GpuRules.ShortName`); the subtitle its video
+  memory in use of what it has (an integrated adapter's shared memory) and its temperature where the driver reports one,
+  "2.4 GB of 8.0 GB · 54 °C" (`GpuTexts`, from the GPU feed's snapshot the reading comes with), never its name. Tests
+  `GpuTextsTests.S18903_`.
 - **[S-6321]** The GPU is a meter as the CPU and memory are (`GpuView` with `GpuMeter`, user decision
   of the family's G1, 2026-10-29): its styles are the meters' looks ([S-6300]): the number and the
   Gauge (the load in the ring, [S-6302]).
