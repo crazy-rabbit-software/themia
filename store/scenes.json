@@ -231,7 +231,7 @@
         },
         {
           "id": "gpuHistory",
-          "kind": "gpuLoad",
+          "kind": "gpu",
           "at": [
             936,
             108,
@@ -239,7 +239,7 @@
             64
           ],
           "config": {
-            "trend": "Line"
+            "style": "graphBelow"
           }
         },
         {
@@ -367,7 +367,7 @@
         },
         {
           "id": "cpuHistory",
-          "kind": "cpuLoad",
+          "kind": "cpu",
           "at": [
             1250,
             108,
@@ -375,7 +375,7 @@
             64
           ],
           "config": {
-            "trend": "Line"
+            "style": "graphBelow"
           }
         },
         {
@@ -430,7 +430,7 @@
         },
         {
           "id": "memoryHistory",
-          "kind": "memoryInUse",
+          "kind": "memory",
           "at": [
             1250,
             408,
@@ -438,12 +438,12 @@
             64
           ],
           "config": {
-            "trend": "Line"
+            "style": "graphBelow"
           }
         },
         {
-          "id": "memoryInUse",
-          "kind": "memoryInUse",
+          "id": "memoryNow",
+          "kind": "memory",
           "at": [
             1250,
             472,
@@ -493,16 +493,13 @@
         },
         {
           "id": "batteryHistory",
-          "kind": "batteryCharge",
+          "kind": "battery",
           "at": [
             1250,
             684,
             262,
             64
-          ],
-          "config": {
-            "trend": "Line"
-          }
+          ]
         }
       ]
     },

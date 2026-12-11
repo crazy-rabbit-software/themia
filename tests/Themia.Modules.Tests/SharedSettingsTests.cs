@@ -28,11 +28,11 @@ public sealed class SharedSettingsTests
         ["mailAccounts"] = ["email"],
         ["contactAccounts"] = ["contact", "contacts"],
         ["diskScope"] = ["disk", "diskRead", "diskWrite"],
-        ["drive"] = ["drive", "driveActivity", "driveCapacity", "driveFileSystem", "driveFree", "driveType", "driveUsed"],
+        ["drive"] = ["drive", "driveCapacity", "driveFileSystem", "driveFree", "driveType", "driveUsed"],
         ["day"] = ["weatherHighLow", "weatherPrecipitation", "weatherSunrise", "weatherSunset", "weatherUv", "weatherWind"],
         ["networkAdapter"] = ["network", "networkDownload", "networkLinkSpeed", "networkLocalAddress", "networkReceived", "networkSent", "networkUpload"],
         ["pingHost"] = ["ping", "pingAnswered", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum"],
-        ["gpuAdapter"] = ["gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"],
+        ["gpuAdapter"] = ["gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"],
         ["audioOutput"] = ["mixer", "volume"],
         ["exchangePair"] = ["stock"],
         ["stockSymbol"] = ["stock"],
@@ -43,13 +43,13 @@ public sealed class SharedSettingsTests
         // [S-18645] The single items on the item bases.
         ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "stock", "weatherNow"],
         ["hideWhenIdle"] = ["music"],
-        ["metricTrend"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airRagweed", "airUv", "batteryCharge", "batteryRate", "batteryTemperature", "batteryTime", "batteryVoltage", "cpuHandles", "cpuLoad", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "driveActivity", "driveFree", "driveUsed", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature", "memoryAvailable", "memoryCached", "memoryCommitted", "memoryInUse", "memoryNonPagedPool", "memoryPageFile", "memoryPagedPool", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherCloudCover", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
+        ["metricTrend"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airRagweed", "airUv", "batteryRate", "batteryTemperature", "batteryTime", "batteryVoltage", "cpuHandles", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "driveFree", "driveUsed", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature", "memoryAvailable", "memoryCached", "memoryCommitted", "memoryNonPagedPool", "memoryPageFile", "memoryPagedPool", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherCloudCover", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14711] Every single metric whose graph offers a choice of span.
-        ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "batteryCharge", "cpuLoad", "driveActivity", "gpuLoad", "memoryInUse", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
+        ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14703] And every single metric with a series: its trend graph's look.
-        ["chartType"] = ["airIndex", "airOzone", "airPm10", "airPm25", "batteryCharge", "cpuLoad", "driveActivity", "gpuLoad", "memoryInUse", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
+        ["chartType"] = ["airIndex", "airOzone", "airPm10", "airPm25", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14703] And every single metric with a series: its trend graph's look.
-        ["chartDetail"] = ["airIndex", "airOzone", "airPm10", "airPm25", "batteryCharge", "cpuLoad", "driveActivity", "gpuLoad", "memoryInUse", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
+        ["chartDetail"] = ["airIndex", "airOzone", "airPm10", "airPm25", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
     };
 
     /// <summary>A value of each setting no kind starts with: written on one config, it differs from every default.</summary>
@@ -194,7 +194,7 @@ public sealed class SharedSettingsTests
     public void S11753_every_kind_that_holds_a_shared_setting_marks_the_line_that_sets_it()
     {
         // The kinds whose lines read a list only the running host installs: their helpers are checked below.
-        string[] hosted = ["brightness", "desktopItem", "disk", "diskRead", "diskWrite", "drive", "driveActivity", "driveCapacity", "driveFileSystem", "driveFree", "driveType", "driveUsed", "drives", "gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuLoad", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"];
+        string[] hosted = ["brightness", "desktopItem", "disk", "diskRead", "diskWrite", "drive", "driveCapacity", "driveFileSystem", "driveFree", "driveType", "driveUsed", "drives", "gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"];
 
         // A line offered only when it changes something (one output device), or only in a look (the calendar's
         // rows in its agenda, the cores' span in their graphs): the default look of these offers none.

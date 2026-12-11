@@ -34,18 +34,8 @@ public abstract class MemoryMetricConfig(string key) : MetricConfig, IReadsSyste
     /// <inheritdoc />
     protected override MetricKind Metric => MemoryKinds.Of(Key);
 
-    /// <summary>[S-2513] The memory figures and the page files; [S-14603] the memory's share series while its line is drawn.</summary>
-    public SystemInterests SystemWants(string systemRoot)
-    {
-        var read = SystemInterests.Read(SystemSource.Performance);
-        if (MetricRules.Effective(this) != MetricTrend.Line)
-        {
-            return read;
-        }
-
-        var chart = SystemInterests.Chart(SystemSource.Memory);
-        return new SystemInterests([.. read.Feeds, .. chart.Feeds], chart.Series);
-    }
+    /// <summary>[S-2513] The memory figures and the page files.</summary>
+    public SystemInterests SystemWants(string systemRoot) => SystemInterests.Read(SystemSource.Performance);
 
     public override WidgetConfig Clone()
     {
@@ -56,38 +46,22 @@ public abstract class MemoryMetricConfig(string key) : MetricConfig, IReadsSyste
 }
 
 /// <summary>
-/// [S-2408] [S-14630] Memory in use, available, committed, cached, the pools and the page file, one fact a card, from the
-/// hub's performance feed; the line of memory in use is the memory reading's own share series ([S-14603]).
+/// [S-2408] [S-14630] Memory available, committed, cached, the pools and the page file, one fact a card, from the hub's
+/// performance feed.
 /// </summary>
 internal sealed class MemoryMetricPart(string key) : SystemMetricPart
 {
     private readonly WatchSlot<PerformanceSnapshot> _figures = new();
-    private ISeriesWatch? _series;
-    private WidgetConfig? _config;
     private ISystemMetricHost? _host;
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {
         _host = host;
-        _config = config;
         _figures.Hold(hub, Sources.Performance, _ =>
         {
             NextReading();
             Show();
         });
-
-        var series = config is MemoryMetricConfig own ? SystemInterests.For(own, SystemDrive.Root).Series.FirstOrDefault() : default;
-        if (series == default)
-        {
-            _series?.Dispose();
-            _series = null;
-        }
-        else if (_series is null || _series.Interest != series)
-        {
-            _series?.Dispose();
-            _series = hub.WatchSeries(series, _ => Show());
-        }
-
         Show();
     }
 
@@ -98,15 +72,11 @@ internal sealed class MemoryMetricPart(string key) : SystemMetricPart
             return;
         }
 
-        var shown = MetricRules.Pick(MemoryDetailRules.Sheet(Strings.Current, _figures.Value.Figures, _figures.Value.Pagefile), key) with { Reading = LastReading };
-        // [S-14703] The history is the share in use (the memory meter's), written as one.
-        host.Present(_series is { } series && _config is { } config ? Graphed(shown, series, config, p => p.First, Formatting.Percent) : shown);
+        host.Present(MetricRules.Pick(MemoryDetailRules.Sheet(Strings.Current, _figures.Value.Figures, _figures.Value.Pagefile), key) with { Reading = LastReading });
     }
 
     public override void Detach()
     {
-        _series?.Dispose();
-        _series = null;
         _figures.Release();
         _host = null;
     }
@@ -117,7 +87,6 @@ internal sealed class MemoryMetricPart(string key) : SystemMetricPart
     WriteIndented = true,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(MemoryInUseConfig))]
 [JsonSerializable(typeof(MemoryAvailableConfig))]
 [JsonSerializable(typeof(MemoryCommittedConfig))]
 [JsonSerializable(typeof(MemoryCachedConfig))]

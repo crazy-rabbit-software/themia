@@ -244,7 +244,7 @@
           }
         },
         {
-          "id": "w08-memoryInUse",
+          "id": "w08-memoryAvailable",
           "x": 0.15,
           "y": 0.44375,
           "w": 0.12,
@@ -262,7 +262,7 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "memoryInUse"
+            "kind": "memoryAvailable"
           }
         },
         {

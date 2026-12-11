@@ -108,7 +108,7 @@ public sealed class FixedItemKindsTests
 
     [Theory]
     [InlineData("cpuSpeed")]
-    [InlineData("memoryInUse")]
+    [InlineData("memoryCached")]
     [InlineData("driveUsed")]
     [InlineData("sunrise")]
     [InlineData("airUv")]

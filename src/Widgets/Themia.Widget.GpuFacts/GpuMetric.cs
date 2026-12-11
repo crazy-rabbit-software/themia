@@ -53,9 +53,8 @@ public abstract class GpuMetricConfig(string key) : MetricConfig, IReadsSystem, 
     /// <inheritdoc />
     protected override MetricKind Metric => GpuKinds.Of(Key);
 
-    /// <summary>[S-2513] Every adapter's sample; [S-14603] the adapter's load series while its line is drawn.</summary>
-    public SystemInterests SystemWants(string systemRoot)
-        => MetricRules.Effective(this) == MetricTrend.Line ? GpuInterests.Of(Adapter) : SystemInterests.Read(SystemSource.Gpu);
+    /// <summary>[S-2513] Every adapter's sample.</summary>
+    public SystemInterests SystemWants(string systemRoot) => SystemInterests.Read(SystemSource.Gpu);
 
     public override WidgetConfig Clone()
     {
@@ -71,12 +70,11 @@ public abstract class GpuMetricConfig(string key) : MetricConfig, IReadsSystem, 
 
 /// <summary>
 /// [S-2430]..[S-2432] [S-14620] One adapter's figures for one fact, from the GPU meter's own hub feed (one query a due
-/// tick for every GPU widget); the load's line is the adapter's series ([S-14603]). An adapter that is gone shows the first.
+/// tick for every GPU widget). An adapter that is gone shows the first.
 /// </summary>
 internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
 {
     private readonly WatchSlot<GpuSnapshot> _gpu = new();
-    private ISeriesWatch? _series;
     private GpuMetricConfig? _config;
     private ISystemMetricHost? _host;
 
@@ -91,19 +89,6 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
             NextReading();
             Show();
         });
-
-        var series = _config is { } own && MetricRules.Effective(own) == MetricTrend.Line ? SystemInterests.For(own, SystemDrive.Root).Series.FirstOrDefault() : (SeriesInterest?)null;
-        if (series is not { } wanted)
-        {
-            _series?.Dispose();
-            _series = null;
-        }
-        else if (_series is null || _series.Interest != wanted)
-        {
-            _series?.Dispose();
-            _series = hub.WatchSeries(wanted, _ => Show());
-        }
-
         Show();
     }
 
@@ -124,15 +109,11 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
         // [S-2431] An adapter that is gone (a removed eGPU) shows the first one rather than nothing.
         var adapter = _config?.Adapter ?? 0;
         var detail = snapshot.Details[adapter < snapshot.Details.Count ? adapter : 0];
-        var shown = MetricRules.Pick(GpuDetailRules.Sheet(Strings.Current, detail), key) with { Reading = LastReading };
-        // [S-14703] The load's history is a share, written as one.
-        host.Present(_series is { } series && _config is { } config ? Graphed(shown, series, config, p => p.First, Formatting.Percent) : shown);
+        host.Present(MetricRules.Pick(GpuDetailRules.Sheet(Strings.Current, detail), key) with { Reading = LastReading });
     }
 
     public override void Detach()
     {
-        _series?.Dispose();
-        _series = null;
         _gpu.Release();
         _host = null;
     }
@@ -149,5 +130,4 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
 [JsonSerializable(typeof(GpuFanConfig))]
 [JsonSerializable(typeof(GpuClockConfig))]
 [JsonSerializable(typeof(GpuMemoryClockConfig))]
-[JsonSerializable(typeof(GpuLoadConfig))]
 internal sealed partial class GpuFactsJsonContext : JsonSerializerContext;

@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Themia.Widget.GpuFacts.Tests;
 
-/// <summary>[S-2431] [S-14620] An adapter's facts, a single metric each: the adapter, the feed, the load's line.</summary>
+/// <summary>[S-2431] [S-14620] An adapter's facts, a single metric each: the adapter, the feed.</summary>
 public sealed class GpuMetricTests
 {
     [Fact]
@@ -28,12 +28,10 @@ public sealed class GpuMetricTests
     }
 
     [Fact]
-    public void S14620_it_reads_the_gpu_feed_and_the_load_s_line_its_adapter_s_series()
+    public void S14620_it_reads_the_gpu_feed_and_charts_nothing()
     {
-        Assert.Equal(SystemInterests.Read(SystemSource.Gpu).Feeds, SystemInterests.For(new GpuLoadConfig { Adapter = 1 }, @"C:\").Feeds);
-        Assert.Empty(SystemInterests.For(new GpuLoadConfig { Adapter = 1, Trend = MetricTrend.Arrow }, @"C:\").Series);
-        Assert.Equal(GpuInterests.Of(1).Series, SystemInterests.For(new GpuLoadConfig { Adapter = 1, Trend = MetricTrend.Line }, @"C:\").Series);
-        Assert.Equal(MetricHistory.Series, new GpuLoadConfig().History);
+        Assert.Equal(SystemInterests.Read(SystemSource.Gpu).Feeds, SystemInterests.For(new GpuClockConfig { Adapter = 1 }, @"C:\").Feeds);
+        Assert.Empty(SystemInterests.For(new GpuClockConfig { Adapter = 1, Trend = MetricTrend.Arrow }, @"C:\").Series);
         Assert.Equal(MetricHistory.Readings, new GpuClockConfig().History);
     }
 
@@ -42,10 +40,10 @@ public sealed class GpuMetricTests
     {
         GpuAdapter[] two = [new(0, "Radeon RX 7800", "a", 0, 0), new(1, "Intel Arc", "b", 0, 0)];
         var one = new WidgetMenuLines(() => { });
-        GpuMetricModule.Lines(one, new GpuLoadConfig(), [two[0]]);
+        GpuMetricModule.Lines(one, new GpuClockConfig(), [two[0]]);
         Assert.Empty(one.Lines);
 
-        var config = new GpuLoadConfig();
+        var config = new GpuClockConfig();
         var menu = new WidgetMenuLines(() => { });
         GpuMetricModule.Lines(menu, config, two);
         Assert.Single(menu.Lines);

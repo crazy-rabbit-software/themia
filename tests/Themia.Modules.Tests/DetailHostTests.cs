@@ -46,7 +46,7 @@ public sealed class DetailHostTests
         var network = (Themia.Widget.NetworkFacts.NetworkMetricConfig)ConfigJson.Read("NetworkFacts", """{ "kind": "networkPublicAddress" }""");
         Assert.True(network.ShowsPublicAddress);
 
-        var gpu = (Themia.Widget.GpuFacts.GpuMetricConfig)ConfigJson.Read("GpuFacts", """{ "kind": "gpuLoad", "adapter": 1, "trend": "Line" }""");
-        Assert.Equal((1, MetricTrend.Line), (gpu.Adapter, gpu.Trend));
+        var gpu = (Themia.Widget.GpuFacts.GpuMetricConfig)ConfigJson.Read("GpuFacts", """{ "kind": "gpuClock", "adapter": 1, "trend": "Arrow" }""");
+        Assert.Equal((1, MetricTrend.Arrow), (gpu.Adapter, gpu.Trend));
     }
 }

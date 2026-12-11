@@ -1,7 +1,5 @@
 {
   "$englishOnly": [
-    "memoryFacts.memoryInUse.label",
-    "memoryFacts.memoryInUse.desc",
     "memoryFacts.memoryAvailable.label",
     "memoryFacts.memoryAvailable.desc",
     "memoryFacts.memoryCommitted.label",
@@ -15,8 +13,6 @@
     "memoryFacts.memoryPageFile.label",
     "memoryFacts.memoryPageFile.desc"
   ],
-  "memoryFacts.memoryInUse.label": "Memory in use",
-  "memoryFacts.memoryInUse.desc": "How much memory is in use, of all there is",
   "memoryFacts.memoryAvailable.label": "Available memory",
   "memoryFacts.memoryAvailable.desc": "How much memory is free to use",
   "memoryFacts.memoryCommitted.label": "Committed memory",

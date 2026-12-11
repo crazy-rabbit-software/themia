@@ -8043,7 +8043,7 @@ The file under the pointer (`HoveredFile`, `FileLink`, a hover; keyed by `LinkKe
 The drive under the pointer (`HoveredDrive`, `DriveLink`, a hover; keyed by `LinkKeys.Drive`, [S-11951]):
 
 - **[S-11950]** A drive is one thing across the view: the `drive` card, a drive fact's card (`driveUsed`, ...,
-  `driveActivity`, [S-11953]), a `disk` reading and a `folder` at its root ([S-11954]) are that drive as a whole card, a
+  [S-11953]), a `disk` reading and a `folder` at its root ([S-11954]) are that drive as a whole card, a
   `drive` showing a USB stick or a network drive too; an item of a drive list (`drives`, whatever it lists) is its drive. The pointer on the card (or the row, or the list's keyboard cursor, [S-3307])
   publishes the drive, and while a drive is pointed at anywhere on the view every card that is it takes the item
   layer's hover fill over its whole box (`LinkCard`, [S-11903], [S-11963]) and every row that is it the row's hover
@@ -8055,8 +8055,7 @@ The drive under the pointer (`HoveredDrive`, `DriveLink`, a hover; keyed by `Lin
 - **[S-11952]** A disk atom's drive is its scope's (`DiskScopes.DriveLink`): its drive, the system drive when none is
   chosen; every drive together is no one drive and takes no part.
 - **[S-11953]** `disk` is the shared meter (`MeterView`): the kind's part names the topic (`MeterPart.Drive`) and says its
-  config's drive (`DriveOf`). The drive's activity (`driveActivity`, the disk history's metric, [S-14713]) is its drive as
-  every drive fact's card is, its drive the config's (the system drive while none is chosen).
+  config's drive (`DriveOf`). (The drive activity metric, `driveActivity`, retired 2026-12-11, WR-58.)
 - **[S-11954]** `folder`: a folder at a drive's root (`C:\`) is that drive (`LinkKeys.DriveRootLink`): pointing at its
   header (the card's row its own buttons stand in) or its path crumb publishes it, and the whole card lights while
   it is pointed at elsewhere. A folder under the root is on the drive, not the drive, and takes no part (until
@@ -8092,7 +8091,7 @@ Topics:
 | `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `screenTime`, `weatherForecast` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
-| `HoveredDrive` | Hover | `disk`, `diskRead`, `diskWrite`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `diskRead`, `diskWrite`, `drive`, `driveActivity`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
+| `HoveredDrive` | Hover | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
 | `HoveredDevice` | Hover | `bluetooth`, `bluetoothDevice`, `deviceBatteries` | `bluetooth`, `bluetoothDevice`, `deviceBatteries` |
 | `HoveredMessage` | Hover | `email` | `email` |
 <!-- /view-links:table -->
@@ -8372,8 +8371,9 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 (Core), each atom's module tests.
 
 - **[S-11000]** **A subject's atoms.** Each of CPU, memory, GPU, disk, network, ping and battery is
-  its **reading** (the kind id stays: `cpu`, `memory`, ...), its **history** (its metric's graph, [S-14713]: `cpuLoad`,
-  `memoryInUse`, ... drawing Line), and where it had details its **facts**, a single metric each (`cpuSpeed`, ..., [S-14604]); extra atom: network
+  its **reading** (the kind id stays: `cpu`, `memory`, ...), its **history** (the reading's own Graph below and Graph
+  behind styles, [S-17603]; the ping's its metric's graph, [S-14713]; the old single metrics `cpuLoad`, `memoryInUse`,
+  `gpuLoad`, `driveActivity` and `batteryCharge` retired 2026-12-11, WR-58), and where it had details its **facts**, a single metric each (`cpuSpeed`, ..., [S-14604]); extra atom: network
   adapters (the CPU cores and GPU engines atoms are gone, [S-17479], [S-17471]). Every atom of a subject reads the subject's one series or feed from the hub ([S-2504]).
   Inside its range an atom shows the same parts, nothing appearing with size ([S-11800]).
 - **[S-11001]** **A reading** in its default (Number) style is the item base's item ([S-17190]): one item tall (60),
@@ -8525,21 +8525,23 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   floors that shed it (96 high, 160 wide, `HeaderStrip.Sheds`) went with the legacy kinds ([S-11800]).
 - **[S-11090]** **The groups of the old cards** (`ReadyMadeGroups`, home: the subject's family): each
   old card is a group of its atoms, touching, the first with the header, the others headerless, about
-  as wide as the old card and tighter, each history its metric drawing Line ([S-14713], 64 tall, 200 wide at least: a
-  metric's least width; a reading the item's 60, [S-17190]): **CPU** (`cpu` over `cpuLoad`, 240
+  as wide as the old card and tighter, each history the reading again in Graph below (120 tall, [S-17603]; owner,
+  2026-12-11, WR-58: the old single metrics that drew it are gone, "only remove the ones that have a replacement
+  implemented already") or the ping's metric drawing Line ([S-14713], 64 tall, 200 wide at least: a metric's least width;
+  a reading the item's 60, [S-17190]): **CPU** (`cpu` over `cpu` in Graph below, 240
   wide), **CPU details** (`cpu` 240 × 60 over its four metrics, [S-14607]),
-  **Memory** (`memory` over `memoryInUse`, 240 wide), **Memory details** (`memory` over its four metrics, 260 wide),
-  **GPU** (`gpu` over `gpuLoad`, 240 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
-  **Disk** (`disk` over `driveActivity`, 300 wide), **Network** (`network` over the Download widget in Graph below, `networkDownload`, [S-1194], 344 wide),
+  **Memory** (`memory` over `memory` in Graph below, 240 wide), **Memory details** (`memory` over `memory` and three
+  metrics, 260 wide), **GPU** (`gpu` over `gpu` in Graph below, 240 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
+  **Disk** (`disk` over `disk` in Graph below, 300 wide), **Network** (`network` over the Download widget in Graph below, `networkDownload`, [S-1194], 344 wide),
   **Network details** (`network` over its four metrics over `networkAdapters` of two device items, 344 wide),
   **Ping** (`ping` over `pingAverage`, 260 wide), **Ping details** (`ping` over its four metrics), **Battery**
-  (`battery` over `batteryCharge`, 200 wide), **Battery details** (`battery` over its four metrics), **Drive**
+  (`battery` over `battery`, the battery widget having no graph, 280 wide), **Battery details** (`battery` over its four metrics), **Drive**
   (`drive` over its four metrics, 260 wide).
 
 ## System details (SYS-DETAILS)
 
 *Split into atoms (2026-11-12, [S-11007], [S-11008]), and the facts into single metrics (2026-11-20, [S-14604]):
-each detail fact is a widget of its own (`cpuSpeed`, `memoryInUse`, ...), Top processes and Network adapters lists on the item
+each detail fact is a widget of its own (`cpuSpeed`, `memoryAvailable`, ...), Top processes and Network adapters lists on the item
 base ([S-9701], [S-17472]; the shared `DetailView` went 2026-12-11 with the last list on it, WR-57). The ladder lines below ([S-2400]'s "shows more as it grows", [S-2402]) hold for no kind of
 this section any more; `DetailFace.Plan` is gone ([S-11800]).*
 
@@ -11072,7 +11074,8 @@ placement they will just be a collection of regular widgets like any others").
   how many widgets it places ("4 widgets"); picked as a widget's tile is. The search finds recipes with
   the widgets, by name, description and the names of the widgets they hold, under their own heading
   ([S-13615]).
-- **[S-2474]** **The seeds**: **This PC** (one column of one width, network's 344: CPU, memory, disk and network, each reading over its history, [S-11090]; owner, 2026-11-15: "the this pc group should be one column not multiple"), **My day**
+- **[S-2474]** **The seeds**: **This PC** (one column of one width, network's 344: CPU, memory, disk and network, each reading over its history, the
+  histories at their least height, 90, so the column fits a 1280 × 720 work area, [S-11090]; owner, 2026-11-15: "the this pc group should be one column not multiple"), **My day**
   (the clock on top, the next meeting, After this and the tasks under it as one panel, [S-11409]) and **Weather station** ([S-11172]: the
   reading, its facts, the forecast and the rain in the next hour, stacked), each with its kinds'
   default configs. The weather, sky and money family adds its own ([S-11172]).
@@ -11345,10 +11348,11 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   (`weatherTemperature`), `humidityGraph` the humidity, `windGraph` the wind, `pressureGraph` the pressure, `uvGraph` the
   UV index, `rainGraph` the precipitation (its Next 2 hours style too: those are the rain widget's, `rainNextHour`), `airQualityGraph` the
   pollutant it drew (PM2.5, PM10, ozone) or the air quality index (`airIndex`, also for NO₂, which has no metric);
-  `cpuHistory` the CPU load (`cpuLoad`), `memoryHistory` memory in use, `gpuHistory` the GPU load, `diskHistory` the
-  drive's activity (`driveActivity`, its drive; every drive together is the system drive's), `networkHistory` the
-  download (removed 2026-12-08 with the download's metric: `networkDownload` is the Download widget now, [S-1194], and takes
-  no history's place), `batteryHistory` the battery's charge (`batteryCharge`), `pingHistory` the ping's average. A placed one is
+  `pingHistory` the ping's average. `cpuHistory`, `memoryHistory`, `gpuHistory`, `diskHistory` and `batteryHistory` stood
+  in for the CPU load, memory in use, GPU load, drive activity and battery charge metrics until those retired (2026-12-11,
+  WR-58: owner, "Drop them"): a placed one now drops loudly as an unknown kind, as `networkHistory` does (removed
+  2026-12-08 with the download's metric: `networkDownload` is the Download widget now, [S-1194], and takes no history's
+  place). A placed one is
   replaced in place on load (owner, 2026-11-20, of the facts cards: "Replace in place"; `KindMerges`, the load's one kind-replacement pass, before the typed
   read): the metric its config names (`MergeFrom.When`: the air graph's measure) or the one that takes the rest, the same
   id, spot, look and settings (the place, the drive, the adapter, the host, its chart look), its trend Line, its window or
@@ -11388,11 +11392,11 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   kind says one without it showed; each part its own. A lone part becomes the kind showing just its own; a card of the
   kind no part touches keeps its config as it is. Nothing is written where no member says what it showed; the load's
   repair puts the set in its kind's order. Tests `KindMergesTests.S16511_` (Core).
-- **[S-14714]** **The metrics the graphs brought**: `weatherTemperature` (the temperature now, its hours), `airIndex` (the
-  index and its band, "25 · Fair", on the place's scale, European in Europe, else the US index, [S-5103]; its hours),
-  `cpuLoad` (the processor's load), `batteryCharge` (the battery's charge) and `driveActivity` (a drive's reads and writes,
-  a rate; the drive's card on the links as every drive fact, [S-11950]): the last three one charted series of the hub each,
-  the reading its newest and the graph its history, through one part (`SeriesMetricPart`), never a part of their own.
+- **[S-14714]** **The metrics the graphs brought**: `weatherTemperature` (the temperature now, its hours) and `airIndex` (the
+  index and its band, "25 · Fair", on the place's scale, European in Europe, else the US index, [S-5103]; its hours).
+  `cpuLoad`, `batteryCharge` and `driveActivity` (one charted series of the hub each, through `SeriesMetricPart`) retired
+  2026-12-11 with that part (owner, WR-58: "cpu load, memory in use, these "old" widgets are not needed anymore as they
+  dont match the design properly anymore"); their readings are `cpu`, `battery` and `disk`.
 
 ## Text widgets (TEXTS)
 
