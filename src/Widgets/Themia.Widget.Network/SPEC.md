@@ -32,6 +32,11 @@ for upload, download, read and write, and the combined ones that are read/write 
   graph's type ([S-17720]) and the Adapter ([S-14960]); one config base (`NetworkReadingConfig`), Memory's card in every style.
   They took the ids of the single metrics Download speed and Upload speed, removed from Network facts the same day (no
   migration: their trend and span are not theirs). Tests `NetworkTests.S1194_`.
+- **[S-18905]** **Their items' texts** (WR-77, root [S-18900], [S-18901]): the title the kind's name with the chosen adapter's
+  name in brackets, "Network (Wi-Fi)", "Download (Ethernet)" (its name as last seen; Automatic: no brackets); the subtitle its
+  values: Network download and upload apart ([S-1193]), Download what it received since Themia started and the upload's rate
+  now, "6.9 GB received · ↑ 310 KB/s", Upload what it sent and the download's rate, "638 MB sent · ↓ 4.2 MB/s"
+  (`NetworkDirectionMeter.Values`). Tests `NetworkTextsTests.S18905_`.
 - **[S-1195]** **Each graph draws its reading** ([S-17721], `MeterSource.GraphValue` over the throughput's series, download its
   first value, upload its second): Network the two together (an upload not read is the download alone), Download the first,
   Upload the second (not read: a gap); a moment pointed at reads the same (`ValueAt`, [S-11912]). One scale for the three, the
