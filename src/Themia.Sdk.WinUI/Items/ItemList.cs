@@ -126,6 +126,31 @@ public sealed partial class ItemList : Panel, IStatusRoom
         }
     }
 
+    /// <summary>
+    /// [S-18685] Whether its items are a single item's face drawn alone (<see cref="ItemFace.InBase"/>): in the tile they stand
+    /// side by side across the whole card and scale as one (WR-60, <see cref="Themia.Sdk.Bases.TileLayout.Alone"/>); a list's
+    /// tiles keep their fixed cells (false, the default).
+    /// </summary>
+    public bool Alone
+    {
+        get => _alone;
+        set
+        {
+            if (value != _alone)
+            {
+                _alone = value;
+                foreach (var view in _views)
+                {
+                    view.ScalesTile = value;
+                }
+
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private bool _alone;
+
     /// <summary>Take every item view down: they are made again in the list's arrangement and bar place.</summary>
     private void Unmake()
     {
@@ -274,7 +299,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         while (_views.Count < items.Count)
         {
-            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell);
+            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell) { ScalesTile = _alone };
             view.Lead.Own = Lead;
             Hook(view);
             _views.Add(view);
@@ -449,7 +474,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     // ---- laying -------------------------------------------------------------------------------
 
     private ItemLay LayIn(double width, double height)
-        => ItemLayout.Lay(_style, _items.Count, width, height, _gap, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null);
+        => _alone && _style == ItemStyle.Grid && !OwnCell
+            ? new ItemLay(_style, true, Math.Max(1, _items.Count), width / Math.Max(1, _items.Count), 0, 1, 0, 0, Themia.Sdk.Bases.TileLayout.Alone(_items.Count, width, height)) { Viewport = width }
+            : ItemLayout.Lay(_style, _items.Count, width, height, _gap, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null);
 
     protected override Size MeasureOverride(Size availableSize)
     {

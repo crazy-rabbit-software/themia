@@ -34,13 +34,16 @@ public sealed partial class ItemFace : Grid
 
     /// <summary>
     /// [S-18645] Lay <paramref name="list"/>'s items in <paramref name="config"/>'s base: its arrangement; [S-18649] a tile's value
-    /// at the one size its kind's widest value fits (WR-51).
+    /// at the one size its kind's widest value fits (WR-51); [S-18685] its tiles scaled as one to the card (WR-60).
     /// </summary>
     public static void InBase(ItemList list, IItemBase config)
     {
         ArgumentNullException.ThrowIfNull(list);
         ArgumentNullException.ThrowIfNull(config);
         list.Arrangement = ItemBases.Style(config.Base);
+
+        // [S-18685] WR-60: the item alone, so a tile scales as one to its card.
+        list.Alone = true;
         list.TileWidest = config.TileWidest(Themia.Core.Localization.Strings.Current);
     }
 
