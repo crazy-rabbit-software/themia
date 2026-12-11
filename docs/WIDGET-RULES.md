@@ -245,6 +245,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   like the stopwatch one is not implemented in the same style as the other widgets. it just does not fit into it. you
   should improve its design and keep our base philosophy in mind. also the other widgets in the same category, like
   the timer one should get the same rework. decide yourself which ones need the rework as well."
+- **WR-60 A tile can change its size; its setting is named as everywhere else.** 2026-12-11: "additionally the base
+  tile should be able to change its size. for example the weather summary is now not able to change its size, this
+  should not be. you can choose yourself, either you implement that the tile can have different sizes or you implement
+  a new style for the weather summary. also right now it is called "Item" in the settings. it should be called the
+  same way it is called everywhere else."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
