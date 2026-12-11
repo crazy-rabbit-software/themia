@@ -289,6 +289,14 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   should be cleaned up with the rules i already gave you for earlier widgets as well." "remove app limit functionality"
   "hidden apps should just be a searchable list with a tick mark when the app is shown." "share of total does not do
   anything."
+- **WR-76 The gauge may have its graph behind.** 2026-12-11: "gauge base style should also have the option to have the
+  graph behind"
+- **WR-77 A reading's item: its name with the thing in brackets, its values under it.** 2026-12-11: "for the gpu widget it
+  should not show the static gpu name as description. it should show values there." "the disk widget should show the disk
+  name (C:) after the Disk title in brackets" "generally speaking apply the pattern: Disk (C:/) / Metric1 12B/s - Metric2
+  15B/s - etc..." (two lines: the first the title, the second the metrics)
+- **WR-78 The contacts' search bar has no thick border.** 2026-12-11: "the contacts search bar should not have the thick
+  white border in between itself and the widget."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
