@@ -42,7 +42,7 @@ public sealed class PomodoroModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => PomodoroMenu.Lines(menu, (PomodoroConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new PomodoroView();
+    public FrameworkElement CreateView(IWidgetHost host) => new PomodoroView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

@@ -7,16 +7,21 @@ using Themia.Widget.Pomodoro;
 
 namespace Themia.Core.Model;
 
-/// <summary>
-/// [S-6035] How the Pomodoro draws the cycle's progress: the phases as a sectioned ring round the time,
-/// as one sectioned bar, or the digits alone.
-/// </summary>
+/// <summary>[S-18704] The Pomodoro's look: its one item on a base (WR-59, WR-63).</summary>
 [JsonConverter(typeof(StyleJsonConverter<PomodoroStyle>))]
 public enum PomodoroStyle
 {
-    Ring = 0,
-    Bar = 1,
-    Digits = 2,
+    /// <summary>The row item, its controls on a line under it.</summary>
+    Row = 0,
+
+    /// <summary>The thin row item, three controls inline.</summary>
+    Thin = 1,
+
+    /// <summary>The tile, three controls in its band.</summary>
+    Tile = 2,
+
+    /// <summary>The gauge: the whole cycle, a segment a phase.</summary>
+    Gauge = 3,
 }
 
 /// <summary>
@@ -68,7 +73,7 @@ public sealed class PomodoroPhaseSpec
 /// A focus/break timer that runs through its phases in order. [S-150] Run state is deliberately not
 /// persisted; the phases are the config ([S-8112]).
 /// </summary>
-public sealed class PomodoroConfig : WidgetConfig, IStyled, IShownSettings<SoundSetting>
+public sealed class PomodoroConfig : WidgetConfig, IStyled, IShownSettings<SoundSetting>, Themia.Sdk.Bases.IItemBase
 {
     /// <summary>[S-1460] The original's default level.</summary>
     public const int DefaultVolume = 70;
@@ -84,13 +89,14 @@ public sealed class PomodoroConfig : WidgetConfig, IStyled, IShownSettings<Sound
 
     private static readonly StyleOption[] PomodoroStyles =
     [
-        StyleOption.Of(PomodoroStyle.Ring, PomodoroStr.Styles_Pomodoro_Ring.Local(), 0xEA3A),
-        StyleOption.Of(PomodoroStyle.Bar, PomodoroStr.Styles_Pomodoro_Bar.Local(), 0xE7A5),
-        StyleOption.Of(PomodoroStyle.Digits, PomodoroStr.Styles_Pomodoro_Digits.Local(), 0xEC92),
+        Themia.Sdk.Bases.BaseStyles.Row(PomodoroStyle.Row),
+        Themia.Sdk.Bases.BaseStyles.Thin(PomodoroStyle.Thin),
+        Themia.Sdk.Bases.BaseStyles.Tile(PomodoroStyle.Tile),
+        Themia.Sdk.Bases.BaseStyles.Gauge(PomodoroStyle.Gauge),
     ];
 
-    /// <summary>[S-6035] How the cycle's progress is drawn.</summary>
-    public PomodoroStyle Style { get; set; } = PomodoroStyle.Ring;
+    /// <summary>[S-18704] Its look: Row (the default), Thin row, Tile, Gauge.</summary>
+    public PomodoroStyle Style { get; set; } = PomodoroStyle.Row;
 
     IReadOnlyList<StyleOption> IStyled.Styles => PomodoroStyles;
 
@@ -100,13 +106,31 @@ public sealed class PomodoroConfig : WidgetConfig, IStyled, IShownSettings<Sound
         set => Style = (PomodoroStyle)value;
     }
 
-    /// <summary>[S-6035] Whether the phases are drawn as a sectioned ring round the time: the Ring style only.</summary>
+    /// <summary>[S-18700] The base its item stands on; null on the gauge.</summary>
     [JsonIgnore]
-    public bool DrawsRing => Style == PomodoroStyle.Ring;
+    public Themia.Sdk.Bases.ItemBase? OnBase => Style switch
+    {
+        PomodoroStyle.Thin => Themia.Sdk.Bases.ItemBase.Thin,
+        PomodoroStyle.Tile => Themia.Sdk.Bases.ItemBase.Tile,
+        PomodoroStyle.Gauge => null,
+        _ => Themia.Sdk.Bases.ItemBase.Row,
+    };
 
-    /// <summary>[S-6035] Whether the phases are drawn as one sectioned bar: the Bar style only.</summary>
-    [JsonIgnore]
-    public bool DrawsBar => Style == PomodoroStyle.Bar;
+    Themia.Sdk.Bases.ItemBase Themia.Sdk.Bases.IItemBase.Base
+    {
+        get => OnBase ?? Themia.Sdk.Bases.ItemBase.Row;
+        set => Style = value switch
+        {
+            Themia.Sdk.Bases.ItemBase.Thin => PomodoroStyle.Thin,
+            Themia.Sdk.Bases.ItemBase.Tile => PomodoroStyle.Tile,
+            _ => PomodoroStyle.Row,
+        };
+    }
+
+    // [S-18686] Its base is its Style picker: no base line beside it.
+    bool Themia.Sdk.Bases.IItemBase.OffersBase => false;
+
+    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Locale locale) => PomodoroFace.Worst(this);
 
     /// <summary>[S-8101] The shortest phase, in minutes: the menu's least length and the least a nudge leaves ([S-8111]).</summary>
     public const int MinMinutes = 1;
