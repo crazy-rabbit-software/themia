@@ -53,6 +53,7 @@ internal static partial class RenderCommands
         FamilyCheckRender.Command,
         InlineCheckRender.Command,
         ClockStyleRender.Command,
+        SmoothGraphRender.Command,
     ];
 }
 #endif

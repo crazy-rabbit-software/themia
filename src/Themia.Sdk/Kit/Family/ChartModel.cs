@@ -98,6 +98,9 @@ public sealed record ChartModel
 
     public IReadOnlyList<ChartMark> Marks { get; init; } = [];
 
+    /// <summary>[S-6334] A live history's place in its window (null: not one): what lets the chart glide where Smooth graphs is on.</summary>
+    public ChartLive? Live { get; init; }
+
     /// <summary>[S-6751] A value as the widget writes it ("32%", "1.2 MB/s", "18°"); null writes no values on the grid.</summary>
     public Func<double, string>? Format { get; init; }
 

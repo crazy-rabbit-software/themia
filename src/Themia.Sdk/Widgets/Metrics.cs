@@ -495,6 +495,7 @@ public static class MetricRules
         var high = values.Max();
         var span = high - low;
         double[] xs;
+        ChartLive? live = null;
         if (type == ChartType.Bars)
         {
             var cell = width / count;
@@ -504,6 +505,9 @@ public static class MetricRules
         {
             var all = SparkSlots.Layout(folded.Length, folded.Length, 1, count, width, FamilyShape.Stroke).X;
             xs = [.. points.Select(p => all[p.Slot])];
+
+            // [S-6334] A line whose series says how many points it ever had is a live history: its newest slot and the slots' spacing.
+            live = added > 0 && all.Length > 1 ? new ChartLive((added - 1) / Math.Max(1, size), all[1] - all[0]) : null;
         }
 
         var foot = type == ChartType.Bars && span > 1e-9 ? low - (span / 3) : low;
@@ -512,6 +516,7 @@ public static class MetricRules
             Low = foot,
             High = span > 1e-9 ? high : low,
             Series = [.. values.Select((v, i) => new ChartSample(xs[i], v))],
+            Live = live,
         };
     }
 
