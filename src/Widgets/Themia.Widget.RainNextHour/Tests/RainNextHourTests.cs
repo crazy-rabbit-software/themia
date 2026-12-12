@@ -50,20 +50,21 @@ public sealed class RainNextHourTests
     }
 
     [Fact]
-    public void S16436_every_quarter_stands_in_its_track_a_dry_hour_too()
+    public void S16436_every_quarter_shows_a_dry_one_at_its_rest()
     {
         var ends = new ChartEnds("Now", "12:30");
         var dry = RainLayout.Chart([.. Enumerable.Repeat(0.0, RainRules.WindowSteps)], ends, 300);
         var wet = RainLayout.Chart([0, 0, 0.2, 0.5, 0.8, 0.5, 0.2, 0.1], ends, 300);
 
-        // The default values in the graph (WR-10): a column a quarter at nothing, in its track, never a bare hairline.
-        Assert.True(dry.Tracks && wet.Tracks);
+        // The default values in the graph (WR-10): a quarter at nothing is its rest, never a gap or a bare hairline.
+        Assert.True(dry.Rests && wet.Rests);
         Assert.Equal(RainRules.WindowSteps, dry.Series.Count);
         Assert.All(dry.Series, sample => Assert.Equal(0, sample.Value));
 
-        // The cells run across the plot edge to edge, a column on each one's middle.
-        Assert.Equal(300.0 / RainRules.WindowSteps / 2, dry.Series[0].X, 6);
-        Assert.Equal(300 - (300.0 / RainRules.WindowSteps / 2), dry.Series[^1].X, 6);
+        // The columns run across the plot edge to edge ([S-16450]).
+        var bar = ChartPlot.BarWidth(300.0 / RainRules.WindowSteps);
+        Assert.Equal(bar / 2, dry.Series[0].X, 6);
+        Assert.Equal(300 - (bar / 2), dry.Series[^1].X, 6);
         Assert.Equal(ends, wet.Ends);
     }
 

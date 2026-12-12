@@ -48,9 +48,9 @@ public static class ScreenTimeBars
             Low = 0,
             High = Math.Max(1, busiest),
             Ends = ends,
-            Tracks = true,
+            Rests = true,
             Caption = caption,
-            Series = [.. values.Select((seconds, i) => new ChartSample(HourGraphRules.X(i, values.Count, width), seconds))],
+            Series = [.. values.Select((seconds, i) => new ChartSample(ChartPlot.BarX(i, values.Count, width), seconds))],
         };
     }
 

@@ -30,19 +30,19 @@ public sealed class ScreenTimeBarsTests
     {
         var model = ScreenTimeBars.Chart([900, 0, 120], new ChartEnds("Wed", "Fri"), string.Empty, 300);
         Assert.Equal(ChartType.Bars, model.Type);
-        Assert.True(model.Tracks);
+        Assert.True(model.Rests);
         Assert.Equal(900, model.High);
-        Assert.Equal([50d, 150d, 250d], model.Series.Select(s => s.X));
+        Assert.Equal([.. Enumerable.Range(0, 3).Select(i => ChartPlot.BarX(i, 3, 300))], model.Series.Select(s => s.X));
         Assert.Equal(new ChartEnds("Wed", "Fri"), model.Ends);
     }
 
     [Fact]
-    public void S15774_an_empty_window_keeps_its_tracks_the_item_says_why()
+    public void S15774_an_empty_window_keeps_its_days_at_rest_the_item_says_why()
     {
         // WR-10: the days never go; with nothing recorded the total's item says why, nothing over the plot.
         var model = ScreenTimeBars.Chart([0, 0, 0], new ChartEnds("Wed", "Fri"), string.Empty, 300);
         Assert.Equal(3, model.Series.Count);
-        Assert.True(model.Tracks);
+        Assert.True(model.Rests);
         Assert.Equal(1, model.High);
     }
 

@@ -1397,6 +1397,15 @@ module author's guide is docs/WIDGET-KIT.md 16.
   retry. The same for the rain atom's chart (its foot's hairline under its sentence, [S-5126]) and the screen-time
   chart's empty window (its days on a foot hairline). The empty chart's frame is the one with data: the plot edge to
   edge, the baseline across it ([S-6754]).
+- **[S-19110]** **Every bar chart has one look** (WR-86, owner, 2026-12-12: "the screentime graph or rain graph should have
+  the same look as the other bar charts"): a bar chart is the one chart's round columns ([S-6750]: `ChartPlot.BarWidth` of
+  the cell, risen from the columns' foot in the sample's role), with no track behind them and the ends written under them;
+  the columns in tracks with the ends on a scrim over their feet (`ChartModel.Tracks`, the rain's and the screen time's
+  until now) are gone. A chart whose samples are slots of their own (a day, a quarter hour) states `ChartModel.Rests`: a
+  slot at nothing draws its rest, the least column in the Track role, so every slot still shows ([S-6753]); its columns
+  stand edge to edge (`ChartPlot.BarX`, [S-16450]). The rest for a slot at nothing is the builder's reading of the owner's
+  "default values in the graph" in this look, not his sentence. Tests `ChartPlotTests.S16450_`, `S19110_`,
+  `RainNextHourTests.S16436_`, `ScreenTimeBarsTests.S11505_`, `S15774_`.
 - **[S-6754]** **Plot edge to edge** (owner, 2026-11-19, asked whether a graph's plot should reach the card's edges:
   "Plot edge to edge": the plot and its fill reach the card's edges, the labels stand inside it, over the plot;
   docs/WIDGET-RULES.md). Every graph kind on the one `Chart`, in every type, both details and with no data, draws its

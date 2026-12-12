@@ -62,12 +62,12 @@ The app list is a widget of its own since 2026-12-12 (WR-85): `screenTimeApps`, 
 - **[S-3333]** Linked focus ([S-3310]): while an app is focused on the view (hovered or picked in Screen time apps), the item
   is the app's ([S-11503]) and each column that app's seconds that day in place of the day's total. Tests
   `ScreenTimeBarsTests.S3333_`.
-- **[S-11505]** **On the one chart under the item** (WR-25: the chart; `ScreenTimeBars.Chart`, `Chart`): the columns in
-  equal cells with their tracks, in the card's rows under the total's row item (`ScreenTimeView`), the item's widths, the
+- **[S-11505]** **On the one chart under the item** (WR-25: the chart; `ScreenTimeBars.Chart`, `Chart`): the columns
+  spread edge to edge in the one bar look ([S-19110], `ChartPlot.BarX`), in the card's rows under the total's row item (`ScreenTimeView`), the item's widths, the
   chart 60 tall at a new card and to the card's foot as it grows (`ScreenTimeBars.Sizing`, a picture's room). Tests
   `ScreenTimeBarsTests.S11505_`.
-- **[S-15774]** Nothing recorded, or a window with nothing, keeps the window's days as empty columns, their tracks shown
-  (WR-10: the face stays), while the item says why ([S-11501]); nothing is written over the plot. Tests
+- **[S-15774]** Nothing recorded, or a window with nothing, keeps the window's days, each at its rest (the least column, muted;
+  WR-10: the face stays), while the item says why ([S-11501]); nothing is written over the plot. Tests
   `ScreenTimeBarsTests.S15774_`.
 - **[S-3332]**, **[S-3334]**, **[S-3335]**, **[S-3336]**, **[S-15772]**, **[S-15773]**, **[S-15788]**, **[S-15799]**
   *(Retired 2026-12-11 with the chart's own drawing and the Calendar.)*

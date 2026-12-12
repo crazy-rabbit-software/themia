@@ -83,8 +83,8 @@ public static class RainLayout
             High = 1,
             Over = double.IsFinite(over) ? over : Over,
             Ends = ends,
-            Tracks = true,
-            Series = [.. shares.Select((share, i) => new ChartSample(HourGraphRules.X(i, shares.Count, width), share))],
+            Rests = true,
+            Series = [.. shares.Select((share, i) => new ChartSample(ChartPlot.BarX(i, shares.Count, width), share))],
         };
     }
 

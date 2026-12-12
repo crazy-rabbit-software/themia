@@ -80,13 +80,13 @@ public sealed record ChartModel
     public bool LoneDots { get; init; }
 
     /// <summary>
-    /// [S-16436] Columns that stand in their tracks (owner, 2026-11-19: "Plot edge to edge", the plot and its fill reach the
-    /// card's edges, the labels stand inside it, over the plot; "even if there is no rain in the next two hours ... it should
-    /// show the default values in the graph"): every slot's column has its track, the series' band from its top to the plot's
-    /// foot in the Track role, and its fill rises from the plot's foot; a slot at nothing is its track alone, never a bare
-    /// hairline. The ends at the foot are written over them on their scrim. Bars only; off, columns stand on the band's foot.
+    /// [S-19110] Every sample is a slot of its own that always shows (a day, a quarter hour; owner, 2026-11-19: "even if
+    /// there is no rain in the next two hours ... it should show the default values in the graph"): a slot at nothing draws
+    /// its rest, the least column in the Track role, never a gap or a bare hairline. The columns are the one bar look's
+    /// (owner, 2026-12-12: "the screentime graph or rain graph should have the same look as the other bar charts"): no track
+    /// behind them, the ends written under them. Bars only.
     /// </summary>
-    public bool Tracks { get; init; }
+    public bool Rests { get; init; }
 
     public IReadOnlyList<ChartShade> Shades { get; init; } = [];
 
