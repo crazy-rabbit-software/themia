@@ -659,7 +659,7 @@ internal sealed partial class FolderView
             return;
         }
 
-        if (_config.SearchBox)
+        if (_config.StandsSearch)
         {
             _searchBox.FocusEnd();
             return;

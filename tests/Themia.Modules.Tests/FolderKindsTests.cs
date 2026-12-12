@@ -60,7 +60,7 @@ public sealed class FolderKindsTests
     [Fact]
     public void S4121_the_folder_stores_the_shared_settings_and_the_union_of_its_styles()
     {
-        string[] expected = ["kind", "style", "path", "navigation", "clickMode", "sort", "descending", "showHidden", "showExtensions", "columns", "searchBox", "showPath", "columnTitles", "showDate", "density"];
+        string[] expected = ["kind", "style", "path", "navigation", "clickMode", "sort", "descending", "showHidden", "showExtensions", "columns", "hiddenParts", "showPath", "columnTitles", "showDate", "density"];
         Assert.Equal(expected.Order(StringComparer.Ordinal), Properties(new FolderConfig()).Order(StringComparer.Ordinal));
     }
 
