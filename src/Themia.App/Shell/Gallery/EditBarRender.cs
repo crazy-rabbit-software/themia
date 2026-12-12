@@ -14,6 +14,7 @@ using Themia.Core.Settings;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
 
@@ -348,6 +349,9 @@ internal static partial class EditBarRender
     /// <summary>[S-16720] What a case's typed words end with to have the first result picked after the search answers.</summary>
     private const string PickFirst = ">pick";
 
+    /// <summary>Between a tab chosen and a row clicked on it.</summary>
+    private const char TabThen = '|';
+
     private static async Task SelectionShots(Grid screen, Ticker ticker, string outDir, string theme)
     {
         PropsCard[] clock = [new(new WidgetId("clock"), 140, 160, 300, 200, true, "flip", "#2A3248", 1.25, "#FFFFFF")];
@@ -413,6 +417,11 @@ internal static partial class EditBarRender
         PropsCard[] stopwatch = [new(new WidgetId("stopwatch"), 140, 160, 300, 60, true)];
         PropsCard[] battery = [new(new WidgetId("battery"), 140, 160, 300, 60, true)];
 
+        // [S-19003] The parts' cards open: Now playing's controls and content on its Style tab, the clock's details, a video
+        // stream's controls (a kind of one look: at the top of its Settings).
+        PropsCard[] music = [new(new WidgetId("music"), 140, 160, 360, 120, true)];
+        PropsCard[] stream = [new(new WidgetId("videoStream"), 140, 160, 320, 200, true)];
+
 
         // [S-2847] The location searches answer from fixture places, [S-1307] the symbol searches from fixture
         // hits; [S-3323] the screen-time lines read the sample history.
@@ -467,6 +476,12 @@ internal static partial class EditBarRender
             (stock, "stock-symbol-none", "w/" + Str.Stocks_Tab_Symbols.Text(), "qqqq", null),
             (drives, "drives-shown", "w/" + Str.Items_Shown.Text(), null, null),
             (bluetoothDevice, "bluetooth-device", "w/Device", null, null),
+            (music, "parts-music", "tab:style", null, null),
+            (music, "parts-music-controls-end", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
+            (music, "parts-music-content-end", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Content), null, null),
+            (clock, "parts-clock-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (stream, "parts-videostream-controls", "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
+            (stream, "parts-videostream-details", "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (rate, "rate-currency", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "e", null),
             (clock, "clock-zone", "w/Timezone", "york", null),
             (weather, "setup-weather", SetupOpen, null, null),
@@ -733,14 +748,17 @@ internal static partial class EditBarRender
         page.Show();
         if (click is not null)
         {
-            // [S-2345] "tab:<key>" chooses a tab of the page.
-            if (click.StartsWith("tab:", StringComparison.Ordinal))
+            // [S-2345] "tab:<key>" chooses a tab of the page; "tab:<key>|w/<row>" a row on that tab ([S-19003]: a parts card).
+            foreach (var step in click.Split(TabThen))
             {
-                page.DebugTab(click["tab:".Length..]);
-            }
-            else if (click == SetupOpen ? !page.OpenSetup() : !page.DebugClick(click))
-            {
-                Console.WriteLine($"editbar: no row {click} for {path}");
+                if (step.StartsWith("tab:", StringComparison.Ordinal))
+                {
+                    page.DebugTab(step["tab:".Length..]);
+                }
+                else if (step == SetupOpen ? !page.OpenSetup() : !page.DebugClick(step))
+                {
+                    Console.WriteLine($"editbar: no row {step} for {path}");
+                }
             }
 
             if (type is not null)
