@@ -16,6 +16,7 @@ public sealed class CalendarSizingTests
         CalendarYearConfig => new CalendarYearModule().Descriptor,
         CalendarDayConfig => new CalendarDayModule().Descriptor,
         CalendarWeekConfig => new CalendarWeekModule().Descriptor,
+        CalendarStripConfig => new CalendarStripModule().Descriptor,
         _ => new CalendarModule().Descriptor,
     };
 
@@ -186,9 +187,9 @@ public sealed class CalendarSizingTests
     }
 
     [Fact]
-    public void S11545_S17685_the_day_strip_is_the_weeks_seven_days_over_the_chosen_days_rows()
+    public void S11545_S19200_the_week_strip_is_the_weeks_seven_days_over_the_chosen_days_rows()
     {
-        var config = new CalendarWeekConfig { Style = WeekStyle.Strip };
+        var config = new CalendarStripConfig();
         // [S-12815] The strip's day items stand on the card's top edge, their heads at the inset, the band whole cells (100),
         // the rows right under it and cut by the foot: no gap and no inset under them.
         Assert.Equal(100, CalendarSizing.WeekRowsOver);
@@ -199,7 +200,7 @@ public sealed class CalendarSizingTests
         Assert.Equal(7 * CalendarSizing.StripColumn, Of(config).Min.Width);
         Assert.True(Of(config).Min.Width >= CalendarSizing.AgendaWidths.Min); // [S-16459] its rows read at its least
         Assert.Equal(7, config.Period.WeekDays);
-        Assert.Equal(7, new CalendarWeekConfig { WeekFrom = WeekFirstDay.Today }.Period.Days);
+        Assert.Equal(7, new CalendarStripConfig { WeekFrom = WeekFirstDay.Today }.Period.Days);
     }
 
     [Fact]
@@ -258,7 +259,7 @@ public sealed class CalendarSizingTests
         // The period's line with the card's inset and its gap: whole cells from the card's top edge (40 on the default grid).
         Assert.Equal(40, CalendarSizing.LineBand);
         Assert.Equal(CalendarSizing.MonthOver + (6 * 30), Of(new CalendarWidgetConfig()).Natural.Height);
-        Assert.Equal(40 + CalendarSizing.StripBand(ItemGrid.Default()) + (3 * 30), Of(new CalendarWeekConfig { Style = WeekStyle.Strip }).Natural.Height);
+        Assert.Equal(40 + CalendarSizing.StripBand(ItemGrid.Default()) + (3 * 30), Of(new CalendarStripConfig()).Natural.Height);
         Assert.Equal(40 + 30 + (8 * 30), Of(new CalendarDayConfig { Style = DayStyle.Timeline }).Natural.Height); // [S-15789]
         Assert.Equal(40 + (3 * CalendarSizing.YearCell(CalendarSizing.Year(false)).Height), Of(new CalendarYearConfig()).Natural.Height);
         Assert.Equal(6 * 30d, Of(new CalendarAgendaConfig()).Natural.Height);
@@ -270,12 +271,13 @@ public sealed class CalendarSizingTests
         var agenda = new CalendarAgendaConfig { Rows = 40, Lines = 3 };
         Assert.NotEmpty(agenda.Repair());
         Assert.Equal((20, 2), (agenda.Rows, agenda.Lines));
-        var week = new CalendarWeekConfig { WeekRows = 99 };
-        Assert.NotEmpty(week.Repair());
-        Assert.Equal(12, week.WeekRows);
+        var strip = new CalendarStripConfig { WeekRows = 99 };
+        Assert.NotEmpty(strip.Repair());
+        Assert.Equal(12, strip.WeekRows);
 
-        var copy = (CalendarWeekConfig)new CalendarWeekConfig { Style = WeekStyle.Strip, WeekFrom = WeekFirstDay.Today, WeekRows = 5 }.Clone();
-        Assert.Equal((WeekStyle.Strip, WeekFirstDay.Today, 5), (copy.Style, copy.WeekFrom, copy.WeekRows));
+        var copy = (CalendarStripConfig)new CalendarStripConfig { WeekFrom = WeekFirstDay.Today, WeekRows = 5 }.Clone();
+        Assert.Equal((WeekFirstDay.Today, 5), (copy.WeekFrom, copy.WeekRows));
+        Assert.Equal(WeekFirstDay.Today, ((CalendarWeekConfig)new CalendarWeekConfig { WeekFrom = WeekFirstDay.Today }.Clone()).WeekFrom);
         Assert.Equal(MonthStyle.Events, ((CalendarWidgetConfig)new CalendarWidgetConfig { Style = MonthStyle.Events }.Clone()).Style);
         Assert.Equal((DayStyle.Timeline, 7), ((CalendarDayConfig)new CalendarDayConfig { Style = DayStyle.Timeline, Rows = 7 }.Clone()) is var d ? (d.Style, d.Rows) : default);
         Assert.True(((CalendarYearConfig)new CalendarYearConfig { HiddenParts = [] }.Clone()).DrawsNumbers);

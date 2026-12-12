@@ -1,7 +1,7 @@
 # Calendar
 
-The module `calendar` ([S-6911]), a family of five kinds over the synced calendars ([S-17683]): the Month
-(`calendar`), the Week (`calendarWeek`), the Day (`calendarDay`), the Year (`calendarYear`) and the Agenda
+The module `calendar` ([S-6911]), a family of six kinds over the synced calendars ([S-17683]): the Month
+(`calendar`), the Week (`calendarWeek`), the Week strip (`calendarStrip`, [S-19200]), the Day (`calendarDay`), the Year (`calendarYear`) and the Agenda
 (`calendarAgenda`); where this file says a style of the calendar, read the kind that draws that span. Its tags are this file's alone; the root `SPEC.md` holds what it shares with the host
 and the other calendar widgets, with their root tags: where events come from ([S-560]), the shared
 source and seam ([S-588], [S-2701], [S-3602]), the shared menu lines ([S-3601], the SDK's
@@ -9,7 +9,7 @@ source and seam ([S-588], [S-2701], [S-3602]), the shared menu lines ([S-3601], 
 `CalendarText`, `CalendarLinks`, `CalendarShare`, in the SDK, with their tests in Core).
 
 Owning files: everything in this folder: `CalendarModule.cs` (descriptor, view factory, JSON
-context, the five modules), `CalendarWidgetConfig.cs` (the five kinds' configs, their styles and own settings),
+context, the six modules), `CalendarWidgetConfig.cs` (the six kinds' configs, their styles and own settings),
 `CalendarView*.cs` (one partial per style, the links, over `IWidgetHost.Office`), `AgendaSpec.cs`
 (the agenda on the kit's list), `CalendarSizing.cs` (each style's sizes and what it draws, from the
 config), `MonthLayout.cs` (the month's cells, numbers and dots), `MonthPlan.cs` (the month with titles' weeks, lines and "+k more", pure),
@@ -170,7 +170,7 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
   by its right edge, up to `CalendarPeriod.StripMostDays` (128, more than any screen holds); the days loaded are the days
   shown (the range the strip draws). The week with titles keeps its 1..14. Tests `CalendarSizingTests.S11545_S14410_`,
   `CalendarDaysTests`.
-- **[S-11545]** **Week, the day strip** (a new one's): a row of day items on the card's top edge (WR-1..WR-3,
+- **[S-11545]** **The week strip** (`calendarStrip`, [S-19200]; the week's day strip it was): a row of day items on the card's top edge (WR-1..WR-3,
   [S-12815]): the days stand from its left edge at their one column ([S-15780]), touching, each its
   head (its weekday, its number) at the card's inset over the room its marks take at most ([S-2282]: three, then "+n");
   the strip's band ends on a grid line (`CalendarSizing.StripBand`, 100 on the default grid) and the chosen day's
@@ -224,8 +224,8 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
   **Date range** (Today, Today and tomorrow, 3, 7 or 30 days, and Custom…, which asks for 1 to 365
   days and holds the dot while the range is none of the others; the line shows the range) and
   **Agenda events** (1 to 100, asked for as text, [S-3726]), Rows and Lines ([S-11540]); the month's Events as
-  ([S-11544]); the year's Day numbers ([S-11542]); the week's Titles in the week, then (without them) its Rows
-  ([S-11545], [S-11546]). A day's and a week's hours, a week's days and a month day's events are the card's
+  ([S-11544]); the year's Day numbers ([S-11542]); the week strip's Rows ([S-11545], [S-19200]); the week and the week strip
+  their **Starts on**. A day's and a week's hours, a week's days and a month day's events are the card's
   ([S-14410]): no line. Then Appearance, the calendar widgets'
   **Accounts** and **Calendars** (`OfficeMenuLines.CalendarAccounts`, [S-561]) and, after a divider,
   **Show contact birthdays**, offered only while a chosen account has contacts to read them from
@@ -234,7 +234,7 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
   ⚙ › Language & region's **Start of week**, no link row ([S-3590], [S-3749]).
 
 - **[S-1265]** Week columns ≥64 px spell the weekday. *(Its chips' start–end retired with the per-column lists, [S-11546].)*
-- **[S-2281]** The week has two looks, chosen by its config ([S-11545], [S-11546]; the column width
+- **[S-2281]** The week's days are drawn by two kinds ([S-19200], [S-19201]; the column width
   no longer decides): titles in the week, its columns at least 96 (`WeekTitlesFrom`), the band and the
   hour grid ([S-2704]), nothing chosen and no rows under it; or the day strip, its columns' marks
   ([S-2282]) and the chosen day's events as rows under the week ([S-2285]).
@@ -318,23 +318,38 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 - **[S-17681]** **A month keeps its face at every size** (WR-18): Dots always draws dots (the number alone on a day with
   nothing), Events always draws its lines; no size switches one for the other ([S-15792] and [S-16448]'s switch retired).
   Test `MonthLayoutTests.S17681_`.
-- **[S-17683]** **Five kinds, one family** (`[assembly: ThemiaWidgetFamily]`, `CalendarKindModule`): each kind its config
+- **[S-17683]** **Six kinds, one family** (`[assembly: ThemiaWidgetFamily]`, `CalendarKindModule`): each kind its config
   (`CalendarKindConfig`: accounts, calendars, colours, birthdays, the Set up row) with its own styles and settings, one
   view (`CalendarView`, by `Layout`), the same links, providers, opening and menu lines (`CalendarMenu`); the accounts are
-  the shared `calendarAccounts` setting of every kind ([S-11750]). Add places Calendar & mail, row one: Month, Week, Day,
-  Year, Agenda. Stored shapes changed in place (no conversion: owner, 2026-12-08, "you dont have to keep backwards
+  the shared `calendarAccounts` setting of every kind ([S-11750]). Add places Calendar & mail, row one: Month, Week, Week strip,
+  Day, Year, Agenda. Stored shapes changed in place (no conversion: owner, 2026-12-08, "you dont have to keep backwards
   compatibility"); a `calendar` stored with another span's style loads as a month, its unknown keys dropped loudly.
   Test `OfficeConfigTests.S17683_`.
 - **[S-17684]** **Month** (`calendar`, 300 × 240 new): styles **Dots** (stored `month`, a new one's) and **Events** (each
   day's events as lines: a span a bar, a meeting its colour mark, start and title cut with an ellipsis, "+k more" when
   more than its lines, [S-11547]; 910 × 540 new). No line of its own. Tests `CalendarMenuTests.S17684_`,
   `OfficeConfigTests.S17684_`, `CalendarKindsTests.S17684_`, `MonthPlanTests`.
-- **[S-17685]** **Week** (`calendarWeek`): always its seven days from the week start or today (**Starts on**), today marked.
-  Styles **Columns** (a new one's: seven day columns sharing the width, from where a chip reads ([S-17794]) to 192 each,
-  all-day bars over the hours with the timed events, [S-11546]; the hours its rows to the card's foot, [S-17793]; six hours
-  new: 728 × 280, least 620 × 220) and **Strip** (the seven days' heads and marks sharing the width, the chosen day's
-  rows under them, [S-11545]; **Rows** 1..12; 280 × 230 new). Tests `CalendarKindsTests.S17685_`,
-  `CalendarSizingTests.S11545_S17685_`, `S11546_S17685_`, `CalendarMenuTests.S11545_S17685_`.
+- **[S-17685]** **Week** (`calendarWeek`): always its seven days from the week start or today (**Starts on**), today marked:
+  seven day columns sharing the width, from where a chip reads ([S-17794]) to 192 each, all-day bars over the hours with
+  the timed events ([S-11546]); the hours its rows to the card's foot ([S-17793]); six hours new: 728 × 280, least
+  620 × 220. No style ([S-19201]). Tests `CalendarKindsTests.S17685_`, `CalendarSizingTests.S11546_S17685_`.
+- **[S-19200]** **Week strip** (`calendarStrip`, "The week's days at a glance, the chosen day's events under them"; WR-85,
+  owner 2026-12-12: "the style right now gives what it shows, but it should say how it shows it", "Yes, both"): the
+  week's Strip style it was, a widget of its own because it shows other content than the columns (the chosen day's
+  events, not the week's). Its config (`CalendarStripConfig`) shares the week's days with the week
+  (`CalendarWeekDaysConfig`: `weekFrom`, **Starts on**, the week's span, paging, keys and links, the selected date
+  published and followed) and adds **Rows** (`weekRows`, 1..12, a new one 3); its face is [S-11545] unchanged (the seven
+  days' heads and marks sharing the width, the chosen day's rows under them), 280 × 230 new, 40 a column least, 120 at
+  its largest. Add places it after the Week; the gallery's Calendar & mail tab under the Month. No style. Tests
+  `CalendarKindsTests.S19200_`, `CalendarSizingTests.S11545_S19200_`, `CalendarMenuTests.S11545_S19200_`,
+  `CalendarHostTests.S19200_`.
+- **[S-19201]** **The week has no style** (WR-85): its columns are the week; `CalendarWeekConfig` is not `IStyled` and
+  stores `weekFrom` alone. No migration (unreleased, [S-1050]): a stored week's `style` and `weekRows` are unknown keys,
+  dropped loudly at load, so a week stored in the strip style loads as the columns. Tests `CalendarKindsTests.S19201_`,
+  `CalendarHostTests.S19201_`.
+- **[S-19202]** **The day's two styles stay looks** (WR-85 checked 2026-12-12): **List** and **Timeline** ([S-17686]) show
+  the same content, every event of the one day with its all-day ones, as rows in time order or on its hours; only how
+  differs, so the day keeps them as styles.
 - **[S-17686]** **Day** (`calendarDay`): one day, today until paged. Styles **List** (a new one's: the day's events as the
   agenda's one-line rows, all-day first then by start, "+n" on the last row when more, the first row on the period line's
   foot (40 under the card's top, a grid line) so a new one's last row ends on the card's foot, and a day of nothing its

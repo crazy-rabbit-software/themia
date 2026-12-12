@@ -40,7 +40,7 @@ public sealed class AccountStateFixtureTests
         var widgets = Assert.Single(StateDocument.Parse(Fixture()).State!.Views).Widgets;
         Assert.Equal(16, widgets.Count);
         Assert.Equal(
-            ["email", "email", "email", "calendarAgenda", "calendarWeek", "calendarYear", "calendar", "contacts", "contacts", "meeting", "meeting", "calendarWeek", "calendarWeek", "tasks", "tasks", "tasks"],
+            ["email", "email", "email", "calendarAgenda", "calendarStrip", "calendarYear", "calendar", "contacts", "contacts", "meeting", "meeting", "calendarWeek", "calendarWeek", "tasks", "tasks", "tasks"],
             widgets.Select(w => w.Config.Kind.Value));
     }
 }

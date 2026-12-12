@@ -13,6 +13,7 @@ public sealed class CalendarHostTests
 {
     private static readonly WidgetId Agenda = new("calendarAgenda");
     private static readonly WidgetId Week = new("calendarWeek");
+    private static readonly WidgetId Strip = new("calendarStrip");
 
     [Fact]
     public void S3636_the_agenda_config_carries_its_range_and_offers_the_named_ones()
@@ -69,6 +70,28 @@ public sealed class CalendarHostTests
     }
 
     [Fact]
+    public void S19201_a_stored_week_style_is_dropped_and_a_strip_week_becomes_the_columns()
+    {
+        // [S-19201] No migration (unreleased): the week has no style, so a stored one is an unknown key, dropped loudly.
+        var parsed = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","style":"strip","weekFrom":"today","weekRows":5}""").ToJsonString());
+
+        Assert.Equal(ParseRefusal.None, parsed.Refusal);
+        var week = ConfigOf<CalendarWeekConfig>(parsed, Week);
+        Assert.Equal(WeekFirstDay.Today, week.WeekFrom);
+        Assert.Contains(parsed.Repairs, r => r.Contains("unknown config key 'style'", StringComparison.Ordinal));
+        Assert.Contains(parsed.Repairs, r => r.Contains("unknown config key 'weekRows'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void S19200_the_week_strip_round_trips_through_json()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize<WidgetConfig>(new CalendarStripConfig { WeekFrom = WeekFirstDay.Today, WeekRows = 7 }, StateJson.WidgetConfig);
+        var back = Assert.IsType<CalendarStripConfig>(System.Text.Json.JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
+        Assert.Equal((new WidgetId("calendarStrip"), WeekFirstDay.Today, 7), (back.Kind, back.WeekFrom, back.WeekRows));
+        Assert.Empty(back.Repair());
+    }
+
+    [Fact]
     public void S14502_a_stored_count_the_card_now_holds_is_dropped_loudly()
     {
         // [S-14502] How many days, hours or lines a calendar shows is its card's: a file that still stores one loads with the
@@ -86,9 +109,9 @@ public sealed class CalendarHostTests
     public void S3637_the_week_and_agenda_settings_round_trip()
     {
         var state = AppState.CreateDefault();
-        var week = WidgetInstance.Create(Week, new FracRect(0.1, 0.1, 0.2, 0.2));
+        var week = WidgetInstance.Create(Strip, new FracRect(0.1, 0.1, 0.2, 0.2));
         week.Id = "week";
-        week.Config = new CalendarWeekConfig { Style = WeekStyle.Strip, WeekFrom = WeekFirstDay.Today };
+        week.Config = new CalendarStripConfig { WeekFrom = WeekFirstDay.Today, WeekRows = 5 };
         var agenda = WidgetInstance.Create(Agenda, new FracRect(0.4, 0.1, 0.2, 0.2));
         agenda.Id = "agenda";
         agenda.Config = new CalendarAgendaConfig { AgendaDays = 2 };
@@ -98,8 +121,8 @@ public sealed class CalendarHostTests
         var parsed = StateDocument.Parse(SettingsTransfer.Serialize(state));
         T Of<T>(string id) => Assert.IsType<T>(parsed.State!.Views[0].Widgets.First(w => w.Id == id).Config);
 
-        var w = Of<CalendarWeekConfig>("week");
-        Assert.Equal(WeekStyle.Strip, w.Style);
+        var w = Of<CalendarStripConfig>("week");
+        Assert.Equal(5, w.WeekRows);
         Assert.Equal(WeekFirstDay.Today, w.WeekFrom);
         Assert.Equal(new CalendarPeriod(w.EffectiveWeekStart, CalendarPeriod.WeekDefaultDays, WeekFirstDay.Today), w.Period);
         Assert.Equal(2, Of<CalendarAgendaConfig>("agenda").AgendaDays);

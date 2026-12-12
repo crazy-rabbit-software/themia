@@ -19,11 +19,10 @@ using Themia.Widget.Calendar;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-561] / [S-2704] [S-11545] [S-11546] The week: its day columns (seven, or the widget's own count from
-/// the week's first day or from today, [S-2719]) under their weekday and number. As the config says:
-/// the day strip, each column's marks and the chosen day's events as the agenda's rows under it; or,
-/// with titles in the week, a band of bars for all-day and multi-day events and birthdays ([S-2703])
-/// over an hour grid of the config's hours.
+/// [S-561] / [S-2704] [S-11545] [S-11546] [S-19200] The week's seven days from the week's first day or from today
+/// ([S-3637]) under their weekday and number, as its kind draws them: the week strip (<c>calendarStrip</c>), each day's
+/// marks and the chosen day's events as the agenda's rows under them; or the week (<c>calendarWeek</c>), a band of bars for
+/// all-day and multi-day events and birthdays ([S-2703]) over an hour grid.
 /// </summary>
 internal sealed partial class CalendarView
 {
@@ -43,7 +42,7 @@ internal sealed partial class CalendarView
         var zone = TimeZoneInfo.Local;
         var showColors = ShowColors;
 
-        if (_config is CalendarWeekConfig { Strip: true })
+        if (_config is CalendarStripConfig)
         {
             DrawWeekMarks(width, height, start, days);
             return;
@@ -143,7 +142,7 @@ internal sealed partial class CalendarView
     }
 
     /// <summary>
-    /// [S-2281] [S-11545] The day strip: each column's head over its marks ([S-2282]), the chosen day's
+    /// [S-2281] [S-11545] [S-19200] The week strip: each column's head over its marks ([S-2282]), the chosen day's
     /// head on the selection fill ([S-2284]), and under the strip the chosen day's events as the agenda's
     /// rows ([S-2285]), the config's rows of them.
     /// </summary>
@@ -170,7 +169,7 @@ internal sealed partial class CalendarView
         // [S-11545] [S-14502] [S-14810] The chosen day's rows under the strip at their one size, as many as the card reaches,
         // the last cut by its foot (its WeekRows a new card's).
         var under = Math.Max(0, height + lift - band);
-        var rowsWanted = CalendarSizing.ClampWeekRows((_config as CalendarWeekConfig)?.WeekRows ?? CalendarSizing.DefaultWeekRows);
+        var rowsWanted = CalendarSizing.ClampWeekRows((_config as CalendarStripConfig)?.WeekRows ?? CalendarSizing.DefaultWeekRows);
         var rowsArea = _area.IsMeasured
             ? new WidgetArea(width, Math.Max(0, under - FamilySpace.Inset), _area.Cell, XamlRoot?.RasterizationScale ?? 1)
             : new WidgetArea(width, rowsWanted * FamilyShape.Row1);

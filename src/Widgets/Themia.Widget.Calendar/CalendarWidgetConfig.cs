@@ -17,7 +17,7 @@ namespace Themia.Core.Model;
 /// different timespans, one should be for the day, week, month, and also for the year."): one view over the synced
 /// calendars (<c>CalendarView</c>), the accounts, calendars, colours and birthdays every calendar has ([S-561]), the Set up
 /// sentence and keeping the face without an account ([S-12832]). Each kind is its own config with its own styles and
-/// settings: <see cref="CalendarWidgetConfig"/> (the month, kind <c>calendar</c>), <see cref="CalendarWeekConfig"/>,
+/// settings: <see cref="CalendarWidgetConfig"/> (the month, kind <c>calendar</c>), <see cref="CalendarWeekConfig"/>, <see cref="CalendarStripConfig"/>,
 /// <see cref="CalendarDayConfig"/>, <see cref="CalendarYearConfig"/> and <see cref="CalendarAgendaConfig"/>.
 /// </summary>
 public abstract class CalendarKindConfig : CalendarConfig, IShownSettings<CalendarSetting>
@@ -44,17 +44,6 @@ public enum MonthStyle
 
     /// <summary>"Events": the day's events as lines under its number.</summary>
     Events = 1,
-}
-
-/// <summary>[S-17685] The week's two looks: seven day columns with their events at their times, or the day strip.</summary>
-[JsonConverter(typeof(StyleJsonConverter<WeekStyle>))]
-public enum WeekStyle
-{
-    /// <summary>The week's seven days as columns, a band of all-day bars over an hour grid with the timed events ([S-11546]).</summary>
-    Columns = 0,
-
-    /// <summary>The seven days' heads and marks, the chosen day's events as rows under them ([S-11545]).</summary>
-    Strip = 1,
 }
 
 /// <summary>[S-17686] The day's two looks: its events as a list in time order, or on its hours.</summary>
@@ -107,49 +96,24 @@ public sealed class CalendarWidgetConfig : CalendarKindConfig, IStyled
 }
 
 /// <summary>
-/// [S-17685] The week calendar (kind <c>calendarWeek</c>): the week's seven days from its first day or from today
-/// ([S-3637]), as columns over the hours (a new one's) or as the day strip with the chosen day's rows.
+/// [S-17685] [S-19200] What the week's two kinds share: the week's seven days from its first day or from today ([S-3637]),
+/// its range, paging and keys (<see cref="CalendarStyle.Week"/>). The columns (<see cref="CalendarWeekConfig"/>) and the strip
+/// (<see cref="CalendarStripConfig"/>) show other things of that week, so each is a widget of its own (WR-85).
 /// </summary>
-public sealed class CalendarWeekConfig : CalendarKindConfig, IStyled
+public abstract class CalendarWeekDaysConfig : CalendarKindConfig
 {
-    private static readonly StyleOption[] WeekStyles =
-    [
-        StyleOption.Of(WeekStyle.Columns, CalendarStr.Styles_Calendar_Columns.Local(), 0xE8C0),
-        StyleOption.Of(WeekStyle.Strip, CalendarStr.Styles_Calendar_Strip.Local(), 0xE8FD),
-    ];
-
-    /// <summary>[S-17685] Columns or Strip.</summary>
-    public WeekStyle Style { get; set; } = WeekStyle.Columns;
-
-    IReadOnlyList<StyleOption> IStyled.Styles => WeekStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (WeekStyle)value;
-    }
-
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Week;
 
-    /// <summary>[S-3637] Where the first column is, the week's first day or today.</summary>
+    /// <summary>[S-3637] Where the first day is, the week's first day or today.</summary>
     public WeekFirstDay WeekFrom { get; set; } = WeekFirstDay.Week;
-
-    /// <summary>[S-11545] [S-14500] The strip: the chosen day's rows a new card stands (its natural height), 1..12.</summary>
-    public int WeekRows { get; set; } = CalendarSizing.DefaultWeekRows;
-
-    /// <summary>[S-17685] Whether it draws the day strip.</summary>
-    [JsonIgnore]
-    public bool Strip => Style == WeekStyle.Strip;
 
     /// <summary>[S-17685] Always the week's seven days, from where it starts.</summary>
     [JsonIgnore]
     public override CalendarPeriod Period => new(EffectiveWeekStart, CalendarPeriod.WeekDefaultDays, WeekFrom);
 
     [JsonIgnore]
-    public override IReadOnlyList<CalendarSetting> ShownSettings => Strip
-        ? [CalendarSetting.WeekFrom, CalendarSetting.WeekRows]
-        : [CalendarSetting.WeekFrom];
+    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.WeekFrom];
 
     protected override void RepairOwn(List<string> repairs)
     {
@@ -158,19 +122,52 @@ public sealed class CalendarWeekConfig : CalendarKindConfig, IStyled
             repairs.Add("calendar week first day was not a known one");
             WeekFrom = WeekFirstDay.Week;
         }
+    }
 
+    /// <summary>The shared keys and the week's first day onto <paramref name="copy"/>.</summary>
+    protected T CopyWeekTo<T>(T copy)
+        where T : CalendarWeekDaysConfig
+    {
+        CopySharedTo(copy);
+        copy.WeekFrom = WeekFrom;
+        return copy;
+    }
+}
+
+/// <summary>
+/// [S-17685] [S-19201] The week calendar (kind <c>calendarWeek</c>): the week's seven days as columns over the hours, every
+/// event of the week ([S-11546]). No style: the strip was other content, so it is the week strip's own kind (WR-85).
+/// </summary>
+public sealed class CalendarWeekConfig : CalendarWeekDaysConfig
+{
+    public override WidgetConfig Clone() => CopyWeekTo(new CalendarWeekConfig());
+}
+
+/// <summary>
+/// [S-19200] The week strip (kind <c>calendarStrip</c>): the week's seven days' heads and marks, the chosen day's events as
+/// rows under them ([S-11545]). The week's Strip style it was (WR-85: a style says how, never what).
+/// </summary>
+public sealed class CalendarStripConfig : CalendarWeekDaysConfig
+{
+    /// <summary>[S-11545] [S-14500] The chosen day's rows a new card stands (its natural height), 1..12.</summary>
+    public int WeekRows { get; set; } = CalendarSizing.DefaultWeekRows;
+
+    [JsonIgnore]
+    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.WeekFrom, CalendarSetting.WeekRows];
+
+    protected override void RepairOwn(List<string> repairs)
+    {
+        base.RepairOwn(repairs);
         if (WeekRows != CalendarSizing.ClampWeekRows(WeekRows))
         {
-            repairs.Add($"calendar week rows {WeekRows} were out of range");
+            repairs.Add($"calendar week strip rows {WeekRows} were out of range");
             WeekRows = CalendarSizing.ClampWeekRows(WeekRows);
         }
     }
 
     public override WidgetConfig Clone()
     {
-        var copy = CopySharedTo(new CalendarWeekConfig());
-        copy.Style = Style;
-        copy.WeekFrom = WeekFrom;
+        var copy = CopyWeekTo(new CalendarStripConfig());
         copy.WeekRows = WeekRows;
         return copy;
     }

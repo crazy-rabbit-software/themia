@@ -1701,9 +1701,7 @@
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
-            "style": "columns",
             "weekFrom": "week",
-            "weekRows": 3,
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},

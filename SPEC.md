@@ -7281,7 +7281,7 @@ for the links), one set of menu lines, the SDK's `OfficeMenuLines`. Tests `Offic
   (`CalendarRules.ViewRange`). The menu offers Today, Today and tomorrow, 3, 7 and 30 days, and
   Custom…, which asks for a number of days of its own; the length (`agendaCount`) still caps the entries within
   it. A value out of range is brought inside it at load and logged.
-- **[S-3637]** The week's own days (`CalendarWeekConfig`): `weekFrom` (`week`, the regional first day of the week,
+- **[S-3637]** The week's own days (`CalendarWeekDaysConfig`: the week's, `calendarWeek`, and the week strip's, `calendarStrip`, [S-19200]): `weekFrom` (`week`, the regional first day of the week,
   or `today`); always seven ([S-17685]; [S-14502]: no `weekDays` stored, a state file's is dropped loudly). Setting:
   "Starts on" (Week start (Monday) or Today). It overrides the regional week start for this widget only and
   stores no `weekStart`; an unknown first day falls back to the week start at load.
@@ -8228,11 +8228,11 @@ Topics:
 |---|---|---|---|
 | `HoveredApp` | Hover | `desktopItem`, `mixer`, `screenTimeApps`, `topProcesses` | `desktopItem`, `mixer`, `screenTime`, `screenTimeApps`, `topProcesses` |
 | `SelectedApp` | Sticky | `screenTimeApps` | `desktopItem`, `mixer`, `screenTime`, `screenTimeApps`, `topProcesses` |
-| `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `screenTime`, `screenTimeApps`, `weatherForecast` |
-| `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | none |
-| `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
+| `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `screenTime`, `screenTimeApps`, `weatherForecast` |
+| `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | none |
+| `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
 | `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `networkDownload`, `networkUpload`, `ping`, `stock` |
-| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `habitTracker`, `weatherForecast` |
+| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitTracker`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitTracker`, `weatherForecast` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
 | `HoveredDrive` | Hover | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |
@@ -16270,7 +16270,7 @@ The clock's Date style (issues #150, #131), with the clock in its module.
 
 Removed 2026-12-08 (owner: "the week planner should be removed"): the kind `weekPlanner`, its module and
 `WeekPlannerRules` are gone; a week's days are the Week calendar's (`calendarWeek`, the Calendar module's `SPEC.md`,
-[S-17685]). [S-5321], [S-11410], [S-5322] and [S-5323] are retired with it; its tasks under today have no successor (the
+[S-17685]) and the week strip's (`calendarStrip`, [S-19200]). [S-5321], [S-11410], [S-5322] and [S-5323] are retired with it; its tasks under today have no successor (the
 Tasks widget lists them).
 
 ## The assistants' server (MCP, retired)

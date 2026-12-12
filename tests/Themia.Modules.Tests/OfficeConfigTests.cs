@@ -94,7 +94,8 @@ public sealed class OfficeConfigTests
 
     [Theory]
     [InlineData("calendar", "month", CalendarStyle.Month)]
-    [InlineData("calendarWeek", "columns", CalendarStyle.Week)]
+    [InlineData("calendarWeek", null, CalendarStyle.Week)]
+    [InlineData("calendarStrip", null, CalendarStyle.Week)]
     [InlineData("calendarDay", "list", CalendarStyle.Day)]
     [InlineData("calendarYear", null, CalendarStyle.Year)]
     [InlineData("calendarAgenda", null, CalendarStyle.Agenda)]
@@ -134,7 +135,8 @@ public sealed class OfficeConfigTests
     public static TheoryData<string, string[]> KindKeys() => new()
     {
         { "calendar", ["style"] },
-        { "calendarWeek", ["style", "weekFrom", "weekRows"] },
+        { "calendarWeek", ["weekFrom"] },
+        { "calendarStrip", ["weekFrom", "weekRows"] },
         { "calendarDay", ["style", "rows"] },
         { "calendarYear", ["hiddenParts"] },
         { "calendarAgenda", ["agendaCount", "agendaDays", "rows", "lines"] },
@@ -160,7 +162,7 @@ public sealed class OfficeConfigTests
         { new CalendarDayConfig { Style = DayStyle.Timeline }, [] },
         { new CalendarYearConfig(), [] },
         { new CalendarWeekConfig(), [CalendarSetting.WeekFrom] },
-        { new CalendarWeekConfig { Style = WeekStyle.Strip }, [CalendarSetting.WeekFrom, CalendarSetting.WeekRows] },
+        { new CalendarStripConfig(), [CalendarSetting.WeekFrom, CalendarSetting.WeekRows] },
         { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaRows] },
     };
 

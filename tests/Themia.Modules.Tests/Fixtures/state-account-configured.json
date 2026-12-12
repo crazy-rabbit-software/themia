@@ -175,8 +175,7 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "calendarWeek",
-            "style": "strip",
+            "kind": "calendarStrip",
             "weekFrom": "week",
             "weekRows": 3,
             "accountIds": [],
@@ -405,9 +404,7 @@
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
-            "style": "columns",
             "weekFrom": "week",
-            "weekRows": 3,
             "accountIds": [
               "google:1234"
             ],
@@ -436,9 +433,7 @@
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
-            "style": "columns",
             "weekFrom": "week",
-            "weekRows": 3,
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},

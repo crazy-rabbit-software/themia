@@ -16,6 +16,7 @@ using Themia.Widget.Calendar;
 [assembly: ThemiaWidgetFamily]
 [assembly: ThemiaWidget("calendar", typeof(CalendarModule))]
 [assembly: ThemiaWidget("calendarWeek", typeof(CalendarWeekModule))]
+[assembly: ThemiaWidget("calendarStrip", typeof(CalendarStripModule))]
 [assembly: ThemiaWidget("calendarDay", typeof(CalendarDayModule))]
 [assembly: ThemiaWidget("calendarYear", typeof(CalendarYearModule))]
 [assembly: ThemiaWidget("calendarAgenda", typeof(CalendarAgendaModule))]
@@ -74,7 +75,7 @@ public sealed class CalendarModule : CalendarKindModule
     };
 }
 
-/// <summary>[S-17685] The week (kind <c>calendarWeek</c>): its seven days as columns or as the day strip.</summary>
+/// <summary>[S-17685] [S-19201] The week (kind <c>calendarWeek</c>): its seven days as columns over the hours.</summary>
 public sealed class CalendarWeekModule : CalendarKindModule
 {
     public override WidgetDescriptor Descriptor { get; } = new()
@@ -96,6 +97,28 @@ public sealed class CalendarWeekModule : CalendarKindModule
     };
 }
 
+/// <summary>[S-19200] The week strip (kind <c>calendarStrip</c>): the week's days at a glance, the chosen day's events under them.</summary>
+public sealed class CalendarStripModule : CalendarKindModule
+{
+    public override WidgetDescriptor Descriptor { get; } = new()
+    {
+        Id = new("calendarStrip"),
+        ConfigType = typeof(CalendarStripConfig),
+        CreateDefault = () => new CalendarStripConfig(),
+        Json = CalendarJsonContext.Default,
+        Keywords = ["calendar", "week strip", "week", "days", "chosen day", "schedule", "events"],
+        Providers = CalendarProviders,
+        Label = CalendarStr.Styles_Calendar_Strip.Local(),
+        Description = CalendarStr.Calendar_Desc_Strip.Local(),
+        Glyph = Glyphs.Calendar,
+        Sizing = c => CalendarSizing.Sizing((CalendarKindConfig)c),
+        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
+        Traits = WidgetTraits.HasItems,
+        Links = CalendarLinks,
+        Add = new(AddFolderId.CalendarMail, 0, 4),
+    };
+}
+
 /// <summary>[S-17686] The day (kind <c>calendarDay</c>): one day's events as a list or on its hours.</summary>
 public sealed class CalendarDayModule : CalendarKindModule
 {
@@ -114,7 +137,7 @@ public sealed class CalendarDayModule : CalendarKindModule
         ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
-        Add = new(AddFolderId.CalendarMail, 0, 4),
+        Add = new(AddFolderId.CalendarMail, 0, 5),
     };
 }
 
@@ -136,7 +159,7 @@ public sealed class CalendarYearModule : CalendarKindModule
         ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
-        Add = new(AddFolderId.CalendarMail, 0, 5),
+        Add = new(AddFolderId.CalendarMail, 0, 6),
     };
 }
 
@@ -158,7 +181,7 @@ public sealed class CalendarAgendaModule : CalendarKindModule
         ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = CalendarLinks,
-        Add = new(AddFolderId.CalendarMail, 0, 6),
+        Add = new(AddFolderId.CalendarMail, 0, 7),
     };
 }
 
@@ -169,6 +192,7 @@ public sealed class CalendarAgendaModule : CalendarKindModule
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(CalendarWidgetConfig))]
 [JsonSerializable(typeof(CalendarWeekConfig))]
+[JsonSerializable(typeof(CalendarStripConfig))]
 [JsonSerializable(typeof(CalendarDayConfig))]
 [JsonSerializable(typeof(CalendarYearConfig))]
 [JsonSerializable(typeof(CalendarAgendaConfig))]

@@ -43,7 +43,7 @@ internal sealed partial class CalendarView : IWidgetPreviewState
         {
             switch (_config.Clone())
             {
-                case CalendarWeekConfig week:
+                case CalendarWeekDaysConfig week:
                     week.WeekFrom = WeekFirstDay.Today;
                     _config = week;
                     break;
