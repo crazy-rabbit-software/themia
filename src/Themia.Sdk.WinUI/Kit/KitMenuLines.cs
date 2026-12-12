@@ -18,13 +18,11 @@ public sealed record KitAccountLine(string Id, string Label, string? Detail);
 /// <param name="Every">"Every calendar account".</param>
 public sealed record KitAccountWords(string None, string Every);
 
-/// <summary>[S-7063] One optional field's switch: its words and the setting it writes.</summary>
-public sealed record KitShowLine(string Label, Func<bool> Get, Action<bool> Set);
 
 /// <summary>
 /// [S-7063] The standard lines of a kit widget on its page ([S-3719]), built only from
-/// the menu's vocabulary (<see cref="WidgetMenuLines"/>): the accounts it reads, how many items, and
-/// its optional fields. No refresh line ([S-3780]: the cadence is the app's). A free input is the
+/// the menu's vocabulary (<see cref="WidgetMenuLines"/>): the accounts it reads and how many items; its
+/// optional fields are its parts' cards ([S-19003], <c>PartLines</c>). No refresh line ([S-3780]: the cadence is the app's). A free input is the
 /// menu's own ask ([S-3721]) or list ([S-3729]), checked by the widget's validator as it is typed.
 /// </summary>
 public static class KitMenuLines
@@ -177,13 +175,5 @@ public static class KitMenuLines
             [((int)ItemDensity.Compact, Str.Kit_DensityCompact.Text()), ((int)ItemDensity.Dense, Str.Kit_DensityDense.Text()), ((int)ItemDensity.Regular, Str.Kit_DensityRegular.Text())],
             (int)config.Density,
             v => config.Density = Enum.IsDefined((ItemDensity)v) ? (ItemDensity)v : ItemDensity.Dense));
-    }
-
-    /// <summary>[S-7063] One switch per optional field the widget offers ([S-6070]: only fields the current style draws).</summary>
-    public static IEnumerable<SettingsLine> Shows(WidgetMenuLines menu, IReadOnlyList<KitShowLine> fields)
-    {
-        ArgumentNullException.ThrowIfNull(menu);
-        ArgumentNullException.ThrowIfNull(fields);
-        return fields.Select(field => menu.Toggle(null, field.Label, field.Get(), field.Set));
     }
 }
