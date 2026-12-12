@@ -1,0 +1,31 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "ช่วงเวลา",
+  "widgetsB.settings.habits.listNamePlaceholder": "ชื่อรายการ",
+  "widgetsB.habits.dotDone": "{period}: ทำแล้ว",
+  "widgetsB.habits.dotNotDone": "{period}: ยังไม่ได้ทำ",
+  "widgetsB.habits.empty": "ยังไม่มีนิสัย",
+  "widgetsB.habits.unavailable": "นิสัยไม่พร้อมใช้งาน",
+  "widgetsB.habits.unreadable": "ไม่สามารถอ่านรายการนิสัยได้",
+  "widgetsB.habits.listDeleted": "รายการนิสัยนี้ถูกลบแล้ว\nเลือกรายการในเมนูของวิดเจ็ตนี้ในโหมดแก้ไข",
+  "widgetsB.settings.habits.addList": "เพิ่มรายการ",
+  "widgetsB.settings.habits.customInterval": "ช่วงเวลาที่กำหนดเอง",
+  "widgetsB.settings.habits.deleteQuestion": "ลบรายการนี้หรือไม่",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" จะถูกลบออกจากพีซีเครื่องนี้",
+  "widgetsB.settings.habits.deleteFull": {
+    "other": "\"{name}\" และ {count} นิสัยในรายการ พร้อมประวัติ จะถูกลบออกจากพีซีเครื่องนี้ การดำเนินการนี้ไม่สามารถเลิกทำได้"
+  },
+  "widgetsB.settings.habits.deleteList": "ลบรายการนี้",
+  "widgetsB.settings.habits.everyDay": "ทุกวัน",
+  "widgetsB.settings.habits.everyHour": "ทุกชั่วโมง",
+  "widgetsB.settings.habits.everyMonth": "ทุกเดือน",
+  "widgetsB.settings.habits.everyWeek": "ทุกสัปดาห์",
+  "widgetsB.settings.habits.habitCount": {
+    "other": "{count} นิสัย"
+  },
+  "widgetsB.settings.habits.interval.desc": "นาทีต่อช่วง {min} ถึง {max}",
+  "widgetsB.settings.habits.list": "รายการนิสัย",
+  "widgetsB.settings.habits.listsUnavailable": "รายการนิสัยไม่พร้อมใช้งาน",
+  "widgetsB.settings.habits.noLists": "ยังไม่มีรายการนิสัยบนพีซีเครื่องนี้",
+  "widgetsB.settings.habits.resets.label": "รีเซ็ต",
+  "widgetsB.settings.habits.untitledList": "รายการที่ไม่มีชื่อ"
+}

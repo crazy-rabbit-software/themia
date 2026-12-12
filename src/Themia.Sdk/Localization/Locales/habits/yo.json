@@ -1,0 +1,31 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Àlàfo àkókò",
+  "widgetsB.settings.habits.listNamePlaceholder": "Orúkọ àtòjọ",
+  "widgetsB.habits.dotDone": "{period}: ti ṣe",
+  "widgetsB.habits.dotNotDone": "{period}: kò tíì ṣe",
+  "widgetsB.habits.empty": "Kò sí ìṣesí síbẹ̀.",
+  "widgetsB.habits.unavailable": "Àwọn ìṣesí kò sí lárọ̀wọ́tó.",
+  "widgetsB.habits.unreadable": "A kò lè ka àwọn àtòjọ ìṣesí.",
+  "widgetsB.habits.listDeleted": "A ti pa àtòjọ ìṣesí yìí rẹ́.\nYan àtòjọ kan nínú àkójọ àṣàyàn wíjẹ́ẹ̀tì yìí ní ipò àtúnṣe.",
+  "widgetsB.settings.habits.addList": "Ṣàfikún àtòjọ",
+  "widgetsB.settings.habits.customInterval": "Àlàfo àdáni",
+  "widgetsB.settings.habits.deleteQuestion": "Pa àtòjọ yìí rẹ́?",
+  "widgetsB.settings.habits.deleteEmpty": "A ó pa \"{name}\" rẹ́ kúrò lórí PC yìí.",
+  "widgetsB.settings.habits.deleteFull": {
+    "other": "A ó pa \"{name}\" àti àwọn ìṣesí {count} rẹ̀, pẹ̀lú ìtàn wọn, rẹ́ kúrò lórí PC yìí. A kò lè mú èyí padà."
+  },
+  "widgetsB.settings.habits.deleteList": "Pa àtòjọ yìí rẹ́",
+  "widgetsB.settings.habits.everyDay": "Ojoojúmọ́",
+  "widgetsB.settings.habits.everyHour": "Wákàtí wákàtí",
+  "widgetsB.settings.habits.everyMonth": "Oṣooṣù",
+  "widgetsB.settings.habits.everyWeek": "Ọ̀sọ̀ọ̀sẹ̀",
+  "widgetsB.settings.habits.habitCount": {
+    "other": "ìṣesí {count}"
+  },
+  "widgetsB.settings.habits.interval.desc": "Ìṣẹ́jú fún àlàfo kọ̀ọ̀kan, {min} sí {max}",
+  "widgetsB.settings.habits.list": "Àtòjọ ìṣesí",
+  "widgetsB.settings.habits.listsUnavailable": "Àwọn àtòjọ ìṣesí kò sí lárọ̀wọ́tó.",
+  "widgetsB.settings.habits.noLists": "Kò sí àtòjọ ìṣesí lórí PC yìí síbẹ̀.",
+  "widgetsB.settings.habits.resets.label": "Ó ń tún bẹ̀rẹ̀",
+  "widgetsB.settings.habits.untitledList": "Àtòjọ aláìlórúkọ"
+}

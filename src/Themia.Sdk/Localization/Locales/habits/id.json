@@ -1,0 +1,31 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Interval",
+  "widgetsB.settings.habits.listNamePlaceholder": "Nama daftar",
+  "widgetsB.habits.dotDone": "{period}: selesai",
+  "widgetsB.habits.dotNotDone": "{period}: belum selesai",
+  "widgetsB.habits.empty": "Belum ada kebiasaan.",
+  "widgetsB.habits.unavailable": "Kebiasaan tidak tersedia.",
+  "widgetsB.habits.unreadable": "Daftar kebiasaan tidak dapat dibaca.",
+  "widgetsB.habits.listDeleted": "Daftar kebiasaan ini telah dihapus.\nPilih daftar di menu widget ini dalam mode edit.",
+  "widgetsB.settings.habits.addList": "Tambah daftar",
+  "widgetsB.settings.habits.customInterval": "Interval kustom",
+  "widgetsB.settings.habits.deleteQuestion": "Hapus daftar ini?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" akan dihapus dari PC ini.",
+  "widgetsB.settings.habits.deleteFull": {
+    "other": "\"{name}\" dan {count} kebiasaannya, beserta riwayatnya, akan dihapus dari PC ini. Tindakan ini tidak dapat dibatalkan."
+  },
+  "widgetsB.settings.habits.deleteList": "Hapus daftar ini",
+  "widgetsB.settings.habits.everyDay": "Setiap hari",
+  "widgetsB.settings.habits.everyHour": "Setiap jam",
+  "widgetsB.settings.habits.everyMonth": "Setiap bulan",
+  "widgetsB.settings.habits.everyWeek": "Setiap minggu",
+  "widgetsB.settings.habits.habitCount": {
+    "other": "{count} kebiasaan"
+  },
+  "widgetsB.settings.habits.interval.desc": "Menit per periode, {min} hingga {max}",
+  "widgetsB.settings.habits.list": "Daftar kebiasaan",
+  "widgetsB.settings.habits.listsUnavailable": "Daftar kebiasaan tidak tersedia.",
+  "widgetsB.settings.habits.noLists": "Belum ada daftar kebiasaan di PC ini.",
+  "widgetsB.settings.habits.resets.label": "Diatur ulang",
+  "widgetsB.settings.habits.untitledList": "Daftar tanpa judul"
+}

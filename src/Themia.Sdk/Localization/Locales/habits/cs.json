@@ -1,0 +1,35 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Interval",
+  "widgetsB.settings.habits.listNamePlaceholder": "Název seznamu",
+  "widgetsB.habits.dotDone": "{period}: splněno",
+  "widgetsB.habits.dotNotDone": "{period}: nesplněno",
+  "widgetsB.habits.empty": "Zatím žádné návyky.",
+  "widgetsB.habits.unavailable": "Návyky nejsou k dispozici.",
+  "widgetsB.habits.unreadable": "Seznamy návyků se nepodařilo načíst.",
+  "widgetsB.habits.listDeleted": "Tento seznam návyků byl odstraněn.\nV režimu úprav vyber seznam v nabídce tohoto widgetu.",
+  "widgetsB.settings.habits.addList": "Přidat seznam",
+  "widgetsB.settings.habits.customInterval": "Vlastní interval",
+  "widgetsB.settings.habits.deleteQuestion": "Odstranit tento seznam?",
+  "widgetsB.settings.habits.deleteEmpty": "„{name}“ bude odstraněn z tohoto počítače.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "„{name}“ a jeho {count} návyk budou i s historií odstraněny z tohoto počítače. Nejde to vrátit zpět.",
+    "few": "„{name}“ a jeho {count} návyky budou i s historií odstraněny z tohoto počítače. Nejde to vrátit zpět.",
+    "other": "„{name}“ a jeho {count} návyků budou i s historií odstraněny z tohoto počítače. Nejde to vrátit zpět."
+  },
+  "widgetsB.settings.habits.deleteList": "Odstranit tento seznam",
+  "widgetsB.settings.habits.everyDay": "Každý den",
+  "widgetsB.settings.habits.everyHour": "Každou hodinu",
+  "widgetsB.settings.habits.everyMonth": "Každý měsíc",
+  "widgetsB.settings.habits.everyWeek": "Každý týden",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} návyk",
+    "few": "{count} návyky",
+    "other": "{count} návyků"
+  },
+  "widgetsB.settings.habits.interval.desc": "Minuty na období, {min} až {max}",
+  "widgetsB.settings.habits.list": "Seznam návyků",
+  "widgetsB.settings.habits.listsUnavailable": "Seznamy návyků nejsou k dispozici.",
+  "widgetsB.settings.habits.noLists": "V tomto počítači zatím nejsou žádné seznamy návyků.",
+  "widgetsB.settings.habits.resets.label": "Vynulování",
+  "widgetsB.settings.habits.untitledList": "Seznam bez názvu"
+}

@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Muda wa kipindi",
+  "widgetsB.settings.habits.listNamePlaceholder": "Jina la orodha",
+  "widgetsB.habits.dotDone": "{period}: imefanyika",
+  "widgetsB.habits.dotNotDone": "{period}: haijafanyika",
+  "widgetsB.habits.empty": "Bado hakuna mazoea.",
+  "widgetsB.habits.unavailable": "Mazoea hayapatikani.",
+  "widgetsB.habits.unreadable": "Orodha za mazoea hazikuweza kusomwa.",
+  "widgetsB.habits.listDeleted": "Orodha hii ya mazoea ilifutwa.\nChagua orodha kwenye menyu ya wijeti hii katika hali ya kuhariri.",
+  "widgetsB.settings.habits.addList": "Ongeza orodha",
+  "widgetsB.settings.habits.customInterval": "Kipindi maalum",
+  "widgetsB.settings.habits.deleteQuestion": "Futa orodha hii?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" itafutwa kwenye Kompyuta hii.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "\"{name}\" na zoea lake {count}, pamoja na historia yake, vitafutwa kwenye Kompyuta hii. Hili haliwezi kutenduliwa.",
+    "other": "\"{name}\" na mazoea yake {count}, pamoja na historia yake, vitafutwa kwenye Kompyuta hii. Hili haliwezi kutenduliwa."
+  },
+  "widgetsB.settings.habits.deleteList": "Futa orodha hii",
+  "widgetsB.settings.habits.everyDay": "Kila siku",
+  "widgetsB.settings.habits.everyHour": "Kila saa",
+  "widgetsB.settings.habits.everyMonth": "Kila mwezi",
+  "widgetsB.settings.habits.everyWeek": "Kila wiki",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "Zoea {count}",
+    "other": "Mazoea {count}"
+  },
+  "widgetsB.settings.habits.interval.desc": "Dakika kwa kila kipindi, {min} hadi {max}",
+  "widgetsB.settings.habits.list": "Orodha ya mazoea",
+  "widgetsB.settings.habits.listsUnavailable": "Orodha za mazoea hazipatikani.",
+  "widgetsB.settings.habits.noLists": "Bado hakuna orodha za mazoea kwenye Kompyuta hii.",
+  "widgetsB.settings.habits.resets.label": "Huwekwa upya",
+  "widgetsB.settings.habits.untitledList": "Orodha isiyo na jina"
+}

@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "تکرار",
+  "widgetsB.settings.habits.listNamePlaceholder": "فہرست کا نام",
+  "widgetsB.habits.dotDone": "{period}: ہو گیا",
+  "widgetsB.habits.dotNotDone": "{period}: نہیں ہوا",
+  "widgetsB.habits.empty": "ابھی کوئی عادت نہیں۔",
+  "widgetsB.habits.unavailable": "عادات دستیاب نہیں۔",
+  "widgetsB.habits.unreadable": "عادات کی فہرستیں پڑھی نہیں جا سکیں۔",
+  "widgetsB.habits.listDeleted": "عادات کی یہ فہرست حذف کر دی گئی۔\nترمیم کے موڈ میں اس ویجیٹ کے مینو سے کوئی فہرست چنیں۔",
+  "widgetsB.settings.habits.addList": "فہرست شامل کریں",
+  "widgetsB.settings.habits.customInterval": "حسب ضرورت وقفہ",
+  "widgetsB.settings.habits.deleteQuestion": "یہ فہرست حذف کریں؟",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" اس PC سے حذف ہو جائے گی۔",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "\"{name}\" اور اس کی {count} عادت، سرگزشت سمیت، اس PC سے حذف ہو جائیں گی۔ اسے کالعدم نہیں کیا جا سکتا۔",
+    "other": "\"{name}\" اور اس کی {count} عادات، سرگزشت سمیت، اس PC سے حذف ہو جائیں گی۔ اسے کالعدم نہیں کیا جا سکتا۔"
+  },
+  "widgetsB.settings.habits.deleteList": "یہ فہرست حذف کریں",
+  "widgetsB.settings.habits.everyDay": "ہر دن",
+  "widgetsB.settings.habits.everyHour": "ہر گھنٹے",
+  "widgetsB.settings.habits.everyMonth": "ہر مہینے",
+  "widgetsB.settings.habits.everyWeek": "ہر ہفتے",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} عادت",
+    "other": "{count} عادات"
+  },
+  "widgetsB.settings.habits.interval.desc": "فی وقفہ منٹ، {min} سے {max}",
+  "widgetsB.settings.habits.list": "عادات کی فہرست",
+  "widgetsB.settings.habits.listsUnavailable": "عادات کی فہرستیں دستیاب نہیں۔",
+  "widgetsB.settings.habits.noLists": "اس PC پر ابھی عادات کی کوئی فہرست نہیں۔",
+  "widgetsB.settings.habits.resets.label": "ری سیٹ",
+  "widgetsB.settings.habits.untitledList": "بلا عنوان فہرست"
+}

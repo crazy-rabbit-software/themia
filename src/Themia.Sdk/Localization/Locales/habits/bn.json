@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "ব্যবধান",
+  "widgetsB.settings.habits.listNamePlaceholder": "তালিকার নাম",
+  "widgetsB.habits.dotDone": "{period}: সম্পন্ন",
+  "widgetsB.habits.dotNotDone": "{period}: সম্পন্ন হয়নি",
+  "widgetsB.habits.empty": "এখনও কোনো অভ্যাস নেই।",
+  "widgetsB.habits.unavailable": "অভ্যাস উপলব্ধ নয়।",
+  "widgetsB.habits.unreadable": "অভ্যাসের তালিকা পড়া যায়নি।",
+  "widgetsB.habits.listDeleted": "এই অভ্যাসের তালিকাটি মুছে ফেলা হয়েছে।\nসম্পাদনা মোডে এই উইজেটের মেনু থেকে একটি তালিকা বেছে নিন।",
+  "widgetsB.settings.habits.addList": "একটি তালিকা যোগ করুন",
+  "widgetsB.settings.habits.customInterval": "কাস্টম ব্যবধান",
+  "widgetsB.settings.habits.deleteQuestion": "এই তালিকা মুছবেন?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" এই PC থেকে মুছে ফেলা হবে।",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "\"{name}\" ও এর {count}টি অভ্যাস, ইতিহাসসহ, এই PC থেকে মুছে ফেলা হবে। এটি আর ফেরানো যাবে না।",
+    "other": "\"{name}\" ও এর {count}টি অভ্যাস, ইতিহাসসহ, এই PC থেকে মুছে ফেলা হবে। এটি আর ফেরানো যাবে না।"
+  },
+  "widgetsB.settings.habits.deleteList": "এই তালিকা মুছুন",
+  "widgetsB.settings.habits.everyDay": "প্রতিদিন",
+  "widgetsB.settings.habits.everyHour": "প্রতি ঘণ্টায়",
+  "widgetsB.settings.habits.everyMonth": "প্রতি মাসে",
+  "widgetsB.settings.habits.everyWeek": "প্রতি সপ্তাহে",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count}টি অভ্যাস",
+    "other": "{count}টি অভ্যাস"
+  },
+  "widgetsB.settings.habits.interval.desc": "প্রতি ব্যবধানে মিনিট, {min} থেকে {max}",
+  "widgetsB.settings.habits.list": "অভ্যাসের তালিকা",
+  "widgetsB.settings.habits.listsUnavailable": "অভ্যাসের তালিকা উপলব্ধ নয়।",
+  "widgetsB.settings.habits.noLists": "এই PC-তে এখনও কোনো অভ্যাসের তালিকা নেই।",
+  "widgetsB.settings.habits.resets.label": "রিসেট হয়",
+  "widgetsB.settings.habits.untitledList": "শিরোনামহীন তালিকা"
+}

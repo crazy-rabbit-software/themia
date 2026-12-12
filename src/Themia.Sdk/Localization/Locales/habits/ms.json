@@ -1,0 +1,31 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Selang",
+  "widgetsB.settings.habits.listNamePlaceholder": "Nama senarai",
+  "widgetsB.habits.dotDone": "{period}: selesai",
+  "widgetsB.habits.dotNotDone": "{period}: belum selesai",
+  "widgetsB.habits.empty": "Belum ada tabiat.",
+  "widgetsB.habits.unavailable": "Tabiat tidak tersedia.",
+  "widgetsB.habits.unreadable": "Senarai tabiat tidak dapat dibaca.",
+  "widgetsB.habits.listDeleted": "Senarai tabiat ini telah dipadam.\nPilih senarai pada menu widget ini dalam mod edit.",
+  "widgetsB.settings.habits.addList": "Tambah senarai",
+  "widgetsB.settings.habits.customInterval": "Selang tersuai",
+  "widgetsB.settings.habits.deleteQuestion": "Padam senarai ini?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" akan dipadam daripada PC ini.",
+  "widgetsB.settings.habits.deleteFull": {
+    "other": "\"{name}\" dan {count} tabiatnya, bersama sejarahnya, akan dipadam daripada PC ini. Ini tidak boleh dibuat asal."
+  },
+  "widgetsB.settings.habits.deleteList": "Padam senarai ini",
+  "widgetsB.settings.habits.everyDay": "Setiap hari",
+  "widgetsB.settings.habits.everyHour": "Setiap jam",
+  "widgetsB.settings.habits.everyMonth": "Setiap bulan",
+  "widgetsB.settings.habits.everyWeek": "Setiap minggu",
+  "widgetsB.settings.habits.habitCount": {
+    "other": "{count} tabiat"
+  },
+  "widgetsB.settings.habits.interval.desc": "Minit bagi setiap tetingkap masa, {min} hingga {max}",
+  "widgetsB.settings.habits.list": "Senarai tabiat",
+  "widgetsB.settings.habits.listsUnavailable": "Senarai tabiat tidak tersedia.",
+  "widgetsB.settings.habits.noLists": "Belum ada senarai tabiat pada PC ini.",
+  "widgetsB.settings.habits.resets.label": "Set semula",
+  "widgetsB.settings.habits.untitledList": "Senarai tanpa tajuk"
+}

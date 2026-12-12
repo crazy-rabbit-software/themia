@@ -4,10 +4,10 @@ using Themia.Sdk.WinUI;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11850] Habit lists held in memory for a sample or a preview, never the user's own. Every change is
+/// [S-11850] Habit lists held in memory for a habit widget's sample or preview, never the user's own. Every change is
 /// the same <see cref="HabitLists"/> function the host's pool applies; nothing is written anywhere.
 /// </summary>
-internal sealed class PreviewHabitLists(IReadOnlyList<HabitList> lists) : IHabitLists
+public sealed class MemoryHabitLists(IReadOnlyList<HabitList> lists) : IHabitLists
 {
     private IReadOnlyList<HabitList> _lists = lists;
 

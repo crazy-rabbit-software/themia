@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "अंतराल",
+  "widgetsB.settings.habits.listNamePlaceholder": "सूचीचे नाव",
+  "widgetsB.habits.dotDone": "{period}: पूर्ण",
+  "widgetsB.habits.dotNotDone": "{period}: पूर्ण नाही",
+  "widgetsB.habits.empty": "अद्याप सवयी नाहीत.",
+  "widgetsB.habits.unavailable": "सवयी उपलब्ध नाहीत.",
+  "widgetsB.habits.unreadable": "सवयींच्या सूची वाचता आल्या नाहीत.",
+  "widgetsB.habits.listDeleted": "ही सवय सूची हटवली गेली.\nसंपादन मोडमध्ये या विजेटच्या मेनूमधून सूची निवडा.",
+  "widgetsB.settings.habits.addList": "सूची जोडा",
+  "widgetsB.settings.habits.customInterval": "सानुकूल अंतराल",
+  "widgetsB.settings.habits.deleteQuestion": "ही सूची हटवायची?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" या PC वरून हटवली जाईल.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "\"{name}\" आणि तिची {count} सवय, इतिहासासह, या PC वरून हटवली जाईल. हे पूर्ववत करता येणार नाही.",
+    "other": "\"{name}\" आणि तिच्या {count} सवयी, त्यांच्या इतिहासासह, या PC वरून हटवल्या जातील. हे पूर्ववत करता येणार नाही."
+  },
+  "widgetsB.settings.habits.deleteList": "ही सूची हटवा",
+  "widgetsB.settings.habits.everyDay": "दररोज",
+  "widgetsB.settings.habits.everyHour": "दर तासाला",
+  "widgetsB.settings.habits.everyMonth": "दर महिन्याला",
+  "widgetsB.settings.habits.everyWeek": "दर आठवड्याला",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} सवय",
+    "other": "{count} सवयी"
+  },
+  "widgetsB.settings.habits.interval.desc": "प्रति कालखंड मिनिटे, {min} ते {max}",
+  "widgetsB.settings.habits.list": "सवय सूची",
+  "widgetsB.settings.habits.listsUnavailable": "सवय सूची उपलब्ध नाहीत.",
+  "widgetsB.settings.habits.noLists": "या PC वर अद्याप सवय सूची नाहीत.",
+  "widgetsB.settings.habits.resets.label": "रीसेट",
+  "widgetsB.settings.habits.untitledList": "शीर्षकहीन सूची"
+}

@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "અંતરાલ",
+  "widgetsB.settings.habits.listNamePlaceholder": "સૂચિનું નામ",
+  "widgetsB.habits.dotDone": "{period}: પૂર્ણ",
+  "widgetsB.habits.dotNotDone": "{period}: પૂર્ણ નથી",
+  "widgetsB.habits.empty": "હજી કોઈ આદતો નથી.",
+  "widgetsB.habits.unavailable": "આદતો ઉપલબ્ધ નથી.",
+  "widgetsB.habits.unreadable": "આદત સૂચિઓ વાંચી શકાઈ નહીં.",
+  "widgetsB.habits.listDeleted": "આ આદત સૂચિ કાઢી નખાઈ છે.\nસંપાદન મોડમાં આ વિજેટના મેનૂમાંથી સૂચિ પસંદ કરો.",
+  "widgetsB.settings.habits.addList": "સૂચિ ઉમેરો",
+  "widgetsB.settings.habits.customInterval": "કસ્ટમ અંતરાલ",
+  "widgetsB.settings.habits.deleteQuestion": "આ સૂચિ કાઢી નાખીએ?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" આ PC પરથી કાઢી નખાશે.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "\"{name}\" અને તેની {count} આદત, તેના ઇતિહાસ સાથે, આ PC પરથી કાઢી નખાશે. આ પૂર્વવત્ કરી શકાશે નહીં.",
+    "other": "\"{name}\" અને તેની {count} આદતો, તેમના ઇતિહાસ સાથે, આ PC પરથી કાઢી નખાશે. આ પૂર્વવત્ કરી શકાશે નહીં."
+  },
+  "widgetsB.settings.habits.deleteList": "આ સૂચિ કાઢી નાખો",
+  "widgetsB.settings.habits.everyDay": "દરરોજ",
+  "widgetsB.settings.habits.everyHour": "દર કલાકે",
+  "widgetsB.settings.habits.everyMonth": "દર મહિને",
+  "widgetsB.settings.habits.everyWeek": "દર અઠવાડિયે",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} આદત",
+    "other": "{count} આદતો"
+  },
+  "widgetsB.settings.habits.interval.desc": "પ્રતિ વિન્ડો મિનિટ, {min} થી {max}",
+  "widgetsB.settings.habits.list": "આદત સૂચિ",
+  "widgetsB.settings.habits.listsUnavailable": "આદત સૂચિઓ ઉપલબ્ધ નથી.",
+  "widgetsB.settings.habits.noLists": "આ PC પર હજી કોઈ આદત સૂચિઓ નથી.",
+  "widgetsB.settings.habits.resets.label": "રીસેટ",
+  "widgetsB.settings.habits.untitledList": "શીર્ષક વિનાની સૂચિ"
+}
