@@ -65,12 +65,8 @@ public sealed class ResetFoldTests
         ], Placed(document));
         Assert.Equal(2, notes.Count);
         var music = document["views"]![0]!["widgets"]![1]!["config"]!;
-        Assert.Equal(["cover", "title", "artist", "album", "elapsed", "bar", "length", "previous", "playPause", "next"],
-            music["shows"]!.AsArray().Select(v => (string)v!).Order(Comparer<string>.Create((a, b) => Rank(a) - Rank(b))));
+        Assert.Empty(music["hiddenParts"]!.AsArray());
     }
-
-    /// <summary>An element's place in the canonical order, by its wire name.</summary>
-    private static int Rank(string element) => Enum.TryParse<Themia.Core.Model.MusicElement>(element, ignoreCase: true, out var e) ? (int)e : int.MaxValue;
 
     [Fact]
     public void S16513_the_owners_now_playing_of_2026_11_23_folds_into_one_widget_showing_all_three_parts()
@@ -87,7 +83,7 @@ public sealed class ResetFoldTests
         Assert.Single(notes);
         var config = Config(document["views"]![0]!["widgets"]![0]!);
         Assert.Empty(config.Repair());
-        Assert.Equal(Themia.Core.Model.MusicElements.All, config.Shows);
+        Assert.Empty(config.HiddenParts);
     }
 
     [Fact]
@@ -98,8 +94,8 @@ public sealed class ResetFoldTests
         KindMerges.Replace(document);
 
         var configs = document["views"]![0]!["widgets"]!.AsArray().Select(w => Config(w!)).ToList();
-        Assert.Equal([Themia.Core.Model.MusicElement.Cover], configs[0].Shows);
-        Assert.Equal([Themia.Core.Model.MusicElement.Elapsed, Themia.Core.Model.MusicElement.Bar, Themia.Core.Model.MusicElement.Length], configs[1].Shows);
+        Assert.Equal([Themia.Core.Model.MusicPart.Cover], Themia.Sdk.Parts.PartRules.Shown(configs[0]));
+        Assert.Equal([Themia.Core.Model.MusicPart.Elapsed, Themia.Core.Model.MusicPart.Bar, Themia.Core.Model.MusicPart.Length], Themia.Sdk.Parts.PartRules.Shown(configs[1]));
     }
 
     /// <summary>A placed widget's config as the load reads it: the music module's, its set repaired into its order.</summary>

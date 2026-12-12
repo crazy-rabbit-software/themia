@@ -186,13 +186,17 @@ public sealed class KindMergesTests
     private static readonly WidgetDescriptor[] Player =
     [
         Kind("player",
-            new MergeFrom("player") { Fold = MergeFold.Touching, Shows = ("shows", ["title", "next"]) },
-            new MergeFrom("art") { Fold = MergeFold.Touching, Shows = ("shows", ["cover"]) },
-            new MergeFrom("bar") { Fold = MergeFold.Touching, Shows = ("shows", ["elapsed", "bar", "length"]) }),
+            new MergeFrom("player") { Fold = MergeFold.Touching, Shows = new(["title", "next"], PlayerParts) },
+            new MergeFrom("art") { Fold = MergeFold.Touching, Shows = new(["cover"], PlayerParts) },
+            new MergeFrom("bar") { Fold = MergeFold.Touching, Shows = new(["elapsed", "bar", "length"], PlayerParts) }),
     ];
 
+    /// <summary>Every part of the player, in its order.</summary>
+    private static string[] PlayerParts => ["cover", "title", "next", "elapsed", "bar", "length"];
+
+    /// <summary>[S-19000] What a card shows: every part it does not hide.</summary>
     private static List<string>? Shown(JsonNode? widget)
-        => widget!["config"]!["shows"] is JsonArray shows ? [.. shows.Select(v => (string)v!)] : null;
+        => widget!["config"]![MergeParts.Key] is JsonArray hidden ? [.. PlayerParts.Except(hidden.Select(v => (string)v!))] : null;
 
     [Fact]
     public void S16511_the_card_a_group_becomes_shows_what_its_members_showed()
@@ -212,7 +216,7 @@ public sealed class KindMergesTests
     {
         var document = Placed(("a", "art", 0.10, 0.20, 0.03, 0.05), ("b", "bar", 0.50, 0.50, 0.13, 0.02), ("p", "player", 0.80, 0.80, 0.10, 0.05),
             ("b2", "bar", 0.80, 0.85, 0.10, 0.02));
-        Widgets(document)[2]!["config"]!["shows"] = new JsonArray("title");
+        Widgets(document)[2]!["config"]![MergeParts.Key] = new JsonArray("cover", "next", "elapsed", "bar", "length");
 
         KindMerges.Replace(document, Player);
 

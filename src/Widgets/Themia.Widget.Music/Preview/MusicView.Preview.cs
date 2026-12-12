@@ -3,6 +3,7 @@ using Themia.App.Shell.Gallery;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Samples;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Widgets;
 
@@ -17,14 +18,14 @@ namespace Themia.App.Widgets;
 internal sealed partial class MusicView : IWidgetPreviewState
 {
     /// <summary>[S-16515] The element sets drawn as states, by name.</summary>
-    private static readonly Dictionary<string, MusicElement[]> Sets = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, MusicPart[]> Sets = new(StringComparer.Ordinal)
     {
-        ["coverOnly"] = [MusicElement.Cover],
-        ["progressOnly"] = [MusicElement.Elapsed, MusicElement.Bar, MusicElement.Length],
-        ["textsTransport"] = [MusicElement.Title, MusicElement.Artist, MusicElement.Album, MusicElement.Previous, MusicElement.PlayPause, MusicElement.Next],
-        ["transportOnly"] = [MusicElement.Previous, MusicElement.PlayPause, MusicElement.Next],
-        ["playOnly"] = [MusicElement.PlayPause],
-        ["titleOnly"] = [MusicElement.Title],
+        ["coverOnly"] = [MusicPart.Cover],
+        ["progressOnly"] = [MusicPart.Elapsed, MusicPart.Bar, MusicPart.Length],
+        ["textsTransport"] = [MusicPart.Title, MusicPart.Artist, MusicPart.Album, MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next],
+        ["transportOnly"] = [MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next],
+        ["playOnly"] = [MusicPart.PlayPause],
+        ["titleOnly"] = [MusicPart.Title],
     };
 
     /// <summary>[S-16515] The config an element-set state draws; null for the card's own.</summary>
@@ -42,7 +43,7 @@ internal sealed partial class MusicView : IWidgetPreviewState
         if (Sets.TryGetValue(state, out var set))
         {
             var drawn = (MusicConfig)_config.Clone();
-            drawn.Shows = [.. set];
+            drawn.HiddenParts = [.. PartRules.All<MusicPart>().Except(set)];
             _drawn = drawn;
             _config = drawn;
             _face.Shows(drawn);

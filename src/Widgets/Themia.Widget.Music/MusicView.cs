@@ -7,6 +7,7 @@ using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Music;
@@ -216,14 +217,14 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
 
         // [S-16508] The face stays with nothing to play (WR-10): "--" and why, every time "-:--", every button there, disabled.
         var track = now.HasTrack;
-        var subtitleShown = _config.Has(MusicElement.Artist) || _config.Has(MusicElement.Album);
-        var (title, subtitle) = MusicWords.Lines(now, _config.Has(MusicElement.Artist), _config.Has(MusicElement.Album), subtitleShown);
+        var subtitleShown = PartRules.Shows(_config, MusicPart.Artist) || PartRules.Shows(_config, MusicPart.Album);
+        var (title, subtitle) = MusicWords.Lines(now, PartRules.Shows(_config, MusicPart.Artist), PartRules.Shows(_config, MusicPart.Album), subtitleShown);
         _title.Text = title;
         _title.Foreground = Family.Brush(track ? ColourRole.TextPrimary : ColourRole.TextDisabled);
         _subtitle.Text = subtitle;
 
         // [S-16506] The strip's one line: the title, then the artist and album after a dot, whichever show.
-        var head = _config.Has(MusicElement.Title) || !subtitleShown ? title : string.Empty;
+        var head = PartRules.Shows(_config, MusicPart.Title) || !subtitleShown ? title : string.Empty;
         var rest = subtitleShown ? subtitle : string.Empty;
         _lineTitle.Text = head;
         _lineTitle.Foreground = Family.Brush(track ? ColourRole.TextPrimary : ColourRole.TextDisabled);
@@ -242,7 +243,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         Light(Opens is not null);
         Artwork(now);
         // A render's sample stands still (its clock frozen with its feed): the picture settles.
-        Resubscribe(now.State == MusicState.Playing && !_hidden && !_feed.Frozen && (_config.Has(MusicElement.Elapsed) || _config.Has(MusicElement.Bar)));
+        Resubscribe(now.State == MusicState.Playing && !_hidden && !_feed.Frozen && (PartRules.Shows(_config, MusicPart.Elapsed) || PartRules.Shows(_config, MusicPart.Bar)));
     }
 
     /// <summary>
@@ -533,7 +534,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         private readonly MusicView _view;
         private readonly Dictionary<MusicSlot, (FrameworkElement Element, ScaleTransform? Scale)> _parts = [];
         private MusicStyle _style;
-        private IReadOnlyCollection<MusicElement> _shown = MusicElements.All;
+        private IReadOnlyCollection<MusicPart> _shown = PartRules.All<MusicPart>();
         private string _template = MusicPlan.TimeTemplate(TimeSpan.Zero);
 
         /// <summary>How near two boxes are to be one box: the card's pixel rounding.</summary>
@@ -569,7 +570,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         public void Shows(MusicConfig config)
         {
             _style = config.Style;
-            _shown = [.. config.Shows];
+            _shown = PartRules.Shown(config);
             var natural = MusicPlan.Sizing(_style, _shown).Natural;
             var laid = MusicPlan.Lay(_style, _shown, natural.Width, natural.Height, _template);
             foreach (var (part, (element, _)) in _parts)

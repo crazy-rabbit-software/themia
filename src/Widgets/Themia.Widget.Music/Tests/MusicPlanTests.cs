@@ -3,6 +3,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Xunit;
+using Themia.Sdk.Parts;
 
 namespace Themia.Widget.Music.Tests;
 
@@ -24,7 +25,7 @@ public sealed class MusicPlanTests
     {
         var data = new TheoryData<MusicStyle, string>();
         var sets = new List<string> { "all" };
-        sets.AddRange(MusicElements.All.Select(e => $"-{e}"));
+        sets.AddRange(PartRules.All<MusicPart>().Select(e => $"-{e}"));
         sets.AddRange(["cover", "title", "playPause", "title,artist", "elapsed,bar,length", "previous,playPause,next", "cover,title,playPause",
             "title,artist,album,previous,playPause,next", "cover,elapsed,bar,length", "elapsed,length", "bar", "length"]);
         foreach (var style in Styles)
@@ -38,35 +39,35 @@ public sealed class MusicPlanTests
         return data;
     }
 
-    private static List<MusicElement> Parse(string set)
+    private static List<MusicPart> Parse(string set)
     {
         if (set == "all")
         {
-            return [.. MusicElements.All];
+            return [.. PartRules.All<MusicPart>()];
         }
 
         if (set.StartsWith('-'))
         {
-            var hidden = Enum.Parse<MusicElement>(set[1..], ignoreCase: true);
-            return [.. MusicElements.All.Where(e => e != hidden)];
+            var hidden = Enum.Parse<MusicPart>(set[1..], ignoreCase: true);
+            return [.. PartRules.All<MusicPart>().Where(e => e != hidden)];
         }
 
-        return [.. set.Split(',').Select(n => Enum.Parse<MusicElement>(n, ignoreCase: true))];
+        return [.. set.Split(',').Select(n => Enum.Parse<MusicPart>(n, ignoreCase: true))];
     }
 
     /// <summary>The parts an element set draws in a style, whatever the size.</summary>
-    private static HashSet<MusicSlot> Expected(MusicStyle style, IReadOnlyCollection<MusicElement> shown)
+    private static HashSet<MusicSlot> Expected(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
     {
-        bool Has(MusicElement e) => shown.Contains(e);
+        bool Has(MusicPart e) => shown.Contains(e);
         var parts = new HashSet<MusicSlot>();
-        var column = shown.Any(e => e != MusicElement.Cover);
+        var column = shown.Any(e => e != MusicPart.Cover);
         if (!column)
         {
             parts.Add(MusicSlot.Cover);
             return parts;
         }
 
-        if (Has(MusicElement.Cover) && style != MusicStyle.Strip)
+        if (Has(MusicPart.Cover) && style != MusicStyle.Strip)
         {
             parts.Add(MusicSlot.Cover);
             if (style == MusicStyle.FullArt)
@@ -75,17 +76,17 @@ public sealed class MusicPlanTests
             }
         }
 
-        var sub = Has(MusicElement.Artist) || Has(MusicElement.Album);
+        var sub = Has(MusicPart.Artist) || Has(MusicPart.Album);
         if (style == MusicStyle.Strip)
         {
-            if (Has(MusicElement.Title) || sub)
+            if (Has(MusicPart.Title) || sub)
             {
                 parts.Add(MusicSlot.Line);
             }
         }
         else
         {
-            if (Has(MusicElement.Title))
+            if (Has(MusicPart.Title))
             {
                 parts.Add(MusicSlot.Title);
             }
@@ -98,8 +99,8 @@ public sealed class MusicPlanTests
 
         foreach (var (element, part) in new[]
         {
-            (MusicElement.Elapsed, MusicSlot.Elapsed), (MusicElement.Bar, MusicSlot.Bar), (MusicElement.Length, MusicSlot.Length),
-            (MusicElement.Previous, MusicSlot.Previous), (MusicElement.PlayPause, MusicSlot.PlayPause), (MusicElement.Next, MusicSlot.Next),
+            (MusicPart.Elapsed, MusicSlot.Elapsed), (MusicPart.Bar, MusicSlot.Bar), (MusicPart.Length, MusicSlot.Length),
+            (MusicPart.Previous, MusicSlot.Previous), (MusicPart.PlayPause, MusicSlot.PlayPause), (MusicPart.Next, MusicSlot.Next),
         })
         {
             if (Has(element))
@@ -108,7 +109,7 @@ public sealed class MusicPlanTests
             }
         }
 
-        if (Has(MusicElement.Elapsed) && Has(MusicElement.Length) && !Has(MusicElement.Bar))
+        if (Has(MusicPart.Elapsed) && Has(MusicPart.Length) && !Has(MusicPart.Bar))
         {
             parts.Add(MusicSlot.Slash);
         }
@@ -196,7 +197,7 @@ public sealed class MusicPlanTests
         }
 
         // [WR-14] The floor: a time's Caption at 9, else the Body text at 9; a button's glyph at 12.
-        Assert.True(floor * 16 >= 12 - Tolerance || !shown.Any(e => e is MusicElement.Previous or MusicElement.PlayPause or MusicElement.Next));
+        Assert.True(floor * 16 >= 12 - Tolerance || !shown.Any(e => e is MusicPart.Previous or MusicPart.PlayPause or MusicPart.Next));
 
         // [WR-1..WR-3] On the axis that stops it the block reaches the inset at both ends; centred on the other.
         foreach (var box in Boxes(sizing).Select(sizing.Fit))
@@ -222,7 +223,7 @@ public sealed class MusicPlanTests
             }
 
             // Where the height stops it, a line or a bar takes the width the scale leaves: the block reaches the far inset too.
-            var elastic = shown.Any(e => e is MusicElement.Title or MusicElement.Artist or MusicElement.Album or MusicElement.Bar);
+            var elastic = shown.Any(e => e is MusicPart.Title or MusicPart.Artist or MusicPart.Album or MusicPart.Bar);
             if (!(style == MusicStyle.Stacked && laid.Has(MusicSlot.Cover)) && elastic)
             {
                 Assert.InRange(right, MusicPlan.Inset - 0.5, MusicPlan.Inset + 0.5);
@@ -240,35 +241,35 @@ public sealed class MusicPlanTests
     {
         foreach (var style in Styles)
         {
-            var all = MusicPlan.Sizing(style, MusicElements.All);
-            foreach (var hidden in MusicElements.All)
+            var all = MusicPlan.Sizing(style, PartRules.All<MusicPart>());
+            foreach (var hidden in PartRules.All<MusicPart>())
             {
-                var less = MusicPlan.Sizing(style, [.. MusicElements.All.Where(e => e != hidden)]);
+                var less = MusicPlan.Sizing(style, [.. PartRules.All<MusicPart>().Where(e => e != hidden)]);
                 Assert.True(less.Natural.Width <= all.Natural.Width + Tolerance && less.Natural.Height <= all.Natural.Height + Tolerance, $"{style} -{hidden}");
                 Assert.True(less.Min.Width <= all.Min.Width + Tolerance && less.Min.Height <= all.Min.Height + Tolerance, $"{style} -{hidden}");
             }
         }
 
         // A line, a group or a cover hidden shrinks the face: the title's line, the progress line, the transport, the cover.
-        var side = MusicPlan.Sizing(MusicStyle.Side, MusicElements.All);
-        Assert.Equal(side.Natural.Height - 12, MusicPlan.Sizing(MusicStyle.Side, [.. MusicElements.All.Where(e => e != MusicElement.Title)]).Natural.Height);
-        var noProgress = MusicElements.All.Where(e => e is not (MusicElement.Elapsed or MusicElement.Bar or MusicElement.Length)).ToList();
+        var side = MusicPlan.Sizing(MusicStyle.Side, PartRules.All<MusicPart>());
+        Assert.Equal(side.Natural.Height - 12, MusicPlan.Sizing(MusicStyle.Side, [.. PartRules.All<MusicPart>().Where(e => e != MusicPart.Title)]).Natural.Height);
+        var noProgress = PartRules.All<MusicPart>().Where(e => e is not (MusicPart.Elapsed or MusicPart.Bar or MusicPart.Length)).ToList();
         Assert.Equal(side.Natural.Height - 8 - 16, MusicPlan.Sizing(MusicStyle.Side, noProgress).Natural.Height);
-        var noCover = MusicElements.All.Where(e => e != MusicElement.Cover).ToList();
+        var noCover = PartRules.All<MusicPart>().Where(e => e != MusicPart.Cover).ToList();
         Assert.Equal(side.Natural.Width - 64 - 12, MusicPlan.Sizing(MusicStyle.Side, noCover).Natural.Width);
     }
 
     [Fact]
     public void S16503_the_side_cover_is_as_tall_as_the_column_at_its_left()
     {
-        var sizing = SizeStretch.Relax(MusicPlan.Sizing(MusicStyle.Side, MusicElements.All));
+        var sizing = SizeStretch.Relax(MusicPlan.Sizing(MusicStyle.Side, PartRules.All<MusicPart>()));
 
         // The inset, the title over the artist line (the transport beside them), 8, the progress line, the inset: 88; the
         // cover 64 beside a column of 300.
         Assert.Equal(new SizeDip(12 + 64 + 12 + 300 + 12, 12 + 20 + 20 + 8 + 16 + 12), sizing.Natural);
         foreach (var (w, h) in new[] { (400.0, 88.0), (900.0, 300.0), (350.0, 96.0), (600.0, 400.0) })
         {
-            var laid = MusicPlan.Lay(MusicStyle.Side, MusicElements.All, w, h, Template);
+            var laid = MusicPlan.Lay(MusicStyle.Side, PartRules.All<MusicPart>(), w, h, Template);
             var cover = laid[MusicSlot.Cover];
             Assert.Equal(cover.Width, cover.Height, 6);
             Assert.Equal(MusicPlan.Inset, cover.X, 6);
@@ -284,7 +285,7 @@ public sealed class MusicPlanTests
     {
         foreach (var (w, h) in new[] { (244.0, 320.0), (520.0, 600.0), (900.0, 300.0) })
         {
-            var laid = MusicPlan.Lay(MusicStyle.Stacked, MusicElements.All, w, h, Template);
+            var laid = MusicPlan.Lay(MusicStyle.Stacked, PartRules.All<MusicPart>(), w, h, Template);
             var cover = laid[MusicSlot.Cover];
             Assert.Equal(cover.Width, cover.Height, 6);
             Assert.Equal(cover.Width, laid[MusicSlot.Length].Right - laid[MusicSlot.Elapsed].X, 6);
@@ -301,7 +302,7 @@ public sealed class MusicPlanTests
     {
         foreach (var (w, h) in new[] { (300.0, 224.0), (900.0, 300.0), (300.0, 600.0) })
         {
-            var laid = MusicPlan.Lay(MusicStyle.FullArt, MusicElements.All, w, h, Template);
+            var laid = MusicPlan.Lay(MusicStyle.FullArt, PartRules.All<MusicPart>(), w, h, Template);
             Assert.True(laid.Band);
             Assert.Equal(new MusicBox(0, 0, w, h), laid[MusicSlot.Cover]);
             var scrim = laid[MusicSlot.Scrim];
@@ -326,9 +327,9 @@ public sealed class MusicPlanTests
     [Fact]
     public void S16506_the_strip_is_one_line_centred_down_with_no_cover()
     {
-        var sizing = SizeStretch.Relax(MusicPlan.Sizing(MusicStyle.Strip, MusicElements.All));
+        var sizing = SizeStretch.Relax(MusicPlan.Sizing(MusicStyle.Strip, PartRules.All<MusicPart>()));
         Assert.Equal(12 + 28 + 12, sizing.Natural.Height);
-        var laid = MusicPlan.Lay(MusicStyle.Strip, MusicElements.All, 600, 60, Template);
+        var laid = MusicPlan.Lay(MusicStyle.Strip, PartRules.All<MusicPart>(), 600, 60, Template);
         Assert.False(laid.Has(MusicSlot.Cover));
         var middle = laid[MusicSlot.PlayPause].Y + (laid[MusicSlot.PlayPause].Height / 2);
         foreach (var part in new[] { MusicSlot.Line, MusicSlot.Elapsed, MusicSlot.Bar, MusicSlot.Length, MusicSlot.Previous, MusicSlot.Next })
@@ -355,18 +356,18 @@ public sealed class MusicPlanTests
             [MusicSlot.Title] = new(4, 2), [MusicSlot.Line] = new(4, 2), [MusicSlot.Subtitle] = new(3, 4),
         };
         var fit = MusicFit.None with { Title = 100, Subtitle = 80, Line = 100, Ink = ink };
-        foreach (var shown in new MusicElement[][]
+        foreach (var shown in new MusicPart[][]
         {
-            [MusicElement.Title],
-            [MusicElement.Title, MusicElement.Artist, MusicElement.PlayPause],
-            [MusicElement.PlayPause],
+            [MusicPart.Title],
+            [MusicPart.Title, MusicPart.Artist, MusicPart.PlayPause],
+            [MusicPart.PlayPause],
         })
         {
             var laid = MusicPlan.Lay(style, shown, w, h, Template, fit);
             var drawn = laid.Parts.Values.ToList();
             var (left, right) = (drawn.Min(b => b.X), w - drawn.Max(b => b.Right));
             var (top, foot) = (drawn.Min(b => b.Y), h - drawn.Max(b => b.Bottom));
-            if (shown.Contains(MusicElement.PlayPause))
+            if (shown.Contains(MusicPart.PlayPause))
             {
                 // [S-16517] The transport stands at the end, on the card's inset; the texts, where shown, at the start.
                 Assert.InRange(right, MusicPlan.Inset - 0.5, MusicPlan.Inset + 0.5);
@@ -405,7 +406,7 @@ public sealed class MusicPlanTests
             [MusicSlot.Title] = new(4, 2), [MusicSlot.Subtitle] = new(3, 4), [MusicSlot.Elapsed] = new(3, 4), [MusicSlot.Length] = new(3, 4),
         };
         var fit = MusicFit.None with { Title = 100, Subtitle = 80, Ink = ink };
-        var laid = MusicPlan.Lay(MusicStyle.Stacked, MusicElements.All, w, h, Template, fit);
+        var laid = MusicPlan.Lay(MusicStyle.Stacked, PartRules.All<MusicPart>(), w, h, Template, fit);
         var cover = laid[MusicSlot.Cover];
         var top = cover.Y;
         var foot = h - laid[MusicSlot.Length].Bottom + (ink[MusicSlot.Length].Under * laid.Scale);
@@ -425,7 +426,7 @@ public sealed class MusicPlanTests
         // Owner, 2026-11-23: "for the now playing widget move the action buttons on the right side of the text and right align them".
         foreach (var (w, h) in new[] { (420.0, 120.0), (900.0, 300.0), (600.0, 600.0) })
         {
-            var laid = MusicPlan.Lay(style, MusicElements.All, w, h, Template);
+            var laid = MusicPlan.Lay(style, PartRules.All<MusicPart>(), w, h, Template);
             var text = style == MusicStyle.Strip ? laid[MusicSlot.Line] : laid[MusicSlot.Title];
             var lastText = style == MusicStyle.Strip ? laid[MusicSlot.Line] : laid[MusicSlot.Subtitle];
             Assert.True(laid[MusicSlot.Previous].X >= text.Right - Tolerance, $"{style} {w}x{h}: the transport is not right of the texts");
@@ -448,9 +449,9 @@ public sealed class MusicPlanTests
         }
 
         // The transport alone stands right-aligned; without it the texts take the width.
-        var alone = MusicPlan.Lay(style, [MusicElement.Previous, MusicElement.PlayPause, MusicElement.Next], 900, 120, Template);
+        var alone = MusicPlan.Lay(style, [MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next], 900, 120, Template);
         Assert.Equal(900 - MusicPlan.Inset, alone[MusicSlot.Next].Right, 6);
-        var texts = MusicPlan.Lay(style, [MusicElement.Title, MusicElement.Artist], 400, 88, Template);
+        var texts = MusicPlan.Lay(style, [MusicPart.Title, MusicPart.Artist], 400, 88, Template);
         var title = style == MusicStyle.Strip ? texts[MusicSlot.Line] : texts[MusicSlot.Title];
         Assert.Equal(400 - MusicPlan.Inset, title.Right, 6);
     }
@@ -464,7 +465,7 @@ public sealed class MusicPlanTests
         // Owner, 2026-11-23: "the now playing widget right now can be resized in the height as well for example, generally
         // speaking this is good but the height resize should be limited to not exceed where the spacings at the bottom or top
         // are not the same as they are in the other widgets too."
-        var sizing = SizeStretch.Relax(MusicPlan.Sizing(style, MusicElements.All));
+        var sizing = SizeStretch.Relax(MusicPlan.Sizing(style, PartRules.All<MusicPart>()));
         Assert.Equal(StretchRoom.Face, sizing.Room);
         Assert.Equal(SizeStretch.Ceiling, sizing.Max.Width);
 
@@ -475,7 +476,7 @@ public sealed class MusicPlanTests
 
             // At its most height the block stands the inset (and the natural's rounding, a DIP or so scaled) over its top and
             // under its foot.
-            var laid = MusicPlan.Lay(style, MusicElements.All, width, most, Template);
+            var laid = MusicPlan.Lay(style, PartRules.All<MusicPart>(), width, most, Template);
             var slack = 3 * width / sizing.Natural.Width;
             Assert.InRange(laid.Parts.Values.Min(b => b.Y), MusicPlan.Inset - 0.5, MusicPlan.Inset + slack);
             Assert.InRange(most - laid.Parts.Values.Max(b => b.Bottom), MusicPlan.Inset - 0.5, MusicPlan.Inset + slack);
@@ -487,10 +488,10 @@ public sealed class MusicPlanTests
     {
         foreach (var style in Styles)
         {
-            var sizing = SizeStretch.Relax(MusicPlan.Sizing(style, [MusicElement.Cover]));
+            var sizing = SizeStretch.Relax(MusicPlan.Sizing(style, [MusicPart.Cover]));
             Assert.Equal(new SizeDip(MusicPlan.CoverSide, MusicPlan.CoverSide), sizing.Natural);
             Assert.Equal(new SizeDip(WidgetSizing.LeastScaled, WidgetSizing.LeastScaled), sizing.Min);
-            var laid = MusicPlan.Lay(style, [MusicElement.Cover], 300, 200, Template);
+            var laid = MusicPlan.Lay(style, [MusicPart.Cover], 300, 200, Template);
             Assert.True(laid.Band);
             Assert.Equal(new MusicBox(0, 0, 300, 200), Assert.Single(laid.Parts).Value);
         }
@@ -508,7 +509,7 @@ public sealed class MusicPlanTests
 
         foreach (var style in Styles)
         {
-            var laid = MusicPlan.Lay(style, MusicElements.All, 600, 300, Template);
+            var laid = MusicPlan.Lay(style, PartRules.All<MusicPart>(), 600, 300, Template);
             var elapsed = laid[MusicSlot.Elapsed];
             var length = laid[MusicSlot.Length];
             Assert.Equal(MusicPlan.TimeWidth(Template) * laid.Scale, length.Width, 6);
@@ -525,10 +526,10 @@ public sealed class MusicPlanTests
     {
         foreach (var style in Styles)
         {
-            var sizing = SizeStretch.Relax(MusicPlan.Sizing(style, MusicElements.All));
-            var natural = MusicPlan.Lay(style, MusicElements.All, sizing.Natural.Width, sizing.Natural.Height, Template);
+            var sizing = SizeStretch.Relax(MusicPlan.Sizing(style, PartRules.All<MusicPart>()));
+            var natural = MusicPlan.Lay(style, PartRules.All<MusicPart>(), sizing.Natural.Width, sizing.Natural.Height, Template);
             var large = SizeStretch.Large(sizing);
-            var big = MusicPlan.Lay(style, MusicElements.All, large.Width, large.Height, Template);
+            var big = MusicPlan.Lay(style, PartRules.All<MusicPart>(), large.Width, large.Height, Template);
             Assert.Equal(natural.Parts.Keys.Order(), big.Parts.Keys.Order());
             Assert.True(big.Scale > natural.Scale, $"{style}");
 
