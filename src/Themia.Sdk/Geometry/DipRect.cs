@@ -16,6 +16,9 @@ public readonly record struct DipRect(double X, double Y, double Width, double H
         => new(left, top, right - left, bottom - top);
 }
 
+/// <summary>[S-11894] A point in DIPs, as <see cref="DipRect"/> is a box in them.</summary>
+public readonly record struct DipPoint(double X, double Y);
+
 /// <summary>
 /// [S-11894] A box in a raster's own pixels: a display's physical pixels (virtual-screen coordinates, what Win32 reports:
 /// a monitor, its work area, a window), or a picture's. Brought to DIPs only through the display's raster scale

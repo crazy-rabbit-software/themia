@@ -329,7 +329,7 @@ public static class SizeFit
 
             // Kept in reach as any rect ([S-09]) where the natural moved it; [S-855] clear of a taskbar it was clear of, so
             // a card that grows is never pushed behind one (one the user hung over a taskbar may stay over it, [S-6608]).
-            stored = stored == widget.Rect ? stored : GridGeometry.Clamp(stored, screen, GridGeometry.ClearSides(widget.Rect, screen.Allowed, screen.Allowed));
+            stored = stored == widget.Rect ? stored : GridGeometry.Clamp(stored, screen, GridGeometry.ClearSides(widget.Rect, screen));
         }
 
         var shown = Shown(stored, limits, screen);

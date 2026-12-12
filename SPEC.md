@@ -7395,22 +7395,22 @@ Countdown C-61 keep-open (above).
 The display watcher, stable monitor identity, the per-display switch and scale, and the geometry
 model that keeps widgets still when the taskbar changes (S-840..S-859).
 
-- **[S-840]** The grid and every stored fraction are laid out on the **whole monitor**, taskbar
-  included. The surface window covers the monitor's bounds but its last pixel row ([S-23]; a pixel short at the foot,
+- **[S-840]** The grid and every stored fraction are of the **whole monitor's size**, taskbar
+  included, and counted from the corner of the display's **visible desktop** ([S-19100]). The surface window covers the monitor's bounds but its last pixel row ([S-23]; a pixel short at the foot,
   `GridGeometry.SurfaceWindow`, so the shell never takes it for a full-screen app); `Metrics` is the monitor's bounds in
   DIPs, never that window's client rect ([S-11892]); the snap grid overlay spans it. Resizing, moving or auto-hiding the taskbar therefore
-  never rescales a widget and moves only one it would newly hide ([S-855] (3)): rendering ignores the work area entirely. Was: the window and
-  the fractions followed the work area, so every taskbar change moved every widget.
+  never rescales a widget and never rewrites a stored place ([S-19104]); a taskbar or dock at the left or top moves the whole layout with the visible desktop's corner ([S-19100]). Was: the window and
+  the fractions followed the work area, so every taskbar change rescaled every widget; then (until 2026-12-12) the layout began at the monitor's corner, so a view shown on two displays kept a taskbar's width free on both sides of both.
 - **[S-841]** The **work area** is the region *new* geometry may use: `ScreenMetrics.Allowed`, the
-  work area as a fraction of the monitor (`GridGeometry.AllowedArea`). Placement, drag, resize, paste,
+  visible desktop's size as a fraction of the monitor's, from the layout's corner (`GridGeometry.DisplayScreen`: it always begins at 0, 0). Placement, drag, resize, paste,
   drop and duplicate settle against it ([S-6608]), so nothing is lost under the taskbar; a rect that
   does not fit shrinks to it, one pushed out of reach slides back to the visible minimum keeping its
   size (a gesture may leave the rest of it behind the taskbar, [S-6608]; a placement lands clear, [S-11]), and one
-  dragged just past the taskbar's edge lands flush with it ([S-6609]). A widget that lay clear of the taskbar and that
-  the taskbar later grows over **moves clear of it**, as little as it takes ([S-855] (3); until 2026-11-20 it stayed
-  under it); one the user hung over its edge stays: load validation keeps it in reach of the whole screen only, and the settle on settled metrics moves it; a
+  dragged just past the taskbar's edge lands flush with it ([S-6609]). A widget that a taskbar at the right or the foot
+  later grows over **stays where it is** ([S-19104]; from 2026-11-20 to 2026-12-12 it moved clear), the part past the
+  work area clipped ([S-851]): load validation keeps it in reach of the whole screen only, and the settle on settled metrics slides back only one that would be lost; a
   desktop icon's widget, of either source, follows the work area by its own rules as Explorer's icons do ([S-5562],
-  [S-11887]). For a view shown on several displays the work area is the part every one of them holds ([S-855]). An unusable work area
+  [S-11887]). For a view shown on several displays the work area is the part every one of them holds ([S-855], [S-19101]). An unusable work area
   (non-finite, empty, off the monitor) allows the whole screen. An auto-hidden taskbar reserves
   nothing, so the whole screen is allowed.
 - **[S-842]** A display's id is its monitor **device interface path** (from
@@ -7489,59 +7489,85 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   (`AppHost.SettleSurfaces`, also at the end of each display pass) that runs what waited. A pass at
   provisional metrics then real ones stores what the real ones alone do. Tests `SurfaceMetricsTests`,
   `SettledMetricsTests` (Modules).
-- **[S-855]** **Every taskbar is kept clear by placement and by a change of displays, on every display that shows the view; a gesture may still go over one ([S-6608])** (owner, 2026-11-20: "themia does
+- **[S-855]** **Every taskbar is kept clear by placement, on every display that shows the view; a gesture may still go over one ([S-6608]); no stored place is rewritten for one ([S-19104])** (owner, 2026-11-20: "themia does
   not properly take the taskbars into account, when i show the same view on two screens it calculates the center
   without the taskbar this leads to hidden widgets on both screens. fix this. (happens on left and right taskbars
   like i have it.)"; two 2560 × 1440 panels side by side, the taskbar on the left of one and on the right of the
-  other). Stored fractions are of each display's whole monitor ([S-840]), so one view on both showed a widget laid
-  flush with one work area's edge under the other display's taskbar: a gesture settled against its own display's work
-  area only, the icons' settle against the first display showing the view, and a widget hanging over a taskbar's edge
-  ([S-6608]) or one a taskbar grew over ([S-841], until now) stayed under it. Now: (1) **a view's work area is the
-  part of the screen every display showing it holds in its work area** (`GridGeometry.SharedAllowed`; a surface's
-  `Metrics` carries it, through `AppHost.SharedAllowed`): placement and its ghost, a paste, a hand-off, a drag, a
-  block's move, a resize, the arrow keys, a refit, the desktop icons' arrivals, settle, auto arrange and sort, and the
-  fences all lay geometry inside it, so what is put on one display is clear of the other's taskbar; each display's
-  own chrome (the edit bar, its flyouts and the add page, the view bar, the notices, the placement line) stands in
-  its own work area (`DesktopWindow.WorkArea`). (2) **A taskbar's edge is a strip's** (`GridGeometry.Strips`): an
-  allowed area's side that ends inside the monitor ends at a strip another program reserved (the taskbar on any side,
-  a dock registered as an appbar, on this display or another showing the view). A gesture may take a widget over it
-  to the visible minimum ([S-6608]; owner, 2026-11-21: "the widgets should be able to go over the screen"); what is
-  **placed** lands wholly clear of it (`GridGeometry.Land`, `BlockGeometry.PlaceAt`/`Land`: a new widget, a paste, a
-  ready-made group, a hand-off, [S-11], [S-77]), so nothing lands hidden behind one. An auto-hidden taskbar reserves
-  nothing: its edge is the monitor's. (3) **What is stored is settled by two rules, and only two** (`WorkAreaSettle`,
-  in every mutation, on settled metrics [S-854]; a display pass or a work-area change runs one): **(a) nothing is
-  lost**: every widget keeps the visible minimum on its view's work area on each axis, sliding back only that far (a
-  set of touching widgets by one translation where one does it); a widget the user hung over a taskbar stays where it
-  is, through every change after. **(b) Nothing is newly hidden by a change of the area**: a view remembers the area
-  its widgets were laid on (`ViewState.WorkArea`, `workArea` in the file; none yet: the whole monitor, laid on no work
-  area, as a file from before or another PC), and when it is shown in another (on a second display, on another display
-  alone, under a taskbar that moved, grew or stopped hiding), a widget that lay inside that area on a side and would
-  now reach past a taskbar's edge on it (`GridGeometry.ClearSides`) moves in as little as it takes: **the whole view by
-  one translation** where that holds every widget (a layout made on one display slides whole into the shared part: its
-  joins, gaps and alignment kept), else **each set of touching widgets by its own** ([S-2240]: a join stays a join),
-  carrying a widget it comes to lie over by as much (their gap kept); a set wider than the room is kept in it widget by
-  widget. A widget that reached past the old area's edge on an axis (the user's overhang, over a taskbar or the monitor's
-  own edge) is left on that axis to rule (a). Then the new area is remembered. A refit that grows a card keeps it clear
-  of a taskbar it was clear of ([S-2447]). The desktop's icons keep their own settle ([S-11887]); nothing is ever resized
-  by it. The undo snapshot does not hold the area (showing a view is navigating, [S-886]). A widget placed at a
-  display's work-area centre lands centred there, never on the monitor's centre. Tests `TaskbarSidesTests.S855_` (a view
-  laid on no area yet: the owner's two displays with every widget inside each work area, the pair joined, the neighbour
-  carried, nothing clear moved; a layout sliding whole; a set wider than the room; an unsettled display waits; icons left
-  alone; laid on the left display then shown on both: what the right taskbar would hide moves, the user's overhang over
-  the left taskbar stays; a taskbar that grew; the area remembered; a bad area repaired) and `TaskbarSidesTests.S6608_`
-  (a gesture over every taskbar side to the visible minimum, a placement there clear; a widget hung over a taskbar kept
-  through every settle; one wholly behind it brought out only to the visible minimum), `WorkAreaGeometryTests.S6608_S855_`,
-  `S11_S855_`, `S31a_S6608_S855_`, `EdgeOverhangTests.S6608_S855_`, `WidgetSizingTests.S2447_S855_`. `--check displays
-  <outDir>` lays one view against both work areas on two stand-in displays whose taskbars are on opposite sides
-  (2560 × 1440, 72 pixels) through a real host and surfaces, and checks every card against each display's own work
+  other). (1) **A view's work area is the part of the layout every display showing it holds on its visible desktop**
+  (`GridGeometry.Shared`, `SharedAllowed`; a surface's `Metrics` carries it, through `AppHost.SharedLayout`; [S-19101]):
+  placement and its ghost, a paste, a hand-off, a drag, a block's move, a resize, the arrow keys, a refit, the desktop
+  icons' arrivals, settle, auto arrange and sort, and the fences all lay geometry inside it, so what is put on one
+  display is clear of the other's taskbar; each display's own chrome (the edit bar, its flyouts and the add page, the
+  view bar, the notices, the placement line) stands in its own work area (`DesktopWindow.WorkArea`). (2) **A taskbar's
+  edge is a strip's** (`GridGeometry.Strips`, `ScreenMetrics.Bars`): a side of the layout where the work area ends
+  inside the display, on this display or another showing the view (the taskbar on any side, a dock registered as an
+  appbar). A gesture may take a widget over it to the visible minimum ([S-6608]; owner, 2026-11-21: "the widgets should
+  be able to go over the screen"); what is **placed** lands wholly clear of it (`GridGeometry.Land`,
+  `BlockGeometry.PlaceAt`/`Land`: a new widget, a paste, a ready-made group, a hand-off, [S-11], [S-77]), so nothing
+  lands hidden behind one; a side that is the display's own edge is still hung over. An auto-hidden taskbar reserves
+  nothing: its edge is the monitor's. (3) **What is stored is settled by one rule** (`WorkAreaSettle`, in every
+  mutation, on settled metrics [S-854]; a display pass or a work-area change runs one): **nothing is lost**: every
+  widget keeps the visible minimum on its view's work area on each axis, sliding back only that far (a set of touching
+  widgets by one translation where one does it); everything else stays where it is ([S-19104]). A refit that grows a
+  card keeps it clear of a taskbar it was clear of ([S-2447]). The desktop's icons keep their own settle ([S-11887]);
+  nothing is ever resized by it. A widget placed at a display's work-area centre lands centred there, never on the
+  monitor's centre. Tests `TaskbarSidesTests.S855_` (the shared area of two displays, areas that share nothing, a
+  placement at either far edge clear of both taskbars, held by a taskbar and still hung over the display's own edge,
+  centred in the work area; an unsettled display waits; icons left alone), `TaskbarSidesTests.S6608_` (a gesture over
+  every taskbar side to the visible minimum, a placement there clear; one wholly behind a taskbar brought out only to
+  the visible minimum), `WorkAreaGeometryTests.S6608_S855_`, `S11_S855_`, `S31a_S6608_S855_`,
+  `EdgeOverhangTests.S6608_S855_`, `WidgetSizingTests.S2447_S855_`. `--check displays <outDir>` shows one view on two
+  stand-in displays whose taskbars are on opposite sides (2560 × 1440, 72 pixels) through a real host and surfaces, and
+  checks that each display begins the layout at its own visible corner, every card against each display's own work
   area, where a widget placed at either far edge lands, a widget dragged half over each display's own taskbar (it stays
   there through the settles after, partly behind it, the visible minimum on both work areas), each edit bar's room, and a
-  second view laid on the left display alone then shown on both (the widget flush with the right monitor edge moves
-  clear of the right taskbar, the one hung over the left taskbar stays, placements land clear of both) (`displays.txt`,
-  PASS or FAIL; `display-left.png`, `display-right.png`, `display-left-work.png`, `display-right-work.png` with each
-  taskbar's strip tinted). **Needs a live check** on the owner's two displays: the real work areas, a real drag over the
-  left and the right taskbar on each display (the part behind it clipped, the card grabbed back by what shows), a
-  placement on each, a view shown on the other display, a taskbar moved or set to auto-hide.
+  second view shown on both whose widgets are stored exactly as before (`displays.txt`, PASS or FAIL;
+  `display-left.png`, `display-right.png`, `display-left-work.png`, `display-right-work.png` with each taskbar's strip
+  tinted). **Needs a live check** on the owner's two displays: the real work areas, a real drag over the left and the
+  right taskbar on each display (the part behind it clipped, the card grabbed back by what shows), a placement on each,
+  a view shown on the other display, a taskbar moved or set to auto-hide.
+- **[S-19100]** **The layout begins at the corner of the display's visible desktop** (owner, 2026-12-12: "fix it so
+  that the layout is only for the area that is actually visible on the display. without the sidebar included. right now
+  on both sides there has to be a space beacause the layout is tacked on the whole screen although it should be tacked on
+  the visible desktop background only", "the layout is a little shiften on both screens in the end. never stretch the
+  layout though or change the grid resolution. the location of the widgets need to be stable in every circumstance.";
+  his displays: a dock 59 pixels wide on the right of one and on the left of the other). A display's metrics carry
+  where the layout's corner (the stored fraction 0, 0) stands on it (`ScreenMetrics.Origin`, DIPs from the display's
+  corner: the work area's corner, so past a taskbar or dock at its left or top, on whole device pixels;
+  `GridGeometry.DisplayScreen(display, workArea, scale)`, the one maker). The one painter adds it
+  (`GridGeometry.PaintedCell`: rounded in the layout, then moved, so two cards meet on the same pixels on every
+  display). **Nothing is stretched**: a fraction is still of the monitor's size, the grid's cells and pitch are the
+  monitor's ([S-01], `GridDims`), a widget is as large as before. Asked whether the layout moves with the visible
+  desktop when a sidebar hides or shows, he said "Yes, move with it": a taskbar or dock that appears, hides or changes
+  its width at the left or top moves the whole layout with it on that display, and stores nothing. Tests
+  `TaskbarSidesTests.S19100_` (the corner per taskbar side; never stretched, the same grid; whole device pixels at his
+  dock's 59; a taskbar that hides moves the layout and stores nothing), `WorkAreaGeometryTests.S840_S19100_`,
+  `S841_S19100_`.
+- **[S-19101]** **One view fills every display that shows it, with no margin for another display's taskbar.** Each
+  display's allowed area begins at its own layout's corner, so the area a view shown on several displays shares is the
+  smallest extent on each axis (`GridGeometry.Shared`): on his two displays the whole width between dock and far edge
+  on both, where the old rule (the intersection on the monitor) kept the dock's width free on both sides of both. A
+  display larger than the shared area keeps the rest at its right or foot. The regression test:
+  `TaskbarSidesTests.S19101_one_view_fills_two_displays_whose_taskbars_are_on_different_sides_with_no_margin_for_the_others`.
+- **[S-19102]** **A point of a surface becomes a place in the layout one way, and back** (`GridGeometry.FractionAt`,
+  `FractionOf` for a box, `PointAt`; the surface's `FractionOfDip`, the host's `AppHost.Fraction`): a press, a drop, a
+  rubber band, a drawn fence, a menu's landing hint, a hand-off to another display and the screen boxes the desktop's
+  selection reads (`DesktopWindow.LayoutCorner`) all count from the layout's corner. Test `TaskbarSidesTests.S19102_`.
+- **[S-19103]** **What draws the layout in a layer of its own stands at the layout's corner** and counts from its own
+  (`ScreenMetrics.Local()`): the snap grid, the local grid and the widget gallery's layer are placed at the origin
+  (`DesktopWindow.AtLayoutCorner`), so a grid line is where a card's edge is and a gallery cell is a desktop cell; the
+  gallery's well still shows the display's wallpaper from the display's corner. A picture of the desktop on a page (the
+  Appearance preview, the style picker) draws from its own corner. Chrome (the edit bar, flyouts, notices) stays in the
+  display's own DIPs (`GridGeometry.AllowedDips` adds the origin).
+- **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
+  to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
+  area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for
+  it (`ViewState.WorkArea`, `workArea` in the file), are gone: with the layout begun at the visible corner a taskbar at
+  the left or top hides nothing, and one that grows at the right or foot, or a second display with less room, leaves
+  the widgets past it where they are, the part past the work area clipped ([S-851]), until the user moves them. Only a
+  widget that would be lost keeps the visible minimum ([S-855] (3)). Dropping the push-in rule is the builder's reading
+  of "stable in every circumstance", not the owner's sentence. Tests `TaskbarSidesTests.S19104_` (the owner's view
+  through every display and taskbar side unchanged; a taskbar that grew).
 
 Not ported, deliberately: the original's legacy ordinal-key migration ([MI-03]/[MI-04]; no
 compatibility, by decision); its ~1 s work-area self-heal sweep ([DW-04]), which polls, replaced by

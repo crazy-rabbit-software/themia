@@ -120,7 +120,7 @@ public class EdgeOverhangTests
     public void S6608_S855_a_widget_goes_under_the_taskbar_keeping_the_visible_minimum_and_a_placed_one_lands_clear()
     {
         // Owner, 2026-11-21: "the widgets should be able to go over the screen": a taskbar's edge too.
-        var screen = Screen with { Allowed = new FracRect(0, 0, 1, 1032.0 / 1080) };
+        var screen = Screen with { Allowed = new FracRect(0, 0, 1, 1032.0 / 1080), Bars = new EdgeHolds(false, false, false, true) };
 
         var settled = GridGeometry.Clamp(new FracRect(0.4, 0.99, 0.2, 0.2), screen);
         Assert.Equal((1032.0 - GridGeometry.MinVisibleDip) / 1080, settled.Y, 9);
@@ -214,7 +214,7 @@ public class EdgeOverhangTests
     public void S6609_a_resized_edge_within_the_magnet_lands_flush_on_a_taskbar_off_the_grid()
     {
         // 1032 is not a line of the 10-DIP grid; the magnet still puts the edge exactly on it.
-        var screen = Screen with { Allowed = new FracRect(0, 0, 1, 1032.0 / 1080) };
+        var screen = Screen with { Allowed = new FracRect(0, 0, 1, 1032.0 / 1080), Bars = new EdgeHolds(false, false, false, true) };
         var start = new FracRect(0.2, 0.7, 0.2, 0.15);
         var dy = (1035.0 / 1080) - start.Bottom;
 
@@ -239,7 +239,7 @@ public class EdgeOverhangTests
 
     // ---- [S-2330] No Over the edge setting: every gesture may go over every edge, a taskbar's too ----
 
-    private static readonly ScreenMetrics Taskbar = new(1920, 1080) { Allowed = new FracRect(0, 0, 1, 1000.0 / 1080) };
+    private static readonly ScreenMetrics Taskbar = new(1920, 1080) { Allowed = new FracRect(0, 0, 1, 1000.0 / 1080), Bars = new EdgeHolds(false, false, false, true) };
 
     [Fact]
     public void S2330_a_resized_edge_always_goes_over_the_monitors_edge_and_stops_at_the_visible_minimum()

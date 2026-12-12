@@ -24,7 +24,7 @@ public sealed class ShowcaseViewsTests
     private static readonly WidgetId Notes = new("notes");
 
     private static ScreenMetrics Screen(double width, double height, DeviceRect work)
-        => new(width, height) { Allowed = GridGeometry.AllowedArea(new DeviceRect(0, 0, width, height), work) };
+        => GridGeometry.DisplayScreen(new DeviceRect(0, 0, width, height), work, 1);
 
     private static List<ShowcaseKind> AllKinds()
         => [.. ModuleCatalog.Widgets.Select(w => w.Id).ToArray().Select(k => new ShowcaseKind(k, k.ToString(), ""))];
@@ -49,7 +49,7 @@ public sealed class ShowcaseViewsTests
     public void S1810_no_two_widgets_of_a_view_overlap_and_all_sit_inside_the_work_area(string name)
     {
         var screen = Named(name);
-        var work = GridGeometry.AllowedDips(screen);
+        var work = GridGeometry.AllowedDips(screen.Local());
 
         foreach (var view in ShowcaseViews.Build(AllKinds(), screen))
         {
@@ -193,7 +193,7 @@ public sealed class ShowcaseViewsTests
     public void S1812_a_size_larger_than_the_work_area_is_shrunk_to_it()
     {
         var views = ShowcaseViews.Build([new(Notes, "Notes", "x")], Tiny);
-        var work = GridGeometry.AllowedDips(Tiny);
+        var work = GridGeometry.AllowedDips(Tiny.Local());
 
         Assert.Equal(3, views.Sum(v => v.Widgets.Count));
         Assert.All(views.SelectMany(v => v.Widgets), w =>

@@ -565,7 +565,8 @@ internal sealed partial class AppHost
             return;
         }
 
-        var hint = new DesktopLandingHint(surface.CurrentViewId, dip.X / metrics.Width, dip.Y / metrics.Height, []);
+        var (hintX, hintY) = Fraction(dip, metrics);
+        var hint = new DesktopLandingHint(surface.CurrentViewId, hintX, hintY, []);
         switch (command)
         {
             case DesktopMenuCommand.AutoArrangeIcons:
@@ -680,7 +681,8 @@ internal sealed partial class AppHost
 
         // [S-13102] What New › made is one step of the undo log (its undo recycles it), as Explorer's Undo New.
         var undo = Directory.Exists(created) ? DesktopFileUndoKind.NewFolder : DesktopFileUndoKind.NewFile;
-        ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, dip.X / metrics.Width, dip.Y / metrics.Height, [name], Renames: true) { Undo = undo });
+        var (madeX, madeY) = Fraction(dip, metrics);
+        ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, madeX, madeY, [name], Renames: true) { Undo = undo });
     }
 
     /// <summary>
@@ -702,7 +704,8 @@ internal sealed partial class AppHost
             var choice = ShellContextMenu.ShowForDesktop(x, y, surface.Hwnd);
             if (choice.Ran)
             {
-                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, dip.X / metrics.Width, dip.Y / metrics.Height, [], Renames: choice.New));
+                var (ranX, ranY) = Fraction(dip, metrics);
+                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, ranX, ranY, [], Renames: choice.New));
             }
         }
         catch (Exception ex)

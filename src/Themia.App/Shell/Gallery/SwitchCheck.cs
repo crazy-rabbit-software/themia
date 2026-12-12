@@ -112,7 +112,7 @@ internal static class SwitchCheck
             var busy = options.Pictures is not null;
             var (width, height) = busy ? (2560, 1440) : (Width, Height);
             var monitor = StandInDesktop.Display(DisplayId, StandInDesktop.OffScreen(width, height));
-            var screen = new ScreenMetrics(width, height) { Allowed = GridGeometry.AllowedArea(monitor.Info.Bounds, monitor.Info.WorkArea) };
+            var screen = GridGeometry.DisplayScreen(monitor.Info.Bounds, monitor.Info.WorkArea, 1);
 
             var empty = ViewState.Create("Empty");
             var state = new AppState { Views = [empty], ActiveViewId = empty.Id };

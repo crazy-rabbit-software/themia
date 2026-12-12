@@ -115,7 +115,7 @@ internal sealed partial class DesktopWindow
 
         // A page before this one still holding it lets go first.
         _keptPreviewShown?.Dispose();
-        _keptPreview ??= new AppearancePreview(Backdrop, metrics, () => _host.State.Design);
+        _keptPreview ??= new AppearancePreview(Backdrop, metrics.Local(), () => _host.State.Design);
         _keptPreviewLocale = Core.Localization.Strings.Current;
         _keptPreviewShown = new AppearancePreview.Kept(_keptPreview);
         return _keptPreviewShown;

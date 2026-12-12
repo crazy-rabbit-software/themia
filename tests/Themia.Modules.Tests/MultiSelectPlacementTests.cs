@@ -369,7 +369,7 @@ public sealed class MultiSelectPlacementTests
     [Fact]
     public void S1587_S855_a_new_widget_on_the_taskbar_lands_wholly_above_it()
     {
-        var screen = new ScreenMetrics(1000, 1000) { Allowed = new FracRect(0, 0, 1, 0.95) };
+        var screen = GridGeometry.DisplayScreen(new DeviceRect(0, 0, 1000, 1000), new DeviceRect(0, 0, 1000, 950), 1);
 
         var rect = PlacementPayload.ForNew(new WidgetId("clock"), 200, 100).Plan(0.5, 0.99, screen).Added[0].Rect;
 

@@ -71,7 +71,7 @@ public static class BlockGeometry
     {
         var dx = double.IsFinite(xFrac) ? xFrac - (anchor.X + (anchor.W / 2)) : 0;
         var dy = double.IsFinite(yFrac) ? yFrac - (anchor.Y + (anchor.H / 2)) : 0;
-        return Settle(rects, dx, dy, screen, GridGeometry.Strips(screen.Allowed));
+        return Settle(rects, dx, dy, screen, GridGeometry.Strips(screen));
     }
 
     /// <summary>One rect of the block, moved by the block's delta and kept in reach ([S-09]).</summary>

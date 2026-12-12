@@ -300,13 +300,17 @@ internal sealed partial class DesktopWindow
         GalleryAfterPlacing();
     }
 
-    /// <summary>Where a point in this surface's own coordinates falls, as a fraction of it.</summary>
+    /// <summary>[S-19102] Where a point in this surface's own coordinates falls, as a fraction of the layout it shows.</summary>
     private (double X, double Y) FractionOfDip(Point dip)
     {
         var metrics = Metrics;
-        return metrics.IsUsable
-            ? (Math.Clamp(dip.X / metrics.Width, 0, 1), Math.Clamp(dip.Y / metrics.Height, 0, 1))
-            : (0.5, 0.5);
+        if (!metrics.IsUsable)
+        {
+            return (0.5, 0.5);
+        }
+
+        var (x, y) = GridGeometry.FractionAt(new DipPoint(dip.X, dip.Y), metrics);
+        return (Math.Clamp(x, 0, 1), Math.Clamp(y, 0, 1));
     }
 
     private void OnRootPointerMoved(object sender, PointerRoutedEventArgs e)

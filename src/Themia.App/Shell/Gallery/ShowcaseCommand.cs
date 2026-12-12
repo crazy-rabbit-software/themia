@@ -152,10 +152,7 @@ internal static class ShowcaseCommand
         var scale = handle != 0 && Win32.GetDpiForMonitor(handle, EffectiveDpi, out var dpi, out _) == 0 && dpi > 0 ? dpi / 96.0 : 1.0;
 
         var info = primary.Info;
-        var screen = new ScreenMetrics(primary.Bounds.Width / scale, primary.Bounds.Height / scale)
-        {
-            Allowed = GridGeometry.AllowedArea(info.Bounds, info.WorkArea),
-        };
+        var screen = GridGeometry.DisplayScreen(info.Bounds, info.WorkArea, scale);
 
         return (screen, primary.Id);
     }

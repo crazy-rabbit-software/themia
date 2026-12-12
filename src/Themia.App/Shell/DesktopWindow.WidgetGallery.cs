@@ -118,9 +118,14 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        // [S-19103] The gallery draws the layout in its own layer, which stands at the layout's corner: what it is told of
+        // the surface (the work area, the bar's foot, the allowed area) is told from that corner.
+        var corner = metrics.Origin;
+        AtLayoutCorner(_galleryLayer, metrics);
+        DipRect Local(DipRect r) => r with { X = r.X - corner.X, Y = r.Y - corner.Y };
         var area = WorkArea;
         var bar = EditBarRect(area);
-        gallery.Place(metrics, RasterScale, area, bar.Y + bar.Height, GridGeometry.AllowedDips(metrics), SizesNow.Scale, _editBar.GalleryBox(_galleryLayer));
+        gallery.Place(metrics.Local(), RasterScale, Local(area), bar.Y + bar.Height - corner.Y, Local(GridGeometry.AllowedDips(metrics)), SizesNow.Scale, _editBar.GalleryBox(_galleryLayer), corner);
     }
 
     /// <summary>[S-13018] Enter's one widget into the lassoed area the gallery was opened for, at once; false: none, or it did not go.</summary>
@@ -146,7 +151,9 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        var (x, y) = FractionOfDip(at);
+        // [S-19103] The gallery's point is its layer's: from the layout's corner.
+        var corner = Metrics.Origin;
+        var (x, y) = FractionOfDip(new Point(at.X + corner.X, at.Y + corner.Y));
         if (PlacementPayload.ForGallery(screen, ids, x, y) is not { } payload)
         {
             return;

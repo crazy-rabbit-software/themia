@@ -217,14 +217,14 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-855] The area new geometry of <paramref name="viewId"/> may use: the part of the screen every live display
-    /// showing it holds in its work area (<paramref name="own"/>, the asking display's, among them), so what is placed,
-    /// moved or resized on one display is never under another's taskbar.
+    /// [S-855] [S-19101] <paramref name="own"/> (the asking display's metrics) as <paramref name="viewId"/> lays out on
+    /// it: the area new geometry may use the part of the layout every live display showing the view holds on its visible
+    /// desktop, so what is placed, moved or resized on one display is never under another's taskbar.
     /// </summary>
-    internal FracRect SharedAllowed(string viewId, FracRect own)
-        => GridGeometry.SharedAllowed(_windows
+    internal ScreenMetrics SharedLayout(string viewId, ScreenMetrics own)
+        => GridGeometry.Shared(own, _windows
             .Where(w => w.IsAlive && string.Equals(w.CurrentViewId, viewId, StringComparison.Ordinal))
-            .Select(w => w.OwnAllowed)
+            .Select(w => w.OwnMetrics)
             .Append(own));
 
     /// <summary>
