@@ -304,24 +304,28 @@ public sealed class ChartPlotTests
         Assert.Equal(1, new ChartModel { Low = 0, High = 10 }.Fraction(15));
     }
 
-    /// <summary>[S-16450] Columns spread across the plot edge to edge: the first on its left edge, the last on its right, alike, 4 apart.</summary>
+    /// <summary>[S-16450] Columns spread across the plot edge to edge: the first's left side on its left edge, the last's right side on its right, alike apart.</summary>
     [Theory]
     [InlineData(8, 900)]
     [InlineData(8, 220)]
-    [InlineData(1, 300)]
+    [InlineData(7, 300)]
     public void S16450_columns_spread_edge_to_edge(int count, double width)
     {
-        var first = ChartPlot.Spread(0, count, width);
-        var last = ChartPlot.Spread(count - 1, count, width);
+        var bar = ChartPlot.BarWidth(width / count);
 
-        Assert.Equal(0, first.Left);
-        Assert.Equal(width, last.Left + last.Width, 6);
-        Assert.Equal(first.Width, last.Width, 6);
-        if (count > 1)
-        {
-            Assert.Equal(FamilySpace.S1, ChartPlot.Spread(1, count, width).Left - first.Width, 6);
-        }
+        Assert.Equal(bar / 2, ChartPlot.BarX(0, count, width), 6);
+        Assert.Equal(width - (bar / 2), ChartPlot.BarX(count - 1, count, width), 6);
+        var step = ChartPlot.BarX(1, count, width) - ChartPlot.BarX(0, count, width);
+        Assert.All(Enumerable.Range(1, count - 1), i => Assert.Equal(step, ChartPlot.BarX(i, count, width) - ChartPlot.BarX(i - 1, count, width), 6));
+        Assert.True(step > bar, "two columns never touch");
+    }
 
-        Assert.Equal((0.0, 0.0), ChartPlot.Spread(0, 0, width));
+    /// <summary>[S-19110] One slot stands in the plot's middle; no slots or no width, nowhere.</summary>
+    [Fact]
+    public void S19110_one_slot_stands_in_the_middle_and_nothing_is_nowhere()
+    {
+        Assert.Equal(150, ChartPlot.BarX(0, 1, 300));
+        Assert.Equal(0, ChartPlot.BarX(0, 0, 300));
+        Assert.Equal(0, ChartPlot.BarX(2, 7, 0));
     }
 }

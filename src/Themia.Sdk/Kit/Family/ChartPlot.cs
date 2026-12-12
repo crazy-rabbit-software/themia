@@ -227,19 +227,20 @@ public static class ChartPlot
     };
 
     /// <summary>
-    /// [S-16450] Column <paramref name="index"/> of <paramref name="count"/> spread across a plot <paramref name="width"/> wide
-    /// edge to edge (owner, 2026-11-19: "Plot edge to edge"): the first on the left edge, the last on the right, the columns
-    /// alike and 4 apart (a rain hour's columns stood 48 DIP in from the sides with 96 between them at 900 wide).
+    /// [S-16450] [S-19110] Where column <paramref name="index"/> of <paramref name="count"/> slots stands (its middle) across a
+    /// plot <paramref name="width"/> wide, edge to edge (owner, 2026-11-19: "Plot edge to edge"): the first column's left side
+    /// on the plot's left edge, the last's right side on its right, the middles alike apart, each column the one bar look's
+    /// width (<see cref="BarWidth"/> of its cell). One slot stands in the middle.
     /// </summary>
-    public static (double Left, double Width) Spread(int index, int count, double width)
+    public static double BarX(int index, int count, double width)
     {
         if (count <= 0 || !(width > 0))
         {
-            return (0, 0);
+            return 0;
         }
 
-        var each = Math.Max(0, (width - ((count - 1) * FamilySpace.S1)) / count);
-        return (index * (each + FamilySpace.S1), each);
+        var bar = BarWidth(width / count);
+        return count == 1 ? width / 2 : (bar / 2) + (index * (width - bar) / (count - 1));
     }
 
     /// <summary>[S-6750] A column's or a candle's width in its cell: its share of the cell, at least the stroke, at most a large icon's half.</summary>

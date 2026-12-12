@@ -17,39 +17,38 @@ lines, JSON context), `RainNextHourConfig.cs`, `RainNextHourView.cs` (it reads t
   setting beyond the place and the location name.
 - **[S-5121]** `RainInterest`; the weather cadence ([S-3780]). The sentence is re-read from the held
   nowcast every minute, so "in 30 min" counts down between fetches.
-- **[S-5125]** The bars are the one chart's columns ([S-6750], `RainLayout.Chart`), one per quarter hour in equal
-  cells across the card, edge to edge ([S-6754]), each in its track to the card's foot ([S-16436]), filled from the foot on
-  a fixed scale (heavy rain fills the chart), a wet quarter never under 8 %, a dry one its track alone; the window's two
-  ends over the tracks' feet in Caption tertiary on their scrim ("Now" and the time two hours on, at the inset off the
-  foot), left to right in every language.
+- **[S-5125]** The bars are the one chart's columns ([S-6750], `RainLayout.Chart`), one per quarter hour, spread
+  across the card edge to edge ([S-6754], [S-16450]), in the one bar look ([S-19110]): round, no track behind them, risen
+  from the columns' foot on a fixed scale (heavy rain fills the chart), a wet quarter never under 8 %, a dry one its rest
+  (the least column, muted); the window's two ends under them in Caption tertiary ("Now" and the time two hours on, at the
+  inset), left to right in every language.
 - **[S-5126]** The layout (`RainLayout`): the plot is the card's whole box ([S-6754]: the view owns its top edge);
   over its top, at the inset, the sentence on one Title line (its ellipsis where the card is narrow); then the caption
-  (Body, secondary: the heaviest rain, the total, the chance; its ellipsis too); then 8 down the columns' tracks, to the
-  card's foot, the time line over their feet ([S-16436]). A dry window or one too short to speak for the hour is the same
+  (Body, secondary: the heaviest rain, the total, the chance; its ellipsis too); then 8 down the columns, the time line
+  under them at the card's foot ([S-16436]). A dry window or one too short to speak for the hour is the same
   face ([S-16437]); no answer at all keeps it too ([S-6753]: never no chart).
 - **[S-16435]** **The card lights under the pointer** (WR-13, [S-15745]): it is one item that opens the forecast on a click
   ([S-2037]), so the item layer's hover fill lights it whole under the pointer and its pressed fill pressed (`OpensLight`),
   never in edit mode or while it has no place.
-- **[S-16436]** **The columns stand in their tracks to the card's foot** (owner, 2026-11-19: "Plot edge to edge", the
-  plot and its fill reach the card's edges, the labels stand inside it, over the plot; "even if there is no rain in the
-  next two hours ... it should show the default values in the graph"): the one chart's columns in tracks
-  (`ChartModel.Tracks`, `RainLayout.Chart`): each quarter's track runs from the band's top (under the sentence) to the
-  card's foot in the Track role, its rain rising from the foot in the accent, a dry quarter its track alone; "Now" and the
-  window's end are written over the tracks' feet on their scrim, inside the plot. Before, the columns stood 32.7 DIP over
-  the foot with the ends under them, a dry hour a 1-DIP hairline. Test `RainNextHourTests.S16436_`.
+- **[S-16436]** **Every quarter shows, a dry one too** (owner, 2026-11-19: "even if there is no rain in the
+  next two hours ... it should show the default values in the graph"): a dry quarter is its rest, the least column in the
+  Track role (`ChartModel.Rests`, `RainLayout.Chart`), never a gap or a bare hairline. From 2026-11-19 to 2026-12-12 each
+  quarter stood in a track from under the sentence to the card's foot, the ends written over the tracks' feet on a scrim;
+  the tracks went with [S-19110] (owner, 2026-12-12: "the screentime graph or rain graph should have the same look as the
+  other bar charts"). Test `RainNextHourTests.S16436_`.
 - **[S-16437]** **One face in every state, the sentence on the inset** (WR-1, WR-10): the sentence's capitals stand on the
   card's inset (`RainLayout.SentenceTop`: the inset less the room over the Title line's capitals; they stood 19.3 down); a
   dry window's sentence ("No rain in the next 2 hours") is the Title line and the hour's chance its caption, as a wet
-  one's; with no nowcast the sentence is "--", unavailable, and why ("Can't reach the service") the caption, the tracks
-  under them. Test `RainNextHourTests.S16437_`.
+  one's; with no nowcast the sentence is "--", unavailable, and why ("Can't reach the service") the caption, the quarters
+  at rest under them. Test `RainNextHourTests.S16437_`.
 - **[S-16450]** **The columns spread edge to edge** (owner, 2026-11-19: "Plot edge to edge"; the re-audit of 2026-11-23: at
-  900 × 300 the first column stood 48 DIP in from the left, 96 DIP between them): the quarters' columns and their tracks
-  share the plot's width, the first on its left edge and the last on its right, alike and 4 apart (`ChartPlot.Spread`),
-  round at the top by the family's radius. Test `ChartPlotTests.S16450_`.
+  900 × 300 the first column stood 48 DIP in from the left, 96 DIP between them): the first column's left side on the
+  plot's left edge, the last's right side on its right, the middles alike apart, each the one bar look's width
+  (`ChartPlot.BarX`, `BarWidth`). Test `ChartPlotTests.S16450_`.
 - **[S-16451]** **A short card scales the words down** (WR-14, owner 2026-11-19: "for the widgets that can scale there
   should basically be no lower limit except for one that makes sense so you can still see the widget"): the sentence and
   its caption are drawn smaller as one where the card does not hold them over the plot's least (the ends' line and 8 of the
-  tracks, `RainLayout.PlotLeast`), down to the caption's 9 (`RainLayout.TextScale`, `OverAt`, their capitals on the inset);
+  columns, `RainLayout.PlotLeast`), down to the caption's 9 (`RainLayout.TextScale`, `OverAt`, their capitals on the inset);
   the card's least is the words at that scale over the plot's least (87 tall, 160 wide; it was 220 × 148, every desk size
   forced to 148). Test `RainNextHourTests.S16451_`.
 - **[S-11140]** **An atom** ([S-11170]): the sentence, its caption and the bars, the same at every size
