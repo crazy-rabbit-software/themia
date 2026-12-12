@@ -80,8 +80,16 @@ public static class DesktopCell
     /// <summary>The highlight's bottom edge to the cell's (with every name line used): what keeps Explorer's 100 between rows at medium icons.</summary>
     public const double Below = 11;
 
-    /// <summary>The cell's left and right edge to the name: Explorer's names run nearly the cell's width.</summary>
-    public const double SideInset = 2;
+    /// <summary>
+    /// [S-5614] The least between two neighbours' names (owner, 2026-12-12, WR-82: "the desktop icons look weird. the texts
+    /// touch each other which should not happen."): two cells side by side on the grid, both names as wide as they may be,
+    /// keep a family step between their words (8: a name has 72 of a box of 80 on the grid, which holds an everyday name
+    /// such as "example.com" whole; 12 cut it). Explorer's names ran nearly the cell's width (2 from each side, 4 between two).
+    /// </summary>
+    public const double NameApart = FamilySpace.S2;
+
+    /// <summary>[S-5614] The cell's left and right edge to the name: half of <see cref="NameApart"/>, so two neighbours' names keep it.</summary>
+    public const double SideInset = NameApart / 2;
 
     /// <summary>[S-5593] The cell's width less its icon, at every size: Explorer's 76 at medium less the 48 icon.</summary>
     public const double Across = 28;

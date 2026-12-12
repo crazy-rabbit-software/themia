@@ -32,7 +32,7 @@ public sealed class DesktopViewTests
         // One name line less is one 16-DIP line less, at every size; the room round the icon never changes.
         Assert.Equal(new SizeDip(width, height - 16), DesktopCell.Size(size, 1));
         Assert.Equal(icon + 3 + 2 + 32 + 1, DesktopCell.HighlightHeight(size, 32));
-        Assert.Equal(width - 4, DesktopCell.NameWidth(size, 0));
+        Assert.Equal(width - DesktopCell.NameApart, DesktopCell.NameWidth(size, 0));
         Assert.Equal(new DesktopCellFit(icon, 2), DesktopCell.Fit(size, 5));
     }
 

@@ -90,7 +90,7 @@ internal sealed partial class FenceView
             var first = cell.Item is null;
             cell.Item = item;
             cell.Name.Text = item.Name;
-            LayCell(cell);
+            LayCell(cell, Cells.Box.Width);
             if (first || renamed || cell.IconPixels != IconPixels())
             {
                 _loads.Add(LoadIconAsync(cell));
@@ -130,7 +130,7 @@ internal sealed partial class FenceView
     /// [S-13976] A cell in the desktop's icon layout in force, as the desktop's own icons are: the name under the icon or
     /// beside it; in icon only no name in the cell, the tip says it (a fence's own cells have no name on hover).
     /// </summary>
-    private static void LayCell(Cell cell)
+    private static void LayCell(Cell cell, double boxWidth)
     {
         var (size, layout) = (DesktopCell.Current, DesktopCell.CurrentLayout);
         DesktopCellLayout.Arrange(cell.Tile.Stack, layout);
@@ -138,7 +138,8 @@ internal sealed partial class FenceView
         cell.Name.TextAlignment = DesktopCellLayout.NameAlignment(layout);
         cell.Name.HorizontalAlignment = beside ? HorizontalAlignment.Left : HorizontalAlignment.Center;
         cell.Name.VerticalAlignment = beside ? VerticalAlignment.Center : VerticalAlignment.Top;
-        cell.Name.MaxWidth = DesktopCell.NameWidth(size, layout, 0);
+        // [S-5614] As the desktop's own icons: the name wraps in the box as drawn, two neighbours' names a step apart.
+        cell.Name.MaxWidth = DesktopCell.NameWidth(size, layout, boxWidth);
         var overhangs = DesktopCell.NameOverhangs(layout);
         cell.Name.Visibility = overhangs ? Visibility.Collapsed : Visibility.Visible;
         ToolTipService.SetToolTip(cell.Root, overhangs ? cell.Item?.Name : null);

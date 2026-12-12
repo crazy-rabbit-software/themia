@@ -10,6 +10,24 @@ namespace Themia.Widget.DesktopItem.Tests;
 /// <summary>[S-5600]..[S-5607] [S-11204] The desktop icon's rules: its two sources, its cell and its page. An own icon's own are <c>OwnIconTests</c>.</summary>
 public sealed class DesktopItemTests
 {
+    /// <summary>
+    /// [S-5614] WR-82 regression (owner, 2026-12-12: "the desktop icons look weird. the texts touch each other which should not
+    /// happen."): a transparent card gives a view 12 more at each side ([S-17250]) unless its fills reach every edge. An
+    /// icon's highlight is its whole card box, so its view says so and is laid at the box: its name wraps at the box's width
+    /// (80 on the grid: 72), never at a view of 104 (a name of 100 over both neighbours).
+    /// </summary>
+    [Fact]
+    public void S5614_the_icons_view_keeps_its_cards_box_so_its_name_wraps_inside_it()
+    {
+        Assert.True(typeof(Themia.App.Widgets.IWidgetCorners).IsAssignableFrom(typeof(DesktopItemView)));
+        var sides = CardContent.Margins(ownsTopEdge: true, reachesEdges: true, bare: true);
+        Assert.Equal((0d, 0d), (sides.Left, sides.Right));
+
+        var box = 80d;
+        var name = DesktopCell.NameWidth(DesktopIconSize.Medium, DesktopIconLayout.Below, box + sides.Left + sides.Right);
+        Assert.True(box - name >= DesktopCell.NameApart, $"a name of {name} in a box of {box}");
+    }
+
     [Fact]
     public void S5600_a_clone_keeps_its_item_and_is_a_config_of_its_own()
     {

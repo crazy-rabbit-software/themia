@@ -4,6 +4,7 @@ using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -126,8 +127,33 @@ public sealed class DesktopIconLayoutTests
             Assert.Equal(name + 8, DesktopCell.NameWidth(size, DesktopIconLayout.Beside, cell.Width + 8));
         }
 
-        // Below the icon the name is the cell's width less its sides, as before.
-        Assert.Equal(72, DesktopCell.NameWidth(DesktopIconSize.Medium, DesktopIconLayout.Below, 0));
+        // Below the icon the name is the cell's width less its sides ([S-5614]).
+        Assert.Equal(68, DesktopCell.NameWidth(DesktopIconSize.Medium, DesktopIconLayout.Below, 0));
+    }
+
+    /// <summary>
+    /// [S-5614] WR-82 (owner, 2026-12-12: "the desktop icons look weird. the texts touch each other which should not
+    /// happen."): on his desktop a medium icon's box is 80 wide on the grid and its name was let 100 (its view was given 12
+    /// more at each side, [S-17250]), so a row of long names ran into each other. Below the icon, at every size, in the cell as it is and in a wider box on the grid, two
+    /// neighbours' names keep the family's step between them.
+    /// </summary>
+    [Theory]
+    [InlineData(DesktopIconSize.Small)]
+    [InlineData(DesktopIconSize.Medium)]
+    [InlineData(DesktopIconSize.Large)]
+    public void S5614_two_neighbours_names_below_their_icons_keep_a_step_between_them(DesktopIconSize size)
+    {
+        Assert.True(DesktopCell.NameApart >= FamilySpace.S2);
+        var cell = DesktopCell.Width(size, DesktopIconLayout.Below);
+        foreach (var drawn in new[] { cell, cell + 4, Math.Ceiling(cell / 10) * 10 })
+        {
+            var name = DesktopCell.NameWidth(size, DesktopIconLayout.Below, drawn);
+            Assert.True(drawn - name >= DesktopCell.NameApart, $"{size} drawn {drawn}: a name of {name} leaves {drawn - name} between two");
+            Assert.True(name >= DesktopCell.MinNameWidth);
+        }
+
+        // The owner's case: the medium cell on a grid of 10 is a box of 80, its name 72 (its view was 104 wide: 100).
+        Assert.Equal(72, DesktopCell.NameWidth(DesktopIconSize.Medium, DesktopIconLayout.Below, 80));
     }
 
     // ---- [S-13974] icon only's name ---------------------------------------------------------------------------------

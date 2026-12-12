@@ -71,15 +71,25 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   list's item spacing, read from a Windows 11 desktop: 114 × 150 pixels at 150 %, so 76 × 100), **laid out inside as Explorer lays its own**
   (lossless captures of Explorer's desktop at 150 %, 2026-11-14): the highlight starts 3 under the cell's top
   and is the cell's whole width; inside it the 48 icon (`FamilyShape.IconHuge`) stands 3 down, the name 2
-  under it on its 16 Caption lines, centred, to 2 from each side (a name has 72), 1 under its last line; the
+  under it on its 16 Caption lines, centred, to 4 from each side (a name has 68; [S-5614]), 1 under its last line; the
   cell keeps 11 clear under a two-line name's highlight. They are Explorer's numbers, not the family's
   spacing tokens. The design's gap between
   widgets is the host's to add ([S-2444]), not the cell's. **Large and Small are derived, not measured**:
   Explorer's icon view keeps the room round the icon and grows the cell by what the icon grows, while the
   name stays 9-point text on two 16-DIP lines, so the cell is the icon plus 28 across (76 − 48) and plus 52
-  down (100 − 48): **124 × 148 at Large, 60 × 84 at Small** (a name has 120 and 56), every inset above
+  down (100 − 48): **124 × 148 at Large, 60 × 84 at Small** (a name has 116 and 52), every inset above
   unchanged. A capture of Explorer at those two sizes should confirm or replace them. The geometry is the
   SDK's `DesktopCell`, in one place, every number of it a function of the size.
+- **[S-5614]** **Two neighbours' names never touch** (owner, 2026-12-12, WR-82: "the desktop icons look weird. the texts
+  touch each other which should not happen."). A name below its icon is its drawn cell's width less 4 at each side
+  (`DesktopCell.SideInset`, half of `NameApart`, the family's 8), so two icons side by side on the grid, both names as
+  wide as they may be, keep 8 between their words: 68 in the 76 cell, 72 in a box of 80 on the grid (12 between was
+  tried and cut "example.com"). Explorer's own is 2 from each side; this one number is not Explorer's. A fence's cells wrap their names at the same width (`FenceView`). The rename box still
+  reaches into the inset, as wide as the cell. **The view keeps the card's box**: since [S-17250] (2026-12-06) a
+  transparent card gave its view 12 more at each side, an icon's view was 104 wide in a box of 80 and its name, which
+  wraps at the view's width, could run 100 wide over both neighbours (what the owner saw). The view's highlight is the
+  whole card box ([S-5612]), so it states that its fills reach every edge (`IWidgetCorners`) and is laid at the box; the
+  name follows the box on every size change. `DesktopIconLayoutTests.S5614_`, `DesktopItemTests.S5614_`.
 - **[S-11204]** Converted to the sizing ([S-2438]): **one fixed size per its Name lines** (1 or 2, a new one
   2; the one page line both sources share) **at the desktop's icon size and layout** (`DesktopCell.Current` and
   `DesktopCell.CurrentLayout`, which the host puts in force, [S-5593], [S-13970]; text beside and icons only, root
