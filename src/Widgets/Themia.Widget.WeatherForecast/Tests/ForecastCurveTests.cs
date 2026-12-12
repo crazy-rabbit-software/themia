@@ -110,7 +110,7 @@ public sealed class ForecastCurveTests
         Assert.Equal(60, plan.ColumnWidth, 6);
         Assert.True(plan.Icon && plan.Low && plan.Precipitation);
         Assert.Equal(148 - ForecastCurve.Parts(true), plan.ChartHeight, 6);
-        Assert.False(ForecastCurve.Plan(new WidgetArea(304, 160), new WeatherForecastConfig { Style = ForecastStyle.Curve, ShowPrecipitation = false }).Precipitation);
+        Assert.False(ForecastCurve.Plan(new WidgetArea(304, 160), new WeatherForecastConfig { Style = ForecastStyle.Curve, HiddenDetails = [ForecastDetail.Precipitation] }).Precipitation);
 
         // The points stand under the highs' figures and over the lows', the stroke inside the band.
         Assert.Equal(17, plan.Top);

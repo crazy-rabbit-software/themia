@@ -39,7 +39,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   primary, 16 chevrons tertiary, 4 apart) and the details column titles (a Caption line and 8, as the kit's table,
   [S-7034]); no status footer ("24 items · 2 selected", retired [S-666]). List's rows are the item base's one row in the
   list's Density (root [S-17330], [S-17333]; its line under the style's, List only): Compact by default, one line of 28 (the
-  file's own 16 icon, the name primary, the date modified at the end where Date modified is on), Regular the List item of 60
+  file's own 16 icon, the name primary, the date modified at the end where its part Date modified shows, [S-19017]), Regular the List item of 60
   (the icon at 28, the name over the file's type, the date at the end). Details' rows are the Row block's one line of 28
   ([S-6711], [S-6712]): the file's own 16 icon as the lead, the name primary; Details puts every chosen column in the name's place (`RowBlock.Cells`, Body
   secondary, 12 apart; none dropped for want of room). Grid and Icons are Row.Cell grids ([S-6713],
@@ -58,8 +58,9 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   the box is a setting under Style, each on or off: **Search box** (its part `search`, in the Controls card at the top,
   [S-19003]; off: the tool line's Search opens the search in
   the line's label, the one search box at the line's size, taking no room, [S-13950]; on: the field always stands and
-  the line has no Search), **Path** (off), and in Details **Column
-  titles** (on) and in List **Date modified** (on). Each style states its own natural size and least: the
+  the line has no Search), **Path** (its part `path`, off) and in List **Date modified** (its part `date`, on; the other
+  styles do not offer it), both in the Details card over it ([S-19017]), and in Details **Column
+  titles** (on). Each style states its own natural size and least: the
   list, the grid and the icons 300 wide, Details its least width and 60 more, its least the insets, the 16
   lead, a name of 120 and every chosen column with its 12 (492 for Size, Modified, Type) in whole cells (500); a new
   one's height what stands over the items (`FolderLayout.OverOf`, whole cells) and the whole items at their pitch
@@ -151,6 +152,9 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   another style builds the menu again ([S-6071]); these lines stand under Style ([S-1337]). Retired for every style: the stored keyword filter (the
   tool line's search covers it), Folders first (always on), Stretch tiles (tiles keep their height), and with group G6 the
   Row size and the Tile size (the family's rows and cells, [S-1320]).
+- **[S-19017]** **The folder:** not on the item base (its own `FolderPart`), so its path row and the list's date modified
+  join its parts: `FolderPart.Path` (left out on a new card) and `FolderPart.Date` (shown; offered by the List style
+  alone, the table's Modified being a column), both in the Details card, the search box in Controls. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-1337]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Under Style what the style draws ([S-4121]): Details columns (a submenu of switches), Show
   file extensions, Sort by (Name / Date modified / Size, with Reverse order under them). Then Appearance ([S-3723]) and, each group

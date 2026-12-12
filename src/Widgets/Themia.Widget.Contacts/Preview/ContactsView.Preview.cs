@@ -23,8 +23,8 @@ internal sealed partial class ContactsView : IWidgetPreviewState
 
     public async Task ShowPreviewStateAsync(string state)
     {
-        _config.SearchBox = state is not ("nobox" or "opened");
-        DrawnConfig = _config.SearchBox ? null : _config;
+        _config.HiddenDetails = state is "nobox" or "opened" ? [Themia.Core.Model.ContactsDetail.Search] : [];
+        DrawnConfig = _config.StandsSearch ? null : _config;
         if (state is "none" or "noAccount" or "offline" or "stale")
         {
             // A load held as if it had come back; the feed stopped so no real load replaces it.

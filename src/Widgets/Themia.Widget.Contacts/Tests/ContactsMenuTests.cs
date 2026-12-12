@@ -29,16 +29,22 @@ public sealed class ContactsMenuTests
     private static SettingsLine Line(IEnumerable<SettingsLine> lines, string text) => Assert.Single(lines, l => l.Text == text);
 
     [Fact]
-    public void S16972_the_page_is_accounts_then_the_item_lines_the_search_box_and_people()
+    public void S16972_S19014_the_page_is_accounts_then_the_item_lines_and_people_the_search_box_its_controls_card()
     {
         var lines = Build(new ContactsConfig());
 
         Assert.Equal(
             [
                 Str.WidgetUi_AccountsLabel.Text(), string.Empty, Str.Items_Parts.Text(), string.Empty, Str.Items_Gap.Text(),
-                Str.Kit_Rows.Text(), ContactsStr.Contacts_SearchBox.Text(), ContactsStr.WidgetsA_Contacts_Settings_Count_Label.Text(),
+                Str.Kit_Rows.Text(), ContactsStr.WidgetsA_Contacts_Settings_Count_Label.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
+
+        // [S-19014] The search box is its detail, a control: the Controls card under its looks, shown on a new card.
+        var card = Assert.Single(lines.StyleLines);
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Controls), card.Text);
+        var box = Assert.Single(card.Children!);
+        Assert.Equal((ContactsStr.Contacts_SearchBox.Text(), true), (box.Text, box.Checked));
         Assert.Equal(["Icon", "Name", "Role", "Email", "Phone"], lines.Lines[2].Children!.Select(c => c.Text));
     }
 

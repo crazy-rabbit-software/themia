@@ -111,7 +111,7 @@ internal static class MeetingsSeen
 
 /// <summary>
 /// [S-16960]..[S-16962] The meeting widgets' lines: a Meeting's which meeting, a list's show, order, how far and the next one
-/// left out; the item base's parts with the place and the organiser; then the calendar accounts and calendars every
+/// left out; the item base's parts, the place and the organiser its details' card ([S-19012]); then the calendar accounts and calendars every
 /// calendar widget chooses, without their colours ([S-4826]).
 /// </summary>
 internal static class MeetingsMenu
@@ -137,7 +137,8 @@ internal static class MeetingsMenu
             config.Pick = value.Length > 0 ? MeetingPick.Chosen : MeetingPick.Next;
             config.Chosen = value;
         }));
-        menu.Lines.Add(ItemMenuLines.Parts(menu, config, MeetingItems.Parts, Own(menu, config), p => MeetingItems.PartName(p, locale)));
+        menu.Lines.Add(ItemMenuLines.Parts(menu, config, MeetingItems.Parts, p => MeetingItems.PartName(p, locale)));
+        Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
         menu.Lines.Add(ItemMenuLines.Base(menu, config));
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
@@ -168,17 +169,11 @@ internal static class MeetingsMenu
         }
 
         menu.Lines.Add(SettingsLine.Separator);
-        ItemMenuLines.List(menu, config, MeetingItems.Parts, own: Own(menu, config), name: p => MeetingItems.PartName(p, locale));
+        ItemMenuLines.List(menu, config, MeetingItems.Parts, name: p => MeetingItems.PartName(p, locale));
+        Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
     }
-
-    /// <summary>[S-11407] A meeting's own parts in the parts' section: its place and its organiser in the note.</summary>
-    private static List<SettingsLine> Own(WidgetMenuLines menu, MeetingsBaseConfig config) =>
-    [
-        menu.Toggle(null, MeetingsStr.NextMeeting_ShowPlace.Text(), config.ShowPlace, on => config.ShowPlace = on),
-        menu.Toggle(null, MeetingsStr.NextMeeting_ShowOrganizer.Text(), config.ShowOrganizer, on => config.ShowOrganizer = on),
-    ];
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

@@ -305,7 +305,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
     // ---- drawing -------------------------------------------------------------------------------------
 
     /// <summary>[S-11406] The field is there when the config has it, or the card menu opened it, or a query is typed.</summary>
-    private bool FieldShown => ContactRules.Search(_config.SearchBox) == ContactSearch.Shown || _searchOpen || _query.Length > 0;
+    private bool FieldShown => ContactRules.Search(_config.StandsSearch) == ContactSearch.Shown || _searchOpen || _query.Length > 0;
 
     private void Render()
     {
@@ -321,7 +321,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         // [S-18784] Opened with the box off, it stands in the first row's box at the row's height, the other rows in place.
         var field = FieldShown;
         var row = ItemLayout.Size(_config.Style, ItemShape.Of(ContactItems.Parts, _config.HiddenParts), ItemCells.Base, grid).Height;
-        var opened = field && ContactRules.Search(_config.SearchBox) != ContactSearch.Shown;
+        var opened = field && ContactRules.Search(_config.StandsSearch) != ContactSearch.Shown;
         _fieldSlot.Visibility = field ? Visibility.Visible : Visibility.Collapsed;
         _fieldSlot.Height = ContactItems.Band(grid, row, opened);
 

@@ -34,7 +34,7 @@ public sealed class ContactsModule : IWidgetModule
     internal static WidgetSizing Sizing(ContactsConfig config)
     {
         var sizing = ItemLayout.Sizing(config, ContactItems.Parts);
-        var band = config.SearchBox ? ContactItems.Band(Themia.Core.Widgets.ItemGrid.Default()) : 0;
+        var band = config.StandsSearch ? ContactItems.Band(Themia.Core.Widgets.ItemGrid.Default()) : 0;
         return sizing with
         {
             Min = sizing.Min with { Height = sizing.Min.Height + band },

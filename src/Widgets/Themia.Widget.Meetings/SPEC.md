@@ -43,11 +43,13 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   subtitle when (the time range, "Tomorrow · 9:30 – 10:00" on another day, "in 18 min · 11:00 – 11:45" soon or under way,
   with a join link or without: WR-21, "An item's value stands at one place"), its end **Join** where it has a join link and
   is not over, else nothing (the start or how long until it stood at the end without a link until 2026-12-10, when the
-  widget audit found "in 18 min." at two places under WR-21), its bar how far one under way has run (left out by default), its note the place and the organiser as **Place** and
-  **Organiser** show them; one under way strong, one over secondary. Its parts' words: Meeting, When, Join,
+  widget audit found "in 18 min." at two places under WR-21), its bar how far one under way has run (left out by default), its note the place and the organiser as its details **Place** and
+  **Organiser** show them (`MeetingDetail`, the Details card under its looks, [S-19012]); one under way strong, one over secondary. Its parts' words: Meeting, When, Join,
   Progress, Where. Tests `MeetingsTests.S16963_`.
+- **[S-19012]** **Meetings:** `MeetingDetail` Place and Organizer (both in the note, shown on a new card; Details card) on
+  the Meeting and the Meetings list alike. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-16964]** **The old meeting widgets replaced in place** (owner: "Replace them"): a placed Next meeting becomes a Meeting
-  showing the next meeting (`MergeFrom` `{ "pick": "Next" }`, its place and organiser switches, accounts and calendars kept);
+  showing the next meeting (`MergeFrom` `{ "pick": "Next" }`, its hidden details, accounts and calendars kept);
   a placed After this becomes a Meetings list coming up with the next one left out, in compact rows (`{ "afterNext": true,
   "style": "columnList" }`, its rows, accounts and calendars kept). The ready-made groups My day and Next meeting stand a
   Meeting over such a list. Tests `MeetingsTests.S16964_`.

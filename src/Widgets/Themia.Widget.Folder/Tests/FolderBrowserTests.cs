@@ -209,12 +209,12 @@ public sealed class FolderBrowserTests
             Assert.Equal(plain.Columns, plan.Columns);
         }
 
-        var all = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [], ShowPath = true, ColumnTitles = false };
+        var all = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [], ColumnTitles = false };
         var small = FolderLayout.Plan(new WidgetArea(200, 114), all, 20, true, false, false);
         Assert.True(small.Breadcrumb && small.SearchBox && !small.ColumnHeader);
 
         Assert.True(FolderLayout.Plan(new WidgetArea(150, 100), new FolderConfig(), 4, true, false, false).Modified);
-        Assert.False(FolderLayout.Plan(new WidgetArea(800, 500), new FolderConfig { ShowDate = false }, 4, true, false, false).Modified);
+        Assert.False(FolderLayout.Plan(new WidgetArea(800, 500), new FolderConfig { HiddenParts = [FolderPart.Search, FolderPart.Path, FolderPart.Date] }, 4, true, false, false).Modified);
         Assert.Empty(FolderLayout.Plan(new WidgetArea(800, 500), new FolderConfig(), 4, true, false, false).Columns);
         Assert.True(FolderLayout.Plan(new WidgetArea(300, 96), all, 20, true, navigate: false, hasGit: false).SearchBox);
     }
@@ -243,7 +243,7 @@ public sealed class FolderBrowserTests
         Assert.True(FolderLayout.Sizing(details).Min.Width <= 800);
 
         // Everything over the items on: the least height holds them and one row.
-        var tall = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [], ShowPath = true };
+        var tall = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [] };
         // [S-12834] [S-15790] The search box is the family's control of 28, the items right under it; the least holds the tool
         // line, the path, the box and the titles in whole cells and one row (WR-14: "a list's least is one item").
         Assert.Equal(FolderLayout.LeastHeight(tall), FolderLayout.Sizing(tall).Min.Height);
@@ -265,7 +265,7 @@ public sealed class FolderBrowserTests
             {
                 foreach (var density in Enum.GetValues<ItemDensity>())
                 {
-                    var config = new FolderConfig { Style = style, HiddenParts = search ? [] : [FolderPart.Search], ShowPath = path, Density = density };
+                    var config = new FolderConfig { Style = style, HiddenParts = [.. search ? [] : new[] { FolderPart.Search }, .. path ? [] : new[] { FolderPart.Path }], Density = density };
                     var sizing = FolderLayout.Sizing(config);
                     foreach (var size in new[] { sizing.Min, sizing.Natural, sizing.Max })
                     {
@@ -289,18 +289,18 @@ public sealed class FolderBrowserTests
     public void S14102_S14810_the_rows_stand_under_the_bands_at_their_size_their_room_the_cards_foot_at_every_cell()
     {
         var grid = ItemGrid.Default();
-        foreach (var config in new[] { new FolderConfig(), new FolderConfig { ShowPath = true, HiddenParts = [] }, new FolderConfig { Style = FolderStyle.Details, HiddenParts = [], ShowPath = true } })
+        foreach (var config in new[] { new FolderConfig(), new FolderConfig { HiddenParts = [] }, new FolderConfig { Style = FolderStyle.Details, HiddenParts = [] } })
         {
             var header = config.Style == FolderStyle.Details && config.ColumnTitles;
             var least = Math.Ceiling(FolderLayout.Sizing(config).Min.Height / 10) * 10;
             for (var card = least; card <= least + 300; card += 10)
             {
                 var area = new WidgetArea(300, card - Themia.Sdk.Kit.FamilySpace.Inset, grid.Pitch);
-                var height = FolderLayout.ItemsHeight(area, config.StandsSearch, header, config.ShowPath, rows: true);
+                var height = FolderLayout.ItemsHeight(area, config.StandsSearch, header, config.StandsPath, rows: true);
                 var reach = FolderLayout.Reach(height, grid);
 
                 Assert.Equal(grid.Whole(FolderLayout.RowHeight), reach.Pitch, 6);
-                Assert.Equal(card, FolderLayout.Over(grid, config.StandsSearch, header, config.ShowPath) + reach.Room, 6);
+                Assert.Equal(card, FolderLayout.Over(grid, config.StandsSearch, header, config.StandsPath) + reach.Room, 6);
             }
         }
     }

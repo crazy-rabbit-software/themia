@@ -163,7 +163,9 @@
             "folder": "inbox",
             "style": "list",
             "sortOrder": "desc",
-            "showPreview": false,
+            "hiddenDetails": [
+              "preview"
+            ],
             "gap": 0,
             "hiddenParts": [
               "note"
@@ -249,7 +251,7 @@
             ],
             "partOrder": [],
             "rows": 5,
-            "searchBox": true,
+            "hiddenDetails": [],
             "count": 20,
             "style": "list",
             "gap": 0,
@@ -439,11 +441,10 @@
               "Type"
             ],
             "hiddenParts": [
-              "search"
+              "search",
+              "path"
             ],
-            "showPath": false,
             "columnTitles": true,
-            "showDate": true,
             "density": "Compact"
           }
         },
@@ -496,8 +497,9 @@
             "style": "list",
             "columnTitles": true,
             "partOrder": [],
-            "showConnection": true,
-            "showSignal": false,
+            "hiddenDetails": [
+              "signal"
+            ],
             "connectedOnly": false,
             "gap": 0,
             "hiddenParts": [],
@@ -578,7 +580,7 @@
           "scale": 1,
           "config": {
             "kind": "weatherForecast",
-            "showPrecipitation": true,
+            "hiddenDetails": [],
             "style": "table",
             "locationName": "",
             "useDeviceLocation": false,
@@ -1565,8 +1567,7 @@
             "base": "Row",
             "pick": "Next",
             "chosen": "",
-            "showPlace": true,
-            "showOrganizer": true,
+            "hiddenDetails": [],
             "hiddenParts": [
               "lead",
               "bar"

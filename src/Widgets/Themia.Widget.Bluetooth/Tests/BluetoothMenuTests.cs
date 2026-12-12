@@ -40,12 +40,22 @@ public sealed class BluetoothMenuTests
         => lines.SelectMany(l => l.Children is { } inner ? Flat(inner).Prepend(l) : [l]);
 
     [Fact]
-    public void S3255_the_signal_switch_turns_it_on_and_saves_once()
+    public void S19013_the_signal_is_a_detail_left_out_on_a_new_card_its_switch_turns_it_on_and_saves_once()
     {
-        var config = new BluetoothConfig { ShowSignal = false };
-        Flat(Build(config).Lines).Single(l => l.Text == BluetoothStr.WidgetsA_Bluetooth_Settings_Signal_Label.Text()).Action!();
+        var config = new BluetoothConfig();
+        Assert.Equal([BluetoothDetail.Signal], config.HiddenDetails);
+        var lines = Build(config);
 
-        Assert.True(config.ShowSignal);
+        // The details' card under the looks, the base's checklist left as it is.
+        var card = Assert.Single(lines.StyleLines);
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), card.Text);
+        Assert.Equal(
+            [BluetoothStr.WidgetsA_Bluetooth_Settings_Connection_Label.Text(), BluetoothStr.WidgetsA_Bluetooth_Settings_Signal_Label.Text()],
+            card.Children!.Select(l => l.Text));
+        card.Children!.Single(l => l.Text == BluetoothStr.WidgetsA_Bluetooth_Settings_Signal_Label.Text()).Action!();
+
+        Assert.True(config.Shows.Signal);
+        Assert.Empty(config.HiddenDetails);
         Assert.Equal(1, _saves);
     }
 
@@ -53,15 +63,15 @@ public sealed class BluetoothMenuTests
     public void S3256_connected_only_offers_no_connection_switch_and_draws_no_connection()
     {
         var connection = BluetoothStr.WidgetsA_Bluetooth_Settings_Connection_Label.Text();
-        var config = new BluetoothConfig { ConnectedOnly = true, ShowConnection = true };
+        var config = new BluetoothConfig { ConnectedOnly = true, HiddenDetails = [] };
 
-        Assert.DoesNotContain(connection, Flat(Build(config).Lines).Select(l => l.Text));
-        Assert.False(config.DrawsConnection);
+        Assert.DoesNotContain(connection, Flat(Build(config).StyleLines).Select(l => l.Text));
+        Assert.False(config.Shows.Connection);
 
         // Every paired device listed again: the switch is back with the value it kept.
         config.ConnectedOnly = false;
-        Assert.True(Flat(Build(config).Lines).Single(l => l.Text == connection).Checked);
-        Assert.True(config.DrawsConnection);
+        Assert.True(Flat(Build(config).StyleLines).Single(l => l.Text == connection).Checked);
+        Assert.True(config.Shows.Connection);
     }
 
     [Fact]
@@ -72,6 +82,19 @@ public sealed class BluetoothMenuTests
 
         Assert.True(config.ConnectedOnly);
         Assert.Equal(1, _saves);
-        Assert.Empty(config.ShownSettings);
+        Assert.False(((Themia.Sdk.Parts.IPartSet<BluetoothDetail>)config).Offers(BluetoothDetail.Connection));
+    }
+
+    [Fact]
+    public void S19013_the_device_widget_holds_the_same_details_copied_and_read_back()
+    {
+        var config = new BluetoothDeviceConfig { HiddenDetails = [BluetoothDetail.Connection] };
+        var copy = Assert.IsType<BluetoothDeviceConfig>(config.Clone());
+        Assert.Equal([BluetoothDetail.Connection], copy.HiddenDetails);
+        Assert.Equal((true, false, true), (copy.Shows.Battery, copy.Shows.Connection, copy.Shows.Signal));
+
+        var lines = new WidgetMenuLines(() => _saves++);
+        BluetoothMenu.Lines(lines, config);
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Assert.Single(lines.StyleLines).Text);
     }
 }

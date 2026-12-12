@@ -17,7 +17,7 @@ public readonly record struct ItemChoice(string Id, string Name, string Glyph);
 /// 2026-11-23: "order and which items are shown should be combined. settings of elements that are shown should be all
 /// grouped together under a section. gap between items should be settable as blocks, from 0 to x blocks."; "Table
 /// columns: You pick and order"): one reorderable checklist of the items where the user picks them (drives, devices), the
-/// parts an item shows as one reorderable checklist in one section with the kind's own lines (a table's columns in that
+/// parts an item shows as one reorderable checklist in one section (a table's columns in that
 /// order), the gap in grid blocks (not in a table), a table's column titles, and how many rows a new card stands.
 /// </summary>
 public static class ItemMenuLines
@@ -27,9 +27,8 @@ public static class ItemMenuLines
 
     /// <param name="offered">The parts the kind's items have, in its own order.</param>
     /// <param name="choices">Every item of the kind there now, hidden ones too, in its own order; null where the items are data, not picked (mail, meetings).</param>
-    /// <param name="own">The kind's own lines in the parts' section (a Bluetooth item's connection word, a meeting's place).</param>
     /// <param name="name">The kind's word for a part; null for the base's (<see cref="ItemParts.Name"/>).</param>
-    public static void List<TConfig>(WidgetMenuLines menu, TConfig config, IReadOnlyList<ItemPart> offered, IReadOnlyList<ItemChoice>? choices = null, IReadOnlyList<SettingsLine>? own = null, Func<ItemPart, string>? name = null)
+    public static void List<TConfig>(WidgetMenuLines menu, TConfig config, IReadOnlyList<ItemPart> offered, IReadOnlyList<ItemChoice>? choices = null, Func<ItemPart, string>? name = null)
         where TConfig : IItemList
     {
         ArgumentNullException.ThrowIfNull(menu);
@@ -41,7 +40,7 @@ public static class ItemMenuLines
             menu.Lines.Add(Checklist(menu, chosen, choices));
         }
 
-        menu.Lines.Add(Parts(menu, config, offered, own, name));
+        menu.Lines.Add(Parts(menu, config, offered, name));
         menu.Lines.Add(SettingsLine.Separator);
         if (ItemLayout.TakesGap(config.Arrangement))
         {
@@ -113,10 +112,10 @@ public static class ItemMenuLines
 
     /// <summary>
     /// [S-16672] [S-16950] The parts an item shows, together in one section: the kind's parts as one checklist in the parts' order
-    /// (ticked shown; dragged or Ctrl+Up/Down to order them: a table's columns), then the kind's own lines
-    /// (<paramref name="own"/>). A part left out takes no room and is not drawn.
+    /// (ticked shown; dragged or Ctrl+Up/Down to order them: a table's columns). A part left out takes no room and is not
+    /// drawn. A kind's own pieces beside the slots are its details, on the Style tab's cards ([S-19010]), never lines here.
     /// </summary>
-    public static SettingsLine Parts(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, IReadOnlyList<SettingsLine>? own = null, Func<ItemPart, string>? name = null)
+    public static SettingsLine Parts(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
@@ -137,7 +136,7 @@ public static class ItemMenuLines
             config.PartOrder = [.. ordered];
         }
 
-        var lines = new List<SettingsLine>(ordered.Count + (own?.Count ?? 0));
+        var lines = new List<SettingsLine>(ordered.Count);
         for (var i = 0; i < ordered.Count; i++)
         {
             var part = ordered[i];
@@ -153,7 +152,6 @@ public static class ItemMenuLines
             });
         }
 
-        lines.AddRange(own ?? []);
         return WidgetMenuLines.Submenu(Glyphs.Preview, Str.Items_Parts.Text(), lines);
     }
 

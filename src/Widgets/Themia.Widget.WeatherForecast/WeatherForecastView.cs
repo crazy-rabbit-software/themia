@@ -237,11 +237,11 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
         object plan = ForecastCurve.Plan(area, _config);
 
-        var key = (style, plan, today, _config.ShowPrecipitation);
+        var key = (style, plan, today, _config.DrawsPrecipitation);
 
         // [S-16439] The same plan in another width still draws anew: the curve's plot runs to the card's right edge.
         if (_built is { } built && built.Style == key.style && Equals(built.Plan, key.plan)
-            && built.Today == key.today && built.Precipitation == key.ShowPrecipitation && _laid.Width.Equals(area.Width))
+            && built.Today == key.today && built.Precipitation == key.DrawsPrecipitation && _laid.Width.Equals(area.Width))
         {
             return;
         }
@@ -275,13 +275,13 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         var style = _config.Style;
         var (coldest, warmest) = ForecastItems.Extremes(days);
         var locale = Strings.Current;
-        var items = days.Select(day => ForecastItems.Item(day, style, today, coldest, warmest, _config.ShowPrecipitation, locale)).ToList();
+        var items = days.Select(day => ForecastItems.Item(day, style, today, coldest, warmest, _config.DrawsPrecipitation, locale)).ToList();
         _list.Arrangement = arrangement;
         _list.Gap = _config.Gap;
         _list.Titles = _config.ColumnTitles;
         _list.Size(area);
         var hidden = ForecastItems.Hidden(style, _config.HiddenParts);
-        _list.Show(items, new ItemDraw(hidden, ForecastItems.Shape(style, _config.HiddenParts, _config.ShowPrecipitation)), ItemOrder.Shown(ForecastItems.Parts, _config));
+        _list.Show(items, new ItemDraw(hidden, ForecastItems.Shape(style, _config.HiddenParts, _config.DrawsPrecipitation)), ItemOrder.Shown(ForecastItems.Parts, _config));
     }
 
     /// <summary>The same glyph the current-conditions widget draws for a condition. [S-652]</summary>

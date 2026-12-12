@@ -16,7 +16,7 @@ namespace Themia.Widget.Contacts;
 /// <summary>
 /// [S-7511] [S-16972] [S-16973] The contacts widgets' options, all on their page ([S-3719]): the accounts they read (the SDK's
 /// account lines, [S-580]); the list's item base lines (its parts in order, the gap or a table's column titles, its rows),
-/// its search box and how many people ([S-583]); the Contact's person and its parts.
+/// how many people ([S-583]) and its search box's card ([S-19014]); the Contact's person and its parts.
 /// </summary>
 internal static class ContactsMenu
 {
@@ -32,11 +32,12 @@ internal static class ContactsMenu
 
         AccountLine(menu, config, accounts);
 
-        // [S-16972] How they are listed: the item base's lines, then the search box and how many.
+        // [S-16972] How they are listed: the item base's lines, then how many; [S-19014] the search box its detail, in the
+        // Controls card under its looks.
         menu.Lines.Add(SettingsLine.Separator);
         var locale = Strings.Current;
         ItemMenuLines.List(menu, config, ContactItems.Parts, name: part => ContactItems.PartName(part, locale));
-        menu.Lines.Add(menu.Toggle(Glyphs.Search, ContactsStr.Contacts_SearchBox.Text(), config.SearchBox, on => config.SearchBox = on));
+        Themia.Sdk.WinUI.Parts.PartLines.Add<ContactsDetail, ContactsDetails>(menu, config);
 
         // [S-583] / [S-1276] At least five, in steps of five.
         menu.Lines.Add(KitMenuLines.Count(menu, Glyphs.Count, ContactsStr.WidgetsA_Contacts_Settings_Count_Label.Text(), config.EffectiveCount, 5, MaxCount, 5, value => config.Count = value));

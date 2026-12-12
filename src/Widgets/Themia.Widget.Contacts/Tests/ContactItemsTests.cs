@@ -32,7 +32,7 @@ public sealed class ContactItemsTests
         // [S-17470] The Dense list: the 24 monogram beside two lines, 40 a person, five, under the field's band of 30; the List 60.
         Assert.Equal(ItemStyle.DenseList, config.Style);
         Assert.Equal(30 + (5 * 40), sizing.Natural.Height);
-        Assert.Equal(5 * 40, new ContactsModule().Descriptor.Sizing(new ContactsConfig { SearchBox = false }).Natural.Height);
+        Assert.Equal(5 * 40, new ContactsModule().Descriptor.Sizing(new ContactsConfig { HiddenDetails = [ContactsDetail.Search] }).Natural.Height);
         Assert.Equal(30 + (5 * 60), new ContactsModule().Descriptor.Sizing(new ContactsConfig { Style = ItemStyle.List }).Natural.Height);
 
         var wild = new ContactsConfig { Count = 2, Rows = 0, AccountIds = ["a", "a"] };

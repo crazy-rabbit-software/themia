@@ -71,7 +71,7 @@ public sealed class FixedItemKindsTests
                 foreach (var card in Heights(config, screen, scale))
                 {
                     // [S-16974] The table: a row a day from the card's top edge, at its optimal, the last cut by the foot.
-                    var shape = ForecastItems.Shape(config.Style, config.HiddenParts, config.ShowPrecipitation);
+                    var shape = ForecastItems.Shape(config.Style, config.HiddenParts, config.DrawsPrecipitation);
                     var lay = Themia.Sdk.Items.ItemLayout.Lay(Themia.Sdk.Items.ItemStyle.Table, WeatherForecastConfig.MostDays, 300, card, 0, shape, ForecastItems.Cells, grid);
                     var optimal = grid.Whole(FamilyShape.RowHeight(1));
                     var why = $"{lay.Boxes.Count} days in {card:0.##} on {screen.Width}x{screen.Height} at {scale}";

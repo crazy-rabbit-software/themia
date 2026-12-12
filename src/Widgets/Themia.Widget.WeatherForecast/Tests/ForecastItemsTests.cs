@@ -78,7 +78,7 @@ public sealed class ForecastItemsTests
         var row = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.RowList });
         Assert.Equal((5 * 60.0, 190.0), (row.Natural.Width, row.Natural.Height));
         Assert.Equal(row.Min.Height, row.Max.Height);
-        Assert.Equal(170, WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.RowList, ShowPrecipitation = false }).Natural.Height);
+        Assert.Equal(170, WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.RowList, HiddenDetails = [ForecastDetail.Precipitation] }).Natural.Height);
 
         // [S-6171] A new grid three cells across, two lines down.
         var grid = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.Grid });

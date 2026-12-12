@@ -82,7 +82,7 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
 /// [S-580] [S-16972] The Contacts list on the item base: which accounts, how many people, the search box over them (owner,
 /// 2026-11-23: "contacts has the search box that should be kept"), the item base's arrangement, gap, rows and parts.
 /// </summary>
-public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, IListDensity
+public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, IListDensity, Themia.Sdk.Parts.IHasDetails<ContactsDetail>
 {
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a phone number is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
@@ -93,8 +93,13 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
     /// <summary>[S-11406] How many people a new card stands; more scroll inside them.</summary>
     public int Rows { get; set; } = DefaultRows;
 
-    /// <summary>[S-11406] The search box over the people (off: the card menu's Search opens it).</summary>
-    public bool SearchBox { get; set; } = true;
+    /// <summary>[S-11406] [S-19014] The details left out: the search box over the people (left out: the card menu's Search opens it).</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<ContactsDetail>))]
+    public List<ContactsDetail> HiddenDetails { get; set; } = [];
+
+    /// <summary>[S-19014] The search box stands over the people (its detail shown).</summary>
+    [JsonIgnore]
+    public bool StandsSearch => Themia.Sdk.Parts.PartRules.Shows(this, ContactsDetail.Search);
 
     /// <summary>[S-583] How many people to list: at least five, in steps of five, no upper bound.</summary>
     public int Count { get; set; } = 20;
@@ -159,6 +164,7 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
         }
 
         repairs.AddRange(ItemOrder.Repair(this, "contacts"));
+        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ContactsDetail, ContactsDetails>(this, "contacts"));
         return repairs;
     }
 
@@ -166,13 +172,38 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemList, IStyled, ILi
     {
         var copy = CopySharedTo(new ContactsConfig());
         copy.Rows = Rows;
-        copy.SearchBox = SearchBox;
+        copy.HiddenDetails = [.. HiddenDetails ?? []];
         copy.Count = Count;
         copy.Style = Style;
         copy.Gap = Gap;
         copy.ColumnTitles = ColumnTitles;
         return copy;
     }
+}
+
+/// <summary>[S-19014] The Contacts list's own pieces beside the item base's parts.</summary>
+public enum ContactsDetail
+{
+    /// <summary>The search box standing over the people.</summary>
+    Search = 0,
+}
+
+/// <summary>[S-19014] The Contacts list's detail table: the standing search box is a control.</summary>
+public sealed class ContactsDetails : Themia.Sdk.Parts.IPartTable<ContactsDetail>
+{
+    private ContactsDetails()
+    {
+    }
+
+    public static Themia.Sdk.Parts.PartGroup Group(ContactsDetail detail) => detail switch
+    {
+        ContactsDetail.Search => Themia.Sdk.Parts.PartGroup.Controls,
+    };
+
+    public static string Name(ContactsDetail detail) => detail switch
+    {
+        ContactsDetail.Search => ContactsStr.Contacts_SearchBox.Text(),
+    };
 }
 
 /// <summary>

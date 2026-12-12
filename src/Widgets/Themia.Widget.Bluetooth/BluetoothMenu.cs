@@ -9,13 +9,15 @@ using Themia.Widget.Bluetooth;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Parts;
 
 namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-3255] The Bluetooth tile's options, all on its page ([S-3719]): Appearance, which
-/// devices it lists, then what a device's item shows ([S-1257]: the icon and the name always; the connection
-/// only where a listed device can be not connected, [S-3256]), the gap between them, the rows. It has no settings page.
+/// devices it lists, then what a device's item shows ([S-1257]: the icon and the name always), the gap between them, the
+/// rows; its details (the connection only where a listed device can be not connected, [S-3256]; the signal) in the Details
+/// card under its looks ([S-19013]). It has no settings page.
 /// </summary>
 internal static class BluetoothMenu
 {
@@ -40,20 +42,10 @@ internal static class BluetoothMenu
             : [];
         var paired = Offered();
         MenuFollow.Follow(menu, watch, paired, Offered);
-        ItemMenuLines.List(menu, config, DeviceItems.Parts, paired, Own(menu, config.Offers(BluetoothSetting.Connection), config.ShowConnection, on => config.ShowConnection = on, config.ShowSignal, on => config.ShowSignal = on), ItemMenuLines.DevicePartName);
-    }
+        ItemMenuLines.List(menu, config, DeviceItems.Parts, paired, ItemMenuLines.DevicePartName);
 
-    /// <summary>[S-16672] A Bluetooth item's own parts in the parts' section: its connection word (where it can say one), its signal.</summary>
-    private static List<SettingsLine> Own(WidgetMenuLines menu, bool connection, bool showConnection, Action<bool> setConnection, bool showSignal, Action<bool> setSignal)
-    {
-        var lines = new List<SettingsLine>();
-        if (connection)
-        {
-            lines.Add(menu.Toggle(null, BluetoothStr.WidgetsA_Bluetooth_Settings_Connection_Label.Text(), showConnection, setConnection));
-        }
-
-        lines.Add(menu.Toggle(null, BluetoothStr.WidgetsA_Bluetooth_Settings_Signal_Label.Text(), showSignal, setSignal));
-        return lines;
+        // [S-19013] Its details, the connection word (where it can say one) and the signal, in the Details card under its looks.
+        PartLines.Add<BluetoothDetail, BluetoothDetails>(menu, config);
     }
 
     /// <summary>
@@ -91,8 +83,9 @@ internal static class BluetoothMenu
         var held = options.First(o => string.Equals(o.Value, config.Device, StringComparison.OrdinalIgnoreCase)).Value;
         var lines = menu.Lines;
         lines.Add(menu.Choice(Glyphs.Bluetooth, BluetoothStr.Bluetooth_Device_Which.Text(), options, held, value => Choose(config, value, paired)));
-        lines.Add(ItemMenuLines.Parts(menu, config, DeviceItems.Parts, Own(menu, true, config.ShowConnection, on => config.ShowConnection = on, config.ShowSignal, on => config.ShowSignal = on), ItemMenuLines.DevicePartName));
+        lines.Add(ItemMenuLines.Parts(menu, config, DeviceItems.Parts, ItemMenuLines.DevicePartName));
         lines.Add(ItemMenuLines.Base(menu, config));
+        PartLines.Add<BluetoothDetail, BluetoothDetails>(menu, config);
     }
 
     /// <summary>

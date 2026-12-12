@@ -46,24 +46,27 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]). The device cap (`MaxDevices`) is gone:
   every device is listed and more than the rows scroll. No tier ladder is left (the lines by the
   tier, the two columns at the Huge width). Tests `BluetoothLadderTests.S11310_`, `BluetoothMenuTests`.
-- **[S-1256]** `ShowSignal` (default off): RSSI from the association endpoint's
+- **[S-1256]** The signal, its detail `BluetoothDetail.Signal` (left out on a new card, [S-19013]): RSSI from the association endpoint's
   `System.Devices.Aep.SignalStrength`, plus a passive 3 s LE advertisement scan per refresh matched by
   device address. Shown as "-67 dBm"; no reading or an implausible one (≥ 0, < -127) is no column
   (orig. [S-16]).
-- **[S-1257]** `ShowIcon` and `ShowConnection` (default on) are the original's `type` and
-  `connection` metrics; the name is always shown (orig. [S-14]/[S-15]).
+- **[S-1257]** The lead (the item base's part) and the connection word (its detail `BluetoothDetail.Connection`,
+  shown on a new card, [S-19013]) are the original's `type` and `connection` metrics; the name is always shown (orig. [S-14]/[S-15]).
 - **[S-1258]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
 - **[S-3255]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Appearance ([S-3723]), then **Connected only** (paired but not connected
-  left out), a divider, and what a row shows: **Device icon**, **Connection** ([S-1257]; not with
-  Connected only, [S-3256]), **Battery** ([S-3252]: slower, it connects to each device) and
-  **Signal strength** ([S-1256]: a short scan), all switches. (Tests `BluetoothMenuTests`.)
+  left out), a divider, and what a row shows (the item base's parts: the icon, the name, **Battery** ([S-3252]: slower, it
+  connects to each device) and its bar); under its looks the Details card ([S-19013]): **Connection** ([S-1257]; not with
+  Connected only, [S-3256]) and **Signal strength** ([S-1256]: a short scan), switches. (Tests `BluetoothMenuTests`.)
 - **[S-3256]** With **Connected only** on, every row is a connected device, so the connection word
   of the second line would say "Connected" on every row: it is not drawn
-  (`BluetoothConfig.DrawsConnection`; the icon's colour still says it, [S-3961]) and the
-  **Connection** switch is not offered (`ShownSettings`, [S-6070]). Its value is kept: with every
+  (the detail is not offered, `IHasDetails.Offers`, [S-19002]; the icon's colour still says it, [S-3961]) and the
+  **Connection** switch is not on the page. Its value is kept: with every
   paired device listed again the switch is back as it was (user request 2026-10-19: no option that
   changes nothing).
+- **[S-19013]** **Bluetooth and the Bluetooth device:** `BluetoothDetail` Connection (shown) and Signal (left out on a new
+  card: a short LE scan a refresh), both in the item's line after its kind; the list does not offer Connection while it
+  lists connected devices only ([S-3256]). (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-1259]** Context menu "Refresh" enumerates now (orig. [S-09]).
 - **[S-3252]** `ShowBattery` (default on): each **connected** device's battery, refreshed with the
   list on its interval. First the level Windows itself holds (`DEVPKEY_Bluetooth_Battery`,
@@ -82,7 +85,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   Debug renders: `--render widget Bluetooth <out> --state sample` draws a fixed set of devices.
 - **[S-3961]** No battery bar and no connection dot: the battery is its percentage as text, and the
   state is the device icon's colour (primary connected, secondary paired), the second line and the
-  tooltip. `ShowConnection` governs the second line's state. No count badge: the icons' colours say
+  tooltip. The connection detail governs the second line's state. No count badge: the icons' colours say
   which are connected ([S-12481]).
 - **[S-1569]** *(Retired: no Bluetooth detail panel. A short list on a large tile stays the list;
   the rows' second line and tooltip carry each device's facts.)*

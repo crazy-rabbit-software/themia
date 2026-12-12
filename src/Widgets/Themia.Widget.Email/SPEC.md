@@ -37,7 +37,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 - **[S-16971]** **Mail on the item base** (owner, 2026-11-23: "same should be done for email and contacts too"; "there should
   also be a base style where this data is shown as a table"): a message is an item (`MailSpec.Base`): its sender the title
   (unread strong and primary, read plain and secondary: no lead, [S-2270]), its subject under it (its preview after it,
-  "Subject – preview", where **Preview** is on), when it came at its end (the kit's compact age), its account's name the
+  "Subject – preview", where its detail **Preview** shows: `EmailDetail`, left out on a new card, [S-19015]), when it came at its end (the kit's compact age), its account's name the
   note (left out by default, [S-12801]); every arrangement (List, Column list, Grid, Table: its columns From,
   Subject, Account, Date in the parts' order, its column titles on by default), its gap and Rows (a new card five). It
   stays a kit view through `ItemKit` ([S-16958]): a click opens a message, the Menu key and a right click its menu
@@ -91,9 +91,10 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 - **[S-1289]** *(Retired by [S-12481]: no card header, so no header buttons. The order is the page's
   setting; writing a new email is the card menu's line, one per account, [S-558].)*
 
+- **[S-19015]** **Mail:** `EmailDetail.Preview`, the preview after the subject in the subtitle (left out on a new card). (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-7512]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the settings page is gone): the
-  item base's lines (**Each item shows**: From, Subject, Account, Date in order with **Preview**; **Gap between items**, or a
-  table's **Column titles**; **Rows**), then **Accounts** (the kit's Accounts submenu over the signed-in mail accounts:
+  item base's lines (**Each item shows**: From, Subject, Account, Date in order; **Gap between items**, or a
+  table's **Column titles**; **Rows**), under its looks the Details card with **Preview** ([S-19015]), then **Accounts** (the kit's Accounts submenu over the signed-in mail accounts:
   Every mail account, a switch each, the last one greyed, Manage accounts) and **Folder** (Inbox, Sent, Drafts, Deleted,
   Junk).
 

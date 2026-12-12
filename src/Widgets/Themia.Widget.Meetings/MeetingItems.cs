@@ -105,7 +105,7 @@ public static class MeetingItems
     /// online one's, else the calendar's), its subtitle when ("11:00 – 11:45"; "Tomorrow · 9:30 – 10:00" on another day; "in 18
     /// min · 11:00 – 11:45" soon or under way, link or none), its end Join where it has a join link and is not over, else
     /// nothing, its bar how far an under-way one has run, its note the place and the organiser
-    /// as <paramref name="config"/> shows them; under way strong.
+    /// as <paramref name="config"/> shows its details ([S-19012]); under way strong.
     /// </summary>
     public static Item Item(CalendarEvent meeting, MeetingsBaseConfig config, DateTimeOffset now, TimeZoneInfo zone, Locale locale)
     {
@@ -130,12 +130,12 @@ public static class MeetingItems
         var subtitle = soon ? $"{when} · {range}" : dayed;
 
         var notes = new List<string>(2);
-        if (config.ShowPlace && !string.IsNullOrWhiteSpace(meeting.Location))
+        if (Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Place) && !string.IsNullOrWhiteSpace(meeting.Location))
         {
             notes.Add(meeting.Location!.Trim());
         }
 
-        if (config.ShowOrganizer && !string.IsNullOrWhiteSpace(meeting.Organizer))
+        if (Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Organizer) && !string.IsNullOrWhiteSpace(meeting.Organizer))
         {
             notes.Add(meeting.Organizer!.Trim());
         }

@@ -80,8 +80,8 @@ public static class ForecastCurve
     {
         ArgumentNullException.ThrowIfNull(config);
         var days = WeatherForecastLayout.DaysIn(area, config);
-        var chart = Math.Max(ChartMin, WeatherForecastLayout.ContentHeight(area) - Parts(config.ShowPrecipitation));
-        return new ForecastCurvePlan(days, ItemSize.Optimal(ColumnStart, area.Grid()), true, true, config.ShowPrecipitation, chart);
+        var chart = Math.Max(ChartMin, WeatherForecastLayout.ContentHeight(area) - Parts(config.DrawsPrecipitation));
+        return new ForecastCurvePlan(days, ItemSize.Optimal(ColumnStart, area.Grid()), true, true, config.DrawsPrecipitation, chart);
     }
 
     /// <summary>

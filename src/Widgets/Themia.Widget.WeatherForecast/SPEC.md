@@ -50,10 +50,13 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
 - **[S-6172]** *(Retired 2026-10-29, group G3: the temperature now is the current conditions' fact, not
   the forecast's ([S-666]); the curve's now mark and the dot on today's range bar are gone, and the
   forecast no longer reads the current-conditions reading.)*
+- **[S-19016]** **The forecast:** `ForecastDetail.Precipitation` (shown on a new card): the chance and amount after the sky in
+  words, the row list's foot (its note), the curve's line under each column; the grid's cells draw none, so the grid
+  does not offer it. It is no one slot in every style, so it is a detail, not the note's part. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-6173]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page: Appearance ([S-3723]), then behind a divider each Location (the weather family's search, [S-3722], as the
-  current conditions', [S-6174]) and the precipitation switch (how many days is the card's, [S-14410]: no Days
-  line); the temperature unit and the update interval are ⚙'s, followed, no link row ([S-3590], [S-3749]). (Tests `WeatherForecastMenuTests`.)
+  current conditions', [S-6174]) its precipitation a detail in the Details card under its looks (`ForecastDetail`, [S-19016]; how many days is the
+  card's, [S-14410]: no Days line); the temperature unit and the update interval are ⚙'s, followed, no link row ([S-3590], [S-3749]). (Tests `WeatherForecastMenuTests`.)
 - **[S-2036]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place,
   in the UI language's market and the unit shown ([S-2006], `WeatherForecastModule.Opens`); nothing
   while it has no place (it shows Set up then).
@@ -109,8 +112,7 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   too ... weather should not loose any features"): a day is an item (`ForecastItems.Item`) in every style but the curve:
   its sky the lead (in every state: a stale forecast's glyph is the kit's status at the top end, [S-16441]), the day the title (today strong), the range bar ([S-16949]: its empty track without figures, [S-16440]), and in
   the table and the lists the conditions under it and "low high" at its end, in the row list the high over the standing bar,
-  the low under it and the rain at its foot, in the grid the high beside the low. Its page: the place, the precipitation
-  switch, then on the base's styles **Each item shows** (Sky, Day, Conditions, Range, Low and high in order: the table's
+  the low under it and the rain at its foot, in the grid the high beside the low. Its page: the place (the precipitation its detail's card under its looks, [S-19016]), then on the base's styles **Each item shows** (Sky, Day, Conditions, Range, Low and high in order: the table's
   columns) and the gap or the table's column titles. A click on the card opens the forecast's page ([S-2036]); a day publishes
   and lights its day on the view ([S-11924]). Tests `ForecastItemsTests`, `WeatherForecastMenuTests.S16974_`.
 - **[S-18780]** **The lists' days are the row bases at their own heights** (docs/WIDGET-RULES.md WR-19, WR-21): in the List a

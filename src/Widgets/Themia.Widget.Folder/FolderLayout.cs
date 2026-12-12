@@ -104,14 +104,14 @@ public static class FolderLayout
         var header = details && config.ColumnTitles;
         var named = config.Style == FolderStyle.Grid;
         // [S-14816] The cells from the card's left edge and the items' top to the card's foot, the last line cut by it.
-        CellGrid? grid = tiles ? RowRules.Cells(area.Width, ItemsHeight(area, search, header, config.ShowPath, rows: true), CellIcon, named, area.Grid()) : null;
+        CellGrid? grid = tiles ? RowRules.Cells(area.Width, ItemsHeight(area, search, header, config.StandsPath, rows: true), CellIcon, named, area.Grid()) : null;
 
         return new FolderPlan(
-            config.ShowPath,
+            config.StandsPath,
             search,
             header,
             config.DetailColumns,
-            config.Style == FolderStyle.List && config.ShowDate,
+            config.DrawsDate,
             grid,
             Header(config, navigate, hasGit));
     }
@@ -153,7 +153,7 @@ public static class FolderLayout
     public static double OverOf(FolderConfig config, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return Over(grid, config.StandsSearch, config.Style == FolderStyle.Details && config.ColumnTitles, config.ShowPath);
+        return Over(grid, config.StandsSearch, config.Style == FolderStyle.Details && config.ColumnTitles, config.StandsPath);
     }
 
     /// <summary>
