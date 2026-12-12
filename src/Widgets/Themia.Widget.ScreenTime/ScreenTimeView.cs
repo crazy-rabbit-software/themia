@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.App.Widgets;
+using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -39,11 +40,11 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
 
     public ScreenTimeView(IWidgetHost host)
     {
-        _wiring = new ScreenTimeWiring(host, Render, ApplyFocus);
+        _wiring = new ScreenTimeWiring(host, Render, ApplyFocus, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
         (_links, _nav, _feed) = (_wiring.Links, _wiring.Nav, _wiring.Feed);
 
         // [S-11928] A day selected on the view (a calendar's click) is the day a Day period shows.
-        _wiring.FollowSelectedDay(() => _config.Period);
+        _wiring.FollowSelectedDay(LinkTopics.SelectedDate, () => _config.Period);
         _face = new ItemFace(host);
         _face.List.Arrangement = Themia.Sdk.Items.ItemStyle.List;
         _face.List.Alone = true;

@@ -53,7 +53,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     public ScreenTimeAppsView(IWidgetHost host)
     {
         _host = host;
-        _wiring = new ScreenTimeWiring(host, Render, ApplyFocus);
+        _wiring = new ScreenTimeWiring(host, Render, ApplyFocus, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
         (_links, _nav, _feed) = (_wiring.Links, _wiring.Nav, _wiring.Feed);
         _list = new ItemList(host)
         {
@@ -67,7 +67,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         };
 
         // [S-11928] A day selected on the view (a calendar's click) is the day a Day period shows.
-        _wiring.FollowSelectedDay(() => _config.Period);
+        _wiring.FollowSelectedDay(LinkTopics.SelectedDate, () => _config.Period);
 
         // The space under the items takes taps, so a click there lets the selection go ([S-3302]).
         Background = Family.Brush(ColourRole.Clear);

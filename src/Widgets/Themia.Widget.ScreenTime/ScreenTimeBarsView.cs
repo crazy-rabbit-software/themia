@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Widgets;
+using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -31,7 +32,7 @@ internal sealed partial class ScreenTimeBarsView : Grid, IWidgetView, IWidgetSur
 
     public ScreenTimeBarsView(IWidgetHost host)
     {
-        _wiring = new ScreenTimeWiring(host, Render, Render);
+        _wiring = new ScreenTimeWiring(host, Render, Render, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
         (_links, _feed) = (_wiring.Links, _wiring.Feed);
         Children.Add(_chart);
     }
