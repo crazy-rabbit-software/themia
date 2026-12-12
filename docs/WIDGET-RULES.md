@@ -314,6 +314,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   background only. do you understand what i mean? the layout is a little shiften on both screens in the end. never
   stretch the layout though or change the grid resolution. the location of the widgets need to be stable in every
   circumstance."
+  Asked the same day whether the layout moves with the visible desktop when a sidebar hides or shows: "Yes, move with it".
 - **WR-84 The System tab shows a few compositions.** 2026-12-12: "system gallery view should show a few compositions as
   well and not just every widget under an own section necessarily"
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
