@@ -74,10 +74,12 @@ public sealed class FilesStateFixtureTests
         Assert.Equal((false, false, string.Empty), (game.IsDesktopItem, game.IsLayout, game.Item));
 
         var camera = Assert.IsType<VideoStreamConfig>(configs[6]);
-        Assert.Equal(("http://192.168.1.50:8080/?action=stream", StreamFit.Cover, StreamRotation.Quarter, true, 10, true, false),
-            (camera.Url, camera.Fit, camera.Rotation, camera.Paused, camera.RefreshSeconds, camera.ShowStatus, camera.HoverControls));
+        Assert.Equal(("http://192.168.1.50:8080/?action=stream", StreamFit.Cover, StreamRotation.Quarter, true, 10),
+            (camera.Url, camera.Fit, camera.Rotation, camera.Paused, camera.RefreshSeconds));
+        Assert.Equal([VideoStreamPart.Controls], camera.HiddenParts);
         var fresh = Assert.IsType<VideoStreamConfig>(configs[7]);
-        Assert.Equal((string.Empty, StreamFit.Contain, false, true), (fresh.Url, fresh.Fit, fresh.Paused, fresh.HoverControls));
+        Assert.Equal((string.Empty, StreamFit.Contain, false), (fresh.Url, fresh.Fit, fresh.Paused));
+        Assert.Equal([VideoStreamPart.Status], fresh.HiddenParts);
 
         var report = Assert.IsType<DesktopItemConfig>(configs[8]);
         Assert.Equal((@"C:\Users\me\Desktop\Report.docx", "k7", string.Empty, string.Empty, 1, ItemClickMode.Double),

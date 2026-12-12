@@ -981,8 +981,9 @@
             "rotation": "None",
             "paused": false,
             "refreshSeconds": 0,
-            "showStatus": false,
-            "hoverControls": true,
+            "hiddenParts": [
+              "status"
+            ],
             "aspect": "Wide"
           }
         },

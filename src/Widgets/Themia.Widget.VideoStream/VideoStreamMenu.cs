@@ -4,14 +4,15 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Widget.VideoStream;
 
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-473] The camera stream's options, all on its page ([S-3719]): Appearance
-/// ([S-3723]), the address and how often it is read; after a divider how the picture fills and
-/// turns; after another the overlay's switches; then a note on what the right-click menu does. It has
+/// [S-473] The camera stream's options, all on its page ([S-3719]): its parts' cards first ([S-19003]: the hover
+/// controls, the status chip), Appearance ([S-3723]), the address and how often it is read; after a divider how the
+/// picture fills and turns; then a note on what the right-click menu does. It has
 /// no settings page.
 /// </summary>
 internal static class VideoStreamMenu
@@ -23,6 +24,9 @@ internal static class VideoStreamMenu
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
+
+        // [S-1312] [S-19003] Its parts: the hover controls and the status chip, each at every size.
+        PartLines.Add<VideoStreamPart, VideoStreamParts>(menu, config);
 
         var lines = menu.Lines;
         lines.Add(WidgetMenuLines.SetsUp(AddressLine(menu, config)));
@@ -46,11 +50,6 @@ internal static class VideoStreamMenu
         lines.Add(menu.Choice(null, VideoStreamStr.VideoStream_Aspect.Text(),
             [(StreamAspect.Wide, "16:9"), (StreamAspect.Standard, "4:3"), (StreamAspect.Square, "1:1"), (StreamAspect.Free, VideoStreamStr.VideoStream_AspectFree.Text())],
             config.EffectiveAspect, value => config.Aspect = value));
-
-        // [S-1312] [S-11208] Each a setting, at every size.
-        lines.Add(SettingsLine.Separator);
-        lines.Add(menu.Toggle(Glyphs.Mouse, VideoStreamStr.WidgetsC_VideoStream_Settings_Hover_Label.Text(), config.HoverControls, on => config.HoverControls = on));
-        lines.Add(menu.Toggle(Glyphs.Info, VideoStreamStr.WidgetsC_VideoStream_Settings_Chip_Label.Text(), config.ShowStatus, on => config.ShowStatus = on));
 
         lines.Add(SettingsLine.Separator);
         lines.Add(WidgetMenuLines.Note(VideoStreamStr.WidgetsC_VideoStream_Settings_Note.Text()));

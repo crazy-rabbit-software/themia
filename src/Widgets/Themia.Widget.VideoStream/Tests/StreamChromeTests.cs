@@ -50,12 +50,11 @@ public sealed class StreamChromeTests
     public void S1312_the_defaults_are_hover_on_and_status_off()
     {
         var config = new VideoStreamConfig();
-        Assert.True(config.HoverControls);
-        Assert.False(config.ShowStatus);
+        Assert.True(Themia.Sdk.Parts.PartRules.Shows(config, VideoStreamPart.Controls));
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, VideoStreamPart.Status));
 
-        var clone = (VideoStreamConfig)new VideoStreamConfig { HoverControls = false, ShowStatus = true }.Clone();
-        Assert.False(clone.HoverControls);
-        Assert.True(clone.ShowStatus);
+        var clone = (VideoStreamConfig)new VideoStreamConfig { HiddenParts = [VideoStreamPart.Controls] }.Clone();
+        Assert.Equal([VideoStreamPart.Controls], clone.HiddenParts);
     }
 
     [Theory]

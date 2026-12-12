@@ -35,22 +35,23 @@ releases everything.
 - **[S-469]** Paused is persisted, so a parked camera stays parked across restarts and uses no network;
   it shows "Paused" (was [S-07]).
 - **[S-473]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
-  has no settings page. Appearance ([S-3723]), then **Address** (asked beside the menu, [S-3721],
+  has no settings page. First its parts' cards ([S-19003]: Details holding **Status chip**, Controls holding **Controls
+  on hover**, [S-1312]); Appearance ([S-3723]), then **Address** (asked beside the menu, [S-3721],
   starting from what is there; its host at the line's end; checked as typed, [S-467]: "Only http and
   https addresses" for another scheme, `WebInput`'s reason otherwise; stored trimmed; empty clears it
   and the widget waits for setup) and how it is read, **Refresh** (0 to 300 s, asked for as a
   number, [S-3726]; 0 reads "Live" and keeps the stream open); after a divider the picture,
-  **Fit** ([S-466]) and **Rotation** (None / 90° / 180° / 270°, [S-468]); after another **Controls
-  on hover** and **Status chip** ([S-1312]); and a note: pause, rotate and reconnect are on the
+  **Fit** ([S-466]) and **Rotation** (None / 90° / 180° / 270°, [S-468]); and a note: pause, rotate and reconnect are on the
   right-click menu, cameras that need a password are not supported.
   (Tests `VideoStreamMenuTests`.)
 - **[S-1312]** Video stream chrome (`StreamChromeRules.Chrome`), the same at every size
   ([S-11208]): with the pointer on the picture, a bottom strip with a state dot, the state and the
   frame's age ([S-1314] its look), Pause/Resume, Rotate and Refresh (the same handlers as the context
   menu's) and the camera's resolution and measured frame rate; a persistent top-left chip with the
-  state and transport. Two switches ([S-473]) and nothing else decide them: `HoverControls` (default
-  **on**: invisible until hovered) gates every hover part; `ShowStatus` (default **off**, because the
-  original had no chrome) gates the chip. Only the decode size follows the card's area.
+  state and transport. Its two parts ([S-473]; SPEC PARTS, [S-19000]: `VideoStreamPart`, table
+  `VideoStreamParts`, the page's Controls and Details cards) and nothing else decide them: `Controls` (shown on a new card:
+  invisible until hovered) gates every hover part; `Status` (left out on a new card, because the original had no chrome)
+  gates the chip. Only the decode size follows the card's area.
 - **[S-11208]** Converted to the sizing ([S-2438]): the picture keeps its
   **Shape** (a menu line: 16:9, the default, 4:3, 1:1 or Free; a quarter turn of Rotation stands it
   up): with a shape a new card and its least take the stream's shape (a new one 320 wide, `VideoStreamSizing`);
