@@ -48,8 +48,8 @@ public static class MusicWords
         => now.HasTrack ? string.Create(CultureInfo.InvariantCulture, $"{now.Media}\n{now.TrackKey}") : string.Empty;
 }
 
-/// <summary>[S-16502] A part of Now playing's face as the plan lays it.</summary>
-public enum MusicPart
+/// <summary>[S-16502] A slot of Now playing's face as the plan lays it (what the user shows or hides is a <see cref="Themia.Core.Model.MusicElement"/>).</summary>
+public enum MusicSlot
 {
     /// <summary>The cover: a square beside or over the texts, or the card's whole box (a band: Full art, a cover alone).</summary>
     Cover,
@@ -95,11 +95,11 @@ public readonly record struct MusicBox(double X, double Y, double Width, double 
 /// [S-16502] One laid face: the scale its texts and controls are drawn at (each part's own size times it), each shown
 /// part's box in the card, and whether the cover is the card's band (it fills the card, the rest over it).
 /// </summary>
-public sealed record MusicLayout(double Scale, IReadOnlyDictionary<MusicPart, MusicBox> Parts, bool Band)
+public sealed record MusicLayout(double Scale, IReadOnlyDictionary<MusicSlot, MusicBox> Parts, bool Band)
 {
-    public bool Has(MusicPart part) => Parts.ContainsKey(part);
+    public bool Has(MusicSlot part) => Parts.ContainsKey(part);
 
-    public MusicBox this[MusicPart part] => Parts[part];
+    public MusicBox this[MusicSlot part] => Parts[part];
 }
 
 /// <summary>
@@ -117,7 +117,7 @@ public sealed record MusicFit
 
     public double Line { get; init; } = double.PositiveInfinity;
 
-    public IReadOnlyDictionary<MusicPart, LineInk> Ink { get; init; } = new Dictionary<MusicPart, LineInk>();
+    public IReadOnlyDictionary<MusicSlot, LineInk> Ink { get; init; } = new Dictionary<MusicSlot, LineInk>();
 }
 
 /// <summary>
@@ -458,7 +458,7 @@ public static class MusicPlan
         ArgumentNullException.ThrowIfNull(shown);
         fit ??= MusicFit.None;
         var s = Shown.Of(style, shown);
-        var parts = new Dictionary<MusicPart, MusicBox>();
+        var parts = new Dictionary<MusicSlot, MusicBox>();
         if (!(width > 0) || !(height > 0) || !double.IsFinite(width) || !double.IsFinite(height))
         {
             return new MusicLayout(1, parts, false);
@@ -468,7 +468,7 @@ public static class MusicPlan
         {
             if (s.Cover || s.Style == MusicStyle.Strip)
             {
-                parts[MusicPart.Cover] = new(0, 0, width, height);
+                parts[MusicSlot.Cover] = new(0, 0, width, height);
             }
 
             return new MusicLayout(1, parts, true);
@@ -505,7 +505,7 @@ public static class MusicPlan
     /// </summary>
     private static MusicLayout Block(Shown s, double width, double height, double time, MusicFit fit, double over, double under)
     {
-        var parts = new Dictionary<MusicPart, MusicBox>();
+        var parts = new Dictionary<MusicSlot, MusicBox>();
         var (natural, least) = Blocks(s, time, fit);
         var room = new SizeDip(Math.Max(0, width - (2 * Inset)), Math.Max(0, height - (2 * Inset)));
         var hc = ColumnHeight(s);
@@ -550,7 +550,7 @@ public static class MusicPlan
                 var block = new SizeDip(StackSide * scale, (StackSide + ColumnGap + hc) * scale);
                 var x = Inset + ((room.Width - block.Width) / 2);
                 var y = Down(StackSide + ColumnGap + hc);
-                parts[MusicPart.Cover] = new(x, y, block.Width, StackSide * scale);
+                parts[MusicSlot.Cover] = new(x, y, block.Width, StackSide * scale);
                 Column(s, parts, x, y + ((StackSide + ColumnGap) * scale), StackSide, scale, time);
                 return new MusicLayout(scale, parts, false);
             }
@@ -559,9 +559,9 @@ public static class MusicPlan
             {
                 // [S-16505] The art is the card's; the column stands on the foot's inset, the scrim from over it to the foot.
                 var top = height - Inset - (hc * scale);
-                parts[MusicPart.Cover] = new(0, 0, width, height);
+                parts[MusicSlot.Cover] = new(0, 0, width, height);
                 var scrim = Math.Max(0, top - (ScrimLead * scale));
-                parts[MusicPart.Scrim] = new(0, scrim, width, height - scrim);
+                parts[MusicSlot.Scrim] = new(0, scrim, width, height - scrim);
                 Column(s, parts, Inset, top, wide, scale, time);
                 return new MusicLayout(scale, parts, true);
             }
@@ -574,7 +574,7 @@ public static class MusicPlan
                 var block = hc + ColumnGap + column;
                 var x = Inset + ((room.Width - (block * scale)) / 2);
                 var y = Down(hc);
-                parts[MusicPart.Cover] = new(x, y, hc * scale, hc * scale);
+                parts[MusicSlot.Cover] = new(x, y, hc * scale, hc * scale);
                 Column(s, parts, x + ((hc + ColumnGap) * scale), y, column, scale, time);
                 return new MusicLayout(scale, parts, false);
             }
@@ -582,7 +582,7 @@ public static class MusicPlan
     }
 
     /// <summary>Every part moved by (<paramref name="dx"/>, <paramref name="dy"/>).</summary>
-    private static void Shift(Dictionary<MusicPart, MusicBox> parts, double dx, double dy)
+    private static void Shift(Dictionary<MusicSlot, MusicBox> parts, double dx, double dy)
     {
         foreach (var part in parts.Keys.ToList())
         {
@@ -599,7 +599,7 @@ public static class MusicPlan
     /// its head (the texts, the transport beside them at the column's end, each centred down the head, [S-16517]) and under
     /// it its progress line across the column.
     /// </summary>
-    private static void Column(Shown s, Dictionary<MusicPart, MusicBox> parts, double x, double y, double column, double scale, double time)
+    private static void Column(Shown s, Dictionary<MusicSlot, MusicBox> parts, double x, double y, double column, double scale, double time)
     {
         var head = HeadHeight(s);
         var texts = TextsHeight(s);
@@ -607,13 +607,13 @@ public static class MusicPlan
         var at = (head - texts) / 2;
         if (s.Title)
         {
-            parts[MusicPart.Title] = At(x, y + (at * scale), line, TitleLine, scale);
+            parts[MusicSlot.Title] = At(x, y + (at * scale), line, TitleLine, scale);
             at += TitleLine;
         }
 
         if (s.Sub)
         {
-            parts[MusicPart.Subtitle] = At(x, y + (at * scale), line, SubLine, scale);
+            parts[MusicSlot.Subtitle] = At(x, y + (at * scale), line, SubLine, scale);
         }
 
         if (s.Transport)
@@ -632,7 +632,7 @@ public static class MusicPlan
     /// in its template's box (WR-15: nothing moves as the seconds go by; the length is never cut), the bar between them 8 from
     /// each; without the bar the times stand together with a "/" between them.
     /// </summary>
-    private static void Progress(Shown s, Dictionary<MusicPart, MusicBox> parts, double x, double y, double line, double scale, double time)
+    private static void Progress(Shown s, Dictionary<MusicSlot, MusicBox> parts, double x, double y, double line, double scale, double time)
     {
         if (s.Bar)
         {
@@ -640,13 +640,13 @@ public static class MusicPlan
             var to = line - (s.Length ? time + TimeGap : 0);
             if (s.Elapsed)
             {
-                parts[MusicPart.Elapsed] = At(x, y, time, TimeLine, scale);
+                parts[MusicSlot.Elapsed] = At(x, y, time, TimeLine, scale);
             }
 
-            parts[MusicPart.Bar] = At(x + (from * scale), y + ((TimeLine - SeekBarFace.Height) / 2 * scale), Math.Max(0, to - from), SeekBarFace.Height, scale);
+            parts[MusicSlot.Bar] = At(x + (from * scale), y + ((TimeLine - SeekBarFace.Height) / 2 * scale), Math.Max(0, to - from), SeekBarFace.Height, scale);
             if (s.Length)
             {
-                parts[MusicPart.Length] = At(x + ((line - time) * scale), y, time, TimeLine, scale);
+                parts[MusicSlot.Length] = At(x + ((line - time) * scale), y, time, TimeLine, scale);
             }
 
             return;
@@ -655,28 +655,28 @@ public static class MusicPlan
         var at = 0.0;
         if (s.Elapsed)
         {
-            parts[MusicPart.Elapsed] = At(x, y, time, TimeLine, scale);
+            parts[MusicSlot.Elapsed] = At(x, y, time, TimeLine, scale);
             at += time;
         }
 
         if (s.Elapsed && s.Length)
         {
             at += SlashGap;
-            parts[MusicPart.Slash] = At(x + (at * scale), y, SlashWidth, TimeLine, scale);
+            parts[MusicSlot.Slash] = At(x + (at * scale), y, SlashWidth, TimeLine, scale);
             at += SlashWidth + SlashGap;
         }
 
         if (s.Length)
         {
-            parts[MusicPart.Length] = At(x + (at * scale), y, time, TimeLine, scale);
+            parts[MusicSlot.Length] = At(x + (at * scale), y, time, TimeLine, scale);
         }
     }
 
     /// <summary>The transport at (<paramref name="x"/>, <paramref name="y"/>): the shown buttons in their order, 8 apart.</summary>
-    private static void Transport(Shown s, Dictionary<MusicPart, MusicBox> parts, double x, double y, double scale)
+    private static void Transport(Shown s, Dictionary<MusicSlot, MusicBox> parts, double x, double y, double scale)
     {
         var at = 0.0;
-        foreach (var (part, on) in new[] { (MusicPart.Previous, s.Previous), (MusicPart.PlayPause, s.Play), (MusicPart.Next, s.Next) })
+        foreach (var (part, on) in new[] { (MusicSlot.Previous, s.Previous), (MusicSlot.PlayPause, s.Play), (MusicSlot.Next, s.Next) })
         {
             if (!on)
             {
@@ -693,7 +693,7 @@ public static class MusicPlan
     /// the progress, the transport, 12 apart, each centred down the row; the line takes the width left as far as its words
     /// reach (no line: the bar). Returns the width it took, in its own units.
     /// </summary>
-    private static double Row(Shown s, Dictionary<MusicPart, MusicBox> parts, double x, double y, double row, double height, double scale, double time, MusicFit fit)
+    private static double Row(Shown s, Dictionary<MusicSlot, MusicBox> parts, double x, double y, double row, double height, double scale, double time, MusicFit fit)
     {
         var least = RowWidth(s, time, natural: false, fit);
         var spare = Math.Max(0, row - least);
@@ -703,7 +703,7 @@ public static class MusicPlan
             var leastLine = LineOf(fit, LineLeast);
             var line = LineOf(fit, leastLine + spare);
             spare -= line - leastLine;
-            parts[MusicPart.Line] = At(x, y + ((height - SubLine) / 2 * scale), line, SubLine, scale);
+            parts[MusicSlot.Line] = At(x, y + ((height - SubLine) / 2 * scale), line, SubLine, scale);
             at += line + ColumnGap;
         }
 

@@ -118,19 +118,19 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         _next = ControlsBlock.IconButton(Glyphs.Next, MusicStr.WidgetsB_Music_Next.Text(), () => _feed.Press(MediaTransport.Next));
 
         _face = new Face(this);
-        _face.Add(MusicPart.Cover, _cover, scaled: false);
-        _face.Add(MusicPart.Scrim, _scrim, scaled: false);
+        _face.Add(MusicSlot.Cover, _cover, scaled: false);
+        _face.Add(MusicSlot.Scrim, _scrim, scaled: false);
         _face.Children.Add(_light);
-        _face.Add(MusicPart.Title, _title);
-        _face.Add(MusicPart.Subtitle, _subtitle);
-        _face.Add(MusicPart.Line, _line);
-        _face.Add(MusicPart.Elapsed, _elapsed);
-        _face.Add(MusicPart.Slash, _slash);
-        _face.Add(MusicPart.Length, _length);
-        _face.Add(MusicPart.Bar, _bar);
-        _face.Add(MusicPart.Previous, _previous);
-        _face.Add(MusicPart.PlayPause, _playPause);
-        _face.Add(MusicPart.Next, _next);
+        _face.Add(MusicSlot.Title, _title);
+        _face.Add(MusicSlot.Subtitle, _subtitle);
+        _face.Add(MusicSlot.Line, _line);
+        _face.Add(MusicSlot.Elapsed, _elapsed);
+        _face.Add(MusicSlot.Slash, _slash);
+        _face.Add(MusicSlot.Length, _length);
+        _face.Add(MusicSlot.Bar, _bar);
+        _face.Add(MusicSlot.Previous, _previous);
+        _face.Add(MusicSlot.PlayPause, _playPause);
+        _face.Add(MusicSlot.Next, _next);
 
         // [S-16509] The face is the one thing a click on it opens, the card edge to edge; its light follows the pointer, its
         // controls light alone. [S-16514] It is no item of a list (WidgetItems: a press on it is the widget's, not its
@@ -258,7 +258,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
             return text.DesiredSize.Width;
         }
 
-        var ink = new Dictionary<MusicPart, LineInk>();
+        var ink = new Dictionary<MusicSlot, LineInk>();
         foreach (var (part, element) in _face.Scaled)
         {
             if (element.Visibility == Visibility.Visible)
@@ -531,7 +531,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
     private sealed partial class Face : Panel
     {
         private readonly MusicView _view;
-        private readonly Dictionary<MusicPart, (FrameworkElement Element, ScaleTransform? Scale)> _parts = [];
+        private readonly Dictionary<MusicSlot, (FrameworkElement Element, ScaleTransform? Scale)> _parts = [];
         private MusicStyle _style;
         private IReadOnlyCollection<MusicElement> _shown = MusicElements.All;
         private string _template = MusicPlan.TimeTemplate(TimeSpan.Zero);
@@ -543,14 +543,14 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         private Size? _arranged;
 
         /// <summary>The box the last measure planned the face for, and that plan.</summary>
-        private (Size Box, MusicLayout Laid) _measured = (Size.Empty, new MusicLayout(1, new Dictionary<MusicPart, MusicBox>(), false));
+        private (Size Box, MusicLayout Laid) _measured = (Size.Empty, new MusicLayout(1, new Dictionary<MusicSlot, MusicBox>(), false));
 
         public Face(MusicView view) => _view = view;
 
         /// <summary>Whether the plan draws a cover in this style and set.</summary>
         public bool ShowsCover { get; private set; }
 
-        public void Add(MusicPart part, FrameworkElement element, bool scaled = true)
+        public void Add(MusicSlot part, FrameworkElement element, bool scaled = true)
         {
             ScaleTransform? scale = null;
             if (scaled)
@@ -577,7 +577,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
                 element.Visibility = laid.Has(part) ? Visibility.Visible : Visibility.Collapsed;
             }
 
-            ShowsCover = laid.Has(MusicPart.Cover);
+            ShowsCover = laid.Has(MusicSlot.Cover);
             InvalidateMeasure();
         }
 
@@ -594,7 +594,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         private MusicFit _fit = MusicFit.None;
 
         /// <summary>The scaled parts: the texts, the times, the bar, the buttons.</summary>
-        public IEnumerable<(MusicPart Part, FrameworkElement Element)> Scaled
+        public IEnumerable<(MusicSlot Part, FrameworkElement Element)> Scaled
             => _parts.Where(p => p.Value.Scale is not null).Select(p => (p.Key, p.Value.Element));
 
         /// <summary>[S-16516] What the parts measured: the face is laid by it again.</summary>
@@ -619,12 +619,12 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
                 return laid;
             }
 
-            var drawn = new Dictionary<MusicPart, LineInk>();
+            var drawn = new Dictionary<MusicSlot, LineInk>();
             foreach (var (part, (element, scale)) in _parts)
             {
                 if (scale is not null && laid.Has(part))
                 {
-                    var whole = part switch { MusicPart.Title => _fit.Title, MusicPart.Subtitle => _fit.Subtitle, _ => 0 };
+                    var whole = part switch { MusicSlot.Title => _fit.Title, MusicSlot.Subtitle => _fit.Subtitle, _ => 0 };
                     var own = laid[part].Width / laid.Scale;
                     drawn[part] = element is TextBlock text && whole > own + Near
                         ? Shown(text, own - element.Margin.Left - element.Margin.Right)
@@ -753,7 +753,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         private void Dress(MusicLayout laid)
         {
             var view = _view;
-            if (laid.Parts.TryGetValue(MusicPart.Cover, out var cover))
+            if (laid.Parts.TryGetValue(MusicSlot.Cover, out var cover))
             {
                 var corners = laid.Band ? view._corners : Family.Radius;
                 if (view._cover.CornerRadius != corners)
@@ -762,7 +762,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
                 }
 
                 // [S-16505] Full art's placeholder stands in the art's room over the scrim, never behind the texts.
-                var room = laid.Band && laid.Parts.TryGetValue(MusicPart.Scrim, out var under) ? Math.Max(0, under.Y) : cover.Height;
+                var room = laid.Band && laid.Parts.TryGetValue(MusicSlot.Scrim, out var under) ? Math.Max(0, under.Y) : cover.Height;
                 var margin = new Thickness(0, 0, 0, Math.Max(0, cover.Height - room));
                 if (view._placeholder.Margin != margin)
                 {
@@ -780,7 +780,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
                 }
             }
 
-            if (laid.Parts.TryGetValue(MusicPart.Scrim, out var scrim) && scrim.Height > 0)
+            if (laid.Parts.TryGetValue(MusicSlot.Scrim, out var scrim) && scrim.Height > 0)
             {
                 view.ScrimLead(Math.Clamp(MusicPlan.ScrimLead * laid.Scale / scrim.Height, 0, 1));
             }
