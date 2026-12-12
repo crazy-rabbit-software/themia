@@ -2876,7 +2876,7 @@ in `tests/Themia.Modules.Tests/WidgetMenuLinesTests.cs`, rendered in `--render e
 Owner, WR-81: "the now playing widget has individual customization options to show the individual buttons for example.
 this should implemented for all the other widgets where it makes sense as well" and "i would like the settings to actually
 always have the same structure, for all the configuration options. think of a system that we can use here, possibly one
-that is compile save". SPEC PARTS, [S-19000]..[S-19009].
+that is compile save". SPEC PARTS, [S-19000]..[S-19018].
 
 - **A part is an enum member.** `enum <Kind>Part` in the config's file (Music: `MusicPart`; the item base's kinds:
   `ItemPart`). The config implements `IHasParts<<Kind>Part>`: one stored list, `HiddenParts`, with
@@ -2900,6 +2900,11 @@ that is compile save". SPEC PARTS, [S-19000]..[S-19009].
 - **Guards** (`PartsGuardTests`, [S-19008]): no config holds a loose `bool Show*` (or `SearchBox`, `YearNumbers`,
   `HoverControls`) beyond a shrink-only list of filters and open item-base pieces, each with why; every parts enum has a
   table naming and grouping every member, no two names alike.
+- **A kind on the item base has details** ([S-19010], [S-19011]): what its base's slots do not name (a meeting's place, a
+  device's signal, a list's search box) is `enum <Kind>Detail` with its `<Kind>Details` table, the config's
+  `IHasDetails<<Kind>Detail>` (`HiddenDetails`, `"hiddenDetails"`, the same converter), its menu one more
+  `PartLines.Add<<Kind>Detail, <Kind>Details>(menu, config)`; the same `PartRules`. A piece that is exactly one base slot
+  is that slot's part instead, and a kind with parts of its own (not on the item base) adds a member to them.
 - **Moving a switch onto the contract:** the enum member and table arms, `HiddenParts` with the converter and its
   `Initial`, the `Offers` the old menu's guard said, the reads through `PartRules.Shows`, the menu line out and
   `PartLines.Add` in, `Repair` and `Clone`, the state fixtures' key (`"showX": false` becomes `"hiddenParts": ["x"]`), the

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-19000]..[S-19007] The parts: one contract, one wire shape, one set of rules for every kind.</summary>
+/// <summary>[S-19000]..[S-19007] [S-19010] The parts: one contract, one wire shape, one set of rules for every kind and both sets.</summary>
 public sealed class PartsTests
 {
     public enum ProbePart
@@ -153,8 +153,94 @@ public sealed class PartsTests
 
         Assert.Equal("[\"lead\",\"note\"]", System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan));
     }
+
+    public enum ProbeDetail
+    {
+        Place = 0,
+        Signal = 1,
+    }
+
+    /// <summary>A kind's details: the signal starts hidden; the face stands without them.</summary>
+    public sealed class ProbeDetails : IPartTable<ProbeDetail>
+    {
+        private ProbeDetails()
+        {
+        }
+
+        public static PartGroup Group(ProbeDetail detail) => detail switch
+        {
+            ProbeDetail.Place => PartGroup.Details,
+            ProbeDetail.Signal => PartGroup.Details,
+        };
+
+        public static string Name(ProbeDetail detail) => detail.ToString();
+
+        public static bool StartsHidden(ProbeDetail detail) => detail == ProbeDetail.Signal;
+    }
+
+    /// <summary>An item base's kind: the base's parts and its own details beside them, each on its own key.</summary>
+    public sealed class ItemProbe : IItemParts, IHasDetails<ProbeDetail>
+    {
+        [JsonConverter(typeof(PartsJsonConverter<ItemPart>))]
+        public List<ItemPart> HiddenParts { get; set; } = [ItemPart.Bar];
+
+        [JsonConverter(typeof(PartsJsonConverter<ItemPart>))]
+        public List<ItemPart> PartOrder { get; set; } = [];
+
+        [JsonConverter(typeof(PartsJsonConverter<ProbeDetail>))]
+        public List<ProbeDetail> HiddenDetails { get; set; } = PartRules.Initial<ProbeDetail, ProbeDetails>();
+
+        /// <summary>Only connected items listed: no place to say.</summary>
+        public bool Narrow { get; set; }
+
+        bool IHasDetails<ProbeDetail>.Offers(ProbeDetail detail) => !(Narrow && detail == ProbeDetail.Place);
+    }
+
+    [Fact]
+    public void S19010_details_stand_beside_the_base_parts_on_the_same_rules_each_set_its_own_list()
+    {
+        var probe = new ItemProbe();
+        Assert.Equal([ProbeDetail.Signal], probe.HiddenDetails);
+        Assert.True(PartRules.Shows(probe, ProbeDetail.Place));
+        Assert.False(PartRules.Shows(probe, ItemPart.Bar));
+
+        // One rule set: turning a detail on writes the details' list alone, in the enum's order.
+        Assert.True(PartRules.Set<ProbeDetail, ProbeDetails>(probe, ProbeDetail.Place, false));
+        Assert.True(PartRules.Set<ProbeDetail, ProbeDetails>(probe, ProbeDetail.Signal, true));
+        Assert.Equal([ProbeDetail.Place], probe.HiddenDetails);
+        Assert.Equal([ItemPart.Bar], probe.HiddenParts);
+        Assert.False(PartRules.Set<ProbeDetail, ProbeDetails>(probe, ProbeDetail.Signal, true));
+
+        // What the look does not offer is not drawn, whatever is stored.
+        probe.HiddenDetails = [];
+        probe.Narrow = true;
+        Assert.Equal([ProbeDetail.Signal], PartRules.Shown<ProbeDetail>(probe));
+
+        // The same repair: unknown and repeated details dropped with one note; a face that stands without them keeps none shown.
+        probe.HiddenDetails = [ProbeDetail.Signal, (ProbeDetail)9, ProbeDetail.Signal, ProbeDetail.Place];
+        Assert.Equal(["probe: 2 unknown or repeated hidden part(s) dropped"], PartRules.Repair<ProbeDetail, ProbeDetails>(probe, "probe"));
+        Assert.Equal([ProbeDetail.Place, ProbeDetail.Signal], probe.HiddenDetails);
+    }
+
+    [Fact]
+    public void S19010_details_go_on_the_wire_as_hidden_details_beside_hidden_parts_and_come_back()
+    {
+        var json = JsonSerializer.Serialize(new ItemProbe { HiddenDetails = [ProbeDetail.Place] }, ProbeJson.Default.ItemProbe);
+        Assert.Contains("\"hiddenParts\":[\"bar\"]", json, StringComparison.Ordinal);
+        Assert.Contains("\"hiddenDetails\":[\"place\"]", json, StringComparison.Ordinal);
+
+        var read = JsonSerializer.Deserialize(json, ProbeJson.Default.ItemProbe)!;
+        Assert.Equal([ProbeDetail.Place], read.HiddenDetails);
+        Assert.Equal([ItemPart.Bar], read.HiddenParts);
+
+        // A retired switch's key is no key of the config's: nothing reads it, and the details keep a new card's.
+        var old = JsonSerializer.Deserialize("""{"showSignal":true,"hiddenDetails":["lyrics"]}""", ProbeJson.Default.ItemProbe)!;
+        Assert.Single(PartRules.Repair<ProbeDetail, ProbeDetails>(old, "probe"));
+        Assert.Empty(old.HiddenDetails);
+    }
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(PartsTests.Probe))]
+[JsonSerializable(typeof(PartsTests.ItemProbe))]
 internal sealed partial class ProbeJson : JsonSerializerContext;
