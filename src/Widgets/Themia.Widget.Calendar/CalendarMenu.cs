@@ -59,14 +59,14 @@ internal static class CalendarMenu
         // [S-11540] The agenda's rows and their lines (the kit's rows contract).
         (CalendarSetting.AgendaRows, CalendarAgendaConfig agenda) => KitMenuLines.Rows(menu, agenda),
 
-        // [S-11545] The chosen day's rows under the day strip (the height follows).
-        (CalendarSetting.WeekRows, CalendarWeekConfig week) => [KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), CalendarSizing.ClampWeekRows(week.WeekRows), 1, CalendarSizing.MaxWeekRows, 1, v => week.WeekRows = v)],
+        // [S-11545] The chosen day's rows under the week strip (the height follows).
+        (CalendarSetting.WeekRows, CalendarStripConfig week) => [KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), CalendarSizing.ClampWeekRows(week.WeekRows), 1, CalendarSizing.MaxWeekRows, 1, v => week.WeekRows = v)],
 
         // [S-17686] The day's list's rows (the height follows).
         (CalendarSetting.DayRows, CalendarDayConfig day) => [KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), CalendarSizing.ClampWeekRows(day.Rows), 1, CalendarSizing.MaxWeekRows, 1, v => day.Rows = v)],
 
-        // [S-3637] Where the week's columns start.
-        (CalendarSetting.WeekFrom, CalendarWeekConfig week) =>
+        // [S-3637] Where the week's days start (the week's and the week strip's).
+        (CalendarSetting.WeekFrom, CalendarWeekDaysConfig week) =>
         [
             menu.Choice(Glyphs.Calendar, CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text(),
                 [

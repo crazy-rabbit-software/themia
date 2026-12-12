@@ -5,7 +5,7 @@ using Xunit;
 namespace Themia.Widget.Calendar.Tests;
 
 /// <summary>
-/// [S-17685] [S-17686] The calendars by timespan (owner, 2026-12-08: "there should be different calendar widgets for the
+/// [S-17685] [S-17686] [S-19200] [S-19201] The calendars by timespan (owner, 2026-12-08: "there should be different calendar widgets for the
 /// different timespans, one should be for the day, week, month, and also for the year."): each kind shows its span's days,
 /// and the day lists its events in their order.
 /// </summary>
@@ -61,6 +61,38 @@ public sealed class CalendarKindsTests
     {
         Assert.False(Themia.Sdk.ModuleCatalog.TryGet(new Themia.Sdk.WidgetId("weekPlanner"), out _));
         Assert.True(Themia.Sdk.ModuleCatalog.TryGet(new Themia.Sdk.WidgetId("calendarWeek"), out _));
+    }
+
+    [Fact]
+    public void S19200_the_week_strip_is_a_kind_of_its_own_over_the_weeks_seven_days()
+    {
+        var descriptor = new CalendarStripModule().Descriptor;
+        Assert.Equal(new Themia.Sdk.WidgetId("calendarStrip"), descriptor.Id);
+        Assert.Equal(typeof(CalendarStripConfig), descriptor.ConfigType);
+        Assert.True(Themia.Sdk.ModuleCatalog.TryGet(descriptor.Id, out _));
+
+        // It reads, pages and links as the week (the same span, the selected date published and followed).
+        var strip = Assert.IsType<CalendarStripConfig>(descriptor.CreateDefault());
+        Assert.Equal(CalendarStyle.Week, strip.Layout);
+        Assert.Equal(7, strip.Period.Days);
+        Assert.Equal(CalendarSizing.DefaultWeekRows, strip.WeekRows);
+        Assert.Equal([CalendarSetting.WeekFrom, CalendarSetting.WeekRows], strip.ShownSettings);
+        Assert.Equal(new CalendarWeekModule().Descriptor.Links.Publishes, descriptor.Links.Publishes);
+        Assert.Equal(new CalendarWeekModule().Descriptor.Links.Follows, descriptor.Links.Follows);
+        Assert.Contains(Themia.Core.Links.LinkTopicId.SelectedDate, descriptor.Links.Publishes);
+        Assert.Contains(Themia.Core.Links.LinkTopicId.SelectedDate, descriptor.Links.Follows);
+
+        // Its sizing is the strip's: seven 40 columns, the band and three rows under the period's line, new.
+        Assert.Equal(new Themia.Sdk.SizeDip(7 * CalendarSizing.StripColumn, CalendarSizing.LineBand + CalendarSizing.WeekRowsOver + (3 * 30)), descriptor.Sizing(strip).Natural);
+    }
+
+    [Fact]
+    public void S19201_the_week_offers_no_style_its_columns_are_the_week()
+    {
+        Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarWeekConfig)));
+        Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarStripConfig)));
+        Assert.Equal([CalendarSetting.WeekFrom], new CalendarWeekConfig().ShownSettings);
+        Assert.Equal(CalendarSizing.WeekSizing(new CalendarWeekConfig()).Natural, new CalendarWeekModule().Descriptor.Sizing(new CalendarWeekConfig()).Natural);
     }
 
     [Fact]

@@ -88,11 +88,11 @@ public sealed class CalendarMenuTests
     }
 
     [Fact]
-    public void S11545_S17685_the_week_offers_its_first_column_and_the_strip_its_rows_the_day_its_rows_and_the_agenda_its_range_length_and_rows()
+    public void S11545_S19200_the_week_offers_its_first_day_and_the_week_strip_its_rows_the_day_its_rows_and_the_agenda_its_range_length_and_rows()
     {
         Assert.Equal(
             [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text(), Str.Kit_Rows.Text()],
-            Build(new CalendarWeekConfig { Style = WeekStyle.Strip }).StyleLines.Select(l => l.Text));
+            Build(new CalendarStripConfig()).StyleLines.Select(l => l.Text));
         Assert.Equal(
             [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text()],
             Build(new CalendarWeekConfig()).StyleLines.Select(l => l.Text));

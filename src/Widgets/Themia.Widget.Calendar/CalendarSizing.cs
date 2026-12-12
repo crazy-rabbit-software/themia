@@ -368,29 +368,33 @@ public static class CalendarSizing
     public static double WeekWidth(double column, bool strip)
         => strip ? WeekDays * column : WeekGutter + (WeekDays * column);
 
-    /// <summary>
-    /// [S-11545] [S-11546] [S-17685] The week: its seven days at every size (WR-18: a week is its seven days; before, the
-    /// card's width decided how many, 1 to 128), their columns sharing the card's width as the month's do (a grid of the
-    /// card, WR-9). Columns: 96 a column new (728), from where a chip reads ([S-17794], 620); its height its hours (a new one 6), every hour its one
-    /// size, as many as the card reaches. Strip: 40 a column new and least (280), its height its chosen day's rows (its
-    /// WeekRows a new one's), as many as the card reaches.
-    /// </summary>
     /// <summary>[S-17685] A new week's hours: six, so its large check (twice it) and its least stand on one work area.</summary>
     public const int WeekNaturalHours = 6;
 
+    /// <summary>
+    /// [S-11546] [S-17685] The week: its seven days as columns at every size (WR-18: a week is its seven days), sharing the
+    /// card's width as the month's do (a grid of the card, WR-9): 96 a column new (728), from where a chip reads ([S-17794],
+    /// 620); its height its hours (a new one 6), every hour its one size, as many as the card reaches.
+    /// </summary>
     public static WidgetSizing WeekSizing(CalendarWeekConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         var grid = ItemGrid.Default();
-        if (!config.Strip)
-        {
-            var hour = ItemSize.Optimal(Hour, grid);
-            return WidgetSizing.Range(
-                new(grid.Whole(WeekWidth(WeekLeastColumn, strip: false)), WeekHoursOver + (MinHours * hour)),
-                new(WeekWidth(WeekTitleColumn, strip: false), WeekHoursOver + (WeekNaturalHours * hour)),
-                new(WeekWidth(WeekWidestColumn, strip: false), WeekHoursOver + (MaxHours * hour)));
-        }
+        var hour = ItemSize.Optimal(Hour, grid);
+        return WidgetSizing.Range(
+            new(grid.Whole(WeekWidth(WeekLeastColumn, strip: false)), WeekHoursOver + (MinHours * hour)),
+            new(WeekWidth(WeekTitleColumn, strip: false), WeekHoursOver + (WeekNaturalHours * hour)),
+            new(WeekWidth(WeekWidestColumn, strip: false), WeekHoursOver + (MaxHours * hour)));
+    }
 
+    /// <summary>
+    /// [S-11545] [S-19200] The week strip: its seven days at every size, 40 a column new and least (280), its height its chosen
+    /// day's rows (its WeekRows a new one's), as many as the card reaches.
+    /// </summary>
+    public static WidgetSizing StripSizing(CalendarStripConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var grid = ItemGrid.Default();
         var row = ItemSize.Optimal(FamilyShape.Row1, grid);
         var column = ItemSize.Optimal(StripColumn, grid);
         return Lined(WidgetSizing.Range(
@@ -421,13 +425,14 @@ public static class CalendarSizing
 
     // ---- the kind ---------------------------------------------------------------------------------
 
-    /// <summary>[S-11540]..[S-11546] [S-17683] The sizing of <paramref name="config"/>'s kind and style.</summary>
+    /// <summary>[S-11540]..[S-11546] [S-17683] [S-19200] The sizing of <paramref name="config"/>'s kind and style.</summary>
     public static WidgetSizing Sizing(CalendarKindConfig config) => config switch
     {
         CalendarAgendaConfig agenda => AgendaSizing(agenda),
         CalendarYearConfig year => Lined(YearSizing(year.DrawsNumbers)),
         CalendarDayConfig day => day.Lists ? DayListSizing(day) : Lined(DaySizing()),
         CalendarWeekConfig week => WeekSizing(week),
+        CalendarStripConfig strip => StripSizing(strip),
         CalendarWidgetConfig month => MonthSizing(month.ListsEvents),
         _ => throw new ArgumentOutOfRangeException(nameof(config), config?.GetType().Name, "not a calendar kind"),
     };

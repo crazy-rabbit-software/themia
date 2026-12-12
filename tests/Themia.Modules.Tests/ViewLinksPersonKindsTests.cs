@@ -38,6 +38,7 @@ public sealed class ViewLinksPersonKindsTests
     [InlineData("meeting")]
     [InlineData("calendar")]
     [InlineData("calendarWeek")]
+    [InlineData("calendarStrip")]
     [InlineData("calendarDay")]
     public void S11965_an_event_is_its_event_never_its_organiser(string id)
     {

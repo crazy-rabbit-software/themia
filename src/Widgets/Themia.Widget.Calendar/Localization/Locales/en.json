@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["calendar.moreCount", "calendar.yearNumbers", "styles.calendar.dots", "styles.calendar.events", "styles.calendar.columns", "styles.calendar.strip", "styles.calendar.list", "styles.calendar.timeline", "calendar.desc.month", "calendar.desc.week", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda"],
+  "$englishOnly": ["calendar.moreCount", "calendar.yearNumbers", "styles.calendar.dots", "styles.calendar.events", "styles.calendar.strip", "styles.calendar.list", "styles.calendar.timeline", "calendar.desc.month", "calendar.desc.week", "calendar.desc.strip", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda"],
   "calendar.agendaEvents.label": "Agenda events",
   "calendar.noEventsToday": "No events today",
   "calendar.noUpcoming": "No upcoming events.",
@@ -35,12 +35,12 @@
   },
   "styles.calendar.dots": "Dots",
   "styles.calendar.events": "Events",
-  "styles.calendar.columns": "Columns",
-  "styles.calendar.strip": "Strip",
+  "styles.calendar.strip": "Week strip",
   "styles.calendar.list": "List",
   "styles.calendar.timeline": "Timeline",
   "calendar.desc.month": "The month's days with your events and birthdays",
   "calendar.desc.week": "The week's seven days with your events",
+  "calendar.desc.strip": "The week's days at a glance, the chosen day's events under them",
   "calendar.desc.day": "One day's events in time order",
   "calendar.desc.year": "The twelve months of the year",
   "calendar.desc.agenda": "What is coming up, day by day"
