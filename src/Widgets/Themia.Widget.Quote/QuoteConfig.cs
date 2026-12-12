@@ -4,6 +4,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Widget.Quote;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
@@ -50,7 +51,7 @@ public sealed class QuoteItem
 /// with no network and keeps working on a laptop in a tunnel.
 /// </para>
 /// </summary>
-public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSetting>, IContentAligned, ISetupRule
+public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSetting>, IContentAligned, ISetupRule, IHasParts<QuotePart>
 {
     /// <summary>[S-11306] How many lines the quote may take, <see cref="QuoteLayout.MinLines"/> to <see cref="QuoteLayout.MostLines"/>; a longer one ends in an ellipsis.</summary>
     public int Lines { get; set; } = QuoteLayout.DefaultLines;
@@ -108,8 +109,9 @@ public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSet
         : Shuffle ? [QuoteSetting.Shuffle, QuoteSetting.Reshuffle, QuoteSetting.Cadence]
         : [QuoteSetting.Shuffle, QuoteSetting.Cadence];
 
-    /// <summary>Show who said it.</summary>
-    public bool ShowAuthor { get; set; } = true;
+    /// <summary>[S-19000] The parts left out.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<QuotePart>))]
+    public List<QuotePart> HiddenParts { get; set; } = [];
 
     /// <summary>
     /// The quotes that are actually showable: blank rows in the editor are not quotes, and a list
@@ -144,6 +146,7 @@ public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSet
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
+        repairs.AddRange(PartRules.Repair<QuotePart, QuoteParts>(this, "quote"));
         if (Lines is < QuoteLayout.MinLines or > QuoteLayout.MostLines)
         {
             repairs.Add($"quote lines {Lines} out of range");
@@ -162,7 +165,7 @@ public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSet
             Cadence = Cadence,
             Shuffle = Shuffle,
             Seed = Seed,
-            ShowAuthor = ShowAuthor,
+            HiddenParts = [.. HiddenParts ?? []],
             Lines = Lines,
         };
 
@@ -175,4 +178,29 @@ public sealed class QuoteConfig : WidgetConfig, IStyled, IShownSettings<QuoteSet
 
         return copy;
     }
+}
+
+/// <summary>[S-19000] A part of the quote's face that can be left out.</summary>
+public enum QuotePart
+{
+    /// <summary>Who said it, under the quote.</summary>
+    Author = 0,
+}
+
+/// <summary>[S-19001] The quote's part table: who said it is a detail.</summary>
+public sealed class QuoteParts : IPartTable<QuotePart>
+{
+    private QuoteParts()
+    {
+    }
+
+    public static PartGroup Group(QuotePart part) => part switch
+    {
+        QuotePart.Author => PartGroup.Details,
+    };
+
+    public static string Name(QuotePart part) => part switch
+    {
+        QuotePart.Author => QuoteStr.WidgetsC_Quote_Settings_ShowAuthor_Label.Text(),
+    };
 }

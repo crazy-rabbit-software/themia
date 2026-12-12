@@ -32,8 +32,12 @@ public sealed class QuoteMenuTests
         var lines = Build(Two());
 
         Assert.Equal(
-            [QuoteStr.WidgetsC_Quote_Settings_Quotes.Text(), QuoteStr.WidgetsC_Quote_Settings_ShowAuthor_Label.Text(), QuoteStr.Quote_Shuffle.Text(), Str.Common_Refresh.Text()],
+            [QuoteStr.WidgetsC_Quote_Settings_Quotes.Text(), QuoteStr.Quote_Shuffle.Text(), Str.Common_Refresh.Text()],
             lines.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
+
+        // [S-19003] Who said it is its part, in the Details card under the looks, before the lines' count.
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), lines.StyleLines[0].Text);
+        Assert.Equal([QuoteStr.WidgetsC_Quote_Settings_ShowAuthor_Label.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
     }
 
     [Fact]
@@ -44,7 +48,7 @@ public sealed class QuoteMenuTests
             var lines = Build(config).Lines;
 
             Assert.Equal(
-                [QuoteStr.WidgetsC_Quote_Settings_Quotes.Text(), QuoteStr.WidgetsC_Quote_Settings_ShowAuthor_Label.Text()],
+                [QuoteStr.WidgetsC_Quote_Settings_Quotes.Text()],
                 lines.Select(l => l.Text));
             Assert.DoesNotContain(lines, l => l.IsSeparator);
         }

@@ -35,7 +35,7 @@ public class QuoteLayoutTests
         Assert.Equal((200d, 320d, 520d), (sizing.Min.Width, sizing.Natural.Width, sizing.Max.Width));
         Assert.Equal(12 + (2 * 28) + 16 + 12, sizing.Min.Height);
         Assert.Equal(12 + (6 * 28) + 16 + 12, QuoteLayout.Sizing(new QuoteConfig { Lines = 6 }).Natural.Height);
-        Assert.Equal(sizing.Natural.Height - 16, QuoteLayout.Sizing(new QuoteConfig { ShowAuthor = false }).Natural.Height);
+        Assert.Equal(sizing.Natural.Height - 16, QuoteLayout.Sizing(new QuoteConfig { HiddenParts = [Themia.Core.Model.QuotePart.Author] }).Natural.Height);
     }
 
     [Fact]

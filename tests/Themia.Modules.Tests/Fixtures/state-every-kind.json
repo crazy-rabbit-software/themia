@@ -828,7 +828,7 @@
             "cadence": 2,
             "shuffle": false,
             "seed": 1,
-            "showAuthor": true
+            "hiddenParts": []
           }
         },
         {
