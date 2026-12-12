@@ -138,10 +138,16 @@ public sealed class AddMenuTests
             Assert.Equal([AddFolderId.System], homes.Single(home => home.Kind == new WidgetId(id)).Path.Select(shelf => shelf.Id));
         }
 
-        // The readings stacked in one column (with the memory, disk and ping readings); each list or grid alone in its own.
+        // The readings stand in one column (with the memory, disk and ping readings); the tab holds each list, and shows
+        // compositions (WR-84): cards that touch, at least one of them holding a list.
         var layout = CuratedLayouts.Load(AddFolderId.System, 0)!;
-        var columns = layout.Columns.Select(c => c.Sections.SelectMany(s => s.Widgets).Select(w => w.Pick).ToList()).ToList();
-        Assert.Contains(columns, c => readings.Concat(["memory", "disk", "ping"]).All(c.Contains));
-        Assert.All(lists, id => Assert.Contains(columns, c => c.SequenceEqual([id])));
+        var columns = layout.Columns.Select(c => c.Sections.SelectMany(s => s.Widgets).ToList()).ToList();
+        Assert.Contains(columns, c => readings.Concat(["memory", "disk", "ping"]).All(id => c.Any(w => w.Pick == id)));
+        Assert.All(lists, id => Assert.Contains(columns, c => c.Any(w => w.Pick == id)));
+        static bool Touch(CuratedWidget a, CuratedWidget b) =>
+            (a.Y + a.H == b.Y || b.Y + b.H == a.Y) && a.X < b.X + b.W && b.X < a.X + a.W;
+        var touching = columns.Sum(c => c.Count(w => c.Any(o => !ReferenceEquals(o, w) && Touch(w, o))));
+        Assert.True(touching >= 6, $"{touching} cards of the System tab touch another");
+        Assert.Contains(columns, c => c.Any(w => lists.Contains(w.Pick) && c.Any(o => !ReferenceEquals(o, w) && Touch(w, o))));
     }
 }

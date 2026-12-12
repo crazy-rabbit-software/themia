@@ -2910,8 +2910,14 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   GPU and network readings and the system's lists and grids (`topProcesses`, `networkAdapters`,
   `screenTime`) are System's own widgets (their `AddPlacement` in `AddFolderId.System`: the readings in its first group, the
   lists in its second), no family of their own (the untitled Processor, Graphics and network folders are gone), so the
-  gallery and search find each; the System tab's layout (`GalleryLayouts/system.json`) holds them in tidy columns, the
-  readings stacked in one, each list or grid in its own. The one-fact kinds stay in their facts' families, off the gallery.
+  gallery and search find each; the System tab's layout (`GalleryLayouts/system.json`) holds every one of them, the
+  readings in its first column, and shows **a few compositions** (owner, 2026-12-12, WR-84: "system gallery view should
+  show a few compositions as well and not just every widget under an own section necessarily"): touching cards, each a
+  group that picks and places as one ([S-17223]): the gauges over a graph, the network's graph over its adapters, screen
+  time's days over its apps, the memory's graph over the top processes (till then each list or grid stood alone in a
+  column of its own). The readings' rows stay apart, one under the other: an item of one fixed height takes a cell more
+  on a display whose grid is not a whole 10 DIPs, so rows stored touching would stand on each other there
+  ([S-16743]). The one-fact kinds stay in their facts' families, off the gallery.
   Tests `AddMenuTests.S3513_`, `AddPageTests`.
 - **[S-3512]** *(Retired by [S-11707]: there is no cascade and no column of rows; the page is tiles.)*
 - **[S-3513]** Search lists each widget once, at its home, and matches it on its name, keywords,
