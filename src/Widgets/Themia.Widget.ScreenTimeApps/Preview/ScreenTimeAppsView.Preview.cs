@@ -1,6 +1,8 @@
 using Themia.App.Shell.Gallery;
 
-namespace Themia.App.Widgets;
+using Themia.App.Widgets;
+
+namespace Themia.Widget.ScreenTimeApps;
 
 /// <summary>Debug renders only ([S-1917]): the screen-time widgets' one sample history (<see cref="SampleScreenTime"/>; <c>sample</c> is <see cref="ShowSampleAsync"/>) and its linked states.</summary>
 internal sealed partial class ScreenTimeAppsView : IWidgetPreviewState

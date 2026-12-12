@@ -1,6 +1,4 @@
 {
   "screenTime.label": "스크린 타임",
-  "screentime.metric.average": "일일 평균",
-  "screentime.metric.percent": "합계 대비 비율",
   "styles.screenTimeChart.bars": "막대"
 }

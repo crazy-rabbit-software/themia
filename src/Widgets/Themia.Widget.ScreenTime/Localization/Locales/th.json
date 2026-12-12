@@ -1,6 +1,4 @@
 {
   "screenTime.label": "เวลาหน้าจอ",
-  "screentime.metric.average": "ค่าเฉลี่ยต่อวัน",
-  "screentime.metric.percent": "สัดส่วนของทั้งหมด",
   "styles.screenTimeChart.bars": "แท่ง"
 }

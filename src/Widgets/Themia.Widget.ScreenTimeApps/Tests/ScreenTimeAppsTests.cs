@@ -8,7 +8,7 @@ using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
-namespace Themia.Widget.ScreenTime.Tests;
+namespace Themia.Widget.ScreenTimeApps.Tests;
 
 /// <summary>
 /// [S-3350] [S-11510] The apps are row items on the item base: the list states its rows, each item one fixed size, its figures
@@ -16,51 +16,51 @@ namespace Themia.Widget.ScreenTime.Tests;
 /// </summary>
 public sealed class ScreenTimeAppsTests
 {
-    private static WidgetDescriptor Kind => new ScreenTimeModule().Descriptor;
+    private static WidgetDescriptor Kind => new ScreenTimeAppsModule().Descriptor;
 
-    private static double Row(ScreenTimeConfig config) => ItemBases.Size(ItemBase.Row, ScreenTimeApps.Shape(config), ItemGrid.Default()).Height;
+    private static double Row(ScreenTimeAppsConfig config) => ItemBases.Size(ItemBase.Row, ScreenTimeAppItems.Shape(config), ItemGrid.Default()).Height;
 
     [Fact]
     public void S11510_five_row_items_300_wide_the_height_following_the_rows()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week };
-        var sizing = ScreenTimeApps.Sizing(config, ScreenTimeModule.DayLine(config.Period));
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week };
+        var sizing = ScreenTimeAppItems.Sizing(config, ScreenTimeAppsModule.DayLine(config.Period));
         Assert.Equal(60, Row(config));
         Assert.Equal(new SizeDip(300, 5 * 60), sizing.Natural);
         Assert.Equal(60, sizing.Min.Height);
         Assert.Empty(Kind.Sizing(config).Problems());
 
         // A day stands its day's line over the items.
-        var day = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, Rows = 12 };
-        Assert.Equal(ScreenTimeModule.DayLine(ScreenTimePeriod.Day) + (12 * Row(day)), ScreenTimeApps.Sizing(day, ScreenTimeModule.DayLine(ScreenTimePeriod.Day)).Natural.Height);
+        var day = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day, Rows = 12 };
+        Assert.Equal(ScreenTimeAppsModule.DayLine(ScreenTimePeriod.Day) + (12 * Row(day)), ScreenTimeAppItems.Sizing(day, ScreenTimeAppsModule.DayLine(ScreenTimePeriod.Day)).Natural.Height);
     }
 
     [Fact]
     public void S11510_S14810_the_card_holds_whole_items_of_one_size()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, Rows = 5 };
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week, Rows = 5 };
         var grid = ItemGrid.Default();
-        Assert.Equal(5, ScreenTimeApps.Held(double.NaN, config, grid));
-        Assert.Equal(2, ScreenTimeApps.Held(150, config, grid));
-        Assert.Equal(3, ScreenTimeApps.Held(180, config, grid));
-        Assert.Equal(1, ScreenTimeApps.Held(20, config, grid));
+        Assert.Equal(5, ScreenTimeAppItems.Held(double.NaN, config, grid));
+        Assert.Equal(2, ScreenTimeAppItems.Held(150, config, grid));
+        Assert.Equal(3, ScreenTimeAppItems.Held(180, config, grid));
+        Assert.Equal(1, ScreenTimeAppItems.Held(20, config, grid));
     }
 
     [Fact]
     public void S11510_rows_out_of_range_are_repaired()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, Rows = 40 };
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day, Rows = 40 };
         Assert.Single(config.Repair());
         Assert.Equal(20, config.Rows);
     }
 
     private static ScreenTimeData Week() => ScreenTimeData.Build(new SampleScreenTime(), ScreenTimePeriod.Week, null);
 
-    private static Item First(ScreenTimeConfig config)
+    private static Item First(ScreenTimeAppsConfig config)
     {
         var data = Week();
         var segment = ScreenTimeRules.Segments(data.Apps, data.Total, 5, "Other")[0];
-        return ScreenTimeApps.Item(segment, data, config);
+        return ScreenTimeAppItems.Item(segment, data, config);
     }
 
     [Fact]
@@ -69,21 +69,21 @@ public sealed class ScreenTimeAppsTests
         // Owner, 2026-12-11: "share of total does not do anything" (it stood on a second line one line never showed).
         var data = Week();
         var segment = ScreenTimeRules.Segments(data.Apps, data.Total, 5, "Other")[0];
-        var on = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, HiddenParts = [Themia.Core.Model.ScreenTimePart.Average] };
-        var item = ScreenTimeApps.Item(segment, data, on);
+        var on = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week, HiddenParts = [ScreenTimeAppsPart.Average] };
+        var item = ScreenTimeAppItems.Item(segment, data, on);
 
         Assert.Equal(ScreenTimeLook.Percent(segment.Seconds, data.Total), item.Subtitle);
-        Assert.True(ScreenTimeApps.Shape(on).Subtitle);
+        Assert.True(ScreenTimeAppItems.Shape(on).Subtitle);
 
-        var off = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, HiddenParts = [Themia.Core.Model.ScreenTimePart.Average, Themia.Core.Model.ScreenTimePart.Percent] };
-        Assert.Equal(string.Empty, ScreenTimeApps.Item(segment, data, off).Subtitle);
-        Assert.False(ScreenTimeApps.Shape(off).Subtitle);
+        var off = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week, HiddenParts = [ScreenTimeAppsPart.Average, ScreenTimeAppsPart.Percent] };
+        Assert.Equal(string.Empty, ScreenTimeAppItems.Item(segment, data, off).Subtitle);
+        Assert.False(ScreenTimeAppItems.Shape(off).Subtitle);
     }
 
     [Fact]
     public void S3357_a_window_adds_the_average_per_day_after_the_share()
     {
-        var both = First(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, HiddenParts = [] });
+        var both = First(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week, HiddenParts = [] });
         var parts = both.Subtitle.Split(" · ");
         Assert.Equal(2, parts.Length);
         Assert.EndsWith("/day", parts[1], StringComparison.Ordinal);
@@ -91,7 +91,7 @@ public sealed class ScreenTimeAppsTests
         // A day has no average: its time would only repeat.
         var data = ScreenTimeData.Build(new SampleScreenTime(), ScreenTimePeriod.Day, null);
         var segment = ScreenTimeRules.Segments(data.Apps, data.Total, 5, "Other")[0];
-        var day = ScreenTimeApps.Item(segment, data, new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, HiddenParts = [Themia.Core.Model.ScreenTimePart.Percent] });
+        var day = ScreenTimeAppItems.Item(segment, data, new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day, HiddenParts = [ScreenTimeAppsPart.Percent] });
         Assert.Equal(string.Empty, day.Subtitle);
     }
 
@@ -100,12 +100,12 @@ public sealed class ScreenTimeAppsTests
     {
         var data = Week();
         var segments = ScreenTimeRules.Segments(data.Apps, data.Total, 2, "Other");
-        var app = ScreenTimeApps.Item(segments[0], data, new ScreenTimeConfig { Style = ScreenTimeStyle.Apps });
+        var app = ScreenTimeAppItems.Item(segments[0], data, new ScreenTimeAppsConfig());
         Assert.Equal((segments[0].Key, segments[0].Name), (app.Id, app.Title));
         Assert.Equal(segments[0].Path, app.Lead!.Key);
         Assert.Equal(ScreenTimeRules.FormatDuration(segments[0].Seconds), app.End!.Value);
 
-        var other = ScreenTimeApps.Item(segments[^1], data, new ScreenTimeConfig { Style = ScreenTimeStyle.Apps });
+        var other = ScreenTimeAppItems.Item(segments[^1], data, new ScreenTimeAppsConfig());
         Assert.True(segments[^1].IsOther);
         Assert.Null(other.Lead!.Key);
     }

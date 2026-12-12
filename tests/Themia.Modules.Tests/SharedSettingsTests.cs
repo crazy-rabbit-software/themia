@@ -37,7 +37,7 @@ public sealed class SharedSettingsTests
         ["exchangePair"] = ["stock"],
         ["stockSymbol"] = ["stock"],
         ["stockTimeframe"] = ["stock"],
-        ["screenTimePeriod"] = ["screenTime"],
+        ["screenTimePeriod"] = ["screenTime", "screenTimeApps"],
         // [S-17330] The lists on the item base's one row.
         ["listDensity"] = ["clipboard", "contacts", "email", "folder", "notifications", "recentFiles", "rss", "tasks"],
         // [S-18645] The single items on the item bases; [S-18686] the stock's is a choice of its Style picker, never this line.

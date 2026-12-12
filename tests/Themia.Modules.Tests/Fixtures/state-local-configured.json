@@ -200,11 +200,7 @@
           "config": {
             "kind": "screenTime",
             "style": "bars",
-            "period": "Month",
-            "rows": 5,
-            "hiddenParts": [
-              "percent"
-            ]
+            "period": "Month"
           }
         },
         {
@@ -228,11 +224,7 @@
           "config": {
             "kind": "screenTime",
             "style": "reading",
-            "period": "Week",
-            "rows": 5,
-            "hiddenParts": [
-              "percent"
-            ]
+            "period": "Week"
           }
         },
         {
@@ -254,8 +246,7 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "screenTime",
-            "style": "apps",
+            "kind": "screenTimeApps",
             "period": "Month",
             "rows": 8,
             "hiddenParts": [

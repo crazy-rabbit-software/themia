@@ -1,6 +1,4 @@
 {
   "screenTime.label": "স্ক্রিন টাইম",
-  "screentime.metric.average": "দৈনিক গড়",
-  "screentime.metric.percent": "মোটের অংশ",
   "styles.screenTimeChart.bars": "বার"
 }

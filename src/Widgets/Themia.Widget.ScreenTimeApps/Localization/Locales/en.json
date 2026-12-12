@@ -1,0 +1,10 @@
+{
+  "$englishOnly": [
+    "screenTimeApps.label",
+    "screenTimeApps.desc"
+  ],
+  "screenTimeApps.label": "Screen time apps",
+  "screenTimeApps.desc": "The apps your screen time went to, busiest first",
+  "screentime.metric.average": "Daily average",
+  "screentime.metric.percent": "Share of total"
+}

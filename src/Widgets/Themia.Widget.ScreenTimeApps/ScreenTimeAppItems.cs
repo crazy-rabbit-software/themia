@@ -10,32 +10,32 @@ using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
 
-namespace Themia.Widget.ScreenTime;
+namespace Themia.Widget.ScreenTimeApps;
 
 /// <summary>
-/// [S-3350] [S-11510] The Apps face's items on the row base (WR-25, WR-30): an app's icon leading it, its name, under it its
+/// [S-3350] [S-11510] The app list's items on the row base (WR-25, WR-30): an app's icon leading it, its name, under it its
 /// figures (its share of the total, Share of total; over a window its average per day, Daily average; as far as they are on),
 /// its time over the period as its value; Other the same with the apps left over. Pure.
 /// </summary>
-public static class ScreenTimeApps
+public static class ScreenTimeAppItems
 {
     /// <summary>[S-3350] Whether an app's item has its figures line: either figure on and offered.</summary>
-    public static bool HasFigures(ScreenTimeConfig config)
+    public static bool HasFigures(ScreenTimeAppsConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return PartRules.Shows(config, ScreenTimePart.Percent) || PartRules.Shows(config, ScreenTimePart.Average);
+        return PartRules.Shows(config, ScreenTimeAppsPart.Percent) || PartRules.Shows(config, ScreenTimeAppsPart.Average);
     }
 
     /// <summary>[S-3350] The item's parts: the lead, the name over its figures where it has them, the time.</summary>
-    public static ItemShape Shape(ScreenTimeConfig config)
+    public static ItemShape Shape(ScreenTimeAppsConfig config)
         => new(Lead: true, Subtitle: HasFigures(config), End: true, Bar: false, Note: false, Reading: true);
 
     /// <summary>
-    /// [S-11510] [S-14810] The list's card: <see cref="ScreenTimeConfig.Rows"/> row items at its natural, one at its least,
+    /// [S-11510] [S-14810] The list's card: <see cref="ScreenTimeAppsConfig.Rows"/> row items at its natural, one at its least,
     /// twenty at its most (<see cref="ItemLayout.Sizing(ItemStyle, int, int, ItemShape, ItemCells?, bool)"/>), the day's line
     /// over them on a day period (<paramref name="over"/>).
     /// </summary>
-    public static WidgetSizing Sizing(ScreenTimeConfig config, double over)
+    public static WidgetSizing Sizing(ScreenTimeAppsConfig config, double over)
     {
         ArgumentNullException.ThrowIfNull(config);
         var list = ItemLayout.Sizing(ItemStyle.List, config.Rows, 0, Shape(config));
@@ -47,7 +47,7 @@ public static class ScreenTimeApps
     /// [S-11510] [S-14810] How many items a card <paramref name="height"/> tall holds whole on <paramref name="grid"/> (each one
     /// fixed size; at least one); before it is measured (NaN) its rows.
     /// </summary>
-    public static int Held(double height, ScreenTimeConfig config, ItemGrid grid)
+    public static int Held(double height, ScreenTimeAppsConfig config, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
         if (!double.IsFinite(height))
@@ -63,18 +63,18 @@ public static class ScreenTimeApps
     /// [S-3350] [S-453] An app's item: its key the id, its icon its lead (Other: the apps' glyph), its name, its figures under it
     /// as far as they are on (the share; a window's average per day), its time as its value; the tooltip says it all.
     /// </summary>
-    public static Item Item(ScreenTimeSegment segment, ScreenTimeData data, ScreenTimeConfig config)
+    public static Item Item(ScreenTimeSegment segment, ScreenTimeData data, ScreenTimeAppsConfig config)
     {
         ArgumentNullException.ThrowIfNull(segment);
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(config);
         List<string> figures = [];
-        if (PartRules.Shows(config, ScreenTimePart.Percent))
+        if (PartRules.Shows(config, ScreenTimeAppsPart.Percent))
         {
             figures.Add(ScreenTimeLook.Percent(segment.Seconds, data.Total));
         }
 
-        if (data.Window && PartRules.Shows(config, ScreenTimePart.Average))
+        if (data.Window && PartRules.Shows(config, ScreenTimeAppsPart.Average))
         {
             figures.Add(Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(ScreenTimeRules.DailyAverage(segment.Seconds, data.Days)))));
         }

@@ -31,7 +31,7 @@ public sealed class KindIdsTests
         "nextNewMoon", "notes", "notifications", "ping", "pingAnswered", "pingAverage",
         "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "pomodoro", "power", "quickToggle", "quote", "rainNextHour",
         "recentFiles", "recycleBin", "rss",
-        "scratchpad", "screenTime",
+        "scratchpad", "screenTime", "screenTimeApps",
         "solarNoon", "stock", "stopwatch",
         "sun", "sunrise", "sunset", "tasks", "text", "topProcesses", "videoStream", "volume", "weatherCloudCover",
         "weatherFeelsLike", "weatherForecast", "weatherGusts", "weatherHighLow", "weatherHumidity", "weatherNow",

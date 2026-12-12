@@ -1,6 +1,4 @@
 {
   "screenTime.label": "スクリーンタイム",
-  "screentime.metric.average": "1 日あたりの平均",
-  "screentime.metric.percent": "全体に占める割合",
   "styles.screenTimeChart.bars": "棒グラフ"
 }

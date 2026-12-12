@@ -67,8 +67,8 @@ public sealed class SharedSetting<T> : SharedSetting
 }
 
 /// <summary>
-/// [S-17691] A config that carries a shared setting's contract only for some of what it shows (Screen time: the list's rows
-/// and lines in its apps' face alone): it holds the setting only while it offers it, so a group's page sets it
+/// [S-17691] A config that carries a shared setting's contract only for some of what it shows (a graphed reading: its chart
+/// type while it draws a graph): it holds the setting only while it offers it, so a group's page sets it
 /// once on the members it means something to and never on one it does not, and the page shows its line only then.
 /// </summary>
 public interface IOffersShared
