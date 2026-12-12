@@ -24,26 +24,31 @@ public sealed class ScreenTimeStylesTests
     [Fact]
     public void S17410_every_setting_is_stored_read_back_and_kept_by_clone()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Month, Rows = 8, HiddenParts = [Themia.Core.Model.ScreenTimePart.Average] };
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Bars, Period = ScreenTimePeriod.Month };
         var json = JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig);
         var back = Assert.IsType<ScreenTimeConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
         var copy = (ScreenTimeConfig)back.Clone();
-        Assert.Equal((ScreenTimeStyle.Apps, ScreenTimePeriod.Month, 8, false, true, Kind),
-            (copy.Style, copy.Period, copy.Rows, Themia.Sdk.Parts.PartRules.Shows(copy, Themia.Core.Model.ScreenTimePart.Average), Themia.Sdk.Parts.PartRules.Shows(copy, Themia.Core.Model.ScreenTimePart.Percent), back.Kind));
-        Assert.Equal("apps", (string)System.Text.Json.Nodes.JsonNode.Parse(json)!["style"]!);
-        Assert.Null(System.Text.Json.Nodes.JsonNode.Parse(json)!["lines"]);
+        Assert.Equal((ScreenTimeStyle.Bars, ScreenTimePeriod.Month, Kind), (copy.Style, copy.Period, back.Kind));
+        var node = System.Text.Json.Nodes.JsonNode.Parse(json)!;
+        Assert.Equal("bars", (string)node["style"]!);
+
+        // [S-17410] The app list is its own kind (WR-85): no rows, lines or figures here.
+        Assert.Null(node["rows"]);
+        Assert.Null(node["lines"]);
+        Assert.Null(node["hiddenParts"]);
     }
 
     [Theory]
     [InlineData("calendar")]
     [InlineData("donut")]
+    [InlineData("apps")]
     public void S17410_a_retired_face_is_repaired_to_the_total(string stored)
     {
         // The calendar and the ring were neither a base nor the one chart (WR-25, WR-75): gone; [S-6004] repairs the name.
         var back = Assert.IsType<ScreenTimeConfig>(JsonSerializer.Deserialize($$"""{ "kind": "screenTime", "style": "{{stored}}" }""", StateJson.WidgetConfig));
         Assert.NotNull(WidgetStyles.Repair(back));
         Assert.Equal(ScreenTimeStyle.Reading, back.Style);
-        Assert.Equal(["reading", "apps", "bars"], ((IStyled)back).Styles.Select(s => s.Name));
+        Assert.Equal(["reading", "bars"], ((IStyled)back).Styles.Select(s => s.Name));
     }
 
     /// <summary>The stated least and natural boxes (the descriptor relaxes the most, [S-12411]).</summary>
@@ -55,36 +60,21 @@ public sealed class ScreenTimeStylesTests
         var day = new ScreenTimeConfig { Period = ScreenTimePeriod.Day };
         Assert.Equal(Box(ScreenTimeReading.Sizing(ScreenTimePeriod.Day)), Box(Descriptor.Sizing(day)));
 
-        var apps = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, Rows = 7 };
-        Assert.Equal(Box(ScreenTimeApps.Sizing(apps, ScreenTimeModule.DayLine(ScreenTimePeriod.Day))), Box(Descriptor.Sizing(apps)));
-
         Assert.Equal(Box(ScreenTimeBars.Sizing()), Box(Descriptor.Sizing(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars, Period = ScreenTimePeriod.Month })));
     }
 
     [Fact]
-    public void S17410_the_apps_rows_and_figures_are_offered_on_the_apps_face_alone()
+    public void S17410_no_face_offers_rows_lines_or_figures_the_app_list_is_its_own_kind()
     {
-        Line(ScreenTimeStyle.Apps, Str.Kit_Rows.Text(), present: true);
-        Line(ScreenTimeStyle.Apps, ScreenTimeStr.Screentime_Metric_Percent.Text(), present: true);
-        Line(ScreenTimeStyle.Apps, Str.Kit_Lines.Text(), present: false);
-        foreach (var style in new[] { ScreenTimeStyle.Reading, ScreenTimeStyle.Bars })
-        {
-            Line(style, Str.Kit_Rows.Text(), present: false);
-            Line(style, ScreenTimeStr.Screentime_Metric_Percent.Text(), present: false);
-            Line(style, ScreenTimeStr.Screentime_Metric_Average.Text(), present: false);
-            Assert.False(new ScreenTimeConfig { Style = style }.Offers("listRows"));
-            Assert.False(((IDrawsItems)new ScreenTimeConfig { Style = style }).DrawsItems);
-        }
-
-        Assert.True(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps }.Offers("listRows"));
-        Assert.True(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars }.Offers("screenTimePeriod"));
-
-        static void Line(ScreenTimeStyle style, string text, bool present)
+        foreach (var style in Enum.GetValues<ScreenTimeStyle>())
         {
             var menu = new WidgetMenuLines(() => { });
             new ScreenTimeModule().MenuLines(menu, new ScreenTimeConfig { Style = style });
-            // [S-19003] A part's switch stands in its group's card.
-            Assert.Equal(present, menu.Lines.Concat(menu.StyleLines).SelectMany(l => l.Children is { } under ? [l, .. under] : (IEnumerable<Themia.Core.Settings.SettingsLine>)[l]).Any(l => l.Text == text));
+            var texts = menu.Lines.Concat(menu.StyleLines).SelectMany(l => l.Children is { } under ? [l, .. under] : (IEnumerable<Themia.Core.Settings.SettingsLine>)[l]).Select(l => l.Text).ToList();
+            Assert.DoesNotContain(Str.Kit_Rows.Text(), texts);
+            Assert.DoesNotContain(Str.Kit_Lines.Text(), texts);
+            Assert.Equal(Str.Screentime_Cfg_Period.Text(), texts[0]);
+            Assert.False(((IDrawsItems)new ScreenTimeConfig { Style = style }).DrawsItems);
         }
     }
 }

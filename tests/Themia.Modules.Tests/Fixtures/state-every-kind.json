@@ -1315,11 +1315,7 @@
           "config": {
             "kind": "screenTime",
             "style": "reading",
-            "period": "Week",
-            "rows": 5,
-            "hiddenParts": [
-              "percent"
-            ]
+            "period": "Week"
           }
         },
         {

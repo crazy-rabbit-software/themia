@@ -60,8 +60,8 @@ public sealed class LocalStateFixtureTests
         Assert.Equal((ScreenTimePeriod.Month, ScreenTimeStyle.Bars), (chart.Period, chart.Style));
         var donut = Assert.IsType<ScreenTimeConfig>(configs[7]);
         Assert.Equal((ScreenTimePeriod.Week, ScreenTimeStyle.Reading), (donut.Period, donut.Style));
-        var apps = Assert.IsType<ScreenTimeConfig>(configs[8]);
-        Assert.Equal((ScreenTimeStyle.Apps, ScreenTimePeriod.Month, 8, false, true), (apps.Style, apps.Period, apps.Rows, Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Core.Model.ScreenTimePart.Average), Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Core.Model.ScreenTimePart.Percent)));
+        var apps = Assert.IsType<Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig>(configs[8]);
+        Assert.Equal((ScreenTimePeriod.Month, 8, false, true), (apps.Period, apps.Rows, Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart.Average), Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart.Percent)));
         var folder = Assert.IsType<GalleryConfig>(configs[9]);
         Assert.Equal((GallerySource.Folder, @"D:\Pictures\Holidays", true, GalleryStyle.Mosaic, GalleryFit.Fit, false, 30, 12),
             (folder.Source, folder.Path, folder.Recursive, folder.Style, folder.Fit, folder.Shuffle, folder.SlideshowSeconds, folder.MaxImages));

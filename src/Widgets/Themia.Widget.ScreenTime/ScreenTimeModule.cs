@@ -16,9 +16,9 @@ using Themia.Sdk.Kit;
 namespace Themia.Widget.ScreenTime;
 
 /// <summary>
-/// [S-11500] [S-3330] [S-3350] [S-17410] Screen time: one widget whose styles are its faces (owner, 2026-12-08: "By subject,
-/// shape as style"), each one item base or the one chart (WR-75): the period's total as a row item (Total), its apps busiest
-/// first as row items (Apps), the window's days on the chart (Bars). SPEC.md beside this file.
+/// [S-11500] [S-3330] [S-17410] Screen time: the period's total, its styles its faces, each the item base or the one chart
+/// (WR-75): the total as a row item (Total), the window's days on the chart (Bars). Its apps are a widget of their own,
+/// <c>screenTimeApps</c> (WR-85). SPEC.md beside this file.
 /// </summary>
 public sealed class ScreenTimeModule : IWidgetModule
 {
@@ -29,34 +29,29 @@ public sealed class ScreenTimeModule : IWidgetModule
         ConfigType = typeof(ScreenTimeConfig),
         CreateDefault = () => new ScreenTimeConfig(),
         Json = ScreenTimeJsonContext.Default,
-        Keywords = ["usage", "productivity", "time tracking", "screen time", "total", "statistics", "app usage", "list",
-            "history", "week", "chart", "bars", "share"],
+        Keywords = ["usage", "productivity", "time tracking", "screen time", "total", "statistics", "history", "week",
+            "chart", "bars"],
         Label = ScreenTimeStr.ScreenTime_Label.Local(),
         Description = ScreenTimeStr.ScreenTime_Desc.Local(),
         Glyph = Glyphs.Hours,
         Sizing = c => Sizing((ScreenTimeConfig)c),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of(
-            [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp],
+            [],
             [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp, LinkTopicId.SelectedDate]),
-        Add = new(AddFolderId.System, 1, 4),
+
+        // [S-17410] A reading: the readings' run of System, after Ping; its app list (screenTimeApps) is in the lists' run.
+        Add = new(AddFolderId.System, 0, 10),
     };
 
-    /// <summary>[S-17410] Each face's sizing: the total's row item, the apps' row items under a day's line, the chart's.</summary>
+    /// <summary>[S-17410] Each face's sizing: the total's row item, the chart's.</summary>
     internal static WidgetSizing Sizing(ScreenTimeConfig config) => config.Style switch
     {
-        ScreenTimeStyle.Apps => ScreenTimeApps.Sizing(config, DayLine(config.Period)),
         ScreenTimeStyle.Bars => ScreenTimeBars.Sizing(),
         _ => ScreenTimeReading.Sizing(config.Period),
     };
 
-    /// <summary>
-    /// [S-454] [S-12481] [S-12803] [S-14500] The apps' day line over the rows for a day (the card's inset, its line and the gap
-    /// under it, whole cells from the card's top edge: <see cref="LineRules.BandOver"/>), none for a window.
-    /// </summary>
-    public static double DayLine(ScreenTimePeriod period) => ScreenTimeRules.DayLine(period) > 0 ? LineRules.BandOver : 0;
-
-    /// <summary>[S-11502] [S-3335] [S-3356] [S-17410] The page: the period, what the apps' items say, then the shared hidden apps ([S-3323]).</summary>
+    /// <summary>[S-11502] [S-17410] The page: the period, then the shared hidden apps ([S-3323]).</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);

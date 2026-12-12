@@ -2907,8 +2907,8 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   widget among its subject's own; a subject with none is not on the rail; a kind the tree does not know stands
   in **More**, the rail's last item, never missing, while `AddMenuTests` fail until it has a home.
 - **[S-17430]** **The system's widgets stand in System itself** (owner, 2026-12-08: "By subject, shape as style"): the CPU,
-  GPU and network readings and the system's lists and grids (`topProcesses`, `networkAdapters`,
-  `screenTime`) are System's own widgets (their `AddPlacement` in `AddFolderId.System`: the readings in its first group, the
+  GPU, network and screen-time readings and the system's lists and grids (`topProcesses`, `networkAdapters`,
+  `screenTimeApps`) are System's own widgets (their `AddPlacement` in `AddFolderId.System`: the readings in its first group, the
   lists in its second), no family of their own (the untitled Processor, Graphics and network folders are gone), so the
   gallery and search find each; the System tab's layout (`GalleryLayouts/system.json`) holds every one of them, the
   readings in its first column, and shows **a few compositions** (owner, 2026-12-12, WR-84: "system gallery view should
@@ -5199,10 +5199,10 @@ module's `SPEC.md`), the habit tracker one ([S-11530]..[S-11532]), the calendar 
 with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]; the kit's schedule states its
 rows for it, [S-11541]). Tests: each module's, `OfficeRecipesTests` (the groups).
 
-- **[S-11520]** **Screen time**, a ready-made group (`ReadyMadeGroups.ScreenTime`, home System), three `screenTime` widgets in their faces:
-  the total (300 × 60, one row item) over the bars (300 × 116) over the apps for the week (`{ "period": "Week" }`, five
-  row items, 300 × 300), one column, one panel: what the old Screen time card showed, tighter. Each box is its face's
-  natural.
+- **[S-11520]** **Screen time**, a ready-made group (`ReadyMadeGroups.ScreenTime`, home System): two `screenTime` widgets in
+  their styles, the total (300 × 60, one row item) over the bars (300 × 116), over a `screenTimeApps` for the week
+  (`{ "period": "Week" }`, five row items, 300 × 300; the app list is its own kind since 2026-12-12, WR-85, [S-7400]), one
+  column, one panel: what the old Screen time card showed, tighter. Each box is its widget's natural.
 
 ## Layout pass over the ported widgets
 
@@ -8065,7 +8065,7 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
 - **[S-11927]** The selected day is also followed by `weatherForecast`, which marks it with the picked look
   where it shows it (the selected fill and the accent pill on its row, column or cell). *(The week planner, which
   started at it, was removed 2026-12-08, [S-17689].)*
-- **[S-11928]** The screen-time faces with a day (`screenTime` as Total or Apps, its
+- **[S-11928]** The screen-time widgets with a day (`screenTime` as Total, `screenTimeApps`, their
   period Day) show the selected day as far as their day arrows reach (`ScreenTimeRules.PinFor`): a day after
   today is today, a day before the history's oldest (89 days back) that oldest day; a selection let go is
   today again. The Bars draw windows that end today (a week, a month) and does not follow it.
@@ -8197,9 +8197,9 @@ Topics:
 <!-- view-links:table (made from the descriptors; ViewLinksConformanceTests) -->
 | Topic | Lifetime | Published by | Followed by |
 |---|---|---|---|
-| `HoveredApp` | Hover | `desktopItem`, `mixer`, `screenTime`, `topProcesses` | `desktopItem`, `mixer`, `screenTime`, `topProcesses` |
-| `SelectedApp` | Sticky | `screenTime` | `desktopItem`, `mixer`, `screenTime`, `topProcesses` |
-| `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `screenTime`, `weatherForecast` |
+| `HoveredApp` | Hover | `desktopItem`, `mixer`, `screenTimeApps`, `topProcesses` | `desktopItem`, `mixer`, `screenTime`, `screenTimeApps`, `topProcesses` |
+| `SelectedApp` | Sticky | `screenTimeApps` | `desktopItem`, `mixer`, `screenTime`, `screenTimeApps`, `topProcesses` |
+| `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `screenTime`, `screenTimeApps`, `weatherForecast` |
 | `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear` | none |
 | `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
 | `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `networkDownload`, `networkUpload`, `ping`, `stock` |
@@ -11149,7 +11149,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   (`IHoldsAdapter`: Network, Network history and the network facts but the public address, [S-14960]); the
   output device (`IAudioOutput`: Volume, Mixer); the currency pair (`IExchangePair`); the stock
   symbol and its timeframe (`StockQuoteConfig`, two settings); the screen-time period
-  (`IScreenTimePeriod`: Screen time, its apps, chart and donut); the history span (`ISpansHistory`: the
+  (`IScreenTimePeriod`: Screen time and Screen time apps); the history span (`ISpansHistory`: the
   eight history atoms and the cores); a list's Rows, its
   Lines where they are the user's (`IKitRows.OffersLines`), shared only
   among lists; the item base a single item is drawn in (`IItemBase`, while its look draws the item: Bluetooth device,
@@ -11163,7 +11163,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   a setting marks its line wherever its look offers it (a look that offers none, a calendar's month, has
   no row to share), and a mark names only a setting its config holds.
 - **[S-17691]** **A setting held only while offered** (`IOffersShared`): a config that carries a shared setting's contract
-  for some of what it shows alone (Screen time: the list's rows and lines in its apps' face) holds the setting only while it
+  for some of what it shows alone (a graphed reading: its chart type while it draws a graph) holds the setting only while it
   offers it, so the page of several sets it on the members it means something to and shows its line only then.
 - **[S-11754]** **Several selected**: the bar's entry is "2 × Clock" for several of one kind, "n widgets" for
   several kinds, with the kind's glyph or the apps glyph ([S-2341]). Their page (`SelectionPage.Of`,

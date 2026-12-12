@@ -1,6 +1,4 @@
 {
   "screenTime.label": "Thời gian sử dụng",
-  "screentime.metric.average": "Trung bình mỗi ngày",
-  "screentime.metric.percent": "Tỷ lệ trên tổng",
   "styles.screenTimeChart.bars": "Thanh"
 }

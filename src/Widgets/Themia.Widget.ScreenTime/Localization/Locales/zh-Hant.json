@@ -1,6 +1,4 @@
 {
   "screenTime.label": "螢幕使用時間",
-  "screentime.metric.average": "每日平均",
-  "screentime.metric.percent": "佔總時間比例",
   "styles.screenTimeChart.bars": "長條圖"
 }

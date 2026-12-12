@@ -1,6 +1,4 @@
 {
   "screenTime.label": "Tiempo de pantalla",
-  "screentime.metric.average": "Media diaria",
-  "screentime.metric.percent": "Porcentaje del total",
   "styles.screenTimeChart.bars": "Barras"
 }

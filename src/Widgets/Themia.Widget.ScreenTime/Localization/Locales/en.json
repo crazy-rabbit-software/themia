@@ -1,14 +1,10 @@
 {
   "$englishOnly": [
     "screenTime.desc",
-    "styles.screenTime.reading",
-    "styles.screenTime.apps"
+    "styles.screenTime.reading"
   ],
   "screenTime.desc": "Your screen time over a day, a week or a month",
   "screenTime.label": "Screen time",
-  "screentime.metric.average": "Daily average",
-  "screentime.metric.percent": "Share of total",
   "styles.screenTime.reading": "Total",
-  "styles.screenTime.apps": "Apps",
   "styles.screenTimeChart.bars": "Bars"
 }

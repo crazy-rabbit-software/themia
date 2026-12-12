@@ -1,4 +1,4 @@
-# Screen time (one widget, its faces its styles: the total, the apps and the bars)
+# Screen time (one widget, its faces its styles: the total and the bars)
 
 The module `screenTime` ([S-6911]): one widget over the one tracker whose styles are its faces, each one item base or the
 one chart (owner, 2026-12-11, WR-75: "the whole screentime related widgets should be cleaned up with the rules i already
@@ -10,15 +10,15 @@ one JSON context (`ScreenTimeModule.cs`), one page (`ScreenTimeMenu.cs`) and one
 
 Owning files: `ScreenTimeModule.cs` (descriptor, each face's sizing, the JSON context), `ScreenTimeConfig.cs` (the styles
 and the settings, its parts `ScreenTimePart`), `ScreenTimeFaces.cs` (the one view: the face its style draws), `ScreenTimeMenu.cs` (the
-page), `ScreenTimeReading.cs` and `ScreenTimeView.cs` (the total), `ScreenTimeApps.cs` and `ScreenTimeAppsView.cs` (the
-apps), `ScreenTimeBars.cs` and `ScreenTimeBarsView.cs` (the bars), `Samples/`, `Preview/` (Debug renders: `--state
+page), `ScreenTimeReading.cs` and `ScreenTimeView.cs` (the total), `ScreenTimeBars.cs` and `ScreenTimeBarsView.cs` (the bars), `Samples/`, `Preview/` (Debug renders: `--state
 sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `Tests/`.
 
 - **[S-17410]** **One widget, its faces its styles** (owner, 2026-12-08: "By subject, shape as style"): `screenTime`'s
-  styles ([S-6000], `ScreenTimeStyle`) are **Total** (`reading`, the default: one row item), **Apps** (`apps`: row items)
-  and **Bars** (`bars`: the one chart). Each face is its own view (`ScreenTimeFaces` holds the one the style draws and swaps
-  it when the style changes), sized by its base or the chart (`ScreenTimeModule.Sizing`) and set on one page: the period,
-  on Apps its rows and figures (`IOffersShared`, `IDrawsItems`), the shared hidden apps. The Calendar (a grid of rings) and
+  styles ([S-6000], `ScreenTimeStyle`) are **Total** (`reading`, the default: one row item) and **Bars** (`bars`: the one
+  chart). Each face is its own view (`ScreenTimeFaces` holds the one the style draws and swaps it when the style changes),
+  sized by its base or the chart (`ScreenTimeModule.Sizing`) and set on one page: the period, the shared hidden apps. The
+  Apps face became a widget of its own (2026-12-12, WR-85, `screenTimeApps`, [S-7400]); a stored `apps` is repaired to
+  Total. The Calendar (a grid of rings) and
   the Donut (a ring) were neither a base nor the one chart (WR-25, WR-30) and are gone (2026-12-11); a stored `calendar` or
   `donut` is repaired to Total ([S-6004]). Add menu and gallery: System. Tests `ScreenTimeStylesTests.S17410_`.
 - **[S-17411]** *(Retired 2026-12-11: the folded kinds `screenTimeApps`, `screenTimeChart`, `screenTimeDonut` are no longer
@@ -47,32 +47,8 @@ sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `T
 
 ## Screen time: the apps
 
-- **[S-3350]** **The apps are row items** (WR-25, WR-30, `ScreenTimeApps`, on the SDK's `ItemList`): each app's icon its
-  lead (the program glyph while it loads or has none; Other the apps glyph), its name, its figures under it as far as they
-  are on ([S-453]: Share of total "34%", over a window Daily average "1h 8m/day", joined by " · "), its time over the period
-  as its value; the tooltip says it all. The item's menu hides the app ([S-3322]; never Other, never in a render). The day's
-  line with its steps stands over the items on a day period ([S-454]). Nothing recorded or no activity is the message base
-  ([S-18670]). Tests `ScreenTimeAppsTests.S3350_`, `S453_`.
-- **[S-3356]** Its page (`ScreenTimeMenu`): **Period**, then under a divider the list's own: **Rows** ([S-11510]); its
-  parts in the Details card at the top ([S-19003]): **Daily average** (over a window only, [S-6074]: a day's average is its
-  time) and **Share of total**, both the apps' face's alone; then the shared hidden apps
-  ([S-3323]). No Lines: an item is the row base, its figures its subtitle. Tests `ScreenTimeAppsMenuTests`.
-- **[S-3357]** **Share of total does something** (owner, 2026-12-11: "share of total does not do anything"): it stood on a
-  row's second line, which the default one-line row never drew (a render with it on and off was the same picture), so it
-  only reached the tooltip. Now the items always have the line under the name for their figures, and the share is there
-  while it is on; it is offered on the Apps face alone (the other faces draw no share). Tests
-  `ScreenTimeAppsTests.S453_share_of_total_says_the_apps_share_under_its_name`.
-- **[S-3352]** *(Retired by [S-11510]: no ladder; what it shows is its config's.)*
-- **[S-11510]** **The list states its rows** ([S-2438], [S-14810]): `Rows` 1..20 (a new one 5) decide its natural height
-  (the rows at the row base's 60, plus the day's line on a day period), 220..∞ wide (a new one 300). Each item keeps its
-  size; the card shows as many whole items as it holds (`ScreenTimeApps.Held`), the last Other when apps are left over
-  ([S-3351]). Stored rows out of range are repaired to the nearest. Tests `ScreenTimeAppsTests.S11510_`.
-- **[S-3353]** Linked focus in the links' one look ([S-11901]): the item of the app pointed at has the hover fill, the item
-  picked the selected fill and the accent pill; hovering an item hovers its app, a click selects it (again: lets go), the
-  space under the items clears. A past day pinned goes back to today from the card menu.
-- **[S-3354]** Keys: the list's (Up/Down, PgUp/PgDn, Home/End move the cursor, which lights the app; Enter selects); Left /
-  Right step the day (a day period); Escape lets the cursor go.
-- View links: with the period Day it shows the day selected on the view, as far as its steps reach ([S-11928]).
+The app list is a widget of its own since 2026-12-12 (WR-85): `screenTimeApps`, its rules ([S-3350], [S-3353], [S-3354],
+[S-3356], [S-3357], [S-11510]) in `src/Widgets/Themia.Widget.ScreenTimeApps/SPEC.md` ([S-7400]..[S-7402]).
 
 ## Screen time: the bars
 

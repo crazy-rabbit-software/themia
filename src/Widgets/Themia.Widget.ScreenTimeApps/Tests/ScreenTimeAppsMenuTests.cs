@@ -9,7 +9,7 @@ using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Xunit;
 
-namespace Themia.Widget.ScreenTime.Tests;
+namespace Themia.Widget.ScreenTimeApps.Tests;
 
 /// <summary>
 /// [S-3356] The app list's options on its page, with the shared hidden apps
@@ -47,10 +47,10 @@ public sealed class ScreenTimeAppsMenuTests
         }
     }
 
-    private WidgetMenuLines Build(ScreenTimeConfig config, IScreenTimeSource? source)
+    private WidgetMenuLines Build(ScreenTimeAppsConfig config, IScreenTimeSource? source)
     {
         var lines = new WidgetMenuLines(() => _saves++);
-        ScreenTimeMenu.Lines(lines, config, source);
+        ScreenTimeAppsMenu.Lines(lines, config, source);
         return lines;
     }
 
@@ -62,7 +62,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S3356_the_first_level_is_appearance_the_list_its_figures_then_the_shared_lines()
     {
-        var lines = Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week }, new Tracker(new ScreenTimePreferences()));
+        var lines = Build(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week }, new Tracker(new ScreenTimePreferences()));
 
         Assert.Equal(
             [
@@ -78,15 +78,15 @@ public sealed class ScreenTimeAppsMenuTests
 
         // [S-19003] Its figures are its parts, in the Details card under the looks.
         Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), lines.StyleLines[0].Text);
-        Assert.Equal([ScreenTimeStr.Screentime_Metric_Average.Text(), ScreenTimeStr.Screentime_Metric_Percent.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
+        Assert.Equal([ScreenTimeAppsStr.Screentime_Metric_Average.Text(), ScreenTimeAppsStr.Screentime_Metric_Percent.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
     }
 
     [Fact]
     public void S3356_a_day_has_no_average_and_no_tracker_says_so()
     {
-        var lines = Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, null);
+        var lines = Build(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day }, null);
 
-        Assert.DoesNotContain(All(lines.Lines.Concat(lines.StyleLines)), l => l.Text == ScreenTimeStr.Screentime_Metric_Average.Text());
+        Assert.DoesNotContain(All(lines.Lines.Concat(lines.StyleLines)), l => l.Text == ScreenTimeAppsStr.Screentime_Metric_Average.Text());
         Assert.DoesNotContain(lines.Lines, l => l.Text == Str.Screentime_Cfg_Hidden.Text());
         Assert.True(Line(lines.Lines, Str.WidgetsC_ScreenTime_NotRecording.Text()).Note);
     }
@@ -94,7 +94,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S3356_the_period_sets_once_and_the_current_one_saves_nothing()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day };
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day };
         var period = Line(Build(config, null).Lines, Str.Screentime_Cfg_Period.Text());
 
         Line(period.Children!, Str.Screentime_Cfg_PeriodDay.Text()).Action!();
@@ -108,7 +108,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S11510_rows_are_offered_and_no_lines()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, HiddenParts = [] };
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day, HiddenParts = [] };
         Assert.Equal("5 rows", Line(Build(config, null).Lines, Str.Kit_Rows.Text()).Value);
         Assert.DoesNotContain(Build(config, null).Lines, l => l.Text == Str.Kit_Lines.Text());
     }
@@ -116,20 +116,20 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S3356_the_figures_switch_and_save_once()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, HiddenParts = [Themia.Core.Model.ScreenTimePart.Percent] };
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week, HiddenParts = [ScreenTimeAppsPart.Percent] };
         var lines = All(Build(config, null).StyleLines).ToList();
 
-        Line(lines, ScreenTimeStr.Screentime_Metric_Average.Text()).Action!();
-        Line(lines, ScreenTimeStr.Screentime_Metric_Percent.Text()).Action!();
+        Line(lines, ScreenTimeAppsStr.Screentime_Metric_Average.Text()).Action!();
+        Line(lines, ScreenTimeAppsStr.Screentime_Metric_Percent.Text()).Action!();
 
-        Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.ScreenTimePart.Average));
-        Assert.True(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.ScreenTimePart.Percent));
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, ScreenTimeAppsPart.Average));
+        Assert.True(Themia.Sdk.Parts.PartRules.Shows(config, ScreenTimeAppsPart.Percent));
         Assert.Equal(2, _saves);
     }
 
     /// <summary>The hidden apps' one card: its ticked lines.</summary>
     private SettingsTicks Hidden(Tracker tracker)
-        => Assert.IsType<SettingsTicks>(Line(Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, tracker).Lines, Str.Screentime_Cfg_Hidden.Text()));
+        => Assert.IsType<SettingsTicks>(Line(Build(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day }, tracker).Lines, Str.Screentime_Cfg_Hidden.Text()));
 
     [Fact]
     public void S3356_the_hidden_apps_are_one_searchable_list_ticked_while_an_app_is_shown()
@@ -167,11 +167,8 @@ public sealed class ScreenTimeAppsMenuTests
     public void S3356_no_limit_is_offered_anywhere()
     {
         // [S-457] retired (owner, 2026-12-11: "remove app limit functionality").
-        foreach (var style in Enum.GetValues<ScreenTimeStyle>())
-        {
-            var lines = new WidgetMenuLines(() => { });
-            new ScreenTimeModule().MenuLines(lines, new ScreenTimeConfig { Style = style });
-            Assert.DoesNotContain(All(lines.Lines), l => l.Text.Contains("limit", StringComparison.OrdinalIgnoreCase));
-        }
+        var lines = new WidgetMenuLines(() => { });
+        new ScreenTimeAppsModule().MenuLines(lines, new ScreenTimeAppsConfig());
+        Assert.DoesNotContain(All(lines.Lines), l => l.Text.Contains("limit", StringComparison.OrdinalIgnoreCase));
     }
 }

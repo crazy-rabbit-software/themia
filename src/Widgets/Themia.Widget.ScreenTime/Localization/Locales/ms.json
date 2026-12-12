@@ -1,7 +1,5 @@
 {
   "screenTime.label": "Masa skrin",
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "screentime.metric.average": "Purata harian",
-  "screentime.metric.percent": "Bahagian daripada jumlah",
   "styles.screenTimeChart.bars": "Bar"
 }

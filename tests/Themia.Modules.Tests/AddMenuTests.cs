@@ -132,7 +132,7 @@ public sealed class AddMenuTests
     {
         var homes = AddPage.Of(Every, ReadyMadeGroups.Offered()).Homes;
         string[] readings = ["cpu", "gpu", "network", "screenTime"];
-        string[] lists = ["topProcesses", "networkAdapters"];
+        string[] lists = ["topProcesses", "networkAdapters", "screenTimeApps"];
         foreach (var id in readings.Concat(lists))
         {
             Assert.Equal([AddFolderId.System], homes.Single(home => home.Kind == new WidgetId(id)).Path.Select(shelf => shelf.Id));

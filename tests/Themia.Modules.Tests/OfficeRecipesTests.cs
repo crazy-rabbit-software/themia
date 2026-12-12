@@ -50,12 +50,15 @@ public sealed class OfficeRecipesTests
     public void S11520_screen_time_is_the_reading_over_the_bars_over_a_week_of_apps_in_one_column()
     {
         var recipe = ReadyMadeGroups.Find("screenTime")!;
-        Assert.Equal(["header", "screenTime", "screenTime", "screenTime"], recipe.Widgets.Select(w => w.Kind));
+        Assert.Equal(["header", "screenTime", "screenTime", "screenTimeApps"], recipe.Widgets.Select(w => w.Kind));
         Assert.Single(recipe.Widgets.Select(w => w.Box.Width).Distinct());
         Assert.Equal(AddFolderId.System, recipe.Home);
 
         ScreenTimeConfig Config(int at) => (ScreenTimeConfig)StateJson.Merged(WidgetConfig.CreateDefault(new WidgetId("screenTime")), recipe.Widgets[at].Config ?? "{}")!;
-        Assert.Equal([ScreenTimeStyle.Reading, ScreenTimeStyle.Bars, ScreenTimeStyle.Apps], new[] { 1, 2, 3 }.Select(at => Config(at).Style));
-        Assert.Equal(ScreenTimePeriod.Week, Config(3).Period);
+        Assert.Equal([ScreenTimeStyle.Reading, ScreenTimeStyle.Bars], new[] { 1, 2 }.Select(at => Config(at).Style));
+
+        // [S-7400] The apps are their own kind (WR-85), over the week.
+        var apps = (Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig)StateJson.Merged(WidgetConfig.CreateDefault(new WidgetId("screenTimeApps")), recipe.Widgets[3].Config ?? "{}")!;
+        Assert.Equal(ScreenTimePeriod.Week, apps.Period);
     }
 }

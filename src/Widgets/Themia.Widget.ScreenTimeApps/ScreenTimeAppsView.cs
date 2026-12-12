@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell;
+using Themia.App.Widgets;
 using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -13,15 +14,14 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
-using Themia.Widget.ScreenTime;
 using Glyphs = Themia.App.Shell.Glyphs;
 
-namespace Themia.App.Widgets;
+namespace Themia.Widget.ScreenTimeApps;
 
 /// <summary>
 /// [S-3350] The apps of the day (or the week, or the month), busiest first, as row items on the item base
-/// (<see cref="ItemList"/>, WR-25, WR-30; <see cref="ScreenTimeApps"/> maps them) under the day's line ([S-454]). An item is
-/// hovered or selected for every screen-time widget on the view: the total and the bars follow the same app ([S-3353]), and
+/// (<see cref="ItemList"/>, WR-25, WR-30; <see cref="ScreenTimeAppItems"/> maps them) under the day's line ([S-454]). An item is
+/// hovered or selected for every screen-time widget on the view: Screen time's reading and its graph follow the same app ([S-3353]), and
 /// a click picks it. Nothing recorded, or nothing in the period, is the message base ([S-18670]).
 /// <para>
 /// The history is the app's one tracker ([S-458]); the widget has no timer of its own.
@@ -45,7 +45,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     private readonly ConditionalWeakTable<FrameworkElement, object> _hooked = [];
 
     private IWidgetSurface? _surface;
-    private ScreenTimeConfig _config = new();
+    private ScreenTimeAppsConfig _config = new();
     private ScreenTimeData? _data;
     private IReadOnlyList<ScreenTimeSegment> _segments = [];
     private WidgetArea _area;
@@ -59,7 +59,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         {
             Arrangement = ItemStyle.List,
             Opened = item => Select(item.Id),
-            Menu = item => ScreenTimeApps.Menu(item, _host.IsPreview, () => _feed.Source),
+            Menu = item => ScreenTimeAppItems.Menu(item, _host.IsPreview, () => _feed.Source),
             Lead = (lead, side) => lead.Key is { Length: > 0 } path ? AppIcon(lead, path, side) : null,
             Decorate = Hook,
             Redrawing = _rows.Clear,
@@ -95,14 +95,14 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
-        _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
+        _config = config as ScreenTimeAppsConfig ?? new ScreenTimeAppsConfig();
         _wiring.Attach(_surface);
         Render();
     }
 
     public void ApplyConfig(WidgetConfig config)
     {
-        _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
+        _config = config as ScreenTimeAppsConfig ?? new ScreenTimeAppsConfig();
         Render();
     }
 
@@ -126,7 +126,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     /// <summary>[S-12815] Under the day line the items start under it and have the room under it; with none, on the card's top edge.</summary>
     private void Size()
     {
-        var over = ScreenTimeModule.DayLine(_config.Period);
+        var over = ScreenTimeAppsModule.DayLine(_config.Period);
         _list.Size(_area.IsMeasured ? _area with { Height = Math.Max(0, _area.Height - over) } : _area);
     }
 
@@ -134,7 +134,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     /// [S-11510] The items the card holds whole: the room under the day's line down to the card's foot (the area stands one inset
     /// under the card's top, which the list's items take too); its rows' natural before it is measured.
     /// </summary>
-    private int Held() => ScreenTimeApps.Held(_area.IsMeasured ? _area.Height + FamilySpace.Inset - ScreenTimeModule.DayLine(_config.Period) : double.NaN, _config, ItemGrid.Default());
+    private int Held() => ScreenTimeAppItems.Held(_area.IsMeasured ? _area.Height + FamilySpace.Inset - ScreenTimeAppsModule.DayLine(_config.Period) : double.NaN, _config, ItemGrid.Default());
 
     /// <summary>
     /// [S-3351] [S-11510] The items the card holds; when apps are left over the last is "Other", so the items add up to the
@@ -167,8 +167,8 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
         var held = Held();
         _segments = ScreenTimeRules.Segments(data.Apps, data.Total, ScreenTimeRules.ListNamed(held, data.Apps.Count), Str.Screentime_Other.Text());
-        var items = _segments.Take(held).Select(s => ScreenTimeApps.Item(s, data, _config)).ToList();
-        _list.Show(items, new ItemDraw([], ScreenTimeApps.Shape(_config)));
+        var items = _segments.Take(held).Select(s => ScreenTimeAppItems.Item(s, data, _config)).ToList();
+        _list.Show(items, new ItemDraw([], ScreenTimeAppItems.Shape(_config)));
         ApplyFocus();
     }
 

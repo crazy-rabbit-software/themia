@@ -1,6 +1,4 @@
 {
   "screenTime.label": "Waktu layar",
-  "screentime.metric.average": "Rata-rata harian",
-  "screentime.metric.percent": "Bagian dari total",
   "styles.screenTimeChart.bars": "Batang"
 }
