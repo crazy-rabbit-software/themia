@@ -322,6 +322,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Asked the same day where the app list goes once the style only picks a look, he chose "Own widget": screen time is the
   total alone, the app list a widget of its own, as Top processes is beside CPU.
 
+  Asked the same day whether the habit tracker's and the week strip's styles become looks only too: "Yes, both".
 - **WR-86 Every bar chart has one look.** 2026-12-12: "the screentime graph or rain graph should have the same look as the other bar charts"
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
