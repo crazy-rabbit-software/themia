@@ -1,5 +1,6 @@
 using Themia.App.Shell.Config;
 using Themia.Core.Model;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 using Xunit;
 
@@ -18,13 +19,13 @@ public sealed class MusicMenuTests
     }
 
     [Fact]
-    public void S16501_under_the_style_every_element_in_three_cards_then_hide_when_idle()
+    public void S16501_under_the_style_every_part_in_its_groups_card_then_hide_when_idle()
     {
         var lines = Build(new MusicConfig());
 
-        Assert.Equal([MusicStr.Music_Shows_Track.Text(), MusicStr.Music_Shows_Progress.Text(), MusicStr.Music_Shows_Controls.Text()],
+        Assert.Equal([PartGroups.Name(PartGroup.Content), PartGroups.Name(PartGroup.Progress), PartGroups.Name(PartGroup.Controls)],
             lines.StyleLines.Select(l => l.Text));
-        Assert.Equal(MusicElements.All.Select(MusicMenu.Name), lines.StyleLines.SelectMany(l => l.Children!).Select(l => l.Text));
+        Assert.Equal(PartRules.All<MusicPart>().Select(MusicParts.Name), lines.StyleLines.SelectMany(l => l.Children!).Select(l => l.Text));
         Assert.Equal([MusicStr.Music_HideWhenIdle_Label.Text()], lines.Lines.Select(l => l.Text));
     }
 
@@ -36,18 +37,18 @@ public sealed class MusicMenuTests
     }
 
     [Fact]
-    public void S16501_an_element_toggled_off_is_hidden_and_saved_and_the_last_one_stays()
+    public void S16501_a_part_toggled_off_is_hidden_and_saved_and_the_last_one_stays()
     {
         var config = new MusicConfig();
         var cover = Build(config).StyleLines[0].Children![0];
         cover.Action!();
-        Assert.DoesNotContain(MusicElement.Cover, config.Shows);
+        Assert.Equal([MusicPart.Cover], config.HiddenParts);
         Assert.Equal(1, _saves);
 
-        var alone = new MusicConfig { Shows = [MusicElement.Next] };
+        var alone = new MusicConfig { HiddenParts = [.. PartRules.All<MusicPart>().Where(p => p != MusicPart.Next)] };
         var next = Build(alone).StyleLines[2].Children![2];
         next.Action!();
-        Assert.Equal([MusicElement.Next], alone.Shows);
+        Assert.Equal([MusicPart.Next], PartRules.Shown(alone));
     }
 
     [Fact]

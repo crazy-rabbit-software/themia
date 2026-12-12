@@ -32,9 +32,9 @@ public static class KindFolds
             return notes;
         }
 
-        // [S-16511] What a card of a kind without the set's key showed: the kind's own entry.
+        // [S-16511] What a card of a kind without the parts' key showed: the kind's own entry.
         var selves = widgets.SelectMany(w => w.Merges.Where(m => m.Shows is not null && string.Equals(m.Kind, w.Id.Value, StringComparison.Ordinal))
-                .Select(m => (Into: w.Id.Value, m.Shows!.Value)))
+                .Select(m => (Into: w.Id.Value, Value: m.Shows!)))
             .GroupBy(s => s.Into, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First().Value, StringComparer.Ordinal);
 
@@ -113,7 +113,7 @@ public static class KindFolds
     }
 
     /// <summary>[S-16230] Each group of touching parts and cards of <paramref name="into"/> that holds a part: one card at their union.</summary>
-    private static void Touching(JsonArray placed, string into, Dictionary<string, (string Into, MergeFrom From)> folds, (string Key, IReadOnlyList<string> Values)? self, string viewName, List<string> notes)
+    private static void Touching(JsonArray placed, string into, Dictionary<string, (string Into, MergeFrom From)> folds, MergeParts? self, string viewName, List<string> notes)
     {
         var members = placed.OfType<JsonObject>()
             .Where(w => Rect(w) is not null && (Kind(w) == into || IsFold(w, into, MergeFold.Touching, folds, out _) || Joins(w)))
@@ -177,49 +177,50 @@ public static class KindFolds
     }
 
     /// <summary>
-    /// [S-16511] The card a group becomes shows what its members showed: the union, in the drawing order, of a card of the
-    /// kind's own set (its key, or what the kind says a card without it showed) and each part's (<see cref="MergeFrom.Shows"/>).
-    /// Nothing is written where no member says what it showed. The load's repair puts the set in its kind's order.
+    /// [S-16511] [S-19000] The card a group becomes shows what its members showed: the union of a card of the kind's own (every
+    /// part it does not hide, or what the kind says a card without the key showed) and each part's (<see cref="MergeFrom.Shows"/>);
+    /// it hides every other part of the kind (<see cref="MergeParts.Key"/>). Nothing is written where no member says what it
+    /// showed. The load's repair puts the parts in their kind's order.
     /// </summary>
-    private static void Shows(JsonObject keep, List<JsonObject> group, string into, Dictionary<string, (string Into, MergeFrom From)> folds, (string Key, IReadOnlyList<string> Values)? self)
+    private static void Shows(JsonObject keep, List<JsonObject> group, string into, Dictionary<string, (string Into, MergeFrom From)> folds, MergeParts? self)
     {
-        (string Key, IReadOnlyList<string> Values)? PartShows(JsonObject member)
+        MergeParts? PartShows(JsonObject member)
             => Kind(member) is { } kind && kind != into && folds.TryGetValue(kind, out var fold) ? fold.From.Shows : null;
 
-        var key = self?.Key ?? group.Select(PartShows).FirstOrDefault(s => s is not null)?.Key;
-        if (key is null || keep["config"] is not JsonObject kept)
+        var all = self?.All ?? group.Select(PartShows).FirstOrDefault(s => s is not null)?.All;
+        if (all is null || keep["config"] is not JsonObject kept)
         {
             return;
         }
 
-        var values = new List<string>();
+        var shown = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var said = false;
         foreach (var member in group)
         {
-            IEnumerable<string>? shown = null;
+            IEnumerable<string>? showed = null;
             if (Kind(member) == into && member["config"] is JsonObject config)
             {
-                shown = config[key] is JsonArray stored
-                    ? stored.Select(v => v is JsonValue value && value.TryGetValue<string>(out var text) ? text : null).OfType<string>()
-                    : self?.Values;
+                showed = config[MergeParts.Key] is JsonArray stored
+                    ? all.Except(stored.Select(v => v is JsonValue value && value.TryGetValue<string>(out var text) ? text : null).OfType<string>(), StringComparer.OrdinalIgnoreCase)
+                    : self?.Shows;
             }
-            else if (PartShows(member) is { } part && string.Equals(part.Key, key, StringComparison.Ordinal))
+            else if (PartShows(member) is { } part)
             {
-                shown = part.Values;
+                showed = part.Shows;
             }
 
-            if (shown is null)
+            if (showed is null)
             {
                 continue;
             }
 
             said = true;
-            values.AddRange(shown.Where(v => !values.Contains(v, StringComparer.Ordinal)).ToList());
+            shown.UnionWith(showed);
         }
 
         if (said)
         {
-            kept[key] = new JsonArray([.. values.Select(v => (JsonNode)JsonValue.Create(v))]);
+            kept[MergeParts.Key] = new JsonArray([.. all.Where(v => !shown.Contains(v)).Select(v => (JsonNode)JsonValue.Create(v))]);
         }
     }
 

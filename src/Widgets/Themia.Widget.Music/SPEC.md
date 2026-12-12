@@ -12,7 +12,7 @@ the host's (`MediaSession`, behind `IWidgetHost.Media`), the widget's one connec
 folded part keeping what it showed is the load's ([S-16511]).
 
 Owning files: everything in this folder: `MusicModule.cs` (descriptor, view factory, menu lines, the parts it folds back,
-JSON context), `MusicConfig.cs` (its styles, its element set and its repair, when it hides), `MusicPlan.cs` (the one plan,
+JSON context), `MusicConfig.cs` (its styles, its parts (`MusicPart`, `MusicParts`) and their repair, when it hides), `MusicPlan.cs` (the one plan,
 pure: the shown set and the style to the face and its sizing; `MusicWords`, what the face says), `MusicView.cs` (the face
 where the plan lays it, the session, the light, the art, the keys), `MusicMenu.cs` (its page's lines), `Samples/` (the add
 page's picture), `Preview/` (Debug renders: `--state sample|playing|noArt|long|idle|noSession`), `Localization/Locales/`
@@ -26,13 +26,14 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   layout of its own of the same track and controls, scaling with its card without changing its arrangement. It reads the
   session through one `NowPlayingFeed` for the whole widget: one media session, one snapshot, the cover, the texts, the
   times and the transport at the same moment. It starts without a header. Tests `MusicConfigTests.S16500_`.
-- **[S-16501]** **Every element hidden on its own** (`MusicConfig.Shows`, `MusicElement`, stored as the set shown in its
-  canonical order, `"shows": ["cover", "title", ...]`): the cover, the title, the artist, the album, the elapsed time, the
-  progress bar, the length, previous, play/pause and next; a new card shows every one. On its page under the Style
-  picker, three cards of switches: Track (the cover, where the style draws one: never in Strip; the title, the artist,
-  the album), Progress (the elapsed time, the progress bar, the length) and Controls (previous, play or pause, next);
-  then Hide when idle ([S-1479]). The last element shown cannot be switched off (`MusicElements.Toggle`); a stored set
-  with an unknown or repeated element drops it, loudly, and an empty one is every element again (`MusicElements.Clean`).
+- **[S-16501]** **Every part hidden on its own**, on the parts' one contract (SPEC PARTS, [S-19000]..[S-19006]): `MusicPart`
+  (the cover, the title, the artist, the album, the elapsed time, the progress bar, the length, previous, play/pause and
+  next) and its table `MusicParts`; the config holds the parts left out, `"hiddenParts": ["album", "next"]`; a new card shows
+  every one. On its page under the Style picker the parts' builder's cards of switches (`PartLines`, [S-19003]): Content (the
+  cover, where the style draws one: never in Strip, `Offers`; the title, the artist, the album), Progress (the elapsed time,
+  the progress bar, the length) and Controls (previous, play or pause, next); then Hide when idle ([S-1479]). Its face is
+  its parts (`KeepsOne`): the last part shown cannot be switched off; a stored list with an unknown or repeated part drops
+  it, loudly, and one that hides every part the style draws shows every one again ([S-19006]).
   Tests `MusicConfigTests.S16501_`, `MusicMenuTests.S16501_`.
 - **[S-16502]** **One plan, the shown set to the face and its sizing** (`MusicPlan`, pure). Every style is one block in
   the card's inset (12 on every side, never scaled), drawn at one scale: as large as the card's height allows, held by
@@ -132,8 +133,8 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
 - **[S-16513]** **The cover and the progress fold back into it** (owner, 2026-11-23: "now playing is still split into
   multiple widgets"; [S-16230], [S-16511]): on load a placed `musicCover` or `musicProgress` (and a part of 21-22 Nov:
   `musicArtist`, `musicAlbum`, `musicPrevious`, `musicPlayPause`, `musicNext`, `musicElapsed`, `musicDuration`) that touches
-  a `music` card, or another of them, becomes that card at the union of their boxes, showing every element its members
-  showed (a `music` card from before the set: the texts and the transport); a lone one becomes a `music` showing just its
+  a `music` card, or another of them, becomes that card at the union of their boxes, showing every part its members
+  showed and hiding the rest (`MergeParts`; a `music` card from before the set: the texts and the transport); a lone one becomes a `music` showing just its
   own (a cover alone, [S-16507]; the elapsed time, the bar and the length). Its settings (Hide when idle) and its look
   stay the first card's. Tests `MusicConfigTests.S16513_`, `ResetFoldTests.S16513_`.
 - **[S-11321]** **The picture is read again when the session's media properties change** (owner, 2026-11-21: "album

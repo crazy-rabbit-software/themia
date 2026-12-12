@@ -4,6 +4,7 @@ using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Parts;
 using Xunit;
 
 namespace Themia.Widget.Music.Tests;
@@ -11,40 +12,50 @@ namespace Themia.Widget.Music.Tests;
 /// <summary>[S-16500] [S-16501] [S-16508] Now playing's config (its style, its element set, its repair) and what its face says.</summary>
 public sealed class MusicConfigTests
 {
+    /// <summary>Every part but <paramref name="shown"/>: what a card showing just those hides.</summary>
+    private static List<MusicPart> Hiding(params MusicPart[] shown) => [.. PartRules.All<MusicPart>().Except(shown)];
+
     [Fact]
-    public void S16500_a_new_card_is_the_side_cover_showing_every_element()
+    public void S16500_a_new_card_is_the_side_cover_showing_every_part()
     {
         var config = new MusicConfig();
         Assert.Equal(MusicStyle.Side, config.Style);
-        Assert.Equal(MusicElements.All, config.Shows);
+        Assert.Empty(config.HiddenParts);
+        Assert.Equal(PartRules.All<MusicPart>(), PartRules.Shown(config));
         Assert.Equal(MusicHideWhenIdle.Never, config.HideWhenIdle);
         Assert.Empty(config.Repair());
     }
 
     [Fact]
-    public void S16501_the_set_is_stored_as_shown_in_camel_case_and_read_back()
+    public void S16501_the_parts_left_out_are_stored_in_camel_case_and_read_back()
     {
-        var config = new MusicConfig { Style = MusicStyle.FullArt, Shows = [MusicElement.Cover, MusicElement.PlayPause] };
+        var config = new MusicConfig { Style = MusicStyle.FullArt, HiddenParts = [MusicPart.Album, MusicPart.PlayPause] };
         var json = JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig).Replace(" ", string.Empty, StringComparison.Ordinal);
-        Assert.Contains("\"shows\":[", json, StringComparison.Ordinal);
+        Assert.Contains("\"hiddenParts\":[", json, StringComparison.Ordinal);
         Assert.Contains("\"playPause\"", json, StringComparison.Ordinal);
         Assert.Contains("\"style\":\"fullArt\"", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"shows\"", json, StringComparison.Ordinal);
 
         var read = Assert.IsType<MusicConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-        Assert.Equal([MusicElement.Cover, MusicElement.PlayPause], read.Shows);
+        Assert.Equal([MusicPart.Album, MusicPart.PlayPause], read.HiddenParts);
         Assert.Equal(MusicStyle.FullArt, read.Style);
     }
 
     [Fact]
-    public void S16501_an_unknown_or_repeated_element_is_dropped_loudly_and_an_empty_set_is_every_element_again()
+    public void S16501_an_unknown_or_repeated_part_is_dropped_loudly_and_hiding_every_part_shows_every_one_again()
     {
-        var read = Assert.IsType<MusicConfig>(JsonSerializer.Deserialize("""{"kind":"music","shows":["next","lyrics",3,"title","next"]}""", StateJson.WidgetConfig));
+        var read = Assert.IsType<MusicConfig>(JsonSerializer.Deserialize("""{"kind":"music","hiddenParts":["next","lyrics",3,"title","next"]}""", StateJson.WidgetConfig));
         Assert.Single(read.Repair());
-        Assert.Equal([MusicElement.Title, MusicElement.Next], read.Shows);
+        Assert.Equal([MusicPart.Title, MusicPart.Next], read.HiddenParts);
 
-        var empty = new MusicConfig { Shows = [] };
-        Assert.Single(empty.Repair());
-        Assert.Equal(MusicElements.All, empty.Shows);
+        var nothing = new MusicConfig { HiddenParts = [.. PartRules.All<MusicPart>()] };
+        Assert.Single(nothing.Repair());
+        Assert.Empty(nothing.HiddenParts);
+
+        // The strip draws no cover: a strip showing only its cover shows nothing, so every part again.
+        var strip = new MusicConfig { Style = MusicStyle.Strip, HiddenParts = Hiding(MusicPart.Cover) };
+        Assert.Single(strip.Repair());
+        Assert.Empty(strip.HiddenParts);
 
         var hiding = new MusicConfig { HideWhenIdle = (MusicHideWhenIdle)9 };
         Assert.Single(hiding.Repair());
@@ -52,21 +63,24 @@ public sealed class MusicConfigTests
     }
 
     [Fact]
-    public void S16501_a_toggle_keeps_the_canonical_order_and_never_hides_the_last_element()
+    public void S16501_a_toggle_keeps_the_canonical_order_and_never_hides_the_last_part()
     {
-        Assert.Equal([MusicElement.Cover, MusicElement.Next], MusicElements.Toggle([MusicElement.Next], MusicElement.Cover, on: true));
-        Assert.Equal([MusicElement.Next], MusicElements.Toggle([MusicElement.Cover, MusicElement.Next], MusicElement.Cover, on: false));
-        Assert.Equal([MusicElement.Next], MusicElements.Toggle([MusicElement.Next], MusicElement.Next, on: false));
+        var config = new MusicConfig { HiddenParts = Hiding(MusicPart.Next) };
+        Assert.True(PartRules.Set<MusicPart, MusicParts>(config, MusicPart.Cover, on: true));
+        Assert.Equal([MusicPart.Cover, MusicPart.Next], PartRules.Shown(config));
+        Assert.True(PartRules.Set<MusicPart, MusicParts>(config, MusicPart.Cover, on: false));
+        Assert.False(PartRules.Set<MusicPart, MusicParts>(config, MusicPart.Next, on: false));
+        Assert.Equal([MusicPart.Next], PartRules.Shown(config));
     }
 
     [Fact]
-    public void S16500_a_copy_keeps_the_style_the_set_and_the_hiding_and_shares_no_list()
+    public void S16500_a_copy_keeps_the_style_the_parts_and_the_hiding_and_shares_no_list()
     {
-        var config = new MusicConfig { Style = MusicStyle.Strip, Shows = [MusicElement.Title], HideWhenIdle = MusicHideWhenIdle.NotPlaying };
+        var config = new MusicConfig { Style = MusicStyle.Strip, HiddenParts = [MusicPart.Title], HideWhenIdle = MusicHideWhenIdle.NotPlaying };
         var copy = Assert.IsType<MusicConfig>(config.Clone());
         Assert.Equal((MusicStyle.Strip, MusicHideWhenIdle.NotPlaying), (copy.Style, copy.HideWhenIdle));
-        Assert.Equal([MusicElement.Title], copy.Shows);
-        Assert.NotSame(config.Shows, copy.Shows);
+        Assert.Equal([MusicPart.Title], copy.HiddenParts);
+        Assert.NotSame(config.HiddenParts, copy.HiddenParts);
     }
 
     [Fact]
@@ -75,8 +89,8 @@ public sealed class MusicConfigTests
         var module = new MusicModule();
         var side = module.Descriptor.Sizing(new MusicConfig());
         var strip = module.Descriptor.Sizing(new MusicConfig { Style = MusicStyle.Strip });
-        var transport = module.Descriptor.Sizing(new MusicConfig { Shows = [MusicElement.Previous, MusicElement.PlayPause, MusicElement.Next] });
-        Assert.Equal(MusicPlan.Sizing(MusicStyle.Side, MusicElements.All).Natural, side.Natural);
+        var transport = module.Descriptor.Sizing(new MusicConfig { HiddenParts = Hiding(MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next) });
+        Assert.Equal(MusicPlan.Sizing(MusicStyle.Side, PartRules.All<MusicPart>()).Natural, side.Natural);
         Assert.True(strip.Natural.Height < side.Natural.Height);
         Assert.Equal(new SizeDip(12 + 100 + 12, 12 + 28 + 12), transport.Natural);
         Assert.Equal(SizeStretch.Ceiling, side.Max.Width);
@@ -134,10 +148,10 @@ public sealed class MusicConfigTests
     {
         var merges = new MusicModule().Descriptor.Merges;
         Assert.All(merges, m => Assert.Equal(MergeFold.Touching, m.Fold));
-        string[] Of(string kind) => [.. merges.Single(m => m.Kind == kind).Shows!.Value.Values];
+        string[] Of(string kind) => [.. merges.Single(m => m.Kind == kind).Shows!.Shows];
         Assert.Equal(["cover"], Of("musicCover"));
         Assert.Equal(["elapsed", "bar", "length"], Of("musicProgress"));
         Assert.Equal(["title", "artist", "album", "previous", "playPause", "next"], Of("music"));
-        Assert.All(merges, m => Assert.Equal("shows", m.Shows!.Value.Key));
+        Assert.All(merges, m => Assert.Equal(10, m.Shows!.All.Count));
     }
 }

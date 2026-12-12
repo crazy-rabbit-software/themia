@@ -523,18 +523,7 @@
           "config": {
             "kind": "music",
             "style": "side",
-            "shows": [
-              "cover",
-              "title",
-              "artist",
-              "album",
-              "elapsed",
-              "bar",
-              "length",
-              "previous",
-              "playPause",
-              "next"
-            ],
+            "hiddenParts": [],
             "hideWhenIdle": "never"
           }
         },

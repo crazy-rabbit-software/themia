@@ -62,12 +62,12 @@ public sealed record MergeFrom(string Kind)
     public (string Key, string Value)? Sets { get; init; }
 
     /// <summary>
-    /// [S-16511] What the folded part showed, kept on the widget it folds into: the config's key of the set the widget shows
-    /// and the values the part adds to it (the cover, the times and the bar of the now-playing parts). The card a group of
-    /// touching parts becomes shows the union of its members' (<c>KindFolds</c>). An entry naming the declaring kind itself
-    /// says what a card of it without that key showed. Null: the part adds nothing to a set.
+    /// [S-16511] [S-19000] What the folded part showed, kept on the widget it folds into: the parts it showed of the kind's
+    /// whole set (the cover, the times and the bar of the now-playing parts). The card a group of touching parts becomes shows
+    /// the union of its members' and hides the rest (<c>KindFolds</c> writes its <see cref="MergeParts.Key"/>). An entry naming
+    /// the declaring kind itself says what a card of it without that key showed. Null: the part adds nothing.
     /// </summary>
-    public (string Key, IReadOnlyList<string> Values)? Shows { get; init; }
+    public MergeParts? Shows { get; init; }
 
     /// <summary>
     /// [S-16638] The config keys a placed one takes in this kind when it is replaced (a JSON object: a single metric's
@@ -75,6 +75,16 @@ public sealed record MergeFrom(string Kind)
     /// drives it showed), over what it held; null: none. Read once at the load's kind pass, a bad one logged and skipped.
     /// </summary>
     public string? Writes { get; init; }
+}
+
+/// <summary>
+/// [S-16511] [S-19005] What a folded part showed: its parts' wire names (<paramref name="Shows"/>) of every part the kind has
+/// (<paramref name="All"/>), so the fold can write the parts left out.
+/// </summary>
+public sealed record MergeParts(IReadOnlyList<string> Shows, IReadOnlyList<string> All)
+{
+    /// <summary>The config's key of the parts left out, the same on every kind ([S-19005]).</summary>
+    public const string Key = "hiddenParts";
 }
 
 /// <summary>[S-16230] How a placed part of a removed kind folds back into the widget it was split from.</summary>

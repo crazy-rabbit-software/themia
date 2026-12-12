@@ -48,7 +48,7 @@ public static class MusicWords
         => now.HasTrack ? string.Create(CultureInfo.InvariantCulture, $"{now.Media}\n{now.TrackKey}") : string.Empty;
 }
 
-/// <summary>[S-16502] A slot of Now playing's face as the plan lays it (what the user shows or hides is a <see cref="Themia.Core.Model.MusicElement"/>).</summary>
+/// <summary>[S-16502] A slot of Now playing's face as the plan lays it (what the user shows or hides is a <see cref="Themia.Core.Model.MusicPart"/>).</summary>
 public enum MusicSlot
 {
     /// <summary>The cover: a square beside or over the texts, or the card's whole box (a band: Full art, a cover alone).</summary>
@@ -238,12 +238,12 @@ public static class MusicPlan
     /// <summary>[S-16502] What shows of each part, from the stored set and the style.</summary>
     private readonly record struct Shown(MusicStyle Style, bool Cover, bool Title, bool Sub, bool Elapsed, bool Bar, bool Length, bool Previous, bool Play, bool Next)
     {
-        public static Shown Of(MusicStyle style, IReadOnlyCollection<MusicElement> set)
+        public static Shown Of(MusicStyle style, IReadOnlyCollection<MusicPart> set)
         {
-            bool Has(MusicElement e) => set.Contains(e);
-            return new(style, Has(MusicElement.Cover) && style != MusicStyle.Strip, Has(MusicElement.Title),
-                Has(MusicElement.Artist) || Has(MusicElement.Album), Has(MusicElement.Elapsed), Has(MusicElement.Bar),
-                Has(MusicElement.Length), Has(MusicElement.Previous), Has(MusicElement.PlayPause), Has(MusicElement.Next));
+            bool Has(MusicPart e) => set.Contains(e);
+            return new(style, Has(MusicPart.Cover) && style != MusicStyle.Strip, Has(MusicPart.Title),
+                Has(MusicPart.Artist) || Has(MusicPart.Album), Has(MusicPart.Elapsed), Has(MusicPart.Bar),
+                Has(MusicPart.Length), Has(MusicPart.Previous), Has(MusicPart.PlayPause), Has(MusicPart.Next));
         }
 
         public bool Text => Title || Sub;
@@ -348,7 +348,7 @@ public static class MusicPlan
     /// [S-16502] The least scale the shown parts are drawn at: the smallest text at 9 (a time's Caption, else the
     /// texts' Body), a button's 16 glyph at 12, the bar at the times' scale; 1 where nothing scales (a cover alone).
     /// </summary>
-    public static double Floor(MusicStyle style, IReadOnlyCollection<MusicElement> shown)
+    public static double Floor(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
         var s = Shown.Of(style, shown);
@@ -361,7 +361,7 @@ public static class MusicPlan
     /// the block at scale 1 with its column's natural width, its least the block at the floor with its least width, both in the
     /// inset; a cover alone a square of 160 down to the grid's least widget. A hidden element shrinks both.
     /// </summary>
-    public static WidgetSizing Sizing(MusicStyle style, IReadOnlyCollection<MusicElement> shown)
+    public static WidgetSizing Sizing(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
         var s = Shown.Of(style, shown);
@@ -453,7 +453,7 @@ public static class MusicPlan
     /// <paramref name="timeTemplate"/>; [S-16516] its texts as long as <paramref name="fit"/> measured them and its block
     /// centred on its parts' ink (none given: the texts take the room, the block is centred on its boxes).
     /// </summary>
-    public static MusicLayout Lay(MusicStyle style, IReadOnlyCollection<MusicElement> shown, double width, double height, string timeTemplate, MusicFit? fit = null)
+    public static MusicLayout Lay(MusicStyle style, IReadOnlyCollection<MusicPart> shown, double width, double height, string timeTemplate, MusicFit? fit = null)
     {
         ArgumentNullException.ThrowIfNull(shown);
         fit ??= MusicFit.None;
