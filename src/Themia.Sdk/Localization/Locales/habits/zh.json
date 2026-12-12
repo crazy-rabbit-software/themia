@@ -1,0 +1,31 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "间隔",
+  "widgetsB.settings.habits.listNamePlaceholder": "清单名称",
+  "widgetsB.habits.dotDone": "{period}：已完成",
+  "widgetsB.habits.dotNotDone": "{period}：未完成",
+  "widgetsB.habits.empty": "还没有习惯。",
+  "widgetsB.habits.unavailable": "习惯不可用。",
+  "widgetsB.habits.unreadable": "无法读取习惯列表。",
+  "widgetsB.habits.listDeleted": "此习惯列表已删除。\n请在编辑模式下，从此小组件的菜单中选择列表。",
+  "widgetsB.settings.habits.addList": "添加列表",
+  "widgetsB.settings.habits.customInterval": "自定义间隔",
+  "widgetsB.settings.habits.deleteQuestion": "删除此列表？",
+  "widgetsB.settings.habits.deleteEmpty": "将从此电脑中删除“{name}”。",
+  "widgetsB.settings.habits.deleteFull": {
+    "other": "将从此电脑中删除“{name}”及其 {count} 个习惯和历史记录。此操作无法撤消。"
+  },
+  "widgetsB.settings.habits.deleteList": "删除此列表",
+  "widgetsB.settings.habits.everyDay": "每天",
+  "widgetsB.settings.habits.everyHour": "每小时",
+  "widgetsB.settings.habits.everyMonth": "每月",
+  "widgetsB.settings.habits.everyWeek": "每周",
+  "widgetsB.settings.habits.habitCount": {
+    "other": "{count} 个习惯"
+  },
+  "widgetsB.settings.habits.interval.desc": "每个时段的分钟数，{min} 到 {max}",
+  "widgetsB.settings.habits.list": "习惯列表",
+  "widgetsB.settings.habits.listsUnavailable": "习惯列表不可用。",
+  "widgetsB.settings.habits.noLists": "此电脑上还没有习惯列表。",
+  "widgetsB.settings.habits.resets.label": "重置",
+  "widgetsB.settings.habits.untitledList": "未命名列表"
+}

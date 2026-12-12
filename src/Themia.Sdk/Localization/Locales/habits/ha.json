@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Tazara",
+  "widgetsB.settings.habits.listNamePlaceholder": "Sunan jeri",
+  "widgetsB.habits.dotDone": "{period}: an yi",
+  "widgetsB.habits.dotNotDone": "{period}: ba a yi ba",
+  "widgetsB.habits.empty": "Babu ɗabi'u tukuna.",
+  "widgetsB.habits.unavailable": "Babu ɗabi'u.",
+  "widgetsB.habits.unreadable": "Ba a iya karanta jerin ɗabi'u ba.",
+  "widgetsB.habits.listDeleted": "An goge wannan jerin ɗabi'u.\nZaɓi jeri a menu na wannan widget a yanayin gyara.",
+  "widgetsB.settings.habits.addList": "Ƙara jeri",
+  "widgetsB.settings.habits.customInterval": "Tazara ta musamman",
+  "widgetsB.settings.habits.deleteQuestion": "Goge wannan jeri?",
+  "widgetsB.settings.habits.deleteEmpty": "Za a goge \"{name}\" daga wannan kwamfuta.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "Za a goge \"{name}\" da ɗabi'arsa {count}, tare da tarihinta, daga wannan kwamfuta. Ba za a iya sokewa ba.",
+    "other": "Za a goge \"{name}\" da ɗabi'unsa {count}, tare da tarihinsu, daga wannan kwamfuta. Ba za a iya sokewa ba."
+  },
+  "widgetsB.settings.habits.deleteList": "Goge wannan jeri",
+  "widgetsB.settings.habits.everyDay": "Kowace rana",
+  "widgetsB.settings.habits.everyHour": "Kowace awa",
+  "widgetsB.settings.habits.everyMonth": "Kowane wata",
+  "widgetsB.settings.habits.everyWeek": "Kowane mako",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "Ɗabi'a {count}",
+    "other": "Ɗabi'u {count}"
+  },
+  "widgetsB.settings.habits.interval.desc": "Minti a kowane taga, {min} zuwa {max}",
+  "widgetsB.settings.habits.list": "Jerin ɗabi'u",
+  "widgetsB.settings.habits.listsUnavailable": "Babu jerin ɗabi'u.",
+  "widgetsB.settings.habits.noLists": "Babu jerin ɗabi'u a wannan kwamfuta tukuna.",
+  "widgetsB.settings.habits.resets.label": "Sake saitawa",
+  "widgetsB.settings.habits.untitledList": "Jeri mara suna"
+}

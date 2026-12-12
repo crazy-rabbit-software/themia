@@ -1,0 +1,41 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "الفاصل الزمني",
+  "widgetsB.settings.habits.listNamePlaceholder": "اسم القائمة",
+  "widgetsB.habits.dotDone": "{period}: منجزة",
+  "widgetsB.habits.dotNotDone": "{period}: غير منجزة",
+  "widgetsB.habits.empty": "لا عادات بعد.",
+  "widgetsB.habits.unavailable": "العادات غير متاحة.",
+  "widgetsB.habits.unreadable": "تعذرت قراءة قوائم العادات.",
+  "widgetsB.habits.listDeleted": "حُذفت قائمة العادات هذه.\nاختر قائمة من قائمة هذه الأداة في وضع التحرير.",
+  "widgetsB.settings.habits.addList": "إضافة قائمة",
+  "widgetsB.settings.habits.customInterval": "فترة مخصصة",
+  "widgetsB.settings.habits.deleteQuestion": "هل تريد حذف هذه القائمة؟",
+  "widgetsB.settings.habits.deleteEmpty": "سيُحذف «{name}» من هذا الكمبيوتر.",
+  "widgetsB.settings.habits.deleteFull": {
+    "zero": "سيُحذف «{name}» و{count} عادة فيه مع سجلها من هذا الكمبيوتر. لا يمكن التراجع عن ذلك.",
+    "one": "سيُحذف «{name}» و{count} عادة فيه مع سجلها من هذا الكمبيوتر. لا يمكن التراجع عن ذلك.",
+    "two": "سيُحذف «{name}» و{count} عادتان فيه مع سجلهما من هذا الكمبيوتر. لا يمكن التراجع عن ذلك.",
+    "few": "سيُحذف «{name}» و{count} عادات فيه مع سجلها من هذا الكمبيوتر. لا يمكن التراجع عن ذلك.",
+    "many": "سيُحذف «{name}» و{count} عادة فيه مع سجلها من هذا الكمبيوتر. لا يمكن التراجع عن ذلك.",
+    "other": "سيُحذف «{name}» و{count} عادة فيه مع سجلها من هذا الكمبيوتر. لا يمكن التراجع عن ذلك."
+  },
+  "widgetsB.settings.habits.deleteList": "حذف هذه القائمة",
+  "widgetsB.settings.habits.everyDay": "كل يوم",
+  "widgetsB.settings.habits.everyHour": "كل ساعة",
+  "widgetsB.settings.habits.everyMonth": "كل شهر",
+  "widgetsB.settings.habits.everyWeek": "كل أسبوع",
+  "widgetsB.settings.habits.habitCount": {
+    "zero": "{count} عادة",
+    "one": "{count} عادة",
+    "two": "{count} عادتان",
+    "few": "{count} عادات",
+    "many": "{count} عادة",
+    "other": "{count} عادة"
+  },
+  "widgetsB.settings.habits.interval.desc": "الدقائق لكل فترة، من {min} إلى {max}",
+  "widgetsB.settings.habits.list": "قائمة العادات",
+  "widgetsB.settings.habits.listsUnavailable": "قوائم العادات غير متاحة.",
+  "widgetsB.settings.habits.noLists": "لا توجد قوائم عادات على هذا الكمبيوتر بعد.",
+  "widgetsB.settings.habits.resets.label": "إعادة التعيين",
+  "widgetsB.settings.habits.untitledList": "قائمة بلا عنوان"
+}

@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "अंतराल",
+  "widgetsB.settings.habits.listNamePlaceholder": "सूची का नाम",
+  "widgetsB.habits.dotDone": "{period}: पूरा",
+  "widgetsB.habits.dotNotDone": "{period}: पूरा नहीं",
+  "widgetsB.habits.empty": "अभी कोई आदत नहीं।",
+  "widgetsB.habits.unavailable": "आदतें उपलब्ध नहीं हैं।",
+  "widgetsB.habits.unreadable": "आदत सूचियाँ पढ़ी नहीं जा सकीं।",
+  "widgetsB.habits.listDeleted": "यह आदत सूची हटा दी गई।\nसंपादन मोड में इस विजेट के मेनू से कोई सूची चुनें।",
+  "widgetsB.settings.habits.addList": "सूची जोड़ें",
+  "widgetsB.settings.habits.customInterval": "कस्टम अंतराल",
+  "widgetsB.settings.habits.deleteQuestion": "यह सूची हटाएँ?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" इस PC से हटा दी जाएगी।",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "\"{name}\" और इसकी {count} आदत, इतिहास सहित, इस PC से हटा दी जाएगी। इसे पूर्ववत नहीं किया जा सकता।",
+    "other": "\"{name}\" और इसकी {count} आदतें, इतिहास सहित, इस PC से हटा दी जाएँगी। इसे पूर्ववत नहीं किया जा सकता।"
+  },
+  "widgetsB.settings.habits.deleteList": "यह सूची हटाएँ",
+  "widgetsB.settings.habits.everyDay": "हर दिन",
+  "widgetsB.settings.habits.everyHour": "हर घंटे",
+  "widgetsB.settings.habits.everyMonth": "हर महीने",
+  "widgetsB.settings.habits.everyWeek": "हर सप्ताह",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} आदत",
+    "other": "{count} आदतें"
+  },
+  "widgetsB.settings.habits.interval.desc": "प्रति अवधि मिनट, {min} से {max}",
+  "widgetsB.settings.habits.list": "आदत सूची",
+  "widgetsB.settings.habits.listsUnavailable": "आदत सूचियाँ उपलब्ध नहीं हैं।",
+  "widgetsB.settings.habits.noLists": "इस PC पर अभी कोई आदत सूची नहीं।",
+  "widgetsB.settings.habits.resets.label": "रीसेट",
+  "widgetsB.settings.habits.untitledList": "बिना शीर्षक सूची"
+}

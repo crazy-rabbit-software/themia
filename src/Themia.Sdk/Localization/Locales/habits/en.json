@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Interval",
+  "widgetsB.settings.habits.listNamePlaceholder": "List name",
+  "widgetsB.habits.dotDone": "{period}: done",
+  "widgetsB.habits.dotNotDone": "{period}: not done",
+  "widgetsB.habits.empty": "No habits yet.",
+  "widgetsB.habits.unavailable": "Habits are not available.",
+  "widgetsB.habits.unreadable": "The habit lists could not be read.",
+  "widgetsB.habits.listDeleted": "This habit list was deleted.\nPick a list on this widget's menu in edit mode.",
+  "widgetsB.settings.habits.addList": "Add a list",
+  "widgetsB.settings.habits.customInterval": "Custom interval",
+  "widgetsB.settings.habits.deleteQuestion": "Delete this list?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" will be deleted from this PC.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "\"{name}\" and its {count} habit, with its history, will be deleted from this PC. This cannot be undone.",
+    "other": "\"{name}\" and its {count} habits, with their history, will be deleted from this PC. This cannot be undone."
+  },
+  "widgetsB.settings.habits.deleteList": "Delete this list",
+  "widgetsB.settings.habits.everyDay": "Every day",
+  "widgetsB.settings.habits.everyHour": "Every hour",
+  "widgetsB.settings.habits.everyMonth": "Every month",
+  "widgetsB.settings.habits.everyWeek": "Every week",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} habit",
+    "other": "{count} habits"
+  },
+  "widgetsB.settings.habits.interval.desc": "Minutes per window, {min} to {max}",
+  "widgetsB.settings.habits.list": "Habit list",
+  "widgetsB.settings.habits.listsUnavailable": "Habit lists are not available.",
+  "widgetsB.settings.habits.noLists": "No habit lists on this PC yet.",
+  "widgetsB.settings.habits.resets.label": "Resets",
+  "widgetsB.settings.habits.untitledList": "Untitled list"
+}

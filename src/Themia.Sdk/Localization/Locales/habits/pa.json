@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "ਅੰਤਰਾਲ",
+  "widgetsB.settings.habits.listNamePlaceholder": "ਸੂਚੀ ਦਾ ਨਾਮ",
+  "widgetsB.habits.dotDone": "{period}: ਹੋ ਗਿਆ",
+  "widgetsB.habits.dotNotDone": "{period}: ਨਹੀਂ ਹੋਇਆ",
+  "widgetsB.habits.empty": "ਹਾਲੇ ਕੋਈ ਆਦਤ ਨਹੀਂ।",
+  "widgetsB.habits.unavailable": "ਆਦਤਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
+  "widgetsB.habits.unreadable": "ਆਦਤ ਸੂਚੀਆਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ।",
+  "widgetsB.habits.listDeleted": "ਇਹ ਆਦਤ ਸੂਚੀ ਮਿਟਾ ਦਿੱਤੀ ਗਈ ਸੀ।\nਸੰਪਾਦਨ ਮੋਡ ਵਿੱਚ ਇਸ ਵਿਜੇਟ ਦੇ ਮੀਨੂ ਤੋਂ ਕੋਈ ਸੂਚੀ ਚੁਣੋ।",
+  "widgetsB.settings.habits.addList": "ਸੂਚੀ ਜੋੜੋ",
+  "widgetsB.settings.habits.customInterval": "ਕਸਟਮ ਅੰਤਰਾਲ",
+  "widgetsB.settings.habits.deleteQuestion": "ਇਹ ਸੂਚੀ ਮਿਟਾਉਣੀ ਹੈ?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" ਇਸ PC ਤੋਂ ਮਿਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ।",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "\"{name}\" ਅਤੇ ਇਸਦੀ {count} ਆਦਤ, ਇਸਦੇ ਇਤਿਹਾਸ ਸਮੇਤ, ਇਸ PC ਤੋਂ ਮਿਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।",
+    "other": "\"{name}\" ਅਤੇ ਇਸਦੀਆਂ {count} ਆਦਤਾਂ, ਉਹਨਾਂ ਦੇ ਇਤਿਹਾਸ ਸਮੇਤ, ਇਸ PC ਤੋਂ ਮਿਟਾ ਦਿੱਤੀਆਂ ਜਾਣਗੀਆਂ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।"
+  },
+  "widgetsB.settings.habits.deleteList": "ਇਹ ਸੂਚੀ ਮਿਟਾਓ",
+  "widgetsB.settings.habits.everyDay": "ਹਰ ਰੋਜ਼",
+  "widgetsB.settings.habits.everyHour": "ਹਰ ਘੰਟੇ",
+  "widgetsB.settings.habits.everyMonth": "ਹਰ ਮਹੀਨੇ",
+  "widgetsB.settings.habits.everyWeek": "ਹਰ ਹਫ਼ਤੇ",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} ਆਦਤ",
+    "other": "{count} ਆਦਤਾਂ"
+  },
+  "widgetsB.settings.habits.interval.desc": "ਹਰ ਵਿੰਡੋ ਦੇ ਮਿੰਟ, {min} ਤੋਂ {max}",
+  "widgetsB.settings.habits.list": "ਆਦਤ ਸੂਚੀ",
+  "widgetsB.settings.habits.listsUnavailable": "ਆਦਤ ਸੂਚੀਆਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
+  "widgetsB.settings.habits.noLists": "ਇਸ PC ਉੱਤੇ ਹਾਲੇ ਕੋਈ ਆਦਤ ਸੂਚੀ ਨਹੀਂ।",
+  "widgetsB.settings.habits.resets.label": "ਰੀਸੈੱਟ ਹੁੰਦਾ ਹੈ",
+  "widgetsB.settings.habits.untitledList": "ਬਿਨਾਂ ਸਿਰਲੇਖ ਸੂਚੀ"
+}

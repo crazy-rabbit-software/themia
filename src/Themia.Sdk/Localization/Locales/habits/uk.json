@@ -1,0 +1,37 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Інтервал",
+  "widgetsB.settings.habits.listNamePlaceholder": "Назва списку",
+  "widgetsB.habits.dotDone": "{period}: виконано",
+  "widgetsB.habits.dotNotDone": "{period}: не виконано",
+  "widgetsB.habits.empty": "Ще немає звичок.",
+  "widgetsB.habits.unavailable": "Звички недоступні.",
+  "widgetsB.habits.unreadable": "Не вдалося прочитати списки звичок.",
+  "widgetsB.habits.listDeleted": "Цей список звичок видалено.\nВибери список у меню цього віджета в режимі редагування.",
+  "widgetsB.settings.habits.addList": "Додати список",
+  "widgetsB.settings.habits.customInterval": "Власний інтервал",
+  "widgetsB.settings.habits.deleteQuestion": "Видалити цей список?",
+  "widgetsB.settings.habits.deleteEmpty": "«{name}» буде видалено з цього ПК.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "«{name}» і його {count} звичку разом з історією буде видалено з цього ПК. Це не можна скасувати.",
+    "few": "«{name}» і його {count} звички разом з історією буде видалено з цього ПК. Це не можна скасувати.",
+    "many": "«{name}» і його {count} звичок разом з історією буде видалено з цього ПК. Це не можна скасувати.",
+    "other": "«{name}» і його {count} звички разом з історією буде видалено з цього ПК. Це не можна скасувати."
+  },
+  "widgetsB.settings.habits.deleteList": "Видалити цей список",
+  "widgetsB.settings.habits.everyDay": "Щодня",
+  "widgetsB.settings.habits.everyHour": "Щогодини",
+  "widgetsB.settings.habits.everyMonth": "Щомісяця",
+  "widgetsB.settings.habits.everyWeek": "Щотижня",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} звичка",
+    "few": "{count} звички",
+    "many": "{count} звичок",
+    "other": "{count} звички"
+  },
+  "widgetsB.settings.habits.interval.desc": "Хвилин на вікно, від {min} до {max}",
+  "widgetsB.settings.habits.list": "Список звичок",
+  "widgetsB.settings.habits.listsUnavailable": "Списки звичок недоступні.",
+  "widgetsB.settings.habits.noLists": "На цьому ПК ще немає списків звичок.",
+  "widgetsB.settings.habits.resets.label": "Скидається",
+  "widgetsB.settings.habits.untitledList": "Список без назви"
+}

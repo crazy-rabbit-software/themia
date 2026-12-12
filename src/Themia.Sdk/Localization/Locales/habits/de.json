@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Intervall",
+  "widgetsB.settings.habits.listNamePlaceholder": "Listenname",
+  "widgetsB.habits.dotDone": "{period}: erledigt",
+  "widgetsB.habits.dotNotDone": "{period}: nicht erledigt",
+  "widgetsB.habits.empty": "Noch keine Gewohnheiten.",
+  "widgetsB.habits.unavailable": "Gewohnheiten sind nicht verfügbar.",
+  "widgetsB.habits.unreadable": "Die Gewohnheitslisten konnten nicht gelesen werden.",
+  "widgetsB.habits.listDeleted": "Diese Gewohnheitsliste wurde gelöscht.\nWählen Sie im Bearbeitungsmodus im Menü dieses Widgets eine Liste.",
+  "widgetsB.settings.habits.addList": "Liste hinzufügen",
+  "widgetsB.settings.habits.customInterval": "Eigenes Intervall",
+  "widgetsB.settings.habits.deleteQuestion": "Diese Liste löschen?",
+  "widgetsB.settings.habits.deleteEmpty": "„{name}“ wird von diesem PC gelöscht.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "„{name}“ und seine {count} Gewohnheit samt Verlauf werden von diesem PC gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "other": "„{name}“ und seine {count} Gewohnheiten samt Verlauf werden von diesem PC gelöscht. Dies kann nicht rückgängig gemacht werden."
+  },
+  "widgetsB.settings.habits.deleteList": "Diese Liste löschen",
+  "widgetsB.settings.habits.everyDay": "Jeden Tag",
+  "widgetsB.settings.habits.everyHour": "Jede Stunde",
+  "widgetsB.settings.habits.everyMonth": "Jeden Monat",
+  "widgetsB.settings.habits.everyWeek": "Jede Woche",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} Gewohnheit",
+    "other": "{count} Gewohnheiten"
+  },
+  "widgetsB.settings.habits.interval.desc": "Minuten pro Zeitraum, {min} bis {max}",
+  "widgetsB.settings.habits.list": "Gewohnheitsliste",
+  "widgetsB.settings.habits.listsUnavailable": "Gewohnheitslisten sind nicht verfügbar.",
+  "widgetsB.settings.habits.noLists": "Noch keine Gewohnheitslisten auf diesem PC.",
+  "widgetsB.settings.habits.resets.label": "Zurücksetzen",
+  "widgetsB.settings.habits.untitledList": "Unbenannte Liste"
+}

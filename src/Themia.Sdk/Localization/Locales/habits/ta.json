@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "இடைவெளி",
+  "widgetsB.settings.habits.listNamePlaceholder": "பட்டியல் பெயர்",
+  "widgetsB.habits.dotDone": "{period}: முடிந்தது",
+  "widgetsB.habits.dotNotDone": "{period}: முடியவில்லை",
+  "widgetsB.habits.empty": "இன்னும் பழக்கங்கள் இல்லை.",
+  "widgetsB.habits.unavailable": "பழக்கங்கள் கிடைக்கவில்லை.",
+  "widgetsB.habits.unreadable": "பழக்கப் பட்டியல்களைப் படிக்க முடியவில்லை.",
+  "widgetsB.habits.listDeleted": "இந்தப் பழக்கப் பட்டியல் நீக்கப்பட்டது.\nதிருத்தப் பயன்முறையில் இந்த விட்ஜெட்டின் மெனுவில் ஒரு பட்டியலைத் தேர்ந்தெடுக்கவும்.",
+  "widgetsB.settings.habits.addList": "பட்டியலைச் சேர்",
+  "widgetsB.settings.habits.customInterval": "தனிப்பயன் இடைவெளி",
+  "widgetsB.settings.habits.deleteQuestion": "இந்தப் பட்டியலை நீக்கவா?",
+  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" இந்த PC இலிருந்து நீக்கப்படும்.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "\"{name}\" மற்றும் அதன் {count} பழக்கம், அதன் வரலாற்றுடன், இந்த PC இலிருந்து நீக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது.",
+    "other": "\"{name}\" மற்றும் அதன் {count} பழக்கங்கள், அவற்றின் வரலாற்றுடன், இந்த PC இலிருந்து நீக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது."
+  },
+  "widgetsB.settings.habits.deleteList": "இந்தப் பட்டியலை நீக்கு",
+  "widgetsB.settings.habits.everyDay": "ஒவ்வொரு நாளும்",
+  "widgetsB.settings.habits.everyHour": "ஒவ்வொரு மணிநேரமும்",
+  "widgetsB.settings.habits.everyMonth": "ஒவ்வொரு மாதமும்",
+  "widgetsB.settings.habits.everyWeek": "ஒவ்வொரு வாரமும்",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} பழக்கம்",
+    "other": "{count} பழக்கங்கள்"
+  },
+  "widgetsB.settings.habits.interval.desc": "ஒரு சாளரத்துக்கு நிமிடங்கள், {min} முதல் {max} வரை",
+  "widgetsB.settings.habits.list": "பழக்கப் பட்டியல்",
+  "widgetsB.settings.habits.listsUnavailable": "பழக்கப் பட்டியல்கள் கிடைக்கவில்லை.",
+  "widgetsB.settings.habits.noLists": "இந்த PC இல் இன்னும் பழக்கப் பட்டியல்கள் இல்லை.",
+  "widgetsB.settings.habits.resets.label": "மீட்டமைவு",
+  "widgetsB.settings.habits.untitledList": "தலைப்பில்லாத பட்டியல்"
+}

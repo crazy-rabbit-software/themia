@@ -1,0 +1,37 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "Интервал",
+  "widgetsB.settings.habits.listNamePlaceholder": "Название списка",
+  "widgetsB.habits.dotDone": "{period}: выполнено",
+  "widgetsB.habits.dotNotDone": "{period}: не выполнено",
+  "widgetsB.habits.empty": "Привычек пока нет.",
+  "widgetsB.habits.unavailable": "Привычки недоступны.",
+  "widgetsB.habits.unreadable": "Не удалось прочитать списки привычек.",
+  "widgetsB.habits.listDeleted": "Этот список привычек удален.\nВыберите список в меню виджета в режиме правки.",
+  "widgetsB.settings.habits.addList": "Добавить список",
+  "widgetsB.settings.habits.customInterval": "Свой интервал",
+  "widgetsB.settings.habits.deleteQuestion": "Удалить этот список?",
+  "widgetsB.settings.habits.deleteEmpty": "«{name}» будет удален с этого ПК.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "«{name}» и его {count} привычка вместе с историей будут удалены с этого ПК. Это нельзя отменить.",
+    "few": "«{name}» и его {count} привычки вместе с историей будут удалены с этого ПК. Это нельзя отменить.",
+    "many": "«{name}» и его {count} привычек вместе с историей будут удалены с этого ПК. Это нельзя отменить.",
+    "other": "«{name}» и его {count} привычки вместе с историей будут удалены с этого ПК. Это нельзя отменить."
+  },
+  "widgetsB.settings.habits.deleteList": "Удалить этот список",
+  "widgetsB.settings.habits.everyDay": "Каждый день",
+  "widgetsB.settings.habits.everyHour": "Каждый час",
+  "widgetsB.settings.habits.everyMonth": "Каждый месяц",
+  "widgetsB.settings.habits.everyWeek": "Каждую неделю",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} привычка",
+    "few": "{count} привычки",
+    "many": "{count} привычек",
+    "other": "{count} привычки"
+  },
+  "widgetsB.settings.habits.interval.desc": "Минут в интервале, от {min} до {max}",
+  "widgetsB.settings.habits.list": "Список привычек",
+  "widgetsB.settings.habits.listsUnavailable": "Списки привычек недоступны.",
+  "widgetsB.settings.habits.noLists": "На этом ПК пока нет списков привычек.",
+  "widgetsB.settings.habits.resets.label": "Сброс",
+  "widgetsB.settings.habits.untitledList": "Список без названия"
+}

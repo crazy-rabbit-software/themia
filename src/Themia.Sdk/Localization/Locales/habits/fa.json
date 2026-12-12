@@ -1,0 +1,33 @@
+{
+  "widgetsB.settings.habits.intervalLabel": "بازه",
+  "widgetsB.settings.habits.listNamePlaceholder": "نام فهرست",
+  "widgetsB.habits.dotDone": "{period}: انجام‌شده",
+  "widgetsB.habits.dotNotDone": "{period}: انجام‌نشده",
+  "widgetsB.habits.empty": "هنوز عادتی نیست.",
+  "widgetsB.habits.unavailable": "عادت‌ها در دسترس نیستند.",
+  "widgetsB.habits.unreadable": "فهرست‌های عادت خوانده نشدند.",
+  "widgetsB.habits.listDeleted": "این فهرست عادت حذف شد.\nدر حالت ویرایش، از منوی این ویجت فهرستی انتخاب کنید.",
+  "widgetsB.settings.habits.addList": "افزودن فهرست",
+  "widgetsB.settings.habits.customInterval": "بازه سفارشی",
+  "widgetsB.settings.habits.deleteQuestion": "این فهرست حذف شود؟",
+  "widgetsB.settings.habits.deleteEmpty": "«{name}» از این رایانه حذف می‌شود.",
+  "widgetsB.settings.habits.deleteFull": {
+    "one": "«{name}» و {count} عادت آن، همراه با سابقه‌اش، از این رایانه حذف می‌شوند. این کار قابل بازگشت نیست.",
+    "other": "«{name}» و {count} عادت آن، همراه با سابقه‌شان، از این رایانه حذف می‌شوند. این کار قابل بازگشت نیست."
+  },
+  "widgetsB.settings.habits.deleteList": "حذف این فهرست",
+  "widgetsB.settings.habits.everyDay": "هر روز",
+  "widgetsB.settings.habits.everyHour": "هر ساعت",
+  "widgetsB.settings.habits.everyMonth": "هر ماه",
+  "widgetsB.settings.habits.everyWeek": "هر هفته",
+  "widgetsB.settings.habits.habitCount": {
+    "one": "{count} عادت",
+    "other": "{count} عادت"
+  },
+  "widgetsB.settings.habits.interval.desc": "دقیقه برای هر بازه، از {min} تا {max}",
+  "widgetsB.settings.habits.list": "فهرست عادت",
+  "widgetsB.settings.habits.listsUnavailable": "فهرست‌های عادت در دسترس نیستند.",
+  "widgetsB.settings.habits.noLists": "هنوز فهرست عادتی در این رایانه نیست.",
+  "widgetsB.settings.habits.resets.label": "بازنشانی",
+  "widgetsB.settings.habits.untitledList": "فهرست بدون عنوان"
+}
