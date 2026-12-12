@@ -30,7 +30,7 @@ public sealed class QuoteModule : IWidgetModule
         Glyph = Glyphs.Quote,
         Sizing = c => QuoteLayout.Sizing((QuoteConfig)c).ScalesDown(ScaleFloor.Least(FamilyType.Caption.FontSize)),
         Traits = WidgetTraits.None,
-        Add = new(AddFolderId.Notes, 1, 1),
+        Add = new(AddFolderId.Notes, 1, 2),
     };
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>

@@ -1,0 +1,7 @@
+{
+  "$englishOnly": ["habitHistory.label", "habitHistory.desc", "habitHistory.perHabit"],
+  "habitHistory.label": "Habit history",
+  "habitHistory.desc": "Your habits' last weeks as a grid",
+  "habitHistory.cell": "{period}: {done} of {count}",
+  "habitHistory.perHabit": "A grid per habit"
+}

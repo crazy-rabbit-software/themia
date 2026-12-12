@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Widget.HabitTracker.Tests;
 
-/// <summary>[S-11530]..[S-11532] The habit tracker's sizes: each style its own, from the config alone.</summary>
+/// <summary>[S-11530] [S-11531] The habit tracker's sizes, from the config alone: its rows, its lines and its shown parts.</summary>
 public sealed class HabitSizingTests
 {
     private static WidgetDescriptor Kind => new HabitTrackerModule().Descriptor;
@@ -34,10 +34,12 @@ public sealed class HabitSizingTests
         Assert.True(sizing.Min.Width >= least);
         Assert.Empty(sizing.Problems());
 
-        // A checklist's rows are one line and need no room for dots or a run.
-        var checklist = Kind.Sizing(new HabitTrackerConfig { Style = HabitTrackerStyle.Checklist, Lines = 2 });
-        Assert.Equal(HabitSizing.Narrowest, checklist.Min.Width);
-        Assert.Equal((4 * 30) + 30, checklist.Natural.Height);
+        // Both parts hidden (the current period only, WR-85): no room for dots or a run, the narrowest a row reads at; the
+        // lines stay the config's.
+        var bare = Kind.Sizing(new HabitTrackerConfig { HiddenParts = [HabitTrackerPart.Streak, HabitTrackerPart.History], Lines = 2 });
+        Assert.Equal(HabitSizing.Narrowest, bare.Min.Width);
+        Assert.Equal((4 * 40) + 30, bare.Natural.Height);
+        Assert.Equal(Kind.Sizing(new HabitTrackerConfig { Lines = 2 }).Natural.Height, bare.Natural.Height);
     }
 
     [Fact]
@@ -52,11 +54,10 @@ public sealed class HabitSizingTests
         Assert.Equal(7, HabitSizing.HistoryFor(config, chrome + (8 * HabitLayout.DotPitch) - 1));
         Assert.Equal(HabitRules.MaxHistory, HabitSizing.HistoryFor(config, 4000));
 
-        // Under three dots is no history; a checklist and a heatmap have none at any width.
+        // Under three dots is no history; with the part History hidden none at any width.
         Assert.Equal(0, HabitSizing.HistoryFor(config, chrome + (2 * HabitLayout.DotPitch)));
         Assert.Equal(3, HabitSizing.HistoryFor(config, chrome + (3 * HabitLayout.DotPitch)));
-        Assert.Equal(0, HabitSizing.HistoryFor(new HabitTrackerConfig { Style = HabitTrackerStyle.Checklist }, 4000));
-        Assert.Equal(0, HabitSizing.HistoryFor(new HabitTrackerConfig { Style = HabitTrackerStyle.Heatmap }, 4000));
+        Assert.Equal(0, HabitSizing.HistoryFor(new HabitTrackerConfig { HiddenParts = [HabitTrackerPart.History] }, 4000));
 
         // A new card's natural width holds some history, ten dots' more width ten more.
         var natural = Kind.Sizing(config).Natural.Width;
@@ -67,38 +68,25 @@ public sealed class HabitSizingTests
     }
 
     [Fact]
-    public void S11532_one_grid_is_one_height_and_a_grid_per_habit_steps_by_a_habit()
-    {
-        var shared = Kind.Sizing(new HabitTrackerConfig { Style = HabitTrackerStyle.Heatmap });
-        Assert.Equal(shared.Min.Height, shared.Natural.Height);
-        Assert.Equal(SizeStretch.Ceiling, shared.Max.Height); // relaxed, [S-12411]
-        Assert.Equal(7 * 20.0, shared.Natural.Height); // [S-15770] seven rows of boxes, from the card's top edge to its foot
-
-        var each = Kind.Sizing(new HabitTrackerConfig { Style = HabitTrackerStyle.Heatmap, PerHabit = true, Rows = 3 });
-        Assert.Equal(3 * HabitHeatmap.BlockOf(true, ItemGrid.Default()), each.Natural.Height); // [S-15770] blocks touching
-    }
-
-    [Fact]
-    public void S11530_S14500_a_height_takes_every_cell_and_a_single_grid_one_height_new()
+    public void S11530_S14500_a_height_takes_every_cell()
     {
         var sizing = Kind.Sizing(new HabitTrackerConfig());
         foreach (var height in new[] { 60.0, 70, 110, 240, 247 })
         {
             Assert.Equal(height, sizing.FitHeight(height));
         }
-
-        var heat = Kind.Sizing(new HabitTrackerConfig { Style = HabitTrackerStyle.Heatmap });
-        Assert.Equal(heat.Min.Height, heat.Natural.Height);
     }
 
     [Fact]
     public void S11530_rows_and_lines_out_of_range_are_repaired_and_a_copy_keeps_the_new_settings()
     {
-        var config = new HabitTrackerConfig { Rows = 40, Lines = 3, RunWords = true, PerHabit = true };
+        var config = new HabitTrackerConfig { Rows = 40, Lines = 3, RunWords = true, HiddenParts = [HabitTrackerPart.History] };
         Assert.Equal(2, config.Repair().Count);
         Assert.Equal((12, 2), (config.Rows, config.Lines));
 
         var copy = (HabitTrackerConfig)config.Clone();
-        Assert.Equal((12, 2, true, true), (copy.Rows, copy.Lines, copy.RunWords, copy.PerHabit));
+        Assert.Equal((12, 2, true), (copy.Rows, copy.Lines, copy.RunWords));
+        Assert.Equal([HabitTrackerPart.History], copy.HiddenParts);
+        Assert.NotSame(config.HiddenParts, copy.HiddenParts);
     }
 }

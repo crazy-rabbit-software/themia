@@ -892,14 +892,12 @@
           "config": {
             "kind": "habitTracker",
             "listId": "",
-            "style": "dots",
             "period": "Daily",
             "customMinutes": 30,
             "hiddenParts": [],
             "rows": 4,
             "lines": 1,
-            "runWords": false,
-            "perHabit": false
+            "runWords": false
           }
         },
         {

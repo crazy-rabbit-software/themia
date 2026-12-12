@@ -4,7 +4,6 @@ using Themia.App.Shell;
 using Themia.App.Shell.Config;
 using Themia.App.Widgets;
 using Themia.Core.Habits;
-using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -16,7 +15,7 @@ using Themia.Widget.HabitTracker;
 
 namespace Themia.Widget.HabitTracker;
 
-/// <summary>[S-1420] One of the habit lists kept on this PC: tick a habit per period, its run and history, in dots, a heatmap or a checklist. SPEC.md beside this file.</summary>
+/// <summary>[S-1420] One of the habit lists kept on this PC: tick a habit per period, its run and history dots beside it. SPEC.md beside this file.</summary>
 public sealed class HabitTrackerModule : IWidgetModule
 {
     /// <summary>Its glyph, the module's own (U+E73E).</summary>
@@ -35,7 +34,6 @@ public sealed class HabitTrackerModule : IWidgetModule
         Glyph = Glyph,
         Sizing = c => HabitSizing.Sizing((HabitTrackerConfig)c),
         Traits = WidgetTraits.HasItems,
-        Links = LinkUse.Of([LinkTopicId.HoveredDate], [LinkTopicId.HoveredDate]),
         Add = new(AddFolderId.Notes, 1, 0),
     };
 

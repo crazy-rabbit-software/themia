@@ -18,7 +18,8 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// [S-1420]..[S-1429] A list of habits, a box to tick each period, how long the run is, and what the last few periods
 /// looked like: the kit's check look ([S-7074], [S-7037], <see cref="HabitSpec"/>, as Tasks), the history dots at each
-/// row's end (<see cref="KitCheckLook.Trail"/>); the heatmap style draws its own grids ([S-6409]).
+/// row's end (<see cref="KitCheckLook.Trail"/>), the run and the dots each a part that can be left out ([S-11531]). The
+/// last weeks as a grid are the habit history's, a widget of its own (WR-85).
 /// <para>
 /// The habits are not in this widget's config. They live in the device-wide pool (<see cref="IWidgetHost.Habits"/>), and
 /// the config names the list to show, so two widgets can track the same habits and a tick in one is a tick in the
@@ -69,7 +70,6 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _state = new KitStatePanel(HabitTrackerModule.Glyph, host) { Visibility = Visibility.Collapsed };
         Children.Add(_list);
         _list.Overlay(_state);
-        BuildHeatmap();
     }
 
     /// <inheritdoc />
@@ -80,7 +80,6 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _ticker = ticker;
         _pool = _host.Habits;
         _list.Attach();
-        _links.Join(_surface?.Links);
 
         if (_pool is not null)
         {
@@ -195,13 +194,10 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _current = Bucket(DateTimeOffset.Now);
 
         var habits = Habits;
-        var heat = IsHeatmap;
-        var checklist = _config.Style == HabitTrackerStyle.Checklist;
 
-        // [S-6409] The heatmap draws the history, not rows: no add row beside it, except under an empty list, which has
-        // nothing to draw and still needs a way to add its first habit.
+        // [S-11531] What each row shows is the config's: its parts, its lines, the run's words.
         var plan = HabitLayout.Plan(new HabitLayoutInput(habits.Count, Writable, PartRules.Shows(_config, HabitTrackerPart.Streak), HistoryDots,
-            Checklist: checklist, Rows: _config.Rows, Lines: _config.Lines, RunWords: _config.RunWords, Heatmap: heat));
+            Rows: _config.Rows, Lines: _config.Lines, RunWords: _config.RunWords));
         _plan = plan;
 
         // [S-15771] The run's column kept in every row, so the dots of a row without a run stand where the others' do.
@@ -211,12 +207,8 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         {
             Count = habits.Count,
             CanAdd = plan.AddRow,
-            OneLine = checklist,
             Rows = new KitRowsChoice(plan.Rows, plan.Lines),
         });
-
-        LayHeatmap(habits.Count);
-        _list.Visibility = heat && habits.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
 
         if (_habitList is null)
         {
@@ -231,34 +223,13 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
         if (habits.Count == 0)
         {
-            var (problem, sentence) = EmptyState();
+            var (problem, sentence) = HabitStates.Empty(_pool, _habitList, _config.ListId);
             _state.Show(sentence, offerAccounts: false, problem: problem);
         }
         else
         {
             _state.Hide();
         }
-    }
-
-    /// <summary>
-    /// [S-6714] What the state row says with no habit to draw: no pool and an empty list are plain states; a list that was
-    /// deleted or lists that could not be read are a problem.
-    /// </summary>
-    private (bool Problem, string Sentence) EmptyState()
-    {
-        if (_pool is null)
-        {
-            return (false, HabitTrackerStr.WidgetsB_Habits_Unavailable.Text());
-        }
-
-        if (_habitList is null)
-        {
-            return (true, string.IsNullOrEmpty(_config.ListId) || !_pool.Writable
-                ? HabitTrackerStr.WidgetsB_Habits_Unreadable.Text()
-                : HabitTrackerStr.WidgetsB_Habits_ListDeleted.Text().Replace('\n', ' '));
-        }
-
-        return (false, HabitTrackerStr.WidgetsB_Habits_Empty.Text());
     }
 
     /// <summary>
@@ -287,7 +258,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
                 Background = Family.Brush(dot.Done ? ColourRole.Accent : ColourRole.Track),
             };
 
-            var label = (dot.Done ? HabitTrackerStr.WidgetsB_Habits_DotDone : HabitTrackerStr.WidgetsB_Habits_DotNotDone).Format(("period", HabitPeriods.Describe(dot.Bucket, cadence)));
+            var label = (dot.Done ? Str.WidgetsB_Habits_DotDone : Str.WidgetsB_Habits_DotNotDone).Format(("period", HabitPeriods.Describe(dot.Bucket, cadence)));
             ToolTipService.SetToolTip(mark, label);
             AutomationProperties.SetName(mark, label);
             history.Children.Add(mark);
@@ -374,8 +345,8 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
     /// <summary>[S-809] Whether an editor is being typed into: the text box's share of the shell's keyboard lease.</summary>
     private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && _list.Editing);
 
-    /// <summary>[S-1428] The kit's one key map over the rows; the heatmap has no rows to move between, its keys stay the shell's.</summary>
-    public bool HandleKey(WidgetKey key) => !_detached && !IsHeatmap && _list.HandleKey(key);
+    /// <summary>[S-1428] The kit's one key map over the rows.</summary>
+    public bool HandleKey(WidgetKey key) => !_detached && _list.HandleKey(key);
 
     public void Detach()
     {
@@ -385,7 +356,6 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         }
 
         _detached = true;
-        _links.Leave();
 
         if (_pool is not null)
         {
@@ -395,7 +365,6 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _tick.Dispose();
         _list.Detach();
         _state.Detach();
-        ClearHeatmap();
         _ticker = null;
         _surface?.RequestTextInput(false);
     }

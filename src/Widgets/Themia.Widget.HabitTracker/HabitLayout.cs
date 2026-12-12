@@ -6,14 +6,12 @@ namespace Themia.Core.Habits;
 /// <summary>What the habit list is asked to hold: its config's, never the card's size ([S-11530]).</summary>
 /// <param name="Count">Habits in the list.</param>
 /// <param name="Writable">Whether a habit can be added (a list is chosen and the pool is writable).</param>
-/// <param name="ShowStreak">The "Show streaks" setting.</param>
-/// <param name="HistoryDots">The dots the card's width holds (<see cref="HabitSizing.HistoryFor"/>).</param>
-/// <param name="Checklist">[S-6410] The checklist style: the current period only, so nothing beside the names.</param>
+/// <param name="ShowStreak">[S-11531] The part Streak shown.</param>
+/// <param name="HistoryDots">The dots the card's width holds (<see cref="HabitSizing.HistoryFor"/>: none with the part History hidden).</param>
 /// <param name="Rows">[S-11530] The habits shown; more scroll inside them.</param>
-/// <param name="Lines">[S-11531] Lines per row (1 or 2; a checklist's one).</param>
+/// <param name="Lines">[S-11531] Lines per row (1 or 2).</param>
 /// <param name="RunWords">[S-11531] The run spelled out.</param>
-/// <param name="Heatmap">[S-6409] The heatmap: no rows, so the add footer only under an empty list.</param>
-public readonly record struct HabitLayoutInput(int Count, bool Writable, bool ShowStreak, int HistoryDots, bool Checklist = false, int Rows = HabitSizing.DefaultRows, int Lines = 1, bool RunWords = false, bool Heatmap = false);
+public readonly record struct HabitLayoutInput(int Count, bool Writable, bool ShowStreak, int HistoryDots, int Rows = HabitSizing.DefaultRows, int Lines = 1, bool RunWords = false);
 
 /// <summary>
 /// [S-1427] One layout pass's decisions for the Habits widget, made together so the rows and the
@@ -48,7 +46,7 @@ public sealed record HabitLayoutPlan(
 /// A habit is the family's Row ([S-6711]): its check as the lead, the name, the history dots as the
 /// row's inline meter and the current run as its value; the rate (and, with the streaks, the best
 /// run) its second line where its Lines are two. What a row shows is the config's at every width: the
-/// card's least width holds them all ([S-11531], <see cref="HabitSizing.DotsWidth"/>), and the name
+/// card's least width holds them all ([S-11531], <see cref="HabitSizing.DotsChrome"/>), and the name
 /// takes the rest, ending in an ellipsis.
 /// </para>
 /// </summary>
@@ -83,11 +81,8 @@ public static class HabitLayout
     /// <summary>[S-11530] The rows as the config says: its rows, its lines, the run and the dots it asks for, the add footer always.</summary>
     public static HabitLayoutPlan Plan(HabitLayoutInput input)
     {
-        var checklist = input.Checklist;
-        var lines = checklist ? 1 : Math.Clamp(input.Lines, 1, 2);
-        var streak = !checklist && input.ShowStreak;
-        var dots = checklist ? 0 : Math.Clamp(input.HistoryDots, 0, HabitRules.MaxHistory);
-        var addRow = input.Writable && (!input.Heatmap || input.Count == 0);
-        return new HabitLayoutPlan(lines, FamilyShape.RowHeight(lines), HabitSizing.ClampRows(input.Rows), addRow, streak, streak && input.RunWords, dots);
+        var lines = Math.Clamp(input.Lines, 1, 2);
+        var dots = Math.Clamp(input.HistoryDots, 0, HabitRules.MaxHistory);
+        return new HabitLayoutPlan(lines, FamilyShape.RowHeight(lines), HabitSizing.ClampRows(input.Rows), input.Writable, input.ShowStreak, input.ShowStreak && input.RunWords, dots);
     }
 }

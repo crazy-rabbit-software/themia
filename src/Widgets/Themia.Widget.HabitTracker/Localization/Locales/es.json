@@ -1,10 +1,4 @@
 {
-  "habitTracker.intervalLabel": "Intervalo",
-  "habitTracker.lists.namePlaceholder": "Nombre de la lista",
-  "styles.habits.cell": "{period}: {done} de {count}",
-  "styles.habits.checklist": "Lista de control",
-  "styles.habits.dots": "Puntos",
-  "styles.habits.heatmap": "Mapa de calor",
   "widgetsA.catalog.habits.description": "Marcas diarias y rachas",
   "widgetsA.catalog.habits.label": "Hábitos",
   "widgetsB.habits.addHabit": "Agregar un hábito",
@@ -13,11 +7,7 @@
   "widgetsB.habits.done": "Hecho {when}",
   "widgetsB.habits.doneOf": "{done} de {total} hechos {when}",
   "widgetsB.habits.doneOfLast": "Hecho {done} de los últimos {units}",
-  "widgetsB.habits.dotDone": "{period}: hecho",
-  "widgetsB.habits.dotNotDone": "{period}: no hecho",
-  "widgetsB.habits.empty": "Aún no hay hábitos.",
   "widgetsB.habits.inARow": "{units} seguidos",
-  "widgetsB.habits.listDeleted": "Esta lista de hábitos se eliminó.\nElige una lista en el menú de este widget, en el modo de edición.",
   "widgetsB.habits.markDone": "Marcar como hecho {when}",
   "widgetsB.habits.markNotDone": "Marcar como no hecho {when}",
   "widgetsB.habits.namePlaceholder": "Nombre del hábito",
@@ -26,33 +16,8 @@
   "widgetsB.habits.notDone": "No hecho {when}",
   "widgetsB.habits.stateDone": "{name}, hecho {when}",
   "widgetsB.habits.stateNotDone": "{name}, no hecho {when}",
-  "widgetsB.habits.unavailable": "Los hábitos no están disponibles.",
-  "widgetsB.habits.unreadable": "No se pudieron leer las listas de hábitos.",
   "widgetsB.habits.untitled": "Hábito sin nombre",
-  "widgetsB.settings.habits.addList": "Agregar una lista",
-  "widgetsB.settings.habits.customInterval": "Intervalo personalizado",
   "widgetsB.settings.habits.dataFolder.desc": "Las listas de hábitos se guardan en este PC en habits.json",
   "widgetsB.settings.habits.dataFolder.label": "Carpeta de datos",
-  "widgetsB.settings.habits.deleteQuestion": "¿Eliminar esta lista?",
-  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" se eliminará de este PC.",
-  "widgetsB.settings.habits.deleteFull": {
-    "one": "\"{name}\" y su {count} hábito, con su historial, se eliminarán de este PC. Esta acción no se puede deshacer.",
-    "other": "\"{name}\" y sus {count} hábitos, con su historial, se eliminarán de este PC. Esta acción no se puede deshacer."
-  },
-  "widgetsB.settings.habits.deleteList": "Eliminar esta lista",
-  "widgetsB.settings.habits.everyDay": "Cada día",
-  "widgetsB.settings.habits.everyHour": "Cada hora",
-  "widgetsB.settings.habits.everyMonth": "Cada mes",
-  "widgetsB.settings.habits.everyWeek": "Cada semana",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} hábito",
-    "other": "{count} hábitos"
-  },
-  "widgetsB.settings.habits.interval.desc": "Minutos por intervalo, de {min} a {max}",
-  "widgetsB.settings.habits.list": "Lista de hábitos",
-  "widgetsB.settings.habits.listsUnavailable": "Las listas de hábitos no están disponibles.",
-  "widgetsB.settings.habits.noLists": "Aún no hay listas de hábitos en este PC.",
-  "widgetsB.settings.habits.resets.label": "Se reinicia",
-  "widgetsB.settings.habits.streaks.label": "Mostrar rachas",
-  "widgetsB.settings.habits.untitledList": "Lista sin nombre"
+  "widgetsB.settings.habits.streaks.label": "Mostrar rachas"
 }

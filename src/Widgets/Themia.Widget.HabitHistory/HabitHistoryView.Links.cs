@@ -5,13 +5,13 @@ using Themia.Core.Widgets;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11924] [S-11965] The tracker's place on its view's links: a cell of the list's one heatmap is its day
+/// [S-19225] [S-11924] [S-11965] The habit history's place on its view's links: a cell of the list's one heatmap is its day
 /// (<see cref="HabitPeriods.Day"/>, under a daily cadence; an hour, a week or a month is not one day and takes no part).
 /// The pointer on one publishes that day (<see cref="LinkTopics.HoveredDate"/>) and keeps that cell whole, the others at
 /// the links' 0.6; while a day is pointed at elsewhere on the view, its cell stays whole the same way. A habit's dot or
 /// a cell of a habit's own grid is that habit's day, one of several on the same day, and takes no part.
 /// </summary>
-internal sealed partial class HabitTrackerView
+internal sealed partial class HabitHistoryView
 {
     private readonly WidgetLinks _links = new();
 

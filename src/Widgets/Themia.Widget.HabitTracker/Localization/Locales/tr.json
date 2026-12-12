@@ -1,10 +1,4 @@
 {
-  "habitTracker.intervalLabel": "Aralık",
-  "habitTracker.lists.namePlaceholder": "Liste adı",
-  "styles.habits.cell": "{period}: {count} içinden {done}",
-  "styles.habits.checklist": "Kontrol listesi",
-  "styles.habits.dots": "Noktalar",
-  "styles.habits.heatmap": "Isı haritası",
   "widgetsA.catalog.habits.description": "Günlük işaretlemeler ve seriler",
   "widgetsA.catalog.habits.label": "Alışkanlıklar",
   "widgetsB.habits.addHabit": "Alışkanlık ekle",
@@ -13,11 +7,7 @@
   "widgetsB.habits.done": "Yapıldı: {when}",
   "widgetsB.habits.doneOf": "{total} alışkanlıktan {done} tanesi yapıldı: {when}",
   "widgetsB.habits.doneOfLast": "Son {units} içinde {done} kez yapıldı",
-  "widgetsB.habits.dotDone": "{period}: yapıldı",
-  "widgetsB.habits.dotNotDone": "{period}: yapılmadı",
-  "widgetsB.habits.empty": "Henüz alışkanlık yok.",
   "widgetsB.habits.inARow": "Art arda {units}",
-  "widgetsB.habits.listDeleted": "Bu alışkanlık listesi silindi.\nDüzenleme modunda bu pencere öğesinin menüsünden bir liste seçin.",
   "widgetsB.habits.markDone": "Yapıldı olarak işaretle: {when}",
   "widgetsB.habits.markNotDone": "Yapılmadı olarak işaretle: {when}",
   "widgetsB.habits.namePlaceholder": "Alışkanlık adı",
@@ -26,33 +16,8 @@
   "widgetsB.habits.notDone": "Yapılmadı: {when}",
   "widgetsB.habits.stateDone": "{name}, yapıldı: {when}",
   "widgetsB.habits.stateNotDone": "{name}, yapılmadı: {when}",
-  "widgetsB.habits.unavailable": "Alışkanlıklar kullanılamıyor.",
-  "widgetsB.habits.unreadable": "Alışkanlık listeleri okunamadı.",
   "widgetsB.habits.untitled": "Adsız alışkanlık",
-  "widgetsB.settings.habits.addList": "Liste ekle",
-  "widgetsB.settings.habits.customInterval": "Özel aralık",
   "widgetsB.settings.habits.dataFolder.desc": "Alışkanlık listeleri bu bilgisayarda habits.json dosyasında tutulur",
   "widgetsB.settings.habits.dataFolder.label": "Veri klasörü",
-  "widgetsB.settings.habits.deleteQuestion": "Bu liste silinsin mi?",
-  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" bu bilgisayardan silinecek.",
-  "widgetsB.settings.habits.deleteFull": {
-    "one": "\"{name}\" ve içindeki {count} alışkanlık, geçmişiyle birlikte bu bilgisayardan silinecek. Bu işlem geri alınamaz.",
-    "other": "\"{name}\" ve içindeki {count} alışkanlık, geçmişleriyle birlikte bu bilgisayardan silinecek. Bu işlem geri alınamaz."
-  },
-  "widgetsB.settings.habits.deleteList": "Bu listeyi sil",
-  "widgetsB.settings.habits.everyDay": "Her gün",
-  "widgetsB.settings.habits.everyHour": "Her saat",
-  "widgetsB.settings.habits.everyMonth": "Her ay",
-  "widgetsB.settings.habits.everyWeek": "Her hafta",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} alışkanlık",
-    "other": "{count} alışkanlık"
-  },
-  "widgetsB.settings.habits.interval.desc": "Pencere başına dakika, {min} ile {max} arası",
-  "widgetsB.settings.habits.list": "Alışkanlık listesi",
-  "widgetsB.settings.habits.listsUnavailable": "Alışkanlık listeleri kullanılamıyor.",
-  "widgetsB.settings.habits.noLists": "Bu bilgisayarda henüz alışkanlık listesi yok.",
-  "widgetsB.settings.habits.resets.label": "Sıfırlanma",
-  "widgetsB.settings.habits.streaks.label": "Serileri göster",
-  "widgetsB.settings.habits.untitledList": "Adsız liste"
+  "widgetsB.settings.habits.streaks.label": "Serileri göster"
 }

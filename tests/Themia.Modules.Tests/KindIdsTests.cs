@@ -23,7 +23,7 @@ public sealed class KindIdsTests
         "driveCapacity", "drives", "bluetoothDevice", "driveFileSystem", "driveFree", "driveType", "driveUsed", "dusk", "email",
         "fence", "focusSession", "folder", "gallery",
         "gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock",
-        "gpuSharedMemory", "gpuTemperature", "habitTracker", "header", "icon", "memory",
+        "gpuSharedMemory", "gpuTemperature", "habitHistory", "habitTracker", "header", "icon", "memory",
         "memoryAvailable", "memoryCached", "memoryCommitted", "memoryNonPagedPool", "memoryPageFile",
         "memoryPagedPool", "meeting", "meetings", "mixer", "moon", "moonrise", "moonset", "music",
         "network", "networkAdapters", "networkDownload", "networkLinkSpeed", "networkLocalAddress",
