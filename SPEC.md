@@ -4637,7 +4637,7 @@ now playing widget has individual customization options to show the individual b
 implemented for all the other widgets where it makes sense as well."; "make sure that you implement it in the same way that
 it is already implemented. with that i mean i would like the settings to actually always have the same structure, for all
 the configuration options. think of a system that we can use here, possibly one that is compile save"). Owning files:
-`Themia.Sdk/Parts/*` (the contract, the table, the converter, the rules), `Themia.Sdk.WinUI/Parts/PartLines.cs` (the page's
+`Themia.Sdk/Parts/*` (the contracts, the table, the converter, the rules), `Themia.Sdk.WinUI/Parts/PartLines.cs` (the page's
 lines), `Themia.Sdk/Items/ItemParts.cs` (the item base's table). Tests: `PartsTests` (Core), `PartsGuardTests` (Modules).
 How a widget declares its parts: docs/WIDGET-KIT.md 15.
 
@@ -4678,11 +4678,30 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
   item list may leave every part out (no `KeepsOne`): its items then show their title ([S-16950]).
 - **[S-19008]** **The guards** (`PartsGuardTests`): no widget config holds a public `bool` named `Show*` (nor `SearchBox`,
   `YearNumbers`, `HoverControls`) but the names on a shrink-only list, each with why (a filter of which items a list holds,
-  how a name reads, or an item base kind's own piece still open); every enum a config's `IHasParts<T>` names has its
+  how a name reads, which prices a chart reads; no item base kind's own piece is left on it since [S-19012]..[S-19017]); every enum a config's `IHasParts<T>` names has its
   `IPartTable<T>`, and that table names and groups every member, no two names alike in one kind.
 - **[S-19009]** **A kit list's fields follow its parts.** A kit config's `Shows` (the planner's `KitShow`) is derived from
   the parts shown, never stored; the kit has no switch line of its own (`KitMenuLines.Shows` is gone), its parts' cards stand
   there ([S-19003]). RSS is the reference: `source` (the site's icon and name), `preview`, `date`.
+- **[S-19010]** **A kind on the item base keeps its own pieces as details, a second set on the same machinery.** Its config
+  holds the base's `IHasParts<ItemPart>` (`IItemParts`) and, for what the base's slots do not name, `IHasDetails<TDetail>`:
+  an enum of its own (`<Kind>Detail`), its table (`IPartTable<TDetail>`, `<Kind>Details`), `HiddenDetails` stored as
+  `"hiddenDetails": ["place"]` beside `"hiddenParts"` through the one `PartsJsonConverter`. Both contracts are an
+  `IPartSet<T>` (`LeftOut`, `Offers`), the one shape `PartRules` (Initial, Shows, Shown, Set, Repair), `PartLines.Add` and
+  the guards read: no second rules class or card builder. The details are the parts' cards under the looks
+  (`menu.StyleLines`, [S-19003]); the base's reorderable checklist holds the base's slots alone (`ItemMenuLines` takes no
+  kind's own lines). Copied in `Clone`, repaired in `Repair`; a retired `show*` key is an unknown key, dropped ([S-1050]).
+- **[S-19011]** **Which way a piece goes.** A piece that is exactly one base slot and nothing else fills that slot for the
+  kind is that slot's part (its switch the base's), never a detail; a piece that shares a slot with others (a meeting's
+  place in its note beside the organiser, a device's connection word in its line beside its kind, a message's preview
+  after its subject, a day's rain after its sky) or is no slot (a search box) is a detail; a kind not on the item base
+  that has its own parts makes the piece one of them, never details.
+- The item base's kinds' own pieces, each in its module's SPEC: Meetings [S-19012], Bluetooth [S-19013], Contacts
+  [S-19014], Mail [S-19015], the forecast [S-19016]; the folder's path and date joined its parts [S-19017].
+- **[S-19018]** **The details' guards** (`PartsGuardTests`): every enum of a config's `IPartSet<T>` (parts and details) has
+  its table naming and grouping every member; a config holds at most one parts set and one details set, details only on a
+  kind on the item base (`IItemParts`), `HiddenDetails` with the converter on it. Rules and wire shape in Core's
+  `PartsTests.S19010_`.
 
 ## About and the settings file
 

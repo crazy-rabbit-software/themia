@@ -9,11 +9,12 @@ namespace Themia.Sdk.WinUI.Parts;
 /// tab's lines, <see cref="WidgetMenuLines.StyleLines"/>; the Settings tab where a kind has no looks) one card per group that
 /// has a part the look offers, in <see cref="PartGroup"/>'s order, titled with the group's shared words and glyph, each part a
 /// switch named by the kind's table. No widget builds a part's switch by hand; the item lists keep their reorderable
-/// checklist (<c>ItemMenuLines.Parts</c>) over the same contract and rules.
+/// checklist (<c>ItemMenuLines.Parts</c>) over the same contract and rules, and their kind's own details
+/// (<see cref="IHasDetails{TDetail}"/>, [S-19010]) are these cards, one call more.
 /// </summary>
 public static class PartLines
 {
-    public static void Add<TPart, TTable>(WidgetMenuLines menu, IHasParts<TPart> config)
+    public static void Add<TPart, TTable>(WidgetMenuLines menu, IPartSet<TPart> config)
         where TPart : struct, Enum
         where TTable : IPartTable<TPart>
     {
