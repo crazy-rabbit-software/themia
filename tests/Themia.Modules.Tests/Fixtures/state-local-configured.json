@@ -199,7 +199,7 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
-            "style": "bars",
+            "style": "graphBelow",
             "period": "Month"
           }
         },
@@ -223,7 +223,7 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
-            "style": "reading",
+            "style": "number",
             "period": "Week"
           }
         },

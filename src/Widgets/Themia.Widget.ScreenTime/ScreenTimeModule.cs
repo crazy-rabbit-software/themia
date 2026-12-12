@@ -9,6 +9,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.ScreenTime;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 [assembly: ThemiaWidget("screenTime", typeof(ScreenTimeModule))]
@@ -16,9 +17,9 @@ using Themia.Sdk.Kit;
 namespace Themia.Widget.ScreenTime;
 
 /// <summary>
-/// [S-11500] [S-3330] [S-17410] Screen time: the period's total, its styles its faces, each the item base or the one chart
-/// (WR-75): the total as a row item (Total), the window's days on the chart (Bars). Its apps are a widget of their own,
-/// <c>screenTimeApps</c> (WR-85). SPEC.md beside this file.
+/// [S-11500] [S-17410] Screen time: the period's total, the reading alone, its styles how it is shown (WR-85, CPU's looks): the
+/// row item, with the window's days behind it or under it. Its apps are a widget of their own, <c>screenTimeApps</c>.
+/// SPEC.md beside this file.
 /// </summary>
 public sealed class ScreenTimeModule : IWidgetModule
 {
@@ -30,7 +31,7 @@ public sealed class ScreenTimeModule : IWidgetModule
         CreateDefault = () => new ScreenTimeConfig(),
         Json = ScreenTimeJsonContext.Default,
         Keywords = ["usage", "productivity", "time tracking", "screen time", "total", "statistics", "history", "week",
-            "chart", "bars"],
+            "chart", "graph", "days"],
         Label = ScreenTimeStr.ScreenTime_Label.Local(),
         Description = ScreenTimeStr.ScreenTime_Desc.Local(),
         Glyph = Glyphs.Hours,
@@ -44,12 +45,12 @@ public sealed class ScreenTimeModule : IWidgetModule
         Add = new(AddFolderId.System, 0, 10),
     };
 
-    /// <summary>[S-17410] Each face's sizing: the total's row item, the chart's.</summary>
-    internal static WidgetSizing Sizing(ScreenTimeConfig config) => config.Style switch
+    /// <summary>[S-11500] [S-17410] The total's row item; with its days under it, the chart under the row ([S-11505]).</summary>
+    internal static WidgetSizing Sizing(ScreenTimeConfig config)
     {
-        ScreenTimeStyle.Bars => ScreenTimeBars.Sizing(),
-        _ => ScreenTimeReading.Sizing(config.Period),
-    };
+        var item = ScreenTimeReading.Sizing(config.Period);
+        return config.Style == ScreenTimeStyle.GraphBelow ? ScreenTimeBars.Sizing(item) : item;
+    }
 
     /// <summary>[S-11502] [S-17410] The page: the period, then the shared hidden apps ([S-3323]).</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
@@ -58,7 +59,7 @@ public sealed class ScreenTimeModule : IWidgetModule
         ScreenTimeMenu.Lines(menu, (ScreenTimeConfig)config, SettingsHost.ScreenTime);
     }
 
-    public FrameworkElement CreateView(IWidgetHost host) => new ScreenTimeFaces(host);
+    public FrameworkElement CreateView(IWidgetHost host) => new ScreenTimeView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

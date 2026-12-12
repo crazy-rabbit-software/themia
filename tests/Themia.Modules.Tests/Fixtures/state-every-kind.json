@@ -1314,7 +1314,7 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
-            "style": "reading",
+            "style": "number",
             "period": "Week"
           }
         },
