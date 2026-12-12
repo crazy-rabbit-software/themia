@@ -35,17 +35,17 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 - **[S-11306]** **Its lines are a setting** (under its Style; no Size since 2026-11-20, [S-2449] retired): the
   quote on Title, and **Lines** (2 to 6, a new one 3: the most lines the quote takes, a longer one ends in an
   ellipsis on the last; like a list's Rows they decide the natural height). The attribution is always its line under (the
-  step's line under, Caption under all three, secondary) while Show author is on, its line kept even
+  step's line under, Caption under all three, secondary) while its part `QuotePart.Author` shows (SPEC PARTS, [S-19000]), its line kept even
   for a quote without an author, so nothing moves as the quotes turn. The card follows
   (`QuoteLayout.Sizing`): the inset, the mark and its 8 on the Marks style, the lines, the attribution's
   line, the inset, Lines deciding its natural height, every cell taller too ([S-14500]; a resize stores no Lines,
   [S-14502]), 200 to 520 wide (a new one 320), where the quote only rewraps. No tier ladder is left. Tests `QuoteLayoutTests.S11306_`.
 - **[S-1502]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
-  has no settings page. **Size** and **Lines** under its Style ([S-11306]), Appearance ([S-3723]), then **Quotes**, the editable list ([S-3729]) in the
+  has no settings page. Under its Style its parts' card, Details holding **Show author** ([S-19003]), and **Lines** ([S-11306]), Appearance ([S-3723]), then **Quotes**, the editable list ([S-3729]) in the
   rotation's order: each quote by its text, a submenu of Rename… (its text; never empty), Author…
   (empty takes it off; the author at the end of its line) and Remove, the lines dragged to reorder ([S-3732]); while there
   are none the sentence that the widget will say so; Add… asks for a new quote's text (256 at most).
-  Then **Show author** (a switch); under a divider, only with two quotes or more to turn between
+  Then, under a divider, only with two quotes or more to turn between
   (one, or none, shows the same whatever they say: [S-6070]), **Shuffle** (a switch), **Reshuffle**
   (a new seed, only while shuffling, [S-6074]) and **Refresh** (On click only / Every hour / Every
   day).

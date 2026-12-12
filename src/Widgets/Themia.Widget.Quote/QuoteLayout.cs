@@ -1,6 +1,8 @@
 using Themia.Core.Localization;
 using Themia.Sdk.Kit;
 using Themia.Widget.Quote;
+using Themia.Core.Model;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Widgets;
 
@@ -50,7 +52,7 @@ public static class QuoteLayout
         var step = Step;
         var mark = MarkOf(config);
         var top = FamilySpace.Inset + (mark > 0 ? mark + FamilySpace.S2 : 0);
-        var author = config.ShowAuthor ? FamilyType.Under(step).LineHeight : 0;
+        var author = PartRules.Shows(config, QuotePart.Author) ? FamilyType.Under(step).LineHeight : 0;
         double Lines(int n) => top + author + FamilySpace.Inset + (n * step.LineHeight);
         return Sdk.WidgetSizing.Range(
             new Sdk.SizeDip(Narrowest, Lines(MinLines)),

@@ -11,6 +11,7 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Quote;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Widgets;
 
@@ -291,7 +292,7 @@ internal sealed partial class QuoteView : Grid, IWidgetView, IWidgetKeys, IWidge
         var under = FamilyType.Under(step);
         Family.Step(_author, under);
         _author.MinHeight = under.LineHeight;
-        _author.Visibility = Show(_config.ShowAuthor);
+        _author.Visibility = Show(PartRules.Shows(_config, QuotePart.Author));
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;

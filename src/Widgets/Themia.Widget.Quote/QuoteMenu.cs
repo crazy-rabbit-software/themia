@@ -6,6 +6,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Quote;
+using Themia.Sdk.WinUI.Parts;
 
 namespace Themia.App.Shell.Config;
 
@@ -33,8 +34,10 @@ internal static class QuoteMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
+        // [S-19003] Its parts: who said it.
+        PartLines.Add<QuotePart, QuoteParts>(menu, config);
+
         menu.Lines.Add(WidgetMenuLines.SetsUp(Quotes(menu, config)));
-        menu.Lines.Add(menu.Toggle(Glyphs.Contact, QuoteStr.WidgetsC_Quote_Settings_ShowAuthor_Label.Text(), config.ShowAuthor, on => config.ShowAuthor = on));
 
         // [S-11306] How many lines the quote may take; the card follows.
         menu.StyleLines.Add(KitMenuLines.Count(menu, null, Str.Kit_Lines.Text(), QuoteLayout.LinesOf(config), QuoteLayout.MinLines, QuoteLayout.MostLines, 1, v => config.Lines = v));
