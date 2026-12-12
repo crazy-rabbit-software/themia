@@ -121,6 +121,9 @@ TRANSPORT_RIGHT = {'music'}
 # [S-6754] The graph kinds: drawn on the one chart, their plot edge to edge in every state.
 GRAPH = re.compile(r'(History|Graph)$')
 GRAPHS = {'rainNextHour'}
+# A kind whose name reads as a graph's but whose face is items, judged as any card's: the habit history is a grid of
+# item cells of one fixed size ([S-19223]), never a plot.
+NOT_GRAPHS = {'habitHistory'}
 # A kind that is a graph in some of its styles: the styles (the default '') whose face is its plot edge to edge (none today).
 GRAPH_STYLES = {}
 EDGE = 0.5  # DIP: layout rounding
@@ -140,7 +143,7 @@ def classify(kind, style=''):
         return 'tile'
     if kind in ONE_LINE:
         return 'one-line'
-    if GRAPH.search(kind) or kind in GRAPHS or (style or '') in GRAPH_STYLES.get(kind, ()):
+    if (GRAPH.search(kind) and kind not in NOT_GRAPHS) or kind in GRAPHS or (style or '') in GRAPH_STYLES.get(kind, ()):
         return 'graph'
     return 'card'
 
