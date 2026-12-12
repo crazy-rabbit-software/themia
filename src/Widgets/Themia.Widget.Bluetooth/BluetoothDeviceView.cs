@@ -93,13 +93,13 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     /// <summary>[S-4474] Watch the radios (again where the signal wanted changed); a sample watches nothing.</summary>
     private void Watch()
     {
-        if (_held is not null || _ticker is null || (_watch is not null && _config.ShowSignal == _signal))
+        if (_held is not null || _ticker is null || (_watch is not null && _config.Shows.Signal == _signal))
         {
             return;
         }
 
         _watch?.Dispose();
-        _signal = _config.ShowSignal;
+        _signal = _config.Shows.Signal;
         _watch = _host.Bluetooth.Watch(_ticker, _signal, Show);
     }
 

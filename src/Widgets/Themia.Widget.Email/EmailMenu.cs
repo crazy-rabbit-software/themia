@@ -14,8 +14,7 @@ using Themia.Sdk.WinUI.Items;
 namespace Themia.Widget.Email;
 
 /// <summary>
-/// [S-7512] [S-16971] The Mail widget's options, all on its page ([S-3719]): the item base's lines (its parts in order with the
-/// preview, the gap or a table's column titles, the rows), then the accounts it reads ([S-541], the kit's Accounts submenu)
+/// [S-7512] [S-16971] The Mail widget's options, all on its page ([S-3719]): the item base's lines (its parts in order, the gap or a table's column titles, the rows), then the accounts it reads ([S-541], the kit's Accounts submenu)
 /// and the folder. It has no settings page.
 /// <para>
 /// Accounts are signed in from settings › Accounts, not here: the menu lists what is already signed in
@@ -31,8 +30,10 @@ internal static class EmailMenu
         ArgumentNullException.ThrowIfNull(email);
         ArgumentNullException.ThrowIfNull(accounts);
 
-        // [S-16971] The item base's lines: the parts in order with the preview, the gap or the column titles, the rows.
-        ItemMenuLines.List(menu, email, MailSpec.Parts, own: [menu.Toggle(null, Str.Email_Col_Preview.Text(), email.ShowPreview, on => email.ShowPreview = on)], name: MailSpec.PartName);
+        // [S-16971] The item base's lines: the parts in order, the gap or the column titles, the rows; [S-19015] the preview
+        // its detail, in the Details card under its looks.
+        ItemMenuLines.List(menu, email, MailSpec.Parts, name: MailSpec.PartName);
+        Themia.Sdk.WinUI.Parts.PartLines.Add<EmailDetail, EmailDetails>(menu, email);
         menu.Lines.Add(SettingsLine.Separator);
 
         menu.Lines.Add(WidgetMenuLines.Shared(SharedSettings.MailAccounts, OfficeMenuLines.Accounts(menu, accounts, Glyphs.Mail,

@@ -31,7 +31,7 @@ public sealed class EmailMenuTests
     private static SettingsLine Line(IEnumerable<SettingsLine> lines, string text) => Assert.Single(lines, l => l.Text == text);
 
     [Fact]
-    public void S16971_the_page_is_the_item_lines_then_the_accounts_and_the_folder()
+    public void S16971_S19015_the_page_is_the_item_lines_then_the_accounts_and_the_folder_the_preview_its_detail()
     {
         var lines = Build(new EmailConfig());
 
@@ -40,8 +40,14 @@ public sealed class EmailMenuTests
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.Equal(EmailFolders.Listable.Select(f => f.Label()), lines.Lines[^1].Children!.Select(c => c.Text));
 
-        // The parts in their order with the preview's switch; a table offers its column titles in the gap's place.
-        Assert.Equal(["Icon", "From", "Subject", "Account", "Date", "Preview"], lines.Lines[0].Children!.Select(c => c.Text));
+        // The parts in their order; a table offers its column titles in the gap's place.
+        Assert.Equal(["Icon", "From", "Subject", "Account", "Date"], lines.Lines[0].Children!.Select(c => c.Text));
+
+        // [S-19015] The preview is its detail, off on a new card, in the Details card under its looks.
+        var card = Assert.Single(lines.StyleLines);
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), card.Text);
+        var preview = Assert.Single(card.Children!);
+        Assert.Equal(("Preview", false), (preview.Text, preview.Checked));
         Assert.Contains(Build(new EmailConfig { Style = Themia.Sdk.Items.ItemStyle.Table }).Lines, l => l.Text == Str.Items_ColumnTitles.Text());
     }
 

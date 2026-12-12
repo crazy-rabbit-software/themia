@@ -24,12 +24,13 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   ([S-586]; the people glyph in a 16 slot, where two initials do not read), their name, their role ("Engineer · Contoso")
   under it, their address the note, their number at the end (left out by default); every arrangement of the base (List,
   Column list, Grid, Table: its columns Name, Role, Email, Phone in the parts' order under their titles), its
-  gap and Rows (a new card five) under the search field's band where **Search box** is on (`ContactsModule.Sizing`: the
+  gap and Rows (a new card five) under the search field's band where its detail **Search box** shows (`ContactsDetail.Search`, the Controls card under its looks, [S-19014]) (`ContactsModule.Sizing`: the
   base's sizing and the band's 30). A click writes to them, else calls them ([S-1277]); the keys are the item base's
   ([S-16955]) and type-ahead puts the cursor on a name ([S-1983]); their menu is [S-587]'s. With the box off the card
-  menu's Search opens the field over them until it is left empty. Its page: Accounts, then the item base's lines, Search
-  box and People. Its old Layout and Columns, Lines and Grid rows are gone with `ContactsLayout` and `ContactColumn`; a stored
+  menu's Search opens the field over them until it is left empty. Its page: Accounts, then the item base's lines and People; the Search box under its looks. Its old Layout and Columns, Lines and Grid rows are gone with `ContactsLayout` and `ContactColumn`; a stored
   one is dropped at load. Tests `ContactItemsTests`, `ContactsMenuTests`.
+- **[S-19014]** **Contacts:** `ContactsDetail.Search`, the search box standing over the people (shown on a new card), in the
+  Controls card; left out, the card menu's Search opens the field. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-16973]** **Contact** (`contact`, owner: "contact should get a single too"): one person the user picks (**Person**: one of
   the people the contacts widgets read last, `ContactsSeen`), on the item base's face ([S-16957]); no one picked, or the one
   picked no longer there, keeps the face: "--" and why (WR-10). A click writes to them, a right-click their menu; the card

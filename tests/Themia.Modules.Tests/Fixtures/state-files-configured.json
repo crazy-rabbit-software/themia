@@ -41,11 +41,10 @@
               "ItemCount"
             ],
             "hiddenParts": [
-              "search"
+              "search",
+              "path"
             ],
-            "showPath": false,
             "columnTitles": true,
-            "showDate": true,
             "density": "Compact"
           }
         },
@@ -83,11 +82,10 @@
               "Type"
             ],
             "hiddenParts": [
-              "search"
+              "search",
+              "path"
             ],
-            "showPath": false,
             "columnTitles": true,
-            "showDate": true,
             "density": "Compact"
           }
         },
@@ -121,11 +119,10 @@
             "showExtensions": false,
             "columns": [],
             "hiddenParts": [
-              "search"
+              "search",
+              "path"
             ],
-            "showPath": false,
             "columnTitles": true,
-            "showDate": true,
             "density": "Compact"
           }
         },

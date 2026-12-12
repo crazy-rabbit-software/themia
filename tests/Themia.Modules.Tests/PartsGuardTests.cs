@@ -7,8 +7,8 @@ namespace Themia.Modules.Tests;
 
 /// <summary>
 /// [S-19008] The parts' guards (owner, WR-81: "i would like the settings to actually always have the same structure, for all
-/// the configuration options"): what a face shows is a part, never a loose switch; every parts enum has its table and the
-/// table names every member, each once.
+/// the configuration options"): what a face shows is a part, never a loose switch; every parts enum (a detail's too, [S-19018])
+/// has its table and the table names every member, each once; details stand only beside the item base's parts.
 /// </summary>
 public sealed class PartsGuardTests
 {
@@ -18,32 +18,19 @@ public sealed class PartsGuardTests
     /// </summary>
     private static readonly Dictionary<string, string> Loose = new(StringComparer.Ordinal)
     {
-        ["BluetoothConfig.ShowConnection"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
-        ["BluetoothConfig.ShowSignal"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
-        ["BluetoothDeviceConfig.ShowConnection"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
-        ["BluetoothDeviceConfig.ShowSignal"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
         ["CalendarAgendaConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["CalendarDayConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["CalendarWeekConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["CalendarWidgetConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["CalendarYearConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
-        ["ContactsConfig.SearchBox"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
         ["DeviceBatteriesConfig.ShowCharging"] = "a filter, which items the list holds, not a piece of the face (a charging device is left out)",
-        ["EmailConfig.ShowPreview"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
-        ["FolderConfig.ShowDate"] = "the folder's list is the item base's row; its date is the row's value, open with the base's slots ([S-19007])",
         ["FolderConfig.ShowExtensions"] = "how a name reads (report or report.docx), not a piece of the face",
         ["FolderConfig.ShowHidden"] = "a filter, which items the list holds, not a piece of the face (Windows' hidden and system items)",
-        ["FolderConfig.ShowPath"] = "open: the path row joins FolderPart with the date once the folder's row maps the base's slots",
         ["MeetingConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
-        ["MeetingConfig.ShowOrganizer"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
-        ["MeetingConfig.ShowPlace"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
         ["MeetingsConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
-        ["MeetingsConfig.ShowOrganizer"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
-        ["MeetingsConfig.ShowPlace"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
         ["MixerConfig.ShowSystemSounds"] = "a filter, which items the list holds, not a piece of the face (the system sounds' row)",
         ["StockConfig.ShowExtendedHours"] = "which prices the chart reads (the pre- and after-market session's), not a piece of the face",
         ["TasksConfig.ShowCompleted"] = "a filter, which items the list holds, not a piece of the face (finished tasks)",
-        ["WeatherForecastConfig.ShowPrecipitation"] = "the item base's kind: a second HiddenParts of its own cannot stand beside the base's; open, the base's slots to map ([S-19007])",
     };
 
     /// <summary>The loose names list 4 of the parts' design named besides the <c>Show*</c> ones.</summary>
@@ -51,11 +38,15 @@ public sealed class PartsGuardTests
 
     private static IEnumerable<Type> ConfigTypes => ModuleRegistry.Widgets.Select(m => m.Descriptor.ConfigType).Distinct();
 
+    /// <summary>[S-19010] Every set's enum: a config's parts and its details alike (both an <see cref="IPartSet{TPart}"/>).</summary>
     private static IEnumerable<Type> PartEnums => ConfigTypes
         .SelectMany(t => t.GetInterfaces())
-        .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IHasParts<>))
+        .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IPartSet<>))
         .Select(i => i.GetGenericArguments()[0])
         .Distinct();
+
+    private static IEnumerable<Type> Implementing(Type config, Type open) => config.GetInterfaces()
+        .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == open);
 
     private static Type? TableOf(Type part) => AppDomain.CurrentDomain.GetAssemblies()
         .Where(a => !a.IsDynamic)
@@ -122,5 +113,25 @@ public sealed class PartsGuardTests
             var twice = names.GroupBy(n => n, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
             Assert.True(twice.Count == 0, $"{table.Name} names two parts alike: " + string.Join(", ", twice));
         }
+    }
+
+    [Fact]
+    public void S19018_details_stand_only_beside_the_item_bases_parts_one_set_of_each()
+    {
+        foreach (var config in ConfigTypes)
+        {
+            var details = Implementing(config, typeof(IHasDetails<>)).ToList();
+            var parts = Implementing(config, typeof(IHasParts<>)).ToList();
+            Assert.True(details.Count <= 1, $"{config.Name} holds {details.Count} detail sets: one enum holds a kind's details");
+            Assert.True(parts.Count <= 1, $"{config.Name} holds {parts.Count} part sets");
+            if (details.Count == 1)
+            {
+                // A kind with its own parts makes a new piece one of them: a second set is only for the item base's kinds.
+                Assert.True(typeof(Themia.Sdk.Items.IItemParts).IsAssignableFrom(config), $"{config.Name} holds details but is not on the item base: make them its parts ([S-19011])");
+                Assert.NotNull(config.GetProperty("HiddenDetails")!.GetCustomAttributes(typeof(System.Text.Json.Serialization.JsonConverterAttribute), false).SingleOrDefault());
+            }
+        }
+
+        Assert.True(ConfigTypes.Count(t => Implementing(t, typeof(IHasDetails<>)).Any()) >= 7, "the item base's kinds' details are found");
     }
 }

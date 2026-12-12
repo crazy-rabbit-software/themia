@@ -50,9 +50,6 @@ public enum FolderSetting
 
     /// <summary>[S-11203] The details table's column titles.</summary>
     ColumnTitles,
-
-    /// <summary>[S-11203] The list's date modified, each row's value.</summary>
-    Date,
 }
 
 /// <summary>
@@ -108,18 +105,12 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
     /// <summary>[S-4121] The details table's columns after Name, in the order they are drawn: every one, whatever the width ([S-11203]).</summary>
     public List<FolderColumn> Columns { get; set; } = [.. FolderColumns.Defaults];
 
-    /// <summary>[S-19000] The parts left out; a new card leaves out Search.</summary>
+    /// <summary>[S-19000] [S-19017] The parts left out; a new card leaves out Search and Path.</summary>
     [JsonConverter(typeof(PartsJsonConverter<FolderPart>))]
     public List<FolderPart> HiddenParts { get; set; } = PartRules.Initial<FolderPart, FolderParts>();
 
-    /// <summary>[S-11203] The path as a row over the items.</summary>
-    public bool ShowPath { get; set; }
-
     /// <summary>[S-11203] The details table's column titles over it.</summary>
     public bool ColumnTitles { get; set; } = true;
-
-    /// <summary>[S-11203] The list's date modified as each row's value.</summary>
-    public bool ShowDate { get; set; } = true;
 
     /// <summary>
     /// [S-17330] The list's row (the item base's one row): Compact, one line with the file's icon at 16 (a file browser's
@@ -141,7 +132,7 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
         FolderStyle.Details => [FolderSetting.Columns, FolderSetting.ColumnTitles, FolderSetting.Extensions],
         FolderStyle.Grid => [FolderSetting.Extensions, FolderSetting.Sort],
         FolderStyle.Icons => [FolderSetting.Sort],
-        _ => [FolderSetting.Date, FolderSetting.Extensions, FolderSetting.Sort],
+        _ => [FolderSetting.Extensions, FolderSetting.Sort],
     };
 
     /// <summary>[S-1321] Whether names keep their extension; the icons draw no names.</summary>
@@ -159,6 +150,17 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
     /// <summary>[S-11203] The search box stands over the items (its part shown).</summary>
     [JsonIgnore]
     public bool StandsSearch => PartRules.Shows(this, FolderPart.Search);
+
+    /// <summary>[S-11203] [S-19017] The path stands as a row over the items (its part shown).</summary>
+    [JsonIgnore]
+    public bool StandsPath => PartRules.Shows(this, FolderPart.Path);
+
+    /// <summary>[S-11203] [S-19017] The list's rows end in their date modified (its part shown; the list's alone).</summary>
+    [JsonIgnore]
+    public bool DrawsDate => PartRules.Shows(this, FolderPart.Date);
+
+    /// <summary>[S-19017] Only the list's rows end in a date (the table's Modified is a column, the cells have none).</summary>
+    bool IHasParts<FolderPart>.Offers(FolderPart part) => part != FolderPart.Date || Style == FolderStyle.List;
 
     [JsonIgnore]
     public TimeSpan TickInterval => TimeSpan.FromSeconds(30);
@@ -201,9 +203,7 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
         ShowExtensions = ShowExtensions,
         Columns = [.. Columns ?? []],
         HiddenParts = [.. HiddenParts ?? []],
-        ShowPath = ShowPath,
         ColumnTitles = ColumnTitles,
-        ShowDate = ShowDate,
     };
 }
 
@@ -212,9 +212,15 @@ public enum FolderPart
 {
     /// <summary>[S-11203] The search box always standing over the items; left out (a new card's), the tool line's Search opens it.</summary>
     Search = 0,
+
+    /// <summary>[S-11203] [S-19017] The path as a row over the items (left out on a new card).</summary>
+    Path = 1,
+
+    /// <summary>[S-11203] [S-19017] The list's date modified, each row's value.</summary>
+    Date = 2,
 }
 
-/// <summary>[S-19001] The folder's part table: the standing search box is a control.</summary>
+/// <summary>[S-19001] [S-19017] The folder's part table: the standing search box is a control, the path and the date details.</summary>
 public sealed class FolderParts : IPartTable<FolderPart>
 {
     private FolderParts()
@@ -224,12 +230,16 @@ public sealed class FolderParts : IPartTable<FolderPart>
     public static PartGroup Group(FolderPart part) => part switch
     {
         FolderPart.Search => PartGroup.Controls,
+        FolderPart.Path => PartGroup.Details,
+        FolderPart.Date => PartGroup.Details,
     };
 
     public static string Name(FolderPart part) => part switch
     {
         FolderPart.Search => FolderStr.Folder_Settings_SearchBox.Text(),
+        FolderPart.Path => FolderStr.Folder_Settings_Path.Text(),
+        FolderPart.Date => FolderStr.WidgetsB_Settings_Folder_DateModified.Text(),
     };
 
-    public static bool StartsHidden(FolderPart part) => part is FolderPart.Search;
+    public static bool StartsHidden(FolderPart part) => part is FolderPart.Search or FolderPart.Path;
 }

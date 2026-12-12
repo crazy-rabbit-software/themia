@@ -34,7 +34,9 @@
             "folder": "sentitems",
             "style": "table",
             "sortOrder": "desc",
-            "showPreview": false,
+            "hiddenDetails": [
+              "preview"
+            ],
             "gap": 0,
             "hiddenParts": [
               "note"
@@ -68,7 +70,9 @@
             "folder": "inbox",
             "style": "columnList",
             "sortOrder": "desc",
-            "showPreview": false,
+            "hiddenDetails": [
+              "preview"
+            ],
             "gap": 0,
             "hiddenParts": [
               "note"
@@ -102,7 +106,9 @@
             "folder": "inbox",
             "style": "list",
             "sortOrder": "desc",
-            "showPreview": false,
+            "hiddenDetails": [
+              "preview"
+            ],
             "gap": 0,
             "hiddenParts": [
               "note"
@@ -263,7 +269,7 @@
             ],
             "partOrder": [],
             "rows": 5,
-            "searchBox": true,
+            "hiddenDetails": [],
             "count": 45,
             "style": "table",
             "gap": 0,
@@ -296,7 +302,7 @@
             ],
             "partOrder": [],
             "rows": 5,
-            "searchBox": true,
+            "hiddenDetails": [],
             "count": 20,
             "style": "grid",
             "gap": 0,
@@ -326,8 +332,7 @@
             "base": "Row",
             "pick": "Next",
             "chosen": "",
-            "showPlace": true,
-            "showOrganizer": true,
+            "hiddenDetails": [],
             "hiddenParts": [
               "lead",
               "bar"
@@ -368,8 +373,7 @@
             "base": "Row",
             "pick": "Next",
             "chosen": "",
-            "showPlace": true,
-            "showOrganizer": true,
+            "hiddenDetails": [],
             "hiddenParts": [
               "lead",
               "bar"

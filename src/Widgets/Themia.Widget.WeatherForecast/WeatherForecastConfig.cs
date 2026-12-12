@@ -44,7 +44,7 @@ public enum ForecastStyle
 /// is a list.
 /// </para>
 /// </summary>
-public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, IItemParts
+public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, IItemParts, Themia.Sdk.Parts.IHasDetails<ForecastDetail>
 {
     [JsonIgnore]
     public override bool ReadsWeather => true;
@@ -95,8 +95,19 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     /// <summary>[S-16952] The table's column titles (off: the days need none).</summary>
     public bool ColumnTitles { get; set; }
 
-    /// <summary>Show each day's precipitation total beside its temperatures.</summary>
-    public bool ShowPrecipitation { get; set; } = true;
+    /// <summary>
+    /// [S-19016] The details left out: each day's precipitation (its chance and amount after the sky in words, the row list's
+    /// foot, the curve's line under each column). Shown on a new card.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<ForecastDetail>))]
+    public List<ForecastDetail> HiddenDetails { get; set; } = [];
+
+    /// <summary>[S-19016] The grid's cell is the day, its sky and its figures alone ([S-6171]): it offers no precipitation.</summary>
+    bool Themia.Sdk.Parts.IHasDetails<ForecastDetail>.Offers(ForecastDetail detail) => Style != ForecastStyle.Grid;
+
+    /// <summary>[S-19016] Whether the days draw their precipitation now: its detail offered and shown.</summary>
+    [JsonIgnore]
+    public bool DrawsPrecipitation => Themia.Sdk.Parts.PartRules.Shows(this, ForecastDetail.Precipitation);
 
     /// <summary>[S-6163] [S-16974] The table, the row list, the curve, the grid, the list or the column list.</summary>
     public ForecastStyle Style { get; set; } = ForecastStyle.Table;
@@ -116,6 +127,7 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
         Gap = ItemOrder.Repaired(Gap, "forecast", repairs);
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, "forecast"));
         PartOrder = ItemOrder.Repaired(PartOrder, "forecast", repairs);
+        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ForecastDetail, ForecastDetails>(this, "forecast"));
         return repairs;
     }
 
@@ -123,7 +135,7 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     {
         var copy = new WeatherForecastConfig
         {
-            ShowPrecipitation = ShowPrecipitation,
+            HiddenDetails = [.. HiddenDetails ?? []],
             Style = Style,
             HiddenParts = [.. HiddenParts],
             PartOrder = [.. PartOrder],
@@ -134,4 +146,29 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
         CopyTo(copy);
         return copy;
     }
+}
+
+/// <summary>[S-19016] A day's own details beside the item base's parts.</summary>
+public enum ForecastDetail
+{
+    /// <summary>Its chance of rain and the amount.</summary>
+    Precipitation = 0,
+}
+
+/// <summary>[S-19016] The forecast's detail table: the precipitation in the Details card.</summary>
+public sealed class ForecastDetails : Themia.Sdk.Parts.IPartTable<ForecastDetail>
+{
+    private ForecastDetails()
+    {
+    }
+
+    public static Themia.Sdk.Parts.PartGroup Group(ForecastDetail detail) => detail switch
+    {
+        ForecastDetail.Precipitation => Themia.Sdk.Parts.PartGroup.Details,
+    };
+
+    public static string Name(ForecastDetail detail) => detail switch
+    {
+        ForecastDetail.Precipitation => WeatherForecastStr.WidgetsC_Weather_Settings_ShowPrecipitation_Label.Text(),
+    };
 }

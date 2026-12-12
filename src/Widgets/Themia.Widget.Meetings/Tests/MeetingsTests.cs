@@ -92,8 +92,8 @@ public sealed class MeetingsTests
         Assert.Equal("Room 4.12 · Ana", item.Note);
         Assert.Null(item.Bar);
 
-        // No place nor organiser where the switches are off.
-        Assert.Equal(string.Empty, MeetingItems.Item(Day[1] with { Location = "x", Organizer = "y" }, new MeetingConfig { ShowPlace = false, ShowOrganizer = false }, Now, Utc, Locale.En).Note);
+        // [S-19012] No place nor organiser where those details are left out.
+        Assert.Equal(string.Empty, MeetingItems.Item(Day[1] with { Location = "x", Organizer = "y" }, new MeetingConfig { HiddenDetails = [MeetingDetail.Place, MeetingDetail.Organizer] }, Now, Utc, Locale.En).Note);
     }
 
     [Fact]
@@ -116,12 +116,12 @@ public sealed class MeetingsTests
     }
 
     [Fact]
-    public void S16963_a_meeting_leaves_out_its_lead_and_bar_by_default_and_a_copy_keeps_everything()
+    public void S16963_S19012_a_meeting_leaves_out_its_lead_and_bar_by_default_and_a_copy_keeps_everything_its_details_too()
     {
-        var config = new MeetingsConfig { When = MeetingWhen.Both, Order = MeetingOrder.Latest, Days = 7, AfterNext = true, Rows = 4, Gap = 2, Style = ItemStyle.Table, ColumnTitles = false, ShowPlace = false, AccountIds = ["a"] };
+        var config = new MeetingsConfig { When = MeetingWhen.Both, Order = MeetingOrder.Latest, Days = 7, AfterNext = true, Rows = 4, Gap = 2, Style = ItemStyle.Table, ColumnTitles = false, HiddenDetails = [MeetingDetail.Place], AccountIds = ["a"] };
         Assert.Equal([ItemPart.Lead, ItemPart.Bar], config.HiddenParts);
         var copy = Assert.IsType<MeetingsConfig>(config.Clone());
-        Assert.Equal((MeetingWhen.Both, MeetingOrder.Latest, 7, true, 4, 2, ItemStyle.Table, false, false, "a"), (copy.When, copy.Order, copy.Days, copy.AfterNext, copy.Rows, copy.Gap, copy.Style, copy.ColumnTitles, copy.ShowPlace, copy.AccountIds.Single()));
+        Assert.Equal((MeetingWhen.Both, MeetingOrder.Latest, 7, true, 4, 2, ItemStyle.Table, false, MeetingDetail.Place, "a"), (copy.When, copy.Order, copy.Days, copy.AfterNext, copy.Rows, copy.Gap, copy.Style, copy.ColumnTitles, copy.HiddenDetails.Single(), copy.AccountIds.Single()));
 
         var off = new MeetingsConfig { Days = 5, ShowBirthdays = true };
         Assert.NotEmpty(off.Repair());
@@ -131,8 +131,8 @@ public sealed class MeetingsTests
     [Fact]
     public void S16964_a_placed_next_meeting_becomes_a_meeting_showing_the_next_one()
     {
-        var config = Assert.IsType<MeetingConfig>(ConfigJson.Read("NextMeeting", """{ "kind": "nextMeeting", "showPlace": false, "accountIds": ["a"] }"""));
-        Assert.Equal((MeetingPick.Next, false, "a"), (config.Pick, config.ShowPlace, config.AccountIds.Single()));
+        var config = Assert.IsType<MeetingConfig>(ConfigJson.Read("NextMeeting", """{ "kind": "nextMeeting", "hiddenDetails": ["place"], "accountIds": ["a"] }"""));
+        Assert.Equal((MeetingPick.Next, false, "a"), (config.Pick, Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Place), config.AccountIds.Single()));
     }
 
     [Fact]

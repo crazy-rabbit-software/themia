@@ -38,7 +38,7 @@ public static class WeatherForecastLayout
         if (ForecastItems.Arrangement(config.Style) is not { } style)
         {
             var chrome = FamilySpace.ContentTop + FamilySpace.Inset;
-            var parts = ForecastCurve.Parts(config.ShowPrecipitation);
+            var parts = ForecastCurve.Parts(config.DrawsPrecipitation);
             double Across(int n) => n * ItemSize.Optimal(ForecastCurve.ColumnStart, grid);
             return WidgetSizing.Range(
                 new(Across(1), chrome + parts + ForecastCurve.ChartMin),
@@ -46,7 +46,7 @@ public static class WeatherForecastLayout
                 new(Across(most), chrome + parts + ForecastCurve.ChartMax));
         }
 
-        var shape = ForecastItems.Shape(config.Style, config.HiddenParts, config.ShowPrecipitation);
+        var shape = ForecastItems.Shape(config.Style, config.HiddenParts, config.DrawsPrecipitation);
         return ItemLayout.Sizing(style, days, config.Gap, shape, ForecastItems.Cells, config.ColumnTitles);
     }
 

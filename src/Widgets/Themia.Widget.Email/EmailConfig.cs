@@ -22,7 +22,7 @@ namespace Themia.Core.Model;
 /// desktop.
 /// </para>
 /// </summary>
-public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests, IItemList, IChoosesAccounts, IListDensity
+public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests, IItemList, IChoosesAccounts, IListDensity, Themia.Sdk.Parts.IHasDetails<EmailDetail>
 {
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a message's time is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
@@ -36,8 +36,9 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
     /// <summary>[S-16952] A table's column titles over its rows: the user's choice, never the height's.</summary>
     public bool ColumnTitles { get; set; } = true;
 
-    /// <summary>[S-16971] The preview after the subject, on the subject's line.</summary>
-    public bool ShowPreview { get; set; }
+    /// <summary>[S-16971] [S-19015] The details left out: the preview after the subject, on the subject's line (left out on a new card).</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<EmailDetail>))]
+    public List<EmailDetail> HiddenDetails { get; set; } = Themia.Sdk.Parts.PartRules.Initial<EmailDetail, EmailDetails>();
 
     /// <summary>[S-16940] [S-17470] The item base's arrangement, the Dense list first.</summary>
     public ItemStyle Style { get; set; } = ItemStyle.DenseList;
@@ -168,6 +169,7 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
         }
 
         repairs.AddRange(ItemOrder.Repair(this, "mail widget"));
+        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<EmailDetail, EmailDetails>(this, "mail widget"));
         return repairs;
     }
 
@@ -175,7 +177,7 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
     {
         Rows = Rows,
         ColumnTitles = ColumnTitles,
-        ShowPreview = ShowPreview,
+        HiddenDetails = [.. HiddenDetails ?? []],
         Style = Style,
         Gap = Gap,
         HiddenParts = [.. HiddenParts],
@@ -184,6 +186,33 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
         Folder = Folder,
         SortOrder = SortOrder,
     };
+}
+
+/// <summary>[S-19015] A message's own details beside the item base's parts.</summary>
+public enum EmailDetail
+{
+    /// <summary>The first words of the message after its subject.</summary>
+    Preview = 0,
+}
+
+/// <summary>[S-19015] A message's detail table: the preview in the Details card, left out on a new card.</summary>
+public sealed class EmailDetails : Themia.Sdk.Parts.IPartTable<EmailDetail>
+{
+    private EmailDetails()
+    {
+    }
+
+    public static Themia.Sdk.Parts.PartGroup Group(EmailDetail detail) => detail switch
+    {
+        EmailDetail.Preview => Themia.Sdk.Parts.PartGroup.Details,
+    };
+
+    public static string Name(EmailDetail detail) => detail switch
+    {
+        EmailDetail.Preview => Str.Email_Col_Preview.Text(),
+    };
+
+    public static bool StartsHidden(EmailDetail detail) => detail is EmailDetail.Preview;
 }
 
 /// <summary>[S-540] The mail folders the widget offers.</summary>

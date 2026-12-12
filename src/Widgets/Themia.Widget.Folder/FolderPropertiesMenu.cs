@@ -48,7 +48,8 @@ internal static class FolderPropertiesMenu
     {
         var look = menu.StyleLines;
 
-        // [S-11203] [S-19003] Its part, the standing search box, in the Controls card at the top.
+        // [S-11203] [S-19003] [S-19017] Its parts at the top: the path and the list's date in the Details card, the standing
+        // search box in the Controls card.
         PartLines.Add<FolderPart, FolderParts>(menu, config);
         if (config.Offers(FolderSetting.Columns))
         {
@@ -63,18 +64,11 @@ internal static class FolderPropertiesMenu
             look.Add(menu.Toggle(null, FolderStr.Folder_Settings_ColumnTitles.Text(), config.ColumnTitles, on => config.ColumnTitles = on));
         }
 
-        if (config.Offers(FolderSetting.Date))
-        {
-            look.Add(menu.Toggle(null, FolderStr.WidgetsB_Settings_Folder_DateModified.Text(), config.ShowDate, on => config.ShowDate = on));
-        }
-
         // [S-17330] The list's row density, the setting every list shares.
         if (((IListDensity)config).OffersDensity)
         {
             look.Add(KitMenuLines.Density(menu, config));
         }
-
-        look.Add(menu.Toggle(null, FolderStr.Folder_Settings_Path.Text(), config.ShowPath, on => config.ShowPath = on));
 
         if (config.Offers(FolderSetting.Extensions))
         {

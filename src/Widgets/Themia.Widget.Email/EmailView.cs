@@ -48,7 +48,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
     public EmailView(IWidgetHost host)
     {
         _widgetHost = host;
-        var kit = new ItemKit(host, (item, now) => MailSpec.Base(item, _config.ShowPreview, now, Strings.Current), MailSpec.Parts, () => _config)
+        var kit = new ItemKit(host, (item, now) => MailSpec.Base(item, Themia.Sdk.Parts.PartRules.Shows(_config, EmailDetail.Preview), now, Strings.Current), MailSpec.Parts, () => _config)
         {
             CanOpen = () => _surface is not { EditMode: true } && !host.IsPreview,
         };

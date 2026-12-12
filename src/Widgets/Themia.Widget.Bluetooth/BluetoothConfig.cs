@@ -4,20 +4,46 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Widget.Bluetooth;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-3256] The Bluetooth tile's options that only some states use ([S-6070]).</summary>
-public enum BluetoothSetting
+/// <summary>[S-19013] A device item's own details in its line, beside the item base's parts.</summary>
+public enum BluetoothDetail
 {
-    /// <summary>[S-1257] The connection word, which tells nothing while only connected devices are listed.</summary>
-    Connection,
+    /// <summary>[S-1257] The connection word ("Connected", "Paired").</summary>
+    Connection = 0,
+
+    /// <summary>[S-1256] The signal ("-67 dBm"): a short LE scan a refresh, so left out on a new card.</summary>
+    Signal = 1,
+}
+
+/// <summary>[S-19013] A device item's detail table: both in the Details card, the signal left out on a new card.</summary>
+public sealed class BluetoothDetails : Themia.Sdk.Parts.IPartTable<BluetoothDetail>
+{
+    private BluetoothDetails()
+    {
+    }
+
+    public static Themia.Sdk.Parts.PartGroup Group(BluetoothDetail detail) => detail switch
+    {
+        BluetoothDetail.Connection => Themia.Sdk.Parts.PartGroup.Details,
+        BluetoothDetail.Signal => Themia.Sdk.Parts.PartGroup.Details,
+    };
+
+    public static string Name(BluetoothDetail detail) => detail switch
+    {
+        BluetoothDetail.Connection => BluetoothStr.WidgetsA_Bluetooth_Settings_Connection_Label.Text(),
+        BluetoothDetail.Signal => BluetoothStr.WidgetsA_Bluetooth_Settings_Signal_Label.Text(),
+    };
+
+    public static bool StartsHidden(BluetoothDetail detail) => detail is BluetoothDetail.Signal;
 }
 
 /// <summary>
 /// Paired Bluetooth devices, their connection state, and their battery where they report one, as device items ([S-16660]).
 /// </summary>
-public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSetting>, IItemList, IItemChoice, IStyled
+public sealed class BluetoothConfig : WidgetConfig, IItemList, IItemChoice, IStyled, Themia.Sdk.Parts.IHasDetails<BluetoothDetail>
 {
     /// <summary>[S-18649] Its tiles' widest value (WR-51): a device's battery, "100 %".</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
@@ -60,14 +86,13 @@ public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSett
         }
     }
 
-    /// <summary>[S-1257] Draw the connection word (the original's "connection" metric) in the item's line.</summary>
-    public bool ShowConnection { get; set; } = true;
-
     /// <summary>
-    /// [S-1256] Show signal strength (RSSI) where the radio reports it. Off by default: it needs a
-    /// short Bluetooth LE scan on every refresh, and most paired Classic devices never report one.
+    /// [S-1257] [S-1256] [S-19013] The details left out of an item's line: its connection word, its signal (RSSI where the
+    /// radio reports it). A new card leaves out the signal: it needs a short Bluetooth LE scan on every refresh, and most
+    /// paired Classic devices never report one.
     /// </summary>
-    public bool ShowSignal { get; set; }
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<BluetoothDetail>))]
+    public List<BluetoothDetail> HiddenDetails { get; set; } = Themia.Sdk.Parts.PartRules.Initial<BluetoothDetail, BluetoothDetails>();
 
     /// <summary>List only what is connected, rather than everything ever paired.</summary>
     public bool ConnectedOnly { get; set; }
@@ -90,18 +115,16 @@ public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSett
 
     /// <summary>[S-16660] What an item says besides its name.</summary>
     [JsonIgnore]
-    public Themia.Widget.Bluetooth.BluetoothShows Shows => new(Themia.Widget.Bluetooth.BluetoothItems.ReadsBattery(HiddenParts), DrawsConnection, ShowSignal);
+    public Themia.Widget.Bluetooth.BluetoothShows Shows => new(
+        Themia.Widget.Bluetooth.BluetoothItems.ReadsBattery(HiddenParts),
+        Themia.Sdk.Parts.PartRules.Shows(this, BluetoothDetail.Connection),
+        Themia.Sdk.Parts.PartRules.Shows(this, BluetoothDetail.Signal));
 
     /// <summary>
-    /// [S-3256] Whether an item says its connection: never while only connected devices are listed,
-    /// where every item would say "Connected" (the icon's colour still does, [S-3961]).
+    /// [S-3256] [S-19002] The connection word is offered only where the list can hold a device that is not connected: while
+    /// only connected devices are listed every item would say "Connected" (the icon's colour still does, [S-3961]).
     /// </summary>
-    [JsonIgnore]
-    public bool DrawsConnection => ShowConnection && !ConnectedOnly;
-
-    /// <summary>[S-3256] The Connection switch only where the list can hold a device that is not connected.</summary>
-    [JsonIgnore]
-    public IReadOnlyList<BluetoothSetting> ShownSettings => ConnectedOnly ? [] : [BluetoothSetting.Connection];
+    bool Themia.Sdk.Parts.IHasDetails<BluetoothDetail>.Offers(BluetoothDetail detail) => !(detail == BluetoothDetail.Connection && ConnectedOnly);
 
     /// <summary>
     /// [S-3794] How often the list is redrawn: every 30 seconds, not a setting. The radios are the host's to read, on its
@@ -112,8 +135,7 @@ public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSett
 
     public override WidgetConfig Clone() => new BluetoothConfig
     {
-        ShowConnection = ShowConnection,
-        ShowSignal = ShowSignal,
+        HiddenDetails = [.. HiddenDetails ?? []],
         ConnectedOnly = ConnectedOnly,
         Gap = Gap,
         HiddenParts = [.. HiddenParts],
@@ -129,6 +151,7 @@ public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSett
     public override IReadOnlyList<string> Repair()
     {
         var notes = ItemOrder.Repair(this, "bluetooth");
+        notes.AddRange(Themia.Sdk.Parts.PartRules.Repair<BluetoothDetail, BluetoothDetails>(this, "bluetooth"));
         Hidden = ItemOrder.Repaired(Hidden, "bluetooth", "hidden", notes);
         Order = ItemOrder.Repaired(Order, "bluetooth", "order", notes);
         return notes;
@@ -136,7 +159,7 @@ public sealed class BluetoothConfig : WidgetConfig, IShownSettings<BluetoothSett
 }
 
 /// <summary>[S-16662] One paired Bluetooth device's widget: which device and what its face says besides its battery.</summary>
-public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts, Themia.Sdk.Bases.IItemBase
+public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts, Themia.Sdk.Bases.IItemBase, Themia.Sdk.Parts.IHasDetails<BluetoothDetail>
 {
     /// <summary>[S-18649] Its tiles' widest value (WR-51): the device's battery, "100 %".</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
@@ -161,15 +184,19 @@ public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts, Themia.Sdk
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
-    /// <summary>[S-1257] Its connection word in the line.</summary>
-    public bool ShowConnection { get; set; } = true;
-
-    /// <summary>[S-1256] Its signal in the line (a short LE scan a refresh).</summary>
-    public bool ShowSignal { get; set; }
+    /// <summary>[S-19013] The details left out of its line: its connection word, its signal (a short LE scan a refresh; left out on a new card).</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<BluetoothDetail>))]
+    public List<BluetoothDetail> HiddenDetails { get; set; } = Themia.Sdk.Parts.PartRules.Initial<BluetoothDetail, BluetoothDetails>();
 
     /// <summary>[S-16662] What its face says besides its name.</summary>
     [JsonIgnore]
-    public Themia.Widget.Bluetooth.BluetoothShows Shows => new(Themia.Widget.Bluetooth.BluetoothItems.ReadsBattery(HiddenParts), ShowConnection, ShowSignal);
+    public Themia.Widget.Bluetooth.BluetoothShows Shows => new(
+        Themia.Widget.Bluetooth.BluetoothItems.ReadsBattery(HiddenParts),
+        Themia.Sdk.Parts.PartRules.Shows(this, BluetoothDetail.Connection),
+        Themia.Sdk.Parts.PartRules.Shows(this, BluetoothDetail.Signal));
+
+    /// <summary>[S-19006] The stored details repaired.</summary>
+    public override IReadOnlyList<string> Repair() => Themia.Sdk.Parts.PartRules.Repair<BluetoothDetail, BluetoothDetails>(this, "bluetoothDevice");
 
     public override WidgetConfig Clone() => new BluetoothDeviceConfig
     {
@@ -177,8 +204,7 @@ public sealed class BluetoothDeviceConfig : WidgetConfig, IItemParts, Themia.Sdk
         DeviceName = DeviceName,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
-        ShowConnection = ShowConnection,
-        ShowSignal = ShowSignal,
+        HiddenDetails = [.. HiddenDetails ?? []],
         Base = Base,
     };
 }

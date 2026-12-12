@@ -73,7 +73,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _links.Join(_surface?.Links);
-        Watch(_config.ShowSignal);
+        Watch(_config.Shows.Signal);
         Show();
     }
 
@@ -83,7 +83,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         _config = config as BluetoothConfig ?? new BluetoothConfig();
         if (_attached)
         {
-            Watch(_config.ShowSignal);
+            Watch(_config.Shows.Signal);
             Show();
         }
     }
