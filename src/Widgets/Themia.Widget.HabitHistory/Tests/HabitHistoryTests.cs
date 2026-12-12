@@ -1,29 +1,52 @@
+using System.Text.Json;
+using Themia.App.Shell.Config;
+using Themia.App.Widgets;
 using Themia.Core.Habits;
 using Themia.Core.Localization;
 using Themia.Core.Model;
-using Themia.Core.Tests;
+using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI;
 using Xunit;
 
-namespace Themia.Widget.HabitTracker.Tests;
+namespace Themia.Widget.HabitHistory.Tests;
 
-/// <summary>[S-6408] [S-6409] [S-6410] [S-11532] The habit tracker's styles: the dots' own settings, the heatmap and the checklist. Moved with the widget from Core's ListStylesTests, unchanged in what they assert.</summary>
-public sealed class HabitTrackerStylesTests
+/// <summary>
+/// [S-19220]..[S-19227] The habit history: its grid's rules and sizes (moved with the tracker's old heatmap style, WR-85,
+/// unchanged in what they assert), its config, its page.
+/// </summary>
+public sealed class HabitHistoryTests
 {
     private static readonly TimeZoneInfo Utc = TimeZoneInfo.Utc;
 
+    private static WidgetDescriptor Kind => new HabitHistoryModule().Descriptor;
+
     [Fact]
-    public void S6408_only_the_dots_draw_the_run_and_the_history()
+    public void S19220_a_config_round_trips_through_its_json_and_a_copy_keeps_every_setting()
     {
-        Assert.Equal([HabitsSetting.RunWords, HabitsSetting.Lines], new HabitTrackerConfig { Style = HabitTrackerStyle.Dots }.ShownSettings);
-        Assert.Equal([HabitsSetting.Lines], new HabitTrackerConfig { Style = HabitTrackerStyle.Dots, HiddenParts = [Themia.Core.Model.HabitTrackerPart.Streak] }.ShownSettings);
-        Assert.Equal([HabitsSetting.PerHabit], new HabitTrackerConfig { Style = HabitTrackerStyle.Heatmap }.ShownSettings);
-        Assert.Empty(new HabitTrackerConfig { Style = HabitTrackerStyle.Checklist }.ShownSettings);
+        var config = new HabitHistoryConfig { ListId = "list-a", Period = HabitPeriod.Custom, CustomMinutes = 45, PerHabit = true, Rows = 6 };
+        var json = JsonSerializer.Serialize(config, HabitHistoryJsonContext.Default.HabitHistoryConfig);
+        var back = JsonSerializer.Deserialize(json, HabitHistoryJsonContext.Default.HabitHistoryConfig)!;
+        Assert.Equal(("list-a", HabitPeriod.Custom, 45, true, 6), (back.ListId, back.Period, back.CustomMinutes, back.PerHabit, back.Rows));
+        Assert.DoesNotContain("style", json, StringComparison.OrdinalIgnoreCase);
+
+        var copy = (HabitHistoryConfig)config.Clone();
+        Assert.NotSame(config, copy);
+        Assert.Equal(("list-a", HabitPeriod.Custom, 45, true, 6), (copy.ListId, copy.Period, copy.CustomMinutes, copy.PerHabit, copy.Rows));
     }
 
     [Fact]
-    public void S6409_a_daily_grid_is_calendar_weeks_from_the_first_day_with_the_rest_of_this_week_blank()
+    public void S19220_a_hand_edited_config_is_repaired_to_its_ranges()
+    {
+        var config = new HabitHistoryConfig { Period = (HabitPeriod)99, CustomMinutes = 0, Rows = 40 };
+        Assert.Equal(3, config.Repair().Count);
+        Assert.Equal((HabitPeriod.Daily, HabitCadence.MinCustomMinutes, 12), (config.Period, config.CustomMinutes, config.Rows));
+    }
+
+    [Fact]
+    public void S19221_a_daily_grid_is_calendar_weeks_from_the_first_day_with_the_rest_of_this_week_blank()
     {
         var cadence = new HabitCadence(HabitPeriod.Daily);
         var wednesday = HabitPeriods.At(new DateTimeOffset(2026, 10, 14, 12, 0, 0, TimeSpan.Zero), cadence, Utc);
@@ -43,7 +66,7 @@ public sealed class HabitTrackerStylesTests
     }
 
     [Fact]
-    public void S11532_S15770_one_grid_for_the_list_or_one_per_habit_and_a_wider_card_more_weeks()
+    public void S19222_S19223_one_grid_for_the_list_or_one_per_habit_and_a_wider_card_more_weeks()
     {
         var grid = ItemGrid.Default();
         var shared = HabitHeatmap.Plan(300, perHabit: false, grid);
@@ -52,7 +75,7 @@ public sealed class HabitTrackerStylesTests
         Assert.Equal((false, 20.0, 18.0, 1.0), (shared.PerHabit, shared.Box, shared.Cell, shared.Pad));
         Assert.Equal(7 * 20.0, shared.GridHeight);
 
-        // Every week the width reaches, the oldest cut by the card's left edge (WR-4).
+        // Every week the width reaches, the last cut by the card's right edge (WR-4).
         Assert.Equal(15, shared.Weeks);
         Assert.Equal(16, HabitHeatmap.Plan(301, perHabit: false, grid).Weeks);
         Assert.True(HabitHeatmap.Plan(520, perHabit: false, grid).Weeks > shared.Weeks);
@@ -64,7 +87,7 @@ public sealed class HabitTrackerStylesTests
     }
 
     [Fact]
-    public void S15770_the_cells_keep_their_size_at_every_card_size_and_the_last_habit_is_cut_by_the_foot()
+    public void S19223_the_cells_keep_their_size_at_every_card_size_and_the_last_habit_is_cut_by_the_foot()
     {
         var grid = ItemGrid.Default();
 
@@ -82,6 +105,21 @@ public sealed class HabitTrackerStylesTests
         Assert.Equal(1, HabitHeatmap.Blocks(0, 3, each));
     }
 
+    [Fact]
+    public void S19222_one_grid_is_one_height_and_a_grid_per_habit_steps_by_a_habit()
+    {
+        var shared = Kind.Sizing(new HabitHistoryConfig());
+        Assert.Equal(shared.Min.Height, shared.Natural.Height);
+        Assert.Equal(SizeStretch.Ceiling, shared.Max.Height); // relaxed, [S-12411]
+        Assert.Equal(7 * 20.0, shared.Natural.Height); // [S-19223] seven rows of boxes, from the card's top edge to its foot
+        Assert.Equal(HabitHeatmap.NaturalWidth, shared.Natural.Width);
+        Assert.Empty(shared.Problems());
+
+        var each = Kind.Sizing(new HabitHistoryConfig { PerHabit = true, Rows = 3 });
+        Assert.Equal(3 * HabitHeatmap.BlockOf(true, ItemGrid.Default()), each.Natural.Height); // [S-19223] blocks touching
+        Assert.Equal(HabitHeatmap.BlockOf(true, ItemGrid.Default()), each.Min.Height);
+    }
+
     [Theory]
     [InlineData(0, 5, 0)]
     [InlineData(1, 5, 0.2)]
@@ -89,18 +127,18 @@ public sealed class HabitTrackerStylesTests
     [InlineData(5, 5, 1)]
     [InlineData(7, 5, 1)]
     [InlineData(3, 0, 0)]
-    public void S6409_a_shared_cell_fills_from_its_foot_by_the_share_done(int done, int count, double fill)
+    public void S19221_a_shared_cell_fills_from_its_foot_by_the_share_done(int done, int count, double fill)
         => Assert.Equal(fill, HabitHeatmap.Fill(done, count), 6);
 
     [Theory]
     [InlineData(6, 3)]
     [InlineData(8, 4)]
     [InlineData(20, 4)]
-    public void S6409_a_cell_has_the_family_radius_or_is_round(double cell, double radius)
+    public void S19221_a_cell_has_the_family_radius_or_is_round(double cell, double radius)
         => Assert.Equal(radius, HabitHeatmap.Radius(cell));
 
     [Fact]
-    public void S6409_any_other_cadence_fills_to_the_last_cell_one_period_a_step()
+    public void S19221_any_other_cadence_fills_to_the_last_cell_one_period_a_step()
     {
         var cadence = new HabitCadence(HabitPeriod.Weekly);
         var now = HabitPeriods.At(new DateTimeOffset(2026, 10, 14, 12, 0, 0, TimeSpan.Zero), cadence, Utc);
@@ -114,25 +152,13 @@ public sealed class HabitTrackerStylesTests
     }
 
     [Fact]
-    public void S6409_nothing_to_draw_is_an_empty_plan()
+    public void S19221_nothing_to_draw_is_an_empty_plan()
     {
         Assert.Empty(HabitHeatmap.Cells(default, new HabitCadence(HabitPeriod.Daily), Utc, 0, DayOfWeek.Monday));
     }
 
     [Fact]
-    public void S6410_a_checklist_is_the_box_and_the_name()
-    {
-        var plan = HabitLayout.Plan(new HabitLayoutInput(5, true, true, 7, Checklist: true, Lines: 2, RunWords: true));
-
-        // One line per habit: no run, dots, rate or best run beside or under the name.
-        Assert.False(plan.Streak);
-        Assert.Equal(0, plan.Dots);
-        Assert.Equal(1, plan.Lines);
-        Assert.True(plan.AddRow);
-    }
-
-    [Fact]
-    public void S15787_the_weeks_stand_from_the_left_edge_the_next_weeks_column_cut_by_the_right()
+    public void S19224_the_weeks_stand_from_the_left_edge_the_next_weeks_column_cut_by_the_right()
     {
         var grid = ItemGrid.Default();
 
@@ -143,5 +169,33 @@ public sealed class HabitTrackerStylesTests
         // Exactly whole: no week to come; narrower than one: the one week, cut.
         Assert.Equal((15, 15), (HabitHeatmap.Plan(300, perHabit: false, grid).Weeks, HabitHeatmap.Plan(300, perHabit: false, grid).History));
         Assert.Equal((1, 1), (HabitHeatmap.Plan(10, perHabit: false, grid).Weeks, HabitHeatmap.Plan(10, perHabit: false, grid).History));
+    }
+
+    [Fact]
+    public void S19226_a_grid_per_habit_then_its_rows_then_the_list_and_the_resets()
+    {
+        var pool = new MemoryHabitLists([new HabitList("a", "Gym", [new Habit("h1", "Run", [])])]);
+        string[] Texts(HabitHistoryConfig config)
+        {
+            var menu = new WidgetMenuLines(() => { });
+            HabitHistoryMenu.Lines(menu, config, pool);
+            return [.. menu.Lines.Select(l => l.IsSeparator ? "|" : l.Text)];
+        }
+
+        var list = Str.WidgetsB_Settings_Habits_List.Text();
+        var resets = Str.WidgetsB_Settings_Habits_Resets_Label.Text();
+        var perHabit = HabitHistoryStr.HabitHistory_PerHabit.Text();
+        Assert.Equal([perHabit, list, "|", resets], Texts(new HabitHistoryConfig { ListId = "a" }));
+        Assert.Equal([perHabit, Str.Kit_Rows.Text(), list, "|", resets, Str.WidgetsB_Settings_Habits_IntervalLabel.Text()],
+            Texts(new HabitHistoryConfig { ListId = "a", PerHabit = true, Period = HabitPeriod.Custom }));
+    }
+
+    [Fact]
+    public void S19227_no_pool_no_list_or_no_habit_say_why_in_the_habit_widgets_one_sentence()
+    {
+        var pool = new MemoryHabitLists([new HabitList("a", "Gym", [])]);
+        Assert.Equal((false, Str.WidgetsB_Habits_Unavailable.Text()), HabitStates.Empty(null, null, "a"));
+        Assert.Equal((true, Str.WidgetsB_Habits_ListDeleted.Text().Replace('\n', ' ')), HabitStates.Empty(pool, null, "gone"));
+        Assert.Equal((false, Str.WidgetsB_Habits_Empty.Text()), HabitStates.Empty(pool, pool.Find("a"), "a"));
     }
 }

@@ -47,18 +47,12 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "habitTracker",
+            "kind": "habitHistory",
             "listId": "list-weekly",
-            "style": "heatmap",
             "period": "Weekly",
             "customMinutes": 30,
-            "hiddenParts": [
-              "streak"
-            ],
-            "rows": 4,
-            "lines": 1,
-            "runWords": false,
-            "perHabit": false
+            "perHabit": false,
+            "rows": 4
           }
         },
         {
@@ -82,14 +76,15 @@
           "config": {
             "kind": "habitTracker",
             "listId": "list-morning",
-            "style": "checklist",
             "period": "Custom",
             "customMinutes": 90,
-            "hiddenParts": [],
+            "hiddenParts": [
+              "streak",
+              "history"
+            ],
             "rows": 4,
             "lines": 1,
-            "runWords": false,
-            "perHabit": false
+            "runWords": false
           }
         },
         {

@@ -87,12 +87,11 @@ public class SettingRulesTests
     }
 
     [Fact]
-    public void S6074_habits_offer_the_minutes_under_the_custom_period_and_the_run_on_the_dots()
+    public void S6074_habits_offer_the_minutes_under_the_custom_period_and_the_runs_words_while_the_run_shows()
     {
-        Assert.Equal([HabitsSetting.Interval, HabitsSetting.RunWords, HabitsSetting.Lines],
-            new HabitTrackerConfig { Period = HabitPeriod.Custom, Style = HabitTrackerStyle.Dots }.ShownSettings);
-        Assert.Equal([HabitsSetting.Interval], new HabitTrackerConfig { Period = HabitPeriod.Custom, Style = HabitTrackerStyle.Checklist }.ShownSettings);
-        Assert.Equal([HabitsSetting.PerHabit], new HabitTrackerConfig { Period = HabitPeriod.Daily, Style = HabitTrackerStyle.Heatmap }.ShownSettings);
+        Assert.Equal([HabitsSetting.Interval, HabitsSetting.RunWords], new HabitTrackerConfig { Period = HabitPeriod.Custom }.ShownSettings);
+        Assert.Equal([HabitsSetting.Interval], new HabitTrackerConfig { Period = HabitPeriod.Custom, HiddenParts = [HabitTrackerPart.Streak] }.ShownSettings);
+        Assert.Equal([HabitsSetting.RunWords], new HabitTrackerConfig { Period = HabitPeriod.Daily, HiddenParts = [HabitTrackerPart.History] }.ShownSettings);
     }
 
     [Fact]

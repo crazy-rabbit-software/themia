@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using Themia.App.Shell;
 using Themia.Core.Habits;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
@@ -9,34 +8,14 @@ using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-6408] The Habits widget's styles: the same list and log, three ways of drawing them.</summary>
-[JsonConverter(typeof(StyleJsonConverter<HabitTrackerStyle>))]
-public enum HabitTrackerStyle
-{
-    /// <summary>A row per habit: box, name, run and history dots ([S-1427]).</summary>
-    Dots = 0,
-
-    /// <summary>[S-6409] A calendar grid of the last weeks, per habit or for the whole list, by size.</summary>
-    Heatmap = 1,
-
-    /// <summary>[S-6410] The current period only: each name with its box, nothing else.</summary>
-    Checklist = 2,
-}
-
-/// <summary>[S-6074] The Habits rows that only some styles or periods use.</summary>
+/// <summary>[S-6074] The Habits rows that only some periods or parts use.</summary>
 public enum HabitsSetting
 {
     /// <summary>The custom period's minutes: only under the custom period.</summary>
     Interval,
 
-    /// <summary>[S-11531] Lines per row: the dots style's (a checklist row is one line).</summary>
-    Lines,
-
-    /// <summary>[S-11531] The run in words: the dots style's, while the run is shown.</summary>
+    /// <summary>[S-11531] The run in words: while the run is shown.</summary>
     RunWords,
-
-    /// <summary>[S-11532] A grid per habit: the heatmap's.</summary>
-    PerHabit,
 }
 
 /// <summary>
@@ -48,7 +27,7 @@ public enum HabitsSetting
 /// copying a widget copies the pointer, never a second diverging copy of the history.
 /// </para>
 /// </summary>
-public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>
+public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>
 {
     /// <summary>
     /// The list in the pool, or empty for "not chosen yet" — the widget then takes the device's
@@ -57,28 +36,9 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
     /// </summary>
     public string ListId { get; set; } = string.Empty;
 
-    /// <summary>[S-6408] Dots, heatmap or checklist: the widget's style.</summary>
-    public HabitTrackerStyle Style { get; set; } = HabitTrackerStyle.Dots;
-
-    private static readonly StyleOption[] HabitStyles =
-    [
-        StyleOption.Of(HabitTrackerStyle.Dots, HabitTrackerStr.Styles_Habits_Dots.Local(), 0xF127),
-        StyleOption.Of(HabitTrackerStyle.Heatmap, HabitTrackerStr.Styles_Habits_Heatmap.Local(), 0xF232),
-        StyleOption.Of(HabitTrackerStyle.Checklist, HabitTrackerStr.Styles_Habits_Checklist.Local(), 0xE9D5),
-    ];
-
-    IReadOnlyList<StyleOption> IStyled.Styles => HabitStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (HabitTrackerStyle)value;
-    }
-
     /// <summary>
-    /// [S-6408] [S-6074] The rows the page offers: the custom minutes under the custom period, and
-    /// the streak and history only on the dots, the one style that draws a run and a strip. The
-    /// values are kept for when the period or the style comes back.
+    /// [S-6074] The rows the page offers: the custom minutes under the custom period, the run in words while the run is
+    /// shown. The values are kept for when the period or the part comes back.
     /// </summary>
     [JsonIgnore]
     public IReadOnlyList<HabitsSetting> ShownSettings
@@ -91,19 +51,9 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
                 shown.Add(HabitsSetting.Interval);
             }
 
-            if (Style == HabitTrackerStyle.Dots)
+            if (PartRules.Shows(this, HabitTrackerPart.Streak))
             {
-                if (PartRules.Shows(this, HabitTrackerPart.Streak))
-                {
-                    shown.Add(HabitsSetting.RunWords);
-                }
-
-                shown.Add(HabitsSetting.Lines);
-            }
-
-            if (Style == HabitTrackerStyle.Heatmap)
-            {
-                shown.Add(HabitsSetting.PerHabit);
+                shown.Add(HabitsSetting.RunWords);
             }
 
             return shown;
@@ -116,24 +66,18 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
     /// <summary>[S-1422] The custom window, in minutes (1–1440). Read through <see cref="Cadence"/>, which clamps.</summary>
     public int CustomMinutes { get; set; } = HabitCadence.DefaultCustomMinutes;
 
-    /// <summary>[S-19000] The parts left out.</summary>
+    /// <summary>[S-19000] The parts left out: the run, the history dots or both (WR-85: what was the checklist).</summary>
     [JsonConverter(typeof(PartsJsonConverter<HabitTrackerPart>))]
     public List<HabitTrackerPart> HiddenParts { get; set; } = [];
-
-    /// <summary>[S-6408] [S-19002] The run is the Dots style's own.</summary>
-    bool IHasParts<HabitTrackerPart>.Offers(HabitTrackerPart part) => Style == HabitTrackerStyle.Dots;
 
     /// <summary>[S-11530] The habits shown, 1..12 (a new one 4); more scroll inside them. The height follows.</summary>
     public int Rows { get; set; } = HabitSizing.DefaultRows;
 
-    /// <summary>[S-11531] One line a row, or two (the rate, and the best run with the streaks): the dots style's.</summary>
+    /// <summary>[S-11531] One line a row, or two (the rate, and the best run with the streaks).</summary>
     public int Lines { get; set; } = 1;
 
     /// <summary>[S-11531] The run spelled out ("12 days") rather than a number: off by default.</summary>
     public bool RunWords { get; set; }
-
-    /// <summary>[S-11532] The heatmap: a grid per habit (its name over it) rather than one for the list.</summary>
-    public bool PerHabit { get; set; }
 
     [JsonIgnore]
     public HabitCadence Cadence => new(Enum.IsDefined(Period) ? Period : HabitPeriod.Daily, CustomMinutes);
@@ -144,7 +88,6 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
 
     public override WidgetConfig Clone() => new HabitTrackerConfig
     {
-        Style = Style,
         ListId = ListId,
         Period = Period,
         CustomMinutes = CustomMinutes,
@@ -152,7 +95,6 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
         Rows = Rows,
         Lines = Lines,
         RunWords = RunWords,
-        PerHabit = PerHabit,
     };
 
     public override IReadOnlyList<string> Repair()
@@ -188,14 +130,17 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
     }
 }
 
-/// <summary>[S-19000] A part of the habit tracker's face that can be left out.</summary>
+/// <summary>[S-19000] A part of the habit tracker's rows that can be left out (WR-85: both out is the current period only).</summary>
 public enum HabitTrackerPart
 {
-    /// <summary>The current run beside each habit (the Dots style's).</summary>
+    /// <summary>The current run as each row's value.</summary>
     Streak = 0,
+
+    /// <summary>[S-1426] The history dots at each row's end.</summary>
+    History = 1,
 }
 
-/// <summary>[S-19001] The habit tracker's part table: the current run is a detail of each habit.</summary>
+/// <summary>[S-19001] The habit tracker's part table: the run and the history are details of each habit.</summary>
 public sealed class HabitTrackerParts : IPartTable<HabitTrackerPart>
 {
     private HabitTrackerParts()
@@ -204,11 +149,12 @@ public sealed class HabitTrackerParts : IPartTable<HabitTrackerPart>
 
     public static PartGroup Group(HabitTrackerPart part) => part switch
     {
-        HabitTrackerPart.Streak => PartGroup.Details,
+        HabitTrackerPart.Streak or HabitTrackerPart.History => PartGroup.Details,
     };
 
     public static string Name(HabitTrackerPart part) => part switch
     {
         HabitTrackerPart.Streak => HabitTrackerStr.WidgetsB_Settings_Habits_Streaks_Label.Text(),
+        HabitTrackerPart.History => HabitTrackerStr.HabitTracker_Parts_History.Text(),
     };
 }

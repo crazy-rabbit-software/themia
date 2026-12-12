@@ -20,7 +20,7 @@ Sections, grouped by area (file order below; search for the heading).
 - **Look and layout.** Rows and the card edge; Single metrics (METRICS); Text widgets (TEXTS); Icon widgets (ICONS); Atoms and the universal spacing (ATOMS, retired); Looking like Windows; No card header (HEADERLESS); The widget family: tokens and blocks (FAMILY); Widget sizing (SIZE); Responsive layout (shared foundation); Adding a widget; Layout pass over the ported widgets; Widget polish 1 (POLISH-1); Widget polish 2: leftover parity and layout gaps (POLISH-2); The Set up button (R5-SETUP); One sample day (SAMPLE-DAY).
 - **Accounts and sign-in.** Where account data comes from; Accounts and sign-in.
 - **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
-- **Time, desk and launch widgets.** (Clock, Countdown, Stopwatch, Pomodoro, Quote, Sun, Moon, Scratchpad, Recycle Bin, Alarm, Notes, Clipboard, the Habit tracker, the Gallery, Recent files, the Desktop icon and the Folder are modules: their sections are their projects' `SPEC.md`, `src/Widgets/Themia.Widget.<Name>/`; so are Bluetooth, the seven power buttons and the thirteen quick-setting toggles, under System widgets, whose shared rules stay here.) Clock; Countdown and pomodoro; Stopwatch, alarm and drives (KARPO-2); Sun and moon; Audio visualizer (VISUALIZER); Clock, Sun & moon, Quote and Scratchpad: parity and the whole tile (PJ); Music and Pomodoro: parity and the whole tile (PF); Notes; Notes: note store and markdown editor; Clipboard and Countdown: the whole tile; Recent files (RECENT-FILES, the host's list); Recycle Bin (RECYCLE-BIN); Date (DATE); Habits; Own desktop icons: drops and app layouts (PD); Folder: the file browser (FOLDER, the host's file services); About and the settings file.
+- **Time, desk and launch widgets.** (Clock, Countdown, Stopwatch, Pomodoro, Quote, Sun, Moon, Scratchpad, Recycle Bin, Alarm, Notes, Clipboard, the Habit tracker, the Habit history, the Gallery, Recent files, the Desktop icon and the Folder are modules: their sections are their projects' `SPEC.md`, `src/Widgets/Themia.Widget.<Name>/`; so are Bluetooth, the seven power buttons and the thirteen quick-setting toggles, under System widgets, whose shared rules stay here.) Clock; Countdown and pomodoro; Stopwatch, alarm and drives (KARPO-2); Sun and moon; Audio visualizer (VISUALIZER); Clock, Sun & moon, Quote and Scratchpad: parity and the whole tile (PJ); Music and Pomodoro: parity and the whole tile (PF); Notes; Notes: note store and markdown editor; Clipboard and Countdown: the whole tile; Recent files (RECENT-FILES, the host's list); Recycle Bin (RECYCLE-BIN); Date (DATE); Habits; Own desktop icons: drops and app layouts (PD); Folder: the file browser (FOLDER, the host's file services); About and the settings file.
 - **Mail, calendar, tasks and online widgets.** (Every widget here is a module: Email, Calendar, Contacts, Next meeting, Tasks, RSS, Weather now, Weather forecast, Rain next hour, Air quality, Exchange rates, Stocks and the Video stream; their own behaviour is their projects' `SPEC.md`, and the sections named here keep what they share with the host: the mail, office and task services, the offline sync and the SDK's rules.) Mail; Calendar and contacts; Tasks; Mail: the whole tile; Calendar and contacts: the whole tile; Calendar: five styles and shared dates (CAL-SPLIT); Tasks: using the whole tile, and the rest of the original; Weather: current conditions and forecast; Feed, stocks and the web widgets: parity and the whole tile (OFF-E); Web widgets: video stream; Web widgets: size ladder and overlay; Offline sync (SYNC); Next meeting (NEXT-MEETING); Week planner (WEEK-PLANNER, removed); Air quality, rain and exchange rates (ONLINE-2); Weather graphs (WEATHER-GRAPHS).
 
 ---
@@ -2905,7 +2905,7 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   contacts | notifications); **Weather & sky** (weather summary, Weather facts › a widget a fact ([S-13900]), forecast, rain next
   hour, air quality | sun, moon); **News & markets** (stocks, exchange rates | feed); **Music & media** (now playing,
   audio visualizer, volume, mixer | gallery, video stream); **Notes & tools** (notes,
-  scratchpad, clipboard | habits, quote); **Files & apps** (folder,
+  scratchpad, clipboard | habits, habit history, quote); **Files & apps** (folder,
   shortcut, recent files, recycle bin); **System** (the CPU, memory, GPU, disk, network and ping readings, each
   beside its facts' family › | the top processes, the CPU's cores, the GPU's engines, the network adapters, screen time;
   [S-17430]); **Devices & power** (Battery › meter and details, Power buttons › the
@@ -4620,8 +4620,8 @@ widget on the properties panel ([S-6007], its one place, [S-6536]). Owning files
   accounts with tasks or more. Tasks: Show due date, Due and Important only for an account's tasks,
   Important only for one whose tasks can be important (Microsoft To Do, not Google). Calendar and
   week planner: Show contact birthdays while a chosen account has contacts (not CalDAV alone). Next
-  meeting: no calendar colours (it draws none), so Calendars only for an account with two or more. Habits: Interval under the custom period, streaks
-  and history in Dots. Pomodoro and Alarm: Volume while a sound is chosen. Contacts: the columns in
+  meeting: no calendar colours (it draws none), so Calendars only for an account with two or more. Habits: Interval under the custom period, the run
+  in words while the run shows. Pomodoro and Alarm: Volume while a sound is chosen. Contacts: the columns in
   Details. Screen time: the app list's Daily average over a week or a
   month. Debug: `--render editbar` opens a kind's menu (and a
   style's lines under Style) to look at them.
@@ -5224,7 +5224,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
 Owner's decision 2026-11-12 (Widget sizing (SIZE), [S-2438]): the last of the lists' and the office's
 kinds state their sizes and show what their config says at every size. Screen time is its total and its apps (`screenTime`, its styles
 Disk's looks, Value, Graph behind and Graph below, [S-11500], [S-19240]; `screenTimeApps`, [S-7400], [S-11510]; each in its
-module's `SPEC.md`), the habit tracker one ([S-11530]..[S-11532]), the calendar one
+module's `SPEC.md`), the habit tracker one ([S-11530], [S-11531]; its grid of weeks the habit history's, [S-19222]), the calendar one
 with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]; the kit's schedule states its
 rows for it, [S-11541]). Tests: each module's, `OfficeRecipesTests` (the groups).
 
@@ -7126,13 +7126,13 @@ Ports the original `widgets/others/habit-tracker/SPEC.md`.
   not break it; a gap does. Future, malformed and other-cadence keys are never counted.
 - **[S-1424]** Best run = longest consecutive run anywhere in the log under the cadence, using the
   same step as the streak.
-- [S-1425], [S-1427], [S-1428], [S-1982], [S-1429], [S-6408], [S-6409], [S-6410], [S-1430]: moved with the Habit tracker widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.HabitTracker/`).
+- [S-1425], [S-1427], [S-1428], [S-1982], [S-1429], [S-6408], [S-6409], [S-6410], [S-1430]: moved with the Habit tracker widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.HabitTracker/`); its styles are retired there (WR-85), the heatmap is the Habit history's (`src/Widgets/Themia.Widget.HabitHistory/`, [S-19220]..[S-19227]).
 - **[S-1426]** History dots (0–31, as many as the card's width holds, [S-14410]): oldest left, the current period right, from the same
   step as the streak; each dot's tooltip names its period in the cadence's units ("Week of Monday
   28 Sep 2026", "14:00, …", "September 2026"). A dot is 8 and round, 4 from the next, done in the
   accent and open in the track role (the Chart block's two, [S-6717]); they are the habit row's
   inline meter ([S-6711]). A narrower card shows fewer, dropping the oldest, and fewer than three none;
-  the name keeps its room (120) before them (`HabitSizing.HistoryFor`).
+  the name keeps its room (120) before them (`HabitSizing.HistoryFor`). They are the tracker's part `history`, hidden alone ([S-11531]).
 - Not ported: original S-10 compact header default (no compact header mode here), S-12 equal-slice
   rows (Fluent fixed rows, S-213), S-13 drag reorder (above), S-21 legacy migration (no backwards
   compatibility).
@@ -8063,7 +8063,7 @@ A moment in time (`HoveredInstant`, `InstantLink(at, subject)`, a hover):
 A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDate`, [S-3620]) other followers:
 
 - **[S-11920]** The day under the pointer is shared: a calendar's day ([S-11923]), a forecast's day, a
-  planner's day head, a screen-time chart's day, a cell of the habit tracker's one grid ([S-11924]): parts that are a
+  planner's day head, a screen-time chart's day, a cell of the habit history's one grid ([S-11924]): parts that are a
   day, one per day in their widget. A task, an event and a habit's dot are on a day and are not it ([S-11965]).
   Every day part a follower draws lights for it in the one look: a row, cell or head takes the
   item layer's hover fill (`LinkLights<DateLink>`, `LinkLook.Row`), a chart's or a set of marks' day stays
@@ -8082,7 +8082,7 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
   A day redrawn under the pointer lets its hover go.
 - **[S-11924]** `weatherForecast` publishes and lights a day's row, column, cell or (curve) column marker
   behind the line (`screenTime`'s days no longer: they are the one chart, which has no pointed day, 2026-12-11);
-  `habitTracker` the cells of its one heatmap for the
+  `habitHistory` the cells of its one grid for the
   list as marks of their day, under a daily cadence (`HabitPeriods.Day`, [S-11926]); a habit's dot and a cell of a
   habit's own grid are that habit's day, one of several on it, and take no part ([S-11965]).
 - **[S-11925]** *(Retired by [S-11965], 2026-11-19: the rows on a day are not the day; `tasks` takes no part,
@@ -8232,7 +8232,7 @@ Topics:
 | `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | none |
 | `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
 | `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `networkDownload`, `networkUpload`, `ping`, `stock` |
-| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitTracker`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitTracker`, `weatherForecast` |
+| `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitHistory`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitHistory`, `weatherForecast` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
 | `HoveredFile` | Hover | `desktopItem`, `folder`, `recentFiles` | `desktopItem`, `folder`, `recentFiles` |
 | `HoveredDrive` | Hover | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` | `disk`, `diskRead`, `diskWrite`, `drive`, `driveCapacity`, `driveFileSystem`, `driveFree`, `driveType`, `driveUsed`, `drives`, `folder` |

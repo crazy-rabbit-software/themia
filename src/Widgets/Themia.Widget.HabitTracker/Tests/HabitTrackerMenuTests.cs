@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Themia.Widget.HabitTracker.Tests;
 
-/// <summary>[S-1429] The Habits widget's options on its page: the dots' own under Style, the lists, the resets, the data folder.</summary>
+/// <summary>[S-1429] The Habits widget's options on its page: its parts under Style, the lists, the resets, the data folder.</summary>
 public sealed class HabitTrackerMenuTests
 {
     private int _saves;
@@ -27,29 +27,26 @@ public sealed class HabitTrackerMenuTests
 
     private static Pool Two() => new([new("a", "Gym", [new("h1", "Run", []), new("h2", "Lift", [])]), new("b", "Reading", [])]);
 
-    private static string ListTitle => HabitTrackerStr.WidgetsB_Settings_Habits_List.Text();
+    private static string ListTitle => Str.WidgetsB_Settings_Habits_List.Text();
 
     private static SettingsLine Line(WidgetMenuLines lines, string text) => lines.Lines.Single(l => l.Text == text);
 
     [Fact]
-    public void S11531_S14410_the_dots_offer_streaks_words_and_lines_under_style_never_a_history_count_and_the_checklist_nothing()
+    public void S11531_S14410_the_parts_words_and_lines_under_style_never_a_history_count()
     {
         Assert.Equal(
             [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), HabitTrackerStr.HabitTracker_RunWords.Text(), Str.Kit_Lines.Text()],
-            Build(new HabitTrackerConfig { Style = HabitTrackerStyle.Dots }, Two()).StyleLines.Select(l => l.Text));
+            Build(new HabitTrackerConfig(), Two()).StyleLines.Select(l => l.Text));
 
-        // [S-19003] The run is its part, in the Details card.
-        Assert.Equal([HabitTrackerStr.WidgetsB_Settings_Habits_Streaks_Label.Text()], Build(new HabitTrackerConfig { Style = HabitTrackerStyle.Dots }, Two()).StyleLines[0].Children!.Select(l => l.Text));
-        Assert.Empty(Build(new HabitTrackerConfig { Style = HabitTrackerStyle.Checklist }, Two()).StyleLines);
-    }
+        // [S-19003] The run and the history dots are its parts, in the Details card.
+        Assert.Equal(
+            [HabitTrackerStr.WidgetsB_Settings_Habits_Streaks_Label.Text(), HabitTrackerStr.HabitTracker_Parts_History.Text()],
+            Build(new HabitTrackerConfig(), Two()).StyleLines[0].Children!.Select(l => l.Text));
 
-    [Fact]
-    public void S11532_the_heatmap_offers_a_grid_per_habit_and_then_its_rows()
-    {
-        var shared = Build(new HabitTrackerConfig { Style = HabitTrackerStyle.Heatmap }, Two());
-        Assert.Equal([HabitTrackerStr.HabitTracker_PerHabit.Text()], shared.StyleLines.Select(l => l.Text));
-        Assert.DoesNotContain(shared.Lines, l => l.Text == Str.Kit_Rows.Text());
-        Assert.Contains(Build(new HabitTrackerConfig { Style = HabitTrackerStyle.Heatmap, PerHabit = true }, Two()).Lines, l => l.Text == Str.Kit_Rows.Text());
+        // The run hidden: its words go with it; the lines stay.
+        Assert.Equal(
+            [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Str.Kit_Lines.Text()],
+            Build(new HabitTrackerConfig { HiddenParts = [HabitTrackerPart.Streak] }, Two()).StyleLines.Select(l => l.Text));
     }
 
     [Fact]
@@ -59,12 +56,12 @@ public sealed class HabitTrackerMenuTests
         pool.FilePath = @"C:\Data\habits.json";
         var lines = Build(new HabitTrackerConfig(), pool);
         Assert.Equal(
-            [Str.Kit_Rows.Text(), ListTitle, "|", HabitTrackerStr.WidgetsB_Settings_Habits_Resets_Label.Text(), "|", HabitTrackerStr.WidgetsB_Settings_Habits_DataFolder_Label.Text()],
+            [Str.Kit_Rows.Text(), ListTitle, "|", Str.WidgetsB_Settings_Habits_Resets_Label.Text(), "|", HabitTrackerStr.WidgetsB_Settings_Habits_DataFolder_Label.Text()],
             lines.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
 
         var custom = Build(new HabitTrackerConfig { Period = HabitPeriod.Custom }, pool);
         Assert.Equal(
-            [Str.Kit_Rows.Text(), ListTitle, "|", HabitTrackerStr.WidgetsB_Settings_Habits_Resets_Label.Text(), HabitTrackerStr.HabitTracker_IntervalLabel.Text(), "|", HabitTrackerStr.WidgetsB_Settings_Habits_DataFolder_Label.Text()],
+            [Str.Kit_Rows.Text(), ListTitle, "|", Str.WidgetsB_Settings_Habits_Resets_Label.Text(), Str.WidgetsB_Settings_Habits_IntervalLabel.Text(), "|", HabitTrackerStr.WidgetsB_Settings_Habits_DataFolder_Label.Text()],
             custom.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
     }
 
@@ -77,7 +74,7 @@ public sealed class HabitTrackerMenuTests
 
         var gym = lists.Children!.Single(l => l.Text == "Gym");
         Assert.True(gym.Checked);
-        Assert.Equal(HabitTrackerStr.WidgetsB_Settings_Habits_HabitCount.Plural(2), gym.Value);
+        Assert.Equal(Str.WidgetsB_Settings_Habits_HabitCount.Plural(2), gym.Value);
         gym.Action!();
         Assert.Equal(0, _saves);
 
@@ -91,7 +88,7 @@ public sealed class HabitTrackerMenuTests
     {
         var pool = Two();
         var config = new HabitTrackerConfig { ListId = "a" };
-        Line(Build(config, pool), ListTitle).Children!.Single(l => l.Text == HabitTrackerStr.WidgetsB_Settings_Habits_AddList.Text()).Action!();
+        Line(Build(config, pool), ListTitle).Children!.Single(l => l.Text == Str.WidgetsB_Settings_Habits_AddList.Text()).Action!();
 
         Assert.Equal(3, pool.Lists.Count);
         Assert.Equal(pool.Lists[^1].Id, config.ListId);
@@ -115,14 +112,14 @@ public sealed class HabitTrackerMenuTests
     {
         var pool = Two();
         var delete = Line(Build(new HabitTrackerConfig { ListId = "a" }, pool), ListTitle).Children!
-            .Single(l => l.Text == HabitTrackerStr.WidgetsB_Settings_Habits_DeleteList.Text());
+            .Single(l => l.Text == Str.WidgetsB_Settings_Habits_DeleteList.Text());
         Assert.True(delete.Danger);
 
         _confirm = delete.Confirm;
         Assert.Equal(2, pool.Lists.Count);
         var confirm = Assert.IsType<SettingsConfirm>(_confirm);
-        Assert.Equal(HabitTrackerStr.WidgetsB_Settings_Habits_DeleteQuestion.Text(), confirm.Question);
-        Assert.Equal(HabitTrackerStr.WidgetsB_Settings_Habits_DeleteFull.Plural(2, ("name", "Gym")), confirm.Detail);
+        Assert.Equal(Str.WidgetsB_Settings_Habits_DeleteQuestion.Text(), confirm.Question);
+        Assert.Equal(Str.WidgetsB_Settings_Habits_DeleteFull.Plural(2, ("name", "Gym")), confirm.Detail);
 
         confirm.Done();
         Assert.Null(pool.Find("a"));
@@ -145,7 +142,7 @@ public sealed class HabitTrackerMenuTests
     public void S1429_the_interval_is_read_by_the_cadence_rule()
     {
         var config = new HabitTrackerConfig { Period = HabitPeriod.Custom };
-        _asked = Typed.Ask(Line(Build(config, Two()), HabitTrackerStr.HabitTracker_IntervalLabel.Text()));
+        _asked = Typed.Ask(Line(Build(config, Two()), Str.WidgetsB_Settings_Habits_IntervalLabel.Text()));
         var ask = _asked!;
 
         Assert.NotNull(ask.Refuse("0"));

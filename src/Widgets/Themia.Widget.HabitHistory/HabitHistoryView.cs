@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Habits;
 using Themia.Core.Localization;
@@ -10,40 +11,184 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
-using Themia.Widget.HabitTracker;
+using Themia.Widget.HabitHistory;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-6409] [S-11532] [S-15770] The heatmap style: the last weeks as a calendar grid, per habit (its name over its
-/// own grid, the current period's cell ticking it as its box does; the config's rows of habits) or one
-/// grid for the whole list shaded by how many were done, as the config says (<see cref="HabitHeatmap.Plan"/>).
-/// Every cell is a box of one fixed size from the card's top edge, touching, the newest week on its right edge; a wider
-/// card holds more weeks, a taller one more habits' grids, never larger cells.
-/// The cells are rebuilt only when the grid's shape changes; a tick or a rollover recolours them.
+/// [S-19221] [S-19222] [S-19223] A habit list's last weeks as a calendar grid: per habit (its name over its own grid, the
+/// current period's cell ticking it as the tracker's box does; the config's rows of habits) or one grid for the whole list
+/// shaded by how many were done, as the config says (<see cref="HabitHeatmap.Plan"/>). Every cell is a box of one fixed
+/// size from the card's top edge, touching, the weeks from its left edge; a wider card holds more weeks, a taller one more
+/// habits' grids, never larger cells. The cells are rebuilt only when the grid's shape changes; a tick or a rollover
+/// recolours them.
+/// <para>
+/// The habits are the device-wide pool's (<see cref="IWidgetHost.Habits"/>), the habit tracker's too: this widget points at
+/// a list and draws what the pool holds, its one write the current period's tick through the pool's write path.
+/// </para>
 /// </summary>
-internal sealed partial class HabitTrackerView
+internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware
 {
+    private readonly IWidgetHost _host;
     private readonly Canvas _heat = new() { Visibility = Visibility.Collapsed, Margin = ListEdge.Margin };
     private readonly List<Border> _heatCells = [];
     private readonly List<TextBlock> _heatNames = [];
     private (bool PerHabit, int Weeks, double Box, int Habits) _heatShape;
 
-    private bool IsHeatmap => _config.Style == HabitTrackerStyle.Heatmap;
+    /// <summary>[S-19227] Why there is no grid: no pool, no list, no habit.</summary>
+    private readonly MessageView _message = new();
 
-    /// <summary>The heatmap's canvas joins the rows' cell of the grid; built once with the view.</summary>
-    private void BuildHeatmap()
+    /// <summary>The ticker subscription at the cadence the view needs now (<see cref="Ticker.Slot"/>).</summary>
+    private readonly Ticker.Slot _tick = new();
+
+    private IWidgetSurface? _surface;
+    private Ticker? _ticker;
+    private IHabitLists? _pool;
+    private HabitHistoryConfig _config = new();
+    private HabitList? _habitList;
+    private WidgetArea _area;
+
+    /// <summary>The period every cell is drawn against, read from the clock once per render.</summary>
+    private HabitBucket _current;
+
+    private bool _resolving;
+    private bool _detached;
+
+    public HabitHistoryView(IWidgetHost host)
     {
-        SetRow(_heat, 0);
-        SetRowSpan(_heat, 3);
+        _host = host;
         Children.Add(_heat);
+        Children.Add(_message);
     }
 
-    /// <summary>Show the heatmap (or not) and draw it at the tile's size.</summary>
+    /// <inheritdoc />
+    public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    public void Attach(Ticker ticker, WidgetConfig config)
+    {
+        _ticker = ticker;
+        _pool = _host.Habits;
+        _links.Join(_surface?.Links);
+
+        if (_pool is not null)
+        {
+            _pool.Changed += OnPoolChanged;
+        }
+
+        ApplyConfig(config);
+    }
+
+    public void ApplyConfig(WidgetConfig config)
+    {
+        _config = config as HabitHistoryConfig ?? new HabitHistoryConfig();
+        ResolveList();
+
+        if (_tick.Set(_ticker, _config.TickInterval, OnTick))
+        {
+            return;
+        }
+
+        Render();
+    }
+
+    public void ApplySize(WidgetArea area)
+    {
+        _area = area;
+        Render();
+    }
+
+    /// <summary>Whether a habit can be ticked here: a list is chosen and the pool can be written.</summary>
+    private bool Writable => _pool is { Writable: true } && _habitList is not null;
+
+    private IReadOnlyList<Habit> Habits => _habitList?.Habits ?? [];
+
+    /// <summary>
+    /// [S-1420] Find the list this widget shows, as the tracker does: with none chosen the device's first list (one created
+    /// only when there is none), remembered; a list that was deleted is not replaced, the widget says so.
+    /// </summary>
+    private void ResolveList()
+    {
+        if (_pool is null || _resolving)
+        {
+            _habitList = null;
+            return;
+        }
+
+        if (string.IsNullOrEmpty(_config.ListId))
+        {
+            _resolving = true;
+
+            try
+            {
+                if (_pool.FirstOrCreate() is { } id)
+                {
+                    _config.ListId = id;
+                    _surface?.RequestSave();
+                }
+            }
+            finally
+            {
+                _resolving = false;
+            }
+        }
+
+        _habitList = _pool.Find(_config.ListId);
+    }
+
+    /// <summary>[S-1422] The only reason it wakes: the current period's cell moves on when the period does.</summary>
+    private void OnTick()
+    {
+        if (_detached || (_habitList is not null && Bucket(DateTimeOffset.Now).Key == _current.Key))
+        {
+            return;
+        }
+
+        Render();
+    }
+
+    private void OnPoolChanged()
+    {
+        if (_detached || _resolving)
+        {
+            return;
+        }
+
+        _habitList = _pool?.Find(_config.ListId);
+        Render();
+    }
+
+    private HabitBucket Bucket(DateTimeOffset moment) => HabitPeriods.At(moment, _config.Cadence, TimeZoneInfo.Local);
+
+    /// <summary>Draw the grid, the clock read once for every cell.</summary>
+    private void Render()
+    {
+        if (_detached)
+        {
+            return;
+        }
+
+        _current = Bucket(DateTimeOffset.Now);
+        var count = Habits.Count;
+        if (count == 0)
+        {
+            // [S-19227] The habit widgets' one sentence in the message base, in place of the grid.
+            var (problem, sentence) = HabitStates.Empty(_pool, _habitList, _config.ListId);
+            _message.Show(problem ? StatusKind.Problem : StatusKind.Empty, HabitHistoryModule.Glyph, sentence);
+        }
+        else
+        {
+            _message.Hide();
+        }
+
+        LayHeatmap(count);
+    }
+
+    /// <summary>Show the grid (or not) and draw it at the card's size.</summary>
     private void LayHeatmap(int count)
     {
-        var show = IsHeatmap && count > 0 && _area.IsMeasured;
+        var show = count > 0 && _area.IsMeasured;
         _heat.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 
         if (!show)
@@ -56,7 +201,7 @@ internal sealed partial class HabitTrackerView
             return;
         }
 
-        // [S-15770] The canvas stands on the card's top edge (ListEdge): its room is the card's whole box, clipped there.
+        // [S-19223] The canvas stands on the card's top edge (ListEdge): its room is the card's whole box, clipped there.
         var width = Math.Max(0, _area.Width);
         var height = Math.Max(0, _area.Height + FamilySpace.Inset);
         _heat.Width = width;
@@ -68,11 +213,11 @@ internal sealed partial class HabitTrackerView
         var habits = Habits;
         var cadence = _config.Cadence;
         var firstDay = LocaleFormat.FirstDayOfWeek(Strings.Current);
-        // [S-15787] The history's whole weeks, then the next week's periods still to come in a column the right edge cuts.
+        // [S-19224] The history's whole weeks, then the next week's periods still to come in a column the right edge cuts.
         var periods = (IReadOnlyList<HabitBucket?>)[.. HabitHeatmap.Cells(_current, cadence, TimeZoneInfo.Local, plan.History, firstDay), .. Enumerable.Repeat<HabitBucket?>(null, (plan.Weeks - plan.History) * HabitHeatmap.Rows)];
         var logs = habits.Select(h => HabitRules.Log(h.Log)).ToList();
 
-        // [S-15770] A grid per habit: every habit's block the card reaches, touching, the last cut by its foot.
+        // [S-19223] A grid per habit: every habit's block the card reaches, touching, the last cut by its foot.
         var grids = plan.PerHabit ? HabitHeatmap.Blocks(height, count, plan) : 1;
         var shape = (plan.PerHabit, plan.Weeks, plan.Box, grids);
         if (shape != _heatShape)
@@ -81,7 +226,7 @@ internal sealed partial class HabitTrackerView
             _heatShape = shape;
         }
 
-        // [S-11532] [S-15770] [S-15787] The weeks from the card's left edge, touching, the last cut by its right edge (WR-3,
+        // [S-19222] [S-19223] [S-19224] The weeks from the card's left edge, touching, the last cut by its right edge (WR-3,
         // WR-4); the rows from the top edge down, each box on a whole pixel.
         var scale = grid.Raster;
         var y = 0.0;
@@ -107,7 +252,7 @@ internal sealed partial class HabitTrackerView
                 cell.Visibility = Visibility.Visible;
                 if (periods[i] is not { } period)
                 {
-                    // [S-15787] A period still to come: an empty track, saying nothing and ticking nothing.
+                    // [S-19224] A period still to come: an empty track, saying nothing and ticking nothing.
                     Shade(cell, 0);
                     ToolTipService.SetToolTip(cell, null);
                     AutomationProperties.SetName(cell, string.Empty);
@@ -123,7 +268,7 @@ internal sealed partial class HabitTrackerView
                 {
                     var done = HabitRules.IsDone(logs[g], period);
                     Shade(cell, done ? 1 : 0);
-                    var label = (done ? HabitTrackerStr.WidgetsB_Habits_DotDone : HabitTrackerStr.WidgetsB_Habits_DotNotDone).Format(("period", when));
+                    var label = (done ? Str.WidgetsB_Habits_DotDone : Str.WidgetsB_Habits_DotNotDone).Format(("period", when));
                     ToolTipService.SetToolTip(cell, label);
                     AutomationProperties.SetName(cell, label);
 
@@ -134,7 +279,7 @@ internal sealed partial class HabitTrackerView
                 {
                     var done = logs.Count(log => HabitRules.IsDone(log, period));
                     Shade(cell, HabitHeatmap.Fill(done, count));
-                    var label = HabitTrackerStr.Styles_Habits_Cell.Format(("period", when), ("done", done), ("count", count));
+                    var label = HabitHistoryStr.HabitHistory_Cell.Format(("period", when), ("done", done), ("count", count));
                     ToolTipService.SetToolTip(cell, label);
                     AutomationProperties.SetName(cell, label);
                     cell.Tag = null;
@@ -146,9 +291,9 @@ internal sealed partial class HabitTrackerView
     }
 
     /// <summary>
-    /// [S-6409] A cell's mark is a column of the Chart block ([S-6717]): the track, filled from its foot in
+    /// [S-19221] A cell's mark is a column of the Chart block ([S-6717]): the track, filled from its foot in
     /// the accent to <paramref name="fill"/> (a habit's own cell is empty or full; a shared one is the
-    /// share of the list done), never an opacity per share. [S-15770] The mark stands in its box's padding.
+    /// share of the list done), never an opacity per share. [S-19223] The mark stands in its box's padding.
     /// </summary>
     private static void Shade(Border cell, double fill)
     {
@@ -184,7 +329,7 @@ internal sealed partial class HabitTrackerView
             {
                 var radius = HabitHeatmap.Radius(plan.Cell);
 
-                // [S-15770] The box is the item (the pointer's, touching the next); the mark stands in its padding.
+                // [S-19223] The box is the item (the pointer's, touching the next); the mark stands in its padding.
                 var cell = new Border
                 {
                     Width = plan.Box,
@@ -230,7 +375,7 @@ internal sealed partial class HabitTrackerView
         _heatShape = default;
     }
 
-    /// <summary>[S-6409] A tap on a habit's current-period cell ticks it, as its box would; every other cell only says what it was.</summary>
+    /// <summary>[S-19221] A tap on a habit's current-period cell ticks it, as its box in the tracker would; every other cell only says what it was.</summary>
     private void OnHeatCellTapped(object sender, TappedRoutedEventArgs args)
     {
         if (sender is Border { Tag: string habitId })
@@ -238,5 +383,35 @@ internal sealed partial class HabitTrackerView
             args.Handled = true;
             Toggle(habitId);
         }
+    }
+
+    /// <summary>[S-1421] Tick or un-tick the current period, the clock read once for the write.</summary>
+    private void Toggle(string habitId)
+    {
+        if (Writable && _habitList is { } list)
+        {
+            var key = Bucket(DateTimeOffset.Now).Key;
+            _pool!.Update(list.Id, habits => HabitLists.ToggleHabit(habits, habitId, key));
+        }
+    }
+
+    public void Detach()
+    {
+        if (_detached)
+        {
+            return;
+        }
+
+        _detached = true;
+        _links.Leave();
+
+        if (_pool is not null)
+        {
+            _pool.Changed -= OnPoolChanged;
+        }
+
+        _tick.Dispose();
+        ClearHeatmap();
+        _ticker = null;
     }
 }

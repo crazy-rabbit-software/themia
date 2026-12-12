@@ -1,10 +1,4 @@
 {
-  "habitTracker.intervalLabel": "Interval",
-  "habitTracker.lists.namePlaceholder": "Lijstnaam",
-  "styles.habits.cell": "{period}: {done} van {count}",
-  "styles.habits.checklist": "Checklist",
-  "styles.habits.dots": "Stippen",
-  "styles.habits.heatmap": "Heatmap",
   "widgetsA.catalog.habits.description": "Dagelijks afvinken en reeksen",
   "widgetsA.catalog.habits.label": "Gewoonten",
   "widgetsB.habits.addHabit": "Een gewoonte toevoegen",
@@ -13,11 +7,7 @@
   "widgetsB.habits.done": "Gedaan {when}",
   "widgetsB.habits.doneOf": "{done} van {total} gedaan {when}",
   "widgetsB.habits.doneOfLast": "{done} van de laatste {units} gedaan",
-  "widgetsB.habits.dotDone": "{period}: gedaan",
-  "widgetsB.habits.dotNotDone": "{period}: niet gedaan",
-  "widgetsB.habits.empty": "Nog geen gewoonten.",
   "widgetsB.habits.inARow": "{units} op rij",
-  "widgetsB.habits.listDeleted": "Deze gewoontelijst is verwijderd.\nKies een lijst in het menu van deze widget, in de bewerkmodus.",
   "widgetsB.habits.markDone": "Markeren als gedaan {when}",
   "widgetsB.habits.markNotDone": "Markeren als niet gedaan {when}",
   "widgetsB.habits.namePlaceholder": "Naam van gewoonte",
@@ -26,33 +16,8 @@
   "widgetsB.habits.notDone": "Niet gedaan {when}",
   "widgetsB.habits.stateDone": "{name}, gedaan {when}",
   "widgetsB.habits.stateNotDone": "{name}, niet gedaan {when}",
-  "widgetsB.habits.unavailable": "Gewoonten zijn niet beschikbaar.",
-  "widgetsB.habits.unreadable": "De gewoontelijsten konden niet worden gelezen.",
   "widgetsB.habits.untitled": "Naamloze gewoonte",
-  "widgetsB.settings.habits.addList": "Een lijst toevoegen",
-  "widgetsB.settings.habits.customInterval": "Aangepast interval",
   "widgetsB.settings.habits.dataFolder.desc": "De gewoontelijsten staan op deze pc in habits.json",
   "widgetsB.settings.habits.dataFolder.label": "Gegevensmap",
-  "widgetsB.settings.habits.deleteQuestion": "Deze lijst verwijderen?",
-  "widgetsB.settings.habits.deleteEmpty": "“{name}” wordt van deze pc verwijderd.",
-  "widgetsB.settings.habits.deleteFull": {
-    "one": "“{name}” en de {count} gewoonte erin, met de geschiedenis, worden van deze pc verwijderd. Dit kan niet ongedaan worden gemaakt.",
-    "other": "“{name}” en de {count} gewoonten erin, met hun geschiedenis, worden van deze pc verwijderd. Dit kan niet ongedaan worden gemaakt."
-  },
-  "widgetsB.settings.habits.deleteList": "Deze lijst verwijderen",
-  "widgetsB.settings.habits.everyDay": "Elke dag",
-  "widgetsB.settings.habits.everyHour": "Elk uur",
-  "widgetsB.settings.habits.everyMonth": "Elke maand",
-  "widgetsB.settings.habits.everyWeek": "Elke week",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} gewoonte",
-    "other": "{count} gewoonten"
-  },
-  "widgetsB.settings.habits.interval.desc": "Minuten per periode, {min} tot {max}",
-  "widgetsB.settings.habits.list": "Gewoontelijst",
-  "widgetsB.settings.habits.listsUnavailable": "Gewoontelijsten zijn niet beschikbaar.",
-  "widgetsB.settings.habits.noLists": "Nog geen gewoontelijsten op deze pc.",
-  "widgetsB.settings.habits.resets.label": "Opnieuw instellen",
-  "widgetsB.settings.habits.streaks.label": "Reeksen weergeven",
-  "widgetsB.settings.habits.untitledList": "Naamloze lijst"
+  "widgetsB.settings.habits.streaks.label": "Reeksen weergeven"
 }

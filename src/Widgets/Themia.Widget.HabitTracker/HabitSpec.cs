@@ -20,7 +20,7 @@ public static class HabitSpec
 
     public const string DeleteId = "delete";
 
-    public static KitSpec Spec { get; } = new(KitRowLook.Check, KitShow.Subtitle | KitShow.When, static () => HabitTrackerStr.WidgetsB_Habits_Untitled.Text(), static () => HabitTrackerStr.WidgetsB_Habits_Empty.Text(), KitTime.None)
+    public static KitSpec Spec { get; } = new(KitRowLook.Check, KitShow.Subtitle | KitShow.When, static () => HabitTrackerStr.WidgetsB_Habits_Untitled.Text(), static () => Str.WidgetsB_Habits_Empty.Text(), KitTime.None)
     {
         AddLabel = static () => HabitTrackerStr.WidgetsB_Habits_AddHabit.Text(),
         AddPlaceholder = static () => HabitTrackerStr.WidgetsB_Habits_NamePlaceholder.Text(),

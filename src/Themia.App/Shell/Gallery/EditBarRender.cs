@@ -422,6 +422,10 @@ internal static partial class EditBarRender
         PropsCard[] music = [new(new WidgetId("music"), 140, 160, 360, 120, true)];
         PropsCard[] stream = [new(new WidgetId("videoStream"), 140, 160, 320, 200, true)];
 
+        // [S-11531] The habit tracker, a kind of one look (WR-85): its parts at the top of its Settings; the habit history's page.
+        PropsCard[] habits = [new(new WidgetId("habitTracker"), 140, 160, 300, 150, true)];
+        PropsCard[] habitHistory = [new(new WidgetId("habitHistory"), 140, 160, 300, 140, true)];
+
         // [S-19010] An item base kind's details beside its checklist: the Details card (Contacts' search box: Controls) on the
         // Style tab of a styled kind, at the top of Settings for a single meeting.
         PropsCard[] meetings = [new(new WidgetId("meetings"), 140, 160, 320, 200, true)];
@@ -492,6 +496,8 @@ internal static partial class EditBarRender
             (clock, "parts-clock-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (stream, "parts-videostream-controls", "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
             (stream, "parts-videostream-details", "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (habits, "parts-habittracker-details", "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (habitHistory, "habithistory", null, null, null),
             (meetings, "details-meetings", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (meeting, "details-meeting", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (email, "details-email", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),

@@ -1,10 +1,4 @@
 {
-  "habitTracker.intervalLabel": "ช่วงเวลา",
-  "habitTracker.lists.namePlaceholder": "ชื่อรายการ",
-  "styles.habits.cell": "{period}: {done} จาก {count}",
-  "styles.habits.checklist": "รายการตรวจสอบ",
-  "styles.habits.dots": "จุด",
-  "styles.habits.heatmap": "แผนที่ความร้อน",
   "widgetsA.catalog.habits.description": "การทำเครื่องหมายรายวันและสถิติต่อเนื่อง",
   "widgetsA.catalog.habits.label": "นิสัย",
   "widgetsB.habits.addHabit": "เพิ่มนิสัย",
@@ -13,11 +7,7 @@
   "widgetsB.habits.done": "ทำแล้ว{when}",
   "widgetsB.habits.doneOf": "ทำแล้ว {done} จาก {total} {when}",
   "widgetsB.habits.doneOfLast": "ทำแล้ว {done} จาก {units} ล่าสุด",
-  "widgetsB.habits.dotDone": "{period}: ทำแล้ว",
-  "widgetsB.habits.dotNotDone": "{period}: ยังไม่ได้ทำ",
-  "widgetsB.habits.empty": "ยังไม่มีนิสัย",
   "widgetsB.habits.inARow": "ติดต่อกัน {units}",
-  "widgetsB.habits.listDeleted": "รายการนิสัยนี้ถูกลบแล้ว\nเลือกรายการในเมนูของวิดเจ็ตนี้ในโหมดแก้ไข",
   "widgetsB.habits.markDone": "ทำเครื่องหมายว่าทำแล้ว{when}",
   "widgetsB.habits.markNotDone": "ทำเครื่องหมายว่ายังไม่ได้ทำ{when}",
   "widgetsB.habits.namePlaceholder": "ชื่อนิสัย",
@@ -26,31 +16,8 @@
   "widgetsB.habits.notDone": "ยังไม่ได้ทำ{when}",
   "widgetsB.habits.stateDone": "{name} ทำแล้ว{when}",
   "widgetsB.habits.stateNotDone": "{name} ยังไม่ได้ทำ{when}",
-  "widgetsB.habits.unavailable": "นิสัยไม่พร้อมใช้งาน",
-  "widgetsB.habits.unreadable": "ไม่สามารถอ่านรายการนิสัยได้",
   "widgetsB.habits.untitled": "นิสัยที่ไม่มีชื่อ",
-  "widgetsB.settings.habits.addList": "เพิ่มรายการ",
-  "widgetsB.settings.habits.customInterval": "ช่วงเวลาที่กำหนดเอง",
   "widgetsB.settings.habits.dataFolder.desc": "รายการนิสัยถูกเก็บไว้ในพีซีเครื่องนี้ใน habits.json",
   "widgetsB.settings.habits.dataFolder.label": "โฟลเดอร์ข้อมูล",
-  "widgetsB.settings.habits.deleteQuestion": "ลบรายการนี้หรือไม่",
-  "widgetsB.settings.habits.deleteEmpty": "\"{name}\" จะถูกลบออกจากพีซีเครื่องนี้",
-  "widgetsB.settings.habits.deleteFull": {
-    "other": "\"{name}\" และ {count} นิสัยในรายการ พร้อมประวัติ จะถูกลบออกจากพีซีเครื่องนี้ การดำเนินการนี้ไม่สามารถเลิกทำได้"
-  },
-  "widgetsB.settings.habits.deleteList": "ลบรายการนี้",
-  "widgetsB.settings.habits.everyDay": "ทุกวัน",
-  "widgetsB.settings.habits.everyHour": "ทุกชั่วโมง",
-  "widgetsB.settings.habits.everyMonth": "ทุกเดือน",
-  "widgetsB.settings.habits.everyWeek": "ทุกสัปดาห์",
-  "widgetsB.settings.habits.habitCount": {
-    "other": "{count} นิสัย"
-  },
-  "widgetsB.settings.habits.interval.desc": "นาทีต่อช่วง {min} ถึง {max}",
-  "widgetsB.settings.habits.list": "รายการนิสัย",
-  "widgetsB.settings.habits.listsUnavailable": "รายการนิสัยไม่พร้อมใช้งาน",
-  "widgetsB.settings.habits.noLists": "ยังไม่มีรายการนิสัยบนพีซีเครื่องนี้",
-  "widgetsB.settings.habits.resets.label": "รีเซ็ต",
-  "widgetsB.settings.habits.streaks.label": "แสดงสถิติต่อเนื่อง",
-  "widgetsB.settings.habits.untitledList": "รายการที่ไม่มีชื่อ"
+  "widgetsB.settings.habits.streaks.label": "แสดงสถิติต่อเนื่อง"
 }

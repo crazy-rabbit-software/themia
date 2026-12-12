@@ -12,8 +12,8 @@ namespace Themia.Modules.Tests;
 /// <summary>
 /// [S-44] The local-store widgets' settings as users have them, generated once with the build from
 /// before they became projects (`d02d36bf`; Fixtures/state-local-configured.json, ids w00.., not
-/// anyone's real file): the note shown and its text size, two habit trackers (list, style, period,
-/// custom minutes, history, streak), the clipboard's capacity and timestamps, an alarm (time, days,
+/// anyone's real file): the note shown and its text size, a habit history and a habit tracker (list,
+/// period, custom minutes, the tracker's parts: WR-85), the clipboard's capacity and timestamps, an alarm (time, days,
 /// label, sound, volume, snooze), the focus session's length and do not disturb, the three screen
 /// time widgets' periods, style and figures, a gallery folder and a gallery sticker, notifications.
 /// Each widget reads it from its own module's JSON context once it moves; this pins that the file
@@ -45,10 +45,11 @@ public sealed class LocalStateFixtureTests
 
         var notes = Assert.IsType<NotesConfig>(configs[0]);
         Assert.Equal("1a2b3c4d5e6f708192a3b4c5d6e7f809", notes.NoteId);
-        var weekly = Assert.IsType<HabitTrackerConfig>(configs[1]);
-        Assert.Equal(("list-weekly", HabitTrackerStyle.Heatmap, HabitPeriod.Weekly, false), (weekly.ListId, weekly.Style, weekly.Period, Themia.Sdk.Parts.PartRules.Shows(weekly, Themia.Core.Model.HabitTrackerPart.Streak)));
+        var weekly = Assert.IsType<Themia.Widget.HabitHistory.HabitHistoryConfig>(configs[1]);
+        Assert.Equal(("list-weekly", HabitPeriod.Weekly, false), (weekly.ListId, weekly.Period, weekly.PerHabit));
         var custom = Assert.IsType<HabitTrackerConfig>(configs[2]);
-        Assert.Equal(("list-morning", HabitTrackerStyle.Checklist, HabitPeriod.Custom, 90), (custom.ListId, custom.Style, custom.Period, custom.CustomMinutes));
+        Assert.Equal(("list-morning", HabitPeriod.Custom, 90), (custom.ListId, custom.Period, custom.CustomMinutes));
+        Assert.Equal([Themia.Core.Model.HabitTrackerPart.Streak, Themia.Core.Model.HabitTrackerPart.History], custom.HiddenParts);
         var clipboard = Assert.IsType<ClipboardConfig>(configs[3]);
         Assert.Equal((120, false), (clipboard.Capacity, Themia.Sdk.Parts.PartRules.Shows(clipboard, Themia.Core.Model.ClipboardPart.Timestamp)));
         var alarm = Assert.IsType<AlarmConfig>(configs[4]);

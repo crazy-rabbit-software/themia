@@ -7,10 +7,9 @@ using Themia.Sdk.Parts;
 namespace Themia.Core.Habits;
 
 /// <summary>
-/// [S-11530]..[S-11532] The habit tracker's sizes, from its config alone, on the family's tokens: each
-/// style its own. The rows' styles (Dots, Checklist) are the habits' rows and the add row (28) at their optimal (whole
-/// grid cells), the config's rows a new one's height; the heatmap one grid for the list (one height) or a grid per habit
-/// (the config's rows a new one's). [S-14500] Every cell between: the rows the card holds stretch to fill it. Pure.
+/// [S-11530] [S-11531] The habit tracker's sizes, from its config alone, on the family's tokens: the habits' rows and the
+/// add row (28) at their optimal (whole grid cells), the config's rows a new one's height, the least width what its shown
+/// parts need. [S-14500] Every cell between. Pure.
 /// </summary>
 public static class HabitSizing
 {
@@ -29,19 +28,16 @@ public static class HabitSizing
     /// <summary>The widest a card grows: past it a row is a sentence across a room.</summary>
     public const double Widest = 520;
 
-    /// <summary>The narrowest a heatmap reads at: a few months of weeks.</summary>
-    public const double HeatmapNarrowest = 200;
-
     public static int ClampRows(int rows) => Math.Clamp(rows, MinRows, MaxRows);
 
-    /// <summary>[S-11531] The lines a row draws: one in a checklist, the config's (1 or 2) in the dots.</summary>
+    /// <summary>[S-11531] The lines a row draws: the config's (1 or 2).</summary>
     public static int Lines(HabitTrackerConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return config.Style == HabitTrackerStyle.Dots ? Math.Clamp(config.Lines, 1, 2) : 1;
+        return Math.Clamp(config.Lines, 1, 2);
     }
 
-    /// <summary>[S-11531] A dots row's parts but its dots: the inset either side, the check, the name's room and the run as the config shows it.</summary>
+    /// <summary>[S-11531] A row's parts but its dots: the inset either side, the check, the name's room and the run as the config shows it.</summary>
     public static double DotsChrome(HabitTrackerConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
@@ -57,13 +53,14 @@ public static class HabitSizing
     /// <summary>
     /// [S-1426] [S-14410] How many past periods a dots row shows in a card <paramref name="width"/> wide: as many dots as
     /// the room past the check, the name's room and the run holds, 0..<see cref="HabitRules.MaxHistory"/>; fewer than
-    /// <see cref="HabitLayout.MinDots"/> are no history (none). The card's, never a setting (owner, 2026-11-20:
+    /// <see cref="HabitLayout.MinDots"/> are no history (none); with the part History hidden none at any width.
+    /// The card's, never a setting (owner, 2026-11-20:
     /// "Anything that's just 'how many of the same item' (days, hours, weeks, processes) follows the card's size").
     /// </summary>
     public static int HistoryFor(HabitTrackerConfig config, double width)
     {
         ArgumentNullException.ThrowIfNull(config);
-        if (config.Style != HabitTrackerStyle.Dots || !double.IsFinite(width))
+        if (!PartRules.Shows(config, HabitTrackerPart.History) || !double.IsFinite(width))
         {
             return 0;
         }
@@ -73,27 +70,14 @@ public static class HabitSizing
         return dots < HabitLayout.MinDots ? 0 : dots;
     }
 
-    /// <summary>[S-11530]..[S-11532] The sizing of <paramref name="config"/>.</summary>
+    /// <summary>[S-11530] [S-11531] The sizing of <paramref name="config"/>.</summary>
     public static WidgetSizing Sizing(HabitTrackerConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         var rows = ClampRows(config.Rows);
 
-        if (config.Style == HabitTrackerStyle.Heatmap)
-        {
-            // [S-15770] From the card's top edge to its foot: the list's one grid (one height), or Rows of the habits' blocks.
-            var heat = ItemGrid.Default();
-            if (!config.PerHabit)
-            {
-                var height = HabitHeatmap.BlockOf(false, heat);
-                return WidgetSizing.Range(new(HeatmapNarrowest, height), new(NaturalWidth, height), new(Widest, height));
-            }
-
-            double Blocks(int n) => n * HabitHeatmap.BlockOf(true, heat);
-            return WidgetSizing.Range(new(HeatmapNarrowest, Blocks(MinRows)), new(NaturalWidth, Blocks(rows)), new(Widest, Blocks(MaxRows)));
-        }
-
-        var least = config.Style == HabitTrackerStyle.Dots ? Math.Max(Narrowest, Math.Ceiling(DotsChrome(config) / FamilySpace.S1) * FamilySpace.S1) : Narrowest;
+        // [S-11531] The least holds the shown parts but the dots (the check, the name's room and the run), at least the narrowest a row reads at.
+        var least = Math.Max(Narrowest, Math.Ceiling(DotsChrome(config) / FamilySpace.S1) * FamilySpace.S1);
 
         // [S-14500] The habits' rows and the add row under them at their optimal, from the card's top edge to its foot edge.
         var grid = ItemGrid.Default();
