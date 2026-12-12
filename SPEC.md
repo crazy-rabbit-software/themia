@@ -4667,6 +4667,13 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
 - **[S-19007]** **The item base is on the contract.** `IItemParts` is `IHasParts<ItemPart>` plus its `PartOrder`; its table is
   `ItemParts` (the base's words; a kind may name a part its own way on its checklist, a device's end its "Percentage"). An
   item list may leave every part out (no `KeepsOne`): its items then show their title ([S-16950]).
+- **[S-19008]** **The guards** (`PartsGuardTests`): no widget config holds a public `bool` named `Show*` (nor `SearchBox`,
+  `YearNumbers`, `HoverControls`) but the names on a shrink-only list, each with why (a filter of which items a list holds,
+  how a name reads, or an item base kind's own piece still open); every enum a config's `IHasParts<T>` names has its
+  `IPartTable<T>`, and that table names and groups every member, no two names alike in one kind.
+- **[S-19009]** **A kit list's fields follow its parts.** A kit config's `Shows` (the planner's `KitShow`) is derived from
+  the parts shown, never stored; the kit has no switch line of its own (`KitMenuLines.Shows` is gone), its parts' cards stand
+  there ([S-19003]). RSS is the reference: `source` (the site's icon and name), `preview`, `date`.
 
 ## About and the settings file
 
