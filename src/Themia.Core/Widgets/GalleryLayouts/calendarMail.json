@@ -2,7 +2,7 @@
   "titles": true,
   "columns": [
     {
-      "width": 44,
+      "width": 62,
       "sections": [
         {
           "widgets": [
@@ -10,12 +10,19 @@
               "pick": "calendarWeek",
               "x": 0,
               "y": 0,
-              "w": 44,
+              "w": 62,
+              "h": 26
+            },
+            {
+              "pick": "calendar",
+              "x": 0,
+              "y": 30,
+              "w": 28,
               "h": 26
             },
             {
               "pick": "calendarYear",
-              "x": 0,
+              "x": 30,
               "y": 30,
               "w": 32,
               "h": 28
@@ -25,30 +32,44 @@
       ]
     },
     {
-      "width": 32,
+      "width": 28,
       "sections": [
         {
           "widgets": [
             {
-              "pick": "calendar",
-              "x": 0,
-              "y": 0,
-              "w": 32,
-              "h": 26
-            },
-            {
               "pick": "calendarDay",
               "x": 0,
-              "y": 30,
-              "w": 32,
+              "y": 0,
+              "w": 28,
               "h": 19
+            },
+            {
+              "pick": "calendarAgenda",
+              "x": 0,
+              "y": 23,
+              "w": 28,
+              "h": 18
+            },
+            {
+              "pick": "meetings",
+              "x": 0,
+              "y": 45,
+              "w": 28,
+              "h": 12
+            },
+            {
+              "pick": "meeting",
+              "x": 0,
+              "y": 61,
+              "w": 28,
+              "h": 6
             }
           ]
         }
       ]
     },
     {
-      "width": 27,
+      "width": 26,
       "sections": [
         {
           "widgets": [
@@ -56,21 +77,21 @@
               "pick": "contacts",
               "x": 0,
               "y": 0,
-              "w": 27,
+              "w": 26,
               "h": 23
             },
             {
               "pick": "contact",
               "x": 0,
               "y": 27,
-              "w": 27,
+              "w": 26,
               "h": 6
             },
             {
               "pick": "tasks",
               "x": 0,
               "y": 37,
-              "w": 27,
+              "w": 26,
               "h": 21
             }
           ]
@@ -78,7 +99,7 @@
       ]
     },
     {
-      "width": 27,
+      "width": 25,
       "sections": [
         {
           "widgets": [
@@ -86,29 +107,15 @@
               "pick": "email",
               "x": 0,
               "y": 0,
-              "w": 27,
+              "w": 25,
               "h": 20
             },
             {
               "pick": "notifications",
               "x": 0,
               "y": 24,
-              "w": 27,
+              "w": 25,
               "h": 20
-            },
-            {
-              "pick": "meetings",
-              "x": 0,
-              "y": 48,
-              "w": 27,
-              "h": 12
-            },
-            {
-              "pick": "meeting",
-              "x": 0,
-              "y": 64,
-              "w": 27,
-              "h": 6
             }
           ]
         }
