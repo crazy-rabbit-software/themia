@@ -23,7 +23,11 @@ internal sealed partial class ContactsView : IWidgetPreviewState
 
     public async Task ShowPreviewStateAsync(string state)
     {
-        _config.HiddenDetails = state is "nobox" or "opened" ? [Themia.Core.Model.ContactsDetail.Search] : [];
+        // The states without the box hide it; every other state draws what the card's config says (a render's --config too).
+        if (state is "nobox" or "opened")
+        {
+            _config.HiddenDetails = [Themia.Core.Model.ContactsDetail.Search];
+        }
         DrawnConfig = _config.StandsSearch ? null : _config;
         if (state is "none" or "noAccount" or "offline" or "stale")
         {
