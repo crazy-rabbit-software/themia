@@ -63,7 +63,8 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   feed's line is its address without the scheme, dragged to reorder ([S-3732]), its submenu Change address… and
   Remove; Add… asks for an address; both are checked by `WebInput` as they are typed (the trust
   boundary: refused with the reason, never repaired, trimmed when given), and Add… is greyed at 12.
-  Then the kit's switches (`KitMenuLines.Shows`): Show source, Show preview, Show date; and
+  Its parts `source`, `preview` (hidden on a new card) and `date` stand in the Details card at the top ([S-19003]: Show
+  source, Show preview, Show date; `RssConfig.Shows`, the kit's fields, follows from them); and
   **Articles**, 5 to 50 in steps of 5 (`KitMenuLines.Count`, a choice of dots, [S-3726]). How often the
   feeds are asked is ⚙ › Online updates › Feeds', followed, no link row ([S-3590], [S-3749]).
 

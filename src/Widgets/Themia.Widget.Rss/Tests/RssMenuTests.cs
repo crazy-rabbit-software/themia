@@ -33,9 +33,6 @@ public sealed class RssMenuTests
         Assert.Equal(
             [
                 RssStr.WidgetsC_Rss_Settings_Feeds.Text(),
-                RssStr.WidgetsC_Rss_Settings_Source_Label.Text(),
-                RssStr.WidgetsC_Rss_Settings_Preview_Label.Text(),
-                RssStr.WidgetsC_Rss_Settings_Date_Label.Text(),
                 RssStr.WidgetsC_Rss_Settings_Articles.Text(),
                 Str.Kit_Rows.Text(),
                 Str.Kit_Density.Text(),
@@ -44,7 +41,12 @@ public sealed class RssMenuTests
 
         // [S-3590] How often the feeds are asked is the settings': followed, no link row ([S-3749]).
         Assert.DoesNotContain(lines.Lines, l => l.LinkTo is not null);
-        Assert.Empty(lines.StyleLines);
+
+        // [S-19003] The three fields are its parts, in the Details card at the top.
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Assert.Single(lines.StyleLines).Text);
+        Assert.Equal(
+            [RssStr.WidgetsC_Rss_Settings_Source_Label.Text(), RssStr.WidgetsC_Rss_Settings_Preview_Label.Text(), RssStr.WidgetsC_Rss_Settings_Date_Label.Text()],
+            lines.StyleLines[0].Children!.Select(l => l.Text));
     }
 
     [Fact]
@@ -119,9 +121,9 @@ public sealed class RssMenuTests
     public void S7510_a_field_switch_turns_it_off_and_saves()
     {
         var config = new RssConfig();
-        Line(Build(config).Lines, RssStr.WidgetsC_Rss_Settings_Source_Label.Text()).Action!();
+        Line(Build(config).StyleLines[0].Children!, RssStr.WidgetsC_Rss_Settings_Source_Label.Text()).Action!();
 
-        Assert.False(config.ShowSource);
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.RssPart.Source));
         Assert.Equal(1, _saves);
     }
 

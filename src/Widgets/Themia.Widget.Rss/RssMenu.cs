@@ -7,7 +7,9 @@ using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.Parts;
 
 namespace Themia.Widget.Rss;
 
@@ -32,14 +34,10 @@ internal static class RssMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
+        // [S-19003] Its parts, the site, the summary and the age, in the Details card at the top.
+        PartLines.Add<RssPart, RssParts>(menu, config);
         menu.Lines.Add(WidgetMenuLines.SetsUp(Feeds(menu, config)));
         menu.Lines.Add(SettingsLine.Separator);
-        menu.Lines.AddRange(KitMenuLines.Shows(menu,
-        [
-            new(RssStr.WidgetsC_Rss_Settings_Source_Label.Text(), () => config.ShowSource, on => config.ShowSource = on),
-            new(RssStr.WidgetsC_Rss_Settings_Preview_Label.Text(), () => config.ShowPreview, on => config.ShowPreview = on),
-            new(RssStr.WidgetsC_Rss_Settings_Date_Label.Text(), () => config.ShowDate, on => config.ShowDate = on),
-        ]));
         menu.Lines.Add(KitMenuLines.Count(menu, Glyphs.Count, RssStr.WidgetsC_Rss_Settings_Articles.Text(), config.EffectiveMaxItems, 5, 50, 5, value => config.MaxItems = value));
 
         // [S-11403] [S-17330] How many headlines and their density; the columns are the card's width ([S-14410]).

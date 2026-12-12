@@ -39,9 +39,11 @@
               }
             ],
             "maxItems": 35,
-            "showSource": false,
-            "showPreview": false,
-            "showDate": false
+            "hiddenParts": [
+              "source",
+              "preview",
+              "date"
+            ]
           }
         },
         {
@@ -72,9 +74,7 @@
               }
             ],
             "maxItems": 5,
-            "showSource": true,
-            "showPreview": true,
-            "showDate": true
+            "hiddenParts": []
           }
         },
         {
@@ -108,9 +108,9 @@
               }
             ],
             "maxItems": 20,
-            "showSource": true,
-            "showPreview": false,
-            "showDate": true
+            "hiddenParts": [
+              "preview"
+            ]
           }
         },
         {
@@ -137,9 +137,7 @@
             "density": "Regular",
             "feeds": [],
             "maxItems": 20,
-            "showSource": true,
-            "showPreview": true,
-            "showDate": true
+            "hiddenParts": []
           }
         }
       ]

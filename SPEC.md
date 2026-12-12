@@ -1904,8 +1904,8 @@ The shared parts a list widget is built from, and the rules they keep (design an
   else the named ones still signed in.
 - **[S-7063]** `KitMenuLines`: a kit widget's standard lines on its properties menu ([S-3719];
   user request 2026-10-19: they were `KitRows`, a settings page's rows), built only from the menu's
-  vocabulary: the accounts it reads, a count (`Count`, a number, [S-3726]), its optional fields
-  (`Shows`, switches); a free input is the menu's ask or list, checked by the widget's own validator
+  vocabulary: the accounts it reads, a count (`Count`, a number, [S-3726]); its optional fields
+  are its parts' cards ([S-19003]), the kit's `KitShow` derived from them; a free input is the menu's ask or list, checked by the widget's own validator
   as it is typed ([S-3721], [S-3729]). One Accounts submenu: "Every <kind> account" (on by default,
   accounts added later join), then a switch per signed-in account, its provider or problem at the
   end (turning Every off starts from every account there is; the last chosen one is greyed), then
