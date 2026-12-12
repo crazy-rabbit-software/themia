@@ -48,7 +48,7 @@ namespace Themia.Widget.DesktopItem;
 /// <c>.Layout.cs</c> the icon layout and icon only's name past the cell ([S-13970]..[S-13975]).
 /// </para>
 /// </summary>
-internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, IWidgetSurfaceAware, IWidgetDropTarget, IWidgetTopEdge, IDesktopIconView
+internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, IWidgetSurfaceAware, IWidgetDropTarget, IWidgetTopEdge, IWidgetCorners, IDesktopIconView
 {
     private const string Scope = "desktop-item";
 
@@ -102,6 +102,14 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         {
             PlaceChrome(DesktopCell.Highlight(args.NewSize.Width, args.NewSize.Height));
             PlaceOverhang();
+
+            // [S-5614] The name wraps in the box as it is drawn (its whole grid cells; the view keeps the card's box,
+            // ApplyCorners), not the cell's own width.
+            _name.TextMaxWidth = DesktopCell.NameWidth(_size, _layout, args.NewSize.Width);
+            if (_box is not null && _layout == DesktopIconLayout.Below)
+            {
+                _box.Width = _name.TextMaxWidth;
+            }
         };
         Relook(_size, _layout);
 
@@ -472,6 +480,16 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
 
         // [S-13974] Icon only's name shows while pointed at, focused or renamed.
         PaintName(focus);
+    }
+
+    /// <summary>
+    /// [S-5614] [S-5612] The view's highlight is the whole card box, so the view reaches every edge and keeps the card's box
+    /// where the card is transparent ([S-17250]: any other view is given 12 more at each side there, and an icon's name,
+    /// which wraps at its box's width, then ran over its neighbours). The corners stay the selection look's own.
+    /// </summary>
+    public void ApplyCorners(CornerRadius corners)
+    {
+        // ignore: the highlight is the desktop selection's shape (SelectionLook.DesktopIcon), never the card's corners.
     }
 
     private void Render()
