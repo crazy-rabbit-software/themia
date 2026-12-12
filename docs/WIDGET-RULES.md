@@ -319,6 +319,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   well and not just every widget under an own section necessarily"
 - **WR-85 A style says how a widget shows it, never what it shows.** 2026-12-12: "the screentime widget is wrong with the
   style. the style right now gives what it shows, but it should say how it shows it."
+  Asked the same day where the app list goes once the style only picks a look, he chose "Own widget": screen time is the
+  total alone, the app list a widget of its own, as Top processes is beside CPU.
 
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
