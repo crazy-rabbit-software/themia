@@ -57,7 +57,7 @@ public sealed class StateChangeTests
         var widget = state.Views[0].Widgets[1];
 
         // A widget's page writes into its config, then asks for the state's write.
-        ((ClockConfig)widget.Config).ShowSeconds = true;
+        ((ClockConfig)widget.Config).HiddenParts = [];
         Assert.True(writer.Write(_ => { }));
         var change = writer.TakeChange();
 
@@ -127,7 +127,7 @@ public sealed class StateChangeTests
 
         // A write whose owner drew nothing (relayout: false), then another.
         Assert.True(writer.Write(_ => moved.Y = 0.4));
-        Assert.True(writer.Write(_ => ((ClockConfig)changed.Config).ShowSeconds = true));
+        Assert.True(writer.Write(_ => ((ClockConfig)changed.Config).HiddenParts = []));
 
         var change = writer.TakeChange();
         Assert.Equal([moved.Id], change.Moved);
@@ -164,7 +164,7 @@ public sealed class StateChangeTests
         var version = history.Version;
 
         Assert.True(writer.Write(s => s.Design.CornerRadiusPx = 2));
-        Assert.True(writer.Write(_ => ((ClockConfig)state.Views[0].Widgets[1].Config).ShowSeconds = true));
+        Assert.True(writer.Write(_ => ((ClockConfig)state.Views[0].Widgets[1].Config).HiddenParts = []));
 
         Assert.Equal(version, history.Version);
         Assert.Equal(UndoAction.Move, history.Undo(state));

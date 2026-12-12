@@ -223,7 +223,7 @@ public sealed class NoticesBootTests : IDisposable
 
         var clock = Assert.IsType<ClockConfig>(widgets[0].Config);
         Assert.Equal(ClockStyle.Digital, clock.Style);
-        Assert.False(clock.ShowSeconds);
+        Assert.False(clock.DrawsSeconds);
 
         // No desktop icon is seeded, of either source: Windows' own desktop icons arrive as desktop items
         // through the reconcile ([S-5500], [S-5520]), and an own icon is the user's to add.
@@ -269,7 +269,7 @@ public sealed class NoticesBootTests : IDisposable
 
         var clock = Assert.IsType<ClockConfig>(widgets[0].Config);
         Assert.Equal(ClockStyle.Digital, clock.Style);
-        Assert.False(clock.ShowSeconds);
+        Assert.False(clock.DrawsSeconds);
         Assert.Equal(FillKind.Transparent, widgets[0].Background.Kind);
 
         Assert.Equal(MonthStyle.Month, Assert.IsType<CalendarWidgetConfig>(widgets[1].Config).Style);

@@ -28,8 +28,8 @@ public sealed class ClockDigitsHostTests
     [Fact]
     public void S1115_an_arabic_clock_reads_in_arabic_digits_at_the_same_length()
     {
-        var latin = ClockFormatter.Read(At(9, 5, 7), Utc(c => c.ShowSeconds = true), Locale.En, use24Hour: true);
-        var arabic = ClockFormatter.Read(At(9, 5, 7), Utc(c => c.ShowSeconds = true), Locale.Ar, use24Hour: true);
+        var latin = ClockFormatter.Read(At(9, 5, 7), Utc(c => c.HiddenParts = []), Locale.En, use24Hour: true);
+        var arabic = ClockFormatter.Read(At(9, 5, 7), Utc(c => c.HiddenParts = []), Locale.Ar, use24Hour: true);
 
         Assert.Equal("٠٩:٠٥:٠٧", arabic.Time);
         Assert.Equal(latin.Time.Length, arabic.Time.Length);

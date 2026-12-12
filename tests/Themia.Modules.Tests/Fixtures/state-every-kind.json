@@ -27,7 +27,9 @@
           "config": {
             "kind": "clock",
             "style": "digital",
-            "showSeconds": false,
+            "hiddenParts": [
+              "seconds"
+            ],
             "offsetMode": "None"
           }
         },

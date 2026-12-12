@@ -55,8 +55,8 @@ public class ClockFormatterTests
     [Fact]
     public void Seconds_appear_only_when_asked_for()
     {
-        Assert.Equal("14:07", ClockFormatter.Read(At(14, 7, 42), Utc(c => c.ShowSeconds = false), Locale.En, use24Hour: true).Time);
-        Assert.Equal("14:07:42", ClockFormatter.Read(At(14, 7, 42), Utc(c => c.ShowSeconds = true), Locale.En, use24Hour: true).Time);
+        Assert.Equal("14:07", ClockFormatter.Read(At(14, 7, 42), Utc(c => c.HiddenParts = [Themia.Core.Model.ClockPart.Seconds]), Locale.En, use24Hour: true).Time);
+        Assert.Equal("14:07:42", ClockFormatter.Read(At(14, 7, 42), Utc(c => c.HiddenParts = []), Locale.En, use24Hour: true).Time);
     }
 
     [Fact]
@@ -100,10 +100,10 @@ public class ClockFormatterTests
     [Fact]
     public void A_clock_without_seconds_only_asks_to_be_woken_once_a_minute()
     {
-        Assert.Equal(TimeSpan.FromMinutes(1), new ClockConfig { ShowSeconds = false, Style = ClockStyle.Digital }.TickInterval);
-        Assert.Equal(TimeSpan.FromSeconds(1), new ClockConfig { ShowSeconds = true }.TickInterval);
+        Assert.Equal(TimeSpan.FromMinutes(1), new ClockConfig { HiddenParts = [Themia.Core.Model.ClockPart.Seconds], Style = ClockStyle.Digital }.TickInterval);
+        Assert.Equal(TimeSpan.FromSeconds(1), new ClockConfig { HiddenParts = [] }.TickInterval);
 
-        Assert.Equal(TimeSpan.FromSeconds(1), new ClockConfig { ShowSeconds = true, Style = ClockStyle.Analog }.TickInterval);
+        Assert.Equal(TimeSpan.FromSeconds(1), new ClockConfig { HiddenParts = [], Style = ClockStyle.Analog }.TickInterval);
     }
 
     [Theory]
@@ -117,15 +117,15 @@ public class ClockFormatterTests
     {
         // Was every second for the analog face whatever the seconds switch said: no second hand
         // drawn, and the whole face redrawn sixty times a minute for a minute hand's tenth of a degree.
-        Assert.Equal(TimeSpan.FromMinutes(1), new ClockConfig { ShowSeconds = false, Style = style }.TickInterval);
+        Assert.Equal(TimeSpan.FromMinutes(1), new ClockConfig { HiddenParts = [Themia.Core.Model.ClockPart.Seconds], Style = style }.TickInterval);
     }
 
     [Fact]
     public void S51_a_face_without_its_second_hand_stands_its_minute_hand_on_the_whole_minute()
     {
-        var withSeconds = ClockFormatter.Read(At(3, 30, 30), Utc(c => { c.Style = ClockStyle.Analog; c.ShowSeconds = true; }), Locale.En, use24Hour: true);
-        var without = ClockFormatter.Read(At(3, 30, 30), Utc(c => { c.Style = ClockStyle.Analog; c.ShowSeconds = false; }), Locale.En, use24Hour: true);
-        var onTheMinute = ClockFormatter.Read(At(3, 30, 0), Utc(c => { c.Style = ClockStyle.Analog; c.ShowSeconds = false; }), Locale.En, use24Hour: true);
+        var withSeconds = ClockFormatter.Read(At(3, 30, 30), Utc(c => { c.Style = ClockStyle.Analog; c.HiddenParts = []; }), Locale.En, use24Hour: true);
+        var without = ClockFormatter.Read(At(3, 30, 30), Utc(c => { c.Style = ClockStyle.Analog; c.HiddenParts = [Themia.Core.Model.ClockPart.Seconds]; }), Locale.En, use24Hour: true);
+        var onTheMinute = ClockFormatter.Read(At(3, 30, 0), Utc(c => { c.Style = ClockStyle.Analog; c.HiddenParts = [Themia.Core.Model.ClockPart.Seconds]; }), Locale.En, use24Hour: true);
 
         Assert.Equal(183, withSeconds.MinuteAngle, 3);
         Assert.Equal(180, without.MinuteAngle, 3);
@@ -141,7 +141,7 @@ public class ClockFormatterTests
     [InlineData(ClockStyle.Minimal, false)]
     public void S6015_words_and_the_minimal_clock_never_draw_seconds_nor_wake_for_them(ClockStyle style, bool seconds)
     {
-        var config = new ClockConfig { ShowSeconds = true, Style = style };
+        var config = new ClockConfig { HiddenParts = [], Style = style };
 
         Assert.Equal(seconds, config.DrawsSeconds);
         Assert.Equal(seconds ? TimeSpan.FromSeconds(1) : TimeSpan.FromMinutes(1), config.TickInterval);

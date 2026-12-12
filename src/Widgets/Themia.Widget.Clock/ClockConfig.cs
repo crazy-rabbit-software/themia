@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Parts;
 using Themia.Widget.Clock;
 
 namespace Themia.Core.Model;
@@ -38,17 +39,41 @@ public enum ClockOffsetMode
     Local = 2,
 }
 
-/// <summary>[S-6074] The clock's rows that only some styles draw.</summary>
+/// <summary>[S-6074] The clock's rows that only some styles draw (its seconds are a part, <see cref="ClockPart"/>).</summary>
 public enum ClockSetting
 {
-    /// <summary>Seconds: the faces that tick them ([S-6015]).</summary>
-    Seconds,
-
     /// <summary>The offset line, under the zone.</summary>
     Offset,
 }
 
-public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSetting>, IContentAligned, IDrawsItems
+/// <summary>[S-19000] A part of the clock's face that can be left out.</summary>
+public enum ClockPart
+{
+    /// <summary>[S-6015] The seconds: the faces that tick them; a new clock leaves them out.</summary>
+    Seconds = 0,
+}
+
+/// <summary>[S-19001] The clock's part table: its seconds are a detail, left out on a new clock.</summary>
+public sealed class ClockParts : IPartTable<ClockPart>
+{
+    private ClockParts()
+    {
+    }
+
+    public static PartGroup Group(ClockPart part) => part switch
+    {
+        ClockPart.Seconds => PartGroup.Details,
+    };
+
+    public static string Name(ClockPart part) => part switch
+    {
+        ClockPart.Seconds => ClockStr.Clock_SecondsLabel.Text(),
+    };
+
+    public static bool StartsHidden(ClockPart part) => part == ClockPart.Seconds;
+}
+
+public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSetting>, IContentAligned, IDrawsItems, IHasParts<ClockPart>
 {
     /// <summary>[S-6573] Only the flip clock's cards are items (<c>FlipCard</c>); every other face is the card's own text.</summary>
     bool IDrawsItems.DrawsItems => Style == ClockStyle.Flip;
@@ -77,7 +102,12 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
         set => Style = (ClockStyle)value;
     }
 
-    public bool ShowSeconds { get; set; }
+    /// <summary>[S-19000] The parts left out; a new clock leaves out its seconds.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<ClockPart>))]
+    public List<ClockPart> HiddenParts { get; set; } = PartRules.Initial<ClockPart, ClockParts>();
+
+    /// <summary>[S-6015] [S-19002] Words come in five-minute steps and the minimal clock is the time alone: neither draws seconds.</summary>
+    bool IHasParts<ClockPart>.Offers(ClockPart part) => Style is not (ClockStyle.Word or ClockStyle.Minimal);
 
     /// <summary>
     /// [S-1480] IANA id of the zone to show ("Asia/Tokyo"), or null for the machine's own zone. Resolved
@@ -90,7 +120,7 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     public override WidgetConfig Clone() => new ClockConfig
     {
         Style = Style,
-        ShowSeconds = ShowSeconds,
+        HiddenParts = [.. HiddenParts ?? []],
         TimeZoneId = TimeZoneId,
         OffsetMode = OffsetMode,
     };
@@ -113,7 +143,7 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     public bool ZoneMissing => !string.IsNullOrWhiteSpace(TimeZoneId) && !IsWorldClock;
 
     /// <summary>
-    /// [S-6074] The rows the menu offers: seconds where the face ticks them; the offset line wherever there
+    /// [S-6074] The rows the menu offers (the seconds are a part, offered where the face ticks them): the offset line wherever there
     /// is a line under the time, so not on the minimal clock ([S-6014]). The date is the Date widget's
     /// ([S-12805]). The line's size is its step's ([S-6741]): the clock has no text size of its own. The zone
     /// applies to every style; the alignment is the selection's page's ([S-6580]).
@@ -128,14 +158,7 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
                 return [];
             }
 
-            var shown = new List<ClockSetting>(2);
-            if (Style != ClockStyle.Word)
-            {
-                shown.Add(ClockSetting.Seconds);
-            }
-
-            shown.Add(ClockSetting.Offset);
-            return shown;
+            return [ClockSetting.Offset];
         }
     }
 
@@ -144,7 +167,7 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     /// minimal clock is the time alone ([S-6013], [S-6014]).
     /// </summary>
     [JsonIgnore]
-    public bool DrawsSeconds => ShowSeconds && Style is not (ClockStyle.Word or ClockStyle.Minimal);
+    public bool DrawsSeconds => PartRules.Shows(this, ClockPart.Seconds);
 
     /// <summary>
     /// [S-52] The tick cadence this config actually needs: every second only while seconds are drawn
@@ -161,7 +184,7 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     /// </summary>
     public override IReadOnlyList<string> Repair()
     {
-        var repairs = new List<string>();
+        var repairs = new List<string>(PartRules.Repair<ClockPart, ClockParts>(this, "clock"));
 
         if (!Enum.IsDefined(OffsetMode))
         {

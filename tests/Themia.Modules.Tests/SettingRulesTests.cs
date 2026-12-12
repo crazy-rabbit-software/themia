@@ -18,10 +18,10 @@ namespace Themia.Core.Tests;
 public class SettingRulesTests
 {
     [Theory]
-    [InlineData(ClockStyle.Digital, new[] { ClockSetting.Seconds, ClockSetting.Offset })]
-    [InlineData(ClockStyle.Analog, new[] { ClockSetting.Seconds, ClockSetting.Offset })]
-    [InlineData(ClockStyle.Stacked, new[] { ClockSetting.Seconds, ClockSetting.Offset })]
-    [InlineData(ClockStyle.Flip, new[] { ClockSetting.Seconds, ClockSetting.Offset })]
+    [InlineData(ClockStyle.Digital, new[] { ClockSetting.Offset })]
+    [InlineData(ClockStyle.Analog, new[] { ClockSetting.Offset })]
+    [InlineData(ClockStyle.Stacked, new[] { ClockSetting.Offset })]
+    [InlineData(ClockStyle.Flip, new[] { ClockSetting.Offset })]
     [InlineData(ClockStyle.Word, new[] { ClockSetting.Offset })]
     [InlineData(ClockStyle.Minimal, new ClockSetting[0])]
     public void S6074_the_clock_offers_the_lines_its_style_draws(ClockStyle style, ClockSetting[] rows)
@@ -32,8 +32,8 @@ public class SettingRulesTests
     {
         foreach (var style in Enum.GetValues<ClockStyle>())
         {
-            var clock = new ClockConfig { Style = style, ShowSeconds = true };
-            Assert.Equal(clock.DrawsSeconds, clock.Offers(ClockSetting.Seconds));
+            var clock = new ClockConfig { Style = style, HiddenParts = [] };
+            Assert.Equal(clock.DrawsSeconds, ((Themia.Sdk.Parts.IHasParts<ClockPart>)clock).Offers(ClockPart.Seconds));
         }
     }
 

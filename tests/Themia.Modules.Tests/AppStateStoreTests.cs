@@ -93,7 +93,7 @@ public sealed class AppStateStoreTests : IDisposable
         var widget = view.Widgets[0];
         widget.Rect = new FracRect(0.11, 0.22, 0.33, 0.44);
         widget.Background = FillChoice.Transparent();
-        ((ClockConfig)widget.Config).ShowSeconds = true;
+        ((ClockConfig)widget.Config).HiddenParts = [];
         ((ClockConfig)widget.Config).OffsetMode = ClockOffsetMode.Utc;
         state.Preferences.Region.Clock = ClockHours.Twelve;
         state.Preferences.Refresh["weather"] = 60;
@@ -110,7 +110,7 @@ public sealed class AppStateStoreTests : IDisposable
         Assert.Equal(new FracRect(0.11, 0.22, 0.33, 0.44), reloaded.Rect);
         Assert.Equal(FillKind.Transparent, reloaded.Background.Kind);
         var config = Assert.IsType<ClockConfig>(reloaded.Config);
-        Assert.True(config.ShowSeconds);
+        Assert.True(config.DrawsSeconds);
         Assert.Equal(ClockOffsetMode.Utc, config.OffsetMode);
         Assert.Equal(ClockHours.Twelve, loaded.State.Preferences.Region.Clock);
         Assert.Equal(60, loaded.State.Preferences.Refresh["weather"]);
@@ -432,7 +432,7 @@ public sealed class AppStateStoreTests : IDisposable
               "name": "Desk",
               "widgets": [
                 { "id": "b", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2, "config": { "kind": "bluetooth", "gap": true } },
-                { "id": "c", "x": 0.4, "y": 0.1, "w": 0.2, "h": 0.2, "config": { "kind": "clock", "showSeconds": 3 } }
+                { "id": "c", "x": 0.4, "y": 0.1, "w": 0.2, "h": 0.2, "config": { "kind": "clock", "timeZoneId": 3 } }
               ]
             }
           ]
@@ -452,11 +452,11 @@ public sealed class AppStateStoreTests : IDisposable
         var state = result.State;
         Assert.Equal(["b", "c"], state.Views.Single().Widgets.Select(w => w.Id));
         Assert.Equal(0, Assert.IsType<BluetoothConfig>(state.Views[0].Widgets[0].Config).Gap);
-        Assert.False(Assert.IsType<ClockConfig>(state.Views[0].Widgets[1].Config).ShowSeconds);
+        Assert.Null(Assert.IsType<ClockConfig>(state.Views[0].Widgets[1].Config).TimeZoneId);
 
         var parsed = StateDocument.Parse(WrongTypesDocument);
         Assert.Single(parsed.Repairs, r => r.Contains(".gap: true", StringComparison.Ordinal));
-        Assert.Single(parsed.Repairs, r => r.Contains(".showSeconds: 3", StringComparison.Ordinal));
+        Assert.Single(parsed.Repairs, r => r.Contains(".timeZoneId: 3", StringComparison.Ordinal));
     }
 
     /// <summary>

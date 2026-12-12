@@ -64,7 +64,8 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   weight is gone: the family has 400 and 600 only, [S-6700]) and nothing else at any size: no label
   or offset, and no seconds ([S-6015]). It stacks where the digital readout would ([S-6741]).
 - **[S-6015]** `ClockConfig.DrawsSeconds`: seconds are drawn (and asked for, [S-52]) only when they
-  are on and the style is not Words or Minimal.
+  are on and the style is not Words or Minimal. They are the clock's one part (SPEC PARTS, [S-19000]: `ClockPart.Seconds`,
+  table `ClockParts`, left out on a new clock, `"hiddenParts": ["seconds"]`; offered by every style but Words and Minimal).
 - **[S-6016]** Any style may follow any other, in any order, with seconds on or off: the view lets go of what the last style built (the flip cards and the AM/PM caption they
   carry included) before the next one is laid, and never shows its error card for a style
   change. Covered by the Debug run `Themia.exe --check clock-style <outDir>`, which hands one live
@@ -141,7 +142,8 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   not read, [S-1050].)*
 - **[S-1477]** *(Retired with [S-1476]: `ClockText` is gone.)*
 - **[S-1478]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
-  has no settings page. Under Style, what the style draws ([S-6074]): Seconds (no Size, [S-2449] retired); then
+  has no settings page. Under Style, what the style draws ([S-6074]): its parts' card, Details, holding Seconds
+  ([S-19003], no Size, [S-2449] retired); then
   Appearance ([S-3723]), a divider, and **Timezone**, a search
   ([S-3722]): the machine's own zone first as "Current: …", the cities that match after it (40 at
   most, each with its offset now), the chosen one with the dot, a pick stores the IANA id; after it

@@ -5,13 +5,14 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Widget.Clock;
 
 namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-1480] The Clock's options, all on its page ([S-3719]): under Style what the look
-/// draws (seconds: [S-6074] only where the style draws them); then
+/// draws (its parts, [S-19003]: the seconds, only where the style draws them); then
 /// Appearance ([S-3723]) and the time zone, a search ([S-3722]), with the offset line after it on the
 /// same level (what is shown is chosen on the first level, not inside a search). The 12- or 24-hour clock is
 /// the settings' and the clock just follows it ([S-3590]).
@@ -27,13 +28,8 @@ internal static class ClockMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var look = menu.StyleLines;
-
-        // How big the face is is the card's: no Size line ([S-2449], retired).
-        if (clock.Offers(ClockSetting.Seconds))
-        {
-            look.Add(menu.Toggle(null, ClockStr.Clock_SecondsLabel.Text(), clock.ShowSeconds, on => clock.ShowSeconds = on));
-        }
+        // How big the face is is the card's: no Size line ([S-2449], retired). [S-19003] Its parts: the seconds, where the face ticks them.
+        PartLines.Add<ClockPart, ClockParts>(menu, clock);
 
         // [S-1478] The look (Style, Appearance), a divider, then what time it tells.
         menu.Lines.Add(SettingsLine.Separator);

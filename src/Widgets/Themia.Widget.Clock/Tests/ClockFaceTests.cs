@@ -44,7 +44,7 @@ public sealed class ClockFaceTests
                 {
                     foreach (var meridiem in new[] { string.Empty, "AM" })
                     {
-                        yield return (new ClockConfig { Style = style, ShowSeconds = seconds, OffsetMode = offset }, meridiem);
+                        yield return (new ClockConfig { Style = style, HiddenParts = seconds ? [] : [Themia.Core.Model.ClockPart.Seconds], OffsetMode = offset }, meridiem);
                     }
                 }
             }
@@ -67,7 +67,7 @@ public sealed class ClockFaceTests
         foreach (var (config, meridiem) in Clocks().Where(c => c.Config.Style == style))
         {
             var sizing = ClockFace.Sizing(config, meridiem);
-            var name = $"{style} seconds {config.ShowSeconds} {config.OffsetMode} '{meridiem}'";
+            var name = $"{style} seconds {config.DrawsSeconds} {config.OffsetMode} '{meridiem}'";
 
             Assert.InRange(sizing.Min.Height, WidgetSizing.LeastScaled, most);
             Assert.True(sizing.Min.Height < before, name);
@@ -148,7 +148,7 @@ public sealed class ClockFaceTests
                 var width = (byWidth > 0 ? sizing.Min.Width + (t * (sizing.Natural.Width - sizing.Min.Width)) : sizing.Natural.Width) - (2 * FamilySpace.Inset);
                 var height = (byHeight > 0 ? sizing.Min.Height + (t * (sizing.Natural.Height - sizing.Min.Height)) : sizing.Natural.Height) - (2 * FamilySpace.Inset);
                 var fit = Fit(width, height, config, meridiem);
-                var name = $"{config.Style} {config.ShowSeconds} {config.OffsetMode} '{meridiem}' {width}x{height}";
+                var name = $"{config.Style} {config.DrawsSeconds} {config.OffsetMode} '{meridiem}' {width}x{height}";
 
                 Assert.True(fit.Floor >= lastFloor, $"{name}: a part came back");
                 Assert.All(parts.Where(fit.Draws), size => Assert.True(size * fit.Scale >= ScaleFloor.Text - 1e-6, $"{name}: {size} at {size * fit.Scale}"));
@@ -167,7 +167,7 @@ public sealed class ClockFaceTests
         // The world style at 350x70: the card gives the top inset, the view the sides and the foot, so the face's room is
         // 326 x 46. The city line would be drawn under 9 and goes; held at the scale it went at (9 / 14) the figures stood
         // 83 from either side and short of the top and foot. They grow back into its room until the height stops them.
-        var config = new ClockConfig { TimeZoneId = "Asia/Tokyo", OffsetMode = ClockOffsetMode.Utc, ShowSeconds = true };
+        var config = new ClockConfig { TimeZoneId = "Asia/Tokyo", OffsetMode = ClockOffsetMode.Utc, HiddenParts = [] };
         Assert.True(config.IsWorldClock);
         var fit = Fit(326, 46, config, "AM");
         Assert.False(fit.Draws(FamilyType.Under(ClockFace.Step).FontSize));
@@ -198,7 +198,7 @@ public sealed class ClockFaceTests
         {
             foreach (var seconds in new[] { false, true })
             {
-                var config = new ClockConfig { Style = style, ShowSeconds = seconds, OffsetMode = ClockOffsetMode.Utc };
+                var config = new ClockConfig { Style = style, HiddenParts = seconds ? [] : [Themia.Core.Model.ClockPart.Seconds], OffsetMode = ClockOffsetMode.Utc };
                 var under = style != ClockStyle.Minimal;
                 foreach (var (width, height) in Range(config, "AM"))
                 {

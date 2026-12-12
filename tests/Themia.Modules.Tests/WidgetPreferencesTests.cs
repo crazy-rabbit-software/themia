@@ -205,8 +205,8 @@ public sealed class WidgetPreferencesTests
     [Fact]
     public void S3796_fields_that_moved_to_the_shared_settings_are_ignored_in_a_widget()
     {
-        var clock = (ClockConfig)ConfigJson.Read("Clock", """{ "kind": "clock", "use24Hour": false, "showSeconds": true }""");
-        Assert.True(clock.ShowSeconds);
+        var clock = (ClockConfig)ConfigJson.Read("Clock", """{ "kind": "clock", "use24Hour": false, "hiddenParts": [] }""");
+        Assert.True(clock.DrawsSeconds);
 
         var weather = (WeatherNowConfig)ConfigJson.Read("WeatherNow", """{ "kind": "weatherNow", "latitude": 1, "longitude": 2, "unit": "Fahrenheit", "refreshMinutes": 5 }""");
         Assert.True(weather.HasLocation);

@@ -71,7 +71,7 @@ public sealed class StateCopyGuardTests
         widget.ItemTextColor = "#708090";
         widget.Scale = 1.5;
         widget.Align = ContentAlign.Center;
-        ((ClockConfig)widget.Config).ShowSeconds = true;
+        ((ClockConfig)widget.Config).HiddenParts = [];
         return widget;
     }
 
