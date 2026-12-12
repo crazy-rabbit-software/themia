@@ -422,6 +422,16 @@ internal static partial class EditBarRender
         PropsCard[] music = [new(new WidgetId("music"), 140, 160, 360, 120, true)];
         PropsCard[] stream = [new(new WidgetId("videoStream"), 140, 160, 320, 200, true)];
 
+        // [S-19010] An item base kind's details beside its checklist: the Details card (Contacts' search box: Controls) on the
+        // Style tab of a styled kind, at the top of Settings for a single meeting.
+        PropsCard[] meetings = [new(new WidgetId("meetings"), 140, 160, 320, 200, true)];
+        PropsCard[] meeting = [new(new WidgetId("meeting"), 140, 160, 320, 60, true)];
+        PropsCard[] email = [new(new WidgetId("email"), 140, 160, 320, 220, true)];
+        PropsCard[] bluetooth = [new(new WidgetId("bluetooth"), 140, 160, 300, 180, true)];
+        PropsCard[] folder = [new(new WidgetId("folder"), 140, 160, 300, 240, true)];
+        PropsCard[] contacts = [new(new WidgetId("contacts"), 140, 160, 300, 240, true)];
+        PropsCard[] forecast = [new(new WidgetId("weatherForecast"), 140, 160, 300, 200, true)];
+
 
         // [S-2847] The location searches answer from fixture places, [S-1307] the symbol searches from fixture
         // hits; [S-3323] the screen-time lines read the sample history.
@@ -482,6 +492,13 @@ internal static partial class EditBarRender
             (clock, "parts-clock-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (stream, "parts-videostream-controls", "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
             (stream, "parts-videostream-details", "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (meetings, "details-meetings", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (meeting, "details-meeting", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (email, "details-email", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (bluetooth, "details-bluetooth", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (folder, "details-folder", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (contacts, "details-contacts", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
+            (forecast, "details-forecast", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (rate, "rate-currency", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "e", null),
             (clock, "clock-zone", "w/Timezone", "york", null),
             (weather, "setup-weather", SetupOpen, null, null),
