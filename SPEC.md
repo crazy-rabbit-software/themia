@@ -4658,7 +4658,7 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
   of nothing is no face). A face that stands without its parts (a clock without its seconds) may leave every one out.
 - **[S-19005]** **One wire shape.** `"hiddenParts": ["album", "next"]`, the members' camelCase names, through the one
   `PartsJsonConverter<TPart>` on the property (an item list's `"partOrder"` too). It never throws: an unknown name, a number or
-  any other token in the list reads as an undefined value the repair drops; a value that is no list reads as none hidden. It
+  any other token in the list reads as an undefined value the repair drops, with a note; a value that is no list reads as one such value (none hidden, a note). It
   is attribute-made and generic, so the source-generated contexts build it under Native AOT as they build
   `StyleJsonConverter<T>`.
 - **[S-19006]** **The load's repair** (`PartRules.Repair`, from the config's `Repair`): unknown and repeated parts dropped with

@@ -115,7 +115,10 @@ public sealed class PartsTests
         Assert.Equal(3, read.HiddenParts.Count(p => !Enum.IsDefined(p)));
         Assert.Equal([ProbePart.Next, ProbePart.Title, ProbePart.Next], read.HiddenParts.Where(Enum.IsDefined));
 
-        Assert.Empty(JsonSerializer.Deserialize("""{"hiddenParts":"next"}""", ProbeJson.Default.Probe)!.HiddenParts);
+        var notAList = JsonSerializer.Deserialize("""{"hiddenParts":"next"}""", ProbeJson.Default.Probe)!;
+        Assert.False(Enum.IsDefined(Assert.Single(notAList.HiddenParts)));
+        Assert.Single(PartRules.Repair<ProbePart, ProbeParts>(notAList, "probe"));
+        Assert.Empty(notAList.HiddenParts);
     }
 
     [Fact]
