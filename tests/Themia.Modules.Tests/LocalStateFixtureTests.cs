@@ -46,11 +46,11 @@ public sealed class LocalStateFixtureTests
         var notes = Assert.IsType<NotesConfig>(configs[0]);
         Assert.Equal("1a2b3c4d5e6f708192a3b4c5d6e7f809", notes.NoteId);
         var weekly = Assert.IsType<HabitTrackerConfig>(configs[1]);
-        Assert.Equal(("list-weekly", HabitTrackerStyle.Heatmap, HabitPeriod.Weekly, false), (weekly.ListId, weekly.Style, weekly.Period, weekly.ShowStreak));
+        Assert.Equal(("list-weekly", HabitTrackerStyle.Heatmap, HabitPeriod.Weekly, false), (weekly.ListId, weekly.Style, weekly.Period, Themia.Sdk.Parts.PartRules.Shows(weekly, Themia.Core.Model.HabitTrackerPart.Streak)));
         var custom = Assert.IsType<HabitTrackerConfig>(configs[2]);
         Assert.Equal(("list-morning", HabitTrackerStyle.Checklist, HabitPeriod.Custom, 90), (custom.ListId, custom.Style, custom.Period, custom.CustomMinutes));
         var clipboard = Assert.IsType<ClipboardConfig>(configs[3]);
-        Assert.Equal((120, false), (clipboard.Capacity, clipboard.ShowTimestamp));
+        Assert.Equal((120, false), (clipboard.Capacity, Themia.Sdk.Parts.PartRules.Shows(clipboard, Themia.Core.Model.ClipboardPart.Timestamp)));
         var alarm = Assert.IsType<AlarmConfig>(configs[4]);
         Assert.Equal(("07:30", true, "Gym 🏋", AlarmSound.Marimba, 40, 5), (alarm.Time, alarm.On, alarm.Label, alarm.Sound, alarm.Volume, alarm.SnoozeMinutes));
         Assert.Equal(["mon", "wed", "fri"], alarm.Days!);
@@ -61,7 +61,7 @@ public sealed class LocalStateFixtureTests
         var donut = Assert.IsType<ScreenTimeConfig>(configs[7]);
         Assert.Equal((ScreenTimePeriod.Week, ScreenTimeStyle.Reading), (donut.Period, donut.Style));
         var apps = Assert.IsType<ScreenTimeConfig>(configs[8]);
-        Assert.Equal((ScreenTimeStyle.Apps, ScreenTimePeriod.Month, 8, false, true), (apps.Style, apps.Period, apps.Rows, apps.ShowAverage, apps.ShowPercent));
+        Assert.Equal((ScreenTimeStyle.Apps, ScreenTimePeriod.Month, 8, false, true), (apps.Style, apps.Period, apps.Rows, Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Core.Model.ScreenTimePart.Average), Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Core.Model.ScreenTimePart.Percent)));
         var folder = Assert.IsType<GalleryConfig>(configs[9]);
         Assert.Equal((GallerySource.Folder, @"D:\Pictures\Holidays", true, GalleryStyle.Mosaic, GalleryFit.Fit, false, 30, 12),
             (folder.Source, folder.Path, folder.Recursive, folder.Style, folder.Fit, folder.Shuffle, folder.SlideshowSeconds, folder.MaxImages));

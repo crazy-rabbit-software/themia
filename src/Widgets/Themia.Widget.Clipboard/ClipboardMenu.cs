@@ -3,8 +3,10 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Clipboard;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Shell.Config;
 
@@ -27,9 +29,11 @@ internal static class ClipboardMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
+        // [S-19003] Its parts: when each entry was copied.
+        PartLines.Add<ClipboardPart, ClipboardParts>(menu, config);
+
         // [S-11405] How many entries show and their lines (the preview; how much it is).
         menu.Lines.AddRange(Themia.Sdk.WinUI.Kit.KitMenuLines.Rows(menu, config));
-        menu.Lines.Add(menu.Toggle(Glyphs.Clock, ClipboardStr.WidgetsA_Clipboard_Settings_Timestamp_Label.Text(), config.ShowTimestamp, on => config.ShowTimestamp = on));
 
         // [S-1440] What is kept, apart from how it reads: the one setting that changes exposure (fewer
         // entries kept is less in memory), and the privacy sentence with it.

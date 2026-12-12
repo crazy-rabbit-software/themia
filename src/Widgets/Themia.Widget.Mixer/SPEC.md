@@ -37,7 +37,7 @@ volume tile's is the module host's `AudioHostTests`, its menu `Tests/MixerMenuTe
   (`MixerLayout.Mute`). The row keeps its height: a setting's lines decide it, never the control.
   Tests `MixerLayoutTests.S11805_`.
 - **[S-11309]** **A list atom.** The mixer's **Rows** (1 to 12, a new one 4) and **Lines** (one or two
-  a row, a new one one) are settings on its menu, after App icons; the card follows
+  a row, a new one one) are settings on its menu, after the rows it holds; the card follows
   (`MixerLayout.Sizing`): its rows at their optimal from the card's top edge to its foot, Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]),
   240 to 520 wide (a new one 300),
   where a wider card only gives the sliders more travel. No tier ladder is left (the name given way
@@ -53,7 +53,7 @@ volume tile's is the module host's `AudioHostTests`, its menu `Tests/MixerMenuTe
   has no settings page. Appearance ([S-3723]), then in groups behind dividers: **Output device**
   (the shared search of [S-1222]; only where there is a choice, [S-1236]); which rows the list
   holds, **One row per app** ([S-442]), **Only apps playing now** and **System sounds** ([S-445]);
-  what a row shows, **App icons**; and, as a note, how the keys work ([S-1225]).
+  what a row shows is its part `icons`, **App icons**, in the Content card at the top ([S-19003]); and, as a note, how the keys work ([S-1225]).
 - **[S-2026]** A click on the card ([S-2000]) opens Windows' Volume mixer page
   (`ms-settings:apps-volume`); the sliders and buttons keep their clicks ([S-2004]); the module
   decides it (`MixerModule.Opens`).

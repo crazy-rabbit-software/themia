@@ -4,7 +4,9 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Widget.Scratchpad;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Shell.Config;
 
@@ -41,9 +43,8 @@ internal static class ScratchpadMenu
         menu.Lines.Add(menu.Number(ScratchpadModule.Glyph, ScratchpadStr.Scratchpad_PenSizeLabel.Text(),
             config.EffectivePenWidth, InkGeometry.ThinnestPen, InkGeometry.WidestPen, 1d, Pixels, value => config.PenWidth = value));
 
-        // The pad's tools, apart from the pen.
-        menu.Lines.Add(SettingsLine.Separator);
-        menu.Lines.Add(menu.Toggle(Glyphs.EraseTool, ScratchpadStr.WidgetsC_Scratchpad_Settings_ShowTools_Label.Text(), config.ShowTools, on => config.ShowTools = on));
+        // [S-19003] The pad's tools, apart from the pen: its part.
+        PartLines.Add<ScratchpadPart, ScratchpadParts>(menu, config);
     }
 
     /// <summary>"3 px".</summary>

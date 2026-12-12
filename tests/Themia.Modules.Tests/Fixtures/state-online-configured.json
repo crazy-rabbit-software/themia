@@ -148,7 +148,9 @@
             "market": "Listed",
             "displayName": "",
             "range": "Day",
-            "showMarketState": false,
+            "hiddenParts": [
+              "marketState"
+            ],
             "showExtendedHours": false,
             "baseCurrency": "CHF",
             "quoteCurrency": "JPY"
@@ -182,7 +184,7 @@
             "market": "Crypto",
             "displayName": "Bitcoin",
             "range": "Month",
-            "showMarketState": true,
+            "hiddenParts": [],
             "showExtendedHours": true,
             "sharesOwned": 0.25,
             "baseCurrency": "",

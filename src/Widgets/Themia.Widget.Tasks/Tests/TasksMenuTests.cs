@@ -75,11 +75,14 @@ public sealed class TasksMenuTests
 
         Assert.Equal(
             [
-                From, ListLabel, string.Empty, Str.Kit_Rows.Text(), Str.Kit_Density.Text(),
-                TasksStr.WidgetsC_Tasks_Settings_ShowDue_Label.Text(), string.Empty,
+                From, ListLabel, string.Empty, Str.Kit_Rows.Text(), Str.Kit_Density.Text(), string.Empty,
                 TasksStr.Todo_ShowCompleted_Label.Text(), TasksStr.WidgetsC_Tasks_Settings_Filter.Text(), TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
+
+        // [S-19003] The due date is its part, in the Details card at the top.
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), lines.StyleLines[0].Text);
+        Assert.Equal([TasksStr.WidgetsC_Tasks_Settings_ShowDue_Label.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
     }
 
     [Fact]

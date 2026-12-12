@@ -4,8 +4,10 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Mixer;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Shell.Config;
 
@@ -40,9 +42,9 @@ internal static class MixerMenu
         lines.Add(menu.Toggle(Glyphs.Play, MixerStr.Mixer_Cfg_ActiveLabel.Text(), config.OnlyActive, on => config.OnlyActive = on));
         lines.Add(menu.Toggle(Glyphs.Bell, MixerStr.Mixer_Cfg_SystemLabel.Text(), config.ShowSystemSounds, on => config.ShowSystemSounds = on));
 
-        // [S-446] What a row shows.
+        // [S-446] [S-19003] What a row shows: its parts, each app's icon.
+        PartLines.Add<MixerPart, MixerParts>(menu, config);
         lines.Add(SettingsLine.Separator);
-        lines.Add(menu.Toggle(Glyphs.Apps, MixerStr.Mixer_Cfg_IconsLabel.Text(), config.ShowIcons, on => config.ShowIcons = on));
 
         // [S-11309] How many rows, and one line or two each; the card follows. [S-11753] A kit list's Rows and Lines, the
         // shared settings' lines.

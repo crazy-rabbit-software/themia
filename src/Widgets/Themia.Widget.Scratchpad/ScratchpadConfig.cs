@@ -3,6 +3,8 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Parts;
+using Themia.Widget.Scratchpad;
 
 namespace Themia.Core.Model;
 
@@ -50,7 +52,7 @@ public sealed class InkStroke
 /// drawing rather than a fatter line.
 /// </para>
 /// </summary>
-public sealed class ScratchpadConfig : WidgetConfig
+public sealed class ScratchpadConfig : WidgetConfig, IHasParts<ScratchpadPart>
 {
     /// <summary>The pen a new pad starts with: the first ink, the palette's default blue (also the app's own).</summary>
     public static readonly string DefaultPenColor = InkPalette.Inks[0].Hex;
@@ -65,8 +67,9 @@ public sealed class ScratchpadConfig : WidgetConfig
     /// <summary>The pen width in device-independent pixels.</summary>
     public double PenWidth { get; set; } = InkGeometry.DefaultWidth;
 
-    /// <summary>[S-1501] Whether the ink bar shows: the inks, the nibs, the eraser, undo and full screen.</summary>
-    public bool ShowTools { get; set; } = true;
+    /// <summary>[S-19000] The parts left out.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<ScratchpadPart>))]
+    public List<ScratchpadPart> HiddenParts { get; set; } = [];
 
     /// <summary>
     /// The pen colour as something that can actually be drawn with. A colour that no longer parses
@@ -87,13 +90,16 @@ public sealed class ScratchpadConfig : WidgetConfig
     [JsonIgnore]
     public double EffectivePenWidth => InkGeometry.ClampWidth(PenWidth);
 
+    /// <summary>[S-19006] The parts repaired.</summary>
+    public override IReadOnlyList<string> Repair() => PartRules.Repair<ScratchpadPart, ScratchpadParts>(this, "scratchpad");
+
     public override WidgetConfig Clone()
     {
         var copy = new ScratchpadConfig
         {
             PenColor = PenColor,
             PenWidth = PenWidth,
-            ShowTools = ShowTools,
+            HiddenParts = [.. HiddenParts ?? []],
         };
 
         // A deep copy: a duplicated pad must not share a stroke list with the one it came from, or
@@ -105,4 +111,29 @@ public sealed class ScratchpadConfig : WidgetConfig
 
         return copy;
     }
+}
+
+/// <summary>[S-19000] A part of the scratchpad's face that can be left out.</summary>
+public enum ScratchpadPart
+{
+    /// <summary>[S-1501] The ink bar: the inks, the nibs, the eraser, undo and full screen.</summary>
+    Tools = 0,
+}
+
+/// <summary>[S-19001] The scratchpad's part table: its ink bar is its controls.</summary>
+public sealed class ScratchpadParts : IPartTable<ScratchpadPart>
+{
+    private ScratchpadParts()
+    {
+    }
+
+    public static PartGroup Group(ScratchpadPart part) => part switch
+    {
+        ScratchpadPart.Tools => PartGroup.Controls,
+    };
+
+    public static string Name(ScratchpadPart part) => part switch
+    {
+        ScratchpadPart.Tools => ScratchpadStr.WidgetsC_Scratchpad_Settings_ShowTools_Label.Text(),
+    };
 }

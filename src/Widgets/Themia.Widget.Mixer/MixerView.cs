@@ -10,6 +10,7 @@ using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Mixer;
 using Glyphs = Themia.App.Shell.Glyphs;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Widgets;
 
@@ -178,7 +179,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             // [S-1228] The quiet rows only while the card has rows left under the playing ones.
             var lines = Math.Clamp(_config.Lines, 1, 2);
             var rows = _area.IsMeasured ? KitPlanner.Reach(_area, lines).Shown : MixerLayout.ClampRows(_config.Rows);
-            var plan = MixerLayout.Plan(_area.IsMeasured ? _area.Width : MixerLayout.NaturalWidth, _config.ShowIcons, lines, rows, main.Count, quiet.Count);
+            var plan = MixerLayout.Plan(_area.IsMeasured ? _area.Width : MixerLayout.NaturalWidth, PartRules.Shows(_config, MixerPart.Icons), lines, rows, main.Count, quiet.Count);
             foreach (var row in main)
             {
                 shown[row.Key] = (row, !row.Active && !row.IsSystem, true);

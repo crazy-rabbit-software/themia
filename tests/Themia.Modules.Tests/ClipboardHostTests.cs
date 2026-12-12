@@ -88,12 +88,12 @@ public sealed class ClipboardHostTests : IDisposable
     [Fact]
     public async Task The_clipboard_settings_survive_a_round_trip_and_carry_no_history()
     {
-        var config = new ClipboardConfig { Capacity = 40, ShowTimestamp = false };
+        var config = new ClipboardConfig { Capacity = 40, HiddenParts = [Themia.Core.Model.ClipboardPart.Timestamp] };
 
         var reloaded = Assert.IsType<ClipboardConfig>(await RoundTripAsync(config));
 
         Assert.Equal(40, reloaded.Capacity);
-        Assert.False(reloaded.ShowTimestamp);
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(reloaded, Themia.Core.Model.ClipboardPart.Timestamp));
 
         // The point of the widget's design, stated as a test: nothing that was copied reaches the
         // disk, so the saved config has only these two numbers in it.

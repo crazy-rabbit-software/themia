@@ -44,7 +44,8 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   cursor, Enter copies the entry back, Ctrl+C copies it, Delete removes it from the history (the cursor stays on the
   row that moved up), Menu opens its menu, Escape drops the cursor.
 - **[S-1450]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
-  has no settings page. Appearance ([S-3723]), then **Show when it was copied** (a switch),
+  has no settings page. Appearance ([S-3723]), then its part `timestamp`, **Show when it was copied**, in the Details
+  card at the top ([S-19003]), then Rows and Density,
   under a divider (what is kept, apart from how it reads, user request 2026-10-19) **Entries**
   (typed, 1–200, [S-3726]; the number at the end of its line) and the privacy sentence as a note ([S-3728]: copied text stays in memory only, files and images are never
   read). No switch writes the history to disk, and clearing is the widget's own (its card menu's Clear history and

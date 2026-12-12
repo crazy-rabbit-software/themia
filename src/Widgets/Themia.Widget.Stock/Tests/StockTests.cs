@@ -71,7 +71,7 @@ public sealed class StockTests
         Assert.Equal(120, Of(new StockConfig { SharesOwned = 10 }).Natural.Height);
         Assert.Equal(180, Of(new StockConfig { SharesOwned = 10, ShowExtendedHours = true, Range = QuoteRange.Day }).Natural.Height);
         Assert.Equal(60, Of(new StockConfig { ShowExtendedHours = true, Range = QuoteRange.Year }).Natural.Height);
-        Assert.Equal(60, Of(new StockConfig { ShowMarketState = true }).Natural.Height);
+        Assert.Equal(60, Of(new StockConfig { HiddenParts = [] }).Natural.Height);
 
         // A rate keeps none of a stock's items, whatever the stock's settings it keeps for later say.
         Assert.Equal(60, Of(new StockConfig { Shows = StockShows.ExchangeRate, SharesOwned = 10, ShowExtendedHours = true }).Natural.Height);
@@ -122,9 +122,9 @@ public sealed class StockTests
     [Fact]
     public void S1311_the_session_line_is_a_setting_off_by_default_after_the_change()
     {
-        Assert.False(new StockConfig().ShowMarketState);
-        Assert.True(((StockConfig)new StockConfig { ShowMarketState = true }.Clone()).ShowMarketState);
-        Assert.False(new StockConfig { ShowMarketState = true, Market = QuoteMarket.Crypto }.ShowsSession);
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(new StockConfig(), Themia.Core.Model.StockPart.MarketState));
+        Assert.True(Themia.Sdk.Parts.PartRules.Shows((StockConfig)new StockConfig { HiddenParts = [] }.Clone(), Themia.Core.Model.StockPart.MarketState));
+        Assert.False(new StockConfig { HiddenParts = [], Market = QuoteMarket.Crypto }.ShowsSession);
         Assert.Equal("Market open", MarketQuote.SessionLine(Locale.En, MarketPhase.Open));
         Assert.Equal("Market closed", MarketQuote.SessionLine(Locale.En, MarketPhase.Closed));
         Assert.Equal(string.Empty, MarketQuote.SessionLine(Locale.En, MarketPhase.Unknown));

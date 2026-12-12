@@ -1,6 +1,7 @@
 using Themia.Core.Model;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Widgets;
 
@@ -48,7 +49,7 @@ public static class ScratchpadLayout
     public static WidgetSizing Sizing(ScratchpadConfig config, int inks, int nibs)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var least = config.ShowTools ? Math.Max(Least.Width, BarWidth(inks, nibs) + (2 * FamilySpace.Inset)) : Least.Width;
+        var least = PartRules.Shows(config, ScratchpadPart.Tools) ? Math.Max(Least.Width, BarWidth(inks, nibs) + (2 * FamilySpace.Inset)) : Least.Width;
         return WidgetSizing.Range(new(least, Least.Height), new(Math.Max(least, 320), 260), Largest);
     }
 }

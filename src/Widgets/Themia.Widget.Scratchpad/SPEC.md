@@ -53,9 +53,9 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 - **[S-1501]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Appearance ([S-3723]), then **Pen color** (the one colour submenu, [S-3724]:
   the six inks first, no Default since a pen always has a colour, Custom colour and the eyedropper),
-  **Pen size** (typed, 1–24 px, [S-3726]) and, under a divider (the pad's tools apart from the pen,
-  user request 2026-10-19), **Show tools** (a switch: the ink bar with Undo and Full screen, [S-651],
-  [S-1497]). Clearing the drawing stays on the pad (its card menu), behind its
+  **Pen size** (typed, 1–24 px, [S-3726]); the pad's tools apart from the pen (user request
+  2026-10-19) are its part `tools`, **Show tools** in the Controls card at the top ([S-19003]: the ink bar with Undo and
+  Full screen, [S-651], [S-1497]). Clearing the drawing stays on the pad (its card menu), behind its
   confirmation ([S-1500]). It paints no item fill, so it has no Item background or Item text
   ([S-6570], [S-6571]).
   (Tests `ScratchpadMenuTests`.)

@@ -9,15 +9,13 @@ using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Tasks;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
 /// <summary>[S-6074] The Tasks rows that only an account's tasks use: a list on this PC has no due dates or importance.</summary>
 public enum TasksSetting
 {
-    /// <summary>Show due dates.</summary>
-    DueDate,
-
     /// <summary>Filter by due date.</summary>
     DueFilter,
 
@@ -35,7 +33,7 @@ public enum TasksSetting
 /// quietly swapped for another — that widget says so instead.
 /// </para>
 /// </summary>
-public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListDensity
+public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListDensity, IHasParts<TasksPart>
 {
     /// <summary>[S-2440] How many tasks the list shows; more scroll. Its height follows.</summary>
     public int Rows { get; set; } = KitSizing.DefaultRows;
@@ -94,8 +92,12 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     /// <summary>[S-595] List finished tasks alongside the open ones.</summary>
     public bool ShowCompleted { get; set; }
 
-    /// <summary>Show each task's due date.</summary>
-    public bool ShowDueDate { get; set; } = true;
+    /// <summary>[S-19000] The parts left out.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<TasksPart>))]
+    public List<TasksPart> HiddenParts { get; set; } = [];
+
+    /// <summary>[S-6074] [S-19002] Due dates exist only on an account's tasks.</summary>
+    bool IHasParts<TasksPart>.Offers(TasksPart part) => Source == TaskSource.Account;
 
     /// <summary>[S-610] A task added here, or one this widget has not seen before, goes to the top rather than the bottom.</summary>
     public bool NewOnTop { get; set; }
@@ -121,10 +123,10 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
         set => _taskOrder = value ?? [];
     }
 
-    /// <summary>[S-6074] The due date and importance rows: an account's tasks only (<see cref="Filter"/>).</summary>
+    /// <summary>[S-6074] The due-date filter and importance rows: an account's tasks only (<see cref="Filter"/>).</summary>
     [JsonIgnore]
     public IReadOnlyList<TasksSetting> ShownSettings => Source == TaskSource.Account
-        ? [TasksSetting.DueDate, TasksSetting.DueFilter, TasksSetting.ImportantOnly]
+        ? [TasksSetting.DueFilter, TasksSetting.ImportantOnly]
         : [];
 
     /// <summary>The most a text filter holds: a few words, not a document.</summary>
@@ -159,6 +161,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
+        repairs.AddRange(PartRules.Repair<TasksPart, TasksParts>(this, "tasks"));
 
         // System.Text.Json writes a JSON null straight through a non-nullable string property.
         AccountId ??= string.Empty;
@@ -209,7 +212,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
         ListName = ListName,
         LocalListId = LocalListId,
         ShowCompleted = ShowCompleted,
-        ShowDueDate = ShowDueDate,
+        HiddenParts = [.. HiddenParts ?? []],
         NewOnTop = NewOnTop,
         DueFilter = DueFilter,
         ImportantOnly = ImportantOnly,
@@ -217,5 +220,30 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
         TaskOrder = [.. TaskOrder],
         Rows = Rows,
         Density = Density,
+    };
+}
+
+/// <summary>[S-19000] A part of a task's row that can be left out.</summary>
+public enum TasksPart
+{
+    /// <summary>Each task's due date.</summary>
+    DueDate = 0,
+}
+
+/// <summary>[S-19001] The tasks' part table: the due date is a detail.</summary>
+public sealed class TasksParts : IPartTable<TasksPart>
+{
+    private TasksParts()
+    {
+    }
+
+    public static PartGroup Group(TasksPart part) => part switch
+    {
+        TasksPart.DueDate => PartGroup.Details,
+    };
+
+    public static string Name(TasksPart part) => part switch
+    {
+        TasksPart.DueDate => TasksStr.WidgetsC_Tasks_Settings_ShowDue_Label.Text(),
     };
 }

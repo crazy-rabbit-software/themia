@@ -69,13 +69,13 @@ public sealed class ScreenTimeAppsTests
         // Owner, 2026-12-11: "share of total does not do anything" (it stood on a second line one line never showed).
         var data = Week();
         var segment = ScreenTimeRules.Segments(data.Apps, data.Total, 5, "Other")[0];
-        var on = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, ShowAverage = false, ShowPercent = true };
+        var on = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, HiddenParts = [Themia.Core.Model.ScreenTimePart.Average] };
         var item = ScreenTimeApps.Item(segment, data, on);
 
         Assert.Equal(ScreenTimeLook.Percent(segment.Seconds, data.Total), item.Subtitle);
         Assert.True(ScreenTimeApps.Shape(on).Subtitle);
 
-        var off = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, ShowAverage = false, ShowPercent = false };
+        var off = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, HiddenParts = [Themia.Core.Model.ScreenTimePart.Average, Themia.Core.Model.ScreenTimePart.Percent] };
         Assert.Equal(string.Empty, ScreenTimeApps.Item(segment, data, off).Subtitle);
         Assert.False(ScreenTimeApps.Shape(off).Subtitle);
     }
@@ -83,7 +83,7 @@ public sealed class ScreenTimeAppsTests
     [Fact]
     public void S3357_a_window_adds_the_average_per_day_after_the_share()
     {
-        var both = First(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, ShowAverage = true, ShowPercent = true });
+        var both = First(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, HiddenParts = [] });
         var parts = both.Subtitle.Split(" · ");
         Assert.Equal(2, parts.Length);
         Assert.EndsWith("/day", parts[1], StringComparison.Ordinal);
@@ -91,7 +91,7 @@ public sealed class ScreenTimeAppsTests
         // A day has no average: its time would only repeat.
         var data = ScreenTimeData.Build(new SampleScreenTime(), ScreenTimePeriod.Day, null);
         var segment = ScreenTimeRules.Segments(data.Apps, data.Total, 5, "Other")[0];
-        var day = ScreenTimeApps.Item(segment, data, new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, ShowAverage = true });
+        var day = ScreenTimeApps.Item(segment, data, new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, HiddenParts = [Themia.Core.Model.ScreenTimePart.Percent] });
         Assert.Equal(string.Empty, day.Subtitle);
     }
 

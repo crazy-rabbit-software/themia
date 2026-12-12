@@ -24,12 +24,12 @@ public sealed class ScreenTimeStylesTests
     [Fact]
     public void S17410_every_setting_is_stored_read_back_and_kept_by_clone()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Month, Rows = 8, ShowAverage = false, ShowPercent = true };
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Month, Rows = 8, HiddenParts = [Themia.Core.Model.ScreenTimePart.Average] };
         var json = JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig);
         var back = Assert.IsType<ScreenTimeConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
         var copy = (ScreenTimeConfig)back.Clone();
         Assert.Equal((ScreenTimeStyle.Apps, ScreenTimePeriod.Month, 8, false, true, Kind),
-            (copy.Style, copy.Period, copy.Rows, copy.ShowAverage, copy.ShowPercent, back.Kind));
+            (copy.Style, copy.Period, copy.Rows, Themia.Sdk.Parts.PartRules.Shows(copy, Themia.Core.Model.ScreenTimePart.Average), Themia.Sdk.Parts.PartRules.Shows(copy, Themia.Core.Model.ScreenTimePart.Percent), back.Kind));
         Assert.Equal("apps", (string)System.Text.Json.Nodes.JsonNode.Parse(json)!["style"]!);
         Assert.Null(System.Text.Json.Nodes.JsonNode.Parse(json)!["lines"]);
     }
@@ -83,7 +83,8 @@ public sealed class ScreenTimeStylesTests
         {
             var menu = new WidgetMenuLines(() => { });
             new ScreenTimeModule().MenuLines(menu, new ScreenTimeConfig { Style = style });
-            Assert.Equal(present, menu.Lines.Concat(menu.StyleLines).Any(l => l.Text == text));
+            // [S-19003] A part's switch stands in its group's card.
+            Assert.Equal(present, menu.Lines.Concat(menu.StyleLines).SelectMany(l => l.Children is { } under ? [l, .. under] : (IEnumerable<Themia.Core.Settings.SettingsLine>)[l]).Any(l => l.Text == text));
         }
     }
 }

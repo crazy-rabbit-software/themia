@@ -52,7 +52,9 @@
             "style": "heatmap",
             "period": "Weekly",
             "customMinutes": 30,
-            "showStreak": false,
+            "hiddenParts": [
+              "streak"
+            ],
             "rows": 4,
             "lines": 1,
             "runWords": false,
@@ -83,7 +85,7 @@
             "style": "checklist",
             "period": "Custom",
             "customMinutes": 90,
-            "showStreak": true,
+            "hiddenParts": [],
             "rows": 4,
             "lines": 1,
             "runWords": false,
@@ -113,7 +115,9 @@
             "rows": 5,
             "density": "Compact",
             "capacity": 120,
-            "showTimestamp": false
+            "hiddenParts": [
+              "timestamp"
+            ]
           }
         },
         {
@@ -198,8 +202,9 @@
             "style": "bars",
             "period": "Month",
             "rows": 5,
-            "showAverage": true,
-            "showPercent": false
+            "hiddenParts": [
+              "percent"
+            ]
           }
         },
         {
@@ -225,8 +230,9 @@
             "style": "reading",
             "period": "Week",
             "rows": 5,
-            "showAverage": true,
-            "showPercent": false
+            "hiddenParts": [
+              "percent"
+            ]
           }
         },
         {
@@ -252,8 +258,9 @@
             "style": "apps",
             "period": "Month",
             "rows": 8,
-            "showAverage": false,
-            "showPercent": true
+            "hiddenParts": [
+              "average"
+            ]
           }
         },
         {

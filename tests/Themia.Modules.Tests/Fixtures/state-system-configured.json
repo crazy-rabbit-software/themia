@@ -529,7 +529,9 @@
             "groupByApp": false,
             "showSystemSounds": true,
             "onlyActive": true,
-            "showIcons": false
+            "hiddenParts": [
+              "icons"
+            ]
           }
         },
         {

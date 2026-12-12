@@ -5,6 +5,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Widget.ScreenTime;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
@@ -33,7 +34,7 @@ public enum ScreenTimeStyle
 /// screen-time widget shares live in their own file on this machine ([S-459], [S-3322]), so copying a widget or exporting a
 /// layout never carries what the user did with their day. Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
-public sealed class ScreenTimeConfig : WidgetConfig, IStyled, IScreenTimePeriod, IKitRows, IOffersShared, IDrawsItems
+public sealed class ScreenTimeConfig : WidgetConfig, IStyled, IScreenTimePeriod, IKitRows, IOffersShared, IDrawsItems, IHasParts<ScreenTimePart>
 {
     /// <summary>[S-11510] A new list's rows.</summary>
     public const int DefaultRows = 5;
@@ -62,11 +63,13 @@ public sealed class ScreenTimeConfig : WidgetConfig, IStyled, IScreenTimePeriod,
     /// <summary>[S-11510] The items a new apps' card stands (1..20, its natural height): the busiest apps, the last one Other when apps are left over.</summary>
     public int Rows { get; set; } = DefaultRows;
 
-    /// <summary>[S-453] In a window, each app's average per day under its name (the apps' items).</summary>
-    public bool ShowAverage { get; set; } = true;
+    /// <summary>[S-19000] The parts left out; a new card leaves out Percent.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<ScreenTimePart>))]
+    public List<ScreenTimePart> HiddenParts { get; set; } = PartRules.Initial<ScreenTimePart, ScreenTimeParts>();
 
-    /// <summary>[S-453] Each app's share of the shown total under its name (the apps' items).</summary>
-    public bool ShowPercent { get; set; }
+    /// <summary>[S-3356] [S-19002] The figures are the apps' face's alone, the daily average only over a window (a day's average is its time).</summary>
+    bool IHasParts<ScreenTimePart>.Offers(ScreenTimePart part)
+        => DrawsApps && (part != ScreenTimePart.Average || ScreenTimeRules.ClampPeriod(Period) != ScreenTimePeriod.Day);
 
     /// <summary>[S-17410] Whether the style draws the apps' items: their rows and figures are only that face's.</summary>
     [JsonIgnore]
@@ -92,8 +95,7 @@ public sealed class ScreenTimeConfig : WidgetConfig, IStyled, IScreenTimePeriod,
     /// </summary>
     public bool Offers(string key) => key switch
     {
-        "listRows" or ScreenTimeKeys.Percent => DrawsApps,
-        ScreenTimeKeys.Average => DrawsApps && ScreenTimeRules.ClampPeriod(Period) != ScreenTimePeriod.Day,
+        "listRows" => DrawsApps,
         "listLines" => false,
         _ => true,
     };
@@ -106,13 +108,13 @@ public sealed class ScreenTimeConfig : WidgetConfig, IStyled, IScreenTimePeriod,
         Style = Style,
         Period = Period,
         Rows = Rows,
-        ShowAverage = ShowAverage,
-        ShowPercent = ShowPercent,
+        HiddenParts = [.. HiddenParts ?? []],
     };
 
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
+        repairs.AddRange(PartRules.Repair<ScreenTimePart, ScreenTimeParts>(this, "screen time"));
         if (Rows != KitSizing.ClampRows(Rows))
         {
             repairs.Add($"screen-time rows {Rows} are out of range; clamped to {KitSizing.ClampRows(Rows)}");
@@ -123,12 +125,34 @@ public sealed class ScreenTimeConfig : WidgetConfig, IStyled, IScreenTimePeriod,
     }
 }
 
-/// <summary>[S-3356] The keys the apps' figures are offered by (<see cref="ScreenTimeConfig.Offers"/>).</summary>
-public static class ScreenTimeKeys
-{
-    /// <summary>Each app's average per day.</summary>
-    public const string Average = "showAverage";
 
-    /// <summary>Each app's share of the shown total.</summary>
-    public const string Percent = "showPercent";
+/// <summary>[S-19000] A figure of the apps' items that can be left out.</summary>
+public enum ScreenTimePart
+{
+    /// <summary>[S-453] In a window, each app's average per day under its name.</summary>
+    Average = 0,
+    /// <summary>[S-453] Each app's share of the shown total under its name; left out on a new card.</summary>
+    Percent = 1,
+}
+
+/// <summary>[S-19001] Screen time's part table: each app's figures are details.</summary>
+public sealed class ScreenTimeParts : IPartTable<ScreenTimePart>
+{
+    private ScreenTimeParts()
+    {
+    }
+
+    public static PartGroup Group(ScreenTimePart part) => part switch
+    {
+        ScreenTimePart.Average => PartGroup.Details,
+        ScreenTimePart.Percent => PartGroup.Details,
+    };
+
+    public static string Name(ScreenTimePart part) => part switch
+    {
+        ScreenTimePart.Average => ScreenTimeStr.Screentime_Metric_Average.Text(),
+        ScreenTimePart.Percent => ScreenTimeStr.Screentime_Metric_Percent.Text(),
+    };
+
+    public static bool StartsHidden(ScreenTimePart part) => part is ScreenTimePart.Percent;
 }

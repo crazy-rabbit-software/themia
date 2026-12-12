@@ -25,8 +25,12 @@ public sealed class ScratchpadMenuTests
         var lines = Build(new ScratchpadConfig());
 
         Assert.Equal(
-            [ScratchpadStr.Scratchpad_PenColorLabel.Text(), ScratchpadStr.Scratchpad_PenSizeLabel.Text(), "|", ScratchpadStr.WidgetsC_Scratchpad_Settings_ShowTools_Label.Text()],
+            [ScratchpadStr.Scratchpad_PenColorLabel.Text(), ScratchpadStr.Scratchpad_PenSizeLabel.Text()],
             lines.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
+
+        // [S-19003] The tools are its part, in the Controls card at the top.
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Controls), lines.StyleLines[0].Text);
+        Assert.Equal([ScratchpadStr.WidgetsC_Scratchpad_Settings_ShowTools_Label.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
         Assert.DoesNotContain(lines.Lines, l => l.Danger);
     }
 
@@ -72,10 +76,10 @@ public sealed class ScratchpadMenuTests
     [Fact]
     public void S1501_show_tools_turns_them_off_and_saves_once()
     {
-        var config = new ScratchpadConfig { ShowTools = true };
-        Build(config).Lines.Single(l => l.Text == ScratchpadStr.WidgetsC_Scratchpad_Settings_ShowTools_Label.Text()).Action!();
+        var config = new ScratchpadConfig { HiddenParts = [] };
+        Build(config).StyleLines[0].Children!.Single(l => l.Text == ScratchpadStr.WidgetsC_Scratchpad_Settings_ShowTools_Label.Text()).Action!();
 
-        Assert.False(config.ShowTools);
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.ScratchpadPart.Tools));
         Assert.Equal(1, _saves);
     }
 }

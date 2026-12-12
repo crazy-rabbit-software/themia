@@ -86,13 +86,13 @@ public sealed class HabitHostTests : IDisposable
             habits.ListId = "list-morning";
             habits.Period = HabitPeriod.Custom;
             habits.CustomMinutes = 45;
-            habits.ShowStreak = false;
+            habits.HiddenParts = [Themia.Core.Model.HabitTrackerPart.Streak];
         });
 
         Assert.Equal("list-morning", config.ListId);
         Assert.Equal(HabitPeriod.Custom, config.Period);
         Assert.Equal(45, config.CustomMinutes);
-        Assert.False(config.ShowStreak);
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.HabitTrackerPart.Streak));
     }
 
     [Fact]

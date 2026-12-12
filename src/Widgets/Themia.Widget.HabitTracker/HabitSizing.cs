@@ -2,6 +2,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Habits;
 
@@ -45,7 +46,7 @@ public static class HabitSizing
     {
         ArgumentNullException.ThrowIfNull(config);
         var width = (2 * FamilySpace.Inset) + HabitLayout.BoxWidth + HabitLayout.NameRoom;
-        if (config.ShowStreak)
+        if (PartRules.Shows(config, HabitTrackerPart.Streak))
         {
             width += HabitLayout.ColumnGap + (config.RunWords ? HabitLayout.StreakWordsWidth : HabitLayout.StreakNumberWidth);
         }

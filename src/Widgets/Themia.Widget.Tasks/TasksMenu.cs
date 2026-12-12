@@ -11,7 +11,9 @@ using Themia.Core.Tasks;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.Parts;
 
 namespace Themia.Widget.Tasks;
 
@@ -70,11 +72,8 @@ internal static class TasksMenu
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(KitMenuLines.Rows(menu, config));
 
-        // [S-6074] Due dates exist only on an account's tasks.
-        if (config.Offers(TasksSetting.DueDate))
-        {
-            menu.Lines.Add(menu.Toggle(Glyphs.Calendar, TasksStr.WidgetsC_Tasks_Settings_ShowDue_Label.Text(), config.ShowDueDate, on => config.ShowDueDate = on));
-        }
+        // [S-6074] [S-19003] Its part, the due date: an account's tasks only.
+        PartLines.Add<TasksPart, TasksParts>(menu, config);
 
         // [S-7516] Which tasks the list keeps, and where a new one lands.
         menu.Lines.Add(SettingsLine.Separator);

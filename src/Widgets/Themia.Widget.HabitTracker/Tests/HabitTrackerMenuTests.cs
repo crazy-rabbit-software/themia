@@ -35,8 +35,11 @@ public sealed class HabitTrackerMenuTests
     public void S11531_S14410_the_dots_offer_streaks_words_and_lines_under_style_never_a_history_count_and_the_checklist_nothing()
     {
         Assert.Equal(
-            [HabitTrackerStr.WidgetsB_Settings_Habits_Streaks_Label.Text(), HabitTrackerStr.HabitTracker_RunWords.Text(), Str.Kit_Lines.Text()],
+            [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), HabitTrackerStr.HabitTracker_RunWords.Text(), Str.Kit_Lines.Text()],
             Build(new HabitTrackerConfig { Style = HabitTrackerStyle.Dots }, Two()).StyleLines.Select(l => l.Text));
+
+        // [S-19003] The run is its part, in the Details card.
+        Assert.Equal([HabitTrackerStr.WidgetsB_Settings_Habits_Streaks_Label.Text()], Build(new HabitTrackerConfig { Style = HabitTrackerStyle.Dots }, Two()).StyleLines[0].Children!.Select(l => l.Text));
         Assert.Empty(Build(new HabitTrackerConfig { Style = HabitTrackerStyle.Checklist }, Two()).StyleLines);
     }
 

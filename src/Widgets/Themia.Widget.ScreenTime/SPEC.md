@@ -9,7 +9,7 @@ one JSON context (`ScreenTimeModule.cs`), one page (`ScreenTimeMenu.cs`) and one
 [S-3355]); the sections below are each face's.
 
 Owning files: `ScreenTimeModule.cs` (descriptor, each face's sizing, the JSON context), `ScreenTimeConfig.cs` (the styles
-and the settings, `ScreenTimeKeys`), `ScreenTimeFaces.cs` (the one view: the face its style draws), `ScreenTimeMenu.cs` (the
+and the settings, its parts `ScreenTimePart`), `ScreenTimeFaces.cs` (the one view: the face its style draws), `ScreenTimeMenu.cs` (the
 page), `ScreenTimeReading.cs` and `ScreenTimeView.cs` (the total), `ScreenTimeApps.cs` and `ScreenTimeAppsView.cs` (the
 apps), `ScreenTimeBars.cs` and `ScreenTimeBarsView.cs` (the bars), `Samples/`, `Preview/` (Debug renders: `--state
 sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `Tests/`.
@@ -53,8 +53,9 @@ sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `T
   as its value; the tooltip says it all. The item's menu hides the app ([S-3322]; never Other, never in a render). The day's
   line with its steps stands over the items on a day period ([S-454]). Nothing recorded or no activity is the message base
   ([S-18670]). Tests `ScreenTimeAppsTests.S3350_`, `S453_`.
-- **[S-3356]** Its page (`ScreenTimeMenu`): **Period**, then under a divider the list's own: **Rows** ([S-11510]), **Daily
-  average** (over a window only, [S-6074]: a day's average is its time), **Share of total**; then the shared hidden apps
+- **[S-3356]** Its page (`ScreenTimeMenu`): **Period**, then under a divider the list's own: **Rows** ([S-11510]); its
+  parts in the Details card at the top ([S-19003]): **Daily average** (over a window only, [S-6074]: a day's average is its
+  time) and **Share of total**, both the apps' face's alone; then the shared hidden apps
   ([S-3323]). No Lines: an item is the row base, its figures its subtitle. Tests `ScreenTimeAppsMenuTests`.
 - **[S-3357]** **Share of total does something** (owner, 2026-12-11: "share of total does not do anything"): it stood on a
   row's second line, which the default one-line row never drew (a render with it on and off was the same picture), so it

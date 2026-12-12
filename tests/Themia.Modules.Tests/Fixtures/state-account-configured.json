@@ -467,7 +467,9 @@
             "listName": "Groceries",
             "localListId": "",
             "showCompleted": true,
-            "showDueDate": false,
+            "hiddenParts": [
+              "dueDate"
+            ],
             "newOnTop": true,
             "dueFilter": "ThisWeek",
             "importantOnly": true,
@@ -503,7 +505,7 @@
             "listName": "",
             "localListId": "l-0001",
             "showCompleted": false,
-            "showDueDate": true,
+            "hiddenParts": [],
             "newOnTop": false,
             "dueFilter": "Any",
             "importantOnly": false,
@@ -539,7 +541,7 @@
             "listName": "",
             "localListId": "",
             "showCompleted": false,
-            "showDueDate": true,
+            "hiddenParts": [],
             "newOnTop": false,
             "dueFilter": "Any",
             "importantOnly": false,

@@ -5,8 +5,10 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.ScreenTime;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Shell.Config;
 
@@ -30,13 +32,10 @@ internal static class ScreenTimeMenu
 
             // [S-11510] Rows (the height follows).
             menu.Lines.AddRange(KitMenuLines.Rows(menu, config));
-            if (config.Offers(ScreenTimeKeys.Average))
-            {
-                menu.Lines.Add(menu.Toggle(Glyphs.Hours, ScreenTimeStr.Screentime_Metric_Average.Text(), config.ShowAverage, on => config.ShowAverage = on));
-            }
-
-            menu.Lines.Add(menu.Toggle(Glyphs.ScreenTimeDonut, ScreenTimeStr.Screentime_Metric_Percent.Text(), config.ShowPercent, on => config.ShowPercent = on));
         }
+
+        // [S-19003] Its parts, each app's figures: the apps' face's alone, the average only over a window.
+        PartLines.Add<ScreenTimePart, ScreenTimeParts>(menu, config);
 
         ScreenTimeMenuLines.AddShared(menu, source);
     }

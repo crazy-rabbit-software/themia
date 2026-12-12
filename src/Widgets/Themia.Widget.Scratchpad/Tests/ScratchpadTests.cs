@@ -59,7 +59,7 @@ public sealed class ScratchpadTests
         var on = ScratchpadLayout.Sizing(new ScratchpadConfig(), 6, 3);
         Assert.Equal((new SizeDip(384, 160), new SizeDip(384, 260), new SizeDip(800, 600)), (on.Min, on.Natural, on.Max));
 
-        var off = ScratchpadLayout.Sizing(new ScratchpadConfig { ShowTools = false }, 6, 3);
+        var off = ScratchpadLayout.Sizing(new ScratchpadConfig { HiddenParts = [Themia.Core.Model.ScratchpadPart.Tools] }, 6, 3);
         Assert.Equal(new SizeDip(200, 160), off.Min);
         Assert.Empty(off.Problems());
     }
@@ -71,7 +71,7 @@ public sealed class ScratchpadTests
         {
             PenColor = "#F43F5E",
             PenWidth = 6,
-            ShowTools = false,
+            HiddenParts = [Themia.Core.Model.ScratchpadPart.Tools],
             Strokes =
             [
                 new InkStroke { Color = "#0078D4", Width = 3, Points = InkGeometry.Pack([new(0, 0), new(0.5, 0.5)]) },
@@ -83,7 +83,7 @@ public sealed class ScratchpadTests
 
         Assert.Equal("#F43F5E", reloaded.PenColor);
         Assert.Equal(6, reloaded.PenWidth);
-        Assert.False(reloaded.ShowTools);
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(reloaded, Themia.Core.Model.ScratchpadPart.Tools));
         Assert.Equal(2, reloaded.Strokes.Count);
         Assert.Equal("#0078D4", reloaded.Strokes[0].Color);
         Assert.Equal(3, reloaded.Strokes[0].Width);

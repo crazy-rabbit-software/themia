@@ -11,6 +11,8 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Scratchpad;
+using Themia.Sdk.Parts;
+using Themia.Core.Model;
 
 namespace Themia.App.Widgets;
 
@@ -160,11 +162,11 @@ internal sealed partial class ScratchpadView
         }
 
         // [S-11205] The bar is the Ink bar setting's, whole or not at all; the card is never narrower than it.
-        _nibs.Visibility = Shown(_config.ShowTools);
-        _barRow.Visibility = Shown(_config.ShowTools);
+        _nibs.Visibility = Shown(PartRules.Shows(_config, ScratchpadPart.Tools));
+        _barRow.Visibility = Shown(PartRules.Shows(_config, ScratchpadPart.Tools));
 
         // A hidden eraser must not leave the pad in erase mode with no way out of it.
-        if (!_config.ShowTools)
+        if (!PartRules.Shows(_config, ScratchpadPart.Tools))
         {
             SetEraser(false);
         }
