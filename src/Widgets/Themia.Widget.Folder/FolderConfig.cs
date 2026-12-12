@@ -5,6 +5,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Widget.Folder;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
@@ -61,7 +62,7 @@ public enum FolderSetting
 /// grid) and the columns (details). The rows and cells are the family's ([S-6711], [S-6713]): no size of their own.
 /// A style ignores the fields it does not use, and its page shows only its own ([S-4122]).
 /// </summary>
-public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>, IListDensity
+public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>, IListDensity, IHasParts<FolderPart>
 {
     /// <summary>[S-4123] The layout; what were four widget kinds.</summary>
     public FolderStyle Style { get; set; } = FolderStyle.List;
@@ -107,8 +108,9 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
     /// <summary>[S-4121] The details table's columns after Name, in the order they are drawn: every one, whatever the width ([S-11203]).</summary>
     public List<FolderColumn> Columns { get; set; } = [.. FolderColumns.Defaults];
 
-    /// <summary>[S-11203] The search box always stands over the items (off: the header's Search opens it).</summary>
-    public bool SearchBox { get; set; }
+    /// <summary>[S-19000] The parts left out; a new card leaves out Search.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<FolderPart>))]
+    public List<FolderPart> HiddenParts { get; set; } = PartRules.Initial<FolderPart, FolderParts>();
 
     /// <summary>[S-11203] The path as a row over the items.</summary>
     public bool ShowPath { get; set; }
@@ -154,6 +156,10 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
     /// The watcher ([S-1333]) is the refresh; this is its backstop for a share whose change
     /// notifications never arrive. Slow on purpose: enumerating a directory is disk work.
     /// </summary>
+    /// <summary>[S-11203] The search box stands over the items (its part shown).</summary>
+    [JsonIgnore]
+    public bool StandsSearch => PartRules.Shows(this, FolderPart.Search);
+
     [JsonIgnore]
     public TimeSpan TickInterval => TimeSpan.FromSeconds(30);
 
@@ -161,6 +167,7 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>();
+        notes.AddRange(PartRules.Repair<FolderPart, FolderParts>(this, "folder"));
         Path ??= string.Empty;
 
         var (clean, dropped) = FolderColumns.Clean(Columns);
@@ -193,9 +200,36 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
         ShowHidden = ShowHidden,
         ShowExtensions = ShowExtensions,
         Columns = [.. Columns ?? []],
-        SearchBox = SearchBox,
+        HiddenParts = [.. HiddenParts ?? []],
         ShowPath = ShowPath,
         ColumnTitles = ColumnTitles,
         ShowDate = ShowDate,
     };
+}
+
+/// <summary>[S-19000] A part of the folder's face that can be left out.</summary>
+public enum FolderPart
+{
+    /// <summary>[S-11203] The search box always standing over the items; left out (a new card's), the tool line's Search opens it.</summary>
+    Search = 0,
+}
+
+/// <summary>[S-19001] The folder's part table: the standing search box is a control.</summary>
+public sealed class FolderParts : IPartTable<FolderPart>
+{
+    private FolderParts()
+    {
+    }
+
+    public static PartGroup Group(FolderPart part) => part switch
+    {
+        FolderPart.Search => PartGroup.Controls,
+    };
+
+    public static string Name(FolderPart part) => part switch
+    {
+        FolderPart.Search => FolderStr.Folder_Settings_SearchBox.Text(),
+    };
+
+    public static bool StartsHidden(FolderPart part) => part is FolderPart.Search;
 }

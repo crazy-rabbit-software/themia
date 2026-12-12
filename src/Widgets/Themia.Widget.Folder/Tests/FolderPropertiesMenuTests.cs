@@ -24,10 +24,10 @@ public sealed class FolderPropertiesMenuTests
     }
 
     [Theory]
-    [InlineData(FolderStyle.List, new[] { "date", "density", "search", "path", "ext", "sort" })]
-    [InlineData(FolderStyle.Details, new[] { "columns", "titles", "search", "path", "ext" })]
-    [InlineData(FolderStyle.Grid, new[] { "search", "path", "ext", "sort" })]
-    [InlineData(FolderStyle.Icons, new[] { "search", "path", "sort" })]
+    [InlineData(FolderStyle.List, new[] { "controls", "date", "density", "path", "ext", "sort" })]
+    [InlineData(FolderStyle.Details, new[] { "controls", "columns", "titles", "path", "ext" })]
+    [InlineData(FolderStyle.Grid, new[] { "controls", "path", "ext", "sort" })]
+    [InlineData(FolderStyle.Icons, new[] { "controls", "path", "sort" })]
     public void S11203_each_style_offers_only_what_it_draws_under_style_and_the_search_box_and_path_always(FolderStyle style, string[] expected)
     {
         var names = new Dictionary<string, string>
@@ -36,13 +36,17 @@ public sealed class FolderPropertiesMenuTests
             [FolderStr.Folder_Settings_ColumnTitles.Text()] = "titles",
             [FolderStr.WidgetsB_Settings_Folder_DateModified.Text()] = "date",
             [Str.Kit_Density.Text()] = "density",
-            [FolderStr.Folder_Settings_SearchBox.Text()] = "search",
+            [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Controls)] = "controls",
             [FolderStr.Folder_Settings_Path.Text()] = "path",
             [Str.Folder_ShowExtMenu.Text()] = "ext",
             [FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text()] = "sort",
         };
 
-        Assert.Equal(expected, Build(new FolderConfig { Style = style }).StyleLines.Select(l => names[l.Text]));
+        var lines = Build(new FolderConfig { Style = style }).StyleLines;
+        Assert.Equal(expected, lines.Select(l => names[l.Text]));
+
+        // [S-19003] The standing search box is its part, in the Controls card at the top.
+        Assert.Equal([FolderStr.Folder_Settings_SearchBox.Text()], lines[0].Children!.Select(l => l.Text));
     }
 
     [Fact]

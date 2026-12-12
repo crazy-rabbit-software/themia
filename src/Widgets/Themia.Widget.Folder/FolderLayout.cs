@@ -100,7 +100,7 @@ public static class FolderLayout
         var tiles = config.Style is FolderStyle.Grid or FolderStyle.Icons;
         var details = config.Style == FolderStyle.Details;
         var width = Math.Max(0, area.Width - (2 * FamilySpace.Inset));
-        var search = config.SearchBox;
+        var search = config.StandsSearch;
         var header = details && config.ColumnTitles;
         var named = config.Style == FolderStyle.Grid;
         // [S-14816] The cells from the card's left edge and the items' top to the card's foot, the last line cut by it.
@@ -153,7 +153,7 @@ public static class FolderLayout
     public static double OverOf(FolderConfig config, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return Over(grid, config.SearchBox, config.Style == FolderStyle.Details && config.ColumnTitles, config.ShowPath);
+        return Over(grid, config.StandsSearch, config.Style == FolderStyle.Details && config.ColumnTitles, config.ShowPath);
     }
 
     /// <summary>
@@ -250,7 +250,7 @@ public static class FolderLayout
         return new(
             Back: navigate,
             Up: navigate,
-            Search: !navigate && !config.SearchBox,
+            Search: !navigate && !config.StandsSearch,
             Sort: !navigate && view != FolderStyle.Details,
             Git: hasGit && view is FolderStyle.List or FolderStyle.Details);
     }

@@ -5,6 +5,7 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Folder;
 
@@ -46,6 +47,9 @@ internal static class FolderPropertiesMenu
     private static void StyleLines(WidgetMenuLines menu, FolderConfig config)
     {
         var look = menu.StyleLines;
+
+        // [S-11203] [S-19003] Its part, the standing search box, in the Controls card at the top.
+        PartLines.Add<FolderPart, FolderParts>(menu, config);
         if (config.Offers(FolderSetting.Columns))
         {
             look.Add(WidgetMenuLines.Submenu(Glyphs.ColumnsLayout, FolderStr.WidgetsB_Settings_Folder_Columns_Label.Text(),
@@ -70,7 +74,6 @@ internal static class FolderPropertiesMenu
             look.Add(KitMenuLines.Density(menu, config));
         }
 
-        look.Add(menu.Toggle(null, FolderStr.Folder_Settings_SearchBox.Text(), config.SearchBox, on => config.SearchBox = on));
         look.Add(menu.Toggle(null, FolderStr.Folder_Settings_Path.Text(), config.ShowPath, on => config.ShowPath = on));
 
         if (config.Offers(FolderSetting.Extensions))
