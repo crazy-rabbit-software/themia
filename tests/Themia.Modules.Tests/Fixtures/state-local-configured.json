@@ -199,6 +199,7 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
+            "chart": "Bars",
             "style": "graphBelow",
             "period": "Month"
           }
@@ -223,6 +224,7 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
+            "chart": "Area",
             "style": "number",
             "period": "Week"
           }

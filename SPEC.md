@@ -1401,11 +1401,11 @@ module author's guide is docs/WIDGET-KIT.md 16.
   the same look as the other bar charts"): a bar chart is the one chart's round columns ([S-6750]: `ChartPlot.BarWidth` of
   the cell, risen from the columns' foot in the sample's role), with no track behind them and the ends written under them;
   the columns in tracks with the ends on a scrim over their feet (`ChartModel.Tracks`, the rain's and the screen time's
-  until now) are gone. A chart whose samples are slots of their own (a day, a quarter hour) states `ChartModel.Rests`: a
+  until now) are gone; screen time's days are the readings' item graph since 2026-12-12 ([S-19241], WR-87). A chart whose samples are slots of their own (a day, a quarter hour) states `ChartModel.Rests`: a
   slot at nothing draws its rest, the least column in the Track role, so every slot still shows ([S-6753]); its columns
   stand edge to edge (`ChartPlot.BarX`, [S-16450]). The rest for a slot at nothing is the builder's reading of the owner's
   "default values in the graph" in this look, not his sentence. Tests `ChartPlotTests.S16450_`, `S19110_`,
-  `RainNextHourTests.S16436_`, `ScreenTimeBarsTests.S11505_`, `S15774_`.
+  `RainNextHourTests.S16436_`.
 - **[S-6754]** **Plot edge to edge** (owner, 2026-11-19, asked whether a graph's plot should reach the card's edges:
   "Plot edge to edge": the plot and its fill reach the card's edges, the labels stand inside it, over the plot;
   docs/WIDGET-RULES.md). Every graph kind on the one `Chart`, in every type, both details and with no data, draws its
@@ -5172,7 +5172,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
 
 ### Chart
 
-- **[S-3330]** The days `screenTime`'s Graph below draws ([S-17410]): the window's,
+- **[S-3330]** The days `screenTime`'s Graph behind and Graph below draw ([S-19240]): the window's,
   Week (default) or Month; a day period's graph reads the week (`ScreenTimeRules.ChartPeriod`).
   (Its Calendar style went 2026-12-11, [S-17410].)
 - [S-3331], [S-3332], [S-3333], [S-3334]: moved with the Screen time: chart widget into its module's `SPEC.md` (now the screen-time family's, `src/Widgets/Themia.Widget.ScreenTime/`).
@@ -5213,7 +5213,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   every bar of the period, the list's dot and the ring. The alpha is the shape's opacity, never the
   shared brush's (`ScreenTimeLook.Brush`); a part pointed at or picked on the view is drawn at full
   strength and every other at its tone times the links' 0.6 or 0.3 (`ScreenTimeRules.Opacity`, [S-11902]). Tests `ScreenTimeRulesTests.S2272_`.
-- **[S-3355]** Debug renders: `--render widget screenTime --style number|graphBelow` and
+- **[S-3355]** Debug renders: `--render widget screenTime --style number|graphBehind|graphBelow` (`--chart area|line|bars|candles`) and
   `--render widget screenTimeApps`, each `--state sample|hovered|selected|empty|off`, draw a fixed month of sample use (ten apps, quieter weekends; Google is named nowhere Themia shows of itself, [S-3562]) through
   `SampleScreenTime`; `hovered` lights Code and `selected` selects Edge through the render's one board, so every card on the page shows it.
   `packaged` lists the packaged apps running on the machine by their real executables, and
@@ -5223,7 +5223,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
 
 Owner's decision 2026-11-12 (Widget sizing (SIZE), [S-2438]): the last of the lists' and the office's
 kinds state their sizes and show what their config says at every size. Screen time is its total and its apps (`screenTime`, its styles
-the reading's looks, Value and Graph below, [S-11500], [S-17410]; `screenTimeApps`, [S-7400], [S-11510]; each in its
+Disk's looks, Value, Graph behind and Graph below, [S-11500], [S-19240]; `screenTimeApps`, [S-7400], [S-11510]; each in its
 module's `SPEC.md`), the habit tracker one ([S-11530]..[S-11532]), the calendar one
 with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]; the kit's schedule states its
 rows for it, [S-11541]). Tests: each module's, `OfficeRecipesTests` (the groups).

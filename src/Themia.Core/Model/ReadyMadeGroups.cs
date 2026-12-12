@@ -348,8 +348,8 @@ public static class ReadyMadeGroups
     public static ReadyMadeGroup ScreenTime { get; } = Headed(new("screenTime", Str.Groups_Recipe_ScreenTime, Str.Groups_Recipe_ScreenTimeAbout, Glyphs.ScreenTime, AddFolderId.System,
     [
         new("screenTime", new(0, 0, 300, 60)),
-        new("screenTime", new(0, 60, 300, 160), Config: """{ "style": "graphBelow" }"""),
-        new("screenTimeApps", new(0, 220, 300, 300), Config: """{ "period": "Week" }"""),
+        new("screenTime", new(0, 60, 300, 120), Config: """{ "style": "graphBelow" }"""),
+        new("screenTimeApps", new(0, 180, 300, 300), Config: """{ "period": "Week" }"""),
     ]) { Starter = 6 });
 
     /// <summary>[S-14600] A single metric's height in a group: its one row, whole grid cells.</summary>
