@@ -86,8 +86,9 @@ Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|appe
            # (marks-*-block*, [S-2460]); a flyout following its page as a card opens and closes (-follow-*, PASS or
            # FAIL, [S-2350]). There is no settings window [S-3585]
 Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,
-           # through a real host and surfaces: every card clear of both taskbars, placement at the far edges, a widget dragged
-           # over each taskbar staying there (the visible minimum kept), a view shown on the other display, PASS or FAIL [S-855]
+           # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
+           # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
+           # a view shown on the other display with nothing stored moved, PASS or FAIL [S-855] [S-19100]
 Themia.exe --render layout-editor <out.png> [waitMs] [--empty]
 Themia.exe --render showcase-views [<statePath>]   # one view per widget kind at its min, natural and max; quit Themia first
 Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a store scene: a whole desktop of widgets
@@ -204,7 +205,9 @@ SPEC.md            the behaviour spec (tags [S-NN])
 ```
 
 One window per display, not per widget: every widget on a screen shares one transparent
-surface that is the desktop itself ([S-5501]), clipped with `SetWindowRgn` to the work area. Geometry is stored as fractions of the whole monitor.
+surface that is the desktop itself ([S-5501]), clipped with `SetWindowRgn` to the work area. Geometry is stored as fractions of the whole monitor's size, counted from the corner of the display's visible desktop
+(`ScreenMetrics.Origin`, [S-19100]): a point of a surface becomes a place in the layout only through
+`GridGeometry.FractionAt`/`FractionOf`/`PointAt`, a card's box only through `PaintedCell`.
 
 Adding a widget or a provider is creating its folder: run `scripts/new-module.ps1` (it writes the
 project, the module class with its descriptor, the config, a view stub, the 40 locale files, the

@@ -238,7 +238,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
                 return kept.Metrics;
             }
 
-            var metrics = OwnMetrics with { Allowed = _host.SharedAllowed(view, OwnAllowed) };
+            var metrics = _host.SharedLayout(view, OwnMetrics);
             _metrics = (scale, _monitor, view, metrics);
             return metrics;
         }
@@ -251,21 +251,22 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     internal void ForgetMetrics() => _metrics = null;
 
     /// <summary>
-    /// [S-841] This display's metrics with its own work area as the allowed area. [S-11892] The display's bounds, never
-    /// the window's client rect: the window is a pixel short at the foot ([S-852]), and fractions resolved against it
-    /// put the grid's rows off whole DIPs (<see cref="GridGeometry.DisplayScreen"/>).
+    /// [S-841] [S-19100] This display's metrics, the layout begun at the corner of its own visible desktop and that
+    /// desktop the allowed area. [S-11892] The display's bounds, never the window's client rect: the window is a pixel
+    /// short at the foot ([S-852]), and fractions resolved against it put the grid's rows off whole DIPs
+    /// (<see cref="GridGeometry.DisplayScreen(DeviceRect, DeviceRect, double)"/>).
     /// </summary>
-    private ScreenMetrics OwnMetrics
+    internal ScreenMetrics OwnMetrics => GridGeometry.DisplayScreen(_monitor.Info.Bounds, _monitor.Info.WorkArea, RasterScale);
+
+    /// <summary>[S-19100] The layout's corner on the screen, in physical pixels: the corner of this display's visible desktop.</summary>
+    internal (double X, double Y) LayoutCorner
     {
         get
         {
-            var bounds = _monitor.Bounds;
-            return GridGeometry.DisplayScreen(new DeviceRect(bounds.Left, bounds.Top, bounds.Width, bounds.Height), RasterScale) with { Allowed = OwnAllowed };
+            var info = _monitor.Info;
+            return GridGeometry.Intersect(info.Bounds, info.WorkArea) is { } inside ? (inside.X, inside.Y) : (info.Bounds.X, info.Bounds.Y);
         }
     }
-
-    /// <summary>[S-841] This display's work area as a fraction of its whole monitor.</summary>
-    internal FracRect OwnAllowed => GridGeometry.AllowedArea(_monitor.Info.Bounds, _monitor.Info.WorkArea);
 
     /// <summary>
     /// [S-852] [S-855] This display's own work area in its DIPs: where its chrome stands (the edit bar, its flyouts and the

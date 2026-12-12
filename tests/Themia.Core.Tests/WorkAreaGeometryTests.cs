@@ -4,15 +4,15 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-840]/[S-841]/[S-31a] The grid is laid out on the whole monitor; the work area only limits where
-/// new geometry may go. Physical monitor 1920x1080 with a 48px taskbar on each edge in turn.
+/// [S-840]/[S-841]/[S-31a]/[S-19100] The grid is the whole monitor's, begun at the corner of the visible desktop; the work
+/// area only limits where new geometry may go. Physical monitor 1920x1080 with a 48px taskbar on each edge in turn.
 /// </summary>
 public class WorkAreaGeometryTests
 {
     private static readonly DeviceRect Monitor = new(0, 0, 1920, 1080);
 
     private static ScreenMetrics WithTaskbar(DeviceRect workArea, double rasterScale = 1.0)
-        => new(Monitor.Width / rasterScale, Monitor.Height / rasterScale) { Allowed = GridGeometry.AllowedArea(Monitor, workArea) };
+        => GridGeometry.DisplayScreen(Monitor, workArea, rasterScale);
 
     private static readonly DeviceRect BottomTaskbar = new(0, 0, 1920, 1032);
     private static readonly DeviceRect TopTaskbar = new(0, 48, 1920, 1032);
@@ -31,14 +31,15 @@ public class WorkAreaGeometryTests
 
     [Theory]
     [MemberData(nameof(Edges))]
-    public void S841_the_allowed_area_is_the_work_area_as_a_fraction_of_the_whole_monitor(string edge, DeviceRect work)
+    public void S841_S19100_the_allowed_area_is_the_work_areas_size_from_the_layouts_corner_at_the_work_areas(string edge, DeviceRect work)
     {
-        var allowed = GridGeometry.AllowedArea(Monitor, work);
+        var screen = GridGeometry.DisplayScreen(Monitor, work, 1);
 
-        Assert.Equal(work.X / 1920, allowed.X, 9);
-        Assert.Equal(work.Y / 1080, allowed.Y, 9);
-        Assert.Equal(work.Width / 1920, allowed.W, 9);
-        Assert.Equal(work.Height / 1080, allowed.H, 9);
+        Assert.Equal(new DipPoint(work.X, work.Y), screen.Origin);
+        Assert.Equal((0.0, 0.0), (screen.Allowed.X, screen.Allowed.Y));
+        Assert.Equal(work.Width / 1920, screen.Allowed.W, 9);
+        Assert.Equal(work.Height / 1080, screen.Allowed.H, 9);
+        Assert.Equal((1920.0, 1080.0), (screen.Width, screen.Height));
         Assert.False(string.IsNullOrEmpty(edge));
     }
 
@@ -48,22 +49,30 @@ public class WorkAreaGeometryTests
         var second = new DeviceRect(-2560, -200, 2560, 1440);
         var work = new DeviceRect(-2560, -200, 2560, 1392);
 
-        var allowed = GridGeometry.AllowedArea(second, work);
+        var screen = GridGeometry.DisplayScreen(second, work, 1);
 
-        Assert.Equal(new FracRect(0, 0, 1, 1392.0 / 1440), allowed);
+        Assert.Equal(new FracRect(0, 0, 1, 1392.0 / 1440), screen.Allowed);
+        Assert.Equal(default, screen.Origin);
+
+        // A dock at its left: the corner is counted from the display's own, wherever the display is on the desktop.
+        Assert.Equal(new DipPoint(59, 0), GridGeometry.DisplayScreen(second, new DeviceRect(-2501, -200, 2501, 1440), 1).Origin);
     }
 
     [Fact]
     public void S841_an_auto_hide_taskbar_leaves_the_whole_screen_allowed()
     {
-        Assert.Equal(FracRect.Full, GridGeometry.AllowedArea(Monitor, Monitor));
+        var screen = GridGeometry.DisplayScreen(Monitor, Monitor, 1);
+
+        Assert.Equal(FracRect.Full, screen.Allowed);
+        Assert.Equal(default, screen.Origin);
+        Assert.True(screen.Bars.None);
     }
 
     [Fact]
     public void S841_a_nonsense_work_area_allows_the_whole_screen_rather_than_nothing()
     {
-        Assert.Equal(FracRect.Full, GridGeometry.AllowedArea(Monitor, new DeviceRect(5000, 5000, 100, 100)));
-        Assert.Equal(FracRect.Full, GridGeometry.AllowedArea(new DeviceRect(0, 0, 0, 0), BottomTaskbar));
+        Assert.Equal(new ScreenMetrics(1920, 1080), GridGeometry.DisplayScreen(Monitor, new DeviceRect(5000, 5000, 100, 100), 1));
+        Assert.Equal(FracRect.Full, GridGeometry.DisplayScreen(new DeviceRect(0, 0, 0, 0), BottomTaskbar, 1).Allowed);
         Assert.Equal(FracRect.Full, new ScreenMetrics(1920, 1080) { Allowed = new FracRect(double.NaN, 0, 1, 1) }.Allowed);
         Assert.Equal(FracRect.Full, new ScreenMetrics(1920, 1080).Allowed);
     }
@@ -79,16 +88,20 @@ public class WorkAreaGeometryTests
     [InlineData(1.0)]
     [InlineData(1.25)]
     [InlineData(1.5)]
-    public void S840_a_taskbar_change_never_moves_or_resizes_a_placed_widget(double rasterScale)
+    public void S840_S19100_a_taskbar_change_never_resizes_a_placed_widget_and_moves_it_only_with_the_visible_desktops_corner(double rasterScale)
     {
-        // Rendering resolves against the whole monitor: the same fraction is the same pixels however
-        // big the taskbar is, auto-hidden or on any edge.
+        // Rendering resolves against the whole monitor's size: the same fraction is the same pixels from the visible
+        // desktop's corner however big the taskbar is, auto-hidden or on any edge.
         var widget = new FracRect(0.25, 0.9, 0.2, 0.08);
         var expected = GridGeometry.PaintedCell(widget, WithTaskbar(Monitor, rasterScale), rasterScale);
 
         foreach (var work in new[] { BottomTaskbar, TopTaskbar, LeftTaskbar, RightTaskbar, new DeviceRect(0, 0, 1920, 900) })
         {
-            Assert.Equal(expected, GridGeometry.PaintedCell(widget, WithTaskbar(work, rasterScale), rasterScale));
+            var painted = GridGeometry.PaintedCell(widget, WithTaskbar(work, rasterScale), rasterScale);
+
+            Assert.Equal((expected.Width, expected.Height), (painted.Width, painted.Height));
+            Assert.Equal(expected.X + (work.X / rasterScale), painted.X, 9);
+            Assert.Equal(expected.Y + (work.Y / rasterScale), painted.Y, 9);
         }
     }
 

@@ -13,18 +13,19 @@ using Themia.Sdk;
 namespace Themia.App.Shell.Gallery;
 
 /// <summary>
-/// [S-855] Debug only: <c>Themia.exe --check displays &lt;outDir&gt;</c>. A real <see cref="AppHost"/> over a detached
-/// store and two real <see cref="DesktopWindow"/>s on stand-in displays off-screen, side by side as the owner's (two
-/// 2560 × 1440 panels, the taskbar 72 pixels wide on the left of one and on the right of the other), both showing one
-/// view laid out against one display's work area or the other's (a column flush with each work area's edges, a
-/// joined pair at the right, a clock at one work area's centre). Once the surfaces have settled, every card is
-/// checked against each display's own work area: a card under that display's taskbar is a finding. Then where a new
+/// [S-855] [S-19100] Debug only: <c>Themia.exe --check displays &lt;outDir&gt;</c>. A real <see cref="AppHost"/> over a
+/// detached store and two real <see cref="DesktopWindow"/>s on stand-in displays off-screen, side by side as the owner's
+/// (two 2560 × 1440 panels, the taskbar 72 pixels wide on the left of one and on the right of the other), both showing
+/// one view that fills the layout (a clock flush with its left, one flush with its right, a joined pair at the right, a
+/// clock at its centre). Once the surfaces have settled, every card is checked against each display's own work area: a
+/// card under that display's taskbar is a finding, and the flush ones stand on each display's visible desktop's own
+/// edges (the layout begins at each display's visible corner: no margin for the other's taskbar). Then where a new
 /// widget lands when placed at either display's far edge, and where each display's edit bar stands (centred in its
 /// own work area). [S-6608] Then a widget dragged half over each display's own taskbar (owner, 2026-11-21: "the widgets
 /// should be able to go over the screen"): it lands there and stays through the settles that follow, partly behind the
 /// taskbar, the visible minimum on both work areas. Last a second view laid on the left display alone (a widget hung over
-/// its taskbar, one flush with the monitor's right edge) is shown on the right display too: the flush one moves clear of
-/// the right display's taskbar, the hung one stays, and a widget placed at either far edge lands clear of both. Writes
+/// its taskbar, one past the layout's right) is shown on the right display too: both stay exactly where they are stored
+/// ([S-19104]), and a widget placed at either far edge lands clear of both taskbars. Writes
 /// <c>displays.txt</c> (PASS or FAIL per check) and <c>display-left.png</c> / <c>display-right.png</c> (the first view,
 /// the dragged widgets over the taskbars) and <c>display-left-work.png</c> / <c>display-right-work.png</c> (the second),
 /// each taskbar's strip tinted. Nothing reaches the real displays or the user's state.
@@ -50,8 +51,9 @@ internal static class DisplaysCheck
         "<outDir>",
         """
         one view on two stand-in displays, the taskbar left on one and right on the other, through a real host and surfaces:
-        every card clear of both taskbars, placement at the far edges, a widget dragged over each taskbar staying there
-        (the visible minimum kept), a view shown on the other display, PASS or FAIL [S-855]
+        the layout begun at each display's visible corner, every card clear of both taskbars, placement at the far edges, a
+        widget dragged over each taskbar staying there (the visible minimum kept), a view shown on the other display with
+        nothing stored moved, PASS or FAIL [S-855] [S-19100]
         """,
         run => RunAsync(run.PathArg(0)));
 
@@ -96,11 +98,9 @@ internal static class DisplaysCheck
             // Both roots loaded, laid out and settled, the intro ended ([S-15902]).
             await stand.ReadyAsync("both displays").ConfigureAwait(true);
 
-            // The view as laid out on one display or the other, each clock at the size the display paints it (its sizing
-            // on the grid): flush with the left display's taskbar and with the right monitor edge, flush with the left
-            // monitor edge and with the right display's taskbar, a clock at the left display's work area's centre, and a
-            // joined pair (touching cells) at the right monitor edge. Laid in one change, as an arrangement arrives: laid on no
-            // work area of these displays (a file from before, another PC), so the view's own area is none.
+            // The view filling the layout, each clock at the size the display paints it (its sizing on the grid): flush with
+            // the layout's left and with its right (each display's visible desktop's own edges), a joined pair (touching
+            // cells) at the right, a clock at the centre. Laid in one change, as an arrangement arrives.
             var screen = left.Metrics;
             var probe = WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.4, 0.4, 0.1, 0.1));
             var size = SizeFit.Shown(probe.Rect, SizeFit.Limits(probe, screen, 1), screen);
@@ -108,15 +108,13 @@ internal static class DisplaysCheck
             var t = (double)Taskbar / 2560;
             var widgets = new (string Name, WidgetInstance Widget)[]
             {
-                ("flush-left-taskbar", WidgetInstance.Create(new WidgetId("clock"), new FracRect(t, 0.10, w, h))),
-                ("flush-left-edge", WidgetInstance.Create(new WidgetId("clock"), new FracRect(0, 0.35, w, h))),
-                ("flush-right-edge", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - w, 0.10, w, h))),
-                ("flush-right-taskbar", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - w, 0.35, w, h))),
-                ("pair-a", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - (2 * w), 0.60, w, h))),
-                ("pair-b", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - w, 0.60, w, h))),
-                ("centred", WidgetInstance.Create(new WidgetId("clock"), new FracRect(t + ((1 - t - w) / 2), 0.80, w, h))),
+                ("flush-left", WidgetInstance.Create(new WidgetId("clock"), new FracRect(0, 0.10, w, h))),
+                ("flush-right", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - w, 0.35, w, h))),
+                ("pair-a", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - (2 * w), 0.60, w, h))),
+                ("pair-b", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - w, 0.60, w, h))),
+                ("centred", WidgetInstance.Create(new WidgetId("clock"), new FracRect((1 - t - w) / 2, 0.80, w, h))),
             };
-            host.Mutate(s => { s.Views[0].Widgets.AddRange(widgets.Select(it => it.Widget)); s.Views[0].WorkArea = null; }, undo: null);
+            host.Mutate(s => { s.Views[0].Widgets.AddRange(widgets.Select(it => it.Widget)); }, undo: null);
             await stand.ReadyAsync("the widgets added").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the surfaces settled").ConfigureAwait(true);
@@ -140,10 +138,20 @@ internal static class DisplaysCheck
                     var under = Under(box, work, surface.Metrics);
                     Check(under < Rounding, $"{name}: {label,-20} at x {box.X:0.#}..{box.X + box.Width:0.#} stored x {model.Rect.X:0.####}" +
                         (under >= Rounding ? $" UNDER THE TASKBAR by {under:0.#} DIPs" : string.Empty));
+
+                    // [S-19100] The layout begins at this display's visible corner and ends at its visible desktop's far edge.
+                    if (label == "flush-left")
+                    {
+                        Check(Math.Abs(box.X - work.X) < Rounding, $"{name}: the layout's left is the visible desktop's left (x {work.X:0.#}): the card flush with it stands at x {box.X:0.#}");
+                    }
+                    else if (label == "flush-right")
+                    {
+                        Check(Math.Abs(box.X + box.Width - (work.X + work.Width)) < Rounding, $"{name}: the layout's right is the visible desktop's right (x {work.X + work.Width:0.#}): the card flush with it ends at x {box.X + box.Width:0.#}");
+                    }
                 }
 
                 // [S-2240] The pair still meets edge to edge.
-                if (surface.CardFor(widgets[4].Widget.Id) is { } a && surface.CardFor(widgets[5].Widget.Id) is { } b)
+                if (surface.CardFor(widgets[2].Widget.Id) is { } a && surface.CardFor(widgets[3].Widget.Id) is { } b)
                 {
                     var seam = Canvas.GetLeft(b) - (Canvas.GetLeft(a) + a.Width);
                     Check(Math.Abs(seam) < 0.5, $"{name}: the joined pair meets ({seam:0.#} DIPs apart)");
@@ -164,7 +172,7 @@ internal static class DisplaysCheck
 
             // [S-6608] A widget dragged half its width over each display's own taskbar through the drag's rules (BlockMove's,
             // BlockGeometry.Move), landed as a drag lands (Land), then every settle that follows a change: it stays.
-            foreach (var (surface, name, index, sign) in new[] { (left, "left", 0, -1.0), (right, "right", 3, 1.0) })
+            foreach (var (surface, name, index, sign) in new[] { (left, "left", 0, -1.0), (right, "right", 1, 1.0) })
             {
                 var id = widgets[index].Widget.Id;
                 var model = host.State.Views[0].Find(id)!;
@@ -208,29 +216,40 @@ internal static class DisplaysCheck
                     $"{name}: the edit bar stands between x {from:0.#} and {to:0.#}, centred at {(from + to) / 2:0.#}; its work area's centre {work.X + (work.Width / 2):0.#}");
             }
 
+            // [S-19103] The local grid's layer stands at the layout's corner: its lines are where the cards' edges are.
+            foreach (var (surface, name) in new[] { (left, "left"), (right, "right") })
+            {
+                var corner = surface.Metrics.Origin;
+                var grid = Find<LocalGridOverlay>(surface.DebugRoot);
+                Check(grid is not null && Math.Abs(grid.Margin.Left - corner.X) < 1e-6 && Math.Abs(grid.Margin.Top - corner.Y) < 1e-6,
+                    $"{name}: the local grid's layer stands at the layout's corner ({corner.X:0.#}, {corner.Y:0.#}): at ({grid?.Margin.Left:0.#}, {grid?.Margin.Top:0.#})");
+            }
+
             foreach (var (surface, name) in new[] { (left, "left"), (right, "right") })
             {
                 await Picture(surface, Path.Combine(outDir, $"display-{name}.png")).ConfigureAwait(true);
             }
 
-            // [S-855] A second view laid on the left display alone, then shown on the right display too.
+            // [S-19104] A second view laid on the left display alone, then shown on the right display too.
             var second = ViewState.Create("Work");
             host.Mutate(s => { s.Views.Add(second); s.ShowViewOn(LeftId, second.Id); }, undo: null);
             await stand.ReadyAsync("a second view").ConfigureAwait(true);
-            var hung = WidgetInstance.Create(new WidgetId("clock"), new FracRect(t - (w / 2), 0.2, w, h));
-            var flush = WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - w, 0.5, w, h));
-            host.Mutate(s => s.FindView(second.Id)!.Widgets.AddRange([hung, flush]), undo: null);
-            var hungAt = hung.Rect;
+            var hung = WidgetInstance.Create(new WidgetId("clock"), new FracRect(-w / 2, 0.2, w, h));
+            var past = WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - (w / 2), 0.5, w, h));
+            host.Mutate(s => s.FindView(second.Id)!.Widgets.AddRange([hung, past]), undo: null);
             await stand.ReadyAsync("its widgets added").ConfigureAwait(true);
+            host.SettleSurfaces();
+            await stand.ReadyAsync("the left display settled").ConfigureAwait(true);
+            var hungAt = host.State.FindView(second.Id)!.Find(hung.Id)!.Rect;
+            var pastAt = host.State.FindView(second.Id)!.Find(past.Id)!.Rect;
             host.ShowView(RightId, second.Id);
             await stand.ReadyAsync("the view shown on the right too").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the surfaces settled").ConfigureAwait(true);
 
             Say("  a second view laid on the left display alone, then shown on the right display too:");
-            var flushAt = host.State.FindView(second.Id)!.Find(flush.Id)!.Rect;
-            Check(Under(Box(flushAt, right.Metrics), WorkDips(right), right.Metrics) < Rounding,
-                $"  the widget flush with the monitor's right edge moves clear of the right display's taskbar: x {flushAt.X:0.####}..{flushAt.Right:0.####}");
+            var pastNow = host.State.FindView(second.Id)!.Find(past.Id)!.Rect;
+            Check(pastNow == pastAt, $"  the widget past the layout's right (half behind the right display's taskbar) stays where it is stored: x {pastNow.X:0.####} (was {pastAt.X:0.####})");
             var hungNow = host.State.FindView(second.Id)!.Find(hung.Id)!.Rect;
             Check(hungNow == hungAt, $"  the widget hung over the left display's taskbar stays: x {hungNow.X:0.####} (was {hungAt.X:0.####})");
             foreach (var (surface, name, x) in new[] { (left, "left", 0.005), (right, "right", 0.995) })
@@ -268,8 +287,9 @@ internal static class DisplaysCheck
         return new DipRect((work.Left - bounds.Left) / scale, (work.Top - bounds.Top) / scale, work.Width / scale, work.Height / scale);
     }
 
+    /// <summary>[S-19100] A stored rect where the display shows it: from the layout's corner on it.</summary>
     private static DipRect Box(FracRect rect, ScreenMetrics screen)
-        => new(rect.X * screen.Width, rect.Y * screen.Height, rect.W * screen.Width, rect.H * screen.Height);
+        => new(screen.Origin.X + (rect.X * screen.Width), screen.Origin.Y + (rect.Y * screen.Height), rect.W * screen.Width, rect.H * screen.Height);
 
     /// <summary>
     /// How far, in DIPs, a box reaches under the taskbar: past a work area's edge that is inside the monitor (one at the

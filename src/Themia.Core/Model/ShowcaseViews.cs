@@ -158,7 +158,7 @@ public static class ShowcaseViews
     }
 
     /// <summary>
-    /// The cells, in DIPs of the whole monitor, page by page. Skyline bottom-left packing of the sizes
+    /// The cells, in DIPs of the layout (from its corner, [S-19100]), page by page. Skyline bottom-left packing of the sizes
     /// tallest first, each placed at the lowest, then leftmost, spot inside the work area less
     /// <see cref="Margin"/>. Whole DIPs, so the painted edges land on the size exactly.
     /// </summary>
@@ -166,7 +166,7 @@ public static class ShowcaseViews
     {
         var scale = double.IsFinite(contentScale) && contentScale > 0 ? contentScale : 1;
 
-        var work = GridGeometry.AllowedDips(screen);
+        var work = GridGeometry.AllowedDips(screen.Local());
         var left = Math.Ceiling(work.X + Margin);
         var top = Math.Ceiling(work.Y + Margin);
         var width = Math.Max(1, Math.Floor(work.X + work.Width - Margin) - left);

@@ -228,7 +228,7 @@ internal sealed partial class AppHost : IDesktopFences
         }
 
         var view = State.ViewForMonitor(surface.Monitor.Id);
-        var (x, y) = (dip.X / metrics.Width, dip.Y / metrics.Height);
+        var (x, y) = Fraction(dip, metrics);
         foreach (var on in DesktopFences.On(view).Reverse())
         {
             var r = on.Widget.Rect;
@@ -386,11 +386,7 @@ internal sealed partial class AppHost : IDesktopFences
             return false;
         }
 
-        var drawn = new FracRect(
-            Math.Min(start.X, end.X) / metrics.Width,
-            Math.Min(start.Y, end.Y) / metrics.Height,
-            Math.Abs(end.X - start.X) / metrics.Width,
-            Math.Abs(end.Y - start.Y) / metrics.Height);
+        var drawn = Fraction(start, end, metrics);
         if (!surface.OpenMenuAt(end, FenceCreateEntries(() => CreateFence(surface, drawn, [])), closed))
         {
             Log.Warn(Scope, "the menu to create a fence did not open");

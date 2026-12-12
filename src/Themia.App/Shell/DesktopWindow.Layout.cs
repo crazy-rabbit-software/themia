@@ -321,7 +321,10 @@ internal sealed partial class DesktopWindow
         JoinCards();
 
         // [S-11890] The local grid's lines for this screen, drawn now so the first move draws nothing.
-        _localGrid.Prepare(Metrics, RasterScale);
+        var layout = Metrics;
+        AtLayoutCorner(_localGrid, layout);
+        AtLayoutCorner(_galleryLayer, layout);
+        _localGrid.Prepare(layout.Local(), RasterScale);
 
         Log.Debug(Scope, $"relayout {_monitor.GdiName}: view='{view.Name}' widgets={wanted.Count} " +
             $"metrics={Metrics.Width:0}x{Metrics.Height:0} scale={RasterScale:0.00} edit={EditMode}");
@@ -462,13 +465,27 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        _gridOverlay.Draw(metrics, RasterScale);
+        AtLayoutCorner(_gridOverlay, metrics);
+        _gridOverlay.Draw(metrics.Local(), RasterScale);
         _gridOverlay.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>
+    /// [S-19103] A layer that draws the layout in its own coordinates (the grids, the gallery) stands at the layout's
+    /// corner on this display, so what it draws at a cell is where a card of that cell stands.
+    /// </summary>
+    private static void AtLayoutCorner(FrameworkElement layer, ScreenMetrics metrics)
+    {
+        var at = new Thickness(metrics.Origin.X, metrics.Origin.Y, 0, 0);
+        if (layer.Margin != at)
+        {
+            layer.Margin = at;
+        }
     }
 
     /// <summary>
     /// [S-11874] The local grid round <paramref name="target"/> while a block moves, or faded out with null. [S-11891]
     /// In edit mode, whose whole grid is drawn, only the target's box lit.
     /// </summary>
-    private void ShowLocalGrid(FracRect? target) => _localGrid.Show(target, Metrics, RasterScale, lines: !EditMode);
+    private void ShowLocalGrid(FracRect? target) => _localGrid.Show(target, Metrics.Local(), RasterScale, lines: !EditMode);
 }

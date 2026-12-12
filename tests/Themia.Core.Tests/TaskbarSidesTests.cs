@@ -5,12 +5,16 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-855] Taskbars on any side, and one view on two displays whose taskbars are on different sides (owner, 2026-11-20:
-/// "when i show the same view on two screens it calculates the center without the taskbar this leads to hidden
-/// widgets on both screens. (happens on left and right taskbars like i have it.)"). His displays: two 2560 × 1440
-/// panels at 150 % (1706.7 × 960 DIPs), the taskbar 48 DIPs (72 pixels) wide on the left of one and on the right of
-/// the other. [S-6608] A gesture still takes a widget over a taskbar's edge, keeping the visible minimum (owner,
-/// 2026-11-21: "the widgets should be able to go over the screen"); placement and a change of the area keep it clear.
+/// [S-855] [S-19100]..[S-19104] Taskbars on any side, and one view on two displays whose taskbars are on different sides
+/// (owner, 2026-11-20: "when i show the same view on two screens it calculates the center without the taskbar this leads
+/// to hidden widgets on both screens. (happens on left and right taskbars like i have it.)"; 2026-12-12: "the layout is
+/// only for the area that is actually visible on the display. without the sidebar included. right now on both sides there
+/// has to be a space", "never stretch the layout though or change the grid resolution. the location of the widgets need
+/// to be stable in every circumstance."). His displays: two 2560 × 1440 panels at 150 % (1706.7 × 960 DIPs), the
+/// taskbar 48 DIPs (72 pixels) wide on the left of one and on the right of the other. Each display begins the one
+/// layout at the corner of its own visible desktop. [S-6608] A gesture still takes a widget over a taskbar's edge,
+/// keeping the visible minimum (owner, 2026-11-21: "the widgets should be able to go over the screen"); a placement
+/// lands clear of every taskbar; a stored place is never rewritten for one.
 /// </summary>
 public sealed class TaskbarSidesTests
 {
@@ -26,8 +30,7 @@ public sealed class TaskbarSidesTests
 
     private const double Eps = 1e-9;
 
-    private static ScreenMetrics Screen(DeviceRect work)
-        => new(2560 / 1.5, 1440 / 1.5) { Allowed = GridGeometry.AllowedArea(Monitor, work) };
+    private static ScreenMetrics Screen(DeviceRect work) => GridGeometry.DisplayScreen(Monitor, work, 1.5);
 
     private static readonly ScreenMetrics LeftBar = Screen(new DeviceRect(72, 0, 2488, 1440));
     private static readonly ScreenMetrics RightBar = Screen(new DeviceRect(0, 0, 2488, 1440));
@@ -36,13 +39,27 @@ public sealed class TaskbarSidesTests
     private static readonly ScreenMetrics AutoHide = Screen(Monitor);
 
     /// <summary>The view's area on both of the owner's displays, as the host hands it to a gesture on either.</summary>
-    private static ScreenMetrics Both(ScreenMetrics on) => on with { Allowed = GridGeometry.SharedAllowed([LeftBar.Allowed, RightBar.Allowed]) };
+    private static ScreenMetrics Both(ScreenMetrics on) => GridGeometry.Shared(on, [LeftBar, RightBar]);
 
     /// <summary>Whether a stored rect is wholly inside a display's own work area.</summary>
     private static bool Inside(FracRect r, ScreenMetrics display)
     {
         var a = display.Allowed;
         return r.X >= a.X - Eps && r.Right <= a.Right + Eps && r.Y >= a.Y - Eps && r.Bottom <= a.Bottom + Eps;
+    }
+
+    /// <summary>
+    /// [S-11872] Under a DIP past a taskbar's edge is a card's edge put on its whole device pixel (a taskbar's edge is
+    /// rarely on a whole DIP: 2488 pixels at 150 % is 1658.67): a pixel's rounding, not a widget under the taskbar.
+    /// </summary>
+    private const double Rounding = 1;
+
+    /// <summary>Whether a rect, as a display paints it, is wholly on that display's visible desktop (its own DIPs).</summary>
+    private static bool OnVisibleDesktop(FracRect r, ScreenMetrics display)
+    {
+        var painted = GridGeometry.PaintedCell(r, display, 1.5);
+        var work = GridGeometry.AllowedDips(display);
+        return painted.X >= work.X - Rounding && painted.Right <= work.Right + Rounding && painted.Y >= work.Y - Rounding && painted.Bottom <= work.Bottom + Rounding;
     }
 
     private static WidgetInstance Widget(string id, FracRect rect) => new() { Id = id, Config = new Card(), Rect = rect };
@@ -56,23 +73,156 @@ public sealed class TaskbarSidesTests
             (Math.Min(r.Bottom, a.Bottom) - Math.Max(r.Y, a.Y)) * display.Height);
     }
 
+    // ---- each display begins the layout at the corner of its visible desktop ------------------------------------
+
+    [Fact]
+    public void S19100_a_display_begins_the_layout_at_the_corner_of_its_visible_desktop()
+    {
+        Assert.Equal(new DipPoint(48, 0), LeftBar.Origin);
+        Assert.Equal(new DipPoint(0, 48), TopBar.Origin);
+        Assert.Equal(default, RightBar.Origin);
+        Assert.Equal(default, BottomBar.Origin);
+        Assert.Equal(default, AutoHide.Origin);
+
+        // The visible desktop is the allowed area, from the layout's corner.
+        Assert.Equal(new FracRect(0, 0, 1 - T, 1), LeftBar.Allowed);
+        Assert.Equal(new FracRect(0, 0, 1 - T, 1), RightBar.Allowed);
+        Assert.Equal(new FracRect(0, 0, 1, 1368.0 / 1440), TopBar.Allowed);
+        Assert.Equal(FracRect.Full, AutoHide.Allowed);
+
+        // A bar on the side the work area ends inside the display.
+        Assert.Equal(new EdgeHolds(true, false, false, false), LeftBar.Bars);
+        Assert.Equal(new EdgeHolds(false, false, true, false), RightBar.Bars);
+        Assert.Equal(new EdgeHolds(false, true, false, false), TopBar.Bars);
+        Assert.Equal(new EdgeHolds(false, false, false, true), BottomBar.Bars);
+    }
+
+    [Fact]
+    public void S19100_the_layout_is_never_stretched_and_its_grid_is_the_displays()
+    {
+        // Owner, 2026-12-12: "never stretch the layout though or change the grid resolution".
+        foreach (var display in new[] { LeftBar, RightBar, TopBar, BottomBar })
+        {
+            Assert.Equal((AutoHide.Width, AutoHide.Height), (display.Width, display.Height));
+            Assert.Equal(GridGeometry.GridDims(AutoHide), GridGeometry.GridDims(display));
+            Assert.Equal(GridGeometry.CellPitch(AutoHide), GridGeometry.CellPitch(display));
+
+            var r = new FracRect(0.25, 0.25, 0.2, 0.3);
+            var (bare, here) = (GridGeometry.PaintedCell(r, AutoHide, 1.5), GridGeometry.PaintedCell(r, display, 1.5));
+            Assert.Equal((bare.Width, bare.Height), (here.Width, here.Height));
+            Assert.Equal((bare.X + display.Origin.X, bare.Y + display.Origin.Y), (here.X, here.Y));
+        }
+    }
+
+    [Fact]
+    public void S19100_the_layouts_corner_and_every_painted_edge_are_whole_device_pixels()
+    {
+        // His dock: 59 pixels at 150 %, 39.33 DIPs.
+        var docked = GridGeometry.DisplayScreen(Monitor, new DeviceRect(59, 0, 2501, 1440), 1.5);
+        Assert.Equal(59, docked.Origin.X * 1.5, 9);
+
+        foreach (var r in new[] { new FracRect(0, 0, 0.1, 0.1), new FracRect(0.31, 0.47, 0.123, 0.2), new FracRect(0.9, 0.5, 0.0769, 0.25) })
+        {
+            var cell = GridGeometry.PaintedCell(r, docked, 1.5);
+            foreach (var edge in new[] { cell.X, cell.Y, cell.Right, cell.Bottom })
+            {
+                Assert.Equal(Math.Round(edge * 1.5), edge * 1.5, 6);
+            }
+        }
+    }
+
+    [Fact]
+    public void S19101_one_view_fills_two_displays_whose_taskbars_are_on_different_sides_with_no_margin_for_the_others()
+    {
+        // The regression: with the layout tacked on the whole monitor, both displays kept a taskbar's width free on both sides.
+        var shared = Both(LeftBar);
+        Assert.Equal(new FracRect(0, 0, 1 - T, 1), shared.Allowed);
+        Assert.Equal(shared.Allowed, Both(RightBar).Allowed);
+        Assert.Equal(new EdgeHolds(true, false, true, false), shared.Bars);
+
+        // The origin stays each display's own.
+        Assert.Equal(LeftBar.Origin, shared.Origin);
+        Assert.Equal(RightBar.Origin, Both(RightBar).Origin);
+
+        // The whole area, as each display paints it, is exactly its visible desktop: flush with the taskbar and the far edge.
+        var (onLeft, onRight) = (GridGeometry.PaintedCell(shared.Allowed, Both(LeftBar), 1.5), GridGeometry.PaintedCell(shared.Allowed, Both(RightBar), 1.5));
+        Assert.Equal(48, onLeft.X, 6);
+        Assert.InRange(onLeft.Right, LeftBar.Width - Rounding, LeftBar.Width + Rounding);
+        Assert.Equal(0, onRight.X, 6);
+        Assert.InRange(onRight.Right, RightBar.Width - 48 - Rounding, RightBar.Width - 48 + Rounding);
+
+        // Any widget on it is on both visible desktops, the same distance from each one's corner.
+        foreach (var r in new[] { new FracRect(0, 0.1, 0.1, 0.12), new FracRect(1 - T - 0.1, 0.3, 0.1, 0.12), new FracRect(0.4, 0.5, 0.2, 0.2) })
+        {
+            Assert.True(OnVisibleDesktop(r, Both(LeftBar)), $"{r} under the left display's taskbar");
+            Assert.True(OnVisibleDesktop(r, Both(RightBar)), $"{r} under the right display's taskbar");
+            Assert.Equal(GridGeometry.PaintedCell(r, LeftBar, 1.5).X - 48, GridGeometry.PaintedCell(r, RightBar, 1.5).X, 6);
+        }
+    }
+
+    [Fact]
+    public void S19100_a_taskbar_that_hides_or_shows_moves_the_layout_with_the_visible_desktop_and_stores_nothing()
+    {
+        // Owner, 2026-12-12, asked whether the layout moves with the visible desktop: "Yes, move with it".
+        var r = new FracRect(0.1, 0.2, 0.2, 0.2);
+
+        var shown = GridGeometry.PaintedCell(r, LeftBar, 1.5);
+        var hidden = GridGeometry.PaintedCell(r, AutoHide, 1.5);
+
+        Assert.Equal(48, shown.X - hidden.X, 6);
+        Assert.Equal((hidden.Y, hidden.Width, hidden.Height), (shown.Y, shown.Width, shown.Height));
+    }
+
+    [Fact]
+    public void S19102_a_point_of_the_display_and_a_place_in_the_layout_are_one_conversion_both_ways()
+    {
+        var (x, y) = GridGeometry.FractionAt(new DipPoint(48 + 100, 50), LeftBar);
+        Assert.Equal((100 / LeftBar.Width, 50 / LeftBar.Height), (x, y));
+        Assert.Equal(new DipPoint(148, 50), GridGeometry.PointAt(x, y, LeftBar));
+
+        // The point a card is painted at is the point of its place.
+        var r = new FracRect(0.25, 0.5, 0.1, 0.1);
+        var painted = GridGeometry.PaintedCell(r, TopBar, 1.5);
+        var at = GridGeometry.PointAt(r.X, r.Y, TopBar);
+        Assert.InRange(painted.X - at.X, -1, 1);
+        Assert.InRange(painted.Y - at.Y, -1, 1);
+
+        var box = GridGeometry.FractionOf(new DipRect(48 + 100, 50, 200, 100), LeftBar);
+        Assert.Equal(new FracRect(100 / LeftBar.Width, 50 / LeftBar.Height, 200 / LeftBar.Width, 100 / LeftBar.Height), box);
+    }
+
+    [Fact]
+    public void S841_S19100_the_allowed_area_in_the_displays_own_dips_is_its_work_area()
+    {
+        var left = GridGeometry.AllowedDips(LeftBar);
+        Assert.Equal((48.0, 0.0), (left.X, left.Y));
+        Assert.Equal(LeftBar.Width, left.Right, 6);
+
+        var top = GridGeometry.AllowedDips(TopBar);
+        Assert.Equal((0.0, 48.0), (top.X, top.Y));
+        Assert.Equal(TopBar.Height, top.Bottom, 6);
+
+        // Counted from the layout's own corner it begins at none.
+        Assert.Equal((0.0, 0.0), (GridGeometry.AllowedDips(LeftBar.Local()).X, GridGeometry.AllowedDips(TopBar.Local()).Y));
+    }
+
     // ---- the area a view shown on several displays takes new geometry in ------------------------------------
 
     [Fact]
-    public void S855_a_view_on_two_displays_takes_new_geometry_where_both_work_areas_hold_it()
+    public void S855_a_view_on_two_displays_takes_new_geometry_where_both_visible_desktops_hold_it()
     {
-        var shared = GridGeometry.SharedAllowed([LeftBar.Allowed, RightBar.Allowed]);
+        // A wide taskbar on one, a narrow dock on the other: the smaller extent, from the layout's corner.
+        var narrow = GridGeometry.DisplayScreen(Monitor, new DeviceRect(0, 0, 2530, 1440), 1.5);
+        var shared = GridGeometry.Shared(narrow, [LeftBar, narrow]);
+        Assert.Equal(new FracRect(0, 0, 1 - T, 1), shared.Allowed);
 
-        Assert.Equal(T, shared.X, 9);
-        Assert.Equal(1 - T, shared.Right, 9);
-        Assert.Equal((0.0, 1.0), (shared.Y, shared.Bottom));
         Assert.Equal(LeftBar.Allowed, GridGeometry.SharedAllowed([LeftBar.Allowed]));
         Assert.Equal(FracRect.Full, GridGeometry.SharedAllowed([]));
 
-        // A top and a bottom taskbar: the band between them.
-        var tall = GridGeometry.SharedAllowed([TopBar.Allowed, BottomBar.Allowed]);
-        Assert.Equal(T * 2560 / 1440, tall.Y, 9);
-        Assert.Equal(1368.0 / 1440, tall.Bottom, 9);
+        // A top and a bottom taskbar: each display's own height under or over its taskbar.
+        var tall = GridGeometry.Shared(TopBar, [TopBar, BottomBar]);
+        Assert.Equal(new FracRect(0, 0, 1, 1368.0 / 1440), tall.Allowed);
+        Assert.Equal(new EdgeHolds(false, true, false, true), tall.Bars);
     }
 
     [Fact]
@@ -88,9 +238,17 @@ public sealed class TaskbarSidesTests
         {
             var placed = GridGeometry.PlaceAt(x, 0.5, 300, 200, Both(display));
 
-            Assert.True(Inside(placed, LeftBar), $"{placed} under the left display's taskbar");
-            Assert.True(Inside(placed, RightBar), $"{placed} under the right display's taskbar");
+            Assert.True(OnVisibleDesktop(placed, Both(LeftBar)), $"{placed} under the left display's taskbar");
+            Assert.True(OnVisibleDesktop(placed, Both(RightBar)), $"{placed} under the right display's taskbar");
         }
+    }
+
+    [Fact]
+    public void S855_a_placement_is_held_by_a_taskbar_and_still_hangs_over_the_displays_own_edge()
+    {
+        // The left display alone: its taskbar holds a placement, its right edge is the monitor's own.
+        Assert.True(GridGeometry.PlaceAt(0.005, 0.5, 300, 200, LeftBar).X >= -Eps);
+        Assert.True(GridGeometry.PlaceAt(0.995, 0.5, 300, 200, LeftBar).Right > 1 - T);
     }
 
     [Fact]
@@ -98,14 +256,14 @@ public sealed class TaskbarSidesTests
     {
         foreach (var display in new[] { LeftBar, RightBar })
         {
-            var a = display.Allowed;
-            var centre = a.X + (a.W / 2);
+            var centre = display.Allowed.W / 2;
             var placed = GridGeometry.PlaceAt(centre, 0.5, 300, 200, Both(display));
 
-            // On the grid ([S-06]): within a cell of the work area's centre, not the monitor's.
-            var cell = 1.0 / GridGeometry.GridDims(display).Cols;
-            Assert.InRange(placed.X + (placed.W / 2), centre - cell, centre + cell);
-            Assert.True(Math.Abs(placed.X + (placed.W / 2) - 0.5) > cell, "centred on the monitor, not the work area");
+            // On the grid ([S-06]): within a cell of the visible desktop's centre on that display, not the monitor's.
+            var cell = GridGeometry.CellPitch(display);
+            var painted = GridGeometry.PaintedCell(placed, display, 1.5);
+            var work = GridGeometry.AllowedDips(display);
+            Assert.InRange(painted.X + (painted.Width / 2), work.X + (work.Width / 2) - cell, work.X + (work.Width / 2) + cell);
         }
     }
 
@@ -170,7 +328,7 @@ public sealed class TaskbarSidesTests
         Assert.Equal((GridGeometry.MinVisibleDip / BottomBar.Height) - settled.H, settled.Y, 9);
 
         // An auto-hidden taskbar reserves nothing: every edge is the monitor's.
-        Assert.True(GridGeometry.Strips(AutoHide.Allowed).None);
+        Assert.True(GridGeometry.Strips(AutoHide).None);
         Assert.True(GridGeometry.Settle(new FracRect(0.4, 2, 0.15, 0.2), AutoHide).Bottom > 1);
     }
 
@@ -180,19 +338,19 @@ public sealed class TaskbarSidesTests
         var start = new FracRect(0.4, 0.4, 0.2, 0.2);
 
         var overBar = GridGeometry.Settle(GridGeometry.Resize(start, ResizeHandle.Left, -0.6, 0, LeftBar), LeftBar, ResizeHandle.Left);
-        Assert.True(overBar.X < T, $"{overBar} stopped at the taskbar");
+        Assert.True(overBar.X < 0, $"{overBar} stopped at the taskbar");
         Assert.Equal(start.Right, overBar.Right, 12);
 
         var overEdge = GridGeometry.Settle(GridGeometry.Resize(start, ResizeHandle.Right, 0.8, 0, LeftBar), LeftBar, ResizeHandle.Right);
         Assert.True(overEdge.Right > 1);
     }
 
-    // ---- a view laid on no work area yet is settled clear of every taskbar of the displays showing it -------------
+    // ---- a stored place is never rewritten for a taskbar; only what would be lost slides back ----------------------
 
     /// <summary>
-    /// The owner's view as laid out on one display or the other: flush with the left display's taskbar and the right
-    /// monitor edge, flush with the left monitor edge and the right display's taskbar, a joined pair at the right
-    /// monitor edge with a neighbour 20 DIPs before it, a clock at the left display's work area's centre.
+    /// The owner's view: flush with the layout's left, flush with its right on both displays, a joined pair, a clock in
+    /// the middle, and two the area does not hold whole: one flush with a bare monitor's right edge (laid where no
+    /// taskbar was) and one the user hung over the left.
     /// </summary>
     private static AppState Owners()
     {
@@ -201,14 +359,13 @@ public sealed class TaskbarSidesTests
         view.Id = "home";
         view.Widgets.AddRange(
         [
-            Widget("flush-left-taskbar", new FracRect(T, 0.10, 0.1, 0.12)),
-            Widget("flush-left-edge", new FracRect(0, 0.30, 0.1, 0.12)),
-            Widget("flush-right-edge", new FracRect(0.9, 0.10, 0.1, 0.12)),
-            Widget("flush-right-taskbar", new FracRect(0.9 - T, 0.30, 0.1, 0.12)),
-            Widget("neighbour", new FracRect(0.7 - (20 / LeftBar.Width), 0.55, 0.1, 0.12)),
-            Widget("pair-a", new FracRect(0.8, 0.55, 0.1, 0.12)),
-            Widget("pair-b", new FracRect(0.9, 0.55, 0.1, 0.12)),
-            Widget("centred", new FracRect(T + ((1 - T - 0.1) / 2), 0.75, 0.1, 0.12)),
+            Widget("flush-left", new FracRect(0, 0.10, 0.1, 0.12)),
+            Widget("flush-right", new FracRect(0.9 - T, 0.30, 0.1, 0.12)),
+            Widget("pair-a", new FracRect(0.5, 0.55, 0.1, 0.12)),
+            Widget("pair-b", new FracRect(0.6, 0.55, 0.1, 0.12)),
+            Widget("centred", new FracRect((1 - T - 0.1) / 2, 0.75, 0.1, 0.12)),
+            Widget("past-the-right", new FracRect(0.9, 0.10, 0.1, 0.12)),
+            Widget("hung-over-left", new FracRect(-0.03, 0.4, 0.1, 0.12)),
         ]);
         state.Views.Add(view);
         return state;
@@ -218,76 +375,66 @@ public sealed class TaskbarSidesTests
         => [new SurfaceMetrics("home", LeftBar, 1, settled), new SurfaceMetrics("home", RightBar, 1, Settled: true)];
 
     [Fact]
-    public void S855_one_view_on_two_displays_ends_with_every_widget_inside_each_work_area()
+    public void S19104_no_stored_place_is_rewritten_for_a_taskbar()
     {
+        // Owner, 2026-12-12: "the location of the widgets need to be stable in every circumstance."
         var state = Owners();
-        var before = state.Views[0].Widgets.ToDictionary(w => w.Id, w => w.Rect);
-        Assert.True(WorkAreaSettle.Waits(state, OwnersDisplays()));
+        var before = state.Views[0].Widgets.Select(w => w.Rect).ToList();
 
-        var moved = WorkAreaSettle.Apply(state, OwnersDisplays());
-
-        Assert.True(moved > 0);
-        foreach (var widget in state.Views[0].Widgets)
-        {
-            Assert.True(Inside(widget.Rect, LeftBar), $"{widget.Id} {widget.Rect} under the left display's taskbar");
-            Assert.True(Inside(widget.Rect, RightBar), $"{widget.Id} {widget.Rect} under the right display's taskbar");
-            Assert.Equal((before[widget.Id].W, before[widget.Id].H), (widget.Rect.W, widget.Rect.H));
-        }
-
-        // Nothing clear of both was moved; the pair still meets; the neighbour it came over moved with it, its gap kept.
-        var at = state.Views[0].Widgets.ToDictionary(w => w.Id, w => w.Rect);
-        Assert.Equal(before["flush-left-taskbar"], at["flush-left-taskbar"]);
-        Assert.Equal(before["centred"], at["centred"]);
-        Assert.Equal(at["pair-a"].Right, at["pair-b"].X, 12);
-        Assert.Equal(before["pair-b"].X - before["neighbour"].Right, at["pair-b"].X - at["neighbour"].Right, 9);
         Assert.False(WorkAreaSettle.Waits(state, OwnersDisplays()));
         Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays()));
-    }
 
-    [Fact]
-    public void S855_a_layout_made_against_one_work_area_slides_whole_onto_the_other_where_it_fits()
-    {
-        // Laid out on the display whose taskbar is on the right: from the left monitor edge to 600 DIPs in, gaps and joins.
-        var state = new AppState();
-        var view = ViewState.Create("Work");
-        view.Id = "work";
-        var rects = new[] { new FracRect(0, 0.1, 0.1, 0.2), new FracRect(0.1, 0.1, 0.1, 0.2), new FracRect(0.25, 0.1, 0.1, 0.2), new FracRect(0, 0.5, 0.35, 0.3) };
-        view.Widgets.AddRange(rects.Select((r, i) => Widget("w" + i, r)));
-        state.Views.Add(view);
-
-        // Now shown on the left-taskbar display too.
-        WorkAreaSettle.Apply(state, [new SurfaceMetrics("work", RightBar, 1, true), new SurfaceMetrics("work", LeftBar, 1, true)]);
-
-        for (var i = 0; i < rects.Length; i++)
+        // Shown on one display alone, on a bare one, under a top taskbar: the same.
+        foreach (var display in new[] { LeftBar, RightBar, AutoHide, TopBar, BottomBar })
         {
-            Assert.Equal(rects[i].X + T, view.Widgets[i].Rect.X, 9);
-            Assert.Equal(rects[i].Y, view.Widgets[i].Rect.Y, 12);
+            Assert.Equal(0, WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", display, 1, true)]));
         }
+
+        Assert.Equal(before, state.Views[0].Widgets.Select(w => w.Rect).ToList());
     }
 
     [Fact]
-    public void S855_a_widget_a_taskbar_grew_over_on_one_display_moves_clear_of_it()
+    public void S19104_a_taskbar_that_grew_leaves_what_it_now_covers_where_it_is()
     {
         var state = new AppState();
         var view = ViewState.Create("Home");
         view.Id = "home";
-        view.Widgets.Add(Widget("low", new FracRect(0.3, 0.9, 0.2, 0.1)));
-        view.Widgets.Add(Widget("over-the-top", new FracRect(0.6, -0.05, 0.2, 0.1)));
+        var flush = new FracRect(0.3, (1392.0 / 1440) - 0.1, 0.2, 0.1);
+        var hung = new FracRect(0.6, 0.9, 0.2, 0.1);
+        view.Widgets.AddRange([Widget("flush", flush), Widget("hung", hung)]);
         state.Views.Add(view);
 
-        WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", BottomBar, 1, true)]);
+        // The taskbar grew from 48 to 72 pixels.
+        Assert.Equal(0, WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", BottomBar, 1, true)]));
 
-        Assert.Equal(BottomBar.Allowed.Bottom, view.Widgets[0].Rect.Bottom, 9);
-        Assert.Equal(0.3, view.Widgets[0].Rect.X, 12);
+        Assert.Equal(flush, view.Widgets[0].Rect);
+        Assert.Equal(hung, view.Widgets[1].Rect);
+    }
 
-        // [S-6608] Hanging over the monitor's own top edge is the user's: left as it is.
-        Assert.Equal(new FracRect(0.6, -0.05, 0.2, 0.1), view.Widgets[1].Rect);
+    [Fact]
+    public void S6608_S855_one_wholly_behind_a_taskbar_slides_out_only_to_the_visible_minimum()
+    {
+        var state = Owners();
+        var view = state.Views[0];
+        view.Widgets.Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
+        var others = view.Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList();
+
+        Assert.True(WorkAreaSettle.Waits(state, OwnersDisplays()));
+        Assert.Equal(1, WorkAreaSettle.Apply(state, OwnersDisplays()));
+
+        var r = view.Find("hidden")!.Rect;
+        Assert.Equal(GridGeometry.MinVisibleDip, Visible(r, Both(LeftBar)).X, 6);
+        Assert.True(r.X < 0, "pulled wholly clear: only the visible minimum is the settle's");
+        Assert.Equal((0.06, 0.5), (r.W, r.Y));
+        Assert.Equal(others, view.Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList());
+        Assert.False(WorkAreaSettle.Waits(state, OwnersDisplays()));
     }
 
     [Fact]
     public void S855_S854_a_view_one_of_whose_displays_has_not_settled_waits()
     {
         var state = Owners();
+        state.Views[0].Widgets.Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
         var before = state.Views[0].Widgets.Select(w => w.Rect).ToList();
 
         Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays(settled: false)));
@@ -298,153 +445,11 @@ public sealed class TaskbarSidesTests
     public void S855_S11887_desktop_icons_are_left_to_their_own_settle()
     {
         var state = Owners();
-        var icon = new WidgetInstance { Id = "icon", Config = new DeskIconFake { Item = @"C:\Users\a\Desktop\a.txt" }, Rect = new FracRect(0, 0.9, 0.04, 0.08) };
+        var icon = new WidgetInstance { Id = "icon", Config = new DeskIconFake { Item = @"C:\Users\a\Desktop\a.txt" }, Rect = new FracRect(-0.08, 0.9, 0.04, 0.08) };
         state.Views[0].Widgets.Add(icon);
 
-        WorkAreaSettle.Apply(state, OwnersDisplays());
-
-        Assert.Equal(new FracRect(0, 0.9, 0.04, 0.08), icon.Rect);
-    }
-
-    [Fact]
-    public void S855_a_set_wider_than_the_shared_room_is_kept_in_it_widget_by_widget()
-    {
-        // Two joined widgets as wide as the whole monitor: no one translation holds them.
-        IReadOnlyList<FracRect> rects = [new FracRect(0, 0.1, 0.5, 0.2), new FracRect(0.5, 0.1, 0.5, 0.2)];
-
-        var settled = WorkAreaSettle.Settle(rects, FracRect.Full, Both(LeftBar));
-
-        Assert.True(settled.All(r => Inside(r, LeftBar) && Inside(r, RightBar)), string.Join(" ", settled));
-    }
-
-    // ---- what the user hung over a taskbar stays; what a change of the area would newly hide moves clear -----------
-
-    [Fact]
-    public void S6608_S855_a_widget_hung_over_a_taskbar_stays_there_through_every_settle()
-    {
-        // Owner, 2026-11-21: "the widgets should be able to go over the screen". Laid on both displays, then dragged
-        // partly over the left display's taskbar and partly over the right display's.
-        var state = new AppState();
-        var view = ViewState.Create("Home");
-        view.Id = "home";
-        view.WorkArea = Both(LeftBar).Allowed;
-        var overLeft = new FracRect(T - 0.03, 0.2, 0.1, 0.12);
-        var overRight = new FracRect(1 - T - 0.07, 0.5, 0.1, 0.12);
-        view.Widgets.AddRange([Widget("over-left", overLeft), Widget("over-right", overRight)]);
-        state.Views.Add(view);
-
-        Assert.False(WorkAreaSettle.Waits(state, OwnersDisplays()));
-        Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays()));
         Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays()));
 
-        Assert.Equal(overLeft, view.Widgets[0].Rect);
-        Assert.Equal(overRight, view.Widgets[1].Rect);
-    }
-
-    [Fact]
-    public void S6608_S855_one_wholly_behind_a_taskbar_slides_out_only_to_the_visible_minimum()
-    {
-        var state = new AppState();
-        var view = ViewState.Create("Home");
-        view.Id = "home";
-        view.WorkArea = Both(LeftBar).Allowed;
-        view.Widgets.Add(Widget("hidden", new FracRect(-0.05, 0.5, 0.06, 0.1)));
-        state.Views.Add(view);
-
-        Assert.True(WorkAreaSettle.Waits(state, OwnersDisplays()));
-        Assert.Equal(1, WorkAreaSettle.Apply(state, OwnersDisplays()));
-
-        var r = view.Widgets[0].Rect;
-        Assert.Equal(GridGeometry.MinVisibleDip, Visible(r, Both(LeftBar)).X, 6);
-        Assert.True(r.X < T, "pulled wholly clear: only the visible minimum is the settle's");
-        Assert.Equal((0.06, 0.5), (r.W, r.Y));
-    }
-
-    [Fact]
-    public void S855_a_view_shown_on_another_display_moves_what_its_taskbar_would_hide_and_keeps_the_users_overhang()
-    {
-        // Laid on the left display alone (its taskbar on the left): one widget hung over that taskbar by the user, one
-        // flush with the monitor's right edge, a pair joined there, one in the middle.
-        var state = new AppState();
-        var view = ViewState.Create("Home");
-        view.Id = "home";
-        view.WorkArea = LeftBar.Allowed;
-        var hung = new FracRect(T - 0.02, 0.1, 0.1, 0.12);
-        var middle = new FracRect(0.45, 0.75, 0.1, 0.12);
-        view.Widgets.AddRange(
-        [
-            Widget("hung-over-left-taskbar", hung),
-            Widget("flush-right-edge", new FracRect(0.9, 0.1, 0.1, 0.12)),
-            Widget("pair-a", new FracRect(0.8, 0.4, 0.1, 0.12)),
-            Widget("pair-b", new FracRect(0.9, 0.4, 0.1, 0.12)),
-            Widget("middle", middle),
-        ]);
-        state.Views.Add(view);
-
-        // Now shown on the right display too, whose taskbar is on the right.
-        Assert.True(WorkAreaSettle.Waits(state, OwnersDisplays()));
-        WorkAreaSettle.Apply(state, OwnersDisplays());
-
-        var at = view.Widgets.ToDictionary(w => w.Id, w => w.Rect);
-        Assert.Equal(1 - T, at["flush-right-edge"].Right, 9);
-        Assert.Equal(1 - T, at["pair-b"].Right, 9);
-        Assert.Equal(at["pair-a"].Right, at["pair-b"].X, 12);
-        Assert.Equal(hung, at["hung-over-left-taskbar"]);
-        Assert.Equal(middle, at["middle"]);
-        Assert.True(Lattice.Same(Both(LeftBar).Allowed, view.WorkArea!.Value));
-        Assert.False(WorkAreaSettle.Waits(state, OwnersDisplays()));
-    }
-
-    [Fact]
-    public void S855_a_taskbar_that_grew_moves_what_lay_clear_of_it_and_keeps_what_hung_over_it()
-    {
-        var state = new AppState();
-        var view = ViewState.Create("Home");
-        view.Id = "home";
-        view.WorkArea = Screen(new DeviceRect(0, 0, 2560, 1392)).Allowed;
-        var hung = new FracRect(0.6, 0.9, 0.2, 0.1);
-        view.Widgets.AddRange([Widget("flush", new FracRect(0.3, (1392.0 / 1440) - 0.1, 0.2, 0.1)), Widget("hung", hung)]);
-        state.Views.Add(view);
-
-        // The taskbar grew from 48 to 72 pixels.
-        WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", BottomBar, 1, true)]);
-
-        Assert.Equal(BottomBar.Allowed.Bottom, view.Widgets[0].Rect.Bottom, 9);
-        Assert.Equal(hung, view.Widgets[1].Rect);
-    }
-
-    [Fact]
-    public void S855_the_area_a_view_is_laid_on_is_remembered_and_a_new_one_alone_waits()
-    {
-        var state = new AppState();
-        var view = ViewState.Create("Home");
-        view.Id = "home";
-        var middle = new FracRect(0.45, 0.4, 0.1, 0.12);
-        view.Widgets.Add(Widget("middle", middle));
-        state.Views.Add(view);
-
-        Assert.True(WorkAreaSettle.Waits(state, OwnersDisplays()));
-        Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays()));
-        Assert.True(Lattice.Same(Both(LeftBar).Allowed, view.WorkArea!.Value));
-        Assert.Equal(middle, view.Widgets[0].Rect);
-        Assert.False(WorkAreaSettle.Waits(state, OwnersDisplays()));
-
-        // Shown on the left display alone: another area, remembered.
-        Assert.True(WorkAreaSettle.Waits(state, [new SurfaceMetrics("home", LeftBar, 1, true)]));
-        WorkAreaSettle.Apply(state, [new SurfaceMetrics("home", LeftBar, 1, true)]);
-        Assert.True(Lattice.Same(LeftBar.Allowed, view.WorkArea!.Value));
-    }
-
-    [Fact]
-    public void S855_a_work_area_that_is_no_part_of_the_screen_is_repaired_to_none_loudly()
-    {
-        var view = ViewState.Create("Home");
-        view.WorkArea = new FracRect(double.NaN, 0, 1, 1);
-        Assert.Contains(view.Repair(), line => line.Contains("work area", StringComparison.Ordinal));
-        Assert.Null(view.WorkArea);
-
-        view.WorkArea = new FracRect(T, 0, 1 - T, 1);
-        Assert.DoesNotContain(view.Repair(), line => line.Contains("work area", StringComparison.Ordinal));
-        Assert.Equal(new FracRect(T, 0, 1 - T, 1), view.WorkArea);
+        Assert.Equal(new FracRect(-0.08, 0.9, 0.04, 0.08), icon.Rect);
     }
 }

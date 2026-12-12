@@ -258,6 +258,8 @@ internal sealed partial class AppHost : IDesktopDesk
 
             displays.Add(surface);
             var bounds = surface.Monitor.Bounds;
+            // [S-19100] The layout begins at the display's visible corner.
+            var corner = surface.LayoutCorner;
             foreach (var widget in State.ViewForMonitor(surface.Monitor.Id).Widgets)
             {
                 if (DeskKey(widget) is not { } key || !surface.Draws(widget.Id))
@@ -267,7 +269,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
                 var r = widget.Rect;
                 // [S-13045] A fence gives way to the icons in the selection; [S-5540] each box knows the widget that shows it.
-                boxes.Add(new DesktopBox(key, display, bounds.Left + (r.X * bounds.Width), bounds.Top + (r.Y * bounds.Height), r.W * bounds.Width, r.H * bounds.Height, widget.Config is IHoldsDesktopItems, widget.Id));
+                boxes.Add(new DesktopBox(key, display, corner.X + (r.X * bounds.Width), corner.Y + (r.Y * bounds.Height), r.W * bounds.Width, r.H * bounds.Height, widget.Config is IHoldsDesktopItems, widget.Id));
             }
 
             display++;
@@ -310,7 +312,7 @@ internal sealed partial class AppHost : IDesktopDesk
         if (!inFence)
         {
             _bandExcept = null;
-            _emptyPress = metrics.IsUsable ? (surface, dip.X / metrics.Width, dip.Y / metrics.Height) : null;
+            _emptyPress = metrics.IsUsable && Fraction(dip, metrics) is var (pressX, pressY) ? (surface, pressX, pressY) : null;
         }
 
         LayoutDesk();
@@ -1073,13 +1075,13 @@ internal sealed partial class AppHost : IDesktopDesk
         if (drag.Pointer is { } pressed && sourceSurface.Monitor.Bounds.Width > 0)
         {
             var scale = sourceSurface.Monitor.Bounds.Width / from.Width;
-            grabX = Math.Clamp(((pressed.X - sourceSurface.Monitor.Bounds.Left) / scale) - (heldRect.X * from.Width), 0, heldW);
-            grabY = Math.Clamp(((pressed.Y - sourceSurface.Monitor.Bounds.Top) / scale) - (heldRect.Y * from.Height), 0, heldH);
+            var corner = sourceSurface.LayoutCorner;
+            grabX = Math.Clamp(((pressed.X - corner.X) / scale) - (heldRect.X * from.Width), 0, heldW);
+            grabY = Math.Clamp(((pressed.Y - corner.Y) / scale) - (heldRect.Y * from.Height), 0, heldH);
         }
 
         FracRect[] dragged = [.. moving.Select(w => Into(w.Rect))];
-        var x = (dip.X - grabX) / to.Width;
-        var y = (dip.Y - grabY) / to.Height;
+        var (x, y) = Fraction(new Point(dip.X - grabX, dip.Y - grabY), to);
 
         // [S-11878] The block lands as a move does: snapped to the grid, kept in reach; nothing is pushed aside.
         var spots = DesktopGrid.Drop(dragged, held, x, y, to);
@@ -1217,12 +1219,21 @@ internal sealed partial class AppHost : IDesktopDesk
     /// <paramref name="dip"/> (the shell's own drop into the desktop folder runs next): what arrives
     /// under their names lands there, in the view that display shows.
     /// </summary>
+    /// <summary>[S-19102] A point of a surface (its own DIPs) as a fraction of the layout it shows.</summary>
+    internal static (double X, double Y) Fraction(Point dip, ScreenMetrics metrics)
+        => GridGeometry.FractionAt(new DipPoint(dip.X, dip.Y), metrics);
+
+    /// <summary>[S-19102] The box two points of a surface span, as a fraction of the layout it shows.</summary>
+    internal static FracRect Fraction(Point start, Point end, ScreenMetrics metrics)
+        => GridGeometry.FractionOf(new DipRect(Math.Min(start.X, end.X), Math.Min(start.Y, end.Y), Math.Abs(end.X - start.X), Math.Abs(end.Y - start.Y)), metrics);
+
     public void ExpectDeskDrop(DesktopWindow surface, Point dip, IReadOnlyList<string> names)
     {
         var metrics = surface.Metrics;
         if (metrics.IsUsable)
         {
-            ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, dip.X / metrics.Width, dip.Y / metrics.Height, names));
+            var (x, y) = Fraction(dip, metrics);
+            ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, x, y, names));
         }
     }
 

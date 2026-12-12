@@ -31,11 +31,7 @@ internal sealed partial class AppHost
             return false;
         }
 
-        var band = new FracRect(
-            Math.Min(start.X, end.X) / metrics.Width,
-            Math.Min(start.Y, end.Y) / metrics.Height,
-            Math.Abs(end.X - start.X) / metrics.Width,
-            Math.Abs(end.Y - start.Y) / metrics.Height);
+        var band = Fraction(start, end, metrics);
         if (LassoArea.Offered(band, caught, metrics) is not { } area)
         {
             return false;

@@ -122,7 +122,7 @@ public static class GridGeometry
     /// view's displays (<see cref="Strips"/>): nothing lands hidden behind one. The monitor's own edges are still hung
     /// over to the visible minimum.
     /// </summary>
-    public static FracRect Land(FracRect r, ScreenMetrics screen) => Clamp(r, screen, Strips(screen.Allowed));
+    public static FracRect Land(FracRect r, ScreenMetrics screen) => Clamp(r, screen, Strips(screen));
 
     /// <summary>
     /// [S-6608] [S-855] <see cref="Clamp(FracRect, ScreenMetrics)"/> with the sides in <paramref name="held"/> holding
@@ -178,46 +178,53 @@ public static class GridGeometry
     }
 
     /// <summary>
-    /// [S-855] How far in from the monitor's edge (a fraction) an allowed area's edge must be to be a strip's: an edge
-    /// nearer is the monitor's own (rounding of a work area that reserves nothing there).
+    /// [S-855] The sides of the layout that end at a reserved strip: the taskbar, a dock registered as an appbar, on this
+    /// display or on another that shows the same view (<see cref="ScreenMetrics.Bars"/>). What lies past one is behind
+    /// it there. A gesture may take a widget over it ([S-6608]); a placement lands clear of it (<see cref="Land"/>). An
+    /// auto-hidden taskbar reserves nothing, so its edge is the monitor's.
     /// </summary>
-    private const double StripEdge = Lattice.Epsilon;
+    public static EdgeHolds Strips(ScreenMetrics screen) => screen.Bars;
 
     /// <summary>
-    /// [S-855] The sides of <paramref name="allowed"/> that end at a reserved strip (inside the monitor): the taskbar, a
-    /// dock registered as an appbar, on this display or on another that shows the same view. What lies past one is
-    /// behind it there. A gesture may take a widget over it ([S-6608]); a placement lands clear of it (<see cref="Land"/>),
-    /// and so does what a change of the work area would newly hide (<see cref="WorkAreaSettle"/>). An auto-hidden
-    /// taskbar reserves nothing, so its edge is the monitor's.
+    /// [S-855] The sides that end at a strip and that <paramref name="r"/> lies inside of: where it is clear, a refit
+    /// keeps it clear; where it reaches past the area's edge (hung over it by the user, [S-6608]), it may stay over. A
+    /// non-finite rect holds nowhere.
     /// </summary>
-    public static EdgeHolds Strips(FracRect allowed)
-        => new(allowed.X > StripEdge, allowed.Y > StripEdge, allowed.Right < 1 - StripEdge, allowed.Bottom < 1 - StripEdge);
-
-    /// <summary>
-    /// [S-855] The sides of <paramref name="allowed"/> that end at a strip and that <paramref name="r"/> lay inside of
-    /// on <paramref name="laidOn"/> (the area it was laid out in): where it was clear, it is kept clear; where it reached
-    /// past that area's edge (hung over it by the user, [S-6608]), it may stay over. A non-finite rect holds nowhere.
-    /// </summary>
-    public static EdgeHolds ClearSides(FracRect r, FracRect laidOn, FracRect allowed)
+    public static EdgeHolds ClearSides(FracRect r, ScreenMetrics screen)
     {
-        var strips = Strips(allowed);
+        var strips = Strips(screen);
         if (!r.IsFinite)
         {
             return default;
         }
 
         const double eps = Lattice.Epsilon;
+        var a = screen.Allowed;
         return new(
-            strips.Left && r.X >= laidOn.X - eps,
-            strips.Top && r.Y >= laidOn.Y - eps,
-            strips.Right && r.Right <= laidOn.Right + eps,
-            strips.Bottom && r.Bottom <= laidOn.Bottom + eps);
+            strips.Left && r.X >= a.X - eps,
+            strips.Top && r.Y >= a.Y - eps,
+            strips.Right && r.Right <= a.Right + eps,
+            strips.Bottom && r.Bottom <= a.Bottom + eps);
     }
 
     /// <summary>
-    /// [S-855] The allowed area of a view shown on several displays: the part of the screen every one of their
-    /// allowed areas holds. Stored fractions resolve on each display against its own whole monitor ([S-840]), so a
-    /// rect inside this part is inside each display's work area, whichever edge each one's taskbar is on. None
+    /// [S-855] [S-19101] <paramref name="own"/> as a view shown on several displays lays out on it: its allowed area the
+    /// part every one of <paramref name="showing"/> holds (<see cref="SharedAllowed"/>), its bars every side one of them
+    /// has a strip at. The origin stays the display's own: each display begins the one layout at its own visible corner.
+    /// </summary>
+    public static ScreenMetrics Shared(ScreenMetrics own, IEnumerable<ScreenMetrics> showing)
+    {
+        ArgumentNullException.ThrowIfNull(showing);
+        var all = showing.ToList();
+        var bars = all.Aggregate(default(EdgeHolds), (b, s) => new EdgeHolds(b.Left || s.Bars.Left, b.Top || s.Bars.Top, b.Right || s.Bars.Right, b.Bottom || s.Bars.Bottom));
+        return own with { Allowed = SharedAllowed(all.Select(s => s.Allowed)), Bars = bars };
+    }
+
+    /// <summary>
+    /// [S-855] [S-19101] The allowed area of a view shown on several displays: the part of the layout every one of their
+    /// allowed areas holds. Each display begins the layout at the corner of its own visible desktop ([S-19100]), so every
+    /// area begins at 0, 0 and the shared one is the smallest extent on each axis: a rect inside it is on each display's
+    /// visible desktop, whichever edge each one's taskbar is on, and no display keeps a margin for another's taskbar. None
     /// given: the whole screen; areas that share nothing (no real displays do): the first, never an empty area.
     /// </summary>
     public static FracRect SharedAllowed(IEnumerable<FracRect> areas)
@@ -389,23 +396,34 @@ public static class GridGeometry
     }
 
     /// <summary>
-    /// [S-841] The work area as a fraction of its monitor: the region new geometry may use. Both
-    /// rects are in the same (physical) pixel space. A work area that does not overlap its monitor,
-    /// or a degenerate monitor, yields the whole screen: refusing every placement because Windows
-    /// reported something odd would be worse than allowing the taskbar band.
+    /// [S-840] [S-841] [S-19100] The screen a display lays a view out on: its own bounds in DIPs at
+    /// <paramref name="rasterScale"/> (<see cref="DisplayScreen(DeviceRect, double)"/>), the layout begun at the corner
+    /// of its visible desktop (<paramref name="workArea"/>, what no taskbar or dock reserves), that desktop the allowed
+    /// area, and a bar on every side the work area ends inside the display. Both rects are physical screen pixels. A
+    /// work area that does not overlap its display, or a degenerate display, yields the whole screen from the display's
+    /// own corner: refusing every placement because Windows reported something odd would be worse than allowing the
+    /// taskbar band.
     /// </summary>
-    public static FracRect AllowedArea(DeviceRect monitor, DeviceRect workArea)
+    public static ScreenMetrics DisplayScreen(DeviceRect display, DeviceRect workArea, double rasterScale)
     {
-        if (!(monitor.Width > 0 && monitor.Height > 0) || Intersect(monitor, workArea) is not { } inside)
+        var screen = DisplayScreen(display, rasterScale);
+        if (!(display.Width > 0 && display.Height > 0) || Intersect(display, workArea) is not { } inside)
         {
-            return FracRect.Full;
+            return screen;
         }
 
-        return NormaliseAllowed(new FracRect(
-            (inside.X - monitor.X) / monitor.Width,
-            (inside.Y - monitor.Y) / monitor.Height,
-            inside.Width / monitor.Width,
-            inside.Height / monitor.Height)) ?? FracRect.Full;
+        var scale = double.IsFinite(rasterScale) && rasterScale > 0 ? rasterScale : 1;
+        const double eps = 0.5;
+        return screen with
+        {
+            Origin = new DipPoint((inside.X - display.X) / scale, (inside.Y - display.Y) / scale),
+            Allowed = new FracRect(0, 0, inside.Width / display.Width, inside.Height / display.Height),
+            Bars = new EdgeHolds(
+                inside.X - display.X > eps,
+                inside.Y - display.Y > eps,
+                display.Right - inside.Right > eps,
+                display.Bottom - inside.Bottom > eps),
+        };
     }
 
     /// <summary>
@@ -468,12 +486,30 @@ public static class GridGeometry
         return right > left && bottom > top ? FracRect.FromEdges(left, top, right, bottom) : null;
     }
 
-    /// <summary>[S-841] The allowed area in the screen's own DIPs, for chrome that must stay off the taskbar.</summary>
+    /// <summary>
+    /// [S-841] The allowed area in the display's own DIPs (from the display's corner, the layout's origin added), for
+    /// chrome that must stay off the taskbar.
+    /// </summary>
     public static DipRect AllowedDips(ScreenMetrics screen)
     {
         var a = screen.Allowed;
-        return new DipRect(a.X * screen.Width, a.Y * screen.Height, a.W * screen.Width, a.H * screen.Height);
+        return new DipRect(screen.Origin.X + (a.X * screen.Width), screen.Origin.Y + (a.Y * screen.Height), a.W * screen.Width, a.H * screen.Height);
     }
+
+    /// <summary>
+    /// [S-19102] A point of the display (DIPs from its corner, what a pointer reports on its surface) as a fraction of
+    /// the layout: the one way a point becomes a stored place.
+    /// </summary>
+    public static (double X, double Y) FractionAt(DipPoint point, ScreenMetrics screen)
+        => ((point.X - screen.Origin.X) / screen.Width, (point.Y - screen.Origin.Y) / screen.Height);
+
+    /// <summary>[S-19102] A box of the display (DIPs from its corner: a rubber band, a drawn rectangle) as a fraction of the layout.</summary>
+    public static FracRect FractionOf(DipRect box, ScreenMetrics screen)
+        => new((box.X - screen.Origin.X) / screen.Width, (box.Y - screen.Origin.Y) / screen.Height, box.Width / screen.Width, box.Height / screen.Height);
+
+    /// <summary>[S-19102] A fraction of the layout as a point of the display, in DIPs from its corner: <see cref="FractionAt"/> the other way.</summary>
+    public static DipPoint PointAt(double xFrac, double yFrac, ScreenMetrics screen)
+        => new(screen.Origin.X + (xFrac * screen.Width), screen.Origin.Y + (yFrac * screen.Height));
 
     /// <summary>The overlap of two boxes in DIPs, or null when they do not overlap.</summary>
     public static DipRect? Intersect(DipRect a, DipRect b)
@@ -580,7 +616,9 @@ public static class GridGeometry
     /// <summary>
     /// [S-04] [S-11894] Resolve a stored fraction to its <b>cell</b> as painted: DIPs, every edge on a whole device pixel. The widget gap is deliberately
     /// not applied here, and neither is the allowed area: [S-840] a fraction resolves against the
-    /// whole monitor, so a taskbar change never moves or rescales a widget already placed.
+    /// whole monitor's size, so a taskbar change never rescales a widget already placed; [S-19100] it is counted from
+    /// the layout's corner on the display (<see cref="ScreenMetrics.Origin"/>, on whole device pixels), so the layout
+    /// stands on the visible desktop, the same on every display.
     /// <para>
     /// The gap is padding <i>inside</i> the cell, never part of the geometry. Folding it in here
     /// made the stored rect mean something different at every gap setting: the widget's size and
@@ -611,6 +649,7 @@ public static class GridGeometry
         var right = Edge(r.Right * screen.Width);
         var bottom = Edge(r.Bottom * screen.Height);
 
-        return new DipRect(left, top, Math.Max(1, right - left), Math.Max(1, bottom - top));
+        // [S-19100] Rounded in the layout, then moved to its corner: the same pixels between two cards on every display.
+        return new DipRect(screen.Origin.X + left, screen.Origin.Y + top, Math.Max(1, right - left), Math.Max(1, bottom - top));
     }
 }

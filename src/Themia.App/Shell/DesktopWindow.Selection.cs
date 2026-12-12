@@ -595,7 +595,7 @@ internal sealed partial class DesktopWindow
         var view = ViewForThisMonitor(_host.State);
         var hits = SelectionRules.Lasso(
             view,
-            new FracRect(rect.Left / metrics.Width, rect.Top / metrics.Height, rect.Width / metrics.Width, rect.Height / metrics.Height),
+            GridGeometry.FractionOf(new DipRect(rect.Left, rect.Top, rect.Width, rect.Height), metrics),
             HiddenIds());
         band.Caught = hits.Count;
         _host.SelectMany(view.Id, band.Base.Concat(hits));

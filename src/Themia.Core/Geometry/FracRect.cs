@@ -35,25 +35,47 @@ public readonly record struct FracRect(double X, double Y, double W, double H)
 }
 
 /// <summary>
-/// Logical size of the surface a layout renders into, in device-independent pixels: the whole
-/// monitor ([S-840]).
+/// The screen a layout renders on, in device-independent pixels: the size of the whole monitor, which every stored
+/// fraction is of ([S-840]), and where on it the layout begins ([S-19100]).
 /// </summary>
 public readonly record struct ScreenMetrics(double Width, double Height)
 {
     private readonly FracRect? _allowed;
 
     /// <summary>
-    /// [S-841] The part of the screen <b>new</b> geometry may occupy — the display's work area, as a
-    /// fraction of the whole screen. Placement, drag, resize, paste and drop keep at least the
-    /// visible minimum on it ([S-6608]), so nothing is lost under the taskbar or past the screen's
-    /// edge; rendering ignores it, so a taskbar change never moves what is already there. Defaults to the whole screen; anything unusable (non-finite, empty, wholly
-    /// off-screen) also means the whole screen rather than a rect nothing fits in.
+    /// [S-841] The part of the layout <b>new</b> geometry may occupy: the visible desktop of every display showing the
+    /// view, as a fraction of the screen's size counted from the layout's corner (<see cref="Origin"/>), so it always
+    /// begins at 0, 0. Placement, drag, resize, paste and drop keep at least the visible minimum on it ([S-6608]), so
+    /// nothing is lost under the taskbar or past the screen's edge; rendering ignores it. Defaults to the whole screen;
+    /// anything unusable (non-finite, empty, wholly off-screen) also means the whole screen rather than a rect nothing
+    /// fits in.
     /// </summary>
     public FracRect Allowed
     {
         get => _allowed ?? FracRect.Full;
         init => _allowed = GridGeometry.NormaliseAllowed(value);
     }
+
+    /// <summary>
+    /// [S-19100] Where the layout's corner (the stored fraction 0, 0) stands on this display, in DIPs from the display's
+    /// own corner: the corner of its visible desktop, past a taskbar or a dock at its left or top. On whole device
+    /// pixels. The layout is neither scaled nor put on another grid by it: it is the same layout, begun there (owner,
+    /// 2026-12-12: "the layout is only for the area that is actually visible on the display", "never stretch the layout
+    /// though or change the grid resolution"). The display's own corner where nothing is reserved there.
+    /// </summary>
+    public DipPoint Origin { get; init; }
+
+    /// <summary>
+    /// [S-855] The sides of the layout a reserved strip stands at (a taskbar, a dock registered as an appbar), on this
+    /// display or on another showing the view: what is past one is behind it there.
+    /// </summary>
+    public EdgeHolds Bars { get; init; }
+
+    /// <summary>
+    /// [S-19103] The same layout counted from its own corner: for what draws it somewhere of its own (a layer already
+    /// standing at <see cref="Origin"/>, a picture of the desktop on a page).
+    /// </summary>
+    public ScreenMetrics Local() => this with { Origin = default };
 
     public bool IsUsable => Width > 0 && Height > 0 && double.IsFinite(Width) && double.IsFinite(Height);
 }

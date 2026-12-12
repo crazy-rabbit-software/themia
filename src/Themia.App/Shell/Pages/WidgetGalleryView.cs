@@ -433,7 +433,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// content scale new widgets get there. The sheet is laid again only when one of them changed. [S-16558] The window's
     /// beak points at <paramref name="button"/>'s middle (the gallery's button on the bar, surface DIPs; null: the window's middle).
     /// </summary>
-    public void Place(ScreenMetrics metrics, double rasterScale, DipRect work, double barBottom, DipRect allowed, double contentScale, DipRect? button)
+    public void Place(ScreenMetrics metrics, double rasterScale, DipRect work, double barBottom, DipRect allowed, double contentScale, DipRect? button, DipPoint corner = default)
     {
         if (_disposed || !metrics.IsUsable)
         {
@@ -471,7 +471,8 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         var well = frame.Well;
         SetBox(_wellBox, well);
         SetBox(_wellRim, well);
-        _wallpaper.Margin = new Thickness(-well.X, -well.Y, 0, 0);
+        // [S-19103] The picture is the display's: from the display's corner, which is before this view's by the layout's origin.
+        _wallpaper.Margin = new Thickness(-well.X - corner.X, -well.Y - corner.Y, 0, 0);
         _wallpaper.Width = metrics.Width;
         _wallpaper.Height = metrics.Height;
         _wallpaper.HorizontalAlignment = HorizontalAlignment.Left;
