@@ -10,6 +10,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Parts;
 
 namespace Themia.Widget.Calendar;
 
@@ -35,6 +36,12 @@ internal static class CalendarMenu
             menu.StyleLines.AddRange(StyleLines(menu, calendar, setting));
         }
 
+        // [S-11542] [S-19003] The year's part, its day numbers (or squares; how large is the card's).
+        if (calendar is CalendarYearConfig year)
+        {
+            PartLines.Add<CalendarYearPart, CalendarYearParts>(menu, year);
+        }
+
         menu.Lines.AddRange(OfficeMenuLines.CalendarAccounts(menu, calendar, office));
 
         // [S-575] What the view shows besides the events, apart from where they come from; only
@@ -51,9 +58,6 @@ internal static class CalendarMenu
     {
         // [S-11540] The agenda's rows and their lines (the kit's rows contract).
         (CalendarSetting.AgendaRows, CalendarAgendaConfig agenda) => KitMenuLines.Rows(menu, agenda),
-
-        // [S-11542] The year's days: squares, or the day numbers (how large is the card's).
-        (CalendarSetting.YearNumbers, CalendarYearConfig year) => [menu.Toggle(null, CalendarStr.Calendar_YearNumbers.Text(), year.YearNumbers, on => year.YearNumbers = on)],
 
         // [S-11545] The chosen day's rows under the day strip (the height follows).
         (CalendarSetting.WeekRows, CalendarWeekConfig week) => [KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), CalendarSizing.ClampWeekRows(week.WeekRows), 1, CalendarSizing.MaxWeekRows, 1, v => week.WeekRows = v)],

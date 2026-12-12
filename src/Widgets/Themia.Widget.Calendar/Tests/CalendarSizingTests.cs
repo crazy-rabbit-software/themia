@@ -48,7 +48,7 @@ public sealed class CalendarSizingTests
     [InlineData(true)]
     public void S11542_S15672_a_year_is_twelve_months_cells_edge_to_edge_and_a_larger_card_draws_them_larger(bool numbers)
     {
-        var sizing = Of(new CalendarYearConfig { YearNumbers = numbers });
+        var sizing = Of(new CalendarYearConfig { HiddenParts = numbers ? [] : [CalendarYearPart.DayNumbers] });
 
         // [S-15789] Its least is one month's cell under the period's line ([S-16231]), [S-17795] as many whole cells across as
         // the line needs for the year and its arrows: 12 + "2026" + 8 + two arrows of 24 - 4 + 12, 110 (one cell, 80, cut it):
@@ -66,7 +66,7 @@ public sealed class CalendarSizingTests
         var cell = CalendarSizing.YearCell(fit);
         Assert.Equal(numbers ? new SizeDip(130, 150) : new SizeDip(80, 80), cell);
         Assert.Equal(new SizeDip(4 * cell.Width, CalendarSizing.LineBand + (3 * cell.Height)), sizing.Natural);
-        Assert.True(Of(new CalendarYearConfig { YearNumbers = true }).Natural.Width > Of(new CalendarYearConfig()).Natural.Width);
+        Assert.True(Of(new CalendarYearConfig { HiddenParts = [] }).Natural.Width > Of(new CalendarYearConfig()).Natural.Width);
 
         // A new card: 4 × 3 cells at their one size.
         var natural = CalendarSizing.YearCells(fit, sizing.Natural.Width, sizing.Natural.Height - CalendarSizing.LineBand, ItemGrid.Default());
@@ -278,7 +278,7 @@ public sealed class CalendarSizingTests
         Assert.Equal((WeekStyle.Strip, WeekFirstDay.Today, 5), (copy.Style, copy.WeekFrom, copy.WeekRows));
         Assert.Equal(MonthStyle.Events, ((CalendarWidgetConfig)new CalendarWidgetConfig { Style = MonthStyle.Events }.Clone()).Style);
         Assert.Equal((DayStyle.Timeline, 7), ((CalendarDayConfig)new CalendarDayConfig { Style = DayStyle.Timeline, Rows = 7 }.Clone()) is var d ? (d.Style, d.Rows) : default);
-        Assert.True(((CalendarYearConfig)new CalendarYearConfig { YearNumbers = true }.Clone()).YearNumbers);
+        Assert.True(((CalendarYearConfig)new CalendarYearConfig { HiddenParts = [] }.Clone()).DrawsNumbers);
     }
 
     [Theory]

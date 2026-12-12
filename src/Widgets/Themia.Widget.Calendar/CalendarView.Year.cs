@@ -29,7 +29,7 @@ internal sealed partial class CalendarView
 
     private void DrawYear(double width, double height)
     {
-        var fit = Themia.Widget.Calendar.CalendarSizing.Year(_config is Themia.Core.Model.CalendarYearConfig { YearNumbers: true });
+        var fit = Themia.Widget.Calendar.CalendarSizing.Year(_config is Themia.Core.Model.CalendarYearConfig { DrawsNumbers: true });
         var start = _config.EffectiveWeekStart;
         var today = Today;
         var firstMonth = CalendarFit.FirstMonth(_anchor, fit.Months);

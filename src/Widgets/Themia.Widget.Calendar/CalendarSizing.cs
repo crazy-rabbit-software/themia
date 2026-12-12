@@ -425,7 +425,7 @@ public static class CalendarSizing
     public static WidgetSizing Sizing(CalendarKindConfig config) => config switch
     {
         CalendarAgendaConfig agenda => AgendaSizing(agenda),
-        CalendarYearConfig year => Lined(YearSizing(year.YearNumbers)),
+        CalendarYearConfig year => Lined(YearSizing(year.DrawsNumbers)),
         CalendarDayConfig day => day.Lists ? DayListSizing(day) : Lined(DaySizing()),
         CalendarWeekConfig week => WeekSizing(week),
         CalendarWidgetConfig month => MonthSizing(month.ListsEvents),
