@@ -2,62 +2,7 @@
   "titles": true,
   "columns": [
     {
-      "width": 35,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "gallery",
-              "x": 0,
-              "y": 0,
-              "w": 35,
-              "h": 30
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 35,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "videoStream",
-              "x": 0,
-              "y": 0,
-              "w": 35,
-              "h": 30
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 35,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "audioVisualizer",
-              "x": 0,
-              "y": 0,
-              "w": 35,
-              "h": 12
-            },
-            {
-              "pick": "character",
-              "x": 0,
-              "y": 16,
-              "w": 14,
-              "h": 14
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 36,
+      "width": 40,
       "sections": [
         {
           "widgets": [
@@ -65,15 +10,110 @@
               "pick": "music",
               "x": 0,
               "y": 0,
-              "w": 36,
-              "h": 12
+              "w": 40,
+              "h": 9
+            },
+            {
+              "pick": "music",
+              "style": "strip",
+              "x": 0,
+              "y": 13,
+              "w": 40,
+              "h": 6
             },
             {
               "pick": "mixer",
               "x": 0,
-              "y": 16,
-              "w": 36,
-              "h": 14
+              "y": 23,
+              "w": 40,
+              "h": 15
+            },
+            {
+              "pick": "audioVisualizer",
+              "x": 0,
+              "y": 42,
+              "w": 40,
+              "h": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 25,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "music",
+              "style": "stacked",
+              "x": 0,
+              "y": 0,
+              "w": 25,
+              "h": 32
+            },
+            {
+              "pick": "character",
+              "x": 0,
+              "y": 36,
+              "w": 12,
+              "h": 12
+            },
+            {
+              "pick": "character",
+              "style": "bolt",
+              "x": 13,
+              "y": 36,
+              "w": 12,
+              "h": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 30,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "music",
+              "style": "fullArt",
+              "x": 0,
+              "y": 0,
+              "w": 30,
+              "h": 23
+            },
+            {
+              "pick": "videoStream",
+              "x": 0,
+              "y": 27,
+              "w": 30,
+              "h": 17
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 32,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "gallery",
+              "x": 0,
+              "y": 0,
+              "w": 32,
+              "h": 24
+            },
+            {
+              "pick": "gallery",
+              "style": "grid",
+              "x": 0,
+              "y": 28,
+              "w": 32,
+              "h": 21
             }
           ]
         }

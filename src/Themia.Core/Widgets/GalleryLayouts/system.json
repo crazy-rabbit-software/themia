@@ -2,7 +2,7 @@
   "titles": true,
   "columns": [
     {
-      "width": 27,
+      "width": 26,
       "sections": [
         {
           "widgets": [
@@ -10,78 +10,181 @@
               "pick": "cpu",
               "x": 0,
               "y": 0,
-              "w": 27,
+              "w": 26,
               "h": 6
             },
             {
               "pick": "memory",
               "x": 0,
               "y": 10,
-              "w": 27,
+              "w": 26,
               "h": 6
             },
             {
               "pick": "gpu",
               "x": 0,
               "y": 20,
-              "w": 27,
+              "w": 26,
               "h": 6
             },
             {
-              "pick": "disk",
+              "pick": "ping",
               "x": 0,
               "y": 30,
+              "w": 26,
+              "h": 6
+            },
+            {
+              "pick": "screenTime",
+              "x": 0,
+              "y": 40,
+              "w": 26,
+              "h": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 27,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "disk",
+              "x": 0,
+              "y": 0,
               "w": 27,
               "h": 6
             },
             {
               "pick": "diskRead",
+              "style": "graphBehind",
               "x": 0,
-              "y": 40,
+              "y": 10,
               "w": 27,
               "h": 6
             },
             {
               "pick": "diskWrite",
+              "style": "graphBehind",
               "x": 0,
-              "y": 50,
+              "y": 20,
               "w": 27,
               "h": 6
             },
             {
               "pick": "network",
               "x": 0,
-              "y": 60,
+              "y": 30,
               "w": 27,
               "h": 6
             },
             {
               "pick": "networkDownload",
+              "style": "graphBehind",
               "x": 0,
-              "y": 70,
+              "y": 40,
               "w": 27,
               "h": 6
             },
             {
               "pick": "networkUpload",
+              "style": "graphBehind",
               "x": 0,
-              "y": 80,
+              "y": 50,
               "w": 27,
               "h": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 32,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "cpu",
+              "style": "gauge",
+              "x": 0,
+              "y": 0,
+              "w": 15,
+              "h": 12
             },
             {
-              "pick": "ping",
+              "pick": "memory",
+              "style": "gauge",
+              "x": 17,
+              "y": 0,
+              "w": 15,
+              "h": 12
+            },
+            {
+              "pick": "gpu",
+              "style": "gauge",
               "x": 0,
-              "y": 90,
+              "y": 16,
+              "w": 15,
+              "h": 12
+            },
+            {
+              "pick": "cpu",
+              "style": "gaugeGraphBehind",
+              "x": 17,
+              "y": 16,
+              "w": 15,
+              "h": 12
+            },
+            {
+              "pick": "cpu",
+              "style": "graphBelow",
+              "x": 0,
+              "y": 32,
+              "w": 32,
+              "h": 12
+            },
+            {
+              "pick": "network",
+              "style": "graphBelow",
+              "x": 0,
+              "y": 48,
+              "w": 32,
+              "h": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 27,
+      "sections": [
+        {
+          "widgets": [
+            {
+              "pick": "screenTime",
+              "style": "bars",
+              "x": 0,
+              "y": 0,
               "w": 27,
-              "h": 6
+              "h": 12
             },
             {
               "pick": "screenTime",
+              "style": "apps",
               "x": 0,
-              "y": 100,
+              "y": 16,
               "w": 27,
-              "h": 6
+              "h": 24
+            },
+            {
+              "pick": "ping",
+              "style": "graphBelow",
+              "x": 0,
+              "y": 44,
+              "w": 27,
+              "h": 12
             }
           ]
         }
@@ -97,21 +200,12 @@
               "x": 0,
               "y": 0,
               "w": 27,
-              "h": 20
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "width": 27,
-      "sections": [
-        {
-          "widgets": [
+              "h": 30
+            },
             {
               "pick": "networkAdapters",
               "x": 0,
-              "y": 0,
+              "y": 34,
               "w": 27,
               "h": 18
             }
