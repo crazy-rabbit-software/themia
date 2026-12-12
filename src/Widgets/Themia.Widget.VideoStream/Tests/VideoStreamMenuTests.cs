@@ -2,6 +2,7 @@ using Themia.App.Shell.Config;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 using Xunit;
 
@@ -22,7 +23,7 @@ public sealed class VideoStreamMenuTests
     }
 
     [Fact]
-    public void S473_appearance_then_the_address_and_its_refresh_the_picture_and_the_overlay()
+    public void S473_its_parts_then_the_address_and_its_refresh_and_the_picture()
     {
         var lines = Build(new VideoStreamConfig());
 
@@ -35,12 +36,15 @@ public sealed class VideoStreamMenuTests
                 VideoStreamStr.VideoStream_RotationLabel.Text(),
                 VideoStreamStr.VideoStream_Aspect.Text(),
                 string.Empty,
-                VideoStreamStr.WidgetsC_VideoStream_Settings_Hover_Label.Text(),
-                VideoStreamStr.WidgetsC_VideoStream_Settings_Chip_Label.Text(),
-                string.Empty,
                 VideoStreamStr.WidgetsC_VideoStream_Settings_Note.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
+
+        // [S-1312] Its parts, each in its group's card: the status chip (Details), the hover controls (Controls).
+        Assert.Equal([PartGroups.Name(PartGroup.Details), PartGroups.Name(PartGroup.Controls)], lines.StyleLines.Select(l => l.Text));
+        Assert.Equal(
+            [VideoStreamStr.WidgetsC_VideoStream_Settings_Chip_Label.Text(), VideoStreamStr.WidgetsC_VideoStream_Settings_Hover_Label.Text()],
+            lines.StyleLines.SelectMany(l => l.Children!).Select(l => l.Text));
     }
 
     [Fact]

@@ -48,7 +48,7 @@ internal sealed partial class VideoStreamView : IWidgetSample
         {
             Url = url,
             Paused = paused,
-            ShowStatus = true,
+            HiddenParts = [],
         };
 
         _phase = phase;

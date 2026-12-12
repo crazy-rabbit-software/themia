@@ -9,7 +9,9 @@ using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Core.Model;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.VideoStream;
@@ -216,7 +218,7 @@ internal sealed partial class VideoStreamView
             return;
         }
 
-        _chrome = StreamChromeRules.Chrome(_config.HoverControls, _config.ShowStatus);
+        _chrome = StreamChromeRules.Chrome(PartRules.Shows(_config, VideoStreamPart.Controls), PartRules.Shows(_config, VideoStreamPart.Status));
 
         var configured = _config.ResolvedUrl.IsValid;
         var live = _phase == StreamPhase.Live && !_config.Paused && (_session is not null || _still);
