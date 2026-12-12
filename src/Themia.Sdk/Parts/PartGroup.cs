@@ -43,7 +43,7 @@ public static class PartGroups
     {
         PartGroup.Content => Glyphs.Preview,
         PartGroup.Details => Glyphs.Info,
-        PartGroup.Progress => Glyphs.ProgressBar,
+        PartGroup.Progress => Glyphs.Timer,
         PartGroup.Controls => Glyphs.Play,
     };
 }
