@@ -64,8 +64,9 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   fresh order. **List**: an account's default list, Today and its lists ([S-592], read through the
   task service's cache, [S-3746]: "Loading lists…" until they come, the reason when they cannot be
   read), or the lists on this PC ([S-604]: each with its task count, Add a list, Rename list… of the
-  one shown, Delete this list… asked first, "Delete this list?" with its tasks under it, [S-3727]). Then,
-  after a divider, what each task shows: Show due date (an account's tasks only, [S-6074]) and Title
+  one shown, Delete this list… asked first, "Delete this list?" with its tasks under it, [S-3727]). Its part `dueDate`,
+  Show due date, stands in the Details card at the top (an account's tasks only, [S-6074], [S-19003]). Then,
+  after a divider, how each task reads: Title
   lines (1 to 6, dots); after another, which tasks the list keeps: Show completed, **Filter** (Due
   and Important only for an account's tasks, Title contains…, asked for as text, at most 100
   characters, an empty box clears it, [S-611]) and New tasks at the top. **Important only** is

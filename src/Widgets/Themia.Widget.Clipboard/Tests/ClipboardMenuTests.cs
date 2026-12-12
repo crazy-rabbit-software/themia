@@ -26,11 +26,14 @@ public sealed class ClipboardMenuTests
 
         Assert.Equal(Str.Kit_Rows.Text(), lines.Lines[0].Text);
         Assert.Equal(Str.Kit_Density.Text(), lines.Lines[1].Text);
-        Assert.Equal(ClipboardStr.WidgetsA_Clipboard_Settings_Timestamp_Label.Text(), lines.Lines[2].Text);
-        Assert.True(lines.Lines[3].IsSeparator);
-        Assert.Equal(ClipboardStr.WidgetsA_Clipboard_Settings_Entries_Label.Text(), lines.Lines[4].Text);
-        Assert.Equal("50 items", lines.Lines[4].Value);
-        Assert.Equal(6, lines.Lines.Count);
+        Assert.True(lines.Lines[2].IsSeparator);
+        Assert.Equal(ClipboardStr.WidgetsA_Clipboard_Settings_Entries_Label.Text(), lines.Lines[3].Text);
+        Assert.Equal("50 items", lines.Lines[3].Value);
+        Assert.Equal(5, lines.Lines.Count);
+
+        // [S-19003] When each entry was copied is its part, in the Details card at the top.
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), lines.StyleLines[0].Text);
+        Assert.Equal([ClipboardStr.WidgetsA_Clipboard_Settings_Timestamp_Label.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
         var note = lines.Lines[^1];
         Assert.True(note.Note);
         Assert.Equal(ClipboardStr.WidgetsA_Clipboard_Settings_PrivacyNote.Text(), note.Text);
@@ -68,10 +71,10 @@ public sealed class ClipboardMenuTests
     [Fact]
     public void S1450_the_timestamp_switch_turns_them_off_and_saves_once()
     {
-        var config = new ClipboardConfig { ShowTimestamp = true };
-        Build(config).Lines[2].Action!();
+        var config = new ClipboardConfig { HiddenParts = [] };
+        Build(config).StyleLines[0].Children![0].Action!();
 
-        Assert.False(config.ShowTimestamp);
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.ClipboardPart.Timestamp));
         Assert.Equal(1, _saves);
     }
 }

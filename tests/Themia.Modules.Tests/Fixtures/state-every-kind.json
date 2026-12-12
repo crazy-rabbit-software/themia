@@ -285,7 +285,7 @@
             "listName": "",
             "localListId": "",
             "showCompleted": false,
-            "showDueDate": true,
+            "hiddenParts": [],
             "newOnTop": false,
             "dueFilter": "Any",
             "importantOnly": false,
@@ -617,7 +617,7 @@
             "market": "Listed",
             "displayName": "",
             "range": "Day",
-            "showMarketState": true,
+            "hiddenParts": [],
             "showExtendedHours": false,
             "baseCurrency": "",
             "quoteCurrency": ""
@@ -706,7 +706,7 @@
             "rows": 5,
             "density": "Compact",
             "capacity": 50,
-            "showTimestamp": true
+            "hiddenParts": []
           }
         },
         {
@@ -733,7 +733,7 @@
             "strokes": [],
             "penColor": "#0078D4",
             "penWidth": 3,
-            "showTools": true
+            "hiddenParts": []
           }
         },
         {
@@ -893,7 +893,7 @@
             "style": "dots",
             "period": "Daily",
             "customMinutes": 30,
-            "showStreak": true,
+            "hiddenParts": [],
             "rows": 4,
             "lines": 1,
             "runWords": false,
@@ -952,7 +952,7 @@
             "groupByApp": true,
             "showSystemSounds": false,
             "onlyActive": false,
-            "showIcons": true
+            "hiddenParts": []
           }
         },
         {
@@ -1317,8 +1317,9 @@
             "style": "reading",
             "period": "Week",
             "rows": 5,
-            "showAverage": true,
-            "showPercent": false
+            "hiddenParts": [
+              "percent"
+            ]
           }
         },
         {

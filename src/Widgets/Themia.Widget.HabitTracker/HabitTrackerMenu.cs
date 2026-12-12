@@ -6,8 +6,10 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.HabitTracker;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Shell.Config;
 
@@ -43,10 +45,8 @@ internal static class HabitTrackerMenu
         ArgumentNullException.ThrowIfNull(openFolder);
 
         // [S-6408] The run and the dots are the Dots style's own; another style builds the menu without them ([S-6070]).
-        if (config.Offers(HabitsSetting.Streak))
-        {
-            menu.StyleLines.Add(menu.Toggle(null, HabitTrackerStr.WidgetsB_Settings_Habits_Streaks_Label.Text(), config.ShowStreak, on => config.ShowStreak = on));
-        }
+        // [S-19003] Its part, the run, where the style draws it.
+        PartLines.Add<HabitTrackerPart, HabitTrackerParts>(menu, config);
 
         if (config.Offers(HabitsSetting.RunWords))
         {

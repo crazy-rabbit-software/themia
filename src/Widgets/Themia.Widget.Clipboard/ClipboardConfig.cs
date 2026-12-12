@@ -3,6 +3,8 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Parts;
+using Themia.Widget.Clipboard;
 
 namespace Themia.Core.Model;
 
@@ -20,7 +22,7 @@ namespace Themia.Core.Model;
 /// the one control that genuinely reduces exposure.
 /// </para>
 /// </summary>
-public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows, Themia.Sdk.Items.IListDensity
+public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows, Themia.Sdk.Items.IListDensity, IHasParts<ClipboardPart>
 {
     /// <summary>[S-11405] A new clipboard list's rows: the compact lists' seven (WR-19).</summary>
     public const int DefaultRows = 7;
@@ -49,24 +51,27 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
 
     public override IReadOnlyList<string> Repair()
     {
+        var notes = new List<string>(PartRules.Repair<ClipboardPart, ClipboardParts>(this, "clipboard"));
         if (Rows == Themia.Sdk.Kit.KitSizing.ClampRows(Rows) && Enum.IsDefined(Density))
         {
-            return [];
+            return notes;
         }
 
         (Rows, Density) = (Themia.Sdk.Kit.KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : Themia.Sdk.Items.ItemDensity.Compact);
-        return ["clipboard: rows or density out of range"];
+        notes.Add("clipboard: rows or density out of range");
+        return notes;
     }
 
-    /// <summary>[S-1441] The marker and how much it is always; when it was copied as the timestamps switch says.</summary>
+    /// <summary>[S-1441] The marker and how much it is always; when it was copied as its part says ([S-19000]).</summary>
     [JsonIgnore]
-    public Themia.Sdk.Kit.KitShow Shows => Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.Subtitle | (ShowTimestamp ? Themia.Sdk.Kit.KitShow.When : Themia.Sdk.Kit.KitShow.None);
+    public Themia.Sdk.Kit.KitShow Shows => Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.Subtitle | (PartRules.Shows(this, ClipboardPart.Timestamp) ? Themia.Sdk.Kit.KitShow.When : Themia.Sdk.Kit.KitShow.None);
 
     /// <summary>[S-1440] How many entries to keep, 1 to 200 (default 50, as the original).</summary>
     public int Capacity { get; set; } = ClipboardHistory.DefaultCapacity;
 
-    /// <summary>Show how long ago each entry was copied.</summary>
-    public bool ShowTimestamp { get; set; } = true;
+    /// <summary>[S-19000] The parts left out.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<ClipboardPart>))]
+    public List<ClipboardPart> HiddenParts { get; set; } = [];
 
     [JsonIgnore]
     public int EffectiveCapacity
@@ -85,8 +90,33 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
     public override WidgetConfig Clone() => new ClipboardConfig
     {
         Capacity = Capacity,
-        ShowTimestamp = ShowTimestamp,
+        HiddenParts = [.. HiddenParts ?? []],
         Rows = Rows,
         Density = Density,
+    };
+}
+
+/// <summary>[S-19000] A part of the clipboard's entries that can be left out.</summary>
+public enum ClipboardPart
+{
+    /// <summary>How long ago each entry was copied.</summary>
+    Timestamp = 0,
+}
+
+/// <summary>[S-19001] The clipboard's part table: when an entry was copied is a detail.</summary>
+public sealed class ClipboardParts : IPartTable<ClipboardPart>
+{
+    private ClipboardParts()
+    {
+    }
+
+    public static PartGroup Group(ClipboardPart part) => part switch
+    {
+        ClipboardPart.Timestamp => PartGroup.Details,
+    };
+
+    public static string Name(ClipboardPart part) => part switch
+    {
+        ClipboardPart.Timestamp => ClipboardStr.WidgetsA_Clipboard_Settings_Timestamp_Label.Text(),
     };
 }

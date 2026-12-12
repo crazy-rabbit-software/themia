@@ -11,6 +11,7 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.HabitTracker;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Widgets;
 
@@ -199,7 +200,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
 
         // [S-6409] The heatmap draws the history, not rows: no add row beside it, except under an empty list, which has
         // nothing to draw and still needs a way to add its first habit.
-        var plan = HabitLayout.Plan(new HabitLayoutInput(habits.Count, Writable, _config.ShowStreak, HistoryDots,
+        var plan = HabitLayout.Plan(new HabitLayoutInput(habits.Count, Writable, PartRules.Shows(_config, HabitTrackerPart.Streak), HistoryDots,
             Checklist: checklist, Rows: _config.Rows, Lines: _config.Lines, RunWords: _config.RunWords, Heatmap: heat));
         _plan = plan;
 

@@ -5,7 +5,9 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Parts;
 using Themia.Widget.Stock;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Shell.Config;
 
@@ -44,11 +46,8 @@ internal static class StockMenu
         lines.Add(SettingsLine.Separator);
         lines.AddRange(StockQuoteLines.Period(menu, config));
 
-        // [S-6074] Only where the market closes: not a coin.
-        if (config.Market != QuoteMarket.Crypto)
-        {
-            lines.Add(menu.Toggle(Glyphs.Moon, StockStr.Stocks_MarketHours.Text(), config.ShowMarketState, on => config.ShowMarketState = on));
-        }
+        // [S-6074] [S-19003] Its part, the market's hours: only where the market closes, not a coin.
+        PartLines.Add<StockPart, StockParts>(menu, config);
 
     }
 

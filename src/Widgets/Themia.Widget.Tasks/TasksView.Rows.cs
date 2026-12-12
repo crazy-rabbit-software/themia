@@ -4,6 +4,8 @@ using Themia.Core.Tasks;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Tasks;
+using Themia.Sdk.Parts;
+using Themia.Core.Model;
 
 namespace Themia.App.Widgets;
 
@@ -33,7 +35,7 @@ internal sealed partial class TasksView
     {
         var done = rows.Count(t => t.Completed);
         var listNames = _feed?.IsToday == true && !IsLocal;
-        return [.. rows.Select(t => TaskSpec.Item(t, today, _config.ShowDueDate, listNames && _listNames.TryGetValue(t.ListId, out var name) ? name : null, done))];
+        return [.. rows.Select(t => TaskSpec.Item(t, today, PartRules.Shows(_config, TasksPart.DueDate), listNames && _listNames.TryGetValue(t.ListId, out var name) ? name : null, done))];
     }
 
     private TaskItem? TaskOf(KitItem item) => _displayed.FirstOrDefault(t => t.Id == item.Id);

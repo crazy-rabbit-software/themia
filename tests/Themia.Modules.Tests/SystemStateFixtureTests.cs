@@ -85,7 +85,7 @@ public sealed class SystemStateFixtureTests
         Assert.Equal((DrivesShows.UsbSticks, 3), (sticks.Shows, sticks.Rows));
         Assert.Equal(BrightnessScreens.ThisDisplay, Assert.IsType<BrightnessConfig>(configs[20]).Screens);
         var mixer = Assert.IsType<MixerConfig>(configs[21]);
-        Assert.Equal(("{0.0.0.00000000}.{mixer}", "Headphones", false, true, true, false), (mixer.DeviceId, mixer.DeviceName, mixer.GroupByApp, mixer.ShowSystemSounds, mixer.OnlyActive, mixer.ShowIcons));
+        Assert.Equal(("{0.0.0.00000000}.{mixer}", "Headphones", false, true, true, false), (mixer.DeviceId, mixer.DeviceName, mixer.GroupByApp, mixer.ShowSystemSounds, mixer.OnlyActive, Themia.Sdk.Parts.PartRules.Shows(mixer, Themia.Core.Model.MixerPart.Icons)));
         var volume = Assert.IsType<VolumeConfig>(configs[22]);
         Assert.Equal(("{0.0.0.00000000}.{volume}", "Speakers", false), (volume.DeviceId, volume.DeviceName, volume.AllowControl));
         var music = Assert.IsType<MusicConfig>(configs[23]);

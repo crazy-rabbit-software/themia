@@ -3,6 +3,8 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Parts;
+using Themia.Widget.Mixer;
 
 namespace Themia.Core.Model;
 
@@ -13,7 +15,7 @@ namespace Themia.Core.Model;
 /// there is no poll for a setting to tune.
 /// </para>
 /// </summary>
-public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows
+public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows, IHasParts<MixerPart>
 {
     /// <summary>[S-11309] How many rows it shows, 1 to 12; a new one 4. More apps scroll inside them.</summary>
     public int Rows { get; set; } = MixerLayout.DefaultRows;
@@ -39,12 +41,13 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
     /// <summary>[S-445] Only the apps playing right now.</summary>
     public bool OnlyActive { get; set; }
 
-    /// <summary>[S-446] Each app's own icon rather than a generic glyph.</summary>
-    public bool ShowIcons { get; set; } = true;
+    /// <summary>[S-19000] The parts left out.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<MixerPart>))]
+    public List<MixerPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-446] The app's icon as the row's lead while it is on; what it is doing on the second line where Lines gives two.</summary>
     [JsonIgnore]
-    public Themia.Sdk.Kit.KitShow Shows => Themia.Sdk.Kit.KitShow.Subtitle | (ShowIcons ? Themia.Sdk.Kit.KitShow.Lead : Themia.Sdk.Kit.KitShow.None);
+    public Themia.Sdk.Kit.KitShow Shows => Themia.Sdk.Kit.KitShow.Subtitle | (PartRules.Shows(this, MixerPart.Icons) ? Themia.Sdk.Kit.KitShow.Lead : Themia.Sdk.Kit.KitShow.None);
 
     public override WidgetConfig Clone() => new MixerConfig
     {
@@ -53,7 +56,7 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
         GroupByApp = GroupByApp,
         ShowSystemSounds = ShowSystemSounds,
         OnlyActive = OnlyActive,
-        ShowIcons = ShowIcons,
+        HiddenParts = [.. HiddenParts ?? []],
         Rows = Rows,
         Lines = Lines,
     };
@@ -62,6 +65,7 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
+        repairs.AddRange(PartRules.Repair<MixerPart, MixerParts>(this, "mixer"));
         if (Rows != MixerLayout.ClampRows(Rows) || Lines is < 1 or > 2)
         {
             repairs.Add($"mixer rows {Rows} or lines {Lines} out of range");
@@ -78,4 +82,29 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
 
         return repairs;
     }
+}
+
+/// <summary>[S-19000] A part of the mixer's rows that can be left out.</summary>
+public enum MixerPart
+{
+    /// <summary>[S-446] Each app's own icon rather than a generic glyph.</summary>
+    Icons = 0,
+}
+
+/// <summary>[S-19001] The mixer's part table: each app's icon is content.</summary>
+public sealed class MixerParts : IPartTable<MixerPart>
+{
+    private MixerParts()
+    {
+    }
+
+    public static PartGroup Group(MixerPart part) => part switch
+    {
+        MixerPart.Icons => PartGroup.Content,
+    };
+
+    public static string Name(MixerPart part) => part switch
+    {
+        MixerPart.Icons => MixerStr.Mixer_Cfg_IconsLabel.Text(),
+    };
 }

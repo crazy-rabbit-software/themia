@@ -7,6 +7,7 @@ using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Stock;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
@@ -46,7 +47,7 @@ public enum StockStyle
 /// <see cref="StockQuoteConfig"/>; the pair is an <see cref="IExchangePair"/>. Its <see cref="Shows"/> says which it asks for,
 /// waits for and offers on its page; the other's settings are kept for when it is shown again.
 /// </summary>
-public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IStyled, IExchangePair, IOffersShared, IChartLooks, Themia.Sdk.Bases.IItemBase
+public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IStyled, IExchangePair, IOffersShared, IChartLooks, Themia.Sdk.Bases.IItemBase, IHasParts<StockPart>
 {
     /// <summary>[S-18649] Its tiles' widest value (WR-51): a price, a holding's worth or a rate, "99,999.99", without its currency ([S-18681], WR-56).</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Price(locale);
@@ -93,16 +94,16 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
     [JsonIgnore]
     public string EffectiveQuote => ExchangePairs.EffectiveQuote(this);
 
-    /// <summary>
-    /// [S-11800] The "Market hours" line under the price: the listing's session ("Market open", "Pre-market",
-    /// "After hours", "Market closed"). Off by default: the line is in the card only when it is asked for,
-    /// never a spare line kept empty. Crypto has none: it trades all week.
-    /// </summary>
-    public bool ShowMarketState { get; set; }
+    /// <summary>[S-19000] The parts left out; a new card leaves out MarketState.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<StockPart>))]
+    public List<StockPart> HiddenParts { get; set; } = PartRules.Initial<StockPart, StockParts>();
+
+    /// <summary>[S-6074] [S-19002] Only where the market closes: a coin trades all week.</summary>
+    bool IHasParts<StockPart>.Offers(StockPart part) => Market != QuoteMarket.Crypto;
 
     /// <summary>[S-11800] Whether the card has the session's line: asked for, on a market that closes.</summary>
     [JsonIgnore]
-    public bool ShowsSession => ShowMarketState && Market != QuoteMarket.Crypto;
+    public bool ShowsSession => PartRules.Shows(this, StockPart.MarketState);
 
     /// <summary>
     /// [S-2776] How many of the instrument the user owns, for the holding's item under the price. Null
@@ -209,6 +210,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
     public override IReadOnlyList<string> Repair()
     {
         var problems = new List<string>();
+        problems.AddRange(PartRules.Repair<StockPart, StockParts>(this, "stock"));
         SharesOwned = StockHolding.Normalise(SharesOwned, out var problem);
         if (problem is not null)
         {
@@ -233,8 +235,35 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, ISty
         Chart = Chart,
         BaseCurrency = BaseCurrency,
         QuoteCurrency = QuoteCurrency,
-        ShowMarketState = ShowMarketState,
+        HiddenParts = [.. HiddenParts ?? []],
         SharesOwned = SharesOwned,
         Base = Base,
     });
+}
+
+/// <summary>[S-19000] A part of the stock's face that can be left out.</summary>
+public enum StockPart
+{
+    /// <summary>[S-11800] The "Market hours" line under the price: the listing's session; left out on a new card, never a spare line kept empty.</summary>
+    MarketState = 0,
+}
+
+/// <summary>[S-19001] The stock's part table: the market's hours are a detail.</summary>
+public sealed class StockParts : IPartTable<StockPart>
+{
+    private StockParts()
+    {
+    }
+
+    public static PartGroup Group(StockPart part) => part switch
+    {
+        StockPart.MarketState => PartGroup.Details,
+    };
+
+    public static string Name(StockPart part) => part switch
+    {
+        StockPart.MarketState => StockStr.Stocks_MarketHours.Text(),
+    };
+
+    public static bool StartsHidden(StockPart part) => part is StockPart.MarketState;
 }

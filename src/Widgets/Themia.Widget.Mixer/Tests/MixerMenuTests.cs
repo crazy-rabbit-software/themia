@@ -34,7 +34,6 @@ public sealed class MixerMenuTests
             MixerStr.Mixer_Cfg_ActiveLabel.Text(),
             MixerStr.Mixer_Cfg_SystemLabel.Text(),
             null,
-            MixerStr.Mixer_Cfg_IconsLabel.Text(),
             Str.Kit_Rows.Text(),
             Str.Kit_Lines.Text(),
             null,
@@ -43,6 +42,10 @@ public sealed class MixerMenuTests
         Assert.Equal(shape, lines.Lines.Select(l => l.IsSeparator ? null : l.Text));
         Assert.NotNull(lines.Lines[0].Search);
         Assert.True(lines.Lines[^1].Note);
+
+        // [S-19003] Each app's icon is its part, in the Content card at the top.
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Content), lines.StyleLines[0].Text);
+        Assert.Equal([MixerStr.Mixer_Cfg_IconsLabel.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
     }
 
     [Fact]

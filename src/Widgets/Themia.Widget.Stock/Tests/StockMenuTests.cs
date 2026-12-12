@@ -26,8 +26,14 @@ public sealed class StockMenuTests
     }
 
     [Fact]
-    public void S2778_nothing_stands_under_style()
-        => Assert.Empty(Build(new StockConfig()).StyleLines);
+    public void S2778_only_the_parts_stand_under_style()
+    {
+        // [S-19003] The market's hours are its part, in the Details card; a coin has none, so no card.
+        var lines = Build(new StockConfig()).StyleLines;
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Assert.Single(lines).Text);
+        Assert.Equal([StockStr.Stocks_MarketHours.Text()], lines[0].Children!.Select(l => l.Text));
+        Assert.Empty(Build(new StockConfig { Symbol = "bitcoin", Market = QuoteMarket.Crypto }).StyleLines);
+    }
 
     [Fact]
     public void S2778_a_listed_symbol_over_a_day_has_every_line_after_appearance_in_two_groups()
@@ -42,7 +48,6 @@ public sealed class StockMenuTests
                 string.Empty,
                 Str.Stocks_Timeframe.Text(),
                 Str.Stocks_ExtendedHours.Text(),
-                StockStr.Stocks_MarketHours.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.Equal("MSFT", lines.Lines[1].Search!.Value);

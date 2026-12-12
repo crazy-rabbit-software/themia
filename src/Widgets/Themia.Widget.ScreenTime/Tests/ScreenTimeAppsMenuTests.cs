@@ -69,14 +69,16 @@ public sealed class ScreenTimeAppsMenuTests
                 Str.Screentime_Cfg_Period.Text(),
                 "|",
                 Str.Kit_Rows.Text(),
-                ScreenTimeStr.Screentime_Metric_Average.Text(),
-                ScreenTimeStr.Screentime_Metric_Percent.Text(),
                 "|",
                 Str.Screentime_Cfg_Hidden.Text(),
                 "|",
                 Str.WidgetsC_ScreenTime_Settings_Privacy.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
+
+        // [S-19003] Its figures are its parts, in the Details card under the looks.
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), lines.StyleLines[0].Text);
+        Assert.Equal([ScreenTimeStr.Screentime_Metric_Average.Text(), ScreenTimeStr.Screentime_Metric_Percent.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
     }
 
     [Fact]
@@ -84,7 +86,7 @@ public sealed class ScreenTimeAppsMenuTests
     {
         var lines = Build(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }, null);
 
-        Assert.DoesNotContain(lines.Lines, l => l.Text == ScreenTimeStr.Screentime_Metric_Average.Text());
+        Assert.DoesNotContain(All(lines.Lines.Concat(lines.StyleLines)), l => l.Text == ScreenTimeStr.Screentime_Metric_Average.Text());
         Assert.DoesNotContain(lines.Lines, l => l.Text == Str.Screentime_Cfg_Hidden.Text());
         Assert.True(Line(lines.Lines, Str.WidgetsC_ScreenTime_NotRecording.Text()).Note);
     }
@@ -106,7 +108,7 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S11510_rows_are_offered_and_no_lines()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, ShowPercent = true };
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day, HiddenParts = [] };
         Assert.Equal("5 rows", Line(Build(config, null).Lines, Str.Kit_Rows.Text()).Value);
         Assert.DoesNotContain(Build(config, null).Lines, l => l.Text == Str.Kit_Lines.Text());
     }
@@ -114,14 +116,14 @@ public sealed class ScreenTimeAppsMenuTests
     [Fact]
     public void S3356_the_figures_switch_and_save_once()
     {
-        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, ShowAverage = true, ShowPercent = false };
-        var lines = Build(config, null).Lines;
+        var config = new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week, HiddenParts = [Themia.Core.Model.ScreenTimePart.Percent] };
+        var lines = All(Build(config, null).StyleLines).ToList();
 
         Line(lines, ScreenTimeStr.Screentime_Metric_Average.Text()).Action!();
         Line(lines, ScreenTimeStr.Screentime_Metric_Percent.Text()).Action!();
 
-        Assert.False(config.ShowAverage);
-        Assert.True(config.ShowPercent);
+        Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.ScreenTimePart.Average));
+        Assert.True(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.ScreenTimePart.Percent));
         Assert.Equal(2, _saves);
     }
 

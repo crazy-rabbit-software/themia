@@ -45,7 +45,8 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   Tab commits and opens the next row's editor ([S-788]). Not verified live: needs a manual pass on the desktop.
 - **[S-1982]** Space ticks the focused habit (the kit's Toggle); Page Up / Page Down jump ten rows.
 - **[S-1429]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
-  has no settings page. Under Style, for the Dots style only ([S-6408]): **Show streaks** (a switch); how many
+  has no settings page. Under Style, for the Dots style only ([S-6408]): its part `streak`, **Show streaks**, in the Details
+  card ([S-19003]); how many
   periods of history is the card's ([S-14410]: no History line). Then Appearance ([S-3723]),
   **Habit list** (the list shown at the end of its line; its submenu: the lists on this PC as a
   choice of one, each with its habit count, the pool's problem or "no lists" as a note; then
@@ -82,7 +83,7 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   always there where a habit can be added, [S-3850]) at their optimal, its natural height; Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]);
   fewer habits leave their rows empty. 300 wide new, at most 520.
   No ladder, no tiers: what a row shows is the config's at every size (`HabitLayout.Plan`).
-- **[S-11531]** **The Dots style's settings**, under Style: Show streaks (the run, a number), **Run in
+- **[S-11531]** **The Dots style's settings**, under Style: the Details card's Show streaks (the run, a number, the part `streak`), **Run in
   words** (off by default: "12 days" rather than "12", while the run is shown) and **Lines** (1 or 2: the second
   the rate, with the streaks "· Best run: 16 days" after it, [S-6712]). The history is the card's (owner,
   2026-11-20: "Anything that's just 'how many of the same item' (days, hours, weeks, processes) follows the card's

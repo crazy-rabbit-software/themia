@@ -5,6 +5,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Widget.HabitTracker;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
@@ -28,9 +29,6 @@ public enum HabitsSetting
     /// <summary>The custom period's minutes: only under the custom period.</summary>
     Interval,
 
-    /// <summary>The streak: the dots style's run.</summary>
-    Streak,
-
     /// <summary>[S-11531] Lines per row: the dots style's (a checklist row is one line).</summary>
     Lines,
 
@@ -50,7 +48,7 @@ public enum HabitsSetting
 /// copying a widget copies the pointer, never a second diverging copy of the history.
 /// </para>
 /// </summary>
-public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<HabitsSetting>
+public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>
 {
     /// <summary>
     /// The list in the pool, or empty for "not chosen yet" — the widget then takes the device's
@@ -95,8 +93,7 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
 
             if (Style == HabitTrackerStyle.Dots)
             {
-                shown.Add(HabitsSetting.Streak);
-                if (ShowStreak)
+                if (PartRules.Shows(this, HabitTrackerPart.Streak))
                 {
                     shown.Add(HabitsSetting.RunWords);
                 }
@@ -119,8 +116,12 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
     /// <summary>[S-1422] The custom window, in minutes (1–1440). Read through <see cref="Cadence"/>, which clamps.</summary>
     public int CustomMinutes { get; set; } = HabitCadence.DefaultCustomMinutes;
 
-    /// <summary>Show the current run beside each habit.</summary>
-    public bool ShowStreak { get; set; } = true;
+    /// <summary>[S-19000] The parts left out.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<HabitTrackerPart>))]
+    public List<HabitTrackerPart> HiddenParts { get; set; } = [];
+
+    /// <summary>[S-6408] [S-19002] The run is the Dots style's own.</summary>
+    bool IHasParts<HabitTrackerPart>.Offers(HabitTrackerPart part) => Style == HabitTrackerStyle.Dots;
 
     /// <summary>[S-11530] The habits shown, 1..12 (a new one 4); more scroll inside them. The height follows.</summary>
     public int Rows { get; set; } = HabitSizing.DefaultRows;
@@ -147,7 +148,7 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
         ListId = ListId,
         Period = Period,
         CustomMinutes = CustomMinutes,
-        ShowStreak = ShowStreak,
+        HiddenParts = [.. HiddenParts ?? []],
         Rows = Rows,
         Lines = Lines,
         RunWords = RunWords,
@@ -157,6 +158,7 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
+        repairs.AddRange(PartRules.Repair<HabitTrackerPart, HabitTrackerParts>(this, "habit tracker"));
 
         if (!Enum.IsDefined(Period))
         {
@@ -184,4 +186,29 @@ public sealed class HabitTrackerConfig : WidgetConfig, IStyled, IShownSettings<H
 
         return repairs;
     }
+}
+
+/// <summary>[S-19000] A part of the habit tracker's face that can be left out.</summary>
+public enum HabitTrackerPart
+{
+    /// <summary>The current run beside each habit (the Dots style's).</summary>
+    Streak = 0,
+}
+
+/// <summary>[S-19001] The habit tracker's part table: the current run is a detail of each habit.</summary>
+public sealed class HabitTrackerParts : IPartTable<HabitTrackerPart>
+{
+    private HabitTrackerParts()
+    {
+    }
+
+    public static PartGroup Group(HabitTrackerPart part) => part switch
+    {
+        HabitTrackerPart.Streak => PartGroup.Details,
+    };
+
+    public static string Name(HabitTrackerPart part) => part switch
+    {
+        HabitTrackerPart.Streak => HabitTrackerStr.WidgetsB_Settings_Habits_Streaks_Label.Text(),
+    };
 }

@@ -15,6 +15,7 @@ using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Tasks;
 using Themia.Sdk;
+using Themia.Sdk.Parts;
 
 namespace Themia.App.Widgets;
 
@@ -515,7 +516,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     private KitPlan Plan(int count) => KitPlanner.Plan(
         _area,
         TaskSpec.Spec,
-        new KitChoices((_feed?.IsToday == true && !IsLocal ? KitShow.Subtitle : KitShow.None) | (_config.ShowDueDate ? KitShow.When : KitShow.None))
+        new KitChoices((_feed?.IsToday == true && !IsLocal ? KitShow.Subtitle : KitShow.None) | (PartRules.Shows(_config, TasksPart.DueDate) ? KitShow.When : KitShow.None))
         {
             Count = count,
             CanAdd = CanAdd,

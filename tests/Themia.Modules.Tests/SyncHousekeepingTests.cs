@@ -87,7 +87,7 @@ public sealed class SyncHousekeepingTests : IDisposable
 
         // The closed market's line is drawing only: nothing to sync changes.
         key = SyncInterests.From(state).Key();
-        stock.ShowMarketState = !stock.ShowMarketState;
+        stock.HiddenParts = stock.HiddenParts.Count == 0 ? [Themia.Core.Model.StockPart.MarketState] : [];
         Assert.Equal(key, SyncInterests.From(state).Key());
     }
 

@@ -135,7 +135,8 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol is chosen the card's Set up row
   says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (1
   day … 10 years: the change's baseline and the graph's span), **Extended hours** (only a listed symbol over one or five
-  days, [S-1308]) and **Market hours** (the session's line, [S-1311]; not for a coin). How often the markets are asked is ⚙
+  days, [S-1308]); **Market hours** (the session's line, [S-1311]) is its part `marketState`, hidden on a new card, in the
+  Details card under the looks ([S-19003]; not offered for a coin). How often the markets are asked is ⚙
   › Online updates › Markets', followed, no link row ([S-3590], [S-3749]). Under Style its five choices ([S-17702],
   [S-18686]: the three bases and the two graphs).
   (Tests `StockMenuTests`.)

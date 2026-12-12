@@ -8,6 +8,7 @@ using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Parts;
 
 namespace Themia.Widget.ScreenTime;
 
@@ -22,7 +23,7 @@ public static class ScreenTimeApps
     public static bool HasFigures(ScreenTimeConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return (config.ShowPercent && config.Offers(ScreenTimeKeys.Percent)) || (config.ShowAverage && config.Offers(ScreenTimeKeys.Average));
+        return PartRules.Shows(config, ScreenTimePart.Percent) || PartRules.Shows(config, ScreenTimePart.Average);
     }
 
     /// <summary>[S-3350] The item's parts: the lead, the name over its figures where it has them, the time.</summary>
@@ -68,12 +69,12 @@ public static class ScreenTimeApps
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(config);
         List<string> figures = [];
-        if (config.ShowPercent && config.Offers(ScreenTimeKeys.Percent))
+        if (PartRules.Shows(config, ScreenTimePart.Percent))
         {
             figures.Add(ScreenTimeLook.Percent(segment.Seconds, data.Total));
         }
 
-        if (data.Window && config.ShowAverage && config.Offers(ScreenTimeKeys.Average))
+        if (data.Window && PartRules.Shows(config, ScreenTimePart.Average))
         {
             figures.Add(Str.Screentime_PerDay.Format(("value", ScreenTimeRules.FormatDuration(ScreenTimeRules.DailyAverage(segment.Seconds, data.Days)))));
         }

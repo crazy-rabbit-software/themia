@@ -5031,9 +5031,8 @@ are cited from there, the ones it replaced are marked.
   Other); Left / Right step the day as the header arrows do, Day period only and never past today;
   Escape lets the app go. Hiding is never a bare key: it has no undo.
 - **[S-453]** *(`ShowSwitches` retired with the stats, [S-666]; average and share are the app list's, [S-3352].)*
-  `ShowAverage` (on): in a window, the per-day average (divided by the window length, so
-  idle days count) beside the total and on each row. `ShowSwitches` (off): how often the foreground
-  app changed. `ShowPercent` (off): each app's share of the shown total.
+  The parts `average` (shown): in a window, the per-day average (divided by the window length, so
+  idle days count) on each row; `percent` (hidden on a new card): each app's share of the shown total ([S-19000]).
 - **[S-454]** Day navigation on the widget's tool line ([S-12481], `ToolLine`, `ScreenTimeDayNav.Line`,
   G6 2026-10-29): the day as its informing label ("Today", "Yesterday", "Mon 26 Oct"), then two 24
   header buttons, back and forward, each wanted only while it can go somewhere (forward away from today,

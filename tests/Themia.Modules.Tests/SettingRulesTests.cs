@@ -77,17 +77,19 @@ public class SettingRulesTests
     [Fact]
     public void S6074_due_dates_and_importance_are_an_accounts()
     {
-        var account = new TasksConfig { Source = TaskSource.Account, ShowDueDate = true };
-        Assert.Equal([TasksSetting.DueDate, TasksSetting.DueFilter, TasksSetting.ImportantOnly], account.ShownSettings);
+        var account = new TasksConfig { Source = TaskSource.Account, HiddenParts = [] };
+        Assert.Equal([TasksSetting.DueFilter, TasksSetting.ImportantOnly], account.ShownSettings);
+        Assert.True(((Themia.Sdk.Parts.IHasParts<TasksPart>)account).Offers(TasksPart.DueDate));
 
-        var local = new TasksConfig { Source = TaskSource.Local, ShowDueDate = true };
+        var local = new TasksConfig { Source = TaskSource.Local, HiddenParts = [] };
         Assert.Empty(local.ShownSettings);
+        Assert.False(((Themia.Sdk.Parts.IHasParts<TasksPart>)local).Offers(TasksPart.DueDate));
     }
 
     [Fact]
     public void S6074_habits_offer_the_minutes_under_the_custom_period_and_the_run_on_the_dots()
     {
-        Assert.Equal([HabitsSetting.Interval, HabitsSetting.Streak, HabitsSetting.RunWords, HabitsSetting.Lines],
+        Assert.Equal([HabitsSetting.Interval, HabitsSetting.RunWords, HabitsSetting.Lines],
             new HabitTrackerConfig { Period = HabitPeriod.Custom, Style = HabitTrackerStyle.Dots }.ShownSettings);
         Assert.Equal([HabitsSetting.Interval], new HabitTrackerConfig { Period = HabitPeriod.Custom, Style = HabitTrackerStyle.Checklist }.ShownSettings);
         Assert.Equal([HabitsSetting.PerHabit], new HabitTrackerConfig { Period = HabitPeriod.Daily, Style = HabitTrackerStyle.Heatmap }.ShownSettings);
@@ -105,11 +107,11 @@ public class SettingRulesTests
     [Fact]
     public void S6074_the_screen_time_list_offers_its_figures_on_its_own_face_and_the_average_over_a_window_alone()
     {
-        Assert.False(new ScreenTimeConfig { Style = ScreenTimeStyle.Bars }.Offers(ScreenTimeKeys.Percent));
-        Assert.False(new ScreenTimeConfig { Style = ScreenTimeStyle.Reading }.Offers(ScreenTimeKeys.Average));
-        Assert.True(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }.Offers(ScreenTimeKeys.Percent));
-        Assert.False(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }.Offers(ScreenTimeKeys.Average));
-        Assert.True(new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week }.Offers(ScreenTimeKeys.Average));
+        Assert.False(((Themia.Sdk.Parts.IHasParts<ScreenTimePart>)new ScreenTimeConfig { Style = ScreenTimeStyle.Bars }).Offers(ScreenTimePart.Percent));
+        Assert.False(((Themia.Sdk.Parts.IHasParts<ScreenTimePart>)new ScreenTimeConfig { Style = ScreenTimeStyle.Reading }).Offers(ScreenTimePart.Average));
+        Assert.True(((Themia.Sdk.Parts.IHasParts<ScreenTimePart>)new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }).Offers(ScreenTimePart.Percent));
+        Assert.False(((Themia.Sdk.Parts.IHasParts<ScreenTimePart>)new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Day }).Offers(ScreenTimePart.Average));
+        Assert.True(((Themia.Sdk.Parts.IHasParts<ScreenTimePart>)new ScreenTimeConfig { Style = ScreenTimeStyle.Apps, Period = ScreenTimePeriod.Week }).Offers(ScreenTimePart.Average));
     }
 
     [Fact]
