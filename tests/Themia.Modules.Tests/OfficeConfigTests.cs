@@ -65,7 +65,7 @@ public sealed class OfficeConfigTests
         widget.Id = "year";
         widget.Config = new CalendarYearConfig
         {
-            YearNumbers = true,
+            HiddenParts = [],
             AccountIds = ["google:1"],
             Calendars = new() { ["google:1"] = ["work@group.calendar.google.com"] },
             CalendarColors = new() { ["work@group.calendar.google.com"] = "#ff9660" },
@@ -86,7 +86,7 @@ public sealed class OfficeConfigTests
         Assert.Equal(["work@group.calendar.google.com"], back.Calendars["google:1"]);
         Assert.Equal("#ff9660", back.CalendarColors["work@group.calendar.google.com"]);
         Assert.Equal(CalendarStyle.Year, back.Layout);
-        Assert.True(back.YearNumbers);
+        Assert.True(back.DrawsNumbers);
         Assert.False(back.ShowBirthdays);
         Assert.Equal(7, Of<CalendarAgendaConfig>("agenda").AgendaCount);
         Assert.DoesNotContain(parsed.Repairs, r => r.Contains("calendar", StringComparison.Ordinal));
@@ -136,7 +136,7 @@ public sealed class OfficeConfigTests
         { "calendar", ["style"] },
         { "calendarWeek", ["style", "weekFrom", "weekRows"] },
         { "calendarDay", ["style", "rows"] },
-        { "calendarYear", ["yearNumbers"] },
+        { "calendarYear", ["hiddenParts"] },
         { "calendarAgenda", ["agendaCount", "agendaDays", "rows", "lines"] },
     };
 
@@ -158,7 +158,7 @@ public sealed class OfficeConfigTests
         { new CalendarWidgetConfig { Style = MonthStyle.Events }, [] },
         { new CalendarDayConfig(), [CalendarSetting.DayRows] },
         { new CalendarDayConfig { Style = DayStyle.Timeline }, [] },
-        { new CalendarYearConfig(), [CalendarSetting.YearNumbers] },
+        { new CalendarYearConfig(), [] },
         { new CalendarWeekConfig(), [CalendarSetting.WeekFrom] },
         { new CalendarWeekConfig { Style = WeekStyle.Strip }, [CalendarSetting.WeekFrom, CalendarSetting.WeekRows] },
         { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaRows] },

@@ -33,7 +33,7 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
   rows, [S-11541]): its natural height is its rows at their optimal, 260..520 wide (a new one 300); Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]);
   one column at every width, the pages holding the rows the card holds (a day's heading takes a row). Its Style lines add Rows and Lines after the range and the count.
 - **[S-11542]** **Year**: twelve months, a square a day (8; a new one's) or, with **Day numbers** on (its
-  Style line, a mode, `YearNumbers`), the day numbers under the weekday letters (a Caption line a day): natural (and
+  part `dayNumbers`, hidden on a new card, in the Details card, [S-19003]), the day numbers under the weekday letters (a Caption line a day): natural (and
   least) 4 × 3 months' cells, 320 × 240 and 520 × 450 (`CalendarSizing.Year`, `YearCell`, `YearSizing`). The card's size
   is the user's (owner, 2026-11-20: "the size should not be settable, it is set by the size of the widget"; the old Size
   line, [S-2449], is gone): a larger card draws the twelve months larger ([S-15672]). Tests `CalendarSizingTests.S11542_`.

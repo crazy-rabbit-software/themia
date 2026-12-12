@@ -199,7 +199,9 @@
           "scale": 1,
           "config": {
             "kind": "calendarYear",
-            "yearNumbers": false,
+            "hiddenParts": [
+              "dayNumbers"
+            ],
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},

@@ -78,10 +78,13 @@ public sealed class CalendarMenuTests
         Assert.Empty(Build(new CalendarWidgetConfig()).StyleLines);
         Assert.Empty(Build(new CalendarWidgetConfig { Style = MonthStyle.Events }).StyleLines);
         var config = new CalendarYearConfig();
-        var line = Assert.Single(Build(config).StyleLines);
+        // [S-19003] The day numbers are its part, in the Details card.
+        var card = Assert.Single(Build(config).StyleLines);
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), card.Text);
+        var line = Assert.Single(card.Children!);
         Assert.Equal(CalendarStr.Calendar_YearNumbers.Text(), line.Text);
         line.Action!();
-        Assert.True(config.YearNumbers);
+        Assert.True(config.DrawsNumbers);
     }
 
     [Fact]

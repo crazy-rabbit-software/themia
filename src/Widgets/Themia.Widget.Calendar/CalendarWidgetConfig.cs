@@ -7,6 +7,7 @@ using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Parts;
 using Themia.Widget.Calendar;
 
 namespace Themia.Core.Model;
@@ -229,22 +230,49 @@ public sealed class CalendarDayConfig : CalendarKindConfig, IStyled
     }
 }
 
+/// <summary>[S-19000] A part of the year's months that can be left out.</summary>
+public enum CalendarYearPart
+{
+    /// <summary>[S-11542] The day numbers under the weekday letters; left out, the days are squares (a new card's).</summary>
+    DayNumbers,
+}
+
+/// <summary>[S-19001] The year's part table: the day numbers are a detail of each month.</summary>
+public sealed class CalendarYearParts : IPartTable<CalendarYearPart>
+{
+    public static PartGroup Group(CalendarYearPart part) => part switch
+    {
+        CalendarYearPart.DayNumbers => PartGroup.Details,
+    };
+
+    public static string Name(CalendarYearPart part) => part switch
+    {
+        CalendarYearPart.DayNumbers => CalendarStr.Calendar_YearNumbers.Text(),
+    };
+
+    public static bool StartsHidden(CalendarYearPart part) => part == CalendarYearPart.DayNumbers;
+}
+
 /// <summary>[S-17687] The year calendar (kind <c>calendarYear</c>): its twelve small months, squares or day numbers.</summary>
-public sealed class CalendarYearConfig : CalendarKindConfig
+public sealed class CalendarYearConfig : CalendarKindConfig, IHasParts<CalendarYearPart>
 {
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Year;
 
-    /// <summary>[S-11542] The day numbers under the weekday letters, or squares (a new one's).</summary>
-    public bool YearNumbers { get; set; }
+    /// <summary>[S-19000] The parts left out; a new card leaves out the day numbers (squares).</summary>
+    [JsonConverter(typeof(PartsJsonConverter<CalendarYearPart>))]
+    public List<CalendarYearPart> HiddenParts { get; set; } = PartRules.Initial<CalendarYearPart, CalendarYearParts>();
 
+    /// <summary>[S-11542] The day numbers under the weekday letters, or squares.</summary>
     [JsonIgnore]
-    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.YearNumbers];
+    public bool DrawsNumbers => PartRules.Shows(this, CalendarYearPart.DayNumbers);
+
+    protected override void RepairOwn(List<string> repairs) => repairs.AddRange(PartRules.Repair<CalendarYearPart, CalendarYearParts>(this, "calendar year"));
 
     public override WidgetConfig Clone()
     {
         var copy = CopySharedTo(new CalendarYearConfig());
-        copy.YearNumbers = YearNumbers;
+        copy.HiddenParts = [.. HiddenParts ?? []];
         return copy;
     }
 }
