@@ -57,9 +57,9 @@ public sealed class LocalStateFixtureTests
         var focus = Assert.IsType<FocusSessionConfig>(configs[5]);
         Assert.Equal((50, false), (focus.Minutes, focus.DoNotDisturb));
         var chart = Assert.IsType<ScreenTimeConfig>(configs[6]);
-        Assert.Equal((ScreenTimePeriod.Month, ScreenTimeStyle.Bars), (chart.Period, chart.Style));
+        Assert.Equal((ScreenTimePeriod.Month, ScreenTimeStyle.GraphBelow), (chart.Period, chart.Style));
         var donut = Assert.IsType<ScreenTimeConfig>(configs[7]);
-        Assert.Equal((ScreenTimePeriod.Week, ScreenTimeStyle.Reading), (donut.Period, donut.Style));
+        Assert.Equal((ScreenTimePeriod.Week, ScreenTimeStyle.Number), (donut.Period, donut.Style));
         var apps = Assert.IsType<Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig>(configs[8]);
         Assert.Equal((ScreenTimePeriod.Month, 8, false, true), (apps.Period, apps.Rows, Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart.Average), Themia.Sdk.Parts.PartRules.Shows(apps, Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart.Percent)));
         var folder = Assert.IsType<GalleryConfig>(configs[9]);

@@ -6,21 +6,14 @@ using Themia.Sdk.Kit;
 namespace Themia.Widget.ScreenTime;
 
 /// <summary>
-/// [S-3331] [S-11505] The Bars face on the one chart (WR-25, owner 2026-12-11: the screen-time widgets "cleaned up with the
-/// rules i already gave you"): one column per day of the window, oldest left, each its day's total (a focused app's seconds
-/// that day while one is focused, [S-3333]) against the busiest, in its track from the card's top inset to its foot; the
-/// window's two ends under the columns. Pure.
+/// [S-3331] [S-11505] [S-17410] The window's days on the one chart under the total's item (the Graph below look, WR-85): one
+/// column per day, oldest left, each its day's total (a focused app's seconds that day while one is focused, [S-3333])
+/// against the busiest, in its track from the item's foot to the card's; the window's two ends under the columns. Pure.
 /// </summary>
 public static class ScreenTimeBars
 {
-    public const double Narrowest = 200;
-
-    public const double NaturalWidth = 300;
-
-    public const double Widest = 520;
-
     /// <summary>[S-11505] The columns' own height at the natural card.</summary>
-    public const double Columns = 72;
+    public const double Columns = 60;
 
     /// <summary>
     /// [S-3333] Each day's seconds: the day's total, or <paramref name="app"/>'s on it (null: the total), hidden apps left out.
@@ -43,7 +36,7 @@ public static class ScreenTimeBars
     /// <summary>
     /// [S-11505] [S-15774] What the one chart draws across a plot <paramref name="width"/> wide: a column per day in equal cells,
     /// each its share of the busiest (an empty window: every column its track alone), <paramref name="caption"/> over the plot
-    /// (why it is empty; none else), the window's <paramref name="ends"/> at its foot.
+    /// (why it is empty; none else), the window's <paramref name="ends"/> at its foot. It stands under the item: nothing over it.
     /// </summary>
     public static ChartModel Chart(IReadOnlyList<long> values, ChartEnds ends, string caption, double width)
     {
@@ -54,7 +47,6 @@ public static class ScreenTimeBars
             Type = ChartType.Bars,
             Low = 0,
             High = Math.Max(1, busiest),
-            Over = FamilySpace.Inset,
             Ends = ends,
             Tracks = true,
             Caption = caption,
@@ -63,14 +55,19 @@ public static class ScreenTimeBars
     }
 
     /// <summary>
-    /// [S-11505] Its card: the inset over the columns, the columns and the ends' line under them; 200..520 wide (a new one 300),
-    /// its least the ends' line over a plot (the inset, the line, the inset, in whole cells). A graph: relaxed.
+    /// [S-11505] [S-17410] The card of <paramref name="item"/> (the total's row item) with the days under it: the item's widths,
+    /// its height and under it the columns and the ends' line (whole cells; a new card's), its least the ends' line over a plot
+    /// of an inset. A graph: relaxed in height ([S-12410]).
     /// </summary>
-    public static WidgetSizing Sizing()
+    public static WidgetSizing Sizing(WidgetSizing item)
     {
+        ArgumentNullException.ThrowIfNull(item);
         var (_, foot) = ChartPlot.Keeps(Chart([], new ChartEnds(string.Empty, string.Empty), string.Empty, 0));
-        var height = FamilySpace.Inset + Columns + foot;
-        var least = Math.Min(height, ItemGrid.Default().Whole(FamilySpace.Inset + foot + FamilySpace.Inset));
-        return WidgetSizing.Range(new(Narrowest, least), new(NaturalWidth, height), new(Widest, height));
+        var grid = ItemGrid.Default();
+        var rows = item.Natural.Height;
+        return WidgetSizing.Range(
+            new(item.Min.Width, rows + grid.Whole(foot + FamilySpace.Inset)),
+            new(item.Natural.Width, rows + grid.Whole(Columns + foot)),
+            new(item.Max.Width, rows + grid.Whole((3 * Columns) + foot))) with { Room = StretchRoom.Picture };
     }
 }

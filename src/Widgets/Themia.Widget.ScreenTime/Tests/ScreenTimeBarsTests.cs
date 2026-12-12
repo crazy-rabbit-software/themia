@@ -2,11 +2,12 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Core.Model;
 using Xunit;
 
 namespace Themia.Widget.ScreenTime.Tests;
 
-/// <summary>[S-3331] [S-11505] [S-15774] The bars on the one chart: a column per day, a focused app's days, an empty window kept.</summary>
+/// <summary>[S-3331] [S-11505] [S-15774] The days under the total (Graph below) on the one chart: a column per day, a focused app's days, an empty window kept.</summary>
 public sealed class ScreenTimeBarsTests
 {
     private static ScreenTimeDay Day(string date, params (string App, long Seconds)[] apps)
@@ -36,12 +37,13 @@ public sealed class ScreenTimeBarsTests
     }
 
     [Fact]
-    public void S15774_an_empty_window_keeps_its_tracks_and_says_why()
+    public void S15774_an_empty_window_keeps_its_tracks_the_item_says_why()
     {
-        var model = ScreenTimeBars.Chart([0, 0, 0], new ChartEnds("Wed", "Fri"), "Screen time is recorded while Themia runs", 300);
+        // WR-10: the days never go; with nothing recorded the total's item says why, nothing over the plot.
+        var model = ScreenTimeBars.Chart([0, 0, 0], new ChartEnds("Wed", "Fri"), string.Empty, 300);
         Assert.Equal(3, model.Series.Count);
+        Assert.True(model.Tracks);
         Assert.Equal(1, model.High);
-        Assert.Equal("Screen time is recorded while Themia runs", model.Caption);
     }
 
     [Fact]
@@ -51,13 +53,19 @@ public sealed class ScreenTimeBarsTests
         Assert.Equal(LocaleFormat.Date(Locale.En, new DateOnly(2026, 12, 11), DateStyle.MonthDayShort), ScreenTimeBars.End(Locale.En, "2026-12-11", 30));
     }
 
-    [Fact]
-    public void S11505_its_card_is_the_plot_200_to_520_wide()
+    [Theory]
+    [InlineData(ScreenTimePeriod.Day)]
+    [InlineData(ScreenTimePeriod.Week)]
+    [InlineData(ScreenTimePeriod.Month)]
+    public void S11505_its_card_is_the_item_over_the_columns_the_items_widths(ScreenTimePeriod period)
     {
-        var sizing = ScreenTimeBars.Sizing();
-        Assert.Equal(300, sizing.Natural.Width);
-        Assert.Equal(200, sizing.Min.Width);
-        Assert.True(sizing.Min.Height < sizing.Natural.Height);
+        var item = ScreenTimeReading.Sizing(period);
+        var sizing = ScreenTimeBars.Sizing(item);
+        Assert.Equal((item.Min.Width, item.Natural.Width, item.Max.Width), (sizing.Min.Width, sizing.Natural.Width, sizing.Max.Width));
+        Assert.True(sizing.Min.Height > item.Natural.Height);
+        Assert.True(sizing.Natural.Height >= item.Natural.Height + ScreenTimeBars.Columns);
+        Assert.True(sizing.Max.Height > sizing.Natural.Height);
+        Assert.Equal(StretchRoom.Picture, sizing.Room);
         Assert.Empty(sizing.Problems());
     }
 }

@@ -522,7 +522,7 @@ internal static class SwitchCheck
 
             if (kind == new WidgetId("screenTime"))
             {
-                widget.Config = StateJson.Merged(widget.Config, """{"style":"bars"}""");
+                widget.Config = StateJson.Merged(widget.Config, """{"style":"graphBelow"}""");
             }
 
             feeds.Widgets.Add(widget);
