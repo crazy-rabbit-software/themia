@@ -161,7 +161,7 @@ public sealed class StateWriterTests : IDisposable
                 s.Views[0].Widgets.RemoveAt(1);
                 s.Views[0].Widgets[0].X = 0.9;
                 s.Views[0].Widgets[0].Scale = 2;
-                ((ClockConfig)s.Views[0].Widgets[2].Config).ShowSeconds = true;
+                ((ClockConfig)s.Views[0].Widgets[2].Config).HiddenParts = [];
                 s.Views[0].Widgets = [.. s.Views[0].Widgets];
                 s.Views.Add(ViewState.Create("Half made"));
                 s.Design.CornerRadiusPx = 30;

@@ -21,7 +21,7 @@ public sealed class SceneWidgetsTests
     [Fact]
     public void S1076_a_widget_is_its_kind_where_the_scene_puts_it_with_what_the_scene_names()
     {
-        var widget = Clock("""{ "showSeconds": false }""", "flip") with
+        var widget = Clock("""{ "hiddenParts": [] }""", "flip") with
         {
             Bare = true,
             Items = FillChoice.Of("#2A3248", 0.6),
@@ -47,7 +47,7 @@ public sealed class SceneWidgetsTests
         Assert.Equal(1.5, model.Scale);
         Assert.Equal(ContentAlign.Right, model.Align);
         Assert.Equal(WidgetStyles.Find(new WidgetId("clock"), "flip")?.Value, WidgetStyles.Current(model.Config));
-        Assert.Contains("\"showSeconds\": false", System.Text.Json.JsonSerializer.Serialize(model.Config, StateJson.WidgetConfig), StringComparison.Ordinal);
+        Assert.Contains("\"hiddenParts\": []", System.Text.Json.JsonSerializer.Serialize(model.Config, StateJson.WidgetConfig), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class SceneWidgetsTests
     [Fact]
     public void S1076_a_config_value_of_the_wrong_type_is_refused()
     {
-        Assert.Null(SceneWidgets.Build(Clock("""{ "showSeconds": "no" }"""), Screen, out var refusal));
+        Assert.Null(SceneWidgets.Build(Clock("""{ "timeZoneId": 5 }"""), Screen, out var refusal));
         Assert.Equal("$.w.config", refusal!.Path);
     }
 

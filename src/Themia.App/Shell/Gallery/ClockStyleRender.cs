@@ -93,7 +93,7 @@ internal static class ClockStyleRender
 
         foreach (var seconds in new[] { false, true })
         {
-            var flags = $"\"showSeconds\":{(seconds ? "true" : "false")}";
+            var flags = $"\"hiddenParts\":{(seconds ? "[]" : "[\"seconds\"]")}";
 
             // Forward, backward, and every style to and from flip.
             foreach (var style in Styles.Concat(Styles.Reverse()))
@@ -111,10 +111,10 @@ internal static class ClockStyleRender
         // The flip face with the seconds toggled on and off, at each size.
         foreach (var size in sizes)
         {
-            yield return ("""{"style":"flip","showSeconds":true}""", size);
-            yield return ("""{"style":"flip","showSeconds":false}""", null);
+            yield return ("""{"style":"flip","hiddenParts":[]}""", size);
+            yield return ("""{"style":"flip","hiddenParts":["seconds"]}""", null);
             yield return ("""{"style":"digital"}""", null);
-            yield return ("""{"style":"flip","showSeconds":true}""", null);
+            yield return ("""{"style":"flip","hiddenParts":[]}""", null);
         }
     }
 }

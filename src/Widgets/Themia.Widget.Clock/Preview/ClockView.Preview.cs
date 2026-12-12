@@ -37,7 +37,7 @@ public sealed partial class ClockView : IWidgetPreviewState
             _config = (ClockConfig)_config.Clone();
             _config.TimeZoneId = "Asia/Tokyo";
             _config.OffsetMode = ClockOffsetMode.Utc;
-            _config.ShowSeconds = true;
+            _config.HiddenParts = [];
             _label = ClockFormatter.Label(_config);
             _drawn = _config;
         }

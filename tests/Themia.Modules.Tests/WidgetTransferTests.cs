@@ -74,14 +74,14 @@ public class WidgetTransferTests
         var plan = MovePlan(left, widget.Id);
 
         // Changed after the snapshot was taken: the live widget is what lands.
-        ((ClockConfig)widget.Config).ShowSeconds = true;
+        ((ClockConfig)widget.Config).HiddenParts = [];
         widget.ItemTextColor = "#123456";
         state.ApplyPlacement(plan, right.Id);
 
         var moved = right.Widgets[0];
         Assert.Equal(widget.Id, moved.Id);
         Assert.Equal("#123456", moved.ItemTextColor);
-        Assert.True(((ClockConfig)moved.Config).ShowSeconds);
+        Assert.True(((ClockConfig)moved.Config).DrawsSeconds);
     }
 
     [Fact]

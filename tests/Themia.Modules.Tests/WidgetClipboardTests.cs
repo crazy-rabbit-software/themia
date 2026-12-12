@@ -57,14 +57,14 @@ public class WidgetClipboardTests
     public void S72_a_copy_carries_the_config_not_a_shared_reference()
     {
         var (_, view, widget) = Fixture();
-        ((ClockConfig)widget.Config).ShowSeconds = true;
+        ((ClockConfig)widget.Config).HiddenParts = [];
         var clipboard = new WidgetClipboard();
         clipboard.Copy(view, [widget.Id]);
 
         // Mutating the original afterwards must not reach into the clipboard entry.
-        ((ClockConfig)widget.Config).ShowSeconds = false;
+        ((ClockConfig)widget.Config).HiddenParts = [Themia.Core.Model.ClockPart.Seconds];
 
-        Assert.True(((ClockConfig)Paste(clipboard).Added[0].Config).ShowSeconds);
+        Assert.True(((ClockConfig)Paste(clipboard).Added[0].Config).DrawsSeconds);
     }
 
     [Fact]
