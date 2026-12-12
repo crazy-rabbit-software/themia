@@ -2840,7 +2840,8 @@ in `tests/Themia.Modules.Tests/WidgetMenuLinesTests.cs`, rendered in `--render e
 
 - **StyleLines for what the look draws.** An option only some styles draw goes under Style, guarded
   by the config's `Offers(setting)` ([S-6070], `IShownSettings<T>`), so a style that does not draw it
-  never shows it (Clock: seconds and the date; Folder: its columns in Details).
+  never shows it (Folder: its columns in Details). A piece of the face shown or left out is a part (15.3), never a
+  switch of its own.
 - **Every option is one row.** There is nowhere else for one to go, and no row is ever more than one
   row high: a value typed is a box in its row or asked in place in its card, a choice an inline picker, a long
   explanation a `Note` or nothing. A line that asks carries what it asks (`ItemMenuEntry.Ask`, `.Confirm`) and has
@@ -2869,6 +2870,40 @@ in `tests/Themia.Modules.Tests/WidgetMenuLinesTests.cs`, rendered in `--render e
   the user's request) and lists them; retire the page's lines there.
 - **Render it**: `--render editbar --only select` with the widget selected and its rows open (add a case to
   `EditBarRender.SelectionShots`), and look at the PNGs.
+
+### 15.3 The parts: what a face shows
+
+Owner, WR-81: "the now playing widget has individual customization options to show the individual buttons for example.
+this should implemented for all the other widgets where it makes sense as well" and "i would like the settings to actually
+always have the same structure, for all the configuration options. think of a system that we can use here, possibly one
+that is compile save". SPEC PARTS, [S-19000]..[S-19009].
+
+- **A part is an enum member.** `enum <Kind>Part` in the config's file (Music: `MusicPart`; the item base's kinds:
+  `ItemPart`). The config implements `IHasParts<<Kind>Part>`: one stored list, `HiddenParts`, with
+  `[JsonConverter(typeof(PartsJsonConverter<<Kind>Part>))]` (camelCase names on the wire, `"hiddenParts": ["seconds"]`;
+  the converter never throws and is AOT-made like `StyleJsonConverter`). What a style does not draw it says per config:
+  an explicit `bool IHasParts<T>.Offers(T part)` (Music's strip has no cover; a stock's coin no market hours).
+- **The table is compile-checked.** `sealed class <Kind>Parts : IPartTable<<Kind>Part>` states `Group` (Content, Details,
+  Progress, Controls: `PartGroup`, the shared words) and `Name` (its words, through the module's `Str`) as switch
+  expressions with **no discard arm**: a member added without its arms is error CS8509 (CS8524, the unnamed-value warning,
+  is off in `Directory.Build.props` for this). `StartsHidden` names what a new card leaves out (default none),
+  `KeepsOne` whether the last offered part shown may be hidden (Music: never a face of nothing).
+- **The rules are `PartRules`** (pure, tested in Core): `Shows(config, part)` is what a view and a sizing read (offered
+  and not hidden), `Set<T, TTable>` what a switch writes (never hides the last part under `KeepsOne`), `Repair<T, TTable>`
+  from the config's `Repair` (unknown or repeated names dropped with a note), `Initial<T, TTable>()` a new card's list;
+  `Clone` copies the list (`[.. HiddenParts ?? []]`).
+- **The menu is one call.** `PartLines.Add<TPart, TTable>(menu, config)` adds one card per group with an offered part to
+  `menu.StyleLines` (on the Style tab for a styled kind, at the top of Settings otherwise), each part a switch in it. An
+  item list keeps its reorderable checklist (`ItemMenuLines.Parts`) over the same contract and `ItemParts`' words.
+- **A kit list derives its fields.** Its `IKitConfig.Shows` (`KitShow`) is computed from `PartRules.Shows`; the kit has no
+  switch line of its own (RSS is the reference).
+- **Guards** (`PartsGuardTests`, [S-19008]): no config holds a loose `bool Show*` (or `SearchBox`, `YearNumbers`,
+  `HoverControls`) beyond a shrink-only list of filters and open item-base pieces, each with why; every parts enum has a
+  table naming and grouping every member, no two names alike.
+- **Moving a switch onto the contract:** the enum member and table arms, `HiddenParts` with the converter and its
+  `Initial`, the `Offers` the old menu's guard said, the reads through `PartRules.Shows`, the menu line out and
+  `PartLines.Add` in, `Repair` and `Clone`, the state fixtures' key (`"showX": false` becomes `"hiddenParts": ["x"]`), the
+  module SPEC; no reader for the old key ([S-1050]).
 
 ## 16. One family: tokens, blocks and the guard
 
