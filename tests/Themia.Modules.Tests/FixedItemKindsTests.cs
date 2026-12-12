@@ -32,7 +32,7 @@ public sealed class FixedItemKindsTests
 
     private static KitPlan Rss(double cardHeight, int lines = 1)
     {
-        var config = new RssConfig { Density = lines >= 2 ? Themia.Sdk.Items.ItemDensity.Regular : Themia.Sdk.Items.ItemDensity.Compact, ShowSource = lines >= 2 };
+        var config = new RssConfig { Density = lines >= 2 ? Themia.Sdk.Items.ItemDensity.Regular : Themia.Sdk.Items.ItemDensity.Compact, HiddenParts = lines >= 2 ? [RssPart.Preview] : [RssPart.Source, RssPart.Preview] };
         return KitPlanner.Plan(new WidgetArea(300, cardHeight - FamilySpace.Inset), RssSpec.Spec, ((IKitConfig)config).Choices);
     }
 

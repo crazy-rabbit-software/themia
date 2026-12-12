@@ -8,6 +8,7 @@ using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Rss;
+using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
@@ -32,7 +33,7 @@ public sealed class RssFeed
 /// link and summary that comes back is attacker-controlled text, displayed and never interpreted.
 /// </para>
 /// </summary>
-public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, IListDensity
+public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, IListDensity, IHasParts<RssPart>
 {
     /// <summary>[S-11403] A new feed widget's rows.</summary>
     public const int DefaultRows = 5;
@@ -88,9 +89,9 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     [JsonIgnore]
     public IReadOnlyList<string> AccountIds => [];
 
-    /// <summary>[S-7030] The fields its settings turn on.</summary>
+    /// <summary>[S-7030] [S-19000] The kit's fields, from the parts shown.</summary>
     [JsonIgnore]
-    public KitShow Shows => RssSpec.Shows(ShowSource, ShowPreview, ShowDate);
+    public KitShow Shows => RssSpec.Shows(PartRules.Shows(this, RssPart.Source), PartRules.Shows(this, RssPart.Preview), PartRules.Shows(this, RssPart.Date));
 
     /// <summary>How many feeds one widget merges. Each is a request per refresh.</summary>
     public const int MaxFeeds = 12;
@@ -108,17 +109,9 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     /// </summary>
     public int MaxItems { get; set; } = 20;
 
-    /// <summary>Show the site the item came from: its favicon, and its name where there is room.</summary>
-    public bool ShowSource { get; set; } = true;
-
-    /// <summary>
-    /// [S-11403] [S-17330] Show the summary: in Regular on the second line, after the site's name (or alone with Show source
-    /// off); a Compact row has no room for it. Off by default, as the two lines a new feed had never drew it.
-    /// </summary>
-    public bool ShowPreview { get; set; }
-
-    /// <summary>Show how long ago the item was published.</summary>
-    public bool ShowDate { get; set; } = true;
+    /// <summary>[S-19000] The parts left out; a new card leaves out Preview.</summary>
+    [JsonConverter(typeof(PartsJsonConverter<RssPart>))]
+    public List<RssPart> HiddenParts { get; set; } = PartRules.Initial<RssPart, RssParts>();
 
     [JsonIgnore]
     public int EffectiveMaxItems => Math.Clamp(MaxItems, 5, 50);
@@ -168,6 +161,7 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
+        repairs.AddRange(PartRules.Repair<RssPart, RssParts>(this, "rss"));
 
         if (Feeds is null)
         {
@@ -201,10 +195,43 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     {
         Feeds = [.. Feeds.Select(feed => feed.Clone())],
         MaxItems = MaxItems,
-        ShowSource = ShowSource,
-        ShowPreview = ShowPreview,
-        ShowDate = ShowDate,
+        HiddenParts = [.. HiddenParts ?? []],
         Rows = Rows,
         Density = Density,
     };
+}
+
+/// <summary>[S-19000] A part of a headline that can be left out; the kit's fields (KitShow) follow from them.</summary>
+public enum RssPart
+{
+    /// <summary>The site the item came from: its favicon, and its name where there is room.</summary>
+    Source = 0,
+    /// <summary>[S-11403] [S-17330] The summary: in Regular on the second line, after the site's name; a Compact row has no room for it. Left out on a new card.</summary>
+    Preview = 1,
+    /// <summary>How long ago the item was published.</summary>
+    Date = 2,
+}
+
+/// <summary>[S-19001] The feed's part table: the site, the summary and the age are each headline's details.</summary>
+public sealed class RssParts : IPartTable<RssPart>
+{
+    private RssParts()
+    {
+    }
+
+    public static PartGroup Group(RssPart part) => part switch
+    {
+        RssPart.Source => PartGroup.Details,
+        RssPart.Preview => PartGroup.Details,
+        RssPart.Date => PartGroup.Details,
+    };
+
+    public static string Name(RssPart part) => part switch
+    {
+        RssPart.Source => RssStr.WidgetsC_Rss_Settings_Source_Label.Text(),
+        RssPart.Preview => RssStr.WidgetsC_Rss_Settings_Preview_Label.Text(),
+        RssPart.Date => RssStr.WidgetsC_Rss_Settings_Date_Label.Text(),
+    };
+
+    public static bool StartsHidden(RssPart part) => part is RssPart.Preview;
 }
