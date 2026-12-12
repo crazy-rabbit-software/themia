@@ -24,6 +24,9 @@ public sealed class ChartLooksTests
         ["diskRead"] = ChartType.Area, ["diskWrite"] = ChartType.Area,
         ["ping"] = ChartType.Area, ["network"] = ChartType.Area, ["networkDownload"] = ChartType.Area, ["networkUpload"] = ChartType.Area,
         ["stock"] = ChartType.Area,
+
+        // [S-19240] Screen time's days drew columns of their own until 2026-12-12; as a graphed reading its new one is Disk's (WR-87).
+        ["screenTime"] = ChartType.Area,
     };
 
     /// <summary>The graph kinds; a single metric's graph is its trend's, its look checked with the metrics (<c>MetricFitTests</c>).</summary>

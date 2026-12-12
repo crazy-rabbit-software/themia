@@ -18,11 +18,12 @@ using Glyphs = Themia.App.Shell.Glyphs;
 namespace Themia.Widget.ScreenTime;
 
 /// <summary>
-/// [S-11500] [S-11501] [S-17410] The period's screen time as one row item (<see cref="ScreenTimeReading"/>, WR-25, WR-30): the
+/// [S-11500] [S-11501] [S-19240] The period's screen time as one row item (<see cref="ScreenTimeReading"/>, WR-25, WR-30): the
 /// day it reads or a window's average per day, the total as its value, a day's steps as its controls ([S-454]); drawn as its
-/// style says (WR-85): the item alone (<see cref="ItemFace"/>), or with the window's days under it on the one chart
-/// (<see cref="ScreenTimeBars"/>, [S-3331]). [S-11503] [S-3333] It joins the view's links: a focused app's time over the
-/// period, and its share, stand in place of the total, its days in place of the days' totals.
+/// style says (WR-85, WR-87), on the bases Disk's view draws on: the item alone (<see cref="ItemList"/>), or with the
+/// window's days behind it or under it as the readings' graph (<see cref="ItemGraphFace"/>, <see cref="ScreenTimeDays"/>).
+/// [S-11503] [S-3333] It joins the view's links: a focused app's time over the period, and its share, stand in place of the
+/// total, its days in place of the days' totals.
 /// </summary>
 internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys
 {
@@ -36,11 +37,11 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
     /// <summary>[S-450] The tracker, followed as every screen-time widget follows it.</summary>
     private readonly ScreenTimeFeed _feed;
 
-    /// <summary>[S-11500] The one item on the row base, on the card's top edge.</summary>
-    private readonly ItemFace _face;
-
-    /// <summary>[S-3331] The window's days under the item (Graph below), or null (the number alone).</summary>
-    private Chart? _days;
+    /// <summary>[S-19240] What the style draws: the item alone (<see cref="_list"/>) or with its days' graph (<see cref="_graph"/>).</summary>
+    private FrameworkElement? _shown;
+    private ItemList? _list;
+    private ItemGraphFace? _graph;
+    private ItemGraphAt? _at;
     private WidgetArea _area;
 
     private IWidgetSurface? _surface;
@@ -56,15 +57,7 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
 
         // [S-11928] A day selected on the view (a calendar's click) is the day a Day period shows.
         _wiring.FollowSelectedDay(LinkTopics.SelectedDate, () => _config.Period);
-        _face = new ItemFace(host);
-        _face.List.Arrangement = ItemStyle.List;
-        _face.List.Alone = true;
-
-        // The card lights as the one item: its row does not light of its own.
-        _face.List.LightsItems = false;
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(0) });
-        Children.Add(_face);
+        Use(_config);
     }
 
     /// <summary>[S-454] Back to today, while a past day is pinned.</summary>
@@ -75,7 +68,7 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
-        Use(_config.Style);
+        Use(_config);
         _wiring.Attach(_surface);
         Render();
     }
@@ -83,7 +76,7 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as ScreenTimeConfig ?? new ScreenTimeConfig();
-        Use(_config.Style);
+        Use(_config);
         Render();
     }
 
@@ -101,55 +94,53 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
     public bool HandleKey(WidgetKey key)
         => !_wiring.Detached && key is WidgetKey.Left or WidgetKey.Right && ScreenTimeReading.Steps(_config.Period) > 0 && _nav.StepKey(key == WidgetKey.Right);
 
-    /// <summary>[S-17410] The days' chart under the item for Graph below, built once; let go for the number ([S-6005]).</summary>
-    private void Use(ScreenTimeStyle style)
+    /// <summary>
+    /// [S-19240] The base the config's style draws on, as Disk's view: the item base's item alone, or the same item over its
+    /// days' graph or with it under it (<see cref="ItemGraphFace"/>); built once a style, the last one let go ([S-6005]).
+    /// </summary>
+    private void Use(ScreenTimeConfig config)
     {
-        var below = style == ScreenTimeStyle.GraphBelow;
-        if (below == _days is not null)
+        var at = config.GraphAt;
+        if (_shown is not null && at == _at)
         {
             return;
         }
 
-        if (_days is { } days)
+        _at = at;
+        if (_shown is not null)
         {
-            Children.Remove(days);
-            _days = null;
+            Children.Remove(_shown);
         }
 
-        if (below)
+        _list = null;
+        _graph = null;
+        if (at is { } place)
         {
-            _days = new Chart();
-            SetRow(_days, 1);
-            Children.Add(_days);
+            _graph = new ItemGraphFace(_host, place);
+
+            // The card lights as the one item: its row does not light of its own.
+            _graph.List.LightsItems = false;
+            _shown = _graph;
+        }
+        else
+        {
+            _list = new ItemList(_host) { LightsItems = false };
+            _shown = _list;
         }
 
+        Children.Insert(0, _shown);
         Lay();
     }
 
-    /// <summary>[S-17410] The item keeps its one row from the card's top; the days take the rest down to its foot.</summary>
     private void Lay()
     {
-        if (_days is null)
+        if (!_area.IsMeasured)
         {
-            RowDefinitions[0].Height = new GridLength(1, GridUnitType.Star);
-            RowDefinitions[1].Height = new GridLength(0);
-            if (_area.IsMeasured)
-            {
-                _face.Size(_area);
-            }
-
             return;
         }
 
-        // The item's own height, as the sizing counts it (ScreenTimeBars.Sizing): the chart starts on its foot. The item
-        // stands on the card's top edge, over the top inset the card gives the view (ListEdge), so its row here is that less.
-        var row = ScreenTimeReading.Sizing(_config.Period).Natural.Height;
-        RowDefinitions[0].Height = new GridLength(Math.Max(0, row + ListEdge.Margin.Top));
-        RowDefinitions[1].Height = new GridLength(1, GridUnitType.Star);
-        if (_area.IsMeasured)
-        {
-            _face.Size(_area with { Height = Math.Min(_area.Height, row) });
-        }
+        _list?.Size(_area);
+        _graph?.Size(_area);
     }
 
     private void Render()
@@ -189,30 +180,28 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
 
     private void Show(Item item)
     {
-        _face.Show(item, new ItemDraw([], ScreenTimeReading.Shape(_config.Period)));
-        ShowDays();
+        var draw = new ItemDraw([], ScreenTimeReading.Shape(_config.Period));
+        if (_graph is { } graph)
+        {
+            graph.Show([item], draw, [Days()]);
+        }
+        else
+        {
+            _list?.Show([item], draw);
+        }
     }
 
     /// <summary>
-    /// [S-3331] [S-3333] [S-15774] The window's days under the item (a day period's are the week's, [S-3330]): each its total, or
-    /// the focused app's seconds that day; with no recording the window's days empty (<see cref="NoRecording"/>), the item
-    /// saying why.
+    /// [S-3331] [S-3333] [S-15774] [S-19241] The window's days as the item's graph (a day period's are the week's, [S-3330]):
+    /// each its total, or the focused app's seconds that day; with no recording the window's days empty
+    /// (<see cref="NoRecording"/>), the item saying why.
     /// </summary>
-    private void ShowDays()
+    private ItemGraph Days()
     {
-        if (_days is not { } chart)
-        {
-            return;
-        }
-
         var data = ScreenTimeData.Build(_feed.Source ?? NoRecording.Instance, ScreenTimeRules.ChartPeriod(_config.Period), null);
         var focus = data.Total > 0 ? _links.Focus : null;
-        var values = ScreenTimeBars.Values(data.Range, data.Hidden, focus is { } app && app != ScreenTimeRules.OtherKey && data.Apps.Any(a => a.App == app) ? app : null);
-        var count = data.Range.Count;
-        var ends = count == 0
-            ? new ChartEnds(string.Empty, string.Empty)
-            : new ChartEnds(ScreenTimeBars.End(Strings.Current, data.Range[0].Date, count), ScreenTimeBars.End(Strings.Current, data.Range[count - 1].Date, count));
-        chart.Show(size => ScreenTimeBars.Chart(values, ends, string.Empty, size.Width));
+        var values = ScreenTimeDays.Values(data.Range, data.Hidden, focus is { } app && app != ScreenTimeRules.OtherKey && data.Apps.Any(a => a.App == app) ? app : null);
+        return ScreenTimeDays.Graph(values, ChartLooks.Effective(_config));
     }
 
     /// <summary>[S-454] The day shown: "Today", "Yesterday" or its date.</summary>

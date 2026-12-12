@@ -1316,6 +1316,7 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
+            "chart": "Area",
             "style": "number",
             "period": "Week"
           }

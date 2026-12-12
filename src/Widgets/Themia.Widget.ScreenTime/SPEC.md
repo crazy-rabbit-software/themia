@@ -1,7 +1,7 @@
 # Screen time (the period's total; its styles how it is shown)
 
 The module `screenTime` ([S-6911]): the period's screen time over the one tracker, the reading alone, its styles the looks a
-one-reading system widget has (CPU's), sharing what every screen-time view holds (the SDK's `ScreenTimeWiring`: the
+one-reading system widget has (Disk's), sharing what every screen-time view holds (the SDK's `ScreenTimeWiring`: the
 tracker followed, the day navigation, the app links and the view's dates, joined on Attach and left on Detach), one config
 (`ScreenTimeConfig`), one JSON context (`ScreenTimeModule.cs`), one page (`ScreenTimeMenu.cs`) and one string table
 (`ScreenTimeStr`). The root `SPEC.md` holds what the screen-time widgets share ([S-450], [S-454], [S-458], [S-459],
@@ -9,22 +9,30 @@ tracker followed, the day navigation, the app links and the view's dates, joined
 (`src/Widgets/Themia.Widget.ScreenTimeApps/SPEC.md`, [S-7400]).
 
 Owning files: `ScreenTimeModule.cs` (descriptor, the sizing of each look, the JSON context), `ScreenTimeConfig.cs` (the
-styles and the settings), `ScreenTimeMenu.cs` (the page), `ScreenTimeReading.cs` (the item, pure), `ScreenTimeBars.cs` (its
-days on the one chart, pure), `ScreenTimeView.cs` (the view: the item alone or over its days), `Samples/`, `Preview/`
+styles and the settings), `ScreenTimeMenu.cs` (the page), `ScreenTimeReading.cs` (the item, pure), `ScreenTimeDays.cs` (its
+days as the item's graph, pure), `ScreenTimeView.cs` (the view: the item alone or with its days' graph), `Samples/`, `Preview/`
 (Debug renders: `--state sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `Tests/`.
 
 - **[S-17410]** **Its styles say how it is shown, never what** (owner, 2026-12-12, WR-85: "the screentime widget is wrong
   with the style. the style right now gives what it shows, but it should say how it shows it"): `ScreenTimeStyle` ([S-6000])
-  is CPU's looks of one reading, by CPU's words and glyphs (the `styles` area, so the forty languages have them): **Value**
-  (`number`, the default: the total's row item, [S-11500]) and **Graph below** (`graphBelow`: the same item with the window's
-  days under it on the one chart, to the card's foot, [S-11505]). No Graph behind: a day is a column, and the item base's
-  graph face lays its slots with the first and last half past the card's edges (`SparkSlots`), so two of a week's seven days
-  would be cut; the one chart under the item keeps every day whole. No gauge: the total has no goal to stand against. Sized
-  by the item, and under it the chart (`ScreenTimeBars.Sizing`); one page for every look: the period and the shared hidden
-  apps. What the old styles picked is gone from here: the apps are their own kind (`screenTimeApps`, [S-7400]); the bars
-  are Graph below's days; the Calendar and the Donut went 2026-12-11 (WR-25, WR-30). A stored `reading`, `apps`, `bars`,
-  `calendar`, `donut` or any other name is repaired to the number, loudly ([S-6004]; the app is unreleased, no migration,
-  [S-1050]). Add menu: System's readings (group 0); gallery: System. Tests `ScreenTimeStylesTests.S17410_`.
+  says how the one reading is drawn; no style picks what is shown. What the old styles picked is gone from here: the apps are
+  their own kind (`screenTimeApps`, [S-7400]); the Calendar and the Donut went 2026-12-11 (WR-25, WR-30). A stored
+  `reading`, `apps`, `bars`, `calendar`, `donut`, `gauge` or any other name is repaired to the number, loudly ([S-6004]; the
+  app is unreleased, no migration, [S-1050]). Add menu: System's readings (group 0); gallery: System. Tests
+  `ScreenTimeStylesTests.S17410_`.
+- **[S-19240]** **Disk's styles, Disk's machinery** (owner, 2026-12-12, WR-87: "the screentime widget should have the same
+  styles as the disk widget for example"): the styles are Disk's, by its words, glyphs and order (the `styles` area):
+  **Value** (`number`, the default: the total's row item, [S-11500]), **Graph behind** (`graphBehind`: the same item with
+  the window's days faint behind it, edge to edge) and **Graph below** (`graphBelow`: the same item with the days under it, to
+  the card's foot). The config is a graphed reading (`GraphedReadingConfig`, [S-17720]) as Disk's: its graph's type, `chart`
+  (Area, Line, Bars, Candles; a new one Area, Disk's default), the shared chart setting, offered under the Style picker
+  while the style draws the graph (`MeterMenuLines.Graph`). The view draws on the bases Disk's draws on: the item base's
+  item (`ItemList`), or the same item with its graph (`ItemGraphFace`); it lays nothing out of its own. Its bars are every
+  reading's bars (WR-86): the item graph's slots, the newest at the right edge. No gauge: Disk has none, and the total has
+  no goal to stand against. Tests `ScreenTimeStylesTests.S19240_`.
+- **[S-19242]** **Sized as a reading** (`ScreenTimeModule.Sizing`): the total's row item ([S-11500]); Graph behind the
+  same box; Graph below the item over the readings' plot (`ItemGraphs.Sizing`: 30 at its least, 60 at a new card, 180 at
+  its most stated, a picture's room). Tests `ScreenTimeStylesTests.S19242_`.
 - **[S-17411]** *(Retired 2026-12-11: the folded kinds `screenTimeApps`, `screenTimeChart`, `screenTimeDonut` are no longer
   read into `screenTime`; the app is unreleased, so no merge is kept, [S-1050].)*
 
@@ -54,21 +62,22 @@ days on the one chart, pure), `ScreenTimeView.cs` (the view: the item alone or o
 The app list is a widget of its own since 2026-12-12 (WR-85): `screenTimeApps`, its rules ([S-3350], [S-3353], [S-3354],
 [S-3356], [S-3357], [S-11510]) in `src/Widgets/Themia.Widget.ScreenTimeApps/SPEC.md` ([S-7400]..[S-7402]).
 
-## Screen time: its days (Graph below)
+## Screen time: its days (Graph behind, Graph below)
 
-- **[S-3331]** **One column per day** (`ScreenTimeBars`): each day of the window (a week or a month; a Day period's are the
-  week's, [S-3330]), oldest left, its total (hidden apps left out) against the busiest day; the window's two ends under the
-  columns (a week's weekdays, a month's dates). Tests `ScreenTimeBarsTests.S3331_`.
+- **[S-3331]** **One sample per day** (`ScreenTimeDays.Values`): each day of the window (a week or a month; a Day period's
+  are the week's, [S-3330]), oldest first, its total (hidden apps left out). Tests `ScreenTimeDaysTests.S3331_`.
 - **[S-3333]** Linked focus ([S-3310]): while an app is focused on the view (hovered or picked in Screen time apps), the item
-  is the app's ([S-11503]) and each column that app's seconds that day in place of the day's total. Tests
-  `ScreenTimeBarsTests.S3333_`.
-- **[S-11505]** **On the one chart under the item** (WR-25: the chart; `ScreenTimeBars.Chart`, `Chart`): the columns
-  spread edge to edge in the one bar look ([S-19110], `ChartPlot.BarX`), in the card's rows under the total's row item (`ScreenTimeView`), the item's widths, the
-  chart 60 tall at a new card and to the card's foot as it grows (`ScreenTimeBars.Sizing`, a picture's room). Tests
-  `ScreenTimeBarsTests.S11505_`.
-- **[S-15774]** Nothing recorded, or a window with nothing, keeps the window's days, each at its rest (the least column, muted;
-  WR-10: the face stays), while the item says why ([S-11501]); nothing is written over the plot. Tests
-  `ScreenTimeBarsTests.S15774_`.
+  is the app's ([S-11503]) and each day that app's seconds that day in place of the day's total. Tests
+  `ScreenTimeDaysTests.S3333_`.
+- **[S-19241]** **The readings' item graph** (WR-86, WR-87; `ScreenTimeDays.Graph`): the days are the item's `ItemGraph`, the
+  window its slots (a week's seven span the plot), from nothing to the busiest day (`ItemGraphScale.Peak`), in the config's
+  chart type, the accent's role; drawn by the item base's one graph (`ItemGraphs.Model`) as every reading's history, no
+  ends or words on it. Tests `ScreenTimeDaysTests.S19241_`.
+- **[S-11505]** *(Retired 2026-12-12: the days' own chart under the item, `ScreenTimeBars`, went for the readings' item
+  graph, [S-19241].)*
+- **[S-15774]** Nothing recorded, or a window with nothing, keeps the window's days, every one at nothing (the graph on its
+  baseline; WR-10: the face stays), while the item says why ([S-11501]); nothing is written over the plot. Tests
+  `ScreenTimeDaysTests.S15774_`.
 - **[S-3332]**, **[S-3334]**, **[S-3335]**, **[S-3336]**, **[S-15772]**, **[S-15773]**, **[S-15788]**, **[S-15799]**
   *(Retired 2026-12-11 with the chart's own drawing and the Calendar.)*
 - **[S-3340]**..**[S-3345]**, **[S-11515]**, **[S-14284]** *(Retired 2026-12-11 with the Donut: a ring is neither a base
