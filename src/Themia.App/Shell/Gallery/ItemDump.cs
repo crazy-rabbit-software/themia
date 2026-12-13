@@ -73,9 +73,10 @@ internal static class ItemDump
             var holds = new List<(FrameworkElement Part, Rect Box)>();
             var messages = new List<(MessageView View, Rect Box)>();
             var bars = new List<Rect>();
+            var spans = new List<Rect>();
             if (card.View is { } view)
             {
-                Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars);
+                Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars, spans);
             }
 
             // [S-19321] Every part drawn out of its shape: a picture or a drawing stretched to fill a box of another
@@ -90,7 +91,7 @@ internal static class ItemDump
             // the view: it is the card's message as a view's own is, judged by the same rules.
             foreach (var own in card.OwnMessages())
             {
-                Walk(card, own, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars);
+                Walk(card, own, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars, spans);
             }
 
             var groups = new Dictionary<DependencyObject, int>();
@@ -125,6 +126,12 @@ internal static class ItemDump
                 if (item is Themia.Sdk.WinUI.Items.ItemView { Arrangement: Themia.Sdk.Items.ItemStyle.Grid or Themia.Sdk.Items.ItemStyle.RowList })
                 {
                     w.WriteBoolean("cell", true);
+                }
+
+                // [S-19339] An item that holds a list of its own or an icon's cell: the stretch check judges it by that rule.
+                if (ItemMark.ContentOf(item) is not ItemContent.One and var content)
+                {
+                    w.WriteString("content", content == ItemContent.List ? "list" : "icon");
                 }
 
                 if (cut)
@@ -320,6 +327,17 @@ internal static class ItemDump
 
             w.WriteEndArray();
 
+            // [S-19339] Each span of time (a timeline's event block): what stands in it is the span's, its text at its start.
+            w.WriteStartArray("spans");
+            foreach (var box in spans)
+            {
+                w.WriteStartObject();
+                Box(w, box);
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+
             w.WriteStartArray("distort");
             foreach (var (what, box) in distorted)
             {
@@ -446,7 +464,7 @@ internal static class ItemDump
     }
 
     /// <summary>The items and the free ink under <paramref name="node"/>, each as it shows inside <paramref name="clip"/> (card coordinates).</summary>
-    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages, List<Rect> bars)
+    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages, List<Rect> bars, List<Rect> spans)
     {
         if (node is UIElement { Visibility: not Visibility.Visible } || node is UIElement { Opacity: <= 0 })
         {
@@ -504,6 +522,12 @@ internal static class ItemDump
                 bars.Add(shown.Value);
             }
 
+            // [S-19339] A block that is a length of time.
+            if (SpanMark.IsSpan(fe))
+            {
+                spans.Add(shown.Value);
+            }
+
             if (fe is TextBlock { IsTextTrimmed: true })
             {
                 cuts.Add(shown.Value);
@@ -534,7 +558,7 @@ internal static class ItemDump
         var n = VisualTreeHelper.GetChildrenCount(node);
         for (var i = 0; i < n; i++)
         {
-            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars);
+            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars, spans);
         }
     }
 

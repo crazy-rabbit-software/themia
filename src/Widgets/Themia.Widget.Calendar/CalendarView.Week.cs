@@ -220,9 +220,10 @@ internal sealed partial class CalendarView
                 column.Children.Add(marks);
             }
 
-            // [S-12831] Each day is one of the strip's items: its column's whole band.
+            // [S-12831] Each day is one of the strip's items: its column's whole band; [S-19339] it holds a list of its own,
+            // its head and its events from its top.
             var item = new Border { Child = column, Background = Family.Brush(ColourRole.Clear) };
-            ItemMark.Mark(item);
+            ItemMark.Mark(item, ItemContent.List);
             SetColumn(item, c);
             grid.Children.Add(item);
         }
