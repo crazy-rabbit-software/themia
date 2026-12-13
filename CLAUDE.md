@@ -91,6 +91,9 @@ Themia.exe --check displays <outDir>   # one view on two stand-in displays, the 
            # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
            # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
            # a view shown on the other display with nothing stored moved, PASS or FAIL [S-855] [S-19100]
+Themia.exe --check screen-fit <outDir>   # one view made on 1920x1080 on stand-ins of other sizes and shapes: zoom, stretch,
+           # gestures and placement on the view's grid, a fence's cells, a resize storing nothing, Fit to this display with
+           # fit-before-*/fit-after-* pictures, PASS or FAIL [S-19340]..[S-19355]
 Themia.exe --render layout-editor <out.png> [waitMs] [--empty]
 Themia.exe --render showcase-views [<statePath>]   # one view per widget kind at its min, natural and max; quit Themia first
 Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a store scene: a whole desktop of widgets
