@@ -38,7 +38,7 @@ public static class TileLayout
     public static double Natural => (2 * FamilySpace.Inset) + Rows.Sum();
 
     /// <summary>[S-18646] The tile on <paramref name="grid"/>: its natural in whole cells (110 × 100 on the default grid).</summary>
-    public static (double Width, double Height) Size(ItemGrid grid) => (ItemSize.Optimal(Width, grid), ItemSize.Optimal(Natural, grid));
+    public static (double Width, double Height) Size(ItemGrid grid) => (ItemSize.Optimal(Width, grid.Across), ItemSize.Optimal(Natural, grid.Down));
 
     /// <summary>
     /// [S-18685] How much larger a single item's tile is drawn in its card <paramref name="width"/> × <paramref name="height"/>

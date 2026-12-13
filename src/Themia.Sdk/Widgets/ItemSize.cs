@@ -197,11 +197,17 @@ public static class ItemSize
     /// <see cref="RowReach.Span"/> and scrolls the rest; fewer items leave the room under the last empty.
     /// </summary>
     public static RowReach Rows(double height, int lines, ItemGrid grid, double reserved = 0, bool edge = true)
-        => Reach(height + (edge ? FamilySpace.Inset : 0) - (reserved > 0 ? grid.Whole(reserved) : 0), FamilyShape.RowHeight(lines), grid);
+        => RowsOf(height, FamilyShape.RowHeight(lines), grid, reserved, edge);
 
-    /// <summary>[S-17330] <see cref="Rows"/> for rows of <paramref name="natural"/> height (a density's row, not a line count's).</summary>
+    /// <summary>
+    /// [S-17330] <see cref="Rows"/> for rows of <paramref name="natural"/> height (a density's row, not a line count's).
+    /// [S-19305] Rows run down the card: their whole cells are the grid's down (<see cref="ItemGrid.Down"/>).
+    /// </summary>
     public static RowReach RowsOf(double height, double natural, ItemGrid grid, double reserved = 0, bool edge = true)
-        => Reach(height + (edge ? FamilySpace.Inset : 0) - (reserved > 0 ? grid.Whole(reserved) : 0), natural, grid);
+    {
+        var down = grid.Down;
+        return Reach(height + (edge ? FamilySpace.Inset : 0) - (reserved > 0 ? down.Whole(reserved) : 0), natural, down);
+    }
 
     /// <summary>
     /// [S-14811] [S-3850] <see cref="Rows"/> with an add row of <paramref name="footLines"/> lines under them: every row and
@@ -214,8 +220,9 @@ public static class ItemSize
     /// <summary>[S-17330] <see cref="RowsAbove"/> for rows of <paramref name="natural"/> height (a density's row).</summary>
     public static RowReach RowsAboveOf(double height, double natural, ItemGrid grid, int footLines = 1)
     {
-        var foot = Optimal(FamilyShape.RowHeight(footLines), grid);
-        return Reach(height + FamilySpace.Inset - foot, natural, grid) with { Foot = foot };
+        var down = grid.Down;
+        var foot = Optimal(FamilyShape.RowHeight(footLines), down);
+        return Reach(height + FamilySpace.Inset - foot, natural, down) with { Foot = foot };
     }
 
     /// <summary>
@@ -286,10 +293,10 @@ public static class ItemSize
     }
 
     /// <summary>[S-14810] Rows of <paramref name="lines"/> lines before a list's box is measured: one at its optimal.</summary>
-    public static RowReach Natural(int lines, ItemGrid grid) => new(Optimal(FamilyShape.RowHeight(lines), grid), 1, grid.Raster);
+    public static RowReach Natural(int lines, ItemGrid grid) => NaturalOf(FamilyShape.RowHeight(lines), grid);
 
     /// <summary>[S-17330] Rows of <paramref name="natural"/> height before a list's box is measured: one at its optimal.</summary>
-    public static RowReach NaturalOf(double natural, ItemGrid grid) => new(Optimal(natural, grid), 1, grid.Raster);
+    public static RowReach NaturalOf(double natural, ItemGrid grid) => new(Optimal(natural, grid.Down), 1, grid.Raster);
 
     /// <summary>The <paramref name="i"/>th of <paramref name="parts"/> whole-pixel shares of <paramref name="pixels"/>, the first ones a pixel more.</summary>
     private static double Share(double pixels, int parts, int i)
