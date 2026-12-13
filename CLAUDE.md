@@ -59,7 +59,7 @@ Themia.exe --render widget <Kind> <out.png> [w h] [--theme light|dark] [--state 
            [--hover fx,fy] [--pressed fx,fy]   # the item or control at that point of every card (fractions) as under the pointer [S-12831]
            [--cells across,down]   # as on a display whose grid cells are that much longer (1,1.2: down): the box that much
            # larger, the content at the same zoom, the card's CellStretch that pair; --layout-json adds the stretch [S-19320]
-           # scripts/item-check.py and scripts/gap-check.py judge the kinds against docs/WIDGET-RULES.md (exit 1 on a finding)
+           # scripts/item-check.py, scripts/gap-check.py and scripts/stretch-check.py judge the kinds against docs/WIDGET-RULES.md (exit 1 on a finding)
 Themia.exe --render widget-batch <jobs.json> [--theme dark] [--timeout s]   # many --render widget renders in one process [S-14340]:
            # {"jobs": [{"id", "args": [<what follows --render widget>]}]}; the checks' renders go through it (scripts/renders.py)
 Themia.exe --render catalog <out.json>   # every kind of the build: id, project, traits, styles, rooms (each style's sizing room, the axes it keeps), states [S-14342] [S-19322]
@@ -625,14 +625,15 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
    skeptic, and a critic lists exemptions the owner never granted. Not done until it returns `pass: true`; report its
    verdict, not "looked fine". The rules file is the owner's words only; a check script or SPEC entry that allows less is the bug.
 4. **Check tiers** (owner, 2026-11-20: "you dont have to test everything everytime"; [S-14344]). The checks
-   (`scripts/item-check.py`, `scripts/gap-check.py`, the audit) share one cached render pass a build ([S-14341]: a second
+   (`scripts/item-check.py`, `scripts/gap-check.py`, `scripts/stretch-check.py` (WR-88: a kind drawn on stretched cells
+   shows the same items, fills its card and keeps every shape, [S-19323]), the audit) share one cached render pass a build ([S-14341]: a second
    check on the same build draws nothing) and take `--changed [range]` (the default: the branch against winui, uncommitted
    files included), `--kinds a,b` or `--all`; each kind picked is printed with why (`scripts/changes.py`, [S-14342]).
    Always pass `--exe` (your own build) and `--artifacts`/`--artifacts-path` your own folder.
    - **While working:** `python scripts/test.py` (the tests the change touches); for widget work
-     `python scripts/item-check.py --exe <exe>` and `python scripts/gap-check.py --exe <exe>` (the kinds it touches); the
-     audit with its default kinds.
-   - **Before an install or a merge:** `python scripts/test.py --all`, and both checks with `--changed since-sweep`
+     `python scripts/item-check.py --exe <exe>`, `python scripts/gap-check.py --exe <exe>` and
+     `python scripts/stretch-check.py --exe <exe>` (the kinds it touches); the audit with its default kinds.
+   - **Before an install or a merge:** `python scripts/test.py --all`, and the three checks with `--changed since-sweep`
      (every kind changed since this checkout's last full sweep; no sweep recorded: `--all`).
    - **A full sweep (`--all`)** only when shared layout code or the check rules change: `--changed` then picks every kind
      itself and says why (the card, the render path, the scripts, `docs/WIDGET-RULES.md`, the shared build); the audit

@@ -52,7 +52,8 @@ RENDER = ('src/Themia.App/App.xaml', 'src/Themia.App/Shell/WidgetCard', 'src/The
           'src/Themia.App/Shell/Gallery/NoticeRender.cs', 'src/Themia.App/Shell/Gallery/RenderMachine.cs',
           'src/Themia.App/Shell/Gallery/PlaceRender.cs', 'src/Themia.App/Shell/Gallery/DesignArgs.cs')
 # The checks themselves: what they judge by.
-CHECKS = ('scripts/gap-check.py', 'scripts/item-check.py', 'scripts/renders.py', 'docs/WIDGET-RULES.md')
+CHECKS = ('scripts/gap-check.py', 'scripts/item-check.py', 'scripts/stretch-check.py', 'scripts/renders.py',
+          'docs/WIDGET-RULES.md')
 # The build every project shares: unsure what it changes.
 BUILD = ('Directory.Build.props', 'Directory.Build.targets', 'src/Widgets/Directory.Build.props',
          'src/Widgets/Directory.Build.targets', 'src/Themia.Localization.Generator/', 'src/Themia.Modules.Generator/')

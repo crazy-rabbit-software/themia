@@ -7641,6 +7641,14 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   shape to keep and is never named. A text names its letters' box (`ink`).
 - **[S-19322]** **The catalog says how each look takes a larger box** (`rooms`: each style's sizing room, `""` the
   default config's; `Face` a face that scales as one, [S-17100]; after it the axes it keeps, `keepsHeight`, `keepsWidth`).
+- **[S-19323]** **The stretch check** (`scripts/stretch-check.py`, WR-88): every kind, in its first state in each style, at
+  its natural and large size, drawn plain and on cells stretched down (1, 1.2) and across (1.34, 1), judged from the
+  layout dump: the same items in the same order; the room at the foot, the right and between items at most the plain
+  room times that axis's stretch (a device pixel's tolerance), each item its plain box times the stretch; nothing
+  distorted ([S-19321]); a card of no items whose room is `Face` ([S-19322]), a picture of no plot (room `Picture`), one
+  stretched along an axis it keeps, and a card showing the message base keep the shape of their letters, glyphs and
+  pictures and stand centred (across: at the content alignment) instead of filling; a desktop icon (room `None`) keeps
+  its shape where the desktop puts it.
 - **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
   to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
   area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for

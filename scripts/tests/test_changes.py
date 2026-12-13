@@ -96,7 +96,8 @@ class Kinds(unittest.TestCase):
             self.assertEqual(changes.ALL, kinds(path)[0], path)
 
     def test_S14342_the_checks_own_code_and_rules_are_every_kind(self):
-        for path in ('scripts/gap-check.py', 'scripts/item-check.py', 'scripts/renders.py', 'docs/WIDGET-RULES.md'):
+        for path in ('scripts/gap-check.py', 'scripts/item-check.py', 'scripts/stretch-check.py', 'scripts/renders.py',
+                     'docs/WIDGET-RULES.md'):
             self.assertEqual(changes.ALL, kinds(path)[0], path)
 
     def test_S14342_docs_tests_and_other_scripts_draw_nothing(self):
