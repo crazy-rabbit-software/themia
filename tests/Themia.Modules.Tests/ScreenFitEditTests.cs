@@ -281,4 +281,146 @@ public sealed class ScreenFitEditTests
             Assert.Equal(box.H * h / screen.Zoom, cell.Height, 6);
         }
     }
+
+    // ---- [S-19351]..[S-19355] Fit to this display -----------------------------------------------------------------
+
+    private static (ViewState View, WidgetInstance Pair1, WidgetInstance Pair2, WidgetInstance Lone, WidgetInstance Fence, List<WidgetInstance> Icons) FitScene()
+    {
+        var made = On(Made.Width, Made.Height);
+        var pair1 = Natural(Clock, 0.1, 0.2, made);
+        var pair2 = Natural(Clock, pair1.Rect.Right, 0.2, made);
+        var lone = Natural(Clock, 0.55, 0.55, made);
+        var box = DesktopGrid.IconSize(Cell, made);
+        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.6, 0.1, 3 * box.W, 0.25), false, made, box));
+        var icons = Enumerable.Range(0, 3).Select(i =>
+        {
+            var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.01, 0.02 + (i * box.H), box.W, box.H));
+            ((IDesktopItemConfig)icon.Config).Item = @"C:\Users\a\Desktop\file" + i;
+            return icon;
+        }).ToList();
+        var view = View(Made, [pair1, pair2, lone, fence, .. icons]);
+        return (view, pair1, pair2, lone, fence, icons);
+    }
+
+    private static readonly SizeDip Cell = new(76, 86);
+
+    [Theory]
+    [InlineData(2560, 1600)]
+    [InlineData(3440, 1440)]
+    [InlineData(1080, 1920)]
+    public void S19352_fitted_the_view_is_this_displays_shape_its_cards_keep_their_box_on_whole_square_cells(double width, double height)
+    {
+        var (view, pair1, pair2, lone, fence, _) = FitScene();
+        var here = On(width, height);
+        var before = view.Widgets.Select(w => w.Rect).ToList();
+        var shownBefore = view.Widgets.Select(w => GridGeometry.PaintedCell(w.Rect, here, 1)).ToList();
+
+        Assert.True(ViewFit.Fit(view, here, Cell, 1));
+
+        var fitted = On(width, height, view.MadeOn);
+        Assert.Equal(ViewFit.Target(Made, here.Shown), view.MadeOn);
+        Assert.Equal(here.Zoom, fitted.Zoom, 9);
+        Assert.Equal((1.0, 1.0), (Math.Round(fitted.StretchAcross, 9), Math.Round(fitted.StretchDown, 9)));
+        var pitch = GridGeometry.CellPitch(fitted);
+        foreach (var card in new[] { pair1, pair2, lone })
+        {
+            OnLines(card.Rect, fitted, card.Id);
+            var now = GridGeometry.PaintedCell(card.Rect, fitted, 1);
+            var was = shownBefore[view.Widgets.IndexOf(card)];
+            Assert.InRange(now.X, was.X - (pitch * here.Zoom), was.X + (pitch * here.Zoom));
+            Assert.InRange(now.Y, was.Y - (pitch * here.Zoom), was.Y + (pitch * here.Zoom));
+            Assert.Equal(card.Rect, SizeFit.Shown(card.Rect, SizeFit.Limits(card, fitted, 1), fitted));
+        }
+
+        Assert.Equal(pair1.Rect.Right, pair2.Rect.X, 9);
+        var cards = view.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+        for (var i = 0; i < cards.Count; i++)
+        {
+            for (var j = i + 1; j < cards.Count; j++)
+            {
+                Assert.False(Lattice.Overlaps(cards[i].Rect, cards[j].Rect) && !Lattice.Overlaps(before[view.Widgets.IndexOf(cards[i])], before[view.Widgets.IndexOf(cards[j])]), $"{i} and {j} overlap");
+            }
+        }
+
+        _ = fence;
+    }
+
+    [Fact]
+    public void S19353_fitted_the_free_icons_keep_their_column_on_whole_cells_of_the_new_grid()
+    {
+        var (view, _, _, _, _, icons) = FitScene();
+        var here = On(2560, 1600);
+
+        ViewFit.Fit(view, here, Cell, 1);
+
+        var fitted = On(2560, 1600, view.MadeOn);
+        var box = DesktopGrid.IconSize(Cell, fitted);
+        foreach (var icon in icons)
+        {
+            OnLines(icon.Rect, fitted, icon.Id);
+            Assert.Equal((box.W, box.H), (icon.Rect.W, icon.Rect.H));
+        }
+
+        Assert.Equal(icons[0].Rect.X, icons[2].Rect.X, 9);
+        Assert.Equal(icons[0].Rect.Bottom, icons[1].Rect.Y, 9);
+    }
+
+    [Fact]
+    public void S19354_fit_is_one_undo_step_that_puts_the_old_screen_and_boxes_back()
+    {
+        var state = AppState.CreateDefault();
+        state.Views.Clear();
+        var (view, _, _, _, _, _) = FitScene();
+        state.Views.Add(view);
+        var before = LayoutShape.Capture(state);
+        var rects = view.Widgets.Select(w => w.Rect).ToList();
+
+        Assert.True(ViewFit.Fit(view, On(2560, 1600), Cell, 1));
+        Assert.False(before.SameLayout(LayoutShape.Capture(state)));
+
+        before.RestoreInto(state);
+        Assert.Equal(Made, view.MadeOn);
+        Assert.Equal(rects, view.Widgets.Select(w => w.Rect));
+    }
+
+    [Fact]
+    public void S19354_a_fit_that_moves_no_card_is_still_a_step()
+    {
+        var state = AppState.CreateDefault();
+        state.Views.Clear();
+        var view = View(Made);
+        state.Views.Add(view);
+        var before = LayoutShape.Capture(state);
+
+        Assert.True(ViewFit.Fit(view, On(2560, 1600), Cell, 1));
+
+        Assert.False(before.SameLayout(LayoutShape.Capture(state)));
+    }
+
+    [Theory]
+    [InlineData(3840, 2160)]
+    [InlineData(1920, 1080)]
+    public void S19354_where_there_is_nothing_to_do_nothing_changes(double width, double height)
+    {
+        var (view, _, _, _, _, _) = FitScene();
+        var rects = view.Widgets.Select(w => w.Rect).ToList();
+
+        Assert.False(ViewFit.Fit(view, On(width, height), Cell, 1));
+        Assert.Equal(rects, view.Widgets.Select(w => w.Rect));
+        Assert.Equal(Made, view.MadeOn);
+    }
+
+    [Fact]
+    public void S19355_after_a_fit_another_display_shows_the_view_by_the_same_rule_from_the_new_screen()
+    {
+        var (view, pair1, pair2, _, _, _) = FitScene();
+        ViewFit.Fit(view, On(2560, 1600), Cell, 1);
+
+        var other = On(1366, 768, view.MadeOn);
+        var (a, b) = (GridGeometry.PaintedCell(pair1.Rect, other, 1), GridGeometry.PaintedCell(pair2.Rect, other, 1));
+
+        Assert.Equal(a.Right, b.X, 6);
+        Assert.Equal(Math.Min(1366 / view.MadeOn!.Value.Width, 768 / view.MadeOn.Value.Height), other.Zoom, 9);
+        Assert.Equal(1366 * pair1.Rect.X, a.X, 0);
+    }
 }

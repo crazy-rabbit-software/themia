@@ -505,4 +505,38 @@ internal sealed partial class AppHost
     /// <summary>[S-901] Move a view into another's place in the order.</summary>
     public void ReorderView(string draggedId, string targetId)
         => Mutate(state => ViewOps.Reorder(state.Views, draggedId, targetId), undo: UndoAction.ReorderView);
+
+    /// <summary>
+    /// [S-19350]..[S-19355] A view's "Fit to this display": <paramref name="surface"/>'s display becomes the screen the view
+    /// was made on, at the zoom it shows the view at (<see cref="ViewFit.Fit"/>), in one change and one undo step; the other
+    /// displays showing it then show it from the new screen. [S-854] Nothing is written before the display's metrics have
+    /// settled. Returns whether it changed anything.
+    /// </summary>
+    internal bool FitViewToDisplay(DesktopWindow surface, string viewId)
+    {
+        ArgumentNullException.ThrowIfNull(surface);
+        if (!surface.Surface.Writable || State.FindView(viewId) is null)
+        {
+            Log.Info(Scope, $"fit to display: view '{viewId}' not fitted to {surface.Monitor.GdiName}: {(surface.Surface.Writable ? "no such view" : "its metrics have not settled")}");
+            return false;
+        }
+
+        // The view as this display shows it, or would: its layout stretched over the display, the area every display showing it shares.
+        var here = string.Equals(surface.CurrentViewId, viewId, StringComparison.Ordinal) ? surface.Metrics : SharedLayout(viewId, surface.OwnMetrics);
+        var scale = State.MonitorScales.TryGetValue(surface.Monitor.Id, out var own) ? own : 1.0;
+        var fitted = false;
+        Mutate(
+            state =>
+            {
+                if (state.FindView(viewId) is { } view)
+                {
+                    fitted = ViewFit.Fit(view, here, DeskCellDip, scale);
+                }
+            },
+            undo: UndoAction.Change);
+        Log.Info(Scope, fitted
+            ? $"fit to display: view '{State.FindView(viewId)?.Name}' made on {surface.Monitor.GdiName} now ({State.FindView(viewId)?.MadeOn?.Width:0.##} x {State.FindView(viewId)?.MadeOn?.Height:0.##})"
+            : $"fit to display: view '{viewId}' already of {surface.Monitor.GdiName}'s shape");
+        return fitted;
+    }
 }

@@ -19,7 +19,8 @@ namespace Themia.App.Shell.Gallery;
 /// wallpaper, hung as the surface hangs them: <c>page-&lt;theme&gt;-views.png</c> (five views, every one a card),
 /// <c>-views-open</c> (Work's card opened), <c>-views-icon</c> (scrolled to its icon picker), <c>-views-colour</c>,
 /// <c>-views-icons</c> (its Desktop icons choice open: Work shows Chosen ones), <c>-views-chosen</c> (Work's list of the
-/// desktop's items, three of seven on, [S-5529]), <c>-views-delete</c> (its Delete's "are you sure?" in place in its card, [S-2351]), <c>-views-many</c> (40 views: the page scrolls),
+/// desktop's items, three of seven on, [S-5529]), <c>-views-fit</c> (Work, made on a 1920 × 1080 screen, offers Fit to this
+/// display on this 2560 × 1600 one, [S-19350]), <c>-views-delete</c> (its Delete's "are you sure?" in place in its card, [S-2351]), <c>-views-many</c> (40 views: the page scrolls),
 /// <c>-views-many-end</c>; <c>page-&lt;theme&gt;-display.png</c> (three displays, one switched off, every one a card),
 /// <c>-display-open</c> (this display's card opened), <c>-display-bar</c> (scrolled to its view bar),
 /// <c>-display-second</c>, <c>-display-off</c>, <c>-display-new</c> and <c>-display-end</c>. Stand-in hosts:
@@ -38,6 +39,7 @@ internal static partial class EditBarRender
             ("-colour", 5, ViewsMenu.Keys.Colour("work"), null),
             ("-icons", 5, ViewsMenu.Keys.DesktopIcons("work"), null),
             ("-chosen", 5, ViewsMenu.Keys.ChosenIcons("work"), null),
+            ("-fit", 5, ViewsMenu.Keys.Fit("work"), null),
             ("-delete", 5, null, "<tool>" + work + "|1"),
             ("-many", 40, null, null),
             ("-many-end", 40, null, "<end>"),
@@ -150,6 +152,12 @@ internal static partial class EditBarRender
                 bare.DesktopIcons = ViewDesktopIcons.None;
             }
 
+            // [S-19350] Work was made on another shape of screen than this display's: its card offers Fit to this display.
+            if (State.FindView("work") is { } made)
+            {
+                made.MadeOn = new SizeDip(1920, 1080);
+            }
+
             State.ActiveViewId = "work";
             State.MonitorViews[DisplayId] = "work";
             State.MonitorViews["render-2"] = "desktop";
@@ -160,6 +168,13 @@ internal static partial class EditBarRender
         public AppState State { get; }
 
         public string DisplayId => "render-display";
+
+        public SizeDip? DisplaySize => new SizeDip(2560, 1600);
+
+        public void FitToDisplay(string viewId)
+        {
+            // ignore: a render fits no view.
+        }
 
         public IReadOnlyList<MenuDisplay> Displays { get; } =
         [
