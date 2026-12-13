@@ -133,4 +133,29 @@ public sealed class StretchedCellsTests
         Assert.Equal(3, body.Columns);
         Assert.Equal(2, body.Rows);
     }
+
+    [Fact]
+    public void S19334_an_items_content_stands_in_its_unstretched_length_centred_in_its_stretched_cells()
+    {
+        // A tile of 100 on cells 1.2 taller is 120: its parts laid in the 100 it had, 10 over and 10 under them.
+        var (over, length) = Taller.Down.Kept(TileLayout.Size(Taller).Height);
+        Assert.Equal(100, length, 9);
+        Assert.Equal(10, over, 9);
+
+        // A row of 60 is 72: laid in 60, 6 over it.
+        Assert.Equal((6.0, 60.0), Rounded(Taller.Down.Kept(ItemSize.Optimal(60, Taller.Down))));
+
+        // A single tile scaled to its card (236.67 on cells 1.2 taller): laid in the card it had (197.22), centred.
+        var (o, l) = Taller.Down.Kept(236.67);
+        Assert.Equal(236.67 / 1.2, l, 9);
+        Assert.Equal((236.67 - l) / 2, o, 9);
+
+        // On square cells, and across a grid stretched down, nothing moves: the whole length from its start.
+        Assert.Equal((0.0, 100.0), Plain.Down.Kept(100));
+        Assert.Equal((0.0, 147.0), Taller.Across.Kept(147));
+        Assert.Equal((0.0, 0.0), Taller.Down.Kept(double.NaN));
+        Assert.Equal((0.0, 0.0), Taller.Down.Kept(-5));
+    }
+
+    private static (double, double) Rounded((double A, double B) pair) => (Math.Round(pair.A, 9), Math.Round(pair.B, 9));
 }

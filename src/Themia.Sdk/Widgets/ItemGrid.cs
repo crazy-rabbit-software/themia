@@ -93,6 +93,24 @@ public readonly record struct ItemGrid(double Cell, double Scale = 1)
     /// <summary>[S-19324] How much longer a cell is on the axis chosen than <see cref="Pitch"/> (1 where none is).</summary>
     public double Stretch => Usable(AxisStretch);
 
+    /// <summary>
+    /// [S-19334] Where an item's content of a fixed extent stands in an item <paramref name="length"/> long on the axis chosen
+    /// (<see cref="Across"/>, <see cref="Down"/>; owner, 2026-12-13: "not just have an empty space on the bottom"): laid in the
+    /// length the item had where the view was made (its length over the axis's stretch, at its own sizes) and centred in it, the
+    /// room the stretch adds shared over and under it, as a list's row centres its content. On square cells the whole length
+    /// from its start. A length that is not one: nothing.
+    /// </summary>
+    public (double Offset, double Length) Kept(double length)
+    {
+        if (!double.IsFinite(length) || length <= 0)
+        {
+            return (0, 0);
+        }
+
+        var laid = length / Usable(AxisStretch);
+        return ((length - laid) / 2, laid);
+    }
+
     private static double Usable(double stretch) => double.IsFinite(stretch) && stretch > 0 ? stretch : 1;
 
     /// <summary>Whether <paramref name="length"/> is a whole number of cells, within <paramref name="tolerance"/> DIP.</summary>
