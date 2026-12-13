@@ -188,8 +188,20 @@ public sealed partial class ItemView : Grid
         }
     }
 
+    /// <summary>The padding its face was built with, before the status mark's room; read once, on the first <see cref="Pad"/>.</summary>
     private Thickness? _padding;
+
+    /// <summary>[S-12834] What a row with no end gives the status mark at its right (0: none).</summary>
+    private double _right;
     private double _room;
+
+    /// <summary>The face's padding: the one it was built with and the status mark's room at its right.</summary>
+    private void Pad()
+    {
+        _padding ??= Padding;
+        var basis = _padding.Value;
+        Padding = basis with { Right = basis.Right + _right };
+    }
 
     /// <summary>
     /// [S-12834] The status mark stands beside the top end item's parts, never over them, and never moves its end (WR-21: the
@@ -205,30 +217,30 @@ public sealed partial class ItemView : Grid
     public FrameworkElement? Room(double width, double reach = double.PositiveInfinity)
     {
         var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
-        _padding ??= Padding;
-        var basis = _padding.Value;
+        _right = 0;
         if (_style == ItemStyle.Table && _columns is { } columns)
         {
-            Padding = basis;
+            Pad();
             Columns(ItemRoom.Table(columns, room), _inner);
             return room > 0 && columns.Any(c => c.Part == ItemPart.End) ? ShownEnd() : null;
         }
 
         if (_tile)
         {
-            Padding = basis;
+            Pad();
             return TileRoom(room);
         }
 
         if (_vertical)
         {
-            Padding = basis;
+            Pad();
             return StackRoom(room, reach);
         }
 
         var row = ItemDensities.IsRow(_style) && ColumnDefinitions.Count > 2;
         var end = row ? ShownEnd() : null;
-        Padding = basis with { Right = basis.Right + (end is null ? room : 0) };
+        _right = end is null ? room : 0;
+        Pad();
         _room = end is null ? 0 : room;
         if (row)
         {
