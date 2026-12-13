@@ -53,5 +53,10 @@ internal sealed partial class DesktopWindow
         public void SetDesktopIcons(string viewId, ViewDesktopIcons value) => Host.SetViewDesktopIcons(viewId, value);
 
         public void ShowDesktopItem(string viewId, string key, bool shown) => Host.ShowDesktopItemOn(viewId, key, shown);
+
+        /// <summary>[S-19350] This display's own size once its metrics have settled ([S-854]).</summary>
+        public Themia.Sdk.SizeDip? DisplaySize => surface.Surface.Writable ? new Themia.Sdk.SizeDip(surface.OwnMetrics.Width, surface.OwnMetrics.Height) : null;
+
+        public void FitToDisplay(string viewId) => Host.FitViewToDisplay(surface, viewId);
     }
 }

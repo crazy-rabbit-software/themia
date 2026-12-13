@@ -50,6 +50,17 @@ public interface IViewsMenuHost
 
     /// <summary>[S-5527] Show a desktop item on a view (at its first free spot) or hide it from that view, one undo step.</summary>
     void ShowDesktopItem(string viewId, string key, bool shown);
+
+    /// <summary>
+    /// [S-19350] This display's own size in DIPs once its metrics have settled ([S-854]); null before (and in a host with
+    /// no display): what "Fit to this display" fits a view to.
+    /// </summary>
+    SizeDip? DisplaySize => null;
+
+    /// <summary>[S-19351] Fit a view to this display (<see cref="ViewFit"/>), one undo step.</summary>
+    void FitToDisplay(string viewId)
+    {
+    }
 }
 
 /// <summary>
@@ -144,6 +155,15 @@ public static class ViewsMenu
             },
         ]);
 
+        // [S-19350] This display as the view's own screen, where it is of another shape than the one the view was made on.
+        if (FitsHere(host, view))
+        {
+            lines.Add(new SettingsCommand(Keys.Fit(id), Str.SettingsPages_Views_FitHere.Text(), Glyphs.Fit, () => host.FitToDisplay(id))
+            {
+                Caption = Str.SettingsPages_Views_FitHereCaption.Text(),
+            });
+        }
+
         return new SettingsSubmenu(key, view.Name, Mark(view), lines)
         {
             Card = true,
@@ -235,6 +255,17 @@ public static class ViewsMenu
             : Str.SettingsPages_Views_ShownOn.Format(("displays", string.Join(", ", names)));
     }
 
+    /// <summary>
+    /// [S-19350] Whether a view's card offers "Fit to this display": this display has settled and fitting the view to it
+    /// would change the screen it was made on (<see cref="ViewFit.Target"/>: another shape; not where there is nothing to do).
+    /// </summary>
+    public static bool FitsHere(IViewsMenuHost host, ViewState view)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(view);
+        return host.DisplaySize is { } display && ViewFit.Target(view.MadeOn, display) is not null;
+    }
+
     /// <summary>[S-3810] A view's mark: its own icon, or the shared view glyph where it has none.</summary>
     internal static string Mark(ViewState view) => string.IsNullOrEmpty(view.Icon) ? Glyphs.View : view.Icon;
 
@@ -280,6 +311,9 @@ public static class ViewsMenu
         public static string Colour(string viewId) => View(viewId) + "/colour";
 
         public static string Show(string viewId) => View(viewId) + "/show";
+
+        /// <summary>[S-19350] A view's "Fit to this display".</summary>
+        public static string Fit(string viewId) => View(viewId) + "/fit";
 
         /// <summary>[S-5529] A view's Desktop icons choice.</summary>
         public static string DesktopIcons(string viewId) => View(viewId) + "/desktop-icons";

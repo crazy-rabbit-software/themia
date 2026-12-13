@@ -46,8 +46,9 @@ public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyLi
     public ViewDesktopIcons DesktopIcons { get; init; }
 
     /// <summary>
-    /// [S-19300] The screen it was made on: no arrangement (never compared, no step of its own), carried so a view an
-    /// undo brings back has it again; a view that stays keeps its own, so an undo never unsets it.
+    /// [S-19300] The screen it was made on, carried so a view an undo brings back has it again; an undo never unsets it
+    /// (a view takes its first by itself, [S-19301]). [S-19354] One set screen changed for another ("Fit to this display")
+    /// is the arrangement: compared, and put back by its undo.
     /// </summary>
     public SizeDip? MadeOn { get; init; }
 }
@@ -122,6 +123,7 @@ public sealed class LayoutShape
             var mine = Views[v];
             var theirs = other.Views[v];
             if (mine.Id != theirs.Id || mine.Name != theirs.Name || mine.Icon != theirs.Icon || mine.Color != theirs.Color || mine.DesktopIcons != theirs.DesktopIcons
+                || (mine.MadeOn is { } madeOn && theirs.MadeOn is { } theirMadeOn && madeOn != theirMadeOn)
                 || mine.Widgets.Count != theirs.Widgets.Count)
             {
                 return false;
@@ -175,6 +177,12 @@ public sealed class LayoutShape
             view.Icon = shape.Icon;
             view.Color = shape.Color;
             view.DesktopIcons = shape.DesktopIcons;
+
+            // [S-19354] A set made-on screen comes back with the arrangement laid on it; none never unsets one.
+            if (shape.MadeOn is { } madeOn)
+            {
+                view.MadeOn = madeOn;
+            }
 
             var widgets = new List<WidgetInstance>(shape.Widgets.Count);
             foreach (var w in shape.Widgets)

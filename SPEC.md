@@ -2392,8 +2392,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   with what goes with it, in place in its card, [S-2351]; greyed on the last view, [S-12]) and the grip ([S-901]: dragged or Ctrl+Up / Down,
   `AppHost.ReorderView`). Opened: **Name** (a text box, `ViewOps.Rename`, [S-1707]), **Icon** (the icon picker, its
   default the initials, [S-903]), **Colour** ([S-3810]), **Desktop icons** (All, Chosen, None; while Chosen the list of
-  the desktop's items to tick, [S-5529]) and **Show on this display** (a command as the view bar's
-  chip, greyed where it is shown; which view a display shows is the Display page's setting, [S-2314]). Then **Add a
+  the desktop's items to tick, [S-5529]), **Show on this display** (a command as the view bar's
+  chip, greyed where it is shown; which view a display shows is the Display page's setting, [S-2314]) and, where it
+  applies, **Fit to this display** ([S-19350]). Then **Add a
   view** ([S-1065]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
   (`view:<id>/name`).
 - **[S-2314]** **Display** (Karpo's Displays, `DisplayThing`): under **Displays** every connected display in Windows'
@@ -7593,7 +7594,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   or the whole screen / grid to scale"): its size in DIPs (`ViewState.MadeOn`, `madeOn` in the file). Its widgets' fractions are
   of that screen, its grid the one that screen has. Missing or invalid (not finite, not positive) is "not made on any
   yet": an invalid one is dropped loudly on load (`ViewState.Repair`), never migrated. A copy of the view (Duplicate, an import,
-  `CopyFrom`) takes it; an undo keeps it (a view an undo brings back has the one it had). Tests `ScreenFitTests.S19300_`.
+  `CopyFrom`) takes it; an undo never unsets it (a view an undo brings back has the one it had; a fit is undone, [S-19354]). Tests `ScreenFitTests.S19300_`.
 - **[S-19301]** **A view takes its made-on screen once metrics settle** ([S-854]): a view with none takes the size of
   the display showing it the first time that display's metrics settle; shown on several at that moment, the primary's
   if it shows the view (waiting for it), else the first settled one (`ViewScreens.Assign`, run first in every mutation's
@@ -7699,6 +7700,33 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   desktop's items through its surface, `SurfaceDesktopItems`): until 2026-12-13 the host told every display the first
   display's stretch, so on a second display of another shape a fence drew its items off its cells. Tests
   `ScreenFitEditTests.S19345_`.
+- **[S-19350]** **Fit to this display** (owner, 2026-12-13: "that screen becomes the view's own, cards snap to square cells,
+  small gaps possible"): a command in a view's card on the Views page, last after Show on this display, its caption
+  "Lines its widgets up again for this screen's shape, at the size they have here". "This display" is the one whose edit
+  bar the page hangs from. Shown only where it does something (`ViewsMenu.FitsHere`, `ViewFit.Target`): the display has
+  settled ([S-854]), the view has a made-on screen, and the screen it would be fitted to has another grid than the view's
+  (another shape; a display of the view's shape at any size, or a DIP or two of rounding, offers nothing).
+  Tests `ViewsMenuTests.S19350_`.
+- **[S-19351]** **The view's new made-on screen is this display's shape at the zoom it shows the view at now**: (W / Z, H / Z)
+  with Z = min(W/W0, H/H0) ([S-19304]), so the zoom stays, nothing changes size on this display, and the grid's cells are
+  square there (`ViewFit.Fit`, through `AppHost.FitViewToDisplay`, one change through `Mutate`; nothing before the
+  display's metrics have settled). Tests `ViewsMenuTests.S19351_`, `ScreenFitEditTests.S19352_`.
+- **[S-19352]** **Every card keeps the box it has on this display** (its fraction: the new screen is the display's shape)
+  and is put on the new grid by the fits that exist: touching cards as one block (`Lattice.Touching`, `GridFit.Layout`:
+  whole cells, each held to its kind's sizing there, shared edges still shared), each block kept in reach of the
+  allowed area as a block moves (`BlockGeometry.Move`); two blocks that would come to overlap where their cards did not
+  are laid as one block, so no overlap appears that was not there. Small gaps may appear where a kind keeps a fixed
+  width or height. Tests `ScreenFitEditTests.S19352_`.
+- **[S-19353]** **Fences and desktop icons follow**: a fence is laid on its new title rows and whole boxes by the change's
+  own settle ([S-13040], `DesktopFences.Lay`), its icons on its cells; the free desktop icons keep their arrangement on
+  whole cells of the new grid (`DesktopGrid.Rescale`, round the cards as they now stand). Tests `ScreenFitEditTests.S19353_`.
+- **[S-19354]** **One undo step**: a set made-on screen changed for another is part of the arrangement
+  (`LayoutShape.SameLayout` compares it, `RestoreInto` puts it back; a made-on screen is never unset by an undo, [S-19300]),
+  so the undo puts back the old screen and boxes, and a fit that moves no card is still a step. Where there is nothing to
+  do nothing changes. Tests `ScreenFitEditTests.S19354_`.
+- **[S-19355]** **The other displays showing the view then show it by the same rule from the new made-on screen**
+  ([S-19302]): their zoom and stretch follow, the cards stay at their fractions. Tests `ScreenFitEditTests.S19355_`; the
+  displays check's pictures ([S-19346]).
 - **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
   to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
   area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for
