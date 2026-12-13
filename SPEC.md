@@ -7668,6 +7668,24 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `StretchedCellsTests.S19329_`.
 - **[S-19330]** **No layout rounds a view's grid to cells without an axis** (`StretchAxisGuardTests.S19330_`): a view's grid
   (`area.Grid()`, `ItemGrids.Of`) handed to `Whole`, `Span`, `ItemSize.Optimal`, `Count`, `Reach` or `Lay` names its axis.
+- **[S-19340]** **A widget brought from a view made on another screen keeps its size** (the sizing rule: content decides
+  the size): a paste, a cut moved, a drag handed to a display showing another view, unplaced icons placed. The payload
+  knows the screen its rects are fractions of (`PlacementPayload.Basis`: the source view's made-on screen); on a view made
+  on another, each widget keeps its size in DIPs of content and its offset in the block, and the block is fitted on the
+  target's grid as one (`ViewScreens.Carry` over `GridFit.Layout`: whole cells, each held to its kind's sizing, shared
+  edges still shared), never carried as raw fractions, which made it larger or smaller with the screen it came from. The
+  same screen (or none known): the rects as they are. Tests `ScreenFitEditTests.S19340_`.
+- **[S-19342]** **Placement on a stretched display is the view's**: a new widget (Add, Enter in the gallery), a ready-made
+  group and a lassoed area's widget come out at their natural size in the view's layout, on its grid, exactly as on the
+  screen it was made on (`PlacementPayload.NewSize`, `ReadyMadeGroups.Laid`, `LassoArea.Fill` count in the layout).
+  Tests `ScreenFitEditTests.S19342_`.
+- **[S-19343]** **A gesture on a stretched display lands on the view's grid lines** as the same gesture on the made-on
+  display: a move, a resize by a grip, an arrow key's nudge or resize and a block resize store whole cells of the made-on
+  grid within each kind's sizing; only the doors turn the pointer's DIPs into fractions ([S-19102]). Tests
+  `ScreenFitEditTests.S19343_`; the displays check ([S-19346]).
+- **[S-19344]** **A display that changes size or scale while showing a view writes nothing**: its metrics keep the view's
+  layout and carry the new display size, the cards refit at the new zoom ([S-19304]), and no settle (the made-on
+  screen, the grid lines, the work areas) finds anything to write. Tests `ScreenFitEditTests.S19344_`; the displays check.
 - **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
   to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
   area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for
