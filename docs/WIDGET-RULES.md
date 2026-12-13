@@ -324,6 +324,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Asked the same day whether the habit tracker's and the week strip's styles become looks only too: "Yes, both".
 - **WR-86 Every bar chart has one look.** 2026-12-12: "the screentime graph or rain graph should have the same look as the other bar charts"
 - **WR-87 Screen time has the disk widget's styles.** 2026-12-12: "the screen time widget still has two different modes, the list style and the other normal style. this should not be. the screentime widget should have the same styles as the disk widget for example."
+- **WR-88 On a display of another shape, widgets fill their space and keep their shapes.** 2026-12-13: "try to make it so
+  that the widgets actually fill the space and not just have an empty space on the bottom or anywhere else." "it should
+  not stretch the elements in a way that their contents are distorted." "the shape of an image or icon should keep its
+  aspect rati, this is what i meant? a text may be a little longer or shorter because less fits for example"
+  Accepted the same day: faces of a fixed shape (clock, gauges, quick toggles) keep their shape and stand centred in their
+  box.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

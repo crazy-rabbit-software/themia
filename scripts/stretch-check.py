@@ -1,0 +1,415 @@
+"""[S-19323] The stretch check: a view shown on a display of another shape than the screen it was made on keeps that
+screen's grid, stretched over the display, its content at one zoom (SPEC [S-19300]..[S-19308], docs/WIDGET-RULES.md
+WR-88). Every kind is drawn as on the screen it was made on and as on a display whose cells are longer down (1, 1.2) and
+across (1.34, 1) (`--render widget ... --cells <across>,<down>`, [S-19320]), and the two are compared. Needs a Debug build.
+
+usage: python scripts/stretch-check.py --exe <Themia.exe> [--changed [range] | --kinds a,b | --all] [--out <dir>]
+                                       [--jobs 2] [--timeout 120] [--cache <dir>]
+       python scripts/stretch-check.py --self-test   # the judge's rules on made-up cards, no render
+
+The owner, 2026-12-13: "try to make it so that the widgets actually fill the space and not just have an empty space on
+the bottom or anywhere else."; "it should not stretch the elements in a way that their contents are distorted."; "the
+shape of an image or icon should keep its aspect rati, this is what i meant? a text may be a little longer or shorter
+because less fits for example". Accepted the same day: faces of a fixed shape (clock, gauges, quick toggles) keep their
+shape and stand centred in their box.
+
+The kinds: what a change touches (`--changed`, the default), `--kinds` or `--all`; each kind in its first state, in its
+default style and every other style (the catalog's `styles`: a style lays its items out its own way), at its natural size
+and its large one (the range's `natural` and `max`), from the one cached render pass every check shares
+(scripts/renders.py, [S-14341]): the unstretched pictures are the item check's own. For each card it judges, from the
+layout JSON ([S-12831]):
+
+- Same content: the stretched card shows the same items as the unstretched one (same count, same order). Stretch never
+  adds or drops an item.
+- Fill: the room the items leave at the card's foot and right edge, and between them, is no more than the unstretched
+  room times that axis's stretch (a device pixel of tolerance); a card with no items is judged by all its ink. An item of
+  whole cells is as many cells as before, each stretched: its box is the unstretched one times the stretch per axis.
+- No distortion: no glyph, picture, ring, arc or text is drawn wider or taller than its shape: nothing in the stretched
+  card is scaled more along one axis than the other, and no image, view box or drawing fills a box of another shape
+  (`Stretch.Fill`); the layout's `distort` names each ([S-19321]).
+- Fixed-shape faces (a look whose sizing scales as one: the catalog's `rooms` says `Face` for that style, [S-19322]:
+  `ScalesAsOne`, `StretchRoom.Face`, which the gauges, the clock's styles and every one-readout block state) drawn with no
+  items may fill their card all the same (a sky's curve, a quote wrapped wider: Fill passes, nothing distorted); one that
+  does not fill keeps its shape (each glyph, picture, ring and button its own aspect ratio, a text
+  longer or shorter as less fits; with no such part, the box of its letters) and stands centred (a face with a picture:
+  its pictures, the chrome over them aside) in the stretched room (at the card's content alignment across, the layout's `align`).
+  A face of items (a tile, a quick toggle, a single metric's row) is judged as items: its items follow the stretched cells.
+  A card that shows the message base (`messages`) stands centred by the message's own rule (WR-52) and is judged as a face.
+- A picture of no items and no plot (room `Picture`: an icon's glyph, a stream's frame) keeps its aspect ratio (owner: "the
+  shape of an image or icon should keep its aspect rati") and is judged as a face; a chart's plot fills (Fill).
+- An axis the look keeps (`keepsHeight`, `keepsWidth` after its room: one row of controls, a level row) keeps its natural
+  extent on that axis: a card of no items stretched along it is judged as a face (its shape, centred), never by Fill.
+- A size that is not the content's to give (room `None`: a desktop icon, the desktop's own cell) keeps its shape and
+  stands where the desktop puts an icon in its cell: its shape is judged, not its place.
+
+Writes <out>/stretch.json (every kind x look x stretch x card with its findings) and <out>/stretch.md, prints the
+findings and exits 1 on any.
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+import renders
+
+STRETCHES = [('down', '1,1.2', 1.0, 1.2), ('across', '1.34,1', 1.34, 1.0)]
+TIERS = ('natural', 'max')
+SIZES = 'range'
+TOL = 0.05  # DIP: float noise on top of a device pixel
+SHAPE = 0.03  # a fixed-shape face's ink box may differ in aspect by this much (antialiasing, a held text's letters)
+CENTRE = 2.0  # DIP: a fixed-shape face's leftover on one side against the other
+
+
+def job(kind, state, style, cells=None):
+    flags = ('--transparent',) if cells is None else ('--transparent', '--cells', cells)
+    return renders.Job(kind, state, SIZES, flags, style)
+
+
+def union(boxes):
+    boxes = [b for b in boxes if b.get('w', 0) > 0.01 and b.get('h', 0) > 0.01]
+    if not boxes:
+        return None
+    x0 = min(b['x'] for b in boxes)
+    y0 = min(b['y'] for b in boxes)
+    x1 = max(b['x'] + b['w'] for b in boxes)
+    y1 = max(b['y'] + b['h'] for b in boxes)
+    return {'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0}
+
+
+def clip(box, card):
+    """A box as it shows inside its card."""
+    x0, y0 = max(0.0, box['x']), max(0.0, box['y'])
+    x1, y1 = min(card['w'], box['x'] + box['w']), min(card['h'], box['y'] + box['h'])
+    return {'x': x0, 'y': y0, 'w': max(0.0, x1 - x0), 'h': max(0.0, y1 - y0)}
+
+
+def ink_of(card):
+    """Everything drawn in the card: its items, the ink outside them, the texts in them, plots, pictures, fields, holds."""
+    parts = []
+    for key in ('items', 'ink', 'texts', 'plots', 'pictures', 'fields', 'holds', 'messages'):
+        parts += [clip(b, card) for b in card.get(key, [])]
+    return union(parts)
+
+
+TEXTS = ('TextBlock', 'RichTextBlock')
+
+
+def shapes_of(card):
+    """A face's parts that have a shape of their own (a glyph, a picture, a ring, a button), each by its box; not texts,
+    which may get longer or shorter (owner: "a text may be a little longer or shorter because less fits")."""
+    return [b for key in ('ink', 'pictures') for b in card.get(key, []) if b.get('t') not in TEXTS]
+
+
+def face_of(card):
+    """What a face draws, by its shapes: every text by its letters (the dump's `ink` where it has them), every glyph,
+    picture and drawing by its box; not the boxes laid round them (a text's line, a column). A face with a picture is
+    its pictures: what stands over them (a badge, a bar of controls) is chrome laid along the card's edges."""
+    images = [clip(b, card) for b in card.get('ink', []) + card.get('pictures', []) if b.get('t') == 'Image']
+    if images:
+        return union(images)
+    parts = []
+    for key in ('ink', 'texts', 'holds'):
+        parts += [clip(b.get('ink', b), card) for b in card.get(key, [])]
+    parts += [clip(b, card) for b in card.get('pictures', [])]
+    return union(parts)
+
+
+def rooms(box, card):
+    """The room a box leaves to the card's edges: left, top, right, foot."""
+    return (box['x'], box['y'], card['w'] - box['x'] - box['w'], card['h'] - box['y'] - box['h'])
+
+
+def gaps(items, axis):
+    """The room between a group's items along an axis, summed: what stands empty between two of them."""
+    key, size = ('y', 'h') if axis == 'down' else ('x', 'w')
+    total = 0.0
+    groups = {}
+    for i in items:
+        groups.setdefault(i.get('g', 0), []).append(i)
+    for group in groups.values():
+        line = sorted(group, key=lambda i: (i[key], i['x'] if key == 'y' else i['y']))
+        for a, b in zip(line, line[1:]):
+            d = b[key] - (a[key] + a[size])
+            if d > TOL:
+                total += d
+    return total
+
+
+def full(i, axis):
+    return i.get('fh', i['h']) if axis == 'h' else i.get('fw', i['w'])
+
+
+def judge(plain, stretched, across, down, room):
+    """The findings of one card drawn plain and stretched (across, down); room: the look's sizing room (catalog), its
+    first word the room and after it the axes the look keeps ("Standard keepsHeight")."""
+    words = (room or 'Standard').split()
+    room, keeps = words[0], set(words[1:])
+    found = []
+    px = 1.0 / (stretched.get('scale') or 1) + TOL
+    got = (stretched.get('across', 1), stretched.get('down', 1))
+    if abs(got[0] - across) > 1e-3 or abs(got[1] - down) > 1e-3:
+        found.append(f'the card was not drawn stretched ({got[0]:g}, {got[1]:g} for {across:g}, {down:g})')
+        return found
+
+    # No distortion: absolute, on the stretched card.
+    for d in stretched.get('distort', []):
+        found.append(f"distorted: {d['t']} at {d['x']:.0f},{d['y']:.0f} {d['w']:.0f}x{d['h']:.0f}")
+
+    # Same content: the same items, in the same order.
+    a = [i['t'] for i in plain.get('items', [])]
+    b = [i['t'] for i in stretched.get('items', [])]
+    if a != b:
+        found.append(f'not the same items: {len(a)} unstretched, {len(b)} stretched'
+                     + ('' if len(a) != len(b) else ' (another order)'))
+        return found
+
+    # A face of a fixed shape with no items: its shape and its place. Items are whole cells (a tile, a metric's row): they
+    # follow the stretched cells whatever the face's room.
+    messages = bool(plain.get('messages')) or bool(stretched.get('messages'))
+    kept = (down > 1 and 'keepsHeight' in keeps) or (across > 1 and 'keepsWidth' in keeps)
+    if room == 'None' and not messages:
+        found += judge_face(plain, stretched, across, down, px, place=False)
+        return found
+    picture = room == 'Picture' and not plain.get('plots')
+    fixed = messages or (not plain.get('items') and (room == 'Face' or kept or picture))
+    if fixed:
+        # A face may fill its card all the same (a sky's curve, a text that wraps wider): that is what the owner asked
+        # for. Only a face that does not fill must keep its shape and stand centred.
+        if judge_fill(plain, stretched, across, down, px):
+            found += judge_face(plain, stretched, across, down, px)
+        return found
+
+    # An item of whole cells is as many cells as before, each stretched.
+    for n, (i, j) in enumerate(zip(plain.get('items', []), stretched.get('items', []))):
+        for axis, k in (('w', across), ('h', down)):
+            want = full(i, axis) * k
+            if abs(full(j, axis) - want) > px + 0.5:
+                found.append(f"item {n + 1} ({j['t']}) is {full(j, axis):.1f} {'wide' if axis == 'w' else 'tall'}, "
+                             f'not {full(i, axis):.1f} x {k:g} = {want:.1f}')
+                break
+        else:
+            continue
+        break
+
+    return found + judge_fill(plain, stretched, across, down, px)
+
+
+def judge_fill(plain, stretched, across, down, px):
+    """Fill: the room at the foot and the right edge, and between the items, at most the plain room times the stretch."""
+    found = []
+    items = plain.get('items', [])
+    p = union([clip(i, plain) for i in items]) if items else ink_of(plain)
+    s = union([clip(i, stretched) for i in stretched.get('items', [])]) if items else ink_of(stretched)
+    if p is None or s is None:
+        return found
+    _, _, pr, pf = rooms(p, plain)
+    _, _, sr, sf = rooms(s, stretched)
+    if sf > max(0.0, pf) * down + px:
+        found.append(f'room at the foot {sf:.1f}, more than {pf:.1f} x {down:g} = {max(0.0, pf) * down:.1f}')
+    if sr > max(0.0, pr) * across + px:
+        found.append(f'room at the right {sr:.1f}, more than {pr:.1f} x {across:g} = {max(0.0, pr) * across:.1f}')
+    for axis, k in (('down', down), ('across', across)):
+        pg, sg = gaps(items, axis), gaps(stretched.get('items', []), axis)
+        if sg > pg * k + px:
+            found.append(f'room between the items {axis} {sg:.1f}, more than {pg:.1f} x {k:g}')
+    return found
+
+
+def judge_face(plain, stretched, across, down, px, place=True):
+    """A fixed-shape face: its ink's box keeps its shape and stands centred in the stretched room (across: where the
+    card's content alignment puts it); place False: its shape alone."""
+    found = []
+    p, s = face_of(plain), face_of(stretched)
+    if p is None or s is None:
+        return found
+    # Its shape: each part of a shape of its own keeps it (paired in order, where both draw the same parts); else the box
+    # of the whole face.
+    ps, ss = shapes_of(plain), shapes_of(stretched)
+    pairs = list(zip(ps, ss)) if ps and [b.get('t') for b in ps] == [b.get('t') for b in ss] else [(p, s)]
+    for a, b in pairs:
+        if a['w'] > 2 and a['h'] > 2 and b['w'] > 2 and b['h'] > 2:
+            if abs(math.log((b['w'] / b['h']) / (a['w'] / a['h']))) > SHAPE and abs(b['w'] - a['w'] * b['h'] / a['h']) > 2 * px:
+                what = 'face' if a is p else a.get('t', 'picture')
+                found.append(f"the {what}'s shape changed: {a['w']:.1f}x{a['h']:.1f} unstretched, {b['w']:.1f}x{b['h']:.1f} stretched")
+                break
+    if not place:
+        return found
+    k = s['h'] / p['h'] if p['h'] > 2 else 1.0
+    pl, pt, pr, pf = rooms(p, plain)
+    sl, st, sr, sf = rooms(s, stretched)
+    if down > 1 and abs((st - sf) - (pt - pf) * k) > CENTRE + px:
+        found.append(f'the face is not centred down: {st:.1f} over it, {sf:.1f} under it (unstretched {pt:.1f}, {pf:.1f})')
+    if across > 1:
+        align = plain.get('align', 'center')
+        if align == 'left':
+            off, want = sl, pl * k
+        elif align == 'right':
+            off, want = sr, pr * k
+        else:
+            off, want = sl - sr, (pl - pr) * k
+        if abs(off - want) > CENTRE + px:
+            found.append(f"the face does not stand {'centred' if align == 'center' else 'at the ' + align} across: "
+                         f'{sl:.1f} left of it, {sr:.1f} right (unstretched {pl:.1f}, {pr:.1f})')
+    return found
+
+
+def cards(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return {c['tier']: c for c in json.load(f)['cards']}
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def looks_of(shared, kinds):
+    """Each kind's first state in its default style and in every other style."""
+    by_id = {k['id']: k for k in shared.catalog()}
+    states = shared.states(kinds)
+    out = {}
+    for k in kinds:
+        first = states[k][0]
+        styles = (by_id.get(k) or {}).get('styles') or []
+        out[k] = [(first, '')] + [(first, st) for st in styles[1:]]
+    return out
+
+
+def room_of(catalog, kind, style):
+    entry = catalog.get(kind) or {}
+    rooms_ = entry.get('rooms')
+    if rooms_ is None:
+        sys.exit('the catalog has no "rooms" (a build from before [S-19322]? rebuild src/Themia.App)')
+    return rooms_.get(style, rooms_.get('', 'Standard'))
+
+
+def check(kind, looks, drawn, out, catalog):
+    rows = []
+    for state, style in looks:
+        plain = drawn[job(kind, state, style)]
+        label = renders.Job(kind, state, style=style).label
+        renders.place(plain, os.path.join(out, 'png', f'{kind}.{label}.plain.png'))
+        p = cards(plain.layout) if plain.laid_out else None
+        room = room_of(catalog, kind, style)
+        for name, cells, across, down in STRETCHES:
+            result = drawn[job(kind, state, style, cells)]
+            png = os.path.join(out, 'png', f'{kind}.{label}.{name}.png')
+            renders.place(result, png)
+            row = {'kind': kind, 'look': label, 'stretch': name, 'room': room}
+            s = cards(result.layout) if result.laid_out else None
+            if p is None or s is None:
+                row['error'] = 'render timed out' if (result.timed_out or plain.timed_out) else 'render failed'
+                rows.append(row)
+                continue
+            row['cards'] = []
+            for tier in TIERS:
+                if tier not in p or tier not in s:
+                    continue
+                row['cards'].append({'tier': tier, 'w': s[tier]['w'], 'h': s[tier]['h'],
+                                     'findings': judge(p[tier], s[tier], across, down, room)})
+            rows.append(row)
+    return rows
+
+
+def self_test():
+    """The judge's rules on made-up cards, each a case the owner's words decide."""
+    def row(y, h=30.0, w=300.0, **k):
+        return dict({'t': 'RowBlock', 'g': 0, 'x': 0.0, 'y': y, 'w': w, 'h': h}, **k)
+
+    def card(items, w=300.0, h=100.0, across=1, down=1, **k):
+        return dict({'w': w, 'h': h, 'scale': 1, 'across': across, 'down': down, 'items': items, 'ink': [], 'texts': [],
+                     'align': 'center'}, **k)
+
+    plain = card([row(0), row(30), row(60), row(90, h=10, fh=30, cut=True)])
+    face = card([], ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 200, 'h': 40}])
+    cases = [
+        ('rows on stretched cells, the last cut by the foot',
+         plain, card([row(0, 36), row(36, 36), row(72, 36), row(108, h=12, fh=36, cut=True)], h=120, down=1.2), 'List', False),
+        ('rows that kept their size: room at the foot',
+         plain, card([row(0), row(30), row(60), row(90)], h=120, down=1.2), 'List', True),
+        ('a row more on the stretched card',
+         plain, card([row(0), row(30), row(60), row(90), row(120)], h=120, down=1.2), 'List', True),
+        ('a short list leaves its room, stretched with it',
+         card([row(0), row(30)]), card([row(0, 36), row(36, 36)], h=120, down=1.2), 'List', False),
+        ('a picture filled out of its shape',
+         plain, card([row(0, 36), row(36, 36), row(72, 36), row(108, h=12, fh=36, cut=True)], h=120, down=1.2,
+                     distort=[{'t': 'Image filled', 'x': 0, 'y': 0, 'w': 10, 'h': 10}]), 'List', True),
+        ('a face centred in a taller box', face,
+         card([], h=120, down=1.2, ink=[{'t': 'TextBlock', 'x': 50, 'y': 40, 'w': 200, 'h': 40}]), 'Face', False),
+        ('a face left on the top of a taller box', face,
+         card([], h=120, down=1.2, ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 200, 'h': 40}]), 'Face', True),
+        ('a face whose glyph is drawn wider than its shape', face,
+         card([], w=402, across=1.34, ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 302, 'h': 40}],
+              distort=[{'t': 'FontIcon scaled unevenly', 'x': 50, 'y': 30, 'w': 302, 'h': 40}]), 'Face', True),
+        ('a face that fills its wider box (a text wrapped wider, a curve)', face,
+         card([], w=402, across=1.34, ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 302, 'h': 40}]), 'Face', False),
+        ('a face of a fixed shape at the left of a wider box', face,
+         card([], w=402, across=1.34, ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 200, 'h': 40}]), 'Face', True),
+        ('a face centred in a wider box', face,
+         card([], w=402, across=1.34, ink=[{'t': 'TextBlock', 'x': 101, 'y': 30, 'w': 200, 'h': 40}]), 'Face', False),
+        ('a card not drawn stretched', plain, plain, 'List', True, (1, 1.2)),
+        ('a row of controls that keeps its height, centred in a taller box', face,
+         card([], h=120, down=1.2, ink=[{'t': 'TextBlock', 'x': 50, 'y': 40, 'w': 200, 'h': 40}]), 'Standard keepsHeight', False),
+        ('a row of controls that keeps its height, left on the top', face,
+         card([], h=120, down=1.2, ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 200, 'h': 40}]), 'Standard keepsHeight', True),
+        ('a desktop icon at the top of its taller cell', face,
+         card([], h=120, down=1.2, ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 200, 'h': 40}]), 'None', False),
+        ('a desktop icon drawn taller than its shape', face,
+         card([], h=120, down=1.2, ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 200, 'h': 48}]), 'None', True),
+    ]
+    failed = 0
+    for name, p, s, room, finds, *asked in cases:
+        across, down = asked[0] if asked else (s['across'], s['down'])
+        got = judge(p, s, across, down, room)
+        if bool(got) != finds:
+            failed += 1
+            print(f'FAIL {name}: {got}')
+    print(f'stretch-check self-test: {len(cases) - failed} of {len(cases)} passed')
+    sys.exit(1 if failed else 0)
+
+
+def main():
+    if '--self-test' in sys.argv[1:]:
+        self_test()
+    root = renders.repo_root()
+    ap = argparse.ArgumentParser()
+    renders.add_arguments(ap)
+    ap.add_argument('--out', default=os.path.join(root, 'TestResults', 'stretch-check'))
+    a = ap.parse_args()
+    shared = renders.open_renders(a)
+    kinds, _ = renders.pick(a, shared)
+    os.makedirs(os.path.join(a.out, 'png'), exist_ok=True)
+    catalog = {k['id']: k for k in shared.catalog()}
+    looks = looks_of(shared, kinds)
+    jobs = [job(k, s, st, cells) for k in kinds for s, st in looks[k] for cells in [None] + [c for _, c, _, _ in STRETCHES]]
+    drawn = shared.render(jobs)
+    rows = []
+    for k in kinds:
+        rows.extend(check(k, looks[k], drawn, a.out, catalog))
+    with open(os.path.join(a.out, 'stretch.json'), 'w', encoding='utf-8') as f:
+        json.dump(rows, f, indent=1)
+    lines, total, hit = [], 0, set()
+    for r in rows:
+        if 'error' in r:
+            lines.append(f"| {r['kind']} | {r['look']} | {r['stretch']} | - | {r['error']} |")
+            total += 1
+            hit.add(r['kind'])
+            continue
+        for c in r['cards']:
+            for finding in c['findings']:
+                lines.append(f"| {r['kind']} | {r['look']} | {r['stretch']} | {c['tier']} {c['w']:.0f}x{c['h']:.0f} | {finding} |")
+                total += 1
+                hit.add(r['kind'])
+    with open(os.path.join(a.out, 'stretch.md'), 'w', encoding='utf-8') as f:
+        f.write('| kind | look | stretch | card | finding |\n|---|---|---|---|---|\n')
+        f.write('\n'.join(lines) + '\n')
+    faces = sorted({f"{r['kind']}{'@' + r['look'].split('@')[1] if '@' in r['look'] else ''}" for r in rows if r.get('room') == 'Face'})
+    print(f'stretch-check: {total} findings in {len(hit)} of {len(kinds)} kinds'
+          f' ({shared.drawn} renders drawn in {shared.seconds:.0f} s, the rest from the cache);'
+          f' {len(faces)} looks judged as fixed-shape faces (room Face)')
+    for line in lines[:300]:
+        print(' ', line)
+    sys.exit(1 if total else 0)
+
+
+if __name__ == '__main__':
+    main()
