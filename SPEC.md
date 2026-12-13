@@ -7666,6 +7666,8 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   pitch, each cell as long as it stands on its axis, as the host's fence cells on a stretched display; a body a hundredth
   of a box short of its boxes (put on whole device pixels) still holds them (`FenceGrid.Layout`). Tests
   `StretchedCellsTests.S19329_`.
+- **[S-19330]** **No layout rounds a view's grid to cells without an axis** (`StretchAxisGuardTests.S19330_`): a view's grid
+  (`area.Grid()`, `ItemGrids.Of`) handed to `Whole`, `Span`, `ItemSize.Optimal`, `Count`, `Reach` or `Lay` names its axis.
 - **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
   to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
   area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for
