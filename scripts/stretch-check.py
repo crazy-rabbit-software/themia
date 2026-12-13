@@ -39,6 +39,15 @@ layout JSON ([S-12831]):
   shape of an image or icon should keep its aspect rati") and is judged as a face; a chart's plot fills (Fill).
 - An axis the look keeps (`keepsHeight`, `keepsWidth` after its room: one row of controls, a level row) keeps its natural
   extent on that axis: a card of no items stretched along it is judged as a face (its shape, centred), never by Fill.
+- [S-19337] What stands in an item keeps its extent down (its lines, its bar, a tile's parts; across too where the look keeps
+  its width): on cells stretched along that axis it either reaches as far into the stretched item as it did, each side at
+  most its plain room times the stretch (a row list's bar standing in its column), or stands centred in the item, the room
+  the stretch adds shared over and under it (owner, accepted 2026-12-13: "faces of a fixed shape ... keep their shape and
+  stand centred in their box"); a tile or a row whose parts stay at the top over an empty band fails. Its parts: the texts,
+  pictures, held readings, fields and bars (the dump's `bars`, [S-19336]) whose middle is in the item; a cut item is not judged.
+- [S-19337] A face that fills its stretched card does so without a hole: along the stretch, each room between its parts
+  (texts, glyphs, buttons, bars, pictures) is at most its plain room times the stretch; the part that has a length (a seek
+  bar) takes what the stretch adds, never a band before the buttons.
 - A size that is not the content's to give (room `None`: a desktop icon, the desktop's own cell) keeps its shape and
   stands where the desktop puts an icon in its cell: its shape is judged, not its place.
 
@@ -87,9 +96,38 @@ def clip(box, card):
 def ink_of(card):
     """Everything drawn in the card: its items, the ink outside them, the texts in them, plots, pictures, fields, holds."""
     parts = []
-    for key in ('items', 'ink', 'texts', 'plots', 'pictures', 'fields', 'holds', 'messages'):
+    for key in ('items', 'ink', 'texts', 'plots', 'pictures', 'fields', 'holds', 'messages', 'bars'):
         parts += [clip(b, card) for b in card.get(key, [])]
     return union(parts)
+
+
+PARTS = ('ink', 'texts', 'plots', 'pictures', 'fields', 'holds', 'messages', 'bars')
+CONTENT = ('texts', 'ink', 'pictures', 'holds', 'fields', 'bars')
+
+
+def content_in(item, card):
+    """[S-19337] What stands in an item: each part of the card whose middle is inside the item's box, by its box."""
+    x0, y0, x1, y1 = item['x'], item['y'], item['x'] + item['w'], item['y'] + item['h']
+    parts = []
+    for key in CONTENT:
+        for b in card.get(key, []):
+            mx, my = b['x'] + b['w'] / 2, b['y'] + b['h'] / 2
+            if x0 <= mx <= x1 and y0 <= my <= y1:
+                parts.append(clip(b, card))
+    return union(parts)
+
+
+def holes(card, axis):
+    """[S-19337] The rooms between a card's parts along an axis, in order: what stands empty between one part and the next."""
+    lo, size = ('y', 'h') if axis == 'down' else ('x', 'w')
+    spans = sorted((b[lo], b[lo] + b[size]) for key in PARTS for b in (clip(c, card) for c in card.get(key, []))
+                   if b['w'] > 0.01 and b['h'] > 0.01)
+    found, reach = [], None
+    for a, b in spans:
+        if reach is not None and a > reach + TOL:
+            found.append(a - reach)
+        reach = b if reach is None else max(reach, b)
+    return found
 
 
 TEXTS = ('TextBlock', 'RichTextBlock')
@@ -178,6 +216,8 @@ def judge(plain, stretched, across, down, room):
         # for. Only a face that does not fill must keep its shape and stand centred.
         if judge_fill(plain, stretched, across, down, px):
             found += judge_face(plain, stretched, across, down, px)
+        else:
+            found += judge_holes(plain, stretched, across, down, px)
         return found
 
     # An item of whole cells is as many cells as before, each stretched.
@@ -192,7 +232,50 @@ def judge(plain, stretched, across, down, room):
             continue
         break
 
-    return found + judge_fill(plain, stretched, across, down, px)
+    return found + judge_fill(plain, stretched, across, down, px) + judge_contents(plain, stretched, across, down, px, keeps)
+
+
+def judge_contents(plain, stretched, across, down, px, keeps):
+    """[S-19337] What stands in each item, on an axis it keeps (down; across where the look keeps its width): it reaches into
+    the stretched item as far as it did, or it stands centred in it."""
+    axes = ([('down', down)] if down > 1 else []) + ([('across', across)] if across > 1 and 'keepsWidth' in keeps else [])
+    found = []
+    for n, (i, j) in enumerate(zip(plain.get('items', []), stretched.get('items', []))):
+        if not axes:
+            break
+        if i.get('cut') or j.get('cut'):
+            continue
+        p, s = content_in(i, plain), content_in(j, stretched)
+        if p is None or s is None:
+            continue
+        for axis, k in axes:
+            lo, size = ('y', 'h') if axis == 'down' else ('x', 'w')
+            pt, pf = p[lo] - i[lo], i[lo] + i[size] - p[lo] - p[size]
+            st, sf = s[lo] - j[lo], j[lo] + j[size] - s[lo] - s[size]
+            if st <= max(0.0, pt) * k + px and sf <= max(0.0, pf) * k + px:
+                continue
+            ratio = s[size] / p[size] if p[size] > 2 else 1.0
+            if abs((st - sf) - (pt - pf) * ratio) > CENTRE + px:
+                over, under = ('over', 'under') if axis == 'down' else ('left of', 'right of')
+                found.append(f"item {n + 1} ({j['t']}): what stands in it is not centred {axis}: {st:.1f} {over} it, {sf:.1f} "
+                             f'{under} it (unstretched {pt:.1f}, {pf:.1f})')
+                return found
+    return found
+
+
+def judge_holes(plain, stretched, across, down, px):
+    """[S-19337] A face that fills its stretched card: no room between its parts grows past its plain room times the stretch."""
+    found = []
+    for axis, k in (('down', down), ('across', across)):
+        if k <= 1:
+            continue
+        pg, sg = holes(plain, axis), holes(stretched, axis)
+        pairs = list(zip(pg, sg)) if len(pg) == len(sg) else [(sum(pg), sum(sg))]
+        for a, b in pairs:
+            if b > a * k + px:
+                found.append(f'a hole of {b:.1f} between the parts {axis}, more than {a:.1f} x {k:g} = {a * k:.1f}')
+                break
+    return found
 
 
 def judge_fill(plain, stretched, across, down, px):
@@ -321,6 +404,46 @@ def self_test():
 
     plain = card([row(0), row(30), row(60), row(90, h=10, fh=30, cut=True)])
     face = card([], ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 200, 'h': 40}])
+
+    def text(x, y, w, h):
+        return {'t': 'TextBlock', 'x': x, 'y': y, 'w': w, 'h': h}
+
+    # [S-19337] A tile (its glyph, its title, its subtitle) and a row with its bar under it, as the item base lays them.
+    def tile_texts(dy):
+        return [text(16, 16 + dy, 20, 20), text(12, 44 + dy, 54, 20), text(12, 64 + dy, 54, 16)]
+
+    cell = {'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 110, 'h': 100, 'cell': True}
+    tile = card([cell], w=110, h=100, texts=tile_texts(0))
+
+    def tiled(dy):
+        return card([dict(cell, h=120)], w=110, h=120, down=1.2, texts=tile_texts(dy))
+
+    def row_parts(dy):
+        return {'texts': [text(56, 12 + dy, 100, 20), text(56, 32 + dy, 100, 16)],
+                'bars': [{'x': 16, 'y': 60 + dy, 'w': 268, 'h': 4}]}
+
+    bar_row = card([row(0, 80)], h=80, **row_parts(0))
+
+    def barred(dy):
+        return card([row(0, 96)], h=96, down=1.2, **row_parts(dy))
+
+    column = {'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 60, 'h': 190, 'cell': True}
+    standing = card([column], w=60, h=190, texts=[text(4, 12, 52, 20), text(4, 150, 52, 20)],
+                    bars=[{'x': 26, 'y': 36, 'w': 8, 'h': 110}])
+    standing_s = card([dict(column, h=228)], w=60, h=228, down=1.2, texts=[text(4, 12, 52, 20), text(4, 188, 52, 20)],
+                      bars=[{'x': 26, 'y': 36, 'w': 8, 'h': 148}])
+
+    # [S-19337] The music strip: its line, its times either side of its seek bar, its buttons on the card's end inset.
+    def strip_card(w, grown, **k):
+        bar = {'x': 245, 'y': 24, 'w': 103 + grown, 'h': 4}
+        ink = [text(11, 16, 195, 20), text(218, 18, 19, 16), text(356 + grown, 18, 22, 16),
+               {'t': 'Button', 'x': w - 112, 'y': 12, 'w': 100, 'h': 28}]
+        return card([], w=w, h=52, ink=ink, bars=[bar], **k)
+
+    strip = strip_card(506, 0)
+
+    def strip_s(fills):
+        return strip_card(678, 172 if fills else 0, across=1.34)
     cases = [
         ('rows on stretched cells, the last cut by the foot',
          plain, card([row(0, 36), row(36, 36), row(72, 36), row(108, h=12, fh=36, cut=True)], h=120, down=1.2), 'List', False),
@@ -355,6 +478,13 @@ def self_test():
          card([], h=120, down=1.2, ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 200, 'h': 40}]), 'None', False),
         ('a desktop icon drawn taller than its shape', face,
          card([], h=120, down=1.2, ink=[{'t': 'TextBlock', 'x': 50, 'y': 30, 'w': 200, 'h': 48}]), 'None', True),
+        ('a tile pinned to the top of its taller cell', tile, tiled(0), 'Face', True),
+        ('a tile centred in its taller cell', tile, tiled(10), 'Face', False),
+        ('a row with a bar pinned to the top of its taller box', bar_row, barred(0), 'Standard keepsHeight', True),
+        ('a row with a bar centred in its taller box', bar_row, barred(8), 'Standard keepsHeight', False),
+        ('a row list whose standing bar takes the taller column', standing, standing_s, 'Standard keepsHeight', False),
+        ('a strip whose seek bar kept its length, a hole before its buttons', strip, strip_s(False), 'Face', True),
+        ('a strip whose seek bar takes the room the stretch adds', strip, strip_s(True), 'Face', False),
     ]
     failed = 0
     for name, p, s, room, finds, *asked in cases:
