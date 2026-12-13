@@ -51,12 +51,40 @@ public readonly record struct ItemGrid(double Cell, double Scale = 1)
     /// </summary>
     public const double Slack = 0.02;
 
+    /// <summary>
+    /// [S-19305] How much longer a cell is across than <see cref="Pitch"/>: a view shown on a display of another shape than
+    /// the screen it was made on keeps that screen's grid, stretched over the display, while its content keeps its shape
+    /// (1: square cells, the screen it was made on).
+    /// </summary>
+    public double StretchAcross { get; init; } = 1;
+
+    /// <summary>[S-19305] How much longer a cell is down than <see cref="Pitch"/> (<see cref="StretchAcross"/>).</summary>
+    public double StretchDown { get; init; } = 1;
+
+    /// <summary>
+    /// [S-19305] The grid along the card's width: <see cref="Whole"/> counts whole cells there, each
+    /// <see cref="StretchAcross"/> times the pitch. An item's width is counted on it.
+    /// </summary>
+    public ItemGrid Across => this with { AxisStretch = Usable(StretchAcross) };
+
+    /// <summary>[S-19305] The grid down the card: <see cref="Whole"/> counts whole cells there. An item's height is counted on it.</summary>
+    public ItemGrid Down => this with { AxisStretch = Usable(StretchDown) };
+
+    /// <summary>The stretch of the axis chosen (<see cref="Across"/>, <see cref="Down"/>); 1 where none is.</summary>
+    private double AxisStretch { get; init; } = 1;
+
     /// <summary>The fewest whole cells that hold <paramref name="length"/> (at least one), within <see cref="Slack"/>.</summary>
     public int Cells(double length)
         => !double.IsFinite(length) || length <= 0 ? 1 : Math.Max(1, (int)Math.Ceiling((length / Pitch) - Slack));
 
-    /// <summary><paramref name="length"/> rounded up to whole cells.</summary>
-    public double Whole(double length) => Cells(length) * Pitch;
+    /// <summary>
+    /// <paramref name="length"/> rounded up to whole cells. [S-19305] On an axis (<see cref="Across"/>, <see cref="Down"/>)
+    /// the cells are counted on the pitch and are as long as they stand there: a length is as many cells as on the screen
+    /// the view was made on, each stretched with the grid.
+    /// </summary>
+    public double Whole(double length) => Cells(length) * Pitch * Usable(AxisStretch);
+
+    private static double Usable(double stretch) => double.IsFinite(stretch) && stretch > 0 ? stretch : 1;
 
     /// <summary>Whether <paramref name="length"/> is a whole number of cells, within <paramref name="tolerance"/> DIP.</summary>
     public bool IsWhole(double length, double tolerance = 0.5)

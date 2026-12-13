@@ -337,20 +337,24 @@ public static class ItemLayout
     /// <summary>[S-16945] A table row's one height (28, 30 on the default grid), its column titles' too.</summary>
     public static double TableNatural => FamilyShape.RowHeight(1);
 
-    /// <summary>[S-16954] An item's one size in <paramref name="style"/> on <paramref name="grid"/> (its natural in whole cells); 0 on the axis that follows the card.</summary>
+    /// <summary>
+    /// [S-16954] An item's one size in <paramref name="style"/> on <paramref name="grid"/> (its natural in whole cells); 0 on
+    /// the axis that follows the card. [S-19305] Its width in whole cells across, its height in whole cells down.
+    /// </summary>
     public static (double Width, double Height) Size(ItemStyle style, ItemShape shape, ItemCells cells, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(cells);
+        var (across, down) = (grid.Across, grid.Down);
         return style switch
         {
             // [S-16942] A kind's own column (the forecast's 60), the stack of its parts' height: the row list has no base's cells.
-            ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? throw new ArgumentException("A row list is a kind's own columns: it states their width.", nameof(cells)), grid), ItemSize.Optimal(ColumnNatural(shape), grid)),
-            ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
-            ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
+            ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? throw new ArgumentException("A row list is a kind's own columns: it states their width.", nameof(cells)), across), ItemSize.Optimal(ColumnNatural(shape), down)),
+            ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), down)),
+            ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), down)),
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
-            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
-            ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
-            _ => (ItemSize.Optimal(AcrossWidth, grid), ItemSize.Optimal(ListNatural(shape), grid)),
+            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, across), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), down)) : TileLayout.Size(grid),
+            ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, down)),
+            _ => (ItemSize.Optimal(AcrossWidth, across), ItemSize.Optimal(ListNatural(shape), down)),
         };
     }
 

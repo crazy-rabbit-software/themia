@@ -9,6 +9,9 @@ public interface IGridCellHost
 {
     /// <summary>The grid's drawn pitch on the card's display, in DIPs ([S-06b]).</summary>
     double CellPitch { get; }
+
+    /// <summary>[S-19305] How much longer the grid's cells are across and down than <see cref="CellPitch"/> (1: square).</summary>
+    (double Across, double Down) CellStretch { get; }
 }
 
 /// <summary>
@@ -26,7 +29,8 @@ public static class ItemGrids
         {
             if (node is IGridCellHost host)
             {
-                return new ItemGrid(host.CellPitch, scale);
+                var (across, down) = host.CellStretch;
+                return new ItemGrid(host.CellPitch, scale) { StretchAcross = across, StretchDown = down };
             }
         }
 
