@@ -184,7 +184,8 @@ internal static class SceneRender
         var widgets = new List<(SceneWidget, WidgetInstance)>();
         foreach (var spec in scene.Widgets)
         {
-            if (SceneWidgets.Build(spec, file.Screen, out var refused) is not { } model)
+            // [S-19308] The boxes are on the screen the view was made on, where the file names one.
+            if (SceneWidgets.Build(spec, file.Layout, out var refused) is not { } model)
             {
                 throw run.Usage($"{path}: {refused}");
             }
@@ -280,16 +281,19 @@ internal static class SceneRender
         using var sample = job.SampleWallpaper is { } slug ? await SampleWallpaperFile.WriteAsync(slug, pixelWidth, pixelHeight).ConfigureAwait(true) : null;
         var wallpaperPath = job.Wallpaper ?? sample?.FullPath;
 
+        // [S-19308] The view's metrics on this display: a view made on another screen is its layout stretched over this one,
+        // as a display shows it ([S-19302]). The cards' host reads them too (the wallpaper's screen is the host's).
+        var metrics = GridGeometry.ViewScreen(new ScreenMetrics(width, height), job.File.MadeOn is { } made ? new SizeDip(made.Width, made.Height) : null);
+
         // [S-2119] The scene's wallpaper is the display's: the cards frost over it as on a desktop ([S-2110]).
         // In use before a card is built, until the picture is written.
-        using var backdrop = wallpaperPath is { } behind ? RenderWallpaper.Use(behind, new ScreenMetrics(width, height)) : null;
+        using var backdrop = wallpaperPath is { } behind ? RenderWallpaper.Use(behind, metrics) : null;
         if (wallpaperPath is { } wallpaper)
         {
             screen.Children.Add(await WallpaperAsync(wallpaper, width, height).ConfigureAwait(true));
         }
 
         // [S-06a] The grid in edit mode, always, its lines on whole pixels of the output.
-        var metrics = new ScreenMetrics(width, height);
         if (edit is not null)
         {
             var grid = new SnapGridOverlay();
@@ -441,6 +445,14 @@ internal static class SceneRender
         json.WriteNumber("width", job.File.Screen.Width);
         json.WriteNumber("height", job.File.Screen.Height);
         json.WriteEndObject();
+        if (job.File.MadeOn is { } madeOn)
+        {
+            json.WriteStartObject("madeOn");
+            json.WriteNumber("width", madeOn.Width);
+            json.WriteNumber("height", madeOn.Height);
+            json.WriteEndObject();
+        }
+
         json.WriteStartArray("widgets");
         foreach (var (spec, cell) in placed)
         {
@@ -561,7 +573,7 @@ internal static class SceneRender
         }
 
         var page = EditBarRender.SelectionPageOf(view, selection);
-        var flyout = EditBarRender.HangFlyout(canvas, page, bar, barRect, null, new DipRect(0, 0, metrics.Width, bottom));
+        var flyout = EditBarRender.HangFlyout(canvas, page, bar, barRect, null, new DipRect(0, 0, metrics.Shown.Width, bottom));
         page.Show();
         if (edit.Open is { } open && !page.DebugClick(open))
         {
@@ -570,7 +582,7 @@ internal static class SceneRender
         }
 
         canvas.UpdateLayout();
-        flyout.Place(FlyoutPlacement.Place(bar.EntryBox(null, canvas) ?? barRect, barRect, new DipRect(0, 0, metrics.Width, bottom), flyout.ContentHeight));
+        flyout.Place(FlyoutPlacement.Place(bar.EntryBox(null, canvas) ?? barRect, barRect, new DipRect(0, 0, metrics.Shown.Width, bottom), flyout.ContentHeight));
         await RenderHarness.SettleAsync(canvas, Path.GetFileName(job.OutPath), busy: () => page.DebugSearching).ConfigureAwait(true);
 
         return true;
