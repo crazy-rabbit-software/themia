@@ -43,12 +43,14 @@ internal sealed partial class SnapGridOverlay : Grid
     /// </summary>
     public void Draw(ScreenMetrics metrics, double scale)
     {
+        // The layout's grid drawn over the display: its lines on the display's own DIPs.
         var (cols, rows) = GridGeometry.GridDims(metrics);
+        var (width, height) = (metrics.Shown.Width, metrics.Shown.Height);
         Draw(
-            [.. Enumerable.Range(1, Math.Max(0, cols - 1)).Select(c => (GridFit.LineDip(c, cols, metrics.Width), GridGeometry.IsMajorLine(c)))],
-            [.. Enumerable.Range(1, Math.Max(0, rows - 1)).Select(r => (GridFit.LineDip(r, rows, metrics.Height), GridGeometry.IsMajorLine(r)))],
-            metrics.Width,
-            metrics.Height,
+            [.. Enumerable.Range(1, Math.Max(0, cols - 1)).Select(c => (GridFit.LineDip(c, cols, width), GridGeometry.IsMajorLine(c)))],
+            [.. Enumerable.Range(1, Math.Max(0, rows - 1)).Select(r => (GridFit.LineDip(r, rows, height), GridGeometry.IsMajorLine(r)))],
+            width,
+            height,
             scale);
     }
 

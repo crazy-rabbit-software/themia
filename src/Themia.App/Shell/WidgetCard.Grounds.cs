@@ -183,8 +183,8 @@ internal sealed partial class WidgetCard
 
             // Inside the ground's border, which insets its child by its weight.
             var edge = ground.BorderThickness.Left;
-            picture.Width = metrics.Width / s;
-            picture.Height = metrics.Height / s;
+            picture.Width = metrics.Shown.Width / s;
+            picture.Height = metrics.Shown.Height / s;
             Canvas.SetLeft(picture, -((cardLeft / s) + box.X + edge));
             Canvas.SetTop(picture, -((cardTop / s) + box.Y + edge));
         }

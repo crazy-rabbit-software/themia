@@ -85,7 +85,7 @@ internal sealed partial class DesktopWindow
         try
         {
             _show = MotionShow.Start(
-                new MotionStage(_widgetLayer, Metrics.Width, Metrics.Height, Actors(view),
+                new MotionStage(_widgetLayer, Metrics.Shown.Width, Metrics.Shown.Height, Actors(view),
                     DesignLook.CornerRadius(Design.CornerRadiusPx)),
                 mode,
                 style,

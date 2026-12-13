@@ -30,7 +30,7 @@ internal sealed partial class LocalGridOverlay : Canvas
     };
 
     private (FracRect Box, bool Lines)? _target;
-    private (double Width, double Height, double Scale) _drawnFor;
+    private (double Width, double Height, GridSpace Grid, double Scale) _drawnFor;
 
     public LocalGridOverlay()
     {
@@ -84,28 +84,31 @@ internal sealed partial class LocalGridOverlay : Canvas
     public bool Prepare(ScreenMetrics metrics, double scale)
     {
         var s = scale > 0 && double.IsFinite(scale) ? scale : 1;
-        if (!metrics.IsUsable || _drawnFor == (metrics.Width, metrics.Height, s))
+        // The layout's grid drawn over the display: its lines on the display's own DIPs.
+        var grid = GridGeometry.GridDims(metrics);
+        var (width, height) = (metrics.Shown.Width, metrics.Shown.Height);
+        if (!metrics.IsUsable || _drawnFor == (width, height, grid, s))
         {
             return false;
         }
 
-        _drawnFor = (metrics.Width, metrics.Height, s);
+        _drawnFor = (width, height, grid, s);
         var (minorPx, _) = GridGeometry.LineWidthsPx(s);
-        var (cols, rows) = GridGeometry.GridDims(metrics);
+        var (cols, rows) = grid;
         for (var i = 0; i < LocalGrid.Steps; i++)
         {
             // Each layer its own geometry: a geometry is drawn by one path only.
             var group = new GeometryGroup();
             for (var c = 0; c <= cols; c++)
             {
-                var x = GridGeometry.CrispLine(GridFit.LineDip(c, cols, metrics.Width), s, minorPx);
-                group.Children.Add(new LineGeometry { StartPoint = new Point(x, 0), EndPoint = new Point(x, metrics.Height) });
+                var x = GridGeometry.CrispLine(GridFit.LineDip(c, cols, width), s, minorPx);
+                group.Children.Add(new LineGeometry { StartPoint = new Point(x, 0), EndPoint = new Point(x, height) });
             }
 
             for (var r = 0; r <= rows; r++)
             {
-                var y = GridGeometry.CrispLine(GridFit.LineDip(r, rows, metrics.Height), s, minorPx);
-                group.Children.Add(new LineGeometry { StartPoint = new Point(0, y), EndPoint = new Point(metrics.Width, y) });
+                var y = GridGeometry.CrispLine(GridFit.LineDip(r, rows, height), s, minorPx);
+                group.Children.Add(new LineGeometry { StartPoint = new Point(0, y), EndPoint = new Point(width, y) });
             }
 
             _layers[i].StrokeThickness = minorPx / s;

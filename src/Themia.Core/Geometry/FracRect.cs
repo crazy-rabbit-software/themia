@@ -78,6 +78,20 @@ public readonly record struct ScreenMetrics(double Width, double Height)
     public ScreenMetrics Local() => this with { Origin = default };
 
     public bool IsUsable => Width > 0 && Height > 0 && double.IsFinite(Width) && double.IsFinite(Height);
+
+    private readonly Themia.Sdk.SizeDip? _shown;
+
+    /// <summary>
+    /// The display the layout is painted on, its own size in DIPs: what a card's box, a point of the surface and the
+    /// grid's drawn lines are counted in (<see cref="GridGeometry.PaintedCell"/>, <see cref="GridGeometry.FractionAt"/>,
+    /// <see cref="GridGeometry.PointAt"/>). <see cref="Width"/> and <see cref="Height"/> are the layout's, which every
+    /// rule counts in. The layout's own size unless set.
+    /// </summary>
+    public Themia.Sdk.SizeDip Shown
+    {
+        get => _shown ?? new Themia.Sdk.SizeDip(Width, Height);
+        init => _shown = value;
+    }
 }
 
 /// <summary>

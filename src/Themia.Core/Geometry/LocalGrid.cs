@@ -89,8 +89,8 @@ public static class LocalGrid
     }
 
     /// <summary>
-    /// The target box in the surface's DIPs, on the lines the grid draws: what the local grid lights and
-    /// measures from. Empty for an unusable screen.
+    /// The target box in the surface's DIPs (the display's, <see cref="ScreenMetrics.Shown"/>), on the lines the grid
+    /// draws: what the local grid lights and measures from. Empty for an unusable screen.
     /// </summary>
     public static DipRect Lit(FracRect target, ScreenMetrics screen)
     {
@@ -99,14 +99,15 @@ public static class LocalGrid
             return default;
         }
 
-        var left = GridGeometry.WholeDip(target.X * screen.Width);
-        var top = GridGeometry.WholeDip(target.Y * screen.Height);
-        var right = GridGeometry.WholeDip(target.Right * screen.Width);
-        var bottom = GridGeometry.WholeDip(target.Bottom * screen.Height);
+        var (w, h) = (screen.Shown.Width, screen.Shown.Height);
+        var left = GridGeometry.WholeDip(target.X * w);
+        var top = GridGeometry.WholeDip(target.Y * h);
+        var right = GridGeometry.WholeDip(target.Right * w);
+        var bottom = GridGeometry.WholeDip(target.Bottom * h);
         return new DipRect(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top));
     }
 
-    /// <summary>The fade's radius in DIPs on <paramref name="screen"/>: <paramref name="radiusCells"/> of the grid's wider pitch.</summary>
+    /// <summary>The fade's radius in the display's DIPs on <paramref name="screen"/>: <paramref name="radiusCells"/> of the grid's wider drawn pitch.</summary>
     public static double RadiusDip(ScreenMetrics screen, double radiusCells = RadiusCells)
     {
         if (!screen.IsUsable)
@@ -115,7 +116,7 @@ public static class LocalGrid
         }
 
         var (cols, rows) = GridGeometry.GridDims(screen);
-        return Math.Max(0, radiusCells) * Math.Max(screen.Width / cols, screen.Height / rows);
+        return Math.Max(0, radiusCells) * Math.Max(screen.Shown.Width / cols, screen.Shown.Height / rows);
     }
 
     /// <summary>

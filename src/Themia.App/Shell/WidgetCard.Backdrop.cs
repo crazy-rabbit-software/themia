@@ -118,8 +118,8 @@ internal sealed partial class WidgetCard
         var metrics = _host.Metrics;
         var left = Canvas.GetLeft(this);
         var top = Canvas.GetTop(this);
-        _frostPicture.Width = metrics.Width;
-        _frostPicture.Height = metrics.Height;
+        _frostPicture.Width = metrics.Shown.Width;
+        _frostPicture.Height = metrics.Shown.Height;
         Canvas.SetLeft(_frostPicture, -((double.IsFinite(left) ? left : 0) + _surface.Margin.Left));
         Canvas.SetTop(_frostPicture, -((double.IsFinite(top) ? top : 0) + _surface.Margin.Top));
 

@@ -360,7 +360,7 @@ internal sealed partial class AppHost
             return false;
         }
 
-        var scale = surface.Monitor.Bounds.Width / metrics.Width;
+        var scale = surface.Monitor.Bounds.Width / metrics.Shown.Width;
         var (x, y) = ShellContextMenu.ToScreen(surface.Hwnd, (int)Math.Round(dip.X * scale), (int)Math.Round(dip.Y * scale));
         _deskMenuAt = (x, y, surface.Hwnd);
         return true;
@@ -751,6 +751,6 @@ internal sealed partial class AppHost
         }
 
         var metrics = surface.Metrics;
-        DesktopBackgroundMenu(surface, new Point(metrics.Width / 2, metrics.Height / 2), classic);
+        DesktopBackgroundMenu(surface, new Point(metrics.Shown.Width / 2, metrics.Shown.Height / 2), classic);
     }
 }

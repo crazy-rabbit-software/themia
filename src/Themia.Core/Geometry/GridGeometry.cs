@@ -493,7 +493,8 @@ public static class GridGeometry
     public static DipRect AllowedDips(ScreenMetrics screen)
     {
         var a = screen.Allowed;
-        return new DipRect(screen.Origin.X + (a.X * screen.Width), screen.Origin.Y + (a.Y * screen.Height), a.W * screen.Width, a.H * screen.Height);
+        var (w, h) = (screen.Shown.Width, screen.Shown.Height);
+        return new DipRect(screen.Origin.X + (a.X * w), screen.Origin.Y + (a.Y * h), a.W * w, a.H * h);
     }
 
     /// <summary>
@@ -501,15 +502,18 @@ public static class GridGeometry
     /// the layout: the one way a point becomes a stored place.
     /// </summary>
     public static (double X, double Y) FractionAt(DipPoint point, ScreenMetrics screen)
-        => ((point.X - screen.Origin.X) / screen.Width, (point.Y - screen.Origin.Y) / screen.Height);
+        => ((point.X - screen.Origin.X) / screen.Shown.Width, (point.Y - screen.Origin.Y) / screen.Shown.Height);
 
     /// <summary>[S-19102] A box of the display (DIPs from its corner: a rubber band, a drawn rectangle) as a fraction of the layout.</summary>
     public static FracRect FractionOf(DipRect box, ScreenMetrics screen)
-        => new((box.X - screen.Origin.X) / screen.Width, (box.Y - screen.Origin.Y) / screen.Height, box.Width / screen.Width, box.Height / screen.Height);
+    {
+        var (w, h) = (screen.Shown.Width, screen.Shown.Height);
+        return new((box.X - screen.Origin.X) / w, (box.Y - screen.Origin.Y) / h, box.Width / w, box.Height / h);
+    }
 
     /// <summary>[S-19102] A fraction of the layout as a point of the display, in DIPs from its corner: <see cref="FractionAt"/> the other way.</summary>
     public static DipPoint PointAt(double xFrac, double yFrac, ScreenMetrics screen)
-        => new(screen.Origin.X + (xFrac * screen.Width), screen.Origin.Y + (yFrac * screen.Height));
+        => new(screen.Origin.X + (xFrac * screen.Shown.Width), screen.Origin.Y + (yFrac * screen.Shown.Height));
 
     /// <summary>The overlap of two boxes in DIPs, or null when they do not overlap.</summary>
     public static DipRect? Intersect(DipRect a, DipRect b)
@@ -644,10 +648,11 @@ public static class GridGeometry
         var scale = double.IsFinite(rasterScale) && rasterScale > 0 ? rasterScale : 1;
         double Edge(double dip) => DevicePixel(WholeDip(dip), scale);
 
-        var left = Edge(r.X * screen.Width);
-        var top = Edge(r.Y * screen.Height);
-        var right = Edge(r.Right * screen.Width);
-        var bottom = Edge(r.Bottom * screen.Height);
+        var (w, h) = (screen.Shown.Width, screen.Shown.Height);
+        var left = Edge(r.X * w);
+        var top = Edge(r.Y * h);
+        var right = Edge(r.Right * w);
+        var bottom = Edge(r.Bottom * h);
 
         // [S-19100] Rounded in the layout, then moved to its corner: the same pixels between two cards on every display.
         return new DipRect(screen.Origin.X + left, screen.Origin.Y + top, Math.Max(1, right - left), Math.Max(1, bottom - top));

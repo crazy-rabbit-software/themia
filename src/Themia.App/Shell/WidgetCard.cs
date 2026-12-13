@@ -970,8 +970,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         _moved |= CardGestures.Travelled(now.X - _dragStartPoint.X, now.Y - _dragStartPoint.Y);
 
-        var dxFrac = (now.X - _dragStartPoint.X) / metrics.Width;
-        var dyFrac = (now.Y - _dragStartPoint.Y) / metrics.Height;
+        // [S-19102] The pointer's travel as a change of place in the layout, through the one door.
+        var (fromX, fromY) = GridGeometry.FractionAt(new DipPoint(_dragStartPoint.X, _dragStartPoint.Y), metrics);
+        var (toX, toY) = GridGeometry.FractionAt(new DipPoint(now.X, now.Y), metrics);
+        var (dxFrac, dyFrac) = (toX - fromX, toY - fromY);
 
         if (_activeHandle is { } handle)
         {
