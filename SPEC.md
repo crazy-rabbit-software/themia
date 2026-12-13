@@ -7629,6 +7629,18 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `screen`): the widgets' `at` are DIPs on that screen, and the picture is that view drawn on `screen` as a display shows
   it ([S-19302]); the wallpaper's stand-in display is `screen`. Without it the boxes are on `screen` itself. Tests
   `SceneParserTests.S19308_`.
+- **[S-19320]** **A widget render may stand on stretched cells** (`--render widget … --cells <across>,<down>`, Debug): the
+  card is drawn as on a display whose grid cells are that much longer across and down than the screen its view was made
+  on (the pair over its smaller, so the one zoom is 1): its box its size times the stretch per axis, its content at the
+  same scale, its `CellStretch` that pair. `--layout-json` writes what it writes for any card (the item boxes, the pitch,
+  the ink outside the items; a row's optimal on the stretched cells down) and the stretch (`across`, `down`). Without the
+  flag nothing changes.
+- **[S-19321]** **The layout dump names what is drawn out of its shape** (`distort`): a part whose transform to the card
+  scales one axis more than the other, and an image, a view box, an image brush or a drawing that fills a box of another
+  shape (`Stretch.Fill`); a plain box (a rectangle, a border or panel with nothing in it: a bar's fill, a level) has no
+  shape to keep and is never named. A text names its letters' box (`ink`).
+- **[S-19322]** **The catalog says how each look takes a larger box** (`rooms`: each style's sizing room, `""` the
+  default config's; `Face` a face that scales as one, [S-17100]; after it the axes it keeps, `keepsHeight`, `keepsWidth`).
 - **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
   to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
   area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for

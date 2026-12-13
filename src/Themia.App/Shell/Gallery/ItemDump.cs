@@ -50,6 +50,13 @@ internal static class ItemDump
             w.WriteNumber("cell", Math.Round(card.CellPitch, 4));
             w.WriteNumber("scale", card.XamlRoot?.RasterizationScale ?? 1);
 
+            // [S-19320] How much longer the card's grid cells are across and down (a display of another shape than the
+            // screen the view was made on, --cells): 1 each on the screen it was made on.
+            var (across, down) = card.CellStretch;
+            w.WriteNumber("across", Math.Round(across, 4));
+            w.WriteNumber("down", Math.Round(down, 4));
+            var grid = new ItemGrid(card.CellPitch) { StretchAcross = across, StretchDown = down };
+
             // [S-14301] Where the card's content stands across: the alignment it draws where its kind aligns in its style
             // ([S-6583]), else centred (the owner's "Centred is fine": the leftover shared alike on both sides).
             w.WriteString("align", Across(card.Model));
@@ -68,6 +75,14 @@ internal static class ItemDump
             if (card.View is { } view)
             {
                 Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
+            }
+
+            // [S-19321] Every part drawn out of its shape: a picture or a drawing stretched to fill a box of another
+            // shape, or a transform that scales one axis more than the other.
+            var distorted = new List<(string What, Rect Box)>();
+            if (card.View is { } drawn)
+            {
+                Distorted(card, drawn, distorted);
             }
 
             // [S-18675] The card's own message (its Set up prompt, its waiting for a place) stands in the face's place beside
@@ -101,7 +116,7 @@ internal static class ItemDump
                     var natural = KitItemFace.FaceOf(row) is { } face && Themia.Sdk.Items.ItemDensities.IsRow(face.Arrangement)
                         ? Themia.Sdk.Items.ItemLayout.RowNatural(Themia.Sdk.Items.ItemDensities.Of(face.Arrangement))
                         : Themia.Sdk.Kit.FamilyShape.RowHeight(row.Lines);
-                    w.WriteNumber("o", Math.Round(ItemSize.Optimal(natural, new ItemGrid(card.CellPitch)), 2));
+                    w.WriteNumber("o", Math.Round(ItemSize.Optimal(natural, grid.Down), 2));
                 }
 
                 // [S-16438] An item drawn as a cell of fixed size (the item base's Grid and Row list): the checks read a line
@@ -132,6 +147,16 @@ internal static class ItemDump
                 w.WriteStartObject();
                 w.WriteString("t", part.GetType().Name);
                 Box(w, box);
+
+                // [S-19321] A text's letters, as the texts in the items have them: what keeps its shape on stretched cells.
+                if (Letters(card, part) is { } letters && Intersect(letters, box) is { } shown)
+                {
+                    w.WritePropertyName("ink");
+                    w.WriteStartObject();
+                    Box(w, shown);
+                    w.WriteEndObject();
+                }
+
                 w.WriteEndObject();
             }
 
@@ -281,11 +306,95 @@ internal static class ItemDump
             }
 
             w.WriteEndArray();
+
+            w.WriteStartArray("distort");
+            foreach (var (what, box) in distorted)
+            {
+                w.WriteStartObject();
+                w.WriteString("t", what);
+                Box(w, box);
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
             w.WriteEndObject();
         }
 
         w.WriteEndArray();
         w.WriteEndObject();
+    }
+
+    /// <summary>
+    /// [S-19321] The parts under <paramref name="node"/> drawn wider or taller than their shape (owner, 2026-12-13: "the
+    /// shape of an image or icon should keep its aspect rati[o]"): an image, a view box or an image brush that fills its
+    /// box (<see cref="Stretch.Fill"/>), a path whose drawing is stretched into a box of another shape, and the first part
+    /// whose transform to the card scales one axis more than the other (its children, drawn by it, are not named again).
+    /// </summary>
+    private static void Distorted(UIElement card, DependencyObject node, List<(string What, Rect Box)> found)
+    {
+        if (node is UIElement { Visibility: not Visibility.Visible })
+        {
+            return;
+        }
+
+        if (node is FrameworkElement fe && fe.ActualWidth > 0.5 && fe.ActualHeight > 0.5 && Place(card, fe) is { } box)
+        {
+            // A plain box (a bar's fill, a level's rectangle) has no shape to keep: its length is its value.
+            if (Skewed(card, fe) && !Plain(fe))
+            {
+                found.Add(($"{fe.GetType().Name} scaled unevenly", box));
+                return;
+            }
+
+            var what = fe switch
+            {
+                Image { Stretch: Stretch.Fill } => "Image filled",
+                Viewbox { Stretch: Stretch.Fill } => "Viewbox filled",
+                Microsoft.UI.Xaml.Shapes.Path { Stretch: Stretch.Fill, Data: { } data } when Unlike(data.Bounds, fe) => "Path filled",
+                Border { Background: ImageBrush { Stretch: Stretch.Fill } } => "image brush filled",
+                Panel { Background: ImageBrush { Stretch: Stretch.Fill } } => "image brush filled",
+                Shape { Fill: ImageBrush { Stretch: Stretch.Fill } } => "image brush filled",
+                _ => null,
+            };
+
+            if (what is not null)
+            {
+                found.Add((what, box));
+            }
+        }
+
+        var n = VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < n; i++)
+        {
+            Distorted(card, VisualTreeHelper.GetChild(node, i), found);
+        }
+    }
+
+    /// <summary>A box drawn as a fill alone: a rectangle, or a border or panel with nothing in it.</summary>
+    private static bool Plain(FrameworkElement fe)
+        => fe is Rectangle
+            || (fe is Border { Child: null } border && border.Background is not ImageBrush)
+            || (fe is Panel { Children.Count: 0 } panel && panel.Background is not ImageBrush);
+
+    /// <summary>Whether a drawing of <paramref name="bounds"/> filling <paramref name="box"/>'s box is drawn out of its shape (more than 2 %).</summary>
+    private static bool Unlike(Rect bounds, FrameworkElement box)
+        => bounds.Width > 0.01 && bounds.Height > 0.01
+            && Math.Abs(Math.Log((box.ActualWidth / box.ActualHeight) / (bounds.Width / bounds.Height))) > 0.02;
+
+    /// <summary>Whether <paramref name="fe"/> is drawn in the card scaled more along one axis than the other (more than 1 %).</summary>
+    private static bool Skewed(UIElement card, FrameworkElement fe)
+    {
+        try
+        {
+            // A square stays a square under a uniform scale and a quarter turn; its bounds under any turn stay square too.
+            var square = fe.TransformToVisual(card).TransformBounds(new Rect(0, 0, 100, 100));
+            return square.Width > 0.01 && square.Height > 0.01 && Math.Abs(Math.Log(square.Width / square.Height)) > 0.01;
+        }
+        catch (ArgumentException)
+        {
+            // ignore: not in the card's tree any more (a closing popup's part); nothing to judge
+            return false;
+        }
     }
 
     /// <summary>

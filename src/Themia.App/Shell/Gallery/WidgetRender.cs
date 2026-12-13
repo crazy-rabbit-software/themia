@@ -36,7 +36,7 @@ internal static class WidgetRender
     private const string Scope = "widget-render";
 
     /// <summary>What follows <c>--render widget</c>.</summary>
-    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--trend none|arrow|line] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
+    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--trend none|arrow|line] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy] [--cells across,down]";
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
@@ -50,6 +50,7 @@ internal static class WidgetRender
         --transparent: no page behind the cards (the PNG keeps their alpha); --wallpaper: the page is a screen with that wallpaper [S-2119]
         --machine sample: the system widgets read the sample laptop, not this PC [S-1931]; --place-cleared: a place widget with its place cleared [S-2848]
         --layout-json: every card's item boxes, grid pitch and ink outside its items [S-12831]; --hover/--pressed fx,fy: the item at that point under the pointer
+        --cells 1,1.2: as on a display whose grid cells are that much longer across and down, content at one zoom [S-19320]
         scripts/item-check.py and scripts/gap-check.py judge the kinds against docs/WIDGET-RULES.md (exit 1 on a finding)
         """,
         async run => await Render(run, run.Args).ConfigureAwait(true) ? RenderCommandLine.Passed : RenderCommandLine.Failed);
@@ -79,6 +80,9 @@ internal static class WidgetRender
     private static FillChoice _ownItems = new();
 
     private static string _ownItemText = string.Empty;
+
+    /// <summary>[S-19320] <c>--cells across,down</c>: the stretch of the display the cards are drawn on; null for none.</summary>
+    private static (double Across, double Down)? _cells;
 
     /// <summary>[S-14340] The arguments of the render being drawn (a batch job's, or the process's), for what reads them per card.</summary>
     private static string[] _args = Environment.GetCommandLineArgs();
@@ -163,6 +167,9 @@ internal static class WidgetRender
         _detail = RenderCommandLine.Option(args, "--detail") is { } detailText && Enum.TryParse<ChartDetail>(detailText, ignoreCase: true, out var detailValue) && Enum.IsDefined(detailValue) ? detailValue : null;
         _trend = RenderCommandLine.Option(args, "--trend") is { } trendText && Enum.TryParse<MetricTrend>(trendText, ignoreCase: true, out var trendValue) && Enum.IsDefined(trendValue) ? trendValue : null;
         _fragment = RenderCommandLine.Option(args, "--config");
+
+        // [S-19320] --cells across,down: the card as a display whose cells are that much longer shows it.
+        _cells = Cells(RenderCommandLine.Option(args, "--cells"));
         var sized = Fragment(WidgetConfig.CreateDefault(kind));
         if (style is { } styled)
         {
@@ -232,7 +239,7 @@ internal static class WidgetRender
                 || (state == "sample" && WidgetConfig.CreateDefault(kind) is Themia.Core.SystemData.IReadsSystem));
 
             // [S-9929] A kit service widget's preview states are its provider's recordings.
-            var host = harness.CardHost(state);
+            var host = harness.CardHost(state, _cells);
 
             // [S-11601] The cards are drawn at the boxes their configs take: the page and window follow.
             var cards = new List<WidgetCard>();
@@ -434,7 +441,7 @@ internal static class WidgetRender
 
             // [S-11601] The box is a size the widget was resized to, fitted into its sizing as a resize on the desktop
             // leaves it; [S-14502] what it shows of a count that follows its card it reads from that box.
-            var box = SizeFit.Of(model.Config).Fit(new SizeDip(tier.Width, tier.Height));
+            var box = Stretched(SizeFit.Of(model.Config).Fit(new SizeDip(tier.Width, tier.Height)));
             tiers[index] = new CheckedSize(tier.Name, box.Width, box.Height);
 
             var card = new WidgetCard(host, model);
@@ -538,7 +545,7 @@ internal static class WidgetRender
                 _ => new SizeDip(tier.Width, tier.Height),
             };
 
-            var box = sizing.Fit(asked);
+            var box = Stretched(sizing.Fit(asked));
             drawn[i] = new CheckedSize(tier.Name, box.Width, box.Height);
         }
 
@@ -652,6 +659,37 @@ internal static class WidgetRender
 
         return tiers;
     }
+
+    /// <summary>
+    /// [S-19320] <c>--cells 1,1.2</c>: how much longer a display's grid cells are across and down than the layout's, over
+    /// the smaller of the two (the display's one zoom is the tighter axis, [S-19304]: content keeps its scale and the
+    /// other axis stretches). Null without the flag, or for a pair that is not two positive numbers (said).
+    /// </summary>
+    private static (double Across, double Down)? Cells(string? text)
+    {
+        if (text is null)
+        {
+            return null;
+        }
+
+        var parts = text.Split(',', StringSplitOptions.TrimEntries);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        if (parts.Length == 2
+            && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, inv, out var across)
+            && double.TryParse(parts[1], System.Globalization.NumberStyles.Float, inv, out var down)
+            && double.IsFinite(across) && double.IsFinite(down) && across > 0 && down > 0 && across <= 4 && down <= 4)
+        {
+            var least = Math.Min(across, down);
+            return (across / least, down / least);
+        }
+
+        Console.WriteLine($"widget: '{text}' is not a cell stretch (across,down: two numbers over 0, at most 4)");
+        return null;
+    }
+
+    /// <summary>[S-19320] A card's box (the layout's DIPs) as the stretched display paints it: each axis that much longer.</summary>
+    private static SizeDip Stretched(SizeDip box)
+        => _cells is { } cells ? new SizeDip(box.Width * cells.Across, box.Height * cells.Down) : box;
 
     /// <summary>"0.5,0.25": a point of a card as fractions of its width and height.</summary>
     private static Windows.Foundation.Point? Fraction(string text)
