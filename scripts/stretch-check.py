@@ -49,6 +49,12 @@ layout JSON ([S-12831]):
 - [S-19337] A face that fills its stretched card does so without a hole: along the stretch, each room between its parts
   (texts, glyphs, buttons, bars, pictures) is at most its plain room times the stretch; the part that has a length (a seek
   bar) takes what the stretch adds, never a band before the buttons.
+- [S-19339] What is not one item's content is judged by its own rule, by a fact the view states and the dump writes: an
+  item that holds a list of its own (item `content` "list": a calendar day's events) by the list rule, its list from its
+  top; what stands in a span of time (`spans`: a timeline's event block) as the span's, its text at its start; a desktop
+  icon's cell (item `content` "icon": a fence's body) as Windows draws it, as a desktop icon. A part the item's edge cuts
+  (its box clipped there) is left out of the centring. The hole rule holds only along an axis where the face has a part
+  with a length (a bar, a plot: no owner sentence); a dump that writes no `bars` is taken to have one.
 - A size that is not the content's to give (room `None`: a desktop icon, the desktop's own cell) keeps its shape and
   stands where the desktop puts an icon in its cell: its shape is judged, not its place.
 
@@ -106,18 +112,30 @@ PARTS = ('ink', 'texts', 'plots', 'pictures', 'fields', 'holds', 'messages', 'ba
 CONTENT = ('texts', 'ink', 'pictures', 'holds', 'fields', 'bars')
 
 
-def content_in(item, card):
+def parts_in(item, card):
     """[S-19337] What stands in an item: each part of the card whose middle is inside the item's box, a text and a held
     reading by its letters (the dump's `ink`, where it has them: a readout scaled to fill stands on its ink, not its line's
-    leading), every other part by its box."""
-    x0, y0, x1, y1 = item['x'], item['y'], item['x'] + item['w'], item['y'] + item['h']
-    parts = []
+    leading), every other part by its box; keyed by its list and place in it, so a plain card's part meets its stretched one."""
+    def inside(box, mx, my):
+        return box['x'] <= mx <= box['x'] + box['w'] and box['y'] <= my <= box['y'] + box['h']
+
+    parts = {}
     for key in CONTENT:
-        for b in card.get(key, []):
+        for n, b in enumerate(card.get(key, [])):
             mx, my = b['x'] + b['w'] / 2, b['y'] + b['h'] / 2
-            if x0 <= mx <= x1 and y0 <= my <= y1:
-                parts.append(clip(b.get('ink', b), card))
-    return union(parts)
+            # [S-19339] What stands in a span of time (a timeline's event block, the dump's `spans`) is the span's, not the
+            # item's under it: its text stands at its start, and a taller block shows more of it (WR-88, the owner: "a text
+            # may be a little longer or shorter because less fits for example").
+            if inside(item, mx, my) and not any(inside(span, mx, my) for span in card.get('spans', [])):
+                parts[(key, n)] = clip(b.get('ink', b), card)
+    return parts
+
+
+def cut_by(item, part, axis):
+    """[S-19338] Whether a part runs to the item's edge on an axis: the dump clips it there, so its box is not its extent (a
+    readout's glyph, whose ink is its whole line box, over the card's top)."""
+    lo, size = ('y', 'h') if axis == 'down' else ('x', 'w')
+    return part[lo] <= item[lo] + 0.01 or part[lo] + part[size] >= item[lo] + item[size] - 0.01
 
 
 def holes(card, axis):
@@ -248,13 +266,30 @@ def judge_contents(plain, stretched, across, down, px, keeps):
             break
         if i.get('cut') or j.get('cut'):
             continue
-        p, s = content_in(i, plain), content_in(j, stretched)
-        if p is None or s is None:
+        # [S-19339] A desktop icon's cell (a fence's body, the dump's item `content` "icon") keeps its icon at the cell's top
+        # as Windows draws it, the grant the desktop icon has (room None): "Desktop icons keep Windows' look" (2026-11-19).
+        if j.get('content') == 'icon':
             continue
+        pp, sp = parts_in(i, plain), parts_in(j, stretched)
         for axis, k in axes:
+            # [S-19338] A part the item's edge cuts in either card is left out of both: what is cut has no extent to centre.
+            cut = {key for key in pp if cut_by(i, pp[key], axis)} | {key for key in sp if cut_by(j, sp[key], axis)}
+            p = union([b for key, b in pp.items() if key not in cut])
+            s = union([b for key, b in sp.items() if key not in cut])
+            if p is None or s is None:
+                continue
             lo, size = ('y', 'h') if axis == 'down' else ('x', 'w')
             pt, pf = p[lo] - i[lo], i[lo] + i[size] - p[lo] - p[size]
             st, sf = s[lo] - j[lo], j[lo] + j[size] - s[lo] - s[size]
+            # [S-19339] An item that holds a list of its own (a day's events, the dump's item `content` "list") is judged by
+            # the list rule: its list stands from its top and the room is under its last (WR-5: "there should not be a space
+            # at the top"; WR-4: "the items stand from the content's top").
+            if j.get('content') == 'list':
+                if st > max(0.0, pt) * k + px:
+                    found.append(f"item {n + 1} ({j['t']}): its list does not stand from its top {axis}: {st:.1f} over it "
+                                 f'(unstretched {pt:.1f})')
+                    return found
+                continue
             if st <= max(0.0, pt) * k + px and sf <= max(0.0, pf) * k + px:
                 continue
             ratio = s[size] / p[size] if p[size] > 2 else 1.0
@@ -270,7 +305,7 @@ def judge_holes(plain, stretched, across, down, px):
     """[S-19337] A face that fills its stretched card: no room between its parts grows past its plain room times the stretch."""
     found = []
     for axis, k in (('down', down), ('across', across)):
-        if k <= 1:
+        if k <= 1 or not lengthy(stretched, axis):
             continue
         pg, sg = holes(plain, axis), holes(stretched, axis)
         pairs = list(zip(pg, sg)) if len(pg) == len(sg) else [(sum(pg), sum(sg))]
@@ -279,6 +314,17 @@ def judge_holes(plain, stretched, across, down, px):
                 found.append(f'a hole of {b:.1f} between the parts {axis}, more than {a:.1f} x {k:g} = {a * k:.1f}')
                 break
     return found
+
+
+def lengthy(card, axis):
+    """[S-19339] Whether a face has a part with a length along an axis (a bar, a track, a plot: longer that way than across
+    it), the part that could take the room a stretch adds. A row of a name at its start and a control at its end has none:
+    the room between them is the row's own. No owner sentence states it. A dump that does not say where its bars are (a
+    build before [S-19336]) is taken to have one, so the rule is never looser for knowing less."""
+    if 'bars' not in card:
+        return True
+    lo, size, other = ('h', 'h', 'w') if axis == 'down' else ('w', 'w', 'h')
+    return any(b[size] > b[other] for key in ('bars', 'plots') for b in card.get(key, []))
 
 
 def judge_fill(plain, stretched, across, down, px):
@@ -447,6 +493,39 @@ def self_test():
 
     def strip_s(fills):
         return strip_card(678, 172 if fills else 0, across=1.34)
+
+    # [S-19339] A row of a name at its start and a switch at its end: no part with a length, the room between is its own.
+    def switch_card(w, **k):
+        return card([], w=w, h=44, ink=[text(12, 14, 60, 16), {'t': 'ToggleSwitch', 'x': w - 52, 'y': 12, 'w': 40, 'h': 20}],
+                    bars=[], **k)
+
+    # A dump of a build that does not write its bars: the hole rule holds, as it knows of no part with a length.
+    def unwritten(c):
+        return {k: v for k, v in c.items() if k != 'bars'}
+
+    # [S-19339] A day of a strip holding its events from its top, the room under its last; and the same list pushed down.
+    day = {'t': 'Border', 'g': 0, 'x': 0, 'y': 0, 'w': 80, 'h': 200, 'content': 'list'}
+    events = card([day], w=80, h=200, texts=[text(4, 4, 72, 16), text(4, 24, 72, 16), text(4, 44, 72, 16)])
+
+    def day_s(dy):
+        return card([dict(day, h=240)], w=80, h=240, down=1.2,
+                    texts=[text(4, 4 + dy, 72, 16), text(4, 24 + dy, 72, 16), text(4, 44 + dy, 72, 16)])
+
+    # [S-19339] A timeline's hour row (its label centred) with an event block over it: the block's text at its start, its time line showing
+    # where the block grew taller.
+    hour = {'t': 'Border', 'g': 0, 'x': 0, 'y': 0, 'w': 300, 'h': 60}
+    timeline = card([hour], w=300, h=60, texts=[text(4, 23, 30, 14), text(60, 32, 200, 14)],
+                    spans=[{'x': 56, 'y': 30, 'w': 240, 'h': 30}])
+    timeline_s = card([dict(hour, h=72)], w=300, h=72, down=1.2,
+                      texts=[text(4, 29, 30, 14), text(60, 38, 200, 14), text(60, 54, 200, 14)],
+                      spans=[{'x': 56, 'y': 36, 'w': 240, 'h': 36}])
+    unspanned, unspanned_s = ({k: v for k, v in c.items() if k != 'spans'} for c in (timeline, timeline_s))
+
+    # [S-19339] A fence's icon cell, its icon at the top as Windows draws it.
+    icon = {'t': 'Grid', 'g': 0, 'x': 0, 'y': 0, 'w': 80, 'h': 80, 'content': 'icon'}
+    icon_cell = card([icon], w=80, h=80, texts=[text(24, 8, 32, 32), text(4, 44, 72, 28)])
+    icon_cell_s = card([dict(icon, h=96)], w=80, h=96, down=1.2, texts=[text(24, 8, 32, 32), text(4, 44, 72, 28)])
+    unmarked, unmarked_s = (dict(c, items=[{k: v for k, v in c['items'][0].items() if k != 'content'}]) for c in (icon_cell, icon_cell_s))
     cases = [
         ('rows on stretched cells, the last cut by the foot',
          plain, card([row(0, 36), row(36, 36), row(72, 36), row(108, h=12, fh=36, cut=True)], h=120, down=1.2), 'List', False),
@@ -488,6 +567,20 @@ def self_test():
         ('a row list whose standing bar takes the taller column', standing, standing_s, 'Standard keepsHeight', False),
         ('a strip whose seek bar kept its length, a hole before its buttons', strip, strip_s(False), 'Face', True),
         ('a strip whose seek bar takes the room the stretch adds', strip, strip_s(True), 'Face', False),
+        ("a name and a switch at the row's ends, the room between its own", switch_card(321), switch_card(430, across=1.34),
+         'Face', False),
+        ('a strip of a dump with no bars written, a hole before its buttons', unwritten(strip), unwritten(strip_s(False)),
+         'Face', True),
+        ('a day holding its events from its top', events, day_s(0), 'List', False),
+        ('a day whose events stand lower than they did', events, day_s(20), 'List', True),
+        ('an hour row with an event block whose text stands at its start', timeline, timeline_s, 'List', False),
+        ('the same row with no span named: its text pinned to the top', unspanned, unspanned_s, 'List', True),
+        ("a fence's icon cell, its icon at the top", icon_cell, icon_cell_s, 'List', False),
+        ("the same cell not named an icon's: pinned to the top", unmarked, unmarked_s, 'List', True),
+        ('a readout whose glyph runs past the card top, centred as one',
+         card([row(0, 60)], w=480, h=60, texts=[text(56, 0, 64, 59.5), text(156, 12, 134, 36), text(341, 37, 75, 9.3)]),
+         card([row(0, 72)], w=480, h=72, down=1.2,
+              texts=[text(56, 1.65, 64, 63.8), text(156, 18, 134, 36), text(341, 43, 75, 9.3)]), 'Face', False),
     ]
     failed = 0
     for name, p, s, room, finds, *asked in cases:
