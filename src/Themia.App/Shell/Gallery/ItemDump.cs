@@ -72,9 +72,10 @@ internal static class ItemDump
             var heads = new List<Rect>();
             var holds = new List<(FrameworkElement Part, Rect Box)>();
             var messages = new List<(MessageView View, Rect Box)>();
+            var bars = new List<Rect>();
             if (card.View is { } view)
             {
-                Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
+                Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars);
             }
 
             // [S-19321] Every part drawn out of its shape: a picture or a drawing stretched to fill a box of another
@@ -89,7 +90,7 @@ internal static class ItemDump
             // the view: it is the card's message as a view's own is, judged by the same rules.
             foreach (var own in card.OwnMessages())
             {
-                Walk(card, own, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
+                Walk(card, own, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars);
             }
 
             var groups = new Dictionary<DependencyObject, int>();
@@ -307,6 +308,18 @@ internal static class ItemDump
 
             w.WriteEndArray();
 
+            // [S-19336] Each bar as it shows in the card (a list's, a tile's, a seek bar): a part that has a length, which the
+            // stretch check reads as content where it judges what fills a stretched box.
+            w.WriteStartArray("bars");
+            foreach (var box in bars)
+            {
+                w.WriteStartObject();
+                Box(w, box);
+                w.WriteEndObject();
+            }
+
+            w.WriteEndArray();
+
             w.WriteStartArray("distort");
             foreach (var (what, box) in distorted)
             {
@@ -433,7 +446,7 @@ internal static class ItemDump
     }
 
     /// <summary>The items and the free ink under <paramref name="node"/>, each as it shows inside <paramref name="clip"/> (card coordinates).</summary>
-    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages)
+    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages, List<Rect> bars)
     {
         if (node is UIElement { Visibility: not Visibility.Visible } || node is UIElement { Opacity: <= 0 })
         {
@@ -485,6 +498,12 @@ internal static class ItemDump
                 holds.Add((fe, shown.Value));
             }
 
+            // [S-19336] A part whose length is the layout's to give (a bar's track, a seek bar), inside an item or not.
+            if (fe is ChartBar or MusicSeekBar)
+            {
+                bars.Add(shown.Value);
+            }
+
             if (fe is TextBlock { IsTextTrimmed: true })
             {
                 cuts.Add(shown.Value);
@@ -515,7 +534,7 @@ internal static class ItemDump
         var n = VisualTreeHelper.GetChildrenCount(node);
         for (var i = 0; i < n; i++)
         {
-            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
+            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars);
         }
     }
 

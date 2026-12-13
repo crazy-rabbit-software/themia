@@ -7618,7 +7618,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `ItemGrid.Across`/`Down` count an item's whole cells on that axis (`ItemLayout.Size`, `TileLayout.Size`, `ItemSize.RowsOf`,
   `RowsAboveOf`, `NaturalOf`): a row stands as many stretched cells tall as it has cells, a list shows the same rows as
   where it was made. A fence's cells are the stretched icon boxes. Every kind's own layout counts the same way
-  ([S-19324]..[S-19335]); the stretch check judges it ([S-19323], WR-88). Tests `ScreenFitTests.S19305_`.
+  ([S-19324]..[S-19335]); the stretch check judges it ([S-19323], [S-19337], WR-88). Tests `ScreenFitTests.S19305_`.
 - **[S-19306]** **A fixed-shape face stays centred** (owner: "the shape of an image or icon should keep its aspect
   rati[o]"): a gauge, a glyph, a picture keeps its shape at the one zoom in the stretched box, centred as in any box
   larger than its shape.
@@ -7677,6 +7677,15 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   nothing scales, nothing changes size, no band at the foot. Across an item lays as at any width (no look keeps its width).
   A row list's bar standing in its column takes the room instead (a length). On square cells nothing moves. Tests
   `StretchedCellsTests.S19334_`; the stretch check ([S-19337]).
+- **[S-19336]** **The layout dump names every bar** (`bars`: a `ChartBar`, the music's seek bar, inside an item or not, as it
+  shows in the card): a part that has a length, which the stretch check reads as content ([S-19337]).
+- **[S-19337]** **The stretch check judges what stands in an item and the holes in a face** (`scripts/stretch-check.py`,
+  `--self-test`): on cells stretched down (across too where the look keeps its width) the parts in each item (texts,
+  pictures, held readings, fields, bars, by their boxes) reach into the stretched item as far as they did, each side at most
+  its plain room times the stretch, or stand centred in it ("faces of a fixed shape ... keep their shape and stand centred in
+  their box"); a tile or a row whose parts stay at the top over an empty band fails. A face of no items that fills its
+  stretched card has no room between its parts, along the stretch, longer than its plain room times the stretch: the part
+  that has a length takes what the stretch adds.
 - **[S-19340]** **A widget brought from a view made on another screen keeps its size** (the sizing rule: content decides
   the size): a paste, a cut moved, a drag handed to a display showing another view, unplaced icons placed. The payload
   knows the screen its rects are fractions of (`PlacementPayload.Basis`: the source view's made-on screen); on a view made
