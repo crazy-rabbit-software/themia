@@ -34,6 +34,9 @@ internal sealed partial class AppHost
         ForgetMetrics();
     }
 
+    /// <summary>Debug checks only: the one undo history starts from the state as it is, without the desk ([S-884]): a check's undo steps it.</summary>
+    internal void StartHistoryForCheck() => _writer.StartHistory();
+
     /// <summary>Debug checks only: the desk follows the host as at the app's start (<see cref="StartDesk"/>), and lets go.</summary>
     internal void StartDeskForCheck(bool start)
     {

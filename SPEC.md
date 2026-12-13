@@ -7700,6 +7700,12 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   desktop's items through its surface, `SurfaceDesktopItems`): until 2026-12-13 the host told every display the first
   display's stretch, so on a second display of another shape a fence drew its items off its cells. Tests
   `ScreenFitEditTests.S19345_`.
+- **[S-19346]** **`--check screen-fit <outDir>`** (Debug): one view made on 1920 × 1080 shown on two stand-in displays of
+  other sizes and shapes through a real host and surfaces: each card painted at its fraction on both, the zoom and cell
+  stretch each display should have, joins kept, no new overlap, none past the edge; the made-on screen by the rule and
+  nothing stored by showing; a move, a grip, a nudge and a block resize on the stretched display; placement of a new
+  widget, a ready-made group, a paste from a view made on another screen and a drag off the gallery; a display's size
+  changed; Fit to this display with pictures before and after. PASS or FAIL per line.
 - **[S-19350]** **Fit to this display** (owner, 2026-12-13: "that screen becomes the view's own, cards snap to square cells,
   small gaps possible"): a command in a view's card on the Views page, last after Show on this display, its caption
   "Lines its widgets up again for this screen's shape, at the size they have here". "This display" is the one whose edit
