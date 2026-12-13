@@ -225,4 +225,60 @@ public sealed class ScreenFitEditTests
             Assert.Equal(Made, view.MadeOn);
         }
     }
+
+    // ---- [S-19345] icons on a stretched display -------------------------------------------------------------------
+
+    [Fact]
+    public void S19345_the_drop_cell_under_the_pointer_is_the_cell_drawn_there_in_a_fence_and_on_the_free_desktop()
+    {
+        var screen = On(2560, 1600);
+        var box = DesktopGrid.IconSize(new SizeDip(76, 86), screen);
+        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.3, 0.3, 4 * box.W, 0.3), false, screen, box));
+        var config = Assert.IsAssignableFrom<IHoldsDesktopItems>(fence.Config);
+        config.Items = ["a", "b", "c", "d", "e", "f"];
+        var view = View(Made, fence);
+        var layout = FenceCells.Of(fence.Rect, config, screen, box);
+
+        for (var slot = 0; slot < 6; slot++)
+        {
+            var drawn = GridGeometry.PaintedCell(FenceCells.Cell(layout, slot), screen, 1.5);
+            var (x, y) = GridGeometry.FractionAt(new DipPoint(drawn.X + (drawn.Width / 2), drawn.Y + (drawn.Height / 2)), screen);
+            var landing = new FracRect(x - (box.W / 2), y - (box.H / 2), box.W, box.H);
+
+            var cell = DesktopFences.DropCell(view, landing, screen, box, new HashSet<string>());
+
+            Assert.Equal(FenceCells.Cell(layout, Math.Min(slot, config.Items.Count)), cell);
+            Assert.True(GridGeometry.PaintedCell(cell, screen, 1.5) == drawn, $"slot {slot}");
+        }
+
+        // The title rows are drawn as tall as the stretched grid's rows: the body starts where the first cell is drawn.
+        var title = GridGeometry.PaintedCell(fence.Rect with { H = FenceCells.TitleHeight(screen) }, screen, 1.5);
+        Assert.Equal(title.Bottom, GridGeometry.PaintedCell(FenceCells.Cell(layout, 0), screen, 1.5).Y, 6);
+
+        // On the free desktop the landing itself.
+        var free = new FracRect(0.05, 0.05, box.W, box.H);
+        Assert.Equal(free, DesktopFences.DropCell(view, free, screen, box, new HashSet<string>()));
+    }
+
+    [Fact]
+    public void S19345_a_fences_cells_are_told_in_each_displays_own_stretch()
+    {
+        // Regression: the host told every display the first display's stretch, so on a second display of another shape
+        // a fence drew its title bar and items off its stretched cells.
+        foreach (var (w, h) in new[] { (2560.0, 1600.0), (3440.0, 1440.0), (1080.0, 1920.0) })
+        {
+            var screen = On(w, h);
+            var box = DesktopGrid.IconSize(new SizeDip(76, 86), screen);
+            var fence = new FracRect(0.3, 0.3, 3 * box.W, FenceCells.TitleHeight(screen) + (2 * box.H));
+
+            var (title, cell) = FenceCells.InContent(screen, box);
+
+            // In the content's DIPs: what the display draws, over its one zoom.
+            var drawn = GridGeometry.PaintedCell(fence with { H = FenceCells.TitleHeight(screen) }, screen, 1);
+            Assert.InRange(title, (drawn.Height - 1) / screen.Zoom, (drawn.Height + 1) / screen.Zoom);
+            Assert.Equal(FenceCells.TitleHeight(screen) * h / screen.Zoom, title, 6);
+            Assert.Equal(box.W * w / screen.Zoom, cell.Width, 6);
+            Assert.Equal(box.H * h / screen.Zoom, cell.Height, 6);
+        }
+    }
 }

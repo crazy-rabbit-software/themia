@@ -1,0 +1,125 @@
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Themia.Core.Files;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.WinUI;
+
+namespace Themia.App.Shell;
+
+/// <summary>
+/// [S-19345] The desktop's items as the cards of one display read them: the host's one listing and selection
+/// (<paramref name="inner"/>) in every member, but a fence's cells counted on this display (<see cref="IDesktopFences.Cells"/>):
+/// a view shown on two displays of other shapes stretches its grid on each by that one's ([S-19305]), so a fence's title
+/// rows and boxes are drawn in this display's stretch, never the first display's that shows the view.
+/// </summary>
+internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow surface) : IDesktopItems
+{
+    private IDesktopFences? _fences;
+    private IDesktopFences? _fencesOf;
+
+    public IReadOnlyList<DesktopItem> Items => inner.Items;
+
+    public bool Active => inner.Active;
+
+    public string? RenamingWidget => inner.RenamingWidget;
+
+    public string? DropTargetWidget => inner.DropTargetWidget;
+
+    /// <summary>The host's fences, their cells asked on this display.</summary>
+    public IDesktopFences Fences
+    {
+        get
+        {
+            var now = inner.Fences;
+            if (!ReferenceEquals(now, _fencesOf) || _fences is null)
+            {
+                (_fencesOf, _fences) = (now, new SurfaceFences(now, surface));
+            }
+
+            return _fences;
+        }
+    }
+
+    public event Action? Changed
+    {
+        add => inner.Changed += value;
+        remove => inner.Changed -= value;
+    }
+
+    public DesktopItem? Find(string? key) => inner.Find(key);
+
+    public bool IsSelected(string key) => inner.IsSelected(key);
+
+    public bool ShowsFocus(string key) => inner.ShowsFocus(key);
+
+    public bool IsFocused(string key) => inner.IsFocused(key);
+
+    public (int Position, int Count)? PositionOf(string key) => inner.PositionOf(key);
+
+    public bool IsCut(string key) => inner.IsCut(key);
+
+    public IconSurface? GroundOf(string? widgetId) => inner.GroundOf(widgetId);
+
+    public void Press(string key, bool ctrl, bool shift, string? widgetId) => inner.Press(key, ctrl, shift, widgetId);
+
+    public void Release(string key) => inner.Release(key);
+
+    public void Context(string key, int screenX, int screenY, nint owner, bool classic) => inner.Context(key, screenX, screenY, owner, classic);
+
+    public bool Key(WidgetKey key, bool shift, string? widgetId) => inner.Key(key, shift, widgetId);
+
+    public bool Type(char character) => inner.Type(character);
+
+    public void Open(string key) => inner.Open(key);
+
+    public ItemDragOffer? BeginDrag(string key, nint window) => inner.BeginDrag(key, window);
+
+    public DragPicture? DragPicture(ItemDragOffer drag) => inner.DragPicture(drag);
+
+    public void EndDrag(ItemDragOffer drag) => inner.EndDrag(drag);
+
+    public bool Dragging(string key) => inner.Dragging(key);
+
+    public void SetDropTarget(string? widgetId) => inner.SetDropTarget(widgetId);
+
+    public string? CommitRename(string key, string text) => inner.CommitRename(key, text);
+
+    public void CancelRename() => inner.CancelRename();
+
+    public string? RenameTo(string key, string name) => inner.RenameTo(key, name);
+
+    public Task<DesktopItemFacts?> FactsAsync(DesktopItem item) => inner.FactsAsync(item);
+
+    public bool TryIcon(DesktopItem item, int pixels, out ImageSource? image) => inner.TryIcon(item, pixels, out image);
+
+    public Task<ImageSource?> IconAsync(DesktopItem item, int pixels) => inner.IconAsync(item, pixels);
+
+    /// <summary>[S-19345] The host's fences, a fence's cells counted on <paramref name="surface"/>'s display.</summary>
+    private sealed class SurfaceFences(IDesktopFences inner, DesktopWindow surface) : IDesktopFences
+    {
+        public bool DeskDragRunning => inner.DeskDragRunning;
+
+        public string? DesktopFolder => inner.DesktopFolder;
+
+        public FenceCellsDip Cells(string fenceId) => surface.FenceCellsHere(fenceId) ?? inner.Cells(fenceId);
+
+        public void RollUp(string fenceId, bool rolledUp) => inner.RollUp(fenceId, rolledUp);
+
+        public void Scroll(string fenceId, int rows) => inner.Scroll(fenceId, rows);
+
+        public void Rename(string fenceId, string name) => inner.Rename(fenceId, name);
+
+        public void Remove(string fenceId, bool putBack) => inner.Remove(fenceId, putBack);
+
+        public DropEffect DropFiles(string fenceId, Themia.App.Widgets.IWidgetDrag drag) => inner.DropFiles(fenceId, drag);
+
+        public void Paste(string fenceId) => inner.Paste(fenceId);
+
+        public void NewFolder(string fenceId) => inner.NewFolder(fenceId);
+
+        public bool Band(string fenceId, PointerRoutedEventArgs press) => inner.Band(fenceId, press);
+
+        public Task<IReadOnlyList<FoundFile>> SearchAsync(FenceRuleSet rules, FenceQuery query, CancellationToken token) => inner.SearchAsync(rules, query, token);
+    }
+}

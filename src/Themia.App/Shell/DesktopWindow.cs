@@ -303,6 +303,14 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     /// <summary>[S-2444] The content scale a widget of this display is drawn at: what its sizing is multiplied by.</summary>
     internal double ContentScaleOf(WidgetInstance widget) => ContentScale(widget);
 
+    /// <summary>[S-19345] The desktop's items as this display's cards read them: a fence's cells counted on this display.</summary>
+    internal Themia.Sdk.WinUI.IDesktopItems DeskItems => _deskItems ??= new SurfaceDesktopItems(Services.Files.HostDesktopItems.Instance, this);
+
+    private SurfaceDesktopItems? _deskItems;
+
+    /// <summary>[S-19345] A fence's title bar and box in its card's content DIPs on this display; null where its metrics cannot be read.</summary>
+    internal Themia.Sdk.WinUI.FenceCellsDip? FenceCellsHere(string fenceId) => Metrics.IsUsable ? _host.Cells(fenceId, Metrics) : null;
+
     /// <summary>The id of the view this surface is currently showing.</summary>
     public string CurrentViewId => ViewForThisMonitor(_host.State).Id;
 

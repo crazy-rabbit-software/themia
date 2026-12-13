@@ -7692,6 +7692,13 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
 - **[S-19344]** **A display that changes size or scale while showing a view writes nothing**: its metrics keep the view's
   layout and carry the new display size, the cards refit at the new zoom ([S-19304]), and no settle (the made-on
   screen, the grid lines, the work areas) finds anything to write. Tests `ScreenFitEditTests.S19344_`; the displays check.
+- **[S-19345]** **Icons on a stretched display stand on its stretched cells**: a fence's title rows and body cells, the
+  free desktop's cells, and the drop cell under the pointer (`DesktopFences.DropCell`) are fractions of the layout, so
+  the cell a drop lands on is the cell drawn there, in a fence's body and on the free desktop. The fence's view is
+  told its title bar and box in its content's DIPs on its own display (`FenceCells.InContent`; a card reads the
+  desktop's items through its surface, `SurfaceDesktopItems`): until 2026-12-13 the host told every display the first
+  display's stretch, so on a second display of another shape a fence drew its items off its cells. Tests
+  `ScreenFitEditTests.S19345_`.
 - **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
   to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
   area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for

@@ -467,16 +467,26 @@ internal sealed partial class AppHost : IDesktopFences
     }
 
     /// <summary>
-    /// [S-13019] A fence's title bar and cells in the DIPs of its card's content. [S-19305] The card's content is drawn at the
-    /// display's one zoom, the grid stretched under it: the layout's DIPs, each axis as long as its cells are drawn there.
+    /// [S-13019] A fence's title bar and cells in the DIPs of its card's content, on the first display that shows its view.
+    /// A card on a display asks through its surface (<see cref="Cells(string, ScreenMetrics?)"/>, [S-19345]).
     /// </summary>
-    public FenceCellsDip Cells(string fenceId)
-        => DesktopFences.Find(State, fenceId) is { } at && ScreenOfView(at.View.Id) is { IsUsable: true } screen
-            ? new FenceCellsDip(FenceCells.TitleHeight(screen) * screen.Height * screen.StretchDown, Stretched(DeskItemBox(screen), screen))
-            : new FenceCellsDip(FenceGrid.TitleDip, DeskCellDip);
+    public FenceCellsDip Cells(string fenceId) => Cells(fenceId, null);
 
-    /// <summary>[S-19305] <paramref name="box"/> (layout DIPs) as long as its cells are drawn on <paramref name="screen"/>'s display, at its zoom.</summary>
-    private static SizeDip Stretched(SizeDip box, ScreenMetrics screen) => new(box.Width * screen.StretchAcross, box.Height * screen.StretchDown);
+    /// <summary>
+    /// [S-13019] [S-19345] A fence's title bar and cells in the DIPs of its card's content on the display whose view metrics
+    /// are <paramref name="on"/> (null: the first display showing its view): the layout's DIPs, each axis as long as that
+    /// display draws its cells (<see cref="FenceCells.InContent"/>).
+    /// </summary>
+    internal FenceCellsDip Cells(string fenceId, ScreenMetrics? on)
+    {
+        if (DesktopFences.Find(State, fenceId) is not { } at || (on ?? ScreenOfView(at.View.Id)) is not { IsUsable: true } screen)
+        {
+            return new FenceCellsDip(FenceGrid.TitleDip, DeskCellDip);
+        }
+
+        var (title, box) = FenceCells.InContent(screen, DeskIconSize(screen));
+        return new FenceCellsDip(title, box);
+    }
 
     /// <summary>[S-13019] A desktop icon's box on the widget grid of <paramref name="screen"/>, in the layout's DIPs: what a fence's cell is.</summary>
     private SizeDip DeskItemBox(ScreenMetrics screen)
