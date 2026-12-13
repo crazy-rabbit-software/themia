@@ -84,6 +84,15 @@ public readonly record struct ItemGrid(double Cell, double Scale = 1)
     /// </summary>
     public double Whole(double length) => Cells(length) * Pitch * Usable(AxisStretch);
 
+    /// <summary>
+    /// [S-19324] <paramref name="cells"/> whole cells laid end to end (a gap of that many blocks), each as long as it stands
+    /// on the axis chosen (<see cref="Across"/>, <see cref="Down"/>); the pitch's where none is.
+    /// </summary>
+    public double Span(int cells) => Math.Max(0, cells) * Pitch * Usable(AxisStretch);
+
+    /// <summary>[S-19324] How much longer a cell is on the axis chosen than <see cref="Pitch"/> (1 where none is).</summary>
+    public double Stretch => Usable(AxisStretch);
+
     private static double Usable(double stretch) => double.IsFinite(stretch) && stretch > 0 ? stretch : 1;
 
     /// <summary>Whether <paramref name="length"/> is a whole number of cells, within <paramref name="tolerance"/> DIP.</summary>
