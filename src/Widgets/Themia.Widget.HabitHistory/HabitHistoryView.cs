@@ -35,7 +35,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
     private readonly Canvas _heat = new() { Visibility = Visibility.Collapsed, Margin = ListEdge.Margin };
     private readonly List<Border> _heatCells = [];
     private readonly List<TextBlock> _heatNames = [];
-    private (bool PerHabit, int Weeks, double Box, int Habits) _heatShape;
+    private (bool PerHabit, int Weeks, double Box, double Tall, int Habits) _heatShape;
 
     /// <summary>[S-19227] Why there is no grid: no pool, no list, no habit.</summary>
     private readonly MessageView _message = new();
@@ -219,7 +219,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
 
         // [S-19223] A grid per habit: every habit's block the card reaches, touching, the last cut by its foot.
         var grids = plan.PerHabit ? HabitHeatmap.Blocks(height, count, plan) : 1;
-        var shape = (plan.PerHabit, plan.Weeks, plan.Box, grids);
+        var shape = (plan.PerHabit, plan.Weeks, plan.Box, plan.Tall, grids);
         if (shape != _heatShape)
         {
             BuildHeatCells(plan, grids);
@@ -246,8 +246,15 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
             for (var i = 0; i < periods.Count; i++)
             {
                 var cell = _heatCells[(g * periods.Count) + i];
-                Canvas.SetLeft(cell, ItemSize.OnPixels((i / HabitHeatmap.Rows) * plan.Box, scale));
-                Canvas.SetTop(cell, ItemSize.OnPixels(y + ((i % HabitHeatmap.Rows) * plan.Box), scale));
+                // [S-19332] Each box from its edge on whole device pixels to the next one's, so boxes of a stretched length
+                // (not whole pixels) still touch.
+                var (column, line) = (i / HabitHeatmap.Rows, i % HabitHeatmap.Rows);
+                var left = ItemSize.OnPixels(column * plan.Box, scale);
+                var top = ItemSize.OnPixels(y + (line * plan.Tall), scale);
+                Canvas.SetLeft(cell, left);
+                Canvas.SetTop(cell, top);
+                cell.Width = ItemSize.OnPixels((column + 1) * plan.Box, scale) - left;
+                cell.Height = ItemSize.OnPixels(y + ((line + 1) * plan.Tall), scale) - top;
 
                 cell.Visibility = Visibility.Visible;
                 if (periods[i] is not { } period)
@@ -333,8 +340,8 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
                 var cell = new Border
                 {
                     Width = plan.Box,
-                    Height = plan.Box,
-                    Padding = new Thickness(plan.Pad),
+                    Height = plan.Tall,
+                    Padding = new Thickness(plan.Pad, plan.PadDown, plan.Pad, plan.PadDown),
                     Background = Family.Brush(ColourRole.Clear),
                     Child = new Border
                     {

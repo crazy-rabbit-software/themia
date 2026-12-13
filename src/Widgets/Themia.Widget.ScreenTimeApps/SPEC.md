@@ -54,6 +54,8 @@ sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `T
 - **[S-3354]** Keys: the list's (Up/Down, PgUp/PgDn, Home/End move the cursor, which lights the app; Enter selects); Left /
   Right step the day (a day period); Escape lets the cursor go.
 - View links: with the period Day it shows the day selected on the view, as far as its steps reach ([S-11928]).
+- **[S-19331]** **Screen time's app list counts its day line and its items down the card's grid** (`ScreenTimeAppsView`):
+  the band over the items in whole cells down, the items held on the card's grid, not the default one.
 
 Needs a manual pass: the list on a live desktop (real apps tracked and listed with their icons, an app lit across Screen time
 and its apps, the keys through the lease), never in a render or a test, which track nothing.
