@@ -59,11 +59,18 @@ internal sealed partial class CalendarView
         var bars = CalendarFit.Bars(Events, Birthdays, start, days, zone, singleTimed: false);
         var barLine = CalendarFit.ChipLine;
         var bandLines = Math.Min(CalendarFit.LaneCount(bars), 1);
-        var bodyHeight = Math.Max(0, height - CalendarSizing.WeekHead - (bandLines * barLine));
+
+        // [S-19326] The heads and the band end on a grid line counted on the card's cells down (LineRules.Under: as many
+        // cells as where the view was made, each stretched), so the hours under them are the same rows on a display whose
+        // cells are taller.
+        var heads = CalendarSizing.WeekHead + (bandLines * barLine);
+        var headsTop = FamilySpace.ContentTop + Math.Max(0, _area.Height - height);
+        var over = _area.IsMeasured ? Math.Max(heads, LineRules.Under(_area.Grid(XamlRoot?.RasterizationScale ?? 1), headsTop, heads)) : heads;
+        var bodyHeight = Math.Max(0, height - over);
 
         // The heads, one row per band line (a bar sits in its lane's row: no margin of its own), the body.
         var grid = new Grid();
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = over > heads + LayoutMath.Tolerance ? new GridLength(over - (bandLines * barLine)) : GridLength.Auto });
         for (var lane = 0; lane < bandLines; lane++)
         {
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(barLine) });
@@ -171,7 +178,7 @@ internal sealed partial class CalendarView
         var under = Math.Max(0, height + lift - band);
         var rowsWanted = CalendarSizing.ClampWeekRows((_config as CalendarStripConfig)?.WeekRows ?? CalendarSizing.DefaultWeekRows);
         var rowsArea = _area.IsMeasured
-            ? new WidgetArea(width, Math.Max(0, under - FamilySpace.Inset), _area.Cell, XamlRoot?.RasterizationScale ?? 1)
+            ? _area with { Width = width, Height = Math.Max(0, under - FamilySpace.Inset), Scale = XamlRoot?.RasterizationScale ?? 1 }
             : new WidgetArea(width, rowsWanted * FamilyShape.Row1);
 
         // [S-17685] The week's seven days share the card's width, edge to edge (WR-18: a week is its seven days at every size).
@@ -293,7 +300,7 @@ internal sealed partial class CalendarView
         var lift = _stated ? 0 : FamilySpace.ContentTop;
         var rowsWanted = CalendarSizing.ClampWeekRows((_config as CalendarDayConfig)?.Rows ?? CalendarSizing.DefaultDayRows);
         var area = _area.IsMeasured
-            ? new WidgetArea(width, Math.Max(0, height + lift - FamilySpace.Inset), _area.Cell, XamlRoot?.RasterizationScale ?? 1)
+            ? _area with { Width = width, Height = Math.Max(0, height + lift - FamilySpace.Inset), Scale = XamlRoot?.RasterizationScale ?? 1 }
             : new WidgetArea(width, rowsWanted * FamilyShape.Row1);
         // The rows' list stands the card's inset over its host's top (ListEdge): under the period's line that room is given
         // back, so the first row starts on the line's foot, on its grid line, and the last ends on the card's foot (WR-1, WR-6).

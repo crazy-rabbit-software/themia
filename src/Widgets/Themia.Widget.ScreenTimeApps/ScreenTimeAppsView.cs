@@ -126,15 +126,18 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     /// <summary>[S-12815] Under the day line the items start under it and have the room under it; with none, on the card's top edge.</summary>
     private void Size()
     {
-        var over = ScreenTimeAppsModule.DayLine(_config.Period);
+        var over = Over();
         _list.Size(_area.IsMeasured ? _area with { Height = Math.Max(0, _area.Height - over) } : _area);
     }
+
+    /// <summary>[S-19331] The day line's band in whole cells down the card's grid (stretched where the display is); 0 with none.</summary>
+    private double Over() => ScreenTimeAppsModule.DayLine(_config.Period) is > 0 and var line ? _area.Grid().Down.Whole(line) : 0;
 
     /// <summary>
     /// [S-11510] The items the card holds whole: the room under the day's line down to the card's foot (the area stands one inset
     /// under the card's top, which the list's items take too); its rows' natural before it is measured.
     /// </summary>
-    private int Held() => ScreenTimeAppItems.Held(_area.IsMeasured ? _area.Height + FamilySpace.Inset - ScreenTimeAppsModule.DayLine(_config.Period) : double.NaN, _config, ItemGrid.Default());
+    private int Held() => ScreenTimeAppItems.Held(_area.IsMeasured ? _area.Height + FamilySpace.Inset - Over() : double.NaN, _config, _area.Grid());
 
     /// <summary>
     /// [S-3351] [S-11510] The items the card holds; when apps are left over the last is "Other", so the items add up to the

@@ -22,7 +22,7 @@ public static class ContactItems
     public const double SearchHeight = FamilyShape.Button;
 
     /// <summary>[S-15775] The field's band over the people: the control in whole grid cells (30 on the default grid).</summary>
-    public static double Band(ItemGrid grid) => ItemSize.Optimal(SearchHeight, grid);
+    public static double Band(ItemGrid grid) => ItemSize.Optimal(SearchHeight, grid.Down);
 
     /// <summary>
     /// [S-18784] The field's band where it shows: the Search box setting's own band (<see cref="Band(ItemGrid)"/>) over the

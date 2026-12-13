@@ -15,14 +15,32 @@ namespace Themia.Core.Habits;
 /// <param name="Name">[S-19223] A habit's name row over its own grid (whole grid cells); 0 for the list's one grid.</param>
 public sealed record HabitHeatmapPlan(bool PerHabit, int Weeks, double Box, double Name = 0)
 {
-    /// <summary>[S-19223] The mark drawn in a box: the box less <see cref="HabitHeatmap.Gap"/>, half of it the padding on each side.</summary>
-    public double Cell => Math.Max(1, Box - HabitHeatmap.Gap);
+    /// <summary>
+    /// [S-19332] A box's height: its width on square cells; on a display whose cells are longer down than across, as many
+    /// cells down as across, each stretched (<see cref="Box"/> its width).
+    /// </summary>
+    public double Tall
+    {
+        get => _tall > 0 ? _tall : Box;
+        init => _tall = double.IsFinite(value) ? Math.Max(0, value) : 0;
+    }
 
-    /// <summary>[S-19223] The padding inside a box round its mark.</summary>
+    private readonly double _tall;
+
+    /// <summary>
+    /// [S-19223] The mark drawn in a box: the box less <see cref="HabitHeatmap.Gap"/>, half of it the padding on each side.
+    /// [S-19332] Square in a box stretched one way (its shorter side less the gap), centred in it.
+    /// </summary>
+    public double Cell => Math.Max(1, Math.Min(Box, Tall) - HabitHeatmap.Gap);
+
+    /// <summary>[S-19223] The padding inside a box round its mark, at its sides.</summary>
     public double Pad => (Box - Cell) / 2;
 
+    /// <summary>[S-19332] The padding inside a box over and under its mark.</summary>
+    public double PadDown => (Tall - Cell) / 2;
+
     /// <summary>The height of one grid: seven rows of boxes, touching.</summary>
-    public double GridHeight => Weeks == 0 ? 0 : HabitHeatmap.Rows * Box;
+    public double GridHeight => Weeks == 0 ? 0 : HabitHeatmap.Rows * Tall;
 
     /// <summary>[S-19223] One habit's block (its name row over its grid), or the list's one grid.</summary>
     public double Block => Name + GridHeight;
@@ -115,11 +133,14 @@ public static class HabitHeatmap
     /// </summary>
     public static HabitHeatmapPlan Plan(double width, bool perHabit, ItemGrid grid)
     {
-        var box = BoxOf(perHabit, grid);
+        // [S-19332] A box's width counted across, its height and the name row down: on stretched cells as many cells as on
+        // square ones, each stretched.
+        var (across, down) = (grid.Across, grid.Down);
+        var box = BoxOf(perHabit, across);
         var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
-        var weeks = ItemSize.Count(room, box, grid, least: 1);
+        var weeks = ItemSize.Count(room, (perHabit ? PerHabitCell : SharedCell) + Gap, across, least: 1);
         var whole = Math.Clamp((int)Math.Floor((room + LayoutMath.Tolerance) / box), 1, weeks);
-        return new HabitHeatmapPlan(perHabit, weeks, box, perHabit ? NameOf(grid) : 0) { History = whole };
+        return new HabitHeatmapPlan(perHabit, weeks, box, perHabit ? NameOf(down) : 0) { History = whole, Tall = BoxOf(perHabit, down) };
     }
 
     /// <summary>

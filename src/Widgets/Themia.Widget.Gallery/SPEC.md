@@ -117,6 +117,9 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
 - **[S-1620]** Pictures (Gallery widget): a slide can be held for as little as **1 s** (`GalleryConfig.MinSlideSeconds`;
   the menu's slide time starts there, up to an hour, typed), as the original's S-09/S-18. Stored values are clamped to
   1..3600 s.
+- **[S-19333]** **On stretched cells the grid, the scatter and the mosaic show the cells they showed where the view was made**
+  (`GalleryPlan.Cells`, `ShownIn`): a cell is counted at its side that much longer on its axis ([S-19305]), so the
+  same pictures stand in the same columns and rows, each cell stretched with the card. Tests `GalleryLayoutTests.S19333_`.
 
 Needs a manual pass: the widget on a live desktop ([S-769]..[S-773], [S-776], [S-777], [S-811]: a
 folder of real photos in every style, a picture added and removed while shown, Bing's photo of the day

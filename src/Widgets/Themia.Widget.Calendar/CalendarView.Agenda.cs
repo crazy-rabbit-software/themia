@@ -86,7 +86,7 @@ internal sealed partial class CalendarView
             items.Add(kit);
         }
 
-        var area = new Themia.Core.Widgets.WidgetArea(width, height);
+        var area = _area with { Width = width, Height = height };
         // [S-11540] The config's rows and lines at every size: the height was made for them.
         var plan = KitPlanner.Plan(area, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = Themia.Widget.Calendar.CalendarSizing.AgendaShown(agenda) });
 

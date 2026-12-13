@@ -56,6 +56,10 @@ Tests: `Tests/HabitHistoryTests.cs` (run by `tests/Themia.Modules.Tests`).
 - **[S-19227]** **No habit to draw** is the message base in place of the grid ([S-18670]), the habit widgets' one sentence
   (`HabitStates.Empty`): "Habits are not available." (no pool) and "No habits yet." plainly, a deleted list or lists that
   could not be read as a problem. Habits are added in the tracker. Tests `HabitHistoryTests.S19227_`.
+- **[S-19332]** **The habit history's boxes follow the stretched cells, their marks square** (`HabitHeatmap.Plan`,
+  `HabitHeatmapPlan.Tall`): a box as many cells across and down as where the view was made, each stretched, the weeks the
+  same; its mark the box's shorter side less the gap, centred; each box from its edge on whole device pixels to
+  the next one's, so boxes of a stretched length still touch. Tests `HabitHistoryTests.S19332_`.
 
 Needs a manual pass: its min, natural and max on the live desktop (showcase views, [S-1810]); a tick in the tracker seen
 in the grid at once, and a tap on a habit's current cell seen in the tracker.

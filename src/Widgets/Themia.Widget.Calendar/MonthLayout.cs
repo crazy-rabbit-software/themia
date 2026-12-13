@@ -123,9 +123,12 @@ public static class MonthLayouts
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         var columns = ItemSize.Columns(width, 7, grid);
 
-        var headerEnd = grid.Whole(top + FamilyType.Caption.LineHeight);
+        // [S-19326] Down the card: the header and the least week on the grid's cells down (stretched where the display is).
+        // The top is already on the stretched cells (the line's band): counted back onto them, as a part under others is
+        // (LineRules.Under), so the header takes as many cells as where the view was made.
+        var headerEnd = top + LineRules.Under(grid, top, FamilyType.Caption.LineHeight);
         var room = Math.Max(0, cardHeight - headerEnd);
-        var least = ItemSize.Optimal(events ? LeastRow + CalendarFit.ChipLine : LeastDotRow, grid);
+        var least = ItemSize.Optimal(events ? LeastRow + CalendarFit.ChipLine : LeastDotRow, grid.Down);
         var rows = Math.Clamp((int)Math.Floor((room + LayoutMath.Tolerance) / least), 1, CalendarSizing.MonthWeeks);
         var rowHeight = Math.Max(least, room / rows);
         var first = rows < CalendarSizing.MonthWeeks ? Math.Clamp(anchorRow - ((rows - 1) / 2), 0, CalendarSizing.MonthWeeks - rows) : 0;
