@@ -195,12 +195,47 @@ public sealed partial class ItemView : Grid
     private double _right;
     private double _room;
 
-    /// <summary>The face's padding: the one it was built with and the status mark's room at its right.</summary>
+    /// <summary>[S-19334] The room over and under its content on cells stretched down (0 on square cells).</summary>
+    private double _kept;
+
+    /// <summary>
+    /// The face's padding: the one it was built with, the status mark's room at its right and, on cells stretched down, the
+    /// room the stretch adds over and under its content (<see cref="Keep"/>).
+    /// </summary>
     private void Pad()
     {
         _padding ??= Padding;
         var basis = _padding.Value;
-        Padding = basis with { Right = basis.Right + _right };
+        Padding = new Thickness(basis.Left, basis.Top + _kept, basis.Right + _right, basis.Bottom + _kept);
+    }
+
+    /// <summary>
+    /// [S-19334] On cells stretched down (a display of another shape than the screen the view was made on) the item is its
+    /// whole cells, and its content, of a fixed height (its lines, its bar, a tile's parts), stands in the height the item had
+    /// where the view was made, centred in its box (<see cref="ItemGrid.Kept"/>): as a list's row, never pinned to the top over
+    /// an empty band. Across it lays as at any width. A row list's bar standing in its column takes the room instead: it is a
+    /// length. Read from the box its parent measures it in; an item sized by its content (no finite height) keeps none.
+    /// </summary>
+    private void Keep(double height)
+    {
+        if (!double.IsFinite(height))
+        {
+            return;
+        }
+
+        var standing = _style == ItemStyle.RowList && !_atValue && _bar.Visibility == Visibility.Visible;
+        var kept = standing ? 0 : ItemGrids.Of(this).Down.Kept(height).Offset;
+        if (Math.Abs(kept - _kept) > LayoutMath.Tolerance)
+        {
+            _kept = kept;
+            Pad();
+        }
+    }
+
+    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
+    {
+        Keep(availableSize.Height);
+        return base.MeasureOverride(availableSize);
     }
 
     /// <summary>
