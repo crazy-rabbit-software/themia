@@ -88,7 +88,9 @@ internal sealed class RenderHarness : IDisposable
     }
 
     /// <summary>A preview card host on the render's ticker and design; [S-9929] its kit cards replay <paramref name="fixtureState"/>.</summary>
-    public NoticeRender.RenderCardHost CardHost(string? fixtureState = null) => new(Ticker) { Design = Design, FixtureState = fixtureState };
+    /// <summary>[S-19320] <paramref name="cells"/>: the cards are drawn as on a display whose grid cells are that much longer across and down.</summary>
+    public NoticeRender.RenderCardHost CardHost(string? fixtureState = null, (double Across, double Down)? cells = null)
+        => new(Ticker) { Design = Design, FixtureState = fixtureState, Cells = cells };
 
     /// <summary>A card the render built: detached on dispose.</summary>
     public WidgetCard Track(WidgetCard card)

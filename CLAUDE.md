@@ -57,10 +57,12 @@ Themia.exe --render widget <Kind> <out.png> [w h] [--theme light|dark] [--state 
            [--trend none|arrow|line] [--span n]   # a single metric drawing that trend, its graph over that span [S-14712]
            [--layout-json <out.json>]   # every card's item boxes, grid pitch and the ink outside its items [S-12831]
            [--hover fx,fy] [--pressed fx,fy]   # the item or control at that point of every card (fractions) as under the pointer [S-12831]
+           [--cells across,down]   # as on a display whose grid cells are that much longer (1,1.2: down): the box that much
+           # larger, the content at the same zoom, the card's CellStretch that pair; --layout-json adds the stretch [S-19320]
            # scripts/item-check.py and scripts/gap-check.py judge the kinds against docs/WIDGET-RULES.md (exit 1 on a finding)
 Themia.exe --render widget-batch <jobs.json> [--theme dark] [--timeout s]   # many --render widget renders in one process [S-14340]:
            # {"jobs": [{"id", "args": [<what follows --render widget>]}]}; the checks' renders go through it (scripts/renders.py)
-Themia.exe --render catalog <out.json>   # every kind of the build: id, project, traits, styles, states [S-14342]
+Themia.exe --render catalog <out.json>   # every kind of the build: id, project, traits, styles, rooms (each style's sizing room, the axes it keeps), states [S-14342] [S-19322]
 Themia.exe --render iconpicker <out.png> [--search t] [--initials]
 Themia.exe --render viewbar|notices|menu|motion|grid <outDir>   # notices takes --theme: every notice shape [S-881a]
 Themia.exe --render desktop <outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly]   # a stand-in desktop

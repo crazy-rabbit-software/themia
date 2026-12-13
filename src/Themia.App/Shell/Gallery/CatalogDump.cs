@@ -15,8 +15,8 @@ namespace Themia.App.Shell.Gallery;
 /// [S-14342] Debug only: every widget kind this build has, for the checks and the widget audit, from the catalog itself
 /// (never a folder name or a regex over the sources, which missed the families' own ids).
 /// <c>Themia.exe --render catalog &lt;out.json&gt;</c> writes <c>{"kinds": [{"id", "project", "traits", "styles",
-/// "states"}]}</c>: the kind's id, the module project that declares it (a family declares several), its traits, its
-/// styles and the states its renders offer (<c>--state</c>): each kind's card is built at its natural size with its
+/// "rooms", "states"}]}</c>: the kind's id, the module project that declares it (a family declares several), its traits, its
+/// styles, [S-19322] each look's sizing room by style name (and the axes it keeps: <c>"Standard keepsHeight"</c>) ("" its default config's) and the states its renders offer (<c>--state</c>): each kind's card is built at its natural size with its
 /// default config on a preview host, as a render builds it, and asked once it has loaded (a card that shows its Set up
 /// is run for the preview first, as a render does). [S-69] <c>Themia.exe --render states &lt;Kind&gt;</c> prints one
 /// kind's entry the same way, on stdout: never scrape a render's error text for them.
@@ -104,6 +104,20 @@ internal static class CatalogDump
             }
 
             json.WriteEndArray();
+
+            // [S-19322] How each look's parts take a larger box (its sizing's room: Face scales as one, keeping its shape;
+            // an axis it keeps after it, "keepsHeight", "keepsWidth"), by style ("" the kind's default config): what the
+            // stretch check tells a fixed-shape face from items by.
+            json.WriteStartObject("rooms");
+            json.WriteString(string.Empty, Room(SizeFit.Of(WidgetConfig.CreateDefault(kind))));
+            foreach (var style in WidgetStyles.For(kind))
+            {
+                var config = WidgetConfig.CreateDefault(kind);
+                WidgetStyles.Set(config, style.Value);
+                json.WriteString(style.Name, Room(SizeFit.Of(config)));
+            }
+
+            json.WriteEndObject();
             json.WriteStartArray("states");
             foreach (var state in card.View is IWidgetPreviewState preview ? preview.PreviewStates : [])
             {
@@ -129,5 +143,9 @@ internal static class CatalogDump
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         return File.Create(path);
     }
+
+    /// <summary>[S-19322] A sizing's room and the axes it keeps, as the catalog writes them: "Picture keepsHeight".</summary>
+    private static string Room(WidgetSizing sizing)
+        => string.Join(' ', new[] { sizing.Room.ToString(), sizing.KeepsHeight ? "keepsHeight" : "", sizing.KeepsWidth ? "keepsWidth" : "" }.Where(p => p.Length > 0));
 }
 #endif
