@@ -124,7 +124,14 @@ public enum MetricArrangement
 /// whether the graph is the row's sparkline beside the value (<paramref name="Spark"/>: a card one row tall) and the detail
 /// the graph is drawn in (Detailed only where its share holds what it writes). DIPs of the card's box.
 /// </summary>
-public readonly record struct MetricLook(MetricFace Face, double Reading, double Graph, bool Spark = false, ChartDetail Detail = ChartDetail.Simple);
+public readonly record struct MetricLook(MetricFace Face, double Reading, double Graph, bool Spark = false, ChartDetail Detail = ChartDetail.Simple)
+{
+    /// <summary>
+    /// [S-19338] How far under the card's top edge a face with no graph under it stands, on cells stretched down: its
+    /// <see cref="Reading"/> is the height it had where the view was made, centred in the card (0 on square cells, and with a graph).
+    /// </summary>
+    public double Over { get; init; }
+}
 
 /// <summary>
 /// [S-14706] What a click on a single metric opens (owner, 2026-11-20: "they should open the datasource when clicked /
@@ -374,7 +381,10 @@ public static class MetricRules
     /// the graph the rest. The reading is the row while the card is under three rows or the reading's share is one row, else
     /// the readout.</item>
     /// </list>
-    /// A box not laid out yet (no height) is the row with no graph.
+    /// A box not laid out yet (no height) is the row with no graph. [S-19338] A face with no graph under it (the row, the
+    /// readout, the row with its sparkline) on cells stretched down is the face it was where the view was made, its height
+    /// that one, centred in the card (<see cref="ItemGrid.Kept"/>, <see cref="MetricLook.Over"/>): nothing scaled, nothing more
+    /// shown (a reason line the plain face has no room for), no band at the foot. A graph is a length: it takes the room.
     /// </summary>
     public static MetricLook Look(double height, MetricTrend trend, ChartDetail detail, ItemGrid grid)
     {
@@ -393,7 +403,7 @@ public static class MetricRules
         {
             // [S-15726] Any card taller than its one row draws the readout, scaled to fill: a row stood in a taller card
             // floating, its bands over and under it (240 x 50, WR-1).
-            return new MetricLook(cells > row ? MetricFace.Readout : MetricFace.Row, height, 0);
+            return Kept(new MetricLook(cells > row ? MetricFace.Readout : MetricFace.Row, height, 0), grid);
         }
 
         if (cells < 2)
@@ -403,7 +413,7 @@ public static class MetricRules
 
         if (cells <= row)
         {
-            return new MetricLook(MetricFace.Row, height, 0, Spark: true);
+            return Kept(new MetricLook(MetricFace.Row, height, 0, Spark: true), grid);
         }
 
         var graph = grid.Cells(GraphLeast(detail, grid));
@@ -419,6 +429,13 @@ public static class MetricRules
         var top = Math.Min(height, reading * pitch);
         var face = rows >= 3 && reading > row ? MetricFace.Readout : MetricFace.Row;
         return new MetricLook(face, top, Math.Max(0, height - top), Detail: detail);
+    }
+
+    /// <summary>[S-19338] A face with no graph under it, in the height it had where the view was made, centred in the card.</summary>
+    private static MetricLook Kept(MetricLook look, ItemGrid grid)
+    {
+        var (over, kept) = grid.Down.Kept(look.Reading);
+        return look with { Reading = kept, Over = over };
     }
 
     /// <summary>
