@@ -7708,7 +7708,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   changed; Fit to this display with pictures before and after. PASS or FAIL per line.
 - **[S-19350]** **Fit to this display** (owner, 2026-12-13: "that screen becomes the view's own, cards snap to square cells,
   small gaps possible"): a command in a view's card on the Views page, last after Show on this display, its caption
-  "Lines its widgets up again for this screen's shape, at the size they have here". "This display" is the one whose edit
+  "Lines its widgets up for this screen's shape" (it fits the row beside the button). "This display" is the one whose edit
   bar the page hangs from. Shown only where it does something (`ViewsMenu.FitsHere`, `ViewFit.Target`): the display has
   settled ([S-854]), the view has a made-on screen, and the screen it would be fitted to has another grid than the view's
   (another shape; a display of the view's shape at any size, or a DIP or two of rounding, offers nothing).
