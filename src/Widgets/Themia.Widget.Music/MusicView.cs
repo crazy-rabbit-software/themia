@@ -613,7 +613,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         /// </summary>
         private MusicLayout Plan(Size size)
         {
-            var laid = MusicPlan.Lay(_style, _shown, size.Width, size.Height, _template, _fit);
+            var laid = MusicPlan.Lay(_style, _shown, size.Width, size.Height, _template, _fit, ItemGrids.Of(this).StretchAcross);
             MeasureParts(laid);
             if (_fit.Ink.Count == 0)
             {
@@ -638,7 +638,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
                 return laid;
             }
 
-            laid = MusicPlan.Lay(_style, _shown, size.Width, size.Height, _template, _fit with { Ink = drawn });
+            laid = MusicPlan.Lay(_style, _shown, size.Width, size.Height, _template, _fit with { Ink = drawn }, ItemGrids.Of(this).StretchAcross);
             MeasureParts(laid);
             return laid;
         }
