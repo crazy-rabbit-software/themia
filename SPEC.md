@@ -7618,7 +7618,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `ItemGrid.Across`/`Down` count an item's whole cells on that axis (`ItemLayout.Size`, `TileLayout.Size`, `ItemSize.RowsOf`,
   `RowsAboveOf`, `NaturalOf`): a row stands as many stretched cells tall as it has cells, a list shows the same rows as
   where it was made. A fence's cells are the stretched icon boxes. Every kind's own layout counts the same way
-  ([S-19324]..[S-19335]); the stretch check judges it ([S-19323], [S-19337], WR-88). Tests `ScreenFitTests.S19305_`.
+  ([S-19324]..[S-19335], [S-19338]); the stretch check judges it ([S-19323], [S-19337], WR-88). Tests `ScreenFitTests.S19305_`.
 - **[S-19306]** **A fixed-shape face stays centred** (owner: "the shape of an image or icon should keep its aspect
   rati[o]"): a gauge, a glyph, a picture keeps its shape at the one zoom in the stretched box, centred as in any box
   larger than its shape.
@@ -7686,6 +7686,13 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   their box"); a tile or a row whose parts stay at the top over an empty band fails. A face of no items that fills its
   stretched card has no room between its parts, along the stretch, longer than its plain room times the stretch: the part
   that has a length takes what the stretch adds.
+- **[S-19338]** **A single metric with no graph under it stands centred in its stretched card** (`MetricRules.Look`,
+  `MetricLook.Over`, `MetricView`): the row, the readout and the row with its sparkline are, on cells stretched down, the face
+  they were where the view was made, in that height (`ItemGrid.Kept`), centred in the card: the readout and the reason line
+  under it stand as one block, nothing scaled, nothing more shown, no band at the foot. A graph is a length: it takes the room,
+  its reading's share counted in cells ([S-19327]). On square cells nothing moves. Tests `StretchedCellsTests.S19338_`. The
+  stretch check leaves a part the item's edge cuts (a readout's glyph whose line box runs past the card's top) out of what it
+  centres.
 - **[S-19340]** **A widget brought from a view made on another screen keeps its size** (the sizing rule: content decides
   the size): a paste, a cut moved, a drag handed to a display showing another view, unplaced icons placed. The payload
   knows the screen its rects are fractions of (`PlacementPayload.Basis`: the source view's made-on screen); on a view made

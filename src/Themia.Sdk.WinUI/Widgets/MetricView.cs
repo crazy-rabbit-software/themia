@@ -405,6 +405,9 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         // The item stands on the card's top edge: the view owns it, so the card's box is the view's.
         var height = _area.IsMeasured ? _area.Height : 0;
         var look = MetricRules.Look(height, trend, chosen, _area.IsMeasured ? _area.Grid() : ItemGrid.Default());
+
+        // [S-19338] On cells stretched down a face with no graph under it stands in the height it had, centred in the card.
+        _face.Margin = new Thickness(0, look.Over, 0, look.Over);
         var detail = look.Detail;
         var graphs = trend == MetricTrend.Line;
         var alone = look.Face == MetricFace.Graph;
@@ -464,7 +467,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
             // One row: the card's, or the reading's share over the graph.
             // [S-14705] The one row is the whole face (one item, the card edge to edge), not a repeated item: it is the box.
             var under = look.Graph > 0;
-            var face = under ? look.Reading : height;
+            var face = look.Reading;
             _row.VerticalAlignment = under ? VerticalAlignment.Top : VerticalAlignment.Stretch;
             _row.Height = under ? face : double.NaN;
             _row.Face(_area.IsMeasured && face > 0 ? face : double.NaN);
