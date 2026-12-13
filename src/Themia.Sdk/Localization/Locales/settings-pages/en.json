@@ -125,7 +125,7 @@
   "settingsPages.general.formatsAllWindows": "Every format follows Windows",
   "settingsPages.views.shownHereNow": "This display shows it now",
   "settingsPages.views.fitHere": "Fit to this display",
-  "settingsPages.views.fitHereCaption": "Lines its widgets up again for this screen's shape, at the size they have here",
+  "settingsPages.views.fitHereCaption": "Lines its widgets up for this screen's shape",
   "settingsPages.why.dayFirst": "Set its day first",
   "settingsPages.why.folderFirst": "Choose a folder first",
   "settingsPages.general.desktop": "Desktop icons",
