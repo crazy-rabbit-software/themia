@@ -7618,7 +7618,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `ItemGrid.Across`/`Down` count an item's whole cells on that axis (`ItemLayout.Size`, `TileLayout.Size`, `ItemSize.RowsOf`,
   `RowsAboveOf`, `NaturalOf`): a row stands as many stretched cells tall as it has cells, a list shows the same rows as
   where it was made. A fence's cells are the stretched icon boxes. Every kind's own layout counts the same way
-  ([S-19324]..[S-19335], [S-19338]); the stretch check judges it ([S-19323], [S-19337], WR-88). Tests `ScreenFitTests.S19305_`.
+  ([S-19324]..[S-19335], [S-19338]); the stretch check judges it ([S-19323], [S-19337], [S-19339], WR-88). Tests `ScreenFitTests.S19305_`.
 - **[S-19306]** **A fixed-shape face stays centred** (owner: "the shape of an image or icon should keep its aspect
   rati[o]"): a gauge, a glyph, a picture keeps its shape at the one zoom in the stretched box, centred as in any box
   larger than its shape.
@@ -7693,6 +7693,13 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   its reading's share counted in cells ([S-19327]). On square cells nothing moves. Tests `StretchedCellsTests.S19338_`. The
   stretch check leaves a part the item's edge cuts (a readout's glyph whose line box runs past the card's top) out of what it
   centres.
+- **[S-19339]** **An item says what it holds where it is not one item's content** (`ItemMark.Mark(element, ItemContent)`,
+  `SpanMark`; the dump's item `content` and `spans`): a calendar day's cell with its chips and a strip's day hold a list of
+  their own ("list"), a fence's body cell is a desktop icon's ("icon"), a timeline's event block is a span of time. The stretch
+  check judges each by its rule ([S-19337]): a list from its top (WR-5), an icon's cell as Windows draws it ("Desktop icons
+  keep Windows' look"), what stands in a span as the span's, its text at its start (WR-88: "a text may be a little longer or
+  shorter because less fits"). The hole rule holds only along an axis where the face has a part with a length (a bar, a plot):
+  a name at a row's start and a switch at its end leave the room between them the row's own.
 - **[S-19340]** **A widget brought from a view made on another screen keeps its size** (the sizing rule: content decides
   the size): a paste, a cut moved, a drag handed to a display showing another view, unplaced icons placed. The payload
   knows the screen its rects are fractions of (`PlacementPayload.Basis`: the source view's made-on screen); on a view made
