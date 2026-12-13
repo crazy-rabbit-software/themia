@@ -451,9 +451,10 @@ public static class MusicPlan
     /// [S-16502] The face of <paramref name="style"/> showing <paramref name="shown"/> in a card <paramref name="width"/> ×
     /// <paramref name="height"/> (the view's whole box, its top edge included), its times held to
     /// <paramref name="timeTemplate"/>; [S-16516] its texts as long as <paramref name="fit"/> measured them and its block
-    /// centred on its parts' ink (none given: the texts take the room, the block is centred on its boxes).
+    /// centred on its parts' ink (none given: the texts take the room, the block is centred on its boxes). [S-19335] On cells
+    /// <paramref name="across"/> times wider than where the view was made, the strip's seek bar takes the room the stretch adds.
     /// </summary>
-    public static MusicLayout Lay(MusicStyle style, IReadOnlyCollection<MusicPart> shown, double width, double height, string timeTemplate, MusicFit? fit = null)
+    public static MusicLayout Lay(MusicStyle style, IReadOnlyCollection<MusicPart> shown, double width, double height, string timeTemplate, MusicFit? fit = null, double across = 1)
     {
         ArgumentNullException.ThrowIfNull(shown);
         fit ??= MusicFit.None;
@@ -481,10 +482,10 @@ public static class MusicPlan
         // Full art's column stands on the foot's inset over its art, the art the card's (the picture's exemption).
         if (fit.Ink.Count == 0 || (s.Cover && s.Style == MusicStyle.FullArt))
         {
-            return Block(s, width, height, time, fit, 0, 0);
+            return Block(s, width, height, time, fit, 0, 0, across);
         }
 
-        var probe = Block(s, width, height, time, fit, 0, 0);
+        var probe = Block(s, width, height, time, fit, 0, 0, across);
         if (probe.Parts.Count == 0)
         {
             return probe;
@@ -496,14 +497,15 @@ public static class MusicPlan
             => probe.Parts.Where(p => at(p.Value)).Select(p => fit.Ink.TryGetValue(p.Key, out var ink) ? Math.Max(0, side(ink)) : 0).DefaultIfEmpty(0).Min();
         var over = Room(b => b.Y <= top + 0.5, ink => ink.Over);
         var under = Room(b => b.Bottom >= foot - 0.5, ink => ink.Under);
-        return over <= 0 && under <= 0 ? probe : Block(s, width, height, time, fit, over, under);
+        return over <= 0 && under <= 0 ? probe : Block(s, width, height, time, fit, over, under, across);
     }
 
     /// <summary>
     /// [S-16502] The block in a card <paramref name="width"/> × <paramref name="height"/>, its first ink <paramref name="over"/>
-    /// under its top and its last <paramref name="under"/> over its foot (in its own units: [S-16516], the room the inset takes).
+    /// under its top and its last <paramref name="under"/> over its foot (in its own units: [S-16516], the room the inset takes),
+    /// on cells <paramref name="across"/> times wider than where the view was made.
     /// </summary>
-    private static MusicLayout Block(Shown s, double width, double height, double time, MusicFit fit, double over, double under)
+    private static MusicLayout Block(Shown s, double width, double height, double time, MusicFit fit, double over, double under, double across)
     {
         var parts = new Dictionary<MusicSlot, MusicBox>();
         var (natural, least) = Blocks(s, time, fit);
@@ -529,7 +531,11 @@ public static class MusicPlan
         if (s.Style == MusicStyle.Strip)
         {
             var hr = RowHeight(s);
-            var used = Row(s, parts, 0, Down(hr), wide, hr, scale, time, fit);
+
+            // [S-19335] The width the card has only because its cells are stretched across, in the block's own units: the row
+            // is laid as in the card where the view was made, and its seek bar takes this.
+            var made = Math.Max(0, (width / (double.IsFinite(across) && across > 1 ? across : 1)) - (2 * Inset));
+            var used = Row(s, parts, 0, Down(hr), wide, hr, scale, time, fit, Math.Max(0, (room.Width - made) / scale));
             Shift(parts, Inset + ((room.Width - (used * scale)) / 2), 0);
             return new MusicLayout(scale, parts, false);
         }
@@ -691,12 +697,15 @@ public static class MusicPlan
     /// <summary>
     /// [S-16506] The strip, at most <paramref name="row"/> wide and <paramref name="height"/> tall in its own units: the line,
     /// the progress, the transport, 12 apart, each centred down the row; the line takes the width left as far as its words
-    /// reach (no line: the bar). Returns the width it took, in its own units.
+    /// reach (no line: the bar). Returns the width it took, in its own units. [S-19335] <paramref name="grown"/>: the width the
+    /// row has only from cells stretched across; the row is laid in the rest and the seek bar takes it (WR-88: the part that has
+    /// a length fills, the texts and the buttons keep their size), else it stays where the transport leaves it.
     /// </summary>
-    private static double Row(Shown s, Dictionary<MusicSlot, MusicBox> parts, double x, double y, double row, double height, double scale, double time, MusicFit fit)
+    private static double Row(Shown s, Dictionary<MusicSlot, MusicBox> parts, double x, double y, double row, double height, double scale, double time, MusicFit fit, double grown)
     {
         var least = RowWidth(s, time, natural: false, fit);
-        var spare = Math.Max(0, row - least);
+        grown = s.Progress && s.Bar ? Math.Clamp(grown, 0, Math.Max(0, row - least)) : 0;
+        var spare = Math.Max(0, row - grown - least);
         var at = 0.0;
         if (s.Text)
         {
@@ -709,7 +718,7 @@ public static class MusicPlan
 
         if (s.Progress)
         {
-            var bar = s.Text ? StripBar : BarLeast + spare;
+            var bar = (s.Text ? StripBar : BarLeast + spare) + grown;
             var line = ProgressLeast(s, time, s.Bar ? bar : 0);
             Progress(s, parts, x + (at * scale), y + ((height - TimeLine) / 2 * scale), line, scale, time);
             at += line + ColumnGap;

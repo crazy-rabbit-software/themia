@@ -100,6 +100,11 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   semibold), the progress line (its bar 96) and the transport, 12 apart, each centred down the line, the transport at the line's
   end on the inset ([S-16517]); the line of text takes the width left (without one, the bar). A new card 506 × 52; its least 327 × 46. Tests `MusicPlanTests.S16506_`,
   `MusicMenuTests.S16506_`.
+- **[S-19335]** **On cells stretched across the strip's seek bar takes the room the stretch adds** (`MusicPlan.Lay`'s `across`,
+  WR-88; the stretch check of 2026-12-13 found 92 DIP empty before the transport at 678 × 52): the row is laid as in the card
+  the view was made in, its line, times and buttons at their size, the transport on the end inset, and the bar is that much
+  longer. Without a bar the room stays where the transport leaves it. On square cells nothing moves. Tests
+  `MusicPlanTests.S19335_`.
 - **[S-16507]** **A cover alone** (nothing else shown, in any style): the picture is the card, edge to edge (the owner's
   exemption for a picture filling the card), a new card a square of 160, down to the grid's least widget (32); what
   a lone `musicCover` card becomes ([S-16513]). Tests `MusicPlanTests.S16507_`.

@@ -7618,7 +7618,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `ItemGrid.Across`/`Down` count an item's whole cells on that axis (`ItemLayout.Size`, `TileLayout.Size`, `ItemSize.RowsOf`,
   `RowsAboveOf`, `NaturalOf`): a row stands as many stretched cells tall as it has cells, a list shows the same rows as
   where it was made. A fence's cells are the stretched icon boxes. Every kind's own layout counts the same way
-  ([S-19324]..[S-19334]); the stretch check judges it ([S-19323], WR-88). Tests `ScreenFitTests.S19305_`.
+  ([S-19324]..[S-19335]); the stretch check judges it ([S-19323], WR-88). Tests `ScreenFitTests.S19305_`.
 - **[S-19306]** **A fixed-shape face stays centred** (owner: "the shape of an image or icon should keep its aspect
   rati[o]"): a gauge, a glyph, a picture keeps its shape at the one zoom in the stretched box, centred as in any box
   larger than its shape.
