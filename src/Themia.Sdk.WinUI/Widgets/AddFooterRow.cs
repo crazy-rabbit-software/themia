@@ -50,7 +50,7 @@ public sealed class AddFooterRow
         {
             if (double.IsNaN(Element.Height))
             {
-                Element.Height = ItemSize.Optimal(FamilyShape.RowHeight(1), ItemGrids.Of(Element));
+                Element.Height = ItemSize.Optimal(FamilyShape.RowHeight(1), ItemGrids.Of(Element).Down);
             }
         };
         Element.Tapped += OnTapped;

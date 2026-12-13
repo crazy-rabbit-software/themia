@@ -69,6 +69,9 @@ public partial class SpreadStack : Panel
 
     private bool Down => _orientation == Orientation.Vertical;
 
+    /// <summary>[S-19305] The grid along the stack: its rows are whole cells of the axis they repeat on.</summary>
+    private ItemGrid Axis() => Down ? ItemGrids.Of(this).Down : ItemGrids.Of(this).Across;
+
     /// <summary>The shown parts and the slots the last arrange gave them along the stack, first to last.</summary>
     public IReadOnlyList<(UIElement Part, ItemSlot Slot)> Laid { get; private set; } = [];
 
@@ -78,7 +81,7 @@ public partial class SpreadStack : Panel
         var across = 0.0;
         var shown = 0;
         var room = Down ? new Size(availableSize.Width, double.PositiveInfinity) : new Size(double.PositiveInfinity, availableSize.Height);
-        var grid = ItemGrids.Of(this);
+        var grid = Axis();
         foreach (var child in Children)
         {
             child.Measure(room);
@@ -107,7 +110,7 @@ public partial class SpreadStack : Panel
     {
         var shown = Children.Where(c => c.Visibility == Visibility.Visible).ToList();
         var room = Down ? finalSize.Height : finalSize.Width;
-        var slots = ItemSize.Lay(room, [.. shown.Select(Item)], ItemGrids.Of(this), _spacing, _justify);
+        var slots = ItemSize.Lay(room, [.. shown.Select(Item)], Axis(), _spacing, _justify);
 
         // [S-14810] Every part at its slot; one past the stack's end is cut by it (the card's clip), never squeezed.
         Laid = [.. shown.Select((child, i) => (child, slots[i])).Where(laid => laid.Item2.Start < room - LayoutMath.Tolerance)];
