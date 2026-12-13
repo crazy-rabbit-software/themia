@@ -48,8 +48,12 @@ public static class SceneParser
 
     private static SceneFile File(JsonElement root)
     {
-        var props = Properties(root, "$", "screen", "scenes");
-        var screen = props.TryGetValue("screen", out var s) ? Screen(s, "$.screen") : SceneScreen.Default;
+        var props = Properties(root, "$", "screen", "madeOn", "scenes");
+        var display = props.TryGetValue("screen", out var s) ? Screen(s, "$.screen") : SceneScreen.Default;
+
+        // [S-19308] The screen the view was made on: the widgets' boxes are on it, the picture the display's.
+        var madeOn = props.TryGetValue("madeOn", out var m) ? Screen(m, "$.madeOn") : null;
+        var screen = madeOn ?? display;
         if (!props.TryGetValue("scenes", out var list))
         {
             throw Refuse("$", "no \"scenes\"");
@@ -85,7 +89,7 @@ public static class SceneParser
             Check(scene, draft.Path, screen);
         }
 
-        return new SceneFile(screen, scenes);
+        return new SceneFile(display, scenes, madeOn);
     }
 
     /// <summary>[S-1075] A scene with its <c>like</c> followed: what it does not set itself comes from the scene it is like.</summary>

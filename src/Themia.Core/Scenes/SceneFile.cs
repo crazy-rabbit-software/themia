@@ -9,8 +9,16 @@ namespace Themia.Core.Scenes;
 /// kinds, styles and config fragments are checked against the installed widgets by
 /// <see cref="SceneWidgets"/>, where they are known.
 /// </summary>
-public sealed record SceneFile(SceneScreen Screen, IReadOnlyList<Scene> Scenes)
+/// <param name="MadeOn">
+/// [S-19308] The screen the scenes' view was made on, or null: the widgets' boxes are then DIPs on it, and each picture is
+/// that view drawn on <paramref name="Screen"/>, stretched over it as a display shows a view made on another
+/// (<see cref="Geometry.GridGeometry.ViewScreen"/>). Null: the boxes are on the display itself.
+/// </param>
+public sealed record SceneFile(SceneScreen Screen, IReadOnlyList<Scene> Scenes, SceneScreen? MadeOn = null)
 {
+    /// <summary>[S-19308] The screen the widgets' boxes are written on: the one the view was made on, else the display.</summary>
+    public SceneScreen Layout => MadeOn ?? Screen;
+
     /// <summary>The scene named <paramref name="name"/> (names are exact), or null.</summary>
     public Scene? Find(string name) => Scenes.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.Ordinal));
 }

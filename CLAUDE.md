@@ -94,6 +94,8 @@ Themia.exe --render showcase-views [<statePath>]   # one view per widget kind at
 Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a store scene: a whole desktop of widgets
            # to one PNG of exactly screen × scale px (default 2) [S-1074]; store/capture.ps1 draws every scene of store/scenes.json
            # a scene widget may carry "selected": true; a "readyMade" entry too (all its widgets) [S-11860]
+           # "madeOn": {"width","height"} at the root: the widgets' "at" are DIPs on that screen, the picture is
+           # that view drawn on "screen" (stretched, one zoom, as a display shows it) [S-19308]
 Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>] [--theme light|dark] [--edit]   # a ready-made
            # group placed, as a scene; --edit: edit mode, the placed widgets selected; no state: its "sample" preview [S-2475]
 Themia.exe --check inline <out.txt>   # every widget's inline box (add row, rename, title, search) open over its rest
