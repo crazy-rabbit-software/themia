@@ -262,11 +262,13 @@ public static class ItemSize
     /// </summary>
     public static CellReach Cells(double width, double height, double naturalWidth, double naturalHeight, ItemGrid grid, int least = 1, int most = int.MaxValue)
     {
+        // [S-19325] A cell's width is counted across, its height down: on stretched cells it is as many cells as on square ones.
+        var (wide, down) = (grid.Across, grid.Down);
         var room = double.IsFinite(width) && width > 0 ? width : double.NaN;
         var across = double.IsFinite(room)
-            ? new RowReach(Optimal(naturalWidth, grid), Count(room, naturalWidth, grid, Math.Max(1, least), most), grid.Raster) { Room = room }
-            : new RowReach(Optimal(naturalWidth, grid), Math.Max(1, least), grid.Raster);
-        return new CellReach(across, Reach(height, naturalHeight, grid));
+            ? new RowReach(Optimal(naturalWidth, wide), Count(room, naturalWidth, wide, Math.Max(1, least), most), grid.Raster) { Room = room }
+            : new RowReach(Optimal(naturalWidth, wide), Math.Max(1, least), grid.Raster);
+        return new CellReach(across, Reach(height, naturalHeight, down));
     }
 
     /// <summary>

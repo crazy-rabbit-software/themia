@@ -53,15 +53,19 @@ public static class LineRules
     /// card's inset over it. On the default grid of 10: 28 (12 + 28 = 40, four cells).
     /// </summary>
     public static double Band(Themia.Core.Widgets.ItemGrid grid)
-        => grid.Whole(FamilySpace.Inset + FamilySpace.HeaderLine + FamilySpace.HeaderGap) - FamilySpace.Inset;
+        => grid.Down.Whole(FamilySpace.Inset + FamilySpace.HeaderLine + FamilySpace.HeaderGap) - FamilySpace.Inset;
 
     /// <summary>
     /// [S-12834] A part <paramref name="natural"/> tall standing <paramref name="top"/> under the card's top edge (a widget's
     /// search field over its rows): grown to end on a line of <paramref name="grid"/>, so what stands under it starts right
-    /// under it on a grid line (WR-1, WR-5).
+    /// under it on a grid line (WR-1, WR-5). [S-19328] On stretched cells <paramref name="top"/> (a grid line, the bands over
+    /// it) is counted back onto the cells where the view was made and the part ends as many cells down as there, each stretched.
     /// </summary>
     public static double Under(Themia.Core.Widgets.ItemGrid grid, double top, double natural)
-        => grid.Whole(Math.Max(0, top) + Math.Max(0, natural)) - Math.Max(0, top);
+    {
+        top = Math.Max(0, top);
+        return grid.Down.Whole((top / grid.Down.Stretch) + Math.Max(0, natural)) - top;
+    }
 
     /// <summary>[S-12834] <see cref="Band"/> on the default grid: what a kind's sizing counts for its line before its card's grid is known.</summary>
     public static double NaturalBand => Band(Themia.Core.Widgets.ItemGrid.Default());
@@ -76,7 +80,7 @@ public static class LineRules
     /// [S-12834] A line standing on the card's top edge (a state's or a set-up's compact row, a list's first): one row of
     /// 28 grown to whole cells of <paramref name="grid"/> (30 on the default grid), the rows under it starting on a grid line.
     /// </summary>
-    public static double EdgeRow(Themia.Core.Widgets.ItemGrid grid) => grid.Whole(FamilyShape.Row1);
+    public static double EdgeRow(Themia.Core.Widgets.ItemGrid grid) => grid.Down.Whole(FamilyShape.Row1);
 
     /// <summary>How far a last button reaches past the inset: its glyph sits on the inset.</summary>
     public const double ButtonOverhang = (FamilyShape.LineButton - FamilyShape.Icon) / 2;

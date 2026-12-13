@@ -80,11 +80,14 @@ public static class ItemBases
         _ => (ItemLayout.NaturalWidth, ItemLayout.ListNatural(shape)),
     };
 
-    /// <summary>[S-18644] A base's box on <paramref name="grid"/>: its natural in whole cells.</summary>
+    /// <summary>
+    /// [S-18644] A base's box on <paramref name="grid"/>: its natural in whole cells. [S-19305] Its width counted across, its
+    /// height down: on stretched cells it is as many cells as on square ones, each stretched.
+    /// </summary>
     public static (double Width, double Height) Size(ItemBase itemBase, ItemShape shape, ItemGrid grid)
     {
         var (w, h) = Natural(itemBase, shape);
-        return (ItemSize.Optimal(w, grid), ItemSize.Optimal(h, grid));
+        return (ItemSize.Optimal(w, grid.Across), ItemSize.Optimal(h, grid.Down));
     }
 
     /// <summary>[S-18642] A base's lead slot: the row item's 36, the thin row item's 16, the tile's 28.</summary>

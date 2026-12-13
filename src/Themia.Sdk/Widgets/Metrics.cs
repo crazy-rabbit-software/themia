@@ -383,7 +383,8 @@ public static class MetricRules
             return new MetricLook(MetricFace.Row, 0, 0);
         }
 
-        var pitch = grid.Pitch;
+        // [S-19327] The card's cells down: as many as where the view was made, each stretched with the grid.
+        var pitch = grid.Down.Span(1);
         var row = grid.Cells(RowOn(grid));
         // The card's whole cells on the view's pitch, a fiftieth's slack as an item's (the host lays it on its own axis pitch).
         var cells = (int)Math.Floor((height / pitch) + ItemGrid.Slack);

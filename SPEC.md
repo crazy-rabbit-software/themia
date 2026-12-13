@@ -7616,9 +7616,8 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `StretchDown`); a widget's area carries both (`WidgetArea.StretchAcross`/`StretchDown`, `IGridCellHost.CellStretch`), and
   `ItemGrid.Across`/`Down` count an item's whole cells on that axis (`ItemLayout.Size`, `TileLayout.Size`, `ItemSize.RowsOf`,
   `RowsAboveOf`, `NaturalOf`): a row stands as many stretched cells tall as it has cells, a list shows the same rows as
-  where it was made. A fence's cells are the stretched icon boxes. Kinds with layouts of their own (calendar, the
-  forecast grid, folder, mixer, stopwatch, habits, contacts, screen time, the item bases' `ItemBases.Size`) do not follow
-  yet. Tests `ScreenFitTests.S19305_`.
+  where it was made. A fence's cells are the stretched icon boxes. Every kind's own layout counts the same way
+  ([S-19324]..[S-19332]); the stretch check judges it ([S-19323], WR-88). Tests `ScreenFitTests.S19305_`.
 - **[S-19306]** **A fixed-shape face stays centred** (owner: "the shape of an image or icon should keep its aspect
   rati[o]"): a gauge, a glyph, a picture keeps its shape at the one zoom in the stretched box, centred as in any box
   larger than its shape.
@@ -7649,6 +7648,24 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   stretched along an axis it keeps, and a card showing the message base keep the shape of their letters, glyphs and
   pictures and stand centred (across: at the content alignment) instead of filling; a desktop icon (room `None`) keeps
   its shape where the desktop puts it.
+- **[S-19324]** **A span of cells and a block gap are cells of their axis** (`ItemGrid.Span`, `ItemGrid.Stretch`): on an axis
+  of the grid (`Across`, `Down`) n cells are n pitches each as long as a cell stands there; an item list's gap of blocks
+  (`ItemLayout.GapOf`) is counted across between columns and down between lines (`ItemLayout.Lay`, `Across`), and an item
+  base's box (`ItemBases.Size`) its width across and its height down. Tests `StretchedCellsTests.S19324_`.
+- **[S-19325]** **A grid of fixed cells counts a cell's width across and its height down** (`ItemSize.Cells`, `Wrapped`): on
+  stretched cells the same columns and lines, each cell as many cells as where the view was made, stretched (the forecast
+  grid, the calendar's year, a folder's tiles: the wrapped grid keeps its whole columns and its gap at the right). Tests
+  `StretchedCellsTests.S19325_`.
+- **[S-19327]** **A single metric counts the card's cells down** (`MetricRules.Look`): as many as where the view was made,
+  each stretched, so the reading and the graph take the same share. Tests `StretchedCellsTests.S19327_`.
+- **[S-19328]** **A tool line's band, a part under it and an edge row end on the stretched grid lines** (`LineRules.Band`,
+  `Under`, `EdgeRow`; the folder's path, search and titles bands, a kit list's titles band `KitPlanner.TitlesBand`): as many
+  cells down as where the view was made; a part under others counts their top back onto those cells. Tests
+  `StretchedCellsTests.S19328_`.
+- **[S-19329]** **A fence's picture lays its title bar and boxes on stretched cells** (`FenceGrid.OnGrid`): counted on the
+  pitch, each cell as long as it stands on its axis, as the host's fence cells on a stretched display; a body a hundredth
+  of a box short of its boxes (put on whole device pixels) still holds them (`FenceGrid.Layout`). Tests
+  `StretchedCellsTests.S19329_`.
 - **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
   to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
   area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for

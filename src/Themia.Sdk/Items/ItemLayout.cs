@@ -358,8 +358,11 @@ public static class ItemLayout
         };
     }
 
-    /// <summary>[S-16634] The gap between two items: <paramref name="blocks"/> grid cells (0..<see cref="MostGap"/>; 0 touching).</summary>
-    public static double GapOf(int blocks, ItemGrid grid) => Math.Clamp(blocks, 0, MostGap) * grid.Pitch;
+    /// <summary>
+    /// [S-16634] The gap between two items: <paramref name="blocks"/> grid cells (0..<see cref="MostGap"/>; 0 touching).
+    /// [S-19324] On an axis of the grid (<see cref="ItemGrid.Across"/>, <see cref="ItemGrid.Down"/>) each block as long as a cell stands there.
+    /// </summary>
+    public static double GapOf(int blocks, ItemGrid grid) => grid.Span(Math.Clamp(blocks, 0, MostGap));
 
     /// <summary>[S-16945] Whether <paramref name="style"/> takes the block gap: every arrangement but the table, whose rows touch.</summary>
     public static bool TakesGap(ItemStyle style) => style != ItemStyle.Table;
@@ -370,12 +373,11 @@ public static class ItemLayout
     /// </summary>
     public static bool Across(int count, double width, double height, int gap, ItemShape shape, ItemGrid grid)
     {
-        var g = GapOf(gap, grid);
         var (w, h) = Size(ItemStyle.List, shape, ItemCells.Base, grid);
         return count > 1
             && double.IsFinite(width) && double.IsFinite(height)
-            && height + LayoutMath.Tolerance < (2 * h) + g
-            && width + LayoutMath.Tolerance >= (2 * w) + g;
+            && height + LayoutMath.Tolerance < (2 * h) + GapOf(gap, grid.Down)
+            && width + LayoutMath.Tolerance >= (2 * w) + GapOf(gap, grid.Across);
     }
 
     /// <summary>
@@ -391,7 +393,9 @@ public static class ItemLayout
         count = Math.Max(0, count);
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         height = double.IsFinite(height) ? Math.Max(0, height) : 0;
-        var g = TakesGap(style) ? GapOf(gap, grid) : 0;
+        // [S-19324] The gap across between columns, down between lines: each block a cell as long as it stands there.
+        var gAcross = TakesGap(style) ? GapOf(gap, grid.Across) : 0;
+        var gDown = TakesGap(style) ? GapOf(gap, grid.Down) : 0;
         var (w, h) = Size(style, shape, cells, grid);
         var raster = grid.Raster;
 
@@ -405,7 +409,7 @@ public static class ItemLayout
                 break;
             case ItemStyle.Grid:
                 // [S-16944] The whole columns the width holds at the card's one width, the room past them empty (WR-4).
-                columns = Math.Max(1, (int)Math.Floor((width + g + LayoutMath.Tolerance) / (w + g)));
+                columns = Math.Max(1, (int)Math.Floor((width + gAcross + LayoutMath.Tolerance) / (w + gAcross)));
                 (across, pitch) = (false, h);
                 break;
             case ItemStyle.Table:
@@ -421,6 +425,7 @@ public static class ItemLayout
                 break;
         }
 
+        var g = across ? gAcross : gDown;
         var lines = columns > 1 ? (count + columns - 1) / columns : count;
         var viewport = Math.Max(0, (across ? width : height) - header);
         var lay = new ItemLay(style, across, columns, pitch, g, lines, 0, header, []) { Viewport = viewport };
@@ -451,8 +456,8 @@ public static class ItemLayout
                 }
                 else if (style == ItemStyle.Grid)
                 {
-                    var x = ItemSize.OnPixels(c * (w + g), raster);
-                    boxes.Add(new ItemPlace(index, x, start, ItemSize.OnPixels((c * (w + g)) + w, raster) - x, length));
+                    var x = ItemSize.OnPixels(c * (w + gAcross), raster);
+                    boxes.Add(new ItemPlace(index, x, start, ItemSize.OnPixels((c * (w + gAcross)) + w, raster) - x, length));
                 }
                 else
                 {
