@@ -1,0 +1,202 @@
+using Themia.Core.Desktop;
+using Themia.Core.Geometry;
+using Themia.Core.Model;
+using Themia.Core.Shell;
+using Themia.Sdk;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>
+/// [S-19340]..[S-19345] Editing a view on a display other than the one it was made on: every gesture and every placement
+/// lands on the view's own grid, a widget brought from a view of another screen keeps its size in DIPs of content, a
+/// display that changes size stores nothing. [S-19350]..[S-19355] "Fit to this display". Over real kinds.
+/// </summary>
+public sealed class ScreenFitEditTests
+{
+    private static readonly SizeDip Made = new(1920, 1080);
+
+    private static readonly WidgetId Clock = new("clock");
+
+    /// <summary>The view made on <see cref="Made"/> as a display of <paramref name="width"/> × <paramref name="height"/> DIPs shows it.</summary>
+    private static ScreenMetrics On(double width, double height, SizeDip? made = null) => GridGeometry.ViewScreen(new ScreenMetrics(width, height), made ?? Made);
+
+    private static bool Whole(double frac, int lines) => Math.Abs((frac * lines) - Math.Round(frac * lines)) < 1e-6;
+
+    private static void OnLines(FracRect r, ScreenMetrics screen, string what)
+    {
+        var (cols, rows) = GridGeometry.GridDims(screen);
+        Assert.True(Whole(r.X, cols) && Whole(r.Right, cols), $"{what}: x {r.X * cols:0.###}..{r.Right * cols:0.###} cells of {cols}");
+        Assert.True(Whole(r.Y, rows) && Whole(r.Bottom, rows), $"{what}: y {r.Y * rows:0.###}..{r.Bottom * rows:0.###} cells of {rows}");
+    }
+
+    private static WidgetInstance Natural(WidgetId kind, double x, double y, ScreenMetrics screen)
+    {
+        var widget = WidgetInstance.Create(kind, PlacementPayload.NewSize(kind, ModuleCatalog.Of(kind).Natural.Width, ModuleCatalog.Of(kind).Natural.Height, screen, new PlacementSizes(1)));
+        var (cols, rows) = GridGeometry.GridDims(screen);
+        widget.Rect = widget.Rect with { X = Math.Round(x * cols) / cols, Y = Math.Round(y * rows) / rows };
+        return widget;
+    }
+
+    private static ViewState View(SizeDip madeOn, params WidgetInstance[] widgets)
+    {
+        var view = ViewState.Create("v");
+        view.MadeOn = madeOn;
+        view.Widgets.AddRange(widgets);
+        return view;
+    }
+
+    // ---- [S-19340] carried to a view made on another screen --------------------------------------------------------
+
+    [Fact]
+    public void S19340_a_copy_pasted_on_a_view_made_on_another_screen_keeps_its_size_in_dips_on_that_views_grid()
+    {
+        var from = new SizeDip(2560, 1440);
+        var source = View(from, Natural(Clock, 0.1, 0.1, new ScreenMetrics(2560, 1440)));
+        var target = On(1366, 768);
+
+        var landed = Assert.Single(PlacementPayload.FromView(source, [source.Widgets[0].Id], PlacementMode.Copy)!.Plan(0.5, 0.5, target, new PlacementSizes(1)).Added).Rect;
+
+        var before = source.Widgets[0].Rect;
+        Assert.InRange(landed.W * target.Width, (before.W * from.Width) - 10, (before.W * from.Width) + 10);
+        Assert.InRange(landed.H * target.Height, (before.H * from.Height) - 10, (before.H * from.Height) + 10);
+        OnLines(landed, target, "the copy");
+        var limits = SizeFit.Limits(source.Widgets[0], target, 1)!;
+        Assert.Equal(landed, SizeFit.Shown(landed, limits, target));
+    }
+
+    [Fact]
+    public void S19340_a_cut_moved_to_a_view_made_on_another_screen_keeps_its_size_and_its_neighbour()
+    {
+        var from = new SizeDip(1280, 720);
+        var screen = new ScreenMetrics(1280, 720);
+        var left = Natural(Clock, 0.2, 0.2, screen);
+        var right = Natural(Clock, left.Rect.Right, 0.2, screen);
+        var source = View(from, left, right);
+        var target = On(3440, 1440);
+
+        var plan = PlacementPayload.FromView(source, [left.Id, right.Id], PlacementMode.Move)!.Plan(0.3, 0.6, target, new PlacementSizes(1));
+
+        Assert.Equal([left.Id, right.Id], plan.Added.Select(w => w.Id));
+        Assert.Equal(plan.Added[0].Rect.Right, plan.Added[1].Rect.X, 9);
+        Assert.InRange(plan.Added[0].Rect.W * target.Width, (left.Rect.W * from.Width) - 10, (left.Rect.W * from.Width) + 10);
+        Assert.All(plan.Added, w => OnLines(w.Rect, target, w.Id));
+    }
+
+    [Fact]
+    public void S19340_on_a_view_made_on_the_same_screen_a_paste_carries_its_rects_as_they_are()
+    {
+        var screen = On(2560, 1600);
+        var source = View(Made, Natural(Clock, 0.1, 0.1, screen));
+
+        var landed = Assert.Single(PlacementPayload.FromView(source, [source.Widgets[0].Id], PlacementMode.Copy)!.Plan(0.5, 0.5, screen, new PlacementSizes(1)).Added).Rect;
+
+        Assert.Equal(source.Widgets[0].Rect.W, landed.W, 12);
+        Assert.Equal(source.Widgets[0].Rect.H, landed.H, 12);
+    }
+
+    // ---- [S-19342] placed on a stretched display ----------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(2560, 1600)]
+    [InlineData(1366, 768)]
+    [InlineData(1080, 1920)]
+    public void S19342_a_new_widget_and_a_ready_made_group_come_out_as_they_would_on_the_made_on_screen(double width, double height)
+    {
+        var stretched = On(width, height);
+        var made = On(Made.Width, Made.Height);
+        var sizes = new PlacementSizes(1);
+        var natural = ModuleCatalog.Of(Clock).Natural;
+
+        var there = Assert.Single(PlacementPayload.ForNew(Clock, natural.Width, natural.Height).Plan(0.5, 0.5, stretched, sizes).Added).Rect;
+        var here = Assert.Single(PlacementPayload.ForNew(Clock, natural.Width, natural.Height).Plan(0.5, 0.5, made, sizes).Added).Rect;
+        Assert.Equal(here, there);
+        OnLines(there, stretched, "a new clock");
+
+        var recipe = ReadyMadeGroups.Offered()[0];
+        var group = PlacementPayload.ForReadyMade(recipe).Plan(0.4, 0.4, stretched, sizes).Added.Select(w => w.Rect).ToList();
+        var groupHere = PlacementPayload.ForReadyMade(recipe).Plan(0.4, 0.4, made, sizes).Added.Select(w => w.Rect).ToList();
+        Assert.Equal(groupHere, group);
+    }
+
+    [Fact]
+    public void S19342_a_lassoed_area_on_a_stretched_display_is_filled_on_the_views_grid_inside_the_area()
+    {
+        var screen = On(2560, 1600);
+        var band = GridGeometry.FractionOf(new DipRect(400, 300, 520, 410), screen);
+        var area = LassoArea.Offered(band, 0, screen)!.Value;
+        var widget = WidgetInstance.Create(Clock, area);
+
+        LassoArea.Fill(widget, area, screen, 1);
+
+        OnLines(area, screen, "the area");
+        OnLines(widget.Rect, screen, "the widget");
+        Assert.True(widget.Rect.X >= area.X - 1e-9 && widget.Rect.Right <= area.Right + 1e-9 && widget.Rect.Bottom <= area.Bottom + 1e-9);
+    }
+
+    // ---- [S-19343] gestures on a stretched display ----------------------------------------------------------------
+
+    [Theory]
+    [InlineData(2560, 1600)]
+    [InlineData(1366, 768)]
+    [InlineData(3440, 1440)]
+    public void S19343_a_move_a_grip_a_nudge_and_a_block_resize_land_on_the_views_grid_as_on_the_made_on_screen(double width, double height)
+    {
+        var stretched = On(width, height);
+        var made = On(Made.Width, Made.Height);
+        var a = Natural(Clock, 0.2, 0.3, made);
+        var b = Natural(Clock, a.Rect.Right, 0.3, made);
+        var limits = SizeFit.Limits(a, made, 1);
+
+        // The same gesture: the pointer travels the same share of each display (what the doors turn a press into).
+        var (fx, fy) = GridGeometry.FractionAt(new DipPoint(width * 0.137, height * 0.093), stretched);
+        var (gx, gy) = GridGeometry.FractionAt(new DipPoint(Made.Width * 0.137, Made.Height * 0.093), made);
+        Assert.Equal(gx, fx, 12);
+        Assert.Equal(gy, fy, 12);
+
+        FracRect[] Gestures(ScreenMetrics screen)
+        {
+            var moved = BlockGeometry.Apply(a.Rect, BlockGeometry.Move([a.Rect], fx, fy, screen), screen);
+            var grip = GridGeometry.Settle(GridGeometry.Resize(a.Rect, ResizeHandle.BottomRight, fx, fy, screen), screen, ResizeHandle.BottomRight, limits);
+            var nudged = KeyboardNudge.Move([a.Rect], NudgeDirection.Right, NudgeStep.Far, screen)[0];
+            var grown = KeyboardNudge.Resize(a.Rect, NudgeDirection.Right, NudgeStep.Cell, screen, limits);
+            var block = BlockResize.Resize([a.Rect, b.Rect], [limits, limits], ResizeHandle.Right, fx, 0, screen);
+            return [moved, grip, nudged, grown, block[0], block[1]];
+        }
+
+        var there = Gestures(stretched);
+        Assert.Equal(Gestures(made), there);
+        foreach (var (rect, i) in there.Select((r, i) => (r, i)))
+        {
+            OnLines(rect, stretched, $"gesture {i}");
+        }
+
+        Assert.Equal(there[4].Right, there[5].X, 9);
+    }
+
+    // ---- [S-19344] a display that changes size --------------------------------------------------------------------
+
+    [Fact]
+    public void S19344_a_display_that_changes_size_or_scale_writes_nothing()
+    {
+        var state = AppState.CreateDefault();
+        var view = state.Views[0];
+        view.Widgets.Clear();
+        view.MadeOn = Made;
+        var made = On(Made.Width, Made.Height);
+        view.Widgets.Add(Natural(Clock, 0.2, 0.3, made));
+        view.Widgets.Add(Natural(Clock, view.Widgets[0].Rect.Right, 0.3, made));
+        var before = view.Widgets.Select(w => w.Rect).ToList();
+
+        foreach (var (w, h) in new[] { (2560.0, 1600.0), (2560 / 1.25, 1600 / 1.25), (1366.0, 768.0), (1080.0, 1920.0) })
+        {
+            IReadOnlyList<SurfaceMetrics> surfaces = [new SurfaceMetrics(view.Id, On(w, h), 1, Settled: true) { Primary = true }];
+
+            Assert.Empty(ViewScreens.Assign(state, surfaces));
+            Assert.Empty(GridSettle.Apply(state, surfaces));
+            Assert.Equal(0, WorkAreaSettle.Apply(state, surfaces));
+            Assert.Equal(before, view.Widgets.Select(x => x.Rect));
+            Assert.Equal(Made, view.MadeOn);
+        }
+    }
+}

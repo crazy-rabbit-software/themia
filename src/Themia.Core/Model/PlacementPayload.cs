@@ -118,6 +118,13 @@ public sealed class PlacementPayload
     public IReadOnlyList<WidgetInstance> Widgets => _widgets;
 
     /// <summary>
+    /// [S-19340] The screen (DIPs) the snapshots' rects are fractions of: the made-on screen of the view they were taken
+    /// from, the display's own for the widget gallery's cards. Landing on a view made on another, each keeps its size in
+    /// DIPs of content and is fitted to that view's grid (<see cref="ViewScreens.Carry"/>). Null: carried as they are.
+    /// </summary>
+    public SizeDip? Basis { get; private init; }
+
+    /// <summary>
     /// [S-13710] The names of the unplaced desktop icons this payload places (a drag off the Unplaced icons page, Add widget's On
     /// the desktop tile), in its order; empty for anything else. Placing one on a view copies no file: the hint names it
     /// (<see cref="PlacementHint.Verb"/>).
@@ -194,6 +201,7 @@ public sealed class PlacementPayload
         return new PlacementPayload(mode, null, widgets, roots, 0, 0)
         {
             AnchorId = anchorId is not null && roots.Contains(anchorId) ? anchorId : null,
+            Basis = view.MadeOn,
         };
     }
 
@@ -206,7 +214,7 @@ public sealed class PlacementPayload
         ArgumentNullException.ThrowIfNull(holder);
         ArgumentNullException.ThrowIfNull(names);
         return FromView(holder, [.. holder.Widgets.Select(w => w.Id)], PlacementMode.Copy) is { } made
-            ? new PlacementPayload(made.Mode, null, made._widgets, made._roots, 0, 0) { IconNames = names }
+            ? new PlacementPayload(made.Mode, null, made._widgets, made._roots, 0, 0) { IconNames = names, Basis = made.Basis }
             : null;
     }
 
@@ -215,13 +223,15 @@ public sealed class PlacementPayload
     /// on their cells), <paramref name="ids"/> of them, held at (<paramref name="heldX"/>, <paramref name="heldY"/>): new
     /// widgets (fresh ids on every landing, one Add step, placed as "Place Clock"), laid as one block at the cells they
     /// stood on, which follows the pointer from where it held them. Null when none of the ids is on the screen.
+    /// [S-19341] <paramref name="basis"/> is the screen the gallery's cards stand on (the display's own, at no view's zoom):
+    /// on a view made on another screen they come out at their size in that view's layout, held where the pointer held them.
     /// </summary>
-    public static PlacementPayload? ForGallery(ViewState gallery, IEnumerable<string> ids, double heldX, double heldY)
+    public static PlacementPayload? ForGallery(ViewState gallery, IEnumerable<string> ids, double heldX, double heldY, SizeDip? basis = null)
     {
         ArgumentNullException.ThrowIfNull(gallery);
         ArgumentNullException.ThrowIfNull(ids);
         return FromView(gallery, ids, PlacementMode.Copy) is { } made
-            ? new PlacementPayload(PlacementMode.Create, null, made._widgets, made._roots, 0, 0) { HeldAt = (heldX, heldY) }
+            ? new PlacementPayload(PlacementMode.Create, null, made._widgets, made._roots, 0, 0) { HeldAt = (heldX, heldY), Basis = basis ?? gallery.MadeOn }
             : null;
     }
 
@@ -275,8 +285,8 @@ public sealed class PlacementPayload
                 : throw new InvalidOperationException($"'{recipe.Id}' names a widget this build does not have ('{w.Kind}')"))];
         }
 
-        var (drawn, at) = Layout(xFrac, yFrac, screen);
-        return [.. drawn.Select(w => new GhostOutline(BlockGeometry.Land(w.Rect, at, screen), w.Kind, w.Config))];
+        var (rects, at) = Layout(xFrac, yFrac, screen, sizes);
+        return [.. _widgets.Select((w, i) => new GhostOutline(BlockGeometry.Land(rects[i], at, screen), w.Kind, w.Config))];
     }
 
     /// <summary>
@@ -310,7 +320,7 @@ public sealed class PlacementPayload
             return new PastePlan(widgets, [.. widgets.Select(w => w.Id)], []);
         }
 
-        var (_, at) = Layout(xFrac, yFrac, screen);
+        var (carried, at) = Layout(xFrac, yFrac, screen, sizes);
         var move = Mode == PlacementMode.Move;
 
         var ids = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -319,25 +329,51 @@ public sealed class PlacementPayload
             ids[w.Id] = move ? w.Id : Guid.NewGuid().ToString("n");
         }
 
-        var added = _widgets.Select(w =>
+        var added = _widgets.Select((w, i) =>
         {
             var copy = w.Clone();
             copy.Id = ids[w.Id];
-            copy.Rect = BlockGeometry.Land(w.Rect, at, screen);
+            copy.Rect = BlockGeometry.Land(carried[i], at, screen);
             return copy;
         }).ToList();
 
         return new PastePlan(added, [.. _roots.Select(r => ids[r])], move ? [.. _roots] : []);
     }
 
-    /// <summary>The widgets the ghost draws and the block's translation: the whole payload moves by that one translation.</summary>
-    private (List<WidgetInstance> Drawn, BlockGeometry.Delta At) Layout(double xFrac, double yFrac, ScreenMetrics screen)
+    /// <summary>
+    /// The snapshots' rects on <paramref name="screen"/>'s layout (in their order) and the block's translation: the whole
+    /// payload moves by that one translation. [S-19340] Taken from a layout of another screen, they are carried onto this
+    /// one first (<see cref="ViewScreens.Carry"/>), about the held point.
+    /// </summary>
+    private (IReadOnlyList<FracRect> Rects, BlockGeometry.Delta At) Layout(double xFrac, double yFrac, ScreenMetrics screen, PlacementSizes? sizes)
     {
-        var rects = _widgets.Select(w => w.Rect).ToList();
+        var rects = Carried(screen, sizes);
         // [S-14916] Held at a point: that point goes to the pointer, so the block moves by the pointer's travel alone.
         var anchor = HeldAt is { } point ? new FracRect(point.X, point.Y, 0, 0)
-            : AnchorId is not null && Find(AnchorId) is { } held ? held.Rect : BlockGeometry.Bounds(rects);
-        return (_widgets, BlockGeometry.PlaceAt(rects, anchor, xFrac, yFrac, screen));
+            : AnchorId is not null && _widgets.FindIndex(w => string.Equals(w.Id, AnchorId, StringComparison.Ordinal)) is var held and >= 0 ? rects[held] : BlockGeometry.Bounds(rects);
+        return (rects, BlockGeometry.PlaceAt(rects, anchor, xFrac, yFrac, screen));
+    }
+
+    /// <summary>The last carry of the snapshots, for the layout and sizes it was made for: the ghost asks on every pointer move.</summary>
+    private (ScreenMetrics Screen, PlacementSizes? Sizes, IReadOnlyList<FracRect> Rects)? _carried;
+
+    /// <summary>[S-19340] The snapshots' rects on <paramref name="screen"/>'s layout: carried from <see cref="Basis"/> about the held point (or the block's corner).</summary>
+    private IReadOnlyList<FracRect> Carried(ScreenMetrics screen, PlacementSizes? sizes)
+    {
+        if (!ViewScreens.Differs(Basis, screen))
+        {
+            return [.. _widgets.Select(w => w.Rect)];
+        }
+
+        if (_carried is { } cached && cached.Screen == screen && cached.Sizes == sizes)
+        {
+            return cached.Rects;
+        }
+
+        var bounds = BlockGeometry.Bounds([.. _widgets.Select(w => w.Rect)]);
+        var rects = ViewScreens.Carry(_widgets, Basis, screen, HeldAt ?? (bounds.X, bounds.Y), sizes?.Scale ?? 1);
+        _carried = (screen, sizes, rects);
+        return rects;
     }
 
     /// <summary>[S-2471] A ready-made group: its boxes on this display, the block's translation for the point.</summary>

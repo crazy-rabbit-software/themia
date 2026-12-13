@@ -44,6 +44,41 @@ public static class ViewScreens
     }
 
     /// <summary>
+    /// [S-19340] Whether a layout of <paramref name="from"/> needs carrying onto <paramref name="to"/>'s: a known screen
+    /// of another size (a layout of no known screen is carried as it is).
+    /// </summary>
+    public static bool Differs(SizeDip? from, ScreenMetrics to)
+        => from is { } made && IsSize(made) && to.IsUsable
+            && (Math.Abs(made.Width - to.Width) > Lattice.Epsilon || Math.Abs(made.Height - to.Height) > Lattice.Epsilon);
+
+    /// <summary>
+    /// [S-19340] Widgets taken from a layout of the screen <paramref name="from"/> (DIPs: their rects are fractions of it)
+    /// put onto the layout of <paramref name="to"/>, by the sizing rule (content decides the size): each keeps its size
+    /// in DIPs of content and its offset from <paramref name="pivot"/> (a fraction of the source layout, which stays
+    /// where it is), then the boxes are fitted as one block on <paramref name="to"/>'s grid (<see cref="GridFit.Layout"/>:
+    /// whole cells, each held to its kind's sizing there at <paramref name="scale"/>, the edges they shared still shared).
+    /// Never the raw fractions, which would make a widget larger or smaller with the screen it came from. The same screen
+    /// (or none known): the rects as they are.
+    /// </summary>
+    public static IReadOnlyList<FracRect> Carry(IReadOnlyList<WidgetInstance> widgets, SizeDip? from, ScreenMetrics to, (double X, double Y) pivot, double scale)
+    {
+        ArgumentNullException.ThrowIfNull(widgets);
+        if (!Differs(from, to) || from is not { } made)
+        {
+            return [.. widgets.Select(w => w.Rect)];
+        }
+
+        var (kx, ky) = (made.Width / to.Width, made.Height / to.Height);
+        var boxes = widgets.Select(w => new FracRect(
+            pivot.X + ((w.Rect.X - pivot.X) * kx),
+            pivot.Y + ((w.Rect.Y - pivot.Y) * ky),
+            w.Rect.W * kx,
+            w.Rect.H * ky)).ToList();
+        var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
+        return GridFit.Layout(boxes, [.. widgets.Select(w => SizeFit.Limits(w, to, WidgetScale.For(w, s)))], to);
+    }
+
+    /// <summary>
     /// [S-19301] The screen a view with no made-on screen takes, or null while it waits: the size of the display that shows
     /// it (<see cref="ScreenMetrics.Shown"/>), once that display's metrics have settled ([S-854]). Shown on several: the
     /// primary's where the primary shows it (waiting for the primary to settle), else the first that has settled. Shown
