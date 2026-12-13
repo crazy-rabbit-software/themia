@@ -466,13 +466,19 @@ internal sealed partial class AppHost : IDesktopFences
         Log.Info(Scope, $"a fence was made with {keys.Count} item(s)");
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// [S-13019] A fence's title bar and cells in the DIPs of its card's content. [S-19305] The card's content is drawn at the
+    /// display's one zoom, the grid stretched under it: the layout's DIPs, each axis as long as its cells are drawn there.
+    /// </summary>
     public FenceCellsDip Cells(string fenceId)
         => DesktopFences.Find(State, fenceId) is { } at && ScreenOfView(at.View.Id) is { IsUsable: true } screen
-            ? new FenceCellsDip(FenceCells.TitleHeight(screen) * screen.Height, DeskItemBox(screen))
+            ? new FenceCellsDip(FenceCells.TitleHeight(screen) * screen.Height * screen.StretchDown, Stretched(DeskItemBox(screen), screen))
             : new FenceCellsDip(FenceGrid.TitleDip, DeskCellDip);
 
-    /// <summary>[S-13019] A desktop icon's box on the widget grid of <paramref name="screen"/>, in DIPs: what a fence's cell is.</summary>
+    /// <summary>[S-19305] <paramref name="box"/> (layout DIPs) as long as its cells are drawn on <paramref name="screen"/>'s display, at its zoom.</summary>
+    private static SizeDip Stretched(SizeDip box, ScreenMetrics screen) => new(box.Width * screen.StretchAcross, box.Height * screen.StretchDown);
+
+    /// <summary>[S-13019] A desktop icon's box on the widget grid of <paramref name="screen"/>, in the layout's DIPs: what a fence's cell is.</summary>
     private SizeDip DeskItemBox(ScreenMetrics screen)
     {
         var (w, h) = DeskIconSize(screen);

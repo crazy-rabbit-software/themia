@@ -28,6 +28,7 @@ public static class ViewOps
         copy.Icon = source.Icon;
         copy.Color = source.Color;
         copy.DesktopIcons = source.DesktopIcons;
+        copy.MadeOn = source.MadeOn;
 
         foreach (var widget in source.Widgets)
         {

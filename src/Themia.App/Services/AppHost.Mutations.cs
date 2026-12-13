@@ -158,6 +158,14 @@ internal sealed partial class AppHost
         // refits below. The icons follow a setting, which no undo takes back: adopted without a step.
         var adopted = ApplyDesktopIconLook();
 
+        // [S-19301] A view a settled display shows for the first time takes that screen as the one it was made on, before
+        // anything below writes geometry by the views' metrics, which it changes on the other displays showing it.
+        if (ViewScreens.Assign(State, SurfacesNow()) is { Count: > 0 } madeOn)
+        {
+            ForgetMetrics();
+            Log.Info(Scope, $"made on: {string.Join("; ", madeOn.Select(m => $"view '{m.View.Name}' {m.MadeOn.Width:0.##} x {m.MadeOn.Height:0.##}"))}");
+        }
+
         // [S-2447] A config the change gave another sizing refits its widget in this same mutation;
         // [S-854] on a display whose metrics have not settled, once they have.
         _sizings.Refit(State, SurfacesNow());
@@ -219,13 +227,16 @@ internal sealed partial class AppHost
     /// <summary>
     /// [S-855] [S-19101] <paramref name="own"/> (the asking display's metrics) as <paramref name="viewId"/> lays out on
     /// it: the area new geometry may use the part of the layout every live display showing the view holds on its visible
-    /// desktop, so what is placed, moved or resized on one display is never under another's taskbar.
+    /// desktop, so what is placed, moved or resized on one display is never under another's taskbar. [S-19302] The layout
+    /// is the screen the view was made on, stretched over the display (<see cref="GridGeometry.ViewScreen"/>).
     /// </summary>
     internal ScreenMetrics SharedLayout(string viewId, ScreenMetrics own)
-        => GridGeometry.Shared(own, _windows
-            .Where(w => w.IsAlive && string.Equals(w.CurrentViewId, viewId, StringComparison.Ordinal))
-            .Select(w => w.OwnMetrics)
-            .Append(own));
+        => GridGeometry.ViewScreen(
+            GridGeometry.Shared(own, _windows
+                .Where(w => w.IsAlive && string.Equals(w.CurrentViewId, viewId, StringComparison.Ordinal))
+                .Select(w => w.OwnMetrics)
+                .Append(own)),
+            State.FindView(viewId)?.MadeOn);
 
     /// <summary>
     /// [S-854] The live surfaces, the primary first, as what writes geometry sees them: each with whether
@@ -251,7 +262,7 @@ internal sealed partial class AppHost
         // [S-13040] A fence is laid on its display's icon grid at the real metrics (a start, another resolution or scale);
         // [S-855] a widget a change of the work area would hide behind a taskbar moves clear of it; [S-11892] a card off its
         // display's grid lines by less than a DIP is put on them.
-        if (_sizings.Waits(State) || State.Views.Exists(v => v.Widgets.Exists(w => w.Config is IHoldsDesktopItems))
+        if (_sizings.Waits(State) || State.Views.Exists(v => v.Widgets.Exists(w => w.Config is IHoldsDesktopItems)) || ViewScreens.Waits(State, SurfacesNow())
             || WorkAreaSettle.Waits(State, SurfacesNow()) || GridSettle.Waits(State, SurfacesNow()))
         {
             Mutate(_ => { }, undo: null);

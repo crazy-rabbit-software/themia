@@ -107,7 +107,8 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-2364] The kept preview for a page that opens, built where there is none for this display's size and language.</summary>
     private AppearancePreview.Kept KeptPreview()
     {
-        var metrics = Metrics;
+        // [S-19302] A picture on a page is drawn on the display's own grid, at no view's zoom.
+        var metrics = Metrics.DisplayLayout();
         if (_keptPreview is { } kept && (kept.Metrics.Width != metrics.Width || kept.Metrics.Height != metrics.Height || _keptPreviewLocale != Core.Localization.Strings.Current))
         {
             DropKeptPreview();

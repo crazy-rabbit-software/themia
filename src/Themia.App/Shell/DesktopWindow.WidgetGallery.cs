@@ -125,7 +125,8 @@ internal sealed partial class DesktopWindow
         DipRect Local(DipRect r) => r with { X = r.X - corner.X, Y = r.Y - corner.Y };
         var area = WorkArea;
         var bar = EditBarRect(area);
-        gallery.Place(metrics.Local(), RasterScale, Local(area), bar.Y + bar.Height - corner.Y, Local(GridGeometry.AllowedDips(metrics)), SizesNow.Scale, _editBar.GalleryBox(_galleryLayer), corner);
+        // [S-19302] The gallery's cards stand on the display's own grid, at no view's zoom (the view's metrics stay for the doors).
+        gallery.Place(metrics.DisplayLayout().Local(), RasterScale, Local(area), bar.Y + bar.Height - corner.Y, Local(GridGeometry.AllowedDips(metrics)), SizesNow.Scale, _editBar.GalleryBox(_galleryLayer), corner);
     }
 
     /// <summary>[S-13018] Enter's one widget into the lassoed area the gallery was opened for, at once; false: none, or it did not go.</summary>

@@ -36,6 +36,13 @@ public sealed partial class ViewState
             Color = color;
         }
 
+        // [S-19300] A made-on screen that is no size is not set yet: the next display that shows the view sets it.
+        if (MadeOn is { } made && !Geometry.ViewScreens.IsSize(made))
+        {
+            MadeOn = null;
+            repairs.Add($"view '{Id}' had a made-on screen that is no size ({made.Width} x {made.Height}); the display that shows it next sets it");
+        }
+
         Widgets ??= [];
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var i = Widgets.Count - 1; i >= 0; i--)

@@ -45,7 +45,10 @@ internal sealed partial class DesktopWindow
 
     /// <summary>[S-854] This surface as what writes geometry sees it (<see cref="SurfaceMetrics"/>).</summary>
     internal SurfaceMetrics Surface
-        => new(CurrentViewId, Metrics, _host.State.MonitorScales.TryGetValue(_monitor.Id, out var own) ? own : 1.0, _metricsSettled && !_closed);
+        => new(CurrentViewId, Metrics, _host.State.MonitorScales.TryGetValue(_monitor.Id, out var own) ? own : 1.0, _metricsSettled && !_closed)
+        {
+            Primary = _monitor.IsPrimary,
+        };
 
     /// <summary>
     /// [S-854] Settle when the real scale is known (the root loaded, its scale positive) and tell the host,
@@ -327,7 +330,7 @@ internal sealed partial class DesktopWindow
         _localGrid.Prepare(layout.Local(), RasterScale);
 
         Log.Debug(Scope, $"relayout {_monitor.GdiName}: view='{view.Name}' widgets={wanted.Count} " +
-            $"metrics={Metrics.Width:0}x{Metrics.Height:0} scale={RasterScale:0.00} edit={EditMode}");
+            $"display={Metrics.Shown.Width:0}x{Metrics.Shown.Height:0} layout={Metrics.Width:0}x{Metrics.Height:0} zoom={Metrics.Zoom:0.###} scale={RasterScale:0.00} edit={EditMode}");
 
         ApplyChromeInsets();
         RefreshViewBar();
