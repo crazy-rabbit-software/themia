@@ -1453,21 +1453,33 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
     }
 
-    /// <summary>[S-14916] The ghost moved: the cards picked up stand on its outlines, in the payload's order (the screen's).</summary>
-    public void Follow(IReadOnlyList<GhostOutline> outlines)
+    /// <summary>
+    /// [S-14916] The ghost moved: the cards picked up stand on its outlines, in the payload's order (the screen's). [S-19341]
+    /// False, the held cards hidden, where an outline is another size than its card (the view under the pointer was made
+    /// on another screen, so they land zoomed): the outlines show where and how large they land.
+    /// </summary>
+    public bool Follow(IReadOnlyList<GhostOutline> outlines)
     {
         ArgumentNullException.ThrowIfNull(outlines);
         if (_following is not { } following)
         {
-            return;
+            return false;
         }
 
-        for (var i = 0; i < following.Count && i < outlines.Count; i++)
+        var boxes = outlines.Select(o => GridGeometry.PaintedCell(o.Rect, _metrics, _raster)).ToList();
+        var same = following.Count == boxes.Count
+            && following.Select((card, i) => Math.Abs(card.Width - boxes[i].Width) <= 1 && Math.Abs(card.Height - boxes[i].Height) <= 1).All(s => s);
+        for (var i = 0; i < following.Count; i++)
         {
-            var box = GridGeometry.PaintedCell(outlines[i].Rect, _metrics, _raster);
-            Canvas.SetLeft(following[i], box.X);
-            Canvas.SetTop(following[i], box.Y);
+            following[i].Opacity = same ? 1 : 0;
+            if (same)
+            {
+                Canvas.SetLeft(following[i], boxes[i].X);
+                Canvas.SetTop(following[i], boxes[i].Y);
+            }
         }
+
+        return same;
     }
 
     /// <summary>

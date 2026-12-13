@@ -7675,6 +7675,12 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   target's grid as one (`ViewScreens.Carry` over `GridFit.Layout`: whole cells, each held to its kind's sizing, shared
   edges still shared), never carried as raw fractions, which made it larger or smaller with the screen it came from. The
   same screen (or none known): the rects as they are. Tests `ScreenFitEditTests.S19340_`.
+- **[S-19341]** **A card dragged off the widget gallery lands at its size in the view's layout**: the gallery pictures its
+  cards on the display's own grid at no view's zoom ([S-19302]), so its payload's basis is the display's own size; on a
+  view made on another screen the cards are carried about the point the pointer holds ([S-14916]: it stays under the
+  pointer) and come out zoomed as their neighbours. While the drag is aimed over such a view, the held cards hide and
+  the placement's outlines show the size they land at (`WidgetGalleryView.Follow` false); on the made-on screen the
+  gallery's own cards follow as before. Tests `ScreenFitEditTests.S19341_`.
 - **[S-19342]** **Placement on a stretched display is the view's**: a new widget (Add, Enter in the gallery), a ready-made
   group and a lassoed area's widget come out at their natural size in the view's layout, on its grid, exactly as on the
   screen it was made on (`PlacementPayload.NewSize`, `ReadyMadeGroups.Laid`, `LassoArea.Fill` count in the layout).

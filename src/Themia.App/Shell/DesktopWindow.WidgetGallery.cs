@@ -155,7 +155,8 @@ internal sealed partial class DesktopWindow
         // [S-19103] The gallery's point is its layer's: from the layout's corner.
         var corner = Metrics.Origin;
         var (x, y) = FractionOfDip(new Point(at.X + corner.X, at.Y + corner.Y));
-        if (PlacementPayload.ForGallery(screen, ids, x, y) is not { } payload)
+        // [S-19341] Its cards stand on the display's own grid: carried onto the view's layout, which may be another screen's.
+        if (PlacementPayload.ForGallery(screen, ids, x, y, Metrics.Shown) is not { } payload)
         {
             return;
         }
@@ -229,6 +230,8 @@ internal sealed partial class DesktopWindow
     /// <summary>
     /// [S-14916] The ghost moved: the gallery's cards picked up stand on it, the real cards in place of its outlines (a card's
     /// fill is see-through: an outline under it would show). False when no gallery drag is under way: the outlines show.
+    /// [S-19341] False too where the cards would land at another size than the gallery draws them (a view made on another
+    /// screen): the held cards hide and the outlines show the size they land at.
     /// </summary>
     private bool FollowGalleryDrag(IReadOnlyList<GhostOutline> outlines)
     {
@@ -237,8 +240,7 @@ internal sealed partial class DesktopWindow
             return false;
         }
 
-        gallery.Follow(outlines);
-        return true;
+        return gallery.Follow(outlines);
     }
 
     /// <summary>

@@ -95,6 +95,32 @@ public sealed class ScreenFitEditTests
         Assert.Equal(source.Widgets[0].Rect.H, landed.H, 12);
     }
 
+    // ---- [S-19341] a drag off the gallery -----------------------------------------------------------------------------
+
+    [Fact]
+    public void S19341_a_card_dragged_off_the_gallery_lands_at_its_size_in_the_views_layout_held_where_the_pointer_held_it()
+    {
+        // The gallery pictures its cards on the display's own grid (1366 x 768), the view was made on 1920 x 1080.
+        var display = new ScreenMetrics(1366, 768);
+        var gallery = View(new SizeDip(1366, 768), Natural(Clock, 0.30, 0.40, display));
+        var card = gallery.Widgets[0].Rect;
+        var held = (X: card.X + (card.W / 4), Y: card.Y + (card.H / 2));
+        var view = On(1366, 768);
+
+        var payload = PlacementPayload.ForGallery(gallery, [gallery.Widgets[0].Id], held.X, held.Y, display.Shown)!;
+        var ghost = Assert.Single(payload.Outlines(held.X, held.Y, view, new PlacementSizes(1))).Rect;
+        var landed = Assert.Single(payload.Plan(held.X, held.Y, view, new PlacementSizes(1)).Added).Rect;
+
+        // Its DIPs on the gallery are its DIPs of content in the view: drawn at the view's zoom there, as its neighbours.
+        Assert.Equal(ghost, landed);
+        Assert.InRange(landed.W * view.Width, (card.W * 1366) - 5, (card.W * 1366) + 5);
+        Assert.InRange(landed.H * view.Height, (card.H * 768) - 5, (card.H * 768) + 5);
+        Assert.True(GridGeometry.PaintedCell(landed, view, 1).Width < (card.W * 1366) - 1, "drawn zoomed out on the display, as its neighbours");
+        OnLines(landed, view, "the gallery's card");
+        Assert.InRange(held.X, landed.X, landed.Right);
+        Assert.InRange(held.Y, landed.Y, landed.Bottom);
+    }
+
     // ---- [S-19342] placed on a stretched display ----------------------------------------------------------------------
 
     [Theory]
