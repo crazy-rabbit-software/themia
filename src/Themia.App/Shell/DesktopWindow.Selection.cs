@@ -296,7 +296,10 @@ internal sealed partial class DesktopWindow
 
         // [S-13713] Over the open Unplaced icons page with icons it takes: let go there, they leave the view. The page is lit, and the
         // cards here fade as for a hand-off, the local grid off: they would not land on the desktop.
-        var pointer = new Point(move.Press.X + (dxFrac * metrics.Width), move.Press.Y + (dyFrac * metrics.Height));
+        // [S-19102] The travel back on the display, through the one door.
+        var (pressX, pressY) = GridGeometry.FractionAt(new DipPoint(move.Press.X, move.Press.Y), metrics);
+        var reached = GridGeometry.PointAt(pressX + dxFrac, pressY + dyFrac, metrics);
+        var pointer = new Point(reached.X, reached.Y);
         var overPage = !leaving && move.Takes.Count > 0 && OverUnplacedPage(pointer);
         var away = leaving || overPage;
         var leavingChanged = first || away != (move.Leaving || move.OverPage);

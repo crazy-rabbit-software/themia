@@ -140,13 +140,16 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        // [S-19102] The pointer's travel as a change of place in the layout, through the one door.
         var now = e.GetCurrentPoint(_root).Position;
+        var (fromX, fromY) = GridGeometry.FractionAt(new DipPoint(session.Pressed.X, session.Pressed.Y), metrics);
+        var (toX, toY) = GridGeometry.FractionAt(new DipPoint(now.X, now.Y), metrics);
         var rects = BlockResize.Resize(
             [.. session.Cards.Select(c => c.Start)],
             session.Limits,
             session.Handle,
-            (now.X - session.Pressed.X) / metrics.Width,
-            (now.Y - session.Pressed.Y) / metrics.Height,
+            toX - fromX,
+            toY - fromY,
             metrics);
         if (rects.SequenceEqual(session.Now))
         {

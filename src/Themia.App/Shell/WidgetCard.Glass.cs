@@ -215,14 +215,16 @@ internal sealed partial class WidgetCard
     private double? LightBehind()
     {
         var metrics = _host.Metrics;
-        if (_backdrop is null || metrics.Width <= 0 || metrics.Height <= 0 || _surface is null)
+        // The picture under the card is the display's: its boxes are fractions of the display's own DIPs.
+        var (w, h) = (metrics.Shown.Width, metrics.Shown.Height);
+        if (_backdrop is null || w <= 0 || h <= 0 || _surface is null)
         {
             return null;
         }
 
         if (_part is { Body: { Width: > 0, Height: > 0 } body })
         {
-            return _backdrop.LightUnder(body.X / metrics.Width, body.Y / metrics.Height, (body.X + body.Width) / metrics.Width, (body.Y + body.Height) / metrics.Height);
+            return _backdrop.LightUnder(body.X / w, body.Y / h, (body.X + body.Width) / w, (body.Y + body.Height) / h);
         }
 
         var left = Canvas.GetLeft(this);
@@ -236,7 +238,7 @@ internal sealed partial class WidgetCard
         var y = top + _surface.Margin.Top;
         var width = Math.Max(1, Width - _surface.Margin.Left - _surface.Margin.Right);
         var height = Math.Max(1, Height - _surface.Margin.Top - _surface.Margin.Bottom);
-        return _backdrop.LightUnder(x / metrics.Width, y / metrics.Height, (x + width) / metrics.Width, (y + height) / metrics.Height);
+        return _backdrop.LightUnder(x / w, y / h, (x + width) / w, (y + height) / h);
     }
 
     /// <summary>
