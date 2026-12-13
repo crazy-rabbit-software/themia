@@ -5760,9 +5760,10 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   and Max and lands on the grid's nearest line between, one cell at a time on every axis ([S-14500])
   (`GridGeometry.Settle(…, limits)`); a fixed axis does not move. Shift+arrows obey the same, a press
   one cell (`KeyboardNudge.Resize(…, limits)`).
-- **[S-2446]** **Layout on any display.** Geometry stays fractions of the monitor ([S-01], [S-02]).
-  Where the stored rect comes out outside the sizing in DIPs on this display (another monitor, DPI or
-  scale, a changed config), the card is painted in the stored rect fitted into the sizing, anchored at
+- **[S-2446]** **Layout on any display.** Geometry stays fractions of the view's layout, the screen it was made on
+  ([S-01], [S-02], [S-19300]); a display paints it stretched over itself and draws the content at one zoom ([S-19302],
+  [S-19304]), so the sizing is counted in the layout's DIPs on every display. Where the stored rect comes out outside
+  the sizing there (a changed config, a hand-edited file), the card is painted in the stored rect fitted into the sizing, anchored at
   its top-left, then kept in reach as any rect
   ([S-09]) (`SizeFit.Shown`, in `PositionCard`; the card's `LiveRect` is that box, so
   the markers, a move and a resize start from what is seen). Being shown never rewrites the stored
@@ -7588,6 +7589,46 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   gallery's well still shows the display's wallpaper from the display's corner. A picture of the desktop on a page (the
   Appearance preview, the style picker) draws from its own corner. Chrome (the edit bar, flyouts, notices) stays in the
   display's own DIPs (`GridGeometry.AllowedDips` adds the origin).
+- **[S-19300]** **A view remembers the screen it was made on** (owner, 2026-12-13: "i would like them to actually stretch
+  or the whole screen / grid to scale"): its size in DIPs (`ViewState.MadeOn`, `madeOn` in the file). Its widgets' fractions are
+  of that screen, its grid the one that screen has. Missing or invalid (not finite, not positive) is "not made on any
+  yet": an invalid one is dropped loudly on load (`ViewState.Repair`), never migrated. A copy of the view (Duplicate, an import,
+  `CopyFrom`) takes it; an undo keeps it (a view an undo brings back has the one it had). Tests `ScreenFitTests.S19300_`.
+- **[S-19301]** **A view takes its made-on screen once metrics settle** ([S-854]): a view with none takes the size of
+  the display showing it the first time that display's metrics settle; shown on several at that moment, the primary's
+  if it shows the view (waiting for it), else the first settled one (`ViewScreens.Assign`, run first in every mutation's
+  settle, before anything writes geometry by the views' metrics). Tests `ScreenFitTests.S19301_`.
+- **[S-19302]** **A display shows a view as its layout stretched over itself** (`GridGeometry.ViewScreen`): the view's
+  metrics keep the layout's size (`ScreenMetrics.Width`/`Height`, the made-on screen: every rule of the grid, the sizing
+  and placement counts in it) and carry the display's own (`ScreenMetrics.Shown`). Only the doors (`FractionAt`,
+  `FractionOf`, `PointAt`, `PaintedCell`, `AllowedDips`) and what is drawn in the display's DIPs (the grid lines, the
+  local grid, chrome) read `Shown`; the origin stays the display's ([S-19100]). A picture on a page (the gallery, the
+  Appearance preview, the style picker) is on the display's own grid (`ScreenMetrics.DisplayLayout`). Tests `ScreenFitTests.S19302_`.
+- **[S-19303]** **A card is painted in its stored fraction on every display**, both axes, no clamp of a display's own:
+  the cards that touch where the view was made touch on every display, none overlaps, none leaves the screen.
+  Tests `ScreenFitTests.S19303_`; the picture check of the scene render (`madeOn`, [S-19308]).
+- **[S-19304]** **One zoom, never a distortion** (owner, 2026-12-13: "it should not stretch the elements in a way that
+  their contents are distorted"): a card's content is drawn at its content scale ([S-850]) times the display's one zoom,
+  `ScreenMetrics.Zoom` = min(W/W0, H/H0), both axes alike (`WidgetCard.ApplyContentScale`; a change of the zoom fits the
+  content again). Tests `ScreenFitTests.S19304_`.
+- **[S-19305]** **Items are whole cells of the stretched grid** (owner: "a text may be a little longer or shorter because
+  less fits"): the grid's cell is stretched across by (W/W0)/Zoom and down by (H/H0)/Zoom (`ScreenMetrics.StretchAcross`,
+  `StretchDown`); a widget's area carries both (`WidgetArea.StretchAcross`/`StretchDown`, `IGridCellHost.CellStretch`), and
+  `ItemGrid.Across`/`Down` count an item's whole cells on that axis (`ItemLayout.Size`, `TileLayout.Size`, `ItemSize.RowsOf`,
+  `RowsAboveOf`, `NaturalOf`): a row stands as many stretched cells tall as it has cells, a list shows the same rows as
+  where it was made. A fence's cells are the stretched icon boxes. Kinds with layouts of their own (calendar, the
+  forecast grid, folder, mixer, stopwatch, habits, contacts, screen time, the item bases' `ItemBases.Size`) do not follow
+  yet. Tests `ScreenFitTests.S19305_`.
+- **[S-19306]** **A fixed-shape face stays centred** (owner: "the shape of an image or icon should keep its aspect
+  rati[o]"): a gauge, a glyph, a picture keeps its shape at the one zoom in the stretched box, centred as in any box
+  larger than its shape.
+- **[S-19307]** **Editing on a stretched display edits the view's grid**: a move, a resize, a placement settles on the
+  made-on grid through the doors, so what lands is whole cells of the view's layout on every display.
+  Tests `ScreenFitTests.S19307_`.
+- **[S-19308]** **A scene may name the screen its view was made on** (`"madeOn": {"width", "height"}` at the root, beside
+  `screen`): the widgets' `at` are DIPs on that screen, and the picture is that view drawn on `screen` as a display shows
+  it ([S-19302]); the wallpaper's stand-in display is `screen`. Without it the boxes are on `screen` itself. Tests
+  `SceneParserTests.S19308_`.
 - **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
   to be stable in every circumstance."). The rule of 2026-11-20 that moved a widget clear of a taskbar a change of the
   area would newly hide (the whole view by one translation, else each touching set), and the area a view remembered for

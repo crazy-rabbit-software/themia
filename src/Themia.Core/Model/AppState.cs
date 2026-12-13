@@ -187,6 +187,14 @@ public sealed partial class ViewState
     public ViewDesktopIcons DesktopIcons { get; set; }
 
     /// <summary>
+    /// [S-19300] The screen the view was made on, its size in DIPs: the layout every display that shows the view paints
+    /// stretched over itself (<see cref="Geometry.GridGeometry.ViewScreen"/>): its grid, every rule's DIPs and its
+    /// widgets' sizings count in it. Null until a display shows the view with settled metrics ([S-19301],
+    /// <see cref="Geometry.ViewScreens"/>); carried by a copy, an import and a duplicate, never unset by an undo.
+    /// </summary>
+    public Themia.Sdk.SizeDip? MadeOn { get; set; }
+
+    /// <summary>
     /// [S-889] Take every stored property of <paramref name="source"/> but its id and its widgets (the caller lays those):
     /// a guard test fails on a stored property it leaves out.
     /// </summary>
@@ -198,6 +206,7 @@ public sealed partial class ViewState
         Icon = source.Icon;
         Color = source.Color;
         DesktopIcons = source.DesktopIcons;
+        MadeOn = source.MadeOn;
     }
 
     /// <summary>Find a widget in this view by id, or null.</summary>

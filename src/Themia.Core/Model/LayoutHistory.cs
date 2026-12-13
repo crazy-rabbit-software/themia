@@ -44,6 +44,12 @@ public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyLi
 
     /// <summary>[S-5528] Which desktop icons it shows: an undo of a switch to None brings the icons and the value back.</summary>
     public ViewDesktopIcons DesktopIcons { get; init; }
+
+    /// <summary>
+    /// [S-19300] The screen it was made on: no arrangement (never compared, no step of its own), carried so a view an
+    /// undo brings back has it again; a view that stays keeps its own, so an undo never unsets it.
+    /// </summary>
+    public SizeDip? MadeOn { get; init; }
 }
 
 /// <summary>
@@ -94,6 +100,7 @@ public sealed class LayoutShape
             {
                 Color = view.Color,
                 DesktopIcons = view.DesktopIcons,
+                MadeOn = view.MadeOn,
             });
         }
 
@@ -160,7 +167,7 @@ public sealed class LayoutShape
         {
             if (!viewsById.TryGetValue(shape.Id, out var view))
             {
-                view = new ViewState { Id = shape.Id, Name = shape.Name };
+                view = new ViewState { Id = shape.Id, Name = shape.Name, MadeOn = shape.MadeOn };
                 returning.Add(shape.Id);
             }
 

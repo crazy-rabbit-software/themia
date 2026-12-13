@@ -10,6 +10,9 @@ namespace Themia.Core.Geometry;
 /// </summary>
 public readonly record struct SurfaceMetrics(string ViewId, ScreenMetrics Screen, double DisplayScale, bool Settled)
 {
+    /// <summary>[S-19301] Whether the surface is the primary display's: what a view shown on several first takes its made-on screen from.</summary>
+    public bool Primary { get; init; }
+
     /// <summary>[S-854] Geometry may be written by these metrics: they are settled and usable.</summary>
     public bool Writable => Settled && Screen.IsUsable;
 

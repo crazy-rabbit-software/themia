@@ -66,7 +66,7 @@ internal sealed partial class WidgetCard
     /// </summary>
     private (double X, double Y, double Width, double Height) BodyInContent()
     {
-        var k = _contentScale > 0 ? 1 / _contentScale : 1;
+        var k = DrawScale > 0 ? 1 / DrawScale : 1;
         var surface = (Width: Math.Max(1, _surface.ActualWidth), Height: Math.Max(1, _surface.ActualHeight));
         if (_part is not { } part || part.Body.Width <= 0 || part.Body.Height <= 0)
         {
@@ -103,7 +103,7 @@ internal sealed partial class WidgetCard
         // The glow: the light falling in at the body's top edge, GlowDepth deep; nothing over the rest.
         _glass.Visibility = Visibility.Visible;
         _glass.CornerRadius = radius;
-        _glass.Background = Gradient(look.Glow, LiquidGlass.Highlight, body.Y, body.Y + (look.GlowDepth / Math.Max(0.01, _contentScale)));
+        _glass.Background = Gradient(look.Glow, LiquidGlass.Highlight, body.Y, body.Y + (look.GlowDepth / Math.Max(0.01, DrawScale)));
 
         DrawLens(look, radiusPx, body);
         DrawDividers(look);
@@ -111,7 +111,7 @@ internal sealed partial class WidgetCard
         // The rim: the card's border path, its light running down the body.
         if (!_hidden || _host.EditMode)
         {
-            var k = _contentScale > 0 ? _contentScale : 1;
+            var k = DrawScale > 0 ? DrawScale : 1;
             _stroke.Visibility = Visibility.Visible;
             _stroke.Stroke = Gradient(look.Rim, LiquidGlass.Highlight, body.Y * k, (body.Y + body.Height) * k);
             _stroke.StrokeThickness = look.RimWidth;
@@ -143,14 +143,14 @@ internal sealed partial class WidgetCard
         }
 
         var o = FlowOutline;
-        var w = look.LensBandWidth / Math.Max(0.01, _contentScale);
+        var w = look.LensBandWidth / Math.Max(0.01, DrawScale);
         for (var band = 0; band < look.LensBands.Count; band++)
         {
             var at = band * w;
             var border = (Border)_lens.Children[band];
             border.BorderThickness = new Thickness(o.DrawsLeft ? w : 0, o.DrawsTop ? w : 0, o.DrawsRight ? w : 0, o.DrawsBottom ? w : 0);
             border.Margin = new Thickness(o.DrawsLeft ? at : 0, o.DrawsTop ? at : 0, o.DrawsRight ? at : 0, o.DrawsBottom ? at : 0);
-            border.CornerRadius = Corners(Math.Max(0, (radiusPx / Math.Max(0.01, _contentScale)) - at));
+            border.CornerRadius = Corners(Math.Max(0, (radiusPx / Math.Max(0.01, DrawScale)) - at));
 
             // The band's own box starts below the body's top by its margin.
             var top = body.Y - border.Margin.Top;
