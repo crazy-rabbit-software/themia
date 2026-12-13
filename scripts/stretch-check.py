@@ -43,8 +43,9 @@ layout JSON ([S-12831]):
   its width): on cells stretched along that axis it either reaches as far into the stretched item as it did, each side at
   most its plain room times the stretch (a row list's bar standing in its column), or stands centred in the item, the room
   the stretch adds shared over and under it (owner, accepted 2026-12-13: "faces of a fixed shape ... keep their shape and
-  stand centred in their box"); a tile or a row whose parts stay at the top over an empty band fails. Its parts: the texts,
-  pictures, held readings, fields and bars (the dump's `bars`, [S-19336]) whose middle is in the item; a cut item is not judged.
+  stand centred in their box"); a tile or a row whose parts stay at the top over an empty band fails. Its parts: the texts
+  and held readings by their letters, pictures, fields and bars (the dump's `bars`, [S-19336]) whose middle is in the item;
+  a cut item is not judged.
 - [S-19337] A face that fills its stretched card does so without a hole: along the stretch, each room between its parts
   (texts, glyphs, buttons, bars, pictures) is at most its plain room times the stretch; the part that has a length (a seek
   bar) takes what the stretch adds, never a band before the buttons.
@@ -106,14 +107,16 @@ CONTENT = ('texts', 'ink', 'pictures', 'holds', 'fields', 'bars')
 
 
 def content_in(item, card):
-    """[S-19337] What stands in an item: each part of the card whose middle is inside the item's box, by its box."""
+    """[S-19337] What stands in an item: each part of the card whose middle is inside the item's box, a text and a held
+    reading by its letters (the dump's `ink`, where it has them: a readout scaled to fill stands on its ink, not its line's
+    leading), every other part by its box."""
     x0, y0, x1, y1 = item['x'], item['y'], item['x'] + item['w'], item['y'] + item['h']
     parts = []
     for key in CONTENT:
         for b in card.get(key, []):
             mx, my = b['x'] + b['w'] / 2, b['y'] + b['h'] / 2
             if x0 <= mx <= x1 and y0 <= my <= y1:
-                parts.append(clip(b, card))
+                parts.append(clip(b.get('ink', b), card))
     return union(parts)
 
 
