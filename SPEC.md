@@ -7692,7 +7692,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   their box"); a tile or a row whose parts stay at the top over an empty band fails. A face of no items that fills its
   stretched card has no room between its parts, along the stretch, longer than its plain room times the stretch: the part
   that has a length takes what the stretch adds.
-- **[S-19338]** **A single metric with no graph under it stands centred in its stretched card** (`MetricRules.Look`,
+- **[S-19338]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; the stretched item is the base's ([S-19334]); what the stretch check leaves out is [S-19404].)* **A single metric with no graph under it stands centred in its stretched card** (`MetricRules.Look`,
   `MetricLook.Over`, `MetricView`): the row, the readout and the row with its sparkline are, on cells stretched down, the face
   they were where the view was made, in that height (`ItemGrid.Kept`), centred in the card: the readout and the reason line
   under it stand as one block, nothing scaled, nothing more shown, no band at the foot. A graph is a length: it takes the room,
@@ -11478,18 +11478,60 @@ widgets too." / "add premade groups for the air facts and weather facts." / "spl
 the weather and air facts into individual metrics too. use the same base component for all of them. you should also have
 the option to show trendlines as well or just the trend with arrows." Every one-reading widget is a **single metric** on
 one base. Owning files: `Themia.Sdk/Widgets/Metrics.cs` (the pure rules: `MetricRules`, `MetricValue`, `MetricShown`,
-`MetricTrend`, `MetricHistory`, `MetricReadings`, `IMetricTrend`), `Themia.Sdk/Modules/MetricKind.cs` (a kind as data),
-`Themia.Sdk/Model/Configs/MetricConfig.cs`, `Themia.Sdk.WinUI/Widgets/MetricView.cs` (+ `.Preview.cs`, the one face),
+`MetricTrend`, `MetricStyle`, `MetricGauge`, `MetricHistory`, `MetricReadings`, `IMetricTrend`, `IMetricStyle`),
+`Themia.Sdk/Modules/MetricKind.cs` (a kind as data), `Themia.Sdk/Model/Configs/MetricConfig.cs`,
+`Themia.Sdk.WinUI/Widgets/MetricView.cs` (+ `.Preview.cs`: the one view, which builds its style's base view and lays nothing out),
 `Widgets/Details/SystemMetric.cs` (+ `.Preview.cs`, the system families' face over the hub), `Modules/MetricModule.cs`,
 `Shell/MetricMenuLines.cs` (the Trend line and, under it, the graph's chart look through `ChartMenuLines`),
 `Themia.Sdk/Widgets/MetricGraph.cs` (a kind's graph as data: `MetricGraph`, `GraphSeries`, `IMetricGraph`, `MetricGraphs`,
 [S-14710]), `Themia.Core/Storage/KindMerges.cs` (the one in-place replacement: the graph kinds); the families
 are their projects: Weather facts, Air facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and Moon
 times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-6901], with its own `SPEC.md`). Tests:
-`MetricRulesTests` (Core), `MetricFitTests` (every kind: its graph, its chart look, its page, its source), each family's,
+`MetricRulesTests` (Core), `MetricFitTests` (every kind: its styles, its sizing, its graph, its chart look, its page, its source), each family's,
 `GraphMergeTests.S14713_`, `ReadyMadeGroupsTests`.
 
-- **[S-14600]** **Its size is its one row, and every cell taller.** The card's least and natural height is one fact row at
+- **[S-19400]** **A single metric is one item of the item bases, in a style** (WR-89, owner, 2026-12-14, asked "Single metrics
+  (82 widgets such as Humidity, CPU temperature, Battery health). Today: a one-line row at 30 tall that turns into a big centred
+  readout when you make it taller. Move them all onto the bases: the thin row by default (it looks like today's 30-tall row), row,
+  tile or gauge by the Base setting, the height fixed by the base, the big scaled readout gone?": "Yes, move them"). Its one
+  **Style** picker (`MetricStyle`, stored `style`, written only when not the default; `IMetricStyle`, `IStyled`), as the stock's
+  ([S-18686]): **Thin row** (the default), **Row** and **Tile** on every kind; **Graph behind** and **Graph below** (the item
+  base's graph styles, `ItemGraphFace`) on a kind whose history is a series (the kinds that offered the trend Line); **Gauge**
+  (`GaugeView`) on a kind whose reading is a share or a stated range (`MetricKind.Gauge`, [S-19402]). The trend's Line is the
+  graph styles now: Trend is None or Arrow ([S-14603]). A stored style the kind does not offer, or that is unknown, and a stored
+  trend no longer known (`Line`) are repaired to the default by the load's validation, loudly (`WidgetStyles.Repair`,
+  `MetricRules.Repair`); the graph's stored Detail is an unknown key, dropped loudly ([S-19401]). Asked "Should the trend line
+  keep a bare graph-only strip, as a style of its own?": "No, drop it": there is no graph-only style. Tests
+  `MetricRulesTests.S19400_`, `MetricFitTests.S19400_`.
+- **[S-19401]** **The widget maps its read to the base's record and builds no layout** (WR-25): a read is one `Item`
+  (`MetricRules.Item`): the kind's glyph its lead, the metric's name its title, the value with its unit its end (a reading,
+  `ItemEnd.Reading`, its arrow [S-19405] where the trend is Arrow), the tooltip name, value and why. Without a reading the value
+  is "--" drawn unavailable and why it has none the item's subtitle (the row's second line, the thin row's after its title), at
+  every size ([S-14602]). A graph style's graph is the read's history (`MetricRules.Graph`, an `ItemGraph`: the span's newest
+  points, a gap left out, a rate or a latency on its peak, the accent, disabled without a reading) in the chart type its page
+  sets ([S-14703]), always Simple. A real error or a place not set up is the message base ([S-18673]); the stale corner glyph,
+  the pressure and critical colours, the light under the pointer and what a click opens ([S-14705]..[S-14707]) are as before.
+  `MetricView` is one thin view: it builds its style's base view (`ItemFace` for a row, a thin row, a tile or a gauge,
+  `ItemGraphFace` for a graph style) and hands it the record. Tests `MetricRulesTests.S19401_`.
+- **[S-19402]** **The gauge only where an arc means something**: a kind states its range (`MetricKind.Gauge`, a `MetricGauge`:
+  low, high, widest value, segments) only where its reading is a share of a whole or a stated scale: humidity, cloud cover, a
+  drive's used and free (on the usage pressure's sections, [S-18660]), the battery's health, the ping's loss (0..100 %); the UV
+  index (0..12, caution from 3, critical from 8) and the air quality index (its bands' thirds, caution and critical, the family's
+  scale position) for the weather's and the air's UV and the index. The gauge's value is the figure without its unit where the
+  family knows it (`MetricShown.GaugeValue`), its share the family's (`MetricShown.Share`) or the value on the range; no arrow
+  on the gauge. Temperatures, rates, speeds, counts, times and texts have no gauge. Tests `MetricRulesTests.S19402_`,
+  `MetricFitTests.S19402_`.
+- **[S-19403]** **Its sizing is its base's own** (`MetricRules.Sizing`, `BaseStyles.Sizing`, `ItemGraphs.Sizing`,
+  `GaugeLayout.Sizing`): a thin row 30 tall, a row 60, both 220..520 wide, height kept; a tile 110 × 100 and larger scaled as
+  one; a graph style its rows and the plot's least; a gauge its arc's. The tile's widest value is the kind's gauge's, else one
+  widest reading for every metric (`MetricRules.WidestValue`). No kind states a sizing, a layout or a scaled readout of its own
+  (`MetricFitTests.S19403_`); the ready-made groups stand each metric in a box its base holds, so they lay as drawn
+  (`ReadyMadeGroupsTests.S19403_`).
+- **[S-19404]** **On stretched cells a metric is its base's item** ([S-19334]): it stands centred in its cells as every item
+  does. The stretch check leaves a part the item's edge cuts (a glyph whose line box runs past the item's top) out of what it
+  centres (`scripts/stretch-check.py`).
+
+- **[S-14600]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; a metric is its base's size, [S-19403].)* **Its size is its one row, and every cell taller.** The card's least and natural height is one fact row at
   its optimal (WR-6, [S-14500]) from its top edge to its foot edge (`MetricRules.RowHeight`: the 28 row as whole cells, 30 on
   the default grid), so its top and bottom spacing are a list row's; a new metric drawing Line stands its row and its graph's
   natural under it (`MetricRules.GraphNatural`: a row; Detailed, the room the chart writes in more, [S-14703]) and goes down to
@@ -11501,7 +11543,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   is under the reading), so the name and the value keep theirs. Every kind states `MetricRules.SizingOf` its config; a
   placed metric switched to Line or back, or to Detailed, refits on the config change, and a ready-made group placed with
   Line metrics lays them in their boxes, still touching (`ReadyMadeGroups.Laid` as one block; a line fits any box, [S-14712]).
-- **[S-14601]** **One face** (`MetricView`): the kind's 16 glyph, the metric's name (the reading's own where its source names
+- **[S-14601]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; the face is the base's item, [S-19401].)* **One face** (`MetricView`): the kind's 16 glyph, the metric's name (the reading's own where its source names
   it more exactly, "Full in" while charging), its value with its unit at the end, and its trend ([S-14603]), the same parts
   at every size, arranged by the box ([S-14701]): one row tall the facts' row (`FactList`, a list of one, [S-12811]; a name
   or value too long ends in its ellipsis), taller the readout. The whole metric is one item, the card edge to edge
@@ -11509,65 +11551,53 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   readings an arrow compares and what a click opens are the base's alone. A click opens the kind's source ([S-14706]);
   Refresh, where the source has one, is on the card menu after the line that opens it ([S-14707]).
 - **[S-15718]** **Over a graph the readout stands on the card's top** (WR-1: "there should not be a space at the top";
-  graphs are not relaxed): the readout block in the reading's share over a Line graph is scaled until the width stops it
+  graphs are not relaxed; `BlockLayout`'s head, no longer a single metric's since [S-19400]): a readout block over a graph is scaled until the width stops it
   and then stands on the card's top inset, its first ink there and the height left under its last, over the plot
   (`ReadingFit.Head`, `BlockLayout.Fill` on its head). It had stood centred in its share, 24 from a 520 × 600 card's top.
   Test `BlockLayoutTests.S15718_`.
-- **[S-15719]** **One arrangement whatever the state** (WR-7): the readout is beside or stacked by the card's room alone
+- **[S-15719]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; no readout to arrange.)* **One arrangement whatever the state** (WR-7): the readout is beside or stacked by the card's room alone
   (`MetricRules.Arrange` on the inset box), never the status mark's, so a stale reading keeps the arrangement a fresh
   one has at the same size, scaled to stand clear of the mark. The mark stands in a row's height: in a row shorter than
   the mark's band it is centred on the row (a 240 × 30 temperature's badge had run past the card's foot).
-- **[S-15723]** **The arrow stands before the value, in the row and the readout alike** (WR-11: "they should reuse the same
+- **[S-15723]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; the arrow is the value block's, [S-19405].)* **The arrow stands before the value, in the row and the readout alike** (WR-11: "they should reuse the same
   base"): the row's inline slot is between the name and the value, so the readout's arrow stands before its value too,
   never after it at another size of the same kind.
-- **[S-15724]** **A metric's why is one compact line** (WR-10): without a reading the readout keeps its face (its caption
+- **[S-15724]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; the why is the item's subtitle, [S-19401].)* **A metric's why is one compact line** (WR-10): without a reading the readout keeps its face (its caption
   and "--", arranged as with a reading) and says why in one Caption line at the foot of the reading's share, its size its
   own, never scaled with the block (a 38 DIP why at 900 × 300, a three-line stack at 330 × 130 where the sample is one
   line); the row's why in its slot is Caption, shrunk as far as 9 to say more of it, cut past that.
-- **[S-15725]** **The mark's room only where the block stands under it** (WR-3; the third audit: a stale pollen's reading
+- **[S-15725]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; no readout under the mark.)* **The mark's room only where the block stands under it** (WR-3; the third audit: a stale pollen's reading
   24 short of the right inset at every size): the readout keeps the status mark's room at its end only where, scaled into
   its room, it would reach into the mark's band (`MetricRules.UnderMark`); a block the width stops stands centred in the
   height, clear of the mark, and reaches both side insets. Tests `MetricRulesTests.S15725_`.
-- **[S-15726]** **Taller than its row, the readout** (WR-1; was [S-14701]'s two whole rows): a card one cell taller than
+- **[S-15726]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; no readout.)* **Taller than its row, the readout** (WR-1; was [S-14701]'s two whole rows): a card one cell taller than
   its row draws the readout, scaled to fill; the row stood floating in a 240 × 50 card, bands of 17 over and under it.
   Test `MetricRulesTests.S14701_`.
-- **[S-14602]** **Defaults, never hidden** (WR-10): without a reading the row stays, its value "--" drawn unavailable and
-  why its tooltip (the readout's line under "--" too, [S-15710]; a failure the problem glyph's, [S-15711]); a reading kept through a failed refresh stays and the status's problem glyph says so, the row leaving
-  the glyph its room at its end so it never stands on the value ([S-12834]).
-- **[S-14603]** **Trend**, a widget's setting (`IMetricTrend.Trend`, stored only when not None): **None**, **Arrow** (up,
-  down or flat against the reading before, beside the value: in the row's inline slot, beside the readout's value inside its
-  block) or **Line** (the metric's history as a graph at the card's foot under the reading, [S-14220], [S-14702], in the
-  chart look its page sets, [S-14703]). What a kind
-  offers is its metric's history (`MetricHistory`): a series (the hub's charted series, a service's hours) None, Arrow and
-  Line; its readings only None and Arrow, from the last two readings the card saw (`MetricReadings`: a reading drawn again
-  is no move); none (a text, a constant, a time) no Trend line at all. A stored trend a kind cannot draw is the one it can,
-  loudly (a line without a series its arrow). The arrow says what the shown figure did: flat while its text is the same,
-  else up or down by the numbers (`MetricRules.Direction`), its room kept empty until there is a reading to compare. The
-  line is drawn as [S-14220] says. Over a service's hours (`MetricRules.Hours`) the arrow is the hour under way against
-  the last ("previous hour"), rounded as shown, and the line the hours from the last one on. A source's history is read only
-  while a trend needs it (the hub's series, the place's hours). Trend is a shared setting (`SharedSettings.MetricTrend`,
-  [S-11750]): several metrics selected set it once, each as it can draw it. Its line is on the widget's page after the
-  family's source line (the place, the drive, the adapter, the host), `MetricMenuLines.Trend`; while it is Line the graph's
-  chart look stands under it ([S-14703]).
-- **[S-14220]** **The trend line is a graph on the one chart under the reading** (owner, 2026-11-19, asked whether a graph's
-  plot should reach the card's edges: "Plot edge to edge": the plot and its fill reach the card's edges, the labels stand
-  inside it, over the plot; WR-11: "they should reuse the same base … they should reuse more of the same components"). A
-  metric drawing Line has no sparkline of its own: its graph is the one `Chart` ([S-6750]) over a model of the rules'
-  (`MetricRules.Graph`), in its chart look ([S-14703]; by default its kind's graph's, [S-14710]), with no caption. Under the
-  reading it is never under its least ([S-14712]: one cell; owner, 2026-11-21, "right now the trendline has a minimum height
-  but i want it to scale down all the way to a one or two block height"; the two-row least of 2026-11-20 is retired): the
-  reading's share at the top and the graph's at the foot ([S-14702]); one row tall it is the row's sparkline beside the
-  value, one cell tall the graph alone. The chart is the
-  card's whole box, on its top edge, down to its foot, side to side, so its plot is the card's box ([S-6754]); the reading
-  is the owner's part over the plot's top (`ChartModel.Over`: the reading's share), so the line moves in the graph's share
-  and never runs through a glyph, its wash down to the card's foot, as a meter's history stands under its figure. It takes
-  no room beside the value ([S-14600]). Its points are the newest its span holds ([S-14711]: the hub's at its period, an hour
-  each of a place's hours), oldest first, on their own range (the low at the band's foot, the high at its top; a flat history level through the middle); a line's on the
-  band's slots (`SparkSlots`, the newest on the right edge, a history still filling growing in from the right, [S-6331]; a
-  span of more points than the plot has two-DIP slots for folds them, its peak for a rate or a latency, else its mean,
-  fixed by the points' absolute positions, [S-1121]), a column's a slot each from the right (its foot a third of the range under the low, so the lowest is a short column, never
-  none); a gap is left out; with fewer than two values it lies at its baseline (never no trend, WR-10). Its role is the
-  accent, disabled while the value is unavailable.
+- **[S-14602]** **Defaults, never hidden** (WR-10): without a reading the item stays, its value "--" drawn unavailable and
+  why its subtitle and tooltip ([S-19401]; a failure the problem glyph's, [S-15711]); a reading kept through a failed refresh
+  stays and the status's problem glyph says so ([S-12834]).
+- **[S-14603]** **Trend**, a widget's setting (`IMetricTrend.Trend`, stored only when not None): **None** or **Arrow** (up,
+  down or flat against the reading before, the value block's arrow before its figure, [S-19405]); the trend line is the graph
+  styles now ([S-19400]). What a kind offers is its metric's history (`MetricHistory`): a series (the hub's charted series, a
+  service's hours) or its readings None and Arrow, the readings from the last two the card saw (`MetricReadings`: a reading
+  drawn again is no move); none (a text, a constant, a time) no Trend line at all. A stored trend a kind cannot draw is None,
+  loudly. The arrow says what the shown figure did: flat while its text is the same, else up or down by the numbers
+  (`MetricRules.Direction`), its room kept empty until there is a reading to compare. Over a service's hours
+  (`MetricRules.Hours`) the arrow is the hour under way against the last ("previous hour"), rounded as shown, and the graph the
+  hours from the last one on. A source's history is read only while the arrow or a graph style needs it (the hub's series, the
+  place's hours). Trend is a shared setting (`SharedSettings.MetricTrend`, [S-11750]): several metrics selected set it once,
+  each as it can draw it. Its line is on the widget's page after the family's source line (the place, the drive, the adapter,
+  the host), `MetricMenuLines.Trend`; while the style is a graph the graph's chart look stands under it ([S-14703]).
+- **[S-14220]** **A graph style's plot is the item base's graph** (owner, 2026-11-19, asked whether a graph's plot should reach
+  the card's edges: "Plot edge to edge"; WR-11: "they should reuse the same base"): the read's history as the item's graph
+  ([S-19401]; behind the row or below it, `ItemGraphFace`), in its chart look ([S-14703]; by default its kind's graph's,
+  [S-14710]). Its points are the newest its span holds ([S-14711]: the hub's at its period, an hour each of a place's hours),
+  oldest first, on their own range (a rate's or a latency's from 0 to its peak); a line's on the band's slots (`SparkSlots`, the
+  newest on the right edge, a history still filling growing in from the right, [S-6331]; a span of more points than the plot has
+  two-DIP slots for folds them, its peak for a rate or a latency, else its mean, [S-1121]), a column's a slot each from the
+  right; a gap is left out; with fewer than two values it lies at its baseline (never no trend, WR-10). Its role is the accent,
+  disabled while the value is unavailable. The metric's own sparkline in the row and the graph alone in one cell are gone
+  ([S-19400]).
 - **[S-14604]** **A family a project, a kind a metric.** A family's kinds are data (`MetricKind`: id, the metric's key,
   glyph, history, the row's name, the add page's name, description and search words, the config); each kind is a sealed
   module (`MetricModule`) and config of its own, all at home in the family's add-page folder (each one home, in the
@@ -11579,8 +11609,9 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   `batteryFacts`, `driveFacts`, `sunTimes`, `moonTimes`) are gone, with their pick, its sizing (`FactsRules`, `SkyFacts`)
   and its menu line.
 - **[S-14605]** Debug renders: every family's own states (sample, stale, failed, unavailable, ...) and, for a metric with
-  a history, `arrow` and (with a series) `line`: the sample with that trend, over a reading before and a history made up
-  from the value where the sample holds none.
+  a history, `arrow` (the sample with the Arrow, over a reading before) and, with a series, `line` (the sample in the Graph below
+  style); a graph style drawn without two points of history gets one made up from the value. `--style` draws any style,
+  `--trend none|arrow` the trend.
 - **[S-14606]** *(Retired 2026-11-20: a one-time load conversion; the owner's state has loaded through it (owner, asked
   whether to delete the load-time conversions now: yes). A stored facts card is an unknown kind now: dropped loudly,
   [S-6908].)* **A placed facts card is replaced in place** (owner, 2026-11-20, asked what becomes of one: "Each placed
@@ -11597,7 +11628,8 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   PM10, ozone and the worst pollen); the old cards' groups are their reading over the old card's four metrics (**CPU
   details**, **Memory details**, **GPU details**, **Network details** with its adapters, **Ping details**, **Battery
   details**, **Drive**), **Sun** and **Moon** the graphic or reading over its three times, **Weather** and **Weather
-  station** the reading over its metrics; each starts with its Header ([S-12485]), every metric one row tall, touching.
+  station** the reading over its metrics; each starts with its Header ([S-12485]), every metric a thin row (30 tall), touching;
+  a group's graphs are metrics in Graph below, each box its base's ([S-19403]).
 - **[S-17690]** **No widget of a picked metric** (owner, 2026-12-08: "the metric concept i want gone. this should be put into
   individual widgets again."): the Metric widget (`metrics`, one widget whose metric the user picked from a catalog of 33) is
   gone with its project, its gallery box and its tags ([S-16300]..[S-16341], [S-16900]..[S-16903]); every reading it offered
@@ -11607,13 +11639,13 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   hourly snowfall, cloud cover and sunshine, the daily snowfall, the hourly pollen, the `rw|` disk series, a graph's look at a
   point under `--hover`, the kit status's compact line, and the day back the hourly requests asked, `past_hours=1` again as
   [S-12700]). Nothing placed converts: the app keeps no backwards compatibility.
-- **[S-14700]** **A metric fits its box** (owner, 2026-11-20: "the widgets like the PM2.5 one should be resizable in height
+- **[S-14700]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; the height is the base's, the big scaled readout gone, [S-19403].)* **A metric fits its box** (owner, 2026-11-20: "the widgets like the PM2.5 one should be resizable in height
   and change its style so that it fits."): every single metric's height is resizable from its least ([S-14600]) by one
   cell, with no most, and its face changes its look to fit the box: the same parts (the glyph, the name, the value, its
   arrow, its graph), arranged by one pure rule (`MetricRules.Look` on the card's height, the trend and the graph's detail,
   on the card's grid; `MetricRules.Arrange` for the readout), the view measuring its box (`ApplySize`) to arrange them,
   never to choose what they are ([S-2445]). Tests `MetricRulesTests.S14700_`..`S14703_`.
-- **[S-14701]** **Row or readout.** One row tall the face is the facts' row ([S-15726]; was: under two whole rows) (today's row, stretched to the card).
+- **[S-14701]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; no row-or-readout rule: one base at every size.)* **Row or readout.** One row tall the face is the facts' row ([S-15726]; was: under two whole rows) (today's row, stretched to the card).
   Two rows or more (and no graph) it is the **readout**, the whole card: the value as the reading (a Readout at Big28, its
   unit smaller after it, `ReadoutRules.Split`; the arrow beside the value) and the glyph and the name as its caption
   (Caption, secondary), one block scaled up together until the height or the width stops it (WR-7, "All together, scaled";
@@ -11623,26 +11655,24 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   the name over the value), on the parts' own boxes (`MetricRules.Arrange`). Without a reading the same look with "--",
   the caption drawn unavailable too ([S-14602]); while the status's problem glyph shows, the block leaves it its room at
   the end, as the row does ([S-12813]).
-- **[S-14702]** **With the graph** (trend Line), a row and a cell tall or more ([S-14712]): the graph takes the foot, never
+- **[S-14702]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; the graph is a style, [S-19400].)* **With the graph** (trend Line), a row and a cell tall or more ([S-14712]): the graph takes the foot, never
   less than its least (`MetricRules.GraphLeast`: a cell; Detailed, the room it writes in, else it is drawn Simple), and the
   reading the top, never under its row. On whole cells the reading grows first, to half the card (the half
   rounded up), the graph taking the rest: at 60 a 30 row over a 30 graph, at 70 a 40 row over 30, at 90 a 50 readout over
   a 40 graph, at 120 60 over 60, then alike (at 40 a 30 row over a 10 graph, at 50 over 20). The reading is the row while the card is under three rows or its share is
   one row, else the readout over the graph, a gap of 8 between them; the graph's plot is still the whole card ([S-14220]).
-- **[S-14703]** **The graph's style is settable** (owner, 2026-11-20: "for the trendline you should also be able to set its
-  style"): through the graph widgets' own chart look, one path ([S-6752]: `IChartLooks`, `ChartMenuLines`, the shared
-  settings `chartType` and `chartDetail`), on every metric with a series: **Chart type**, the types its kind's graph offers
-  ([S-14710]: the hub's series Area or Line, as the meters' histories; a place's hours Area, Line or Bars, as the weather
-  graphs), and **Detail**, Simple or Detailed; then its span ([S-14711]). Its lines stand on the page under the Trend line,
-  only while the trend is Line (`MetricMenuLines.Add`). The default is its kind's graph's type (the look the graph it merged
-  had, [S-6752]) and Simple, neither stored, a new widget's file as before; a stored type or detail the metric does not draw
-  is repaired to its default or Simple, loudly; a copy and the state file keep them. Detailed writes the chart's values (its grid, its low, its high, its latest) as the shown figure is written
-  (`MetricShown.Figure`: the place's hours in their unit, a concentration in µg/m³, a rate, a latency, a share), and no
-  times (a metric's history has none); its graph keeps a row for its line and the room it writes in (100 on the default
-  grid), so a new card is taller (130); a share under that draws it Simple ([S-14712]).
+- **[S-14703]** **The graph's chart look is settable** (owner, 2026-11-20: "for the trendline you should also be able to set
+  its style"): through the graph widgets' own chart look, one path ([S-6752]: `IChartLooks`, `ChartMenuLines`, the shared
+  setting `chartType`), on every metric with a series: **Chart type**, the types its kind's graph offers ([S-14710]: the hub's
+  series Area or Line, as the meters' histories; a place's hours Area, Line or Bars, as the weather graphs); then its span
+  ([S-14711]). Its lines stand on the page under the Trend line, only while the style is a graph style (`MetricMenuLines.Add`).
+  The default is its kind's graph's type (the look the graph it merged had, [S-6752]), not stored, a new widget's file as
+  before; a stored type the metric does not draw is repaired to its default, loudly; a copy and the state file keep it. The
+  Detail line is gone with the metrics' Detailed graph (an item's graph is Simple, [S-19401]); no kind holds `chartDetail`
+  now and the shared setting is gone.
 - **[S-14705]** **The metric lights under the pointer** (owner, 2026-11-20: "the metrics should also have a hover effect. they
   should open the datasource when clicked / page that shows that metric"): the whole metric is one item, the card edge to
-  edge (its row, its readout and its graph inside it, `ItemMark`), in the card's corners (`IWidgetCorners`); where it opens
+  edge (its base's item, its graph inside it, `ItemMark`), in the card's corners (`IWidgetCorners`); where it opens
   something it takes the item layer's row fill at rest, hover and pressed (`ItemFill`, as every row that opens; WR-13:
   exactly the item under the pointer; WR-12: only its fill changes). A metric that opens nothing (its kind has no source,
   a place not set yet) lights nothing. A drive's card lights through the same item while its drive is pointed at
@@ -11668,19 +11698,19 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   hub's charted series, a place's hours, a price history, a nowcast's quarter hours), the **chart types** that make sense
   for its data (the hub's Area or Line; the hours' Area, Line or Bars; a price's Area, Line or Candles) and the one it draws
   by default, its **spans** and default span ([S-14711]), whether a fold keeps its **peak** (a rate, a latency) and whether
-  **Detailed** is offered (its values written as the shown figure, `MetricShown.Figure`). Every kind whose history is a
+  **Detailed** was offered (gone 2026-12-14, [S-14703]). Every kind whose history is a
   series has one, every other none (`MetricFitTests.S14703_S14710_`). A config holds what it picks (`IMetricGraph`: its
-  trend, chart look and span; a type stored only when not its kind's default). The rain's next two hours are a series of
+  style, chart look and span; a type stored only when not its kind's default). The rain's next two hours are a series of
   quarter hours (`MetricGraph.Minutes`) the same graph hosts once that widget is a metric.
 - **[S-14711]** **Its span is a setting** (owner, 2026-11-20: "What the items are (which facts, which span of time a chart
-  covers) stays a setting"): on the page under the chart look while the trend is Line, where its graph offers more than
+  covers) stays a setting"): on the page under the chart look while the style is a graph style, where its graph offers more than
   one (`MetricMenuLines.Span`): the hub's as the meters' Chart span (a minute to an hour, the history it merged's default:
   the processor's, the memory's, the graphics' and the network's a minute, a drive's five minutes, the battery's and the
   ping's a quarter of an hour), a place's hours as the weather graphs' Time span (12, 24 or 48 hours; the air's one, two or
   four days). Stored only when not its default (`span`); one not offered is the nearest, loudly. A shared setting
   (`SharedSettings.MetricSpan`, [S-11750]): several selected set it once, on each graph of the same series that offers it.
   The points it holds are the graph's (`MetricGraph.Points`: the hub's at its period, an hour or a quarter each).
-- **[S-14712]** **No least but a cell** (owner, 2026-11-21: "right now the trendline has a minimum height but i want it to
+- **[S-14712]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; and, asked "Should the trend line keep a bare graph-only strip, as a style of its own?": "No, drop it"; no one-cell strip, the graph styles keep their base's least, [S-19403].)* **No least but a cell** (owner, 2026-11-21: "right now the trendline has a minimum height but i want it to
   scale down all the way to a one or two block height."): a metric drawing Line goes down to one grid cell (its sizing's
   least, `MetricRules.SizingFor`), its look by one pure rule on the card's whole cells (`MetricRules.Look`): **one cell**,
   the graph alone, the card edge to edge, its plot edge to edge (no row's ink fits; the name and the value are its
@@ -11700,11 +11730,11 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   place). A placed one is
   replaced in place on load (owner, 2026-11-20, of the facts cards: "Replace in place"; `KindMerges`, the load's one kind-replacement pass, before the typed
   read): the metric its config names (`MergeFrom.When`: the air graph's measure) or the one that takes the rest, the same
-  id, spot, look and settings (the place, the drive, the adapter, the host, its chart look), its trend Line, its window or
+  id, spot, look and settings (the place, the drive, the adapter, the host, its chart look), its style Graph below, its window or
   span its `span`; what the metric does not have (the gusts' and the chance's second line, the wind's arrows, a scope of
   every drive, the index's scale) is dropped by the load, loudly ([S-1050]). One logged line a replaced widget. Which
   metric stands in for which graph the kinds declare (`MetricKind.Merges`, `WidgetDescriptor.Merges`). The ready-made
-  groups that held them hold the metrics drawing Line; the add page lists the metrics alone (a reading left alone in its
+  groups that held them hold the metrics in Graph below; the add page lists the metrics alone (a reading left alone in its
   family stands in its subject). The stock's and the exchange rate's histories are not single metrics yet and stay.
 - **[S-15022]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; Weather summary is one widget again and its placed parts fold back into it, [S-16200].)* A card several kinds shared out became them in place (`MergeFrom.Unless`, `.Share`).
 - **[S-15026]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; Weather summary is one widget again and its placed parts fold back into it, [S-16200].)* A card shared out was laid on its display, each part at least its minimum (`ShareOuts`).
@@ -16170,7 +16200,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   density, the Row list a kind's own columns (the forecast's days, [S-16942]) and the Table the special case (each part a
   column across every row). An item of a list and the same item alone are one size and one look (WR-19).
 - **[S-18645]** **A single item picks its base.** Every single-item kind (Bluetooth device, Battery, Recycle Bin, Contact,
-  Meeting, Weather summary, the stock and the exchange rate) holds one shared setting, **Style** ([S-18686]; `IItemBase`, `itemBase`,
+  Meeting, Weather summary, the stock and the exchange rate; the single metrics in their own Style picker, [S-19400]) holds one shared setting, **Style** ([S-18686]; `IItemBase`, `itemBase`,
   `ItemMenuLines.Base`, the same line on every kind but the stock, whose one Style picker holds it): Row (the default), Thin row, Tile (a stored base that is none of them,
   the removed Column and Narrow column, is repaired to the default on load). Its face is
   `ItemFace` in that base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card
@@ -16315,7 +16345,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   state with nothing held (`offline`, `failed`). Tests `MessageBaseTests.S18672_`.
 - **[S-18673]** **A face that is no list keeps its face until a real error** (owner, 2026-12-10, WR-53: "Keep face with
   "--""): a single item, a gauge or a graph only loading, offline or without data keeps its face with "--"; a real error with
-  nothing held swaps it for the message (`OnlineParts.Fault`, `MetricView.PresentFault`: weather now, air quality, the forecast's
+  nothing held swaps it for the message (`OnlineParts.Fault`, `MetricView.PresentFault`, its item's "--" kept otherwise: weather now, air quality, the forecast's
   curve, rain, the weather and air facts, stocks and rates, a meeting, a contact). Meters keep their no-data face (WR-48).
 - **[S-18674]** **The message's least** (a coordinator's call, 2026-12-10, after the forecast curve's least of 60 cut its Retry
   to "R"): a card holds the message when its action stands whole and its sentence keeps at least 48 (`MessageLayout.Holds`, at

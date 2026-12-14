@@ -189,11 +189,11 @@ public static class ReadyMadeGroups
         new("networkAdapters", new(0, 60 + (4 * Row), 344, 120), Config: """{ "rows": 2 }"""),
     ]), Str.Groups_Recipe_Network);
 
-    /// <summary>[S-11090] [S-14713] Ping: the latency over its graph (its metric with its graph shown).</summary>
+    /// <summary>[S-11090] [S-14713] Ping: the latency over its graph (its metric in the Graph below style, [S-19400]).</summary>
     public static ReadyMadeGroup Ping { get; } = Headed(new("ping", Str.Groups_Recipe_Ping, Str.Groups_Recipe_PingAbout, Glyphs.Network, AddFolderId.System,
     [
         new("ping", new(0, 0, 260, 60)),
-        new("pingAverage", new(0, 60, 260, 64), Config: Graph),
+        new("pingAverage", new(0, 60, 260, 120), Config: GraphBelow),
     ]));
 
     /// <summary>[S-11090] [S-14607] Ping details: the latency over its statistics, a single metric each.</summary>
@@ -269,13 +269,13 @@ public static class ReadyMadeGroups
 
     /// <summary>
     /// [S-12709] [S-14713] Weather graphs: the next day's temperature, rain and UV, hour by hour, stacked as one panel: each
-    /// the weather metric with its graph shown (the temperature's area, the rain's and the UV's columns).
+    /// the weather metric in the Graph below style (the temperature's area, the rain's and the UV's columns).
     /// </summary>
     public static ReadyMadeGroup WeatherGraphs { get; } = Headed(new("weatherGraphs", Str.Groups_Recipe_WeatherGraphs, Str.Groups_Recipe_WeatherGraphsAbout, Glyphs.Thermometer, AddFolderId.Weather,
     [
-        new("weatherTemperature", new(0, 0, 320, 168), Config: Graph),
-        new("weatherPrecipitation", new(0, 168, 320, 168), Config: Graph),
-        new("weatherUv", new(0, 336, 320, 168), Config: Graph),
+        new("weatherTemperature", new(0, 0, 320, 180), Config: GraphBelow),
+        new("weatherPrecipitation", new(0, 180, 320, 180), Config: GraphBelow),
+        new("weatherUv", new(0, 360, 320, 180), Config: GraphBelow),
     ]));
 
     /// <summary>[S-11172] [S-17705] Exchange rates: a currency pair's rate today and its last 90 days under it (Graph below).</summary>
@@ -352,16 +352,13 @@ public static class ReadyMadeGroups
         new("screenTimeApps", new(0, 180, 300, 300), Config: """{ "period": "Week" }"""),
     ]) { Starter = 6 });
 
-    /// <summary>[S-14600] A single metric's height in a group: its one row, whole grid cells.</summary>
-    private static double Row => MetricRules.RowHeight;
-
-    /// <summary>[S-14607] Single metrics stacked from <paramref name="top"/>, <paramref name="width"/> wide, one row each, touching.</summary>
-    /// <summary>[S-14713] A metric's config with its graph shown: what stood in a group as a graph widget is the metric drawing Line.</summary>
-    private const string Graph = """{ "trend": "Line" }""";
+    /// <summary>[S-19403] A single metric's height in a group: its default base's, the thin row item (30).</summary>
+    private static double Row => Themia.Sdk.Bases.ItemBases.Size(Themia.Sdk.Bases.ItemBase.Thin, MetricRules.Shape, ItemGrid.Default()).Height;
 
     /// <summary>[S-16964] A Meetings list under a Meeting: the next meeting left out (it stands over it), compact rows.</summary>
     private const string AfterNext = """{ "afterNext": true, "style": "columnList" }""";
 
+    /// <summary>[S-14607] Single metrics stacked from <paramref name="top"/>, <paramref name="width"/> wide, one thin row each, touching.</summary>
     private static IEnumerable<ReadyMadeWidget> Metrics(double top, double width, params string[] kinds)
         => kinds.Select((kind, i) => new ReadyMadeWidget(kind, new(0, top + (i * Row), width, Row)));
 

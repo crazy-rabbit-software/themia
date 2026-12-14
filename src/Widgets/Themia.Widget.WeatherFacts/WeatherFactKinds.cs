@@ -65,7 +65,19 @@ internal static class WeatherFactKinds
             Opens = MetricOpens.Weather,
             Graph = Graph(fact),
             Merges = Merges(fact),
+            Gauge = Gauge(fact),
         };
+
+    /// <summary>
+    /// [S-19402] A fact's gauge, where its reading is a share or a stated range: the humidity and the cloud cover their
+    /// percentage, the UV index its WHO levels; none for the rest (a temperature, a wind, a time has no range of its own).
+    /// </summary>
+    internal static MetricGauge? Gauge(WeatherFactKind fact) => fact switch
+    {
+        WeatherFactKind.Humidity or WeatherFactKind.CloudCover => MetricGauge.Percent,
+        WeatherFactKind.Uv => MetricGauge.Uv,
+        _ => null,
+    };
 
     /// <summary>
     /// [S-14710] A fact's graph over the place's hours (the weather graphs' types: Area, Line or Bars), drawn by default as

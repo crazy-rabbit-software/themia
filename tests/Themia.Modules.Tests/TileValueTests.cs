@@ -1,7 +1,9 @@
 using Themia.Core.Localization;
 using Themia.Modules.Tests.Modules;
+using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
+using Themia.Sdk.WinUI;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -46,6 +48,12 @@ public sealed class TileValueTests
         }
 
         Assert.NotEmpty(tiles);
-        Assert.True(Cut.SetEquals(cut), $"cut: {string.Join(", ", cut)}");
+
+        // [S-19403] A single metric states its gauge's widest where it has one, else the one widest reading of every metric
+        // (MetricRules.WidestValue): no kind states its own yet, so a metric's tile without a gauge range of its own is cut at
+        // that width. Those are named by rule, not by hand, until each kind states its own.
+        var metrics = ModuleRegistry.Widgets.OfType<MetricModule>()
+            .Where(m => !TileLayout.Fits(MetricRules.Widest(m.Kind), lead: true)).Select(m => m.Kind.Id);
+        Assert.True(Cut.Union(metrics).ToHashSet(StringComparer.Ordinal).SetEquals(cut), $"cut: {string.Join(", ", cut)}");
     }
 }

@@ -1,8 +1,8 @@
 # GPU facts (GPU-FACTS)
 
 The family project `Themia.Widget.GpuFacts` ([S-6901], `[assembly: ThemiaWidgetFamily]`): one graphics adapter's facts, **one widget a fact**, each a
-single metric on the one base (the root `SPEC.md`'s single metric, [S-14600]..[S-14607]: its one row, its default, its
-trend, its sizing). Its tags are this file's; the root holds the sheet's rules, the SDK's `GpuDetailRules` ([S-2430] memory, [S-2432] the sensors), and the adapter line ([S-433], `GpuAdapterLine`).
+single metric on the item bases (the root `SPEC.md`'s single metric, [S-19400]..[S-19404], [S-14602]..[S-14607]: its
+style, its default, its trend, its sizing). Its tags are this file's; the root holds the sheet's rules, the SDK's `GpuDetailRules` ([S-2430] memory, [S-2432] the sensors), and the adapter line ([S-433], `GpuAdapterLine`).
 
 Owning files: everything in this folder: `GpuKinds.cs`, `GpuMetric.cs` (module and config bases, the part over the hub's
 GPU feed, the menu's adapter line, the JSON context), `Localization/Locales/` (its own

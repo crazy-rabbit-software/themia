@@ -153,11 +153,9 @@ internal sealed class PingMetricPart(string key) : SystemMetricPart
         if (PingKinds.Of(key).History == MetricHistory.Series)
         {
             var first = Math.Max(1, points.Length - slots + 1);
-            // [S-14703] Written as the reading is: a share for the loss, milliseconds for the rest.
             shown = shown with
             {
                 Series = [.. Enumerable.Range(first, points.Length - first + 1).Select(end => Figure(Stats(points, end, window)))],
-                Figure = key == "loss" ? Formatting.Percent : Formatting.Latency,
                 Slots = slots,
                 Added = watch.Added,
             };

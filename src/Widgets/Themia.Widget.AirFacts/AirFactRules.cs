@@ -100,6 +100,22 @@ public static class AirFactRules
         return new MetricValue(text, text == Missing ? null : number);
     }
 
+    /// <summary>
+    /// [S-19402] Where <paramref name="kind"/>'s reading stands on its gauge and the figure the gauge writes: the index on its six
+    /// bands (<see cref="AirQualityRules.ScalePosition"/>) and the UV on its range, each its number alone (the segment's colour
+    /// says the band); nothing for a kind without a gauge or a reading.
+    /// </summary>
+    public static (double? Share, string? Figure) Gauge(AirFactKind kind, AirReading air, AirQualityScale scale = AirQualityScale.European)
+    {
+        ArgumentNullException.ThrowIfNull(air);
+        return kind switch
+        {
+            AirFactKind.Index when AirQualityRules.Index(air, scale) is { } index => (AirQualityRules.ScalePosition(scale, index), LocaleFormat.Number(index, 0)),
+            AirFactKind.Uv when air.Uv is { } uv => (null, LocaleFormat.Number(uv, 1)),
+            _ => (null, null),
+        };
+    }
+
     public static string Value(AirFactKind kind, AirReading air, AirQualityScale scale = AirQualityScale.European)
     {
         ArgumentNullException.ThrowIfNull(air);

@@ -26,13 +26,24 @@ public abstract class SunMetricModule(string key)
 }
 
 /// <summary>[S-14690] What one sun time card remembers: its place (the sky's, [S-3101]; a new one Zurich); its time is its kind's.</summary>
-public abstract class SunMetricConfig(string key) : SkyPlaceConfig
+public abstract class SunMetricConfig(string key) : SkyPlaceConfig, IMetricStyle
 {
     /// <summary>The time its kind shows.</summary>
     [JsonIgnore]
     public SunTimeKind Time { get; } = Enum.Parse<SunTimeKind>(key);
 
-    public override WidgetConfig Clone() => CopyPlaceTo((SunMetricConfig)SunKinds.Of(Time.ToString()).Create());
+    /// <summary>[S-19400] Its style: the thin row by default.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public MetricStyle Style { get; set; }
+
+    MetricKind IMetricStyle.Kind => SunKinds.Of(Time.ToString());
+
+    public override WidgetConfig Clone()
+    {
+        var copy = (SunMetricConfig)SunKinds.Of(Time.ToString()).Create();
+        copy.Style = Style;
+        return CopyPlaceTo(copy);
+    }
 }
 
 /// <summary>

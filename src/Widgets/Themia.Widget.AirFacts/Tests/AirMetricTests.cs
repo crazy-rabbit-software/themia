@@ -48,13 +48,16 @@ public sealed class AirMetricTests
     }
 
     [Fact]
-    public void S14680_it_asks_for_the_index_s_air_answer_and_the_air_hours_only_while_a_trend_reads_them()
+    public void S14680_S19400_it_asks_for_the_index_s_air_answer_and_the_air_hours_only_while_a_graph_style_or_the_arrow_reads_them()
     {
         var pm = new AirPm25Config { Latitude = 47.37, Longitude = 8.54 };
         Assert.Equal(new AirInterest(47.37, 8.54, OnlineCadence.Air(UpdateCadence.Current)), AirInterests.For(pm));
         Assert.Null(pm.HoursInterest(TimeSpan.FromHours(1)));
 
-        pm.Trend = MetricTrend.Line;
+        pm.Style = MetricStyle.GraphBelow;
+        Assert.Equal(new AirHoursInterest(47.37, 8.54, TimeSpan.FromHours(1)), pm.HoursInterest(TimeSpan.FromHours(1)));
+        pm.Style = MetricStyle.ThinRow;
+        pm.Trend = MetricTrend.Arrow;
         Assert.Equal(new AirHoursInterest(47.37, 8.54, TimeSpan.FromHours(1)), pm.HoursInterest(TimeSpan.FromHours(1)));
         Assert.Null(new AirUvConfig { Latitude = 47.37, Longitude = 8.54, Trend = MetricTrend.Arrow }.HoursInterest(TimeSpan.FromHours(1)));
         Assert.Null(AirInterests.For(new AirPm25Config()));

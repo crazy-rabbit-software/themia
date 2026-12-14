@@ -28,7 +28,7 @@ public enum GraphSeries
 /// sense for its data (<see cref="Types"/>, the first the page's), the one it draws until the user picks another
 /// (<see cref="Default"/>), the spans offered (<see cref="Spans"/>, in its series' unit) and its default span
 /// (<see cref="Span"/>), whether a span's points too many for the plot keep each fold's highest (<see cref="Peak"/>: a rate,
-/// a latency) and whether Detailed (its grid and its values, written as the shown figure) is offered (<see cref="Detailed"/>).
+/// a latency).
 /// </summary>
 public sealed record MetricGraph
 {
@@ -49,9 +49,6 @@ public sealed record MetricGraph
 
     /// <summary>[S-14711] A fold of points keeps its highest (a rate, a latency: a burst is not averaged away); else its mean.</summary>
     public bool Peak { get; init; }
-
-    /// <summary>[S-14703] Whether Detailed is offered (its grid and values, written as the shown figure).</summary>
-    public bool Detailed { get; init; } = true;
 
     /// <summary>[S-14711] The weather graphs' windows, in hours.</summary>
     public static IReadOnlyList<int> HourSpans { get; } = [12, 24, 48];
@@ -126,7 +123,7 @@ public sealed record MetricGraph
 /// [S-14710] [S-14711] A config whose metric draws the one graph: its trend and chart look, its span (0: its kind's
 /// default; stored only when another) and its kind's graph spec (none for a metric without a series).
 /// </summary>
-public interface IMetricGraph : IMetricTrend, IChartLooks
+public interface IMetricGraph : IMetricTrend, IChartLooks, IMetricStyle
 {
     /// <summary>[S-14711] The span its graph covers, in its series' unit; 0 for its kind's default.</summary>
     int Span { get; set; }
@@ -144,9 +141,6 @@ public static class MetricGraphs
 
     /// <summary>[S-14710] The type <paramref name="graph"/> draws until another is picked: Area without one.</summary>
     public static ChartType Default(MetricGraph? graph) => graph?.Default ?? ChartType.Area;
-
-    /// <summary>[S-14703] Whether <paramref name="graph"/> offers Detailed.</summary>
-    public static bool OffersDetail(MetricGraph? graph) => graph?.Detailed ?? false;
 
     /// <summary>[S-14711] The span drawn: the stored one where its graph offers it, else the graph's default (0 without a graph).</summary>
     public static int EffectiveSpan(IMetricGraph config)
@@ -201,5 +195,6 @@ public static class MetricGraphs
         to.Span = from.Span;
         ChartLooks.Copy(from, to);
         to.Trend = from.Trend;
+        to.Style = from.Style;
     }
 }

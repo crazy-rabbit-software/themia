@@ -38,9 +38,9 @@ public sealed class CpuMetricTests
         Assert.Equal(MetricHistory.None, new CpuCoreCountConfig().History);
         Assert.Equal(MetricHistory.None, new CpuUptimeConfig().History);
 
-        var line = new CpuThreadsConfig { Trend = MetricTrend.Line };
-        Assert.NotEmpty(line.Repair());
-        Assert.Equal(MetricTrend.Arrow, line.Trend);
+        var constant = new CpuCoreCountConfig { Trend = MetricTrend.Arrow };
+        Assert.NotEmpty(constant.Repair());
+        Assert.Equal(MetricTrend.None, constant.Trend);
     }
 
     [Fact]

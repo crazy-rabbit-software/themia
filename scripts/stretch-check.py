@@ -132,7 +132,7 @@ def parts_in(item, card):
 
 
 def cut_by(item, part, axis):
-    """[S-19338] Whether a part runs to the item's edge on an axis: the dump clips it there, so its box is not its extent (a
+    """[S-19404] Whether a part runs to the item's edge on an axis: the dump clips it there, so its box is not its extent (a
     readout's glyph, whose ink is its whole line box, over the card's top)."""
     lo, size = ('y', 'h') if axis == 'down' else ('x', 'w')
     return part[lo] <= item[lo] + 0.01 or part[lo] + part[size] >= item[lo] + item[size] - 0.01
@@ -272,7 +272,7 @@ def judge_contents(plain, stretched, across, down, px, keeps):
             continue
         pp, sp = parts_in(i, plain), parts_in(j, stretched)
         for axis, k in axes:
-            # [S-19338] A part the item's edge cuts in either card is left out of both: what is cut has no extent to centre.
+            # [S-19404] A part the item's edge cuts in either card is left out of both: what is cut has no extent to centre.
             cut = {key for key in pp if cut_by(i, pp[key], axis)} | {key for key in sp if cut_by(j, sp[key], axis)}
             p = union([b for key, b in pp.items() if key not in cut])
             s = union([b for key, b in sp.items() if key not in cut])

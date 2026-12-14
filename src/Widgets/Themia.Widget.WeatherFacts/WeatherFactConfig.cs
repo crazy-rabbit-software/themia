@@ -59,9 +59,18 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ChartType? ChartStored { get; set; }
 
-    /// <summary>[S-14703] Simple by default.</summary>
+    /// <summary>[S-19401] An item's graph is Simple, no words written ([S-17601]): no Detailed to choose.</summary>
+    ChartDetail IChartLooks.Detail
+    {
+        get => ChartDetail.Simple;
+        set { }
+    }
+
+    /// <summary>[S-19400] Its style: the thin row by default.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public ChartDetail Detail { get; set; }
+    public MetricStyle Style { get; set; }
+
+    MetricKind IMetricStyle.Kind => WeatherFactKinds.Of(Fact);
 
     /// <summary>[S-14710] The types its kind's graph offers; none without a graph.</summary>
     [JsonIgnore]
@@ -70,12 +79,11 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
     [JsonIgnore]
     public ChartType DefaultChart => MetricGraphs.Default(Graph);
 
-    [JsonIgnore]
-    public bool OffersDetail => MetricGraphs.OffersDetail(Graph);
+    bool IChartLooks.OffersDetail => false;
 
-    /// <summary>[S-14603] Whether it reads the place's hours: a trend over them is drawn.</summary>
+    /// <summary>[S-14603] [S-19400] Whether it reads the place's hours: a graph style draws them or the arrow compares this hour with the last.</summary>
     [JsonIgnore]
-    public bool ReadsHours => History == MetricHistory.Series && MetricRules.Effective(this) != MetricTrend.None;
+    public bool ReadsHours => History == MetricHistory.Series && (MetricRules.GraphAt(MetricRules.Effective((IMetricStyle)this)) is not null || MetricRules.Effective((IMetricTrend)this) != MetricTrend.None);
 
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)

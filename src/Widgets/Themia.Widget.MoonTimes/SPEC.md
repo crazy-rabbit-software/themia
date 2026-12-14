@@ -1,8 +1,8 @@
 # Moon times (MOON-TIMES)
 
 The family project `Themia.Widget.MoonTimes` ([S-6901], `[assembly: ThemiaWidgetFamily]`): the moon's times where the observer is, **one widget a fact**, each a
-single metric on the one base (the root `SPEC.md`'s single metric, [S-14600]..[S-14607]: its one row, its default, its
-trend, its sizing). Its tags are this file's; the root holds the pair's shared rules (the astronomy [S-160]..[S-169], moonrise and moonset [S-3104], the rise/set text [S-3106], the next full or new moon [S-1491], the shared place [S-3100], [S-3101]).
+single metric on the item bases (the root `SPEC.md`'s single metric, [S-19400]..[S-19404], [S-14602]..[S-14607]: its
+style, its default, its trend, its sizing). Its tags are this file's; the root holds the pair's shared rules (the astronomy [S-160]..[S-169], moonrise and moonset [S-3104], the rise/set text [S-3106], the next full or new moon [S-1491], the shared place [S-3100], [S-3101]).
 
 Owning files: everything in this folder: `MoonKinds.cs`, `MoonMetric.cs` (module, config base and view, the JSON context),
 `MoonTimeRules.cs` (the times at an instant, from the SDK's `MoonPhase`), `Samples/`, `Preview/` (`--state sample`),

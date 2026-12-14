@@ -70,9 +70,18 @@ public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, I
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ChartType? ChartStored { get; set; }
 
-    /// <summary>[S-14703] Simple by default.</summary>
+    /// <summary>[S-19401] An item's graph is Simple, no words written ([S-17601]): no Detailed to choose.</summary>
+    ChartDetail IChartLooks.Detail
+    {
+        get => ChartDetail.Simple;
+        set { }
+    }
+
+    /// <summary>[S-19400] Its style: the thin row by default.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public ChartDetail Detail { get; set; }
+    public MetricStyle Style { get; set; }
+
+    MetricKind IMetricStyle.Kind => AirKinds.Of(Fact.ToString());
 
     /// <summary>[S-14710] The types its kind's graph offers; none without a graph.</summary>
     [JsonIgnore]
@@ -81,12 +90,11 @@ public abstract class AirMetricConfig(string key) : WeatherConfig, IInterests, I
     [JsonIgnore]
     public ChartType DefaultChart => MetricGraphs.Default(Graph);
 
-    [JsonIgnore]
-    public bool OffersDetail => MetricGraphs.OffersDetail(Graph);
+    bool IChartLooks.OffersDetail => false;
 
-    /// <summary>[S-14603] Whether it reads the place's air hours: a trend over them is drawn.</summary>
+    /// <summary>[S-14603] [S-19400] Whether it reads the place's air hours: a graph style draws them or the arrow compares this hour with the last.</summary>
     [JsonIgnore]
-    public bool ReadsHours => History == MetricHistory.Series && MetricRules.Effective(this) != MetricTrend.None;
+    public bool ReadsHours => History == MetricHistory.Series && (MetricRules.GraphAt(MetricRules.Effective((IMetricStyle)this)) is not null || MetricRules.Effective((IMetricTrend)this) != MetricTrend.None);
 
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
@@ -218,14 +226,20 @@ internal sealed partial class AirMetricView : MetricView
 
         PresentFault(FetchStatus.Ok, Refresh);
 
-        var shown = new MetricShown(AirFactRules.Metric(_fact, air, IndexScale(_config))) { Reading = held.At.UtcTicks, Problems = OnlineParts.Problems(held) };
+        var (share, figure) = AirFactRules.Gauge(_fact, air, IndexScale(_config));
+        var shown = new MetricShown(AirFactRules.Metric(_fact, air, IndexScale(_config)))
+        {
+            Reading = held.At.UtcTicks,
+            Problems = OnlineParts.Problems(held),
+            Share = share,
+            GaugeValue = figure,
+        };
         if (History == MetricHistory.Series && _hours.Held is { Value: { } hours })
         {
             // [S-14711] The graph's window: the hours its span holds.
             var span = MetricGraphs.EffectiveSpan(_config);
             var (direction, series) = MetricRules.Hours(hours.Hours, h => h.At, h => AirFactRules.Hourly(_fact, h, IndexScale(_config)), 1, _clock(), span);
-            // [S-14703] The pollutants' hours are concentrations, written as the reading is; the index a whole number.
-            shown = shown with { Direction = direction, Series = series, Slots = span, Figure = _fact == AirFactKind.Index ? v => LocaleFormat.Number(v, 0) : AirFactRules.Concentration };
+            shown = shown with { Direction = direction, Series = series, Slots = span };
         }
 
         Present(shown);

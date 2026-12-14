@@ -15,7 +15,7 @@ namespace Themia.Sdk.WinUI;
 public abstract class MetricModule : IWidgetModule
 {
     /// <summary>[S-14713] [S-16638] What a removed graph kind's placed card takes as the metric: its graph shown.</summary>
-    internal const string GraphShown = $$"""{"trend":"{{nameof(MetricTrend.Line)}}"}""";
+    internal const string GraphShown = """{"style":"graphBelow"}""";
 
     /// <param name="kind">The kind.</param>
     /// <param name="json">The family's source-generated JSON metadata.</param>
@@ -41,7 +41,7 @@ public abstract class MetricModule : IWidgetModule
             Traits = WidgetTraits.HasItems,
             Links = links ?? LinkUse.None,
             Add = new(folder, 0, rank),
-            // [S-14713] [S-16638] A removed graph kind it stands in for shows its graph: its trend Line.
+            // [S-14713] [S-16638] A removed graph kind it stands in for shows its graph: the Graph below style ([S-19400]).
             Merges = [.. kind.Merges.Select(m => m.Fold is null && m.Writes is null ? m with { Writes = GraphShown } : m)],
         };
     }

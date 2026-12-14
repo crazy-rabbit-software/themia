@@ -1,8 +1,8 @@
 # Network facts (NETWORK-FACTS)
 
 The family project `Themia.Widget.NetworkFacts` ([S-6901], `[assembly: ThemiaWidgetFamily]`): the connection's facts, **one widget a fact**, each a
-single metric on the one base (the root `SPEC.md`'s single metric, [S-14600]..[S-14607]: its one row, its default, its
-trend, its sizing). Its tags are this file's; the root holds the sheet's rules, the SDK's `NetworkDetailRules` ([S-2415], [S-2418], [S-2419]) and the throughput's `NetworkRules` ([S-1190], [S-1192]).
+single metric on the item bases (the root `SPEC.md`'s single metric, [S-19400]..[S-19404], [S-14602]..[S-14607]: its
+style, its default, its trend, its sizing). Its tags are this file's; the root holds the sheet's rules, the SDK's `NetworkDetailRules` ([S-2415], [S-2418], [S-2419]) and the throughput's `NetworkRules` ([S-1190], [S-1192]).
 
 Owning files: everything in this folder: `NetworkKinds.cs`, `NetworkMetric.cs` (module and config bases, the part over the
 hub's addresses, public address and throughput, the JSON context), `Localization/Locales/` (its own `NetworkFactsStr`).

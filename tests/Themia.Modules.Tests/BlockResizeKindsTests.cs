@@ -77,9 +77,11 @@ public sealed class BlockResizeKindsTests
 
             // The drags resize real groups: most of them change the block. [S-17100] A block of faces standing at their shape
             // grows taller only as it grows wider and narrows only as it gets lower: its drags of one edge (out to the left,
-            // up, down) may leave it.
+            // up, down) may leave it. [S-19403] A block with a member whose base fixes its height (a single metric's row) takes
+            // no drag up or down (the top, the foot, the small one up and right).
             var faces = limits.All(l => l?.Follow is not null);
-            Assert.True(changed >= Drags.Length - (faces ? 5 : 2), $"{id} on {screen.Width:0}: only {changed} of {Drags.Length} drags changed the block");
+            var fixedHeight = limits.Any(l => l is { Height.Fixed: true });
+            Assert.True(changed >= Drags.Length - (faces ? 5 : fixedHeight ? 3 : 2), $"{id} on {screen.Width:0}: only {changed} of {Drags.Length} drags changed the block");
         }
     }
 

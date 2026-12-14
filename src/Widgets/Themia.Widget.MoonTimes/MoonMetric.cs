@@ -26,13 +26,24 @@ public abstract class MoonMetricModule(string key)
 }
 
 /// <summary>[S-14695] What one moon time card remembers: its place (the sky's, [S-3101]); its time is its kind's.</summary>
-public abstract class MoonMetricConfig(string key) : SkyPlaceConfig
+public abstract class MoonMetricConfig(string key) : SkyPlaceConfig, IMetricStyle
 {
     /// <summary>The time its kind shows.</summary>
     [JsonIgnore]
     public MoonTimeKind Time { get; } = Enum.Parse<MoonTimeKind>(key);
 
-    public override WidgetConfig Clone() => CopyPlaceTo((MoonMetricConfig)MoonKinds.Of(Time.ToString()).Create());
+    /// <summary>[S-19400] Its style: the thin row by default.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public MetricStyle Style { get; set; }
+
+    MetricKind IMetricStyle.Kind => MoonKinds.Of(Time.ToString());
+
+    public override WidgetConfig Clone()
+    {
+        var copy = (MoonMetricConfig)MoonKinds.Of(Time.ToString()).Create();
+        copy.Style = Style;
+        return CopyPlaceTo(copy);
+    }
 }
 
 /// <summary>

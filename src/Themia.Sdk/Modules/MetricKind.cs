@@ -42,6 +42,11 @@ public sealed record MetricKind(
     /// </summary>
     public MetricOpen? Opens { get; init; }
 
+    /// <summary>
+    /// [S-19402] Its gauge, where its reading is a share or a stated range (the Gauge style is offered only then); null for none.
+    /// </summary>
+    public MetricGauge? Gauge { get; init; }
+
     /// <summary>[S-14706] <paramref name="kinds"/>, each opening <paramref name="open"/>: a family's one source.</summary>
     public static IReadOnlyList<MetricKind> Opening(IReadOnlyList<MetricKind> kinds, MetricOpen open)
     {

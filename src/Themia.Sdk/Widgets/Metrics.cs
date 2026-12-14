@@ -4,22 +4,42 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-14603] What a single-metric widget draws with its value (owner, 2026-11-20: "you should also have the option to
-/// show trendlines as well or just the trend with arrows"): nothing, an arrow beside the value (up, down or flat against
-/// the reading before), or a trend line (the metric's own history as a graph on the one chart under the reading, [S-14220]).
-/// A widget's setting, None by default.
+/// [S-14603] What a single metric draws beside its value (owner, 2026-11-20: "you should also have the option to show
+/// trendlines as well or just the trend with arrows"): nothing, or an arrow before the value (up, down or flat against the
+/// reading before; the value block's arrow, [S-19405]). Its trend line is a style now, the graph behind or below its item
+/// ([S-19400]): an existing look option became the style, never a second setting. A widget's setting, None by default; a
+/// stored name this build has not (the removed Line) is read as unknown and repaired loudly on load.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<MetricTrend>))]
+[JsonConverter(typeof(StyleJsonConverter<MetricTrend>))]
 public enum MetricTrend
 {
     None,
     Arrow,
-    Line,
+}
+
+/// <summary>
+/// [S-19400] [S-19401] A single metric's style (owner, 2026-12-14, WR-89: "Yes, move them"): its one item in an item base, the
+/// thin row by default (it looks like the 30-tall row it was), the row, the tile, the row with its graph behind or below it
+/// (a metric with a series only) or the gauge (a metric whose reading is a share or a stated range only,
+/// <see cref="MetricKind.Gauge"/>). Default first; an unknown stored name is repaired to it ([S-6004]).
+/// </summary>
+[JsonConverter(typeof(StyleJsonConverter<MetricStyle>))]
+public enum MetricStyle
+{
+    ThinRow,
+    Row,
+    Tile,
+    GraphBehind,
+    GraphBelow,
+    Gauge,
 }
 
 /// <summary>[S-14603] Which way a metric went since the reading before.</summary>
@@ -31,9 +51,8 @@ public enum TrendDirection
 }
 
 /// <summary>
-/// [S-14603] What history a metric has, so what trend it can draw: none (a text, a constant or a time: no trend line
-/// on its menu), its readings only (the last two the widget saw: an arrow), or a series (the hub's charted series, the
-/// service's hours: an arrow and a line).
+/// [S-14603] What history a metric has, so what it can draw: none (a text, a constant or a time), its readings only (the last
+/// two the widget saw: an arrow), or a series (the hub's charted series, the service's hours: an arrow and the graph styles).
 /// </summary>
 public enum MetricHistory
 {
@@ -43,7 +62,7 @@ public enum MetricHistory
 }
 
 /// <summary>
-/// [S-14601] One metric as drawn: its text with its unit ("1,013 hPa"; <see cref="MetricRules.Default"/> without a
+/// [S-19401] One metric as drawn: its text with its unit ("1,013 hPa"; <see cref="MetricRules.Default"/> without a
 /// reading), the number a trend compares (null for a text: an address, a name), and whether it can be read now (the
 /// value drawn unavailable when not).
 /// </summary>
@@ -54,10 +73,10 @@ public readonly record struct MetricValue(string Text, double? Number = null, bo
 }
 
 /// <summary>
-/// [S-14601] What one read of a single-metric widget puts on its row: the value, the reading it belongs to (a new
-/// stamp is a new reading, so a redraw of the same one is never a move), the direction where the source knows it (this
-/// hour against the last), the history a line draws, the problems its status glyph says (a stale reading) and why
-/// there is no value (the tooltip over "--").
+/// [S-19401] What one read of a single-metric widget puts on its item: the value, the reading it belongs to (a new stamp is
+/// a new reading, so a redraw of the same one is never a move), the direction where the source knows it (this hour against
+/// the last), the history a graph style draws, the problems its status glyph says (a stale reading) and why there is no
+/// value (the item's subtitle).
 /// </summary>
 public sealed record MetricShown(MetricValue Value)
 {
@@ -67,23 +86,29 @@ public sealed record MetricShown(MetricValue Value)
     /// <summary>[S-14603] Which way it went, where the source knows (this hour against the last); null: against the widget's own last reading.</summary>
     public TrendDirection? Direction { get; init; }
 
-    /// <summary>[S-14603] The metric's history, oldest first, for its line (null: none; a gap is null).</summary>
+    /// <summary>[S-14603] The metric's history, oldest first, for its graph (null: none; a gap is null).</summary>
     public IReadOnlyList<double?>? Series { get; init; }
 
     /// <summary>[S-14602] The status glyph's problems (a reading kept through a failed refresh).</summary>
     public IReadOnlyList<string> Problems { get; init; } = [];
 
-    /// <summary>[S-14602] Why there is no value: the tooltip over "--".</summary>
+    /// <summary>[S-14602] Why there is no value: the item's subtitle under (a thin row: after) its name.</summary>
     public string? Why { get; init; }
 
     /// <summary>[S-14604] The reading's own name where its source says it more exactly ("Full in" while charging); null: the kind's.</summary>
     public string? Name { get; init; }
 
     /// <summary>
-    /// [S-14703] How a value of <see cref="Series"/> is written as the shown figure is (a Detailed graph's values, its low,
-    /// its high and its latest: "1,013 hPa"); null where the family writes none (plain numbers).
+    /// [S-19402] Where the reading stands on its gauge's arc, 0..1, where its family knows it better than its number on the
+    /// kind's range (a drive's share of its size, the air index's place on its bands); null: by the number.
     /// </summary>
-    public Func<double, string>? Figure { get; init; }
+    public double? Share { get; init; }
+
+    /// <summary>
+    /// [S-19402] The figure its gauge writes where the value's text says more than the arc's colours do (the air index's and
+    /// the UV's band word after their number: the segment says it); null: the value's text.
+    /// </summary>
+    public string? GaugeValue { get; init; }
 
     /// <summary>
     /// [S-14711] How many points the graph's span holds (its kind's graph and the config's span, [S-14710]): a history still
@@ -95,42 +120,48 @@ public sealed record MetricShown(MetricValue Value)
     public long Added { get; init; }
 }
 
-/// <summary>[S-14701] How a single metric's reading stands in its box: the facts' row, or the readout block.</summary>
-public enum MetricFace
-{
-    /// <summary>One row tall: the fact row (glyph, name, value, the arrow beside it).</summary>
-    Row,
-
-    /// <summary>Taller: the value as the reading and the name as its caption, one block scaled up together.</summary>
-    Readout,
-
-    /// <summary>[S-14712] Under a row's ink (one cell): the graph alone, the card edge to edge, the reading its tooltip.</summary>
-    Graph,
-}
-
-/// <summary>[S-14701] How a readout's caption (the glyph and the name) stands to its value.</summary>
-public enum MetricArrangement
-{
-    /// <summary>On one line, the caption before the value: a wide, short box.</summary>
-    Beside,
-
-    /// <summary>The caption over the value: a narrow or tall box.</summary>
-    Stacked,
-}
-
 /// <summary>
-/// [S-14700] [S-14702] [S-14712] What a single metric's box holds (<see cref="MetricRules.Look"/>): the reading's face and
-/// its height from the card's top edge, the graph's height under it at the card's foot (0: no graph under the reading),
-/// whether the graph is the row's sparkline beside the value (<paramref name="Spark"/>: a card one row tall) and the detail
-/// the graph is drawn in (Detailed only where its share holds what it writes). DIPs of the card's box.
+/// [S-19402] A single metric's gauge (the gauge base, [S-17860]): the range its reading's number stands on (<see cref="Low"/> at
+/// the arc's start, <see cref="High"/> at its end), the coloured segments where its kind has levels (always shown, the value in
+/// its segment's colour, [S-18660]) and its widest value. Only a kind whose reading is a share or a stated range has one.
 /// </summary>
-public readonly record struct MetricLook(MetricFace Face, double Reading, double Graph, bool Spark = false, ChartDetail Detail = ChartDetail.Simple)
+public sealed record MetricGauge(double Low, double High, ReadoutText Widest)
 {
+    /// <summary>[S-18660] The arc's segments, as shares 0..1; none for a plain arc.</summary>
+    public IReadOnlyList<GaugeSegment> Segments { get; init; } = [];
+
+    /// <summary>A percentage's gauge: 0..100, its widest "100 %".</summary>
+    public static MetricGauge Percent { get; } = new(0, 100, new("100", "%"));
+
+    /// <summary>A fraction read as a percentage (a battery's health, a ping's loss): 0..1.</summary>
+    public static MetricGauge Fraction { get; } = new(0, 1, new("100", "%"));
+
     /// <summary>
-    /// [S-19338] How far under the card's top edge a face with no graph under it stands, on cells stretched down: its
-    /// <see cref="Reading"/> is the height it had where the view was made, centred in the card (0 on square cells, and with a graph).
+    /// [S-5105] The UV index on 0..12, the WHO levels its segments (<see cref="AirQualityRules.Uv"/>): low plain, moderate and
+    /// high Caution (3..8), very high and extreme Critical (8 on).
     /// </summary>
-    public double Over { get; init; }
+    public static MetricGauge Uv { get; } = new(0, 12, new("12.0"))
+    {
+        Segments = [new(0, 3 / 12.0), new(3 / 12.0, 8 / 12.0, ColourRole.Caution), new(8 / 12.0, 1, ColourRole.Critical)],
+    };
+
+    /// <summary>
+    /// [S-5109] The air quality index on its six bands, equal on the arc (its share the family's, <see cref="AirQualityRules.ScalePosition"/>):
+    /// the first two plain, the next two Caution, the last two Critical (<see cref="AirQualityRules.Tone(AirBand)"/>).
+    /// </summary>
+    public static MetricGauge AirIndex { get; } = new(0, 1, new("500"))
+    {
+        Segments = [new(0, 2 / 6.0), new(2 / 6.0, 4 / 6.0, ColourRole.Caution), new(4 / 6.0, 1, ColourRole.Critical)],
+    };
+
+    /// <summary>
+    /// A drive's used or free space on its size (its share the family's): <paramref name="used"/>, the usage sections every usage
+    /// gauge has (<see cref="MeterPressures.Sections"/>, 70 and 90 %); free, a plain arc.
+    /// </summary>
+    public static MetricGauge Drive(bool used) => new(0, 1, MetricRules.WidestValue)
+    {
+        Segments = used ? MeterPressures.Sections(PressureScale.Usage) : [],
+    };
 }
 
 /// <summary>
@@ -166,10 +197,10 @@ public static class MetricOpens
         config => config is IDriveChoice drive ? CardOpen.Place(DiskRules.Root(drive.Drive) ?? DiskRules.Root(SystemDrive.Root)) : null);
 }
 
-/// <summary>[S-14603] A config whose metric can draw a trend: the setting and what the kind's history allows.</summary>
+/// <summary>[S-14603] A config whose metric can draw an arrow: the setting and what the kind's history allows.</summary>
 public interface IMetricTrend
 {
-    /// <summary>[S-14603] The trend it draws (None, Arrow, Line).</summary>
+    /// <summary>[S-14603] The trend it draws (None, Arrow).</summary>
     MetricTrend Trend { get; set; }
 
     /// <summary>[S-14603] What history its kind's metric has: which trends are offered.</summary>
@@ -178,129 +209,264 @@ public interface IMetricTrend
 }
 
 /// <summary>
-/// [S-14600]..[S-14605] [S-14700]..[S-14703] The single-metric widget's rules, pure, one base for every one-reading widget
-/// (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too.
-/// use the same base component for all of them"): its size (one fact row at its least, a graph's least under it, every
-/// cell taller too), how its face fits its box, the default without a reading, the trends a history allows, the arrow's
-/// direction and the trend graph's model.
+/// [S-19400] [S-19401] A single metric's config: its kind and its <see cref="MetricStyle"/>, which is its Style picker
+/// (<see cref="IStyled"/>: the kind's styles, <see cref="MetricRules.Styles"/>) and the item base it draws in. Its base is folded
+/// into that picker as the stock's is ([S-18686]): <see cref="IItemBase.OffersBase"/> false, so no second line called Style.
+/// </summary>
+public interface IMetricStyle : IStyled, IItemBase
+{
+    /// <summary>[S-19400] The style it draws in; the thin row by default.</summary>
+    MetricStyle Style { get; set; }
+
+    /// <summary>The kind it is: its glyph, its name, its history and its gauge.</summary>
+    [JsonIgnore]
+    MetricKind Kind { get; }
+
+    IReadOnlyList<StyleOption> IStyled.Styles => MetricRules.Styles(Kind);
+
+    int IStyled.StyleValue
+    {
+        get => (int)Style;
+        set => Style = (MetricStyle)value;
+    }
+
+    /// <summary>[S-19400] The base its style draws in (a graph keeps the row item; the gauge none: the row's).</summary>
+    ItemBase IItemBase.Base
+    {
+        get => MetricRules.Base(Style) ?? ItemBase.Row;
+        set => Style = value switch
+        {
+            ItemBase.Thin => MetricStyle.ThinRow,
+            ItemBase.Tile => MetricStyle.Tile,
+            _ => MetricStyle.Row,
+        };
+    }
+
+    bool IItemBase.OffersBase => false;
+
+    ReadoutText? ITileValue.TileWidest(Locale locale) => MetricRules.Widest(Kind);
+}
+
+/// <summary>
+/// [S-14602]..[S-14605] [S-19400]..[S-19404] The single-metric widget's rules, pure, one for every one-reading widget (owner,
+/// 2026-11-20: "use the same base component for all of them"; 2026-12-14, WR-89: "Yes, move them"): every single metric is one
+/// item of the item bases. Its styles (<see cref="Styles"/>), its sizing, its base's own (<see cref="Sizing"/>), and its read
+/// mapped to the base's records (<see cref="Item"/>, <see cref="Graph"/>, <see cref="Gauge"/>); the default without a reading,
+/// the trends a history allows and the arrow's direction.
 /// </summary>
 public static class MetricRules
 {
     /// <summary>[S-14602] The value without a reading.</summary>
     public const string Default = "--";
 
-    /// <summary>[S-14600] The narrowest card: a short name and a value side by side.</summary>
-    public const double MinWidth = 200;
-
-    /// <summary>[S-14600] A new card's width.</summary>
-    public const double NaturalWidth = 240;
-
-    /// <summary>[S-14600] The widest the content asks for (relaxed past it, [S-12411]).</summary>
-    public const double MaxWidth = 420;
-
-    /// <summary>[S-14603] The points a trend line draws where its graph states no span: the newest of its history.</summary>
+    /// <summary>[S-14603] The points a graph draws where its kind's graph states no span: the newest of its history.</summary>
     public const int LinePoints = 24;
 
-    /// <summary>[S-14712] The sparkline's width beside the value on a card one row tall: three icons' room.</summary>
-    public const double SparkWidth = 3 * FamilyShape.Icon;
-
     /// <summary>
-    /// [S-14600] [S-14500] The one row's optimal height: a 28 fact row in whole grid cells, three on the default grid, from
-    /// the card's top edge to its foot edge, so the card's top and bottom spacing is a list row's (owner, 2026-11-20: "the
-    /// individual weather facts like pressure have a way to high height. the contents should also fit to the height").
+    /// [S-19401] A metric's item: the readings' item (<see cref="ItemShape.Device"/>: the lead, the title, the subtitle, the value
+    /// block) with no bar, its columns its own (the stock's, <c>StockLayout.Shape</c>).
     /// </summary>
-    public static double RowHeight => RowOn(ItemGrid.Default());
+    public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false, Even = false };
 
-    /// <summary>[S-14600] The one row's optimal height on <paramref name="grid"/>: the 28 row in its whole cells.</summary>
-    public static double RowOn(ItemGrid grid) => ItemSize.Optimal(FamilyShape.Row1, grid);
+    /// <summary>[S-19403] [S-18649] The widest value a metric's item states where its kind's gauge names none: three figures and a decimal over a two-letter unit, which a tile holds at its smallest step (WR-51); a wider reading is cut with its ellipsis.</summary>
+    public static ReadoutText WidestValue { get; } = new("888.8", "GB");
 
-    /// <summary>[S-14600] The sizing of a single metric drawing no trend: 200..420 wide (relaxed), one row tall.</summary>
-    public static WidgetSizing Sizing { get; } = SizingFor(MetricTrend.None);
-
-    /// <summary>
-    /// [S-14712] [S-6751] The least height a metric's graph takes at the card's foot, on <paramref name="grid"/> (owner,
-    /// 2026-11-21: "right now the trendline has a minimum height but i want it to scale down all the way to a one or two block
-    /// height"): Simple, one grid cell, nothing more; Detailed, where it writes (<see cref="GraphNatural"/>: the room the one
-    /// chart keeps for what it writes and a row for its line between), a share under that drawn Simple.
-    /// </summary>
-    public static double GraphLeast(ChartDetail detail, ItemGrid grid) => detail == ChartDetail.Detailed ? GraphNatural(detail, grid) : grid.Pitch;
-
-    /// <summary>
-    /// [S-14702] [S-14703] The height a new metric's graph takes under its row, on <paramref name="grid"/>: a whole row for its
-    /// line to move in (as a meter's history under its figure, [S-14220]) and, <paramref name="detail"/> Detailed, the room the
-    /// one chart keeps for what it writes over and under its line (<see cref="ChartPlot.Keeps"/>: the high's figure over it,
-    /// the low's and the foot's line under it), in whole cells, so the line keeps its row whatever is written.
-    /// </summary>
-    public static double GraphNatural(ChartDetail detail, ItemGrid grid)
+    /// <summary>[S-19403] The widest value <paramref name="kind"/> states: its gauge's where it has one, else <see cref="WidestValue"/>.</summary>
+    public static ReadoutText Widest(MetricKind kind)
     {
-        // What the chart keeps under an owner's part over its plot (one DIP stands for it) and at its foot.
-        var (top, bottom) = ChartPlot.Keeps(new ChartModel { Detail = detail, Over = 1 });
-        return grid.Whole(RowOn(grid) + Math.Max(0, top - 1) + Math.Max(0, bottom));
+        ArgumentNullException.ThrowIfNull(kind);
+        return kind.Gauge?.Widest ?? WidestValue;
     }
 
     /// <summary>
-    /// [S-14600] [S-14603] [S-14700] [S-14500] [S-14712] The sizing of a single metric drawing <paramref name="trend"/> in
-    /// <paramref name="detail"/>: its least and natural height its one row; a graph's card is new at its row and the graph's
-    /// natural under it (<see cref="GraphNatural"/>: a row, a Detailed graph's room more) and goes down to one grid cell
-    /// (owner, 2026-11-21: "i want it to scale down all the way to a one or two block height": the graph alone there,
-    /// <see cref="Look"/>); every cell taller too (owner, 2026-11-20: "the widgets like the PM2.5 one should be resizable in
-    /// height and change its style so that it fits"; the descriptor relaxes the height, [S-12411]), its face changing its look
-    /// to fit the box; 200..420 wide and, beside the value, the arrow's room with its gap, so the name and the value keep
-    /// theirs (content decides the size, [S-2445]); a graph takes none beside it.
+    /// [S-19400] The styles <paramref name="kind"/> offers, default first: Thin row, Row, Tile (every kind); Graph behind and Graph
+    /// below where its history is a series (what offered the trend line, which became them); Gauge where its kind has one.
     /// </summary>
-    public static WidgetSizing SizingFor(MetricTrend trend, ChartDetail detail = ChartDetail.Simple)
+    public static IReadOnlyList<StyleOption> Styles(MetricKind kind)
     {
-        var room = TrendRoom(trend);
-        var grid = ItemGrid.Default();
-        var row = RowOn(grid);
-        var graphs = trend == MetricTrend.Line;
-        var natural = row + (graphs ? GraphNatural(detail, grid) : 0);
-        var least = graphs ? grid.Pitch : row;
-        var sizing = WidgetSizing.Range(new(MinWidth + room, least), new(NaturalWidth + room, natural), new(MaxWidth + room, natural));
-
-        // [S-17100] A graph grows with its card; with none, a card taller than its row draws the readout scaled as one, at most
-        // as tall as the readout beside its name fills its width.
-        return graphs ? sizing : sizing.ScalesAsOne(ReadoutShape);
+        ArgumentNullException.ThrowIfNull(kind);
+        return StylesOf.GetValue(kind, Offer);
     }
 
-    /// <summary>
-    /// [S-17100] The readout's shape at scale 1 the card's height follows: its name beside its value (<see cref="Arrange"/>),
-    /// one 28 line across the row's room, which a name and a value never take more of. A taller card had the block chosen
-    /// beside and stopped by the width, its bands over and under it (the stacked block, which would fill such a height, scales
-    /// less there; at 480 x 244 "PM2.5 --" stood 70 DIP under the top inset).
-    /// </summary>
-    public static SizeDip ReadoutShape => new(NaturalWidth - (2 * FamilySpace.Inset), FamilyType.Big28.LineHeight);
+    // [S-6001] One list a kind, the same instance every time it is asked (the registry's discovery and the picker agree).
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MetricKind, IReadOnlyList<StyleOption>> StylesOf = [];
 
-    /// <summary>
-    /// [S-14603] The width a trend takes beside the value: the arrow its own and the gap before the value; a line none, it
-    /// is the graph under the reading ([S-14220]).
-    /// </summary>
-    public static double TrendRoom(MetricTrend trend) => trend switch
+    private static IReadOnlyList<StyleOption> Offer(MetricKind kind)
     {
-        MetricTrend.Arrow => FamilyShape.Icon + FamilySpace.ColumnGap,
-        _ => 0,
+        var styles = new List<StyleOption>
+        {
+            BaseStyles.Thin(MetricStyle.ThinRow),
+            BaseStyles.Row(MetricStyle.Row),
+            BaseStyles.Tile(MetricStyle.Tile),
+        };
+        if (kind.History == MetricHistory.Series)
+        {
+            styles.Add(StyleOption.Of(MetricStyle.GraphBehind, Str.Styles_Reading_GraphBehind.Local(), 0xE9D2));
+            styles.Add(StyleOption.Of(MetricStyle.GraphBelow, Str.Styles_Reading_GraphBelow.Local(), 0xE9D9));
+        }
+
+        if (kind.Gauge is not null)
+        {
+            styles.Add(BaseStyles.Gauge(MetricStyle.Gauge));
+        }
+
+        return styles;
+    }
+
+    /// <summary>[S-19400] The style drawn: the stored one where its kind offers it, else the thin row (load repairs it loudly, [S-6004]).</summary>
+    public static MetricStyle Effective(IMetricStyle config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return Styles(config.Kind).Any(s => s.Value == (int)config.Style) ? config.Style : MetricStyle.ThinRow;
+    }
+
+    /// <summary>[S-19400] The item base <paramref name="style"/> draws in: a graph style the row item's; the gauge none.</summary>
+    public static ItemBase? Base(MetricStyle style) => style switch
+    {
+        MetricStyle.ThinRow => ItemBase.Thin,
+        MetricStyle.Tile => ItemBase.Tile,
+        MetricStyle.Gauge => null,
+        _ => ItemBase.Row,
     };
 
-    /// <summary>[S-14600] [S-14703] The sizing of <paramref name="config"/>: by the trend it draws (none for a config without one) and its graph's detail.</summary>
+    /// <summary>[S-19400] Where <paramref name="style"/>'s graph stands: behind the item, under it, or none.</summary>
+    public static ItemGraphAt? GraphAt(MetricStyle style) => style switch
+    {
+        MetricStyle.GraphBehind => ItemGraphAt.Behind,
+        MetricStyle.GraphBelow => ItemGraphAt.Under,
+        _ => null,
+    };
+
+    /// <summary>
+    /// [S-19403] The sizing of <paramref name="kind"/> in <paramref name="style"/> drawing <paramref name="trend"/>: its base's own,
+    /// as every single item's (<see cref="BaseStyles.Sizing"/>: a thin row 30 and a row 60 tall, 220..520 wide, the tile 110 × 100
+    /// scaled as one, the gauge's), its value block as wide as its widest value (the arrow's room in it where it draws one,
+    /// [S-19405]); a graph style the row item's with the graph's (<see cref="ItemGraphs.Sizing"/>). Nothing of its own.
+    /// </summary>
+    public static WidgetSizing Sizing(MetricKind kind, MetricStyle style, MetricTrend trend)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        var widest = Widest(kind) with { Lead = trend == MetricTrend.Arrow };
+        var gauge = new GaugeSpec(Widest(kind), Title: true);
+        var face = BaseStyles.Sizing(Base(style), Shape, 0, ItemLayout.ValueWidth(widest), gauge);
+        return GraphAt(style) is { } at ? ItemGraphs.Sizing(face, at) : face;
+    }
+
+    /// <summary>[S-19403] The sizing of <paramref name="config"/>: by its style and the trend it draws.</summary>
     public static WidgetSizing SizingOf(WidgetConfig config)
-        => SizingFor(config is IMetricTrend trend ? Effective(trend) : MetricTrend.None, config is IChartLooks looks ? ChartLooks.EffectiveDetail(looks) : ChartDetail.Simple);
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        if (config is not IMetricStyle styled)
+        {
+            throw new ArgumentException($"{config.GetType().Name} is not a single metric", nameof(config));
+        }
+
+        var style = Effective(styled);
+        return Sizing(styled.Kind, style, config is IMetricTrend trend && style != MetricStyle.Gauge ? Effective(trend) : MetricTrend.None);
+    }
+
+    /// <summary>
+    /// [S-19401] One read as its item: the kind's glyph its lead, <paramref name="name"/> its title, the value with its unit its
+    /// value block (<paramref name="arrow"/> before it: null none, empty its room kept blank). Without a reading the value is
+    /// "--" drawn disabled and why its subtitle; the tooltip says the name, the value and why.
+    /// </summary>
+    public static Item Item(MetricKind kind, MetricShown shown, string name, string? arrow = null)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        ArgumentNullException.ThrowIfNull(shown);
+        var value = shown.Value;
+        var split = ReadoutRules.Split(value.Text);
+        var why = !value.Available && shown.Why is { Length: > 0 } said ? said : string.Empty;
+        var tip = string.Join(" · ", new[] { name, value.Text, why }.Where(s => s.Length > 0));
+        return new Item(
+            kind.Id,
+            name,
+            new ItemLead(kind.Glyph, value.Available ? ColourRole.TextPrimary : ColourRole.TextSecondary),
+            why,
+            ItemEnd.Reading(split.Value, split.Unit) with { Role = value.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled, Arrow = arrow },
+            Tooltip: tip);
+    }
+
+    /// <summary>
+    /// [S-19401] The arrow <paramref name="trend"/> draws before the value: none without the Arrow; the glyph of
+    /// <paramref name="direction"/>, or its room kept blank while there is nothing to compare.
+    /// </summary>
+    public static string? Arrow(MetricTrend trend, TrendDirection? direction)
+        => trend != MetricTrend.Arrow ? null : direction is { } d ? ArrowGlyph(d) : string.Empty;
+
+    /// <summary>
+    /// [S-19401] [S-14711] A read's history as its item's graph (the graph styles): the newest of its span's
+    /// <paramref name="slots"/>, a gap left out, drawn as <paramref name="type"/>; on its own range (a rate's from 0 to its peak,
+    /// <see cref="MetricGraph.Peak"/>), in the accent, disabled without a reading.
+    /// </summary>
+    public static ItemGraph Graph(MetricKind kind, MetricShown shown, ChartType type, int slots)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        ArgumentNullException.ThrowIfNull(shown);
+        var values = (shown.Series ?? []).Select(v => v is { } x && double.IsFinite(x) ? x : double.NaN).ToArray();
+        var peak = kind.Graph?.Peak ?? false;
+        return new ItemGraph(
+            values,
+            Low: 0,
+            High: 0,
+            Scale: peak ? ItemGraphScale.Peak : ItemGraphScale.Values,
+            Role: shown.Value.Available ? ColourRole.Accent : ColourRole.TextDisabled,
+            Slots: Math.Max(2, slots),
+            Added: shown.Added,
+            Type: type);
+    }
+
+    /// <summary>
+    /// [S-19402] A read on its kind's gauge: the arc at its share (the family's, else its number on the gauge's range; none
+    /// without a reading), the value with its unit and the kind's glyph and <paramref name="name"/> in it, the gauge's segments.
+    /// </summary>
+    public static GaugeFill Gauge(MetricKind kind, MetricShown shown, string name)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        ArgumentNullException.ThrowIfNull(shown);
+        var gauge = kind.Gauge ?? throw new ArgumentException($"{kind.Id} has no gauge", nameof(kind));
+        var value = shown.Value;
+        var split = ReadoutRules.Split(value.Available && shown.GaugeValue is { Length: > 0 } figure ? figure : value.Text);
+        return new GaugeFill(
+            Share(gauge, shown),
+            split.Value,
+            split.Unit,
+            kind.Glyph,
+            name,
+            gauge.Segments,
+            ValueRole: value.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled);
+    }
+
+    /// <summary>[S-19402] Where a read stands on <paramref name="gauge"/>: the family's share, else its number on the range, 0..1; null without a reading.</summary>
+    public static double? Share(MetricGauge gauge, MetricShown shown)
+    {
+        ArgumentNullException.ThrowIfNull(gauge);
+        ArgumentNullException.ThrowIfNull(shown);
+        if (!shown.Value.Available)
+        {
+            return null;
+        }
+
+        if (shown.Share is { } share)
+        {
+            return double.IsFinite(share) ? Math.Clamp(share, 0, 1) : null;
+        }
+
+        return shown.Value.Number is { } n && double.IsFinite(n) && gauge.High > gauge.Low
+            ? Math.Clamp((n - gauge.Low) / (gauge.High - gauge.Low), 0, 1)
+            : null;
+    }
 
     /// <summary>[S-14603] The trends <paramref name="history"/> allows, in the menu's order: none for a metric without one.</summary>
     public static IReadOnlyList<MetricTrend> Offered(MetricHistory history) => history switch
     {
-        MetricHistory.Series => [MetricTrend.None, MetricTrend.Arrow, MetricTrend.Line],
-        MetricHistory.Readings => [MetricTrend.None, MetricTrend.Arrow],
+        MetricHistory.Series or MetricHistory.Readings => [MetricTrend.None, MetricTrend.Arrow],
         _ => [],
     };
 
-    /// <summary>[S-14603] The trend drawn: the one asked when offered; a line without a series is the arrow; else none.</summary>
+    /// <summary>[S-14603] The trend drawn: the one asked when offered; else none.</summary>
     public static MetricTrend Effective(MetricTrend wanted, MetricHistory history)
-    {
-        var offered = Offered(history);
-        return offered.Contains(wanted) ? wanted
-            : wanted == MetricTrend.Line && offered.Contains(MetricTrend.Arrow) ? MetricTrend.Arrow
-            : MetricTrend.None;
-    }
+        => Offered(history).Contains(wanted) ? wanted : MetricTrend.None;
 
     /// <inheritdoc cref="Effective(MetricTrend, MetricHistory)"/>
     public static MetricTrend Effective(IMetricTrend config)
@@ -309,14 +475,15 @@ public static class MetricRules
         return Effective(config.Trend, config.History);
     }
 
-    /// <summary>[S-14603] A stored trend the kind cannot draw is the one it can, loudly; null when it holds.</summary>
+    /// <summary>[S-14603] A stored trend the kind cannot draw (or one this build has not: the removed Line) is the one it can, loudly; null when it holds.</summary>
     public static string? Repair(IMetricTrend config)
     {
         ArgumentNullException.ThrowIfNull(config);
         var effective = Effective(config);
         if (!Enum.IsDefined(config.Trend) || effective != config.Trend)
         {
-            var note = $"{config.GetType().Name}: trend {config.Trend} is not offered; drawing {effective}";
+            var stored = Enum.IsDefined(config.Trend) ? config.Trend.ToString() : "unknown";
+            var note = $"{config.GetType().Name}: trend {stored} is not offered; drawing {effective}";
             config.Trend = effective;
             return note;
         }
@@ -342,200 +509,6 @@ public static class MetricRules
         }
 
         return now > before ? TrendDirection.Up : TrendDirection.Down;
-    }
-
-    /// <summary>
-    /// [S-15725] Whether a readout block (its <paramref name="caption"/> and <paramref name="reading"/> as
-    /// <paramref name="arrangement"/> stands them, a <paramref name="gap"/> between) scaled into a room <paramref name="width"/> by
-    /// <paramref name="height"/> (on its <paramref name="head"/>: at the room's top; else centred in the height) reaches into the
-    /// status mark's band, <paramref name="mark"/> under the room's top: only then it keeps the mark's room at its end. Measured on
-    /// the parts' boxes, which hold their ink: a box clear of the band is ink clear of it.
-    /// </summary>
-    public static bool UnderMark(double width, double height, SizeDip caption, SizeDip reading, MetricArrangement arrangement, double gap, bool head, double mark)
-    {
-        var (w, h) = arrangement == MetricArrangement.Beside
-            ? (caption.Width + gap + reading.Width, Math.Max(caption.Height, reading.Height))
-            : (Math.Max(caption.Width, reading.Width), caption.Height + reading.Height);
-        if (!(w > 0) || !(h > 0) || !(width > 0) || !(height > 0))
-        {
-            return true;
-        }
-
-        var scale = Math.Min(width / w, height / h);
-        var top = head ? 0 : (height - (h * scale)) / 2;
-        return top < mark;
-    }
-
-    /// <summary>
-    /// [S-14700] [S-14701] [S-14702] How a single metric fills a card <paramref name="height"/> tall (DIPs of the card's box,
-    /// its top edge to its foot edge) on <paramref name="grid"/> (owner, 2026-11-20: "the widgets like the PM2.5 one should be
-    /// resizable in height and change its style so that it fits"): the same parts at every size (the name, the value, its
-    /// arrow, its graph), arranged by the box, never chosen by it ([S-2445]).
-    /// <list type="bullet">
-    /// <item>No graph: one row tall (under two whole rows) the facts' row; two rows or more the readout, the whole card.</item>
-    /// <item>[S-14712] A graph (<paramref name="trend"/> Line; owner, 2026-11-21: "right now the trendline has a minimum height
-    /// but i want it to scale down all the way to a one or two block height"): one cell tall, the graph alone (no row's ink
-    /// fits in it); two cells up to one row, the row with its graph as a sparkline beside the value; taller, the graph takes
-    /// the foot, never less than <see cref="GraphLeast"/> (one cell; Detailed, where it writes, else it is drawn Simple), the
-    /// reading the top, never under its row, growing first, on whole cells, to about half the card (the half rounded up),
-    /// the graph the rest. The reading is the row while the card is under three rows or the reading's share is one row, else
-    /// the readout.</item>
-    /// </list>
-    /// A box not laid out yet (no height) is the row with no graph. [S-19338] A face with no graph under it (the row, the
-    /// readout, the row with its sparkline) on cells stretched down is the face it was where the view was made, its height
-    /// that one, centred in the card (<see cref="ItemGrid.Kept"/>, <see cref="MetricLook.Over"/>): nothing scaled, nothing more
-    /// shown (a reason line the plain face has no room for), no band at the foot. A graph is a length: it takes the room.
-    /// </summary>
-    public static MetricLook Look(double height, MetricTrend trend, ChartDetail detail, ItemGrid grid)
-    {
-        if (!(height > 0) || !double.IsFinite(height))
-        {
-            return new MetricLook(MetricFace.Row, 0, 0);
-        }
-
-        // [S-19327] The card's cells down: as many as where the view was made, each stretched with the grid.
-        var pitch = grid.Down.Span(1);
-        var row = grid.Cells(RowOn(grid));
-        // The card's whole cells on the view's pitch, a fiftieth's slack as an item's (the host lays it on its own axis pitch).
-        var cells = (int)Math.Floor((height / pitch) + ItemGrid.Slack);
-        var rows = cells / Math.Max(1, row);
-        if (trend != MetricTrend.Line)
-        {
-            // [S-15726] Any card taller than its one row draws the readout, scaled to fill: a row stood in a taller card
-            // floating, its bands over and under it (240 x 50, WR-1).
-            return Kept(new MetricLook(cells > row ? MetricFace.Readout : MetricFace.Row, height, 0), grid);
-        }
-
-        if (cells < 2)
-        {
-            return new MetricLook(MetricFace.Graph, 0, height);
-        }
-
-        if (cells <= row)
-        {
-            return Kept(new MetricLook(MetricFace.Row, height, 0, Spark: true), grid);
-        }
-
-        var graph = grid.Cells(GraphLeast(detail, grid));
-        if (cells - row < graph)
-        {
-            // Under the room a Detailed graph writes in: drawn Simple, its line in what is left.
-            detail = ChartDetail.Simple;
-            graph = grid.Cells(GraphLeast(detail, grid));
-        }
-
-        var half = (cells + 1) / 2;
-        var reading = Math.Max(row, Math.Min(half, cells - graph));
-        var top = Math.Min(height, reading * pitch);
-        var face = rows >= 3 && reading > row ? MetricFace.Readout : MetricFace.Row;
-        return new MetricLook(face, top, Math.Max(0, height - top), Detail: detail);
-    }
-
-    /// <summary>[S-19338] A face with no graph under it, in the height it had where the view was made, centred in the card.</summary>
-    private static MetricLook Kept(MetricLook look, ItemGrid grid)
-    {
-        var (over, kept) = grid.Down.Kept(look.Reading);
-        return look with { Reading = kept, Over = over };
-    }
-
-    /// <summary>
-    /// [S-14701] How a readout's caption stands to its value in a room <paramref name="width"/> × <paramref name="height"/>
-    /// (the block's room: the card's less its insets): the arrangement whose block, its parts at their own size
-    /// (<paramref name="caption"/>, <paramref name="value"/> and <paramref name="gap"/> between them beside each other), scales
-    /// up larger in it; beside only where it is strictly larger, so a narrow or tall box stands the name over the value.
-    /// </summary>
-    public static MetricArrangement Arrange(double width, double height, SizeDip caption, SizeDip value, double gap)
-    {
-        static double Scale(double w, double h, double bw, double bh)
-            => bw > 0 && bh > 0 ? Math.Min(w / bw, h / bh) : 0;
-
-        if (!(width > 0) || !(height > 0) || !double.IsFinite(width) || !double.IsFinite(height))
-        {
-            return MetricArrangement.Stacked;
-        }
-
-        var beside = Scale(width, height, caption.Width + Math.Max(0, gap) + value.Width, Math.Max(caption.Height, value.Height));
-        var stacked = Scale(width, height, Math.Max(caption.Width, value.Width), caption.Height + value.Height);
-        return beside > stacked + 1e-9 ? MetricArrangement.Beside : MetricArrangement.Stacked;
-    }
-
-    /// <summary>
-    /// [S-15762] The readout block's face for its fit (<c>ReadingFit.Face</c>): its value on the 28 step its main reading,
-    /// its caption (the kind's glyph and name, Caption) and then its unit giving way, smallest first, only where the room
-    /// would draw them under the legibility floor (WR-14). A block too wide for its room at its floor had been drawn past it,
-    /// under the status mark at the card's top end (a stale "Grass · Moderate" at 240 × 60).
-    /// </summary>
-    public static BlockFace ReadoutFace()
-        => new(FamilyType.Big28.FontSize, [FamilyType.Big28.FontSize, FamilyType.Unit(FamilyType.Big28).FontSize, FamilyType.Caption.FontSize]);
-
-    /// <summary>
-    /// [S-14220] [S-14703] [S-14711] The metric's graph on the one chart ([S-6750]) <paramref name="width"/> wide, in its chart
-    /// look (<paramref name="type"/>, <paramref name="detail"/>): the newest <paramref name="slots"/> values of
-    /// <paramref name="series"/> (its span's points; <see cref="LinePoints"/> by default), oldest first, on their own range
-    /// (the low at the band's foot, the high at its top; a flat history a level line through the middle; a column's foot a
-    /// third of the range under the low, so the lowest is a short column, never none). A span of more points than the plot has
-    /// slots for (<see cref="MeterTiming.MinSlotWidth"/> each) folds neighbours into one (<see cref="MeterTiming.Fold"/>): its
-    /// highest where <paramref name="peak"/> (a rate, a latency), else their mean, fixed by the points' absolute positions
-    /// (<paramref name="added"/>; [S-1121]). A line's points stand on the band's slots, the newest on the right edge, a history
-    /// still filling growing in from the right ([S-6331]); a column a slot each, the newest the rightmost. A gap is left out;
-    /// with fewer than two values the chart lies at its baseline, never nothing (WR-10). The reading stands over the plot's top
-    /// (<paramref name="over"/>, the line kept under it); the values a Detailed graph writes are the shown figure's
-    /// (<paramref name="figure"/>).
-    /// </summary>
-    public static ChartModel Graph(IReadOnlyList<double?>? series, double width, ChartType type, ChartDetail detail, double over, Func<double, string>? figure = null,
-        int slots = LinePoints, bool peak = false, long added = 0)
-    {
-        var model = new ChartModel { Type = type, Detail = detail, Over = double.IsFinite(over) ? Math.Max(0, over) : 0, Format = figure };
-        if (!(width > 0) || !double.IsFinite(width))
-        {
-            return model;
-        }
-
-        var window = Math.Max(2, slots);
-        var raw = (series ?? []).TakeLast(window).Select(v => v is { } x && double.IsFinite(x) ? x : double.NaN).ToArray();
-        var size = MeterTiming.BucketSize(window, width);
-        var folded = size > 1 ? MeterTiming.Fold(raw, added > 0 ? added : series?.Count ?? 0, size, peak) : raw;
-        var count = size > 1 ? MeterTiming.Slots(window, size) : window;
-        if (folded.Length > count)
-        {
-            // A fold can open one slot more than the span holds: the oldest goes.
-            folded = folded[^count..];
-        }
-
-        var points = folded.Select((v, i) => (Value: v, Slot: i)).Where(p => double.IsFinite(p.Value)).ToList();
-        if (points.Count < 2)
-        {
-            return model;
-        }
-
-        var values = points.Select(p => p.Value).ToList();
-        var low = values.Min();
-        var high = values.Max();
-        var span = high - low;
-        double[] xs;
-        ChartLive? live = null;
-        if (type == ChartType.Bars)
-        {
-            var cell = width / count;
-            xs = [.. points.Select(p => width - ((folded.Length - p.Slot - 0.5) * cell))];
-        }
-        else
-        {
-            var all = SparkSlots.Layout(folded.Length, folded.Length, 1, count, width, FamilyShape.Stroke).X;
-            xs = [.. points.Select(p => all[p.Slot])];
-
-            // [S-6334] A line whose series says how many points it ever had is a live history: its newest slot and the slots' spacing.
-            live = added > 0 && all.Length > 1 ? new ChartLive((added - 1) / Math.Max(1, size), all[1] - all[0]) : null;
-        }
-
-        var foot = type == ChartType.Bars && span > 1e-9 ? low - (span / 3) : low;
-        return model with
-        {
-            Low = foot,
-            High = span > 1e-9 ? high : low,
-            Series = [.. values.Select((v, i) => new ChartSample(xs[i], v))],
-            Live = live,
-        };
     }
 
     /// <summary>

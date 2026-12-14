@@ -49,7 +49,6 @@ public sealed class SharedSettingsTests
         // [S-14703] And every single metric with a series: its trend graph's look.
         ["chartType"] = ["airIndex", "airOzone", "airPm10", "airPm25", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
         // [S-14703] And every single metric with a series: its trend graph's look.
-        ["chartDetail"] = ["airIndex", "airOzone", "airPm10", "airPm25", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
     };
 
     /// <summary>A value of each setting no kind starts with: written on one config, it differs from every default.</summary>
@@ -79,7 +78,6 @@ public sealed class SharedSettingsTests
         ["listDensity"] = c => ((Themia.Sdk.Items.IListDensity)c).Density = ((Themia.Sdk.Items.IListDensity)c).Density == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular,
         ["itemBase"] = c => ((Themia.Sdk.Bases.IItemBase)c).Base = Themia.Sdk.Bases.ItemBase.Tile,
         ["hideWhenIdle"] = c =>((IHidesWhenIdle)c).HideWhenIdle = MusicHideWhenIdle.NotPlaying,
-        ["chartDetail"] = c => ((IChartLooks)c).Detail = ChartDetail.Detailed,
         ["metricTrend"] = c => ((Themia.Core.Widgets.IMetricTrend)c).Trend = Themia.Core.Widgets.MetricTrend.Arrow,
         ["metricSpan"] = c => ((Themia.Core.Widgets.IMetricGraph)c).Span = ((Themia.Core.Widgets.IMetricGraph)c).Graph!.Spans[^1],
     };
@@ -206,7 +204,7 @@ public sealed class SharedSettingsTests
         // [S-14703] A single metric's chart look stands under its Trend line only while the trend is Line (MetricFitTests
         // checks those lines marked then): its default, None, offers none.
         static bool TrendGraph(IWidgetModule module, SharedSetting setting)
-            => module is Themia.Sdk.WinUI.MetricModule && (setting == SharedSettings.ChartType || setting == SharedSettings.ChartDetail || setting == SharedSettings.MetricSpan);
+            => module is Themia.Sdk.WinUI.MetricModule && (setting == SharedSettings.ChartType || setting == SharedSettings.MetricSpan);
 
         var missing = new List<string>();
         foreach (var module in ModuleRegistry.Widgets)
