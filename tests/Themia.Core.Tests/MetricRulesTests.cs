@@ -166,6 +166,10 @@ public sealed class MetricRulesTests
         Assert.Equal((0.84, "84", "%", "Humidity", kind.Glyph), (fill.Share!.Value, fill.Value, fill.Unit, fill.Title, fill.Glyph));
         Assert.Null(MetricRules.Gauge(kind, new MetricShown(MetricValue.Unread), "Humidity").Share);
 
+        // No reading: "--" and why on the gauge's one name line (it has no subtitle).
+        var none = MetricRules.Gauge(kind, new MetricShown(MetricValue.Unread) { Why = "Offline" }, "Humidity");
+        Assert.Equal(("--", "Humidity · Offline", ColourRole.TextDisabled), (none.Value, none.Title, none.ValueRole));
+
         // The family's share and figure where it knows better (the index on its bands, its number alone).
         var index = new Probe(MetricHistory.Series, gauge: MetricGauge.AirIndex).OwnKind;
         var air = MetricRules.Gauge(index, new MetricShown(new MetricValue("42 · Fair", 42)) { Share = 0.4, GaugeValue = "42" }, "Air");
