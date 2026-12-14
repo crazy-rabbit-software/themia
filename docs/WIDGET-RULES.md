@@ -330,6 +330,15 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   aspect rati, this is what i meant? a text may be a little longer or shorter because less fits for example"
   Accepted the same day: faces of a fixed shape (clock, gauges, quick toggles) keep their shape and stand centred in their
   box.
+- **WR-89 The single metrics are items of the bases.** 2026-12-14, asked "Single metrics (82 widgets such as Humidity, CPU
+  temperature, Battery health). Today: a one-line row at 30 tall that turns into a big centred readout when you make it
+  taller. Move them all onto the bases: the thin row by default (it looks like today's 30-tall row), row, tile or gauge by the
+  Base setting, the height fixed by the base, the big scaled readout gone?": "Yes, move them".
+  Asked the same day "Should the trend line keep a bare graph-only strip, as a style of its own?": "No, drop it".
+  Meaning: every single metric is one item of the item bases in a style it picks, its height its base's, with no readout
+  scaled to the card and no graph-only strip.
+  This takes back his wish of 2026-11-21 that a metric's trend line "scale down all the way to a one or two block height"
+  for the single metrics.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
