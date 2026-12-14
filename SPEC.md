@@ -5962,8 +5962,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   (`OnePathSizingTests.S14810_` fails on their names). A paged list (the schedule's pages) shows whole lines a page, the
   room under its last empty. What keeps filling its card: the calendar's month, a grid of the card and not a list (WR-9:
   "the calendar cells and numbers fill the card", `ItemSize.Columns`, [S-12832]); a one-readout face, which scales as
-  one (WR-7, [S-12808], [S-12804]); a single metric, one item that is its whole face ([S-14705]: its one row is the
-  card's height, `FactList.Face`; its readout unchanged); a graph's plot (owner, "Plot edge to edge"); a fence's icon
+  one (WR-7, [S-12808], [S-12804]); a graph's plot (owner, "Plot edge to edge"); a fence's icon
   boxes stay the desktop's ([S-14501]). Tests `ItemSizeTests.S14810_`, `FixedItemTests.S14810_`,
   `FixedItemKindsTests.S14810_` (the forecast's days, a feed's rows at every cell on several displays),
   `KitTests.S12807_S14810_`, `TaskLayoutTests.S781_S14810_`, the modules' (`ContactsPitchTests`, `FolderPitchTests`,
@@ -9864,7 +9863,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   same base"; "generally i feel like the widgets have to much variance in themselves. they should reuse more of the
   same components"). Every list of label and value lines (the CPU, GPU, memory, network, ping, battery and drive
   facts, a detail widget's facts, the weather and air facts, the stopwatch's laps) is drawn by one component,
-  `FactList` (a `FactLine` each: glyph, name, value, available; every single metric is a list of one, [S-14601]): the family's fact rows ([S-6711]), the same anatomy,
+  the item bases' (2026-12-14: the single metrics are items of the bases, [S-19400], and `FactList`, whose last list they were, is gone): the family's fact rows ([S-6711]), the same anatomy,
   type, roles and band as the weather facts', filling the content, touching ([S-12807]), so they cannot drift apart.
   A glyph is the line's own and optional: a list whose lines carry one leads every row with it (the slot kept for a
   line without, so the columns line up), a list without has no lead (the system facts have none). The inventory of
@@ -11964,8 +11963,8 @@ again, each with its own layout ([S-11311], [S-11320], [S-11330]; one widget sin
 
 Owner's decision 2026-11-12 ([S-2438]): the weather, sky and money widgets are split into atoms, each
 one thing at its own size, and the old cards come back as ready-made groups ([S-2470]). Owning files:
-`Themia.Sdk.WinUI/Widgets/SkyFeed.cs` (how an atom follows its answer), `SkyParts.cs` (`SkyMoonDisc`), `FactList.cs`
-(every fact row, [S-12811]), `Themia.Core/Model/ReadyMadeGroups.cs` (the recipes); each atom's own `SPEC.md`; the facts
+`Themia.Sdk.WinUI/Widgets/SkyFeed.cs` (how an atom follows its answer), `SkyParts.cs` (`SkyMoonDisc`),
+`Themia.Core/Model/ReadyMadeGroups.cs` (the recipes); each atom's own `SPEC.md`; the facts
 are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
 
 - **[S-11170]** *(Retired by [S-14604]: a fact is a single metric of its own.)* **A fact atom** (weather facts, air facts, sun times, moon times) shows an ordered pick

@@ -11,12 +11,10 @@ namespace Themia.Modules.Tests;
 public sealed partial class FactListGuardTests
 {
     /// <summary>
-    /// Where a fact row may still be made outside the list. A single metric's row is the list's ([S-14601]: a list of one).
+    /// Where a fact row may still be made outside the family's blocks: nowhere (the single metrics, its last list, are items of
+    /// the bases, [S-19400]).
     /// </summary>
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal)
-    {
-        "src/Themia.Sdk.WinUI/Widgets/FactList.cs",
-    };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal);
 
     [GeneratedRegex(@"new\s+RowBlock\s*\(\s*RowKind\.Fact|new\s*\(\s*RowKind\.Fact")]
     private static partial Regex FactRow();
