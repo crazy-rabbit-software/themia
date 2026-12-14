@@ -339,6 +339,26 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   scaled to the card and no graph-only strip.
   This takes back his wish of 2026-11-21 that a metric's trend line "scale down all the way to a one or two block height"
   for the single metrics.
+- **WR-90 The tile keeps its shape and grows as one.** 2026-12-14, asked "Single metrics have a tile option. When the card
+  is made bigger, the tile today grows past its shape: at 900x300 the glyph is at the left and the value far right. About
+  340 of the 459 audit findings come from this. Should the tile (the same for stock and stopwatch) keep its 110:100 shape
+  and grow as one, or stay fixed at 110x100?": "Keep shape, grow as one" (the option read: "The card can only be made
+  bigger in the 110:100 shape. Glyph, value and name grow together, like a gauge does. On stretched screens it stands
+  centred.").
+  Meaning: every tile, of any kind, is a face of the 110:100 shape that resizes only in that shape and scales as one (its
+  glyph, value, name and subtitle together, down too to where its smallest text is 9 DIP), standing centred on stretched
+  cells, so a tile is judged by WR-14 as a face that scales and its drift (WR-7), its height held taller (WR-17) and its
+  readout scaled to the card (WR-89) are no breaks.
+- **WR-91 Long values keep the tile layout for now.** 2026-12-14, asked "Some single metrics show words or long values:
+  pollen 'None in the air' or 'Moderate', wind '14 km/h SW', 'H 13° L 6°', drive type 'Local Disk', an IP address. A
+  110-wide tile cuts them ('None i…'). What should these kinds do?": "they should get the same tile layout for now".
+  Meaning: a kind whose value is words or a long text keeps the one tile layout and its default value size, and its cut
+  value in a tile stands until he decides otherwise.
+- **WR-92 Hover lights only what a click acts on.** 2026-12-14, asked "Sun and moon times (sunrise, moonset, next full
+  moon …) open nothing when clicked, so they don't light up on hover. The audit counts that as a break of 'hover lights
+  the item under the pointer'. Should hover light only items that do something on click?": "Only where a click acts".
+  Meaning: in every widget an item lights under the pointer only where a click on it acts, so an item that does nothing
+  on a click stays unlit (this narrows WR-13).
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
@@ -369,7 +389,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   all the other same kind disk widgets."; 2026-11-19: "when hovering over an email it highlights multiple emails. it
   should only highglight exactly the same item, not all from the sender for example as it does right now." Hover
   lights exactly the item under the pointer; a link to another widget lights only that same item there, never
-  several items that share a sender, organiser or kind.
+  several items that share a sender, organiser or kind. Only an item a click acts on lights at all (WR-92).
 
 ## Exemptions granted by the owner
 
