@@ -427,12 +427,15 @@ public static class MetricRules
         var gauge = kind.Gauge ?? throw new ArgumentException($"{kind.Id} has no gauge", nameof(kind));
         var value = shown.Value;
         var split = ReadoutRules.Split(value.Available && shown.GaugeValue is { Length: > 0 } figure ? figure : value.Text);
+
+        // The gauge has one name line and no subtitle: without a reading why it has none joins the name there.
+        var title = !value.Available && shown.Why is { Length: > 0 } why ? $"{name} · {why}" : name;
         return new GaugeFill(
             Share(gauge, shown),
             split.Value,
             split.Unit,
             kind.Glyph,
-            name,
+            title,
             gauge.Segments,
             ValueRole: value.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled);
     }

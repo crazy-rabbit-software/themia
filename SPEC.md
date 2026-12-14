@@ -11518,7 +11518,8 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   index (0..12, caution from 3, critical from 8) and the air quality index (its bands' thirds, caution and critical, the family's
   scale position) for the weather's and the air's UV and the index. The gauge's value is the figure without its unit where the
   family knows it (`MetricShown.GaugeValue`), its share the family's (`MetricShown.Share`) or the value on the range; no arrow
-  on the gauge. Temperatures, rates, speeds, counts, times and texts have no gauge. Tests `MetricRulesTests.S19402_`,
+  on the gauge; without a reading "--" and why it has none after the name on its one name line ("Health · No battery": the
+  gauge has no subtitle). Temperatures, rates, speeds, counts, times and texts have no gauge. Tests `MetricRulesTests.S19402_`,
   `MetricFitTests.S19402_`.
 - **[S-19403]** **Its sizing is its base's own** (`MetricRules.Sizing`, `BaseStyles.Sizing`, `ItemGraphs.Sizing`,
   `GaugeLayout.Sizing`): a thin row 30 tall, a row 60, both 220..520 wide, height kept; a tile 110 × 100 and larger scaled as
