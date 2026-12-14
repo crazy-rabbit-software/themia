@@ -534,12 +534,13 @@ public static class ItemLayout
     /// subtitle (<paramref name="widestLine"/> up to 96 DIP: past it the subtitle is cut with its ellipsis) and
     /// <paramref name="end"/> wide at its end. [S-17101] One item that does not repeat: the card is as tall as it, never taller;
     /// [S-17190] <paramref name="count"/> such items (the network's download and upload) as tall as they are together.
+    /// [S-19403] <paramref name="whole"/>: its title and subtitle held whole (<paramref name="widestLine"/> the wider, uncut).
     /// </summary>
-    public static WidgetSizing Face(ItemShape shape, double widestLine, double end, int count = 1)
+    public static WidgetSizing Face(ItemShape shape, double widestLine, double end, int count = 1, bool whole = false)
     {
         var h = Math.Max(1, count) * ItemSize.Optimal(ListNatural(shape), ItemGrid.Default());
         var lead = shape.Lead ? FamilyType.Big28.LineHeight + FamilySpace.GlyphGap : 0;
-        var least = Math.Max(LeastWidth, Math.Ceiling(Math.Min(widestLine, FamilySpace.ColumnGap * 8) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
+        var least = Math.Max(LeastWidth, Math.Ceiling(LineRoom(widestLine, whole) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
         return WidgetSizing.Range(new(least, h), new(Math.Max(NaturalWidth, least), h), new(Math.Max(MostWidth, least), h)) with { KeepsHeight = true };
     }
 
@@ -553,6 +554,16 @@ public static class ItemLayout
 
     /// <summary>[S-16631] [S-17730] A share's widest value line ("100 %"), estimated.</summary>
     public static double ReadingWidth => ValueWidth(new ReadoutText("100", "%"));
+
+    /// <summary>
+    /// [S-16637] The room an item's texts take at its least: the start of its subtitle, <paramref name="widestLine"/> up to 96 (past
+    /// it the subtitle is cut with its ellipsis); [S-19403] all of it where the line is held <paramref name="whole"/>.
+    /// </summary>
+    public static double LineRoom(double widestLine, bool whole = false)
+    {
+        var line = double.IsFinite(widestLine) ? Math.Max(0, widestLine) : 0;
+        return whole ? line : Math.Min(line, FamilySpace.ColumnGap * 8);
+    }
 
     /// <summary>[S-16637] The widest of <paramref name="lines"/> on the item's subtitle (Caption), estimated in DIPs.</summary>
     public static double WidestLine(IEnumerable<string> lines) => (lines ?? []).Select(HeroFit.Ems).DefaultIfEmpty(0).Max() * FamilyType.Caption.FontSize;

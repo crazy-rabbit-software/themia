@@ -138,8 +138,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14607] CPU details: the reading over the processor's facts, a single metric each (the old card's four).</summary>
     public static ReadyMadeGroup CpuDetails { get; } = Headed(new("cpuDetails", Str.Groups_Recipe_CpuDetails, Str.Groups_Recipe_CpuDetailsAbout, Glyphs.Cpu, AddFolderId.System,
     [
-        new("cpu", new(0, 0, 240, 60)),
-        .. Metrics(60, 240, "cpuSpeed", "cpuBaseSpeed", "cpuCoreCount", "cpuLogical"),
+        new("cpu", new(0, 0, 310, 60)),
+        .. Metrics(60, 310, "cpuSpeed", "cpuBaseSpeed", "cpuCoreCount", "cpuLogical"),
     ]), Str.Groups_Recipe_Cpu);
 
     /// <summary>[S-11090] [S-14713] Memory: the reading with its history under its item (WR-58).</summary>
@@ -151,8 +151,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14607] Memory details: the reading over its facts, a single metric each.</summary>
     public static ReadyMadeGroup MemoryDetails { get; } = Headed(new("memoryDetails", Str.Groups_Recipe_MemoryDetails, Str.Groups_Recipe_MemoryDetailsAbout, Glyphs.Memory, AddFolderId.System,
     [
-        new("memory", new(0, 0, 260, 60)),
-        .. Metrics(60, 260, "memoryAvailable", "memoryCommitted", "memoryCached"),
+        new("memory", new(0, 0, 310, 60)),
+        .. Metrics(60, 310, "memoryAvailable", "memoryCommitted", "memoryCached"),
     ]), Str.Groups_Recipe_Memory);
 
     /// <summary>[S-11090] [S-14713] GPU: the reading with its history under its item (WR-58).</summary>
@@ -164,8 +164,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14607] GPU details: the reading over its facts, a single metric each.</summary>
     public static ReadyMadeGroup GpuDetails { get; } = Headed(new("gpuDetails", Str.Groups_Recipe_GpuDetails, Str.Groups_Recipe_GpuDetailsAbout, Glyphs.Gpu, AddFolderId.System,
     [
-        new("gpu", new(0, 0, 260, 60)),
-        .. Metrics(60, 260, "gpuDedicatedMemory", "gpuSharedMemory", "gpuTemperature", "gpuFan"),
+        new("gpu", new(0, 0, 370, 60)),
+        .. Metrics(60, 370, "gpuDedicatedMemory", "gpuSharedMemory", "gpuTemperature", "gpuFan"),
     ]), Str.Groups_Recipe_Gpu);
 
     /// <summary>[S-11090] [S-14713] Disk: the reading with its history under its item (WR-58).</summary>
@@ -184,9 +184,9 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] Network details: the reading over the connection's facts and its adapters.</summary>
     public static ReadyMadeGroup NetworkDetails { get; } = Headed(new("networkDetails", Str.Groups_Recipe_NetworkDetails, Str.Groups_Recipe_NetworkDetailsAbout, Glyphs.Network, AddFolderId.System,
     [
-        new("network", new(0, 0, 344, 60)),
-        .. Metrics(60, 344, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),
-        new("networkAdapters", new(0, 60 + (4 * Row), 344, 120), Config: """{ "rows": 2 }"""),
+        new("network", new(0, 0, 500, 60)),
+        .. Metrics(60, 500, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),
+        new("networkAdapters", new(0, 60 + (4 * Row), 500, 120), Config: """{ "rows": 2 }"""),
     ]), Str.Groups_Recipe_Network);
 
     /// <summary>[S-11090] [S-14713] Ping: the latency over its graph (its metric in the Graph below style, [S-19400]).</summary>
@@ -215,8 +215,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14607] Battery details: the charge over the battery's facts, a single metric each.</summary>
     public static ReadyMadeGroup BatteryDetails { get; } = Headed(new("batteryDetails", Str.Groups_Recipe_BatteryDetails, Str.Groups_Recipe_BatteryDetailsAbout, Glyphs.Battery, AddFolderId.Devices,
     [
-        new("battery", new(0, 0, 280, 60)),
-        .. Metrics(60, 280, "batteryStatus", "batteryTime", "batteryHealth", "batteryFullCapacity"),
+        new("battery", new(0, 0, 320, 60)),
+        .. Metrics(60, 320, "batteryStatus", "batteryTime", "batteryHealth", "batteryFullCapacity"),
     ]), Str.Groups_Recipe_Battery);
 
     /// <summary>[S-11090] [S-14607] Drive: the used share over the drive's facts, a single metric each.</summary>
@@ -229,8 +229,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11172] [S-13900] Weather: the reading over its facts, the old weather card as atoms (a widget a fact).</summary>
     public static ReadyMadeGroup Weather { get; } = Headed(new("weather", Str.Groups_Recipe_Weather, Str.Groups_Recipe_WeatherAbout, Glyphs.Weather, AddFolderId.Weather,
     [
-        new("weatherNow", new(0, 0, 240, 60)),
-        .. Metrics(60, 240, "weatherHighLow", "weatherFeelsLike", "weatherHumidity", "weatherWind"),
+        new("weatherNow", new(0, 0, 280, 60)),
+        .. Metrics(60, 280, "weatherHighLow", "weatherFeelsLike", "weatherHumidity", "weatherWind"),
     ]));
 
     /// <summary>
@@ -239,7 +239,7 @@ public static class ReadyMadeGroups
     /// </summary>
     public static ReadyMadeGroup WeatherFacts { get; } = Headed(new("weatherFacts", Str.Groups_Recipe_WeatherFacts, Str.Groups_Recipe_WeatherFactsAbout, Glyphs.Thermometer, AddFolderId.WeatherFacts,
     [
-        .. Metrics(0, 240, "weatherTemperature", "weatherHighLow", "weatherFeelsLike", "weatherHumidity", "weatherWind", "weatherPrecipitation", "weatherPressure",
+        .. Metrics(0, 310, "weatherTemperature", "weatherHighLow", "weatherFeelsLike", "weatherHumidity", "weatherWind", "weatherPrecipitation", "weatherPressure",
             "weatherUv", "weatherCloudCover", "weatherGusts", "weatherSunrise", "weatherSunset"),
     ]));
 
@@ -263,8 +263,8 @@ public static class ReadyMadeGroups
     /// </summary>
     public static ReadyMadeGroup AirQuality { get; } = Headed(new("airQuality", Str.Groups_Recipe_AirQuality, Str.Groups_Recipe_AirQualityAbout, Glyphs.EnergySaver, AddFolderId.Weather,
     [
-        new("airQuality", new(0, 0, 280, 60)),
-        .. Metrics(60, 280, "airUv", "airPm25", "airPm10", "airOzone", "airPollen"),
+        new("airQuality", new(0, 0, 330, 60)),
+        .. Metrics(60, 330, "airUv", "airPm25", "airPm10", "airOzone", "airPollen"),
     ]));
 
     /// <summary>

@@ -31,7 +31,7 @@ public static class BaseStyles
     /// (<see cref="ItemShape.Controls"/>, <see cref="GaugeSpec.Controls"/>). <paramref name="end"/> is the value block's width;
     /// controls beside the texts (the slot, the thin row's) add theirs (<see cref="Beside"/>).
     /// </summary>
-    public static WidgetSizing Sizing(ItemBase? itemBase, ItemShape shape, double widestLine, double end, GaugeSpec gauge, bool aSwitch = false)
+    public static WidgetSizing Sizing(ItemBase? itemBase, ItemShape shape, double widestLine, double end, GaugeSpec gauge, bool aSwitch = false, bool whole = false)
     {
         if (itemBase is not { } on)
         {
@@ -39,7 +39,7 @@ public static class BaseStyles
         }
 
         var place = ItemControls.Place(on, shape.Controls);
-        return ItemBases.Face(on, shape, widestLine, end + Beside(place, shape.Controls, aSwitch));
+        return ItemBases.Face(on, shape, widestLine, end + Beside(place, shape.Controls, aSwitch), whole: whole);
     }
 
     /// <summary>

@@ -150,6 +150,35 @@ public static class ReadoutRules
         return new ReadoutText(text[..end], text[end..]);
     }
 
+    /// <summary>
+    /// [S-19406] A reading of several figures, each with its unit, joined by a slash ("3.4 GB / 7.8 GB", one used of a whole), as
+    /// its runs: each figure (true) and what follows it up to the next figure, its unit and the slash (false), so the units are
+    /// set as a single reading's are (WR-11). A text that is not such pairs, a single reading among them, is one figure run.
+    /// </summary>
+    public static IReadOnlyList<(string Text, bool Figure)> Parts(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return [(string.Empty, true)];
+        }
+
+        var pieces = text.Split(" / ");
+        var splits = pieces.Select(Split).ToArray();
+        if (pieces.Length < 2 || splits.Any(s => s.Unit.Length == 0))
+        {
+            return [(text, true)];
+        }
+
+        var runs = new List<(string, bool)>(pieces.Length * 2);
+        for (var i = 0; i < splits.Length; i++)
+        {
+            runs.Add((splits[i].Value, true));
+            runs.Add((i < splits.Length - 1 ? splits[i].Unit + " / " : splits[i].Unit, false));
+        }
+
+        return runs;
+    }
+
     private static bool IsSeparator(char c) => c is '.' or ',' or '٫' or '٬';
 
     private static bool IsSpace(char c) => c is ' ' or ' ' or ' ' or ' ';

@@ -22,7 +22,17 @@ namespace Themia.Widget.SunTimes;
 /// </summary>
 internal static class SunKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } =
+    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
+    private static Dictionary<string, Func<Locale, string>> Widest() => new()
+    {
+        ["Sunrise"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
+        ["Sunset"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
+        ["Noon"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
+        ["Dawn"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
+        ["Dusk"] = static l => new[] { LocaleFormat.Time(l, new TimeOnly(12, 58)), LocaleFormat.Time(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
+    };
+
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Stating(
     [
         new("sunrise", "Sunrise", Glyphs.Sun, MetricHistory.None, Str.WidgetUi_Sunrise.Local(), SunTimesStr.SunTimes_Sunrise_Label.Local(), SunTimesStr.SunTimes_Sunrise_Desc.Local(),
             ["sunrise", "dawn", "morning", "sun"], () => new SunriseConfig()),
@@ -36,7 +46,7 @@ internal static class SunKinds
             ["dawn", "twilight", "first light", "sun"], () => new DawnConfig()),
         new("dusk", "Dusk", Glyphs.Moon, MetricHistory.None, SunTimesStr.WidgetsC_SunMoon_Dusk.Local(), SunTimesStr.SunTimes_Dusk_Label.Local(), SunTimesStr.SunTimes_Dusk_Desc.Local(),
             ["dusk", "twilight", "last light", "sun"], () => new DuskConfig()),
-    ];
+    ], Widest());
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);

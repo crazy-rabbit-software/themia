@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -98,10 +99,12 @@ public sealed class MetricRulesTests
     {
         var kind = new Probe(MetricHistory.Series, gauge: MetricGauge.Percent).OwnKind;
         var value = ItemLayout.ValueWidth(MetricRules.Widest(kind));
-        var gauge = new GaugeSpec(MetricRules.Widest(kind), Title: true);
+        var gauge = MetricRules.Gauge(kind);
         foreach (var style in Enum.GetValues<MetricStyle>())
         {
-            var face = BaseStyles.Sizing(MetricRules.Base(style), MetricRules.Shape, 0, value, gauge);
+            var on = MetricRules.Base(style);
+            var line = on is { } itemBase and not ItemBase.Tile ? MetricRules.LineWidth(kind, itemBase, reasons: false) : 0;
+            var face = BaseStyles.Sizing(on, MetricRules.Shape, line, value, gauge, whole: line > 0);
             var expected = MetricRules.GraphAt(style) is { } at ? ItemGraphs.Sizing(face, at) : face;
             Assert.Equal(expected, MetricRules.Sizing(kind, style, MetricTrend.None));
         }
@@ -109,7 +112,7 @@ public sealed class MetricRulesTests
         // The thin row: the 30 tall row it was, its height kept, the widths every single item has; the row 60; the tile 110 x 100.
         var thin = MetricRules.Sizing(kind, MetricStyle.ThinRow, MetricTrend.None);
         Assert.Equal((30d, 30d, true), (thin.Min.Height, thin.Natural.Height, thin.KeepsHeight));
-        Assert.Equal(ItemBases.Face(ItemBase.Thin, MetricRules.Shape, 0, value).Natural.Width, thin.Natural.Width);
+        Assert.Equal(ItemBases.Face(ItemBase.Thin, MetricRules.Shape, MetricRules.LineWidth(kind, ItemBase.Thin, reasons: false), value, whole: true).Natural.Width, thin.Natural.Width);
         Assert.Equal(60, MetricRules.Sizing(kind, MetricStyle.Row, MetricTrend.None).Natural.Height);
         Assert.Equal(new SizeDip(110, 100), MetricRules.Sizing(kind, MetricStyle.Tile, MetricTrend.None).Natural);
 
@@ -121,6 +124,47 @@ public sealed class MetricRulesTests
         // A config's sizing is its style's, the trend its kind can draw; a stored style it has not is the thin row.
         Assert.Equal(thin, MetricRules.SizingOf(new Probe(MetricHistory.Series, gauge: MetricGauge.Percent)));
         Assert.Equal(thin, MetricRules.SizingOf(new Probe(MetricHistory.None, gauge: MetricGauge.Percent) { Style = MetricStyle.GraphBelow }));
+    }
+
+    [Fact]
+    public void S19403_its_least_width_holds_its_name_its_widest_value_and_its_longest_reason_whole()
+    {
+        // WR-10, WR-18, WR-55: at the least width nothing is cut, in the thin row, the row and the graph styles.
+        var plain = new Probe(MetricHistory.Series).OwnKind with { Name = LocalText.Fixed("Dedicated memory") };
+        var saying = plain with { Reasons = _ => ["No graphics adapter", "unavailable"], Widest = _ => "1,023 MB / 1,023 GB" };
+        Assert.Equal(ReadoutRules.Split("1,023 MB / 1,023 GB"), MetricRules.Widest(saying));
+        var value = ItemLayout.ValueWidth(MetricRules.Widest(saying) with { Lead = true });
+        var dashes = ItemLayout.ValueWidth(new ReadoutText("--", Lead: true));
+        foreach (var style in new[] { MetricStyle.ThinRow, MetricStyle.Row, MetricStyle.GraphBehind, MetricStyle.GraphBelow })
+        {
+            // The name with the widest value, and the name and the reason with "--": never both at once, each whole.
+            var on = MetricRules.Base(style)!.Value;
+            var least = MetricRules.Sizing(saying, style, MetricTrend.Arrow).Min.Width;
+            var texts = Math.Max(MetricRules.LineWidth(saying, on, reasons: false) + value, MetricRules.LineWidth(saying, on) + dashes);
+            Assert.True(least >= texts + FamilySpace.S3 + (2 * FamilySpace.Inset), $"{style}: {least}");
+            Assert.True(on != ItemBase.Thin || least < MetricRules.LineWidth(saying, on) + value + FamilySpace.S3 + (2 * FamilySpace.Inset) + 36 + FamilySpace.GlyphGap, $"{style}: {least} holds both at once");
+            Assert.True(least > MetricRules.Sizing(plain, style, MetricTrend.Arrow).Min.Width, $"{style}");
+            Assert.True(MetricRules.Sizing(saying, style, MetricTrend.Arrow).Natural.Width >= least);
+        }
+
+        // The thin row's one line: the name, 8, the reason; the row's two: the wider of the name and the reason (Caption).
+        var name = HeroFit.Ems("Dedicated memory") * FamilyType.Body.FontSize;
+        Assert.Equal(Math.Ceiling(name + FamilySpace.S2 + (HeroFit.Ems("No graphics adapter") * FamilyType.Body.FontSize)), MetricRules.LineWidth(saying, ItemBase.Thin));
+        Assert.Equal(Math.Ceiling(Math.Max(name, HeroFit.Ems("No graphics adapter") * FamilyType.Caption.FontSize)), MetricRules.LineWidth(saying, ItemBase.Row));
+        Assert.Equal(Math.Ceiling(name), MetricRules.LineWidth(plain, ItemBase.Thin));
+        Assert.Equal(Math.Ceiling(name), MetricRules.LineWidth(saying, ItemBase.Thin, reasons: false));
+
+        // The tile's value size is its own widest, a long value's the shared one (WR-91); the tile's sizing is the tile's.
+        Assert.Equal(MetricRules.WidestValue, MetricRules.TileWidest(saying with { Long = true }));
+        Assert.Equal(MetricRules.Widest(saying), MetricRules.TileWidest(saying));
+        Assert.Equal(MetricRules.Sizing(plain, MetricStyle.Tile, MetricTrend.None), MetricRules.Sizing(saying, MetricStyle.Tile, MetricTrend.None));
+    }
+
+    [Fact]
+    public void S19407_a_metric_s_gauge_holds_its_value_to_its_widest()
+    {
+        var kind = new Probe(MetricHistory.Readings, gauge: MetricGauge.Fraction).OwnKind;
+        Assert.Equal(new GaugeSpec(MetricGauge.Fraction.Widest, Title: true) { Held = true }, MetricRules.Gauge(kind));
     }
 
     // ---- [S-19401] [S-19402] the read mapped to the base's records -----------------------------------------------

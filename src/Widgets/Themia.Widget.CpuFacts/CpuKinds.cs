@@ -25,7 +25,21 @@ namespace Themia.Widget.CpuFacts;
 /// </summary>
 internal static class CpuKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Opening(
+    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
+    private static Dictionary<string, Func<Locale, string>> Widest() => new()
+    {
+        ["speed"] = static l => CpuDetailRules.Gigahertz(l, 8888),
+        ["baseSpeed"] = static l => CpuDetailRules.Gigahertz(l, 8888),
+        ["processes"] = static l => LocaleFormat.Integer(l, 88888),
+        ["threads"] = static l => LocaleFormat.Integer(l, 888888),
+        ["handles"] = static l => LocaleFormat.Integer(l, 8888888),
+        ["uptime"] = static l => CpuRules.Uptime(l, new TimeSpan(888, 23, 0, 0)),
+    };
+
+    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10): their least width holds the longest.</summary>
+    private static IEnumerable<string> Reasons(Locale locale) => [Strings.Get(locale, Str.WidgetsB_Meters_Unavailable)];
+
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(MetricKind.Opening(
     [
         new("cpuSpeed", "speed", Glyphs.Gauge, MetricHistory.Readings, Str.Details_Cpu_Speed.Local(), CpuFactsStr.CpuFacts_CpuSpeed_Label.Local(), CpuFactsStr.CpuFacts_CpuSpeed_Desc.Local(),
             ["cpu", "processor", "clock speed", "frequency", "ghz", "speed"], () => new CpuSpeedConfig()),
@@ -45,7 +59,7 @@ internal static class CpuKinds
             ["uptime", "up time", "since boot", "running time"], () => new CpuUptimeConfig()),
         new("cpuTemperature", "temperature", Glyphs.Thermometer, MetricHistory.Readings, Str.Details_Cpu_Temperature.Local(), CpuFactsStr.CpuFacts_CpuTemperature_Label.Local(), CpuFactsStr.CpuFacts_CpuTemperature_Desc.Local(),
             ["cpu", "processor", "temperature", "heat", "thermal", "celsius"], () => new CpuTemperatureConfig()),
-    ], MetricOpens.TaskManager);
+    ], MetricOpens.TaskManager), Widest()), Reasons);
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);

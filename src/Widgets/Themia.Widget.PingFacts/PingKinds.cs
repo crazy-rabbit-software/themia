@@ -22,7 +22,20 @@ namespace Themia.Widget.PingFacts;
 /// </summary>
 internal static class PingKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } = Graphed(MetricKind.Opening(
+    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
+    private static Dictionary<string, Func<Locale, string>> Widest() => new()
+    {
+        ["average"] = static l => Formatting.Latency(l, 9999),
+        ["minimum"] = static l => Formatting.Latency(l, 9999),
+        ["maximum"] = static l => Formatting.Latency(l, 9999),
+        ["jitter"] = static l => Formatting.Latency(l, 9999),
+        ["answered"] = static l => PingFactsStr.Details_Ping_AnsweredOf.Format(l, ("answered", LocaleFormat.Integer(l, 888)), ("sent", LocaleFormat.Integer(l, 888))),
+    };
+
+    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10): their least width holds the longest.</summary>
+    private static IEnumerable<string> Reasons(Locale locale) => [.. Enum.GetValues<PingStatus>().Select(status => PingStats.StatusText(locale, status))];
+
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(Graphed(MetricKind.Opening(
     [
         new("pingAverage", "average", Glyphs.Ping, MetricHistory.Series, PingFactsStr.Details_Ping_Average.Local(), PingFactsStr.PingFacts_PingAverage_Label.Local(), PingFactsStr.PingFacts_PingAverage_Desc.Local(),
             ["ping", "latency", "average", "ms", "connection quality"], () => new PingAverageConfig()),
@@ -36,7 +49,7 @@ internal static class PingKinds
             ["ping", "packet loss", "loss", "dropped"], () => new PingLossConfig()) { Gauge = MetricGauge.Fraction },
         new("pingAnswered", "answered", Glyphs.Ping, MetricHistory.None, PingFactsStr.Details_Ping_Answered.Local(), PingFactsStr.PingFacts_PingAnswered_Label.Local(), PingFactsStr.PingFacts_PingAnswered_Desc.Local(),
             ["ping", "answered", "replies"], () => new PingAnsweredConfig()),
-    ], MetricOpens.Network));
+    ], MetricOpens.Network)), Widest(), "answered"), Reasons);
 
     /// <summary>
     /// [S-14710] [S-14713] Each series' graph (the hub's history: Area or Line, a span of the meters') and the history widget

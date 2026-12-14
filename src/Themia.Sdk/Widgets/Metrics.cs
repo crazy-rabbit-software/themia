@@ -244,7 +244,7 @@ public interface IMetricStyle : IStyled, IItemBase
 
     bool IItemBase.OffersBase => false;
 
-    ReadoutText? ITileValue.TileWidest(Locale locale) => MetricRules.Widest(Kind);
+    ReadoutText? ITileValue.TileWidest(Locale locale) => MetricRules.TileWidest(Kind, locale);
 }
 
 /// <summary>
@@ -271,11 +271,40 @@ public static class MetricRules
     /// <summary>[S-19403] [S-18649] The widest value a metric's item states where its kind's gauge names none: three figures and a decimal over a two-letter unit, which a tile holds at its smallest step (WR-51); a wider reading is cut with its ellipsis.</summary>
     public static ReadoutText WidestValue { get; } = new("888.8", "GB");
 
-    /// <summary>[S-19403] The widest value <paramref name="kind"/> states: its gauge's where it has one, else <see cref="WidestValue"/>.</summary>
-    public static ReadoutText Widest(MetricKind kind)
+    /// <summary>
+    /// [S-19403] The widest value <paramref name="kind"/> states in <paramref name="locale"/> (the language shown where none is
+    /// given): its own as its family writes it (<see cref="MetricKind.Widest"/>), else its gauge's, else <see cref="WidestValue"/>.
+    /// </summary>
+    public static ReadoutText Widest(MetricKind kind, Locale? locale = null)
     {
         ArgumentNullException.ThrowIfNull(kind);
-        return kind.Gauge?.Widest ?? WidestValue;
+        return kind.Widest is { } own ? ReadoutRules.Split(own(locale ?? Strings.Current)) : kind.Gauge?.Widest ?? WidestValue;
+    }
+
+    /// <summary>
+    /// [S-18649] The tile's widest value, its one value size (WR-51): the kind's own (<see cref="Widest"/>), but a long value's
+    /// the one every metric states (<see cref="MetricKind.Long"/>: drawn at the default size and cut, WR-91).
+    /// </summary>
+    public static ReadoutText TileWidest(MetricKind kind, Locale? locale = null)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        return kind.Long ? WidestValue : Widest(kind, locale);
+    }
+
+    /// <summary>
+    /// [S-19403] The room <paramref name="kind"/>'s texts take on <paramref name="itemBase"/>'s one line or two, held whole
+    /// (WR-10, WR-18): its name and, where it has none to show, its longest reason (<see cref="MetricKind.Reasons"/>), after the
+    /// name on the thin row's one line (in its type, 8 apart), under it on the row's (Caption); estimated in DIPs.
+    /// </summary>
+    public static double LineWidth(MetricKind kind, ItemBase itemBase, Locale? locale = null, bool reasons = true)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        var language = locale ?? Strings.Current;
+        var name = HeroFit.Ems(kind.Name.Text(language)) * FamilyType.Body.FontSize;
+        var reason = reasons ? kind.Reasons(language).Select(HeroFit.Ems).DefaultIfEmpty(0).Max() : 0;
+        return itemBase == ItemBase.Thin
+            ? Math.Ceiling(name + (reason > 0 ? FamilySpace.S2 + (reason * FamilyType.Body.FontSize) : 0))
+            : Math.Ceiling(Math.Max(name, reason * FamilyType.Caption.FontSize));
     }
 
     /// <summary>
@@ -341,15 +370,29 @@ public static class MetricRules
     /// [S-19403] The sizing of <paramref name="kind"/> in <paramref name="style"/> drawing <paramref name="trend"/>: its base's own,
     /// as every single item's (<see cref="BaseStyles.Sizing"/>: a thin row 30 and a row 60 tall, 220..520 wide, the tile 110 × 100
     /// scaled as one, the gauge's), its value block as wide as its widest value (the arrow's room in it where it draws one,
-    /// [S-19405]); a graph style the row item's with the graph's (<see cref="ItemGraphs.Sizing"/>). Nothing of its own.
+    /// [S-19405]), never narrower than its name with its widest value, nor its name and its longest reason with "--" (the two
+    /// are never drawn at once), each whole (<see cref="LineWidth"/>, WR-10, WR-18); a graph style the row item's with the
+    /// graph's (<see cref="ItemGraphs.Sizing"/>). Nothing of its own.
     /// </summary>
     public static WidgetSizing Sizing(MetricKind kind, MetricStyle style, MetricTrend trend)
     {
         ArgumentNullException.ThrowIfNull(kind);
-        var widest = Widest(kind) with { Lead = trend == MetricTrend.Arrow };
-        var gauge = new GaugeSpec(Widest(kind), Title: true);
-        var face = BaseStyles.Sizing(Base(style), Shape, 0, ItemLayout.ValueWidth(widest), gauge);
+        var arrow = trend == MetricTrend.Arrow;
+        var value = ItemLayout.ValueWidth(Widest(kind) with { Lead = arrow });
+        var gauge = Gauge(kind);
+        var on = Base(style);
+        var line = on is { } itemBase and not ItemBase.Tile
+            ? Math.Max(LineWidth(kind, itemBase, reasons: false), LineWidth(kind, itemBase) + ItemLayout.ValueWidth(new ReadoutText(Default) { Lead = arrow }) - value)
+            : 0;
+        var face = BaseStyles.Sizing(on, Shape, line, value, gauge, whole: line > 0);
         return GraphAt(style) is { } at ? ItemGraphs.Sizing(face, at) : face;
+    }
+
+    /// <summary>[S-19402] [S-19407] <paramref name="kind"/>'s gauge at its widest, its name line under the value, the value held.</summary>
+    public static GaugeSpec Gauge(MetricKind kind)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        return new(kind.Gauge?.Widest ?? Widest(kind), Title: true) { Held = true };
     }
 
     /// <summary>[S-19403] The sizing of <paramref name="config"/>: by its style and the trend it draws.</summary>
@@ -568,7 +611,7 @@ public static class MetricRules
                     return new MetricShown(new MetricValue(fact.Value, fact.Number, true)) { Name = fact.Label };
                 }
 
-                var said = fact.Value is { Length: > 0 } text && text != Default ? text : null;
+                var said = !fact.Available && fact.Value is { Length: > 0 } text && text != Default ? text : null;
                 return new MetricShown(MetricValue.Unread) { Name = fact.Label, Why = said ?? sheet.Note };
             }
         }
