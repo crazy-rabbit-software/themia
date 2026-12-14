@@ -1,8 +1,12 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Modules.Tests.Modules;
 using Themia.Sdk.WinUI;
@@ -11,9 +15,9 @@ using Xunit;
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-14700]..[S-14707] Every single metric's kind: its graph's chart look (owner, 2026-11-20: "for the trendline you should
-/// also be able to set its style") on its page under its Trend line, kept by a copy and the state file and repaired loudly;
-/// a Detailed graph's card taller; and what a click on it opens (owner: "they should open the datasource when clicked /
+/// [S-14703]..[S-14707] [S-19400]..[S-19403] Every single metric's kind: its styles and its sizing (its base's own), its graph's
+/// chart look (owner, 2026-11-20: "for the trendline you should also be able to set its style") on its page under its Trend
+/// line while its style is a graph, kept by a copy and the state file and repaired loudly; and what a click on it opens (owner: "they should open the datasource when clicked /
 /// page that shows that metric"), declared on every kind but those with no source.
 /// </summary>
 public sealed class MetricFitTests
@@ -103,12 +107,12 @@ public sealed class MetricFitTests
 
             // Its kind's look unasked (the look its merged graph had, [S-6752]) and Simple; nothing to repair.
             Assert.Equal((MetricGraphs.Default(module.Kind.Graph), ChartDetail.Simple), (graph.Chart, graph.Detail));
+            Assert.False(graph.OffersDetail);
             Assert.Empty(ChartLooks.Repair(graph, module.Kind.Id));
             Assert.Null(MetricGraphs.RepairSpan(graph, module.Kind.Id));
             if (module.Kind.Graph is not { } spec)
             {
                 Assert.Empty(graph.ChartTypes);
-                Assert.False(graph.OffersDetail);
                 continue;
             }
 
@@ -117,7 +121,6 @@ public sealed class MetricFitTests
             Assert.Equal(config is WeatherConfig ? ChartLooks.Hours : ChartLooks.Lines, graph.ChartTypes);
             Assert.Contains(spec.Default, spec.Types);
             Assert.Contains(spec.Span, spec.Spans);
-            Assert.True(graph.OffersDetail);
         }
 
         // [S-6752] The looks the merged graphs had stay their metrics' defaults: the wind's and the pressure's a line, the
@@ -132,14 +135,14 @@ public sealed class MetricFitTests
     private static ChartType Default(string id) => ((IChartLooks)Metrics().Single(m => m.Kind.Id == id).Descriptor.CreateDefault()).Chart;
 
     [Fact]
-    public void S14703_the_chart_look_is_on_the_page_under_the_trend_only_while_the_trend_is_the_graph()
+    public void S14703_S19400_the_chart_look_is_on_the_page_only_while_the_style_is_a_graph()
     {
         var withSeries = Metrics().Where(m => m.Descriptor.CreateDefault() is IMetricTrend { History: MetricHistory.Series }).ToList();
         Assert.NotEmpty(withSeries);
         foreach (var module in withSeries)
         {
             // The family's source line stands before these (a place, a drive, an adapter: MetricModule.MenuLines).
-            var config = (IMetricTrend)module.Descriptor.CreateDefault();
+            var config = (IMetricGraph)module.Descriptor.CreateDefault();
             var none = Menu();
             MetricMenuLines.Add(none, config);
             Assert.Equal([Str.Metric_Trend.Text()], none.Lines.Select(l => l.Text));
@@ -149,53 +152,118 @@ public sealed class MetricFitTests
             MetricMenuLines.Add(arrow, config);
             Assert.Single(arrow.Lines);
 
-            config.Trend = MetricTrend.Line;
+            // A graph style: its chart type, then its span where its graph offers more than one; no Detail (an item's graph is Simple).
+            config.Style = MetricStyle.GraphBelow;
             var line = Menu();
             MetricMenuLines.Add(line, config);
-            // [S-14711] Then its span, where its graph offers more than one.
-            Assert.Equal([Str.Metric_Trend.Text(), Str.Chart_Type.Text(), Str.Chart_Detail.Text()], line.Lines.Skip(line.Lines.Count - 4).Take(3).Select(l => l.Text));
-            Assert.Equal([SharedSettings.ChartType.Key, SharedSettings.ChartDetail.Key, SharedSettings.MetricSpan.Key], line.Lines.TakeLast(3).Select(l => l.Shares));
+            Assert.Equal([Str.Metric_Trend.Text(), Str.Chart_Type.Text()], line.Lines.Take(2).Select(l => l.Text));
+            Assert.Equal([SharedSettings.ChartType.Key, SharedSettings.MetricSpan.Key], line.Lines.TakeLast(2).Select(l => l.Shares));
             Assert.Empty(line.StyleLines);
         }
     }
 
     [Fact]
-    public void S14703_the_chart_look_survives_a_copy_and_the_state_file_and_a_detailed_graph_s_card_is_taller()
+    public void S14703_S19400_the_chart_look_and_the_style_survive_a_copy_and_the_state_file()
     {
         foreach (var module in Metrics())
         {
             var config = module.Descriptor.CreateDefault();
-            if (config is not IMetricTrend { History: MetricHistory.Series } trend)
+            if (config is not IMetricTrend { History: MetricHistory.Series })
             {
                 continue;
             }
 
-            trend.Trend = MetricTrend.Line;
-            var simple = module.Descriptor.Sizing(config);
             var looks = (IMetricGraph)config;
+            looks.Style = MetricStyle.GraphBehind;
 
             // A type other than its default, so it is stored; a span other than its default too.
             var other = looks.ChartTypes.First(t => t != looks.DefaultChart);
             var span = looks.Graph!.Spans.First(s => s != looks.Graph.Span);
             looks.Chart = other;
-            looks.Detail = ChartDetail.Detailed;
             looks.Span = span;
 
-            // [S-14712] Detailed asks more of a new card; the least is still one cell (the graph alone).
-            Assert.True(module.Descriptor.Sizing(config).Natural.Height > simple.Natural.Height, module.Kind.Id);
-            Assert.Equal(simple.Min.Height, module.Descriptor.Sizing(config).Min.Height);
-
             var copy = (IMetricGraph)config.Clone();
-            Assert.Equal((other, ChartDetail.Detailed, span), (copy.Chart, copy.Detail, copy.Span));
+            Assert.Equal((other, span, MetricStyle.GraphBehind), (copy.Chart, copy.Span, copy.Style));
 
             var options = new JsonSerializerOptions { TypeInfoResolver = module.Descriptor.Json };
             var json = JsonSerializer.Serialize(config, module.Descriptor.ConfigType, options);
             var back = (IMetricGraph)JsonSerializer.Deserialize(json, module.Descriptor.ConfigType, options)!;
-            Assert.Equal((other, ChartDetail.Detailed, span), (back.Chart, back.Detail, back.Span));
+            Assert.Equal((other, span, MetricStyle.GraphBehind), (back.Chart, back.Span, back.Style));
 
-            // Today's look is not written: a new widget's file is as it was.
+            // Today's look is not written: a new widget's file is as it was, and holds no detail at all.
             var plain = module.Descriptor.CreateDefault();
-            Assert.DoesNotContain("\"chart\"", JsonSerializer.Serialize(plain, module.Descriptor.ConfigType, options), StringComparison.Ordinal);
+            var written = JsonSerializer.Serialize(plain, module.Descriptor.ConfigType, options);
+            Assert.DoesNotContain("\"chart\"", written, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"style\"", written, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"detail\"", json, StringComparison.Ordinal);
         }
+    }
+
+    // ---- [S-19400]..[S-19403] one item of the item bases, nothing of its own -------------------------------------
+
+    [Fact]
+    public void S19403_no_single_metric_kind_states_a_sizing_or_a_layout_of_its_own()
+    {
+        Assert.True(Metrics().Count == 82, $"{Metrics().Count} single metrics");
+        foreach (var module in Metrics())
+        {
+            // Its sizing is the one rule's, the base's own in each style it offers (with and without its arrow).
+            var config = module.Descriptor.CreateDefault();
+            var styled = Assert.IsAssignableFrom<IMetricStyle>(config);
+            Assert.Same(module.Kind, styled.Kind);
+            foreach (var option in ((IStyled)config).Styles)
+            {
+                styled.Style = (MetricStyle)option.Value;
+                var trend = config is IMetricTrend t && styled.Style != MetricStyle.Gauge ? MetricRules.Effective(t) : MetricTrend.None;
+                var relaxed = SizeStretch.Relax(MetricRules.Sizing(module.Kind, styled.Style, trend));
+                var own = module.Descriptor.HoldsMessage(config) ? Themia.Sdk.Bases.Message.MessageLayout.Holding(relaxed) : relaxed;
+                Assert.True(own == module.Descriptor.Sizing(config), $"{module.Kind.Id} {styled.Style}: {module.Descriptor.Sizing(config)} not {own}");
+            }
+
+            // A new card is the thin row; the gauge only where its kind has one, the graphs only where it has a series.
+            Assert.True(((IMetricStyle)module.Descriptor.CreateDefault()).Style == MetricStyle.ThinRow, $"{module.Kind.Id} starts {((IMetricStyle)module.Descriptor.CreateDefault()).Style}");
+            var names = ((IStyled)config).Styles.Select(o => o.Name).ToList();
+            Assert.True((module.Kind.Gauge is not null) == names.Contains("gauge"), $"{module.Kind.Id}: {string.Join(", ", names)}");
+            Assert.True((module.Kind.History == MetricHistory.Series) == names.Contains("graphBelow"), $"{module.Kind.Id}: {string.Join(", ", names)}");
+        }
+    }
+
+    [Fact]
+    public void S19403_a_single_metric_s_view_is_the_one_base_view_and_lays_nothing_out_of_its_own()
+    {
+        // The families' views map their data only: none measures, arranges or sizes itself (the base view and its item face do).
+        const System.Reflection.BindingFlags Own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public
+            | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly;
+        var views = Metrics().Select(m => m.GetType().Assembly).Append(typeof(Themia.App.Widgets.MetricView).Assembly).Distinct()
+            .SelectMany(a => a.GetTypes()).Where(t => t != typeof(Themia.App.Widgets.MetricView) && typeof(Themia.App.Widgets.MetricView).IsAssignableFrom(t)).ToList();
+        Assert.True(views.Count > 0, string.Join(", ", views));
+        Assert.All(views, t => Assert.DoesNotContain(t.GetMethods(Own), m => m.Name is "ApplySize" or "MeasureOverride" or "ArrangeOverride"));
+    }
+
+    [Fact]
+    public void S19402_the_gauge_is_offered_where_the_reading_is_a_share_or_a_stated_range_only()
+    {
+        Assert.Equal(
+            ["airIndex", "airUv", "batteryHealth", "driveFree", "driveUsed", "pingLoss", "weatherCloudCover", "weatherHumidity", "weatherUv"],
+            Metrics().Where(m => m.Kind.Gauge is not null).Select(m => m.Kind.Id).Order(StringComparer.Ordinal));
+    }
+
+    private static string Fixture([CallerFilePath] string here = "")
+        => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-every-kind.json"));
+
+    [Fact]
+    public void S19400_a_stored_trend_line_or_a_style_the_kind_has_not_loads_repaired_to_the_default_loudly()
+    {
+        var root = JsonNode.Parse(Fixture())!.AsObject();
+        var widget = root["views"]![0]!["widgets"]!.AsArray().Single(w => (string?)w!["id"] == "w00")!;
+        widget["config"] = JsonNode.Parse("""{ "kind": "weatherCloudCover", "trend": "Line", "style": "graphBelow", "detail": "Detailed" }""");
+        var result = StateDocument.Parse(root.ToJsonString());
+
+        Assert.Equal(ParseRefusal.None, result.Refusal);
+        var config = Assert.Single(result.State!.Views[0].Widgets, w => w.Id == "w00").Config;
+        Assert.Equal((MetricTrend.None, MetricStyle.ThinRow), (((IMetricTrend)config).Trend, ((IMetricStyle)config).Style));
+        Assert.Contains(result.Repairs, r => r.Contains("trend unknown", StringComparison.Ordinal));
+        Assert.Contains(result.Repairs, r => r.Contains("style", StringComparison.Ordinal) && r.Contains("thinRow", StringComparison.Ordinal));
+        Assert.Contains(result.Repairs, r => r.Contains("'detail'", StringComparison.Ordinal));
     }
 }

@@ -55,19 +55,20 @@ public sealed class WeatherFactTests
     }
 
     [Fact]
-    public void S13900_a_fact_card_keeps_its_place_and_trend_through_the_state_file_and_a_copy()
+    public void S13900_a_fact_card_keeps_its_place_its_trend_and_its_style_through_the_state_file_and_a_copy()
     {
-        WidgetConfig config = new WeatherWindConfig { Latitude = 47.3769, Longitude = 8.5417, LocationName = "Zurich, Switzerland", Trend = MetricTrend.Line };
+        WidgetConfig config = new WeatherWindConfig { Latitude = 47.3769, Longitude = 8.5417, LocationName = "Zurich, Switzerland", Trend = MetricTrend.Arrow, Style = MetricStyle.GraphBelow };
         var json = JsonSerializer.Serialize(config, StateJson.WidgetConfig);
 
         Assert.Contains("\"kind\": \"weatherWind\"", json, StringComparison.Ordinal);
-        Assert.Contains("\"trend\": \"Line\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"trend\": \"arrow\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"style\": \"graphBelow\"", json, StringComparison.Ordinal);
         Assert.DoesNotContain("trend", JsonSerializer.Serialize<WidgetConfig>(new WeatherWindConfig(), StateJson.WidgetConfig), StringComparison.Ordinal);
         var back = Assert.IsType<WeatherWindConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-        Assert.Equal(("Zurich, Switzerland", WeatherFactKind.Wind, MetricTrend.Line), (back.LocationName, back.Fact, back.Trend));
+        Assert.Equal(("Zurich, Switzerland", WeatherFactKind.Wind, MetricTrend.Arrow, MetricStyle.GraphBelow), (back.LocationName, back.Fact, back.Trend, back.Style));
         var copy = Assert.IsType<WeatherWindConfig>(config.Clone());
         Assert.NotSame(config, copy);
-        Assert.Equal((47.3769, MetricTrend.Line), (copy.Latitude, copy.Trend));
+        Assert.Equal((47.3769, MetricTrend.Arrow, MetricStyle.GraphBelow), (copy.Latitude, copy.Trend, copy.Style));
     }
 
     // ---- [S-14603] the trend -------------------------------------------------------------------------
@@ -101,16 +102,16 @@ public sealed class WeatherFactTests
     }
 
     [Fact]
-    public void S14608_a_line_where_the_fact_has_no_hours_is_repaired_to_its_arrow_and_one_with_no_history_to_none()
+    public void S14608_a_graph_where_the_fact_has_no_hours_is_repaired_to_the_thin_row_and_an_arrow_with_no_history_to_none()
     {
-        var cloud = new WeatherCloudCoverConfig { Trend = MetricTrend.Line };
-        Assert.NotEmpty(cloud.Repair());
-        Assert.Equal(MetricTrend.Arrow, cloud.Trend);
+        var cloud = new WeatherCloudCoverConfig { Style = MetricStyle.GraphBelow };
+        Assert.NotNull(WidgetStyles.Repair(cloud));
+        Assert.Equal(MetricStyle.ThinRow, cloud.Style);
 
         var sunrise = new WeatherSunriseConfig { Trend = MetricTrend.Arrow };
         Assert.NotEmpty(sunrise.Repair());
         Assert.Equal(MetricTrend.None, sunrise.Trend);
-        Assert.Empty(new WeatherPressureConfig { Trend = MetricTrend.Line }.Repair());
+        Assert.Empty(new WeatherPressureConfig { Trend = MetricTrend.Arrow, Style = MetricStyle.GraphBehind }.Repair());
     }
 
     // ---- [S-722] [S-13902] the reading ---------------------------------------------------------------

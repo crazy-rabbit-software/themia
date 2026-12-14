@@ -36,7 +36,7 @@ internal static class WidgetRender
     private const string Scope = "widget-render";
 
     /// <summary>What follows <c>--render widget</c>.</summary>
-    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--trend none|arrow|line] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy] [--cells across,down]";
+    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--trend none|arrow] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy] [--cells across,down]";
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
@@ -46,7 +46,7 @@ internal static class WidgetRender
         one widget in a real card on a preview host [S-1917]: at its min, natural and max side by side, or at w h, or --sizes (range, steps: cell by cell round its natural)
         --state: a preview state (a wrong one prints the kind's states; --render states <Kind>); --style: a styled kind's look [S-6006]
         --design border=dashed,radius=4,preset=Midnight,vibrancy=1,...: any look token by its key [S-2142]; --chart/--detail: a graph's chart look [S-6752]
-        --trend/--span: a single metric drawing that trend, its graph over that span [S-14712]; --config <json>: a config fragment over the kind's default [S-14962]
+        --trend/--span: a single metric drawing that trend (the arrow; its graph is a --style, graphBehind or graphBelow), its graph over that span [S-19400]; --config <json>: a config fragment over the kind's default [S-14962]
         --transparent: no page behind the cards (the PNG keeps their alpha); --wallpaper: the page is a screen with that wallpaper [S-2119]
         --machine sample: the system widgets read the sample laptop, not this PC [S-1931]; --place-cleared: a place widget with its place cleared [S-2848]
         --layout-json: every card's item boxes, grid pitch and ink outside its items [S-12831]; --hover/--pressed fx,fy: the item at that point under the pointer
@@ -165,7 +165,14 @@ internal static class WidgetRender
         // --sizes range|WxH,.. picks.
         _chart = RenderCommandLine.Option(args, "--chart") is { } chartText && Enum.TryParse<ChartType>(chartText, ignoreCase: true, out var chartValue) && Enum.IsDefined(chartValue) ? chartValue : null;
         _detail = RenderCommandLine.Option(args, "--detail") is { } detailText && Enum.TryParse<ChartDetail>(detailText, ignoreCase: true, out var detailValue) && Enum.IsDefined(detailValue) ? detailValue : null;
-        _trend = RenderCommandLine.Option(args, "--trend") is { } trendText && Enum.TryParse<MetricTrend>(trendText, ignoreCase: true, out var trendValue) && Enum.IsDefined(trendValue) ? trendValue : null;
+        // [S-19400] --trend none|arrow; the line is a style now (--style graphBehind|graphBelow), so any other name is a wrong command line.
+        _trend = null;
+        if (RenderCommandLine.Option(args, "--trend") is { } trendText)
+        {
+            _trend = Enum.TryParse<MetricTrend>(trendText, ignoreCase: true, out var trendValue) && Enum.IsDefined(trendValue) && !int.TryParse(trendText, out _)
+                ? trendValue
+                : throw run.Usage($"--trend {trendText}: none or arrow (a graph is --style graphBehind or graphBelow)");
+        }
         _fragment = RenderCommandLine.Option(args, "--config");
 
         // [S-19320] --cells across,down: the card as a display whose cells are that much longer shows it.
@@ -461,7 +468,7 @@ internal static class WidgetRender
 
     /// <summary>
     /// [S-6752] The chart look --chart and --detail ask for, on a graph kind (a type it does not offer is its own, as on load);
-    /// [S-14712] a single metric's --trend (its graph drawn as a placed one draws it, sized as its config is) and --span.
+    /// [S-14603] a single metric's --trend (its arrow, sized as its config is) and [S-14711] --span.
     /// </summary>
     private static void ChartLook(WidgetConfig config)
     {

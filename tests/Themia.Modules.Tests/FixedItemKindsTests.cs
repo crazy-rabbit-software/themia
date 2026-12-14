@@ -113,11 +113,12 @@ public sealed class FixedItemKindsTests
     [InlineData("sunrise")]
     [InlineData("airUv")]
     [InlineData("weatherPressure")]
-    public void S14600_a_single_metric_is_one_row_new(string kind)
+    public void S19403_a_single_metric_is_one_thin_row_item_new(string kind)
     {
-        // A single metric is one item, its whole face ([S-14705]): its natural is one fact row at its optimal.
+        // A single metric is one item of the item bases, the thin row by default: its natural is that base's, 30 tall.
         var config = WidgetConfig.CreateDefault(new WidgetId(kind));
-        Assert.Equal(MetricRules.RowHeight, SizeFit.Of(config).Natural.Height);
+        Assert.Equal(MetricStyle.ThinRow, ((IMetricStyle)config).Style);
+        Assert.Equal(30, SizeFit.Of(config).Natural.Height);
     }
 
     [Fact]

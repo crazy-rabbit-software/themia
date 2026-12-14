@@ -11,7 +11,7 @@ using Themia.Sdk.WinUI;
 namespace Themia.Widget.WeatherFacts;
 
 /// <summary>
-/// [S-13901] [S-14601] One weather reading at the card's place on the single metric's face (<see cref="MetricView"/>).
+/// [S-13901] [S-19401] One weather reading at the card's place on the single metric's face (<see cref="MetricView"/>).
 /// The reading comes from the background sync through <see cref="SkyFeed{TWant, T}"/>, the same answer the reading card
 /// (<c>weatherNow</c>) draws; a trend over the service's hours reads the place's hours (the weather graphs' answer),
 /// this hour against the last for the arrow and the hours from the last on for the line ([S-14603]). A reading kept
@@ -125,7 +125,7 @@ internal sealed partial class WeatherFactView : MetricView
             // [S-14711] The graph's window: the hours its span holds.
             var span = MetricGraphs.EffectiveSpan(_config);
             var (direction, series) = MetricRules.Hours(hours.Hours, h => h.At, h => WeatherFactRules.Hourly(_fact, h), WeatherFactRules.Digits(_fact), _clock(), span);
-            shown = shown with { Direction = direction, Series = series, Slots = span, Figure = WeatherFactRules.Figure(Strings.Current, _fact, _feed.Want?.Unit ?? RegionFormat.Current.Temperature) };
+            shown = shown with { Direction = direction, Series = series, Slots = span };
         }
 
         Present(shown);

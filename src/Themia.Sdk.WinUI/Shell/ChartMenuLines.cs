@@ -39,14 +39,6 @@ public static class ChartMenuLines
                 type => looks.Chart = type)));
         }
 
-        if (looks.OffersDetail)
-        {
-            lines.Add(WidgetMenuLines.Shared(SharedSettings.ChartDetail, menu.Choice(Glyphs.Grid, Str.Chart_Detail.Text(),
-                [(ChartDetail.Simple, Str.Chart_Detail_Simple.Text()), (ChartDetail.Detailed, Str.Chart_Detail_Detailed.Text())],
-                ChartLooks.EffectiveDetail(looks),
-                detail => looks.Detail = detail)));
-        }
-
         return lines;
     }
 

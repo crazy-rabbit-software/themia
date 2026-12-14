@@ -77,8 +77,8 @@ public sealed class PingMetricTests
         Assert.Equal(MetricHistory.None, new PingAnsweredConfig().History);
         Assert.All(PingKinds.All, kind => Assert.Equal(CardOpenKind(), kind.Opens!.Target(kind.Create())!.Value));
 
-        var copy = Assert.IsType<PingAverageConfig>(new PingAverageConfig { Host = "9.9.9.9", Window = 120, Trend = MetricTrend.Line }.Clone());
-        Assert.Equal(("9.9.9.9", 120, MetricTrend.Line), (copy.Host, copy.Window, copy.Trend));
+        var copy = Assert.IsType<PingAverageConfig>(new PingAverageConfig { Host = "9.9.9.9", Window = 120, Trend = MetricTrend.Arrow, Style = MetricStyle.GraphBelow }.Clone());
+        Assert.Equal(("9.9.9.9", 120, MetricTrend.Arrow, MetricStyle.GraphBelow), (copy.Host, copy.Window, copy.Trend, copy.Style));
     }
 
     [Fact]

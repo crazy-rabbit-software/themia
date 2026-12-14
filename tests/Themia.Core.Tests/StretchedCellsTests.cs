@@ -89,17 +89,6 @@ public sealed class StretchedCellsTests
     }
 
     [Fact]
-    public void S19327_a_metric_counts_the_cards_cells_down_as_where_it_was_made()
-    {
-        var plain = MetricRules.Look(90, MetricTrend.Line, ChartDetail.Simple, Plain);
-        var taller = MetricRules.Look(90 * 1.2, MetricTrend.Line, ChartDetail.Simple, Taller);
-
-        Assert.Equal(plain.Face, taller.Face);
-        Assert.Equal(plain.Reading * 1.2, taller.Reading, 9);
-        Assert.Equal(plain.Graph * 1.2, taller.Graph, 9);
-    }
-
-    [Fact]
     public void S19328_a_tool_lines_band_and_the_part_under_it_end_on_the_stretched_lines()
     {
         var band = LineRules.Band(Plain);
@@ -155,28 +144,6 @@ public sealed class StretchedCellsTests
         Assert.Equal((0.0, 147.0), Taller.Across.Kept(147));
         Assert.Equal((0.0, 0.0), Taller.Down.Kept(double.NaN));
         Assert.Equal((0.0, 0.0), Taller.Down.Kept(-5));
-    }
-
-    [Fact]
-    public void S19338_a_metric_without_a_graph_lays_its_face_in_the_height_it_had_centred_in_its_stretched_card()
-    {
-        // The stretch check of 2026-12-13: an unavailable metric's readout at 480 x 72 on cells 1.2 taller stood on the card's
-        // top with 12 under it, and showed a reason line it had no room for where the view was made.
-        var plain = MetricRules.Look(60, MetricTrend.Arrow, ChartDetail.Simple, Plain);
-        var taller = MetricRules.Look(72, MetricTrend.Arrow, ChartDetail.Simple, Taller);
-        Assert.Equal(MetricFace.Readout, taller.Face);
-        Assert.Equal(plain.Reading, taller.Reading, 9);
-        Assert.Equal(0, plain.Over);
-        Assert.Equal(6, taller.Over, 9);
-
-        // One row (a sparkline beside it too): the same.
-        var row = MetricRules.Look(36, MetricTrend.Line, ChartDetail.Simple, Taller);
-        Assert.True(row.Spark);
-        Assert.Equal(30, row.Reading, 9);
-        Assert.Equal(3, row.Over, 9);
-
-        // A graph is a length: it takes the room, its reading's share counted in cells (S19327), nothing kept.
-        Assert.Equal(0, MetricRules.Look(90 * 1.2, MetricTrend.Line, ChartDetail.Simple, Taller).Over);
     }
 
     private static (double, double) Rounded((double A, double B) pair) => (Math.Round(pair.A, 9), Math.Round(pair.B, 9));

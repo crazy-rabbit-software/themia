@@ -161,7 +161,9 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
         var locale = Strings.Current;
         var drive = _previewDrive ?? DriveRules.Pick(_host.Drives.Drives, _config.Drive, SystemDrive.Root);
         Card.Key = LinkKeys.DriveLink(drive.Root);
-        Present(MetricRules.Pick(DriveRules.Sheet(locale, drive), _kind.Key) with { Reading = _reading });
+        // [S-19402] Its gauge: the used or the free share of the drive's size.
+        var share = drive.UsedFraction is { } used ? _kind.Key == "free" ? 1 - used : used : (double?)null;
+        Present(MetricRules.Pick(DriveRules.Sheet(locale, drive), _kind.Key) with { Reading = _reading, Share = share });
     }
 }
 

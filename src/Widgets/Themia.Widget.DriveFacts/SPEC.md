@@ -1,8 +1,8 @@
 # Drive facts (DRIVE-FACTS)
 
 The family project `Themia.Widget.DriveFacts` ([S-6901], `[assembly: ThemiaWidgetFamily]`): one drive's facts, **one widget a fact**, each a
-single metric on the one base (the root `SPEC.md`'s single metric, [S-14600]..[S-14607]: its one row, its default, its
-trend, its sizing). Its tags are this file's; the root holds the drive's rules, the SDK's `DriveRules` ([S-4650]..[S-4657], the pick of the named or system drive [S-4670]); the drives come from the host's one walk (`IWidgetHost.Drives`, [S-4655]).
+single metric on the item bases (the root `SPEC.md`'s single metric, [S-19400]..[S-19404], [S-14602]..[S-14607]: its
+style, its default, its trend, its sizing). Its tags are this file's; the root holds the drive's rules, the SDK's `DriveRules` ([S-4650]..[S-4657], the pick of the named or system drive [S-4670]); the drives come from the host's one walk (`IWidgetHost.Drives`, [S-4655]).
 
 Owning files: everything in this folder: `DriveKinds.cs`, `DriveMetric.cs` (module, config base, view over the drive walk,
 the JSON context), `Samples/` (a made-up system disk), `Preview/` (Debug renders: `--state local|network|missing`),

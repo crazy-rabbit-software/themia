@@ -302,31 +302,31 @@ public sealed class ReadyMadeGroupsTests
     }
 
     /// <summary>
-    /// [S-14712] A group placed with metrics drawing a line lays each of them in its recipe's box (a line goes down to one
-    /// cell, so a row's box holds its row and sparkline), all still touching: nothing grows, nothing overlaps.
+    /// [S-19403] Every single metric of a ready-made group stands in a box its base holds (a thin row's 30, a graph below's
+    /// rows and plot), so the group lays as drawn: nothing grows, no hole under a metric, its neighbours still touching.
     /// </summary>
     [Fact]
-    public void S14712_a_group_placed_with_line_metrics_keeps_their_rows_still_touching()
+    public void S19403_a_group_s_metrics_stand_in_their_base_s_boxes_and_lay_as_drawn()
     {
-        const string line = """{ "trend": "Line" }""";
-        var row = MetricRules.RowHeight;
-        var recipe = ReadyMadeGroups.WeatherFacts with
+        foreach (var recipe in ReadyMadeGroups.All)
         {
-            Widgets =
-            [
-                new("weatherPressure", new(0, 0, 240, row), Config: line),
-                new("weatherHumidity", new(0, row, 240, row)),
-                new("weatherUv", new(0, 2 * row, 240, row), Config: line),
-            ],
-        };
+            var widgets = ReadyMadeGroups.Build(recipe, Screen);
+            Assert.NotNull(widgets);
+            var laid = ReadyMadeGroups.Laid(recipe, Screen, new PlacementSizes(1)).Select(r => GridGeometry.PaintedCell(r, Screen, 1)).ToList();
+            for (var i = 0; i < recipe.Widgets.Count; i++)
+            {
+                if (widgets![i].Config is not IMetricStyle)
+                {
+                    continue;
+                }
 
-        var laid = ReadyMadeGroups.Laid(recipe, Screen, new PlacementSizes(1)).Select(r => GridGeometry.PaintedCell(r, Screen, 1)).ToList();
-
-        // A line goes down to one cell: one row tall it is the row with its sparkline, so the group lays as it was drawn.
-        Assert.Equal([row, row, row], laid.Select(r => Math.Round(r.Height, 6)));
-        Assert.Equal(laid[0].Y + laid[0].Height, laid[1].Y, 6);
-        Assert.Equal(laid[1].Y + laid[1].Height, laid[2].Y, 6);
-        Assert.All(laid, r => Assert.Equal(240, r.Width, 6));
+                var box = recipe.Widgets[i].Box;
+                var sizing = SizeFit.Of(widgets[i].Config);
+                Assert.True(box.Height >= sizing.Min.Height - 1e-6 && box.Height <= sizing.Max.Height + 1e-6, $"{recipe.Id}: {recipe.Widgets[i].Kind} {box.Height} tall");
+                Assert.True(!sizing.KeepsHeight || Math.Abs(box.Height - sizing.Natural.Height) < 1e-6, $"{recipe.Id}: {recipe.Widgets[i].Kind} keeps {sizing.Natural.Height}, its box {box.Height}");
+                Assert.Equal(box.Height, laid[i].Height, 6);
+            }
+        }
     }
 
     // ---- [S-2471] placing one ---------------------------------------------------------------------

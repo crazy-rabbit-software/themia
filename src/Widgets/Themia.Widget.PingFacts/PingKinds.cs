@@ -33,7 +33,7 @@ internal static class PingKinds
         new("pingJitter", "jitter", Glyphs.Ping, MetricHistory.Series, PingFactsStr.Details_Ping_Jitter.Local(), PingFactsStr.PingFacts_PingJitter_Label.Local(), PingFactsStr.PingFacts_PingJitter_Desc.Local(),
             ["ping", "jitter", "latency", "variation", "ms"], () => new PingJitterConfig()),
         new("pingLoss", "loss", Glyphs.Ping, MetricHistory.Series, PingFactsStr.Details_Ping_Loss.Local(), PingFactsStr.PingFacts_PingLoss_Label.Local(), PingFactsStr.PingFacts_PingLoss_Desc.Local(),
-            ["ping", "packet loss", "loss", "dropped"], () => new PingLossConfig()),
+            ["ping", "packet loss", "loss", "dropped"], () => new PingLossConfig()) { Gauge = MetricGauge.Fraction },
         new("pingAnswered", "answered", Glyphs.Ping, MetricHistory.None, PingFactsStr.Details_Ping_Answered.Local(), PingFactsStr.PingFacts_PingAnswered_Label.Local(), PingFactsStr.PingFacts_PingAnswered_Desc.Local(),
             ["ping", "answered", "replies"], () => new PingAnsweredConfig()),
     ], MetricOpens.Network));

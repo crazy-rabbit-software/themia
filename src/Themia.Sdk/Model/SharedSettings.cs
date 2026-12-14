@@ -175,13 +175,6 @@ public static class SharedSettings
         (from, to) => to.Chart = to.ChartTypes.Contains(ChartLooks.Effective(from)) ? ChartLooks.Effective(from) : to.Chart,
         looks => looks.ChartTypes.Count > 1);
 
-    /// <summary>[S-6752] A graph's detail: Simple or Detailed.</summary>
-    public static SharedSetting<IChartLooks> ChartDetail { get; } = new(
-        "chartDetail",
-        (a, b) => a.Detail == b.Detail,
-        (from, to) => to.Detail = from.Detail,
-        looks => looks.OffersDetail);
-
     /// <summary>
     /// [S-14603] A single metric's trend (None, Arrow, Line); written onto a kind only as it can draw it (a line where it
     /// has no series is its arrow), held only by a kind whose metric has a history.
@@ -270,7 +263,7 @@ public static class SharedSettings
     public static IReadOnlyList<SharedSetting> All { get; } =
     [
         Place, CalendarAccounts, MailAccounts, ContactAccounts, DiskScope, Drive, Day, NetworkAdapter, PingHost, GpuAdapter, AudioOutput,
-        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, ChartDetail, MetricTrend, MetricSpan, ListRows, ListLines, ListDensity, ItemBase, HideWhenIdle,
+        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricTrend, MetricSpan, ListRows, ListLines, ListDensity, ItemBase, HideWhenIdle,
     ];
 
     /// <summary>The shared setting named <paramref name="key"/>, or null.</summary>

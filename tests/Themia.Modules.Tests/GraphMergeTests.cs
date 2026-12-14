@@ -39,7 +39,7 @@ public sealed class GraphMergeTests
     }
 
     [Fact]
-    public void S14713_a_weather_graph_becomes_its_metric_in_its_spot_with_its_graph_its_place_its_look_and_its_window()
+    public void S14713_a_weather_graph_becomes_its_metric_in_its_spot_in_its_graph_style_its_place_its_look_and_its_window()
     {
         var result = Load("""{ "kind": "windGraph", "latitude": 47.37, "longitude": 8.54, "locationName": "Zurich", "hours": 48, "chart": "Area", "detail": "Detailed", "showGusts": false }""");
         var widget = Merged(result);
@@ -47,13 +47,15 @@ public sealed class GraphMergeTests
         Assert.Equal("weatherWind", widget.Kind.Value);
         Assert.Equal((0.25, 0.5), (widget.X, widget.Y));
         var config = Assert.IsAssignableFrom<IMetricGraph>(widget.Config);
-        Assert.Equal(MetricTrend.Line, config.Trend);
-        Assert.Equal((ChartType.Area, ChartDetail.Detailed, 48), (config.Chart, config.Detail, MetricGraphs.EffectiveSpan(config)));
+        Assert.Equal(MetricStyle.GraphBelow, config.Style);
+        Assert.Equal((ChartType.Area, ChartDetail.Simple, 48), (config.Chart, config.Detail, MetricGraphs.EffectiveSpan(config)));
         Assert.Equal((47.37, 8.54), (((WeatherConfig)widget.Config).Latitude, ((WeatherConfig)widget.Config).Longitude));
 
-        // One line for the replacement; what the metric does not have (the gusts' line) is the load's to drop, loudly.
+        // One line for the replacement; what the metric does not have (the gusts' line, [S-19401] a detail: an item's graph is
+        // Simple) is the load's to drop, loudly.
         Assert.Single(result.Repairs, r => r.StartsWith("replaced windGraph 'w00'", StringComparison.Ordinal));
         Assert.Contains(result.Repairs, r => r.Contains("showGusts", StringComparison.Ordinal));
+        Assert.Contains(result.Repairs, r => r.Contains("'detail'", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -69,7 +71,7 @@ public sealed class GraphMergeTests
         var widget = Merged(Load($$"""{ "kind": "{{graph}}" }"""));
 
         Assert.Equal(metric, widget.Kind.Value);
-        Assert.Equal(MetricTrend.Line, ((IMetricTrend)widget.Config).Trend);
+        Assert.Equal(MetricStyle.GraphBelow, ((IMetricStyle)widget.Config).Style);
         Assert.Contains(ModuleCatalog.Of(new WidgetId(metric)).Merges, m => m.Kind == graph);
     }
 

@@ -1,8 +1,8 @@
 # CPU facts (CPU-FACTS)
 
 The family project `Themia.Widget.CpuFacts` ([S-6901], `[assembly: ThemiaWidgetFamily]`): the processor's facts, **one widget a fact**, each a
-single metric on the one base (the root `SPEC.md`'s single metric, [S-14600]..[S-14607]: its one row, its default, its
-trend, its sizing). Its tags are this file's; the root holds the sheet's rules, the SDK's `CpuDetailRules` ([S-2405] the facts, [S-2406] the clock, [S-2434]..[S-2436] and [S-2407] the temperature).
+single metric on the item bases (the root `SPEC.md`'s single metric, [S-19400]..[S-19404], [S-14602]..[S-14607]: its
+style, its default, its trend, its sizing). Its tags are this file's; the root holds the sheet's rules, the SDK's `CpuDetailRules` ([S-2405] the facts, [S-2406] the clock, [S-2434]..[S-2436] and [S-2407] the temperature).
 
 Owning files: everything in this folder: `CpuKinds.cs` (the kinds as data: id, key, glyph, history, the row's name, the
 name and description on the add page, search words, the removed card's row), `CpuMetric.cs` (the module and config

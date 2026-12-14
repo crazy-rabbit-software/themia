@@ -31,9 +31,9 @@ internal static class AirKinds
     public static IReadOnlyList<MetricKind> All { get; } = Graphed(MetricKind.Opening(
     [
         new("airIndex", "Index", AirFactRules.Leaf, MetricHistory.Series, AirFactsStr.AirFacts_AirIndex_Label.Local(), AirFactsStr.AirFacts_AirIndex_Label.Local(), AirFactsStr.AirFacts_AirIndex_Desc.Local(),
-            ["air quality", "aqi", "index", "smog", "pollution", "graph", "air"], () => new AirIndexConfig()),
+            ["air quality", "aqi", "index", "smog", "pollution", "graph", "air"], () => new AirIndexConfig()) { Gauge = MetricGauge.AirIndex },
         new("airUv", "Uv", Glyphs.Sun, MetricHistory.Readings, AirFactsStr.Online_Air_Uv.Local(), AirFactsStr.AirFacts_AirUv_Label.Local(), AirFactsStr.AirFacts_AirUv_Desc.Local(),
-            ["uv", "uv index", "sunburn", "sun", "air"], () => new AirUvConfig()),
+            ["uv", "uv index", "sunburn", "sun", "air"], () => new AirUvConfig()) { Gauge = MetricGauge.Uv },
         new("airPm25", "Pm25", Glyphs.Fog, MetricHistory.Series, AirFactsStr.Online_Air_Pm25.Local(), AirFactsStr.AirFacts_AirPm25_Label.Local(), AirFactsStr.AirFacts_AirPm25_Desc.Local(),
             ["pm2.5", "fine dust", "particulates", "air quality", "air"], () => new AirPm25Config()),
         new("airPollen", "Pollen", AirFactRules.Leaf, MetricHistory.None, AirFactsStr.Online_Air_Pollen.Local(), AirFactsStr.AirFacts_AirPollen_Label.Local(), AirFactsStr.AirFacts_AirPollen_Desc.Local(),

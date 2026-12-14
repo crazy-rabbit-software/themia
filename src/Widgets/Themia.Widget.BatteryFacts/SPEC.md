@@ -1,8 +1,8 @@
 # Battery facts (BATTERY-FACTS)
 
 The family project `Themia.Widget.BatteryFacts` ([S-6901], `[assembly: ThemiaWidgetFamily]`): what the battery itself reports, **one widget a fact**, each a
-single metric on the one base (the root `SPEC.md`'s single metric, [S-14600]..[S-14607]: its one row, its default, its
-trend, its sizing). Its tags are this file's; the root holds the sheet's rules, the SDK's `BatteryDetailRules` ([S-2423] the charge and status, [S-2424] the driver's structures, [S-2425] the times and health), and power events ([S-2509]).
+single metric on the item bases (the root `SPEC.md`'s single metric, [S-19400]..[S-19404], [S-14602]..[S-14607]: its
+style, its default, its trend, its sizing). Its tags are this file's; the root holds the sheet's rules, the SDK's `BatteryDetailRules` ([S-2423] the charge and status, [S-2424] the driver's structures, [S-2425] the times and health), and power events ([S-2509]).
 
 Owning files: everything in this folder: `BatteryKinds.cs`, `BatteryMetric.cs` (module and config bases, the part over the
 hub's charge and battery pack feeds, the JSON context), `Localization/Locales/` (its own `BatteryFactsStr`). Tests:

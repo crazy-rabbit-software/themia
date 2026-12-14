@@ -26,9 +26,9 @@ internal static class DriveKinds
     public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Opening(
     [
         new("driveUsed", "used", Glyphs.Disk, MetricHistory.Readings, Str.Details_Drive_Used.Local(), DriveFactsStr.DriveFacts_DriveUsed_Label.Local(), DriveFactsStr.DriveFacts_DriveUsed_Desc.Local(),
-            ["drive", "disk", "used", "storage"], () => new DriveUsedConfig()),
+            ["drive", "disk", "used", "storage"], () => new DriveUsedConfig()) { Gauge = MetricGauge.Drive(used: true) },
         new("driveFree", "free", Glyphs.Disk, MetricHistory.Readings, Str.Details_Drive_Free.Local(), DriveFactsStr.DriveFacts_DriveFree_Label.Local(), DriveFactsStr.DriveFacts_DriveFree_Desc.Local(),
-            ["drive", "disk", "free space", "storage", "room"], () => new DriveFreeConfig()),
+            ["drive", "disk", "free space", "storage", "room"], () => new DriveFreeConfig()) { Gauge = MetricGauge.Drive(used: false) },
         new("driveCapacity", "capacity", Glyphs.Disk, MetricHistory.None, Str.Details_Drive_Capacity.Local(), DriveFactsStr.DriveFacts_DriveCapacity_Label.Local(), DriveFactsStr.DriveFacts_DriveCapacity_Desc.Local(),
             ["drive", "disk", "capacity", "size", "storage"], () => new DriveCapacityConfig()),
         new("driveFileSystem", "fileSystem", Glyphs.Disk, MetricHistory.None, Str.Details_Drive_FileSystem.Local(), DriveFactsStr.DriveFacts_DriveFileSystem_Label.Local(), DriveFactsStr.DriveFacts_DriveFileSystem_Desc.Local(),

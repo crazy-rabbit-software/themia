@@ -1,66 +1,183 @@
+using System.Text.Json;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-14600]..[S-14605] The single metric's base rules: its size, its default, its trends, the arrow and the line.</summary>
+/// <summary>
+/// [S-14602]..[S-14605] [S-19400]..[S-19405] The single metric's rules: one item of the item bases (its styles, its sizing the
+/// base's own, its read mapped to the base's records), its default, its trends and the arrow.
+/// </summary>
 public sealed class MetricRulesTests
 {
     /// <summary>A metric of <paramref name="history"/>: a series' kind draws the hub's graph (<see cref="MetricGraph.Hub"/>).</summary>
-    private sealed class Probe(MetricHistory history, MetricGraph? graph = null) : MetricConfig
+    private sealed class Probe(MetricHistory history, MetricGraph? graph = null, MetricGauge? gauge = null) : MetricConfig
     {
         private MetricKind? _kind;
 
-        protected override MetricKind Metric => _kind ??= new MetricKind("probe", "probe", "", history, default, default, default, [], () => new Probe(history, graph))
+        protected override MetricKind Metric => _kind ??= new MetricKind("probe", "probe", "", history, default, default, default, [], () => new Probe(history, graph, gauge))
         {
             Graph = graph ?? (history == MetricHistory.Series ? MetricGraph.Hub() : null),
+            Gauge = gauge,
         };
+
+        public MetricKind OwnKind => ((IMetricStyle)this).Kind;
 
         public override WidgetConfig Clone()
         {
-            var copy = new Probe(history, graph);
+            var copy = new Probe(history, graph, gauge);
             CopyTo(copy);
             return copy;
         }
     }
 
-    // ---- [S-14600] the size ---------------------------------------------------------------------------
+    // ---- [S-19400] the styles ------------------------------------------------------------------------------
 
     [Fact]
-    public void S14600_the_card_is_its_one_row_at_its_optimal_with_no_room_over_or_under_it()
+    public void S19400_every_metric_offers_the_thin_row_first_the_row_and_the_tile_a_series_the_graphs_a_gauge_kind_the_gauge()
     {
-        var sizing = MetricRules.Sizing;
+        string[] Names(Probe probe) => [.. ((IStyled)probe).Styles.Select(s => s.Name)];
 
-        Assert.Equal(30, MetricRules.RowHeight);
-        Assert.True(ItemGrid.Default().IsWhole(MetricRules.RowHeight));
-        Assert.True(MetricRules.RowHeight >= FamilyShape.Row1);
-        Assert.Equal(new SizeDip(240, 30), sizing.Natural);
-        Assert.Equal(new SizeDip(200, 30), sizing.Min);
-        Assert.Empty(sizing.Problems());
+        Assert.Equal(["thinRow", "row", "tile"], Names(new Probe(MetricHistory.None)));
+        Assert.Equal(["thinRow", "row", "tile"], Names(new Probe(MetricHistory.Readings)));
+        Assert.Equal(["thinRow", "row", "tile", "graphBehind", "graphBelow"], Names(new Probe(MetricHistory.Series)));
+        Assert.Equal(["thinRow", "row", "tile", "gauge"], Names(new Probe(MetricHistory.Readings, gauge: MetricGauge.Percent)));
 
-        // [S-12411] [S-14500] Relaxed on both axes: every cell taller too, its row stretched to fill it.
-        Assert.Equal(SizeStretch.Ceiling, SizeStretch.Relax(sizing).Max.Height);
-        Assert.Equal(53, SizeStretch.Relax(sizing).FitHeight(53));
-        var relaxed = SizeStretch.Relax(sizing);
-        Assert.Equal((SizeStretch.Ceiling, SizeStretch.Ceiling), (relaxed.Max.Width, relaxed.Max.Height));
-        Assert.Equal(30, relaxed.FitHeight(12));
+        // A new card is the thin row; its base is the style's, folded into the one Style picker (no second line called Style).
+        var probe = new Probe(MetricHistory.Series);
+        Assert.Equal(MetricStyle.ThinRow, probe.Style);
+        Assert.False(((IItemBase)probe).OffersBase);
+        Assert.Equal(
+            [ItemBase.Thin, ItemBase.Row, ItemBase.Tile, ItemBase.Row, ItemBase.Row, null],
+            Enum.GetValues<MetricStyle>().Select(MetricRules.Base));
+        Assert.Equal([null, null, null, ItemGraphAt.Behind, ItemGraphAt.Under, null], Enum.GetValues<MetricStyle>().Select(MetricRules.GraphAt));
+
+        // The Style picker writes the style, a shared base line the same.
+        Assert.True(WidgetStyles.Set(probe, (int)MetricStyle.GraphBelow));
+        Assert.Equal(MetricStyle.GraphBelow, probe.Style);
+        ((IItemBase)probe).Base = ItemBase.Tile;
+        Assert.Equal(MetricStyle.Tile, probe.Style);
+        Assert.Equal(MetricStyle.Tile, ((Probe)probe.Clone()).Style);
     }
 
     [Fact]
-    public void S14600_an_arrow_widens_the_card_by_its_room_beside_the_value_and_never_its_height()
+    public void S19400_a_stored_style_or_trend_the_kind_has_not_is_repaired_to_the_default_loudly()
     {
-        Assert.Equal(0, MetricRules.TrendRoom(MetricTrend.None));
-        Assert.Equal(16 + 12, MetricRules.TrendRoom(MetricTrend.Arrow));
+        // The removed trend line is a name this build has not: read as unknown and repaired to none, said.
+        var probe = new Probe(MetricHistory.Series) { Trend = Read<MetricTrend>("Line") };
+        Assert.False(Enum.IsDefined(probe.Trend));
+        Assert.Contains(probe.Repair(), note => note.Contains("trend unknown", StringComparison.Ordinal));
+        Assert.Equal(MetricTrend.None, probe.Trend);
 
-        var arrow = MetricRules.SizingOf(new Probe(MetricHistory.Series) { Trend = MetricTrend.Arrow });
-        Assert.Equal((228d, 268d, 30d), (arrow.Min.Width, arrow.Natural.Width, arrow.Natural.Height));
+        // A graph style on a metric with no series, and an unknown style: drawn as the thin row (the load repairs them, said:
+        // MetricFitTests.S19400_).
+        Assert.Equal(MetricStyle.ThinRow, MetricRules.Effective((IMetricStyle)new Probe(MetricHistory.Readings) { Style = MetricStyle.GraphBelow }));
+        Assert.Equal(MetricStyle.ThinRow, MetricRules.Effective((IMetricStyle)new Probe(MetricHistory.Series) { Style = Read<MetricStyle>("readout") }));
+        Assert.Equal(MetricStyle.GraphBehind, MetricRules.Effective((IMetricStyle)new Probe(MetricHistory.Series) { Style = MetricStyle.GraphBehind }));
+    }
 
-        // A line the metric cannot draw is its arrow, sized as one.
-        Assert.Equal(228, MetricRules.SizingOf(new Probe(MetricHistory.Readings) { Trend = MetricTrend.Line }).Min.Width);
-        Assert.Equal(MetricRules.Sizing, MetricRules.SizingOf(new Probe(MetricHistory.None) { Trend = MetricTrend.Arrow }));
+    /// <summary>A stored name as the load reads it (its converter: an unknown name is the repair's "unknown").</summary>
+    private static T Read<T>(string name)
+        where T : struct, Enum
+    {
+        var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes($"\"{name}\""));
+        reader.Read();
+        return new StyleJsonConverter<T>().Read(ref reader, typeof(T), new JsonSerializerOptions());
+    }
+
+    // ---- [S-19403] the sizing is the base's own ----------------------------------------------------------------
+
+    [Fact]
+    public void S19403_its_sizing_in_each_style_is_its_base_s_own_and_nothing_of_its_own()
+    {
+        var kind = new Probe(MetricHistory.Series, gauge: MetricGauge.Percent).OwnKind;
+        var value = ItemLayout.ValueWidth(MetricRules.Widest(kind));
+        var gauge = new GaugeSpec(MetricRules.Widest(kind), Title: true);
+        foreach (var style in Enum.GetValues<MetricStyle>())
+        {
+            var face = BaseStyles.Sizing(MetricRules.Base(style), MetricRules.Shape, 0, value, gauge);
+            var expected = MetricRules.GraphAt(style) is { } at ? ItemGraphs.Sizing(face, at) : face;
+            Assert.Equal(expected, MetricRules.Sizing(kind, style, MetricTrend.None));
+        }
+
+        // The thin row: the 30 tall row it was, its height kept, the widths every single item has; the row 60; the tile 110 x 100.
+        var thin = MetricRules.Sizing(kind, MetricStyle.ThinRow, MetricTrend.None);
+        Assert.Equal((30d, 30d, true), (thin.Min.Height, thin.Natural.Height, thin.KeepsHeight));
+        Assert.Equal(ItemBases.Face(ItemBase.Thin, MetricRules.Shape, 0, value).Natural.Width, thin.Natural.Width);
+        Assert.Equal(60, MetricRules.Sizing(kind, MetricStyle.Row, MetricTrend.None).Natural.Height);
+        Assert.Equal(new SizeDip(110, 100), MetricRules.Sizing(kind, MetricStyle.Tile, MetricTrend.None).Natural);
+
+        // The arrow is the value block's part: its room counted in the value's, never a height.
+        var arrow = MetricRules.Sizing(kind, MetricStyle.Row, MetricTrend.Arrow);
+        Assert.Equal(60, arrow.Natural.Height);
+        Assert.True(arrow.Min.Width >= MetricRules.Sizing(kind, MetricStyle.Row, MetricTrend.None).Min.Width);
+
+        // A config's sizing is its style's, the trend its kind can draw; a stored style it has not is the thin row.
+        Assert.Equal(thin, MetricRules.SizingOf(new Probe(MetricHistory.Series, gauge: MetricGauge.Percent)));
+        Assert.Equal(thin, MetricRules.SizingOf(new Probe(MetricHistory.None, gauge: MetricGauge.Percent) { Style = MetricStyle.GraphBelow }));
+    }
+
+    // ---- [S-19401] [S-19402] the read mapped to the base's records -----------------------------------------------
+
+    [Fact]
+    public void S19401_a_read_is_one_item_the_kind_s_glyph_its_lead_its_name_the_title_the_value_with_its_unit()
+    {
+        var kind = new Probe(MetricHistory.Series).OwnKind;
+        var item = MetricRules.Item(kind, new MetricShown(new MetricValue("1,013 hPa", 1013)), "Pressure");
+        Assert.Equal(("Pressure", kind.Glyph, ""), (item.Title, item.Lead!.Glyph, item.Subtitle));
+        Assert.Equal((ItemEndKind.Reading, "1,013", " hPa", ColourRole.TextPrimary), (item.End!.Kind, item.End.Value, item.End.Unit, item.End.Role));
+        Assert.Null(item.End.Arrow);
+
+        // No data: "--" disabled and why the subtitle (the row's second line, the thin row's after the title), at every size.
+        var none = MetricRules.Item(kind, new MetricShown(MetricValue.Unread) { Why = "Offline" }, "Pressure");
+        Assert.Equal(("--", ColourRole.TextDisabled, "Offline"), (none.End!.Value, none.End.Role, none.Subtitle));
+        Assert.Contains("Offline", none.Tooltip, StringComparison.Ordinal);
+
+        // [S-19405] The arrow: its glyph before the value, its room blank with nothing to compare, none without the Arrow.
+        Assert.Equal(MetricRules.ArrowGlyph(TrendDirection.Up), MetricRules.Arrow(MetricTrend.Arrow, TrendDirection.Up));
+        Assert.Equal(string.Empty, MetricRules.Arrow(MetricTrend.Arrow, null));
+        Assert.Null(MetricRules.Arrow(MetricTrend.None, TrendDirection.Up));
+    }
+
+    [Fact]
+    public void S19401_a_history_is_the_item_s_graph_a_gap_left_out_a_rate_on_its_peak()
+    {
+        var kind = new Probe(MetricHistory.Series, MetricGraph.Hub(900, peak: true)).OwnKind;
+        var graph = MetricRules.Graph(kind, new MetricShown(new MetricValue("12 ms", 12)) { Series = [1, null, 3], Slots = 60, Added = 5 }, ChartType.Line, 60);
+        Assert.Equal(3, graph.Values.Count);
+        Assert.True(double.IsNaN(graph.Values[1]));
+        Assert.Equal((ItemGraphScale.Peak, 60, 5L, ChartType.Line, ColourRole.Accent), (graph.Scale, graph.Slots, graph.Added, graph.Type, graph.Role));
+
+        var plain = MetricRules.Graph(new Probe(MetricHistory.Series, MetricGraph.Hours()).OwnKind, new MetricShown(MetricValue.Unread), ChartType.Area, 24);
+        Assert.Equal((ItemGraphScale.Values, ColourRole.TextDisabled), (plain.Scale, plain.Role));
+    }
+
+    [Fact]
+    public void S19402_a_gauge_kind_s_read_stands_on_its_range_or_its_family_s_share_with_its_segments()
+    {
+        var kind = new Probe(MetricHistory.Readings, gauge: MetricGauge.Percent).OwnKind;
+        var fill = MetricRules.Gauge(kind, new MetricShown(new MetricValue("84%", 84)), "Humidity");
+        Assert.Equal((0.84, "84", "%", "Humidity", kind.Glyph), (fill.Share!.Value, fill.Value, fill.Unit, fill.Title, fill.Glyph));
+        Assert.Null(MetricRules.Gauge(kind, new MetricShown(MetricValue.Unread), "Humidity").Share);
+
+        // The family's share and figure where it knows better (the index on its bands, its number alone).
+        var index = new Probe(MetricHistory.Series, gauge: MetricGauge.AirIndex).OwnKind;
+        var air = MetricRules.Gauge(index, new MetricShown(new MetricValue("42 · Fair", 42)) { Share = 0.4, GaugeValue = "42" }, "Air");
+        Assert.Equal((0.4, "42"), (air.Share!.Value, air.Value));
+        Assert.Equal(3, air.Segments.Count);
+
+        // The UV's WHO levels and the drive's usage sections are segments; a fraction's range is 0..1.
+        Assert.Equal([0, 0.25, 8 / 12.0], MetricGauge.Uv.Segments.Select(s => s.From));
+        Assert.Equal(MeterPressures.Sections(PressureScale.Usage), MetricGauge.Drive(used: true).Segments);
+        Assert.Empty(MetricGauge.Drive(used: false).Segments);
+        Assert.Equal(0.05, MetricRules.Share(MetricGauge.Fraction, new MetricShown(new MetricValue("5 %", 0.05))));
+        Assert.Equal(1, MetricRules.Share(MetricGauge.Fraction, new MetricShown(new MetricValue("120 %", 1.2))));
     }
 
     // ---- [S-14602] the default ------------------------------------------------------------------------
@@ -90,35 +207,35 @@ public sealed class MetricRulesTests
     // ---- [S-14603] the trends -------------------------------------------------------------------------
 
     [Fact]
-    public void S14603_a_series_offers_none_arrow_and_line_readings_none_and_arrow_and_no_history_nothing()
+    public void S14603_a_history_offers_none_and_the_arrow_and_no_history_nothing()
     {
-        Assert.Equal([MetricTrend.None, MetricTrend.Arrow, MetricTrend.Line], MetricRules.Offered(MetricHistory.Series));
+        // [S-19400] The trend line is a style now (Graph behind, Graph below): the trend is the value's arrow alone.
+        Assert.Equal([MetricTrend.None, MetricTrend.Arrow], MetricRules.Offered(MetricHistory.Series));
         Assert.Equal([MetricTrend.None, MetricTrend.Arrow], MetricRules.Offered(MetricHistory.Readings));
         Assert.Empty(MetricRules.Offered(MetricHistory.None));
 
-        Assert.Equal(MetricTrend.Arrow, MetricRules.Effective(MetricTrend.Line, MetricHistory.Readings));
         Assert.Equal(MetricTrend.None, MetricRules.Effective(MetricTrend.Arrow, MetricHistory.None));
-        Assert.Equal(MetricTrend.Line, MetricRules.Effective(MetricTrend.Line, MetricHistory.Series));
+        Assert.Equal(MetricTrend.Arrow, MetricRules.Effective(MetricTrend.Arrow, MetricHistory.Readings));
     }
 
     [Fact]
     public void S14603_a_stored_trend_the_kind_cannot_draw_is_repaired_loudly_and_one_it_can_is_kept()
     {
-        var line = new Probe(MetricHistory.Readings) { Trend = MetricTrend.Line };
-        Assert.Single(line.Repair());
-        Assert.Equal(MetricTrend.Arrow, line.Trend);
+        var arrow = new Probe(MetricHistory.None) { Trend = MetricTrend.Arrow };
+        Assert.Single(arrow.Repair());
+        Assert.Equal(MetricTrend.None, arrow.Trend);
 
         var bogus = new Probe(MetricHistory.Series) { Trend = (MetricTrend)9 };
         Assert.Single(bogus.Repair());
         Assert.Equal(MetricTrend.None, bogus.Trend);
 
-        Assert.Empty(new Probe(MetricHistory.Series) { Trend = MetricTrend.Line }.Repair());
+        Assert.Empty(new Probe(MetricHistory.Series) { Trend = MetricTrend.Arrow }.Repair());
     }
 
     [Fact]
     public void S14603_the_shared_trend_is_held_only_by_a_metric_with_a_history_and_written_as_each_can_draw_it()
     {
-        var series = new Probe(MetricHistory.Series) { Trend = MetricTrend.Line };
+        var series = new Probe(MetricHistory.Series) { Trend = MetricTrend.Arrow };
         var readings = new Probe(MetricHistory.Readings);
         var none = new Probe(MetricHistory.None);
 
@@ -160,159 +277,6 @@ public sealed class MetricRulesTests
         Assert.Null(readings.Previous);
     }
 
-    // ---- [S-14220] [S-14700]..[S-14703] the graph and the face that fits its box -----------------------
-
-    private static readonly ItemGrid Grid10 = ItemGrid.Default();
-
-    [Fact]
-    public void S14220_none_and_an_arrow_stand_one_row_a_line_its_row_and_a_graph_row_and_no_room_beside_the_value()
-    {
-        var none = MetricRules.SizingOf(new Probe(MetricHistory.Series));
-        var arrow = MetricRules.SizingOf(new Probe(MetricHistory.Series) { Trend = MetricTrend.Arrow });
-        var line = MetricRules.SizingOf(new Probe(MetricHistory.Series) { Trend = MetricTrend.Line });
-
-        Assert.Equal((30d, 30d), (none.Min.Height, none.Natural.Height));
-        Assert.Equal((30d, 30d), (arrow.Min.Height, arrow.Natural.Height));
-
-        // A line: new, its reading row and the graph's row under it; [S-14712] its least one grid cell (the graph alone);
-        // [S-14500] every cell between and taller too.
-        Assert.Equal(MetricRules.RowHeight, MetricRules.GraphNatural(ChartDetail.Simple, Grid10));
-        Assert.Equal(10, MetricRules.GraphLeast(ChartDetail.Simple, Grid10));
-        Assert.Equal((10d, 60d), (line.Min.Height, line.Natural.Height));
-        Assert.Empty(line.Problems());
-        Assert.Equal(10, SizeStretch.Relax(line).FitHeight(4));
-        Assert.Equal(20, SizeStretch.Relax(line).FitHeight(20));
-        Assert.Equal(90, SizeStretch.Relax(line).FitHeight(90));
-
-        // No room beside the value: the graph is under the reading.
-        Assert.Equal(0, MetricRules.TrendRoom(MetricTrend.Line));
-        Assert.Equal((200d, 240d), (line.Min.Width, line.Natural.Width));
-
-        // A line the metric cannot draw is its arrow: one row.
-        Assert.Equal(30, MetricRules.SizingOf(new Probe(MetricHistory.Readings) { Trend = MetricTrend.Line }).Natural.Height);
-    }
-
-    [Fact]
-    public void S14700_every_metric_s_height_is_resizable_from_its_least_by_one_cell_with_no_most()
-    {
-        foreach (var trend in new[] { MetricTrend.None, MetricTrend.Arrow, MetricTrend.Line })
-        {
-            var relaxed = SizeStretch.Relax(MetricRules.SizingOf(new Probe(MetricHistory.Series) { Trend = trend }));
-            var least = relaxed.Min.Height;
-            // [S-14712] A graph goes down to one cell; a row's card is its row.
-            Assert.Equal(trend == MetricTrend.Line ? 10 : relaxed.Natural.Height, least);
-            Assert.Equal(SizeStretch.Ceiling, relaxed.Max.Height);
-            foreach (var cells in Enumerable.Range(1, 40))
-            {
-                Assert.Equal(least + (cells * 10), relaxed.FitHeight(least + (cells * 10)));
-            }
-        }
-    }
-
-    [Fact]
-    public void S14703_a_detailed_graph_keeps_its_row_for_the_line_and_the_room_for_what_it_writes_so_its_card_is_taller()
-    {
-        // The high's figure over the line (a Caption line), the low's under it and the foot's line (12 + 16 + 4 + 16).
-        var least = MetricRules.GraphLeast(ChartDetail.Detailed, Grid10);
-        Assert.Equal(100, least);
-        Assert.True(Grid10.IsWhole(least));
-
-        var detailed = MetricRules.SizingOf(new Probe(MetricHistory.Series) { Trend = MetricTrend.Line, Detail = ChartDetail.Detailed });
-        Assert.Equal((10d, 130d), (detailed.Min.Height, detailed.Natural.Height));
-
-        // Detailed with no graph drawn changes nothing: the card is its row.
-        Assert.Equal(30, MetricRules.SizingOf(new Probe(MetricHistory.Series) { Trend = MetricTrend.Arrow, Detail = ChartDetail.Detailed }).Natural.Height);
-
-        // In a Detailed graph's least, the line still has its row between what is written over and under it.
-        var frame = ChartPlot.Frame(new ChartModel { Detail = ChartDetail.Detailed, Over = 30 }, 240, 30 + least);
-        Assert.True(frame.LineBottom - frame.LineTop >= MetricRules.RowHeight - 1e-9);
-    }
-
-    [Fact]
-    public void S14701_one_row_tall_the_row_taller_the_readout_the_whole_card()
-    {
-        Assert.Equal(new MetricLook(MetricFace.Row, 30, 0), MetricRules.Look(30, MetricTrend.None, ChartDetail.Simple, Grid10));
-
-        // [S-15726] A cell over the one row is the readout, scaled to fill: never a row floating in a taller card.
-        Assert.Equal(MetricFace.Readout, MetricRules.Look(40, MetricTrend.Arrow, ChartDetail.Simple, Grid10).Face);
-        Assert.Equal(MetricFace.Readout, MetricRules.Look(50, MetricTrend.Arrow, ChartDetail.Simple, Grid10).Face);
-        foreach (var height in new[] { 60d, 70, 90, 180, 600 })
-        {
-            Assert.Equal(new MetricLook(MetricFace.Readout, height, 0), MetricRules.Look(height, MetricTrend.None, ChartDetail.Simple, Grid10));
-        }
-
-        // On a display's pitch (9.974 at 1536 wide) two rows are still two rows, and so is a card the host laid on its taller
-        // down pitch (six cells of 10.047); three of those cells are one row.
-        Assert.Equal(MetricFace.Readout, MetricRules.Look(59.844, MetricTrend.Arrow, ChartDetail.Simple, new ItemGrid(9.974)).Face);
-        Assert.Equal(MetricFace.Readout, MetricRules.Look(60.282, MetricTrend.Arrow, ChartDetail.Simple, new ItemGrid(9.974)).Face);
-        Assert.Equal(MetricFace.Row, MetricRules.Look(30.141, MetricTrend.Arrow, ChartDetail.Simple, new ItemGrid(9.974)).Face);
-        Assert.Equal(MetricFace.Readout, MetricRules.Look(59.0, MetricTrend.Arrow, ChartDetail.Simple, Grid10).Face);
-
-        // Not laid out yet: the row.
-        Assert.Equal(new MetricLook(MetricFace.Row, 0, 0), MetricRules.Look(0, MetricTrend.Line, ChartDetail.Simple, Grid10));
-    }
-
-    [Fact]
-    public void S14702_with_a_graph_the_reading_takes_the_top_growing_first_to_half_the_graph_the_foot_never_under_its_least()
-    {
-        // Its least: the row over the graph's row.
-        Assert.Equal(new MetricLook(MetricFace.Row, 30, 30), MetricRules.Look(60, MetricTrend.Line, ChartDetail.Simple, Grid10));
-
-        // Taller than two rows but under three: the reading's row grows first, on whole cells, the graph keeps its row.
-        Assert.Equal(new MetricLook(MetricFace.Row, 40, 30), MetricRules.Look(70, MetricTrend.Line, ChartDetail.Simple, Grid10));
-        Assert.Equal(new MetricLook(MetricFace.Row, 40, 40), MetricRules.Look(80, MetricTrend.Line, ChartDetail.Simple, Grid10));
-
-        // From three rows the reading is the readout over its half (rounded up), the graph the rest.
-        Assert.Equal(new MetricLook(MetricFace.Readout, 50, 40), MetricRules.Look(90, MetricTrend.Line, ChartDetail.Simple, Grid10));
-        Assert.Equal(new MetricLook(MetricFace.Readout, 60, 60), MetricRules.Look(120, MetricTrend.Line, ChartDetail.Simple, Grid10));
-        Assert.Equal(new MetricLook(MetricFace.Readout, 150, 150), MetricRules.Look(300, MetricTrend.Line, ChartDetail.Simple, Grid10));
-
-        // Detailed: the graph keeps its least (its row and its writing) first; the reading grows past its row once there is room.
-        Assert.Equal(new MetricLook(MetricFace.Row, 30, 100, Detail: ChartDetail.Detailed), MetricRules.Look(130, MetricTrend.Line, ChartDetail.Detailed, Grid10));
-        Assert.Equal(new MetricLook(MetricFace.Readout, 50, 100, Detail: ChartDetail.Detailed), MetricRules.Look(150, MetricTrend.Line, ChartDetail.Detailed, Grid10));
-        Assert.Equal(new MetricLook(MetricFace.Readout, 120, 120, Detail: ChartDetail.Detailed), MetricRules.Look(240, MetricTrend.Line, ChartDetail.Detailed, Grid10));
-
-        // [S-14712] Under the room a Detailed graph writes in, it is drawn Simple, its line in what is left.
-        Assert.Equal(new MetricLook(MetricFace.Row, 30, 30), MetricRules.Look(60, MetricTrend.Line, ChartDetail.Detailed, Grid10));
-
-        // The reading and the graph share the card exactly, every size.
-        foreach (var cells in Enumerable.Range(6, 60))
-        {
-            var look = MetricRules.Look(cells * 10, MetricTrend.Line, ChartDetail.Simple, Grid10);
-            Assert.Equal(cells * 10, look.Reading + look.Graph, 9);
-            Assert.True(look.Graph >= MetricRules.RowHeight);
-            Assert.True(look.Reading >= MetricRules.RowHeight);
-            Assert.True(Grid10.IsWhole(look.Reading));
-        }
-    }
-
-    [Fact]
-    public void S14712_a_graph_scales_down_to_one_cell_alone_a_row_with_its_sparkline_then_the_row_over_it()
-    {
-        // One cell: the graph alone, the card edge to edge (no row's ink fits).
-        Assert.Equal(new MetricLook(MetricFace.Graph, 0, 10), MetricRules.Look(10, MetricTrend.Line, ChartDetail.Simple, Grid10));
-
-        // Two cells up to one row: the row, its graph the sparkline beside the value.
-        Assert.Equal(new MetricLook(MetricFace.Row, 20, 0, Spark: true), MetricRules.Look(20, MetricTrend.Line, ChartDetail.Simple, Grid10));
-        Assert.Equal(new MetricLook(MetricFace.Row, 30, 0, Spark: true), MetricRules.Look(30, MetricTrend.Line, ChartDetail.Detailed, Grid10));
-
-        // A cell over one row: the row over the graph, the graph one cell, then two.
-        Assert.Equal(new MetricLook(MetricFace.Row, 30, 10), MetricRules.Look(40, MetricTrend.Line, ChartDetail.Simple, Grid10));
-        Assert.Equal(new MetricLook(MetricFace.Row, 30, 20), MetricRules.Look(50, MetricTrend.Line, ChartDetail.Simple, Grid10));
-
-        // On a display's pitch, one cell is one cell; no trend keeps the row at any height (no sparkline, no graph).
-        Assert.Equal(MetricFace.Graph, MetricRules.Look(9.974, MetricTrend.Line, ChartDetail.Simple, new ItemGrid(9.974)).Face);
-        Assert.Equal(new MetricLook(MetricFace.Row, 20, 0), MetricRules.Look(20, MetricTrend.Arrow, ChartDetail.Simple, Grid10));
-
-        // Every whole cell from one: the reading and the graph share the card, the graph never none.
-        foreach (var cells in Enumerable.Range(1, 40))
-        {
-            var look = MetricRules.Look(cells * 10, MetricTrend.Line, ChartDetail.Simple, Grid10);
-            Assert.True(look.Graph > 0 || look.Spark);
-            Assert.Equal(cells * 10, look.Spark ? look.Reading : look.Reading + look.Graph, 9);
-        }
-    }
-
     // ---- [S-14710] [S-14711] the graph as data and its span ----------------------------------------------
 
     [Fact]
@@ -331,7 +295,7 @@ public sealed class MetricRulesTests
         wind.Chart = ChartType.Line;
         Assert.Null(wind.ChartStored);
 
-        // A metric without a series has no graph: no type, no detail, no span.
+        // A metric without a series has no graph: no type, no span.
         var none = new Probe(MetricHistory.Readings);
         Assert.Null(none.Graph);
         Assert.Empty(none.ChartTypes);
@@ -389,126 +353,6 @@ public sealed class MetricRulesTests
         Assert.Equal(48, MetricGraphs.EffectiveSpan(other));
     }
 
-    [Fact]
-    public void S14711_a_span_of_more_points_than_the_plot_has_slots_folds_them_its_peak_for_a_rate()
-    {
-        // An hour of seconds on a 240 plot: 120 slots of two DIP, a fold of thirty points each.
-        var hour = Enumerable.Range(0, 3600).Select(i => (double?)(i % 30 == 7 ? 100 : 1)).ToList();
-        var mean = MetricRules.Graph(hour, 240, ChartType.Area, ChartDetail.Simple, 0, slots: 3600, added: 3600);
-        var peak = MetricRules.Graph(hour, 240, ChartType.Area, ChartDetail.Simple, 0, slots: 3600, peak: true, added: 3600);
-        Assert.Equal(120, mean.Series.Count);
-        Assert.All(peak.Series, p => Assert.Equal(100, p.Value));
-        Assert.All(mean.Series, p => Assert.True(p.Value < 5));
-
-        // A span still filling grows in from the right on its slots: 10 of 60 stand at the right sixth.
-        var filling = MetricRules.Graph([.. Enumerable.Range(0, 10).Select(i => (double?)i)], 240, ChartType.Line, ChartDetail.Simple, 0, slots: 60);
-        Assert.Equal(10, filling.Series.Count);
-        Assert.True(filling.Series[0].X > 190);
-    }
-
-    [Fact]
-    public void S15762_a_readout_too_wide_at_its_floor_drops_its_caption_never_runs_past_its_room()
-    {
-        // The stale pollen readout at 240 x 60: its room 192 x 36 beside the mark; beside, the block (57 caption, 12 gap,
-        // 213 value) at its floor (the caption at 9: 0.75) is 211.5 wide and ran under the mark. Its caption gives way and
-        // the value alone fits.
-        var face = MetricRules.ReadoutFace();
-        Assert.Equal(FamilyType.Big28.FontSize, face.Main);
-        Assert.Equal(FamilyType.Caption.FontSize, face.Sizes.Min());
-        IReadOnlyList<PartBox> Parts(double floor) => face.Keeps(FamilyType.Caption.FontSize, floor)
-            ? [new PartBox(57 + 12 + 213, 36, Text: FamilyType.Caption.FontSize)]
-            : [new PartBox(213, 36, Text: FamilyType.Big28.FontSize)];
-        var solution = BlockLayout.Solve(192, 36, Parts, face, ContentAlign.Center);
-        Assert.False(face.Keeps(FamilyType.Caption.FontSize, solution.Floor));
-        Assert.True(213 * solution.Fill.Scale <= 192 + 1e-6);
-
-        // A room that holds the whole block at its floor keeps the caption.
-        var roomy = BlockLayout.Solve(240, 36, Parts, face, ContentAlign.Center);
-        Assert.True(face.Keeps(FamilyType.Caption.FontSize, roomy.Floor));
-    }
-
-    [Fact]
-    public void S14701_the_caption_stands_beside_the_value_where_that_scales_larger_else_over_it()
-    {
-        var caption = new SizeDip(80, 16);
-        var value = new SizeDip(100, 36);
-
-        // Wide and short: beside on one line grows larger.
-        Assert.Equal(MetricArrangement.Beside, MetricRules.Arrange(456, 36, caption, value, 12));
-
-        // Narrow and tall: the name over the value.
-        Assert.Equal(MetricArrangement.Stacked, MetricRules.Arrange(176, 160, caption, value, 12));
-        Assert.Equal(MetricArrangement.Stacked, MetricRules.Arrange(216, 66, caption, value, 12));
-
-        // Not laid out: stacked.
-        Assert.Equal(MetricArrangement.Stacked, MetricRules.Arrange(0, 0, caption, value, 12));
-    }
-
-    [Fact]
-    public void S14220_the_graph_s_points_are_the_newest_oldest_first_on_their_own_range_a_gap_left_out()
-    {
-        var model = MetricRules.Graph([1, 3, null, 2, double.NaN, 5], 240, ChartType.Area, ChartDetail.Simple, 30);
-
-        // The low at the band's foot, the high at its top, the newest last at the right edge, the reading over the plot.
-        Assert.Equal([1d, 3, 2, 5], model.Series.Select(p => p.Value));
-        Assert.Equal((1d, 5d, 30d), (model.Low, model.High, model.Over));
-        Assert.Equal(240 - (FamilyShape.Stroke / 2), model.Series[^1].X, 9);
-        Assert.True(model.Series.Zip(model.Series.Skip(1)).All(p => p.First.X < p.Second.X));
-        Assert.Equal((ChartType.Area, ChartDetail.Simple), (model.Type, model.Detail));
-
-        // The newest 24 of a long history.
-        var long_ = MetricRules.Graph([.. Enumerable.Range(0, 40).Select(i => (double?)i)], 240, ChartType.Line, ChartDetail.Simple, 30);
-        Assert.Equal(MetricRules.LinePoints, long_.Series.Count);
-        Assert.Equal((16d, 39d), (long_.Low, long_.High));
-        Assert.Equal(FamilyShape.Stroke / 2, long_.Series[0].X, 9);
-
-        // A flat history lies level through the middle; [WR-10] too few values: the chart lies at its baseline.
-        var flat = MetricRules.Graph([1013, 1013, 1013], 240, ChartType.Area, ChartDetail.Simple, 30);
-        Assert.Equal(0.5, flat.Fraction(1013));
-        Assert.Empty(MetricRules.Graph([7], 240, ChartType.Area, ChartDetail.Simple, 30).Series);
-        Assert.Empty(MetricRules.Graph(null, 240, ChartType.Area, ChartDetail.Simple, 30).Series);
-    }
-
-    [Fact]
-    public void S14703_columns_stand_a_slot_each_the_lowest_a_short_column_and_a_detailed_graph_writes_the_shown_figure()
-    {
-        var bars = MetricRules.Graph([2, 4, 8], 240, ChartType.Bars, ChartDetail.Simple, 30);
-        Assert.Equal(ChartType.Bars, bars.Type);
-
-        // A column a slot of the 24 from the right: the newest the rightmost.
-        Assert.Equal([240 - 25d, 240 - 15d, 240 - 5d], bars.Series.Select(p => p.X));
-
-        // The lowest is a quarter of the band, never no column.
-        Assert.Equal(0.25, bars.Fraction(2), 9);
-        Assert.Equal(1, bars.Fraction(8), 9);
-
-        Func<double, string> figure = v => $"{v:0} hPa";
-        var detailed = MetricRules.Graph([1010, 1013], 240, ChartType.Line, ChartDetail.Detailed, 40, figure);
-        Assert.Equal((ChartDetail.Detailed, "1013 hPa"), (detailed.Detail, detailed.Format!(1013)));
-    }
-
-    [Fact]
-    public void S14703_a_metric_with_a_series_offers_the_histories_chart_types_and_detail_repaired_loudly()
-    {
-        var series = new Probe(MetricHistory.Series);
-        Assert.Equal(ChartLooks.Lines, series.ChartTypes);
-        Assert.True(series.OffersDetail);
-        Assert.Equal((ChartType.Area, ChartDetail.Simple), (series.Chart, series.Detail));
-        Assert.True(SharedSettings.ChartType.Holds(series));
-        Assert.True(SharedSettings.ChartDetail.Holds(series));
-
-        // A type the metric does not draw (a history draws no columns or candles) is its own, said.
-        var bars = new Probe(MetricHistory.Series) { Chart = ChartType.Bars, Detail = (ChartDetail)7 };
-        Assert.Equal(2, bars.Repair().Count);
-        Assert.Equal((ChartType.Area, ChartDetail.Simple), (bars.Chart, bars.Detail));
-
-        // Without a series there is no graph: no chart look held.
-        var none = new Probe(MetricHistory.Readings);
-        Assert.Empty(none.ChartTypes);
-        Assert.False(SharedSettings.ChartDetail.Holds(none));
-        Assert.False(SharedSettings.ChartType.Holds(none));
-    }
-
     // ---- [S-14706] what a click opens ----------------------------------------------------------------------
 
     [Fact]
@@ -544,21 +388,5 @@ public sealed class MetricRulesTests
         // The first hour has none before it; no hours, nothing.
         Assert.Null(MetricRules.Hours(hours, h => h.At, h => h.Value, 0, start.AddMinutes(10)).Direction);
         Assert.Empty(MetricRules.Hours(new List<(DateTimeOffset At, double? Value)>(), h => h.At, h => h.Value, 0, start).Series);
-    }
-
-    // ---- [S-15725] the status mark's room, only where the block stands under it ---------------------------------
-
-    [Fact]
-    public void S15725_a_block_the_width_stops_stands_clear_of_the_mark_and_keeps_its_whole_width()
-    {
-        // 496 x 576: a caption over a wide reading, width-limited, centred far below the mark's band.
-        Assert.False(MetricRules.UnderMark(496, 576, new SizeDip(90, 20), new SizeDip(250, 36), MetricArrangement.Stacked, 12, head: false, mark: 20));
-    }
-
-    [Fact]
-    public void S15725_a_block_the_height_stops_or_on_its_head_reaches_the_mark_and_leaves_it_room()
-    {
-        Assert.True(MetricRules.UnderMark(306, 40, new SizeDip(90, 20), new SizeDip(60, 36), MetricArrangement.Beside, 12, head: false, mark: 20));
-        Assert.True(MetricRules.UnderMark(496, 576, new SizeDip(90, 20), new SizeDip(250, 36), MetricArrangement.Stacked, 12, head: true, mark: 20));
     }
 }
