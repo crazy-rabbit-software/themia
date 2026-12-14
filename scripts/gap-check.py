@@ -42,8 +42,6 @@ last row and column of ink (a pixel off the card's own colour), and judges:
 - [S-14810] columns side by side from the card's left edge, each from its top edge to its foot (a forecast's days):
   the room past the last is theirs (WR-4, WR-5: fewer items than room leave it empty), as the foot is a list's, and the
   item check judges them; their left band is judged by the ink as any card's.
-- [S-14712] a card one grid cell tall (a metric's graph alone) is all rim to the measure: where a plot fills it edge
-  to edge, its line in the rim (a flat or least value on the foot) is no "nothing drawn".
 - [S-14302] a mark over the content (`marks`: the sources' problem glyph, KitStatus, over the content's top end) is no
   ink of the content's: it is left out of the measure.
 - [S-14319] a held reading (`holds`: a running time held to its format's widest form, owner 2026-11-20: "the clock
@@ -161,16 +159,6 @@ def plot_box(layout):
             max(p['x'] + p['w'] for p in plots), max(p['y'] + p['h'] for p in plots))
 
 
-def is_rim_plot(w, h, layout):
-    """[S-14712] Whether the card is too short for the measure past its rim (a third of a side, at most 4 DIP) and a plot
-    fills it edge to edge: its ink is the plot's, standing in the rim the measure leaves out."""
-    plot = plot_box(layout)
-    if plot is None or h > 3 * RIM:
-        return False
-    l, t, r, b = plot
-    return l <= EDGE and t <= EDGE and r >= w - EDGE and b >= h - EDGE
-
-
 def picture_box(layout):
     """[S-16514] The pictures' union in the card (DIPs), or None without one."""
     pictures = (layout or {}).get('pictures', [])
@@ -260,11 +248,6 @@ def judge(kind, card, layout, style=''):
     if (layout or {}).get('messages'):
         return messages.judge(dict(layout, w=w, h=h))
     if top is None:
-        # [S-14712] A card one grid cell tall (a metric's graph alone: owner, 2026-11-21, "i want it to scale down all the
-        # way to a one or two block height") is all rim to the measure; a plot from its edges to its edges is its face
-        # there, its line where its value is (a flat or least value on the foot).
-        if is_rim_plot(w, h, layout):
-            return []
         return ['WR-10 nothing drawn']
     kind_class = classify(kind, style)
     if kind_class in ('picture', 'windows'):
@@ -651,9 +634,9 @@ def self_test():
                                                        items=[{'x': 20 + 80.0 * (n % 6), 'y': 100.0 * (n // 6), 'w': 80, 'h': 100} for n in range(14)]), ['weatherForecast'], True),
         ('a wrapped-looking grid in a kind the owner did not grant it', card(520, 600, 12, 12, 20, 52,
                                                                           items=[{'x': 80.0 * (n % 6), 'y': 100.0 * (n // 6), 'w': 80, 'h': 100} for n in range(14)]), ['recycleBin'], True),
-        # [S-14712] A metric's graph alone in one grid cell, its flat line on the foot, all in the rim.
-        ('a one-cell graph whose line stands in the rim', card(200, 10, None, None, None, None,
-                                                               plots=[{'x': 0, 'y': 0, 'w': 200, 'h': 10}]), [], False),
+        # A card with nothing drawn is a finding at every height (WR-89: no graph-only strip, the one-cell allowance gone).
+        ('a one-cell card with a plot and no ink', card(200, 10, None, None, None, None,
+                                                        plots=[{'x': 0, 'y': 0, 'w': 200, 'h': 10}]), [], True),
         ('a one-cell card with no plot and no ink', card(200, 10, None, None, None, None), [], True),
         ('a tall card with a plot and no ink', card(200, 60, None, None, None, None,
                                                     plots=[{'x': 0, 'y': 0, 'w': 200, 'h': 60}]), [], True),
