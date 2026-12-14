@@ -130,11 +130,24 @@ public sealed record MetricGauge(double Low, double High, ReadoutText Widest)
     /// <summary>[S-18660] The arc's segments, as shares 0..1; none for a plain arc.</summary>
     public IReadOnlyList<GaugeSegment> Segments { get; init; } = [];
 
-    /// <summary>A percentage's gauge: 0..100, its widest "100 %".</summary>
-    public static MetricGauge Percent { get; } = new(0, 100, new("100", "%"));
+    /// <summary>
+    /// [S-18660] The critical section every gauge shows where its kind has no bad end of its own (WR-37, owner 2026-12-14: "a
+    /// critical section like the last 5% or so. same for other metrics"): its last 5 %, the rest plain.
+    /// </summary>
+    public static IReadOnlyList<GaugeSegment> LastFive { get; } = [new(0, 0.95), new(0.95, 1, ColourRole.Critical)];
 
-    /// <summary>A fraction read as a percentage (a battery's health, a ping's loss): 0..1.</summary>
-    public static MetricGauge Fraction { get; } = new(0, 1, new("100", "%"));
+    /// <summary>[S-18660] A share that is bad when it runs low (a drive's free space, a battery's health): the usage sections mirrored.</summary>
+    public static IReadOnlyList<GaugeSegment> LowEnd { get; } =
+        [.. MeterPressures.Sections(PressureScale.Usage).Reverse().Select(s => new GaugeSegment(1 - s.To, 1 - s.From, s.Role))];
+
+    /// <summary>A percentage's gauge: 0..100, its widest "100 %", its last 5 % critical (humidity, cloud cover).</summary>
+    public static MetricGauge Percent { get; } = new(0, 100, new("100", "%")) { Segments = LastFive };
+
+    /// <summary>A fraction read as a percentage that is bad at its high end (a ping's loss): 0..1, its last 5 % critical.</summary>
+    public static MetricGauge Fraction { get; } = new(0, 1, new("100", "%")) { Segments = LastFive };
+
+    /// <summary>A fraction read as a percentage that is bad at its low end (a battery's health): 0..1, the usage sections mirrored.</summary>
+    public static MetricGauge Health { get; } = new(0, 1, new("100", "%")) { Segments = LowEnd };
 
     /// <summary>
     /// [S-5105] The UV index on 0..12, the WHO levels its segments (<see cref="AirQualityRules.Uv"/>): low plain, moderate and
@@ -156,11 +169,11 @@ public sealed record MetricGauge(double Low, double High, ReadoutText Widest)
 
     /// <summary>
     /// A drive's used or free space on its size (its share the family's): <paramref name="used"/>, the usage sections every usage
-    /// gauge has (<see cref="MeterPressures.Sections"/>, 70 and 90 %); free, a plain arc.
+    /// gauge has (<see cref="MeterPressures.Sections"/>, 70 and 90 %); free, the same sections mirrored (under 30 and 10 % free).
     /// </summary>
     public static MetricGauge Drive(bool used) => new(0, 1, MetricRules.WidestValue)
     {
-        Segments = used ? MeterPressures.Sections(PressureScale.Usage) : [],
+        Segments = used ? MeterPressures.Sections(PressureScale.Usage) : LowEnd,
     };
 }
 
