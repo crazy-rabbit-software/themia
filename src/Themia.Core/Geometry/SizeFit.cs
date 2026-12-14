@@ -51,8 +51,11 @@ public readonly record struct AxisLimits(double Min, double Max, int Lines = 0)
 /// <c>w</c> the card is at most <see cref="Base"/> + <see cref="PerWidth"/> × <c>w</c> tall (its shape there, the
 /// content scale applied).
 /// </summary>
-public readonly record struct HeightFollow(double Base, double PerWidth)
+public readonly record struct HeightFollow(double Base, double PerWidth, bool Keeps = false)
 {
+    /// <summary>[S-19408] The width whose height this is: a kept shape resized by its height alone (<paramref name="height"/> a fraction of the screen).</summary>
+    public double WidthAt(double height) => PerWidth > 0 ? (height - Base) / PerWidth : double.NaN;
+
     /// <summary>[S-17100] The most height at <paramref name="width"/>, in fractions of the screen.</summary>
     public double At(double width) => Base + (PerWidth * width);
 }
@@ -66,7 +69,7 @@ public sealed record SizeLimits(AxisLimits Width, AxisLimits Height, HeightFollo
     /// <summary>
     /// [S-17100] The limits of a card <paramref name="width"/> wide (a fraction of the screen): a face's most height its shape
     /// at that width, in the whole cells that hold it on the grid (so a card at its natural keeps it), never under its Min nor
-    /// over its Max; every other sizing's as they are.
+    /// over its Max; [S-19408] a kept shape's least height that too; every other sizing's as they are.
     /// </summary>
     public SizeLimits At(double width)
     {
@@ -78,7 +81,9 @@ public sealed record SizeLimits(AxisLimits Width, AxisLimits Height, HeightFollo
         var most = follow.At(width);
         most = Height.OnGrid ? GridFit.Up(most, Height.Lines) : most;
         var max = Math.Max(Height.Min, Math.Min(Height.Max, most));
-        return this with { Height = Height with { Max = max } };
+
+        // [S-19408] A kept shape is that height exactly: never shorter than its width takes either.
+        return this with { Height = Height with { Min = follow.Keeps ? max : Height.Min, Max = max } };
     }
 
     /// <summary>
@@ -145,7 +150,7 @@ public static class SizeFit
         // [S-17100] A face's most height follows its width: its shape's line in DIPs (the height round it less its rate across
         // what stands round it, plus the rate times the width) on this screen at this scale.
         HeightFollow? follow = sizing.Shape is { } shape
-            ? new HeightFollow(s * (shape.Around.Height - (shape.PerWidth * shape.Around.Width)) / screen.Height, shape.PerWidth * screen.Width / screen.Height)
+            ? new HeightFollow(s * (shape.Around.Height - (shape.PerWidth * shape.Around.Width)) / screen.Height, shape.PerWidth * screen.Width / screen.Height, shape.Keeps)
             : null;
         return new SizeLimits(Axis(sizing.Min.Width, sizing.Max.Width, screen.Width), Axis(sizing.Min.Height, sizing.Max.Height, screen.Height), follow);
     }

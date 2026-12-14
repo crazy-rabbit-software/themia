@@ -101,8 +101,8 @@ public static class ItemBases
     /// <summary>
     /// [S-18645] A single item's card in <paramref name="itemBase"/> (content decides the size): a row item or a thin one is one
     /// item tall and 220..520 wide, a new one 300, never narrower than its lead, the start of its subtitle
-    /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; [S-18685] the tile is at least and at first its
-    /// one cell and grows scaled as one (WR-60), its height held to its shape. <paramref name="count"/> such items (a price and
+    /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; [S-18685] the tile is at first its one cell and
+    /// scales as one (WR-60), [S-19408] in its shape on both axes and down to its least (WR-90). <paramref name="count"/> such items (a price and
     /// its holding) stand down in a row base, side by side in the tile. [S-19403] <paramref name="whole"/>: the line is held
     /// whole, its title and subtitle (<paramref name="widestLine"/> their room, uncut).
     /// </summary>
@@ -118,10 +118,14 @@ public static class ItemBases
         var (w, h) = Size(itemBase, shape, grid);
         if (itemBase != ItemBase.Thin)
         {
-            // [S-18685] WR-60: the tile changes its size, scaled as one (TileLayout.Scale): its least and natural its tiles at
-            // 110 × 100, its width relaxed, its height held to the tiles' shape at that width (S-17100), the inset kept.
+            // [S-18685] WR-60: the tile changes its size, scaled as one (TileLayout.Scale), its natural its tiles at 110 × 100.
+            // [S-19408] WR-90: it keeps that shape on both axes, the inset kept, and scales down too to where its smallest text
+            // is 9 DIP (WR-14, TileLayout.Least).
             var tiles = new SizeDip(w * count, h);
-            return WidgetSizing.Range(tiles, tiles, tiles).ScalesAsOne();
+            var floor = TileLayout.Least;
+            var inset = 2 * FamilySpace.Inset;
+            var smallest = new SizeDip(Math.Ceiling(((tiles.Width - inset) * floor) + inset), Math.Ceiling(((tiles.Height - inset) * floor) + inset));
+            return WidgetSizing.Range(smallest, tiles, tiles).ScalesAsOne().KeepsShape();
         }
 
         h *= count;

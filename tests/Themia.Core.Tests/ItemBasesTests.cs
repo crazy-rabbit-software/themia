@@ -279,8 +279,10 @@ public sealed class ItemBasesTests
         Assert.True(thin.KeepsHeight);
 
         var tile = ItemBases.Face(ItemBase.Tile, shape, 100, 40);
-        Assert.Equal(tile.Min, tile.Natural);
         Assert.Equal((110.0, 100.0), (tile.Natural.Width, tile.Natural.Height));
+
+        // [S-19408] Its least its parts at 0.75 (its Caption 9 DIP) and the inset: 89 × 81.
+        Assert.Equal((89.0, 81.0), (tile.Min.Width, tile.Min.Height));
 
         // Two items (a price and its holding) stand side by side in the tile.
         Assert.Equal(220, ItemBases.Face(ItemBase.Tile, shape, 100, 40, count: 2).Natural.Width);
@@ -298,6 +300,7 @@ public sealed class ItemBasesTests
         Assert.Empty(tile.Problems());
         Assert.True(tile.Max.Width > 110);
         Assert.Equal(100, tile.MostHeight(110), 6);
+        Assert.True(tile.Shape is { Keeps: true }, "WR-90: it keeps its shape on both axes");
 
         // Twice as wide inside the inset, twice as tall inside it: the inset kept on every side.
         var inset = FamilySpace.Inset;
@@ -316,22 +319,18 @@ public sealed class ItemBasesTests
     {
         var inset = FamilySpace.Inset;
 
-        // Never under 1: the tile's own box, a smaller or odd one, draws at its size.
+        // The tile's own box draws at its size; [S-19408] a smaller one smaller, never under its least (WR-90, WR-14).
         Assert.Equal(1, TileLayout.Scale(TileLayout.Width, TileLayout.Natural));
-        Assert.Equal(1, TileLayout.Scale(60, 60));
+        Assert.Equal(TileLayout.Least, TileLayout.Scale(60, 60));
+        Assert.Equal((100 - (2 * inset)) / (TileLayout.Width - (2 * inset)), TileLayout.Scale(100, 95), 6);
         Assert.Equal(1, TileLayout.Scale(double.NaN, 100));
 
-        // The smaller axis decides: a wide short card scales by its height, the band's room past it at the right.
+        // The smaller axis decides: a wide short card scales by its height, [S-19408] the face centred across, never spread.
         var scale = TileLayout.Scale(400, 176);
         Assert.Equal((176 - (2 * inset)) / (TileLayout.Natural - (2 * inset)), scale, 6);
-        var (w, h) = TileLayout.Laid(400, 176, scale);
-        Assert.Equal(TileLayout.Natural, h, 6);
-        Assert.True(w > TileLayout.Width);
-
-        // Drawn scaled from the inset's corner, the laid box fills the card less its inset exactly.
-        Assert.Equal(400 - (2 * inset), (w - (2 * inset)) * scale, 6);
-
-        // WR-51: one value step per kind whatever the scale (the laid width is never under the tile's).
-        Assert.True(TileLayout.Laid(220, 200, TileLayout.Scale(220, 200)).Width >= TileLayout.Width - 1e-9);
+        var (x, y) = TileLayout.Centred(400, 176, scale);
+        Assert.Equal(0, y, 6);
+        Assert.Equal((400 - (((TileLayout.Width - (2 * inset)) * scale) + (2 * inset))) / 2, x, 6);
+        Assert.Equal((0.0, 0.0), TileLayout.Centred(TileLayout.Width, TileLayout.Natural, 1));
     }
 }

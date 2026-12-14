@@ -93,7 +93,7 @@ internal sealed partial class TilePanel : Panel
 
     /// <summary>
     /// [S-18685] Whether the tile is a single item's, drawn alone (WR-60): it scales as one to its box
-    /// (<see cref="TileLayout.Scale"/>), the inset kept; a list's tile never does (its cell is fixed).
+    /// (<see cref="TileLayout.Scale"/>), the inset kept, centred in it ([S-19408]); a list's tile never does (its cell is fixed).
     /// </summary>
     public bool Scales
     {
@@ -129,9 +129,8 @@ internal sealed partial class TilePanel : Panel
             return (width, height, 1);
         }
 
-        var scale = TileLayout.Scale(width, height);
-        var (w, h) = TileLayout.Laid(width, height, scale);
-        return (w, h, scale);
+        // [S-19408] WR-90: the tile's own box, scaled as one and centred in the card (TileLayout.Centred).
+        return (TileLayout.Width, TileLayout.Natural, TileLayout.Scale(width, height));
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -163,9 +162,11 @@ internal sealed partial class TilePanel : Panel
         var (width, height, scale) = Laid(finalSize);
         (_scale, _laidWidth) = (scale, width);
 
-        // [S-18685] Drawn scale times larger from the inset's corner: the inset stays the family's.
+        // [S-18685] Drawn scale times larger from the inset's corner: the inset stays the family's; [S-19408] the whole face
+        // centred in the card where the card is wider or taller than its shape (WR-90, WR-88).
         var shift = Themia.Sdk.Kit.FamilySpace.Inset * (1 - scale);
-        (_transform.ScaleX, _transform.ScaleY, _transform.TranslateX, _transform.TranslateY) = (scale, scale, shift, shift);
+        var (x, y) = _scales ? TileLayout.Centred(finalSize.Width, finalSize.Height, scale) : (0, 0);
+        (_transform.ScaleX, _transform.ScaleY, _transform.TranslateX, _transform.TranslateY) = (scale, scale, shift + x, shift + y);
         if (Children.Count < 5)
         {
             return finalSize;

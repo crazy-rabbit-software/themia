@@ -147,6 +147,45 @@ public sealed class SizeFitTests
     }
 
     [Fact]
+    public void S19408_a_tile_keeps_its_shape_on_both_axes_shown_and_resized()
+    {
+        // WR-90 (owner, 2026-12-14: "Keep shape, grow as one"): the tile's card is only ever its 110:100 shape, in whole cells.
+        var tile = SizeStretch.Relax(Themia.Sdk.Bases.ItemBases.Face(Themia.Sdk.Bases.ItemBase.Tile, Themia.Sdk.Items.ItemShape.Device, 0, 40));
+        var limits = SizeFit.Limits(tile, Screen, 1)!;
+        Assert.True(limits.Follow is { Keeps: true });
+
+        // A rect stored wide and short or narrow and tall is shown in the shape at its width.
+        var wide = SizeFit.Shown(new FracRect(0.1, 0.1, 0.9, 0.3), limits, Screen);
+        Near(0.9, wide.W);
+        Near(Math.Ceiling((24 + (876 * 76 / 86.0)) / 10 - 1e-9) / 100, wide.H);
+        var tall = SizeFit.Shown(new FracRect(0.1, 0.1, 0.22, 0.6), limits, Screen);
+        Near(Math.Ceiling((24 + (196 * 76 / 86.0)) / 10 - 1e-9) / 100, tall.H);
+
+        // Dragged by its foot alone it grows in its shape: its width moves with it, its left and top kept.
+        var start = new FracRect(0.2, 0.2, 0.11, 0.1);
+        var down = GridGeometry.Settle(GridGeometry.Resize(start, ResizeHandle.Bottom, 0, 0.076, Screen), Screen, ResizeHandle.Bottom, limits);
+        Near(0.2, down.X);
+        Near(0.2, down.Y);
+        Assert.True(down.W > start.W + 0.05, $"{down.W}");
+        Near(limits.At(down.W).Height.Max, down.H);
+
+        // Made wider by its right edge, its foot follows down; narrower, up.
+        var right = GridGeometry.Settle(GridGeometry.Resize(start, ResizeHandle.Right, 0.11, 0, Screen), Screen, ResizeHandle.Right, limits);
+        Near(0.22, right.W);
+        Near(limits.At(0.22).Height.Max, right.H);
+        Assert.True(right.H > start.H);
+
+        // It scales down too, to where its Caption is 9 DIP: never under the 32 of every face.
+        Assert.True(tile.Min.Width < 110 && tile.Min.Width >= WidgetSizing.LeastScaled);
+        Near(0.75, Themia.Sdk.Bases.TileLayout.Least);
+
+        // A tile kind that can show the message base is held in its shape too, never widened past it.
+        var held = Themia.Sdk.Bases.Message.MessageLayout.Holding(tile);
+        Assert.True(held.Min.Width <= 110 && held.Min.Height <= 100, $"{held.Min}");
+        Assert.True(held.Min.Height <= tile.Shape!.Value.HeightAt(held.Min.Width) + 1, $"{held.Min}");
+    }
+
+    [Fact]
     public void S14500_a_resized_edge_lands_on_every_whole_cell_between_min_and_max()
     {
         // Owner, 2026-11-20: "the widgets should not have the size increments anymore but should be incrementable in steps
