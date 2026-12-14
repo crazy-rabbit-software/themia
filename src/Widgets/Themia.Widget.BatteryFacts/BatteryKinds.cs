@@ -49,7 +49,7 @@ internal static class BatteryKinds
         new("batteryTime", "time", Glyphs.Hours, MetricHistory.Readings, Str.Details_Battery_TimeLeft.Local(), BatteryFactsStr.BatteryFacts_BatteryTime_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryTime_Desc.Local(),
             ["battery", "time left", "remaining", "full in", "runtime"], () => new BatteryTimeConfig()),
         new("batteryHealth", "health", Glyphs.Battery, MetricHistory.None, Str.Details_Battery_Health.Local(), BatteryFactsStr.BatteryFacts_BatteryHealth_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryHealth_Desc.Local(),
-            ["battery", "health", "wear", "capacity"], () => new BatteryHealthConfig()) { Gauge = MetricGauge.Fraction },
+            ["battery", "health", "wear", "capacity"], () => new BatteryHealthConfig()) { Gauge = MetricGauge.Health },
         new("batteryFullCapacity", "fullCapacity", Glyphs.Battery, MetricHistory.None, Str.Details_Battery_FullCapacity.Local(), BatteryFactsStr.BatteryFacts_BatteryFullCapacity_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryFullCapacity_Desc.Local(),
             ["battery", "full charge capacity", "capacity", "wh"], () => new BatteryFullCapacityConfig()),
         new("batteryDesignCapacity", "designCapacity", Glyphs.Battery, MetricHistory.None, Str.Details_Battery_DesignCapacity.Local(), BatteryFactsStr.BatteryFacts_BatteryDesignCapacity_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryDesignCapacity_Desc.Local(),

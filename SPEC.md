@@ -11519,7 +11519,11 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   low, high, widest value, segments) only where its reading is a share of a whole or a stated scale: humidity, cloud cover, a
   drive's used and free (on the usage pressure's sections, [S-18660]), the battery's health, the ping's loss (0..100 %); the UV
   index (0..12, caution from 3, critical from 8) and the air quality index (its bands' thirds, caution and critical, the family's
-  scale position) for the weather's and the air's UV and the index. The gauge's value is the figure without its unit where the
+  scale position) for the weather's and the air's UV and the index. **Every gauge has a critical section that always shows**
+  (WR-37, owner 2026-12-14: "a critical section like the last 5% or so. same for other metrics"; WR-43): at its bad end, a
+  drive's free space and the battery's health the usage sections mirrored (caution under 30 %, critical under 10 %,
+  `MetricGauge.LowEnd`), a kind with no bad end of its own (humidity, cloud cover) and the ping's loss its last 5 %
+  (`MetricGauge.LastFive`). Tests `MetricRulesTests.S18660_`. The gauge's value is the figure without its unit where the
   family knows it (`MetricShown.GaugeValue`), its share the family's (`MetricShown.Share`) or the value on the range; no arrow
   on the gauge; without a reading "--" and why it has none after the name on its one name line ("Health · No battery": the
   gauge has no subtitle). Temperatures, rates, speeds, counts, times and texts have no gauge. Tests `MetricRulesTests.S19402_`,

@@ -223,9 +223,32 @@ public sealed class MetricRulesTests
         // The UV's WHO levels and the drive's usage sections are segments; a fraction's range is 0..1.
         Assert.Equal([0, 0.25, 8 / 12.0], MetricGauge.Uv.Segments.Select(s => s.From));
         Assert.Equal(MeterPressures.Sections(PressureScale.Usage), MetricGauge.Drive(used: true).Segments);
-        Assert.Empty(MetricGauge.Drive(used: false).Segments);
+        Assert.Equal(MetricGauge.LowEnd, MetricGauge.Drive(used: false).Segments);
         Assert.Equal(0.05, MetricRules.Share(MetricGauge.Fraction, new MetricShown(new MetricValue("5 %", 0.05))));
         Assert.Equal(1, MetricRules.Share(MetricGauge.Fraction, new MetricShown(new MetricValue("120 %", 1.2))));
+    }
+
+    [Fact]
+    public void S18660_every_metric_gauge_has_a_critical_section_at_its_bad_end()
+    {
+        // WR-37: a critical section that always shows; WR-43: segments on every gauge.
+        foreach (var gauge in new[] { MetricGauge.Percent, MetricGauge.Fraction, MetricGauge.Health, MetricGauge.Uv, MetricGauge.AirIndex, MetricGauge.Drive(true), MetricGauge.Drive(false) })
+        {
+            Assert.Contains(gauge.Segments, s => s.Role == ColourRole.Critical);
+            Assert.Equal((0d, 1d), (gauge.Segments[0].From, gauge.Segments[^1].To));
+        }
+
+        // A high bad end its last 5 %; a low one (free space, health) the usage sections mirrored: critical under 10 %, caution under 30 %.
+        Assert.Equal(new GaugeSegment(0.95, 1, ColourRole.Critical), MetricGauge.Percent.Segments[^1]);
+        Assert.Equal(new GaugeSegment(0, 0.1, ColourRole.Critical), MetricGauge.LowEnd[0], new SegmentClose());
+        Assert.Equal(new GaugeSegment(0.1, 0.3, ColourRole.Caution), MetricGauge.LowEnd[1], new SegmentClose());
+    }
+
+    private sealed class SegmentClose : IEqualityComparer<GaugeSegment>
+    {
+        public bool Equals(GaugeSegment x, GaugeSegment y) => Math.Abs(x.From - y.From) < 1e-9 && Math.Abs(x.To - y.To) < 1e-9 && x.Role == y.Role;
+
+        public int GetHashCode(GaugeSegment obj) => 0;
     }
 
     // ---- [S-14602] the default ------------------------------------------------------------------------
