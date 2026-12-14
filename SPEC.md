@@ -11509,7 +11509,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   every size ([S-14602]); a system fact that is not there says no word in the value's slot (WR-53, owner: "Keep face with
   "--""): a word it says instead of a figure ("Checking…" while the public address is asked) is why (`MetricRules.Pick`), and a
   drive that is gone or has no figures reads "--" on every fact it lacks, its type too, with why ("Not connected", "No disc";
-  `DriveRules.Sheet`). Tests `DriveMetricTests.S14670_`, `NetworkMetricTests.S19401_`. A graph style's graph is the read's history (`MetricRules.Graph`, an `ItemGraph`: the span's newest
+  `DriveRules.Sheet`). Tests `DriveMetricTests.S14670_`, `NetworkMetricTests.S14640_the_public_address…`. A graph style's graph is the read's history (`MetricRules.Graph`, an `ItemGraph`: the span's newest
   points, a gap left out, a rate or a latency on its peak, the accent, disabled without a reading) in the chart type its page
   sets ([S-14703]), always Simple. A real error or a place not set up is the message base ([S-18673]); the stale corner glyph,
   the pressure and critical colours, the light under the pointer and what a click opens ([S-14705]..[S-14707]) are as before.
@@ -11526,8 +11526,16 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   `MetricFitTests.S19402_`.
 - **[S-19403]** **Its sizing is its base's own** (`MetricRules.Sizing`, `BaseStyles.Sizing`, `ItemGraphs.Sizing`,
   `GaugeLayout.Sizing`): a thin row 30 tall, a row 60, both 220..520 wide, height kept; a tile 110 × 100 and larger scaled as
-  one; a graph style its rows and the plot's least; a gauge its arc's. The tile's widest value is the kind's gauge's, else one
-  widest reading for every metric (`MetricRules.WidestValue`). No kind states a sizing, a layout or a scaled readout of its own
+  one; a graph style its rows and the plot's least; a gauge its arc's. **Its least width holds its name, its widest value
+  and its longest reason whole** (WR-10, WR-18, WR-55) in the thin row, the row and the graph styles (its name with its widest
+  value, or its name and its reason with "--": the two are never drawn at once): each kind states its
+  widest value as its family writes it where the one every metric states (`MetricRules.WidestValue`, "888.8 GB") is too
+  narrow (`MetricKind.Widest`: "8,888 MHz", "1,023 MB / 1,023 GB", "None in the air"), and what it says without a reading
+  (`MetricKind.Reasons`: "No battery", "Not connected", "No network"); the base's line is held whole (`MetricRules.LineWidth`:
+  the name, 8 and the reason on the thin row's one line, the wider of the name and the reason on the row's two;
+  `ItemBases.Face`'s `whole`, `ItemLayout.LineRoom`), never cut at the 96 a list item's subtitle is. The tile's widest value is
+  the kind's own, a long value's (`MetricKind.Long`: words, an address, a used of a whole) the shared one, drawn at that size
+  and cut (WR-91). Tests `MetricRulesTests.S19403_its_least_width…`. No kind states a sizing, a layout or a scaled readout of its own
   (`MetricFitTests.S19403_`); the ready-made groups stand each metric in a box its base holds, so they lay as drawn
   (`ReadyMadeGroupsTests.S19403_`).
 - **[S-19404]** **On stretched cells a metric is its base's item** ([S-19334]): it stands centred in its cells as every item
@@ -16225,6 +16233,15 @@ item base's machinery above draws them; what each base is stands in one place, t
   kind that draws one states its widest value with its lead (`ReadoutText.Lead`), and the value's room counts it
   (`ItemLayout.ValueWidth`, `TileLayout.LineWidth`, `ItemLayout.ArrowRoom`). The single metrics' Arrow ([S-14603]) is it.
   Tests `ItemBasesTests.S19405_`.
+- **[S-19406]** **A reading of two figures sets its units as one figure's** (WR-11, one typography): a used of a whole
+  ("3.4 GB / 7.8 GB") is each figure in the value's type and each unit with the slash regular and secondary, as a single
+  reading's unit (`ReadoutRules.Parts`; a text that is not such pairs is one figure). Tests `MeterPlanTests.S19406_`.
+- **[S-19407]** **A value that runs holds its room** (WR-15, "holds"): where a kind states its widest value the value block's
+  room is held to it in a row and a thin row while there is a reading (`ItemDraw.Held`, measured in the figure's type; "--"
+  with its reason takes its own), the figure on the block's end
+  and the arrow before the held room, so neither moves as the digits change; the gauge's glyph and value are held to its
+  widest's box, a shorter figure padded at its start (`GaugeSpec.Held`, `ReadoutBlock.Hold`). The single metrics hold both.
+  Tests `MetricRulesTests.S19407_`.
 - **[S-18647]** *(Retired 2026-12-09, owner: "remove the column design as they dont look good. both narrow and normal"
   (WR-40): the narrow column item (40 × 240) is gone with `NarrowLayout`, `ItemCells.NarrowColumn` and
   `ItemBases.LeavesOut`.)*

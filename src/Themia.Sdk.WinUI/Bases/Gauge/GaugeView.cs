@@ -75,6 +75,9 @@ public sealed partial class GaugeView : Grid
         _text.Margin = new Thickness(0, GaugeLayout.TextTop(spec), 0, 0);
         _title.MaxWidth = GaugeLayout.LineWidth(spec);
         _title.Visibility = spec.Title ? Visibility.Visible : Visibility.Collapsed;
+
+        // [S-19407] A held gauge's glyph and value stand in its widest's box, the figure padded at its start (WR-15).
+        _value.Hold(spec.Held ? FigureTemplate.Of(spec.Worst.Value) : string.Empty, spec.Held ? spec.Worst.Unit : string.Empty);
         if (spec.Controls > 0 && _controls is null)
         {
             _controls = new ItemControlsPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };

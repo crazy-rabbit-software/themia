@@ -36,4 +36,15 @@ public sealed class MeterPlanTests
         Assert.Equal(value, split.Value);
         Assert.Equal(unit, split.Unit);
     }
+
+    [Fact]
+    public void S19406_a_reading_of_two_figures_is_figure_and_unit_runs_and_anything_else_one_figure()
+    {
+        Assert.Equal([("3.4", true), (" GB / ", false), ("7.8", true), (" GB", false)], ReadoutRules.Parts("3.4 GB / 7.8 GB"));
+        Assert.Equal([("271", true), (" MB / ", false), ("48", true), (" GB", false)], ReadoutRules.Parts("271 MB / 48 GB"));
+        Assert.Equal([("7.7 µg/m³", true)], ReadoutRules.Parts("7.7 µg/m³"));
+        Assert.Equal([("3/4", true)], ReadoutRules.Parts("3/4"));
+        Assert.Equal([("Local Disk / NTFS", true)], ReadoutRules.Parts("Local Disk / NTFS"));
+        Assert.Equal([("--", true)], ReadoutRules.Parts("--"));
+    }
 }

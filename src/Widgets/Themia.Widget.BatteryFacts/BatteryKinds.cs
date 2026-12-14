@@ -27,7 +27,22 @@ namespace Themia.Widget.BatteryFacts;
 /// </summary>
 internal static class BatteryKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Opening(
+    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
+    private static Dictionary<string, Func<Locale, string>> Widest() => new()
+    {
+        ["status"] = static l => new[] { Str.Details_Battery_Charging, Str.Details_Battery_Full, Str.Details_Battery_PluggedIn, Str.Details_Battery_OnBattery }.Select(s => Strings.Get(l, s)).MaxBy(HeroFit.Ems)!,
+        ["time"] = static l => BatteryDetailRules.Hours(l, new TimeSpan(88, 59, 0)),
+        ["fullCapacity"] = static l => BatteryDetailRules.WattHours(l, 888_800),
+        ["designCapacity"] = static l => BatteryDetailRules.WattHours(l, 888_800),
+        ["cycles"] = static l => LocaleFormat.Integer(l, 88888),
+        ["rate"] = static l => BatteryDetailRules.Watts(l, 888_800),
+        ["voltage"] = static l => BatteryDetailRules.Volts(l, 88_888),
+    };
+
+    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10): their least width holds the longest.</summary>
+    private static IEnumerable<string> Reasons(Locale locale) => [Strings.Get(locale, Str.Shell_Meter_Unavailable), Strings.Get(locale, Str.WidgetsB_Battery_None)];
+
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(MetricKind.Opening(
     [
         new("batteryStatus", "status", Glyphs.Battery, MetricHistory.None, Str.Details_Battery_Status.Local(), BatteryFactsStr.BatteryFacts_BatteryStatus_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryStatus_Desc.Local(),
             ["battery", "status", "charging", "plugged in"], () => new BatteryStatusConfig()),
@@ -51,7 +66,7 @@ internal static class BatteryKinds
             ["battery", "chemistry", "lithium", "li-ion"], () => new BatteryChemistryConfig()),
         new("batteryManufacturer", "manufacturer", Glyphs.Tag, MetricHistory.None, Str.Details_Battery_Manufacturer.Local(), BatteryFactsStr.BatteryFacts_BatteryManufacturer_Label.Local(), BatteryFactsStr.BatteryFacts_BatteryManufacturer_Desc.Local(),
             ["battery", "manufacturer", "maker", "vendor"], () => new BatteryManufacturerConfig()),
-    ], MetricOpens.Battery);
+    ], MetricOpens.Battery), Widest(), "status"), Reasons);
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);

@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Widget.AirFacts;
@@ -28,7 +29,36 @@ namespace Themia.Widget.AirFacts;
 /// </summary>
 internal static class AirKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } = Graphed(MetricKind.Opening(
+    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
+    private static Dictionary<string, Func<Locale, string>> Widest()
+    {
+        static string Longest(IEnumerable<string> texts) => texts.MaxBy(HeroFit.Ems) ?? string.Empty;
+        var bands = Enum.GetValues<AirBand>().SelectMany(b => new[] { AirFactRules.Band(AirQualityScale.European, b), AirFactRules.Band(AirQualityScale.Us, b) });
+        var levels = Enum.GetValues<PollenLevel>().Select(AirFactRules.Level);
+        var widest = new Dictionary<string, Func<Locale, string>>
+        {
+            [nameof(AirFactKind.Index)] = _ => $"{LocaleFormat.Number(500, 0)} · {Longest(bands)}",
+            [nameof(AirFactKind.Uv)] = _ => $"{LocaleFormat.Number(12, 1)} · {Longest(Enum.GetValues<UvLevel>().Select(AirFactRules.Uv))}",
+            [nameof(AirFactKind.Pm25)] = static _ => AirFactRules.Concentration(888),
+            [nameof(AirFactKind.Pm10)] = static _ => AirFactRules.Concentration(888),
+            [nameof(AirFactKind.Ozone)] = static _ => AirFactRules.Concentration(888),
+            [nameof(AirFactKind.Pollen)] = _ => Longest(Enum.GetValues<PollenType>().SelectMany(t => levels.Select(l => $"{AirFactRules.PollenName(t)} · {l}")).Append(AirFactsStr.Online_Air_PollenNone.Text())),
+        };
+        foreach (var pollen in new[] { AirFactKind.Alder, AirFactKind.Birch, AirFactKind.Grass, AirFactKind.Mugwort, AirFactKind.Olive, AirFactKind.Ragweed })
+        {
+            widest[pollen.ToString()] = _ => Longest(levels);
+        }
+
+        return widest;
+    }
+
+    /// <summary>The kinds whose value is words (a band, a level): the tile draws them at the default size (WR-91).</summary>
+    private static readonly string[] Words = ["Index", "Uv", "Pollen", "Alder", "Birch", "Grass", "Mugwort", "Olive", "Ragweed"];
+
+    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10, the face kept loading, offline or empty): the longest held.</summary>
+    private static IEnumerable<string> Reasons(Locale locale) => [.. new[] { Str.Shell_Fetch_Loading, Str.Shell_Fetch_Offline, Str.Shell_Fetch_Empty }.Select(s => Strings.Get(locale, s))];
+
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(Graphed(MetricKind.Opening(
     [
         new("airIndex", "Index", AirFactRules.Leaf, MetricHistory.Series, AirFactsStr.AirFacts_AirIndex_Label.Local(), AirFactsStr.AirFacts_AirIndex_Label.Local(), AirFactsStr.AirFacts_AirIndex_Desc.Local(),
             ["air quality", "aqi", "index", "smog", "pollution", "graph", "air"], () => new AirIndexConfig()) { Gauge = MetricGauge.AirIndex },
@@ -54,7 +84,7 @@ internal static class AirKinds
             ["olive", "pollen", "allergy", "hay fever"], () => new AirOliveConfig()),
         new("airRagweed", "Ragweed", AirFactRules.Leaf, MetricHistory.Readings, AirFactsStr.Online_Air_PollenType_Ragweed.Local(), AirFactsStr.AirFacts_AirRagweed_Label.Local(), AirFactsStr.AirFacts_AirRagweed_Desc.Local(),
             ["ragweed", "pollen", "allergy", "hay fever"], () => new AirRagweedConfig()),
-    ], MetricOpens.Weather));
+    ], MetricOpens.Weather)), Widest(), Words), Reasons);
 
     /// <summary>
     /// [S-14710] [S-14713] Each pollutant's and the index's graph over the place's air hours (the weather graphs' types, the

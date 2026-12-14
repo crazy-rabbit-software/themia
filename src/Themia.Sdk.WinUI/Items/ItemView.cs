@@ -22,6 +22,12 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
     /// <summary>[S-18649] The kind's widest value (<see cref="Themia.Sdk.Bases.ITileValue"/>): a tile's value draws at the one step it fits; null for none.</summary>
     public Themia.Sdk.Kit.ReadoutText? Widest { get; init; }
 
+    /// <summary>
+    /// [S-19407] The value block's room held to this widest value in a row and a thin row (WR-15): the arrow and the figure stand
+    /// still as the reading runs, the figure on the block's end; null for the value's own width.
+    /// </summary>
+    public Themia.Sdk.Kit.ReadoutText? Held { get; init; }
+
     /// <summary>Whether <paramref name="item"/> draws <paramref name="part"/>: it has one and the user did not leave it out.</summary>
     public bool Draws(Item item, ItemPart part) => item.Has(part) && !Hidden.Contains(part);
 }
@@ -600,6 +606,7 @@ public sealed partial class ItemView : Grid
         // [S-18681] A tile whose kind states its widest value without a unit draws the number alone (WR-56: the stock's price).
         var bare = _tile && draw.Widest is { } widest && string.IsNullOrWhiteSpace(widest.Unit);
         ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null, unit: !bare);
+        HoldValue(!_tile && !_vertical && _style != ItemStyle.Table && _figure.Visibility == Visibility.Visible ? draw.Held : null);
         if (_tile)
         {
             // [S-18649] One value size per kind (WR-51): its widest value's step, never the value's own.
@@ -693,19 +700,11 @@ public sealed partial class ItemView : Grid
                 // [S-17730] One line: the number, a space and its unit at the number's size, regular and secondary; the number
                 // alone where it has no unit (a Turkish "%55" is all figure). [S-17740] The same line in every arrangement.
                 _figure.Visibility = Visibility.Visible;
-                _figure.Inlines.Clear();
-                _figure.Inlines.Add(new Run { Text = end.Value });
-                if (end.Unit.Trim() is { Length: > 0 } of)
+                Runs(_figure, end.Value, end.Unit, unit);
+                if (!unit && end.Unit.Trim() is { Length: > 0 } of)
                 {
-                    if (unit)
-                    {
-                        _figure.Inlines.Add(new Run { Text = " " + of, FontWeight = Microsoft.UI.Text.FontWeights.Normal, Foreground = Family.Brush(ColourRole.TextSecondary) });
-                    }
-                    else
-                    {
-                        // [S-18681] The unit the tile leaves out is in the value's tooltip.
-                        ToolTipService.SetToolTip(_figure, end.Value + " " + of);
-                    }
+                    // [S-18681] The unit the tile leaves out is in the value's tooltip.
+                    ToolTipService.SetToolTip(_figure, end.Value + " " + of);
                 }
 
                 return;
@@ -718,6 +717,63 @@ public sealed partial class ItemView : Grid
                 _second.Visibility = Shown(end.Second.Length > 0);
                 return;
         }
+    }
+
+    /// <summary>
+    /// [S-17730] A reading's runs on <paramref name="line"/>: its figure, then a space and its unit (where <paramref name="unit"/>)
+    /// regular and secondary; [S-19406] a reading of several figures ("3.4 GB / 7.8 GB") each figure so and each unit so (WR-11).
+    /// </summary>
+    private static void Runs(TextBlock line, string value, string unit, bool withUnit)
+    {
+        line.Inlines.Clear();
+        var parts = withUnit && unit.Trim().Length == 0 ? Themia.Sdk.Kit.ReadoutRules.Parts(value) : [(value, true)];
+        foreach (var (text, figure) in parts)
+        {
+            line.Inlines.Add(figure ? new Run { Text = text } : UnitRun(text));
+        }
+
+        if (withUnit && unit.Trim() is { Length: > 0 } of)
+        {
+            line.Inlines.Add(UnitRun(" " + of));
+        }
+    }
+
+    private static Run UnitRun(string text)
+        => new() { Text = text, FontWeight = Microsoft.UI.Text.FontWeights.Normal, Foreground = Family.Brush(ColourRole.TextSecondary) };
+
+    private TextBlock? _probe;
+    private Themia.Sdk.Kit.ReadoutText? _heldValue;
+
+    /// <summary>
+    /// [S-19407] Hold the figure's room to <paramref name="held"/> as drawn in the figure's type (WR-15: the kind's widest value,
+    /// so the arrow and the figure never move as the reading runs), the figure on its end; null lets it go. The value's line is
+    /// marked a held reading's box.
+    /// </summary>
+    private void HoldValue(Themia.Sdk.Kit.ReadoutText? held)
+    {
+        if (held is not { } widest)
+        {
+            _figure.MinWidth = 0;
+            HoldMark.Forget(_line);
+            return;
+        }
+
+        if (_heldValue != widest || _probe is null || _probe.FontSize != _figure.FontSize)
+        {
+            _probe ??= new TextBlock { TextWrapping = TextWrapping.NoWrap };
+            _probe.FontFamily = _figure.FontFamily;
+            _probe.FontSize = _figure.FontSize;
+            _probe.FontWeight = _figure.FontWeight;
+            _probe.CharacterSpacing = _figure.CharacterSpacing;
+            Family.Figures(_probe);
+            Runs(_probe, widest.Value, widest.Unit, true);
+            _probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            _heldValue = widest;
+        }
+
+        _figure.MinWidth = Math.Ceiling(_probe.DesiredSize.Width);
+        _figure.TextAlignment = TextAlignment.Right;
+        HoldMark.Mark(_line);
     }
 
     /// <summary>

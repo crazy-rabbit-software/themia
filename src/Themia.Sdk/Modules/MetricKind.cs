@@ -47,6 +47,44 @@ public sealed record MetricKind(
     /// </summary>
     public MetricGauge? Gauge { get; init; }
 
+    /// <summary>
+    /// [S-19403] Its widest value as its family writes it in a language (each figure at its widest, its unit; the longest of its
+    /// words), where the one every metric states is too narrow for it (<c>MetricRules.WidestValue</c>); null for that one. Its
+    /// least width holds it whole and its value block holds its room ([S-19407]).
+    /// </summary>
+    public Func<Locale, string>? Widest { get; init; }
+
+    /// <summary>
+    /// [S-19403] Whether its value is words or a long text (a description, an address, a used of a whole): the tile draws it at
+    /// the one default value size and cuts it (WR-91, owner 2026-12-14: "they should get the same tile layout for now").
+    /// </summary>
+    public bool Long { get; init; }
+
+    /// <summary>
+    /// [S-19403] What it says in a language where it has no reading (its compact line, [S-19401]): its least width holds the
+    /// longest whole (WR-10); empty for a kind that always has one.
+    /// </summary>
+    public Func<Locale, IEnumerable<string>> Reasons { get; init; } = static _ => [];
+
+    /// <summary>[S-19403] <paramref name="kinds"/>, each saying <paramref name="reasons"/> without a reading: a family's one source's.</summary>
+    public static IReadOnlyList<MetricKind> Saying(IReadOnlyList<MetricKind> kinds, Func<Locale, IEnumerable<string>> reasons)
+    {
+        ArgumentNullException.ThrowIfNull(kinds);
+        ArgumentNullException.ThrowIfNull(reasons);
+        return [.. kinds.Select(kind => kind with { Reasons = reasons })];
+    }
+
+    /// <summary>
+    /// [S-19403] <paramref name="kinds"/>, those named (by their key) in <paramref name="widest"/> stating that widest value, those
+    /// in <paramref name="long"/> long values (<see cref="Long"/>).
+    /// </summary>
+    public static IReadOnlyList<MetricKind> Stating(IReadOnlyList<MetricKind> kinds, IReadOnlyDictionary<string, Func<Locale, string>> widest, params string[] @long)
+    {
+        ArgumentNullException.ThrowIfNull(kinds);
+        ArgumentNullException.ThrowIfNull(widest);
+        return [.. kinds.Select(kind => (widest.TryGetValue(kind.Key, out var own) ? kind with { Widest = own } : kind) with { Long = @long.Contains(kind.Key) })];
+    }
+
     /// <summary>[S-14706] <paramref name="kinds"/>, each opening <paramref name="open"/>: a family's one source.</summary>
     public static IReadOnlyList<MetricKind> Opening(IReadOnlyList<MetricKind> kinds, MetricOpen open)
     {

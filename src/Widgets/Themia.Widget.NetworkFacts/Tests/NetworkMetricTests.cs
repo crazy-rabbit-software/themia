@@ -12,7 +12,7 @@ namespace Themia.Widget.NetworkFacts.Tests;
 public sealed class NetworkMetricTests
 {
     [Fact]
-    public void S19401_the_public_address_while_it_is_asked_reads_dashes_and_says_checking_under_its_name()
+    public void S14640_the_public_address_while_it_is_asked_reads_dashes_and_says_checking_under_its_name()
     {
         // WR-53: loading keeps the face with "--"; WR-10: the reason its compact line, never a word in the value's slot.
         var sheet = NetworkDetailRules.Sheet(Locale.En, new ThroughputSample(0, 0, [], 0, 0), new Dictionary<string, string>(), new PublicAddressReading(PublicAddressState.Checking));

@@ -103,14 +103,15 @@ public static class ItemBases
     /// item tall and 220..520 wide, a new one 300, never narrower than its lead, the start of its subtitle
     /// (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/>; [S-18685] the tile is at least and at first its
     /// one cell and grows scaled as one (WR-60), its height held to its shape. <paramref name="count"/> such items (a price and
-    /// its holding) stand down in a row base, side by side in the tile.
+    /// its holding) stand down in a row base, side by side in the tile. [S-19403] <paramref name="whole"/>: the line is held
+    /// whole, its title and subtitle (<paramref name="widestLine"/> their room, uncut).
     /// </summary>
-    public static WidgetSizing Face(ItemBase itemBase, ItemShape shape, double widestLine, double end, int count = 1)
+    public static WidgetSizing Face(ItemBase itemBase, ItemShape shape, double widestLine, double end, int count = 1, bool whole = false)
     {
         count = Math.Max(1, count);
         if (itemBase == ItemBase.Row)
         {
-            return ItemLayout.Face(shape, widestLine, end, count);
+            return ItemLayout.Face(shape, widestLine, end, count, whole);
         }
 
         var grid = ItemGrid.Default();
@@ -126,7 +127,7 @@ public static class ItemBases
         h *= count;
 
         var lead = shape.Lead ? LeadSide(itemBase) + FamilySpace.GlyphGap : 0;
-        var least = Math.Max(ItemLayout.LeastWidth, Math.Ceiling(Math.Min(widestLine, FamilySpace.ColumnGap * 8) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
+        var least = Math.Max(ItemLayout.LeastWidth, Math.Ceiling(ItemLayout.LineRoom(widestLine, whole) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
         return WidgetSizing.Range(new(least, h), new(Math.Max(ItemLayout.NaturalWidth, least), h), new(Math.Max(ItemLayout.MostWidth, least), h)) with { KeepsHeight = true };
     }
 }

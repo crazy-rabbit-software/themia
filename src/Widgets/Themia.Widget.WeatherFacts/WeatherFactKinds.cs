@@ -28,7 +28,22 @@ namespace Themia.Widget.WeatherFacts;
 /// </summary>
 internal static class WeatherFactKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } =
+    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
+    private static Dictionary<string, Func<Locale, string>> Widest() => new()
+    {
+        [nameof(WeatherFactKind.Today)] = static l => WeatherReport.HighLow(l, -88, -88),
+        [nameof(WeatherFactKind.Wind)] = static l => WeatherReport.WindFrom(l, 888, 337.5),
+        [nameof(WeatherFactKind.Precipitation)] = static l => new[] { WeatherReport.Precipitation(l, 888.8), WeatherReport.Chance(l, 100) }.MaxBy(HeroFit.Ems)!,
+        [nameof(WeatherFactKind.Pressure)] = static _ => WeatherReport.Pressure(8888),
+        [nameof(WeatherFactKind.Gusts)] = static _ => WeatherReport.Wind(888),
+        [nameof(WeatherFactKind.Sunrise)] = static l => new[] { WeatherReport.Clock(l, new TimeOnly(12, 58)), WeatherReport.Clock(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
+        [nameof(WeatherFactKind.Sunset)] = static l => new[] { WeatherReport.Clock(l, new TimeOnly(12, 58)), WeatherReport.Clock(l, new TimeOnly(22, 58)) }.MaxBy(HeroFit.Ems)!,
+    };
+
+    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10, the face kept loading, offline or empty): the longest held.</summary>
+    private static IEnumerable<string> Reasons(Locale locale) => [.. new[] { Str.Shell_Fetch_Loading, Str.Shell_Fetch_Offline, Str.Shell_Fetch_Empty }.Select(s => Strings.Get(locale, s))];
+
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(
     [
         Kind(WeatherFactKind.Temperature, "weatherTemperature", WeatherFactsStr.WeatherFacts_Temperature_Label.Local(), WeatherFactsStr.WeatherFacts_Temperature_Label.Local(), WeatherFactsStr.WeatherFacts_Temperature_Desc.Local(),
             ["temperature", "degrees", "warm", "cold", "graph", "hourly", "weather"], () => new WeatherTemperatureConfig()),
@@ -54,7 +69,7 @@ internal static class WeatherFactKinds
             ["sunrise", "dawn", "morning", "sun", "weather"], () => new WeatherSunriseConfig()),
         Kind(WeatherFactKind.Sunset, "weatherSunset", Str.WidgetUi_Sunset.Local(), WeatherFactsStr.WeatherFacts_Sunset_Label.Local(), WeatherFactsStr.WeatherFacts_Sunset_Desc.Local(),
             ["sunset", "dusk", "evening", "sun", "weather"], () => new WeatherSunsetConfig()),
-    ];
+    ], Widest(), nameof(WeatherFactKind.Today), nameof(WeatherFactKind.Wind)), Reasons);
 
     /// <summary>The kind showing <paramref name="fact"/>.</summary>
     public static MetricKind Of(WeatherFactKind fact) => All[(int)fact];

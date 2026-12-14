@@ -23,7 +23,19 @@ namespace Themia.Widget.DriveFacts;
 /// </summary>
 internal static class DriveKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Opening(
+    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
+    private static Dictionary<string, Func<Locale, string>> Widest() => new()
+    {
+        ["used"] = static l => Formatting.Bytes(l, 1023d * (1UL << 40)),
+        ["free"] = static l => Formatting.Bytes(l, 1023d * (1UL << 40)),
+        ["capacity"] = static l => Formatting.Bytes(l, 1023d * (1UL << 40)),
+        ["type"] = static l => new[] { VolumeKind.Fixed, VolumeKind.Removable, VolumeKind.Optical, VolumeKind.Network, VolumeKind.RamDisk }.Select(k => DriveRules.Description(l, new DriveEntry("Z:\\", k, DriveState.Ready, FileSystem: "exFAT"))).MaxBy(HeroFit.Ems)!,
+    };
+
+    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10): their least width holds the longest.</summary>
+    private static IEnumerable<string> Reasons(Locale locale) => [.. new[] { Str.Drives_NoMedia, Str.Drives_Pending, Str.Drives_Disconnected, Str.Details_Disk_NotConnected }.Select(s => Strings.Get(locale, s))];
+
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(MetricKind.Opening(
     [
         new("driveUsed", "used", Glyphs.Disk, MetricHistory.Readings, Str.Details_Drive_Used.Local(), DriveFactsStr.DriveFacts_DriveUsed_Label.Local(), DriveFactsStr.DriveFacts_DriveUsed_Desc.Local(),
             ["drive", "disk", "used", "storage"], () => new DriveUsedConfig()) { Gauge = MetricGauge.Drive(used: true) },
@@ -35,7 +47,7 @@ internal static class DriveKinds
             ["drive", "disk", "file system", "ntfs", "exfat", "fat32"], () => new DriveFileSystemConfig()),
         new("driveType", "type", Glyphs.Disk, MetricHistory.None, Str.Details_Drive_Type.Local(), DriveFactsStr.DriveFacts_DriveType_Label.Local(), DriveFactsStr.DriveFacts_DriveType_Desc.Local(),
             ["drive", "disk", "type", "usb", "network drive", "ssd"], () => new DriveTypeConfig()),
-    ], MetricOpens.Drive);
+    ], MetricOpens.Drive), Widest(), "type"), Reasons);
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);

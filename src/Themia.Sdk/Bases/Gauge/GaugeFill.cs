@@ -55,6 +55,12 @@ public readonly record struct GaugeSpec(ReadoutText Worst, bool Title = false, i
     /// <summary>The lines under the value: one at most.</summary>
     public int Lines => Title ? 1 : 0;
 
+    /// <summary>
+    /// [S-19407] Its glyph and value held to <see cref="Worst"/>'s box (WR-15): a figure shorter than the widest is padded at its
+    /// start, so neither moves as the reading runs ("0 %" to "12 %"); false sizes the line by what it shows.
+    /// </summary>
+    public bool Held { get; init; }
+
     /// <summary>[S-17841] The widest reading as the gauge draws it: its unit on the value's line at the value's size.</summary>
     public ReadoutText Drawn => Worst with { UnitAtValue = true };
 }

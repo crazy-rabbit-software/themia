@@ -21,7 +21,20 @@ namespace Themia.Widget.NetworkFacts;
 /// </summary>
 internal static class NetworkKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Opening(
+    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
+    private static Dictionary<string, Func<Locale, string>> Widest() => new()
+    {
+        ["localAddress"] = static _ => "888.888.888.888",
+        ["publicAddress"] = static _ => "8888:8888:8888:8888:8888:8888:8888:8888",
+        ["received"] = static l => Formatting.Bytes(l, (1023UL << 30)),
+        ["sent"] = static l => Formatting.Bytes(l, (1023UL << 30)),
+        ["linkSpeed"] = static l => NetworkDetailRules.LinkSpeed(l, 888_800_000),
+    };
+
+    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10): their least width holds the longest.</summary>
+    private static IEnumerable<string> Reasons(Locale locale) => [Strings.Get(locale, Str.WidgetsB_Meters_Unavailable), Strings.Get(locale, Str.Details_Network_Checking), Strings.Get(locale, Str.NetworkAdapter_GoneUnnamed)];
+
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(MetricKind.Opening(
     [
         new("networkLocalAddress", "localAddress", Glyphs.Network, MetricHistory.None, Str.Details_Network_LocalAddress.Local(), NetworkFactsStr.NetworkFacts_NetworkLocalAddress_Label.Local(), NetworkFactsStr.NetworkFacts_NetworkLocalAddress_Desc.Local(),
             ["ip address", "local address", "ipv4", "ipv6", "lan"], () => new NetworkLocalAddressConfig()),
@@ -33,7 +46,7 @@ internal static class NetworkKinds
             ["link speed", "connection speed", "mbps", "gbps", "wifi", "ethernet"], () => new NetworkLinkSpeedConfig()),
         new("networkPublicAddress", "publicAddress", Glyphs.Globe, MetricHistory.None, Str.Details_Network_PublicAddress.Local(), NetworkFactsStr.NetworkFacts_NetworkPublicAddress_Label.Local(), NetworkFactsStr.NetworkFacts_NetworkPublicAddress_Desc.Local(),
             ["public ip", "public address", "external ip", "wan"], () => new NetworkPublicAddressConfig()),
-    ], MetricOpens.Network);
+    ], MetricOpens.Network), Widest(), "localAddress", "publicAddress"), Reasons);
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);

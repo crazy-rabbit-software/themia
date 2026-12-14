@@ -22,7 +22,20 @@ namespace Themia.Widget.GpuFacts;
 /// </summary>
 internal static class GpuKinds
 {
-    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Opening(
+    /// <summary>[S-19403] The widest value of each kind wider than every metric's one, as the family writes it (WR-10, WR-15).</summary>
+    private static Dictionary<string, Func<Locale, string>> Widest() => new()
+    {
+        ["dedicated"] = static l => MemoryDetailRules.UsedOfTotal(l, (1023UL << 30), (1023UL << 30)),
+        ["shared"] = static l => MemoryDetailRules.UsedOfTotal(l, (1023UL << 30), (1023UL << 30)),
+        ["fan"] = static l => Strings.Format(l, Str.Details_Units_Rpm, ("value", LocaleFormat.Integer(l, 8888))),
+        ["clock"] = static l => GpuDetailRules.Megahertz(l, 8888),
+        ["memoryClock"] = static l => GpuDetailRules.Megahertz(l, 8888),
+    };
+
+    /// <summary>[S-19403] What the family's kinds say without a reading (WR-10): their least width holds the longest.</summary>
+    private static IEnumerable<string> Reasons(Locale locale) => [Strings.Get(locale, Str.WidgetsB_Meters_Unavailable), GpuFactsStr.Details_Gpu_None.Local().Text(locale)];
+
+    public static IReadOnlyList<MetricKind> All { get; } = MetricKind.Saying(MetricKind.Stating(MetricKind.Opening(
     [
         new("gpuDedicatedMemory", "dedicated", Glyphs.Memory, MetricHistory.Readings, Str.Details_Gpu_Dedicated.Local(), GpuFactsStr.GpuFacts_GpuDedicatedMemory_Label.Local(), GpuFactsStr.GpuFacts_GpuDedicatedMemory_Desc.Local(),
             ["gpu", "graphics", "video memory", "vram", "dedicated memory"], () => new GpuDedicatedMemoryConfig()),
@@ -36,7 +49,7 @@ internal static class GpuKinds
             ["gpu", "graphics", "clock", "core clock", "mhz"], () => new GpuClockConfig()),
         new("gpuMemoryClock", "memoryClock", Glyphs.Gauge, MetricHistory.Readings, Str.Details_Gpu_MemoryClock.Local(), GpuFactsStr.GpuFacts_GpuMemoryClock_Label.Local(), GpuFactsStr.GpuFacts_GpuMemoryClock_Desc.Local(),
             ["gpu", "graphics", "memory clock", "mhz"], () => new GpuMemoryClockConfig()),
-    ], MetricOpens.TaskManager);
+    ], MetricOpens.TaskManager), Widest(), "dedicated", "shared"), Reasons);
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);
