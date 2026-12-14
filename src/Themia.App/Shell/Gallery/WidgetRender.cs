@@ -549,7 +549,7 @@ internal static class WidgetRender
                 CheckedSize.Min => sizing.Min,
                 CheckedSize.Natural => sizing.Natural,
                 CheckedSize.Max => SizeStretch.Large(sizing),
-                _ => new SizeDip(tier.Width, tier.Height),
+                _ => Asked(tier.Name) ?? new SizeDip(tier.Width, tier.Height),
             };
 
             var box = Stretched(sizing.Fit(asked));
@@ -558,6 +558,20 @@ internal static class WidgetRender
 
         Arrange(page, cards, labels, drawn);
         return drawn;
+    }
+
+    /// <summary>
+    /// [S-11603] The box a <c>--sizes WxH</c> tier asked for (its name), not the one the first config's sizing fitted it to: a
+    /// state drawing another config (a metric's <c>line</c>, Graph below) is fitted from what was asked, as <c>--style</c> is.
+    /// </summary>
+    private static SizeDip? Asked(string name)
+    {
+        var parts = name.Split('x');
+        return parts.Length == 2
+            && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var w)
+            && double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var h)
+            ? new SizeDip(w, h)
+            : null;
     }
 
     /// <summary>
