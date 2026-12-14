@@ -126,7 +126,13 @@ public sealed class ItemGraphTests
         Assert.Equal(ChartType.Area, area.Type);
         Assert.Equal(type, typed.Type);
         Assert.Equal(ChartDetail.Simple, typed.Detail);
-        Assert.Equal(area.Series, typed.Series);
+        Assert.Equal(area.Series.Select(s => s.Value), typed.Series.Select(s => s.Value));
+        if (type != ChartType.Bars)
+        {
+            // Columns stand on their slots edge to edge, each whole (S17601_a_graphs_columns_…); every other type on the same points.
+            Assert.Equal(area.Series, typed.Series);
+        }
+
         Assert.Equal((area.Low, area.High), (typed.Low, typed.High));
         Assert.Contains(type, ChartLooks.Graphs);
     }
