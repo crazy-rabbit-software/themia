@@ -125,7 +125,8 @@ public static class ItemGraphs
     /// area line unless it says another), Simple, no words written. A span of more values than the plot has slots for (<see cref="MeterTiming.MinSlotWidth"/> each) folds
     /// neighbours into one (<see cref="MeterTiming.Fold"/>: their peak on a <see cref="ItemGraphScale.Peak"/> scale, their mean
     /// otherwise); the newest on the right edge, a history still filling its slots growing in from the right ([S-6331]); a gap
-    /// left out; with fewer than two values the plot lies at its baseline (WR-10).
+    /// left out; with fewer than two values the plot lies at its baseline (WR-10). Columns (<see cref="ChartType.Bars"/>) stand on
+    /// their slots edge to edge, each whole inside the plot (<see cref="ChartPlot.BarX"/>).
     /// </summary>
     public static ChartModel Model(ItemGraph graph, double width)
     {
@@ -156,6 +157,13 @@ public static class ItemGraphs
 
         var second = graph.Second is { Count: > 0 } ? Folded(graph.Second) : [];
         var xs = SparkSlots.Layout(first.Length, first.Length, 1, count, width, FamilyShape.Stroke).X;
+        if (graph.Type == ChartType.Bars)
+        {
+            // Columns stand whole inside the plot (owner, 2026-11-19: "Plot edge to edge"): the first's left side on its left
+            // edge, the last's right side on its right, never a column's middle on an edge, half of it cut ([S-16450]).
+            xs = [.. xs.Select((_, i) => ChartPlot.BarX(count - xs.Length + i, count, width))];
+        }
+
         ChartSample[] Trace(double[] values)
         {
             // The newest value at the newest slot: a shorter series stands at the right end of the slots.

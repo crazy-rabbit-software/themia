@@ -552,7 +552,7 @@ public sealed partial class Chart : Grid
             {
                 if (rests)
                 {
-                    Add(new Border { Width = width, Height = least, CornerRadius = Family.Round(width, least), Background = Family.Brush(ColourRole.Track) }, sample.X - (width / 2), plot.Foot - least);
+                    Add(new Border { Width = width, Height = least, CornerRadius = Family.Round(width, least), Background = Family.Brush(ColourRole.Track) }, Inside(sample.X), plot.Foot - least);
                 }
 
                 continue;
@@ -562,8 +562,11 @@ public sealed partial class Chart : Grid
             var height = Math.Max(least, share * plot.Room);
             var bar = new Border { Width = width, Height = height, CornerRadius = Family.Round(width, height) };
             Paint(bar, sample.Role);
-            Add(bar, sample.X - (width / 2), plot.Foot - height);
+            Add(bar, Inside(sample.X), plot.Foot - height);
         }
+
+        // A column is never cut by the plot's edge: one centred nearer it than half its width stands against it.
+        double Inside(double x) => Math.Clamp(x - (width / 2), 0, Math.Max(0, w - width));
     }
 
     /// <summary>[S-6750] The candles of the samples: as many periods as the width has slots for.</summary>
