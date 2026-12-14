@@ -4940,6 +4940,12 @@ Themia's own accounts, the source of mail, calendar, contacts and tasks. Ported 
 - **[S-1784]** The loopback listens on 127.0.0.1 and, on the same port, on ::1, so a `localhost`
   redirect lands whichever address the browser tries first; without ::1 (IPv6 off, port taken there)
   it carries on with 127.0.0.1 alone, which browsers fall back to.
+- **[S-19500]** The page the browser is left on after a sign-in (owner 2026-12-14: "should look nicer.
+  right now it is just the text basically") is a card on Themia's amber glow: Themia's mark with a
+  green tick (signed in) or a red mark of warning (not completed), THEMIA, the heading and the line of
+  [S-527]. One page, no script, nothing fetched (the mark is inline SVG); light or dark after the
+  browser's scheme; right to left in Arabic, Urdu and Persian; heading and line HTML-encoded
+  (`SignInPage.Html`).
 
 Not ported: the anonymous endpoint probe and its preset health badges ([S-46], [S-48]) — the presets
 here are a fill-in table and the add itself is the check; the two-page preset picker and brand icons

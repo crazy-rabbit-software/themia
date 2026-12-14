@@ -196,11 +196,11 @@ internal sealed class Loopback : IDisposable
             _ => ("200 OK", Str.Shell_Accounts_NotCompleted.Text(), Str.Shell_Accounts_PageFailedBody.Text()),
         };
 
+        // [S-19500] Themia's mark with a tick or a mark of warning, its name and the two lines.
         var body = heading is null
             ? string.Empty
-            : $"<!doctype html><html lang=\"{LanguageResolver.Code(Strings.Current)}\"><head><meta charset=\"utf-8\"><title>Themia</title></head>"
-                + "<body style=\"font-family:system-ui;margin:4rem auto;max-width:28rem\">"
-                + $"<h1>{heading}</h1><p>{text}</p></body></html>";
+            : SignInPage.Html(LanguageResolver.Code(Strings.Current), TextDirection.IsRightToLeft(Strings.Current),
+                heading, text!, kind == RedirectKind.Code);
 
         var bytes = Encoding.UTF8.GetBytes(body);
         var head = $"HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {bytes.Length.ToString(CultureInfo.InvariantCulture)}\r\nConnection: close\r\n\r\n";
