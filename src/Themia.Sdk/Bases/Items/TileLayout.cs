@@ -133,7 +133,8 @@ public static class TileLayout
     public static double LineWidth(TypeStep step, ReadoutText text)
     {
         var unit = (text.Unit ?? string.Empty).Trim();
-        return Math.Ceiling((HeroFit.Ems(text.Value) + (unit.Length > 0 ? HeroFit.Ems(" " + unit) : 0)) * step.FontSize);
+        return Math.Ceiling((HeroFit.Ems(text.Value) + (unit.Length > 0 ? HeroFit.Ems(" " + unit) : 0)) * step.FontSize)
+            + (text.Lead ? ItemLayout.ArrowRoom : 0);
     }
 
     /// <summary>

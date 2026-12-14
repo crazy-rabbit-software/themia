@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
+using Glyphs = Themia.App.Shell.Glyphs;
 using Themia.App.Widgets;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
@@ -52,6 +53,9 @@ public sealed partial class ItemView : Grid
     private readonly TextBlock _subtitle;
     private readonly TextBlock _note;
     private readonly TextBlock _figure;
+
+    /// <summary>[S-19405] A reading's trend arrow before its figure, on the value's line; collapsed for an end without one.</summary>
+    private readonly FontIcon _arrow = Family.Glyph(Glyphs.TrendFlat, FamilyShape.Icon, ColourRole.TextSecondary);
     private readonly TextBlock _end;
     private readonly TextBlock _second;
     private readonly ItemEndsPanel _ends;
@@ -135,10 +139,21 @@ public sealed partial class ItemView : Grid
         _figure = Line(ItemLayout.ValueTypeOf(density), ColourRole.TextPrimary);
         _figure.TextTrimming = TextTrimming.None;
         Family.Figures(_figure);
-        _line = new Grid { Children = { _figure, _ends, _action } };
-        foreach (var part in new FrameworkElement[] { _figure, _ends, _action })
+        _line = new Grid { Children = { _arrow, _figure, _ends, _action } };
+        foreach (var part in new FrameworkElement[] { _arrow, _figure, _ends, _action })
         {
             part.VerticalAlignment = vertical ? VerticalAlignment.Top : VerticalAlignment.Center;
+        }
+
+        // [S-19405] The arrow stands before the figure on its line, its gap after it; the end's other parts in the second column.
+        _line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _arrow.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
+        _arrow.Visibility = Visibility.Collapsed;
+        _arrow.IsHitTestVisible = false;
+        foreach (var part in new FrameworkElement[] { _figure, _ends, _action })
+        {
+            Grid.SetColumn(part, 1);
         }
 
         _block = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Stretch, Children = { _line } };
@@ -650,6 +665,7 @@ public sealed partial class ItemView : Grid
     private void ShowEnd(ItemEnd? end, bool unit = true)
     {
         ToolTipService.SetToolTip(_figure, null);
+        ShowArrow(end is { Kind: ItemEndKind.Reading } ? end.Arrow : null);
         _action.Visibility = Visibility.Collapsed;
         _ends.Visibility = Visibility.Collapsed;
         _figure.Visibility = Visibility.Collapsed;
@@ -702,6 +718,23 @@ public sealed partial class ItemView : Grid
                 _second.Visibility = Shown(end.Second.Length > 0);
                 return;
         }
+    }
+
+    /// <summary>
+    /// [S-19405] A reading's trend arrow: its glyph before the figure in the secondary role, its room kept blank while it has none
+    /// (empty), no room at all for an end without one (null).
+    /// </summary>
+    private void ShowArrow(string? arrow)
+    {
+        if (arrow is null)
+        {
+            _arrow.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        _arrow.Visibility = Visibility.Visible;
+        _arrow.Glyph = arrow.Length > 0 ? arrow : Glyphs.TrendFlat;
+        _arrow.Opacity = arrow.Length > 0 ? 1 : 0;
     }
 
     /// <summary>[S-16956] A table row: each part shown in its column, every row's the same; the end on its column's end.</summary>

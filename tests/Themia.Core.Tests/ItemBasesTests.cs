@@ -50,6 +50,20 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
+    public void S19405_a_reading_s_arrow_is_an_optional_part_of_the_value_its_room_counted_where_the_widest_states_it()
+    {
+        var worst = new ReadoutText("100", "%");
+        Assert.Equal(ItemLayout.ValueWidth(worst) + ItemLayout.ArrowRoom, ItemLayout.ValueWidth(worst with { Lead = true }));
+        Assert.Equal(
+            TileLayout.LineWidth(ItemLayout.ValueType, worst) + ItemLayout.ArrowRoom,
+            TileLayout.LineWidth(ItemLayout.ValueType, worst with { Lead = true }));
+
+        // No arrow by default; an empty one keeps its room blank, so the figure never moves when one arrives.
+        Assert.Null(ItemEnd.Reading("42", "%").Arrow);
+        Assert.Equal(string.Empty, (ItemEnd.Reading("42", "%") with { Arrow = string.Empty }).Arrow);
+    }
+
+    [Fact]
     public void S18641_S18642_S18646_each_base_has_its_size_in_whole_cells()
     {
         // The rows and the tile: one size whatever the parts.

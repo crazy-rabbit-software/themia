@@ -181,8 +181,15 @@ public static class ItemLayout
     public static double ValueWidth(ReadoutText worst)
     {
         var unit = (worst.Unit ?? string.Empty).Trim();
-        return Math.Ceiling((HeroFit.Ems(worst.Value) * ValueType.FontSize) + (unit.Length > 0 ? HeroFit.Ems(" " + unit) * UnitType.FontSize : 0));
+        return Math.Ceiling((HeroFit.Ems(worst.Value) * ValueType.FontSize) + (unit.Length > 0 ? HeroFit.Ems(" " + unit) * UnitType.FontSize : 0))
+            + (worst.Lead ? ArrowRoom : 0);
     }
+
+    /// <summary>
+    /// [S-19405] The room a reading's trend arrow takes before its figure (<see cref="ItemEnd.Arrow"/>): the 16 glyph and the gap
+    /// after it; a value block whose widest is stated with its lead (<see cref="ReadoutText.Lead"/>) counts it.
+    /// </summary>
+    public const double ArrowRoom = FamilyShape.Icon + FamilySpace.GlyphGap;
 
     /// <summary>
     /// [S-17600] Where an item's end stands across a row <paramref name="width"/> wide (WR-21, owner, 2026-12-08: "the base of
