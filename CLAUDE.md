@@ -54,7 +54,7 @@ Themia.exe --render widget <Kind> <out.png> [w h] [--theme light|dark] [--state 
            # and every look token by its key: vibrancy=1,frostSaturation=1.6,innerSurface=vibrant,rowDividers=inset,... [S-2142]
            # --style: any styled kind in one of its styles [S-6006] (Clock: digital|analog|stacked|flip|word|minimal; --state sample fixes 10:42)
            [--chart area|line|bars|candles] [--detail simple|detailed]   # a graph kind in a chart look [S-6752]
-           [--trend none|arrow|line] [--span n]   # a single metric drawing that trend, its graph over that span [S-14712]
+           [--trend none|arrow] [--span n]   # a single metric drawing that trend (its graph is --style graphBehind|graphBelow), its graph over that span [S-19400]
            [--layout-json <out.json>]   # every card's item boxes, grid pitch and the ink outside its items [S-12831]
            [--hover fx,fy] [--pressed fx,fy]   # the item or control at that point of every card (fractions) as under the pointer [S-12831]
            [--cells across,down]   # as on a display whose grid cells are that much longer (1,1.2: down): the box that much
@@ -224,11 +224,14 @@ and the module test host pick it up; nothing in the app, Core or the SDK is edit
 widgets that share their code (a widget a reading, split from one that showed many: the weather facts, [S-13900])
 is one project marked `[assembly: ThemiaWidgetFamily]` that declares each kind with its own id, module and
 config ([S-6901]); its kinds share one add-page family (`AddFolderId`, `AddTree`). Every one-reading widget is a
-**single metric** on one base (SPEC METRICS, [S-14600]..[S-14607]): its kinds as data (`MetricKind`), a `MetricModule`
-each, the one face `MetricView` (one row at its least, every cell taller too, the face fitting its box by one rule:
-`MetricRules.Look`, the row or the readout over the graph, [S-14700]; the trend None/Arrow/Line, the graph in the chart look
-`IChartLooks` sets, [S-14703]; one item that lights and opens its kind's source, `MetricKind.Opens`, [S-14706]), a
-system family's facts through `SystemMetricPart` on `SystemMetricView`; never a widget of picked facts again. Every widget whose face is a line of text (the user's own
+**single metric**, one item of the item bases (SPEC METRICS, [S-19400]..[S-19404], [S-14602]..[S-14607]; WR-89): its kinds
+as data (`MetricKind`, its gauge range where an arc means something, `MetricKind.Gauge`), a `MetricModule` each, its one Style
+picker (`MetricStyle`: Thin row by default, Row, Tile; Graph behind and Graph below on a kind with a series; Gauge on a kind
+with a range), its sizing the base's own (`MetricRules.Sizing`, never one of its own), the read mapped to the base's record
+(`MetricRules.Item`, `.Graph`, `.Gauge`) and drawn by the one thin view `MetricView`, which builds its style's base view and lays
+nothing out; the trend None or Arrow (the value block's arrow, [S-19405]); the graph's chart type `IChartLooks` sets
+([S-14703]); one item that lights and opens its kind's source (`MetricKind.Opens`, [S-14706]); a system family's facts
+through `SystemMetricPart` on `SystemMetricView`; never a widget of picked facts again, and no readout scaled to its card. Every widget whose face is a line of text (the user's own
 words, the Elements' `text`) is a **text kind** on one base the same way (SPEC TEXTS, [S-14930]..[S-14936]): `TextKind` data,
 a `TextModule` each, the one face `TextView` (one block scaled as one at the content alignment, its line cut at the card's
 edge, `TextRules`; the item that lights and opens its source, `TextKind.Opens`, `ItemLight`). Every widget whose face is one
@@ -341,8 +344,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   viewport; `SpreadStack` lays a family row, `IInked.IsRow`, at its optimal); rows and fills run to the card's edge (no
   content inset; text keeps the item's own); items have no spacing between them (owner, 2026-11-19); what fills the box
   is a one-readout block, which keeps its parts together and scales up as one until its ink fills the height or the
-  width stops it (`ReadingFit`, the rule `BlockLayout`, `LineInk`/`Ink`, [S-12808], [S-12804], [S-14323]), a graph's plot, a
-  single metric's one row (its whole face, [S-14705]) and the month, a grid of the card, not a list, whose cells fill and
+  width stops it (`ReadingFit`, the rule `BlockLayout`, `LineInk`/`Ink`, [S-12808], [S-12804], [S-14323]), a graph's plot and the month, a grid of the card, not a list, whose cells fill and
   whose type grows (`ScaleBox`, [S-12809], WR-9). Never a per-widget stretch of its own. **Growth only as far as the content
   uses it** ([S-17100]..[S-17102], WR-17, owner 2026-11-23: "the height resize should be limited to not exceed where the
   spacings at the bottom or top are not the same as they are in the other widgets too. to some extent limit the aspect ratio
