@@ -69,6 +69,22 @@ public sealed class ItemGraphTests
     }
 
     [Fact]
+    public void S17601_a_graphs_columns_stand_whole_inside_the_plot_edge_to_edge()
+    {
+        // weatherUv's and weatherPrecipitation's bars: never a column's middle on the plot's edge, half of it cut.
+        var hours = Enumerable.Range(0, 24).Select(i => (i % 5) / 5.0).ToArray();
+        var bars = ItemGraphs.Model(new ItemGraph(hours, Type: ChartType.Bars), 300);
+        var width = ChartPlot.BarWidth(300.0 / bars.Series.Count);
+        Assert.Equal(width / 2, bars.Series[0].X, 6);
+        Assert.Equal(300 - (width / 2), bars.Series[^1].X, 6);
+
+        // A history still filling stands at the right end, its columns whole too.
+        var filling = ItemGraphs.Model(new ItemGraph([0.2, 0.4, 0.6], Slots: 60, Added: 3, Type: ChartType.Bars), 300);
+        Assert.Equal(300 - (ChartPlot.BarWidth(300.0 / 60) / 2), filling.Series[^1].X, 6);
+        Assert.True(filling.Series[0].X > 250);
+    }
+
+    [Fact]
     public void S17601_a_graphs_scale_is_fixed_a_rates_peak_or_a_prices_own_range()
     {
         var rate = ItemGraphs.Model(new ItemGraph([10, 40, 20], [5, 60, 1], 0, 30, ItemGraphScale.Peak), 300);

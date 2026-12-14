@@ -15991,7 +15991,9 @@ view (current bluetooth))". The device items below became the item base; their r
   rate's Peak never under High, a price's own Values range), its colour role, the span's slots and how many values the
   series ever had); its chart is the one chart's ([S-6750]) area line, Simple, no words (`ItemGraphs.Model`): the newest at
   the right edge, a history still filling growing in from the right, a span longer than the plot's slots folded (a rate's
-  peak, else the mean, [S-1121]), a gap left out, under two values the plot at its baseline (WR-10). Where it stands is
+  peak, else the mean, [S-1121]), a gap left out, under two values the plot at its baseline (WR-10); columns (the bars chart)
+  stand on their slots edge to edge, the first's left side on the plot's left edge and the last's right side on its right,
+  each whole (`ChartPlot.BarX`; the chart stands a column against the edge rather than cut it). Where it stands is
   `ItemGraphAt`: **Behind** the items, each item's history its own row's box edge to edge (the last to the card's foot),
   drawn at `ItemGraphs.BehindStrength` (0.3 of the chart's own line and wash) so every word and number in front reads in
   both themes (owner, 2026-12-09, asked "Graph behind: may the line run under the item's text?": "Yes, keep it"; not read
