@@ -26,6 +26,24 @@ public sealed class DriveMetricTests
     }
 
     [Fact]
+    public void S14670_a_drive_that_is_gone_reads_dashes_on_every_fact_and_says_why()
+    {
+        // WR-10, WR-48: "--" and the reason under it on every fact, its type too (never a made-up "Local Disk").
+        var gone = DriveRules.Sheet(Locale.En, new DriveEntry("Q:\\", VolumeKind.Unknown, DriveState.Missing));
+        var why = Strings.Get(Locale.En, Str.Details_Disk_NotConnected);
+        foreach (var key in new[] { "used", "free", "capacity", "fileSystem", "type" })
+        {
+            var shown = MetricRules.Pick(gone, key);
+            Assert.Equal(("--", false, why), (shown.Value.Text, shown.Value.Available, shown.Why));
+        }
+
+        // A disc drive with no disc still says what it is, and why it has no figures.
+        var empty = DriveRules.Sheet(Locale.En, new DriveEntry("E:\\", VolumeKind.Optical, DriveState.NoMedia));
+        Assert.True(MetricRules.Pick(empty, "type").Value.Available);
+        Assert.Equal(Strings.Get(Locale.En, Str.Drives_NoMedia), MetricRules.Pick(empty, "free").Why);
+    }
+
+    [Fact]
     public void S14670_its_drive_and_trend_survive_a_save_and_a_bad_drive_is_the_system_drive()
     {
         var json = JsonSerializer.Serialize<WidgetConfig>(new DriveFreeConfig { Drive = "D:\\", Trend = MetricTrend.Arrow }, StateJson.WidgetConfig);

@@ -11506,7 +11506,10 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   (`MetricRules.Item`): the kind's glyph its lead, the metric's name its title, the value with its unit its end (a reading,
   `ItemEnd.Reading`, its arrow [S-19405] where the trend is Arrow), the tooltip name, value and why. Without a reading the value
   is "--" drawn unavailable and why it has none the item's subtitle (the row's second line, the thin row's after its title), at
-  every size ([S-14602]). A graph style's graph is the read's history (`MetricRules.Graph`, an `ItemGraph`: the span's newest
+  every size ([S-14602]); a system fact that is not there says no word in the value's slot (WR-53, owner: "Keep face with
+  "--""): a word it says instead of a figure ("Checking…" while the public address is asked) is why (`MetricRules.Pick`), and a
+  drive that is gone or has no figures reads "--" on every fact it lacks, its type too, with why ("Not connected", "No disc";
+  `DriveRules.Sheet`). Tests `DriveMetricTests.S14670_`, `NetworkMetricTests.S19401_`. A graph style's graph is the read's history (`MetricRules.Graph`, an `ItemGraph`: the span's newest
   points, a gap left out, a rate or a latency on its peak, the accent, disabled without a reading) in the chart type its page
   sets ([S-14703]), always Simple. A real error or a place not set up is the message base ([S-18673]); the stale corner glyph,
   the pressure and critical colours, the light under the pointer and what a click opens ([S-14705]..[S-14707]) are as before.
