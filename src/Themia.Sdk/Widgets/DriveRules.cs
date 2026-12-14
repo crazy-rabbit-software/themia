@@ -125,8 +125,9 @@ public static class DriveRules
 
     /// <summary>
     /// [S-11026] [S-14604] A drive's facts as a sheet its metrics read (<see cref="MetricRules.Pick"/>): used, free and
-    /// capacity while the drive has figures, its file system where Windows names one, and its type. A
-    /// drive without figures says why in the note (the Status row's sentence is the view's).
+    /// capacity while the drive has figures, its file system where Windows names one, and its type ("--" for a drive that is
+    /// gone). A drive without figures says why in the note (<see cref="SpaceLine"/>: "Not connected"), each fact it lacks
+    /// "--" with that reason under it.
     /// </summary>
     public static DetailSheet Sheet(Locale locale, DriveEntry drive)
     {
@@ -144,8 +145,12 @@ public static class DriveRules
             facts.Add(new(Strings.Get(locale, Str.Details_Drive_FileSystem), drive.FileSystem, Key: "fileSystem"));
         }
 
-        facts.Add(new(Strings.Get(locale, Str.Details_Drive_Type), Description(locale, drive), Key: "type"));
-        return new DetailSheet(null, null, facts, []);
+        // [S-14670] A drive that is gone has no type to say (WR-48: "--", never a made-up "Local Disk"); a drive without
+        // figures says why on every fact it cannot give (WR-10).
+        facts.Add(drive.State == DriveState.Missing
+            ? DetailFact.Unavailable(Strings.Get(locale, Str.Details_Drive_Type)) with { Key = "type" }
+            : new(Strings.Get(locale, Str.Details_Drive_Type), Description(locale, drive), Key: "type"));
+        return new DetailSheet(null, null, facts, [], Note: drive.UsedFraction is null ? SpaceLine(locale, drive) : null);
     }
 
     /// <summary>WNetGetConnectionW's ERROR_CONNECTION_UNAVAIL: a connection Windows remembers but has not made.</summary>

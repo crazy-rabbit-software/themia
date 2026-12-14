@@ -552,7 +552,9 @@ public static class MetricRules
 
     /// <summary>
     /// [S-14604] The fact <paramref name="key"/> of a system sheet as a metric: its value, number and state; a fact this
-    /// read has not (Windows does not report it here, or not yet) is "--", unavailable, the metric's row kept.
+    /// read has not (Windows does not report it here, or not yet) is "--", unavailable, the metric's row kept. [S-19401] An
+    /// unavailable fact is always "--" (WR-53: the face kept with "--"): a word it says in place of a figure ("Checking…")
+    /// is why, else the sheet's note.
     /// </summary>
     public static MetricShown Pick(DetailSheet sheet, string key)
     {
@@ -561,8 +563,13 @@ public static class MetricRules
         {
             if (string.Equals(fact.Key, key, StringComparison.Ordinal))
             {
-                var available = fact.Available && !sheet.Absent;
-                return new MetricShown(new MetricValue(fact.Value, available ? fact.Number : null, available)) { Name = fact.Label, Why = available ? null : sheet.Note };
+                if (fact.Available && !sheet.Absent)
+                {
+                    return new MetricShown(new MetricValue(fact.Value, fact.Number, true)) { Name = fact.Label };
+                }
+
+                var said = fact.Value is { Length: > 0 } text && text != Default ? text : null;
+                return new MetricShown(MetricValue.Unread) { Name = fact.Label, Why = said ?? sheet.Note };
             }
         }
 

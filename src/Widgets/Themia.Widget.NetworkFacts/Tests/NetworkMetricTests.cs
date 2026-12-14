@@ -12,6 +12,15 @@ namespace Themia.Widget.NetworkFacts.Tests;
 public sealed class NetworkMetricTests
 {
     [Fact]
+    public void S19401_the_public_address_while_it_is_asked_reads_dashes_and_says_checking_under_its_name()
+    {
+        // WR-53: loading keeps the face with "--"; WR-10: the reason its compact line, never a word in the value's slot.
+        var sheet = NetworkDetailRules.Sheet(Locale.En, new ThroughputSample(0, 0, [], 0, 0), new Dictionary<string, string>(), new PublicAddressReading(PublicAddressState.Checking));
+        var shown = MetricRules.Pick(sheet, NetworkDetailRules.PublicAddressKey);
+        Assert.Equal(("--", false, Strings.Get(Locale.En, Str.Details_Network_Checking)), (shown.Value.Text, shown.Value.Available, shown.Why));
+    }
+
+    [Fact]
     public void S2417_only_the_public_address_s_card_asks_the_public_service_and_its_page_says_whom()
     {
         Assert.DoesNotContain(FeedKey.Create(SystemSource.PublicAddress), SystemInterests.For(new NetworkLocalAddressConfig(), @"C:\").Feeds);
