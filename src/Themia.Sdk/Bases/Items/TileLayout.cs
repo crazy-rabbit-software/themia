@@ -41,29 +41,38 @@ public static class TileLayout
     public static (double Width, double Height) Size(ItemGrid grid) => (ItemSize.Optimal(Width, grid.Across), ItemSize.Optimal(Natural, grid.Down));
 
     /// <summary>
+    /// [S-19408] The least a single item's tile is drawn at (WR-90 with WR-14): where its smallest text, the subtitle's Caption
+    /// (and the value's smallest step), is 9 DIP, its glyph never under 12.
+    /// </summary>
+    public static double Least => ScaleFloor.Least(FamilyType.Caption.FontSize, LeadGlyph);
+
+    /// <summary>
     /// [S-18685] How much larger a single item's tile is drawn in its card <paramref name="width"/> × <paramref name="height"/>
     /// (WR-60, owner 2026-12-11: "the base tile should be able to change its size"): its parts inside the inset scale as one
-    /// until they fill the inset's width or its height, the inset itself kept (WR-17); never under 1 (the card is never under
-    /// the tile's 110 × 100). A list's tiles are never scaled: a grid keeps its fixed cells (WR-4).
+    /// until they fill the inset's width or its height, the inset itself kept (WR-17). [S-19408] Smaller too, never under
+    /// <see cref="Least"/> (WR-90: the card keeps the tile's shape, down to where its smallest text is 9 DIP). A list's tiles
+    /// are never scaled: a grid keeps its fixed cells (WR-4).
     /// </summary>
     public static double Scale(double width, double height)
     {
         var across = (width - (2 * FamilySpace.Inset)) / (Width - (2 * FamilySpace.Inset));
         var down = (height - (2 * FamilySpace.Inset)) / (Natural - (2 * FamilySpace.Inset));
         var scale = Math.Min(across, down);
-        return double.IsFinite(scale) && scale > 1 ? scale : 1;
+        return double.IsFinite(scale) ? Math.Max(Least, scale) : 1;
     }
 
     /// <summary>
-    /// [S-18685] The box a tile drawn <paramref name="scale"/> times larger in <paramref name="width"/> × <paramref name="height"/>
-    /// lays its parts in (<see cref="Slots"/>): the inset kept, the room inside it shrunk by the scale, so drawn scaled from the
-    /// inset's corner the parts fill the card's inset exactly.
+    /// [S-19408] Where a tile drawn <paramref name="scale"/> times its size stands in <paramref name="width"/> ×
+    /// <paramref name="height"/>: its own box (110 × 100, the inset kept) centred in the card (WR-90: "On stretched screens it
+    /// stands centred", WR-88), so its parts never drift apart in a card wider or taller than its shape; the offset of its
+    /// top-left.
     /// </summary>
-    public static (double Width, double Height) Laid(double width, double height, double scale)
+    public static (double X, double Y) Centred(double width, double height, double scale)
     {
-        scale = double.IsFinite(scale) && scale > 1 ? scale : 1;
-        static double Axis(double size, double scale) => (2 * FamilySpace.Inset) + (Math.Max(0, (double.IsFinite(size) ? size : 0) - (2 * FamilySpace.Inset)) / scale);
-        return (Axis(width, scale), Axis(height, scale));
+        scale = double.IsFinite(scale) && scale > 0 ? scale : 1;
+        static double Axis(double size, double own, double scale)
+            => Math.Max(0, ((double.IsFinite(size) ? size : own) - ((own - (2 * FamilySpace.Inset)) * scale) - (2 * FamilySpace.Inset)) / 2);
+        return (Axis(width, Width, scale), Axis(height, Natural, scale));
     }
 
     /// <summary>

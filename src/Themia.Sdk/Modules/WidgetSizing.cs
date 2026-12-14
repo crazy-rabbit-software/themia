@@ -121,6 +121,13 @@ public sealed record WidgetSizing
             : this;
 
     /// <summary>
+    /// [S-19408] This sizing for a face that scales as one and keeps its shape (WR-90, owner 2026-12-14: "Keep shape, grow as
+    /// one"): the card is resized only in that shape, its height its shape's at its width (<see cref="FaceShape.Keeps"/>).
+    /// </summary>
+    public WidgetSizing KeepsShape()
+        => Shape is { } shape ? this with { Shape = shape with { Keeps = true } } : this;
+
+    /// <summary>
     /// [S-17840] This sizing in whole desktop grid cells (WR-6, owner 2026-11-20: "the widgets should not have the size
     /// increments anymore but should be incrementable in steps of one"): its least, natural and greatest boxes up to whole
     /// cells, and a face's most height at a width too (<see cref="FaceShape.Cell"/>), so every step of one cell is a whole
@@ -221,6 +228,12 @@ public sealed record WidgetSizing
 /// </summary>
 public readonly record struct FaceShape(SizeDip Face, SizeDip Around, double Cell = 0)
 {
+    /// <summary>
+    /// [S-19408] The card keeps this shape on both axes (WR-90, the tile): its height is the shape's at its width, never less,
+    /// and a resize by its height alone moves its width with it. Otherwise the shape is the most height a width takes.
+    /// </summary>
+    public bool Keeps { get; init; }
+
     /// <summary>[S-17100] How much taller the card may be per DIP wider: the face's own height per width.</summary>
     public double PerWidth => Face.Height / Face.Width;
 

@@ -16268,16 +16268,25 @@ item base's machinery above draws them; what each base is stands in one place, t
   size. for example the weather summary is now not able to change its size, this should not be."; the session lead's call
   on WR-60's choice: the tile itself scales, for every single-item kind on the tile base, no weather style of its own): a
   single item drawn in the tile (Battery, Bluetooth device, Contact, Meeting, Recycle Bin, the stock's Number, Weather
-  summary; `ItemFace.InBase`, `ItemList.Alone`) is no fixed card. Its least and natural box is its tiles at 110 × 100 (the
-  stock's two side by side 220 × 100); its width is relaxed and its height held to the tiles' shape at that width
+  summary; `ItemFace.InBase`, `ItemList.Alone`) is no fixed card. Its natural box is its tiles at 110 × 100 (the
+  stock's two side by side 220 × 100); [S-19408] it keeps that shape, its height held to the tiles' shape at its width
   (`ItemBases.Face`: `ScalesAsOne`, [S-17100], WR-17). In a larger card its tiles share the width alike and each takes the
   whole height (`TileLayout.Alone`); a tile's parts inside the inset scale as one, glyph, value, name and bar together, by
-  the smaller of the inset's width and height over the tile's (`TileLayout.Scale`, never under 1), laid in the box that
-  scale shrinks it to (`TileLayout.Laid`) and drawn that much larger from the inset's corner, so the inset stays the
-  family's and the tile keeps its proportions; room the height leaves across widens its head band, the end at its right.
-  The type steps are the tile's own scaled (WR-51: one value step per kind, the laid width never under the tile's; WR-56
-  holds). A list's tiles (the Grid) keep their fixed cells (WR-4, owner 2026-11-23); the row and thin row items are
+  the smaller of the inset's width and height over the tile's (`TileLayout.Scale`, down to `TileLayout.Least`), laid in its
+  own 110 × 100 box and drawn that much larger from the inset's corner, centred in the card ([S-19408]), so the inset stays
+  the family's and the tile keeps its proportions. The type steps are the tile's own scaled (WR-51: one value step per kind;
+  WR-56 holds). A list's tiles (the Grid) keep their fixed cells (WR-4, owner 2026-11-23); the row and thin row items are
   unchanged. Tests `ItemBasesTests.S18685_`.
+- **[S-19408]** **A single item's tile keeps its shape and grows as one** (owner, 2026-12-14, WR-90: "Keep shape, grow as one";
+  it takes back [S-18685]'s relaxed width): the card of any single item drawn in the tile (the single metrics, the stock's
+  Number, the stopwatch, the timers, Battery, Weather summary, every `ItemBases.Face` tile) is only ever resized in its tiles'
+  110:100 shape, both axes held to it in whole grid cells (`WidgetSizing.KeepsShape`, `FaceShape.Keeps`: its height its
+  shape's at its width, never less, `SizeLimits.At`; dragged by its top or foot alone its width moves with it,
+  `GridGeometry.Settle`, `HeightFollow.WidthAt`). Its glyph, value, name and subtitle scale together, down too, to where its
+  Caption is 9 DIP (`TileLayout.Least`, 0.75; WR-14, never under 32), its box at its least those parts at that scale and the
+  inset. On cells stretched one way (WR-88) or a card stored off its shape, the tile's own box stands centred in the card
+  (`TileLayout.Centred`), never spread across it. Its value's one step per kind stands (WR-51, [S-18649]); a word or long
+  value keeps the default step and its cut (WR-91). Tests `SizeFitTests.S19408_`, `ItemBasesTests.S18685_`.
 - **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you
   may also create a new base design for these types of widgets or multiple base designs"; the design is the session lead's
   call, picked from three drawn variants): an item may carry controls (`Item.Controls`, `ItemControl`: a glyph, a name that is

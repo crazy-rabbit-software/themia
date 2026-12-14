@@ -365,6 +365,19 @@ public static class GridGeometry
             right = Math.Max(right, left + minW);
         }
 
+        // [S-19408] A face that keeps its shape (WR-90) resized by its height alone: its width is the one that height takes,
+        // its left edge kept, so the card grows and shrinks in its shape.
+        if (limits?.Follow is { Keeps: true } kept && !MovesLeft(handle) && !MovesRight(handle) && (MovesTop(handle) || MovesBottom(handle)))
+        {
+            var wanted = MovesTop(handle) ? bottom - SnapEdge(top, a.Y, a.Bottom, rows, screen.Height) : SnapEdge(bottom, a.Y, a.Bottom, rows, screen.Height) - top;
+            if (double.IsFinite(kept.WidthAt(wanted)))
+            {
+                right = left + limits.Width.Range(kept.WidthAt(wanted));
+                right = Math.Max(Math.Min(right, left + a.W), a.X + keepX);
+                right = Math.Max(right, left + minW);
+            }
+        }
+
         // [S-17100] The height's limits at the width the moved edges left: a face's height follows its width.
         limits = limits?.At(right - left);
 
@@ -385,7 +398,8 @@ public static class GridGeometry
         }
 
         // [S-17100] A face made narrower is no taller than its shape there: its foot comes up with it, its top kept.
-        if (limits?.Follow is not null && !MovesTop(handle) && !MovesBottom(handle) && bottom - top > limits.Height.Max + 1e-9)
+        // [S-19408] One that keeps its shape follows its width both ways.
+        if (limits?.Follow is { } follows && !MovesTop(handle) && !MovesBottom(handle) && (bottom - top > limits.Height.Max + 1e-9 || (follows.Keeps && bottom - top < limits.Height.Min - 1e-9)))
         {
             bottom = top + limits.Height.Range(bottom - top);
         }

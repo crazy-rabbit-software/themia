@@ -145,11 +145,28 @@ public static class MessageLayout
 
     /// <summary>
     /// [S-18674] <paramref name="sizing"/> with its least wide enough for <see cref="Widest"/> at its least height (its natural and
-    /// most no smaller): a kind that can show the message with its action is never laid out under it.
+    /// most no smaller): a kind that can show the message with its action is never laid out under it. [S-19408] One that keeps
+    /// its shape is held in it: its least the smallest box of that shape the message stands in.
     /// </summary>
     public static WidgetSizing Holding(WidgetSizing sizing)
     {
         ArgumentNullException.ThrowIfNull(sizing);
+        if (sizing.Shape is { Keeps: true } shape && shape.PerWidth > 0)
+        {
+            // [S-19408] A face that keeps its shape (the tile, WR-90) is never made wider than its shape: its least is the
+            // smallest box of that shape the message stands in, up to its natural.
+            for (var height = Math.Ceiling(sizing.Min.Height); height < sizing.Natural.Height; height++)
+            {
+                var width = Math.Ceiling(shape.Around.Width + ((height - shape.Around.Height) / shape.PerWidth));
+                if (LeastWidth(height, Widest) <= width)
+                {
+                    return sizing with { Min = new SizeDip(Math.Max(sizing.Min.Width, width), height) };
+                }
+            }
+
+            return sizing with { Min = sizing.Natural };
+        }
+
         var least = LeastWidth(sizing.Min.Height, Widest);
         if (sizing.Min.Width >= least || !double.IsFinite(least))
         {
