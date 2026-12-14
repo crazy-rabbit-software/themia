@@ -174,6 +174,13 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     /// <summary>A reading split into its figure and unit.</summary>
     public static ItemEnd Reading(string value, string unit) => new(ItemEndKind.Reading, value, unit, ColourRole.TextPrimary);
 
+    /// <summary>
+    /// [S-19405] A reading's trend arrow, an optional part of the value block (a single metric's Arrow, [S-14603]): a glyph
+    /// (up, down, flat) standing before the figure on its line, in the secondary role; empty for its room kept blank (nothing to
+    /// compare yet: the value never moves when one arrives, WR-15); null for no arrow and no room.
+    /// </summary>
+    public string? Arrow { get; init; }
+
     /// <summary>[S-16631] A 0..1 share as a whole percentage ("55" "%", Turkish "%55" all figure).</summary>
     public static ItemEnd Percent(Locale locale, double fraction)
     {

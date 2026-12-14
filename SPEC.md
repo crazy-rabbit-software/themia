@@ -16186,6 +16186,12 @@ item base's machinery above draws them; what each base is stands in one place, t
   adding the line. The stock does (its five choices Row, Thin row, Tile, Graph behind, Graph below over its stored `style`
   and `itemBase`, Stock SPEC [S-17702]; `IItemBase.OffersBase` false, so the page of several never adds the shared line
   for it either). Tests `OneStyleLineTests.S18686_` (every kind in every style), `StockTests.S17702_its_one_style_picker…`.
+- **[S-19405]** **A reading may lead its figure with an arrow.** The value block's reading has one optional part more, the
+  trend arrow (`ItemEnd.Arrow`: up, down or flat, the 16 glyph in the secondary role before the figure on its line, its gap
+  after it); an empty arrow keeps its room blank so the figure never moves when one arrives (WR-15), none takes no room. A
+  kind that draws one states its widest value with its lead (`ReadoutText.Lead`), and the value's room counts it
+  (`ItemLayout.ValueWidth`, `TileLayout.LineWidth`, `ItemLayout.ArrowRoom`). The single metrics' Arrow ([S-14603]) is it.
+  Tests `ItemBasesTests.S19405_`.
 - **[S-18647]** *(Retired 2026-12-09, owner: "remove the column design as they dont look good. both narrow and normal"
   (WR-40): the narrow column item (40 × 240) is gone with `NarrowLayout`, `ItemCells.NarrowColumn` and
   `ItemBases.LeavesOut`.)*
