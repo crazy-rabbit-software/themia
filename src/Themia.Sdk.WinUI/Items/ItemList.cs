@@ -19,8 +19,8 @@ namespace Themia.Sdk.WinUI.Items;
 /// the block gap between them; a table's column titles over its rows. It stands on the card's top edge
 /// (<see cref="ListEdge"/>) and runs to its foot and both sides (WR-1, WR-3). The items past the card are scrolled to by whole
 /// items (<see cref="ItemScroll"/>: the wheel and the touchpad a line a notch, the keys), the rows fading at the foot while
-/// more are below. An item lights under the pointer and pressed (the item layer's row fill, WR-13; only its fill changes,
-/// WR-12, and only its own box, never the gap), opens on a click, shows its menu on a right click, and takes the keys
+/// more are below. An item a click acts on lights under the pointer and pressed (the item layer's row fill, WR-13, WR-92; only
+/// its fill changes, WR-12, and only its own box, never the gap), opens on a click, shows its menu on a right click, and takes the keys
 /// (the arrows walk, Page Up/Down a page, Home/End, Enter opens, the Menu key its menu, Delete its own step, Escape lets
 /// go). With the gap on it names its items' boxes as the card's grounds (<see cref="Grounds"/>).
 /// </summary>
@@ -68,8 +68,18 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>[S-16948] The end's button of an item was pressed (Join); not in edit mode.</summary>
     public Action<Item>? Acted { get; set; }
 
-    /// <summary>Whether an item lights under the pointer and pressed (off where its card lights as the one item: a single item's face).</summary>
+    /// <summary>
+    /// Whether an item a click acts on lights under the pointer (off where its card lights as the one item: a single item's
+    /// face). An item no click acts on never lights (WR-92, <see cref="ItemPointer"/>).
+    /// </summary>
     public bool LightsItems { get; set; } = true;
+
+    /// <summary>
+    /// [S-16939] Whether a click on an item that the list does not take (no <see cref="Opened"/>) opens the card's source
+    /// (the view's <see cref="IWidgetOpens.Opens"/>, read on the pointer): with <see cref="Opened"/>, what makes an item a
+    /// thing a click acts on, which alone lights (WR-92). Null: the card opens nothing.
+    /// </summary>
+    public Func<bool>? CardOpens { get; set; }
 
     /// <summary>Whether an item opens now (false in edit mode, in a preview).</summary>
     public Func<bool>? CanOpen { get; set; }
@@ -752,23 +762,33 @@ public sealed partial class ItemList : Panel, IStatusRoom
     }
 
     /// <summary>
-    /// [S-16939] What an item shows under the pointer, for the renders' --hover and --pressed (WR-13): the item layer's row
-    /// fill over its whole box, pressed where a click on it does something. Registered after the widget decorated it, so a
-    /// view link's part on the same item (which lights only an item that is a linked thing, a device with an address) never
-    /// stands in for it: every item lights under the pointer, as the pointer itself lights it (<see cref="OnEntered"/>).
+    /// [S-16939] What an item shows under the pointer, for the renders' --hover and --pressed (WR-13, WR-92): the item layer's
+    /// row fill over its whole box, hover and pressed, where a click on it acts (<see cref="Acts"/>); nothing where it does
+    /// not. Registered after the widget decorated it, so a view link's part on the same item (which lights only an item that
+    /// is a linked thing, a device with an address) never stands in for it: the list's own look, as the pointer itself
+    /// lights it (<see cref="OnEntered"/>).
     /// </summary>
     private void Preview(ItemView view)
     {
-        if (LightsItems && _state is null)
+        if (LightsItems && Acts)
         {
-            PointerPreview.Register(view, pressed => ItemFill.Paint(view, ItemRole.Row, pressed && Opened is not null ? ItemState.Pressed : ItemState.Hover));
+            PointerPreview.Register(view, pressed => ItemFill.Paint(view, ItemRole.Row, ItemPointer.Under(acts: true, pressed)));
         }
         else
         {
-            // [S-16959] A state's placeholders are no thing to point at.
+            // [S-16959] A state's placeholders, and an item no click acts on (WR-92), are no thing to point at.
             PointerPreview.Forget(view);
         }
     }
+
+    /// <summary>
+    /// [S-16939] WR-92: whether a click on an item acts, by what the list is: its own open, or the card's the click falls
+    /// through to, and never in a state. The renders draw this (a preview opens nothing, yet shows how it would light).
+    /// </summary>
+    private bool Acts => ItemPointer.Acts(listed: _state is null, opens: Opened is not null, cardOpens: CardOpens?.Invoke() == true);
+
+    /// <summary>And now: not in edit mode or a preview, where the widget says so (<see cref="CanOpen"/>).</summary>
+    private bool ActsNow => Acts && CanOpen?.Invoke() != false;
 
     private void Unhook(ItemView view)
     {
@@ -784,7 +804,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     private void OnEntered(object sender, PointerRoutedEventArgs args)
     {
-        if (sender is ItemView view && LightsItems && _state is null)
+        if (sender is ItemView view && LightsItems && ActsNow)
         {
             ItemFill.Paint(view, ItemRole.Row, ItemState.Hover);
         }
@@ -801,7 +821,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     private void OnPressed(object sender, PointerRoutedEventArgs args)
     {
-        if (sender is ItemView view && Openable)
+        if (sender is ItemView view && ActsNow)
         {
             _pressed = view;
             ItemFill.Paint(view, ItemRole.Row, ItemState.Pressed);
@@ -813,7 +833,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         if (sender is ItemView view)
         {
             _pressed = null;
-            ItemFill.Paint(view, ItemRole.Row, LightsItems && _state is null ? ItemState.Hover : ItemState.Rest);
+            ItemFill.Paint(view, ItemRole.Row, LightsItems && ActsNow ? ItemState.Hover : ItemState.Rest);
         }
     }
 

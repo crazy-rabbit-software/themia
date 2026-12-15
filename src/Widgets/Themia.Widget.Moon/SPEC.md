@@ -21,8 +21,8 @@ renders), `Localization/Locales/` (its own `MoonStr`). Tests: `Tests/MoonTests.c
   ("Waxing gibbous · Full moon · Dec 24", `MoonLayout.Next`, [S-1491]); at its end how much of it is lit ("23%"), and that share as its bar under the disc
   (`MoonLayout.BarAt`, the one place to move it). A Header widget over it
   names it ([S-12481]); in a group it stands against a side a mate joins ([S-12483]). It takes no content
-  alignment ([S-6581]): the item's parts stand where the item base puts them. The item
-  lights under the pointer as a list's item does (WR-13; the card opens nothing, so its list's own light is on).
+  alignment ([S-6581]): the item's parts stand where the item base puts them. The card opens
+  nothing, so the item stays at rest under the pointer (WR-92, [S-16939]).
 - **[S-11121]** **Sizes** (`MoonLayout.Sizing`): the item base's one face (`ItemLayout.Face`: one item tall,
   never taller, a new one 300 wide, its least holding the moon, the line's start and "100%").
 - **[S-6050]** *(Retired 2026-12-09, owner: "moon phase month should be removed" (WR-28): the moon has one look, the disc's item, and no Style choice.)*
