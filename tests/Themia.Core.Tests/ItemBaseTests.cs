@@ -196,6 +196,31 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
+    public void S16939_an_item_a_click_does_nothing_on_stays_at_rest_under_the_pointer()
+    {
+        // WR-92: no open of the list's own and no card open the click falls through to (sun and moon times, the moon's disc).
+        var acts = ItemPointer.Acts(listed: true, opens: false, cardOpens: false);
+        Assert.False(acts);
+        Assert.Equal(ItemState.Rest, ItemPointer.Under(acts, pressed: false));
+        Assert.Equal(ItemState.Rest, ItemPointer.Under(acts, pressed: true));
+
+        // A list in a state: its message is no thing to point at, whatever a click on an item would do.
+        Assert.False(ItemPointer.Acts(listed: false, opens: true, cardOpens: true));
+    }
+
+    [Fact]
+    public void S16939_an_item_lights_and_presses_where_the_list_opens_it_or_the_card_opens_its_source()
+    {
+        foreach (var (opens, cardOpens) in new[] { (true, false), (false, true), (true, true) })
+        {
+            var acts = ItemPointer.Acts(listed: true, opens, cardOpens);
+            Assert.True(acts);
+            Assert.Equal(ItemState.Hover, ItemPointer.Under(acts, pressed: false));
+            Assert.Equal(ItemState.Pressed, ItemPointer.Under(acts, pressed: true));
+        }
+    }
+
+    [Fact]
     public void S16955_a_scrolled_list_starts_at_its_first_line_whole_and_never_past_its_last()
     {
         var shape = ItemShape.Of([ItemPart.Title], []);

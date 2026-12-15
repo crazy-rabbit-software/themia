@@ -41,9 +41,6 @@ internal sealed partial class MoonView : Grid, IWidgetView, IWidgetSizeAware
         _face = new ItemFace(host);
         _face.List.Lead = (lead, side) => lead.Key == MoonLayout.LeadKey ? Own() : null;
 
-        // [S-11120] WR-13: the card opens nothing (no OpensLight), so its one item lights under the pointer as a list's does.
-        _face.List.LightsItems = true;
-
         Children.Add(_face);
     }
 

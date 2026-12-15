@@ -98,6 +98,8 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         _list = new ItemList(host)
         {
             Cells = ForecastItems.Cells,
+            // [S-16939] WR-92: a click on a day the list does not take opens the forecast's source, so a day lights.
+            CardOpens = () => Opens is not null,
             PartTitle = part => ForecastItems.PartName(part, Strings.Current),
             Decorate = (item, view) =>
             {

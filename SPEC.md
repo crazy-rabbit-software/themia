@@ -16079,10 +16079,16 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-16959]** **Nothing to list keeps the face, its reason inside its first item** *(retired 2026-12-10)*: owner, 2026-12-10,
   WR-44 and WR-46: a list with nothing to show is the quiet message in place of its items ([S-18670]); `ItemStateRows` and the
   placeholder rows are gone.
-- **[S-16939]** **Every item lights under the pointer** (WR-13): the list's item lights edge to edge with the item layer's row
-  fill under the pointer, pressed where a click on it opens something, also where a view link's part stands on the same item
-  (a device without an address is no linked thing, yet still an item under the pointer); the renders' `--hover` and
-  `--pressed` show the list's own look, registered after the widget decorated the item.
+- **[S-16939]** **An item a click acts on lights under the pointer** (WR-13, WR-92; owner, 2026-12-14, asked whether hover
+  should light only items that do something on click: "Only where a click acts"): the list's item lights edge to edge with
+  the item layer's row fill under the pointer, and pressed, where a click on it acts: the list opens it (`Opened`), or the
+  click the list does not take falls through to the card, which opens its source (`CardOpens`, the view's `IWidgetOpens`: the
+  Bluetooth list's settings, the forecast's source). An item no click acts on stays at rest (the air index's and the moon's
+  one item, which open nothing), as does a list in a state, and nothing lights where the widget says a click opens nothing now
+  (edit mode, a preview: `CanOpen`). The rule is `ItemPointer`'s. A view link's part on the same item never stands in for the
+  list's light (a device without an address is no linked thing, yet still an item a click acts on); the renders' `--hover` and
+  `--pressed` show the list's own look, registered after the widget decorated the item, where the item would light. Tests
+  `ItemBaseTests.S16939_`.
 
 Device items (the device family, on the item base):
 

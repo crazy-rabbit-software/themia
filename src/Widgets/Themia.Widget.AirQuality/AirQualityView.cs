@@ -50,9 +50,6 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
             Render);
 
         _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
-
-        // [S-11130] WR-13: the card opens nothing (no OpensLight), so its one item lights under the pointer as a list's does.
-        _face.List.LightsItems = true;
         _gauge.Use(AirLayout.Gauge);
         Children.Add(_gauge);
         Children.Add(_face);
