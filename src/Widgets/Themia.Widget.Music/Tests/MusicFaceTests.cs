@@ -1,4 +1,5 @@
 using Themia.App.Services;
+using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -303,5 +304,18 @@ public sealed class MusicFaceTests
         Assert.Equal((160.0, 160.0), (card.Natural.Width, card.Natural.Height));
         Assert.Equal((WidgetSizing.LeastScaled, WidgetSizing.LeastScaled), (card.Min.Width, card.Min.Height));
         Assert.Equal(StretchRoom.Picture, card.Room);
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Stacked, 60)]
+    [InlineData(MusicStyle.FullArt, 0)]
+    public void S16524_at_its_least_width_the_cover_is_whole_in_its_shape(MusicStyle style, double under)
+    {
+        var card = MusicFace.Card(style, All);
+        Assert.Equal(card.Min.Width + under, card.Min.Height);
+        Assert.Equal(under, PictureLayout.ItemHeight(MusicFace.Picture(style, All)) * (style == MusicStyle.Stacked ? 1 : 0));
+
+        // Wider, the card may stand shorter than its shape, never under the least height.
+        Assert.Equal(new SizeDip(400, card.Min.Height), card.Fit(new SizeDip(400, 100)));
     }
 }

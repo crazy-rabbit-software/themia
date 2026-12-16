@@ -275,7 +275,8 @@ public static class MusicFace
     /// widget, its card the user's on both axes ([S-16507]); with the item its least the item's own (<see cref="Least"/>) over
     /// the base's band of picture, its natural as wide as every part's least and the title whole (an ordinary one,
     /// <see cref="OrdinaryName"/>: the artist and album may cut there), the square cover over the item (Stacked) or under it to
-    /// the card's edges (Full art), and its height stopping where the cover is square (<see cref="PictureLayout.Shaped"/>, WR-17).
+    /// the card's edges (Full art), and its height stopping where the cover is square (<see cref="PictureLayout.Shaped"/>, WR-17);
+    /// [S-16524] never shorter than its least width's square cover (and the item under it).
     /// </summary>
     public static WidgetSizing PictureSizing(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
     {
@@ -294,7 +295,9 @@ public static class MusicFace
         var width = Math.Ceiling(Need(style, shown) + Math.Max(0, whole - middle));
         var under = spec.At == PictureItemAt.Under ? PictureLayout.ItemHeight(spec) : 0;
         var natural = new SizeDip(width, Math.Ceiling(under + (width * CoverShape)));
-        var least = PictureLayout.Least(spec);
+        // [S-16524] At its least width the cover is whole in its shape: never a strip of picture over the item.
+        var floor = PictureLayout.Least(spec);
+        var least = floor with { Height = Math.Max(floor.Height, Math.Ceiling(under + (floor.Width * CoverShape))) };
         var most = new SizeDip(SizeStretch.Ceiling, SizeStretch.Ceiling);
         var sizing = PictureLayout.Sizing(spec, WidgetSizing.Range(least, natural, most) with { Room = StretchRoom.Picture });
         return PictureLayout.Shaped(spec, sizing, CoverShape);
