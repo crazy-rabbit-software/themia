@@ -114,4 +114,22 @@ public sealed class ItemSlidersTests
         Assert.False(part.KeepsSubtitle);
         Assert.Equal(1, part.Step);
     }
+
+    [Fact]
+    public void S19791_a_single_sliders_name_goes_first_and_the_slider_takes_the_rest_never_under_its_least()
+    {
+        Assert.Equal((200.0, 400 - 200 - ItemSliders.Gap), ItemSliders.NameFirst(400, 200));
+        Assert.Equal((400 - ItemSliders.Least - ItemSliders.Gap, ItemSliders.Least), ItemSliders.NameFirst(400, 1000));
+        Assert.Equal((0.0, 50.0), ItemSliders.NameFirst(50, 10));
+        Assert.Equal(150, ItemSliders.NameFirst(ItemSliders.NameFirstMiddle(150), 150).Name);
+        Assert.False(new ItemSlider(50, _ => { }).NameWhole);
+    }
+
+    [Fact]
+    public void S19407_a_reading_and_a_text_end_hold_their_room_an_action_never()
+    {
+        Assert.True(ItemEnd.Reading("55", "%").Holds);
+        Assert.True(ItemEnd.Text("1:14 / 3:42").Holds);
+        Assert.False(ItemEnd.Action("Join").Holds);
+    }
 }

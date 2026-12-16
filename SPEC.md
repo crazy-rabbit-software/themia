@@ -16735,10 +16735,11 @@ item base's machinery above draws them; what each base is stands in one place, t
   reading's unit (`ReadoutRules.Parts`; a text that is not such pairs is one figure). Tests `MeterPlanTests.S19406_`.
 - **[S-19407]** **A value that runs holds its room** (WR-15, "holds"): where a kind states its widest value the value block's
   room is held to it in a row and a thin row while there is a reading (`ItemDraw.Held`, measured in the figure's type; "--"
-  with its reason takes its own), the figure on the block's end
+  with its reason takes its own), the figure on the block's end; a text end holds so too, measured in its own type
+  (`ItemEnd.Holds`: a quiet running value, now playing's times), an action never
   and the arrow before the held room, so neither moves as the digits change; the gauge's glyph and value are held to its
   widest's box, a shorter figure padded at its start (`GaugeSpec.Held`, `ReadoutBlock.Hold`). The single metrics hold both.
-  Tests `MetricRulesTests.S19407_`.
+  Tests `MetricRulesTests.S19407_`, `ItemSlidersTests.S19407_`.
 - **[S-18647]** *(Retired 2026-12-09, owner: "remove the column design as they dont look good. both narrow and normal"
   (WR-40): the narrow column item (40 × 240) is gone with `NarrowLayout`, `ItemCells.NarrowColumn` and
   `ItemBases.LeavesOut`.)*
@@ -16882,6 +16883,10 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-19784]** **A thin row with no name gives its slider the whole line** (`ItemSliders.Split(room, named)`): an item whose
   title and subtitle are all left out keeps no empty share before its slider (a hidden part's room closes). Tests
   `ItemSlidersTests.S19784_`.
+- **[S-19791]** **A single slider's name goes first on the thin row** (`ItemSlider.NameWhole`, `ItemSliders.NameFirst`): an
+  item whose slider has no other row's to line up with (now playing's Strip) gives its name its whole width and the slider
+  the rest, never under the slider's least (the name then cut with its ellipsis); every other thin row keeps the shares.
+  Tests `ItemSlidersTests.S19791_`.
 - **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew smaller
   than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind whose items can
   stand as tiles (an `IItemBase`, an `IItemList`: both are `ITileValue`, so none can leave it out) states its widest value

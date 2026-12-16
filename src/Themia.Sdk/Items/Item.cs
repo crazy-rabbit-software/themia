@@ -181,6 +181,13 @@ public sealed record ItemSlider(double Percent, Action<double> Set, bool Enabled
 
     /// <summary>[S-19783] The step a drag moves the thumb by, on 0..100 (a seek slider's 0.1: a long track's second); 1 a level's.</summary>
     public double Step { get; init; } = 1;
+
+    /// <summary>
+    /// [S-19791] On the thin row the name takes its whole width first and the slider what is left, never under its least
+    /// (<see cref="Themia.Sdk.Bases.ItemSliders.NameFirst"/>): one item whose slider has no other row's to line up with (now
+    /// playing's Strip). False: the shares of <see cref="Themia.Sdk.Bases.ItemSliders.Split(double)"/>.
+    /// </summary>
+    public bool NameWhole { get; init; }
 }
 
 /// <summary>[S-16948] What the end slot holds.</summary>
@@ -217,6 +224,12 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     /// compare yet: the value never moves when one arrives, WR-15); null for no arrow and no room.
     /// </summary>
     public string? Arrow { get; init; }
+
+    /// <summary>
+    /// [S-19407] Whether the end holds its room to the kind's widest value (<c>ItemDraw.Held</c>) where the kind states one: a
+    /// reading, and a text (a quiet running value: now playing's times, WR-15); never an action's button.
+    /// </summary>
+    public bool Holds => Kind is ItemEndKind.Reading or ItemEndKind.Text;
 
     /// <summary>[S-16631] A 0..1 share as a whole percentage ("55" "%", Turkish "%55" all figure).</summary>
     public static ItemEnd Percent(Locale locale, double fraction)

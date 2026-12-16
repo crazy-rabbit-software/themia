@@ -59,6 +59,12 @@ public sealed partial class ItemView
             _subtitle.Visibility = Visibility.Collapsed;
         }
 
+        if (slider.Parent is ItemSliderLine line && line.NameWhole != part.NameWhole)
+        {
+            line.NameWhole = part.NameWhole;
+            line.InvalidateMeasure();
+        }
+
         slider.StepFrequency = double.IsFinite(part.Step) && part.Step > 0 ? part.Step : 1;
         slider.Visibility = Visibility.Visible;
         slider.IsEnabled = part.Enabled;
@@ -210,6 +216,15 @@ internal sealed partial class ItemSliderLine(bool oneLine) : Panel
     /// <summary>[S-19784] Whether the line's texts draw a name (the last measure's).</summary>
     private bool _named = true;
 
+    /// <summary>[S-19791] The name goes first, the slider the rest (<see cref="ItemSliders.NameFirst"/>).</summary>
+    public bool NameWhole { get; set; }
+
+    /// <summary>[S-19791] The name's own width (the last measure's).</summary>
+    private double _name;
+
+    private (double Name, double Slider) Split(double width)
+        => NameWhole && _named ? ItemSliders.NameFirst(width, _name) : ItemSliders.Split(width, _named);
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : ItemLayout.NaturalWidth;
@@ -231,8 +246,13 @@ internal sealed partial class ItemSliderLine(bool oneLine) : Panel
             // [S-19784] A row with no name to draw gives its slider the whole line.
             texts.Measure(new Size(double.PositiveInfinity, availableSize.Height));
             _named = texts.DesiredSize.Width > 0;
-            var (name, track) = ItemSliders.Split(width, _named);
-            texts.Measure(new Size(name, availableSize.Height));
+            _name = texts.DesiredSize.Width;
+            var (name, track) = Split(width);
+            if (!(NameWhole && name >= _name))
+            {
+                // [S-19791] A whole name keeps its own measure: measured again at its own width a rounding could cut it.
+                texts.Measure(new Size(name, availableSize.Height));
+            }
             slider.Measure(new Size(track, ItemSliders.Band));
             return new Size(width, Math.Max(texts.DesiredSize.Height, ItemSliders.Band));
         }
@@ -260,7 +280,7 @@ internal sealed partial class ItemSliderLine(bool oneLine) : Panel
         if (oneLine)
         {
             // The name from the line's start, the slider on the line's end before the value block: every row's at one place.
-            var (name, track) = ItemSliders.Split(finalSize.Width, _named);
+            var (name, track) = Split(finalSize.Width);
             texts.Arrange(new Rect(0, 0, name, finalSize.Height));
             slider.Arrange(new Rect(finalSize.Width - track, (finalSize.Height - ItemSliders.Band) / 2, track, ItemSliders.Band));
             return finalSize;

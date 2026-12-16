@@ -70,6 +70,25 @@ public static class ItemSliders
         => named ? Split(room) : (0, double.IsFinite(room) ? Math.Max(0, room) : 0);
 
     /// <summary>
+    /// [S-19791] The thin row's name and slider in <paramref name="room"/> where the name goes first (<c>ItemSlider.NameWhole</c>):
+    /// the name its <paramref name="name"/> width, the slider the rest after <see cref="Gap"/>, never under <see cref="Least"/>
+    /// (the name then cut).
+    /// </summary>
+    public static (double Name, double Slider) NameFirst(double room, double name)
+    {
+        room = double.IsFinite(room) ? Math.Max(0, room) : 0;
+        name = double.IsFinite(name) ? Math.Max(0, name) : 0;
+        var slider = Math.Min(room, Math.Max(Least, room - name - Gap));
+        return (Math.Max(0, room - slider - Gap), slider);
+    }
+
+    /// <summary>
+    /// [S-19791] The thin row's middle that holds a name <paramref name="name"/> wide whole beside the slider's least
+    /// (<see cref="NameFirst"/>).
+    /// </summary>
+    public static double NameFirstMiddle(double name) => (double.IsFinite(name) ? Math.Max(0, name) : 0) + Gap + Least;
+
+    /// <summary>
     /// [S-19744] The room an item's middle takes at its card's least, on <paramref name="itemBase"/>: without a slider its texts'
     /// (<paramref name="line"/>); with one on the row item the wider of the texts and the slider's least travel (the title stands
     /// over it), on the thin row the start of the name, the gap and the slider's least.
