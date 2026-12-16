@@ -567,7 +567,7 @@ internal static class SceneRender
         }
 
         var page = EditBarRender.SelectionPageOf(view, selection);
-        var flyout = EditBarRender.HangFlyout(canvas, page, bar, barRect, null, new DipRect(0, 0, metrics.Shown.Width, bottom));
+        var flyout = EditBarRender.HangFlyout(canvas, page, bar, barRect, null, new DipRect(0, 0, metrics.Width, bottom));
         page.Show();
         if (edit.Open is { } open && !page.DebugClick(open))
         {
@@ -576,7 +576,7 @@ internal static class SceneRender
         }
 
         canvas.UpdateLayout();
-        flyout.Place(FlyoutPlacement.Place(bar.EntryBox(null, canvas) ?? barRect, barRect, new DipRect(0, 0, metrics.Shown.Width, bottom), flyout.ContentHeight));
+        flyout.Place(FlyoutPlacement.Place(bar.EntryBox(null, canvas) ?? barRect, barRect, new DipRect(0, 0, metrics.Width, bottom), flyout.ContentHeight));
         await RenderHarness.SettleAsync(canvas, Path.GetFileName(job.OutPath), busy: () => page.DebugSearching).ConfigureAwait(true);
 
         return true;

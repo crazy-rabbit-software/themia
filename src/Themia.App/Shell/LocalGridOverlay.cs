@@ -86,7 +86,7 @@ internal sealed partial class LocalGridOverlay : Canvas
         var s = scale > 0 && double.IsFinite(scale) ? scale : 1;
         // The layout's grid drawn over the display: its lines on the display's own DIPs.
         var grid = GridGeometry.GridDims(metrics);
-        var (width, height) = (metrics.Shown.Width, metrics.Shown.Height);
+        var (width, height) = (metrics.Width, metrics.Height);
         if (!metrics.IsUsable || _drawnFor == (width, height, grid, s))
         {
             return false;

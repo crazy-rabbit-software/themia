@@ -195,30 +195,8 @@ internal static class NoticeRender
     /// <summary>A preview card host for the renders: the stand-in wallpaper's screen and backdrop while one is in use ([S-2119]), and the kit services' preview state. Also the motion render's ([S-1016]).</summary>
     internal sealed class RenderCardHost(Ticker ticker) : PreviewCardHost(ticker)
     {
-        /// <summary>
-        /// The render's screen: the stand-in wallpaper's while one is in use ([S-2119]). [S-19320] With <see cref="Cells"/>
-        /// it is shown on a display that stretched, the layout's size kept and the display's (<see cref="ScreenMetrics.Shown"/>)
-        /// that much longer per axis: the one zoom 1, the grid's cells stretched by the pair.
-        /// </summary>
-        protected override ScreenMetrics? Screen
-        {
-            get
-            {
-                if (Cells is not { } cells)
-                {
-                    return RenderWallpaper.Screen;
-                }
-
-                var screen = RenderWallpaper.Screen ?? Layout;
-                return screen with { Shown = new SizeDip(screen.Width * cells.Across, screen.Height * cells.Down) };
-            }
-        }
-
-        /// <summary>[S-19320] The stretch of the display the cards are drawn on (<c>--cells</c>, the smaller of the two 1); null: none.</summary>
-        public (double Across, double Down)? Cells { get; init; }
-
-        /// <summary>The host's own screen, under a stand-in display that stretches it.</summary>
-        private static readonly ScreenMetrics Layout = new(1920, 1080);
+        /// <summary>The render's screen: the stand-in wallpaper's while one is in use ([S-2119]).</summary>
+        protected override ScreenMetrics? Screen => RenderWallpaper.Screen;
 
         /// <summary>[S-9929] The preview state this host's kit service cards replay; null for <c>items</c>.</summary>
         public string? FixtureState { get; set; }

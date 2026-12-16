@@ -556,7 +556,7 @@ public static class GridGeometry
     public static DipRect AllowedDips(ScreenMetrics screen)
     {
         var a = screen.Allowed;
-        var (w, h) = (screen.Shown.Width, screen.Shown.Height);
+        var (w, h) = (screen.Width, screen.Height);
         return new DipRect(screen.Origin.X + (a.X * w), screen.Origin.Y + (a.Y * h), a.W * w, a.H * h);
     }
 
@@ -565,18 +565,18 @@ public static class GridGeometry
     /// the layout: the one way a point becomes a stored place.
     /// </summary>
     public static (double X, double Y) FractionAt(DipPoint point, ScreenMetrics screen)
-        => ((point.X - screen.Origin.X) / screen.Shown.Width, (point.Y - screen.Origin.Y) / screen.Shown.Height);
+        => ((point.X - screen.Origin.X) / screen.Width, (point.Y - screen.Origin.Y) / screen.Height);
 
     /// <summary>[S-19102] A box of the display (DIPs from its corner: a rubber band, a drawn rectangle) as a fraction of the layout.</summary>
     public static FracRect FractionOf(DipRect box, ScreenMetrics screen)
     {
-        var (w, h) = (screen.Shown.Width, screen.Shown.Height);
+        var (w, h) = (screen.Width, screen.Height);
         return new((box.X - screen.Origin.X) / w, (box.Y - screen.Origin.Y) / h, box.Width / w, box.Height / h);
     }
 
     /// <summary>[S-19102] A fraction of the layout as a point of the display, in DIPs from its corner: <see cref="FractionAt"/> the other way.</summary>
     public static DipPoint PointAt(double xFrac, double yFrac, ScreenMetrics screen)
-        => new(screen.Origin.X + (xFrac * screen.Shown.Width), screen.Origin.Y + (yFrac * screen.Shown.Height));
+        => new(screen.Origin.X + (xFrac * screen.Width), screen.Origin.Y + (yFrac * screen.Height));
 
     /// <summary>The overlap of two boxes in DIPs, or null when they do not overlap.</summary>
     public static DipRect? Intersect(DipRect a, DipRect b)
@@ -722,8 +722,8 @@ public static class GridGeometry
     /// <paramref name="at"/> of the layout (a grid line's, <see cref="GridSpace.X"/>; anything between two mid-glide) on one
     /// axis (<paramref name="across"/>: the width), as DIPs from the layout's corner on the whole device pixel at
     /// <paramref name="rasterScale"/>: the whole DIP first ([S-11873], half up), then its pixel. A line is
-    /// <see cref="CellDip"/> × its index from the corner, a whole DIP on every screen ([S-19621]); on a display a view made
-    /// on another size is stretched over ([S-19305]) a cell is drawn that much longer. A card's edges
+    /// <see cref="CellDip"/> × its index from the corner, a whole DIP on every screen ([S-19621]; nothing is stretched,
+    /// [S-19602]). A card's edges
     /// (<see cref="PaintedCell"/>), the snap grid, the local grid and its lit box (<see cref="LocalGrid"/>), the selection's
     /// frame and the gallery's layer all stand on it, so a card's edge and the line it stands on are one pixel. A
     /// non-positive or non-finite scale counts as 1.
@@ -731,7 +731,7 @@ public static class GridGeometry
     public static double PixelAt(double at, bool across, ScreenMetrics screen, double rasterScale)
     {
         var scale = double.IsFinite(rasterScale) && rasterScale > 0 ? rasterScale : 1;
-        var drawn = across ? screen.Shown.Width : screen.Shown.Height;
+        var drawn = across ? screen.Width : screen.Height;
         return DevicePixel(WholeDip(at * drawn), scale);
     }
 

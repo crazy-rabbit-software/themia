@@ -347,12 +347,12 @@ public sealed class OffTheGridTests
 
         for (var c = 0; c < cols; c++)
         {
-            Check(c, cols, screen.Shown.Width, across: true);
+            Check(c, cols, screen.Width, across: true);
         }
 
         for (var r = 0; r < rows; r++)
         {
-            Check(r, rows, screen.Shown.Height, across: false);
+            Check(r, rows, screen.Height, across: false);
         }
     }
 

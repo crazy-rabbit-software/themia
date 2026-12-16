@@ -126,7 +126,7 @@ internal sealed partial class DesktopWindow
         var area = WorkArea;
         var bar = EditBarRect(area);
         // [S-19302] The gallery's cards stand on the display's own grid, at no view's zoom (the view's metrics stay for the doors).
-        gallery.Place(metrics.DisplayLayout().Local(), RasterScale, Local(area), bar.Y + bar.Height - corner.Y, Local(GridGeometry.AllowedDips(metrics)), SizesNow.Scale, _editBar.GalleryBox(_galleryLayer), corner);
+        gallery.Place(metrics.Local(), RasterScale, Local(area), bar.Y + bar.Height - corner.Y, Local(GridGeometry.AllowedDips(metrics)), SizesNow.Scale, _editBar.GalleryBox(_galleryLayer), corner);
     }
 
     /// <summary>[S-13018] Enter's one widget into the lassoed area the gallery was opened for, at once; false: none, or it did not go.</summary>
@@ -156,7 +156,7 @@ internal sealed partial class DesktopWindow
         var corner = Metrics.Origin;
         var (x, y) = FractionOfDip(new Point(at.X + corner.X, at.Y + corner.Y));
         // [S-19341] Its cards stand on the display's own grid: carried onto the view's layout, which may be another screen's.
-        if (PlacementPayload.ForGallery(screen, ids, x, y, Metrics.Shown) is not { } payload)
+        if (PlacementPayload.ForGallery(screen, ids, x, y, new SizeDip(Metrics.Width, Metrics.Height)) is not { } payload)
         {
             return;
         }
@@ -230,8 +230,6 @@ internal sealed partial class DesktopWindow
     /// <summary>
     /// [S-14916] The ghost moved: the gallery's cards picked up stand on it, the real cards in place of its outlines (a card's
     /// fill is see-through: an outline under it would show). False when no gallery drag is under way: the outlines show.
-    /// [S-19341] False too where the cards would land at another size than the gallery draws them (a view made on another
-    /// screen): the held cards hide and the outlines show the size they land at.
     /// </summary>
     private bool FollowGalleryDrag(IReadOnlyList<GhostOutline> outlines)
     {

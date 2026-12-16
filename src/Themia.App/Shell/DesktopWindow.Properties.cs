@@ -48,7 +48,7 @@ internal sealed partial class DesktopWindow
         // [S-2380] The Style tab pictures the first selected widget as it is now, on this display's grid, in the design as it stands.
         Subject = () => Layout.Widgets.FirstOrDefault(w => ids.Contains(w.Id, StringComparer.Ordinal)),
         // [S-19302] On the display's own grid, at no view's zoom: a picture on a page.
-        Looks = new StyleGround(Metrics.DisplayLayout().Local(), () => _host.State.Design),
+        Looks = new StyleGround(Metrics.Local(), () => _host.State.Design),
     };
 
     /// <summary>[S-3719] One widget's own lines over its live config; [S-2351] what they ask they ask in place on the page.</summary>

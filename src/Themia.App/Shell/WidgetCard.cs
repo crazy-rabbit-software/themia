@@ -293,14 +293,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// <summary>[S-850] The content scale on the layout's basis: the widget's own times the display's widget scale.</summary>
     private double _contentScale = 1.0;
 
-    /// <summary>[S-19304] The display's one zoom (<see cref="ScreenMetrics.Zoom"/>) as the card last fitted its content to it.</summary>
-    private double _zoom = 1.0;
-
-    /// <summary>[S-19305] The grid's stretch across and down (<see cref="ScreenMetrics.StretchAcross"/>) as the card last fitted to it.</summary>
-    private (double Across, double Down) _stretch = (1, 1);
-
-    /// <summary>[S-19304] The scale the content is drawn at: the content scale times the display's one zoom, both axes alike.</summary>
-    private double DrawScale => _contentScale * _zoom;
+    /// <summary>The scale the content is drawn at: the content scale (a display shows its layout at zoom 1, [S-19602]).</summary>
+    private double DrawScale => _contentScale;
 
     private FracRect _dragStartRect;
     private Point _dragStartPoint;
@@ -799,7 +793,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         => GridGeometry.CellDip / (_contentScale > 0 && double.IsFinite(_contentScale) ? _contentScale : 1);
 
     /// <inheritdoc />
-    public (double Across, double Down) CellStretch => _stretch;
+    /// <remarks>Always (1, 1): nothing is stretched ([S-19602]); the member goes with the stretch's last readers.</remarks>
+    public (double Across, double Down) CellStretch => (1, 1);
 
     /// <summary>[S-663] [S-12830] The slot the view hears: <paramref name="width"/> × <paramref name="height"/> of its own DIPs on this card's grid.</summary>
     private WidgetArea AreaOf(double width, double height)
@@ -820,32 +815,21 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// the card stays exactly where it is and the same size, and the view lays out in the smaller
     /// (or larger) logical space the scale leaves it, so it discloses less (or more) per [S-663].
     /// <para>
-    /// [S-19304] <paramref name="scale"/> is on the layout's basis (what the sizing and the grid's pitch count in); the
-    /// content is drawn at it times the display's one zoom, and its items stand on the grid stretched over the display
-    /// ([S-19305]). A change of either fits the content again and tells the view its slot.
+    /// <paramref name="scale"/> is on the layout's basis (what the sizing and the grid's pitch count in); a display
+    /// shows its layout at zoom 1 ([S-19602]), so the content is drawn at it.
     /// </para>
     /// </summary>
     public void ApplyContentScale(double scale)
     {
         var next = double.IsFinite(scale) && scale > 0 ? scale : 1.0;
-        var metrics = _host.Metrics;
-        var zoom = metrics.Zoom;
-        var stretch = (metrics.StretchAcross, metrics.StretchDown);
-        var stretched = Math.Abs(stretch.StretchAcross - _stretch.Across) >= 0.0001 || Math.Abs(stretch.StretchDown - _stretch.Down) >= 0.0001;
-        if (Math.Abs(next - _contentScale) < 0.0001 && Math.Abs(zoom - _zoom) < 0.0001 && !stretched)
+        if (Math.Abs(next - _contentScale) < 0.0001)
         {
             return;
         }
 
-        (_contentScale, _zoom, _stretch) = (next, zoom, stretch);
+        _contentScale = next;
         FitContent();
         ApplyViewCorners();
-
-        // [S-19305] Cells of another stretch in a slot of the same size: the view hears it all the same.
-        if (stretched && _running && _view is IWidgetSizeAware sizeAware && _view.ActualWidth > 0 && _view.ActualHeight > 0)
-        {
-            sizeAware.ApplySize(AreaOf(_view.ActualWidth, _view.ActualHeight));
-        }
     }
 
     /// <summary>[S-2250] The radius of the layers inside the surface's clip as the last design set it (0: square).</summary>

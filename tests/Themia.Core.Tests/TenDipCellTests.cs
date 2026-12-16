@@ -75,7 +75,6 @@ public sealed class TenDipCellTests
         Assert.Equal((1530.0, 860.0), (new ScreenMetrics(1536, 864).Width, new ScreenMetrics(1536, 864).Height));
         Assert.Equal(new SizeDip(1536, 864), new ScreenMetrics(1536, 864).Display);
         Assert.Equal(1360.0, (new ScreenMetrics(1920, 1080) with { Width = 1366 }).Width);
-        Assert.Equal(new SizeDip(1360, 760), (new ScreenMetrics(1920, 1080) { Shown = new SizeDip(1366, 768) }).Shown);
 
         // Float noise on a line is on it; a size of less than a cell is one cell; no size stays no size.
         Assert.Equal(1440.0, new ScreenMetrics(2560, 1439.9999999999).Height);
@@ -185,7 +184,7 @@ public sealed class TenDipCellTests
             Same(card with { X = card.X - screen.Origin.X, Y = card.Y - screen.Origin.Y }, lit);
 
             // The gallery's layer: the display's own layout from its corner, the same pixels.
-            var gallery = GridGeometry.PaintedCell(cell, screen.DisplayLayout().Local(), scale);
+            var gallery = GridGeometry.PaintedCell(cell, screen.Local(), scale);
             Same(lit, gallery);
 
             // The snap grid and the local grid draw a line covering the pixel the card's edge starts at.
