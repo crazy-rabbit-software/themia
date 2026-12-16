@@ -383,6 +383,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   happen."
   Meaning: every widget edge is on a grid line at all times, and the grid that is drawn and the widgets never disagree
   by a pixel.
+- **WR-98 The ready-made views are made for the first screen that shows them.** 2026-12-16, asked "First start on a new
+  PC: make the ready-made views for that screen's size?" (the other choice: kept as a saved 2560 x 1440 layout that other
+  screens preview): "Yes, for its screen".
+  Meaning: the first-run Home and Work views are fitted to the display that first shows them and saved as that screen
+  size's layout, their only one; no layout of the design's own size is left behind.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
