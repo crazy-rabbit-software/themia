@@ -110,6 +110,9 @@ public sealed class LayoutShape
     /// <summary>Display to view, as captured; read only for views a restore brings back.</summary>
     public IReadOnlyDictionary<string, string> MonitorViews { get; }
 
+    /// <summary>[S-19612] A shape made of <paramref name="views"/>: a scoped restore's (<see cref="StepShapes.Scoped"/>).</summary>
+    internal static LayoutShape Of(IReadOnlyList<ViewShape> views, IReadOnlyDictionary<string, string> monitorViews) => new(views, monitorViews);
+
     public static LayoutShape Capture(AppState state)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -294,6 +297,139 @@ public sealed class LayoutShape
 }
 
 /// <summary>
+/// [S-19612] One step of the history: the arrangement before it and after it. An undo writes the before-values of exactly
+/// what differs between the two onto the arrangement as it is now (<see cref="Scoped"/>), a redo the after-values; every
+/// other part (another layout's boxes the system moved since, a widget an arrival added) stays as it is now.
+/// </summary>
+public sealed record StepShapes(LayoutShape Before, LayoutShape After)
+{
+    /// <summary>
+    /// [S-19612] <paramref name="now"/> with every part a step changed from <paramref name="from"/> to <paramref name="to"/>
+    /// put to <paramref name="to"/>'s: the views (which, their order, each one's name, icon, colour and desktop icons), every
+    /// widget's membership and own look (a fence's items with it), and per layout its grid, each widget's box and the drawing
+    /// order. A part the step left alone keeps <paramref name="now"/>'s. With nothing changed since the step,
+    /// <paramref name="now"/> is <paramref name="from"/> and the result is <paramref name="to"/>.
+    /// </summary>
+    public static LayoutShape Scoped(LayoutShape now, LayoutShape from, LayoutShape to)
+    {
+        ArgumentNullException.ThrowIfNull(now);
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+
+        var nowById = now.Views.ToDictionary(v => v.Id, StringComparer.Ordinal);
+        var fromById = from.Views.ToDictionary(v => v.Id, StringComparer.Ordinal);
+        var toById = to.Views.ToDictionary(v => v.Id, StringComparer.Ordinal);
+
+        // Which views, in which order: the step's where it changed them (a view added, deleted or moved), else as they are now;
+        // a view made since without a step (a display's) stays.
+        var ids = from.Views.Select(v => v.Id).SequenceEqual(to.Views.Select(v => v.Id), StringComparer.Ordinal)
+            ? now.Views.Select(v => v.Id).ToList()
+            : [.. to.Views.Select(v => v.Id), .. now.Views.Select(v => v.Id).Where(id => !fromById.ContainsKey(id) && !toById.ContainsKey(id))];
+
+        var views = new List<ViewShape>(ids.Count);
+        foreach (var id in ids)
+        {
+            nowById.TryGetValue(id, out var current);
+            fromById.TryGetValue(id, out var was);
+            toById.TryGetValue(id, out var target);
+            if (current is null || was is null || target is null)
+            {
+                // A view the step brought or took (now has it not, or the step did not know it): the step's, else as it is.
+                if ((target ?? current) is { } whole)
+                {
+                    views.Add(whole);
+                }
+
+                continue;
+            }
+
+            views.Add(View(current, was, target));
+        }
+
+        return LayoutShape.Of(views, to.MonitorViews);
+    }
+
+    private static ViewShape View(ViewShape now, ViewShape from, ViewShape to)
+    {
+        var same = from.Name == to.Name && from.Icon == to.Icon && from.Color == to.Color && from.DesktopIcons == to.DesktopIcons;
+        var props = same ? now : to;
+
+        // Membership: what the step added leaves, what it took comes back at its place; the order the step's where it changed it.
+        var fromW = from.Widgets.ToDictionary(w => w.Id, StringComparer.Ordinal);
+        var toW = to.Widgets.ToDictionary(w => w.Id, StringComparer.Ordinal);
+        var nowW = now.Widgets.ToDictionary(w => w.Id, StringComparer.Ordinal);
+        var order = Order(now.Widgets.Select(w => w.Id), from.Widgets.Select(w => w.Id), to.Widgets.Select(w => w.Id), fromW.ContainsKey, toW.ContainsKey);
+        var widgets = order.Select(id => fromW.TryGetValue(id, out var f) && toW.TryGetValue(id, out var t) && !f.SameLayout(t)
+            ? t
+            : nowW.TryGetValue(id, out var n) ? n : toW[id]).ToList();
+        var members = new HashSet<string>(order, StringComparer.Ordinal);
+
+        // The layouts: matched by place; a step that added or took one gives the step's.
+        if (from.Layouts.Count != to.Layouts.Count || now.Layouts.Count != from.Layouts.Count)
+        {
+            return new ViewShape(now.Id, props.Name, props.Icon, widgets, to.Layouts) { Color = props.Color, DesktopIcons = props.DesktopIcons };
+        }
+
+        var layouts = new List<LayoutBoxes>(now.Layouts.Count);
+        for (var l = 0; l < now.Layouts.Count; l++)
+        {
+            layouts.Add(Layout(now.Layouts[l], from.Layouts[l], to.Layouts[l], members));
+        }
+
+        return new ViewShape(now.Id, props.Name, props.Icon, widgets, layouts) { Color = props.Color, DesktopIcons = props.DesktopIcons };
+    }
+
+    private static LayoutBoxes Layout(LayoutBoxes now, LayoutBoxes from, LayoutBoxes to, IReadOnlySet<string> members)
+    {
+        var fromB = from.Boxes.ToDictionary(b => b.Id, b => b.Box, StringComparer.Ordinal);
+        var toB = to.Boxes.ToDictionary(b => b.Id, b => b.Box, StringComparer.Ordinal);
+        var nowB = now.Boxes.ToDictionary(b => b.Id, b => b.Box, StringComparer.Ordinal);
+        var regrid = from.Grid != to.Grid || from.Bound != to.Bound;
+        var (grid, bound) = regrid ? (to.Grid, to.Bound) : (now.Grid, now.Bound);
+
+        var order = Order(now.Boxes.Select(b => b.Id), from.Boxes.Select(b => b.Id), to.Boxes.Select(b => b.Id), fromB.ContainsKey, toB.ContainsKey)
+            .Where(members.Contains);
+        var boxes = order.Select(id => new BoxShape(id, toB.TryGetValue(id, out var t) && (!fromB.TryGetValue(id, out var f) || f != t)
+            ? t
+            : nowB.TryGetValue(id, out var n) ? (regrid ? LayoutGrids.OnLines(n, grid) : n) : toB[id])).ToList();
+        return new LayoutBoxes(grid, bound, boxes);
+    }
+
+    /// <summary>
+    /// The ids in order: <paramref name="now"/>'s where the step kept the order of what it knew, the ids it added left out
+    /// and the ids it took put back at their place in <paramref name="to"/>; where it changed the order, <paramref name="to"/>'s
+    /// order and after it what came since.
+    /// </summary>
+    private static List<string> Order(IEnumerable<string> now, IEnumerable<string> from, IEnumerable<string> to, Func<string, bool> inFrom, Func<string, bool> inTo)
+    {
+        var nowIds = now.ToList();
+        var toIds = to.ToList();
+        var fromIds = from.ToList();
+        var common = fromIds.Where(inTo).ToList();
+        if (!common.SequenceEqual(toIds.Where(inFrom), StringComparer.Ordinal))
+        {
+            return [.. toIds, .. nowIds.Where(id => !inFrom(id) && !inTo(id))];
+        }
+
+        // What the step added (in from alone) leaves; what it took (in to alone) comes back after the id before it in to.
+        var result = nowIds.Where(id => !(inFrom(id) && !inTo(id))).ToList();
+        for (var i = 0; i < toIds.Count; i++)
+        {
+            var id = toIds[i];
+            if (inFrom(id) || result.Contains(id, StringComparer.Ordinal))
+            {
+                continue;
+            }
+
+            var at = i == 0 ? 0 : result.IndexOf(toIds[i - 1]) + 1;
+            result.Insert(Math.Clamp(at, 0, result.Count), id);
+        }
+
+        return result;
+    }
+}
+
+/// <summary>
 /// [S-884]..[S-887] The desktop's undo history, kept beside the single write path.
 /// <para>
 /// The host calls <see cref="Commit"/> after every change it makes; the history compares the
@@ -312,13 +448,13 @@ public sealed class LayoutShape
 /// </summary>
 public sealed class LayoutHistory
 {
-    private readonly UndoLog<LayoutShape> _log;
+    private readonly UndoLog<StepShapes> _log;
     private LayoutShape _baseline;
 
-    public LayoutHistory(AppState state, int capacity = UndoLog<LayoutShape>.DefaultCapacity)
+    public LayoutHistory(AppState state, int capacity = UndoLog<StepShapes>.DefaultCapacity)
     {
         ArgumentNullException.ThrowIfNull(state);
-        _log = new UndoLog<LayoutShape>(capacity);
+        _log = new UndoLog<StepShapes>(capacity);
         _baseline = LayoutShape.Capture(state);
     }
 
@@ -355,7 +491,7 @@ public sealed class LayoutHistory
         var changed = !now.SameLayout(_baseline) || effect is not null;
         if (changed)
         {
-            _log.Record(action, _baseline, effect);
+            _log.Record(action, new StepShapes(_baseline, now), effect);
             Version++;
         }
 
@@ -403,16 +539,25 @@ public sealed class LayoutHistory
             return null;
         }
 
+        // [S-19612] The step goes to the other side as it is: its before and after both ways.
+        if (_log.Next(undo) is not { } shapes)
+        {
+            return null;
+        }
+
         var ok = undo
-            ? _log.TryUndo(_baseline, out var step)
-            : _log.TryRedo(_baseline, out step);
+            ? _log.TryUndo(shapes, out var step)
+            : _log.TryRedo(shapes, out step);
 
         if (!ok)
         {
             return null;
         }
 
-        step.State.RestoreInto(state);
+        // [S-19612] Exactly what the step changed goes back (an undo) or comes again (a redo); what changed since without a
+        // step (an arrival, a settle, a refit on another layout) stays.
+        var (from, to) = undo ? (step.State.After, step.State.Before) : (step.State.Before, step.State.After);
+        StepShapes.Scoped(_baseline, from, to).RestoreInto(state);
         _baseline = LayoutShape.Capture(state);
         Version++;
         return step.Action;
