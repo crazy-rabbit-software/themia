@@ -170,7 +170,7 @@ internal sealed partial class AppHost
         // [S-854] on a display whose metrics have not settled, once they have.
         _sizings.Refit(State, SurfacesNow());
 
-        // [S-11892] Every card on its display's grid lines: an edge drifted off its line by less than a DIP put on it.
+        // [S-11892] [S-19624] Every card on its display's grid lines: an edge stored off its line put on the nearest.
         SettleOnGrid();
 
         // [S-855] [S-6608] Every widget in reach of the area every display showing its view holds, and what a change of that
@@ -194,12 +194,12 @@ internal sealed partial class AppHost
     /// <summary>The sizing each widget had at the last mutation, by instance: what a config change is compared with ([S-2447]).</summary>
     private readonly SizingNotes _sizings = new();
 
-    /// <summary>[S-11892] The cards of every shown view whose edges drifted off their display's grid lines put on them (<see cref="GridSettle"/>), loudly.</summary>
+    /// <summary>[S-11892] [S-19624] The cards of every shown view whose edges are off their display's grid lines put on them (<see cref="GridSettle"/>), loudly.</summary>
     private void SettleOnGrid()
     {
         if (GridSettle.Apply(State, SurfacesNow()) is { Count: > 0 } notes)
         {
-            Log.Warn(Scope, $"{notes.Count} widget(s) off their display's grid lines by less than a DIP, put on them: {string.Join("; ", notes)}");
+            Log.Warn(Scope, $"{notes.Count} widget(s) off their display's grid lines, put on the nearest: {string.Join("; ", notes)}");
         }
     }
 
@@ -261,7 +261,7 @@ internal sealed partial class AppHost
 
         // [S-13040] A fence is laid on its display's icon grid at the real metrics (a start, another resolution or scale);
         // [S-855] a widget a change of the work area would hide behind a taskbar moves clear of it; [S-11892] a card off its
-        // display's grid lines by less than a DIP is put on them.
+        // display's grid lines is put on them.
         if (_sizings.Waits(State) || State.Views.Exists(v => v.Widgets.Exists(w => w.Config is IHoldsDesktopItems)) || ViewScreens.Waits(State, SurfacesNow())
             || WorkAreaSettle.Waits(State, SurfacesNow()) || GridSettle.Waits(State, SurfacesNow()))
         {

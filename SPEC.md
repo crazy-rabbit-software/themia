@@ -5802,8 +5802,8 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   the cells. The content gets the spare room under a cell and lays it out as it lays out any size in its
   range. So the painted box ([S-2446]), a resize, a Shift+arrow, a refit ([S-2447]), a new widget (its Natural rounded up) and a display, DPI or scale change
   all give whole cells; a widget standing on a grid line ends on one. Positions stay the gesture's (the grid,
-  the work-area magnet [S-6609]), so the size is what being shown changes; a card's edge drifted off its line by less
-  than a DIP is put on it ([S-11892]). A scene and the add page's
+  the work-area magnet [S-6609]), so the size is what being shown changes; a card's edge stored off its line is put on
+  the nearest ([S-11892], [S-19624]). A scene and the add page's
   pictures paint whole cells too (one path, no off-grid layout). The overlay draws each
   line on the whole DIP a card edge there is put on (`GridFit.LineDip`, [S-11872]), so edge and line share
   their pixels at any scale. With the grid off the sizing is content's alone, as before. Tests
@@ -5855,12 +5855,15 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   every 125 % display, 150 % at 2560) a block landed up to half a step off its line, and two blocks moved on their own
   met a pixel or more apart. Now: (1) `Metrics` is the display's bounds in DIPs (`GridGeometry.DisplayScreen`, [S-05]);
   (2) a block's move is the snap's whole cells at any scale (`BlockGeometry.Move`, no raster scale), so blocks laid side by side meet on one line and paint one body
-  ([S-2249]); (3) a card whose edges drifted off the lines by less than a DIP is put on them (`GridSettle`, in every
-  mutation on settled metrics, [S-854], before the taskbars are cleared, [S-855]; one warning line in the log naming
-  each card, before and after): every edge that is one value (a join, an alignment) moves with the others or not at
-  all, a card moves only with both edges on an axis on lines or drifted and its whole cells kept (nothing is painted
-  larger or smaller), a fence stays (its own rule) and holds what it shares, an edge flush on the work area's edge
-  stays ([S-6609]), the desktop's icons are `DesktopGrid`'s; (4) every caller of `GridGeometry.PaintedCell` names its
+  ([S-2249]); (3) a card whose edges are off the lines is put on them (`GridSettle`, in every mutation on settled
+  metrics, [S-854], before the work-area settle keeps everything in reach, [S-855]; one warning line in the log naming
+  each card, before and after): every edge goes to its nearest line, every edge that is one value (a join, an
+  alignment) to one line with the others, the size kept at least the card's least (its kind's minimum there, one cell
+  at the least: an end its nearest line would bring under it goes on the first line past it), a fence stays (its own
+  rule) and holds what it shares, the desktop's icons are `DesktopGrid`'s ([S-11887]); since 2026-12-16 ([S-19624]) with
+  no exemption for an edge flush on the work area (its edges on the grid are lines) or one a DIP or more off (until then
+  both stayed, and a card whose whole cells would change); a card on its lines never moves, so one on the grid stays
+  when a dock or taskbar hides or returns; (4) every caller of `GridGeometry.PaintedCell` names its
   raster scale (the placement ghost rounded at 100 % on a 150 % display, unlike the card it becomes). The owner's
   state of 2026-11-20 has 63 of its 77 cards a fraction of a DIP off (32 of 33 on Home, the y axis only); they land on
   the lines at the first start. A quick toggle's tile then takes the joined card's corners ([S-11883]): square at the
@@ -7875,7 +7878,15 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   dock and the taskbar, the visible minimum of a widget, a block and the arrow keys, placement of a widget and a block
   by either strip, the work-area settle when the dock returns, his Work clock by each of its three writers, a card at
   the right edge unmoved when the dock hides) and `OffTheGridRefitTests.S19620_` (a Tasks list grown by its rows by the
-  taskbar).
+  taskbar). **Stored boxes off the grid are put on it** on settled metrics ([S-854]) by one rule, idempotent and logged
+  once per repair: every edge of a card to its nearest line, joined edges to one line, the size kept at least its
+  kind's minimum, the box then kept in reach by the work-area settle in the same mutation (`GridSettle`, [S-11892],
+  with no exemption for an edge flush on the work area or one far off its line); a desktop icon to its nearest cell of
+  the icon grid by the icons' own rule, two that would land on one cell laid by its collision rule (`DesktopGrid.Settle`,
+  [S-11887]). A card on the grid never moves when a dock or taskbar hides or returns; nothing else is rewritten for a
+  taskbar ([S-19104]). Tests `OffTheGridTests.S19620_` (a card flush on the old edge, 1.5 DIPs off and his Work clock
+  put on their nearest lines; the least size kept; the settle on settled metrics, once, one note a card; his three Home
+  icons at 39.33, 119.33, 199.33 put on 40, 120, 200) and `OnTheLinesTests.S11892_S19620_`.
 
 ## Notes: note store and markdown editor
 
@@ -13763,8 +13774,10 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   spot** ([S-11876]). Never on a widget, never across the screen while a near spot is free. **The settle pass**
   (`DesktopGrid.Settle` through `DesktopDisplays.Plan`, at start on settled metrics [S-854], on a display or
   work-area change, after an icon-size change): an icon is valid when its rect is the icon's box ([S-11875]),
-  whole inside the work area, and overlaps no icon before it in reading order; **valid icons are never written**
-  (an icon the user dropped on a widget or against the edge stays); the rest (another box, a stored size of an
+  whole inside the work area on the grid ([S-19624]), and overlaps no icon before it in reading order; **valid icons
+  are never written** (an icon the user dropped on a widget or against the edge stays); an icon off the grid is judged
+  at its nearest cell and goes there when it is valid there ([S-19624], once, logged as any icon the settle moves; until
+  2026-12-16 an icon off the grid stayed, the owner's three Home icons at 39.33, 119.33 and 199.33 DIPs among them); the rest (another box, a stored size of an
   older build, under the taskbar, the later of two that overlap) are laid round them by the rule. **An icon-size
   change** (`DesktopGrid.Rescale`, [S-5593]): icons within half a box of each other are one arrangement, whose
   distances from its own top-left corner scale with the box, then all are laid by the rule, so a column stays a

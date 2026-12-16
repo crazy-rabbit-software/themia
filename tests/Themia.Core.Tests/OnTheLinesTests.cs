@@ -204,7 +204,8 @@ public sealed class OnTheLinesTests
         // A column of two cards drifted 0.4 DIP over lines 10, 30 and 40, their seam on 30.4, and a card on its lines
         // beside them: with both free the seam goes on line 30 for both; the card on its lines is not touched.
         static double Y(double dip) => dip / 1440;
-        FracRect[] column = [new(0.1, Y(100.4), 0.1, Y(200)), new(0.1, Y(300.4), 0.1, Y(100)), new(0.3, Y(400), 0.1, Y(100))];
+        // Across, all three stand on lines (columns 32 and 96, 32 wide) so the column's rule alone is seen.
+        FracRect[] column = [new(0.125, Y(100.4), 0.125, Y(200)), new(0.125, Y(300.4), 0.125, Y(100)), new(0.375, Y(400), 0.125, Y(100))];
         var free = GridSettle.Settle(column, [false, false, false], Owners);
         Assert.Equal(Y(100), free[0].Y, 12);
         Assert.Equal(Y(300), free[0].Bottom, 12);
@@ -215,43 +216,50 @@ public sealed class OnTheLinesTests
         // The upper one stays (a fence, laid by its own rule): the lower keeps the seam with it; nothing moves.
         Assert.Same(column, GridSettle.Settle(column, [true, false, false], Owners));
 
-        // A lower card whose foot is far off a line (another display's grid) holds the seam, and the upper card with it;
-        // a card apart from them is put on its line all the same.
-        FracRect[] held = [column[0], new(0.1, Y(300.4), 0.1, Y(104.6)), new(0.3, Y(0.6), 0.1, Y(30))];
-        var settled = GridSettle.Settle(held, [false, false, false], Owners);
-        Assert.Equal(held[0], settled[0]);
-        Assert.Equal(held[1], settled[1]);
+        // [S-19624] A lower card whose foot is far off a line (another display's grid) goes to its nearest lines too, the
+        // seam with the upper card on one line (until 2026-12-16 it held the seam, and the upper card with it, off the
+        // lines); a card apart from them is put on its line all the same.
+        FracRect[] far = [column[0], new(0.1, Y(300.4), 0.1, Y(104.6)), new(0.375, Y(0.6), 0.125, Y(30))];
+        var settled = GridSettle.Settle(far, [false, false, false], Owners);
+        Assert.Equal(Y(300), settled[0].Bottom, 12);
+        Assert.Equal(Y(300), settled[1].Y, 12);
+        Assert.Equal(Y(410), settled[1].Bottom, 12);
         Assert.Equal(0, settled[2].Y, 12);
     }
 
     [Fact]
-    public void S11892_an_edge_flush_on_the_work_area_or_further_than_a_dip_off_stays()
+    public void S11892_S19620_an_edge_flush_on_the_work_area_or_further_than_a_dip_off_goes_to_its_nearest_line()
     {
-        // A 48-DIP taskbar at the foot: the work area ends at 1392, two DIPs past line 139.
+        // A 48-DIP taskbar at the foot: the work area ends at 1392, two DIPs past line 139. Until 2026-12-16 an edge flush
+        // on it and one a DIP or more off stayed ([S-19624]: no rule stores either now, so neither is a place chosen).
         var screen = Owners with { Allowed = new FracRect(0, 0, 1, 1392.0 / 1440) };
         FracRect[] rects =
         [
-            new(0.1, 1092.0 / 1440, 0.1, 300.0 / 1440),     // flush on the work area's foot ([S-6609]): stays
-            new(0.3, 501.5 / 1440, 0.1, 100.0 / 1440),      // 1.5 DIPs off: no drift, stays
-            new(0.5, 500.6 / 1440, 0.1, 100.0 / 1440),      // 0.6 DIPs off: put on the line
+            new(0.1, 1092.0 / 1440, 0.1, 300.0 / 1440),     // flush on the work area's foot: 1090..1390
+            new(0.3, 501.5 / 1440, 0.1, 100.0 / 1440),      // 1.5 DIPs off: 500..600
+            new(0.5, 500.6 / 1440, 0.1, 100.0 / 1440),      // 0.6 DIPs off: 500..600
         ];
 
         var settled = GridSettle.Settle(rects, [false, false, false], screen);
-        Assert.Equal(rects[0], settled[0]);
-        Assert.Equal(rects[1], settled[1]);
+        Assert.Equal(1090.0 / 1440, settled[0].Y, 12);
+        Assert.Equal(300.0 / 1440, settled[0].H, 12);
+        Assert.Equal(500.0 / 1440, settled[1].Y, 12);
+        Assert.Equal(100.0 / 1440, settled[1].H, 12);
         Assert.Equal(500.0 / 1440, settled[2].Y, 12);
         Assert.Equal(100.0 / 1440, settled[2].H, 12);
     }
 
     [Fact]
-    public void S11892_a_card_whose_whole_cells_would_change_stays()
+    public void S11892_S19620_a_card_whose_whole_cells_change_is_put_on_its_nearest_lines_too()
     {
         // 0.4 DIP over line 1 at the top and 0.4 over line 4 at the foot: 30.0 DIPs, three cells either way: put on the
-        // lines. 0.4 under line 11 and 0.4 over line 14: 30.8 DIPs paint four cells, on the lines three: it stays.
+        // lines. 0.4 under line 11 and 0.4 over line 14: 30.8 DIPs paint four cells, on its nearest lines three: until
+        // 2026-12-16 it stayed off them; now it goes there, never under its least ([S-19624]).
         FracRect[] rects = [new(0.1, 10.4 / 1440, 0.1, 30.0 / 1440), new(0.3, 109.6 / 1440, 0.1, 30.8 / 1440)];
         var settled = GridSettle.Settle(rects, [false, false], Owners);
         Assert.Equal(10.0 / 1440, settled[0].Y, 12);
-        Assert.Equal(rects[1], settled[1]);
+        Assert.Equal(110.0 / 1440, settled[1].Y, 12);
+        Assert.Equal(30.0 / 1440, settled[1].H, 12);
     }
 
     private sealed class Card : WidgetConfig

@@ -128,6 +128,20 @@ public static class ModuleCatalog
         return widget is not null;
     }
 
+    /// <summary>The descriptor of the module that declares <paramref name="config"/>'s type, or false (a stand-in config, a test's).</summary>
+    public static bool TryOf(WidgetConfig config, out WidgetDescriptor widget)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        if (Current.ByConfig.TryGetValue(config.GetType(), out var found))
+        {
+            widget = found;
+            return true;
+        }
+
+        widget = null!;
+        return false;
+    }
+
     /// <summary>
     /// [S-6903] The id of a config: the widget whose descriptor names its type. The discriminator
     /// written into state.json is this id, so a config always says which widget it is.

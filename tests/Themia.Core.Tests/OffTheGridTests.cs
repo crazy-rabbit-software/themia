@@ -213,6 +213,96 @@ public sealed class OffTheGridTests
         OnGrid(stored, DockRight);
     }
 
+    [Fact]
+    public void S19620_desktop_icons_stored_off_the_grid_are_put_on_it_by_the_icons_settle()
+    {
+        // His state file: view "Home", three desktop icons at x 39.33, 119.33, 199.33, y 0, 80 x 100: a row dragged flush
+        // against the dock while the layout began at the monitor's corner (until 2026-12-12 the dock-left display's allowed
+        // area began at 59 / 3840 = 39.33 DIPs, [S-6609] put the row there; [S-19100] then moved the layout's corner and
+        // nothing re-laid the stored boxes). The grid settle ([S-11892]) leaves desktop icons to their own rule, and until
+        // 2026-12-16 the icons' settle ([S-11887]) kept every icon inside the area, the right size and clear of the
+        // others, on the grid or not. [S-19624] Each goes to its nearest cell: 40, 120, 200.
+        FracRect[] icons = [Dips(59 / 1.5, 0, 80, 100), Dips((59 / 1.5) + 80, 0, 80, 100), Dips((59 / 1.5) + 160, 0, 80, 100)];
+        var settled = Themia.Core.Desktop.DesktopGrid.Settle(icons, [], (80.0 / 2560, 100.0 / 1440), DockLeft);
+
+        for (var i = 0; i < icons.Length; i++)
+        {
+            OnGrid(settled[i] ?? icons[i], DockLeft);
+            Assert.Equal(40 + (80 * i), (settled[i] ?? icons[i]).X * 2560, 6);
+        }
+
+        // Settled once: settling again moves nothing.
+        Assert.All(Themia.Core.Desktop.DesktopGrid.Settle([.. settled.Select((r, i) => r ?? icons[i])], [], (80.0 / 2560, 100.0 / 1440), DockLeft), r => Assert.Null(r));
+    }
+
+    private sealed class Card : Themia.Core.Model.WidgetConfig
+    {
+        public override Themia.Core.Model.WidgetConfig Clone() => new Card();
+    }
+
+    [Fact]
+    public void S19620_a_stored_card_off_the_lines_is_put_on_its_nearest_lines_with_no_exemption()
+    {
+        // [S-11892] Until 2026-12-16 the grid settle left an edge flush on the work area (1392, the taskbar's top) and one
+        // a DIP or more off its line alone. [S-19624] Every edge goes to its nearest line, the size kept.
+        FracRect[] rects =
+        [
+            Dips(1000, 1092, 200, 300),     // flush on the taskbar's top: 1090..1390
+            Dips(1300, 501.5, 200, 100),    // 1.5 DIPs off: 500..600
+            Dips(2290 + (2.0 / 3), 0, 230, 120), // his Work clock, flush on the dock's edge: 2290..2520
+        ];
+
+        var settled = GridSettle.Settle(rects, [false, false, false], DockRight);
+
+        foreach (var r in settled)
+        {
+            OnGrid(r, DockRight);
+        }
+
+        Assert.Equal(1090, settled[0].Y * 1440, 6);
+        Assert.Equal(300, settled[0].H * 1440, 6);
+        Assert.Equal(500, settled[1].Y * 1440, 6);
+        Assert.Equal(2290, settled[2].X * 2560, 6);
+        Assert.Equal(230, settled[2].W * 2560, 6);
+        Assert.Same(settled, GridSettle.Settle(settled, [false, false, false], DockRight));
+    }
+
+    [Fact]
+    public void S19620_a_card_put_on_the_lines_keeps_at_least_its_least_size()
+    {
+        // 0.4 under line 11 and 0.4 over line 14: its nearest lines give three cells; its least is four.
+        FracRect[] rects = [Dips(1000, 109.6, 100, 30.8)];
+
+        var settled = GridSettle.Settle(rects, [false], DockRight, [(100.0 / 2560, 40.0 / 1440)]);
+
+        OnGrid(settled[0], DockRight);
+        Assert.Equal(110, settled[0].Y * 1440, 6);
+        Assert.Equal(40, settled[0].H * 1440, 6);
+    }
+
+    [Fact]
+    public void S19620_the_settle_repairs_each_stored_box_once_and_logs_it()
+    {
+        // [S-854] On settled metrics, in every mutation: his Work clock and a card 1.5 DIPs off, each one note, then nothing.
+        var state = new Themia.Core.Model.AppState();
+        var view = Themia.Core.Model.ViewState.Create("Work");
+        view.Id = "work";
+        view.Widgets.Add(new Themia.Core.Model.WidgetInstance { Id = "clock", Config = new Card(), Rect = Dips(2290 + (2.0 / 3), 0, 230, 120) });
+        view.Widgets.Add(new Themia.Core.Model.WidgetInstance { Id = "card", Config = new Card(), Rect = Dips(1300, 501.5, 200, 100) });
+        view.Widgets.Add(new Themia.Core.Model.WidgetInstance { Id = "on", Config = new Card(), Rect = Dips(100, 100, 200, 100) });
+        state.Views.Add(view);
+        SurfaceMetrics[] surfaces = [new("work", DockRight, Scale, Settled: true)];
+
+        Assert.True(GridSettle.Waits(state, surfaces));
+        var notes = GridSettle.Apply(state, surfaces);
+
+        Assert.Equal(2, notes.Count);
+        Assert.All(view.Widgets, w => OnGrid(w.Rect, DockRight));
+        Assert.Equal(Dips(100, 100, 200, 100), view.Find("on")!.Rect);
+        Assert.False(GridSettle.Waits(state, surfaces));
+        Assert.Empty(GridSettle.Apply(state, surfaces));
+    }
+
     // ---- painters: a grid line and a card's edge on it, the same device pixel -------------------------------------
 
     /// <summary>

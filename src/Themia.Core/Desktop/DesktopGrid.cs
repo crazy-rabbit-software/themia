@@ -367,9 +367,10 @@ public static class DesktopGrid
     /// <summary>
     /// [S-11887] The settle pass's rule for one view's icons (at start, on a display or work-area change, after
     /// the icon size changed): an icon is <b>valid</b> when its rect is the icon's box (<paramref name="size"/>),
-    /// whole inside the work area, and overlaps no icon before it in reading order; icons never overlap. Valid
-    /// icons stay exactly where they are (no write: a valid layout is left alone; an icon the user put on a
-    /// widget or against the work area's edge stays). The others (an icon of another box, a stored size of
+    /// whole inside the work area on the grid ([S-19624]), and overlaps no icon before it in reading order; icons never
+    /// overlap. [S-19624] An icon off the grid is judged at its nearest cell, and goes there when it is valid there.
+    /// Valid icons on the grid stay exactly where they are (no write: a valid layout is left alone; an icon the user put
+    /// on a widget or against the work area's edge stays). The others (an icon of another box, a stored size of
     /// an older build, one under the taskbar, the later of two that overlap) are laid at the box by the one
     /// collision rule round the valid icons and <paramref name="others"/> (the view's widgets): in reading
     /// order, on their own corner's grid spot inside the inset area ([S-11888]), pushed down a column (or
@@ -388,12 +389,15 @@ public static class DesktopGrid
         }
 
         var a = screen.GridArea;
+        var grid = GridGeometry.GridDims(screen);
         var anchors = icons.Select(r => (r.X, r.Y)).ToList();
         var kept = new Occupancy(screen);
         var moving = new List<int>();
+        var onCell = new FracRect?[icons.Count];
         foreach (var i in ReadingOrder(anchors, screen))
         {
-            var r = icons[i];
+            // [S-19624] An icon off the grid is taken at its nearest cell: valid there, it goes there and nowhere else.
+            var r = icons[i].IsFinite ? NearestCell(icons[i], grid) : icons[i];
             var valid = r.IsFinite
                 && Lattice.Same(r.W, size.W) && Lattice.Same(r.H, size.H)
                 && r.X >= a.X - Lattice.Epsilon && r.Y >= a.Y - Lattice.Epsilon && r.Right <= a.Right + Lattice.Epsilon && r.Bottom <= a.Bottom + Lattice.Epsilon
@@ -401,6 +405,7 @@ public static class DesktopGrid
             if (valid)
             {
                 kept.Add(r);
+                onCell[i] = r == icons[i] ? null : r;
             }
             else
             {
@@ -410,10 +415,15 @@ public static class DesktopGrid
 
         if (moving.Count == 0)
         {
-            return none;
+            return onCell;
         }
 
         var laid = Lay(moving, anchors, kept, others, size, screen);
+        for (var i = 0; i < laid.Length; i++)
+        {
+            laid[i] ??= onCell[i];
+        }
+
         for (var i = 0; i < laid.Length; i++)
         {
             if (laid[i] is { } rect && Lattice.Same(rect, icons[i]))
@@ -503,6 +513,13 @@ public static class DesktopGrid
         }
 
         return result;
+    }
+
+    /// <summary>[S-19624] <paramref name="r"/> with its corner on the nearest grid lines, its size kept; itself where it is on them.</summary>
+    private static FracRect NearestCell(FracRect r, GridSpace grid)
+    {
+        var (x, y) = (grid.X(grid.Col(r.X)), grid.Y(grid.Row(r.Y)));
+        return Lattice.Same(x, r.X) && Lattice.Same(y, r.Y) ? r : r with { X = x, Y = y };
     }
 
     /// <summary>Indices of <paramref name="corners"/> in reading order: by grid row, then left to right, then as listed.</summary>
