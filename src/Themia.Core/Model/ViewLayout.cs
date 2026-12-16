@@ -40,6 +40,19 @@ public sealed class ViewLayout
     /// </summary>
     internal void Place(WidgetInstance instance) => _widgets.Add(instance);
 
+    /// <summary>
+    /// [S-884] [S-889] Hold exactly <paramref name="placed"/>, in that order: an undo and a change taken back put a layout
+    /// back whole (<see cref="ViewState.Arrange"/>).
+    /// </summary>
+    internal void Hold(IEnumerable<WidgetInstance> placed)
+    {
+        ArgumentNullException.ThrowIfNull(placed);
+
+        var all = placed.ToList();
+        _widgets.Clear();
+        _widgets.AddRange(all);
+    }
+
     /// <summary>Take out every instance whose shared part is one of <paramref name="widgets"/>; how many went.</summary>
     internal int Take(IReadOnlySet<ViewWidget> widgets) => _widgets.RemoveAll(w => widgets.Contains(w.Widget));
 

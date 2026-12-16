@@ -137,8 +137,8 @@ public sealed class FenceIndexTests
         Assert.NotNull(stamp);
 
         // A widget or an icon moved, a card's config: nothing a collect reads.
-        view.Find("card")!.X = 0.4;
-        view.Find("icon-d")!.Y = 0.6;
+        view.OnlyLayout().Find("card")!.X = 0.4;
+        view.OnlyLayout().Find("icon-d")!.Y = 0.6;
         Assert.Equal(stamp, DesktopFences.CollectStamp(state));
 
         // An item taken out by hand, the rules, the source and the fences' order: what a collect reads.
@@ -151,7 +151,7 @@ public sealed class FenceIndexTests
         var ruled = DesktopFences.CollectStamp(state);
         Assert.NotEqual(taken, ruled);
 
-        var fence = view.Find("second")!;
+        var fence = view.OnlyLayout().Find("second")!;
         view.Remove(fence.Id);
         view.Add(fence);
         view.OnlyLayout().SendToBack(fence.Id);

@@ -24,7 +24,7 @@ public sealed class RefitJoinsTests
     {
         var state = AppState.CreateDefault();
         state.Views.Clear();
-        state.Views.Add(new ViewState { Id = "home", Name = "Home", Widgets = [.. widgets] });
+        state.Views.Add(new ViewState { Id = "home", Name = "Home" }.Holding(widgets));
         return state;
     }
 

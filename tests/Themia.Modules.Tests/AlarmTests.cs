@@ -299,8 +299,8 @@ public sealed class AlarmTests
         var work = WidgetInstance.Create(new WidgetId("alarm"), new Geometry.FracRect(0, 0, 0.2, 0.2));
         ((AlarmConfig)home.Config).Time = "06:30";
         ((AlarmConfig)work.Config).Time = "08:00";
-        state.Views.Add(new ViewState { Id = "home", Name = "Home", Widgets = [home, WidgetInstance.Create(new WidgetId("clock"), new Geometry.FracRect(0.5, 0, 0.2, 0.2))] });
-        state.Views.Add(new ViewState { Id = "work", Name = "Work", Widgets = [work] });
+        state.Views.Add(new ViewState { Id = "home", Name = "Home" }.Holding([home, WidgetInstance.Create(new WidgetId("clock"), new Geometry.FracRect(0.5, 0, 0.2, 0.2))]));
+        state.Views.Add(new ViewState { Id = "work", Name = "Work" }.Holding([work]));
         return (state, home, work);
     }
 

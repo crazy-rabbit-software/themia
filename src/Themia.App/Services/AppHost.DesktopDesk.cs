@@ -59,7 +59,7 @@ internal sealed partial class AppHost : IDesktopDesk
     /// </summary>
     private (DesktopWindow Surface, WidgetInstance Widget)? DeskPlace(string? key)
         => _desk.PlaceOf(key) is { Widget: { } id } box && box.Display >= 0 && box.Display < _deskDisplays.Count
-            && _deskDisplays[box.Display] is { IsAlive: true } surface && State.ViewForMonitor(surface.Monitor.Id).Find(id) is { } widget
+            && _deskDisplays[box.Display] is { IsAlive: true } surface && surface.Layout.Find(id) is { } widget
             ? (surface, widget)
             : null;
 
@@ -260,7 +260,7 @@ internal sealed partial class AppHost : IDesktopDesk
             var bounds = surface.Monitor.Bounds;
             // [S-19100] The layout begins at the display's visible corner.
             var corner = surface.LayoutCorner;
-            foreach (var widget in State.ViewForMonitor(surface.Monitor.Id).Widgets)
+            foreach (var widget in surface.Layout.Widgets)
             {
                 if (DeskKey(widget) is not { } key || !surface.Draws(widget.Id))
                 {

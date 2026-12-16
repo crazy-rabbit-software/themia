@@ -42,7 +42,7 @@ public sealed class WeatherNowFoldTests
             ("2fb5", "weatherForecast", 0.8516, 0.0625, 0.125, 0.2778));
 
         Assert.Equal(ParseRefusal.None, result.Refusal);
-        var widgets = result.State!.Views[0].Widgets;
+        var widgets = result.State!.Views[0].OnlyLayout().Widgets;
         Assert.DoesNotContain(widgets, w => w.Id.StartsWith("f287-weather", StringComparison.Ordinal) && w.Id != "f287-weatherSky");
 
         var summary = Assert.Single(widgets, w => w.Id == "f287-weatherSky");
@@ -70,7 +70,7 @@ public sealed class WeatherNowFoldTests
     {
         var result = Load(("c", "weatherCondition", 0.5, 0.5, 0.1, 0.03));
 
-        var summary = Assert.Single(result.State!.Views[0].Widgets, w => w.Id == "c");
+        var summary = Assert.Single(result.State!.Views[0].OnlyLayout().Widgets, w => w.Id == "c");
         Assert.Equal("weatherNow", summary.Kind.Value);
         Assert.Equal((0.5, 0.5), (summary.Rect.X, summary.Rect.Y));
     }

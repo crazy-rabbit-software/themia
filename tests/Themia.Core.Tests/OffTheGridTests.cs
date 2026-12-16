@@ -1,4 +1,5 @@
 using Themia.Core.Geometry;
+using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Sdk;
 using Xunit;
@@ -297,8 +298,8 @@ public sealed class OffTheGridTests
         var notes = GridSettle.Apply(state, surfaces);
 
         Assert.Equal(2, notes.Count);
-        Assert.All(view.Widgets, w => OnGrid(w.Rect, DockRight));
-        Assert.Equal(Dips(100, 100, 200, 100), view.Find("on")!.Rect);
+        Assert.All(view.OnlyLayout().Widgets, w => OnGrid(w.Rect, DockRight));
+        Assert.Equal(Dips(100, 100, 200, 100), view.OnlyLayout().Find("on")!.Rect);
         Assert.False(GridSettle.Waits(state, surfaces));
         Assert.Empty(GridSettle.Apply(state, surfaces));
     }

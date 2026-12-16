@@ -53,7 +53,7 @@ public static class WidgetLiveness
     /// [S-1880] Every widget that runs: those of the shown views that <see cref="Runs"/>. Everything
     /// else in the state is data only.
     /// </summary>
-    public static IReadOnlyList<WidgetInstance> Live(AppState state, IEnumerable<string> displayIds, FeatureSet signedIn)
+    public static IReadOnlyList<ViewWidget> Live(AppState state, IEnumerable<string> displayIds, FeatureSet signedIn)
         => [.. ShownViews(state, displayIds).SelectMany(v => v.Widgets).Where(w => Runs(w.Config, signedIn))];
 
     /// <summary>

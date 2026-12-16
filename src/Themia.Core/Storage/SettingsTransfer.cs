@@ -342,7 +342,7 @@ public static class SettingsTransfer
                 continue;
             }
 
-            if (!string.Equals(Fingerprint(previous), Fingerprint(widget), StringComparison.Ordinal))
+            if (!string.Equals(Fingerprint(old, previous), Fingerprint(@new, widget), StringComparison.Ordinal))
             {
                 changedCount++;
             }
@@ -369,8 +369,10 @@ public static class SettingsTransfer
         return parts.Count == 0 ? null : string.Join(Strings.Get(locale, Str.Shell_Transfer_ListSeparator), parts);
     }
 
-    private static string Fingerprint(WidgetInstance widget)
-        => JsonSerializer.Serialize(widget, StateJson.WidgetInstance);
+    /// <summary>A widget whole: its shared part and its box in each of its view's layouts.</summary>
+    private static string Fingerprint(ViewState view, ViewWidget widget)
+        => JsonSerializer.Serialize(widget, StateJson.ViewWidget)
+            + string.Join(';', view.Layouts.Select(l => l.Find(widget.Id) is { } placed ? JsonSerializer.Serialize(placed, StateJson.WidgetInstance) : string.Empty));
 
     private static void CompareDesign(Locale locale, DesignState old, DesignState @new, List<string> changes)
     {

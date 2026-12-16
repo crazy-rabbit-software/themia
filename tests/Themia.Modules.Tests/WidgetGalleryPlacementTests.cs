@@ -398,13 +398,13 @@ public sealed class WidgetGalleryPlacementTests
 
         // No jump: with the pointer still where it held them, the ghost is exactly the cells they stood on.
         var start = payload.Outlines(held.X, held.Y, Screen, Sizes);
-        Assert.Equal(gallery.Widgets.Take(2).Select(w => w.Rect), start.Select(o => o.Rect));
+        Assert.Equal(gallery.OnlyLayout().Widgets.Take(2).Select(w => w.Rect), start.Select(o => o.Rect));
 
         // Moved by 7.4 cells across and 3.6 down: whole cells, every widget by the same, their offsets kept.
         var moved = payload.Outlines(held.X + (7.4 / cols), held.Y + (3.6 / rows), Screen, Sizes);
         for (var i = 0; i < 2; i++)
         {
-            var from = gallery.Widgets[i].Rect;
+            var from = gallery.OnlyLayout().Widgets[i].Rect;
             Assert.Equal(from.X + (7.0 / cols), moved[i].Rect.X, 9);
             Assert.Equal(from.Y + (4.0 / rows), moved[i].Rect.Y, 9);
             Assert.Equal((from.W, from.H), (moved[i].Rect.W, moved[i].Rect.H));

@@ -28,7 +28,12 @@ internal static partial class EditBarRender
             return null;
         }
 
-        var view = new ViewState { Id = "render", Name = "render", Widgets = [.. selected] };
+        var view = new ViewState { Id = "render", Name = "render" };
+        foreach (var widget in selected)
+        {
+            view.Add(widget);
+        }
+
         var selection = new WidgetSelection();
         selection.Replace(view.Id, [.. selected.Select(w => w.Id)]);
         return SelectionEntry(view, selection);
@@ -102,7 +107,7 @@ internal static partial class EditBarRender
             SharedLines = row => SharedRowLines.Of(row.Setting, row.Mixed, [.. view.Widgets.Where(w => row.Holders.Contains(w.Id)).Select(w => (w.Kind, w.Config))], Over, _ => { }),
 
             // [S-2380] The Style tab's pictures as the surface draws them: the first selected widget, on a 1920 × 1080 display.
-            Subject = () => view.Widgets.FirstOrDefault(w => selection.Contains(w.Id)),
+            Subject = () => view.Layouts[0].Widgets.FirstOrDefault(w => selection.Contains(w.Id)),
             Looks = new StyleGround(new ScreenMetrics(1920, 1080), () => new DesignState()),
         };
 

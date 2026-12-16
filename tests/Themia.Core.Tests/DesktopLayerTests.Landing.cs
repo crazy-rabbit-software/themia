@@ -1,5 +1,6 @@
 using Themia.Core.Desktop;
 using Themia.Core.Geometry;
+using Themia.Core.Model;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -33,7 +34,7 @@ public sealed partial class DesktopLayerTests
         Assert.Equal([Desk + "other.txt", Desk + "photo.jpg"], Keys(home));
         Assert.Equal([Desk + "other.txt", Desk + "photo.jpg"], Keys(work));
         // [S-11876] Centred on the point (its corner at 0.5, 0.175), on the widget grid's lines.
-        NearRect(new FracRect(0.5, 0.18, 0.1, 0.25), work.Widgets[1].Rect);
-        Assert.Equal(home.Widgets[0].Rect.Y, home.Widgets[1].Rect.Y, 9); // beside other.txt on Home, at its first free spot
+        NearRect(new FracRect(0.5, 0.18, 0.1, 0.25), work.OnlyLayout().Widgets[1].Rect);
+        Assert.Equal(home.OnlyLayout().Widgets[0].Rect.Y, home.OnlyLayout().Widgets[1].Rect.Y, 9); // beside other.txt on Home, at its first free spot
     }
 }

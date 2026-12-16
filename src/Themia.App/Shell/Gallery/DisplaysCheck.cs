@@ -130,7 +130,7 @@ internal static class DisplaysCheck
                 Say($"  display {name}: {surface.Metrics.Width:0}x{surface.Metrics.Height:0} DIPs, work area x {work.X:0.#}..{work.X + work.Width:0.#}");
                 foreach (var (label, widget) in widgets)
                 {
-                    var model = running.State.Views[0].Find(widget.Id) ?? widget;
+                    var model = running.State.Views[0].Layouts[0].Find(widget.Id) ?? widget;
                     if (surface.CardFor(widget.Id) is not { } card)
                     {
                         Check(false, $"{name}: {label} has no card");
@@ -182,7 +182,7 @@ internal static class DisplaysCheck
             foreach (var (surface, name, index, sign) in new[] { (left, "left", 0, -1.0), (right, "right", 1, 1.0) })
             {
                 var id = widgets[index].Widget.Id;
-                var model = host.State.Views[0].Find(id)!;
+                var model = host.State.Views[0].Layouts[0].Find(id)!;
                 var start = model.Rect;
                 var dragged = BlockGeometry.Apply(start, BlockGeometry.Move([start], sign * start.W / 2, 0, surface.Metrics), surface.Metrics);
                 host.Land(surface, [new Landing(id, dragged)], UndoAction.Move);
@@ -190,7 +190,7 @@ internal static class DisplaysCheck
                 host.SettleSurfaces();
                 await stand.ReadyAsync($"a widget dragged over the {name} taskbar").ConfigureAwait(true);
 
-                var kept = host.State.Views[0].Find(id)!.Rect;
+                var kept = host.State.Views[0].Layouts[0].Find(id)!.Rect;
                 Check(kept == dragged, $"{name}: {widgets[index].Name} dragged over its taskbar to x {dragged.X:0.####}..{dragged.Right:0.####} stays at x {kept.X:0.####}..{kept.Right:0.####}");
                 foreach (var (on, onName) in new[] { (left, "left"), (right, "right") })
                 {
@@ -247,17 +247,17 @@ internal static class DisplaysCheck
             await stand.ReadyAsync("its widgets added").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the left display settled").ConfigureAwait(true);
-            var hungAt = host.State.FindView(second.Id)!.Find(hung.Id)!.Rect;
-            var pastAt = host.State.FindView(second.Id)!.Find(past.Id)!.Rect;
+            var hungAt = host.State.FindView(second.Id)!.Layouts[0].Find(hung.Id)!.Rect;
+            var pastAt = host.State.FindView(second.Id)!.Layouts[0].Find(past.Id)!.Rect;
             host.ShowView(RightId, second.Id);
             await stand.ReadyAsync("the view shown on the right too").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the surfaces settled").ConfigureAwait(true);
 
             Say("  a second view laid on the left display alone, then shown on the right display too:");
-            var pastNow = host.State.FindView(second.Id)!.Find(past.Id)!.Rect;
+            var pastNow = host.State.FindView(second.Id)!.Layouts[0].Find(past.Id)!.Rect;
             Check(pastNow == pastAt, $"  the widget past the layout's right (half behind the right display's taskbar) stays where it is stored: x {pastNow.X:0.####} (was {pastAt.X:0.####})");
-            var hungNow = host.State.FindView(second.Id)!.Find(hung.Id)!.Rect;
+            var hungNow = host.State.FindView(second.Id)!.Layouts[0].Find(hung.Id)!.Rect;
             Check(hungNow == hungAt, $"  the widget hung over the left display's taskbar stays: x {hungNow.X:0.####} (was {hungAt.X:0.####})");
             foreach (var (surface, name, x) in new[] { (left, "left", 0.005), (right, "right", 0.995) })
             {

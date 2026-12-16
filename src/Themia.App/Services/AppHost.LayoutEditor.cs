@@ -36,7 +36,7 @@ internal sealed partial class AppHost
     /// The layout item with this id and the widget that holds it (<see cref="IHoldsAppLayouts"/>), across
     /// every view; null when it is gone (removed, undone, imported over) or no longer a layout.
     /// </summary>
-    public (WidgetInstance Widget, IAppLayoutItem Item)? FindAppLayout(string itemId)
+    public (ViewWidget Widget, IAppLayoutItem Item)? FindAppLayout(string itemId)
     {
         foreach (var view in State.Views)
         {

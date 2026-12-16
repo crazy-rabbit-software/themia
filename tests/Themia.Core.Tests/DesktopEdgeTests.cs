@@ -197,10 +197,10 @@ public sealed class DesktopEdgeTests
         // [S-11876] The primary's first free spots after a.txt in reading order, in the side view's order (c above b in one column).
         Assert.Equal([Desk + "a.txt", Desk + "c.txt", Desk + "b.txt"], Keys(home));
         // One cell off the top edge ([S-11888]).
-        Assert.Equal(0.1, home.Widgets[1].Rect.X, 6);
-        Assert.Equal(1 / 110.0, home.Widgets[1].Rect.Y, 6);
-        Assert.Equal(0.2, home.Widgets[2].Rect.X, 6);
-        Assert.Equal(1 / 110.0, home.Widgets[2].Rect.Y, 6);
+        Assert.Equal(0.1, home.OnlyLayout().Widgets[1].Rect.X, 6);
+        Assert.Equal(1 / 110.0, home.OnlyLayout().Widgets[1].Rect.Y, 6);
+        Assert.Equal(0.2, home.OnlyLayout().Widgets[2].Rect.X, 6);
+        Assert.Equal(1 / 110.0, home.OnlyLayout().Widgets[2].Rect.Y, 6);
 
         // The side view itself is untouched, and the stand-ins are recorded.
         Assert.Equal(new FracRect(0.5, 0.5, 0.1, 0.1), b.Rect);
@@ -222,7 +222,7 @@ public sealed class DesktopEdgeTests
 
         Assert.Empty(home.Widgets);
         Assert.Equal([Desk + "b.txt"], Keys(side));
-        Assert.Equal(new FracRect(0.5, 0.5, 0.1, 0.1), side.Widgets[0].Rect);
+        Assert.Equal(new FracRect(0.5, 0.5, 0.1, 0.1), side.OnlyLayout().Widgets[0].Rect);
         Assert.Null(state.Desktop.Fallbacks);
     }
 
@@ -232,7 +232,7 @@ public sealed class DesktopEdgeTests
         var state = TwoDisplays(out var home, out var side);
         side.Add(Item("b.txt", 0.5, 0.5));
         Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
-        home.Widgets[0].Rect = new FracRect(0.3, 0.3, 0.1, 0.1);
+        home.OnlyLayout().Widgets[0].Rect = new FracRect(0.3, 0.3, 0.1, 0.1);
 
         Settle(state, ["main", "side"], new DesktopShownView(home.OnlyLayout(), Screen), new DesktopShownView(side.OnlyLayout(), Screen));
 

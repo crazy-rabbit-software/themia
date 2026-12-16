@@ -121,7 +121,7 @@ public sealed class NoGroupsTests
     public void S1584_several_selected_move_as_one_block_by_one_translation()
     {
         var view = Sample();
-        var rects = SelectionRules.InView(view.OnlyLayout(), ["c", "a"]).Select(id => view.Find(id)!.Rect).ToList();
+        var rects = SelectionRules.InView(view.OnlyLayout(), ["c", "a"]).Select(id => view.OnlyLayout().Find(id)!.Rect).ToList();
 
         var delta = BlockGeometry.Move(rects, 0.05, 0.1, Screen);
         var moved = rects.Select(r => BlockGeometry.Apply(r, delta, Screen)).ToList();

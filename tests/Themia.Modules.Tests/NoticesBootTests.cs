@@ -209,7 +209,7 @@ public sealed class NoticesBootTests : IDisposable
     [Fact]
     public void S893_home_is_weather_clock_meters_and_quick_settings()
     {
-        var widgets = AppState.CreateDefault().Views[0].Widgets;
+        var widgets = AppState.CreateDefault().Views[0].OnlyLayout().Widgets;
 
         // The clock first, so it is the one drawn on top.
         Assert.Equal(
@@ -245,7 +245,7 @@ public sealed class NoticesBootTests : IDisposable
     [Fact]
     public void S893_the_quick_settings_line_up_along_the_top_centre()
     {
-        var toggles = AppState.CreateDefault().Views[0].Widgets.Skip(7).ToList();
+        var toggles = AppState.CreateDefault().Views[0].OnlyLayout().Widgets.Skip(7).ToList();
 
         Assert.All(toggles, t => Assert.Equal(0, t.Y));
         Assert.All(toggles, t => Assert.Equal(toggles[0].W, t.W, 9));
@@ -261,7 +261,7 @@ public sealed class NoticesBootTests : IDisposable
     [Fact]
     public void S893_work_is_a_clock_calendar_tasks_and_notes()
     {
-        var widgets = AppState.CreateDefault().Views[1].Widgets;
+        var widgets = AppState.CreateDefault().Views[1].OnlyLayout().Widgets;
 
         Assert.Equal(
             [new WidgetId("clock"), new WidgetId("calendar"), new WidgetId("tasks"), new WidgetId("notes")],
@@ -317,10 +317,10 @@ public sealed class NoticesBootTests : IDisposable
     public void S893_load_validation_changes_nothing_in_the_first_run_desktop()
     {
         var state = AppState.CreateDefault();
-        var before = state.Views.SelectMany(v => v.Widgets).Select(w => (w.Kind, w.Rect)).ToList();
+        var before = state.Views.SelectMany(v => v.OnlyLayout().Widgets).Select(w => (w.Kind, w.Rect)).ToList();
 
         Assert.Empty(StateRepair.Repair(state));
-        Assert.Equal(before, state.Views.SelectMany(v => v.Widgets).Select(w => (w.Kind, w.Rect)));
+        Assert.Equal(before, state.Views.SelectMany(v => v.OnlyLayout().Widgets).Select(w => (w.Kind, w.Rect)));
 
         // The same through the file's own parse: written and read back, nothing needs repair.
         var written = SettingsTransfer.Serialize(state);

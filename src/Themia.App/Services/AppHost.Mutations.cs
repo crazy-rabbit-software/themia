@@ -107,7 +107,7 @@ internal sealed partial class AppHost
                 var layout = view is null || surface is null ? null : EditLayout(view, surface.Surface);
                 foreach (var landing in landings)
                 {
-                    if ((layout is not null ? layout.Find(landing.Id) : Find(landing.Id)?.Widget) is not { } widget)
+                    if ((layout is not null ? layout.Find(landing.Id) : Find(landing.Id)?.View.Layouts[0].Find(landing.Id)) is not { } widget)
                     {
                         continue;
                     }
@@ -239,7 +239,7 @@ internal sealed partial class AppHost
                 .Where(w => w.IsAlive && string.Equals(w.CurrentViewId, viewId, StringComparison.Ordinal))
                 .Select(w => w.OwnMetrics)
                 .Append(own)),
-            State.FindView(viewId)?.MadeOn);
+            State.FindView(viewId)?.Layouts[0].MadeOn);
 
     /// <summary>
     /// [S-19601] The layout <paramref name="surface"/> shows of <paramref name="view"/>, the view it shows: the view's one
@@ -581,7 +581,7 @@ internal sealed partial class AppHost
             },
             undo: UndoAction.Change);
         Log.Info(Scope, fitted
-            ? $"fit to display: view '{State.FindView(viewId)?.Name}' made on {surface.Monitor.GdiName} now ({State.FindView(viewId)?.MadeOn?.Width:0.##} x {State.FindView(viewId)?.MadeOn?.Height:0.##})"
+            ? $"fit to display: view '{State.FindView(viewId)?.Name}' made on {surface.Monitor.GdiName} now ({State.FindView(viewId)?.Layouts[0].MadeOn?.Width:0.##} x {State.FindView(viewId)?.Layouts[0].MadeOn?.Height:0.##})"
             : $"fit to display: view '{viewId}' already of {surface.Monitor.GdiName}'s shape");
         return fitted;
     }

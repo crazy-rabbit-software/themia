@@ -84,7 +84,8 @@ public static class DesktopDisplays
         // (1) The records first: a stand-in whose item is back in a shown view goes.
         foreach (var record in state.Desktop.Fallbacks ?? [])
         {
-            var widget = state.FindView(record.View)?.Widgets.FirstOrDefault(w => string.Equals(w.Id, record.Widget, StringComparison.Ordinal));
+            // A record's cell is its view's one layout's (stage 3 keys it by the layout it was given on).
+            var widget = state.FindView(record.View)?.Layouts[0].Find(record.Widget);
             if (widget?.Config is not IDesktopItemConfig config || !DesktopItemKeys.Comparer.Equals(config.Item, record.Item) || !Lattice.Same(widget.Rect, record.Rect))
             {
                 continue;
@@ -126,7 +127,7 @@ public static class DesktopDisplays
             var added = new HashSet<string>(DesktopItemKeys.Comparer);
             foreach (var view in stranded)
             {
-                foreach (var widget in view.Widgets.OrderBy(w => Math.Round(w.Rect.X, 6)).ThenBy(w => Math.Round(w.Rect.Y, 6)))
+                foreach (var widget in view.Layouts[0].Widgets.OrderBy(w => Math.Round(w.Rect.X, 6)).ThenBy(w => Math.Round(w.Rect.Y, 6)))
                 {
                     if (widget.Config is not IDesktopItemConfig { Item: { Length: > 0 } key }
                         || !listed.TryGetValue(key, out var item)
@@ -196,7 +197,8 @@ public static class DesktopDisplays
             }
         }
 
-        var byId = state.Views.SelectMany(v => v.Widgets).GroupBy(w => w.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        // The moves are of the shown views' layouts: each view's one layout for now.
+        var byId = state.Views.SelectMany(v => v.Layouts[0].Widgets).GroupBy(w => w.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         foreach (var (id, rect) in plan.Moves)
         {
             if (byId.TryGetValue(id, out var widget))

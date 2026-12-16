@@ -1,13 +1,15 @@
 using System.Text.Json;
 using Themia.Core.Diagnostics;
+using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Sdk;
 
 namespace Themia.Core.Storage;
 
 /// <summary>
-/// [S-15660] The live state as a write left it, in the parts a change is told by: each widget's rect, own look, config
-/// object and config document (and a fence's items), each view's name, icon, colour, desktop icons and widgets' order,
+/// [S-15660] The live state as a write left it, in the parts a change is told by: each widget's own look, config object and
+/// config document (and a fence's items), its box in each layout, each view's name, icon, colour, desktop icons, widgets
+/// and each layout's drawing order,
 /// which view each display shows, the design's document and the preferences'. <see cref="Since"/> compares two: what
 /// the writes between them changed (<see cref="StateChange"/>). Taken on the thread that owns the state, after every
 /// write (<see cref="StateWriter"/>); a write made in place between two writes (a widget's page writing into its config)
@@ -18,15 +20,17 @@ public sealed class StateMarks
     private const string Scope = "store";
 
     private readonly Dictionary<string, WidgetMark> _widgets;
+    private readonly Dictionary<(int Layout, string Id), FracRect> _boxes;
     private readonly List<string> _views;
     private readonly Dictionary<string, string> _shown;
     private readonly string? _active;
     private readonly byte[]? _design;
     private readonly byte[]? _preferences;
 
-    private StateMarks(Dictionary<string, WidgetMark> widgets, List<string> views, Dictionary<string, string> shown, string? active, byte[]? design, byte[]? preferences)
+    private StateMarks(Dictionary<string, WidgetMark> widgets, Dictionary<(int Layout, string Id), FracRect> boxes, List<string> views, Dictionary<string, string> shown, string? active, byte[]? design, byte[]? preferences)
     {
         _widgets = widgets;
+        _boxes = boxes;
         _views = views;
         _shown = shown;
         _active = active;
@@ -34,8 +38,8 @@ public sealed class StateMarks
         _preferences = preferences;
     }
 
-    /// <summary>One widget as a write left it.</summary>
-    private sealed record WidgetMark(WidgetInstance Look, WidgetConfig Config, byte[]? Json, string[]? Held);
+    /// <summary>One widget as a write left it: its shared part (its boxes are <see cref="_boxes"/>).</summary>
+    private sealed record WidgetMark(ViewWidget Look, WidgetConfig Config, byte[]? Json, string[]? Held);
 
     /// <summary>The state's marks now: call it on the thread that owns <paramref name="state"/>.</summary>
     public static StateMarks Of(AppState state)
@@ -43,28 +47,39 @@ public sealed class StateMarks
         ArgumentNullException.ThrowIfNull(state);
 
         var widgets = new Dictionary<string, WidgetMark>(StringComparer.Ordinal);
+        var boxes = new Dictionary<(int Layout, string Id), FracRect>();
         var views = new List<string>(state.Views.Count);
         foreach (var view in state.Views)
         {
-            var ids = new List<string>(view.Widgets.Count);
             foreach (var widget in view.Widgets)
             {
-                ids.Add(widget.Id);
                 if (widgets.ContainsKey(widget.Id))
                 {
                     continue;
                 }
 
-                var look = new WidgetInstance { Id = widget.Id, Config = widget.Config };
-                look.CopyArrangementFrom(widget);
+                var look = new ViewWidget { Id = widget.Id, Config = widget.Config };
+                look.CopyLookFrom(widget);
                 widgets[widget.Id] = new WidgetMark(look, widget.Config, Json(widget.Config, StateJson.WidgetConfig), widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null);
             }
 
-            views.Add($"{view.Id}\u001f{view.Name}\u001f{view.Icon}\u001f{view.Color}\u001f{view.DesktopIcons}\u001f{string.Join('\u001f', ids)}");
+            var order = new List<string>(view.Layouts.Count + 1) { string.Join('\u001f', view.Widgets.Select(w => w.Id)) };
+            for (var l = 0; l < view.Layouts.Count; l++)
+            {
+                var placed = view.Layouts[l].Widgets;
+                order.Add(string.Join('\u001f', placed.Select(w => w.Id)));
+                foreach (var widget in placed)
+                {
+                    boxes.TryAdd((l, widget.Id), widget.Rect);
+                }
+            }
+
+            views.Add($"{view.Id}\u001f{view.Name}\u001f{view.Icon}\u001f{view.Color}\u001f{view.DesktopIcons}\u001e{string.Join('\u001e', order)}");
         }
 
         return new StateMarks(
             widgets,
+            boxes,
             views,
             new Dictionary<string, string>(state.MonitorViews, StringComparer.Ordinal),
             state.ActiveViewId,
@@ -95,12 +110,6 @@ public sealed class StateMarks
                 continue;
             }
 
-            if (now.Look.Rect != was.Look.Rect)
-            {
-                moved.Add(id);
-                arranged = true;
-            }
-
             // [S-886] A config replaced by another object is arrangement too: the history holds configs by reference.
             if (!now.Look.SameLook(was.Look) || !ReferenceEquals(now.Config, was.Config))
             {
@@ -115,6 +124,16 @@ public sealed class StateMarks
             // [S-13010] A fence's items are the arrangement.
             if (!SameItems(now.Held, was.Held))
             {
+                arranged = true;
+            }
+        }
+
+        // A widget moved in a layout, or placed by a layout that did not place it.
+        foreach (var ((layout, id), box) in _boxes)
+        {
+            if (before._widgets.ContainsKey(id) && (!before._boxes.TryGetValue((layout, id), out var was) || was != box))
+            {
+                moved.Add(id);
                 arranged = true;
             }
         }

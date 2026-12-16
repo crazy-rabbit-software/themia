@@ -52,7 +52,7 @@ public sealed partial class DesktopLayerTests
 
         var repairs = DesktopViews.Repair(view);
 
-        Assert.Equal([own], view.Widgets);
+        Assert.Equal([own], view.OnlyLayout().Widgets);
         Assert.Single(repairs);
     }
 
@@ -82,8 +82,8 @@ public sealed partial class DesktopLayerTests
 
         DesktopReconcile.Apply(state, plan, screen, (100, 250), Create, [new DesktopLandingSpot(chosen.Id, 0.55, 0.3)], _ => screen);
 
-        NearRect(new FracRect(0.5, 0.18, 0.1, 0.25), Assert.Single(chosen.Widgets).Rect);
-        var first = Assert.Single(all.Widgets);
+        NearRect(new FracRect(0.5, 0.18, 0.1, 0.25), Assert.Single(chosen.OnlyLayout().Widgets).Rect);
+        var first = Assert.Single(all.OnlyLayout().Widgets);
         Assert.Equal([Desk + "photo.jpg"], Keys(all));
         Assert.True(first.Rect.X < 0.2 && first.Rect.Y < 0.2, $"the all view's copy is at its first free spot, not at the drop: {first.Rect}");
         Assert.Empty(none.Widgets);
@@ -118,9 +118,9 @@ public sealed partial class DesktopLayerTests
         DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
 
         Assert.Equal([Desk + "new.txt"], Keys(all));
-        Assert.Equal(here, all.Widgets[0].Rect);
+        Assert.Equal(here, all.OnlyLayout().Widgets[0].Rect);
         Assert.Equal([Desk + "new.txt"], Keys(chosen));
-        Assert.Equal(there, chosen.Widgets[0].Rect);
+        Assert.Equal(there, chosen.OnlyLayout().Widgets[0].Rect);
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed partial class DesktopLayerTests
         Assert.Equal(1, DesktopViews.Hide(all, [Desk + "a.txt"]));
 
         Assert.Equal([Desk + "b.txt", string.Empty], Keys(all));
-        Assert.Contains(own, all.Widgets);
+        Assert.Contains(own, all.OnlyLayout().Widgets);
         Assert.Equal(ViewDesktopIcons.All, all.DesktopIcons);
         Assert.Single(chosen.Widgets);
 
@@ -167,8 +167,8 @@ public sealed partial class DesktopLayerTests
         Assert.Empty(unplaced);
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], Keys(chosen));
         Assert.Equal(DesktopViews.Shown(chosen), new HashSet<string>([Desk + "a.txt", Desk + "b.txt"], DesktopItemKeys.Comparer));
-        Assert.Equal(0.0125, chosen.Widgets[1].Rect.Y, 6);
-        Assert.Equal(0.10, chosen.Widgets[1].Rect.X, 6);
+        Assert.Equal(0.0125, chosen.OnlyLayout().Widgets[1].Rect.Y, 6);
+        Assert.Equal(0.10, chosen.OnlyLayout().Widgets[1].Rect.X, 6);
 
         // A None view takes none.
         Assert.Empty(DesktopViews.Fill(none.OnlyLayout(), [File("a.txt")], Screen, (90, 100), Create));
@@ -186,7 +186,7 @@ public sealed partial class DesktopLayerTests
         Assert.True(DesktopViews.Set(view, ViewDesktopIcons.Chosen));
 
         Assert.Equal(ViewDesktopIcons.Chosen, view.DesktopIcons);
-        Assert.Equal([a], view.Widgets);
+        Assert.Equal([a], view.OnlyLayout().Widgets);
         Assert.Equal(new FracRect(0.3, 0.4, 0.09, 0.125), a.Rect);
         Assert.False(DesktopViews.Set(view, ViewDesktopIcons.Chosen));
     }
@@ -204,8 +204,8 @@ public sealed partial class DesktopLayerTests
 
         Assert.Empty(unplaced);
         Assert.Equal([Desk + "b.txt", Desk + "a.txt", Desk + "c.txt"], Keys(view));
-        Assert.Equal(kept, view.Widgets[0].Rect);
-        Assert.Equal((0.01, 0.0125), (view.Widgets[1].Rect.X, view.Widgets[1].Rect.Y));
+        Assert.Equal(kept, view.OnlyLayout().Widgets[0].Rect);
+        Assert.Equal((0.01, 0.0125), (view.OnlyLayout().Widgets[1].Rect.X, view.OnlyLayout().Widgets[1].Rect.Y));
     }
 
     [Fact]
@@ -217,13 +217,13 @@ public sealed partial class DesktopLayerTests
 
         Assert.True(DesktopViews.Set(view, ViewDesktopIcons.None));
 
-        Assert.Equal([own], view.Widgets);
+        Assert.Equal([own], view.OnlyLayout().Widgets);
 
         // Back to Chosen it starts empty; back to All every item comes in at the first free spots (the undo of the switch
         // is what brings the old places back).
         Assert.True(DesktopViews.Set(view, ViewDesktopIcons.All));
         DesktopViews.Fill(view.OnlyLayout(), [File("a.txt")], Screen, (90, 100), Create);
-        Assert.Equal((0.01, 0.0125), (view.Widgets[1].Rect.X, view.Widgets[1].Rect.Y));
+        Assert.Equal((0.01, 0.0125), (view.OnlyLayout().Widgets[1].Rect.X, view.OnlyLayout().Widgets[1].Rect.Y));
     }
 
     [Fact]

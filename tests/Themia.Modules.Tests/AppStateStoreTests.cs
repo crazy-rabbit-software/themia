@@ -90,7 +90,7 @@ public sealed class AppStateStoreTests : IDisposable
     {
         var state = AppState.CreateDefault();
         var view = state.ActiveView();
-        var widget = view.Widgets[0];
+        var widget = view.OnlyLayout().Widgets[0];
         widget.Rect = new FracRect(0.11, 0.22, 0.33, 0.44);
         widget.Background = FillChoice.Transparent();
         ((ClockConfig)widget.Config).HiddenParts = [];
@@ -106,7 +106,7 @@ public sealed class AppStateStoreTests : IDisposable
         var loaded = NewStore().Load();
 
         Assert.Equal(LoadOutcome.Loaded, loaded.Outcome);
-        var reloaded = loaded.State.ActiveView().Widgets[0];
+        var reloaded = loaded.State.ActiveView().OnlyLayout().Widgets[0];
         Assert.Equal(new FracRect(0.11, 0.22, 0.33, 0.44), reloaded.Rect);
         Assert.Equal(FillKind.Transparent, reloaded.Background.Kind);
         var config = Assert.IsType<ClockConfig>(reloaded.Config);
@@ -123,7 +123,7 @@ public sealed class AppStateStoreTests : IDisposable
         // [S-12480] A widget has no title of its own (the Header widget is the title): a file that still stores one
         // loads with the key dropped, said in the log (StateDocument.DropUnknownKeys), and never writes it again.
         var state = AppState.CreateDefault();
-        var widget = state.ActiveView().Widgets[0];
+        var widget = state.ActiveView().OnlyLayout().Widgets[0];
         var json = System.Text.Json.Nodes.JsonNode.Parse(SettingsTransfer.Serialize(state))!;
         var stored = json["views"]![0]!["widgets"]![0]!.AsObject();
         stored["label"] = "Bedside";
@@ -132,7 +132,7 @@ public sealed class AppStateStoreTests : IDisposable
 
         Assert.Equal(ParseRefusal.None, parsed.Refusal);
         Assert.Contains(parsed.Repairs, r => r.Contains($"widget '{widget.Id}'", StringComparison.Ordinal) && r.Contains("dropped the unknown key 'label'", StringComparison.Ordinal));
-        Assert.Equal(widget.Rect, parsed.State!.ActiveView().Widgets[0].Rect);
+        Assert.Equal(widget.Rect, parsed.State!.ActiveView().OnlyLayout().Widgets[0].Rect);
         Assert.DoesNotContain("\"label\"", SettingsTransfer.Serialize(parsed.State), StringComparison.Ordinal);
     }
 
@@ -228,7 +228,7 @@ public sealed class AppStateStoreTests : IDisposable
     {
         var state = AppState.CreateDefault();
         var view = state.ActiveView();
-        var clone = view.Widgets[0].Clone();
+        var clone = view.OnlyLayout().Widgets[0].Clone();
         clone.Id = view.Widgets[0].Id;
         view.Add(clone);
 
@@ -254,7 +254,7 @@ public sealed class AppStateStoreTests : IDisposable
     public void Validate_S6608_pulls_an_off_screen_widget_back_into_reach()
     {
         var state = AppState.CreateDefault();
-        var widget = state.ActiveView().Widgets[0];
+        var widget = state.ActiveView().OnlyLayout().Widgets[0];
         widget.Rect = new FracRect(5, -5, 0.2, 0.2);
 
         StateRepair.Repair(state);
@@ -270,7 +270,7 @@ public sealed class AppStateStoreTests : IDisposable
     public void Validate_S6608_leaves_a_widget_hanging_over_the_edge_where_it_is()
     {
         var state = AppState.CreateDefault();
-        var widget = state.ActiveView().Widgets[0];
+        var widget = state.ActiveView().OnlyLayout().Widgets[0];
         var overhanging = new FracRect(-0.1, 0.9, 0.2, 0.2);
         widget.Rect = overhanging;
 
@@ -488,7 +488,7 @@ public sealed class AppStateStoreTests : IDisposable
         var result = StateDocument.Parse(RemovedKindsDocument);
 
         Assert.Equal(ParseRefusal.None, result.Refusal);
-        var kept = Assert.Single(result.State!.Views[0].Widgets);
+        var kept = Assert.Single(result.State!.Views[0].OnlyLayout().Widgets);
         Assert.Equal("member", kept.Id);
         Assert.Equal(new WidgetId("clock"), kept.Kind);
         Assert.Equal(new FracRect(0.45, 0.2, 0.2, 0.15), kept.Rect);

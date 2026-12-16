@@ -1,29 +1,31 @@
+using Themia.Core.Geometry;
 using Themia.Sdk;
 
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-886] One widget as an undo snapshot sees it: its whole arrangement, a copy of the instance that keeps its id
-/// (<see cref="WidgetInstance.CopyArrangementFrom"/>: place, size, title and its own look), and its config by reference.
+/// [S-886] One widget as an undo snapshot sees it, what every layout of its view shares: a copy of its shared part that
+/// keeps its id (<see cref="ViewWidget.CopyLookFrom"/>: its own look), and its config by reference. Its boxes are its
+/// layouts' (<see cref="LayoutBoxes"/>).
 /// </summary>
-/// <param name="Look">The copy: every stored property of the widget, its config the widget's own object.</param>
+/// <param name="Look">The copy: every stored property of the widget's shared part, its config the widget's own object.</param>
 /// <param name="Held">
 /// [S-13010] A fence's items as they were (<see cref="IHoldsDesktopItems"/>), copied: which desktop items stand in a
 /// fence and which on the free desktop is the arrangement, so a move into or out of a fence is undone with the icons'
 /// places. Null for every other widget.
 /// </param>
-public sealed record WidgetShape(WidgetInstance Look, IReadOnlyList<string>? Held)
+public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held)
 {
     public string Id => Look.Id;
 
     public WidgetId Kind => Look.Kind;
 
-    public static WidgetShape Of(WidgetInstance widget)
+    public static WidgetShape Of(ViewWidget widget)
     {
         ArgumentNullException.ThrowIfNull(widget);
 
-        var look = new WidgetInstance { Id = widget.Id, Config = widget.Config };
-        look.CopyArrangementFrom(widget);
+        var look = new ViewWidget { Id = widget.Id, Config = widget.Config };
+        look.CopyLookFrom(widget);
         return new(look, widget.Config is IHoldsDesktopItems fence ? [.. fence.Items] : null);
     }
 
@@ -31,31 +33,52 @@ public sealed record WidgetShape(WidgetInstance Look, IReadOnlyList<string>? Hel
     public bool SameLayout(WidgetShape other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return Id == other.Id && Kind == other.Kind && Look.SameArrangement(other.Look)
+        return Id == other.Id && Kind == other.Kind && Look.SameLook(other.Look)
             && (Held is null ? other.Held is null : other.Held is not null && Held.SequenceEqual(other.Held, StringComparer.Ordinal));
     }
 }
 
-/// <summary>One view as an undo snapshot sees it, its widgets in z-order.</summary>
-public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyList<WidgetShape> Widgets)
+/// <summary>[S-19600] One widget's box in one layout, as an undo snapshot sees it.</summary>
+public readonly record struct BoxShape(string Id, FracRect Box);
+
+/// <summary>
+/// [S-19600] One layout of a view as an undo snapshot sees it: every widget's box, in drawing order, and the screen it was
+/// made on.
+/// </summary>
+/// <param name="MadeOn">
+/// [S-19300] The screen it was made on, carried so a layout an undo brings back has it again; an undo never unsets it
+/// (a view takes its first by itself, [S-19301]). [S-19354] One set screen changed for another ("Fit to this display")
+/// is the arrangement: compared, and put back by its undo.
+/// </param>
+/// <param name="Boxes">Each widget's box, in drawing order.</param>
+public sealed record LayoutBoxes(SizeDip? MadeOn, IReadOnlyList<BoxShape> Boxes)
+{
+    /// <summary>Whether the two place the same widgets alike, in the same order, on the same made-on screen where both have one.</summary>
+    public bool SameLayout(LayoutBoxes other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return (MadeOn is not { } madeOn || other.MadeOn is not { } theirs || madeOn == theirs)
+            && Boxes.SequenceEqual(other.Boxes);
+    }
+}
+
+/// <summary>
+/// One view as an undo snapshot sees it: its widgets' shared parts in the order they joined it, and its layouts, each
+/// with its widgets' boxes in drawing order.
+/// </summary>
+public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyList<WidgetShape> Widgets, IReadOnlyList<LayoutBoxes> Layouts)
 {
     /// <summary>[S-3810] The icon's colour, or null for the theme's.</summary>
     public string? Color { get; init; }
 
     /// <summary>[S-5528] Which desktop icons it shows: an undo of a switch to None brings the icons and the value back.</summary>
     public ViewDesktopIcons DesktopIcons { get; init; }
-
-    /// <summary>
-    /// [S-19300] The screen it was made on, carried so a view an undo brings back has it again; an undo never unsets it
-    /// (a view takes its first by itself, [S-19301]). [S-19354] One set screen changed for another ("Fit to this display")
-    /// is the arrangement: compared, and put back by its undo.
-    /// </summary>
-    public SizeDip? MadeOn { get; init; }
 }
 
 /// <summary>
 /// [S-886] The part of the state an undo restores: the views (name, icon, colour, which desktop icons
-/// they show, order), and every widget's z-order and whole instance but its config (<see cref="WidgetShape"/>).
+/// they show, order), every widget's own look (<see cref="WidgetShape"/>) and every layout's boxes and drawing order
+/// (<see cref="LayoutBoxes"/>), but no widget's config.
 /// <para>
 /// <b>Not</b> the widgets' content. A config is the widget's own data — the text of a note, a
 /// timer's state — and is changed by using the widget, not by arranging the
@@ -97,11 +120,23 @@ public sealed class LayoutShape
                 widgets[i] = WidgetShape.Of(view.Widgets[i]);
             }
 
-            views.Add(new ViewShape(view.Id, view.Name, view.Icon, widgets)
+            var layouts = new LayoutBoxes[view.Layouts.Count];
+            for (var l = 0; l < layouts.Length; l++)
+            {
+                var layout = view.Layouts[l];
+                var boxes = new BoxShape[layout.Widgets.Count];
+                for (var i = 0; i < boxes.Length; i++)
+                {
+                    boxes[i] = new BoxShape(layout.Widgets[i].Id, layout.Widgets[i].Rect);
+                }
+
+                layouts[l] = new LayoutBoxes(layout.MadeOn, boxes);
+            }
+
+            views.Add(new ViewShape(view.Id, view.Name, view.Icon, widgets, layouts)
             {
                 Color = view.Color,
                 DesktopIcons = view.DesktopIcons,
-                MadeOn = view.MadeOn,
             });
         }
 
@@ -123,8 +158,7 @@ public sealed class LayoutShape
             var mine = Views[v];
             var theirs = other.Views[v];
             if (mine.Id != theirs.Id || mine.Name != theirs.Name || mine.Icon != theirs.Icon || mine.Color != theirs.Color || mine.DesktopIcons != theirs.DesktopIcons
-                || (mine.MadeOn is { } madeOn && theirs.MadeOn is { } theirMadeOn && madeOn != theirMadeOn)
-                || mine.Widgets.Count != theirs.Widgets.Count)
+                || mine.Widgets.Count != theirs.Widgets.Count || mine.Layouts.Count != theirs.Layouts.Count)
             {
                 return false;
             }
@@ -132,6 +166,14 @@ public sealed class LayoutShape
             for (var w = 0; w < mine.Widgets.Count; w++)
             {
                 if (!mine.Widgets[w].SameLayout(theirs.Widgets[w]))
+                {
+                    return false;
+                }
+            }
+
+            for (var l = 0; l < mine.Layouts.Count; l++)
+            {
+                if (!mine.Layouts[l].SameLayout(theirs.Layouts[l]))
                 {
                     return false;
                 }
@@ -144,32 +186,28 @@ public sealed class LayoutShape
     /// <summary>
     /// Make <paramref name="state"/> arranged as this snapshot is.
     /// <para>
-    /// Objects are reused by id: a view or widget that survives keeps its instance (and so its
-    /// card on screen, which the surface matches by reference) and its current config; one that
-    /// comes back is rebuilt from the snapshot. Every reference to a view that goes is repaired as
-    /// a delete repairs it ([S-902]): no display, active view, new-display default or view bar is
-    /// left pointing at nothing.
+    /// Objects are reused by their keys (<see cref="ArrangementReuse"/>): a view by its id, a widget's shared part by its id
+    /// (and so its current config), a layout by its view and place, a placement by its layout and id. One that survives
+    /// keeps its object, and so its card on screen, which the surface matches by reference; one that comes back is rebuilt
+    /// from the snapshot. Every reference to a view that goes is repaired as a delete repairs it ([S-902]): no display,
+    /// active view, new-display default or view bar is left pointing at nothing.
     /// </para>
     /// </summary>
     public void RestoreInto(AppState state)
     {
         ArgumentNullException.ThrowIfNull(state);
 
-        var viewsById = state.Views.ToDictionary(v => v.Id, StringComparer.Ordinal);
-        var widgetsById = new Dictionary<string, WidgetInstance>(StringComparer.Ordinal);
-        foreach (var widget in state.Views.SelectMany(v => v.Widgets))
-        {
-            widgetsById.TryAdd(widget.Id, widget);
-        }
-
+        var reuse = ArrangementReuse.Of(state);
         var restored = new List<ViewState>(Views.Count);
         var returning = new HashSet<string>(StringComparer.Ordinal);
+        var plans = new List<LayoutPlacements>();
 
         foreach (var shape in Views)
         {
-            if (!viewsById.TryGetValue(shape.Id, out var view))
+            var view = reuse.View(shape.Id);
+            if (view is null)
             {
-                view = new ViewState { Id = shape.Id, Name = shape.Name, MadeOn = shape.MadeOn };
+                view = new ViewState { Id = shape.Id, Name = shape.Name };
                 returning.Add(shape.Id);
             }
 
@@ -178,24 +216,14 @@ public sealed class LayoutShape
             view.Color = shape.Color;
             view.DesktopIcons = shape.DesktopIcons;
 
-            // [S-19354] A set made-on screen comes back with the arrangement laid on it; none never unsets one.
-            if (shape.MadeOn is { } madeOn)
-            {
-                view.MadeOn = madeOn;
-            }
-
-            var widgets = new List<WidgetInstance>(shape.Widgets.Count);
+            var widgets = new List<ViewWidget>(shape.Widgets.Count);
+            var byId = new Dictionary<string, ViewWidget>(StringComparer.Ordinal);
             foreach (var w in shape.Widgets)
             {
-                if (widgetsById.TryGetValue(w.Id, out var widget) && widget.Kind == w.Kind)
-                {
-                    widget.CopyArrangementFrom(w.Look);
-                }
-                else
-                {
-                    widget = new WidgetInstance { Id = w.Id, Config = w.Look.Config };
-                    widget.CopyArrangementFrom(w.Look);
-                }
+                var widget = reuse.Claim(w.Id) is { } found && found.Kind == w.Kind
+                    ? found
+                    : new ViewWidget { Id = w.Id, Config = w.Look.Config };
+                widget.CopyLookFrom(w.Look);
 
                 // [S-13010] A fence's items come back with the arrangement.
                 if (w.Held is { } held && widget.Config is IHoldsDesktopItems fence)
@@ -204,17 +232,28 @@ public sealed class LayoutShape
                 }
 
                 widgets.Add(widget);
+                byId.TryAdd(w.Id, widget);
             }
 
-            // The view's widgets become these, in this order: every one out, then each in again.
-            view.RemoveAll(_ => true);
-            foreach (var widget in widgets)
+            var layouts = reuse.Layouts(view, shape.Layouts.Count);
+            for (var l = 0; l < layouts.Count; l++)
             {
-                view.Add(widget);
+                var entry = shape.Layouts[l];
+
+                // [S-19354] A set made-on screen comes back with the arrangement laid on it; none never unsets one.
+                if (entry.MadeOn is { } madeOn)
+                {
+                    layouts[l].MadeOn = madeOn;
+                }
+
+                plans.Add(new LayoutPlacements(layouts[l], view.Id, l, [.. entry.Boxes.Select(b => (byId[b.Id], b.Box))]));
             }
+
+            view.Arrange(widgets, layouts);
             restored.Add(view);
         }
 
+        reuse.Place(plans);
         state.Views = restored;
 
         var exists = new HashSet<string>(restored.Select(v => v.Id), StringComparer.Ordinal);

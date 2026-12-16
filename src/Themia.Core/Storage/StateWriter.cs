@@ -82,7 +82,7 @@ public sealed class StateWriter
 
         // [S-889] The way back, taken before anything changes: the whole state as bytes, and its views and widgets.
         var before = TakeOrNull("before a change; a change that throws cannot be taken back");
-        var instances = Instances.Of(State);
+        var instances = ArrangementReuse.Of(State);
 
         try
         {
@@ -144,7 +144,7 @@ public sealed class StateWriter
     }
 
     /// <summary>[S-889] Make the state what <paramref name="before"/> holds again; said in the log when it cannot be.</summary>
-    private void TakeBack(StateSnapshot? before, Instances instances)
+    private void TakeBack(StateSnapshot? before, ArrangementReuse instances)
     {
         if (before is null)
         {
@@ -163,71 +163,59 @@ public sealed class StateWriter
         }
     }
 
-    /// <summary>The views and widgets of a state by id, as instances: what a restore puts back in place.</summary>
-    private readonly record struct Instances(Dictionary<string, ViewState> Views, Dictionary<string, WidgetInstance> Widgets)
-    {
-        public static Instances Of(AppState state)
-        {
-            var views = new Dictionary<string, ViewState>(state.Views.Count, StringComparer.Ordinal);
-            var widgets = new Dictionary<string, WidgetInstance>(StringComparer.Ordinal);
-            foreach (var view in state.Views)
-            {
-                views.TryAdd(view.Id, view);
-                foreach (var widget in view.Widgets)
-                {
-                    widgets.TryAdd(widget.Id, widget);
-                }
-            }
-
-            return new(views, widgets);
-        }
-    }
-
     /// <summary>
-    /// [S-889] Make <paramref name="live"/> <paramref name="was"/> again, in place. A view or widget that was there before
-    /// is that instance again (its card is kept), its values <paramref name="was"/>'s; its config stays the same object
-    /// unless the change wrote into it, and is then the one it was. Everything else of the state is
+    /// [S-889] Make <paramref name="live"/> <paramref name="was"/> again, in place. A view, widget, layout or placement that
+    /// was there before is that object again (its card is kept; <see cref="ArrangementReuse"/>: a widget by its id, a layout
+    /// by its view and place, a placement by its layout and id), its values <paramref name="was"/>'s; a widget's config
+    /// stays the same object unless the change wrote into it, and is then the one it was. Everything else of the state is
     /// <paramref name="was"/>'s (<see cref="AppState.CopyFrom"/>).
     /// </summary>
-    private static void Restore(AppState live, AppState was, Instances before)
+    private static void Restore(AppState live, AppState was, ArrangementReuse before)
     {
         var views = new List<ViewState>(was.Views.Count);
+        var plans = new List<LayoutPlacements>();
         foreach (var wasView in was.Views)
         {
             var view = wasView;
-            if (before.Views.TryGetValue(wasView.Id, out var kept))
+            if (before.View(wasView.Id) is { } kept)
             {
                 kept.CopyFrom(wasView);
                 view = kept;
             }
 
-            var widgets = new List<WidgetInstance>(wasView.Widgets.Count);
+            var widgets = new List<ViewWidget>(wasView.Widgets.Count);
+            var taken = new Dictionary<ViewWidget, ViewWidget>(ReferenceEqualityComparer.Instance);
             foreach (var wasWidget in wasView.Widgets)
             {
-                if (!before.Widgets.TryGetValue(wasWidget.Id, out var widget))
+                var widget = wasWidget;
+                if (before.Claim(wasWidget.Id) is { } found)
                 {
-                    widgets.Add(wasWidget);
-                    continue;
-                }
+                    found.CopyLookFrom(wasWidget);
+                    if (!SameContent(found.Config, wasWidget.Config))
+                    {
+                        found.Config = wasWidget.Config;
+                    }
 
-                widget.CopyArrangementFrom(wasWidget);
-                if (!SameContent(widget.Config, wasWidget.Config))
-                {
-                    widget.Config = wasWidget.Config;
+                    widget = found;
                 }
 
                 widgets.Add(widget);
+                taken[wasWidget] = widget;
             }
 
-            // The view's widgets become these, in this order: every one out, then each in again.
-            view.RemoveAll(_ => true);
-            foreach (var widget in widgets)
+            var layouts = before.Layouts(view, wasView.Layouts.Count);
+            for (var l = 0; l < layouts.Count; l++)
             {
-                view.Add(widget);
+                var wasLayout = wasView.Layouts[l];
+                layouts[l].MadeOn = wasLayout.MadeOn;
+                plans.Add(new LayoutPlacements(layouts[l], view.Id, l, [.. wasLayout.Widgets.Select(w => (taken[w.Widget], w.Rect))]));
             }
+
+            view.Arrange(widgets, layouts);
             views.Add(view);
         }
 
+        before.Place(plans);
         was.Views = views;
         live.CopyFrom(was);
     }

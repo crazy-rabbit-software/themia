@@ -97,7 +97,7 @@ public sealed class DesktopGridTests
         view.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
         string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
         var selection = new DesktopSelection();
-        selection.SetLayout(view.Widgets.Select((w, k) => new DesktopBox(KeyOf(w)!, 0, k * 10, 0, 5, 5)), _ => null);
+        selection.SetLayout(view.OnlyLayout().Widgets.Select((w, k) => new DesktopBox(KeyOf(w)!, 0, k * 10, 0, 5, 5)), _ => null);
         selection.SelectAll();
 
         Assert.Equal(["i", "j"], DesktopPicks.Moving(view.OnlyLayout(), selection, "i", KeyOf, lockWidgets: true));
@@ -116,7 +116,7 @@ public sealed class DesktopGridTests
         string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true, widgetsLocked: locked);
         var selection = new DesktopSelection();
         selection.SetLayout(
-            view.Widgets.Select(w => (W: w, Key: KeyOf(w))).Where(p => p.Key is not null)
+            view.OnlyLayout().Widgets.Select(w => (W: w, Key: KeyOf(w))).Where(p => p.Key is not null)
                 .Select(p => new DesktopBox(p.Key!, 0, p.W.Rect.X * 100, p.W.Rect.Y * 100, p.W.Rect.W * 100, p.W.Rect.H * 100)),
             _ => null);
         return (view, selection, KeyOf);
@@ -128,9 +128,9 @@ public sealed class DesktopGridTests
         // Owner, 2026-11-19: "when the widgets are locked you should also not be able to select them except for the
         // desktop icons of course". Before, a locked card was picked as any (the lock only held its move).
         var (view, selection, keyOf) = LockedDesk(locked: true);
-        Assert.Null(keyOf(view.Widgets[1]));
-        Assert.NotNull(keyOf(view.Widgets[0]));
-        Assert.NotNull(keyOf(view.Widgets[2]));
+        Assert.Null(keyOf(view.OnlyLayout().Widgets[1]));
+        Assert.NotNull(keyOf(view.OnlyLayout().Widgets[0]));
+        Assert.NotNull(keyOf(view.OnlyLayout().Widgets[2]));
         Assert.True(WidgetLock.Selectable(lockWidgets: true, isIcon: true));
         Assert.False(WidgetLock.Selectable(lockWidgets: true, isIcon: false));
         Assert.True(WidgetLock.Selectable(lockWidgets: false, isIcon: false));
@@ -141,12 +141,12 @@ public sealed class DesktopGridTests
         Assert.True(DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl: true, shift: false, widgetsLocked: false));
 
         // An icon's press selects it; Ctrl+A takes the icons and never the card.
-        selection.Press(keyOf(view.Widgets[0])!, ctrl: false, shift: false);
-        selection.Release(keyOf(view.Widgets[0])!);
+        selection.Press(keyOf(view.OnlyLayout().Widgets[0])!, ctrl: false, shift: false);
+        selection.Release(keyOf(view.OnlyLayout().Widgets[0])!);
         Assert.Equal(["i"], DesktopPicks.Selected(view.OnlyLayout(), selection, keyOf));
         selection.SelectAll();
         Assert.Equal(["i", "own"], DesktopPicks.Selected(view.OnlyLayout(), selection, keyOf));
-        Assert.False(DesktopPicks.Selects(selection, view.Widgets[1], keyOf));
+        Assert.False(DesktopPicks.Selects(selection, view.OnlyLayout().Widgets[1], keyOf));
         Assert.Equal(["i", "own"], DesktopPicks.Moving(view.OnlyLayout(), selection, "i", keyOf, lockWidgets: true));
     }
 
@@ -179,7 +179,7 @@ public sealed class DesktopGridTests
         // The lock turns on: the next layout has no key for the card, so the selection lets it go.
         string? lockedKeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true, widgetsLocked: true);
         selection.SetLayout(
-            view.Widgets.Select(w => (W: w, Key: lockedKeyOf(w))).Where(p => p.Key is not null)
+            view.OnlyLayout().Widgets.Select(w => (W: w, Key: lockedKeyOf(w))).Where(p => p.Key is not null)
                 .Select(p => new DesktopBox(p.Key!, 0, p.W.Rect.X * 100, p.W.Rect.Y * 100, p.W.Rect.W * 100, p.W.Rect.H * 100)),
             _ => null);
         Assert.False(selection.IsSelected(DesktopItemKeys.Widget("clock")));
@@ -198,14 +198,14 @@ public sealed class DesktopGridTests
         public string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true, widgetsLocked: locked);
 
         public void Layout() => Selection.SetLayout(
-            view.Widgets.Select(w => (W: w, Key: KeyOf(w))).Where(p => p.Key is not null)
+            view.OnlyLayout().Widgets.Select(w => (W: w, Key: KeyOf(w))).Where(p => p.Key is not null)
                 .Select(p => new DesktopBox(p.Key!, 0, p.W.Rect.X * 100, p.W.Rect.Y * 100, p.W.Rect.W * 100, p.W.Rect.H * 100)),
             _ => null);
 
         /// <summary>A left click on <paramref name="id"/>: an icon's press is the desk's; a card's only when it picks.</summary>
         public void Click(string id, bool ctrl = false, bool shift = false)
         {
-            var widget = view.Widgets.FirstOrDefault(w => w.Id == id)!;
+            var widget = view.OnlyLayout().Widgets.FirstOrDefault(w => w.Id == id)!;
             if (!WidgetLock.IsIcon(widget) && !DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl, shift, locked))
             {
                 return;
@@ -258,7 +258,7 @@ public sealed class DesktopGridTests
         view.Add(new WidgetInstance { Id = "own", Config = new DeskIconFake { ItemId = "own" }, Rect = new FracRect(0.8, 0.2, 0.1, 0.1) });
         var desk = new Desk(view, locked);
         desk.Layout();
-        List<string> Allowed(params string[] ids) => [.. ids.Where(id => !locked || WidgetLock.IsIcon(view.Widgets.FirstOrDefault(w => w.Id == id)!))];
+        List<string> Allowed(params string[] ids) => [.. ids.Where(id => !locked || WidgetLock.IsIcon(view.OnlyLayout().Widgets.FirstOrDefault(w => w.Id == id)!))];
 
         // Ctrl+click: the cards while unlocked, the icons always.
         desk.Click("clock", ctrl: true);
@@ -309,7 +309,7 @@ public sealed class DesktopGridTests
         view.Add(Card("lone", new FracRect(0.6, 0.6, 0.1, 0.1)));
         string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
         var selection = new DesktopSelection();
-        selection.SetLayout(view.Widgets.Select(w => new DesktopBox(KeyOf(w)!, 0, w.Rect.X * 100, w.Rect.Y * 100, w.Rect.W * 100, w.Rect.H * 100)), _ => null);
+        selection.SetLayout(view.OnlyLayout().Widgets.Select(w => new DesktopBox(KeyOf(w)!, 0, w.Rect.X * 100, w.Rect.Y * 100, w.Rect.W * 100, w.Rect.H * 100)), _ => null);
 
         Assert.Equal(["b"], DesktopPicks.Moving(view.OnlyLayout(), selection, "b", KeyOf));
         Assert.Equal(["lone"], DesktopPicks.Moving(view.OnlyLayout(), selection, "lone", KeyOf));
@@ -318,8 +318,8 @@ public sealed class DesktopGridTests
         selection.Band(DesktopBand.Hits(new BandRect(12, 2, 27, 7), selection.Ordered));
         selection.EndBand();
         Assert.Equal(["b", "c"], DesktopPicks.Selected(view.OnlyLayout(), selection, KeyOf));
-        Assert.True(DesktopPicks.Selects(selection, view.Widgets[1], KeyOf));
-        Assert.False(DesktopPicks.Selects(selection, view.Widgets[0], KeyOf));
+        Assert.True(DesktopPicks.Selects(selection, view.OnlyLayout().Widgets[1], KeyOf));
+        Assert.False(DesktopPicks.Selects(selection, view.OnlyLayout().Widgets[0], KeyOf));
         Assert.Equal(["b", "c"], DesktopPicks.Moving(view.OnlyLayout(), selection, "c", KeyOf));
     }
 
@@ -341,17 +341,17 @@ public sealed class DesktopGridTests
         view.Add(Card("tasks", new FracRect(0.3, 0.5, 0.1, 0.1)));
         string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
         var selection = new DesktopSelection();
-        selection.SetLayout(view.Widgets.Select(w => new DesktopBox(KeyOf(w)!, 0, w.Rect.X * 100, w.Rect.Y * 100, w.Rect.W * 100, w.Rect.H * 100)), _ => null);
+        selection.SetLayout(view.OnlyLayout().Widgets.Select(w => new DesktopBox(KeyOf(w)!, 0, w.Rect.X * 100, w.Rect.Y * 100, w.Rect.W * 100, w.Rect.H * 100)), _ => null);
 
         // Ctrl+clicks, as the card hands them to the selection (a press and its release).
         foreach (var id in new[] { "clock", "weather" })
         {
-            var key = KeyOf(view.Widgets.FirstOrDefault(w => w.Id == id)!)!;
+            var key = KeyOf(view.OnlyLayout().Widgets.FirstOrDefault(w => w.Id == id)!)!;
             selection.Press(key, ctrl: true, shift: false);
             selection.Release(key);
         }
 
-        var icon = KeyOf(view.Widgets[2])!;
+        var icon = KeyOf(view.OnlyLayout().Widgets[2])!;
         selection.Press(icon, ctrl: true, shift: false);
         selection.Release(icon);
 
@@ -360,7 +360,7 @@ public sealed class DesktopGridTests
         Assert.Equal(["tasks"], DesktopPicks.Moving(view.OnlyLayout(), selection, "tasks", KeyOf, lockWidgets: false));
 
         // Ctrl+click again takes one out; with Lock widgets on the picked widgets stay and the icon moves.
-        var weather = KeyOf(view.Widgets[1])!;
+        var weather = KeyOf(view.OnlyLayout().Widgets[1])!;
         selection.Press(weather, ctrl: true, shift: false);
         selection.Release(weather);
         Assert.Equal(["clock", "i"], DesktopPicks.Selected(view.OnlyLayout(), selection, KeyOf));

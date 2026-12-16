@@ -183,7 +183,7 @@ internal static partial class DeskSelectCheck
             var names = items.Select(it => it.Name).ToList();
             var icons = names.Where(n => n.StartsWith("icon", StringComparison.Ordinal) || n.StartsWith("twin", StringComparison.Ordinal)).ToList();
             var cards = names.Except(icons).ToList();
-            WidgetInstance Model(int i) => running.State.Views[0].Find(items[i].Widget.Id) ?? items[i].Widget;
+            WidgetInstance Model(int i) => running.State.Views[0].Layouts[0].Find(items[i].Widget.Id) ?? items[i].Widget;
             int Index(string name) => names.IndexOf(name);
 
             // What Lock widgets lets the selection hold of what the gesture reaches ([S-12953]).
@@ -586,8 +586,8 @@ internal static partial class DeskSelectCheck
                 // not work in non edit mode without the lock enabled"): the pick hands the desktop the keys as a press on empty desktop
                 // does (before, the press on a card left them with no one); Delete (and Shift+Delete) removes the cards and an own
                 // icon, Lock widgets on the icon alone; no file is in it; Ctrl+Z puts them back where they were, with their config.
-                bool Present(string name) => running.State.Views[0].Find(items[Index(name)].Widget.Id) is not null;
-                string Shape(string name) => running.State.Views[0].Find(items[Index(name)].Widget.Id) is { } w
+                bool Present(string name) => running.State.Views[0].Layouts[0].Find(items[Index(name)].Widget.Id) is not null;
+                string Shape(string name) => running.State.Views[0].Layouts[0].Find(items[Index(name)].Widget.Id) is { } w
                     ? $"{w.Kind}@{w.Rect} {w.Config.GetType().Name}"
                     : "gone";
                 foreach (var permanent in new[] { false, true })

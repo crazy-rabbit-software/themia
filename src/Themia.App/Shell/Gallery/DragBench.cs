@@ -235,7 +235,7 @@ internal static class DragBench
                     foreach (var id in row)
                     {
                         var shown = surface.CardFor(id)!.LiveRect;
-                        view.Widgets.First(w => w.Id == id).Rect = shown with { X = x, Y = first.Y };
+                        view.Layouts[0].Find(id)!.Rect = shown with { X = x, Y = first.Y };
                         x += shown.W;
                     }
                 }

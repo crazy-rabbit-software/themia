@@ -48,7 +48,8 @@ public static class WidgetTransfer
         {
             foreach (var view in state.Views)
             {
-                if (view.Find(id) is not { } widget)
+                // The live placement a move lands as: its view's one layout's (a move across views is stage 3's to spread).
+                if (view.Layouts[0].Find(id) is not { } widget)
                 {
                     continue;
                 }

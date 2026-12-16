@@ -17,7 +17,14 @@ public sealed partial class WidgetInstance
     /// its fills, its background image, its item text colour, its scale, its alignment and its rect. Its config and its
     /// id, unique in its view, are the view's (<see cref="ViewState.Repair"/>).
     /// </summary>
-    public IReadOnlyList<string> Repair()
+    public IReadOnlyList<string> Repair() => [.. RepairLook(), .. RepairBox()];
+
+    /// <summary>
+    /// [S-44] The part of <see cref="Repair"/> that is the widget's shared part (<see cref="ViewWidget"/>): its config's
+    /// own ranges, its style, fills, background image, item text colour, scale and alignment. Once a widget, whichever
+    /// layout places it.
+    /// </summary>
+    public IReadOnlyList<string> RepairLook()
     {
         var repairs = new List<string>();
 
@@ -70,6 +77,13 @@ public sealed partial class WidgetInstance
             repairs.Add($"widget '{Id}': {align}");
         }
 
+        return repairs;
+    }
+
+    /// <summary>[S-44] The part of <see cref="Repair"/> that is this layout's: the box, on screen and over the size floor.</summary>
+    public IReadOnlyList<string> RepairBox()
+    {
+        var repairs = new List<string>();
         var settled = GridGeometry.Clamp(Rect, UnitScreen);
         if (settled != Rect)
         {

@@ -300,13 +300,12 @@ public sealed class MultiSelectPlacementTests
         {
             Id = "desktop-item",
             Name = string.Empty,
-            Widgets = [.. keys.Select((key, i) =>
+        }.Holding(keys.Select((key, i) =>
             {
                 var widget = WidgetInstance.Create(new WidgetId("desktopItem"), block[i]);
                 ((IDesktopItemConfig)widget.Config).Item = key;
                 return widget;
-            })],
-        };
+            }));
         var payload = PlacementPayload.FromView(holder.OnlyLayout(), [.. holder.Widgets.Select(w => w.Id)], PlacementMode.Copy)!;
 
         var outlines = payload.Outlines(0.5, 0.5, Screen);
@@ -329,13 +328,12 @@ public sealed class MultiSelectPlacementTests
             {
                 Id = "desktop-item",
                 Name = string.Empty,
-                Widgets = [.. names.Select((name, i) =>
+            }.Holding(names.Select((name, i) =>
                 {
                     var widget = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(i * 0.08, 0, 0.08, 0.125));
                     ((IDesktopItemConfig)widget.Config).Item = @"C:\Users\a\Desktop\" + name;
                     return widget;
-                })],
-            };
+                }));
             return PlacementPayload.ForIcons(holder.OnlyLayout(), names)!;
         }
 
@@ -449,6 +447,6 @@ public sealed class MultiSelectPlacementTests
 
         Assert.Equal(["stay"], left.Widgets.Select(w => w.Id));
         Assert.Equal(["a", "b"], right.Widgets.Select(w => w.Id));
-        Assert.Equal(0.2, right.Find("b")!.X - right.Find("a")!.X, 9);
+        Assert.Equal(0.2, right.OnlyLayout().Find("b")!.X - right.OnlyLayout().Find("a")!.X, 9);
     }
 }
