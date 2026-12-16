@@ -7861,10 +7861,16 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
 - **[S-19603]** **A screen size with no layout shows a preview**, made from the nearest saved layout of the
   view (the same shape first, then the closest size) by the fit (`LayoutFit`: each block keeps its relative
   place, each widget fitted to its kind's sizing on that grid, touching cards as one block, none overlapping that did
-  not, all in reach). A preview is not stored; it is made the same way each time it is shown and follows its source.
+  not; a block that stood wholly on its source's screen stands wholly inside the new screen's area, one hung over an
+  edge hangs over it by as many cells, never more). A preview is not stored; it is made the same way each time it is shown and follows its source.
   Built 2026-12-16: the source is `LayoutPreviews.Source` (the same aspect within about 1 %, then the smallest
   |ln(area ratio)|, then the earliest saved); the fit is `LayoutFit.Derive` (cards by `LayoutFit.Lay`: `GridFit.Layout` per
-  block of touching cards, `BlockGeometry.Move` into reach, two blocks that come to overlap laid as one; free icons by
+  block of touching cards; then, owner's review 2026-12-16, `BlockGeometry.Keep`: a block that stood wholly inside its
+  source's screen (its own grid's, all of it) is held wholly inside the target's area on the grid (`ScreenMetrics.GridArea`)
+  wherever it fits, moved back by whole cells the shortest way, a block larger than the area at its left or top, as a
+  placement's held sides are; a block that hung over an edge in the source hangs over the same edge by the same cells,
+  never more (where it hung, before, the block kept only the visible minimum and a block near the right or the foot whose
+  cards stopped at their least size hung over the edge); two blocks that come to overlap laid as one; free icons by
   `DesktopGrid.Rescale` round the cards; a fence's icons at its corner, then `DesktopFences.Lay`); the same grid, or no
   usable screen, copies the boxes. Tests `LayoutPreviewTests.S19603_`.
 - **[S-19604]** **The first edit on a preview saves it** as that screen size's own layout: the whole preview

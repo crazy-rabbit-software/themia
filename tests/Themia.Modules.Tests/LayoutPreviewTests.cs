@@ -182,6 +182,60 @@ public sealed class LayoutPreviewTests
         _ = big;
     }
 
+    /// <summary>
+    /// A view saved on a 256 x 144 grid (2560 x 1440): a clock flush with the right edge, two touching clocks flush with
+    /// the foot, and a clock hung five cells over the left edge.
+    /// </summary>
+    private static (ViewState View, WidgetInstance Right, WidgetInstance Foot1, WidgetInstance Foot2, WidgetInstance Hung) Edges()
+    {
+        var made = Display(2560, 1440);
+        var right = Natural(Clock, 0, 0.3, made);
+        right.Rect = right.Rect with { X = 1 - right.Rect.W };
+        var foot1 = Natural(Clock, 0.3, 0, made);
+        foot1.Rect = foot1.Rect with { Y = 1 - foot1.Rect.H };
+        var foot2 = Natural(Clock, 0, 0, made);
+        foot2.Rect = foot2.Rect with { X = foot1.Rect.Right, Y = 1 - foot2.Rect.H };
+        var hung = Natural(Clock, 0, 0.1, made);
+        hung.Rect = hung.Rect with { X = -5 / 256.0 };
+        var view = ViewState.Create("v", new GridSpace(256, 144)).Holding([right, foot1, foot2, hung]);
+        return (view, right, foot1, foot2, hung);
+    }
+
+    [Theory]
+    [InlineData(1920, 1080)]
+    [InlineData(1366, 768)]
+    [InlineData(1280, 720)]
+    public void S19603_a_block_that_stood_on_the_screen_stays_wholly_on_it_and_one_hung_over_an_edge_hangs_by_the_same_cells(double width, double height)
+    {
+        var (view, right, foot1, foot2, hung) = Edges();
+        var here = Display(width, height);
+
+        var preview = new LayoutPreviews().Shown(view, On(width, height), Cell);
+
+        var area = here.GridArea;
+        foreach (var card in new[] { right, foot1, foot2 }.Select(w => preview.Find(w.Id)!))
+        {
+            OnLines(card.Rect, preview.Grid, card.Id);
+            Assert.True(card.Rect.X >= area.X - 1e-9 && card.Rect.Y >= area.Y - 1e-9 && card.Rect.Right <= area.Right + 1e-9 && card.Rect.Bottom <= area.Bottom + 1e-9,
+                $"{card.Id} at {card.Rect.X * preview.Grid.Cols:0.##},{card.Rect.Y * preview.Grid.Rows:0.##} {card.Rect.W * preview.Grid.Cols:0.##}x{card.Rect.H * preview.Grid.Rows:0.##} cells is not inside {preview.Grid}");
+        }
+
+        var (f1, f2) = (preview.Find(foot1.Id)!.Rect, preview.Find(foot2.Id)!.Rect);
+        Assert.Equal(f1.Right, f2.X, 9);
+        var h = preview.Find(hung.Id)!.Rect;
+        OnLines(h, preview.Grid, hung.Id);
+        Assert.Equal(-5, (h.X - area.X) * preview.Grid.Cols, 6);
+
+        var cards = preview.Widgets.ToList();
+        for (var i = 0; i < cards.Count; i++)
+        {
+            for (var j = i + 1; j < cards.Count; j++)
+            {
+                Assert.False(Lattice.Overlaps(cards[i].Rect, cards[j].Rect), $"{cards[i].Id} and {cards[j].Id} overlap");
+            }
+        }
+    }
+
     // ---- [S-19602] held, shared, refreshed in place --------------------------------------------------------------
 
     [Fact]

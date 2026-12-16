@@ -9,7 +9,8 @@ namespace Themia.Core.Model;
 /// view has no layout for shows (a preview, <see cref="LayoutPreviews"/>), and what a ready-made view is first stored as on
 /// the display that first shows it. Each block of touching cards keeps its relative place and is laid on the new grid as
 /// one (<see cref="GridFit.Layout"/>: whole cells, each widget held to its kind's sizing there, the edges they shared still
-/// shared), kept in reach as a block moves (<see cref="BlockGeometry.Move"/>); two blocks that would come to overlap where
+/// shared); a block that stood wholly on its source's screen stands wholly inside the new screen's area on the grid wherever
+/// it fits there, one hung over an edge hangs over that edge by as many cells (<see cref="BlockGeometry.Keep"/>); two blocks that would come to overlap where
 /// their cards did not are laid as one, so no overlap appears that was not there. The free desktop icons keep their
 /// arrangement on the new grid's cells (<see cref="DesktopGrid.Rescale"/>, round the cards as they now stand); each fence
 /// lays its icons on its own cells (<see cref="DesktopFences.Lay"/>). Pure and deterministic: the same source on the same
@@ -56,7 +57,7 @@ public static class LayoutFit
 
         var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
         var cards = Enumerable.Range(0, placed.Count).Where(i => source.Widgets[i].Config is not IDesktopItemConfig).ToList();
-        var laid = Lay([.. cards.Select(i => source.Widgets[i])], screen, s);
+        var laid = Lay([.. cards.Select(i => source.Widgets[i])], source.Grid, screen, s);
         for (var k = 0; k < cards.Count; k++)
         {
             placed[cards[k]].Rect = laid[k];
@@ -123,11 +124,12 @@ public static class LayoutFit
 
     /// <summary>
     /// [S-19603] The cards' rects on <paramref name="screen"/>'s grid: each block of touching cards laid by
-    /// <see cref="GridFit.Layout"/> and kept in reach as a block moves (<see cref="BlockGeometry.Move"/>); two blocks that
+    /// <see cref="GridFit.Layout"/> at its relative place, then kept on the screen (<see cref="Keep"/>); two blocks that
     /// would come to overlap where their cards did not are one block, laid again, until none does (the block's fit keeps
-    /// the order of every edge, so it opens no overlap).
+    /// the order of every edge, so it opens no overlap). <paramref name="from"/> is the source's grid: its whole screen is
+    /// the area a block stood on.
     /// </summary>
-    internal static FracRect[] Lay(IReadOnlyList<WidgetInstance> cards, ScreenMetrics screen, double scale)
+    internal static FracRect[] Lay(IReadOnlyList<WidgetInstance> cards, GridSpace from, ScreenMetrics screen, double scale)
     {
         var rects = cards.Select(w => w.Rect).ToList();
         var limits = cards.Select(w => SizeFit.Limits(w, screen, WidgetScale.For(w, scale))).ToList();
@@ -138,7 +140,7 @@ public static class LayoutFit
             foreach (var block in blocks)
             {
                 var boxes = GridFit.Layout([.. block.Select(i => rects[i])], [.. block.Select(i => limits[i])], screen);
-                var delta = BlockGeometry.Move(boxes, 0, 0, screen);
+                var delta = Keep(boxes, Hung([.. block.Select(i => rects[i])], from), screen);
                 for (var k = 0; k < block.Count; k++)
                 {
                     laid[block[k]] = BlockGeometry.Apply(boxes[k], delta, screen);
@@ -154,6 +156,38 @@ public static class LayoutFit
             blocks[pair.A].Sort();
             blocks.RemoveAt(pair.B);
         }
+    }
+
+    /// <summary>
+    /// [S-19603] How many whole cells a block hung over each edge of its source's screen (<paramref name="from"/>'s grid,
+    /// the whole screen: 0 where it stood inside).
+    /// </summary>
+    private static (int Left, int Top, int Right, int Bottom) Hung(IReadOnlyList<FracRect> source, GridSpace from)
+    {
+        var box = BlockGeometry.Bounds(source);
+        int Over(double frac, int lines) => Math.Max(0, (int)Math.Round(frac * lines));
+        return (Over(-box.X, from.Cols), Over(-box.Y, from.Rows), Over(box.Right - 1, from.Cols), Over(box.Bottom - 1, from.Rows));
+    }
+
+    /// <summary>
+    /// [S-19603] Where a laid block goes on <paramref name="screen"/>: a side it did not hang over in the source holds it
+    /// wholly inside the area on the grid (<see cref="BlockGeometry.Keep"/>: back by whole cells, the shortest way; larger
+    /// than the area, at its left or top); a side it hung over it hangs over by the same cells, never more.
+    /// </summary>
+    private static BlockGeometry.Delta Keep(IReadOnlyList<FracRect> boxes, (int Left, int Top, int Right, int Bottom) hung, ScreenMetrics screen)
+    {
+        var held = new EdgeHolds(hung.Left == 0 && hung.Right == 0, hung.Top == 0 && hung.Bottom == 0, hung.Left == 0 && hung.Right == 0, hung.Top == 0 && hung.Bottom == 0);
+        var delta = BlockGeometry.Keep(boxes, held, screen);
+        var box = BlockGeometry.Bounds(boxes);
+        var area = screen.GridArea;
+        var (cols, rows) = GridGeometry.GridDims(screen);
+        var dx = hung.Left > 0 ? area.X - (hung.Left / (double)cols) - box.X
+            : hung.Right > 0 ? area.Right + (hung.Right / (double)cols) - box.Right
+            : delta.Dx;
+        var dy = hung.Top > 0 ? area.Y - (hung.Top / (double)rows) - box.Y
+            : hung.Bottom > 0 ? area.Bottom + (hung.Bottom / (double)rows) - box.Bottom
+            : delta.Dy;
+        return new BlockGeometry.Delta(dx, dy);
     }
 
     /// <summary>Two blocks (their indexes, the first lower) whose laid cards overlap where they did not before; null for none.</summary>
