@@ -35,7 +35,7 @@ public sealed class ClockModule : IWidgetModule
         Label = ClockStr.Widget_Clock_Label.Local(),
         Description = ClockStr.WidgetsA_Catalog_Clock_Description.Local(),
         Glyph = Glyphs.Clock,
-        Sizing = c => ClockFace.Sizing((ClockConfig)c, RegionFormat.Current.Use24Hour ? string.Empty : ClockFormatter.WidestMeridiem(Strings.Current)),
+        Sizing = c => Sizing((ClockConfig)c),
         Traits = WidgetTraits.HasItems | WidgetTraits.OneReadout,
         Add = new(AddFolderId.Time, 0, 0, Popular: 0),
     };
@@ -44,7 +44,16 @@ public sealed class ClockModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => ClockMenu.Lines(menu, (ClockConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new ClockView();
+    public FrameworkElement CreateView(IWidgetHost host) => new ClockView(host);
+
+    /// <summary>[S-2438] Its own face's sizing ([S-6011]); [S-6027] a base style's the base's own.</summary>
+    private static WidgetSizing Sizing(ClockConfig config)
+    {
+        var use24Hour = RegionFormat.Current.Use24Hour;
+        return config.OnBase is { } on
+            ? ClockItem.Sizing(config, on, Strings.Current, use24Hour)
+            : ClockFace.Sizing(config, use24Hour ? string.Empty : ClockFormatter.WidestMeridiem(Strings.Current));
+    }
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

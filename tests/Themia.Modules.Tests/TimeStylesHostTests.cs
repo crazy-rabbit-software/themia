@@ -18,7 +18,7 @@ public sealed class TimeStylesHostTests
     [InlineData("focusSession", "row,thin,tile,gauge")]
     [InlineData("alarm", "row,thin,tile")]
     [InlineData("sun", "arc,dayBar")]
-    [InlineData("clock", "digital,analog,stacked,flip,word,minimal")]
+    [InlineData("clock", "digital,analog,stacked,flip,word,minimal,thin,row,tile")]
     public void S18700_each_kind_offers_its_styles_in_order_the_default_first(string kindId, string names)
     {
         var kind = new WidgetId(kindId);

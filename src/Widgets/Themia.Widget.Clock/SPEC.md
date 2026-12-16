@@ -50,7 +50,7 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   card's other axis leaves; the dial is planned in the whole box (its strokes stay the family's). The
   one-step climb (`ReadoutSizes.Climb`) is gone. Every style but Minimal draws one line under its face where
   it has one: a world clock's city and the offset ([S-6741]). The settings (seconds, zone, offset, alignment)
-  are the same for every style.
+  are the same for every style of its own. After them the item bases' three ([S-6025]).
 - **[S-6012]** **Flip**: a split-flap card per part of the time (hours, minutes, and seconds when
   shown), sized and placed by [S-6742] (`FlipCard`, `FlipRules`, root [S-6740]). A card whose digits
   change on a tick turns over (folds away, 110 ms, and the new digits fold in, 170 ms); a config,
@@ -71,6 +71,25 @@ them). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   change. Covered by the Debug run `Themia.exe --check clock-style <outDir>`, which hands one live
   card every style after every other, both ways and to and from Flip, the seconds toggled on Flip
   at four sizes, and exits 1 on a fault (it did on Flip, another style, Flip again, before the fix).
+- **[S-6025]** **The item bases as styles** (root BASES, [S-18640]; the design system, WR-22, WR-25..WR-39): after its own six,
+  **Thin row**, **Row** and **Tile** (`ClockStyle.Thin`, `.Row`, `.Tile`; the bases' own words and glyphs, `BaseStyles`), no
+  Gauge (an arc means nothing for a time of day). A base style draws no face of the clock's: its one item (`ClockItem`, [S-6026])
+  in the base's own view (`ItemFace`), which lays it out; its card is the base's ([S-6027]). The default stays Digital. On a base
+  the seconds (its part, [S-6015]), the zone and the offset line keep working; the alignment does not apply (the base places its
+  parts, `AlignApplies` false), and the item counts as an item (`IDrawsItems`). Its base is its Style picker: no base line beside
+  it ([S-18686]). Tests `ClockItemTests.S6025_`.
+- **[S-6026]** **The clock's item**, filled as a single metric's (`MetricRules.Item`): the clock glyph its lead; what the reading
+  is its title: the city of a world clock (the place, as its line under says on its own faces), "Local time" on this PC's
+  zone; its subtitle the offset where the clock states one ([S-1485]) and, for a zone this Windows does not resolve, why it
+  tells local time ([S-15802]), " · " between; the time its value with the meridiem as its unit and the seconds as its part says,
+  held to its widest ("88:88", "88:88:88", the language's wider meridiem; WR-51). The date is the Date widget's ([S-12805]).
+  On the tile the glyph gives way where the widest time does not fit the band beside it at the tile's smallest value step (a
+  12-hour time with its meridiem: "10:42 AM" was cut to "10:42..."), so the time takes the band's whole width
+  (`ClockItem.Lead`); a 24-hour tile keeps it. Tests `ClockItemTests.S6026_`.
+- **[S-6027]** **A base style's card is the base's own** (`ClockItem.Sizing` over `BaseStyles.Sizing`): a thin row 30 and a row
+  60 tall, 220..520 wide and never narrower than its title, its widest subtitle (the furthest offset its mode writes) and its
+  widest time, held whole (WR-10, WR-18); the tile 110 × 100 scaled as one. None of the clock's own sizing applies there.
+  Tests `ClockItemTests.S6027_`.
 - **[S-6020]** `WordClock.Compose`: each language writes its own rules into its locale strings
   (its own `Localization/Locales/<code>.json`), never code. `wordClock.hours` is one or more hour forms (`;`
   between forms, `|` between entries), each 12 entries (index 0 is twelve, then one to eleven;

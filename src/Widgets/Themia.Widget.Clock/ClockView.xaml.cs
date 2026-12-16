@@ -8,6 +8,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 using Themia.Widget.Clock;
@@ -31,6 +32,10 @@ namespace Themia.App.Widgets;
 /// and line under giving way first, [S-12833]) until its ink, not its line's
 /// leading, fills the card's height or its width, as a display clock is, so a larger card is a larger clock and never
 /// a band round a small one (owner, 2026-11-19: "the clock widget has too big of a space at the top and bottom"). The dial is planned in the whole box.
+/// </para>
+/// <para>
+/// [S-6025] The Thin row, Row and Tile styles draw no face of the clock's: its one item on that base (<see cref="ClockItem"/>),
+/// in the base's own view (<see cref="ItemFace"/>), which lays it out.
 /// </para>
 /// </summary>
 public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetAligned, IWidgetCorners
@@ -102,8 +107,14 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
 
     private DateTimeOffset Now => _frozen ?? DateTimeOffset.UtcNow;
 
-    public ClockView()
+    private readonly IWidgetHost _host;
+
+    /// <summary>[S-6025] The base styles' item, made the first time one is drawn.</summary>
+    private ItemFace? _face;
+
+    public ClockView(IWidgetHost host)
     {
+        _host = host;
         InitializeComponent();
 
         // [S-15803] The item stands on the card's top edge and runs to its foot and sides (a list's first row's edge,
@@ -213,6 +224,18 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
     /// <summary>Plan the face for the area and the style, then draw the instant into it.</summary>
     private void Lay()
     {
+        if (_config.OnBase is not null)
+        {
+            LayItem();
+            return;
+        }
+
+        _item.Visibility = Visibility.Visible;
+        if (_face is not null)
+        {
+            _face.Visibility = Visibility.Collapsed;
+        }
+
         var (width, height) = ContentBox();
         var style = _config.Style;
         var meridiem = RegionFormat.Current.Use24Hour ? string.Empty : ClockFormatter.WidestMeridiem(Strings.Current);
@@ -267,6 +290,27 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
         }
 
         ApplyAlignment();
+        Render();
+    }
+
+    /// <summary>[S-6025] The item on its base, the base's view laying it out; the clock's own face is hidden.</summary>
+    private void LayItem()
+    {
+        if (_face is null)
+        {
+            _face = new ItemFace(_host);
+            Root.Children.Add(_face);
+        }
+
+        _item.Visibility = Visibility.Collapsed;
+        _face.Visibility = Visibility.Visible;
+        _face.In(_config);
+        _secondsDrawn = _config.DrawsSeconds;
+        if (_area.Width > 0)
+        {
+            _face.Size(_area);
+        }
+
         Render();
     }
 
@@ -505,6 +549,13 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
     {
         var now = Now;
         var locale = Strings.Current;
+        if (_config.OnBase is { } on)
+        {
+            var use24Hour = RegionFormat.Current.Use24Hour;
+            _face?.Show(ClockItem.Item(now, _config, on, locale, use24Hour), new ItemDraw([], ClockItem.ShapeOn(_config, on, locale, use24Hour)));
+            return;
+        }
+
         var reading = ClockFormatter.Read(now, _config, locale, RegionFormat.Current.Use24Hour);
 
         // [S-14201] New words or figures may ink higher or lower in the same box (a descender in the line under): the fit
