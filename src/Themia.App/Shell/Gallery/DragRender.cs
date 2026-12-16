@@ -375,7 +375,8 @@ internal static class DragRender
         Icon(Cells(1 + ((wide + 1) * across), 1 + title, 0, 0), "document");
         Fence(Cells(2 + ((wide + 2) * across), 1, wide * box.W, 0), 6, ["document"], f => f.RolledUp = true);
         Fence(Cells(2 + ((wide + 2) * across), 1 + (2 * title), wide * box.W, (title / (double)rows) + (2 * box.H)), 20, ["document", "folder", "link", "twoWords", "longName"], f => f.Scroll = 1);
-        foreach (var on in DesktopFences.On(view))
+        var layout = view.Layouts.Single();
+        foreach (var on in DesktopFences.On(layout))
         {
             if (!on.Fence.RolledUp && on.Widget.H <= 0)
             {
@@ -383,9 +384,9 @@ internal static class DragRender
             }
         }
 
-        DesktopFences.Lay(view, metrics, box);
-        var hidden = DesktopFences.Hidden(view, metrics, box);
-        foreach (var widget in DesktopFences.PaintOrder(view).Where(w => !hidden.Contains(w.Id)))
+        DesktopFences.Lay(layout, metrics, box);
+        var hidden = DesktopFences.Hidden(layout, metrics, box);
+        foreach (var widget in DesktopFences.PaintOrder(layout).Where(w => !hidden.Contains(w.Id)))
         {
             var card = new WidgetCard(host, widget);
             Place(layer, card, widget.Rect, metrics, scale);

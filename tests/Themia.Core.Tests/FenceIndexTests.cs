@@ -45,7 +45,7 @@ public sealed class FenceIndexTests
     public void S15666_the_fences_looked_up_once_answer_as_the_view_walked()
     {
         var view = Desktop();
-        var index = FenceIndex.Of(view);
+        var index = FenceIndex.Of(view.OnlyLayout());
 
         Assert.Equal(["first", "second"], index.Fences.Select(f => f.Widget.Id));
         Assert.Equal("first", index.FenceAt("first")?.Widget.Id);
@@ -68,14 +68,14 @@ public sealed class FenceIndexTests
         // The view-walking rules answer the same.
         foreach (var widget in view.Widgets)
         {
-            Assert.Equal(index.FenceAt(widget.Id)?.Widget.Id, DesktopFences.FenceAt(view, widget.Id)?.Widget.Id);
+            Assert.Equal(index.FenceAt(widget.Id)?.Widget.Id, DesktopFences.FenceAt(view.OnlyLayout(), widget.Id)?.Widget.Id);
             if (widget.Config is IDesktopItemConfig item)
             {
-                Assert.Equal(DesktopFences.Holding(view, item.Item)?.Widget.Id, index.Holding(item.Item)?.Widget.Id);
+                Assert.Equal(DesktopFences.Holding(view.OnlyLayout(), item.Item)?.Widget.Id, index.Holding(item.Item)?.Widget.Id);
             }
         }
 
-        Assert.Equal(DesktopFences.PaintOrder(view).Select(w => w.Id), DesktopFences.PaintOrder(index).Select(w => w.Id));
+        Assert.Equal(DesktopFences.PaintOrder(view.OnlyLayout()).Select(w => w.Id), DesktopFences.PaintOrder(index).Select(w => w.Id));
     }
 
     [Fact]

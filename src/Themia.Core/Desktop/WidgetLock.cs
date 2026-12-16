@@ -34,29 +34,29 @@ public static class WidgetLock
     public static bool Selectable(bool lockWidgets, bool isIcon) => isIcon || !lockWidgets;
 
     /// <summary>
-    /// Whether the widget <paramref name="widgetId"/> of <paramref name="view"/> cannot be moved now: the lock holds
+    /// Whether the widget <paramref name="widgetId"/> of <paramref name="layout"/> cannot be moved now: the lock holds
     /// it. False for an id the view does not hold.
     /// </summary>
-    public static bool Pins(ViewState view, string widgetId, bool lockWidgets, bool editMode)
+    public static bool Pins(ViewLayout layout, string widgetId, bool lockWidgets, bool editMode)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(widgetId);
         if (!lockWidgets || editMode)
         {
             return false;
         }
 
-        return view.Find(widgetId) is { } widget && Holds(lockWidgets, editMode, IsIcon(widget));
+        return layout.Find(widgetId) is { } widget && Holds(lockWidgets, editMode, IsIcon(widget));
     }
 
     /// <summary>
     /// What of <paramref name="ids"/> (a move's widgets) may move: all of them unless the lock holds, then only the
     /// desktop icons, in their order.
     /// </summary>
-    public static List<string> Movable(ViewState view, IReadOnlyList<string> ids, bool lockWidgets, bool editMode)
+    public static List<string> Movable(ViewLayout layout, IReadOnlyList<string> ids, bool lockWidgets, bool editMode)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(ids);
-        return !lockWidgets || editMode ? [.. ids] : [.. ids.Where(id => !Pins(view, id, lockWidgets, editMode))];
+        return !lockWidgets || editMode ? [.. ids] : [.. ids.Where(id => !Pins(layout, id, lockWidgets, editMode))];
     }
 }

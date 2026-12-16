@@ -17,9 +17,9 @@ internal sealed partial class AppHost
     private ScreenMetrics DeskPrimaryScreen
         => (_windows.FirstOrDefault(w => w.IsAlive && w.Monitor.IsPrimary) ?? _windows.FirstOrDefault(w => w.IsAlive))?.Metrics ?? default;
 
-    /// <summary>The metrics of the display showing <paramref name="viewId"/>, else the primary display's.</summary>
-    private ScreenMetrics DeskScreenOf(string viewId)
-        => State.FindView(viewId) is { } view && MetricsOf(view.Layouts[0]) is { IsUsable: true } shown ? shown : DeskPrimaryScreen;
+    /// <summary>The metrics of the display showing <paramref name="layout"/>, else the primary display's.</summary>
+    private ScreenMetrics DeskScreenOf(ViewLayout layout)
+        => MetricsOf(layout) is { IsUsable: true } shown ? shown : DeskPrimaryScreen;
 
     /// <summary>
     /// [S-5528] Set which desktop icons a view shows, one undo step: to None its item widgets go; to All every listed item
@@ -32,7 +32,6 @@ internal sealed partial class AppHost
             return;
         }
 
-        var screen = DeskScreenOf(viewId);
         IReadOnlyList<DesktopItem> unplaced = [];
         Mutate(state =>
         {
@@ -43,8 +42,11 @@ internal sealed partial class AppHost
 
             if (value == ViewDesktopIcons.All && ItemKind is { } kind && HostDesktopItems.Instance.HasListing)
             {
-                unplaced = DesktopViews.Fill(view, HostDesktopItems.Instance.Items, screen, (DeskCellDip.Width, DeskCellDip.Height),
-                    (item, rect) => NewItemWidget(kind.Id, item, rect));
+                foreach (var layout in view.Layouts)
+                {
+                    unplaced = DesktopViews.Fill(layout, HostDesktopItems.Instance.Items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
+                        (item, rect) => NewItemWidget(kind.Id, item, rect));
+                }
             }
         });
 
@@ -96,13 +98,12 @@ internal sealed partial class AppHost
             return;
         }
 
-        var screen = DeskScreenOf(viewId);
         IReadOnlyList<DesktopItem> unplaced = [];
         Mutate(state =>
         {
-            if (state.FindView(viewId) is { } view)
+            foreach (var layout in state.FindView(viewId)?.Layouts ?? [])
             {
-                unplaced = DesktopViews.Fill(view, items, screen, (DeskCellDip.Width, DeskCellDip.Height), (it, rect) => NewItemWidget(kind.Id, it, rect));
+                unplaced = DesktopViews.Fill(layout, items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height), (it, rect) => NewItemWidget(kind.Id, it, rect));
             }
         }, undo: UndoAction.Add);
 

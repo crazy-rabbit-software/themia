@@ -4,8 +4,12 @@ using Themia.Sdk;
 
 namespace Themia.Core.Desktop;
 
-/// <summary>[S-5560] A view shown now on a connected display, with that display's metrics (DIPs and work area).</summary>
-public readonly record struct DesktopShownView(string ViewId, ScreenMetrics Screen);
+/// <summary>[S-5560] The layout a connected display shows now, with that display's metrics (DIPs and work area).</summary>
+public readonly record struct DesktopShownView(ViewLayout Layout, ScreenMetrics Screen)
+{
+    /// <summary>The view the display shows.</summary>
+    public string ViewId => Layout.View.Id;
+}
 
 /// <summary>[S-5560] A stand-in item widget to lay into the primary display's view: its item and its cell.</summary>
 public readonly record struct DesktopFallbackAdd(string ViewId, DesktopItem Item, FracRect Rect);
@@ -118,7 +122,7 @@ public static class DesktopDisplays
                 .OfType<ViewState>();
 
             var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), main.Screen);
-            var occupied = DesktopGrid.Occupied(target, removes);
+            var occupied = DesktopGrid.Occupied(main.Layout, removes);
             var added = new HashSet<string>(DesktopItemKeys.Comparer);
             foreach (var view in stranded)
             {
@@ -157,8 +161,8 @@ public static class DesktopDisplays
             // of another box or on another icon is laid round them, the widgets and the stand-ins just laid in.
             var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), view.Screen);
             // [S-13042] A fence's icons are its own to lay: the settle moves the free ones.
-            var icons = DesktopFences.FreeIcons(held).Where(w => !removes.Contains(w.Id)).ToList();
-            var others = held.Widgets.Where(w => !removes.Contains(w.Id) && w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
+            var icons = DesktopFences.FreeIcons(view.Layout).Where(w => !removes.Contains(w.Id)).ToList();
+            var others = view.Layout.Widgets.Where(w => !removes.Contains(w.Id) && w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
             others.AddRange(adds.Where(a => a.ViewId == held.Id).Select(a => a.Rect));
             var settled = DesktopGrid.Settle([.. icons.Select(w => w.Rect)], others, size, view.Screen);
             for (var i = 0; i < icons.Count; i++)

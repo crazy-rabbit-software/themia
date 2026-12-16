@@ -226,7 +226,7 @@ public sealed class DesktopIconLayoutTests
         foreach (var to in new[] { DesktopIconLayout.Beside, DesktopIconLayout.IconOnly, DesktopIconLayout.Beside, DesktopIconLayout.Below })
         {
             var box = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
-            DesktopGrid.Rebox(view, DesktopCell.Grid(DesktopIconSize.Medium, from), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
+            DesktopGrid.Rebox(view.OnlyLayout(), DesktopCell.Grid(DesktopIconSize.Medium, from), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
 
             // Every icon at the new box, none on another, none on the clock, all on the display.
             var icons = column.Concat(row).ToList();
@@ -253,7 +253,7 @@ public sealed class DesktopIconLayoutTests
 
         // The same cell both ways moves nothing.
         var cell = DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below);
-        Assert.False(DesktopGrid.Rebox(view, cell, cell, Owner));
+        Assert.False(DesktopGrid.Rebox(view.OnlyLayout(), cell, cell, Owner));
     }
 
     [Fact]
@@ -263,7 +263,7 @@ public sealed class DesktopIconLayoutTests
         var icons = Enumerable.Range(0, 5).Select(k => Icon($"c{k}", Dip(10, 10 + (k * 100), 80, 100))).ToList();
         view.Widgets.AddRange(icons);
 
-        Assert.True(DesktopGrid.Rebox(view, DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Beside), Owner));
+        Assert.True(DesktopGrid.Rebox(view.OnlyLayout(), DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Beside), Owner));
 
         var box = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Beside), Owner);
         Assert.All(icons, i => Assert.Equal((box.W, box.H), (i.Rect.W, i.Rect.H)));
@@ -293,11 +293,11 @@ public sealed class DesktopIconLayoutTests
         // Free icons in a row right under the fence, and laid as text below has them.
         var free = Enumerable.Range(0, 4).Select(k => Icon($"r{k}", Dip(400 + (k * 80), 430, 80, 100))).ToList();
         view.Widgets.AddRange(free);
-        DesktopFences.Lay(view, Owner, below);
+        DesktopFences.Lay(view.OnlyLayout(), Owner, below);
 
-        DesktopGrid.Rebox(view, DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
+        DesktopGrid.Rebox(view.OnlyLayout(), DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
         var box = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);
-        DesktopFences.Lay(view, Owner, box);
+        DesktopFences.Lay(view.OnlyLayout(), Owner, box);
 
         // The fence is whole boxes of the new layout under its title bar, its icons on its cells in its order.
         var config = (FenceFake)fence.Config;

@@ -49,8 +49,8 @@ public sealed class FenceSourceTests
         fence.Rules = new FenceRuleSet { Types = [FenceFileType.Documents] };
         var released = DesktopFences.Collect(state, listing);
         Assert.Equal(["b.txt"], Names(fence.Items));
-        var (releasedView, keys) = Assert.Single(released);
-        Assert.Same(view, releasedView);
+        var (releasedLayout, keys) = Assert.Single(released);
+        Assert.Same(view.OnlyLayout(), releasedLayout);
         Assert.Equal(["a.png", "c.jpg"], Names(keys).Order());
     }
 
@@ -84,8 +84,8 @@ public sealed class FenceSourceTests
 
         Assert.Empty(fence.Items);
         Assert.Equal(["a.png"], Names(Assert.Single(released).Keys));
-        Assert.Null(DesktopFences.Route(view, File("b.png")));
-        Assert.Equal(0, DesktopFences.MoveIn(view, "search", [Desk + "a.png"], 0));
+        Assert.Null(DesktopFences.Route(view.OnlyLayout(), File("b.png")));
+        Assert.Equal(0, DesktopFences.MoveIn(view.OnlyLayout(), "search", [Desk + "a.png"], 0));
     }
 
     // ---- the search's query ([S-13023]) ----------------------------------------------------------------------------

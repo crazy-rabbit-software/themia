@@ -19,15 +19,33 @@ public readonly record struct FenceOn(WidgetInstance Widget, IHoldsDesktopItems 
 /// </summary>
 public static partial class DesktopFences
 {
-    /// <summary>The fences of <paramref name="view"/>, in its widgets' order (the order a rule is looked for in).</summary>
-    public static IEnumerable<FenceOn> On(ViewState view)
+    /// <summary>
+    /// The fences of <paramref name="layout"/>, in its drawing order (the order a rule is looked for in), each its placement
+    /// in the layout.
+    /// </summary>
+    public static IEnumerable<FenceOn> On(ViewLayout layout)
     {
-        ArgumentNullException.ThrowIfNull(view);
-        foreach (var widget in view.Widgets)
+        ArgumentNullException.ThrowIfNull(layout);
+        foreach (var widget in layout.Widgets)
         {
             if (widget.Config is IHoldsDesktopItems fence)
             {
                 yield return new FenceOn(widget, fence);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The fences of <paramref name="view"/> as what holds items, their widget ids and configs in the view's order: what a
+    /// rule of membership alone reads, the same on every layout of the view (a fence's items are its config, shared).
+    /// </summary>
+    private static IEnumerable<(string Id, IHoldsDesktopItems Fence)> Holders(ViewState view)
+    {
+        foreach (var widget in view.Widgets)
+        {
+            if (widget.Config is IHoldsDesktopItems fence)
+            {
+                yield return (widget.Id, fence);
             }
         }
     }

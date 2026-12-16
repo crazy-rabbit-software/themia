@@ -11,15 +11,15 @@ namespace Themia.Core.Desktop;
 public static partial class DesktopFences
 {
     /// <summary>
-    /// [S-13004] The fence of <paramref name="view"/> a new <paramref name="item"/> arrives in by its rules: the first, in
-    /// the view's order, whose rules it matches (<see cref="FenceRules.Matches"/>); null when none takes it. [S-13023] A
+    /// [S-13004] The fence of <paramref name="layout"/> a new <paramref name="item"/> arrives in by its rules: the first, in
+    /// the layout's order, whose rules it matches (<see cref="FenceRules.Matches"/>); null when none takes it. [S-13023] A
     /// search fence holds no desktop item: never.
     /// </summary>
-    public static FenceOn? Route(ViewState view, DesktopItem item)
+    public static FenceOn? Route(ViewLayout layout, DesktopItem item)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(item);
-        foreach (var on in On(view))
+        foreach (var on in On(layout))
         {
             if (on.Fence.Source != FenceSource.Search && FenceRules.Matches(on.Fence.Rules, item))
             {
@@ -43,7 +43,7 @@ public static partial class DesktopFences
         System.Text.StringBuilder? stamp = null;
         foreach (var view in state.Views)
         {
-            var fences = On(view).ToList();
+            var fences = Holders(view).ToList();
             if (!fences.Exists(on => on.Fence.Source != FenceSource.Held))
             {
                 continue;
@@ -54,7 +54,7 @@ public static partial class DesktopFences
             foreach (var on in fences)
             {
                 var rules = on.Fence.Rules;
-                stamp.Append(on.Widget.Id).Append('\u001f').Append(on.Fence.Source).Append('\u001f')
+                stamp.Append(on.Id).Append('\u001f').Append(on.Fence.Source).Append('\u001f')
                     .AppendJoin(',', rules?.Types ?? []).Append('\u001f')
                     .AppendJoin(',', rules?.Extensions ?? []).Append('\u001f')
                     .Append(rules?.NameContains).Append('\u001f')
@@ -70,11 +70,11 @@ public static partial class DesktopFences
     /// collecting fence (<see cref="FenceSource.Desktop"/>) takes in every listed item its rules match that no fence before
     /// it on that view holds (from the free desktop and from other fences, <see cref="MoveIn"/>, at its end), and lets go of
     /// a listed item its rules no longer match; a search fence (<see cref="FenceSource.Search"/>) holds no desktop item and
-    /// lets go of any it held. What was let go is returned by view, for the free desktop (the caller lays it at free spots,
+    /// lets go of any it held. What was let go is returned by layout, for the free desktop (the caller lays it at free spots,
     /// <see cref="LetGo"/>); an item another fence of that view holds now is not in it. Nothing listed is never taken: an
     /// item not in the listing stays for the reconcile ([S-13003]).
     /// </summary>
-    public static IReadOnlyList<(ViewState View, IReadOnlyList<string> Keys)> Collect(AppState state, IReadOnlyList<DesktopItem> listing, Func<string, WidgetInstance?>? icon = null)
+    public static IReadOnlyList<(ViewLayout Layout, IReadOnlyList<string> Keys)> Collect(AppState state, IReadOnlyList<DesktopItem> listing, Func<string, WidgetInstance?>? icon = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(listing);
@@ -84,11 +84,11 @@ public static partial class DesktopFences
             listed.TryAdd(item.Key, item);
         }
 
-        var released = new List<(ViewState, IReadOnlyList<string>)>();
-        foreach (var view in state.Views)
+        var released = new List<(ViewLayout, IReadOnlyList<string>)>();
+        foreach (var layout in state.Views.SelectMany(v => v.Layouts))
         {
             var letGo = new List<string>();
-            foreach (var on in On(view).ToList())
+            foreach (var on in On(layout).ToList())
             {
                 switch (on.Fence.Source)
                 {
@@ -107,7 +107,7 @@ public static partial class DesktopFences
 
                         // Held before this one on the view: by an earlier fence (the first in the view's order keeps it).
                         var earlier = new HashSet<string>(DesktopItemKeys.Comparer);
-                        foreach (var before in On(view).TakeWhile(other => !ReferenceEquals(other.Widget, on.Widget)))
+                        foreach (var before in On(layout).TakeWhile(other => !ReferenceEquals(other.Widget, on.Widget)))
                         {
                             earlier.UnionWith(before.Fence.Items);
                         }
@@ -116,18 +116,18 @@ public static partial class DesktopFences
                             && !earlier.Contains(item.Key) && !on.Fence.Items.Contains(item.Key, DesktopItemKeys.Comparer)));
                         if (wanted.Count > 0)
                         {
-                            MoveIn(view, on.Widget.Id, [.. wanted.Select(item => item.Key)], on.Fence.Items.Count, icon);
+                            MoveIn(layout, on.Widget.Id, [.. wanted.Select(item => item.Key)], on.Fence.Items.Count, icon);
                         }
 
                         break;
                 }
             }
 
-            var held = Held(view);
+            var held = Held(layout.View);
             var free = letGo.Where(key => !held.Contains(key)).Distinct(DesktopItemKeys.Comparer).ToList();
             if (free.Count > 0)
             {
-                released.Add((view, free));
+                released.Add((layout, free));
             }
         }
 
@@ -135,13 +135,13 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-13006] [S-13009] Lay <paramref name="items"/> on the free desktop of <paramref name="view"/> by the widget grid's
+    /// [S-13006] [S-13009] Lay <paramref name="items"/> on the free desktop of <paramref name="layout"/> by the widget grid's
     /// arrival rule ([S-11876], [S-11887]): centred on (<paramref name="x"/>, <paramref name="y"/>) or the free spot nearest
     /// it, one after another, else (no point) at the first free spots in reading order; never on a widget or another icon.
     /// Returns the items that found no spot (they stay off the free desktop; Add widget lists them).
     /// </summary>
     public static IReadOnlyList<DesktopItem> LayFree(
-        ViewState view,
+        ViewLayout layout,
         IReadOnlyList<DesktopItem> items,
         double? x,
         double? y,
@@ -149,7 +149,7 @@ public static partial class DesktopFences
         (double Width, double Height) cellDip,
         Func<DesktopItem, FracRect, WidgetInstance> create)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(create);
         if (!screen.IsUsable)
@@ -158,9 +158,9 @@ public static partial class DesktopFences
         }
 
         var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), screen);
-        var occupied = Occupancy.Of(DesktopGrid.Occupied(view), screen);
+        var occupied = Occupancy.Of(DesktopGrid.Occupied(layout), screen);
         var unplaced = new List<DesktopItem>();
-        var shown = new HashSet<string>(DesktopViews.Shown(view), DesktopItemKeys.Comparer);
+        var shown = new HashSet<string>(DesktopViews.Shown(layout.View), DesktopItemKeys.Comparer);
         foreach (var item in items)
         {
             // [S-13015] One icon per item on a view: one shown already keeps its place.
@@ -171,7 +171,7 @@ public static partial class DesktopFences
 
             if (DesktopGrid.Arrive(occupied, size, x, y, screen) is { } spot)
             {
-                view.Widgets.Add(create(item, spot));
+                layout.Widgets.Add(create(item, spot));
             }
             else
             {
@@ -183,12 +183,12 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-13022] [S-13043] <paramref name="items"/> let go by the fences of <paramref name="view"/>: they leave every fence and
+    /// [S-13022] [S-13043] <paramref name="items"/> let go by the fences of <paramref name="layout"/>: they leave every fence and
     /// their icons are laid again on the free desktop (<see cref="LayFree"/>: at the point, else the first free spots), never
     /// left where a fence had them. Returns the items that found no spot (Add widget lists them).
     /// </summary>
     public static IReadOnlyList<DesktopItem> LetGo(
-        ViewState view,
+        ViewLayout layout,
         IReadOnlyList<DesktopItem> items,
         double? x,
         double? y,
@@ -196,22 +196,22 @@ public static partial class DesktopFences
         (double Width, double Height) cellDip,
         Func<DesktopItem, FracRect, WidgetInstance> create)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(items);
         var keys = new HashSet<string>(items.Select(i => i.Key), DesktopItemKeys.Comparer);
-        TakeOut(view, keys);
-        view.Widgets.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && keys.Contains(c.Item));
-        return LayFree(view, items, x, y, screen, cellDip, create);
+        TakeOut(layout.View, keys);
+        layout.Widgets.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && keys.Contains(c.Item));
+        return LayFree(layout, items, x, y, screen, cellDip, create);
     }
 
     /// <summary>
-    /// [S-13009] The fence <paramref name="fence"/>, just taken off <paramref name="view"/>, puts its items back where it stood:
+    /// [S-13009] The fence <paramref name="fence"/>, just taken off <paramref name="layout"/>, puts its items back where it stood:
     /// the icons it showed stay on their cells (free icons now, exactly where they were), the ones it did not show (scrolled
     /// away, rolled up) are laid at the free spots nearest its corner (<paramref name="find"/> names an item from its key).
     /// Returns the items that found no spot.
     /// </summary>
     public static IReadOnlyList<DesktopItem> PutBack(
-        ViewState view,
+        ViewLayout layout,
         WidgetInstance fence,
         ScreenMetrics screen,
         (double W, double H) box,
@@ -219,7 +219,7 @@ public static partial class DesktopFences
         Func<string, DesktopItem?> find,
         Func<DesktopItem, FracRect, WidgetInstance> create)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(fence);
         ArgumentNullException.ThrowIfNull(find);
         if (fence.Config is not IHoldsDesktopItems held || held.Items.Count == 0)
@@ -228,9 +228,9 @@ public static partial class DesktopFences
         }
 
         // Only icons still on the view: one taken away with the fence (deleted with it) stays away.
-        var icons = IconsByKey(view);
-        var layout = FenceCells.Of(fence.Rect, held, screen, box).Clamped(held.Items.Count);
-        var away = held.Items.Where((key, i) => icons.ContainsKey(key) && (held.RolledUp || !screen.IsUsable || !layout.Shows(i))).Select(find).OfType<DesktopItem>().ToList();
-        return away.Count == 0 ? [] : LetGo(view, away, fence.X + (box.W / 2), fence.Y + (box.H / 2), screen, cellDip, create);
+        var icons = IconsByKey(layout);
+        var cells = FenceCells.Of(fence.Rect, held, screen, box).Clamped(held.Items.Count);
+        var away = held.Items.Where((key, i) => icons.ContainsKey(key) && (held.RolledUp || !screen.IsUsable || !cells.Shows(i))).Select(find).OfType<DesktopItem>().ToList();
+        return away.Count == 0 ? [] : LetGo(layout, away, fence.X + (box.W / 2), fence.Y + (box.H / 2), screen, cellDip, create);
     }
 }

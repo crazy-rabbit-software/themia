@@ -433,7 +433,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     public bool Pins(WidgetCard card)
     {
         ArgumentNullException.ThrowIfNull(card);
-        return Core.Desktop.WidgetLock.Pins(ViewForThisMonitor(_host.State), card.Model.Id, WidgetsLocked, EditMode);
+        return Core.Desktop.WidgetLock.Pins(Layout, card.Model.Id, WidgetsLocked, EditMode);
     }
 
     /// <inheritdoc />

@@ -63,7 +63,7 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-13040] [S-13042] [S-13043] Every fence of <paramref name="view"/> laid on the desktop icon grid of
+    /// [S-13040] [S-13042] [S-13043] Every fence of <paramref name="layout"/> laid on the desktop icon grid of
     /// <paramref name="screen"/> (<paramref name="box"/>: an icon's box there, whole grid cells, <see cref="DesktopGrid.IconSize"/>):
     /// an item whose icon has left the view (hidden, deleted, cut, moved to another display) leaves its fence; the fence's
     /// rect is its title bar's grid rows and whole boxes under it (<see cref="FenceCells.Snap"/>); its scroll is kept between
@@ -71,13 +71,13 @@ public static partial class DesktopFences
     /// tucked in the fence's corner where it does not (scrolled away, rolled up: drawn by no surface, <see cref="Hidden"/>).
     /// A search fence holds nothing. Runs in every change of the state (the host's). Returns whether anything changed.
     /// </summary>
-    public static bool Lay(ViewState view, ScreenMetrics screen, (double W, double H) box)
+    public static bool Lay(ViewLayout layout, ScreenMetrics screen, (double W, double H) box)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         var changed = false;
-        var icons = IconsByKey(view);
+        var icons = IconsByKey(layout);
         var usable = screen.IsUsable && box.W > 0 && box.H > 0;
-        foreach (var on in On(view).ToList())
+        foreach (var on in On(layout).ToList())
         {
             if (on.Fence.Items.RemoveAll(key => !icons.ContainsKey(key)) > 0)
             {
@@ -96,17 +96,17 @@ public static partial class DesktopFences
                 changed = true;
             }
 
-            var layout = FenceCells.Of(on.Widget.Rect, on.Fence, screen, box).Clamped(on.Fence.Items.Count);
-            if (layout.Scroll != on.Fence.Scroll)
+            var cells = FenceCells.Of(on.Widget.Rect, on.Fence, screen, box).Clamped(on.Fence.Items.Count);
+            if (cells.Scroll != on.Fence.Scroll)
             {
-                on.Fence.Scroll = layout.Scroll;
+                on.Fence.Scroll = cells.Scroll;
                 changed = true;
             }
 
             for (var i = 0; i < on.Fence.Items.Count; i++)
             {
                 var icon = icons[on.Fence.Items[i]];
-                var rect = layout.Shows(i) ? FenceCells.Cell(layout, i) : Tucked(on.Widget.Rect, box);
+                var rect = cells.Shows(i) ? FenceCells.Cell(cells, i) : Tucked(on.Widget.Rect, box);
                 if (!Lattice.Same(rect, icon.Rect))
                 {
                     icon.Rect = rect;
@@ -123,10 +123,10 @@ public static partial class DesktopFences
         => new(fence.X, fence.Y, Math.Min(box.W, fence.W), Math.Min(box.H, fence.H));
 
     /// <summary>
-    /// [S-13042] [S-13043] The widget ids of the icons <paramref name="view"/>'s fences do not show now (scrolled away, rolled
+    /// [S-13042] [S-13043] The widget ids of the icons <paramref name="layout"/>'s fences do not show now (scrolled away, rolled
     /// up): no surface draws them, nothing selects them.
     /// </summary>
-    public static HashSet<string> Hidden(ViewState view, ScreenMetrics screen, (double W, double H) box) => Hidden(FenceIndex.Of(view), screen, box);
+    public static HashSet<string> Hidden(ViewLayout layout, ScreenMetrics screen, (double W, double H) box) => Hidden(FenceIndex.Of(layout), screen, box);
 
     /// <summary>[S-15666] What the fences of a view already looked up (<paramref name="fences"/>) do not show now.</summary>
     public static HashSet<string> Hidden(FenceIndex fences, ScreenMetrics screen, (double W, double H) box)
@@ -145,32 +145,32 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-13042] The order <paramref name="view"/>'s widgets are painted in: the view's own ([S-874]), each fence's icons
+    /// [S-13042] The order <paramref name="layout"/>'s widgets are painted in: the view's own ([S-874]), each fence's icons
     /// right over their fence, in its order.
     /// </summary>
-    public static List<WidgetInstance> PaintOrder(ViewState view) => PaintOrder(FenceIndex.Of(view));
+    public static List<WidgetInstance> PaintOrder(ViewLayout layout) => PaintOrder(FenceIndex.Of(layout));
 
     /// <summary>[S-15666] The paint order of the view whose fences were already looked up (<paramref name="fences"/>).</summary>
     public static List<WidgetInstance> PaintOrder(FenceIndex fences)
     {
         ArgumentNullException.ThrowIfNull(fences);
-        var view = fences.View;
+        var layout = fences.Layout;
         var members = fences.Members;
         if (members.Count == 0)
         {
-            return [.. view.Widgets];
+            return [.. layout.Widgets];
         }
 
         var byFence = members.GroupBy(m => m.Value.Fence.Widget.Id, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.OrderBy(m => m.Value.Index).Select(m => m.Key).ToList(), StringComparer.Ordinal);
         var widgets = new Dictionary<string, WidgetInstance>(StringComparer.Ordinal);
-        foreach (var widget in view.Widgets)
+        foreach (var widget in layout.Widgets)
         {
             widgets.TryAdd(widget.Id, widget);
         }
 
-        var order = new List<WidgetInstance>(view.Widgets.Count);
-        foreach (var widget in view.Widgets)
+        var order = new List<WidgetInstance>(layout.Widgets.Count);
+        foreach (var widget in layout.Widgets)
         {
             if (members.ContainsKey(widget.Id))
             {
@@ -194,8 +194,8 @@ public static partial class DesktopFences
     /// takes there: the cell under it, never past the items that stay (a fence fills its cells in order) nor a row the body
     /// does not show. Anywhere else the landing itself. Both are cells of the one grid.
     /// </summary>
-    public static FracRect DropCell(ViewState view, FracRect landing, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string> moving)
-        => DropCell(FenceIndex.Of(view), landing, screen, box, moving);
+    public static FracRect DropCell(ViewLayout layout, FracRect landing, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string> moving)
+        => DropCell(FenceIndex.Of(layout), landing, screen, box, moving);
 
     /// <summary>[S-15666] The one drop computation over a view whose fences were already looked up (a move asks it at every step).</summary>
     public static FracRect DropCell(FenceIndex fences, FracRect landing, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string> moving)
@@ -222,24 +222,24 @@ public static partial class DesktopFences
                 continue;
             }
 
-            var layout = FenceCells.Of(on.Widget.Rect, on.Fence, screen, box).Clamped(on.Fence.Items.Count);
-            var slot = layout.SlotAt(cx, cy);
+            var cells = FenceCells.Of(on.Widget.Rect, on.Fence, screen, box).Clamped(on.Fence.Items.Count);
+            var slot = cells.SlotAt(cx, cy);
             if (slot < 0)
             {
                 continue;
             }
 
             var staying = on.Fence.Items.Count(key => !(fences.Icon(key) is { } icon && moving.Contains(icon.Id)));
-            var first = layout.Scroll * layout.Columns;
-            var last = first + Math.Max(0, layout.Shown - 1);
-            return (on, layout, Math.Clamp(Math.Min(slot, staying), first, last));
+            var first = cells.Scroll * cells.Columns;
+            var last = first + Math.Max(0, cells.Shown - 1);
+            return (on, cells, Math.Clamp(Math.Min(slot, staying), first, last));
         }
 
         return null;
     }
 
     /// <summary>
-    /// [S-13041] [S-16461] A move of <paramref name="moved"/> (widget ids of <paramref name="view"/>, already at the rects they
+    /// [S-13041] [S-16461] A move of <paramref name="moved"/> (widget ids of <paramref name="layout"/>, already at the rects they
     /// landed on) let go. Where it lands is decided once, for the whole move, by the icon the pointer holds
     /// (<paramref name="held"/>; none, as for icons nudged with the keys: the first moving icon in reading order): dropped on a
     /// fence's body, every desktop item's icon it carries is that fence's, the block in reading order from the place the held
@@ -253,15 +253,15 @@ public static partial class DesktopFences
     /// never a fence's. The caller lays the fences after (<see cref="Lay"/>). Returns how many icons changed fence, place in
     /// one, or stepped off a fence.
     /// </summary>
-    public static int Land(ViewState view, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box)
+    public static int Land(ViewLayout layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(moved);
         var set = new HashSet<string>(moved, StringComparer.Ordinal);
-        var fences = FenceIndex.Of(view);
+        var fences = FenceIndex.Of(layout);
 
         // The moving icons that land (both sources): not one its own moving fence carries.
-        var icons = view.Widgets
+        var icons = layout.Widgets
             .Where(w => set.Contains(w.Id) && w.Config is IDesktopItemConfig config
                 && !(config.Item.Length > 0 && fences.Holding(config.Item) is { } holder && set.Contains(holder.Widget.Id)))
             .OrderBy(w => w.Rect.Y).ThenBy(w => w.Rect.X).ThenBy(w => w.Id, StringComparer.Ordinal)
@@ -277,9 +277,9 @@ public static partial class DesktopFences
 
         var keyed = icons.Where(w => ((IDesktopItemConfig)w.Config).Item.Length > 0).ToList();
         string KeyOf(WidgetInstance w) => ((IDesktopItemConfig)w.Config).Item;
-        var before = Places(view, keyed.Select(KeyOf));
+        var before = Places(layout, keyed.Select(KeyOf));
         var rects = icons.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
-        TakeOut(view, keyed.Select(KeyOf));
+        TakeOut(layout.View, keyed.Select(KeyOf));
         var inFence = new HashSet<string>(StringComparer.Ordinal);
         if (target is { } at)
         {
@@ -295,14 +295,14 @@ public static partial class DesktopFences
         // [S-16463] A free icon never stays under a fence: one whose centre stands on a fence steps to the nearest free cell.
         foreach (var icon in icons.Where(w => !inFence.Contains(w.Id) && OnFence(fences, w.Rect, set)))
         {
-            var room = view.Widgets.Where(w => !ReferenceEquals(w, icon) && !inFence.Contains(w.Id)).Select(w => w.Rect).ToList();
+            var room = layout.Widgets.Where(w => !ReferenceEquals(w, icon) && !inFence.Contains(w.Id)).Select(w => w.Rect).ToList();
             if (DesktopGrid.NearestFree((icon.Rect.W, icon.Rect.H), icon.Rect.X, icon.Rect.Y, room, screen) is { } free)
             {
                 icon.Rect = free;
             }
         }
 
-        var after = Places(view, keyed.Select(KeyOf));
+        var after = Places(layout, keyed.Select(KeyOf));
         return icons.Count(w => Changed(w) || !Lattice.Same(rects[w.Id], w.Rect));
         bool Changed(WidgetInstance w) => KeyOf(w).Length > 0 && before[KeyOf(w)] != after[KeyOf(w)];
     }
@@ -315,14 +315,14 @@ public static partial class DesktopFences
             && cx > on.Widget.Rect.X && cx < on.Widget.Rect.Right && cy > on.Widget.Rect.Y && cy < on.Widget.Rect.Bottom);
     }
 
-    /// <summary>Where each of <paramref name="keys"/> stands among <paramref name="view"/>'s fences: the fence's id and the place, or none.</summary>
-    private static Dictionary<string, (string? Fence, int At)> Places(ViewState view, IEnumerable<string> keys)
+    /// <summary>Where each of <paramref name="keys"/> stands among <paramref name="layout"/>'s fences: the fence's id and the place, or none.</summary>
+    private static Dictionary<string, (string? Fence, int At)> Places(ViewLayout layout, IEnumerable<string> keys)
     {
         var places = new Dictionary<string, (string?, int)>(DesktopItemKeys.Comparer);
         foreach (var key in keys)
         {
             places[key] = (null, -1);
-            foreach (var on in On(view))
+            foreach (var on in On(layout))
             {
                 var at = on.Fence.Items.FindIndex(k => DesktopItemKeys.Comparer.Equals(k, key));
                 if (at >= 0)

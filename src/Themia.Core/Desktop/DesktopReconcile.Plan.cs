@@ -109,8 +109,8 @@ public static partial class DesktopReconcile
     /// and gone widgets removed in every view; each arrival given a widget (<paramref name="create"/>) in every view
     /// set to show all desktop icons (<see cref="DesktopViews.Receives"/>), at the first free spot of the widget grid
     /// (<see cref="DesktopGrid.Arrive"/>, [S-11876]: the icon's box, <paramref name="cellDip"/> in DIPs with the gap,
-    /// in whole grid cells of the view's display, <paramref name="screenOf"/>, or of <paramref name="screen"/> (the
-    /// primary display's) for a view no display shows, overlapping no widget); never on a Chosen or None view; the
+    /// in whole grid cells of the layout's display, <paramref name="screenOf"/>, or of <paramref name="screen"/> (the
+    /// primary display's) for a layout no display shows, overlapping no widget); never on a Chosen or None view; the
     /// known set set. Returns the arrivals left unplaced on some view because it had no free spot (known now,
     /// reachable from Add widget). With no usable <paramref name="screen"/> (no display yet) the arrivals are left
     /// unknown, so the next reconcile places them.
@@ -129,7 +129,7 @@ public static partial class DesktopReconcile
         (double Width, double Height) cellDip,
         Func<DesktopItem, FracRect, WidgetInstance> create,
         IReadOnlyList<DesktopLandingSpot?>? spots = null,
-        Func<string, ScreenMetrics?>? screenOf = null)
+        Func<ViewLayout, ScreenMetrics?>? screenOf = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
@@ -172,14 +172,14 @@ public static partial class DesktopReconcile
         var unplaced = new List<DesktopItem>();
         var unknown = new HashSet<string>(DesktopItemKeys.Comparer);
 
-        // [S-11876] One room per view for the whole pass: every arrival takes its spot in it, so two never share one.
-        var rooms = new Dictionary<string, ((double W, double H) Size, List<FracRect> Occupied, HashSet<string> Shown)>(StringComparer.Ordinal);
-        ((double W, double H) Size, List<FracRect> Occupied, HashSet<string> Shown) RoomOf(ViewState view, ScreenMetrics on)
+        // [S-11876] One room per layout for the whole pass: every arrival takes its spot in it, so two never share one.
+        var rooms = new Dictionary<ViewLayout, ((double W, double H) Size, List<FracRect> Occupied, HashSet<string> Shown)>(ReferenceEqualityComparer.Instance);
+        ((double W, double H) Size, List<FracRect> Occupied, HashSet<string> Shown) RoomOf(ViewLayout layout, ScreenMetrics on)
         {
-            if (!rooms.TryGetValue(view.Id, out var room))
+            if (!rooms.TryGetValue(layout, out var room))
             {
-                room = (DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), on), DesktopGrid.Occupied(view), new HashSet<string>(DesktopViews.Shown(view), DesktopItemKeys.Comparer));
-                rooms[view.Id] = room;
+                room = (DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), on), DesktopGrid.Occupied(layout), new HashSet<string>(DesktopViews.Shown(layout.View), DesktopItemKeys.Comparer));
+                rooms[layout] = room;
             }
 
             return room;
@@ -187,23 +187,23 @@ public static partial class DesktopReconcile
 
         // [S-13005] [S-13004] Into a fence of the view, at its end, unless the view shows the item already. [S-13042] Its icon
         // is made at the fence's corner; the fence lays it on its cell in the same change.
-        void IntoFence(ViewState view, string fenceId, DesktopItem item)
+        void IntoFence(ViewLayout layout, string fenceId, DesktopItem item)
         {
-            var shownHere = rooms.TryGetValue(view.Id, out var room) ? room.Shown : null;
-            if (shownHere?.Contains(item.Key) ?? DesktopViews.Shown(view).Contains(item.Key))
+            var shownHere = rooms.TryGetValue(layout, out var room) ? room.Shown : null;
+            if (shownHere?.Contains(item.Key) ?? DesktopViews.Shown(layout.View).Contains(item.Key))
             {
                 return;
             }
 
-            var fence = DesktopFences.On(view).First(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal));
-            view.Widgets.Add(create(item, new FracRect(fence.Widget.X, fence.Widget.Y, 0, 0)));
+            var fence = DesktopFences.On(layout).First(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal));
+            layout.Widgets.Add(create(item, new FracRect(fence.Widget.X, fence.Widget.Y, 0, 0)));
             fence.Fence.Items.Add(item.Key);
             shownHere?.Add(item.Key);
         }
 
-        void Land(ViewState view, ScreenMetrics on, DesktopItem item, double? x, double? y)
+        void Land(ViewLayout layout, ScreenMetrics on, DesktopItem item, double? x, double? y)
         {
-            var room = RoomOf(view, on);
+            var room = RoomOf(layout, on);
             if (room.Shown.Contains(item.Key))
             {
                 return;
@@ -211,7 +211,7 @@ public static partial class DesktopReconcile
 
             if (DesktopGrid.Arrive(room.Occupied, room.Size, x, y, on) is { } landed)
             {
-                view.Widgets.Add(create(item, landed));
+                layout.Widgets.Add(create(item, landed));
                 room.Shown.Add(item.Key);
             }
             else if (!unplaced.Contains(item))
@@ -229,19 +229,19 @@ public static partial class DesktopReconcile
             string? landedOn = null;
             if (spots is not null && i < spots.Count && spots[i] is { Fence: { } fenceId } fenced
                 && state.FindView(fenced.ViewId) is { } fenceView
-                && DesktopFences.On(fenceView).Any(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal)))
+                && DesktopFences.On(fenceView.Layouts[0]).Any(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal)))
             {
                 landedOn = fenceView.Id;
-                IntoFence(fenceView, fenceId, item);
+                IntoFence(fenceView.Layouts[0], fenceId, item);
             }
             else if (spots is not null && i < spots.Count && spots[i] is { } spot
                 && state.FindView(spot.ViewId) is { } spotView
-                && screenOf?.Invoke(spot.ViewId) is { IsUsable: true } spotScreen)
+                && screenOf?.Invoke(spotView.Layouts[0]) is { IsUsable: true } spotScreen)
             {
                 landedOn = spotView.Id;
                 if (DesktopViews.Holds(spotView))
                 {
-                    Land(spotView, spotScreen, item, spot.X, spot.Y);
+                    Land(spotView.Layouts[0], spotScreen, item, spot.X, spot.Y);
                 }
             }
 
@@ -257,20 +257,20 @@ public static partial class DesktopReconcile
 
             // [S-13004] Every other view: into the first of its fences whose rules take the item, whatever the view's value;
             // [S-5526] else, on a view that shows all desktop icons, at its first free spot.
-            foreach (var view in state.Views)
+            foreach (var layout in state.Views.SelectMany(v => v.Layouts))
             {
-                if (string.Equals(view.Id, landedOn, StringComparison.Ordinal))
+                if (string.Equals(layout.View.Id, landedOn, StringComparison.Ordinal))
                 {
                     continue;
                 }
 
-                if (DesktopFences.Route(view, item) is { } routed)
+                if (DesktopFences.Route(layout, item) is { } routed)
                 {
-                    IntoFence(view, routed.Widget.Id, item);
+                    IntoFence(layout, routed.Widget.Id, item);
                 }
-                else if (DesktopViews.Receives(view))
+                else if (DesktopViews.Receives(layout.View))
                 {
-                    Land(view, screenOf?.Invoke(view.Id) is { IsUsable: true } shownOn ? shownOn : screen, item, null, null);
+                    Land(layout, screenOf?.Invoke(layout) is { IsUsable: true } shownOn ? shownOn : screen, item, null, null);
                 }
             }
         }

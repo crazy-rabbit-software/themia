@@ -192,7 +192,7 @@ public sealed class DesktopEdgeTests
         var c = Item("c.txt", 0.5, 0.2);
         side.Widgets.AddRange([b, c]);
 
-        Settle(state, ["main"], new DesktopShownView(home.Id, Screen));
+        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
 
         // [S-11876] The primary's first free spots after a.txt in reading order, in the side view's order (c above b in one column).
         Assert.Equal([Desk + "a.txt", Desk + "c.txt", Desk + "b.txt"], Keys(home));
@@ -207,7 +207,7 @@ public sealed class DesktopEdgeTests
         Assert.Equal(2, state.Desktop.Fallbacks!.Count);
 
         // Settled: a second pass changes nothing.
-        Assert.False(DesktopDisplays.Plan(state, ["main"], [new(home.Id, Screen)], new(home.Id, Screen), [File("a.txt"), File("b.txt"), File("c.txt")], Cell).Changes(state));
+        Assert.False(DesktopDisplays.Plan(state, ["main"], [new(home.OnlyLayout(), Screen)], new(home.OnlyLayout(), Screen), [File("a.txt"), File("b.txt"), File("c.txt")], Cell).Changes(state));
     }
 
     [Fact]
@@ -215,10 +215,10 @@ public sealed class DesktopEdgeTests
     {
         var state = TwoDisplays(out var home, out var side);
         side.Widgets.Add(Item("b.txt", 0.5, 0.5));
-        Settle(state, ["main"], new DesktopShownView(home.Id, Screen));
+        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
         Assert.Single(home.Widgets);
 
-        Settle(state, ["main", "side"], new DesktopShownView(home.Id, Screen), new DesktopShownView(side.Id, Screen));
+        Settle(state, ["main", "side"], new DesktopShownView(home.OnlyLayout(), Screen), new DesktopShownView(side.OnlyLayout(), Screen));
 
         Assert.Empty(home.Widgets);
         Assert.Equal([Desk + "b.txt"], Keys(side));
@@ -231,10 +231,10 @@ public sealed class DesktopEdgeTests
     {
         var state = TwoDisplays(out var home, out var side);
         side.Widgets.Add(Item("b.txt", 0.5, 0.5));
-        Settle(state, ["main"], new DesktopShownView(home.Id, Screen));
+        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
         home.Widgets[0].Rect = new FracRect(0.3, 0.3, 0.1, 0.1);
 
-        Settle(state, ["main", "side"], new DesktopShownView(home.Id, Screen), new DesktopShownView(side.Id, Screen));
+        Settle(state, ["main", "side"], new DesktopShownView(home.OnlyLayout(), Screen), new DesktopShownView(side.OnlyLayout(), Screen));
 
         Assert.Equal([Desk + "b.txt"], Keys(home));
         Assert.Null(state.Desktop.Fallbacks);
@@ -250,7 +250,7 @@ public sealed class DesktopEdgeTests
         state.Views.Add(spare);
         side.Widgets.Add(Item("b.txt", 0, 0));
 
-        Settle(state, ["main", "side"], new DesktopShownView(home.Id, Screen), new DesktopShownView(side.Id, Screen));
+        Settle(state, ["main", "side"], new DesktopShownView(home.OnlyLayout(), Screen), new DesktopShownView(side.OnlyLayout(), Screen));
 
         Assert.Empty(home.Widgets);
     }
@@ -263,7 +263,7 @@ public sealed class DesktopEdgeTests
         side.Widgets.Add(Item("b.txt", 0.5, 0.5));
         side.Widgets.Add(Item("gone.txt", 0.5, 0.1)); // not listed: the reconcile's to remove, never a stand-in
 
-        Settle(state, ["main"], new DesktopShownView(home.Id, Screen));
+        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
 
         Assert.Equal([Desk + "b.txt"], Keys(home));
         Assert.Null(state.Desktop.Fallbacks);
@@ -300,7 +300,7 @@ public sealed class DesktopEdgeTests
 
         // The taskbar now takes the bottom tenth.
         var shrunk = new ScreenMetrics(900, 1100) { Allowed = new FracRect(0, 0, 1, 0.9) };
-        Settle(state, ["main"], new DesktopShownView(home.Id, shrunk));
+        Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), shrunk));
 
         // [S-11887] Laid by the one rule: inside, one cell off the edges ([S-11888]).
         Assert.True(low.Rect.Bottom <= 0.9 - (1 / 110.0) + 1e-9, $"{low.Rect}");
@@ -317,7 +317,7 @@ public sealed class DesktopEdgeTests
         var item = Item("a.txt", 0.3, 0.4);
         home.Widgets.Add(item);
 
-        var plan = Settle(state, ["main"], new DesktopShownView(home.Id, Screen));
+        var plan = Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
 
         Assert.Empty(plan.Moves);
         Assert.Equal(new FracRect(0.3, 0.4, 0.1, 0.1), item.Rect);

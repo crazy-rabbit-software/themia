@@ -142,7 +142,7 @@ internal static class ScreenFitCheck
                 var titleDrawn = GridGeometry.PaintedCell(fence.Rect with { H = FenceCells.TitleHeight(surface.Metrics) }, surface.Metrics, 1);
                 Check(Math.Abs((titleDrawn.Height / surface.Metrics.Zoom) - title) <= Rounding / surface.Metrics.Zoom,
                     $"{name}: the fence's title rows drawn {titleDrawn.Height:0.#} DIPs tall are its told title at the zoom ({title * surface.Metrics.Zoom:0.#}); the fence {drawn.Width:0.#}x{drawn.Height:0.#}");
-                var slot = DesktopFences.DropCell(host.State.FindView(viewId)!, new FracRect(fence.Rect.X + (box.W * 0.4), fence.Rect.Y + FenceCells.TitleHeight(surface.Metrics) + (box.H * 0.3), box.W, box.H), surface.Metrics, box, new HashSet<string>());
+                var slot = DesktopFences.DropCell(surface.Layout, new FracRect(fence.Rect.X + (box.W * 0.4), fence.Rect.Y + FenceCells.TitleHeight(surface.Metrics) + (box.H * 0.3), box.W, box.H), surface.Metrics, box, new HashSet<string>());
                 var slotDrawn = GridGeometry.PaintedCell(slot, surface.Metrics, 1);
                 Check(Near(slotDrawn.X, drawn.X) && Near(slotDrawn.Y, titleDrawn.Bottom),
                     $"{name}: an icon dropped at the fence's first cell lands on the cell drawn there ({slotDrawn.X:0.#}, {slotDrawn.Y:0.#}; the body starts at {drawn.X:0.#}, {titleDrawn.Bottom:0.#})");

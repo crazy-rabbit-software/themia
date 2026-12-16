@@ -72,11 +72,14 @@ internal sealed partial class AppHost
         {
             foreach (var view in state.Views)
             {
-                var fences = view.Widgets.Where(w => gone.Contains(w.Id) && w.Config is IHoldsDesktopItems).ToList();
+                // Each layout's items stay where its fence showed them there.
+                var fences = view.Layouts
+                    .SelectMany(layout => layout.Widgets.Where(w => gone.Contains(w.Id) && w.Config is IHoldsDesktopItems).Select(fence => (layout, fence)))
+                    .ToList();
                 view.Widgets.RemoveAll(w => gone.Contains(w.Id));
-                foreach (var fence in fences)
+                foreach (var (layout, fence) in fences)
                 {
-                    PutBackFenceItems(view, fence);
+                    PutBackFenceItems(layout, fence);
                 }
             }
         }, undo: UndoAction.Delete);
