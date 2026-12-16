@@ -324,7 +324,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Asked the same day whether the habit tracker's and the week strip's styles become looks only too: "Yes, both".
 - **WR-86 Every bar chart has one look.** 2026-12-12: "the screentime graph or rain graph should have the same look as the other bar charts"
 - **WR-87 Screen time has the disk widget's styles.** 2026-12-12: "the screen time widget still has two different modes, the list style and the other normal style. this should not be. the screentime widget should have the same styles as the disk widget for example."
-- **WR-88 On a display of another shape, widgets fill their space and keep their shapes.** 2026-12-13: "try to make it so
+- **WR-88** *(Retired 2026-12-16 by WR-93; the code follows it until the layouts per screen size are built.)* **On a
+  display of another shape, widgets fill their space and keep their shapes.** 2026-12-13: "try to make it so
   that the widgets actually fill the space and not just have an empty space on the bottom or anywhere else." "it should
   not stretch the elements in a way that their contents are distorted." "the shape of an image or icon should keep its
   aspect rati, this is what i meant? a text may be a little longer or shorter because less fits for example"
@@ -359,6 +360,29 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   the item under the pointer'. Should hover light only items that do something on click?": "Only where a click acts".
   Meaning: in every widget an item lights under the pointer only where a click on it acts, so an item that does nothing
   on a click stays unlit (this narrows WR-13).
+- **WR-93 A layout is tied to a screen size; nothing is stretched.** 2026-12-16: "i think actually that in general it is
+  not possible to stretch and resize all of the elements properly for different screen sizes. i think there are just too
+  many edge cases to handle. can you think about how we could implement it with the idea in mind that a layout is tied to
+  a screen resolution / screen size." Shown the proposal (one view holds one layout per screen size; a screen size with
+  no layout shows a preview made from the nearest one, saved on the first edit there; a display that changes size,
+  scale or resolution writes nothing): "yeah i like this idea. plan it".
+  Meaning: a view has one layout per screen size, every display draws it at zoom 1 on square cells, and no widget is
+  drawn stretched to another screen's shape (this retires WR-88).
+- **WR-94 A layout holds positions and sizes, nothing else.** 2026-12-16: "the different layouts for the different sizes
+  should basically just hold the widgets positions and sizes, thats it."
+  Meaning: which widgets a view has, their settings and their look are the view's, once; a layout says only where each
+  stands and how large on its screen size.
+- **WR-95 A widget added on one screen size is placed on every layout.** 2026-12-16, on the proposal's line "Widget added
+  on another screen size: not shown on this saved layout until you place it": "but here it should place it everywhere,
+  just approximate".
+  Meaning: a new widget gets a box on every saved layout of its view, at about the same place, never left unplaced.
+- **WR-96 A deleted widget is deleted from every layout.** 2026-12-16: "also when you delete it should be deleted from
+  all the layouts".
+- **WR-97 Nothing stands off the grid.** 2026-12-16: "make sure in general, i noticed that sometimes the grid or the
+  widgets slightly move a few pixels and are not aligned with the grid anymore. i dont know why, but it should not
+  happen."
+  Meaning: every widget edge is on a grid line at all times, and the grid that is drawn and the widgets never disagree
+  by a pixel.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

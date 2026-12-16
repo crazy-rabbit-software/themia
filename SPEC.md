@@ -16,7 +16,7 @@ Owning files: `Themia.Core/Geometry/*`, `Themia.Core/Model/*`, `Themia.Core/Stor
 Sections, grouped by area (file order below; search for the heading).
 
 - **Foundations.** Geometry model; Rendering; Grid snap aid; Constraints; Defaults & placement; Views & displays; Window layering; Transparency; Ticking; Live widgets and resource use (R6-RESOURCES); Memory; Persistence; Failure rules; Not on this machine (UNAVAILABLE); Clipboard & transfer between displays; No backwards compatibility; Widget modules and the registry (MODULES); The widget kit (KIT); The service layer (SERVICES).
-- **Shell, windows and settings.** Displays (WP2); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); The parts (PARTS); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Gallery.
+- **Shell, windows and settings.** Displays (WP2); Screen layouts (LAYOUTS); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); The parts (PARTS); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Gallery.
 - **Look and layout.** Rows and the card edge; Single metrics (METRICS); Text widgets (TEXTS); Icon widgets (ICONS); Atoms and the universal spacing (ATOMS, retired); Looking like Windows; No card header (HEADERLESS); The widget family: tokens and blocks (FAMILY); Widget sizing (SIZE); Responsive layout (shared foundation); Adding a widget; Layout pass over the ported widgets; Widget polish 1 (POLISH-1); Widget polish 2: leftover parity and layout gaps (POLISH-2); The Set up button (R5-SETUP); One sample day (SAMPLE-DAY).
 - **Accounts and sign-in.** Where account data comes from; Accounts and sign-in.
 - **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
@@ -7787,6 +7787,69 @@ Not ported, deliberately: the original's legacy ordinal-key migration ([MI-03]/[
 compatibility, by decision); its ~1 s work-area self-heal sweep ([DW-04]), which polls, replaced by
 [S-848]'s messages plus [S-849]'s check on every pass; its adoption sequence counter ([MI-07]): the
 pass runs synchronously on the UI thread, so there is no await for an older adoption to win across.
+
+## Screen layouts (LAYOUTS)
+
+**Not built yet (2026-12-16).** These rules replace the stretch ([S-19300]..[S-19355], WR-88) and are built in stages;
+until a rule's stage lands, the code follows the rules it replaces, and each entry below says "(planned)". The owner's
+words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied to a screen resolution / screen size";
+"the different layouts for the different sizes should basically just hold the widgets positions and sizes, thats it.").
+
+- **[S-19600]** *(planned)* **A view owns its widgets; a layout holds their boxes** (WR-94). Which widgets a view has,
+  each one's config and its own look (background, scale, alignment) are the view's, stored once. A layout is one box a
+  widget (position and size) and their drawing order, and nothing else. Every layout of a view holds every widget of the
+  view.
+- **[S-19601]** *(planned)* **One layout per screen size.** The key is the display's size as Windows scales it (physical
+  pixels over the display's scale, DIPs) counted in grid cells ([S-19621]): 3840 × 2160 at 150 % and 2560 × 1440 at
+  100 % are one size and share a layout. The taskbar and docks are not part of the key ([S-19100] and [S-855] hold as
+  they are), nor is Themia's own widget scale of a display ([S-850]; the builder's default, told to the owner
+  2026-12-16).
+- **[S-19602]** *(planned)* **Nothing is stretched** (WR-93). Every display draws a layout at zoom 1 on square cells;
+  a card is only ever drawn at a size a gesture on that grid could give it. No made-on screen, no stretched cells, no
+  "Fit to this display".
+- **[S-19603]** *(planned)* **A screen size with no layout shows a preview**, made from the nearest saved layout of the
+  view (the same shape first, then the closest size) by the fit that exists (`ViewFit`: each block keeps its relative
+  place, each widget fitted to its kind's sizing on that grid, touching cards as one block, none overlapping that did
+  not, all in reach). A preview is not stored; it is made the same way each time it is shown and follows its source.
+- **[S-19604]** *(planned)* **The first edit on a preview saves it** as that screen size's own layout: the whole preview
+  with the edit, one undo step.
+- **[S-19605]** *(planned)* **A saved layout changes in four ways only:** a gesture or command on a display of its
+  size; a widget added anywhere ([S-19606]); a widget deleted anywhere ([S-19607]); a config change that changes a
+  widget's sizing, refitted on every layout ([S-2447], [S-14503]).
+- **[S-19606]** *(planned)* **A widget added on one layout is placed on every saved layout** (WR-95: "it should place it
+  everywhere, just approximate"): about the same relative place, on that layout's grid, fitted to its sizing there, moved
+  to the nearest free room, never out of reach.
+- **[S-19607]** *(planned)* **A widget deleted is deleted from every layout** (WR-96). Its undo brings it back on each
+  layout at the box it had there.
+- **[S-19608]** *(planned)* **A display that changes size, scale or resolution writes nothing.** It shows the layout of
+  its new size, or a preview; when the old size returns, the old layout is shown exactly as it was stored (a game that
+  switches the resolution, a dock's first low mode, mirror mode, a remote session).
+- **[S-19609]** *(planned)* **One view on several displays:** displays of one size show one layout (the shared work area
+  of [S-855] and [S-19101] counts among them alone); displays of different sizes each show their own.
+- **[S-19610]** *(planned)* **Desktop icons and fences:** an icon widget's cell and a fence's box are per layout; which
+  icons a view shows ([S-5525]) and what a fence holds ([S-13000]) are the view's. A desktop item with no cell on a
+  layout arrives there by the arrival rule ([S-5520]) when that layout is next shown on settled metrics ([S-854]).
+- **[S-19611]** *(planned)* **The edit bar names the layout that is open** (its size, or "Preview from" and the source's
+  size); a view's card on the Views page lists its layouts, each with Delete and "Remake from …". A layout is never
+  deleted by itself.
+- **[S-19612]** *(planned)* **An undo step belongs to the layout it was made on**; a step that adds or deletes a widget
+  covers every layout. A duplicate or an import of a view copies all its layouts.
+- **[S-19620]** *(planned)* **Nothing stands off the grid** (WR-97: "sometimes the grid or the widgets slightly move a
+  few pixels and are not aligned with the grid anymore … it should not happen"). A box is stored as whole cells of its
+  layout's grid (column, row, columns, rows), never a fraction; a file that holds anything else is repaired to whole
+  cells, loudly. No rule stores a box between grid lines: a slide, a landing at a taskbar's edge, a refit and a settle
+  all end on whole cells.
+- **[S-19621]** *(planned)* **A cell is exactly 10 DIP on every screen**, counted from the layout's corner ([S-19100]);
+  a screen whose size is no multiple of it keeps a strip narrower than one cell at its right and its foot. (The
+  builder's proposal, told to the owner 2026-12-16; until then the pitch is the screen's width over a rounded count,
+  [S-06b].)
+- **[S-19622]** *(planned)* **One function turns a grid line into a device pixel**, and every painter uses it: a card's
+  edges, the snap grid, the local grid of a move, the selection's frame and the gallery's layer. A card's edge and the
+  grid line it stands on are the same pixel on every display, at every scale.
+- **[S-19623]** *(planned)* **The grid-lock check** (`--check layouts`, Debug; it replaces `--check screen-fit`): after
+  every gesture, placement, deletion, refit and display change on its stand-in displays, every card's edges are grid
+  lines' pixels and every stored box is whole cells; and each display scenario ends in "nothing stored" or "stored
+  exactly this" ([S-19608]).
 
 ## Notes: note store and markdown editor
 
