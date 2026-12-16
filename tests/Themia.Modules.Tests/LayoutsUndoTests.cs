@@ -122,6 +122,65 @@ public sealed class LayoutsUndoTests
     }
 
     [Fact]
+    public void S19612_the_undo_of_a_layout_saved_by_a_step_removes_that_layout_alone_and_keeps_the_others_as_they_are_now()
+    {
+        var (state, view, a, b) = TwoLayouts();
+        var history = new LayoutHistory(state);
+        var aWas = Box(a, "a");
+
+        // The step saves a third layout (a preview adopted with its edit), put first in the list so no index matches.
+        var c = new ViewLayout(view);
+        c.Bind(new GridSpace(50, 50));
+        foreach (var placed in a.Widgets)
+        {
+            c.Place(new WidgetInstance(placed.Widget) { Rect = placed.Rect });
+        }
+
+        view.Arrange([.. view.Widgets], [c, a, b]);
+        c.Find("a")!.Rect = new FracRect(0.2, 0.2, 0.2, 0.2);
+        Assert.Empty(view.CheckInvariants());
+        Assert.True(history.Commit(state, UndoAction.Move));
+
+        // Since, without a step: the system moves b on B.
+        var bSettled = new FracRect(0.1, 0.8, 0.2, 0.15);
+        b.Find("b")!.Rect = bSettled;
+        history.Rebase(state);
+
+        Assert.Equal(UndoAction.Move, history.Undo(state));
+        Assert.Equal([a.Grid, b.Grid], view.Layouts.Select(l => l.Grid));
+        Assert.Same(a, view.Layouts[0]);
+        Assert.Same(b, view.Layouts[1]);
+        Assert.Equal(aWas, Box(a, "a"));
+        Assert.Equal(bSettled, Box(b, "b"));
+        Assert.Empty(view.CheckInvariants());
+
+        // Its redo saves it again with the edit, and B keeps what the system did.
+        Assert.Equal(UndoAction.Move, history.Redo(state));
+        Assert.Equal(3, view.Layouts.Count);
+        Assert.Equal(new FracRect(0.2, 0.2, 0.2, 0.2), Box(view.Layouts.Single(l => l.Grid == new GridSpace(50, 50)), "a"));
+        Assert.Equal(bSettled, Box(b, "b"));
+    }
+
+    [Fact]
+    public void S19612_layouts_are_matched_by_their_grid_not_their_place_in_the_list()
+    {
+        var (state, view, a, b) = TwoLayouts();
+        var history = new LayoutHistory(state);
+        var bWas = Box(b, "c");
+
+        // The step on B, then, without a step, the list is B then A (a restore keeps the objects) and the system moves c on A.
+        b.Find("c")!.Rect = new FracRect(0.1, 0.8, 0.2, 0.15);
+        Assert.True(history.Commit(state, UndoAction.Resize));
+        view.Arrange([.. view.Widgets], [b, a]);
+        a.Find("c")!.Rect = new FracRect(0.6, 0.6, 0.1, 0.1);
+        history.Rebase(state);
+
+        Assert.Equal(UndoAction.Resize, history.Undo(state));
+        Assert.Equal(bWas, Box(b, "c"));
+        Assert.Equal(new FracRect(0.6, 0.6, 0.1, 0.1), Box(a, "c"));
+    }
+
+    [Fact]
     public void S19612_a_move_into_a_fence_on_one_layout_is_undone_with_its_items_and_the_boxes_of_every_layout()
     {
         var wide = new ScreenMetrics(1920, 1080);

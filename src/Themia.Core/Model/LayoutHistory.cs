@@ -362,21 +362,78 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
         var widgets = order.Select(id => fromW.TryGetValue(id, out var f) && toW.TryGetValue(id, out var t) && !f.SameLayout(t)
             ? t
             : nowW.TryGetValue(id, out var n) ? n : toW[id]).ToList();
-        var members = new HashSet<string>(order, StringComparer.Ordinal);
 
-        // The layouts: matched by place; a step that added or took one gives the step's.
-        if (from.Layouts.Count != to.Layouts.Count || now.Layouts.Count != from.Layouts.Count)
-        {
-            return new ViewShape(now.Id, props.Name, props.Icon, widgets, to.Layouts) { Color = props.Color, DesktopIcons = props.DesktopIcons };
-        }
-
-        var layouts = new List<LayoutBoxes>(now.Layouts.Count);
-        for (var l = 0; l < now.Layouts.Count; l++)
-        {
-            layouts.Add(Layout(now.Layouts[l], from.Layouts[l], to.Layouts[l], members));
-        }
-
+        // The layouts, matched by their grid (never by their place in the list): one the step saved comes (a preview adopted,
+        // [S-19604]), one it took goes, every other as it is now with the step's own changes to it.
+        var layouts = Layouts(now.Layouts, from.Layouts, to.Layouts, order);
         return new ViewShape(now.Id, props.Name, props.Icon, widgets, layouts) { Color = props.Color, DesktopIcons = props.DesktopIcons };
+    }
+
+    /// <summary>
+    /// [S-19612] The layouts of a view put to what a step made of them, each matched by its key (<see cref="Keys"/>): in the
+    /// order they are in now, the one the step saved where <paramref name="to"/> has it and the one it took left out. Every
+    /// widget of <paramref name="members"/> has a box on each: one a layout misses (a widget that joined since, on a layout the
+    /// step brings back) stands at its box on another layout, on this one's lines.
+    /// </summary>
+    private static List<LayoutBoxes> Layouts(IReadOnlyList<LayoutBoxes> now, IReadOnlyList<LayoutBoxes> from, IReadOnlyList<LayoutBoxes> to, IReadOnlyList<string> members)
+    {
+        var (nowK, fromK, toK) = Keys(now, from, to);
+        var order = Order(nowK.Keys, fromK.Keys, toK.Keys, fromK.ContainsKey, toK.ContainsKey);
+        var memberSet = new HashSet<string>(members, StringComparer.Ordinal);
+        var layouts = new List<LayoutBoxes>(order.Count);
+        foreach (var key in order)
+        {
+            fromK.TryGetValue(key, out var was);
+            toK.TryGetValue(key, out var target);
+            nowK.TryGetValue(key, out var current);
+            layouts.Add(was is not null && target is not null
+                ? Layout(current ?? target, was, target, memberSet)
+                : (target ?? current)!);
+        }
+
+        // Each layout holds every member: a box it misses comes from another layout's, on its own lines.
+        for (var l = 0; l < layouts.Count; l++)
+        {
+            var layout = layouts[l];
+            var have = new HashSet<string>(layout.Boxes.Select(b => b.Id), StringComparer.Ordinal);
+            var boxes = layout.Boxes.Where(b => memberSet.Contains(b.Id)).ToList();
+            foreach (var id in members.Where(id => !have.Contains(id)))
+            {
+                if (layouts.Concat(now).Concat(to).SelectMany(o => o.Boxes).FirstOrDefault(b => b.Id == id) is { Id: not null } other)
+                {
+                    boxes.Add(new BoxShape(id, LayoutGrids.OnLines(other.Box, layout.Grid)));
+                }
+            }
+
+            layouts[l] = boxes.Count == layout.Boxes.Count && have.SetEquals(boxes.Select(b => b.Id)) ? layout : layout with { Boxes = boxes };
+        }
+
+        return layouts;
+    }
+
+    /// <summary>
+    /// [S-19612] [S-19613] Each side's layouts by their key: a screen's grid. A design is its view's only layout, and the one
+    /// layout of a side that holds a design is that design on another side (the view's first display bound it between
+    /// them), so there the one layout of each side is keyed alike.
+    /// </summary>
+    private static (Dictionary<string, LayoutBoxes> Now, Dictionary<string, LayoutBoxes> From, Dictionary<string, LayoutBoxes> To) Keys(
+        IReadOnlyList<LayoutBoxes> now, IReadOnlyList<LayoutBoxes> from, IReadOnlyList<LayoutBoxes> to)
+    {
+        var design = new[] { now, from, to }.Any(side => side.Count == 1 && !side[0].Bound);
+        string Key(IReadOnlyList<LayoutBoxes> side, LayoutBoxes layout)
+            => design && side.Count == 1 ? "design" : $"{layout.Grid.Cols}x{layout.Grid.Rows}";
+        Dictionary<string, LayoutBoxes> Of(IReadOnlyList<LayoutBoxes> side)
+        {
+            var keyed = new Dictionary<string, LayoutBoxes>(StringComparer.Ordinal);
+            foreach (var layout in side)
+            {
+                keyed.TryAdd(Key(side, layout), layout);
+            }
+
+            return keyed;
+        }
+
+        return (Of(now), Of(from), Of(to));
     }
 
     private static LayoutBoxes Layout(LayoutBoxes now, LayoutBoxes from, LayoutBoxes to, IReadOnlySet<string> members)
@@ -387,11 +444,13 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
         var regrid = from.Grid != to.Grid || from.Bound != to.Bound;
         var (grid, bound) = regrid ? (to.Grid, to.Bound) : (now.Grid, now.Bound);
 
+        // A box of the step's on a layout of another grid since (a design bound between them) is put on this one's lines.
+        FracRect Onto(FracRect box, GridSpace of) => of == grid ? box : LayoutGrids.OnLines(box, grid);
         var order = Order(now.Boxes.Select(b => b.Id), from.Boxes.Select(b => b.Id), to.Boxes.Select(b => b.Id), fromB.ContainsKey, toB.ContainsKey)
             .Where(members.Contains);
         var boxes = order.Select(id => new BoxShape(id, toB.TryGetValue(id, out var t) && (!fromB.TryGetValue(id, out var f) || f != t)
-            ? t
-            : nowB.TryGetValue(id, out var n) ? (regrid ? LayoutGrids.OnLines(n, grid) : n) : toB[id])).ToList();
+            ? Onto(t, to.Grid)
+            : nowB.TryGetValue(id, out var n) ? Onto(n, now.Grid) : Onto(toB[id], to.Grid))).ToList();
         return new LayoutBoxes(grid, bound, boxes);
     }
 
