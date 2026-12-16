@@ -5,10 +5,31 @@ using Themia.Sdk;
 
 namespace Themia.Core.Model;
 
-/// <summary>One placed widget. Geometry is fractional ([S-01]); config is typed ([S-13]).</summary>
+/// <summary>
+/// One widget as one layout places it ([S-19600]): its box, fractional ([S-01]), here; its id, config ([S-13]) and own
+/// look are its <see cref="Widget"/>'s, shared by every layout of its view, and every member below forwards to it.
+/// </summary>
 public sealed partial class WidgetInstance
 {
-    public required string Id { get; set; }
+    /// <summary>A widget of its own (filled by the initialiser or the file): an instance no view shares yet.</summary>
+    public WidgetInstance() => Widget = new ViewWidget { Id = string.Empty, Config = null! };
+
+    /// <summary>A placement of <paramref name="widget"/>, the shared part of a widget of a view, at no box yet.</summary>
+    /// <remarks>Its id and config are <paramref name="widget"/>'s, which the compiler cannot see through the forwards.</remarks>
+#pragma warning disable CS8618 // ignore: Id and Config forward to the widget, which holds both (its own members are required)
+    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    public WidgetInstance(ViewWidget widget)
+#pragma warning restore CS8618
+    {
+        ArgumentNullException.ThrowIfNull(widget);
+        Widget = widget;
+    }
+
+    /// <summary>[S-19600] The widget this places: what every layout of its view shares. Never null.</summary>
+    [JsonIgnore]
+    public ViewWidget Widget { get; }
+
+    public required string Id { get => Widget.Id; set => Widget.Id = value; }
 
     /// <summary>
     /// [S-6908] Which widget this is: its config's id ([S-6903]). Not stored on its own: the config's
@@ -30,20 +51,20 @@ public sealed partial class WidgetInstance
     /// (<see cref="DesignState.Background"/>), Transparent drops the card ([S-32]), a colour is that
     /// colour at its opacity. Set on the selection's page ([S-6520]).
     /// </summary>
-    public FillChoice Background { get; set; } = new();
+    public FillChoice Background { get => Widget.Background; set => Widget.Background = value; }
 
     /// <summary>
     /// [S-6590] This widget's own background image: a picture file's full path, or null (the default)
     /// for none, which is not written. It covers the card's body behind the content; <see cref="Background"/> then tints it
     /// ([S-6592]). Set on the selection's page ([S-6593]).
     /// </summary>
-    public string? BackgroundImage { get; set; }
+    public string? BackgroundImage { get => Widget.BackgroundImage; set => Widget.BackgroundImage = value; }
 
     /// <summary>
     /// [S-6512] This widget's own item background ([S-6560]): Default (the default) follows the
     /// app-wide one (<see cref="DesignState.ItemBackground"/>). Set on the selection's page ([S-6520]).
     /// </summary>
-    public FillChoice ItemBackground { get; set; } = new();
+    public FillChoice ItemBackground { get => Widget.ItemBackground; set => Widget.ItemBackground = value; }
 
     /// <summary>
     /// [S-6540] The colour of the text and glyphs drawn on this widget's items, as <c>#RRGGBB</c>, or
@@ -51,14 +72,14 @@ public sealed partial class WidgetInstance
     /// from <see cref="ItemBackground"/>: each resolves on its own ([S-6541]). Set on the properties
     /// panel ([S-6544]).
     /// </summary>
-    public string ItemTextColor { get; set; } = string.Empty;
+    public string ItemTextColor { get => Widget.ItemTextColor; set => Widget.ItemTextColor = value; }
 
     /// <summary>
     /// [S-6530] This widget's own content scale, a factor (1 is 100 %): 0.5..2 on a 5 % grain
     /// (<see cref="WidgetScale"/>). It multiplies the display's scale ([S-6532]); like it, it magnifies
     /// what is inside the card, never the card's cell.
     /// </summary>
-    public double Scale { get; set; } = 1.0;
+    public double Scale { get => Widget.Scale; set => Widget.Scale = value; }
 
     /// <summary>
     /// [S-6580] Where this widget's content sits across its card, or null (the default) for where the
@@ -66,10 +87,10 @@ public sealed partial class WidgetInstance
     /// never given one does not move. Set on the selection's page ([S-6584]); read through
     /// <see cref="Themia.Core.Widgets.ContentAlignment.Shown"/>.
     /// </summary>
-    public ContentAlign? Align { get; set; }
+    public ContentAlign? Align { get => Widget.Align; set => Widget.Align = value; }
 
     /// <summary>Never null after a successful load; a missing or mismatched config is repaired to the kind's default.</summary>
-    public required WidgetConfig Config { get; set; }
+    public required WidgetConfig Config { get => Widget.Config; set => Widget.Config = value; }
 
     [JsonIgnore]
     public FracRect Rect
@@ -106,8 +127,8 @@ public sealed partial class WidgetInstance
     /// <summary>A copy under a new id, its config copied too: a paste, a duplicate.</summary>
     public WidgetInstance Clone()
     {
-        var copy = new WidgetInstance { Id = Guid.NewGuid().ToString("n"), Config = Config.Clone() };
-        copy.CopyArrangementFrom(this);
+        var copy = new WidgetInstance(Widget.Clone());
+        copy.CopyBoxFrom(this);
         return copy;
     }
 
@@ -121,16 +142,19 @@ public sealed partial class WidgetInstance
     {
         ArgumentNullException.ThrowIfNull(source);
 
+        CopyBoxFrom(source);
+        Widget.CopyLookFrom(source.Widget);
+    }
+
+    /// <summary>[S-19600] Take <paramref name="source"/>'s box alone: what a layout holds of a widget.</summary>
+    public void CopyBoxFrom(WidgetInstance source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
         X = source.X;
         Y = source.Y;
         W = source.W;
         H = source.H;
-        Background = source.Background.Clone();
-        BackgroundImage = source.BackgroundImage;
-        ItemBackground = source.ItemBackground.Clone();
-        ItemTextColor = source.ItemTextColor;
-        Scale = source.Scale;
-        Align = source.Align;
     }
 
     /// <summary>[S-886] Whether the two are arranged alike: every property <see cref="CopyArrangementFrom"/> copies is equal.</summary>
@@ -138,7 +162,15 @@ public sealed partial class WidgetInstance
     {
         ArgumentNullException.ThrowIfNull(other);
 
-        return X.Equals(other.X) && Y.Equals(other.Y) && W.Equals(other.W) && H.Equals(other.H) && SameLook(other);
+        return SameBox(other) && SameLook(other);
+    }
+
+    /// <summary>[S-19600] Whether the two stand in the same box.</summary>
+    public bool SameBox(WidgetInstance other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return X.Equals(other.X) && Y.Equals(other.Y) && W.Equals(other.W) && H.Equals(other.H);
     }
 
     /// <summary>
@@ -149,12 +181,7 @@ public sealed partial class WidgetInstance
     {
         ArgumentNullException.ThrowIfNull(other);
 
-        return Background.SameAs(other.Background)
-            && string.Equals(BackgroundImage, other.BackgroundImage, StringComparison.Ordinal)
-            && ItemBackground.SameAs(other.ItemBackground)
-            && string.Equals(ItemTextColor, other.ItemTextColor, StringComparison.Ordinal)
-            && Scale.Equals(other.Scale)
-            && Align == other.Align;
+        return Widget.SameLook(other.Widget);
     }
 }
 

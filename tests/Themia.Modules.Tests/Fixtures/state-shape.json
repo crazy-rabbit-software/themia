@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "views": [
+    {
+      "id": "v-home",
+      "name": "Home",
+      "icon": "\uE80F",
+      "color": "#336699",
+      "widgets": [
+        {
+          "id": "w-clock",
+          "x": 0.1,
+          "y": 0.2,
+          "w": 0.15,
+          "h": 0.1,
+          "background": {
+            "kind": "Colour",
+            "colour": "#102030",
+            "opacity": 0.5
+          },
+          "backgroundImage": "C:\\walls\\lake.png",
+          "itemBackground": {
+            "kind": "Colour",
+            "colour": "#405060",
+            "opacity": 0.7
+          },
+          "itemTextColor": "#708090",
+          "scale": 1.5,
+          "align": "Center",
+          "config": {
+            "kind": "clock",
+            "style": "digital",
+            "hiddenParts": [
+              "seconds"
+            ],
+            "offsetMode": "None"
+          }
+        },
+        {
+          "id": "w-note",
+          "x": 0.3,
+          "y": 0.4,
+          "w": 0.2,
+          "h": 0.25,
+          "background": {
+            "kind": "Default",
+            "colour": "",
+            "opacity": 1
+          },
+          "itemBackground": {
+            "kind": "Default",
+            "colour": "",
+            "opacity": 1
+          },
+          "itemTextColor": "",
+          "scale": 1,
+          "config": {
+            "kind": "notes"
+          }
+        }
+      ],
+      "desktopIcons": "Chosen",
+      "madeOn": {
+        "width": 2560,
+        "height": 1440
+      }
+    },
+    {
+      "id": "v-work",
+      "name": "Work",
+      "widgets": []
+    }
+  ],
+  "activeViewId": "v-home",
+  "monitorViews": {
+    "DISPLAY1": "v-home",
+    "DISPLAY2": "v-work"
+  },
+  "design": {
+    "theme": "System",
+    "fontFamily": "system",
+    "fontScale": 1,
+    "cornerRadiusPx": 8,
+    "background": {
+      "kind": "Default",
+      "colour": "",
+      "opacity": 1
+    },
+    "blurBehind": true,
+    "itemBackground": {
+      "kind": "Default",
+      "colour": "",
+      "opacity": 1
+    },
+    "itemTextColor": "",
+    "primaryColor": "",
+    "borderStyle": "Solid",
+    "borderWidthPx": 1,
+    "borderColor": "",
+    "borderOpacity": 1,
+    "introAnimation": "Scale",
+    "introAnimationMs": 500,
+    "transitionAnimation": "Scale",
+    "transitionAnimationMs": 500,
+    "unlockAnimation": "Scale",
+    "unlockAnimationMs": 500,
+    "smoothGraphs": false
+  },
+  "preferences": {
+    "language": "System",
+    "gameModeSuspend": false,
+    "desktopIconSize": "Medium",
+    "desktopIconLayout": "Below",
+    "lockWidgets": false,
+    "region": {
+      "clock": "System",
+      "weekStart": "System",
+      "temperature": "System"
+    },
+    "refresh": {
+      "weather": 30,
+      "markets": 5,
+      "feeds": 30,
+      "accounts": 2
+    },
+    "recentColours": [],
+    "runAtStartup": false
+  },
+  "disabledMonitors": [],
+  "monitorScales": {},
+  "viewBars": {},
+  "desktop": {
+    "known": [],
+    "sort": "Name"
+  }
+}

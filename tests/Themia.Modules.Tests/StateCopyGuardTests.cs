@@ -224,6 +224,48 @@ public sealed class StateCopyGuardTests
     }
 
     [Fact]
+    public void S886_a_shared_widgets_look_copy_takes_every_stored_property_but_the_id_and_the_content()
+    {
+        var source = VariedWidget().Widget;
+        var target = PlainWidget().Widget;
+        Differs(source, target);
+        var config = target.Config;
+
+        target.CopyLookFrom(source);
+
+        Same(source, target, nameof(ViewWidget.CopyLookFrom), WidgetId, WidgetContent);
+        Assert.Equal("plain", target.Id);
+        Assert.Same(config, target.Config);
+    }
+
+    [Fact]
+    public void S886_a_shared_widgets_look_compares_every_property_it_copies()
+    {
+        var source = VariedWidget().Widget;
+
+        foreach (var property in Stored<ViewWidget>().Where(p => p.Name is not (WidgetId or WidgetContent)))
+        {
+            var plain = PlainWidget().Widget;
+            var changed = PlainWidget().Widget;
+            property.Set!(changed, property.Get!(source));
+
+            Assert.False(plain.SameLook(changed), $"{nameof(ViewWidget.SameLook)} does not compare ViewWidget.{property.Name}");
+        }
+    }
+
+    [Fact]
+    public void S886_a_shared_widgets_clone_takes_every_stored_property_under_a_new_id()
+    {
+        var source = VariedWidget().Widget;
+
+        var clone = source.Clone();
+
+        Same(source, clone, nameof(ViewWidget.Clone), WidgetId);
+        Assert.NotEqual(source.Id, clone.Id);
+        Assert.NotSame(source.Config, clone.Config);
+    }
+
+    [Fact]
     public void S2130_a_design_clone_takes_every_stored_property()
     {
         var source = VariedDesign();

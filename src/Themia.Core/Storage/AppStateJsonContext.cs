@@ -19,6 +19,7 @@ namespace Themia.Core.Storage;
 [JsonSerializable(typeof(AppState))]
 [JsonSerializable(typeof(ViewState))]
 [JsonSerializable(typeof(WidgetInstance))]
+[JsonSerializable(typeof(ViewWidget))]
 [JsonSerializable(typeof(WidgetConfig))]
 [JsonSerializable(typeof(DesignState))]
 [JsonSerializable(typeof(AppPreferences))]

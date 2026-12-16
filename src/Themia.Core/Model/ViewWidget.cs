@@ -1,0 +1,76 @@
+using System.Text.Json.Serialization;
+using Themia.Sdk;
+
+namespace Themia.Core.Model;
+
+/// <summary>
+/// [S-19600] What every layout of a view shares of one widget: its id, its config ([S-13]) and its own look (background,
+/// item fill, text colour, scale, alignment). A layout places it through a <see cref="WidgetInstance"/>, which holds the
+/// box alone and forwards the rest here, so a config or look written through any placement is the widget's.
+/// </summary>
+public sealed class ViewWidget
+{
+    public required string Id { get; set; }
+
+    /// <summary>[S-6908] Which widget this is: its config's id ([S-6903]).</summary>
+    [JsonIgnore]
+    public WidgetId Kind => Config.Kind;
+
+    /// <summary>[S-6562] The widget's own background ([S-6560]); see <see cref="WidgetInstance.Background"/>.</summary>
+    public FillChoice Background { get; set; } = new();
+
+    /// <summary>[S-6590] The widget's own background image, or null; see <see cref="WidgetInstance.BackgroundImage"/>.</summary>
+    public string? BackgroundImage { get; set; }
+
+    /// <summary>[S-6512] The widget's own item background; see <see cref="WidgetInstance.ItemBackground"/>.</summary>
+    public FillChoice ItemBackground { get; set; } = new();
+
+    /// <summary>[S-6540] The widget's own item text colour, or empty; see <see cref="WidgetInstance.ItemTextColor"/>.</summary>
+    public string ItemTextColor { get; set; } = string.Empty;
+
+    /// <summary>[S-6530] The widget's own content scale; see <see cref="WidgetInstance.Scale"/>.</summary>
+    public double Scale { get; set; } = 1.0;
+
+    /// <summary>[S-6580] Where the widget's content sits across its card, or null; see <see cref="WidgetInstance.Align"/>.</summary>
+    public ContentAlign? Align { get; set; }
+
+    /// <summary>Never null after a successful load; a missing or mismatched config is repaired to the kind's default.</summary>
+    public required WidgetConfig Config { get; set; }
+
+    /// <summary>
+    /// [S-886] Take <paramref name="source"/>'s own look: every stored property but its id and its config. The look half
+    /// of <see cref="WidgetInstance.CopyArrangementFrom"/>; a guard test fails on a stored property it leaves out.
+    /// </summary>
+    public void CopyLookFrom(ViewWidget source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
+        Background = source.Background.Clone();
+        BackgroundImage = source.BackgroundImage;
+        ItemBackground = source.ItemBackground.Clone();
+        ItemTextColor = source.ItemTextColor;
+        Scale = source.Scale;
+        Align = source.Align;
+    }
+
+    /// <summary>[S-15660] Whether the two have the same own look: every property <see cref="CopyLookFrom"/> copies is equal.</summary>
+    public bool SameLook(ViewWidget other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return Background.SameAs(other.Background)
+            && string.Equals(BackgroundImage, other.BackgroundImage, StringComparison.Ordinal)
+            && ItemBackground.SameAs(other.ItemBackground)
+            && string.Equals(ItemTextColor, other.ItemTextColor, StringComparison.Ordinal)
+            && Scale.Equals(other.Scale)
+            && Align == other.Align;
+    }
+
+    /// <summary>A copy under a new id, its config copied too and its look taken: a paste, a duplicate.</summary>
+    public ViewWidget Clone()
+    {
+        var copy = new ViewWidget { Id = Guid.NewGuid().ToString("n"), Config = Config.Clone() };
+        copy.CopyLookFrom(this);
+        return copy;
+    }
+}
