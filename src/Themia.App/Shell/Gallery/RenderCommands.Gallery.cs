@@ -56,6 +56,7 @@ internal static partial class RenderCommands
         InlineCheckRender.Command,
         ClockStyleRender.Command,
         SmoothGraphRender.Command,
+        PictureBaseRender.Command,
     ];
 }
 #endif
