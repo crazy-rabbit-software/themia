@@ -82,8 +82,14 @@ internal sealed class MarkdownEditor
     private bool _readOnly;
     private bool _detached;
 
+    /// <summary>[S-1881] Held: <c>RemoveHandler</c> removes only the delegate object that was added.</summary>
+    private readonly PointerEventHandler _pressed;
+    private readonly PointerEventHandler _released;
+
     public MarkdownEditor()
     {
+        _pressed = OnPointerPressed;
+        _released = OnPointerReleased;
         Box = new RichEditBox
         {
             AcceptsReturn = true,
@@ -114,8 +120,8 @@ internal sealed class MarkdownEditor
         Box.TextCompositionEnded += OnCompositionEnded;
         Box.ActualThemeChanged += OnThemeChanged;
         Box.LostFocus += OnLostFocus;
-        Box.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnPointerPressed), handledEventsToo: true);
-        Box.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(OnPointerReleased), handledEventsToo: true);
+        Box.AddHandler(UIElement.PointerPressedEvent, _pressed, handledEventsToo: true);
+        Box.AddHandler(UIElement.PointerReleasedEvent, _released, handledEventsToo: true);
     }
 
     /// <summary>The text control. The view places it and gives it its chrome.</summary>
@@ -287,8 +293,8 @@ internal sealed class MarkdownEditor
         Box.TextCompositionEnded -= OnCompositionEnded;
         Box.ActualThemeChanged -= OnThemeChanged;
         Box.LostFocus -= OnLostFocus;
-        Box.RemoveHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnPointerPressed));
-        Box.RemoveHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(OnPointerReleased));
+        Box.RemoveHandler(UIElement.PointerPressedEvent, _pressed);
+        Box.RemoveHandler(UIElement.PointerReleasedEvent, _released);
         CloseBar();
     }
 

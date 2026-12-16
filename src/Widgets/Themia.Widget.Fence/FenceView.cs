@@ -69,6 +69,9 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// <summary>[S-10913] While peeking with the pointer over one of the fence's icons: the window's root, heard for the pointer leaving the fence.</summary>
     private UIElement? _peekWatch;
 
+    /// <summary>[S-1881] The handler on the root, held: <c>RemoveHandler</c> removes only the delegate object that was added.</summary>
+    private readonly PointerEventHandler _peekMoved;
+
     /// <summary>[S-10910] The title's rename box while it shows.</summary>
     private InlineBox? _titleBox;
 
@@ -78,6 +81,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     public FenceView(IWidgetHost host)
     {
         _host = host;
+        _peekMoved = OnPeekMoved;
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
@@ -411,13 +415,13 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     {
         if (_peekWatch is { } watched)
         {
-            watched.RemoveHandler(PointerMovedEvent, (PointerEventHandler)OnPeekMoved);
+            watched.RemoveHandler(PointerMovedEvent, _peekMoved);
             _peekWatch = null;
         }
 
         if (on && XamlRoot?.Content is UIElement root)
         {
-            root.AddHandler(PointerMovedEvent, (PointerEventHandler)OnPeekMoved, handledEventsToo: true);
+            root.AddHandler(PointerMovedEvent, _peekMoved, handledEventsToo: true);
             _peekWatch = root;
         }
     }

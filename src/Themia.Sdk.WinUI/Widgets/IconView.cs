@@ -63,12 +63,18 @@ public abstract partial class IconView : Grid, IWidgetView, IWidgetOpens, IWidge
     private bool _hidden;
     private bool _detached = true;
 
+    /// <summary>[S-1881] Held: <c>RemoveHandler</c> removes only the delegate object that was added.</summary>
+    private readonly PointerEventHandler _onPressed;
+    private readonly PointerEventHandler _onReleased;
+
     /// <param name="host">The card's host: the status glyph's account link, the launcher a click opens through.</param>
     /// <param name="kind">The kind: its glyph and what it opens.</param>
     /// <param name="presses">[S-15005] Whether a click presses something of the family's (<see cref="Press"/>).</param>
     protected IconView(IWidgetHost host, IconKind kind, bool presses = false)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
+        _onPressed = OnPointerPressed;
+        _onReleased = OnPointerReleased;
         _kind = kind ?? throw new ArgumentNullException(nameof(kind));
         Presses = presses;
         _shown = new IconShown(kind.Glyph) { Name = kind.Label.Text() };
@@ -140,8 +146,8 @@ public abstract partial class IconView : Grid, IWidgetView, IWidgetOpens, IWidge
         _face.PointerExited += OnPointerExited;
         _face.PointerCaptureLost += OnPointerGone;
         _face.PointerCanceled += OnPointerGone;
-        _face.AddHandler(PointerPressedEvent, (PointerEventHandler)OnPointerPressed, handledEventsToo: true);
-        _face.AddHandler(PointerReleasedEvent, (PointerEventHandler)OnPointerReleased, handledEventsToo: true);
+        _face.AddHandler(PointerPressedEvent, _onPressed, handledEventsToo: true);
+        _face.AddHandler(PointerReleasedEvent, _onReleased, handledEventsToo: true);
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
 
@@ -177,8 +183,8 @@ public abstract partial class IconView : Grid, IWidgetView, IWidgetOpens, IWidge
         _face.PointerExited -= OnPointerExited;
         _face.PointerCaptureLost -= OnPointerGone;
         _face.PointerCanceled -= OnPointerGone;
-        _face.RemoveHandler(PointerPressedEvent, (PointerEventHandler)OnPointerPressed);
-        _face.RemoveHandler(PointerReleasedEvent, (PointerEventHandler)OnPointerReleased);
+        _face.RemoveHandler(PointerPressedEvent, _onPressed);
+        _face.RemoveHandler(PointerReleasedEvent, _onReleased);
         Strings.Changed -= OnLanguage;
         PointerPreview.Forget(_face);
         OnDetach();

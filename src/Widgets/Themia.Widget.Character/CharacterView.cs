@@ -67,6 +67,12 @@ internal sealed partial class CharacterView : Grid, IWidgetView
     private CharacterMood? _shown;
     private DispatcherQueueTimer? _timer;
     private UIElement? _watched;
+
+    /// <summary>
+    /// [S-1881] The handler on the display's root, held: <c>RemoveHandler</c> finds a handler by the delegate object it was
+    /// added with, so a new delegate there removes nothing and the root kept every detached view alive.
+    /// </summary>
+    private readonly PointerEventHandler _moved;
     private Point? _pressedAt;
     private bool _animated;
 
@@ -76,6 +82,7 @@ internal sealed partial class CharacterView : Grid, IWidgetView
     public CharacterView(bool still)
     {
         _still = still;
+        _moved = OnMoved;
         _stage.Width = CharacterDesigns.Box;
         _stage.Height = CharacterDesigns.Box;
         _frame.Children.Add(_stage);
@@ -339,7 +346,7 @@ internal sealed partial class CharacterView : Grid, IWidgetView
         }
 
         _watched = root;
-        root.AddHandler(PointerMovedEvent, new PointerEventHandler(OnMoved), handledEventsToo: true);
+        root.AddHandler(PointerMovedEvent, _moved, handledEventsToo: true);
         root.PointerExited += OnLeft;
     }
 
@@ -347,7 +354,7 @@ internal sealed partial class CharacterView : Grid, IWidgetView
     {
         if (_watched is { } root)
         {
-            root.RemoveHandler(PointerMovedEvent, new PointerEventHandler(OnMoved));
+            root.RemoveHandler(PointerMovedEvent, _moved);
             root.PointerExited -= OnLeft;
             _watched = null;
         }

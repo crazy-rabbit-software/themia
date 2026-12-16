@@ -4,6 +4,7 @@ using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Tests;
 using Themia.Widget.DesktopItem;
 using Xunit;
 
@@ -220,5 +221,26 @@ public class WidgetLivenessTests
         {
             Assert.Equal(LogLevel.Warn, FetchState.LogLevelFor(status));
         }
+    }
+
+    /// <summary>
+    /// [S-1881] Regression (the switch check, 2026-12-16: nine detached Character views still alive after three rounds): a
+    /// routed handler is removed with the delegate object it was added with, held in a field. <c>RemoveHandler</c> matches
+    /// that object, so a new delegate or a cast method group there removes nothing, and a handler left on the display's
+    /// root keeps the detached view alive (and is heard twice once it is added again).
+    /// </summary>
+    [Fact]
+    public void S1881_a_routed_handler_is_removed_with_the_delegate_it_was_added_with()
+    {
+        var fresh = new System.Text.RegularExpressions.Regex(@"RemoveHandler\([^;]*,\s*(new\s|\(\w*Handler\))");
+        var offenders = RepoFiles.CSharp(RepoFiles.Src)
+            .SelectMany(f => File.ReadLines(f)
+                .Select((line, i) => (Line: line, At: i + 1))
+                .Where(l => !l.Line.TrimStart().StartsWith("//", StringComparison.Ordinal) && fresh.IsMatch(l.Line))
+                .Select(l => $"{Path.GetRelativePath(RepoFiles.Root, f).Replace('\\', '/')}:{l.At}"))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Empty(offenders);
     }
 }
