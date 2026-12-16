@@ -31,6 +31,12 @@ public static class MusicFace
     public const double SeekStep = 0.1;
 
     /// <summary>
+    /// [S-16520] An ordinary name's length in characters (a title, an artist, an album): two words of eight, the family's
+    /// <see cref="FamilyType.EstimateWidth"/> making its room. A longer one is cut with its ellipsis.
+    /// </summary>
+    public const int OrdinaryName = 16;
+
+    /// <summary>
     /// [S-16518] Whether <paramref name="style"/> showing <paramref name="shown"/> is drawn on the item bases: the Side cover and
     /// the Strip, unless the cover is all it shows (the picture filling the card, [S-16507]).
     /// </summary>
@@ -62,7 +68,7 @@ public static class MusicFace
             End: Timed(shown),
             Bar: false,
             Note: false,
-            Reading: Timed(shown),
+            Reading: false,
             Controls: Buttons(shown),
             Slider: shown.Contains(MusicPart.Bar));
     }
@@ -82,10 +88,10 @@ public static class MusicFace
     }
 
     /// <summary>
-    /// [S-16518] The value's width on <paramref name="itemBase"/> for <paramref name="template"/>: estimated in its value type
-    /// (the row's 16, the thin row's Body), a slack of 2 for the font's own rounding.
+    /// [S-16518] [S-16520] The value's width for <paramref name="template"/>: estimated in the base's text end's type (Body, the
+    /// quiet end on both bases), a slack of 2 for the font's own rounding.
     /// </summary>
-    public static double ValueWidth(ItemBase itemBase, string template, IReadOnlyCollection<MusicPart> shown)
+    public static double ValueWidth(string template, IReadOnlyCollection<MusicPart> shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
         var text = Held(template, shown).Value;
@@ -94,22 +100,104 @@ public static class MusicFace
             return 0;
         }
 
-        var size = itemBase == ItemBase.Thin ? FamilyType.BodyStrong.FontSize : ItemLayout.ValueType.FontSize;
-        return Math.Ceiling(HeroFit.Ems(text) * size) + MusicPlan.TimeSlack;
+        return Math.Ceiling(HeroFit.Ems(text) * FamilyType.Body.FontSize) + MusicPlan.TimeSlack;
     }
 
     /// <summary>
-    /// [S-16518] [S-17103] The card on its base (<see cref="ItemBases.Face"/>): one item tall, its least holding the start of its
-    /// lines, the slider's least travel, the widest times there are (an hour-long track's, WR-14) and the transport beside them.
+    /// [S-16521] What gives way as the row narrows, in order: the times first, then previous and next (the transport's
+    /// <see cref="ItemControl.Keep"/> 1; play/pause and the title stay last). Between the steps the base's own giving way
+    /// runs: the artist and album cut by the line's ellipsis to the line's start, the slider down to its least.
+    /// </summary>
+    public static IReadOnlyList<MusicPart[]> GiveWay { get; } =
+    [
+        [MusicPart.Elapsed, MusicPart.Length],
+        [MusicPart.Previous, MusicPart.Next],
+    ];
+
+    /// <summary>
+    /// [S-16521] The parts <paramref name="shown"/> draws at <paramref name="width"/>: each step of <see cref="GiveWay"/> left out
+    /// while the row is narrower than the base's least for what is still shown (<see cref="Need"/>); never a step that would
+    /// leave the item nothing to draw. Off the bases, or with no width yet, all of them.
+    /// </summary>
+    public static IReadOnlyCollection<MusicPart> Fit(MusicStyle style, IReadOnlyCollection<MusicPart> shown, double width)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        if (!OnBase(style, shown) || !double.IsFinite(width) || width <= 0)
+        {
+            return shown;
+        }
+
+        var at = shown;
+        foreach (var step in GiveWay)
+        {
+            if (width >= Need(style, at))
+            {
+                break;
+            }
+
+            var less = at.Except(step).ToList();
+            if (OnBase(style, less))
+            {
+                at = less;
+            }
+        }
+
+        return at;
+    }
+
+    /// <summary>
+    /// [S-16521] The base's least for <paramref name="shown"/> (<see cref="ItemBases.Face"/>): the start of its lines, the slider's
+    /// least travel, the widest times there are (an hour-long track's, WR-14) and the transport beside them.
+    /// </summary>
+    public static double Need(MusicStyle style, IReadOnlyCollection<MusicPart> shown) => Face(style, shown).Min.Width;
+
+    private static double Start(IReadOnlyCollection<MusicPart> shown) => Texts(shown) ? FamilySpace.ColumnGap * 8 : 0;
+
+    private static WidgetSizing Face(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
+    {
+        var on = Base(style);
+        var shape = Shape(style, shown);
+        var end = ValueWidth(MusicPlan.WidestTemplate, shown) + BaseStyles.Beside(ItemControls.Place(on, shape.Controls), shape.Controls);
+        return ItemBases.Face(on, shape, Start(shown), end);
+    }
+
+    /// <summary>
+    /// [S-16518] [S-17103] [S-16520] [S-16521] The card on its base: one item tall; its least what is left when every step of
+    /// <see cref="GiveWay"/> has given way (<see cref="Fit"/>); its natural every part's least and the room its middle needs past
+    /// that to hold an ordinary track's line whole (<see cref="Line"/>: on the row over the slider, on the thin row the name first
+    /// beside the slider's least).
     /// </summary>
     public static WidgetSizing Sizing(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
         var on = Base(style);
         var shape = Shape(style, shown);
-        var line = Texts(shown) ? FamilySpace.ColumnGap * 8 : 0;
-        var end = ValueWidth(on, MusicPlan.WidestTemplate, shown) + BaseStyles.Beside(ItemControls.Place(on, shape.Controls), shape.Controls);
-        return ItemBases.Face(on, shape, line, end);
+        var start = Start(shown);
+        var face = Face(style, shown);
+        var least = Need(style, Fit(style, shown, 1));
+        var line = Line(shown);
+        var whole = shape.Slider && on == ItemBase.Thin ? ItemSliders.NameFirstMiddle(line) : ItemSliders.Middle(on, shape.Slider, line);
+        var middle = ItemSliders.Middle(on, shape.Slider, ItemLayout.LineRoom(start));
+        var natural = Math.Max(face.Natural.Width, Math.Ceiling(face.Min.Width + Math.Max(0, whole - middle)));
+        var h = face.Natural.Height;
+        return WidgetSizing.Range(face.Min with { Width = least }, new(natural, h), new(Math.Max(face.Max.Width, natural), h)) with { KeepsHeight = true };
+    }
+
+    /// <summary>
+    /// [S-16520] The room of an ordinary track's line: <see cref="OrdinaryName"/> characters for each name it shows (the title,
+    /// the artist, the album) in the lines' type (Body), the gap between the title and the subtitle; 0 for none.
+    /// </summary>
+    public static double Line(IReadOnlyCollection<MusicPart> shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        var names = new[] { MusicPart.Title, MusicPart.Artist, MusicPart.Album }.Count(shown.Contains);
+        if (names == 0)
+        {
+            return 0;
+        }
+
+        var gap = shown.Contains(MusicPart.Title) && names > 1 ? FamilySpace.S2 : 0;
+        return Math.Ceiling(FamilyType.EstimateWidth(FamilyType.Body, names * OrdinaryName) + gap);
     }
 
     /// <summary>[S-16518] The card of <paramref name="style"/> showing <paramref name="shown"/>: the base's where it is drawn on one, else the plan's.</summary>
@@ -136,7 +224,8 @@ public static class MusicFace
 
         var (elapsed, length) = MusicWords.Times(now, position);
         var times = Times(elapsed, length, Has(MusicPart.Elapsed), Has(MusicPart.Length));
-        var end = times.Length > 0 ? new ItemEnd(ItemEndKind.Reading, times, Role: track ? ColourRole.TextPrimary : ColourRole.TextDisabled) : null;
+        // [S-16520] The times are the quiet part: the base's text end (Body, regular) in the secondary role, held to the template.
+        var end = times.Length > 0 ? ItemEnd.Text(times, track ? ColourRole.TextSecondary : ColourRole.TextDisabled) : null;
 
         var playing = now.State == MusicState.Playing;
         var controls = new List<ItemControl>();
@@ -172,7 +261,7 @@ public static class MusicFace
         {
             Controls = controls,
             Slider = Has(MusicPart.Bar)
-                ? new ItemSlider(percent, act.Seek, Enabled: track && canSeek, Name: MusicStr.Music_Element_Bar.Text()) { Held = act.Held, KeepsSubtitle = true, Step = SeekStep }
+                ? new ItemSlider(percent, act.Seek, Enabled: track && canSeek, Name: MusicStr.Music_Element_Bar.Text()) { Held = act.Held, KeepsSubtitle = true, Step = SeekStep, NameWhole = true }
                 : null,
         };
     }

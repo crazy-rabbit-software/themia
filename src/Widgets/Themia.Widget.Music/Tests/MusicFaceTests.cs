@@ -49,12 +49,14 @@ public sealed class MusicFaceTests
         Assert.False(item.Muted);
         Assert.Equal(MusicFace.CoverKey, item.Lead?.Key);
         Assert.Equal("1:14 / 3:42", item.End?.Value);
-        Assert.Equal(ItemEndKind.Reading, item.End?.Kind);
+        Assert.Equal((ItemEndKind.Text, ColourRole.TextSecondary), (item.End?.Kind, item.End?.Role));
+        Assert.True(item.End?.Holds);
         var slider = Assert.IsType<ItemSlider>(item.Slider);
         Assert.InRange(slider.Percent, 33.3, 33.4);
         Assert.True(slider.Enabled);
         Assert.True(slider.KeepsSubtitle);
         Assert.Equal(MusicFace.SeekStep, slider.Step);
+        Assert.True(slider.NameWhole);
 
         // The strip draws no cover.
         Assert.Null(MusicFace.Item(MusicStyle.Strip, All, Track, TimeSpan.FromSeconds(74), true, None).Lead);
@@ -130,9 +132,8 @@ public sealed class MusicFaceTests
         // WR-15: the value's room is the template's, so the times never move as the seconds go by.
         Assert.Equal("8:88 / 8:88", MusicFace.Held("8:88", All).Value);
         Assert.Equal("8:88", MusicFace.Held("8:88", Without(MusicPart.Length)).Value);
-        Assert.True(MusicFace.ValueWidth(ItemBase.Row, MusicPlan.WidestTemplate, All) > MusicFace.ValueWidth(ItemBase.Row, "8:88", All));
-        Assert.True(MusicFace.ValueWidth(ItemBase.Thin, "8:88", All) < MusicFace.ValueWidth(ItemBase.Row, "8:88", All));
-        Assert.Equal(0, MusicFace.ValueWidth(ItemBase.Row, "8:88", Without(MusicPart.Elapsed, MusicPart.Length)));
+        Assert.True(MusicFace.ValueWidth(MusicPlan.WidestTemplate, All) > MusicFace.ValueWidth("8:88", All));
+        Assert.Equal(0, MusicFace.ValueWidth("8:88", Without(MusicPart.Elapsed, MusicPart.Length)));
     }
 
     [Theory]
@@ -144,17 +145,88 @@ public sealed class MusicFaceTests
         // are in the other widgets": the base's item is as tall as it is, whatever the width.
         var sizing = MusicFace.Sizing(style, All);
         Assert.True(sizing.KeepsHeight);
+        Assert.Equal((StretchRoom.Standard, null), (sizing.Room, sizing.Shape));
         Assert.Equal((height, height, height), (sizing.Min.Height, sizing.Natural.Height, sizing.Max.Height));
         Assert.Empty(sizing.Problems());
         var on = MusicFace.Base(style);
         var transport = BaseStyles.Beside(ItemControls.Place(on, 3), 3);
-        Assert.True(sizing.Min.Width >= MusicFace.ValueWidth(on, MusicPlan.WidestTemplate, All) + transport + ItemSliders.Least + (2 * FamilySpace.Inset));
+        Assert.True(MusicFace.Need(style, All) >= MusicFace.ValueWidth(MusicPlan.WidestTemplate, All) + transport + ItemSliders.Least + (2 * FamilySpace.Inset));
 
         // A part hidden never widens the card.
         foreach (var hidden in PartRules.All<MusicPart>())
         {
             var less = MusicFace.Sizing(style, Without(hidden));
-            Assert.True(less.Min.Width <= sizing.Min.Width && less.Natural.Width <= sizing.Natural.Width, $"{style} -{hidden}");
+            Assert.True(MusicFace.Need(style, Without(hidden)) <= MusicFace.Need(style, All) && less.Natural.Width <= sizing.Natural.Width, $"{style} -{hidden}");
         }
+    }
+
+    [Fact]
+    public void S16520_the_line_is_ordinary_names_in_the_lines_type()
+    {
+        Assert.Equal(Math.Ceiling(FamilyType.EstimateWidth(FamilyType.Body, 3 * MusicFace.OrdinaryName) + FamilySpace.S2), MusicFace.Line(All));
+        Assert.Equal(Math.Ceiling(FamilyType.EstimateWidth(FamilyType.Body, MusicFace.OrdinaryName)), MusicFace.Line(Without(MusicPart.Artist, MusicPart.Album)));
+        Assert.Equal(0, MusicFace.Line(Without(MusicPart.Title, MusicPart.Artist, MusicPart.Album)));
+
+        // The sample's title, artist and album are an ordinary track's; the long state's are not.
+        static double Ems(string text) => HeroFit.Ems(text) * FamilyType.Body.FontSize;
+        Assert.True(Ems("Northern Lights") + FamilySpace.S2 + Ems("Aurora Quartet · Long Winter") <= MusicFace.Line(All));
+        Assert.True(Ems("Northern Lights") + FamilySpace.S2 + Ems("Aurora Quartet") <= MusicFace.Line(Without(MusicPart.Album)));
+        Assert.True(Ems("Variations on a Theme That Keeps Going Long After the Card Ends") > MusicFace.Line(All));
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Side)]
+    [InlineData(MusicStyle.Strip)]
+    public void S16520_the_natural_holds_the_line_whole_past_the_full_least(MusicStyle style)
+    {
+        var on = MusicFace.Base(style);
+        var sizing = MusicFace.Sizing(style, All);
+        var start = FamilySpace.ColumnGap * 8;
+        var end = MusicFace.ValueWidth(MusicPlan.WidestTemplate, All) + BaseStyles.Beside(ItemControls.Place(on, 3), 3);
+        var face = ItemBases.Face(on, MusicFace.Shape(style, All), start, end);
+        Assert.Equal(face.Min.Width, MusicFace.Need(style, All));
+
+        var line = MusicFace.Line(All);
+        var whole = on == ItemBase.Thin ? ItemSliders.NameFirstMiddle(line) : Math.Max(line, ItemSliders.Least);
+        Assert.Equal(Math.Ceiling(face.Min.Width + whole - ItemSliders.Middle(on, true, start)), sizing.Natural.Width);
+        Assert.True(sizing.Max.Width >= sizing.Natural.Width);
+
+        // On the thin row the name goes first: at the natural it has the whole line beside the slider's least.
+        if (on == ItemBase.Thin)
+        {
+            Assert.Equal(line, ItemSliders.NameFirst(whole, line).Name);
+        }
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Side, 226)]
+    [InlineData(MusicStyle.Strip, 327)]
+    public void S16521_as_the_row_narrows_the_times_give_way_first_then_previous_and_next_the_least_no_more_than_before(MusicStyle style, double before)
+    {
+        var sizing = MusicFace.Sizing(style, All);
+        Assert.InRange(sizing.Min.Width, ItemLayout.LeastWidth, before);
+        Assert.Equal(sizing.Min.Width, MusicFace.Need(style, MusicFace.Fit(style, All, sizing.Min.Width)));
+
+        // Wide enough for all: nothing gives way.
+        Assert.Equal(All, MusicFace.Fit(style, All, MusicFace.Need(style, All)));
+
+        // Just under it the times go first, the transport whole.
+        var noTimes = Without(MusicPart.Elapsed, MusicPart.Length);
+        Assert.Equal(noTimes, MusicFace.Fit(style, All, MusicFace.Need(style, All) - 1));
+
+        // Under that previous and next; play/pause, the title, the slider stay.
+        var least = MusicFace.Fit(style, All, MusicFace.Need(style, noTimes) - 1);
+        Assert.Equal(Without(MusicPart.Elapsed, MusicPart.Length, MusicPart.Previous, MusicPart.Next), least);
+        Assert.Equal(least, MusicFace.Fit(style, All, 1));
+
+        // Never a step that leaves nothing to draw; no width yet: everything.
+        Assert.Equal([MusicPart.Previous, MusicPart.Next], MusicFace.Fit(style, [MusicPart.Previous, MusicPart.Next], 1));
+        Assert.Equal(All, MusicFace.Fit(style, All, double.NaN));
+    }
+
+    [Fact]
+    public void S16521_off_the_bases_nothing_gives_way()
+    {
+        Assert.Equal(All, MusicFace.Fit(MusicStyle.Stacked, All, 1));
     }
 }
