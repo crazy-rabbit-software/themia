@@ -246,18 +246,6 @@ public class GalleryLayoutTests
         Assert.Equal(3, GalleryPlan.Cells(double.NaN, 3));
     }
 
-    [Fact]
-    public void S19333_on_stretched_cells_the_grid_and_the_scatter_show_the_cells_they_showed_where_the_view_was_made()
-    {
-        // Four cells across and three down where the view was made; the display's cells 1.34 longer across, 1.2 down.
-        var made = new WidgetArea((4 * 96) + (3 * 4), (3 * 96) + (2 * 4));
-        var shown = new WidgetArea(made.Width * 1.34, made.Height * 1.2) { StretchAcross = 1.34, StretchDown = 1.2 };
-
-        var grid = GalleryPlan.For(shown, Of(GalleryStyle.Grid), 24);
-        Assert.Equal((4, 3), (grid.Columns, grid.Rows));
-        Assert.Equal(GalleryPlan.ShownIn(made), GalleryPlan.ShownIn(shown));
-    }
-
     // -----------------------------------------------------------------------------------------
     // [S-760] [S-1620] config
     // -----------------------------------------------------------------------------------------

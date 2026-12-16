@@ -340,31 +340,6 @@ public sealed class MusicPlanTests
         Assert.True(laid[MusicSlot.Line].Right < laid[MusicSlot.Elapsed].X && laid[MusicSlot.Length].Right < laid[MusicSlot.Previous].X);
     }
 
-    [Fact]
-    public void S19335_on_cells_stretched_across_the_strips_seek_bar_takes_the_room_the_stretch_adds()
-    {
-        // The stretch check of 2026-12-13: on cells 1.34 wider the strip kept its parts where they were and left 92 DIP empty
-        // between the length and the transport (16 where the view was made).
-        var all = PartRules.All<MusicPart>();
-        var fit = MusicFit.None with { Line = 160 };
-        var plain = MusicPlan.Lay(MusicStyle.Strip, all, 506, 52, Template, fit);
-        var wider = MusicPlan.Lay(MusicStyle.Strip, all, 506 * 1.34, 52, Template, fit, across: 1.34);
-        static double Hole(MusicLayout laid) => laid[MusicSlot.Previous].X - laid[MusicSlot.Length].Right;
-
-        Assert.Equal(plain.Scale, wider.Scale, 9);
-        Assert.Equal(Hole(plain), Hole(wider), 6);
-        Assert.Equal(plain[MusicSlot.Line].Width, wider[MusicSlot.Line].Width, 6);
-        Assert.Equal(plain[MusicSlot.Bar].Width + (506 * 0.34), wider[MusicSlot.Bar].Width, 6);
-        Assert.Equal((506 * 1.34) - MusicPlan.Inset, wider[MusicSlot.Next].Right, 6);
-
-        // On square cells nothing moves.
-        var square = MusicPlan.Lay(MusicStyle.Strip, all, 506, 52, Template, fit, across: 1);
-        foreach (var (slot, box) in plain.Parts)
-        {
-            Assert.Equal(box, square[slot]);
-        }
-    }
-
     [Theory]
     [InlineData(MusicStyle.Side, 350, 97)]
     [InlineData(MusicStyle.Side, 900, 300)]

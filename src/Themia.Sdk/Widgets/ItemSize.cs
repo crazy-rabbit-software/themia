@@ -201,12 +201,10 @@ public static class ItemSize
 
     /// <summary>
     /// [S-17330] <see cref="Rows"/> for rows of <paramref name="natural"/> height (a density's row, not a line count's).
-    /// [S-19305] Rows run down the card: their whole cells are the grid's down (<see cref="ItemGrid.Down"/>).
     /// </summary>
     public static RowReach RowsOf(double height, double natural, ItemGrid grid, double reserved = 0, bool edge = true)
     {
-        var down = grid.Down;
-        return Reach(height + (edge ? FamilySpace.Inset : 0) - (reserved > 0 ? down.Whole(reserved) : 0), natural, down);
+        return Reach(height + (edge ? FamilySpace.Inset : 0) - (reserved > 0 ? grid.Whole(reserved) : 0), natural, grid);
     }
 
     /// <summary>
@@ -220,9 +218,8 @@ public static class ItemSize
     /// <summary>[S-17330] <see cref="RowsAbove"/> for rows of <paramref name="natural"/> height (a density's row).</summary>
     public static RowReach RowsAboveOf(double height, double natural, ItemGrid grid, int footLines = 1)
     {
-        var down = grid.Down;
-        var foot = Optimal(FamilyShape.RowHeight(footLines), down);
-        return Reach(height + FamilySpace.Inset - foot, natural, down) with { Foot = foot };
+        var foot = Optimal(FamilyShape.RowHeight(footLines), grid);
+        return Reach(height + FamilySpace.Inset - foot, natural, grid) with { Foot = foot };
     }
 
     /// <summary>
@@ -262,13 +259,11 @@ public static class ItemSize
     /// </summary>
     public static CellReach Cells(double width, double height, double naturalWidth, double naturalHeight, ItemGrid grid, int least = 1, int most = int.MaxValue)
     {
-        // [S-19325] A cell's width is counted across, its height down: on stretched cells it is as many cells as on square ones.
-        var (wide, down) = (grid.Across, grid.Down);
         var room = double.IsFinite(width) && width > 0 ? width : double.NaN;
         var across = double.IsFinite(room)
-            ? new RowReach(Optimal(naturalWidth, wide), Count(room, naturalWidth, wide, Math.Max(1, least), most), grid.Raster) { Room = room }
-            : new RowReach(Optimal(naturalWidth, wide), Math.Max(1, least), grid.Raster);
-        return new CellReach(across, Reach(height, naturalHeight, down));
+            ? new RowReach(Optimal(naturalWidth, grid), Count(room, naturalWidth, grid, Math.Max(1, least), most), grid.Raster) { Room = room }
+            : new RowReach(Optimal(naturalWidth, grid), Math.Max(1, least), grid.Raster);
+        return new CellReach(across, Reach(height, naturalHeight, grid));
     }
 
     /// <summary>
@@ -298,7 +293,7 @@ public static class ItemSize
     public static RowReach Natural(int lines, ItemGrid grid) => NaturalOf(FamilyShape.RowHeight(lines), grid);
 
     /// <summary>[S-17330] Rows of <paramref name="natural"/> height before a list's box is measured: one at its optimal.</summary>
-    public static RowReach NaturalOf(double natural, ItemGrid grid) => new(Optimal(natural, grid.Down), 1, grid.Raster);
+    public static RowReach NaturalOf(double natural, ItemGrid grid) => new(Optimal(natural, grid), 1, grid.Raster);
 
     /// <summary>The <paramref name="i"/>th of <paramref name="parts"/> whole-pixel shares of <paramref name="pixels"/>, the first ones a pixel more.</summary>
     private static double Share(double pixels, int parts, int i)

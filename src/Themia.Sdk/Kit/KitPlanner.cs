@@ -255,7 +255,7 @@ public static class KitPlanner
     /// starting right under it on that line (WR-1: no room over the titles nor between them and the first row; WR-5, WR-6).
     /// On the default grid of 10: 30.
     /// </summary>
-    public static double TitlesBand(Themia.Core.Widgets.ItemGrid grid) => grid.Down.Whole(TitlesOver);
+    public static double TitlesBand(Themia.Core.Widgets.ItemGrid grid) => grid.Whole(TitlesOver);
 
     /// <summary>[S-7034] The gap between table columns: the family's column gap.</summary>
     public const double ColumnGap = FamilySpace.ColumnGap;

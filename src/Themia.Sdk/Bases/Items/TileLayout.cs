@@ -38,7 +38,7 @@ public static class TileLayout
     public static double Natural => (2 * FamilySpace.Inset) + Rows.Sum();
 
     /// <summary>[S-18646] The tile on <paramref name="grid"/>: its natural in whole cells (110 × 100 on the default grid).</summary>
-    public static (double Width, double Height) Size(ItemGrid grid) => (ItemSize.Optimal(Width, grid.Across), ItemSize.Optimal(Natural, grid.Down));
+    public static (double Width, double Height) Size(ItemGrid grid) => (ItemSize.Optimal(Width, grid), ItemSize.Optimal(Natural, grid));
 
     /// <summary>
     /// [S-19408] The least a single item's tile is drawn at (WR-90 with WR-14): where its smallest text, the subtitle's Caption

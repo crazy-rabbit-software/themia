@@ -10,8 +10,8 @@ namespace Themia.App.Shell;
 /// <summary>
 /// [S-19345] The desktop's items as the cards of one display read them: the host's one listing and selection
 /// (<paramref name="inner"/>) in every member, but a fence's cells counted on this display (<see cref="IDesktopFences.Cells"/>):
-/// a view shown on two displays of other shapes stretches its grid on each by that one's ([S-19305]), so a fence's title
-/// rows and boxes are drawn in this display's stretch, never the first display's that shows the view.
+/// each display shows a layout of its own size ([S-19602]), so a fence's title rows and boxes are counted on this display's
+/// grid, never the first display's that shows the view.
 /// </summary>
 internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow surface) : IDesktopItems
 {

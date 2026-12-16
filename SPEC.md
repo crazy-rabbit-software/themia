@@ -7651,7 +7651,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   their contents are distorted"): a card's content is drawn at its content scale ([S-850]) times the display's one zoom,
   `ScreenMetrics.Zoom` = min(W/W0, H/H0), both axes alike (`WidgetCard.ApplyContentScale`; a change of the zoom fits the
   content again). Tests `ScreenFitTests.S19304_`.
-- **[S-19305]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: `ScreenMetrics.StretchAcross`/`StretchDown` are gone; a card's `CellStretch` is (1, 1) until stage 4 takes the item grid's stretch out.)* **Items are whole cells of the stretched grid** (owner: "a text may be a little longer or shorter because
+- **[S-19305]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: `ScreenMetrics.StretchAcross`/`StretchDown` are gone; the item grid's stretch (`ItemGrid.Across`/`Down`, `WidgetArea.StretchAcross`/`StretchDown`, `IGridCellHost.CellStretch`) went the same day.)* **Items are whole cells of the stretched grid** (owner: "a text may be a little longer or shorter because
   less fits"): the grid's cell is stretched across by (W/W0)/Zoom and down by (H/H0)/Zoom (`ScreenMetrics.StretchAcross`,
   `StretchDown`); a widget's area carries both (`WidgetArea.StretchAcross`/`StretchDown`, `IGridCellHost.CellStretch`), and
   `ItemGrid.Across`/`Down` count an item's whole cells on that axis (`ItemLayout.Size`, `TileLayout.Size`, `ItemSize.RowsOf`,
@@ -7688,27 +7688,27 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   stretched along an axis it keeps, and a card showing the message base keep the shape of their letters, glyphs and
   pictures and stand centred (across: at the content alignment) instead of filling; a desktop icon (room `None`) keeps
   its shape where the desktop puts it.
-- **[S-19324]** **A span of cells and a block gap are cells of their axis** (`ItemGrid.Span`, `ItemGrid.Stretch`): on an axis
+- **[S-19324]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `ItemGrid.Span`, `Stretch`, `Across` and `Down` are gone: a grid has one pitch, a gap is blocks of it.)* **A span of cells and a block gap are cells of their axis** (`ItemGrid.Span`, `ItemGrid.Stretch`): on an axis
   of the grid (`Across`, `Down`) n cells are n pitches each as long as a cell stands there; an item list's gap of blocks
   (`ItemLayout.GapOf`) is counted across between columns and down between lines (`ItemLayout.Lay`, `Across`), and an item
   base's box (`ItemBases.Size`) its width across and its height down. Tests `StretchedCellsTests.S19324_`.
-- **[S-19325]** **A grid of fixed cells counts a cell's width across and its height down** (`ItemSize.Cells`, `Wrapped`): on
+- **[S-19325]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `ItemSize.Cells` and `Wrapped` count both axes on the one pitch.)* **A grid of fixed cells counts a cell's width across and its height down** (`ItemSize.Cells`, `Wrapped`): on
   stretched cells the same columns and lines, each cell as many cells as where the view was made, stretched (the forecast
   grid, the calendar's year, a folder's tiles: the wrapped grid keeps its whole columns and its gap at the right). Tests
   `StretchedCellsTests.S19325_`.
-- **[S-19327]** **A single metric counts the card's cells down** (`MetricRules.Look`): as many as where the view was made,
+- **[S-19327]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; the single metrics are items of the item bases, [S-19403].)* **A single metric counts the card's cells down** (`MetricRules.Look`): as many as where the view was made,
   each stretched, so the reading and the graph take the same share. Tests `StretchedCellsTests.S19327_`.
-- **[S-19328]** **A tool line's band, a part under it and an edge row end on the stretched grid lines** (`LineRules.Band`,
+- **[S-19328]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `LineRules.Band`, `Under` and `EdgeRow` count on the one pitch.)* **A tool line's band, a part under it and an edge row end on the stretched grid lines** (`LineRules.Band`,
   `Under`, `EdgeRow`; the folder's path, search and titles bands, a kit list's titles band `KitPlanner.TitlesBand`): as many
   cells down as where the view was made; a part under others counts their top back onto those cells. Tests
   `StretchedCellsTests.S19328_`.
-- **[S-19329]** **A fence's picture lays its title bar and boxes on stretched cells** (`FenceGrid.OnGrid`): counted on the
+- **[S-19329]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `FenceGrid.OnGrid` counts on the one pitch; the body's hundredth of a box stays for a body put on whole device pixels, `FenceGridTests.S14263_`.)* **A fence's picture lays its title bar and boxes on stretched cells** (`FenceGrid.OnGrid`): counted on the
   pitch, each cell as long as it stands on its axis, as the host's fence cells on a stretched display; a body a hundredth
   of a box short of its boxes (put on whole device pixels) still holds them (`FenceGrid.Layout`). Tests
   `StretchedCellsTests.S19329_`.
-- **[S-19330]** **No layout rounds a view's grid to cells without an axis** (`StretchAxisGuardTests.S19330_`): a view's grid
+- **[S-19330]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `StretchAxisGuardTests` is gone: a grid has no axis to name.)* **No layout rounds a view's grid to cells without an axis** (`StretchAxisGuardTests.S19330_`): a view's grid
   (`area.Grid()`, `ItemGrids.Of`) handed to `Whole`, `Span`, `ItemSize.Optimal`, `Count`, `Reach` or `Lay` names its axis.
-- **[S-19334]** **An item's content stands centred in its stretched cells** (`ItemGrid.Kept`, `ItemView`; owner, 2026-12-13:
+- **[S-19334]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `ItemGrid.Kept` and `ItemView`'s centring in a kept height are gone.)* **An item's content stands centred in its stretched cells** (`ItemGrid.Kept`, `ItemView`; owner, 2026-12-13:
   "not just have an empty space on the bottom or anywhere else"): an item of the item base (a row in every density, a table
   row, the tile, a single item's tile scaled to its card, a kind's own grid cell) is its whole cells on the stretched grid, and
   its content, of a fixed height (its lines, its bar, a tile's parts at their own distances and sizes), is laid in the height
@@ -7716,7 +7716,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   nothing scales, nothing changes size, no band at the foot. Across an item lays as at any width (no look keeps its width).
   A row list's bar standing in its column takes the room instead (a length). On square cells nothing moves. Tests
   `StretchedCellsTests.S19334_`; the stretch check ([S-19337]).
-- **[S-19336]** **The layout dump names every bar** (`bars`: a `ChartBar`, the music's seek bar, inside an item or not, as it
+- **[S-19336]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; the dump's `bars` went with the stretch check that read them.)* **The layout dump names every bar** (`bars`: a `ChartBar`, the music's seek bar, inside an item or not, as it
   shows in the card): a part that has a length, which the stretch check reads as content ([S-19337]).
 - **[S-19337]** *(Retired 2026-12-16: `scripts/stretch-check.py` is gone with the stretch, [S-19602]; WR-88 holds by construction.)* **The stretch check judges what stands in an item and the holes in a face** (`scripts/stretch-check.py`,
   `--self-test`): on cells stretched down (across too where the look keeps its width) the parts in each item (texts,
@@ -7732,7 +7732,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   its reading's share counted in cells ([S-19327]). On square cells nothing moves. Tests `StretchedCellsTests.S19338_`. The
   stretch check leaves a part the item's edge cuts (a readout's glyph whose line box runs past the card's top) out of what it
   centres.
-- **[S-19339]** **An item says what it holds where it is not one item's content** (`ItemMark.Mark(element, ItemContent)`,
+- **[S-19339]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `ItemMark.Mark(element, ItemContent)`, `ItemContent` and `SpanMark` are gone with the stretch check that read them.)* **An item says what it holds where it is not one item's content** (`ItemMark.Mark(element, ItemContent)`,
   `SpanMark`; the dump's item `content` and `spans`): a calendar day's cell with its chips and a strip's day hold a list of
   their own ("list"), a fence's body cell is a desktop icon's ("icon"), a timeline's event block is a span of time. The stretch
   check judges each by its rule ([S-19337]): a list from its top (WR-5), an icon's cell as Windows draws it ("Desktop icons
@@ -7856,8 +7856,8 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   to this display are gone. A preview is never stored: it is refreshed in place after every successful write and every
   display pass (`LayoutPreviews.Refresh`, the same objects while the widgets stay, so no card is rebuilt; a card is kept
   for another placement of its widget, `WidgetLiveness.Reconcile`, `WidgetCard.Rebind`), and no settle runs on it. The
-  item grid's own stretch (`ItemGrid.Stretch`, `WidgetArea.StretchAcross`/`Down`, `IGridCellHost.CellStretch`, now always
-  (1, 1)) goes in stage 4. Tests `LayoutPreviewTests.S19602_`, `WidgetLivenessTests.S19602_`.
+  item grid's own stretch (`ItemGrid.Stretch`, `Across`, `Down`, `Kept`, `WidgetArea.StretchAcross`/`Down`,
+  `IGridCellHost.CellStretch`) went the same day: a grid has one pitch. Tests `LayoutPreviewTests.S19602_`, `WidgetLivenessTests.S19602_`.
 - **[S-19603]** **A screen size with no layout shows a preview**, made from the nearest saved layout of the
   view (the same shape first, then the closest size) by the fit (`LayoutFit`: each block keeps its relative
   place, each widget fitted to its kind's sizing on that grid, touching cards as one block, none overlapping that did
@@ -11822,7 +11822,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   and cut (WR-91). Tests `MetricRulesTests.S19403_its_least_width…`. No kind states a sizing, a layout or a scaled readout of its own
   (`MetricFitTests.S19403_`); the ready-made groups stand each metric in a box its base holds, so they lay as drawn
   (`ReadyMadeGroupsTests.S19403_`).
-- **[S-19404]** **On stretched cells a metric is its base's item** ([S-19334]): it stands centred in its cells as every item
+- **[S-19404]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; a metric is its base's item as every item is, [S-19403].)* **On stretched cells a metric is its base's item** ([S-19334]): it stands centred in its cells as every item
   does. The stretch check leaves a part the item's edge cuts (a glyph whose line box runs past the item's top) out of what it
   centres (`scripts/stretch-check.py`, gone since 2026-12-16 with the stretch, [S-19602]).
 
@@ -16589,7 +16589,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   shape's at its width, never less, `SizeLimits.At`; dragged by its top or foot alone its width moves with it,
   `GridGeometry.Settle`, `HeightFollow.WidthAt`). Its glyph, value, name and subtitle scale together, down too, to where its
   Caption is 9 DIP (`TileLayout.Least`, 0.75; WR-14, never under 32), its box at its least those parts at that scale and the
-  inset. On cells stretched one way (WR-88) or a card stored off its shape, the tile's own box stands centred in the card
+  inset. On a card stored off its shape the tile's own box stands centred in the card
   (`TileLayout.Centred`), never spread across it. Its value's one step per kind stands (WR-51, [S-18649]); a word or long
   value keeps the default step and its cut (WR-91). Tests `SizeFitTests.S19408_`, `ItemBasesTests.S18685_`.
 - **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you

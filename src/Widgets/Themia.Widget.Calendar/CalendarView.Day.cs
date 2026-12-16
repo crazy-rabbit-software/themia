@@ -371,9 +371,6 @@ internal sealed partial class CalendarView
             BorderBrush = showColors ? ColorOf(e) : Accent(),
         };
         ItemFill.Paint(block, ItemRole.Chip);
-
-        // [S-19339] The block is a length of time: its text at its start, more of it shown where it is taller.
-        SpanMark.Mark(block);
         MakeOpenable(block, e);
         return block;
     }

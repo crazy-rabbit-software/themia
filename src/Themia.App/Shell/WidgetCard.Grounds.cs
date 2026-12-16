@@ -88,7 +88,7 @@ internal sealed partial class WidgetCard
             return;
         }
 
-        var s = DrawScale > 0 ? DrawScale : 1;
+        var s = _contentScale > 0 ? _contentScale : 1;
         var fill = _fill.Background;
         var fillOpacity = _fill.Opacity;
         var frosted = _frost.Visibility == Visibility.Visible ? _frostPicture.Source : null;
@@ -167,7 +167,7 @@ internal sealed partial class WidgetCard
             return;
         }
 
-        var s = DrawScale > 0 ? DrawScale : 1;
+        var s = _contentScale > 0 ? _contentScale : 1;
         var metrics = _host.Metrics;
         var left = Canvas.GetLeft(this);
         var top = Canvas.GetTop(this);

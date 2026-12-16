@@ -293,9 +293,8 @@ internal sealed partial class CalendarView
             Background = Family.Brush(ColourRole.Clear),
         };
 
-        // [S-12832] A day's cell is one of the month's items: it tiles the card with the others; [S-19339] with its chips it
-        // holds a list of its own, its events from its top.
-        ItemMark.Mark(cell, chipped ? ItemContent.List : ItemContent.One);
+        // [S-12832] A day's cell is one of the month's items: it tiles the card with the others.
+        ItemMark.Mark(cell);
 
         // [S-3620] Without chips nothing spans a cell, so the selected one is outlined whole: a ring
         // laid over the cell, so the number does not move.

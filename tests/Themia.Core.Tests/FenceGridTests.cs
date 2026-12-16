@@ -448,6 +448,15 @@ public sealed class FenceGridTests
     }
 
     [Fact]
+    public void S14263_a_body_a_fraction_of_a_pixel_short_of_its_boxes_still_holds_them()
+    {
+        // Three boxes of 107.2 across: the card put on whole device pixels at 150 % (321.33) still shows three.
+        var body = new FenceGrid.Layout(0, 0, 321.33, 200, 107.2, 100, 0);
+        Assert.Equal(3, body.Columns);
+        Assert.Equal(2, body.Rows);
+    }
+
+    [Fact]
     public void S13047_a_fence_and_the_icons_it_holds_never_take_a_move_of_the_desktops_icons_over_as_a_drop_target()
     {
         // A fence holding a folder and an app's shortcut (each takes a drop of files), a free folder beside it, and a card.

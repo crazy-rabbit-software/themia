@@ -21,7 +21,7 @@ public static class WeatherForecastLayout
     {
         ArgumentNullException.ThrowIfNull(config);
         return area.IsMeasured
-            ? ItemSize.Count(area.Width, ForecastCurve.ColumnStart, area.Grid().Across, 1, WeatherForecastConfig.MostDays)
+            ? ItemSize.Count(area.Width, ForecastCurve.ColumnStart, area.Grid(), 1, WeatherForecastConfig.MostDays)
             : WeatherForecastConfig.DefaultDays;
     }
 

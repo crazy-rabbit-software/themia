@@ -407,7 +407,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 - **[S-14903]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* The calendar without a period's line.
 - **[S-14904]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay")* The ready-made group Calendar (the header, a month and an agenda): it only put the split calendar
   back together.
-- **[S-19326]** **The month counts its header and its least week down the card** (`MonthLayout.Plan`, its header counted
+- **[S-19326]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; the month, the week and the day count on the card's one grid, a part under the line through `LineRules.Under`.)* **The month counts its header and its least week down the card** (`MonthLayout.Plan`, its header counted
   back onto the cells as a part under the line, `LineRules.Under`; the week's heads and band the same way, so its hours
   are the same rows): the same weeks show
   on cells stretched down, the month filling its card as before; the day's hours, its band row and the week strip's band

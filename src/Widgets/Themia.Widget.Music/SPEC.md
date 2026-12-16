@@ -100,7 +100,7 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   semibold), the progress line (its bar 96) and the transport, 12 apart, each centred down the line, the transport at the line's
   end on the inset ([S-16517]); the line of text takes the width left (without one, the bar). A new card 506 × 52; its least 327 × 46. Tests `MusicPlanTests.S16506_`,
   `MusicMenuTests.S16506_`.
-- **[S-19335]** **On cells stretched across the strip's seek bar takes the room the stretch adds** (`MusicPlan.Lay`'s `across`,
+- **[S-19335]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `MusicPlan.Lay` has no `across`.)* **On cells stretched across the strip's seek bar takes the room the stretch adds** (`MusicPlan.Lay`'s `across`,
   WR-88; the stretch check of 2026-12-13 found 92 DIP empty before the transport at 678 × 52): the row is laid as in the card
   the view was made in, its line, times and buttons at their size, the transport on the end inset, and the bar is that much
   longer. Without a bar the room stays where the transport leaves it. On square cells nothing moves. Tests

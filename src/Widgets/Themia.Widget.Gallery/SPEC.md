@@ -117,7 +117,7 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
 - **[S-1620]** Pictures (Gallery widget): a slide can be held for as little as **1 s** (`GalleryConfig.MinSlideSeconds`;
   the menu's slide time starts there, up to an hour, typed), as the original's S-09/S-18. Stored values are clamped to
   1..3600 s.
-- **[S-19333]** **On stretched cells the grid, the scatter and the mosaic show the cells they showed where the view was made**
+- **[S-19333]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `GalleryPlan.Cells` and `ShownIn` count square cells.)* **On stretched cells the grid, the scatter and the mosaic show the cells they showed where the view was made**
   (`GalleryPlan.Cells`, `ShownIn`): a cell is counted at its side that much longer on its axis ([S-19305]), so the
   same pictures stand in the same columns and rows, each cell stretched with the card. Tests `GalleryLayoutTests.S19333_`.
 
