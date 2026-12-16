@@ -11,7 +11,8 @@ behind `IWidgetHost.Streams`), Space to pause ([S-1991], the SDK's `ControlKeys`
 Owning files: everything in this folder: `VideoStreamModule.cs` (descriptor, glyph, view factory,
 menu lines, JSON context), `VideoStreamConfig.cs` (the address gate, fit, rotation, paused, refresh,
 the chrome's two switches), `VideoStreamView.cs` (the session through `IWidgetHost.Streams`, the frames,
-Windows' player for a video) with `.Overlay.cs` (the hover strip, the controls, the chip),
+Windows' player for a video) on the picture base (`PictureView`, root [S-18710]) with `.Overlay.cs` (the chip and the hover
+item it hands the base),
 `ShownWatch.cs` (whether the card can be seen), `StreamChromeRules.cs` (the chrome ladder, its words,
 the frame-rate meter, the Status row's look, the tick's lease), `Preview/` (Debug stills, [S-1314]), `VideoStreamMenu.cs` (its properties-menu lines), `Localization/Locales/` (its own
 `VideoStreamStr`, 30 languages). Tests: `Tests/StreamChromeTests.cs`, `Tests/VideoStreamConfigTests.cs`, `Tests/VideoStreamMenuTests.cs`
@@ -45,20 +46,24 @@ releases everything.
   right-click menu, cameras that need a password are not supported.
   (Tests `VideoStreamMenuTests`.)
 - **[S-1312]** Video stream chrome (`StreamChromeRules.Chrome`), the same at every size
-  ([S-11208]): with the pointer on the picture, a bottom strip with a state dot, the state and the
-  frame's age ([S-1314] its look), Pause/Resume, Rotate and Refresh (the same handlers as the context
-  menu's) and the camera's resolution and measured frame rate; a persistent top-left chip with the
-  state and transport. Its two parts ([S-473]; SPEC PARTS, [S-19000]: `VideoStreamPart`, table
+  ([S-11208]), drawn by the picture base (root [S-18710], `StreamChromeRules.Spec`; owner, 2026-12-16, WR-101): with the
+  pointer on the picture (or the keyboard focus), the base's foot item in the thin row over the picture's foot on the scrim
+  (its lead the stream's glyph in the dot's role, its title the state and the frame's age, its subtitle the camera's
+  resolution and measured frame rate, its controls Pause/Resume (the primary), Rotate and Refresh: the same handlers as the
+  context menu's); the base's chip at the picture's top start with the state and transport, its dot in the dot's role. Its two parts ([S-473]; SPEC PARTS, [S-19000]: `VideoStreamPart`, table
   `VideoStreamParts`, the page's Controls and Details cards) and nothing else decide them: `Controls` (shown on a new card:
   invisible until hovered) gates every hover part; `Status` (left out on a new card, because the original had no chrome)
-  gates the chip. Only the decode size follows the card's area.
+  gates the chip. Only the decode size follows the card's area. Debug: `--state sample` (the item shown) and `plain` (the
+  pointer away: the chip alone). Tests `StreamChromeTests.S1312_S18710_`.
 - **[S-11208]** Converted to the sizing ([S-2438]): the picture keeps its
   **Shape** (a menu line: 16:9, the default, 4:3, 1:1 or Free; a quarter turn of Rotation stands it
   up): with a shape a new card and its least take the stream's shape (a new one 320 wide, `VideoStreamSizing`);
   the card then takes every grid cell ([S-14500]: the width no longer steps by 32 and the height no longer follows it;
   the stored `Span` is gone, [S-14502]) and the picture is fitted in it by its Fit; Free keeps a free range from
   160 × 120 (a new one 320 × 240). The stream's own frame size is not read for it (the sizing is the config's alone): the
-  user picks the shape that matches the camera. No tier shows or hides the strip, the controls or the chip.
+  user picks the shape that matches the camera. Its least is the picture base's for the parts the chrome draws
+  (root [S-18715]: the item's 220 wide, the chip, a band of picture and the item's 30), widened to that in its shape (16:9:
+  220 × 124). Tests `StreamChromeTests.S18715_`. No tier shows or hides the strip, the controls or the chip.
 - **[S-1313]** What the chrome says (`StreamChromeRules`): "LIVE" for an open stream, "every 10 s"
   in interval mode, "connecting" before the first frame, "reconnecting n" after the n-th failure in
   a row (reset by a frame), "paused"; frame age "now" / "4 s ago" / "2 min ago" / "3 h ago";
@@ -77,15 +82,11 @@ releases everything.
   (`StreamChromeRules.Look`): a refused address or a reply this widget cannot show is a problem (the
   caution warning) with no action, only the menu mends it; a dropped stream is a problem with Retry
   (reconnect now, the backoff reset; why the last attempt failed is in the sentence's tooltip); a paused
-  one is plain, the pause glyph tertiary, with no button (Resume is the card menu's, Space's and the
-  strip's: a worded button overflows the small tiles); connecting is plain. The strip and the status chip
-  are drawn from the tokens over the picture: the solid role with a hairline edge in the control stroke,
-  the one radius, 8 in from the picture's edges; the strip a row of 28 at least (8 and 4 inside), the
-  chip one Caption line with 8 and 4 around it, shown only while no Status row is (that row says the
-  state itself); their words Caption, the state primary and the details
-  secondary; the state dot a round 8 in the accent while live, caution while it waits, tertiary while
-  paused (no critical red for a working stream, `StreamChromeRules.DotRole`); the strip's Pause,
-  Rotate and Refresh the family's 28 icon buttons, clear on it, side by side. The acrylic fill is gone.
+  one is plain, the pause glyph tertiary, with **Resume** (2026-12-16: the message stands in place of the picture and its
+  hover item, so the item's one-click play is the message's action; the least, 220, holds it); connecting is plain. The
+  message is the picture base's (root [S-18714]): the chip and the item never stand over it. The state dot a round 8 in the
+  accent while live, caution while it waits, tertiary while paused (no critical red for a working stream,
+  `StreamChromeRules.DotRole`). The strip of its own and its pill (the solid role, `ControlsBlock.IconButton`s) are gone.
   Debug renders draw stills only, never a camera: `--state sample|paused|connecting|dropped|refused`
   (a made-up frame, no address reached). (Tests `StreamStatusTests`.)
 
