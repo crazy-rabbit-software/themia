@@ -190,7 +190,7 @@ public sealed partial class WidgetInstance
 /// parts: id, config, look) and places them by its layouts ([S-19600], <see cref="Layouts"/>: one for now), each a box
 /// for every widget and their drawing order.
 /// </summary>
-public sealed partial class ViewState
+public sealed partial class ViewState : IJsonOnDeserialized
 {
     private readonly List<ViewWidget> _widgets = [];
     private readonly List<ViewLayout> _layouts;
@@ -223,22 +223,20 @@ public sealed partial class ViewState
     public IReadOnlyList<ViewWidget> Widgets => _widgets;
 
     /// <summary>
-    /// The file's widgets of the view: its one layout's placements, in drawing order, each with its shared part's id,
-    /// config and look. Set once, as the file is read: each joins the view.
+    /// [S-19600] The file's widgets of the view: each once, its id, config and own look, in the order they joined. Set once,
+    /// as the file is read; bound to the file's layouts when the read is done (<see cref="Bind"/>).
     /// </summary>
     [JsonInclude]
     [JsonPropertyName("widgets")]
-    internal IReadOnlyList<WidgetInstance> StoredWidgets
-    {
-        get => _layouts[0].Widgets;
-        init
-        {
-            foreach (var widget in value ?? [])
-            {
-                Add(widget);
-            }
-        }
-    }
+    internal IReadOnlyList<ViewWidget> StoredWidgets { get => _widgets; init => _readWidgets = value; }
+
+    /// <summary>
+    /// [S-19600] The file's layouts of the view: each its made-on screen and a box for every widget, by id, in drawing order.
+    /// Set once, as the file is read; bound to the file's widgets when the read is done (<see cref="Bind"/>).
+    /// </summary>
+    [JsonInclude]
+    [JsonPropertyName("layouts")]
+    internal IReadOnlyList<StoredLayout> StoredLayouts { get => [.. _layouts.Select(StoredLayout.Of)]; init => _readLayouts = value; }
 
     /// <summary>
     /// [S-5525] Which desktop items this view shows: All (the default, left out of the file), Chosen or None.
@@ -246,11 +244,6 @@ public sealed partial class ViewState
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ViewDesktopIcons DesktopIcons { get; set; }
-
-    /// <summary>The file's made-on screen of the view: its one layout's (<see cref="ViewLayout.MadeOn"/>).</summary>
-    [JsonInclude]
-    [JsonPropertyName("madeOn")]
-    internal Themia.Sdk.SizeDip? StoredMadeOn { get => _layouts[0].MadeOn; set => _layouts[0].MadeOn = value; }
 
     /// <summary>
     /// [S-19600] The view's layouts: exactly one for now. Each holds a placement of every one of <see cref="Widgets"/>.
@@ -322,7 +315,8 @@ public sealed partial class ViewState
 
     /// <summary>
     /// [S-19604] Take <paramref name="layout"/>, made for this view, as one of its layouts. Only the tests of
-    /// <see cref="CheckInvariants"/> and of the undo hold a second layout yet; the file and the host hold one.
+    /// <see cref="CheckInvariants"/> and of the undo hold a second layout yet (and a file that holds one, read through
+    /// the bind); the host makes none.
     /// </summary>
     internal void AddLayout(ViewLayout layout)
     {
@@ -570,7 +564,7 @@ public sealed partial class DesignState
 public sealed class AppState
 {
     /// <summary>Bumped whenever the shape changes. Only this version is read; there is no upgrade path.</summary>
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 

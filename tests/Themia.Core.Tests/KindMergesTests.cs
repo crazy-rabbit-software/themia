@@ -37,9 +37,9 @@ public sealed class KindMergesTests
 
     private static JsonObject Document(string config) => JsonNode.Parse($$"""
         { "views": [ { "name": "Main", "widgets": [
-            { "id": "w01", "x": 0.2, "y": 0.4, "w": 0.4, "h": 0.2, "config": {{config}} },
-            { "id": "w02", "x": 0, "y": 0, "w": 0.1, "h": 0.1, "config": { "kind": "other" } }
-        ] } ] }
+            { "id": "w01", "config": {{config}} },
+            { "id": "w02", "config": { "kind": "other" } }
+        ], "layouts": [ { "boxes": [ { "id": "w01", "x": 0.2, "y": 0.4, "w": 0.4, "h": 0.2 }, { "id": "w02", "x": 0, "y": 0, "w": 0.1, "h": 0.1 } ] } ] } ] }
         """)!.AsObject();
 
     private static JsonArray Widgets(JsonObject document) => document["views"]![0]!["widgets"]!.AsArray();

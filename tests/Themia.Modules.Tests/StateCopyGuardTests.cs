@@ -297,7 +297,7 @@ public sealed class StateCopyGuardTests
 
         target.CopyFrom(source);
 
-        Same(source, target, nameof(ViewState.CopyFrom), "id", "widgets", "madeOn");
+        Same(source, target, nameof(ViewState.CopyFrom), "id", "widgets", "layouts");
         Assert.Empty(target.Widgets);
     }
 

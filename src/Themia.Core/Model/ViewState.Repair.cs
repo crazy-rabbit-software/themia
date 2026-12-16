@@ -10,7 +10,9 @@ public sealed partial class ViewState
     /// </summary>
     public IReadOnlyList<string> Repair()
     {
-        var repairs = new List<string>();
+        // [S-19600] What the read had to mend binding the file's layouts to its widgets, first.
+        var repairs = new List<string>(_readProblems ?? []);
+        _readProblems = null;
 
         if (string.IsNullOrWhiteSpace(Name))
         {
@@ -71,12 +73,13 @@ public sealed partial class ViewState
             // Its own look once, through its first layout's placement; then its box in every layout.
             var placements = _layouts.Select(l => l.Widgets.FirstOrDefault(p => ReferenceEquals(p.Widget, widget))).OfType<WidgetInstance>().ToList();
             repairs.AddRange((placements.FirstOrDefault() ?? new WidgetInstance(widget)).RepairLook());
-            foreach (var placement in placements)
+            foreach (var placement in placements.Where(p => _unboxed?.Contains(p) != true))
             {
                 repairs.AddRange(placement.RepairBox());
             }
         }
 
+        LayUnboxed();
         return repairs;
     }
 

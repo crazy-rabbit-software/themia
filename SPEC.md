@@ -36,8 +36,13 @@ Sections, grouped by area (file order below; search for the heading).
 - **[S-02]** Geometry is resolution-independent: the same layout opened on a larger screen renders
   every widget proportionally larger in both position and size. No stored pixel geometry, no stored
   grid.
-- **[S-03]** The persisted document is `{ schemaVersion, views, activeViewId, monitorViews, design }`.
-  A view is `{ id, name, widgets }`.
+- **[S-03]** The persisted document is `{ schemaVersion, views, activeViewId, monitorViews, design }` (schema 2). A
+  view is `{ id, name, widgets, layouts }`: its widgets once, each `{ id, config }` and its own look, and its layouts,
+  each `{ madeOn?, boxes }` with a box `{ id, x, y, w, h }` (fractions) for every widget in drawing order ([S-19600]).
+  A read binds the boxes to the widgets and mends, loudly: a box naming no widget of the view goes, a widget's second box
+  in a layout goes (the first is kept), a widget a layout has no box for takes its box in the first layout that has one,
+  else it is laid at its natural size in the free spot nearest the top left, a view without layouts gets one, a second
+  widget of one id gets an id of its own. A file of schema 1 is not read ([S-1050]).
 - **[S-11893]** **One set of rules, one tolerance** (code audit 2026-11-21: six rules for "touching", four for "the same
   rect" and nine tolerances, from none to half a device pixel, so a lasso, a join and a packed icon could disagree about
   one pair of edges). Every geometry rule of Core compares by `Lattice` alone: two values are one edge (`Same`), two

@@ -167,7 +167,9 @@ public static class StateDocument
         }
 
         var viewKeys = Keys(StateJson.Options.GetTypeInfo(typeof(ViewState)));
-        var widgetKeys = Keys(StateJson.WidgetInstance);
+        var widgetKeys = Keys(StateJson.ViewWidget);
+        var layoutKeys = Keys(StateJson.Options.GetTypeInfo(typeof(StoredLayout)));
+        var boxKeys = Keys(StateJson.Options.GetTypeInfo(typeof(StoredBox)));
         foreach (var view in views.OfType<JsonObject>())
         {
             var viewName = view["name"] is JsonValue nameValue && nameValue.TryGetValue<string>(out var viewText) ? viewText : "?";
@@ -175,6 +177,32 @@ public static class StateDocument
             {
                 view.Remove(key);
                 dropped.Add($"view '{viewName}': dropped the unknown key '{key}'");
+            }
+
+            // [S-19600] A layout's keys and each of its boxes'.
+            var layouts = view["layouts"] as JsonArray ?? [];
+            for (var l = 0; l < layouts.Count; l++)
+            {
+                if (layouts[l] is not JsonObject layout)
+                {
+                    continue;
+                }
+
+                foreach (var key in layout.Select(p => p.Key).Where(k => !layoutKeys.Contains(k)).ToList())
+                {
+                    layout.Remove(key);
+                    dropped.Add($"layout {l} of view '{viewName}': dropped the unknown key '{key}'");
+                }
+
+                foreach (var box in (layout["boxes"] as JsonArray ?? []).OfType<JsonObject>())
+                {
+                    var boxId = box["id"] is JsonValue boxIdValue && boxIdValue.TryGetValue<string>(out var boxText) ? boxText : "?";
+                    foreach (var key in box.Select(p => p.Key).Where(k => !boxKeys.Contains(k)).ToList())
+                    {
+                        box.Remove(key);
+                        dropped.Add($"the box of '{boxId}' in layout {l} of view '{viewName}': dropped the unknown key '{key}'");
+                    }
+                }
             }
 
             if (view["widgets"] is not JsonArray widgets)
@@ -401,7 +429,8 @@ public static class StateDocument
     }
 
     /// <summary>
-    /// [S-1900] [S-6908] Take out, before the typed read, every widget whose kind this build does not have —
+    /// [S-1900] [S-6908] Take out, before the typed read, every widget whose kind this build does not have (and its box in
+    /// every layout of its view) —
     /// a widget that was removed from the app, or a hand edit — and say which. The typed read would
     /// otherwise refuse the whole document over one widget it cannot name, and the user would lose
     /// every other widget with it. What such a widget held goes with it; nothing else is touched. Each kind gone is one
@@ -465,6 +494,9 @@ public static class StateDocument
             {
                 widgets.Remove(widget);
             }
+
+            // [S-19600] Their boxes go with them: the line above says the widget, not each layout's box of it.
+            StateLayouts.DropBoxes(entry, [.. unknown.Select(StateLayouts.IdOf).OfType<string>()]);
         }
 
         foreach (var (kind, which) in gone)

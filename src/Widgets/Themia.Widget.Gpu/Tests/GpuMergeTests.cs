@@ -12,9 +12,9 @@ public sealed class GpuMergeTests
     public void S17471_a_placed_gpu_engines_widget_becomes_the_gpu_reading_on_its_adapter_where_it_stood()
     {
         var json = """
-            { "schemaVersion": 1, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
-              { "id": "e", "x": 0.1, "y": 0.2, "w": 0.15, "h": 0.1, "config": { "kind": "gpuEngines", "adapter": 1 } },
-              { "id": "z", "x": 0.4, "y": 0.2, "w": 0.15, "h": 0.1, "config": { "kind": "gpuEngines" } } ] } ] }
+            { "schemaVersion": 2, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
+              { "id": "e", "config": { "kind": "gpuEngines", "adapter": 1 } },
+              { "id": "z", "config": { "kind": "gpuEngines" } } ], "layouts": [ { "boxes": [ { "id": "e", "x": 0.1, "y": 0.2, "w": 0.15, "h": 0.1 }, { "id": "z", "x": 0.4, "y": 0.2, "w": 0.15, "h": 0.1 } ] } ] } ] }
             """;
         var result = StateDocument.Parse(json);
 

@@ -99,7 +99,7 @@ public sealed class SettingsTransferTests : IDisposable
     public void S495_settings_from_a_newer_build_are_refused()
     {
         var json = SettingsTransfer.Serialize(Sample())
-            .Replace("\"schemaVersion\": 1", $"\"schemaVersion\": {AppState.CurrentSchemaVersion + 1}", StringComparison.Ordinal);
+            .Replace($"\"schemaVersion\": {AppState.CurrentSchemaVersion}", $"\"schemaVersion\": {AppState.CurrentSchemaVersion + 1}", StringComparison.Ordinal);
 
         var read = SettingsTransfer.Read(json, "test");
 

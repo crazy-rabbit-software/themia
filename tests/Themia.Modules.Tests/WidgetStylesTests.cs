@@ -109,10 +109,10 @@ public sealed class WidgetStylesTests
     {
         var json = $$"""
             {
-              "schemaVersion": 1,
+              "schemaVersion": 2,
               "views": [ { "id": "v1", "name": "Desktop", "widgets": [
-                { "id": "w", "kind": "Clock", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2, "config": { "kind": "clock", "style": {{stored}} } }
-              ] } ],
+                { "id": "w", "kind": "Clock", "config": { "kind": "clock", "style": {{stored}} } }
+              ], "layouts": [ { "boxes": [ { "id": "w", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2 } ] } ] } ],
               "activeViewId": "v1",
               "monitorViews": {}
             }

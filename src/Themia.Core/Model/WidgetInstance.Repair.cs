@@ -93,4 +93,24 @@ public sealed partial class WidgetInstance
 
         return repairs;
     }
+
+    /// <summary>
+    /// [S-19600] Where a widget a read layout had no box for goes: its natural size ([S-2444], whole cells,
+    /// on the grid) at the free spot nearest the top left of <paramref name="layout"/> on the unit screen, the
+    /// other placements counted; that corner when none is free.
+    /// </summary>
+    internal FracRect Natural(ViewLayout layout)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+
+        var sizing = SizeFit.Of(this);
+        var size = SizeFit.Limits(sizing, UnitScreen, Scale) is { } limits
+            ? (limits.Width.Range(sizing.Natural.Width * Scale / UnitScreen.Width), limits.Height.Range(sizing.Natural.Height * Scale / UnitScreen.Height))
+            : GridGeometry.MinFraction(UnitScreen);
+
+        var area = UnitScreen.GridArea;
+        var others = layout.Widgets.Where(w => !ReferenceEquals(w, this)).Select(w => w.Rect).ToList();
+        return Desktop.DesktopGrid.NearestFree(size, area.X, area.Y, others, UnitScreen)
+            ?? GridGeometry.Clamp(new FracRect(area.X, area.Y, size.Item1, size.Item2), UnitScreen);
+    }
 }
