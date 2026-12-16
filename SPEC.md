@@ -16943,6 +16943,10 @@ item base's machinery above draws them; what each base is stands in one place, t
   base ground of the theme (`SolidBackgroundFillColorBase`, #202020 dark, #F3F3F3 light) at 85 %, so the family's text keeps
   its contrast on any picture and the item over the picture reads as the item on its card. A family token (App.xaml's theme
   colour `ThemiaScrim`), never a literal in a view. Tests `PictureBaseTests.S18716_`.
+- **[S-18717]** **The base alone** (Debug): `--render picture-base <out.png> [--theme light|dark]` draws the picture base in
+  each combination (the picture only; the chip; the item over in the thin row and in the row; the item under; a hover item
+  shown and hidden) at its least, a middle and a large size, each a card in the card's ground and corners
+  (`Shell/Gallery/PictureBaseRender.cs`). Its users: the video stream ([S-1312]) and the gallery ([S-769]).
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick
