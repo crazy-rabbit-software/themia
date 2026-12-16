@@ -41,7 +41,7 @@ public sealed class ViewsMenuTests
             State.MonitorViews["other"] = "home";
             State.Views[1].Icon = Glyphs.Mail;
             State.Views[1].Color = "#0099BC";
-            State.Views[1].Widgets.Add(new WidgetInstance { Id = "w", Config = new AnyConfig(), Rect = new FracRect(0.1, 0.1, 0.1, 0.1) });
+            State.Views[1].Add(new WidgetInstance { Id = "w", Config = new AnyConfig(), Rect = new FracRect(0.1, 0.1, 0.1, 0.1) });
         }
 
         public AppState State { get; } = new() { Views = [] };
@@ -345,7 +345,7 @@ public sealed class ViewsMenuTests
         };
         var work = host.State.FindView("work")!;
         work.DesktopIcons = ViewDesktopIcons.Chosen;
-        work.Widgets.Add(new WidgetInstance { Id = "z", Config = new DeskIconFake { Item = Desk + "z.txt" }, Rect = new FracRect(0, 0, 0.1, 0.1) });
+        work.Add(new WidgetInstance { Id = "z", Config = new DeskIconFake { Item = Desk + "z.txt" }, Rect = new FracRect(0, 0, 0.1, 0.1) });
 
         var list = In<SettingsSubmenu>(host, "work", ViewsMenu.Keys.ChosenIcons("work"));
 

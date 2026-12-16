@@ -36,15 +36,15 @@ public class WidgetLivenessTests
     private static (AppState State, ViewState Left, ViewState Right, ViewState Hidden) ThreeViews()
     {
         var left = ViewState.Create("Left");
-        left.Widgets.Add(Clock());
-        left.Widgets.Add(Weather(placed: true));
+        left.Add(Clock());
+        left.Add(Weather(placed: true));
 
         var right = ViewState.Create("Right");
-        right.Widgets.Add(Clock());
+        right.Add(Clock());
 
         var hidden = ViewState.Create("Hidden");
-        hidden.Widgets.Add(Clock());
-        hidden.Widgets.Add(Weather(placed: true));
+        hidden.Add(Clock());
+        hidden.Add(Weather(placed: true));
 
         var state = new AppState { Views = [left, right, hidden], ActiveViewId = left.Id };
         state.ShowViewOn("a", left.Id);
@@ -140,8 +140,8 @@ public class WidgetLivenessTests
     {
         var view = ViewState.Create("Shown");
         var unplaced = Weather(placed: false);
-        view.Widgets.Add(Clock());
-        view.Widgets.Add(unplaced);
+        view.Add(Clock());
+        view.Add(unplaced);
         var state = new AppState { Views = [view], ActiveViewId = view.Id };
 
         var live = WidgetLiveness.Live(state, ["a"], FeatureSet.None);

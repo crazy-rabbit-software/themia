@@ -100,7 +100,7 @@ internal static partial class DeskSelectCheck
             }
 
             var view = state.Views[0];
-            view.Widgets.Clear();
+            view.RemoveAll(_ => true);
             var items = new (string Name, WidgetInstance Widget)[]
             {
                 ("clock", WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.04, 0.05, 0.18, 0.14))),
@@ -124,12 +124,14 @@ internal static partial class DeskSelectCheck
             };
             ((IDesktopItemConfig)items[^2].Widget.Config).Item = twins[0];
             ((IDesktopItemConfig)items[^1].Widget.Config).Item = twins[1];
-            view.Widgets.AddRange(items.Select(i => i.Widget));
+            foreach (var item in items)
+            {
+                view.Add(item.Widget);
+            }
 
             // [S-13046] The fence last in the view's paint order, as one made after its icons: an icon moved onto it stood under its body.
             var fenceWidget = items.First(i => i.Name == "fence").Widget;
-            view.Widgets.Remove(fenceWidget);
-            view.Widgets.Add(fenceWidget);
+            view.Layouts.Single().BringToFront(fenceWidget.Id);
             state.ShowViewOn(DisplayId, view.Id);
 
             var bounds = live
@@ -144,14 +146,14 @@ internal static partial class DeskSelectCheck
             if (twice)
             {
                 var other = state.Views[1];
-                other.Widgets.Clear();
-                other.Widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05, 0.05, 0.2, 0.15)));
-                other.Widgets.Add(WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.3, 0.2, 0.25, 0.3)));
+                other.RemoveAll(_ => true);
+                other.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05, 0.05, 0.2, 0.15)));
+                other.Add(WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.3, 0.2, 0.25, 0.3)));
 
                 // [S-5540] The user's twin on this view too (the owner's Home beside Today): one key on two displays.
                 var home = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.7, 0.4, 0.07, 0.11));
                 ((IDesktopItemConfig)home.Config).Item = twins[0];
-                other.Widgets.Add(home);
+                other.Add(home);
                 homeTwin = home.Id;
                 state.ShowViewOn(DisplayId + "-2", other.Id);
                 var left = live

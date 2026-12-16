@@ -40,8 +40,8 @@ public sealed class FenceGridTests
         var view = ViewState.Create("Home");
         var config = new FenceFake { Items = [.. names.Select(n => Desk + n)] };
         var fence = new WidgetInstance { Id = "fence", Config = config, Rect = new FracRect(col / (double)Grid.Cols, row / (double)Grid.Rows, columns * Box.W, Title + (rows * Box.H)) };
-        view.Widgets.Add(fence);
-        view.Widgets.AddRange(names.Select(n => Icon(n, Nowhere)));
+        view.Add(fence);
+        view.AddRange(names.Select(n => Icon(n, Nowhere)));
         return (view, fence, config);
     }
 
@@ -96,7 +96,7 @@ public sealed class FenceGridTests
         // A free icon one box left of the fence's first cell, on the same row of the grid.
         var outside = first with { X = first.X - Box.W };
         var icon = Icon("x", outside);
-        view.Widgets.Add(icon);
+        view.Add(icon);
         var moving = new HashSet<string>([icon.Id], StringComparer.Ordinal);
         Assert.Equal(outside, DesktopFences.DropCell(view.OnlyLayout(), outside, Screen, Box, moving));
 
@@ -135,7 +135,7 @@ public sealed class FenceGridTests
         DesktopFences.Lay(view.OnlyLayout(), Screen, Box);
         var layout = FenceCells.Of(fence.Rect, config, Screen, Box);
         var x = Icon("x", Nowhere);
-        view.Widgets.Add(x);
+        view.Add(x);
         var moving = new HashSet<string>([x.Id], StringComparer.Ordinal);
 
         // Away from every fence: the grid's own landing, untouched.
@@ -170,7 +170,7 @@ public sealed class FenceGridTests
     private static WidgetInstance Free(ViewState view, string name, FracRect rect)
     {
         var icon = Icon(name, rect);
-        view.Widgets.Add(icon);
+        view.Add(icon);
         return icon;
     }
 
@@ -321,7 +321,7 @@ public sealed class FenceGridTests
     public void S13042_an_item_whose_icon_left_the_view_leaves_its_fence()
     {
         var (view, _, config) = Fenced(40, 10, 3, 2, "a", "b");
-        view.Widgets.Remove(IconOf(view, "a"));
+        view.Remove(IconOf(view, "a").Id);
 
         DesktopFences.Lay(view.OnlyLayout(), Screen, Box);
 
@@ -334,8 +334,9 @@ public sealed class FenceGridTests
         var (view, fence, _) = Fenced(40, 10, 3, 2, "b", "a");
         var free = Icon("free", Nowhere);
         var clock = new WidgetInstance { Id = "clock", Config = new OtherConfig(), Rect = Nowhere };
-        view.Widgets.Insert(0, free);
-        view.Widgets.Add(clock);
+        view.Add(free);
+        view.OnlyLayout().SendToBack(free.Id);
+        view.Add(clock);
 
         Assert.Equal(["icon-free", "fence", "icon-b", "icon-a", "clock"], DesktopFences.PaintOrder(view.OnlyLayout()).Select(w => w.Id));
     }
@@ -347,7 +348,7 @@ public sealed class FenceGridTests
         DesktopFences.Lay(view.OnlyLayout(), Screen, Box);
         var shown = IconOf(view, "b").Rect;
 
-        view.Widgets.Remove(fence);
+        view.Remove(fence.Id);
         var left = DesktopFences.PutBack(view.OnlyLayout(), fence, Screen, Box, (76, 100), key => new DesktopItem(key, key, DesktopItemKind.File),
             (item, rect) => new WidgetInstance { Id = "new-" + item.Key, Config = new DeskIconFake { Item = item.Key }, Rect = rect });
 
@@ -405,8 +406,8 @@ public sealed class FenceGridTests
         DesktopFences.Lay(view.OnlyLayout(), Screen, Box);
         var free = Icon("loose", new FracRect(0.1, 0.1, Box.W, Box.H));
         var card = new WidgetInstance { Id = "card", Config = new OtherConfig(), Rect = new FracRect(0.5, 0.1, 0.1, 0.1) };
-        view.Widgets.Add(free);
-        view.Widgets.Add(card);
+        view.Add(free);
+        view.Add(card);
 
         // The fence and every icon it holds stand for the fence; a free icon and a card for none.
         Assert.Same(fence, DesktopFences.FenceAt(view.OnlyLayout(), fence.Id)?.Widget);

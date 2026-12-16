@@ -114,7 +114,7 @@ public static class ShowcaseViews
                     {
                         WidgetStyles.Set(widget.Config, style.Value);
                     }
-                    view.Widgets.Add(widget);
+                    view.Add(widget);
                 }
 
                 views.Add(view);

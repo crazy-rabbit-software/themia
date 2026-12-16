@@ -122,7 +122,7 @@ internal static class WidgetGalleryRender
     {
         var state = AppState.CreateDefault();
         var view = state.Views[0];
-        view.Widgets.Clear();
+        view.RemoveAll(_ => true);
         state.Design.Theme = dark ? AppTheme.Dark : AppTheme.Light;
         DesignApplier.Apply(state.Design);
         state.ShowViewOn(DisplayId, view.Id);
@@ -451,8 +451,8 @@ internal static class WidgetGalleryRender
                 {
                     gallery.ScrollTo(scrolled);
                     tidy &= Tidy(gallery.Screen.Widgets.Select(w => w.Rect).ToList(), view, gallery.ScrolledAcross, sheet.Cols);
-                    var drawn = gallery.Screen.Widgets.TrueForAll(w => gallery.CardOf(w.Id) is { } card && Same(card.LiveRect, w.Rect));
-                    if (!drawn && untidy is null && gallery.Screen.Widgets.Find(w => gallery.CardOf(w.Id) is not { } card || !Same(card.LiveRect, w.Rect)) is { } off)
+                    var drawn = gallery.Screen.Widgets.All(w => gallery.CardOf(w.Id) is { } card && Same(card.LiveRect, w.Rect));
+                    if (!drawn && untidy is null && gallery.Screen.Widgets.FirstOrDefault(w => gallery.CardOf(w.Id) is not { } card || !Same(card.LiveRect, w.Rect)) is { } off)
                     {
                         untidy = $"{gallery.Categories[i].Id}: {off.Kind} drawn off its rect";
                     }
@@ -636,7 +636,7 @@ internal static class WidgetGalleryRender
             await stand.ReadyAsync("a card clicked").ConfigureAwait(true);
             var clickedOn = gallery.Screen.Widgets.Select(w => (w.Id, Corner: Corner(gallery.CardOf(w.Id)!))).ToList();
             Expect(gallery.Picked.SequenceEqual([clicked]) && unclicked.SequenceEqual(clickedOn) && gallery.CardOf(clicked)!.Opacity == 1
-                && gallery.Screen.Widgets.TrueForAll(w => gallery.CardOf(w.Id)!.Opacity == 1),
+                && gallery.Screen.Widgets.All(w => gallery.CardOf(w.Id)!.Opacity == 1),
                 "[S-16722] a click picks the card; nothing moves, fades or appears");
             gallery.ClickEmptyForCheck();
             Expect(gallery.Screen.Widgets.Select(w => (w.Id, Corner: Corner(gallery.CardOf(w.Id)!))).SequenceEqual(unclicked), "[S-16722] a click on empty room changes nothing either");

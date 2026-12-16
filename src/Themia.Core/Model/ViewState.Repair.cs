@@ -43,7 +43,6 @@ public sealed partial class ViewState
             repairs.Add($"view '{Id}' had a made-on screen that is no size ({made.Width} x {made.Height}); the display that shows it next sets it");
         }
 
-        Widgets ??= [];
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var i = Widgets.Count - 1; i >= 0; i--)
         {
@@ -54,7 +53,7 @@ public sealed partial class ViewState
             // state built in memory.
             if (widget.Config is null)
             {
-                Widgets.RemoveAt(i);
+                RemoveAll(w => ReferenceEquals(w, widget.Widget));
                 repairs.Add($"dropped widget '{widget.Id}' without a config from view '{Name}'");
                 continue;
             }

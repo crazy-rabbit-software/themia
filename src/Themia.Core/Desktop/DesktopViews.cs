@@ -116,7 +116,7 @@ public static class DesktopViews
         {
             if (DesktopGrid.Arrive(occupied, size, null, null, screen) is { } free)
             {
-                layout.Widgets.Add(create(item, free));
+                layout.View.Add(create(item, free));
             }
             else
             {
@@ -137,7 +137,7 @@ public static class DesktopViews
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(keys);
         var hidden = new HashSet<string>(keys, DesktopItemKeys.Comparer);
-        return view.Widgets.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } config && hidden.Contains(config.Item));
+        return view.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } config && hidden.Contains(config.Item));
     }
 
     /// <summary>
@@ -149,7 +149,7 @@ public static class DesktopViews
     {
         ArgumentNullException.ThrowIfNull(view);
         var seen = new HashSet<string>(DesktopItemKeys.Comparer);
-        return view.Widgets.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } config && !seen.Add(config.Item));
+        return view.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } config && !seen.Add(config.Item));
     }
 
     /// <summary>[S-13015] Whether <paramref name="view"/> shows <paramref name="key"/> already: a free icon of it, or in a fence.</summary>

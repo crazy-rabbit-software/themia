@@ -172,7 +172,7 @@ public sealed class AppStateStoreTests : IDisposable
 
         // Changed after it was taken: the write is the state as it was then, never what it became.
         state.Design.CornerRadiusPx = 16;
-        state.ActiveView().Widgets.Clear();
+        state.ActiveView().RemoveAll(_ => true);
 
         var store = NewStore();
         store.SaveSoon(snapshot);
@@ -230,7 +230,7 @@ public sealed class AppStateStoreTests : IDisposable
         var view = state.ActiveView();
         var clone = view.Widgets[0].Clone();
         clone.Id = view.Widgets[0].Id;
-        view.Widgets.Add(clone);
+        view.Add(clone);
 
         StateRepair.Repair(state);
 

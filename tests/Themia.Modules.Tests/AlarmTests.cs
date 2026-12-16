@@ -316,7 +316,7 @@ public sealed class AlarmTests
         Assert.Same(work.Config, slots[1].Alarm);
 
         // The same widget twice (a hand-edited file) is one alarm.
-        state.Views[1].Widgets.Add(home);
+        state.Views[1].Add(home);
         Assert.Equal(2, AlarmSlot.Of(state.Views).Count);
     }
 
@@ -336,13 +336,13 @@ public sealed class AlarmTests
         book.Dismiss(work.Id);
 
         // Deleted: its alarm goes with it.
-        state.Views[1].Widgets.Remove(work);
+        state.Views[1].Remove(work.Id);
         book.Sync(AlarmSlot.Of(state.Views), At(10, 12, 9));
         Assert.DoesNotContain(work.Id, book.Keys);
         Assert.Equal(AlarmPhase.Off, book.Of(work.Id, At(10, 12, 9)).Phase);
 
         // Undone: the widget is back, and so is its alarm, set from now.
-        state.Views[1].Widgets.Add(work);
+        state.Views[1].Add(work);
         book.Sync(AlarmSlot.Of(state.Views), At(10, 12, 10));
         Assert.Contains(work.Id, book.Keys);
         Assert.Equal(At(10, 13, 8), book.Of(work.Id, At(10, 12, 10)).Next);

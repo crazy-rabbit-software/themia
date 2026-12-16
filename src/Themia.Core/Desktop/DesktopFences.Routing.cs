@@ -171,7 +171,7 @@ public static partial class DesktopFences
 
             if (DesktopGrid.Arrive(occupied, size, x, y, screen) is { } spot)
             {
-                layout.Widgets.Add(create(item, spot));
+                layout.View.Add(create(item, spot));
             }
             else
             {
@@ -200,7 +200,7 @@ public static partial class DesktopFences
         ArgumentNullException.ThrowIfNull(items);
         var keys = new HashSet<string>(items.Select(i => i.Key), DesktopItemKeys.Comparer);
         TakeOut(layout.View, keys);
-        layout.Widgets.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && keys.Contains(c.Item));
+        layout.View.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && keys.Contains(c.Item));
         return LayFree(layout, items, x, y, screen, cellDip, create);
     }
 

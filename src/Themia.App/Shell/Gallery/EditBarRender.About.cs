@@ -64,7 +64,7 @@ internal static partial class EditBarRender
         var asking = new RenderSettingsHost();
         var incoming = SettingsTransfer.Read(SettingsTransfer.Serialize(asking.State), "render").State!;
         incoming.Views[0].Name = "Desk";
-        incoming.Views[1].Widgets.RemoveAt(0);
+        incoming.Views[1].Remove(incoming.Views[1].Widgets[0].Id);
         incoming.Views.Add(ViewState.Create("Evening"));
         incoming.Design.CornerRadiusPx = 4;
         incoming.Design.Theme = AppTheme.Light;

@@ -62,8 +62,8 @@ public sealed class DesktopGridTests
         // Regression (owner, 2026-11-17): "you should be able to lock the desktop in which case you should only be able
         // to move the desktop icons but not any other widgets". Before the lock a widget's drag always moved it.
         var view = ViewState.Create("Home");
-        view.Widgets.Add(Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1)));
-        view.Widgets.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
+        view.Add(Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1)));
+        view.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
 
         Assert.True(WidgetLock.Pins(view.OnlyLayout(), "clock", lockWidgets: true, editMode: false));
         Assert.False(WidgetLock.Pins(view.OnlyLayout(), "i", lockWidgets: true, editMode: false));
@@ -81,7 +81,7 @@ public sealed class DesktopGridTests
     public void S12950_edit_mode_moves_everything_whatever_the_lock()
     {
         var view = ViewState.Create("Home");
-        view.Widgets.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
+        view.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
 
         Assert.False(WidgetLock.Pins(view.OnlyLayout(), "clock", lockWidgets: true, editMode: true));
         Assert.False(WidgetLock.Holds(lockWidgets: true, editMode: true, isIcon: false));
@@ -92,9 +92,9 @@ public sealed class DesktopGridTests
     public void S12950_a_mixed_selection_moves_only_its_icons_while_widgets_are_locked()
     {
         var view = ViewState.Create("Home");
-        view.Widgets.Add(Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1)));
-        view.Widgets.Add(Icon("j", @"C:\d\b.txt", new FracRect(0, 0.1, 0.1, 0.1)));
-        view.Widgets.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
+        view.Add(Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1)));
+        view.Add(Icon("j", @"C:\d\b.txt", new FracRect(0, 0.1, 0.1, 0.1)));
+        view.Add(Card("clock", new FracRect(0.2, 0, 0.3, 0.2)));
         string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
         var selection = new DesktopSelection();
         selection.SetLayout(view.Widgets.Select((w, k) => new DesktopBox(KeyOf(w)!, 0, k * 10, 0, 5, 5)), _ => null);
@@ -110,9 +110,9 @@ public sealed class DesktopGridTests
     private static (ViewState View, DesktopSelection Selection, Func<WidgetInstance, string?> KeyOf) LockedDesk(bool locked)
     {
         var view = ViewState.Create("Home");
-        view.Widgets.Add(Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1)));
-        view.Widgets.Add(Card("clock", new FracRect(0.2, 0, 0.2, 0.1)));
-        view.Widgets.Add(new WidgetInstance { Id = "own", Config = new DeskIconFake { ItemId = "own" }, Rect = new FracRect(0.5, 0, 0.1, 0.1) });
+        view.Add(Icon("i", @"C:\d\a.txt", new FracRect(0, 0, 0.1, 0.1)));
+        view.Add(Card("clock", new FracRect(0.2, 0, 0.2, 0.1)));
+        view.Add(new WidgetInstance { Id = "own", Config = new DeskIconFake { ItemId = "own" }, Rect = new FracRect(0.5, 0, 0.1, 0.1) });
         string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true, widgetsLocked: locked);
         var selection = new DesktopSelection();
         selection.SetLayout(
@@ -205,7 +205,7 @@ public sealed class DesktopGridTests
         /// <summary>A left click on <paramref name="id"/>: an icon's press is the desk's; a card's only when it picks.</summary>
         public void Click(string id, bool ctrl = false, bool shift = false)
         {
-            var widget = view.Widgets.Find(w => w.Id == id)!;
+            var widget = view.Widgets.FirstOrDefault(w => w.Id == id)!;
             if (!WidgetLock.IsIcon(widget) && !DesktopPicks.PicksOnPress(editMode: false, leftButton: true, ctrl, shift, locked))
             {
                 return;
@@ -251,14 +251,14 @@ public sealed class DesktopGridTests
         // Owner, 2026-11-19: "selecting mutliple widgets in non edit mode is not possible anymore. only in locked mode it
         // should not be possible." and "the desktop icons should also be selectable in locked mode. make sure of that".
         var view = ViewState.Create("Home");
-        view.Widgets.Add(Card("clock", new FracRect(0, 0, 0.2, 0.1)));
-        view.Widgets.Add(Card("tasks", new FracRect(0, 0.2, 0.2, 0.2)));
-        view.Widgets.Add(Icon("a", @"C:\d\a.txt", new FracRect(0.8, 0, 0.1, 0.1)));
-        view.Widgets.Add(Icon("b", @"C:\d\b.txt", new FracRect(0.8, 0.1, 0.1, 0.1)));
-        view.Widgets.Add(new WidgetInstance { Id = "own", Config = new DeskIconFake { ItemId = "own" }, Rect = new FracRect(0.8, 0.2, 0.1, 0.1) });
+        view.Add(Card("clock", new FracRect(0, 0, 0.2, 0.1)));
+        view.Add(Card("tasks", new FracRect(0, 0.2, 0.2, 0.2)));
+        view.Add(Icon("a", @"C:\d\a.txt", new FracRect(0.8, 0, 0.1, 0.1)));
+        view.Add(Icon("b", @"C:\d\b.txt", new FracRect(0.8, 0.1, 0.1, 0.1)));
+        view.Add(new WidgetInstance { Id = "own", Config = new DeskIconFake { ItemId = "own" }, Rect = new FracRect(0.8, 0.2, 0.1, 0.1) });
         var desk = new Desk(view, locked);
         desk.Layout();
-        List<string> Allowed(params string[] ids) => [.. ids.Where(id => !locked || WidgetLock.IsIcon(view.Widgets.Find(w => w.Id == id)!))];
+        List<string> Allowed(params string[] ids) => [.. ids.Where(id => !locked || WidgetLock.IsIcon(view.Widgets.FirstOrDefault(w => w.Id == id)!))];
 
         // Ctrl+click: the cards while unlocked, the icons always.
         desk.Click("clock", ctrl: true);
@@ -303,10 +303,10 @@ public sealed class DesktopGridTests
         // There are no groups (owner, 2026-11-17): three cards edge to edge are three widgets. The held one moves
         // alone while nothing is selected; a band takes the cards it touches, and the move carries the selection.
         var view = ViewState.Create("Home");
-        view.Widgets.Add(Card("a", new FracRect(0, 0, 0.1, 0.1)));
-        view.Widgets.Add(Card("b", new FracRect(0.1, 0, 0.1, 0.1)));
-        view.Widgets.Add(Card("c", new FracRect(0.2, 0, 0.1, 0.1)));
-        view.Widgets.Add(Card("lone", new FracRect(0.6, 0.6, 0.1, 0.1)));
+        view.Add(Card("a", new FracRect(0, 0, 0.1, 0.1)));
+        view.Add(Card("b", new FracRect(0.1, 0, 0.1, 0.1)));
+        view.Add(Card("c", new FracRect(0.2, 0, 0.1, 0.1)));
+        view.Add(Card("lone", new FracRect(0.6, 0.6, 0.1, 0.1)));
         string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
         var selection = new DesktopSelection();
         selection.SetLayout(view.Widgets.Select(w => new DesktopBox(KeyOf(w)!, 0, w.Rect.X * 100, w.Rect.Y * 100, w.Rect.W * 100, w.Rect.H * 100)), _ => null);
@@ -335,10 +335,10 @@ public sealed class DesktopGridTests
         Assert.False(DesktopPicks.PicksOnPress(editMode: true, leftButton: true, ctrl: true, shift: false));
 
         var view = ViewState.Create("Home");
-        view.Widgets.Add(Card("clock", new FracRect(0, 0, 0.1, 0.1)));
-        view.Widgets.Add(Card("weather", new FracRect(0.5, 0, 0.1, 0.1)));
-        view.Widgets.Add(Icon("i", @"C:\d\a.txt", new FracRect(0.8, 0.8, 0.05, 0.05)));
-        view.Widgets.Add(Card("tasks", new FracRect(0.3, 0.5, 0.1, 0.1)));
+        view.Add(Card("clock", new FracRect(0, 0, 0.1, 0.1)));
+        view.Add(Card("weather", new FracRect(0.5, 0, 0.1, 0.1)));
+        view.Add(Icon("i", @"C:\d\a.txt", new FracRect(0.8, 0.8, 0.05, 0.05)));
+        view.Add(Card("tasks", new FracRect(0.3, 0.5, 0.1, 0.1)));
         string? KeyOf(WidgetInstance w) => DesktopPicks.KeyOf(w, _ => true);
         var selection = new DesktopSelection();
         selection.SetLayout(view.Widgets.Select(w => new DesktopBox(KeyOf(w)!, 0, w.Rect.X * 100, w.Rect.Y * 100, w.Rect.W * 100, w.Rect.H * 100)), _ => null);
@@ -346,7 +346,7 @@ public sealed class DesktopGridTests
         // Ctrl+clicks, as the card hands them to the selection (a press and its release).
         foreach (var id in new[] { "clock", "weather" })
         {
-            var key = KeyOf(view.Widgets.Find(w => w.Id == id)!)!;
+            var key = KeyOf(view.Widgets.FirstOrDefault(w => w.Id == id)!)!;
             selection.Press(key, ctrl: true, shift: false);
             selection.Release(key);
         }

@@ -48,7 +48,7 @@ public sealed partial class DesktopLayerTests
         var view = ViewState.Create("None");
         view.DesktopIcons = ViewDesktopIcons.None;
         var own = OwnIcon(@"C:\Tools\app.exe", new FracRect(0.5, 0, 0.1, 0.1));
-        view.Widgets.AddRange([Widget(Desk + "a.txt", new FracRect(0, 0, 0.1, 0.1)), own]);
+        view.AddRange([Widget(Desk + "a.txt", new FracRect(0, 0, 0.1, 0.1)), own]);
 
         var repairs = DesktopViews.Repair(view);
 
@@ -110,8 +110,8 @@ public sealed partial class DesktopLayerTests
         var state = ThreeViews(out var all, out var chosen, out _);
         var here = new FracRect(0.3, 0.4, 0.09, 0.125);
         var there = new FracRect(0.6, 0.1, 0.09, 0.125);
-        all.Widgets.AddRange([Widget(Desk + "old.txt", here), Widget(Desk + "gone.txt", there)]);
-        chosen.Widgets.AddRange([Widget(Desk + "old.txt", there), Widget(Desk + "gone.txt", here)]);
+        all.AddRange([Widget(Desk + "old.txt", here), Widget(Desk + "gone.txt", there)]);
+        chosen.AddRange([Widget(Desk + "old.txt", there), Widget(Desk + "gone.txt", here)]);
         state.Desktop.Known = [Desk + "old.txt", Desk + "gone.txt"];
 
         var plan = DesktopReconcile.Plan(state, [File("new.txt")], [(Desk + "old.txt", Desk + "new.txt")]);
@@ -128,7 +128,7 @@ public sealed partial class DesktopLayerTests
     {
         // An undo brought a widget back before its item counted as known.
         var state = ThreeViews(out var all, out _, out _);
-        all.Widgets.Add(Widget(Desk + "a.txt", new FracRect(0.3, 0.4, 0.09, 0.125)));
+        all.Add(Widget(Desk + "a.txt", new FracRect(0.3, 0.4, 0.09, 0.125)));
 
         var plan = DesktopReconcile.Plan(state, [File("a.txt")], []);
         DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
@@ -141,8 +141,8 @@ public sealed partial class DesktopLayerTests
     {
         var state = ThreeViews(out var all, out var chosen, out _);
         var own = OwnIcon(Desk + "a.txt", new FracRect(0.5, 0.5, 0.1, 0.1));
-        all.Widgets.AddRange([Widget(Desk + "a.txt", new FracRect(0, 0, 0.1, 0.1)), Widget(Desk + "b.txt", new FracRect(0.2, 0, 0.1, 0.1)), own]);
-        chosen.Widgets.Add(Widget(Desk + "A.TXT", new FracRect(0, 0, 0.1, 0.1)));
+        all.AddRange([Widget(Desk + "a.txt", new FracRect(0, 0, 0.1, 0.1)), Widget(Desk + "b.txt", new FracRect(0.2, 0, 0.1, 0.1)), own]);
+        chosen.Add(Widget(Desk + "A.TXT", new FracRect(0, 0, 0.1, 0.1)));
 
         Assert.Equal(1, DesktopViews.Hide(all, [Desk + "a.txt"]));
 
@@ -160,7 +160,7 @@ public sealed partial class DesktopLayerTests
     public void S5527_showing_picks_an_item_for_a_chosen_view_at_its_first_free_spot_and_never_twice()
     {
         var state = ThreeViews(out _, out var chosen, out var none);
-        chosen.Widgets.Add(Widget(Desk + "a.txt", new FracRect(0.01, 0.0125, 0.09, 0.125)));
+        chosen.Add(Widget(Desk + "a.txt", new FracRect(0.01, 0.0125, 0.09, 0.125)));
 
         var unplaced = DesktopViews.Fill(chosen.OnlyLayout(), [File("a.txt"), File("b.txt")], Screen, (90, 100), Create);
 
@@ -181,7 +181,7 @@ public sealed partial class DesktopLayerTests
     {
         var view = ViewState.Create("v");
         var a = Widget(Desk + "a.txt", new FracRect(0.3, 0.4, 0.09, 0.125));
-        view.Widgets.Add(a);
+        view.Add(a);
 
         Assert.True(DesktopViews.Set(view, ViewDesktopIcons.Chosen));
 
@@ -197,7 +197,7 @@ public sealed partial class DesktopLayerTests
         var view = ViewState.Create("v");
         view.DesktopIcons = ViewDesktopIcons.Chosen;
         var kept = new FracRect(0.5, 0.5, 0.09, 0.125);
-        view.Widgets.Add(Widget(Desk + "b.txt", kept));
+        view.Add(Widget(Desk + "b.txt", kept));
 
         Assert.True(DesktopViews.Set(view, ViewDesktopIcons.All));
         var unplaced = DesktopViews.Fill(view.OnlyLayout(), [File("c.txt"), File("b.txt"), File("a.txt")], Screen, (90, 100), Create);
@@ -213,7 +213,7 @@ public sealed partial class DesktopLayerTests
     {
         var view = ViewState.Create("v");
         var own = OwnIcon(@"C:\Tools\app.exe", new FracRect(0.5, 0.5, 0.1, 0.1));
-        view.Widgets.AddRange([Widget(Desk + "a.txt", new FracRect(0.3, 0.4, 0.09, 0.125)), own]);
+        view.AddRange([Widget(Desk + "a.txt", new FracRect(0.3, 0.4, 0.09, 0.125)), own]);
 
         Assert.True(DesktopViews.Set(view, ViewDesktopIcons.None));
 

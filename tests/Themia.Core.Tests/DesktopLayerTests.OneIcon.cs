@@ -19,7 +19,7 @@ public sealed partial class DesktopLayerTests
         var copy = Widget(Desk.ToUpperInvariant() + "A.LNK", new FracRect(0.5, 0.5, 0.03, 0.07));
         var own = OwnIcon(@"C:\Tools\app.exe", new FracRect(0.7, 0, 0.03, 0.07));
         var ownTwin = OwnIcon(@"C:\Tools\app.exe", new FracRect(0.8, 0, 0.03, 0.07));
-        view.Widgets.AddRange([first, other, copy, own, ownTwin]);
+        view.AddRange([first, other, copy, own, ownTwin]);
 
         var repairs = DesktopViews.Repair(view);
 
@@ -34,7 +34,7 @@ public sealed partial class DesktopLayerTests
         var state = TwoViews(out var home, out var work);
         var icon = Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07));
         var card = new WidgetInstance { Id = "card", Config = new OtherConfig(), Rect = new FracRect(0.3, 0.3, 0.1, 0.1) };
-        home.Widgets.AddRange([icon, card]);
+        home.AddRange([icon, card]);
 
         var pasted = Widget(Desk + "a.lnk", new FracRect(0.4, 0.5, 0.03, 0.07));
         var cardCopy = new WidgetInstance { Id = "card2", Config = new OtherConfig(), Rect = new FracRect(0.6, 0.6, 0.1, 0.1) };
@@ -55,8 +55,8 @@ public sealed partial class DesktopLayerTests
         var state = TwoViews(out var home, out var work);
         var there = Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07));
         var moving = Widget(Desk + "a.lnk", new FracRect(0.5, 0.5, 0.03, 0.07));
-        work.Widgets.Add(there);
-        home.Widgets.Add(moving);
+        work.Add(there);
+        home.Add(moving);
 
         var snapshot = new WidgetInstance { Id = moving.Id, Config = moving.Config.Clone(), Rect = new FracRect(0.2, 0.2, 0.03, 0.07) };
         state.ApplyPlacement(new PastePlan([snapshot], [moving.Id], [moving.Id]), work.Id, v => v.OnlyLayout());
@@ -70,7 +70,7 @@ public sealed partial class DesktopLayerTests
     public void S13015_a_pasted_icon_of_an_item_in_a_fence_stays_in_the_fence()
     {
         var state = TwoViews(out var home, out _);
-        home.Widgets.Add(new WidgetInstance { Id = "fence", Config = new FenceFake { Items = [Desk + "a.lnk"] }, Rect = new FracRect(0.5, 0.1, 0.3, 0.3) });
+        home.Add(new WidgetInstance { Id = "fence", Config = new FenceFake { Items = [Desk + "a.lnk"] }, Rect = new FracRect(0.5, 0.1, 0.3, 0.3) });
 
         state.ApplyPlacement(new PastePlan([Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07))], [], []), home.Id, v => v.OnlyLayout());
 
@@ -81,7 +81,7 @@ public sealed partial class DesktopLayerTests
     public void S13015_items_laid_free_or_stood_in_for_never_give_a_view_a_second_icon()
     {
         var view = ViewState.Create("Home");
-        view.Widgets.Add(Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07)));
+        view.Add(Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07)));
 
         var unplaced = DesktopFences.LayFree(view.OnlyLayout(), [File("a.lnk"), File("b.lnk")], null, null, Screen, (90, 100), Create);
 
@@ -93,7 +93,7 @@ public sealed partial class DesktopLayerTests
     public void S13015_a_rename_onto_a_key_the_view_shows_leaves_one_icon()
     {
         var state = TwoViews(out var home, out _);
-        home.Widgets.AddRange([Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07)), Widget(Desk + "b.lnk", new FracRect(0, 0.1, 0.03, 0.07))]);
+        home.AddRange([Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07)), Widget(Desk + "b.lnk", new FracRect(0, 0.1, 0.03, 0.07))]);
         state.Desktop.Known = [Desk + "a.lnk", Desk + "b.lnk"];
 
         var plan = DesktopReconcile.Plan(state, [File("b.lnk")], [(Desk + "a.lnk", Desk + "b.lnk")]);

@@ -60,7 +60,7 @@ public sealed class ClipboardHostTests : IDisposable
         var state = AppState.CreateDefault();
         foreach (var view in state.Views)
         {
-            view.Widgets.Clear();
+            view.RemoveAll(_ => true);
         }
 
         Assert.Null(ClipboardInterest.Capacity(state));
@@ -69,19 +69,19 @@ public sealed class ClipboardHostTests : IDisposable
         var hidden = ViewState.Create("Hidden");
         var small = WidgetInstance.Create(new WidgetId("clipboard"), new FracRect(0, 0, 0.2, 0.2));
         ((ClipboardConfig)small.Config).Capacity = 10;
-        hidden.Widgets.Add(small);
+        hidden.Add(small);
         state.Views.Add(hidden);
         Assert.Equal(10, ClipboardInterest.Capacity(state));
 
         var large = WidgetInstance.Create(new WidgetId("clipboard"), new FracRect(0, 0, 0.2, 0.2));
         ((ClipboardConfig)large.Config).Capacity = 120;
-        state.Views[0].Widgets.Add(large);
+        state.Views[0].Add(large);
         Assert.Equal(120, ClipboardInterest.Capacity(state));
 
         // Any other widget wants nothing of the clipboard.
-        hidden.Widgets.Clear();
-        state.Views[0].Widgets.Clear();
-        state.Views[0].Widgets.Add(WidgetInstance.Create(new WidgetId("notes"), new FracRect(0, 0, 0.2, 0.2)));
+        hidden.RemoveAll(_ => true);
+        state.Views[0].RemoveAll(_ => true);
+        state.Views[0].Add(WidgetInstance.Create(new WidgetId("notes"), new FracRect(0, 0, 0.2, 0.2)));
         Assert.Null(ClipboardInterest.Capacity(state));
     }
 

@@ -32,9 +32,9 @@ public sealed class FenceSourceTests
     {
         var view = ViewState.Create("Home");
         var state = new AppState { Views = [view], ActiveViewId = view.Id };
-        view.Widgets.AddRange([Icon("a.png"), Icon("b.txt"), Icon("c.jpg")]);
+        view.AddRange([Icon("a.png"), Icon("b.txt"), Icon("c.jpg")]);
         var (widget, fence) = Fence("pics", FenceSource.Desktop, FenceFileType.Images);
-        view.Widgets.Add(widget);
+        view.Add(widget);
         IReadOnlyList<DesktopItem> listing = [File("a.png"), File("b.txt"), File("c.jpg")];
 
         Assert.Empty(DesktopFences.Collect(state, listing));
@@ -63,7 +63,7 @@ public sealed class FenceSourceTests
         held.Items.Add(Desk + "a.png");
         held.Items.Add(Desk + "gone.png");
         var (collectWidget, collect) = Fence("collect", FenceSource.Desktop, FenceFileType.Images);
-        view.Widgets.AddRange([heldWidget, collectWidget]);
+        view.AddRange([heldWidget, collectWidget]);
 
         DesktopFences.Collect(state, [File("a.png"), File("d.png")], key => new WidgetInstance { Id = Guid.NewGuid().ToString("n"), Config = new DeskIconFake { Item = key }, Rect = new FracRect(0, 0, 0, 0) });
 
@@ -78,7 +78,7 @@ public sealed class FenceSourceTests
         var state = new AppState { Views = [view], ActiveViewId = view.Id };
         var (widget, fence) = Fence("search", FenceSource.Search, FenceFileType.Images);
         fence.Items.Add(Desk + "a.png");
-        view.Widgets.Add(widget);
+        view.Add(widget);
 
         var released = DesktopFences.Collect(state, [File("a.png")]);
 

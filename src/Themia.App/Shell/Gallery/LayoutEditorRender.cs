@@ -43,7 +43,7 @@ internal static class LayoutEditorRender
         var view = ViewState.Create("Desktop");
         var widget = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.1, 0.1, 0.2, 0.2));
         widget.Config = StateJson.Merged(widget.Config, run.Has("--empty") ? EmptyLayout : DemoAppLayout);
-        view.Widgets.Add(widget);
+        view.Add(widget);
         var itemId = JsonNode.Parse(JsonSerializer.Serialize(widget.Config, StateJson.WidgetConfig))?["itemId"]?.GetValue<string>()
             ?? throw new InvalidOperationException("the demo layout has no id");
 

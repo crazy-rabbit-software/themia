@@ -69,7 +69,7 @@ internal static class ScreenFitCheck
             Directory.CreateDirectory(outDir);
             var state = AppState.CreateDefault();
             var view = state.Views[0];
-            view.Widgets.Clear();
+            view.RemoveAll(_ => true);
             view.MadeOn = null;
             var viewId = view.Id;
 
@@ -118,7 +118,7 @@ internal static class ScreenFitCheck
             var lone = At(0.45, 0.55);
             var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.7, 0.12, 3 * box.W, 0.3), false, layout, box));
             var widgets = new (string Name, WidgetInstance Widget)[] { ("pair-a", pairA), ("pair-b", pairB), ("lone", lone), ("fence", fence) };
-            host.Mutate(s => s.FindView(viewId)!.Widgets.AddRange(widgets.Select(it => it.Widget)), undo: null);
+            host.Mutate(s => { foreach (var it in widgets) { s.FindView(viewId)!.Add(it.Widget); } }, undo: null);
             await stand.ReadyAsync("the widgets added").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the surfaces settled").ConfigureAwait(true);
@@ -205,7 +205,7 @@ internal static class ScreenFitCheck
                 from.MadeOn = new SizeDip(1280, 720);
                 var fromScreen = new ScreenMetrics(1280, 720);
                 var copy = WidgetInstance.Create(Clock, PlacementPayload.NewSize(Clock, 200, 160, fromScreen, new PlacementSizes(1)) with { X = 0.1, Y = 0.1 });
-                from.Widgets.Add(copy);
+                from.Add(copy);
                 var pasted = Assert(PlacementPayload.FromView(from.Layouts.Single(), [copy.Id], PlacementMode.Copy)!.Plan(0.5, 0.3, there, sizes).Added)[0].Rect;
                 var dipsBefore = (copy.Rect.W * 1280, copy.Rect.H * 720);
                 var dipsAfter = (pasted.W * there.Width, pasted.H * there.Height);
@@ -217,7 +217,7 @@ internal static class ScreenFitCheck
                 var gallery = ViewState.Create("gallery");
                 gallery.MadeOn = display.Shown;
                 var card = WidgetInstance.Create(Clock, PlacementPayload.NewSize(Clock, 200, 160, display, new PlacementSizes(1)) with { X = 0.3, Y = 0.4 });
-                gallery.Widgets.Add(card);
+                gallery.Add(card);
                 var held = (X: card.Rect.X + (card.Rect.W / 3), Y: card.Rect.Y + (card.Rect.H / 2));
                 var payload = PlacementPayload.ForGallery(gallery.Layouts.Single(), [card.Id], held.X, held.Y, display.Shown)!;
                 var ghost = payload.Outlines(held.X, held.Y, there, sizes)[0].Rect;

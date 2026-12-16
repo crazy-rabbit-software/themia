@@ -70,8 +70,8 @@ public sealed class DesktopFencesTests
     public void S13001_a_fences_items_are_shown_on_its_view_and_never_offered_or_laid_free_there()
     {
         var home = ViewState.Create("Home");
-        home.Widgets.Add(Fence("f", "a.txt"));
-        home.Widgets.Add(Icon("b.txt", new FracRect(0, 0, 0.09, 0.125)));
+        home.Add(Fence("f", "a.txt"));
+        home.Add(Icon("b.txt", new FracRect(0, 0, 0.09, 0.125)));
 
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], DesktopViews.Shown(home).Order());
         Assert.Equal([Desk + "b.txt"], DesktopViews.Free(home));
@@ -89,8 +89,8 @@ public sealed class DesktopFencesTests
     {
         var home = ViewState.Create("Home");
         var fence = Fence("f", "a.txt");
-        home.Widgets.Add(fence);
-        home.Widgets.Add(Icon("b.txt", new FracRect(0, 0, 0.09, 0.125)));
+        home.Add(fence);
+        home.Add(Icon("b.txt", new FracRect(0, 0, 0.09, 0.125)));
 
         DesktopViews.Set(home, ViewDesktopIcons.None);
 
@@ -106,8 +106,8 @@ public sealed class DesktopFencesTests
         var work = ViewState.Create("Work");
         var target = Fence("f", "x.txt", "y.txt");
         var other = Fence("g", "b.txt");
-        home.Widgets.AddRange([target, other, Icon("a.txt", new FracRect(0, 0, 0.09, 0.125))]);
-        work.Widgets.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
+        home.AddRange([target, other, Icon("a.txt", new FracRect(0, 0, 0.09, 0.125))]);
+        work.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
 
         var added = DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "a.txt", Desk + "b.txt"], 1, Make);
 
@@ -128,7 +128,7 @@ public sealed class DesktopFencesTests
     {
         var home = ViewState.Create("Home");
         var fence = Fence("f", "a", "b", "c", "d");
-        home.Widgets.Add(fence);
+        home.Add(fence);
 
         // "a" dropped before "d" (index 3 of the order as shown): it goes between c and d.
         Assert.Equal(0, DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "a"], 3, Make));
@@ -145,7 +145,7 @@ public sealed class DesktopFencesTests
     public void S13005_a_move_into_a_fence_that_is_not_on_the_view_changes_nothing()
     {
         var home = ViewState.Create("Home");
-        home.Widgets.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
+        home.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
 
         Assert.Equal(0, DesktopFences.MoveIn(home.OnlyLayout(), "nope", [Desk + "a.txt"], 0));
         Assert.Equal(["a.txt"], FreeKeys(home));
@@ -158,7 +158,7 @@ public sealed class DesktopFencesTests
     {
         var home = ViewState.Create("Home");
         var fence = Fence("f", "a.txt", "b.txt");
-        home.Widgets.Add(fence);
+        home.Add(fence);
 
         var left = DesktopFences.TakeOut(home, [Desk + "a.txt"]);
         var unplaced = DesktopFences.LayFree(home.OnlyLayout(), [File("a.txt")], 0.2, 0.5, Screen, (90, 100), Create);
@@ -179,10 +179,10 @@ public sealed class DesktopFencesTests
     {
         var home = ViewState.Create("Home");
         var fence = Fence("f", "a.txt", "b.txt", "c.txt");
-        home.Widgets.Add(fence);
+        home.Add(fence);
         var wall = new WidgetInstance { Id = "clock", Config = new OtherConfig(), Rect = new FracRect(0, 0, 0.45, 1) };
-        home.Widgets.Add(wall);
-        home.Widgets.Remove(fence);
+        home.Add(wall);
+        home.Remove(fence.Id);
 
         var unplaced = DesktopFences.LayFree(home.OnlyLayout(), [File("a.txt"), File("b.txt"), File("c.txt")], fence.X + 0.045, fence.Y + 0.0625, Screen, (90, 100), Create);
 
@@ -251,7 +251,7 @@ public sealed class DesktopFencesTests
         F(pictures).Rules.Types.Add(FenceFileType.Images);
         var anything = Fence("any");
         F(anything).Rules.NameContains = "photo";
-        home.Widgets.AddRange([pictures, anything]);
+        home.AddRange([pictures, anything]);
 
         var plan = DesktopReconcile.Plan(state, [File("holiday photo.jpg"), File("photo list.txt"), File("plain.txt")], []);
         DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
@@ -273,7 +273,7 @@ public sealed class DesktopFencesTests
         var state = new AppState { Views = [home], ActiveViewId = home.Id };
         var docs = Fence("docs");
         F(docs).Rules.Types.Add(FenceFileType.Documents);
-        home.Widgets.Add(docs);
+        home.Add(docs);
 
         DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("a.pdf"), File("b.png")], []), Screen, (90, 100), Create);
 
@@ -289,7 +289,7 @@ public sealed class DesktopFencesTests
         var target = Fence("target");
         var images = Fence("images");
         F(images).Rules.Types.Add(FenceFileType.Images);
-        home.Widgets.AddRange([images, target]);
+        home.AddRange([images, target]);
         var plan = DesktopReconcile.Plan(state, [File("x.png")], []);
 
         DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create, [new DesktopLandingSpot(home.Id, null, null, Fence: "target")], _ => Screen);
@@ -306,7 +306,7 @@ public sealed class DesktopFencesTests
         var state = new AppState { Views = [home], ActiveViewId = home.Id };
         var images = Fence("images");
         F(images).Rules.Types.Add(FenceFileType.Images);
-        home.Widgets.Add(images);
+        home.Add(images);
 
         DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, [File("x.png")], []), Screen, (90, 100), Create, [new DesktopLandingSpot(home.Id, 0.2, 0.5)], _ => Screen);
 
@@ -322,7 +322,7 @@ public sealed class DesktopFencesTests
         var home = ViewState.Create("Home");
         var state = new AppState { Views = [home], ActiveViewId = home.Id };
         var fence = Fence("f", "a.txt", "b.txt", "c.txt");
-        home.Widgets.Add(fence);
+        home.Add(fence);
         state.Desktop.Known = [Desk + "a.txt", Desk + "b.txt", Desk + "c.txt"];
 
         var plan = DesktopReconcile.Plan(state, [File("a.txt"), File("B2.txt"), File("c.txt")], [(Desk + "b.txt", Desk + "B2.txt")]);
@@ -339,7 +339,7 @@ public sealed class DesktopFencesTests
         var home = ViewState.Create("Home");
         var state = new AppState { Views = [home], ActiveViewId = home.Id };
         var fence = Fence("f", "a.txt", "gone.txt", "back.txt");
-        home.Widgets.Add(fence);
+        home.Add(fence);
         state.Desktop.Known = [Desk + "a.txt", Desk + "gone.txt", Desk + "back.txt"];
         var expected = new HashSet<string>([Desk + "back.txt"], DesktopItemKeys.Comparer);
 
@@ -365,11 +365,11 @@ public sealed class DesktopFencesTests
         F(second).OpenHeight = double.NaN;
         F(second).Sort = (DesktopSortBy)77;
         F(second).Rules.Extensions = ["PDF", "*.docx", "bad.ext", "pdf"];
-        home.Widgets.AddRange([first, second, Icon("c.txt", new FracRect(0, 0, 0.09, 0.125)), Icon("d.txt", new FracRect(0.2, 0, 0.09, 0.125))]);
+        home.AddRange([first, second, Icon("c.txt", new FracRect(0, 0, 0.09, 0.125)), Icon("d.txt", new FracRect(0.2, 0, 0.09, 0.125))]);
 
         // Another view may hold the same item in a fence of its own.
         var elsewhere = Fence("h", "a.txt");
-        work.Widgets.Add(elsewhere);
+        work.Add(elsewhere);
 
         var repairs = DesktopFences.Repair(state);
 

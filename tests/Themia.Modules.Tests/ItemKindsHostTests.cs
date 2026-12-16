@@ -29,7 +29,7 @@ public sealed class ItemKindsHostTests
         {
             var widget = WidgetInstance.Create(kinds[i], new FracRect(0, 0, 0.1, 0.1));
             widget.Id = $"w{i}";
-            view.Widgets.Add(widget);
+            view.Add(widget);
         }
 
         var selection = new WidgetSelection();

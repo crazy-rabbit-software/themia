@@ -48,7 +48,7 @@ public sealed class HabitHostTests : IDisposable
         var widget = WidgetInstance.Create(kind, new FracRect(0.1, 0.1, 0.2, 0.2));
 
         fill((T)widget.Config);
-        view.Widgets.Add(widget);
+        view.Add(widget);
 
         var store = NewStore();
         store.SaveSoon(StateSnapshot.Take(state));

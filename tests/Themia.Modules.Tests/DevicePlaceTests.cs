@@ -41,7 +41,7 @@ public sealed class DevicePlaceTests
     private static AppState State(params WidgetInstance[] widgets)
     {
         var view = ViewState.Create("Places");
-        view.Widgets.AddRange(widgets);
+        view.AddRange(widgets);
         var state = new AppState();
         state.Views.Clear();
         state.Views.Add(view);

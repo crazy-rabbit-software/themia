@@ -347,8 +347,8 @@ public class MailFeedTests
     private static JsonNode StateWithMail(string configJson)
     {
         var state = AppState.CreateDefault();
-        state.Views[0].Widgets.Add(WidgetInstance.Create(new WidgetId("email"), new FracRect(0.1, 0.1, 0.2, 0.2)));
-        state.Views[0].Widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.1, 0.2, 0.2)));
+        state.Views[0].Add(WidgetInstance.Create(new WidgetId("email"), new FracRect(0.1, 0.1, 0.2, 0.2)));
+        state.Views[0].Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.1, 0.2, 0.2)));
 
         var document = JsonNode.Parse(SettingsTransfer.Serialize(state))!;
         var mail = document["views"]![0]!["widgets"]!.AsArray().First(w => w!["config"]!["kind"]!.GetValue<string>() == new WidgetId("email").Value)!;
@@ -372,7 +372,7 @@ public class MailFeedTests
             SortOrder = MailSortOrder.OldestFirst,
             PartOrder = [Themia.Sdk.Items.ItemPart.End, Themia.Sdk.Items.ItemPart.Title],
         };
-        state.Views[0].Widgets.Add(widget);
+        state.Views[0].Add(widget);
 
         var json = SettingsTransfer.Serialize(state);
 

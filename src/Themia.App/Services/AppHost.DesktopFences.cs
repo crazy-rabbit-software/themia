@@ -54,7 +54,7 @@ internal sealed partial class AppHost : IDesktopFences
     {
         foreach (var view in state.Views)
         {
-            if (!view.Widgets.Exists(w => w.Config is IHoldsDesktopItems))
+            if (!view.Widgets.Any(w => w.Config is IHoldsDesktopItems))
             {
                 continue;
             }
@@ -95,7 +95,7 @@ internal sealed partial class AppHost : IDesktopFences
     internal Func<FracRect, FracRect>? DropCellFor(DesktopWindow surface, IReadOnlyCollection<WidgetInstance> moving)
     {
         var layout = surface.Layout;
-        if (!layout.Widgets.Exists(w => w.Config is IHoldsDesktopItems) || moving.Any(w => w.Config is not IDesktopItemConfig))
+        if (!layout.Widgets.Any(w => w.Config is IHoldsDesktopItems) || moving.Any(w => w.Config is not IDesktopItemConfig))
         {
             return null;
         }
@@ -140,7 +140,7 @@ internal sealed partial class AppHost : IDesktopFences
     }
 
     /// <summary>[S-15666] The layouts' fences as last looked up, with the widget list and count they were looked up from.</summary>
-    private readonly Dictionary<ViewLayout, (FenceIndex Index, List<WidgetInstance> Widgets, int Count)> _fenceIndexes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ViewLayout, (FenceIndex Index, IReadOnlyList<WidgetInstance> Widgets, int Count)> _fenceIndexes = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>[S-15666] How deep changes are being written: what is asked of the fences then is looked up afresh.</summary>
     private int _writing;
@@ -276,7 +276,7 @@ internal sealed partial class AppHost : IDesktopFences
         var count = fence.Items.Count;
         Mutate(_ =>
         {
-            layout.View.Widgets.Remove(widget);
+            layout.View.Remove(widget.Id);
             if (putBack)
             {
                 PutBackFenceItems(layout, widget);
@@ -459,7 +459,7 @@ internal sealed partial class AppHost : IDesktopFences
         var widget = WidgetInstance.Create(kind.Id, snapped);
         Mutate(_ =>
         {
-            view.Widgets.Add(widget);
+            view.Add(widget);
             if (keys.Count > 0)
             {
                 DesktopFences.MoveIn(EditLayout(view, surface.Surface), widget.Id, keys, 0, FenceIcon);

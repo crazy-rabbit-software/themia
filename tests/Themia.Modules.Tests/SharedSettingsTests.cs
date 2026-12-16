@@ -254,7 +254,7 @@ public sealed class SharedSettingsTests
     private static (AppState State, ViewState View) Station()
     {
         var view = ViewState.Create("v");
-        view.Widgets.AddRange([Widget("weatherNow", "now"), Widget("weatherHumidity", "facts"), Widget("weatherForecast", "days"), Widget("rainNextHour", "rain"), Widget("clock", "clock")]);
+        view.AddRange([Widget("weatherNow", "now"), Widget("weatherHumidity", "facts"), Widget("weatherForecast", "days"), Widget("rainNextHour", "rain"), Widget("clock", "clock")]);
         return (new AppState { Views = [view] }, view);
     }
 
@@ -285,7 +285,7 @@ public sealed class SharedSettingsTests
     public void S2379_the_item_base_is_the_style_tabs_for_one_kind_and_shared_for_several_kinds()
     {
         var view = ViewState.Create("v");
-        view.Widgets.AddRange([Widget("battery", "b1"), Widget("battery", "b2"), Widget("recycleBin", "bin"), Widget("clock", "c1"), Widget("clock", "c2")]);
+        view.AddRange([Widget("battery", "b1"), Widget("battery", "b2"), Widget("recycleBin", "bin"), Widget("clock", "c1"), Widget("clock", "c2")]);
         ((Themia.Sdk.Bases.IItemBase)view.Find("b2")!.Config).Base = Themia.Sdk.Bases.ItemBase.Tile;
         var state = new AppState { Views = [view] };
 
@@ -356,7 +356,7 @@ public sealed class SharedSettingsTests
         var (state, view) = Station();
         var a = Widget("sun", "sun");
         var b = Widget("moonrise", "moon");
-        view.Widgets.AddRange([a, b]);
+        view.AddRange([a, b]);
 
         var several = SelectionPage.Of(state, Selecting(view, "sun", "moon"), view.OnlyLayout())!;
         Assert.Equal(SelectionKind.Several, several.Kind);

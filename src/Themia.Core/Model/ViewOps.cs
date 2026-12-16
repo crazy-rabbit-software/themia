@@ -32,7 +32,7 @@ public static class ViewOps
 
         foreach (var widget in source.Widgets)
         {
-            copy.Widgets.Add(widget.Clone());
+            copy.Add(widget.Clone());
         }
 
         state.Views.Insert(index + 1, copy);

@@ -33,7 +33,7 @@ public sealed class CalendarHostTests
     private static JsonNode StateWith(WidgetId kind, string configJson)
     {
         var state = AppState.CreateDefault();
-        state.Views[0].Widgets.Add(WidgetInstance.Create(kind, new FracRect(0.1, 0.1, 0.2, 0.2)));
+        state.Views[0].Add(WidgetInstance.Create(kind, new FracRect(0.1, 0.1, 0.2, 0.2)));
         var document = JsonNode.Parse(SettingsTransfer.Serialize(state))!;
         var widget = document["views"]![0]!["widgets"]!.AsArray().First(w => w!["config"]!["kind"]!.GetValue<string>() == kind.Value)!;
         widget["config"] = JsonNode.Parse(configJson);
@@ -115,8 +115,8 @@ public sealed class CalendarHostTests
         var agenda = WidgetInstance.Create(Agenda, new FracRect(0.4, 0.1, 0.2, 0.2));
         agenda.Id = "agenda";
         agenda.Config = new CalendarAgendaConfig { AgendaDays = 2 };
-        state.Views[0].Widgets.Add(week);
-        state.Views[0].Widgets.Add(agenda);
+        state.Views[0].Add(week);
+        state.Views[0].Add(agenda);
 
         var parsed = StateDocument.Parse(SettingsTransfer.Serialize(state));
         T Of<T>(string id) => Assert.IsType<T>(parsed.State!.Views[0].Widgets.First(w => w.Id == id).Config);

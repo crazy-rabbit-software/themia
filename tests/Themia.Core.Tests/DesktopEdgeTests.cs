@@ -187,10 +187,10 @@ public sealed class DesktopEdgeTests
     public void S5560_an_unplugged_displays_items_get_stand_ins_on_the_primary_and_keep_their_cells_there()
     {
         var state = TwoDisplays(out var home, out var side);
-        home.Widgets.Add(Item("a.txt", 0, 0));
+        home.Add(Item("a.txt", 0, 0));
         var b = Item("b.txt", 0.5, 0.5);
         var c = Item("c.txt", 0.5, 0.2);
-        side.Widgets.AddRange([b, c]);
+        side.AddRange([b, c]);
 
         Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
 
@@ -214,7 +214,7 @@ public sealed class DesktopEdgeTests
     public void S5561_a_display_back_takes_its_stand_ins_away_and_its_view_is_as_it_was()
     {
         var state = TwoDisplays(out var home, out var side);
-        side.Widgets.Add(Item("b.txt", 0.5, 0.5));
+        side.Add(Item("b.txt", 0.5, 0.5));
         Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
         Assert.Single(home.Widgets);
 
@@ -230,7 +230,7 @@ public sealed class DesktopEdgeTests
     public void S5561_a_stand_in_the_user_moved_is_theirs_and_stays_when_the_display_is_back()
     {
         var state = TwoDisplays(out var home, out var side);
-        side.Widgets.Add(Item("b.txt", 0.5, 0.5));
+        side.Add(Item("b.txt", 0.5, 0.5));
         Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
         home.Widgets[0].Rect = new FracRect(0.3, 0.3, 0.1, 0.1);
 
@@ -246,9 +246,9 @@ public sealed class DesktopEdgeTests
         // A third view with no display: per view, by the user's choice; only an unplugged display's view is stranded.
         var state = TwoDisplays(out var home, out var side);
         var spare = ViewState.Create("Spare");
-        spare.Widgets.Add(Item("c.txt", 0, 0));
+        spare.Add(Item("c.txt", 0, 0));
         state.Views.Add(spare);
-        side.Widgets.Add(Item("b.txt", 0, 0));
+        side.Add(Item("b.txt", 0, 0));
 
         Settle(state, ["main", "side"], new DesktopShownView(home.OnlyLayout(), Screen), new DesktopShownView(side.OnlyLayout(), Screen));
 
@@ -259,9 +259,9 @@ public sealed class DesktopEdgeTests
     public void S5560_an_item_already_shown_on_a_connected_display_gets_no_stand_in()
     {
         var state = TwoDisplays(out var home, out var side);
-        home.Widgets.Add(Item("b.txt", 0, 0));
-        side.Widgets.Add(Item("b.txt", 0.5, 0.5));
-        side.Widgets.Add(Item("gone.txt", 0.5, 0.1)); // not listed: the reconcile's to remove, never a stand-in
+        home.Add(Item("b.txt", 0, 0));
+        side.Add(Item("b.txt", 0.5, 0.5));
+        side.Add(Item("gone.txt", 0.5, 0.1)); // not listed: the reconcile's to remove, never a stand-in
 
         Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
 
@@ -296,7 +296,7 @@ public sealed class DesktopEdgeTests
         var state = TwoDisplays(out var home, out _);
         var low = Item("a.txt", 0, 0.9);
         var other = new WidgetInstance { Id = "clock", Config = new OtherConfig(), Rect = new FracRect(0.5, 0.85, 0.3, 0.15) };
-        home.Widgets.AddRange([low, other]);
+        home.AddRange([low, other]);
 
         // The taskbar now takes the bottom tenth.
         var shrunk = new ScreenMetrics(900, 1100) { Allowed = new FracRect(0, 0, 1, 0.9) };
@@ -315,7 +315,7 @@ public sealed class DesktopEdgeTests
     {
         var state = TwoDisplays(out var home, out _);
         var item = Item("a.txt", 0.3, 0.4);
-        home.Widgets.Add(item);
+        home.Add(item);
 
         var plan = Settle(state, ["main"], new DesktopShownView(home.OnlyLayout(), Screen));
 

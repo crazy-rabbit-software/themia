@@ -82,7 +82,7 @@ internal sealed partial class AppHost
         var widget = WidgetInstance.Create(kind, area);
         LassoArea.Fill(widget, area, surface.Metrics, surface.ContentScaleOf(widget));
         var viewId = surface.CurrentViewId;
-        Mutate(state => (state.FindView(viewId) ?? state.ActiveView()).Widgets.Add(widget), undo: UndoAction.Add);
+        Mutate(state => (state.FindView(viewId) ?? state.ActiveView()).Add(widget), undo: UndoAction.Add);
         SelectMany(viewId, [widget.Id]);
         Log.Info(Scope, $"a {kind} widget was laid into a lassoed area");
         return true;

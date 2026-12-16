@@ -17,11 +17,11 @@ public sealed class OnlineFamilyTests
     public void S5101_each_kind_asks_its_own_source_and_never_the_weather()
     {
         var view = ViewState.Create("Online");
-        view.Widgets.Add(WidgetInstance.Create(new Sdk.WidgetId("airQuality"), new Geometry.FracRect(0, 0, 0.2, 0.2)));
-        view.Widgets.Add(WidgetInstance.Create(new Sdk.WidgetId("rainNextHour"), new Geometry.FracRect(0.3, 0, 0.2, 0.2)));
+        view.Add(WidgetInstance.Create(new Sdk.WidgetId("airQuality"), new Geometry.FracRect(0, 0, 0.2, 0.2)));
+        view.Add(WidgetInstance.Create(new Sdk.WidgetId("rainNextHour"), new Geometry.FracRect(0.3, 0, 0.2, 0.2)));
         var rate = WidgetInstance.Create(new Sdk.WidgetId("stock"), new Geometry.FracRect(0.6, 0, 0.2, 0.2));
         ((StockConfig)rate.Config).Shows = StockShows.ExchangeRate;
-        view.Widgets.Add(rate);
+        view.Add(rate);
 
         foreach (var w in view.Widgets)
         {

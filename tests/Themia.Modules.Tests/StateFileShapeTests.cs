@@ -46,8 +46,8 @@ public sealed class StateFileShapeTests
             DesktopIcons = ViewDesktopIcons.Chosen,
             MadeOn = new SizeDip(2560, 1440),
         };
-        home.Widgets.Add(clock);
-        home.Widgets.Add(note);
+        home.Add(clock);
+        home.Add(note);
 
         var work = new ViewState { Id = "v-work", Name = "Work" };
 

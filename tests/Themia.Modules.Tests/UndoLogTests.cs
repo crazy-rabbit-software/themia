@@ -122,8 +122,8 @@ public sealed class UndoLogTests
         var view = ViewState.Create("Desk");
         var clock = WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.2, 0.2));
         var notes = WidgetInstance.Create(new WidgetId("notes"), new FracRect(0.5, 0.1, 0.2, 0.3));
-        view.Widgets.Add(clock);
-        view.Widgets.Add(notes);
+        view.Add(clock);
+        view.Add(notes);
         var state = new AppState { Views = [view], ActiveViewId = view.Id };
         return (state, view, clock);
     }
@@ -149,13 +149,13 @@ public sealed class UndoLogTests
         ((NotesConfig)notes.Config).NoteId = "keep me";
         var history = new LayoutHistory(state);
 
-        view.Widgets.Remove(notes);
+        view.Remove(notes.Id);
         Assert.True(history.Commit(state, UndoAction.Delete));
 
         Assert.Equal(UndoAction.Delete, history.Undo(state));
 
         var back = Assert.Single(state.Views[0].Widgets, w => w.Id == notes.Id);
-        Assert.Equal(1, state.Views[0].Widgets.IndexOf(back));
+        Assert.Equal(1, state.Views[0].Widgets.ToList().IndexOf(back));
         Assert.Equal(notes.Rect, back.Rect);
         Assert.Equal("keep me", ((NotesConfig)back.Config).NoteId);
     }
@@ -170,7 +170,7 @@ public sealed class UndoLogTests
         clock.Align = ContentAlign.Center;
         var history = new LayoutHistory(state);
 
-        view.Widgets.Remove(clock);
+        view.Remove(clock.Id);
         Assert.True(history.Commit(state, UndoAction.Delete));
         Assert.Equal(UndoAction.Delete, history.Undo(state));
 
@@ -271,7 +271,7 @@ public sealed class UndoLogTests
     {
         var (state, _, _) = Desk();
         var second = ViewState.Create("Second");
-        second.Widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.2, 0.2)));
+        second.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.2, 0.2)));
         state.Views.Add(second);
         state.MonitorViews["display-2"] = second.Id;
         state.DefaultViewForNewDisplays = second.Id;
@@ -335,8 +335,8 @@ public sealed class UndoLogTests
         state.Views.Add(other);
         var history = new LayoutHistory(state);
 
-        view.Widgets.Remove(clock);
-        other.Widgets.Add(clock);
+        view.Remove(clock.Id);
+        other.Add(clock);
         history.Commit(state, UndoAction.Move);
 
         history.Undo(state);

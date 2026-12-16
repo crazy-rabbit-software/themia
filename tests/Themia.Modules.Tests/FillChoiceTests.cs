@@ -366,7 +366,7 @@ public sealed class FillChoiceTests
         var a = Widget("a", FillChoice.Of("#112233", 1));
         var b = Widget("b");
         a.Background = b.Background = FillChoice.Transparent();
-        view.Widgets.AddRange([a, b]);
+        view.AddRange([a, b]);
         var state = new AppState { Views = [view] };
         var selection = new WidgetSelection();
 
@@ -387,7 +387,7 @@ public sealed class FillChoiceTests
         var view = ViewState.Create("v");
         var a = Widget("a");
         var b = Widget("b");
-        view.Widgets.AddRange([a, b]);
+        view.AddRange([a, b]);
         var fill = FillChoice.Of("#FF8800", 0.5);
 
         Assert.Equal(2, QuickSet.SetBackground(view, ["a", "b", "elsewhere"], fill));

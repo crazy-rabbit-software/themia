@@ -53,7 +53,7 @@ public static class WidgetTransfer
                     continue;
                 }
 
-                view.Widgets.Remove(widget);
+                view.Remove(widget.Id);
                 removed.Add(widget);
                 break;
             }
@@ -73,7 +73,7 @@ public static class WidgetTransfer
             var landing = original ?? planned;
             if (!OneIconPerItem(target, landing))
             {
-                target.View.Widgets.Add(landing);
+                target.View.Add(landing);
             }
         }
 
@@ -81,7 +81,7 @@ public static class WidgetTransfer
         {
             if (!OneIconPerItem(target, widget))
             {
-                target.View.Widgets.Add(widget);
+                target.View.Add(widget);
             }
         }
     }
@@ -98,7 +98,7 @@ public static class WidgetTransfer
             return false;
         }
 
-        if (target.Widgets.Find(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && Sdk.DesktopItemKeys.Comparer.Equals(c.Item, config.Item)) is { } free)
+        if (target.Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && Sdk.DesktopItemKeys.Comparer.Equals(c.Item, config.Item)) is { } free)
         {
             free.Rect = landing.Rect;
         }
