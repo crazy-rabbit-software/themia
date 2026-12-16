@@ -33,7 +33,7 @@ public sealed class VolumeModule : IWidgetModule
         Description = VolumeStr.WidgetsA_Catalog_Volume_Description.Local(),
         Glyph = Glyphs.Volume,
         Sizing = c => VolumeFace.Sizing((VolumeConfig)c),
-        Traits = WidgetTraits.None,
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Media, 0, 2),
     };
 

@@ -33,7 +33,7 @@ public sealed class BrightnessModule : IWidgetModule
         Description = BrightnessStr.Panels_Brightness_Desc.Local(),
         Glyph = Glyphs.Brightness,
         Sizing = c => BrightnessFace.Sizing((BrightnessConfig)c),
-        Traits = WidgetTraits.None,
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Devices, 1, 0),
     };
 

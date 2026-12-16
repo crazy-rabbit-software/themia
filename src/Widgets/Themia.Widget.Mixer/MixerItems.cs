@@ -67,6 +67,9 @@ public static class MixerItems
         ? new ItemListState(StatusKind.Problem, Glyphs.Mixer, why)
         : new ItemListState(StatusKind.Empty, Glyphs.Mixer, MixerStr.Mixer_Empty.Text());
 
+    /// <summary>[S-447] No menu: no device, or a render.</summary>
+    public static IReadOnlyList<ItemMenuEntry> NoMenu { get; } = [];
+
     /// <summary>[S-447] An app's menu: Mute or Unmute, then Reset to 100 %.</summary>
     public static IReadOnlyList<ItemMenuEntry> Menu(MixerRow row, Action mute, Action reset)
     {
