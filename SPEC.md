@@ -12259,8 +12259,9 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   word ellipsis) only where it needs more than the face's lines even at 420, never because the card got smaller. Tests
   `TextRulesTests.S14938_`.
 - **[S-14939]** **A mark over the text** (`TextFace.Mark`): a glyph (the quote's opening mark) at the step's size
-  (`TextRules.MarkSize`), secondary (disabled with the text), standing on the text's first line (`TextRules.MarkGap`: the
-  line's own leading is the gap), part of the block at its alignment. Tests `TextRulesTests.S14939_`.
+  (`TextRules.MarkSize`), secondary (disabled with the text), its ink 8 over the text's capitals (`TextRules.MarkGap`: a
+  quotation mark inks the top half of its em, its box tucked into the line's leading; laid on the boxes alone a 20 mark
+  had stood 20 over them), part of the block at its alignment. Tests `TextRulesTests.S14939_`.
 - **[S-14945]** **A press that steps** (`TextView.Steps`): a family whose face shows one of several texts hands the base a
   step; then a click (Tapped, so a drag in edit mode never steps it), Right, Space and Enter show its next text and Left its
   last (`TextRules.Press`, `TextPress`), the item lit under the pointer as one that opens (WR-92: a click acts), in place of

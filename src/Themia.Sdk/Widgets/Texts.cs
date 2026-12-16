@@ -192,8 +192,13 @@ public static class TextRules
     /// <summary>[S-14939] The mark's size over the text: a glyph on the step's own size, as the lead glyph beside it.</summary>
     public static double MarkSize => Step.FontSize;
 
-    /// <summary>[S-14939] The room between the mark's box and the text's first line: none, the line's own leading is the gap.</summary>
-    public const double MarkGap = 0;
+    /// <summary>
+    /// [S-14939] The room under the mark's box before the text's first line: the family's step gap (8) between the mark's ink
+    /// and the text's capitals, less the room under a quotation mark's ink in its box (it inks the top half of its em, as a
+    /// mark stands at the capitals' height) and the line's own leading over its capitals (<see cref="LineInk.Of(TypeStep)"/>):
+    /// negative, the box tucked into the line's leading. Laid on the boxes alone a 20 mark stood 20 over the capitals.
+    /// </summary>
+    public static double MarkGap => FamilySpace.S2 - (MarkSize / 2) - LineInk.Of(Step).Over;
 
     /// <summary>
     /// [S-14937]..[S-14939] The height of <paramref name="face"/>'s parts at its own size, no inset: its mark and the gap
