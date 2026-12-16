@@ -18,8 +18,8 @@ measures and sizing, pure), `BrightnessView.cs` (the row: the sun, the level and
   (Karpo §35, §103: no flyout), drawn as one item of the bases ([S-19755]).
 - **[S-19755]** **One item of the bases** (the session lead's design, told the owner 2026-12-09: "Volume and Brightness are the
   item with a slider where the item's second line is"), the Volume's ([S-19750]): its Style picker (`BrightnessStyle`) is
-  **Row** (the default: the sun, the title "Brightness" over the slider part, the level as the value block, 60 tall), **Thin
-  row** (the sun, the name, the slider, the level on one 30 line) and **Tile** (the sun, the level, the title, the level as the
+  **Thin row** (the default, nearest the one row it had: the sun, the name, the slider, the level on one 30 line), **Row** (the
+  sun, the title "Brightness" over the slider part, the level as the value block, 60 tall) and **Tile** (the sun, the level, the title, the level as the
   bar along its foot; no slider: the wheel and the keys set it). Its sizing is the base's own (`BrightnessFace.Sizing`), the
   value's room held to "100 %" (WR-15). The level follows the slider while it is dragged; a reading never moves a held thumb.
   With several displays (`--state sample`) it stays one item with one level: the slider sets them together ([S-4442]), so the

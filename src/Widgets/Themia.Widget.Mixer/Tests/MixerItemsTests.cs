@@ -18,19 +18,23 @@ public sealed class MixerItemsTests
         => MixerItems.Item(row, dimmed, icons, mute ?? (() => { }), _ => { }, _ => { });
 
     [Fact]
-    public void S19760_a_row_item_list_by_default_or_thin_rows_its_rows_their_bases_heights()
+    public void S19760_thin_rows_by_default_or_row_items_their_rows_their_bases_heights()
     {
-        Assert.Equal(MixerStyle.Row, new MixerConfig().Style);
-        Assert.Equal(ItemStyle.List, new MixerConfig().Arrangement);
-        Assert.Equal(ItemStyle.ColumnList, new MixerConfig { Style = MixerStyle.Thin }.Arrangement);
+        Assert.Equal(MixerStyle.Thin, new MixerConfig().Style);
+        Assert.Equal(ItemStyle.ColumnList, new MixerConfig().Arrangement);
+        Assert.Equal(ItemStyle.List, new MixerConfig { Style = MixerStyle.Row }.Arrangement);
 
-        var row = MixerLayout.Sizing(new MixerConfig());
-        var thin = MixerLayout.Sizing(new MixerConfig { Style = MixerStyle.Thin });
+        var thin = MixerLayout.Sizing(new MixerConfig());
+        var row = MixerLayout.Sizing(new MixerConfig { Style = MixerStyle.Row });
+
+        // A new mixer of four apps is 300 x 120, as it was.
+        Assert.Equal((30.0, 300.0, 120.0), (thin.Min.Height, thin.Natural.Width, thin.Natural.Height));
         Assert.Equal((60.0, 240.0), (row.Min.Height, row.Natural.Height));
-        Assert.Equal((30.0, 120.0), (thin.Min.Height, thin.Natural.Height));
 
-        // [S-19744] Never narrower than an app's lead, the start of its name, the slider's least travel and "100 %".
+        // [S-19744] Never narrower than an app's lead, the start of its name, the slider's least travel and the mute; no value.
         Assert.Equal(Themia.Sdk.Bases.ItemSliders.ListLeast(ItemStyle.ColumnList, MixerItems.Shape), thin.Min.Width);
+        Assert.False(MixerItems.Shape.End);
+        Assert.Equal(1, MixerItems.Shape.Controls);
         Assert.Empty(row.Problems());
         Assert.Empty(thin.Problems());
     }
@@ -38,41 +42,49 @@ public sealed class MixerItemsTests
     [Fact]
     public void S19760_the_style_is_copied_and_offers_no_lines()
     {
-        var copy = (MixerConfig)new MixerConfig { Style = MixerStyle.Thin, Rows = 7 }.Clone();
+        var copy = (MixerConfig)new MixerConfig { Style = MixerStyle.Row, Rows = 7 }.Clone();
 
-        Assert.Equal((MixerStyle.Thin, 7), (copy.Style, copy.Rows));
+        Assert.Equal((MixerStyle.Row, 7), (copy.Style, copy.Rows));
         Assert.False(((IKitRows)copy).OffersLines);
         Assert.Equal(2, ((IStyled)copy).Styles.Count);
     }
 
     [Fact]
-    public void S19761_an_app_is_its_icon_its_name_its_slider_and_its_level_and_its_lead_mutes()
+    public void S2771_an_app_is_its_icon_its_name_its_slider_and_its_mute_button_and_no_number()
     {
         var muted = 0;
         var item = Of(Spotify, mute: () => muted++);
 
         Assert.Equal("Spotify", item.Title);
         Assert.Equal(@"C:\Spotify.exe", item.Lead!.Key);
-        Assert.Equal(("62", ColourRole.TextPrimary), (item.End!.Value, item.End.Role));
+        Assert.Null(item.Lead.Press);
+        Assert.Null(item.End);
         Assert.Equal(62, item.Slider!.Percent);
         Assert.Empty(item.Subtitle);
         Assert.False(item.Muted);
-        item.Lead.Press!();
+
+        // The mute: one icon button at the item's end, its glyph the level's band.
+        var button = Assert.Single(item.Controls);
+        Assert.Equal((Glyphs.Volume2, Str.Mixer_Mute.Text()), (button.Glyph, button.Name));
+        Assert.True(button.Quiet);
+        button.Run();
         Assert.Equal(1, muted);
 
-        // App icons off: the glyph leads, still the mute.
+        // App icons off: the glyph leads, still no button.
         Assert.Null(Of(Spotify, icons: false).Lead!.Key);
-        Assert.NotNull(Of(Spotify, icons: false).Lead!.Press);
+        Assert.Null(Of(Spotify, icons: false).Lead!.Press);
     }
 
     [Fact]
-    public void S19761_muted_the_speaker_crossed_out_leads_the_slider_at_0_the_level_disabled()
+    public void S2771_muted_the_mute_is_crossed_out_the_slider_at_0_and_the_icon_stays()
     {
         var item = Of(Spotify with { Muted = true });
 
-        Assert.Equal(Glyphs.Mute, item.Lead!.Glyph);
+        Assert.Equal(Glyphs.Apps, item.Lead!.Glyph);
+        Assert.Equal(@"C:\Spotify.exe", item.Lead.Key);
         Assert.Equal(0, item.Slider!.Percent);
-        Assert.Equal(("62", ColourRole.TextDisabled), (item.End!.Value, item.End.Role));
+        Assert.Equal((Glyphs.Mute, Str.Mixer_Unmute.Text()), (item.Controls[0].Glyph, item.Controls[0].Name));
+        Assert.Null(item.End);
     }
 
     [Fact]

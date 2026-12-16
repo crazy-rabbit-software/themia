@@ -10,11 +10,11 @@ namespace Themia.Core.Model;
 [JsonConverter(typeof(StyleJsonConverter<VolumeStyle>))]
 public enum VolumeStyle
 {
-    /// <summary>The row item: the speaker, the title over the slider, the level.</summary>
-    Row = 0,
-
     /// <summary>The thin row: the speaker, the name, the slider, the level on one line.</summary>
-    Thin = 1,
+    Thin = 0,
+
+    /// <summary>The row item: the speaker, the title over the slider, the level.</summary>
+    Row = 1,
 
     /// <summary>The tile: the speaker, the level, the title, the level's bar along its foot; no slider.</summary>
     Tile = 2,
@@ -37,13 +37,13 @@ public sealed class VolumeConfig : WidgetConfig, IAudioOutput, IStyled, Themia.S
 {
     private static readonly StyleOption[] VolumeStyles =
     [
-        Themia.Sdk.Bases.BaseStyles.Row(VolumeStyle.Row),
         Themia.Sdk.Bases.BaseStyles.Thin(VolumeStyle.Thin),
+        Themia.Sdk.Bases.BaseStyles.Row(VolumeStyle.Row),
         Themia.Sdk.Bases.BaseStyles.Tile(VolumeStyle.Tile),
     ];
 
-    /// <summary>[S-19750] Its look: the item with its slider on the Row (the default) or the Thin row, or the Tile.</summary>
-    public VolumeStyle Style { get; set; } = VolumeStyle.Row;
+    /// <summary>[S-19750] Its look: the item with its slider on the Thin row (the default, nearest its one-row look before) or the Row, or the Tile.</summary>
+    public VolumeStyle Style { get; set; } = VolumeStyle.Thin;
 
     IReadOnlyList<StyleOption> IStyled.Styles => VolumeStyles;
 
@@ -57,9 +57,9 @@ public sealed class VolumeConfig : WidgetConfig, IAudioOutput, IStyled, Themia.S
     [JsonIgnore]
     public Themia.Sdk.Bases.ItemBase OnBase => Style switch
     {
-        VolumeStyle.Thin => Themia.Sdk.Bases.ItemBase.Thin,
+        VolumeStyle.Row => Themia.Sdk.Bases.ItemBase.Row,
         VolumeStyle.Tile => Themia.Sdk.Bases.ItemBase.Tile,
-        _ => Themia.Sdk.Bases.ItemBase.Row,
+        _ => Themia.Sdk.Bases.ItemBase.Thin,
     };
 
     [JsonIgnore]
@@ -68,9 +68,9 @@ public sealed class VolumeConfig : WidgetConfig, IAudioOutput, IStyled, Themia.S
         get => OnBase;
         set => Style = value switch
         {
-            Themia.Sdk.Bases.ItemBase.Thin => VolumeStyle.Thin,
+            Themia.Sdk.Bases.ItemBase.Row => VolumeStyle.Row,
             Themia.Sdk.Bases.ItemBase.Tile => VolumeStyle.Tile,
-            _ => VolumeStyle.Row,
+            _ => VolumeStyle.Thin,
         };
     }
 

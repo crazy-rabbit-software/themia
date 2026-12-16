@@ -410,7 +410,7 @@
           "config": {
             "kind": "volume",
             "allowControl": true,
-            "style": "row"
+            "style": "thin"
           }
         },
         {
@@ -833,7 +833,7 @@
           "config": {
             "kind": "mixer",
             "rows": 4,
-            "style": "row",
+            "style": "thin",
             "groupByApp": true,
             "showSystemSounds": false,
             "onlyActive": false,
@@ -1336,7 +1336,7 @@
           "scale": 1,
           "config": {
             "kind": "brightness",
-            "style": "row",
+            "style": "thin",
             "screens": "All"
           }
         },

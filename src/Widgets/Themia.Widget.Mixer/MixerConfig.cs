@@ -19,15 +19,15 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
 {
     private static readonly StyleOption[] MixerStyles =
     [
-        Themia.Sdk.Bases.BaseStyles.Row(MixerStyle.Row),
         Themia.Sdk.Bases.BaseStyles.Thin(MixerStyle.Thin),
+        Themia.Sdk.Bases.BaseStyles.Row(MixerStyle.Row),
     ];
 
     /// <summary>[S-11309] How many rows it shows, 1 to 12; a new one 4. More apps scroll inside them.</summary>
     public int Rows { get; set; } = MixerLayout.DefaultRows;
 
-    /// <summary>[S-19760] Its items' base: the Row item (the default) or the Thin row, each app's slider in it.</summary>
-    public MixerStyle Style { get; set; } = MixerStyle.Row;
+    /// <summary>[S-19760] Its items' base: the Thin row (the default, nearest its one-line look before) or the Row item, each app's slider in it.</summary>
+    public MixerStyle Style { get; set; } = MixerStyle.Thin;
 
     IReadOnlyList<StyleOption> IStyled.Styles => MixerStyles;
 
@@ -115,17 +115,17 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
 [JsonConverter(typeof(StyleJsonConverter<MixerStyle>))]
 public enum MixerStyle
 {
-    /// <summary>Row items: the app's icon, its name over its slider, its level.</summary>
-    Row = 0,
+    /// <summary>Thin rows: the app's icon, its name, its slider and its mute on one line.</summary>
+    Thin = 0,
 
-    /// <summary>Thin rows: the app's icon, its name, its slider and its level on one line.</summary>
-    Thin = 1,
+    /// <summary>Row items: the app's icon, its name over its slider, its mute.</summary>
+    Row = 1,
 }
 
 /// <summary>[S-19000] A part of the mixer's rows that can be left out.</summary>
 public enum MixerPart
 {
-    /// <summary>[S-446] Each app's own icon rather than a generic glyph (the lead stays: it is the mute).</summary>
+    /// <summary>[S-446] Each app's own icon rather than a generic glyph.</summary>
     Icons = 0,
 }
 

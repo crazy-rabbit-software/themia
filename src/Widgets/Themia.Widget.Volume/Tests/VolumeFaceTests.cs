@@ -20,9 +20,11 @@ public sealed class VolumeFaceTests
         Assert.Equal((60.0, 60.0), (Sizing(VolumeStyle.Row).Natural.Height, Sizing(VolumeStyle.Row).Max.Height));
         Assert.Equal(30, Sizing(VolumeStyle.Thin).Natural.Height);
         Assert.Equal((110.0, 100.0), (Sizing(VolumeStyle.Tile).Natural.Width, Sizing(VolumeStyle.Tile).Natural.Height));
-        Assert.Equal(300, Sizing(VolumeStyle.Row).Natural.Width);
+        Assert.Equal((300.0, 300.0), (Sizing(VolumeStyle.Row).Natural.Width, Sizing(VolumeStyle.Thin).Natural.Width));
         Assert.All(new[] { VolumeStyle.Row, VolumeStyle.Thin, VolumeStyle.Tile }, s => Assert.Empty(Sizing(s).Problems()));
-        Assert.Equal(VolumeStyle.Row, new VolumeConfig().Style);
+
+        // The thin row by default: nearest the one-row look it had before.
+        Assert.Equal(VolumeStyle.Thin, new VolumeConfig().Style);
     }
 
     [Fact]

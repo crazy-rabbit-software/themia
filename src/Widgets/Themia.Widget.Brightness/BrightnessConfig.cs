@@ -10,11 +10,11 @@ namespace Themia.Core.Model;
 [JsonConverter(typeof(StyleJsonConverter<BrightnessStyle>))]
 public enum BrightnessStyle
 {
-    /// <summary>The row item: the sun, the title over the slider, the level.</summary>
-    Row = 0,
-
     /// <summary>The thin row: the sun, the name, the slider, the level on one line.</summary>
-    Thin = 1,
+    Thin = 0,
+
+    /// <summary>The row item: the sun, the title over the slider, the level.</summary>
+    Row = 1,
 
     /// <summary>The tile: the sun, the level, the title, the level's bar along its foot; no slider.</summary>
     Tile = 2,
@@ -25,13 +25,13 @@ public sealed class BrightnessConfig : WidgetConfig, IStyled, Themia.Sdk.Bases.I
 {
     private static readonly StyleOption[] BrightnessStyles =
     [
-        Themia.Sdk.Bases.BaseStyles.Row(BrightnessStyle.Row),
         Themia.Sdk.Bases.BaseStyles.Thin(BrightnessStyle.Thin),
+        Themia.Sdk.Bases.BaseStyles.Row(BrightnessStyle.Row),
         Themia.Sdk.Bases.BaseStyles.Tile(BrightnessStyle.Tile),
     ];
 
-    /// <summary>[S-19755] Its look: the item with its slider on the Row (the default) or the Thin row, or the Tile.</summary>
-    public BrightnessStyle Style { get; set; } = BrightnessStyle.Row;
+    /// <summary>[S-19755] Its look: the item with its slider on the Thin row (the default, nearest its one-row look before) or the Row, or the Tile.</summary>
+    public BrightnessStyle Style { get; set; } = BrightnessStyle.Thin;
 
     IReadOnlyList<StyleOption> IStyled.Styles => BrightnessStyles;
 
@@ -45,9 +45,9 @@ public sealed class BrightnessConfig : WidgetConfig, IStyled, Themia.Sdk.Bases.I
     [JsonIgnore]
     public Themia.Sdk.Bases.ItemBase OnBase => Style switch
     {
-        BrightnessStyle.Thin => Themia.Sdk.Bases.ItemBase.Thin,
+        BrightnessStyle.Row => Themia.Sdk.Bases.ItemBase.Row,
         BrightnessStyle.Tile => Themia.Sdk.Bases.ItemBase.Tile,
-        _ => Themia.Sdk.Bases.ItemBase.Row,
+        _ => Themia.Sdk.Bases.ItemBase.Thin,
     };
 
     [JsonIgnore]
@@ -56,9 +56,9 @@ public sealed class BrightnessConfig : WidgetConfig, IStyled, Themia.Sdk.Bases.I
         get => OnBase;
         set => Style = value switch
         {
-            Themia.Sdk.Bases.ItemBase.Thin => BrightnessStyle.Thin,
+            Themia.Sdk.Bases.ItemBase.Row => BrightnessStyle.Row,
             Themia.Sdk.Bases.ItemBase.Tile => BrightnessStyle.Tile,
-            _ => BrightnessStyle.Row,
+            _ => BrightnessStyle.Thin,
         };
     }
 
