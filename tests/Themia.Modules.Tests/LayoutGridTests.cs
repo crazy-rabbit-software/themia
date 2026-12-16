@@ -61,11 +61,12 @@ public sealed class LayoutGridTests
         Assert.Equal(new GridSpace(153, 86), layout.Grid);
         Assert.True(OnLines(layout));
 
-        // [S-19603] The fit: every card in reach (a card may hang over an edge, [S-2330]), none overlapping another it did not overlap before.
+        // [S-19603] The fit: a card that stood wholly on the design's screen stands wholly on the display's, any other in
+        // reach; none overlapping another it did not overlap before.
         var after = layout.Widgets.Select(w => w.Rect).ToList();
         for (var i = 0; i < after.Count; i++)
         {
-            Assert.True(InReach(after[i]), $"{i} out of reach: {after[i]}");
+            Assert.True(Inside(before[i]) ? Inside(after[i]) : InReach(after[i]), $"{i} off the screen: {before[i]} -> {after[i]}");
             for (var j = i + 1; j < after.Count; j++)
             {
                 Assert.True(Overlap(before[i], before[j]) || !Overlap(after[i], after[j]), $"{i} and {j} overlap now");
@@ -73,6 +74,7 @@ public sealed class LayoutGridTests
         }
 
         static bool InReach(FracRect r) => r.X < 1 && r.Right > 0 && r.Y >= -1e-9 && r.Y < 1;
+        static bool Inside(FracRect r) => r.X >= -1e-9 && r.Y >= -1e-9 && r.Right <= 1 + 1e-9 && r.Bottom <= 1 + 1e-9;
         static bool Overlap(FracRect a, FracRect b) => a.X < b.Right - 1e-9 && b.X < a.Right - 1e-9 && a.Y < b.Bottom - 1e-9 && b.Y < a.Bottom - 1e-9;
     }
 

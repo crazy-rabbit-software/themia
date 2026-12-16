@@ -74,6 +74,15 @@ public static class BlockGeometry
         return Settle(rects, dx, dy, screen, GridGeometry.Strips(screen));
     }
 
+    /// <summary>
+    /// [S-19603] The translation that keeps a block where it stands but held, on each side of <paramref name="held"/>,
+    /// wholly inside the area on the grid: the shortest way back by whole cells, as <see cref="PlaceAt"/>'s held sides do;
+    /// a block larger than the area on an axis held both ways starts at the area's left or top. Every other side keeps the
+    /// visible minimum alone (<see cref="Move"/>).
+    /// </summary>
+    public static Delta Keep(IReadOnlyList<FracRect> rects, EdgeHolds held, ScreenMetrics screen)
+        => Settle(rects, 0, 0, screen, held);
+
     /// <summary>One rect of the block, moved by the block's delta and kept in reach ([S-09]).</summary>
     public static FracRect Apply(FracRect rect, Delta delta, ScreenMetrics screen)
         => GridGeometry.Clamp(rect with { X = rect.X + delta.Dx, Y = rect.Y + delta.Dy }, screen);
