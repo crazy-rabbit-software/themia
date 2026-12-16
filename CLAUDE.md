@@ -94,7 +94,7 @@ Themia.exe --check layouts <outDir>   # the grid-lock check (WR-97) on four stan
            # 150 % with a dock: one layout; 1920x1080 at 125 %; 1366x768 at 100 %): after every gesture (moves, the magnet,
            # grips, the frame, arrows), placement (new, ready-made, paste, gallery drop), delete/undo/redo, refit, desktop step
            # (drops, arrivals, sort, auto arrange, fences) and display change (preview, first edit, resolution, scale, gone and
-           # back, a seed shown later, a drop on a preview): every card on its box's grid-line pixels, every stored box whole
+           # back, a seed shown later, a drop on a preview), a layout deleted and remade (Views page, undo, redo): every card on its box's grid-line pixels, every stored box whole
            # cells and read back the same, no preview stored; each display scenario "nothing stored" or "stored exactly
            # this"; layouts-<scenario>-<display>.png; PASS or FAIL [S-19623]
 Themia.exe --render layouts <outDir> [--displays WxH@scale,..]   # the ready-made views (Home, Work) as a new PC stores them on common

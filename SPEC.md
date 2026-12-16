@@ -7991,7 +7991,9 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   own metrics, `LayoutMetricsOf`), its placements kept. A view's layouts lose one only by that Delete
   (`ViewState.RemoveLayout`, never a view's last), an undo or a change taken back, and the file's read
   (`ViewState.Arrange`). Tests `ViewsMenuTests.S19611_`, `EditBarLayoutTests.S19611_`, `LayoutCommandsTests.S19611_`,
-  `LayoutDeleteGuardTests.S19611_`.
+  `LayoutDeleteGuardTests.S19611_`; through a real host with a display showing the layout changed, the grid-lock check
+  ([S-19623]: a delete, its undo and redo, a first edit on the preview it leaves, the refusals, a delete of a layout no
+  display shows, a remake and its undo).
 - **[S-19612]** **One undo history; a step restores what it changed:** a gesture's step the layout it was
   made on, a step that adds or deletes a widget every layout. Ctrl+Z takes back the newest step wherever it was made
   ([S-884]). A duplicate or an import of a view copies all its layouts. Built 2026-12-16: a duplicate copies every layout
@@ -8088,7 +8090,16 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   redo stores it again; a resolution change and back, a scale change (100 % to 125 %) and back, a display gone and back:
   nothing stored, the old size showing its layout exactly; a ready-made view first shown later bound then, to that
   display; a drop at a point on a display showing a preview stores exactly that preview with the icon at the drop (and the
-  icon arriving on the other layouts). Writes `layouts.txt` and `layouts-<scenario>-<display>.png`; about 30 s. Not
+  icon arriving on the other layouts). The Views page's commands on a view's layouts ([S-19611], `LayoutsCheck.Commands.cs`,
+  through `AppHost.DeleteLayout` and `.RemakeLayout`): the layout a display shows deleted stores exactly it gone, the display
+  shows the preview from the nearest saved layout at once (its boxes the fit's, every card on its new placement, the edit
+  bar's words a preview's), the other displays paint pixel for pixel what they did; its undo brings it back byte for byte,
+  redo deletes it again, a first edit on that preview stores exactly the preview with the move and its undo takes it away;
+  a delete of a view's only layout or of a size it has none of stores nothing and logs "nothing deleted", not an error; a
+  layout no display shows deleted changes nothing any display shows; the layout a display shows remade from another stores
+  exactly it changed, its boxes the fit from the source on that display's metrics (`LayoutFit.Derive` on a scratch layout),
+  the source's drawing order, the cards at the new boxes at once, and its undo brings its boxes back byte for byte; a
+  remake from itself or from a size the view has none of stores nothing. Writes `layouts.txt` and `layouts-<scenario>-<display>.png`; about 30 s. Not
   covered: the gallery's own window and its drag (`--check gallery`), real pointer and key events (`--check desk-select
   --live`), a real display's DPI change through the display pass (a stand-in's scale is set on its surface), a paste of a
   cut across views and a hand-off between displays.
