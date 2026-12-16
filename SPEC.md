@@ -16841,7 +16841,8 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-19744]** **A card with a slider keeps its least travel**: a single item's least width counts the slider's 80 under the
   title on the row item and the start of the name (48), 8 and the 80 on the thin row (`ItemSliders.Middle`, in
   `ItemBases.Face` and `ItemLayout.Face`); a list of such items its lead, that middle, a share's value block where its items
-  have a value and the controls beside it where they have some (the mixer's mute, which has no value, [S-2771])
+  have a value (on the thin row "100 %" in BodyStrong, 41, `ItemSliders.ThinValue`) and the controls beside it where they
+  have some (the mixer's mute, which has no value, [S-2771])
   (`ItemSliders.ListLeast`, `ItemShape.Slider`, `ItemShape.Controls`). Tests `ItemSlidersTests.S19744_`.
 - **[S-19745]** **A lead may be a control** (`ItemLead.Press`, `PressName`): a press on it runs it (on the release, never the
   item's or the card's click, [S-2004]), it lights under the pointer and pressed as a button does (the subtle fills, the one

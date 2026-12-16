@@ -38,6 +38,7 @@ public sealed class ItemSlidersTests
     public void S19742_the_thin_row_gives_the_slider_three_fifths_never_under_its_least()
     {
         Assert.Equal((72.0, 120.0), ItemSliders.Split(200));
+        // At the least the name is gone: the slider its 80 and no more.
         Assert.Equal((0.0, 80.0), ItemSliders.Split(80));
         var (name, slider) = ItemSliders.Split(100);
         Assert.Equal(80, slider);
@@ -57,6 +58,14 @@ public sealed class ItemSlidersTests
 
         // WR-42: the thin row draws no bar either way.
         Assert.False(ItemSliders.DrawsBar(ItemStyle.ColumnList, slider: false));
+    }
+
+    [Fact]
+    public void S19744_a_shares_value_block_on_the_thin_row_is_100_percent_in_its_type()
+    {
+        // "100 %" in BodyStrong 14, as the fit estimates it (39.3 drawn): 41, never under what is drawn.
+        Assert.Equal(Math.Ceiling(HeroFit.Ems("100 %") * FamilyType.BodyStrong.FontSize), ItemSliders.ThinValue);
+        Assert.Equal(41, ItemSliders.ThinValue);
     }
 
     [Fact]
