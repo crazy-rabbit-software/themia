@@ -306,9 +306,10 @@ public sealed class QuickToggleTests
         var thin = Assert.Single(sizes);
         Assert.Equal(30.0, thin.Natural.Height);
 
-        // The name gives way: the least holds the glyph and the switch alone, far under a row with its name.
-        var glyphAndSwitch = Themia.Sdk.Kit.FamilyShape.Icon + Themia.Sdk.Kit.FamilySpace.GlyphGap + Themia.Sdk.Bases.BaseStyles.Beside(Themia.Sdk.Bases.ControlsPlace.Inline, 1, aSwitch: true) + (2 * Themia.Sdk.Kit.FamilySpace.Inset);
-        Assert.Equal(Math.Ceiling(glyphAndSwitch), thin.Min.Width);
+        // The name gives way, and the 12 before the switch with it: the least holds the glyph and the switch alone, 8 apart.
+        var glyphAndSwitch = Themia.Sdk.Kit.FamilySpace.Inset + Themia.Sdk.Kit.FamilyShape.Icon + Themia.Sdk.Kit.FamilySpace.GlyphGap + Themia.Sdk.Kit.ControlsRules.SwitchWidth + Themia.Sdk.Kit.FamilySpace.Inset;
+        Assert.Equal(88, glyphAndSwitch);
+        Assert.Equal(glyphAndSwitch, thin.Min.Width);
         Assert.True(thin.Min.Width < thin.Natural.Width / 2);
     }
 }

@@ -99,17 +99,45 @@ public sealed class ItemBasesTests
     [Fact]
     public void S18656_a_thin_row_whose_words_give_way_is_its_thin_row_down_to_its_lead_and_its_end()
     {
-        var shape = new ItemShape(Lead: true, Subtitle: false, End: false, Bar: false, Note: false, Controls: 1);
-        var face = ItemBases.Face(ItemBase.Thin, shape, 80, 52);
-        var giving = ItemBases.ThinGivingWay(shape, 80, 52);
+        var shape = new ItemShape(Lead: true, Subtitle: false, End: true, Bar: false, Note: false);
+        var face = ItemBases.Face(ItemBase.Thin, shape, 80, 40);
+        var giving = ItemBases.ThinGivingWay(shape, 80, 40);
 
         // The natural, the most and the one line of the thin row stand; only its least narrows, to the lead and the end in the inset.
         Assert.Equal((face.Natural, face.Max, face.KeepsHeight), (giving.Natural, giving.Max, giving.KeepsHeight));
-        Assert.Equal(new SizeDip(FamilyShape.Icon + FamilySpace.GlyphGap + 52 + (2 * FamilySpace.Inset), face.Min.Height), giving.Min);
+        Assert.Equal(new SizeDip(FamilyShape.Icon + FamilySpace.GlyphGap + 40 + (2 * FamilySpace.Inset), face.Min.Height), giving.Min);
         Assert.True(giving.Min.Width < face.Min.Width);
 
         // No lead: the end alone.
-        Assert.Equal(52 + (2 * FamilySpace.Inset), ItemBases.ThinGivingWay(shape with { Lead = false }, 80, 52).Min.Width);
+        Assert.Equal(40 + (2 * FamilySpace.Inset), ItemBases.ThinGivingWay(shape with { Lead = false }, 80, 40).Min.Width);
+    }
+
+    [Fact]
+    public void S18656_with_the_name_gone_the_12_before_the_controls_gives_way_so_a_switch_row_is_88()
+    {
+        // The controls as Beside gives them, the 12 before them in it: with no name left that 12 goes, the switch the glyph gap after the lead.
+        var shape = new ItemShape(Lead: true, Subtitle: false, End: false, Bar: false, Note: false, Controls: 1);
+        var beside = BaseStyles.Beside(ControlsPlace.Inline, 1, aSwitch: true);
+        Assert.Equal(FamilySpace.S3 + ControlsRules.SwitchWidth, beside);
+        Assert.Equal(12 + 16 + 8 + 40 + 12, ItemBases.ThinGivingWay(shape, 80, beside).Min.Width);
+        Assert.Equal(88, ItemBases.ThinGivingWay(shape, 80, beside).Min.Width);
+
+        // The gap ItemView draws: the 12 while the name has room, what is left of it as it goes, none once it is gone.
+        Assert.Equal(FamilySpace.S3, BaseStyles.BeforeControls(200));
+        Assert.Equal(FamilySpace.S3, BaseStyles.BeforeControls(FamilySpace.S3));
+        Assert.Equal(5, BaseStyles.BeforeControls(5));
+        Assert.Equal(0, BaseStyles.BeforeControls(0));
+        Assert.Equal(0, BaseStyles.BeforeControls(-12));
+        Assert.Equal(FamilySpace.S3, BaseStyles.BeforeControls(double.NaN));
+    }
+
+    [Fact]
+    public void S18656_with_a_slider_the_name_gives_way_the_slider_keeps_its_least_and_the_12_before_the_value()
+    {
+        var level = new ItemShape(Lead: true, Subtitle: false, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Value, Slider: true);
+        var giving = ItemBases.ThinGivingWay(level, 60, ItemSliders.ThinValue);
+        Assert.Equal(12 + 16 + 8 + 80 + 12 + 41 + 12, giving.Min.Width);
+        Assert.Equal(ItemBases.Face(ItemBase.Thin, level, 60, ItemSliders.ThinValue).Natural, giving.Natural);
     }
 
     [Fact]
