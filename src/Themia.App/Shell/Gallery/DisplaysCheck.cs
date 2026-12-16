@@ -16,10 +16,11 @@ namespace Themia.App.Shell.Gallery;
 /// [S-855] [S-19100] Debug only: <c>Themia.exe --check displays &lt;outDir&gt;</c>. A real <see cref="AppHost"/> over a
 /// detached store and two real <see cref="DesktopWindow"/>s on stand-in displays off-screen, side by side as the owner's
 /// (two 2560 × 1440 panels, the taskbar 72 pixels wide on the left of one and on the right of the other), both showing
-/// one view that fills the layout (a clock flush with its left, one flush with its right, a joined pair at the right, a
+/// one view that fills the layout (a clock flush with its left, one at its right on the grid, a joined pair at the right, a
 /// clock at its centre). Once the surfaces have settled, every card is checked against each display's own work area: a
-/// card under that display's taskbar is a finding, and the flush ones stand on each display's visible desktop's own
-/// edges (the layout begins at each display's visible corner: no margin for the other's taskbar). Then where a new
+/// card under that display's taskbar is a finding, the flush one stands on each display's visible desktop's own left
+/// edge (the layout begins at each display's visible corner: no margin for the other's taskbar), and the right one ends on
+/// the last grid line before its right edge ([S-19624]: no stored box stands between lines). Then where a new
 /// widget lands when placed at either display's far edge, and where each display's edit bar stands (centred in its
 /// own work area). [S-6608] Then a widget dragged half over each display's own taskbar (owner, 2026-11-21: "the widgets
 /// should be able to go over the screen"): it lands there and stays through the settles that follow, partly behind the
@@ -99,20 +100,22 @@ internal static class DisplaysCheck
             await stand.ReadyAsync("both displays").ConfigureAwait(true);
 
             // The view filling the layout, each clock at the size the display paints it (its sizing on the grid): flush with
-            // the layout's left and with its right (each display's visible desktop's own edges), a joined pair (touching
-            // cells) at the right, a clock at the centre. Laid in one change, as an arrangement arrives.
+            // the layout's left (each display's visible desktop's own edge) and at its right on the grid (the last line
+            // before the visible desktop's right edge, [S-19624]), a joined pair (touching cells) at the right, a clock at
+            // the centre. Laid in one change, as an arrangement arrives.
             var screen = left.Metrics;
             var probe = WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.4, 0.4, 0.1, 0.1));
             var size = SizeFit.Shown(probe.Rect, SizeFit.Limits(probe, screen, 1), screen);
             var (w, h) = (size.W, size.H);
             var t = (double)Taskbar / 2560;
+            var end = screen.GridArea.Right;
             var widgets = new (string Name, WidgetInstance Widget)[]
             {
                 ("flush-left", WidgetInstance.Create(new WidgetId("clock"), new FracRect(0, 0.10, w, h))),
-                ("flush-right", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - w, 0.35, w, h))),
-                ("pair-a", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - (2 * w), 0.60, w, h))),
-                ("pair-b", WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - w, 0.60, w, h))),
-                ("centred", WidgetInstance.Create(new WidgetId("clock"), new FracRect((1 - t - w) / 2, 0.80, w, h))),
+                ("flush-right", WidgetInstance.Create(new WidgetId("clock"), new FracRect(end - w, 0.35, w, h))),
+                ("pair-a", WidgetInstance.Create(new WidgetId("clock"), new FracRect(end - (2 * w), 0.60, w, h))),
+                ("pair-b", WidgetInstance.Create(new WidgetId("clock"), new FracRect(end - w, 0.60, w, h))),
+                ("centred", WidgetInstance.Create(new WidgetId("clock"), new FracRect((end - w) / 2, 0.80, w, h))),
             };
             host.Mutate(s => { s.Views[0].Widgets.AddRange(widgets.Select(it => it.Widget)); }, undo: null);
             await stand.ReadyAsync("the widgets added").ConfigureAwait(true);
@@ -146,7 +149,11 @@ internal static class DisplaysCheck
                     }
                     else if (label == "flush-right")
                     {
-                        Check(Math.Abs(box.X + box.Width - (work.X + work.Width)) < Rounding, $"{name}: the layout's right is the visible desktop's right (x {work.X + work.Width:0.#}): the card flush with it ends at x {box.X + box.Width:0.#}");
+                        // [S-19624] The last grid line before the visible desktop's right: under a cell short of it, never past it.
+                        var ends = box.X + box.Width;
+                        var pitch = GridGeometry.CellPitch(surface.Metrics) * surface.Metrics.Shown.Width / surface.Metrics.Width;
+                        Check(ends <= work.X + work.Width + Rounding && ends > work.X + work.Width - pitch - Rounding,
+                            $"{name}: the layout's right on the grid is the last line before the visible desktop's right (x {work.X + work.Width:0.#}): the card at it ends at x {ends:0.#}");
                     }
                 }
 
