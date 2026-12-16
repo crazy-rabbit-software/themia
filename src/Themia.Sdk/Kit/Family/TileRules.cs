@@ -3,7 +3,7 @@ using Themia.Sdk;
 
 namespace Themia.Sdk.Kit;
 
-/// <summary>[S-6715] The three looks of a Tile.</summary>
+/// <summary>[S-6715] [S-18657] The two looks of a Tile, the button.</summary>
 public enum TileLook
 {
     /// <summary>The glyph centred with its label and state line under it; on, the whole tile is the accent.</summary>
@@ -11,9 +11,6 @@ public enum TileLook
 
     /// <summary>The glyph in a circle (the accent when on) with its label and state line under it.</summary>
     Round,
-
-    /// <summary>A Row whose value is a switch: the label, the state under it, the switch at the end.</summary>
-    Switch,
 }
 
 /// <summary>[S-6736] What a Tile says by its colours: the state of what it switches or runs.</summary>
@@ -42,9 +39,6 @@ public enum TileState
 /// </summary>
 public readonly record struct TileRoles(ColourRole? Fill, ColourRole? Circle, ColourRole Glyph, ColourRole Label, ColourRole State);
 
-/// <summary>[S-6736] Which of the switch look's parts its row shows beside the switch.</summary>
-public readonly record struct SwitchParts(bool Glyph, bool Lines);
-
 /// <summary>
 /// [S-11882] What a Tile or Round tile draws in its box: its glyph's step, whether its name (and a
 /// toggle's state line) stand under it, and their steps. [S-12806] Under the inset's room for the 28 glyph the
@@ -61,7 +55,7 @@ public readonly record struct TileFace(TypeStep Glyph, bool Texted, TypeStep Nam
 /// [S-6715] The Tile block, for the one-readout widgets (the thirteen quick toggles, the seven power
 /// buttons): the glyph centred on the Readout and Hero steps, one Body label under it 8 below, one
 /// Caption state line. On is the whole tile in the accent (text and glyph on it), never a tinted
-/// glyph; Round puts the glyph in a circle instead; Switch is a Row with a switch as its value. A
+/// glyph; Round puts the glyph in a circle instead. A
 /// power button's arm ring is the Tile's ring, the Chart's stroke. A part missing on this PC is drawn
 /// in the disabled role, never the accent ([S-1940]).
 /// </summary>
@@ -70,7 +64,7 @@ public static class TileRules
     /// <summary>[S-6736] A ringed glyph's share of its ring at most: the glyph stands clear of the ring's stroke.</summary>
     public const double RingShare = 0.75;
 
-    /// <summary>[S-6736] The switch look's switch: Windows' toggle switch's track, 40 × 20.</summary>
+    /// <summary>[S-6736] Windows' toggle switch's track, 40 × 20 (an item's switch, <see cref="ControlsRules.SwitchWidth"/>).</summary>
     public const double SwitchWidth = 40;
 
     /// <summary>The label and state lines under a Tile's glyph, with the gap above them.</summary>
@@ -92,22 +86,6 @@ public static class TileRules
     /// under a 27 glyph at 300 × 100); armed, the ring is the face's ink and the face is centred on it with its sentence.
     /// </summary>
     public static double RingAround(double glyph) => glyph > 0 && double.IsFinite(glyph) ? glyph / RingShare : 0;
-
-    /// <summary>
-    /// [S-6736] The switch look's row in <paramref name="width"/>: [glyph 16] 8 [name over state] 12
-    /// [switch]. The name and state need <see cref="StatusRules.MinSentence"/> (the room a sentence is
-    /// worth); the glyph gives way first, then the lines, so a narrow tile keeps the glyph and the switch.
-    /// </summary>
-    public static SwitchParts Switch(double width)
-    {
-        var room = (double.IsFinite(width) ? width : 0) - SwitchWidth - FamilySpace.ColumnGap;
-        if (room - FamilyShape.Icon - FamilySpace.GlyphGap >= StatusRules.MinSentence)
-        {
-            return new SwitchParts(Glyph: true, Lines: true);
-        }
-
-        return room >= StatusRules.MinSentence ? new SwitchParts(Glyph: false, Lines: true) : new SwitchParts(Glyph: true, Lines: false);
-    }
 
     /// <summary>[S-6715] [S-6736] The roles of a tile of <paramref name="look"/> in <paramref name="state"/>.</summary>
     public static TileRoles Roles(TileLook look, TileState state) => (look, state) switch
@@ -250,41 +228,17 @@ public static class TileRules
     /// <summary>[S-11882] The largest a Tile or Round tile grows to on either axis.</summary>
     public const double MaxSide = 480;
 
-    /// <summary>[S-11307] The Switch look's height: the name over the state line in the inset.</summary>
-    public const double SwitchHeight = (2 * FamilySpace.Inset) + FamilyType.BodyLine + FamilyType.CaptionLine;
-
-    /// <summary>[S-17150] The Switch look's thinnest row: its name alone in the inset, the state line hidden.</summary>
-    public const double SwitchSlimHeight = (2 * FamilySpace.Inset) + FamilyType.BodyLine;
-
-    /// <summary>
-    /// [S-17150] Whether a Switch row of <paramref name="height"/> shows its state line under the name (owner, 2026-11-23: "the
-    /// switch style should be able to be even narrower, it should then hide the on / off text under the title."): only
-    /// where the name and the state both fit in the inset; thinner, the name alone, the switch saying on or off.
-    /// </summary>
-    public static bool SwitchShowsState(double height) => height >= SwitchHeight - 0.5;
-
-    /// <summary>[S-11882] The Switch look's narrowest row: its glyph and the switch alone in the inset (<see cref="Switch"/>).</summary>
-    public const double SwitchMinWidth = (2 * FamilySpace.Inset) + FamilyShape.Icon + FamilySpace.GlyphGap + SwitchWidth;
-
-    /// <summary>[S-11882] The Switch look's new row: its glyph, a sentence's room for its name and state, and the switch.</summary>
-    public const double SwitchNaturalWidth = 240;
-
-    /// <summary>[S-11882] The Switch look's widest and tallest row; the row stays centred in a taller box.</summary>
-    public static SizeDip SwitchMax => new(640, 3 * SwitchHeight);
-
     /// <summary>
     /// [S-11882] A quick toggle's or a power button's card (owner, 2026-11-15: "widgets like the toggle
     /// buttons should not have size limitations"): resized freely on both axes, from the glyph alone
     /// (<see cref="MinSide"/>) to <see cref="MaxSide"/>, landing at <see cref="NaturalSide"/>
-    /// (<paramref name="stateLine"/>: a toggle's, which says on or off under its name); the Switch look a
-    /// row from its glyph and switch alone to 640 wide. What it draws in its box is <see cref="Face"/>.
+    /// (<paramref name="stateLine"/>: a toggle's, which says on or off under its name). What it draws in its box is
+    /// <see cref="Face"/>.
     /// </summary>
     /// [S-17100] [S-17101] A tile's face scales as one: the tile is at most as tall as wide (its face centred across a wider
-    /// one); the Switch's row is at most its natural height, thinner down to its name alone ([S-17150]).
+    /// one). Both looks take the same box.
     public static WidgetSizing Sizing(TileLook look, bool stateLine = true)
-        => look == TileLook.Switch
-            ? WidgetSizing.Range(new(SwitchMinWidth, SwitchSlimHeight), new(SwitchNaturalWidth, stateLine ? SwitchHeight : SwitchSlimHeight), SwitchMax with { Height = stateLine ? SwitchHeight : SwitchSlimHeight }) with { Room = StretchRoom.Picture, KeepsHeight = true }
-            : WidgetSizing.Range(new(MinSide, MinSide), new(NaturalSide(stateLine), NaturalSide(stateLine)), new(MaxSide, MaxSide)).ScalesAsOne();
+        => WidgetSizing.Range(new(MinSide, MinSide), new(NaturalSide(stateLine), NaturalSide(stateLine)), new(MaxSide, MaxSide)).ScalesAsOne();
 
     /// <summary>The largest of the family's glyph sizes at most <paramref name="room"/>, 16 at least.</summary>
     private static double Largest(double room)

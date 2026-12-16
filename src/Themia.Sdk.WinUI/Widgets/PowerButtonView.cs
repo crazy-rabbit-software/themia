@@ -266,7 +266,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
             return;
         }
 
-        var natural = TileRules.Sizing(_tile.Look, stateLine: _tile.Look == TileLook.Switch).Natural;
+        var natural = TileRules.Sizing(_tile.Look, stateLine: false).Natural;
         var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height) : (natural.Width, natural.Height);
 
         // [S-15764] The face stays in every state (WR-10): its glyph and name, and while it has something to say (armed,
@@ -278,11 +278,8 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
         var plan = TileBlock.Plan(PowerActionRules.Label(_action), why ? [_planned] : [], width - (2 * FamilySpace.Inset));
         var face = TileRules.Face(width, height, stateLine: why, nameLines: plan.NameLines, nameWidth: plan.Width, stateLines: plan.StateLines);
         // [S-12806] A box too small for the family's inset gives it up round the glyph.
-        var row = _tile.Look == TileLook.Switch;
-        _tile.Padding = new Thickness(row ? FamilySpace.Inset : face.Inset);
-        // [S-17150] A switch row thinner than its two lines keeps its name, the why line hidden.
-        var stated = face.Texted && why && (!row || TileRules.SwitchShowsState(height));
-        _tile.Use(face.Glyph, width - (2 * FamilySpace.Inset), label: row || face.Texted, state: stated, face.Name, face.State, row ? 0 : face.Mark, plan.Width, plan.StateLines);
+        _tile.Padding = new Thickness(face.Inset);
+        _tile.Use(face.Glyph, width - (2 * FamilySpace.Inset), label: face.Texted, state: face.Texted && why, face.Name, face.State, face.Mark, plan.Width, plan.StateLines);
         Paint();
     }
 

@@ -42,9 +42,9 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   narrower, it should then hide the on / off text under the title."*) The Switch look's least height is its name alone in the
   inset (`TileRules.SwitchSlimHeight`, 44: 50 on the grid); thinner than its two lines (`TileRules.SwitchHeight`, 60) the
   On/Off line under the name is hidden (`TileRules.SwitchShowsState`), the switch saying it. A power button's Switch row
-  hides its why line the same way. Tests `FamilyBlockRulesTests.S17150_`. *(Amended 2026-12-16 by [S-16706]: the Switch
-  style is the thin row, one line with no On/Off line at all; it narrows instead, its name cut and then gone down to the
-  glyph and the switch, [S-18656]. Tests `QuickToggleTests.S17150_`.)*
+  hides its why line the same way. *(Amended 2026-12-16 by [S-16706]: the Switch style is the thin row, one line with no
+  On/Off line at all, and the Tile block's switch look with its `TileRules.Switch*` is gone; the row narrows instead, its
+  name cut and then gone down to the glyph and the switch, [S-18656].)* Tests `QuickToggleTests.S17150_`.
 - **[S-17151]** **No On/Off line.** (Owner, 2026-11-23: *"actually from the toggles and the buttons remove the on/off text
   in general"*.) A quick setting draws its glyph and name alone in every look: the Tile's fill, the Round's circle and the
   Switch's switch say on or off, the tooltip in words ("Wi-Fi: On"); a new one lands at 100 × 100 (a Tile, a Round) or a
