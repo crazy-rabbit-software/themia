@@ -1,0 +1,229 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Kit;
+using Windows.Foundation;
+
+namespace Themia.Sdk.WinUI.Items;
+
+/// <summary>
+/// [S-19740]..[S-19742] The item's slider part, where its base puts it (<see cref="ItemSliders.Shows"/>): the family's slider
+/// (<see cref="ControlsBlock.RowSlider"/>, the <see cref="TrackSlider"/> whose track acts on the release) in the subtitle's place,
+/// under the title, on the row item; between the name and the value on the thin row's one line, the name and the slider sharing
+/// the room by <see cref="ItemSliders.Split"/>. Made the first time an item has one and rewritten in place after: a reading never
+/// makes the slider again, and never moves a held thumb. [S-19745] A lead with a press is a control of its own.
+/// </summary>
+public sealed partial class ItemView
+{
+    private Slider? _slider;
+    private ItemSlider? _sliding;
+    private bool _echoing;
+    private bool _thumbHeld;
+
+    /// <summary>[S-19740] The slider it draws, or null where its items have none.</summary>
+    public Slider? SliderPart => _slider;
+
+    private void ShowSlider(Item item)
+    {
+        var shows = item.Slider is not null && ItemSliders.Shows(_style) && _texts is not null;
+        _sliding = shows ? item.Slider : null;
+        if (!shows)
+        {
+            if (_slider is not null)
+            {
+                _slider.Visibility = Visibility.Collapsed;
+            }
+
+            return;
+        }
+
+        if (_slider is null)
+        {
+            AttachSlider();
+        }
+
+        var slider = _slider!;
+        var part = item.Slider!;
+
+        // [S-19740] The slider stands in the subtitle's place: the item's subtitle is not drawn beside it.
+        _subtitle.Visibility = Visibility.Collapsed;
+        slider.Visibility = Visibility.Visible;
+        slider.IsEnabled = part.Enabled;
+        AutomationProperties.SetName(slider, part.Name);
+        if (!_thumbHeld)
+        {
+            _echoing = true;
+            slider.Value = double.IsFinite(part.Percent) ? Math.Clamp(part.Percent, 0, 100) : 0;
+            _echoing = false;
+        }
+    }
+
+    /// <summary>Make the slider and stand it with the texts in one line of their own (<see cref="ItemSliderLine"/>), once.</summary>
+    private void AttachSlider()
+    {
+        var slider = ControlsBlock.RowSlider(0, 100, 0);
+        slider.StepFrequency = 1;
+        slider.IsTabStop = false;
+        slider.ValueChanged += (_, args) =>
+        {
+            if (!_echoing && _sliding is { Enabled: true } part)
+            {
+                part.Set(args.NewValue);
+            }
+        };
+
+        // Handled events too: the slider marks its own pointer events handled; the pointer can leave without a release.
+        var grab = new PointerEventHandler((_, _) => Hold(true));
+        var release = new PointerEventHandler((_, _) => Hold(false));
+        slider.AddHandler(PointerPressedEvent, grab, true);
+        slider.AddHandler(PointerReleasedEvent, release, true);
+        slider.AddHandler(PointerCaptureLostEvent, release, true);
+        slider.AddHandler(PointerCanceledEvent, release, true);
+        _slider = slider;
+
+        var texts = _texts!;
+        var row = GetRow(texts);
+        var column = GetColumn(texts);
+        var at = Children.IndexOf(texts);
+        Children.RemoveAt(at);
+        var line = new ItemSliderLine(oneLine: _style == ItemStyle.ColumnList) { VerticalAlignment = VerticalAlignment.Center, Children = { texts, slider } };
+        SetRow(line, row);
+        SetColumn(line, column);
+        Children.Insert(at, line);
+    }
+
+    private void Hold(bool held)
+    {
+        if (held == _thumbHeld)
+        {
+            return;
+        }
+
+        _thumbHeld = held;
+        _sliding?.Held?.Invoke(held);
+    }
+
+    // ---- [S-19745] a lead that is a control ------------------------------------------------------
+
+    private Action? _leadPress;
+    private bool _leadHooked;
+
+    private void ShowLeadPress(Item item)
+    {
+        var press = item.Lead?.Press;
+        _leadPress = press;
+        if (press is null)
+        {
+            if (_leadHooked)
+            {
+                _lead.Background = null;
+                ToolTipService.SetToolTip(_lead, null);
+                AutomationProperties.SetName(_lead, null);
+            }
+
+            return;
+        }
+
+        if (!_leadHooked)
+        {
+            _leadHooked = true;
+            _lead.CornerRadius = Family.Radius;
+            _lead.Tapped += OnLeadTapped;
+            _lead.PointerEntered += (_, _) => LeadFill(ColourRole.Subtle);
+            _lead.PointerExited += (_, _) => LeadFill(ColourRole.Clear);
+            _lead.PointerCaptureLost += (_, _) => LeadFill(ColourRole.Clear);
+            _lead.AddHandler(PointerPressedEvent, new PointerEventHandler((_, _) => LeadFill(ColourRole.SubtlePressed)), true);
+            _lead.AddHandler(PointerReleasedEvent, new PointerEventHandler((_, _) => LeadFill(ColourRole.Subtle)), true);
+        }
+
+        LeadFill(ColourRole.Clear);
+        ToolTipService.SetToolTip(_lead, item.Lead!.PressName.Length > 0 ? item.Lead.PressName : null);
+        AutomationProperties.SetName(_lead, item.Lead.PressName);
+    }
+
+    /// <summary>The lead's fill: clear at rest (its own box hit-tests), the button's on hover and press; none where it is no control.</summary>
+    private void LeadFill(ColourRole role) => _lead.Background = _leadPress is null ? null : Family.Brush(role);
+
+    /// <summary>A press on a control lead is its own (the item's and the card's never see it, [S-2004]); it acts on the release.</summary>
+    private void OnLeadTapped(object sender, TappedRoutedEventArgs args)
+    {
+        if (_leadPress is { } press)
+        {
+            press();
+            args.Handled = true;
+        }
+    }
+}
+
+/// <summary>
+/// [S-19741] [S-19742] The texts and the slider of an item that carries one: on the row item the texts over the slider's band,
+/// both the line's whole width; on the thin row the name in its share and the slider in the rest, on the one line
+/// (<see cref="ItemSliders.Split"/>). A slider not drawn leaves the texts the whole line, as without it.
+/// </summary>
+internal sealed partial class ItemSliderLine(bool oneLine) : Panel
+{
+    private bool Sliding => Children.Count > 1 && Children[1].Visibility == Visibility.Visible;
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var width = double.IsFinite(availableSize.Width) ? availableSize.Width : ItemLayout.NaturalWidth;
+        var texts = Children[0];
+        if (!Sliding)
+        {
+            texts.Measure(new Size(width, availableSize.Height));
+            if (Children.Count > 1)
+            {
+                Children[1].Measure(default);
+            }
+
+            return new Size(Math.Min(width, texts.DesiredSize.Width), texts.DesiredSize.Height);
+        }
+
+        var slider = Children[1];
+        if (oneLine)
+        {
+            var (name, track) = ItemSliders.Split(width);
+            texts.Measure(new Size(name, availableSize.Height));
+            slider.Measure(new Size(track, ItemSliders.Band));
+            return new Size(width, Math.Max(texts.DesiredSize.Height, ItemSliders.Band));
+        }
+
+        texts.Measure(new Size(width, double.PositiveInfinity));
+        slider.Measure(new Size(width, ItemSliders.Band));
+        return new Size(width, texts.DesiredSize.Height + ItemSliders.Band);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var texts = Children[0];
+        if (!Sliding)
+        {
+            texts.Arrange(new Rect(0, 0, finalSize.Width, finalSize.Height));
+            if (Children.Count > 1)
+            {
+                Children[1].Arrange(default);
+            }
+
+            return finalSize;
+        }
+
+        var slider = Children[1];
+        if (oneLine)
+        {
+            // The name from the line's start, the slider on the line's end before the value block: every row's at one place.
+            var (name, track) = ItemSliders.Split(finalSize.Width);
+            texts.Arrange(new Rect(0, 0, name, finalSize.Height));
+            slider.Arrange(new Rect(finalSize.Width - track, (finalSize.Height - ItemSliders.Band) / 2, track, ItemSliders.Band));
+            return finalSize;
+        }
+
+        var over = texts.DesiredSize.Height;
+        texts.Arrange(new Rect(0, 0, finalSize.Width, over));
+        slider.Arrange(new Rect(0, over, finalSize.Width, ItemSliders.Band));
+        return finalSize;
+    }
+}

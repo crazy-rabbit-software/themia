@@ -16748,6 +16748,31 @@ item base's machinery above draws them; what each base is stands in one place, t
   and styles are gone without a migration: an unknown stored style is repaired at load ([S-6004]). The kinds:
   stopwatch [S-18701], [S-18702]; countdown [S-18703]; pomodoro [S-18704]; alarm [S-18705]; focus session [S-18706].
   Tests `BaseStylesTests.S18700_`.
+- **[S-19740]** **The slider part** (the session lead's design, told the owner 2026-12-09: "Volume and Brightness are the item
+  with a slider where the item's second line is; the Mixer is a list of those items"): an item may carry a track the user drags
+  (`Item.Slider`, `ItemSlider`: where it stands 0..100, what a drag sets, whether it acts now, greyed where it cannot (WR-12),
+  its accessible name, and a hook told when the thumb is taken and let go, so a widget's readings never move a held thumb).
+  It is the family's slider (`ControlsBlock.RowSlider`, the `TrackSlider` whose track acts on the release, [S-13060]), made
+  the first time an item has one and rewritten in place after. The row item and the thin row draw it (`ItemSliders.Shows`);
+  the tile, a table, a dense row and a kind's own columns do not. Tests `ItemSlidersTests.S19740_`.
+- **[S-19741]** **On the row item** the slider stands in the subtitle's place, under the title, as wide as the texts' column
+  (the lead before them, the value block after): the title's line and the thumb's band (20 + 22 = 42) centred down the row,
+  which keeps its 60 (WR-19); an item with a slider draws no subtitle. Tests `ItemSlidersTests.S19741_`.
+- **[S-19742]** **On the thin row** the name and the slider share the room between the lead and the value block on the one
+  line: the slider three fifths (the mixer's rule since [S-449]), never under its least travel (80), the name the rest after
+  8, cut with its ellipsis, so every row's slider starts at one place (`ItemSliders.Split`); the row stays 30 (the thumb's 22
+  in it). Tests `ItemSlidersTests.S19742_`.
+- **[S-19743]** **A slider shown is the share**: the item's bar is not drawn beside it on the row or the thin row; the tile,
+  which has no slider, draws the bar along its foot as every tile ([S-18646]), so a level's tile shows the level as its bar.
+  Tests `ItemSlidersTests.S19743_`.
+- **[S-19744]** **A card with a slider keeps its least travel**: a single item's least width counts the slider's 80 under the
+  title on the row item and the start of the name (48), 8 and the 80 on the thin row (`ItemSliders.Middle`, in
+  `ItemBases.Face` and `ItemLayout.Face`); a list of such items its lead, that middle and a share's value block
+  (`ItemSliders.ListLeast`, `ItemShape.Slider`). Tests `ItemSlidersTests.S19744_`.
+- **[S-19745]** **A lead may be a control** (`ItemLead.Press`, `PressName`): a press on it runs it (on the release, never the
+  item's or the card's click, [S-2004]), it lights under the pointer and pressed as a button does (the subtle fills, the one
+  radius) and its name is its tooltip; the volume's speaker and a mixer app's icon mute. A reading's value takes its end's
+  role (`ItemEnd.Role`: a muted level, a "--" with nothing to read in the disabled role) in every base.
 - **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew smaller
   than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind whose items can
   stand as tiles (an `IItemBase`, an `IItemList`: both are `ITileValue`, so none can leave it out) states its widest value

@@ -130,7 +130,7 @@ public static class ItemBases
         h *= count;
 
         var lead = shape.Lead ? LeadSide(itemBase) + FamilySpace.GlyphGap : 0;
-        var least = Math.Max(ItemLayout.LeastWidth, Math.Ceiling(ItemLayout.LineRoom(widestLine, whole) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
+        var least = Math.Max(ItemLayout.LeastWidth, Math.Ceiling(ItemSliders.Middle(itemBase, shape.Slider, ItemLayout.LineRoom(widestLine, whole)) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
         return WidgetSizing.Range(new(least, h), new(Math.Max(ItemLayout.NaturalWidth, least), h), new(Math.Max(ItemLayout.MostWidth, least), h)) with { KeepsHeight = true };
     }
 }

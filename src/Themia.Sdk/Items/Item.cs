@@ -144,7 +144,34 @@ public enum ItemPart
 /// <param name="Drive">The drive whose picture this is; null for any other lead.</param>
 /// <param name="Monogram">A person's initials, drawn in a ring in place of the glyph; null for none.</param>
 /// <param name="Key">What the widget's own lead draws (an app id, a contact id); null for none.</param>
-public sealed record ItemLead(string Glyph, ColourRole Role = ColourRole.TextSecondary, DriveEntry? Drive = null, string? Monogram = null, string? Key = null);
+public sealed record ItemLead(string Glyph, ColourRole Role = ColourRole.TextSecondary, DriveEntry? Drive = null, string? Monogram = null, string? Key = null)
+{
+    /// <summary>
+    /// [S-19745] What a press on the lead does (the volume's speaker mutes, a mixer app's icon mutes it); null: the lead is no
+    /// control and a press on it is the item's. A pressed lead lights under the pointer as a button does.
+    /// </summary>
+    public Action? Press { get; init; }
+
+    /// <summary>[S-19745] A pressable lead's name: its tooltip and accessible name ("Mute", "Unmute").</summary>
+    public string PressName { get; init; } = string.Empty;
+}
+
+/// <summary>
+/// [S-19740] The slider part of an item (<see cref="Themia.Sdk.Bases.ItemSliders"/>): the level it stands at, 0..100, what a
+/// drag sets, whether it acts now (greyed where it cannot, never gone, WR-12) and its accessible name.
+/// </summary>
+/// <param name="Percent">Where the thumb stands, 0..100.</param>
+/// <param name="Set">What a drag, a click on the track or a key on it sets (the new 0..100).</param>
+/// <param name="Enabled">Whether it acts now.</param>
+/// <param name="Name">Its accessible name ("Volume 62 %").</param>
+public sealed record ItemSlider(double Percent, Action<double> Set, bool Enabled = true, string Name = "")
+{
+    /// <summary>
+    /// [S-19740] The thumb was taken (true) or let go (false): a widget holds its readings off a held thumb, so a reading never
+    /// snaps it back under the hand.
+    /// </summary>
+    public Action<bool>? Held { get; init; }
+}
 
 /// <summary>[S-16948] What the end slot holds.</summary>
 public enum ItemEndKind
@@ -276,6 +303,12 @@ public sealed record Item(
     /// (<see cref="ItemColumn.Cell"/>, laid by <see cref="ItemTable.Cells"/>); none for every item that is no such table's row.
     /// </summary>
     public IReadOnlyList<ItemCell> Cells { get; init; } = [];
+
+    /// <summary>
+    /// [S-19740] Its slider part: a track the user drags, standing where its base puts it
+    /// (<see cref="Themia.Sdk.Bases.ItemSliders"/>); null for an item without (every item but the levels').
+    /// </summary>
+    public ItemSlider? Slider { get; init; }
 
     /// <summary>[S-16946] Whether the item has <paramref name="part"/> to draw.</summary>
     public bool Has(ItemPart part) => part switch
