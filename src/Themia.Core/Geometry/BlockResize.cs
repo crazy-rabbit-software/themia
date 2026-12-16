@@ -212,7 +212,7 @@ public static class BlockResize
         private Axis(double lo, double hi, bool fromEnd, int lines, double[] d, int[] near, int[] far, AxisLimits?[] limits, double[] size, ScreenMetrics screen, bool horizontal)
         {
             (_lo, _hi, _fromEnd, Lines, _d, _near, _far, _limits, _size, _screen, _horizontal) = (lo, hi, fromEnd, lines, d, near, far, limits, size, screen, horizontal);
-            var a = screen.Allowed;
+            var a = screen.GridArea;
             var (areaLo, areaHi) = horizontal ? (a.X, a.Right) : (a.Y, a.Bottom);
             Length = d[^1];
             _endsAt = [.. d.Select(_ => new List<int>())];

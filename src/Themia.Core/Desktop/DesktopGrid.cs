@@ -387,7 +387,7 @@ public static class DesktopGrid
             return none;
         }
 
-        var a = screen.Allowed;
+        var a = screen.GridArea;
         var anchors = icons.Select(r => (r.X, r.Y)).ToList();
         var kept = new Occupancy(screen);
         var moving = new List<int>();
@@ -518,7 +518,7 @@ public static class DesktopGrid
     /// <summary>An anchor with no room left: its grid spot at <paramref name="size"/>, kept inside the allowed area.</summary>
     private static FracRect Fallback((double X, double Y) anchor, (double W, double H) size, ScreenMetrics screen)
     {
-        var a = screen.Allowed;
+        var a = screen.GridArea;
         var grid = GridGeometry.GridDims(screen);
         var x = double.IsFinite(anchor.X) ? grid.X(grid.Col(anchor.X)) : a.X;
         var y = double.IsFinite(anchor.Y) ? grid.Y(grid.Row(anchor.Y)) : a.Y;
@@ -562,7 +562,7 @@ public static class DesktopGrid
             return null;
         }
 
-        var a = screen.Allowed;
+        var a = screen.GridArea;
         var (cols, rows) = GridGeometry.GridDims(screen);
         var c0 = GridSpace.Up(a.X * cols);
         var r0 = GridSpace.Up(a.Y * rows);

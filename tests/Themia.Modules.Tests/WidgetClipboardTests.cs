@@ -181,8 +181,9 @@ public class WidgetClipboardTests
 
         var rect = Paste(clipboard, 1.5, 1.5).Added[0].Rect;
 
-        Assert.Equal(1 - (GridGeometry.MinVisibleDip / Screen.Width), rect.X, 9);
-        Assert.Equal(1 - (GridGeometry.MinVisibleDip / Screen.Height), rect.Y, 9);
+        // [S-19624] The visible minimum is whole cells: 4 of 10 DIPs (40), the fewest that hold 32.
+        Assert.Equal(1 - (40.0 / Screen.Width), rect.X, 9);
+        Assert.Equal(1 - (40.0 / Screen.Height), rect.Y, 9);
     }
 
     [Fact]

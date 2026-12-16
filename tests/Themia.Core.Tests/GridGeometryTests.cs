@@ -15,8 +15,9 @@ public class GridGeometryTests
 
         var clamped = GridGeometry.Clamp(new FracRect(5, 5, 0.3, 0.3), Screen);
 
-        Assert.Equal(1 - (GridGeometry.MinVisibleDip / Screen.Width), clamped.X, 9);
-        Assert.Equal(1 - (GridGeometry.MinVisibleDip / Screen.Height), clamped.Y, 9);
+        // [S-19624] The visible minimum is whole cells: 4 of 10 DIPs.
+        Assert.Equal(1 - (40.0 / Screen.Width), clamped.X, 9);
+        Assert.Equal(1 - (40.0 / Screen.Height), clamped.Y, 9);
         Assert.Equal(0.3, clamped.W, 9);
     }
 

@@ -5,7 +5,7 @@
 /// placement payload of one or many widgets.
 /// <para>
 /// A block moves by a single translation. Its bounding box is moved and its top-left corner snapped
-/// onto the grid ([S-06], always), or an edge of it flush on the allowed area's ([S-6609]); the move then
+/// onto the grid ([S-06], always), or an edge of it on the allowed area's on the grid ([S-6609], [S-19624]); the move then
 /// stops where the first widget would keep less than the visible minimum on the display's allowed
 /// area ([S-6608]), and the same delta applies to every rect, so the widgets keep their offsets to
 /// each other exactly. Settling each widget on its own would pull a carefully spaced row apart as
@@ -92,9 +92,9 @@ public static class BlockGeometry
 
         var x = box.X + dx;
         var y = box.Y + dy;
-        var a = screen.Allowed;
+        var a = screen.GridArea;
 
-        // [S-6609] The box's own edges meet the allowed area's flush; otherwise its corner snaps.
+        // [S-6609] The box's own edges meet the area's on the grid ([S-19624]); otherwise its corner snaps.
         var (cols, rows) = GridGeometry.GridDims(screen);
         x = GridGeometry.SnapStart(x, box.W, a.X, a.Right, cols, screen.Width);
         y = GridGeometry.SnapStart(y, box.H, a.Y, a.Bottom, rows, screen.Height);

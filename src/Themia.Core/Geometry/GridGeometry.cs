@@ -89,17 +89,18 @@ public static class GridGeometry
     }
 
     /// <summary>
-    /// [S-6608] How much of a widget always stays on the allowed area, in DIPs, on each axis: a grab's
-    /// worth (32) to see, grab and drag back. A widget smaller than this (the [S-08] floor is one grid
-    /// cell) is never cut at all; one on an allowed area narrower than this keeps what the area can hold.
+    /// [S-6608] How much of a widget always stays on the allowed area, in DIPs, on each axis, at least: a grab's
+    /// worth (32) to see, grab and drag back, kept as the fewest whole cells that hold it ([S-19624],
+    /// <see cref="VisibleMinimum"/>). A widget smaller than that (the [S-08] floor is one grid cell) is never cut at
+    /// all; one on an allowed area narrower than that keeps what the area can hold.
     /// </summary>
     public const double MinVisibleDip = 32;
 
     /// <summary>
-    /// [S-6609] How close, in DIPs, a dragged edge must come to an allowed-area edge to land flush
-    /// on it. Under one grid cell ([S-06b]), so a widget can still sit one
-    /// cell in from the edge; enough to catch an edge the grid does not reach (a taskbar's top is
-    /// rarely on a grid line), now that the edge no longer stops a drag by itself.
+    /// [S-6609] How close, in DIPs, a dragged edge must come to an allowed-area edge to land on it. Under one grid cell
+    /// ([S-06b]), so a widget can still sit one cell in from the edge. The edge is the area's on the grid
+    /// ([S-19624], <see cref="ScreenMetrics.GridArea"/>: a taskbar's top, rarely a line, is the last line before it), so
+    /// an edge brought there stops on that line instead of going a cell over.
     /// </summary>
     public const double EdgeMagnetDip = 8;
 
@@ -131,7 +132,7 @@ public static class GridGeometry
     public static FracRect Clamp(FracRect r, ScreenMetrics screen, EdgeHolds held)
     {
         var (minW, minH) = MinFraction(screen);
-        var a = screen.Allowed;
+        var a = screen.GridArea;
 
         if (!r.IsFinite)
         {
@@ -155,7 +156,7 @@ public static class GridGeometry
     /// </summary>
     public static (double LoX, double HiX, double LoY, double HiY) Reach(ScreenMetrics screen, double w, double h, EdgeHolds held = default)
     {
-        var a = screen.Allowed;
+        var a = screen.GridArea;
         var (keepX, keepY) = Keep(screen, w, h);
         return (
             held.Left ? a.X : a.X + keepX - w,
@@ -165,15 +166,33 @@ public static class GridGeometry
     }
 
     /// <summary>
+    /// [S-6608] [S-19624] The visible minimum on each axis as a fraction of the screen: the fewest whole cells of the grid
+    /// that are at least <see cref="MinVisibleDip"/> (4 cells, 40 DIPs, at a pitch of 10), so a rect slid back to it
+    /// stands on a line. A screen that cannot be read keeps a hundredth.
+    /// </summary>
+    public static (double X, double Y) VisibleMinimum(ScreenMetrics screen)
+    {
+        if (!screen.IsUsable)
+        {
+            return (0.01, 0.01);
+        }
+
+        var (cols, rows) = GridDims(screen);
+        return (
+            GridSpace.Up(MinVisibleDip * cols / screen.Width) / (double)cols,
+            GridSpace.Up(MinVisibleDip * rows / screen.Height) / (double)rows);
+    }
+
+    /// <summary>
     /// [S-6608] The overlap, as fractions of the screen, a rect of this size must keep with the
-    /// allowed area: <see cref="MinVisibleDip"/>, but never more than the rect or the area itself. Widgets may
+    /// allowed area: the visible minimum (<see cref="VisibleMinimum"/>), but never more than the rect or the area itself. Widgets may
     /// always go over every edge ([S-2330]: no setting keeps them whole on it, a taskbar's included); this is what
     /// stops one being lost off the screen or behind a taskbar.
     /// </summary>
     public static (double X, double Y) Keep(ScreenMetrics screen, double w, double h)
     {
-        var a = screen.Allowed;
-        var (px, py) = screen.IsUsable ? (MinVisibleDip / screen.Width, MinVisibleDip / screen.Height) : (0.01, 0.01);
+        var a = screen.GridArea;
+        var (px, py) = VisibleMinimum(screen);
         return (Math.Max(0, Math.Min(px, Math.Min(w, a.W))), Math.Max(0, Math.Min(py, Math.Min(h, a.H))));
     }
 
@@ -199,7 +218,7 @@ public static class GridGeometry
         }
 
         const double eps = Lattice.Epsilon;
-        var a = screen.Allowed;
+        var a = screen.GridArea;
         return new(
             strips.Left && r.X >= a.X - eps,
             strips.Top && r.Y >= a.Y - eps,
@@ -259,17 +278,18 @@ public static class GridGeometry
         => Math.Max(lo, Math.Min(value, Math.Max(lo, hi)));
 
     /// <summary>
-    /// [S-6609] A moved edge on the grid: flush on an allowed-area edge it is within
-    /// <see cref="EdgeMagnetDip"/> of (judged on the raw position, before the grid rounds it away),
+    /// [S-6609] A moved edge on the grid: on an edge of the area on the grid (<see cref="ScreenMetrics.GridArea"/>, a line)
+    /// it is within <see cref="EdgeMagnetDip"/> of (judged on the raw position, before the grid rounds it away),
     /// else on the nearest of <paramref name="lines"/> grid lines.
     /// </summary>
     internal static double SnapEdge(double raw, double areaStart, double areaEnd, int lines, double screenDip)
         => SnapStart(raw, 0, areaStart, areaEnd, lines, screenDip);
 
     /// <summary>
-    /// [S-6609] A moved rect's start on the grid: its start edge flush on the area's start, or
-    /// its end edge (start + <paramref name="size"/>) flush on the area's end, when either is within
-    /// <see cref="EdgeMagnetDip"/>; else the start snaps to the grid.
+    /// [S-6609] A moved rect's start on the grid: its start edge on the area's start, or its end edge (start +
+    /// <paramref name="size"/>) on the area's end, when either is within <see cref="EdgeMagnetDip"/>; else the start
+    /// snaps to the grid. The area is the one on the grid (<see cref="ScreenMetrics.GridArea"/>) and the size whole
+    /// cells, so every outcome is a line ([S-19624]).
     /// </summary>
     internal static double SnapStart(double rawStart, double size, double areaStart, double areaEnd, int lines, double screenDip)
     {
@@ -329,7 +349,7 @@ public static class GridGeometry
         }
 
         var (cols, rows) = GridDims(screen);
-        var a = screen.Allowed;
+        var a = screen.GridArea;
 
         if (resizing is not { } handle)
         {

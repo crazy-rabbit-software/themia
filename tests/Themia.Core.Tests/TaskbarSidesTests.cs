@@ -62,12 +62,18 @@ public sealed class TaskbarSidesTests
         return painted.X >= work.X - Rounding && painted.Right <= work.Right + Rounding && painted.Y >= work.Y - Rounding && painted.Bottom <= work.Bottom + Rounding;
     }
 
+    /// <summary>[S-6608] [S-19624] The visible minimum on <paramref name="s"/> in DIPs: whole cells, at least 32 DIPs.</summary>
+    private static (double X, double Y) Keep(ScreenMetrics s) => (GridGeometry.VisibleMinimum(s).X * s.Width, GridGeometry.VisibleMinimum(s).Y * s.Height);
+
     private static WidgetInstance Widget(string id, FracRect rect) => new() { Id = id, Config = new Card(), Rect = rect };
 
-    /// <summary>How much of a stored rect a display's work area shows on each axis, in DIPs.</summary>
+    /// <summary>
+    /// How much of a stored rect a display's work area on the grid holds on each axis, in DIPs: where the visible minimum
+    /// is kept ([S-19624], <see cref="ScreenMetrics.GridArea"/>); the work area itself shows up to a cell more.
+    /// </summary>
     private static (double X, double Y) Visible(FracRect r, ScreenMetrics display)
     {
-        var a = display.Allowed;
+        var a = display.GridArea;
         return (
             (Math.Min(r.Right, a.Right) - Math.Max(r.X, a.X)) * display.Width,
             (Math.Min(r.Bottom, a.Bottom) - Math.Max(r.Y, a.Y)) * display.Height);
@@ -278,12 +284,12 @@ public sealed class TaskbarSidesTests
         var right = BlockGeometry.Apply(start[1], delta, screen);
 
         Assert.True(right.Right > 1 - T, $"{right} stopped at the taskbar");
-        Assert.Equal(GridGeometry.MinVisibleDip, Visible(right, screen).X, 6);
+        Assert.Equal(Keep(screen).X, Visible(right, screen).X, 6);
         Assert.Equal(0.15, right.X - BlockGeometry.Apply(start[0], delta, screen).X, 9);
     }
 
     [Fact]
-    public void S6609_S855_a_block_dragged_just_past_a_taskbars_edge_lands_flush_on_it()
+    public void S6609_S855_S19624_a_block_dragged_just_past_a_taskbars_edge_lands_on_the_last_line_before_it()
     {
         FracRect[] start = [new(0.6, 0.4, 0.15, 0.2), new(0.75, 0.4, 0.15, 0.2)];
         var screen = Both(LeftBar);
@@ -291,7 +297,10 @@ public sealed class TaskbarSidesTests
         // The block's right edge 5 DIPs past the right display's taskbar: inside the magnet.
         var delta = BlockGeometry.Move(start, 1 - T - 0.9 + (5 / screen.Width), 0, screen);
 
-        Assert.Equal(1 - T, BlockGeometry.Apply(start[1], delta, screen).Right, 9);
+        // [S-19624] The taskbar's edge (1658.67 DIPs) is no line: the block stops on line 166 (1656.84), the area's edge
+        // on the grid.
+        Assert.Equal(166.0 / 171, BlockGeometry.Apply(start[1], delta, screen).Right, 9);
+        Assert.Equal(166.0 / 171, screen.GridArea.Right, 9);
     }
 
     // ---- a gesture goes over a taskbar's edge as over the monitor's, keeping the visible minimum --------------------
@@ -312,7 +321,7 @@ public sealed class TaskbarSidesTests
 
         Assert.False(Inside(settled, screen), $"{side}: {settled} stopped at the taskbar");
         var (x, y) = Visible(settled, screen);
-        Assert.Equal(GridGeometry.MinVisibleDip, side is "left" or "right" ? x : y, 6);
+        Assert.Equal(side is "left" or "right" ? Keep(screen).X : Keep(screen).Y, side is "left" or "right" ? x : y, 6);
         var snapped = GridGeometry.Snap(pushed, screen);
         Assert.Equal((snapped.W, snapped.H), (settled.W, settled.H));
 
@@ -325,7 +334,7 @@ public sealed class TaskbarSidesTests
     {
         // A bottom taskbar: the top, left and right are the monitor's edges.
         var settled = GridGeometry.Settle(new FracRect(0.4, -2, 0.15, 0.2), BottomBar);
-        Assert.Equal((GridGeometry.MinVisibleDip / BottomBar.Height) - settled.H, settled.Y, 9);
+        Assert.Equal(GridGeometry.VisibleMinimum(BottomBar).Y - settled.H, settled.Y, 9);
 
         // An auto-hidden taskbar reserves nothing: every edge is the monitor's.
         Assert.True(GridGeometry.Strips(AutoHide).None);
@@ -423,7 +432,7 @@ public sealed class TaskbarSidesTests
         Assert.Equal(1, WorkAreaSettle.Apply(state, OwnersDisplays()));
 
         var r = view.Find("hidden")!.Rect;
-        Assert.Equal(GridGeometry.MinVisibleDip, Visible(r, Both(LeftBar)).X, 6);
+        Assert.Equal(Keep(Both(LeftBar)).X, Visible(r, Both(LeftBar)).X, 6);
         Assert.True(r.X < 0, "pulled wholly clear: only the visible minimum is the settle's");
         Assert.Equal((0.06, 0.5), (r.W, r.Y));
         Assert.Equal(others, view.Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList());

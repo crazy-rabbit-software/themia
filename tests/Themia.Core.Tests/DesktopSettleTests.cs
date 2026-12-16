@@ -114,25 +114,27 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
     [Fact]
     public void S11887_a_valid_layout_is_left_alone_even_against_the_edge_or_on_a_widget()
     {
-        // An icon the user put at the work area's edge, and one on the clock: valid, no write.
-        FracRect[] icons = [Dip(42, 0, 80, 100), Dip(42, 100, 80, 100), Dip(250, 100, 80, 100)];
+        // An icon the user put at the work area's edge on the grid (the appbar ends at 42, the first line in is 50,
+        // [S-19624]), and one on the clock: valid, no write.
+        FracRect[] icons = [Dip(50, 0, 80, 100), Dip(50, 100, 80, 100), Dip(250, 100, 80, 100)];
         Assert.All(DesktopGrid.Settle(icons, HomeWidgets, Box, Owner), r => Assert.Null(r));
     }
 
     [Fact]
     public void S11887_overlapping_icons_are_invalid_and_the_later_one_moves_while_the_valid_ones_stay()
     {
-        // The owner's Home icons as they are now (state.json, 2026-11-15 18:27): 80 × 100 at x = 42, 70 to 110 apart.
+        // The owner's Home icons (state.json, 2026-11-15 18:27: 80 × 100 at x = 42, 70 to 110 apart), each on the grid
+        // lines nearest it inside the area on the grid ([S-19624]: x = 50, the first line past the appbar's 42).
         var widgets = HomeWidgets;
         (string Id, FracRect Rect)[] now =
         [
-            ("d0f1d9", new(0.22265625, 0, 0.03125, 0.06944444444444445)),
-            ("1b1d88", new(0.01640625, 0.16663578817353714, 0.03125, 0.06944444444444445)),
-            ("1939c5", new(0.01640625, 0.09718619731357109, 0.03125, 0.06944444444444445)),
-            ("f8486c", new(0.01640625000000001, 0.3680909371622665, 0.03125, 0.06944444444444445)),
-            ("e4a75f", new(0.01640625, 0.04857958931604138, 0.03125, 0.06944444444444445)),
-            ("6e6e8c", new(0.01640625000000001, 0.29163964798517833, 0.03125, 0.06944444444444445)),
-            ("9d05e4", new(0.01640625000000001, 0.22908368071638102, 0.03125, 0.06944444444444445)),
+            ("d0f1d9", Dip(570, 0, 80, 100)),
+            ("1b1d88", Dip(50, 240, 80, 100)),
+            ("1939c5", Dip(50, 140, 80, 100)),
+            ("f8486c", Dip(50, 530, 80, 100)),
+            ("e4a75f", Dip(50, 70, 80, 100)),
+            ("6e6e8c", Dip(50, 420, 80, 100)),
+            ("9d05e4", Dip(50, 330, 80, 100)),
         ];
         var icons = now.Select(n => n.Rect).ToArray();
         var settled = DesktopGrid.Settle(icons, widgets, Box, Owner);
