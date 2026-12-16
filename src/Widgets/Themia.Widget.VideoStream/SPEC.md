@@ -49,7 +49,8 @@ releases everything.
   ([S-11208]), drawn by the picture base (root [S-18710], `StreamChromeRules.Spec`; owner, 2026-12-16, WR-101): with the
   pointer on the picture (or the keyboard focus), the base's foot item in the thin row over the picture's foot on the scrim
   (its lead the stream's glyph in the dot's role, its title the state and the frame's age, its subtitle the camera's
-  resolution and measured frame rate, its controls Pause/Resume (the primary), Rotate and Refresh: the same handlers as the
+  resolution and measured frame rate, its controls Pause/Resume (the primary), Rotate and Refresh, the old strip's order,
+  `StreamChromeRules.ItemControls`, tests `StreamChromeTests.S1312_the_items_controls_`: the same handlers as the
   context menu's); the base's chip at the picture's top start with the state and transport, its dot in the dot's role. Its two parts ([S-473]; SPEC PARTS, [S-19000]: `VideoStreamPart`, table
   `VideoStreamParts`, the page's Controls and Details cards) and nothing else decide them: `Controls` (shown on a new card:
   invisible until hovered) gates every hover part; `Status` (left out on a new card, because the original had no chrome)

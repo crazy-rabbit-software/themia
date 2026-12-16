@@ -31,8 +31,8 @@ internal sealed partial class GalleryView
 {
     /// <summary>
     /// [S-769] [S-18713] The slideshow's hover bar on the picture base: its foot item in the thin row over the picture's foot, shown
-    /// under the pointer and with the keyboard focus, no words ([S-2760]: none on a picture), its controls Pause or Resume (the
-    /// primary), Previous and Next.
+    /// under the pointer and with the keyboard focus, no words ([S-2760]: none on a picture), its controls Previous, Pause or
+    /// Resume (the primary, in the accent where it stands) and Next (<see cref="GalleryControls.Slideshow"/>).
     /// </summary>
     private static readonly PictureSpec SlideshowSpec = new(
         Item: ItemBase.Thin,
@@ -83,18 +83,7 @@ internal sealed partial class GalleryView
             _view.Use(SlideshowSpec);
         }
 
-        var pause = _paused
-            ? new ItemControl(Glyphs.Play, GalleryStr.WidgetsB_Gallery_Resume.Text(), TogglePause)
-            : new ItemControl(Glyphs.Pause, GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause);
-        _view.ShowItem(new Item("slideshow", string.Empty)
-        {
-            Controls =
-            [
-                pause,
-                new ItemControl(Glyphs.Previous, GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous, Keep: 1),
-                new ItemControl(Glyphs.Next, GalleryStr.WidgetsB_Gallery_Next.Text(), Next, Keep: 1),
-            ],
-        });
+        _view.ShowItem(new Item("slideshow", string.Empty) { Controls = GalleryControls.Slideshow(_paused, Previous, TogglePause, Next) });
     }
 
     /// <summary>Give a new frame its pointer behaviour: open on double-tap.</summary>
