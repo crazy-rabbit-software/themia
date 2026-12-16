@@ -2416,8 +2416,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   `AppHost.ReorderView`). Opened: **Name** (a text box, `ViewOps.Rename`, [S-1707]), **Icon** (the icon picker, its
   default the initials, [S-903]), **Colour** ([S-3810]), **Desktop icons** (All, Chosen, None; while Chosen the list of
   the desktop's items to tick, [S-5529]), **Show on this display** (a command as the view bar's
-  chip, greyed where it is shown; which view a display shows is the Display page's setting, [S-2314]); Fit to this
-  display is gone ([S-19350] retired 2026-12-16). Then **Add a
+  chip, greyed where it is shown; which view a display shows is the Display page's setting, [S-2314]), then its
+  **Layouts** (each saved layout with Delete and Remake from, and the previews connected displays show, [S-19611]); Fit to
+  this display is gone ([S-19350] retired 2026-12-16). Then **Add a
   view** ([S-1065]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
   (`view:<id>/name`).
 - **[S-2314]** **Display** (Karpo's Displays, `DisplayThing`): under **Displays** every connected display in Windows'
@@ -2483,7 +2484,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   16 icon, 8, its words in Body, 12; no fill or rim until pointed at); 8, a 1-DIP hairline 20 tall, 8
   (drawn only while something is selected, its room always kept); the **selection's room**, 256 DIPs
   always kept ([S-2324]); a 16 gutter; the **problems' room** (a 40 icon button while there are
-  problems; Themia keeps no standing list of them yet, so the room stays empty); 4; the **Widget gallery**'s button (40,
+  problems; Themia keeps no standing list of them yet, so the room stays empty); 4; the **open layout's words** (its glyph
+  and name in the secondary colour, laid as an entry, never a button, [S-19611]); 4; the **Widget gallery**'s button (40,
   its icon alone, [S-14910]); 4; **Add widget**
   ([S-3501]; a command bar's button as the entries, no fill nor rim until pointed at, as Karpo's "+ Add", its §575;
   owner, 2026-11-19: "the individual settings components between karpo and themia should bascially be the same ...
@@ -2519,8 +2521,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   `SettingsMenuTests.S2330_nothing_keeps_`, `DragPipelineTests.S2008_a_move_goes_`, `AppStateStoreTests.S1050_a_keep_apart_`.
 - **[S-2321]** The entry whose flyout is open is lit: the subtle fill and the accent's 16 × 3 pill at
   its foot. Each entry's words are its tooltip and its name.
-- **[S-2322]** On a display too narrow for the bar the pages' entries show their **icon alone** (40
-  wide, their words the tooltip) first; then the selection's room narrows, never under 40.
+- **[S-2322]** On a display too narrow for the bar the open layout's words go first ([S-19611]); then the pages' entries
+  show their **icon alone** (40 wide, their words the tooltip); then the selection's room narrows, never under 40.
 - **[S-2323]** The divider stands between the pages and the selection only while something is selected.
 - **[S-2324]** The selection's entry in its room (`EditBarLayout.Fit`): its natural width, cut short with
   an ellipsis where it does not fit but never under 12 + 16 + 8 + 40 + 12, else its icon alone.
@@ -7960,9 +7962,31 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   another layout does not count; a record of a layout its view does not have is dropped loudly at load. The undo snapshot
   holds every layout's boxes and the fences' items ([S-884]). Tests `DesktopLayoutsTests.S19610_`,
   `DesktopEdgeTests.S5560_stand_in_records_are_repaired_at_load`.
-- **[S-19611]** *(planned)* **The edit bar names the layout that is open** (its size, or "Preview from" and the source's
+- **[S-19611]** **The edit bar names the layout that is open** (its size, or "Preview from" and the source's
   size); a view's card on the Views page lists its layouts, each with Delete and "Remake from …". A layout is never
-  deleted by itself.
+  deleted by itself. Built 2026-12-16 (the words and places are the builder's defaults, told to the owner as easy to
+  change; every word is a `settingsPages.layouts.*` key): a layout's **name** is its size in DIPs, its grid's columns × 10
+  by rows × 10, the numbers through `LocaleFormat` as the Display page writes a display's size ("2,560 × 1,440",
+  `LayoutNames.Of`); a design has none and is not listed. The **edit bar** says, for the display it is on, which layout is
+  open (`LayoutNames.Status`, `EditBarState.Layout`): the layout's name, or "Preview from 2,560 × 1,440"; its glyph (a
+  display, or Preview's page for a preview) and words in the secondary colour between the problems' room and Add widget, laid as an entry
+  (`BarPartKind.Layout`), never a button; its tooltip says what it means ("This screen size has its own layout"; "This
+  screen size has no layout of its own yet. It shows one made from 2,560 × 1,440; your first change here saves it.").
+  Where the bar does not fit, these words go first ([S-2322]). A view's card on the **Views page** holds a group
+  **Layouts** after Show on this display (`ViewsMenu`, keys `view:<id>/layouts/<cols>x<rows>`): one row per saved layout
+  in the view's order (the order they were saved in), its name and under it which connected displays show it now ("Shown
+  on DELL U2723QE at 3,840 × 2,160", each by its name and resolution as the Display page says them; "No connected display
+  has this size"), **Delete** at its end (asked first in place in the card, [S-2351], as a view's Delete; not offered on a
+  view's only layout), and under it **Remake <size> from** (a choice of the view's other saved layouts by name, offered
+  where it has one); then a row without commands for each size a connected display shows a preview of it at ("1,360 ×
+  760 · Preview from 1,920 × 1,080"); a design lists nothing, a note says it is made for the first display that shows it.
+  The host's commands (`AppHost.DeleteLayout`, `AppHost.RemakeLayout` over `LayoutCommands.Delete` and `.Remake`) are one
+  change each (`Mutate`, one undo step: Ctrl+Z brings a deleted layout back with its boxes and drawing order); a display
+  of a deleted layout's size then shows a preview; a remade layout takes the fit from the other (`LayoutFit.Derive` on its
+  own metrics, `LayoutMetricsOf`), its placements kept. A view's layouts lose one only by that Delete
+  (`ViewState.RemoveLayout`, never a view's last), an undo or a change taken back, and the file's read
+  (`ViewState.Arrange`). Tests `ViewsMenuTests.S19611_`, `EditBarLayoutTests.S19611_`, `LayoutCommandsTests.S19611_`,
+  `LayoutDeleteGuardTests.S19611_`.
 - **[S-19612]** **One undo history; a step restores what it changed:** a gesture's step the layout it was
   made on, a step that adds or deletes a widget every layout. Ctrl+Z takes back the newest step wherever it was made
   ([S-884]). A duplicate or an import of a view copies all its layouts. Built 2026-12-16: a duplicate copies every layout

@@ -53,5 +53,11 @@ internal sealed partial class DesktopWindow
         public void SetDesktopIcons(string viewId, ViewDesktopIcons value) => Host.SetViewDesktopIcons(viewId, value);
 
         public void ShowDesktopItem(string viewId, string key, bool shown) => Host.ShowDesktopItemOn(viewId, key, shown);
+
+        public Themia.Core.Geometry.GridSpace? Grid(string displayId) => Host.DisplayGrid(displayId);
+
+        public void DeleteLayout(string viewId, Themia.Core.Geometry.GridSpace grid) => Host.DeleteLayout(viewId, grid);
+
+        public void RemakeLayout(string viewId, Themia.Core.Geometry.GridSpace grid, Themia.Core.Geometry.GridSpace from) => Host.RemakeLayout(viewId, grid, from);
     }
 }

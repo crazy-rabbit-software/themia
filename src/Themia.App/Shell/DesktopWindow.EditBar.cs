@@ -33,9 +33,12 @@ internal sealed partial class DesktopWindow
 
         var metrics = Metrics;
         var widest = metrics.IsUsable ? WorkArea.Width - (2 * Sdk.Kit.ShellMetrics.Bar.Top) : double.PositiveInfinity;
+        // [S-19611] Which layout this display shows of its view: its own, or a preview from another.
+        var view = _host.State.FindView(CurrentViewId);
         return new EditBarState(selection, 0, _open.PageId, _open.IsSelection, widest)
         {
             AddOpen = _open.IsGallery,
+            Layout = view is not null && metrics.IsUsable ? Core.Model.LayoutNames.Status(view, Surface.Grid) : null,
         };
     }
 

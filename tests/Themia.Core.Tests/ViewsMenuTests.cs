@@ -79,6 +79,15 @@ public sealed class ViewsMenuTests
         public void SetDesktopIcons(string viewId, ViewDesktopIcons value) => Log.Add($"icons {viewId} {value}");
 
         public void ShowDesktopItem(string viewId, string key, bool shown) => Log.Add($"{(shown ? "show" : "hide")} {key} on {viewId}");
+
+        /// <summary>[S-19611] The grid each display shows its view's layout of; a display missing here has none known.</summary>
+        public Dictionary<string, GridSpace> Grids { get; } = [];
+
+        public GridSpace? Grid(string displayId) => Grids.TryGetValue(displayId, out var grid) ? grid : null;
+
+        public void DeleteLayout(string viewId, GridSpace grid) => Log.Add($"delete layout {viewId} {grid.Cols}x{grid.Rows}");
+
+        public void RemakeLayout(string viewId, GridSpace grid, GridSpace from) => Log.Add($"remake {viewId} {grid.Cols}x{grid.Rows} from {from.Cols}x{from.Rows}");
     }
 
     private static readonly string Work = ViewsMenu.Keys.View("work");
@@ -143,7 +152,11 @@ public sealed class ViewsMenuTests
     {
         var keys = Card(new FakeHost(), "work").Lines.Select(l => l is SettingsSeparator ? "-" : l.Key);
 
-        Assert.Equal([ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), "-", ViewsMenu.Keys.DesktopIcons("work"), "-", ViewsMenu.Keys.Show("work")], keys);
+        // [S-19611] Then its Layouts: Work is still a design, so a note alone says when it gets one.
+        Assert.Equal(
+            [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), "-", ViewsMenu.Keys.DesktopIcons("work"), "-", ViewsMenu.Keys.Show("work"),
+                "-", ViewsMenu.Keys.Layouts("work"), ViewsMenu.Keys.Layouts("work") + "/unbound"],
+            keys);
         Assert.DoesNotContain(Card(new FakeHost(), "work").Lines, l => l is SettingsSubmenu);
     }
 
@@ -359,5 +372,162 @@ public sealed class ViewsMenuTests
         // Nothing on the desktop: one note says so.
         host.DesktopItems = [];
         Assert.IsType<SettingsNote>(Assert.Single(In<SettingsSubmenu>(host, "work", ViewsMenu.Keys.ChosenIcons("work")).Lines));
+    }
+
+    // ---- [S-19611] a view's layouts ------------------------------------------------------------------
+
+    private static readonly GridSpace Full = new(192, 108);
+
+    private static readonly GridSpace Wide = new(256, 144);
+
+    private static readonly GridSpace Laptop = new(136, 76);
+
+    /// <summary>Work bound to 1920 × 1080 (its widget w there), and with <paramref name="wide"/> a second layout of 2560 × 1440 saved after it.</summary>
+    private static ViewState Layouts(FakeHost host, bool wide)
+    {
+        var work = host.State.FindView("work")!;
+        work.FirstLayout.Bind(Full);
+        if (wide)
+        {
+            var big = new ViewLayout(work);
+            big.Bind(Wide);
+            big.Place(new WidgetInstance(work.Find("w")!) { Rect = new FracRect(0.5, 0.5, 0.1, 0.1) });
+            work.AddLayout(big);
+        }
+
+        Assert.Empty(work.CheckInvariants());
+        return work;
+    }
+
+    private static List<SettingsLine> LayoutLines(FakeHost host)
+    {
+        var lines = Card(host, "work").Lines.ToList();
+        return lines[(lines.FindIndex(l => l.Key == ViewsMenu.Keys.Layouts("work")) + 1)..];
+    }
+
+    [Fact]
+    public void S19611_a_layouts_name_is_its_size_in_dips_and_a_design_has_none()
+    {
+        Assert.Equal(
+            Str.SettingsPages_Layouts_Size.Format(("width", LocaleFormat.Integer(2560)), ("height", LocaleFormat.Integer(1440))),
+            LayoutNames.Of(Wide));
+        Assert.Equal("2,560 × 1,440", LayoutNames.Of(Wide));
+        Assert.Equal("1,360 × 760", LayoutNames.Of(Laptop));
+
+        var view = ViewState.Create("Fresh");
+        Assert.Null(LayoutNames.Of(view.FirstLayout));
+        view.FirstLayout.Bind(Full);
+        Assert.Equal("1,920 × 1,080", LayoutNames.Of(view.FirstLayout));
+    }
+
+    [Fact]
+    public void S19611_the_bar_says_the_layout_a_display_shows_or_the_one_its_preview_is_made_from()
+    {
+        var host = new FakeHost();
+        var work = Layouts(host, wide: true);
+
+        var own = LayoutNames.Status(work, Wide)!;
+        Assert.Equal(("2,560 × 1,440", Str.SettingsPages_Layouts_OwnTip.Text(), false), (own.Text, own.Tip, own.Preview));
+
+        // A laptop's size: the preview is made from the nearest saved layout, 1920 × 1080 (the same shape, the closest size).
+        var preview = LayoutNames.Status(work, Laptop)!;
+        Assert.True(preview.Preview);
+        Assert.Equal(Str.SettingsPages_Layouts_PreviewFrom.Format(("size", "1,920 × 1,080")), preview.Text);
+        Assert.Equal(Str.SettingsPages_Layouts_PreviewTip.Format(("size", "1,920 × 1,080")), preview.Tip);
+        Assert.Equal("Preview from 1,920 × 1,080", preview.Text);
+
+        // A design names nothing until its first display binds it.
+        Assert.Null(LayoutNames.Status(host.State.FindView("home")!, Wide));
+    }
+
+    [Fact]
+    public void S19611_a_design_lists_no_layout_a_note_says_when_it_gets_one()
+    {
+        var host = new FakeHost();
+        host.Grids[Here] = Full;
+
+        var note = Assert.IsType<SettingsNote>(Assert.Single(LayoutLines(host)));
+        Assert.Equal(Str.SettingsPages_Layouts_Unbound.Text(), note.Text);
+        var head = In<SettingsHeading>(host, "work", ViewsMenu.Keys.Layouts("work"));
+        Assert.Equal((Str.SettingsPages_Layouts_Heading.Text(), Glyphs.Grid), (head.Text, head.Glyph));
+    }
+
+    [Fact]
+    public void S19611_one_layout_is_a_row_naming_the_displays_showing_it_with_no_delete_and_no_remake()
+    {
+        var host = new FakeHost();
+        Layouts(host, wide: false);
+        host.Grids[Here] = Full;
+
+        var row = Assert.IsType<SettingsItem>(Assert.Single(LayoutLines(host)));
+        Assert.Equal((ViewsMenu.Keys.Layout("work", Full), "1,920 × 1,080"), (row.Key, row.Text));
+        Assert.Equal(Str.SettingsPages_Views_ShownOn.Format(("displays", "Screen here at 1,920\u00a0×\u00a01,080")), row.Caption);
+        Assert.Empty(row.Tools);
+
+        // No connected display of its size: it says so.
+        host.Grids[Here] = Wide;
+        Assert.Equal(Str.SettingsPages_Layouts_NoDisplay.Text(), Assert.IsType<SettingsItem>(LayoutLines(host)[0]).Caption);
+    }
+
+    [Fact]
+    public void S19611_two_layouts_each_a_row_with_delete_asked_first_and_remake_from_the_other()
+    {
+        var host = new FakeHost();
+        Layouts(host, wide: true);
+        host.Grids[Here] = Full;
+        host.Grids["other"] = Wide;
+        host.State.MonitorViews["other"] = "work";
+
+        var lines = LayoutLines(host);
+
+        // In the view's order (the order they were saved in): each its row, then its Remake from.
+        Assert.Equal(
+            [ViewsMenu.Keys.Layout("work", Full), ViewsMenu.Keys.Remake("work", Full), ViewsMenu.Keys.Layout("work", Wide), ViewsMenu.Keys.Remake("work", Wide)],
+            lines.Select(l => l.Key));
+        var full = Assert.IsType<SettingsItem>(lines[0]);
+        var wide = Assert.IsType<SettingsItem>(lines[2]);
+        Assert.Equal(Str.SettingsPages_Views_ShownOn.Format(("displays", "LG HDR WQHD at 2,560\u00a0×\u00a01,440")), wide.Caption);
+
+        // Delete, asked first in place in the card ([S-2351]): only the answer deletes.
+        var delete = Assert.Single(full.Tools);
+        Assert.Equal((Glyphs.Delete, Str.SettingsPages_Layouts_Delete.Text(), SettingsToolKey.Delete), (delete.Glyph, delete.Name, delete.Shortcut));
+        Assert.Null(delete.Run);
+        Assert.Equal(Str.SettingsPages_Layouts_DeleteQuestion.Format(("size", "1,920 × 1,080")), delete.Confirm!.Question);
+        Assert.True(delete.Confirm.Danger);
+        delete.Confirm.Done();
+
+        // Remake from: a choice of the other saved layouts by name, none holding; a pick asks the host.
+        var remake = Assert.IsType<SettingsChoice>(lines[3]);
+        Assert.Equal(Str.SettingsPages_Layouts_Remake.Format(("size", "2,560 × 1,440")), remake.Text);
+        var from = Assert.Single(remake.Options);
+        Assert.Equal(("1,920 × 1,080", false), (from.Text, from.Holds));
+        from.Pick();
+
+        Assert.Equal(["delete layout work 192x108", "remake work 256x144 from 192x108"], host.Log);
+        Assert.Equal(0, host.Mutations);
+    }
+
+    [Fact]
+    public void S19611_a_display_showing_a_preview_is_a_row_without_commands_after_the_layouts()
+    {
+        var host = new FakeHost();
+        Layouts(host, wide: true);
+        host.Grids[Here] = Laptop;
+
+        var lines = LayoutLines(host);
+
+        var preview = Assert.IsType<SettingsItem>(lines[^1]);
+        Assert.Equal(ViewsMenu.Keys.Preview("work", Laptop), preview.Key);
+        Assert.Equal("1,360 × 760 · Preview from 1,920 × 1,080", preview.Text);
+        Assert.Equal(Str.SettingsPages_Views_ShownOn.Format(("displays", "Screen here at 1,920\u00a0×\u00a01,080")), preview.Caption);
+        Assert.Empty(preview.Tools);
+
+        // Both layouts say no connected display has their size; a display Themia is off on, or of no known size, lists nothing.
+        Assert.All(lines.OfType<SettingsItem>().Where(l => l != preview), l => Assert.Equal(Str.SettingsPages_Layouts_NoDisplay.Text(), l.Caption));
+        host.State.DisabledMonitors.Add(Here);
+        Assert.DoesNotContain(LayoutLines(host), l => l.Key == ViewsMenu.Keys.Preview("work", Laptop));
+        host.State.DisabledMonitors.Clear();
+        host.Grids.Remove(Here);
+        Assert.DoesNotContain(LayoutLines(host), l => l.Key == ViewsMenu.Keys.Preview("work", Laptop));
     }
 }

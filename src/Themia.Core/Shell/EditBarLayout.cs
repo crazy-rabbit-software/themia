@@ -18,6 +18,9 @@ public enum BarPartKind
     /// <summary>The errors' icon button: only while there are problems.</summary>
     Errors,
 
+    /// <summary>[S-19611] Which layout the display shows: its name, or "Preview from" and its source's. Words, never a button.</summary>
+    Layout,
+
     /// <summary>[S-16728] Add widget: it opens the widget gallery.</summary>
     Add,
 
@@ -53,11 +56,11 @@ public sealed record EditBarPlan(IReadOnlyList<BarPart> Parts, double Width, dou
 /// <summary>
 /// [S-2320]..[S-2324] The edit bar's layout, Karpo's command bar (karpo-app, docs/widgets.md §575, §578,
 /// §596, §608; <c>PanelLayout.Lay</c>): the pages' entries 4 apart; 8, the divider, 8; the selection's
-/// room; a 16 gutter; the errors' room; 4; Add widget (it opens the widget gallery, [S-16728]); 8; Done, 8 from the bar's
-/// end. One width whatever is
-/// selected and whether there are errors: the divider's, the selection's and the errors' rooms are kept
-/// empty. On a display too narrow for it the pages' entries show their icon alone first, then the
-/// selection's room narrows. Pure: the bar measures its words and asks.
+/// room; a 16 gutter; the errors' room; 4; the open layout's words ([S-19611]: its glyph and name, laid as an entry); 4; Add
+/// widget (it opens the widget gallery, [S-16728]); 8; Done, 8 from the bar's end. One width whatever is selected and whether
+/// there are errors: the divider's, the selection's and the errors' rooms are kept empty. On a display too narrow for it the
+/// layout's words go first, then the pages' entries show their icon alone, then the selection's room narrows. Pure: the bar
+/// measures its words and asks.
 /// </summary>
 public static class EditBarLayout
 {
@@ -69,23 +72,31 @@ public static class EditBarLayout
 
     /// <summary>
     /// [S-2320] The bar: <paramref name="pages"/> the widths of the pages' words, <paramref name="selection"/>
-    /// the selection entry's (null: nothing selected), whether there are <paramref name="errors"/>, Add's and Done's words,
-    /// and the widest the bar may be (the work area less its margins; infinity for no limit).
+    /// the selection entry's (null: nothing selected), whether there are <paramref name="errors"/>, [S-19611] the open layout's
+    /// words (null: none to say), Add's and Done's words, and the widest the bar may be (the work area less its margins;
+    /// infinity for no limit).
     /// </summary>
-    public static EditBarPlan Lay(IReadOnlyList<double> pages, double? selection, bool errors, double add, double done, double widest)
+    public static EditBarPlan Lay(IReadOnlyList<double> pages, double? selection, bool errors, double? layout, double add, double done, double widest)
     {
         ArgumentNullException.ThrowIfNull(pages);
-        var plan = Lay(pages, selection, errors, add, done, M.Selection, compact: false);
+        var plan = Lay(pages, selection, errors, layout, add, done, M.Selection, compact: false);
         if (plan.Width <= widest)
         {
             return plan;
         }
 
-        // [S-2322] Too wide: the pages' entries their icon alone (the words in the tooltip), then the selection's room narrower.
-        plan = Lay(pages, selection, errors, add, done, M.Selection, compact: true);
+        // [S-19611] Too wide: the layout's words go first (the bar still works without them).
+        plan = Lay(pages, selection, errors, null, add, done, M.Selection, compact: false);
+        if (plan.Width <= widest)
+        {
+            return plan;
+        }
+
+        // [S-2322] Then the pages' entries their icon alone (the words in the tooltip), then the selection's room narrower.
+        plan = Lay(pages, selection, errors, null, add, done, M.Selection, compact: true);
         var over = plan.Width - widest;
         return over > 0
-            ? Lay(pages, selection, errors, add, done, Math.Max(M.IconOnly, M.Selection - over), compact: true)
+            ? Lay(pages, selection, errors, null, add, done, Math.Max(M.IconOnly, M.Selection - over), compact: true)
             : plan;
     }
 
@@ -101,7 +112,7 @@ public static class EditBarLayout
             : (M.IconOnly, true);
     }
 
-    private static EditBarPlan Lay(IReadOnlyList<double> pages, double? selection, bool errors, double add, double done, double room, bool compact)
+    private static EditBarPlan Lay(IReadOnlyList<double> pages, double? selection, bool errors, double? layout, double add, double done, double room, bool compact)
     {
         var parts = new List<BarPart>();
         var x = M.Pad;
@@ -135,6 +146,14 @@ public static class EditBarLayout
         }
 
         x += M.IconOnly + M.EntryGap;
+
+        // [S-19611] Which layout the display shows, an entry's width (its glyph and words), 4 before Add.
+        if (layout is { } said)
+        {
+            var wide = EntryWidth(said);
+            parts.Add(new BarPart(BarPartKind.Layout, 0, x, wide, false));
+            x += wide + M.EntryGap;
+        }
 
         // Add and Done are Windows' standard and accent buttons: their rim round the entry's room. [S-16728] Add widget opens
         // the widget gallery (owner, 2026-11-23: "the widget gallery will be the new add widget page"); the gallery's own button

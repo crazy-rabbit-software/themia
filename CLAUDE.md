@@ -80,7 +80,8 @@ Themia.exe --check first-drag <out.txt> [--locked] [--kinds a,b]   # every kind'
 Themia.exe --check drag-bench <out.txt> [--frames n] [--events n]   # what each stage of a move's pointer step costs on a real
            # surface of 21 widgets, locked and edit mode, solid and Liquid glass [S-11890]
 Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|appearance|select|marks|follow]   # the edit bar (editbar-*: nothing,
-           # one, several selected, problems, an entry open, Add widget lit (-gallery), narrow), placing; every page's flyout with
+           # one, several selected, problems, an entry open, Add widget lit (-gallery), a preview's words (-preview), the layout's
+           # words gone first (-layout-narrow), narrow), placing; a view's layouts (page-*-views-layouts, -remake, -layout-delete); every page's flyout with
            # its pickers open (page-*-general*, -accounts*, -display*, -views*, -appearance*); the selection's page
            # beside real cards (select-*) [S-2328]; the edit marks (marks-*) and a block resized by the selection's frame
            # (marks-*-block*, [S-2460]); a flyout following its page as a card opens and closes (-follow-*, PASS or
@@ -454,7 +455,9 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   seen through it instead, [S-2344]): the pages' entries (General, Accounts, Display, Views, Appearance;
   `SettingsPages.Entries`), the divider and the selection's entry in its kept room, no toggle (the grid is always on,
   no Snap to grid, [S-06]; widgets always go over the screen edge, no Over the edge, [S-2330]; widgets may always
-  overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' room, Add widget (it opens
+  overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' room, the open layout's words (its name or
+  "Preview from" its source's, words not a button, the first to go on a narrow display, `LayoutNames.Status`, [S-19611]),
+  Add widget (it opens
   the widget gallery, [S-16728]; the Unplaced icons page is the gallery's Not on view tab, [S-16727]), Done. Each entry opens
   its own flyout hung from it by a beak (580 wide, at most 70 % of the work area, Windows' ground and cards,
   never the widgets' look), one at a time; the gallery's Not on view tab takes desktop icons moved onto it off the view, the

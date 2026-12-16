@@ -411,6 +411,25 @@ public sealed partial class ViewState : IJsonOnDeserialized
     }
 
     /// <summary>
+    /// [S-19611] <paramref name="layout"/> leaves the view: the user's Delete on the Views page (<see cref="LayoutCommands.Delete"/>),
+    /// its one caller; a view keeps at least one layout. An undo, a change taken back and the file's read build the layouts
+    /// whole instead (<see cref="Arrange"/>). A layout is never removed by anything else.
+    /// </summary>
+    internal void RemoveLayout(ViewLayout layout)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        if (_layouts.Count <= 1)
+        {
+            throw new InvalidOperationException($"view '{Id}' keeps at least one layout");
+        }
+
+        if (!_layouts.Remove(layout))
+        {
+            throw new ArgumentException("a layout that is not one of this view's", nameof(layout));
+        }
+    }
+
+    /// <summary>
     /// [S-884] [S-889] Make the view hold exactly <paramref name="widgets"/>, in that order, placed by exactly
     /// <paramref name="layouts"/> (this view's, each already holding its placements): what an undo and a change taken back
     /// put back, the objects they reuse included. The caller hands a whole arrangement; <see cref="CheckInvariants"/> says
