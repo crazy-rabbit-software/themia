@@ -11924,15 +11924,21 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   shares of a fixed 0..1 (heavy rain fills the plot, a drizzle is never drawn as a downpour) and every slot always shows, one
   at nothing its rest (`ItemGraph.Rests`, `ChartModel.Rests`, [S-19110]; owner, 2026-11-19: "even if there is no rain in the
   next two hours ... it should show the default values in the graph"); every other graph stands on its points' own range.
-  Tests `MetricRulesTests.S19843_`.
+  Its plot reaches the card's foot, so it keeps room under its columns (`ItemGraphs.RestRoom`, 8, `ChartModel.FootRoom`): every
+  rest and every column's rounded foot stands whole inside the card, clear of its border and corners, in Graph below and Graph
+  behind; an area or a line of another metric still reaches the card's foot. Tests `MetricRulesTests.S19843_`.
 - **[S-19844]** **A reading may carry a detail** (`MetricShown.Detail`): what it says besides its figure where its family has
   more to say (the rain's intensity and the hour's chance) is the item's subtitle while there is a reading (the row's second
-  line, the tile's under its name, the tooltip; the thin row's one line carries its title and value alone, `MetricView`), in
+  line, the tooltip; the thin row's one line and the tile carry their title and value alone, `MetricView`, [S-19846]), in
   the place why stands without one; a kind without one has no subtitle with a reading, as before. Tests `MetricRulesTests.S19844_`.
 - **[S-19845]** **A kind may state the titles and details its reads carry** (`MetricKind.Titles`, `MetricKind.Details`, in a
   language: the rain's sentences and its intensity with the chance): its least width holds the longest title in place of its
   name and, on the row and the graph styles, the longest detail under it, each whole (`MetricRules.LineWidth`, WR-10, WR-18).
   Tests `MetricRulesTests.S19845_`.
+- **[S-19846]** **A read may state a short title for the tile** (`MetricShown.TileName`, the rain's "Stops in 30 min" for
+  "Rain stops in 30 min"): the tile's 110 draws it in place of the read's own title, and the tile draws no detail ([S-19844]),
+  so it shows no cut word; a read without one keeps its name there. Its kind states the short forms as data (the rain's
+  `RainText.TileSentences`), held to the tile's two title lines by a test. Tests `RainNextHourTests.S19851_`.
 - **[S-19404]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; a metric is its base's item as every item is, [S-19403].)* **On stretched cells a metric is its base's item** ([S-19334]): it stands centred in its cells as every item
   does. The stretch check leaves a part the item's edge cuts (a glyph whose line box runs past the item's top) out of what it
   centres (`scripts/stretch-check.py`, gone since 2026-12-16 with the stretch, [S-19602]).

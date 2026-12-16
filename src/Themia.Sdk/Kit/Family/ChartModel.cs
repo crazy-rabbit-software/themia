@@ -88,6 +88,12 @@ public sealed record ChartModel
     /// </summary>
     public bool Rests { get; init; }
 
+    /// <summary>
+    /// [S-19843] The room kept free under the columns' feet, DIPs: a plot that reaches the card's foot (an item's graph of slots)
+    /// stands its rests and its columns' rounded feet clear of the card's border and corners. 0: the columns stand on the band's foot.
+    /// </summary>
+    public double FootRoom { get; init; }
+
     public IReadOnlyList<ChartShade> Shades { get; init; } = [];
 
     /// <summary>Hairlines down the plot in the Track role (the days' borders), DIPs from its left edge.</summary>
