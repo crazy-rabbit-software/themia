@@ -16435,6 +16435,12 @@ view (current bluetooth))". The device items below became the item base; their r
   figures, the bar what the row leaves and never under its share (32 % of the row, at most 140); with no bar the title takes
   what is left. Where the texts do not fit the widest give way first, each held to one width (cut with its ellipsis), so a short one (a day) stays whole.
   Tests `ItemBaseTests.S16956_`.
+- **[S-16976]** **A table row's cells** (`Item.Cells`, `ItemCell`, `ItemTable.Cells`): a table whose columns past the title are
+  the kind's own facts, more than the base's parts (a folder's details: size, date, type, item count, git, cloud), draws them
+  as the item's cells, each a text in Body in its role or a 16 glyph, at the start or (a number) the end of its column; the
+  lead its 16 and its glyph gap, every cell its fixed width (its worst-case text) a column's gap apart, the last on the row's
+  end, the title what the row leaves (nothing in a row narrower than its cells). The row is the item base's table row
+  (`ItemView`, Table): no row of the kind's own. Tests `ItemBaseTests.S16976_`.
 - **[S-16957]** **One item's face** (`ItemFace`): a kind that shows one item (Drive, a Bluetooth device, the Meeting, the
   Contact) draws one List item from the card's top edge, its card one item tall (`ItemLayout.Face`), so an item looks the
   same alone as in its list ([S-16637]).

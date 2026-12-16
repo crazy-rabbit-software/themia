@@ -2,8 +2,11 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Items;
 
-/// <summary>[S-16956] One column of a table: its part, where it starts in the row's inner width and how wide it is.</summary>
-public readonly record struct ItemColumn(ItemPart Part, double X, double Width)
+/// <summary>
+/// [S-16956] One column of a table: its part, where it starts in the row's inner width and how wide it is. [S-16976]
+/// <paramref name="Cell"/>: the index of the item's <see cref="Item.Cells"/> it draws (-1: the part's own column).
+/// </summary>
+public readonly record struct ItemColumn(ItemPart Part, double X, double Width, int Cell = -1)
 {
     public double Right => X + Width;
 }
@@ -125,6 +128,39 @@ public static class ItemTable
 
             var width = parts[i].Part == ItemPart.Lead ? FamilyShape.Icon : i == parts.Count - 1 ? Math.Max(0, inner - x) : each;
             columns.Add(new ItemColumn(parts[i].Part, x, width));
+            x += width;
+        }
+
+        return columns;
+    }
+
+    /// <summary>
+    /// [S-16976] A table of a lead, the title and cells of fixed widths (a folder's details: its size, date and type, each as wide
+    /// as its worst-case text): the lead its glyph's 16 where <paramref name="lead"/>, its glyph gap, the title what the row
+    /// leaves, then each cell its width, a column's gap before it, the last ending on the row's end (<paramref name="inner"/>,
+    /// inside its side insets). A row narrower than its cells gives the title nothing, the cells keep their widths. Pure.
+    /// </summary>
+    public static IReadOnlyList<ItemColumn> Cells(double inner, bool lead, IReadOnlyList<double> cells)
+    {
+        ArgumentNullException.ThrowIfNull(cells);
+        inner = double.IsFinite(inner) ? Math.Max(0, inner) : 0;
+        var columns = new List<ItemColumn>(cells.Count + 2);
+        var x = 0.0;
+        if (lead)
+        {
+            columns.Add(new ItemColumn(ItemPart.Lead, 0, FamilyShape.Icon));
+            x = FamilyShape.Icon + FamilySpace.GlyphGap;
+        }
+
+        var fixedWidth = cells.Sum(w => (double.IsFinite(w) ? Math.Max(0, w) : 0) + FamilySpace.ColumnGap);
+        var title = Math.Max(0, Math.Floor(inner - x - fixedWidth));
+        columns.Add(new ItemColumn(ItemPart.Title, x, title));
+        x += title;
+        for (var i = 0; i < cells.Count; i++)
+        {
+            x += FamilySpace.ColumnGap;
+            var width = double.IsFinite(cells[i]) ? Math.Max(0, cells[i]) : 0;
+            columns.Add(new ItemColumn(ItemPart.Note, x, width, i));
             x += width;
         }
 

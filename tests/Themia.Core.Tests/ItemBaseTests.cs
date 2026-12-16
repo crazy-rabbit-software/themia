@@ -239,6 +239,29 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
+    public void S16976_a_tables_cells_keep_their_widths_the_title_takes_what_the_row_leaves()
+    {
+        // A folder's details: the file's icon, its name, then size 72, modified 96, type 120, the last on the row's end.
+        var columns = ItemTable.Cells(500, lead: true, [72, 96, 120]);
+        Assert.Equal(new[] { ItemPart.Lead, ItemPart.Title, ItemPart.Note, ItemPart.Note, ItemPart.Note }, columns.Select(c => c.Part));
+        Assert.Equal(new[] { -1, -1, 0, 1, 2 }, columns.Select(c => c.Cell));
+        Assert.Equal((0.0, 16.0), (columns[0].X, columns[0].Width));
+        Assert.Equal(24, columns[1].X);
+        Assert.Equal(500 - 24 - (72 + 96 + 120) - (3 * 12), columns[1].Width);
+        Assert.Equal(new[] { 72.0, 96.0, 120.0 }, columns.Skip(2).Select(c => c.Width));
+        Assert.Equal(500, columns[^1].Right);
+        Assert.Equal(columns[1].Right + 12, columns[2].X);
+
+        // No lead: the title from the row's start; a row narrower than its cells gives the title nothing, the cells keep theirs.
+        var bare = ItemTable.Cells(100, lead: false, [72, 96]);
+        Assert.Equal((0.0, 0.0), (bare[0].X, bare[0].Width));
+        Assert.Equal(new[] { 72.0, 96.0 }, bare.Skip(1).Select(c => c.Width));
+
+        // A part's own column draws no cell.
+        Assert.All(ItemTable.Columns([(ItemPart.Title, 40), (ItemPart.End, 52)], 200), c => Assert.Equal(-1, c.Cell));
+    }
+
+    [Fact]
     public void S16956_a_tables_columns_line_up_the_bar_takes_what_the_row_leaves()
     {
         // The forecast's row: the sky, the day, the range bar, "low high"; the bar starts and ends at one x on every row.
