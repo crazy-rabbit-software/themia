@@ -409,6 +409,19 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   (the row Side 60 tall with a 36 cover and 695 wide at its natural, against 400 x 88 with a 64 cover; the Strip 30
   tall against 52) and asked "take the row versions, or keep the old layouts?": "Take the rows". The two styles stay
   on the item bases; their own layouts are not kept as a base.
+  What he was shown of the move and said, each a picture of real renders with one question:
+  - 2026-12-16, "Clock and Date on the bases as in the sheet: keep them like this?": "Looks good".
+  - 2026-12-16, "Gauge as in the sheet (smaller sizes, value colour): keep it like this?": "Looks good".
+  - 2026-12-16, "Toggle and power tile: keep your November button, or the reading-tile look on the right?": "Keep
+    my button". The quick toggles' and the power buttons' Tile and Round styles keep his button, a base of its own
+    (the button); they are not moved onto the reading tile. Their Switch and Thin row styles are the thin row.
+  - 2026-12-16, "Volume and brightness as in the picture (Row, Thin row, Tile; Thin row as default): keep them?":
+    "Looks good".
+  - 2026-12-16, "Toggles and quote as in the two pictures: keep them?": "Looks good".
+  - 2026-12-17, "Picture base, mixer, rain and sun as in the three pictures: keep them?" (the picture base bare in
+    dark and light: a picture edge to edge, its chip, an item over a scrim at its foot or under it, a hover item; the
+    mixer's apps as thin rows with no percent and the mute at the row's end; rain and sun on the metric bases):
+    "Looks good".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
