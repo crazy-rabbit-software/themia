@@ -25,7 +25,7 @@ public sealed class HeaderTests
         var config = new HeaderConfig { Text = " My\r\nday ", Caption = new string('x', 120), Glyph = "AB" };
         Assert.Equal(3, config.Repair().Count);
         Assert.Equal("My day", config.Text);
-        Assert.Equal(HeaderLayout.MostText, config.Caption.Length);
+        Assert.Equal(HeaderText.MostText, config.Caption.Length);
         Assert.Equal(string.Empty, config.Glyph);
 
         var fine = new HeaderConfig { Text = "This PC", Glyph = "" };
@@ -38,7 +38,7 @@ public sealed class HeaderTests
         var plain = Kind.SizingOf(new HeaderConfig { Text = "Weather" });
         Assert.Equal(FamilySpace.Inset + FamilySpace.HeaderLine + FamilySpace.HeaderGap, plain.Natural.Height);
         Assert.Equal(36, plain.Natural.Height);
-        Assert.Equal((HeaderLayout.Narrowest, HeaderLayout.NaturalWidth), (plain.Min.Width, plain.Natural.Width));
+        Assert.Equal((HeaderText.Narrowest, HeaderText.NaturalWidth), (plain.Min.Width, plain.Natural.Width));
 
         var captioned = Kind.SizingOf(new HeaderConfig { Text = "Weather", Caption = "Zürich" });
         Assert.Equal(plain.Natural.Height + FamilyType.Caption.LineHeight, captioned.Natural.Height);
@@ -76,8 +76,35 @@ public sealed class HeaderTests
     {
         Assert.IsAssignableFrom<IContentAligned>(new HeaderConfig());
         Assert.Equal(WidgetTraits.None, Kind.Traits);
-        Assert.False(HeaderLayout.IsGlyph("ab"));
-        Assert.True(HeaderLayout.IsGlyph(string.Empty));
-        Assert.True(HeaderLayout.IsGlyph(""));
+        Assert.False(HeaderText.IsGlyph("ab"));
+        Assert.True(HeaderText.IsGlyph(string.Empty));
+        Assert.True(HeaderText.IsGlyph(""));
+    }
+    [Fact]
+    public void S9601_its_face_is_the_text_bases_on_the_headers_type()
+    {
+        var face = HeaderText.Face(new HeaderConfig { Text = "My day", Glyph = "\uE787", Caption = "Tuesday" });
+        Assert.Equal(FamilyType.BodyStrong, face.Type!.Step);
+        Assert.Equal(ColourRole.TextSecondary, face.Type.Level);
+        Assert.Equal(FamilyShape.Icon, face.Type.LeadSize);
+        Assert.Equal((FamilyType.Caption, ColourRole.TextTertiary), (face.Type.UnderStep, face.Type.UnderLevel));
+        Assert.Equal((1, true, "\uE787", true, true), (face.Lines, face.Lead, face.Glyph, face.Under, face.Keeps));
+
+        // [S-14307] The band over and under its line: what the 36 strip leaves round its 14 title, 11.
+        Assert.Equal(11, face.Band);
+
+        // No icon: no lead; no caption: no line under (the strip one line shorter).
+        var bare = HeaderText.Face(new HeaderConfig { Text = "Inbox" });
+        Assert.Equal((false, false), (bare.Lead, bare.Under));
+    }
+
+    [Fact]
+    public void S9604_it_shows_its_title_with_the_places_city_and_its_caption_under_it()
+    {
+        Assert.Equal("Title", HeaderText.Shown(new HeaderConfig(), "Title").Text);
+
+        var placed = new HeaderConfig { Text = "Weather", Caption = "Today", Latitude = 47.37, Longitude = 8.54, PlaceName = "Zürich, Zurich, Switzerland" };
+        var shown = HeaderText.Shown(placed, "Title");
+        Assert.Equal(("Weather · Zürich", "Today"), (shown.Text, shown.Under));
     }
 }

@@ -1233,8 +1233,9 @@ module author's guide is docs/WIDGET-KIT.md 16.
   the value and it fit), and the widget's own line under gives way. Measured on the delta's widest case,
   so the fold does not change as the reading moves (`ReadoutRules.Fold`).
 - **[S-6710]** **Header**: [glyph 16] 8 [name, BodyStrong, secondary, ellipsis], one 20 line, a Caption
-  line under it if any (`HeaderBlock`): the Header widget's look ([S-9601]) and nobody else's, no card
-  has a header ([S-12480]). **Tool line** ([S-12481], `ToolLine`): [label, Body, secondary, ellipsis] …
+  line under it if any, tertiary: the Header widget's look ([S-9601]) and nobody else's, no card has a header
+  ([S-12480]). Since 2026-12-16 no block of its own: the text base's face on its own type (`HeaderText.Type`,
+  [S-14946]). **Tool line** ([S-12481], `ToolLine`): [label, Body, secondary, ellipsis] …
   [parts], one 20 line at the side inset with the header's gap under it, a widget's own first row where
   it has tools there. Its parts, from the start: the problem glyph (caution), the busy ring, an
   informing label (Caption, secondary), at most two line buttons (24, `FamilyShape.LineButton`), the
@@ -10485,11 +10486,12 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   (`Ink.Of`: a glyph's room in its em box). The gap check judges a tile's face that fills the height as centred
   across ([S-14305]). Before, the face stood at its planned size (a cap of 1), 25 to 250 DIP in from the sides.
 - **[S-14307]** **The Header's line grows until the width stops it** (the owner's one-line exemption: "the Header widget,
-  whose one line grows until the width stops it"). The Header block stands in a `ReadingFit`: scaled up as one until its
+  whose one line grows until the width stops it"). The Header's face (the text base's, [S-14946]..[S-14949]) stands in a `ReadingFit`: scaled up as one until its
   ink fills the card's height or its width, centred top and foot, across where its alignment puts it. Its natural strip
-  ([S-9601], `HeaderLayout.Height`) keeps the line at its own size: the band over and under the line is what that strip
-  leaves round the title's size (11). A title longer than the card is cut with its ellipsis at its own size (the
-  block's width is at most the card's inside, `ApplySize`). A glyph the meter measures says where its own ink is beside a
+  ([S-9601], `HeaderText.Height`) keeps the line at its own size: the band over and under the line is what that strip
+  leaves round the title's size (11, the face's band, [S-14948]). A title longer than the card is cut with its ellipsis
+  at its own size at every alignment (the face keeps its size, [S-14949]; before 2026-12-16 a long title at the middle or
+  the end ran past both edges uncut and lost its glyph). A glyph the meter measures says where its own ink is beside a
   text (`Ink`; the Header's glyph stands over its title's capitals). Before, the line stayed at its own size in any
   card (a 900x300 header 12 from the start and 818 from the end).
 - **[S-14308]** *(The date's part retired by the date's [S-15804], WR-15: the date is held to the language's widest day,
@@ -15670,7 +15672,7 @@ power buttons, whose whole body is their button) open nothing.
   running desktop app's visible window to the front (restored when minimised) and otherwise opens
   its Apps-folder item.
 - **[S-2004]** A widget's own clicks stay its own: a kit row (`KitList`, plain and checked), a
-  an item (`ItemList`), a calendar event, a header's button (`HeaderBlock`), the Quote widget's
+  an item (`ItemList`), a calendar event, a header's button, the Quote widget's
   next-quote click and every WinUI control (buttons, sliders, toggles, links, which handle their
   presses) mark the click handled, so the card never opens on top of them. Empty space between
   them, the header's icon and title, and a widget's readouts are the card's.

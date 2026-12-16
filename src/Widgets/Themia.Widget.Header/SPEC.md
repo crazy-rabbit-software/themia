@@ -3,7 +3,8 @@
 The module `header` ([S-6911]). Its tags are [S-9600]..[S-9699], this file's alone; the root
 `SPEC.md` holds the host's sections.
 
-Owning files: everything in this folder. Tests: `Tests/HeaderTests.cs` (run by
+Owning files: everything in this folder. Debug states: `sample`, `plain`, `captioned` (a long title and caption), `bare`,
+and the text base's `long`. Tests: `Tests/HeaderTests.cs` (run by
 `tests/Themia.Modules.Tests`).
 
 - **[S-9600]** A title of the person's own over the widgets under it (owner, 2026-11-16: "you should be
@@ -13,11 +14,14 @@ Owning files: everything in this folder. Tests: `Tests/HeaderTests.cs` (run by
   Fluent glyph or none) and a caption under it (`caption`, a date, a note; none by default). Where it lies
   across its strip is the widget's alignment ([S-6581]: start, middle, end). Load repair keeps each text
   one line of at most 80 characters and drops a glyph that is not one private-use character.
-- **[S-9601]** Drawn with the family's header look (`HeaderBlock`: a 16 glyph, 8, the name in BodyStrong
-  at the secondary level with its ellipsis; the caption in Caption, tertiary). Sized as a thin strip
-  (`HeaderLayout`): the card's inset over it, the line of 20, a Caption line with a caption, and the
+- **[S-9601]** Drawn with the family's header look (a 16 glyph, 8, the name in BodyStrong at the secondary
+  level with its ellipsis; the caption in Caption, tertiary) as a face of the text base (owner, 2026-12-16, WR-101:
+  "you should basically move all to a similar design"): `HeaderView` is a `TextView` that lays nothing out;
+  `HeaderText` maps its config to the base's record (its face: the header's type, its icon the lead, its caption the
+  line under, its strip's band, its line kept at its own size, [S-14946]..[S-14949]; what it shows: the title, the
+  place's city after it, the caption). Sized as a thin strip (`HeaderText.Sizing`): the card's inset over it, the line of 20, a Caption line with a caption, and the
   header's gap of 4 under it. Any width from 96 to 960, natural 240; the relaxed range lets it be stretched
-  ([S-12411]). [S-12483] The block stands in the middle of the whole strip (the card's top inset given back),
+  ([S-12411]). Test `HeaderTests.S9601_`. [S-12483] The block stands in the middle of the whole strip (the card's top inset given back),
   joined to the cards under it or alone alike, the band over and under its line's ink alike (11 at 36). [S-14307] In a
   larger card the line grows as one (`ReadingFit`) until the width stops it, centred top and foot.
 - **[S-9602]** Its page: Title and Caption, each typed in place in its box (owner, 2026-11-19: "the title and
