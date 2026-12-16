@@ -28,6 +28,18 @@ public sealed class VolumeFaceTests
     }
 
     [Fact]
+    public void S19750_the_thin_rows_name_gives_way_down_to_181_the_row_and_tile_stay()
+    {
+        // 12 inset, the speaker's 16 and 8, the slider's least 80, 12, the value's "100 %" (41), 12 inset.
+        Assert.Equal(41, Themia.Sdk.Bases.ItemSliders.ThinValue);
+        Assert.Equal(12 + 16 + 8 + 80 + 12 + 41 + 12, Sizing(VolumeStyle.Thin).Min.Width);
+        Assert.Equal(181, Sizing(VolumeStyle.Thin).Min.Width);
+        Assert.Equal(300, Sizing(VolumeStyle.Thin).Natural.Width);
+        var row = Themia.Sdk.Bases.ItemBases.Face(Themia.Sdk.Bases.ItemBase.Row, VolumeFace.Shape, ItemLayout.WidestLine([VolumeStr.Widget_Volume_Label.Text()]), ItemLayout.ReadingWidth);
+        Assert.Equal((row.Min, row.Natural), (Sizing(VolumeStyle.Row).Min, Sizing(VolumeStyle.Row).Natural));
+    }
+
+    [Fact]
     public void S19751_the_level_is_the_value_the_slider_and_the_tiles_bar_and_the_speaker_mutes()
     {
         var muted = 0;

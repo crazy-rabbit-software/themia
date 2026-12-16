@@ -21,7 +21,7 @@ measures and sizing, pure), `BrightnessView.cs` (the row: the sun, the level and
   **Thin row** (the default, nearest the one row it had: the sun, the name, the slider, the level on one 30 line), **Row** (the
   sun, the title "Brightness" over the slider part, the level as the value block, 60 tall) and **Tile** (the sun, the level, the title, the level as the
   bar along its foot; no slider: the wheel and the keys set it). Its sizing is the base's own (`BrightnessFace.Sizing`), the
-  value's room held to "100 %" (WR-15). The level follows the slider while it is dragged; a reading never moves a held thumb.
+  value's room held to "100 %" (WR-15); on the thin row the name gives way down to 181, as the Volume's ([S-18656]). The level follows the slider while it is dragged; a reading never moves a held thumb.
   With several displays (`--state sample`) it stays one item with one level: the slider sets them together ([S-4442]), so the
   level is the one the slider shows (its own display's, else the first's). Renders `--state sample|zero|mid|full|dim|unavailable|pending`.
   This replaces the one row of [S-17184], its one look before (no style existed). Tests `BrightnessFaceTests.S19755_`.

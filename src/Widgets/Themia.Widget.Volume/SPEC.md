@@ -26,7 +26,8 @@ row: the speaker, the level and the slider through the shared `AudioFeed`; its m
   speaker, the title "Volume" over the slider part, [S-19741], the level as the value block, 60 tall) and **Tile** (the speaker, the level, the title, the
   level as the bar along its foot; no slider: a press on the speaker mutes, the wheel and the keys set the level). Its sizing
   is the base's own (`VolumeFace.Sizing`, `ItemBases.Face`: the row and thin row one height kept, at least the slider's 80 of
-  travel, a new one 300; the tile 110 x 100), the value's room held to "100 %" so the slider's end never moves (WR-15). The
+  travel, a new one 300; the tile 110 x 100); on the thin row the name gives way, cut by its ellipsis and then gone, down to 181
+  (the speaker, the slider's least 80 and the value, [S-18656]; it went to 177 as one row before), the value's room held to "100 %" so the slider's end never moves (WR-15). The
   title is the kind's own name (a single reading's, WR-77); no device is named ([S-12801]: the page's Output device line says
   it). This replaces the one row of [S-17225], its one look before (no style existed). Tests `VolumeFaceTests.S19750_`.
 - **[S-19751]** Its item (`VolumeFace.Item`): the level the value ("62 %"), the slider and the tile's bar; muted, the speaker
