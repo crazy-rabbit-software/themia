@@ -25,7 +25,8 @@ public static class GridCells
 /// <summary>
 /// [S-12830] [S-14810] The desktop grid a widget's items lay on (owner, 2026-11-20: "the widget items should actually have
 /// a fixed size"). <see cref="Cell"/> is the grid's drawn pitch on
-/// the widget's display in DIPs ([S-06b]: about 10, screen / columns), <see cref="Scale"/> the display's raster scale. A
+/// the widget's display in the card's content units ([S-19622]: a cell is exactly 10 DIP on every display; the card's
+/// content scale divides it, so 8 in a card drawn at 125 %), <see cref="Scale"/> the display's raster scale. A
 /// repeated item's optimal length is its natural length in whole cells (<see cref="Whole"/>, a row of 28 three), its one
 /// fixed size (<see cref="ItemSize"/>).
 /// </summary>
@@ -45,8 +46,9 @@ public readonly record struct ItemGrid(double Cell, double Scale = 1)
 
     /// <summary>
     /// [S-14500] How far past a whole cell a length may reach and still count as that cell: a fiftieth of one. A view lays
-    /// its items on one pitch, its display's width over its columns ([S-12830]), seldom exactly 10 (9.974 at 1536 wide): a
-    /// row of 40 is 4.01 of those cells and takes four, not five. Only an item's optimal is counted so; the host's box is
+    /// its items on one pitch, the desktop's 10-DIP cell over its card's content scale ([S-12830], [S-19622]), which need
+    /// not divide an item's natural length evenly: a length a hair past whole cells takes those cells, not one more. Only
+    /// an item's optimal is counted so; the host's box is
     /// <see cref="GridCells"/>'s (float noise alone), and the items keep their size in whatever box it lays.
     /// </summary>
     public const double Slack = 0.02;
