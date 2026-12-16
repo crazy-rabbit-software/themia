@@ -16905,6 +16905,45 @@ item base's machinery above draws them; what each base is stands in one place, t
   to be cut (a row list's 60 column, a last column cut by the card's edge) the mark stands before its words. A tile's end
   moves back in its head band where the band holds it whole, else the mark stands before it. Tests `ItemRoomTests.S18676_`.
 
+- **[S-18710]** **The picture base** (owner, 2026-12-16, WR-101, asked whether the now playing widget should move onto the
+  bases: "well you should basically move all to a similar design. but obviously if you think you can also create a new base /
+  new base designs if they are too different so nothing would make sense"): a widget whose content is a picture is one base of
+  its own, made of the other bases' parts: the picture ([S-18711]), an optional chip ([S-18712]), an optional foot item
+  ([S-18713]), the message base for its states ([S-18714]); its sizing one rule ([S-18715]). Pure in `Themia.Sdk/Bases/Picture`
+  (`PictureSpec`, `PictureLayout`, `PictureChip`), its view `PictureView` (`Themia.Sdk.WinUI/Bases/Picture`): a widget states
+  its spec, hands in its picture, its chip and its item, and lays nothing out. The video stream ([S-1312]) and the gallery's
+  slideshow ([S-767]) are its kinds; now playing's Stacked (the item under the cover) and Full art (the item over the scrim)
+  are drawn for. Tests `PictureBaseTests`.
+- **[S-18711]** **The picture** fills the card edge to edge in the card's corners (`IWidgetCorners`, [S-11883]), whole,
+  cropped or stretched as the widget's setting says (`PictureFill`; `PicturePart`): the widget hands in its source, or a
+  picture it draws itself (a stream's turned frame and its video player, a sticker) to hold; the base loads nothing. An
+  arrangement of many pictures (the gallery's grid, mosaic and scatter) is no base (WR-26): each of its pictures is a
+  `PicturePart` in the box its widget lays. Tests `PictureBaseTests.S18711_`.
+- **[S-18712]** **The chip**, an optional part: one small status at the picture's top start, 8 in from its top and start
+  (`PictureLayout.ChipInset`), never a row of them: a round 8 dot (or a 16 glyph) in a colour role, 4, its words in Caption
+  primary, on the scrim ([S-18716]), the family's radius, 8 either side, one Caption line with 4 over and under it (24,
+  `ChipHeight`). Tests `PictureBaseTests.S18712_`.
+- **[S-18713]** **The foot item**, an optional part: an `Item` drawn by the item base's own view (`ItemView`) in the thin row
+  (30) or the row (60, 80 with a bar under it), so every part the row has or gains (its lead, title, subtitle, value, its
+  icon-button controls, [S-18690]) is the picture base's too and it looks as the same item in a list (WR-19). **Over** the
+  picture (`PictureItemAt.Over`): the band of its height at the picture's foot, the picture running under it, on the scrim
+  ([S-18716]); **under** it (`Under`): the picture over it, the item on the card's ground. Shown **always** or only **under the
+  pointer and with the keyboard focus** (`PictureItemShown.Pointer`): its room is the same either way, so nothing moves when
+  it shows (WR-12); a widget may show it as under the pointer for a render (`PictureView.Reveal`). Tests
+  `PictureBaseTests.S18713_`.
+- **[S-18714]** **Its states are the message base** ([S-18670]): an error, a set-up, a paused or loading picture is the message
+  in the card's whole box in place of the picture, the chip and the item (`PictureView.Say`, `Unsay`).
+- **[S-18715]** **Its sizing** (`PictureLayout.Least`, `Sizing`): a picture keeps growing with its card (pictures stay relaxed);
+  its least is where every part it draws stands whole with a thin row's height (30) of picture clear of them: the chip's 32
+  (its inset and height), that band and the foot item's height (counted however it shows: a hover item must never cover the
+  whole picture), as wide as the item's least (a titled item the row's 220; an item of controls alone its controls and the
+  inset either side). So no part gives way at any size the card can take (WR-18); in a card stored smaller the chip gives way
+  first, then the item, never the picture, and never a cut item (`PictureLayout.Lay`). Tests `PictureBaseTests.S18715_`.
+- **[S-18716]** **The scrim** (`ColourRole.Scrim`, `ThemiaScrimBrush`): the ground under the parts over a picture, the card's
+  base ground of the theme (`SolidBackgroundFillColorBase`, #202020 dark, #F3F3F3 light) at 85 %, so the family's text keeps
+  its contrast on any picture and the item over the picture reads as the item on its card. A family token (App.xaml's theme
+  colour `ThemiaScrim`), never a literal in a view. Tests `PictureBaseTests.S18716_`.
+
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick
 plugged in, ejected and pulled; a mapped share connected, unplugged (the cross, no hang) and remembered
