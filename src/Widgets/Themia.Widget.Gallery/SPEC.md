@@ -13,8 +13,9 @@ and `RotatedBox`).
 
 Owning files: everything in this folder: `GalleryModule.cs` (descriptor, glyph, view factory, menu
 lines, JSON context), `GalleryConfig.cs` (with its styles, fit and settings), `GalleryView.cs` (the
-source through its host) with `.Layout.cs` (the frames, the decodes through `IWidgetHost.Gallery`, the
-sticker) and `.Commands.cs` (the hover bar, the menu, the keys, opening through its launcher),
+source through its host, on the picture base: `PictureView`, root [S-18710]) with `.Layout.cs` (the frames, each a
+`PicturePart`, the decodes through `IWidgetHost.Gallery`, the sticker) and `.Commands.cs` (the hover item, the menu, the keys,
+opening through its launcher),
 `GalleryArrangement.cs` (scatter, mosaic and grid), `GalleryPlan.cs` (the ladder), `StickerOutline.cs`
 (the outline from a second decode), `GalleryMenu.cs` (its properties-menu lines: the folder through the SDK's
 `PickFolder`, the picture file through `SettingsHost.OwnPicker`), `Preview/` (Debug renders:
@@ -61,12 +62,14 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   the owner asked that it is not in the store pictures.
 - **[S-768]** *(Retired: no "up next" thumbnails to tap, [S-767]. Home / End and the arrows still
   jump, [S-1992].)*
-- **[S-769]** The hover bar (previous / pause-resume / next) shows only while the pointer is over
-  the widget, in the slideshow with more than one picture. Pause is not persisted. It is drawn from
-  the family's tokens over the picture (G6, 2026-10-29): three icon buttons (32, a 16 glyph in the
-  primary role, clear, side by side) on the solid role with a hairline edge in the control stroke, the
-  one radius, 4 inside, centred 8 above the picture's foot (`--state controls` draws it). The acrylic
-  fill and the flyout stroke are gone.
+- **[S-769]** The hover bar shows only while the pointer is over the widget (or it has the keyboard focus), in the
+  slideshow with more than one picture. Pause is not persisted. It is the picture base's foot item (root [S-18713]; owner,
+  2026-12-16, WR-101): the thin row over the picture's foot on the scrim, no words ([S-2760]), its controls the item's icon
+  buttons, Pause/Resume first (the primary, in the accent), then Previous and Next, at the row's end (`--state controls`
+  draws it). Its own solid pill centred 8 above the foot is gone. The base's picture holds the gallery's canvas; every
+  picture on it (the slide, the grid's tiles, the mosaic's cells, the scatter's prints) is a `PicturePart` (root [S-18711]):
+  its box, corners, fit and placeholder; the arrangement stays the gallery's. The card's corners clip the pictures
+  (`IWidgetCorners`).
 - **[S-770]** The slideshow's own timer runs only while it is a folder slideshow with more than one
   picture and not paused.
 - **[S-771]** Double-click a picture opens it; right-click a picture: Open, Show in Explorer,
@@ -101,7 +104,7 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   colour submenu, [S-3724]) and **Outline width** (1..24 px). A typed path is checked by `FolderPath`
   as it is typed and refused with the reason, never repaired; empty means nothing chosen.
   (Tests `GalleryMenuTests`.)
-- **[S-779]** A gallery with nothing to draw says why in the message ([S-18670]) in place of its
+- **[S-779]** A gallery with nothing to draw says why in the picture base's message ([S-18670], [S-18714]) in place of its
   content ([S-6714], G6 2026-10-29), never a centred panel: still reading, a folder with no picture in
   it and no network for the photo of the day are plain (the gallery's glyph, tertiary); a path that
   cannot be, a folder or picture that is gone, refused or unreadable, a file that is not a picture and

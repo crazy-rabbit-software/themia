@@ -7,15 +7,19 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Picture;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Gallery;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// What a person can do to the gallery while looking at it: the slideshow's hover bar, opening a
+/// What a person can do to the gallery while looking at it: the slideshow's hover item, opening a
 /// picture, the picture's own menu and the widget's menu entries.
 /// <para>
 /// Keyboard ([S-29] in the original, [S-811] here): Left / Right step the slideshow and Space pauses
@@ -25,125 +29,72 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class GalleryView
 {
-    /// <summary>[S-769] The hover bar's buttons: the family's icon buttons (32, a 16 glyph).</summary>
-    private const double ControlSize = FamilyShape.IconButton;
-
-    /// <summary>The bar's inset around its buttons and its edge: the scale's first step and a hairline.</summary>
-    private const double BarPadding = FamilySpace.S1;
-
-    private readonly Border _controls = new();
-    private readonly FontIcon _pauseIcon = Family.Glyph(Glyphs.Pause, FamilyShape.Icon, ColourRole.TextPrimary);
-    private Button _pauseButton = null!;
-    private bool _hovering;
+    /// <summary>
+    /// [S-769] [S-18713] The slideshow's hover bar on the picture base: its foot item in the thin row over the picture's foot, shown
+    /// under the pointer and with the keyboard focus, no words ([S-2760]: none on a picture), its controls Pause or Resume (the
+    /// primary), Previous and Next.
+    /// </summary>
+    private static readonly PictureSpec SlideshowSpec = new(
+        Item: ItemBase.Thin,
+        At: PictureItemAt.Over,
+        Shown: PictureItemShown.Pointer,
+        Shape: new ItemShape(Lead: false, Subtitle: false, End: false, Bar: false, Note: false),
+        Controls: 3,
+        Titled: false);
 
     private void BuildCommands()
     {
-        var previous = ControlButton(Family.Glyph(Glyphs.Previous, FamilyShape.Icon, ColourRole.TextPrimary), GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous);
-        _pauseButton = ControlButton(_pauseIcon, GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause);
-        var next = ControlButton(Family.Glyph(Glyphs.Next, FamilyShape.Icon, ColourRole.TextPrimary), GalleryStr.WidgetsB_Gallery_Next.Text(), Next);
-
-        // [S-769] A bar over the bottom of the picture, shown only while the pointer is over the
-        // widget: a photo frame is for looking at, and permanent buttons would sit on every photo.
-        // Over an image it is the solid role with a hairline edge, as a count pill over a cell is ([S-6706]).
-        _controls.Child = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Children = { previous, _pauseButton, next },
-
-            // [S-1113] Slideshow transport, like media: left to right in every language.
-            FlowDirection = FlowDirection.LeftToRight,
-        };
-        _controls.Padding = new Thickness(BarPadding);
-        _controls.CornerRadius = Family.Radius;
-        _controls.Background = Family.Brush(ColourRole.Solid);
-        _controls.BorderBrush = Family.Brush(ColourRole.ControlStroke);
-        _controls.BorderThickness = new Thickness(FamilyShape.Hairline);
-        _controls.Visibility = Visibility.Collapsed;
-        _canvas.Children.Add(_controls);
-        Canvas.SetZIndex(_controls, 2000);
-
-        PointerEntered += OnPointerEntered;
-        PointerExited += OnPointerLeft;
-        PointerCanceled += OnPointerCanceled;
         RightTapped += OnRightTapped;
-    }
-
-    private static Button ControlButton(FontIcon icon, string tooltip, Action action)
-    {
-        var button = new Button
-        {
-            Content = icon,
-            Width = ControlSize,
-            Height = ControlSize,
-            Padding = new Thickness(0),
-            CornerRadius = Family.Radius,
-            Background = Family.Brush(ColourRole.Clear),
-            BorderThickness = new Thickness(0),
-            AllowFocusOnInteraction = false,
-        };
-
-        ToolTipService.SetToolTip(button, tooltip);
-        button.Click += (_, _) => action();
-        return button;
     }
 
     private void DetachCommands()
     {
-        PointerEntered -= OnPointerEntered;
-        PointerExited -= OnPointerLeft;
-        PointerCanceled -= OnPointerCanceled;
         RightTapped -= OnRightTapped;
     }
 
-    private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
-    {
-        _hovering = true;
-        UpdateControls();
-    }
-
-    private void OnPointerCanceled(object sender, PointerRoutedEventArgs e)
-    {
-        _hovering = false;
-        UpdateControls();
-    }
-
-    private void OnPointerLeft(object sender, PointerRoutedEventArgs e)
-    {
-        // Exited bubbles up from every picture and button inside, so moving from a photo onto the
-        // bar would hide the bar. Only leaving this view's own bounds counts.
-        var at = e.GetCurrentPoint(this).Position;
-
-        if (at.X >= 0 && at.Y >= 0 && at.X < ActualWidth && at.Y < ActualHeight)
-        {
-            return;
-        }
-
-        _hovering = false;
-        UpdateControls();
-    }
-
-    /// <summary>Put the hover bar at the bottom centre of the main picture.</summary>
+    /// <summary>The hover item where the plan offers it (a slideshow of more than one picture); none elsewhere.</summary>
     private void PlaceControls(GalleryPlan plan)
     {
-        var edge = 2 * (BarPadding + FamilyShape.Hairline);
-        var width = (3 * ControlSize) + edge;
-        var height = ControlSize + edge;
-        Canvas.SetLeft(_controls, Math.Max(0, (plan.MainWidth - width) / 2));
-        Canvas.SetTop(_controls, Math.Max(0, plan.MainHeight - height - FamilySpace.S2));
+        _ = plan;
         UpdateControls();
     }
 
     private void HideControls()
     {
-        _controls.Visibility = Visibility.Collapsed;
+        if (_view.Spec != PictureSpec.Bare)
+        {
+            _view.Use(PictureSpec.Bare);
+        }
+
+        _view.ShowItem(null);
     }
 
     private void UpdateControls()
     {
-        var show = _hovering && IsSlideshow && _plan is { Controls: true, Mode: GalleryMode.Slideshow };
-        _controls.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        _pauseIcon.Glyph = _paused ? Glyphs.Play : Glyphs.Pause;
-        ToolTipService.SetToolTip(_pauseButton, _paused ? GalleryStr.WidgetsB_Gallery_Resume.Text() : GalleryStr.WidgetsB_Gallery_Pause.Text());
+        var shown = IsSlideshow && _plan is { Controls: true, Mode: GalleryMode.Slideshow };
+        if (!shown)
+        {
+            HideControls();
+            return;
+        }
+
+        if (_view.Spec != SlideshowSpec)
+        {
+            _view.Use(SlideshowSpec);
+        }
+
+        var pause = _paused
+            ? new ItemControl(Glyphs.Play, GalleryStr.WidgetsB_Gallery_Resume.Text(), TogglePause)
+            : new ItemControl(Glyphs.Pause, GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause);
+        _view.ShowItem(new Item("slideshow", string.Empty)
+        {
+            Controls =
+            [
+                pause,
+                new ItemControl(Glyphs.Previous, GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous, Keep: 1),
+                new ItemControl(Glyphs.Next, GalleryStr.WidgetsB_Gallery_Next.Text(), Next, Keep: 1),
+            ],
+        });
     }
 
     /// <summary>Give a new frame its pointer behaviour: open on double-tap.</summary>
@@ -258,7 +209,7 @@ internal sealed partial class GalleryView
     {
         for (var node = source; node is not null && !ReferenceEquals(node, this); node = VisualTreeHelper.GetParent(node))
         {
-            if (node is Border { Tag: GalleryFrame frame })
+            if (node is PicturePart { Tag: GalleryFrame frame })
             {
                 return frame;
             }
