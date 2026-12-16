@@ -86,35 +86,35 @@ public sealed class HeaderConfig : WidgetConfig, IContentAligned, IPlaced
     };
 
     /// <summary>
-    /// [S-9600] Hand-edited or corrupt text is trimmed to <see cref="HeaderLayout.MostText"/> characters and a
+    /// [S-9600] Hand-edited or corrupt text is trimmed to <see cref="HeaderText.MostText"/> characters and a
     /// glyph that is not one character of the private-use area (where Segoe Fluent's glyphs are) is dropped;
     /// [S-9604] a place with one coordinate, or one out of range, is cleared.
     /// </summary>
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
-        var text = HeaderLayout.Clean(Text);
+        var text = HeaderText.Clean(Text);
         if (text != Text)
         {
             Text = text;
             repairs.Add("header: title trimmed");
         }
 
-        var caption = HeaderLayout.Clean(Caption);
+        var caption = HeaderText.Clean(Caption);
         if (caption != Caption)
         {
             Caption = caption;
             repairs.Add("header: caption trimmed");
         }
 
-        var place = HeaderLayout.Clean(PlaceName);
+        var place = HeaderText.Clean(PlaceName);
         if (place != PlaceName)
         {
             PlaceName = place;
             repairs.Add("header: place name trimmed");
         }
 
-        if (!HeaderLayout.IsGlyph(Glyph))
+        if (!HeaderText.IsGlyph(Glyph))
         {
             Glyph = string.Empty;
             repairs.Add("header: glyph dropped");

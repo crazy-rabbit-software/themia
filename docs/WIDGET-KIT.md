@@ -2944,7 +2944,7 @@ is `TextDisabled` (`UnavailableLook`).
 
 | block | part | what a view calls | its rules |
 |---|---|---|---|
-| Header | `HeaderBlock` (the Header widget's only, [S-9601]: no card has a header, [S-12480]) | `Show(title, glyph, caption, align)` | the family's header line (20), a Caption line under it |
+| Header | none since 2026-12-16: the Header widget is a face of the text base (`TextView` with `HeaderText.Face`, [S-9601], [S-14946]; no card has a header, [S-12480]) | `Shape(face)`, `Present(shown)` | the family's header line (20), a Caption line under it |
 | Tool line | `ToolLine`, `LineParts` ([S-12481]) | the content's first row at the side inset, the header's gap under it: `Label`, `Parts.Add(kind, ToolLine.Problem(lines) / Busy() / Note(text) / Button(glyph, tooltip, run) / Count(text))`, `Parts.Want(part, bool)`; collapsed with no label and no part | `LineRules.Shown`: the informing label, then buttons from the last, then the count give way; two buttons at most |
 | Row | `RowBlock(kind, lead)`, `RowCell(icon)` | `Show(name, value, second, third)`, `Lines`, `Strong`, `LeadGlyph`/`Lead`, `Meter(bar, width)` (`double.NaN`: the meter takes the room between name and value), `Available`, `Focused`, `Interactive`, `Detach` | `RowRules.Roles(kind)`, `Fit(height, lines)`, `Cells`, `CellHeight` |
 | Readout | `ReadoutBlock` | `Show(value, unit, under, delta, deltaRole, lead, valueRole)`, `Use(step)` (28, 40 where the kind states it, or a one-readout widget's Size) | `ReadoutRules.Width`, `Height`, `Fold`, `Split` |

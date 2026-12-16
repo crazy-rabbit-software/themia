@@ -396,7 +396,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   list, a counts footer, the next days on "weather now").
 - **One family** (SPEC "FAMILY", [S-6700]..[S-6732]; docs/WIDGET-KIT.md 16): a widget is drawn from the
   family's tokens (`FamilyType`, `FamilySpace`, `FamilyShape`, `ColourRole`; `Family.*` in WinUI) and its
-  seven blocks (Header (the Header widget's only), Row, Readout, Chart, Tile, Controls in `Themia.Sdk.WinUI.Kit`, and the message
+  seven blocks (Header (the Header widget's only, drawn by the text base since 2026-12-16), Row, Readout, Chart, Tile, Controls in `Themia.Sdk.WinUI.Kit`, and the message
   base in place of the old Status block; a
   tool line `ToolLine`); the design's look tokens
   (`DesignState.Tokens`, `LookTokens`, [S-2130]..[S-2143]: frost, glass, text levels, weights, tracking, surfaces, row

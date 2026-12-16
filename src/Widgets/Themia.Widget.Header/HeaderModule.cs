@@ -20,27 +20,24 @@ namespace Themia.Widget.Header;
 /// </summary>
 public sealed class HeaderModule : IWidgetModule
 {
-    /// <summary>Its glyph (Segoe Fluent Icons U+E8D2, Text), the module's own.</summary>
-    internal static readonly string Glyph = Glyphs.Font;
-
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
     {
         Id = new("header"),
-        ConfigType = typeof(HeaderConfig),
-        CreateDefault = () => new HeaderConfig(),
+        ConfigType = HeaderText.Kind.ConfigType,
+        CreateDefault = HeaderText.Kind.Create,
         Json = HeaderJsonContext.Default,
-        Label = HeaderStr.Header_Label.Local(),
-        Description = HeaderStr.Header_Desc.Local(),
-        Glyph = Glyph,
-        Keywords = ["title", "heading", "label", "caption", "group title"],
-        Sizing = config => HeaderLayout.Sizing(config as HeaderConfig ?? new HeaderConfig()),
+        Label = HeaderText.Kind.Label,
+        Description = HeaderText.Kind.Description,
+        Glyph = HeaderText.Kind.Glyph,
+        Keywords = HeaderText.Kind.Keywords,
+        Sizing = config => HeaderText.Sizing(config as HeaderConfig ?? new HeaderConfig()),
         Traits = WidgetTraits.None,
         // [S-9603] Among the notes' words, a family of its own after them: a title is text the person writes.
         Add = new(AddFolderId.Notes, 2, 0),
     };
 
-    public FrameworkElement CreateView(IWidgetHost host) => new HeaderView();
+    public FrameworkElement CreateView(IWidgetHost host) => new HeaderView(host);
 
     /// <summary>
     /// [S-9602] Its lines: the title and the caption, each typed in place in its box ([S-2332]), and the icon, the one
@@ -64,7 +61,7 @@ public sealed class HeaderModule : IWidgetModule
 
     /// <summary>[S-2332] A line of text typed in place, kept as load repair keeps it; an empty one clears it.</summary>
     private static SettingsLine Text(WidgetMenuLines menu, string glyph, string text, string current, Action<string> set)
-        => menu.Text(glyph, text, current, typed => set(HeaderLayout.Clean(typed)));
+        => menu.Text(glyph, text, current, typed => set(HeaderText.Clean(typed)));
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>
