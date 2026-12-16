@@ -16788,6 +16788,9 @@ item base's machinery above draws them; what each base is stands in one place, t
   row and the gauge show the three lowest `Keep`s (`ItemControls.MostShown`), the tile one ([S-18693]); every control, shown
   or not, is a line of the card's menu ([S-18690]). The Pomodoro's 5 minutes shorter and longer are its menu's alone. Tests
   `ItemControlsTests.S18690_`.
+- **[S-19781]** **The primary may stand between others** (`ItemControl.Main`, `ItemControls.Primary`): the control that says
+  it is the primary is drawn in the accent wherever it stands in its order (now playing's play/pause between previous and
+  next); none that says so: the first; all saying not: none in the accent. Tests `ItemControlsTests.S19781_`.
 - **[S-18695]** **A timer's bar lies at the foot of its item, across its whole width** (WR-65, owner 2026-12-11: "the
   progress bars for these widgets should be on the bottom and span the whole width"): countdown, pomodoro and focus session
   state their bar under the row (`ItemBarAt.Under`), never under the value: on the row item it runs from inset to inset 12
@@ -16847,6 +16850,16 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-19746]** **A quiet control** (`ItemControl.Quiet`): a first control that is no main action (the mixer's mute on every
   app, [S-2771]) is drawn as the plain icon square, not in the accent the primary takes (WR-71), so a list of them reads as a
   column of quiet buttons, as the mixer's mute buttons did.
+- **[S-19782]** **A slider may keep the subtitle** (`ItemSlider.KeepsSubtitle`): on the row item the subtitle then stands on
+  the title's line after it, in the Body and secondary, dropped where the line leaves it no room (the thin row's line,
+  [S-17331]), the slider under that line; the row keeps its 60 (20 + 22). On the thin row it stays after the title in the
+  name's share ([S-19742]). Now playing's artist and album over its seek
+  slider. Tests `ItemSlidersTests.S19782_`.
+- **[S-19783]** **A slider's step** (`ItemSlider.Step`, on 0..100): a level's 1, a seek slider's finer (0.1: a long track's
+  second). Tests `ItemSlidersTests.S19783_`.
+- **[S-19784]** **A thin row with no name gives its slider the whole line** (`ItemSliders.Split(room, named)`): an item whose
+  title and subtitle are all left out keeps no empty share before its slider (a hidden part's room closes). Tests
+  `ItemSlidersTests.S19784_`.
 - **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew smaller
   than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind whose items can
   stand as tiles (an `IItemBase`, an `IItemList`: both are `ITileValue`, so none can leave it out) states its widest value

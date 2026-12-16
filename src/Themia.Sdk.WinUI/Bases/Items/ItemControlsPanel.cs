@@ -42,6 +42,9 @@ public sealed partial class ItemControlsPanel : StackPanel
     {
         ArgumentNullException.ThrowIfNull(shown);
         var shape = $"{place}:{string.Concat(shown.Select(c => c.IsSwitch ? 's' : c.Quiet ? 'q' : 'b'))}";
+        // [S-19781] The primary's place is the shape's too: a set that moves it draws its squares again.
+        var primary = ItemControls.Primary(shown);
+        shape += $":{primary}";
         _shown = shown;
         if (shape != _shape)
         {
@@ -50,7 +53,7 @@ public sealed partial class ItemControlsPanel : StackPanel
             Children.Clear();
             for (var i = 0; i < shown.Count; i++)
             {
-                Children.Add(Make(i, shown[i], place));
+                Children.Add(Make(i, shown[i], place, i == primary));
             }
         }
 
@@ -62,7 +65,7 @@ public sealed partial class ItemControlsPanel : StackPanel
         Visibility = shown.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private FrameworkElement Make(int index, ItemControl control, ControlsPlace place)
+    private FrameworkElement Make(int index, ItemControl control, ControlsPlace place, bool main)
     {
         if (control.IsSwitch)
         {
@@ -92,7 +95,7 @@ public sealed partial class ItemControlsPanel : StackPanel
             return toggle;
         }
 
-        var square = ControlsBlock.IconButton(control.Glyph, control.Name, () => Run(index), main: index == 0 && !control.Quiet);
+        var square = ControlsBlock.IconButton(control.Glyph, control.Name, () => Run(index), main: main);
 
         // [S-18691] WR-70: the row's slot draws its squares at the row's button size.
         var side = place == ControlsPlace.Slot ? ItemControls.SlotSquare : ItemControls.Square;

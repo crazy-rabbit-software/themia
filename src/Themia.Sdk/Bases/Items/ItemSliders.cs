@@ -63,6 +63,13 @@ public static class ItemSliders
     }
 
     /// <summary>
+    /// [S-19784] The thin row's name and slider where the item may have no name to draw (<paramref name="named"/> false: its
+    /// title and subtitle all left out): the slider takes the whole room, no empty share before it; else <see cref="Split(double)"/>.
+    /// </summary>
+    public static (double Name, double Slider) Split(double room, bool named)
+        => named ? Split(room) : (0, double.IsFinite(room) ? Math.Max(0, room) : 0);
+
+    /// <summary>
     /// [S-19744] The room an item's middle takes at its card's least, on <paramref name="itemBase"/>: without a slider its texts'
     /// (<paramref name="line"/>); with one on the row item the wider of the texts and the slider's least travel (the title stands
     /// over it), on the thin row the start of the name, the gap and the slider's least.

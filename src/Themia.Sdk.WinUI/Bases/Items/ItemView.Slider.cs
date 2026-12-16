@@ -38,6 +38,7 @@ public sealed partial class ItemView
                 _slider.Visibility = Visibility.Collapsed;
             }
 
+            SubtitleOnLine(false);
             return;
         }
 
@@ -49,8 +50,16 @@ public sealed partial class ItemView
         var slider = _slider!;
         var part = item.Slider!;
 
-        // [S-19740] The slider stands in the subtitle's place: the item's subtitle is not drawn beside it.
-        _subtitle.Visibility = Visibility.Collapsed;
+        // [S-19740] The slider stands in the subtitle's place: the item's subtitle is not drawn beside it. [S-19782] Unless it
+        // keeps its subtitle: on the row item that stands after the title on its line, the slider under them; on the thin row it
+        // stays on the name's line, in the name's share.
+        SubtitleOnLine(part.KeepsSubtitle && _style == ItemStyle.List);
+        if (!part.KeepsSubtitle)
+        {
+            _subtitle.Visibility = Visibility.Collapsed;
+        }
+
+        slider.StepFrequency = double.IsFinite(part.Step) && part.Step > 0 ? part.Step : 1;
         slider.Visibility = Visibility.Visible;
         slider.IsEnabled = part.Enabled;
         AutomationProperties.SetName(slider, part.Name);
@@ -94,6 +103,36 @@ public sealed partial class ItemView
         SetRow(line, row);
         SetColumn(line, column);
         Children.Insert(at, line);
+    }
+
+    /// <summary>[S-19782] The row's title and subtitle on one line (the thin row's line panel, the subtitle in Body); null: stacked.</summary>
+    private ItemLinePanel? _oneLine;
+
+    /// <summary>
+    /// [S-19782] Stand the row item's title and subtitle on one line (<paramref name="on"/>), the subtitle in the Body after the
+    /// title as the thin row's, or back over each other as the row item draws them (the subtitle in its Caption).
+    /// </summary>
+    private void SubtitleOnLine(bool on)
+    {
+        if (_texts is not StackPanel stack || on == (_oneLine is not null))
+        {
+            return;
+        }
+
+        stack.Children.Clear();
+        if (on)
+        {
+            _oneLine = new ItemLinePanel { Children = { _title, _subtitle } };
+            stack.Children.Add(_oneLine);
+            Family.Step(_subtitle, FamilyType.Body);
+            return;
+        }
+
+        _oneLine!.Children.Clear();
+        _oneLine = null;
+        stack.Children.Add(_title);
+        stack.Children.Add(_subtitle);
+        Family.Step(_subtitle, FamilyType.Caption);
     }
 
     private void Hold(bool held)
@@ -168,6 +207,9 @@ internal sealed partial class ItemSliderLine(bool oneLine) : Panel
 {
     private bool Sliding => Children.Count > 1 && Children[1].Visibility == Visibility.Visible;
 
+    /// <summary>[S-19784] Whether the line's texts draw a name (the last measure's).</summary>
+    private bool _named = true;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : ItemLayout.NaturalWidth;
@@ -186,7 +228,10 @@ internal sealed partial class ItemSliderLine(bool oneLine) : Panel
         var slider = Children[1];
         if (oneLine)
         {
-            var (name, track) = ItemSliders.Split(width);
+            // [S-19784] A row with no name to draw gives its slider the whole line.
+            texts.Measure(new Size(double.PositiveInfinity, availableSize.Height));
+            _named = texts.DesiredSize.Width > 0;
+            var (name, track) = ItemSliders.Split(width, _named);
             texts.Measure(new Size(name, availableSize.Height));
             slider.Measure(new Size(track, ItemSliders.Band));
             return new Size(width, Math.Max(texts.DesiredSize.Height, ItemSliders.Band));
@@ -215,7 +260,7 @@ internal sealed partial class ItemSliderLine(bool oneLine) : Panel
         if (oneLine)
         {
             // The name from the line's start, the slider on the line's end before the value block: every row's at one place.
-            var (name, track) = ItemSliders.Split(finalSize.Width);
+            var (name, track) = ItemSliders.Split(finalSize.Width, _named);
             texts.Arrange(new Rect(0, 0, name, finalSize.Height));
             slider.Arrange(new Rect(finalSize.Width - track, (finalSize.Height - ItemSliders.Band) / 2, track, ItemSliders.Band));
             return finalSize;

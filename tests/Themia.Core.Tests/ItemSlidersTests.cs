@@ -89,4 +89,20 @@ public sealed class ItemSlidersTests
         Assert.Equal(Math.Max(ItemLayout.LeastWidth, Math.Ceiling(row)), ItemSliders.ListLeast(ItemStyle.List, mute));
         Assert.Equal(ItemSliders.ListLeast(ItemStyle.ColumnList, mute), ItemLayout.Sizing(ItemStyle.ColumnList, 4, 0, mute).Min.Width);
     }
+
+    [Fact]
+    public void S19784_a_thin_row_with_no_name_gives_its_slider_the_whole_line()
+    {
+        Assert.Equal((0.0, 200.0), ItemSliders.Split(200, named: false));
+        Assert.Equal(ItemSliders.Split(200), ItemSliders.Split(200, named: true));
+        Assert.Equal((0.0, 0.0), ItemSliders.Split(double.NaN, named: false));
+    }
+
+    [Fact]
+    public void S19782_S19783_a_slider_stands_in_the_subtitles_place_with_steps_of_one_unless_it_says_otherwise()
+    {
+        var part = new ItemSlider(50, _ => { });
+        Assert.False(part.KeepsSubtitle);
+        Assert.Equal(1, part.Step);
+    }
 }
