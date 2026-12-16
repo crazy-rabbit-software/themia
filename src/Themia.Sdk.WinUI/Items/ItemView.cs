@@ -573,7 +573,9 @@ public sealed partial class ItemView : Grid
         // [S-18681] A tile whose kind states its widest value without a unit draws the number alone (WR-56: the stock's price).
         var bare = _tile && draw.Widest is { } widest && string.IsNullOrWhiteSpace(widest.Unit);
         ShowEnd(item.End is { } end && !draw.Hidden.Contains(ItemPart.End) ? end : null, unit: !bare);
-        HoldValue(!_tile && !_vertical && _style != ItemStyle.Table && _figure.Visibility == Visibility.Visible ? draw.Held : null);
+        // [S-19407] The held line: the reading's figure, or a text end that holds its room (ItemEnd.Holds).
+        var holding = _figure.Visibility == Visibility.Visible ? _figure : _ends.Visibility == Visibility.Visible && item.End is { Holds: true } ? _end : null;
+        HoldValue(!_tile && !_vertical && _style != ItemStyle.Table && holding is not null ? draw.Held : null, holding ?? _figure);
         if (_tile)
         {
             // [S-18649] One value size per kind (WR-51): its widest value's step, never the value's own.
@@ -716,36 +718,40 @@ public sealed partial class ItemView : Grid
     private Themia.Sdk.Kit.ReadoutText? _heldValue;
 
     /// <summary>
-    /// [S-19407] Hold the figure's room to <paramref name="held"/> as drawn in the figure's type (WR-15: the kind's widest value,
-    /// so the arrow and the figure never move as the reading runs), the figure on its end; null lets it go. The value's line is
-    /// marked a held reading's box.
+    /// [S-19407] Hold the room of <paramref name="line"/> (the figure, or a text end) to <paramref name="held"/> as drawn in its
+    /// type (WR-15: the kind's widest value, so the arrow and the value never move as the reading runs), the value on its end;
+    /// null lets both go. The value's line is marked a held reading's box.
     /// </summary>
-    private void HoldValue(Themia.Sdk.Kit.ReadoutText? held)
+    private void HoldValue(Themia.Sdk.Kit.ReadoutText? held, TextBlock line)
     {
+        _figure.MinWidth = 0;
+        _end.MinWidth = 0;
         if (held is not { } widest)
         {
-            _figure.MinWidth = 0;
             HoldMark.Forget(_line);
             return;
         }
 
-        if (_heldValue != widest || _probe is null || _probe.FontSize != _figure.FontSize)
+        if (_heldValue != widest || _probe is null || _probeOf != line || _probe.FontSize != line.FontSize || _probe.FontWeight.Weight != line.FontWeight.Weight)
         {
             _probe ??= new TextBlock { TextWrapping = TextWrapping.NoWrap };
-            _probe.FontFamily = _figure.FontFamily;
-            _probe.FontSize = _figure.FontSize;
-            _probe.FontWeight = _figure.FontWeight;
-            _probe.CharacterSpacing = _figure.CharacterSpacing;
+            _probe.FontFamily = line.FontFamily;
+            _probe.FontSize = line.FontSize;
+            _probe.FontWeight = line.FontWeight;
+            _probe.CharacterSpacing = line.CharacterSpacing;
             Family.Figures(_probe);
             Runs(_probe, widest.Value, widest.Unit, true);
             _probe.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             _heldValue = widest;
+            _probeOf = line;
         }
 
-        _figure.MinWidth = Math.Ceiling(_probe.DesiredSize.Width);
-        _figure.TextAlignment = TextAlignment.Right;
+        line.MinWidth = Math.Ceiling(_probe.DesiredSize.Width);
+        line.TextAlignment = TextAlignment.Right;
         HoldMark.Mark(_line);
     }
+
+    private TextBlock? _probeOf;
 
     /// <summary>
     /// [S-19405] A reading's trend arrow: its glyph before the figure in the secondary role, its room kept blank while it has none
