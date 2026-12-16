@@ -405,6 +405,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   gets a new base (a base as WR-25 and after say it), made to look like the others; it is not bent onto a base that
   makes no sense for it. The question was about the now playing widget, which the reset of 2026-11-22 (WR-16) had left
   on its own layout: it moves too.
+  2026-12-17, shown now playing's Side cover and Strip on the row item and the thin row beside their own layouts
+  (the row Side 60 tall with a 36 cover and 695 wide at its natural, against 400 x 88 with a 64 cover; the Strip 30
+  tall against 52) and asked "take the row versions, or keep the old layouts?": "Take the rows". The two styles stay
+  on the item bases; their own layouts are not kept as a base.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

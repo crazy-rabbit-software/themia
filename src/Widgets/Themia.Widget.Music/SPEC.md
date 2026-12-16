@@ -36,7 +36,8 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   it, loudly, and one that hides every part the style draws shows every one again ([S-19006]).
   Tests `MusicConfigTests.S16501_`, `MusicMenuTests.S16501_`.
 - **[S-16518]** **The Side cover and the Strip are the item bases'** (owner, 2026-12-16, WR-101: "well you should basically
-  move all to a similar design"; `MusicFace`, pure, drawn by the SDK's `ItemFace`): the Strip is the thin row (30), the Side
+  move all to a similar design"; shown both beside their own layouts on 2026-12-17: "Take the rows"; `MusicFace`, pure,
+  drawn by the SDK's `ItemFace`): the Strip is the thin row (30), the Side
   cover the row item (60), each one item that its card holds (`ItemBases.Face`: its height its item's, its width 220..520
   and never under its least, WR-17, WR-19). The track maps to the item: the cover is the row's lead (36, the picture in the
   lead's slot, the music glyph on the control fill without one; the strip draws none), the title (BodyStrong) and the artist
