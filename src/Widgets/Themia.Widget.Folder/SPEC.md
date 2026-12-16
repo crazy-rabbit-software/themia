@@ -40,16 +40,17 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   [S-7034]); no status footer ("24 items · 2 selected", retired [S-666]). List's rows are the item base's one row in the
   list's Density (root [S-17330], [S-17333]; its line under the style's, List only): Compact by default, one line of 28 (the
   file's own 16 icon, the name primary, the date modified at the end where its part Date modified shows, [S-19017]), Regular the List item of 60
-  (the icon at 28, the name over the file's type, the date at the end). Details' rows are the Row block's one line of 28
-  ([S-6711], [S-6712]): the file's own 16 icon as the lead, the name primary; Details puts every chosen column in the name's place (`RowBlock.Cells`, Body
-  secondary, 12 apart; none dropped for want of room). Grid and Icons are Row.Cell grids ([S-6713],
+  (the icon at 28, the name over the file's type, the date at the end). Details' rows are the item base's table row, one line of 28
+  (root [S-16976], `ItemView` in Table): the file's own 16 icon as the lead, the name primary as its title taking what the row leaves, every
+  chosen column a cell of the row (`Item.Cells`, `ItemTable.Cells`: Body secondary, each its worst-case width, 12 apart; none dropped for
+  want of room), the titles over the same columns. No row of the widget's own. Grid and Icons are Row.Cell grids ([S-6713],
   `RowRules.Cells`): the icon (or the picture's thumbnail) 32 at every width, Grid's name one
   Caption line under it (the whole name on selection, [S-6629]), Icons the icon alone; each cell's box one size (80 × 70
   named, 50 × 50 icons) from the card's left edge, touching; the entries run into lines, so only the whole columns the
   width holds, the room past the last (less than a cell) left at the right edge ([S-16438], owner 2026-11-23: "Fixed size,
   gap at right"; never a column cut on every line), the lines from the items' top to the card's foot, the last in sight
   cut by it ([S-14816]); the rest scrolls under the fade.
-  Over 1000 items: the first 1000 and a "N more in Explorer…" row (a Row block with the open glyph, its name
+  Over 1000 items: the first 1000 and a "N more in Explorer…" row (the item base's row, the list's density or the one-line row, the open glyph leading, its words
   secondary). Retired with group G6: the list's unlabelled Size and Type columns (Details is the table), XL's one-size-up
   tiles and the tiles' two- and three-line names.
 - **[S-11203]** Converted to the sizing ([S-2438]), not split: a file browser keeps a **free size**, 220..800
@@ -78,7 +79,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-6411]** The rightmost column ends at the row's right inset, the same as the tool line's buttons, at
   every width and in every style (user report 2026-10-16: from 400 DIPs the list put Size last, blank for
   every folder, so the dates stopped a column short of the edge). The list has one value, the date modified,
-  end-aligned as every Row block's value; in Details the last column, whatever it is, is drawn from the right
+  end-aligned as every item's end; in Details the last column, whatever it is, is drawn from the right
   of its slot, its title included (`FolderColumns.AlignsRight(column, last)`). Grid and Icons share the row's
   width out between their cells ([S-1323]).
 - **[S-1326]** The tool line ([S-6710], [S-12481], `FolderLayout.Header`): the content's first line (20 and 4 under

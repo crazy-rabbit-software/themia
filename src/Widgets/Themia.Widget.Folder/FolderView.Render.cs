@@ -18,7 +18,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-1323] Drawing, on the family's blocks ([S-6711], [S-6713]): the header's parts, the path, the
-/// ladder, the rows (Row blocks of 32 with the file's own 16 icon) and the cells (Row.Cell, 32 or 48),
+/// ladder, the rows (the item base's row, the details' its table row, with the file's own icon) and the cells (Row.Cell, 32),
 /// icons, the Status row.
 /// </summary>
 internal sealed partial class FolderView
@@ -153,8 +153,7 @@ internal sealed partial class FolderView
         _columnHeader = new Grid
         {
             Height = FolderLayout.ColumnHeaderHeight,
-            Padding = new Thickness(FamilySpace.TextEdge, 0, FamilySpace.Inset, 0),
-            ColumnSpacing = FolderColumns.Gap,
+            Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0),
             Visibility = Visibility.Collapsed,
             Background = Family.Brush(ColourRole.Clear),
         };
@@ -239,7 +238,10 @@ internal sealed partial class FolderView
     private string ItemsKey(FolderPlan plan)
     {
         var grid = plan.Grid is { } g ? $"{g.Columns}|{Math.Round(g.Width)}|{g.Icon}|{g.Named}" : "-";
-        return $"{_config.Style}|{plan.Modified}|{string.Join(',', plan.Columns)}|{grid}";
+
+        // [S-16976] The table's columns are laid across the card's width: a wider card lays its rows again.
+        var table = _config.Style == FolderStyle.Details ? Math.Round(_area.Width).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
+        return $"{_config.Style}|{plan.Modified}|{string.Join(',', plan.Columns)}|{grid}|{table}";
     }
 
     private void ApplyChrome(FolderPlan plan)
@@ -622,40 +624,45 @@ internal sealed partial class FolderView
         var density = _config.Density;
         var icon = IconBox(entry, details ? FolderLayout.Lead : KitItemFace.LeadSize(density));
 
-        var block = new RowBlock(RowKind.List, details ? FolderLayout.Lead : 0) { Lines = 1 };
-
-        TextBlock name;
-        Grid? cells = null;
+        // [S-17332] [S-16976] The item base's row: the list's in its density, the details' its table row; the file's icon slot
+        // (loaded and primed below) in its lead.
+        var view = new ItemView(_widgetHost, details ? ItemStyle.Table : ItemDensities.Style(density), ItemBarAt.Value);
+        view.Lead.Own = (_, _) => new Grid { Children = { icon } };
+        var lead = new ItemLead(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, Key: entry.FullPath);
 
         if (details)
         {
-            block.Lead(icon);
-            block.Show(string.Empty);
-            cells = new Grid { ColumnSpacing = FolderColumns.Gap };
-            cells.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            name = Family.Text(FamilyType.Body, ColourRole.TextPrimary, FileNamesDisplay(entry));
-            name.VerticalAlignment = VerticalAlignment.Center;
-            cells.Children.Add(name);
-            block.Cells(cells);
+            // [S-1320] [S-16976] The chosen columns after the name as the row's cells, each its worst-case width, the last on
+            // the row's end ([S-6411]); [S-1324] the cloud state a 16 glyph, its column kept blank for a local item.
+            var cells = new ItemCell[columns.Count];
+            for (var c = 0; c < columns.Count; c++)
+            {
+                var column = columns[c];
+                var end = FolderColumns.AlignsRight(column, last: c == columns.Count - 1);
+                cells[c] = column == FolderColumn.Cloud
+                    ? new ItemCell(string.Empty, CloudBadges.State(entry.Attributes) is var state && state != CloudState.None ? CloudGlyph(state) : string.Empty, end)
+                    : new ItemCell(CellText(entry, column, now), End: end);
+            }
+
+            view.Show(
+                new Item(entry.FullPath, FileNamesDisplay(entry), lead) { Cells = cells },
+                new ItemDraw([], default, Columns: TableColumns(columns), Inner: TableInner()));
         }
         else
         {
-            // [S-17332] The item base's row standing as the block's face; the file's icon slot (loaded and primed below) in its lead.
-            var view = new ItemView(_widgetHost, ItemDensities.Style(density), ItemBarAt.Value);
-            block.Face(view, view.TitleText, KitItemFace.LeadSide(density));
-            view.Lead.Own = (_, _) => new Grid { Children = { icon } };
             var twoLines = density != ItemDensity.Compact;
             var modified = plan?.Modified == true ? FolderFormatting.Modified(entry.Modified, now) : null;
             view.Show(
                 new Item(
                     entry.FullPath,
                     FileNamesDisplay(entry),
-                    new ItemLead(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, Key: entry.FullPath),
+                    lead,
                     twoLines ? _widgetHost.FileIcons.TypeName(entry) : string.Empty,
                     modified is { Length: > 0 } ? ItemEnd.Text(modified) : null),
                 new ItemDraw([], default));
-            name = view.TitleText;
         }
+
+        var name = view.TitleText;
 
         // [S-6412] As wide as its text: a press on the rest of the row selects, never drags the item out.
         name.HorizontalAlignment = HorizontalAlignment.Left;
@@ -667,40 +674,18 @@ internal sealed partial class FolderView
         {
             Entry = entry,
             Index = index,
-            Root = new Border { Height = _rowReach.Height(index), Child = new Grid { Children = { chrome, block } }, Tag = index },
+            Root = new Border { Height = _rowReach.Height(index), Child = new Grid { Children = { chrome, view } }, Tag = index },
             Chrome = chrome,
-            Content = block,
+            Content = view,
             Icon = icon,
             Name = name,
         };
 
-        if (cells is { } grid)
+        for (var c = 0; c < columns.Count && details; c++)
         {
-            for (var c = 0; c < columns.Count; c++)
+            if (view.CellText(c) is { } cell)
             {
-                var column = columns[c];
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(FolderColumns.Width(column)) });
-
-                FrameworkElement shown;
-                if (column == FolderColumn.Cloud)
-                {
-                    // [S-1324] The cloud state as a 16 glyph, secondary; none for a local item.
-                    var state = CloudBadges.State(entry.Attributes);
-                    shown = Family.Glyph(CloudGlyph(state), FamilyShape.Icon, ColourRole.TextSecondary);
-                    shown.HorizontalAlignment = c == columns.Count - 1 ? HorizontalAlignment.Right : HorizontalAlignment.Center;
-                    shown.Visibility = state == CloudState.None ? Visibility.Collapsed : Visibility.Visible;
-                }
-                else
-                {
-                    var cell = Cell(column, last: c == columns.Count - 1);
-                    cell.Text = CellText(entry, column, now);
-                    visual.Cells[column] = cell;
-                    shown = cell;
-                }
-
-                shown.VerticalAlignment = VerticalAlignment.Center;
-                SetColumn(shown, c + 1);
-                grid.Children.Add(shown);
+                visual.Cells[columns[c]] = cell;
             }
         }
 
@@ -718,14 +703,12 @@ internal sealed partial class FolderView
             ? $"{entry.FullPath}{Environment.NewLine}{CloudBadges.Describe(cloud)}"
             : entry.FullPath;
 
-    /// <summary>[S-6711] A table cell: Body, secondary, as the Row block's value; a number column end-aligned.</summary>
-    private static TextBlock Cell(FolderColumn column, bool last)
-    {
-        var cell = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
-        cell.TextAlignment = FolderColumns.AlignsRight(column, last) ? TextAlignment.Right : TextAlignment.Left;
-        cell.HorizontalAlignment = FolderColumns.AlignsRight(column, last) ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-        return cell;
-    }
+    /// <summary>[S-16976] The table row's width inside its side insets: the card's, the rows running edge to edge.</summary>
+    private double TableInner() => Math.Max(0, _area.Width - (2 * FamilySpace.Inset));
+
+    /// <summary>[S-16976] The details' columns, every row's and the titles' the same: the lead, the name, each chosen column at its width.</summary>
+    private IReadOnlyList<ItemColumn> TableColumns(IReadOnlyList<FolderColumn> columns)
+        => ItemTable.Cells(TableInner(), lead: true, [.. columns.Select(FolderColumns.Width)]);
 
     private string CellText(FolderEntry entry, FolderColumn column, DateTimeOffset now) => column switch
     {
@@ -769,19 +752,23 @@ internal sealed partial class FolderView
     private string FileNamesDisplay(FolderEntry entry)
         => Themia.Core.Files.FileNames.Display(entry.Name, entry.IsDirectory, _config.Extensions);
 
-    /// <summary>The "+N more" row past the render cap: a Row block of 32 that opens the folder in Explorer, where all of it is.</summary>
-    private RowBlock MoreRow(int more)
+    /// <summary>
+    /// The "+N more" row past the render cap, the item base's row (the list's in its density, else the one-line row) that opens
+    /// the folder in Explorer, where all of it is: its glyph leading, its words secondary, lit under the pointer.
+    /// </summary>
+    private Border MoreRow(int more)
     {
-        var row = new RowBlock(RowKind.List, FolderLayout.Lead) { Interactive = true };
-        row.LeadGlyph(Glyphs.OpenExternal);
-        row.Show(FolderStr.WidgetsB_Folder_MoreInExplorer.Plural(more));
-        row.NameText.Foreground = Family.Brush(ColourRole.TextSecondary);
+        var list = _config.Style == FolderStyle.List;
+        var view = new ItemView(_widgetHost, list ? ItemDensities.Style(_config.Density) : ItemStyle.ColumnList, ItemBarAt.Value);
+        view.Show(new Item("more", FolderStr.WidgetsB_Folder_MoreInExplorer.Plural(more), new ItemLead(Glyphs.OpenExternal), Muted: true), new ItemDraw([], default));
+        var row = new Border { Child = view, Height = list ? _rowPitch : FolderLayout.RowHeight };
+        ItemFill.Paint(row, ItemRole.Row);
         row.Tapped += (_, args) =>
         {
             args.Handled = true;
             _widgetHost.FileOps.Open(CurrentPath);
         };
-        _itemHovers.Add(new Unhook(row.Detach));
+        _itemHovers.Add(Fluent.Hover(row));
         return row;
     }
 
@@ -920,28 +907,32 @@ internal sealed partial class FolderView
             return;
         }
 
-        _columnHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-        AddHeaderCell(Str.Folder_ColName.Text(), 0, FolderSort.Name, TextAlignment.Left);
-
-        for (var c = 0; c < plan.Columns.Count; c++)
+        // [S-16976] The titles over the table row's own columns: the name's over the title, each column's over its cell.
+        var columns = TableColumns(plan.Columns);
+        var inner = TableInner();
+        foreach (var column in columns)
         {
-            var column = plan.Columns[c];
-            _columnHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(FolderColumns.Width(column)) });
-
-            FolderSort? sort = column switch
+            if (column.Part == ItemPart.Title)
             {
-                FolderColumn.Size => FolderSort.Size,
-                FolderColumn.Modified => FolderSort.Modified,
-                _ => null,
-            };
+                AddHeaderCell(Str.Folder_ColName.Text(), column, inner, FolderSort.Name, TextAlignment.Left);
+            }
+            else if (column.Cell >= 0 && column.Cell < plan.Columns.Count)
+            {
+                var of = plan.Columns[column.Cell];
+                FolderSort? sort = of switch
+                {
+                    FolderColumn.Size => FolderSort.Size,
+                    FolderColumn.Modified => FolderSort.Modified,
+                    _ => null,
+                };
 
-            AddHeaderCell(FolderColumns.Title(column), c + 1, sort, FolderColumns.AlignsRight(column, last: c == plan.Columns.Count - 1) ? TextAlignment.Right : TextAlignment.Left);
+                AddHeaderCell(FolderColumns.Title(of), column, inner, sort, FolderColumns.AlignsRight(of, last: column.Cell == plan.Columns.Count - 1) ? TextAlignment.Right : TextAlignment.Left);
+            }
         }
     }
 
     /// <summary>A column title (Caption, secondary); a sortable one sorts on click and turns the order round on a second ([S-1322]).</summary>
-    private void AddHeaderCell(string title, int column, FolderSort? sort, TextAlignment alignment)
+    private void AddHeaderCell(string title, ItemColumn column, double inner, FolderSort? sort, TextAlignment alignment)
     {
         var text = Family.Text(FamilyType.Caption, ColourRole.TextSecondary,
             sort is { } s && s == _config.Sort ? $"{title} {(_config.Descending ? "↓" : "↑")}" : title);
@@ -952,8 +943,13 @@ internal sealed partial class FolderView
         // and what stands over it), as the kit's table titles do.
         text.VerticalAlignment = VerticalAlignment.Bottom;
 
-        var cell = new Border { Child = text, Background = Family.Brush(ColourRole.Clear) };
-        SetColumn(cell, column);
+        var cell = new Border
+        {
+            Child = text,
+            Background = Family.Brush(ColourRole.Clear),
+            Margin = new Thickness(column.X, 0, Math.Max(0, inner - column.Right), 0),
+            HorizontalAlignment = alignment == TextAlignment.Right ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+        };
 
         if (sort is { } key)
         {
