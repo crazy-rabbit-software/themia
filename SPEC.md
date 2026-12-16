@@ -121,24 +121,28 @@ Sections, grouped by area (file order below; search for the heading).
   (`GridGeometry.Settle`, `BlockGeometry.Move`, `KeyboardNudge`, `PlacementPayload` take no snap flag);
   storage is the fraction the gesture landed on. *(Until 2026-11-15 `design.gridSnap` and Alt switched it
   off; gone, and a state file no longer carries it.)*
-- **[S-06b]** The cell target is **10 DIP**, and the minimum widget **32 DIP**, matching the
-  original app. This only sets how many snap lines exist; the drawn pitch is screen/cols, so it
-  follows the display. At that density the overlay stroke has to be very faint, or the mesh reads as
-  a grey wash over the desktop rather than as a grid.
+- **[S-06b]** A cell is **exactly 10 DIP** on every display (`GridGeometry.CellDip`, [S-19621]), matching the original
+  app: the pitch is that constant, never a screen's size over a count, and a layout's extent is whole cells of it. At
+  that density the overlay stroke has to be very faint, or the mesh reads as a grey wash over the desktop rather than as
+  a grid. *(Until 2026-12-16 the drawn pitch was the screen's width over its rounded count of 10-DIP cells, 9.98 DIP on a
+  2560 × 1440 panel at 150 %.)*
 - **[S-06a]** The whole cell overlay is drawn in edit mode, always (`SnapGridOverlay`); a scene's edit
   block draws it too. On the locked desktop a move shows only the local grid ([S-11874]).
-- **[S-06c]** Every **5th** line (`GridGeometry.MajorEvery`), counted from the monitor's top-left
-  edge (the origin the snap rounds from), is a **major** line: wider (`LineWidthsPx`: minor about
+- **[S-06c]** Every **5th** line (`GridGeometry.MajorEvery`), counted from the layout's corner ([S-19100], the origin
+  the snap rounds from), is a **major** line: wider (`LineWidthsPx`: minor about
   1 DIP, major half as wide again, at least one physical pixel more) and a little stronger (0.26
   against 0.18 opacity), in the same theme brush. Purely visual: snapping stays on every line. Each
-  line is placed on whole physical pixels (`CrispLine`) so it stays sharp at any DPI. The overlay is
+  line stands on the device pixel a card's edge on it is painted at (`GridGeometry.LinePixel`, [S-19622]) and covers
+  whole physical pixels (`CrispLine`) so it stays sharp at any DPI. The overlay is
   two geometry paths, rebuilt only on layout. `--render grid <outDir>` renders it in both themes.
 
 ## Constraints
 
 - **[S-08]** Minimum widget size is a **pixel floor**, one grid cell (`MinWidgetDip` = `WidgetSizing.Floor`, 10 DIP,
   [S-06b]; was 32 until 2026-11-17, owner: the quick toggles "should not really have a smallest size at all"), converted to a
-  fractional floor at the moment of resize, so it means the same physical size on every monitor. It
+  fractional floor at the moment of resize (`GridGeometry.MinFraction`: exactly one line apart on every display, [S-19621];
+  until 2026-12-16 10 DIP over a screen's size, a fraction of a cell off where the pitch was not 10), so it means the same
+  physical size on every monitor. It
   is every widget's last floor: a kind's sizing never starts under it ([S-11800]), and a resize stops at
   the sizing's Min first ([S-2445]).
 - **[S-09]** Widgets are kept **in reach** (`GridGeometry.Clamp`), not inside: at load against the
@@ -179,9 +183,11 @@ Sections, grouped by area (file order below; search for the heading).
   cell) of one lands on it, judged on the raw position before the grid rounds it; past that the
   drag goes on over the edge. The edge is the work area's **on the grid** ([S-19624], `ScreenMetrics.GridArea`): a
   taskbar's or a dock's edge, rarely a grid line, is the last line inside the visible desktop, so an edge brought to it
-  stops on that line instead of going one cell over, and the widget stands on the lines. *(Until 2026-12-16 it landed
-  flush on the work area's own edge: the owner's dock, 59 pixels at 150 %, left cards 0.67 DIP off the lines.)* (Tests
-  `S6609_`.)
+  stops on that line instead of going one cell over, and the widget stands on the lines. An edge is near the area's end
+  when it is within the magnet of that line or of the work area's own edge ([S-19621]: with a 10-DIP pitch the last line
+  can stand up to a cell before a taskbar, 8.67 DIPs on the owner's panel, so an edge dragged just past the taskbar lands
+  on it too). *(Until 2026-12-16 it landed flush on the work area's own edge: the owner's dock, 59 pixels at 150 %, left
+  cards 0.67 DIP off the lines.)* (Tests `S6609_`, `TenDipCellTests.S19621_`.)
 - **[S-6610]** The properties panel ([S-3708]) anchors to the **part of the selection that shows**
   (its box cut to the work area), so it stands beside the visible part of a widget hanging over an
   edge and never beside an edge that is off the screen. (Tests `S6610_`.)
@@ -3209,8 +3215,8 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   a view that shows none). Tests `UnplacedTitleTests.S13711_`.
 - **[S-13712]** **The desktop's grid** (owner, 2026-11-21: "it should show the grid too"): the icons' area draws the edit-mode
   grid under the icons, in its look (`SnapGridOverlay`, one drawing for both: the fine lines and every fifth heavier, each on
-  whole pixels), at the pitch of the desktop's grid on the page's display (`UnplacedItems.Pitch`: its width over its columns,
-  its height over its rows), counted from the area's corner, both edges drawn (`UnplacedItems.GridLines`): an icon's box is
+  whole pixels), at the pitch of the desktop's grid (`GridGeometry.CellDip`, 10 DIP on every display, [S-19621]),
+  counted from the area's corner, both edges drawn (`UnplacedItems.GridLines`): an icon's box is
   whole cells of it ([S-11875]), so every icon stands on the cells it takes when placed. It spans the area's whole width and
   its rows. Tests `UnplacedItemsTests.S13712_`.
 - **[S-13713]** **Desktop icons moved onto the page leave the view** (owner, 2026-11-21: "that way it should also be possible
@@ -7448,19 +7454,21 @@ Countdown C-61 keep-open (above).
 The display watcher, stable monitor identity, the per-display switch and scale, and the geometry
 model that keeps widgets still when the taskbar changes (S-840..S-859).
 
-- **[S-840]** The grid and every stored fraction are of the **whole monitor's size**, taskbar
-  included, and counted from the corner of the display's **visible desktop** ([S-19100]). The surface window covers the monitor's bounds but its last pixel row ([S-23]; a pixel short at the foot,
+- **[S-840]** The grid and every stored fraction are of the **whole monitor's size** in whole cells (its extent,
+  `ScreenMetrics.Width`/`Height`: the monitor's DIPs floored to 10, [S-19621]; the strip past them narrower than a cell),
+  taskbar included, and counted from the corner of the display's **visible desktop** ([S-19100]). The surface window covers the monitor's bounds but its last pixel row ([S-23]; a pixel short at the foot,
   `GridGeometry.SurfaceWindow`, so the shell never takes it for a full-screen app); `Metrics` is the monitor's bounds in
   DIPs, never that window's client rect ([S-11892]); the snap grid overlay spans it. Resizing, moving or auto-hiding the taskbar therefore
   never rescales a widget and never rewrites a stored place ([S-19104]); a taskbar or dock at the left or top moves the whole layout with the visible desktop's corner ([S-19100]). Was: the window and
   the fractions followed the work area, so every taskbar change rescaled every widget; then (until 2026-12-12) the layout began at the monitor's corner, so a view shown on two displays kept a taskbar's width free on both sides of both.
 - **[S-841]** The **work area** is the region *new* geometry may use: `ScreenMetrics.Allowed`, the
-  visible desktop's size as a fraction of the monitor's, from the layout's corner (`GridGeometry.DisplayScreen`: it always begins at 0, 0). Placement, drag, resize, paste,
+  visible desktop's size as a fraction of the layout's extent ([S-19621]; at most all of it), from the layout's corner (`GridGeometry.DisplayScreen`: it always begins at 0, 0). Placement, drag, resize, paste,
   drop and duplicate settle against it ([S-6608]), so nothing is lost under the taskbar; a rect that
   does not fit shrinks to it, one pushed out of reach slides back to the visible minimum keeping its
   size (a gesture may leave the rest of it behind the taskbar, [S-6608]; a placement lands clear, [S-11]), and one
   dragged just past the taskbar's edge lands on the last grid line before it ([S-6609]); every rule that stores geometry
-  counts the work area in grid lines (`ScreenMetrics.GridArea`, [S-19624]), chrome the work area itself. A widget that a taskbar at the right or the foot
+  counts the work area in grid lines (`ScreenMetrics.GridArea`, [S-19624]), chrome the work area itself (the display's own
+  DIPs, its strip past the last cell included: `GridGeometry.WorkAreaDips`). A widget that a taskbar at the right or the foot
   later grows over **stays where it is** ([S-19104]; from 2026-11-20 to 2026-12-12 it moved clear), the part past the
   work area clipped ([S-851]): load validation keeps it in reach of the whole screen only, and the settle on settled metrics slides back only one that would be lost; a
   desktop icon's widget, of either source, follows the work area by its own rules as Explorer's icons do ([S-5562],
@@ -7804,7 +7812,7 @@ pass runs synchronously on the UI thread, so there is no await for an older adop
 
 ## Screen layouts (LAYOUTS)
 
-**Not built yet (2026-12-16).** These rules replace the stretch ([S-19300]..[S-19355], WR-88) and are built in stages;
+**Being built (2026-12-16).** These rules replace the stretch ([S-19300]..[S-19355], WR-88) and are built in stages;
 until a rule's stage lands, the code follows the rules it replaces, and each entry below says "(planned)"; an entry
 without it is built. The owner's
 words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied to a screen resolution / screen size";
@@ -7863,13 +7871,25 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   layout's grid (column, row, columns, rows), never a fraction; a file that holds anything else is repaired to whole
   cells, loudly. No rule stores a box between grid lines: a slide, a landing at a taskbar's edge, a refit and a settle
   all end on whole cells.
-- **[S-19621]** *(planned)* **A cell is exactly 10 DIP on every screen**, counted from the layout's corner ([S-19100]);
-  a screen whose size is no multiple of it keeps a strip narrower than one cell at its right and its foot. (The
-  builder's proposal, told to the owner 2026-12-16; until then the pitch is the screen's width over a rounded count,
-  [S-06b].)
-- **[S-19622]** *(planned)* **One function turns a grid line into a device pixel**, and every painter uses it: a card's
-  edges, the snap grid, the local grid of a move, the selection's frame and the gallery's layer. A card's edge and the
-  grid line it stands on are the same pixel on every display, at every scale.
+- **[S-19621]** **A cell is exactly 10 DIP on every screen** (`GridGeometry.CellDip`), counted from the layout's corner
+  ([S-19100]); a screen whose size is no multiple of it keeps a strip narrower than one cell at its right and its foot
+  (built 2026-12-16; the builder's proposal, told to the owner that day; until then the pitch was the screen's width over
+  a rounded count, [S-06b]). A layout's extent (`ScreenMetrics.Width`/`Height`) is always whole cells: any size it is made
+  of is floored to them (`GridGeometry.Extent`: 1920 × 1080 at 125 % is 1536 × 864 DIPs, a layout of 1530 × 860, 153 × 86
+  cells), a made-on screen too ([S-19300]: one read of no whole cells is floored, loudly; a fit's screen, [S-19351], is the
+  display's shape in whole cells, under a cell short of it); the display's own size stays `ScreenMetrics.Display`, what
+  covers the display (the wallpaper under a frosted card, the chrome's margins, a menu's place in pixels) and the chrome's
+  work area (`GridGeometry.WorkAreaDips`) count in. Nothing is placed in the strip (the allowed area is at most the
+  layout, [S-841]); a widget hung over the edge may reach into it ([S-6608]). The one-cell floor is exactly one cell on
+  every display ([S-08]); the magnet takes an edge near the work area's own end as near its last line ([S-6609]). Tests
+  `TenDipCellTests.S19621_`.
+- **[S-19622]** **One function turns a grid line into a device pixel** (`GridGeometry.PixelAt`, a line's
+  `GridGeometry.LinePixel`: the line's whole DIP from the layout's corner, 10 × its index, then its device pixel, half
+  up), and every painter uses it: a card's edges (`PaintedCell`), the snap grid (`SnapGridOverlay`), the local grid of a
+  move and its lit box (`LocalGridOverlay`, `LocalGrid.Lit`), the selection's frame (round the cards' painted cells,
+  `CardJoins.Frame`) and the gallery's layer (`PaintedCell` on the display's own layout). A card's edge and the grid line
+  it stands on are the same pixel on every display, at every scale (built 2026-12-16; until then the overlays put a line
+  on its whole DIP and the card on its pixel, a pixel apart at 125 %). Tests `TenDipCellTests.S19622_`.
 - **[S-19623]** *(planned)* **The grid-lock check** (`--check layouts`, Debug; it replaces `--check screen-fit`): after
   every gesture, placement, deletion, refit and display change on its stand-in displays, every card's edges are grid
   lines' pixels and every stored box is whole cells; and each display scenario ends in "nothing stored" or "stored
@@ -10099,8 +10119,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   (a list's row, a fact row, a day of a month) is a whole number of the desktop grid's cells along the axis it repeats,
   at least the cells its natural length takes (a row's 28: three), all alike; a view shows as many as its room holds at
   those sizes, never one squeezed in at less; never a cell above the first item or between two (WR-5), and since
-  2026-11-20 none left over under the last either: the items stretch to fill it ([S-14500]). The cell is the grid's drawn pitch on the card's display ([S-06b]: screen / columns, about 10,
-  `GridGeometry.CellPitch`), in the card's content units: the card hands it to its view in `WidgetArea.Cell` and to
+  2026-11-20 none left over under the last either: the items stretch to fill it ([S-14500]). The cell is the grid's pitch
+  ([S-06b]: exactly 10 DIP, `GridGeometry.CellDip`, [S-19621]), in the card's content units: the card hands it to its view in `WidgetArea.Cell` and to
   any part under it (`IGridCellHost`, `ItemGrids.Of`); the one rule is `ItemSize` on an `ItemGrid` (`Rows`/`Reach`:
   the pitch and `RowReach.Shown`, the rows the room reaches; `SpreadStack`'s rows too). A kit list's natural
   is its rows at their optimal from the card's edge (`KitSizing`), an add row one row more.

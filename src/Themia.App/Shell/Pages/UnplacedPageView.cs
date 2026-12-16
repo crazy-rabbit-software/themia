@@ -28,7 +28,7 @@ internal sealed record UnplacedModel(bool Holds, IReadOnlyList<DesktopItem> Item
     /// <summary>[S-13711] The page's title: "Not on &lt;view&gt;" (<see cref="UnplacedItems.Title"/>).</summary>
     public string Title { get; init; } = string.Empty;
 
-    /// <summary>[S-13712] The desktop's grid cell on the page's display, in DIPs (<see cref="UnplacedItems.Pitch"/>): the page's grid.</summary>
+    /// <summary>[S-13712] The desktop's grid cell on the page's display, in DIPs (<see cref="Themia.Core.Geometry.GridGeometry.CellDip"/>, [S-19621]): the page's grid.</summary>
     public (double X, double Y) Pitch { get; init; }
 
     /// <summary>

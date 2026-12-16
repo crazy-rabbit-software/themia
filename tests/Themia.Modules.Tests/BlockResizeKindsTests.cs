@@ -12,7 +12,7 @@ namespace Themia.Core.Tests;
 /// </summary>
 public sealed class BlockResizeKindsTests
 {
-    /// <summary>A plain 1080p display and 2560 × 1440 at 150 % (171 columns of 9.98 DIPs).</summary>
+    /// <summary>A plain 1080p display and 2560 × 1440 at 150 % (1706.67 DIPs: 170 columns of 10, [S-19621]).</summary>
     private static readonly ScreenMetrics[] Screens = [new(1920, 1080), new(2560 / 1.5, 1440 / 1.5)];
 
     /// <summary>Drags of the frame, in fractions of the screen: out, in, by corners and by edges.</summary>
@@ -57,7 +57,9 @@ public sealed class BlockResizeKindsTests
             {
                 var resized = BlockResize.Resize(start, limits, handle, dx, dy, screen);
                 var why = $"{id} on {screen.Width:0}: {handle} by ({dx}, {dy})";
-                changed += resized.SequenceEqual(start) ? 0 : 1;
+                // [S-19621] A drag that moved nothing by more than float noise changed nothing (until 2026-12-16 a pitch of 9.98
+                // DIPs left noise that counted as a change).
+                changed += resized.Zip(start).All(p => Lattice.Same(p.First, p.Second)) ? 0 : 1;
 
                 for (var i = 0; i < widgets.Count; i++)
                 {
@@ -78,10 +80,13 @@ public sealed class BlockResizeKindsTests
             // The drags resize real groups: most of them change the block. [S-17100] A block of faces standing at their shape
             // grows taller only as it grows wider and narrows only as it gets lower: its drags of one edge (out to the left,
             // up, down) may leave it. [S-19403] A block with a member whose base fixes its height (a single metric's row) takes
-            // no drag up or down (the top, the foot, the small one up and right).
+            // no drag up or down (the top, the foot, the small one up and right). [S-2460] A block as narrow as a member's least
+            // width takes no drag inward across (the left edge in, the corner in).
             var faces = limits.All(l => l?.Follow is not null);
             var fixedHeight = limits.Any(l => l is { Height.Fixed: true });
-            Assert.True(changed >= Drags.Length - (faces ? 5 : fixedHeight ? 3 : 2), $"{id} on {screen.Width:0}: only {changed} of {Drags.Length} drags changed the block");
+            var narrowest = widgets.Select((w, i) => (w, limits[i])).Any(p => p.Item2 is { } l && Lattice.Same(p.w.Rect.W, l.Width.Min));
+            var left = (faces ? 5 : fixedHeight ? 3 : 2) + (narrowest && !faces ? 2 : 0);
+            Assert.True(changed >= Drags.Length - left, $"{id} on {screen.Width:0}: only {changed} of {Drags.Length} drags changed the block");
         }
     }
 

@@ -211,8 +211,7 @@ public sealed class UnplacedItemsTests
     {
         // Owner, 2026-11-21: "it should show the grid too": the desktop's cells, so every icon box (whole cells) stands on lines.
         var screen = new ScreenMetrics(1920, 1080);
-        var pitch = UnplacedItems.Pitch(screen);
-        Assert.Equal(GridGeometry.CellPitch(screen), pitch.X, 9);
+        var pitch = (X: GridGeometry.CellDip, Y: GridGeometry.CellDip);
         var box = UnplacedItems.Dips(DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium), screen), screen);
         var lines = UnplacedItems.GridLines(3 * box.Width, pitch.X);
         var at = lines.Select(l => l.At).ToList();

@@ -27,15 +27,6 @@ public readonly record struct PlacementSizes(double Scale);
 /// </summary>
 public static class GridFit
 {
-    /// <summary>
-    /// [S-11807] Where grid line <paramref name="index"/> of <paramref name="count"/> across a screen of
-    /// <paramref name="screenDip"/> is drawn: the whole DIP a card edge standing on that line is put on
-    /// (<see cref="GridGeometry.PaintedCell"/> rounds every edge to a whole DIP first), so a card's edge and
-    /// the line share their pixels on a screen whose DIPs are no whole multiple of the cell.
-    /// </summary>
-    public static double LineDip(int index, int count, double screenDip)
-        => count > 0 ? GridGeometry.WholeDip(index / (double)count * screenDip) : 0;
-
     /// <summary>[S-11807] <paramref name="frac"/> rounded up to whole cells of <c>1 / lines</c>, at least one cell. No grid (lines ≤ 0): unchanged.</summary>
     public static double Up(double frac, int lines)
         => lines > 0 && double.IsFinite(frac) ? Cells(frac, lines) / (double)lines : frac;

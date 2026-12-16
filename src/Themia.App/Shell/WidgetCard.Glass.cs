@@ -216,7 +216,7 @@ internal sealed partial class WidgetCard
     {
         var metrics = _host.Metrics;
         // The picture under the card is the display's: its boxes are fractions of the display's own DIPs.
-        var (w, h) = (metrics.Shown.Width, metrics.Shown.Height);
+        var (w, h) = (metrics.Display.Width, metrics.Display.Height);
         if (_backdrop is null || w <= 0 || h <= 0 || _surface is null)
         {
             return null;

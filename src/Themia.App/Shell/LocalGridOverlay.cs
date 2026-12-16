@@ -101,13 +101,14 @@ internal sealed partial class LocalGridOverlay : Canvas
             var group = new GeometryGroup();
             for (var c = 0; c <= cols; c++)
             {
-                var x = GridGeometry.CrispLine(GridFit.LineDip(c, cols, width), s, minorPx);
+                // [S-19622] On the pixel a card's edge on that line is painted on.
+                var x = GridGeometry.CrispLine(GridGeometry.LinePixel(c, true, metrics, s), s, minorPx);
                 group.Children.Add(new LineGeometry { StartPoint = new Point(x, 0), EndPoint = new Point(x, height) });
             }
 
             for (var r = 0; r <= rows; r++)
             {
-                var y = GridGeometry.CrispLine(GridFit.LineDip(r, rows, height), s, minorPx);
+                var y = GridGeometry.CrispLine(GridGeometry.LinePixel(r, false, metrics, s), s, minorPx);
                 group.Children.Add(new LineGeometry { StartPoint = new Point(0, y), EndPoint = new Point(width, y) });
             }
 

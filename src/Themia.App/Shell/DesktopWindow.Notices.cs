@@ -151,8 +151,8 @@ internal sealed partial class DesktopWindow
         layer.Margin = new Thickness(
             0,
             0,
-            Math.Max(0, metrics.Shown.Width - (allowed.X + allowed.Width)) + Fluent.Space4,
-            Math.Max(0, metrics.Shown.Height - (allowed.Y + allowed.Height)) + Fluent.Space4);
+            Math.Max(0, metrics.Display.Width - (allowed.X + allowed.Width)) + Fluent.Space4,
+            Math.Max(0, metrics.Display.Height - (allowed.Y + allowed.Height)) + Fluent.Space4);
 
         // A notice is never wider than the screen it is on, less its margins.
         var room = Math.Max(0, allowed.Width - (Fluent.Space4 * 2));

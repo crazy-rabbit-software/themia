@@ -369,7 +369,7 @@ internal sealed partial class DesktopWindow
         var margin = new Thickness(
             allowed.X,
             allowed.Y + ChromeTopMargin,
-            Math.Max(0, metrics.Shown.Width - (allowed.X + allowed.Width)),
+            Math.Max(0, metrics.Display.Width - (allowed.X + allowed.Width)),
             0);
 
         _editBar.Margin = margin;

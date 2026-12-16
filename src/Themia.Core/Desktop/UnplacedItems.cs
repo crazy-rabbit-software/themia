@@ -113,17 +113,6 @@ public static class UnplacedItems
         return [.. Enumerable.Range(0, count + 1).Select(i => (Math.Min(i * pitch, extent), GridGeometry.IsMajorLine(i)))];
     }
 
-    /// <summary>
-    /// [S-13712] The desktop's grid cell on <paramref name="screen"/>, in DIPs: its width over its columns and its height over its
-    /// rows (<see cref="GridGeometry.GridDims"/>, the edit-mode grid's), so an icon's box (whole cells of it) is whole cells on
-    /// the page too.
-    /// </summary>
-    public static (double X, double Y) Pitch(ScreenMetrics screen)
-    {
-        var (cols, rows) = GridGeometry.GridDims(screen);
-        return screen.IsUsable ? (screen.Width / cols, screen.Height / rows) : (GridGeometry.MinCellDip, GridGeometry.MinCellDip);
-    }
-
     /// <summary>[S-13702] Whether a list of <paramref name="count"/> items shows the search box.</summary>
     public static bool Searches(int count) => count >= SearchFrom;
 

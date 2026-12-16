@@ -180,11 +180,11 @@ public sealed class CardPaintTests
         Assert.True(OnDevicePixel(frame.X, scale) && OnDevicePixel(frame.Y, scale) && OnDevicePixel(frame.X + frame.Width, scale) && OnDevicePixel(frame.Y + frame.Height, scale));
 
         // The grid's lines: the whole DIP the overlay puts each on, on its device pixel.
-        double Line(int i, int count, double length) => GridGeometry.DevicePixel(GridFit.LineDip(i, count, length), scale);
-        Assert.Equal(Line(11, cols, screen.Width), frame.X, 9);
-        Assert.Equal(Line(26, cols, screen.Width), frame.X + frame.Width, 9);
-        Assert.Equal(Line(7, rows, screen.Height), frame.Y, 9);
-        Assert.Equal(Line(15, rows, screen.Height), frame.Y + frame.Height, 9);
+        double Line(int i, bool across) => GridGeometry.LinePixel(i, across, screen, scale);
+        Assert.Equal(Line(11, true), frame.X, 9);
+        Assert.Equal(Line(26, true), frame.X + frame.Width, 9);
+        Assert.Equal(Line(7, false), frame.Y, 9);
+        Assert.Equal(Line(15, false), frame.Y + frame.Height, 9);
     }
 
     [Fact]

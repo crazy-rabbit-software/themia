@@ -49,8 +49,8 @@ internal static class RenderWallpaper
     /// <summary>The backdrop's picture, done: await before the shot (no guessing at a delay).</summary>
     public static Task WhenLoaded() => _backdrops?.WhenLoaded() ?? Task.CompletedTask;
 
-    /// <summary>The stand-in display: the display's own DIPs (<see cref="ScreenMetrics.Shown"/>) taken as its pixels, at the origin.</summary>
-    private static DeviceRect Display(ScreenMetrics screen) => new(0, 0, Math.Round(screen.Shown.Width), Math.Round(screen.Shown.Height));
+    /// <summary>The stand-in display: the display's own DIPs (<see cref="ScreenMetrics.Display"/>) taken as its pixels, at the origin.</summary>
+    private static DeviceRect Display(ScreenMetrics screen) => new(0, 0, Math.Round(screen.Display.Width), Math.Round(screen.Display.Height));
 
     private sealed class Restore(Backdrops? previous) : IDisposable
     {

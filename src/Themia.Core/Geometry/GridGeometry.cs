@@ -10,17 +10,16 @@ public static class GridGeometry
     public const double MinWidgetDip = Themia.Sdk.WidgetSizing.Floor;
 
     /// <summary>
-    /// Target size of one snap cell, in device-independent pixels.
-    /// <para>
-    /// A fine ~10px snap, matching the original app. This only sets how many snap lines exist; the
-    /// rendered cell is screen/cols, so the pitch follows the display.
-    /// </para>
+    /// [S-06b] [S-19621] One grid cell, in device-independent pixels, on every screen: the grid's pitch is this constant,
+    /// never a screen's size over a count. A layout's extent is whole cells of it (<see cref="ScreenMetrics.Width"/>,
+    /// <see cref="Extent"/>); what a widget's items are whole numbers of ([S-12830]).
     /// </summary>
-    public const double MinCellDip = 10;
+    public const double CellDip = 10;
 
     /// <summary>
-    /// [S-06] [S-11895] The widget grid of a screen, as whole numbers (<see cref="GridSpace"/>). Every gesture lands on it
-    /// (there is no way to switch it off, [S-06]); storage stays the fraction it lands on.
+    /// [S-06] [S-11895] The widget grid of a screen, as whole numbers (<see cref="GridSpace"/>): its extent over
+    /// <see cref="CellDip"/>, exact since the extent is whole cells ([S-19621]). Every gesture lands on it (there is no way
+    /// to switch it off, [S-06]); storage stays the fraction it lands on.
     /// </summary>
     public static GridSpace GridDims(ScreenMetrics screen)
     {
@@ -29,17 +28,19 @@ public static class GridGeometry
             return new GridSpace(1, 1);
         }
 
-        var cols = Math.Max(1, (int)Math.Round(screen.Width / MinCellDip));
-        var rows = Math.Max(1, (int)Math.Round(screen.Height / MinCellDip));
+        var cols = Math.Max(1, (int)Math.Round(screen.Width / CellDip));
+        var rows = Math.Max(1, (int)Math.Round(screen.Height / CellDip));
         return new GridSpace(cols, rows);
     }
 
     /// <summary>
-    /// [S-06b] [S-12830] The grid's drawn pitch on <paramref name="screen"/>, in DIPs: its width over its columns (about
-    /// <see cref="MinCellDip"/>). What a widget's items are whole numbers of; the target for a screen that cannot be read.
+    /// [S-19621] The whole cells <paramref name="dip"/> DIPs hold, in DIPs: a size floored to a multiple of
+    /// <see cref="CellDip"/> (float noise on a line counts as on it), at least one cell. What a screen's extent is made of
+    /// (<see cref="ScreenMetrics"/>): 1536 is 1530, 864 is 860. A size that is none (not finite, not positive) is kept,
+    /// so the screen stays unusable.
     /// </summary>
-    public static double CellPitch(ScreenMetrics screen)
-        => screen.IsUsable ? screen.Width / GridDims(screen).Cols : MinCellDip;
+    public static double Extent(double dip)
+        => double.IsFinite(dip) && dip > 0 ? Math.Max(1, GridSpace.Down(dip / CellDip)) * CellDip : dip;
 
     /// <summary>
     /// [S-06c] Every this many cells the overlay draws a heavier line, so the fine mesh can be
@@ -77,7 +78,10 @@ public static class GridGeometry
         return (minor, minor + Math.Max(1, minor / 2));
     }
 
-    /// <summary>[S-08] The pixel floor expressed as a fraction of the given screen.</summary>
+    /// <summary>
+    /// [S-08] [S-19621] The floor as a fraction of the given screen: the whole cells that hold <see cref="MinWidgetDip"/>
+    /// (one), exactly a line apart on every screen.
+    /// </summary>
     public static (double MinW, double MinH) MinFraction(ScreenMetrics screen)
     {
         if (!screen.IsUsable)
@@ -85,7 +89,9 @@ public static class GridGeometry
             return (0.01, 0.01);
         }
 
-        return (Math.Min(1, MinWidgetDip / screen.Width), Math.Min(1, MinWidgetDip / screen.Height));
+        var grid = GridDims(screen);
+        var cells = Math.Max(1, GridSpace.Up(MinWidgetDip / CellDip));
+        return (Math.Min(1, grid.X(cells)), Math.Min(1, grid.Y(cells)));
     }
 
     /// <summary>
@@ -278,30 +284,39 @@ public static class GridGeometry
         => Math.Max(lo, Math.Min(value, Math.Max(lo, hi)));
 
     /// <summary>
-    /// [S-6609] A moved edge on the grid: on an edge of the area on the grid (<see cref="ScreenMetrics.GridArea"/>, a line)
-    /// it is within <see cref="EdgeMagnetDip"/> of (judged on the raw position, before the grid rounds it away),
-    /// else on the nearest of <paramref name="lines"/> grid lines.
+    /// [S-6609] A moved edge on the grid (<paramref name="across"/>: an edge across the width): on an edge of the area on
+    /// the grid (<see cref="ScreenMetrics.GridArea"/>, a line) when it is within <see cref="EdgeMagnetDip"/> of it or of the
+    /// work area's own edge there (judged on the raw position, before the grid rounds it away), else on the nearest line.
     /// </summary>
-    internal static double SnapEdge(double raw, double areaStart, double areaEnd, int lines, double screenDip)
-        => SnapStart(raw, 0, areaStart, areaEnd, lines, screenDip);
+    internal static double SnapEdge(double raw, bool across, ScreenMetrics screen)
+        => SnapStart(raw, 0, across, screen);
 
     /// <summary>
     /// [S-6609] A moved rect's start on the grid: its start edge on the area's start, or its end edge (start +
     /// <paramref name="size"/>) on the area's end, when either is within <see cref="EdgeMagnetDip"/>; else the start
     /// snaps to the grid. The area is the one on the grid (<see cref="ScreenMetrics.GridArea"/>) and the size whole
-    /// cells, so every outcome is a line ([S-19624]).
+    /// cells, so every outcome is a line ([S-19624]). [S-19621] An edge is near the area's end when it is near the work
+    /// area's own end too (a taskbar's top), which may stand up to a cell past the last line before it: an edge dragged
+    /// just past a taskbar lands on that line, as one brought just short of it does.
     /// </summary>
-    internal static double SnapStart(double rawStart, double size, double areaStart, double areaEnd, int lines, double screenDip)
+    internal static double SnapStart(double rawStart, double size, bool across, ScreenMetrics screen)
     {
-        var magnet = screenDip > 0 ? EdgeMagnetDip / screenDip : 0;
-        if (Math.Abs(rawStart - areaStart) <= magnet)
+        var (grid, work) = (screen.GridArea, screen.Allowed);
+        var (start, end, workStart, workEnd, extent) = across
+            ? (grid.X, grid.Right, work.X, work.Right, screen.Width)
+            : (grid.Y, grid.Bottom, work.Y, work.Bottom, screen.Height);
+        var lines = GridDims(screen).Lines(across);
+        var magnet = extent > 0 ? EdgeMagnetDip / extent : 0;
+        bool Near(double edge, double line, double own) => Math.Abs(edge - line) <= magnet || Math.Abs(edge - own) <= magnet;
+
+        if (Near(rawStart, start, workStart))
         {
-            return areaStart;
+            return start;
         }
 
-        if (Math.Abs(rawStart + size - areaEnd) <= magnet)
+        if (Near(rawStart + size, end, workEnd))
         {
-            return areaEnd - size;
+            return end - size;
         }
 
         return GridSpace.Nearest(rawStart * lines) / (double)lines;
@@ -356,8 +371,8 @@ public static class GridGeometry
             var snapped = Snap(r, screen);
             return Clamp(snapped with
             {
-                X = SnapStart(r.X, snapped.W, a.X, a.Right, cols, screen.Width),
-                Y = SnapStart(r.Y, snapped.H, a.Y, a.Bottom, rows, screen.Height),
+                X = SnapStart(r.X, snapped.W, true, screen),
+                Y = SnapStart(r.Y, snapped.H, false, screen),
             }, screen);
         }
 
@@ -371,7 +386,7 @@ public static class GridGeometry
         // leaves less than the visible minimum on it, and the [S-08] floor last so it always wins.
         if (MovesLeft(handle))
         {
-            left = SnapEdge(left, a.X, a.Right, cols, screen.Width);
+            left = SnapEdge(left, true, screen);
             left = limits is null ? left : right - limits.Width.Range(right - left);
             left = Math.Min(Math.Max(left, right - a.W), a.Right - keepX);
             left = Math.Min(left, right - minW);
@@ -379,7 +394,7 @@ public static class GridGeometry
 
         if (MovesRight(handle))
         {
-            right = SnapEdge(right, a.X, a.Right, cols, screen.Width);
+            right = SnapEdge(right, true, screen);
             right = limits is null ? right : left + limits.Width.Range(right - left);
             right = Math.Max(Math.Min(right, left + a.W), a.X + keepX);
             right = Math.Max(right, left + minW);
@@ -389,7 +404,7 @@ public static class GridGeometry
         // its left edge kept, so the card grows and shrinks in its shape.
         if (limits?.Follow is { Keeps: true } kept && !MovesLeft(handle) && !MovesRight(handle) && (MovesTop(handle) || MovesBottom(handle)))
         {
-            var wanted = MovesTop(handle) ? bottom - SnapEdge(top, a.Y, a.Bottom, rows, screen.Height) : SnapEdge(bottom, a.Y, a.Bottom, rows, screen.Height) - top;
+            var wanted = MovesTop(handle) ? bottom - SnapEdge(top, false, screen) : SnapEdge(bottom, false, screen) - top;
             if (double.IsFinite(kept.WidthAt(wanted)))
             {
                 right = left + limits.Width.Range(kept.WidthAt(wanted));
@@ -403,7 +418,7 @@ public static class GridGeometry
 
         if (MovesTop(handle))
         {
-            top = SnapEdge(top, a.Y, a.Bottom, rows, screen.Height);
+            top = SnapEdge(top, false, screen);
             top = limits is null ? top : bottom - limits.Height.Range(bottom - top);
             top = Math.Min(Math.Max(top, bottom - a.H), a.Bottom - keepY);
             top = Math.Min(top, bottom - minH);
@@ -411,7 +426,7 @@ public static class GridGeometry
 
         if (MovesBottom(handle))
         {
-            bottom = SnapEdge(bottom, a.Y, a.Bottom, rows, screen.Height);
+            bottom = SnapEdge(bottom, false, screen);
             bottom = limits is null ? bottom : top + limits.Height.Range(bottom - top);
             bottom = Math.Max(Math.Min(bottom, top + a.H), a.Y + keepY);
             bottom = Math.Max(bottom, top + minH);
@@ -451,7 +466,8 @@ public static class GridGeometry
         return screen with
         {
             Origin = new DipPoint((inside.X - display.X) / scale, (inside.Y - display.Y) / scale),
-            Allowed = new FracRect(0, 0, inside.Width / display.Width, inside.Height / display.Height),
+            // [S-19621] Of the layout's extent (whole cells): a visible desktop wider than it holds all of it.
+            Allowed = new FracRect(0, 0, inside.Width / scale / screen.Width, inside.Height / scale / screen.Height),
             Bars = new EdgeHolds(
                 inside.X - display.X > eps,
                 inside.Y - display.Y > eps,
@@ -490,8 +506,21 @@ public static class GridGeometry
     /// </summary>
     public static ScreenMetrics DisplayScreen(DeviceRect display, double rasterScale)
     {
+        // [S-19621] The layout's extent the whole cells the display holds; its own size stays the screen's Display.
         var scale = double.IsFinite(rasterScale) && rasterScale > 0 ? rasterScale : 1;
         return new ScreenMetrics(display.Width / scale, display.Height / scale);
+    }
+
+    /// <summary>
+    /// [S-852] [S-19621] A display's visible desktop (<paramref name="workArea"/>, physical pixels) in the display's own DIPs
+    /// at <paramref name="rasterScale"/>, from its corner: where its chrome stands (the edit bar, its flyouts, the view bar,
+    /// the notices), the strip past the layout's whole cells included. The whole display where the two do not overlap.
+    /// </summary>
+    public static DipRect WorkAreaDips(DeviceRect display, DeviceRect workArea, double rasterScale)
+    {
+        var scale = double.IsFinite(rasterScale) && rasterScale > 0 ? rasterScale : 1;
+        var inside = Intersect(display, workArea) ?? display;
+        return new DipRect((inside.X - display.X) / scale, (inside.Y - display.Y) / scale, inside.Width / scale, inside.Height / scale);
     }
 
     /// <summary>
@@ -698,16 +727,37 @@ public static class GridGeometry
     /// </summary>
     public static DipRect PaintedCell(FracRect r, ScreenMetrics screen, double rasterScale)
     {
-        var scale = double.IsFinite(rasterScale) && rasterScale > 0 ? rasterScale : 1;
-        double Edge(double dip) => DevicePixel(WholeDip(dip), scale);
-
-        var (w, h) = (screen.Shown.Width, screen.Shown.Height);
-        var left = Edge(r.X * w);
-        var top = Edge(r.Y * h);
-        var right = Edge(r.Right * w);
-        var bottom = Edge(r.Bottom * h);
+        var left = PixelAt(r.X, true, screen, rasterScale);
+        var top = PixelAt(r.Y, false, screen, rasterScale);
+        var right = PixelAt(r.Right, true, screen, rasterScale);
+        var bottom = PixelAt(r.Bottom, false, screen, rasterScale);
 
         // [S-19100] Rounded in the layout, then moved to its corner: the same pixels between two cards on every display.
         return new DipRect(screen.Origin.X + left, screen.Origin.Y + top, Math.Max(1, right - left), Math.Max(1, bottom - top));
+    }
+
+    /// <summary>
+    /// [S-19622] The one function from a place of the grid to the device pixel it is painted on: a fraction
+    /// <paramref name="at"/> of the layout (a grid line's, <see cref="GridSpace.X"/>; anything between two mid-glide) on one
+    /// axis (<paramref name="across"/>: the width), as DIPs from the layout's corner on the whole device pixel at
+    /// <paramref name="rasterScale"/>: the whole DIP first ([S-11873], half up), then its pixel. A line is
+    /// <see cref="CellDip"/> × its index from the corner, a whole DIP on every screen ([S-19621]); on a display a view made
+    /// on another size is stretched over ([S-19305]) a cell is drawn that much longer. A card's edges
+    /// (<see cref="PaintedCell"/>), the snap grid, the local grid and its lit box (<see cref="LocalGrid"/>), the selection's
+    /// frame and the gallery's layer all stand on it, so a card's edge and the line it stands on are one pixel. A
+    /// non-positive or non-finite scale counts as 1.
+    /// </summary>
+    public static double PixelAt(double at, bool across, ScreenMetrics screen, double rasterScale)
+    {
+        var scale = double.IsFinite(rasterScale) && rasterScale > 0 ? rasterScale : 1;
+        var drawn = across ? screen.Shown.Width : screen.Shown.Height;
+        return DevicePixel(WholeDip(at * drawn), scale);
+    }
+
+    /// <summary>[S-19622] Where grid line <paramref name="line"/> of <paramref name="screen"/> is painted (<see cref="PixelAt"/>).</summary>
+    public static double LinePixel(int line, bool across, ScreenMetrics screen, double rasterScale)
+    {
+        var grid = GridDims(screen);
+        return PixelAt(across ? grid.X(line) : grid.Y(line), across, screen, rasterScale);
     }
 }

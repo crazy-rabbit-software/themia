@@ -20,7 +20,7 @@ public static class ViewFit
     /// (<see cref="ScreenMetrics.Zoom"/>, the tighter axis), so the zoom stays. Null where there is nothing to do (the
     /// action is not offered): no made-on screen yet, no display size, or a display of the view's shape at any size, where
     /// the fitted screen would have the grid the view has (<see cref="GridGeometry.GridDims"/>: the zoom alone differs, and
-    /// a DIP or two of a display's rounding moves no line).
+    /// a DIP or two of a display's rounding moves no line). [S-19621] In whole cells: the shape kept to under a cell.
     /// </summary>
     public static SizeDip? Target(SizeDip? madeOn, SizeDip display)
     {
@@ -30,8 +30,8 @@ public static class ViewFit
         }
 
         var zoom = Math.Min(display.Width / made.Width, display.Height / made.Height);
-        var target = new SizeDip(display.Width / zoom, display.Height / zoom);
-        return GridGeometry.GridDims(new ScreenMetrics(target.Width, target.Height)) != GridGeometry.GridDims(new ScreenMetrics(made.Width, made.Height)) ? target : null;
+        var screen = new ScreenMetrics(display.Width / zoom, display.Height / zoom);
+        return GridGeometry.GridDims(screen) != GridGeometry.GridDims(new ScreenMetrics(made.Width, made.Height)) ? new SizeDip(screen.Width, screen.Height) : null;
     }
 
     /// <summary>

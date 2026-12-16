@@ -10,8 +10,8 @@ namespace Themia.Core.Tests;
 /// to hidden widgets on both screens. (happens on left and right taskbars like i have it.)"; 2026-12-12: "the layout is
 /// only for the area that is actually visible on the display. without the sidebar included. right now on both sides there
 /// has to be a space", "never stretch the layout though or change the grid resolution. the location of the widgets need
-/// to be stable in every circumstance."). His displays: two 2560 × 1440 panels at 150 % (1706.7 × 960 DIPs), the
-/// taskbar 48 DIPs (72 pixels) wide on the left of one and on the right of the other. Each display begins the one
+/// to be stable in every circumstance."). His displays: two 2560 × 1440 panels at 150 % (1706.7 × 960 DIPs, a layout of
+/// 1700 × 960 in whole cells, [S-19621]), the taskbar 48 DIPs (72 pixels) wide on the left of one and on the right of the other. Each display begins the one
 /// layout at the corner of its own visible desktop. [S-6608] A gesture still takes a widget over a taskbar's edge,
 /// keeping the visible minimum (owner, 2026-11-21: "the widgets should be able to go over the screen"); a placement
 /// lands clear of every taskbar; a stored place is never rewritten for one.
@@ -27,6 +27,12 @@ public sealed class TaskbarSidesTests
 
     /// <summary>The taskbar's width as a fraction of the panel's.</summary>
     private const double T = 72.0 / 2560;
+
+    /// <summary>
+    /// [S-19621] The visible desktop's far edge as a fraction of the layout: 1658.67 DIPs of a layout of 1700 (the panel's
+    /// 1706.67 DIPs in whole cells of 10; until 2026-12-16 the layout was the panel's DIPs and this 1 - T).
+    /// </summary>
+    private const double Edge = 2488 / 1.5 / 1700;
 
     private const double Eps = 1e-9;
 
@@ -91,8 +97,8 @@ public sealed class TaskbarSidesTests
         Assert.Equal(default, AutoHide.Origin);
 
         // The visible desktop is the allowed area, from the layout's corner.
-        Assert.Equal(new FracRect(0, 0, 1 - T, 1), LeftBar.Allowed);
-        Assert.Equal(new FracRect(0, 0, 1 - T, 1), RightBar.Allowed);
+        Assert.Equal(new FracRect(0, 0, Edge, 1), LeftBar.Allowed);
+        Assert.Equal(new FracRect(0, 0, Edge, 1), RightBar.Allowed);
         Assert.Equal(new FracRect(0, 0, 1, 1368.0 / 1440), TopBar.Allowed);
         Assert.Equal(FracRect.Full, AutoHide.Allowed);
 
@@ -111,7 +117,6 @@ public sealed class TaskbarSidesTests
         {
             Assert.Equal((AutoHide.Width, AutoHide.Height), (display.Width, display.Height));
             Assert.Equal(GridGeometry.GridDims(AutoHide), GridGeometry.GridDims(display));
-            Assert.Equal(GridGeometry.CellPitch(AutoHide), GridGeometry.CellPitch(display));
 
             var r = new FracRect(0.25, 0.25, 0.2, 0.3);
             var (bare, here) = (GridGeometry.PaintedCell(r, AutoHide, 1.5), GridGeometry.PaintedCell(r, display, 1.5));
@@ -142,7 +147,7 @@ public sealed class TaskbarSidesTests
     {
         // The regression: with the layout tacked on the whole monitor, both displays kept a taskbar's width free on both sides.
         var shared = Both(LeftBar);
-        Assert.Equal(new FracRect(0, 0, 1 - T, 1), shared.Allowed);
+        Assert.Equal(new FracRect(0, 0, Edge, 1), shared.Allowed);
         Assert.Equal(shared.Allowed, Both(RightBar).Allowed);
         Assert.Equal(new EdgeHolds(true, false, true, false), shared.Bars);
 
@@ -153,12 +158,13 @@ public sealed class TaskbarSidesTests
         // The whole area, as each display paints it, is exactly its visible desktop: flush with the taskbar and the far edge.
         var (onLeft, onRight) = (GridGeometry.PaintedCell(shared.Allowed, Both(LeftBar), 1.5), GridGeometry.PaintedCell(shared.Allowed, Both(RightBar), 1.5));
         Assert.Equal(48, onLeft.X, 6);
-        Assert.InRange(onLeft.Right, LeftBar.Width - Rounding, LeftBar.Width + Rounding);
+        // [S-19621] The far edge is the display's own (1706.67 DIPs), past the layout's whole cells.
+        Assert.InRange(onLeft.Right, LeftBar.Display.Width - Rounding, LeftBar.Display.Width + Rounding);
         Assert.Equal(0, onRight.X, 6);
-        Assert.InRange(onRight.Right, RightBar.Width - 48 - Rounding, RightBar.Width - 48 + Rounding);
+        Assert.InRange(onRight.Right, RightBar.Display.Width - 48 - Rounding, RightBar.Display.Width - 48 + Rounding);
 
         // Any widget on it is on both visible desktops, the same distance from each one's corner.
-        foreach (var r in new[] { new FracRect(0, 0.1, 0.1, 0.12), new FracRect(1 - T - 0.1, 0.3, 0.1, 0.12), new FracRect(0.4, 0.5, 0.2, 0.2) })
+        foreach (var r in new[] { new FracRect(0, 0.1, 0.1, 0.12), new FracRect(Edge - 0.1, 0.3, 0.1, 0.12), new FracRect(0.4, 0.5, 0.2, 0.2) })
         {
             Assert.True(OnVisibleDesktop(r, Both(LeftBar)), $"{r} under the left display's taskbar");
             Assert.True(OnVisibleDesktop(r, Both(RightBar)), $"{r} under the right display's taskbar");
@@ -200,9 +206,10 @@ public sealed class TaskbarSidesTests
     [Fact]
     public void S841_S19100_the_allowed_area_in_the_displays_own_dips_is_its_work_area()
     {
+        // [S-19621] The work area ends at the display's own edge (1706.67 DIPs), past the layout's whole cells (1700).
         var left = GridGeometry.AllowedDips(LeftBar);
         Assert.Equal((48.0, 0.0), (left.X, left.Y));
-        Assert.Equal(LeftBar.Width, left.Right, 6);
+        Assert.Equal(LeftBar.Display.Width, left.Right, 6);
 
         var top = GridGeometry.AllowedDips(TopBar);
         Assert.Equal((0.0, 48.0), (top.X, top.Y));
@@ -220,7 +227,7 @@ public sealed class TaskbarSidesTests
         // A wide taskbar on one, a narrow dock on the other: the smaller extent, from the layout's corner.
         var narrow = GridGeometry.DisplayScreen(Monitor, new DeviceRect(0, 0, 2530, 1440), 1.5);
         var shared = GridGeometry.Shared(narrow, [LeftBar, narrow]);
-        Assert.Equal(new FracRect(0, 0, 1 - T, 1), shared.Allowed);
+        Assert.Equal(new FracRect(0, 0, Edge, 1), shared.Allowed);
 
         Assert.Equal(LeftBar.Allowed, GridGeometry.SharedAllowed([LeftBar.Allowed]));
         Assert.Equal(FracRect.Full, GridGeometry.SharedAllowed([]));
@@ -254,7 +261,7 @@ public sealed class TaskbarSidesTests
     {
         // The left display alone: its taskbar holds a placement, its right edge is the monitor's own.
         Assert.True(GridGeometry.PlaceAt(0.005, 0.5, 300, 200, LeftBar).X >= -Eps);
-        Assert.True(GridGeometry.PlaceAt(0.995, 0.5, 300, 200, LeftBar).Right > 1 - T);
+        Assert.True(GridGeometry.PlaceAt(0.995, 0.5, 300, 200, LeftBar).Right > Edge);
     }
 
     [Fact]
@@ -266,7 +273,7 @@ public sealed class TaskbarSidesTests
             var placed = GridGeometry.PlaceAt(centre, 0.5, 300, 200, Both(display));
 
             // On the grid ([S-06]): within a cell of the visible desktop's centre on that display, not the monitor's.
-            var cell = GridGeometry.CellPitch(display);
+            var cell = GridGeometry.CellDip;
             var painted = GridGeometry.PaintedCell(placed, display, 1.5);
             var work = GridGeometry.AllowedDips(display);
             Assert.InRange(painted.X + (painted.Width / 2), work.X + (work.Width / 2) - cell, work.X + (work.Width / 2) + cell);
@@ -283,7 +290,7 @@ public sealed class TaskbarSidesTests
         var delta = BlockGeometry.Move(start, 0.5, 0, screen);
         var right = BlockGeometry.Apply(start[1], delta, screen);
 
-        Assert.True(right.Right > 1 - T, $"{right} stopped at the taskbar");
+        Assert.True(right.Right > Edge, $"{right} stopped at the taskbar");
         Assert.Equal(Keep(screen).X, Visible(right, screen).X, 6);
         Assert.Equal(0.15, right.X - BlockGeometry.Apply(start[0], delta, screen).X, 9);
     }
@@ -295,12 +302,12 @@ public sealed class TaskbarSidesTests
         var screen = Both(LeftBar);
 
         // The block's right edge 5 DIPs past the right display's taskbar: inside the magnet.
-        var delta = BlockGeometry.Move(start, 1 - T - 0.9 + (5 / screen.Width), 0, screen);
+        var delta = BlockGeometry.Move(start, Edge - 0.9 + (5 / screen.Width), 0, screen);
 
-        // [S-19624] The taskbar's edge (1658.67 DIPs) is no line: the block stops on line 166 (1656.84), the area's edge
-        // on the grid.
-        Assert.Equal(166.0 / 171, BlockGeometry.Apply(start[1], delta, screen).Right, 9);
-        Assert.Equal(166.0 / 171, screen.GridArea.Right, 9);
+        // [S-19624] The taskbar's edge (1658.67 DIPs) is no line: the block stops on line 165 (1650 DIPs: [S-19621] a line
+        // every 10 DIPs; until 2026-12-16 line 166 of 171 at 1656.84), the area's edge on the grid.
+        Assert.Equal(165.0 / 170, BlockGeometry.Apply(start[1], delta, screen).Right, 9);
+        Assert.Equal(165.0 / 170, screen.GridArea.Right, 9);
     }
 
     // ---- a gesture goes over a taskbar's edge as over the monitor's, keeping the visible minimum --------------------
@@ -372,7 +379,7 @@ public sealed class TaskbarSidesTests
             Widget("flush-right", new FracRect(0.9 - T, 0.30, 0.1, 0.12)),
             Widget("pair-a", new FracRect(0.5, 0.55, 0.1, 0.12)),
             Widget("pair-b", new FracRect(0.6, 0.55, 0.1, 0.12)),
-            Widget("centred", new FracRect((1 - T - 0.1) / 2, 0.75, 0.1, 0.12)),
+            Widget("centred", new FracRect((Edge - 0.1) / 2, 0.75, 0.1, 0.12)),
             Widget("past-the-right", new FracRect(0.9, 0.10, 0.1, 0.12)),
             Widget("hung-over-left", new FracRect(-0.03, 0.4, 0.1, 0.12)),
         ]);

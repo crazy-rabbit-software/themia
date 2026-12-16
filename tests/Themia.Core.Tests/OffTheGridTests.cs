@@ -339,7 +339,7 @@ public sealed class OffTheGridTests
             Assert.Equal(Math.Round(edgePx), edgePx, 6);
 
             var width = GridGeometry.IsMajorLine(i) ? majorPx : minorPx;
-            var centrePx = GridGeometry.CrispLine(GridFit.LineDip(i, lines, shown), scale, width) * scale;
+            var centrePx = GridGeometry.CrispLine(GridGeometry.LinePixel(i, across, screen, scale), scale, width) * scale;
             Assert.True(
                 edgePx >= centrePx - (width / 2.0) - 1e-6 && edgePx <= centrePx + (width / 2.0) + 1e-6,
                 $"{(across ? "column" : "row")} line {i}: card edge at pixel {edgePx:0.###}, line {width} px about {centrePx:0.###}");
