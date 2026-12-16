@@ -63,9 +63,15 @@ public static class QuoteText
         ArgumentNullException.ThrowIfNull(config);
         var sizing = TextRules.Sizing(Face(config));
 
-        // The message never scales: held at the face's natural height, as wide as it stands whole there.
+        // The message never scales: held at the face's natural height, as wide as it stands whole there. So the card states
+        // no shape of a face that scales as one ([S-19682] would hold such a face in its shape, not widen its least).
         return config.EffectiveQuotes.Count == 0
-            ? MessageLayout.Holding(sizing with { Min = new SizeDip(sizing.Min.Width, sizing.Natural.Height) })
+            ? MessageLayout.Holding(sizing with
+            {
+                Min = new SizeDip(sizing.Min.Width, sizing.Natural.Height),
+                Shape = null,
+                Room = StretchRoom.Standard,
+            })
             : sizing;
     }
 

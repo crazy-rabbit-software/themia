@@ -113,6 +113,11 @@ public class QuoteTextTests
         var sizing = QuoteText.Sizing(empty);
 
         Assert.True(Themia.Sdk.Bases.Message.MessageLayout.Holds(sizing.Min.Width, sizing.Min.Height, Themia.Sdk.Bases.Message.MessageLayout.Widest));
+
+        // The message does not scale: no shape of a face that scales as one, a sound range ([S-19682] holds such a face in its
+        // shape, which left this card under the message's least).
+        Assert.Null(sizing.Shape);
+        Assert.Empty(sizing.Problems());
     }
 
     [Fact]
