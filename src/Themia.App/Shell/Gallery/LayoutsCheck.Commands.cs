@@ -212,6 +212,12 @@ internal static partial class LayoutsCheck
             var off = now is null ? ["the layout is gone"] : Boxes(fit).Where(p => now.Find(p.Key)?.Rect != p.Value).Select(p => $"{Name(p.Key)} at {Cells(now.Find(p.Key)?.Rect ?? default, grid)}, the fit's {Cells(p.Value, grid)}").ToList();
             Expect(off.Count == 0 && now!.Widgets.Count == fit.Widgets.Count, $"its boxes are the fit from {Grid(from)} on the display's metrics" + Details(off));
             Expect(now is not null && Order(now).SequenceEqual(Order(source)), "its drawing order is the source's");
+            if (now is not null)
+            {
+                var crossed = NewOverlaps(now, source, $"the layout {Grid(grid)} remade from {Grid(from)}");
+                Expect(crossed.Count == 0, "the remake opens no overlap that was not in its source" + Details(crossed));
+            }
+
             Expect(ReferenceEquals(Shown(Fhd), now), "the display shows the remade layout");
             CardsOn(Fhd, "the remake");
             SamePixels(others, "the remake");

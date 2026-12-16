@@ -1007,29 +1007,43 @@ internal static partial class LayoutsCheck
                 }
 
                 var source = LayoutPreviews.Source(shown.View, shown.Grid);
-                var cards = shown.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
-                for (var i = 0; i < cards.Count; i++)
-                {
-                    for (var j = i + 1; j < cards.Count; j++)
-                    {
-                        if (source.Find(cards[i].Id) is not { } a || source.Find(cards[j].Id) is not { } b)
-                        {
-                            continue;
-                        }
-
-                        var (now1, now2) = (FenceCells.Standing(cards[i], shown.Grid), FenceCells.Standing(cards[j], shown.Grid));
-                        if (Lattice.Overlaps(now1, now2) && !Lattice.Overlaps(FenceCells.Standing(a, source.Grid), FenceCells.Standing(b, source.Grid)))
-                        {
-                            off.Add($"{display.Name}'s preview {Grid(shown.Grid)} of {Grid(source.Grid)}: {Name(cards[i].Id)} {Cells(now1, shown.Grid)} and {Name(cards[j].Id)} {Cells(now2, shown.Grid)} overlap (apart in the source: {Cells(FenceCells.Standing(a, source.Grid), source.Grid)}, {Cells(FenceCells.Standing(b, source.Grid), source.Grid)})");
-                        }
-                    }
-                }
+                off.AddRange(NewOverlaps(shown, source, $"{display.Name}'s preview {Grid(shown.Grid)} of {Grid(source.Grid)}"));
             }
 
             if (seen.Count > 0)
             {
                 Expect(off.Count == 0, $"{step}: no new overlap in the {seen.Count} preview(s) shown" + Details(off));
             }
+        }
+
+        /// <summary>
+        /// [S-19603] The card pairs of <paramref name="laid"/> that overlap where they did not in <paramref name="source"/>, the
+        /// layout the fit made it from (each card in the box it stands in, <see cref="FenceCells.Standing"/>): a preview and a
+        /// remade layout are the same fit, so both are held to it.
+        /// </summary>
+        private List<string> NewOverlaps(ViewLayout laid, ViewLayout source, string what)
+        {
+            var off = new List<string>();
+            var cards = laid.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+            for (var i = 0; i < cards.Count; i++)
+            {
+                for (var j = i + 1; j < cards.Count; j++)
+                {
+                    if (source.Find(cards[i].Id) is not { } a || source.Find(cards[j].Id) is not { } b)
+                    {
+                        continue;
+                    }
+
+                    var (now1, now2) = (FenceCells.Standing(cards[i], laid.Grid), FenceCells.Standing(cards[j], laid.Grid));
+                    var (was1, was2) = (FenceCells.Standing(a, source.Grid), FenceCells.Standing(b, source.Grid));
+                    if (Lattice.Overlaps(now1, now2) && !Lattice.Overlaps(was1, was2))
+                    {
+                        off.Add($"{what}: {Name(cards[i].Id)} {Cells(now1, laid.Grid)} and {Name(cards[j].Id)} {Cells(now2, laid.Grid)} overlap (apart in the source: {Cells(was1, source.Grid)}, {Cells(was2, source.Grid)})");
+                    }
+                }
+            }
+
+            return off;
         }
 
         // ---------------------------------------------------------------------------------------------------------------
