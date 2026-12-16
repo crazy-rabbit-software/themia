@@ -64,6 +64,14 @@ public sealed record TextFace(int Lines = 1, bool Lead = true)
     public bool HasParts => Under || Mark is not null || Set > 0;
 }
 
+/// <summary>[S-14945] What a press or a key does on a text face: nothing, open its kind's source, or step to its next or last text.</summary>
+public enum TextPress
+{
+    None,
+    Open,
+    Next,
+    Previous,
+}
 
 /// <summary>[S-14933] Which text role a text kind's line is drawn in at rest: the reading's own (primary) or a detail's (secondary).</summary>
 public enum TextTone
@@ -281,6 +289,20 @@ public static class TextRules
         return count;
     }
 
+    /// <summary>
+    /// [S-14945] What a key does on a text face (the keyboard lease, [S-800]): a face that steps between its texts (a quote's
+    /// list, <paramref name="steps"/>) goes to the next on Right, Space or Enter, to the last on Left; else Enter opens its
+    /// kind's source where it has one (<paramref name="opens"/>, [S-14935]); nothing else is the face's.
+    /// </summary>
+    public static TextPress Press(WidgetKey key, bool steps, bool opens)
+        => steps
+            ? key switch
+            {
+                WidgetKey.Right or WidgetKey.Space or WidgetKey.Enter => TextPress.Next,
+                WidgetKey.Left => TextPress.Previous,
+                _ => TextPress.None,
+            }
+            : opens && key == WidgetKey.Enter ? TextPress.Open : TextPress.None;
 
     /// <summary>
     /// [S-14930] A text kind's card ([S-2438]): its lines on the step in the family's inset on every side, 160..420 wide (a

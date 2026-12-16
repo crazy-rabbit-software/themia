@@ -12261,6 +12261,11 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
 - **[S-14939]** **A mark over the text** (`TextFace.Mark`): a glyph (the quote's opening mark) at the step's size
   (`TextRules.MarkSize`), secondary (disabled with the text), standing on the text's first line (`TextRules.MarkGap`: the
   line's own leading is the gap), part of the block at its alignment. Tests `TextRulesTests.S14939_`.
+- **[S-14945]** **A press that steps** (`TextView.Steps`): a family whose face shows one of several texts hands the base a
+  step; then a click (Tapped, so a drag in edit mode never steps it), Right, Space and Enter show its next text and Left its
+  last (`TextRules.Press`, `TextPress`), the item lit under the pointer as one that opens (WR-92: a click acts), in place of
+  opening its kind's source (the press is one action). Without a step the press opens as [S-14935]. Test
+  `TextRulesTests.S14945_`.
 - **[S-14936]** Debug renders: every family's own states (sample, idle, dry, stale, failed, ...) and `long`: the sample's
   text six times over, cut with its ellipsis at the card's edge.
 - **[S-14944]** **The groups**: *(Now playing and Now playing, large: retired 2026-11-22, the owner reset the widget to
