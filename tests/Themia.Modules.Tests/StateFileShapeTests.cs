@@ -45,7 +45,7 @@ public sealed class StateFileShapeTests
             Color = "#336699",
             DesktopIcons = ViewDesktopIcons.Chosen,
         };
-        home.OnlyLayout().MadeOn = new SizeDip(2560, 1440);
+        home.OnlyLayout().Bind(new GridSpace(200, 100));
         home.Add(clock);
         home.Add(note);
 

@@ -38,23 +38,6 @@ public sealed partial class ViewState
             Color = color;
         }
 
-        // [S-19300] A made-on screen that is no size is not set yet: the next display that shows the view sets it.
-        foreach (var layout in _layouts)
-        {
-            if (layout.MadeOn is { } made && !Geometry.ViewScreens.IsSize(made))
-            {
-                layout.MadeOn = null;
-                repairs.Add($"view '{Id}' had a made-on screen that is no size ({made.Width} x {made.Height}); the display that shows it next sets it");
-            }
-            else if (layout.MadeOn is { } size && new Geometry.ScreenMetrics(size.Width, size.Height) is var whole
-                && (whole.Width != size.Width || whole.Height != size.Height))
-            {
-                // [S-19621] A screen is whole cells of 10 DIPs: one made on 1536 x 864 laid out on 1530 x 860.
-                layout.MadeOn = new Themia.Sdk.SizeDip(whole.Width, whole.Height);
-                repairs.Add($"view '{Id}' had a made-on screen of no whole cells ({size.Width} x {size.Height}); it is {whole.Width} x {whole.Height}");
-            }
-        }
-
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var i = _widgets.Count - 1; i >= 0; i--)
         {
@@ -78,11 +61,11 @@ public sealed partial class ViewState
             }
 
             // Its own look once, through its first layout's placement; then its box in every layout.
-            var placements = _layouts.Select(l => l.Widgets.FirstOrDefault(p => ReferenceEquals(p.Widget, widget))).OfType<WidgetInstance>().ToList();
-            repairs.AddRange((placements.FirstOrDefault() ?? new WidgetInstance(widget)).RepairLook());
-            foreach (var placement in placements.Where(p => _unboxed?.Contains(p) != true))
+            var placements = _layouts.Select(l => (Layout: l, Placed: l.Widgets.FirstOrDefault(p => ReferenceEquals(p.Widget, widget)))).Where(p => p.Placed is not null).ToList();
+            repairs.AddRange((placements.FirstOrDefault().Placed ?? new WidgetInstance(widget)).RepairLook());
+            foreach (var (layout, placement) in placements.Where(p => _unboxed?.Contains(p.Placed!) != true))
             {
-                repairs.AddRange(placement.RepairBox());
+                repairs.AddRange(placement!.RepairBox(layout));
             }
         }
 

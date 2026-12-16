@@ -123,8 +123,8 @@ public sealed class PowerTests
     public void S17402_a_state_with_an_old_power_button_loads_as_the_power_button_of_its_action()
     {
         var json = """
-            { "schemaVersion": 2, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
-              { "id": "w1", "config": { "kind": "signOut", "style": "round" } } ], "layouts": [ { "boxes": [ { "id": "w1", "x": 0.1, "y": 0.2, "w": 0.05, "h": 0.05 } ] } ] } ] }
+            { "schemaVersion": 3, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
+              { "id": "w1", "config": { "kind": "signOut", "style": "round" } } ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 200, "columns": 50, "rows": 50 } ] } ] } ] }
             """;
         var result = StateDocument.Parse(json);
 

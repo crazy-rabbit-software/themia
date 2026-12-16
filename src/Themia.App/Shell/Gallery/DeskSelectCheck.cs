@@ -126,6 +126,8 @@ internal static partial class DeskSelectCheck
             ((IDesktopItemConfig)items[^1].Widget.Config).Item = twins[1];
             foreach (var item in items)
             {
+                // [S-19620] On the lines of the view's design, as every box of a layout stands; the display binds it at its first show.
+                item.Widget.Rect = LayoutGrids.OnLines(item.Widget.Rect, view.Layouts[0].Grid);
                 view.Add(item.Widget);
             }
 

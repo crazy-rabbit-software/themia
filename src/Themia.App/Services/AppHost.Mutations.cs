@@ -163,10 +163,10 @@ internal sealed partial class AppHost
 
         // [S-19301] A view a settled display shows for the first time takes that screen as the one it was made on, before
         // anything below writes geometry by the views' metrics, which it changes on the other displays showing it.
-        if (ViewScreens.Assign(State, SurfacesNow()) is { Count: > 0 } madeOn)
+        if (ViewScreens.Assign(State, SurfacesNow()) is { Count: > 0 } bound)
         {
             ForgetMetrics();
-            Log.Info(Scope, $"made on: {string.Join("; ", madeOn.Select(m => $"view '{m.View.Name}' {m.MadeOn.Width:0.##} x {m.MadeOn.Height:0.##}"))}");
+            Log.Info(Scope, $"bound to a grid: {string.Join("; ", bound.Select(m => $"view '{m.View.Name}' {m.Grid.Cols} x {m.Grid.Rows} cells"))}");
         }
 
         // [S-2447] A config the change gave another sizing refits its widget in this same mutation;
@@ -239,7 +239,7 @@ internal sealed partial class AppHost
                 .Where(w => w.IsAlive && string.Equals(w.CurrentViewId, viewId, StringComparison.Ordinal))
                 .Select(w => w.OwnMetrics)
                 .Append(own)),
-            State.FindView(viewId)?.Layouts[0].MadeOn);
+            State.FindView(viewId)?.Layouts[0].Screen);
 
     /// <summary>
     /// [S-19601] The layout <paramref name="surface"/> shows of <paramref name="view"/>, the view it shows: the view's one
@@ -539,7 +539,10 @@ internal sealed partial class AppHost
         string? id = null;
         Mutate(state =>
         {
-            var created = ViewState.Create(Str.App_ViewN.Format(("n", state.Views.Count + 1)));
+            // [S-19620] A new view's one layout is of the grid of the display it is made on, where that display has settled.
+            var on = _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.Monitor.Id, monitorId, StringComparison.Ordinal));
+            var grid = on is { Surface.Writable: true } ? LayoutGrids.Of(on.OwnMetrics.Shown) : (GridSpace?)null;
+            var created = ViewState.Create(Str.App_ViewN.Format(("n", state.Views.Count + 1)), grid is { } g && LayoutGrids.IsSane(g) ? g : null);
             state.Views.Add(created);
             id = created.Id;
             state.ShowViewOn(monitorId, created.Id);
@@ -581,7 +584,7 @@ internal sealed partial class AppHost
             },
             undo: UndoAction.Change);
         Log.Info(Scope, fitted
-            ? $"fit to display: view '{State.FindView(viewId)?.Name}' made on {surface.Monitor.GdiName} now ({State.FindView(viewId)?.Layouts[0].MadeOn?.Width:0.##} x {State.FindView(viewId)?.Layouts[0].MadeOn?.Height:0.##})"
+            ? $"fit to display: view '{State.FindView(viewId)?.Name}' made on {surface.Monitor.GdiName} now (grid {State.FindView(viewId)?.Layouts[0].Grid.Cols} x {State.FindView(viewId)?.Layouts[0].Grid.Rows})"
             : $"fit to display: view '{viewId}' already of {surface.Monitor.GdiName}'s shape");
         return fitted;
     }

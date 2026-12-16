@@ -201,7 +201,7 @@ public sealed class PlacementPayload
         return new PlacementPayload(mode, null, widgets, roots, 0, 0)
         {
             AnchorId = anchorId is not null && roots.Contains(anchorId) ? anchorId : null,
-            Basis = layout.MadeOn,
+            Basis = layout.Screen,
         };
     }
 
@@ -231,7 +231,7 @@ public sealed class PlacementPayload
         ArgumentNullException.ThrowIfNull(gallery);
         ArgumentNullException.ThrowIfNull(ids);
         return FromView(gallery, ids, PlacementMode.Copy) is { } made
-            ? new PlacementPayload(PlacementMode.Create, null, made._widgets, made._roots, 0, 0) { HeldAt = (heldX, heldY), Basis = basis ?? gallery.MadeOn }
+            ? new PlacementPayload(PlacementMode.Create, null, made._widgets, made._roots, 0, 0) { HeldAt = (heldX, heldY), Basis = basis ?? gallery.Screen }
             : null;
     }
 

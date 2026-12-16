@@ -17,9 +17,17 @@ internal sealed partial class AppHost
     private ScreenMetrics DeskPrimaryScreen
         => (_windows.FirstOrDefault(w => w.IsAlive && w.Monitor.IsPrimary) ?? _windows.FirstOrDefault(w => w.IsAlive))?.Metrics ?? default;
 
-    /// <summary>The metrics of the display showing <paramref name="layout"/>, else the primary display's.</summary>
+    /// <summary>[S-19620] The primary display's own metrics, its own grid: what a layout shown nowhere is stretched over.</summary>
+    private ScreenMetrics DeskPrimaryOwnScreen
+        => (_windows.FirstOrDefault(w => w.IsAlive && w.Monitor.IsPrimary) ?? _windows.FirstOrDefault(w => w.IsAlive))?.OwnMetrics ?? default;
+
+    /// <summary>
+    /// The metrics of the display showing <paramref name="layout"/>; [S-19620] shown nowhere, the primary display's with the
+    /// layout's own grid's screen stretched over it (<see cref="GridGeometry.ViewScreen"/>, a design's too), so what is
+    /// written there stays on the layout's own lines.
+    /// </summary>
     private ScreenMetrics DeskScreenOf(ViewLayout layout)
-        => MetricsOf(layout) is { IsUsable: true } shown ? shown : DeskPrimaryScreen;
+        => MetricsOf(layout) is { IsUsable: true } shown ? shown : GridGeometry.ViewScreen(DeskPrimaryOwnScreen, layout.Extent);
 
     /// <summary>
     /// [S-5528] Set which desktop icons a view shows, one undo step: to None its item widgets go; to All every listed item

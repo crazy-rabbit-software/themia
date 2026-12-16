@@ -231,7 +231,8 @@ public sealed partial class ViewState : IJsonOnDeserialized
     internal IReadOnlyList<ViewWidget> StoredWidgets { get => _widgets; init => _readWidgets = value; }
 
     /// <summary>
-    /// [S-19600] The file's layouts of the view: each its made-on screen and a box for every widget, by id, in drawing order.
+    /// [S-19600] [S-19620] The file's layouts of the view: each its grid (a screen's or a design's) and a box for every widget,
+    /// by id, in whole cells of that grid, in drawing order.
     /// Set once, as the file is read; bound to the file's widgets when the read is done (<see cref="Bind"/>).
     /// </summary>
     [JsonInclude]
@@ -355,11 +356,26 @@ public sealed partial class ViewState : IJsonOnDeserialized
         _layouts.AddRange(layouts);
     }
 
-    public static ViewState Create(string name) => new()
+    /// <summary>
+    /// A new empty view named <paramref name="name"/>: [S-19620] its one layout of <paramref name="grid"/>, the grid of the
+    /// display it is made for; with none named, a design (<see cref="ViewLayout.DesignGrid"/>) the first display that shows
+    /// it binds.
+    /// </summary>
+    public static ViewState Create(string name, GridSpace? grid = null)
     {
-        Id = Guid.NewGuid().ToString("n"),
-        Name = name,
-    };
+        var view = new ViewState
+        {
+            Id = Guid.NewGuid().ToString("n"),
+            Name = name,
+        };
+
+        if (grid is { } g)
+        {
+            view.Layouts[0].Bind(g);
+        }
+
+        return view;
+    }
 
     /// <summary>
     /// [S-19600] What is wrong with how this view's layouts hold its widgets, one line each; empty when nothing is. The
@@ -564,7 +580,7 @@ public sealed partial class DesignState
 public sealed class AppState
 {
     /// <summary>Bumped whenever the shape changes. Only this version is read; there is no upgrade path.</summary>
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 

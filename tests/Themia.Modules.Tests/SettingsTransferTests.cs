@@ -31,7 +31,8 @@ public sealed class SettingsTransferTests : IDisposable
 
     private static AppState Sample()
     {
-        var work = ViewState.Create("Work");
+        // [S-19620] Bound to a grid its boxes are whole cells of: a copy through the file is the same layout.
+        var work = ViewState.Create("Work", new Themia.Core.Geometry.GridSpace(100, 100));
         work.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.2, 0.2)));
         work.Add(WidgetInstance.Create(new WidgetId("cpu"), new FracRect(0.4, 0.1, 0.2, 0.2)));
 

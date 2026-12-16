@@ -5,7 +5,8 @@ namespace Themia.Core.Storage;
 /// <summary>
 /// [S-19600] A raw view's layouts as the passes before the typed read see them (<see cref="StateDocument"/>,
 /// <see cref="KindFolds"/>): a view holds its widgets once (<c>widgets</c>: id, config, look) and each layout a box for
-/// every one by id (<c>layouts[].boxes[]</c>: id, x, y, w, h).
+/// every one by id (<c>layouts[].boxes[]</c>: id, column, row, columns, rows: whole cells of the layout's <c>grid</c> or
+/// <c>design</c>, [S-19601]).
 /// </summary>
 internal static class StateLayouts
 {
@@ -36,8 +37,9 @@ internal static class StateLayouts
     }
 
     /// <summary>
-    /// The first layout's box of each widget of <paramref name="view"/> written onto the widget (x, y, w, h): what a pass
-    /// that reads a widget's place with its config works on. <see cref="Unflatten"/> puts them back.
+    /// The first layout's box of each widget of <paramref name="view"/> written onto the widget as fractions of the layout's
+    /// screen (x, y, w, h): what a pass that reads a widget's place with its config works on. <see cref="Unflatten"/> puts
+    /// them back as cells.
     /// </summary>
     public static HashSet<string> Flatten(JsonObject view)
     {
@@ -47,21 +49,38 @@ internal static class StateLayouts
             return flat;
         }
 
+        var (cols, rows) = GridOf(view);
         foreach (var widget in widgets.OfType<JsonObject>())
         {
             if (IdOf(widget) is { } id && boxes.OfType<JsonObject>().FirstOrDefault(b => IdOf(b) == id) is { } box)
             {
-                foreach (var key in Rect)
-                {
-                    widget[key] = box[key]?.DeepClone();
-                }
-
+                widget["x"] = Number(box, "column") / cols;
+                widget["y"] = Number(box, "row") / rows;
+                widget["w"] = Number(box, "columns") / cols;
+                widget["h"] = Number(box, "rows") / rows;
                 flat.Add(id);
             }
         }
 
         return flat;
     }
+
+    /// <summary>[S-19620] The first layout's grid (its <c>grid</c>, else its <c>design</c>), the design's where it names none of a size: the typed read says that.</summary>
+    private static (double Cols, double Rows) GridOf(JsonObject view)
+    {
+        var layout = (view["layouts"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault();
+        var grid = layout?["grid"] as JsonObject ?? layout?["design"] as JsonObject;
+        var (cols, rows) = (grid is null ? 0 : Number(grid, "columns"), grid is null ? 0 : Number(grid, "rows"));
+        return cols >= 1 && rows >= 1 ? (cols, rows) : (Model.ViewLayout.DesignGrid.Cols, Model.ViewLayout.DesignGrid.Rows);
+    }
+
+    /// <summary>Whether a pass moved or sized the widget off the box it was flattened from: a box it left is left as the file held it, for the typed read to judge.</summary>
+    private static bool Moved(JsonObject widget, JsonObject box, double cols, double rows)
+        => Number(widget, "x") != Number(box, "column") / cols || Number(widget, "y") != Number(box, "row") / rows
+            || Number(widget, "w") != Number(box, "columns") / cols || Number(widget, "h") != Number(box, "rows") / rows;
+
+    private static double Number(JsonObject node, string key)
+        => node[key] is JsonValue value && value.TryGetValue<double>(out var number) && double.IsFinite(number) ? number : 0;
 
     /// <summary>
     /// Undo <see cref="Flatten"/>: each widget's x, y, w, h back into the first layout's box of it and off the widget;
@@ -77,6 +96,7 @@ internal static class StateLayouts
 
         var kept = new HashSet<string>(StringComparer.Ordinal);
         var boxes = Boxes(view).FirstOrDefault();
+        var (cols, rows) = GridOf(view);
         foreach (var widget in widgets.OfType<JsonObject>())
         {
             if (IdOf(widget) is not { } id)
@@ -87,12 +107,16 @@ internal static class StateLayouts
             kept.Add(id);
             if (flat.Contains(id))
             {
-                if (boxes?.OfType<JsonObject>().FirstOrDefault(b => IdOf(b) == id) is { } box)
+                if (boxes?.OfType<JsonObject>().FirstOrDefault(b => IdOf(b) == id) is { } box && Moved(widget, box, cols, rows))
                 {
-                    foreach (var key in Rect.Where(widget.ContainsKey))
-                    {
-                        box[key] = widget[key]?.DeepClone();
-                    }
+                    // [S-19601] Back on whole cells of the layout's grid: a fold's union of touching boxes is on them already.
+                    var cells = Geometry.LayoutGrids.Cells(
+                        new Geometry.FracRect(Number(widget, "x"), Number(widget, "y"), Number(widget, "w"), Number(widget, "h")),
+                        new Geometry.GridSpace((int)cols, (int)rows)).Box;
+                    box["column"] = cells.X;
+                    box["row"] = cells.Y;
+                    box["columns"] = cells.W;
+                    box["rows"] = cells.H;
                 }
 
                 foreach (var key in Rect)

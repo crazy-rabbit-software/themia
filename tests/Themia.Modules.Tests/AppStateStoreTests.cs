@@ -91,7 +91,9 @@ public sealed class AppStateStoreTests : IDisposable
         var state = AppState.CreateDefault();
         var view = state.ActiveView();
         var widget = view.OnlyLayout().Widgets[0];
-        widget.Rect = new FracRect(0.11, 0.22, 0.33, 0.44);
+        // [S-19601] Whole cells of the layout's grid (a first run's design, 256 x 144): the file holds them as cells.
+        var rect = ViewLayout.DesignGrid.Frac(new Themia.Core.Widgets.CellBox(28, 32, 84, 63));
+        widget.Rect = rect;
         widget.Background = FillChoice.Transparent();
         ((ClockConfig)widget.Config).HiddenParts = [];
         ((ClockConfig)widget.Config).OffsetMode = ClockOffsetMode.Utc;
@@ -107,7 +109,7 @@ public sealed class AppStateStoreTests : IDisposable
 
         Assert.Equal(LoadOutcome.Loaded, loaded.Outcome);
         var reloaded = loaded.State.ActiveView().OnlyLayout().Widgets[0];
-        Assert.Equal(new FracRect(0.11, 0.22, 0.33, 0.44), reloaded.Rect);
+        Assert.Equal(rect, reloaded.Rect);
         Assert.Equal(FillKind.Transparent, reloaded.Background.Kind);
         var config = Assert.IsType<ClockConfig>(reloaded.Config);
         Assert.True(config.DrawsSeconds);
@@ -259,11 +261,12 @@ public sealed class AppStateStoreTests : IDisposable
 
         StateRepair.Repair(state);
 
-        // Against the 1920 × 1080 reference screen: the visible minimum stays on it, no more.
+        // [S-19620] Against the screen of its layout's grid (a first run's design, 2560 × 1440): the visible minimum stays
+        // on it, no more, and the box is back on the layout's lines (its width of 51.2 cells is 51).
         // [S-19624] The visible minimum is whole cells: 4 of 10 DIPs (40), the fewest that hold 32.
-        Assert.Equal(1 - (40.0 / 1920), widget.Rect.X, 9);
-        Assert.Equal(40.0 / 1080, widget.Rect.Bottom, 9);
-        Assert.Equal(0.2, widget.Rect.W, 9);
+        Assert.Equal(1 - (40.0 / 2560), widget.Rect.X, 9);
+        Assert.Equal(40.0 / 1440, widget.Rect.Bottom, 9);
+        Assert.Equal(51.0 / 256, widget.Rect.W, 9);
     }
 
     [Fact]
@@ -374,7 +377,7 @@ public sealed class AppStateStoreTests : IDisposable
     /// </summary>
     private const string UnknownNamesDocument = """
         {
-          "schemaVersion": 2,
+          "schemaVersion": 3,
           "activeViewId": "v",
           "design": { "borderStyle": "wavy", "fontScale": 1.25 },
           "preferences": { "language": "klingon", "lockWidgets": true },
@@ -386,7 +389,7 @@ public sealed class AppStateStoreTests : IDisposable
               "widgets": [
                 { "id": "c", "align": "diagonal", "config": { "kind": "clock" } },
                 { "id": "d", "config": { "kind": "clock", "offsetMode": "sideways" } }
-              ], "layouts": [ { "boxes": [ { "id": "c", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2 }, { "id": "d", "x": 0.4, "y": 0.1, "w": 0.2, "h": 0.2 } ] } ]
+              ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "c", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "d", "column": 400, "row": 100, "columns": 200, "rows": 200 } ] } ]
             }
           ]
         }
@@ -425,7 +428,7 @@ public sealed class AppStateStoreTests : IDisposable
     /// </summary>
     private const string WrongTypesDocument = """
         {
-          "schemaVersion": 2,
+          "schemaVersion": 3,
           "activeViewId": "v",
           "views": [
             {
@@ -434,7 +437,7 @@ public sealed class AppStateStoreTests : IDisposable
               "widgets": [
                 { "id": "b", "config": { "kind": "bluetooth", "gap": true } },
                 { "id": "c", "config": { "kind": "clock", "timeZoneId": 3 } }
-              ], "layouts": [ { "boxes": [ { "id": "b", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2 }, { "id": "c", "x": 0.4, "y": 0.1, "w": 0.2, "h": 0.2 } ] } ]
+              ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "b", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "c", "column": 400, "row": 100, "columns": 200, "rows": 200 } ] } ]
             }
           ]
         }
@@ -466,7 +469,7 @@ public sealed class AppStateStoreTests : IDisposable
     /// </summary>
     private const string RemovedKindsDocument = """
         {
-          "schemaVersion": 2,
+          "schemaVersion": 3,
           "activeViewId": "v",
           "views": [
             {
@@ -476,7 +479,7 @@ public sealed class AppStateStoreTests : IDisposable
                 { "id": "calc", "kind": "Calculator", "config": { "kind": "calculator", "decimals": 4 } },
                 { "id": "g", "kind": "Group", "header": "Left", "config": { "kind": "group", "collapsed": true } },
                 { "id": "member", "kind": "Clock", "parentId": "g", "config": { "kind": "clock" } }
-              ], "layouts": [ { "boxes": [ { "id": "calc", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2 }, { "id": "g", "x": 0.4, "y": 0.1, "w": 0.4, "h": 0.5 }, { "id": "member", "x": 0.45, "y": 0.2, "w": 0.2, "h": 0.15 } ] } ]
+              ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "calc", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "g", "column": 400, "row": 100, "columns": 400, "rows": 500 }, { "id": "member", "column": 450, "row": 200, "columns": 200, "rows": 150 } ] } ]
             }
           ]
         }

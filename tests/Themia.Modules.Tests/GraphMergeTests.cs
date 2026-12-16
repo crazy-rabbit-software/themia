@@ -27,8 +27,9 @@ public sealed class GraphMergeTests
         var widgets = root["views"]![0]!["widgets"]!.AsArray();
         var widget = widgets.Single(w => (string?)w!["id"] == "w00")!;
         var box = root["views"]![0]!["layouts"]![0]!["boxes"]!.AsArray().Single(b => (string?)b!["id"] == "w00")!;
-        box["x"] = 0.25;
-        box["y"] = 0.5;
+        // [S-19601] Cells of the fixture's grid of 1000 x 1000: a quarter across, half down.
+        box["column"] = 250;
+        box["row"] = 500;
         widget["config"] = JsonNode.Parse(config);
         return StateDocument.Parse(root.ToJsonString());
     }

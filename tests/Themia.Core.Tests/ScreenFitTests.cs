@@ -25,48 +25,34 @@ public sealed class ScreenFitTests
     public void S19300_the_made_on_screen_is_stored_and_read_back()
     {
         var state = AppState.CreateDefault();
-        state.Views[0].OnlyLayout().MadeOn = new SizeDip(2560, 1440);
+        state.Views[0].OnlyLayout().Bind(new GridSpace(256, 144));
 
         var result = StateDocument.Parse(JsonSerializer.Serialize(state, StateJson.AppState));
 
-        Assert.Equal(new SizeDip(2560, 1440), result.State!.Views[0].OnlyLayout().MadeOn);
-        Assert.DoesNotContain(result.Repairs, r => r.Contains("made-on", StringComparison.Ordinal));
+        Assert.Equal(new SizeDip(2560, 1440), result.State!.Views[0].OnlyLayout().Screen);
+        Assert.Empty(result.Repairs);
     }
 
     [Fact]
-    public void S19300_a_view_with_none_stores_none()
+    public void S19300_a_view_with_none_stores_a_design()
     {
         var state = AppState.CreateDefault();
         var json = JsonSerializer.Serialize(state, StateJson.AppState);
 
-        Assert.DoesNotContain("madeOn", json, StringComparison.Ordinal);
-        Assert.Null(StateDocument.Parse(json).State!.Views[0].OnlyLayout().MadeOn);
-    }
-
-    [Theory]
-    [InlineData("{\"width\":0,\"height\":1080}")]
-    [InlineData("{\"width\":1920,\"height\":-5}")]
-    public void S19300_a_made_on_screen_that_is_no_size_is_dropped_loudly(string madeOn)
-    {
-        var state = AppState.CreateDefault();
-        var node = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(state, StateJson.AppState))!;
-        node["views"]![0]!["layouts"]![0]!["madeOn"] = System.Text.Json.Nodes.JsonNode.Parse(madeOn);
-
-        var result = StateDocument.Parse(node.ToJsonString());
-
-        Assert.Null(result.State!.Views[0].OnlyLayout().MadeOn);
-        Assert.Contains(result.Repairs, r => r.Contains("made-on", StringComparison.Ordinal));
+        Assert.DoesNotContain("\"grid\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"design\"", json, StringComparison.Ordinal);
+        Assert.Null(StateDocument.Parse(json).State!.Views[0].OnlyLayout().Screen);
     }
 
     [Fact]
     public void S19300_a_duplicate_takes_the_made_on_screen()
     {
         var state = AppState.CreateDefault();
-        state.Views[0].OnlyLayout().MadeOn = new SizeDip(2560, 1440);
+        state.Views[0].OnlyLayout().Bind(new GridSpace(256, 144));
 
         var copy = ViewOps.Duplicate(state, state.Views[0].Id);
 
-        Assert.Equal(new SizeDip(2560, 1440), copy!.OnlyLayout().MadeOn);
+        Assert.Equal(new SizeDip(2560, 1440), copy!.OnlyLayout().Screen);
     }
 
     [Fact]
@@ -74,14 +60,14 @@ public sealed class ScreenFitTests
     {
         var state = AppState.CreateDefault();
         var view = state.Views[0];
-        view.OnlyLayout().MadeOn = new SizeDip(2560, 1440);
+        view.OnlyLayout().Bind(new GridSpace(256, 144));
         var shape = LayoutShape.Capture(state);
         state.Views.Remove(view);
         state.Views.Add(ViewState.Create("Other"));
 
         shape.RestoreInto(state);
 
-        Assert.Equal(new SizeDip(2560, 1440), state.Views.Single(v => v.Id == view.Id).OnlyLayout().MadeOn);
+        Assert.Equal(new SizeDip(2560, 1440), state.Views.Single(v => v.Id == view.Id).OnlyLayout().Screen);
     }
 
     [Fact]
@@ -89,11 +75,12 @@ public sealed class ScreenFitTests
     {
         var state = AppState.CreateDefault();
         var shape = LayoutShape.Capture(state);
-        state.Views[0].OnlyLayout().MadeOn = new SizeDip(1920, 1080);
+        state.Views[0].OnlyLayout().Bind(new GridSpace(192, 108));
 
         shape.RestoreInto(state);
 
-        Assert.Equal(new SizeDip(1920, 1080), state.Views[0].OnlyLayout().MadeOn);
+        Assert.Equal(new SizeDip(1920, 1080), state.Views[0].OnlyLayout().Screen);
+        Assert.All(state.Views[0].OnlyLayout().Widgets, w => Assert.True(LayoutGrids.Cells(w.Rect, new GridSpace(192, 108)).Whole));
     }
 
     // ---- [S-19301] which screen a view takes -----------------------------------------------------------------------
@@ -109,7 +96,7 @@ public sealed class ScreenFitTests
 
         var given = ViewScreens.Assign(state, [Surface(id, 2560, 1440)]);
 
-        Assert.Equal(new SizeDip(2560, 1440), state.Views[0].OnlyLayout().MadeOn);
+        Assert.Equal(new SizeDip(2560, 1440), state.Views[0].OnlyLayout().Screen);
         Assert.Single(given);
     }
 
@@ -120,7 +107,7 @@ public sealed class ScreenFitTests
         var id = state.Views[0].Id;
 
         Assert.Empty(ViewScreens.Assign(state, [Surface(id, 2560, 1440, settled: false)]));
-        Assert.Null(state.Views[0].OnlyLayout().MadeOn);
+        Assert.Null(state.Views[0].OnlyLayout().Screen);
         Assert.False(ViewScreens.Waits(state, [Surface(id, 2560, 1440, settled: false)]));
     }
 
@@ -150,11 +137,11 @@ public sealed class ScreenFitTests
     public void S19301_a_view_that_has_one_keeps_it()
     {
         var state = AppState.CreateDefault();
-        state.Views[0].OnlyLayout().MadeOn = Made;
+        state.Views[0].OnlyLayout().Bind(LayoutGrids.Of(Made));
 
         Assert.Empty(ViewScreens.Assign(state, [Surface(state.Views[0].Id, 2560, 1440)]));
         Assert.False(ViewScreens.Waits(state, [Surface(state.Views[0].Id, 2560, 1440)]));
-        Assert.Equal(Made, state.Views[0].OnlyLayout().MadeOn);
+        Assert.Equal(Made, state.Views[0].OnlyLayout().Screen);
     }
 
     // ---- [S-19302] the view's metrics on a display -----------------------------------------------------------------

@@ -37,7 +37,7 @@ internal static class FirstRunDesktop
         // No place: the widget asks for one ([S-2848]) rather than showing someone else's town.
         new("weatherNow", Grid(0, 0, 300, 60), Bare: true),
 
-        // The meters stack on a 120-DIP stride; each is 1/1080 of the screen shorter than it, so they never touch.
+        // The meters stack on a 120-DIP stride; each is a cell shorter than it, so they never touch.
         new("cpu", Meter(0), Bare: true),
         new("memory", Meter(1), Bare: true),
         new("gpu", Meter(2), Bare: true),
@@ -107,10 +107,10 @@ internal static class FirstRunDesktop
         return widget;
     }
 
-    /// <summary>A rect on the 2560×1440 grid the first-run views were laid out on, as fractions.</summary>
+    /// <summary>A rect on the 2560×1440 grid the first-run views are designs on ([S-19620], <see cref="ViewLayout.DesignGrid"/>), as fractions: whole cells of it.</summary>
     private static FracRect Grid(double x, double y, double w, double h) => new(x / 2560, y / 1440, w / 2560, h / 1440);
 
-    private static FracRect Meter(int i) => new(2250.0 / 2560, (920.0 + (120 * i)) / 1440, 310.0 / 2560, 89.0 / 1080);
+    private static FracRect Meter(int i) => Grid(2250, 920 + (120 * i), 310, 110);
 
     private static FracRect Tile(int i) => Grid(1090 + (60 * i), 0, 60, 60);
 

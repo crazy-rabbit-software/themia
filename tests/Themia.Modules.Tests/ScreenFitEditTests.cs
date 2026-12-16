@@ -41,7 +41,7 @@ public sealed class ScreenFitEditTests
     private static ViewState View(SizeDip madeOn, params WidgetInstance[] widgets)
     {
         var view = ViewState.Create("v");
-        view.OnlyLayout().MadeOn = madeOn;
+        view.OnlyLayout().Bind(LayoutGrids.Of(madeOn));
         view.AddRange(widgets);
         return view;
     }
@@ -209,7 +209,7 @@ public sealed class ScreenFitEditTests
         var state = AppState.CreateDefault();
         var view = state.Views[0];
         view.RemoveAll(_ => true);
-        view.OnlyLayout().MadeOn = Made;
+        view.OnlyLayout().Bind(LayoutGrids.Of(Made));
         var made = On(Made.Width, Made.Height);
         view.Add(Natural(Clock, 0.2, 0.3, made));
         view.Add(Natural(Clock, view.OnlyLayout().Widgets[0].Rect.Right, 0.3, made));
@@ -223,7 +223,7 @@ public sealed class ScreenFitEditTests
             Assert.Empty(GridSettle.Apply(state, surfaces));
             Assert.Equal(0, WorkAreaSettle.Apply(state, surfaces));
             Assert.Equal(before, view.OnlyLayout().Widgets.Select(x => x.Rect));
-            Assert.Equal(Made, view.OnlyLayout().MadeOn);
+            Assert.Equal(Made, view.OnlyLayout().Screen);
         }
     }
 
@@ -318,8 +318,8 @@ public sealed class ScreenFitEditTests
 
         Assert.True(ViewFit.Fit(view.OnlyLayout(), here, Cell, 1));
 
-        var fitted = On(width, height, view.OnlyLayout().MadeOn);
-        Assert.Equal(ViewFit.Target(Made, here.Shown), view.OnlyLayout().MadeOn);
+        var fitted = On(width, height, view.OnlyLayout().Screen);
+        Assert.Equal(ViewFit.Target(Made, here.Shown), view.OnlyLayout().Screen);
         Assert.Equal(here.Zoom, fitted.Zoom, 9);
         // [S-19621] The fitted screen is whole cells: its shape is the display's to under a cell, so a cell is drawn
         // stretched by less than a cell over the whole screen (exactly square until 2026-12-16).
@@ -357,7 +357,7 @@ public sealed class ScreenFitEditTests
 
         ViewFit.Fit(view.OnlyLayout(), here, Cell, 1);
 
-        var fitted = On(2560, 1600, view.OnlyLayout().MadeOn);
+        var fitted = On(2560, 1600, view.OnlyLayout().Screen);
         var box = DesktopGrid.IconSize(Cell, fitted);
         foreach (var icon in icons)
         {
@@ -383,7 +383,7 @@ public sealed class ScreenFitEditTests
         Assert.False(before.SameLayout(LayoutShape.Capture(state)));
 
         before.RestoreInto(state);
-        Assert.Equal(Made, view.OnlyLayout().MadeOn);
+        Assert.Equal(Made, view.OnlyLayout().Screen);
         Assert.Equal(rects, view.OnlyLayout().Widgets.Select(w => w.Rect));
     }
 
@@ -411,7 +411,7 @@ public sealed class ScreenFitEditTests
 
         Assert.False(ViewFit.Fit(view.OnlyLayout(), On(width, height), Cell, 1));
         Assert.Equal(rects, view.OnlyLayout().Widgets.Select(w => w.Rect));
-        Assert.Equal(Made, view.OnlyLayout().MadeOn);
+        Assert.Equal(Made, view.OnlyLayout().Screen);
     }
 
     [Fact]
@@ -420,12 +420,12 @@ public sealed class ScreenFitEditTests
         var (view, pair1, pair2, _, _, _) = FitScene();
         ViewFit.Fit(view.OnlyLayout(), On(2560, 1600), Cell, 1);
 
-        var other = On(1366, 768, view.OnlyLayout().MadeOn);
+        var other = On(1366, 768, view.OnlyLayout().Screen);
         var (a, b) = (GridGeometry.PaintedCell(pair1.Rect, other, 1), GridGeometry.PaintedCell(pair2.Rect, other, 1));
 
         Assert.Equal(a.Right, b.X, 6);
         // [S-19621] Over the display's whole cells: 1366 x 768 is 1360 x 760.
-        Assert.Equal(Math.Min(1360 / view.OnlyLayout().MadeOn!.Value.Width, 760 / view.OnlyLayout().MadeOn!.Value.Height), other.Zoom, 9);
+        Assert.Equal(Math.Min(1360 / view.OnlyLayout().Screen!.Value.Width, 760 / view.OnlyLayout().Screen!.Value.Height), other.Zoom, 9);
         Assert.Equal(1360 * pair1.Rect.X, a.X, 0);
     }
 }

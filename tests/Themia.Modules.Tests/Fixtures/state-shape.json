@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "views": [
     {
       "id": "v-home",
@@ -53,24 +53,24 @@
       ],
       "layouts": [
         {
-          "madeOn": {
-            "width": 2560,
-            "height": 1440
+          "grid": {
+            "columns": 200,
+            "rows": 100
           },
           "boxes": [
             {
               "id": "w-clock",
-              "x": 0.1,
-              "y": 0.2,
-              "w": 0.15,
-              "h": 0.1
+              "column": 20,
+              "row": 20,
+              "columns": 30,
+              "rows": 10
             },
             {
               "id": "w-note",
-              "x": 0.3,
-              "y": 0.4,
-              "w": 0.2,
-              "h": 0.25
+              "column": 60,
+              "row": 40,
+              "columns": 40,
+              "rows": 25
             }
           ]
         }
@@ -83,6 +83,10 @@
       "widgets": [],
       "layouts": [
         {
+          "design": {
+            "columns": 256,
+            "rows": 144
+          },
           "boxes": []
         }
       ]

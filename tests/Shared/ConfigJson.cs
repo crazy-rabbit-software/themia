@@ -13,10 +13,10 @@ internal static class ConfigJson
     {
         var json = $$"""
             {
-              "schemaVersion": 2,
+              "schemaVersion": 3,
               "views": [ { "id": "v1", "name": "Desktop", "widgets": [
                 { "id": "w", "kind": "{{widgetKind}}", "config": {{configJson}} }
-              ], "layouts": [ { "boxes": [ { "id": "w", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2 } ] } ] } ],
+              ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w", "column": 100, "row": 100, "columns": 200, "rows": 200 } ] } ] } ],
               "activeViewId": "v1",
               "monitorViews": {}
             }

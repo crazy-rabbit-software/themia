@@ -212,8 +212,9 @@ SPEC.md            the behaviour spec (tags [S-NN])
 ```
 
 One window per display, not per widget: every widget on a screen shares one transparent
-surface that is the desktop itself ([S-5501]), clipped with `SetWindowRgn` to the work area. Geometry is stored as fractions of the whole monitor's size, counted from the corner of the display's visible desktop
-(`ScreenMetrics.Origin`, [S-19100]): a point of a surface becomes a place in the layout only through
+surface that is the desktop itself ([S-5501]), clipped with `SetWindowRgn` to the work area. Geometry is stored as whole 10-DIP cells of its layout's grid (`"grid"`, or `"design"` until a display binds
+it, [S-19620]) and held in memory as fractions of that grid's screen (the whole monitor in whole cells), counted from
+the corner of the display's visible desktop (`ScreenMetrics.Origin`, [S-19100]): a point of a surface becomes a place in the layout only through
 `GridGeometry.FractionAt`/`FractionOf`/`PointAt`, a card's box only through `PaintedCell`.
 
 Adding a widget or a provider is creating its folder: run `scripts/new-module.ps1` (it writes the

@@ -27,22 +27,25 @@ Sections, grouped by area (file order below; search for the heading).
 
 ## Geometry model
 
-- **[S-01]** A widget's position and size are stored as **fractions of its screen**: `x, y` is the
+- **[S-01]** A widget's position and size are **fractions of its screen** in memory (`FracRect`), and stored as the
+  whole cells of its layout's grid they are ([S-19601]): `x, y` is the
   top-left corner (below 0 or near 1 for a widget hanging over an edge, [S-6608]), `w, h ∈ (0, 1]`
   the size. `x`/`w` are fractions of screen **width**,
   `y`/`h` of screen **height** — independent axes, so aspect distortion across screens is accepted,
   not corrected. "The screen" is the **whole monitor**, taskbar included, never the work area
   ([S-840]).
 - **[S-02]** Geometry is resolution-independent: the same layout opened on a larger screen renders
-  every widget proportionally larger in both position and size. No stored pixel geometry, no stored
-  grid.
-- **[S-03]** The persisted document is `{ schemaVersion, views, activeViewId, monitorViews, design }` (schema 2). A
+  every widget proportionally larger in both position and size. No stored pixel geometry; the stored grid is the
+  layout's own, in whole 10-DIP cells ([S-19620]).
+- **[S-03]** The persisted document is `{ schemaVersion, views, activeViewId, monitorViews, design }` (schema 3). A
   view is `{ id, name, widgets, layouts }`: its widgets once, each `{ id, config }` and its own look, and its layouts,
-  each `{ madeOn?, boxes }` with a box `{ id, x, y, w, h }` (fractions) for every widget in drawing order ([S-19600]).
-  A read binds the boxes to the widgets and mends, loudly: a box naming no widget of the view goes, a widget's second box
-  in a layout goes (the first is kept), a widget a layout has no box for takes its box in the first layout that has one,
-  else it is laid at its natural size in the free spot nearest the top left, a view without layouts gets one, a second
-  widget of one id gets an id of its own. A file of schema 1 is not read ([S-1050]).
+  each `{ grid | design, boxes }`: the grid it belongs to, a screen's (`"grid": { columns, rows }`) or a design's no
+  display has bound yet (`"design": { columns, rows }`), exactly one ([S-19620]), and a box `{ id, column, row, columns,
+  rows }` (whole cells of that grid) for every widget in drawing order ([S-19600], [S-19601]). A read binds the boxes to
+  the widgets and mends, loudly: a box naming no widget of the view goes, a widget's second box in a layout goes (the
+  first is kept), a widget a layout has no box for takes its box in the first layout that has one, else it is laid at its
+  natural size in the free spot nearest the top left, a view without layouts gets one design, a second widget of one id
+  gets an id of its own; and the grids' rows of [S-19620]. A file of schema 1 or 2 is not read ([S-1050]).
 - **[S-11893]** **One set of rules, one tolerance** (code audit 2026-11-21: six rules for "touching", four for "the same
   rect" and nine tolerances, from none to half a device pixel, so a lasso, a join and a packed icon could disagree about
   one pair of edges). Every geometry rule of Core compares by `Lattice` alone: two values are one edge (`Same`), two
@@ -7622,14 +7625,18 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   Appearance preview, the style picker) draws from its own corner. Chrome (the edit bar, flyouts, notices) stays in the
   display's own DIPs (`GridGeometry.AllowedDips` adds the origin).
 - **[S-19300]** **A view remembers the screen it was made on** (owner, 2026-12-13: "i would like them to actually stretch
-  or the whole screen / grid to scale"): its size in DIPs (`ViewState.MadeOn`, `madeOn` in the file). Its widgets' fractions are
-  of that screen, its grid the one that screen has. Missing or invalid (not finite, not positive) is "not made on any
-  yet": an invalid one is dropped loudly on load (`ViewState.Repair`), never migrated. A copy of the view (Duplicate, an import,
-  `CopyFrom`) takes it; an undo never unsets it (a view an undo brings back has the one it had; a fit is undone, [S-19354]). Tests `ScreenFitTests.S19300_`.
-- **[S-19301]** **A view takes its made-on screen once metrics settle** ([S-854]): a view with none takes the size of
-  the display showing it the first time that display's metrics settle; shown on several at that moment, the primary's
-  if it shows the view (waiting for it), else the first settled one (`ViewScreens.Assign`, run first in every mutation's
-  settle, before anything writes geometry by the views' metrics). Tests `ScreenFitTests.S19301_`.
+  or the whole screen / grid to scale"): since 2026-12-16 ([S-19620]) the screen of its layout's grid
+  (`ViewLayout.Screen`: columns × 10 by rows × 10 DIPs; `"grid"` in the file), until then its size in DIPs (`madeOn`).
+  Its widgets' fractions are of that screen, its grid the one that screen has. A design (a layout no display has bound,
+  `"design"`) is "not made on any yet"; a grid of no or of an absurd size is read as a design, loudly ([S-19620]), never
+  migrated. A copy of the view (Duplicate, an import, `CopyFrom`) takes it, a design's mark too; an undo never unbinds a
+  layout (a view an undo brings back has the grid it had; a fit is undone, [S-19354]). Tests `ScreenFitTests.S19300_`.
+- **[S-19301]** **A view takes its made-on screen once metrics settle** ([S-854]): a view whose layout is a design is
+  bound to the grid of the display showing it (its whole cells, [S-19621]) the first time that display's metrics settle,
+  its boxes put on the nearest lines of that grid in the same mutation ([S-19620]); shown on several at that moment, the
+  primary's if it shows the view (waiting for it), else the first settled one (`ViewScreens.Assign`, run first in every
+  mutation's settle, before anything writes geometry by the views' metrics). Tests `ScreenFitTests.S19301_`,
+  `LayoutGridTests.S19620_`.
 - **[S-19302]** **A display shows a view as its layout stretched over itself** (`GridGeometry.ViewScreen`): the view's
   metrics keep the layout's size (`ScreenMetrics.Width`/`Height`, the made-on screen: every rule of the grid, the sizing
   and placement counts in it) and carry the display's own (`ScreenMetrics.Shown`). Only the doors (`FractionAt`,
@@ -7822,9 +7829,15 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   each one's config and its own look (background, scale, alignment) are the view's, stored once. A layout is one box a
   widget (position and size) and their drawing order, and nothing else. Every layout of a view holds every widget of the
   view.
-- **[S-19601]** *(planned)* **One layout per screen size.** The key is the display's size as Windows scales it (physical
+- **[S-19601]** *(in part)* **One layout per screen size.** The key is the display's size as Windows scales it (physical
   pixels over the display's scale, DIPs) counted in grid cells ([S-19621]): 3840 × 2160 at 150 % and 2560 × 1440 at
-  100 % are one size and share a layout. The taskbar and docks are not part of the key ([S-19100] and [S-855] hold as
+  100 % are one size and share a layout. Built 2026-12-16: a layout's key is its grid (`ViewLayout.Grid`, a `GridSpace` of
+  columns and rows; `"grid"` in the file), which replaced the made-on screen everywhere (the stretch reads the screen as
+  columns × 10 by rows × 10 DIPs, `ViewLayout.Screen`); a box is stored as whole cells of it (`StoredBox`: column, row,
+  columns, rows; `LayoutGrids.Cells`), in memory a fraction of that screen on its lines; a restore reuses a layout by its
+  view and its grid (`ArrangementReuse`); the undo snapshot holds the grid (`LayoutBoxes`). Still to come: a view holds
+  one layout, shown on every display at any size (stretched, [S-19302]); several per view, one a size, and the
+  previews ([S-19603]). The taskbar and docks are not part of the key ([S-19100] and [S-855] hold as
   they are), nor is Themia's own widget scale of a display ([S-850]; the builder's default, told to the owner
   2026-12-16).
 - **[S-19602]** *(planned)* **Nothing is stretched** (WR-93). Every display draws a layout at zoom 1 on square cells;
@@ -7859,18 +7872,36 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
 - **[S-19612]** *(planned)* **One undo history; a step restores what it changed:** a gesture's step the layout it was
   made on, a step that adds or deletes a widget every layout. Ctrl+Z takes back the newest step wherever it was made
   ([S-884]). A duplicate or an import of a view copies all its layouts.
-- **[S-19613]** *(planned)* **A ready-made view is made for the first screen that shows it** (WR-98: "Yes, for its
+- **[S-19613]** *(in part: the design and its binding are built 2026-12-16, [S-19620]; by the nearest lines, not yet the
+  preview's fit)* **A ready-made view is made for the first screen that shows it** (WR-98: "Yes, for its
   screen"). The first-run views (`FirstRunDesktop`) are a design on 256 x 144 cells, bound to no screen size. At such a
   view's first show on settled metrics ([S-854]) it is fitted to that display's grid by the preview's rule ([S-19603])
   and stored as its one layout; no layout of the design's size is kept. It is the one write a display causes
   ([S-19608]), once a view: a view not shown at the first start is bound when it is first shown. Shown on several
   displays at once, it takes the display [S-19301] took (the primary when it shows the view, else the first surface);
   the others show a preview. A new empty view's one layout is the size of the display it was made on.
-- **[S-19620]** *(planned)* **Nothing stands off the grid** (WR-97: "sometimes the grid or the widgets slightly move a
+- **[S-19620]** *(in part)* **Nothing stands off the grid** (WR-97: "sometimes the grid or the widgets slightly move a
   few pixels and are not aligned with the grid anymore … it should not happen"). A box is stored as whole cells of its
   layout's grid (column, row, columns, rows), never a fraction; a file that holds anything else is repaired to whole
   cells, loudly. No rule stores a box between grid lines: a slide, a landing at a taskbar's edge, a refit and a settle
-  all end on whole cells.
+  all end on whole cells. Built 2026-12-16 (schema 3): the file holds cells only (`StoredLayout`); a save that meets a
+  box off its layout's cells (a bug of the rule that wrote it) logs an error naming the widget, the view, the grid and the
+  box's DIPs and writes it on its nearest lines (`StoredLayout.Of`; under a debugger it breaks there). A layout is a
+  screen's grid or a **design** on one (`ViewLayout.Bound`; `"grid"` or `"design"` in the file, never a flag beside it):
+  the first-run views are designs on 256 × 144 cells (`ViewLayout.DesignGrid`, [S-893]); a design is its view's only
+  layout; the first settled display that shows it binds it to its own grid in the same mutation (`ViewLayout.Bind`,
+  `ViewScreens.Assign`: every box on the nearest lines, its place and size relative to the screen kept, at least one cell;
+  a design of the display's grid binds without moving, [S-19301]); a duplicate and an import copy the mark. A new view
+  made on a display is of that display's grid where it has settled (`ViewState.Create(name, grid)`), a design where none
+  is named. A layout shown on no display is written on its own grid's screen stretched over the primary
+  (`AppHost.DeskScreenOf`). The read mends, each loudly: a box out of reach is brought back and put on the lines
+  ([S-6608], `WidgetInstance.RepairBox` on the layout's screen); a box of no cell is laid at its natural size; a grid of no
+  or of an absurd size (`LayoutGrids.MaxCells`, 2048) is a design of 256 × 144, the boxes kept in place where the grid
+  had a size; a layout naming both a grid and a design is its screen's, one naming neither a design; a second layout of
+  one grid goes; a design beside layouts of a screen's grid goes; a view of no layout gets one design. A file of schema 2
+  is refused, not migrated ([S-1050]). Still to come: the rules that write geometry ending on whole cells themselves on
+  every grid (today the settle puts a shown view's cards on its lines, [S-11892]). Tests `LayoutsFileTests.S19620_`,
+  `LayoutsFileTests.S19601_`, `LayoutGridTests.S19620_`.
 - **[S-19621]** **A cell is exactly 10 DIP on every screen** (`GridGeometry.CellDip`), counted from the layout's corner
   ([S-19100]); a screen whose size is no multiple of it keeps a strip narrower than one cell at its right and its foot
   (built 2026-12-16; the builder's proposal, told to the owner that day; until then the pitch was the screen's width over
@@ -13204,12 +13235,13 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   notes, tasks and habits are separate files and are kept.
 - **[S-893]** First-run desktop (`AppState.CreateDefault`, also what a reset and a corrupt-state
   recovery show), the maker's own two views (user requirement), so switching views is discoverable:
-  named Home and Work (translated, `shell.view.homeName`/`workName`); Home is active. Laid out on a
-  2560×1440 grid and stored as fractions, so it holds on any display. Home, clock first: Clock (digital,
+  named Home and Work (translated, `shell.view.homeName`/`workName`); Home is active. Designs on the 2560×1440 grid
+  (256 × 144 cells, [S-19620]), bound to the grid of the display that first shows them. Home, clock first: Clock (digital,
   no seconds, no date) top right (2250, 0, 310×180); no shortcuts (Windows' own desktop icons are the
   desktop items, [S-5500]; the Shortcuts grid of six Windows places went with that widget, 2026-11-13); Weather now (its row item) top left (0, 0, 300×60); CPU,
   Memory, GPU and Network as graphs down the right edge (x 2250, y 920/1040/1160/1280, 310 wide,
-  89/1080 of the screen tall); these seven are transparent and headerless. Along the top centre, six
+  110 tall, a cell under their stride so they never touch; 89/1080 of the screen until 2026-12-16, which is no whole
+  cells of the design, [S-19620]); these seven are transparent and headerless. Along the top centre, six
   60×60 quick-setting tiles from x 1090: Do not disturb, Color filters, Night light, Airplane mode,
   Bluetooth, Wi-Fi. Work: Clock (digital, with the date, transparent, headerless) top right (2330, 0,
   230×120); Calendar (month) (0, 0, 800×710), Tasks (list) (800, 0, 510×710) and Notes (1310, 0,
