@@ -22,6 +22,12 @@ public sealed record ItemControl(string Glyph, string Name, Action Run, bool Ena
     /// never the accent the primary takes (WR-71), so a list of such items reads as a column of quiet buttons.
     /// </summary>
     public bool Quiet { get; init; }
+
+    /// <summary>
+    /// [S-19781] The primary drawn in the accent where it is not the first of its controls (now playing's play/pause between
+    /// previous and next, which keep their order left to right); null: the first is (<see cref="ItemControls.Primary"/>).
+    /// </summary>
+    public bool? Main { get; init; }
 }
 
 /// <summary>[S-18690] Where an item's controls stand on its base.</summary>
@@ -131,6 +137,24 @@ public static class ItemControls
 
     /// <summary>[S-18691] The width of <paramref name="count"/> squares in the row item's slot.</summary>
     public static double SlotWidth(int count) => count <= 0 ? 0 : (count * SlotSquare) + ((count - 1) * Gap);
+
+    /// <summary>
+    /// [S-19781] Which of <paramref name="controls"/> is drawn as the primary (the accent): the first that says it is
+    /// (<see cref="ItemControl.Main"/>), else the first that says nothing and is not quiet ([S-19746]), else none (-1).
+    /// </summary>
+    public static int Primary(IReadOnlyList<ItemControl> controls)
+    {
+        ArgumentNullException.ThrowIfNull(controls);
+        for (var i = 0; i < controls.Count; i++)
+        {
+            if (controls[i].Main == true)
+            {
+                return i;
+            }
+        }
+
+        return controls.Count > 0 && controls[0].Main is null && !controls[0].Quiet ? 0 : -1;
+    }
 
     /// <summary>How many icon squares stand in <paramref name="width"/>.</summary>
     public static int Fits(double width) => double.IsFinite(width) && width >= Square ? (int)Math.Floor((width + Gap) / (Square + Gap)) : 0;

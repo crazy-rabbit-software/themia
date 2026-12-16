@@ -171,6 +171,16 @@ public sealed record ItemSlider(double Percent, Action<double> Set, bool Enabled
     /// snaps it back under the hand.
     /// </summary>
     public Action<bool>? Held { get; init; }
+
+    /// <summary>
+    /// [S-19782] On the row item the subtitle stays, on the title's line after it (Body, secondary, dropped where the line
+    /// leaves it no room, as the thin row's), the slider under that line: an item whose second line says what the slider cannot
+    /// (now playing's artist and album over its seek slider). False: the slider stands in the subtitle's place.
+    /// </summary>
+    public bool KeepsSubtitle { get; init; }
+
+    /// <summary>[S-19783] The step a drag moves the thumb by, on 0..100 (a seek slider's 0.1: a long track's second); 1 a level's.</summary>
+    public double Step { get; init; } = 1;
 }
 
 /// <summary>[S-16948] What the end slot holds.</summary>

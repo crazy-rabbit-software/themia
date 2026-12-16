@@ -131,4 +131,22 @@ public sealed class ItemControlsTests
         Assert.Equal(ring + FamilySpace.S1, GaugeLayout.ControlsTop(five));
         Assert.Equal(ring + FamilySpace.S1 + ItemControls.Square, GaugeLayout.Face(five).Height);
     }
+
+    [Fact]
+    public void S19781_the_primary_is_the_one_that_says_so_else_the_first()
+    {
+        Assert.Equal(0, ItemControls.Primary([C("start"), C("reset")]));
+        Assert.Equal(1, ItemControls.Primary([C("previous") with { Main = false }, C("play") with { Main = true }, C("next") with { Main = false }]));
+        Assert.Equal(-1, ItemControls.Primary([C("previous") with { Main = false }, C("next") with { Main = false }]));
+        Assert.Equal(-1, ItemControls.Primary([]));
+    }
+
+    [Fact]
+    public void S19746_S19781_a_quiet_first_control_is_not_the_primary_unless_it_says_so()
+    {
+        // The mixer's mute ([S-2771]): one quiet control at a row's end takes no accent.
+        Assert.Equal(-1, ItemControls.Primary([C("mute") with { Quiet = true }]));
+        Assert.Equal(-1, ItemControls.Primary([C("mute") with { Quiet = true }, C("more")]));
+        Assert.Equal(1, ItemControls.Primary([C("mute") with { Quiet = true }, C("play") with { Main = true }]));
+    }
 }
