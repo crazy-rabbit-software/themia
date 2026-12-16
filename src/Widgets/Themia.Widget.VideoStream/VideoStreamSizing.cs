@@ -1,6 +1,9 @@
 using System.Text.Json.Serialization;
 using Themia.Core.Model;
+using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Picture;
+using Themia.Sdk.Parts;
 
 namespace Themia.Widget.VideoStream;
 
@@ -50,14 +53,19 @@ public static class VideoStreamSizing
     public static WidgetSizing Sizing(VideoStreamConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
+
+        // [S-18715] The picture base's least for the parts the chrome draws: every part whole with a band of picture clear.
+        var spec = StreamChromeRules.Spec(StreamChromeRules.Chrome(PartRules.Shows(config, VideoStreamPart.Controls), PartRules.Shows(config, VideoStreamPart.Status)));
+        var least = PictureLayout.Least(spec);
         if (Ratio(config.EffectiveAspect, config.EffectiveRotation) is not { } ratio)
         {
-            return WidgetSizing.Range(Least, Natural, Largest) with { Room = StretchRoom.Picture };
+            return PictureLayout.Sizing(spec, WidgetSizing.Range(Least, Natural, Largest) with { Room = StretchRoom.Picture });
         }
 
         // [S-11208] The shape at a width, never taller than the largest: a tall shape's least and natural are as wide as
-        // 600 high allows.
+        // 600 high allows. Its least as wide as the base's least width and as its least height takes in the shape.
         SizeDip Shaped(double width) => new(Math.Min(width, Largest.Height * ratio), Math.Min(width / ratio, Largest.Height));
-        return WidgetSizing.Range(Shaped(LeastWidth), Shaped(Natural.Width), Largest) with { Room = StretchRoom.Picture };
+        var leastWidth = Math.Max(LeastWidth, Math.Max(least.Width, least.Height * ratio));
+        return WidgetSizing.Range(Shaped(leastWidth), Shaped(Math.Max(Natural.Width, leastWidth)), Largest) with { Room = StretchRoom.Picture };
     }
 }

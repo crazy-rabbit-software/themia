@@ -11,7 +11,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI.Bases.Message;
+using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.VideoStream;
@@ -23,8 +23,9 @@ using Windows.Media.Streaming.Adaptive;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// A camera on the desktop: the widget is the picture. Its only chrome is optional and kept off the
-/// small tiles ([S-1312], <c>VideoStreamView.Overlay.cs</c>).
+/// A camera on the desktop: the widget is the picture, on the picture base ([S-18710], <see cref="PictureView"/>): its
+/// optional chrome is the base's chip and its hover item ([S-1312], <c>VideoStreamView.Overlay.cs</c>), its states the base's
+/// message ([S-1314]).
 /// <para>
 /// The cost is a socket that stays open and a JPEG decoded per frame, for as long as the picture
 /// can be seen. So the session runs only while it can: it is torn down when the widget is paused,
@@ -37,7 +38,7 @@ namespace Themia.App.Widgets;
 /// stream — a desktop of MJPEG cameras never loads the media pipeline at all.
 /// </para>
 /// </summary>
-internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IStreamSink, IWidgetKeys, IWidgetTopEdge
+internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IStreamSink, IWidgetKeys, IWidgetTopEdge, IWidgetCorners
 {
     /// <summary>[S-5700] It owns its top edge: the stream runs edge to edge.</summary>
     public bool OwnsTopEdge => true;
@@ -45,14 +46,11 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     private const string Scope = "video-stream";
 
     private readonly RotatedBox _frame = new();
+
+    /// <summary>[S-18710] The picture base the stream is drawn on: the frame its picture, the chrome its chip and item.</summary>
+    private readonly PictureView _view;
     private readonly Image _picture = new() { Stretch = Stretch.Uniform };
     private SoftwareBitmapSource? _pictureSource;
-
-    /// <summary>
-    /// [S-1314] A stream with no picture: the Status row at the top, never a centred panel. [S-12815] The view owns
-    /// the card's top edge ([S-5700]): the row stands on its own top, no inset over it to take back.
-    /// </summary>
-    private readonly MessageView _status = new() { Margin = default };
 
     /// <summary>
     /// A Debug render's still (`Preview/`): the frame is handed in and no session is ever opened, so a
@@ -93,16 +91,12 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _picture.Visibility = Visibility.Collapsed;
         _frame.Children.Add(_picture);
 
-        (_chip, _strip, _pauseButton) = BuildOverlay();
+        // [S-18711] The turned frame (the decoded picture, or Windows' player for a video) is the base's picture.
+        _view = new PictureView(host);
+        _view.Picture.Hold(_frame);
+        Children.Add(_view);
 
-        Children.Add(_frame);
-        Children.Add(_status);
-        Children.Add(_chip);
-        Children.Add(_strip);
-
-        // Hit-testable everywhere, so the hover strip appears wherever the pointer is on the
-        // picture, letterbox bars included.
-        Background = Family.Brush(ColourRole.Clear);
+        // The base reveals its hover item itself; the chrome is drawn again as the pointer comes and goes (the age's tick).
         PointerEntered += OnPointerEntered;
         PointerExited += OnPointerGone;
         PointerCanceled += OnPointerGone;
@@ -124,6 +118,9 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     }
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    /// <summary>[S-11883] The picture runs into the card's corners.</summary>
+    public void ApplyCorners(CornerRadius corners) => _view.Corners(corners);
 
     public void ApplyConfig(WidgetConfig config)
     {
@@ -577,13 +574,13 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
 
         if (look is not { } state)
         {
-            _status.Hide();
+            _view.Unsay();
             RenderChrome();
             return;
         }
 
-        // [S-1314] One row at the top: the sentence (the stream's own words for what went wrong), and
-        // its one action.
+        // [S-1314] [S-18714] The base's message in place of the picture: the sentence (the stream's own words for what went
+        // wrong), and its one action.
         string sentence;
         var glyph = VideoStreamModule.Glyph;
         if (!resolved.IsValid)
@@ -608,17 +605,20 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         switch (state.Action)
         {
             case StreamAction.Retry:
-                _status.Show(state.Kind, glyph, sentence, Str.Common_Retry.Text(), RefreshNow);
+                _view.Say(state.Kind, glyph, sentence, Str.Common_Retry.Text(), RefreshNow);
+                break;
+            case StreamAction.Resume:
+                _view.Say(state.Kind, glyph, sentence, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false));
                 break;
             default:
-                _status.Show(state.Kind, glyph, sentence);
+                _view.Say(state.Kind, glyph, sentence);
                 break;
         }
 
         // Why the last attempt failed, beside the sentence, for whoever wants to know.
         if (_phase == StreamPhase.Retrying && !string.IsNullOrEmpty(_detail) && resolved.IsValid && !_config.Paused)
         {
-            ToolTipService.SetToolTip(_status, $"{sentence}\n{_detail}");
+            ToolTipService.SetToolTip(_view.Message, $"{sentence}\n{_detail}");
         }
 
         RenderChrome();

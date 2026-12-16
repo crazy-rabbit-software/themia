@@ -8,8 +8,8 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-11850] [S-1314] The stream's sample: no camera is ever opened, so it is a still: a made-up frame (a
-/// sky-to-ground gradient drawn here, no file, no address reached) with the hover strip as the pointer
-/// shows it and, at XL, the status chip. The address is a placeholder nothing connects to.
+/// sky-to-ground gradient drawn here, no file, no address reached) with the picture base's hover item as the pointer
+/// shows it and the status chip. The address is a placeholder nothing connects to.
 /// </summary>
 internal sealed partial class VideoStreamView : IWidgetSample
 {
@@ -29,7 +29,7 @@ internal sealed partial class VideoStreamView : IWidgetSample
 
         _facts = new FrameFacts(1280, 720, StreamTransport.Mjpeg);
         _transport = StreamTransport.Mjpeg;
-        _hovered = true;
+        _view.Reveal(true);
 
         if (_pictureSource is { } source)
         {

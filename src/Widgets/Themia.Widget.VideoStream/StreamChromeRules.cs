@@ -1,5 +1,8 @@
 using Themia.App.Services.Web;
 using Themia.Core.Localization;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Picture;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.VideoStream;
 
@@ -76,14 +79,17 @@ public sealed class FrameRateMeter
 /// <summary>[S-1314] The one action a stream's Status row offers.</summary>
 public enum StreamAction
 {
-    /// <summary>
-    /// Nothing to offer here: connecting, an address only an edit mends, or a paused stream (Resume is
-    /// the card menu's, Space's and the strip's; a worded button does not fit the small tiles).
-    /// </summary>
+    /// <summary>Nothing to offer here: connecting, or an address only an edit mends.</summary>
     None,
 
     /// <summary>A stream that dropped: reconnect now, the backoff reset.</summary>
     Retry,
+
+    /// <summary>
+    /// [S-18714] A paused stream: play it again. The message stands in place of the picture and its hover item, so the one
+    /// click the item's play gave is the message's action (its least, 220, holds the button).
+    /// </summary>
+    Resume,
 }
 
 /// <summary>[S-1314] How the Status row says a stream with no picture: plain or a problem, and its one action.</summary>
@@ -93,9 +99,9 @@ public readonly record struct StreamLook(StatusKind Kind, StreamAction Action);
 public static class StreamChromeRules
 {
     /// <summary>
-    /// [S-1314] A stream with no picture to draw, as the Status row at the top says it: an address that
+    /// [S-1314] A stream with no picture to draw, as the message says it: an address that
     /// is refused or a stream this widget cannot show is a problem with no action (only the menu mends
-    /// it); a dropped stream a problem with Retry; a paused one and connecting plain. Null
+    /// it); a dropped stream a problem with Retry; a paused one plain with Resume; connecting plain. Null
     /// while the picture is on screen, and for no address at all (the card's Set up row, [S-1862]).
     /// </summary>
     public static StreamLook? Look(bool hasAddress, bool addressValid, bool paused, StreamPhase phase)
@@ -112,7 +118,7 @@ public static class StreamChromeRules
 
         if (paused)
         {
-            return new StreamLook(StatusKind.Empty, StreamAction.None);
+            return new StreamLook(StatusKind.Empty, StreamAction.Resume);
         }
 
         return phase switch
@@ -144,6 +150,25 @@ public static class StreamChromeRules
     /// </summary>
     public static StreamChrome Chrome(bool hoverControls, bool showStatus)
         => new(hoverControls, hoverControls, showStatus);
+
+    /// <summary>[S-1312] The stream's item over the picture's foot: the dot's role as its lead, the state over the details, three controls.</summary>
+    public static ItemShape ItemShape { get; } = new(Lead: true, Subtitle: true, End: false, Bar: false, Note: false);
+
+    /// <summary>The controls the stream's item shows: Pause or Resume, Rotate and Refresh.</summary>
+    public const int Controls = 3;
+
+    /// <summary>
+    /// [S-1312] [S-18710] The chrome on the picture base: the status chip is its chip; the hover strip is its foot item in the thin
+    /// row over the picture's foot, shown under the pointer and with the keyboard focus (the state and the frame's age, the
+    /// resolution and rate after it, Pause, Rotate and Refresh as its controls).
+    /// </summary>
+    public static PictureSpec Spec(StreamChrome chrome) => new(
+        Chip: chrome.StatusChip,
+        Item: chrome.HoverStrip ? ItemBase.Thin : null,
+        At: PictureItemAt.Over,
+        Shown: PictureItemShown.Pointer,
+        Shape: ItemShape,
+        Controls: chrome.HoverDetails ? Controls : 0);
 
     /// <summary>
     /// [S-1313] The status words: "LIVE" for an open stream, "every 10 s" for an interval grab,

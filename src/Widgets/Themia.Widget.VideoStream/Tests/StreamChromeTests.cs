@@ -22,7 +22,8 @@ public sealed class StreamChromeTests
     {
         var wide = VideoStreamSizing.Sizing(new VideoStreamConfig());
         Assert.Equal(new Themia.Sdk.SizeDip(320, 180), wide.Natural);
-        Assert.Equal(new Themia.Sdk.SizeDip(160, 90), wide.Min);
+        // [S-18715] Its least is the picture base's for its parts (the hover item's 220, a thin row and a band clear), in its shape.
+        Assert.Equal(new Themia.Sdk.SizeDip(220, 220 * 9 / 16.0), wide.Min);
         Assert.False(wide.FixedHeight);
         Assert.Equal((800.0, 600.0), (wide.Max.Width, wide.Max.Height));
         Assert.Empty(wide.Problems());
@@ -33,7 +34,33 @@ public sealed class StreamChromeTests
         Assert.Equal(standing.Natural.Width * 16 / 9, standing.Natural.Height, 3);
 
         var free = VideoStreamSizing.Sizing(new VideoStreamConfig { Aspect = StreamAspect.Free });
-        Assert.Equal((new Themia.Sdk.SizeDip(160, 120), new Themia.Sdk.SizeDip(320, 240), new Themia.Sdk.SizeDip(800, 600)), (free.Min, free.Natural, free.Max));
+        Assert.Equal((new Themia.Sdk.SizeDip(220, 120), new Themia.Sdk.SizeDip(320, 240), new Themia.Sdk.SizeDip(800, 600)), (free.Min, free.Natural, free.Max));
+    }
+
+    [Fact]
+    public void S1312_S18710_the_chrome_is_the_picture_bases_chip_and_its_hover_item_over_the_foot()
+    {
+        var both = StreamChromeRules.Spec(StreamChromeRules.Chrome(hoverControls: true, showStatus: true));
+        Assert.True(both.Chip);
+        Assert.Equal(Themia.Sdk.Bases.ItemBase.Thin, both.Item);
+        Assert.Equal(Themia.Sdk.Bases.Picture.PictureItemAt.Over, both.At);
+        Assert.Equal(Themia.Sdk.Bases.Picture.PictureItemShown.Pointer, both.Shown);
+        Assert.Equal(3, both.Controls);
+
+        var none = StreamChromeRules.Spec(StreamChromeRules.Chrome(false, false));
+        Assert.False(none.Chip);
+        Assert.Null(none.Item);
+    }
+
+    [Fact]
+    public void S18715_with_the_chip_and_the_hover_item_the_least_keeps_both_whole_in_the_shape()
+    {
+        var config = new VideoStreamConfig { HiddenParts = [] };
+        var sizing = VideoStreamSizing.Sizing(config);
+        var least = Themia.Sdk.Bases.Picture.PictureLayout.Least(StreamChromeRules.Spec(StreamChromeRules.Chrome(true, true)));
+        Assert.True(sizing.Min.Height >= least.Height);
+        Assert.True(sizing.Min.Width >= least.Width);
+        Assert.Equal(sizing.Min.Width * 9 / 16, sizing.Min.Height, 3);
     }
 
     [Fact]
@@ -41,7 +68,7 @@ public sealed class StreamChromeTests
     {
         // Owner, 2026-11-20: "lets not limit the user in the alignment": no width steps of 32, no height pinned to the width.
         var sizing = VideoStreamSizing.Sizing(new VideoStreamConfig());
-        foreach (var size in new[] { new Themia.Sdk.SizeDip(330, 180), new Themia.Sdk.SizeDip(330, 250), new Themia.Sdk.SizeDip(170, 110) })
+        foreach (var size in new[] { new Themia.Sdk.SizeDip(330, 180), new Themia.Sdk.SizeDip(330, 250), new Themia.Sdk.SizeDip(230, 130) })
         {
             Assert.Equal(size, sizing.Fit(size));
         }
@@ -175,7 +202,7 @@ public sealed class StreamStatusTests
 
     [Theory]
     [InlineData(false, false, Themia.App.Services.Web.StreamPhase.Live, Themia.Sdk.Kit.StatusKind.Problem, StreamAction.None)]
-    [InlineData(true, true, Themia.App.Services.Web.StreamPhase.Live, Themia.Sdk.Kit.StatusKind.Empty, StreamAction.None)]
+    [InlineData(true, true, Themia.App.Services.Web.StreamPhase.Live, Themia.Sdk.Kit.StatusKind.Empty, StreamAction.Resume)]
     [InlineData(true, false, Themia.App.Services.Web.StreamPhase.Connecting, Themia.Sdk.Kit.StatusKind.Empty, StreamAction.None)]
     [InlineData(true, false, Themia.App.Services.Web.StreamPhase.Retrying, Themia.Sdk.Kit.StatusKind.Problem, StreamAction.Retry)]
     [InlineData(true, false, Themia.App.Services.Web.StreamPhase.Unsupported, Themia.Sdk.Kit.StatusKind.Problem, StreamAction.None)]
