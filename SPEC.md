@@ -10807,8 +10807,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   scrubber changes text sizes when hovering over it with the mouse … this should not be"). Hover and press are paint:
   a fill, a colour, a thumb or a ring drawn over the parts, never a part shown or hidden, resized or re-texted in a way
   that changes what a block is measured by ([S-12808], [S-12814]: its parts' widths and ink). The music progress seek
-  bar ([S-1465], `MusicSeekBar`) fades its thumb in and out (opacity, so a hover costs no layout pass) and states its
-  ink, its track's whether or not the thumb shows (`SeekBarFace.Ink`, `IInked`): before, the shown thumb counted as ink
+  bar ([S-1465]; until 2026-12-17 `MusicSeekBar`, now the item's seek slider, [S-16519]) faded its thumb in and out (opacity, so a hover costs no layout pass) and stated its
+  ink, its track's whether or not the thumb showed: before, the shown thumb counted as ink
   reaching the bar's edges, and at the next layout pass under the pointer (a tick, a resize) a wide, short card's
   times drew smaller (520x40: 20 px figures to 17; 900x40: 24 to 17). And a block is never measured on a face it
   does not keep: music progress holds its time columns at their widest case and the bar at its natural length from
@@ -10819,7 +10819,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   PointerOver states recolour), buttons and tiles (quick toggles, power buttons: the face recolours), link cards and
   lit rows (`LinkLook`, `ItemFill`, the selection chrome: fills and colours), list rows' hover bands. Not a hover
   look but a reading: a meter's number standing at a moment pointed at on a linked chart ([S-11914]) says other text
-  (the moment beside it, no lead), and its fit follows that text. Tests `SeekBarFaceTests.S12816_`; renders
+  (the moment beside it, no lead), and its fit follows that text. Renders
   `--render widget music --state sample --hover 0.6,0.62 --sizes 352x120,900x300` (the seek bar under the pointer) draws the
   same type size as at rest, run after run ([S-16510]).
 - **[S-11870]** **No line between joined cards** (owner, 2026-11-12: "the lines in between the widgets in one
@@ -12482,7 +12482,7 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
   NoSession hides while Windows reports no session (and before the first snapshot); NotPlaying
   hides any state but Playing. The view calls `IWidgetSurface.SetHidden` ([S-873]); edit mode
   always shows the card; a preview never hides. While hidden, no position ticker.
-- **[S-1465]** The progress line is a seek bar (`MusicSeekBar`): click jumps, drag scrubs (the
+- **[S-1465]** The progress line is a seek bar (the item's seek slider since 2026-12-17, [S-16519]): click jumps, drag scrubs (the
   elapsed label follows), release commits through `TryChangePlaybackPositionAsync` in the
   session's own frame (StartTime + position). Only when the session reports
   `IsPlaybackPositionEnabled` and a duration (`CanSeek`); otherwise a plain line with no input.
@@ -15567,7 +15567,7 @@ power buttons, whose whole body is their button) open nothing.
   details' lists, the removable drives); a button clicks on its release, which the drag takes; a slider's or the seek
   bar's track never acts on the press but waits (`TrackPress`): a click jumps to where it was pressed, on the release
   (`SliderTrack.ValueAt`, where WinUI's slider puts it), a drag is the card's move, and one the card did not take (Lock
-  widgets, a preview) follows the pointer as a track always did (`TrackSlider`, the family's one slider; `MusicSeekBar`).
+  widgets, a preview) follows the pointer as a track always did (`TrackSlider`, the family's one slider, now playing's seek slider too).
   Before, the card armed its move only on a press no part took (or a widget that is one button) and heard only the moves
   no part took: a press on a button of any other widget (the stopwatch's, the music's, a list's tool line, the notes'), on
   a slider's track (which also set the volume), on a text box or on the seek bar never moved it. Tests

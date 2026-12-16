@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Picture;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
@@ -35,6 +36,8 @@ public sealed class MusicFaceTests
         Assert.False(MusicFace.OnBase(MusicStyle.Side, [MusicPart.Cover]));
         Assert.False(MusicFace.OnBase(MusicStyle.Stacked, All));
         Assert.False(MusicFace.OnBase(MusicStyle.FullArt, All));
+        // [S-16522] With no cover Stacked and Full art have no picture: the row item alone.
+        Assert.True(MusicFace.OnBase(MusicStyle.Stacked, Without(MusicPart.Cover)));
         Assert.Equal(ItemBase.Row, MusicFace.Base(MusicStyle.Side));
         Assert.Equal(ItemBase.Thin, MusicFace.Base(MusicStyle.Strip));
     }
@@ -132,14 +135,14 @@ public sealed class MusicFaceTests
         // WR-15: the value's room is the template's, so the times never move as the seconds go by.
         Assert.Equal("8:88 / 8:88", MusicFace.Held("8:88", All).Value);
         Assert.Equal("8:88", MusicFace.Held("8:88", Without(MusicPart.Length)).Value);
-        Assert.True(MusicFace.ValueWidth(MusicPlan.WidestTemplate, All) > MusicFace.ValueWidth("8:88", All));
+        Assert.True(MusicFace.ValueWidth(MusicFace.WidestTemplate, All) > MusicFace.ValueWidth("8:88", All));
         Assert.Equal(0, MusicFace.ValueWidth("8:88", Without(MusicPart.Elapsed, MusicPart.Length)));
     }
 
     [Theory]
     [InlineData(MusicStyle.Side, 60)]
     [InlineData(MusicStyle.Strip, 30)]
-    public void S17103_the_card_is_its_bases_one_item_tall_and_holds_the_widest_times_and_the_transport(MusicStyle style, double height)
+    public void S16518_the_card_is_its_bases_one_item_tall_and_holds_the_widest_times_and_the_transport(MusicStyle style, double height)
     {
         // Owner, 2026-11-23: the height "limited to not exceed where the spacings at the bottom or top are not the same as they
         // are in the other widgets": the base's item is as tall as it is, whatever the width.
@@ -150,7 +153,7 @@ public sealed class MusicFaceTests
         Assert.Empty(sizing.Problems());
         var on = MusicFace.Base(style);
         var transport = BaseStyles.Beside(ItemControls.Place(on, 3), 3);
-        Assert.True(MusicFace.Need(style, All) >= MusicFace.ValueWidth(MusicPlan.WidestTemplate, All) + transport + ItemSliders.Least + (2 * FamilySpace.Inset));
+        Assert.True(MusicFace.Need(style, All) >= MusicFace.ValueWidth(MusicFace.WidestTemplate, All) + transport + ItemSliders.Least + (2 * FamilySpace.Inset));
 
         // A part hidden never widens the card.
         foreach (var hidden in PartRules.All<MusicPart>())
@@ -182,7 +185,7 @@ public sealed class MusicFaceTests
         var on = MusicFace.Base(style);
         var sizing = MusicFace.Sizing(style, All);
         var start = FamilySpace.ColumnGap * 8;
-        var end = MusicFace.ValueWidth(MusicPlan.WidestTemplate, All) + BaseStyles.Beside(ItemControls.Place(on, 3), 3);
+        var end = MusicFace.ValueWidth(MusicFace.WidestTemplate, All) + BaseStyles.Beside(ItemControls.Place(on, 3), 3);
         var face = ItemBases.Face(on, MusicFace.Shape(style, All), start, end);
         Assert.Equal(face.Min.Width, MusicFace.Need(style, All));
 
@@ -225,8 +228,80 @@ public sealed class MusicFaceTests
     }
 
     [Fact]
-    public void S16521_off_the_bases_nothing_gives_way()
+    public void S16521_a_cover_alone_has_nothing_to_give_way()
     {
-        Assert.Equal(All, MusicFace.Fit(MusicStyle.Stacked, All, 1));
+        Assert.Equal([MusicPart.Cover], MusicFace.Fit(MusicStyle.Stacked, [MusicPart.Cover], 1));
+    }
+
+    [Fact]
+    public void S16510_a_times_template_is_the_tracks_length_with_every_figure_an_8()
+    {
+        Assert.Equal("8:88", MusicFace.TimeTemplate(TimeSpan.FromSeconds(222)));
+        Assert.Equal("88:88", MusicFace.TimeTemplate(TimeSpan.FromMinutes(12)));
+        Assert.Equal("8:88:88", MusicFace.TimeTemplate(TimeSpan.FromSeconds(3750)));
+        Assert.Equal("88:88", MusicFace.TimeTemplate(TimeSpan.Zero));
+        Assert.Equal("8:88:88", MusicFace.WidestTemplate);
+    }
+
+    [Fact]
+    public void S16522_stacked_puts_the_side_item_under_the_cover_and_full_art_over_its_foot()
+    {
+        var stacked = MusicFace.Picture(MusicStyle.Stacked, All);
+        var full = MusicFace.Picture(MusicStyle.FullArt, All);
+        Assert.Equal((ItemBase.Row, PictureItemAt.Under), (stacked.Item, stacked.At));
+        Assert.Equal((ItemBase.Row, PictureItemAt.Over), (full.Item, full.At));
+        Assert.False(stacked.Chip);
+
+        // One item: the Side's, without its lead (the cover is the picture), its parts and its transport.
+        Assert.Equal(MusicFace.Shape(MusicStyle.Side, All) with { Lead = false }, stacked.Shape);
+        Assert.Equal(3, stacked.Controls);
+        Assert.True(stacked.Titled);
+
+        // A part hidden is none of the item's.
+        Assert.Equal(1, MusicFace.Picture(MusicStyle.FullArt, Without(MusicPart.Previous, MusicPart.Next)).Controls);
+        Assert.False(MusicFace.Picture(MusicStyle.Stacked, Without(MusicPart.Bar)).Shape.Slider);
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Stacked, 190)]
+    [InlineData(MusicStyle.FullArt, 169)]
+    public void S16523_the_picture_cards_least_is_the_items_own_no_more_than_before_its_height_stopping_where_the_cover_is_square(MusicStyle style, double before)
+    {
+        var card = MusicFace.Card(style, All);
+        Assert.Equal(MusicFace.Least(style, All), card.Min.Width);
+        Assert.True(card.Min.Width <= before, $"{card.Min.Width}");
+        Assert.Equal(StretchRoom.Face, card.Room);
+
+        // The cover square at every width: the item under it adds its height (Stacked), over it nothing (Full art).
+        var under = style == MusicStyle.Stacked ? PictureLayout.ItemHeight(MusicFace.Picture(style, All)) : 0;
+        Assert.Equal(400 + under, card.MostHeight(400), 6);
+        Assert.Equal(card.Natural.Width + under, card.Natural.Height);
+
+        // The natural holds every part at its least and an ordinary title whole.
+        Assert.True(card.Natural.Width >= MusicFace.Need(style, All));
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Stacked)]
+    [InlineData(MusicStyle.FullArt)]
+    public void S16521_on_the_picture_the_item_gives_way_as_the_sides_does(MusicStyle style)
+    {
+        var least = MusicFace.Card(style, All).Min.Width;
+        Assert.Equal(All, MusicFace.Fit(style, All, MusicFace.Need(style, All)));
+        Assert.Equal(Without(MusicPart.Elapsed, MusicPart.Length, MusicPart.Previous, MusicPart.Next), MusicFace.Fit(style, All, least));
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Side)]
+    [InlineData(MusicStyle.Stacked)]
+    [InlineData(MusicStyle.FullArt)]
+    [InlineData(MusicStyle.Strip)]
+    public void S16507_a_cover_alone_is_the_picture_base_bare_a_square_of_160_down_to_the_least_widget(MusicStyle style)
+    {
+        Assert.Same(PictureSpec.Bare, MusicFace.Picture(style, [MusicPart.Cover]));
+        var card = MusicFace.Card(style, [MusicPart.Cover]);
+        Assert.Equal((160.0, 160.0), (card.Natural.Width, card.Natural.Height));
+        Assert.Equal((WidgetSizing.LeastScaled, WidgetSizing.LeastScaled), (card.Min.Width, card.Min.Height));
+        Assert.Equal(StretchRoom.Picture, card.Room);
     }
 }

@@ -303,7 +303,7 @@ public static class ReadyMadeGroups
     /// <summary>[S-11340] [S-16512] Now playing, large: the one widget stacked, its cover over the track and its progress.</summary>
     public static ReadyMadeGroup NowPlayingLarge { get; } = Headed(new("nowPlayingLarge", Str.Groups_Recipe_NowPlayingLarge, Str.Groups_Recipe_NowPlayingLargeAbout, Glyphs.Music, AddFolderId.Media,
     [
-        new("music", new(0, 0, 244, 320), Config: """{"style":"stacked"}"""),
+        new("music", new(0, 0, 244, 304), Config: """{"style":"stacked"}"""),
     ]), Str.Groups_Recipe_NowPlaying);
 
     /// <summary>[S-11341] [S-19750] Sound: the volume's thin row over the mixer's, one header (the volume's).</summary>

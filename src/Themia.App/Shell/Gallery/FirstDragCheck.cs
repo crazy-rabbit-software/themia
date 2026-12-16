@@ -270,8 +270,6 @@ internal static partial class FirstDragCheck
                     return new(true, true, false, false, "a slider's track takes the press and its moves");
                 case TextBox or RichEditBox or PasswordBox:
                     return new(true, true, true, false, "a text box takes the press and selects by the moves");
-                case MusicSeekBar { CanSeek: true }:
-                    return new(true, false, false, false, "the seek bar's track waits for its release");
                 case FrameworkElement fe when fe.GetType().Name is "FenceView" or "FolderView":
                     return new(true, false, false, true, "its own band and drags");
                 case IWidgetButton when at is UIElement { IsHitTestVisible: true }:
@@ -383,7 +381,7 @@ internal static partial class FirstDragCheck
     {
         Spot.Row => ItemMark.IsItem(part),
         Spot.Button => part is ButtonBase or ToggleSwitch || (part is IWidgetButton && part.IsHitTestVisible),
-        Spot.Track => part is Slider or MusicSeekBar { CanSeek: true },
+        Spot.Track => part is Slider,
         Spot.Thumb => (part is Thumb && Ancestor<Slider>(part) is not null)
             || (PressParts.Marked(part, out var marked) && marked == Themia.Core.Widgets.PressPart.Thumb),
         Spot.Text => part is TextBox or RichEditBox or PasswordBox,
@@ -407,7 +405,7 @@ internal static partial class FirstDragCheck
         {
             var fraction = part is Slider slider && slider.Maximum > slider.Minimum
                 ? (slider.Value - slider.Minimum) / (slider.Maximum - slider.Minimum)
-                : part is MusicSeekBar bar ? bar.Value : 0.5;
+                : 0.5;
             yield return new Point(w * (fraction > 0.5 ? 0.12 : 0.88), h / 2);
             yield break;
         }
