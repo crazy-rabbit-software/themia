@@ -7657,7 +7657,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `ItemGrid.Across`/`Down` count an item's whole cells on that axis (`ItemLayout.Size`, `TileLayout.Size`, `ItemSize.RowsOf`,
   `RowsAboveOf`, `NaturalOf`): a row stands as many stretched cells tall as it has cells, a list shows the same rows as
   where it was made. A fence's cells are the stretched icon boxes. Every kind's own layout counts the same way
-  ([S-19324]..[S-19335], [S-19338]); the stretch check judges it ([S-19323], [S-19337], [S-19339], WR-88). Tests `ScreenFitTests.S19305_`.
+  ([S-19324]..[S-19335], [S-19338]); the stretch check judged it ([S-19323], [S-19337], [S-19339], WR-88; `scripts/stretch-check.py` is gone since 2026-12-16). Tests `ScreenFitTests.S19305_`.
 - **[S-19306]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **A fixed-shape face stays centred** (owner: "the shape of an image or icon should keep its aspect
   rati[o]"): a gauge, a glyph, a picture keeps its shape at the one zoom in the stretched box, centred as in any box
   larger than its shape.
@@ -7718,7 +7718,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   `StretchedCellsTests.S19334_`; the stretch check ([S-19337]).
 - **[S-19336]** **The layout dump names every bar** (`bars`: a `ChartBar`, the music's seek bar, inside an item or not, as it
   shows in the card): a part that has a length, which the stretch check reads as content ([S-19337]).
-- **[S-19337]** **The stretch check judges what stands in an item and the holes in a face** (`scripts/stretch-check.py`,
+- **[S-19337]** *(Retired 2026-12-16: `scripts/stretch-check.py` is gone with the stretch, [S-19602]; WR-88 holds by construction.)* **The stretch check judges what stands in an item and the holes in a face** (`scripts/stretch-check.py`,
   `--self-test`): on cells stretched down (across too where the look keeps its width) the parts in each item (texts,
   pictures, held readings, fields, bars, by their boxes) reach into the stretched item as far as they did, each side at most
   its plain room times the stretch, or stand centred in it ("faces of a fixed shape ... keep their shape and stand centred in
@@ -11811,7 +11811,7 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   (`ReadyMadeGroupsTests.S19403_`).
 - **[S-19404]** **On stretched cells a metric is its base's item** ([S-19334]): it stands centred in its cells as every item
   does. The stretch check leaves a part the item's edge cuts (a glyph whose line box runs past the item's top) out of what it
-  centres (`scripts/stretch-check.py`).
+  centres (`scripts/stretch-check.py`, gone since 2026-12-16 with the stretch, [S-19602]).
 
 - **[S-14600]** *(Retired 2026-12-14: the single metrics are items of the item bases, WR-89: owner, asked "Move them all onto the bases …?": "Yes, move them"; a metric is its base's size, [S-19403].)* **Its size is its one row, and every cell taller.** The card's least and natural height is one fact row at
   its optimal (WR-6, [S-14500]) from its top edge to its foot edge (`MetricRules.RowHeight`: the 28 row as whole cells, 30 on
