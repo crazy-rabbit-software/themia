@@ -187,6 +187,22 @@ public class WidgetLivenessTests
     }
 
     [Fact]
+    public void S19602_a_card_is_kept_for_another_placement_of_the_same_widget()
+    {
+        // A display that comes to show another layout of its view (a preview saved, made again, the size changed) shows
+        // the same widgets placed there: their cards stay and are rebound to the new placements.
+        var shown = Clock();
+        var cards = new List<Card> { new(shown) };
+        var elsewhere = new WidgetInstance(shown.Widget) { Rect = new FracRect(0.5, 0.5, 0.2, 0.2) };
+
+        var change = WidgetLiveness.Reconcile(cards, c => c.Model, [elsewhere]);
+
+        Assert.Empty(change.Release);
+        Assert.Same(cards[0], Assert.Single(change.Slots).Existing);
+        Assert.Same(elsewhere, change.Slots[0].Model);
+    }
+
+    [Fact]
     public void S1882_nothing_changes_when_the_same_view_is_laid_out_again()
     {
         var (_, left, _, _) = ThreeViews();

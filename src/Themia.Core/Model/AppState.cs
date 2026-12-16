@@ -247,10 +247,19 @@ public sealed partial class ViewState : IJsonOnDeserialized
     public ViewDesktopIcons DesktopIcons { get; set; }
 
     /// <summary>
-    /// [S-19600] The view's layouts: exactly one for now. Each holds a placement of every one of <see cref="Widgets"/>.
+    /// [S-19600] [S-19602] The view's layouts, one per screen size it was edited on (a design alone until a display binds it,
+    /// [S-19613]). Each holds a placement of every one of <see cref="Widgets"/>.
     /// </summary>
     [JsonIgnore]
     public IReadOnlyList<ViewLayout> Layouts => _layouts;
+
+    /// <summary>
+    /// [S-19600] The view's first saved layout: the one a rule goes by on purpose where no display decides (a widget's page
+    /// with no display, a scratch view of one layout a render or check builds). Every other reader asks for the layout a
+    /// display shows (the host's <c>ShownLayout</c>) or goes through every layout.
+    /// </summary>
+    [JsonIgnore]
+    public ViewLayout FirstLayout => _layouts[0];
 
     /// <summary>
     /// [S-889] Take every stored property of <paramref name="source"/> but its id, its widgets and its layouts (the caller
@@ -387,9 +396,8 @@ public sealed partial class ViewState : IJsonOnDeserialized
     }
 
     /// <summary>
-    /// [S-19604] Take <paramref name="layout"/>, made for this view, as one of its layouts. Only the tests of
-    /// <see cref="CheckInvariants"/> and of the undo hold a second layout yet (and a file that holds one, read through
-    /// the bind); the host makes none.
+    /// [S-19604] Take <paramref name="layout"/>, made for this view, as one of its layouts: a preview saved by its first edit
+    /// (<see cref="LayoutPreviews.Adopt"/>), placing every widget of the view already.
     /// </summary>
     internal void AddLayout(ViewLayout layout)
     {
@@ -443,7 +451,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
 
         if (grid is { } g)
         {
-            view.Layouts[0].Bind(g);
+            view.FirstLayout.Bind(g);
         }
 
         return view;

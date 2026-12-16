@@ -39,7 +39,6 @@ internal static partial class EditBarRender
             ("-colour", 5, ViewsMenu.Keys.Colour("work"), null),
             ("-icons", 5, ViewsMenu.Keys.DesktopIcons("work"), null),
             ("-chosen", 5, ViewsMenu.Keys.ChosenIcons("work"), null),
-            ("-fit", 5, ViewsMenu.Keys.Fit("work"), null),
             ("-delete", 5, null, "<tool>" + work + "|1"),
             ("-many", 40, null, null),
             ("-many-end", 40, null, "<end>"),
@@ -125,7 +124,7 @@ internal static partial class EditBarRender
                 view.Color = colour;
                 for (var w = 0; w < widgets; w++)
                 {
-                    view.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05 + (0.1 * w), 0.1, 0.08, 0.08)), view.Layouts[0], LayoutScreens.Unshown);
+                    ScratchViews.Place(view, WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05 + (0.1 * w), 0.1, 0.08, 0.08)));
                 }
 
                 State.Views.Add(view);
@@ -143,19 +142,13 @@ internal static partial class EditBarRender
                         config.Item = item.Key;
                     }
 
-                    chosen.Add(icon, chosen.Layouts[0], LayoutScreens.Unshown);
+                    ScratchViews.Place(chosen, icon);
                 }
             }
 
             if (State.FindView("travel") is { } bare)
             {
                 bare.DesktopIcons = ViewDesktopIcons.None;
-            }
-
-            // [S-19350] Work was made on another shape of screen than this display's: its card offers Fit to this display.
-            if (State.FindView("work") is { } made)
-            {
-                made.Layouts[0].Bind(new Themia.Core.Geometry.GridSpace(192, 108));
             }
 
             State.ActiveViewId = "work";
@@ -168,13 +161,6 @@ internal static partial class EditBarRender
         public AppState State { get; }
 
         public string DisplayId => "render-display";
-
-        public SizeDip? DisplaySize => new SizeDip(2560, 1600);
-
-        public void FitToDisplay(string viewId)
-        {
-            // ignore: a render fits no view.
-        }
 
         public IReadOnlyList<MenuDisplay> Displays { get; } =
         [

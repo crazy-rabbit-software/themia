@@ -38,11 +38,12 @@ public static partial class DesktopFences
     /// <summary>
     /// The fences of <paramref name="view"/> as what holds items, their widget ids and configs in the view's order: what a
     /// rule of membership alone reads, the same on every layout of the view (a fence's items are its config, shared). The
-    /// order is its first layout's drawing order, as it always was: the first fence a rule matches routes ([S-13022]).
+    /// order is the view's own, the order its widgets joined it ([S-19610]): never one layout's drawing order, so the first
+    /// fence a rule matches ([S-13022]) is the same whichever layout comes first.
     /// </summary>
     private static IEnumerable<(string Id, IHoldsDesktopItems Fence)> Holders(ViewState view)
     {
-        foreach (var widget in view.Layouts[0].Widgets)
+        foreach (var widget in view.Widgets)
         {
             if (widget.Config is IHoldsDesktopItems fence)
             {

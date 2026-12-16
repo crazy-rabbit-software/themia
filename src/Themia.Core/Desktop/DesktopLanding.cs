@@ -18,6 +18,12 @@ public sealed record DesktopLandingHint(string ViewId, double? X, double? Y, IRe
     /// <summary>[S-13102] The file operation that brings the arrivals, when its undo is the desktop's (a paste, a drop, New › Folder); null for none.</summary>
     public DesktopFileUndoKind? Undo { get; init; }
 
+    /// <summary>
+    /// [S-19610] The grid of the layout the display shows that the point is on (its size in whole cells, [S-19602]): the
+    /// point is a place on the view's layout of that grid; null for none (a hint with no display).
+    /// </summary>
+    public Geometry.GridSpace? Grid { get; init; }
+
     /// <summary>[S-13102] Where a copy's or a move's files came from (full paths), matched to the arrivals by name.</summary>
     public IReadOnlyList<string> Sources { get; init; } = [];
 }
@@ -31,6 +37,9 @@ public readonly record struct DesktopLandingSpot(string ViewId, double? X, doubl
 {
     /// <summary>[S-13102] The hint it came from: the arrivals of one hint with an undo are one step of the log.</summary>
     public DesktopLandingHint? Hint { get; init; }
+
+    /// <summary>[S-19610] The grid of the layout the point is on (<see cref="DesktopLandingHint.Grid"/>).</summary>
+    public Geometry.GridSpace? Grid { get; init; }
 }
 
 /// <summary>
@@ -97,7 +106,7 @@ public sealed class DesktopLandings
             var name = DesktopRename.FileName(arrivals[i].Key);
             if (any || _waiting.Remove(name))
             {
-                spots[i] = new DesktopLandingSpot(hint.ViewId, hint.X, hint.Y, renames, hint.Fence) { Hint = hint };
+                spots[i] = new DesktopLandingSpot(hint.ViewId, hint.X, hint.Y, renames, hint.Fence) { Hint = hint, Grid = hint.Grid };
                 renames = false;
             }
         }

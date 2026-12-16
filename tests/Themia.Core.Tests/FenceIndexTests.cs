@@ -151,10 +151,12 @@ public sealed class FenceIndexTests
         var ruled = DesktopFences.CollectStamp(state);
         Assert.NotEqual(taken, ruled);
 
-        var fence = view.OnlyLayout().Find("second")!;
+        // [S-19610] The fences' order is the view's (no layout's drawing order): the first taken out and added again is last.
+        view.OnlyLayout().SendToBack("second");
+        Assert.Equal(ruled, DesktopFences.CollectStamp(state));
+        var fence = view.OnlyLayout().Find("first")!;
         view.Remove(fence.Id);
         view.Add(fence);
-        view.OnlyLayout().SendToBack(fence.Id);
         Assert.NotEqual(ruled, DesktopFences.CollectStamp(state));
 
         // No collecting or search fence: nothing to collect.

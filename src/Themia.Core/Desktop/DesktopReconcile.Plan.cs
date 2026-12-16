@@ -230,7 +230,8 @@ public static partial class DesktopReconcile
             var item = plan.Arrivals[i];
 
             // [S-5591] Its own spot first: the view of the display it was dropped on, at the drop point on the layout that
-            // display shows (the view's first: stage 3d shows a display the layout of its size, [S-19602]).
+            // display shows (the view's layout of the spot's grid, [S-19602]); a display showing a preview has no layout of
+            // its own to land on, and an arrival saves none ([S-19604]): there the item takes the first free spot on every layout.
             // [S-13005] A spot in a fence (a drop on it, a paste or New › there): into that fence, whatever the view's value.
             string? landedOn = null;
             if (spots is not null && i < spots.Count && spots[i] is { Fence: { } fenceId } fenced
@@ -242,12 +243,13 @@ public static partial class DesktopReconcile
             }
             else if (spots is not null && i < spots.Count && spots[i] is { } spot
                 && state.FindView(spot.ViewId) is { } spotView
-                && screenOf?.Invoke(spotView.Layouts[0]) is { IsUsable: true })
+                && (DroppedOn(spotView, spot) is not { } dropped || screenOf?.Invoke(dropped) is { IsUsable: true }))
             {
                 landedOn = spotView.Id;
                 if (DesktopViews.Holds(spotView))
                 {
-                    Land(spotView, spotView.Layouts[0], item, spot.X, spot.Y);
+                    var at = DroppedOn(spotView, spot);
+                    Land(spotView, at, item, at is null ? null : spot.X, at is null ? null : spot.Y);
                 }
             }
 
@@ -270,10 +272,10 @@ public static partial class DesktopReconcile
                     continue;
                 }
 
-                // [S-13004] A fence's rules are the view's: the first in the view's first layout's order takes it.
-                if (DesktopFences.Route(view.Layouts[0], item) is { } routed)
+                // [S-13004] [S-19610] A fence's rules are the view's: the first in the view's order takes it.
+                if (DesktopFences.Route(view, item) is { } routed)
                 {
-                    IntoFence(view, routed.Widget.Id, item);
+                    IntoFence(view, routed, item);
                 }
                 else if (DesktopViews.Receives(view))
                 {
@@ -285,6 +287,13 @@ public static partial class DesktopReconcile
         state.Desktop.Known = [.. plan.Known.Where(key => !unknown.Contains(key))];
         return unplaced;
     }
+
+    /// <summary>
+    /// [S-5591] [S-19610] The layout of <paramref name="view"/> a spot's point is on: the saved layout of its grid (none: the
+    /// display showed a preview); a spot of no display, the view's first saved layout (<see cref="ViewState.FirstLayout"/>).
+    /// </summary>
+    private static ViewLayout? DroppedOn(ViewState view, DesktopLandingSpot spot)
+        => spot.Grid is { } grid ? view.Layouts.FirstOrDefault(l => l.Bound && l.Grid == grid) : view.FirstLayout;
 
     /// <summary>
     /// [S-5523] The listed items with no widget in <paramref name="view"/>, in <see cref="DesktopItemOrder"/>:

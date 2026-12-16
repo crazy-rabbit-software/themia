@@ -67,7 +67,9 @@ public class WidgetTransferTests
 
         Assert.Empty(left.Widgets);
         Assert.Single(right.Widgets);
-        Assert.Same(widget, right.OnlyLayout().Widgets[0]);
+
+        // [S-19602] The same widget (its id and config, one ViewWidget) placed on the other view's layout.
+        Assert.Same(widget.Widget, right.OnlyLayout().Widgets[0].Widget);
     }
 
     [Fact]
@@ -122,7 +124,7 @@ public class WidgetTransferTests
         state.ApplyPlacement(plan, left.Id, v => v.OnlyLayout(), LayoutScreens.Unshown);
 
         Assert.Empty(right.Widgets);
-        Assert.Same(widget, Assert.Single(left.OnlyLayout().Widgets));
+        Assert.Same(widget.Widget, Assert.Single(left.OnlyLayout().Widgets).Widget);
     }
 
     // ---- paste across views -----------------------------------------------------------------

@@ -286,7 +286,7 @@ public sealed class OffTheGridTests
     {
         // [S-854] On settled metrics, in every mutation: his Work clock and a card 1.5 DIPs off, each one note, then nothing.
         var state = new Themia.Core.Model.AppState();
-        var view = Themia.Core.Model.ViewState.Create("Work");
+        var view = Themia.Core.Model.ViewState.Create("Work", GridGeometry.GridDims(DockRight));
         view.Id = "work";
         view.Add(new Themia.Core.Model.WidgetInstance { Id = "clock", Config = new Card(), Rect = Dips(2290 + (2.0 / 3), 0, 230, 120) });
         view.Add(new Themia.Core.Model.WidgetInstance { Id = "card", Config = new Card(), Rect = Dips(1300, 501.5, 200, 100) });
@@ -308,15 +308,15 @@ public sealed class OffTheGridTests
 
     /// <summary>
     /// Screens the painters are checked on: his two displays, a 1920 x 1080 display at 125 % (1536 x 864 DIPs, a pitch of
-    /// 9.974 DIPs, no whole number of pixels) with his dock, and a layout made on 2560 x 1440 shown a pixel row short
-    /// (the zoom a hair off 1, [S-840], [S-19304]).
+    /// 9.974 DIPs, no whole number of pixels) with his dock, and a display a pixel row short of 2160 (its grid a row
+    /// short, [S-840]; nothing is stretched since 2026-12-16, [S-19602]).
     /// </summary>
     public static TheoryData<string> Painted => ["DockRight", "DockLeft", "125 % dock left", "a row short"];
 
     private static (ScreenMetrics Screen, double Scale) PaintedOn(string name) => name switch
     {
         "125 % dock left" => (GridGeometry.DisplayScreen(new DeviceRect(0, 0, 1920, 1080), new DeviceRect(59, 0, 1861, 1032), 1.25), 1.25),
-        "a row short" => (GridGeometry.ViewScreen(GridGeometry.DisplayScreen(new DeviceRect(0, 0, 3840, 2159), new DeviceRect(59, 0, 3781, 2087), Scale), new SizeDip(2560, 1440)), Scale),
+        "a row short" => (GridGeometry.DisplayScreen(new DeviceRect(0, 0, 3840, 2159), new DeviceRect(59, 0, 3781, 2087), Scale), Scale),
         _ => (Named(name), Scale),
     };
 

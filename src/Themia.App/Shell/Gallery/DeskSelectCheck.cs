@@ -127,8 +127,8 @@ internal static partial class DeskSelectCheck
             foreach (var item in items)
             {
                 // [S-19620] On the lines of the view's design, as every box of a layout stands; the display binds it at its first show.
-                item.Widget.Rect = LayoutGrids.OnLines(item.Widget.Rect, view.Layouts[0].Grid);
-                view.Add(item.Widget, view.Layouts[0], LayoutScreens.Unshown);
+                item.Widget.Rect = LayoutGrids.OnLines(item.Widget.Rect, ScratchViews.Layout(view).Grid);
+                ScratchViews.Place(view, item.Widget);
             }
 
             // [S-13046] The fence last in the view's paint order, as one made after its icons: an icon moved onto it stood under its body.
@@ -149,13 +149,13 @@ internal static partial class DeskSelectCheck
             {
                 var other = state.Views[1];
                 other.RemoveAll(_ => true);
-                other.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05, 0.05, 0.2, 0.15)), other.Layouts[0], LayoutScreens.Unshown);
-                other.Add(WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.3, 0.2, 0.25, 0.3)), other.Layouts[0], LayoutScreens.Unshown);
+                ScratchViews.Place(other, WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05, 0.05, 0.2, 0.15)));
+                ScratchViews.Place(other, WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.3, 0.2, 0.25, 0.3)));
 
                 // [S-5540] The user's twin on this view too (the owner's Home beside Today): one key on two displays.
                 var home = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.7, 0.4, 0.07, 0.11));
                 ((IDesktopItemConfig)home.Config).Item = twins[0];
-                other.Add(home, other.Layouts[0], LayoutScreens.Unshown);
+                ScratchViews.Place(other, home);
                 homeTwin = home.Id;
                 state.ShowViewOn(DisplayId + "-2", other.Id);
                 var left = live
@@ -185,7 +185,7 @@ internal static partial class DeskSelectCheck
             var names = items.Select(it => it.Name).ToList();
             var icons = names.Where(n => n.StartsWith("icon", StringComparison.Ordinal) || n.StartsWith("twin", StringComparison.Ordinal)).ToList();
             var cards = names.Except(icons).ToList();
-            WidgetInstance Model(int i) => running.State.Views[0].Layouts[0].Find(items[i].Widget.Id) ?? items[i].Widget;
+            WidgetInstance Model(int i) => ScratchViews.Layout(running.State.Views[0]).Find(items[i].Widget.Id) ?? items[i].Widget;
             int Index(string name) => names.IndexOf(name);
 
             // What Lock widgets lets the selection hold of what the gesture reaches ([S-12953]).
@@ -251,7 +251,11 @@ internal static partial class DeskSelectCheck
                 Expect("click twinP, shift+click twinU", ["twinU", "twinP"]);
                 host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
                 host.DesktopBandBegin(ctrl: false, shift: false);
-                host.DesktopBand(surface, new Point(metrics.Width * 0.84, metrics.Height * 0.50), new Point(metrics.Width * 0.95, metrics.Height * 0.79));
+                // [S-19613] Round the twins where the seed's fit put them on this display's grid.
+                var (twinU, twinP) = (Model(Index("twinU")).Rect, Model(Index("twinP")).Rect);
+                var (bandX0, bandY0) = (Math.Min(twinU.X, twinP.X) - 0.005, Math.Min(twinU.Y, twinP.Y) - 0.005);
+                var (bandX1, bandY1) = (Math.Max(twinU.Right, twinP.Right) + 0.005, Math.Max(twinU.Bottom, twinP.Bottom) + 0.005);
+                host.DesktopBand(surface, new Point(metrics.Width * bandX0, metrics.Height * bandY0), new Point(metrics.Width * bandX1, metrics.Height * bandY1));
                 host.DesktopBandEnd();
                 Expect("band over the twins", ["twinU", "twinP"]);
 
@@ -588,8 +592,8 @@ internal static partial class DeskSelectCheck
                 // not work in non edit mode without the lock enabled"): the pick hands the desktop the keys as a press on empty desktop
                 // does (before, the press on a card left them with no one); Delete (and Shift+Delete) removes the cards and an own
                 // icon, Lock widgets on the icon alone; no file is in it; Ctrl+Z puts them back where they were, with their config.
-                bool Present(string name) => running.State.Views[0].Layouts[0].Find(items[Index(name)].Widget.Id) is not null;
-                string Shape(string name) => running.State.Views[0].Layouts[0].Find(items[Index(name)].Widget.Id) is { } w
+                bool Present(string name) => ScratchViews.Layout(running.State.Views[0]).Find(items[Index(name)].Widget.Id) is not null;
+                string Shape(string name) => ScratchViews.Layout(running.State.Views[0]).Find(items[Index(name)].Widget.Id) is { } w
                     ? $"{w.Kind}@{w.Rect} {w.Config.GetType().Name}"
                     : "gone";
                 foreach (var permanent in new[] { false, true })

@@ -271,7 +271,7 @@ public sealed class OnTheLinesTests
     public void S11892_S854_a_shown_view_is_put_on_the_lines_once_its_display_settled_and_icons_are_left_alone()
     {
         var state = new AppState();
-        var view = ViewState.Create("Home");
+        var view = ViewState.Create("Home", GridGeometry.GridDims(Owners));
         view.Id = "home";
         view.AddRange(OwnersToggles.Select((r, i) => new WidgetInstance { Id = "t" + i, Config = new Card(), Rect = r }));
         var icon = new WidgetInstance { Id = "icon", Config = new DeskIconFake { Item = @"C:\Users\a\Desktop\a.txt" }, Rect = new FracRect(0.1, 0.0066, 0.0234375, 0.0625) };

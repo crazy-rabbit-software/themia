@@ -11,19 +11,20 @@ namespace Themia.Core.Desktop;
 public static partial class DesktopFences
 {
     /// <summary>
-    /// [S-13004] The fence of <paramref name="layout"/> a new <paramref name="item"/> arrives in by its rules: the first, in
-    /// the layout's order, whose rules it matches (<see cref="FenceRules.Matches"/>); null when none takes it. [S-13023] A
-    /// search fence holds no desktop item: never.
+    /// [S-13004] [S-19610] The id of the fence of <paramref name="view"/> a new <paramref name="item"/> arrives in by its rules:
+    /// the first, in the view's order (<see cref="Holders"/>: the same whatever layout comes first or how each draws them),
+    /// whose rules it matches (<see cref="FenceRules.Matches"/>); null when none takes it. [S-13023] A search fence holds no
+    /// desktop item: never.
     /// </summary>
-    public static FenceOn? Route(ViewLayout layout, DesktopItem item)
+    public static string? Route(ViewState view, DesktopItem item)
     {
-        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(item);
-        foreach (var on in On(layout))
+        foreach (var (id, fence) in Holders(view))
         {
-            if (on.Fence.Source != FenceSource.Search && FenceRules.Matches(on.Fence.Rules, item))
+            if (fence.Source != FenceSource.Search && FenceRules.Matches(fence.Rules, item))
             {
-                return on;
+                return id;
             }
         }
 
@@ -147,7 +148,8 @@ public static partial class DesktopFences
         double? y,
         ScreenMetrics screen,
         (double Width, double Height) cellDip,
-        Func<DesktopItem, FracRect, WidgetInstance> create)
+        Func<DesktopItem, FracRect, WidgetInstance> create,
+        Func<ViewLayout, LayoutMetrics>? metricsOf = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(items);
@@ -161,9 +163,9 @@ public static partial class DesktopFences
         var occupied = Occupancy.Of(DesktopGrid.Occupied(layout), screen);
         var unplaced = new List<DesktopItem>();
         var shown = new HashSet<string>(DesktopViews.Shown(layout.View), DesktopItemKeys.Comparer);
-        // [S-19610] Laid here; every other layout of the view gives it its own arrival on its grid (no display shows another
-        // layout yet: its own grid's screen, LayoutScreens.Of).
-        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), l => ReferenceEquals(l, layout) ? screen : LayoutScreens.Own(l));
+        // [S-19610] Laid here; every other layout of the view gives it its own arrival on its grid, on the screen metricsOf
+        // gives it (the display's that shows it, else its own grid's screen, LayoutScreens.WriteScreen).
+        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), l => ReferenceEquals(l, layout) ? screen : LayoutScreens.WriteScreen(l, metricsOf));
         foreach (var item in items)
         {
             // [S-13015] One icon per item on a view: one shown already keeps its place.
@@ -197,14 +199,15 @@ public static partial class DesktopFences
         double? y,
         ScreenMetrics screen,
         (double Width, double Height) cellDip,
-        Func<DesktopItem, FracRect, WidgetInstance> create)
+        Func<DesktopItem, FracRect, WidgetInstance> create,
+        Func<ViewLayout, LayoutMetrics>? metricsOf = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(items);
         var keys = new HashSet<string>(items.Select(i => i.Key), DesktopItemKeys.Comparer);
         TakeOut(layout.View, keys);
         layout.View.RemoveAll(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && keys.Contains(c.Item));
-        return LayFree(layout, items, x, y, screen, cellDip, create);
+        return LayFree(layout, items, x, y, screen, cellDip, create, metricsOf);
     }
 
     /// <summary>

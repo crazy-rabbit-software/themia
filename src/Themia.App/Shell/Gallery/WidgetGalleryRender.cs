@@ -743,7 +743,7 @@ internal static class WidgetGalleryRender
 
                 var landed = surface.ReleasePlacementForCheck(to);
                 await stand.ReadyAsync($"{what}: dropped").ConfigureAwait(true);
-                var added = host.State.Views[0].Layouts[0].Widgets.Where(w => !before.Contains(w.Id)).ToList();
+                var added = ScratchViews.Layout(host.State.Views[0]).Widgets.Where(w => !before.Contains(w.Id)).ToList();
                 var placedRight = landed && added.Count == picked.Count
                     && picked.Select((w, i) => added[i].Kind == w.Kind && Same(added[i].Rect, moved[i].Rect)).All(x => x);
                 Expect(placedRight, $"{what}: dropped, {added.Count} new widget(s) where the ghost was");

@@ -33,9 +33,7 @@ public sealed class DesktopArrivals
     public static DesktopArrivals On(SizeDip cell, Func<ViewLayout, LayoutMetrics> metricsOf)
     {
         ArgumentNullException.ThrowIfNull(metricsOf);
-        return new DesktopArrivals(cell, layout => metricsOf(layout) is { Writable: true } metrics && GridGeometry.GridDims(metrics.Screen) == layout.Grid
-            ? metrics.Screen
-            : LayoutScreens.Own(layout));
+        return new DesktopArrivals(cell, layout => LayoutScreens.WriteScreen(layout, metricsOf));
     }
 
     /// <summary>The screen <paramref name="layout"/>'s arrivals are laid out on.</summary>
@@ -116,15 +114,14 @@ public sealed class DesktopArrivals
 
     /// <summary>
     /// [S-19610] The icons <paramref name="ids"/> of <paramref name="layout"/> left their fence on another layout: here they
-    /// stand on that fence's cells no more, so each takes the first free spot by the arrival rule, at its box, on the layout's
-    /// own grid's screen (no display shows another layout yet, <see cref="LayoutScreens.Of"/>), in reading order; with none
-    /// free it stays where it is.
+    /// stand on that fence's cells no more, so each takes the first free spot by the arrival rule, at its box, on
+    /// <paramref name="screen"/> (the layout's, <see cref="LayoutScreens.WriteScreen"/>), in reading order; with none free it
+    /// stays where it is.
     /// </summary>
-    public static void StandFree(ViewLayout layout, IReadOnlySet<string> ids)
+    public static void StandFree(ViewLayout layout, IReadOnlySet<string> ids, ScreenMetrics screen)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(ids);
-        var screen = LayoutScreens.Own(layout);
         var room = Occupancy.Of(DesktopGrid.Occupied(layout, ids), screen);
         foreach (var icon in layout.Widgets.Where(w => ids.Contains(w.Id)).OrderBy(w => w.Rect.Y).ThenBy(w => w.Rect.X).ToList())
         {

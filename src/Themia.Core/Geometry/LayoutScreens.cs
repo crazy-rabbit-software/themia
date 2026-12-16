@@ -32,14 +32,25 @@ public static class LayoutScreens
     public static LayoutMetrics Unshown(ViewLayout layout) => new(Own(layout), 1, Settled: true);
 
     /// <summary>
-    /// [S-19601] Whether <paramref name="surface"/> shows <paramref name="layout"/>. Stands in until a display shows the
-    /// layout of its own size (stage 3d, [S-19602]): a view's first layout is shown on every display that shows the view,
-    /// stretched ([S-19302]), and no other layout is shown anywhere.
+    /// [S-19601] [S-19602] Whether <paramref name="surface"/> shows <paramref name="layout"/>: the surface shows the layout's
+    /// view and the layout is of the display's own grid (<see cref="SurfaceMetrics.Grid"/>, its size in whole cells), bound to
+    /// it. A design, bound to no screen, is shown nowhere (a display shows a preview of it until the seed binds it, [S-19613]).
     /// </summary>
     public static bool Shows(SurfaceMetrics surface, ViewLayout layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        return string.Equals(surface.ViewId, layout.View.Id, StringComparison.Ordinal) && ReferenceEquals(layout.View.Layouts[0], layout);
+        return string.Equals(surface.ViewId, layout.View.Id, StringComparison.Ordinal) && layout.Bound && surface.Grid == layout.Grid;
+    }
+
+    /// <summary>
+    /// [S-19605] The screen geometry is written on for <paramref name="layout"/>: the metrics <paramref name="metricsOf"/> gives
+    /// it (the host's: the display's that shows it) where they may write and are of its grid, else its own grid's screen
+    /// (<see cref="Own"/>; no <paramref name="metricsOf"/>, as no display shows it).
+    /// </summary>
+    public static ScreenMetrics WriteScreen(ViewLayout layout, Func<ViewLayout, LayoutMetrics>? metricsOf)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        return metricsOf?.Invoke(layout) is { Writable: true } metrics && GridGeometry.GridDims(metrics.Screen) == layout.Grid ? metrics.Screen : Own(layout);
     }
 
     /// <summary>

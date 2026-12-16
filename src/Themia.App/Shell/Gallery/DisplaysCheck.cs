@@ -8,6 +8,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Shell;
+using Themia.Core.Storage;
 using Themia.Sdk;
 
 namespace Themia.App.Shell.Gallery;
@@ -29,13 +30,19 @@ namespace Themia.App.Shell.Gallery;
 /// ([S-19104]), and a widget placed at either far edge lands clear of both taskbars. Writes
 /// <c>displays.txt</c> (PASS or FAIL per check) and <c>display-left.png</c> / <c>display-right.png</c> (the first view,
 /// the dragged widgets over the taskbars) and <c>display-left-work.png</c> / <c>display-right-work.png</c> (the second),
-/// each taskbar's strip tinted. Nothing reaches the real displays or the user's state.
+/// each taskbar's strip tinted. [S-19602]..[S-19613] Last a ready-made view of three clocks shown on the left display and
+/// on a third stand-in of another size (1920 × 1080): the seed is bound once, to the first display's grid; the other shows
+/// a preview and showing it stores nothing; every card's edges on both are grid lines' pixels; the first move on the
+/// preview stores exactly that preview with the move; the small display made 1600 × 900 and back stores nothing, and the
+/// old size shows its layout exactly as stored (<c>display-sizes-left.png</c>, <c>display-sizes-small.png</c>). Nothing
+/// reaches the real displays or the user's state.
 /// </summary>
 internal static class DisplaysCheck
 {
     private const string Scope = "displays-check";
     private const string LeftId = "displays-check-taskbar-left";
     private const string RightId = "displays-check-taskbar-right";
+    private const string SmallId = "displays-check-small";
 
     /// <summary>The stand-in taskbar's width, physical pixels (Windows' 48 at 150 %).</summary>
     private const int Taskbar = 72;
@@ -54,7 +61,9 @@ internal static class DisplaysCheck
         one view on two stand-in displays, the taskbar left on one and right on the other, through a real host and surfaces:
         the layout begun at each display's visible corner, every card clear of both taskbars, placement at the far edges, a
         widget dragged over each taskbar staying there (the visible minimum kept), a view shown on the other display with
-        nothing stored moved, PASS or FAIL [S-855] [S-19100]
+        nothing stored moved; one view on two stand-ins of different sizes, each its own layout or a preview: showing stores
+        nothing, the first move on the preview stores exactly it, a size change stores nothing, the seed bound once, PASS or
+        FAIL [S-855] [S-19100] [S-19602]..[S-19613]
         """,
         run => RunAsync(run.PathArg(0)));
 
@@ -117,7 +126,7 @@ internal static class DisplaysCheck
                 ("pair-b", WidgetInstance.Create(new WidgetId("clock"), new FracRect(end - w, 0.60, w, h))),
                 ("centred", WidgetInstance.Create(new WidgetId("clock"), new FracRect((end - w) / 2, 0.80, w, h))),
             };
-            host.Mutate(s => { foreach (var it in widgets) { s.Views[0].Add(it.Widget, s.Views[0].Layouts[0], LayoutScreens.Unshown); } }, undo: null);
+            host.Mutate(s => { foreach (var it in widgets) { ScratchViews.Place(s.Views[0], it.Widget); } }, undo: null);
             await stand.ReadyAsync("the widgets added").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the surfaces settled").ConfigureAwait(true);
@@ -130,7 +139,7 @@ internal static class DisplaysCheck
                 Say($"  display {name}: {surface.Metrics.Width:0}x{surface.Metrics.Height:0} DIPs, work area x {work.X:0.#}..{work.X + work.Width:0.#}");
                 foreach (var (label, widget) in widgets)
                 {
-                    var model = running.State.Views[0].Layouts[0].Find(widget.Id) ?? widget;
+                    var model = ScratchViews.Layout(running.State.Views[0]).Find(widget.Id) ?? widget;
                     if (surface.CardFor(widget.Id) is not { } card)
                     {
                         Check(false, $"{name}: {label} has no card");
@@ -182,7 +191,7 @@ internal static class DisplaysCheck
             foreach (var (surface, name, index, sign) in new[] { (left, "left", 0, -1.0), (right, "right", 1, 1.0) })
             {
                 var id = widgets[index].Widget.Id;
-                var model = host.State.Views[0].Layouts[0].Find(id)!;
+                var model = ScratchViews.Layout(host.State.Views[0]).Find(id)!;
                 var start = model.Rect;
                 var dragged = BlockGeometry.Apply(start, BlockGeometry.Move([start], sign * start.W / 2, 0, surface.Metrics), surface.Metrics);
                 host.Land(surface, [new Landing(id, dragged)], UndoAction.Move);
@@ -190,7 +199,7 @@ internal static class DisplaysCheck
                 host.SettleSurfaces();
                 await stand.ReadyAsync($"a widget dragged over the {name} taskbar").ConfigureAwait(true);
 
-                var kept = host.State.Views[0].Layouts[0].Find(id)!.Rect;
+                var kept = ScratchViews.Layout(host.State.Views[0]).Find(id)!.Rect;
                 Check(kept == dragged, $"{name}: {widgets[index].Name} dragged over its taskbar to x {dragged.X:0.####}..{dragged.Right:0.####} stays at x {kept.X:0.####}..{kept.Right:0.####}");
                 foreach (var (on, onName) in new[] { (left, "left"), (right, "right") })
                 {
@@ -243,21 +252,21 @@ internal static class DisplaysCheck
             await stand.ReadyAsync("a second view").ConfigureAwait(true);
             var hung = WidgetInstance.Create(new WidgetId("clock"), new FracRect(-w / 2, 0.2, w, h));
             var past = WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - (w / 2), 0.5, w, h));
-            host.Mutate(s => { s.FindView(second.Id)!.Add(hung, s.FindView(second.Id)!.Layouts[0], LayoutScreens.Unshown); s.FindView(second.Id)!.Add(past, s.FindView(second.Id)!.Layouts[0], LayoutScreens.Unshown); }, undo: null);
+            host.Mutate(s => { ScratchViews.Place(s.FindView(second.Id)!, hung); ScratchViews.Place(s.FindView(second.Id)!, past); }, undo: null);
             await stand.ReadyAsync("its widgets added").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the left display settled").ConfigureAwait(true);
-            var hungAt = host.State.FindView(second.Id)!.Layouts[0].Find(hung.Id)!.Rect;
-            var pastAt = host.State.FindView(second.Id)!.Layouts[0].Find(past.Id)!.Rect;
+            var hungAt = ScratchViews.Layout(host.State.FindView(second.Id)!).Find(hung.Id)!.Rect;
+            var pastAt = ScratchViews.Layout(host.State.FindView(second.Id)!).Find(past.Id)!.Rect;
             host.ShowView(RightId, second.Id);
             await stand.ReadyAsync("the view shown on the right too").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the surfaces settled").ConfigureAwait(true);
 
             Say("  a second view laid on the left display alone, then shown on the right display too:");
-            var pastNow = host.State.FindView(second.Id)!.Layouts[0].Find(past.Id)!.Rect;
+            var pastNow = ScratchViews.Layout(host.State.FindView(second.Id)!).Find(past.Id)!.Rect;
             Check(pastNow == pastAt, $"  the widget past the layout's right (half behind the right display's taskbar) stays where it is stored: x {pastNow.X:0.####} (was {pastAt.X:0.####})");
-            var hungNow = host.State.FindView(second.Id)!.Layouts[0].Find(hung.Id)!.Rect;
+            var hungNow = ScratchViews.Layout(host.State.FindView(second.Id)!).Find(hung.Id)!.Rect;
             Check(hungNow == hungAt, $"  the widget hung over the left display's taskbar stays: x {hungNow.X:0.####} (was {hungAt.X:0.####})");
             foreach (var (surface, name, x) in new[] { (left, "left", 0.005), (right, "right", 0.995) })
             {
@@ -271,6 +280,8 @@ internal static class DisplaysCheck
             {
                 await Picture(surface, Path.Combine(outDir, $"display-{name}-work.png")).ConfigureAwait(true);
             }
+
+            await SizesAsync(desk, left, (w, h), outDir, Say, Check).ConfigureAwait(true);
         }
         catch (Exception ex)
         {
@@ -283,6 +294,149 @@ internal static class DisplaysCheck
 
         return await report.FinishAsync().ConfigureAwait(true);
     }
+
+    /// <summary>
+    /// [S-19602]..[S-19613] One view on two stand-ins of different sizes (the left display, a third of 1920 × 1080): each
+    /// shows its own layout or a preview, showing stores nothing, the first move on the preview saves exactly it, a size
+    /// change stores nothing and the old size shows the old layout as stored, the seed bound once to the first display.
+    /// </summary>
+    private static async Task SizesAsync(StandInDesktop desk, DesktopWindow left, (double W, double H) clock, string outDir, Action<string> say, Action<bool, string> check)
+    {
+        var host = desk.Host;
+        var smallBounds = StandInDesktop.OffScreen(1920, 1080, left: 2 * 2560);
+        var small = desk.Add(new MonitorTarget(SmallId, IdResolved: true, SmallId, smallBounds, smallBounds, IsPrimary: false));
+
+        // A ready-made view: a design of three clocks, two touching, shown on the left display alone first.
+        var design = ViewLayout.DesignGrid;
+        var sizes = ViewState.Create("Sizes");
+        var clocks = new[]
+        {
+            WidgetInstance.Create(new WidgetId("clock"), LayoutGrids.OnLines(new FracRect(0.05, 0.1, clock.W, clock.H), design)),
+            WidgetInstance.Create(new WidgetId("clock"), LayoutGrids.OnLines(new FracRect(0.05 + clock.W, 0.1, clock.W, clock.H), design)),
+            WidgetInstance.Create(new WidgetId("clock"), LayoutGrids.OnLines(new FracRect(0.6, 0.6, clock.W, clock.H), design)),
+        };
+        host.Mutate(s =>
+        {
+            s.Views.Add(sizes);
+            foreach (var c in clocks)
+            {
+                ScratchViews.Place(sizes, c);
+            }
+
+            s.ShowViewOn(LeftId, sizes.Id);
+        }, undo: null);
+        await desk.ReadyAsync("a ready-made view on the left").ConfigureAwait(true);
+        host.SettleSurfaces();
+        await desk.ReadyAsync("the left display settled").ConfigureAwait(true);
+
+        say("  one view on two displays of different sizes (the left 2560x1440, a third 1920x1080):");
+        var view = host.State.FindView(sizes.Id)!;
+        var seeded = view.Layouts.Count == 1 && view.FirstLayout.Bound && view.FirstLayout.Grid == left.Surface.Grid;
+        check(seeded, $"  the seed is bound to the first display's grid ({left.Surface.Grid.Cols}x{left.Surface.Grid.Rows}): {view.Layouts.Count} layout(s), {view.FirstLayout.Grid.Cols}x{view.FirstLayout.Grid.Rows}, bound {view.FirstLayout.Bound}");
+        var seedBoxes = Boxes(view.FirstLayout);
+
+        // Shown on the third display too: it shows a preview, and nothing is stored.
+        var stored = ViewsJson(host);
+        host.ShowView(SmallId, sizes.Id);
+        desk.Show(small);
+        await desk.ReadyAsync("the view shown on the small display").ConfigureAwait(true);
+        host.SettleSurfaces();
+        await desk.ReadyAsync("the small display settled").ConfigureAwait(true);
+        var preview = host.ShownLayout(view, small.Surface);
+        check(!view.Layouts.Contains(preview) && preview.Grid == small.Surface.Grid, $"  the 1920x1080 display shows a preview of {preview.Grid.Cols}x{preview.Grid.Rows}, not stored");
+        check(ReferenceEquals(host.ShownLayout(view, left.Surface), view.FirstLayout), "  the left display shows the view's layout of its size");
+        check(ViewsJson(host) == stored, "  showing the view on the second size stored nothing");
+        foreach (var (surface, name) in new[] { (left, "left"), (small, "small") })
+        {
+            OnGridLines(surface, view, name, check);
+        }
+
+        foreach (var (surface, name) in new[] { (left, "left"), (small, "small") })
+        {
+            await Picture(surface, Path.Combine(outDir, $"display-sizes-{name}.png")).ConfigureAwait(true);
+        }
+
+        // The first move on the preview saves exactly it, with the move.
+        var moved = clocks[2].Id;
+        var expected = Boxes(preview);
+        var at = preview.Find(moved)!.Rect;
+        var to = LayoutGrids.OnLines(at with { X = at.X - (20.0 / preview.Grid.Cols), Y = at.Y - (10.0 / preview.Grid.Rows) }, preview.Grid);
+        expected[moved] = to;
+        host.Land(small, [new Landing(moved, to)], UndoAction.Move);
+        await desk.ReadyAsync("a move on the preview").ConfigureAwait(true);
+        var saved = view.Layouts.FirstOrDefault(l => l.Grid == small.Surface.Grid);
+        check(view.Layouts.Count == 2 && saved is not null && Same(Boxes(saved), expected),
+            $"  the first move on the preview stored exactly it with the move: {view.Layouts.Count} layouts" + (saved is null ? string.Empty : $", the new {saved.Grid.Cols}x{saved.Grid.Rows}"));
+        check(Same(Boxes(view.FirstLayout), seedBoxes), "  the left display's layout kept every box");
+        OnGridLines(small, view, "small, saved", check);
+
+        // A size change and back: nothing stored, the old size shows the old layout exactly.
+        stored = ViewsJson(host);
+        var savedBoxes = saved is null ? [] : Boxes(saved);
+        var other = StandInDesktop.OffScreen(1600, 900, left: 2 * 2560);
+        small.UpdateMonitor(new MonitorTarget(SmallId, IdResolved: true, SmallId, other, other, IsPrimary: false));
+        host.SettleSurfaces();
+        await desk.ReadyAsync("the small display made 1600x900").ConfigureAwait(true);
+        var shownThen = host.ShownLayout(view, small.Surface);
+        check(ViewsJson(host) == stored && !view.Layouts.Contains(shownThen), $"  made 1600x900 the display shows a preview of {shownThen.Grid.Cols}x{shownThen.Grid.Rows} and nothing is stored");
+        small.UpdateMonitor(new MonitorTarget(SmallId, IdResolved: true, SmallId, smallBounds, smallBounds, IsPrimary: false));
+        host.SettleSurfaces();
+        await desk.ReadyAsync("the small display back at 1920x1080").ConfigureAwait(true);
+        check(ViewsJson(host) == stored, "  back at 1920x1080 the stored state is byte for byte what it was");
+        var back = host.ShownLayout(view, small.Surface);
+        var painted = true;
+        foreach (var (id, box) in savedBoxes)
+        {
+            painted &= small.CardFor(id) is { } card && Near(Canvas.GetLeft(card), small.Metrics.Origin.X + (box.X * small.Metrics.Width))
+                && Near(Canvas.GetTop(card), small.Metrics.Origin.Y + (box.Y * small.Metrics.Height))
+                && Near(card.Width, box.W * small.Metrics.Width) && Near(card.Height, box.H * small.Metrics.Height);
+        }
+
+        check(ReferenceEquals(back, saved) && painted, "  the old size shows the old layout exactly as stored, every card at its stored box");
+        check(view.Layouts.Count == 2 && Same(Boxes(view.FirstLayout), seedBoxes) && view.FirstLayout.Grid == left.Surface.Grid, "  the seed was bound once: the first display's layout is as the seed left it");
+    }
+
+    /// <summary>[S-19622] Every card of <paramref name="view"/> on <paramref name="surface"/> with its four edges on grid lines' pixels.</summary>
+    private static void OnGridLines(DesktopWindow surface, ViewState view, string name, Action<bool, string> check)
+    {
+        var metrics = surface.Metrics;
+        var scale = surface.Monitor.Bounds.Width / metrics.Display.Width;
+        var off = new List<string>();
+        foreach (var widget in view.Widgets)
+        {
+            if (surface.CardFor(widget.Id) is not { } card)
+            {
+                off.Add(widget.Id + " (no card)");
+                continue;
+            }
+
+            var (x, y) = (Canvas.GetLeft(card) - metrics.Origin.X, Canvas.GetTop(card) - metrics.Origin.Y);
+            if (!OnLine(x, scale) || !OnLine(y, scale) || !OnLine(x + card.Width, scale) || !OnLine(y + card.Height, scale))
+            {
+                off.Add($"{widget.Id} at {x:0.##},{y:0.##} {card.Width:0.##}x{card.Height:0.##}");
+            }
+        }
+
+        check(off.Count == 0, $"  {name}: every card's edges are grid lines' pixels" + (off.Count == 0 ? string.Empty : ": off " + string.Join("; ", off)));
+    }
+
+    /// <summary>A DIP from the layout's corner that is a grid line's device pixel (the line's DIP to its pixel, half up).</summary>
+    private static bool OnLine(double dip, double scale)
+    {
+        var line = Math.Round(dip / GridGeometry.CellDip);
+        return Math.Abs((dip * scale) - Math.Floor((line * GridGeometry.CellDip * scale) + 0.5)) < 0.51;
+    }
+
+    private static bool Near(double a, double b) => Math.Abs(a - b) < 0.51;
+
+    private static Dictionary<string, FracRect> Boxes(ViewLayout layout) => layout.Widgets.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
+
+    private static bool Same(Dictionary<string, FracRect> a, Dictionary<string, FracRect> b)
+        => a.Count == b.Count && a.All(pair => b.TryGetValue(pair.Key, out var other) && other == pair.Value);
+
+    /// <summary>The views as the state file stores them.</summary>
+    private static string ViewsJson(AppHost host)
+        => System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(host.State, StateJson.AppState))!["views"]!.ToJsonString();
 
     /// <summary>The display's own work area in the surface's DIPs.</summary>
     private static DipRect WorkDips(DesktopWindow surface)

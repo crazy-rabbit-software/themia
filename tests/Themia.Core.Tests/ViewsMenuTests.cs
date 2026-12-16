@@ -79,10 +79,6 @@ public sealed class ViewsMenuTests
         public void SetDesktopIcons(string viewId, ViewDesktopIcons value) => Log.Add($"icons {viewId} {value}");
 
         public void ShowDesktopItem(string viewId, string key, bool shown) => Log.Add($"{(shown ? "show" : "hide")} {key} on {viewId}");
-
-        public SizeDip? DisplaySize { get; set; }
-
-        public void FitToDisplay(string viewId) => Log.Add("fit " + viewId);
     }
 
     private static readonly string Work = ViewsMenu.Keys.View("work");
@@ -363,73 +359,5 @@ public sealed class ViewsMenuTests
         // Nothing on the desktop: one note says so.
         host.DesktopItems = [];
         Assert.IsType<SettingsNote>(Assert.Single(In<SettingsSubmenu>(host, "work", ViewsMenu.Keys.ChosenIcons("work")).Lines));
-    }
-
-    // ---- [S-19350] Fit to this display -------------------------------------------------------------------------------
-
-    [Fact]
-    public void S19350_fit_to_this_display_shows_where_the_display_is_another_shape_and_fits_the_view_through_the_host()
-    {
-        var host = new FakeHost { DisplaySize = new SizeDip(2560, 1600) };
-        host.State.FindView("work")!.OnlyLayout().Bind(Themia.Core.Geometry.LayoutGrids.Of(new SizeDip(1920, 1080)));
-
-        var fit = In<SettingsCommand>(host, "work", ViewsMenu.Keys.Fit("work"));
-        fit.Run();
-
-        Assert.Equal(Str.SettingsPages_Views_FitHere.Text(), fit.Text);
-        Assert.Equal(Str.SettingsPages_Views_FitHereCaption.Text(), fit.Caption);
-        Assert.Equal(ViewsMenu.Keys.Fit("work"), Card(host, "work").Lines[^1].Key);
-        Assert.Equal(["fit work"], host.Log);
-        Assert.Equal(0, host.Mutations);
-    }
-
-    [Theory]
-    [InlineData(1920, 1080, 3840, 2160)] // the same shape, larger: the zoom alone differs
-    [InlineData(1920, 1080, 1920, 1080)] // the screen it was made on
-    [InlineData(1920, 1080, 1920.4, 1080)] // a DIP's rounding is no other shape
-    [InlineData(1920, 1080, 1366, 768)] // nearly the shape: the fitted screen (1920.9 x 1080) has the view's grid
-    public void S19350_no_fit_line_where_there_is_nothing_to_do(double madeW, double madeH, double displayW, double displayH)
-    {
-        var host = new FakeHost { DisplaySize = new SizeDip(displayW, displayH) };
-        host.State.FindView("work")!.OnlyLayout().Bind(Themia.Core.Geometry.LayoutGrids.Of(new SizeDip(madeW, madeH)));
-
-        Assert.DoesNotContain(Card(host, "work").Lines, l => l.Key == ViewsMenu.Keys.Fit("work"));
-    }
-
-    [Fact]
-    public void S19350_no_fit_line_before_the_display_settles_or_the_view_has_a_screen()
-    {
-        var unsettled = new FakeHost();
-        unsettled.State.FindView("work")!.OnlyLayout().Bind(Themia.Core.Geometry.LayoutGrids.Of(new SizeDip(1920, 1080)));
-        var unmade = new FakeHost { DisplaySize = new SizeDip(2560, 1600) };
-
-        Assert.DoesNotContain(Card(unsettled, "work").Lines, l => l.Key == ViewsMenu.Keys.Fit("work"));
-        Assert.DoesNotContain(Card(unmade, "work").Lines, l => l.Key == ViewsMenu.Keys.Fit("work"));
-    }
-
-    [Theory]
-    [InlineData(1920, 1080, 2560, 1600, 1920, 1200)]
-    [InlineData(1920, 1080, 1366, 768, 1920.9375, 1080)]
-    [InlineData(1920, 1080, 1080, 1920, 1920, 3410)]
-    [InlineData(1920, 1080, 3440, 1440, 2580, 1080)]
-    public void S19351_the_view_is_fitted_to_the_displays_shape_at_the_zoom_it_shows_it_at(double madeW, double madeH, double displayW, double displayH, double w, double h)
-    {
-        var made = new SizeDip(madeW, madeH);
-        var display = new SizeDip(displayW, displayH);
-        var target = ViewFit.Target(made, display);
-        var zoom = new ScreenMetrics(madeW, madeH) { Shown = display }.Zoom;
-
-        if (GridGeometry.GridDims(new ScreenMetrics(w, h)) == GridGeometry.GridDims(new ScreenMetrics(madeW, madeH)))
-        {
-            Assert.Null(target);
-            return;
-        }
-
-        Assert.Equal(w, target!.Value.Width, 3);
-        Assert.Equal(h, target.Value.Height, 3);
-        Assert.Equal(zoom, new ScreenMetrics(target.Value.Width, target.Value.Height) { Shown = display }.Zoom, 9);
-        // [S-19621] The display's shape in whole cells: short of it by under a cell (3413.33 is 3410).
-        Assert.InRange((displayW / zoom) - target.Value.Width, -1e-9, GridGeometry.CellDip);
-        Assert.InRange((displayH / zoom) - target.Value.Height, -1e-9, GridGeometry.CellDip);
     }
 }

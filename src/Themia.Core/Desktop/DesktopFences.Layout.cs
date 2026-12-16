@@ -266,7 +266,7 @@ public static partial class DesktopFences
     /// never a fence's. The caller lays the fences after (<see cref="Lay"/>). Returns how many icons changed fence, place in
     /// one, or stepped off a fence.
     /// </summary>
-    public static int Land(ViewLayout layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box)
+    public static int Land(ViewLayout layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, Func<ViewLayout, LayoutMetrics>? metricsOf = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(moved);
@@ -325,7 +325,7 @@ public static partial class DesktopFences
         {
             foreach (var other in layout.View.Layouts.Where(l => !ReferenceEquals(l, layout)))
             {
-                DesktopArrivals.StandFree(other, left);
+                DesktopArrivals.StandFree(other, left, LayoutScreens.WriteScreen(other, metricsOf));
             }
         }
 

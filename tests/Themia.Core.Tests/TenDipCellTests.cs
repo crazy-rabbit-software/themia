@@ -85,15 +85,6 @@ public sealed class TenDipCellTests
     }
 
     [Fact]
-    public void S19621_a_made_on_screen_is_counted_in_whole_cells_too()
-    {
-        var shown = GridGeometry.ViewScreen(Display(1920, 1080, 1), new SizeDip(1536, 864));
-
-        Assert.Equal((1530.0, 860.0), (shown.Width, shown.Height));
-        Assert.Equal(new GridSpace(153, 86), GridGeometry.GridDims(shown));
-    }
-
-    [Fact]
     public void S19621_nothing_is_placed_in_the_strip_but_a_widget_hung_over_the_edge_may_reach_into_it()
     {
         var screen = Display(1920, 1080, 1.25);

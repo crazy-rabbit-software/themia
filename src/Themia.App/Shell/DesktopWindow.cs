@@ -311,6 +311,9 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     /// <summary>[S-19345] A fence's title bar and box in its card's content DIPs on this display; null where its metrics cannot be read.</summary>
     internal Themia.Sdk.WinUI.FenceCellsDip? FenceCellsHere(string fenceId) => Metrics.IsUsable ? _host.Cells(fenceId, Metrics) : null;
 
+    /// <summary>[S-13043] [S-19610] A fence of this display's view scrolled by whole rows from the row this display shows.</summary>
+    internal void ScrollFenceHere(string fenceId, int rows) => _host.Scroll(fenceId, rows, this);
+
     /// <summary>The id of the view this surface is currently showing.</summary>
     public string CurrentViewId => ViewForThisMonitor(_host.State).Id;
 

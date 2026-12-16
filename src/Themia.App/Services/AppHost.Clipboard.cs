@@ -116,7 +116,12 @@ internal sealed partial class AppHost
 
         Mutate(state =>
         {
-            var layout = EditLayout(view, surface);
+            // [S-19604] The drawing order is the layout's: a preview is saved by it.
+            if (EditLayout(view, surface) is not { } layout)
+            {
+                return;
+            }
+
             foreach (var id in ids)
             {
                 // ignore: false only means that widget was already at the front (back)

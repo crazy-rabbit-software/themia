@@ -214,6 +214,9 @@ internal sealed partial class AppHost
 
         ForgetMetrics();
 
+        // [S-19602] [S-19608] A display of another size shows its size's layout or a preview: nothing is written.
+        RefreshPreviews();
+
         // [S-849] Every surface is checked against its monitor whether or not the monitor changed: a
         // DPI change resizes the window to the rect Windows suggests, and that is not the monitor.
         foreach (var window in _windows)

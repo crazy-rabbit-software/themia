@@ -274,8 +274,8 @@ internal static partial class UiBench
         foreach (var name in new[] { "Work", "Play" })
         {
             var other = ViewState.Create(name);
-            other.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.1, 0.1)), other.Layouts[0], LayoutScreens.Unshown);
-            other.Add(WidgetInstance.Create(new WidgetId("memory"), new FracRect(0.3, 0.1, 0.1, 0.1)), other.Layouts[0], LayoutScreens.Unshown);
+            ScratchViews.Place(other, WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.1, 0.1)));
+            ScratchViews.Place(other, WidgetInstance.Create(new WidgetId("memory"), new FracRect(0.3, 0.1, 0.1, 0.1)));
             others.Add(other);
         }
 
@@ -292,7 +292,7 @@ internal static partial class UiBench
             var view = ViewState.Create($"View {state.Views.Count + 1}");
             for (var i = 0; i < kinds.Length; i++)
             {
-                view.Add(WidgetInstance.Create(new WidgetId(kinds[i]), new FracRect(0.05 + (0.07 * i), 0.1, 0.06, 0.1)), view.Layouts[0], LayoutScreens.Unshown);
+                ScratchViews.Place(view, WidgetInstance.Create(new WidgetId(kinds[i]), new FracRect(0.05 + (0.07 * i), 0.1, 0.06, 0.1)));
             }
 
             state.Views.Add(view);
