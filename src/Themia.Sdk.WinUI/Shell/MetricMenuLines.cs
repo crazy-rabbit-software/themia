@@ -26,7 +26,7 @@ public static class MetricMenuLines
             return null;
         }
 
-        return WidgetMenuLines.Shared(SharedSettings.MetricTrend, menu.Choice(Glyphs.ChartType, Str.Metric_Trend.Text(),
+        return WidgetMenuLines.Shared(SharedSettings.MetricTrend, menu.Choice(Glyphs.TrendUp, Str.Metric_Trend.Text(),
             [.. offered.Select(trend => (trend, Label(trend)))],
             MetricRules.Effective(config),
             trend => config.Trend = trend));
