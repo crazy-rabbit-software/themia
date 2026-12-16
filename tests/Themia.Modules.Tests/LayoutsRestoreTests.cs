@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Storage;
@@ -128,6 +129,35 @@ public sealed class LayoutsRestoreTests : IDisposable
         Assert.Same(view.Find("a"), view.Layouts[1].Find("a")!.Widget);
         Assert.All(layouts.Zip(view.Layouts), pair => Assert.Same(pair.First, pair.Second));
         Assert.Same(kept, view.Layouts[1].Find("c"));
+        Assert.Empty(view.CheckInvariants());
+    }
+
+    [Fact]
+    public void S19600_a_change_taken_back_restores_both_layouts_on_the_same_objects()
+    {
+        var (state, view) = TwoLayouts();
+        var writer = new StateWriter(state, new AppStateStore(Path.Combine(_dir, "state.json")), () => { });
+        writer.StartHistory();
+        var json = JsonSerializer.Serialize(state, StateJson.AppState);
+        var shape = Shape(view);
+        var objects = Objects(view);
+
+        var written = writer.Write(
+            s =>
+            {
+                Rearrange(s.Views[0]);
+                s.Views[0].Remove("b");
+                s.Views[0].Find("a")!.Scale = 2;
+                throw new InvalidOperationException("a command's bug");
+            },
+            UndoAction.Move);
+
+        Assert.False(written);
+        Assert.Equal(json, JsonSerializer.Serialize(state, StateJson.AppState));
+        Assert.Same(view, Assert.Single(state.Views));
+        Assert.Equal(shape, Shape(view));
+        SameObjects(objects, view);
+        Assert.Equal(1.0, view.Find("a")!.Scale);
         Assert.Empty(view.CheckInvariants());
     }
 

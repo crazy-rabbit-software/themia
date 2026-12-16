@@ -24,9 +24,11 @@ public sealed class WeatherNowFoldTests
     {
         var root = JsonNode.Parse(Fixture())!.AsObject();
         var widgets = root["views"]![0]!["widgets"]!.AsArray();
+        var boxes = root["views"]![0]!["layouts"]![0]!["boxes"]!.AsArray();
         foreach (var (id, kind, x, y, w, h) in added)
         {
-            widgets.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "x": {{x}}, "y": {{y}}, "w": {{w}}, "h": {{h}}, "config": { "kind": "{{kind}}", {{Place}} } }"""));
+            widgets.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "config": { "kind": "{{kind}}", {{Place}} } }"""));
+            boxes.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "x": {{x}}, "y": {{y}}, "w": {{w}}, "h": {{h}} }"""));
         }
 
         return StateDocument.Parse(root.ToJsonString());

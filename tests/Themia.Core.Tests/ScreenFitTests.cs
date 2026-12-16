@@ -50,7 +50,7 @@ public sealed class ScreenFitTests
     {
         var state = AppState.CreateDefault();
         var node = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(state, StateJson.AppState))!;
-        node["views"]![0]!["madeOn"] = System.Text.Json.Nodes.JsonNode.Parse(madeOn);
+        node["views"]![0]!["layouts"]![0]!["madeOn"] = System.Text.Json.Nodes.JsonNode.Parse(madeOn);
 
         var result = StateDocument.Parse(node.ToJsonString());
 

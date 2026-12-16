@@ -374,7 +374,7 @@ public sealed class AppStateStoreTests : IDisposable
     /// </summary>
     private const string UnknownNamesDocument = """
         {
-          "schemaVersion": 1,
+          "schemaVersion": 2,
           "activeViewId": "v",
           "design": { "borderStyle": "wavy", "fontScale": 1.25 },
           "preferences": { "language": "klingon", "lockWidgets": true },
@@ -384,9 +384,9 @@ public sealed class AppStateStoreTests : IDisposable
               "id": "v",
               "name": "Desk",
               "widgets": [
-                { "id": "c", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2, "align": "diagonal", "config": { "kind": "clock" } },
-                { "id": "d", "x": 0.4, "y": 0.1, "w": 0.2, "h": 0.2, "config": { "kind": "clock", "offsetMode": "sideways" } }
-              ]
+                { "id": "c", "align": "diagonal", "config": { "kind": "clock" } },
+                { "id": "d", "config": { "kind": "clock", "offsetMode": "sideways" } }
+              ], "layouts": [ { "boxes": [ { "id": "c", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2 }, { "id": "d", "x": 0.4, "y": 0.1, "w": 0.2, "h": 0.2 } ] } ]
             }
           ]
         }
@@ -425,16 +425,16 @@ public sealed class AppStateStoreTests : IDisposable
     /// </summary>
     private const string WrongTypesDocument = """
         {
-          "schemaVersion": 1,
+          "schemaVersion": 2,
           "activeViewId": "v",
           "views": [
             {
               "id": "v",
               "name": "Desk",
               "widgets": [
-                { "id": "b", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2, "config": { "kind": "bluetooth", "gap": true } },
-                { "id": "c", "x": 0.4, "y": 0.1, "w": 0.2, "h": 0.2, "config": { "kind": "clock", "timeZoneId": 3 } }
-              ]
+                { "id": "b", "config": { "kind": "bluetooth", "gap": true } },
+                { "id": "c", "config": { "kind": "clock", "timeZoneId": 3 } }
+              ], "layouts": [ { "boxes": [ { "id": "b", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2 }, { "id": "c", "x": 0.4, "y": 0.1, "w": 0.2, "h": 0.2 } ] } ]
             }
           ]
         }
@@ -466,17 +466,17 @@ public sealed class AppStateStoreTests : IDisposable
     /// </summary>
     private const string RemovedKindsDocument = """
         {
-          "schemaVersion": 1,
+          "schemaVersion": 2,
           "activeViewId": "v",
           "views": [
             {
               "id": "v",
               "name": "Desk",
               "widgets": [
-                { "id": "calc", "kind": "Calculator", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2, "config": { "kind": "calculator", "decimals": 4 } },
-                { "id": "g", "kind": "Group", "x": 0.4, "y": 0.1, "w": 0.4, "h": 0.5, "header": "Left", "config": { "kind": "group", "collapsed": true } },
-                { "id": "member", "kind": "Clock", "parentId": "g", "x": 0.45, "y": 0.2, "w": 0.2, "h": 0.15, "config": { "kind": "clock" } }
-              ]
+                { "id": "calc", "kind": "Calculator", "config": { "kind": "calculator", "decimals": 4 } },
+                { "id": "g", "kind": "Group", "header": "Left", "config": { "kind": "group", "collapsed": true } },
+                { "id": "member", "kind": "Clock", "parentId": "g", "config": { "kind": "clock" } }
+              ], "layouts": [ { "boxes": [ { "id": "calc", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2 }, { "id": "g", "x": 0.4, "y": 0.1, "w": 0.4, "h": 0.5 }, { "id": "member", "x": 0.45, "y": 0.2, "w": 0.2, "h": 0.15 } ] } ]
             }
           ]
         }

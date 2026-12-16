@@ -26,8 +26,9 @@ public sealed class GraphMergeTests
         var root = JsonNode.Parse(Fixture())!.AsObject();
         var widgets = root["views"]![0]!["widgets"]!.AsArray();
         var widget = widgets.Single(w => (string?)w!["id"] == "w00")!;
-        widget["x"] = 0.25;
-        widget["y"] = 0.5;
+        var box = root["views"]![0]!["layouts"]![0]!["boxes"]!.AsArray().Single(b => (string?)b!["id"] == "w00")!;
+        box["x"] = 0.25;
+        box["y"] = 0.5;
         widget["config"] = JsonNode.Parse(config);
         return StateDocument.Parse(root.ToJsonString());
     }

@@ -82,18 +82,23 @@ public sealed class RainNextHourTests
         // The Rain group as the split placed it: the sentence over the graph over the total; a total elsewhere alone.
         var document = JsonNode.Parse("""
             { "views": [ { "name": "Home", "widgets": [
-                { "id": "o", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.05, "config": { "kind": "rainOutlook", "latitude": 47.4, "longitude": 8.5 } },
-                { "id": "g", "x": 0.1, "y": 0.15, "w": 0.2, "h": 0.08, "config": { "kind": "rainNextHour", "latitude": 47.4, "longitude": 8.5 } },
-                { "id": "t", "x": 0.1, "y": 0.23, "w": 0.2, "h": 0.03, "config": { "kind": "rainTotal", "latitude": 47.4, "longitude": 8.5, "trend": "None" } },
-                { "id": "lone", "x": 0.6, "y": 0.6, "w": 0.2, "h": 0.03, "config": { "kind": "rainTotal" } }
-            ] } ] }
+                { "id": "o", "config": { "kind": "rainOutlook", "latitude": 47.4, "longitude": 8.5 } },
+                { "id": "g", "config": { "kind": "rainNextHour", "latitude": 47.4, "longitude": 8.5 } },
+                { "id": "t", "config": { "kind": "rainTotal", "latitude": 47.4, "longitude": 8.5, "trend": "None" } },
+                { "id": "lone", "config": { "kind": "rainTotal" } }
+            ], "layouts": [ { "boxes": [ { "id": "o", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.05 }, { "id": "g", "x": 0.1, "y": 0.15, "w": 0.2, "h": 0.08 }, { "id": "t", "x": 0.1, "y": 0.23, "w": 0.2, "h": 0.03 }, { "id": "lone", "x": 0.6, "y": 0.6, "w": 0.2, "h": 0.03 } ] } ] } ] }
             """)!;
 
         var notes = KindMerges.Replace(document);
 
         var widgets = document["views"]![0]!["widgets"]!.AsArray();
-        static (string, string, double, double, double, double) Row(JsonNode? w)
-            => ((string)w!["id"]!, (string)w["config"]!["kind"]!, Math.Round((double)w["x"]!, 6), Math.Round((double)w["y"]!, 6), Math.Round((double)w["w"]!, 6), Math.Round((double)w["h"]!, 6));
+        var boxes = document["views"]![0]!["layouts"]![0]!["boxes"]!.AsArray();
+        (string, string, double, double, double, double) Row(JsonNode? w)
+        {
+            var b = boxes.Single(b => (string)b!["id"]! == (string)w!["id"]!)!;
+            return ((string)w!["id"]!, (string)w["config"]!["kind"]!, Math.Round((double)b["x"]!, 6), Math.Round((double)b["y"]!, 6), Math.Round((double)b["w"]!, 6), Math.Round((double)b["h"]!, 6));
+        }
+
         Assert.Equal([("g", "rainNextHour", 0.1, 0.1, 0.2, 0.16), ("lone", "rainNextHour", 0.6, 0.6, 0.2, 0.03)], widgets.Select(Row));
         Assert.Equal(2, notes.Count);
     }
