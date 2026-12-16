@@ -10,7 +10,9 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -29,21 +31,28 @@ namespace Themia.App.Widgets;
 /// touches the machine ([S-1251]): it shows a made-up reading.
 /// </para>
 /// <para>
-/// <b>Styles</b> ([S-3916]): the family's Tile block in its three looks (tile, round, switch,
-/// [S-6715]). Only the drawing differs; the whole slot stays the hit target in every style, so the
-/// click gate, the keys and edit mode are one path.
+/// <b>Styles</b> ([S-3916]): the button ([S-18657], the family's Tile block) in its looks tile and round ([S-6715]), and
+/// [S-16706] Switch, the thin row item with its switch (<see cref="QuickToggleFace"/>). Only the drawing differs; the whole
+/// slot stays the hit target in every style (the switch a second way in), so the click gate, the keys and edit mode are one
+/// path. On the thin row the card lights as the one item under the pointer (<see cref="LinkLook.Opens"/>, WR-92).
 /// </para>
 /// </summary>
 public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetCorners
 {
-    /// <summary>[S-5700] It owns its top edge: the whole tile is the switch, padded by itself.</summary>
-    public bool OwnsTopEdge => true;
+    /// <summary>[S-5700] The button owns its top edge, padded by itself; [S-16706] the thin row stands under the card's.</summary>
+    public bool OwnsTopEdge => !_thin;
 
     private const string Scope = "toggles";
 
     private QuickToggle _toggle = QuickToggle.Wifi;
     private readonly IWidgetHost _host;
     private readonly TileBlock _tile = new() { Padding = Family.Inset };
+
+    /// <summary>[S-16706] The Switch style's item on the thin row.</summary>
+    private readonly ItemFace _face;
+
+    /// <summary>[S-16706] Whether the style is the thin row (Switch) rather than the button.</summary>
+    private bool _thin;
     private ToggleGate _switch = new();
 
     private IWidgetSurface? _surface;
@@ -57,7 +66,10 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     public QuickToggleView(IWidgetHost host)
     {
         _host = host;
+        _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
+        _face.In(new FixedBase(ItemBase.Thin));
         Children.Add(_tile);
+        Children.Add(_face);
 
         // The whole slot is hit-testable, edge to edge: the tile is the switch.
         Background = Family.Brush(ColourRole.Clear);
@@ -116,7 +128,7 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         AutomationProperties.SetName(this, QuickToggleRules.Name(_toggle));
     }
 
-    /// <summary>[S-16700] [S-3916] The target (its Toggles line) and the style: the Tile block's look.</summary>
+    /// <summary>[S-16700] [S-3916] The target (its Toggles line) and the style: the Tile block's look, or the thin row.</summary>
     public void ApplyConfig(WidgetConfig config)
     {
         if (!_detached && Targeted(config) is var target && target != _toggle)
@@ -125,13 +137,11 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
             Follow();
         }
 
-        var style = config is QuickToggleConfig { Style: var chosen } && Enum.IsDefined(chosen) ? chosen : QuickToggleStyle.Tile;
-        _tile.Look = style switch
-        {
-            QuickToggleStyle.Round => TileLook.Round,
-            QuickToggleStyle.Switch => TileLook.Switch,
-            _ => TileLook.Tile,
-        };
+        var look = config is QuickToggleConfig { Style: var chosen } toggle && Enum.IsDefined(chosen) ? toggle.Look : TileLook.Tile;
+        _thin = look is null;
+        _tile.Look = look ?? TileLook.Tile;
+        _tile.Visibility = _thin ? Visibility.Collapsed : Visibility.Visible;
+        _face.Visibility = _thin ? Visibility.Visible : Visibility.Collapsed;
         Lay();
     }
 
@@ -139,6 +149,7 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        _face.Size(area);
         Lay();
     }
 
@@ -174,7 +185,7 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
     /// [S-3906] [S-11882] The Tile block in the card's inset, centred in its box: the glyph on the step the
     /// box holds above the name and the state line (<see cref="TileRules.Face"/>), both planned whatever
     /// they say so switching moves nothing. A box with no room for the words is the glyph alone (the name
-    /// is the tooltip, the state the fill); the switch's row keeps its lines.
+    /// is the tooltip, the state the fill). [S-16706] The thin row is laid by its base: only drawn again.
     /// </summary>
     private void Lay()
     {
@@ -183,7 +194,12 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
             return;
         }
 
-        var row = _tile.Look == TileLook.Switch;
+        if (_thin)
+        {
+            Paint();
+            return;
+        }
+
         var natural = TileRules.Sizing(_tile.Look, stateLine: false).Natural;
         var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height) : (natural.Width, natural.Height);
         // [S-17151] The name alone, no On/Off line under it in any look (owner, 2026-11-23: "from the toggles and the buttons
@@ -191,10 +207,9 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         var locale = Strings.Current;
         var plan = TileBlock.Plan(QuickToggleRules.Name(locale, _toggle), [], width - (2 * FamilySpace.Inset));
         var face = TileRules.Face(width, height, stateLine: false, nameLines: plan.NameLines, nameWidth: plan.Width, stateLines: 0);
-        var texted = row || face.Texted;
-        // [S-12806] A box too small for the family's inset gives it up round the glyph (its switch row keeps it).
-        _tile.Padding = new Thickness(row ? FamilySpace.Inset : face.Inset);
-        _tile.Use(face.Glyph, width - (2 * FamilySpace.Inset), label: texted, state: false, face.Name, face.State, row ? 0 : face.Mark, plan.Width, 0);
+        // [S-12806] A box too small for the family's inset gives it up round the glyph.
+        _tile.Padding = new Thickness(face.Inset);
+        _tile.Use(face.Glyph, width - (2 * FamilySpace.Inset), label: face.Texted, state: false, face.Name, face.State, face.Mark, plan.Width, 0);
         Paint();
     }
 
@@ -214,9 +229,18 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         var look = _switch.Look(reading);
         var live = look is ToggleLook.On or ToggleLook.Off;
 
-        var stateLine = StateNow(locale);
-        _tile.Show(QuickToggleRules.Glyph(_toggle, on: look != ToggleLook.Off), QuickToggleRules.Name(locale, _toggle), stateLine, QuickToggleRules.Tile(look));
-        _tile.Face(!live ? ItemState.Rest : _pressed ? ItemState.Pressed : _hover ? ItemState.Hover : ItemState.Rest);
+        var pointed = !live ? ItemState.Rest : _pressed ? ItemState.Pressed : _hover ? ItemState.Hover : ItemState.Rest;
+        if (_thin)
+        {
+            // [S-16706] The item on the thin row; the card lit as that one item under the pointer (WR-92: only while a click acts).
+            _face.Show(QuickToggleFace.Item(locale, _toggle, reading, look, _switch.Refused, OnSwitch), new ItemDraw([], QuickToggleFace.Shape));
+            LinkLook.Opens(this, Inert ? ItemState.Rest : pointed);
+        }
+        else
+        {
+            _tile.Show(QuickToggleRules.Glyph(_toggle, on: look != ToggleLook.Off), QuickToggleRules.Name(locale, _toggle), StateNow(locale), QuickToggleRules.Tile(look));
+            _tile.Face(pointed);
+        }
 
         var tooltip = QuickToggleRules.Tooltip(locale, _toggle, reading, look, _switch.Refused);
         ToolTipService.SetToolTip(this, tooltip);
@@ -341,6 +365,18 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         Paint();
     }
 
+    /// <summary>[S-16706] The item's switch flipped: the same click as a press on the card, never in edit mode.</summary>
+    private void OnSwitch()
+    {
+        if (Inert)
+        {
+            Paint();
+            return;
+        }
+
+        _ = PressAsync();
+    }
+
     /// <summary>The shared source moved; on this view's thread.</summary>
     private void OnChanged() => Paint();
 
@@ -350,4 +386,14 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         AutomationProperties.SetName(this, QuickToggleRules.Name(_toggle));
         Lay();
     }
+}
+
+/// <summary>[S-16706] [S-17403] A single item drawn on the one base the view's style decides: no shared base line, no tile value.</summary>
+internal sealed class FixedBase(ItemBase on) : IItemBase
+{
+    public ItemBase Base { get; set; } = on;
+
+    bool IItemBase.OffersBase => false;
+
+    public ReadoutText? TileWidest(Locale locale) => null;
 }

@@ -7046,7 +7046,8 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
   Explorer, the service hosts, Search, Task Manager, Notepad, Settings ...), each with its executable
   where Windows keeps it (`ProcessSample.Image`), so Top processes draws their real icons; a read that
   knows a process's image is not asked for it by pid. Grouping keeps the image.
-- **[S-1919]** Styles ([S-6000]): one `PowerButtonStyle` on the base `PowerButtonConfig`, shared by all
+- **[S-1919]** *(Amended 2026-12-16 by [S-17403]: a third style, **Thin row** (`thin`), the thin row item; Tile and Round stay
+  as written here, the button, [S-18657].)* Styles ([S-6000]): one `PowerButtonStyle` on the base `PowerButtonConfig`, shared by all
   seven kinds: **Tile** (the default, [S-1911], [S-1912]) and **Round button** (`round`), named,
   labelled and drawn as the toggles' Round style ([S-3917]: the Tile block's round look). The circle
   is the item layer's tile (a power button is never on, so never the accent) holding the icon in the
@@ -12947,7 +12948,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   for at its parent, the parent armed first and the key looked for after it, and on a parent's
   signal the parent asked again before the key is looked for (`KeyFollow`), so a key coming back in
   between is never lost behind a parent that will not signal again.
-- **[S-3916]** Styles ([S-6000]): one `QuickToggleStyle` on `QuickToggleConfig`, shared by
+- **[S-3916]** *(Amended 2026-12-16 by [S-16706]: Switch (`switch`) is the thin row item with its switch; Tile and Round stay
+  the Tile block's looks, the button, [S-18657].)* Styles ([S-6000]): one `QuickToggleStyle` on `QuickToggleConfig`, shared by
   all thirteen targets (never an enum per target): **Tile** (the default, [S-3904]..[S-3906]), **Round
   button** (`round`, [S-3917]) and **Switch** ([S-3918]), the Tile block's three looks. Every style is
   drawn over the same whole-tile hit target, so the click gate ([S-3905]), Space/Enter under the
@@ -12960,7 +12962,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   accent (the subtle fills over it on hover and press) with the icon on it, the name primary; off, the
   circle is the item layer's tile with its hover and press fills; not known, every part secondary;
   unavailable, every part disabled. The tile behind it stays clear.
-- **[S-3918]** Switch (the Tile block's switch look, [S-6736]): a row centred in the tile's height:
+- **[S-3918]** *(Replaced 2026-12-16 by [S-16706]: the Switch style is the thin row item, its switch the item's control,
+  live, no state line; its name gives way down to the glyph and the switch.)* Switch (the Tile block's switch look, [S-6736]): a row centred in the tile's height:
   [icon 16] 8 [name, Body, over its state, Caption] 12 [Windows' toggle switch, 40 × 20], the switch
   drawn by WinUI's own control, inert (`IsHitTestVisible` off), so the tile stays the one hit
   target. Off, the switch off; on, the switch on (its track the accent); unavailable, the switch
@@ -16661,6 +16664,12 @@ item base's machinery above draws them; what each base is stands in one place, t
   and the power button's Thin row use it ([S-17150]: "the switch style should be able to be even narrower"). The
   switch's 12 before it stays (`ItemView`'s controls margin), so a switch row's least is 100 (the old Switch look's was 88).
   Tests `ItemBasesTests.S18656_`.
+- **[S-18657]** **The button** is a base of its own (owner, 2026-12-16, WR-101: "you can also create a new base / new base
+  designs if they are too different"): the Tile block's face (`TileBlock`, `TileRules`), its glyph in its shape with the name
+  under it, in the looks Tile (the whole tile filled while on) and Round (a circle filled while on), pressed as one button,
+  scaled with its card down to its glyph alone (20 x 20, [S-12806]). It is the base of the quick toggles' and the power
+  buttons' Tile and Round styles ([S-3916], [S-1919], [S-17152]); the icon base ([S-15000]..[S-15006]) is that face without
+  words. No item: no row, subtitle or control; their thin row styles are the thin row item ([S-16706], [S-17403]).
 - **[S-18648]** **The thin row's button has its own size** (owner, 2026-12-10, WR-45, shown a thin row whose button filled its
   30 height: "in the thin row the button should have a different size."): the action at a thin row's end (a meeting's Join,
   a state's Retry) is 22 tall (`FamilyShape.SmallButton`), its words Caption, 8 either side, centred on the row's line with 4

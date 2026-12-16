@@ -228,103 +228,103 @@
               "x": 0,
               "y": 0,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/bluetooth",
               "style": "switch",
               "x": 0,
-              "y": 6,
+              "y": 4,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/airplaneMode",
               "style": "switch",
               "x": 0,
-              "y": 12,
+              "y": 8,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/sound",
               "style": "switch",
               "x": 0,
-              "y": 18,
+              "y": 12,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/microphone",
               "style": "switch",
               "x": 0,
-              "y": 24,
+              "y": 16,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/spatialSound",
               "style": "switch",
               "x": 0,
-              "y": 30,
+              "y": 20,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/monoAudio",
               "style": "switch",
               "x": 0,
-              "y": 36,
+              "y": 24,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/nightLight",
               "style": "switch",
               "x": 0,
-              "y": 42,
+              "y": 28,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/colorFilters",
               "style": "switch",
               "x": 0,
-              "y": 48,
+              "y": 32,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/rotationLock",
               "style": "switch",
               "x": 0,
-              "y": 54,
+              "y": 36,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/energySaver",
               "style": "switch",
               "x": 0,
-              "y": 60,
+              "y": 40,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/doNotDisturb",
               "style": "switch",
               "x": 0,
-              "y": 66,
+              "y": 44,
               "w": 24,
-              "h": 5
+              "h": 3
             },
             {
               "pick": "quickToggle/gameMode",
               "style": "switch",
               "x": 0,
-              "y": 72,
+              "y": 48,
               "w": 24,
-              "h": 5
+              "h": 3
             }
           ]
         },

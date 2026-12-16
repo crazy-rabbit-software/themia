@@ -42,7 +42,9 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   narrower, it should then hide the on / off text under the title."*) The Switch look's least height is its name alone in the
   inset (`TileRules.SwitchSlimHeight`, 44: 50 on the grid); thinner than its two lines (`TileRules.SwitchHeight`, 60) the
   On/Off line under the name is hidden (`TileRules.SwitchShowsState`), the switch saying it. A power button's Switch row
-  hides its why line the same way. Tests `FamilyBlockRulesTests.S17150_`.
+  hides its why line the same way. Tests `FamilyBlockRulesTests.S17150_`. *(Amended 2026-12-16 by [S-16706]: the Switch
+  style is the thin row, one line with no On/Off line at all; it narrows instead, its name cut and then gone down to the
+  glyph and the switch, [S-18656]. Tests `QuickToggleTests.S17150_`.)*
 - **[S-17151]** **No On/Off line.** (Owner, 2026-11-23: *"actually from the toggles and the buttons remove the on/off text
   in general"*.) A quick setting draws its glyph and name alone in every look: the Tile's fill, the Round's circle and the
   Switch's switch say on or off, the tooltip in words ("Wi-Fi: On"); a new one lands at 100 × 100 (a Tile, a Round) or a
@@ -57,6 +59,15 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   `TileBlock.Plan`), the name on one line, never wrapped (cut with its ellipsis only where the inset is narrower than the
   scaled box allows); the fit takes that box whole (`PlannedFace`), so two tiles of one size draw glyph and name on one scale
   and at one place, a toggle as a power button. Tests `FamilyBlockRulesTests.S17153_`.
+- **[S-16706]** **The Switch style on the thin row base.** (Design-system round, 2026-12-16; WR-22, WR-25.) The Switch style
+  (`switch`, its id and label kept) is one item of the thin row base (`QuickToggleFace`, the view's `ItemFace`), 30 tall: the
+  target's glyph (struck through while muted) in the accent while on, disabled where it cannot be switched; its name (muted
+  where it cannot be switched); no state line ([S-17151]); Windows' switch at the end, on as the toggle is. Its least is the
+  glyph and the switch, the name cut and then gone ([S-17150], [S-18656]). A press anywhere on the card switches it as before
+  (the `ToggleGate`, Space/Enter, edit mode inert); the switch is a second way in, the same press. The card lights as the one
+  item under the pointer only while a click switches it (WR-92). Every target is one size (planned on the widest name of the
+  language, WR-19). Tile and Round stay the button ([S-18657]): 100 x 100 at first, down to 20 x 20. Tests
+  `QuickToggleTests.S16706_`.
 
 The thirteen kinds it replaced, each its own module and config until 2026-11-23 (owner, that day: *"they should actually be
 merged into one widget and not be multiple ones … but in the backend it is the same one"*):

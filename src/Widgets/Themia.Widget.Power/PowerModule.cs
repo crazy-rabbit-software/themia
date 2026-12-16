@@ -85,7 +85,8 @@ public sealed class PowerModule : IWidgetModule
         Description = PowerStr.Power_Kind_Desc.Local(),
         Glyph = Glyphs.Power,
         // [S-17151] A power button's Switch row keeps the room for its why line (armed, failed); its tile none at rest.
-        Sizing = c => TileRules.Sizing(((PowerButtonConfig)c).Look, stateLine: ((PowerButtonConfig)c).Look == TileLook.Switch),
+        // [S-17403] The button's free box in Tile and Round; the thin row's sizing in Thin row.
+        Sizing = c => PowerButtonFace.Sizing((PowerButtonConfig)c, Strings.Current),
         Traits = WidgetTraits.HasItems | WidgetTraits.OneReadout,
         Add = new(AddFolderId.PowerButtons, 0, 0),
         Presets = PowerActions.Presets,

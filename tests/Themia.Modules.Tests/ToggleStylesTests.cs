@@ -33,10 +33,10 @@ public sealed class ToggleStylesTests
     {
         var power = WidgetStyles.For(new WidgetId("power"));
         var toggles = WidgetStyles.For(new WidgetId("quickToggle"));
-        Assert.Equal(["tile", "round"], power.Select(s => s.Name));
+        Assert.Equal(["tile", "round", "thin"], power.Select(s => s.Name));
 
-        // The same look is the same name, label and icon in both families.
-        Assert.Equal(toggles.Take(2), power);
+        // The same look is the same name, label and icon in both families; [S-17403] the thin row the power button's own.
+        Assert.Equal(toggles.Take(2), power.Take(2));
 
         foreach (var action in Enum.GetValues<PowerAction>())
         {
@@ -53,10 +53,10 @@ public sealed class ToggleStylesTests
         Assert.Equal(QuickToggleStyle.Switch, toggle.Style);
         Assert.Equal(QuickToggleStyle.Switch, ((QuickToggleConfig)toggle.Clone()).Style);
 
-        // "switch" is a toggle's look, not a power widget's: load validation sets the first.
+        // "switch" is a toggle's look, not a power widget's: load validation sets the first; no fourth look either.
         var shutdown = (PowerButtonConfig)ConfigJson.Read("Power", """{"kind":"power","action":"shutdown","style":"switch"}""");
         Assert.Equal(PowerButtonStyle.Tile, shutdown.Style);
-        Assert.False(WidgetStyles.Set(shutdown, (int)QuickToggleStyle.Switch));
+        Assert.False(WidgetStyles.Set(shutdown, 3));
     }
 
     // ---- the looks -----------------------------------------------------------------------------
