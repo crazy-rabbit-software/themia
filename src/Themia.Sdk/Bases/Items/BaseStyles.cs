@@ -57,4 +57,11 @@ public static class BaseStyles
             _ => 0,
         };
     }
+
+    /// <summary>
+    /// [S-18656] The gap before an item's inline controls in <paramref name="room"/> (what the name and that gap share on the
+    /// line): the 12 while the name has room, then what is left of it, down to none where the name is gone, the controls then
+    /// standing the glyph gap after the lead.
+    /// </summary>
+    public static double BeforeControls(double room) => double.IsFinite(room) ? Math.Clamp(room, 0, FamilySpace.S3) : FamilySpace.S3;
 }

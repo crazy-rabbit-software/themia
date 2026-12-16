@@ -135,13 +135,17 @@ public static class ItemBases
     }
 
     /// <summary>
-    /// [S-18656] A single thin row whose words give way: <see cref="Face"/>'s thin row, its least only its lead and its
-    /// <paramref name="end"/> in the inset, the title (and a line after it) cut by its ellipsis and then gone as the card narrows.
+    /// [S-18656] A single thin row whose words give way: <see cref="Face"/>'s thin row, its least only its lead and what stands
+    /// after the name in the inset, the title (and a line after it) cut by its ellipsis and then gone as the card narrows. A slider
+    /// keeps its least travel (<see cref="ItemSliders.Least"/>) and the 12 before the value block (<paramref name="end"/>); with
+    /// the name gone the 12 before the controls gives way too (<see cref="BaseStyles.BeforeControls"/>: <paramref name="end"/>
+    /// holds them as <see cref="BaseStyles.Beside"/> gives them, that 12 in it), so they stand the glyph gap after the lead.
     /// </summary>
     public static WidgetSizing ThinGivingWay(ItemShape shape, double widestLine, double end)
     {
         var face = Face(ItemBase.Thin, shape, widestLine, end);
         var lead = shape.Lead ? LeadSide(ItemBase.Thin) + FamilySpace.GlyphGap : 0;
-        return face with { Min = face.Min with { Width = Math.Ceiling(lead + end + (2 * FamilySpace.Inset)) } };
+        var after = shape.Slider ? ItemSliders.Least + FamilySpace.S3 + end : shape.Controls > 0 ? Math.Max(0, end - FamilySpace.S3) : end;
+        return face with { Min = face.Min with { Width = Math.Ceiling(lead + after + (2 * FamilySpace.Inset)) } };
     }
 }

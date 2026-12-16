@@ -16664,9 +16664,12 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-18656]** **A thin row whose words give way.** A single thin row item may state that its words give way
   (`ItemBases.ThinGivingWay`): the thin row's natural, most and one line stand, its least is only its lead and its end in the
   inset, the title (and a line after it) cut by its ellipsis and then gone as the card narrows. The quick toggle's Switch
-  and the power button's Thin row use it ([S-17150]: "the switch style should be able to be even narrower"). The
-  switch's 12 before it stays (`ItemView`'s controls margin), so a switch row's least is 100 (the old Switch look's was 88).
-  Tests `ItemBasesTests.S18656_`.
+  and the power button's Thin row use it ([S-17150]: "the switch style should be able to be even narrower"). Once the name
+  is gone the 12 before a row's controls gives way with it (`BaseStyles.BeforeControls`, drawn by `ItemView`: the 12 while
+  the name has room, what is left of it, then none), the control standing the glyph gap (8) after the lead: a switch row's
+  least is 12 + 16 + 8 + 40 + 12 = 88. A slider keeps its least travel (80) and the 12 before the value block: Volume's and
+  Brightness's thin row is down to 12 + 16 + 8 + 80 + 12 + 41 ("100 %" as the fit holds it, `ItemSliders.ThinValue`)
+  + 12 = 181 ([S-19750], [S-19755]). Tests `ItemBasesTests.S18656_`.
 - **[S-18657]** **The button** is a base of its own (owner, 2026-12-16, WR-101: "you can also create a new base / new base
   designs if they are too different"): the Tile block's face (`TileBlock`, `TileRules`), its glyph in its shape with the name
   under it, in the looks Tile (the whole tile filled while on) and Round (a circle filled while on), pressed as one button,

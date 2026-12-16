@@ -41,6 +41,18 @@ public sealed partial class ItemView
         _controls.Show(ItemControls.Shown(item.Controls, place), place);
     }
 
+    /// <summary>[S-18656] What the name and the gap before the controls share across <paramref name="width"/>: the rest of the columns.</summary>
+    private double NameRoom(double width, FrameworkElement controls)
+    {
+        var taken = Padding.Left + Padding.Right - controls.Margin.Left;
+        for (var i = 0; i < ColumnDefinitions.Count; i++)
+        {
+            taken += ColumnDefinitions[i].Width.IsStar ? 0 : ColumnDefinitions[i].ActualWidth;
+        }
+
+        return width - taken;
+    }
+
     /// <summary>Stand the controls where <paramref name="place"/> puts them, once: an item's place is its kind's.</summary>
     private void Attach(ControlsPlace place)
     {
@@ -66,6 +78,19 @@ public sealed partial class ItemView
                 }
 
                 Place(controls, 0, ColumnDefinitions.Count - 1);
+
+                // [S-18656] Where the name before them is gone, the 12 before them gives way.
+                // After every layout pass (the item's parts change after its first one): set only when it changes, so it settles.
+                LayoutUpdated += (_, _) =>
+                {
+                    // The slot its card gives it: arranged narrower than it asks, its own width stays what it asked.
+                    var width = Math.Min(ActualWidth, Microsoft.UI.Xaml.Controls.Primitives.LayoutInformation.GetLayoutSlot(this).Width - Margin.Left - Margin.Right);
+                    var gap = BaseStyles.BeforeControls(NameRoom(width, controls));
+                    if (width > 0 && gap != controls.Margin.Left)
+                    {
+                        controls.Margin = new Thickness(gap, 0, 0, 0);
+                    }
+                };
                 return;
         }
     }
