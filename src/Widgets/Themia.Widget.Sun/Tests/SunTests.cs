@@ -2,6 +2,9 @@ using Themia.Core.Astronomy;
 using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
+using Themia.Core.Localization;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -87,8 +90,55 @@ public sealed class SunTests
         Assert.Equal(64, SunLayout.DotAt(0.25, 256), 9);
     }
     [Fact]
-    public void S11110_the_sun_s_styles_are_the_arc_and_the_day_bar()
+    public void S11110_S19760_the_sun_s_styles_are_the_arc_the_day_bar_and_the_three_bases_the_arc_first()
     {
-        Assert.Equal([SunStyle.Arc, SunStyle.DayBar], Enum.GetValues<SunStyle>());
+        Assert.Equal([SunStyle.Arc, SunStyle.DayBar, SunStyle.ThinRow, SunStyle.Row, SunStyle.Tile], Enum.GetValues<SunStyle>());
+        Assert.Equal(SunStyle.Arc, new SunConfig().Style);
+        Assert.Equal([null, null, ItemBase.Thin, ItemBase.Row, ItemBase.Tile], Enum.GetValues<SunStyle>().Select(SunFace.BaseOf));
+
+        // A base style round-trips by its name, and its base is the picker's (no base line beside it).
+        var tile = (SunConfig)ConfigJson.Read("Sun", """{ "kind": "sun", "style": "tile" }""");
+        Assert.Equal(SunStyle.Tile, tile.Style);
+        Assert.Equal(SunStyle.Tile, ((SunConfig)tile.Clone()).Style);
+        Assert.False(((IItemBase)tile).OffersBase);
+    }
+
+    [Fact]
+    public void S19760_the_item_is_what_comes_next_its_time_the_value_the_one_after_and_the_day_s_length_its_detail()
+    {
+        // Zurich at noon on the longest day: the sunset is next, then tomorrow's sunrise; the day almost 16 hours long.
+        var noon = new DateTimeOffset(2026, 6, 21, 12, 0, 0, TimeSpan.FromHours(2));
+        var item = SunFace.Item(Locale.En, noon, 47.37, 8.54, Zurich);
+        Assert.Equal("Sunset", item.Title);
+        Assert.Equal((ItemEndKind.Reading, " PM"), (item.End!.Kind, item.End.Unit));
+        Assert.StartsWith("9:", item.End.Value, StringComparison.Ordinal);
+        Assert.StartsWith("Sunrise 5:", item.Subtitle, StringComparison.Ordinal);
+        Assert.EndsWith("daylight", item.Subtitle, StringComparison.Ordinal);
+        Assert.Contains("15h 5", item.Subtitle, StringComparison.Ordinal);
+
+        // Before dawn the sunrise is next and the sunset after it.
+        var early = SunFace.Item(Locale.En, noon.AddHours(-9), 47.37, 8.54, Zurich);
+        Assert.Equal("Sunrise", early.Title);
+        Assert.StartsWith("Sunset 9:", early.Subtitle, StringComparison.Ordinal);
+
+        // Inside the polar circle at midsummer nothing sets: the day's length under "Daylight", no detail.
+        var polar = SunFace.Item(Locale.En, noon, 78.2, 15.6, Zurich);
+        Assert.Equal(("Daylight", string.Empty), (polar.Title, polar.Subtitle));
+        Assert.Equal("24h", polar.End!.Value + polar.End.Unit);
+    }
+
+    [Fact]
+    public void S19760_a_base_style_s_card_is_its_base_s_and_holds_its_widest_detail()
+    {
+        var row = SunFace.Sizing(ItemBase.Row, Locale.En);
+        Assert.Equal(60, row.Natural.Height);
+        Assert.Equal(30, SunFace.Sizing(ItemBase.Thin, Locale.En).Natural.Height);
+        Assert.Equal((110, 100), (SunFace.Sizing(ItemBase.Tile, Locale.En).Natural.Width, SunFace.Sizing(ItemBase.Tile, Locale.En).Natural.Height));
+
+        // The row's least holds its widest detail whole; the thin row and the tile carry none.
+        Assert.True(SunFace.Sizing(ItemBase.Thin, Locale.En).Min.Width < row.Min.Width);
+        Assert.True(row.Min.Width >= ItemLayout.WidestLine(["Sunrise 10:58 PM · 18h 56m daylight"]));
+        Assert.Equal([true, false, false], new[] { ItemBase.Row, ItemBase.Thin, ItemBase.Tile }.Select(SunFace.Detailed));
+        Assert.Equal(row, SunLayout.Sizing(new SunConfig { Style = SunStyle.Row }));
     }
 }

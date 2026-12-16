@@ -1,7 +1,14 @@
 {
-  "$englishOnly": [],
+  "$englishOnly": [
+    "sun.item.daylight",
+    "sun.item.detail",
+    "sun.item.daylightOnly"
+  ],
   "styles.sun.arc": "Arc",
   "styles.sun.dayBar": "Day bar",
+  "sun.item.daylight": "Daylight",
+  "sun.item.detail": "{then} · {daylight} daylight",
+  "sun.item.daylightOnly": "{daylight} daylight",
   "widgetsC.sun.desc": "Sunrise, sunset and daylight",
   "widgetsC.sun.label": "Sun"
 }

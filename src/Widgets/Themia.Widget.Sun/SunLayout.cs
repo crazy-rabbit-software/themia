@@ -34,6 +34,12 @@ public static class SunLayout
     public static WidgetSizing Sizing(SunConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
+        if (SunFace.BaseOf(config.Style) is { } itemBase)
+        {
+            // [S-19760] A base style's card is its base's.
+            return SunFace.Sizing(itemBase, Themia.Core.Localization.Strings.Current);
+        }
+
         var inset = 2 * FamilySpace.Inset;
         if (config.Style == SunStyle.DayBar)
         {

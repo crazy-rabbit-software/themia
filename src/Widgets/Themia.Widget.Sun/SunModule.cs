@@ -37,7 +37,7 @@ public sealed class SunModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => SunMenu.Lines(menu, (SunConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new SunView();
+    public FrameworkElement CreateView(IWidgetHost host) => new SunView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>
