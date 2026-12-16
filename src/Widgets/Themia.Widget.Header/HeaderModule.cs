@@ -32,7 +32,8 @@ public sealed class HeaderModule : IWidgetModule
         Glyph = HeaderText.Kind.Glyph,
         Keywords = HeaderText.Kind.Keywords,
         Sizing = config => HeaderText.Sizing(config as HeaderConfig ?? new HeaderConfig()),
-        Traits = WidgetTraits.None,
+        // [S-14935] The text base's face is one item, the card edge to edge (it lights nothing: a header opens nothing).
+        Traits = WidgetTraits.HasItems,
         // [S-9603] Among the notes' words, a family of its own after them: a title is text the person writes.
         Add = new(AddFolderId.Notes, 2, 0),
     };

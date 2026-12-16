@@ -75,7 +75,7 @@ public sealed class HeaderTests
     public void S9600_it_aligns_its_block_and_starts_on_a_card_like_any_widget()
     {
         Assert.IsAssignableFrom<IContentAligned>(new HeaderConfig());
-        Assert.Equal(WidgetTraits.None, Kind.Traits);
+        Assert.Equal(WidgetTraits.HasItems, Kind.Traits);
         Assert.False(HeaderText.IsGlyph("ab"));
         Assert.True(HeaderText.IsGlyph(string.Empty));
         Assert.True(HeaderText.IsGlyph(""));
