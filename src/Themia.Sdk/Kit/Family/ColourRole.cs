@@ -66,6 +66,13 @@ public enum ColourRole
 
     /// <summary>[S-6733] The shadow under <see cref="OnWallpaper"/>, so the name reads on a light or busy wallpaper too.</summary>
     OnWallpaperShadow,
+
+    /// <summary>
+    /// [S-18716] The ground under parts that stand over a picture (the picture base's chip and its foot item over the picture):
+    /// the card's own ground in the theme, nearly opaque, so the family's text keeps its contrast on any picture and the item
+    /// reads as the same item on its card.
+    /// </summary>
+    Scrim,
 }
 
 /// <summary>[S-6705] The theme resource each role is drawn with: the one table, for the parts and the guards.</summary>
@@ -91,6 +98,7 @@ public static class ColourRoles
         [ColourRole.ControlStroke] = "ControlStrokeColorDefaultBrush",
         [ColourRole.OnWallpaper] = "ThemiaOnWallpaperBrush",
         [ColourRole.OnWallpaperShadow] = "ThemiaOnWallpaperShadowBrush",
+        [ColourRole.Scrim] = "ThemiaScrimBrush",
     };
 
     /// <summary>[S-6738] The card's own surface under its fill: the opaque base the card is laid on.</summary>
