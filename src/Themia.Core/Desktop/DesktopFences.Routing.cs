@@ -208,32 +208,67 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-13009] The fence <paramref name="fence"/>, just taken off <paramref name="layout"/>, puts its items back where it stood:
-    /// the icons it showed stay on their cells (free icons now, exactly where they were), the ones it did not show (scrolled
-    /// away, rolled up) are laid at the free spots nearest its corner (<paramref name="find"/> names an item from its key).
-    /// Returns the items that found no spot.
+    /// [S-13009] [S-19610] The fence <paramref name="fenceId"/> leaves <paramref name="view"/> (every layout) and puts its items
+    /// back where it stood on each layout: the icons it showed there stay on their cells (free icons now, exactly where they
+    /// were), the ones it did not show there (scrolled away, rolled up) take the free spots nearest its corner there, on the
+    /// screen <paramref name="screenOf"/> gives the layout (<paramref name="cellDip"/>: an icon's cell), none on another. An
+    /// icon taken away with the fence (deleted with it) stays away. Returns how many icons found no free spot on a layout and
+    /// stay where they were there (overlapping, as widgets may); 0 when the view has no such fence.
     /// </summary>
-    public static IReadOnlyList<DesktopItem> PutBack(
-        ViewLayout layout,
-        WidgetInstance fence,
-        ScreenMetrics screen,
-        (double W, double H) box,
-        (double Width, double Height) cellDip,
-        Func<string, DesktopItem?> find,
-        Func<DesktopItem, FracRect, WidgetInstance> create)
+    public static int PutBack(ViewState view, string fenceId, Func<ViewLayout, ScreenMetrics> screenOf, SizeDip cellDip)
     {
-        ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(fence);
-        ArgumentNullException.ThrowIfNull(find);
-        if (fence.Config is not IHoldsDesktopItems held || held.Items.Count == 0)
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(screenOf);
+        if (view.Find(fenceId) is not { } widget)
         {
-            return [];
+            return 0;
         }
 
-        // Only icons still on the view: one taken away with the fence (deleted with it) stays away.
-        var icons = IconsByKey(layout);
-        var cells = FenceCells.Of(fence.Rect, held, screen, box).Clamped(held.Items.Count);
-        var away = held.Items.Where((key, i) => icons.ContainsKey(key) && (held.RolledUp || !screen.IsUsable || !cells.Shows(i))).Select(find).OfType<DesktopItem>().ToList();
-        return away.Count == 0 ? [] : LetGo(layout, away, fence.X + (box.W / 2), fence.Y + (box.H / 2), screen, cellDip, create);
+        var stood = view.Layouts.Select(l => (Layout: l, Box: l.Find(fenceId)!.Rect)).ToList();
+        view.Remove(fenceId);
+        if (widget.Config is not IHoldsDesktopItems held || held.Items.Count == 0)
+        {
+            return 0;
+        }
+
+        var left = 0;
+        foreach (var (layout, fence) in stood)
+        {
+            var screen = screenOf(layout);
+            var size = DesktopGrid.IconSize(cellDip, screen);
+            var icons = IconsByKey(layout);
+            var cells = FenceCells.Of(fence, held, screen, size).Clamped(held.Items.Count);
+            var away = held.Items
+                .Select((key, i) => (Key: key, Index: i))
+                .Where(p => icons.ContainsKey(p.Key) && (held.RolledUp || !screen.IsUsable || !cells.Shows(p.Index)))
+                .Select(p => icons[p.Key])
+                .ToList();
+            if (away.Count == 0)
+            {
+                continue;
+            }
+
+            if (!screen.IsUsable)
+            {
+                left += away.Count;
+                continue;
+            }
+
+            var room = Occupancy.Of(DesktopGrid.Occupied(layout, away.Select(w => w.Id).ToHashSet(StringComparer.Ordinal)), screen);
+            foreach (var icon in away)
+            {
+                if (DesktopGrid.Arrive(room, size, fence.X + (size.W / 2), fence.Y + (size.H / 2), screen) is { } spot)
+                {
+                    icon.Rect = spot;
+                }
+                else
+                {
+                    room.Add(icon.Rect);
+                    left++;
+                }
+            }
+        }
+
+        return left;
     }
 }
