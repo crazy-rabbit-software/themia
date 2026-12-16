@@ -116,8 +116,9 @@ public sealed class MetricFitTests
                 continue;
             }
 
-            // A place's hours draw as the weather graphs do (a column an hour too); the hub's series as the meters' histories.
-            Assert.Equal(config is WeatherConfig ? GraphSeries.Hours : GraphSeries.Hub, spec.Series);
+            // A place's hours draw as the weather graphs do (a column an hour too); the hub's series as the meters' histories;
+            // [S-19750] the rain's quarters as its own (a column a quarter hour).
+            Assert.Equal(config is RainNextHourConfig ? GraphSeries.Minutes : config is WeatherConfig ? GraphSeries.Hours : GraphSeries.Hub, spec.Series);
             Assert.Equal(config is WeatherConfig ? ChartLooks.Hours : ChartLooks.Lines, graph.ChartTypes);
             Assert.Contains(spec.Default, spec.Types);
             Assert.Contains(spec.Span, spec.Spans);
@@ -142,7 +143,9 @@ public sealed class MetricFitTests
         foreach (var module in withSeries)
         {
             // The family's source line stands before these (a place, a drive, an adapter: MetricModule.MenuLines).
+            // [S-19741] A thin row first, whatever the kind's own default style (the rain's is Graph below).
             var config = (IMetricGraph)module.Descriptor.CreateDefault();
+            config.Style = MetricStyle.ThinRow;
             var none = Menu();
             MetricMenuLines.Add(none, config);
             Assert.Equal([Str.Metric_Trend.Text()], none.Lines.Select(l => l.Text));
@@ -157,7 +160,9 @@ public sealed class MetricFitTests
             var line = Menu();
             MetricMenuLines.Add(line, config);
             Assert.Equal([Str.Metric_Trend.Text(), Str.Chart_Type.Text()], line.Lines.Take(2).Select(l => l.Text));
-            Assert.Equal([SharedSettings.ChartType.Key, SharedSettings.MetricSpan.Key], line.Lines.TakeLast(2).Select(l => l.Shares));
+            // Its span where its graph offers more than one (the rain's window is one).
+            string[] last = config.Graph!.Spans.Count > 1 ? [SharedSettings.ChartType.Key, SharedSettings.MetricSpan.Key] : [SharedSettings.ChartType.Key];
+            Assert.Equal(last, line.Lines.TakeLast(last.Length).Select(l => l.Shares));
             Assert.Empty(line.StyleLines);
         }
     }
@@ -178,7 +183,8 @@ public sealed class MetricFitTests
 
             // A type other than its default, so it is stored; a span other than its default too.
             var other = looks.ChartTypes.First(t => t != looks.DefaultChart);
-            var span = looks.Graph!.Spans.First(s => s != looks.Graph.Span);
+            // [S-19750] A span other than its default where its graph has one (the rain's window is one span).
+            var span = looks.Graph!.Spans.FirstOrDefault(s => s != looks.Graph.Span, looks.Graph.Span);
             looks.Chart = other;
             looks.Span = span;
 
@@ -194,7 +200,8 @@ public sealed class MetricFitTests
             var plain = module.Descriptor.CreateDefault();
             var written = JsonSerializer.Serialize(plain, module.Descriptor.ConfigType, options);
             Assert.DoesNotContain("\"chart\"", written, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"style\"", written, StringComparison.Ordinal);
+            // [S-19750] A kind whose own default is not the thin row (the enum's) writes its style, so it reads back as itself.
+            Assert.True(module.Kind.DefaultStyle != MetricStyle.ThinRow == written.Contains("\"style\"", StringComparison.OrdinalIgnoreCase), $"{module.Kind.Id}: {written}");
             Assert.DoesNotContain("\"detail\"", json, StringComparison.Ordinal);
         }
     }
@@ -204,7 +211,7 @@ public sealed class MetricFitTests
     [Fact]
     public void S19403_no_single_metric_kind_states_a_sizing_or_a_layout_of_its_own()
     {
-        Assert.True(Metrics().Count == 82, $"{Metrics().Count} single metrics");
+        Assert.True(Metrics().Count == 83, $"{Metrics().Count} single metrics");
         foreach (var module in Metrics())
         {
             // Its sizing is the one rule's, the base's own in each style it offers (with and without its arrow).
@@ -220,8 +227,10 @@ public sealed class MetricFitTests
                 Assert.True(own == module.Descriptor.Sizing(config), $"{module.Kind.Id} {styled.Style}: {module.Descriptor.Sizing(config)} not {own}");
             }
 
-            // A new card is the thin row; the gauge only where its kind has one, the graphs only where it has a series.
-            Assert.True(((IMetricStyle)module.Descriptor.CreateDefault()).Style == MetricStyle.ThinRow, $"{module.Kind.Id} starts {((IMetricStyle)module.Descriptor.CreateDefault()).Style}");
+            // A new card is its kind's default style (the thin row but for the rain's Graph below, [S-19741]); the gauge only where
+            // its kind has one, the graphs only where it has a series.
+            Assert.True(((IMetricStyle)module.Descriptor.CreateDefault()).Style == module.Kind.DefaultStyle, $"{module.Kind.Id} starts {((IMetricStyle)module.Descriptor.CreateDefault()).Style}");
+            Assert.True(module.Kind.DefaultStyle == MetricStyle.ThinRow || module.Kind.Id == "rainNextHour", $"{module.Kind.Id} defaults to {module.Kind.DefaultStyle}");
             var names = ((IStyled)config).Styles.Select(o => o.Name).ToList();
             Assert.True((module.Kind.Gauge is not null) == names.Contains("gauge"), $"{module.Kind.Id}: {string.Join(", ", names)}");
             Assert.True((module.Kind.History == MetricHistory.Series) == names.Contains("graphBelow"), $"{module.Kind.Id}: {string.Join(", ", names)}");

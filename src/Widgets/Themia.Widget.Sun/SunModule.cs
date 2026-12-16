@@ -29,7 +29,7 @@ public sealed class SunModule : IWidgetModule
         Description = SunStr.WidgetsC_Sun_Desc.Local(),
         Glyph = Glyphs.Sun,
         Sizing = c => SunLayout.Sizing((SunConfig)c),
-        Traits = WidgetTraits.None,
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Weather, 1, 0),
     };
 
