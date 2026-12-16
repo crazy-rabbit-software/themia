@@ -989,6 +989,46 @@ internal static class LayoutsCheck
             }
 
             Expect(off.Count == 0, $"{step}: no preview stored" + Details(off));
+            Overlaps(step);
+        }
+
+        /// <summary>[S-19603] No two cards of a preview a display shows overlap that did not in its source (<see cref="LayoutPreviews.Source"/>).</summary>
+        private void Overlaps(string step)
+        {
+            var off = new List<string>();
+            var seen = new HashSet<ViewLayout>(ReferenceEqualityComparer.Instance);
+            foreach (var display in Displays)
+            {
+                var shown = Shown(display);
+                if (!Host.HoldsPreviewForCheck(shown) || !seen.Add(shown))
+                {
+                    continue;
+                }
+
+                var source = LayoutPreviews.Source(shown.View, shown.Grid);
+                var cards = shown.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+                for (var i = 0; i < cards.Count; i++)
+                {
+                    for (var j = i + 1; j < cards.Count; j++)
+                    {
+                        if (source.Find(cards[i].Id) is not { } a || source.Find(cards[j].Id) is not { } b)
+                        {
+                            continue;
+                        }
+
+                        var (now1, now2) = (FenceCells.Standing(cards[i], shown.Grid), FenceCells.Standing(cards[j], shown.Grid));
+                        if (Lattice.Overlaps(now1, now2) && !Lattice.Overlaps(FenceCells.Standing(a, source.Grid), FenceCells.Standing(b, source.Grid)))
+                        {
+                            off.Add($"{display.Name}'s preview {Grid(shown.Grid)} of {Grid(source.Grid)}: {Name(cards[i].Id)} {Cells(now1, shown.Grid)} and {Name(cards[j].Id)} {Cells(now2, shown.Grid)} overlap (apart in the source: {Cells(FenceCells.Standing(a, source.Grid), source.Grid)}, {Cells(FenceCells.Standing(b, source.Grid), source.Grid)})");
+                        }
+                    }
+                }
+            }
+
+            if (seen.Count > 0)
+            {
+                Expect(off.Count == 0, $"{step}: no new overlap in the {seen.Count} preview(s) shown" + Details(off));
+            }
         }
 
         // ---------------------------------------------------------------------------------------------------------------
