@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Desktop;
+using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Shell;
@@ -50,6 +51,18 @@ public interface IViewsMenuHost
 
     /// <summary>[S-5527] Show a desktop item on a view (at its first free spot) or hide it from that view, one undo step.</summary>
     void ShowDesktopItem(string viewId, string key, bool shown);
+
+    /// <summary>
+    /// [S-19601] [S-19611] The grid a connected display shows its view's layout of (its size in DIPs in whole cells,
+    /// <c>SurfaceMetrics.Grid</c>); null where Themia has no surface on it or its size is not known yet.
+    /// </summary>
+    GridSpace? Grid(string displayId);
+
+    /// <summary>[S-19611] Delete a view's layout of a grid (never its only one), one undo step; a display of that size then shows a preview.</summary>
+    void DeleteLayout(string viewId, GridSpace grid);
+
+    /// <summary>[S-19611] Lay a view's layout of <paramref name="grid"/> again as the fit from its layout of <paramref name="from"/>, one undo step.</summary>
+    void RemakeLayout(string viewId, GridSpace grid, GridSpace from);
 }
 
 /// <summary>
@@ -144,6 +157,10 @@ public static class ViewsMenu
             },
         ]);
 
+        // [S-19611] Its layouts: one per screen size it was edited on, each with Delete and Remake from; the connected displays
+        // showing a preview of it beside them.
+        lines.AddRange(Layouts(host, view));
+
         return new SettingsSubmenu(key, view.Name, Mark(view), lines)
         {
             Card = true,
@@ -207,6 +224,98 @@ public static class ViewsMenu
             Value = Str.Desktop_ViewIcons_Count.Format(("shown", LocaleFormat.Integer(items.Count(item => shown.Contains(item.Key)))), ("all", LocaleFormat.Integer(items.Count))),
         };
     }
+
+    /// <summary>
+    /// [S-19611] A view's Layouts, a group of its card under its head: one row per saved layout in the view's order (the
+    /// order they were saved in), its name and which connected displays show it now, Delete at its end (asked first in place,
+    /// [S-2351]; not on a view's only layout) and under it Remake from (a choice of the view's other saved layouts, where it has
+    /// one); then a row without commands for each size a connected display shows a preview of it at, "1,920 × 1,080 · Preview
+    /// from 2,560 × 1,440". A design, bound to no screen yet, lists nothing: a note says it is made at its first show.
+    /// </summary>
+    private static IEnumerable<SettingsLine> Layouts(IViewsMenuHost host, ViewState view)
+    {
+        var id = view.Id;
+        var state = host.State;
+        yield return new SettingsSeparator(Keys.View(id) + "/-layouts");
+        yield return new SettingsHeading(Keys.Layouts(id), Str.SettingsPages_Layouts_Heading.Text()) { Glyph = Glyphs.Grid };
+
+        var saved = LayoutCommands.Saved(view);
+        if (saved.Count == 0)
+        {
+            yield return new SettingsNote(Keys.Layouts(id) + "/unbound", Str.SettingsPages_Layouts_Unbound.Text());
+            yield break;
+        }
+
+        // The connected displays showing the view (Themia on them), each with the grid it shows.
+        var showing = host.Displays
+            .Where(d => !state.DisabledMonitors.Contains(d.Id) && ShownOn(state, d.Id) == id)
+            .Select(d => (Display: d, Grid: host.Grid(d.Id)))
+            .Where(s => s.Grid is not null)
+            .Select(s => (s.Display, Grid: s.Grid!.Value))
+            .ToList();
+
+        foreach (var layout in saved)
+        {
+            var grid = layout.Grid;
+            var name = LayoutNames.Of(grid);
+            IReadOnlyList<SettingsTool> tools = LayoutCommands.CanDelete(layout)
+                ?
+                [
+                    new SettingsTool(Keys.LayoutDelete(id, grid), Glyphs.Delete, Str.SettingsPages_Layouts_Delete.Text(), SettingsToolKey.Delete)
+                    {
+                        Confirm = new SettingsConfirm(
+                            Str.SettingsPages_Layouts_DeleteQuestion.Format(("size", name)),
+                            Str.Common_Delete.Text(),
+                            () => host.DeleteLayout(id, grid),
+                            Str.SettingsPages_Layouts_DeleteDetail.Text(),
+                            Danger: true),
+                    },
+                ]
+                : [];
+            yield return new SettingsItem(Keys.Layout(id, grid), name, Glyphs.Display, tools)
+            {
+                Caption = ShownBy([.. showing.Where(s => s.Grid == grid).Select(s => s.Display)]),
+            };
+
+            var sources = LayoutCommands.RemakeSources(layout);
+            if (sources.Count > 0)
+            {
+                yield return new SettingsChoice(Keys.Remake(id, grid), Str.SettingsPages_Layouts_Remake.Format(("size", name)), Glyphs.Refresh,
+                [
+                    .. sources.Select(source =>
+                    {
+                        var from = source.Grid;
+                        return new SettingsRadio(Keys.Remake(id, grid) + "/" + GridKey(from), LayoutNames.Of(from), false, () => host.RemakeLayout(id, grid, from));
+                    }),
+                ]);
+            }
+        }
+
+        // [S-19603] Each size a connected display shows a preview of the view at, once, in Windows' order of the displays.
+        foreach (var size in showing.Where(s => LayoutPreviews.Saved(view, s.Grid) is null).GroupBy(s => s.Grid))
+        {
+            var source = LayoutNames.Of(LayoutPreviews.Source(view, size.Key)) ?? string.Empty;
+            yield return new SettingsItem(Keys.Preview(id, size.Key), Str.SettingsPages_Layouts_PreviewRow.Format(("size", LayoutNames.Of(size.Key)), ("source", source)), Glyphs.Preview, [])
+            {
+                Caption = ShownBy([.. size.Select(s => s.Display)]),
+            };
+        }
+    }
+
+    /// <summary>
+    /// [S-19611] Which connected displays show a layout, under its name: "Shown on DELL U2723QE at 3,840 × 2,160" (each by its
+    /// name and resolution as the Display page says them), or that no connected display has its size.
+    /// </summary>
+    private static string ShownBy(IReadOnlyList<MenuDisplay> displays)
+        => displays.Count == 0
+            ? Str.SettingsPages_Layouts_NoDisplay.Text()
+            : Str.SettingsPages_Views_ShownOn.Format(("displays", string.Join(", ", displays.Select(d => Str.SettingsPages_Layouts_Display.Format(
+                ("name", d.Name),
+                ("width", LocaleFormat.Integer((long)Math.Round(d.Info.Bounds.Width))),
+                ("height", LocaleFormat.Integer((long)Math.Round(d.Info.Bounds.Height))))))));
+
+    /// <summary>[S-19611] A grid in a key: "256x144", the same in every language.</summary>
+    private static string GridKey(GridSpace grid) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{grid.Cols}x{grid.Rows}");
 
     /// <summary>[S-5529] A desktop item's line glyph by its kind.</summary>
     private static string ItemGlyph(DesktopItemKind kind) => kind switch
@@ -289,5 +398,20 @@ public static class ViewsMenu
 
         /// <summary>[S-5529] One item's switch in that list, by its key.</summary>
         public static string ChosenIcon(string viewId, string itemKey) => ChosenIcons(viewId) + "/" + itemKey;
+
+        /// <summary>[S-19611] A view's Layouts group, its head.</summary>
+        public static string Layouts(string viewId) => View(viewId) + "/layouts";
+
+        /// <summary>[S-19611] One saved layout's row, by its grid.</summary>
+        public static string Layout(string viewId, GridSpace grid) => Layouts(viewId) + "/" + GridKey(grid);
+
+        /// <summary>[S-19611] A layout's Delete, at its row's end.</summary>
+        public static string LayoutDelete(string viewId, GridSpace grid) => Layout(viewId, grid) + "/delete";
+
+        /// <summary>[S-19611] A layout's Remake from, under its row.</summary>
+        public static string Remake(string viewId, GridSpace grid) => Layout(viewId, grid) + "/remake";
+
+        /// <summary>[S-19611] The row of a size a connected display shows a preview of the view at.</summary>
+        public static string Preview(string viewId, GridSpace grid) => Layouts(viewId) + "/preview-" + GridKey(grid);
     }
 }

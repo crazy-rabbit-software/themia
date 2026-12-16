@@ -42,6 +42,9 @@ internal sealed record EditBarState(BarSelection? Selection, int Errors, Setting
 {
     /// <summary>[S-16728] The widget gallery is open: Add widget is marked as an open entry is.</summary>
     public bool AddOpen { get; init; }
+
+    /// <summary>[S-19611] Which layout the display shows (its name, or "Preview from" and its source's), with what that means; null for nothing said.</summary>
+    public Themia.Core.Model.LayoutStatus? Layout { get; init; }
 }
 
 /// <summary>
@@ -50,9 +53,11 @@ internal sealed record EditBarState(BarSelection? Selection, int Errors, Setting
 /// one width whatever is selected. Left to right: the pages' entries (General, Accounts, Display, Views,
 /// Appearance) 4 apart, no fill until pointed at, the open one on the subtle fill with the accent's pill at
 /// its foot; 8, a hairline 20 tall while something is selected, 8; the selection's entry in its 256 room;
-/// a 16 gutter; the problems' button while there are any, in its room; 4; Add widget (it opens the widget gallery,
-/// [S-16728]); 8; Done (the one accent button, at least 80). On a narrow display the pages' entries show their icon alone (their words
-/// the tooltip). Laid out by <see cref="EditBarLayout"/>. No grip, no undo, no search, no close.
+/// a 16 gutter; the problems' button while there are any, in its room; 4; which layout the display shows ([S-19611]: words in
+/// the secondary colour, what they mean in the tooltip, never a button); 4; Add widget (it opens the widget gallery,
+/// [S-16728]); 8; Done (the one accent button, at least 80). On a narrow display the layout's words go first, then the pages'
+/// entries show their icon alone (their words the tooltip). Laid out by <see cref="EditBarLayout"/>. No grip, no undo, no
+/// search, no close.
 /// <para>
 /// Its own control so the debug render draws the real bar; its buttons are built as edit mode starts
 /// (<see cref="Fill"/>, again on a language switch) and dropped as it ends (<see cref="Release"/>,
@@ -74,6 +79,7 @@ internal sealed partial class EditBar : Grid
     private Entry? _selection;
     private Rectangle? _divider;
     private Button? _errors;
+    private Grid? _layout;
     private Button? _add;
     private Rectangle? _addPill;
     private Button? _done;
@@ -148,6 +154,10 @@ internal sealed partial class EditBar : Grid
         Entry.Subtle(_errors);
         _row.Children.Add(_errors);
 
+        // [S-19611] Which layout this display shows: words, not a button (nothing to press); the tooltip says what they mean.
+        _layout = new Grid { Height = B.Control, Background = ThemeBrush.Of("SubtleFillColorTransparentBrush", Colors.Transparent), Tag = "layout" };
+        _row.Children.Add(_layout);
+
         // [S-3501] A command bar's button as the pages' entries are, Karpo's "+ Add" (§575: no fill nor rim until
         // pointed at, Done the one accent button); [S-16728] it opens the widget gallery under the bar, and while that is
         // open the accent's pill marks it.
@@ -182,6 +192,7 @@ internal sealed partial class EditBar : Grid
         _selection = null;
         _divider = null;
         _addPill = null;
+        _layout = null;
         _errors = _add = _done = null;
     }
 
@@ -198,6 +209,7 @@ internal sealed partial class EditBar : Grid
             [.. SettingsPages.Entries.Select(p => Measure(SettingsPages.Name(p)))],
             state.Selection is { } selection ? Measure(selection.Words) : null,
             state.Errors > 0,
+            state.Layout is { } status ? Measure(status.Text) : null,
             Measure(Str.Shell_Toolbar_AddWidget.Text()),
             Measure(Str.Common_Done.Text()),
             state.Widest);
@@ -246,6 +258,8 @@ internal sealed partial class EditBar : Grid
             _errors!.Visibility = Visibility.Collapsed;
         }
 
+        ShowLayout(state.Layout, plan.Of(BarPartKind.Layout));
+
         var add = plan.Of(BarPartKind.Add)!.Value;
         Canvas.SetLeft(_add, add.X);
         _add!.Width = add.Width;
@@ -261,6 +275,42 @@ internal sealed partial class EditBar : Grid
         var done = plan.Of(BarPartKind.Done)!.Value;
         Canvas.SetLeft(_done, done.X);
         _done!.Width = done.Width;
+    }
+
+    /// <summary>
+    /// [S-19611] The open layout's words where the plan has room for them: the layout's glyph (a display, or Preview's page)
+    /// and its words in the secondary colour, laid as an entry is; the tooltip says what they mean. Gone where the plan left
+    /// them out (a narrow display).
+    /// </summary>
+    private void ShowLayout(Themia.Core.Model.LayoutStatus? status, BarPart? part)
+    {
+        if (status is null || part is not { } room)
+        {
+            _layout!.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var icon = UiLanguage.Mirrored(new FontIcon { Glyph = status.Preview ? Glyphs.Preview : Glyphs.Display, FontSize = B.Icon, VerticalAlignment = VerticalAlignment.Center });
+        icon.Foreground = ThemeBrush.Of("TextFillColorSecondaryBrush", Colors.Gray);
+        var words = Fluent.Text(FamilyType.Body, "TextFillColorSecondaryBrush");
+        words.Text = status.Text;
+        words.VerticalAlignment = VerticalAlignment.Center;
+        words.TextWrapping = TextWrapping.NoWrap;
+        words.Margin = new Thickness(B.IconGap, 0, 0, 0);
+        _layout!.Children.Clear();
+        _layout.Children.Add(new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(B.Lead, 0, B.Lead, 0),
+            Children = { icon, words },
+        });
+        _layout.Width = room.Width;
+        _layout.Visibility = Visibility.Visible;
+        Canvas.SetLeft(_layout, room.X);
+        ToolTipService.SetToolTip(_layout, status.Tip);
+        AutomationProperties.SetName(_layout, status.Text);
+        AutomationProperties.SetHelpText(_layout, status.Tip);
     }
 
     /// <summary>
