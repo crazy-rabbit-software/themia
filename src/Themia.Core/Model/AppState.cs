@@ -185,9 +185,16 @@ public sealed partial class WidgetInstance
     }
 }
 
-/// <summary>A named desktop layout. Views are switched as a whole; each holds its own widgets.</summary>
+/// <summary>
+/// A named desktop. Views are switched as a whole; each holds its own widgets, placed by its layouts ([S-19600]): one for
+/// now, which <see cref="Widgets"/> and <see cref="MadeOn"/> read and write.
+/// </summary>
 public sealed partial class ViewState
 {
+    private readonly List<ViewLayout> _layouts;
+
+    public ViewState() => _layouts = [new ViewLayout(this)];
+
     public required string Id { get; set; }
 
     public required string Name { get; set; }
@@ -204,7 +211,15 @@ public sealed partial class ViewState
     /// </summary>
     public string? Color { get; set; }
 
-    public List<WidgetInstance> Widgets { get; set; } = [];
+    /// <summary>
+    /// [S-19600] The view's layouts: exactly one for now. Not stored as such: the file holds the one layout's widgets and
+    /// made-on screen as the view's (<see cref="Widgets"/>, <see cref="MadeOn"/>).
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyList<ViewLayout> Layouts => _layouts;
+
+    /// <summary>The view's widgets as its one layout places them, in drawing order.</summary>
+    public List<WidgetInstance> Widgets { get => _layouts[0].Widgets; set => _layouts[0].Widgets = value; }
 
     /// <summary>
     /// [S-5525] Which desktop items this view shows: All (the default, left out of the file), Chosen or None.
@@ -214,12 +229,10 @@ public sealed partial class ViewState
     public ViewDesktopIcons DesktopIcons { get; set; }
 
     /// <summary>
-    /// [S-19300] The screen the view was made on, its size in DIPs: the layout every display that shows the view paints
-    /// stretched over itself (<see cref="Geometry.GridGeometry.ViewScreen"/>): its grid, every rule's DIPs and its
-    /// widgets' sizings count in it. Null until a display shows the view with settled metrics ([S-19301],
-    /// <see cref="Geometry.ViewScreens"/>); carried by a copy, an import and a duplicate, never unset by an undo.
+    /// [S-19300] The screen the view was made on, its size in DIPs: its one layout's (<see cref="ViewLayout.MadeOn"/>).
+    /// Carried by a copy, an import and a duplicate, never unset by an undo.
     /// </summary>
-    public Themia.Sdk.SizeDip? MadeOn { get; set; }
+    public Themia.Sdk.SizeDip? MadeOn { get => _layouts[0].MadeOn; set => _layouts[0].MadeOn = value; }
 
     /// <summary>
     /// [S-889] Take every stored property of <paramref name="source"/> but its id and its widgets (the caller lays those):
@@ -237,14 +250,75 @@ public sealed partial class ViewState
     }
 
     /// <summary>Find a widget in this view by id, or null.</summary>
-    public WidgetInstance? Find(string? id)
-        => string.IsNullOrEmpty(id) ? null : Widgets.Find(w => string.Equals(w.Id, id, StringComparison.Ordinal));
+    public WidgetInstance? Find(string? id) => _layouts[0].Find(id);
+
+    /// <summary>
+    /// [S-19604] Take <paramref name="layout"/>, made for this view, as one of its layouts. Only the tests of
+    /// <see cref="CheckInvariants"/> hold a second layout yet; the file and the host hold one.
+    /// </summary>
+    internal void AddLayout(ViewLayout layout)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        if (!ReferenceEquals(layout.View, this))
+        {
+            throw new ArgumentException("a layout made for another view", nameof(layout));
+        }
+
+        _layouts.Add(layout);
+    }
 
     public static ViewState Create(string name) => new()
     {
         Id = Guid.NewGuid().ToString("n"),
         Name = name,
     };
+
+    /// <summary>
+    /// [S-19600] What is wrong with how this view's layouts hold its widgets, one line each; empty when nothing is. The
+    /// view's widgets are the shared parts its first layout places. Every layout holds every one of them exactly once (no
+    /// widget twice, none missing) and no instance whose shared part is not one of them. The host checks it after every
+    /// change in a Debug build.
+    /// </summary>
+    public IReadOnlyList<string> CheckInvariants()
+    {
+        var problems = new List<string>();
+        if (_layouts.Count == 0)
+        {
+            problems.Add($"view '{Id}' has no layout");
+            return problems;
+        }
+
+        var widgets = new HashSet<ViewWidget>(_layouts[0].Widgets.Where(w => w is not null).Select(w => w.Widget), ReferenceEqualityComparer.Instance);
+        for (var l = 0; l < _layouts.Count; l++)
+        {
+            var layout = _layouts[l];
+            var placed = new HashSet<ViewWidget>(ReferenceEqualityComparer.Instance);
+            foreach (var instance in layout.Widgets)
+            {
+                if (instance is null)
+                {
+                    problems.Add($"view '{Id}': layout {l} holds a null instance");
+                    continue;
+                }
+
+                if (!widgets.Contains(instance.Widget))
+                {
+                    problems.Add($"view '{Id}': layout {l} holds an instance of widget '{instance.Id}' whose shared part is not the view's");
+                }
+                else if (!placed.Add(instance.Widget))
+                {
+                    problems.Add($"view '{Id}': layout {l} holds widget '{instance.Id}' more than once");
+                }
+            }
+
+            foreach (var missing in widgets.Where(w => !placed.Contains(w)))
+            {
+                problems.Add($"view '{Id}': layout {l} misses widget '{missing.Id}'");
+            }
+        }
+
+        return problems;
+    }
 }
 
 /// <summary>
