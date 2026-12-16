@@ -52,6 +52,18 @@ public sealed class StreamChromeTests
         Assert.Null(none.Item);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S1312_the_items_controls_keep_the_strips_order_pause_rotate_refresh(bool paused)
+    {
+        var controls = StreamChromeRules.ItemControls(paused, () => { }, () => { }, () => { });
+        Assert.Equal(
+            [paused ? Themia.App.Shell.Glyphs.Play : Themia.App.Shell.Glyphs.Pause, Themia.App.Shell.Glyphs.Rotate, Themia.App.Shell.Glyphs.Refresh],
+            controls.Select(c => c.Glyph).ToArray());
+        Assert.Equal(0, Themia.Sdk.Bases.ItemControls.Primary(controls));
+    }
+
     [Fact]
     public void S11208_with_the_chip_and_the_hover_item_the_least_keeps_both_whole_in_the_shape()
     {

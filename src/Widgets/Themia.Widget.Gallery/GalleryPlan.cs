@@ -1,6 +1,9 @@
+using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
+using Themia.Widget.Gallery;
 
 namespace Themia.Core.Widgets;
 
@@ -128,4 +131,21 @@ public sealed record GalleryPlan(
 
         return WidgetSizing.Range(Least, Natural, Largest) with { Room = StretchRoom.Picture };
     }
+}
+
+/// <summary>[S-769] The slideshow's hover item's controls.</summary>
+public static class GalleryControls
+{
+    /// <summary>
+    /// [S-769] [S-1113] Previous, Pause or Resume, Next: the order every transport has and the bar had, left to right; Pause or
+    /// Resume the primary in the accent where it stands ([S-19781], <see cref="ItemControl.Main"/>).
+    /// </summary>
+    public static IReadOnlyList<ItemControl> Slideshow(bool paused, Action previous, Action toggle, Action next) =>
+    [
+        new ItemControl(Glyphs.Previous, GalleryStr.WidgetsB_Gallery_Previous.Text(), previous, Keep: 1) { Main = false },
+        paused
+            ? new ItemControl(Glyphs.Play, GalleryStr.WidgetsB_Gallery_Resume.Text(), toggle) { Main = true }
+            : new ItemControl(Glyphs.Pause, GalleryStr.WidgetsB_Gallery_Pause.Text(), toggle) { Main = true },
+        new ItemControl(Glyphs.Next, GalleryStr.WidgetsB_Gallery_Next.Text(), next, Keep: 1) { Main = false },
+    ];
 }

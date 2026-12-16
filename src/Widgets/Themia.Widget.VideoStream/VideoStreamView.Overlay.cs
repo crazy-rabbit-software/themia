@@ -159,14 +159,8 @@ internal sealed partial class VideoStreamView
     /// [S-1312] [S-18690] The item's controls, the context menu's handlers: Pause or Resume (the primary), Rotate and Refresh; on a
     /// small face Rotate goes first (it is a setting too).
     /// </summary>
-    private IReadOnlyList<ItemControl> Controls() =>
-    [
-        _config.Paused
-            ? new ItemControl(Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false))
-            : new ItemControl(Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), () => SetPaused(true)),
-        new ItemControl(Glyphs.Rotate, VideoStreamStr.VideoStream_Rotate.Text(), Rotate, Keep: 2),
-        new ItemControl(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow, Keep: 1),
-    ];
+    private IReadOnlyList<ItemControl> Controls()
+        => StreamChromeRules.ItemControls(_config.Paused, () => SetPaused(!_config.Paused), Rotate, RefreshNow);
 
     /// <summary>"1280×720 · 10 fps"; a rate only for an open MJPEG stream, where it means something.</summary>
     private string Details()

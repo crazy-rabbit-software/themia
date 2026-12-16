@@ -282,4 +282,16 @@ public class GalleryLayoutTests
         Assert.Equal(effective, config.EffectiveSlideshowSeconds);
         Assert.Equal(TimeSpan.FromSeconds(effective), config.SlideInterval);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S769_the_slideshow_reads_previous_pause_next_its_pause_the_primary_in_the_middle(bool paused)
+    {
+        var controls = GalleryControls.Slideshow(paused, () => { }, () => { }, () => { });
+        Assert.Equal(
+            [Themia.App.Shell.Glyphs.Previous, paused ? Themia.App.Shell.Glyphs.Play : Themia.App.Shell.Glyphs.Pause, Themia.App.Shell.Glyphs.Next],
+            controls.Select(c => c.Glyph).ToArray());
+        Assert.Equal(1, Themia.Sdk.Bases.ItemControls.Primary(controls));
+    }
 }

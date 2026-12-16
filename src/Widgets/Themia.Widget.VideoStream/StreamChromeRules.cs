@@ -158,6 +158,19 @@ public static class StreamChromeRules
     public const int Controls = 3;
 
     /// <summary>
+    /// [S-1312] The item's controls in the old strip's order: Pause or Resume (the primary, first as it stood), Rotate, Refresh;
+    /// on a small face Rotate goes first (it is a setting too).
+    /// </summary>
+    public static IReadOnlyList<ItemControl> ItemControls(bool paused, Action toggle, Action rotate, Action refresh) =>
+    [
+        paused
+            ? new ItemControl(Themia.App.Shell.Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), toggle) { Main = true }
+            : new ItemControl(Themia.App.Shell.Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), toggle) { Main = true },
+        new ItemControl(Themia.App.Shell.Glyphs.Rotate, VideoStreamStr.VideoStream_Rotate.Text(), rotate, Keep: 2) { Main = false },
+        new ItemControl(Themia.App.Shell.Glyphs.Refresh, Str.Common_Refresh.Text(), refresh, Keep: 1) { Main = false },
+    ];
+
+    /// <summary>
     /// [S-1312] [S-18710] The chrome on the picture base: the status chip is its chip; the hover strip is its foot item in the thin
     /// row over the picture's foot, shown under the pointer and with the keyboard focus (the state and the frame's age, the
     /// resolution and rate after it, Pause, Rotate and Refresh as its controls).

@@ -65,8 +65,11 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
 - **[S-769]** The hover bar shows only while the pointer is over the widget (or it has the keyboard focus), in the
   slideshow with more than one picture. Pause is not persisted. It is the picture base's foot item (root [S-18713]; owner,
   2026-12-16, WR-101): the thin row over the picture's foot on the scrim, no words ([S-2760]), its controls the item's icon
-  buttons, Pause/Resume first (the primary, in the accent), then Previous and Next, at the row's end (`--state controls`
-  draws it). Its own solid pill centred 8 above the foot is gone. The base's picture holds the gallery's canvas; every
+  buttons Previous, Pause/Resume, Next, the order every transport has and the bar had, Pause/Resume the primary in the
+  accent where it stands ([S-19781], `GalleryControls.Slideshow`), at the row's end (`--state controls` draws it). Tests
+  `GalleryLayoutTests.S769_`. Known gap: the item's controls row follows the card's direction, so in a right-to-left
+  language it reads Next | Pause | Previous where the old bar was held left to right ([S-1113]); the base would need a
+  controls option that keeps a transport left to right. Its own solid pill centred 8 above the foot is gone. The base's picture holds the gallery's canvas; every
   picture on it (the slide, the grid's tiles, the mosaic's cells, the scatter's prints) is a `PicturePart` (root [S-18711]):
   its box, corners, fit and placeholder; the arrangement stays the gallery's. The card's corners clip the pictures
   (`IWidgetCorners`).
