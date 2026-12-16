@@ -297,7 +297,7 @@ public static class ReadyMadeGroups
     /// <summary>[S-11340] [S-16512] Now playing: the one widget in its side cover, every element shown, under its header.</summary>
     public static ReadyMadeGroup NowPlaying { get; } = Headed(new("nowPlaying", Str.Groups_Recipe_NowPlaying, Str.Groups_Recipe_NowPlayingAbout, Glyphs.Music, AddFolderId.Media,
     [
-        new("music", new(0, 0, 400, 88)),
+        new("music", new(0, 0, 400, 60)),
     ]) { Starter = 4 });
 
     /// <summary>[S-11340] [S-16512] Now playing, large: the one widget stacked, its cover over the track and its progress.</summary>

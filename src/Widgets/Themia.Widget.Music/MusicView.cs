@@ -233,8 +233,19 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
     }
 
-    /// <summary>[S-16518] The card's box: the item stands from its top.</summary>
-    public void ApplySize(WidgetArea area) => _itemFace.Size(area);
+    /// <summary>[S-16518] The card's box: the item stands from its top. [S-16521] Its width says what gives way.</summary>
+    public void ApplySize(WidgetArea area)
+    {
+        _itemFace.Size(area);
+        if (!area.Width.Equals(_width))
+        {
+            _width = area.Width;
+            ShowItem();
+        }
+    }
+
+    /// <summary>[S-16521] The card's width (the last box's); NaN before the first.</summary>
+    private double _width = double.NaN;
 
     /// <summary>[S-16518] The lead's picture: the one cover element, taken from a lead the list made before.</summary>
     private FrameworkElement LeadCover()
@@ -256,7 +267,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
 
         var now = _feed.Now;
-        var shown = PartRules.Shown(_config);
+        var shown = MusicFace.Fit(_config.Style, PartRules.Shown(_config), _width);
         var position = _scrub is { } at ? MusicRules.SeekTarget(at, now.Timeline.Duration) : _feed.Position();
         var item = MusicFace.Item(_config.Style, shown, now, position, now.CanSeek && !_preview, _actions ??= new MusicActions(
             () => _feed.Press(MediaTransport.Previous),

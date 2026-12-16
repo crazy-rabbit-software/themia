@@ -258,14 +258,22 @@ public sealed class WidgetSizingTests
     }
 
     [Theory]
-    [InlineData("music")]
-    [InlineData("clock")]
-    [InlineData("quickToggle")]
-    public void S17100_the_scaled_faces_stop_their_height_at_their_shape(string id)
+    [InlineData("music", (int)MusicStyle.Stacked)]
+    [InlineData("clock", null)]
+    [InlineData("quickToggle", null)]
+    public void S17100_the_scaled_faces_stop_their_height_at_their_shape(string id, int? style)
     {
         // Owner, 2026-11-23: "the now playing widget right now can be resized in the height as well for example, generally speaking
-        // this is good but the height resize should be limited ... do this for all widgets."
-        var sizing = ModuleCatalog.Of(new WidgetId(id)).SizingOf();
+        // this is good but the height resize should be limited ... do this for all widgets." [S-16518] Now playing's default (the
+        // Side cover) is the row item now, which keeps its height (MusicFaceTests.S17103_); its Stacked block scales as one.
+        var kind = ModuleCatalog.Of(new WidgetId(id));
+        var config = kind.CreateDefault();
+        if (style is { } value)
+        {
+            ((IStyled)config).StyleValue = value;
+        }
+
+        var sizing = kind.Sizing(config);
         Assert.Equal(StretchRoom.Face, sizing.Room);
         var wide = 2 * sizing.Natural.Width;
         Assert.Equal(new SizeDip(wide, sizing.MostHeight(wide)), sizing.Fit(new SizeDip(wide, SizeStretch.Ceiling)));

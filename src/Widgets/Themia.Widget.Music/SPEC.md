@@ -42,12 +42,29 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   lead's slot, the music glyph on the control fill without one; the strip draws none), the title (BodyStrong) and the artist
   and album (secondary) its lines (no title shown: the artist and album in its place, secondary; none: no name), the seek
   bar its slider part ([S-16519]; on the row item under the title and the artist on one line, `ItemSlider.KeepsSubtitle`;
-  on the thin row between the name and the value), the elapsed time and the length its value ("1:14 / 3:42", or the one
-  shown; held to the track's template, [S-16510]), previous, play/pause (the primary, in the accent) and next its controls at
+  on the thin row between the name and the value, the name first, `ItemSlider.NameWhole`), the elapsed time and the length
+  its value ("1:14 / 3:42", or the one shown; the quiet part, [S-16520]; held to the track's template, [S-16510]), previous, play/pause (the primary, in the accent) and next its controls at
   the row's end on its right inset ([S-16517]). Every part is an option (WR-81): one left out is none of the item's and its
-  room closes. The card's least holds the widest times there are (an hour-long track's) and the transport. A cover alone
+  room closes. The card's least is what is left when its parts have given way ([S-16521]). A cover alone
   stays the picture filling the card ([S-16507]). Its light is the base's: the card lights as the one item while a click
-  opens the player ([S-16509]). Tests `MusicFaceTests.S16518_`, `.S16501_`, `.S16517_`, `.S16508_`, `.S16510_`, `.S17103_`.
+  opens the player ([S-16509]). Tests `MusicFaceTests.S16518_`, `.S16501_`, `.S16517_`, `.S16508_`, `.S16510_`, `.S17103_`, `.S16520_`.
+- **[S-16520]** **The natural holds an ordinary track whole, the times are the quiet part** (lead, 2026-12-16: "At its
+  natural size the widget cuts its own sample"; "The times are louder than the title"): the card's natural width is its
+  least and the room its middle needs past that to hold the line of an ordinary track whole (`MusicFace.Line`: 16
+  characters, `OrdinaryName`, for each of the title, the artist and the album it shows, in Body by the family's
+  `FamilyType.EstimateWidth`, the title's gap; on the row over the slider, on the thin row the name first beside the
+  slider's least); a longer name still cuts with its ellipsis. The times are the base's text end
+  (Body, regular) in the secondary role (disabled with no track), never the row's value type, held to the template as a
+  reading is (`ItemEnd.Holds`). Tests `MusicFaceTests.S16520_`.
+- **[S-16521]** **As the row narrows its parts give way, in order** (lead, 2026-12-16: the least came down to no more than the
+  old Side's 226 and Strip's 327, so a card standing at 300 today still fits; owner, 2026-11-23: "move the action buttons on
+  the right side of the text and right align them", "hide almost every element separately"): under the base's least for
+  every part shown (`MusicFace.Need`: the line's start, the slider's least, the widest times, the transport) the times go
+  first; under the least for what is left, previous and next (the transport's `Keep` 1); play/pause and the title stay last
+  (`MusicFace.GiveWay`, `Fit`, the view drawing the parts its width holds). Between the steps the base gives way on its own:
+  the artist and album cut by the line's ellipsis, the slider down to its least. A step that would leave the item nothing
+  to draw is never taken. The card's least is the base's least for what is left after every step (Side and Strip 220, the base's floor).
+  Tests `MusicFaceTests.S16521_`.
 - **[S-16519]** **The seek slider** ([S-1465]): a drag holds the thumb, the elapsed time follows it and the track is sought
   where it is let go; a click on the track (on the release, [S-13060]) seeks there; while the thumb is held the position's
   tick never moves it. It acts where the session can seek, and never in a preview (greyed, never gone, WR-12); its step
