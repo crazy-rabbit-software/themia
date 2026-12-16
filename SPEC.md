@@ -12194,7 +12194,7 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
 [S-14940]), each a `ThemiaWidgetFamily` ([S-6901]) with its own `SPEC.md`. Tests: `TextRulesTests` (Core), each family's,
 `ReadingFaceFloorTests`, `ReadyMadeGroupsTests`.
 
-- **[S-14930]** **Its size is its line in the inset.** A text kind's card is its line (or its lines, one to three,
+- **[S-14930]** **Its size is its line in the inset.** A text kind's card is its line (or its lines, one to six,
   `TextKind.Lines`) on the Title step (20 on a 28 line) in the family's inset on every side: one line 52 tall, two 80;
   160 to 420 wide, a new one 240 (`TextRules.Sizing`), relaxed past it ([S-12411]), every cell between ([S-14500]). A
   larger card scales the face up as one (WR-7: "All together, scaled"; [S-12804]) until its ink fills the height or the
@@ -12238,6 +12238,29 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   a click, Enter and the card menu's first line open it through the host's launcher ([S-14707]): the player the text
   came from ("Open the player", `TextOpens.Player`, [S-2030]) or the place's forecast ("Open on MSN Weather",
   `TextOpens.Weather`, [S-2006]). A text that opens nothing lights nothing.
+- **[S-14937]** **Optional parts, each additive** (owner, 2026-12-16: "a look is a base or it does not exist"; a base is one
+  item's layout with optional parts): a kind's face is its line and its lead (`TextFace.Of`); a family may hand its face
+  parts of its own for its config (`TextFace`, `TextView.Shape`), each usable by any text kind and none changing a face
+  without it (a kind's line alone sizes and draws as [S-14930], `TextFace.HasParts`). The first: **a second, quieter line
+  under the text** (`TextFace.Under`, `TextShown.Under`): on the step's line under (Caption under Title,
+  `TextRules.UnderStep`), secondary, at the content alignment, cut with its ellipsis at the block's width, its line kept
+  while its text is empty (nothing moves as the texts turn). With a part of its own the face is one block (`ReadingFit`:
+  the mark, the line, the line under, each placed on its ink at the alignment) scaled as one; its least is the whole block at
+  the scale its smallest text reaches 9 or its mark 12 (`FaceParts.WholeLeastBox`, WR-18: no part gives way), its height held
+  to its shape ([S-17100]). Tests `TextRulesTests.S14937_`.
+- **[S-14938]** **Lines set at the width of the family's texts** (WR-15: the card does not change size from text to text;
+  WR-14, WR-18): a family that shows one of several texts (a quote's list) sets its face for all of them
+  (`TextRules.Set`): its lines set at the least width at which every text wraps by words into the face's lines (up to six,
+  `TextRules.MostLines`), never narrower than a text that fits a new card's room on one line asks, its line under whole,
+  held to the base's 160..420 card; its lines then the most any text takes there (a list of short texts is one line tall).
+  Measured on the family's widest advances (`HeroFit.Ems`, `TextRules.Count`), so the drawn lines never need more. The card
+  is that width and height in the inset (`TextFace.Set`) and every card size draws the same lines: under its natural the
+  block scales down as one to its least, over it up as one until one axis stops it; a text is cut (its last line with a
+  word ellipsis) only where it needs more than the face's lines even at 420, never because the card got smaller. Tests
+  `TextRulesTests.S14938_`.
+- **[S-14939]** **A mark over the text** (`TextFace.Mark`): a glyph (the quote's opening mark) at the step's size
+  (`TextRules.MarkSize`), secondary (disabled with the text), standing on the text's first line (`TextRules.MarkGap`: the
+  line's own leading is the gap), part of the block at its alignment. Tests `TextRulesTests.S14939_`.
 - **[S-14936]** Debug renders: every family's own states (sample, idle, dry, stale, failed, ...) and `long`: the sample's
   text six times over, cut with its ellipsis at the card's edge.
 - **[S-14944]** **The groups**: *(Now playing and Now playing, large: retired 2026-11-22, the owner reset the widget to

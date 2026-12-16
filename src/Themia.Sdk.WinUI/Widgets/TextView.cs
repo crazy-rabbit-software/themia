@@ -51,6 +51,15 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     /// <summary>[S-15710] Why there is no text, one Caption line at the card's foot where the card has the room.</summary>
     private readonly TextBlock _why = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
 
+    /// <summary>[S-14937] The second, quieter line under the text, a part of the block while the face has one.</summary>
+    private readonly TextBlock _under = Family.Text(TextRules.UnderStep, ColourRole.TextSecondary);
+
+    /// <summary>[S-14939] The mark over the text, a part of the block while the face has one.</summary>
+    private FontIcon? _mark;
+
+    /// <summary>[S-14937]..[S-14939] The face's parts: its kind's until the family hands its own (<see cref="Shape"/>).</summary>
+    private TextFace _faceParts;
+
     private TextShown _shown = TextShown.None();
     private WidgetConfig? _config;
 
@@ -79,6 +88,7 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _kind = kind ?? throw new ArgumentNullException(nameof(kind));
+        _faceParts = TextFace.Of(kind);
         _status = new KitStatus(host);
 
         // [S-14935] The item stands on the card's top edge as a list's first row does, and runs to its foot.
@@ -198,6 +208,56 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     /// <summary>[S-14935] Enter opens the source while the card has the keyboard; nothing else is the text's.</summary>
     public bool HandleKey(WidgetKey key) => key == WidgetKey.Enter && Open();
 
+    /// <summary>
+    /// [S-14937]..[S-14939] The face's parts for the family's config (its lines, its line under, its mark, its set width): a
+    /// family whose face changes with its config hands it on every config; never called, the face is its kind's.
+    /// </summary>
+    protected void Shape(TextFace face)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        if (face == _faceParts)
+        {
+            return;
+        }
+
+        _faceParts = face;
+        var lines = TextRules.Lines(face.Lines);
+        _text.TextWrapping = lines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
+        _text.TextTrimming = lines > 1 ? TextTrimming.WordEllipsis : TextTrimming.CharacterEllipsis;
+        _text.MaxLines = lines;
+
+        if (face.Mark is { } glyph)
+        {
+            _mark ??= Family.Glyph(glyph, TextRules.MarkSize, ColourRole.TextSecondary);
+            _mark.Glyph = glyph;
+            _mark.Width = TextRules.MarkSize;
+            _mark.Height = TextRules.MarkSize;
+            _mark.Margin = new Thickness(0, 0, 0, TextRules.MarkGap);
+            _mark.IsHitTestVisible = false;
+        }
+
+        _under.TextWrapping = TextWrapping.NoWrap;
+        _under.TextTrimming = TextTrimming.CharacterEllipsis;
+        _under.MinHeight = TextRules.UnderStep.LineHeight;
+        _under.IsHitTestVisible = false;
+
+        // The block's parts top to bottom: the mark, the line (and its lead), the line under; the fit places each at the
+        // alignment and scales them as one.
+        _fit.Parts.Clear();
+        if (face.Mark is not null && _mark is not null)
+        {
+            _fit.Parts.Add(_mark);
+        }
+
+        _fit.Parts.Add(_block);
+        if (face.Under)
+        {
+            _fit.Parts.Add(_under);
+        }
+
+        Draw();
+    }
+
     /// <summary>The card's surface is known: a family that presses or reads the machine asks it whether this is a preview.</summary>
     protected virtual void OnBind(IWidgetSurface surface)
     {
@@ -277,6 +337,13 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         _why.Text = _whyText ?? string.Empty;
         _status.Show(_markYields && !available ? [] : _shown.Problems, busy: false);
 
+        // [S-14937] The line under: the read's, its line kept while it is empty (nothing moves as the texts turn).
+        _under.Text = _faceParts.Under ? TextRules.Line(_shown.Under) : string.Empty;
+        if (_mark is not null)
+        {
+            _mark.Foreground = Family.Brush(available ? ColourRole.TextSecondary : ColourRole.TextDisabled);
+        }
+
         _light.Set(Opens is not null);
         Lay();
 
@@ -296,7 +363,7 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
 
         // [S-15710] The why's line takes its band at the foot; the face fills what is over it. [S-15716] A card too short for
         // it there says it beside the face, at the end, where the width holds it.
-        var why = _whyText is not null && _area.IsMeasured && TextRules.SaysWhy(_area.Width, height, _kind.Lines);
+        var why = _whyText is not null && _area.IsMeasured && TextRules.SaysWhy(_area.Width, height, _faceParts.Lines);
         var band = why ? WhyLine.Band : 0;
         double? beside = null;
         var yields = false;
@@ -330,12 +397,22 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         end += beside is { } taken ? taken + FamilySpace.ColumnGap : 0;
         _fit.Align = _align;
         _text.TextAlignment = Aligned.Text(_align);
-        var room = _area.IsMeasured
-            ? TextRules.Room(_area.Width - FamilySpace.Inset - end, height - (2 * FamilySpace.Inset) - band, _kind.Lines, _kind.Lead, Natural())
+        _under.TextAlignment = Aligned.Text(_align);
+
+        // [S-14938] A face set at its width draws the same lines at every card size (WR-18), scaled as one by the fit.
+        var room = _faceParts.Set > 0
+            ? _faceParts.Set
+            : _area.IsMeasured
+            ? TextRules.Room(_area.Width - FamilySpace.Inset - end, height - (2 * FamilySpace.Inset) - band, _faceParts.Lines, _faceParts.Lead, Natural())
             : double.PositiveInfinity;
+        var underRoom = room + TextRules.LeadRoom(_faceParts.Lead);
+        if (_faceParts.Under && !_under.MaxWidth.Equals(underRoom))
+        {
+            _under.MaxWidth = underRoom;
+        }
 
         // [S-15713] "--" is drawn at the scale the line it stands for has in the room, never blown up by its thin ink.
-        _fit.Most = _dashes && _area.IsMeasured ? TextRules.DashScale(height - (2 * FamilySpace.Inset) - band, _kind.Lines) : double.PositiveInfinity;
+        _fit.Most = _dashes && _area.IsMeasured ? TextRules.DashScale(height - (2 * FamilySpace.Inset) - band, _faceParts.Lines) : double.PositiveInfinity;
         if (!_text.MaxWidth.Equals(room))
         {
             _text.MaxWidth = room;
@@ -382,9 +459,9 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         var max = _text.MaxWidth;
         _text.MaxWidth = double.PositiveInfinity;
         _text.Measure(infinite);
-        var face = _text.DesiredSize.Width * (_dashes ? TextRules.DashScale(height - (2 * FamilySpace.Inset), _kind.Lines) : 1);
+        var face = _text.DesiredSize.Width * (_dashes ? TextRules.DashScale(height - (2 * FamilySpace.Inset), _faceParts.Lines) : 1);
         _text.MaxWidth = max;
-        return TextRules.WhyBeside(_area.Width - FamilySpace.Inset - end, height, face + TextRules.LeadRoom(_kind.Lead), sentence);
+        return TextRules.WhyBeside(_area.Width - FamilySpace.Inset - end, height, face + TextRules.LeadRoom(_faceParts.Lead), sentence);
     }
 
     /// <summary>
