@@ -88,10 +88,14 @@ Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|appe
 Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,
            # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
            # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
-           # a view shown on the other display with nothing stored moved; then one view on two stand-ins of different sizes,
-           # each showing its own layout or a preview (card edges on grid-line pixels): showing stores nothing, the first move
-           # on the preview stores exactly that layout, a size change stores nothing and the old size shows the old layout
-           # byte for byte, the seed bound once to the first display; PASS or FAIL [S-855] [S-19100] [S-19602]..[S-19613]
+           # a view shown on the other display with nothing stored moved; PASS or FAIL [S-855] [S-19100] [S-19104]
+Themia.exe --check layouts <outDir>   # the grid-lock check (WR-97) on four stand-ins (2560x1440 at 100 % and 3840x2160 at
+           # 150 % with a dock: one layout; 1920x1080 at 125 %; 1366x768 at 100 %): after every gesture (moves, the magnet,
+           # grips, the frame, arrows), placement (new, ready-made, paste, gallery drop), delete/undo/redo, refit, desktop step
+           # (drops, arrivals, sort, auto arrange, fences) and display change (preview, first edit, resolution, scale, gone and
+           # back, a seed shown later, a drop on a preview): every card on its box's grid-line pixels, every stored box whole
+           # cells and read back the same, no preview stored; each display scenario "nothing stored" or "stored exactly
+           # this"; layouts-<scenario>-<display>.png; PASS or FAIL [S-19623]
 Themia.exe --render layouts <outDir> [--displays WxH@scale,..]   # the ready-made views (Home, Work) as a new PC stores them on common
            # screens (default 2560x1440@1, 1920x1080@1, 1920x1080@1.25, 1366x768@1, 3440x1440@1, 3840x2160@1.5): a fresh first-run state
            # on a real host and one stand-in display, the seed bound by the fit, the sample machine; <view>-<w>x<h>@<scale>.png

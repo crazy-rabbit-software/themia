@@ -21,6 +21,7 @@ internal static partial class RenderCommands
         ShowcaseCommand.Command,
         DisplaysCheck.Command,
         LayoutsRender.Command,
+        LayoutsCheck.Command,
 
         // the real-host checks and the benches
         DeskSelectCheck.Command,

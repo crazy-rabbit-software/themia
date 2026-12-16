@@ -200,6 +200,13 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     {
         get
         {
+#if DEBUG
+            // [S-19623] A stand-in display of the grid-lock check at the scale it stands in for.
+            if (_scaleForCheck is { } standIn)
+            {
+                return standIn;
+            }
+#endif
             var scale = _root.XamlRoot?.RasterizationScale ?? 0;
             return scale > 0 ? scale : 1.0;
         }
@@ -494,13 +501,14 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
 
     /// <summary>
     /// [S-15902] Debug checks: why the surface is not yet at rest (not loaded, no usable size, its first layout pass not run,
-    /// an intro playing), or null when it is: the stand-in desktop's ready signal (<c>StandInDesktop.ReadyAsync</c>).
+    /// an intro playing, a card gliding, [S-13028]), or null when it is: the stand-in desktop's ready signal (<c>StandInDesktop.ReadyAsync</c>).
     /// </summary>
     internal string? NotAtRestForCheck
         => !_root.IsLoaded ? "its root not loaded"
             : !Metrics.IsUsable ? "no usable size"
             : _arming.StartupPending ? "its first layout pass not run"
             : _show is not null ? $"its {_show.Mode} intro playing"
+            : _glides.Count > 0 ? $"{_glides.Count} card(s) gliding"
             : null;
 
     /// <summary>Debug only: the selection's frame, for the desk select check's [S-14310] steps.</summary>

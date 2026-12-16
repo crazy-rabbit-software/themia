@@ -1,0 +1,64 @@
+#if DEBUG
+using Themia.Core.Geometry;
+using Themia.Core.Shell;
+using Windows.Foundation;
+
+namespace Themia.App.Shell;
+
+/// <summary>
+/// [S-19623] Debug only: the user's gestures that arrive with a pointer or a key event (a grip's resize, the selection's
+/// frame, the arrow keys) entered at the step the event hands on, for the grid-lock check (<c>--check layouts</c>), and the
+/// display's scale a stand-in renders at.
+/// </summary>
+internal sealed partial class DesktopWindow
+{
+    /// <summary>[S-19623] The scale a stand-in display is laid out at in place of its window's own (null: the window's).</summary>
+    private double? _scaleForCheck;
+
+    /// <summary>
+    /// [S-19623] A stand-in display at <paramref name="scale"/> (null: the scale its window renders at): its metrics, cards and
+    /// chrome follow as on a display whose scale changed, after the display pass has put the window back over its monitor
+    /// (the check settles the host after it, as the pass does). The window itself keeps rendering at its own scale.
+    /// </summary>
+    internal void SetScaleForCheck(double? scale)
+    {
+        _scaleForCheck = scale;
+        ForgetMetrics();
+        ApplyHitRegion();
+        Relayout();
+    }
+
+    /// <summary>[S-2445] A grip's drag of <paramref name="dxDip"/>, <paramref name="dyDip"/> on <paramref name="card"/>, let go: the pointer's steps.</summary>
+    internal void GripForCheck(WidgetCard card, ResizeHandle handle, double dxDip, double dyDip)
+    {
+        var metrics = Metrics;
+        card.PreviewResize(card.GripTo(card.LiveRect, handle, dxDip / metrics.Width, dyDip / metrics.Height, metrics));
+        OnGeometryPreview(card);
+        OnGeometryCommitted(card);
+    }
+
+    /// <summary>
+    /// [S-2460] The selection's frame held by <paramref name="handle"/> at <paramref name="from"/> and let go at
+    /// <paramref name="to"/> (the root's DIPs), as its press, drag and release do. False where no frame stands (fewer than two).
+    /// </summary>
+    internal bool BlockResizeForCheck(ResizeHandle handle, Point from, Point to)
+    {
+        var cards = FrameMembers();
+        if (!EditMode || _blockResize is not null || _move is not null || cards.Count < 2 || !Metrics.IsUsable)
+        {
+            return false;
+        }
+
+        _blockResize = new BlockResizeSession(handle, from, cards.ConvertAll(c => (c, c.LiveRect)), [.. cards.Select(c => c.Limits)]);
+        FrameStep(to);
+        EndBlockResize();
+        return true;
+    }
+
+    /// <summary>[S-1970] One edit-mode key as the key map decided it (<see cref="EditKeys.Decide"/>), pressed on this display.</summary>
+    internal bool EditKeyForCheck(EditKeyAction action) => RunEditKey(action);
+
+    /// <summary>[S-1972] The arrow keys let go: the run of nudges lands as one step.</summary>
+    internal void KeysUpForCheck() => FlushNudge();
+}
+#endif
