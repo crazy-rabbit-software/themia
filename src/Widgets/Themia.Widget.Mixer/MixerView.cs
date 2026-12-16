@@ -63,7 +63,10 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         _list = new ItemList(host)
         {
             CardOpens = () => _surface?.EditMode != true,
-            Menu = Menu,
+            // [S-447] An app's menu: mute or unmute, or back to 100 %; none without a device or in a preview.
+            Menu = item => _unavailable is null && !_host.IsPreview && _shown.TryGetValue(item.Id, out var shown)
+                ? MixerItems.Menu(shown.Row, () => OnMute(item.Id), () => OnReset(item.Id))
+                : MixerItems.NoMenu,
             Lead = (lead, side) => lead.Key is { Length: > 0 } path ? AppIcon(lead, path, side) : null,
             Decorate = LinkItem,
             Redrawing = ForgetItems,
@@ -276,12 +279,6 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     }
 
     // ---- writes -------------------------------------------------------------------------------
-
-    /// <summary>[S-447] An app's menu: mute or unmute, or back to 100 %; none in edit mode or a preview.</summary>
-    private IReadOnlyList<ItemMenuEntry> Menu(Item item)
-        => _unavailable is null && !_host.IsPreview && _shown.TryGetValue(item.Id, out var shown)
-            ? MixerItems.Menu(shown.Row, () => OnMute(item.Id), () => OnReset(item.Id))
-            : [];
 
     /// <summary>[S-19740] A thumb taken or let go; let go, the items show what Windows holds now (a dragged level stays until confirmed).</summary>
     private void OnHeld(string key, bool held)
