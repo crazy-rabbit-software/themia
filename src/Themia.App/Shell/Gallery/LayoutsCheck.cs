@@ -33,7 +33,7 @@ namespace Themia.App.Shell.Gallery;
 /// added or changed, and nothing else). Writes <c>layouts.txt</c> and a picture of the stand-ins after the scenarios that
 /// change what they show. Nothing reaches the real displays or the user's state.
 /// </summary>
-internal static class LayoutsCheck
+internal static partial class LayoutsCheck
 {
     private const string Scope = "layouts-check";
 
@@ -109,7 +109,7 @@ internal static class LayoutsCheck
     }
 
     /// <summary>One run of the check: the stand-in desktop, its views and the steps.</summary>
-    private sealed class Run
+    private sealed partial class Run
     {
         private const string WideId = "layouts-check-wide";
         private const string UhdId = "layouts-check-uhd";
@@ -262,6 +262,7 @@ internal static class LayoutsCheck
             await GoneAsync().ConfigureAwait(true);
             await SeedLaterAsync().ConfigureAwait(true);
             await DropOnPreviewAsync().ConfigureAwait(true);
+            await LayoutCommandsAsync().ConfigureAwait(true);
         }
 
         // ---------------------------------------------------------------------------------------------------------------
