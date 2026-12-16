@@ -14436,9 +14436,13 @@ module's `FenceTests`.
 - **[S-13009]** **Removing a fence never deletes a file**: its Remove fence asks first ("Put the 3 items back on the
   desktop?", Put back the default, [S-10911]); edit mode's Delete removes it with no question, as any widget ([S-881]); both
   leave its items on its view's free desktop where it stood (`DesktopFences.PutBack`: the icons it showed stay on their cells,
-  free icons now; the ones it did not show, scrolled away or rolled up, are laid at the free spots nearest its corner; none
-  found leaves an item for Add widget), and the undo notice is the way back: the undo brings the fence back with its items.
-  Tests `FenceGridTests.S13009_`, `FenceTests.S10919_`.
+  free icons now; the ones it did not show, scrolled away or rolled up, are laid at the free spots nearest its corner; with
+  none free an icon stays where the fence kept it), on every layout of the view by that layout's own cells ([S-19610]: an
+  icon shown on one layout's fence and scrolled away on another's stands where it stood on the first and takes a free spot
+  on the second; until 2026-12-16 only the first layout was put back and an icon none had room for left the view), and the
+  undo notice is the way back: the undo brings the fence back with its items. Tests `FenceGridTests.S13009_`,
+  `FenceGridTests.S19610_a_removed_fence_of_icons_partly_scrolled_away_leaves_each_on_a_free_whole_cell_on_every_layout`,
+  `FenceTests.S10919_`.
 - **[S-13010]** **Membership is the arrangement**: the undo snapshot copies each fence's items (`WidgetShape.Held`), so a
   move into or out of a fence, a fence made round a selection and a removal are undone and redone with the icons' places;
   a change of membership alone is a step (`SameLayout` compares it). Tests `FenceTests.S10918_`.
@@ -14563,7 +14567,9 @@ module's `FenceTests`.
   icon size's rescale and the displays' settle lay the free icons (`DesktopFences.FreeIcons`); a fence's are its own. Tests
   `FenceGridTests.S13042_`.
 - **[S-13043]** **A fence scrolls by whole rows**: more items than its body shows, it shows whole rows from its `Scroll`
-  (kept between the top and its last row); the mouse wheel over its body or one of its icons moves it a row a notch
+  (the view's, [S-19610]: each layout shows it clamped between the top and its own box's last row, and no lay writes it, so
+  a fence larger on one layout never stops the scroll on a smaller one; a notch moves it a row from the row the layout
+  shows, `FenceGridTests.S19610_the_scroll_is_the_views_and_each_layout_shows_it_clamped_to_its_own_box`); the mouse wheel over its body or one of its icons moves it a row a notch
   (`IDesktopFences.Scroll`, `AppHost.FenceWheel`; not an undo step), so its icons move by a row of the grid at once, on
   the grid; a thin thumb at its right edge says where it stands. An icon it does not show is drawn by no card, tucked in the
   fence's corner where it takes no room of the free desktop (`DesktopFences.Hidden`). A search fence scrolls its files the

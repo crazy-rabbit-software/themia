@@ -192,10 +192,11 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
+        // [S-19610] From the row this layout shows (the view's scroll clamped to its box), by whole rows, kept in its rows.
         var fence = at.Fence.Fence;
-        var layout = FenceCells.Of(at.Fence.Widget.Rect, fence, screen, DeskIconSize(screen));
-        var to = (layout with { Scroll = fence.Scroll + rows }).Clamped(fence.Items.Count).Scroll;
-        if (to != fence.Scroll)
+        var layout = FenceCells.Of(at.Fence.Widget.Rect, fence, screen, DeskIconSize(screen)).Clamped(fence.Items.Count);
+        var to = (layout with { Scroll = layout.Scroll + rows }).Clamped(fence.Items.Count).Scroll;
+        if (to != layout.Scroll)
         {
             Mutate(_ => fence.Scroll = to, undo: null);
         }
@@ -255,40 +256,32 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var (layout, widget, fence) = (at.Layout, at.Fence.Widget, at.Fence.Fence);
+        var (view, widget, fence) = (at.Layout.View, at.Fence.Widget, at.Fence.Fence);
         var count = fence.Items.Count;
         Mutate(_ =>
         {
-            layout.View.Remove(widget.Id);
             if (putBack)
             {
-                PutBackFenceItems(layout, widget);
+                PutBackFenceItems(view, widget.Id);
             }
             else
             {
-                DesktopViews.Hide(layout.View, fence.Items);
+                view.Remove(widget.Id);
+                DesktopViews.Hide(view, fence.Items);
             }
         }, undo: UndoAction.Delete);
         OfferUndo(putBack && count > 0 ? Str.Desktop_Fence_Removed.Plural(count) : Str.Shell_Undo_DeletedWidgets.Plural(1));
     }
 
     /// <summary>
-    /// [S-13009] The items of <paramref name="fence"/>, just taken off <paramref name="layout"/>, back on its free desktop where
-    /// it stood (<see cref="DesktopFences.PutBack"/>). Inside the caller's change.
+    /// [S-13009] [S-19610] The fence <paramref name="fenceId"/> leaves <paramref name="view"/>, its items back on its free desktop
+    /// where it stood on each layout (<see cref="DesktopFences.PutBack"/>, each layout on its own metrics). Inside the caller's change.
     /// </summary>
-    private void PutBackFenceItems(ViewLayout layout, WidgetInstance fence)
+    private void PutBackFenceItems(ViewState view, string fenceId)
     {
-        if (ItemKind is not { } kind)
+        if (DesktopFences.PutBack(view, fenceId, DeskScreenOf, DeskCellDip) is var left and > 0)
         {
-            return;
-        }
-
-        var screen = DeskScreenOf(layout);
-        var left = DesktopFences.PutBack(layout, fence, screen, DeskIconSize(screen), (DeskCellDip.Width, DeskCellDip.Height),
-            key => HostDesktopItems.Instance.Find(key), (item, rect) => NewItemWidget(kind.Id, item, rect));
-        if (left.Count > 0)
-        {
-            Log.Info(Scope, $"{left.Count} item(s) of a removed fence found no free spot; Add widget lists them");
+            Log.Info(Scope, $"{left} icon(s) of a removed fence found no free spot and stay where it kept them");
         }
     }
 

@@ -66,8 +66,8 @@ public static partial class DesktopFences
     /// [S-13040] [S-13042] [S-13043] Every fence of <paramref name="layout"/> laid on the desktop icon grid of
     /// <paramref name="screen"/> (<paramref name="box"/>: an icon's box there, whole grid cells, <see cref="DesktopGrid.IconSize"/>):
     /// an item whose icon has left the view (hidden, deleted, cut, moved to another display) leaves its fence; the fence's
-    /// rect is its title bar's grid rows and whole boxes under it (<see cref="FenceCells.Snap"/>); its scroll is kept between
-    /// the top and its last row; and each item's icon stands on its cell, in the fence's order, where the body shows it, or
+    /// rect is its title bar's grid rows and whole boxes under it (<see cref="FenceCells.Snap"/>); its scroll (the view's, never
+    /// written here) is shown between the top and its last row there; and each item's icon stands on its cell, in the fence's order, where the body shows it, or
     /// tucked in the fence's corner where it does not (scrolled away, rolled up: drawn by no surface, <see cref="Hidden"/>).
     /// A search fence holds nothing. Runs in every change of the state (the host's). Returns whether anything changed.
     /// </summary>
@@ -96,13 +96,8 @@ public static partial class DesktopFences
                 changed = true;
             }
 
+            // [S-19610] The scroll is the view's: each layout shows it clamped to what its own box scrolls, and writes it not.
             var cells = FenceCells.Of(on.Widget.Rect, on.Fence, screen, box).Clamped(on.Fence.Items.Count);
-            if (cells.Scroll != on.Fence.Scroll)
-            {
-                on.Fence.Scroll = cells.Scroll;
-                changed = true;
-            }
-
             for (var i = 0; i < on.Fence.Items.Count; i++)
             {
                 var icon = icons[on.Fence.Items[i]];

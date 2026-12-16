@@ -210,13 +210,7 @@ public sealed class FenceTests
         var cells = home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect).ToList();
 
         // Removed: the icons it showed stay where they stood, free now.
-        home.Remove(fence.Id);
-        DesktopFences.PutBack(home.OnlyLayout(), fence, screen, box, (76, 100), key => new Themia.Sdk.DesktopItem(key, key, DesktopItemKind.File), (i, r) =>
-        {
-            var w = WidgetInstance.Create(new WidgetId("desktopItem"), r);
-            ((IDesktopItemConfig)w.Config).Item = i.Key;
-            return w;
-        });
+        DesktopFences.PutBack(home, fence.Id, _ => screen, new SizeDip(76, 100));
         Assert.True(history.Commit(state, UndoAction.Delete));
         Assert.Equal(cells, home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect));
         Assert.Equal(2, DesktopViews.Free(home).Count);
