@@ -21,6 +21,37 @@ public static class RainText
         };
     }
 
+    /// <summary>
+    /// [S-19846] The sentence's short form, the tile's title (its 110 holds it on two lines): "Rain in 15 min", "Stops in 30 min",
+    /// "Rain for 2 hours", "Dry for 2 hours"; none for an outdated window (the kind's name stands there, the sentence as why).
+    /// </summary>
+    public static string? TileHeadline(RainOutlook outlook)
+    {
+        ArgumentNullException.ThrowIfNull(outlook);
+        return TileHeadline(Strings.Current, outlook.Headline, outlook.Minutes);
+    }
+
+    private static string? TileHeadline(Locale locale, RainHeadline headline, int minutes)
+    {
+        var count = ("minutes", LocaleFormat.Integer(locale, minutes));
+        return headline switch
+        {
+            RainHeadline.StartsIn => RainNextHourStr.Online_Rain_StartsIn.Format(locale, count),
+            RainHeadline.StopsIn => RainNextHourStr.Online_Rain_Tile_StopsIn.Format(locale, count),
+            RainHeadline.Continues => RainNextHourStr.Online_Rain_Tile_Continues.Text(locale),
+            RainHeadline.Dry => RainNextHourStr.Online_Rain_Tile_Dry.Text(locale),
+            _ => null,
+        };
+    }
+
+    /// <summary>[S-19846] Every short form the tile may draw in <paramref name="locale"/>, at its widest minutes.</summary>
+    public static IEnumerable<string> TileSentences(Locale locale)
+    {
+        var minutes = (RainRules.WindowSteps - 1) * (int)RainRules.Step.TotalMinutes;
+        return new[] { RainHeadline.StartsIn, RainHeadline.StopsIn, RainHeadline.Continues, RainHeadline.Dry }
+            .Select(h => TileHeadline(locale, h, minutes)!);
+    }
+
     public static string Intensity(RainIntensity intensity) => (intensity switch
     {
         RainIntensity.Heavy => RainNextHourStr.Online_Rain_Intensity_Heavy,

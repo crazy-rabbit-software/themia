@@ -89,7 +89,7 @@
       ]
     },
     {
-      "width": 30,
+      "width": 33,
       "sections": [
         {
           "widgets": [
@@ -97,8 +97,8 @@
               "pick": "rainNextHour",
               "x": 0,
               "y": 0,
-              "w": 30,
-              "h": 15
+              "w": 33,
+              "h": 12
             },
             {
               "pick": "sun",

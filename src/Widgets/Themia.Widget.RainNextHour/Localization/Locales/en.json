@@ -1,5 +1,9 @@
 {
-  "$englishOnly": [],
+  "$englishOnly": [
+    "online.rain.tile.stopsIn",
+    "online.rain.tile.continues",
+    "online.rain.tile.dry"
+  ],
   "online.rain.label": "Rain next hour",
   "online.rain.desc": "When rain starts or stops, in {minutes}-minute steps",
   "online.rain.startsIn": "Rain in {minutes} min",
@@ -7,6 +11,9 @@
   "online.rain.continues": "Rain for the next 2 hours",
   "online.rain.dry": "No rain in the next 2 hours",
   "online.rain.outdated": "No forecast for the next hour",
+  "online.rain.tile.stopsIn": "Stops in {minutes} min",
+  "online.rain.tile.continues": "Rain for 2 hours",
+  "online.rain.tile.dry": "Dry for 2 hours",
   "online.rain.intensity.light": "Light rain",
   "online.rain.intensity.moderate": "Moderate rain",
   "online.rain.intensity.heavy": "Heavy rain",

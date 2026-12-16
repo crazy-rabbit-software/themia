@@ -1,9 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -90,6 +92,37 @@ public sealed class RainNextHourTests
 
         // No nowcast: every quarter at its rest (WR-10, WR-48).
         Assert.Equal(Enumerable.Repeat<double?>(0, RainRules.WindowSteps), RainText.Quarters(null));
+    }
+
+    [Fact]
+    public void S19851_S19846_the_tile_s_short_titles_hold_on_its_two_title_lines_uncut()
+    {
+        // The tile's title lines: its 110 less the inset either side, in the Body type, two of them without a detail.
+        var room = TileLayout.Width - (2 * FamilySpace.Inset);
+        int Lines(string text)
+        {
+            var lines = 1;
+            var used = 0.0;
+            foreach (var word in text.Split(' '))
+            {
+                var width = HeroFit.Ems(word) * FamilyType.Body.FontSize;
+                Assert.True(width <= room, $"\"{word}\" is wider than the tile");
+                var with = used == 0 ? width : used + (HeroFit.Ems(" ") * FamilyType.Body.FontSize) + width;
+                (lines, used) = with <= room ? (lines, with) : (lines + 1, width);
+            }
+
+            return lines;
+        }
+
+        var shorts = RainText.TileSentences(Locale.En).ToList();
+        Assert.Equal(["Rain in 105 min", "Stops in 105 min", "Rain for 2 hours", "Dry for 2 hours"], shorts);
+        Assert.All(shorts, s => Assert.True(Lines(s) <= TileLayout.TitleLines(subtitle: false), $"{s}: {Lines(s)} lines"));
+
+        // The read carries it: "Stops in … min" where the row says "Rain stops in … min"; none for an outdated window.
+        var stops = Outlook(null, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0);
+        Assert.Equal(RainHeadline.StopsIn, stops.Headline);
+        Assert.Equal(RainText.Headline(stops).Replace("Rain stops", "Stops", StringComparison.Ordinal), RainText.TileHeadline(stops));
+        Assert.Null(RainText.TileHeadline(Outlook(null, 0.3, 0.3)));
     }
 
     [Fact]
