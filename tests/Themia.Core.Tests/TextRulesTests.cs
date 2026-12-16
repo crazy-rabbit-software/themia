@@ -43,13 +43,117 @@ public sealed class TextRulesTests
     }
 
     [Fact]
-    public void S14930_its_lines_are_one_to_three()
+    public void S14930_S14938_its_lines_are_one_to_six()
     {
         Assert.Equal(1, TextRules.Lines(0));
         Assert.Equal(2, TextRules.Lines(2));
+        Assert.Equal(6, TextRules.MostLines);
         Assert.Equal(TextRules.MostLines, TextRules.Lines(9));
-        Assert.Equal(TextRules.Sizing(Kind(lines: 3)).Natural, TextRules.Sizing(Kind(lines: 7)).Natural);
+        Assert.Equal(TextRules.Sizing(Kind(lines: 6)).Natural, TextRules.Sizing(Kind(lines: 7)).Natural);
     }
+
+    // ---- [S-14937]..[S-14939] the face's optional parts ------------------------------------------------------
+
+    [Fact]
+    public void S14937_a_kinds_face_has_no_part_of_its_own_and_sizes_as_its_line()
+    {
+        var face = TextFace.Of(Kind(lines: 2, lead: false));
+
+        Assert.False(face.HasParts);
+        Assert.Equal(TextRules.Sizing(Kind(lines: 2, lead: false)), TextRules.Sizing(face));
+    }
+
+    [Fact]
+    public void S14937_a_line_under_is_the_steps_line_under_in_the_block_and_never_gives_way()
+    {
+        var face = new TextFace(2, Lead: false) { Under = true };
+        var sizing = TextRules.Sizing(face);
+
+        Assert.Equal(FamilyType.Caption, TextRules.UnderStep);
+        Assert.Equal(12 + (2 * 28) + 16 + 12, sizing.Natural.Height);
+
+        // Its least is the whole block at the scale its Caption line reaches 9 (WR-18: nothing gives way), in the inset.
+        var whole = TextRules.Face(face).WholeLeastBox();
+        Assert.Equal(Math.Ceiling(whole.Height + 24), sizing.Min.Height);
+        Assert.Equal(9.0 / 12, whole.Width / (TextRules.NaturalWidth - 24), 6);
+        Assert.Equal(StretchRoom.Face, sizing.Room);
+    }
+
+    [Fact]
+    public void S14939_a_mark_stands_over_the_text_at_the_steps_size_and_holds_the_least_to_the_glyph_floor()
+    {
+        var face = new TextFace(1, Lead: false) { Mark = Glyphs.Quote };
+        var sizing = TextRules.Sizing(face);
+
+        Assert.Equal(20, TextRules.MarkSize);
+        Assert.Equal(12 + 20 + TextRules.MarkGap + 28 + 12, sizing.Natural.Height);
+        Assert.Equal(TextRules.Tall(face) + 24, sizing.Natural.Height);
+
+        // A 20 glyph reaches its 12 floor at 0.6, before the 20 text reaches 9 at 0.45.
+        Assert.Equal(0.6, TextRules.Face(face).WholeLeastBox().Width / (TextRules.NaturalWidth - 24), 6);
+    }
+
+    [Fact]
+    public void S14938_a_short_text_is_set_on_one_line_as_wide_as_it_asks()
+    {
+        var set = TextRules.Set(new TextFace(3, Lead: false), [("Less is more.", null)]);
+
+        Assert.Equal(1, set.Lines);
+        Assert.Equal(Math.Ceiling(Math.Max(136, TextRules.Wide("Less is more.", TextRules.Step))), set.Set);
+    }
+
+    [Fact]
+    public void S14938_the_widest_text_sets_the_width_and_the_lines_for_every_text_of_the_list()
+    {
+        const string Tree = "The best time to plant a tree was 20 years ago. The second best is now.";
+        var face = new TextFace(3, Lead: false) { Under = true };
+        var alone = TextRules.Set(face, [(Tree, "Chinese Proverb")]);
+        var list = TextRules.Set(face, [("Less is more.", "Mies"), (Tree, "Chinese Proverb"), ("Done.", null)]);
+
+        // The card is the same whatever the list shows (WR-15): the tree's width and lines hold the short ones too.
+        Assert.Equal(alone, list);
+        Assert.Equal(3, list.Lines);
+        Assert.True(TextRules.Count(Tree, list.Set) <= 3);
+        Assert.True(TextRules.Count(Tree, list.Set - 2) > 3);
+        Assert.InRange(list.Set, 136, 396);
+        Assert.Equal(list.Set + 24, TextRules.Sizing(list).Natural.Width);
+    }
+
+    [Fact]
+    public void S14938_a_text_longer_than_its_lines_at_the_widest_card_is_cut_there_never_widening_it()
+    {
+        var text = string.Join(' ', Enumerable.Repeat("everything", 60));
+        var set = TextRules.Set(new TextFace(2, Lead: false), [(text, null)]);
+
+        Assert.Equal(TextRules.MaxWidth - 24, set.Set);
+        Assert.Equal(2, set.Lines);
+    }
+
+    [Fact]
+    public void S14938_no_texts_is_the_least_width_on_one_line()
+    {
+        var set = TextRules.Set(new TextFace(4, Lead: false), []);
+
+        Assert.Equal((TextRules.MinWidth - 24, 1), (set.Set, set.Lines));
+    }
+
+    [Fact]
+    public void S14938_a_line_under_wider_than_its_text_widens_the_set()
+    {
+        var set = TextRules.Set(new TextFace(2, Lead: false) { Under = true }, [("Go.", "— Somebody With A Rather Long Name Indeed")]);
+
+        Assert.Equal(Math.Ceiling(TextRules.Wide("— Somebody With A Rather Long Name Indeed", TextRules.UnderStep)), set.Set);
+        Assert.Equal(1, set.Lines);
+    }
+
+    [Fact]
+    public void S14938_a_word_counts_its_lines_on_the_widest_advances()
+    {
+        Assert.Equal(1, TextRules.Count("a b", 1000));
+        Assert.Equal(2, TextRules.Count("aaaa bbbb", TextRules.Wide("aaaa", TextRules.Step) + 1));
+        Assert.Equal(int.MaxValue, TextRules.Count("aaaaaaaa", 10));
+    }
+
 
     // ---- [S-14931] the line's room ------------------------------------------------------------------------
 
