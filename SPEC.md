@@ -3724,8 +3724,8 @@ also allow me to create "groups" by connecting the widgets in the editor togethe
   have places it writes it unchanged; over one saved without places it converts it the same way. No load-time reader of the
   old shape exists: a file without places is repaired loudly where read ([S-17222]).
 - **[S-17226]** **Volume in Quick settings** (owner, 2026-11-24: *"volume slider should go into the quick settings too"*): the
-  Volume widget has its own section there, "Volume", under Brightness's, a wide one-row box (24 by 5 blocks), drawn as
-  Brightness's row so the two read as a pair ([S-17225]); no longer on Media. The Mixer stays on Media.
+  Volume widget has its own section there, "Volume", under Brightness's, a wide box (24 by 6 blocks: the row item's 60), drawn
+  as Brightness's item so the two read as a pair ([S-19750], [S-19755]); no longer on Media. The Mixer stays on Media.
 
 The owner's widget review (owner, 2026-12-06: *"i want to review every widget we have in themia now. i want to do this very
 easily though. somehow i need to be able per widget to add a comment for you, to have a few premade comments ... also have the
@@ -10964,9 +10964,10 @@ log into `Log`). Not done here: the original's pre-release gate on the Google si
   the machine.
 - **[S-1234]** Stepping lands on the whole-percent grid and clamps (`AudioRules.Step`).
 - [S-2730]: moved with the Volume widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Volume/`).
-- **[S-2731]** The slider lies across the level's one row ([S-17184], [S-17225]: the SDK's `LevelRow`, the brightness's and the
-  volume's alike: the glyph, the level, the slider across what is left; [S-6716]: the rail the Track role, the value the
-  accent). Growing a tile lengthens the slider; its height is kept (G5, 2026-10-29: `VolumeRules.Axis` is gone).
+- **[S-2731]** The slider is the item bases' slider part ([S-19740]: the brightness's, the volume's and every mixer app's
+  alike, under the title on the row item, on the thin row's one line; [S-6716]: the rail the Track role, the value the
+  accent; the SDK's `LevelRow` is gone with the one row of [S-17184], [S-17225]). Growing a card lengthens the slider; its
+  height is its base's (G5, 2026-10-29: `VolumeRules.Axis` is gone).
 - [S-2150], [S-11308] (a level tile as a 28 Readout over its Controls row, `LevelFace`) retired: the brightness is one row
   since [S-17184], the volume since [S-17225] (owner, 2026-11-24), `LevelFace` and its tests gone with them.
 - **[S-2732]** The mouse wheel anywhere on the tile steps the level one arrow step (2 points) per
@@ -11811,7 +11812,7 @@ placement they will just be a collection of regular widgets like any others").
   split into multiple widgets"; `music`, [S-16500]) under its header: Now playing in its side cover, every element shown
   (400 × 88), Now playing, large stacked (244 × 320, `"style": "stacked"`). Tests `ReadyMadeGroupsTests` (the rules of
   [S-2472]).
-- **[S-11341]** **Sound**: the volume (300 × 46, its one row since [S-17225]) over the mixer (300 wide, its four
+- **[S-11341]** **Sound**: the volume (300 × 60, its row item since [S-19750]) over the mixer (300 wide, its four
   rows, its header hidden: the first atom carries the header).
 - **[S-11342]** **Quick settings**: Wi-Fi, Bluetooth, Do not disturb and Night light, four Medium tiles
   (120) in a row.

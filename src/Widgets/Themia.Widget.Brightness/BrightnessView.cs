@@ -13,14 +13,14 @@ using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Brightness;
 using Themia.Sdk;
+using Themia.Sdk.WinUI.Items;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-4440] [S-17184] The display brightness as one row, as Windows' quick settings draw it (owner, 2026-11-23: "brightness
-/// slider should be moved to the quick settings and should have a row design and not columnar design"): the sun, the level
-/// (Body, held to "100%") and the Controls slider across what is left ([S-6716]: its rail the Track role, its value the
-/// accent), the row centred in the card (<see cref="LevelRow"/>). No display names.
+/// [S-4440] [S-19755] The display brightness as one item of the bases (<see cref="BrightnessFace"/>, drawn by an
+/// <see cref="ItemFace"/> in its style's base): the sun, the title over the slider part on the row item ([S-19740]), on one line
+/// with it on the thin row, the level as the value; the tile shows the level and its bar. No display names.
 /// <para>
 /// [S-4442] It sets every display whose brightness can be set, together, or with "Only the screen it's
 /// on" the display its surface is on — one window per display, so the display is the window's. It shows
@@ -29,18 +29,13 @@ namespace Themia.App.Widgets;
 /// pointer comes by; while the thumb is held a reading never moves it.
 /// </para>
 /// </summary>
-internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetKeys
+internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys
 {
     /// <inheritdoc />
     public CardOpen? Opens => BrightnessModule.Opens;
 
-    private readonly Slider _slider;
-
-    /// <summary>[S-17184] The level beside the sun, held to its widest case so the slider never moves.</summary>
-    private readonly TextBlock _level;
-
-    private readonly PointerEventHandler _grab;
-    private readonly PointerEventHandler _release;
+    private readonly ItemFace _face;
+    private readonly OpensLight _opensLight;
     private readonly PointerEventHandler _wheel;
 
     private BrightnessConfig _config = new();
@@ -51,48 +46,21 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
     private BrightnessSnapshot _preview = BrightnessSnapshot.Pending;
     private IDisposable? _look;
     private int _wheelCarry;
-    private bool _echoing;
     private bool _grabbed;
+
+    /// <summary>[S-17184] The level the held thumb was dragged to: the value follows the hand, not the display's next answer.</summary>
+    private int? _dragged;
     private bool _detached = true;
 
     public BrightnessView(IWidgetHost host)
     {
         _brightness = host.Brightness;
-
-        // [S-17184] One row, centred between the card's top inset and the view's own at its foot, in the side insets: the sun,
-        // 8, the level, 12, the slider across what is left.
-        Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, FamilySpace.Inset);
-        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-        var sun = Family.Glyph(Glyphs.Brightness);
-        sun.VerticalAlignment = VerticalAlignment.Center;
-        sun.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
-        Children.Add(sun);
-
-        _level = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
-        Family.Figures(_level);
-        _level.MinWidth = LevelRow.LevelWidth;
-        _level.VerticalAlignment = VerticalAlignment.Center;
-        _level.Margin = new Thickness(0, 0, FamilySpace.S3, 0);
-        SetColumn(_level, 1);
-        Children.Add(_level);
-
-        // [S-6716] The Controls slider: its rail the Track role, its value the accent, no focus.
-        _slider = ControlsBlock.RowSlider(0, 100, 0);
-        _slider.StepFrequency = 1;
-        _slider.IsTabStop = false;
-        _slider.ValueChanged += (_, args) => OnSliderChanged(args.NewValue);
-
-        SetColumn(_slider, 2);
-        Children.Add(_slider);
-
-        _grab = OnGrab;
-        _release = OnRelease;
+        _face = new ItemFace(host);
+        Children.Add(_face);
+        _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
         _wheel = OnWheel;
 
-        // The wheel anywhere on the row, as on the volume tile.
+        // The wheel anywhere on the card, as on the volume's.
         Background = Family.Brush(ColourRole.Clear);
     }
 
@@ -116,13 +84,10 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
             _preview = new BrightnessSnapshot(true, [new BrightnessDisplay(@"\\.\SAMPLE1", BrightnessPath.BuiltIn, 70)]);
         }
 
-        _slider.AddHandler(PointerPressedEvent, _grab, true);
-        _slider.AddHandler(PointerReleasedEvent, _release, true);
-        _slider.AddHandler(PointerCaptureLostEvent, _release, true);
-        _slider.AddHandler(PointerCanceledEvent, _release, true);
         AddHandler(PointerWheelChangedEvent, _wheel, true);
         PointerEntered += OnPointerEntered;
         Strings.Changed += OnLanguage;
+        _opensLight.Attach();
         ApplyConfig(config);
     }
 
@@ -132,6 +97,9 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         Lay();
     }
 
+    /// <summary>The box only: what the card shows does not change with it ([S-2438]).</summary>
+    public void ApplySize(WidgetArea area) => _face.Size(area);
+
     public void Detach()
     {
         if (_detached)
@@ -140,11 +108,8 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         }
 
         _detached = true;
-        _slider.RemoveHandler(PointerPressedEvent, _grab);
-        _slider.RemoveHandler(PointerReleasedEvent, _release);
-        _slider.RemoveHandler(PointerCaptureLostEvent, _release);
-        _slider.RemoveHandler(PointerCanceledEvent, _release);
         RemoveHandler(PointerWheelChangedEvent, _wheel);
+        _opensLight.Detach();
         PointerEntered -= OnPointerEntered;
         Strings.Changed -= OnLanguage;
         _look?.Dispose();
@@ -193,48 +158,25 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         var snapshot = Snapshot;
         if (!snapshot.Ready)
         {
-            // Not looked at yet: never a wrong level (§11), the default ([S-12813]): "--" and the slider disabled at
-            // the middle.
-            UnavailableLook.Enable(false, _slider);
-            UnavailableLook.Say(this, null);
-            _echoing = true;
-            _slider.Value = Unavailable.Slider(null);
-            _echoing = false;
-            ShowReading(null, null);
+            // Not looked at yet: never a wrong level (§11), the default ([S-12813]): "--" and the slider disabled at the middle.
+            Show(BrightnessFace.Item(null, null, OnSliderChanged, OnHeld));
             return;
         }
 
+        // [S-4445] [S-1940] Nothing to set (no display has a brightness, or not the one this is on): the same face, disabled at
+        // the middle ([S-1941]), the reason on hover.
         var level = Level();
-
-        // [S-4445] [S-1940] Nothing to set (no display has a brightness, or not the one this is on):
-        // the same slider and sun, disabled at the middle ([S-1941]), the reason on hover.
         var reason = level is not null ? null
             : snapshot.Displays.Count == 0 ? BrightnessStr.Panels_Brightness_None.Text() : BrightnessStr.Panels_Brightness_OwnNone.Text();
-        UnavailableLook.Enable(level is not null, _slider);
-        UnavailableLook.Say(this, reason);
-
-        if (!_grabbed)
-        {
-            _echoing = true;
-            _slider.Value = Unavailable.Slider(level);
-            _echoing = false;
-        }
-
-        var words = level is { } shown ? BrightnessStr.Panels_Brightness_Level.Format(("level", Formatting.Percent(shown / 100.0))) : reason;
-        AutomationProperties.SetName(_slider, words);
-        ToolTipService.SetToolTip(_slider, level is null ? null : words);
-        ShowReading(_grabbed ? (int)Math.Round(_slider.Value) : level, reason);
+        Show(BrightnessFace.Item(level is null ? null : _grabbed && _dragged is { } dragged ? dragged : level, reason, OnSliderChanged, OnHeld));
     }
 
-    /// <summary>
-    /// [S-17184] The level beside the sun. [S-12813] Where nothing can be set it stays, "--" disabled beside the disabled
-    /// slider ([S-4445]), the reason the row's tooltip.
-    /// </summary>
-    private void ShowReading(int? level, string? reason)
+    /// <summary>[S-19755] The item on its style's base; the card's tooltip its words.</summary>
+    private void Show(Themia.Sdk.Items.Item item)
     {
-        _level.Text = level is { } shown ? Formatting.Percent(shown / 100.0) : "--";
-        _level.Foreground = Family.Brush(level is null ? ColourRole.TextDisabled : ColourRole.TextPrimary);
-        ToolTipService.SetToolTip(_level, level is null ? reason : null);
+        ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
+        _face.In(_config);
+        _face.Show(item, BrightnessFace.Draw(Strings.Current));
     }
 
     private void SetLevel(int level)
@@ -257,23 +199,23 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
 
     private void OnSliderChanged(double value)
     {
-        if (_echoing)
-        {
-            return;
-        }
+        var level = (int)Math.Round(value);
+        _dragged = level;
+        SetLevel(level);
 
-        SetLevel((int)Math.Round(value));
-
-        // [S-2152] The Readout follows the hand, not the display's next answer.
-        ShowReading((int)Math.Round(value), null);
+        // [S-17184] The level follows the hand, not the display's next answer.
+        Lay();
     }
 
-    private void OnGrab(object sender, PointerRoutedEventArgs args) => _grabbed = true;
-
-    private void OnRelease(object sender, PointerRoutedEventArgs args)
+    /// <summary>[S-19740] The thumb taken or let go; let go, the card shows what the display took.</summary>
+    private void OnHeld(bool held)
     {
-        _grabbed = false;
-        Lay();
+        _grabbed = held;
+        if (!held)
+        {
+            _dragged = null;
+            Lay();
+        }
     }
 
     /// <summary>[S-4441] A monitor's own buttons say nothing: the pointer coming by reads the levels again.</summary>
@@ -315,10 +257,7 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
     private void Step(int level)
     {
         SetLevel(level);
-        _echoing = true;
-        _slider.Value = level;
-        _echoing = false;
-        ShowReading(level, null);
+        Lay();
     }
 
     /// <summary>[S-4444] The arrows, Page Up/Down, Home and End, as on Windows' slider.</summary>

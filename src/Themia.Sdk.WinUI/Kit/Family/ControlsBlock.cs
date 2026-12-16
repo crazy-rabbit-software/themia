@@ -183,7 +183,7 @@ public sealed partial class ControlsBlock : Grid
         return slider;
     }
 
-    /// <summary>
+    /// [S-17184] [S-19740] The Controls slider of an item's slider part (<see cref="Themia.Sdk.Bases.ItemSliders"/>): <see cref="RailSlider"/> as tall
     /// [S-17184] [S-17225] The Controls slider of a level's one row (<see cref="LevelRow"/>): <see cref="RailSlider"/> as tall
     /// as its thumb, the rail on the row's middle and the thumb whole. The template stands its 4 rail between 14 over and 14
     /// under (32 in all); held to the thumb's 22 by its height alone, the rail sat 5 under the row's middle and the thumb's foot

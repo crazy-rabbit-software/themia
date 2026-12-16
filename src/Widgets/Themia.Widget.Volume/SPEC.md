@@ -11,24 +11,29 @@ Owning files: everything in this folder: `VolumeModule.cs` (descriptor, view fac
 JSON context), `VolumeConfig.cs` (the device and whether it may set the level), `VolumeView.cs` (the
 row: the speaker, the level and the slider through the shared `AudioFeed`; its measures the SDK's `LevelRow`, Brightness's), `VolumeMenu.cs` (its properties-menu lines), `Localization/Locales/`
 (its own `VolumeStr`, 30 languages). Tests: its device choice beside the mixer's is the module host's
-`AudioHostTests`, its menu `Tests/VolumeMenuTests.cs`, its row `Tests/VolumeRowTests.cs`.
+`AudioHostTests`, its menu `Tests/VolumeMenuTests.cs`, its face `Tests/VolumeFaceTests.cs`.
 
-- **[S-2730]** The volume's controls: the speaker at the row's start (glyph by level, crossed out when muted; click mutes,
-  tooltip Mute/Unmute) and the 0..100 slider ([S-6716]: the rail Track, the value the accent), drawn as one row
-  ([S-17225]). No level meter. Options ([S-2734]): output device and "Allow changes"; read-only greys the controls rather
-  than hiding them. No device (none, the chosen one not connected, Core Audio not answering) draws the speaker and the slider
-  disabled, the slider at the middle ([S-1940], [S-1941]), the reason as the tile's tooltip, and the level "--" disabled
-  with the reason its tooltip ([S-12813]); no key, wheel or click does anything. Until Core Audio first answers the row is
-  "--" beside the slider. Renders `--state sample|unavailable`.
-- **[S-17225]** **One row, Brightness's** (owner, 2026-11-24: *"volume slider should go into the quick settings too"*, beside
-  Brightness, whose row it takes so the two read as a pair; the SDK's `LevelRow`, [S-17184]): in the card's side insets the
-  speaker (its 16 glyph where the sun stands, a button no taller than the slider's thumb), 8, the level (Body, tabular
-  figures, its column held to "100%" so the slider never moves), 12, the slider across what is left; the row centred in the
-  card. Its sizing is the row's: one height, kept (`KeepsHeight`: the inset, the slider's thumb, the inset), at least its
-  speaker, level and the slider's 80 of travel wide, a new one 300, as wide as the user makes it: a resize makes the slider
-  longer and nothing else. Muted, the level it returns to in the disabled role, the slider at 0. The output device's name is
-  no longer drawn (the row has no line under; the device is the page's Output device line). The level follows the slider
-  while it is dragged. Tests `VolumeRowTests.S17225_`. The Mixer is unchanged.
+- **[S-2730]** The volume's controls: the speaker as the item's lead (glyph by level, crossed out when muted; a press mutes,
+  tooltip Mute/Unmute, [S-19745]) and the 0..100 slider ([S-6716]: the rail Track, the value the accent), drawn as one item of
+  the bases ([S-19750]). No level meter. Options ([S-2734]): output device and "Allow changes"; read-only greys the slider and
+  the level, and the speaker is no control. No device (none, the chosen one not connected, Core Audio not answering) keeps the
+  face (WR-48): the speaker and the slider disabled, the slider at the middle ([S-1940], [S-1941]), the level "--" disabled,
+  the reason the card's tooltip ([S-12813]); no key, wheel or press does anything. Until Core Audio first answers the face is
+  "--" beside the disabled slider. Renders `--state sample|zero|full|muted|unavailable`.
+- **[S-19750]** **One item of the bases** (the session lead's design, told the owner 2026-12-09: "Volume and Brightness are the
+  item with a slider where the item's second line is"): its Style picker (`VolumeStyle`) is the bases': **Row** (the default:
+  the speaker, the title "Volume" over the slider part, [S-19741], the level as the value block, 60 tall), **Thin row** (the
+  speaker, the name, the slider, the level on one 30 line, [S-19742]) and **Tile** (the speaker, the level, the title, the
+  level as the bar along its foot; no slider: a press on the speaker mutes, the wheel and the keys set the level). Its sizing
+  is the base's own (`VolumeFace.Sizing`, `ItemBases.Face`: the row and thin row one height kept, at least the slider's 80 of
+  travel, a new one 300; the tile 110 x 100), the value's room held to "100 %" so the slider's end never moves (WR-15). The
+  title is the kind's own name (a single reading's, WR-77); no device is named ([S-12801]: the page's Output device line says
+  it). This replaces the one row of [S-17225], its one look before (no style existed). Tests `VolumeFaceTests.S19750_`.
+- **[S-19751]** Its item (`VolumeFace.Item`): the level the value ("62 %"), the slider and the tile's bar; muted, the speaker
+  crossed out, the slider and the bar at 0 and the level it returns to in the disabled role; read-only the slider greyed and
+  the speaker no control; no device as [S-2730]. The level follows the slider while it is dragged, and a reading never moves a
+  held thumb ([S-1220]). Tests `VolumeFaceTests.S19751_`.
+- [S-17225] (one row, Brightness's, the SDK's `LevelRow`) retired by [S-19750].
 - [S-2151] (the level as a 28 Readout over the controls, the device's name under it, the card 136 tall) retired by [S-17225].
 - **[S-2734]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Appearance ([S-3723]), then **Output device** (the shared search of
