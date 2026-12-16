@@ -40,6 +40,12 @@ public sealed record PastePlan(
     IReadOnlyList<string> RemoveIds)
 {
     /// <summary>
+    /// [S-19606] For a copy, each new widget's id to the id of the widget it is a copy of: a paste into the originals' view
+    /// is placed on its other layouts at the originals there (<see cref="WidgetTransfer.ApplyPlacement"/>). Empty otherwise.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> CopiedFrom { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>
     /// [S-1065] How many widgets the plan adds on balance: what it adds, less what it only moves
     /// (an added id that is one of the originals it removes). A move therefore adds nothing; a move
     /// whose originals were deleted meanwhile puts them back, and counts.
@@ -337,7 +343,10 @@ public sealed class PlacementPayload
             return copy;
         }).ToList();
 
-        return new PastePlan(added, [.. _roots.Select(r => ids[r])], move ? [.. _roots] : []);
+        return new PastePlan(added, [.. _roots.Select(r => ids[r])], move ? [.. _roots] : [])
+        {
+            CopiedFrom = move ? new Dictionary<string, string>(StringComparer.Ordinal) : ids.ToDictionary(pair => pair.Value, pair => pair.Key, StringComparer.Ordinal),
+        };
     }
 
     /// <summary>

@@ -112,7 +112,9 @@ public static partial class DesktopFences
 
             if (icon?.Invoke(key) is { } made)
             {
-                layout.View.Add(made);
+                // [S-19606] Placed here, spread to the view's other layouts on their own grids' screens; stage 3c gives an icon its
+                // own arrival on each layout, on its metrics ([S-19610]).
+                layout.View.Add(made, layout, LayoutScreens.Unshown);
                 icons[key] = made;
             }
             else

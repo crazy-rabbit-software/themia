@@ -43,8 +43,8 @@ Sections, grouped by area (file order below; search for the heading).
   display has bound yet (`"design": { columns, rows }`), exactly one ([S-19620]), and a box `{ id, column, row, columns,
   rows }` (whole cells of that grid) for every widget in drawing order ([S-19600], [S-19601]). A read binds the boxes to
   the widgets and mends, loudly: a box naming no widget of the view goes, a widget's second box in a layout goes (the
-  first is kept), a widget a layout has no box for takes its box in the first layout that has one, else it is laid at its
-  natural size in the free spot nearest the top left, a view without layouts gets one design, a second widget of one id
+  first is kept), a widget a layout has no box for is placed there by the spread ([S-19606]) from the first layout that
+  has one, else it is laid at its natural size in the free spot nearest the top left, a view without layouts gets one design, a second widget of one id
   gets an id of its own; and the grids' rows of [S-19620]. A file of schema 1 or 2 is not read ([S-1050]).
 - **[S-11893]** **One set of rules, one tolerance** (code audit 2026-11-21: six rules for "touching", four for "the same
   rect" and nine tolerances, from none to half a device pixel, so a lasso, a join and a packed icon could disagree about
@@ -7852,11 +7852,32 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
 - **[S-19605]** *(planned)* **A saved layout changes in four ways only:** a gesture or command on a display of its
   size; a widget added anywhere ([S-19606]); a widget deleted anywhere ([S-19607]); a config change that changes a
   widget's sizing, refitted on every layout ([S-2447], [S-14503]).
-- **[S-19606]** *(planned)* **A widget added on one layout is placed on every saved layout** (WR-95: "it should place it
+- **[S-19606]** **A widget added on one layout is placed on every saved layout** (WR-95: "it should place it
   everywhere, just approximate"): about the same relative place, on that layout's grid, fitted to its sizing there, moved
-  to the nearest free room, never out of reach.
-- **[S-19607]** *(planned)* **A widget deleted is deleted from every layout** (WR-96). Its undo brings it back on each
-  layout at the box it had there.
+  to the nearest free room, never out of reach. Built 2026-12-16 (`LayoutSpread.Boxes`): on each other layout the block
+  that was placed (a widget, a ready-made group, a paste of several, a gallery drop) keeps its corner's place as a
+  fraction of the layout it was placed on, on the nearest lines, and each widget its size in cells (a cell is 10 DIP
+  everywhere, [S-19621]) and its offset in cells from that corner; the block is fitted to each kind's sizing as one
+  (`GridFit.Layout`: touching widgets still touch; a desktop icon keeps its cells) on the layout's metrics
+  (`LayoutScreens.Of`: the display's that shows it and its widget scale, [S-850]; shown nowhere, or on a display not
+  settled yet, its own grid's screen at scale 1), landed as a placed block (`BlockGeometry.PlaceAt`/`Land`: on the
+  lines, in reach, clear of the taskbars), then moved whole to the nearest free room where it overlaps a widget there
+  (`DesktopGrid.NearestFree`; none free: it stays, overlapping); every box whole cells. The one way a widget joins a view
+  is `ViewState.Add(block, the layout it was placed on, the layouts' metrics)`, so every layout places every widget: a
+  new widget, a gallery drop, a ready-made group, a lassoed area's widget, a fence made, an icon dropped from another
+  view and a paste land through it ([S-75]); copies pasted into their originals' view stand by the originals on each other
+  layout as they do where they were pasted (the same offset in cells), anything else at its relative place; a move inside
+  one view moves on the layout it lands on alone ([S-1590]). A file's layout that misses a widget gets it by the spread
+  from the first layout that has a box for it ([S-03]). Still to come: desktop icons that arrive, a fence's new icons and
+  the display fallbacks' stand-ins are spread on the other layouts' own grids' screens, not their displays' metrics
+  (stage 3c gives an icon its own arrival on each layout, [S-19610]); with one layout per view in the app (until
+  [S-19602]) no other layout exists yet. Tests `LayoutSpreadTests.S19606_`, `ViewInvariantsTests.S19606_`,
+  `LayoutsFileTests.S19606_`.
+- **[S-19607]** **A widget deleted is deleted from every layout** (WR-96). Its undo brings it back on each
+  layout at the box it had there. Built 2026-12-16: a delete, a cut pasted into another view and a drag handed to a
+  display showing another view take the widget out of every layout of its view (`ViewState.Remove`/`RemoveAll`); one
+  undo step puts it back on each layout at its box and its place in that layout's drawing order, and redo takes it out
+  again (the snapshot holds every layout's boxes, [S-884]). Tests `LayoutSpreadTests.S19607_`.
 - **[S-19608]** *(planned)* **A display that changes size, scale or resolution writes nothing.** It shows the layout of
   its new size, or a preview; when the old size returns, the old layout is shown exactly as it was stored (a game that
   switches the resolution, a dock's first low mode, mirror mode, a remote session).
@@ -7869,9 +7890,11 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
 - **[S-19611]** *(planned)* **The edit bar names the layout that is open** (its size, or "Preview from" and the source's
   size); a view's card on the Views page lists its layouts, each with Delete and "Remake from …". A layout is never
   deleted by itself.
-- **[S-19612]** *(planned)* **One undo history; a step restores what it changed:** a gesture's step the layout it was
+- **[S-19612]** *(in part)* **One undo history; a step restores what it changed:** a gesture's step the layout it was
   made on, a step that adds or deletes a widget every layout. Ctrl+Z takes back the newest step wherever it was made
-  ([S-884]). A duplicate or an import of a view copies all its layouts.
+  ([S-884]). A duplicate or an import of a view copies all its layouts. Built 2026-12-16: a duplicate copies every layout
+  whole through the old ids' new ones (its grid or design mark, each box, the drawing order; `ViewOps.Duplicate`, [S-900],
+  tests `LayoutSpreadTests.S19612_`). Still to come: the undo's scope (stage 3c).
 - **[S-19613]** *(in part: the design and its binding are built 2026-12-16, [S-19620]; by the nearest lines, not yet the
   preview's fit)* **A ready-made view is made for the first screen that shows it** (WR-98: "Yes, for its
   screen"). The first-run views (`FirstRunDesktop`) are a design on 256 x 144 cells, bound to no screen size. At such a
@@ -11317,6 +11340,8 @@ Tests: `MultiSelectPlacementTests`, `WidgetClipboardTests`, `WidgetTransferTests
 - **[S-1590]** A **move** (paste of a cut) lands the **same** widgets: the originals are taken
   out of whatever view they are in now and the live instances — with any config change since the
   snapshot — take the planned rects. An original deleted meanwhile is put back from the snapshot.
+  A move inside one view moves on the layout it lands on alone and draws the widgets over the rest there; the view's
+  other layouts keep their boxes ([S-19606]).
   Until the click lands the
   originals stay where they are, faded; cancel leaves them and the cut as they were.
 - **[S-1591]** Dragging a selection onto a display that shows another view hands **all** of it over
@@ -12844,7 +12869,8 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
 
 - **[S-900]** Duplicate a view (View ▾'s Duplicate this view and a view's Duplicate view, [S-3541], [S-3542]; a view bar chip's menu in edit
   mode): the copy goes right after the source, named "<name> (Copy)", with its icon and a deep copy
-  of every widget under fresh ids. Data a widget only refers to (a note, an
+  of every widget under fresh ids, and every layout of it copied whole: its grid (or its design mark), each widget's box
+  and the drawing order ([S-19612]). Data a widget only refers to (a note, an
   account) stays shared, as in the original. The copy is shown on the display asked from; it counts
   against the licence as one view plus its widgets.
 - **[S-901]** Reorder views by dragging a chip on the view bar (edit mode), by dragging a view's line

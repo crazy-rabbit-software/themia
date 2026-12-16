@@ -307,7 +307,7 @@ internal static class SceneRender
         var view = ViewState.Create("scene");
         foreach (var widget in job.Widgets)
         {
-            view.Add(widget.Model);
+            view.Add(widget.Model, view.Layouts[0], LayoutScreens.Unshown);
         }
 
         // [S-1077] The selection the scene draws: the widgets marked selected.

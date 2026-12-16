@@ -31,7 +31,7 @@ internal static partial class EditBarRender
         var view = new ViewState { Id = "render", Name = "render" };
         foreach (var widget in selected)
         {
-            view.Add(widget);
+            view.Add(widget, view.Layouts[0], LayoutScreens.Unshown);
         }
 
         var selection = new WidgetSelection();

@@ -36,19 +36,40 @@ public static class WidgetTransfer
     /// config became since the snapshot, takes the planned rect. Only an original deleted meanwhile
     /// is put back from the snapshot.
     /// </para>
+    /// <para>
+    /// [S-19606] The widgets that join the target view are placed on its other layouts by the spread, as one block
+    /// (<see cref="ViewState.Add(IReadOnlyList{WidgetInstance}, ViewLayout, Func{ViewLayout, LayoutMetrics}, Func{ViewLayout, (double X, double Y)?}?)"/>,
+    /// on the metrics <paramref name="metricsOf"/> gives each): copies pasted into their originals' view at the originals
+    /// there, the paste's offset from them in cells kept; anything else at its relative place. A move inside one view
+    /// moves on the layout it lands on alone: the view's other layouts keep their boxes. [S-19607] A move out of a view
+    /// leaves every layout of it.
+    /// </para>
     /// </summary>
-    public static void ApplyPlacement(this AppState state, PastePlan plan, string targetViewId, Func<ViewState, ViewLayout> layoutOf)
+    public static void ApplyPlacement(this AppState state, PastePlan plan, string targetViewId, Func<ViewState, ViewLayout> layoutOf, Func<ViewLayout, LayoutMetrics> metricsOf)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(layoutOf);
+        ArgumentNullException.ThrowIfNull(metricsOf);
+
+        var target = layoutOf(state.FindView(targetViewId) ?? state.ActiveView());
+        var into = target.View;
 
         var removed = new List<WidgetInstance>();
+        var stays = new HashSet<string>(StringComparer.Ordinal);
         foreach (var id in plan.RemoveIds)
         {
+            // A move inside the target view: the widget stays in it, moved on the layout it lands on below.
+            if (target.Find(id) is not null)
+            {
+                stays.Add(id);
+                continue;
+            }
+
             foreach (var view in state.Views)
             {
-                // The live placement a move lands as: its view's one layout's (a move across views is stage 3's to spread).
+                // The live placement a move lands as: its view's first layout's (it stands in for the layout the move was
+                // taken from: stage 3d). It leaves every layout of its view.
                 if (view.Layouts[0].Find(id) is not { } widget)
                 {
                     continue;
@@ -60,10 +81,17 @@ public static class WidgetTransfer
             }
         }
 
-        var target = layoutOf(state.FindView(targetViewId) ?? state.ActiveView());
-
+        var joining = new List<WidgetInstance>();
         foreach (var planned in plan.Added)
         {
+            if (stays.Contains(planned.Id))
+            {
+                // Moved where it lands and drawn over the rest there, as a widget that lands is.
+                target.Find(planned.Id)!.Rect = planned.Rect;
+                _ = target.BringToFront(planned.Id); // ignore: false only means it was in front already
+                continue;
+            }
+
             var original = removed.Find(w => string.Equals(w.Id, planned.Id, StringComparison.Ordinal));
             if (original is not null)
             {
@@ -74,17 +102,46 @@ public static class WidgetTransfer
             var landing = original ?? planned;
             if (!OneIconPerItem(target, landing))
             {
-                target.View.Add(landing);
+                joining.Add(landing);
             }
         }
+
+        into.Add(joining, target, metricsOf, AtOriginals(target, joining, plan.CopiedFrom));
 
         foreach (var widget in removed)
         {
             if (!OneIconPerItem(target, widget))
             {
-                target.View.Add(widget);
+                into.Add(widget, target, metricsOf);
             }
         }
+    }
+
+    /// <summary>
+    /// [S-19606] Where copies pasted into their originals' view go on its other layouts: the block's corner at the originals'
+    /// corner there, moved by as many cells as the paste stands from them on <paramref name="pasted"/>. Null (each at its
+    /// relative place) when none of their originals is in the view.
+    /// </summary>
+    private static Func<ViewLayout, (double X, double Y)?>? AtOriginals(ViewLayout pasted, IReadOnlyList<WidgetInstance> copies, IReadOnlyDictionary<string, string> copiedFrom)
+    {
+        var originals = copies.Select(w => copiedFrom.TryGetValue(w.Id, out var from) ? from : null)
+            .OfType<string>()
+            .Where(id => pasted.Find(id) is not null)
+            .ToList();
+        if (originals.Count == 0)
+        {
+            return null;
+        }
+
+        var grid = pasted.Grid;
+        var paste = BlockGeometry.Bounds([.. copies.Select(w => w.Rect)]);
+        var were = BlockGeometry.Bounds([.. originals.Select(id => pasted.Find(id)!.Rect)]);
+        var (dx, dy) = (grid.Col(paste.X) - grid.Col(were.X), grid.Row(paste.Y) - grid.Row(were.Y));
+        return layout =>
+        {
+            var there = BlockGeometry.Bounds([.. originals.Select(id => layout.Find(id)!.Rect)]);
+            return (layout.Grid.X(layout.Grid.Col(there.X) + dx), layout.Grid.Y(layout.Grid.Row(there.Y) + dy));
+        };
     }
 
     /// <summary>

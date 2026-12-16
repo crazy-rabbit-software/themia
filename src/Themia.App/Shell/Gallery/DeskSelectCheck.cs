@@ -128,7 +128,7 @@ internal static partial class DeskSelectCheck
             {
                 // [S-19620] On the lines of the view's design, as every box of a layout stands; the display binds it at its first show.
                 item.Widget.Rect = LayoutGrids.OnLines(item.Widget.Rect, view.Layouts[0].Grid);
-                view.Add(item.Widget);
+                view.Add(item.Widget, view.Layouts[0], LayoutScreens.Unshown);
             }
 
             // [S-13046] The fence last in the view's paint order, as one made after its icons: an icon moved onto it stood under its body.
@@ -149,13 +149,13 @@ internal static partial class DeskSelectCheck
             {
                 var other = state.Views[1];
                 other.RemoveAll(_ => true);
-                other.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05, 0.05, 0.2, 0.15)));
-                other.Add(WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.3, 0.2, 0.25, 0.3)));
+                other.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05, 0.05, 0.2, 0.15)), other.Layouts[0], LayoutScreens.Unshown);
+                other.Add(WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.3, 0.2, 0.25, 0.3)), other.Layouts[0], LayoutScreens.Unshown);
 
                 // [S-5540] The user's twin on this view too (the owner's Home beside Today): one key on two displays.
                 var home = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.7, 0.4, 0.07, 0.11));
                 ((IDesktopItemConfig)home.Config).Item = twins[0];
-                other.Add(home);
+                other.Add(home, other.Layouts[0], LayoutScreens.Unshown);
                 homeTwin = home.Id;
                 state.ShowViewOn(DisplayId + "-2", other.Id);
                 var left = live

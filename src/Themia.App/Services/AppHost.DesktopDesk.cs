@@ -1110,7 +1110,8 @@ internal sealed partial class AppHost : IDesktopDesk
                         targetView.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, itemKey));
                     }
 
-                    targetView.Add(widget);
+                    // [S-19606] At its spot on the layout it was dropped on; spread to the view's others.
+                    targetView.Add(widget, EditLayout(targetView, target.Surface), LayoutMetricsOf);
                 }
             }
 

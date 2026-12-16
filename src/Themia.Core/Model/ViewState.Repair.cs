@@ -63,12 +63,14 @@ public sealed partial class ViewState
             // Its own look once, through its first layout's placement; then its box in every layout.
             var placements = _layouts.Select(l => (Layout: l, Placed: l.Widgets.FirstOrDefault(p => ReferenceEquals(p.Widget, widget)))).Where(p => p.Placed is not null).ToList();
             repairs.AddRange((placements.FirstOrDefault().Placed ?? new WidgetInstance(widget)).RepairLook());
-            foreach (var (layout, placement) in placements.Where(p => _unboxed?.Contains(p.Placed!) != true))
+            foreach (var (layout, placement) in placements.Where(p => _unboxed?.Contains(p.Placed!) != true && _spread?.Exists(s => ReferenceEquals(s.Placed, p.Placed)) != true))
             {
                 repairs.AddRange(placement!.RepairBox(layout));
             }
         }
 
+        // [S-19606] The boxes a layout of the file missed: spread from another layout's, then laid anew where none had one.
+        LaySpread();
         LayUnboxed();
         return repairs;
     }

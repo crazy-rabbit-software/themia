@@ -73,7 +73,8 @@ internal static class FirstRunDesktop
         {
             if (Build(seed) is { } widget)
             {
-                view.Add(widget);
+                // A new view's one layout, which no display shows yet: nothing to spread to.
+                view.Add(widget, view.Layouts[0], LayoutScreens.Unshown);
             }
         }
 

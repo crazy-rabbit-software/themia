@@ -15,6 +15,16 @@ internal static class ViewLayouts
         return Assert.Single(view.Layouts);
     }
 
+    /// <summary>
+    /// [S-19606] <paramref name="widget"/> joins <paramref name="view"/> of one layout, placed on it as it is: a test built on
+    /// one layout says so (<see cref="OnlyLayout"/>). A view of several layouts is added to with the layout named.
+    /// </summary>
+    public static void Add(this ViewState view, WidgetInstance widget)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        view.Add(widget, view.OnlyLayout(), Themia.Core.Geometry.LayoutScreens.Unshown);
+    }
+
     /// <summary>[S-19600] <paramref name="view"/> with each of <paramref name="widgets"/> joined, in order: a view written whole in an initialiser.</summary>
     public static ViewState Holding(this ViewState view, IEnumerable<WidgetInstance> widgets)
     {

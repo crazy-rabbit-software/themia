@@ -459,7 +459,8 @@ internal sealed partial class AppHost : IDesktopFences
         var widget = WidgetInstance.Create(kind.Id, snapped);
         Mutate(_ =>
         {
-            view.Add(widget);
+            // [S-19606] Made on the layout the display edits; spread to the view's others.
+            view.Add(widget, EditLayout(view, surface.Surface), LayoutMetricsOf);
             if (keys.Count > 0)
             {
                 DesktopFences.MoveIn(EditLayout(view, surface.Surface), widget.Id, keys, 0, FenceIcon);

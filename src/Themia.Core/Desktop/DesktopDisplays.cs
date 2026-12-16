@@ -222,8 +222,10 @@ public static class DesktopDisplays
                 continue;
             }
 
+            // [S-19606] Its cell is the primary's shown layout's (the view's first, standing in for the layout the record
+            // is given on: stage 3c), spread to the view's other layouts on their own grids' screens ([S-19610]).
             var widget = create(add.Item, add.Rect);
-            view.Add(widget);
+            view.Add(widget, view.Layouts[0], LayoutScreens.Unshown);
             records.Add(new DesktopFallback { Widget = widget.Id, View = view.Id, Item = add.Item.Key, Rect = add.Rect });
         }
 

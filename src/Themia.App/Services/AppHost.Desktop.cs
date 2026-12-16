@@ -381,7 +381,8 @@ internal sealed partial class AppHost
         holder.Layouts[0].Bind(GridGeometry.GridDims(screen));
         foreach (var widget in widgets)
         {
-            holder.Add(widget);
+            // The holder's one layout, no display's: nothing to spread to.
+            holder.Add(widget, holder.Layouts[0], LayoutScreens.Unshown);
         }
 
         // [S-13710] Named by the icons' own names: the hint says what is placed.

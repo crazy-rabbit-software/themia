@@ -114,19 +114,20 @@ public sealed class ViewInvariantsTests
     }
 
     [Fact]
-    public void S19600_a_widget_added_joins_every_layout_at_its_box()
+    public void S19606_a_widget_added_joins_every_layout_last_at_the_box_the_spread_gives_it_there()
     {
         var view = TwoWidgets();
         var second = SecondLayout(view, view.Widgets[0], view.Widgets[1]);
         var added = Widget("c", 0.5);
+        var spread = LayoutSpread.Boxes([added], view.Layouts[0].Grid, second, LayoutScreens.Unshown(second));
 
-        view.Add(added);
+        view.Add(added, view.Layouts[0], LayoutScreens.Unshown);
 
         Assert.Same(added.Widget, view.Widgets[^1]);
         Assert.Same(added, view.Layouts[0].Widgets[^1]);
         var there = second.Widgets[^1];
         Assert.Same(added.Widget, there.Widget);
-        Assert.Equal(added.Rect, there.Rect);
+        Assert.Equal(Assert.Single(spread), there.Rect);
         Assert.Empty(view.CheckInvariants());
     }
 

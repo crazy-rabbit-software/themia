@@ -16,6 +16,12 @@ public sealed partial class ViewState
     /// <summary>The placements the bind made for a widget no layout of the file had a box for: the repair lays them.</summary>
     private List<WidgetInstance>? _unboxed;
 
+    /// <summary>
+    /// [S-19606] The placements the bind made for a widget one layout of the file had no box for, each with the widget's
+    /// placement in the first layout that had one and that layout's grid: the repair spreads them from there.
+    /// </summary>
+    private List<(WidgetInstance Placed, WidgetInstance From, GridSpace Grid)>? _spread;
+
     /// <summary>[S-19600] Every read of a view (the store's, an import's, a snapshot's) binds its layouts' boxes to its widgets.</summary>
     void System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized() => Bind();
 
@@ -24,8 +30,9 @@ public sealed partial class ViewState
     /// names, in the layout's drawing order. What does not fit is mended and said by the repair (<see cref="Repair"/>):
     /// a widget with no id or the id of one before it gets an id of its own; a box naming no widget of the view goes, as
     /// does a second box for one widget in a layout (the first is kept); no layout at all is one layout; a widget a layout
-    /// has no box for joins it last, at its box in the first layout that has one, else laid by the repair at its natural
-    /// size. So the view holds its invariants (<see cref="CheckInvariants"/>) whatever the file held.
+    /// has no box for joins it last, placed by the repair: [S-19606] by the spread from the first layout that has a box
+    /// for it, else at its natural size. So the view holds its invariants (<see cref="CheckInvariants"/>) whatever the file
+    /// held.
     /// </summary>
     private void Bind()
     {
@@ -144,10 +151,11 @@ public sealed partial class ViewState
             foreach (var widget in widgets.Where(w => !boxed[l].ContainsKey(w.Id)))
             {
                 var instance = new WidgetInstance(widget);
-                if (boxed.FindIndex(b => b.ContainsKey(widget.Id)) is var k and >= 0)
+                if (boxed.FindIndex(b => b.TryGetValue(widget.Id, out var had) && _unboxed?.Contains(had) != true) is var k and >= 0)
                 {
-                    instance.CopyBoxFrom(boxed[k][widget.Id]);
-                    problems.Add($"view '{Id}': layout {l} had no box for widget '{widget.Id}'; it takes its box in layout {k}");
+                    // [S-19606] Placed there by the spread from that layout, once the repair has put the file's boxes right.
+                    (_spread ??= []).Add((instance, boxed[k][widget.Id], layouts[k].Grid));
+                    problems.Add($"view '{Id}': layout {l} had no box for widget '{widget.Id}'; it is placed there from layout {k}");
                 }
                 else
                 {
@@ -203,6 +211,27 @@ public sealed partial class ViewState
         return grid.Cols > 0 && grid.Rows > 0
             ? (design, false, 1.0 / grid.Cols, 1.0 / grid.Rows)
             : (design, false, 1.0 / design.Cols, 1.0 / design.Rows);
+    }
+
+    /// <summary>
+    /// [S-19606] Place each placement the bind made for a widget its layout had no box for, but another had
+    /// (<see cref="_spread"/>), by the spread from that layout's box (<see cref="LayoutSpread"/>), on its layout's own grid's
+    /// screen: no display has shown anything yet. Before <see cref="LayUnboxed"/>, so a widget laid anew keeps clear of it.
+    /// </summary>
+    private void LaySpread()
+    {
+        foreach (var (placed, from, grid) in _spread ?? [])
+        {
+            if (_layouts.Find(l => l.Widgets.Contains(placed)) is not { } layout)
+            {
+                // ignore: the repair took the widget out of the view (no config): nothing to place
+                continue;
+            }
+
+            placed.Rect = LayoutSpread.Boxes([from], grid, layout, LayoutScreens.Unshown(layout))[0];
+        }
+
+        _spread = null;
     }
 
     /// <summary>

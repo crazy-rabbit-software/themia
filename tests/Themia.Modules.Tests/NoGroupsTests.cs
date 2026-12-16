@@ -137,7 +137,7 @@ public sealed class NoGroupsTests
         var payload = PlacementPayload.FromView(state.Views[0].OnlyLayout(), ["a", "b"], PlacementMode.Copy)!;
 
         var plan = payload.Plan(0.5, 0.8, Screen);
-        state.ApplyPlacement(plan, "v", v => v.OnlyLayout());
+        state.ApplyPlacement(plan, "v", v => v.OnlyLayout(), LayoutScreens.Unshown);
 
         Assert.Equal(6, state.Views[0].Widgets.Count);
         Assert.DoesNotContain("\"group\":", SettingsTransfer.Serialize(state), StringComparison.Ordinal);
