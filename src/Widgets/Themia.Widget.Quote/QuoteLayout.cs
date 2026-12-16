@@ -64,7 +64,7 @@ public static class QuoteLayout
     /// [S-6405] The large mark's size: a glyph on the quote's own step (as a lead glyph beside a 40 is
     /// 40), 16 for a quote set on Title or Body.
     /// </summary>
-    public static double MarkSize(TypeStep step) => FamilyType.BaseOf(step) >= 28 ? step.FontSize : FamilyShape.Icon;
+    public static double MarkSize(TypeStep step) => FamilyType.BaseOf(step) >= FamilyType.BaseOf(FamilyType.Big28) ? step.FontSize : FamilyShape.Icon;
 
     /// <summary>
     /// The quote with the typographic quotation marks around it.
