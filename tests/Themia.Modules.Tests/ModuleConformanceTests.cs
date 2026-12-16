@@ -452,7 +452,9 @@ public sealed partial class ModuleConformanceTests
 
         // [S-14934] A family of several bases (the rain's graph beside its sentence and its total): the views over the text
         // and metric bases are those kinds', so a kind of its own is judged by its own code alone.
-        if (Module(id) is not (TextModule or MetricModule))
+        // A widget of its own module over the text base (the quote, [S-11306]) is that base's face: its view paints the item.
+        var family = ModuleRegistry.Widgets.Any(m => m.GetType().Assembly == Module(id).GetType().Assembly && m is TextModule or MetricModule);
+        if (Module(id) is not (TextModule or MetricModule) && family)
         {
             var based = code.SelectMany(c => BasedView().Matches(c).Select(m => m.Groups[1].Value)).ToHashSet(StringComparer.Ordinal);
             code = [.. code.Where(c => !based.Any(v => Regex.IsMatch(c, $@"partial class {v}\b")))];

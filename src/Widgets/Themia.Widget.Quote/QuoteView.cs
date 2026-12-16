@@ -1,22 +1,16 @@
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Quote;
-using Themia.Sdk.Parts;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// A line worth rereading, on a rotation.
+/// A line worth rereading, on a rotation: a face of the text base (<see cref="TextView"/>), which lays it out; this view picks
+/// the quote and maps it to the base's record (<see cref="QuoteText"/>).
 /// <para>
 /// Offline by construction: the quotes are the user's own list, seeded with a bundled set, and
 /// which one shows is a pure function of the clock, the seed and how many times the widget has been
@@ -24,30 +18,16 @@ namespace Themia.App.Widgets;
 /// to, which is why this widget is as good on a train as on a desk.
 /// </para>
 /// <para>
-/// Clicking shows the next one. That step is deliberately <b>not</b> persisted: it is a nudge, not a
-/// setting, and writing to the state file every time someone clicks a quote would be a file write
-/// per click for something that is supposed to come back to today's quote in the morning.
+/// Clicking shows the next one (the base's step, [S-14945]). That step is deliberately <b>not</b> persisted: it is a nudge,
+/// not a setting, and writing to the state file every time someone clicks a quote would be a file write per click for
+/// something that is supposed to come back to today's quote in the morning.
 /// </para>
 /// </summary>
-internal sealed partial class QuoteView : Grid, IWidgetView, IWidgetKeys, IWidgetAligned, IWidgetContextActions, IWidgetSizeAware
+internal sealed partial class QuoteView : TextView
 {
-    /// <summary>[S-1496] The quote: the information, primary, wrapping, on its step.</summary>
-    private readonly TextBlock _text = Family.Text(FamilyType.Body);
-
-    /// <summary>[S-6405] The large-marks style's opening mark over the quote, in the secondary role.</summary>
-    private readonly FontIcon _mark = Family.Glyph(Glyphs.Quote);
-
-    /// <summary>[S-1496] The attribution, on the quote's line under, secondary.</summary>
-    private readonly TextBlock _author = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
-    private readonly SpreadStack _body;
-
-    /// <summary>[S-12808] The block, planned at the natural box and scaled up as one.</summary>
-    private readonly ReadingFit _fit = new();
-
-
-
     private QuoteConfig _config = new();
     private Ticker? _ticker;
+
     /// <summary>The ticker subscription at the cadence the view needs now (<see cref="Ticker.Slot"/>).</summary>
     private readonly Ticker.Slot _tick = new();
 
@@ -57,68 +37,49 @@ internal sealed partial class QuoteView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// </summary>
     private long _step;
 
-    /// <summary>A debug render's fixed quote (by index), so a render compares; never set outside one.</summary>
-    /// <summary>[S-11850] The bundled quote a sample pins in place of the day's; null on the desktop.</summary>
+    /// <summary>[S-11850] The bundled quote a sample or a debug render pins in place of the day's; null on the desktop.</summary>
     private int? _pinned;
 
     private bool _detached;
 
-    public QuoteView()
+    public QuoteView(IWidgetHost host)
+        : base(host, QuoteText.Kind)
     {
-        // [S-14311] Whole words on its lines, the last cut after a whole word: a quote is never broken mid-word.
-        _text.TextWrapping = TextWrapping.WrapWholeWords;
-        _text.TextTrimming = TextTrimming.WordEllipsis;
-        _mark.HorizontalAlignment = HorizontalAlignment.Left;
-        _mark.Margin = new Thickness(0, 0, 0, FamilySpace.S2);
-        _mark.Visibility = Visibility.Collapsed;
-
-        // [S-6703] In the card's side inset. [S-12808] One block, the quote and its author together, planned at the
-        // natural box and scaled up as one ([S-12483]: the same joined or alone).
-        _body = new SpreadStack
-        {
-            Justify = true,
-            Children = { _mark, _text, _author },
-        };
-
-        _fit.Parts.Add(_body);
-        Children.Add(_fit);
-
-        // The whole card advances the quote, not only the button: the widget is one sentence and a
-        // name, and a target that size should not need aiming at.
-        //
-        // Tapped rather than PointerPressed, and deliberately not marked handled. In edit mode the
-        // card captures the pointer on press to drag the widget, so the gesture never completes here
-        // and no quote changes while a widget is being moved. See ScratchpadView for the whole story.
-        Tapped += OnTapped;
     }
 
     /// <summary>
     /// [S-5711] [S-12481] Show another quote on the card's right-click menu, with two quotes or more (a click
     /// on the quote does the same).
     /// </summary>
-    public IReadOnlyList<WidgetAction> ContextActions => !_detached && _config.EffectiveQuotes.Count > 1
-        ? [new(Glyphs.Reset, QuoteStr.WidgetsC_Quote_ShowAnother.Text(), OnNext)]
+    protected override IReadOnlyList<WidgetAction> OwnActions => !_detached && _config.EffectiveQuotes.Count > 1
+        ? [new(Glyphs.Reset, QuoteStr.WidgetsC_Quote_ShowAnother.Text(), OnAnother)]
         : [];
 
-    public void Attach(Ticker ticker, WidgetConfig config)
+    protected override void OnAttach(Ticker ticker, WidgetConfig config)
     {
         _ticker = ticker;
-        Strings.Changed += OnLanguage;
-        ApplyConfig(config);
+        OnApply(config);
     }
 
-    /// <summary>[S-1110] Re-read the fixed texts and set the quote again, in the new language's marks.</summary>
-    private void OnLanguage(Locale locale)
-    {
-        Render();
-    }
-
-    public void ApplyConfig(WidgetConfig config)
+    /// <summary>A config (or [S-1110] another language: the base asks again, the marks the new language's).</summary>
+    protected override void OnApply(WidgetConfig config)
     {
         _config = config as QuoteConfig ?? new QuoteConfig();
-
         Subscribe();
         Render();
+    }
+
+    protected override void OnDetach()
+    {
+        if (_detached)
+        {
+            return;
+        }
+
+        _detached = true;
+        _tick.Dispose();
+        _ticker = null;
+        Steps(null);
     }
 
     /// <summary>
@@ -139,7 +100,7 @@ internal sealed partial class QuoteView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// [S-1495] The card menu's Show another quote shows a <i>random</i> other quote, as the original's shuffle did;
     /// a tap on the quote itself steps to the next one. Both are ephemeral (S-02).
     /// </summary>
-    private void OnNext()
+    private void OnAnother()
     {
         if (_detached)
         {
@@ -152,49 +113,22 @@ internal sealed partial class QuoteView : Grid, IWidgetView, IWidgetKeys, IWidge
         Render();
     }
 
-    /// <summary>A click shows the next quote, and is the widget's own ([S-2004]).</summary>
-    private void OnTapped(object sender, TappedRoutedEventArgs args)
-    {
-        args.Handled = true;
-        ShowNext();
-    }
-
-    private void ShowNext()
-    {
-        _step++;
-        Render();
-    }
-
-    /// <summary>[S-1990] Only a tile with somewhere to go takes the keyboard on a click.</summary>
-    public bool WantsKeys => !_detached && _config.EffectiveQuotes.Count > 1;
-
-    /// <summary>[S-1990] Right, Space or Enter the next quote, Left the one before (<see cref="QuoteKeys.Of"/>).</summary>
-    public bool HandleKey(WidgetKey key)
+    /// <summary>[S-1990] [S-14945] A click, Right, Space or Enter the next quote, Left the one before.</summary>
+    private void Step(int by)
     {
         if (_detached)
         {
-            return false;
+            return;
         }
 
-        switch (QuoteKeys.Of(key, _config.EffectiveQuotes.Count))
-        {
-            case ControlKey.Next:
-                ShowNext();
-                return true;
-
-            case ControlKey.Previous:
-                _step--;
-                Render();
-                return true;
-
-            default:
-                return false;
-        }
+        _pinned = null;
+        _step += by;
+        Render();
     }
 
     /// <summary>
-    /// Pick the quote for right now and set it. Cheap enough to run on every tick and every resize,
-    /// because choosing is arithmetic and the two text blocks are already built.
+    /// Pick the quote for right now and hand it to the face. Cheap enough to run on every tick, because choosing is
+    /// arithmetic and the face's parts are already built.
     /// </summary>
     private void Render()
     {
@@ -203,112 +137,18 @@ internal sealed partial class QuoteView : Grid, IWidgetView, IWidgetKeys, IWidge
             return;
         }
 
+        // [S-11306] The face for the config: its lines, its author's line, its style's mark, set for the whole list.
+        Shape(QuoteText.Face(_config));
+
+        // [S-1990] Only a list with somewhere to go steps (and takes the keyboard on a click).
         var quotes = _config.EffectiveQuotes;
+        Steps(quotes.Count > 1 ? Step : null);
+
         var period = QuoteRotation.Period(DateTimeOffset.Now, _config.Cadence) + _step;
         var index = _pinned is { } pinned && pinned < quotes.Count ? pinned : QuoteRotation.Select(quotes.Count, period, _config.Seed, _config.Shuffle);
 
-        if (index < 0)
-        {
-            // An empty list is a real state — the user cleared it — not a failure to load. The card
-            // shows its Set up button over this ([S-1862]).
-            _body.Visibility = Visibility.Collapsed;
-            return;
-        }
-
-        var quote = quotes[index];
-
-        _body.Visibility = Visibility.Visible;
-
-        _text.Text = QuoteLayout.Set(Strings.Current, quote.Text, _config.Style);
-        _author.Text = QuoteLayout.Attribution(quote.Author);
-
-        Lay();
-    }
-
-    /// <summary>
-    /// [S-14311] Where the quote wraps: at the width the card's inset gives it (CLAUDE.md: a view may measure its box to lay
-    /// out its fixed parts, where a text wraps), so the fit, which measures its parts unbounded across, plans the quote on
-    /// its wrapped lines and scales them as one into the card. Unwrapped, the fit took the quote as one line, held at its
-    /// floor it ran past the inset to 4 from the card's edge and the card cut it mid-word (300 to 330 wide).
-    /// </summary>
-    public void ApplySize(WidgetArea area)
-    {
-        var room = area.IsMeasured ? Math.Max(0, area.Width - (2 * FamilySpace.Inset)) : double.PositiveInfinity;
-        if (!_text.MaxWidth.Equals(room))
-        {
-            _text.MaxWidth = room;
-        }
-    }
-
-    /// <summary>[S-6583] Where the mark, the quote and its author sit: the widget's alignment, from the start by default ([S-6582]).</summary>
-    private ContentAlign _align = ContentAlign.Left;
-
-    /// <summary>[S-6583] The widget's alignment, from the selection's page.</summary>
-    public void ApplyAlign(ContentAlign align)
-    {
-        _fit.Align = align;
-        if (align == _align)
-        {
-            return;
-        }
-
-        _align = align;
-        Lay();
-    }
-
-    /// <summary>
-    /// [S-11306] The quote on the Title step, in at most its Lines (a longer one ends in an
-    /// ellipsis), the attribution on the step's line under while it is shown, the large mark on the
-    /// Marks style ([S-6405]); nothing else at any size.
-    /// </summary>
-    private void Lay()
-    {
-        if (_text.Text.Length == 0)
-        {
-            return;
-        }
-
-        // [S-6583] The mark, the quote's lines and the author where the widget's alignment puts them.
-        _mark.HorizontalAlignment = Aligned.Horizontal(_align);
-        _text.TextAlignment = Aligned.Text(_align);
-        _author.TextAlignment = Aligned.Text(_align);
-        _author.HorizontalAlignment = Aligned.Horizontal(_align);
-
-        // [S-11306] The step, the lines and the mark are the config's; the attribution's line is kept
-        // while it is shown, so a quote without an author moves nothing.
-        var step = QuoteLayout.Step;
-        var mark = QuoteLayout.MarkOf(_config);
-        _mark.Visibility = Show(mark > 0);
-        if (mark > 0)
-        {
-            _mark.FontSize = mark;
-            _mark.Width = mark;
-            _mark.Height = mark;
-        }
-
-        Family.Step(_text, step);
-        _text.MaxLines = QuoteLayout.LinesOf(_config);
-
-        var under = FamilyType.Under(step);
-        Family.Step(_author, under);
-        _author.MinHeight = under.LineHeight;
-        _author.Visibility = Show(PartRules.Shows(_config, QuotePart.Author));
-    }
-
-    private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
-
-    public void Detach()
-    {
-        if (_detached)
-        {
-            return;
-        }
-
-        _detached = true;
-        Strings.Changed -= OnLanguage;
-        _tick.Dispose();
-        _ticker = null;
-
-        Tapped -= OnTapped;
+        // An empty list is a real state (the user cleared it), not a failure to load: the card says so with the message
+        // base's Set up in the face's place ([S-1862], WR-44), so the face under it shows nothing of its own.
+        Present(index < 0 ? new TextShown(string.Empty) : QuoteText.Shown(quotes[index], _config.Style, Strings.Current));
     }
 }
