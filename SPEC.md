@@ -3722,7 +3722,7 @@ also allow me to create "groups" by connecting the widgets in the editor togethe
   have places it writes it unchanged; over one saved without places it converts it the same way. No load-time reader of the
   old shape exists: a file without places is repaired loudly where read ([S-17222]).
 - **[S-17226]** **Volume in Quick settings** (owner, 2026-11-24: *"volume slider should go into the quick settings too"*): the
-  Volume widget has its own section there, "Volume", under Brightness's, a wide box (24 by 6 blocks: the row item's 60), drawn
+  Volume widget has its own section there, "Volume", under Brightness's, a wide box (24 by 3 blocks: the thin row's 30, its default), drawn
   as Brightness's item so the two read as a pair ([S-19750], [S-19755]); no longer on Media. The Mixer stays on Media.
 
 The owner's widget review (owner, 2026-12-06: *"i want to review every widget we have in themia now. i want to do this very
@@ -11811,8 +11811,8 @@ placement they will just be a collection of regular widgets like any others").
   split into multiple widgets"; `music`, [S-16500]) under its header: Now playing in its side cover, every element shown
   (400 × 88), Now playing, large stacked (244 × 320, `"style": "stacked"`). Tests `ReadyMadeGroupsTests` (the rules of
   [S-2472]).
-- **[S-11341]** **Sound**: the volume (300 × 60, its row item since [S-19750]) over the mixer (300 × 240, its four
-  row items, [S-19760], its header hidden: the first atom carries the header).
+- **[S-11341]** **Sound**: the volume (300 × 30, its thin row since [S-19750]) over the mixer (300 × 120, its four
+  thin rows, [S-19760], its header hidden: the first atom carries the header).
 - **[S-11342]** **Quick settings**: Wi-Fi, Bluetooth, Do not disturb and Night light, four Medium tiles
   (120) in a row.
 - **[S-11343]** **Power**: Lock, Sleep, Restart and Shut down, four Medium tiles (120) in a row.
@@ -16836,8 +16836,11 @@ item base's machinery above draws them; what each base is stands in one place, t
   (`ItemSliders.ListLeast`, `ItemShape.Slider`, `ItemShape.Controls`). Tests `ItemSlidersTests.S19744_`.
 - **[S-19745]** **A lead may be a control** (`ItemLead.Press`, `PressName`): a press on it runs it (on the release, never the
   item's or the card's click, [S-2004]), it lights under the pointer and pressed as a button does (the subtle fills, the one
-  radius) and its name is its tooltip; the volume's speaker and a mixer app's icon mute. A reading's value takes its end's
+  radius) and its name is its tooltip; the volume's speaker mutes (a mixer app's icon is no button: its mute is its own, [S-2771]). A reading's value takes its end's
   role (`ItemEnd.Role`: a muted level, a "--" with nothing to read in the disabled role) in every base.
+- **[S-19746]** **A quiet control** (`ItemControl.Quiet`): a first control that is no main action (the mixer's mute on every
+  app, [S-2771]) is drawn as the plain icon square, not in the accent the primary takes (WR-71), so a list of them reads as a
+  column of quiet buttons, as the mixer's mute buttons did.
 - **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew smaller
   than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind whose items can
   stand as tiles (an `IItemBase`, an `IItemList`: both are `ITileValue`, so none can leave it out) states its widest value

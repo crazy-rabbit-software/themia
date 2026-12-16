@@ -41,7 +41,7 @@ public sealed partial class ItemControlsPanel : StackPanel
     public void Show(IReadOnlyList<ItemControl> shown, ControlsPlace place)
     {
         ArgumentNullException.ThrowIfNull(shown);
-        var shape = $"{place}:{string.Concat(shown.Select(c => c.IsSwitch ? 's' : 'b'))}";
+        var shape = $"{place}:{string.Concat(shown.Select(c => c.IsSwitch ? 's' : c.Quiet ? 'q' : 'b'))}";
         _shown = shown;
         if (shape != _shape)
         {
@@ -92,7 +92,7 @@ public sealed partial class ItemControlsPanel : StackPanel
             return toggle;
         }
 
-        var square = ControlsBlock.IconButton(control.Glyph, control.Name, () => Run(index), main: index == 0);
+        var square = ControlsBlock.IconButton(control.Glyph, control.Name, () => Run(index), main: index == 0 && !control.Quiet);
 
         // [S-18691] WR-70: the row's slot draws its squares at the row's button size.
         var side = place == ControlsPlace.Slot ? ItemControls.SlotSquare : ItemControls.Square;
