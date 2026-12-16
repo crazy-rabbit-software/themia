@@ -79,6 +79,7 @@ internal sealed partial class RainNextHourView : MetricView
             Reading = held.At.UtcTicks,
             Problems = OnlineParts.Problems(held),
             Name = value.Available ? RainText.Headline(outlook) : null,
+            TileName = value.Available ? RainText.TileHeadline(outlook) : null,
             Detail = RainText.Detail(outlook),
             Why = value.Available ? null : RainText.Headline(outlook),
             Series = RainText.Quarters(outlook.Headline == RainHeadline.Outdated ? null : outlook),

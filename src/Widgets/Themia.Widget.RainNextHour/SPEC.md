@@ -36,7 +36,10 @@ languages). Tests: `Tests/RainNextHourTests.cs`, `Tests/RainNextHourMenuTests.cs
   name, "--" and its sentence ("No forecast for the next hour") as why. Without a nowcast the face stays (WR-48, WR-53):
   "--", why ("Loading…", "Offline") its subtitle, every quarter at its rest; a real error with nothing held is the message base
   with Retry (WR-44, [S-18673]); a place cleared the card's set-up message ([S-1862]); a nowcast kept through a failed refresh
-  stays, the status's problem glyph saying so ([S-7042]). Tests `RainNextHourTests.S19851_`.
+  stays, the status's problem glyph saying so ([S-7042]). **The tile** ([S-19846]) draws the sentence's short form as its title,
+  on its two title lines uncut ("Rain in 15 min", "Stops in 30 min", "Rain for 2 hours", "Dry for 2 hours";
+  `RainText.TileHeadline`), no detail, the total its value; an outdated window keeps the kind's name there. Tests
+  `RainNextHourTests.S19851_`.
 - **[S-5125]** **A quarter's column is its share of a fixed scale** (`RainRules.BarShare`): heavy rain (7.6 mm/h) fills the
   plot, a wet quarter is never under 8 %, a dry one nothing (drawn as its rest, [S-19843]), so the same rain is the same column
   on every card. Test `OnlineWidgetsTests.S5125_`.
