@@ -30,7 +30,7 @@ public sealed class MixerItemsTests
         Assert.Equal((30.0, 120.0), (thin.Min.Height, thin.Natural.Height));
 
         // [S-19744] Never narrower than an app's lead, the start of its name, the slider's least travel and "100 %".
-        Assert.Equal(Themia.Sdk.Bases.ItemSliders.ListLeast(ItemStyle.ColumnList), thin.Min.Width);
+        Assert.Equal(Themia.Sdk.Bases.ItemSliders.ListLeast(ItemStyle.ColumnList, MixerItems.Shape), thin.Min.Width);
         Assert.Empty(row.Problems());
         Assert.Empty(thin.Problems());
     }

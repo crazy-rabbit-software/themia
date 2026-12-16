@@ -513,7 +513,7 @@ public static class ItemLayout
             default:
                 // [S-19744] Items with a slider keep its least travel beside their lead, name and value.
                 return WidgetSizing.Range(
-                    new(shape.Slider ? ItemSliders.ListLeast(style) : LeastWidth, h),
+                    new(shape.Slider ? ItemSliders.ListLeast(style, shape) : LeastWidth, h),
                     new(NaturalWidth, Run(rows, h)),
                     new(MostWidth, Run(KitSizing.MaxRows, h))) with { Room = StretchRoom.List };
         }
