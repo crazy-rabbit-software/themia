@@ -7894,7 +7894,9 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
 - **[S-19610]** *(planned)* **Desktop icons and fences:** an icon widget's cell and a fence's box are per layout; which
   icons a view shows ([S-5525]) and what a fence holds ([S-13000]) are the view's. A desktop item that arrives gets a
   cell on every saved layout at once (WR-95, for icons), by the arrival rule ([S-5520]) on that layout's grid; on the
-  display it was dropped on, at the drop. A fence rolled up keeps its open box in the layout, never a height in its config.
+  display it was dropped on, at the drop. A fence rolled up keeps its open box in the layout, never a height in its config
+  (built 2026-12-16, [S-13012]: `RolledUp` is the view's, every layout keeps its open box and the fence stands in that box's
+  title rows, `FenceCells.Standing`).
 - **[S-19611]** *(planned)* **The edit bar names the layout that is open** (its size, or "Preview from" and the source's
   size); a view's card on the Views page lists its layouts, each with Delete and "Remake from …". A layout is never
   deleted by itself.
@@ -14352,7 +14354,7 @@ paint order, the icons a fence does not show). Tests `DesktopFencesTests`, `Fenc
 module's `FenceTests`.
 
 - **[S-13000]** **A fence holds desktop items by their keys** (`IHoldsDesktopItems`, the SDK's config contract: `Items`,
-  in the fence's order, each the desktop's key, [S-5510]; `Rules`, `RolledUp`, `OpenHeight`, `Scroll`, `Sort`, `Name`). The
+  in the fence's order, each the desktop's key, [S-5510]; `Rules`, `RolledUp`, `Scroll`, `Sort`, `Name`; no height: a layout holds a fence's box, [S-19610]). The
   host's rules read and rewrite it without knowing the module, as they do `IDesktopItemConfig`. A fence asks the host through
   `IDesktopItems.Fences` (`IDesktopFences`: roll up, scroll, its cells, rename, remove, drops of files, paste, a new folder),
   never edits its own items. It is a normal widget otherwise: it moves (by its title bar, [S-10904], its icons with it,
@@ -14369,7 +14371,7 @@ module's `FenceTests`.
   fence of that view holds. Tests `DesktopFencesTests.S13001_`.
 - **[S-13002]** **Load** (`DesktopFences.Repair`, after every config's own repair): in each fence an invalid key and a
   repeat go; an item in two fences of one view stays in the first (the view's order) and leaves the others; an unusable
-  height to unroll to, a negative scroll or an unknown sort is dropped; its rules are made whole (`FenceRules.Repair`: unknown
+  negative scroll or an unknown sort is dropped; its rules are made whole (`FenceRules.Repair`: unknown
   or repeated types go, an extension is made `.ext` or goes, at most 32; the name text trimmed, at most 100 characters); a
   held item with no icon on its view gets one ([S-13044]). Each repair is said. Items no longer on the desktop are the
   reconcile's ([S-13003]): load has no listing. Tests `DesktopFencesTests.S13002_`, `FenceRulesTests.S13002_`.
@@ -14424,9 +14426,18 @@ module's `FenceTests`.
   selects them, every command is a desktop icon's (open, menus, delete, the clipboard, F2's box on the icon, properties). An
   icon its fence does not show now (scrolled away, rolled up) is drawn by no card and in no selection's layout
   (`DesktopFences.Hidden`).
-- **[S-13012]** **Roll up** (`IDesktopFences.RollUp`): the fence's height becomes its title bar's ([S-13040]: whole grid rows;
-  the kind's sizing pins it while rolled up, `FenceGrid.TitleDip`), the height it had kept in its config (`OpenHeight`) to
-  unroll to. Not an undo step: a look, as Fences' own. Its icons are drawn by no card while it is rolled up.
+- **[S-13012]** **Roll up** (`IDesktopFences.RollUp`, `DesktopFences.RollUp`): the fence stands in its title bar's rows
+  ([S-13040]: whole grid rows) on every layout of its view; its config says it is rolled up (`RolledUp`) and nothing else, and
+  each layout keeps its open box ([S-19610], WR-94: a layout holds boxes, a config no height), so unrolled it is the height it
+  had on each. One rule says where a widget stands now (`FenceCells.Standing`: a rolled-up fence the title rows of its box,
+  every other widget its box): the card is drawn there, hit there, the lasso and a move's drop see it there and it takes that
+  room of the free desktop (`DesktopGrid.Occupied`). A gesture on a rolled-up fence works on its title rows (its card's limits
+  those rows' height, `FenceCells.Standing` on the limits): a move moves its box, a resize of its frame makes it wider or
+  narrower, never taller, and the open height is kept (`FenceCells.Landed`, in the one landing, `AppHost.Land`, and a move
+  between views). The kind's sizing is its open box's, rolled up or not. Not an undo step: a look, as Fences' own; an undo
+  after it leaves it rolled up on the box the undo restores (before 2026-12-16 the config kept an `OpenHeight` and the stored
+  box was the title rows, a box inside a view-level config). Its icons are drawn by no card while it is rolled up. Tests
+  `FenceGridTests.S13012_`, `FenceGridTests.S19610_`, `FenceTests.S10912_`, `FenceTests.S10901_`.
 - **[S-13013]** **A fence's sort** is a standing order (its page's Sort by, [S-10914]): the fence holds its items in the
   desktop's own Sort by order (`DesktopSort.Order`: shell items, folders, files; name, item type, date modified or size)
   while one is set, put in that order in every change (`AppHost.LayFences`); As placed keeps the order they were put in.

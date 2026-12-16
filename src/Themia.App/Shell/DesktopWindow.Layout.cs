@@ -11,6 +11,7 @@ using Themia.App.Interop;
 using Themia.App.Services;
 using Themia.App.Shell.Config;
 using Themia.App.Widgets;
+using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
@@ -387,10 +388,11 @@ internal sealed partial class DesktopWindow
         // [S-2446] A widget is painted in its stored rect fitted into its sizing on this
         // display (another monitor, DPI or scale), anchored at its top-left and kept in reach. The
         // stored rect is not rewritten by being shown: only a gesture or a config change does that.
-        // [S-13028] A card gliding to its stored rect is drawn where the glide stands (unfitted on the way: a fence's roll
-        // passes heights its pinned sizing would not let it stand at).
+        // [S-13012] A rolled-up fence stands in its open box's title rows (FenceCells.Standing: the box its layout keeps is the
+        // open one). [S-13028] A card gliding to its stored rect is drawn where the glide stands (unfitted on the way: a
+        // fence's roll passes heights its title rows would not let it stand at).
         var stored = rect == card.Model.Rect;
-        rect = SizeFit.Shown(rect, card.Limits, metrics);
+        rect = FenceCells.Standing(SizeFit.Shown(rect, card.Limits, metrics), card.Model.Config, metrics);
         if (stored)
         {
             rect = Gliding(card, rect);

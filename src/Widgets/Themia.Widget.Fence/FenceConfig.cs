@@ -6,8 +6,8 @@ namespace Themia.Widget.Fence;
 
 /// <summary>
 /// [S-10900] [S-13000] What one fence remembers: its title, the desktop items it holds (by their keys, in its order:
-/// <see cref="IHoldsDesktopItems"/>, which the host's desktop rules read and rewrite), whether it is rolled up and the
-/// height it unrolls to, its standing sort, its rules for new items, and how its title bar rolls it up. Every property is
+/// <see cref="IHoldsDesktopItems"/>, which the host's desktop rules read and rewrite), whether it is rolled up (its box
+/// stays the open one in every layout, [S-19610]), its standing sort, its rules for new items, and how its title bar rolls it up. Every property is
 /// stored; <see cref="Clone"/> copies each.
 /// </summary>
 public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems
@@ -26,9 +26,6 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems
 
     /// <inheritdoc />
     public bool RolledUp { get; set; }
-
-    /// <inheritdoc />
-    public double OpenHeight { get; set; }
 
     /// <inheritdoc />
     public int Scroll { get; set; }
@@ -54,7 +51,6 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems
         Items = [.. Items],
         Rules = Rules.Clone(),
         RolledUp = RolledUp,
-        OpenHeight = OpenHeight,
         Scroll = Scroll,
         Sort = Sort,
         RollUpOnClick = RollUpOnClick,

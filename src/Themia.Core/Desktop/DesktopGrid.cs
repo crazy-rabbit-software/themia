@@ -50,11 +50,11 @@ public static class DesktopGrid
         return Blocker(rect, occupied) is null;
     }
 
-    /// <summary>The widgets of <paramref name="layout"/> as the room they take, leaving out <paramref name="except"/>.</summary>
+    /// <summary>The widgets of <paramref name="layout"/> as the room they take (a rolled-up fence its title rows, <see cref="FenceCells.Standing(WidgetInstance, GridSpace)"/>), leaving out <paramref name="except"/>.</summary>
     public static List<FracRect> Occupied(ViewLayout layout, IReadOnlySet<string>? except = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        return [.. layout.Widgets.Where(w => except is null || !except.Contains(w.Id)).Select(w => w.Rect)];
+        return [.. layout.Widgets.Where(w => except is null || !except.Contains(w.Id)).Select(w => FenceCells.Standing(w, layout.Grid))];
     }
 
     /// <summary>
@@ -254,7 +254,7 @@ public static class DesktopGrid
                 continue;
             }
 
-            var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
+            var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => FenceCells.Standing(w, layout.Grid)).ToList();
             var packed = Pack([.. icons.Select(w => w.Rect)], others, IconSize(cell, surface.Screen), surface.Screen);
             for (var i = 0; i < icons.Count; i++)
             {
@@ -311,7 +311,7 @@ public static class DesktopGrid
 
         var box = IconSize(to, screen);
         var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig)
-            .Select(w => w.Config is IHoldsDesktopItems fence ? FenceCells.Snap(w.Rect, fence.RolledUp, screen, box) : w.Rect).ToList();
+            .Select(w => FenceCells.Standing(w.Config is IHoldsDesktopItems ? FenceCells.Snap(w.Rect, screen, box) : w.Rect, w.Config, screen)).ToList();
         var rescaled = Rescale([.. icons.Select(w => w.Rect)], others, IconSize(from, screen), box, screen);
         var moved = false;
         for (var i = 0; i < icons.Count; i++)

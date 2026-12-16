@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Services;
 using Themia.App.Widgets;
+using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
@@ -766,11 +767,12 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     /// <summary>
     /// [S-2444] This card's sizing on its display, as fractions of the screen; null before the display
-    /// is measured. [S-11807] Whole grid cells, every widget (a desktop icon too, [S-11875]).
+    /// is measured. [S-11807] Whole grid cells, every widget (a desktop icon too, [S-11875]). [S-13012] A rolled-up fence's
+    /// its title rows tall (<see cref="FenceCells.Standing(SizeLimits?, WidgetConfig, ScreenMetrics)"/>): what a gesture on it takes.
     /// </summary>
     public SizeLimits? Limits
         => _host.Metrics is { IsUsable: true } metrics
-            ? SizeFit.Limits(SizeFit.Of(Model.Config), metrics, _contentScale)
+            ? FenceCells.Standing(SizeFit.Limits(SizeFit.Of(Model.Config), metrics, _contentScale), Model.Config, metrics)
             : null;
 
     /// <summary>

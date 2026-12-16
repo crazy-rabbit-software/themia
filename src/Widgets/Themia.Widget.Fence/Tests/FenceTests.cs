@@ -21,7 +21,6 @@ public sealed class FenceTests
         Items = [Desk + "a.txt", Desk + "b.txt"],
         Rules = new FenceRuleSet { Types = [FenceFileType.Images], Extensions = [".psd"], NameContains = "invoice" },
         RolledUp = true,
-        OpenHeight = 0.3,
         Scroll = 2,
         Sort = DesktopSortBy.DateModified,
         RollUpOnClick = false,
@@ -38,7 +37,7 @@ public sealed class FenceTests
         Assert.NotSame(config.Items, copy.Items);
         Assert.NotSame(config.Rules, copy.Rules);
         Assert.Equal(config.Items, copy.Items);
-        Assert.Equal((config.Name, config.RolledUp, config.OpenHeight, config.Scroll, config.Sort, config.RollUpOnClick, config.HoverPeek), (copy.Name, copy.RolledUp, copy.OpenHeight, copy.Scroll, copy.Sort, copy.RollUpOnClick, copy.HoverPeek));
+        Assert.Equal((config.Name, config.RolledUp, config.Scroll, config.Sort, config.RollUpOnClick, config.HoverPeek), (copy.Name, copy.RolledUp, copy.Scroll, copy.Sort, copy.RollUpOnClick, copy.HoverPeek));
         Assert.Equal(config.Rules.Types, copy.Rules.Types);
         Assert.Equal(config.Rules.Extensions, copy.Rules.Extensions);
         Assert.Equal(config.Rules.NameContains, copy.Rules.NameContains);
@@ -133,23 +132,27 @@ public sealed class FenceTests
     public void S10901_a_fence_grows_as_made_and_rolled_up_is_its_title_bar_alone()
     {
         var open = Kind.SizingOf(new FenceConfig());
-        var rolled = Kind.SizingOf(new FenceConfig { RolledUp = true });
+        var rolledUp = new FenceConfig { RolledUp = true };
+        var rolled = Kind.SizingOf(rolledUp);
 
         Assert.True(open.Natural.Height > FenceGrid.TitleDip + 100);
         Assert.True(open.Max.Height >= SizeStretch.Ceiling);
-        // [S-13012] Rolled up its height is its title bar's alone, a height the relax keeps: no handle makes it taller.
-        Assert.Equal((FenceGrid.TitleDip, FenceGrid.TitleDip, FenceGrid.TitleDip), (rolled.Min.Height, rolled.Natural.Height, rolled.Max.Height));
-        Assert.True(rolled.KeepsHeight && rolled.FixedHeight);
 
-        // [S-13040] Grid-fitted on any display (a cell 9.5..10.5 DIPs) the title bar is exactly its rows.
+        // [S-13012] [S-19610] Rolled up its sizing is its open box's (the box its layouts keep): its config holds no height.
+        Assert.Equal((open.Min, open.Natural, open.Max), (rolled.Min, rolled.Natural, rolled.Max));
+
+        // What a gesture on it takes is its title bar alone (FenceCells.Standing): no handle makes it taller. [S-13040]
+        // Grid-fitted on any display the title bar is exactly its rows.
         foreach (var screen in new[] { new ScreenMetrics(1536, 864), new ScreenMetrics(1920, 1080), new ScreenMetrics(1366, 728), new ScreenMetrics(2560, 1392) })
         {
-            var limits = SizeFit.Limits(rolled, screen, 1)!;
+            var limits = FenceCells.Standing(SizeFit.Limits(rolled, screen, 1), rolledUp, screen)!;
+            Assert.True(limits.Height.Fixed);
             Assert.Equal(FenceGrid.TitleCells, limits.Height.Range(0) * GridGeometry.GridDims(screen).Rows, 6);
             Assert.Equal(FenceCells.TitleHeight(screen), limits.Height.Range(0), 9);
+            Assert.Equal(SizeFit.Limits(open, screen, 1)!.Width, limits.Width);
+            Assert.Equal(SizeFit.Limits(open, screen, 1), FenceCells.Standing(SizeFit.Limits(open, screen, 1), new FenceConfig(), screen));
         }
-        Assert.Equal(open.Min.Width, rolled.Min.Width);
-        Assert.True(rolled.Max.Width >= SizeStretch.Ceiling);
+
         Assert.True(Kind.Traits.HasFlag(WidgetTraits.NeverJoins));
         Assert.Equal(Themia.Core.Widgets.AddFolderId.Files, Kind.Add!.Shelf);
     }
@@ -222,5 +225,43 @@ public sealed class FenceTests
         var back = Assert.Single(home.Widgets, w => w.Id == fence.Id);
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], ((FenceConfig)back.Config).Items);
         Assert.Empty(DesktopViews.Free(home));
+    }
+
+    [Fact]
+    public void S10912_a_roll_up_is_no_step_and_an_undo_after_it_keeps_it_rolled_up_on_its_open_box()
+    {
+        var screen = new ScreenMetrics(1000, 800);
+        var grid = GridGeometry.GridDims(screen);
+        var home = ViewState.Create("Home", grid);
+        var state = new AppState { Views = [home], ActiveViewId = home.Id };
+        var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
+        var fence = WidgetInstance.Create(new WidgetId("fence"), grid.Frac(new Themia.Core.Widgets.CellBox(50, 10, 30, 30)));
+        home.Add(fence);
+        var layout = home.OnlyLayout();
+        var config = (FenceConfig)fence.Config;
+        DesktopFences.Lay(layout, screen, box);
+        var open = fence.Rect;
+        var history = new LayoutHistory(state);
+
+        // Rolled up: no box changed, so no step.
+        DesktopFences.RollUp(config, true);
+        DesktopFences.Lay(layout, screen, box);
+        Assert.Equal(open, fence.Rect);
+        Assert.False(history.Commit(state, UndoAction.Change));
+
+        // Moved by its title rows while rolled up, then undone: back where it was with its open height, still rolled up (a look).
+        var standing = FenceCells.Standing(fence, grid);
+        fence.Rect = FenceCells.Landed(fence, standing with { X = grid.X(grid.Col(standing.X) + 5) });
+        DesktopFences.Lay(layout, screen, box);
+        Assert.Equal(open.H, fence.H, 9);
+        Assert.True(history.Commit(state, UndoAction.Move));
+        Assert.Equal(UndoAction.Move, history.Undo(state));
+        Assert.Equal(open, layout.Find(fence.Id)!.Rect);
+        Assert.True(config.RolledUp);
+
+        // Unrolled after the undo: the height it had before it was rolled up.
+        DesktopFences.RollUp(config, false);
+        DesktopFences.Lay(layout, screen, box);
+        Assert.Equal(open, layout.Find(fence.Id)!.Rect);
     }
 }

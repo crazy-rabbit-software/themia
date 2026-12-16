@@ -16,7 +16,7 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
 
 - **[S-10900]** **What it remembers** (`FenceConfig`, the SDK's `IHoldsDesktopItems`): its title (`Name`, empty for the
   kind's word "Fence"), the desktop items it holds by their keys in its order (`Items`, [S-13000]), whether it is rolled
-  up and the height it unrolls to (`RolledUp`, `OpenHeight`, [S-13012]), the first row its body shows (`Scroll`, [S-13043]),
+  up (`RolledUp`, [S-13012]: no height, each layout keeps its open box), the first row its body shows (`Scroll`, [S-13043]),
   its standing sort (`Sort`, null for as placed, [S-13013]), its rules for new items (`Rules`, [S-13004]) and how its title
   bar rolls it up (`RollUpOnClick`, `HoverPeek`, both on in a new fence), what it shows (`Source`, [S-13022]) and a search's
   query (`Query`: folder, recency, count, [S-13023]). A clone copies all of it, the lists anew. Tests `FenceTests.S10900_`.
@@ -24,10 +24,9 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   under its title bar, naturally the size that shows six items without scrolling (`FenceGrid.Around`), both its title bar
   and its boxes on the grid's whole cells as a picture lays them (`FenceGrid.OnGrid`, [S-14500]: 160 x 130 and 240 x 230
   with the medium icons), as large as the work area holds, every cell between ([S-14501]); on the desktop the host lays
-  it to whole boxes ([S-13040]). Rolled up its height is its title bar's alone
-  (`FenceGrid.TitleDip`, which grid-fits to exactly its three rows on every display; a height the relax keeps,
-  `WidgetSizing.KeepsHeight`), its
-  width as it was. It joins no widget it touches (`WidgetTraits.NeverJoins`): its title bar is its own edge. The title bar
+  it to whole boxes ([S-13040]). Rolled up its sizing is the same (its
+  layouts keep its open box, [S-13012]); the host stands it in that box's title bar rows (`FenceGrid.TitleCells`, three on
+  every display) and a gesture on it takes those rows' height alone, its width as it was. It joins no widget it touches (`WidgetTraits.NeverJoins`): its title bar is its own edge. The title bar
   is the card's top edge (`IWidgetTopEdge`): the card adds no inset above it. Its tile is in Add widget's Files, beside the
   desktop icon. Tests `FenceTests.S10901_`, `FenceTests.S10901_S14501_`.
 - **[S-10902]** **Its body is cells of the desktop icon grid** (`FenceGrid.Layout`, the SDK's one layout, tested in
@@ -72,8 +71,9 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   its title bar, "Put the 3 items back on the desktop?" with Put back (the default) and Cancel; Put back removes it and
   its items stay where it showed them ([S-13009]), one undo step that brings it back with them. An empty fence goes at once.
 - **[S-10912]** **A click on the title rolls it up**, as Fences' roll-up ([S-13012]): the fence shrinks to its title bar, gliding ([S-13028]);
-  a click again unrolls it to the height it had. The page's switch "Roll up with a click on the title" turns that off.
-  A double-click renames instead: its first click's roll-up is taken back.
+  a click again unrolls it to the height it had (its layouts keep its open box; an undo after it leaves it rolled up on the
+  box the undo restores). The page's switch "Roll up with a click on the title" turns that off. A double-click renames
+  instead: its first click's roll-up is taken back. Tests `FenceTests.S10912_`.
 - **[S-10913]** **Hover peek**: while the pointer rests on a rolled-up fence it opens, and rolls up again when the pointer
   leaves the fence (its icons are the fence's: the pointer over one has not left; not while its rename box or a drag holds
   it); a click while it peeks keeps it open. The page's switch "Open while the pointer is over it" turns that off.

@@ -233,7 +233,7 @@ public static class SelectionRules
                 continue;
             }
 
-            if (Geometry.Lattice.Overlaps(widget.Rect, band))
+            if (Geometry.Lattice.Overlaps(Desktop.FenceCells.Standing(widget, layout.Grid), band))
             {
                 hits.Add(widget.Id);
             }
