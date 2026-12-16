@@ -223,7 +223,8 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
 
         var name = shown.Name ?? MetricName;
         var direction = shown.Direction ?? MetricRules.Direction(_readings.Previous, shown.Value);
-        var item = MetricRules.Item(_kind, shown, name, MetricRules.Arrow(trend, direction));
+        // [S-19744] The thin row is one line: its title and value, never a reading's detail (why still stands there without one).
+        var item = MetricRules.Item(_kind, style == MetricStyle.ThinRow ? shown with { Detail = null } : shown, name, MetricRules.Arrow(trend, direction));
         // [S-19407] A reading's room held to the kind's widest (WR-15): the arrow and the figure never move as it runs; "--" and
         // why take their own (the least width holds them, not both at once).
         var draw = new ItemDraw([], MetricRules.Shape) { Held = shown.Value.Available ? MetricRules.Widest(_kind) : null };
