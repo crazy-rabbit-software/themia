@@ -67,8 +67,8 @@ internal static class MenuRender
         var view = ViewState.Create("Render");
         var clock = WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.2, 0.2));
         var notes = WidgetInstance.Create(new WidgetId("notes"), new FracRect(0.5, 0.1, 0.3, 0.4));
-        view.Widgets.Add(clock);
-        view.Widgets.Add(notes);
+        view.Add(clock);
+        view.Add(notes);
 
         // [S-14321] The desktop's background menu as the card menu outside edit mode holds it: built by the desktop's own builder.
         var templates = await Themia.App.Services.Files.ShellNewTemplates.GetAsync().ConfigureAwait(true);
@@ -108,7 +108,7 @@ internal static class MenuRender
         host.DeskDelete = (DeleteWords.OneWidget, 1);
 
         var drive = WidgetInstance.Create(new WidgetId("drive"), new FracRect(0.3, 0.6, 0.2, 0.2));
-        view.Widgets.Add(drive);
+        view.Add(drive);
         var withActions = new WidgetCard(host, drive) { Width = 200, Height = 120 };
         root.Children.Add(new Canvas { Children = { withActions } });
         await RenderHarness.SettleAsync(root, "the drive card").ConfigureAwait(true);
@@ -144,7 +144,7 @@ internal static class MenuRender
 
         // [S-5524] A desktop item's card in edit mode: its Delete takes the widget off this view only.
         var deskItem = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.6, 0.6, 0.1, 0.12));
-        view.Widgets.Add(deskItem);
+        view.Add(deskItem);
         var itemCard = new WidgetCard(host, deskItem) { Width = 90, Height = 110 };
         root.Children.Add(new Canvas { Children = { itemCard } });
         await RenderHarness.SettleAsync(root, "the desktop item's card").ConfigureAwait(true);

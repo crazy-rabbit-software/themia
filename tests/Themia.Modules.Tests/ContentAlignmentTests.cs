@@ -126,7 +126,7 @@ public sealed partial class ContentAlignmentTests
         for (var i = 0; i < widgets.Length; i++)
         {
             widgets[i].Id = $"w{i}";
-            view.Widgets.Add(widgets[i]);
+            view.Add(widgets[i]);
         }
 
         var selection = new WidgetSelection();

@@ -218,8 +218,22 @@ public sealed partial class ViewState
     [JsonIgnore]
     public IReadOnlyList<ViewLayout> Layouts => _layouts;
 
-    /// <summary>The view's widgets as its one layout places them, in drawing order.</summary>
-    public List<WidgetInstance> Widgets { get => _layouts[0].Widgets; set => _layouts[0].Widgets = value; }
+    /// <summary>
+    /// The view's widgets as its one layout places them, in drawing order. Read only: a widget joins and leaves the view
+    /// through <see cref="Add"/>, <see cref="Remove"/> and <see cref="RemoveAll"/>. Set once, as the file is read (or a view
+    /// is written whole in an initialiser): the widgets placed on the one layout a new view holds.
+    /// </summary>
+    public IReadOnlyList<WidgetInstance> Widgets
+    {
+        get => _layouts[0].Widgets;
+        init
+        {
+            foreach (var widget in value ?? [])
+            {
+                _layouts[0].Place(widget);
+            }
+        }
+    }
 
     /// <summary>
     /// [S-5525] Which desktop items this view shows: All (the default, left out of the file), Chosen or None.
@@ -251,6 +265,49 @@ public sealed partial class ViewState
 
     /// <summary>Find a widget in this view by id, or null.</summary>
     public WidgetInstance? Find(string? id) => _layouts[0].Find(id);
+
+    // [S-19600] Membership: the only way a widget joins or leaves the view. Every layout holds every widget, so a widget
+    // joins every layout and leaves every layout at once.
+
+    /// <summary>
+    /// [S-19600] <paramref name="widget"/> joins the view, last in every layout's drawing order: the first layout takes it as
+    /// it is, any other an instance of its shared part at the same box.
+    /// </summary>
+    public void Add(WidgetInstance widget)
+    {
+        ArgumentNullException.ThrowIfNull(widget);
+
+        _layouts[0].Place(widget);
+        for (var l = 1; l < _layouts.Count; l++)
+        {
+            var other = new WidgetInstance(widget.Widget);
+            other.CopyBoxFrom(widget);
+            _layouts[l].Place(other);
+        }
+    }
+
+    /// <summary>[S-19600] Widget <paramref name="id"/> leaves the view, out of every layout. False when the view has none.</summary>
+    public bool Remove(string id) => RemoveAll(w => string.Equals(w.Id, id, StringComparison.Ordinal)) > 0;
+
+    /// <summary>[S-19600] Every widget that matches leaves the view, out of every layout; how many went.</summary>
+    public int RemoveAll(Predicate<ViewWidget> match)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+
+        var gone = new HashSet<ViewWidget>(_layouts[0].Widgets.Select(w => w.Widget).Where(w => match(w)), ReferenceEqualityComparer.Instance);
+        if (gone.Count == 0)
+        {
+            return 0;
+        }
+
+        var count = _layouts[0].Take(gone);
+        for (var l = 1; l < _layouts.Count; l++)
+        {
+            _layouts[l].Take(gone);
+        }
+
+        return count;
+    }
 
     /// <summary>
     /// [S-19604] Take <paramref name="layout"/>, made for this view, as one of its layouts. Only the tests of

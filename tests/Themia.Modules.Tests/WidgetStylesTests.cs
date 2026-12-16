@@ -22,7 +22,7 @@ public sealed class WidgetStylesTests
     private static (AppState State, ViewState View) State(params WidgetInstance[] widgets)
     {
         var view = ViewState.Create("v");
-        view.Widgets.AddRange(widgets);
+        view.AddRange(widgets);
         return (new AppState { Views = [view] }, view);
     }
 

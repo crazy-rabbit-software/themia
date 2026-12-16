@@ -123,7 +123,7 @@ internal sealed partial class AppHost
                     }
                 }
 
-                if (layout is not null && metrics is { } screen && layout.Widgets.Exists(w => w.Config is IHoldsDesktopItems))
+                if (layout is not null && metrics is { } screen && layout.Widgets.Any(w => w.Config is IHoldsDesktopItems))
                 {
                     DesktopFences.Land(layout, [.. landings.Select(l => l.Id)], held, screen, DeskIconSize(screen));
                 }
@@ -308,7 +308,7 @@ internal sealed partial class AppHost
         // [S-13040] A fence is laid on its display's icon grid at the real metrics (a start, another resolution or scale);
         // [S-855] a widget a change of the work area would hide behind a taskbar moves clear of it; [S-11892] a card off its
         // display's grid lines is put on them.
-        if (_sizings.Waits(State) || State.Views.Exists(v => v.Widgets.Exists(w => w.Config is IHoldsDesktopItems)) || ViewScreens.Waits(State, SurfacesNow())
+        if (_sizings.Waits(State) || State.Views.Exists(v => v.Widgets.Any(w => w.Config is IHoldsDesktopItems)) || ViewScreens.Waits(State, SurfacesNow())
             || WorkAreaSettle.Waits(State, SurfacesNow()) || GridSettle.Waits(State, SurfacesNow()))
         {
             Mutate(_ => { }, undo: null);

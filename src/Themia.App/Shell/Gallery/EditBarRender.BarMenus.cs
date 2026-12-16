@@ -125,7 +125,7 @@ internal static partial class EditBarRender
                 view.Color = colour;
                 for (var w = 0; w < widgets; w++)
                 {
-                    view.Widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05 + (0.1 * w), 0.1, 0.08, 0.08)));
+                    view.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.05 + (0.1 * w), 0.1, 0.08, 0.08)));
                 }
 
                 State.Views.Add(view);
@@ -143,7 +143,7 @@ internal static partial class EditBarRender
                         config.Item = item.Key;
                     }
 
-                    chosen.Widgets.Add(icon);
+                    chosen.Add(icon);
                 }
             }
 

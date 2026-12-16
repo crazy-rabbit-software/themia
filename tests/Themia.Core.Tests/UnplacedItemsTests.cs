@@ -32,8 +32,8 @@ public sealed class UnplacedItemsTests
         // Owner, 2026-11-19: "a page with the desktop icons that are on the physical desktop folder but are not placed on
         // the given view".
         var home = ViewState.Create("Home");
-        home.Widgets.Add(Icon("b.txt", new FracRect(0, 0, 0.09, 0.125)));
-        home.Widgets.Add(Fence("f", FenceSource.Held, "c.txt"));
+        home.Add(Icon("b.txt", new FracRect(0, 0, 0.09, 0.125)));
+        home.Add(Fence("f", FenceSource.Held, "c.txt"));
         DesktopItem[] listing = [File("d.txt"), File("c.txt"), File("b.txt"), File("a.txt")];
 
         Assert.Equal(["a.txt", "d.txt"], Names(UnplacedItems.Of(home, listing)));
@@ -102,7 +102,7 @@ public sealed class UnplacedItemsTests
     public void S13703_placing_several_lays_them_at_the_next_free_cells_as_the_desktops_arrange()
     {
         var home = ViewState.Create("Home");
-        home.Widgets.Add(Icon("standing.txt", new FracRect(0, 0, 0.09, 0.125)));
+        home.Add(Icon("standing.txt", new FracRect(0, 0, 0.09, 0.125)));
         DesktopItem[] picked = [File("c.txt"), File("a.txt"), File("b.txt")];
 
         Assert.Empty(DesktopViews.Fill(home.OnlyLayout(), picked, Screen, (90, 100), Create));
@@ -245,7 +245,7 @@ public sealed class UnplacedItemsTests
         var card = new WidgetInstance { Id = "card", Config = new OtherConfig(), Rect = new FracRect(0.3, 0.3, 0.2, 0.2) };
         var fenced = Icon("c.txt", new FracRect(0.5, 0.2, 0.09, 0.125));
         var fence = Fence("f", FenceSource.Held, "c.txt");
-        home.Widgets.AddRange([a, b, own, card, fenced, fence]);
+        home.AddRange([a, b, own, card, fenced, fence]);
 
         Assert.Equal([Desk + "b.txt", Desk + "a.txt"], UnplacedItems.Taken(home.OnlyLayout(), [b.Id, own.Id, card.Id, a.Id, a.Id]));
 
@@ -259,10 +259,10 @@ public sealed class UnplacedItemsTests
     public void S13713_dropped_on_the_page_icons_leave_the_view_and_its_fences_and_the_page_lists_them_again()
     {
         var home = ViewState.Create("Home");
-        home.Widgets.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
-        home.Widgets.Add(Icon("b.txt", new FracRect(0.1, 0, 0.09, 0.125)));
-        home.Widgets.Add(Icon("c.txt", new FracRect(0.5, 0.2, 0.09, 0.125)));
-        home.Widgets.Add(Fence("f", FenceSource.Held, "c.txt"));
+        home.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
+        home.Add(Icon("b.txt", new FracRect(0.1, 0, 0.09, 0.125)));
+        home.Add(Icon("c.txt", new FracRect(0.5, 0.2, 0.09, 0.125)));
+        home.Add(Fence("f", FenceSource.Held, "c.txt"));
         DesktopItem[] listing = [File("a.txt"), File("b.txt"), File("c.txt")];
         Assert.Empty(UnplacedItems.Of(home, listing));
 

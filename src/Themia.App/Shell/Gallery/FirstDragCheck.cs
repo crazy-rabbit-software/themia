@@ -499,7 +499,7 @@ internal static partial class FirstDragCheck
             var state = AppState.CreateDefault();
             state.Preferences.LockWidgets = locked;
             var view = state.Views[0];
-            view.Widgets.Clear();
+            view.RemoveAll(_ => true);
 
             // Parked off-screen: nothing of it is ever under the real mouse. Cards stand well apart, so a test's drag
             // never meets another card.
@@ -517,7 +517,7 @@ internal static partial class FirstDragCheck
                 }
 
                 var widget = WidgetInstance.Create(kind.Id, new FracRect(x / W, y / H, natural.Width / W, natural.Height / H));
-                view.Widgets.Add(widget);
+                view.Add(widget);
                 placed.Add((kind, widget));
                 x += natural.Width + 240;
                 rowHeight = Math.Max(rowHeight, natural.Height);

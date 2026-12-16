@@ -42,7 +42,7 @@ public sealed class VideoStreamHostTests
                 Fit = StreamFit.Cover,
                 RefreshSeconds = 10,
             };
-            state.Views[0].Widgets.Add(widget);
+            state.Views[0].Add(widget);
 
             var store = new AppStateStore(path);
             store.SaveSoon(StateSnapshot.Take(state));

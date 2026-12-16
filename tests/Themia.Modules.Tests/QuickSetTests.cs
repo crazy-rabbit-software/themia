@@ -19,9 +19,9 @@ public sealed class QuickSetTests
     private static (AppState State, ViewState View, ViewState Other) State(params WidgetInstance[] widgets)
     {
         var view = ViewState.Create("v");
-        view.Widgets.AddRange(widgets);
+        view.AddRange(widgets);
         var other = ViewState.Create("o");
-        other.Widgets.Add(Widget(new WidgetId("cpu"), "elsewhere"));
+        other.Add(Widget(new WidgetId("cpu"), "elsewhere"));
         return (new AppState { Views = [view, other] }, view, other);
     }
 

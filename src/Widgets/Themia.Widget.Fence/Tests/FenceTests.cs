@@ -162,7 +162,7 @@ public sealed class FenceTests
         var fence = WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.5, 0.1, 0.3, 0.3));
         var item = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.01, 0.01, 0.08, 0.125));
         ((IDesktopItemConfig)item.Config).Item = Desk + "a.txt";
-        home.Widgets.AddRange([fence, item]);
+        home.AddRange([fence, item]);
         var history = new LayoutHistory(state);
         var screen = new ScreenMetrics(1000, 800);
         var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
@@ -193,12 +193,12 @@ public sealed class FenceTests
         var screen = new ScreenMetrics(1000, 800);
         var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
         var fence = WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.5, 0.1, 0.3, 0.3));
-        home.Widgets.Add(fence);
+        home.Add(fence);
         foreach (var name in new[] { "a.txt", "b.txt" })
         {
             var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0, 0));
             ((IDesktopItemConfig)icon.Config).Item = Desk + name;
-            home.Widgets.Add(icon);
+            home.Add(icon);
             ((FenceConfig)fence.Config).Items.Add(Desk + name);
         }
 
@@ -207,7 +207,7 @@ public sealed class FenceTests
         var cells = home.Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect).ToList();
 
         // Removed: the icons it showed stay where they stood, free now.
-        home.Widgets.Remove(fence);
+        home.Remove(fence.Id);
         DesktopFences.PutBack(home.OnlyLayout(), fence, screen, box, (76, 100), key => new Themia.Sdk.DesktopItem(key, key, DesktopItemKind.File), (i, r) =>
         {
             var w = WidgetInstance.Create(new WidgetId("desktopItem"), r);

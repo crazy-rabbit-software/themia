@@ -17,8 +17,8 @@ public sealed class OfficeConfigTests
     private static JsonNode StateWith(WidgetId kind, string configJson)
     {
         var state = AppState.CreateDefault();
-        state.Views[0].Widgets.Add(WidgetInstance.Create(kind, new FracRect(0.1, 0.1, 0.2, 0.2)));
-        state.Views[0].Widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.1, 0.2, 0.2)));
+        state.Views[0].Add(WidgetInstance.Create(kind, new FracRect(0.1, 0.1, 0.2, 0.2)));
+        state.Views[0].Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.1, 0.2, 0.2)));
 
         var document = JsonNode.Parse(SettingsTransfer.Serialize(state))!;
         var widget = document["views"]![0]!["widgets"]!.AsArray().First(w => w!["config"]!["kind"]!.GetValue<string>() == kind.Value)!;
@@ -71,11 +71,11 @@ public sealed class OfficeConfigTests
             CalendarColors = new() { ["work@group.calendar.google.com"] = "#ff9660" },
             ShowBirthdays = false,
         };
-        state.Views[0].Widgets.Add(widget);
+        state.Views[0].Add(widget);
         var agenda = WidgetInstance.Create(new WidgetId("calendarAgenda"), new FracRect(0.4, 0.1, 0.2, 0.2));
         agenda.Id = "agenda";
         agenda.Config = new CalendarAgendaConfig { AgendaCount = 7 };
-        state.Views[0].Widgets.Add(agenda);
+        state.Views[0].Add(agenda);
 
         var json = SettingsTransfer.Serialize(state);
 

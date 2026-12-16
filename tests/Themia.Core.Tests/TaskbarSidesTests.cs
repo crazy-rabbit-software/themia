@@ -366,7 +366,7 @@ public sealed class TaskbarSidesTests
         var state = new AppState();
         var view = ViewState.Create("Home");
         view.Id = "home";
-        view.Widgets.AddRange(
+        view.AddRange(
         [
             Widget("flush-left", new FracRect(0, 0.10, 0.1, 0.12)),
             Widget("flush-right", new FracRect(0.9 - T, 0.30, 0.1, 0.12)),
@@ -410,7 +410,7 @@ public sealed class TaskbarSidesTests
         view.Id = "home";
         var flush = new FracRect(0.3, (1392.0 / 1440) - 0.1, 0.2, 0.1);
         var hung = new FracRect(0.6, 0.9, 0.2, 0.1);
-        view.Widgets.AddRange([Widget("flush", flush), Widget("hung", hung)]);
+        view.AddRange([Widget("flush", flush), Widget("hung", hung)]);
         state.Views.Add(view);
 
         // The taskbar grew from 48 to 72 pixels.
@@ -425,7 +425,7 @@ public sealed class TaskbarSidesTests
     {
         var state = Owners();
         var view = state.Views[0];
-        view.Widgets.Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
+        view.Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
         var others = view.Widgets.Where(w => w.Id != "hidden").Select(w => w.Rect).ToList();
 
         Assert.True(WorkAreaSettle.Waits(state, OwnersDisplays()));
@@ -443,7 +443,7 @@ public sealed class TaskbarSidesTests
     public void S855_S854_a_view_one_of_whose_displays_has_not_settled_waits()
     {
         var state = Owners();
-        state.Views[0].Widgets.Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
+        state.Views[0].Add(Widget("hidden", new FracRect(-0.08, 0.5, 0.06, 0.1)));
         var before = state.Views[0].Widgets.Select(w => w.Rect).ToList();
 
         Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays(settled: false)));
@@ -455,7 +455,7 @@ public sealed class TaskbarSidesTests
     {
         var state = Owners();
         var icon = new WidgetInstance { Id = "icon", Config = new DeskIconFake { Item = @"C:\Users\a\Desktop\a.txt" }, Rect = new FracRect(-0.08, 0.9, 0.04, 0.08) };
-        state.Views[0].Widgets.Add(icon);
+        state.Views[0].Add(icon);
 
         Assert.Equal(0, WorkAreaSettle.Apply(state, OwnersDisplays()));
 

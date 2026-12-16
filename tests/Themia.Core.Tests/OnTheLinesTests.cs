@@ -273,9 +273,9 @@ public sealed class OnTheLinesTests
         var state = new AppState();
         var view = ViewState.Create("Home");
         view.Id = "home";
-        view.Widgets.AddRange(OwnersToggles.Select((r, i) => new WidgetInstance { Id = "t" + i, Config = new Card(), Rect = r }));
+        view.AddRange(OwnersToggles.Select((r, i) => new WidgetInstance { Id = "t" + i, Config = new Card(), Rect = r }));
         var icon = new WidgetInstance { Id = "icon", Config = new DeskIconFake { Item = @"C:\Users\a\Desktop\a.txt" }, Rect = new FracRect(0.1, 0.0066, 0.0234375, 0.0625) };
-        view.Widgets.Add(icon);
+        view.Add(icon);
         state.Views.Add(view);
 
         // Not settled: nothing written ([S-854]).

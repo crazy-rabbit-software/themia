@@ -34,7 +34,7 @@ public sealed class ViewsTests
         var source = state.Views[0];
         source.Icon = "";
         var clock = WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.2, 0.2));
-        source.Widgets.Add(clock);
+        source.Add(clock);
 
         var copy = ViewOps.Duplicate(state, "a");
 

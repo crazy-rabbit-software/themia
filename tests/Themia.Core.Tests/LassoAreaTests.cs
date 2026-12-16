@@ -43,10 +43,10 @@ public sealed class LassoAreaTests
     public void S13018_a_fence_made_on_the_area_takes_the_free_icons_whose_middle_is_inside_it()
     {
         var view = ViewState.Create("Home");
-        view.Widgets.Add(Icon("in.txt", new FracRect(0.21, 0.21, 0.04, 0.05)));
-        view.Widgets.Add(Icon("edge.txt", new FracRect(0.37, 0.21, 0.04, 0.05)));
-        view.Widgets.Add(Icon("out.txt", new FracRect(0.6, 0.6, 0.04, 0.05)));
-        view.Widgets.Add(new WidgetInstance { Id = "card", Config = new DeskIconFake { Target = @"C:\Tools\app.exe" }, Rect = new FracRect(0.22, 0.3, 0.04, 0.05) });
+        view.Add(Icon("in.txt", new FracRect(0.21, 0.21, 0.04, 0.05)));
+        view.Add(Icon("edge.txt", new FracRect(0.37, 0.21, 0.04, 0.05)));
+        view.Add(Icon("out.txt", new FracRect(0.6, 0.6, 0.04, 0.05)));
+        view.Add(new WidgetInstance { Id = "card", Config = new DeskIconFake { Target = @"C:\Tools\app.exe" }, Rect = new FracRect(0.22, 0.3, 0.04, 0.05) });
 
         var inside = LassoArea.IconsInside(view.OnlyLayout(), new FracRect(0.2, 0.2, 0.2, 0.2));
 

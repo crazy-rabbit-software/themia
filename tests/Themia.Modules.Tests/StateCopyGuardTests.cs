@@ -122,7 +122,7 @@ public sealed class StateCopyGuardTests
     {
         var view = ViewState.Create("Imported");
         view.MadeOn = new SizeDip(2560, 1440);
-        view.Widgets.Add(VariedWidget());
+        view.Add(VariedWidget());
         return new AppState
         {
             SchemaVersion = AppState.CurrentSchemaVersion + 1,
@@ -179,7 +179,7 @@ public sealed class StateCopyGuardTests
             var widget = PlainWidget();
             var before = PlainWidget();
             var view = ViewState.Create("Desk");
-            view.Widgets.Add(widget);
+            view.Add(widget);
             var state = new AppState { Views = [view], ActiveViewId = view.Id };
             var history = new LayoutHistory(state);
 
@@ -197,11 +197,11 @@ public sealed class StateCopyGuardTests
     {
         var widget = VariedWidget();
         var view = ViewState.Create("Desk");
-        view.Widgets.Add(widget);
+        view.Add(widget);
         var state = new AppState { Views = [view], ActiveViewId = view.Id };
         var history = new LayoutHistory(state);
 
-        view.Widgets.Remove(widget);
+        view.Remove(widget.Id);
         history.Commit(state, UndoAction.Delete);
         history.Undo(state);
 
@@ -291,7 +291,7 @@ public sealed class StateCopyGuardTests
         source.Color = "#336699";
         source.DesktopIcons = ViewDesktopIcons.None;
         source.MadeOn = new SizeDip(2560, 1440);
-        source.Widgets.Add(VariedWidget());
+        source.Add(VariedWidget());
         var target = ViewState.Create("Plain");
         Differs(source, target);
 

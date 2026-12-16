@@ -112,7 +112,7 @@ public static partial class DesktopFences
 
             if (icon?.Invoke(key) is { } made)
             {
-                layout.Widgets.Add(made);
+                layout.View.Add(made);
                 icons[key] = made;
             }
             else

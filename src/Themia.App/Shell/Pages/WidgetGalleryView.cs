@@ -928,7 +928,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                         Math.Max(1, (int)Math.Round(laid[i].W * cols)), Math.Max(1, (int)Math.Round(laid[i].H * rows)));
                     members[i].Rect = RectOf(box);
                     _placed[members[i].Id] = (t, box);
-                    view.Widgets.Add(members[i]);
+                    view.View.Add(members[i]);
                     made.Add(members[i]);
                 }
             }
@@ -958,7 +958,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                 widget.Rect = RectOf(held);
 
                 _placed[widget.Id] = (t, held);
-                view.Widgets.Add(widget);
+                view.View.Add(widget);
                 made.Add(widget);
             }
         }

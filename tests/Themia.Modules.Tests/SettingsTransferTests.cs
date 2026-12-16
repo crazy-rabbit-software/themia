@@ -32,8 +32,8 @@ public sealed class SettingsTransferTests : IDisposable
     private static AppState Sample()
     {
         var work = ViewState.Create("Work");
-        work.Widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.2, 0.2)));
-        work.Widgets.Add(WidgetInstance.Create(new WidgetId("cpu"), new FracRect(0.4, 0.1, 0.2, 0.2)));
+        work.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.1, 0.1, 0.2, 0.2)));
+        work.Add(WidgetInstance.Create(new WidgetId("cpu"), new FracRect(0.4, 0.1, 0.2, 0.2)));
 
         var home = ViewState.Create("Home");
 
@@ -165,10 +165,10 @@ public sealed class SettingsTransferTests : IDisposable
         var state = Sample();
         var incoming = Copy(state);
         var work = incoming.Views[0];
-        work.Widgets.RemoveAt(1);
+        work.Remove(work.Widgets[1].Id);
         work.Widgets[0].X = 0.5;
-        work.Widgets.Add(WidgetInstance.Create(new WidgetId("notes"), new FracRect(0.1, 0.5, 0.2, 0.2)));
-        work.Widgets.Add(WidgetInstance.Create(new WidgetId("memory"), new FracRect(0.5, 0.5, 0.2, 0.2)));
+        work.Add(WidgetInstance.Create(new WidgetId("notes"), new FracRect(0.1, 0.5, 0.2, 0.2)));
+        work.Add(WidgetInstance.Create(new WidgetId("memory"), new FracRect(0.5, 0.5, 0.2, 0.2)));
 
         var preview = SettingsTransfer.Compare(Locale.En, state, incoming, [], Displays);
 

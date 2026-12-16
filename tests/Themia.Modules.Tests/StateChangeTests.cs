@@ -20,11 +20,11 @@ public sealed class StateChangeTests
         var view = ViewState.Create("Desk");
         for (var i = 0; i < 4; i++)
         {
-            view.Widgets.Add(WidgetInstance.Create(Clock, new FracRect(0.1 * i, 0.1, 0.1, 0.1)));
+            view.Add(WidgetInstance.Create(Clock, new FracRect(0.1 * i, 0.1, 0.1, 0.1)));
         }
 
         var other = ViewState.Create("Other");
-        other.Widgets.Add(WidgetInstance.Create(Clock, new FracRect(0.5, 0.5, 0.1, 0.1)));
+        other.Add(WidgetInstance.Create(Clock, new FracRect(0.5, 0.5, 0.1, 0.1)));
         var state = new AppState { Views = [view, other], ActiveViewId = view.Id };
         state.ShowViewOn("display", view.Id);
         return state;
@@ -80,7 +80,7 @@ public sealed class StateChangeTests
         {
             scaled.Scale = 1.5;
             replaced.Config = replaced.Config.Clone();
-            s.Views[0].Widgets.Add(added);
+            s.Views[0].Add(added);
         }));
         var change = writer.TakeChange();
 
@@ -145,7 +145,7 @@ public sealed class StateChangeTests
         Assert.True(writer.TakeChange().Whole);
 
         // An undo step restores the state outside a write: the writer is told, and the owner draws it whole.
-        state.Views[0].Widgets.RemoveAt(0);
+        state.Views[0].Remove(state.Views[0].Widgets[0].Id);
         writer.Rebase();
         Assert.True(writer.TakeChange().Whole);
         Assert.True(writer.Write(_ => { }));

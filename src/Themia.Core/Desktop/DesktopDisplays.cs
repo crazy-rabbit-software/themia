@@ -84,7 +84,7 @@ public static class DesktopDisplays
         // (1) The records first: a stand-in whose item is back in a shown view goes.
         foreach (var record in state.Desktop.Fallbacks ?? [])
         {
-            var widget = state.FindView(record.View)?.Widgets.Find(w => string.Equals(w.Id, record.Widget, StringComparison.Ordinal));
+            var widget = state.FindView(record.View)?.Widgets.FirstOrDefault(w => string.Equals(w.Id, record.Widget, StringComparison.Ordinal));
             if (widget?.Config is not IDesktopItemConfig config || !DesktopItemKeys.Comparer.Equals(config.Item, record.Item) || !Lattice.Same(widget.Rect, record.Rect))
             {
                 continue;
@@ -192,7 +192,7 @@ public static class DesktopDisplays
         {
             foreach (var view in state.Views)
             {
-                view.Widgets.RemoveAll(w => plan.Removes.Contains(w.Id));
+                view.RemoveAll(w => plan.Removes.Contains(w.Id));
             }
         }
 
@@ -221,7 +221,7 @@ public static class DesktopDisplays
             }
 
             var widget = create(add.Item, add.Rect);
-            view.Widgets.Add(widget);
+            view.Add(widget);
             records.Add(new DesktopFallback { Widget = widget.Id, View = view.Id, Item = add.Item.Key, Rect = add.Rect });
         }
 

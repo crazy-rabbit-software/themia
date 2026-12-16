@@ -24,12 +24,28 @@ public sealed class ViewLayout
     /// </summary>
     public Themia.Sdk.SizeDip? MadeOn { get; set; }
 
-    /// <summary>The view's widgets as this layout places them, in drawing order (the first drawn first).</summary>
-    public List<WidgetInstance> Widgets { get; set; } = [];
+    private readonly List<WidgetInstance> _widgets = [];
+
+    /// <summary>
+    /// The view's widgets as this layout places them, in drawing order (the first drawn first). Read only: a widget joins
+    /// and leaves the view through <see cref="ViewState.Add"/>, <see cref="ViewState.Remove"/> and
+    /// <see cref="ViewState.RemoveAll"/>, which keep every layout holding every widget; the order is the layout's own
+    /// (<see cref="BringToFront"/>, <see cref="SendToBack"/>).
+    /// </summary>
+    public IReadOnlyList<WidgetInstance> Widgets => _widgets;
+
+    /// <summary>
+    /// Put <paramref name="instance"/> last in the drawing order, as it is: the view's membership calls this for each of its
+    /// layouts, and the invariants' tests to build a layout that breaks them. Nothing else adds to a layout.
+    /// </summary>
+    internal void Place(WidgetInstance instance) => _widgets.Add(instance);
+
+    /// <summary>Take out every instance whose shared part is one of <paramref name="widgets"/>; how many went.</summary>
+    internal int Take(IReadOnlySet<ViewWidget> widgets) => _widgets.RemoveAll(w => widgets.Contains(w.Widget));
 
     /// <summary>The placement of widget <paramref name="id"/> in this layout, or null.</summary>
     public WidgetInstance? Find(string? id)
-        => string.IsNullOrEmpty(id) ? null : Widgets.Find(w => string.Equals(w.Id, id, StringComparison.Ordinal));
+        => string.IsNullOrEmpty(id) ? null : _widgets.Find(w => string.Equals(w.Id, id, StringComparison.Ordinal));
 
     // [S-874] Which widget paints over which, and the two commands that change it. The order is the layout's widget list:
     // later paints over earlier. It is persisted because the list is, so "bring to front" survives a restart without a
@@ -50,8 +66,8 @@ public sealed class ViewLayout
         }
 
         var widget = Find(id)!;
-        Widgets.Remove(widget);
-        Widgets.Add(widget);
+        _widgets.Remove(widget);
+        _widgets.Add(widget);
         return true;
     }
 
@@ -64,8 +80,8 @@ public sealed class ViewLayout
         }
 
         var widget = Find(id)!;
-        Widgets.Remove(widget);
-        Widgets.Insert(0, widget);
+        _widgets.Remove(widget);
+        _widgets.Insert(0, widget);
         return true;
     }
 }

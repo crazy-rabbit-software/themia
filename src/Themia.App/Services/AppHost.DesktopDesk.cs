@@ -1104,13 +1104,13 @@ internal sealed partial class AppHost : IDesktopDesk
                 if (!ReferenceEquals(sourceView, targetView))
                 {
                     var itemKey = widget.Config is IDesktopItemConfig item ? item.Item : string.Empty;
-                    sourceView.Widgets.Remove(widget);
+                    sourceView.Remove(widget.Id);
                     if (itemKey.Length > 0)
                     {
-                        targetView.Widgets.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, itemKey));
+                        targetView.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, itemKey));
                     }
 
-                    targetView.Widgets.Add(widget);
+                    targetView.Add(widget);
                 }
             }
 

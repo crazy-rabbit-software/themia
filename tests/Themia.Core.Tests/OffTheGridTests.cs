@@ -287,9 +287,9 @@ public sealed class OffTheGridTests
         var state = new Themia.Core.Model.AppState();
         var view = Themia.Core.Model.ViewState.Create("Work");
         view.Id = "work";
-        view.Widgets.Add(new Themia.Core.Model.WidgetInstance { Id = "clock", Config = new Card(), Rect = Dips(2290 + (2.0 / 3), 0, 230, 120) });
-        view.Widgets.Add(new Themia.Core.Model.WidgetInstance { Id = "card", Config = new Card(), Rect = Dips(1300, 501.5, 200, 100) });
-        view.Widgets.Add(new Themia.Core.Model.WidgetInstance { Id = "on", Config = new Card(), Rect = Dips(100, 100, 200, 100) });
+        view.Add(new Themia.Core.Model.WidgetInstance { Id = "clock", Config = new Card(), Rect = Dips(2290 + (2.0 / 3), 0, 230, 120) });
+        view.Add(new Themia.Core.Model.WidgetInstance { Id = "card", Config = new Card(), Rect = Dips(1300, 501.5, 200, 100) });
+        view.Add(new Themia.Core.Model.WidgetInstance { Id = "on", Config = new Card(), Rect = Dips(100, 100, 200, 100) });
         state.Views.Add(view);
         SurfaceMetrics[] surfaces = [new("work", DockRight, Scale, Settled: true)];
 

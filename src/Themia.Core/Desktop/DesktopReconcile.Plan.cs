@@ -165,7 +165,7 @@ public static partial class DesktopReconcile
         {
             foreach (var view in state.Views)
             {
-                view.Widgets.RemoveAll(w => plan.Gone.Contains(w.Id));
+                view.RemoveAll(w => plan.Gone.Contains(w.Id));
             }
         }
 
@@ -196,7 +196,7 @@ public static partial class DesktopReconcile
             }
 
             var fence = DesktopFences.On(layout).First(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal));
-            layout.Widgets.Add(create(item, new FracRect(fence.Widget.X, fence.Widget.Y, 0, 0)));
+            layout.View.Add(create(item, new FracRect(fence.Widget.X, fence.Widget.Y, 0, 0)));
             fence.Fence.Items.Add(item.Key);
             shownHere?.Add(item.Key);
         }
@@ -211,7 +211,7 @@ public static partial class DesktopReconcile
 
             if (DesktopGrid.Arrive(room.Occupied, room.Size, x, y, on) is { } landed)
             {
-                layout.Widgets.Add(create(item, landed));
+                layout.View.Add(create(item, landed));
                 room.Shown.Add(item.Key);
             }
             else if (!unplaced.Contains(item))

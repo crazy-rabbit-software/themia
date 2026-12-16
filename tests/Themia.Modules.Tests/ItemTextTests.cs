@@ -152,7 +152,7 @@ public sealed class ItemTextTests
         var view = ViewState.Create("v");
         var first = Widget("a", a);
         var second = Widget("b", b);
-        view.Widgets.AddRange([first, second]);
+        view.AddRange([first, second]);
         return (view, first, second);
     }
 

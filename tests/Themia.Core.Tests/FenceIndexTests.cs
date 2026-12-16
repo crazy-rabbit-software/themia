@@ -29,7 +29,7 @@ public sealed class FenceIndexTests
     private static ViewState Desktop()
     {
         var view = ViewState.Create("Home");
-        view.Widgets.AddRange([
+        view.AddRange([
             Fence("first", FenceSource.Held, "a", "b", "gone"),
             Icon("a"), Icon("b"), Icon("c"), Icon("d"),
             new WidgetInstance { Id = "card", Config = new CardFake(), Rect = new FracRect(0.3, 0.3, 0.1, 0.1) },
@@ -152,8 +152,9 @@ public sealed class FenceIndexTests
         Assert.NotEqual(taken, ruled);
 
         var fence = view.Find("second")!;
-        view.Widgets.Remove(fence);
-        view.Widgets.Insert(0, fence);
+        view.Remove(fence.Id);
+        view.Add(fence);
+        view.OnlyLayout().SendToBack(fence.Id);
         Assert.NotEqual(ruled, DesktopFences.CollectStamp(state));
 
         // No collecting or search fence: nothing to collect.

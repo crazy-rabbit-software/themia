@@ -499,7 +499,7 @@ internal static class SwitchCheck
         {
             var widget = WidgetInstance.Create(new WidgetId("gallery"), places[i]);
             widget.Config = StateJson.Merged(widget.Config, $$"""{"path":"{{JsonEncodedText.Encode(pictures)}}","style":"{{styles[i]}}","slideshowSeconds":5}""");
-            galleries.Widgets.Add(widget);
+            galleries.Add(widget);
         }
 
         var feeds = ViewState.Create("Busy feeds");
@@ -529,7 +529,7 @@ internal static class SwitchCheck
                 widget.Config = StateJson.Merged(widget.Config, """{"style":"graphBelow"}""");
             }
 
-            feeds.Widgets.Add(widget);
+            feeds.Add(widget);
         }
 
         return (galleries, feeds);
@@ -553,7 +553,7 @@ internal static class SwitchCheck
 
         foreach (var (kind, rect) in layout)
         {
-            view.Widgets.Add(WidgetInstance.Create(kind, rect));
+            view.Add(WidgetInstance.Create(kind, rect));
         }
 
         return view;

@@ -27,7 +27,7 @@ public sealed class NoGroupsTests
     {
         var view = ViewState.Create("v");
         view.Id = "v";
-        view.Widgets.AddRange([At("cpu", "a", 0.1, 0.1), At("memory", "b", 0.2, 0.1), At("clock", "c", 0.5, 0.5), At("disk", "d", 0.7, 0.1)]);
+        view.AddRange([At("cpu", "a", 0.1, 0.1), At("memory", "b", 0.2, 0.1), At("clock", "c", 0.5, 0.5), At("disk", "d", 0.7, 0.1)]);
         return view;
     }
 

@@ -14,4 +14,15 @@ internal static class ViewLayouts
         ArgumentNullException.ThrowIfNull(view);
         return Assert.Single(view.Layouts);
     }
+
+    /// <summary>[S-19600] Each of <paramref name="widgets"/> joins <paramref name="view"/>, in order (<see cref="ViewState.Add"/>).</summary>
+    public static void AddRange(this ViewState view, IEnumerable<WidgetInstance> widgets)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(widgets);
+        foreach (var widget in widgets)
+        {
+            view.Add(widget);
+        }
+    }
 }

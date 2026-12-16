@@ -219,7 +219,12 @@ public sealed class StateWriter
                 widgets.Add(widget);
             }
 
-            view.Widgets = widgets;
+            // The view's widgets become these, in this order: every one out, then each in again.
+            view.RemoveAll(_ => true);
+            foreach (var widget in widgets)
+            {
+                view.Add(widget);
+            }
             views.Add(view);
         }
 

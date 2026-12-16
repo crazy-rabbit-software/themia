@@ -26,8 +26,8 @@ internal static class StateRoundTrip
             var widget = WidgetInstance.Create(kind, new FracRect(0.1, 0.1, 0.3, 0.3));
             widget.Config = config;
 
-            view.Widgets.Clear();
-            view.Widgets.Add(widget);
+            view.RemoveAll(_ => true);
+            view.Add(widget);
 
             var store = new AppStateStore(path);
             store.SaveSoon(StateSnapshot.Take(state));

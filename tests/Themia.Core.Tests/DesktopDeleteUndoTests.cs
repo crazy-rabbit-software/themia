@@ -170,7 +170,7 @@ public sealed class DesktopDeleteUndoTests
         var home = ViewState.Create("Home");
         var state = new AppState { Views = [home], ActiveViewId = home.Id };
         var spot = new FracRect(0.5, 0.4, 0.09, 0.125);
-        home.Widgets.Add(new WidgetInstance { Id = "w", Config = new DeskIconFake { Item = Desk + "a.txt" }, Rect = spot });
+        home.Add(new WidgetInstance { Id = "w", Config = new DeskIconFake { Item = Desk + "a.txt" }, Rect = spot });
         state.Desktop.Known = [Desk + "a.txt"];
         var expected = new HashSet<string>([Desk + "a.txt"], StringComparer.OrdinalIgnoreCase);
 

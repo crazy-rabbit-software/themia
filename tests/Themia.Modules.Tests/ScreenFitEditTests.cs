@@ -42,7 +42,7 @@ public sealed class ScreenFitEditTests
     {
         var view = ViewState.Create("v");
         view.MadeOn = madeOn;
-        view.Widgets.AddRange(widgets);
+        view.AddRange(widgets);
         return view;
     }
 
@@ -207,11 +207,11 @@ public sealed class ScreenFitEditTests
     {
         var state = AppState.CreateDefault();
         var view = state.Views[0];
-        view.Widgets.Clear();
+        view.RemoveAll(_ => true);
         view.MadeOn = Made;
         var made = On(Made.Width, Made.Height);
-        view.Widgets.Add(Natural(Clock, 0.2, 0.3, made));
-        view.Widgets.Add(Natural(Clock, view.Widgets[0].Rect.Right, 0.3, made));
+        view.Add(Natural(Clock, 0.2, 0.3, made));
+        view.Add(Natural(Clock, view.Widgets[0].Rect.Right, 0.3, made));
         var before = view.Widgets.Select(w => w.Rect).ToList();
 
         foreach (var (w, h) in new[] { (2560.0, 1600.0), (2560 / 1.25, 1600 / 1.25), (1366.0, 768.0), (1080.0, 1920.0) })
@@ -326,7 +326,7 @@ public sealed class ScreenFitEditTests
         {
             OnLines(card.Rect, fitted, card.Id);
             var now = GridGeometry.PaintedCell(card.Rect, fitted, 1);
-            var was = shownBefore[view.Widgets.IndexOf(card)];
+            var was = shownBefore[view.Widgets.ToList().IndexOf(card)];
             Assert.InRange(now.X, was.X - (pitch * here.Zoom), was.X + (pitch * here.Zoom));
             Assert.InRange(now.Y, was.Y - (pitch * here.Zoom), was.Y + (pitch * here.Zoom));
             Assert.Equal(card.Rect, SizeFit.Shown(card.Rect, SizeFit.Limits(card, fitted, 1), fitted));
@@ -338,7 +338,7 @@ public sealed class ScreenFitEditTests
         {
             for (var j = i + 1; j < cards.Count; j++)
             {
-                Assert.False(Lattice.Overlaps(cards[i].Rect, cards[j].Rect) && !Lattice.Overlaps(before[view.Widgets.IndexOf(cards[i])], before[view.Widgets.IndexOf(cards[j])]), $"{i} and {j} overlap");
+                Assert.False(Lattice.Overlaps(cards[i].Rect, cards[j].Rect) && !Lattice.Overlaps(before[view.Widgets.ToList().IndexOf(cards[i])], before[view.Widgets.ToList().IndexOf(cards[j])]), $"{i} and {j} overlap");
             }
         }
 

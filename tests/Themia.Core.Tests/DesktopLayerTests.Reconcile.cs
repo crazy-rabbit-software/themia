@@ -66,10 +66,10 @@ public sealed partial class DesktopLayerTests
     public void S5520_a_file_gone_from_disk_loses_its_widgets_in_every_view_and_others_stay()
     {
         var state = TwoViews(out var home, out var work);
-        home.Widgets.Add(Widget(Desk + "gone.txt", new FracRect(0, 0, 0.1, 0.1)));
-        work.Widgets.Add(Widget(Desk + "GONE.TXT", new FracRect(0.5, 0.5, 0.1, 0.1)));
-        work.Widgets.Add(Widget(Desk + "kept.txt", new FracRect(0, 0, 0.1, 0.1)));
-        work.Widgets.Add(new WidgetInstance { Id = "clock", Config = new OtherConfig(), Rect = new FracRect(0.2, 0, 0.2, 0.2) });
+        home.Add(Widget(Desk + "gone.txt", new FracRect(0, 0, 0.1, 0.1)));
+        work.Add(Widget(Desk + "GONE.TXT", new FracRect(0.5, 0.5, 0.1, 0.1)));
+        work.Add(Widget(Desk + "kept.txt", new FracRect(0, 0, 0.1, 0.1)));
+        work.Add(new WidgetInstance { Id = "clock", Config = new OtherConfig(), Rect = new FracRect(0.2, 0, 0.2, 0.2) });
         state.Desktop.Known = [Desk + "gone.txt", Desk + "kept.txt"];
 
         var plan = DesktopReconcile.Plan(state, [File("kept.txt")], []);
@@ -85,8 +85,8 @@ public sealed partial class DesktopLayerTests
     {
         var state = TwoViews(out var home, out var work);
         var where = new FracRect(0.3, 0.4, 0.09, 0.125);
-        home.Widgets.Add(Widget(Desk + "old.txt", where));
-        work.Widgets.Add(Widget(Desk + "old.txt", new FracRect(0, 0, 0.09, 0.125)));
+        home.Add(Widget(Desk + "old.txt", where));
+        work.Add(Widget(Desk + "old.txt", new FracRect(0, 0, 0.09, 0.125)));
         state.Desktop.Known = [Desk + "old.txt"];
 
         var plan = DesktopReconcile.Plan(state, [File("new.txt")], [(Desk + "old.txt", Desk + "new.txt")]);
@@ -102,7 +102,7 @@ public sealed partial class DesktopLayerTests
     public void S5520_a_rename_away_from_the_desktop_is_a_removal()
     {
         var state = TwoViews(out var home, out _);
-        home.Widgets.Add(Widget(Desk + "old.txt", new FracRect(0, 0, 0.1, 0.1)));
+        home.Add(Widget(Desk + "old.txt", new FracRect(0, 0, 0.1, 0.1)));
         state.Desktop.Known = [Desk + "old.txt"];
 
         var plan = DesktopReconcile.Plan(state, [], [(Desk + "old.txt", @"C:\Users\a\Documents\old.txt")]);
@@ -145,7 +145,7 @@ public sealed partial class DesktopLayerTests
     public void S5521_a_full_view_leaves_the_new_item_unplaced_but_known()
     {
         var state = TwoViews(out var home, out _);
-        home.Widgets.Add(new WidgetInstance { Id = "wall", Config = new OtherConfig(), Rect = new FracRect(0, 0, 1, 1) });
+        home.Add(new WidgetInstance { Id = "wall", Config = new OtherConfig(), Rect = new FracRect(0, 0, 1, 1) });
 
         var plan = DesktopReconcile.Plan(state, [File("a.txt")], []);
         var unplaced = DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
@@ -163,8 +163,8 @@ public sealed partial class DesktopLayerTests
         var waiting = OwnIcon(string.Empty, new FracRect(0.7, 0.5, 0.1, 0.1));
         var layout = OwnIcon(string.Empty, new FracRect(0.3, 0.5, 0.1, 0.1));
         ((DeskIconFake)layout.Config).Layout = LayoutNode.NewPane();
-        home.Widgets.AddRange([own, waiting, Widget(Desk + "gone.txt", new FracRect(0, 0, 0.1, 0.1))]);
-        work.Widgets.AddRange([layout, Widget(Desk + "old.txt", new FracRect(0, 0, 0.1, 0.1))]);
+        home.AddRange([own, waiting, Widget(Desk + "gone.txt", new FracRect(0, 0, 0.1, 0.1))]);
+        work.AddRange([layout, Widget(Desk + "old.txt", new FracRect(0, 0, 0.1, 0.1))]);
         state.Desktop.Known = [Desk + "gone.txt", Desk + "old.txt"];
 
         // The listing lost gone.txt (an own icon points at that very path) and old.txt was renamed.
@@ -196,7 +196,7 @@ public sealed partial class DesktopLayerTests
     {
         var state = TwoViews(out var home, out _);
         var own = OwnIcon(Desk + "old.txt", new FracRect(0.5, 0.5, 0.1, 0.1));
-        home.Widgets.Add(own);
+        home.Add(own);
 
         // Nothing known and no item widget holds old.txt: the rename touches nothing, and the listed file arrives.
         var plan = DesktopReconcile.Plan(state, [File("new.txt")], [(Desk + "old.txt", Desk + "new.txt")]);
@@ -216,8 +216,8 @@ public sealed partial class DesktopLayerTests
     public void S5520_only_own_icons_and_an_empty_listing_is_nothing_to_do()
     {
         var state = TwoViews(out var home, out _);
-        home.Widgets.Add(OwnIcon(@"C:\Tools\app.exe", new FracRect(0, 0, 0.1, 0.1)));
-        home.Widgets.Add(OwnIcon(string.Empty, new FracRect(0.2, 0, 0.1, 0.1)));
+        home.Add(OwnIcon(@"C:\Tools\app.exe", new FracRect(0, 0, 0.1, 0.1)));
+        home.Add(OwnIcon(string.Empty, new FracRect(0.2, 0, 0.1, 0.1)));
 
         var plan = DesktopReconcile.Plan(state, [], []);
 
@@ -229,9 +229,9 @@ public sealed partial class DesktopLayerTests
     public void S5523_unplaced_ignores_own_icons_even_one_whose_target_is_a_listed_item()
     {
         var view = ViewState.Create("v");
-        view.Widgets.Add(OwnIcon(Desk + "a.txt", new FracRect(0, 0, 0.1, 0.1)));
-        view.Widgets.Add(OwnIcon(string.Empty, new FracRect(0.2, 0, 0.1, 0.1)));
-        view.Widgets.Add(Widget(Desk + "placed.txt", new FracRect(0.4, 0, 0.1, 0.1)));
+        view.Add(OwnIcon(Desk + "a.txt", new FracRect(0, 0, 0.1, 0.1)));
+        view.Add(OwnIcon(string.Empty, new FracRect(0.2, 0, 0.1, 0.1)));
+        view.Add(Widget(Desk + "placed.txt", new FracRect(0.4, 0, 0.1, 0.1)));
 
         Assert.Equal(["a.txt"], DesktopReconcile.Unplaced(view, [File("a.txt"), File("placed.txt")]).Select(i => i.Name));
     }
@@ -240,7 +240,7 @@ public sealed partial class DesktopLayerTests
     public void S5523_unplaced_lists_this_views_missing_items_in_desktop_order()
     {
         var view = ViewState.Create("v");
-        view.Widgets.Add(Widget(Desk + "placed.txt", new FracRect(0, 0, 0.1, 0.1)));
+        view.Add(Widget(Desk + "placed.txt", new FracRect(0, 0, 0.1, 0.1)));
         DesktopItem[] listing = [File("placed.txt"), File("z.txt"), new(Desk + "Folder", "Folder", DesktopItemKind.Folder)];
 
         Assert.Equal(["Folder", "z.txt"], DesktopReconcile.Unplaced(view, listing).Select(i => i.Name));

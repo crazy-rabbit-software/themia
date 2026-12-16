@@ -280,7 +280,7 @@ public sealed class StockTests
         var view = ViewState.Create("v");
         var widget = WidgetInstance.Create(new WidgetId("stock"), new Themia.Core.Geometry.FracRect(0, 0, 0.2, 0.2));
         widget.Config = config;
-        view.Widgets.Add(widget);
+        view.Add(widget);
         var state = new AppState();
         state.Views.Clear();
         state.Views.Add(view);

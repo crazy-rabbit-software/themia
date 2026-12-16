@@ -88,7 +88,7 @@ internal sealed partial class AppHost
                 var fences = view.Layouts
                     .SelectMany(layout => layout.Widgets.Where(w => gone.Contains(w.Id) && w.Config is IHoldsDesktopItems).Select(fence => (layout, fence)))
                     .ToList();
-                view.Widgets.RemoveAll(w => gone.Contains(w.Id));
+                view.RemoveAll(w => gone.Contains(w.Id));
                 foreach (var (layout, fence) in fences)
                 {
                     PutBackFenceItems(layout, fence);

@@ -173,7 +173,7 @@ public sealed class SizeFollowsCardTests
         widget.Id = "w";
         var view = ViewState.Create("v");
         view.Id = "v";
-        view.Widgets.Add(widget);
+        view.Add(widget);
         var state = new AppState { Views = [view], ActiveViewId = view.Id };
         var root = JsonNode.Parse(JsonSerializer.Serialize(state, StateJson.AppState))!;
         root["views"]![0]!["widgets"]![0]!["config"]!.AsObject()["size"] = "Large";

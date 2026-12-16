@@ -165,7 +165,7 @@ public sealed class QuickToggleTests
             foreach (var key in keys)
             {
                 WidgetPick.TryParse("quickToggle/" + key, out var pick);
-                view.Widgets.Add(WidgetInstance.Create(pick, new FracRect(0.1 * view.Widgets.Count, 0, 0.05, 0.05)));
+                view.Add(WidgetInstance.Create(pick, new FracRect(0.1 * view.Widgets.Count, 0, 0.05, 0.05)));
             }
 
             var selection = new WidgetSelection();

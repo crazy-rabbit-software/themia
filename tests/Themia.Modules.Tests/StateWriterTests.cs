@@ -43,7 +43,7 @@ public sealed class StateWriterTests : IDisposable
         var view = ViewState.Create("Desk");
         for (var i = 0; i < 4; i++)
         {
-            view.Widgets.Add(WidgetInstance.Create(Clock, new FracRect(0.1 * i, 0.1, 0.1, 0.1)));
+            view.Add(WidgetInstance.Create(Clock, new FracRect(0.1 * i, 0.1, 0.1, 0.1)));
         }
 
         return new AppState { Views = [view], ActiveViewId = view.Id };
@@ -72,11 +72,13 @@ public sealed class StateWriterTests : IDisposable
         var view = state.Views[0];
         for (var i = 0; i < 64; i++)
         {
-            view.Widgets.Add(WidgetInstance.Create(Clock, new FracRect(0.5, 0.5, 0.1, 0.1)));
+            view.Add(WidgetInstance.Create(Clock, new FracRect(0.5, 0.5, 0.1, 0.1)));
         }
 
-        view.Widgets.RemoveAll(w => w.X < 0.15);
-        view.Widgets = [.. view.Widgets];
+        view.RemoveAll(w => view.Find(w.Id)!.X < 0.15);
+        var kept = view.Widgets.ToList();
+        view.RemoveAll(_ => true);
+        view.AddRange(kept);
         view.Widgets[0].X = 0.7;
         view.Widgets[0].Y = 0.8;
         writer.SaveSoon();
@@ -158,11 +160,13 @@ public sealed class StateWriterTests : IDisposable
         var written = writer.Write(
             s =>
             {
-                s.Views[0].Widgets.RemoveAt(1);
+                s.Views[0].Remove(s.Views[0].Widgets[1].Id);
                 s.Views[0].Widgets[0].X = 0.9;
                 s.Views[0].Widgets[0].Scale = 2;
                 ((ClockConfig)s.Views[0].Widgets[2].Config).HiddenParts = [];
-                s.Views[0].Widgets = [.. s.Views[0].Widgets];
+                var kept = s.Views[0].Widgets.ToList();
+                s.Views[0].RemoveAll(_ => true);
+                s.Views[0].AddRange(kept);
                 s.Views.Add(ViewState.Create("Half made"));
                 s.Design.CornerRadiusPx = 30;
                 s.Preferences.LockWidgets = true;

@@ -305,7 +305,10 @@ internal static class SceneRender
         screen.Children.Add(canvas);
 
         var view = ViewState.Create("scene");
-        view.Widgets.AddRange(job.Widgets.Select(w => w.Model));
+        foreach (var widget in job.Widgets)
+        {
+            view.Add(widget.Model);
+        }
 
         // [S-1077] The selection the scene draws: the widgets marked selected.
         var selection = SceneWidgets.Selection(job.Scene, view.Layouts.Single());

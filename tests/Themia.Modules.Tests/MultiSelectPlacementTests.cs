@@ -21,7 +21,7 @@ public sealed class MultiSelectPlacementTests
     private static ViewState View(params WidgetInstance[] widgets)
     {
         var view = ViewState.Create("v");
-        view.Widgets.AddRange(widgets);
+        view.AddRange(widgets);
         return view;
     }
 
@@ -87,12 +87,12 @@ public sealed class MultiSelectPlacementTests
     {
         var state = AppState.CreateDefault();
         var view = state.ActiveView();
-        view.Widgets.Clear();
-        view.Widgets.AddRange([At(new WidgetId("clock"), "a", 0, 0, 0.1, 0.1), At(new WidgetId("cpu"), "b", 0.2, 0, 0.1, 0.1)]);
+        view.RemoveAll(_ => true);
+        view.AddRange([At(new WidgetId("clock"), "a", 0, 0, 0.1, 0.1), At(new WidgetId("cpu"), "b", 0.2, 0, 0.1, 0.1)]);
         var selection = new WidgetSelection();
         selection.Replace(view.Id, ["a", "b"]);
 
-        view.Widgets.RemoveAll(w => w.Id == "a");
+        view.RemoveAll(w => w.Id == "a");
         Assert.True(selection.Prune(state));
         Assert.Equal(["b"], selection.Ids);
         Assert.False(selection.Prune(state));
@@ -438,10 +438,10 @@ public sealed class MultiSelectPlacementTests
     {
         var state = AppState.CreateDefault();
         var left = state.ActiveView();
-        left.Widgets.Clear();
+        left.RemoveAll(_ => true);
         var right = ViewState.Create("right");
         state.Views.Add(right);
-        left.Widgets.AddRange([At(new WidgetId("clock"), "a", 0.1, 0.1, 0.1, 0.1), At(new WidgetId("cpu"), "b", 0.3, 0.1, 0.1, 0.1), At(new WidgetId("memory"), "stay", 0.6, 0.6, 0.1, 0.1)]);
+        left.AddRange([At(new WidgetId("clock"), "a", 0.1, 0.1, 0.1, 0.1), At(new WidgetId("cpu"), "b", 0.3, 0.1, 0.1, 0.1), At(new WidgetId("memory"), "stay", 0.6, 0.6, 0.1, 0.1)]);
 
         var plan = PlacementPayload.FromView(left.OnlyLayout(), ["a", "b"], PlacementMode.Move)!.Plan(0.5, 0.5, Screen);
         Assert.Equal(0, plan.NetAdded(state));

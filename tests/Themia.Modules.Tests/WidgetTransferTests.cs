@@ -13,7 +13,10 @@ public class WidgetTransferTests
         // One clock, not the first-run desktop ([S-893]): the counts below are about that one widget.
         var state = AppState.CreateDefault();
         var left = state.ActiveView();
-        left.Widgets.RemoveRange(1, left.Widgets.Count - 1);
+        foreach (var extra in left.Widgets.Skip(1).ToList())
+        {
+            left.Remove(extra.Id);
+        }
         var right = ViewState.Create("Second");
         state.Views.Add(right);
         return (state, left, right, left.Widgets[0]);
@@ -114,8 +117,8 @@ public class WidgetTransferTests
         var plan = MovePlan(left, widget.Id);
 
         // The widget went to the other view by some other route before this move landed.
-        left.Widgets.Remove(widget);
-        right.Widgets.Add(widget);
+        left.Remove(widget.Id);
+        right.Add(widget);
         state.ApplyPlacement(plan, left.Id, v => v.OnlyLayout());
 
         Assert.Empty(right.Widgets);

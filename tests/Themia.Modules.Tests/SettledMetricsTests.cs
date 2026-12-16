@@ -71,7 +71,7 @@ public sealed class SettledMetricsTests
         {
             var state = Home();
             var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 300 / 2560.0, (36 + (6 * 28) + 28 + 12) / 1440.0));
-            state.Views[0].Widgets.Add(tasks);
+            state.Views[0].Add(tasks);
             var notes = new SizingNotes();
             notes.NoteAll(state);
             ((TasksConfig)tasks.Config).Rows = 3;
@@ -104,7 +104,7 @@ public sealed class SettledMetricsTests
         // [S-14500] No kind steps: a forecast stored 170 tall (seventeen cells, five rows stretched) is noted as it is.
         var state = Home();
         var forecast = WidgetInstance.Create(new WidgetId("weatherForecast"), new FracRect(0.2, 0.2, 300 / 2560.0, 170 / 1440.0));
-        state.Views[0].Widgets.Add(forecast);
+        state.Views[0].Add(forecast);
         var notes = new SizingNotes();
         notes.NoteAll(state);
         Assert.False(notes.Waits(state));
@@ -118,7 +118,7 @@ public sealed class SettledMetricsTests
     {
         var state = Home();
         var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.1, 0.1));
-        state.Views[0].Widgets.Add(tasks);
+        state.Views[0].Add(tasks);
         var notes = new SizingNotes();
         notes.NoteAll(state);
         ((TasksConfig)tasks.Config).Rows = 3;

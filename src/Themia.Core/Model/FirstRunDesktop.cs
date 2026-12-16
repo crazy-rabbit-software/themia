@@ -73,7 +73,7 @@ internal static class FirstRunDesktop
         {
             if (Build(seed) is { } widget)
             {
-                view.Widgets.Add(widget);
+                view.Add(widget);
             }
         }
 

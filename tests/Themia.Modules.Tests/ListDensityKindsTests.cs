@@ -112,7 +112,7 @@ public sealed class ListDensityKindsTests
         }
 
         widget.Id = "dense-under-test";
-        state.Views[0].Widgets.Add(widget);
+        state.Views[0].Add(widget);
         var document = JsonNode.Parse(SettingsTransfer.Serialize(state))!;
         var config = document["views"]![0]!["widgets"]!.AsArray().First(w => w!["id"]!.GetValue<string>() == widget.Id)!["config"]!.AsObject();
         edit(config);

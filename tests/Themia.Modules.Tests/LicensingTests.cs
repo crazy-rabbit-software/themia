@@ -22,7 +22,7 @@ public sealed class LicensingTests
 
         for (var w = 0; w < widgets; w++)
         {
-            state.Views[w % views].Widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0, 0, 0.1, 0.1)));
+            state.Views[w % views].Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0, 0, 0.1, 0.1)));
         }
 
         state.ActiveViewId = state.Views[0].Id;
@@ -135,8 +135,8 @@ public sealed class LicensingTests
         var view = state.Views[0];
         var first = WidgetInstance.Create(new WidgetId("clock"), new FracRect(0, 0, 0.3, 0.3));
         var second = WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0, 0.1, 0.1));
-        view.Widgets.Add(first);
-        view.Widgets.Add(second);
+        view.Add(first);
+        view.Add(second);
 
         var screen = new ScreenMetrics(1920, 1080);
         var copyPaste = PlacementPayload.FromView(view.OnlyLayout(), [first.Id, second.Id], PlacementMode.Copy)!.Plan(0.5, 0.5, screen);
@@ -146,7 +146,7 @@ public sealed class LicensingTests
         Assert.Equal(0, LicenseUsage.AddedByPaste(state, move.Plan(0.5, 0.5, screen)));
 
         // The cut original was deleted meanwhile: the paste adds it back, and counts.
-        view.Widgets.Clear();
+        view.RemoveAll(_ => true);
         var orphanCut = move.Plan(0.5, 0.5, screen);
         Assert.Equal(2, LicenseUsage.AddedByPaste(state, orphanCut));
     }

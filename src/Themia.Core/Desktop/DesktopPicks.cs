@@ -77,7 +77,7 @@ public static class DesktopPicks
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(heldId);
-        var held = layout.Widgets.Find(w => string.Equals(w.Id, heldId, StringComparison.Ordinal));
+        var held = layout.Widgets.FirstOrDefault(w => string.Equals(w.Id, heldId, StringComparison.Ordinal));
         var selected = held is not null && Selects(selection, held, keyOf);
         var ids = selected ? Selected(layout, selection, keyOf) : [];
         if (!ids.Contains(heldId, StringComparer.Ordinal))

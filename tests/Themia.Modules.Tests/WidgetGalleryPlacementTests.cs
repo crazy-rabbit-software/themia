@@ -379,7 +379,7 @@ public sealed class WidgetGalleryPlacementTests
         var view = ViewState.Create("gallery");
         foreach (var (kind, box) in cards)
         {
-            view.Widgets.Add(WidgetInstance.Create(new WidgetId(kind), Rect(box)));
+            view.Add(WidgetInstance.Create(new WidgetId(kind), Rect(box)));
         }
 
         return view;

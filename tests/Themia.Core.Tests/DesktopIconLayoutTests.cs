@@ -215,11 +215,11 @@ public sealed class DesktopIconLayoutTests
     {
         var view = ViewState.Create("Home");
         var clock = new WidgetInstance { Id = "clock", Config = new CardConfig(), Rect = Dip(600, 100, 300, 200) };
-        view.Widgets.Add(clock);
+        view.Add(clock);
         var column = Enumerable.Range(0, 6).Select(k => Icon($"c{k}", Dip(10, 10 + (k * 100), 80, 100))).ToList();
         var row = Enumerable.Range(0, 4).Select(k => Icon($"r{k}", Dip(700 + (k * 80), 900, 80, 100))).ToList();
-        view.Widgets.AddRange(column);
-        view.Widgets.AddRange(row);
+        view.AddRange(column);
+        view.AddRange(row);
         var origin = view.Widgets.Select(w => InDip(w.Rect)).ToList();
 
         var from = DesktopIconLayout.Below;
@@ -261,7 +261,7 @@ public sealed class DesktopIconLayoutTests
     {
         var view = ViewState.Create("Home");
         var icons = Enumerable.Range(0, 5).Select(k => Icon($"c{k}", Dip(10, 10 + (k * 100), 80, 100))).ToList();
-        view.Widgets.AddRange(icons);
+        view.AddRange(icons);
 
         Assert.True(DesktopGrid.Rebox(view.OnlyLayout(), DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Large, DesktopIconLayout.Beside), Owner));
 
@@ -286,13 +286,13 @@ public sealed class DesktopIconLayoutTests
             Config = new FenceFake { Items = [.. Enumerable.Range(0, 5).Select(k => Desk + $"f{k}")] },
             Rect = Dip(400, 200, 240, 0) with { H = title + (2 * below.H) },
         };
-        view.Widgets.Add(fence);
+        view.Add(fence);
         var held = Enumerable.Range(0, 5).Select(k => Icon($"f{k}", new FracRect(0, 0, 0, 0))).ToList();
-        view.Widgets.AddRange(held);
+        view.AddRange(held);
 
         // Free icons in a row right under the fence, and laid as text below has them.
         var free = Enumerable.Range(0, 4).Select(k => Icon($"r{k}", Dip(400 + (k * 80), 430, 80, 100))).ToList();
-        view.Widgets.AddRange(free);
+        view.AddRange(free);
         DesktopFences.Lay(view.OnlyLayout(), Owner, below);
 
         DesktopGrid.Rebox(view.OnlyLayout(), DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), DesktopCell.Grid(DesktopIconSize.Medium, to), Owner);

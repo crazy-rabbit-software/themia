@@ -29,7 +29,7 @@ public sealed class ShellKeyboardTests
     private static ViewState View(params WidgetInstance[] widgets)
     {
         var view = ViewState.Create("v");
-        view.Widgets.AddRange(widgets);
+        view.AddRange(widgets);
         return view;
     }
 

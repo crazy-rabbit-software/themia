@@ -14,7 +14,10 @@ public class WidgetClipboardTests
         // One clock, not the first-run desktop ([S-893]): the counts below are about that one widget.
         var state = AppState.CreateDefault();
         var view = state.ActiveView();
-        view.Widgets.RemoveRange(1, view.Widgets.Count - 1);
+        foreach (var extra in view.Widgets.Skip(1).ToList())
+        {
+            view.Remove(extra.Id);
+        }
         return (state, view, view.Widgets[0]);
     }
 
@@ -73,7 +76,7 @@ public class WidgetClipboardTests
         var (_, view, widget) = Fixture();
         var clipboard = new WidgetClipboard();
         clipboard.Copy(view.OnlyLayout(), [widget.Id]);
-        view.Widgets.Clear();
+        view.RemoveAll(_ => true);
 
         Assert.True(clipboard.HasContent);
         Assert.Single(Paste(clipboard).Added);

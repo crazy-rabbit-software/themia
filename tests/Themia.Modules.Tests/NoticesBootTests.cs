@@ -331,7 +331,7 @@ public sealed class NoticesBootTests : IDisposable
     }
 
     /// <summary>Every widget inside the screen and none overlapping another.</summary>
-    private static void AssertInsideAndApart(List<WidgetInstance> widgets)
+    private static void AssertInsideAndApart(IReadOnlyList<WidgetInstance> widgets)
     {
         foreach (var w in widgets)
         {

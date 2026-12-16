@@ -237,7 +237,7 @@ public sealed class NetworkAdapterTests
         {
             var widget = WidgetInstance.Create(new WidgetId(kind), new FracRect(0, 0, 0.1, 0.1));
             widget.Id = id;
-            view.Widgets.Add(widget);
+            view.Add(widget);
         }
 
         var state = new AppState { Views = [view] };
