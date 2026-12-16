@@ -16655,6 +16655,12 @@ item base's machinery above draws them; what each base is stands in one place, t
   (until then its bar lay 28 wide under the value, or under the row at 40 tall). One design, alone
   and in the Column list: one path. Tests `ItemBasesTests.S18642_`. The two-line Dense row (40, [S-17470]) stays a list density of the kit lists and of the
   item lists' Dense list, no base.
+- **[S-18656]** **A thin row whose words give way.** A single thin row item may state that its words give way
+  (`ItemBases.ThinGivingWay`): the thin row's natural, most and one line stand, its least is only its lead and its end in the
+  inset, the title (and a line after it) cut by its ellipsis and then gone as the card narrows. The quick toggle's Switch
+  and the power button's Thin row use it ([S-17150]: "the switch style should be able to be even narrower"). The
+  switch's 12 before it stays (`ItemView`'s controls margin), so a switch row's least is 100 (the old Switch look's was 88).
+  Tests `ItemBasesTests.S18656_`.
 - **[S-18648]** **The thin row's button has its own size** (owner, 2026-12-10, WR-45, shown a thin row whose button filled its
   30 height: "in the thin row the button should have a different size."): the action at a thin row's end (a meeting's Join,
   a state's Retry) is 22 tall (`FamilyShape.SmallButton`), its words Caption, 8 either side, centred on the row's line with 4
