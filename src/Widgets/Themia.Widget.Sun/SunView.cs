@@ -38,16 +38,16 @@ namespace Themia.App.Widgets;
 /// marker is drawn where it stands, so at an edge of the card (noon on the top, a sunrise on the left) the card cuts it.
 /// </para>
 /// <para>
-/// [S-19760] The base styles (Thin row, Row, Tile) draw one item on its base instead (<see cref="SunFace"/>, <see cref="ItemFace"/>):
+/// [S-19860] The base styles (Thin row, Row, Tile) draw one item on its base instead (<see cref="SunFace"/>, <see cref="ItemFace"/>):
 /// what comes next, its time, the event after it and the day's length; the plot is hidden then and the card keeps its top inset.
 /// </para>
 /// </summary>
 internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWidgetTopEdge
 {
-    /// <summary>[S-15812] The plot draws to the card's top edge: the card hands it its whole box; an item on a base does not ([S-19760]).</summary>
+    /// <summary>[S-15812] The plot draws to the card's top edge: the card hands it its whole box; an item on a base does not ([S-19860]).</summary>
     public bool OwnsTopEdge => SunFace.BaseOf(_config.Style) is null;
 
-    /// <summary>[S-19760] The item on its base, for the base styles.</summary>
+    /// <summary>[S-19860] The item on its base, for the base styles.</summary>
     private readonly ItemFace _face;
 
     /// <summary>[S-15812] The plot: the card's whole box (<see cref="PlotMark"/>), clipped there.</summary>
@@ -172,7 +172,7 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
             return;
         }
 
-        // [S-19760] A base style: the item, never the plot.
+        // [S-19860] A base style: the item, never the plot.
         if (SunFace.BaseOf(_config.Style) is not null)
         {
             _plot.Visibility = Visibility.Collapsed;
@@ -217,7 +217,7 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
         Redraw();
     }
 
-    /// <summary>[S-19760] The item at the instant in hand; the thin row and the tile its title and time alone.</summary>
+    /// <summary>[S-19860] The item at the instant in hand; the thin row and the tile its title and time alone.</summary>
     private void ShowItem(ItemBase itemBase)
     {
         var item = SunFace.Item(Strings.Current, _now, _config.EffectiveLatitude, _config.EffectiveLongitude, TimeZoneInfo.Local);

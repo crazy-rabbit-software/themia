@@ -117,7 +117,7 @@ public sealed class MetricFitTests
             }
 
             // A place's hours draw as the weather graphs do (a column an hour too); the hub's series as the meters' histories;
-            // [S-19750] the rain's quarters as its own (a column a quarter hour).
+            // [S-19850] the rain's quarters as its own (a column a quarter hour).
             Assert.Equal(config is RainNextHourConfig ? GraphSeries.Minutes : config is WeatherConfig ? GraphSeries.Hours : GraphSeries.Hub, spec.Series);
             Assert.Equal(config is WeatherConfig ? ChartLooks.Hours : ChartLooks.Lines, graph.ChartTypes);
             Assert.Contains(spec.Default, spec.Types);
@@ -143,7 +143,7 @@ public sealed class MetricFitTests
         foreach (var module in withSeries)
         {
             // The family's source line stands before these (a place, a drive, an adapter: MetricModule.MenuLines).
-            // [S-19741] A thin row first, whatever the kind's own default style (the rain's is Graph below).
+            // [S-19841] A thin row first, whatever the kind's own default style (the rain's is Graph below).
             var config = (IMetricGraph)module.Descriptor.CreateDefault();
             config.Style = MetricStyle.ThinRow;
             var none = Menu();
@@ -183,7 +183,7 @@ public sealed class MetricFitTests
 
             // A type other than its default, so it is stored; a span other than its default too.
             var other = looks.ChartTypes.First(t => t != looks.DefaultChart);
-            // [S-19750] A span other than its default where its graph has one (the rain's window is one span).
+            // [S-19850] A span other than its default where its graph has one (the rain's window is one span).
             var span = looks.Graph!.Spans.FirstOrDefault(s => s != looks.Graph.Span, looks.Graph.Span);
             looks.Chart = other;
             looks.Span = span;
@@ -200,7 +200,7 @@ public sealed class MetricFitTests
             var plain = module.Descriptor.CreateDefault();
             var written = JsonSerializer.Serialize(plain, module.Descriptor.ConfigType, options);
             Assert.DoesNotContain("\"chart\"", written, StringComparison.Ordinal);
-            // [S-19750] A kind whose own default is not the thin row (the enum's) writes its style, so it reads back as itself.
+            // [S-19850] A kind whose own default is not the thin row (the enum's) writes its style, so it reads back as itself.
             Assert.True(module.Kind.DefaultStyle != MetricStyle.ThinRow == written.Contains("\"style\"", StringComparison.OrdinalIgnoreCase), $"{module.Kind.Id}: {written}");
             Assert.DoesNotContain("\"detail\"", json, StringComparison.Ordinal);
         }
@@ -227,7 +227,7 @@ public sealed class MetricFitTests
                 Assert.True(own == module.Descriptor.Sizing(config), $"{module.Kind.Id} {styled.Style}: {module.Descriptor.Sizing(config)} not {own}");
             }
 
-            // A new card is its kind's default style (the thin row but for the rain's Graph below, [S-19741]); the gauge only where
+            // A new card is its kind's default style (the thin row but for the rain's Graph below, [S-19841]); the gauge only where
             // its kind has one, the graphs only where it has a series.
             Assert.True(((IMetricStyle)module.Descriptor.CreateDefault()).Style == module.Kind.DefaultStyle, $"{module.Kind.Id} starts {((IMetricStyle)module.Descriptor.CreateDefault()).Style}");
             Assert.True(module.Kind.DefaultStyle == MetricStyle.ThinRow || module.Kind.Id == "rainNextHour", $"{module.Kind.Id} defaults to {module.Kind.DefaultStyle}");

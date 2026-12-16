@@ -15,9 +15,9 @@ using Themia.Widget.RainNextHour;
 namespace Themia.Widget.RainNextHour;
 
 /// <summary>
-/// [S-19750] The rain's kind as a single metric's data: its id, glyph, a series (the next two hours' quarters, shares of the
-/// fixed scale, [S-19743]), its name and words, what a click opens (MSN Weather's forecast, [S-2037]), Graph below its default
-/// style ([S-19741]) and the parts it was split into once folding back into it ([S-16201]).
+/// [S-19850] The rain's kind as a single metric's data: its id, glyph, a series (the next two hours' quarters, shares of the
+/// fixed scale, [S-19843]), its name and words, what a click opens (MSN Weather's forecast, [S-2037]), Graph below its default
+/// style ([S-19841]) and the parts it was split into once folding back into it ([S-16201]).
 /// </summary>
 public static class RainKind
 {
@@ -51,7 +51,7 @@ public static class RainKind
 }
 
 /// <summary>
-/// [S-5120] [S-19750] Rain in the next two hours at a place, a single metric (<see cref="MetricModule"/>: the one sizing, the one
+/// [S-5120] [S-19850] Rain in the next two hours at a place, a single metric (<see cref="MetricModule"/>: the one sizing, the one
 /// face, every style of a metric with a series): the sentence its title, the intensity and chance its detail, the total its
 /// value, a column a quarter hour its graph. At home under Weather. SPEC.md beside this file.
 /// </summary>

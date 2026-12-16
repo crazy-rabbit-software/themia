@@ -90,7 +90,7 @@ public sealed class SunTests
         Assert.Equal(64, SunLayout.DotAt(0.25, 256), 9);
     }
     [Fact]
-    public void S11110_S19760_the_sun_s_styles_are_the_arc_the_day_bar_and_the_three_bases_the_arc_first()
+    public void S11110_S19860_the_sun_s_styles_are_the_arc_the_day_bar_and_the_three_bases_the_arc_first()
     {
         Assert.Equal([SunStyle.Arc, SunStyle.DayBar, SunStyle.ThinRow, SunStyle.Row, SunStyle.Tile], Enum.GetValues<SunStyle>());
         Assert.Equal(SunStyle.Arc, new SunConfig().Style);
@@ -104,7 +104,7 @@ public sealed class SunTests
     }
 
     [Fact]
-    public void S19760_the_item_is_what_comes_next_its_time_the_value_the_one_after_and_the_day_s_length_its_detail()
+    public void S19860_the_item_is_what_comes_next_its_time_the_value_the_one_after_and_the_day_s_length_its_detail()
     {
         // Zurich at noon on the longest day: the sunset is next, then tomorrow's sunrise; the day almost 16 hours long.
         var noon = new DateTimeOffset(2026, 6, 21, 12, 0, 0, TimeSpan.FromHours(2));
@@ -128,7 +128,7 @@ public sealed class SunTests
     }
 
     [Fact]
-    public void S19760_a_base_style_s_card_is_its_base_s_and_holds_its_widest_detail()
+    public void S19860_a_base_style_s_card_is_its_base_s_and_holds_its_widest_detail()
     {
         var row = SunFace.Sizing(ItemBase.Row, Locale.En);
         Assert.Equal(60, row.Natural.Height);

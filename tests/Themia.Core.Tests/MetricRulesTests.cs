@@ -41,7 +41,7 @@ public sealed class MetricRulesTests
     // ---- [S-19400] the styles ------------------------------------------------------------------------------
 
     [Fact]
-    public void S19741_a_kind_s_own_default_style_stands_first_and_is_what_an_unoffered_style_draws()
+    public void S19841_a_kind_s_own_default_style_stands_first_and_is_what_an_unoffered_style_draws()
     {
         MetricKind Kind(MetricStyle style) => new("probe", "probe", "", MetricHistory.Series, default, default, default, [], () => new Probe(MetricHistory.Series))
         {
@@ -62,7 +62,7 @@ public sealed class MetricRulesTests
     }
 
     [Fact]
-    public void S19743_a_series_of_shares_stands_on_the_fixed_scale_and_every_slot_rests()
+    public void S19843_a_series_of_shares_stands_on_the_fixed_scale_and_every_slot_rests()
     {
         var rain = new MetricKind("probe", "probe", "", MetricHistory.Series, default, default, default, [], () => new Probe(MetricHistory.Series)) { Graph = MetricGraph.Minutes() };
         var dry = new MetricShown(new MetricValue("0 mm", 0)) { Series = [0, 0, 0, 0, 0, 0, 0, 0] };
@@ -233,7 +233,7 @@ public sealed class MetricRulesTests
     }
 
     [Fact]
-    public void S19744_a_reading_s_detail_is_its_subtitle_and_why_stands_there_without_one()
+    public void S19844_a_reading_s_detail_is_its_subtitle_and_why_stands_there_without_one()
     {
         var kind = new Probe(MetricHistory.Series).OwnKind;
         var shown = new MetricShown(new MetricValue("2.6 mm", 2.6)) { Detail = "Light rain · 75% chance", Why = "Offline" };
@@ -252,7 +252,7 @@ public sealed class MetricRulesTests
     }
 
     [Fact]
-    public void S19745_the_least_width_holds_the_longest_title_and_on_the_row_the_longest_detail()
+    public void S19845_the_least_width_holds_the_longest_title_and_on_the_row_the_longest_detail()
     {
         var plain = new Probe(MetricHistory.Series).OwnKind;
         var said = plain with

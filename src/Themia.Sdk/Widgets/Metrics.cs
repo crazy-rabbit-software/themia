@@ -96,7 +96,7 @@ public sealed record MetricShown(MetricValue Value)
     public string? Why { get; init; }
 
     /// <summary>
-    /// [S-19744] What the reading says besides its value, where its family has more to say than a figure (the rain's intensity and
+    /// [S-19844] What the reading says besides its value, where its family has more to say than a figure (the rain's intensity and
     /// chance): the item's subtitle while there is a reading, in the place why stands without one; null: none.
     /// </summary>
     public string? Detail { get; init; }
@@ -312,7 +312,7 @@ public static class MetricRules
 
     /// <summary>
     /// [S-19403] The room <paramref name="kind"/>'s texts take on <paramref name="itemBase"/>'s one line or two, held whole
-    /// (WR-10, WR-18): its name (or its longest title, [S-19745]) and, where it has none to show, its longest reason
+    /// (WR-10, WR-18): its name (or its longest title, [S-19845]) and, where it has none to show, its longest reason
     /// (<see cref="MetricKind.Reasons"/>), after the name on the thin row's one line (in its type, 8 apart), under it on the row's
     /// (Caption) with its longest detail; estimated in DIPs.
     /// </summary>
@@ -321,8 +321,8 @@ public static class MetricRules
         ArgumentNullException.ThrowIfNull(kind);
         var language = locale ?? Strings.Current;
 
-        // [S-19745] Its name or the longest title a read carries; its reasons, and on the row the longest detail with or without
-        // them (a detail is drawn beside a reading; the thin row's one line carries none, [S-19744]).
+        // [S-19845] Its name or the longest title a read carries; its reasons, and on the row the longest detail with or without
+        // them (a detail is drawn beside a reading; the thin row's one line carries none, [S-19844]).
         var name = kind.Titles(language).Prepend(kind.Name.Text(language)).Select(HeroFit.Ems).Max() * FamilyType.Body.FontSize;
         IEnumerable<string> details = itemBase == ItemBase.Thin ? [] : kind.Details(language);
         var reason = (reasons ? kind.Reasons(language) : []).Concat(details).Select(HeroFit.Ems).DefaultIfEmpty(0).Max();
@@ -363,7 +363,7 @@ public static class MetricRules
             styles.Add(BaseStyles.Gauge(MetricStyle.Gauge));
         }
 
-        // [S-19741] Its default first, where it offers it: the picker's first is a new card's style.
+        // [S-19841] Its default first, where it offers it: the picker's first is a new card's style.
         var first = styles.FindIndex(s => s.Value == (int)kind.DefaultStyle);
         if (first > 0)
         {
@@ -453,7 +453,7 @@ public static class MetricRules
         ArgumentNullException.ThrowIfNull(shown);
         var value = shown.Value;
         var split = ReadoutRules.Split(value.Text);
-        // [S-19744] Without a reading why it has none, with one its detail where the family says one: the subtitle either way.
+        // [S-19844] Without a reading why it has none, with one its detail where the family says one: the subtitle either way.
         var why = !value.Available
             ? shown.Why is { Length: > 0 } said ? said : string.Empty
             : shown.Detail is { Length: > 0 } detail ? detail : string.Empty;
@@ -486,7 +486,7 @@ public static class MetricRules
         var values = (shown.Series ?? []).Select(v => v is { } x && double.IsFinite(x) ? x : double.NaN).ToArray();
         var peak = kind.Graph?.Peak ?? false;
 
-        // [S-19743] A series of shares (the rain's quarters) stands on the fixed 0..1, every slot shown, one at nothing its rest.
+        // [S-19843] A series of shares (the rain's quarters) stands on the fixed 0..1, every slot shown, one at nothing its rest.
         var shares = kind.Graph?.Shares ?? false;
         return new ItemGraph(
             values,

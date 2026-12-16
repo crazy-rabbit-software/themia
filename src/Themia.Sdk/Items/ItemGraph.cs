@@ -36,7 +36,7 @@ public enum ItemGraphScale
 /// and its colour role. <see cref="Slots"/> is the span the plot stands for (a history still filling grows in from the right;
 /// 0: the values span the plot), <see cref="Added"/> how many values the series ever had (folded slots keep their members).
 /// [S-17720] <see cref="Type"/> is how the series is drawn (the filled area, the line alone, columns, candles); <see cref="Ohlc"/>
-/// a price's real periods for the candles, one per value (null: the candles are made of the values). [S-19743]
+/// a price's real periods for the candles, one per value (null: the candles are made of the values). [S-19843]
 /// <see cref="Rests"/>: every value is a slot that always shows, one at nothing its rest (<see cref="ChartModel.Rests"/>, bars only).
 /// Plain data: a widget maps its own history onto it (the meters their hub series, a quote its prices).
 /// </summary>

@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Themia.Widget.RainNextHour.Tests;
 
-/// <summary>[S-19750] [S-19751] Rain in the next two hours as a single metric: its kind, its styles and its words.</summary>
+/// <summary>[S-19850] [S-19851] Rain in the next two hours as a single metric: its kind, its styles and its words.</summary>
 public sealed class RainNextHourTests
 {
     private static readonly DateTimeOffset Now = new(2026, 6, 1, 11, 20, 0, TimeSpan.Zero);
@@ -25,7 +25,7 @@ public sealed class RainNextHourTests
     }
 
     [Fact]
-    public void S19750_rain_is_a_single_metric_with_a_series_its_graph_below_first_and_a_new_card_s()
+    public void S19850_rain_is_a_single_metric_with_a_series_its_graph_below_first_and_a_new_card_s()
     {
         var kind = RainKind.Kind;
         Assert.Equal(("rainNextHour", MetricHistory.Series), (kind.Id, kind.History));
@@ -46,7 +46,7 @@ public sealed class RainNextHourTests
     }
 
     [Fact]
-    public void S19750_a_thin_row_picked_is_kept_through_a_save_and_a_clone()
+    public void S19850_a_thin_row_picked_is_kept_through_a_save_and_a_clone()
     {
         // The thin row is the enum's own default, not the rain's: written, read back as itself.
         var config = new RainNextHourConfig { Latitude = 47.4, Longitude = 8.5, Style = MetricStyle.ThinRow };
@@ -62,7 +62,7 @@ public sealed class RainNextHourTests
     }
 
     [Fact]
-    public void S19751_the_sentence_is_the_title_the_intensity_and_chance_the_detail_the_total_the_value()
+    public void S19851_the_sentence_is_the_title_the_intensity_and_chance_the_detail_the_total_the_value()
     {
         var starts = Outlook(75, 0, 0, 0.2, 0.5, 0.6, 0.6, 0.5, 0.2);
         Assert.Equal(RainHeadline.StartsIn, starts.Headline);
@@ -82,7 +82,7 @@ public sealed class RainNextHourTests
     }
 
     [Fact]
-    public void S19751_every_quarter_is_a_share_of_the_fixed_scale_a_dry_one_nothing_always_eight()
+    public void S19851_every_quarter_is_a_share_of_the_fixed_scale_a_dry_one_nothing_always_eight()
     {
         var quarters = RainText.Quarters(Outlook(null, 0, 0.05, 0.2, 2.0, 0, 0, 0, 0));
         Assert.Equal(RainRules.WindowSteps, quarters.Count);
