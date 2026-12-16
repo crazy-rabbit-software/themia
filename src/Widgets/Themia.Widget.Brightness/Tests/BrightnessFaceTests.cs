@@ -19,9 +19,10 @@ public sealed class BrightnessFaceTests
         Assert.Equal((110.0, 100.0), (Sizing(BrightnessStyle.Tile).Natural.Width, Sizing(BrightnessStyle.Tile).Natural.Height));
         Assert.All(new[] { BrightnessStyle.Row, BrightnessStyle.Thin, BrightnessStyle.Tile }, s => Assert.Empty(Sizing(s).Problems()));
 
-        // WR-19: the volume and the brightness, items of one base, stand at one size.
+        // WR-19: the volume and the brightness, items of one base, stand at one size; both thin rows by default.
+        Assert.Equal(BrightnessStyle.Thin, new BrightnessConfig().Style);
         var volume = ModuleCatalog.Of(new WidgetId("volume")).Sizing(new VolumeConfig());
-        Assert.Equal(volume.Natural, Sizing(BrightnessStyle.Row).Natural);
+        Assert.Equal(volume.Natural, Sizing(BrightnessStyle.Thin).Natural);
     }
 
     [Fact]

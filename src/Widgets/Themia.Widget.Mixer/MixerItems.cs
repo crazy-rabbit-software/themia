@@ -12,43 +12,39 @@ namespace Themia.Widget.Mixer;
 
 /// <summary>
 /// [S-19760] The mixer's apps as items of the bases (the session lead's design, told the owner 2026-12-09: "the Mixer is a list
-/// of those items", the Volume's item, [S-19750]): each app's icon as the lead (a press mutes), its name as the title, its
-/// slider part in the subtitle's place on the row item, beside the name on the thin row ([S-19740]), its level as the value.
-/// The widget maps its rows to items; <see cref="ItemList"/> lays them out.
+/// of those items", the Volume's item, [S-19750]), drawn as the mixer always was ([S-2771], a user decision): each app's icon as
+/// the lead, its name as the title, its slider part in the subtitle's place on the row item, beside the name on the thin row
+/// ([S-19740]), and its mute as the item's one control at its end (<see cref="ItemControls"/>, the timers' icon button); no
+/// number. The widget maps its rows to items; <see cref="ItemList"/> lays them out.
 /// </summary>
 public static class MixerItems
 {
-    /// <summary>[S-19760] An app item's parts: the lead, the title, the value and the slider; no subtitle (the slider is in its place), no bar.</summary>
-    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: false, End: true, Bar: false, Note: false, Reading: true, BarAt: ItemBarAt.Value, Slider: true);
+    /// <summary>[S-19760] An app item's parts: the lead, the title, the slider and the mute; no value ([S-2771]), no subtitle, no bar.</summary>
+    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: false, End: false, Bar: false, Note: false, Slider: true, Controls: 1);
 
-    /// <summary>[S-19760] How its items are drawn: every part, the value's room held to "100 %" (WR-15: every row's slider ends at one place).</summary>
-    public static ItemDraw Draw(Locale locale) => new([], Shape) { Held = TileValues.Percent(locale) };
+    /// <summary>[S-19760] How its items are drawn: every part.</summary>
+    public static ItemDraw Draw { get; } = new([], Shape);
 
     /// <summary>
     /// [S-19761] An app's item: the app's own icon as the lead where <paramref name="icons"/> (the glyph for an app, the bell for
-    /// the system sounds, until it is read; [S-441]), the crossed-out speaker when muted; its name ("System sounds", "Unknown
-    /// app"), its level ("62 %") and its slider there. Muted, the slider at 0 and the level it returns to in the disabled role;
-    /// quiet (<paramref name="dimmed"/>, [S-1228]) its name in the secondary role. The tooltip says its name and what it is
-    /// doing ([S-6712]'s second line, now words).
+    /// the system sounds, until it is read; [S-441]), never replaced and never a button; its name ("System sounds", "Unknown
+    /// app"); its slider; its mute, an icon button whose glyph is the level's band, crossed out while muted ([S-2771]), the
+    /// slider then at 0. Quiet (<paramref name="dimmed"/>, [S-1228]) its name in the secondary role. The tooltip says its name
+    /// and what it is doing ([S-1624]).
     /// </summary>
     public static Item Item(MixerRow row, bool dimmed, bool icons, Action mute, Action<double> set, Action<bool> held)
     {
         ArgumentNullException.ThrowIfNull(row);
         var name = Name(row);
-        var percent = MixerRules.DisplayPercent(row);
-        var level = row.Muted ? MixerRules.DisplayPercent(row with { Muted = false }) : percent;
-        var lead = row.Muted
-            ? new ItemLead(Glyphs.Mute)
-            : new ItemLead(row.IsSystem ? Glyphs.Bell : Glyphs.Apps, Key: icons && !row.IsSystem ? row.Path : null);
         return new Item(
             row.Key,
             name,
-            lead with { Press = mute, PressName = (row.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text() },
-            End: ItemEnd.Percent(Strings.Current, level / 100.0) with { Role = row.Muted ? ColourRole.TextDisabled : ColourRole.TextPrimary },
+            new ItemLead(row.IsSystem ? Glyphs.Bell : Glyphs.Apps, Key: icons && !row.IsSystem ? row.Path : null),
             Tooltip: dimmed ? MixerStr.WidgetsB_Mixer_NotPlaying.Format(("name", name)) : $"{name} · {MixerFill.Detail(row)}",
             Muted: dimmed)
         {
-            Slider = new ItemSlider(percent, set, Name: name) { Held = held },
+            Slider = new ItemSlider(MixerRules.DisplayPercent(row), set, Name: name) { Held = held },
+            Controls = [new ItemControl(AudioLook.OutputGlyph(row.Level, row.Muted), (row.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text(), mute) { Quiet = true }],
         };
     }
 

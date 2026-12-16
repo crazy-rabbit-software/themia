@@ -21,9 +21,9 @@ row: the speaker, the level and the slider through the shared `AudioFeed`; its m
   the reason the card's tooltip ([S-12813]); no key, wheel or press does anything. Until Core Audio first answers the face is
   "--" beside the disabled slider. Renders `--state sample|zero|full|muted|unavailable`.
 - **[S-19750]** **One item of the bases** (the session lead's design, told the owner 2026-12-09: "Volume and Brightness are the
-  item with a slider where the item's second line is"): its Style picker (`VolumeStyle`) is the bases': **Row** (the default:
-  the speaker, the title "Volume" over the slider part, [S-19741], the level as the value block, 60 tall), **Thin row** (the
-  speaker, the name, the slider, the level on one 30 line, [S-19742]) and **Tile** (the speaker, the level, the title, the
+  item with a slider where the item's second line is"): its Style picker (`VolumeStyle`) is the bases': **Thin row** (the
+  default, nearest the one row it had: the speaker, the name, the slider, the level on one 30 line, [S-19742]), **Row** (the
+  speaker, the title "Volume" over the slider part, [S-19741], the level as the value block, 60 tall) and **Tile** (the speaker, the level, the title, the
   level as the bar along its foot; no slider: a press on the speaker mutes, the wheel and the keys set the level). Its sizing
   is the base's own (`VolumeFace.Sizing`, `ItemBases.Face`: the row and thin row one height kept, at least the slider's 80 of
   travel, a new one 300; the tile 110 x 100), the value's room held to "100 %" so the slider's end never moves (WR-15). The

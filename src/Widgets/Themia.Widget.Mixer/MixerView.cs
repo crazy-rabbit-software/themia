@@ -18,7 +18,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-440] [S-19760] Per-application volume, as the Windows volume mixer lists it: one item of the bases per app
-/// (<see cref="MixerItems"/>: its icon, which mutes, its name, its slider and its level) through <see cref="ItemList"/> in the
+/// (<see cref="MixerItems"/>: its icon, its name, its slider and its mute button, [S-2771]) through <see cref="ItemList"/> in the
 /// style's base, over the host's audio (<see cref="AudioFeed"/>). No master row and no device name ([S-3251]): the device's own
 /// level is the volume widget's.
 /// <para>
@@ -216,8 +216,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
 
         var icons = PartRules.Shows(_config, MixerPart.Icons);
-        _list.TileWidest = Themia.Sdk.Bases.TileValues.Percent(Strings.Current);
-        _list.Show([.. shown.Values.Select(s => MixerItems.Item(s.Row, s.Dimmed, icons, () => OnMute(s.Row.Key), v => OnLevel(s.Row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(s.Row.Key, h)))], MixerItems.Draw(Strings.Current));
+        _list.Show([.. shown.Values.Select(s => MixerItems.Item(s.Row, s.Dimmed, icons, () => OnMute(s.Row.Key), v => OnLevel(s.Row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(s.Row.Key, h)))], MixerItems.Draw);
     }
 
     /// <summary>
