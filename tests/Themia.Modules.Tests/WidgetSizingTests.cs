@@ -265,7 +265,8 @@ public sealed class WidgetSizingTests
     {
         // Owner, 2026-11-23: "the now playing widget right now can be resized in the height as well for example, generally speaking
         // this is good but the height resize should be limited ... do this for all widgets." [S-16518] Now playing's default (the
-        // Side cover) is the row item now, which keeps its height (MusicFaceTests.S17103_); its Stacked block scales as one.
+        // Side cover) is the row item now, which keeps its height (MusicFaceTests.S16518_); its Stacked stops where its square cover
+        // over the item does (the picture base, MusicFaceTests.S16523_).
         var kind = ModuleCatalog.Of(new WidgetId(id));
         var config = kind.CreateDefault();
         if (style is { } value)

@@ -84,18 +84,19 @@ public sealed class MusicConfigTests
     }
 
     [Fact]
-    public void S16502_the_sizing_follows_the_style_and_the_set()
+    public void S16518_the_sizing_follows_the_style_and_the_set()
     {
         var module = new MusicModule();
         var side = module.Descriptor.Sizing(new MusicConfig());
         var strip = module.Descriptor.Sizing(new MusicConfig { Style = MusicStyle.Strip });
         var transport = module.Descriptor.Sizing(new MusicConfig { HiddenParts = Hiding(MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next) });
-        // [S-16518] The Side cover is the row item's card, the Strip the thin row's; a cover alone the plan's picture.
+        // [S-16518] The Side cover is the row item's card, the Strip the thin row's; a cover alone the picture base's square.
         Assert.Equal(MusicFace.Sizing(MusicStyle.Side, PartRules.All<MusicPart>()).Natural, side.Natural);
         Assert.Equal(60, side.Natural.Height);
         Assert.Equal(30, strip.Natural.Height);
         Assert.True(transport.Natural.Width < side.Natural.Width);
-        Assert.Equal(MusicPlan.Sizing(MusicStyle.Side, [MusicPart.Cover]).Natural, module.Descriptor.Sizing(new MusicConfig { HiddenParts = Hiding(MusicPart.Cover) }).Natural);
+        var cover = module.Descriptor.Sizing(new MusicConfig { HiddenParts = Hiding(MusicPart.Cover) }).Natural;
+        Assert.Equal((MusicFace.CoverSide, MusicFace.CoverSide), (cover.Width, cover.Height));
     }
 
     private static NowPlaying Track => new(MusicState.Paused, "Northern Lights", "Aurora Quartet · Long Winter", "k",
@@ -122,7 +123,7 @@ public sealed class MusicConfigTests
         Assert.Equal((MusicWords.NoTime, MusicWords.NoTime), MusicWords.Times(idle, TimeSpan.Zero));
 
         // The template holds "-:--" as it holds every time.
-        Assert.True(Themia.Core.Widgets.HeroFit.Ems(MusicWords.NoTime) <= Themia.Core.Widgets.HeroFit.Ems(MusicPlan.TimeTemplate(TimeSpan.Zero)));
+        Assert.True(Themia.Core.Widgets.HeroFit.Ems(MusicWords.NoTime) <= Themia.Core.Widgets.HeroFit.Ems(MusicFace.TimeTemplate(TimeSpan.Zero)));
     }
 
     [Fact]
