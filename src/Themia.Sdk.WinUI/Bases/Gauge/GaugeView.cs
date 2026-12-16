@@ -33,6 +33,10 @@ public sealed partial class GaugeView : Grid
     private readonly ReadoutBlock _value = new() { HorizontalAlignment = HorizontalAlignment.Center, UnitAtValue = true };
     private readonly TextBlock _title = Line(ColourRole.TextPrimary);
     private GaugeSpec? _spec;
+    private GaugeFill? _fill;
+
+    // [S-19680] The scale the room draws the face at (its line under and the word beside the value follow it).
+    private double _scale = 1;
 
     public GaugeView()
     {
@@ -72,9 +76,8 @@ public sealed partial class GaugeView : Grid
         var face = GaugeLayout.Face(spec);
         _box.Width = face.Width;
         _box.Height = face.Height;
-        _text.Margin = new Thickness(0, GaugeLayout.TextTop(spec), 0, 0);
         _title.MaxWidth = GaugeLayout.LineWidth(spec);
-        _title.Visibility = spec.Title ? Visibility.Visible : Visibility.Collapsed;
+        Follow(spec);
 
         // [S-19407] A held gauge's glyph and value stand in its widest's box, the figure padded at its start (WR-15).
         _value.Hold(spec.Held ? FigureTemplate.Of(spec.Worst.Value) : string.Empty, spec.Held ? spec.Worst.Unit : string.Empty);
@@ -143,8 +146,9 @@ public sealed partial class GaugeView : Grid
     public void Show(GaugeFill fill)
     {
         ArgumentNullException.ThrowIfNull(fill);
+        _fill = fill;
         _arc.Show(fill.Share is null ? double.NaN : fill.Sweep, fill.Segments, fill.Role);
-        _value.Show(fill.Value, fill.Unit, delta: fill.Aside, lead: fill.Glyph, valueRole: fill.ValueRole, leadRole: fill.GlyphRole);
+        ShowValue(fill);
         if (_title.Text != (fill.Title ?? string.Empty))
         {
             _title.Text = fill.Title ?? string.Empty;
@@ -161,6 +165,61 @@ public sealed partial class GaugeView : Grid
         var scale = _fit.RenderTransform is ScaleTransform fit ? fit.ScaleX : 1;
         _arc.Pixels = scale * (XamlRoot?.RasterizationScale ?? 1);
         return size;
+    }
+
+    /// <summary>
+    /// [S-19680] Before the block is measured: the scale the room draws the face at (<see cref="GaugeLayout.Scale"/>, the fit's
+    /// own rule for a block that inks its whole box), and what that scale draws of the face. Decided here, not after the
+    /// fit: a line under the value still shown would hold the fit at its own floor (its smallest text at 9).
+    /// </summary>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (_spec is { } spec && double.IsFinite(availableSize.Width) && double.IsFinite(availableSize.Height) && !_fit.Hold)
+        {
+            var inset = _fit.Margin;
+            var scale = GaugeLayout.Scale(spec, availableSize.Width - inset.Left - inset.Right, availableSize.Height - inset.Top - inset.Bottom);
+            if (scale > 0 && !scale.Equals(_scale))
+            {
+                _scale = scale;
+                Follow(spec);
+                if (_fill is { } fill)
+                {
+                    ShowValue(fill);
+                }
+            }
+        }
+
+        return base.MeasureOverride(availableSize);
+    }
+
+    /// <summary>
+    /// [S-19680] The line under the value at the face's scale (<see cref="GaugeLayout.Titled"/>): drawn while it is 9 DIP or more,
+    /// else gone and the value alone centred in the ring. The face's scale never depends on it (its box is the ring's), so the
+    /// layout this changes settles at once.
+    /// </summary>
+    private void Follow(GaugeSpec spec)
+    {
+        var titled = GaugeLayout.Titled(spec, _scale);
+        var top = new Thickness(0, GaugeLayout.TextTop(spec, titled), 0, 0);
+        if (_text.Margin != top)
+        {
+            _text.Margin = top;
+        }
+
+        var shown = titled ? Visibility.Visible : Visibility.Collapsed;
+        if (_title.Visibility != shown)
+        {
+            _title.Visibility = shown;
+        }
+    }
+
+    /// <summary>
+    /// [S-6330] [S-19680] The value as the fill states it, the word beside it only while it is 9 DIP or more at the face's scale.
+    /// </summary>
+    private void ShowValue(GaugeFill fill)
+    {
+        var aside = GaugeLayout.Draws(FamilyType.Body.FontSize, _scale) ? fill.Aside : null;
+        _value.Show(fill.Value, fill.Unit, delta: aside, lead: fill.Glyph, valueRole: fill.ValueRole, leadRole: fill.GlyphRole);
     }
 
     private static TextBlock Line(ColourRole role)

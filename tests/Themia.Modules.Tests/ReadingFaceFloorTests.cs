@@ -55,13 +55,15 @@ public sealed class ReadingFaceFloorTests
         var grid = ItemGrid.Default();
         Assert.All(new[] { sizing.Min, sizing.Natural }, box => Assert.True(grid.IsWhole(box.Width, 1e-6) && grid.IsWhole(box.Height, 1e-6), $"{kind} {style}: {box} not whole cells"));
 
+        // [S-19680] The gauge's name line is the owner's exception (2026-12-16, "Yes, drop the name"): it gives way under 9.
+        IReadOnlyList<double> kept = style == "gauge" ? [face.Main] : face.Sizes;
         for (var t = 1.0; t >= 0; t -= 0.02)
         {
             var width = sizing.Min.Width + (t * (sizing.Natural.Width - sizing.Min.Width)) - 24;
             var height = sizing.Min.Height + (t * (sizing.Natural.Height - sizing.Min.Height)) - 24;
             var fit = face.Fit(width, height);
-            Assert.All(face.Sizes, size => Assert.True(fit.Draws(size), $"{kind} {style} {width}x{height}: {size} gave way"));
-            Assert.All(face.Sizes, size => Assert.True(size * fit.Scale >= ScaleFloor.Text - 1e-6, $"{kind} {style}: {size} at {size * fit.Scale}"));
+            Assert.All(kept, size => Assert.True(fit.Draws(size), $"{kind} {style} {width}x{height}: {size} gave way"));
+            Assert.All(kept, size => Assert.True(size * fit.Scale >= ScaleFloor.Text - 1e-6, $"{kind} {style}: {size} at {size * fit.Scale}"));
         }
     }
 }

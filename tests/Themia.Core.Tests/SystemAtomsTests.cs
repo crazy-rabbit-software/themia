@@ -48,12 +48,13 @@ public sealed class SystemAtomsTests
         Assert.Equal(StretchRoom.Face, sizing.Room);
         Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Min.Height < sizing.Natural.Height, $"{look}: no least under the natural");
 
-        // [S-17861] The meters' gauge is the gauge base's, the kind's name its Caption line: the least where that is 9.
+        // [S-17861] The meters' gauge is the gauge base's, the kind's name its Caption line; [S-19680] the least where the value
+        // at 28 is 9 (WR-99), the name line gone under its own 9.
         var spec = MeterSizing.Gauge(worst);
         Assert.Equal(GaugeLayout.Sizing(spec), sizing);
         var natural = GaugeLayout.Natural(spec);
         var least = natural * GaugeLayout.Least(spec);
-        Assert.Equal(9.0 / 12, GaugeLayout.Least(spec), 9);
+        Assert.Equal(9.0 / 28, GaugeLayout.Least(spec), 9);
         Assert.InRange(sizing.Min.Width - 24, least, least + 10);
 
         // WR-6: every box and the most height at every width whole cells (10), one cell a step.

@@ -9118,17 +9118,18 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   `ReadoutRules.UnitSize`, `MeterSizing.Identified`). Such a unit is the value's line and never gives way before it.
   Tests `SystemAtomsTests.S17844_`.
 - **[S-17842]** **A face that keeps its parts at every size** (WR-18, owner 2026-12-08: "generally speaking a widget should
-  not change its layout with its size"; WR-7): a face whose kind states its parts and keeps them (the air index's gauge) has its least box with every part drawn, the whole face at the scale its smallest
+  not change its layout with its size"; WR-7): a face whose kind states its parts and keeps them has its least box with every part drawn, the whole face at the scale its smallest
   text reaches the legibility floor (`FaceParts.WholeLeastBox`, [S-12833]'s 9 DIP), so no unit, glyph or caption gives way
-  inside its range; the range starts there, raised over the stated least where that one would cut a part. Tests
+  inside its range; the range starts there, raised over the stated least where that one would cut a part. The gauge base
+  is the owner's one exception (2026-12-16, "Yes, drop the name"): its name line goes under 9 DIP ([S-19680], WR-99). Tests
   `ReadingFaceFloorTests.S17842_`, the kinds' tests.
 - **[S-17843]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no bar rows are left; `MeterSizing.RowsHead` and `RowHeight` are gone.)*
 - **[S-17844]** **A dial and its reading scale as one** (WR-7, WR-14, owner 2026-11-19: "All together, scaled"; "you should
   be able to make the clock even smaller"): the gauge and its reading (glyph, number, unit) are one face, the
   dial at its natural diameter (`GaugeLayout.Natural`) with the reading at 28 in it, drawn in the one block panel
   (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its least is
-  that face where its smallest text reaches the floor (`GaugeLayout.Least`: a Caption line at 9; a glyph at 12 where it
-  has no line), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 130 × 110 at its least, 160 × 130 at
+  that face where its value is still read (`GaugeLayout.Least`, [S-19680]: the value at 9, a glyph at 12; a gauge with
+  controls where they and its line are), its greatest the 296 dial, in whole cells ([S-17840]): the CPU's gauge 70 × 60 at its least, 160 × 130 at
   its natural (relaxed past its greatest). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S6311_`.
 - **[S-17862]** **No shared meter view** (owner, 2026-12-09: "the metric view should be removed as it does not fit into
   our concept. (the features of it should be moved into the individual widgets)"): `MeterView` and `MeterPart` are gone.
@@ -9159,9 +9160,20 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   edge ([S-11003]; the line cut with an ellipsis past the chord at the block's foot, `GaugeLayout.LineWidth`). The face is
   the ring's box: its width, and from its top to the arc's two ends' feet, half the radius under the centre (three
   quarters of the diameter, the stroke's halves inside, `GaugeLayout.Height`). It is scaled as one ([S-17844]) in whole
-  cells ([S-17840]) from where its smallest text reaches the floor with every part drawn ([S-17842]) up to the 296 dial;
-  its parts (`GaugeLayout.Parts`) are the ring's box with the value and its Caption line in it. Tests
+  cells ([S-17840]) from where its value is still read ([S-19680]) up to the 296 dial;
+  its parts (`GaugeLayout.Parts`) are the ring's box with the value and its Caption line in it, the line giving way. Tests
   `GaugeBaseTests.S17861_`.
+- **[S-19680]** **The gauge goes smaller; its name line goes first** (owner, 2026-12-16, WR-99: "also allow the gauge base
+  widgets to be made smaller (like cpu gauge)"; asked whether the name line may go once it is too small to read: "Yes, drop
+  the name", his exception to WR-18): a gauge's least scale is where its value is still read, the value at 28
+  at the 9 DIP floor (9/28; a glyph before it at 12, 12/28: `GaugeLayout.Least`), no longer where its name line is. The
+  name line is drawn only while it is 9 DIP or more itself (`GaugeLayout.Titled`, at 0.75 of the natural and over); under
+  that it is not drawn and the value alone stands centred on the ring's centre (`GaugeLayout.TextTop(spec, titled)`).
+  `GaugeView` follows the rule at the scale its block is laid at, as does the word beside a moment's value (Body, drawn at
+  0.65 and over, `GaugeLayout.Draws`); no widget decides it. A gauge with controls (the timers' gauge style) keeps its
+  least at 0.75: its controls' 16 glyphs and its line stay ([S-18694]). The ring's stroke and the segments' gap scale with
+  the face as before (the gap never under one device pixel, [S-18661]). Tests
+  `GaugeBaseTests.S19680_`, `SystemAtomsTests.S17844_`.
 - **[S-18660]** **The gauge's segments, an optional part** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): a fill may
   give the arc a list of segments (`GaugeFill.Segments`, `GaugeSegment`: a range of the share, from..to inside 0..1, and
   an optional colour role, none the neutral track), in order and none overlapping the next (touching is fine;
@@ -16768,6 +16780,10 @@ item base's machinery above draws them; what each base is stands in one place, t
   `WidgetDescriptor.ShowsMessage`; a kit list; a kind waiting for setup) is never sized under it (`MessageLayout.Holding` in the
   descriptor's sizing): 168 wide under 56 tall (the line), 204 under 100 (the row), 104 from 100 (the tight stack). Tests
   `MessageBaseTests.S18674_`, `MessageLeastTests.S18674_`.
+- **[S-19682]** **A face that scales as one is held along its shape** (WR-99): where the message at a face's least height
+  would want a card wider than the face's natural (a small gauge, [S-19680]), its least grows along its shape instead, as a
+  tile's does ([S-19408]): the smallest box of that shape the message stands in; its natural and greatest are never widened
+  for the message. Tests `MessageBaseTests.S19682_`.
 - **[S-18675]** **The checks see the message** (`ItemDump`'s `messages`: its box, form, tone, parts and whether its action or
   sentence is cut): `scripts/item-check.py` and `scripts/gap-check.py` judge a card that shows it by its rules (`scripts/messages.py`:
   inside the inset, centred, its action whole, its sentence on a second line where one fits), never as items or a face.
