@@ -80,7 +80,7 @@ public sealed class SizingNotes
     private static int Follow(IReadOnlyList<WidgetInstance> widgets, WidgetInstance refit, FracRect before, ScreenMetrics screen)
     {
         var moved = 0;
-        foreach (var shift in RefitJoins.Follow(widgets, refit, before, screen.Allowed))
+        foreach (var shift in RefitJoins.Follow(widgets, refit, before, screen.GridArea))
         {
             var dip = shift.Delta * (shift.Vertical ? screen.Height : screen.Width);
             var edge = shift.Vertical ? "bottom" : "right";

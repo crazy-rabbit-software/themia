@@ -14,9 +14,12 @@ public class EdgeOverhangTests
 
     private const double Eps = 1e-9;
 
-    private static double KeepX(ScreenMetrics s) => GridGeometry.MinVisibleDip / s.Width;
+    private static double KeepX(ScreenMetrics s) => GridGeometry.VisibleMinimum(s).X;
 
-    private static double KeepY(ScreenMetrics s) => GridGeometry.MinVisibleDip / s.Height;
+    private static double KeepY(ScreenMetrics s) => GridGeometry.VisibleMinimum(s).Y;
+
+    /// <summary>[S-19624] The visible minimum in DIPs on each axis: whole cells, at least <see cref="GridGeometry.MinVisibleDip"/>.</summary>
+    private static (double X, double Y) KeepDips(ScreenMetrics s) => (KeepX(s) * s.Width, KeepY(s) * s.Height);
 
     /// <summary>The overlap with the allowed area on each axis, in DIPs.</summary>
     private static (double X, double Y) Visible(FracRect r, ScreenMetrics s)
@@ -29,11 +32,12 @@ public class EdgeOverhangTests
 
     public static TheoryData<string, FracRect, FracRect> Edges => new()
     {
-        // Pushed far past each edge, and where it settles: the visible minimum left on the screen.
-        { "left", new FracRect(-3, 0.4, 0.2, 0.2), new FracRect((32.0 / 1920) - 0.2, 0.4, 0.2, 0.2) },
-        { "right", new FracRect(3, 0.4, 0.2, 0.2), new FracRect(1 - (32.0 / 1920), 0.4, 0.2, 0.2) },
-        { "top", new FracRect(0.4, -3, 0.2, 0.2), new FracRect(0.4, (32.0 / 1080) - 0.2, 0.2, 0.2) },
-        { "bottom", new FracRect(0.4, 3, 0.2, 0.2), new FracRect(0.4, 1 - (32.0 / 1080), 0.2, 0.2) },
+        // Pushed far past each edge, and where it settles: the visible minimum left on the screen, 4 cells of 10 DIPs
+        // ([S-19624]: the fewest whole cells that hold 32 DIPs).
+        { "left", new FracRect(-3, 0.4, 0.2, 0.2), new FracRect((40.0 / 1920) - 0.2, 0.4, 0.2, 0.2) },
+        { "right", new FracRect(3, 0.4, 0.2, 0.2), new FracRect(1 - (40.0 / 1920), 0.4, 0.2, 0.2) },
+        { "top", new FracRect(0.4, -3, 0.2, 0.2), new FracRect(0.4, (40.0 / 1080) - 0.2, 0.2, 0.2) },
+        { "bottom", new FracRect(0.4, 3, 0.2, 0.2), new FracRect(0.4, 1 - (40.0 / 1080), 0.2, 0.2) },
     };
 
     [Theory]
@@ -73,8 +77,8 @@ public class EdgeOverhangTests
         var settled = GridGeometry.Settle(new FracRect(x, y, 0.3, 0.3), Screen);
 
         var (vx, vy) = Visible(settled, Screen);
-        Assert.Equal(GridGeometry.MinVisibleDip, vx, 6);
-        Assert.Equal(GridGeometry.MinVisibleDip, vy, 6);
+        Assert.Equal(40, vx, 6);
+        Assert.Equal(40, vy, 6);
     }
 
     [Fact]
@@ -104,16 +108,20 @@ public class EdgeOverhangTests
     [InlineData(1.25)]
     [InlineData(1.5)]
     [InlineData(2.0)]
-    public void S6608_the_visible_minimum_is_the_same_dips_at_any_display_scale(double rasterScale)
+    public void S6608_S19624_the_visible_minimum_is_the_fewest_whole_cells_that_hold_32_dips_at_any_display_scale(double rasterScale)
     {
-        // A 2560 × 1440 panel at each scale: fewer DIPs, the same 32 of them on screen.
+        // A 2560 × 1440 panel at each scale: fewer DIPs, at least 32 of them on screen, and whole cells of its grid, so the
+        // widget slid back to it stands on a line.
         var screen = new ScreenMetrics(2560 / rasterScale, 1440 / rasterScale);
+        var pitch = GridGeometry.CellPitch(screen);
 
         var settled = GridGeometry.Clamp(new FracRect(5, -5, 0.2, 0.2), screen);
 
         var (vx, vy) = Visible(settled, screen);
-        Assert.Equal(GridGeometry.MinVisibleDip, vx, 6);
-        Assert.Equal(GridGeometry.MinVisibleDip, vy, 6);
+        Assert.Equal(KeepDips(screen).X, vx, 6);
+        Assert.Equal(KeepDips(screen).Y, vy, 6);
+        Assert.InRange(vx, GridGeometry.MinVisibleDip, GridGeometry.MinVisibleDip + pitch);
+        Assert.Equal(Math.Round(vx / pitch), vx / pitch, 6);
     }
 
     [Fact]
@@ -122,11 +130,12 @@ public class EdgeOverhangTests
         // Owner, 2026-11-21: "the widgets should be able to go over the screen": a taskbar's edge too.
         var screen = Screen with { Allowed = new FracRect(0, 0, 1, 1032.0 / 1080), Bars = new EdgeHolds(false, false, false, true) };
 
+        // [S-19624] The taskbar's top (1032) is no line: the area on the grid ends on 1030.
         var settled = GridGeometry.Clamp(new FracRect(0.4, 0.99, 0.2, 0.2), screen);
-        Assert.Equal((1032.0 - GridGeometry.MinVisibleDip) / 1080, settled.Y, 9);
+        Assert.Equal((1030.0 - 40) / 1080, settled.Y, 9);
 
         // [S-11] [S-855] Placed there, it lands wholly above the taskbar.
-        Assert.Equal((1032.0 / 1080) - 0.2, GridGeometry.Land(new FracRect(0.4, 0.99, 0.2, 0.2), screen).Y, 9);
+        Assert.Equal((1030.0 / 1080) - 0.2, GridGeometry.Land(new FracRect(0.4, 0.99, 0.2, 0.2), screen).Y, 9);
     }
 
     [Fact]
@@ -211,16 +220,17 @@ public class EdgeOverhangTests
 
 
     [Fact]
-    public void S6609_a_resized_edge_within_the_magnet_lands_flush_on_a_taskbar_off_the_grid()
+    public void S6609_S19624_a_resized_edge_within_the_magnet_of_a_taskbar_off_the_grid_lands_on_the_last_line_before_it()
     {
-        // 1032 is not a line of the 10-DIP grid; the magnet still puts the edge exactly on it.
+        // 1032 is not a line of the 10-DIP grid; the magnet puts the edge dragged to 1035 on 1030, the area's edge on the
+        // grid (until 2026-12-16 on 1032 itself, 2 DIPs off the lines).
         var screen = Screen with { Allowed = new FracRect(0, 0, 1, 1032.0 / 1080), Bars = new EdgeHolds(false, false, false, true) };
         var start = new FracRect(0.2, 0.7, 0.2, 0.15);
         var dy = (1035.0 / 1080) - start.Bottom;
 
         var settled = GridGeometry.Settle(GridGeometry.Resize(start, ResizeHandle.Bottom, 0, dy, screen), screen, ResizeHandle.Bottom);
 
-        Assert.Equal(1032.0 / 1080, settled.Bottom, 12);
+        Assert.Equal(1030.0 / 1080, settled.Bottom, 12);
         Assert.Equal(start.Y, settled.Y, 12);
     }
 
@@ -268,7 +278,7 @@ public class EdgeOverhangTests
         var right = BlockGeometry.Apply(start[1], delta, Taskbar);
 
         Assert.True(right.Right > 1);
-        Assert.Equal(GridGeometry.MinVisibleDip, Visible(right, Taskbar).X, 6);
+        Assert.Equal(KeepDips(Taskbar).X, Visible(right, Taskbar).X, 6);
         Assert.Equal(0.22, right.X - BlockGeometry.Apply(start[0], delta, Taskbar).X, 9);
     }
 }

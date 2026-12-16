@@ -151,15 +151,16 @@ public class WorkAreaGeometryTests
     }
 
     [Fact]
-    public void S6609_a_widget_dragged_just_past_a_bottom_taskbar_lands_flush_on_its_top_edge()
+    public void S6609_S19624_a_widget_dragged_just_past_a_bottom_taskbar_lands_on_the_last_line_above_it()
     {
         var screen = WithTaskbar(BottomTaskbar);
         const double h = 100.0 / 1080;
 
-        // 5 DIPs over the taskbar: inside the magnet.
+        // 5 DIPs over the taskbar: inside the magnet. Its top (1032) is no line: the foot stops on 1030, the area's edge
+        // on the grid (until 2026-12-16 on 1032, 2 DIPs off the lines).
         var settled = GridGeometry.Settle(new FracRect(0.4, (1037.0 / 1080) - h, 0.1, h), screen);
 
-        Assert.Equal(1032.0 / 1080, settled.Bottom, 9);
+        Assert.Equal(1030.0 / 1080, settled.Bottom, 9);
 
         // [S-6608] Past the magnet it goes on over the taskbar's edge.
         var past = GridGeometry.Settle(new FracRect(0.4, (1052.0 / 1080) - h, 0.1, h), screen);
@@ -173,7 +174,8 @@ public class WorkAreaGeometryTests
 
         var placed = GridGeometry.PlaceAt(0.5, 1.0, 200, 150, screen);
 
-        Assert.Equal(screen.Allowed.Bottom - (150.0 / 1080), placed.Y, 9);
+        // [S-19624] Clear of it on the grid: its foot on 1030, the last line above the taskbar's top (1032).
+        Assert.Equal((1030.0 - 150) / 1080, placed.Y, 9);
         Assert.Equal(150.0 / 1080, placed.H, 9);
     }
 
@@ -184,7 +186,8 @@ public class WorkAreaGeometryTests
 
         var clamped = GridGeometry.Clamp(new FracRect(0, 0, 1, 1), screen);
 
-        Assert.Equal(FracRect.FromEdges(0, 0, 1, 1032.0 / 1080), clamped);
+        // [S-19624] To the work area on the grid: 1030, the last line above the taskbar's top (1032).
+        Assert.Equal(FracRect.FromEdges(0, 0, 1, 1030.0 / 1080), clamped);
     }
 
     [Fact]

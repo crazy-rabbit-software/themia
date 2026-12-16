@@ -57,6 +57,34 @@ public readonly record struct ScreenMetrics(double Width, double Height)
     }
 
     /// <summary>
+    /// [S-19624] The allowed area counted in lines of the layout's grid (<see cref="GridGeometry.GridDims"/>): its start
+    /// rounded up to a line, its end down. What every rule that stores geometry settles against (placement, landing,
+    /// reach and the visible minimum, the settle of a move and of a resize and its magnet, a block's move, the arrow keys,
+    /// a refit's clear sides, the work-area settle, the desktop icons), so none of them ever stores an edge between two
+    /// lines: a visible desktop that ends 2520.67 DIPs in is 2520 here. Chrome that is no stored geometry (the edit bar,
+    /// its flyouts, the notices, the hit region) keeps the true work area, <see cref="Allowed"/>. An area narrower than a
+    /// cell on an axis keeps its own edges there.
+    /// </summary>
+    public FracRect GridArea
+    {
+        get
+        {
+            var a = Allowed;
+            if (!IsUsable)
+            {
+                return a;
+            }
+
+            var (cols, rows) = GridGeometry.GridDims(this);
+            var (left, right) = (GridSpace.Up(a.X * cols), GridSpace.Down(a.Right * cols));
+            var (top, bottom) = (GridSpace.Up(a.Y * rows), GridSpace.Down(a.Bottom * rows));
+            var (x0, x1) = right > left ? (left / (double)cols, right / (double)cols) : (a.X, a.Right);
+            var (y0, y1) = bottom > top ? (top / (double)rows, bottom / (double)rows) : (a.Y, a.Bottom);
+            return FracRect.FromEdges(x0, y0, x1, y1);
+        }
+    }
+
+    /// <summary>
     /// [S-19100] Where the layout's corner (the stored fraction 0, 0) stands on this display, in DIPs from the display's
     /// own corner: the corner of its visible desktop, past a taskbar or a dock at its left or top. On whole device
     /// pixels. The layout is neither scaled nor put on another grid by it: it is the same layout, begun there (owner,

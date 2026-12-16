@@ -74,10 +74,9 @@ Sections, grouped by area (file order below; search for the heading).
      DIPs from 1526.0 to 1530), so every layout stored there is off its lines by more than the grid settle's one DIP: it
      needs a one-time settle of stored layouts. At 125 % no pitch near 10 DIPs is both whole DIPs and whole pixels but 8
      and 12 (a device pixel is 0.8 DIP): the owner picks.
-  3. *Writers that leave the lines on purpose.* The work area's magnet ([S-6609]: an edge flush on a taskbar's edge,
-     rarely a line) and the work-area settle's moves by the exact amount a taskbar asks ([S-855]: `WorkAreaSettle`'s shift,
-     carry and reach) write edges between lines. On an integer grid these land on lines (the magnet goes, or the work
-     area's edges become lines of their own).
+  3. *Writers that leave the lines on purpose.* Done 2026-12-16 ([S-19624]): the work area that geometry settles
+     against is counted in grid lines, so the magnet ([S-6609]), a placement clear of a taskbar and the work-area
+     settle land on lines, and the visible minimum is whole cells.
   4. *Sort keys that round*: the desktop grid's reading order and the displays' stand-ins order by X rounded to 1e-6;
      on an integer grid they are the lines' indexes. (A group's fit and a block's resize told their edges apart by
      rounding too, 1e-9 and a millionth of a cell, until 2026-11-21: now `Lattice.Edges`.)
@@ -148,11 +147,14 @@ Sections, grouped by area (file order below; search for the heading).
 - **[S-6608]** A widget may always hang over **every edge of its monitor, a taskbar's included** (no setting, [S-2330]; owner,
   2026-11-21: "the widgets should be able to go over the screen"), but always keeps at least
   `MinVisibleDip` (**32 DIP**, a grab's worth; the [S-08] floor was 32 until 2026-11-17 and is one grid cell now) of
-  itself on the allowed area on each axis: a widget no larger is never cut at all, a bigger one always leaves 32 DIP
-  to see, grab and drag back. Pushed further, it slides back just that far, keeping its size; a
+  itself on the allowed area on each axis, as **whole cells**: the fewest cells of that axis's pitch that hold 32 DIP
+  (**4 cells, 40 DIP** at a 10-DIP pitch; `GridGeometry.VisibleMinimum`, [S-19624]; until 2026-12-16 exactly 32 DIP,
+  no whole number of cells, so a widget slid back to it stood 2 DIP off the lines), kept on the area on the grid
+  (`ScreenMetrics.GridArea`): a widget no larger is never cut at all, a bigger one always leaves that much to see, grab
+  and drag back. Pushed further, it slides back just that far, keeping its size; a
   resize stops the moved edge there. The minimum is kept on the **work area**, so nothing can be lost
-  under the taskbar either; an area narrower than it keeps what it can hold. It is DIPs, so the
-  same at any display scale. The surface clips the overhang at the work area ([S-851]): the hit
+  under the taskbar either; an area narrower than it keeps what it can hold. It is cells of the layout's grid, so about
+  the same DIPs at any display scale. The surface clips the overhang at the work area ([S-851]): the hit
   region, the markers and the painting stop there. One surface per display ([S-21], [S-23]) means a widget
   hanging over the edge **towards a neighbouring monitor is clipped at its own monitor's edge** and not
   shown on the neighbour; moving it there is the hand-off of [S-76]. The rule holds at the moment of
@@ -169,9 +171,12 @@ Sections, grouped by area (file order below; search for the heading).
   ([S-11], `GridGeometry.Land`). *(2026-11-20 to -21 a taskbar's edge held the whole widget, `GridGeometry.Holds`,
   for every gesture, and the settle pulled anything past it back out on every change: gone.)*
 - **[S-6609]** On the grid ([S-06]) the work area's edges are a **magnet**: a moved rect, block or resized edge within `EdgeMagnetDip` (**8 DIP**, under one grid
-  cell) of one lands flush on it, judged on the raw position before the grid rounds it; past that the
-  drag goes on over the edge. It catches an edge the grid misses (a taskbar's top is rarely on a grid
-  line), now that the edge no longer stops a drag by itself. (Tests `S6609_`.)
+  cell) of one lands on it, judged on the raw position before the grid rounds it; past that the
+  drag goes on over the edge. The edge is the work area's **on the grid** ([S-19624], `ScreenMetrics.GridArea`): a
+  taskbar's or a dock's edge, rarely a grid line, is the last line inside the visible desktop, so an edge brought to it
+  stops on that line instead of going one cell over, and the widget stands on the lines. *(Until 2026-12-16 it landed
+  flush on the work area's own edge: the owner's dock, 59 pixels at 150 %, left cards 0.67 DIP off the lines.)* (Tests
+  `S6609_`.)
 - **[S-6610]** The properties panel ([S-3708]) anchors to the **part of the selection that shows**
   (its box cut to the work area), so it stands beside the visible part of a widget hanging over an
   edge and never beside an edge that is off the screen. (Tests `S6610_`.)
@@ -2483,8 +2488,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   screen edge** (owner, 2026-11-20: "widgets can go over screen edge should not be a setting anymore, they should
   always be able to go over the screen"; 2026-11-21: "the widgets should be able to go over the screen"): every gesture
   (moving, a block's move or resize, resizing, the arrow keys) may hang a widget over **every** edge, the monitor's own
-  and a taskbar's alike ([S-6608]). The rules that stay: [S-6608]'s visible minimum (32 DIP of every widget on the
-  allowed area, `GridGeometry.Keep`), so no widget is ever lost off the screen or behind a taskbar, the magnet
+  and a taskbar's alike ([S-6608]). The rules that stay: [S-6608]'s visible minimum (the whole cells that hold 32 DIP
+  of every widget on the allowed area, `GridGeometry.Keep`), so no widget is ever lost off the screen or behind a taskbar, the magnet
   ([S-6609]), and [S-855]'s placement rule: what is placed, pasted or handed to another display lands clear of every
   taskbar of the displays showing the view (`GridGeometry.Land`).
   *(2026-11-15 to -20 a second toggle, **Widgets can go over the screen edge**, `design.overEdge`, kept the whole
@@ -7446,7 +7451,8 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   drop and duplicate settle against it ([S-6608]), so nothing is lost under the taskbar; a rect that
   does not fit shrinks to it, one pushed out of reach slides back to the visible minimum keeping its
   size (a gesture may leave the rest of it behind the taskbar, [S-6608]; a placement lands clear, [S-11]), and one
-  dragged just past the taskbar's edge lands flush with it ([S-6609]). A widget that a taskbar at the right or the foot
+  dragged just past the taskbar's edge lands on the last grid line before it ([S-6609]); every rule that stores geometry
+  counts the work area in grid lines (`ScreenMetrics.GridArea`, [S-19624]), chrome the work area itself. A widget that a taskbar at the right or the foot
   later grows over **stays where it is** ([S-19104]; from 2026-11-20 to 2026-12-12 it moved clear), the part past the
   work area clipped ([S-851]): load validation keeps it in reach of the whole screen only, and the settle on settled metrics slides back only one that would be lost; a
   desktop icon's widget, of either source, follows the work area by its own rules as Explorer's icons do ([S-5562],
@@ -7791,7 +7797,8 @@ pass runs synchronously on the UI thread, so there is no await for an older adop
 ## Screen layouts (LAYOUTS)
 
 **Not built yet (2026-12-16).** These rules replace the stretch ([S-19300]..[S-19355], WR-88) and are built in stages;
-until a rule's stage lands, the code follows the rules it replaces, and each entry below says "(planned)". The owner's
+until a rule's stage lands, the code follows the rules it replaces, and each entry below says "(planned)"; an entry
+without it is built. The owner's
 words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied to a screen resolution / screen size";
 "the different layouts for the different sizes should basically just hold the widgets positions and sizes, thats it.").
 
@@ -7850,6 +7857,25 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   every gesture, placement, deletion, refit and display change on its stand-in displays, every card's edges are grid
   lines' pixels and every stored box is whole cells; and each display scenario ends in "nothing stored" or "stored
   exactly this" ([S-19608]).
+- **[S-19624]** **No rule stores a box between grid lines** (WR-97; the first stage of [S-19620], built 2026-12-16, on
+  today's fractions and pitch). The owner's displays (3840 × 2160 at 150 %, a 10-DIP grid, a 59-pixel dock and the
+  taskbar) leave a visible desktop of 2520.67 × 1392 DIPs whose right and bottom edges are no lines, and the rules that
+  stopped a box at the work area's edge stored it there: the magnet, a placement or a refit held clear of a strip, the
+  visible minimum's 32 DIPs. Now **the area geometry settles against is counted in grid lines** of the layout's grid
+  (`ScreenMetrics.GridArea`, the one function: its start rounded up to a line, its end down; 2520.67 is 2520, 1392 is
+  1390): placement and landing (`GridGeometry.Land`, `BlockGeometry.PlaceAt`/`Land`), reach and the visible minimum
+  (`Reach`, `Keep`, `Clamp`), the settle of a move and of a resize ([S-31a]), a block's move and resize ([S-1584],
+  [S-2460]), the arrow keys ([S-1970]), a refit's clear sides ([S-2447], `ClearSides`) and its followers ([S-14104]),
+  the work-area settle ([S-855]), the shared area of a view on several displays ([S-19101], derived from the shared
+  work area) and the desktop icons' rules ([S-11876], [S-11887]) all read it. Chrome that stores nothing (the edit bar's
+  margins, flyouts, notices, the hit region, `GridGeometry.AllowedDips`) keeps the true work area (`Allowed`). The
+  magnet stays and lands on that line ([S-6609]); the visible minimum is the fewest whole cells that hold 32 DIPs on
+  each axis ([S-6608], `GridGeometry.VisibleMinimum`). An area narrower than a cell on an axis keeps its own edges
+  there. Tests `OffTheGridTests.S19620_` (every writer on the owner's two displays: a drag, a resize and a block by the
+  dock and the taskbar, the visible minimum of a widget, a block and the arrow keys, placement of a widget and a block
+  by either strip, the work-area settle when the dock returns, his Work clock by each of its three writers, a card at
+  the right edge unmoved when the dock hides) and `OffTheGridRefitTests.S19620_` (a Tasks list grown by its rows by the
+  taskbar).
 
 ## Notes: note store and markdown editor
 

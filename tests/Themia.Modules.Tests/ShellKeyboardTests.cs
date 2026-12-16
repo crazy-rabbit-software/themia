@@ -190,7 +190,8 @@ public sealed class ShellKeyboardTests
         Near(0.29, moved[1].X);
 
         var far = KeyboardNudge.Move(block, NudgeDirection.Left, NudgeStep.Far, Screen);
-        Near(0.032, far[0].Right);
+        // [S-19624] The visible minimum is whole cells: 4 of 10 DIPs (40), the fewest that hold 32.
+        Near(0.04, far[0].Right);
         Near(0.3, far[1].X - far[0].X);
 
         var right = KeyboardNudge.Move(block, NudgeDirection.Right, NudgeStep.Cell, Screen);
@@ -205,11 +206,12 @@ public sealed class ShellKeyboardTests
         var screen = Screen with { Allowed = new FracRect(0, 0, 1, 0.9) };
         var moved = KeyboardNudge.Move([new FracRect(0.2, 0.7, 0.1, 0.1)], NudgeDirection.Down, NudgeStep.Far, screen);
 
-        Near(0.9 - (32.0 / 500), moved[0].Y);
+        // [S-19624] The visible minimum is whole cells: 4 of 10 DIPs (40), the fewest that hold 32.
+        Near(0.9 - (40.0 / 500), moved[0].Y);
 
         // [S-6608] The monitor's own edge is hung over the same, the visible minimum kept on it.
         var over = KeyboardNudge.Move([new FracRect(0.2, 0.8, 0.1, 0.1)], NudgeDirection.Down, NudgeStep.Far, Screen);
-        Near(1 - (32.0 / 500), over[0].Y);
+        Near(1 - (40.0 / 500), over[0].Y);
     }
 
     [Fact]

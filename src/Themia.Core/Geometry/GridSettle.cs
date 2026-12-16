@@ -50,7 +50,7 @@ public static class GridSettle
         }
 
         var (cols, rows) = GridGeometry.GridDims(screen);
-        var a = screen.Allowed;
+        var a = screen.GridArea;
         var fixedAt = Enumerable.Range(0, rects.Count).Select(i => stays[i] || !rects[i].IsFinite).ToArray();
         var xs = Axis([.. rects.Select(r => (r.X, r.Right))], fixedAt, cols, screen.Width, a.X, a.Right);
         var ys = Axis([.. rects.Select(r => (r.Y, r.Bottom))], fixedAt, rows, screen.Height, a.Y, a.Bottom);

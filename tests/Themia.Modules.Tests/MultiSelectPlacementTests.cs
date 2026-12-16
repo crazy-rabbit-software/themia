@@ -187,7 +187,8 @@ public sealed class MultiSelectPlacementTests
         var delta = BlockGeometry.Move(start, 0.5, 0, Screen);
         var moved = start.Select(r => BlockGeometry.Apply(r, delta, Screen)).ToList();
 
-        Assert.Equal(1 - 0.032, moved[1].X, 9);
+        // [S-19624] The visible minimum is whole cells: 4 of 10 DIPs (40), the fewest that hold 32.
+        Assert.Equal(1 - 0.04, moved[1].X, 9);
         Assert.Equal(0.2, moved[1].X - moved[0].X, 9);
     }
 
@@ -200,8 +201,9 @@ public sealed class MultiSelectPlacementTests
 
         var delta = BlockGeometry.Move(start, 0, 0.5, screen);
 
-        Assert.Equal(0.9 - 0.032, BlockGeometry.Apply(start[1], delta, screen).Y, 9);
-        Assert.Equal(0.7 - 0.032, BlockGeometry.Apply(start[0], delta, screen).Y, 9);
+        // [S-19624] The visible minimum is whole cells: 4 of 10 DIPs (40), the fewest that hold 32.
+        Assert.Equal(0.9 - 0.04, BlockGeometry.Apply(start[1], delta, screen).Y, 9);
+        Assert.Equal(0.7 - 0.04, BlockGeometry.Apply(start[0], delta, screen).Y, 9);
     }
 
     [Fact]
@@ -228,8 +230,9 @@ public sealed class MultiSelectPlacementTests
         var left = BlockGeometry.Move(start, -1, 0, Screen);
 
         // Rightwards the right widget stops first, leftwards the left one; the offset never changes.
-        Assert.Equal(1 - 0.032, BlockGeometry.Apply(start[1], right, Screen).X, 9);
-        Assert.Equal(0.032, BlockGeometry.Apply(start[0], left, Screen).Right, 9);
+        // [S-19624] The visible minimum is whole cells: 4 of 10 DIPs (40), the fewest that hold 32.
+        Assert.Equal(1 - 0.04, BlockGeometry.Apply(start[1], right, Screen).X, 9);
+        Assert.Equal(0.04, BlockGeometry.Apply(start[0], left, Screen).Right, 9);
         Assert.Equal(0.7, BlockGeometry.Apply(start[1], left, Screen).X - BlockGeometry.Apply(start[0], left, Screen).X, 9);
     }
 
