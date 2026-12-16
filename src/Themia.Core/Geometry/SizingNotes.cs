@@ -24,7 +24,7 @@ public sealed class SizingNotes
     public void NoteAll(AppState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        foreach (var widget in state.Views.SelectMany(v => v.Widgets))
+        foreach (var widget in Placed(state))
         {
             _noted.AddOrUpdate(widget, SizeFit.Of(widget));
         }
@@ -41,10 +41,10 @@ public sealed class SizingNotes
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(surfaces);
         var changed = 0;
-        foreach (var view in state.Views)
+        foreach (var layout in state.Views.SelectMany(v => v.Layouts))
         {
-            var at = IndexOf(surfaces, view.Id);
-            foreach (var widget in view.Widgets)
+            var at = IndexOf(surfaces, layout.View.Id);
+            foreach (var widget in layout.Widgets)
             {
                 var sizing = SizeFit.Of(widget);
 
@@ -65,7 +65,7 @@ public sealed class SizingNotes
                         changed++;
 
                         // [S-14104] The cards it touched on the edge that moved move with it: what was joined stays joined.
-                        changed += Follow(view.Widgets, widget, stored, surface.Screen);
+                        changed += Follow(layout.Widgets, widget, stored, surface.Screen);
                     }
                 }
 
@@ -101,9 +101,13 @@ public sealed class SizingNotes
     public bool Waits(AppState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return state.Views.SelectMany(v => v.Widgets).Any(w => w.Config is not IDesktopItemConfig
+        return Placed(state).Any(w => w.Config is not IDesktopItemConfig
             && _noted.TryGetValue(w, out var was) && was != SizeFit.Of(w));
     }
+
+    /// <summary>Every placement of every widget: each layout's boxes are refitted on their own.</summary>
+    private static IEnumerable<WidgetInstance> Placed(AppState state)
+        => state.Views.SelectMany(v => v.Layouts).SelectMany(l => l.Widgets);
 
     private static int IndexOf(IReadOnlyList<SurfaceMetrics> surfaces, string viewId)
     {

@@ -35,7 +35,7 @@ public static class ViewFit
     }
 
     /// <summary>
-    /// [S-19351]..[S-19353] Fit <paramref name="view"/> to the display <paramref name="here"/> is its metrics on (the
+    /// [S-19351]..[S-19353] Fit <paramref name="layout"/> to the display <paramref name="here"/> is its metrics on (the
     /// view's layout and the display's own size, <see cref="GridGeometry.ViewScreen"/>; its allowed area the one every
     /// display showing the view shares): its made-on screen becomes <see cref="Target"/>; each card keeps its fraction (the
     /// box it has on the display, which is the new screen's shape) and is laid on the new grid, fitted to its kind's sizing
@@ -45,17 +45,17 @@ public static class ViewFit
     /// arrangement on whole cells of the new grid. Returns false, changing nothing, where <see cref="Target"/> gives none
     /// or the metrics are unusable.
     /// </summary>
-    public static bool Fit(ViewState view, ScreenMetrics here, SizeDip iconCell, double scale)
+    public static bool Fit(ViewLayout layout, ScreenMetrics here, SizeDip iconCell, double scale)
     {
-        ArgumentNullException.ThrowIfNull(view);
-        if (!here.IsUsable || Target(view.MadeOn, here.Shown) is not { } target)
+        ArgumentNullException.ThrowIfNull(layout);
+        if (!here.IsUsable || Target(layout.MadeOn, here.Shown) is not { } target)
         {
             return false;
         }
 
         var fitted = here with { Width = target.Width, Height = target.Height, Shown = here.Shown };
         var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
-        var cards = view.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+        var cards = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
         var laid = Lay(cards, fitted, s);
         for (var i = 0; i < cards.Count; i++)
         {
@@ -64,7 +64,7 @@ public static class ViewFit
 
         // [S-19353] The free icons round the cards as they now stand, a fence on its new title rows and boxes.
         var box = DesktopGrid.IconSize(iconCell, fitted);
-        var icons = DesktopFences.FreeIcons(view);
+        var icons = DesktopFences.FreeIcons(layout.View);
         if (icons.Count > 0)
         {
             var others = cards.Select(w => w.Config is IHoldsDesktopItems fence ? FenceCells.Snap(w.Rect, fence.RolledUp, fitted, box) : w.Rect).ToList();
@@ -75,7 +75,7 @@ public static class ViewFit
             }
         }
 
-        view.MadeOn = target;
+        layout.MadeOn = target;
         return true;
     }
 

@@ -315,7 +315,7 @@ public sealed class ScreenFitEditTests
         var before = view.Widgets.Select(w => w.Rect).ToList();
         var shownBefore = view.Widgets.Select(w => GridGeometry.PaintedCell(w.Rect, here, 1)).ToList();
 
-        Assert.True(ViewFit.Fit(view, here, Cell, 1));
+        Assert.True(ViewFit.Fit(view.OnlyLayout(), here, Cell, 1));
 
         var fitted = On(width, height, view.MadeOn);
         Assert.Equal(ViewFit.Target(Made, here.Shown), view.MadeOn);
@@ -351,7 +351,7 @@ public sealed class ScreenFitEditTests
         var (view, _, _, _, _, icons) = FitScene();
         var here = On(2560, 1600);
 
-        ViewFit.Fit(view, here, Cell, 1);
+        ViewFit.Fit(view.OnlyLayout(), here, Cell, 1);
 
         var fitted = On(2560, 1600, view.MadeOn);
         var box = DesktopGrid.IconSize(Cell, fitted);
@@ -375,7 +375,7 @@ public sealed class ScreenFitEditTests
         var before = LayoutShape.Capture(state);
         var rects = view.Widgets.Select(w => w.Rect).ToList();
 
-        Assert.True(ViewFit.Fit(view, On(2560, 1600), Cell, 1));
+        Assert.True(ViewFit.Fit(view.OnlyLayout(), On(2560, 1600), Cell, 1));
         Assert.False(before.SameLayout(LayoutShape.Capture(state)));
 
         before.RestoreInto(state);
@@ -392,7 +392,7 @@ public sealed class ScreenFitEditTests
         state.Views.Add(view);
         var before = LayoutShape.Capture(state);
 
-        Assert.True(ViewFit.Fit(view, On(2560, 1600), Cell, 1));
+        Assert.True(ViewFit.Fit(view.OnlyLayout(), On(2560, 1600), Cell, 1));
 
         Assert.False(before.SameLayout(LayoutShape.Capture(state)));
     }
@@ -405,7 +405,7 @@ public sealed class ScreenFitEditTests
         var (view, _, _, _, _, _) = FitScene();
         var rects = view.Widgets.Select(w => w.Rect).ToList();
 
-        Assert.False(ViewFit.Fit(view, On(width, height), Cell, 1));
+        Assert.False(ViewFit.Fit(view.OnlyLayout(), On(width, height), Cell, 1));
         Assert.Equal(rects, view.Widgets.Select(w => w.Rect));
         Assert.Equal(Made, view.MadeOn);
     }
@@ -414,7 +414,7 @@ public sealed class ScreenFitEditTests
     public void S19355_after_a_fit_another_display_shows_the_view_by_the_same_rule_from_the_new_screen()
     {
         var (view, pair1, pair2, _, _, _) = FitScene();
-        ViewFit.Fit(view, On(2560, 1600), Cell, 1);
+        ViewFit.Fit(view.OnlyLayout(), On(2560, 1600), Cell, 1);
 
         var other = On(1366, 768, view.MadeOn);
         var (a, b) = (GridGeometry.PaintedCell(pair1.Rect, other, 1), GridGeometry.PaintedCell(pair2.Rect, other, 1));

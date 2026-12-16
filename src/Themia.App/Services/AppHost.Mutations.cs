@@ -576,7 +576,7 @@ internal sealed partial class AppHost
             {
                 if (state.FindView(viewId) is { } view)
                 {
-                    fitted = ViewFit.Fit(view, here, DeskCellDip, scale);
+                    fitted = ViewFit.Fit(EditLayout(view, surface.Surface), here, DeskCellDip, scale);
                 }
             },
             undo: UndoAction.Change);

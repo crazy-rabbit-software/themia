@@ -42,7 +42,7 @@ internal sealed partial class AppHost
         {
             if (State.FindView(viewId) is { } view)
             {
-                CreateFence(surface, area, LassoArea.IconsInside(view, area));
+                CreateFence(surface, area, LassoArea.IconsInside(ShownLayout(view, surface.Surface), area));
             }
         };
 
