@@ -7872,9 +7872,14 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   wherever it fits, moved back by whole cells the shortest way, a block larger than the area at its left or top, as a
   placement's held sides are; a block that hung over an edge in the source hangs over the same edge by the same cells,
   never more (where it hung, before, the block kept only the visible minimum and a block near the right or the foot whose
-  cards stopped at their least size hung over the edge); two blocks that come to overlap laid as one; free icons by
-  `DesktopGrid.Rescale` round the cards; a fence's icons at its corner, then `DesktopFences.Lay`); the same grid, or no
-  usable screen, copies the boxes. Tests `LayoutPreviewTests.S19603_`.
+  cards stopped at their least size hung over the edge); two blocks that come to overlap laid as one; a fence laid at
+  whole icon boxes inside its block's fit (`FenceCells.Pitches` into `GridFit.Layout`: its own size the nearest whole
+  boxes, the size it is laid at the most whole boxes its place holds), so the shared edges and the overlap rule see the box
+  it ends with (before, 2026-12-16, it was put on whole boxes after the fit and could grow over a neighbour: two fences four
+  rows apart on 136 x 76 overlapped by 11 columns and 3 rows on 109 x 61); free icons by
+  `DesktopGrid.Rescale` round the cards; a fence's icons at its corner, then `DesktopFences.Lay`, whose snap finds the
+  fences already whole); the same grid, or no usable screen, copies the boxes. Tests `LayoutPreviewTests.S19603_` (two
+  fences, a card at a fence's foot and side, a sweep of fences and cards over five grids).
 - **[S-19604]** **The first edit on a preview saves it** as that screen size's own layout: the whole preview
   with the edit, one undo step. Built 2026-12-16: every geometry write resolves its layout inside its `Mutate` through
   `AppHost.EditLayout(view, surface)`: the saved layout the display shows, or the preview object adopted

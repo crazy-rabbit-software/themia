@@ -110,13 +110,15 @@ public static class FenceCells
         }
 
         var grid = GridGeometry.GridDims(screen);
-        var title = FenceGrid.TitleCells / (double)grid.Rows;
-        var across = Math.Max(1, GridSpace.Nearest(fence.W / box.W));
-        var down = Math.Max(1, GridSpace.Nearest((fence.H - title) / box.H));
-        return new FracRect(
-            grid.X(grid.Col(fence.X)),
-            grid.Y(grid.Row(fence.Y)),
-            across * box.W,
-            title + (down * box.H));
+        var (w, h) = Pitches(screen, box);
+        return new FracRect(grid.X(grid.Col(fence.X)), grid.Y(grid.Row(fence.Y)), w.Nearest(fence.W), h.Nearest(fence.H));
     }
+
+    /// <summary>
+    /// [S-13040] [S-19603] The sizes a fence takes on <paramref name="screen"/>'s grid (<paramref name="box"/>: an icon's box
+    /// there): across whole boxes, down its title rows and whole boxes under them, at least one each. What
+    /// <see cref="Snap"/> holds a fence to, and what a fit lays one at (<see cref="GridFit.Layout"/>), so the two agree.
+    /// </summary>
+    public static (AxisPitch W, AxisPitch H) Pitches(ScreenMetrics screen, (double W, double H) box)
+        => (new AxisPitch(0, box.W), new AxisPitch(TitleHeight(screen), box.H));
 }

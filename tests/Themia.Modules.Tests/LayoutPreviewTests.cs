@@ -145,6 +145,150 @@ public sealed class LayoutPreviewTests
         Assert.Equal(Boxes(view.OnlyLayout()), Boxes(same));
     }
 
+    // ---- [S-19603] fences: whole icon boxes are part of the fit ----------------------------------------------------
+
+    /// <summary>The desktop's icon cell at medium icons, text below: what <c>--check layouts</c> runs at.</summary>
+    private static readonly SizeDip Medium = DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below);
+
+    /// <summary>A screen of exactly <paramref name="cols"/> x <paramref name="rows"/> cells.</summary>
+    private static ScreenMetrics OfGrid(int cols, int rows) => Display(cols * GridGeometry.CellDip, rows * GridGeometry.CellDip);
+
+    private static WidgetInstance At(string kind, GridSpace grid, int col, int row, int cols, int rows)
+        => WidgetInstance.Create(new WidgetId(kind), grid.Frac(new Themia.Core.Widgets.CellBox(col, row, cols, rows)));
+
+    private static string Cells(FracRect r, GridSpace grid)
+        => $"{r.X * grid.Cols:0.##},{r.Y * grid.Rows:0.##} {r.W * grid.Cols:0.##}x{r.H * grid.Rows:0.##}";
+
+    /// <summary>The preview of <paramref name="view"/>'s one layout on a screen of <paramref name="cols"/> x <paramref name="rows"/> cells, at medium icons.</summary>
+    private static ViewLayout Preview(ViewState view, int cols, int rows)
+        => new LayoutPreviews().Shown(view, new LayoutMetrics(OfGrid(cols, rows), 1, Settled: true), Medium);
+
+    /// <summary>No two cards of <paramref name="preview"/> overlap that did not in <paramref name="source"/> (icons aside).</summary>
+    private static void NoNewOverlap(ViewLayout source, ViewLayout preview, string what)
+    {
+        var cards = preview.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+        for (var i = 0; i < cards.Count; i++)
+        {
+            for (var j = i + 1; j < cards.Count; j++)
+            {
+                var (a, b) = (FenceCells.Standing(cards[i], preview.Grid), FenceCells.Standing(cards[j], preview.Grid));
+                var (was1, was2) = (FenceCells.Standing(source.Find(cards[i].Id)!, source.Grid), FenceCells.Standing(source.Find(cards[j].Id)!, source.Grid));
+                Assert.False(Lattice.Overlaps(a, b) && !Lattice.Overlaps(was1, was2),
+                    $"{what}: {cards[i].Config.Kind} at {Cells(a, preview.Grid)} and {cards[j].Config.Kind} at {Cells(b, preview.Grid)} overlap on {preview.Grid} (were {Cells(was1, source.Grid)} and {Cells(was2, source.Grid)})");
+            }
+        }
+    }
+
+    /// <summary>Every fence of <paramref name="layout"/> is its title rows and whole icon boxes on its grid.</summary>
+    private static void FencesWhole(ViewLayout layout, string what)
+    {
+        var screen = OfGrid(layout.Grid.Cols, layout.Grid.Rows);
+        var box = DesktopGrid.IconSize(Medium, screen);
+        foreach (var fence in layout.Widgets.Where(w => w.Config is IHoldsDesktopItems))
+        {
+            Assert.True(Lattice.Same(fence.Rect, FenceCells.Snap(fence.Rect, screen, box)), $"{what}: the fence at {Cells(fence.Rect, layout.Grid)} is not whole icon boxes on {layout.Grid}");
+        }
+    }
+
+    [Fact]
+    public void S19603_two_fences_apart_on_136x76_do_not_come_to_overlap_on_109x61()
+    {
+        // The pictures of --check layouts: a saved 136 x 76 layout with two fences four rows apart.
+        var grid = new GridSpace(136, 76);
+        var upper = At("fence", grid, 84, 12, 24, 23);
+        var lower = At("fence", grid, 99, 39, 32, 33);
+        var view = ViewState.Create("v", grid).Holding([upper, lower]);
+
+        var preview = Preview(view, 109, 61);
+
+        NoNewOverlap(view.OnlyLayout(), preview, "136x76 to 109x61");
+        FencesWhole(preview, "109x61");
+    }
+
+    [Theory]
+    [InlineData(109, 61, true)]
+    [InlineData(109, 61, false)]
+    [InlineData(192, 108, true)]
+    [InlineData(192, 108, false)]
+    [InlineData(153, 86, true)]
+    [InlineData(153, 86, false)]
+    public void S19603_a_card_touching_a_fences_foot_or_side_keeps_that_edge_shared_or_apart_never_crossed(int cols, int rows, bool foot)
+    {
+        var grid = new GridSpace(136, 76);
+        // An open fence of 3 x 2 icon boxes (8 x 10 cells each at medium) under its 3 title rows, and a clock at its foot or its right side.
+        var fence = At("fence", grid, 40, 10, 24, 23);
+        var made = OfGrid(136, 76);
+        var clock = Natural(Clock, 0, 0, made);
+        clock.Rect = foot ? clock.Rect with { X = fence.Rect.X + (4 / 136.0), Y = fence.Rect.Bottom } : clock.Rect with { X = fence.Rect.Right, Y = fence.Rect.Y + (5 / 76.0) };
+        var view = ViewState.Create("v", grid).Holding([fence, clock]);
+
+        var preview = Preview(view, cols, rows);
+
+        var (f, c) = (preview.Find(fence.Id)!.Rect, preview.Find(clock.Id)!.Rect);
+        var what = $"136x76 to {cols}x{rows}: fence {Cells(f, preview.Grid)}, clock {Cells(c, preview.Grid)}";
+        Assert.True(foot ? c.Y >= f.Bottom - 1e-9 : c.X >= f.Right - 1e-9, $"{what}: the edge they shared is crossed");
+        NoNewOverlap(view.OnlyLayout(), preview, what);
+        FencesWhole(preview, what);
+    }
+
+    /// <summary>
+    /// Fixed layouts of fences and cards on <paramref name="grid"/>: touching (a fence's foot and side, two fences side by side),
+    /// near (a cell or a few rows apart), far, and hung over the left and right edges.
+    /// </summary>
+    private static ViewState Sweep(GridSpace grid, int which)
+    {
+        var made = OfGrid(grid.Cols, grid.Rows);
+        WidgetInstance Card(int col, int row)
+        {
+            var w = Natural(Clock, 0, 0, made);
+            w.Rect = w.Rect with { X = grid.X(col), Y = grid.Y(row) };
+            return w;
+        }
+
+        List<WidgetInstance> widgets = which switch
+        {
+            // Two fences a few rows apart, a clock at the first one's foot, a fence beside the second one.
+            0 => [At("fence", grid, 20, 8, 24, 23), Card(22, 31), At("fence", grid, 30, 46, 32, 33), At("fence", grid, 62, 46, 24, 23)],
+            // A fence a cell from a clock at its right, another far away, a clock flush under it.
+            1 => [At("fence", grid, 4, 4, 32, 33), Card(37, 6), At("fence", grid, grid.Cols - 40, grid.Rows - 45, 24, 23), Card(grid.Cols - 40, grid.Rows - 22)],
+            // Hung over the left and the right edge, a fence touching a clock's foot, two fences one row apart.
+            2 => [At("fence", grid, -6, 10, 24, 33), Card(30, 2), At("fence", grid, 30, 2 + 13, 24, 23), At("fence", grid, 30, 2 + 13 + 24, 24, 23), At("fence", grid, grid.Cols - 18, 20, 24, 23)],
+            // Many small fences in a row, a cell apart, with clocks touching under each.
+            _ => [.. Enumerable.Range(0, 4).SelectMany(k => new[] { At("fence", grid, 4 + (k * 25), 6, 24, 13), Card(4 + (k * 25), 19) })],
+        };
+        return ViewState.Create("v", grid).Holding(widgets);
+    }
+
+    [Theory]
+    [InlineData(136, 76)]
+    [InlineData(192, 108)]
+    public void S19603_fences_and_cards_derived_to_every_common_grid_open_no_overlap_stand_on_whole_cells_and_come_out_the_same_twice(int cols, int rows)
+    {
+        var grid = new GridSpace(cols, rows);
+        foreach (var which in Enumerable.Range(0, 4))
+        {
+            foreach (var (tc, tr) in new[] { (192, 108), (153, 86), (136, 76), (109, 61), (344, 144) })
+            {
+                if ((tc, tr) == (cols, rows))
+                {
+                    continue;
+                }
+
+                var view = Sweep(grid, which);
+                var preview = Preview(view, tc, tr);
+                var what = $"layout {which} of {grid} to {tc}x{tr}";
+                NoNewOverlap(view.OnlyLayout(), preview, what);
+                FencesWhole(preview, what);
+                foreach (var w in preview.Widgets)
+                {
+                    OnLines(w.Rect, preview.Grid, $"{what}: {w.Config.Kind}");
+                }
+
+                Assert.Equal(Boxes(preview), Boxes(Preview(view, tc, tr)));
+            }
+        }
+    }
+
     // ---- [S-19603] the source ------------------------------------------------------------------------------------
 
     private static ViewLayout AddLayout(ViewState view, GridSpace grid)
