@@ -1,0 +1,325 @@
+using Themia.Core.Desktop;
+using Themia.Core.Geometry;
+using Themia.Core.Model;
+using Themia.Sdk;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>
+/// [S-19602] [S-19603] [S-19604] [S-19613] What a display of a size its view has no layout for shows (a preview made by the
+/// fit, <see cref="LayoutFit"/>, held by <see cref="LayoutPreviews"/>), how the first edit saves it, and how a ready-made
+/// view is bound to the first display that shows it (<see cref="LayoutSeed"/>). Over real kinds, whose sizing the fit keeps.
+/// </summary>
+public sealed class LayoutPreviewTests
+{
+    private static readonly SizeDip Made = new(1920, 1080);
+
+    private static readonly SizeDip Cell = new(76, 86);
+
+    private static readonly WidgetId Clock = new("clock");
+
+    private static ScreenMetrics Display(double width, double height) => new(width, height);
+
+    private static bool Whole(double frac, int lines) => Math.Abs((frac * lines) - Math.Round(frac * lines)) < 1e-6;
+
+    private static void OnLines(FracRect r, GridSpace grid, string what)
+    {
+        Assert.True(Whole(r.X, grid.Cols) && Whole(r.Right, grid.Cols), $"{what}: x {r.X * grid.Cols:0.###}..{r.Right * grid.Cols:0.###} cells of {grid.Cols}");
+        Assert.True(Whole(r.Y, grid.Rows) && Whole(r.Bottom, grid.Rows), $"{what}: y {r.Y * grid.Rows:0.###}..{r.Bottom * grid.Rows:0.###} cells of {grid.Rows}");
+    }
+
+    private static WidgetInstance Natural(WidgetId kind, double x, double y, ScreenMetrics screen)
+    {
+        var widget = WidgetInstance.Create(kind, PlacementPayload.NewSize(kind, ModuleCatalog.Of(kind).Natural.Width, ModuleCatalog.Of(kind).Natural.Height, screen, new PlacementSizes(1)));
+        var (cols, rows) = GridGeometry.GridDims(screen);
+        widget.Rect = widget.Rect with { X = Math.Round(x * cols) / cols, Y = Math.Round(y * rows) / rows };
+        return widget;
+    }
+
+    /// <summary>A view saved on 1920 x 1080: two clocks side by side, one alone, a fence, three free icons in a column.</summary>
+    private static (ViewState View, WidgetInstance Pair1, WidgetInstance Pair2, WidgetInstance Lone, List<WidgetInstance> Icons) Scene()
+    {
+        var made = Display(Made.Width, Made.Height);
+        var pair1 = Natural(Clock, 0.1, 0.2, made);
+        var pair2 = Natural(Clock, pair1.Rect.Right, 0.2, made);
+        var lone = Natural(Clock, 0.55, 0.55, made);
+        var box = DesktopGrid.IconSize(Cell, made);
+        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.6, 0.1, 3 * box.W, 0.25), made, box));
+        var icons = Enumerable.Range(0, 3).Select(i =>
+        {
+            var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.01, 0.02 + (i * box.H), box.W, box.H));
+            ((IDesktopItemConfig)icon.Config).Item = @"C:\Users\a\Desktop\file" + i;
+            return icon;
+        }).ToList();
+        var view = ViewState.Create("v", LayoutGrids.Of(Made)).Holding([pair1, pair2, lone, fence, .. icons]);
+        return (view, pair1, pair2, lone, icons);
+    }
+
+    private static LayoutMetrics On(double width, double height) => new(Display(width, height), 1, Settled: true);
+
+    private static FracRect[] Boxes(ViewLayout layout) => [.. layout.Widgets.Select(w => w.Rect)];
+
+    // ---- [S-19603] the fit ---------------------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(2560, 1600)]
+    [InlineData(1366, 768)]
+    [InlineData(3440, 1440)]
+    [InlineData(1080, 1920)]
+    public void S19603_a_preview_holds_every_card_fitted_to_its_sizing_on_the_new_grid_touching_cards_still_touching_and_no_new_overlap(double width, double height)
+    {
+        var (view, pair1, pair2, lone, _) = Scene();
+        var saved = Boxes(view.OnlyLayout());
+        var previews = new LayoutPreviews();
+
+        var preview = previews.Shown(view, On(width, height), Cell);
+
+        var here = Display(width, height);
+        Assert.Equal(GridGeometry.GridDims(here), preview.Grid);
+        Assert.DoesNotContain(preview, view.Layouts);
+        Assert.Equal(saved, Boxes(view.OnlyLayout()));
+        Assert.Equal(view.Widgets.Select(w => w.Id), preview.Widgets.Select(w => w.Id));
+        var (p1, p2, l) = (preview.Find(pair1.Id)!, preview.Find(pair2.Id)!, preview.Find(lone.Id)!);
+        foreach (var card in new[] { p1, p2, l })
+        {
+            OnLines(card.Rect, preview.Grid, card.Id);
+            Assert.Equal(card.Rect, SizeFit.Shown(card.Rect, SizeFit.Limits(card, here, 1), here));
+            Assert.True(card.Rect.X >= -1e-9 && card.Rect.Y >= -1e-9 && card.Rect.Right <= 1 + 1e-9 && card.Rect.Bottom <= 1 + 1e-9, $"{card.Id} in reach");
+        }
+
+        Assert.Equal(p1.Rect.Right, p2.Rect.X, 9);
+        Assert.Equal(p1.Rect.Y, p2.Rect.Y, 9);
+        var cards = preview.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+        for (var i = 0; i < cards.Count; i++)
+        {
+            for (var j = i + 1; j < cards.Count; j++)
+            {
+                var was = (view.OnlyLayout().Find(cards[i].Id)!.Rect, view.OnlyLayout().Find(cards[j].Id)!.Rect);
+                Assert.False(Lattice.Overlaps(cards[i].Rect, cards[j].Rect) && !Lattice.Overlaps(was.Item1, was.Item2), $"{cards[i].Id} and {cards[j].Id} overlap");
+            }
+        }
+    }
+
+    [Fact]
+    public void S19603_the_free_icons_keep_their_column_on_whole_cells_of_the_new_grid()
+    {
+        var (view, _, _, _, icons) = Scene();
+
+        var preview = new LayoutPreviews().Shown(view, On(2560, 1600), Cell);
+
+        var box = DesktopGrid.IconSize(Cell, Display(2560, 1600));
+        var shown = icons.Select(i => preview.Find(i.Id)!).ToList();
+        foreach (var icon in shown)
+        {
+            OnLines(icon.Rect, preview.Grid, icon.Id);
+            Assert.Equal((box.W, box.H), (icon.Rect.W, icon.Rect.H));
+        }
+
+        Assert.Equal(shown[0].Rect.X, shown[2].Rect.X, 9);
+        Assert.Equal(shown[0].Rect.Bottom, shown[1].Rect.Y, 9);
+    }
+
+    [Fact]
+    public void S19603_a_display_of_the_saved_grid_shows_the_saved_layout_itself()
+    {
+        var (view, _, _, _, _) = Scene();
+        var previews = new LayoutPreviews();
+
+        // 1925 x 1085 is 192 x 108 whole cells: the grid of 1920 x 1080.
+        Assert.Same(view.OnlyLayout(), previews.Shown(view, On(1925, 1085), Cell));
+        Assert.Empty(previews.Held);
+    }
+
+    [Fact]
+    public void S19603_the_fit_is_deterministic_and_a_source_of_the_targets_grid_gives_its_boxes_as_they_are()
+    {
+        var (view, _, _, _, _) = Scene();
+        var a = new LayoutPreviews().Shown(view, On(2560, 1600), Cell);
+        var b = new LayoutPreviews().Shown(view, On(2560, 1600), Cell);
+        Assert.Equal(Boxes(a), Boxes(b));
+
+        var same = new ViewLayout(view);
+        same.KeyFrom(view.OnlyLayout().Grid, bound: true);
+        LayoutFit.Derive(view.OnlyLayout(), same, Display(Made.Width, Made.Height), 1, Cell);
+        Assert.Equal(Boxes(view.OnlyLayout()), Boxes(same));
+    }
+
+    // ---- [S-19603] the source ------------------------------------------------------------------------------------
+
+    private static ViewLayout AddLayout(ViewState view, GridSpace grid)
+    {
+        var layout = new ViewLayout(view);
+        layout.Bind(grid);
+        foreach (var placed in view.Layouts[0].Widgets)
+        {
+            layout.Place(new WidgetInstance(placed.Widget) { Rect = placed.Rect });
+        }
+
+        view.AddLayout(layout);
+        return layout;
+    }
+
+    [Fact]
+    public void S19603_the_source_is_the_same_shape_first_then_the_closest_size_then_the_earliest()
+    {
+        var view = ViewState.Create("v", new GridSpace(192, 108));
+        var wide = AddLayout(view, new GridSpace(344, 144));
+        var big = AddLayout(view, new GridSpace(256, 144));
+        var twin = AddLayout(view, new GridSpace(256, 144));
+        twin.Bind(new GridSpace(128, 72));
+
+        // 16:9: the two of that shape, the closest in area (128 x 72 to 136 x 76).
+        Assert.Same(twin, LayoutPreviews.Source(view, new GridSpace(136, 76)));
+        // 16:10, no layout of that shape: the closest area (192 x 108 = 20736 to 160 x 100 = 16000).
+        Assert.Same(view.Layouts[0], LayoutPreviews.Source(view, new GridSpace(160, 100)));
+        // 21:9: its own shape beats a closer area.
+        Assert.Same(wide, LayoutPreviews.Source(view, new GridSpace(172, 72)));
+        // Two equally near: the earliest.
+        var tie = ViewState.Create("t", new GridSpace(100, 100));
+        AddLayout(tie, new GridSpace(400, 100));
+        Assert.Same(tie.Layouts[0], LayoutPreviews.Source(tie, new GridSpace(200, 100)));
+        _ = big;
+    }
+
+    // ---- [S-19602] held, shared, refreshed in place --------------------------------------------------------------
+
+    [Fact]
+    public void S19602_displays_of_one_size_share_one_preview_and_a_refresh_keeps_its_placements_with_new_boxes()
+    {
+        var (view, pair1, _, _, _) = Scene();
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        var previews = new LayoutPreviews();
+        var preview = previews.Shown(view, On(2560, 1600), Cell);
+        Assert.Same(preview, previews.Shown(view, On(2565, 1605), Cell));
+        var placed = preview.Find(pair1.Id)!;
+        var was = placed.Rect;
+
+        view.OnlyLayout().Find(pair1.Id)!.Rect = view.OnlyLayout().Find(pair1.Id)!.Rect with { Y = 0.5 };
+        previews.Refresh(state, _ => On(2560, 1600), Cell);
+
+        Assert.Same(placed, preview.Find(pair1.Id));
+        Assert.NotEqual(was, placed.Rect);
+        Assert.Same(preview, previews.Shown(view, On(2560, 1600), Cell));
+    }
+
+    [Fact]
+    public void S19602_a_refresh_follows_the_views_widgets_and_drops_the_preview_of_a_view_gone_or_shown_nowhere()
+    {
+        var (view, _, _, _, _) = Scene();
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        var previews = new LayoutPreviews();
+        var preview = previews.Shown(view, On(2560, 1600), Cell);
+
+        var added = Natural(Clock, 0.4, 0.8, Display(Made.Width, Made.Height));
+        view.Add(added);
+        view.Remove(view.Widgets[0].Id);
+        previews.Refresh(state, _ => On(2560, 1600), Cell);
+        Assert.Equal(view.Widgets.Select(w => w.Id), preview.Widgets.Select(w => w.Id));
+        Assert.Empty(view.CheckInvariants());
+
+        previews.Refresh(state, _ => null, Cell);
+        Assert.Empty(previews.Held);
+
+        previews.Shown(view, On(2560, 1600), Cell);
+        state.Views.Clear();
+        previews.Refresh(state, _ => On(2560, 1600), Cell);
+        Assert.Empty(previews.Held);
+    }
+
+    // ---- [S-19604] adopted by the first edit ---------------------------------------------------------------------
+
+    [Fact]
+    public void S19604_adopted_the_preview_object_is_the_views_layout_and_a_change_that_threw_takes_it_back()
+    {
+        var (view, pair1, _, _, _) = Scene();
+        var previews = new LayoutPreviews();
+        var preview = previews.Shown(view, On(2560, 1600), Cell);
+        var placed = preview.Find(pair1.Id)!;
+
+        Assert.Same(preview, previews.Adopt(preview));
+        Assert.Same(preview, view.Layouts[1]);
+        Assert.Same(placed, view.Layouts[1].Find(pair1.Id));
+        Assert.False(previews.IsPreview(preview));
+        Assert.Empty(view.CheckInvariants());
+
+        // The change threw and the state was put back as it was (the writer's restore), so the preview is a preview again.
+        view.Arrange([.. view.Widgets], [view.Layouts[0]]);
+        previews.Settle(written: false);
+        Assert.Same(preview, previews.Shown(view, On(2560, 1600), Cell));
+
+        previews.Adopt(preview);
+        previews.Settle(written: true);
+        Assert.Same(preview, previews.Shown(view, On(2560, 1600), Cell));
+        Assert.Empty(previews.Held);
+    }
+
+    [Fact]
+    public void S19604_a_preview_moved_without_its_adoption_is_named()
+    {
+        var (view, pair1, _, _, _) = Scene();
+        var previews = new LayoutPreviews();
+        var preview = previews.Shown(view, On(2560, 1600), Cell);
+        var marks = previews.Marks();
+        Assert.Empty(previews.Moved(marks));
+
+        preview.Find(pair1.Id)!.Rect = preview.Find(pair1.Id)!.Rect with { X = 0.7 };
+
+        Assert.Equal("view 'v' preview 256 x 160", Assert.Single(previews.Moved(marks)));
+    }
+
+    // ---- [S-19613] the seed --------------------------------------------------------------------------------------
+
+    private static SurfaceMetrics Surface(string view, double width, double height, bool settled = true, bool primary = false)
+        => new(view, Display(width, height), 1, settled) { Primary = primary };
+
+    [Fact]
+    public void S19613_a_design_is_bound_by_the_settled_display_that_shows_it_the_primary_first_and_waited_for()
+    {
+        Assert.Equal(2560, LayoutSeed.Of("v", [Surface("v", 1366, 768), Surface("v", 2560, 1440, primary: true)])!.Value.Screen.Display.Width);
+        Assert.Null(LayoutSeed.Of("v", [Surface("v", 1366, 768), Surface("v", 2560, 1440, settled: false, primary: true)]));
+        Assert.Equal(1366, LayoutSeed.Of("v", [Surface("w", 2560, 1440, primary: true), Surface("v", 1366, 768, settled: false), Surface("v", 1366, 768)])!.Value.Screen.Display.Width);
+        Assert.Null(LayoutSeed.Of("v", [Surface("w", 2560, 1440, primary: true)]));
+    }
+
+    [Fact]
+    public void S19613_bound_the_design_is_the_views_one_layout_of_that_grid_fitted_and_its_placements_the_same_objects()
+    {
+        var view = ViewState.Create("v");
+        var design = view.OnlyLayout();
+        var screen = Display(ViewLayout.DesignGrid.Cols * GridGeometry.CellDip, ViewLayout.DesignGrid.Rows * GridGeometry.CellDip);
+        var a = Natural(Clock, 0.1, 0.1, screen);
+        var b = Natural(Clock, a.Rect.Right, 0.1, screen);
+        view.AddRange([a, b]);
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        IReadOnlyList<SurfaceMetrics> surfaces = [Surface(view.Id, 1366, 768, primary: true)];
+        Assert.True(LayoutSeed.Waits(state, surfaces));
+
+        var bound = Assert.Single(LayoutSeed.Bind(state, surfaces, Cell));
+
+        Assert.Equal(new GridSpace(136, 76), bound.Grid);
+        Assert.Same(design, view.OnlyLayout());
+        Assert.True(design.Bound);
+        Assert.Equal(new GridSpace(136, 76), design.Grid);
+        Assert.Same(a, design.Find(a.Id));
+        OnLines(a.Rect, design.Grid, "a");
+        Assert.Equal(a.Rect.Right, b.Rect.X, 9);
+        Assert.False(LayoutSeed.Waits(state, surfaces));
+        Assert.Empty(LayoutSeed.Bind(state, surfaces, Cell));
+    }
+
+    [Fact]
+    public void S19613_a_design_bound_to_its_own_grid_keeps_its_boxes()
+    {
+        var view = ViewState.Create("v");
+        var screen = Display(ViewLayout.DesignGrid.Cols * GridGeometry.CellDip, ViewLayout.DesignGrid.Rows * GridGeometry.CellDip);
+        view.Add(Natural(Clock, 0.3, 0.3, screen));
+        var was = Boxes(view.OnlyLayout());
+
+        LayoutFit.Bind(view.OnlyLayout(), screen, 1, Cell);
+
+        Assert.Equal(was, Boxes(view.OnlyLayout()));
+        Assert.Equal(ViewLayout.DesignGrid, view.OnlyLayout().Grid);
+        Assert.True(view.OnlyLayout().Bound);
+    }
+}

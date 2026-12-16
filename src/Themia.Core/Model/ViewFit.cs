@@ -56,7 +56,7 @@ public static class ViewFit
         var fitted = here with { Width = target.Width, Height = target.Height, Shown = here.Shown };
         var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
         var cards = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
-        var laid = Lay(cards, fitted, s);
+        var laid = LayoutFit.Lay(cards, fitted, s);
         for (var i = 0; i < cards.Count; i++)
         {
             cards[i].Rect = laid[i];
@@ -78,57 +78,5 @@ public static class ViewFit
         // [S-19620] The cards and icons are on the new grid's lines: the layout belongs to it now.
         layout.KeyFrom(LayoutGrids.Of(target), bound: true);
         return true;
-    }
-
-    /// <summary>
-    /// [S-19352] The cards' rects on <paramref name="screen"/>'s grid: each block of touching cards laid by
-    /// <see cref="GridFit.Layout"/> and kept in reach as a block moves (<see cref="BlockGeometry.Move"/>); two blocks that
-    /// would come to overlap where their cards did not are one block, laid again, until none does (the block's fit keeps
-    /// the order of every edge, so it opens no overlap).
-    /// </summary>
-    private static FracRect[] Lay(IReadOnlyList<WidgetInstance> cards, ScreenMetrics screen, double scale)
-    {
-        var rects = cards.Select(w => w.Rect).ToList();
-        var limits = cards.Select(w => SizeFit.Limits(w, screen, WidgetScale.For(w, scale))).ToList();
-        var blocks = Lattice.Touching(rects);
-        var laid = rects.ToArray();
-        while (true)
-        {
-            foreach (var block in blocks)
-            {
-                var boxes = GridFit.Layout([.. block.Select(i => rects[i])], [.. block.Select(i => limits[i])], screen);
-                var delta = BlockGeometry.Move(boxes, 0, 0, screen);
-                for (var k = 0; k < block.Count; k++)
-                {
-                    laid[block[k]] = BlockGeometry.Apply(boxes[k], delta, screen);
-                }
-            }
-
-            if (NewOverlap(blocks, rects, laid) is not { } pair)
-            {
-                return laid;
-            }
-
-            blocks[pair.A].AddRange(blocks[pair.B]);
-            blocks[pair.A].Sort();
-            blocks.RemoveAt(pair.B);
-        }
-    }
-
-    /// <summary>Two blocks (their indexes, the first lower) whose laid cards overlap where they did not before; null for none.</summary>
-    private static (int A, int B)? NewOverlap(List<List<int>> blocks, IReadOnlyList<FracRect> before, IReadOnlyList<FracRect> after)
-    {
-        for (var a = 0; a < blocks.Count; a++)
-        {
-            for (var b = a + 1; b < blocks.Count; b++)
-            {
-                if (blocks[a].Exists(i => blocks[b].Exists(j => Lattice.Overlaps(after[i], after[j]) && !Lattice.Overlaps(before[i], before[j]))))
-                {
-                    return (a, b);
-                }
-            }
-        }
-
-        return null;
     }
 }
