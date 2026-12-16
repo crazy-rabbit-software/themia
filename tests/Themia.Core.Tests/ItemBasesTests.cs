@@ -97,6 +97,22 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
+    public void S18656_a_thin_row_whose_words_give_way_is_its_thin_row_down_to_its_lead_and_its_end()
+    {
+        var shape = new ItemShape(Lead: true, Subtitle: false, End: false, Bar: false, Note: false, Controls: 1);
+        var face = ItemBases.Face(ItemBase.Thin, shape, 80, 52);
+        var giving = ItemBases.ThinGivingWay(shape, 80, 52);
+
+        // The natural, the most and the one line of the thin row stand; only its least narrows, to the lead and the end in the inset.
+        Assert.Equal((face.Natural, face.Max, face.KeepsHeight), (giving.Natural, giving.Max, giving.KeepsHeight));
+        Assert.Equal(new SizeDip(FamilyShape.Icon + FamilySpace.GlyphGap + 52 + (2 * FamilySpace.Inset), face.Min.Height), giving.Min);
+        Assert.True(giving.Min.Width < face.Min.Width);
+
+        // No lead: the end alone.
+        Assert.Equal(52 + (2 * FamilySpace.Inset), ItemBases.ThinGivingWay(shape with { Lead = false }, 80, 52).Min.Width);
+    }
+
+    [Fact]
     public void S18648_the_thin_row_button_has_its_own_smaller_size_with_room_over_and_under()
     {
         // WR-45 (owner, 2026-12-10): "in the thin row the button should have a different size."

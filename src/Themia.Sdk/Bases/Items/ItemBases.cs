@@ -133,4 +133,15 @@ public static class ItemBases
         var least = Math.Max(ItemLayout.LeastWidth, Math.Ceiling(ItemSliders.Middle(itemBase, shape.Slider, ItemLayout.LineRoom(widestLine, whole)) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
         return WidgetSizing.Range(new(least, h), new(Math.Max(ItemLayout.NaturalWidth, least), h), new(Math.Max(ItemLayout.MostWidth, least), h)) with { KeepsHeight = true };
     }
+
+    /// <summary>
+    /// [S-18656] A single thin row whose words give way: <see cref="Face"/>'s thin row, its least only its lead and its
+    /// <paramref name="end"/> in the inset, the title (and a line after it) cut by its ellipsis and then gone as the card narrows.
+    /// </summary>
+    public static WidgetSizing ThinGivingWay(ItemShape shape, double widestLine, double end)
+    {
+        var face = Face(ItemBase.Thin, shape, widestLine, end);
+        var lead = shape.Lead ? LeadSide(ItemBase.Thin) + FamilySpace.GlyphGap : 0;
+        return face with { Min = face.Min with { Width = Math.Ceiling(lead + end + (2 * FamilySpace.Inset)) } };
+    }
 }
