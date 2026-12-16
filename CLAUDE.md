@@ -92,6 +92,10 @@ Themia.exe --check displays <outDir>   # one view on two stand-in displays, the 
            # each showing its own layout or a preview (card edges on grid-line pixels): showing stores nothing, the first move
            # on the preview stores exactly that layout, a size change stores nothing and the old size shows the old layout
            # byte for byte, the seed bound once to the first display; PASS or FAIL [S-855] [S-19100] [S-19602]..[S-19613]
+Themia.exe --render layouts <outDir> [--displays WxH@scale,..]   # the ready-made views (Home, Work) as a new PC stores them on common
+           # screens (default 2560x1440@1, 1920x1080@1, 1920x1080@1.25, 1366x768@1, 3440x1440@1, 3840x2160@1.5): a fresh first-run state
+           # on a real host and one stand-in display, the seed bound by the fit, the sample machine; <view>-<w>x<h>@<scale>.png
+           # (transparent where no card is) and layouts.json, each widget's cells and whether it is wholly inside the area [S-19613]
 Themia.exe --render layout-editor <out.png> [waitMs] [--empty]
 Themia.exe --render showcase-views [<statePath>]   # one view per widget kind at its min, natural and max; quit Themia first
 Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a store scene: a whole desktop of widgets
