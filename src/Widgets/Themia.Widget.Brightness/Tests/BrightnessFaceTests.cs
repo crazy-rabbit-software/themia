@@ -22,7 +22,10 @@ public sealed class BrightnessFaceTests
         // WR-19: the volume and the brightness, items of one base, stand at one size; both thin rows by default.
         Assert.Equal(BrightnessStyle.Thin, new BrightnessConfig().Style);
         var volume = ModuleCatalog.Of(new WidgetId("volume")).Sizing(new VolumeConfig());
-        Assert.Equal(volume.Natural, Sizing(BrightnessStyle.Thin).Natural);
+        Assert.Equal((volume.Min, volume.Natural), (Sizing(BrightnessStyle.Thin).Min, Sizing(BrightnessStyle.Thin).Natural));
+
+        // [S-18656] The thin row's name gives way: the sun, the slider's least 80 and the value, 181.
+        Assert.Equal(181, Sizing(BrightnessStyle.Thin).Min.Width);
     }
 
     [Fact]
