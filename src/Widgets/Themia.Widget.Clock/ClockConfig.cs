@@ -2,14 +2,16 @@ using System.Text.Json.Serialization;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
 using Themia.Widget.Clock;
 
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-6011] The clock's styles ([S-1483]): the same time, seven looks. The first is the
-/// default; an unknown stored name is repaired to it ([S-6004]).
+/// [S-6011] The clock's styles ([S-1483]): the same time, six faces of its own and [S-6025] the three item bases. The first is
+/// the default; an unknown stored name is repaired to it ([S-6004]).
 /// </summary>
 [JsonConverter(typeof(StyleJsonConverter<ClockStyle>))]
 public enum ClockStyle
@@ -28,6 +30,15 @@ public enum ClockStyle
 
     /// <summary>[S-6014] The time alone, in the regular weight: no label, seconds or offset.</summary>
     Minimal = 5,
+
+    /// <summary>[S-6025] The thin row item: the time as one item on one line.</summary>
+    Thin = 6,
+
+    /// <summary>[S-6025] The row item.</summary>
+    Row = 7,
+
+    /// <summary>[S-6025] The tile.</summary>
+    Tile = 8,
 }
 
 /// <summary>[S-1485] The offset line under the date: none, from UTC, or from the machine's own zone.</summary>
@@ -73,13 +84,42 @@ public sealed class ClockParts : IPartTable<ClockPart>
     public static bool StartsHidden(ClockPart part) => part == ClockPart.Seconds;
 }
 
-public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSetting>, IContentAligned, IDrawsItems, IHasParts<ClockPart>
+public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSetting>, IContentAligned, IDrawsItems, IHasParts<ClockPart>, IItemBase
 {
-    /// <summary>[S-6573] Only the flip clock's cards are items (<c>FlipCard</c>); every other face is the card's own text.</summary>
-    bool IDrawsItems.DrawsItems => Style == ClockStyle.Flip;
+    /// <summary>[S-6573] The flip clock's cards are items (<c>FlipCard</c>), and a base style's item ([S-6025]); every other face is the card's own text.</summary>
+    bool IDrawsItems.DrawsItems => Style == ClockStyle.Flip || OnBase is not null;
 
     /// <summary>[S-6581] Its one block aligns; where it sits when nothing was chosen.</summary>
     ContentAlign IContentAligned.DefaultAlign => ContentAlign.Center;
+
+    /// <summary>[S-6025] An item on a base is the base's layout: it does not align.</summary>
+    bool IContentAligned.AlignApplies => OnBase is null;
+
+    /// <summary>[S-6025] The item base a base style draws its one item on; null for the clock's own faces.</summary>
+    [JsonIgnore]
+    public ItemBase? OnBase => Style switch
+    {
+        ClockStyle.Thin => ItemBase.Thin,
+        ClockStyle.Row => ItemBase.Row,
+        ClockStyle.Tile => ItemBase.Tile,
+        _ => null,
+    };
+
+    ItemBase IItemBase.Base
+    {
+        get => OnBase ?? ItemBase.Row;
+        set => Style = value switch
+        {
+            ItemBase.Thin => ClockStyle.Thin,
+            ItemBase.Tile => ClockStyle.Tile,
+            _ => ClockStyle.Row,
+        };
+    }
+
+    // [S-18686] Its base is its Style picker: no base line beside it.
+    bool IItemBase.OffersBase => false;
+
+    ReadoutText? ITileValue.TileWidest(Locale locale) => ClockItem.Worst(this, locale, RegionFormat.Current.Use24Hour);
 
     /// <summary>[S-6000] The clock's look; what was its face.</summary>
     public ClockStyle Style { get; set; } = ClockStyle.Digital;
@@ -92,6 +132,9 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
         StyleOption.Of(ClockStyle.Flip, ClockStr.Styles_Clock_Flip.Local(), 0xE8A9),
         StyleOption.Of(ClockStyle.Word, ClockStr.Styles_Clock_Words.Local(), 0xE8D2),
         StyleOption.Of(ClockStyle.Minimal, ClockStr.Styles_Clock_Minimal.Local(), 0xE738),
+        BaseStyles.Thin(ClockStyle.Thin),
+        BaseStyles.Row(ClockStyle.Row),
+        BaseStyles.Tile(ClockStyle.Tile),
     ];
 
     IReadOnlyList<StyleOption> IStyled.Styles => ClockStyles;

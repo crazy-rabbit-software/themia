@@ -74,10 +74,11 @@ public sealed partial class ContentAlignmentTests
     [Fact]
     public void S6581_some_styles_of_a_kind_align_and_others_do_not()
     {
-        // Every face of the clock has one block to place.
+        // Every face of the clock's own has one block to place; [S-6025] its item on a base takes none.
         foreach (var style in Enum.GetValues<ClockStyle>())
         {
-            Assert.True(ContentAlignment.Applies(Widget(new WidgetId("clock"), (int)style)), $"{style}");
+            var onBase = style is ClockStyle.Thin or ClockStyle.Row or ClockStyle.Tile;
+            Assert.Equal(!onBase, ContentAlignment.Applies(Widget(new WidgetId("clock"), (int)style)));
         }
 
         // [S-723] [S-16957] An item's parts stand where the item base puts them: the weather summary (an item alone) and the

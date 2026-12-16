@@ -21,7 +21,7 @@ internal static class ClockStyleRender
 {
     private const string Scope = "clock-style-check";
 
-    private static readonly string[] Styles = ["digital", "analog", "stacked", "flip", "word", "minimal"];
+    private static readonly string[] Styles = ["digital", "analog", "stacked", "flip", "word", "minimal", "thin", "row", "tile"];
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
