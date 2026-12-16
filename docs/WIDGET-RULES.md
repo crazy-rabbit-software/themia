@@ -422,6 +422,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
     dark and light: a picture edge to edge, its chip, an item over a scrim at its foot or under it, a hover item; the
     mixer's apps as thin rows with no percent and the mute at the row's end; rain and sun on the metric bases):
     "Looks good".
+  - 2026-12-17, "Now playing Stacked and Full art on the picture base: keep them?" (each beside its own layout: the
+    cover edge to edge with the Side's row under it or over its foot, the row keeping its size while only the cover
+    grows; the natural 383 x 443 and 383 x 383 against 244 x 320 and 300 x 224; at the least the cover whole,
+    156 x 216 and 156 x 156): "Looks good".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
