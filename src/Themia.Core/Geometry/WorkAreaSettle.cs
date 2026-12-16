@@ -74,7 +74,8 @@ public static class WorkAreaSettle
     /// <summary>
     /// [S-855] [S-19609] The layouts the surfaces show, each with the screen of its first surface as every surface showing
     /// it shares it (<see cref="GridGeometry.Shared"/>); a layout one of whose surfaces is not writable ([S-854]) left out.
-    /// A view's one layout is shown by every surface that shows the view.
+    /// [S-19610] Every layout of the view a surface shows (<see cref="LayoutScreens.Shows"/>); one no surface shows has no
+    /// work area to settle in.
     /// </summary>
     public static IEnumerable<(ViewLayout Layout, ScreenMetrics Screen)> LayoutsShown(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
@@ -87,7 +88,14 @@ public static class WorkAreaSettle
                 continue;
             }
 
-            yield return (view.Layouts[0], GridGeometry.Shared(showing.First().Screen, showing.Select(s => s.Screen)));
+            foreach (var layout in view.Layouts)
+            {
+                var on = showing.Where(s => LayoutScreens.Shows(s, layout)).ToList();
+                if (on.Count > 0)
+                {
+                    yield return (layout, GridGeometry.Shared(on[0].Screen, on.Select(s => s.Screen)));
+                }
+            }
         }
     }
 

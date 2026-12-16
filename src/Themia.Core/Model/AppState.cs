@@ -332,6 +332,37 @@ public sealed partial class ViewState : IJsonOnDeserialized
         }
     }
 
+    /// <summary>
+    /// [S-19610] <paramref name="widget"/>, placed on <paramref name="on"/> (its box there, this very object), joins the view,
+    /// last in every layout's drawing order; every other layout places it at the box <paramref name="boxOn"/> gives it there
+    /// (a desktop icon's: the arrival rule on that layout's grid, <see cref="Desktop.DesktopArrivals"/>). The one add whose
+    /// caller names every layout's box; the block spread (<see cref="Add(IReadOnlyList{WidgetInstance}, ViewLayout, Func{ViewLayout, LayoutMetrics}, Func{ViewLayout, (double X, double Y)?}?)"/>)
+    /// is every other widget's.
+    /// </summary>
+    public void Add(WidgetInstance widget, ViewLayout on, Func<ViewLayout, FracRect> boxOn)
+    {
+        ArgumentNullException.ThrowIfNull(widget);
+        ArgumentNullException.ThrowIfNull(on);
+        ArgumentNullException.ThrowIfNull(boxOn);
+        if (!_layouts.Contains(on))
+        {
+            throw new ArgumentException("a layout that is not one of this view's", nameof(on));
+        }
+
+        if (_widgets.Contains(widget.Widget))
+        {
+            throw new ArgumentException("a widget the view holds already", nameof(widget));
+        }
+
+        var elsewhere = _layouts.Where(l => !ReferenceEquals(l, on)).Select(l => (Layout: l, Box: boxOn(l))).ToList();
+        _widgets.Add(widget.Widget);
+        on.Place(widget);
+        foreach (var (layout, box) in elsewhere)
+        {
+            layout.Place(new WidgetInstance(widget.Widget) { Rect = box });
+        }
+    }
+
     /// <summary>[S-19600] Widget <paramref name="id"/> leaves the view, out of every layout. False when the view has none.</summary>
     public bool Remove(string id) => RemoveAll(w => string.Equals(w.Id, id, StringComparison.Ordinal)) > 0;
 

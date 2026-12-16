@@ -7876,10 +7876,8 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   view and a paste land through it ([S-75]); copies pasted into their originals' view stand by the originals on each other
   layout as they do where they were pasted (the same offset in cells), anything else at its relative place; a move inside
   one view moves on the layout it lands on alone ([S-1590]). A file's layout that misses a widget gets it by the spread
-  from the first layout that has a box for it ([S-03]). Still to come: desktop icons that arrive, a fence's new icons and
-  the display fallbacks' stand-ins are spread on the other layouts' own grids' screens, not their displays' metrics
-  (stage 3c gives an icon its own arrival on each layout, [S-19610]); with one layout per view in the app (until
-  [S-19602]) no other layout exists yet. Tests `LayoutSpreadTests.S19606_`, `ViewInvariantsTests.S19606_`,
+  from the first layout that has a box for it ([S-03]). A desktop icon is not spread: it arrives on each layout by the
+  arrival rule ([S-19610]). Tests `LayoutSpreadTests.S19606_`, `ViewInvariantsTests.S19606_`,
   `LayoutsFileTests.S19606_`.
 - **[S-19607]** **A widget deleted is deleted from every layout** (WR-96). Its undo brings it back on each
   layout at the box it had there. Built 2026-12-16: a delete, a cut pasted into another view and a drag handed to a
@@ -7891,12 +7889,27 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   switches the resolution, a dock's first low mode, mirror mode, a remote session).
 - **[S-19609]** *(planned)* **One view on several displays:** displays of one size show one layout (the shared work area
   of [S-855] and [S-19101] counts among them alone); displays of different sizes each show their own.
-- **[S-19610]** *(planned)* **Desktop icons and fences:** an icon widget's cell and a fence's box are per layout; which
+- **[S-19610]** **Desktop icons and fences:** an icon widget's cell and a fence's box are per layout; which
   icons a view shows ([S-5525]) and what a fence holds ([S-13000]) are the view's. A desktop item that arrives gets a
   cell on every saved layout at once (WR-95, for icons), by the arrival rule ([S-5520]) on that layout's grid; on the
   display it was dropped on, at the drop. A fence rolled up keeps its open box in the layout, never a height in its config
   (built 2026-12-16, [S-13012]: `RolledUp` is the view's, every layout keeps its open box and the fence stands in that box's
-  title rows, `FenceCells.Standing`).
+  title rows, `FenceCells.Standing`). Built 2026-12-16: an icon that joins a view (an arrival of the reconcile, a fill
+  of a view set to All, a stand-in, an icon a fence lets go of) gets a spot on every layout by the arrival rule on that
+  layout's screen (`DesktopArrivals`: the display's that shows it, else its own grid's screen, [S-19605]), one room per
+  layout for the whole change so two arrivals never share a spot: the layout a drop names at the drop point, every other
+  at its first free spot; a layout with no free spot gives it the relative place of its cell on the first layout that had
+  one (overlapping, as widgets may); no layout with room leaves it unplaced, as before. An icon that joins into a fence
+  (a fence's rules, a drop on it, `MoveIn`) stands at that fence's corner on every layout and each layout's fence lays it
+  on its cell there (`AppHost.LayFences` lays every layout, one no display shows on its own grid's screen). Moved out of
+  its fence on one layout (`DesktopFences.Land`), the icon is free on every layout: on the others it leaves that fence's
+  cell for the first free spot by the arrival rule (`DesktopArrivals.StandFree`). Auto arrange packs the layouts the
+  displays show and leaves another layout's icons where they are (`DesktopGrid.Packs`); the work-area settles walk the
+  layouts the displays show (`WorkAreaSettle.LayoutsShown`, by `LayoutScreens.Shows`). A stand-in's record names the layout
+  it was given on by its grid (`DesktopFallback.Columns`, `Rows`): moved off its cell there it is the user's own, a move on
+  another layout does not count; a record of a layout its view does not have is dropped loudly at load. The undo snapshot
+  holds every layout's boxes and the fences' items ([S-884]). Tests `DesktopLayoutsTests.S19610_`,
+  `DesktopEdgeTests.S5560_stand_in_records_are_repaired_at_load`.
 - **[S-19611]** *(planned)* **The edit bar names the layout that is open** (its size, or "Preview from" and the source's
   size); a view's card on the Views page lists its layouts, each with Delete and "Remake from …". A layout is never
   deleted by itself.

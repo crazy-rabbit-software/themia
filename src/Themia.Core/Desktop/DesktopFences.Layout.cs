@@ -321,6 +321,19 @@ public static partial class DesktopFences
         }
 
         var after = Places(layout, keyed.Select(KeyOf));
+
+        // [S-19610] Membership is the view's: an icon that left its fence here is free on every other layout too, where it
+        // stood on that fence's cell; there it takes a free spot by the arrival rule. One that went in is laid by the fence
+        // there (the caller lays every layout's fences).
+        var left = keyed.Where(w => before[KeyOf(w)].Fence is not null && after[KeyOf(w)].Fence is null).Select(w => w.Id).ToHashSet(StringComparer.Ordinal);
+        if (left.Count > 0)
+        {
+            foreach (var other in layout.View.Layouts.Where(l => !ReferenceEquals(l, layout)))
+            {
+                DesktopArrivals.StandFree(other, left);
+            }
+        }
+
         return icons.Count(w => Changed(w) || !Lattice.Same(rects[w.Id], w.Rect));
         bool Changed(WidgetInstance w) => KeyOf(w).Length > 0 && before[KeyOf(w)] != after[KeyOf(w)];
     }

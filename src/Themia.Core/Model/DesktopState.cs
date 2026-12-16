@@ -48,9 +48,15 @@ public sealed class DesktopFallback
     /// <summary>The view it was laid into: the primary display's then.</summary>
     public string View { get; set; } = string.Empty;
 
+    /// <summary>[S-19610] The columns of the grid of the layout it was laid into: the view's layout of that grid.</summary>
+    public int Columns { get; set; }
+
+    /// <summary>[S-19610] The rows of that grid.</summary>
+    public int Rows { get; set; }
+
     /// <summary>The item's key ([S-5510]).</summary>
     public string Item { get; set; } = string.Empty;
 
-    /// <summary>The cell it was given: moved off it, the widget is the user's own.</summary>
+    /// <summary>The cell it was given on that layout: moved off it, the widget is the user's own.</summary>
     public Themia.Core.Geometry.FracRect Rect { get; set; }
 }

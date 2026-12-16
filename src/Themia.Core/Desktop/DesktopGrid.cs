@@ -229,25 +229,26 @@ public static class DesktopGrid
     }
 
     /// <summary>
-    /// [S-5594] Auto arrange over every view <paramref name="surfaces"/> show: each view once, for the first
-    /// writable surface showing it (list the primary first; [S-854]: a surface not settled is left alone),
-    /// its icons packed (<see cref="Pack"/>) at <paramref name="cell"/>. Pure.
+    /// [S-5594] [S-19610] Auto arrange over every layout <paramref name="surfaces"/> show (<see cref="LayoutScreens.Shows"/>):
+    /// each layout once, for the first writable surface showing it (list the primary first; [S-854]: a surface not settled is
+    /// left alone), its free icons packed (<see cref="Pack"/>) at <paramref name="cell"/>. A layout no surface shows keeps its
+    /// icons where they are. Pure.
     /// </summary>
     public static List<(WidgetInstance Widget, FracRect Rect)> Packs(AppState state, IReadOnlyList<SurfaceMetrics> surfaces, SizeDip cell)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(surfaces);
         var moves = new List<(WidgetInstance Widget, FracRect Rect)>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var seen = new HashSet<ViewLayout>(ReferenceEqualityComparer.Instance);
         foreach (var surface in surfaces)
         {
-            if (!seen.Add(surface.ViewId) || !surface.Writable || state.FindView(surface.ViewId) is not { } view)
+            if (!surface.Writable || state.FindView(surface.ViewId)?.Layouts.FirstOrDefault(l => LayoutScreens.Shows(surface, l)) is not { } layout
+                || !seen.Add(layout))
             {
                 continue;
             }
 
             // [S-13042] A fence's icons are its own to lay: Auto arrange packs the free ones.
-            var layout = view.Layouts[0];
             var icons = DesktopFences.FreeIcons(layout);
             if (icons.Count == 0)
             {
