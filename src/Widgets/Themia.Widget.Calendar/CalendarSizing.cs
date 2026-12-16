@@ -198,7 +198,7 @@ public static class CalendarSizing
     /// reaches at an hour's one fixed size (a row's optimal, whole cells), the last cut by the card's foot,
     /// <see cref="MinHours"/>..<see cref="HoursInDay"/> (the hours follow the card: a taller one shows more of the day).
     /// </summary>
-    public static int HoursIn(double available, ItemGrid grid) => ItemSize.Count(available, Hour, grid.Down, 1, HoursInDay);
+    public static int HoursIn(double available, ItemGrid grid) => ItemSize.Count(available, Hour, grid, 1, HoursInDay);
 
     /// <summary>
     /// [S-15671] The day's hour rows in a room <paramref name="available"/> tall, from the first row's top to the card's foot:
@@ -208,7 +208,7 @@ public static class CalendarSizing
     public static RowReach DayHours(double available, ItemGrid grid)
     {
         var room = double.IsFinite(available) ? Math.Max(0, available) : 0;
-        return new RowReach(ItemSize.Optimal(Hour, grid.Down), HoursIn(room, grid), grid.Raster) { Room = room };
+        return new RowReach(ItemSize.Optimal(Hour, grid), HoursIn(room, grid), grid.Raster) { Room = room };
     }
 
     /// <summary>
@@ -219,7 +219,7 @@ public static class CalendarSizing
     public static double DayBandRow(DayBandFit band, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(band);
-        return band.Lines > 0 ? ItemSize.Optimal(Math.Max(Hour, band.Lines * band.LineHeight), grid.Down) : 0;
+        return band.Lines > 0 ? ItemSize.Optimal(Math.Max(Hour, band.Lines * band.LineHeight), grid) : 0;
     }
 
     /// <summary>[S-11543] [S-15671] The day's height over its hours: its band row on the card's top edge (the hours run to the foot).</summary>
@@ -331,7 +331,7 @@ public static class CalendarSizing
     /// [S-11545] [S-12815] The day strip's band on <paramref name="grid"/>: its day items from the card's top edge, their heads
     /// at the card's inset over their marks, grown to end on a grid line, the chosen day's rows right under it.
     /// </summary>
-    public static double StripBand(ItemGrid grid) => grid.Down.Whole(FamilySpace.Inset + Strip);
+    public static double StripBand(ItemGrid grid) => grid.Whole(FamilySpace.Inset + Strip);
 
     /// <summary>[S-11545] The day strip's height over the chosen day's rows: its band on the default grid (100).</summary>
     public static double WeekRowsOver => StripBand(ItemGrid.Default());

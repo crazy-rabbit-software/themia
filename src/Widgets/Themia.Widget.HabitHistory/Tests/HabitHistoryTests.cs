@@ -87,26 +87,6 @@ public sealed class HabitHistoryTests
     }
 
     [Fact]
-    public void S19332_on_stretched_cells_a_box_follows_them_and_its_mark_stays_square_in_the_middle()
-    {
-        var plain = HabitHeatmap.Plan(300, perHabit: true, ItemGrid.Default());
-        var stretched = HabitHeatmap.Plan(300 * 1.34, perHabit: true, new ItemGrid(10) { StretchAcross = 1.34, StretchDown = 1.2 });
-
-        // As many weeks as on square cells, each box as many cells, each stretched; the name row down too.
-        Assert.Equal(plain.Weeks, stretched.Weeks);
-        Assert.Equal(plain.History, stretched.History);
-        Assert.Equal(plain.Box * 1.34, stretched.Box, 9);
-        Assert.Equal(plain.Box * 1.2, stretched.Tall, 9);
-        Assert.Equal(plain.Name * 1.2, stretched.Name, 9);
-        Assert.Equal(plain.Block * 1.2, stretched.Block, 9);
-
-        // The mark keeps its shape: square, its box's shorter side less the gap, the padding round it centring it.
-        Assert.Equal((plain.Box * 1.2) - HabitHeatmap.Gap, stretched.Cell, 9);
-        Assert.Equal(stretched.Box, stretched.Cell + (2 * stretched.Pad), 9);
-        Assert.Equal(stretched.Tall, stretched.Cell + (2 * stretched.PadDown), 9);
-    }
-
-    [Fact]
     public void S19223_the_cells_keep_their_size_at_every_card_size_and_the_last_habit_is_cut_by_the_foot()
     {
         var grid = ItemGrid.Default();

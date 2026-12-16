@@ -293,9 +293,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// <summary>[S-850] The content scale on the layout's basis: the widget's own times the display's widget scale.</summary>
     private double _contentScale = 1.0;
 
-    /// <summary>The scale the content is drawn at: the content scale (a display shows its layout at zoom 1, [S-19602]).</summary>
-    private double DrawScale => _contentScale;
-
     private FracRect _dragStartRect;
     private Point _dragStartPoint;
 
@@ -792,16 +789,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     public double CellPitch
         => GridGeometry.CellDip / (_contentScale > 0 && double.IsFinite(_contentScale) ? _contentScale : 1);
 
-    /// <inheritdoc />
-    /// <remarks>Always (1, 1): nothing is stretched ([S-19602]); the member goes with the stretch's last readers.</remarks>
-    public (double Across, double Down) CellStretch => (1, 1);
-
     /// <summary>[S-663] [S-12830] The slot the view hears: <paramref name="width"/> × <paramref name="height"/> of its own DIPs on this card's grid.</summary>
     private WidgetArea AreaOf(double width, double height)
-    {
-        var (across, down) = CellStretch;
-        return new WidgetArea(width, height, CellPitch, XamlRoot?.RasterizationScale ?? 1) { StretchAcross = across, StretchDown = down };
-    }
+        => new(width, height, CellPitch, XamlRoot?.RasterizationScale ?? 1);
 
     /// <summary>
     /// [S-2460] A step of the selection's resize as a block: the card shows <paramref name="rect"/>, nothing stored until the
@@ -848,7 +838,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             return;
         }
 
-        var s = DrawScale > 0 ? DrawScale : 1;
+        var s = _contentScale > 0 ? _contentScale : 1;
         corners.ApplyCorners(new CornerRadius(_insideRadius / s));
     }
 
@@ -858,7 +848,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// </summary>
     private void FitContent()
     {
-        var scale = DrawScale;
+        var scale = _contentScale;
         if (Math.Abs(scale - 1.0) < 0.0001)
         {
             _content.Width = double.NaN;

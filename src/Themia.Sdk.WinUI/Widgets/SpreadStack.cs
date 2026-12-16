@@ -69,8 +69,8 @@ public partial class SpreadStack : Panel
 
     private bool Down => _orientation == Orientation.Vertical;
 
-    /// <summary>[S-19305] The grid along the stack: its rows are whole cells of the axis they repeat on.</summary>
-    private ItemGrid Axis() => Down ? ItemGrids.Of(this).Down : ItemGrids.Of(this).Across;
+    /// <summary>The grid along the stack: its rows are whole cells of it.</summary>
+    private ItemGrid Axis() => ItemGrids.Of(this);
 
     /// <summary>The shown parts and the slots the last arrange gave them along the stack, first to last.</summary>
     public IReadOnlyList<(UIElement Part, ItemSlot Slot)> Laid { get; private set; } = [];

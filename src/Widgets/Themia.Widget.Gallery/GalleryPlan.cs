@@ -57,10 +57,10 @@ public sealed record GalleryPlan(
 
         return config.Style switch
         {
-            GalleryStyle.Grid => Many(GalleryMode.Grid, Cells(area.Width, GalleryConfig.DefaultColumns, area.StretchAcross) * Cells(area.Height, config.EffectiveRows, area.StretchDown), area, available) with
+            GalleryStyle.Grid => Many(GalleryMode.Grid, Cells(area.Width, GalleryConfig.DefaultColumns) * Cells(area.Height, config.EffectiveRows), area, available) with
             {
-                Columns = Cells(area.Width, GalleryConfig.DefaultColumns, area.StretchAcross),
-                Rows = Cells(area.Height, config.EffectiveRows, area.StretchDown),
+                Columns = Cells(area.Width, GalleryConfig.DefaultColumns),
+                Rows = Cells(area.Height, config.EffectiveRows),
             },
             GalleryStyle.Scatter => Many(GalleryMode.Scatter, ShownIn(area), area, available),
             GalleryStyle.Mosaic => Many(GalleryMode.Mosaic, ShownIn(area), area, available),
@@ -89,8 +89,8 @@ public sealed record GalleryPlan(
     /// </summary>
     public static int ShownIn(WidgetArea area)
     {
-        static int Along(double length, double stretch) => double.IsFinite(length) ? (int)Math.Floor((length + Gap + LayoutMath.Tolerance) / ((CellSide * Stretch(stretch)) + Gap)) : 0;
-        return Math.Clamp(Math.Max(1, Along(area.Width, area.StretchAcross)) * Math.Max(1, Along(area.Height, area.StretchDown)), 1, GalleryConfig.MaxShown);
+        static int Along(double length) => double.IsFinite(length) ? (int)Math.Floor((length + Gap + LayoutMath.Tolerance) / (CellSide + Gap)) : 0;
+        return Math.Clamp(Math.Max(1, Along(area.Width)) * Math.Max(1, Along(area.Height)), 1, GalleryConfig.MaxShown);
     }
 
     /// <summary>[S-11207] The gap between grid cells.</summary>
@@ -103,18 +103,14 @@ public sealed record GalleryPlan(
     public static double GridLength(int count) => (count * (CellSide + Gap)) - Gap;
 
     /// <summary>
-    /// [S-11207] [S-14410] [S-14500] [S-19333] How many grid cells a length holds at their side (that much longer on
-    /// stretched cells, <paramref name="stretch"/>: the same cells as where the view was made) and gap
+    /// [S-11207] [S-14410] [S-14500] How many grid cells a length holds at their side and gap
     /// (<see cref="GalleryConfig.MinCells"/>..<see cref="GalleryConfig.MaxCells"/>; the cells stretch to fill it): the
     /// card's, never a setting; before the box is measured, <paramref name="unmeasured"/>.
     /// </summary>
-    public static int Cells(double length, int unmeasured, double stretch = 1)
+    public static int Cells(double length, int unmeasured)
         => double.IsFinite(length) && length > 0
-            ? Math.Clamp((int)Math.Floor((length + Gap + LayoutMath.Tolerance) / ((CellSide * Stretch(stretch)) + Gap)), GalleryConfig.MinCells, GalleryConfig.MaxCells)
+            ? Math.Clamp((int)Math.Floor((length + Gap + LayoutMath.Tolerance) / (CellSide + Gap)), GalleryConfig.MinCells, GalleryConfig.MaxCells)
             : unmeasured;
-
-    /// <summary>[S-19333] How much longer a grid cell is on its axis (the card's stretched cells, [S-19305]); 1 where none is.</summary>
-    private static double Stretch(double stretch) => double.IsFinite(stretch) && stretch > 0 ? stretch : 1;
 
     /// <summary>
     /// [S-11207] [S-14500] The gallery's sizes (headerless, its default): the grid's cells of 96, 4 apart, full-bleed, a new

@@ -96,8 +96,8 @@ public static class FenceGrid
     public static int RowsOf(int count, int columns) => count <= 0 ? 0 : ((count - 1) / Math.Max(1, columns)) + 1;
 
     /// <summary>
-    /// How many whole <paramref name="cell"/>s <paramref name="length"/> holds (float noise forgiven, and [S-19329] a
-    /// hundredth of a cell: a body of stretched boxes put on whole device pixels may stand a fraction of a pixel short).
+    /// How many whole <paramref name="cell"/>s <paramref name="length"/> holds (float noise forgiven, and a hundredth of a
+    /// cell: a body put on whole device pixels may stand a fraction of a pixel short of its boxes).
     /// </summary>
     private const double FitSlack = 0.01;
 
@@ -128,10 +128,8 @@ public static class FenceGrid
     /// </summary>
     public static (double Title, SizeDip Box) OnGrid(SizeDip cell, ItemGrid grid)
     {
-        // [S-19329] Counted on the cells where the view was made, each as long as the grid stands on its axis (the host's
-        // fence cells on a stretched display, AppHost's Cells): the title bar down, a box across and down.
-        double Whole(double length, ItemGrid axis) => GridCells.Up(length / grid.Pitch) * axis.Span(1);
-        return (Whole(TitleDip, grid.Down), new SizeDip(Whole(cell.Width, grid.Across), Whole(cell.Height, grid.Down)));
+        double Whole(double length) => GridCells.Up(length / grid.Pitch) * grid.Pitch;
+        return (Whole(TitleDip), new SizeDip(Whole(cell.Width), Whole(cell.Height)));
     }
 
     /// <summary>

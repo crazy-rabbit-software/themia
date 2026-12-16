@@ -108,9 +108,8 @@ internal sealed partial class FenceView
         name.MaxLines = 2;
         var root = new Grid { Background = Fluent.Clear() };
 
-        // [S-14263] A cell of the body is one of the fence's items (its box on the icon grid), reported as one; [S-19339] an
-        // icon's cell, its icon at the top as Windows draws it.
-        ItemMark.Mark(root, ItemContent.Icon);
+        // [S-14263] A cell of the body is one of the fence's items (its box on the icon grid), reported as one.
+        ItemMark.Mark(root);
         var tile = new FileIconCell(root, Look, DesktopCell.Icon(DesktopCell.Current));
         tile.Stack.Children.Add(name);
         var cell = new Cell { Key = key, Tile = tile, Name = name };

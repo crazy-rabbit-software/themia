@@ -13,13 +13,7 @@ public readonly record struct WidgetArea(double Width, double Height, double Cel
 {
     /// <summary>[S-12830] The grid the view's items lay on, at <paramref name="scale"/> (none given: the area's own).</summary>
     public ItemGrid Grid(double scale = 0)
-        => new(Cell, double.IsFinite(scale) && scale > 0 ? scale : Scale) { StretchAcross = StretchAcross, StretchDown = StretchDown };
-
-    /// <summary>[S-19305] How much longer the grid's cells are across than <see cref="Cell"/> (<see cref="ItemGrid.StretchAcross"/>).</summary>
-    public double StretchAcross { get; init; } = 1;
-
-    /// <summary>[S-19305] How much longer the grid's cells are down than <see cref="Cell"/> (<see cref="ItemGrid.StretchDown"/>).</summary>
-    public double StretchDown { get; init; } = 1;
+        => new(Cell, double.IsFinite(scale) && scale > 0 ? scale : Scale);
 
     /// <summary>False before the first layout pass (or for a degenerate box): there is nothing to lay out in yet.</summary>
     public bool IsMeasured => IsUsable(Width) && IsUsable(Height);

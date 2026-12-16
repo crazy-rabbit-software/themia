@@ -146,7 +146,7 @@ public static class FolderLayout
         ArgumentNullException.ThrowIfNull(config);
         return ItemSize.Optimal(config.Style is FolderStyle.Grid or FolderStyle.Icons
             ? RowRules.CellBoxHeight(CellIcon, config.Style == FolderStyle.Grid)
-            : RowOf(config), grid.Down);
+            : RowOf(config), grid);
     }
 
     /// <summary>[S-11203] What stands over the items for <paramref name="config"/>, from the card's top edge, in whole cells (<see cref="Over"/>).</summary>
@@ -223,7 +223,7 @@ public static class FolderLayout
     /// card's foot (the cells of the grid and the icons keep the inset: their marks stand inside it).
     /// </summary>
     public static RowReach Reach(double height, ItemGrid grid, double row = RowHeight)
-        => ItemSize.Reach(height, row, grid.Down);
+        => ItemSize.Reach(height, row, grid);
 
     /// <summary>
     /// [S-17330] A row's natural height: the list's is its density's (the item base's one row: Compact 28, Regular 60), the

@@ -60,9 +60,8 @@ internal sealed partial class CalendarView
         var barLine = CalendarFit.ChipLine;
         var bandLines = Math.Min(CalendarFit.LaneCount(bars), 1);
 
-        // [S-19326] The heads and the band end on a grid line counted on the card's cells down (LineRules.Under: as many
-        // cells as where the view was made, each stretched), so the hours under them are the same rows on a display whose
-        // cells are taller.
+        // The heads and the band end on a grid line of the card's grid (LineRules.Under), so the hours under them stand on
+        // its rows.
         var heads = CalendarSizing.WeekHead + (bandLines * barLine);
         var headsTop = FamilySpace.ContentTop + Math.Max(0, _area.Height - height);
         var over = _area.IsMeasured ? Math.Max(heads, LineRules.Under(_area.Grid(XamlRoot?.RasterizationScale ?? 1), headsTop, heads)) : heads;
@@ -220,10 +219,9 @@ internal sealed partial class CalendarView
                 column.Children.Add(marks);
             }
 
-            // [S-12831] Each day is one of the strip's items: its column's whole band; [S-19339] it holds a list of its own,
-            // its head and its events from its top.
+            // [S-12831] Each day is one of the strip's items: its column's whole band.
             var item = new Border { Child = column, Background = Family.Brush(ColourRole.Clear) };
-            ItemMark.Mark(item, ItemContent.List);
+            ItemMark.Mark(item);
             SetColumn(item, c);
             grid.Children.Add(item);
         }

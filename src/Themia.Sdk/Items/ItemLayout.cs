@@ -346,30 +346,28 @@ public static class ItemLayout
 
     /// <summary>
     /// [S-16954] An item's one size in <paramref name="style"/> on <paramref name="grid"/> (its natural in whole cells); 0 on
-    /// the axis that follows the card. [S-19305] Its width in whole cells across, its height in whole cells down.
+    /// the axis that follows the card.
     /// </summary>
     public static (double Width, double Height) Size(ItemStyle style, ItemShape shape, ItemCells cells, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(cells);
-        var (across, down) = (grid.Across, grid.Down);
         return style switch
         {
             // [S-16942] A kind's own column (the forecast's 60), the stack of its parts' height: the row list has no base's cells.
-            ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? throw new ArgumentException("A row list is a kind's own columns: it states their width.", nameof(cells)), across), ItemSize.Optimal(ColumnNatural(shape), down)),
-            ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), down)),
-            ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), down)),
+            ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? throw new ArgumentException("A row list is a kind's own columns: it states their width.", nameof(cells)), grid), ItemSize.Optimal(ColumnNatural(shape), grid)),
+            ItemStyle.ColumnList => (0, ItemSize.Optimal(CompactNatural(shape), grid)),
+            ItemStyle.DenseList => (0, ItemSize.Optimal(DenseNatural(shape), grid)),
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
-            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, across), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), down)) : TileLayout.Size(grid),
-            ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, down)),
-            _ => (ItemSize.Optimal(AcrossWidth, across), ItemSize.Optimal(ListNatural(shape), down)),
+            ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
+            ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),
+            _ => (ItemSize.Optimal(AcrossWidth, grid), ItemSize.Optimal(ListNatural(shape), grid)),
         };
     }
 
     /// <summary>
     /// [S-16634] The gap between two items: <paramref name="blocks"/> grid cells (0..<see cref="MostGap"/>; 0 touching).
-    /// [S-19324] On an axis of the grid (<see cref="ItemGrid.Across"/>, <see cref="ItemGrid.Down"/>) each block as long as a cell stands there.
     /// </summary>
-    public static double GapOf(int blocks, ItemGrid grid) => grid.Span(Math.Clamp(blocks, 0, MostGap));
+    public static double GapOf(int blocks, ItemGrid grid) => Math.Clamp(blocks, 0, MostGap) * grid.Pitch;
 
     /// <summary>[S-16945] Whether <paramref name="style"/> takes the block gap: every arrangement but the table, whose rows touch.</summary>
     public static bool TakesGap(ItemStyle style) => style != ItemStyle.Table;
@@ -383,8 +381,8 @@ public static class ItemLayout
         var (w, h) = Size(ItemStyle.List, shape, ItemCells.Base, grid);
         return count > 1
             && double.IsFinite(width) && double.IsFinite(height)
-            && height + LayoutMath.Tolerance < (2 * h) + GapOf(gap, grid.Down)
-            && width + LayoutMath.Tolerance >= (2 * w) + GapOf(gap, grid.Across);
+            && height + LayoutMath.Tolerance < (2 * h) + GapOf(gap, grid)
+            && width + LayoutMath.Tolerance >= (2 * w) + GapOf(gap, grid);
     }
 
     /// <summary>
@@ -400,9 +398,8 @@ public static class ItemLayout
         count = Math.Max(0, count);
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         height = double.IsFinite(height) ? Math.Max(0, height) : 0;
-        // [S-19324] The gap across between columns, down between lines: each block a cell as long as it stands there.
-        var gAcross = TakesGap(style) ? GapOf(gap, grid.Across) : 0;
-        var gDown = TakesGap(style) ? GapOf(gap, grid.Down) : 0;
+        // The gap across between columns and down between lines.
+        var g = TakesGap(style) ? GapOf(gap, grid) : 0;
         var (w, h) = Size(style, shape, cells, grid);
         var raster = grid.Raster;
 
@@ -416,7 +413,7 @@ public static class ItemLayout
                 break;
             case ItemStyle.Grid:
                 // [S-16944] The whole columns the width holds at the card's one width, the room past them empty (WR-4).
-                columns = Math.Max(1, (int)Math.Floor((width + gAcross + LayoutMath.Tolerance) / (w + gAcross)));
+                columns = Math.Max(1, (int)Math.Floor((width + g + LayoutMath.Tolerance) / (w + g)));
                 (across, pitch) = (false, h);
                 break;
             case ItemStyle.Table:
@@ -432,7 +429,6 @@ public static class ItemLayout
                 break;
         }
 
-        var g = across ? gAcross : gDown;
         var lines = columns > 1 ? (count + columns - 1) / columns : count;
         var viewport = Math.Max(0, (across ? width : height) - header);
         var lay = new ItemLay(style, across, columns, pitch, g, lines, 0, header, []) { Viewport = viewport };
@@ -463,8 +459,8 @@ public static class ItemLayout
                 }
                 else if (style == ItemStyle.Grid)
                 {
-                    var x = ItemSize.OnPixels(c * (w + gAcross), raster);
-                    boxes.Add(new ItemPlace(index, x, start, ItemSize.OnPixels((c * (w + gAcross)) + w, raster) - x, length));
+                    var x = ItemSize.OnPixels(c * (w + g), raster);
+                    boxes.Add(new ItemPlace(index, x, start, ItemSize.OnPixels((c * (w + g)) + w, raster) - x, length));
                 }
                 else
                 {

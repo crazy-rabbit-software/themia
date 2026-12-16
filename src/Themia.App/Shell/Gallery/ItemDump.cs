@@ -50,12 +50,7 @@ internal static class ItemDump
             w.WriteNumber("cell", Math.Round(card.CellPitch, 4));
             w.WriteNumber("scale", card.XamlRoot?.RasterizationScale ?? 1);
 
-            // How much longer the card's grid cells are across and down: 1 each since nothing is stretched ([S-19602]);
-            // the fields stay until the stretch's last readers go (stage 4).
-            var (across, down) = card.CellStretch;
-            w.WriteNumber("across", Math.Round(across, 4));
-            w.WriteNumber("down", Math.Round(down, 4));
-            var grid = new ItemGrid(card.CellPitch) { StretchAcross = across, StretchDown = down };
+            var grid = new ItemGrid(card.CellPitch);
 
             // [S-14301] Where the card's content stands across: the alignment it draws where its kind aligns in its style
             // ([S-6583]), else centred (the owner's "Centred is fine": the leftover shared alike on both sides).
@@ -72,11 +67,9 @@ internal static class ItemDump
             var heads = new List<Rect>();
             var holds = new List<(FrameworkElement Part, Rect Box)>();
             var messages = new List<(MessageView View, Rect Box)>();
-            var bars = new List<Rect>();
-            var spans = new List<Rect>();
             if (card.View is { } view)
             {
-                Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars, spans);
+                Walk(card, view, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
             }
 
             // [S-19321] Every part drawn out of its shape: a picture or a drawing stretched to fill a box of another
@@ -91,7 +84,7 @@ internal static class ItemDump
             // the view: it is the card's message as a view's own is, judged by the same rules.
             foreach (var own in card.OwnMessages())
             {
-                Walk(card, own, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars, spans);
+                Walk(card, own, new Rect(0, 0, card.ActualWidth, card.ActualHeight), insideItem: false, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
             }
 
             var groups = new Dictionary<DependencyObject, int>();
@@ -118,7 +111,7 @@ internal static class ItemDump
                     var natural = KitItemFace.FaceOf(row) is { } face && Themia.Sdk.Items.ItemDensities.IsRow(face.Arrangement)
                         ? Themia.Sdk.Items.ItemLayout.RowNatural(Themia.Sdk.Items.ItemDensities.Of(face.Arrangement))
                         : Themia.Sdk.Kit.FamilyShape.RowHeight(row.Lines);
-                    w.WriteNumber("o", Math.Round(ItemSize.Optimal(natural, grid.Down), 2));
+                    w.WriteNumber("o", Math.Round(ItemSize.Optimal(natural, grid), 2));
                 }
 
                 // [S-16438] An item drawn as a cell of fixed size (the item base's Grid and Row list): the checks read a line
@@ -126,12 +119,6 @@ internal static class ItemDump
                 if (item is Themia.Sdk.WinUI.Items.ItemView { Arrangement: Themia.Sdk.Items.ItemStyle.Grid or Themia.Sdk.Items.ItemStyle.RowList })
                 {
                     w.WriteBoolean("cell", true);
-                }
-
-                // [S-19339] An item that holds a list of its own or an icon's cell: the stretch check judges it by that rule.
-                if (ItemMark.ContentOf(item) is not ItemContent.One and var content)
-                {
-                    w.WriteString("content", content == ItemContent.List ? "list" : "icon");
                 }
 
                 if (cut)
@@ -156,7 +143,7 @@ internal static class ItemDump
                 w.WriteString("t", part.GetType().Name);
                 Box(w, box);
 
-                // [S-19321] A text's letters, as the texts in the items have them: what keeps its shape on stretched cells.
+                // [S-19321] A text's letters, as the texts in the items have them.
                 if (Letters(card, part) is { } letters && Intersect(letters, box) is { } shown)
                 {
                     w.WritePropertyName("ink");
@@ -315,29 +302,6 @@ internal static class ItemDump
 
             w.WriteEndArray();
 
-            // [S-19336] Each bar as it shows in the card (a list's, a tile's, a seek bar): a part that has a length, which the
-            // stretch check reads as content where it judges what fills a stretched box.
-            w.WriteStartArray("bars");
-            foreach (var box in bars)
-            {
-                w.WriteStartObject();
-                Box(w, box);
-                w.WriteEndObject();
-            }
-
-            w.WriteEndArray();
-
-            // [S-19339] Each span of time (a timeline's event block): what stands in it is the span's, its text at its start.
-            w.WriteStartArray("spans");
-            foreach (var box in spans)
-            {
-                w.WriteStartObject();
-                Box(w, box);
-                w.WriteEndObject();
-            }
-
-            w.WriteEndArray();
-
             w.WriteStartArray("distort");
             foreach (var (what, box) in distorted)
             {
@@ -464,7 +428,7 @@ internal static class ItemDump
     }
 
     /// <summary>The items and the free ink under <paramref name="node"/>, each as it shows inside <paramref name="clip"/> (card coordinates).</summary>
-    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages, List<Rect> bars, List<Rect> spans)
+    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages)
     {
         if (node is UIElement { Visibility: not Visibility.Visible } || node is UIElement { Opacity: <= 0 })
         {
@@ -516,18 +480,6 @@ internal static class ItemDump
                 holds.Add((fe, shown.Value));
             }
 
-            // [S-19336] A part whose length is the layout's to give (a bar's track, a seek bar), inside an item or not.
-            if (fe is ChartBar or MusicSeekBar)
-            {
-                bars.Add(shown.Value);
-            }
-
-            // [S-19339] A block that is a length of time.
-            if (SpanMark.IsSpan(fe))
-            {
-                spans.Add(shown.Value);
-            }
-
             if (fe is TextBlock { IsTextTrimmed: true })
             {
                 cuts.Add(shown.Value);
@@ -558,7 +510,7 @@ internal static class ItemDump
         var n = VisualTreeHelper.GetChildrenCount(node);
         for (var i = 0; i < n; i++)
         {
-            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, bars, spans);
+            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
         }
     }
 

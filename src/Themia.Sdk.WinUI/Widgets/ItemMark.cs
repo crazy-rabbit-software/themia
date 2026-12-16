@@ -12,56 +12,12 @@ namespace Themia.App.Widgets;
 public static class ItemMark
 {
     private static readonly MarkTable Items = new();
-    private static readonly ConditionalWeakTable<FrameworkElement, object> Contents = [];
 
     /// <summary>Mark <paramref name="element"/> as one of its widget's items.</summary>
     public static void Mark(FrameworkElement element) => Items.Mark(element);
 
-    /// <summary>
-    /// [S-19339] Mark <paramref name="element"/> as an item whose content is not one item's (<paramref name="content"/>): the
-    /// layout dump writes it, so the stretch check judges it by its own rule, not as one item's content centred in its cells.
-    /// </summary>
-    public static void Mark(FrameworkElement element, ItemContent content)
-    {
-        Items.Mark(element);
-        Contents.AddOrUpdate(element, content);
-    }
-
     /// <summary>Whether <paramref name="node"/> is an item.</summary>
     public static bool IsItem(DependencyObject? node) => Items.Has(node);
-
-    /// <summary>[S-19339] What <paramref name="node"/>, an item, holds: one item's content unless it was marked otherwise.</summary>
-    public static ItemContent ContentOf(DependencyObject? node)
-        => node is FrameworkElement element && Contents.TryGetValue(element, out var content) ? (ItemContent)content : ItemContent.One;
-}
-
-/// <summary>[S-19339] What an item holds, where it is not one item's content standing centred in its cells.</summary>
-public enum ItemContent
-{
-    /// <summary>One item's content.</summary>
-    One,
-
-    /// <summary>A list of its own (a day's events), standing from the item's top, the room under its last.</summary>
-    List,
-
-    /// <summary>A desktop icon's cell, its icon at the cell's top as Windows draws it.</summary>
-    Icon,
-}
-
-/// <summary>
-/// [S-19339] A block that is a length of time (a calendar's event on a timeline): its text stands at its start and a taller
-/// block shows more of it, so the layout dump (<c>--layout-json</c>'s <c>spans</c>) and the stretch check read what stands in
-/// it as the span's, not as the item's under it.
-/// </summary>
-public static class SpanMark
-{
-    private static readonly MarkTable Spans = new();
-
-    /// <summary>Mark <paramref name="element"/> as a span of time.</summary>
-    public static void Mark(FrameworkElement element) => Spans.Mark(element);
-
-    /// <summary>Whether <paramref name="node"/> is a span of time.</summary>
-    public static bool IsSpan(DependencyObject? node) => Spans.Has(node);
 }
 
 /// <summary>
