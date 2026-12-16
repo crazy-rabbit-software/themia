@@ -54,7 +54,7 @@ releases everything.
   `VideoStreamParts`, the page's Controls and Details cards) and nothing else decide them: `Controls` (shown on a new card:
   invisible until hovered) gates every hover part; `Status` (left out on a new card, because the original had no chrome)
   gates the chip. Only the decode size follows the card's area. Debug: `--state sample` (the item shown) and `plain` (the
-  pointer away: the chip alone). Tests `StreamChromeTests.S1312_S18710_`.
+  pointer away: the chip alone). Tests `StreamChromeTests.S1312_the_chrome_is_the_picture_bases_`.
 - **[S-11208]** Converted to the sizing ([S-2438]): the picture keeps its
   **Shape** (a menu line: 16:9, the default, 4:3, 1:1 or Free; a quarter turn of Rotation stands it
   up): with a shape a new card and its least take the stream's shape (a new one 320 wide, `VideoStreamSizing`);
@@ -63,7 +63,7 @@ releases everything.
   160 × 120 (a new one 320 × 240). The stream's own frame size is not read for it (the sizing is the config's alone): the
   user picks the shape that matches the camera. Its least is the picture base's for the parts the chrome draws
   (root [S-18715]: the item's 220 wide, the chip, a band of picture and the item's 30), widened to that in its shape (16:9:
-  220 × 124). Tests `StreamChromeTests.S18715_`. No tier shows or hides the strip, the controls or the chip.
+  220 × 124). Tests `StreamChromeTests.S11208_with_the_chip_`. No tier shows or hides the strip, the controls or the chip.
 - **[S-1313]** What the chrome says (`StreamChromeRules`): "LIVE" for an open stream, "every 10 s"
   in interval mode, "connecting" before the first frame, "reconnecting n" after the n-th failure in
   a row (reset by a frame), "paused"; frame age "now" / "4 s ago" / "2 min ago" / "3 h ago";
