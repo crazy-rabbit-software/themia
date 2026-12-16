@@ -138,49 +138,6 @@ public readonly record struct ScreenMetrics
     public ScreenMetrics Local() => this with { Origin = default };
 
     public bool IsUsable => Width > 0 && Height > 0 && double.IsFinite(Width) && double.IsFinite(Height);
-
-    private readonly Themia.Sdk.SizeDip? _shown;
-
-    /// <summary>
-    /// The display the layout is painted on, its own size in DIPs: what a card's box, a point of the surface and the
-    /// grid's drawn lines are counted in (<see cref="GridGeometry.PaintedCell"/>, <see cref="GridGeometry.FractionAt"/>,
-    /// <see cref="GridGeometry.PointAt"/>). <see cref="Width"/> and <see cref="Height"/> are the layout's, which every
-    /// rule counts in. The layout's own size unless set.
-    /// </summary>
-    public Themia.Sdk.SizeDip Shown
-    {
-        get => _shown ?? new Themia.Sdk.SizeDip(Width, Height);
-        init => _shown = new Themia.Sdk.SizeDip(GridGeometry.Extent(value.Width), GridGeometry.Extent(value.Height));
-    }
-
-    /// <summary>
-    /// [S-19304] The one zoom content is drawn at on this display, the same on both axes: the tighter of the display's two
-    /// axes against the layout's (<see cref="Width"/> × <see cref="Height"/>, the screen the view was made on), so nothing
-    /// is drawn wider or taller than its shape and nothing needs more room than it had there. 1 where the two are one size.
-    /// </summary>
-    public double Zoom => Ratios is { } r ? Math.Min(r.Across, r.Down) : 1;
-
-    /// <summary>
-    /// [S-19305] How much longer the layout's cells are drawn across than the zoom makes them: the grid is stretched over the
-    /// display, the content is not (1 on the axis the zoom is taken from).
-    /// </summary>
-    public double StretchAcross => Ratios is { } r ? r.Across / Math.Min(r.Across, r.Down) : 1;
-
-    /// <summary>[S-19305] How much longer the layout's cells are drawn down than the zoom makes them (<see cref="StretchAcross"/>).</summary>
-    public double StretchDown => Ratios is { } r ? r.Down / Math.Min(r.Across, r.Down) : 1;
-
-    /// <summary>The display's size over the layout's on each axis; null where either is no size.</summary>
-    private (double Across, double Down)? Ratios
-        => IsUsable && Shown is { Width: > 0, Height: > 0 } shown && double.IsFinite(shown.Width) && double.IsFinite(shown.Height)
-            ? (shown.Width / Width, shown.Height / Height)
-            : null;
-
-    /// <summary>
-    /// [S-19302] The display as a layout of its own: its own size, grid and no zoom, the same corner, allowed area and bars.
-    /// For what pictures widgets on the display's own grid rather than a view's (the widget gallery, a page's preview).
-    /// </summary>
-    public ScreenMetrics DisplayLayout()
-        => new(Shown.Width, Shown.Height) { Allowed = Allowed, Origin = Origin, Bars = Bars, Display = Display };
 }
 
 /// <summary>

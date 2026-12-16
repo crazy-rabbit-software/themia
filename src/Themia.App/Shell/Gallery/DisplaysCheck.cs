@@ -160,7 +160,7 @@ internal static class DisplaysCheck
                     {
                         // [S-19624] The last grid line before the visible desktop's right: under a cell short of it, never past it.
                         var ends = box.X + box.Width;
-                        var pitch = GridGeometry.CellDip * surface.Metrics.Shown.Width / surface.Metrics.Width;
+                        var pitch = GridGeometry.CellDip;
                         Check(ends <= work.X + work.Width + Rounding && ends > work.X + work.Width - pitch - Rounding,
                             $"{name}: the layout's right on the grid is the last line before the visible desktop's right (x {work.X + work.Width:0.#}): the card at it ends at x {ends:0.#}");
                     }

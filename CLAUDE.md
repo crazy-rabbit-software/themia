@@ -57,8 +57,6 @@ Themia.exe --render widget <Kind> <out.png> [w h] [--theme light|dark] [--state 
            [--trend none|arrow] [--span n]   # a single metric drawing that trend (its graph is --style graphBehind|graphBelow), its graph over that span [S-19400]
            [--layout-json <out.json>]   # every card's item boxes, grid pitch and the ink outside its items [S-12831]
            [--hover fx,fy] [--pressed fx,fy]   # the item or control at that point of every card (fractions) as under the pointer [S-12831]
-           [--cells across,down]   # as on a display whose grid cells are that much longer (1,1.2: down): the box that much
-           # larger, the content at the same zoom, the card's CellStretch that pair; --layout-json adds the stretch [S-19320]
            # scripts/item-check.py, scripts/gap-check.py and scripts/stretch-check.py judge the kinds against docs/WIDGET-RULES.md (exit 1 on a finding)
 Themia.exe --render widget-batch <jobs.json> [--theme dark] [--timeout s]   # many --render widget renders in one process [S-14340]:
            # {"jobs": [{"id", "args": [<what follows --render widget>]}]}; the checks' renders go through it (scripts/renders.py)
@@ -90,17 +88,15 @@ Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|appe
 Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,
            # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
            # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
-           # a view shown on the other display with nothing stored moved, PASS or FAIL [S-855] [S-19100]
-Themia.exe --check screen-fit <outDir>   # one view made on 1920x1080 on stand-ins of other sizes and shapes: zoom, stretch,
-           # gestures and placement on the view's grid, a fence's cells, a resize storing nothing, Fit to this display with
-           # fit-before-*/fit-after-* pictures, PASS or FAIL [S-19340]..[S-19355]
+           # a view shown on the other display with nothing stored moved; then one view on two stand-ins of different sizes,
+           # each showing its own layout or a preview (card edges on grid-line pixels): showing stores nothing, the first move
+           # on the preview stores exactly that layout, a size change stores nothing and the old size shows the old layout
+           # byte for byte, the seed bound once to the first display; PASS or FAIL [S-855] [S-19100] [S-19602]..[S-19613]
 Themia.exe --render layout-editor <out.png> [waitMs] [--empty]
 Themia.exe --render showcase-views [<statePath>]   # one view per widget kind at its min, natural and max; quit Themia first
 Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a store scene: a whole desktop of widgets
            # to one PNG of exactly screen × scale px (default 2) [S-1074]; store/capture.ps1 draws every scene of store/scenes.json
            # a scene widget may carry "selected": true; a "readyMade" entry too (all its widgets) [S-11860]
-           # "madeOn": {"width","height"} at the root: the widgets' "at" are DIPs on that screen, the picture is
-           # that view drawn on "screen" (stretched, one zoom, as a display shows it) [S-19308]
 Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>] [--theme light|dark] [--edit]   # a ready-made
            # group placed, as a scene; --edit: edit mode, the placed widgets selected; no state: its "sample" preview [S-2475]
 Themia.exe --check inline <out.txt>   # every widget's inline box (add row, rename, title, search) open over its rest
@@ -215,7 +211,11 @@ One window per display, not per widget: every widget on a screen shares one tran
 surface that is the desktop itself ([S-5501]), clipped with `SetWindowRgn` to the work area. Geometry is stored as whole 10-DIP cells of its layout's grid (`"grid"`, or `"design"` until a display binds
 it, [S-19620]) and held in memory as fractions of that grid's screen (the whole monitor in whole cells), counted from
 the corner of the display's visible desktop (`ScreenMetrics.Origin`, [S-19100]): a point of a surface becomes a place in the layout only through
-`GridGeometry.FractionAt`/`FractionOf`/`PointAt`, a card's box only through `PaintedCell`.
+`GridGeometry.FractionAt`/`FractionOf`/`PointAt`, a card's box only through `PaintedCell`. A view owns its widgets and
+holds one layout per screen size ([S-19600], [S-19601]): a display shows the layout of its own grid at zoom 1, or a
+preview the fit makes from the nearest saved one (`AppHost.ShownLayout`, `LayoutPreviews`, `LayoutFit`; never stored,
+nothing stretched, [S-19602], [S-19603]); every geometry write takes its layout inside its `Mutate` from
+`AppHost.EditLayout`, which saves a preview by its first edit in the same undo step ([S-19604]).
 
 Adding a widget or a provider is creating its folder: run `scripts/new-module.ps1` (it writes the
 project, the module class with its descriptor, the config, a view stub, the 40 locale files, the

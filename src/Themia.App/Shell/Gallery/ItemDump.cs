@@ -50,8 +50,8 @@ internal static class ItemDump
             w.WriteNumber("cell", Math.Round(card.CellPitch, 4));
             w.WriteNumber("scale", card.XamlRoot?.RasterizationScale ?? 1);
 
-            // [S-19320] How much longer the card's grid cells are across and down (a display of another shape than the
-            // screen the view was made on, --cells): 1 each on the screen it was made on.
+            // How much longer the card's grid cells are across and down: 1 each since nothing is stretched ([S-19602]);
+            // the fields stay until the stretch's last readers go (stage 4).
             var (across, down) = card.CellStretch;
             w.WriteNumber("across", Math.Round(across, 4));
             w.WriteNumber("down", Math.Round(down, 4));

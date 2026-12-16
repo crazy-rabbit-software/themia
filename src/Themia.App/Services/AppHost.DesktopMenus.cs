@@ -751,6 +751,6 @@ internal sealed partial class AppHost
         }
 
         var metrics = surface.Metrics;
-        DesktopBackgroundMenu(surface, new Point(metrics.Shown.Width / 2, metrics.Shown.Height / 2), classic);
+        DesktopBackgroundMenu(surface, new Point(metrics.Width / 2, metrics.Height / 2), classic);
     }
 }

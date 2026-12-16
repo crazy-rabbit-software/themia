@@ -89,7 +89,7 @@ public static class LocalGrid
     }
 
     /// <summary>
-    /// The target box in the surface's DIPs (the display's, <see cref="ScreenMetrics.Shown"/>), on the lines the grid
+    /// The target box in the surface's DIPs (the layout's, which the display shows at zoom 1), on the lines the grid
     /// draws: what the local grid lights and measures from. Empty for an unusable screen.
     /// <para>
     /// [S-19620] At <paramref name="rasterScale"/> every edge is on the device pixel a card's edge there is painted at
@@ -120,7 +120,7 @@ public static class LocalGrid
         }
 
         var (cols, rows) = GridGeometry.GridDims(screen);
-        return Math.Max(0, radiusCells) * Math.Max(screen.Shown.Width / cols, screen.Shown.Height / rows);
+        return Math.Max(0, radiusCells) * Math.Max(screen.Width / cols, screen.Height / rows);
     }
 
     /// <summary>

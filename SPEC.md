@@ -2416,8 +2416,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   `AppHost.ReorderView`). Opened: **Name** (a text box, `ViewOps.Rename`, [S-1707]), **Icon** (the icon picker, its
   default the initials, [S-903]), **Colour** ([S-3810]), **Desktop icons** (All, Chosen, None; while Chosen the list of
   the desktop's items to tick, [S-5529]), **Show on this display** (a command as the view bar's
-  chip, greyed where it is shown; which view a display shows is the Display page's setting, [S-2314]) and, where it
-  applies, **Fit to this display** ([S-19350]). Then **Add a
+  chip, greyed where it is shown; which view a display shows is the Display page's setting, [S-2314]); Fit to this
+  display is gone ([S-19350] retired 2026-12-16). Then **Add a
   view** ([S-1065]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
   (`view:<id>/name`).
 - **[S-2314]** **Display** (Karpo's Displays, `DisplayThing`): under **Displays** every connected display in Windows'
@@ -5790,9 +5790,9 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   and Max and lands on the grid's nearest line between, one cell at a time on every axis ([S-14500])
   (`GridGeometry.Settle(…, limits)`); a fixed axis does not move. Shift+arrows obey the same, a press
   one cell (`KeyboardNudge.Resize(…, limits)`).
-- **[S-2446]** **Layout on any display.** Geometry stays fractions of the view's layout, the screen it was made on
-  ([S-01], [S-02], [S-19300]); a display paints it stretched over itself and draws the content at one zoom ([S-19302],
-  [S-19304]), so the sizing is counted in the layout's DIPs on every display. Where the stored rect comes out outside
+- **[S-2446]** **Layout on any display.** Geometry stays fractions of the layout a display shows, the screen of its
+  grid ([S-01], [S-02], [S-19601]); a display draws the layout of its own size, or a preview of one, at zoom 1 ([S-19602],
+  until 2026-12-16 one layout stretched over every display), so the sizing is counted in the layout's DIPs on every display. Where the stored rect comes out outside
   the sizing there (a changed config, a hand-edited file), the card is painted in the stored rect fitted into the sizing, anchored at
   its top-left, then kept in reach as any rect
   ([S-09]) (`SizeFit.Shown`, in `PositionCard`; the card's `LiveRect` is that box, so
@@ -7625,50 +7625,50 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   gallery's well still shows the display's wallpaper from the display's corner. A picture of the desktop on a page (the
   Appearance preview, the style picker) draws from its own corner. Chrome (the edit bar, flyouts, notices) stays in the
   display's own DIPs (`GridGeometry.AllowedDips` adds the origin).
-- **[S-19300]** **A view remembers the screen it was made on** (owner, 2026-12-13: "i would like them to actually stretch
+- **[S-19300]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]; a layout is keyed by its grid, [S-19601].)* **A view remembers the screen it was made on** (owner, 2026-12-13: "i would like them to actually stretch
   or the whole screen / grid to scale"): since 2026-12-16 ([S-19620]) the screen of its layout's grid
   (`ViewLayout.Screen`: columns × 10 by rows × 10 DIPs; `"grid"` in the file), until then its size in DIPs (`madeOn`).
   Its widgets' fractions are of that screen, its grid the one that screen has. A design (a layout no display has bound,
   `"design"`) is "not made on any yet"; a grid of no or of an absurd size is read as a design, loudly ([S-19620]), never
   migrated. A copy of the view (Duplicate, an import, `CopyFrom`) takes it, a design's mark too; an undo never unbinds a
   layout (a view an undo brings back has the grid it had; a fit is undone, [S-19354]). Tests `ScreenFitTests.S19300_`.
-- **[S-19301]** **A view takes its made-on screen once metrics settle** ([S-854]): a view whose layout is a design is
+- **[S-19301]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]; a design is bound by the seed, [S-19613].)* **A view takes its made-on screen once metrics settle** ([S-854]): a view whose layout is a design is
   bound to the grid of the display showing it (its whole cells, [S-19621]) the first time that display's metrics settle,
   its boxes put on the nearest lines of that grid in the same mutation ([S-19620]); shown on several at that moment, the
   primary's if it shows the view (waiting for it), else the first settled one (`ViewScreens.Assign`, run first in every
   mutation's settle, before anything writes geometry by the views' metrics). Tests `ScreenFitTests.S19301_`,
   `LayoutGridTests.S19620_`.
-- **[S-19302]** **A display shows a view as its layout stretched over itself** (`GridGeometry.ViewScreen`): the view's
+- **[S-19302]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603], at zoom 1: `GridGeometry.ViewScreen` and `ScreenMetrics.Shown` are gone.)* **A display shows a view as its layout stretched over itself** (`GridGeometry.ViewScreen`): the view's
   metrics keep the layout's size (`ScreenMetrics.Width`/`Height`, the made-on screen: every rule of the grid, the sizing
   and placement counts in it) and carry the display's own (`ScreenMetrics.Shown`). Only the doors (`FractionAt`,
   `FractionOf`, `PointAt`, `PaintedCell`, `AllowedDips`) and what is drawn in the display's DIPs (the grid lines, the
   local grid, chrome) read `Shown`; the origin stays the display's ([S-19100]). A picture on a page (the gallery, the
   Appearance preview, the style picker) is on the display's own grid (`ScreenMetrics.DisplayLayout`). Tests `ScreenFitTests.S19302_`.
-- **[S-19303]** **A card is painted in its stored fraction on every display**, both axes, no clamp of a display's own:
+- **[S-19303]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **A card is painted in its stored fraction on every display**, both axes, no clamp of a display's own:
   the cards that touch where the view was made touch on every display, none overlaps, none leaves the screen.
   Tests `ScreenFitTests.S19303_`; the picture check of the scene render (`madeOn`, [S-19308]).
-- **[S-19304]** **One zoom, never a distortion** (owner, 2026-12-13: "it should not stretch the elements in a way that
+- **[S-19304]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: no zoom, `ScreenMetrics.Zoom` is gone.)* **One zoom, never a distortion** (owner, 2026-12-13: "it should not stretch the elements in a way that
   their contents are distorted"): a card's content is drawn at its content scale ([S-850]) times the display's one zoom,
   `ScreenMetrics.Zoom` = min(W/W0, H/H0), both axes alike (`WidgetCard.ApplyContentScale`; a change of the zoom fits the
   content again). Tests `ScreenFitTests.S19304_`.
-- **[S-19305]** **Items are whole cells of the stretched grid** (owner: "a text may be a little longer or shorter because
+- **[S-19305]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: `ScreenMetrics.StretchAcross`/`StretchDown` are gone; a card's `CellStretch` is (1, 1) until stage 4 takes the item grid's stretch out.)* **Items are whole cells of the stretched grid** (owner: "a text may be a little longer or shorter because
   less fits"): the grid's cell is stretched across by (W/W0)/Zoom and down by (H/H0)/Zoom (`ScreenMetrics.StretchAcross`,
   `StretchDown`); a widget's area carries both (`WidgetArea.StretchAcross`/`StretchDown`, `IGridCellHost.CellStretch`), and
   `ItemGrid.Across`/`Down` count an item's whole cells on that axis (`ItemLayout.Size`, `TileLayout.Size`, `ItemSize.RowsOf`,
   `RowsAboveOf`, `NaturalOf`): a row stands as many stretched cells tall as it has cells, a list shows the same rows as
   where it was made. A fence's cells are the stretched icon boxes. Every kind's own layout counts the same way
   ([S-19324]..[S-19335], [S-19338]); the stretch check judges it ([S-19323], [S-19337], [S-19339], WR-88). Tests `ScreenFitTests.S19305_`.
-- **[S-19306]** **A fixed-shape face stays centred** (owner: "the shape of an image or icon should keep its aspect
+- **[S-19306]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **A fixed-shape face stays centred** (owner: "the shape of an image or icon should keep its aspect
   rati[o]"): a gauge, a glyph, a picture keeps its shape at the one zoom in the stretched box, centred as in any box
   larger than its shape.
-- **[S-19307]** **Editing on a stretched display edits the view's grid**: a move, a resize, a placement settles on the
+- **[S-19307]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]; a gesture writes the layout its display shows, saving a preview first, [S-19604].)* **Editing on a stretched display edits the view's grid**: a move, a resize, a placement settles on the
   made-on grid through the doors, so what lands is whole cells of the view's layout on every display.
   Tests `ScreenFitTests.S19307_`.
-- **[S-19308]** **A scene may name the screen its view was made on** (`"madeOn": {"width", "height"}` at the root, beside
+- **[S-19308]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: a scene's boxes are on its `screen`, `madeOn` is gone.)* **A scene may name the screen its view was made on** (`"madeOn": {"width", "height"}` at the root, beside
   `screen`): the widgets' `at` are DIPs on that screen, and the picture is that view drawn on `screen` as a display shows
   it ([S-19302]); the wallpaper's stand-in display is `screen`. Without it the boxes are on `screen` itself. Tests
   `SceneParserTests.S19308_`.
-- **[S-19320]** **A widget render may stand on stretched cells** (`--render widget … --cells <across>,<down>`, Debug): the
+- **[S-19320]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: `--cells` is gone.)* **A widget render may stand on stretched cells** (`--render widget … --cells <across>,<down>`, Debug): the
   card is drawn as on a display whose grid cells are that much longer across and down than the screen its view was made
   on (the pair over its smaller, so the one zoom is 1): its box its size times the stretch per axis, its content at the
   same scale, its `CellStretch` that pair. `--layout-json` writes what it writes for any card (the item boxes, the pitch,
@@ -7680,7 +7680,7 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   shape to keep and is never named. A text names its letters' box (`ink`).
 - **[S-19322]** **The catalog says how each look takes a larger box** (`rooms`: each style's sizing room, `""` the
   default config's; `Face` a face that scales as one, [S-17100]; after it the axes it keeps, `keepsHeight`, `keepsWidth`).
-- **[S-19323]** **The stretch check** (`scripts/stretch-check.py`, WR-88): every kind, in its first state in each style, at
+- **[S-19323]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: the stretch check (`scripts/stretch-check.py`) is gone.)* **The stretch check** (`scripts/stretch-check.py`, WR-88): every kind, in its first state in each style, at
   its natural and large size, drawn plain and on cells stretched down (1, 1.2) and across (1.34, 1), judged from the
   layout dump: the same items in the same order; the room at the foot, the right and between items at most the plain
   room times that axis's stretch (a device pixel's tolerance), each item its plain box times the stretch; nothing
@@ -7739,68 +7739,68 @@ model that keeps widgets still when the taskbar changes (S-840..S-859).
   keep Windows' look"), what stands in a span as the span's, its text at its start (WR-88: "a text may be a little longer or
   shorter because less fits"). The hole rule holds only along an axis where the face has a part with a length (a bar, a plot):
   a name at a row's start and a switch at its end leave the room between them the row's own.
-- **[S-19340]** **A widget brought from a view made on another screen keeps its size** (the sizing rule: content decides
+- **[S-19340]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: a widget brought from another view is laid on the target layout by its payload's carry, `PlacementPayload.Carry`.)* **A widget brought from a view made on another screen keeps its size** (the sizing rule: content decides
   the size): a paste, a cut moved, a drag handed to a display showing another view, unplaced icons placed. The payload
   knows the screen its rects are fractions of (`PlacementPayload.Basis`: the source view's made-on screen); on a view made
   on another, each widget keeps its size in DIPs of content and its offset in the block, and the block is fitted on the
   target's grid as one (`ViewScreens.Carry` over `GridFit.Layout`: whole cells, each held to its kind's sizing, shared
   edges still shared), never carried as raw fractions, which made it larger or smaller with the screen it came from. The
   same screen (or none known): the rects as they are. Tests `ScreenFitEditTests.S19340_`.
-- **[S-19341]** **A card dragged off the widget gallery lands at its size in the view's layout**: the gallery pictures its
+- **[S-19341]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: the gallery's cards are on the display's grid and so is the layout they land on; the off-grid follow is gone.)* **A card dragged off the widget gallery lands at its size in the view's layout**: the gallery pictures its
   cards on the display's own grid at no view's zoom ([S-19302]), so its payload's basis is the display's own size; on a
   view made on another screen the cards are carried about the point the pointer holds ([S-14916]: it stays under the
   pointer) and come out zoomed as their neighbours. While the drag is aimed over such a view, the held cards hide and
   the placement's outlines show the size they land at (`WidgetGalleryView.Follow` false); on the made-on screen the
   gallery's own cards follow as before. Tests `ScreenFitEditTests.S19341_`.
-- **[S-19342]** **Placement on a stretched display is the view's**: a new widget (Add, Enter in the gallery), a ready-made
+- **[S-19342]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **Placement on a stretched display is the view's**: a new widget (Add, Enter in the gallery), a ready-made
   group and a lassoed area's widget come out at their natural size in the view's layout, on its grid, exactly as on the
   screen it was made on (`PlacementPayload.NewSize`, `ReadyMadeGroups.Laid`, `LassoArea.Fill` count in the layout).
   Tests `ScreenFitEditTests.S19342_`.
-- **[S-19343]** **A gesture on a stretched display lands on the view's grid lines** as the same gesture on the made-on
+- **[S-19343]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **A gesture on a stretched display lands on the view's grid lines** as the same gesture on the made-on
   display: a move, a resize by a grip, an arrow key's nudge or resize and a block resize store whole cells of the made-on
   grid within each kind's sizing; only the doors turn the pointer's DIPs into fractions ([S-19102]). Tests
   `ScreenFitEditTests.S19343_`; the displays check ([S-19346]).
-- **[S-19344]** **A display that changes size or scale while showing a view writes nothing**: its metrics keep the view's
+- **[S-19344]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: a size change writes nothing, [S-19608].)* **A display that changes size or scale while showing a view writes nothing**: its metrics keep the view's
   layout and carry the new display size, the cards refit at the new zoom ([S-19304]), and no settle (the made-on
   screen, the grid lines, the work areas) finds anything to write. Tests `ScreenFitEditTests.S19344_`; the displays check.
-- **[S-19345]** **Icons on a stretched display stand on its stretched cells**: a fence's title rows and body cells, the
+- **[S-19345]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **Icons on a stretched display stand on its stretched cells**: a fence's title rows and body cells, the
   free desktop's cells, and the drop cell under the pointer (`DesktopFences.DropCell`) are fractions of the layout, so
   the cell a drop lands on is the cell drawn there, in a fence's body and on the free desktop. The fence's view is
   told its title bar and box in its content's DIPs on its own display (`FenceCells.InContent`; a card reads the
   desktop's items through its surface, `SurfaceDesktopItems`): until 2026-12-13 the host told every display the first
   display's stretch, so on a second display of another shape a fence drew its items off its cells. Tests
   `ScreenFitEditTests.S19345_`.
-- **[S-19346]** **`--check screen-fit <outDir>`** (Debug): one view made on 1920 × 1080 shown on two stand-in displays of
+- **[S-19346]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: `--check screen-fit` is gone; `--check displays` covers the layouts, [S-19609].)* **`--check screen-fit <outDir>`** (Debug): one view made on 1920 × 1080 shown on two stand-in displays of
   other sizes and shapes through a real host and surfaces: each card painted at its fraction on both, the zoom and cell
   stretch each display should have, joins kept, no new overlap, none past the edge; the made-on screen by the rule and
   nothing stored by showing; a move, a grip, a nudge and a block resize on the stretched display; placement of a new
   widget, a ready-made group, a paste from a view made on another screen and a drag off the gallery; a display's size
   changed; Fit to this display with pictures before and after. PASS or FAIL per line.
-- **[S-19350]** **Fit to this display** (owner, 2026-12-13: "that screen becomes the view's own, cards snap to square cells,
+- **[S-19350]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]: "Fit to this display" is gone with `ViewFit`; the fit makes previews, `LayoutFit`.)* **Fit to this display** (owner, 2026-12-13: "that screen becomes the view's own, cards snap to square cells,
   small gaps possible"): a command in a view's card on the Views page, last after Show on this display, its caption
   "Lines its widgets up for this screen's shape" (it fits the row beside the button). "This display" is the one whose edit
   bar the page hangs from. Shown only where it does something (`ViewsMenu.FitsHere`, `ViewFit.Target`): the display has
   settled ([S-854]), the view has a made-on screen, and the screen it would be fitted to has another grid than the view's
   (another shape; a display of the view's shape at any size, or a DIP or two of rounding, offers nothing).
   Tests `ViewsMenuTests.S19350_`.
-- **[S-19351]** **The view's new made-on screen is this display's shape at the zoom it shows the view at now**: (W / Z, H / Z)
+- **[S-19351]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **The view's new made-on screen is this display's shape at the zoom it shows the view at now**: (W / Z, H / Z)
   with Z = min(W/W0, H/H0) ([S-19304]), so the zoom stays, nothing changes size on this display, and the grid's cells are
   square there (`ViewFit.Fit`, through `AppHost.FitViewToDisplay`, one change through `Mutate`; nothing before the
   display's metrics have settled). Tests `ViewsMenuTests.S19351_`, `ScreenFitEditTests.S19352_`.
-- **[S-19352]** **Every card keeps the box it has on this display** (its fraction: the new screen is the display's shape)
+- **[S-19352]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603]; the fit is the preview's, [S-19603].)* **Every card keeps the box it has on this display** (its fraction: the new screen is the display's shape)
   and is put on the new grid by the fits that exist: touching cards as one block (`Lattice.Touching`, `GridFit.Layout`:
   whole cells, each held to its kind's sizing there, shared edges still shared), each block kept in reach of the
   allowed area as a block moves (`BlockGeometry.Move`); two blocks that would come to overlap where their cards did not
   are laid as one block, so no overlap appears that was not there. Small gaps may appear where a kind keeps a fixed
   width or height. Tests `ScreenFitEditTests.S19352_`.
-- **[S-19353]** **Fences and desktop icons follow**: a fence is laid on its new title rows and whole boxes by the change's
+- **[S-19353]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **Fences and desktop icons follow**: a fence is laid on its new title rows and whole boxes by the change's
   own settle ([S-13040], `DesktopFences.Lay`), its icons on its cells; the free desktop icons keep their arrangement on
   whole cells of the new grid (`DesktopGrid.Rescale`, round the cards as they now stand). Tests `ScreenFitEditTests.S19353_`.
-- **[S-19354]** **One undo step**: a set made-on screen changed for another is part of the arrangement
+- **[S-19354]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **One undo step**: a set made-on screen changed for another is part of the arrangement
   (`LayoutShape.SameLayout` compares it, `RestoreInto` puts it back; a made-on screen is never unset by an undo, [S-19300]),
   so the undo puts back the old screen and boxes, and a fit that moves no card is still a step. Where there is nothing to
   do nothing changes. Tests `ScreenFitEditTests.S19354_`.
-- **[S-19355]** **The other displays showing the view then show it by the same rule from the new made-on screen**
+- **[S-19355]** *(Retired 2026-12-16: nothing is stretched, WR-93; a display shows its size's layout or a preview, [S-19602], [S-19603].)* **The other displays showing the view then show it by the same rule from the new made-on screen**
   ([S-19302]): their zoom and stretch follow, the cards stay at their fractions. Tests `ScreenFitEditTests.S19355_`; the
   displays check's pictures ([S-19346]).
 - **[S-19104]** **No stored place is rewritten for a taskbar** (owner, 2026-12-12: "the location of the widgets need
@@ -7820,46 +7820,78 @@ pass runs synchronously on the UI thread, so there is no await for an older adop
 
 ## Screen layouts (LAYOUTS)
 
-**Being built (2026-12-16).** These rules replace the stretch ([S-19300]..[S-19355], WR-88) and are built in stages;
-until a rule's stage lands, the code follows the rules it replaces, and each entry below says "(planned)"; an entry
+**Being built (2026-12-16).** These rules replace the stretch ([S-19300]..[S-19355], WR-88, retired 2026-12-16) and are
+built in stages; an entry not built yet says "(planned)"; an entry
 without it is built. The owner's
 words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied to a screen resolution / screen size";
 "the different layouts for the different sizes should basically just hold the widgets positions and sizes, thats it.").
 
-- **[S-19600]** *(planned)* **A view owns its widgets; a layout holds their boxes** (WR-94). Which widgets a view has,
+- **[S-19600]** **A view owns its widgets; a layout holds their boxes** (WR-94). Which widgets a view has,
   each one's config and its own look (background, scale, alignment) are the view's, stored once. A layout is one box a
   widget (position and size) and their drawing order, and nothing else. Every layout of a view holds every widget of the
-  view.
-- **[S-19601]** *(in part)* **One layout per screen size.** The key is the display's size as Windows scales it (physical
+  view. Built 2026-12-16: `ViewState.Widgets` (the shared `ViewWidget`: id, config, look) and `ViewState.Layouts`
+  (`ViewLayout`: a `WidgetInstance` per widget, its box and the drawing order); `ViewState.CheckInvariants` holds them
+  together. Where a rule has no display to decide by and means the first saved layout on purpose it says so once,
+  `ViewState.FirstLayout` (a widget's page with no display, a setting's first holder, a reconcile's spot of no display,
+  a scratch view of one layout a render or check builds, `ScratchViews`). Tests `ViewInvariantsTests`, `LayoutsRestoreTests`.
+- **[S-19601]** **One layout per screen size.** The key is the display's size as Windows scales it (physical
   pixels over the display's scale, DIPs) counted in grid cells ([S-19621]): 3840 × 2160 at 150 % and 2560 × 1440 at
   100 % are one size and share a layout. Built 2026-12-16: a layout's key is its grid (`ViewLayout.Grid`, a `GridSpace` of
-  columns and rows; `"grid"` in the file), which replaced the made-on screen everywhere (the stretch reads the screen as
-  columns × 10 by rows × 10 DIPs, `ViewLayout.Screen`); a box is stored as whole cells of it (`StoredBox`: column, row,
+  columns and rows; `"grid"` in the file), which replaced the made-on screen everywhere (its screen is columns × 10 by
+  rows × 10 DIPs, `ViewLayout.Screen`); a box is stored as whole cells of it (`StoredBox`: column, row,
   columns, rows; `LayoutGrids.Cells`), in memory a fraction of that screen on its lines; a restore reuses a layout by its
-  view and its grid (`ArrangementReuse`); the undo snapshot holds the grid (`LayoutBoxes`). Still to come: a view holds
-  one layout, shown on every display at any size (stretched, [S-19302]); several per view, one a size, and the
-  previews ([S-19603]). The taskbar and docks are not part of the key ([S-19100] and [S-855] hold as
+  view and its grid (`ArrangementReuse`); the undo snapshot holds the grid (`LayoutBoxes`). Built 2026-12-16 (stage 3d):
+  a display's key is `SurfaceMetrics.Grid`, its own size in DIPs in whole cells; it shows the view's saved layout of that
+  grid (`LayoutScreens.Shows`: the view's, bound, the same grid) or a preview ([S-19603]); displays of one size showing one
+  view share one layout. Tests `LayoutRefitTests.S19605_each_layout_takes_its_metrics_by_the_one_rule`,
+  `LayoutPreviewTests.S19603_`. The taskbar and docks are not part of the key ([S-19100] and [S-855] hold as
   they are), nor is Themia's own widget scale of a display ([S-850]; the builder's default, told to the owner
   2026-12-16).
-- **[S-19602]** *(planned)* **Nothing is stretched** (WR-93). Every display draws a layout at zoom 1 on square cells;
+- **[S-19602]** **Nothing is stretched** (WR-93). Every display draws a layout at zoom 1 on square cells;
   a card is only ever drawn at a size a gesture on that grid could give it. No made-on screen, no stretched cells, no
-  "Fit to this display".
-- **[S-19603]** *(planned)* **A screen size with no layout shows a preview**, made from the nearest saved layout of the
-  view (the same shape first, then the closest size) by the fit that exists (`ViewFit`: each block keeps its relative
+  "Fit to this display". Built 2026-12-16: a display draws the layout the host gives it (`AppHost.ShownLayout`: the saved
+  layout of its grid, else the preview `LayoutPreviews.Shown` holds for that view and grid), at zoom 1; the made-on
+  screen (`GridGeometry.ViewScreen`), the zoom and the stretched cells (`ScreenMetrics.Shown`, `Zoom`, `StretchAcross`,
+  `StretchDown`, `Ratios`, `DisplayLayout`), the card's zoom, `--cells`, `--check screen-fit`, a scene's `madeOn` and Fit
+  to this display are gone. A preview is never stored: it is refreshed in place after every successful write and every
+  display pass (`LayoutPreviews.Refresh`, the same objects while the widgets stay, so no card is rebuilt; a card is kept
+  for another placement of its widget, `WidgetLiveness.Reconcile`, `WidgetCard.Rebind`), and no settle runs on it. The
+  item grid's own stretch (`ItemGrid.Stretch`, `WidgetArea.StretchAcross`/`Down`, `IGridCellHost.CellStretch`, now always
+  (1, 1)) goes in stage 4. Tests `LayoutPreviewTests.S19602_`, `WidgetLivenessTests.S19602_`.
+- **[S-19603]** **A screen size with no layout shows a preview**, made from the nearest saved layout of the
+  view (the same shape first, then the closest size) by the fit (`LayoutFit`: each block keeps its relative
   place, each widget fitted to its kind's sizing on that grid, touching cards as one block, none overlapping that did
   not, all in reach). A preview is not stored; it is made the same way each time it is shown and follows its source.
-- **[S-19604]** *(planned)* **The first edit on a preview saves it** as that screen size's own layout: the whole preview
-  with the edit, one undo step.
-- **[S-19605]** *(in part)* **A saved layout changes in four ways only:** a gesture or command on a display of its
+  Built 2026-12-16: the source is `LayoutPreviews.Source` (the same aspect within about 1 %, then the smallest
+  |ln(area ratio)|, then the earliest saved); the fit is `LayoutFit.Derive` (cards by `LayoutFit.Lay`: `GridFit.Layout` per
+  block of touching cards, `BlockGeometry.Move` into reach, two blocks that come to overlap laid as one; free icons by
+  `DesktopGrid.Rescale` round the cards; a fence's icons at its corner, then `DesktopFences.Lay`); the same grid, or no
+  usable screen, copies the boxes. Tests `LayoutPreviewTests.S19603_`.
+- **[S-19604]** **The first edit on a preview saves it** as that screen size's own layout: the whole preview
+  with the edit, one undo step. Built 2026-12-16: every geometry write resolves its layout inside its `Mutate` through
+  `AppHost.EditLayout(view, surface)`: the saved layout the display shows, or the preview object adopted
+  (`LayoutPreviews.Adopt`: added to the view as it is, so the edit stands on it); the adoption and the edit are one undo
+  step, whose undo removes that layout alone ([S-19612]); a write that throws takes the adoption back
+  (`LayoutPreviews.Settle`). A surface that may not write ([S-854]) gets none, and a view still a design waits for its
+  seed ([S-19613]). The paths: a move, a grip or frame resize, a nudge, a block resize, a held arrow's run
+  (`AppHost.Land`); a placement on the display (a new widget, a paste, a gallery drop, a ready-made group, the landing
+  of a hand-off: `WidgetTransfer.ApplyPlacement`'s layout); Sort by and Auto arrange; a desk drop and a fence's move
+  (`DesktopFences.Land`); `PlaceInFence`; a fence made by a right-drag or from the selection; the lassoed area's widget;
+  the drawing order. Never an adoption: a delete, a config or look change, the system's settles, an arrival of the
+  reconcile, a display change. In a Debug build a write that changed a preview's boxes without adopting it is taken back
+  and logged as an error naming its path (`AppHost.GuardPreviews`, `LayoutPreviews.Moved`). Tests
+  `LayoutAdoptionTests.S19604_` (one per path), `LayoutPreviewTests.S19604_`.
+- **[S-19605]** **A saved layout changes in four ways only:** a gesture or command on a display of its
   size; a widget added anywhere ([S-19606]); a widget deleted anywhere ([S-19607]); a config change that changes a
   widget's sizing, refitted on every layout ([S-2447], [S-14503]). Built 2026-12-16: the refit runs on every layout of
   the view, each on the metrics the one rule gives it (`LayoutScreens.Of`: a layout a display shows on that display's
   and its widget scale, waiting while they have not settled, [S-854]; one no display shows on its own grid's screen at
   scale 1, always settled), and the cards joined to the moved edge follow on each layout as they stand there
-  ([S-14104]); every result is whole cells of its layout (`SizingNotes.Refit`). Still to come: a gesture writing only the
-  layout of its display's size, and a display showing the layout of its own size ([S-19602], stage 3d; until then a
-  view's first layout is the one every display of the view shows). Tests `LayoutRefitTests.S19605_`,
-  `SettledMetricsTests.S19605_`.
+  ([S-14104]); every result is whole cells of its layout (`SizingNotes.Refit`). Built 2026-12-16 (stage 3d): a gesture
+  writes the layout of its display's size alone ([S-19604]); geometry written for a layout no display shows is written on
+  its own grid's screen (`LayoutScreens.WriteScreen`; the arrivals' `DesktopArrivals.On`, `DesktopViews.Fill`,
+  `DesktopFences.LayFree`/`LetGo`, `DesktopArrivals.StandFree`, `DesktopDisplays.Apply` take the host's metrics). Tests
+  `LayoutRefitTests.S19605_`, `SettledMetricsTests.S19605_`.
 - **[S-19606]** **A widget added on one layout is placed on every saved layout** (WR-95: "it should place it
   everywhere, just approximate"): about the same relative place, on that layout's grid, fitted to its sizing there, moved
   to the nearest free room, never out of reach. Built 2026-12-16 (`LayoutSpread.Boxes`): on each other layout the block
@@ -7884,11 +7916,18 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   display showing another view take the widget out of every layout of its view (`ViewState.Remove`/`RemoveAll`); one
   undo step puts it back on each layout at its box and its place in that layout's drawing order, and redo takes it out
   again (the snapshot holds every layout's boxes, [S-884]). Tests `LayoutSpreadTests.S19607_`.
-- **[S-19608]** *(planned)* **A display that changes size, scale or resolution writes nothing.** It shows the layout of
+- **[S-19608]** **A display that changes size, scale or resolution writes nothing.** It shows the layout of
   its new size, or a preview; when the old size returns, the old layout is shown exactly as it was stored (a game that
-  switches the resolution, a dock's first low mode, mirror mode, a remote session).
-- **[S-19609]** *(planned)* **One view on several displays:** displays of one size show one layout (the shared work area
-  of [S-855] and [S-19101] counts among them alone); displays of different sizes each show their own.
+  switches the resolution, a dock's first low mode, mirror mode, a remote session). Built 2026-12-16: the display pass
+  refreshes the previews and writes nothing for a size (`AppHost.ReconcileDisplays`); the desktop's stand-ins settle the
+  saved layouts the displays show and skip a preview (`DesktopDisplays.Plan`). The displays check ([S-19609]) changes a
+  stand-in's size and back and compares the stored state byte for byte.
+- **[S-19609]** **One view on several displays:** displays of one size show one layout (the shared work area
+  of [S-855] and [S-19101] counts among them alone); displays of different sizes each show their own. Built 2026-12-16:
+  `AppHost.SharedLayout` counts the work area over the displays of that view and grid alone. `--check displays` shows one
+  view on two stand-ins of different sizes: each shows its own layout or a preview with its cards' edges on grid-line
+  pixels; showing stores nothing; the first move on the preview stores exactly that layout; a size change stores nothing
+  and the old size shows the old layout byte for byte; the seed is bound once, to the first display.
 - **[S-19610]** **Desktop icons and fences:** an icon widget's cell and a fence's box are per layout; which
   icons a view shows ([S-5525]) and what a fence holds ([S-13000]) are the view's. A desktop item that arrives gets a
   cell on every saved layout at once (WR-95, for icons), by the arrival rule ([S-5520]) on that layout's grid; on the
@@ -7926,15 +7965,17 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   undo is the whole before-snapshot as it was. A delete's undo puts the widget back on every layout at its box and place,
   an add's undo takes it off every layout, a move into a fence comes back with the fence's items and the icon's boxes on
   every layout the step laid. Tests `LayoutsUndoTests.S19612_`.
-- **[S-19613]** *(in part: the design and its binding are built 2026-12-16, [S-19620]; by the nearest lines, not yet the
-  preview's fit)* **A ready-made view is made for the first screen that shows it** (WR-98: "Yes, for its
+- **[S-19613]** **A ready-made view is made for the first screen that shows it** (WR-98: "Yes, for its
   screen"). The first-run views (`FirstRunDesktop`) are a design on 256 x 144 cells, bound to no screen size. At such a
   view's first show on settled metrics ([S-854]) it is fitted to that display's grid by the preview's rule ([S-19603])
   and stored as its one layout; no layout of the design's size is kept. It is the one write a display causes
   ([S-19608]), once a view: a view not shown at the first start is bound when it is first shown. Shown on several
   displays at once, it takes the display [S-19301] took (the primary when it shows the view, else the first surface);
-  the others show a preview. A new empty view's one layout is the size of the display it was made on.
-- **[S-19620]** *(in part)* **Nothing stands off the grid** (WR-97: "sometimes the grid or the widgets slightly move a
+  the others show a preview. A new empty view's one layout is the size of the display it was made on. Built 2026-12-16:
+  `LayoutSeed.Bind` (run in every mutation's settle and before an edit resolves its layout), the display by
+  `LayoutSeed.Of`, the fit by `LayoutFit.Bind` (the boxes kept where the grid is the design's own); it replaced
+  `ViewScreens.Assign`/`Waits`. Tests `LayoutPreviewTests.S19613_`, `LayoutGridTests.S19613_`, `LayoutGridTests.S19620_`.
+- **[S-19620]** **Nothing stands off the grid** (WR-97: "sometimes the grid or the widgets slightly move a
   few pixels and are not aligned with the grid anymore … it should not happen"). A box is stored as whole cells of its
   layout's grid (column, row, columns, rows), never a fraction; a file that holds anything else is repaired to whole
   cells, loudly. No rule stores a box between grid lines: a slide, a landing at a taskbar's edge, a refit and a settle
@@ -7943,26 +7984,26 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   box's DIPs and writes it on its nearest lines (`StoredLayout.Of`; under a debugger it breaks there). A layout is a
   screen's grid or a **design** on one (`ViewLayout.Bound`; `"grid"` or `"design"` in the file, never a flag beside it):
   the first-run views are designs on 256 × 144 cells (`ViewLayout.DesignGrid`, [S-893]); a design is its view's only
-  layout; the first settled display that shows it binds it to its own grid in the same mutation (`ViewLayout.Bind`,
-  `ViewScreens.Assign`: every box on the nearest lines, its place and size relative to the screen kept, at least one cell;
-  a design of the display's grid binds without moving, [S-19301]); a duplicate and an import copy the mark. A new view
+  layout; the first settled display that shows it binds it to its own grid in the same mutation by the preview's fit
+  (`LayoutSeed.Bind`, [S-19613]; `ViewLayout.Bind` puts boxes on the nearest lines, at least one cell, for a read; a
+  design of the display's grid binds without moving); a duplicate and an import copy the mark. A new view
   made on a display is of that display's grid where it has settled (`ViewState.Create(name, grid)`), a design where none
-  is named. A layout shown on no display is written on its own grid's screen stretched over the primary
-  (`AppHost.DeskScreenOf`). The read mends, each loudly: a box out of reach is brought back and put on the lines
+  is named. A layout shown on no display is written on its own grid's screen (`AppHost.DeskScreenOf`,
+  `LayoutScreens.WriteScreen`). The read mends, each loudly: a box out of reach is brought back and put on the lines
   ([S-6608], `WidgetInstance.RepairBox` on the layout's screen); a box of no cell is laid at its natural size; a grid of no
   or of an absurd size (`LayoutGrids.MaxCells`, 2048) is a design of 256 × 144, the boxes kept in place where the grid
   had a size; a layout naming both a grid and a design is its screen's, one naming neither a design; a second layout of
   one grid goes; a design beside layouts of a screen's grid goes; a view of no layout gets one design. A file of schema 2
-  is refused, not migrated ([S-1050]). Still to come: the rules that write geometry ending on whole cells themselves on
-  every grid (today the settle puts a shown view's cards on its lines, [S-11892]). Tests `LayoutsFileTests.S19620_`,
+  is refused, not migrated ([S-1050]). Since 2026-12-16 every display draws a grid of its own size, so the rules that write
+  geometry end on whole cells of the layout they write ([S-19624]); the settle still puts a shown layout's cards on its
+  lines ([S-11892]). Tests `LayoutsFileTests.S19620_`,
   `LayoutsFileTests.S19601_`, `LayoutGridTests.S19620_`.
 - **[S-19621]** **A cell is exactly 10 DIP on every screen** (`GridGeometry.CellDip`), counted from the layout's corner
   ([S-19100]); a screen whose size is no multiple of it keeps a strip narrower than one cell at its right and its foot
   (built 2026-12-16; the builder's proposal, told to the owner that day; until then the pitch was the screen's width over
   a rounded count, [S-06b]). A layout's extent (`ScreenMetrics.Width`/`Height`) is always whole cells: any size it is made
   of is floored to them (`GridGeometry.Extent`: 1920 × 1080 at 125 % is 1536 × 864 DIPs, a layout of 1530 × 860, 153 × 86
-  cells), a made-on screen too ([S-19300]: one read of no whole cells is floored, loudly; a fit's screen, [S-19351], is the
-  display's shape in whole cells, under a cell short of it); the display's own size stays `ScreenMetrics.Display`, what
+  cells); the display's own size stays `ScreenMetrics.Display`, what
   covers the display (the wallpaper under a frosted card, the chrome's margins, a menu's place in pixels) and the chrome's
   work area (`GridGeometry.WorkAreaDips`) count in. Nothing is placed in the strip (the allowed area is at most the
   layout, [S-841]); a widget hung over the edge may reach into it ([S-6608]). The one-cell floor is exactly one cell on
@@ -7975,7 +8016,8 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   `CardJoins.Frame`) and the gallery's layer (`PaintedCell` on the display's own layout). A card's edge and the grid line
   it stands on are the same pixel on every display, at every scale (built 2026-12-16; until then the overlays put a line
   on its whole DIP and the card on its pixel, a pixel apart at 125 %). Tests `TenDipCellTests.S19622_`.
-- **[S-19623]** *(planned)* **The grid-lock check** (`--check layouts`, Debug; it replaces `--check screen-fit`): after
+- **[S-19623]** *(planned; for now `--check displays` holds the display scenarios, [S-19609])* **The grid-lock check**
+  (`--check layouts`, Debug; `--check screen-fit` is gone): after
   every gesture, placement, deletion, refit and display change on its stand-in displays, every card's edges are grid
   lines' pixels and every stored box is whole cells; and each display scenario ends in "nothing stored" or "stored
   exactly this" ([S-19608]).

@@ -71,7 +71,7 @@ internal sealed partial class DesktopWindow
         }
 
         _metricsSettled = true;
-        Log.Debug(Scope, $"metrics settled {_monitor.GdiName}: {Metrics.Shown.Width:0}x{Metrics.Shown.Height:0} scale={RasterScale:0.00}");
+        Log.Debug(Scope, $"metrics settled {_monitor.GdiName}: {Metrics.Width:0}x{Metrics.Height:0} scale={RasterScale:0.00}");
         if (tellHost)
         {
             _host.SettleSurfaces();
@@ -344,7 +344,7 @@ internal sealed partial class DesktopWindow
         _localGrid.Prepare(screen.Local(), RasterScale);
 
         Log.Debug(Scope, $"relayout {_monitor.GdiName}: view='{view.Name}' widgets={wanted.Count} " +
-            $"display={Metrics.Shown.Width:0}x{Metrics.Shown.Height:0} layout={Metrics.Width:0}x{Metrics.Height:0} zoom={Metrics.Zoom:0.###} scale={RasterScale:0.00} edit={EditMode}");
+            $"layout={Metrics.Width:0}x{Metrics.Height:0} scale={RasterScale:0.00} edit={EditMode}");
 
         ApplyChromeInsets();
         RefreshViewBar();

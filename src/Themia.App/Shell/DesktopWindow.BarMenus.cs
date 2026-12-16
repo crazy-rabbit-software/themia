@@ -108,7 +108,7 @@ internal sealed partial class DesktopWindow
     private AppearancePreview.Kept KeptPreview()
     {
         // [S-19302] A picture on a page is drawn on the display's own grid, at no view's zoom.
-        var metrics = Metrics.DisplayLayout();
+        var metrics = Metrics;
         if (_keptPreview is { } kept && (kept.Metrics.Width != metrics.Width || kept.Metrics.Height != metrics.Height || _keptPreviewLocale != Core.Localization.Strings.Current))
         {
             DropKeptPreview();

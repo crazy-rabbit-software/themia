@@ -30,12 +30,11 @@ public static class FenceCells
 
     /// <summary>
     /// [S-13019] [S-19345] A fence's title bar's height and one icon box (<paramref name="box"/>, fractions) in the DIPs of
-    /// its card's content on the display <paramref name="screen"/> is its view's metrics on: the layout's DIPs, each axis as
-    /// long as that display draws its cells ([S-19305]: the content at the display's one zoom, the grid stretched under it).
-    /// Each display its own: a view on two displays of other shapes stretches its fences' cells on each by that one's.
+    /// its card's content on the display <paramref name="screen"/> is its view's metrics on: the layout's DIPs, as that
+    /// display draws its cells (at zoom 1 on square cells, [S-19602]). Each display its own layout.
     /// </summary>
     public static (double Title, SizeDip Box) InContent(ScreenMetrics screen, (double W, double H) box)
-        => (TitleHeight(screen) * screen.Height * screen.StretchDown, new SizeDip(box.W * screen.Width * screen.StretchAcross, box.H * screen.Height * screen.StretchDown));
+        => (TitleHeight(screen) * screen.Height, new SizeDip(box.W * screen.Width, box.H * screen.Height));
 
     /// <summary>The box of item <paramref name="index"/> of <paramref name="layout"/>, as a rect of its display.</summary>
     public static FracRect Cell(FenceGrid.Layout layout, int index)
