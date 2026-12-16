@@ -243,8 +243,8 @@ public sealed class LayoutShape
 
             // [S-19354] [S-19620] A screen's grid comes back with the arrangement laid on it; a design's snapshot never unbinds
             // a layout the view's display has bound since: its boxes go on that layout's lines.
-            var bound = reuse.View(shape.Id) is { } live && ReferenceEquals(live, view) && live.Layouts.Count == 1 && live.Layouts[0].Bound
-                ? live.Layouts[0].Grid
+            var bound = reuse.View(shape.Id) is { } live && ReferenceEquals(live, view) && live.Layouts is [{ Bound: true } only]
+                ? only.Grid
                 : (GridSpace?)null;
             var keys = shape.Layouts.Select(e => !e.Bound && bound is { } g ? (g, true) : (e.Grid, e.Bound)).ToList();
             var layouts = reuse.Layouts(view, keys);

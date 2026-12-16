@@ -17,17 +17,11 @@ internal sealed partial class AppHost
     private ScreenMetrics DeskPrimaryScreen
         => (_windows.FirstOrDefault(w => w.IsAlive && w.Monitor.IsPrimary) ?? _windows.FirstOrDefault(w => w.IsAlive))?.Metrics ?? default;
 
-    /// <summary>[S-19620] The primary display's own metrics, its own grid: what a layout shown nowhere is stretched over.</summary>
-    private ScreenMetrics DeskPrimaryOwnScreen
-        => (_windows.FirstOrDefault(w => w.IsAlive && w.Monitor.IsPrimary) ?? _windows.FirstOrDefault(w => w.IsAlive))?.OwnMetrics ?? default;
-
     /// <summary>
-    /// The metrics of the display showing <paramref name="layout"/>; [S-19620] shown nowhere, the primary display's with the
-    /// layout's own grid's screen stretched over it (<see cref="GridGeometry.ViewScreen"/>, a design's too), so what is
-    /// written there stays on the layout's own lines.
+    /// [S-19605] The metrics <paramref name="layout"/> is laid out on (<see cref="LayoutMetricsOf"/>): the display's that shows
+    /// it, else its own grid's screen, so what is written there stays on the layout's own lines.
     /// </summary>
-    private ScreenMetrics DeskScreenOf(ViewLayout layout)
-        => MetricsOf(layout) is { IsUsable: true } shown ? shown : GridGeometry.ViewScreen(DeskPrimaryOwnScreen, layout.Extent);
+    private ScreenMetrics DeskScreenOf(ViewLayout layout) => LayoutMetricsOf(layout).Screen;
 
     /// <summary>
     /// [S-5528] Set which desktop icons a view shows, one undo step: to None its item widgets go; to All every listed item
@@ -53,7 +47,7 @@ internal sealed partial class AppHost
                 foreach (var layout in view.Layouts)
                 {
                     unplaced = DesktopViews.Fill(layout, HostDesktopItems.Instance.Items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
-                        (item, rect) => NewItemWidget(kind.Id, item, rect));
+                        (item, rect) => NewItemWidget(kind.Id, item, rect), LayoutMetricsOf);
                 }
             }
         });
@@ -111,7 +105,7 @@ internal sealed partial class AppHost
         {
             foreach (var layout in state.FindView(viewId)?.Layouts ?? [])
             {
-                unplaced = DesktopViews.Fill(layout, items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height), (it, rect) => NewItemWidget(kind.Id, it, rect));
+                unplaced = DesktopViews.Fill(layout, items, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height), (it, rect) => NewItemWidget(kind.Id, it, rect), LayoutMetricsOf);
             }
         }, undo: UndoAction.Add);
 

@@ -137,5 +137,12 @@ public sealed class LayoutRefitTests
         Assert.Equal(new LayoutMetrics(Real.Screen, 1, Settled: false), LayoutScreens.Of(view.Layouts[0], [Provisional]));
         Assert.Equal(new LayoutMetrics(new ScreenMetrics(1920, 1080), 1, Settled: true), LayoutScreens.Of(view.Layouts[1], [Real]));
         Assert.Equal(LayoutScreens.Unshown(view.Layouts[0]), LayoutScreens.Of(view.Layouts[0], [Real with { ViewId = "work" }]));
+
+        // [S-19602] A display shows the layout of its own grid: one of 1920 x 1080 the second, not the first.
+        var wide = Real with { Screen = new ScreenMetrics(1925, 1084) };
+        Assert.Equal(new LayoutMetrics(wide.Screen, 1, Settled: true), LayoutScreens.Of(view.Layouts[1], [wide]));
+        Assert.Equal(LayoutScreens.Unshown(view.Layouts[0]), LayoutScreens.Of(view.Layouts[0], [wide]));
+        Assert.True(LayoutScreens.Shows(wide, view.Layouts[1]));
+        Assert.False(LayoutScreens.Shows(wide, view.Layouts[2]));
     }
 }

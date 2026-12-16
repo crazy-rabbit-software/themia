@@ -666,7 +666,7 @@ internal sealed partial class AppHost : IDesktopDesk
             else if (into is null && surface is not null)
             {
                 var spot = at ?? (_emptyPress is { } press && ReferenceEquals(press.Surface, surface) ? press : null);
-                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, spot?.X, spot?.Y, names) { Undo = undo, Sources = content.Paths });
+                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, spot?.X, spot?.Y, names) { Grid = surface.Surface.Grid, Undo = undo, Sources = content.Paths });
             }
 
             if (content.Paths.Count > 0)
@@ -797,7 +797,7 @@ internal sealed partial class AppHost : IDesktopDesk
             (x, y) = (press.X, press.Y);
         }
 
-        ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, x, y, [name], Renames: true) { Undo = DesktopFileUndoKind.NewFolder });
+        ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, x, y, [name], Renames: true) { Grid = surface.Surface.Grid, Undo = DesktopFileUndoKind.NewFolder });
     }
 
     public string? CommitRename(string key, string text)
@@ -1097,27 +1097,39 @@ internal sealed partial class AppHost : IDesktopDesk
 
         Mutate(state =>
         {
+            // [S-19604] On the layout the target display shows (a preview saved by the drop).
+            if (EditLayout(targetView, target.Surface) is not { } layout)
+            {
+                return;
+            }
+
             for (var i = 0; i < moving.Count; i++)
             {
                 var widget = moving[i];
-                widget.Rect = spots[i];
-                if (!ReferenceEquals(sourceView, targetView))
+                if (ReferenceEquals(sourceView, targetView))
                 {
-                    var itemKey = widget.Config is IDesktopItemConfig item ? item.Item : string.Empty;
-                    sourceView.Remove(widget.Id);
-                    if (itemKey.Length > 0)
+                    if (layout.Find(widget.Id) is { } placed)
                     {
-                        targetView.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, itemKey));
+                        placed.Rect = spots[i];
                     }
 
-                    // [S-19606] At its spot on the layout it was dropped on; spread to the view's others.
-                    targetView.Add(widget, EditLayout(targetView, target.Surface), LayoutMetricsOf);
+                    continue;
                 }
+
+                var itemKey = widget.Config is IDesktopItemConfig item ? item.Item : string.Empty;
+                sourceView.Remove(widget.Id);
+                if (itemKey.Length > 0)
+                {
+                    targetView.RemoveAll(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, itemKey));
+                }
+
+                // [S-19606] At its spot on the layout it was dropped on; spread to the view's others.
+                targetView.Add(new WidgetInstance(widget.Widget) { Rect = spots[i] }, layout, LayoutMetricsOf);
             }
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
             // leaves its fence there.
-            DesktopFences.Land(EditLayout(targetView, target.Surface), ids, moving[held].Id, to, DeskIconSize(to));
+            DesktopFences.Land(layout, ids, moving[held].Id, to, DeskIconSize(to));
         }, undo: UndoAction.Move);
     }
 
@@ -1168,11 +1180,18 @@ internal sealed partial class AppHost : IDesktopDesk
         {
             // [S-5596] The sort is remembered: its line carries the dot.
             state.Desktop.Sort = by;
+
+            // [S-19604] On the layout the display shows: a preview is saved by the sort (the same object, its icons the ones sorted).
+            if (EditLayout(layout.View, surface.Surface) is not { } edit)
+            {
+                return;
+            }
+
             for (var i = 0; i < ordered.Count; i++)
             {
-                if (cells[i] is { } spot && widgets.TryGetValue(ordered[i].Key, out var widget))
+                if (cells[i] is { } spot && widgets.TryGetValue(ordered[i].Key, out var widget) && edit.Find(widget.Id) is { } placed)
                 {
-                    widget.Rect = spot;
+                    placed.Rect = spot;
                 }
             }
         }, undo: UndoAction.Move);
@@ -1234,7 +1253,7 @@ internal sealed partial class AppHost : IDesktopDesk
         if (metrics.IsUsable)
         {
             var (x, y) = Fraction(dip, metrics);
-            ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, x, y, names));
+            ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, x, y, names) { Grid = surface.Surface.Grid });
         }
     }
 

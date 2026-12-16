@@ -20,7 +20,6 @@ internal static partial class RenderCommands
         CatalogDump.States,
         ShowcaseCommand.Command,
         DisplaysCheck.Command,
-        ScreenFitCheck.Command,
 
         // the real-host checks and the benches
         DeskSelectCheck.Command,

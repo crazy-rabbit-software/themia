@@ -371,7 +371,9 @@ public sealed class TaskbarSidesTests
     private static AppState Owners()
     {
         var state = new AppState();
-        var view = ViewState.Create("Home");
+
+        // Bound to the displays' grid ([S-19602]: a display shows the view's layout of its own size).
+        var view = ViewState.Create("Home", GridGeometry.GridDims(LeftBar));
         view.Id = "home";
         view.AddRange(
         [

@@ -14,6 +14,8 @@ namespace Themia.Modules.Tests;
 /// </summary>
 public sealed class LayoutGridTests
 {
+    private static readonly SizeDip IconCell = new(76, 86);
+
     private static SurfaceMetrics Surface(string view, double width, double height)
         => new(view, new ScreenMetrics(width, height), 1.0, Settled: true) { Primary = true };
 
@@ -45,26 +47,33 @@ public sealed class LayoutGridTests
     }
 
     [Fact]
-    public void S19620_the_first_settled_display_binds_a_design_to_its_grid_on_the_nearest_lines()
+    public void S19613_the_first_settled_display_binds_a_design_to_its_grid_by_the_fit()
     {
         var state = AppState.CreateDefault();
         var layout = state.Views[0].OnlyLayout();
         var before = layout.Widgets.Select(w => w.Rect).ToList();
 
-        var bound = ViewScreens.Assign(state, [Surface(state.Views[0].Id, 1536, 864)]);
+        var bound = LayoutSeed.Bind(state, [Surface(state.Views[0].Id, 1536, 864)], IconCell);
 
         // 1536 x 864 DIPs (1920 x 1080 at 125 %) are 153 x 86 whole cells.
         Assert.Equal((state.Views[0], new GridSpace(153, 86)), Assert.Single(bound));
         Assert.True(layout.Bound);
         Assert.Equal(new GridSpace(153, 86), layout.Grid);
         Assert.True(OnLines(layout));
-        for (var i = 0; i < before.Count; i++)
+
+        // [S-19603] The fit: every card in reach (a card may hang over an edge, [S-2330]), none overlapping another it did not overlap before.
+        var after = layout.Widgets.Select(w => w.Rect).ToList();
+        for (var i = 0; i < after.Count; i++)
         {
-            // Its place and size relative to the screen, to half a cell of the new grid.
-            Assert.InRange(Math.Abs(layout.Widgets[i].Rect.X - before[i].X), 0, 0.5 / 153 + 1e-9);
-            Assert.InRange(Math.Abs(layout.Widgets[i].Rect.Right - before[i].Right), 0, 0.5 / 153 + 1e-9);
-            Assert.InRange(Math.Abs(layout.Widgets[i].Rect.Bottom - before[i].Bottom), 0, 0.5 / 86 + 1e-9);
+            Assert.True(InReach(after[i]), $"{i} out of reach: {after[i]}");
+            for (var j = i + 1; j < after.Count; j++)
+            {
+                Assert.True(Overlap(before[i], before[j]) || !Overlap(after[i], after[j]), $"{i} and {j} overlap now");
+            }
         }
+
+        static bool InReach(FracRect r) => r.X < 1 && r.Right > 0 && r.Y >= -1e-9 && r.Y < 1;
+        static bool Overlap(FracRect a, FracRect b) => a.X < b.Right - 1e-9 && b.X < a.Right - 1e-9 && a.Y < b.Bottom - 1e-9 && b.Y < a.Bottom - 1e-9;
     }
 
     [Fact]
@@ -74,7 +83,7 @@ public sealed class LayoutGridTests
         var layout = state.Views[0].OnlyLayout();
         var before = layout.Widgets.Select(w => w.Rect).ToList();
 
-        ViewScreens.Assign(state, [Surface(state.Views[0].Id, 2560, 1440)]);
+        LayoutSeed.Bind(state, [Surface(state.Views[0].Id, 2560, 1440)], IconCell);
 
         Assert.True(layout.Bound);
         Assert.Equal(before, layout.Widgets.Select(w => w.Rect));
@@ -86,7 +95,7 @@ public sealed class LayoutGridTests
         var state = AppState.CreateDefault();
         state.Views[0].OnlyLayout().Bind(new GridSpace(192, 108));
 
-        Assert.Empty(ViewScreens.Assign(state, [Surface(state.Views[0].Id, 2560, 1440)]));
+        Assert.Empty(LayoutSeed.Bind(state, [Surface(state.Views[0].Id, 2560, 1440)], IconCell));
         Assert.Equal(new GridSpace(192, 108), state.Views[0].OnlyLayout().Grid);
     }
 
@@ -124,7 +133,7 @@ public sealed class LayoutGridTests
     {
         var state = AppState.CreateDefault();
         var shape = LayoutShape.Capture(state);
-        ViewScreens.Assign(state, [Surface(state.Views[0].Id, 1536, 864)]);
+        LayoutSeed.Bind(state, [Surface(state.Views[0].Id, 1536, 864)], IconCell);
         var layout = state.Views[0].OnlyLayout();
 
         shape.RestoreInto(state);

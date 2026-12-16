@@ -31,7 +31,7 @@ internal static partial class EditBarRender
         var view = new ViewState { Id = "render", Name = "render" };
         foreach (var widget in selected)
         {
-            view.Add(widget, view.Layouts[0], LayoutScreens.Unshown);
+            ScratchViews.Place(view, widget);
         }
 
         var selection = new WidgetSelection();
@@ -107,7 +107,7 @@ internal static partial class EditBarRender
             SharedLines = row => SharedRowLines.Of(row.Setting, row.Mixed, [.. view.Widgets.Where(w => row.Holders.Contains(w.Id)).Select(w => (w.Kind, w.Config))], Over, _ => { }),
 
             // [S-2380] The Style tab's pictures as the surface draws them: the first selected widget, on a 1920 × 1080 display.
-            Subject = () => view.Layouts[0].Widgets.FirstOrDefault(w => selection.Contains(w.Id)),
+            Subject = () => ScratchViews.Layout(view).Widgets.FirstOrDefault(w => selection.Contains(w.Id)),
             Looks = new StyleGround(new ScreenMetrics(1920, 1080), () => new DesignState()),
         };
 

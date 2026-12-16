@@ -185,7 +185,7 @@ internal static class SceneRender
         foreach (var spec in scene.Widgets)
         {
             // [S-19308] The boxes are on the screen the view was made on, where the file names one.
-            if (SceneWidgets.Build(spec, file.Layout, out var refused) is not { } model)
+            if (SceneWidgets.Build(spec, file.Screen, out var refused) is not { } model)
             {
                 throw run.Usage($"{path}: {refused}");
             }
@@ -281,9 +281,8 @@ internal static class SceneRender
         using var sample = job.SampleWallpaper is { } slug ? await SampleWallpaperFile.WriteAsync(slug, pixelWidth, pixelHeight).ConfigureAwait(true) : null;
         var wallpaperPath = job.Wallpaper ?? sample?.FullPath;
 
-        // [S-19308] The view's metrics on this display: a view made on another screen is its layout stretched over this one,
-        // as a display shows it ([S-19302]). The cards' host reads them too (the wallpaper's screen is the host's).
-        var metrics = GridGeometry.ViewScreen(new ScreenMetrics(width, height), job.File.MadeOn is { } made ? new SizeDip(made.Width, made.Height) : null);
+        // The display's metrics: the cards' host reads them too (the wallpaper's screen is the host's).
+        var metrics = new ScreenMetrics(width, height);
 
         // [S-2119] The scene's wallpaper is the display's: the cards frost over it as on a desktop ([S-2110]).
         // In use before a card is built, until the picture is written.
@@ -307,7 +306,7 @@ internal static class SceneRender
         var view = ViewState.Create("scene");
         foreach (var widget in job.Widgets)
         {
-            view.Add(widget.Model, view.Layouts[0], LayoutScreens.Unshown);
+            ScratchViews.Place(view, widget.Model);
         }
 
         // [S-1077] The selection the scene draws: the widgets marked selected.
@@ -448,14 +447,6 @@ internal static class SceneRender
         json.WriteNumber("width", job.File.Screen.Width);
         json.WriteNumber("height", job.File.Screen.Height);
         json.WriteEndObject();
-        if (job.File.MadeOn is { } madeOn)
-        {
-            json.WriteStartObject("madeOn");
-            json.WriteNumber("width", madeOn.Width);
-            json.WriteNumber("height", madeOn.Height);
-            json.WriteEndObject();
-        }
-
         json.WriteStartArray("widgets");
         foreach (var (spec, cell) in placed)
         {

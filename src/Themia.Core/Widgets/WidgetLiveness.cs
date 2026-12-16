@@ -75,8 +75,10 @@ public static class WidgetLiveness
 
     /// <summary>
     /// [S-1882] Match the cards a surface has to the widgets it must show. A card is kept only for the
-    /// <i>same</i> widget object (an undo that brings a widget back builds a new card); every other
-    /// card is released. The release comes first so the old view's cards are gone before the new
+    /// <i>same</i> widget (an undo that brings a widget back builds a new card); every other card is released.
+    /// [S-19602] The same widget is the same shared part (<see cref="WidgetInstance.Widget"/>): a card showing one placement
+    /// of it is kept for another (the display now shows another layout of the view, a preview saved or made again), and its
+    /// slot's model is the placement the card is to show from now on (the caller rebinds it). The release comes first so the old view's cards are gone before the new
     /// view's are built, and the two never sit in memory together.
     /// </summary>
     public static SurfaceChange<T> Reconcile<T>(IReadOnlyList<T> current, Func<T, WidgetInstance> modelOf, IReadOnlyList<WidgetInstance> wanted)
@@ -100,7 +102,7 @@ public static class WidgetLiveness
         var slots = new List<SurfaceSlot<T>>(wanted.Count);
         foreach (var model in wanted)
         {
-            if (byId.Remove(model.Id, out var existing) && ReferenceEquals(modelOf(existing), model))
+            if (byId.Remove(model.Id, out var existing) && ReferenceEquals(modelOf(existing).Widget, model.Widget))
             {
                 slots.Add(new SurfaceSlot<T>(model, existing));
                 continue;

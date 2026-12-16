@@ -193,7 +193,7 @@ internal static class DragBench
             {
                 // [S-16682] A kind, or a preset of one ("quickToggle/wifi").
                 var widget = WidgetInstance.Create(WidgetPick.TryParse(kind, out var pick) ? pick : new WidgetId(kind), new FracRect(x, y, 0.1, 0.1));
-                view.Add(widget, view.Layouts[0], LayoutScreens.Unshown);
+                ScratchViews.Place(view, widget);
                 row.Add(widget.Id);
                 x += 0.12;
             }
@@ -207,14 +207,14 @@ internal static class DragBench
             ("pomodoro", 0.78, 0.38), ("header", 0.78, 0.08), ("power/lock", 0.8, 0.68),
         })
         {
-            view.Add(WidgetInstance.Create(WidgetPick.TryParse(kind, out var pick) ? pick : new WidgetId(kind), new FracRect(x, y, 0.1, 0.1)), view.Layouts[0], LayoutScreens.Unshown);
+            ScratchViews.Place(view, WidgetInstance.Create(WidgetPick.TryParse(kind, out var pick) ? pick : new WidgetId(kind), new FracRect(x, y, 0.1, 0.1)));
         }
 
         var icons = new List<string>();
         for (var i = 0; i < 5; i++)
         {
             var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.95, 0.05 + (i * 0.11), 0.04, 0.08));
-            view.Add(icon, view.Layouts[0], LayoutScreens.Unshown);
+            ScratchViews.Place(view, icon);
             icons.Add(icon.Id);
         }
 
@@ -235,7 +235,7 @@ internal static class DragBench
                     foreach (var id in row)
                     {
                         var shown = surface.CardFor(id)!.LiveRect;
-                        view.Layouts[0].Find(id)!.Rect = shown with { X = x, Y = first.Y };
+                        ScratchViews.Layout(view).Find(id)!.Rect = shown with { X = x, Y = first.Y };
                         x += shown.W;
                     }
                 }

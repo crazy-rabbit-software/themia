@@ -9,15 +9,17 @@ using Xunit;
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-854] A surface lays out first at provisional metrics (a 4K display's pixels at scale 1) and only
-/// then at its real ones (2560 × 1440 DIPs at 150 %). What writes geometry waits for the real ones: a
+/// [S-854] A surface lays out first at provisional metrics (a work area not yet its own) and only
+/// then at its real ones (2560 × 1440 DIPs, its taskbar's strip off). A provisional size of another grid (a 4K display's
+/// pixels at scale 1) shows a preview and writes nothing on this layout at all ([S-19602]). What writes geometry waits for the real ones: a
 /// pass at the provisional metrics followed by the real one stores exactly what the real one alone
 /// does. They need the desktop icon kind and a kind with a sizing, so they run here.
 /// </summary>
 public sealed class SettledMetricsTests
 {
     private static readonly FracRect WorkArea = new(0, 0, 1, 1392 / 1440.0);
-    private static readonly SurfaceMetrics Provisional = new("home", new ScreenMetrics(3840, 2160) { Allowed = WorkArea }, 1, Settled: false);
+    private static readonly SurfaceMetrics Provisional = new("home", new ScreenMetrics(2560, 1440) { Allowed = new FracRect(0.3, 0, 0.7, 1) }, 1, Settled: false);
+    private static readonly SurfaceMetrics OtherSize = new("home", new ScreenMetrics(3840, 2160) { Allowed = WorkArea }, 1, Settled: true);
     private static readonly SurfaceMetrics Real = new("home", new ScreenMetrics(2560, 1440) { Allowed = WorkArea }, 1, Settled: true);
     private static readonly SizeDip SmallCell = DesktopCell.Grid(DesktopIconSize.Small);
 
@@ -32,6 +34,9 @@ public sealed class SettledMetricsTests
         widgets.Add(WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(70 / 2560.0, 20 / 1440.0, 60 / 2560.0, 84 / 1440.0)));
         widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.1, 370 / 2560.0, 130 / 1440.0)));
         state.Views.Add(new ViewState { Id = "home", Name = "Home" }.Holding(widgets));
+
+        // [S-19602] His layout of the 2560 x 1440 display, the boxes as they are.
+        state.Views[0].OnlyLayout().KeyFrom(GridGeometry.GridDims(Real.Screen), bound: true);
         return state;
     }
 
@@ -58,10 +63,15 @@ public sealed class SettledMetricsTests
 
         Assert.Equal(Rects(alone), Rects(both));
 
-        // What the gate stops: the provisional pass taken as real packs the icons on another grid.
+        // What the gate stops: the provisional pass taken as real packs the icons in another work area.
         var ungated = Home();
         Arrange(ungated, Provisional with { Settled = true });
         Assert.NotEqual(Rects(alone), Rects(ungated));
+
+        // [S-19602] A display of another size never arranges this layout: it shows a preview of it.
+        var other = Home();
+        Arrange(other, OtherSize);
+        Assert.Equal(Rects(Home()), Rects(other));
     }
 
     [Fact]
@@ -91,11 +101,17 @@ public sealed class SettledMetricsTests
         Assert.False(both.Notes.Waits(both.State));
         Assert.Equal(Rects(alone.State), Rects(both.State));
 
-        // What the gate stops: refitted at the provisional metrics, the rect is not the real one and never becomes it.
+        // What the gate stops: refitted at provisional metrics (a scale not yet the display's), the rect is not the real one
+        // and never becomes it.
         var ungated = Changed();
-        ungated.Notes.Refit(ungated.State, [Provisional with { Settled = true }]);
+        ungated.Notes.Refit(ungated.State, [Provisional with { DisplayScale = 2, Settled = true }]);
         ungated.Notes.Refit(ungated.State, [Real]);
         Assert.NotEqual(alone.Tasks.Rect, ungated.Tasks.Rect);
+
+        // [S-19602] [S-19605] A display of another size shows a preview: the layout is refitted on its own grid's screen.
+        var other = Changed();
+        Assert.Equal(1, other.Notes.Refit(other.State, [OtherSize]));
+        Assert.Equal(GridGeometry.GridDims(Real.Screen), other.State.Views[0].OnlyLayout().Grid);
     }
 
     [Fact]

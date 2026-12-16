@@ -70,7 +70,7 @@ internal sealed partial class AppHost : IDesktopFences
             foreach (var layout in view.Layouts)
             {
                 // [S-19610] Each layout on its display's metrics; one no display shows on its own grid's screen.
-                var screen = MetricsOf(layout) ?? LayoutScreens.Own(layout);
+                var screen = DeskScreenOf(layout);
                 DesktopFences.Lay(layout, screen, screen.IsUsable ? DeskIconSize(screen) : (0, 0));
             }
         }
@@ -185,16 +185,28 @@ internal sealed partial class AppHost : IDesktopFences
     }
 
     /// <summary>[S-13043] The fence's body by whole rows: its icons move by a row's boxes, on the grid. Not an undo step: a look.</summary>
-    public void Scroll(string fenceId, int rows)
+    public void Scroll(string fenceId, int rows) => Scroll(fenceId, rows, null);
+
+    /// <summary>
+    /// [S-13043] [S-19610] The fence's body by whole rows from the row <paramref name="on"/> shows (the view's scroll clamped to
+    /// the fence's box on the layout that display shows); no display: the first that shows the fence's view.
+    /// </summary>
+    internal void Scroll(string fenceId, int rows, DesktopWindow? on)
     {
-        if (rows == 0 || DesktopFences.Find(State, fenceId) is not { } at || MetricsOf(at.Layout) is not { IsUsable: true } screen)
+        if (rows == 0 || DesktopFences.Find(State, fenceId) is not { } at)
+        {
+            return;
+        }
+
+        var surface = on ?? _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.CurrentViewId, at.Layout.View.Id, StringComparison.Ordinal));
+        if (surface is null || surface.Metrics is not { IsUsable: true } screen || surface.Layout.Find(fenceId) is not { } shown)
         {
             return;
         }
 
         // [S-19610] From the row this layout shows (the view's scroll clamped to its box), by whole rows, kept in its rows.
         var fence = at.Fence.Fence;
-        var layout = FenceCells.Of(at.Fence.Widget.Rect, fence, screen, DeskIconSize(screen)).Clamped(fence.Items.Count);
+        var layout = FenceCells.Of(shown.Rect, fence, screen, DeskIconSize(screen)).Clamped(fence.Items.Count);
         var to = (layout with { Scroll = layout.Scroll + rows }).Clamped(fence.Items.Count).Scroll;
         if (to != layout.Scroll)
         {
@@ -220,7 +232,7 @@ internal sealed partial class AppHost : IDesktopFences
             var r = on.Widget.Rect;
             if (!on.Fence.RolledUp && on.Fence.Source != FenceSource.Search && x >= r.X && x < r.X + r.W && y >= r.Y && y < r.Y + r.H)
             {
-                Scroll(on.Widget.Id, delta > 0 ? -1 : 1);
+                Scroll(on.Widget.Id, delta > 0 ? -1 : 1, surface);
                 return true;
             }
         }
@@ -305,7 +317,20 @@ internal sealed partial class AppHost : IDesktopFences
             return false;
         }
 
-        Mutate(_ => DesktopFences.MoveIn(at.Layout, fenceId, listed, at.Fence.Fence.Items.Count, FenceIcon), undo: UndoAction.Move);
+        // [S-19604] On the layout the display showing the fence's view shows (the one under the pointer first): a preview
+        // there is saved by the move in; with no display, the layout the fence was found on.
+        var view = at.Layout.View;
+        var surface = SurfaceUnderCursor() is { } under && string.Equals(under.CurrentViewId, view.Id, StringComparison.Ordinal)
+            ? under
+            : _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.CurrentViewId, view.Id, StringComparison.Ordinal));
+        Mutate(_ =>
+        {
+            var layout = surface is null ? at.Layout : EditLayout(view, surface.Surface);
+            if (layout is not null)
+            {
+                DesktopFences.MoveIn(layout, fenceId, listed, at.Fence.Fence.Items.Count, FenceIcon);
+            }
+        }, undo: UndoAction.Move);
         return true;
     }
 
@@ -435,11 +460,16 @@ internal sealed partial class AppHost : IDesktopFences
         var widget = WidgetInstance.Create(kind.Id, snapped);
         Mutate(_ =>
         {
-            // [S-19606] Made on the layout the display edits; spread to the view's others.
-            view.Add(widget, EditLayout(view, surface.Surface), LayoutMetricsOf);
+            // [S-19604] [S-19606] Made on the layout the display edits (a preview saved by it); spread to the view's others.
+            if (EditLayout(view, surface.Surface) is not { } layout)
+            {
+                return;
+            }
+
+            view.Add(widget, layout, LayoutMetricsOf);
             if (keys.Count > 0)
             {
-                DesktopFences.MoveIn(EditLayout(view, surface.Surface), widget.Id, keys, 0, FenceIcon);
+                DesktopFences.MoveIn(layout, widget.Id, keys, 0, FenceIcon);
             }
         }, undo: UndoAction.Add);
         Log.Info(Scope, $"a fence was made with {keys.Count} item(s)");
@@ -524,7 +554,7 @@ internal sealed partial class AppHost : IDesktopFences
         {
             var items = keys.Select(key => HostDesktopItems.Instance.Find(key)).OfType<DesktopItem>().ToList();
             var left = DesktopFences.LetGo(layout, items, null, null, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
-                (item, rect) => NewItemWidget(kind.Id, item, rect));
+                (item, rect) => NewItemWidget(kind.Id, item, rect), LayoutMetricsOf);
             if (left.Count > 0)
             {
                 Log.Info(Scope, $"{left.Count} item(s) a fence let go found no free spot; Add widget lists them");

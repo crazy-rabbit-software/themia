@@ -229,21 +229,22 @@ public static class DesktopGrid
     }
 
     /// <summary>
-    /// [S-5594] [S-19610] Auto arrange over every layout <paramref name="surfaces"/> show (<see cref="LayoutScreens.Shows"/>):
-    /// each layout once, for the first writable surface showing it (list the primary first; [S-854]: a surface not settled is
-    /// left alone), its free icons packed (<see cref="Pack"/>) at <paramref name="cell"/>. A layout no surface shows keeps its
-    /// icons where they are. Pure.
+    /// [S-5594] [S-19610] Auto arrange over every layout <paramref name="surfaces"/> show (<paramref name="layoutOf"/>: the
+    /// host's, a preview included; none given, the saved layout each shows, <see cref="LayoutScreens.Shows"/>): each layout
+    /// once, for the first writable surface showing it (list the primary first; [S-854]: a surface not settled is left alone),
+    /// its free icons packed (<see cref="Pack"/>) at <paramref name="cell"/>. A layout no surface shows keeps its icons where
+    /// they are. Pure.
     /// </summary>
-    public static List<(WidgetInstance Widget, FracRect Rect)> Packs(AppState state, IReadOnlyList<SurfaceMetrics> surfaces, SizeDip cell)
+    public static List<(WidgetInstance Widget, FracRect Rect)> Packs(AppState state, IReadOnlyList<SurfaceMetrics> surfaces, SizeDip cell, Func<SurfaceMetrics, ViewLayout?>? layoutOf = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(surfaces);
+        layoutOf ??= surface => state.FindView(surface.ViewId)?.Layouts.FirstOrDefault(l => LayoutScreens.Shows(surface, l));
         var moves = new List<(WidgetInstance Widget, FracRect Rect)>();
         var seen = new HashSet<ViewLayout>(ReferenceEqualityComparer.Instance);
         foreach (var surface in surfaces)
         {
-            if (!surface.Writable || state.FindView(surface.ViewId)?.Layouts.FirstOrDefault(l => LayoutScreens.Shows(surface, l)) is not { } layout
-                || !seen.Add(layout))
+            if (!surface.Writable || layoutOf(surface) is not { } layout || !seen.Add(layout))
             {
                 continue;
             }

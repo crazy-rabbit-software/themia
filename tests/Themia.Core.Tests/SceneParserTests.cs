@@ -544,36 +544,4 @@ public sealed class SceneParserTests
 
         Assert.Contains(where, refusal.Path + " " + refusal.Problem, StringComparison.Ordinal);
     }
-    [Fact]
-    public void S19308_the_boxes_are_on_the_made_on_screen_and_the_picture_on_the_display()
-    {
-        var file = Parsed("""
-            { "screen": { "width": 1280, "height": 720 }, "madeOn": { "width": 1920, "height": 1080 },
-              "scenes": [ { "name": "fit", "widgets": [ { "kind": "clock", "at": [1660, 0, 260, 80] } ] } ] }
-            """);
-
-        Assert.Equal(new SceneScreen(1280, 720), file.Screen);
-        Assert.Equal(new SceneScreen(1920, 1080), file.MadeOn);
-        Assert.Equal(file.MadeOn, file.Layout);
-    }
-
-    [Fact]
-    public void S19308_a_box_past_the_made_on_screen_is_refused_though_the_display_is_larger()
-    {
-        var refusal = Refused("""
-            { "screen": { "width": 3440, "height": 1440 }, "madeOn": { "width": 1920, "height": 1080 },
-              "scenes": [ { "name": "fit", "widgets": [ { "kind": "clock", "at": [1800, 0, 260, 80] } ] } ] }
-            """);
-
-        Assert.Contains("widgets[0].at", refusal.Path, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void S19308_without_it_the_boxes_are_on_the_display()
-    {
-        var file = Parsed(Day);
-
-        Assert.Null(file.MadeOn);
-        Assert.Equal(file.Screen, file.Layout);
-    }
 }

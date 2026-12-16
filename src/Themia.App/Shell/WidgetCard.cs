@@ -451,7 +451,23 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         GettingFocus += OnGettingFocus;
     }
 
-    public WidgetInstance Model { get; }
+    /// <summary>The placement this card shows: its box on the layout the display shows; its widget (id, config, look) shared.</summary>
+    public WidgetInstance Model { get; private set; }
+
+    /// <summary>
+    /// [S-19602] Show another placement of the same widget (another layout of the view on this display, a preview saved or
+    /// made again): the view keeps running, only the box it stands in is another's.
+    /// </summary>
+    internal void Rebind(WidgetInstance model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        if (!ReferenceEquals(model.Widget, Model.Widget))
+        {
+            throw new ArgumentException($"a card of '{Model.Id}' rebound to another widget, '{model.Id}'", nameof(model));
+        }
+
+        Model = model;
+    }
 
     /// <inheritdoc />
     public ItemPalette Items => _items;

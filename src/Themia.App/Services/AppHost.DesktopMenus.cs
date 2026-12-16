@@ -267,7 +267,7 @@ internal sealed partial class AppHost
             var surface = _windows.FirstOrDefault(w => w.IsAlive && w.Hwnd == _deskMenuAt.Owner) ?? KeyboardSurface ?? DesktopKeysSurface;
             if (surface is not null)
             {
-                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, null, null, [name], Renames: true));
+                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, null, null, [name], Renames: true) { Grid = surface.Surface.Grid });
             }
 
             if (await HostFolders.Instance.CompressAsync(files, Path.Combine(desktop, name)).ConfigureAwait(true) is null)
@@ -566,7 +566,7 @@ internal sealed partial class AppHost
         }
 
         var (hintX, hintY) = Fraction(dip, metrics);
-        var hint = new DesktopLandingHint(surface.CurrentViewId, hintX, hintY, []);
+        var hint = new DesktopLandingHint(surface.CurrentViewId, hintX, hintY, []) { Grid = surface.Surface.Grid };
         switch (command)
         {
             case DesktopMenuCommand.AutoArrangeIcons:
@@ -682,7 +682,7 @@ internal sealed partial class AppHost
         // [S-13102] What New › made is one step of the undo log (its undo recycles it), as Explorer's Undo New.
         var undo = Directory.Exists(created) ? DesktopFileUndoKind.NewFolder : DesktopFileUndoKind.NewFile;
         var (madeX, madeY) = Fraction(dip, metrics);
-        ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, madeX, madeY, [name], Renames: true) { Undo = undo });
+        ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, madeX, madeY, [name], Renames: true) { Grid = surface.Surface.Grid, Undo = undo });
     }
 
     /// <summary>
@@ -705,7 +705,7 @@ internal sealed partial class AppHost
             if (choice.Ran)
             {
                 var (ranX, ranY) = Fraction(dip, metrics);
-                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, ranX, ranY, [], Renames: choice.New));
+                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, ranX, ranY, [], Renames: choice.New) { Grid = surface.Surface.Grid });
             }
         }
         catch (Exception ex)

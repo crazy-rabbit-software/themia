@@ -126,7 +126,7 @@ public sealed class PlacementPayload
     /// <summary>
     /// [S-19340] The screen (DIPs) the snapshots' rects are fractions of: the made-on screen of the view they were taken
     /// from, the display's own for the widget gallery's cards. Landing on a view made on another, each keeps its size in
-    /// DIPs of content and is fitted to that view's grid (<see cref="ViewScreens.Carry"/>). Null: carried as they are.
+    /// DIPs of content and is fitted to that layout's grid (<see cref="Carry"/>). Null: carried as they are.
     /// </summary>
     public SizeDip? Basis { get; private init; }
 
@@ -352,7 +352,7 @@ public sealed class PlacementPayload
     /// <summary>
     /// The snapshots' rects on <paramref name="screen"/>'s layout (in their order) and the block's translation: the whole
     /// payload moves by that one translation. [S-19340] Taken from a layout of another screen, they are carried onto this
-    /// one first (<see cref="ViewScreens.Carry"/>), about the held point.
+    /// one first (<see cref="Carry"/>), about the held point.
     /// </summary>
     private (IReadOnlyList<FracRect> Rects, BlockGeometry.Delta At) Layout(double xFrac, double yFrac, ScreenMetrics screen, PlacementSizes? sizes)
     {
@@ -369,7 +369,7 @@ public sealed class PlacementPayload
     /// <summary>[S-19340] The snapshots' rects on <paramref name="screen"/>'s layout: carried from <see cref="Basis"/> about the held point (or the block's corner).</summary>
     private IReadOnlyList<FracRect> Carried(ScreenMetrics screen, PlacementSizes? sizes)
     {
-        if (!ViewScreens.Differs(Basis, screen))
+        if (!Differs(Basis, screen))
         {
             return [.. _widgets.Select(w => w.Rect)];
         }
@@ -380,9 +380,43 @@ public sealed class PlacementPayload
         }
 
         var bounds = BlockGeometry.Bounds([.. _widgets.Select(w => w.Rect)]);
-        var rects = ViewScreens.Carry(_widgets, Basis, screen, HeldAt ?? (bounds.X, bounds.Y), sizes?.Scale ?? 1);
+        var rects = Carry(_widgets, Basis, screen, HeldAt ?? (bounds.X, bounds.Y), sizes?.Scale ?? 1);
         _carried = (screen, sizes, rects);
         return rects;
+    }
+
+    /// <summary>
+    /// [S-19340] Whether a layout of <paramref name="from"/> needs carrying onto <paramref name="to"/>'s: a known screen
+    /// of another size (a layout of no known screen is carried as it is).
+    /// </summary>
+    private static bool Differs(SizeDip? from, ScreenMetrics to)
+        => from is { } made && double.IsFinite(made.Width) && double.IsFinite(made.Height) && made.Width > 0 && made.Height > 0 && to.IsUsable
+            && (Math.Abs(made.Width - to.Width) > Lattice.Epsilon || Math.Abs(made.Height - to.Height) > Lattice.Epsilon);
+
+    /// <summary>
+    /// [S-19340] Widgets taken from a layout of the screen <paramref name="from"/> (DIPs: their rects are fractions of it)
+    /// put onto the layout of <paramref name="to"/>, by the sizing rule (content decides the size): each keeps its size
+    /// in DIPs of content and its offset from <paramref name="pivot"/> (a fraction of the source layout, which stays
+    /// where it is), then the boxes are fitted as one block on <paramref name="to"/>'s grid (<see cref="GridFit.Layout"/>:
+    /// whole cells, each held to its kind's sizing there at <paramref name="scale"/>, the edges they shared still shared).
+    /// Never the raw fractions, which would make a widget larger or smaller with the screen it came from. The same screen
+    /// (or none known): the rects as they are.
+    /// </summary>
+    private static IReadOnlyList<FracRect> Carry(IReadOnlyList<WidgetInstance> widgets, SizeDip? from, ScreenMetrics to, (double X, double Y) pivot, double scale)
+    {
+        if (!Differs(from, to) || from is not { } made)
+        {
+            return [.. widgets.Select(w => w.Rect)];
+        }
+
+        var (kx, ky) = (made.Width / to.Width, made.Height / to.Height);
+        var boxes = widgets.Select(w => new FracRect(
+            pivot.X + ((w.Rect.X - pivot.X) * kx),
+            pivot.Y + ((w.Rect.Y - pivot.Y) * ky),
+            w.Rect.W * kx,
+            w.Rect.H * ky)).ToList();
+        var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
+        return GridFit.Layout(boxes, [.. widgets.Select(w => SizeFit.Limits(w, to, WidgetScale.For(w, s)))], to);
     }
 
     /// <summary>[S-2471] A ready-made group: its boxes on this display, the block's translation for the point.</summary>

@@ -28,7 +28,7 @@ public static class WidgetTransfer
     /// <summary>
     /// [S-75]/[S-1586] Land a placement: for a move, take the originals out of whatever view they are
     /// in, then add the planned widgets to the target view (the active one when it is gone), at their planned rects in its
-    /// layout <paramref name="layoutOf"/> gives (the one the landing display edits) — all in one go, so a move across views
+    /// layout <paramref name="layoutOf"/> gives (the one the landing display edits; null: nothing lands, [S-854]) — all in one go, so a move across views
     /// can neither duplicate a widget nor drop it, and a move back into its own view leaves exactly
     /// one of each.
     /// <para>
@@ -45,14 +45,19 @@ public static class WidgetTransfer
     /// leaves every layout of it.
     /// </para>
     /// </summary>
-    public static void ApplyPlacement(this AppState state, PastePlan plan, string targetViewId, Func<ViewState, ViewLayout> layoutOf, Func<ViewLayout, LayoutMetrics> metricsOf)
+    public static void ApplyPlacement(this AppState state, PastePlan plan, string targetViewId, Func<ViewState, ViewLayout?> layoutOf, Func<ViewLayout, LayoutMetrics> metricsOf)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(layoutOf);
         ArgumentNullException.ThrowIfNull(metricsOf);
 
-        var target = layoutOf(state.FindView(targetViewId) ?? state.ActiveView());
+        // [S-19604] The layout the landing display edits, resolved first (a preview saved by the landing); none: nothing lands.
+        if (layoutOf(state.FindView(targetViewId) ?? state.ActiveView()) is not { } target)
+        {
+            return;
+        }
+
         var into = target.View;
 
         var removed = new List<WidgetInstance>();
@@ -68,15 +73,15 @@ public static class WidgetTransfer
 
             foreach (var view in state.Views)
             {
-                // The live placement a move lands as: its view's first layout's (it stands in for the layout the move was
-                // taken from: stage 3d). It leaves every layout of its view.
-                if (view.Layouts[0].Find(id) is not { } widget)
+                // The live widget a move lands as (its config as it is now), placed anew on the target: it leaves every
+                // layout of its view, and its box there is the one the plan gives it.
+                if (view.Find(id) is not { } widget)
                 {
                     continue;
                 }
 
                 view.Remove(widget.Id);
-                removed.Add(widget);
+                removed.Add(new WidgetInstance(widget));
                 break;
             }
         }
@@ -98,7 +103,7 @@ public static class WidgetTransfer
             if (original is not null)
             {
                 removed.Remove(original);
-                original.Rect = Desktop.FenceCells.Landed(original, planned.Rect);
+                original.Rect = planned.Rect;
             }
 
             var landing = original ?? planned;

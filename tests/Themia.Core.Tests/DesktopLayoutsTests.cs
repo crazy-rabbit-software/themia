@@ -104,6 +104,33 @@ public sealed class DesktopLayoutsTests
     }
 
     [Fact]
+    public void S19610_a_drop_lands_on_the_layout_of_the_drops_grid_whichever_layout_is_first()
+    {
+        var (state, view, a, b) = TwoLayouts();
+
+        var plan = DesktopReconcile.Plan(state, [File("x.png")], []);
+        DesktopReconcile.Apply(state, plan, Wide, Cell, Create, [new DesktopLandingSpot(view.Id, 0.5, 0.5) { Grid = b.Grid }], ScreenOf);
+
+        var onB = IconOf(b, "x.png").Rect;
+        Assert.Equal(0.5, onB.X + (onB.W / 2), 1);
+        Assert.Equal(0.5, onB.Y + (onB.H / 2), 1);
+        Assert.Equal(FirstFree([], Wide), IconOf(a, "x.png").Rect);
+    }
+
+    [Fact]
+    public void S19610_a_drop_on_a_display_showing_a_preview_saves_nothing_and_lands_at_the_first_free_spot_everywhere()
+    {
+        var (state, view, a, b) = TwoLayouts();
+
+        var plan = DesktopReconcile.Plan(state, [File("x.png")], []);
+        DesktopReconcile.Apply(state, plan, Wide, Cell, Create, [new DesktopLandingSpot(view.Id, 0.5, 0.5) { Grid = new GridSpace(77, 55) }], ScreenOf);
+
+        Assert.Equal(2, view.Layouts.Count);
+        Assert.Equal(FirstFree([], Wide), IconOf(a, "x.png").Rect);
+        Assert.Equal(FirstFree([], Small), IconOf(b, "x.png").Rect);
+    }
+
+    [Fact]
     public void S19610_auto_arrange_packs_the_layout_a_display_shows_and_leaves_the_others_icons_where_they_are()
     {
         var (state, view, a, b) = TwoLayouts();

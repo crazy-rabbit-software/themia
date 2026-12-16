@@ -106,7 +106,7 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
         public void RollUp(string fenceId, bool rolledUp) => inner.RollUp(fenceId, rolledUp);
 
-        public void Scroll(string fenceId, int rows) => inner.Scroll(fenceId, rows);
+        public void Scroll(string fenceId, int rows) => surface.ScrollFenceHere(fenceId, rows);
 
         public void Rename(string fenceId, string name) => inner.Rename(fenceId, name);
 

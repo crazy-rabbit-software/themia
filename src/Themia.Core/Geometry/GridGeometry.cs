@@ -523,25 +523,6 @@ public static class GridGeometry
         return new DipRect((inside.X - display.X) / scale, (inside.Y - display.Y) / scale, inside.Width / scale, inside.Height / scale);
     }
 
-    /// <summary>
-    /// [S-19302] The metrics a view lays out on on a display: <paramref name="display"/>'s (its own size as
-    /// <see cref="ScreenMetrics.Shown"/>, its corner, allowed area and bars: fractions and display DIPs, which carry over)
-    /// with the layout the screen the view was made on, <paramref name="madeOn"/> (DIPs). Every rule counts in that screen
-    /// (its grid, the sizings, the visible minimum), so what it stores holds on every display; the doors paint and read it
-    /// on the display, stretched over it. A view with no made-on screen yet (or one that is no size) lays out on the
-    /// display as it is.
-    /// </summary>
-    public static ScreenMetrics ViewScreen(ScreenMetrics display, Themia.Sdk.SizeDip? madeOn)
-    {
-        if (madeOn is not { } made || !ViewScreens.IsSize(made))
-        {
-            return display;
-        }
-
-        var shown = display.Shown;
-        return display with { Width = made.Width, Height = made.Height, Shown = shown };
-    }
-
     public static DeviceRect SurfaceRegion(DeviceRect window, DeviceRect workArea)
     {
         var inside = window.Width > 0 && window.Height > 0 ? Intersect(window, workArea) : null;

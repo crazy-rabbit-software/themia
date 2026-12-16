@@ -169,6 +169,9 @@ internal sealed partial class AppHost
         ForgetMetrics();
         ForgetFences();
 
+        // [S-19602] The previews follow the views as the step left them (an undone adoption's display shows one again).
+        RefreshPreviews();
+
         // [S-5520] A widget the step brought back whose item has gone from the desktop goes again ([S-5597]: one being put back stays).
         ForgetSurvivors();
         ReconcileDesktopAfterStep();

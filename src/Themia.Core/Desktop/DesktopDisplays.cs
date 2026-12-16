@@ -135,8 +135,8 @@ public static class DesktopDisplays
             var added = new HashSet<string>(DesktopItemKeys.Comparer);
             foreach (var view in stranded)
             {
-                // In the stranded view's order on its first layout: which of its layouts its display showed is not kept.
-                foreach (var widget in view.Layouts[0].Widgets.OrderBy(w => Math.Round(w.Rect.X, 6)).ThenBy(w => Math.Round(w.Rect.Y, 6)))
+                // In the stranded view's order on its first saved layout: which of its layouts its display showed is not kept.
+                foreach (var widget in view.FirstLayout.Widgets.OrderBy(w => Math.Round(w.Rect.X, 6)).ThenBy(w => Math.Round(w.Rect.Y, 6)))
                 {
                     if (widget.Config is not IDesktopItemConfig { Item: { Length: > 0 } key }
                         || !listed.TryGetValue(key, out var item)
@@ -159,10 +159,12 @@ public static class DesktopDisplays
 
         // (3) The work area: an item widget the taskbar now covers moves to a free cell inside it.
         var moves = new List<(WidgetInstance, FracRect)>();
-        var fitted = new HashSet<string>(StringComparer.Ordinal);
+        var fitted = new HashSet<ViewLayout>(ReferenceEqualityComparer.Instance);
         foreach (var view in shown.Where(s => s.Screen.IsUsable))
         {
-            if (!fitted.Add(view.ViewId) || state.FindView(view.ViewId) is not { } held)
+            // [S-19602] Each layout shown once; a display showing a preview has nothing to settle: the preview is the fit's,
+            // never stored.
+            if (state.FindView(view.ViewId) is not { } held || !held.Layouts.Contains(view.Layout) || !fitted.Add(view.Layout))
             {
                 continue;
             }
@@ -192,7 +194,7 @@ public static class DesktopDisplays
     /// [S-5560]..[S-5562] Carry out <paramref name="plan"/>: stand-ins taken away, widgets moved, new
     /// stand-ins made by <paramref name="create"/> and recorded with their cells.
     /// </summary>
-    public static void Apply(AppState state, DesktopDisplayPlan plan, (double Width, double Height) cellDip, Func<DesktopItem, FracRect, WidgetInstance> create)
+    public static void Apply(AppState state, DesktopDisplayPlan plan, (double Width, double Height) cellDip, Func<DesktopItem, FracRect, WidgetInstance> create, Func<ViewLayout, LayoutMetrics>? metricsOf = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
@@ -224,8 +226,8 @@ public static class DesktopDisplays
         }
 
         // [S-19610] A stand-in gets a cell on every layout of its view: the primary's at the plan's cell, the others by the
-        // arrival rule on their own grids' screens.
-        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), LayoutScreens.Own);
+        // arrival rule on the screens metricsOf gives them (the displays' that show them, else their own grids').
+        var arrivals = DesktopArrivals.On(new SizeDip(cellDip.Width, cellDip.Height), metricsOf ?? LayoutScreens.Unshown);
 
         var records = new List<DesktopFallback>(plan.Kept);
         foreach (var add in plan.Adds)
