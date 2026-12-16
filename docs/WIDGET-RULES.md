@@ -388,6 +388,14 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   screens preview): "Yes, for its screen".
   Meaning: the first-run Home and Work views are fitted to the display that first shows them and saved as that screen
   size's layout, their only one; no layout of the design's own size is left behind.
+- **WR-101 Every widget moves to a similar design; a new base where none fits.** 2026-12-16, asked "Music (now
+  playing): move it onto the bases too, or keep its own design?": "well you should basically move all to a similar
+  design. but obviously if you think you can also create a new base / new base designs if they are too different so
+  nothing would make sense".
+  Meaning: no widget keeps a design of its own because it was left out. One whose content none of the bases can carry
+  gets a new base (a base as WR-25 and after say it), made to look like the others; it is not bent onto a base that
+  makes no sense for it. The question was about the now playing widget, which the reset of 2026-11-22 (WR-16) had left
+  on its own layout: it moves too.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
