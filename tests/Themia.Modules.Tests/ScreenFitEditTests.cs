@@ -234,7 +234,7 @@ public sealed class ScreenFitEditTests
     {
         var screen = On(2560, 1600);
         var box = DesktopGrid.IconSize(new SizeDip(76, 86), screen);
-        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.3, 0.3, 4 * box.W, 0.3), false, screen, box));
+        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.3, 0.3, 4 * box.W, 0.3), screen, box));
         var config = Assert.IsAssignableFrom<IHoldsDesktopItems>(fence.Config);
         config.Items = ["a", "b", "c", "d", "e", "f"];
         var view = View(Made, fence);
@@ -292,7 +292,7 @@ public sealed class ScreenFitEditTests
         var pair2 = Natural(Clock, pair1.Rect.Right, 0.2, made);
         var lone = Natural(Clock, 0.55, 0.55, made);
         var box = DesktopGrid.IconSize(Cell, made);
-        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.6, 0.1, 3 * box.W, 0.25), false, made, box));
+        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.6, 0.1, 3 * box.W, 0.25), made, box));
         var icons = Enumerable.Range(0, 3).Select(i =>
         {
             var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.01, 0.02 + (i * box.H), box.W, box.H));

@@ -15,8 +15,6 @@ internal sealed class FenceFake : WidgetConfig, IHoldsDesktopItems
 
     public bool RolledUp { get; set; }
 
-    public double OpenHeight { get; set; }
-
     public int Scroll { get; set; }
 
     public DesktopSortBy? Sort { get; set; }
@@ -27,7 +25,7 @@ internal sealed class FenceFake : WidgetConfig, IHoldsDesktopItems
 
     public FenceQuery Query { get; set; } = new();
 
-    public override WidgetConfig Clone() => new FenceFake { Items = [.. Items], Rules = Rules.Clone(), RolledUp = RolledUp, OpenHeight = OpenHeight, Scroll = Scroll, Sort = Sort, Name = Name, Source = Source, Query = Query.Clone() };
+    public override WidgetConfig Clone() => new FenceFake { Items = [.. Items], Rules = Rules.Clone(), RolledUp = RolledUp, Scroll = Scroll, Sort = Sort, Name = Name, Source = Source, Query = Query.Clone() };
 }
 
 /// <summary>[S-13000]..[S-13014] The fences' rules: membership, routing, the reconcile, making one, taking it away, load.</summary>
@@ -362,7 +360,6 @@ public sealed class DesktopFencesTests
         F(first).Items.Add("   ");
         F(first).Items.Add("bad\u0001key");
         var second = Fence("g", "A.TXT", "c.txt");
-        F(second).OpenHeight = double.NaN;
         F(second).Sort = (DesktopSortBy)77;
         F(second).Rules.Extensions = ["PDF", "*.docx", "bad.ext", "pdf"];
         home.AddRange([first, second, Icon("c.txt", new FracRect(0, 0, 0.09, 0.125)), Icon("d.txt", new FracRect(0.2, 0, 0.09, 0.125))]);
@@ -379,7 +376,6 @@ public sealed class DesktopFencesTests
         Assert.Equal(["d.txt"], FreeKeys(home));
 
         Assert.Equal(["a.txt"], Names(elsewhere));
-        Assert.Equal(0, F(second).OpenHeight);
         Assert.Null(F(second).Sort);
         Assert.Equal([".pdf", ".docx"], F(second).Rules.Extensions);
 

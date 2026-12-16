@@ -67,7 +67,7 @@ public static class ViewFit
         var icons = DesktopFences.FreeIcons(layout);
         if (icons.Count > 0)
         {
-            var others = cards.Select(w => w.Config is IHoldsDesktopItems fence ? FenceCells.Snap(w.Rect, fence.RolledUp, fitted, box) : w.Rect).ToList();
+            var others = cards.Select(w => FenceCells.Standing(w.Config is IHoldsDesktopItems ? FenceCells.Snap(w.Rect, fitted, box) : w.Rect, w.Config, fitted)).ToList();
             var moved = DesktopGrid.Rescale([.. icons.Select(w => w.Rect)], others, DesktopGrid.IconSize(iconCell, here), box, fitted);
             for (var i = 0; i < icons.Count; i++)
             {

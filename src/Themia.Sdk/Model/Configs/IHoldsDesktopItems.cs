@@ -20,11 +20,11 @@ public interface IHoldsDesktopItems
     /// <summary>[S-13004] Which new desktop items arrive here instead of on the free desktop.</summary>
     FenceRuleSet Rules { get; }
 
-    /// <summary>[S-13012] The fence shows its title bar alone.</summary>
+    /// <summary>
+    /// [S-13012] [S-19610] The fence shows its title bar alone, on every layout of its view. Its box in each layout stays the
+    /// open one (a layout holds boxes, never a config a height, WR-94): rolled up it stands in that box's title rows.
+    /// </summary>
     bool RolledUp { get; set; }
-
-    /// <summary>[S-13012] Its height (a fraction of its display, as a widget's rect) while rolled up, to unroll to; 0 for none.</summary>
-    double OpenHeight { get; set; }
 
     /// <summary>[S-13043] The first row of its items its body shows (whole rows: its cells stay on the grid); 0 for the top.</summary>
     int Scroll { get; set; }

@@ -37,7 +37,7 @@ public sealed class FenceGridTests
     /// <summary>A fence <paramref name="columns"/> boxes wide and <paramref name="rows"/> high under its title bar, its corner on grid line (<paramref name="col"/>, <paramref name="row"/>), holding <paramref name="names"/> with their icons.</summary>
     private static (ViewState View, WidgetInstance Fence, FenceFake Config) Fenced(int col, int row, int columns, int rows, params string[] names)
     {
-        var view = ViewState.Create("Home");
+        var view = ViewState.Create("Home", Grid);
         var config = new FenceFake { Items = [.. names.Select(n => Desk + n)] };
         var fence = new WidgetInstance { Id = "fence", Config = config, Rect = new FracRect(col / (double)Grid.Cols, row / (double)Grid.Rows, columns * Box.W, Title + (rows * Box.H)) };
         view.Add(fence);
@@ -310,10 +310,12 @@ public sealed class FenceGridTests
         DesktopFences.Lay(view.OnlyLayout(), Screen, Box);
         Assert.Equal(2, config.Scroll);
 
-        // Rolled up: its title bar's grid rows alone, no icon shown.
+        // Rolled up: it stands in its title bar's grid rows alone ([S-13012]: its box stays the open one), no icon shown.
+        var open = fence.Rect;
         config.RolledUp = true;
         DesktopFences.Lay(view.OnlyLayout(), Screen, Box);
-        Assert.Equal(FenceGrid.TitleCells, fence.H * Grid.Rows, 9);
+        Assert.Equal(open, fence.Rect);
+        Assert.Equal(FenceGrid.TitleCells, FenceCells.Standing(fence, Grid).H * Grid.Rows, 9);
         Assert.Equal(names.Length, DesktopFences.Hidden(view.OnlyLayout(), Screen, Box).Count);
     }
 
@@ -429,5 +431,102 @@ public sealed class FenceGridTests
         // Off the desktop it is the shell's drag wherever it went; a widget that takes no files is no target.
         Assert.False(DesktopDragOut.DropTarget(takesDrops: false, fenced: false));
         Assert.True(DesktopDragOut.Starts(heldIsIcon: true, carriesFiles: true, overDesktop: false, overDropTarget: false));
+    }
+
+    // ---- roll up ([S-13012], [S-19610]) -----------------------------------------------------------------------------
+
+    [Fact]
+    public void S13012_rolled_up_a_fence_keeps_its_open_box_and_stands_in_its_title_rows()
+    {
+        var (view, fence, config) = Fenced(40, 10, 3, 2, "a", "b");
+        var layout = view.OnlyLayout();
+        DesktopFences.Lay(layout, Screen, Box);
+        var open = fence.Rect;
+
+        Assert.True(DesktopFences.RollUp(config, true));
+        Assert.False(DesktopFences.RollUp(config, true));
+        DesktopFences.Lay(layout, Screen, Box);
+
+        // The layout keeps the open box; what it stands in, is hit by and takes as room is its title rows.
+        Assert.Equal(open, fence.Rect);
+        var title = open with { H = FenceGrid.TitleCells / (double)Grid.Rows };
+        Assert.Equal(title, FenceCells.Standing(fence, Grid));
+        Assert.Equal(title, FenceCells.Standing(fence.Rect, config, Screen));
+        Assert.Contains(title, DesktopGrid.Occupied(layout));
+        Assert.Equal(2, DesktopFences.Hidden(layout, Screen, Box).Count);
+        var under = new FracRect(fence.X, title.Bottom, 0.001, 0.001);
+        Assert.DoesNotContain(fence.Id, SelectionRules.Lasso(layout, under));
+        Assert.Contains(fence.Id, SelectionRules.Lasso(layout, title with { H = title.H / 2 }));
+
+        // A free icon may stand under the title rows: the room under it is free.
+        Assert.Equal(new FracRect(fence.X, title.Bottom, Box.W, Box.H), DesktopGrid.NearestFree(Box, fence.X, title.Bottom, DesktopGrid.Occupied(layout, new HashSet<string> { "icon-a", "icon-b" }), Screen));
+
+        // Unrolled: the height it had, its icons on their cells again.
+        Assert.True(DesktopFences.RollUp(config, false));
+        DesktopFences.Lay(layout, Screen, Box);
+        Assert.Equal(open, fence.Rect);
+        Assert.Equal(open, FenceCells.Standing(fence, Grid));
+        Assert.Empty(DesktopFences.Hidden(layout, Screen, Box));
+    }
+
+    [Fact]
+    public void S13012_a_move_and_a_resize_of_a_rolled_up_fence_keep_the_height_it_unrolls_to()
+    {
+        var (view, fence, config) = Fenced(40, 10, 3, 2, "a");
+        var layout = view.OnlyLayout();
+        DesktopFences.Lay(layout, Screen, Box);
+        var open = fence.Rect;
+        DesktopFences.RollUp(config, true);
+
+        // Moved by its title bar: the gesture's box is the title rows, three columns right and two rows down.
+        var standing = FenceCells.Standing(fence, Grid);
+        var moved = standing with { X = Grid.X(Grid.Col(standing.X) + 3), Y = Grid.Y(Grid.Row(standing.Y) + 2) };
+        fence.Rect = FenceCells.Landed(fence, moved);
+        DesktopFences.Lay(layout, Screen, Box);
+        Assert.Equal(open with { X = moved.X, Y = moved.Y }, fence.Rect);
+        Assert.Equal(moved, FenceCells.Standing(fence, Grid));
+
+        // Made a box wider by its frame: the width alone; the gesture's limits are its title rows, no taller.
+        var limits = FenceCells.Standing(new SizeLimits(new AxisLimits(Box.W, 1, Grid.Cols), new AxisLimits(Title + Box.H, 1, Grid.Rows)), config, Screen)!;
+        Assert.Equal((Title, Title), (limits.Height.Min, limits.Height.Max));
+        var wider = FenceCells.Standing(fence, Grid) with { W = fence.W + Box.W };
+        fence.Rect = FenceCells.Landed(fence, wider);
+        DesktopFences.Lay(layout, Screen, Box);
+        Assert.Equal(4, fence.W / Box.W, 9);
+        Assert.Equal(open.H, fence.H, 9);
+
+        // Unrolled where it now stands, as wide as made, as high as it was.
+        DesktopFences.RollUp(config, false);
+        DesktopFences.Lay(layout, Screen, Box);
+        Assert.Equal(new FracRect(moved.X, moved.Y, 4 * Box.W, open.H), fence.Rect);
+
+        // An open fence lands as the gesture left it.
+        var taller = fence.Rect with { H = fence.H + Box.H };
+        Assert.Equal(taller, FenceCells.Landed(fence, taller));
+    }
+
+    [Fact]
+    public void S19610_rolled_up_is_the_views_on_every_layout_each_keeping_its_own_open_box()
+    {
+        var (view, fence, config) = Fenced(40, 10, 3, 2, "a");
+        var small = new GridSpace(100, 60);
+        var second = new ViewLayout(view);
+        second.Bind(small);
+        foreach (var widget in view.Widgets)
+        {
+            second.Place(new WidgetInstance(widget) { Rect = small.Frac(new CellBox(10, 10, 20, 20)) });
+        }
+
+        view.AddLayout(second);
+        Assert.Empty(view.CheckInvariants());
+        var (first, there) = (fence.Rect, second.Find(fence.Id)!.Rect);
+
+        DesktopFences.RollUp(config, true);
+
+        // Each layout keeps its box; each stands it in its own grid's title rows.
+        Assert.Equal(first, view.Layouts[0].Find(fence.Id)!.Rect);
+        Assert.Equal(there, second.Find(fence.Id)!.Rect);
+        Assert.Equal(there with { H = FenceGrid.TitleCells / 60.0 }, FenceCells.Standing(second.Find(fence.Id)!, small));
+        Assert.Equal(first with { H = FenceGrid.TitleCells / (double)Grid.Rows }, FenceCells.Standing(view.Layouts[0].Find(fence.Id)!, Grid));
     }
 }

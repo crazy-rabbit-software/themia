@@ -250,12 +250,6 @@ public static partial class DesktopFences
                     repairs.AddRange(FenceRules.Repair(rules).Select(r => $"fence '{id}': {r}"));
                 }
 
-                if (fence.OpenHeight is < 0 or > 1 || !double.IsFinite(fence.OpenHeight))
-                {
-                    fence.OpenHeight = 0;
-                    repairs.Add($"fence '{id}' had an unusable height to unroll to; it unrolls to its own");
-                }
-
                 if (fence.Scroll < 0)
                 {
                     fence.Scroll = 0;

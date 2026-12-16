@@ -378,7 +378,8 @@ internal static class DragRender
         var layout = view.Layouts.Single();
         foreach (var on in DesktopFences.On(layout))
         {
-            if (!on.Fence.RolledUp && on.Widget.H <= 0)
+            // [S-13012] A rolled-up fence keeps its open box too: it stands in its title rows.
+            if (on.Widget.H <= 0)
             {
                 on.Widget.H = (title / (double)rows) + (2 * box.H);
             }
@@ -389,7 +390,7 @@ internal static class DragRender
         foreach (var widget in DesktopFences.PaintOrder(layout).Where(w => !hidden.Contains(w.Id)))
         {
             var card = new WidgetCard(host, widget);
-            Place(layer, card, widget.Rect, metrics, scale);
+            Place(layer, card, FenceCells.Standing(widget.Rect, widget.Config, metrics), metrics, scale);
             if (states.TryGetValue(widget.Id, out var state) && card.View is IWidgetPreviewState preview)
             {
                 await preview.ShowPreviewStateAsync(state).ConfigureAwait(true);

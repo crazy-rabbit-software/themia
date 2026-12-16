@@ -86,8 +86,10 @@ public static class WidgetTransfer
         {
             if (stays.Contains(planned.Id))
             {
-                // Moved where it lands and drawn over the rest there, as a widget that lands is.
-                target.Find(planned.Id)!.Rect = planned.Rect;
+                // Moved where it lands and drawn over the rest there, as a widget that lands is ([S-13012]: a rolled-up fence
+                // keeps its open height).
+                var moved = target.Find(planned.Id)!;
+                moved.Rect = Desktop.FenceCells.Landed(moved, planned.Rect);
                 _ = target.BringToFront(planned.Id); // ignore: false only means it was in front already
                 continue;
             }
@@ -96,7 +98,7 @@ public static class WidgetTransfer
             if (original is not null)
             {
                 removed.Remove(original);
-                original.Rect = planned.Rect;
+                original.Rect = Desktop.FenceCells.Landed(original, planned.Rect);
             }
 
             var landing = original ?? planned;

@@ -19,7 +19,8 @@ internal sealed partial class DesktopWindow
 
     /// <summary>
     /// [S-13028] Glide the card of <paramref name="widgetId"/> from <paramref name="from"/> (the rect it was drawn in) to the
-    /// one its widget holds now. Nothing while animations are off, or for a widget this surface does not draw.
+    /// one it stands in now. Nothing while animations are off, or for a widget this surface does not draw. A glide still
+    /// running was on its way to <paramref name="from"/>: the new one starts where that one stands.
     /// </summary>
     internal void GlideCard(string widgetId, FracRect from)
     {
@@ -28,7 +29,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        var start = _glides.TryGetValue(widgetId, out var running) ? GlideAt(running, card.Model.Rect) : from;
+        var start = _glides.TryGetValue(widgetId, out var running) ? GlideAt(running, from) : from;
         if (_glides.Count == 0)
         {
             CompositionTarget.Rendering += OnGlideFrame;

@@ -89,7 +89,7 @@ public static partial class DesktopFences
                 continue;
             }
 
-            var snapped = FenceCells.Snap(on.Widget.Rect, on.Fence.RolledUp, screen, box);
+            var snapped = FenceCells.Snap(on.Widget.Rect, screen, box);
             if (!Lattice.Same(snapped, on.Widget.Rect))
             {
                 on.Widget.Rect = snapped;
@@ -116,6 +116,24 @@ public static partial class DesktopFences
         }
 
         return changed;
+    }
+
+    /// <summary>
+    /// [S-13012] [S-19610] Roll <paramref name="fence"/> up to its title bar or unroll it: its config alone, so on every layout
+    /// of its view at once; no layout's box changes (each keeps the open one, which the fence stands in the title rows of
+    /// while rolled up, <see cref="FenceCells.Standing(FracRect, WidgetConfig, GridSpace)"/>), so unrolled it is the height it
+    /// had on each. Returns whether it changed.
+    /// </summary>
+    public static bool RollUp(IHoldsDesktopItems fence, bool rolledUp)
+    {
+        ArgumentNullException.ThrowIfNull(fence);
+        if (fence.RolledUp == rolledUp)
+        {
+            return false;
+        }
+
+        fence.RolledUp = rolledUp;
+        return true;
     }
 
     /// <summary>Where an item's icon waits while its fence does not show it: the fence's corner, inside the fence.</summary>
@@ -295,7 +313,7 @@ public static partial class DesktopFences
         // [S-16463] A free icon never stays under a fence: one whose centre stands on a fence steps to the nearest free cell.
         foreach (var icon in icons.Where(w => !inFence.Contains(w.Id) && OnFence(fences, w.Rect, set)))
         {
-            var room = layout.Widgets.Where(w => !ReferenceEquals(w, icon) && !inFence.Contains(w.Id)).Select(w => w.Rect).ToList();
+            var room = layout.Widgets.Where(w => !ReferenceEquals(w, icon) && !inFence.Contains(w.Id)).Select(w => FenceCells.Standing(w, layout.Grid)).ToList();
             if (DesktopGrid.NearestFree((icon.Rect.W, icon.Rect.H), icon.Rect.X, icon.Rect.Y, room, screen) is { } free)
             {
                 icon.Rect = free;
@@ -312,7 +330,7 @@ public static partial class DesktopFences
     {
         var (cx, cy) = (rect.X + (rect.W / 2), rect.Y + (rect.H / 2));
         return fences.Fences.Any(on => !moving.Contains(on.Widget.Id)
-            && cx > on.Widget.Rect.X && cx < on.Widget.Rect.Right && cy > on.Widget.Rect.Y && cy < on.Widget.Rect.Bottom);
+            && FenceCells.Standing(on.Widget, fences.Layout.Grid) is var r && cx > r.X && cx < r.Right && cy > r.Y && cy < r.Bottom);
     }
 
     /// <summary>Where each of <paramref name="keys"/> stands among <paramref name="layout"/>'s fences: the fence's id and the place, or none.</summary>

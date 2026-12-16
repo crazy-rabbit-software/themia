@@ -115,7 +115,7 @@ internal static class ScreenFitCheck
             var pairA = At(0.08, 0.15);
             var pairB = At(pairA.Rect.Right, 0.15);
             var lone = At(0.45, 0.55);
-            var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.7, 0.12, 3 * box.W, 0.3), false, layout, box));
+            var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.7, 0.12, 3 * box.W, 0.3), layout, box));
             var widgets = new (string Name, WidgetInstance Widget)[] { ("pair-a", pairA), ("pair-b", pairB), ("lone", lone), ("fence", fence) };
             host.Mutate(s => { foreach (var it in widgets) { s.FindView(viewId)!.Add(it.Widget, s.FindView(viewId)!.Layouts[0], LayoutScreens.Unshown); } }, undo: null);
             await stand.ReadyAsync("the widgets added").ConfigureAwait(true);

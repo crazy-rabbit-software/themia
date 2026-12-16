@@ -112,9 +112,10 @@ internal sealed partial class AppHost
                         continue;
                     }
 
+                    // [S-13012] A rolled-up fence keeps its open height: the gesture moved or widened its title rows.
                     if (landing.Rect is { } rect)
                     {
-                        widget.Rect = rect;
+                        widget.Rect = FenceCells.Landed(widget, rect);
                     }
 
                     if (landing.Config is { } config)

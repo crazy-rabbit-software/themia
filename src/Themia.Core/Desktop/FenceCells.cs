@@ -45,11 +45,65 @@ public static class FenceCells
     }
 
     /// <summary>
-    /// [S-13040] [S-13012] A fence's rect as the grid holds it: its corner on the nearest grid lines, its width whole boxes
-    /// (at least one), its height its title bar's rows and whole boxes under it (at least one), or the title bar's alone
-    /// while rolled up. Unchanged on an unusable screen or box.
+    /// [S-13012] [S-19610] The box <paramref name="config"/>'s widget stands in now, from its stored box
+    /// <paramref name="stored"/> on a layout of <paramref name="grid"/>: a rolled-up fence the title rows of its open box
+    /// (<see cref="FenceGrid.TitleCells"/> rows, never taller than the box), every other widget its box. The one rule for
+    /// what is painted, hit, joined and counted as taken: a layout keeps a fence's open box rolled up or not, and its config
+    /// holds no height (WR-94).
     /// </summary>
-    public static FracRect Snap(FracRect fence, bool rolledUp, ScreenMetrics screen, (double W, double H) box)
+    public static FracRect Standing(FracRect stored, WidgetConfig config, GridSpace grid)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return config is IHoldsDesktopItems { RolledUp: true } && grid.Rows > 0
+            ? stored with { H = Math.Min(stored.H, FenceGrid.TitleCells / (double)grid.Rows) }
+            : stored;
+    }
+
+    /// <summary>[S-13012] <see cref="Standing(FracRect, WidgetConfig, GridSpace)"/> on <paramref name="screen"/>'s grid; the stored box on an unusable one.</summary>
+    public static FracRect Standing(FracRect stored, WidgetConfig config, ScreenMetrics screen)
+        => screen.IsUsable ? Standing(stored, config, GridGeometry.GridDims(screen)) : stored;
+
+    /// <summary>[S-13012] Where <paramref name="widget"/> of a layout of <paramref name="grid"/> stands now (<see cref="Standing(FracRect, WidgetConfig, GridSpace)"/>).</summary>
+    public static FracRect Standing(WidgetInstance widget, GridSpace grid)
+    {
+        ArgumentNullException.ThrowIfNull(widget);
+        return Standing(widget.Rect, widget.Config, grid);
+    }
+
+    /// <summary>
+    /// [S-13012] The limits a gesture on <paramref name="config"/>'s card takes on <paramref name="screen"/>: a rolled-up fence
+    /// is its title rows tall, no taller nor shorter (a resize then changes its width alone); every other card its own
+    /// <paramref name="limits"/>.
+    /// </summary>
+    public static SizeLimits? Standing(SizeLimits? limits, WidgetConfig config, ScreenMetrics screen)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        if (limits is null || config is not IHoldsDesktopItems { RolledUp: true } || !screen.IsUsable)
+        {
+            return limits;
+        }
+
+        var title = TitleHeight(screen);
+        return limits with { Height = limits.Height with { Min = title, Max = title }, Follow = null };
+    }
+
+    /// <summary>
+    /// [S-13012] What a gesture that ended at <paramref name="landed"/> (the box the card stood in, <see cref="Standing(FracRect, WidgetConfig, GridSpace)"/>)
+    /// stores for <paramref name="widget"/>: a rolled-up fence keeps its stored height, the open one it unrolls to (a move or a
+    /// resize of its title bar moves it or makes it wider); every other widget the box itself.
+    /// </summary>
+    public static FracRect Landed(WidgetInstance widget, FracRect landed)
+    {
+        ArgumentNullException.ThrowIfNull(widget);
+        return widget.Config is IHoldsDesktopItems { RolledUp: true } ? landed with { H = widget.Rect.H } : landed;
+    }
+
+    /// <summary>
+    /// [S-13040] [S-13012] A fence's rect as the grid holds it: its corner on the nearest grid lines, its width whole boxes
+    /// (at least one), its height its title bar's rows and whole boxes under it (at least one): its open box, rolled up or
+    /// not ([S-19610]). Unchanged on an unusable screen or box.
+    /// </summary>
+    public static FracRect Snap(FracRect fence, ScreenMetrics screen, (double W, double H) box)
     {
         if (!screen.IsUsable || !fence.IsFinite || !(box.W > 0) || !(box.H > 0))
         {
@@ -64,6 +118,6 @@ public static class FenceCells
             grid.X(grid.Col(fence.X)),
             grid.Y(grid.Row(fence.Y)),
             across * box.W,
-            rolledUp ? title : title + (down * box.H));
+            title + (down * box.H));
     }
 }

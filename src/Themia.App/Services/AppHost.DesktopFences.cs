@@ -157,9 +157,9 @@ internal sealed partial class AppHost : IDesktopFences
         => FencesOf(layout).FenceAt(widgetId) is { } fence && fence.Fence.Source != FenceSource.Search;
 
     /// <summary>
-    /// [S-13012] Roll a fence up to its title bar (its height kept to unroll to) or unroll it. Not an undo step: a look,
-    /// as Fences' own roll-up; the fence's rect follows in the same change (its title bar's grid rows), and its icons go
-    /// from the surface while it is rolled up.
+    /// [S-13012] Roll a fence up to its title bar or unroll it, on every layout of its view (<see cref="DesktopFences.RollUp"/>:
+    /// its config alone; every layout keeps its open box, [S-19610]). Not an undo step: a look, as Fences' own roll-up; its
+    /// card stands in its box's title rows while it is rolled up, and its icons go from the surface.
     /// </summary>
     public void RollUp(string fenceId, bool rolledUp)
     {
@@ -168,36 +168,18 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var screen = DeskScreenOf(at.Layout);
-        var before = at.Fence.Widget.Rect;
-        Mutate(_ =>
-        {
-            var (widget, fence) = (at.Fence.Widget, at.Fence.Fence);
-            if (rolledUp)
-            {
-                fence.OpenHeight = widget.H;
-                fence.RolledUp = true;
-                if (screen.IsUsable)
-                {
-                    widget.H = Math.Min(widget.H, FenceCells.TitleHeight(screen));
-                }
-            }
-            else
-            {
-                fence.RolledUp = false;
-                if (fence.OpenHeight > 0)
-                {
-                    widget.H = fence.OpenHeight;
-                }
+        // [S-13028] Each display that shows a layout of the view glides its card from the box it stood in.
+        var view = at.Layout.View;
+        var before = _windows.Where(w => w.IsAlive && view.Layouts.Any(l => Shows(w, l)))
+            .Select(w => (Surface: w, Rect: w.CardFor(fenceId)?.LiveRect)).ToList();
+        Mutate(_ => DesktopFences.RollUp(at.Fence.Fence, rolledUp), undo: null);
 
-                fence.OpenHeight = 0;
-            }
-        }, undo: null);
-
-        // [S-13028] The roll glides on every display that shows the fence's view.
-        foreach (var surface in _windows.Where(w => Shows(w, at.Layout)))
+        foreach (var (surface, rect) in before)
         {
-            surface.GlideCard(at.Fence.Widget.Id, before);
+            if (rect is { } from)
+            {
+                surface.GlideCard(fenceId, from);
+            }
         }
     }
 
