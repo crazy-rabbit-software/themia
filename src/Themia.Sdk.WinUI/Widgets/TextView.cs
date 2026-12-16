@@ -349,7 +349,8 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         _lead.Height = size;
         _lead.VerticalAlignment = VerticalAlignment.Top;
         _leadBox.Height = line;
-        _leadBox.Padding = new Thickness(0, Math.Max(0, (line - size) / 2), 0, Math.Max(0, (line - size) / 2));
+        var around = Math.Max(0, (line - size) / 2);
+        _leadBox.Padding = new Thickness(0, around, 0, around);
         _leadBox.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
     }
 
