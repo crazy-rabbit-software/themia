@@ -16,6 +16,12 @@ public sealed record ItemControl(string Glyph, string Name, Action Run, bool Ena
 {
     /// <summary>Whether it is a switch.</summary>
     public bool IsSwitch => On is not null;
+
+    /// <summary>
+    /// [S-19746] A first control that is no main action (the mixer's mute on every row, [S-2771]): drawn as the plain icon square,
+    /// never the accent the primary takes (WR-71), so a list of such items reads as a column of quiet buttons.
+    /// </summary>
+    public bool Quiet { get; init; }
 }
 
 /// <summary>[S-18690] Where an item's controls stand on its base.</summary>
