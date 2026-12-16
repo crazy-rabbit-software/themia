@@ -91,19 +91,26 @@ public static class LocalGrid
     /// <summary>
     /// The target box in the surface's DIPs (the display's, <see cref="ScreenMetrics.Shown"/>), on the lines the grid
     /// draws: what the local grid lights and measures from. Empty for an unusable screen.
+    /// <para>
+    /// [S-19620] At <paramref name="rasterScale"/> every edge is on the device pixel a card's edge there is painted at
+    /// (<see cref="GridGeometry.PaintedCell"/>): rounded to whole DIPs alone, the lit box stood a fraction of a pixel off
+    /// the card it lights where a whole DIP is no whole pixel (125 %: 10 DIPs is 12.5 pixels, the card's edge at 13).
+    /// </para>
     /// </summary>
-    public static DipRect Lit(FracRect target, ScreenMetrics screen)
+    public static DipRect Lit(FracRect target, ScreenMetrics screen, double rasterScale = 1)
     {
         if (!screen.IsUsable || !target.IsFinite)
         {
             return default;
         }
 
+        var s = double.IsFinite(rasterScale) && rasterScale > 0 ? rasterScale : 1;
+        double Edge(double dip) => GridGeometry.DevicePixel(GridGeometry.WholeDip(dip), s);
         var (w, h) = (screen.Shown.Width, screen.Shown.Height);
-        var left = GridGeometry.WholeDip(target.X * w);
-        var top = GridGeometry.WholeDip(target.Y * h);
-        var right = GridGeometry.WholeDip(target.Right * w);
-        var bottom = GridGeometry.WholeDip(target.Bottom * h);
+        var left = Edge(target.X * w);
+        var top = Edge(target.Y * h);
+        var right = Edge(target.Right * w);
+        var bottom = Edge(target.Bottom * h);
         return new DipRect(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top));
     }
 

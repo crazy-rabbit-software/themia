@@ -71,7 +71,7 @@ internal sealed partial class LocalGridOverlay : Canvas
         if (drawn || _target != (box, lines))
         {
             _target = (box, lines);
-            Place(box, metrics, lines);
+            Place(box, metrics, scale, lines);
         }
 
         Fade(LocalGrid.FadeInMs, 1);
@@ -131,7 +131,7 @@ internal sealed partial class LocalGridOverlay : Canvas
     }
 
     /// <summary>Each layer's clip and opacity for <paramref name="target"/>, and the lit box.</summary>
-    private void Place(FracRect target, ScreenMetrics metrics, bool lines)
+    private void Place(FracRect target, ScreenMetrics metrics, double scale, bool lines)
     {
         var levels = LocalGrid.Levels(target, metrics);
         for (var i = 0; i < LocalGrid.Steps; i++)
@@ -146,7 +146,7 @@ internal sealed partial class LocalGridOverlay : Canvas
             }
         }
 
-        var lit = LocalGrid.Lit(target, metrics);
+        var lit = LocalGrid.Lit(target, metrics, scale);
         SetLeft(_lit, lit.X);
         SetTop(_lit, lit.Y);
         _lit.Width = lit.Width;
