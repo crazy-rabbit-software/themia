@@ -23,7 +23,7 @@ public sealed class StreamChromeTests
         var wide = VideoStreamSizing.Sizing(new VideoStreamConfig());
         Assert.Equal(new Themia.Sdk.SizeDip(320, 180), wide.Natural);
         // [S-18715] Its least is the picture base's for its parts (the hover item's 220, a thin row and a band clear), in its shape.
-        Assert.Equal(new Themia.Sdk.SizeDip(220, 220 * 9 / 16.0), wide.Min);
+        Assert.Equal(new Themia.Sdk.SizeDip(220, 124), wide.Min);
         Assert.False(wide.FixedHeight);
         Assert.Equal((800.0, 600.0), (wide.Max.Width, wide.Max.Height));
         Assert.Empty(wide.Problems());
@@ -38,7 +38,7 @@ public sealed class StreamChromeTests
     }
 
     [Fact]
-    public void S1312_S18710_the_chrome_is_the_picture_bases_chip_and_its_hover_item_over_the_foot()
+    public void S1312_the_chrome_is_the_picture_bases_chip_and_its_hover_item_over_the_foot()
     {
         var both = StreamChromeRules.Spec(StreamChromeRules.Chrome(hoverControls: true, showStatus: true));
         Assert.True(both.Chip);
@@ -53,14 +53,14 @@ public sealed class StreamChromeTests
     }
 
     [Fact]
-    public void S18715_with_the_chip_and_the_hover_item_the_least_keeps_both_whole_in_the_shape()
+    public void S11208_with_the_chip_and_the_hover_item_the_least_keeps_both_whole_in_the_shape()
     {
         var config = new VideoStreamConfig { HiddenParts = [] };
         var sizing = VideoStreamSizing.Sizing(config);
         var least = Themia.Sdk.Bases.Picture.PictureLayout.Least(StreamChromeRules.Spec(StreamChromeRules.Chrome(true, true)));
         Assert.True(sizing.Min.Height >= least.Height);
         Assert.True(sizing.Min.Width >= least.Width);
-        Assert.Equal(sizing.Min.Width * 9 / 16, sizing.Min.Height, 3);
+        Assert.InRange(sizing.Min.Height - (sizing.Min.Width * 9 / 16), 0, 1);
     }
 
     [Fact]

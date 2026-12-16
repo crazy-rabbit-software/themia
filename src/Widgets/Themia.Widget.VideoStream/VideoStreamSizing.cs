@@ -66,6 +66,9 @@ public static class VideoStreamSizing
         // 600 high allows. Its least as wide as the base's least width and as its least height takes in the shape.
         SizeDip Shaped(double width) => new(Math.Min(width, Largest.Height * ratio), Math.Min(width / ratio, Largest.Height));
         var leastWidth = Math.Max(LeastWidth, Math.Max(least.Width, least.Height * ratio));
-        return WidgetSizing.Range(Shaped(leastWidth), Shaped(Math.Max(Natural.Width, leastWidth)), Largest) with { Room = StretchRoom.Picture };
+        // Whole DIPs: the least is a size the host paints as it is (16:9 at 220 is 220 x 124, the shape within a DIP).
+        var shapedLeast = Shaped(leastWidth);
+        var wholeLeast = new SizeDip(Math.Ceiling(shapedLeast.Width), Math.Ceiling(shapedLeast.Height));
+        return WidgetSizing.Range(wholeLeast, Shaped(Math.Max(Natural.Width, leastWidth)), Largest) with { Room = StretchRoom.Picture };
     }
 }
