@@ -540,7 +540,9 @@ Owning files: `Themia.Core/Widgets/WidgetLiveness.cs`, `Themia.Core/Widgets/Fold
   in its period line's place, [S-12832]; an own desktop icon that opens nothing yet and takes the drop that sets it
   up, [S-9511]) gets **no line from the card**. A view acquires nothing in its
   constructor that only Detach releases (a timer's Tick roots the view from the native side): such
-  subscriptions are made in Attach. A card detaches its view exactly once, whichever path asks first,
+  subscriptions are made in Attach. A routed handler (`AddHandler`) is removed with the delegate object it was added
+  with, held in a field: `RemoveHandler` with a new delegate or a cast method group removes nothing, and one left on the
+  display's root kept every detached Character view alive (`S1881_`). A card detaches its view exactly once, whichever path asks first,
   and a view whose Attach throws half-way is still detached.
 - **[S-1882]** A layout pass matches cards to widgets by the widget object (`WidgetLiveness.Reconcile`);
   every other card is **released before** any new one is built, so a view switch never holds the old

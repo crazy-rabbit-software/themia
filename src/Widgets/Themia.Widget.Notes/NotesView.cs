@@ -95,9 +95,15 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private bool _detached;
 
+    /// <summary>[S-1881] Held: <c>RemoveHandler</c> removes only the delegate object that was added.</summary>
+    private readonly PointerEventHandler _moved;
+    private readonly PointerEventHandler _exited;
+
     public NotesView(IWidgetHost host)
     {
         _host = host;
+        _moved = OnPointerMoved;
+        _exited = OnPointerExited;
 
         BuildEditor();
 
@@ -132,8 +138,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _editor.Keyed += OnKeyed;
         _editor.Box.GotFocus += OnEditorGotFocus;
         _editor.Box.LostFocus += OnEditorLostFocus;
-        AddHandler(PointerMovedEvent, new PointerEventHandler(OnPointerMoved), handledEventsToo: true);
-        AddHandler(PointerExitedEvent, new PointerEventHandler(OnPointerExited), handledEventsToo: true);
+        AddHandler(PointerMovedEvent, _moved, handledEventsToo: true);
+        AddHandler(PointerExitedEvent, _exited, handledEventsToo: true);
 
         // [S-12831] A render's --hover over the note stands for the pointer over the card: the pill shows.
         PointerPreview.Register(_editor.Box, _ => Pill(_shows.Moved()));
@@ -696,8 +702,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _editor.Keyed -= OnKeyed;
         _editor.Box.GotFocus -= OnEditorGotFocus;
         _editor.Box.LostFocus -= OnEditorLostFocus;
-        RemoveHandler(PointerMovedEvent, new PointerEventHandler(OnPointerMoved));
-        RemoveHandler(PointerExitedEvent, new PointerEventHandler(OnPointerExited));
+        RemoveHandler(PointerMovedEvent, _moved);
+        RemoveHandler(PointerExitedEvent, _exited);
         PointerPreview.Forget(_editor.Box);
         _editor.Detach();
         _surface?.RequestTextInput(false);
