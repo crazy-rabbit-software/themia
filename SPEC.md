@@ -16994,6 +16994,15 @@ item base's machinery above draws them; what each base is stands in one place, t
   base ground of the theme (`SolidBackgroundFillColorBase`, #202020 dark, #F3F3F3 light) at 85 %, so the family's text keeps
   its contrast on any picture and the item over the picture reads as the item on its card. A family token (App.xaml's theme
   colour `ThemiaScrim`), never a literal in a view. Tests `PictureBaseTests.S18716_`.
+- **[S-18718]** **A picture of a known shape stops the card's height there** (`PictureLayout.Shaped`; WR-17, owner
+  2026-11-23: "the height resize should be limited"): a widget whose picture has one shape (now playing's square cover)
+  states it, and the card's height stops where the picture is that shape at the card's width, an item under the picture
+  adding its height, one over it nothing (a face's room, `StretchRoom.Face`, its `FaceShape` with no inset: the picture
+  runs to the card's edges); the width stays relaxed. Tests `PictureBaseTests.S18718_`.
+- **[S-18719]** **The item's own least and its draw** (`PictureSpec.ItemLeast`, `PictureView.ShowItem(item, draw)`): a
+  widget whose item gives way as it narrows (now playing's, [S-16521]) states the item's least, and that decides the card's
+  least width in place of the row's 220; it may hand in how the item is drawn (`ItemDraw`: its held value, [S-19407]).
+  Tests `PictureBaseTests.S18719_`.
 - **[S-18717]** **The base alone** (Debug): `--render picture-base <out.png> [--theme light|dark]` draws the picture base in
   each combination (the picture only; the chip; the item over in the thin row and in the row; the item under; a hover item
   shown and hidden) at its least, a middle and a large size, each a card in the card's ground and corners

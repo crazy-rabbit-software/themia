@@ -41,6 +41,9 @@ public sealed partial class PictureView : Grid
     private ItemView? _item;
     private ItemBase? _itemBase;
     private Item? _shown;
+
+    /// <summary>[S-18719] How the widget draws its item (its held value, [S-19407]); null: the spec's parts.</summary>
+    private ItemDraw? _draw;
     private PictureChip? _chipShown;
     private bool _pointer;
     private bool _focus;
@@ -171,9 +174,16 @@ public sealed partial class PictureView : Grid
     }
 
     /// <summary>[S-18713] The foot item to show (null: none), in the spec's base, its controls the item's.</summary>
-    public void ShowItem(Item? item)
+    public void ShowItem(Item? item) => ShowItem(item, null);
+
+    /// <summary>
+    /// [S-18719] The foot item to show (null: none), drawn as <paramref name="draw"/> says (its parts, its held value: now
+    /// playing's times, [S-19407]); null: the spec's parts.
+    /// </summary>
+    public void ShowItem(Item? item, ItemDraw? draw)
     {
         _shown = item;
+        _draw = draw;
         if (item is not null && _item is not null)
         {
             _item.Show(item, Draw());
@@ -214,7 +224,7 @@ public sealed partial class PictureView : Grid
     /// <summary>Whether a message stands in place of the picture.</summary>
     public bool Saying => _message.Shown;
 
-    private ItemDraw Draw() => new([], _spec.Shape with { Controls = _spec.Controls });
+    private ItemDraw Draw() => _draw ?? new([], _spec.Shape with { Controls = _spec.Controls });
 
     /// <summary>[S-18715] The parts where <see cref="PictureLayout.Lay"/> puts them in the card's box now.</summary>
     private void Lay()

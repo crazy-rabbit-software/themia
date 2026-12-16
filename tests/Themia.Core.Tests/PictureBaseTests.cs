@@ -127,4 +127,31 @@ public sealed class PictureBaseTests
         Assert.Equal("ThemiaScrimBrush", ColourRoles.Key(ColourRole.Scrim));
         Assert.Equal(ColourRole.Scrim, ColourRoles.Of("ThemiaScrimBrush"));
     }
+
+    [Fact]
+    public void S18718_a_square_picture_stops_the_cards_height_where_it_is_square_an_item_under_it_adding_its_height()
+    {
+        var own = WidgetSizing.Range(new(160, 90), new(300, 360), new(SizeStretch.Ceiling, SizeStretch.Ceiling));
+        var under = PictureLayout.Shaped(RowUnder, own, 1);
+        Assert.Equal(StretchRoom.Face, under.Room);
+        var item = PictureLayout.ItemHeight(RowUnder);
+        Assert.Equal(400 + item, under.MostHeight(400), 6);
+
+        var over = PictureLayout.Shaped(RowOver, own, 1);
+        Assert.Equal(400, over.MostHeight(400), 6);
+
+        // No shape to keep: the sizing as it was.
+        Assert.Equal(own, PictureLayout.Shaped(RowOver, own, 0));
+    }
+
+    [Fact]
+    public void S18719_an_item_that_states_its_least_decides_the_cards_least_width()
+    {
+        Assert.Equal(ItemLayout.LeastWidth, PictureLayout.ItemLeast(RowOver));
+        Assert.Equal(156, PictureLayout.ItemLeast(RowOver with { ItemLeast = 155.5 }));
+        Assert.Equal(156, PictureLayout.Least(RowUnder with { ItemLeast = 156 }).Width);
+
+        // No item: no least, whatever it states.
+        Assert.Equal(0, PictureLayout.ItemLeast(PictureSpec.Bare with { ItemLeast = 156 }));
+    }
 }
