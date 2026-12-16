@@ -38,7 +38,7 @@ public sealed class MusicModule : IWidgetModule
         Label = MusicStr.WidgetsA_Catalog_Music_Label.Local(),
         Description = MusicStr.WidgetsA_Catalog_Music_Description.Local(),
         Glyph = Glyphs.Music,
-        Sizing = c => MusicPlan.Sizing(((MusicConfig)c).Style, PartRules.Shown((MusicConfig)c)),
+        Sizing = c => MusicFace.Card(((MusicConfig)c).Style, PartRules.Shown((MusicConfig)c)),
 
         // [S-16509] Its face is one item that lights where a click opens the player.
         Traits = WidgetTraits.HasItems,
