@@ -394,7 +394,7 @@ public sealed class WidgetGalleryPlacementTests
         // Held at a point inside the clock, off its centre.
         var (cols, rows) = GridGeometry.GridDims(Screen);
         var held = (X: 23.37 / cols, Y: 27.81 / rows);
-        var payload = PlacementPayload.ForGallery(gallery, picked, held.X, held.Y)!;
+        var payload = PlacementPayload.ForGallery(gallery.OnlyLayout(), picked, held.X, held.Y)!;
 
         // No jump: with the pointer still where it held them, the ghost is exactly the cells they stood on.
         var start = payload.Outlines(held.X, held.Y, Screen, Sizes);
@@ -420,7 +420,7 @@ public sealed class WidgetGalleryPlacementTests
     {
         var gallery = Gallery(("clock", new CellBox(20, 20, 26, 12)), ("date", new CellBox(50, 20, 20, 10)));
         var ids = gallery.Widgets.Select(w => w.Id).ToList();
-        var payload = PlacementPayload.ForGallery(gallery, ids, 0.2, 0.2)!;
+        var payload = PlacementPayload.ForGallery(gallery.OnlyLayout(), ids, 0.2, 0.2)!;
 
         Assert.Equal(PlacementMode.Create, payload.Mode);
         Assert.Equal((2, 2), (payload.Count, payload.Creates));
@@ -438,9 +438,9 @@ public sealed class WidgetGalleryPlacementTests
         Assert.Equal(gallery.Widgets.Select(w => w.Kind), one.Added.Select(w => w.Kind));
         Assert.Equal(2, gallery.Widgets.Count);
 
-        var single = PlacementPayload.ForGallery(gallery, [ids[0]], 0.2, 0.2)!;
+        var single = PlacementPayload.ForGallery(gallery.OnlyLayout(), [ids[0]], 0.2, 0.2)!;
         Assert.Equal(Str.Shell_Place_PlaceOne.Format(("name", ModuleCatalog.Of(new WidgetId("clock")).Name)), PlacementHint.Verb(single));
-        Assert.Null(PlacementPayload.ForGallery(gallery, ["nope"], 0.2, 0.2));
+        Assert.Null(PlacementPayload.ForGallery(gallery.OnlyLayout(), ["nope"], 0.2, 0.2));
     }
 
     [Fact]
@@ -451,7 +451,7 @@ public sealed class WidgetGalleryPlacementTests
         var flip = WidgetStyles.Find(clock.Kind, "flip")!.Value;
         Assert.True(WidgetStyles.Set(clock.Config, flip.Value));
 
-        var landed = PlacementPayload.ForGallery(gallery, [clock.Id], 0.2, 0.2)!.Plan(0.4, 0.4, Screen, Sizes).Added.Single();
+        var landed = PlacementPayload.ForGallery(gallery.OnlyLayout(), [clock.Id], 0.2, 0.2)!.Plan(0.4, 0.4, Screen, Sizes).Added.Single();
 
         Assert.Equal(flip.Value, WidgetStyles.Current(landed.Config));
     }

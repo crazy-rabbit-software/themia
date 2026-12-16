@@ -98,7 +98,7 @@ internal sealed partial class AppHost
         _placementKeys?.Disarm();
         PlacementChanged?.Invoke();
 
-        if (!Land(plan, surface.CurrentViewId, UndoActions.ForPlacement(payload.Mode)))
+        if (!Land(plan, surface, UndoActions.ForPlacement(payload.Mode)))
         {
             return false;
         }
@@ -110,12 +110,15 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// Apply a plan to a view in one mutation and select what landed. Shared by a placement click and
-    /// a drag handed to another display ([S-1591]), so both land by exactly the same rules.
+    /// Apply a plan to the view <paramref name="target"/> shows in one mutation, on the layout it edits, and select what
+    /// landed. Shared by a placement click and a drag handed to another display ([S-1591]), so both land by exactly the same
+    /// rules.
     /// </summary>
-    public bool Land(PastePlan plan, string viewId, UndoAction undo = UndoAction.Move)
+    public bool Land(PastePlan plan, DesktopWindow target, UndoAction undo = UndoAction.Move)
     {
         ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(target);
+        var viewId = target.CurrentViewId;
 
         // [S-1065] Checked again on landing: a paste on another display may have used the room, and
         // a move whose originals were deleted meanwhile adds them back. All or nothing.
@@ -124,7 +127,7 @@ internal sealed partial class AppHost
             return false;
         }
 
-        Mutate(state => state.ApplyPlacement(plan, viewId), undo: undo);
+        Mutate(state => state.ApplyPlacement(plan, viewId, view => EditLayout(view, target.Surface)), undo: undo);
 
         var landedIn = State.FindView(viewId)?.Id ?? State.ActiveView().Id;
         SelectMany(landedIn, plan.Roots);

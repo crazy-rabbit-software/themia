@@ -134,7 +134,7 @@ internal sealed partial class DesktopWindow
     /// </summary>
     private void SyncProperties()
     {
-        _selectionModel = EditMode ? _host.SelectionModelFor(CurrentViewId) : null;
+        _selectionModel = EditMode ? _host.SelectionModelFor(_host.State.FindView(CurrentViewId) is { } shown ? Services.AppHost.ShownLayout(shown, Surface) : null) : null;
         _selectionOffer = _selectionModel?.Offer ?? QuickSetOffer.None;
         if (!_selectionOffer.Shows)
         {

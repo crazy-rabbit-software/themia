@@ -88,14 +88,14 @@ public static class SceneWidgets
     }
 
     /// <summary>[S-1077] The selection a scene draws: the widgets marked selected.</summary>
-    public static WidgetSelection Selection(Scene scene, ViewState view)
+    public static WidgetSelection Selection(Scene scene, ViewLayout layout)
     {
         ArgumentNullException.ThrowIfNull(scene);
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
 
         var selection = new WidgetSelection();
         var widgets = scene.Widgets.ToList();
-        selection.Replace(view.Id, scene.Selected.Select(s => view.Widgets[widgets.IndexOf(s)].Id));
+        selection.Replace(layout.View.Id, scene.Selected.Select(s => layout.Widgets[widgets.IndexOf(s)].Id));
         return selection;
     }
 

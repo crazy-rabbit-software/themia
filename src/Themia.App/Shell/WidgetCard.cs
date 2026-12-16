@@ -83,8 +83,8 @@ internal interface IWidgetCardHost
 
     void RequestPaste();
 
-    /// <summary>The view these cards belong to, so a card can ask where it sits in the paint order.</summary>
-    ViewState? ViewForCards { get; }
+    /// <summary>The layout these cards are drawn from, so a card can ask where it sits in the paint order.</summary>
+    ViewLayout? LayoutForCards { get; }
 
     bool CanPaste { get; }
 
@@ -130,7 +130,7 @@ internal interface IWidgetCardHost
     Backdrop? Backdrop => null;
 
     /// <summary>[S-3300] The links of the view these cards belong to: one board per view id, whichever display shows it.</summary>
-    Themia.Core.Links.LinkBoard? Links => ViewForCards is { } view ? AppServices.Links?.For(view.Id) : null;
+    Themia.Core.Links.LinkBoard? Links => LayoutForCards is { } layout ? AppServices.Links?.For(layout.View.Id) : null;
 
     /// <summary>
     /// [S-873] The card's drawn frame changed — hidden or shown — so it is positioned and joined
@@ -1238,7 +1238,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         IReadOnlyList<WidgetAction> actions = _running && _view is IWidgetContextActions { ContextActions: { } own } ? own : [];
         var refresh = actions.FirstOrDefault(action => action.Quick == QuickCommand.Refresh);
 
-        var cards = _host.ViewForCards;
+        var cards = _host.LayoutForCards;
         var facts = new CardMenuFacts(
             EditMode: _host.EditMode,
             CanBringToFront: cards?.CanBringToFront(Model.Id) == true,

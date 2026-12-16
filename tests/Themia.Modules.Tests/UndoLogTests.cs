@@ -318,7 +318,7 @@ public sealed class UndoLogTests
         var history = new LayoutHistory(state);
         var before = view.Widgets.Select(w => w.Id).ToList();
 
-        Assert.True(view.BringToFront(clock.Id));
+        Assert.True(view.OnlyLayout().BringToFront(clock.Id));
         history.Commit(state, UndoAction.Arrange);
         Assert.NotEqual(before, view.Widgets.Select(w => w.Id));
 

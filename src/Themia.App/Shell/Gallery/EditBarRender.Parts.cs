@@ -37,7 +37,7 @@ internal static partial class EditBarRender
     /// <summary>[S-2341] [S-11754] The bar's selection entry for <paramref name="selection"/> on <paramref name="view"/>.</summary>
     internal static BarSelection? SelectionEntry(ViewState view, WidgetSelection selection)
     {
-        var model = SelectionPage.Of(new AppState { Views = [view] }, selection, view.Id);
+        var model = SelectionPage.Of(new AppState { Views = [view] }, selection, view.Layouts.Single());
         return model is not null && SelectionPage.Words(model, id => ModuleCatalog.Of(id).Name) is { } words
             ? new BarSelection(words, SelectionPage.Glyph(model))
             : null;
@@ -107,7 +107,7 @@ internal static partial class EditBarRender
         };
 
         var kinds = view.Widgets.Where(w => selection.Contains(w.Id)).Select(w => WidgetPick.Of(w.Config)).Distinct().ToList();
-        page = new PageView(() => SelectionPage.Of(state, selection, view.Id) is { } model
+        page = new PageView(() => SelectionPage.Of(state, selection, view.Layouts.Single()) is { } model
             ? SelectionRows.Of(model, commands, kinds)
             : new PageModel("selection", []));
         UiLanguage.ApplyFlow(page);

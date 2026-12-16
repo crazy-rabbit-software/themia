@@ -100,22 +100,22 @@ public static class SelectionPage
     public static bool OpensWhenReleased(bool shows, bool open, bool placing) => shows && !open && !placing;
 
     /// <summary>
-    /// [S-11754] The page's model for the selection on the display showing <paramref name="shownViewId"/>:
-    /// null while nothing of it is in that view.
+    /// [S-11754] The page's model for the selection on the display showing <paramref name="shown"/> (the layout it shows, its
+    /// widgets in that layout's order: the first holder is the first there): null while nothing of it is in that view.
     /// </summary>
-    public static SelectionModel? Of(AppState state, WidgetSelection selection, string? shownViewId)
+    public static SelectionModel? Of(AppState state, WidgetSelection selection, ViewLayout? shown)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(selection);
 
-        var offer = QuickSet.For(state, selection, shownViewId);
-        if (!offer.Shows || state.FindView(shownViewId) is not { } view)
+        var offer = QuickSet.For(state, selection, shown?.View.Id);
+        if (!offer.Shows || shown is null || state.FindView(shown.View.Id) is null)
         {
             return null;
         }
 
         var picked = new HashSet<string>(selection.Ids, StringComparer.Ordinal);
-        var widgets = view.Widgets.Where(w => picked.Contains(w.Id)).ToList();
+        var widgets = shown.Widgets.Where(w => picked.Contains(w.Id)).ToList();
         if (widgets.Count == 1)
         {
             return new SelectionModel(SelectionKind.One, offer, []);

@@ -41,7 +41,7 @@ internal class PreviewCardHost(Ticker ticker) : IWidgetCardHost
     /// <summary>[S-3713] The ids drawn selected; none elsewhere.</summary>
     public IReadOnlySet<string> Selected { get; init; } = new HashSet<string>();
 
-    public ViewState? ViewForCards => null;
+    public ViewLayout? LayoutForCards => null;
 
     /// <summary>[S-3300] Every card of a preview is on one stand-in view, so a linked state shows on each.</summary>
     public Themia.Core.Links.LinkBoard Links { get; init; } = new();

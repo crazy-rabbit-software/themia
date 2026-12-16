@@ -206,7 +206,7 @@ internal static class ScreenFitCheck
                 var fromScreen = new ScreenMetrics(1280, 720);
                 var copy = WidgetInstance.Create(Clock, PlacementPayload.NewSize(Clock, 200, 160, fromScreen, new PlacementSizes(1)) with { X = 0.1, Y = 0.1 });
                 from.Widgets.Add(copy);
-                var pasted = Assert(PlacementPayload.FromView(from, [copy.Id], PlacementMode.Copy)!.Plan(0.5, 0.3, there, sizes).Added)[0].Rect;
+                var pasted = Assert(PlacementPayload.FromView(from.Layouts.Single(), [copy.Id], PlacementMode.Copy)!.Plan(0.5, 0.3, there, sizes).Added)[0].Rect;
                 var dipsBefore = (copy.Rect.W * 1280, copy.Rect.H * 720);
                 var dipsAfter = (pasted.W * there.Width, pasted.H * there.Height);
                 Check(Math.Abs(dipsAfter.Item1 - dipsBefore.Item1) <= 10 && Math.Abs(dipsAfter.Item2 - dipsBefore.Item2) <= 10 && OnLines(pasted, there),
@@ -219,7 +219,7 @@ internal static class ScreenFitCheck
                 var card = WidgetInstance.Create(Clock, PlacementPayload.NewSize(Clock, 200, 160, display, new PlacementSizes(1)) with { X = 0.3, Y = 0.4 });
                 gallery.Widgets.Add(card);
                 var held = (X: card.Rect.X + (card.Rect.W / 3), Y: card.Rect.Y + (card.Rect.H / 2));
-                var payload = PlacementPayload.ForGallery(gallery, [card.Id], held.X, held.Y, display.Shown)!;
+                var payload = PlacementPayload.ForGallery(gallery.Layouts.Single(), [card.Id], held.X, held.Y, display.Shown)!;
                 var ghost = payload.Outlines(held.X, held.Y, there, sizes)[0].Rect;
                 var dropped = Assert(payload.Plan(held.X, held.Y, there, sizes).Added)[0].Rect;
                 var dropDips = (dropped.W * there.Width, dropped.H * there.Height);

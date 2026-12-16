@@ -48,10 +48,10 @@ internal sealed partial class AppHost
     }
 
     /// <summary>[S-1973] Tab on a view: the next widget in reading order. The primary widget after, or null.</summary>
-    public string? CycleSelection(ViewState view, bool backwards, IReadOnlySet<string>? hidden)
+    public string? CycleSelection(ViewLayout layout, bool backwards, IReadOnlySet<string>? hidden)
     {
-        ArgumentNullException.ThrowIfNull(view);
-        ChangeSelection(Selection.Cycle(view, backwards, hidden));
+        ArgumentNullException.ThrowIfNull(layout);
+        ChangeSelection(Selection.Cycle(layout, backwards, hidden));
         return Selection.Primary;
     }
 }

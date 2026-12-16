@@ -130,7 +130,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>[S-13018] Enter's one widget into the lassoed area the gallery was opened for, at once; false: none, or it did not go.</summary>
-    private bool PlaceInArea(ViewState screen, IReadOnlyList<string> ids)
+    private bool PlaceInArea(ViewLayout screen, IReadOnlyList<string> ids)
     {
         if (_galleryArea is not { } area || ids.Count != 1 || screen.Find(ids[0]) is not { } widget || !_host.PlaceWidgetIn(this, WidgetPick.Of(widget.Config), area))
         {
@@ -145,7 +145,7 @@ internal sealed partial class DesktopWindow
     /// [S-14916] Widgets dragged off the gallery: the placement of new widgets laid as they stood starts at once, held where
     /// the pointer held them, and lands where it lets go; the gallery steps aside meanwhile, its picked cards following the ghost.
     /// </summary>
-    private void BeginGalleryDrag(ViewState screen, IReadOnlyList<string> ids, Point at)
+    private void BeginGalleryDrag(ViewLayout screen, IReadOnlyList<string> ids, Point at)
     {
         if (_closed || _widgetGallery is not { } gallery || _host.Placing is not null)
         {
@@ -286,7 +286,7 @@ internal sealed partial class DesktopWindow
     internal double BarBottomForCheck => EditBarRect(WorkArea) is var bar ? bar.Y + bar.Height : 0;
 
     /// <summary>Debug only: a drag off the gallery begun as its pointer begins one, for the gallery's check.</summary>
-    internal void BeginGalleryDragForCheck(ViewState screen, IReadOnlyList<string> ids, Point at) => BeginGalleryDrag(screen, ids, at);
+    internal void BeginGalleryDragForCheck(ViewLayout screen, IReadOnlyList<string> ids, Point at) => BeginGalleryDrag(screen, ids, at);
 
     /// <summary>Debug only: the pointer moved while placing, as the surface's own move hands it on.</summary>
     internal IReadOnlyList<GhostOutline> MovePlacementForCheck(Point at)

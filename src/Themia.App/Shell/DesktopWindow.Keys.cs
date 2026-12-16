@@ -171,15 +171,15 @@ internal sealed partial class DesktopWindow
     private bool Nudge(EditKeyAction action)
     {
         var metrics = Metrics;
-        var view = ViewForThisMonitor(_host.State);
+        var layout = Layout;
         if (!metrics.IsUsable || _host.Placing is not null
-            || !string.Equals(_host.Selection.ViewId, view.Id, StringComparison.Ordinal))
+            || !string.Equals(_host.Selection.ViewId, layout.View.Id, StringComparison.Ordinal))
         {
             return false;
         }
 
         var cards = new List<WidgetCard>();
-        foreach (var id in SelectionRules.InView(view, _host.Selection.Ids))
+        foreach (var id in SelectionRules.InView(layout, _host.Selection.Ids))
         {
             if (CardFor(id) is { Visibility: Visibility.Visible } card)
             {
@@ -246,8 +246,7 @@ internal sealed partial class DesktopWindow
         }
 
         // [S-1973] The widgets in reading order, one at a time.
-        var view = ViewForThisMonitor(_host.State);
-        if (_host.CycleSelection(view, backwards, HiddenIds()) is not { } next)
+        if (_host.CycleSelection(Layout, backwards, HiddenIds()) is not { } next)
         {
             return true; // ignore: no widget on this display; focus stays on the surface
         }

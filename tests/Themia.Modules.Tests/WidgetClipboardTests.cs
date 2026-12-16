@@ -36,7 +36,7 @@ public class WidgetClipboardTests
         var (_, view, _) = Fixture();
         var clipboard = new WidgetClipboard();
 
-        Assert.False(clipboard.Copy(view, ["nope"]));
+        Assert.False(clipboard.Copy(view.OnlyLayout(), ["nope"]));
         Assert.False(clipboard.HasContent);
     }
 
@@ -45,7 +45,7 @@ public class WidgetClipboardTests
     {
         var (_, view, widget) = Fixture();
         var clipboard = new WidgetClipboard();
-        clipboard.Copy(view, [widget.Id]);
+        clipboard.Copy(view.OnlyLayout(), [widget.Id]);
 
         var pasted = Assert.Single(Paste(clipboard).Added);
 
@@ -59,7 +59,7 @@ public class WidgetClipboardTests
         var (_, view, widget) = Fixture();
         ((ClockConfig)widget.Config).HiddenParts = [];
         var clipboard = new WidgetClipboard();
-        clipboard.Copy(view, [widget.Id]);
+        clipboard.Copy(view.OnlyLayout(), [widget.Id]);
 
         // Mutating the original afterwards must not reach into the clipboard entry.
         ((ClockConfig)widget.Config).HiddenParts = [Themia.Core.Model.ClockPart.Seconds];
@@ -72,7 +72,7 @@ public class WidgetClipboardTests
     {
         var (_, view, widget) = Fixture();
         var clipboard = new WidgetClipboard();
-        clipboard.Copy(view, [widget.Id]);
+        clipboard.Copy(view.OnlyLayout(), [widget.Id]);
         view.Widgets.Clear();
 
         Assert.True(clipboard.HasContent);
@@ -84,7 +84,7 @@ public class WidgetClipboardTests
     {
         var (_, view, widget) = Fixture();
         var clipboard = new WidgetClipboard();
-        clipboard.Copy(view, [widget.Id]);
+        clipboard.Copy(view.OnlyLayout(), [widget.Id]);
 
         Assert.Empty(Paste(clipboard).RemoveIds);
     }
@@ -94,7 +94,7 @@ public class WidgetClipboardTests
     {
         var (_, view, widget) = Fixture();
         var clipboard = new WidgetClipboard();
-        clipboard.Cut(view, [widget.Id]);
+        clipboard.Cut(view.OnlyLayout(), [widget.Id]);
 
         var plan = Paste(clipboard);
 
@@ -107,7 +107,7 @@ public class WidgetClipboardTests
     {
         var (_, view, widget) = Fixture();
         var clipboard = new WidgetClipboard();
-        clipboard.Cut(view, [widget.Id]);
+        clipboard.Cut(view.OnlyLayout(), [widget.Id]);
 
         // Marking only: changing your mind after a cut must cost nothing.
         Assert.Single(view.Widgets);
@@ -120,12 +120,12 @@ public class WidgetClipboardTests
         var (_, view, widget) = Fixture();
 
         var cut = new WidgetClipboard();
-        cut.Cut(view, [widget.Id]);
+        cut.Cut(view.OnlyLayout(), [widget.Id]);
         cut.OnPlaced(cut.Payload!);
         Assert.False(cut.HasContent);
 
         var copy = new WidgetClipboard();
-        copy.Copy(view, [widget.Id]);
+        copy.Copy(view.OnlyLayout(), [widget.Id]);
         copy.OnPlaced(copy.Payload!);
         Assert.True(copy.HasContent);
     }
@@ -135,7 +135,7 @@ public class WidgetClipboardTests
     {
         var (_, view, widget) = Fixture();
         var clipboard = new WidgetClipboard();
-        clipboard.Cut(view, [widget.Id]);
+        clipboard.Cut(view.OnlyLayout(), [widget.Id]);
 
         clipboard.OnPlaced(PlacementPayload.ForNew(new WidgetId("clock"), 200, 200));
 
@@ -148,7 +148,7 @@ public class WidgetClipboardTests
         var (_, view, widget) = Fixture();
         widget.Rect = new FracRect(0.1, 0.1, 0.2, 0.1);
         var clipboard = new WidgetClipboard();
-        clipboard.Copy(view, [widget.Id]);
+        clipboard.Copy(view.OnlyLayout(), [widget.Id]);
 
         var rect = Paste(clipboard).Added[0].Rect;
 
@@ -163,7 +163,7 @@ public class WidgetClipboardTests
         var (_, view, widget) = Fixture();
         widget.Rect = new FracRect(0.1, 0.1, 0.25, 0.15);
         var clipboard = new WidgetClipboard();
-        clipboard.Copy(view, [widget.Id]);
+        clipboard.Copy(view.OnlyLayout(), [widget.Id]);
 
         var rect = Paste(clipboard).Added[0].Rect;
 
@@ -177,7 +177,7 @@ public class WidgetClipboardTests
         var (_, view, widget) = Fixture();
         widget.Rect = new FracRect(0.1, 0.1, 0.3, 0.3);
         var clipboard = new WidgetClipboard();
-        clipboard.Copy(view, [widget.Id]);
+        clipboard.Copy(view.OnlyLayout(), [widget.Id]);
 
         var rect = Paste(clipboard, 1.5, 1.5).Added[0].Rect;
 
@@ -192,7 +192,7 @@ public class WidgetClipboardTests
         var (_, view, widget) = Fixture();
         widget.Rect = new FracRect(0.4, 0.4, 0.5, 0.5);
         var clipboard = new WidgetClipboard();
-        clipboard.Copy(view, [widget.Id]);
+        clipboard.Copy(view.OnlyLayout(), [widget.Id]);
 
         var portrait = new ScreenMetrics(1080, 1920);
         var rect = Paste(clipboard, 1.4, 1.4, portrait).Added[0].Rect;
@@ -212,7 +212,7 @@ public class WidgetClipboardTests
         clipboard.Clear();          // nothing to clear
         Assert.Equal(0, changes);
 
-        clipboard.Copy(view, [widget.Id]);
+        clipboard.Copy(view.OnlyLayout(), [widget.Id]);
         Assert.Equal(1, changes);
 
         clipboard.Clear();

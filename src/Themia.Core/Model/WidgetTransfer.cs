@@ -27,7 +27,8 @@ public static class WidgetTransfer
 
     /// <summary>
     /// [S-75]/[S-1586] Land a placement: for a move, take the originals out of whatever view they are
-    /// in, then add the planned widgets to the target view — all in one go, so a move across views
+    /// in, then add the planned widgets to the target view (the active one when it is gone), at their planned rects in its
+    /// layout <paramref name="layoutOf"/> gives (the one the landing display edits) — all in one go, so a move across views
     /// can neither duplicate a widget nor drop it, and a move back into its own view leaves exactly
     /// one of each.
     /// <para>
@@ -36,10 +37,11 @@ public static class WidgetTransfer
     /// is put back from the snapshot.
     /// </para>
     /// </summary>
-    public static void ApplyPlacement(this AppState state, PastePlan plan, string targetViewId)
+    public static void ApplyPlacement(this AppState state, PastePlan plan, string targetViewId, Func<ViewState, ViewLayout> layoutOf)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(layoutOf);
 
         var removed = new List<WidgetInstance>();
         foreach (var id in plan.RemoveIds)
@@ -57,7 +59,7 @@ public static class WidgetTransfer
             }
         }
 
-        var target = state.FindView(targetViewId) ?? state.ActiveView();
+        var target = layoutOf(state.FindView(targetViewId) ?? state.ActiveView());
 
         foreach (var planned in plan.Added)
         {
@@ -71,7 +73,7 @@ public static class WidgetTransfer
             var landing = original ?? planned;
             if (!OneIconPerItem(target, landing))
             {
-                target.Widgets.Add(landing);
+                target.View.Widgets.Add(landing);
             }
         }
 
@@ -79,7 +81,7 @@ public static class WidgetTransfer
         {
             if (!OneIconPerItem(target, widget))
             {
-                target.Widgets.Add(widget);
+                target.View.Widgets.Add(widget);
             }
         }
     }
@@ -89,9 +91,9 @@ public static class WidgetTransfer
     /// another view): the view keeps one icon of it. Its free icon moves to where this one was put; one in a fence stays in
     /// its fence. Returns whether the landing widget is absorbed so (and is not to be added).
     /// </summary>
-    private static bool OneIconPerItem(ViewState target, WidgetInstance landing)
+    private static bool OneIconPerItem(ViewLayout target, WidgetInstance landing)
     {
-        if (landing.Config is not IDesktopItemConfig { Item.Length: > 0 } config || !Desktop.DesktopViews.ShowsItem(target, config.Item))
+        if (landing.Config is not IDesktopItemConfig { Item.Length: > 0 } config || !Desktop.DesktopViews.ShowsItem(target.View, config.Item))
         {
             return false;
         }

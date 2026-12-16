@@ -1,4 +1,5 @@
 using Themia.Core.Desktop;
+using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 
@@ -13,21 +14,32 @@ internal sealed partial class AppHost
     /// <summary>The selection's view, when something is selected and the view still exists.</summary>
     private ViewState? SelectionView => Selection.IsEmpty ? null : State.FindView(Selection.ViewId);
 
+    /// <summary>
+    /// [S-19601] The surface the selection is on: the first live display that shows the selection's view (a selection is made
+    /// on one), else that view as no display shows it (no metrics, not settled).
+    /// </summary>
+    private SurfaceMetrics SelectionSurface
+        => _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.CurrentViewId, Selection.ViewId, StringComparison.Ordinal))?.Surface
+            ?? new SurfaceMetrics(Selection.ViewId ?? string.Empty, default, 1, Settled: false);
+
+    /// <summary>[S-19601] The layout the selection is in: the one its surface shows (<see cref="SelectionSurface"/>), or null with nothing selected.</summary>
+    private ViewLayout? SelectionLayout => SelectionView is { } view ? ShownLayout(view, SelectionSurface) : null;
+
     /// <summary>[S-72] Snapshot the selection onto the clipboard.</summary>
     public void CopySelected()
     {
-        if (SelectionView is { } view)
+        if (SelectionLayout is { } layout)
         {
-            Clipboard.Copy(view, Selection.Ids);
+            Clipboard.Copy(layout, Selection.Ids);
         }
     }
 
     /// <summary>[S-73] Mark the selection to be moved by the next paste. Nothing moves yet.</summary>
     public void CutSelected()
     {
-        if (SelectionView is { } view)
+        if (SelectionLayout is { } layout)
         {
-            Clipboard.Cut(view, Selection.Ids);
+            Clipboard.Cut(layout, Selection.Ids);
         }
     }
 
@@ -97,7 +109,8 @@ internal sealed partial class AppHost
             return;
         }
 
-        var ids = SelectionRules.InView(view, Selection.Ids);
+        var surface = SelectionSurface;
+        var ids = SelectionRules.InView(ShownLayout(view, surface), Selection.Ids);
         if (!front)
         {
             ids.Reverse();
@@ -105,10 +118,11 @@ internal sealed partial class AppHost
 
         Mutate(state =>
         {
+            var layout = EditLayout(view, surface);
             foreach (var id in ids)
             {
                 // ignore: false only means that widget was already at the front (back)
-                _ = front ? view.BringToFront(id) : view.SendToBack(id);
+                _ = front ? layout.BringToFront(id) : layout.SendToBack(id);
             }
         }, undo: UndoAction.Arrange);
     }

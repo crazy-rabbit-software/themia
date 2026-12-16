@@ -380,7 +380,7 @@ internal sealed partial class AppHost
         var holder = new ViewState { Id = "desktop-item", Name = string.Empty, Widgets = widgets, MadeOn = new SizeDip(screen.Width, screen.Height) };
 
         // [S-13710] Named by the icons' own names: the hint says what is placed.
-        if (PlacementPayload.ForIcons(holder, [.. items.Select(i => i.Name)]) is { } payload)
+        if (PlacementPayload.ForIcons(holder.Layouts.Single(), [.. items.Select(i => i.Name)]) is { } payload)
         {
             BeginPlacement(payload);
         }

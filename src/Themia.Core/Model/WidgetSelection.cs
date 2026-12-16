@@ -138,10 +138,10 @@ public sealed class WidgetSelection
     /// [S-1973] Tab in edit mode: the widget after the primary in reading order, alone; Shift+Tab goes back.
     /// False when there is nothing to land on.
     /// </summary>
-    public bool Cycle(ViewState view, bool backwards, IReadOnlySet<string>? hidden = null)
+    public bool Cycle(ViewLayout layout, bool backwards, IReadOnlySet<string>? hidden = null)
     {
-        ArgumentNullException.ThrowIfNull(view);
-        return SelectionRules.Cycle(view, SameView(view) ? Primary : null, backwards, hidden) is { } next && Replace(view.Id, [next]);
+        ArgumentNullException.ThrowIfNull(layout);
+        return SelectionRules.Cycle(layout, SameView(layout.View) ? Primary : null, backwards, hidden) is { } next && Replace(layout.View.Id, [next]);
     }
 
     private bool SameView(ViewState view) => string.Equals(view.Id, ViewId, StringComparison.Ordinal);
@@ -216,9 +216,9 @@ public static class SelectionRules
     /// (<see cref="Geometry.Lattice.Overlaps(FracRect, FracRect)"/>: more than float noise), in view order. <paramref name="hidden"/> are left out (cards that draw nothing). A band of no
     /// area touches nothing.
     /// </summary>
-    public static List<string> Lasso(ViewState view, FracRect band, IReadOnlySet<string>? hidden = null)
+    public static List<string> Lasso(ViewLayout layout, FracRect band, IReadOnlySet<string>? hidden = null)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
 
         var hits = new List<string>();
         if (!band.IsFinite || band.W <= 0 || band.H <= 0)
@@ -226,7 +226,7 @@ public static class SelectionRules
             return hits;
         }
 
-        foreach (var widget in view.Widgets)
+        foreach (var widget in layout.Widgets)
         {
             if (hidden?.Contains(widget.Id) == true)
             {
@@ -279,10 +279,10 @@ public static class SelectionRules
     }
 
     /// <summary>[S-1582] Ctrl+A: every widget of the view, less the hidden ones.</summary>
-    public static List<string> All(ViewState view, IReadOnlySet<string>? hidden = null)
+    public static List<string> All(ViewLayout layout, IReadOnlySet<string>? hidden = null)
     {
-        ArgumentNullException.ThrowIfNull(view);
-        return [.. view.Widgets.Where(w => hidden?.Contains(w.Id) != true).Select(w => w.Id)];
+        ArgumentNullException.ThrowIfNull(layout);
+        return [.. layout.Widgets.Where(w => hidden?.Contains(w.Id) != true).Select(w => w.Id)];
     }
 
     /// <summary>
@@ -291,11 +291,11 @@ public static class SelectionRules
     /// not in the view) Tab lands on the first, Shift+Tab on the last. Hidden widgets are skipped;
     /// null when the view has none to land on.
     /// </summary>
-    public static string? Cycle(ViewState view, string? currentId, bool backwards, IReadOnlySet<string>? hidden = null)
+    public static string? Cycle(ViewLayout layout, string? currentId, bool backwards, IReadOnlySet<string>? hidden = null)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
 
-        var order = view.Widgets
+        var order = layout.Widgets
             .Select((w, index) => (Widget: w, Index: index))
             .Where(x => hidden?.Contains(x.Widget.Id) != true)
             .OrderBy(x => x.Widget.Y)
@@ -323,12 +323,12 @@ public static class SelectionRules
     /// [S-1584]/[S-1588] The selected widgets that are in the view, in view order: what a drag moves
     /// and what a copy or move takes. Ids not in the view are ignored.
     /// </summary>
-    public static List<string> InView(ViewState view, IEnumerable<string> ids)
+    public static List<string> InView(ViewLayout layout, IEnumerable<string> ids)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(ids);
 
         var picked = new HashSet<string>(ids, StringComparer.Ordinal);
-        return [.. view.Widgets.Where(w => picked.Contains(w.Id)).Select(w => w.Id)];
+        return [.. layout.Widgets.Where(w => picked.Contains(w.Id)).Select(w => w.Id)];
     }
 }
