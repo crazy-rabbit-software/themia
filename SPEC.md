@@ -8098,7 +8098,7 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   a delete of a view's only layout or of a size it has none of stores nothing and logs "nothing deleted", not an error; a
   layout no display shows deleted changes nothing any display shows; the layout a display shows remade from another stores
   exactly it changed, its boxes the fit from the source on that display's metrics (`LayoutFit.Derive` on a scratch layout),
-  the source's drawing order, the cards at the new boxes at once, and its undo brings its boxes back byte for byte; a
+  the source's drawing order, no two cards overlapping that did not in the source, the cards at the new boxes at once, and its undo brings its boxes back byte for byte; a
   remake from itself or from a size the view has none of stores nothing. Writes `layouts.txt` and `layouts-<scenario>-<display>.png`; about 30 s. Not
   covered: the gallery's own window and its drag (`--check gallery`), real pointer and key events (`--check desk-select
   --live`), a real display's DPI change through the display pass (a stand-in's scale is set on its surface), a paste of a
