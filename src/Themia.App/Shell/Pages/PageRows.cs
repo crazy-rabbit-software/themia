@@ -334,6 +334,7 @@ internal static class PageRows
                 Text = item.Text,
                 Icon = Icon(item.Glyph, item.GlyphColour),
                 Order = item.Order,
+                Caption = item.Caption,
                 Tools = [.. item.Tools.Select(ToolOf)],
             },
             _ => throw new ArgumentOutOfRangeException(nameof(line), line.GetType().Name, "a settings line no page draws"),

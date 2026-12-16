@@ -330,6 +330,9 @@ public sealed record SettingsItem(string Key, string Text, string? Glyph, IReadO
 {
     /// <summary>[S-3732] Its place in the list, one move shared by the list's items.</summary>
     public SettingsOrder? Order { get; init; }
+
+    /// <summary>[S-2310] A line under its words (a view's layout: which connected displays show it); null for none.</summary>
+    public string? Caption { get; init; }
 }
 
 /// <summary>[S-3549] The key a tool of an item answers while the item has the keyboard.</summary>
