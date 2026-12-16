@@ -530,10 +530,7 @@ internal static class LayoutsCheck
 
             Expect(off.Count == 0, $"{what}: on every layout ({string.Join(", ", all.Select(l => Grid(l.Grid) + (View.Layouts.Contains(l) ? string.Empty : " preview")))}), in reach" + Details(off));
             Locked(what);
-            _lastPlaced = added;
         }
-
-        private List<string> _lastPlaced = [];
 
         /// <summary>[S-19607] A delete takes the widget off every layout; its undo brings it back on each at its box and place, redo again.</summary>
         private async Task DeletionAsync()
