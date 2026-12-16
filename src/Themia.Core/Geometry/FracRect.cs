@@ -35,12 +35,44 @@ public readonly record struct FracRect(double X, double Y, double W, double H)
 }
 
 /// <summary>
-/// The screen a layout renders on, in device-independent pixels: the size of the whole monitor, which every stored
-/// fraction is of ([S-840]), and where on it the layout begins ([S-19100]).
+/// The screen a layout renders on, in device-independent pixels: the layout's extent, which every stored fraction is of
+/// ([S-840]), and where on a display it begins ([S-19100]).
+/// <para>
+/// [S-19621] The extent is always a whole number of grid cells of exactly <see cref="GridGeometry.CellDip"/>: a size given
+/// that is none (a display of 1536 DIPs) is the whole cells it holds (1530), so a line of the grid is a whole number of
+/// DIPs from the layout's corner on every screen and no rule counts a pitch of its own. What is left over, a strip
+/// narrower than a cell at the right and the foot, is past the layout: nothing is placed there (a widget hung over the
+/// edge may still reach into it, [S-6608]). The display's own size stays <see cref="Display"/>.
+/// </para>
 /// </summary>
-public readonly record struct ScreenMetrics(double Width, double Height)
+public readonly record struct ScreenMetrics
 {
     private readonly FracRect? _allowed;
+    private readonly double _width;
+    private readonly double _height;
+
+    /// <summary>A screen of <paramref name="width"/> × <paramref name="height"/> DIPs: its extent the whole cells they hold, the display that size.</summary>
+    public ScreenMetrics(double width, double height)
+    {
+        Width = width;
+        Height = height;
+        Display = new Themia.Sdk.SizeDip(width, height);
+    }
+
+    /// <summary>[S-19621] The layout's extent across, in DIPs: whole cells (<see cref="GridGeometry.Extent"/>).</summary>
+    public double Width { get => _width; init => _width = GridGeometry.Extent(value); }
+
+    /// <summary>[S-19621] The layout's extent down, in DIPs: whole cells (<see cref="GridGeometry.Extent"/>).</summary>
+    public double Height { get => _height; init => _height = GridGeometry.Extent(value); }
+
+    /// <summary>
+    /// [S-19621] The display's own size in DIPs, its strip narrower than a cell included: what covers the display rather
+    /// than the layout (the wallpaper under a frosted card, the chrome's margins, a menu's place in physical pixels). The
+    /// size the screen was made of unless set.
+    /// </summary>
+    public Themia.Sdk.SizeDip Display { get; init; }
+
+    public void Deconstruct(out double width, out double height) => (width, height) = (Width, Height);
 
     /// <summary>
     /// [S-841] The part of the layout <b>new</b> geometry may occupy: the visible desktop of every display showing the
@@ -118,7 +150,7 @@ public readonly record struct ScreenMetrics(double Width, double Height)
     public Themia.Sdk.SizeDip Shown
     {
         get => _shown ?? new Themia.Sdk.SizeDip(Width, Height);
-        init => _shown = value;
+        init => _shown = new Themia.Sdk.SizeDip(GridGeometry.Extent(value.Width), GridGeometry.Extent(value.Height));
     }
 
     /// <summary>
@@ -148,7 +180,7 @@ public readonly record struct ScreenMetrics(double Width, double Height)
     /// For what pictures widgets on the display's own grid rather than a view's (the widget gallery, a page's preview).
     /// </summary>
     public ScreenMetrics DisplayLayout()
-        => new(Shown.Width, Shown.Height) { Allowed = Allowed, Origin = Origin, Bars = Bars };
+        => new(Shown.Width, Shown.Height) { Allowed = Allowed, Origin = Origin, Bars = Bars, Display = Display };
 }
 
 /// <summary>

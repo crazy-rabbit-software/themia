@@ -16,7 +16,7 @@ public readonly record struct GridLevel(DipRect Region, double Opacity);
 /// [S-11886] The fade keeps the target box's rectangle (owner, 2026-11-15: "it should also not be round
 /// anymore"): a line's strength is <see cref="Strength"/> of the point, a smooth fall from the box's edges
 /// (the larger of the two axis distances) to the box grown by the radius on every side, rounded up to
-/// <see cref="Steps"/> strengths (<see cref="Levels"/>); nothing at or past the radius is drawn. Lines stand where the edit-mode overlay draws them (<see cref="GridFit.LineDip"/>),
+/// <see cref="Steps"/> strengths (<see cref="Levels"/>); nothing at or past the radius is drawn. Lines stand where the edit-mode overlay draws them (<see cref="GridGeometry.LinePixel"/>, [S-19622]),
 /// so a card's edge and its line share their pixels. The strongest line is <see cref="PeakOpacity"/>, and
 /// the grid fades out slower than it came (<see cref="FadeOutMs"/>).
 /// </para>
@@ -93,8 +93,8 @@ public static class LocalGrid
     /// draws: what the local grid lights and measures from. Empty for an unusable screen.
     /// <para>
     /// [S-19620] At <paramref name="rasterScale"/> every edge is on the device pixel a card's edge there is painted at
-    /// (<see cref="GridGeometry.PaintedCell"/>): rounded to whole DIPs alone, the lit box stood a fraction of a pixel off
-    /// the card it lights where a whole DIP is no whole pixel (125 %: 10 DIPs is 12.5 pixels, the card's edge at 13).
+    /// (<see cref="GridGeometry.PixelAt"/>, [S-19622]): rounded to whole DIPs alone, the lit box stood a fraction of a pixel
+    /// off the card it lights where a whole DIP is no whole pixel (125 %: 10 DIPs is 12.5 pixels, the card's edge at 13).
     /// </para>
     /// </summary>
     public static DipRect Lit(FracRect target, ScreenMetrics screen, double rasterScale = 1)
@@ -104,13 +104,10 @@ public static class LocalGrid
             return default;
         }
 
-        var s = double.IsFinite(rasterScale) && rasterScale > 0 ? rasterScale : 1;
-        double Edge(double dip) => GridGeometry.DevicePixel(GridGeometry.WholeDip(dip), s);
-        var (w, h) = (screen.Shown.Width, screen.Shown.Height);
-        var left = Edge(target.X * w);
-        var top = Edge(target.Y * h);
-        var right = Edge(target.Right * w);
-        var bottom = Edge(target.Bottom * h);
+        var left = GridGeometry.PixelAt(target.X, true, screen, rasterScale);
+        var top = GridGeometry.PixelAt(target.Y, false, screen, rasterScale);
+        var right = GridGeometry.PixelAt(target.Right, true, screen, rasterScale);
+        var bottom = GridGeometry.PixelAt(target.Bottom, false, screen, rasterScale);
         return new DipRect(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top));
     }
 

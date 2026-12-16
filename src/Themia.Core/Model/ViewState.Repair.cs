@@ -46,6 +46,13 @@ public sealed partial class ViewState
                 layout.MadeOn = null;
                 repairs.Add($"view '{Id}' had a made-on screen that is no size ({made.Width} x {made.Height}); the display that shows it next sets it");
             }
+            else if (layout.MadeOn is { } size && new Geometry.ScreenMetrics(size.Width, size.Height) is var whole
+                && (whole.Width != size.Width || whole.Height != size.Height))
+            {
+                // [S-19621] A screen is whole cells of 10 DIPs: one made on 1536 x 864 laid out on 1530 x 860.
+                layout.MadeOn = new Themia.Sdk.SizeDip(whole.Width, whole.Height);
+                repairs.Add($"view '{Id}' had a made-on screen of no whole cells ({size.Width} x {size.Height}); it is {whole.Width} x {whole.Height}");
+            }
         }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);

@@ -157,11 +157,11 @@ public static class SizeFit
 
     /// <summary>
     /// [S-14500] The grid a card's view lays its items on, on <paramref name="screen"/> at content scale <paramref name="scale"/>:
-    /// the grid's pitch in the card's content DIPs (<c>WidgetCard.CellPitch</c>, [S-12830]: its width over its columns, on
+    /// the grid's pitch in the card's content DIPs (<c>WidgetCard.CellPitch</c>, [S-12830]: <see cref="GridGeometry.CellDip"/>, [S-19621], on
     /// both axes), what its items' optimal lengths are whole cells of.
     /// </summary>
     public static ItemGrid Grid(ScreenMetrics screen, double scale)
-        => new(GridGeometry.CellPitch(screen) / (double.IsFinite(scale) && scale > 0 ? scale : 1));
+        => new(GridGeometry.CellDip / (double.IsFinite(scale) && scale > 0 ? scale : 1));
 
     /// <summary>
     /// [S-2446] The box a widget is painted in: its stored rect fitted into its sizing, anchored at its

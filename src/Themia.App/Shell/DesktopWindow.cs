@@ -272,7 +272,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     /// [S-852] [S-855] This display's own work area in its DIPs: where its chrome stands (the edit bar, its flyouts and the
     /// add page, the view bar, the notices, the placement line), whatever another display showing the view reserves.
     /// </summary>
-    private DipRect WorkArea => GridGeometry.AllowedDips(OwnMetrics);
+    private DipRect WorkArea => GridGeometry.WorkAreaDips(_monitor.Info.Bounds, _monitor.Info.WorkArea, RasterScale);
 
     public DesignState Design => _host.State.Design;
 

@@ -255,8 +255,11 @@ internal static class ScreenFitCheck
             await stand.ReadyAsync("fitted").ConfigureAwait(true);
             var after = host.State.FindView(viewId)!;
             Check(fitted && after.Layouts[0].MadeOn == target, $"fitted: the view is now made on {Size(after.Layouts[0].MadeOn)}");
-            Check(Near(wide.Metrics.Zoom, zoomBefore, 1e-6) && Near(wide.Metrics.StretchAcross, 1, 1e-6) && Near(wide.Metrics.StretchDown, 1, 1e-6),
-                $"2560x1600: the zoom stays {wide.Metrics.Zoom:0.####} (was {zoomBefore:0.####}), the cells are square (stretch {wide.Metrics.StretchAcross:0.####} x {wide.Metrics.StretchDown:0.####})");
+            // [S-19621] The fitted screen is the display's shape in whole cells, so each axis is stretched by under a cell.
+            var fittedOn = after.Layouts[0].MadeOn ?? default;
+            bool WithinACell(double stretch, double extent) => (stretch - 1) * extent is var over && over > -1e-6 && over < GridGeometry.CellDip;
+            Check(Near(wide.Metrics.Zoom, zoomBefore, 1e-6) && WithinACell(wide.Metrics.StretchAcross, fittedOn.Width) && WithinACell(wide.Metrics.StretchDown, fittedOn.Height),
+                $"2560x1600: the zoom stays {wide.Metrics.Zoom:0.####} (was {zoomBefore:0.####}), the cells are square but for under a cell's strip (stretch {wide.Metrics.StretchAcross:0.####} x {wide.Metrics.StretchDown:0.####})");
             foreach (var (name, widget) in widgets.Where(it => it.Name != "fence"))
             {
                 var now = after.Layouts[0].Find(widget.Id)!.Rect;

@@ -410,7 +410,7 @@ public sealed class ViewsMenuTests
     [Theory]
     [InlineData(1920, 1080, 2560, 1600, 1920, 1200)]
     [InlineData(1920, 1080, 1366, 768, 1920.9375, 1080)]
-    [InlineData(1920, 1080, 1080, 1920, 1920, 3413.3333)]
+    [InlineData(1920, 1080, 1080, 1920, 1920, 3410)]
     [InlineData(1920, 1080, 3440, 1440, 2580, 1080)]
     public void S19351_the_view_is_fitted_to_the_displays_shape_at_the_zoom_it_shows_it_at(double madeW, double madeH, double displayW, double displayH, double w, double h)
     {
@@ -428,6 +428,8 @@ public sealed class ViewsMenuTests
         Assert.Equal(w, target!.Value.Width, 3);
         Assert.Equal(h, target.Value.Height, 3);
         Assert.Equal(zoom, new ScreenMetrics(target.Value.Width, target.Value.Height) { Shown = display }.Zoom, 9);
-        Assert.Equal(target.Value.Width / target.Value.Height, displayW / displayH, 9);
+        // [S-19621] The display's shape in whole cells: short of it by under a cell (3413.33 is 3410).
+        Assert.InRange((displayW / zoom) - target.Value.Width, -1e-9, GridGeometry.CellDip);
+        Assert.InRange((displayH / zoom) - target.Value.Height, -1e-9, GridGeometry.CellDip);
     }
 }

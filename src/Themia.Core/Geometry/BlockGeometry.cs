@@ -95,9 +95,8 @@ public static class BlockGeometry
         var a = screen.GridArea;
 
         // [S-6609] The box's own edges meet the area's on the grid ([S-19624]); otherwise its corner snaps.
-        var (cols, rows) = GridGeometry.GridDims(screen);
-        x = GridGeometry.SnapStart(x, box.W, a.X, a.Right, cols, screen.Width);
-        y = GridGeometry.SnapStart(y, box.H, a.Y, a.Bottom, rows, screen.Height);
+        x = GridGeometry.SnapStart(x, box.W, true, screen);
+        y = GridGeometry.SnapStart(y, box.H, false, screen);
 
         // [S-6608] The block may hang over any edge, a taskbar's too, until one of its widgets would keep less than
         // the visible minimum on the allowed area: that widget stops the whole block, so none of

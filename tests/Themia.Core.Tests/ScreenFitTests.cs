@@ -142,7 +142,8 @@ public sealed class ScreenFitTests
 
         var size = ViewScreens.Of(id, [Surface(id, 1280, 720, settled: false), Surface(id, 1536, 864), Surface(id, 2560, 1440), Surface("other", 800, 600, primary: true)]);
 
-        Assert.Equal(new SizeDip(1536, 864), size);
+        // [S-19621] Its whole cells: 1536 x 864 DIPs are a screen of 1530 x 860.
+        Assert.Equal(new SizeDip(1530, 860), size);
     }
 
     [Fact]
@@ -215,8 +216,9 @@ public sealed class ScreenFitTests
 
         Assert.Equal(a.Right, b.X, 6);
         Assert.Equal(a.Bottom, c.Y, 6);
+        // [S-19621] The display's whole cells (1366 x 768 is 1360 x 760).
         var whole = GridGeometry.PaintedCell(new FracRect(0, 0, 1, 1), screen, 1);
-        Assert.Equal((width, height), (whole.Width, whole.Height));
+        Assert.Equal((GridGeometry.Extent(width), GridGeometry.Extent(height)), (whole.Width, whole.Height));
     }
 
     // ---- [S-19304] one zoom ----------------------------------------------------------------------------------------
@@ -224,7 +226,7 @@ public sealed class ScreenFitTests
     [Theory]
     [InlineData(1920, 1200, 1.0, 1.0, 1200 / 1080.0)]
     [InlineData(3440, 1440, 1440 / 1080.0, (3440 / 1920.0) / (1440 / 1080.0), 1.0)]
-    [InlineData(1366, 768, 768 / 1080.0, (1366 / 1920.0) / (768 / 1080.0), 1.0)]
+    [InlineData(1366, 768, 760 / 1080.0, (1360 / 1920.0) / (760 / 1080.0), 1.0)]
     [InlineData(1080, 1920, 1080 / 1920.0, 1.0, (1920 / 1080.0) / (1080 / 1920.0))]
     public void S19304_one_zoom_both_axes_the_rest_stretches_the_cells(double width, double height, double zoom, double across, double down)
     {
@@ -233,8 +235,9 @@ public sealed class ScreenFitTests
         Assert.Equal(zoom, screen.Zoom, 9);
         Assert.Equal(across, screen.StretchAcross, 9);
         Assert.Equal(down, screen.StretchDown, 9);
-        Assert.Equal(width, screen.Width * screen.Zoom * screen.StretchAcross, 6);
-        Assert.Equal(height, screen.Height * screen.Zoom * screen.StretchDown, 6);
+        // [S-19621] Over the display's whole cells (1366 x 768 is 1360 x 760).
+        Assert.Equal(GridGeometry.Extent(width), screen.Width * screen.Zoom * screen.StretchAcross, 6);
+        Assert.Equal(GridGeometry.Extent(height), screen.Height * screen.Zoom * screen.StretchDown, 6);
     }
 
     [Fact]
@@ -293,7 +296,7 @@ public sealed class ScreenFitTests
     public void S19307_a_box_drawn_on_a_stretched_display_settles_on_the_views_grid()
     {
         var screen = On(3440, 1440);
-        var pitch = GridGeometry.CellPitch(screen);
+        var pitch = GridGeometry.CellDip;
 
         var drawn = GridGeometry.FractionOf(new DipRect(503, 211, 777, 333), screen);
         var settled = GridGeometry.Settle(drawn, screen);

@@ -113,7 +113,7 @@ public class EdgeOverhangTests
         // A 2560 × 1440 panel at each scale: fewer DIPs, at least 32 of them on screen, and whole cells of its grid, so the
         // widget slid back to it stands on a line.
         var screen = new ScreenMetrics(2560 / rasterScale, 1440 / rasterScale);
-        var pitch = GridGeometry.CellPitch(screen);
+        var pitch = GridGeometry.CellDip;
 
         var settled = GridGeometry.Clamp(new FracRect(5, -5, 0.2, 0.2), screen);
 

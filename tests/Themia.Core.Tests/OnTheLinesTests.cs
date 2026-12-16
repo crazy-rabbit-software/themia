@@ -29,7 +29,7 @@ public sealed class OnTheLinesTests
         var display = new DeviceRect(0, 0, 2560, 1440);
         var screen = GridGeometry.DisplayScreen(display, 1);
         Assert.Equal(new ScreenMetrics(2560, 1440), screen);
-        Assert.Equal(10, GridGeometry.CellPitch(screen), 9);
+        Assert.Equal(10, screen.Width / GridGeometry.GridDims(screen).Cols, 9);
         Assert.Equal(10, screen.Height / GridGeometry.GridDims(screen).Rows, 9);
 
         // Measured on the window the rows' pitch was no whole DIP: 1439 / 144.

@@ -63,7 +63,7 @@ internal sealed partial class DesktopWindow
         {
             Box = UnplacedItems.Dips(_host.DeskIconBox(metrics), metrics),
             Title = UnplacedItems.Title(view.Name),
-            Pitch = UnplacedItems.Pitch(metrics),
+            Pitch = (Themia.Core.Geometry.GridGeometry.CellDip, Themia.Core.Geometry.GridGeometry.CellDip),
         };
     }
 

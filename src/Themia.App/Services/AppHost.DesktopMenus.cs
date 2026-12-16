@@ -360,7 +360,7 @@ internal sealed partial class AppHost
             return false;
         }
 
-        var scale = surface.Monitor.Bounds.Width / metrics.Shown.Width;
+        var scale = surface.Monitor.Bounds.Width / metrics.Display.Width;
         var (x, y) = ShellContextMenu.ToScreen(surface.Hwnd, (int)Math.Round(dip.X * scale), (int)Math.Round(dip.Y * scale));
         _deskMenuAt = (x, y, surface.Hwnd);
         return true;

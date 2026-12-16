@@ -778,7 +778,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// divides it): what the view's items are whole numbers of. The target before the display is measured.
     /// </summary>
     public double CellPitch
-        => GridGeometry.CellPitch(_host.Metrics) / (_contentScale > 0 && double.IsFinite(_contentScale) ? _contentScale : 1);
+        => GridGeometry.CellDip / (_contentScale > 0 && double.IsFinite(_contentScale) ? _contentScale : 1);
 
     /// <inheritdoc />
     public (double Across, double Down) CellStretch => _stretch;

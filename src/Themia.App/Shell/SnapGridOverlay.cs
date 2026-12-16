@@ -37,9 +37,9 @@ internal sealed partial class SnapGridOverlay : Grid
 
     /// <summary>
     /// Draw the grid of <paramref name="metrics"/> (DIPs) at <paramref name="scale"/> physical pixels
-    /// per DIP. Lines sit where the snap rounds to (multiples of screen/cols from the monitor's
-    /// top-left) on the whole DIP a card's edge there is put on ([S-11807], <see cref="GridFit.LineDip"/>),
-    /// each on whole physical pixels so it stays crisp at any DPI.
+    /// per DIP. Lines sit where the snap rounds to (every <see cref="GridGeometry.CellDip"/> from the layout's corner) on
+    /// the device pixel a card's edge there is painted on ([S-19622], <see cref="GridGeometry.LinePixel"/>), so a card's
+    /// edge and its line are one pixel at any DPI.
     /// </summary>
     public void Draw(ScreenMetrics metrics, double scale)
     {
@@ -47,8 +47,8 @@ internal sealed partial class SnapGridOverlay : Grid
         var (cols, rows) = GridGeometry.GridDims(metrics);
         var (width, height) = (metrics.Shown.Width, metrics.Shown.Height);
         Draw(
-            [.. Enumerable.Range(1, Math.Max(0, cols - 1)).Select(c => (GridFit.LineDip(c, cols, width), GridGeometry.IsMajorLine(c)))],
-            [.. Enumerable.Range(1, Math.Max(0, rows - 1)).Select(r => (GridFit.LineDip(r, rows, height), GridGeometry.IsMajorLine(r)))],
+            [.. Enumerable.Range(1, Math.Max(0, cols - 1)).Select(c => (GridGeometry.LinePixel(c, true, metrics, scale), GridGeometry.IsMajorLine(c)))],
+            [.. Enumerable.Range(1, Math.Max(0, rows - 1)).Select(r => (GridGeometry.LinePixel(r, false, metrics, scale), GridGeometry.IsMajorLine(r)))],
             width,
             height,
             scale);

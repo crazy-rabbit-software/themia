@@ -204,10 +204,10 @@ public sealed class GridFitTests
             Assert.True(Whole(shown.W, cols) && Whole(shown.H, rows));
 
             // The drawn line (an even width, centred on a pixel edge) and the card's edge are the same device pixel.
-            Near(GridGeometry.CrispLine(GridFit.LineDip(left, cols, screen.Width), raster, 2), px.X);
-            Near(GridGeometry.CrispLine(GridFit.LineDip(right, cols, screen.Width), raster, 2), px.X + px.Width);
-            Near(GridGeometry.CrispLine(GridFit.LineDip(top, rows, screen.Height), raster, 2), px.Y);
-            Near(GridGeometry.CrispLine(GridFit.LineDip(bottom, rows, screen.Height), raster, 2), px.Y + px.Height);
+            Near(GridGeometry.CrispLine(GridGeometry.LinePixel(left, true, screen, raster), raster, 2), px.X);
+            Near(GridGeometry.CrispLine(GridGeometry.LinePixel(right, true, screen, raster), raster, 2), px.X + px.Width);
+            Near(GridGeometry.CrispLine(GridGeometry.LinePixel(top, false, screen, raster), raster, 2), px.Y);
+            Near(GridGeometry.CrispLine(GridGeometry.LinePixel(bottom, false, screen, raster), raster, 2), px.Y + px.Height);
         }
     }
 

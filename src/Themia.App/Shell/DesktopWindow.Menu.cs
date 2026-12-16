@@ -116,7 +116,7 @@ internal sealed partial class DesktopWindow
             return false;
         }
 
-        var scale = Monitor.Bounds.Width / metrics.Shown.Width;
+        var scale = Monitor.Bounds.Width / metrics.Display.Width;
         var (left, top) = Services.Files.ShellContextMenu.ToScreen(_hwnd, 0, 0);
         return OpenMenuAt(new Point((screenX - left) / scale, (screenY - top) / scale), entries);
     }

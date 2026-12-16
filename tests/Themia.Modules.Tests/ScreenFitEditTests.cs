@@ -175,7 +175,8 @@ public sealed class ScreenFitEditTests
         var limits = SizeFit.Limits(a, made, 1);
 
         // The same gesture: the pointer travels the same share of each display (what the doors turn a press into).
-        var (fx, fy) = GridGeometry.FractionAt(new DipPoint(width * 0.137, height * 0.093), stretched);
+        // [S-19621] A point of the display's whole cells (1366 x 768 shows the layout over 1360 x 760).
+        var (fx, fy) = GridGeometry.FractionAt(new DipPoint(stretched.Shown.Width * 0.137, stretched.Shown.Height * 0.093), stretched);
         var (gx, gy) = GridGeometry.FractionAt(new DipPoint(Made.Width * 0.137, Made.Height * 0.093), made);
         Assert.Equal(gx, fx, 12);
         Assert.Equal(gy, fy, 12);
@@ -320,8 +321,11 @@ public sealed class ScreenFitEditTests
         var fitted = On(width, height, view.OnlyLayout().MadeOn);
         Assert.Equal(ViewFit.Target(Made, here.Shown), view.OnlyLayout().MadeOn);
         Assert.Equal(here.Zoom, fitted.Zoom, 9);
-        Assert.Equal((1.0, 1.0), (Math.Round(fitted.StretchAcross, 9), Math.Round(fitted.StretchDown, 9)));
-        var pitch = GridGeometry.CellPitch(fitted);
+        // [S-19621] The fitted screen is whole cells: its shape is the display's to under a cell, so a cell is drawn
+        // stretched by less than a cell over the whole screen (exactly square until 2026-12-16).
+        Assert.InRange((fitted.StretchAcross - 1) * fitted.Width, -1e-9, GridGeometry.CellDip);
+        Assert.InRange((fitted.StretchDown - 1) * fitted.Height, -1e-9, GridGeometry.CellDip);
+        var pitch = GridGeometry.CellDip;
         foreach (var card in new[] { pair1, pair2, lone })
         {
             OnLines(card.Rect, fitted, card.Id);
@@ -420,7 +424,8 @@ public sealed class ScreenFitEditTests
         var (a, b) = (GridGeometry.PaintedCell(pair1.Rect, other, 1), GridGeometry.PaintedCell(pair2.Rect, other, 1));
 
         Assert.Equal(a.Right, b.X, 6);
-        Assert.Equal(Math.Min(1366 / view.OnlyLayout().MadeOn!.Value.Width, 768 / view.OnlyLayout().MadeOn!.Value.Height), other.Zoom, 9);
-        Assert.Equal(1366 * pair1.Rect.X, a.X, 0);
+        // [S-19621] Over the display's whole cells: 1366 x 768 is 1360 x 760.
+        Assert.Equal(Math.Min(1360 / view.OnlyLayout().MadeOn!.Value.Width, 760 / view.OnlyLayout().MadeOn!.Value.Height), other.Zoom, 9);
+        Assert.Equal(1360 * pair1.Rect.X, a.X, 0);
     }
 }
