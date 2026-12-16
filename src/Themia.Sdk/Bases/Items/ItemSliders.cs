@@ -80,14 +80,17 @@ public static class ItemSliders
     }
 
     /// <summary>
-    /// [S-19744] A list's least width where its items carry a slider: its inset, a lead, the middle's least and the value block of
-    /// a share ("100 %"), on the row item or the thin row; never under the list's own least.
+    /// [S-19744] A list's least width where its items carry a slider: its inset, a lead, the middle's least, the value block of a
+    /// share ("100 %") where <paramref name="shape"/> has an end, and its controls beside it where it states some (the mixer's
+    /// mute, <see cref="BaseStyles.Beside"/>), on the row item or the thin row; never under the list's own least.
     /// </summary>
-    public static double ListLeast(ItemStyle style)
+    public static double ListLeast(ItemStyle style, ItemShape shape)
     {
         var itemBase = ItemBases.Of(style) ?? ItemBase.Row;
-        var lead = ItemBases.LeadSide(itemBase) + FamilySpace.GlyphGap;
-        var end = itemBase == ItemBase.Thin ? Math.Ceiling(HeroFit.Ems("100 %") * FamilyType.BodyStrong.FontSize) : ItemLayout.ReadingWidth;
-        return Math.Max(ItemLayout.LeastWidth, Math.Ceiling((2 * FamilySpace.Inset) + lead + Middle(itemBase, true, NameLeast) + FamilySpace.S3 + end));
+        var lead = shape.Lead ? ItemBases.LeadSide(itemBase) + FamilySpace.GlyphGap : 0;
+        var end = !shape.End ? 0
+            : FamilySpace.S3 + (itemBase == ItemBase.Thin ? Math.Ceiling(HeroFit.Ems("100 %") * FamilyType.BodyStrong.FontSize) : ItemLayout.ReadingWidth);
+        var controls = BaseStyles.Beside(ItemControls.Place(itemBase, shape.Controls), shape.Controls);
+        return Math.Max(ItemLayout.LeastWidth, Math.Ceiling((2 * FamilySpace.Inset) + lead + Middle(itemBase, true, NameLeast) + end + controls));
     }
 }
