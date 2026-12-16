@@ -16738,7 +16738,10 @@ item base's machinery above draws them; what each base is stands in one place, t
   Caption is 9 DIP (`TileLayout.Least`, 0.75; WR-14, never under 32), its box at its least those parts at that scale and the
   inset. On a card stored off its shape the tile's own box stands centred in the card
   (`TileLayout.Centred`), never spread across it. Its value's one step per kind stands (WR-51, [S-18649]); a word or long
-  value keeps the default step and its cut (WR-91). Tests `SizeFitTests.S19408_`, `ItemBasesTests.S18685_`.
+  value keeps the default step and its cut (WR-91). Several such tiles resized as one block by the selection's frame
+  ([S-2460]) keep it too: across they are not held to their heights, and each is then as tall as its new width takes, the
+  block's other members laid at the nearest length that holds them (`BlockResize`, its axis's `Settle`). Tests
+  `SizeFitTests.S19408_`, `ItemBasesTests.S18685_`, `BlockResizeTests.S19408_`.
 - **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you
   may also create a new base design for these types of widgets or multiple base designs"; the design is the session lead's
   call, picked from three drawn variants): an item may carry controls (`Item.Controls`, `ItemControl`: a glyph, a name that is

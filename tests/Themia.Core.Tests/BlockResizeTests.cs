@@ -1,5 +1,6 @@
 using Themia.Core.Geometry;
 using Themia.Core.Shell;
+using Themia.Sdk;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -38,6 +39,32 @@ public sealed class BlockResizeTests
         => BlockResize.Resize(start, limits ?? FreeAll(start.Length), handle, dxCells / Cols, dyCells / Rows, Screen);
 
     // ---- proportional, on the grid -------------------------------------------------------------------
+
+    [Fact]
+    public void S19408_tiles_in_a_block_keep_their_shape_as_it_is_resized_across_or_by_a_corner()
+    {
+        // Regression: a block of tiles (WR-90, 110:100) resized by its corner or its right edge widened them and left their
+        // heights, so the desktop painted each taller than where it landed.
+        var tile = SizeStretch.Relax(Themia.Sdk.Bases.ItemBases.Face(Themia.Sdk.Bases.ItemBase.Tile, Themia.Sdk.Items.ItemShape.Device, 0, 40));
+        var limits = SizeFit.Limits(tile, Screen, 1)!;
+        var header = new SizeLimits(new AxisLimits(4.0 / Cols, 120.0 / Cols, Lines: Cols), new AxisLimits(4.0 / Rows, 4.0 / Rows, Lines: Rows));
+        FracRect[] row = [C(10, 10, 11, 10), C(21, 10, 11, 10)];
+        foreach (var (handle, dx, dy) in new[] { (ResizeHandle.BottomRight, 4.0, 4.0), (ResizeHandle.Right, 4.0, 0.0), (ResizeHandle.Right, 30.0, 0.0), (ResizeHandle.TopLeft, -6.0, -6.0) })
+        {
+            var resized = Drag(row, handle, dx, dy, [limits, limits]);
+            Assert.NotEqual(row, resized);
+            Assert.All(resized, r => Assert.Equal(r, SizeFit.Shown(r, limits, Screen)));
+            Assert.Equal(Cells(resized[0]).X + Cells(resized[0]).W, Cells(resized[1]).X);
+        }
+
+        // Under a header (a fixed line over them, as a ready-made group stands), resized from the top: the header stays on them.
+        FracRect[] group = [C(10, 6, 22, 4), C(10, 10, 11, 10), C(21, 10, 11, 10)];
+        var grown = Drag(group, ResizeHandle.TopLeft, -8, -6, [header, limits, limits]);
+        Assert.NotEqual(group, grown);
+        Assert.All(grown.Skip(1), r => Assert.Equal(r, SizeFit.Shown(r, limits, Screen)));
+        Assert.Equal(Cells(grown[0]).Y + Cells(grown[0]).H, Cells(grown[1]).Y);
+        Assert.Equal(Cells(grown[1]).Y + Cells(grown[1]).H, Cells(group[1]).Y + Cells(group[1]).H);
+    }
 
     [Fact]
     public void S2460_two_equal_widgets_side_by_side_grow_a_cell_each_together_on_their_common_step()
