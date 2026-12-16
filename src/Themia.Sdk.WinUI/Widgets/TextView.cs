@@ -60,6 +60,9 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     /// <summary>[S-14937]..[S-14939] The face's parts: its kind's until the family hands its own (<see cref="Shape"/>).</summary>
     private TextFace _faceParts;
 
+    /// <summary>[S-14945] The step a press and the arrow keys take between the family's texts; null: a press opens the source.</summary>
+    private Action<int>? _step;
+
     private TextShown _shown = TextShown.None();
     private WidgetConfig? _config;
 
@@ -137,10 +140,17 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
 
         Children.Add(_item);
         _status.Place(this);
+
+        // [S-14945] A face that steps takes its press itself: Tapped, not the press, so the card's own drag in edit mode
+        // (which captures the pointer on the press) never steps it.
+        Tapped += OnTapped;
     }
 
-    /// <summary>[S-14935] What a click opens: the kind's source for the card's config and what it shows; null for none now.</summary>
-    public CardOpen? Opens => (_openFor ?? _config) is { } config && _kind.Opens is { } open ? open.Target(config, _shown) : null;
+    /// <summary>
+    /// [S-14935] What a click opens: the kind's source for the card's config and what it shows; null for none now, and for a
+    /// face whose press steps ([S-14945]: the press is one action).
+    /// </summary>
+    public CardOpen? Opens => _step is null && (_openFor ?? _config) is { } config && _kind.Opens is { } open ? open.Target(config, _shown) : null;
 
     /// <summary>[S-14935] The card menu's own lines: the line that opens the source first, then the family's.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
@@ -151,8 +161,8 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     /// <summary>The family's own lines on the card menu (Refresh, where the source has one).</summary>
     protected virtual IReadOnlyList<WidgetAction> OwnActions => [];
 
-    /// <summary>[S-14935] A click takes the keyboard only where Enter opens something.</summary>
-    public bool WantsKeys => Opens is not null && !_hidden;
+    /// <summary>[S-14935] [S-14945] A click takes the keyboard only where a key acts: Enter opens something, or the face steps.</summary>
+    public bool WantsKeys => (Opens is not null || _step is not null) && !_hidden;
 
     /// <summary>Whether the card is a preview (the add page's picture, a render): it reads and presses nothing of the machine.</summary>
     protected bool IsPreview => _surface?.IsPreview == true;
@@ -205,8 +215,48 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     /// <summary>[S-11883] The hover fill reaches the card's edges: it takes the card's corners.</summary>
     public void ApplyCorners(CornerRadius corners) => _item.CornerRadius = corners;
 
-    /// <summary>[S-14935] Enter opens the source while the card has the keyboard; nothing else is the text's.</summary>
-    public bool HandleKey(WidgetKey key) => key == WidgetKey.Enter && Open();
+    /// <summary>
+    /// [S-14935] Enter opens the source while the card has the keyboard; [S-14945] a face that steps goes to its next text on
+    /// Right, Space or Enter and to its last on Left (<see cref="TextRules.Press"/>); nothing else is the text's.
+    /// </summary>
+    public bool HandleKey(WidgetKey key)
+    {
+        switch (TextRules.Press(key, _step is not null && !_hidden, Opens is not null))
+        {
+            case TextPress.Open:
+                return Open();
+            case TextPress.Next:
+                _step?.Invoke(1);
+                return true;
+            case TextPress.Previous:
+                _step?.Invoke(-1);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>[S-14945] A click on a face that steps shows its next text, and is the face's own ([S-2004]).</summary>
+    private void OnTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs args)
+    {
+        if (_step is not { } step || _hidden)
+        {
+            return;
+        }
+
+        args.Handled = true;
+        step(1);
+    }
+
+    /// <summary>
+    /// [S-14945] A press and the arrow keys step between the family's texts (<paramref name="step"/> takes +1 or -1), in
+    /// place of opening its kind's source; null: they open it again. The item lights while it steps (WR-92: a click acts).
+    /// </summary>
+    protected void Steps(Action<int>? step)
+    {
+        _step = step;
+        _light.Set(Opens is not null || _step is not null);
+    }
 
     /// <summary>
     /// [S-14937]..[S-14939] The face's parts for the family's config (its lines, its line under, its mark, its set width): a
@@ -344,7 +394,7 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
             _mark.Foreground = Family.Brush(available ? ColourRole.TextSecondary : ColourRole.TextDisabled);
         }
 
-        _light.Set(Opens is not null);
+        _light.Set(Opens is not null || _step is not null);
         Lay();
 
         // [S-14201] Another text may ink lower in the same box (a descender): the fit places the face on its ink again.

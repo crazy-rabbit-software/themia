@@ -154,6 +154,19 @@ public sealed class TextRulesTests
         Assert.Equal(int.MaxValue, TextRules.Count("aaaaaaaa", 10));
     }
 
+    // ---- [S-14945] the press ---------------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(WidgetKey.Right, true, false, TextPress.Next)]
+    [InlineData(WidgetKey.Space, true, true, TextPress.Next)]
+    [InlineData(WidgetKey.Enter, true, true, TextPress.Next)]
+    [InlineData(WidgetKey.Left, true, false, TextPress.Previous)]
+    [InlineData(WidgetKey.Up, true, false, TextPress.None)]
+    [InlineData(WidgetKey.Enter, false, true, TextPress.Open)]
+    [InlineData(WidgetKey.Right, false, true, TextPress.None)]
+    [InlineData(WidgetKey.Enter, false, false, TextPress.None)]
+    public void S14945_a_face_that_steps_steps_on_its_keys_else_enter_opens_its_source(WidgetKey key, bool steps, bool opens, TextPress expected)
+        => Assert.Equal(expected, TextRules.Press(key, steps, opens));
 
     // ---- [S-14931] the line's room ------------------------------------------------------------------------
 
