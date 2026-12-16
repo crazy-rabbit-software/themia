@@ -76,13 +76,19 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   Side's ([S-16521]); a part hidden closes its room; with the cover hidden there is no picture and the card is the row item
   alone on its base. `MusicFace.Picture`, `MusicView` (`PictureView`). Tests `MusicFaceTests.S16522_`.
 - **[S-16523]** **The picture cards' sizes** (WR-17, [S-18718]): the least is the item's own least
-  ([S-16521]: Stacked and Full art 156 wide, were 190 and 169) over the base's band of picture, 90 tall; the natural as
+  ([S-16521]: Stacked and Full art 156 wide, were 190 and 169), its height the cover's whole ([S-16524]); the natural as
   wide as every part's least with an ordinary title whole (16 characters, [S-16520]: the artist and album may cut there),
   the cover square (Stacked 383 × 443, Full art 383 × 383; were 244 × 320 and 300 × 224, the old plan's column scaled
   down: the item's least alone is wider than that column); the height stops where the cover is square at the card's
   width, the item under it adding its 60 (`PictureLayout.Shaped`). The ready-made `nowPlayingLarge` is 244 × 304 and the
   gallery's Media tab draws Stacked 25 × 31 cells: a box taller than the square cover would leave an empty band. Tests
   `MusicFaceTests.S16523_`.
+- **[S-16524]** **At its least the cover is whole** (lead, 2026-12-17: "at the least size the cover is a sliver ... A
+  picture style whose picture is a strip is no picture style, and a cut glyph is a fault"): the card is never shorter
+  than the cover square at the least width, the item under it adding its 60: Stacked's least 156 × 216 (was 190 × 247),
+  Full art's 156 × 156 (was 169 × 97, taller: accepted by the lead). Wider, the card may be shorter than its shape down to
+  that height, the cover cropped to fill; the no-art glyph stands whole in the picture's room at every size the card
+  takes. Tests `MusicFaceTests.S16524_`.
 - **[S-16519]** **The seek slider** ([S-1465]): a drag holds the thumb, the elapsed time follows it and the track is sought
   where it is let go; a click on the track (on the release, [S-13060]) seeks there; while the thumb is held the position's
   tick never moves it. It acts where the session can seek, and never in a preview (greyed, never gone, WR-12); its step
