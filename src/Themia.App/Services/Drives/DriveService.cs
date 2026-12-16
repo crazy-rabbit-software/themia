@@ -53,13 +53,24 @@ internal sealed class DriveService : IDrives
     /// <summary>A volume arrived or left (or a network drive was mapped or dropped): walk now. Any caller on the UI thread.</summary>
     public static void DevicesChanged() => _shared?.Refresh();
 
+    /// <summary>
+    /// [S-1883] Whether the service's ticker subscription is held by the system hub's sources alone (<see cref="Hold"/>): the
+    /// hub's, not a widget's. Exposed for diagnostics: the switch check.
+    /// </summary>
+    public static bool TicksForTheHubAlone => _shared is { _tick: not null } service && service._watchers.TrueForAll(w => w.Held);
+
     /// <summary>Watch the drives; <paramref name="onChanged"/> runs on the UI thread after each walk that changed something. Dispose to let go.</summary>
-    public IDisposable Watch(Ticker ticker, Action onChanged)
+    public IDisposable Watch(Ticker ticker, Action onChanged) => Add(ticker, onChanged, held: false);
+
+    /// <summary>[S-4655] A system hub source keeps the walk going for its own reads (the disk meter's volumes), told nothing. Dispose to let go.</summary>
+    public IDisposable Hold(Ticker ticker) => Add(ticker, static () => { }, held: true);
+
+    private Watcher Add(Ticker ticker, Action onChanged, bool held)
     {
         ArgumentNullException.ThrowIfNull(ticker);
         ArgumentNullException.ThrowIfNull(onChanged);
 
-        var watcher = new Watcher(this, onChanged);
+        var watcher = new Watcher(this, onChanged, held);
         _watchers.Add(watcher);
 
         if (_watchers.Count == 1)
@@ -145,9 +156,12 @@ internal sealed class DriveService : IDrives
         }
     }
 
-    private sealed class Watcher(DriveService owner, Action onChanged) : IDisposable
+    private sealed class Watcher(DriveService owner, Action onChanged, bool held) : IDisposable
     {
         private bool _disposed;
+
+        /// <summary>A hub source's hold, not a widget's watch.</summary>
+        public bool Held => held;
 
         public void Tell()
         {

@@ -106,7 +106,7 @@ internal sealed partial class ThisPc(Ticker ticker) : SystemMachine
 
             // [S-4655] The volumes and labels are the shared walk's; held so it walks while the meter is
             // wanted. A new walk needs no read of its own: the next tick (a second away) carries it.
-            _drives = Drives.DriveService.Shared.Watch(ticker, static () => { });
+            _drives = Drives.DriveService.Shared.Hold(ticker);
         }
 
         public override DiskSnapshot Read() => new(DiskMetrics.Volumes(), DiskMetrics.Activity());
