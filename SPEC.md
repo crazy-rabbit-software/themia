@@ -7986,6 +7986,8 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   `LayoutSeed.Bind` (run in every mutation's settle and before an edit resolves its layout), the display by
   `LayoutSeed.Of`, the fit by `LayoutFit.Bind` (the boxes kept where the grid is the design's own); it replaced
   `ViewScreens.Assign`/`Waits`. Tests `LayoutPreviewTests.S19613_`, `LayoutGridTests.S19613_`, `LayoutGridTests.S19620_`.
+  `Themia.exe --render layouts <outDir> [--displays WxH@scale,..]` (Debug, `LayoutsRender`) draws the ready-made views as a
+  new PC stores them on common screens, with `layouts.json` (each widget's cells, wholly inside the area or not), to look at the fit.
 - **[S-19620]** **Nothing stands off the grid** (WR-97: "sometimes the grid or the widgets slightly move a
   few pixels and are not aligned with the grid anymore … it should not happen"). A box is stored as whole cells of its
   layout's grid (column, row, columns, rows), never a fraction; a file that holds anything else is repaired to whole
