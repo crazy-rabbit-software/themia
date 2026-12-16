@@ -12267,6 +12267,22 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   (`TextRules.MarkSize`), secondary (disabled with the text), its ink 8 over the text's capitals (`TextRules.MarkGap`: a
   quotation mark inks the top half of its em, its box tucked into the line's leading; laid on the boxes alone a 20 mark
   had stood 20 over them), part of the block at its alignment. Tests `TextRulesTests.S14939_`.
+- **[S-14946]** **A face's own type** (`TextFace.Type`, a `TextType`): a family whose face is not on its kind's tone's step
+  states its line's step and level, its lead glyph's size and its line under's step and level (the Header: BodyStrong
+  secondary, a 16 glyph, the caption in Caption, tertiary, `HeaderText.Type`); its room and its lead's room are reckoned on
+  them (`TextRules.Room`, `LeadRoom`, `StepOf`, `UnderStepOf`). Without one the face is its kind's, unchanged. A face of
+  its own type states its sizing in its family (the Header's strip, [S-9601]): `TextRules.Sizing` is the Title step's.
+  Where a face has a line under and no set width, the block grows only as far as its wider line lets it (the line under's
+  own width counts, so a caption wider than its title is never cut in a card that holds it). Tests `TextRulesTests.S14946_`.
+- **[S-14947]** **A lead of the config's** (`TextFace.Glyph`): the face's lead glyph where its config picks it (the
+  Header's icon), drawn while `TextFace.Lead` holds, gone with none; at its type's size, centred in a box of the line's
+  height (its padding, so the ink walk reads where the glyph inks). Null: the kind's glyph.
+- **[S-14948]** **A band of its own** (`TextFace.Band`, `TextRules.Over`): the room over and under the block from the
+  card's edges where it is not the inset (the Header's strip: 11 at 36, what the strip leaves round its line's size).
+  Test `TextRulesTests.S14948_`.
+- **[S-14949]** **A line that keeps its size** (`TextFace.Keeps`): a text longer than the card is cut with its ellipsis at
+  its own size, never shrunk towards the floor to stand whole first ([S-15720] holds for every other face); it still grows
+  until one axis stops it (the Header, [S-14307]). Test `TextRulesTests.S14949_`.
 - **[S-14945]** **A press that steps** (`TextView.Steps`): a family whose face shows one of several texts hands the base a
   step; then a click (Tapped, so a drag in edit mode never steps it), Right, Space and Enter show its next text and Left its
   last (`TextRules.Press`, `TextPress`), the item lit under the pointer as one that opens (WR-92: a click acts), in place of

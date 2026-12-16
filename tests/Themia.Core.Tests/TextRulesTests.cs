@@ -331,4 +331,52 @@ public sealed class TextRulesTests
         // Held to a scale of 2 ("--"): 28 of ink in 152, 62 over and under.
         Assert.Equal(62, WhyLine.Spare(216, 152, 30, 14, most: 2), 6);
     }
+    // ---- [S-14946]..[S-14949] a face's own type, lead, band and size ---------------------------------------
+
+    private static readonly TextType Strip = new(FamilyType.BodyStrong, ColourRole.TextSecondary, 16, FamilyType.Caption, ColourRole.TextTertiary);
+
+    [Theory]
+    [InlineData(216, 28, 1, true, 90)]
+    [InlineData(216, 28, 1, false, 90)]
+    [InlineData(216, 80, 2, true, double.NaN)]
+    [InlineData(100, 40, 1, true, 400)]
+    public void S14946_a_face_without_a_type_has_its_kinds_room_and_lead(double width, double height, int lines, bool lead, double natural)
+    {
+        var face = new TextFace(lines, lead);
+        Assert.Equal(TextRules.Room(width, height, lines, lead, natural), TextRules.Room(width, height, face, natural));
+        Assert.Equal(TextRules.LeadRoom(lead), TextRules.LeadRoom(face));
+        Assert.Equal(TextRules.StepOf(TextTone.Secondary), TextRules.StepOf(face, TextTone.Secondary));
+        Assert.Equal(TextRules.UnderStep, TextRules.UnderStepOf(face));
+        Assert.Equal(FamilySpace.Inset, TextRules.Over(face));
+    }
+
+    [Fact]
+    public void S14946_a_face_of_its_own_type_draws_on_its_step_with_its_lead()
+    {
+        var face = new TextFace(1, Lead: true) { Type = Strip };
+        Assert.Equal(FamilyType.BodyStrong, TextRules.StepOf(face, TextTone.Primary));
+        Assert.Equal(FamilyType.Caption, TextRules.UnderStepOf(face));
+        Assert.Equal(16 + FamilySpace.GlyphGap, TextRules.LeadRoom(face));
+        Assert.Equal(0, TextRules.LeadRoom(face with { Lead = false }));
+
+        // A short line in a room twice its ink's height on its own step grows to twice: the room is the width at that scale.
+        Assert.Equal((400 / 2.0) - 24, TextRules.Room(400, TextRules.Ink(FamilyType.BodyStrong, 1) * 2, face, 60), 6);
+    }
+
+    [Fact]
+    public void S14948_a_face_with_a_band_stands_that_far_from_the_edges()
+        => Assert.Equal(11, TextRules.Over(new TextFace() { Band = 11 }));
+
+    [Fact]
+    public void S14949_a_face_that_keeps_its_size_cuts_a_long_line_at_its_own_size()
+    {
+        var face = new TextFace(1, Lead: true) { Type = Strip, Keeps = true };
+        var ink = TextRules.Ink(FamilyType.BodyStrong, 1);
+
+        // Twice as long as the room: cut at its own size (the room less the lead), never shrunk to stand whole.
+        Assert.Equal(216 - 24, TextRules.Room(216, ink, face, 400), 6);
+
+        // The base's own rule shrinks it first (to the legibility floor), so its room is wider than the card's.
+        Assert.True(TextRules.Room(216, ink, face with { Keeps = false }, 400) > 216 - 24);
+    }
 }
