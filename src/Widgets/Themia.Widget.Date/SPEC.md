@@ -49,5 +49,15 @@ context), `DateConfig.cs` (`DateWidgetStyle`, the config), `DateLayout.cs` (the 
   stood off centre while its box was centred. The weekday and month still give way together, each in its own box.
 - **[S-10804]** Its picture ([S-11850]) is the sample day ([S-2050]); the Debug state `longest` draws a long
   September Wednesday to see the face hold its widest.
+- **[S-10805]** **The item bases as styles** (root BASES, [S-18640]; WR-22, WR-25..WR-39): after its own four, **Thin row**,
+  **Row** and **Tile** (`DateWidgetStyle.Thin`, `.Row`, `.Tile`; the bases' own words and glyphs, `BaseStyles`), no Gauge. A base
+  style draws no face of the date's: its one item (`DateItem`, [S-10806]) in the base's own view (`ItemFace`), which lays it
+  out, to the card's edges. Its card is the base's own (`DateItem.Sizing` over `BaseStyles.Sizing`): a thin row 30 and a row 60
+  tall, never narrower than the language's widest weekday and month (held whole, as the page holds them, [S-15804]) and its
+  widest day; the tile 110 × 100 scaled as one. The default stays Long; the alignment does not apply on a base, the item counts as
+  an item (`IDrawsItems`, the kind `HasItems`). Its base is its Style picker ([S-18686]). Tests `DateItemTests.S10805_`.
+- **[S-10806]** **The date's item**, filled as the page is ([S-10801]) and as a single metric's item: the calendar glyph its lead,
+  the weekday its title ("Wednesday"), the month its subtitle ("September"), the day of the month its value ("30", held to the
+  language's widest, WR-51), the whole date its tooltip. Tests `DateItemTests.S10806_`.
 
 Needs a manual pass: its min, natural and max on the live desktop (showcase views, [S-1810]); the turn at midnight.

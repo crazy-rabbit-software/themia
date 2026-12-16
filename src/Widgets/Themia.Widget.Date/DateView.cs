@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.Widget.Date;
@@ -22,6 +23,8 @@ namespace Themia.Widget.Date;
 /// and place from one day to the next. The family's inset at the sides and the foot (the card gives the top); a mate
 /// joined under it takes the foot ([S-12483]). Turns over within a minute of midnight. [S-12833] A smaller card scales it
 /// down as one to its main reading at the legibility floor, the page's weekday and month giving way first.
+/// [S-10805] The Thin row, Row and Tile styles draw no face of the date's: its one item on that base (<see cref="DateItem"/>), in
+/// the base's own view (<see cref="ItemFace"/>), which lays it out.
 /// </summary>
 internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware
 {
@@ -46,13 +49,18 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     /// <summary>[S-11850] The sample's day; null on the desktop (today).</summary>
     private DateOnly? _frozen;
 
-    public DateView()
+    private readonly IWidgetHost _host;
+
+    /// <summary>[S-10805] The base styles' item, made the first time one is drawn.</summary>
+    private ItemFace? _face;
+
+    public DateView(IWidgetHost host)
     {
+        _host = host;
         var under = FamilyType.Under(DateLayout.NumberStep).FontSize;
         _weekdayBox = _fit.GivesWayBox(_weekday.Cell, under);
         _monthBox = _fit.GivesWayBox(_month.Cell, under);
         Children.Add(_fit);
-        Padding = Family.SideInset with { Bottom = FamilySpace.Inset };
     }
 
     public void Attach(Ticker ticker, WidgetConfig config)
@@ -85,6 +93,27 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
         Lay();
     }
 
+    /// <summary>[S-10805] The item on its base, the base's view laying it out (to the card's edges); the date's own face is hidden.</summary>
+    private void LayItem()
+    {
+        if (_face is null)
+        {
+            _face = new ItemFace(_host);
+            Children.Add(_face);
+        }
+
+        Padding = default;
+        _fit.Visibility = Visibility.Collapsed;
+        _face.Visibility = Visibility.Visible;
+        _face.In(_config);
+        if (_area.Width > 0)
+        {
+            _face.Size(_area);
+        }
+
+        Render();
+    }
+
     public void Detach()
     {
         Strings.Changed -= OnLanguage;
@@ -105,6 +134,20 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     /// <summary>Build the face for the style at its step, held to the language's widest day; the fit scales it to the card.</summary>
     private void Lay()
     {
+        if (_config.OnBase is not null)
+        {
+            LayItem();
+            return;
+        }
+
+        // The family's inset at the sides and the foot (the card gives the top).
+        Padding = Family.SideInset with { Bottom = FamilySpace.Inset };
+        _fit.Visibility = Visibility.Visible;
+        if (_face is not null)
+        {
+            _face.Visibility = Visibility.Collapsed;
+        }
+
         // [S-12833] The page's weekday and month give way where the card would draw them under the floor, decided by the fit
         // on the face as it is drawn (today's words, measured), as every block's.
         _fit.Face = BlockFace.Of(DateLayout.PartSizes(_config));
@@ -137,6 +180,13 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     {
         var locale = Strings.Current;
         var day = _frozen ?? DateOnly.FromDateTime(DateTime.Now);
+        if (_config.OnBase is not null)
+        {
+            _face?.Show(DateItem.Item(locale, day), new ItemDraw([], DateItem.Shape));
+            ToolTipService.SetToolTip(this, null);
+            return;
+        }
+
         if (_config.Style == DateWidgetStyle.Page)
         {
             var (weekday, number, month) = DateLayout.Page(locale, day);
