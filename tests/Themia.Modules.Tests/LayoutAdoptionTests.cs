@@ -270,6 +270,35 @@ public sealed class LayoutAdoptionTests : IDisposable
     }
 
     [Fact]
+    public void S19604_a_file_dropped_on_the_display_saves_the_preview_with_it_at_the_drop_in_the_drops_step()
+    {
+        var world = Setup();
+        var key = @"C:\Users\a\Desktop\dropped.txt";
+        var listing = world.View.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>()
+            .Select(c => new DesktopItem(c.Item, Path.GetFileName(c.Item), DesktopItemKind.File)).Append(new DesktopItem(key, "dropped.txt", DesktopItemKind.File)).ToList();
+        WidgetInstance Create(DesktopItem item, FracRect rect)
+        {
+            var icon = WidgetInstance.Create(new WidgetId("desktopItem"), rect);
+            ((IDesktopItemConfig)icon.Config).Item = item.Key;
+            return icon;
+        }
+
+        Adopts(world, UndoAction.DesktopFiles, (state, layout) =>
+        {
+            var plan = DesktopReconcile.Plan(state, listing, []);
+            DesktopReconcile.Apply(state, plan, Made, (Cell.Width, Cell.Height), Create,
+                [.. plan.Arrivals.Select(a => a.Key == key ? new DesktopLandingSpot(world.View.Id, 0.5, 0.5) { Grid = layout.Grid } : (DesktopLandingSpot?)null)],
+                l => MetricsOf(world)(l).Screen, (_, grid) => grid == layout.Grid ? layout : null);
+        }, [], layout =>
+        {
+            var icon = layout.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == key).Rect;
+            Assert.Equal(0.5, icon.X + (icon.W / 2), 1);
+            Assert.Equal(0.5, icon.Y + (icon.H / 2), 1);
+            Assert.True(world.View.FirstLayout.Find(world.View.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == key).Id) is not null);
+        });
+    }
+
+    [Fact]
     public void S19604_items_put_into_a_fence_from_elsewhere_save_the_preview_of_the_display()
     {
         var world = Setup();

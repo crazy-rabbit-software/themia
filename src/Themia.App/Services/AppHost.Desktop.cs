@@ -188,7 +188,8 @@ internal sealed partial class AppHost
             var files = deleted is null ? FileStepOf(plan, spots) : null;
             IUndoEffect? effect = deleted is not null ? deleted : files;
             UndoAction? step = deleted is not null ? UndoAction.DeleteDesktopItems : files is not null ? UndoAction.DesktopFiles : null;
-            Mutate(state => ReconcileDesktop(state, plan, spots), undo: step, effect: effect);
+            // [S-19604] A drop on a display showing a preview saves it in this change (one step with the drop's, where it is one).
+            Mutate(state => ReconcileDesktop(state, plan, spots, drops: true), undo: step, effect: effect);
         }
 
         // [S-5552] What New › made is on the desktop now: its rename box opens, the item selected.
@@ -242,8 +243,12 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>[S-5520] [S-5521] [S-5526] Apply a plan: new items land in every view that shows all desktop icons, at its next free cells.</summary>
-    private void ReconcileDesktop(AppState state, DesktopPlan plan, IReadOnlyList<DesktopLandingSpot?> spots)
+    /// <summary>
+    /// [S-5520] [S-5521] [S-5526] Apply a plan: new items land in every view that shows all desktop icons, at its next free cells.
+    /// [S-19604] With <paramref name="drops"/> (a read of the desktop, not an undo's reconcile) an arrival dropped on a display
+    /// showing a preview saves that preview and lands at the drop there (<see cref="DropLayout"/>).
+    /// </summary>
+    private void ReconcileDesktop(AppState state, DesktopPlan plan, IReadOnlyList<DesktopLandingSpot?> spots, bool drops = false)
     {
         if (ItemKind is not { } kind)
         {
@@ -262,7 +267,7 @@ internal sealed partial class AppHost
                 made[item.Key] = widget.Id;
                 return widget;
             },
-            spots, MetricsOf);
+            spots, MetricsOf, drops ? DropLayout : null);
 
         // [S-5552] New ›'s arrival, if it landed, is renamed once this change is applied.
         for (var i = 0; i < spots.Count && i < plan.Arrivals.Count; i++)
@@ -277,6 +282,16 @@ internal sealed partial class AppHost
             Log.Info(Scope, $"{unplaced.Count} new desktop item(s) found no free cell; Add widget lists them");
         }
     }
+
+    /// <summary>
+    /// [S-19604] The layout a drop on <paramref name="grid"/> lands on where the display of that grid showing
+    /// <paramref name="view"/> shows a preview: that preview, saved by this change (<see cref="EditLayout"/>); null when no such
+    /// display is there or it may not write.
+    /// </summary>
+    private ViewLayout? DropLayout(ViewState view, GridSpace grid)
+        => SurfacesNow().FirstOrDefault(s => string.Equals(s.ViewId, view.Id, StringComparison.Ordinal) && s.Grid == grid) is { } surface
+            ? EditLayout(view, surface)
+            : null;
 
     /// <summary>
     /// [S-5560]..[S-5562] The item widgets against the displays as they are: stand-ins for the items of an

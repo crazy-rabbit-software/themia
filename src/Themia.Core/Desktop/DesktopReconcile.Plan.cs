@@ -123,6 +123,12 @@ public static partial class DesktopReconcile
     /// None view shows none, as Windows' desktop with its icons hidden); every other All view gets it at its first
     /// free spot. A spot whose view or display is gone falls back to the rule above.
     /// </para>
+    /// <para>
+    /// [S-19604] A drop is the user's hand on that display: where the display shows a preview (no saved layout of the spot's
+    /// grid), <paramref name="layoutOf"/> (the host's: it saves the held preview of that grid, in this change) gives the
+    /// layout the item lands on at the drop; null there (no display of that grid may write) or no <paramref name="layoutOf"/>,
+    /// the item takes the first free spot on every layout. An arrival with no spot never asks for one: it saves nothing.
+    /// </para>
     /// </summary>
     public static IReadOnlyList<DesktopItem> Apply(
         AppState state,
@@ -131,7 +137,8 @@ public static partial class DesktopReconcile
         (double Width, double Height) cellDip,
         Func<DesktopItem, FracRect, WidgetInstance> create,
         IReadOnlyList<DesktopLandingSpot?>? spots = null,
-        Func<ViewLayout, ScreenMetrics?>? screenOf = null)
+        Func<ViewLayout, ScreenMetrics?>? screenOf = null,
+        Func<ViewState, GridSpace, ViewLayout?>? layoutOf = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
@@ -230,8 +237,8 @@ public static partial class DesktopReconcile
             var item = plan.Arrivals[i];
 
             // [S-5591] Its own spot first: the view of the display it was dropped on, at the drop point on the layout that
-            // display shows (the view's layout of the spot's grid, [S-19602]); a display showing a preview has no layout of
-            // its own to land on, and an arrival saves none ([S-19604]): there the item takes the first free spot on every layout.
+            // display shows (the view's layout of the spot's grid, [S-19602]); a display showing a preview saves it for the
+            // drop (layoutOf, [S-19604]), none given: the item takes the first free spot on every layout.
             // [S-13005] A spot in a fence (a drop on it, a paste or New › there): into that fence, whatever the view's value.
             string? landedOn = null;
             if (spots is not null && i < spots.Count && spots[i] is { Fence: { } fenceId } fenced
@@ -246,9 +253,10 @@ public static partial class DesktopReconcile
                 && (DroppedOn(spotView, spot) is not { } dropped || screenOf?.Invoke(dropped) is { IsUsable: true }))
             {
                 landedOn = spotView.Id;
-                if (DesktopViews.Holds(spotView))
+                if (DesktopViews.Holds(spotView) && !ShownOn(spotView).Contains(item.Key))
                 {
-                    var at = DroppedOn(spotView, spot);
+                    var at = DroppedOn(spotView, spot)
+                        ?? (spot.Grid is { } grid && layoutOf?.Invoke(spotView, grid) is { } saved && screenOf?.Invoke(saved) is { IsUsable: true } ? saved : null);
                     Land(spotView, at, item, at is null ? null : spot.X, at is null ? null : spot.Y);
                 }
             }

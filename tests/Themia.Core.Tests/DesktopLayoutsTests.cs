@@ -118,12 +118,62 @@ public sealed class DesktopLayoutsTests
     }
 
     [Fact]
-    public void S19610_a_drop_on_a_display_showing_a_preview_saves_nothing_and_lands_at_the_first_free_spot_everywhere()
+    public void S19604_a_drop_on_a_display_showing_a_preview_saves_that_preview_with_the_icon_at_the_drop_and_the_others_take_their_arrival_spot()
+    {
+        var (state, view, a, b) = TwoLayouts();
+        var there = new ScreenMetrics(1440, 900);
+        var previews = new LayoutPreviews();
+        var preview = previews.Shown(view, new LayoutMetrics(there, 1, Settled: true), new SizeDip(Cell.W, Cell.H));
+        var asked = new List<GridSpace>();
+        ViewLayout? LayoutOf(ViewState v, GridSpace grid)
+        {
+            asked.Add(grid);
+            return grid == preview.Grid ? previews.Adopt(preview) : null;
+        }
+
+        ScreenMetrics? On(ViewLayout layout) => ReferenceEquals(layout, preview) ? there : ScreenOf(layout);
+
+        var plan = DesktopReconcile.Plan(state, [File("x.png")], []);
+        DesktopReconcile.Apply(state, plan, Wide, Cell, Create, [new DesktopLandingSpot(view.Id, 0.5, 0.5) { Grid = preview.Grid }], On, LayoutOf);
+
+        Assert.Equal([preview.Grid], asked);
+        Assert.Equal(3, view.Layouts.Count);
+        Assert.Same(preview, view.Layouts[2]);
+        var onPreview = IconOf(preview, "x.png").Rect;
+        Assert.Equal(0.5, onPreview.X + (onPreview.W / 2), 1);
+        Assert.Equal(0.5, onPreview.Y + (onPreview.H / 2), 1);
+        Assert.Equal(FirstFree([], Wide), IconOf(a, "x.png").Rect);
+        Assert.Equal(FirstFree([], Small), IconOf(b, "x.png").Rect);
+        Whole(preview);
+        Assert.Empty(view.CheckInvariants());
+    }
+
+    [Fact]
+    public void S19604_an_arrival_with_no_spot_asks_for_no_layout_and_saves_none()
+    {
+        var (state, view, a, b) = TwoLayouts();
+        var asked = 0;
+
+        var plan = DesktopReconcile.Plan(state, [File("x.png")], []);
+        DesktopReconcile.Apply(state, plan, Wide, Cell, Create, [null], ScreenOf, (_, _) =>
+        {
+            asked++;
+            return null;
+        });
+
+        Assert.Equal(0, asked);
+        Assert.Equal(2, view.Layouts.Count);
+        Assert.Equal(FirstFree([], Wide), IconOf(a, "x.png").Rect);
+        Assert.Equal(FirstFree([], Small), IconOf(b, "x.png").Rect);
+    }
+
+    [Fact]
+    public void S19610_a_drop_on_a_grid_no_display_can_save_lands_at_the_first_free_spot_everywhere()
     {
         var (state, view, a, b) = TwoLayouts();
 
         var plan = DesktopReconcile.Plan(state, [File("x.png")], []);
-        DesktopReconcile.Apply(state, plan, Wide, Cell, Create, [new DesktopLandingSpot(view.Id, 0.5, 0.5) { Grid = new GridSpace(77, 55) }], ScreenOf);
+        DesktopReconcile.Apply(state, plan, Wide, Cell, Create, [new DesktopLandingSpot(view.Id, 0.5, 0.5) { Grid = new GridSpace(77, 55) }], ScreenOf, (_, _) => null);
 
         Assert.Equal(2, view.Layouts.Count);
         Assert.Equal(FirstFree([], Wide), IconOf(a, "x.png").Rect);

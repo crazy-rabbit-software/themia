@@ -7877,10 +7877,14 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   (`AppHost.Land`); a placement on the display (a new widget, a paste, a gallery drop, a ready-made group, the landing
   of a hand-off: `WidgetTransfer.ApplyPlacement`'s layout); Sort by and Auto arrange; a desk drop and a fence's move
   (`DesktopFences.Land`); `PlaceInFence`; a fence made by a right-drag or from the selection; the lassoed area's widget;
-  the drawing order. Never an adoption: a delete, a config or look change, the system's settles, an arrival of the
-  reconcile, a display change. In a Debug build a write that changed a preview's boxes without adopting it is taken back
+  the drawing order; a drop at a point on the display (a file dropped from outside, a paste, New › or a paste shortcut at
+  a point: an arrival whose `DesktopLandingSpot` carries the display's grid) saves that display's preview and lands at
+  the drop there, the other layouts at their arrival spot, in the drop's step where it is one ([S-13102];
+  `DesktopReconcile.Apply`'s `layoutOf`, the host's `DropLayout`, only on a read of the desktop, never an undo's
+  reconcile). Never an adoption: a delete, a config or look change, the system's settles, an arrival with no spot (a
+  file that appears by itself), a display change. In a Debug build a write that changed a preview's boxes without adopting it is taken back
   and logged as an error naming its path (`AppHost.GuardPreviews`, `LayoutPreviews.Moved`). Tests
-  `LayoutAdoptionTests.S19604_` (one per path), `LayoutPreviewTests.S19604_`.
+  `LayoutAdoptionTests.S19604_` (one per path), `LayoutPreviewTests.S19604_`, `DesktopLayoutsTests.S19604_`.
 - **[S-19605]** **A saved layout changes in four ways only:** a gesture or command on a display of its
   size; a widget added anywhere ([S-19606]); a widget deleted anywhere ([S-19607]); a config change that changes a
   widget's sizing, refitted on every layout ([S-2447], [S-14503]). Built 2026-12-16: the refit runs on every layout of
@@ -7936,8 +7940,9 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   title rows, `FenceCells.Standing`). Built 2026-12-16: an icon that joins a view (an arrival of the reconcile, a fill
   of a view set to All, a stand-in, an icon a fence lets go of) gets a spot on every layout by the arrival rule on that
   layout's screen (`DesktopArrivals`: the display's that shows it, else its own grid's screen, [S-19605]), one room per
-  layout for the whole change so two arrivals never share a spot: the layout a drop names at the drop point, every other
-  at its first free spot; a layout with no free spot gives it the relative place of its cell on the first layout that had
+  layout for the whole change so two arrivals never share a spot: the layout a drop names at the drop point (the saved
+  layout of the spot's grid, whichever layout is first; a display showing a preview saves it for the drop, [S-19604];
+  none that may write: the first free spot everywhere), every other at its first free spot; a layout with no free spot gives it the relative place of its cell on the first layout that had
   one (overlapping, as widgets may); no layout with room leaves it unplaced, as before. An icon that joins into a fence
   (a fence's rules, a drop on it, `MoveIn`) stands at that fence's corner on every layout and each layout's fence lays it
   on its cell there (`AppHost.LayFences` lays every layout, one no display shows on its own grid's screen). Moved out of
