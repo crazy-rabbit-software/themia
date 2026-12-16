@@ -23,16 +23,16 @@ internal sealed partial class DesktopWindow
     /// [S-1001] Called at the end of every layout pass. Spends the arm only on a pass the user can see
     /// — the surface is loaded and has a size — so the startup intro is not played to nobody.
     /// </summary>
-    private void PlayArmedIntro(ViewState view)
+    private void PlayArmedIntro(ViewLayout layout)
     {
         if (_closed || _suspended || !_root.IsLoaded || !Metrics.IsUsable)
         {
             return;
         }
 
-        if (_arming.OnLayout(view.Id) is { } mode)
+        if (_arming.OnLayout(layout.View.Id) is { } mode)
         {
-            Play(mode, view);
+            Play(mode, layout);
         }
     }
 
@@ -54,7 +54,7 @@ internal sealed partial class DesktopWindow
             return false;
         }
 
-        return Play(mode, ViewForThisMonitor(_host.State));
+        return Play(mode, Layout);
     }
 
     /// <summary>
@@ -71,7 +71,7 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    private bool Play(IntroMode mode, ViewState view)
+    private bool Play(IntroMode mode, ViewLayout layout)
     {
         var style = IntroMotion.StyleFor(Design, mode);
         if (!IntroMotion.Plays(style, SystemMotion.AnimationsEnabled))
@@ -85,7 +85,7 @@ internal sealed partial class DesktopWindow
         try
         {
             _show = MotionShow.Start(
-                new MotionStage(_widgetLayer, Metrics.Shown.Width, Metrics.Shown.Height, Actors(view),
+                new MotionStage(_widgetLayer, Metrics.Shown.Width, Metrics.Shown.Height, Actors(layout),
                     DesignLook.CornerRadius(Design.CornerRadiusPx)),
                 mode,
                 style,
@@ -115,12 +115,12 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
-    /// [S-1002] The cards, in the view's widget order — the cascade's order.
+    /// [S-1002] The cards, in the layout's drawing order — the cascade's order.
     /// </summary>
-    private List<MotionActor> Actors(ViewState view)
+    private List<MotionActor> Actors(ViewLayout layout)
     {
         var actors = new List<MotionActor>(_cards.Count);
-        foreach (var model in view.Widgets)
+        foreach (var model in layout.Widgets)
         {
             if (_cards.Find(c => ReferenceEquals(c.Model, model)) is { Visibility: Visibility.Visible } card)
             {

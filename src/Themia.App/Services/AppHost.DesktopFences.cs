@@ -67,8 +67,11 @@ internal sealed partial class AppHost : IDesktopFences
                 }
             }
 
-            var screen = ScreenOfView(view.Id) ?? new ScreenMetrics(0, 0);
-            DesktopFences.Lay(view, screen, screen.IsUsable ? DeskIconSize(screen) : (0, 0));
+            foreach (var layout in view.Layouts)
+            {
+                var screen = MetricsOf(layout) ?? new ScreenMetrics(0, 0);
+                DesktopFences.Lay(layout.View, screen, screen.IsUsable ? DeskIconSize(screen) : (0, 0));
+            }
         }
     }
 
@@ -91,8 +94,8 @@ internal sealed partial class AppHost : IDesktopFences
     /// </summary>
     internal Func<FracRect, FracRect>? DropCellFor(DesktopWindow surface, IReadOnlyCollection<WidgetInstance> moving)
     {
-        var view = State.ViewForMonitor(surface.Monitor.Id);
-        if (!view.Widgets.Exists(w => w.Config is IHoldsDesktopItems) || moving.Any(w => w.Config is not IDesktopItemConfig))
+        var layout = surface.Layout;
+        if (!layout.Widgets.Exists(w => w.Config is IHoldsDesktopItems) || moving.Any(w => w.Config is not IDesktopItemConfig))
         {
             return null;
         }
@@ -102,42 +105,42 @@ internal sealed partial class AppHost : IDesktopFences
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
 
         // [S-15666] Every step of the move asks it: the view's fences as last looked up.
-        return landing => DesktopFences.DropCell(FencesOf(view), landing, metrics, box, ids);
+        return landing => DesktopFences.DropCell(FencesOf(layout), landing, metrics, box, ids);
     }
 
-    /// <summary>[S-13042] Which widgets of <paramref name="view"/> the surface draws no card for now: the icons its fences do not show.</summary>
-    internal HashSet<string> FenceHidden(ViewState view, ScreenMetrics metrics)
-        => FencesOf(view) is { HasFences: true } fences ? DesktopFences.Hidden(fences, metrics, DeskIconSize(metrics)) : [];
+    /// <summary>[S-13042] Which widgets of <paramref name="layout"/> the surface draws no card for now: the icons its fences do not show.</summary>
+    internal HashSet<string> FenceHidden(ViewLayout layout, ScreenMetrics metrics)
+        => FencesOf(layout) is { HasFences: true } fences ? DesktopFences.Hidden(fences, metrics, DeskIconSize(metrics)) : [];
 
-    /// <summary>[S-13042] The icons <paramref name="fenceId"/> of <paramref name="view"/> holds, by widget id: they move with it.</summary>
-    internal IEnumerable<string> FenceIconsOf(ViewState view, string fenceId)
-        => FencesOf(view).Members.Where(m => string.Equals(m.Value.Fence.Widget.Id, fenceId, StringComparison.Ordinal)).Select(m => m.Key);
+    /// <summary>[S-13042] The icons <paramref name="fenceId"/> of <paramref name="layout"/> holds, by widget id: they move with it.</summary>
+    internal IEnumerable<string> FenceIconsOf(ViewLayout layout, string fenceId)
+        => FencesOf(layout).Members.Where(m => string.Equals(m.Value.Fence.Widget.Id, fenceId, StringComparison.Ordinal)).Select(m => m.Key);
 
     /// <summary>
-    /// [S-15666] <paramref name="view"/>'s fences looked up once and kept until the state changes (every <see cref="Mutate"/>
-    /// and undo step forgets them, <see cref="ForgetFences"/>), or until the view's widget list is another: a drag step, the
-    /// paint order and what the fences hide read them without walking the view. Inside a change, looked up afresh.
+    /// [S-15666] <paramref name="layout"/>'s fences looked up once and kept until the state changes (every <see cref="Mutate"/>
+    /// and undo step forgets them, <see cref="ForgetFences"/>), or until the layout's widget list is another: a drag step, the
+    /// paint order and what the fences hide read them without walking the layout. Inside a change, looked up afresh.
     /// </summary>
-    internal FenceIndex FencesOf(ViewState view)
+    internal FenceIndex FencesOf(ViewLayout layout)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         if (_writing > 0)
         {
-            return FenceIndex.Of(view);
+            return FenceIndex.Of(layout.View);
         }
 
-        if (_fenceIndexes.TryGetValue(view, out var kept) && ReferenceEquals(kept.Widgets, view.Widgets) && kept.Count == view.Widgets.Count)
+        if (_fenceIndexes.TryGetValue(layout, out var kept) && ReferenceEquals(kept.Widgets, layout.Widgets) && kept.Count == layout.Widgets.Count)
         {
             return kept.Index;
         }
 
-        var index = FenceIndex.Of(view);
-        _fenceIndexes[view] = (index, view.Widgets, view.Widgets.Count);
+        var index = FenceIndex.Of(layout.View);
+        _fenceIndexes[layout] = (index, layout.Widgets, layout.Widgets.Count);
         return index;
     }
 
-    /// <summary>[S-15666] The views' fences as last looked up, with the widget list and count they were looked up from.</summary>
-    private readonly Dictionary<ViewState, (FenceIndex Index, List<WidgetInstance> Widgets, int Count)> _fenceIndexes = new(ReferenceEqualityComparer.Instance);
+    /// <summary>[S-15666] The layouts' fences as last looked up, with the widget list and count they were looked up from.</summary>
+    private readonly Dictionary<ViewLayout, (FenceIndex Index, List<WidgetInstance> Widgets, int Count)> _fenceIndexes = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>[S-15666] How deep changes are being written: what is asked of the fences then is looked up afresh.</summary>
     private int _writing;
@@ -146,12 +149,12 @@ internal sealed partial class AppHost : IDesktopFences
     private void ForgetFences() => _fenceIndexes.Clear();
 
     /// <summary>
-    /// [S-13041] [S-13047] Whether a shell drag of the desktop's icons over <paramref name="widgetId"/> of <paramref name="view"/> is
+    /// [S-13041] [S-13047] Whether a shell drag of the desktop's icons over <paramref name="widgetId"/> of <paramref name="layout"/> is
     /// the desktop's drop: a fence, or an icon a fence holds (<see cref="DesktopFences.FenceAt"/>: the fence takes the icons by its
     /// cells, as the move does), unless it is a search's.
     /// </summary>
-    internal bool FenceTakesDeskDrag(ViewState view, string widgetId)
-        => FencesOf(view).FenceAt(widgetId) is { } fence && fence.Fence.Source != FenceSource.Search;
+    internal bool FenceTakesDeskDrag(ViewLayout layout, string widgetId)
+        => FencesOf(layout).FenceAt(widgetId) is { } fence && fence.Fence.Source != FenceSource.Search;
 
     /// <summary>
     /// [S-13012] Roll a fence up to its title bar (its height kept to unroll to) or unroll it. Not an undo step: a look,
@@ -165,7 +168,7 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var screen = ScreenOfView(at.View.Id) ?? DeskPrimaryScreen;
+        var screen = MetricsOf(at.View.Layouts[0]) ?? DeskPrimaryScreen;
         var before = at.Fence.Widget.Rect;
         Mutate(_ =>
         {
@@ -192,7 +195,7 @@ internal sealed partial class AppHost : IDesktopFences
         }, undo: null);
 
         // [S-13028] The roll glides on every display that shows the fence's view.
-        foreach (var surface in _windows.Where(w => w.IsAlive && string.Equals(w.CurrentViewId, at.View.Id, StringComparison.Ordinal)))
+        foreach (var surface in _windows.Where(w => Shows(w, at.View.Layouts[0])))
         {
             surface.GlideCard(at.Fence.Widget.Id, before);
         }
@@ -201,7 +204,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// <summary>[S-13043] The fence's body by whole rows: its icons move by a row's boxes, on the grid. Not an undo step: a look.</summary>
     public void Scroll(string fenceId, int rows)
     {
-        if (rows == 0 || DesktopFences.Find(State, fenceId) is not { } at || ScreenOfView(at.View.Id) is not { IsUsable: true } screen)
+        if (rows == 0 || DesktopFences.Find(State, fenceId) is not { } at || MetricsOf(at.View.Layouts[0]) is not { IsUsable: true } screen)
         {
             return;
         }
@@ -298,7 +301,7 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var screen = ScreenOfView(view.Id) ?? DeskPrimaryScreen;
+        var screen = MetricsOf(view.Layouts[0]) ?? DeskPrimaryScreen;
         var left = DesktopFences.PutBack(view, fence, screen, DeskIconSize(screen), (DeskCellDip.Width, DeskCellDip.Height),
             key => HostDesktopItems.Instance.Find(key), (item, rect) => NewItemWidget(kind.Id, item, rect));
         if (left.Count > 0)
@@ -479,7 +482,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// </summary>
     internal FenceCellsDip Cells(string fenceId, ScreenMetrics? on)
     {
-        if (DesktopFences.Find(State, fenceId) is not { } at || (on ?? ScreenOfView(at.View.Id)) is not { IsUsable: true } screen)
+        if (DesktopFences.Find(State, fenceId) is not { } at || (on ?? MetricsOf(at.View.Layouts[0])) is not { IsUsable: true } screen)
         {
             return new FenceCellsDip(FenceGrid.TitleDip, DeskCellDip);
         }
@@ -544,7 +547,7 @@ internal sealed partial class AppHost : IDesktopFences
         foreach (var (view, keys) in DesktopFences.Collect(state, listing, FenceIcon))
         {
             var items = keys.Select(key => HostDesktopItems.Instance.Find(key)).OfType<DesktopItem>().ToList();
-            var left = DesktopFences.LetGo(view, items, null, null, ScreenOfView(view.Id) ?? DeskPrimaryScreen, (DeskCellDip.Width, DeskCellDip.Height),
+            var left = DesktopFences.LetGo(view, items, null, null, MetricsOf(view.Layouts[0]) ?? DeskPrimaryScreen, (DeskCellDip.Width, DeskCellDip.Height),
                 (item, rect) => NewItemWidget(kind.Id, item, rect));
             if (left.Count > 0)
             {

@@ -70,6 +70,8 @@ internal sealed partial class AppHost
             return false;
         }
 
+        CheckLayouts();
+
         // [S-1583] A deleted or moved widget leaves the selection with the change that removed it.
         ChangeSelection(Selection.Prune(State));
 
@@ -102,9 +104,10 @@ internal sealed partial class AppHost
             state =>
             {
                 var view = viewId is null ? null : state.FindView(viewId);
+                var layout = view is null || surface is null ? null : EditLayout(view, surface.Surface);
                 foreach (var landing in landings)
                 {
-                    if ((view is not null ? view.Find(landing.Id) : Find(landing.Id)?.Widget) is not { } widget)
+                    if ((layout is not null ? layout.Find(landing.Id) : Find(landing.Id)?.Widget) is not { } widget)
                     {
                         continue;
                     }
@@ -120,9 +123,9 @@ internal sealed partial class AppHost
                     }
                 }
 
-                if (view is not null && metrics is { } screen && view.Widgets.Exists(w => w.Config is IHoldsDesktopItems))
+                if (layout is not null && metrics is { } screen && layout.Widgets.Exists(w => w.Config is IHoldsDesktopItems))
                 {
-                    DesktopFences.Land(view, [.. landings.Select(l => l.Id)], held, screen, DeskIconSize(screen));
+                    DesktopFences.Land(layout.View, [.. landings.Select(l => l.Id)], held, screen, DeskIconSize(screen));
                 }
             },
             undo: undo);
@@ -237,6 +240,49 @@ internal sealed partial class AppHost
                 .Select(w => w.OwnMetrics)
                 .Append(own)),
             State.FindView(viewId)?.MadeOn);
+
+    /// <summary>
+    /// [S-19601] The layout <paramref name="surface"/> shows of <paramref name="view"/>, the view it shows: the view's one
+    /// layout, on every display that shows it.
+    /// </summary>
+    internal static ViewLayout ShownLayout(ViewState view, SurfaceMetrics surface)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        _ = surface;
+        return view.Layouts[0];
+    }
+
+    /// <summary>
+    /// [S-19604] The layout a gesture or command on <paramref name="surface"/> writes the boxes of: the one it shows
+    /// (<see cref="ShownLayout"/>). Every geometry write resolves its layout here, inside its change.
+    /// </summary>
+    internal static ViewLayout EditLayout(ViewState view, SurfaceMetrics surface) => ShownLayout(view, surface);
+
+    /// <summary>[S-19601] Whether <paramref name="window"/> shows <paramref name="layout"/>: a view's one layout is shown wherever the view is.</summary>
+    private static bool Shows(DesktopWindow window, ViewLayout layout)
+        => window.IsAlive && string.Equals(window.CurrentViewId, layout.View.Id, StringComparison.Ordinal);
+
+    /// <summary>
+    /// [S-855] The metrics <paramref name="layout"/> is laid out on: those of the first live display showing it (every
+    /// display showing it shares them, <see cref="SharedLayout"/>), or null where none shows it.
+    /// </summary>
+    private ScreenMetrics? MetricsOf(ViewLayout layout)
+        => _windows.FirstOrDefault(w => Shows(w, layout))?.Metrics;
+
+    /// <summary>
+    /// [S-19600] Debug: every layout of every view holds every widget of its view exactly once after a change. One that does
+    /// not is a bug of the change: logged and thrown at once, not met later as a card drawn twice or an undo that loses one.
+    /// </summary>
+    [System.Diagnostics.Conditional("DEBUG")]
+    private void CheckLayouts()
+    {
+        if (State.Views.SelectMany(v => v.CheckInvariants()).ToList() is { Count: > 0 } problems)
+        {
+            var text = string.Join("; ", problems);
+            Log.Error(Scope, $"a change broke how the layouts hold their views' widgets: {text}");
+            throw new InvalidOperationException($"a change broke how the layouts hold their views' widgets: {text}");
+        }
+    }
 
     /// <summary>
     /// [S-854] The live surfaces, the primary first, as what writes geometry sees them: each with whether

@@ -75,7 +75,7 @@ public static class GridSettle
 
     /// <summary>
     /// [S-11892] [S-19624] Settle every view a settled surface shows (on the first surface's grid, the area every display
-    /// showing it holds, as <see cref="WorkAreaSettle.Shown"/>): its cards, each kept at least its kind's minimum there, a
+    /// showing it holds, as <see cref="WorkAreaSettle.LayoutsShown"/>): its cards, each kept at least its kind's minimum there, a
     /// fence staying where its rule lays it, the desktop's icons left to their own rule (<c>DesktopGrid.Settle</c>, which puts
     /// an icon off the grid on its nearest cell, [S-11887]). One note a card put on the lines, as the load's repairs are.
     /// </summary>
@@ -83,7 +83,7 @@ public static class GridSettle
     {
         ArgumentNullException.ThrowIfNull(state);
         var notes = new List<string>();
-        foreach (var (view, screen, cards, settled) in Pending(state, surfaces))
+        foreach (var (layout, screen, cards, settled) in Pending(state, surfaces))
         {
             for (var i = 0; i < cards.Count; i++)
             {
@@ -92,7 +92,7 @@ public static class GridSettle
                     continue;
                 }
 
-                notes.Add($"widget '{cards[i].Id}' in view '{view.Name}' put on its display's grid lines: {Dips(cards[i].Rect, screen)} -> {Dips(settled[i], screen)} DIPs");
+                notes.Add($"widget '{cards[i].Id}' in view '{layout.View.Name}' put on its display's grid lines: {Dips(cards[i].Rect, screen)} -> {Dips(settled[i], screen)} DIPs");
                 cards[i].Rect = settled[i];
             }
         }
@@ -107,15 +107,15 @@ public static class GridSettle
         return Pending(state, surfaces).Any(p => !p.Settled.SequenceEqual(p.Cards.Select(w => w.Rect)));
     }
 
-    /// <summary>Each shown view's cards (no desktop icon) and where <see cref="Settle"/> puts them.</summary>
-    private static IEnumerable<(ViewState View, ScreenMetrics Screen, List<WidgetInstance> Cards, IReadOnlyList<FracRect> Settled)> Pending(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
+    /// <summary>Each shown layout's cards (no desktop icon) and where <see cref="Settle"/> puts them.</summary>
+    private static IEnumerable<(ViewLayout Layout, ScreenMetrics Screen, List<WidgetInstance> Cards, IReadOnlyList<FracRect> Settled)> Pending(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
-        foreach (var (view, screen) in WorkAreaSettle.Shown(state, surfaces))
+        foreach (var (layout, screen) in WorkAreaSettle.LayoutsShown(state, surfaces))
         {
-            var scale = surfaces.First(s => string.Equals(s.ViewId, view.Id, StringComparison.Ordinal)).DisplayScale;
-            var cards = view.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+            var scale = surfaces.First(s => string.Equals(s.ViewId, layout.View.Id, StringComparison.Ordinal)).DisplayScale;
+            var cards = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
             var rects = cards.Select(w => w.Rect).ToList();
-            yield return (view, screen, cards, Settle(rects, [.. cards.Select(w => w.Config is IHoldsDesktopItems)], screen, [.. cards.Select(w => Least(w, screen, scale))]));
+            yield return (layout, screen, cards, Settle(rects, [.. cards.Select(w => w.Config is IHoldsDesktopItems)], screen, [.. cards.Select(w => Least(w, screen, scale))]));
         }
     }
 

@@ -37,6 +37,12 @@ internal sealed partial class DesktopWindow
     private ViewState ViewForThisMonitor(AppState state) => state.ViewForMonitor(_monitor.Id);
 
     /// <summary>
+    /// [S-19601] The layout this display shows of its view (<see cref="AppHost.ShownLayout"/>): the cards are its widgets, in
+    /// its drawing order, at its boxes.
+    /// </summary>
+    internal ViewLayout Layout => AppHost.ShownLayout(ViewForThisMonitor(_host.State), Surface);
+
+    /// <summary>
     /// [S-854] This surface's metrics are the real ones: its root loaded with the scale it renders at
     /// known, and no scale change waiting for the display pass that puts the window back over its
     /// monitor. Until then a layout is drawn at provisional metrics and nothing writes geometry by them.
@@ -189,15 +195,15 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
-    /// [S-874] Stack the cards in the view's paint order: the view's widget list, which "bring to
+    /// [S-874] Stack the cards in the layout's paint order: its widget list, which "bring to
     /// front" and "send to back" rearrange ([S-13042]: a fence's icons right over their fence,
     /// <see cref="Themia.Core.Desktop.DesktopFences.PaintOrder"/>). Through <c>Canvas.ZIndex</c>, never by moving elements in
     /// the tree, so nothing is unloaded and reloaded — a view that reacts to Unloaded would otherwise
     /// restart.
     /// </summary>
-    private void ApplyPaintOrder(ViewState view)
+    private void ApplyPaintOrder(ViewLayout layout)
     {
-        var order = Themia.Core.Desktop.DesktopFences.PaintOrder(_host.FencesOf(view));
+        var order = Themia.Core.Desktop.DesktopFences.PaintOrder(_host.FencesOf(layout));
         for (var i = 0; i < order.Count; i++)
         {
             var model = order[i];
@@ -249,8 +255,9 @@ internal sealed partial class DesktopWindow
         // [S-1017] A show from an earlier pass ends at rest before this one touches its cards.
         EndRunningIntro();
 
-        var view = ViewForThisMonitor(_host.State);
-        var wanted = view.Widgets;
+        var layout = Layout;
+        var view = layout.View;
+        var wanted = layout.Widgets;
 
         // Reuse the cards that survived the change: rebuilding every card on every state change
         // would restart each widget's tick subscription and flash the whole surface. [S-1882] The
@@ -302,10 +309,10 @@ internal sealed partial class DesktopWindow
         _cards.Clear();
         _cards.AddRange(kept);
 
-        ApplyPaintOrder(view);
+        ApplyPaintOrder(layout);
 
         // [S-13042] [S-13043] The icons a fence does not show now (scrolled away, rolled up) are drawn by no card.
-        var fenced = _host.FenceHidden(view, Metrics);
+        var fenced = _host.FenceHidden(layout, Metrics);
         foreach (var card in _cards)
         {
             card.Visibility = fenced.Contains(card.Model.Id) ? Visibility.Collapsed : Visibility.Visible;
@@ -324,10 +331,10 @@ internal sealed partial class DesktopWindow
         JoinCards();
 
         // [S-11890] The local grid's lines for this screen, drawn now so the first move draws nothing.
-        var layout = Metrics;
-        AtLayoutCorner(_localGrid, layout);
-        AtLayoutCorner(_galleryLayer, layout);
-        _localGrid.Prepare(layout.Local(), RasterScale);
+        var screen = Metrics;
+        AtLayoutCorner(_localGrid, screen);
+        AtLayoutCorner(_galleryLayer, screen);
+        _localGrid.Prepare(screen.Local(), RasterScale);
 
         Log.Debug(Scope, $"relayout {_monitor.GdiName}: view='{view.Name}' widgets={wanted.Count} " +
             $"display={Metrics.Shown.Width:0}x{Metrics.Shown.Height:0} layout={Metrics.Width:0}x{Metrics.Height:0} zoom={Metrics.Zoom:0.###} scale={RasterScale:0.00} edit={EditMode}");
@@ -343,7 +350,7 @@ internal sealed partial class DesktopWindow
         }
 
         // [S-1001] Last, once every card is in place: an armed pass (startup, a view change) plays its intro.
-        PlayArmedIntro(view);
+        PlayArmedIntro(layout);
     }
 
     /// <summary>

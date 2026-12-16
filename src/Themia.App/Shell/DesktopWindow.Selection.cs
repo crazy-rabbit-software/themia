@@ -109,7 +109,7 @@ internal sealed partial class DesktopWindow
     /// <summary>The ids of the cards on this surface that are collapsed, so draw nothing.</summary>
     private HashSet<string> HiddenIds()
         => [.. _cards.Where(c => c.Visibility == Visibility.Collapsed).Select(c => c.Model.Id),
-            .. ViewForThisMonitor(_host.State).Widgets.Where(w => _cards.All(c => !ReferenceEquals(c.Model, w))).Select(w => w.Id)];
+            .. Layout.Widgets.Where(w => _cards.All(c => !ReferenceEquals(c.Model, w))).Select(w => w.Id)];
 
     // -----------------------------------------------------------------------------------------
     // Moving the selection
@@ -136,7 +136,8 @@ internal sealed partial class DesktopWindow
     {
         ArgumentNullException.ThrowIfNull(card);
 
-        var view = ViewForThisMonitor(_host.State);
+        var layout = Layout;
+        var view = layout.View;
         var ids = !EditMode
             ? _host.DeskMoving(view, card.Model.Id)
             : _host.Selection.Contains(card.Model.Id) && string.Equals(_host.Selection.ViewId, view.Id, StringComparison.Ordinal)
@@ -150,7 +151,7 @@ internal sealed partial class DesktopWindow
         // [S-13042] A fence moves its icons with it: they stay on its cells.
         foreach (var fence in ids.Where(id => view.Find(id)?.Config is IHoldsDesktopItems).ToList())
         {
-            ids.AddRange(_host.FenceIconsOf(view, fence).Where(icon => !ids.Contains(icon)));
+            ids.AddRange(_host.FenceIconsOf(layout, fence).Where(icon => !ids.Contains(icon)));
         }
 
         var cards = new List<(WidgetCard Card, FracRect Start)>();
@@ -372,7 +373,7 @@ internal sealed partial class DesktopWindow
             moving.SetGhost(false);
         }
 
-        ApplyPaintOrder(ViewForThisMonitor(_host.State));
+        ApplyPaintOrder(Layout);
     }
 
     /// <summary>
@@ -436,7 +437,7 @@ internal sealed partial class DesktopWindow
 
                     return Themia.Core.Desktop.DesktopDragOut.DropTarget(
                         takesDrops: card.View is IDesktopIconView icon ? icon.TakesDrops : card.View is Themia.App.Widgets.IWidgetDropTarget,
-                        fenced: _host.FencesOf(ViewForThisMonitor(_host.State)).FenceAt(card.Model.Id) is not null);
+                        fenced: _host.FencesOf(Layout).FenceAt(card.Model.Id) is not null);
                 }
             }
         }

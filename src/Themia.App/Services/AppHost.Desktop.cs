@@ -263,7 +263,7 @@ internal sealed partial class AppHost
                 made[item.Key] = widget.Id;
                 return widget;
             },
-            spots, ScreenOfView);
+            spots, viewId => State.FindView(viewId) is { } shown ? MetricsOf(shown.Layouts[0]) : null);
 
         // [S-5552] New ›'s arrival, if it landed, is renamed once this change is applied.
         for (var i = 0; i < spots.Count && i < plan.Arrivals.Count; i++)
