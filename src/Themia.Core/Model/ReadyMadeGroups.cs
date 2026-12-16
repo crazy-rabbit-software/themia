@@ -111,10 +111,11 @@ public static class ReadyMadeGroups
     /// </summary>
     public static ReadyMadeGroup WeatherStation { get; } = Headed(new("weatherStation", Str.Groups_Recipe_WeatherStation, Str.Groups_Recipe_WeatherStationAbout, Glyphs.Weather, AddFolderId.Weather,
     [
-        new("weatherNow", new(0, 0, 300, 60)),
-        .. Metrics(60, 300, "weatherHighLow", "weatherWind"),
-        new("weatherForecast", new(0, 60 + (2 * Row), 300, 150)),
-        new("rainNextHour", new(0, 210 + (2 * Row), 300, 148)),
+        // [S-19750] 330 wide: the rain's sentence held whole on its item (its least, [S-19745]).
+        new("weatherNow", new(0, 0, 330, 60)),
+        .. Metrics(60, 330, "weatherHighLow", "weatherWind"),
+        new("weatherForecast", new(0, 60 + (2 * Row), 330, 150)),
+        new("rainNextHour", new(0, 210 + (2 * Row), 330, 120)),
     ]) { Starter = 3 }, Str.Groups_Recipe_Weather);
 
     /// <summary>

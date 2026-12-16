@@ -14,42 +14,54 @@ using Themia.Widget.RainNextHour;
 
 namespace Themia.Widget.RainNextHour;
 
-/// <summary>[S-5120] Rain in the next two hours at a place: one sentence, then the intensity and chance, then a bar per quarter hour. SPEC.md beside this file.</summary>
-public sealed class RainNextHourModule : IWidgetModule
+/// <summary>
+/// [S-19750] The rain's kind as a single metric's data: its id, glyph, a series (the next two hours' quarters, shares of the
+/// fixed scale, [S-19743]), its name and words, what a click opens (MSN Weather's forecast, [S-2037]), Graph below its default
+/// style ([S-19741]) and the parts it was split into once folding back into it ([S-16201]).
+/// </summary>
+public static class RainKind
 {
-    /// <summary>[S-2037] A click on the card opens MSN Weather's forecast for its place ([S-2006]); nothing with no place.</summary>
-    internal static CardOpen? Opens(WeatherConfig config, TemperatureUnit unit, Locale locale) => WeatherPages.Forecast(config, unit, locale);
+    /// <summary>[S-19403] What it says without a nowcast (WR-10: the face kept loading, offline or empty): the longest held.</summary>
+    private static IEnumerable<string> Reasons(Locale locale) => [.. new[] { Str.Shell_Fetch_Loading, Str.Shell_Fetch_Offline, Str.Shell_Fetch_Empty }.Select(s => Strings.Get(locale, s))];
 
-    /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
-    public WidgetDescriptor Descriptor { get; } = new()
+    public static MetricKind Kind { get; } = new MetricKind(
+        "rainNextHour",
+        "Rain",
+        Glyphs.Rain,
+        MetricHistory.Series,
+        RainNextHourStr.Online_Rain_Label.Local(),
+        RainNextHourStr.Online_Rain_Label.Local(),
+        RainNextHourStr.Online_Rain_Desc.Local(),
+        ["rain", "precipitation", "shower", "umbrella", "radar", "nowcast", "drizzle", "weather"],
+        () => new RainNextHourConfig())
     {
-        Id = new("rainNextHour"),
-        ConfigType = typeof(RainNextHourConfig),
-        CreateDefault = () => new RainNextHourConfig(),
-        Json = RainNextHourJsonContext.Default,
-        Keywords = ["rain", "precipitation", "shower", "umbrella", "radar", "nowcast", "drizzle", "weather"],
-        Label = RainNextHourStr.Online_Rain_Label.Local(),
-        Description = RainNextHourStr.Online_Rain_Desc.Local(),
-        Glyph = Glyphs.Rain,
-        Sizing = _ => RainLayout.Sizing(),
-        ShowsMessage = true, // [S-18674] its own view shows the message with Retry
+        Opens = MetricOpens.Weather,
+        DefaultStyle = MetricStyle.GraphBelow,
         DescriptionFacts = [("minutes", (long)RainRules.Step.TotalMinutes)],
-        Traits = WidgetTraits.HasItems, // [S-16435] lit whole under the pointer: one item (OpensLight)
-        Add = new(AddFolderId.Weather, 0, 3),
+        Reasons = Reasons,
+        Titles = RainText.Sentences,
+        Widest = static locale => WeatherReport.Precipitation(locale, 88.8),
+        Details = RainText.Details,
+    }.Graphed(
+        MetricGraph.Minutes(),
 
         // [S-16201] The parts it was split into 21-22 Nov (its sentence and its total, both gone) fold back into it where placed.
-        Merges =
-        [
-            new MergeFrom("rainOutlook") { Fold = MergeFold.Touching },
-            new MergeFrom("rainTotal") { Fold = MergeFold.Touching },
-        ],
-    };
+        new MergeFrom("rainOutlook") { Fold = MergeFold.Touching },
+        new MergeFrom("rainTotal") { Fold = MergeFold.Touching });
+}
 
-    /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
-    public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
+/// <summary>
+/// [S-5120] [S-19750] Rain in the next two hours at a place, a single metric (<see cref="MetricModule"/>: the one sizing, the one
+/// face, every style of a metric with a series): the sentence its title, the intensity and chance its detail, the total its
+/// value, a column a quarter hour its graph. At home under Weather. SPEC.md beside this file.
+/// </summary>
+public sealed class RainNextHourModule() : MetricModule(RainKind.Kind, RainNextHourJsonContext.Default, AddFolderId.Weather, 3)
+{
+    /// <summary>[S-5127] The weather family's place, then the source's credit.</summary>
+    protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config)
         => RainNextHourMenu.Lines(menu, (RainNextHourConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new RainNextHourView(host);
+    public override FrameworkElement CreateView(IWidgetHost host) => new RainNextHourView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>
