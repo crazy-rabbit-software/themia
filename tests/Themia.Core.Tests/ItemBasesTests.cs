@@ -183,6 +183,29 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
+    public void S19847_a_tile_s_lead_gives_way_where_lead_mark_and_end_do_not_fit_and_the_mark_keeps_the_corner()
+    {
+        // The rain's stale tile: the problem glyph stood on the cloud (the mark before an end as wide as the band beside the lead).
+        const double mark = 20;
+        var beside = TileLayout.EndRoom(TileLayout.Width, lead: true);
+
+        // All three fit: the lead stays, the mark in the corner.
+        Assert.Equal(new TileMarkPlace(Lead: true, Corner: true), TileLayout.MarkPlace(TileLayout.Width, beside - mark, mark, lead: true));
+
+        // The end is too wide beside the lead and the mark: the lead gives way, the mark keeps the corner, never over a part.
+        Assert.Equal(new TileMarkPlace(Lead: false, Corner: true), TileLayout.MarkPlace(TileLayout.Width, beside - mark + 1, mark, lead: true));
+        Assert.Equal(new TileMarkPlace(Lead: false, Corner: true), TileLayout.MarkPlace(TileLayout.Width, beside, mark, lead: true));
+
+        // No mark: the band as laid, the lead kept.
+        Assert.Equal(new TileMarkPlace(Lead: true, Corner: false), TileLayout.MarkPlace(TileLayout.Width, beside, 0, lead: true));
+
+        // No lead: the corner where the end fits, else the mark before the end (there is no lead to stand on).
+        var whole = TileLayout.EndRoom(TileLayout.Width, lead: false);
+        Assert.Equal(new TileMarkPlace(Lead: false, Corner: true), TileLayout.MarkPlace(TileLayout.Width, whole - mark, mark, lead: false));
+        Assert.Equal(new TileMarkPlace(Lead: false, Corner: false), TileLayout.MarkPlace(TileLayout.Width, whole, mark, lead: false));
+    }
+
+    [Fact]
     public void S18649_a_kind_draws_every_tile_value_at_the_one_step_its_widest_value_fits()
     {
         // WR-51 (owner, 2026-12-10): "One size per kind". "3.4 MB/s" had drawn smaller than its neighbours, per tile, per update.

@@ -180,7 +180,28 @@ public static class TileLayout
     /// that wide is cut with its ellipsis (the stock's prices, a rate of four figures).
     /// </summary>
     public static bool Fits(ReadoutText widest, bool lead) => LineWidth(ValueSteps[^1], widest) <= EndRoom(Width, lead) + LayoutMath.Tolerance;
+
+    /// <summary>
+    /// [S-19847] Where the status mark of <paramref name="mark"/> DIPs stands in a tile's head band of <paramref name="width"/>
+    /// that holds an end <paramref name="end"/> wide, and what gives way: the mark and the end beside the lead where the band
+    /// holds all three, else the lead gives way (as the clock's tile lets its lead go for its time, [S-6026]) and the mark
+    /// keeps the corner, the end in what is left (cut with its ellipsis where it is still wider). A tile without a lead keeps
+    /// the corner where its end fits, else the mark stands before its end. No mark: the band as laid.
+    /// </summary>
+    public static TileMarkPlace MarkPlace(double width, double end, double mark, bool lead)
+    {
+        if (mark <= 0)
+        {
+            return new TileMarkPlace(lead, Corner: false);
+        }
+
+        var fits = end <= EndRoom(width, lead) - mark + LayoutMath.Tolerance;
+        return new TileMarkPlace(lead && fits, Corner: fits || lead);
+    }
 }
+
+/// <summary>[S-19847] What a tile's head band keeps with its mark: whether the lead is drawn, and whether the mark is in the corner.</summary>
+public readonly record struct TileMarkPlace(bool Lead, bool Corner);
 
 /// <summary>[S-18646] A box of a tile, in DIPs from its top-left.</summary>
 public readonly record struct TileBox(double X, double Y, double Width, double Height)
