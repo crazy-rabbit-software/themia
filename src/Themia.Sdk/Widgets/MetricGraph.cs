@@ -51,7 +51,7 @@ public sealed record MetricGraph
     public bool Peak { get; init; }
 
     /// <summary>
-    /// [S-19743] Its points are shares of a fixed scale, 0..1 (the rain's quarters on <c>RainRules.BarShare</c>: heavy rain
+    /// [S-19843] Its points are shares of a fixed scale, 0..1 (the rain's quarters on <c>RainRules.BarShare</c>: heavy rain
     /// fills the plot), and every slot always shows, one at nothing its rest (owner, 2026-11-19: "even if there is no rain in
     /// the next two hours ... it should show the default values in the graph"); else its points' own range.
     /// </summary>
@@ -97,7 +97,7 @@ public sealed record MetricGraph
     /// <summary>
     /// [S-14710] A nowcast's minutes: a column a quarter hour over the next two hours (the rain's, [S-5124]), the bars by
     /// default; the generic graph hosts it as it hosts the hours, a point a <see cref="QuarterMinutes"/>, each a share of the
-    /// fixed scale ([S-19743]).
+    /// fixed scale ([S-19843]).
     /// </summary>
     public static MetricGraph Minutes(int span = 120) => new()
     {

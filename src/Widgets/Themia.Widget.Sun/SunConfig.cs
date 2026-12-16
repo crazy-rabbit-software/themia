@@ -7,7 +7,7 @@ using Themia.Widget.Sun;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-6045] [S-19760] How the Sun draws its day: the path across the sky, the day as a bar, or what comes next as one item on a
+/// [S-6045] [S-19860] How the Sun draws its day: the path across the sky, the day as a bar, or what comes next as one item on a
 /// base (Thin row, Row, Tile).
 /// </summary>
 [JsonConverter(typeof(StyleJsonConverter<SunStyle>))]
@@ -32,7 +32,7 @@ public sealed class SunConfig : SkyPlaceConfig, IStyled, Themia.Sdk.Bases.IItemB
         Themia.Sdk.Bases.BaseStyles.Tile(SunStyle.Tile),
     ];
 
-    /// <summary>[S-6045] [S-19760] The sun's day as an arc or a bar, or its next event as an item on a base.</summary>
+    /// <summary>[S-6045] [S-19860] The sun's day as an arc or a bar, or its next event as an item on a base.</summary>
     public SunStyle Style { get; set; } = SunStyle.Arc;
 
     IReadOnlyList<StyleOption> IStyled.Styles => SunStyles;
@@ -43,7 +43,7 @@ public sealed class SunConfig : SkyPlaceConfig, IStyled, Themia.Sdk.Bases.IItemB
         set => Style = (SunStyle)value;
     }
 
-    /// <summary>[S-19760] The base its item stands on in a base style; the row (unused) for the arc and the day bar.</summary>
+    /// <summary>[S-19860] The base its item stands on in a base style; the row (unused) for the arc and the day bar.</summary>
     Themia.Sdk.Bases.ItemBase Themia.Sdk.Bases.IItemBase.Base
     {
         get => SunFace.BaseOf(Style) ?? Themia.Sdk.Bases.ItemBase.Row;

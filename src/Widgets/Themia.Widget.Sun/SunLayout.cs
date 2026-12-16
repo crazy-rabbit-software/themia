@@ -36,7 +36,7 @@ public static class SunLayout
         ArgumentNullException.ThrowIfNull(config);
         if (SunFace.BaseOf(config.Style) is { } itemBase)
         {
-            // [S-19760] A base style's card is its base's.
+            // [S-19860] A base style's card is its base's.
             return SunFace.Sizing(itemBase, Themia.Core.Localization.Strings.Current);
         }
 

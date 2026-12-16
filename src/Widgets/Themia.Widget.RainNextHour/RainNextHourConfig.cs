@@ -8,7 +8,7 @@ using Themia.Widget.RainNextHour;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-5120] [S-19750] Rain in the next two hours at a place: a weather-family config like air quality, and a single metric's
+/// [S-5120] [S-19850] Rain in the next two hours at a place: a weather-family config like air quality, and a single metric's
 /// (<see cref="IMetricGraph"/>: its style, its trend, its graph's chart look; its one span is its kind's two hours).
 /// </summary>
 public sealed class RainNextHourConfig : WeatherConfig, IInterests, IMetricGraph
@@ -50,7 +50,7 @@ public sealed class RainNextHourConfig : WeatherConfig, IInterests, IMetricGraph
     }
 
     /// <summary>
-    /// [S-19750] Its style: Graph below by default (it was a chart widget, [S-19741]); always written, since the enum's own
+    /// [S-19850] Its style: Graph below by default (it was a chart widget, [S-19841]); always written, since the enum's own
     /// default (the thin row) is not its. Its kind's <see cref="MetricKind.DefaultStyle"/> (a test holds the two the same); never
     /// read from the kind here: the kind makes a config to learn its type.
     /// </summary>

@@ -10,7 +10,7 @@ using Themia.Widget.RainNextHour;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-5120] [S-19750] Rain in the next two hours at a place on the single metric's face (<see cref="MetricView"/>): the nowcast
+/// [S-5120] [S-19850] Rain in the next two hours at a place on the single metric's face (<see cref="MetricView"/>): the nowcast
 /// read through <see cref="SkyFeed{TWant, T}"/> mapped to the metric's record, the sentence ("Rain in 15 min") its title, the
 /// intensity and chance its detail, the window's total its value, a share of the fixed scale a quarter hour its graph
 /// (<see cref="RainText"/>). It lays nothing out. The sentence is read again from the held nowcast every minute, so "in 30
@@ -56,7 +56,7 @@ internal sealed partial class RainNextHourView : MetricView
 
     protected override void OnDetach() => _feed.Detach();
 
-    /// <summary>[S-19750] The held nowcast as the metric's record; its default without one.</summary>
+    /// <summary>[S-19850] The held nowcast as the metric's record; its default without one.</summary>
     private void Render()
     {
         if (_feed.Held is not { Value: { } cast } held)

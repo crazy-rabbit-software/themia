@@ -12,7 +12,7 @@ using Themia.Widget.Sun;
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-19760] The sun as one item on the bases (Thin row, Row, Tile; WR-25, WR-59): the sun glyph, what comes next (Sunrise or
+/// [S-19860] The sun as one item on the bases (Thin row, Row, Tile; WR-25, WR-59): the sun glyph, what comes next (Sunrise or
 /// Sunset) its title, that event's time its value, the one after it and the length of the day they bound its detail
 /// ("Sunset 8:41 PM · 15h 12m daylight"); inside the polar circles, where nothing rises or sets, the day's length is the value
 /// under "Daylight". The sun times family's kinds each show one time; this one says what is next and puts the rest beside it.
@@ -25,7 +25,7 @@ public static class SunFace
     /// <summary>The widest times of day a value is sized on, in either clock (WR-51: one value width).</summary>
     private static readonly TimeOnly[] WidestTimes = [new(12, 58), new(22, 58)];
 
-    /// <summary>[S-19760] The base its item stands on, for one of the base styles; null for the arc and the day bar (their plot).</summary>
+    /// <summary>[S-19860] The base its item stands on, for one of the base styles; null for the arc and the day bar (their plot).</summary>
     public static ItemBase? BaseOf(SunStyle style) => style switch
     {
         SunStyle.ThinRow => ItemBase.Thin,
@@ -34,11 +34,11 @@ public static class SunFace
         _ => null,
     };
 
-    /// <summary>[S-19760] An event's name: Sunrise, Sunset.</summary>
+    /// <summary>[S-19860] An event's name: Sunrise, Sunset.</summary>
     public static string Name(Locale locale, SunEventKind kind)
         => Strings.Get(locale, kind == SunEventKind.Sunrise ? Str.WidgetUi_Sunrise : Str.WidgetUi_Sunset);
 
-    /// <summary>[S-19760] A time of day in the language's clock, in <paramref name="zone"/>.</summary>
+    /// <summary>[S-19860] A time of day in the language's clock, in <paramref name="zone"/>.</summary>
     public static string Clock(Locale locale, DateTimeOffset at, TimeZoneInfo zone)
         => LocaleFormat.Time(locale, TimeOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, zone).DateTime));
 
@@ -47,7 +47,7 @@ public static class SunFace
         => SunStr.Sun_Item_Detail.Format(locale, ("then", then), ("daylight", daylight));
 
     /// <summary>
-    /// [S-19760] The one item at <paramref name="now"/> at the place: the next event its title and value; the one after it and
+    /// [S-19860] The one item at <paramref name="now"/> at the place: the next event its title and value; the one after it and
     /// the length of the daylight they bound (the next event's day) its detail. Polar day or night: "Daylight", "24h" or "0h".
     /// </summary>
     public static Item Item(Locale locale, DateTimeOffset now, double latitude, double longitude, TimeZoneInfo zone)
@@ -75,7 +75,7 @@ public static class SunFace
     }
 
     /// <summary>
-    /// [S-19760] A time of day as the value draws it: the figures, and the meridiem after them as its unit with the space that
+    /// [S-19860] A time of day as the value draws it: the figures, and the meridiem after them as its unit with the space that
     /// stood between ("8:41 PM" is "8:41" and " PM", as the alarm's, [S-4628]); a 24-hour time is all value.
     /// </summary>
     public static (string Value, string Unit) Split(string time)
@@ -90,7 +90,7 @@ public static class SunFace
         return (time[..space], time[space..]);
     }
 
-    /// <summary>[S-19760] The widest value it is sized on: the widest time of day in the language's clock.</summary>
+    /// <summary>[S-19860] The widest value it is sized on: the widest time of day in the language's clock.</summary>
     public static ReadoutText Worst(Locale locale)
     {
         var (value, unit) = Split(WidestTimes.Select(t => LocaleFormat.Time(locale, t)).MaxBy(HeroFit.Ems)!);
@@ -98,7 +98,7 @@ public static class SunFace
     }
 
     /// <summary>
-    /// [S-19760] Its card on <paramref name="itemBase"/>: the base's own sizing (<see cref="BaseStyles.Sizing"/>) holding its
+    /// [S-19860] Its card on <paramref name="itemBase"/>: the base's own sizing (<see cref="BaseStyles.Sizing"/>) holding its
     /// widest title and detail whole (WR-10) and its widest time.
     /// </summary>
     public static WidgetSizing Sizing(ItemBase itemBase, Locale locale)
@@ -116,12 +116,12 @@ public static class SunFace
     }
 
     /// <summary>
-    /// [S-19760] Whether <paramref name="itemBase"/> draws the detail: the row alone. The thin row is one line; the tile's 110 cuts
+    /// [S-19860] Whether <paramref name="itemBase"/> draws the detail: the row alone. The thin row is one line; the tile's 110 cuts
     /// any of it (WR-10: held whole or not drawn).
     /// </summary>
     public static bool Detailed(ItemBase itemBase) => itemBase == ItemBase.Row;
 
-    /// <summary>[S-19760] The item as <paramref name="itemBase"/> draws it, and its parts: without the detail where it has none.</summary>
+    /// <summary>[S-19860] The item as <paramref name="itemBase"/> draws it, and its parts: without the detail where it has none.</summary>
     public static (Item Item, ItemShape Shape) On(ItemBase itemBase, Item item)
     {
         ArgumentNullException.ThrowIfNull(item);

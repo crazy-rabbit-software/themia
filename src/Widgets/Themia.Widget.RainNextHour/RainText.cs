@@ -3,7 +3,7 @@ using Themia.Widget.RainNextHour;
 
 namespace Themia.Core.Widgets;
 
-/// <summary>[S-5124] [S-19751] The words the rain widget prints: its sentence, its detail and its amount.</summary>
+/// <summary>[S-5124] [S-19851] The words the rain widget prints: its sentence, its detail and its amount.</summary>
 public static class RainText
 {
     /// <summary>[S-5124] The rain headline in words: the item's title ("Rain in 15 min", "No rain in the next 2 hours").</summary>
@@ -29,7 +29,7 @@ public static class RainText
     }).Text();
 
     /// <summary>
-    /// [S-19751] The item's detail line under the sentence: the heaviest rain in the window, and the hour's chance where the reply
+    /// [S-19851] The item's detail line under the sentence: the heaviest rain in the window, and the hour's chance where the reply
     /// has one (a dry hour's only when above nothing); parts the window has nothing for are left out. The total is the value's.
     /// </summary>
     public static string Detail(RainOutlook outlook)
@@ -53,7 +53,7 @@ public static class RainText
     }
 
     /// <summary>
-    /// [S-19745] Every sentence the title may carry in <paramref name="locale"/>, at its widest minutes (the window's last
+    /// [S-19845] Every sentence the title may carry in <paramref name="locale"/>, at its widest minutes (the window's last
     /// quarter), so the least width holds each whole (WR-10). The outdated one stands as why, under the kind's name.
     /// </summary>
     public static IEnumerable<string> Sentences(Locale locale)
@@ -68,7 +68,7 @@ public static class RainText
         ];
     }
 
-    /// <summary>[S-19745] Every detail the subtitle may carry in <paramref name="locale"/>: each intensity with the widest chance.</summary>
+    /// <summary>[S-19845] Every detail the subtitle may carry in <paramref name="locale"/>: each intensity with the widest chance.</summary>
     public static IEnumerable<string> Details(Locale locale)
     {
         var chance = RainNextHourStr.Online_Rain_Chance.Format(locale, ("percent", LocaleFormat.Percent(locale, 100)));
@@ -77,7 +77,7 @@ public static class RainText
     }
 
     /// <summary>
-    /// [S-19751] The value: the rain the window holds in all, with its unit ("2.6 mm"; a dry window "0 mm"), the number the arrow
+    /// [S-19851] The value: the rain the window holds in all, with its unit ("2.6 mm"; a dry window "0 mm"), the number the arrow
     /// compares; a window too short to speak for the hour has none ("--", unavailable).
     /// </summary>
     public static MetricValue Amount(RainOutlook outlook)
@@ -93,7 +93,7 @@ public static class RainText
     }
 
     /// <summary>
-    /// [S-19751] The window's quarters as the graph's series: each its share of the fixed scale (<see cref="RainRules.BarShare"/>; a dry
+    /// [S-19851] The window's quarters as the graph's series: each its share of the fixed scale (<see cref="RainRules.BarShare"/>; a dry
     /// one nothing, drawn as its rest), always <see cref="RainRules.WindowSteps"/> of them (a short window's missing ones dry).
     /// </summary>
     public static IReadOnlyList<double?> Quarters(RainOutlook? outlook)

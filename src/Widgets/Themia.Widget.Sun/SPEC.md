@@ -20,7 +20,7 @@ JSON context), `SunConfig.cs`, `SunLayout.cs` (its sizes), `SunDayBar.cs` (the d
   height a free range (40..252, a new one 152: half its content's width); the day bar one dot
   tall in the inset at its stated height (36). The arc fits its box in every season ([S-11806], root): the
   horizon near the foot (the night's dip under it), the day's curve up to the top ([S-15806]).
-- **[S-6045]** The sun's styles ([S-6000]), `SunConfig.Style` (`SunStyle`; and the base styles, [S-19760]): **Arc** (the default: the
+- **[S-6045]** The sun's styles ([S-6000]), `SunConfig.Style` (`SunStyle`; and the base styles, [S-19860]): **Arc** (the default: the
   path, [S-167], from the Chart's tokens: where the sun has been the accent at the stroke over its 16 %
   wash, the stretch still to come the Track role at the stroke, the night stretch a Track hairline,
   the horizon a Track hairline, the sun a 12 dot in the accent, tertiary below the horizon) and **Day
@@ -58,7 +58,7 @@ JSON context), `SunConfig.cs`, `SunLayout.cs` (its sizes), `SunDayBar.cs` (the d
 - **[S-15814]** **The Set up is the card's message** ([S-1862], [S-18670]): not set up, the card shows the message in the set-up
   tone in place of the plot, laid in the whole card (owner, 2026-12-10, WR-44). Before 2026-12-10 a compact Set up line stood
   over the plot inside the card's top inset (`IWidgetTopEdge.SetupOver`, `WidgetCard.SetupUnder`: gone).
-- **[S-19760]** **The base styles** (the design system's bases, WR-25, WR-59): beside Arc and Day bar the Style picker offers
+- **[S-19860]** **The base styles** (the design system's bases, WR-25, WR-59): beside Arc and Day bar the Style picker offers
   **Thin row**, **Row** and **Tile** (`BaseStyles`, their words and glyphs the bases' own; no base line beside it, [S-18686]);
   Arc stays the default and first. Each draws one item on its base (`SunFace`, `ItemFace`), nothing laid out of its own: the
   sun glyph; what comes next, Sunrise or Sunset, its title; that event's time its value (the meridiem its unit); the event after
@@ -70,7 +70,7 @@ JSON context), `SunConfig.cs`, `SunLayout.cs` (its sizes), `SunDayBar.cs` (the d
   plot styles own the top edge). The sun times family's kinds (dawn, sunrise, noon, sunset, dusk, daylight) each show one time;
   this item is what they do not: the next event with the rest beside it, so no new kind of theirs was made. The day bar as the
   row's graph part was left out: an item's graph is a series of values, the day bar a span of the day with a marker.
-  Tests `SunTests.S11110_S19760_`, `S19760_`.
+  Tests `SunTests.S11110_S19860_`, `S19860_`.
 - **[S-3107]** Every option is on the properties menu ([S-3719]); there is no settings page: Style and
   Appearance ([S-3723]), nothing under Style; then behind a divider **Location**, the sky's shared
   search ([S-3101]): the place's city (or its coordinates) at the line's end; under the answers Clear
