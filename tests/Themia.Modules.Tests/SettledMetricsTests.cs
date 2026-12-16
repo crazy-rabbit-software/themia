@@ -114,17 +114,27 @@ public sealed class SettledMetricsTests
     }
 
     [Fact]
-    public void S2447_a_widget_whose_view_no_display_shows_is_noted_as_it_is()
+    public void S19605_a_widget_whose_view_no_display_shows_is_refitted_on_its_layouts_own_grid_at_once()
     {
-        var state = Home();
-        var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.1, 0.1));
-        state.Views[0].Add(tasks);
-        var notes = new SizingNotes();
-        notes.NoteAll(state);
-        ((TasksConfig)tasks.Config).Rows = 3;
+        static (AppState State, WidgetInstance Tasks, SizingNotes Notes) Changed()
+        {
+            var state = Home();
+            var tasks = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.1, 0.1));
+            state.Views[0].Add(tasks);
+            var notes = new SizingNotes();
+            notes.NoteAll(state);
+            ((TasksConfig)tasks.Config).Rows = 3;
+            return (state, tasks, notes);
+        }
 
-        Assert.Equal(0, notes.Refit(state, []));
-        Assert.False(notes.Waits(state));
-        Assert.Equal(new FracRect(0.2, 0.2, 0.1, 0.1), tasks.Rect);
+        // Shown nowhere: on its grid's own screen (2560 x 1440, no taskbar), as a display of exactly that would refit it.
+        var nowhere = Changed();
+        Assert.Equal(1, nowhere.Notes.Refit(nowhere.State, []));
+        Assert.False(nowhere.Notes.Waits(nowhere.State));
+
+        var own = Changed();
+        Assert.Equal(1, own.Notes.Refit(own.State, [new SurfaceMetrics("home", new ScreenMetrics(2560, 1440), 1, Settled: true)]));
+        Assert.Equal(own.Tasks.Rect, nowhere.Tasks.Rect);
+        Assert.NotEqual(new FracRect(0.2, 0.2, 0.1, 0.1), nowhere.Tasks.Rect);
     }
 }

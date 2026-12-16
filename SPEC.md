@@ -5800,10 +5800,11 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   rect; a gesture (a move, a resize) or a config change does.
 - **[S-2447]** **A config change that changes the sizing refits** the widget's stored rect in the same
   mutation, one undo step: fitted into the new sizing at its top-left and shifted back into reach
-  where it would leave the work area, on the display that shows its view (`SizingNotes.Refit`, over
+  where it would leave the work area, on every layout of its view, each on its own metrics ([S-19605]: a layout a
+  display shows on that display's, one no display shows on its own grid's screen; `SizingNotes.Refit`, over
   every `Mutate`; a widget first seen, loaded or brought back by an undo, is noted as it is, and at
   start only after the language, the regional formats and the icon size are in force, which sizings
-  read; on a display whose metrics have not settled the refit waits for them, [S-854]). A
+  read; on a display whose metrics have not settled the refit of the layout it shows waits for them, [S-854]). A
   resize stores the rect alone, no config with it ([S-14502], `WidgetCard.LandResize`; the keyboard's run of resizes
   lands the same way). A change that moves only the natural size on an axis puts the card at its new natural there
   ([S-14503]).
@@ -7849,9 +7850,16 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   not, all in reach). A preview is not stored; it is made the same way each time it is shown and follows its source.
 - **[S-19604]** *(planned)* **The first edit on a preview saves it** as that screen size's own layout: the whole preview
   with the edit, one undo step.
-- **[S-19605]** *(planned)* **A saved layout changes in four ways only:** a gesture or command on a display of its
+- **[S-19605]** *(in part)* **A saved layout changes in four ways only:** a gesture or command on a display of its
   size; a widget added anywhere ([S-19606]); a widget deleted anywhere ([S-19607]); a config change that changes a
-  widget's sizing, refitted on every layout ([S-2447], [S-14503]).
+  widget's sizing, refitted on every layout ([S-2447], [S-14503]). Built 2026-12-16: the refit runs on every layout of
+  the view, each on the metrics the one rule gives it (`LayoutScreens.Of`: a layout a display shows on that display's
+  and its widget scale, waiting while they have not settled, [S-854]; one no display shows on its own grid's screen at
+  scale 1, always settled), and the cards joined to the moved edge follow on each layout as they stand there
+  ([S-14104]); every result is whole cells of its layout (`SizingNotes.Refit`). Still to come: a gesture writing only the
+  layout of its display's size, and a display showing the layout of its own size ([S-19602], stage 3d; until then a
+  view's first layout is the one every display of the view shows). Tests `LayoutRefitTests.S19605_`,
+  `SettledMetricsTests.S19605_`.
 - **[S-19606]** **A widget added on one layout is placed on every saved layout** (WR-95: "it should place it
   everywhere, just approximate"): about the same relative place, on that layout's grid, fitted to its sizing there, moved
   to the nearest free room, never out of reach. Built 2026-12-16 (`LayoutSpread.Boxes`): on each other layout the block
