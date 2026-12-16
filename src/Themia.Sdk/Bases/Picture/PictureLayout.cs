@@ -56,6 +56,12 @@ public sealed record PictureSpec(
 {
     /// <summary>The picture alone, edge to edge.</summary>
     public static PictureSpec Bare { get; } = new();
+
+    /// <summary>
+    /// [S-18719] The foot item's own least width where the widget states it (an item whose parts give way as it narrows: now
+    /// playing's, [S-16521]); null: the base's rule (<see cref="PictureLayout.ItemLeast"/>).
+    /// </summary>
+    public double? ItemLeast { get; init; }
 }
 
 /// <summary>
@@ -121,6 +127,12 @@ public static class PictureLayout
             return 0;
         }
 
+        // [S-18719] The item's own least decides the card's.
+        if (spec.ItemLeast is { } own && double.IsFinite(own))
+        {
+            return Math.Max(0, Math.Ceiling(own));
+        }
+
         if (spec.Titled)
         {
             return ItemLayout.LeastWidth;
@@ -153,6 +165,26 @@ public static class PictureLayout
         var natural = new SizeDip(Math.Max(own.Natural.Width, min.Width), Math.Max(own.Natural.Height, min.Height));
         var max = new SizeDip(Math.Max(own.Max.Width, natural.Width), Math.Max(own.Max.Height, natural.Height));
         return own with { Min = min, Natural = natural, Max = max };
+    }
+
+    /// <summary>
+    /// [S-18718] A picture of a known shape (<paramref name="aspect"/>, its height per width: a square cover's 1): the card's
+    /// height stops where the picture is that shape at the card's width (WR-17), an item under it adding its height, an item
+    /// over it nothing; its width stays relaxed. The sizing's room becomes a face's (<see cref="StretchRoom.Face"/>) of that
+    /// shape (<see cref="FaceShape"/>: no inset round a picture that runs to the card's edges).
+    /// </summary>
+    public static WidgetSizing Shaped(PictureSpec spec, WidgetSizing sizing, double aspect)
+    {
+        ArgumentNullException.ThrowIfNull(spec);
+        ArgumentNullException.ThrowIfNull(sizing);
+        if (!(aspect > 0) || !double.IsFinite(aspect) || !(sizing.Natural.Width > 0))
+        {
+            return sizing;
+        }
+
+        var under = spec.At == PictureItemAt.Under ? ItemHeight(spec) : 0;
+        var face = new SizeDip(sizing.Natural.Width, sizing.Natural.Width * aspect);
+        return sizing with { Room = StretchRoom.Face, Shape = new FaceShape(face, new SizeDip(0, under)) };
     }
 
     /// <summary>
