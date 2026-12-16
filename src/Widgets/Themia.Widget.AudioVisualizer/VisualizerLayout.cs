@@ -85,7 +85,7 @@ public static class VisualizerLayout
     }
 
     /// <summary>[S-3213] The waveform's points are this far apart along the run: close enough to read as a curve.</summary>
-    public const double ScopeStep = 4;
+    public const double ScopeStep = FamilySpace.S1;
 
     /// <summary>[S-3213] Fewer points than this and a waveform is a zigzag.</summary>
     public const int MinScopePoints = 16;

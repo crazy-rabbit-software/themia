@@ -92,10 +92,10 @@ public static class HabitHeatmap
     }
 
     /// <summary>[S-19222] A mark of the list's one grid at its natural (its box the mark and the gap, in whole cells).</summary>
-    public const double SharedCell = 12;
+    public const double SharedCell = FamilySpace.S3;
 
     /// <summary>[S-19222] A mark of a habit's own grid at its natural.</summary>
-    public const double PerHabitCell = 8;
+    public const double PerHabitCell = FamilySpace.S2;
 
     /// <summary>[S-19223] A cell's box on <paramref name="grid"/>: its mark and the gap in whole grid cells, at every size of its card.</summary>
     public static double BoxOf(bool perHabit, ItemGrid grid) => ItemSize.Optimal((perHabit ? PerHabitCell : SharedCell) + Gap, grid);
