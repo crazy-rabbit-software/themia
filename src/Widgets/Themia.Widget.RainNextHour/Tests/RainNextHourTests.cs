@@ -1,79 +1,95 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.RainNextHour.Tests;
 
-/// <summary>[S-5126] [S-11140] The rain atom's one layout and its size, on the family's tokens.</summary>
+/// <summary>[S-19750] [S-19751] Rain in the next two hours as a single metric: its kind, its styles and its words.</summary>
 public sealed class RainNextHourTests
 {
-    [Fact]
-    public void S11140_the_sentence_its_caption_and_the_bars_at_one_height_220_to_420_wide()
-    {
-        var sizing = RainLayout.Sizing();
+    private static readonly DateTimeOffset Now = new(2026, 6, 1, 11, 20, 0, TimeSpan.Zero);
 
-        Assert.Equal(12 + 28 + 20 + 8 + (48 + 4 + 16) + 12, sizing.Natural.Height);
-        Assert.Equal(sizing.Natural.Height, sizing.Max.Height);
-        Assert.Equal((160.0, 300.0, 420.0), (sizing.Min.Width, sizing.Natural.Width, sizing.Max.Width));
+    /// <summary>The window from the quarter under way, <paramref name="amounts"/> a quarter each.</summary>
+    private static RainOutlook Outlook(double? chance, params double[] amounts)
+    {
+        var start = new DateTimeOffset(2026, 6, 1, 11, 15, 0, TimeSpan.Zero);
+        var steps = amounts.Select((mm, i) => new RainStep(start.AddMinutes(15 * (i + 1)), mm)).ToList();
+        var chances = chance is { } c ? new[] { new RainChance(new DateTimeOffset(2026, 6, 1, 11, 0, 0, TimeSpan.Zero), c) } : [];
+        return RainRules.Outlook(new RainNowcast(steps, chances), Now);
     }
 
     [Fact]
-    public void S16451_the_words_scale_down_as_one_to_the_caption_floor_and_the_plot_keeps_its_least()
+    public void S19750_rain_is_a_single_metric_with_a_series_its_graph_below_first_and_a_new_card_s()
     {
-        var sizing = RainLayout.Sizing();
+        var kind = RainKind.Kind;
+        Assert.Equal(("rainNextHour", MetricHistory.Series), (kind.Id, kind.History));
+        Assert.Equal((GraphSeries.Minutes, ChartType.Bars, true), (kind.Graph!.Series, kind.Graph.Default, kind.Graph.Shares));
 
-        // At its own height the words are their own size; shorter, smaller as one, never under the caption's 9.
-        Assert.Equal(1, RainLayout.TextScale(sizing.Natural.Height));
-        Assert.Equal(RainLayout.LeastScale, RainLayout.TextScale(40));
-        Assert.Equal(9, FamilyType.Body.FontSize * RainLayout.LeastScale, 6);
-        var mid = RainLayout.TextScale(95);
-        Assert.InRange(mid, RainLayout.LeastScale, 1);
-        Assert.Equal(95 - RainLayout.PlotLeast, RainLayout.OverAt(mid), 6);
+        // Every style a metric with a series offers, Graph below first (it was a chart widget): a new card draws it.
+        Assert.Equal(["graphBelow", "thinRow", "row", "tile", "graphBehind"], MetricRules.Styles(kind).Select(s => s.Name));
+        var config = new RainNextHourConfig();
+        Assert.Equal(MetricStyle.GraphBelow, config.Style);
+        Assert.Equal(kind.DefaultStyle, config.Style);
+        Assert.Equal(MetricStyle.GraphBelow, MetricRules.Effective((IMetricStyle)config));
 
-        // The least card holds the words at their least over the plot's least; its capitals stay on the inset.
-        Assert.Equal(Math.Ceiling(RainLayout.OverAt(RainLayout.LeastScale) + RainLayout.PlotLeast), sizing.Min.Height);
-        Assert.True(sizing.Min.Height < 100);
-        Assert.Equal(FamilySpace.Inset, RainLayout.SentenceTopAt(0.7) + (LineInk.Of(FamilyType.Title).Over * 0.7), 6);
+        // Its sizing is the base's: the row item over a plot (60 + 30..180), no layout of its own.
+        var sizing = MetricRules.SizingOf(config);
+        var row = MetricRules.Sizing(kind, MetricStyle.Row, MetricTrend.None);
+        Assert.Equal(ItemGraphs.Sizing(row, ItemGraphAt.Under), sizing);
+        Assert.Equal(row.Natural.Height + ItemGraphs.UnderNatural, sizing.Natural.Height);
     }
 
     [Fact]
-    public void S5126_only_rain_to_tell_of_draws_the_sentence_and_the_bars()
+    public void S19750_a_thin_row_picked_is_kept_through_a_save_and_a_clone()
     {
-        Assert.True(RainLayout.Warns(RainHeadline.StartsIn));
-        Assert.True(RainLayout.Warns(RainHeadline.StopsIn));
-        Assert.True(RainLayout.Warns(RainHeadline.Continues));
-        Assert.False(RainLayout.Warns(RainHeadline.Dry));
-        Assert.False(RainLayout.Warns(RainHeadline.Outdated));
+        // The thin row is the enum's own default, not the rain's: written, read back as itself.
+        var config = new RainNextHourConfig { Latitude = 47.4, Longitude = 8.5, Style = MetricStyle.ThinRow };
+        var json = JsonSerializer.Serialize(config, RainNextHourJsonContext.Default.RainNextHourConfig);
+        Assert.Contains("\"style\"", json, StringComparison.Ordinal);
+        Assert.Equal(MetricStyle.ThinRow, JsonSerializer.Deserialize(json, RainNextHourJsonContext.Default.RainNextHourConfig)!.Style);
+        Assert.Equal(MetricStyle.ThinRow, ((RainNextHourConfig)config.Clone()).Style);
+
+        // A style it does not offer (the gauge) is repaired to its default, loudly.
+        var gauge = new RainNextHourConfig { Style = MetricStyle.Gauge };
+        Assert.NotNull(WidgetStyles.Repair(gauge));
+        Assert.Equal(MetricStyle.GraphBelow, gauge.Style);
     }
 
     [Fact]
-    public void S16436_every_quarter_shows_a_dry_one_at_its_rest()
+    public void S19751_the_sentence_is_the_title_the_intensity_and_chance_the_detail_the_total_the_value()
     {
-        var ends = new ChartEnds("Now", "12:30");
-        var dry = RainLayout.Chart([.. Enumerable.Repeat(0.0, RainRules.WindowSteps)], ends, 300);
-        var wet = RainLayout.Chart([0, 0, 0.2, 0.5, 0.8, 0.5, 0.2, 0.1], ends, 300);
+        var starts = Outlook(75, 0, 0, 0.2, 0.5, 0.6, 0.6, 0.5, 0.2);
+        Assert.Equal(RainHeadline.StartsIn, starts.Headline);
+        Assert.Equal("Rain in 30 min", RainText.Headline(starts));
+        Assert.Equal("Light rain · 75% chance", RainText.Detail(starts));
+        Assert.Equal(new MetricValue("2.6 mm", 2.6), RainText.Amount(starts));
 
-        // The default values in the graph (WR-10): a quarter at nothing is its rest, never a gap or a bare hairline.
-        Assert.True(dry.Rests && wet.Rests);
-        Assert.Equal(RainRules.WindowSteps, dry.Series.Count);
-        Assert.All(dry.Series, sample => Assert.Equal(0, sample.Value));
+        // A dry window: "0 mm" its value, the chance its detail while there is one; none, no detail.
+        var dry = Outlook(10, 0, 0, 0, 0, 0, 0, 0, 0);
+        Assert.Equal("No rain in the next 2 hours", RainText.Headline(dry));
+        Assert.Equal("10% chance", RainText.Detail(dry));
+        Assert.Equal(new MetricValue("0 mm", 0), RainText.Amount(dry));
+        Assert.Equal(string.Empty, RainText.Detail(Outlook(0, 0, 0, 0, 0, 0, 0, 0, 0)));
 
-        // The columns run across the plot edge to edge ([S-16450]).
-        var bar = ChartPlot.BarWidth(300.0 / RainRules.WindowSteps);
-        Assert.Equal(bar / 2, dry.Series[0].X, 6);
-        Assert.Equal(300 - (bar / 2), dry.Series[^1].X, 6);
-        Assert.Equal(ends, wet.Ends);
+        // A window too short to speak for the hour has no value: "--", unavailable.
+        Assert.False(RainText.Amount(Outlook(null, 0.3, 0.3)).Available);
     }
 
     [Fact]
-    public void S16437_the_sentence_stands_its_capitals_on_the_card_inset()
+    public void S19751_every_quarter_is_a_share_of_the_fixed_scale_a_dry_one_nothing_always_eight()
     {
-        Assert.Equal(FamilySpace.Inset, RainLayout.SentenceTop + LineInk.Of(FamilyType.Title).Over, 6);
-        Assert.True(RainLayout.SentenceTop < FamilySpace.Inset);
-        Assert.Equal("--", RainLayout.NoAnswer);
+        var quarters = RainText.Quarters(Outlook(null, 0, 0.05, 0.2, 2.0, 0, 0, 0, 0));
+        Assert.Equal(RainRules.WindowSteps, quarters.Count);
+        Assert.Equal(new double?[] { 0, 0, RainRules.BarShare(0.2), 1, 0, 0, 0, 0 }, quarters);
+
+        // No nowcast: every quarter at its rest (WR-10, WR-48).
+        Assert.Equal(Enumerable.Repeat<double?>(0, RainRules.WindowSteps), RainText.Quarters(null));
     }
 
     [Fact]
