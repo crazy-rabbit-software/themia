@@ -66,6 +66,13 @@ public sealed record ItemGraph(
 /// </summary>
 public static class ItemGraphs
 {
+    /// <summary>
+    /// [S-19843] The room a graph of slots keeps under its columns (<see cref="ChartModel.FootRoom"/>): the item's graph reaches
+    /// the card's foot, so its rests and its columns' rounded feet stand this far over it, clear of the card's border and its
+    /// corners. Only a graph of slots: an area or a line reaching the card's foot stays as it is.
+    /// </summary>
+    public const double RestRoom = FamilySpace.S2;
+
     /// <summary>[S-17602] A plot under the items at its least: three grid cells, a line still read as a history.</summary>
     public const double UnderLeast = 30;
 
@@ -133,7 +140,7 @@ public static class ItemGraphs
     public static ChartModel Model(ItemGraph graph, double width)
     {
         ArgumentNullException.ThrowIfNull(graph);
-        var model = new ChartModel { Type = graph.Type, Detail = ChartDetail.Simple, Low = graph.Low, High = Math.Max(graph.Low, graph.High), Rests = graph.Rests };
+        var model = new ChartModel { Type = graph.Type, Detail = ChartDetail.Simple, Low = graph.Low, High = Math.Max(graph.Low, graph.High), Rests = graph.Rests, FootRoom = graph.Rests ? RestRoom : 0 };
         if (!(width > 0) || !double.IsFinite(width))
         {
             return model;

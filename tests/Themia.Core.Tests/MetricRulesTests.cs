@@ -78,9 +78,13 @@ public sealed class MetricRulesTests
         var wet = ItemGraphs.Model(MetricRules.Graph(rain, dry with { Series = [0, 0, 0.2, 0.5, 0.5, 0.2, 0, 0] }, ChartType.Bars, 8), 300);
         Assert.Equal((0.0, 1.0), (wet.Low, wet.High));
 
+        // Its rests and its columns' feet stand clear of the card's foot; another graph keeps its foot on the band's.
+        Assert.Equal((ItemGraphs.RestRoom, ItemGraphs.RestRoom), (model.FootRoom, wet.FootRoom));
+
         // A series of the hub's keeps its own range and draws no rests.
         var hub = MetricRules.Graph(new Probe(MetricHistory.Series).OwnKind, dry with { Series = [1, 2, 3] }, ChartType.Area, 3);
         Assert.Equal((ItemGraphScale.Values, false), (hub.Scale, hub.Rests));
+        Assert.Equal(0, ItemGraphs.Model(hub, 300).FootRoom);
     }
 
     [Fact]

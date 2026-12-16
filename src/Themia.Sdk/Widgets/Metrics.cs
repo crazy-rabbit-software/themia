@@ -101,6 +101,12 @@ public sealed record MetricShown(MetricValue Value)
     /// </summary>
     public string? Detail { get; init; }
 
+    /// <summary>
+    /// [S-19846] The title the tile draws in place of <see cref="Name"/> where the read's own is too long for its 110 (the rain's
+    /// "Stops in 30 min" for "Rain stops in 30 min"); null: the name. The tile draws no detail ([S-19844]).
+    /// </summary>
+    public string? TileName { get; init; }
+
     /// <summary>[S-14604] The reading's own name where its source says it more exactly ("Full in" while charging); null: the kind's.</summary>
     public string? Name { get; init; }
 
