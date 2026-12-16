@@ -97,9 +97,11 @@ public sealed class AirQualityTests
     [Fact]
     public void S5104_the_index_is_primary_while_good_then_caution_then_critical_and_never_green()
     {
-        Assert.Equal(ColourRole.TextPrimary, AirQualityRules.ValueRole(AirTone.Good));
-        Assert.Equal(ColourRole.Caution, AirQualityRules.ValueRole(AirTone.Caution));
-        Assert.Equal(ColourRole.Critical, AirQualityRules.ValueRole(AirTone.Critical));
+        // [S-19681] The index's text is the gauge's rule over its bands: primary on a good band, else the band's colour.
+        var bands = AirLayout.Bands(AirQualityScale.European);
+        Assert.Equal(ColourRole.TextPrimary, Themia.Sdk.Bases.Gauge.GaugeSegments.TextRole(bands, 0.1, null));
+        Assert.Equal(ColourRole.Caution, Themia.Sdk.Bases.Gauge.GaugeSegments.TextRole(bands, 0.5, null));
+        Assert.Equal(ColourRole.Critical, Themia.Sdk.Bases.Gauge.GaugeSegments.TextRole(bands, 0.9, null));
         Assert.Equal(ColourRole.Accent, AirQualityRules.ArcRole(AirTone.Good));
         Assert.Equal(ColourRole.Caution, AirQualityRules.ArcRole(AirTone.Caution));
         Assert.Equal(ColourRole.Critical, AirQualityRules.ArcRole(AirTone.Critical));

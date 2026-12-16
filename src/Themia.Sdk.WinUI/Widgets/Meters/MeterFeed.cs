@@ -239,7 +239,7 @@ public sealed class MeterFeed : IMeterFeed
             Title: Source.ReadingTitle,
             Segments: Source.Sections,
             Role: ArcRole(reading, role),
-            ValueRole: reading.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled);
+            ValueRole: reading.Available ? null : ColourRole.TextDisabled);
     }
 
     /// <summary>[S-11914] A moment on the gauge base: its value in the ring, its time beside it, the name under it; the arc at the last reading's.</summary>
@@ -286,11 +286,12 @@ public sealed class MeterFeed : IMeterFeed
 
 #if DEBUG
     /// <summary>[S-1917] Debug renders: the kind's preview states.</summary>
-    public IReadOnlyList<string> PreviewStates => ["sample", .. Source.AbsentReading is null ? [] : new[] { "unavailable" }, .. Source.Sections.Count == 0 ? [] : new[] { "critical" }];
+    public IReadOnlyList<string> PreviewStates => ["sample", .. Source.AbsentReading is null ? [] : new[] { "unavailable" }, .. Source.Sections.Count == 0 ? [] : new[] { "caution", "critical" }];
 
     /// <summary>
     /// [S-15744] "sample": the sample machine's reading, which the render hands the card's host; [S-1940] "unavailable": the
-    /// kind's reading for a thing not on this machine; [S-18662] "critical": a share kind at 97 %, in its critical segment;
+    /// kind's reading for a thing not on this machine; [S-18662] "critical": a share kind at 97 %, in its critical segment,
+    /// [S-19681] "caution" at 80 %, in its caution segment;
     /// the live series and the source's own watch let go first.
     /// </summary>
     public void ShowPreviewState(string state)
@@ -299,6 +300,7 @@ public sealed class MeterFeed : IMeterFeed
         {
             "unavailable" => Source.AbsentReading,
             "critical" when Source.Sections.Count > 0 => new MeterReading(Critical, Formatting.Percent(Critical), true),
+            "caution" when Source.Sections.Count > 0 => new MeterReading(Caution, Formatting.Percent(Caution), true),
             _ => null,
         };
 
@@ -314,6 +316,9 @@ public sealed class MeterFeed : IMeterFeed
 
     /// <summary>The "critical" state's share: near the top of the scale.</summary>
     private const double Critical = 0.97;
+
+    /// <summary>[S-19681] The "caution" state's share: inside the caution segment.</summary>
+    private const double Caution = 0.8;
 #endif
 
     private TimeSpan Period => TimeSpan.FromSeconds(Math.Max(1, (_series ?? Source.Series(_config)).Key.PeriodSeconds));

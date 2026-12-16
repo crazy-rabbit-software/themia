@@ -111,6 +111,29 @@ public static class GaugeSegments
     }
 
     /// <summary>
+    /// [S-19681] The value's text role (owner, 2026-12-16, WR-100: "also show the value in the gauge color if it is in a special
+    /// segment like the yellow or red segment. dont show it in primary color when it is in the normal range"): the colour of
+    /// the value arc's tip where that is a warning (<see cref="Warns"/>: Caution, Critical), else the plain text colour, never
+    /// the accent. The tip is the last stretch <see cref="Value"/> draws, so a share on a boundary is the lower segment's, as
+    /// its arc is; no stretch (share 0) the first segment's. <paramref name="stated"/> is the arc's role where the fill states
+    /// one (a kind's own pressure without segments). No reading (null, not finite): the disabled role.
+    /// </summary>
+    public static ColourRole TextRole(IReadOnlyList<GaugeSegment>? segments, double? share, ColourRole? stated)
+    {
+        if (share is not { } s || !double.IsFinite(s))
+        {
+            return ColourRole.TextDisabled;
+        }
+
+        var spans = Value(segments, s, 0, stated);
+        var tip = spans.Count > 0 ? spans[^1].Role ?? ColourRole.Accent : ArcRole(segments, 0, stated);
+        return Warns(tip) ? tip : ColourRole.TextPrimary;
+    }
+
+    /// <summary>[S-19681] Whether <paramref name="role"/> is a warning colour the gauge's value takes: Caution or Critical.</summary>
+    public static bool Warns(ColourRole role) => role is ColourRole.Caution or ColourRole.Critical;
+
+    /// <summary>
     /// [S-18661] The gap between two segments in degrees on a ring of <paramref name="radius"/> (the stroke's middle), the
     /// face drawn at <paramref name="pixels"/> device pixels a DIP: <see cref="GaugeLayout.Gap"/> rounded to whole device
     /// pixels, never under one.

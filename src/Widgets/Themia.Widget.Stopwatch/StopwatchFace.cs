@@ -124,7 +124,7 @@ public static class StopwatchFace
             (elapsed.TotalSeconds % 60) / 60,
             Value(locale, state, now),
             Title: line.Length > 0 ? line : StopwatchStr.Stopwatch_Label.Text(locale),
-            ValueRole: state.Phase == StopwatchPhase.Paused ? ColourRole.TextSecondary : ColourRole.TextPrimary);
+            ValueRole: state.Phase == StopwatchPhase.Paused ? ColourRole.TextSecondary : null);
     }
 
     /// <summary>[S-18702] Its laps as thin rows, newest first: "Lap N" and its length, always with its tenth.</summary>

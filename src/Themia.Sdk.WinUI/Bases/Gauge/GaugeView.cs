@@ -214,12 +214,14 @@ public sealed partial class GaugeView : Grid
     }
 
     /// <summary>
-    /// [S-6330] [S-19680] The value as the fill states it, the word beside it only while it is 9 DIP or more at the face's scale.
+    /// [S-6330] [S-19680] [S-19681] The value in its role (<see cref="GaugeFill.ValueColour"/>: a warning segment's colour on the
+    /// number and its unit, WR-100), the word beside it only while it is 9 DIP or more at the face's scale.
     /// </summary>
     private void ShowValue(GaugeFill fill)
     {
         var aside = GaugeLayout.Draws(FamilyType.Body.FontSize, _scale) ? fill.Aside : null;
-        _value.Show(fill.Value, fill.Unit, delta: aside, lead: fill.Glyph, valueRole: fill.ValueRole, leadRole: fill.GlyphRole);
+        var role = fill.ValueColour;
+        _value.Show(fill.Value, fill.Unit, delta: aside, lead: fill.Glyph, valueRole: role, leadRole: fill.GlyphRole, unitRole: GaugeSegments.Warns(role) ? role : null);
     }
 
     private static TextBlock Line(ColourRole role)

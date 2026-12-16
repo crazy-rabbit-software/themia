@@ -31,7 +31,8 @@ roles, UV, pollen, `AirInterests`) and `AirQualityScale.cs`. Tests: `Tests/AirQu
   Extremely poor; US 0–50 Good, –100 Moderate, –150 Unhealthy for sensitive groups, –200 Unhealthy,
   –300 Very unhealthy, above Hazardous (a boundary value is in the better band). The first two bands
   are good (the index in the primary role, the gauge's arc in the accent: no success green, [S-6706]),
-  the next two Caution, the last two Critical (`AirQualityRules.ValueRole`, `ArcRole`); the band is
+  the next two Caution, the last two Critical (`AirQualityRules.ArcRole`; the index's text by the gauge's rule over those
+  bands, `GaugeSegments.TextRole`, [S-19681]); the band is
   always also written out.
 - **[S-5105]** UV: WHO categories (under 3 low, 3–6 moderate, 6–8 high, 8–11 very high, 11+ extreme),
   "2.5 · Low" (drawn by the air facts, [S-11135]).

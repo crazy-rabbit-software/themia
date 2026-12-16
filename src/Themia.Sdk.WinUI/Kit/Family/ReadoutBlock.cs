@@ -49,6 +49,7 @@ public sealed partial class ReadoutBlock : SpreadStack, IInked, IFacePieces
     private ColourRole _deltaRole = ColourRole.TextSecondary;
     private ColourRole _leadRole = ColourRole.TextSecondary;
     private ColourRole _underRole = ColourRole.TextSecondary;
+    private ColourRole _unitRole = ColourRole.TextSecondary;
     private bool _painted;
     private bool _centred;
 
@@ -191,9 +192,10 @@ public sealed partial class ReadoutBlock : SpreadStack, IInked, IFacePieces
     /// a part missing on this PC, [S-1940]; the unit and the line under follow it). What is the same as
     /// before is not touched, so a live reading costs its changed text alone. [S-6707] A delta that
     /// folds under the value (<see cref="ReadoutRules.Fold"/>) is the line under, in the delta's role
-    /// (<paramref name="underRole"/>).
+    /// (<paramref name="underRole"/>). [S-19681] <paramref name="unitRole"/>: the unit's own role where it is not the secondary
+    /// (the gauge's value in a warning segment, its unit with it).
     /// </summary>
-    public void Show(string value, string unit = "", string? under = null, string? delta = null, ColourRole deltaRole = ColourRole.TextSecondary, string? lead = null, ColourRole valueRole = ColourRole.TextPrimary, ColourRole leadRole = ColourRole.TextSecondary, ColourRole underRole = ColourRole.TextSecondary)
+    public void Show(string value, string unit = "", string? under = null, string? delta = null, ColourRole deltaRole = ColourRole.TextSecondary, string? lead = null, ColourRole valueRole = ColourRole.TextPrimary, ColourRole leadRole = ColourRole.TextSecondary, ColourRole underRole = ColourRole.TextSecondary, ColourRole? unitRole = null)
     {
         _shown = value ?? string.Empty;
         Set(_value, Held && !_aligned ? FigureTemplate.Pad(_shown, _template) : _shown);
@@ -209,8 +211,10 @@ public sealed partial class ReadoutBlock : SpreadStack, IInked, IFacePieces
 
         Keep(_floor);
 
-        if (deltaRole != _deltaRole || valueRole != _valueRole || leadRole != _leadRole || underRole != _underRole || !_painted)
+        var unitPaint = unitRole ?? ColourRole.TextSecondary;
+        if (deltaRole != _deltaRole || valueRole != _valueRole || leadRole != _leadRole || underRole != _underRole || unitPaint != _unitRole || !_painted)
         {
+            _unitRole = unitPaint;
             _deltaRole = deltaRole;
             _underRole = underRole;
             _valueRole = valueRole;
@@ -411,7 +415,7 @@ public sealed partial class ReadoutBlock : SpreadStack, IInked, IFacePieces
         _painted = true;
         var off = _valueRole == ColourRole.TextDisabled;
         _line.Foreground = Family.Brush(_valueRole);
-        _unit.Foreground = Family.Brush(off ? ColourRole.TextDisabled : ColourRole.TextSecondary);
+        _unit.Foreground = Family.Brush(off ? ColourRole.TextDisabled : _unitRole);
         _delta.Foreground = Family.Brush(off ? ColourRole.TextDisabled : _deltaRole);
         _under.Foreground = Family.Brush(off ? ColourRole.TextDisabled : _underRole);
         _lead.Foreground = Family.Brush(off ? ColourRole.TextDisabled : _leadRole);

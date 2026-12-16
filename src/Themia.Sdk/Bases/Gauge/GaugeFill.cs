@@ -23,7 +23,10 @@ namespace Themia.Sdk.Bases.Gauge;
 /// without segments); null: each stretch of the value in its own segment's colour, the accent on a neutral one or without
 /// segments (<see cref="GaugeSegments.Value"/>).
 /// </param>
-/// <param name="ValueRole">The value's role (the primary, the disabled one without a reading, a band's tone).</param>
+/// <param name="ValueRole">
+/// The value's role where the widget states one for a reason of its own (the disabled role for a reading not there, a paused
+/// stopwatch's secondary, an elapsed countdown's Critical); null: the gauge's rule (<see cref="ValueColour"/>).
+/// </param>
 /// <param name="GlyphRole">The glyph's role (the secondary, Caution or Critical under pressure).</param>
 /// <param name="Aside">[S-11914] A word beside the value (a moment's time while the value stands at it); null for none.</param>
 public sealed record GaugeFill(
@@ -34,12 +37,18 @@ public sealed record GaugeFill(
     string? Title = null,
     IReadOnlyList<GaugeSegment>? Segments = null,
     ColourRole? Role = null,
-    ColourRole ValueRole = ColourRole.TextPrimary,
+    ColourRole? ValueRole = null,
     ColourRole GlyphRole = ColourRole.TextSecondary,
     string? Aside = null)
 {
     /// <summary>[S-18660] The segments as given, checked: a list out of order or overlapping is the widget's bug and throws.</summary>
     public IReadOnlyList<GaugeSegment> Segments { get; init; } = GaugeSegments.Checked(Segments);
+
+    /// <summary>
+    /// [S-19681] The value's role as drawn (WR-100): the one the widget states, else the warning colour of the segment its
+    /// reading stands in, else the plain text colour (<see cref="GaugeSegments.TextRole"/>).
+    /// </summary>
+    public ColourRole ValueColour => ValueRole ?? GaugeSegments.TextRole(Segments, Share, Role);
 
     /// <summary>The arc's share as drawn: 0..1, none (NaN, null) the empty track.</summary>
     public double Sweep => Share is { } share && double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0;
