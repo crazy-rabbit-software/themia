@@ -11,7 +11,8 @@ namespace Themia.Sdk.Items;
 /// <param name="BarAt">[S-17180] [S-17730] Where the bar stands: under the row, or under the item's value (the devices').</param>
 /// <param name="Even">[S-17181] Every column of the list the same width (the devices'): a table's columns, a row's end.</param>
 /// <param name="Controls">[S-18690] The most controls its items show (their controls part, <see cref="ItemControls"/>): where they stand and what they add.</param>
-public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool Bar, bool Note, bool Reading = false, bool Action = false, ItemBarAt BarAt = ItemBarAt.Under, bool Even = false, int Controls = 0)
+/// <param name="Slider">[S-19744] Its items carry the slider part (<see cref="ItemSliders"/>): the least width keeps its travel.</param>
+public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool Bar, bool Note, bool Reading = false, bool Action = false, ItemBarAt BarAt = ItemBarAt.Under, bool Even = false, int Controls = 0, bool Slider = false)
 {
     /// <summary>
     /// The parts of <paramref name="offered"/> not in <paramref name="hidden"/>; a reading or an action at the end where the kind
@@ -510,8 +511,9 @@ public static class ItemLayout
             }
 
             default:
+                // [S-19744] Items with a slider keep its least travel beside their lead, name and value.
                 return WidgetSizing.Range(
-                    new(LeastWidth, h),
+                    new(shape.Slider ? ItemSliders.ListLeast(style) : LeastWidth, h),
                     new(NaturalWidth, Run(rows, h)),
                     new(MostWidth, Run(KitSizing.MaxRows, h))) with { Room = StretchRoom.List };
         }
@@ -536,7 +538,7 @@ public static class ItemLayout
     {
         var h = Math.Max(1, count) * ItemSize.Optimal(ListNatural(shape), ItemGrid.Default());
         var lead = shape.Lead ? FamilyType.Big28.LineHeight + FamilySpace.GlyphGap : 0;
-        var least = Math.Max(LeastWidth, Math.Ceiling(LineRoom(widestLine, whole) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
+        var least = Math.Max(LeastWidth, Math.Ceiling(ItemSliders.Middle(ItemBase.Row, shape.Slider, LineRoom(widestLine, whole)) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset)));
         return WidgetSizing.Range(new(least, h), new(Math.Max(NaturalWidth, least), h), new(Math.Max(MostWidth, least), h)) with { KeepsHeight = true };
     }
 

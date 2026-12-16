@@ -578,8 +578,8 @@ public sealed partial class ItemView : Grid
             Family.Step(_figure, Themia.Sdk.Bases.TileLayout.ValueStep(draw.Widest, draw.Shape.Lead || _lead.Visibility == Visibility.Visible, draw.Shape.Controls > 0));
         }
 
-        // [S-18642] The thin row item draws no bar (WR-42): its value stands alone at its end.
-        if (item.Bar is { } bar && !draw.Hidden.Contains(ItemPart.Bar) && ItemLayout.DrawsBar(_style))
+        // [S-18642] The thin row item draws no bar (WR-42): its value stands alone at its end. [S-19743] A slider shown is the share.
+        if (item.Bar is { } bar && !draw.Hidden.Contains(ItemPart.Bar) && Themia.Sdk.Bases.ItemSliders.DrawsBar(_style, item.Slider is not null))
         {
             _bar.Visibility = Visibility.Visible;
             _bar.Opacity = 1;
@@ -630,6 +630,8 @@ public sealed partial class ItemView : Grid
 
         HoldEnd(draw.EndWidth);
         ShowControls(item, draw);
+        ShowSlider(item);
+        ShowLeadPress(item);
 
         ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
     }
@@ -666,6 +668,7 @@ public sealed partial class ItemView : Grid
                 // [S-17730] One line: the number, a space and its unit at the number's size, regular and secondary; the number
                 // alone where it has no unit (a Turkish "%55" is all figure). [S-17740] The same line in every arrangement.
                 _figure.Visibility = Visibility.Visible;
+                _figure.Foreground = Family.Brush(end.Role);
                 Runs(_figure, end.Value, end.Unit, unit);
                 if (!unit && end.Unit.Trim() is { Length: > 0 } of)
                 {
