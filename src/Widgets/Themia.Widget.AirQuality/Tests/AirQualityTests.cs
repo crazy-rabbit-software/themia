@@ -183,7 +183,8 @@ public sealed class AirQualityTests
         Assert.Equal(Themia.Sdk.Bases.Gauge.GaugeLayout.Sizing(AirLayout.Gauge), sizing);
         Assert.True(AirLayout.Gauge.Title);
         Assert.Equal(1, AirLayout.Gauge.Lines);
-        Assert.Equal((170d, 140d, 220d, 170d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
+        // [S-19680] Its least where the index is read (WR-99); the kind's descriptor holds the message over it ([S-19682]).
+        Assert.Equal((90d, 80d, 220d, 170d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
         var inner = (Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(AirLayout.Gauge) / 2) - Themia.Sdk.Bases.Gauge.GaugeLayout.Stroke - Themia.Sdk.Bases.Gauge.GaugeLayout.Room;
         Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.ValueWidth(AirLayout.Gauge) <= 2 * inner, "the widest index fits the ring");
     }

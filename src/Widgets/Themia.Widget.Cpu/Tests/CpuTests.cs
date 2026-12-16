@@ -67,11 +67,11 @@ public sealed class CpuTests
         Assert.Empty(sizing.Problems());
 
         // Its natural face holds "100 %", the unit at the value's size, and "CPU" under it, one block centred in its ring ([S-17860]); the least is
-        // that face scaled to where the name's Caption is 9 (WR-14), well under the natural.
+        // that face scaled to where the value at 28 is 9 (WR-14, WR-99: [S-19680], the name line gone there), well under the natural.
         var spec = MeterSizing.Gauge(Themia.Sdk.Kit.ReadoutRules.Split(Formatting.Percent(1)));
         Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(spec) - 48 >= MeterSizing.ReadingWidth(spec.Drawn));
         Assert.True(sizing.Min.Width < sizing.Natural.Width && sizing.Min.Height < sizing.Natural.Height);
-        Assert.Equal((130d, 110d, 160d, 130d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
+        Assert.Equal((70d, 60d, 160d, 130d), (sizing.Min.Width, sizing.Min.Height, sizing.Natural.Width, sizing.Natural.Height));
         Assert.Equal(Themia.Sdk.SizeStretch.Ceiling, sizing.Max.Width); // relaxed, [S-12411]: no practical Max
     }
 }

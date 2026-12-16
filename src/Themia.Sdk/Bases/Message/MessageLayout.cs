@@ -146,29 +146,40 @@ public static class MessageLayout
     /// <summary>
     /// [S-18674] <paramref name="sizing"/> with its least wide enough for <see cref="Widest"/> at its least height (its natural and
     /// most no smaller): a kind that can show the message with its action is never laid out under it. [S-19408] One that keeps
-    /// its shape is held in it: its least the smallest box of that shape the message stands in.
+    /// its shape is held in it: its least the smallest box of that shape the message stands in. [S-19682] So is any face that
+    /// scales as one whose least does not hold the message (a small gauge, WR-99), in whole cells where its shape has them: it
+    /// is never made wider at a flat least, nor its natural widened.
     /// </summary>
     public static WidgetSizing Holding(WidgetSizing sizing)
     {
         ArgumentNullException.ThrowIfNull(sizing);
-        if (sizing.Shape is { Keeps: true } shape && shape.PerWidth > 0)
+        var least = LeastWidth(sizing.Min.Height, Widest);
+        var holds = sizing.Min.Width >= least || !double.IsFinite(least);
+        if (sizing.Shape is { } shape && shape.PerWidth > 0 && (shape.Keeps || !holds))
         {
             // [S-19408] A face that keeps its shape (the tile, WR-90) is never made wider than its shape: its least is the
-            // smallest box of that shape the message stands in, up to its natural.
+            // smallest box of that shape the message stands in, up to its natural. [S-19682] Any face that scales as one and
+            // does not hold the message at its least: the same, in whole cells.
             for (var height = Math.Ceiling(sizing.Min.Height); height < sizing.Natural.Height; height++)
             {
                 var width = Math.Ceiling(shape.Around.Width + ((height - shape.Around.Height) / shape.PerWidth));
                 if (LeastWidth(height, Widest) <= width)
                 {
-                    return sizing with { Min = new SizeDip(Math.Max(sizing.Min.Width, width), height) };
+                    var min = new SizeDip(Math.Max(sizing.Min.Width, width), height);
+                    if (!shape.Keeps && shape.Cell > 0)
+                    {
+                        var grid = new ItemGrid(shape.Cell);
+                        min = new SizeDip(Math.Min(sizing.Natural.Width, grid.Whole(min.Width)), Math.Min(sizing.Natural.Height, grid.Whole(min.Height)));
+                    }
+
+                    return sizing with { Min = min };
                 }
             }
 
             return sizing with { Min = sizing.Natural };
         }
 
-        var least = LeastWidth(sizing.Min.Height, Widest);
-        if (sizing.Min.Width >= least || !double.IsFinite(least))
+        if (holds)
         {
             return sizing;
         }

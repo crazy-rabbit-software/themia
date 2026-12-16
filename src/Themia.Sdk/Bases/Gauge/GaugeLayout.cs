@@ -118,12 +118,39 @@ public static class GaugeLayout
     }
 
     /// <summary>
-    /// [S-17844] [S-17842] The face's least scale: where its smallest text reaches the floor (WR-14: 9 DIP; a glyph 12) with
-    /// every part drawn (WR-18): the line's Caption where it has one, else the value at 28 and its glyph.
-    /// [S-18694] Its controls' 16 glyphs hold it at 0.75 too.
+    /// [S-17844] [S-19680] The face's least scale (WR-99, owner 2026-12-16: "also allow the gauge base widgets to be made
+    /// smaller"): where its value is still read, the value at 28 at the floor (WR-14: 9 DIP) and its glyph at 12; the line under
+    /// it is not drawn under its own floor (<see cref="Titled"/>). [S-18694] A gauge with controls keeps them at every size:
+    /// its least stays where its smallest text (its Caption line where it has one) and its controls' 16 glyphs reach the
+    /// floor, 0.75.
     /// </summary>
     public static double Least(GaugeSpec spec)
-        => ScaleFloor.Least(spec.Lines > 0 ? FamilyType.Caption.FontSize : FamilyType.Big28.FontSize, spec.Controls > 0 ? FamilyShape.Icon : spec.Worst.Lead ? FamilyType.Big28.FontSize : 0);
+        => spec.Controls > 0
+            ? ScaleFloor.Least(spec.Lines > 0 ? FamilyType.Caption.FontSize : FamilyType.Big28.FontSize, FamilyShape.Icon)
+            : ScaleFloor.Least(FamilyType.Big28.FontSize, spec.Worst.Lead ? FamilyType.Big28.FontSize : 0);
+
+    /// <summary>
+    /// [S-19680] The scale a room of <paramref name="width"/> × <paramref name="height"/> (the face's room, inside the card's
+    /// insets) draws the face at: the face inks its whole box, so its width or its height stops it, whichever first.
+    /// </summary>
+    public static double Scale(GaugeSpec spec, double width, double height)
+    {
+        var face = Face(spec);
+        var scale = Math.Min(width / face.Width, height / face.Height);
+        return double.IsFinite(scale) ? Math.Max(0, scale) : 0;
+    }
+
+    /// <summary>[S-19680] Whether a text of <paramref name="size"/> DIP at the face's own size is drawn with the face at <paramref name="scale"/>: at the floor (WR-14: 9) or over it.</summary>
+    public static bool Draws(double size, double scale) => size * scale >= ScaleFloor.Text - FaceFloor.Hair;
+
+    /// <summary>
+    /// [S-19680] Whether the line under the value is drawn with the face at <paramref name="scale"/>: where the spec has one and
+    /// it is at least 9 DIP itself. Under that the value alone stands centred in the ring (<see cref="TextTop(GaugeSpec, bool)"/>).
+    /// </summary>
+    public static bool Titled(GaugeSpec spec, double scale) => spec.Title && Draws(FamilyType.Caption.FontSize, scale);
+
+    /// <summary>[S-19680] Where the text block's top stands at scale 1, the line under the value drawn or not: the block drawn centred on the ring's centre.</summary>
+    public static double TextTop(GaugeSpec spec, bool titled) => (Natural(spec) - Line - (titled ? LineUnder : 0)) / 2;
 
     /// <summary>
     /// [S-17844] [S-17840] The gauge's sizing: its face in the card's inset at its natural, from its least scale to the widest
@@ -145,8 +172,8 @@ public static class GaugeLayout
     }
 
     /// <summary>
-    /// [S-17842] The face's parts as a kind states them (<see cref="FaceParts"/>): the ring's box with the value at 28 and its
-    /// Caption line inside it; at its least every part is drawn.
+    /// [S-17842] [S-19680] The face's parts as a kind states them (<see cref="FaceParts"/>): the ring's box with the value at 28
+    /// and its Caption line inside it, the line giving way under its floor (<see cref="Titled"/>).
     /// </summary>
     public static FaceParts Parts(GaugeSpec spec)
     {
