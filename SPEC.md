@@ -555,7 +555,9 @@ Owning files: `Themia.Core/Widgets/WidgetLiveness.cs`, `Themia.Core/Widgets/Fold
   [--per-view] [--dwell ms]` builds a real host and surface off-screen over a detached state holding
   the showcase views and an empty view, switches through every view `rounds` times and prints, after
   each round and a forced collection: working set, private bytes, managed heap, cards alive, views
-  attached against the live widgets, ticker subscriptions, threads and handles, marking a breach LEAK.
+  attached against the live widgets, ticker subscriptions (less the system hub's own and the drive walk's while only
+  the hub's disk source holds it, `DriveService.Hold`), threads and handles, marking a breach LEAK; after the last
+  round every view and card still alive is a LEAK too, and each breach fails the check.
   `--per-view` prints each view's cost while shown; `--show` measures one view and draws it, then
   with every list scrolled to its end. `--busy` is the long-running desktop on two displays ([S-6601]).
 - **[S-1884]** Debug builds keep a weak census of every card and attached view (`LiveCensus`) for the

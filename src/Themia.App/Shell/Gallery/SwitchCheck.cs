@@ -260,9 +260,12 @@ internal static class SwitchCheck
                 Say($"  {name,-28} {growth / Math.Max(1, rounds - 1),7:0.0} MB private while shown");
             }
 
+            // [S-1884] The empty view is shown: a view or card still alive is a leak, each kind of them a failure.
             Collect();
-            Say("views still alive after the last round: " + string.Join(", ", LiveCensus.LiveViews().Select(v => $"{v.Type} x{v.Count}")));
-            Say("cards still alive after the last round: " + string.Join(", ", LiveCensus.LiveCardKinds().Select(v => $"{v.Type} x{v.Count}")));
+            var views = LiveCensus.LiveViews();
+            var cards = LiveCensus.LiveCardKinds();
+            report.Say("views still alive after the last round: " + string.Join(", ", views.Select(v => $"{v.Type} x{v.Count}")) + (views.Count > 0 ? "  LEAK" : string.Empty), views.Count);
+            report.Say("cards still alive after the last round: " + string.Join(", ", cards.Select(v => $"{v.Type} x{v.Count}")) + (cards.Count > 0 ? "  LEAK" : string.Empty), cards.Count);
         }
         catch (Exception ex)
         {
@@ -381,9 +384,10 @@ internal static class SwitchCheck
         var live = WidgetLiveness.Live(host.State, [DisplayId, SecondId], FeatureSet.None).Count;
         var cards = LiveCensus.LiveCards();
 
-        // [S-2511] The system hub's one subscription is its own ([S-2503]), not a widget's.
+        // [S-2511] The system hub's one subscription is its own ([S-2503]), not a widget's; so is the drive walk's while
+        // only the hub's disk source holds it ([S-4655]: the meter is read from start, whatever view is shown).
         var system = AppServices.System;
-        var hubTicks = system is { HoldsTicker: true } ? 1 : 0;
+        var hubTicks = (system is { HoldsTicker: true } ? 1 : 0) + (Themia.App.Services.Drives.DriveService.TicksForTheHubAlone ? 1 : 0);
         var leak = !(cards == expected && LiveCensus.Attached == live && host.Ticker.SubscriptionCount - hubTicks <= live);
         var verdict = leak ? "  LEAK" : string.Empty;
 
