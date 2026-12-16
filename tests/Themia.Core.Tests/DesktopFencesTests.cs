@@ -80,7 +80,7 @@ public sealed class DesktopFencesTests
         // Set to All: what it lacks is laid in, never the fenced item a second time.
         home.DesktopIcons = ViewDesktopIcons.Chosen;
         DesktopViews.Set(home, ViewDesktopIcons.All);
-        Assert.Empty(DesktopViews.Fill(home, [File("a.txt"), File("b.txt")], Screen, (90, 100), Create));
+        Assert.Empty(DesktopViews.Fill(home.OnlyLayout(), [File("a.txt"), File("b.txt")], Screen, (90, 100), Create));
         Assert.Equal(["b.txt"], FreeKeys(home));
     }
 
@@ -109,7 +109,7 @@ public sealed class DesktopFencesTests
         home.Widgets.AddRange([target, other, Icon("a.txt", new FracRect(0, 0, 0.09, 0.125))]);
         work.Widgets.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
 
-        var added = DesktopFences.MoveIn(home, "f", [Desk + "a.txt", Desk + "b.txt"], 1, Make);
+        var added = DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "a.txt", Desk + "b.txt"], 1, Make);
 
         Assert.Equal(2, added);
         Assert.Equal(["x.txt", "a.txt", "b.txt", "y.txt"], Names(target));
@@ -131,13 +131,13 @@ public sealed class DesktopFencesTests
         home.Widgets.Add(fence);
 
         // "a" dropped before "d" (index 3 of the order as shown): it goes between c and d.
-        Assert.Equal(0, DesktopFences.MoveIn(home, "f", [Desk + "a"], 3, Make));
+        Assert.Equal(0, DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "a"], 3, Make));
         Assert.Equal(["b", "c", "a", "d"], Names(fence));
 
         // To the end, and to the front.
-        DesktopFences.MoveIn(home, "f", [Desk + "b"], 99, Make);
+        DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "b"], 99, Make);
         Assert.Equal(["c", "a", "d", "b"], Names(fence));
-        DesktopFences.MoveIn(home, "f", [Desk + "d"], -5, Make);
+        DesktopFences.MoveIn(home.OnlyLayout(), "f", [Desk + "d"], -5, Make);
         Assert.Equal(["d", "c", "a", "b"], Names(fence));
     }
 
@@ -147,7 +147,7 @@ public sealed class DesktopFencesTests
         var home = ViewState.Create("Home");
         home.Widgets.Add(Icon("a.txt", new FracRect(0, 0, 0.09, 0.125)));
 
-        Assert.Equal(0, DesktopFences.MoveIn(home, "nope", [Desk + "a.txt"], 0));
+        Assert.Equal(0, DesktopFences.MoveIn(home.OnlyLayout(), "nope", [Desk + "a.txt"], 0));
         Assert.Equal(["a.txt"], FreeKeys(home));
     }
 
@@ -161,7 +161,7 @@ public sealed class DesktopFencesTests
         home.Widgets.Add(fence);
 
         var left = DesktopFences.TakeOut(home, [Desk + "a.txt"]);
-        var unplaced = DesktopFences.LayFree(home, [File("a.txt")], 0.2, 0.5, Screen, (90, 100), Create);
+        var unplaced = DesktopFences.LayFree(home.OnlyLayout(), [File("a.txt")], 0.2, 0.5, Screen, (90, 100), Create);
 
         Assert.Equal([Desk + "a.txt"], left);
         Assert.Empty(unplaced);
@@ -184,7 +184,7 @@ public sealed class DesktopFencesTests
         home.Widgets.Add(wall);
         home.Widgets.Remove(fence);
 
-        var unplaced = DesktopFences.LayFree(home, [File("a.txt"), File("b.txt"), File("c.txt")], fence.X + 0.045, fence.Y + 0.0625, Screen, (90, 100), Create);
+        var unplaced = DesktopFences.LayFree(home.OnlyLayout(), [File("a.txt"), File("b.txt"), File("c.txt")], fence.X + 0.045, fence.Y + 0.0625, Screen, (90, 100), Create);
 
         Assert.Empty(unplaced);
         var icons = home.Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();

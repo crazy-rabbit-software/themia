@@ -41,22 +41,22 @@ public static class UnplacedItems
     /// <summary>
     /// [S-13713] What a move of icons let go over the open page takes off the view (owner, 2026-11-21: "that way it should also
     /// be possible to move desktop icons back to it"): the desktop items among <paramref name="moving"/> (widget ids of
-    /// <paramref name="view"/>), each by its key, in the move's order, once. An own icon ([S-5600]) stands for no file and is
+    /// <paramref name="layout"/>), each by its key, in the move's order, once. An own icon ([S-5600]) stands for no file and is
     /// listed nowhere, a fence and a card are no icon: none of them. An icon a fence holds counts only when its fence is not
     /// moving too (a fence moves its icons with it, [S-13042]: dragging a fence over the page empties nothing).
     /// </summary>
-    public static IReadOnlyList<string> Taken(ViewState view, IEnumerable<string> moving)
+    public static IReadOnlyList<string> Taken(ViewLayout layout, IEnumerable<string> moving)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(moving);
         var ids = moving.ToList();
-        var fencesMoving = new HashSet<string>(ids.Where(id => view.Find(id)?.Config is IHoldsDesktopItems), StringComparer.Ordinal);
-        var members = DesktopFences.Members(view);
+        var fencesMoving = new HashSet<string>(ids.Where(id => layout.Find(id)?.Config is IHoldsDesktopItems), StringComparer.Ordinal);
+        var members = DesktopFences.Members(layout);
         var keys = new List<string>();
         var seen = new HashSet<string>(DesktopItemKeys.Comparer);
         foreach (var id in ids)
         {
-            if (view.Find(id)?.Config is not IDesktopItemConfig { Item.Length: > 0 } icon
+            if (layout.Find(id)?.Config is not IDesktopItemConfig { Item.Length: > 0 } icon
                 || (members.TryGetValue(id, out var fence) && fencesMoving.Contains(fence.Fence.Widget.Id)))
             {
                 continue;

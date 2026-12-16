@@ -50,11 +50,11 @@ public static class DesktopGrid
         return Blocker(rect, occupied) is null;
     }
 
-    /// <summary>The widgets of <paramref name="view"/> as the room they take, leaving out <paramref name="except"/>.</summary>
-    public static List<FracRect> Occupied(ViewState view, IReadOnlySet<string>? except = null)
+    /// <summary>The widgets of <paramref name="layout"/> as the room they take, leaving out <paramref name="except"/>.</summary>
+    public static List<FracRect> Occupied(ViewLayout layout, IReadOnlySet<string>? except = null)
     {
-        ArgumentNullException.ThrowIfNull(view);
-        return [.. view.Widgets.Where(w => except is null || !except.Contains(w.Id)).Select(w => w.Rect)];
+        ArgumentNullException.ThrowIfNull(layout);
+        return [.. layout.Widgets.Where(w => except is null || !except.Contains(w.Id)).Select(w => w.Rect)];
     }
 
     /// <summary>
@@ -247,13 +247,14 @@ public static class DesktopGrid
             }
 
             // [S-13042] A fence's icons are its own to lay: Auto arrange packs the free ones.
-            var icons = DesktopFences.FreeIcons(view);
+            var layout = view.Layouts[0];
+            var icons = DesktopFences.FreeIcons(layout);
             if (icons.Count == 0)
             {
                 continue;
             }
 
-            var others = view.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
+            var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
             var packed = Pack([.. icons.Select(w => w.Rect)], others, IconSize(cell, surface.Screen), surface.Screen);
             for (var i = 0; i < icons.Count; i++)
             {
@@ -292,24 +293,24 @@ public static class DesktopGrid
     }
 
     /// <summary>
-    /// [S-5593] [S-13972] One view's desktop icons when the desktop's cell changes from <paramref name="from"/> to
+    /// [S-5593] [S-13972] One layout's desktop icons when the desktop's cell changes from <paramref name="from"/> to
     /// <paramref name="to"/> (in DIPs: another icon size, another icon layout, or both): its free icons (<see cref="DesktopFences.FreeIcons"/>)
     /// keep their arrangement at the new box by <see cref="Rescale"/>, round every other widget of the view, a fence where it
     /// stands once laid on the new box (<see cref="FenceCells.Snap"/>); a fence's icons are its fence's to lay
     /// (<see cref="DesktopFences.Lay"/>, which the host runs in the same change). The one path every change of the cell takes.
     /// Returns whether any icon moved.
     /// </summary>
-    public static bool Rebox(ViewState view, SizeDip from, SizeDip to, ScreenMetrics screen)
+    public static bool Rebox(ViewLayout layout, SizeDip from, SizeDip to, ScreenMetrics screen)
     {
-        ArgumentNullException.ThrowIfNull(view);
-        var icons = DesktopFences.FreeIcons(view);
+        ArgumentNullException.ThrowIfNull(layout);
+        var icons = DesktopFences.FreeIcons(layout);
         if (icons.Count == 0)
         {
             return false;
         }
 
         var box = IconSize(to, screen);
-        var others = view.Widgets.Where(w => w.Config is not IDesktopItemConfig)
+        var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig)
             .Select(w => w.Config is IHoldsDesktopItems fence ? FenceCells.Snap(w.Rect, fence.RolledUp, screen, box) : w.Rect).ToList();
         var rescaled = Rescale([.. icons.Select(w => w.Rect)], others, IconSize(from, screen), box, screen);
         var moved = false;

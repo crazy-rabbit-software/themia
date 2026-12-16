@@ -36,14 +36,14 @@ public static class DesktopPicks
     }
 
     /// <summary>
-    /// The ids of the widgets of <paramref name="view"/> the selection holds, in the view's order.
+    /// The ids of the widgets of <paramref name="layout"/> the selection holds, in the layout's order.
     /// </summary>
-    public static List<string> Selected(ViewState view, DesktopSelection selection, Func<WidgetInstance, string?> keyOf)
+    public static List<string> Selected(ViewLayout layout, DesktopSelection selection, Func<WidgetInstance, string?> keyOf)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(keyOf);
-        return [.. view.Widgets.Where(w => keyOf(w) is { } key && selection.IsSelected(key)).Select(w => w.Id)];
+        return [.. layout.Widgets.Where(w => keyOf(w) is { } key && selection.IsSelected(key)).Select(w => w.Id)];
     }
 
     /// <summary>
@@ -68,24 +68,24 @@ public static class DesktopPicks
 
     /// <summary>
     /// [S-11879] What a move of the widget <paramref name="heldId"/> on the locked desktop carries: every
-    /// selected widget of <paramref name="view"/>, icons and cards alike, when the held one is selected; the
+    /// selected widget of <paramref name="layout"/>, icons and cards alike, when the held one is selected; the
     /// held one alone otherwise. The held one is always in it.
     /// [S-12950] With Lock widgets on (<paramref name="lockWidgets"/>) only desktop icons move
     /// (<see cref="WidgetLock.Movable"/>): a mixed selection's widgets stay put; a held widget never starts a move.
     /// </summary>
-    public static List<string> Moving(ViewState view, DesktopSelection selection, string heldId, Func<WidgetInstance, string?> keyOf, bool lockWidgets = false)
+    public static List<string> Moving(ViewLayout layout, DesktopSelection selection, string heldId, Func<WidgetInstance, string?> keyOf, bool lockWidgets = false)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(heldId);
-        var held = view.Widgets.Find(w => string.Equals(w.Id, heldId, StringComparison.Ordinal));
+        var held = layout.Widgets.Find(w => string.Equals(w.Id, heldId, StringComparison.Ordinal));
         var selected = held is not null && Selects(selection, held, keyOf);
-        var ids = selected ? Selected(view, selection, keyOf) : [];
+        var ids = selected ? Selected(layout, selection, keyOf) : [];
         if (!ids.Contains(heldId, StringComparer.Ordinal))
         {
             ids.Add(heldId);
         }
 
-        return WidgetLock.Movable(view, ids, lockWidgets, editMode: false);
+        return WidgetLock.Movable(layout, ids, lockWidgets, editMode: false);
     }
 }
 

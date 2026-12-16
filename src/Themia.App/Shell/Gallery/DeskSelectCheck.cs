@@ -407,14 +407,14 @@ internal static partial class DeskSelectCheck
                 var fenceCard = surface.CardFor(items[Index("fence")].Widget.Id)!;
                 var twinKey = KeyOf("twinP");
                 await MoveAsync("twinP", held => fenceCard.TransformToVisual((UIElement)held.Parent).TransformPoint(new Point(fenceCard.ActualWidth * 0.25, fenceCard.ActualHeight * 0.55)), "fence",
-                    () => Themia.Core.Desktop.DesktopFences.Holding(running.State.Views[0], twinKey) is not null).ConfigureAwait(true);
+                    () => Themia.Core.Desktop.DesktopFences.Holding(surface.Layout, twinKey) is not null).ConfigureAwait(true);
 
                 // [S-13047] The regression: twinU moved onto twinP in the fence (an icon there that takes drops) was handed to the
                 // shell's drag halfway in, its picture swapped; now it lands on twinP's cell by the move, the picture the same.
                 var fenced = Card("twinP");
                 var twinUKey = KeyOf("twinU");
                 await MoveAsync("twinU", held => fenced.TransformToVisual((UIElement)held.Parent).TransformPoint(new Point(fenced.ActualWidth * 0.8, fenced.ActualHeight * 0.55)), "fence-icon",
-                    () => Themia.Core.Desktop.DesktopFences.Holding(running.State.Views[0], twinUKey) is not null,
+                    () => Themia.Core.Desktop.DesktopFences.Holding(surface.Layout, twinUKey) is not null,
                     via: held => fenceCard.TransformToVisual((UIElement)held.Parent).TransformPoint(new Point(fenceCard.ActualWidth * 0.5, 12))).ConfigureAwait(true);
                 var before = Model(Index("iconA")).Rect;
                 await MoveAsync("iconA", held => new Point(metrics.Width * 0.79, metrics.Height * 0.16), "free", () => Model(Index("iconA")).Rect != before).ConfigureAwait(true);
@@ -499,7 +499,7 @@ internal static partial class DeskSelectCheck
                 var freeBefore = (Model(Index("iconA")).Rect, Model(Index("iconB")).Rect);
                 await MoveSeveralAsync("iconB", ["iconA"], held => new Point(metrics.Width * 0.92, metrics.Height * 0.45), "free",
                     () => Model(Index("iconA")).Rect != freeBefore.Item1 && Model(Index("iconB")).Rect != freeBefore.Item2).ConfigureAwait(true);
-                bool Fenced(string name) => Themia.Core.Desktop.DesktopFences.Holding(running.State.Views[0], KeyOf(name)) is not null;
+                bool Fenced(string name) => Themia.Core.Desktop.DesktopFences.Holding(surface.Layout, KeyOf(name)) is not null;
                 await MoveSeveralAsync("twinU", ["twinP"], held => new Point(metrics.Width * 0.90, metrics.Height * 0.80), "out",
                     () => !Fenced("twinU") && !Fenced("twinP")).ConfigureAwait(true);
                 await MoveSeveralAsync("twinP", ["twinU"], held => fenceCard.TransformToVisual((UIElement)held.Parent).TransformPoint(new Point(fenceCard.ActualWidth * 0.3, fenceCard.ActualHeight * 0.5)), "fence",
@@ -690,7 +690,7 @@ internal static partial class DeskSelectCheck
                 var homeViewId = running.State.Views[0].Id;
                 bool Listed(string key) => host.UnplacedDesktopItems(homeViewId).Any(i => DesktopItemKeys.Comparer.Equals(i.Key, key));
                 bool OnView(string key) => Themia.Core.Desktop.DesktopViews.Shown(running.State.Views[0]).Contains(key);
-                bool InFence(string key) => Themia.Core.Desktop.DesktopFences.Holding(running.State.Views[0], key) is not null;
+                bool InFence(string key) => Themia.Core.Desktop.DesktopFences.Holding(surface.Layout, key) is not null;
                 WidgetCard? CardOfKey(string key) => running.State.Views[0].Widgets.FirstOrDefault(w => w.Config is IDesktopItemConfig c && DesktopItemKeys.Comparer.Equals(c.Item, key)) is { } w
                     ? surface.CardFor(w.Id)
                     : null;

@@ -57,7 +57,7 @@ public sealed class UnplacedItemsTests
         // A file arrives in the desktop folder: listed; placed on the view: gone; its icon removed again: back.
         listing.Add(File("b.txt"));
         Assert.Equal(["a.txt", "b.txt"], Names(UnplacedItems.Of(home, listing)));
-        Assert.Empty(DesktopViews.Fill(home, [listing[0]], Screen, (90, 100), Create));
+        Assert.Empty(DesktopViews.Fill(home.OnlyLayout(), [listing[0]], Screen, (90, 100), Create));
         Assert.Equal(["b.txt"], Names(UnplacedItems.Of(home, listing)));
         DesktopViews.Hide(home, [Desk + "a.txt"]);
         Assert.Equal(["a.txt", "b.txt"], Names(UnplacedItems.Of(home, listing)));
@@ -105,7 +105,7 @@ public sealed class UnplacedItemsTests
         home.Widgets.Add(Icon("standing.txt", new FracRect(0, 0, 0.09, 0.125)));
         DesktopItem[] picked = [File("c.txt"), File("a.txt"), File("b.txt")];
 
-        Assert.Empty(DesktopViews.Fill(home, picked, Screen, (90, 100), Create));
+        Assert.Empty(DesktopViews.Fill(home.OnlyLayout(), picked, Screen, (90, 100), Create));
 
         // In the desktop's order, at the first free cells in reading order (Auto arrange's and an arrival's, [S-11876]):
         // along the top row after the icon already there, none over another.
@@ -247,12 +247,12 @@ public sealed class UnplacedItemsTests
         var fence = Fence("f", FenceSource.Held, "c.txt");
         home.Widgets.AddRange([a, b, own, card, fenced, fence]);
 
-        Assert.Equal([Desk + "b.txt", Desk + "a.txt"], UnplacedItems.Taken(home, [b.Id, own.Id, card.Id, a.Id, a.Id]));
+        Assert.Equal([Desk + "b.txt", Desk + "a.txt"], UnplacedItems.Taken(home.OnlyLayout(), [b.Id, own.Id, card.Id, a.Id, a.Id]));
 
         // An icon out of its fence (the fence stays) is taken; with its fence moving it is the fence's, not taken.
-        Assert.Equal([Desk + "c.txt"], UnplacedItems.Taken(home, [fenced.Id]));
-        Assert.Empty(UnplacedItems.Taken(home, [fence.Id, fenced.Id]));
-        Assert.Empty(UnplacedItems.Taken(home, ["gone"]));
+        Assert.Equal([Desk + "c.txt"], UnplacedItems.Taken(home.OnlyLayout(), [fenced.Id]));
+        Assert.Empty(UnplacedItems.Taken(home.OnlyLayout(), [fence.Id, fenced.Id]));
+        Assert.Empty(UnplacedItems.Taken(home.OnlyLayout(), ["gone"]));
     }
 
     [Fact]
@@ -273,7 +273,7 @@ public sealed class UnplacedItemsTests
 
         // Not shown (any more): nothing leaves. Placed again (the page's drag, a double-click): off the list again.
         Assert.Empty(UnplacedItems.Unplace(home, [Desk + "a.txt"]));
-        Assert.Empty(DesktopViews.Fill(home, [listing[0]], Screen, (90, 100), Create));
+        Assert.Empty(DesktopViews.Fill(home.OnlyLayout(), [listing[0]], Screen, (90, 100), Create));
         Assert.Equal(["c.txt"], Names(UnplacedItems.Of(home, listing)));
     }
 

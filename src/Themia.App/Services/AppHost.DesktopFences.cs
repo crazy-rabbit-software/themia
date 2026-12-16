@@ -59,18 +59,18 @@ internal sealed partial class AppHost : IDesktopFences
                 continue;
             }
 
-            foreach (var on in DesktopFences.On(view))
+            foreach (var fence in view.Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>())
             {
-                if (on.Fence.Sort is { } by && on.Fence.Items.Count > 1 && Order(on.Fence.Items, by) is var ordered && !ordered.SequenceEqual(on.Fence.Items, DesktopItemKeys.Comparer))
+                if (fence.Sort is { } by && fence.Items.Count > 1 && Order(fence.Items, by) is var ordered && !ordered.SequenceEqual(fence.Items, DesktopItemKeys.Comparer))
                 {
-                    on.Fence.Items = [.. ordered];
+                    fence.Items = [.. ordered];
                 }
             }
 
             foreach (var layout in view.Layouts)
             {
                 var screen = MetricsOf(layout) ?? new ScreenMetrics(0, 0);
-                DesktopFences.Lay(layout.View, screen, screen.IsUsable ? DeskIconSize(screen) : (0, 0));
+                DesktopFences.Lay(layout, screen, screen.IsUsable ? DeskIconSize(screen) : (0, 0));
             }
         }
     }
@@ -126,7 +126,7 @@ internal sealed partial class AppHost : IDesktopFences
         ArgumentNullException.ThrowIfNull(layout);
         if (_writing > 0)
         {
-            return FenceIndex.Of(layout.View);
+            return FenceIndex.Of(layout);
         }
 
         if (_fenceIndexes.TryGetValue(layout, out var kept) && ReferenceEquals(kept.Widgets, layout.Widgets) && kept.Count == layout.Widgets.Count)
@@ -134,7 +134,7 @@ internal sealed partial class AppHost : IDesktopFences
             return kept.Index;
         }
 
-        var index = FenceIndex.Of(layout.View);
+        var index = FenceIndex.Of(layout);
         _fenceIndexes[layout] = (index, layout.Widgets, layout.Widgets.Count);
         return index;
     }
@@ -168,7 +168,7 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var screen = MetricsOf(at.View.Layouts[0]) ?? DeskPrimaryScreen;
+        var screen = MetricsOf(at.Layout) ?? DeskPrimaryScreen;
         var before = at.Fence.Widget.Rect;
         Mutate(_ =>
         {
@@ -195,7 +195,7 @@ internal sealed partial class AppHost : IDesktopFences
         }, undo: null);
 
         // [S-13028] The roll glides on every display that shows the fence's view.
-        foreach (var surface in _windows.Where(w => Shows(w, at.View.Layouts[0])))
+        foreach (var surface in _windows.Where(w => Shows(w, at.Layout)))
         {
             surface.GlideCard(at.Fence.Widget.Id, before);
         }
@@ -204,7 +204,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// <summary>[S-13043] The fence's body by whole rows: its icons move by a row's boxes, on the grid. Not an undo step: a look.</summary>
     public void Scroll(string fenceId, int rows)
     {
-        if (rows == 0 || DesktopFences.Find(State, fenceId) is not { } at || MetricsOf(at.View.Layouts[0]) is not { IsUsable: true } screen)
+        if (rows == 0 || DesktopFences.Find(State, fenceId) is not { } at || MetricsOf(at.Layout) is not { IsUsable: true } screen)
         {
             return;
         }
@@ -230,9 +230,8 @@ internal sealed partial class AppHost : IDesktopFences
             return false;
         }
 
-        var view = State.ViewForMonitor(surface.Monitor.Id);
         var (x, y) = Fraction(dip, metrics);
-        foreach (var on in DesktopFences.On(view).Reverse())
+        foreach (var on in DesktopFences.On(ShownLayout(State.ViewForMonitor(surface.Monitor.Id), surface.Surface)).Reverse())
         {
             var r = on.Widget.Rect;
             if (!on.Fence.RolledUp && on.Fence.Source != FenceSource.Search && x >= r.X && x < r.X + r.W && y >= r.Y && y < r.Y + r.H)
@@ -273,36 +272,36 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var (view, widget, fence) = (at.View, at.Fence.Widget, at.Fence.Fence);
+        var (layout, widget, fence) = (at.Layout, at.Fence.Widget, at.Fence.Fence);
         var count = fence.Items.Count;
         Mutate(_ =>
         {
-            view.Widgets.Remove(widget);
+            layout.View.Widgets.Remove(widget);
             if (putBack)
             {
-                PutBackFenceItems(view, widget);
+                PutBackFenceItems(layout, widget);
             }
             else
             {
-                DesktopViews.Hide(view, fence.Items);
+                DesktopViews.Hide(layout.View, fence.Items);
             }
         }, undo: UndoAction.Delete);
         OfferUndo(putBack && count > 0 ? Str.Desktop_Fence_Removed.Plural(count) : Str.Shell_Undo_DeletedWidgets.Plural(1));
     }
 
     /// <summary>
-    /// [S-13009] The items of <paramref name="fence"/>, just taken off <paramref name="view"/>, back on its free desktop where
+    /// [S-13009] The items of <paramref name="fence"/>, just taken off <paramref name="layout"/>, back on its free desktop where
     /// it stood (<see cref="DesktopFences.PutBack"/>). Inside the caller's change.
     /// </summary>
-    private void PutBackFenceItems(ViewState view, WidgetInstance fence)
+    private void PutBackFenceItems(ViewLayout layout, WidgetInstance fence)
     {
         if (ItemKind is not { } kind)
         {
             return;
         }
 
-        var screen = MetricsOf(view.Layouts[0]) ?? DeskPrimaryScreen;
-        var left = DesktopFences.PutBack(view, fence, screen, DeskIconSize(screen), (DeskCellDip.Width, DeskCellDip.Height),
+        var screen = MetricsOf(layout) ?? DeskPrimaryScreen;
+        var left = DesktopFences.PutBack(layout, fence, screen, DeskIconSize(screen), (DeskCellDip.Width, DeskCellDip.Height),
             key => HostDesktopItems.Instance.Find(key), (item, rect) => NewItemWidget(kind.Id, item, rect));
         if (left.Count > 0)
         {
@@ -330,7 +329,7 @@ internal sealed partial class AppHost : IDesktopFences
             return false;
         }
 
-        Mutate(_ => DesktopFences.MoveIn(at.View, fenceId, listed, at.Fence.Fence.Items.Count, FenceIcon), undo: UndoAction.Move);
+        Mutate(_ => DesktopFences.MoveIn(at.Layout, fenceId, listed, at.Fence.Fence.Items.Count, FenceIcon), undo: UndoAction.Move);
         return true;
     }
 
@@ -343,7 +342,7 @@ internal sealed partial class AppHost : IDesktopFences
             return DropEffect.None;
         }
 
-        ExpectLanding(new DesktopLandingHint(at.View.Id, null, null, DropNames(drag), Fence: fenceId));
+        ExpectLanding(new DesktopLandingHint(at.Layout.View.Id, null, null, DropNames(drag), Fence: fenceId));
         var effect = drag.ForwardDrop(desktop, DropEffect.None);
         NoteDropUndo(effect, drag.Paths);
         return effect;
@@ -366,7 +365,7 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        ExpectLanding(new DesktopLandingHint(at.View.Id, null, null, [name], Renames: true, Fence: fenceId) { Undo = DesktopFileUndoKind.NewFolder });
+        ExpectLanding(new DesktopLandingHint(at.Layout.View.Id, null, null, [name], Renames: true, Fence: fenceId) { Undo = DesktopFileUndoKind.NewFolder });
     }
 
     // ---- making a fence ([S-13007], [S-13008]) ----------------------------------------------------
@@ -419,7 +418,7 @@ internal sealed partial class AppHost : IDesktopFences
         var view = State.ViewForMonitor(surface.Monitor.Id);
         var set = new HashSet<string>(keys, DesktopItemKeys.Comparer);
         var free = DesktopViews.Free(view);
-        var rects = view.Widgets.Where(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && set.Contains(c.Item) && free.Contains(c.Item)).Select(w => w.Rect).ToList();
+        var rects = ShownLayout(view, surface.Surface).Widgets.Where(w => w.Config is IDesktopItemConfig { Item.Length: > 0 } c && set.Contains(c.Item) && free.Contains(c.Item)).Select(w => w.Rect).ToList();
         if (rects.Count == 0)
         {
             // Every one is in a fence already: the new one stands at the menu's place.
@@ -463,7 +462,7 @@ internal sealed partial class AppHost : IDesktopFences
             view.Widgets.Add(widget);
             if (keys.Count > 0)
             {
-                DesktopFences.MoveIn(view, widget.Id, keys, 0, FenceIcon);
+                DesktopFences.MoveIn(EditLayout(view, surface.Surface), widget.Id, keys, 0, FenceIcon);
             }
         }, undo: UndoAction.Add);
         Log.Info(Scope, $"a fence was made with {keys.Count} item(s)");
@@ -482,7 +481,7 @@ internal sealed partial class AppHost : IDesktopFences
     /// </summary>
     internal FenceCellsDip Cells(string fenceId, ScreenMetrics? on)
     {
-        if (DesktopFences.Find(State, fenceId) is not { } at || (on ?? MetricsOf(at.View.Layouts[0])) is not { IsUsable: true } screen)
+        if (DesktopFences.Find(State, fenceId) is not { } at || (on ?? MetricsOf(at.Layout)) is not { IsUsable: true } screen)
         {
             return new FenceCellsDip(FenceGrid.TitleDip, DeskCellDip);
         }
@@ -544,10 +543,10 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        foreach (var (view, keys) in DesktopFences.Collect(state, listing, FenceIcon))
+        foreach (var (layout, keys) in DesktopFences.Collect(state, listing, FenceIcon))
         {
             var items = keys.Select(key => HostDesktopItems.Instance.Find(key)).OfType<DesktopItem>().ToList();
-            var left = DesktopFences.LetGo(view, items, null, null, MetricsOf(view.Layouts[0]) ?? DeskPrimaryScreen, (DeskCellDip.Width, DeskCellDip.Height),
+            var left = DesktopFences.LetGo(layout, items, null, null, MetricsOf(layout) ?? DeskPrimaryScreen, (DeskCellDip.Width, DeskCellDip.Height),
                 (item, rect) => NewItemWidget(kind.Id, item, rect));
             if (left.Count > 0)
             {

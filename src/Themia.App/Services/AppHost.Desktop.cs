@@ -93,7 +93,7 @@ internal sealed partial class AppHost
 
             // [S-11887] The view's icons as one arrangement: no two overlap, none lands on a widget. [S-13042] A fence's
             // icons are laid by their fence at the new box: the free ones rescale.
-            DesktopGrid.Rebox(view, from, to, metrics);
+            DesktopGrid.Rebox(ShownLayout(view, surface), from, to, metrics);
         }
 
         Log.Info(Scope, $"desktop icons are {size}, {layout} now");
@@ -263,7 +263,7 @@ internal sealed partial class AppHost
                 made[item.Key] = widget.Id;
                 return widget;
             },
-            spots, viewId => State.FindView(viewId) is { } shown ? MetricsOf(shown.Layouts[0]) : null);
+            spots, MetricsOf);
 
         // [S-5552] New ›'s arrival, if it landed, is renamed once this change is applied.
         for (var i = 0; i < spots.Count && i < plan.Arrivals.Count; i++)
@@ -301,9 +301,10 @@ internal sealed partial class AppHost
             return;
         }
 
-        var shown = surfaces.Select(s => new DesktopShownView(s.ViewId, s.Screen)).ToList();
-        DesktopShownView? primary = alive.FirstOrDefault(w => w.Monitor.IsPrimary) is { } main
-            ? new DesktopShownView(main.CurrentViewId, main.Metrics)
+        var shown = surfaces.Where(s => State.FindView(s.ViewId) is not null)
+            .Select(s => new DesktopShownView(ShownLayout(State.FindView(s.ViewId)!, s), s.Screen)).ToList();
+        DesktopShownView? primary = alive.FirstOrDefault(w => w.Monitor.IsPrimary) is { } main && State.FindView(main.CurrentViewId) is { } mainView
+            ? new DesktopShownView(ShownLayout(mainView, main.Surface), main.Metrics)
             : null;
         var plan = DesktopDisplays.Plan(State, [.. _displays.Select(d => d.Id)], shown, primary, HostDesktopItems.Instance.Items, (DeskCellDip.Width, DeskCellDip.Height));
         if (plan.Changes(State))

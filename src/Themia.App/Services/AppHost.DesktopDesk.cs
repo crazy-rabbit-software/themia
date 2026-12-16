@@ -177,15 +177,15 @@ internal sealed partial class AppHost : IDesktopDesk
     public bool DeskSelects(WidgetInstance widget) => DesktopPicks.Selects(_desk, widget, DeskKey);
 
     /// <summary>
-    /// [S-11879] A move on the locked desktop begins on <paramref name="heldId"/> in <paramref name="view"/>:
+    /// [S-11879] A move on the locked desktop begins on <paramref name="heldId"/> in <paramref name="layout"/>:
     /// what it carries (<see cref="DesktopPicks.Moving"/>), and the press that began it no longer narrows
     /// the selection on its release.
     /// </summary>
-    public List<string> DeskMoving(ViewState view, string heldId)
+    public List<string> DeskMoving(ViewLayout layout, string heldId)
     {
         LayoutDesk();
         _desk.CancelPress();
-        return DesktopPicks.Moving(view, _desk, heldId, DeskKey, State.Preferences.LockWidgets);
+        return DesktopPicks.Moving(layout, _desk, heldId, DeskKey, State.Preferences.LockWidgets);
     }
 
     /// <summary>[S-11878] Whether a move of <paramref name="widgets"/> gives another target anything: a desktop item's file, an own icon's path target.</summary>
@@ -661,7 +661,7 @@ internal sealed partial class AppHost : IDesktopDesk
             if (into is null && fence is not null && DesktopFences.Find(State, fence) is { } fenced)
             {
                 // [S-13005] Into a fence: what arrives lands in it.
-                ExpectLanding(new DesktopLandingHint(fenced.View.Id, null, null, names, Fence: fence) { Undo = undo, Sources = content.Paths });
+                ExpectLanding(new DesktopLandingHint(fenced.Layout.View.Id, null, null, names, Fence: fence) { Undo = undo, Sources = content.Paths });
             }
             else if (into is null && surface is not null)
             {
@@ -754,9 +754,9 @@ internal sealed partial class AppHost : IDesktopDesk
             return widgetId;
         }
 
-        foreach (var view in State.Views)
+        foreach (var layout in State.Views.SelectMany(v => v.Layouts))
         {
-            if (view.Find(widgetId)?.Config is IDesktopItemConfig { Item.Length: > 0 } icon && DesktopFences.Holding(view, icon.Item) is { } fence)
+            if (layout.Find(widgetId)?.Config is IDesktopItemConfig { Item.Length: > 0 } icon && DesktopFences.Holding(layout, icon.Item) is { } fence)
             {
                 return fence.Widget.Id;
             }
@@ -1054,7 +1054,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
         var sourceView = State.ViewForMonitor(sourceSurface.Monitor.Id);
         var targetView = State.ViewForMonitor(target.Monitor.Id);
-        var moving = sourceView.Widgets.Where(w => DeskKey(w) is { } key && drag.Keys.Contains(key)).ToList();
+        var moving = ShownLayout(sourceView, sourceSurface.Surface).Widgets.Where(w => DeskKey(w) is { } key && drag.Keys.Contains(key)).ToList();
         var held = moving.FindIndex(w => DesktopItemKeys.Comparer.Equals(DeskKey(w), drag.Held));
         if (moving.Count == 0 || held < 0)
         {
@@ -1090,7 +1090,7 @@ internal sealed partial class AppHost : IDesktopDesk
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
         if (moving.TrueForAll(w => w.Config is IDesktopItemConfig))
         {
-            var cell = DesktopFences.DropCell(targetView, spots[held], to, DeskIconSize(to), ids);
+            var cell = DesktopFences.DropCell(ShownLayout(targetView, target.Surface), spots[held], to, DeskIconSize(to), ids);
             var (dx, dy) = (cell.X - spots[held].X, cell.Y - spots[held].Y);
             spots = [.. spots.Select(r => r with { X = r.X + dx, Y = r.Y + dy })];
         }
@@ -1116,7 +1116,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
             // [S-13041] [S-16461] Into a fence or out of one, all of them by where the held icon lands; one that left its view
             // leaves its fence there.
-            DesktopFences.Land(targetView, ids, moving[held].Id, to, DeskIconSize(to));
+            DesktopFences.Land(EditLayout(targetView, target.Surface), ids, moving[held].Id, to, DeskIconSize(to));
         }, undo: UndoAction.Move);
     }
 
@@ -1135,11 +1135,11 @@ internal sealed partial class AppHost : IDesktopDesk
             return;
         }
 
-        var view = State.ViewForMonitor(surface.Monitor.Id);
+        var layout = ShownLayout(State.ViewForMonitor(surface.Monitor.Id), surface.Surface);
         var widgets = new Dictionary<string, WidgetInstance>(DesktopItemKeys.Comparer);
 
         // [S-13042] A fence's icons are its own to order (its Sort by): the free ones are sorted.
-        foreach (var widget in DesktopFences.FreeIcons(view))
+        foreach (var widget in DesktopFences.FreeIcons(layout))
         {
             if (widget.Config is IDesktopItemConfig config)
             {
@@ -1160,7 +1160,7 @@ internal sealed partial class AppHost : IDesktopDesk
                 ? new DesktopItem(pair.Key, own.OwnName, DesktopItemKind.File)
                 : new DesktopItem(pair.Key, DesktopItemKeys.FallbackName(pair.Key), DesktopItemKind.File)));
         var ordered = DesktopSort.Order(items, by, item => SortFacts(item, widgets));
-        var others = view.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
+        var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
         var cells = DesktopSort.Arrange(ordered.Count, others, DeskIconSize(metrics), metrics);
 
         Mutate(state =>

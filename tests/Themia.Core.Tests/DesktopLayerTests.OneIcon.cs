@@ -83,7 +83,7 @@ public sealed partial class DesktopLayerTests
         var view = ViewState.Create("Home");
         view.Widgets.Add(Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07)));
 
-        var unplaced = DesktopFences.LayFree(view, [File("a.lnk"), File("b.lnk")], null, null, Screen, (90, 100), Create);
+        var unplaced = DesktopFences.LayFree(view.OnlyLayout(), [File("a.lnk"), File("b.lnk")], null, null, Screen, (90, 100), Create);
 
         Assert.Empty(unplaced);
         Assert.Equal([Desk + "a.lnk", Desk + "b.lnk"], Keys(view));

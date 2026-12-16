@@ -93,7 +93,7 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
         home.Widgets.AddRange(HomeWidgets.Select((r, k) => new WidgetInstance { Id = "card" + k, Config = new CardConfig(), Rect = r }));
         home.Widgets.AddRange(HomeIcons.Select(i => new WidgetInstance { Id = i.Id, Config = new DeskIconFake { Target = "shell:" + i.Id }, Rect = Dip(60, i.Y, 48, 64) }));
 
-        var shown = new DesktopShownView(home.Id, Owner);
+        var shown = new DesktopShownView(home.OnlyLayout(), Owner);
         var plan = DesktopDisplays.Plan(state, ["main"], [shown], shown, [], (76, 100));
         DesktopDisplays.Apply(state, plan, (_, _) => throw new InvalidOperationException("no stand-in here"));
 

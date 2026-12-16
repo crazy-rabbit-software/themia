@@ -162,7 +162,7 @@ public sealed partial class DesktopLayerTests
         var state = ThreeViews(out _, out var chosen, out var none);
         chosen.Widgets.Add(Widget(Desk + "a.txt", new FracRect(0.01, 0.0125, 0.09, 0.125)));
 
-        var unplaced = DesktopViews.Fill(chosen, [File("a.txt"), File("b.txt")], Screen, (90, 100), Create);
+        var unplaced = DesktopViews.Fill(chosen.OnlyLayout(), [File("a.txt"), File("b.txt")], Screen, (90, 100), Create);
 
         Assert.Empty(unplaced);
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], Keys(chosen));
@@ -171,7 +171,7 @@ public sealed partial class DesktopLayerTests
         Assert.Equal(0.10, chosen.Widgets[1].Rect.X, 6);
 
         // A None view takes none.
-        Assert.Empty(DesktopViews.Fill(none, [File("a.txt")], Screen, (90, 100), Create));
+        Assert.Empty(DesktopViews.Fill(none.OnlyLayout(), [File("a.txt")], Screen, (90, 100), Create));
         Assert.Empty(none.Widgets);
         Assert.Empty(state.Views[0].Widgets);
     }
@@ -200,7 +200,7 @@ public sealed partial class DesktopLayerTests
         view.Widgets.Add(Widget(Desk + "b.txt", kept));
 
         Assert.True(DesktopViews.Set(view, ViewDesktopIcons.All));
-        var unplaced = DesktopViews.Fill(view, [File("c.txt"), File("b.txt"), File("a.txt")], Screen, (90, 100), Create);
+        var unplaced = DesktopViews.Fill(view.OnlyLayout(), [File("c.txt"), File("b.txt"), File("a.txt")], Screen, (90, 100), Create);
 
         Assert.Empty(unplaced);
         Assert.Equal([Desk + "b.txt", Desk + "a.txt", Desk + "c.txt"], Keys(view));
@@ -222,7 +222,7 @@ public sealed partial class DesktopLayerTests
         // Back to Chosen it starts empty; back to All every item comes in at the first free spots (the undo of the switch
         // is what brings the old places back).
         Assert.True(DesktopViews.Set(view, ViewDesktopIcons.All));
-        DesktopViews.Fill(view, [File("a.txt")], Screen, (90, 100), Create);
+        DesktopViews.Fill(view.OnlyLayout(), [File("a.txt")], Screen, (90, 100), Create);
         Assert.Equal((0.01, 0.0125), (view.Widgets[1].Rect.X, view.Widgets[1].Rect.Y));
     }
 

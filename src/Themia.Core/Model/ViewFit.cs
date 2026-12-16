@@ -64,7 +64,7 @@ public static class ViewFit
 
         // [S-19353] The free icons round the cards as they now stand, a fence on its new title rows and boxes.
         var box = DesktopGrid.IconSize(iconCell, fitted);
-        var icons = DesktopFences.FreeIcons(layout.View);
+        var icons = DesktopFences.FreeIcons(layout);
         if (icons.Count > 0)
         {
             var others = cards.Select(w => w.Config is IHoldsDesktopItems fence ? FenceCells.Snap(w.Rect, fence.RolledUp, fitted, box) : w.Rect).ToList();

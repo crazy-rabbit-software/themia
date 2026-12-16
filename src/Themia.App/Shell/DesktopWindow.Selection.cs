@@ -139,7 +139,7 @@ internal sealed partial class DesktopWindow
         var layout = Layout;
         var view = layout.View;
         var ids = !EditMode
-            ? _host.DeskMoving(view, card.Model.Id)
+            ? _host.DeskMoving(layout, card.Model.Id)
             : _host.Selection.Contains(card.Model.Id) && string.Equals(_host.Selection.ViewId, view.Id, StringComparison.Ordinal)
                 ? SelectionRules.InView(view, _host.Selection.Ids)
                 : [];
@@ -183,7 +183,7 @@ internal sealed partial class DesktopWindow
             HeldByIcon = heldByIcon,
             Picture = heldByIcon ? DeskDragPicture(card, cards.Count(c => c.Card.View is IDesktopIconView), pressAt) : null,
             Press = pressAt,
-            Takes = heldByIcon && EditMode ? Themia.Core.Desktop.UnplacedItems.Taken(view, cards.Select(c => c.Card.Model.Id)) : [],
+            Takes = heldByIcon && EditMode ? Themia.Core.Desktop.UnplacedItems.Taken(layout, cards.Select(c => c.Card.Model.Id)) : [],
         };
     }
 

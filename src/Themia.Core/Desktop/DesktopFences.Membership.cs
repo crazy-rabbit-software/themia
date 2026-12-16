@@ -15,19 +15,19 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(view);
         var held = new HashSet<string>(DesktopItemKeys.Comparer);
-        foreach (var on in On(view))
+        foreach (var (_, fence) in Holders(view))
         {
-            held.UnionWith(on.Fence.Items);
+            held.UnionWith(fence.Items);
         }
 
         return held;
     }
 
-    /// <summary>[S-13001] The fence of <paramref name="view"/> that holds <paramref name="key"/>, or null.</summary>
-    public static FenceOn? Holding(ViewState view, string key)
+    /// <summary>[S-13001] The fence of <paramref name="layout"/> that holds <paramref name="key"/>, or null.</summary>
+    public static FenceOn? Holding(ViewLayout layout, string key)
     {
-        ArgumentNullException.ThrowIfNull(view);
-        foreach (var on in On(view))
+        ArgumentNullException.ThrowIfNull(layout);
+        foreach (var on in On(layout))
         {
             if (on.Fence.Items.Contains(key, DesktopItemKeys.Comparer))
             {
@@ -39,23 +39,23 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-13041] [S-13047] The fence the widget <paramref name="widgetId"/> of <paramref name="view"/> stands for to the desktop's
+    /// [S-13041] [S-13047] The fence the widget <paramref name="widgetId"/> of <paramref name="layout"/> stands for to the desktop's
     /// own icons: that fence itself, or the fence that holds that icon (its cell); null for any other widget. A move or a drag of
     /// the desktop's icons over either lands on the fence's cells, never in a fenced icon as a drop target.
     /// </summary>
-    public static FenceOn? FenceAt(ViewState view, string widgetId) => FenceIndex.Of(view).FenceAt(widgetId);
+    public static FenceOn? FenceAt(ViewLayout layout, string widgetId) => FenceIndex.Of(layout).FenceAt(widgetId);
 
-    /// <summary>The fence widget <paramref name="fenceId"/> and its view, or null.</summary>
-    public static (ViewState View, FenceOn Fence)? Find(AppState state, string fenceId)
+    /// <summary>The fence widget <paramref name="fenceId"/> and the first layout that places it (its view's first), or null.</summary>
+    public static (ViewLayout Layout, FenceOn Fence)? Find(AppState state, string fenceId)
     {
         ArgumentNullException.ThrowIfNull(state);
-        foreach (var view in state.Views)
+        foreach (var layout in state.Views.SelectMany(v => v.Layouts))
         {
-            foreach (var widget in view.Widgets)
+            foreach (var widget in layout.Widgets)
             {
                 if (string.Equals(widget.Id, fenceId, StringComparison.Ordinal) && widget.Config is IHoldsDesktopItems fence)
                 {
-                    return (view, new FenceOn(widget, fence));
+                    return (layout, new FenceOn(widget, fence));
                 }
             }
         }
@@ -64,7 +64,7 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-13005] [S-13008] <paramref name="keys"/> go into the fence <paramref name="fenceId"/> of <paramref name="view"/>
+    /// [S-13005] [S-13008] <paramref name="keys"/> go into the fence <paramref name="fenceId"/> of <paramref name="layout"/>
     /// before item <paramref name="index"/> of it (clamped; the order of <paramref name="keys"/> kept): each leaves the free
     /// desktop of that view and every other fence there, and one already in this fence moves to the new place. [S-13042]
     /// Its icon is its item widget on that view, kept (the fence lays it on its cell, <see cref="Lay"/>); one with no icon
@@ -72,11 +72,11 @@ public static partial class DesktopFences
     /// icons, shell items' keys aside, are never keys here (the caller passes desktop items only). Returns how many keys the
     /// fence holds that it did not hold before.
     /// </summary>
-    public static int MoveIn(ViewState view, string fenceId, IReadOnlyList<string> keys, int index, Func<string, WidgetInstance?>? icon = null)
+    public static int MoveIn(ViewLayout layout, string fenceId, IReadOnlyList<string> keys, int index, Func<string, WidgetInstance?>? icon = null)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(keys);
-        var target = On(view).FirstOrDefault(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal));
+        var target = On(layout).FirstOrDefault(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal));
         if (target.Fence is null || target.Fence.Source == FenceSource.Search)
         {
             return 0;
@@ -96,13 +96,13 @@ public static partial class DesktopFences
         var at = Math.Clamp(index, 0, items.Count);
         var stays = items.Take(at).Count(key => !set.Contains(key));
 
-        foreach (var on in On(view))
+        foreach (var on in On(layout))
         {
             on.Fence.Items.RemoveAll(set.Contains);
         }
 
         // [S-13042] Each item's own icon becomes the fence's; one with none on this view gets one, or stays out.
-        var icons = IconsByKey(view);
+        var icons = IconsByKey(layout);
         foreach (var key in moving.ToList())
         {
             if (icons.ContainsKey(key))
@@ -112,7 +112,7 @@ public static partial class DesktopFences
 
             if (icon?.Invoke(key) is { } made)
             {
-                view.Widgets.Add(made);
+                layout.Widgets.Add(made);
                 icons[key] = made;
             }
             else
@@ -132,10 +132,10 @@ public static partial class DesktopFences
         ArgumentNullException.ThrowIfNull(keys);
         var set = new HashSet<string>(keys, DesktopItemKeys.Comparer);
         var left = new List<string>();
-        foreach (var on in On(view))
+        foreach (var (_, fence) in Holders(view))
         {
-            left.AddRange(on.Fence.Items.Where(set.Contains));
-            on.Fence.Items.RemoveAll(set.Contains);
+            left.AddRange(fence.Items.Where(set.Contains));
+            fence.Items.RemoveAll(set.Contains);
         }
 
         return left;
@@ -146,9 +146,9 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(state);
         var count = 0;
-        foreach (var on in state.Views.SelectMany(On))
+        foreach (var (_, fence) in state.Views.SelectMany(Holders))
         {
-            var items = on.Fence.Items;
+            var items = fence.Items;
             for (var i = 0; i < items.Count; i++)
             {
                 if (DesktopItemKeys.Comparer.Equals(items[i], before))
@@ -167,21 +167,21 @@ public static partial class DesktopFences
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(gone);
-        return gone.Count == 0 ? 0 : state.Views.SelectMany(On).Sum(on => on.Fence.Items.RemoveAll(gone.Contains));
+        return gone.Count == 0 ? 0 : state.Views.SelectMany(Holders).Sum(on => on.Fence.Items.RemoveAll(gone.Contains));
     }
 
     /// <summary>Every key any fence of any view holds.</summary>
     public static IEnumerable<string> AllHeld(AppState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return state.Views.SelectMany(On).SelectMany(on => on.Fence.Items);
+        return state.Views.SelectMany(Holders).SelectMany(on => on.Fence.Items);
     }
 
-    /// <summary>[S-13015] Each desktop item's icon on <paramref name="view"/> by its key (the first, the one a view keeps).</summary>
-    private static Dictionary<string, WidgetInstance> IconsByKey(ViewState view)
+    /// <summary>[S-13015] Each desktop item's icon on <paramref name="layout"/> by its key (the first, the one a view keeps).</summary>
+    private static Dictionary<string, WidgetInstance> IconsByKey(ViewLayout layout)
     {
         var icons = new Dictionary<string, WidgetInstance>(DesktopItemKeys.Comparer);
-        foreach (var widget in view.Widgets)
+        foreach (var widget in layout.Widgets)
         {
             if (widget.Config is IDesktopItemConfig { Item.Length: > 0 } config)
             {
@@ -193,13 +193,13 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-13042] The icons of <paramref name="view"/> its fences hold, by widget id: the fence and the item's place in its
+    /// [S-13042] The icons of <paramref name="layout"/> its fences hold, by widget id: the fence and the item's place in its
     /// order. Every other item widget of the view is a free icon.
     /// </summary>
-    public static IReadOnlyDictionary<string, (FenceOn Fence, int Index)> Members(ViewState view) => FenceIndex.Of(view).Members;
+    public static IReadOnlyDictionary<string, (FenceOn Fence, int Index)> Members(ViewLayout layout) => FenceIndex.Of(layout).Members;
 
-    /// <summary>[S-13042] The free desktop icons of <paramref name="view"/> (an own icon too): every item widget no fence holds.</summary>
-    public static List<WidgetInstance> FreeIcons(ViewState view) => FenceIndex.Of(view).FreeIcons();
+    /// <summary>[S-13042] The free desktop icons of <paramref name="layout"/> (an own icon too): every item widget no fence holds.</summary>
+    public static List<WidgetInstance> FreeIcons(ViewLayout layout) => FenceIndex.Of(layout).FreeIcons();
 
     /// <summary>
     /// [S-13002] Load: every fence's items made whole and no item in two places of one view. In each fence an invalid key
@@ -215,13 +215,13 @@ public static partial class DesktopFences
         foreach (var view in state.Views)
         {
             var seen = new HashSet<string>(DesktopItemKeys.Comparer);
-            foreach (var on in On(view).ToList())
+            foreach (var (id, fence) in Holders(view).ToList())
             {
-                on.Fence.Items ??= [];
-                var kept = new List<string>(on.Fence.Items.Count);
+                fence.Items ??= [];
+                var kept = new List<string>(fence.Items.Count);
                 var invalid = 0;
                 var twice = 0;
-                foreach (var key in on.Fence.Items)
+                foreach (var key in fence.Items)
                 {
                     if (!DesktopItemKeys.IsValid(key))
                     {
@@ -239,31 +239,31 @@ public static partial class DesktopFences
 
                 if (invalid + twice > 0)
                 {
-                    on.Fence.Items = kept;
-                    repairs.Add($"fence '{on.Widget.Id}' on view '{view.Id}' held {invalid} invalid and {twice} repeated item(s) (an item in two fences stays in the first); dropped");
+                    fence.Items = kept;
+                    repairs.Add($"fence '{id}' on view '{view.Id}' held {invalid} invalid and {twice} repeated item(s) (an item in two fences stays in the first); dropped");
                 }
 
-                if (on.Fence.Rules is { } rules)
+                if (fence.Rules is { } rules)
                 {
-                    repairs.AddRange(FenceRules.Repair(rules).Select(r => $"fence '{on.Widget.Id}': {r}"));
+                    repairs.AddRange(FenceRules.Repair(rules).Select(r => $"fence '{id}': {r}"));
                 }
 
-                if (on.Fence.OpenHeight is < 0 or > 1 || !double.IsFinite(on.Fence.OpenHeight))
+                if (fence.OpenHeight is < 0 or > 1 || !double.IsFinite(fence.OpenHeight))
                 {
-                    on.Fence.OpenHeight = 0;
-                    repairs.Add($"fence '{on.Widget.Id}' had an unusable height to unroll to; it unrolls to its own");
+                    fence.OpenHeight = 0;
+                    repairs.Add($"fence '{id}' had an unusable height to unroll to; it unrolls to its own");
                 }
 
-                if (on.Fence.Scroll < 0)
+                if (fence.Scroll < 0)
                 {
-                    on.Fence.Scroll = 0;
-                    repairs.Add($"fence '{on.Widget.Id}' had a negative scroll; it shows its top");
+                    fence.Scroll = 0;
+                    repairs.Add($"fence '{id}' had a negative scroll; it shows its top");
                 }
 
-                if (on.Fence.Sort is { } sort && !Enum.IsDefined(sort))
+                if (fence.Sort is { } sort && !Enum.IsDefined(sort))
                 {
-                    on.Fence.Sort = null;
-                    repairs.Add($"fence '{on.Widget.Id}' had an unknown sort; it keeps its order");
+                    fence.Sort = null;
+                    repairs.Add($"fence '{id}' had an unknown sort; it keeps its order");
                 }
             }
         }

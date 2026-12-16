@@ -168,8 +168,8 @@ public sealed class FenceTests
         var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
 
         // Into the fence: its icon is the fence's, laid on its first cell; one step of the arrangement.
-        DesktopFences.MoveIn(home, fence.Id, [Desk + "a.txt"], 0);
-        DesktopFences.Lay(home, screen, box);
+        DesktopFences.MoveIn(home.OnlyLayout(), fence.Id, [Desk + "a.txt"], 0);
+        DesktopFences.Lay(home.OnlyLayout(), screen, box);
         Assert.True(history.Commit(state, UndoAction.Move));
         Assert.Equal(2, home.Widgets.Count);
         var laid = home.Widgets.Single(w => w.Id == item.Id).Rect;
@@ -202,13 +202,13 @@ public sealed class FenceTests
             ((FenceConfig)fence.Config).Items.Add(Desk + name);
         }
 
-        DesktopFences.Lay(home, screen, box);
+        DesktopFences.Lay(home.OnlyLayout(), screen, box);
         var history = new LayoutHistory(state);
         var cells = home.Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect).ToList();
 
         // Removed: the icons it showed stay where they stood, free now.
         home.Widgets.Remove(fence);
-        DesktopFences.PutBack(home, fence, screen, box, (76, 100), key => new Themia.Sdk.DesktopItem(key, key, DesktopItemKind.File), (i, r) =>
+        DesktopFences.PutBack(home.OnlyLayout(), fence, screen, box, (76, 100), key => new Themia.Sdk.DesktopItem(key, key, DesktopItemKind.File), (i, r) =>
         {
             var w = WidgetInstance.Create(new WidgetId("desktopItem"), r);
             ((IDesktopItemConfig)w.Config).Item = i.Key;

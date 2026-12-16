@@ -245,7 +245,7 @@ public sealed class ScreenFitEditTests
             var (x, y) = GridGeometry.FractionAt(new DipPoint(drawn.X + (drawn.Width / 2), drawn.Y + (drawn.Height / 2)), screen);
             var landing = new FracRect(x - (box.W / 2), y - (box.H / 2), box.W, box.H);
 
-            var cell = DesktopFences.DropCell(view, landing, screen, box, new HashSet<string>());
+            var cell = DesktopFences.DropCell(view.OnlyLayout(), landing, screen, box, new HashSet<string>());
 
             Assert.Equal(FenceCells.Cell(layout, Math.Min(slot, config.Items.Count)), cell);
             Assert.True(GridGeometry.PaintedCell(cell, screen, 1.5) == drawn, $"slot {slot}");
@@ -257,7 +257,7 @@ public sealed class ScreenFitEditTests
 
         // On the free desktop the landing itself.
         var free = new FracRect(0.05, 0.05, box.W, box.H);
-        Assert.Equal(free, DesktopFences.DropCell(view, free, screen, box, new HashSet<string>()));
+        Assert.Equal(free, DesktopFences.DropCell(view.OnlyLayout(), free, screen, box, new HashSet<string>()));
     }
 
     [Fact]
