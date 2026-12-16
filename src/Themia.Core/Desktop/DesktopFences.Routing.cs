@@ -171,7 +171,9 @@ public static partial class DesktopFences
 
             if (DesktopGrid.Arrive(occupied, size, x, y, screen) is { } spot)
             {
-                layout.View.Add(create(item, spot));
+                // [S-19606] Placed here, spread to the view's other layouts on their own grids' screens; stage 3c gives an icon its
+                // own arrival on each layout, on its metrics ([S-19610]).
+                layout.View.Add(create(item, spot), layout, LayoutScreens.Unshown);
             }
             else
             {

@@ -443,7 +443,7 @@ public sealed class MultiSelectPlacementTests
 
         var plan = PlacementPayload.FromView(left.OnlyLayout(), ["a", "b"], PlacementMode.Move)!.Plan(0.5, 0.5, Screen);
         Assert.Equal(0, plan.NetAdded(state));
-        state.ApplyPlacement(plan, right.Id, v => v.OnlyLayout());
+        state.ApplyPlacement(plan, right.Id, v => v.OnlyLayout(), LayoutScreens.Unshown);
 
         Assert.Equal(["stay"], left.Widgets.Select(w => w.Id));
         Assert.Equal(["a", "b"], right.Widgets.Select(w => w.Id));

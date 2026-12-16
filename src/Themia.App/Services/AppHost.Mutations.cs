@@ -258,9 +258,15 @@ internal sealed partial class AppHost
     /// </summary>
     internal static ViewLayout EditLayout(ViewState view, SurfaceMetrics surface) => ShownLayout(view, surface);
 
-    /// <summary>[S-19601] Whether <paramref name="window"/> shows <paramref name="layout"/>: a view's one layout is shown wherever the view is.</summary>
+    /// <summary>[S-19601] Whether <paramref name="window"/> shows <paramref name="layout"/>, by the one rule (<see cref="LayoutScreens.Shows"/>).</summary>
     private static bool Shows(DesktopWindow window, ViewLayout layout)
-        => window.IsAlive && string.Equals(window.CurrentViewId, layout.View.Id, StringComparison.Ordinal);
+        => window.IsAlive && LayoutScreens.Shows(window.Surface, layout);
+
+    /// <summary>
+    /// [S-19605] [S-19606] The metrics <paramref name="layout"/> is laid out on, by the one rule (<see cref="LayoutScreens.Of"/>):
+    /// the display's that shows it, else its own grid's screen. What a widget added elsewhere is spread on.
+    /// </summary>
+    internal LayoutMetrics LayoutMetricsOf(ViewLayout layout) => LayoutScreens.Of(layout, SurfacesNow());
 
     /// <summary>
     /// [S-855] The metrics <paramref name="layout"/> is laid out on: those of the first live display showing it (every

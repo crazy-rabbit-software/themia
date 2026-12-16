@@ -733,7 +733,7 @@ internal static partial class EditBarRender
                 WidgetStyles.Set(model.Config, option.Value);
             }
 
-            view.Add(model);
+            view.Add(model, view.Layouts[0], LayoutScreens.Unshown);
             widgets.Add((model, spec));
         }
 

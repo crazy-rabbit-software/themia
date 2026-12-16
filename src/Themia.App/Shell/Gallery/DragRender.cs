@@ -340,7 +340,7 @@ internal static class DragRender
         {
             var icon = WidgetInstance.Create(iconKind.Id, at with { W = box.W, H = box.H });
             ((IDesktopItemConfig)icon.Config).Item = $@"C:\Users\Public\Desktop\render {view.Widgets.Count}.txt";
-            view.Add(icon);
+            view.Add(icon, view.Layouts[0], LayoutScreens.Unshown);
             states[icon.Id] = state;
             return icon;
         }
@@ -354,7 +354,7 @@ internal static class DragRender
             var fence = WidgetInstance.Create(fenceKind.Id, at);
             var held = (IHoldsDesktopItems)fence.Config;
             held.Name = "Work";
-            view.Add(fence);
+            view.Add(fence, view.Layouts[0], LayoutScreens.Unshown);
             for (var i = 0; i < count; i++)
             {
                 var icon = Icon(at, looks[i % looks.Length]);

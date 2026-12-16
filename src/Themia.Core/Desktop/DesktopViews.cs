@@ -116,7 +116,9 @@ public static class DesktopViews
         {
             if (DesktopGrid.Arrive(occupied, size, null, null, screen) is { } free)
             {
-                layout.View.Add(create(item, free));
+                // [S-19606] Placed here, spread to the view's other layouts on their own grids' screens; stage 3c gives an icon its
+                // own arrival on each layout, on its metrics ([S-19610]).
+                layout.View.Add(create(item, free), layout, LayoutScreens.Unshown);
             }
             else
             {

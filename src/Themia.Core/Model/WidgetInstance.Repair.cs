@@ -87,7 +87,7 @@ public sealed partial class WidgetInstance
     public IReadOnlyList<string> RepairBox(ViewLayout? layout = null)
     {
         var repairs = new List<string>();
-        var screen = layout is null ? UnitScreen : ScreenOf(layout);
+        var screen = layout is null ? UnitScreen : LayoutScreens.Own(layout);
         var settled = GridGeometry.Clamp(Rect, screen);
         if (layout is not null && settled != Rect)
         {
@@ -113,7 +113,7 @@ public sealed partial class WidgetInstance
     {
         ArgumentNullException.ThrowIfNull(layout);
 
-        var screen = ScreenOf(layout);
+        var screen = LayoutScreens.Own(layout);
         var sizing = SizeFit.Of(this);
         var size = SizeFit.Limits(sizing, screen, Scale) is { } limits
             ? (limits.Width.Range(sizing.Natural.Width * Scale / screen.Width), limits.Height.Range(sizing.Natural.Height * Scale / screen.Height))
@@ -125,7 +125,4 @@ public sealed partial class WidgetInstance
             ?? GridGeometry.Clamp(new FracRect(area.X, area.Y, size.Item1, size.Item2), screen);
         return LayoutGrids.OnLines(at, layout.Grid);
     }
-
-    /// <summary>[S-19620] The screen <paramref name="layout"/>'s grid is of: its boxes are fractions of it.</summary>
-    private static ScreenMetrics ScreenOf(ViewLayout layout) => new(layout.Extent.Width, layout.Extent.Height);
 }

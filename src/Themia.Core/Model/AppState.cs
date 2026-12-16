@@ -274,20 +274,61 @@ public sealed partial class ViewState : IJsonOnDeserialized
     // joins every layout and leaves every layout at once.
 
     /// <summary>
-    /// [S-19600] <paramref name="widget"/> joins the view, last in every layout's drawing order: the first layout takes it as
-    /// it is, any other an instance of its shared part at the same box.
+    /// [S-19606] <paramref name="widget"/>, placed on <paramref name="on"/> (its box there), joins the view: see
+    /// <see cref="Add(IReadOnlyList{WidgetInstance}, ViewLayout, Func{ViewLayout, LayoutMetrics}, Func{ViewLayout, (double X, double Y)?}?)"/>.
     /// </summary>
-    public void Add(WidgetInstance widget)
+    public void Add(WidgetInstance widget, ViewLayout on, Func<ViewLayout, LayoutMetrics> metricsOf)
     {
         ArgumentNullException.ThrowIfNull(widget);
+        Add([widget], on, metricsOf);
+    }
 
-        _widgets.Add(widget.Widget);
-        _layouts[0].Place(widget);
-        for (var l = 1; l < _layouts.Count; l++)
+    /// <summary>
+    /// [S-19600] [S-19606] The widgets of <paramref name="block"/>, placed on <paramref name="on"/> (each its box there, these
+    /// very objects), join the view, last in every layout's drawing order, in their order: <paramref name="on"/> takes them
+    /// as they are; every other layout a placement of each at the box the spread gives it there (<see cref="LayoutSpread"/>,
+    /// the block as one, on the metrics <paramref name="metricsOf"/> gives the layout; at the corner
+    /// <paramref name="cornerOf"/> names for it, where it names one). The one way a widget joins a view, so every layout
+    /// places every widget; what puts back boxes it knows (an undo, a change taken back, a duplicate, the file's read) builds
+    /// the layouts whole instead.
+    /// </summary>
+    public void Add(IReadOnlyList<WidgetInstance> block, ViewLayout on, Func<ViewLayout, LayoutMetrics> metricsOf, Func<ViewLayout, (double X, double Y)?>? cornerOf = null)
+    {
+        ArgumentNullException.ThrowIfNull(block);
+        ArgumentNullException.ThrowIfNull(on);
+        ArgumentNullException.ThrowIfNull(metricsOf);
+        if (!_layouts.Contains(on))
         {
-            var other = new WidgetInstance(widget.Widget);
-            other.CopyBoxFrom(widget);
-            _layouts[l].Place(other);
+            throw new ArgumentException("a layout that is not one of this view's", nameof(on));
+        }
+
+        if (block.Any(w => w is null || _widgets.Contains(w.Widget)) || block.Select(w => w.Widget).Distinct(ReferenceEqualityComparer.Instance).Count() != block.Count)
+        {
+            throw new ArgumentException("a widget the view holds already, or one twice", nameof(block));
+        }
+
+        if (block.Count == 0)
+        {
+            return;
+        }
+
+        // The boxes elsewhere first, each layout as it stood: the block is spread on none of them yet.
+        var elsewhere = _layouts.Where(l => !ReferenceEquals(l, on))
+            .Select(l => (Layout: l, Boxes: LayoutSpread.Boxes(block, on.Grid, l, metricsOf(l), cornerOf?.Invoke(l))))
+            .ToList();
+
+        _widgets.AddRange(block.Select(w => w.Widget));
+        foreach (var widget in block)
+        {
+            on.Place(widget);
+        }
+
+        foreach (var (layout, boxes) in elsewhere)
+        {
+            for (var i = 0; i < block.Count; i++)
+            {
+                layout.Place(new WidgetInstance(block[i].Widget) { Rect = boxes[i] });
+            }
         }
     }
 

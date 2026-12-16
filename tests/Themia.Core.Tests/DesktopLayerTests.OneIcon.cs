@@ -38,14 +38,14 @@ public sealed partial class DesktopLayerTests
 
         var pasted = Widget(Desk + "a.lnk", new FracRect(0.4, 0.5, 0.03, 0.07));
         var cardCopy = new WidgetInstance { Id = "card2", Config = new OtherConfig(), Rect = new FracRect(0.6, 0.6, 0.1, 0.1) };
-        state.ApplyPlacement(new PastePlan([pasted, cardCopy], [pasted.Id, cardCopy.Id], []), home.Id, v => v.OnlyLayout());
+        state.ApplyPlacement(new PastePlan([pasted, cardCopy], [pasted.Id, cardCopy.Id], []), home.Id, v => v.OnlyLayout(), LayoutScreens.Unshown);
 
         Assert.Equal([Desk + "a.lnk"], Keys(home));
         Assert.Equal(new FracRect(0.4, 0.5, 0.03, 0.07), icon.Rect);
         Assert.Contains(cardCopy, home.OnlyLayout().Widgets);
 
         // On another view the copy is that view's one icon of it.
-        state.ApplyPlacement(new PastePlan([Widget(Desk + "a.lnk", new FracRect(0.1, 0.1, 0.03, 0.07))], [], []), work.Id, v => v.OnlyLayout());
+        state.ApplyPlacement(new PastePlan([Widget(Desk + "a.lnk", new FracRect(0.1, 0.1, 0.03, 0.07))], [], []), work.Id, v => v.OnlyLayout(), LayoutScreens.Unshown);
         Assert.Equal([Desk + "a.lnk"], Keys(work));
     }
 
@@ -59,7 +59,7 @@ public sealed partial class DesktopLayerTests
         home.Add(moving);
 
         var snapshot = new WidgetInstance { Id = moving.Id, Config = moving.Config.Clone(), Rect = new FracRect(0.2, 0.2, 0.03, 0.07) };
-        state.ApplyPlacement(new PastePlan([snapshot], [moving.Id], [moving.Id]), work.Id, v => v.OnlyLayout());
+        state.ApplyPlacement(new PastePlan([snapshot], [moving.Id], [moving.Id]), work.Id, v => v.OnlyLayout(), LayoutScreens.Unshown);
 
         Assert.Empty(home.Widgets);
         Assert.Equal([there], work.OnlyLayout().Widgets);
@@ -72,7 +72,7 @@ public sealed partial class DesktopLayerTests
         var state = TwoViews(out var home, out _);
         home.Add(new WidgetInstance { Id = "fence", Config = new FenceFake { Items = [Desk + "a.lnk"] }, Rect = new FracRect(0.5, 0.1, 0.3, 0.3) });
 
-        state.ApplyPlacement(new PastePlan([Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07))], [], []), home.Id, v => v.OnlyLayout());
+        state.ApplyPlacement(new PastePlan([Widget(Desk + "a.lnk", new FracRect(0, 0, 0.03, 0.07))], [], []), home.Id, v => v.OnlyLayout(), LayoutScreens.Unshown);
 
         Assert.Empty(Keys(home));
     }

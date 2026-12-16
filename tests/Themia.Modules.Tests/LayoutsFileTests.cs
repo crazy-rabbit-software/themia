@@ -105,15 +105,22 @@ public sealed class LayoutsFileTests
     }
 
     [Fact]
-    public void S19600_a_widget_a_layout_misses_takes_its_box_in_another_layout_loudly()
+    public void S19606_a_widget_a_layout_of_the_file_misses_is_placed_there_by_the_spread_from_another_loudly()
     {
         var (view, repairs) = Read(Document(
             $"{Widget("a")}, {Widget("b")}",
             $"{Layout(Box("a", 10))}, {On(200, 100, Box("b", 120), Box("a", 60))}"));
 
         Assert.Equal(("a,b", "b,a"), (Order(view.Layouts[0]), Order(view.Layouts[1])));
-        Assert.Equal(view.Layouts[1].Find("b")!.Rect, view.Layouts[0].Find("b")!.Rect, Lattice.Same);
-        Assert.Contains(repairs, r => r.Contains("layout 0 had no box for widget 'b'; it takes its box in layout 1", StringComparison.Ordinal));
+        // From column 120 of 200 and row 10 of 100: column 60 and row 10 of the first layout's 100 x 100, clear of a,
+        // fitted to its sizing on that grid's screen, on its lines.
+        var (box, whole) = LayoutGrids.Cells(view.Layouts[0].Find("b")!.Rect, view.Layouts[0].Grid);
+        Assert.True(whole);
+        Assert.Equal((60, 10), (box.X, box.Y));
+        var limits = SizeFit.Limits(view.Layouts[0].Find("b")!, new ScreenMetrics(1000, 1000), 1)!;
+        Assert.Equal(limits.Width.Range(0.1), view.Layouts[0].Find("b")!.W, 9);
+        Assert.Contains(repairs, r => r.Contains("layout 0 had no box for widget 'b'; it is placed there from layout 1", StringComparison.Ordinal));
+        Assert.DoesNotContain(repairs, r => r.Contains("'b' was off-screen", StringComparison.Ordinal));
     }
 
     [Fact]

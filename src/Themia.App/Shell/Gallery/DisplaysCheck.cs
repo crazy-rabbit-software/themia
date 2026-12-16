@@ -117,7 +117,7 @@ internal static class DisplaysCheck
                 ("pair-b", WidgetInstance.Create(new WidgetId("clock"), new FracRect(end - w, 0.60, w, h))),
                 ("centred", WidgetInstance.Create(new WidgetId("clock"), new FracRect((end - w) / 2, 0.80, w, h))),
             };
-            host.Mutate(s => { foreach (var it in widgets) { s.Views[0].Add(it.Widget); } }, undo: null);
+            host.Mutate(s => { foreach (var it in widgets) { s.Views[0].Add(it.Widget, s.Views[0].Layouts[0], LayoutScreens.Unshown); } }, undo: null);
             await stand.ReadyAsync("the widgets added").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the surfaces settled").ConfigureAwait(true);
@@ -243,7 +243,7 @@ internal static class DisplaysCheck
             await stand.ReadyAsync("a second view").ConfigureAwait(true);
             var hung = WidgetInstance.Create(new WidgetId("clock"), new FracRect(-w / 2, 0.2, w, h));
             var past = WidgetInstance.Create(new WidgetId("clock"), new FracRect(1 - t - (w / 2), 0.5, w, h));
-            host.Mutate(s => { s.FindView(second.Id)!.Add(hung); s.FindView(second.Id)!.Add(past); }, undo: null);
+            host.Mutate(s => { s.FindView(second.Id)!.Add(hung, s.FindView(second.Id)!.Layouts[0], LayoutScreens.Unshown); s.FindView(second.Id)!.Add(past, s.FindView(second.Id)!.Layouts[0], LayoutScreens.Unshown); }, undo: null);
             await stand.ReadyAsync("its widgets added").ConfigureAwait(true);
             host.SettleSurfaces();
             await stand.ReadyAsync("the left display settled").ConfigureAwait(true);

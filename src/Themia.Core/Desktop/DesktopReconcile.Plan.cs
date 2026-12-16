@@ -196,7 +196,9 @@ public static partial class DesktopReconcile
             }
 
             var fence = DesktopFences.On(layout).First(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal));
-            layout.View.Add(create(item, new FracRect(fence.Widget.X, fence.Widget.Y, 0, 0)));
+            // [S-19606] Placed here, spread to the view's other layouts on their own grids' screens; stage 3c gives an icon its
+            // own arrival on each layout, on its metrics ([S-19610]).
+            layout.View.Add(create(item, new FracRect(fence.Widget.X, fence.Widget.Y, 0, 0)), layout, LayoutScreens.Unshown);
             fence.Fence.Items.Add(item.Key);
             shownHere?.Add(item.Key);
         }
@@ -211,7 +213,9 @@ public static partial class DesktopReconcile
 
             if (DesktopGrid.Arrive(room.Occupied, room.Size, x, y, on) is { } landed)
             {
-                layout.View.Add(create(item, landed));
+                // [S-19606] Placed here, spread to the view's other layouts on their own grids' screens; stage 3c gives an icon its
+                // own arrival on each layout, on its metrics ([S-19610]).
+                layout.View.Add(create(item, landed), layout, LayoutScreens.Unshown);
                 room.Shown.Add(item.Key);
             }
             else if (!unplaced.Contains(item))
@@ -257,9 +261,12 @@ public static partial class DesktopReconcile
 
             // [S-13004] Every other view: into the first of its fences whose rules take the item, whatever the view's value;
             // [S-5526] else, on a view that shows all desktop icons, at its first free spot.
-            foreach (var layout in state.Views.SelectMany(v => v.Layouts))
+            foreach (var view in state.Views)
             {
-                if (string.Equals(layout.View.Id, landedOn, StringComparison.Ordinal))
+                // [S-19606] Once a view: the item joins it on its first layout and is spread to the others (stands in for
+                // stage 3c's arrival on each layout, [S-19610]).
+                var layout = view.Layouts[0];
+                if (string.Equals(view.Id, landedOn, StringComparison.Ordinal))
                 {
                     continue;
                 }
