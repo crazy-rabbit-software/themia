@@ -4,8 +4,8 @@ namespace Themia.Core.Model;
 
 /// <summary>
 /// [S-884] [S-889] [S-19600] The live objects of a state by the keys an undo and a change taken back put them back by: a
-/// view by its id, a widget's shared part by its id, a layout by its view and its place in the view's list, a placement by
-/// its layout and its widget's id. Cards and caches hold these objects (a surface matches a card's model by reference), so
+/// view by its id, a widget's shared part by its id, a layout by its view and its grid ([S-19620]), a placement by its
+/// layout and its widget's id. Cards and caches hold these objects (a surface matches a card's model by reference), so
 /// a restore reuses every one that is still there and builds only what comes back.
 /// </summary>
 internal sealed class ArrangementReuse
@@ -13,7 +13,7 @@ internal sealed class ArrangementReuse
     private readonly Dictionary<string, ViewState> _views = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ViewWidget> _widgets = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ViewLayout[]> _layouts = new(StringComparer.Ordinal);
-    private readonly Dictionary<(string View, int Layout, string Id), WidgetInstance> _placed = [];
+    private readonly Dictionary<(string View, GridSpace Grid, bool Bound, string Id), WidgetInstance> _placed = [];
     private readonly Dictionary<ViewWidget, List<WidgetInstance>> _ofWidget = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<ViewWidget> _claimed = new(ReferenceEqualityComparer.Instance);
 
@@ -36,11 +36,11 @@ internal sealed class ArrangementReuse
                 reuse._widgets.TryAdd(widget.Id, widget);
             }
 
-            for (var l = 0; l < view.Layouts.Count; l++)
+            foreach (var layout in view.Layouts)
             {
-                foreach (var placed in view.Layouts[l].Widgets)
+                foreach (var placed in layout.Widgets)
                 {
-                    reuse._placed.TryAdd((view.Id, l, placed.Id), placed);
+                    reuse._placed.TryAdd((view.Id, layout.Grid, layout.Bound, placed.Id), placed);
                     if (!reuse._ofWidget.TryGetValue(placed.Widget, out var all))
                     {
                         reuse._ofWidget[placed.Widget] = all = [];
@@ -65,18 +65,30 @@ internal sealed class ArrangementReuse
         => _widgets.TryGetValue(id, out var widget) && _claimed.Add(widget) ? widget : null;
 
     /// <summary>
-    /// <paramref name="count"/> layouts for <paramref name="view"/>: its own of before in their places, a new one where it
-    /// had none.
+    /// [S-19620] A layout for <paramref name="view"/> of each of <paramref name="keys"/> (a grid and whether it is a
+    /// screen's): its own of before of that grid, a new one of it where it had none.
     /// </summary>
-    public List<ViewLayout> Layouts(ViewState view, int count)
+    public List<ViewLayout> Layouts(ViewState view, IReadOnlyList<(GridSpace Grid, bool Bound)> keys)
     {
         ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(keys);
 
-        var had = _layouts.GetValueOrDefault(view.Id) ?? [];
-        var layouts = new List<ViewLayout>(count);
-        for (var l = 0; l < count; l++)
+        var had = (_layouts.GetValueOrDefault(view.Id) ?? []).Where(l => ReferenceEquals(l.View, view)).ToList();
+        var layouts = new List<ViewLayout>(keys.Count);
+        foreach (var (grid, bound) in keys)
         {
-            layouts.Add(l < had.Length && ReferenceEquals(had[l].View, view) ? had[l] : new ViewLayout(view));
+            var layout = had.Find(l => l.Grid == grid && l.Bound == bound);
+            if (layout is null)
+            {
+                layout = new ViewLayout(view);
+                layout.KeyFrom(grid, bound);
+            }
+            else
+            {
+                had.Remove(layout);
+            }
+
+            layouts.Add(layout);
         }
 
         return layouts;
@@ -100,7 +112,7 @@ internal sealed class ArrangementReuse
             for (var i = 0; i < plan.Boxes.Count; i++)
             {
                 var widget = plan.Boxes[i].Widget;
-                if (_placed.TryGetValue((plan.ViewId, plan.Index, widget.Id), out var placed)
+                if (_placed.TryGetValue((plan.ViewId, plan.Layout.Grid, plan.Layout.Bound, widget.Id), out var placed)
                     && ReferenceEquals(placed.Widget, widget) && taken.Add(placed))
                 {
                     chosen[p][i] = placed;

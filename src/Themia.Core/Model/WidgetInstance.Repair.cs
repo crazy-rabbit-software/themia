@@ -80,11 +80,21 @@ public sealed partial class WidgetInstance
         return repairs;
     }
 
-    /// <summary>[S-44] The part of <see cref="Repair"/> that is this layout's: the box, on screen and over the size floor.</summary>
-    public IReadOnlyList<string> RepairBox()
+    /// <summary>
+    /// [S-44] The part of <see cref="Repair"/> that is this layout's: the box, in reach of the screen and over the size floor;
+    /// [S-19620] in <paramref name="layout"/> on its grid's screen and back on its lines.
+    /// </summary>
+    public IReadOnlyList<string> RepairBox(ViewLayout? layout = null)
     {
         var repairs = new List<string>();
-        var settled = GridGeometry.Clamp(Rect, UnitScreen);
+        var screen = layout is null ? UnitScreen : ScreenOf(layout);
+        var settled = GridGeometry.Clamp(Rect, screen);
+        if (layout is not null && settled != Rect)
+        {
+            // Brought into reach: back on the layout's lines, as every box of it stands.
+            settled = LayoutGrids.OnLines(settled, layout.Grid);
+        }
+
         if (settled != Rect)
         {
             Rect = settled;
@@ -96,21 +106,26 @@ public sealed partial class WidgetInstance
 
     /// <summary>
     /// [S-19600] Where a widget a read layout had no box for goes: its natural size ([S-2444], whole cells,
-    /// on the grid) at the free spot nearest the top left of <paramref name="layout"/> on the unit screen, the
+    /// on the grid) at the free spot nearest the top left of <paramref name="layout"/> on its grid's screen, the
     /// other placements counted; that corner when none is free.
     /// </summary>
     internal FracRect Natural(ViewLayout layout)
     {
         ArgumentNullException.ThrowIfNull(layout);
 
+        var screen = ScreenOf(layout);
         var sizing = SizeFit.Of(this);
-        var size = SizeFit.Limits(sizing, UnitScreen, Scale) is { } limits
-            ? (limits.Width.Range(sizing.Natural.Width * Scale / UnitScreen.Width), limits.Height.Range(sizing.Natural.Height * Scale / UnitScreen.Height))
-            : GridGeometry.MinFraction(UnitScreen);
+        var size = SizeFit.Limits(sizing, screen, Scale) is { } limits
+            ? (limits.Width.Range(sizing.Natural.Width * Scale / screen.Width), limits.Height.Range(sizing.Natural.Height * Scale / screen.Height))
+            : GridGeometry.MinFraction(screen);
 
-        var area = UnitScreen.GridArea;
+        var area = screen.GridArea;
         var others = layout.Widgets.Where(w => !ReferenceEquals(w, this)).Select(w => w.Rect).ToList();
-        return Desktop.DesktopGrid.NearestFree(size, area.X, area.Y, others, UnitScreen)
-            ?? GridGeometry.Clamp(new FracRect(area.X, area.Y, size.Item1, size.Item2), UnitScreen);
+        var at = Desktop.DesktopGrid.NearestFree(size, area.X, area.Y, others, screen)
+            ?? GridGeometry.Clamp(new FracRect(area.X, area.Y, size.Item1, size.Item2), screen);
+        return LayoutGrids.OnLines(at, layout.Grid);
     }
+
+    /// <summary>[S-19620] The screen <paramref name="layout"/>'s grid is of: its boxes are fractions of it.</summary>
+    private static ScreenMetrics ScreenOf(ViewLayout layout) => new(layout.Extent.Width, layout.Extent.Height);
 }

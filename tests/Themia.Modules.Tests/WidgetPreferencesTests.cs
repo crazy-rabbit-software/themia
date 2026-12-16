@@ -75,7 +75,7 @@ public sealed class WidgetPreferencesTests
     public void S3772_null_preferences_in_the_file_are_the_defaults()
     {
         var parsed = StateDocument.Parse("""
-            { "schemaVersion": 2, "views": [ { "id": "v1", "name": "Desktop", "widgets": [], "layouts": [ { "boxes": [ ] } ] } ], "activeViewId": "v1",
+            { "schemaVersion": 3, "views": [ { "id": "v1", "name": "Desktop", "widgets": [], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ ] } ] } ], "activeViewId": "v1",
               "monitorViews": {}, "preferences": { "region": null, "refresh": { "weather": 1, "markets": 5, "feeds": 30, "accounts": 2 } } }
             """);
 

@@ -70,7 +70,6 @@ internal static class ScreenFitCheck
             var state = AppState.CreateDefault();
             var view = state.Views[0];
             view.RemoveAll(_ => true);
-            view.Layouts[0].MadeOn = null;
             var viewId = view.Id;
 
             var madeBounds = StandInDesktop.OffScreen(1920, 1080);
@@ -85,7 +84,7 @@ internal static class ScreenFitCheck
             var host = desk.Host;
 
             // [S-19300] The made-on screen is the primary's, written once the displays have settled: nothing before.
-            Check(host.State.FindView(viewId)!.Layouts[0].MadeOn is null, "before any display settled the view has no made-on screen");
+            Check(!host.State.FindView(viewId)!.Layouts[0].Bound, "before any display settled the view is a design, bound to no grid");
             var made = desk.Add(new MonitorTarget(MadeId, IdResolved: true, MadeId, madeBounds, madeBounds, IsPrimary: true));
             var wide = desk.Add(new MonitorTarget(WideId, IdResolved: true, WideId, wideBounds, wideBounds, IsPrimary: false));
             var small = desk.Add(new MonitorTarget(SmallId, IdResolved: true, SmallId, smallBounds, smallBounds, IsPrimary: false));
@@ -96,7 +95,7 @@ internal static class ScreenFitCheck
             await stand.ReadyAsync("the surfaces settled").ConfigureAwait(true);
 
             var own = made.OwnMetrics;
-            var madeOn = host.State.FindView(viewId)!.Layouts[0].MadeOn;
+            var madeOn = host.State.FindView(viewId)!.Layouts[0].Screen;
             Check(madeOn is { } m0 && Near(m0.Width, own.Width) && Near(m0.Height, own.Height),
                 $"the view is made on the primary: {Size(madeOn)} (the primary {own.Width:0.#}x{own.Height:0.#} DIPs)");
 
@@ -129,7 +128,7 @@ internal static class ScreenFitCheck
             Shows(host, viewId, surfaces, widgets, Say, Check);
 
             // Showing it on the others stored nothing.
-            Check(Rects(host, viewId).SequenceEqual(stored) && host.State.FindView(viewId)!.Layouts[0].MadeOn == madeOn, "showing the view on the other displays stored nothing");
+            Check(Rects(host, viewId).SequenceEqual(stored) && host.State.FindView(viewId)!.Layouts[0].Screen == madeOn, "showing the view on the other displays stored nothing");
 
             // [S-19345] A fence's cells told on each display in its own stretch.
             foreach (var (surface, name) in surfaces)
@@ -202,7 +201,7 @@ internal static class ScreenFitCheck
 
                 // A paste from a view made on a 1280 x 720 screen: its DIPs kept.
                 var from = ViewState.Create("from");
-                from.Layouts[0].MadeOn = new SizeDip(1280, 720);
+                from.Layouts[0].Bind(new GridSpace(128, 72));
                 var fromScreen = new ScreenMetrics(1280, 720);
                 var copy = WidgetInstance.Create(Clock, PlacementPayload.NewSize(Clock, 200, 160, fromScreen, new PlacementSizes(1)) with { X = 0.1, Y = 0.1 });
                 from.Add(copy);
@@ -215,7 +214,7 @@ internal static class ScreenFitCheck
                 // A card dragged off the gallery (pictured on the display's own grid): landed at its DIPs in the view's layout, under the pointer.
                 var display = wide.Metrics.DisplayLayout();
                 var gallery = ViewState.Create("gallery");
-                gallery.Layouts[0].MadeOn = display.Shown;
+                gallery.Layouts[0].Bind(LayoutGrids.Of(display.Shown));
                 var card = WidgetInstance.Create(Clock, PlacementPayload.NewSize(Clock, 200, 160, display, new PlacementSizes(1)) with { X = 0.3, Y = 0.4 });
                 gallery.Add(card);
                 var held = (X: card.Rect.X + (card.Rect.W / 3), Y: card.Rect.Y + (card.Rect.H / 2));
@@ -234,8 +233,8 @@ internal static class ScreenFitCheck
                 small.UpdateMonitor(new MonitorTarget(SmallId, IdResolved: true, SmallId, bounds, bounds, IsPrimary: false));
                 host.SettleSurfaces();
                 await stand.ReadyAsync("the small display resized").ConfigureAwait(true);
-                Check(Rects(host, viewId).SequenceEqual(before) && host.State.FindView(viewId)!.Layouts[0].MadeOn == madeOn,
-                    $"the 1366x768 display became 1440x900: nothing stored (made on {Size(host.State.FindView(viewId)!.Layouts[0].MadeOn)})");
+                Check(Rects(host, viewId).SequenceEqual(before) && host.State.FindView(viewId)!.Layouts[0].Screen == madeOn,
+                    $"the 1366x768 display became 1440x900: nothing stored (made on {Size(host.State.FindView(viewId)!.Layouts[0].Screen)})");
                 Shows(host, viewId, [(small, "1440x900")], widgets, Say, Check);
             }
 
@@ -254,9 +253,9 @@ internal static class ScreenFitCheck
             host.SettleSurfaces();
             await stand.ReadyAsync("fitted").ConfigureAwait(true);
             var after = host.State.FindView(viewId)!;
-            Check(fitted && after.Layouts[0].MadeOn == target, $"fitted: the view is now made on {Size(after.Layouts[0].MadeOn)}");
+            Check(fitted && after.Layouts[0].Screen == target, $"fitted: the view is now made on {Size(after.Layouts[0].Screen)}");
             // [S-19621] The fitted screen is the display's shape in whole cells, so each axis is stretched by under a cell.
-            var fittedOn = after.Layouts[0].MadeOn ?? default;
+            var fittedOn = after.Layouts[0].Extent;
             bool WithinACell(double stretch, double extent) => (stretch - 1) * extent is var over && over > -1e-6 && over < GridGeometry.CellDip;
             Check(Near(wide.Metrics.Zoom, zoomBefore, 1e-6) && WithinACell(wide.Metrics.StretchAcross, fittedOn.Width) && WithinACell(wide.Metrics.StretchDown, fittedOn.Height),
                 $"2560x1600: the zoom stays {wide.Metrics.Zoom:0.####} (was {zoomBefore:0.####}), the cells are square but for under a cell's strip (stretch {wide.Metrics.StretchAcross:0.####} x {wide.Metrics.StretchDown:0.####})");
@@ -275,8 +274,8 @@ internal static class ScreenFitCheck
 
             host.Undo();
             await stand.ReadyAsync("the fit undone").ConfigureAwait(true);
-            Check(host.State.FindView(viewId)!.Layouts[0].MadeOn == madeOn && Rects(host, viewId).SequenceEqual(stored),
-                $"undone in one step: made on {Size(host.State.FindView(viewId)!.Layouts[0].MadeOn)} again, the boxes back");
+            Check(host.State.FindView(viewId)!.Layouts[0].Screen == madeOn && Rects(host, viewId).SequenceEqual(stored),
+                $"undone in one step: made on {Size(host.State.FindView(viewId)!.Layouts[0].Screen)} again, the boxes back");
         }
         catch (Exception ex)
         {

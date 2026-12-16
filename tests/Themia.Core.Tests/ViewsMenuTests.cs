@@ -371,7 +371,7 @@ public sealed class ViewsMenuTests
     public void S19350_fit_to_this_display_shows_where_the_display_is_another_shape_and_fits_the_view_through_the_host()
     {
         var host = new FakeHost { DisplaySize = new SizeDip(2560, 1600) };
-        host.State.FindView("work")!.OnlyLayout().MadeOn = new SizeDip(1920, 1080);
+        host.State.FindView("work")!.OnlyLayout().Bind(Themia.Core.Geometry.LayoutGrids.Of(new SizeDip(1920, 1080)));
 
         var fit = In<SettingsCommand>(host, "work", ViewsMenu.Keys.Fit("work"));
         fit.Run();
@@ -391,7 +391,7 @@ public sealed class ViewsMenuTests
     public void S19350_no_fit_line_where_there_is_nothing_to_do(double madeW, double madeH, double displayW, double displayH)
     {
         var host = new FakeHost { DisplaySize = new SizeDip(displayW, displayH) };
-        host.State.FindView("work")!.OnlyLayout().MadeOn = new SizeDip(madeW, madeH);
+        host.State.FindView("work")!.OnlyLayout().Bind(Themia.Core.Geometry.LayoutGrids.Of(new SizeDip(madeW, madeH)));
 
         Assert.DoesNotContain(Card(host, "work").Lines, l => l.Key == ViewsMenu.Keys.Fit("work"));
     }
@@ -400,7 +400,7 @@ public sealed class ViewsMenuTests
     public void S19350_no_fit_line_before_the_display_settles_or_the_view_has_a_screen()
     {
         var unsettled = new FakeHost();
-        unsettled.State.FindView("work")!.OnlyLayout().MadeOn = new SizeDip(1920, 1080);
+        unsettled.State.FindView("work")!.OnlyLayout().Bind(Themia.Core.Geometry.LayoutGrids.Of(new SizeDip(1920, 1080)));
         var unmade = new FakeHost { DisplaySize = new SizeDip(2560, 1600) };
 
         Assert.DoesNotContain(Card(unsettled, "work").Lines, l => l.Key == ViewsMenu.Keys.Fit("work"));

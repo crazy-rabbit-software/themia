@@ -28,20 +28,23 @@ public sealed class WeatherNowFoldTests
         foreach (var (id, kind, x, y, w, h) in added)
         {
             widgets.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "config": { "kind": "{{kind}}", {{Place}} } }"""));
-            boxes.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "x": {{x}}, "y": {{y}}, "w": {{w}}, "h": {{h}} }"""));
+            // [S-19601] Cells of the fixture's grid of 1000 x 1000.
+            boxes.Add(JsonNode.Parse($$"""{ "id": "{{id}}", "column": {{Cell(x)}}, "row": {{Cell(y)}}, "columns": {{Cell(w)}}, "rows": {{Cell(h)}} }"""));
         }
 
         return StateDocument.Parse(root.ToJsonString());
     }
 
+    private static int Cell(double fraction) => (int)Math.Round(fraction * 1000);
+
     [Fact]
     public void S16200_the_owners_sky_temperature_and_condition_fold_into_one_summary_over_their_boxes()
     {
         var result = Load(
-            ("f287-weatherSky", "weatherSky", 0.8516, 0.0069, 0.043, 0.0556),
-            ("f287-weatherTemperature", "weatherTemperature", 0.8945, 0.0069, 0.082, 0.0278),
-            ("f287-weatherCondition", "weatherCondition", 0.8945, 0.0347, 0.082, 0.0278),
-            ("2fb5", "weatherForecast", 0.8516, 0.0625, 0.125, 0.2778));
+            ("f287-weatherSky", "weatherSky", 0.852, 0.007, 0.043, 0.056),
+            ("f287-weatherTemperature", "weatherTemperature", 0.895, 0.007, 0.082, 0.028),
+            ("f287-weatherCondition", "weatherCondition", 0.895, 0.035, 0.082, 0.028),
+            ("2fb5", "weatherForecast", 0.852, 0.063, 0.125, 0.278));
 
         Assert.Equal(ParseRefusal.None, result.Refusal);
         var widgets = result.State!.Views[0].OnlyLayout().Widgets;
@@ -51,7 +54,8 @@ public sealed class WeatherNowFoldTests
         Assert.Equal("weatherNow", summary.Kind.Value);
         Assert.IsType<WeatherNowConfig>(summary.Config);
         Assert.Equal((47.3615, 9.45356), (((WeatherConfig)summary.Config).Latitude, ((WeatherConfig)summary.Config).Longitude));
-        Assert.Equal((0.8516, 0.0069, 0.1249, 0.0556), (Math.Round(summary.Rect.X, 4), Math.Round(summary.Rect.Y, 4), Math.Round(summary.Rect.W, 4), Math.Round(summary.Rect.H, 4)));
+        // [S-19601] The owner's boxes to the thousandth: whole cells of the fixture's grid of 1000 x 1000.
+        Assert.Equal((0.852, 0.007, 0.125, 0.056), (Math.Round(summary.Rect.X, 4), Math.Round(summary.Rect.Y, 4), Math.Round(summary.Rect.W, 4), Math.Round(summary.Rect.H, 4)));
 
         // The forecast under it is not a part: it stays as it was.
         Assert.Equal("weatherForecast", Assert.Single(widgets, w => w.Id == "2fb5").Kind.Value);

@@ -77,9 +77,9 @@ public sealed class DriveShowsTests
     public void S17422_a_state_with_a_usb_stick_and_a_network_drive_widget_loads_them_as_drives_showing_them()
     {
         var json = """
-            { "schemaVersion": 2, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
+            { "schemaVersion": 3, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
               { "id": "u", "config": { "kind": "usbStick", "drive": "E:\\" } },
-              { "id": "n", "config": { "kind": "networkDrive", "hiddenParts": ["subtitle"] } } ], "layouts": [ { "boxes": [ { "id": "u", "x": 0.1, "y": 0.2, "w": 0.1, "h": 0.05 }, { "id": "n", "x": 0.3, "y": 0.2, "w": 0.1, "h": 0.05 } ] } ] } ] }
+              { "id": "n", "config": { "kind": "networkDrive", "hiddenParts": ["subtitle"] } } ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "u", "column": 100, "row": 200, "columns": 100, "rows": 50 }, { "id": "n", "column": 300, "row": 200, "columns": 100, "rows": 50 } ] } ] } ] }
             """;
         var result = StateDocument.Parse(json);
 

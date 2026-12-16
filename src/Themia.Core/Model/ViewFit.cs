@@ -48,7 +48,7 @@ public static class ViewFit
     public static bool Fit(ViewLayout layout, ScreenMetrics here, SizeDip iconCell, double scale)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        if (!here.IsUsable || Target(layout.MadeOn, here.Shown) is not { } target)
+        if (!here.IsUsable || Target(layout.Screen, here.Shown) is not { } target)
         {
             return false;
         }
@@ -75,7 +75,8 @@ public static class ViewFit
             }
         }
 
-        layout.MadeOn = target;
+        // [S-19620] The cards and icons are on the new grid's lines: the layout belongs to it now.
+        layout.KeyFrom(LayoutGrids.Of(target), bound: true);
         return true;
     }
 

@@ -21,7 +21,7 @@ public sealed partial class DesktopLayerTests
     }
 
     private static string StateWith(string viewFields) => $$"""
-        { "schemaVersion": 2, "views": [ { "id": "v1", "name": "Desktop", {{viewFields}} "widgets": [], "layouts": [ { "boxes": [ ] } ] } ], "activeViewId": "v1", "monitorViews": {} }
+        { "schemaVersion": 3, "views": [ { "id": "v1", "name": "Desktop", {{viewFields}} "widgets": [], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ ] } ] } ], "activeViewId": "v1", "monitorViews": {} }
         """;
 
     [Fact]

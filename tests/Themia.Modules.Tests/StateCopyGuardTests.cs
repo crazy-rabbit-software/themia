@@ -121,7 +121,7 @@ public sealed class StateCopyGuardTests
     private static AppState VariedState()
     {
         var view = ViewState.Create("Imported");
-        view.OnlyLayout().MadeOn = new SizeDip(2560, 1440);
+        view.OnlyLayout().Bind(LayoutGrids.Of(new SizeDip(2560, 1440)));
         view.Add(VariedWidget());
         return new AppState
         {
@@ -290,7 +290,7 @@ public sealed class StateCopyGuardTests
         source.Icon = "";
         source.Color = "#336699";
         source.DesktopIcons = ViewDesktopIcons.None;
-        source.OnlyLayout().MadeOn = new SizeDip(2560, 1440);
+        source.OnlyLayout().Bind(LayoutGrids.Of(new SizeDip(2560, 1440)));
         source.Add(VariedWidget());
         var target = ViewState.Create("Plain");
         Differs(source, target);

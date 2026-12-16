@@ -86,7 +86,7 @@ public sealed class RainNextHourTests
                 { "id": "g", "config": { "kind": "rainNextHour", "latitude": 47.4, "longitude": 8.5 } },
                 { "id": "t", "config": { "kind": "rainTotal", "latitude": 47.4, "longitude": 8.5, "trend": "None" } },
                 { "id": "lone", "config": { "kind": "rainTotal" } }
-            ], "layouts": [ { "boxes": [ { "id": "o", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.05 }, { "id": "g", "x": 0.1, "y": 0.15, "w": 0.2, "h": 0.08 }, { "id": "t", "x": 0.1, "y": 0.23, "w": 0.2, "h": 0.03 }, { "id": "lone", "x": 0.6, "y": 0.6, "w": 0.2, "h": 0.03 } ] } ] } ] }
+            ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "o", "column": 100, "row": 100, "columns": 200, "rows": 50 }, { "id": "g", "column": 100, "row": 150, "columns": 200, "rows": 80 }, { "id": "t", "column": 100, "row": 230, "columns": 200, "rows": 30 }, { "id": "lone", "column": 600, "row": 600, "columns": 200, "rows": 30 } ] } ] } ] }
             """)!;
 
         var notes = KindMerges.Replace(document);
@@ -96,7 +96,7 @@ public sealed class RainNextHourTests
         (string, string, double, double, double, double) Row(JsonNode? w)
         {
             var b = boxes.Single(b => (string)b!["id"]! == (string)w!["id"]!)!;
-            return ((string)w!["id"]!, (string)w["config"]!["kind"]!, Math.Round((double)b["x"]!, 6), Math.Round((double)b["y"]!, 6), Math.Round((double)b["w"]!, 6), Math.Round((double)b["h"]!, 6));
+            return ((string)w!["id"]!, (string)w["config"]!["kind"]!, (int)b["column"]! / 1000.0, (int)b["row"]! / 1000.0, (int)b["columns"]! / 1000.0, (int)b["rows"]! / 1000.0);
         }
 
         Assert.Equal([("g", "rainNextHour", 0.1, 0.1, 0.2, 0.16), ("lone", "rainNextHour", 0.6, 0.6, 0.2, 0.03)], widgets.Select(Row));

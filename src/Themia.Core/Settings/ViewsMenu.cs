@@ -263,7 +263,7 @@ public static class ViewsMenu
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(view);
-        return host.DisplaySize is { } display && ViewFit.Target(view.Layouts[0].MadeOn, display) is not null;
+        return host.DisplaySize is { } display && ViewFit.Target(view.Layouts[0].Screen, display) is not null;
     }
 
     /// <summary>[S-3810] A view's mark: its own icon, or the shared view glyph where it has none.</summary>

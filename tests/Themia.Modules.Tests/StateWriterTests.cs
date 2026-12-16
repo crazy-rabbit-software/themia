@@ -40,10 +40,11 @@ public sealed class StateWriterTests : IDisposable
 
     private static AppState Desk()
     {
-        var view = ViewState.Create("Desk");
+        // [S-19620] On a grid its boxes are whole cells of: a state read back from its file is the same.
+        var view = ViewState.Create("Desk", new Themia.Core.Geometry.GridSpace(100, 100));
         for (var i = 0; i < 4; i++)
         {
-            view.Add(WidgetInstance.Create(Clock, new FracRect(0.1 * i, 0.1, 0.1, 0.1)));
+            view.Add(WidgetInstance.Create(Clock, new FracRect(i / 10.0, 0.1, 0.1, 0.1)));
         }
 
         return new AppState { Views = [view], ActiveViewId = view.Id };

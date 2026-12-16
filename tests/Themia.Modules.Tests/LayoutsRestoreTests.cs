@@ -37,7 +37,8 @@ public sealed class LayoutsRestoreTests : IDisposable
     /// </summary>
     private static (AppState State, ViewState View) TwoLayouts()
     {
-        var view = ViewState.Create("Desk");
+        // [S-19620] Two layouts of two grids, every box whole cells of its own.
+        var view = ViewState.Create("Desk", new GridSpace(100, 100));
         foreach (var (id, x) in new[] { ("a", 0.1), ("b", 0.3), ("c", 0.5) })
         {
             var widget = WidgetInstance.Create(Clock, new FracRect(x, 0.1, 0.1, 0.1));
@@ -45,7 +46,8 @@ public sealed class LayoutsRestoreTests : IDisposable
             view.Add(widget);
         }
 
-        var second = new ViewLayout(view) { MadeOn = new SizeDip(1280, 720) };
+        var second = new ViewLayout(view);
+        second.Bind(new GridSpace(100, 20));
         foreach (var (id, y) in new[] { ("c", 0.6), ("a", 0.2), ("b", 0.4) })
         {
             second.Place(new WidgetInstance(view.Find(id)!) { Rect = new FracRect(0.7, y, 0.2, 0.15) });
@@ -58,7 +60,7 @@ public sealed class LayoutsRestoreTests : IDisposable
 
     /// <summary>Every layout of the view, a line each: its made-on screen, then each widget's id and box in drawing order.</summary>
     private static List<string> Shape(ViewState view)
-        => [.. view.Layouts.Select(l => $"{l.MadeOn}: {string.Join("; ", l.Widgets.Select(w => $"{w.Id} {w.Rect}"))}")];
+        => [.. view.Layouts.Select(l => $"{(l.Bound ? "grid" : "design")} {l.Grid}: {string.Join("; ", l.Widgets.Select(w => $"{w.Id} {w.Rect}"))}")];
 
     /// <summary>The objects of the view: its shared parts, its layouts and each layout's placements.</summary>
     private static (List<ViewWidget> Widgets, List<ViewLayout> Layouts, List<List<WidgetInstance>> Placed) Objects(ViewState view)
@@ -78,14 +80,16 @@ public sealed class LayoutsRestoreTests : IDisposable
         }
     }
 
-    /// <summary>Both layouts written: a box in each, the second layout's order and its made-on screen.</summary>
+    /// <summary>
+    /// Both layouts written: a box in each and the second layout's order. [S-19620] Not a layout's grid: a layout of another
+    /// grid is another layout object (a restore reuses a layout by its view and its grid).
+    /// </summary>
     private static void Rearrange(ViewState view)
     {
         view.Layouts[0].Find("a")!.Rect = new FracRect(0.4, 0.4, 0.1, 0.1);
         view.Layouts[1].Find("b")!.Rect = new FracRect(0.1, 0.8, 0.2, 0.15);
         Assert.True(view.Layouts[1].BringToFront("c"));
         Assert.True(view.Layouts[0].SendToBack("c"));
-        view.Layouts[1].MadeOn = new SizeDip(1366, 768);
     }
 
     [Fact]

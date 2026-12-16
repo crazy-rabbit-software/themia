@@ -203,11 +203,11 @@ public sealed class StateWriter
                 taken[wasWidget] = widget;
             }
 
-            var layouts = before.Layouts(view, wasView.Layouts.Count);
+            var layouts = before.Layouts(view, [.. wasView.Layouts.Select(w => (w.Grid, w.Bound))]);
             for (var l = 0; l < layouts.Count; l++)
             {
                 var wasLayout = wasView.Layouts[l];
-                layouts[l].MadeOn = wasLayout.MadeOn;
+                layouts[l].KeyFrom(wasLayout.Grid, wasLayout.Bound);
                 plans.Add(new LayoutPlacements(layouts[l], view.Id, l, [.. wasLayout.Widgets.Select(w => (taken[w.Widget], w.Rect))]));
             }
 

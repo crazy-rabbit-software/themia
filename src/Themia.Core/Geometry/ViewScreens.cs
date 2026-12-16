@@ -4,8 +4,8 @@ using Themia.Sdk;
 namespace Themia.Core.Geometry;
 
 /// <summary>
-/// [S-19300] [S-19301] Which screen a view was made on (<see cref="ViewState.MadeOn"/>): the size, in DIPs, of the display
-/// that first showed it with settled metrics ([S-854]). A view is not bound to a display (any view on any display, on
+/// [S-19300] [S-19301] [S-19620] Which screen a view was made on (<see cref="ViewLayout.Screen"/>): the grid of the display
+/// that first showed it with settled metrics ([S-854]), which binds the view's design layout to it (<see cref="ViewLayout.Bind"/>). A view is not bound to a display (any view on any display, on
 /// several at once, [S-18], [S-19101]); each display paints the view's layout stretched over itself
 /// (<see cref="GridGeometry.ViewScreen"/>). Pure: the host runs it in every mutation, before anything that writes
 /// geometry by the views' metrics.
@@ -17,19 +17,20 @@ public static class ViewScreens
         => double.IsFinite(size.Width) && double.IsFinite(size.Height) && size.Width > 0 && size.Height > 0;
 
     /// <summary>
-    /// [S-19301] Give every view that has no made-on screen yet the size of the display that shows it
-    /// (<see cref="Of"/>). Returns the views given one, each with its size.
+    /// [S-19301] [S-19620] Bind every view whose layout is still a design to the grid of the display that shows it
+    /// (<see cref="Of"/>, its whole cells): its boxes on the nearest lines of that grid, in this same mutation; a design of
+    /// that grid binds without moving. Returns the views bound, each with its grid.
     /// </summary>
-    public static List<(ViewState View, SizeDip MadeOn)> Assign(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
+    public static List<(ViewState View, GridSpace Grid)> Assign(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
         ArgumentNullException.ThrowIfNull(state);
-        var given = new List<(ViewState, SizeDip)>();
+        var given = new List<(ViewState, GridSpace)>();
         foreach (var view in state.Views)
         {
-            if (view.Layouts[0].MadeOn is null && Of(view.Id, surfaces) is { } size)
+            if (!view.Layouts[0].Bound && Of(view.Id, surfaces) is { } size && LayoutGrids.Of(size) is var grid && LayoutGrids.IsSane(grid))
             {
-                view.Layouts[0].MadeOn = size;
-                given.Add((view, size));
+                view.Layouts[0].Bind(grid);
+                given.Add((view, grid));
             }
         }
 
@@ -40,7 +41,7 @@ public static class ViewScreens
     public static bool Waits(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return state.Views.Exists(v => v.Layouts[0].MadeOn is null && Of(v.Id, surfaces) is not null);
+        return state.Views.Exists(v => !v.Layouts[0].Bound && Of(v.Id, surfaces) is not null);
     }
 
     /// <summary>

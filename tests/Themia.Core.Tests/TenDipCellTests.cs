@@ -94,18 +94,6 @@ public sealed class TenDipCellTests
     }
 
     [Fact]
-    public void S19621_a_made_on_screen_of_no_whole_cells_is_read_as_its_whole_cells_loudly()
-    {
-        var state = AppState.CreateDefault();
-        state.Views[0].OnlyLayout().MadeOn = new SizeDip(1536, 864);
-
-        var result = StateDocument.Parse(JsonSerializer.Serialize(state, StateJson.AppState));
-
-        Assert.Equal(new SizeDip(1530, 860), result.State!.Views[0].OnlyLayout().MadeOn);
-        Assert.Contains(result.Repairs, r => r.Contains("no whole cells", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public void S19621_nothing_is_placed_in_the_strip_but_a_widget_hung_over_the_edge_may_reach_into_it()
     {
         var screen = Display(1920, 1080, 1.25);

@@ -28,7 +28,8 @@ public static class ViewOps
         copy.Icon = source.Icon;
         copy.Color = source.Color;
         copy.DesktopIcons = source.DesktopIcons;
-        copy.Layouts[0].MadeOn = source.Layouts[0].MadeOn;
+        // [S-19620] The copy belongs to the grid the view does, a design's mark too.
+        copy.Layouts[0].KeyFrom(source.Layouts[0].Grid, source.Layouts[0].Bound);
 
         foreach (var widget in source.Layouts[0].Widgets)
         {

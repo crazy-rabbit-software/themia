@@ -13,14 +13,14 @@ public sealed class WidgetScaleTests
 {
     private static string StateFile(string scale) => $$"""
         {
-          "schemaVersion": 2,
+          "schemaVersion": 3,
           "views": [
             {
               "id": "v1",
               "name": "Desktop",
               "widgets": [
                 { "id": "w1", "kind": "Clock", "scale": {{scale}}, "config": { "kind": "clock" } }
-              ], "layouts": [ { "boxes": [ { "id": "w1", "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2 } ] } ]
+              ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 100, "columns": 200, "rows": 200 } ] } ]
             }
           ],
           "activeViewId": "v1",

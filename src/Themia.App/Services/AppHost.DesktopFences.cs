@@ -168,7 +168,7 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var screen = MetricsOf(at.Layout) ?? DeskPrimaryScreen;
+        var screen = DeskScreenOf(at.Layout);
         var before = at.Fence.Widget.Rect;
         Mutate(_ =>
         {
@@ -300,7 +300,7 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var screen = MetricsOf(layout) ?? DeskPrimaryScreen;
+        var screen = DeskScreenOf(layout);
         var left = DesktopFences.PutBack(layout, fence, screen, DeskIconSize(screen), (DeskCellDip.Width, DeskCellDip.Height),
             key => HostDesktopItems.Instance.Find(key), (item, rect) => NewItemWidget(kind.Id, item, rect));
         if (left.Count > 0)
@@ -546,7 +546,7 @@ internal sealed partial class AppHost : IDesktopFences
         foreach (var (layout, keys) in DesktopFences.Collect(state, listing, FenceIcon))
         {
             var items = keys.Select(key => HostDesktopItems.Instance.Find(key)).OfType<DesktopItem>().ToList();
-            var left = DesktopFences.LetGo(layout, items, null, null, MetricsOf(layout) ?? DeskPrimaryScreen, (DeskCellDip.Width, DeskCellDip.Height),
+            var left = DesktopFences.LetGo(layout, items, null, null, DeskScreenOf(layout), (DeskCellDip.Width, DeskCellDip.Height),
                 (item, rect) => NewItemWidget(kind.Id, item, rect));
             if (left.Count > 0)
             {

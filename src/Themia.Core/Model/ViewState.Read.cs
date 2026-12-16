@@ -58,23 +58,55 @@ public sealed partial class ViewState
 
         if (stored is null || stored.Count == 0)
         {
-            problems.Add($"view '{Id}' had no layout; its widgets are laid anew");
-            stored = [new StoredLayout()];
+            problems.Add($"view '{Id}' had no layout; its widgets are laid anew on a design");
+            stored = [new StoredLayout { Design = new StoredGrid { Columns = ViewLayout.DesignGrid.Cols, Rows = ViewLayout.DesignGrid.Rows } }];
+        }
+
+        // [S-19620] Each layout's grid: one of a screen or a design's, of a sane size; a view holds one layout of a grid, and
+        // a design only alone (the first display that shows it binds it).
+        var keys = new List<(GridSpace Grid, bool Bound, double Across, double Down)>(stored.Count);
+        var kept = new List<StoredLayout?>(stored.Count);
+        for (var l = 0; l < stored.Count; l++)
+        {
+            var key = Key(stored[l], l, problems);
+            if (key.Bound && keys.Exists(k => k.Bound && k.Grid == key.Grid))
+            {
+                problems.Add($"view '{Id}': layout {l} was a second layout of the grid {key.Grid.Cols} x {key.Grid.Rows}; dropped");
+                continue;
+            }
+
+            keys.Add(key);
+            kept.Add(stored[l]);
+        }
+
+        if (keys.Count > 1 && keys.Exists(k => !k.Bound))
+        {
+            for (var l = keys.Count - 1; l >= 0; l--)
+            {
+                if (!keys[l].Bound)
+                {
+                    problems.Add($"view '{Id}': a design layout ({keys[l].Grid.Cols} x {keys[l].Grid.Rows}) stood beside layouts of a screen's grid; dropped");
+                    keys.RemoveAt(l);
+                    kept.RemoveAt(l);
+                }
+            }
         }
 
         // The boxes the file gave, layout by layout: a widget a layout misses takes its box from the first that has one.
-        var layouts = new List<ViewLayout>(stored.Count);
-        var boxed = new List<Dictionary<string, WidgetInstance>>(stored.Count);
-        for (var l = 0; l < stored.Count; l++)
+        var layouts = new List<ViewLayout>(kept.Count);
+        var boxed = new List<Dictionary<string, WidgetInstance>>(kept.Count);
+        for (var l = 0; l < kept.Count; l++)
         {
-            var layout = new ViewLayout(this) { MadeOn = stored[l]?.MadeOn };
+            var (grid, bound, across, down) = keys[l];
+            var layout = new ViewLayout(this);
+            layout.KeyFrom(grid, bound);
             var placed = new Dictionary<string, WidgetInstance>(StringComparer.Ordinal);
-            if (stored[l] is null)
+            if (kept[l] is null)
             {
                 problems.Add($"view '{Id}': layout {l} was empty; its widgets are laid anew");
             }
 
-            foreach (var box in stored[l]?.Boxes ?? [])
+            foreach (var box in kept[l]?.Boxes ?? [])
             {
                 if (box?.Id is not { } id || !byId.TryGetValue(id, out var widget))
                 {
@@ -84,9 +116,20 @@ public sealed partial class ViewState
                 {
                     problems.Add($"view '{Id}': layout {l} had widget '{id}' twice; the first box is kept");
                 }
+                else if (box.Columns < 1 || box.Rows < 1)
+                {
+                    // [S-19620] A box of no cell: no place to keep; laid at its natural size like a widget with no box.
+                    var instance = new WidgetInstance(widget);
+                    (_unboxed ??= []).Add(instance);
+                    placed[id] = instance;
+                    layout.Place(instance);
+                    problems.Add($"view '{Id}': layout {l} had a box of no cell for widget '{id}' ({box.Columns} x {box.Rows}); it is laid at its natural size");
+                }
                 else
                 {
-                    var instance = new WidgetInstance(widget) { Rect = new FracRect(box.X, box.Y, box.W, box.H) };
+                    // A grid read as another (one of no sane size): the box keeps its place on the screen, on the new lines.
+                    var rect = new FracRect(box.Column * across, box.Row * down, box.Columns * across, box.Rows * down);
+                    var instance = new WidgetInstance(widget) { Rect = LayoutGrids.OnLines(rect, grid) };
                     placed[id] = instance;
                     layout.Place(instance);
                 }
@@ -121,6 +164,45 @@ public sealed partial class ViewState
         {
             (_readProblems ??= []).AddRange(problems);
         }
+    }
+
+    /// <summary>
+    /// [S-19620] The grid stored layout <paramref name="l"/> belongs to and whether it is a screen's, with what a stored
+    /// cell is as a fraction of the screen across and down (a cell of the stored grid). A layout naming both a screen's grid
+    /// and a design is its screen's; naming neither, or a grid of no or of an absurd size, it is a design on
+    /// <see cref="ViewLayout.DesignGrid"/>: its boxes keep their place where the stored grid was a size, else are read as
+    /// cells of the design. Each said.
+    /// </summary>
+    private (GridSpace Grid, bool Bound, double Across, double Down) Key(StoredLayout? stored, int l, List<string> problems)
+    {
+        var design = ViewLayout.DesignGrid;
+        if (stored is null)
+        {
+            return (design, false, 1.0 / design.Cols, 1.0 / design.Rows);
+        }
+
+        if (stored.Grid is not null && stored.Design is not null)
+        {
+            problems.Add($"view '{Id}': layout {l} named both a screen's grid and a design; it is the screen's");
+        }
+
+        var bound = stored.Grid is not null;
+        if ((stored.Grid ?? stored.Design) is not { } named)
+        {
+            problems.Add($"view '{Id}': layout {l} named no grid; it is a design of {design.Cols} x {design.Rows}");
+            return (design, false, 1.0 / design.Cols, 1.0 / design.Rows);
+        }
+
+        var grid = new GridSpace(named.Columns, named.Rows);
+        if (LayoutGrids.IsSane(grid))
+        {
+            return (grid, bound, 1.0 / grid.Cols, 1.0 / grid.Rows);
+        }
+
+        problems.Add($"view '{Id}': layout {l} had a grid of no or of an absurd size ({named.Columns} x {named.Rows}); it is a design of {design.Cols} x {design.Rows}");
+        return grid.Cols > 0 && grid.Rows > 0
+            ? (design, false, 1.0 / grid.Cols, 1.0 / grid.Rows)
+            : (design, false, 1.0 / design.Cols, 1.0 / design.Rows);
     }
 
     /// <summary>

@@ -42,22 +42,25 @@ public sealed record WidgetShape(ViewWidget Look, IReadOnlyList<string>? Held)
 public readonly record struct BoxShape(string Id, FracRect Box);
 
 /// <summary>
-/// [S-19600] One layout of a view as an undo snapshot sees it: every widget's box, in drawing order, and the screen it was
-/// made on.
+/// [S-19600] One layout of a view as an undo snapshot sees it: every widget's box, in drawing order, and the grid it belongs
+/// to ([S-19620]).
 /// </summary>
-/// <param name="MadeOn">
-/// [S-19300] The screen it was made on, carried so a layout an undo brings back has it again; an undo never unsets it
-/// (a view takes its first by itself, [S-19301]). [S-19354] One set screen changed for another ("Fit to this display")
-/// is the arrangement: compared, and put back by its undo.
+/// <param name="Grid">
+/// [S-19620] The grid it belongs to, carried so a layout an undo brings back has it again. [S-19354] One screen's grid
+/// changed for another ("Fit to this display") is the arrangement: compared, and put back by its undo.
+/// </param>
+/// <param name="Bound">
+/// Whether <paramref name="Grid"/> is a screen's, not a design's. An undo never unbinds a layout (a view's first display
+/// binds it by itself, [S-19301]): a design's snapshot put back on a bound layout is put on that layout's lines.
 /// </param>
 /// <param name="Boxes">Each widget's box, in drawing order.</param>
-public sealed record LayoutBoxes(SizeDip? MadeOn, IReadOnlyList<BoxShape> Boxes)
+public sealed record LayoutBoxes(GridSpace Grid, bool Bound, IReadOnlyList<BoxShape> Boxes)
 {
-    /// <summary>Whether the two place the same widgets alike, in the same order, on the same made-on screen where both have one.</summary>
+    /// <summary>Whether the two place the same widgets alike, in the same order, on the same grid where both are bound.</summary>
     public bool SameLayout(LayoutBoxes other)
     {
         ArgumentNullException.ThrowIfNull(other);
-        return (MadeOn is not { } madeOn || other.MadeOn is not { } theirs || madeOn == theirs)
+        return (!Bound || !other.Bound || Grid == other.Grid)
             && Boxes.SequenceEqual(other.Boxes);
     }
 }
@@ -130,7 +133,7 @@ public sealed class LayoutShape
                     boxes[i] = new BoxShape(layout.Widgets[i].Id, layout.Widgets[i].Rect);
                 }
 
-                layouts[l] = new LayoutBoxes(layout.MadeOn, boxes);
+                layouts[l] = new LayoutBoxes(layout.Grid, layout.Bound, boxes);
             }
 
             views.Add(new ViewShape(view.Id, view.Name, view.Icon, widgets, layouts)
@@ -235,18 +238,19 @@ public sealed class LayoutShape
                 byId.TryAdd(w.Id, widget);
             }
 
-            var layouts = reuse.Layouts(view, shape.Layouts.Count);
+            // [S-19354] [S-19620] A screen's grid comes back with the arrangement laid on it; a design's snapshot never unbinds
+            // a layout the view's display has bound since: its boxes go on that layout's lines.
+            var bound = reuse.View(shape.Id) is { } live && ReferenceEquals(live, view) && live.Layouts.Count == 1 && live.Layouts[0].Bound
+                ? live.Layouts[0].Grid
+                : (GridSpace?)null;
+            var keys = shape.Layouts.Select(e => !e.Bound && bound is { } g ? (g, true) : (e.Grid, e.Bound)).ToList();
+            var layouts = reuse.Layouts(view, keys);
             for (var l = 0; l < layouts.Count; l++)
             {
                 var entry = shape.Layouts[l];
-
-                // [S-19354] A set made-on screen comes back with the arrangement laid on it; none never unsets one.
-                if (entry.MadeOn is { } madeOn)
-                {
-                    layouts[l].MadeOn = madeOn;
-                }
-
-                plans.Add(new LayoutPlacements(layouts[l], view.Id, l, [.. entry.Boxes.Select(b => (byId[b.Id], b.Box))]));
+                var onto = !entry.Bound && layouts[l].Bound ? layouts[l].Grid : (GridSpace?)null;
+                plans.Add(new LayoutPlacements(layouts[l], view.Id, l,
+                    [.. entry.Boxes.Select(b => (byId[b.Id], onto is { } grid ? LayoutGrids.OnLines(b.Box, grid) : b.Box))]));
             }
 
             view.Arrange(widgets, layouts);
