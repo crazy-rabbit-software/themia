@@ -843,7 +843,7 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   waiting for setup ([S-1862]), an online widget's states (the kit's), a list whose items are data that
   is simply not there (Bluetooth devices, notifications, removable drives, a drive not connected:
   their own states stay), and the properties menu (its options stay hidden where they change nothing).
-  As built: Brightness [S-4445], Volume, Mixer [S-448], Battery details and GPU
+  As built: Brightness [S-4445], Volume (the face kept with "--", WR-48), Mixer (the message base since [S-19762]), Battery details and GPU
   details ([S-1942]), GPU [S-433], Audio visualizer [S-3206], the quick-setting toggles ([S-3904]: their
   own item in its disabled state) and the power buttons (already so). The Battery is a device item: no battery is its
   line saying so, no reading ([S-17182]).
@@ -11812,8 +11812,8 @@ placement they will just be a collection of regular widgets like any others").
   split into multiple widgets"; `music`, [S-16500]) under its header: Now playing in its side cover, every element shown
   (400 × 88), Now playing, large stacked (244 × 320, `"style": "stacked"`). Tests `ReadyMadeGroupsTests` (the rules of
   [S-2472]).
-- **[S-11341]** **Sound**: the volume (300 × 60, its row item since [S-19750]) over the mixer (300 wide, its four
-  rows, its header hidden: the first atom carries the header).
+- **[S-11341]** **Sound**: the volume (300 × 60, its row item since [S-19750]) over the mixer (300 × 240, its four
+  row items, [S-19760], its header hidden: the first atom carries the header).
 - **[S-11342]** **Quick settings**: Wi-Fi, Bluetooth, Do not disturb and Night light, four Medium tiles
   (120) in a row.
 - **[S-11343]** **Power**: Lock, Sleep, Restart and Shut down, four Medium tiles (120) in a row.
@@ -13472,7 +13472,7 @@ the original had is ported, what it never had is recorded here and not built.
 - [S-1621]: moved with the Habit tracker widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.HabitTracker/`).
 - **[S-1622]** *(Retired by [S-11800]: the ladder and its `Fits` / `TakeFirst` are gone.)*
 - **[S-1623]** *(Retired: the power tile and its side panel are gone, [S-1910].)*
-- **[S-1624]** A mixer row's second line, where its config gives its rows two ([S-449], [S-6712]), says
+- **[S-1624]** A mixer app's tooltip (its second line until [S-19760] made the lines its Style) says
   what the app is doing (`MixerFill.Detail`: "Playing", "Silent", "Muted", "Windows sounds"). The rows
   no longer share an expanded card's height (G5): what a short list leaves stays empty, and no hint
   or link to Windows' mixer fills it (user decision: a widget shows its own content, not filler).

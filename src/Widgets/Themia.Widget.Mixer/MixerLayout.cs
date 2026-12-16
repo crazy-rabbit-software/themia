@@ -1,73 +1,37 @@
-using Themia.Sdk.Kit;
+using Themia.Core.Model;
+using Themia.Sdk;
+using Themia.Sdk.Items;
+using Themia.Widget.Mixer;
 
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-449] What the mixer's list shows at one size.
-/// </summary>
-/// <param name="Lines">[S-6712] The lines every row shows: the second says what the app is doing (<see cref="MixerFill.Detail(MixerRow)"/>).</param>
-/// <param name="Rows">Whole rows of the playing apps the list shows before it scrolls (at least one).</param>
-/// <param name="Quiet">[S-1228] Rows of the silent apps Only-active left out, shown under the list when every playing row fits.</param>
-/// <param name="Slider">The slider's width; <see cref="double.NaN"/> takes the row's room (the name gives way); 0 is no slider.</param>
-/// <param name="Names">Whether a row shows its app's name beside its lead.</param>
-public readonly record struct MixerPlan(int Lines, int Rows, int Quiet, double Slider, bool Names);
-
-/// <summary>
-/// [S-449] The mixer's ladder on the family's rows ([S-6711], [S-6712]): one Row block per app, [lead 16:
-/// the app's icon] 8 [name] 12 [slider] 8 [mute, a 28 icon button], 28 or 40 tall by the tier (the
-/// second line what the app is doing), as many whole rows as the view's area less the card's bottom
-/// inset holds. The slider takes three fifths of the room the lead, the gaps and the mute leave, so
-/// the name keeps two; where that is under the slider's least (80) a row with its app's icon drops
-/// the name for a slider over all of it (the icon names the app; the tooltip has the name); where
-/// even that is too narrow a row is its icon, its name and its mute.
+/// [S-449] [S-19760] The mixer's measures: its rows are its items' base's ([S-19740]: a row item 60 tall, a thin row 30), as
+/// many as the card reaches, the playing apps first and the quiet ones under them while rows are left.
 /// </summary>
 public static class MixerLayout
 {
-    /// <summary>The slider's share of the room the lead, the gaps and the mute leave a named row.</summary>
-    public const double SliderShare = 0.6;
-
-    /// <summary>The room a row's lead, its gaps and its mute take from its inner width: lead 16 + 8, 12 before the meter, 8 + the 32 mute.</summary>
-    public static double Fixed(bool icons) => (icons ? FamilyShape.Icon + FamilySpace.GlyphGap : 0) + FamilySpace.ColumnGap + FamilySpace.S2 + FamilyShape.IconButton;
-
-    /// <summary>
-    /// [S-11805] The mute button's side on a row of <paramref name="lines"/> lines: the 24 (the family's header
-    /// button) inset 2 in a one-line row of 28, so stacked rows' buttons stand 4 apart; the 28 icon button in
-    /// a two-line row of 40.
-    /// </summary>
-    public static double Mute(int lines) => lines >= 2 ? FamilyShape.IconButton : FamilyShape.LineButton;
-
     /// <summary>[S-11309] The fewest, the most and a new mixer's rows.</summary>
     public const int MinRows = 1, MaxRows = 12, DefaultRows = 4;
-
-    /// <summary>[S-11309] The card's width: 240 to 520, a new one 300; at 240 the slider keeps its least travel beside the name.</summary>
-    public const double Narrowest = 240, NaturalWidth = 300, Widest = 520;
 
     /// <summary>[S-11309] The rows the config gives, held to <see cref="MinRows"/>..<see cref="MaxRows"/>.</summary>
     public static int ClampRows(int rows) => Math.Clamp(rows, MinRows, MaxRows);
 
     /// <summary>
-    /// [S-11309] [S-14500] The mixer's sizing ([S-2438]): its rows (one or two lines each) at their optimal from the card's
-    /// top edge, one at least, its config's rows a new one's natural height, every cell between (the rows keep their size,
-    /// the last the card reaches cut, [S-14810]), 240..520 wide.
+    /// [S-11309] [S-19760] The mixer's sizing: its style's list of items with a slider (<see cref="ItemLayout.Sizing(ItemStyle, int, int, ItemShape, ItemCells?, bool)"/>):
+    /// one row at least, its config's rows a new one's natural height, the rows keeping their size ([S-14810]); never narrower
+    /// than an app's lead, the start of its name, the slider's least travel and "100 %" ([S-19744]).
     /// </summary>
-    public static Sdk.WidgetSizing Sizing(Model.MixerConfig config)
+    public static WidgetSizing Sizing(MixerConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var row = Themia.Core.Widgets.ItemSize.Optimal(FamilyShape.RowHeight(Math.Clamp(config.Lines, 1, 2)), Themia.Core.Widgets.ItemGrid.Default());
-        return Sdk.WidgetSizing.Range(new(Narrowest, row), new(NaturalWidth, ClampRows(config.Rows) * row), new(Widest, MaxRows * row));
+        return ItemLayout.Sizing(config.Arrangement, ClampRows(config.Rows), 0, MixerItems.Shape);
     }
 
     /// <summary>
-    /// [S-449] [S-11309] [S-14500] The rows for a view <paramref name="width"/> wide: the <paramref name="rows"/> its card
-    /// holds and the config's lines, the playing apps first and the quiet ones under them while rows are left (more scroll
-    /// inside them); the slider 0.6 of the room beside the name and the mute button, never under its least travel.
+    /// [S-1228] The quiet apps shown under <paramref name="playing"/> playing ones in a card of <paramref name="rows"/> rows: the
+    /// rows left, never more than there are, none while nothing plays.
     /// </summary>
-    public static MixerPlan Plan(double width, bool icons, int lines, int rows, int playing, int quiet)
-    {
-        var room = (double.IsFinite(width) ? width : Narrowest) - (2 * FamilySpace.Inset) - Fixed(icons);
-        var slider = Math.Max(ControlsRules.MinSlider, Math.Floor(room * SliderShare));
-        var shown = Math.Max(MinRows, rows);
-        var quietRows = Math.Max(0, Math.Min(shown - Math.Max(0, playing), quiet));
-        return new MixerPlan(Math.Clamp(lines, 1, 2), shown, quietRows, slider, true);
-    }
+    public static int Quiet(int rows, int playing, int quiet)
+        => playing <= 0 ? 0 : Math.Max(0, Math.Min(Math.Max(MinRows, rows) - playing, quiet));
 }

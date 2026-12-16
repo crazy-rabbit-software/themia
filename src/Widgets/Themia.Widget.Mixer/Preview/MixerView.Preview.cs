@@ -5,25 +5,58 @@ using Themia.Core.Widgets;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// Debug renders only ([S-1917]): <c>sample</c> is the mixer's sample (<see cref="ShowSampleAsync"/>),
-/// <c>unavailable</c> a PC with no output device ([S-1940]); never this PC's.
+/// Debug renders only ([S-1917]): <c>sample</c> is the mixer's sample (<see cref="ShowSampleAsync"/>); <c>one</c>, <c>three</c>
+/// and <c>six</c> that many apps playing (three at 62, 100 and 0 %; six one of them muted); <c>long</c> an app whose name outruns its row;
+/// <c>empty</c> nothing playing; <c>unavailable</c> a PC with no output device ([S-1940]); never this PC's.
 /// </summary>
 internal sealed partial class MixerView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "unavailable"];
+    private static readonly AudioSessionInfo[] Six =
+    [
+        new("p1", "spotify.exe", "Spotify", null, 0.62, false, true, false),
+        new("p2", "msedge.exe", "Microsoft Edge", null, 1.0, false, true, false),
+        new("p3", "discord.exe", "Discord", null, 0.0, false, true, false),
+        new("p4", "steam.exe", "Steam", null, 0.62, true, true, false),
+        new("p5", "teams.exe", "Microsoft Teams", null, 0.35, false, true, false),
+        new("p6", "vlc.exe", "VLC media player", null, 0.8, false, true, false),
+    ];
+
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "one", "three", "six", "long", "empty", "unavailable"];
 
     public Task ShowPreviewStateAsync(string state)
     {
-        if (state == "sample")
+        switch (state)
         {
-            return ShowSampleAsync();
-        }
+            case "sample":
+                return ShowSampleAsync();
 
-        if (state == "unavailable")
-        {
-            Hold(new AudioSnapshot(AudioStatus.NoDevice, null, [], [], null, AudioTarget.Default));
+            case "one":
+                Hold(Playing(Six[..1]));
+                break;
+
+            case "three":
+                Hold(Playing(Six[..3]));
+                break;
+
+            case "six":
+                Hold(Playing(Six));
+                break;
+
+            case "long":
+                Hold(Playing([new("l1", "app.exe", "Contoso Conference Room Companion for Windows", null, 0.62, false, true, false), Six[0]]));
+                break;
+
+            case "empty":
+                Hold(Playing([]));
+                break;
+
+            case "unavailable":
+                Hold(new AudioSnapshot(AudioStatus.NoDevice, null, [], [], null, AudioTarget.Default));
+                break;
         }
 
         return Task.CompletedTask;
     }
+
+    private static AudioSnapshot Playing(AudioSessionInfo[] sessions) => new(AudioStatus.Ready, null, sessions, [], null, AudioTarget.Default);
 }

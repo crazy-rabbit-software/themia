@@ -309,7 +309,7 @@ public static class ReadyMadeGroups
     public static ReadyMadeGroup Sound { get; } = Headed(new("sound", Str.Groups_Recipe_Sound, Str.Groups_Recipe_SoundAbout, Glyphs.Volume3, AddFolderId.Media,
     [
         new("volume", new(0, 0, 300, 60)),
-        new("mixer", new(0, 60, 300, 120)),
+        new("mixer", new(0, 60, 300, 240)),
     ]));
 
     /// <summary>[S-11342] Quick settings: Wi-Fi, Bluetooth, Do not disturb and Night light in a row.</summary>
