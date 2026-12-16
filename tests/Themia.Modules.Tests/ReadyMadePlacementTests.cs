@@ -48,7 +48,7 @@ public sealed class ReadyMadePlacementTests
         var plan = payload.Plan(0.5, 0.5, screen, gridSizes ? new PlacementSizes(1) : null);
         Assert.Equal(recipe.Widgets.Count, plan.NetAdded(state));
 
-        state.ApplyPlacement(plan, state.Views[0].Id);
+        state.ApplyPlacement(plan, state.Views[0].Id, v => v.OnlyLayout());
 
         // [S-2475] Loose widgets like any others, every one of them what the placement selects.
         var view = state.Views[0];
@@ -64,7 +64,7 @@ public sealed class ReadyMadePlacementTests
         // Selected together, their page is several widgets': what they share and their look.
         var selection = new WidgetSelection();
         selection.Replace(view.Id, plan.Roots);
-        var page = SelectionPage.Of(state, selection, view.Id);
+        var page = SelectionPage.Of(state, selection, view.OnlyLayout());
         Assert.NotNull(page);
         Assert.Equal(SelectionKind.Several, page.Kind);
     }

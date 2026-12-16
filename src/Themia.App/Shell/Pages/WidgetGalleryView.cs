@@ -25,12 +25,12 @@ using P = Themia.Sdk.Kit.ShellMetrics.Page;
 namespace Themia.App.Shell;
 
 /// <summary>[S-14916] What the gallery asks of its surface.</summary>
-/// <param name="Drag">Widgets of the screen shown (<c>screen</c>, a view of new widgets on their cells) picked up at a point of the surface (DIPs): the placement starts.</param>
+/// <param name="Drag">Widgets of the screen shown (<c>screen</c>, the one layout of a view of new widgets on their cells) picked up at a point of the surface (DIPs): the placement starts.</param>
 /// <param name="TakeKeys">[S-16557] The keyboard taken out of the search box back to the surface (a press on the cards): the arrows, Enter and Escape are the gallery's again.</param>
-internal sealed record WidgetGalleryCommands(Action<ViewState, IReadOnlyList<string>, Point> Drag, Action TakeKeys)
+internal sealed record WidgetGalleryCommands(Action<ViewLayout, IReadOnlyList<string>, Point> Drag, Action TakeKeys)
 {
     /// <summary>[S-13018] Enter's pick put where the gallery was opened for (a lassoed area) at once; false: it is placed as a drag is.</summary>
-    public Func<ViewState, IReadOnlyList<string>, bool>? PlaceHere { get; init; }
+    public Func<ViewLayout, IReadOnlyList<string>, bool>? PlaceHere { get; init; }
 
     /// <summary>[S-16727] The Not on view tab's page: the desktop's icons this display's view does not place (null: no such tab).</summary>
     public Func<UnplacedPageView>? Unplaced { get; init; }
@@ -180,7 +180,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     /// <summary>[S-17161] How far the sheet is scrolled across, in columns of cells (a curated tab wider than the well).</summary>
     private int _scrollX;
-    private ViewState _screen = Empty();
+    private ViewLayout _screen = Empty();
 
     /// <summary>[S-16407] The tile the keys stand on (the pick's), or null.</summary>
     private int? _cursor;
@@ -379,7 +379,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     internal int MostScrollAcross => _laid is { Cols: > 0 } sheet ? WidgetGallery.MaxScroll(sheet.Cols, _view.W) : 0;
 
     /// <summary>The widgets of the sheet shown, on the cells they stand on now: what a drag picks up.</summary>
-    internal ViewState Screen => _screen;
+    internal ViewLayout Screen => _screen;
 
     /// <summary>[S-14912] The widgets of the piece <paramref name="id"/> belongs to: itself, or its ready-made group's every widget.</summary>
     internal IReadOnlyList<string> PieceOf(string id) => [.. Mates(id)];
@@ -1597,7 +1597,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _sheet.Opacity = picture is null ? 1 : 0;
     }
 
-    private static ViewState Empty() => new() { Id = ScreenViewId, Name = string.Empty };
+    private static ViewLayout Empty() => new ViewState { Id = ScreenViewId, Name = string.Empty }.Layouts.Single();
 
     private static void SetBox(FrameworkElement element, DipRect box)
     {
@@ -1643,8 +1643,8 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             }
             else
             {
-                kept = _selection.Keeps(_screen, card);
-                _selection.Press(_screen, card);
+                kept = _selection.Keeps(_screen.View, card);
+                _selection.Press(_screen.View, card);
             }
 
             _cursor = _placed.TryGetValue(card, out var tile) ? tile.Tile : null;
@@ -1778,7 +1778,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _ = now;
         if (card is { } narrowed && kept)
         {
-            _selection.Click(_screen, narrowed);
+            _selection.Click(_screen.View, narrowed);
             Sync();
         }
     }
@@ -1792,8 +1792,8 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         TakeKeys();
-        var kept = _selection.Keeps(_screen, id);
-        _selection.Press(_screen, id);
+        var kept = _selection.Keeps(_screen.View, id);
+        _selection.Press(_screen.View, id);
         _cursor = _placed.TryGetValue(id, out var tile) ? tile.Tile : null;
         Sync();
         Clicked(id, kept, new Point(Canvas.GetLeft(card) + (card.Width / 2), Canvas.GetTop(card) + (card.Height / 2)), now: true);

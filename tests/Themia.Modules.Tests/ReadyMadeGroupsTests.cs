@@ -340,7 +340,7 @@ public sealed class ReadyMadeGroupsTests
         var payload = PlacementPayload.ForReadyMade(ReadyMadeGroups.ThisPc);
 
         var plan = payload.Plan(0.5, 0.5, Screen);
-        state.ApplyPlacement(plan, state.Views[0].Id);
+        state.ApplyPlacement(plan, state.Views[0].Id, v => v.OnlyLayout());
         history.Commit(state, UndoActions.ForPlacement(payload.Mode));
 
         // [S-2475] After the placement a collection of regular widgets: what the placement selects, nothing more.

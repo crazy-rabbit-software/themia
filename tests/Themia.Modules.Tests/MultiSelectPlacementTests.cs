@@ -113,7 +113,7 @@ public sealed class MultiSelectPlacementTests
             At(new WidgetId("memory"), "c", 0.18, 0.3, 0.1, 0.1));
 
         // Touches a (corner) and c (edge), not b.
-        var hits = SelectionRules.Lasso(view, new FracRect(0.15, 0.15, 0.1, 0.2));
+        var hits = SelectionRules.Lasso(view.OnlyLayout(), new FracRect(0.15, 0.15, 0.1, 0.2));
 
         Assert.Equal(["a", "c"], hits);
     }
@@ -125,7 +125,7 @@ public sealed class MultiSelectPlacementTests
             At(new WidgetId("cpu"), "shown", 0.2, 0.2, 0.1, 0.1),
             At(new WidgetId("memory"), "hidden", 0.05, 0.05, 0.05, 0.05));
 
-        var hits = SelectionRules.Lasso(view, new FracRect(0, 0, 0.45, 0.45), new HashSet<string> { "hidden" });
+        var hits = SelectionRules.Lasso(view.OnlyLayout(), new FracRect(0, 0, 0.45, 0.45), new HashSet<string> { "hidden" });
 
         Assert.Equal(["shown"], hits);
     }
@@ -135,8 +135,8 @@ public sealed class MultiSelectPlacementTests
     {
         var view = View(At(new WidgetId("clock"), "a", 0.1, 0.1, 0.1, 0.1));
 
-        Assert.Empty(SelectionRules.Lasso(view, new FracRect(0.15, 0.15, 0, 0)));
-        Assert.Empty(SelectionRules.Lasso(view, new FracRect(double.NaN, 0, 1, 1)));
+        Assert.Empty(SelectionRules.Lasso(view.OnlyLayout(), new FracRect(0.15, 0.15, 0, 0)));
+        Assert.Empty(SelectionRules.Lasso(view.OnlyLayout(), new FracRect(double.NaN, 0, 1, 1)));
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed class MultiSelectPlacementTests
             At(new WidgetId("memory"), "hidden", 0.1, 0.1, 0.1, 0.1),
             At(new WidgetId("cpu"), "c", 0, 0, 0.1, 0.1));
 
-        Assert.Equal(["t", "c"], SelectionRules.All(view, new HashSet<string> { "hidden" }));
+        Assert.Equal(["t", "c"], SelectionRules.All(view.OnlyLayout(), new HashSet<string> { "hidden" }));
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public sealed class MultiSelectPlacementTests
             At(new WidgetId("cpu"), "b", 0.3, 0.3, 0.1, 0.1),
             At(new WidgetId("memory"), "c", 0.7, 0.7, 0.1, 0.1));
 
-        Assert.Equal(["a", "c"], SelectionRules.InView(view, ["c", "missing", "a"]));
+        Assert.Equal(["a", "c"], SelectionRules.InView(view.OnlyLayout(), ["c", "missing", "a"]));
     }
 
     // ---- [S-1584] block geometry ------------------------------------------------------------------
@@ -250,7 +250,7 @@ public sealed class MultiSelectPlacementTests
     public void S1586_a_payload_is_centred_on_the_pointer_as_a_block()
     {
         var view = View(At(new WidgetId("clock"), "a", 0.1, 0.1, 0.1, 0.1), At(new WidgetId("cpu"), "b", 0.3, 0.1, 0.1, 0.1));
-        var payload = PlacementPayload.FromView(view, ["a", "b"], PlacementMode.Copy)!;
+        var payload = PlacementPayload.FromView(view.OnlyLayout(), ["a", "b"], PlacementMode.Copy)!;
 
         var outlines = payload.Outlines(0.5, 0.5, Screen);
 
@@ -264,7 +264,7 @@ public sealed class MultiSelectPlacementTests
     public void S1586_a_hand_off_centres_the_held_widget_on_the_pointer()
     {
         var view = View(At(new WidgetId("clock"), "a", 0.1, 0.1, 0.1, 0.1), At(new WidgetId("cpu"), "b", 0.3, 0.1, 0.1, 0.1));
-        var payload = PlacementPayload.FromView(view, ["a", "b"], PlacementMode.Move, anchorId: "b")!;
+        var payload = PlacementPayload.FromView(view.OnlyLayout(), ["a", "b"], PlacementMode.Move, anchorId: "b")!;
 
         var plan = payload.Plan(0.5, 0.5, Screen);
 
@@ -279,7 +279,7 @@ public sealed class MultiSelectPlacementTests
         var view = View(
             At(new WidgetId("clock"), "a", 0.1, 0.1, 0.3, 0.3),
             At(new WidgetId("cpu"), "c", 0.5, 0.1, 0.1, 0.1));
-        var payload = PlacementPayload.FromView(view, ["a", "c"], PlacementMode.Copy)!;
+        var payload = PlacementPayload.FromView(view.OnlyLayout(), ["a", "c"], PlacementMode.Copy)!;
 
         var outlines = payload.Outlines(0.6, 0.7, Screen);
         var plan = payload.Plan(0.6, 0.7, Screen);
@@ -307,7 +307,7 @@ public sealed class MultiSelectPlacementTests
                 return widget;
             })],
         };
-        var payload = PlacementPayload.FromView(holder, [.. holder.Widgets.Select(w => w.Id)], PlacementMode.Copy)!;
+        var payload = PlacementPayload.FromView(holder.OnlyLayout(), [.. holder.Widgets.Select(w => w.Id)], PlacementMode.Copy)!;
 
         var outlines = payload.Outlines(0.5, 0.5, Screen);
         var plan = payload.Plan(0.5, 0.5, Screen);
@@ -336,7 +336,7 @@ public sealed class MultiSelectPlacementTests
                     return widget;
                 })],
             };
-            return PlacementPayload.ForIcons(holder, names)!;
+            return PlacementPayload.ForIcons(holder.OnlyLayout(), names)!;
         }
 
         // One by its own name, several by their count: placing an unplaced icon on a view copies no file.
@@ -346,10 +346,10 @@ public sealed class MultiSelectPlacementTests
 
         // Every other placement is worded as before: a copy of widgets is still a copy.
         var view = View(At(new WidgetId("clock"), "a", 0.1, 0.1, 0.1, 0.1), At(new WidgetId("cpu"), "b", 0.3, 0.1, 0.1, 0.1));
-        var copyOne = PlacementPayload.FromView(view, ["a"], PlacementMode.Copy)!;
+        var copyOne = PlacementPayload.FromView(view.OnlyLayout(), ["a"], PlacementMode.Copy)!;
         Assert.Empty(copyOne.IconNames);
         Assert.Equal(Str.Shell_Place_CopyOne.Format(("name", ModuleCatalog.Of(new WidgetId("clock")).Name)), PlacementHint.Verb(copyOne));
-        Assert.Equal(Str.Shell_Place_CopyMany.Plural(2), PlacementHint.Verb(PlacementPayload.FromView(view, ["a", "b"], PlacementMode.Copy)!));
+        Assert.Equal(Str.Shell_Place_CopyMany.Plural(2), PlacementHint.Verb(PlacementPayload.FromView(view.OnlyLayout(), ["a", "b"], PlacementMode.Copy)!));
         Assert.Equal(Str.Shell_Place_PlaceOne.Format(("name", ModuleCatalog.Of(new WidgetId("clock")).Name)), PlacementHint.Verb(PlacementPayload.ForNew(new WidgetId("clock"), 200, 100)));
     }
 
@@ -385,8 +385,8 @@ public sealed class MultiSelectPlacementTests
     {
         var view = View(At(new WidgetId("cpu"), "g", 0, 0, 0.5, 0.5), At(new WidgetId("clock"), "m", 0.6, 0.6, 0.1, 0.1));
 
-        Assert.Equal(2, PlacementPayload.FromView(view, ["g", "m"], PlacementMode.Copy)!.Creates);
-        Assert.Equal(0, PlacementPayload.FromView(view, ["g", "m"], PlacementMode.Move)!.Creates);
+        Assert.Equal(2, PlacementPayload.FromView(view.OnlyLayout(), ["g", "m"], PlacementMode.Copy)!.Creates);
+        Assert.Equal(0, PlacementPayload.FromView(view.OnlyLayout(), ["g", "m"], PlacementMode.Move)!.Creates);
     }
 
     [Fact]
@@ -397,21 +397,21 @@ public sealed class MultiSelectPlacementTests
             At(new WidgetId("clock"), "m", 0.6, 0.1, 0.1, 0.1),
             At(new WidgetId("memory"), "other", 0.7, 0.7, 0.1, 0.1));
 
-        var payload = PlacementPayload.FromView(view, ["m", "g"], PlacementMode.Copy)!;
+        var payload = PlacementPayload.FromView(view.OnlyLayout(), ["m", "g"], PlacementMode.Copy)!;
 
         Assert.Equal(["g", "m"], payload.RootIds);
         Assert.Equal(["g", "m"], payload.Widgets.Select(w => w.Id));
         Assert.Equal(2, payload.Count);
         Assert.True(payload.Holds("m"));
         Assert.False(payload.Holds("other"));
-        Assert.Null(PlacementPayload.FromView(view, ["missing"], PlacementMode.Copy));
+        Assert.Null(PlacementPayload.FromView(view.OnlyLayout(), ["missing"], PlacementMode.Copy));
     }
 
     [Fact]
     public void S1589_every_landing_of_a_copy_gets_fresh_ids()
     {
         var view = View(At(new WidgetId("clock"), "m", 0.1, 0.1, 0.1, 0.1));
-        var payload = PlacementPayload.FromView(view, ["m"], PlacementMode.Copy)!;
+        var payload = PlacementPayload.FromView(view.OnlyLayout(), ["m"], PlacementMode.Copy)!;
 
         var first = payload.Plan(0.5, 0.5, Screen).Added.Single();
         var second = payload.Plan(0.5, 0.5, Screen).Added.Single();
@@ -426,7 +426,7 @@ public sealed class MultiSelectPlacementTests
         var view = View(
             At(new WidgetId("cpu"), "s", 0.1, 0.1, 0.3, 0.3),
             At(new WidgetId("clock"), "c", 0.5, 0.1, 0.1, 0.1));
-        var plan = PlacementPayload.FromView(view, ["s", "c"], PlacementMode.Move)!.Plan(0.5, 0.5, Screen);
+        var plan = PlacementPayload.FromView(view.OnlyLayout(), ["s", "c"], PlacementMode.Move)!.Plan(0.5, 0.5, Screen);
 
         Assert.Equal(["s", "c"], plan.Added.Select(w => w.Id));
         Assert.Equal(["s", "c"], plan.RemoveIds);
@@ -443,9 +443,9 @@ public sealed class MultiSelectPlacementTests
         state.Views.Add(right);
         left.Widgets.AddRange([At(new WidgetId("clock"), "a", 0.1, 0.1, 0.1, 0.1), At(new WidgetId("cpu"), "b", 0.3, 0.1, 0.1, 0.1), At(new WidgetId("memory"), "stay", 0.6, 0.6, 0.1, 0.1)]);
 
-        var plan = PlacementPayload.FromView(left, ["a", "b"], PlacementMode.Move)!.Plan(0.5, 0.5, Screen);
+        var plan = PlacementPayload.FromView(left.OnlyLayout(), ["a", "b"], PlacementMode.Move)!.Plan(0.5, 0.5, Screen);
         Assert.Equal(0, plan.NetAdded(state));
-        state.ApplyPlacement(plan, right.Id);
+        state.ApplyPlacement(plan, right.Id, v => v.OnlyLayout());
 
         Assert.Equal(["stay"], left.Widgets.Select(w => w.Id));
         Assert.Equal(["a", "b"], right.Widgets.Select(w => w.Id));

@@ -269,7 +269,7 @@ public sealed class SharedSettingsTests
     public void S11755_several_widgets_selected_are_their_shared_settings_and_their_look_never_one_alone()
     {
         var (state, view) = Station();
-        var model = SelectionPage.Of(state, Selecting(view, "now", "facts", "days", "rain"), view.Id)!;
+        var model = SelectionPage.Of(state, Selecting(view, "now", "facts", "days", "rain"), view.OnlyLayout())!;
 
         Assert.Equal(SelectionKind.Several, model.Kind);
         Assert.Equal([SelectionSection.Shared, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: true, styleLines: true));
@@ -290,13 +290,13 @@ public sealed class SharedSettingsTests
         var state = new AppState { Views = [view] };
 
         // One widget whose item base is its look: the Style tab holds it, read as the widget holds it.
-        var one = SelectionPage.Of(state, Selecting(view, "b1"), view.Id)!;
+        var one = SelectionPage.Of(state, Selecting(view, "b1"), view.OnlyLayout())!;
         Assert.Equal(new WidgetId("battery"), one.Offer.BaseKind);
         Assert.Equal(Themia.Sdk.Bases.ItemBase.Row, one.Offer.Base);
         Assert.Contains(SelectionSection.Style, SelectionPage.Sections(one, ownLines: true, styleLines: false));
 
         // Several of that kind: the base on the Style tab (Mixed while they differ), not under For all of them.
-        var two = SelectionPage.Of(state, Selecting(view, "b1", "b2"), view.Id)!;
+        var two = SelectionPage.Of(state, Selecting(view, "b1", "b2"), view.OnlyLayout())!;
         Assert.Null(two.Offer.Base);
         Assert.Equal(SharedSettings.ItemBase, two.BaseRow?.Setting);
         Assert.True(two.BaseRow!.Mixed);
@@ -304,14 +304,14 @@ public sealed class SharedSettingsTests
         Assert.Contains(SelectionSection.Style, SelectionPage.Sections(two, ownLines: true, styleLines: false));
 
         // Several kinds that share it: no Style tab, the base one of what they share.
-        var kinds = SelectionPage.Of(state, Selecting(view, "b1", "bin"), view.Id)!;
+        var kinds = SelectionPage.Of(state, Selecting(view, "b1", "bin"), view.OnlyLayout())!;
         Assert.Null(kinds.Offer.BaseKind);
         Assert.Null(kinds.BaseRow);
         Assert.Contains(kinds.Shared, r => r.Setting == SharedSettings.ItemBase);
         Assert.DoesNotContain(SelectionSection.Style, SelectionPage.Sections(kinds, ownLines: true, styleLines: false));
 
         // A styled kind's style is its look; a style and a base are never both offered.
-        var clocks = SelectionPage.Of(state, Selecting(view, "c1", "c2"), view.Id)!;
+        var clocks = SelectionPage.Of(state, Selecting(view, "c1", "c2"), view.OnlyLayout())!;
         Assert.True(clocks.Offer.HasStyle);
         Assert.Null(clocks.Offer.BaseKind);
         Assert.Contains(SelectionSection.Style, SelectionPage.Sections(clocks, ownLines: false, styleLines: false));
@@ -324,13 +324,13 @@ public sealed class SharedSettingsTests
         Other["place"](view.Find("facts")!.Config);
         var ids = new[] { "now", "facts", "days", "rain" };
 
-        Assert.True(SelectionPage.Of(state, Selecting(view, ids), view.Id)!.Shared.Single(r => r.Setting == SharedSettings.Place).Mixed);
+        Assert.True(SelectionPage.Of(state, Selecting(view, ids), view.OnlyLayout())!.Shared.Single(r => r.Setting == SharedSettings.Place).Mixed);
 
         // The group's line writes a scratch copy; one write sets it on every member that holds it.
         var scratch = view.Find("now")!.Config.Clone();
         Other["place"](scratch);
         Assert.Equal(3, QuickSet.SetShared(view, ids, SharedSettings.Place, scratch));
-        Assert.False(SelectionPage.Of(state, Selecting(view, ids), view.Id)!.Shared.Single(r => r.Setting == SharedSettings.Place).Mixed);
+        Assert.False(SelectionPage.Of(state, Selecting(view, ids), view.OnlyLayout())!.Shared.Single(r => r.Setting == SharedSettings.Place).Mixed);
         Assert.All(ids, id => Assert.Equal(-33.87, ((IPlaced)view.Find(id)!.Config).Latitude));
         Assert.False(SharedSettings.Place.Holds(view.Find("clock")!.Config)); // the clock holds no place: nothing to reach
     }
@@ -358,12 +358,12 @@ public sealed class SharedSettingsTests
         var b = Widget("moonrise", "moon");
         view.Widgets.AddRange([a, b]);
 
-        var several = SelectionPage.Of(state, Selecting(view, "sun", "moon"), view.Id)!;
+        var several = SelectionPage.Of(state, Selecting(view, "sun", "moon"), view.OnlyLayout())!;
         Assert.Equal(SelectionKind.Several, several.Kind);
         Assert.Contains(several.Shared, r => r.Setting == SharedSettings.Place && !r.Mixed);
-        Assert.Equal(SelectionKind.Several, SelectionPage.Of(state, Selecting(view, "now", "facts", "days", "rain", "clock"), view.Id)!.Kind);
+        Assert.Equal(SelectionKind.Several, SelectionPage.Of(state, Selecting(view, "now", "facts", "days", "rain", "clock"), view.OnlyLayout())!.Kind);
 
-        var one = SelectionPage.Of(state, Selecting(view, "clock"), view.Id)!;
+        var one = SelectionPage.Of(state, Selecting(view, "clock"), view.OnlyLayout())!;
         Assert.Equal(SelectionKind.One, one.Kind);
         Assert.Empty(one.Shared);
     }

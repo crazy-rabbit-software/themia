@@ -54,12 +54,11 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-1744] The surface menu at a point of the surface (a right-click, or [S-1974] the Menu key).</summary>
     private bool OpenSurfaceMenu(Point at)
     {
-        var view = ViewForThisMonitor(_host.State);
         var facts = new SurfaceMenuFacts(
             EditMode: EditMode,
             Placing: _host.Placing is not null,
             CanPaste: _host.Clipboard.HasContent,
-            HasWidgets: SelectionRules.All(view, HiddenIds()).Count > 0);
+            HasWidgets: SelectionRules.All(Layout, HiddenIds()).Count > 0);
 
         return ItemMenu.ShowAt(_menuAnchor, OnMenuAnchor(at), SurfaceMenu(facts));
     }

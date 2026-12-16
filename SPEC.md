@@ -10951,7 +10951,7 @@ notice and their tests.
 
 ## Shell hooks (PA)
 
-The card hooks widgets use. Rules in Core `LeaseKeyRouting`, `WidgetZOrder`, `CardFrame`,
+The card hooks widgets use. Rules in Core `LeaseKeyRouting`, `ViewLayout` (its z-order), `CardFrame`,
 `WidgetClipboard`/`WidgetTransfer`; carried out by `WidgetCard` and `DesktopWindow.Layout.cs` /
 `.Input.cs`.
 

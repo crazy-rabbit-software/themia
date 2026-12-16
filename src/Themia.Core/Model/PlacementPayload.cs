@@ -169,12 +169,12 @@ public sealed class PlacementPayload
         => new(PlacementMode.Create, pick, [], [], widthDip, heightDip);
 
     /// <summary>
-    /// [S-1588] A snapshot of the picked widgets of one view, in view order, with their original ids.
+    /// [S-1588] A snapshot of the picked widgets of one layout of a view, in its order, with their original ids.
     /// Null when none of the ids is in the view.
     /// </summary>
-    public static PlacementPayload? FromView(ViewState view, IEnumerable<string> ids, PlacementMode mode, string? anchorId = null)
+    public static PlacementPayload? FromView(ViewLayout layout, IEnumerable<string> ids, PlacementMode mode, string? anchorId = null)
     {
-        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(ids);
 
         if (mode == PlacementMode.Create)
@@ -182,14 +182,14 @@ public sealed class PlacementPayload
             throw new ArgumentException("a payload taken from a view copies or moves; it does not create", nameof(mode));
         }
 
-        var roots = SelectionRules.InView(view, ids);
+        var roots = SelectionRules.InView(layout, ids);
         if (roots.Count == 0)
         {
             return null;
         }
 
         var widgets = roots
-            .Select(id => view.Find(id)!)
+            .Select(id => layout.Find(id)!)
             .Select(w =>
             {
                 var snapshot = w.Clone();
@@ -201,7 +201,7 @@ public sealed class PlacementPayload
         return new PlacementPayload(mode, null, widgets, roots, 0, 0)
         {
             AnchorId = anchorId is not null && roots.Contains(anchorId) ? anchorId : null,
-            Basis = view.MadeOn,
+            Basis = layout.MadeOn,
         };
     }
 
@@ -209,7 +209,7 @@ public sealed class PlacementPayload
     /// [S-13705] [S-13710] Unplaced desktop icons placed as new item widgets: <paramref name="holder"/>'s widgets (one per icon,
     /// laid as one block), fresh ids on every landing as a copy's, named by <paramref name="names"/>. Null when it holds none.
     /// </summary>
-    public static PlacementPayload? ForIcons(ViewState holder, IReadOnlyList<string> names)
+    public static PlacementPayload? ForIcons(ViewLayout holder, IReadOnlyList<string> names)
     {
         ArgumentNullException.ThrowIfNull(holder);
         ArgumentNullException.ThrowIfNull(names);
@@ -226,7 +226,7 @@ public sealed class PlacementPayload
     /// [S-19341] <paramref name="basis"/> is the screen the gallery's cards stand on (the display's own, at no view's zoom):
     /// on a view made on another screen they come out at their size in that view's layout, held where the pointer held them.
     /// </summary>
-    public static PlacementPayload? ForGallery(ViewState gallery, IEnumerable<string> ids, double heldX, double heldY, SizeDip? basis = null)
+    public static PlacementPayload? ForGallery(ViewLayout gallery, IEnumerable<string> ids, double heldX, double heldY, SizeDip? basis = null)
     {
         ArgumentNullException.ThrowIfNull(gallery);
         ArgumentNullException.ThrowIfNull(ids);

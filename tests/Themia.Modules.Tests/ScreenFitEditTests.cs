@@ -55,7 +55,7 @@ public sealed class ScreenFitEditTests
         var source = View(from, Natural(Clock, 0.1, 0.1, new ScreenMetrics(2560, 1440)));
         var target = On(1366, 768);
 
-        var landed = Assert.Single(PlacementPayload.FromView(source, [source.Widgets[0].Id], PlacementMode.Copy)!.Plan(0.5, 0.5, target, new PlacementSizes(1)).Added).Rect;
+        var landed = Assert.Single(PlacementPayload.FromView(source.OnlyLayout(), [source.Widgets[0].Id], PlacementMode.Copy)!.Plan(0.5, 0.5, target, new PlacementSizes(1)).Added).Rect;
 
         var before = source.Widgets[0].Rect;
         Assert.InRange(landed.W * target.Width, (before.W * from.Width) - 10, (before.W * from.Width) + 10);
@@ -75,7 +75,7 @@ public sealed class ScreenFitEditTests
         var source = View(from, left, right);
         var target = On(3440, 1440);
 
-        var plan = PlacementPayload.FromView(source, [left.Id, right.Id], PlacementMode.Move)!.Plan(0.3, 0.6, target, new PlacementSizes(1));
+        var plan = PlacementPayload.FromView(source.OnlyLayout(), [left.Id, right.Id], PlacementMode.Move)!.Plan(0.3, 0.6, target, new PlacementSizes(1));
 
         Assert.Equal([left.Id, right.Id], plan.Added.Select(w => w.Id));
         Assert.Equal(plan.Added[0].Rect.Right, plan.Added[1].Rect.X, 9);
@@ -89,7 +89,7 @@ public sealed class ScreenFitEditTests
         var screen = On(2560, 1600);
         var source = View(Made, Natural(Clock, 0.1, 0.1, screen));
 
-        var landed = Assert.Single(PlacementPayload.FromView(source, [source.Widgets[0].Id], PlacementMode.Copy)!.Plan(0.5, 0.5, screen, new PlacementSizes(1)).Added).Rect;
+        var landed = Assert.Single(PlacementPayload.FromView(source.OnlyLayout(), [source.Widgets[0].Id], PlacementMode.Copy)!.Plan(0.5, 0.5, screen, new PlacementSizes(1)).Added).Rect;
 
         Assert.Equal(source.Widgets[0].Rect.W, landed.W, 12);
         Assert.Equal(source.Widgets[0].Rect.H, landed.H, 12);
@@ -107,7 +107,7 @@ public sealed class ScreenFitEditTests
         var held = (X: card.X + (card.W / 4), Y: card.Y + (card.H / 2));
         var view = On(1366, 768);
 
-        var payload = PlacementPayload.ForGallery(gallery, [gallery.Widgets[0].Id], held.X, held.Y, display.Shown)!;
+        var payload = PlacementPayload.ForGallery(gallery.OnlyLayout(), [gallery.Widgets[0].Id], held.X, held.Y, display.Shown)!;
         var ghost = Assert.Single(payload.Outlines(held.X, held.Y, view, new PlacementSizes(1))).Rect;
         var landed = Assert.Single(payload.Plan(held.X, held.Y, view, new PlacementSizes(1)).Added).Rect;
 

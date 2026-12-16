@@ -308,7 +308,7 @@ internal static class SceneRender
         view.Widgets.AddRange(job.Widgets.Select(w => w.Model));
 
         // [S-1077] The selection the scene draws: the widgets marked selected.
-        var selection = SceneWidgets.Selection(job.Scene, view);
+        var selection = SceneWidgets.Selection(job.Scene, view.Layouts.Single());
         var selected = selection.Ids.ToHashSet(StringComparer.Ordinal);
         var links = new Themia.Core.Links.LinkBoard();
         var markers = new EditMarkerLayer();
@@ -543,7 +543,7 @@ internal static class SceneRender
         var selected = job.Widgets.Where(w => job.Scene.Selected.Contains(w.Spec)).ToList();
 
         // [S-1077] The selection as the desktop holds it: the widgets marked selected.
-        var selection = SceneWidgets.Selection(job.Scene, view);
+        var selection = SceneWidgets.Selection(job.Scene, view.Layouts.Single());
         var barRect = new DipRect(0, 0, 0, 0);
         EditBar? bar = null;
         if (edit.Bar)

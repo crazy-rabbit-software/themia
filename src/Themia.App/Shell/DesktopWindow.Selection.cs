@@ -141,7 +141,7 @@ internal sealed partial class DesktopWindow
         var ids = !EditMode
             ? _host.DeskMoving(layout, card.Model.Id)
             : _host.Selection.Contains(card.Model.Id) && string.Equals(_host.Selection.ViewId, view.Id, StringComparison.Ordinal)
-                ? SelectionRules.InView(view, _host.Selection.Ids)
+                ? SelectionRules.InView(layout, _host.Selection.Ids)
                 : [];
         if (!ids.Contains(card.Model.Id))
         {
@@ -178,7 +178,7 @@ internal sealed partial class DesktopWindow
         HandedMove = null;
         var heldByIcon = card.View is IDesktopIconView;
         var pressAt = _widgetLayer.TransformToVisual(_root).TransformPoint(press);
-        _move = new MoveSession(card, cards, PlacementPayload.FromView(view, ids, PlacementMode.Move, card.Model.Id), Block(cards, cards.FindIndex(c => ReferenceEquals(c.Card, card)), cell))
+        _move = new MoveSession(card, cards, PlacementPayload.FromView(layout, ids, PlacementMode.Move, card.Model.Id), Block(cards, cards.FindIndex(c => ReferenceEquals(c.Card, card)), cell))
         {
             HeldByIcon = heldByIcon,
             Picture = heldByIcon ? DeskDragPicture(card, cards.Count(c => c.Card.View is IDesktopIconView), pressAt) : null,
@@ -550,7 +550,7 @@ internal sealed partial class DesktopWindow
         }
 
         var targetViewId = target.CurrentViewId;
-        if (!_host.Land(target.PlanAt(cursor, payload), targetViewId))
+        if (!_host.Land(target.PlanAt(cursor, payload), target))
         {
             return false;
         }
@@ -596,13 +596,13 @@ internal sealed partial class DesktopWindow
         var rect = band.Gesture.To(now.X, now.Y);
         ShowBand(rect);
 
-        var view = ViewForThisMonitor(_host.State);
+        var layout = Layout;
         var hits = SelectionRules.Lasso(
-            view,
+            layout,
             GridGeometry.FractionOf(new DipRect(rect.Left, rect.Top, rect.Width, rect.Height), metrics),
             HiddenIds());
         band.Caught = hits.Count;
-        _host.SelectMany(view.Id, band.Base.Concat(hits));
+        _host.SelectMany(layout.View.Id, band.Base.Concat(hits));
     }
 
     private void OnRootPointerReleased(object sender, PointerRoutedEventArgs e)
@@ -623,7 +623,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        var view = ViewForThisMonitor(_host.State);
-        _host.SelectMany(view.Id, SelectionRules.All(view, HiddenIds()));
+        var layout = Layout;
+        _host.SelectMany(layout.View.Id, SelectionRules.All(layout, HiddenIds()));
     }
 }
