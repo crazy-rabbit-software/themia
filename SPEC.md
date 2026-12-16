@@ -8071,7 +8071,8 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   stands, a rolled-up fence's title rows, [S-13012]) in the layout that display shows; every box of every layout of every
   view whole cells of its grid, `ViewState.CheckInvariants` clean, the state written and read back the same with no
   repair, and no error and no grid settle ("off their display's grid lines", [S-11892]) in the log since the step before;
-  no preview in the state or the written file. The steps go through the entry points the user's input reaches: a move
+  no preview in the state or the written file; wherever a display shows a preview, no two of its cards overlap that did not
+  in its source (`LayoutPreviews.Source`, [S-19603]). The steps go through the entry points the user's input reaches: a move
   (`BeginMove`/`PreviewMove`/`CommitMove`), a move against the taskbar at the foot and at the left (the magnet: on the
   area's last and first line) and one hung over the foot, a grip resize at two corners, the selection's frame resizing two,
   an arrow key and a held-arrow run of moves and resizes (the surface's own steps, entered past the pointer and key events:
