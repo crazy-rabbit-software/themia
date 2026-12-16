@@ -801,6 +801,14 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     public void PreviewResize(FracRect rect) => LiveRect = rect;
 
     /// <summary>
+    /// [S-2445] [S-14500] Where a grip's drag of (<paramref name="dxFrac"/>, <paramref name="dyFrac"/>) from
+    /// <paramref name="start"/> puts this card: the moved edge on a whole cell of the grid, stopped at the sizing's Min and Max.
+    /// The one step of a grip's resize (the pointer's, and the grid-lock check's, [S-19623]).
+    /// </summary>
+    internal FracRect GripTo(FracRect start, ResizeHandle handle, double dxFrac, double dyFrac, ScreenMetrics metrics)
+        => GridGeometry.Settle(GridGeometry.Resize(start, handle, dxFrac, dyFrac, metrics), metrics, handle, Limits);
+
+    /// <summary>
     /// [S-850] Magnify the card's content — text, icons, padding — without touching its cell:
     /// the card stays exactly where it is and the same size, and the view lays out in the smaller
     /// (or larger) logical space the scale leaves it, so it discloses less (or more) per [S-663].
@@ -1006,7 +1014,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         if (_activeHandle is { } handle)
         {
             // [S-2445] The moved edge stops at the sizing's Min and Max; [S-06] [S-14500] on every whole cell of the grid.
-            LiveRect = GridGeometry.Settle(GridGeometry.Resize(_dragStartRect, handle, dxFrac, dyFrac, metrics), metrics, handle, Limits);
+            LiveRect = GripTo(_dragStartRect, handle, dxFrac, dyFrac, metrics);
             _host.OnGeometryPreview(this);
         }
         else if (_moved)

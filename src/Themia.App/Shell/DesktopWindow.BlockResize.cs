@@ -132,7 +132,10 @@ internal sealed partial class DesktopWindow
     /// [S-2460] The pointer moved: the block is laid again from where it started and every member drawn where it lands,
     /// at the size it lands, its config as it was ([S-14502]); the members join among themselves ([S-2457]).
     /// </summary>
-    private void OnFrameDragged(PointerRoutedEventArgs e)
+    private void OnFrameDragged(PointerRoutedEventArgs e) => FrameStep(e.GetCurrentPoint(_root).Position);
+
+    /// <summary>[S-2460] The block laid again for the pointer at <paramref name="now"/> (the root's DIPs): <see cref="OnFrameDragged"/>'s step.</summary>
+    private void FrameStep(Point now)
     {
         var metrics = Metrics;
         if (_blockResize is not { } session || !metrics.IsUsable)
@@ -141,7 +144,6 @@ internal sealed partial class DesktopWindow
         }
 
         // [S-19102] The pointer's travel as a change of place in the layout, through the one door.
-        var now = e.GetCurrentPoint(_root).Position;
         var (fromX, fromY) = GridGeometry.FractionAt(new DipPoint(session.Pressed.X, session.Pressed.Y), metrics);
         var (toX, toY) = GridGeometry.FractionAt(new DipPoint(now.X, now.Y), metrics);
         var rects = BlockResize.Resize(
