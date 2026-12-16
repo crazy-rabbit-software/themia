@@ -95,7 +95,7 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
 
         var shown = new DesktopShownView(home.OnlyLayout(), Owner);
         var plan = DesktopDisplays.Plan(state, ["main"], [shown], shown, [], (76, 100));
-        DesktopDisplays.Apply(state, plan, (_, _) => throw new InvalidOperationException("no stand-in here"));
+        DesktopDisplays.Apply(state, plan, (76, 100), (_, _) => throw new InvalidOperationException("no stand-in here"));
 
         // One column at x = 60, in the order the icons stood, each 100 under the one above.
         var column = home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).OrderBy(w => w.Rect.Y).ToList();

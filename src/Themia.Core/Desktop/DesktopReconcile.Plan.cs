@@ -107,17 +107,19 @@ public static partial class DesktopReconcile
     /// <summary>
     /// [S-5520] [S-5521] [S-5526] Carry out <paramref name="plan"/> on <paramref name="state"/>: keys rewritten
     /// and gone widgets removed in every view; each arrival given a widget (<paramref name="create"/>) in every view
-    /// set to show all desktop icons (<see cref="DesktopViews.Receives"/>), at the first free spot of the widget grid
-    /// (<see cref="DesktopGrid.Arrive"/>, [S-11876]: the icon's box, <paramref name="cellDip"/> in DIPs with the gap,
-    /// in whole grid cells of the layout's display, <paramref name="screenOf"/>, or of <paramref name="screen"/> (the
-    /// primary display's) for a layout no display shows, overlapping no widget); never on a Chosen or None view; the
-    /// known set set. Returns the arrivals left unplaced on some view because it had no free spot (known now,
+    /// set to show all desktop icons (<see cref="DesktopViews.Receives"/>), on every layout of it at once ([S-19610],
+    /// <see cref="DesktopArrivals"/>): at the first free spot of that layout's widget grid (<see cref="DesktopGrid.Arrive"/>,
+    /// [S-11876]: the icon's box, <paramref name="cellDip"/> in DIPs with the gap, in whole grid cells of the layout's
+    /// display, <paramref name="screenOf"/>, or of its own grid's screen for a layout no display shows, overlapping no
+    /// widget; a full layout at the relative place of its cell on the first layout that had room); never on a Chosen or
+    /// None view; the known set set. <paramref name="screen"/> (the primary display's) says a display is there at all, and
+    /// lays every layout out when no <paramref name="screenOf"/> is given. Returns the arrivals left unplaced on some view because it had no free spot (known now,
     /// reachable from Add widget). With no usable <paramref name="screen"/> (no display yet) the arrivals are left
     /// unknown, so the next reconcile places them.
     /// <para>
     /// [S-5591] [S-5526] An arrival with a landing spot (<paramref name="spots"/>, by the arrival's position:
     /// a drop, a paste, New ›) lands on that spot's view, centred on its point on the grid or at the free spot
-    /// nearest to it, on that view's display (<paramref name="screenOf"/>), whatever the view's value but None (a
+    /// nearest to it on the layout that display shows (its other layouts at their first free spots), on that view's display (<paramref name="screenOf"/>), whatever the view's value but None (a
     /// None view shows none, as Windows' desktop with its icons hidden); every other All view gets it at its first
     /// free spot. A spot whose view or display is gone falls back to the rule above.
     /// </para>
@@ -172,51 +174,50 @@ public static partial class DesktopReconcile
         var unplaced = new List<DesktopItem>();
         var unknown = new HashSet<string>(DesktopItemKeys.Comparer);
 
-        // [S-11876] One room per layout for the whole pass: every arrival takes its spot in it, so two never share one.
-        var rooms = new Dictionary<ViewLayout, ((double W, double H) Size, List<FracRect> Occupied, HashSet<string> Shown)>(ReferenceEqualityComparer.Instance);
-        ((double W, double H) Size, List<FracRect> Occupied, HashSet<string> Shown) RoomOf(ViewLayout layout, ScreenMetrics on)
+        // [S-11876] [S-19610] One room per layout for the whole pass: every arrival takes its spot on every layout of its view,
+        // so two never share one. A layout is laid out on the screen of the display that shows it (screenOf), one no display
+        // shows on its own grid's screen ([S-19605]); with no screenOf at all, every layout on the primary display's.
+        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), layout => screenOf is null
+            ? screen
+            : screenOf(layout) is { IsUsable: true } on ? on : LayoutScreens.Own(layout));
+        var shown = new Dictionary<ViewState, HashSet<string>>(ReferenceEqualityComparer.Instance);
+        HashSet<string> ShownOn(ViewState view)
         {
-            if (!rooms.TryGetValue(layout, out var room))
+            if (!shown.TryGetValue(view, out var keys))
             {
-                room = (DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), on), DesktopGrid.Occupied(layout), new HashSet<string>(DesktopViews.Shown(layout.View), DesktopItemKeys.Comparer));
-                rooms[layout] = room;
+                keys = new HashSet<string>(DesktopViews.Shown(view), DesktopItemKeys.Comparer);
+                shown[view] = keys;
             }
 
-            return room;
+            return keys;
         }
 
         // [S-13005] [S-13004] Into a fence of the view, at its end, unless the view shows the item already. [S-13042] Its icon
-        // is made at the fence's corner; the fence lays it on its cell in the same change.
-        void IntoFence(ViewLayout layout, string fenceId, DesktopItem item)
+        // is made at the fence's corner on every layout; the fence lays it on its cell there in the same change.
+        void IntoFence(ViewState view, string fenceId, DesktopItem item)
         {
-            var shownHere = rooms.TryGetValue(layout, out var room) ? room.Shown : null;
-            if (shownHere?.Contains(item.Key) ?? DesktopViews.Shown(layout.View).Contains(item.Key))
+            if (!ShownOn(view).Add(item.Key))
             {
                 return;
             }
 
+            var layout = view.Layouts.First(l => l.Find(fenceId) is not null);
             var fence = DesktopFences.On(layout).First(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal));
-            // [S-19606] Placed here, spread to the view's other layouts on their own grids' screens; stage 3c gives an icon its
-            // own arrival on each layout, on its metrics ([S-19610]).
-            layout.View.Add(create(item, new FracRect(fence.Widget.X, fence.Widget.Y, 0, 0)), layout, LayoutScreens.Unshown);
+            DesktopArrivals.IntoFence(create(item, new FracRect(fence.Widget.X, fence.Widget.Y, 0, 0)), layout, fenceId);
             fence.Fence.Items.Add(item.Key);
-            shownHere?.Add(item.Key);
         }
 
-        void Land(ViewLayout layout, ScreenMetrics on, DesktopItem item, double? x, double? y)
+        // [S-19610] On the free desktop: a cell on every layout of the view, the drop's layout at the drop.
+        void Land(ViewState view, ViewLayout? at, DesktopItem item, double? x, double? y)
         {
-            var room = RoomOf(layout, on);
-            if (room.Shown.Contains(item.Key))
+            if (ShownOn(view).Contains(item.Key))
             {
                 return;
             }
 
-            if (DesktopGrid.Arrive(room.Occupied, room.Size, x, y, on) is { } landed)
+            if (arrivals.Arrive(view, at, x, y, rect => create(item, rect)) is not null)
             {
-                // [S-19606] Placed here, spread to the view's other layouts on their own grids' screens; stage 3c gives an icon its
-                // own arrival on each layout, on its metrics ([S-19610]).
-                layout.View.Add(create(item, landed), layout, LayoutScreens.Unshown);
-                room.Shown.Add(item.Key);
+                ShownOn(view).Add(item.Key);
             }
             else if (!unplaced.Contains(item))
             {
@@ -228,24 +229,25 @@ public static partial class DesktopReconcile
         {
             var item = plan.Arrivals[i];
 
-            // [S-5591] Its own spot first: the view of the display it was dropped on, at the drop point.
+            // [S-5591] Its own spot first: the view of the display it was dropped on, at the drop point on the layout that
+            // display shows (the view's first: stage 3d shows a display the layout of its size, [S-19602]).
             // [S-13005] A spot in a fence (a drop on it, a paste or New › there): into that fence, whatever the view's value.
             string? landedOn = null;
             if (spots is not null && i < spots.Count && spots[i] is { Fence: { } fenceId } fenced
                 && state.FindView(fenced.ViewId) is { } fenceView
-                && DesktopFences.On(fenceView.Layouts[0]).Any(on => string.Equals(on.Widget.Id, fenceId, StringComparison.Ordinal)))
+                && fenceView.Find(fenceId)?.Config is IHoldsDesktopItems)
             {
                 landedOn = fenceView.Id;
-                IntoFence(fenceView.Layouts[0], fenceId, item);
+                IntoFence(fenceView, fenceId, item);
             }
             else if (spots is not null && i < spots.Count && spots[i] is { } spot
                 && state.FindView(spot.ViewId) is { } spotView
-                && screenOf?.Invoke(spotView.Layouts[0]) is { IsUsable: true } spotScreen)
+                && screenOf?.Invoke(spotView.Layouts[0]) is { IsUsable: true })
             {
                 landedOn = spotView.Id;
                 if (DesktopViews.Holds(spotView))
                 {
-                    Land(spotView.Layouts[0], spotScreen, item, spot.X, spot.Y);
+                    Land(spotView, spotView.Layouts[0], item, spot.X, spot.Y);
                 }
             }
 
@@ -260,24 +262,22 @@ public static partial class DesktopReconcile
             }
 
             // [S-13004] Every other view: into the first of its fences whose rules take the item, whatever the view's value;
-            // [S-5526] else, on a view that shows all desktop icons, at its first free spot.
+            // [S-5526] else, on a view that shows all desktop icons, at its first free spot on every layout.
             foreach (var view in state.Views)
             {
-                // [S-19606] Once a view: the item joins it on its first layout and is spread to the others (stands in for
-                // stage 3c's arrival on each layout, [S-19610]).
-                var layout = view.Layouts[0];
                 if (string.Equals(view.Id, landedOn, StringComparison.Ordinal))
                 {
                     continue;
                 }
 
-                if (DesktopFences.Route(layout, item) is { } routed)
+                // [S-13004] A fence's rules are the view's: the first in the view's first layout's order takes it.
+                if (DesktopFences.Route(view.Layouts[0], item) is { } routed)
                 {
-                    IntoFence(layout, routed.Widget.Id, item);
+                    IntoFence(view, routed.Widget.Id, item);
                 }
-                else if (DesktopViews.Receives(layout.View))
+                else if (DesktopViews.Receives(view))
                 {
-                    Land(layout, screenOf?.Invoke(layout) is { IsUsable: true } shownOn ? shownOn : screen, item, null, null);
+                    Land(view, null, item, null, null);
                 }
             }
         }

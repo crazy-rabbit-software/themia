@@ -310,7 +310,7 @@ internal sealed partial class AppHost
         if (plan.Changes(State))
         {
             Log.Info(Scope, $"desktop items on the displays: +{plan.Adds.Count} stand-in(s), -{plan.Removes.Count}, {plan.Moves.Count} moved into the work area");
-            Mutate(state => DesktopDisplays.Apply(state, plan, (item, rect) => NewItemWidget(kind.Id, item, rect)), undo: null);
+            Mutate(state => DesktopDisplays.Apply(state, plan, (DeskCellDip.Width, DeskCellDip.Height), (item, rect) => NewItemWidget(kind.Id, item, rect)), undo: null);
         }
 
     }

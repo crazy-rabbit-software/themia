@@ -69,7 +69,8 @@ internal sealed partial class AppHost : IDesktopFences
 
             foreach (var layout in view.Layouts)
             {
-                var screen = MetricsOf(layout) ?? new ScreenMetrics(0, 0);
+                // [S-19610] Each layout on its display's metrics; one no display shows on its own grid's screen.
+                var screen = MetricsOf(layout) ?? LayoutScreens.Own(layout);
                 DesktopFences.Lay(layout, screen, screen.IsUsable ? DeskIconSize(screen) : (0, 0));
             }
         }

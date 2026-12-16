@@ -11,8 +11,15 @@ public readonly record struct DesktopShownView(ViewLayout Layout, ScreenMetrics 
     public string ViewId => Layout.View.Id;
 }
 
-/// <summary>[S-5560] A stand-in item widget to lay into the primary display's view: its item and its cell.</summary>
-public readonly record struct DesktopFallbackAdd(string ViewId, DesktopItem Item, FracRect Rect);
+/// <summary>
+/// [S-5560] [S-19610] A stand-in item widget to lay into the primary display's view: the layout that display shows, the item
+/// and its cell there.
+/// </summary>
+public readonly record struct DesktopFallbackAdd(ViewLayout Layout, DesktopItem Item, FracRect Rect)
+{
+    /// <summary>The view it is laid into.</summary>
+    public string ViewId => Layout.View.Id;
+}
 
 /// <summary>
 /// [S-5560]..[S-5562] What the displays as they are now change in the item widgets, worked out before
@@ -22,7 +29,7 @@ public readonly record struct DesktopFallbackAdd(string ViewId, DesktopItem Item
 public sealed record DesktopDisplayPlan(
     IReadOnlyList<DesktopFallbackAdd> Adds,
     IReadOnlySet<string> Removes,
-    IReadOnlyList<(string WidgetId, FracRect Rect)> Moves,
+    IReadOnlyList<(WidgetInstance Widget, FracRect Rect)> Moves,
     IReadOnlyList<DesktopFallback> Kept)
 {
     /// <summary>Nothing to do: no widget laid in, taken away or moved, and no record dropped.</summary>
@@ -84,8 +91,9 @@ public static class DesktopDisplays
         // (1) The records first: a stand-in whose item is back in a shown view goes.
         foreach (var record in state.Desktop.Fallbacks ?? [])
         {
-            // A record's cell is its view's one layout's (stage 3 keys it by the layout it was given on).
-            var widget = state.FindView(record.View)?.Layouts[0].Find(record.Widget);
+            // [S-19610] A record's cell is the layout's it was given on (its grid names it): moved off it there, the stand-in is
+            // the user's own; the view's other layouts placed it by the arrival rule and are not compared.
+            var widget = LayoutOf(state, record)?.Find(record.Widget);
             if (widget?.Config is not IDesktopItemConfig config || !DesktopItemKeys.Comparer.Equals(config.Item, record.Item) || !Lattice.Same(widget.Rect, record.Rect))
             {
                 continue;
@@ -127,6 +135,7 @@ public static class DesktopDisplays
             var added = new HashSet<string>(DesktopItemKeys.Comparer);
             foreach (var view in stranded)
             {
+                // In the stranded view's order on its first layout: which of its layouts its display showed is not kept.
                 foreach (var widget in view.Layouts[0].Widgets.OrderBy(w => Math.Round(w.Rect.X, 6)).ThenBy(w => Math.Round(w.Rect.Y, 6)))
                 {
                     if (widget.Config is not IDesktopItemConfig { Item: { Length: > 0 } key }
@@ -142,14 +151,14 @@ public static class DesktopDisplays
                         continue;
                     }
 
-                    adds.Add(new DesktopFallbackAdd(target.Id, item, free));
+                    adds.Add(new DesktopFallbackAdd(main.Layout, item, free));
                     added.Add(key);
                 }
             }
         }
 
         // (3) The work area: an item widget the taskbar now covers moves to a free cell inside it.
-        var moves = new List<(string, FracRect)>();
+        var moves = new List<(WidgetInstance, FracRect)>();
         var fitted = new HashSet<string>(StringComparer.Ordinal);
         foreach (var view in shown.Where(s => s.Screen.IsUsable))
         {
@@ -164,14 +173,14 @@ public static class DesktopDisplays
             // [S-13042] A fence's icons are its own to lay: the settle moves the free ones.
             var icons = DesktopFences.FreeIcons(view.Layout).Where(w => !removes.Contains(w.Id)).ToList();
             var others = view.Layout.Widgets.Where(w => !removes.Contains(w.Id) && w.Config is not IDesktopItemConfig).Select(w => w.Rect).ToList();
-            others.AddRange(adds.Where(a => a.ViewId == held.Id).Select(a => a.Rect));
+            others.AddRange(adds.Where(a => ReferenceEquals(a.Layout, view.Layout)).Select(a => a.Rect));
             var settled = DesktopGrid.Settle([.. icons.Select(w => w.Rect)], others, size, view.Screen);
             for (var i = 0; i < icons.Count; i++)
             {
                 // No room inside: it stays where it was rather than cover another.
                 if (settled[i] is { } rect)
                 {
-                    moves.Add((icons[i].Id, rect));
+                    moves.Add((icons[i], rect));
                 }
             }
         }
@@ -183,7 +192,7 @@ public static class DesktopDisplays
     /// [S-5560]..[S-5562] Carry out <paramref name="plan"/>: stand-ins taken away, widgets moved, new
     /// stand-ins made by <paramref name="create"/> and recorded with their cells.
     /// </summary>
-    public static void Apply(AppState state, DesktopDisplayPlan plan, Func<DesktopItem, FracRect, WidgetInstance> create)
+    public static void Apply(AppState state, DesktopDisplayPlan plan, (double Width, double Height) cellDip, Func<DesktopItem, FracRect, WidgetInstance> create)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(plan);
@@ -197,44 +206,47 @@ public static class DesktopDisplays
             }
         }
 
-        // The moves are of the shown views' layouts: each view's one layout for now.
-        var byId = state.Views.SelectMany(v => v.Layouts[0].Widgets).GroupBy(w => w.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
-        foreach (var (id, rect) in plan.Moves)
+        // The moves are of the shown layouts' icons, each on its own layout.
+        foreach (var (widget, rect) in plan.Moves)
         {
-            if (byId.TryGetValue(id, out var widget))
+            if (plan.Removes.Contains(widget.Id))
             {
-                widget.Rect = rect;
+                continue;
+            }
 
-                // A stand-in moved by the system keeps its record, at its new cell.
-                if (plan.Kept.FirstOrDefault(r => r.Widget == id) is { } record)
-                {
-                    record.Rect = rect;
-                }
+            widget.Rect = rect;
+
+            // A stand-in moved by the system on the layout of its record keeps its record, at its new cell.
+            if (plan.Kept.FirstOrDefault(r => r.Widget == widget.Id) is { } record && ReferenceEquals(LayoutOf(state, record)?.Find(widget.Id), widget))
+            {
+                record.Rect = rect;
             }
         }
+
+        // [S-19610] A stand-in gets a cell on every layout of its view: the primary's at the plan's cell, the others by the
+        // arrival rule on their own grids' screens.
+        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), LayoutScreens.Own);
 
         var records = new List<DesktopFallback>(plan.Kept);
         foreach (var add in plan.Adds)
         {
             // [S-13015] One icon per item on a view: never a stand-in for one the view shows already.
-            if (state.FindView(add.ViewId) is not { } view || DesktopViews.ShowsItem(view, add.Item.Key))
+            if (state.FindView(add.ViewId) is not { } view || !view.Layouts.Contains(add.Layout) || DesktopViews.ShowsItem(view, add.Item.Key))
             {
                 continue;
             }
 
-            // [S-19606] Its cell is the primary's shown layout's (the view's first, standing in for the layout the record
-            // is given on: stage 3c), spread to the view's other layouts on their own grids' screens ([S-19610]).
             var widget = create(add.Item, add.Rect);
-            view.Add(widget, view.Layouts[0], LayoutScreens.Unshown);
-            records.Add(new DesktopFallback { Widget = widget.Id, View = view.Id, Item = add.Item.Key, Rect = add.Rect });
+            arrivals.Join(widget, add.Layout);
+            records.Add(new DesktopFallback { Widget = widget.Id, View = view.Id, Columns = add.Layout.Grid.Cols, Rows = add.Layout.Grid.Rows, Item = add.Item.Key, Rect = add.Rect });
         }
 
         state.Desktop.Fallbacks = records.Count > 0 ? records : null;
     }
 
     /// <summary>
-    /// [S-5560] Keep the stand-in records whole at load: one with an empty id, view or key, or a cell that
-    /// is no finite rect, is dropped loudly; an empty list is no list.
+    /// [S-5560] [S-19610] Keep the stand-in records whole at load: one with an empty id, view or key, a cell that is no finite
+    /// rect, or a layout its view does not have (by its grid), is dropped loudly; an empty list is no list.
     /// </summary>
     public static IReadOnlyList<string> RepairFallbacks(AppState state)
     {
@@ -247,11 +259,15 @@ public static class DesktopDisplays
         var kept = records.Where(r => r is not null
             && !string.IsNullOrWhiteSpace(r.Widget) && !string.IsNullOrWhiteSpace(r.View) && DesktopItemKeys.IsValid(r.Item)
             && double.IsFinite(r.Rect.X) && double.IsFinite(r.Rect.Y) && double.IsFinite(r.Rect.W) && double.IsFinite(r.Rect.H)
-            && r.Rect.W > 0 && r.Rect.H > 0).ToList();
+            && r.Rect.W > 0 && r.Rect.H > 0 && LayoutOf(state, r) is not null).ToList();
         var dropped = records.Count - kept.Count;
         state.Desktop.Fallbacks = kept.Count > 0 ? kept : null;
-        return dropped > 0 ? [$"{dropped} desktop stand-in record(s) were incomplete; dropped"] : [];
+        return dropped > 0 ? [$"{dropped} desktop stand-in record(s) were incomplete or of a layout their view does not have; dropped"] : [];
     }
+
+    /// <summary>[S-19610] The layout <paramref name="record"/> was given on: the one of its view on its grid, or null.</summary>
+    private static ViewLayout? LayoutOf(AppState state, DesktopFallback record)
+        => state.FindView(record.View)?.Layouts.FirstOrDefault(l => l.Grid.Cols == record.Columns && l.Grid.Rows == record.Rows);
 
     private static bool Holds(ViewState? view, string key, IReadOnlySet<string>? except)
         => view is not null && view.Widgets.Any(w => (except is null || !except.Contains(w.Id))

@@ -49,7 +49,7 @@ public sealed class DesktopEdgeTests
     private static DesktopDisplayPlan Settle(AppState state, string[] connected, params DesktopShownView[] shown)
     {
         var plan = DesktopDisplays.Plan(state, connected, shown, shown.Length > 0 ? shown[0] : null, [File("a.txt"), File("b.txt"), File("c.txt")], Cell);
-        DesktopDisplays.Apply(state, plan, Create);
+        DesktopDisplays.Apply(state, plan, Cell, Create);
         return plan;
     }
 
@@ -272,16 +272,21 @@ public sealed class DesktopEdgeTests
     [Fact]
     public void S5560_stand_in_records_are_repaired_at_load()
     {
-        var state = new AppState();
+        var view = ViewState.Create("Home");
+        var state = new AppState { Views = [view], ActiveViewId = view.Id };
+        var (cols, rows) = (view.OnlyLayout().Grid.Cols, view.OnlyLayout().Grid.Rows);
         state.Desktop.Fallbacks =
         [
-            new DesktopFallback { Widget = "w", View = "v", Item = Desk + "a.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
-            new DesktopFallback { Widget = "", View = "v", Item = Desk + "b.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
-            new DesktopFallback { Widget = "x", View = "v", Item = Desk + "c.txt", Rect = new FracRect(double.NaN, 0, 0.1, 0.1) },
+            new DesktopFallback { Widget = "w", View = view.Id, Columns = cols, Rows = rows, Item = Desk + "a.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
+            new DesktopFallback { Widget = "", View = view.Id, Columns = cols, Rows = rows, Item = Desk + "b.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
+            new DesktopFallback { Widget = "x", View = view.Id, Columns = cols, Rows = rows, Item = Desk + "c.txt", Rect = new FracRect(double.NaN, 0, 0.1, 0.1) },
+            // [S-19610] A record of a layout its view does not have (no grid named, or another grid's) is dropped too.
+            new DesktopFallback { Widget = "y", View = view.Id, Item = Desk + "d.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
+            new DesktopFallback { Widget = "z", View = view.Id, Columns = cols + 1, Rows = rows, Item = Desk + "e.txt", Rect = new FracRect(0, 0, 0.1, 0.1) },
         ];
 
-        Assert.Single(DesktopDisplays.RepairFallbacks(state));
-        Assert.Single(state.Desktop.Fallbacks);
+        Assert.Equal(["4 desktop stand-in record(s) were incomplete or of a layout their view does not have; dropped"], DesktopDisplays.RepairFallbacks(state));
+        Assert.Equal("w", Assert.Single(state.Desktop.Fallbacks).Widget);
 
         state.Desktop.Fallbacks = [];
         Assert.Empty(DesktopDisplays.RepairFallbacks(state));

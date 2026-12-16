@@ -112,13 +112,14 @@ public static class DesktopViews
         var size = DesktopGrid.IconSize(new SizeDip(cellDip.Width, cellDip.Height), screen);
         var occupied = DesktopGrid.Occupied(layout);
         var unplaced = new List<DesktopItem>();
+        // [S-19610] Laid here; every other layout of the view gives it its own arrival on its grid (no display shows another
+        // layout yet: its own grid's screen, LayoutScreens.Of).
+        var arrivals = new DesktopArrivals(new SizeDip(cellDip.Width, cellDip.Height), l => ReferenceEquals(l, layout) ? screen : LayoutScreens.Own(l));
         foreach (var item in missing)
         {
             if (DesktopGrid.Arrive(occupied, size, null, null, screen) is { } free)
             {
-                // [S-19606] Placed here, spread to the view's other layouts on their own grids' screens; stage 3c gives an icon its
-                // own arrival on each layout, on its metrics ([S-19610]).
-                layout.View.Add(create(item, free), layout, LayoutScreens.Unshown);
+                arrivals.Join(create(item, free), layout);
             }
             else
             {
