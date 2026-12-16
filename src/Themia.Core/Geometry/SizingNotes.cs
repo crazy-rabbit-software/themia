@@ -6,13 +6,15 @@ using Themia.Sdk;
 namespace Themia.Core.Geometry;
 
 /// <summary>
-/// [S-2447] The sizing each widget had when it was last noted, by instance: what a config change is
-/// compared with. A widget whose sizing changed since (its config changed: a style, its rows) has
-/// its stored rect fitted into the new one on the display that shows its view (and, [S-14503], put at its new natural
-/// where only that moved); a widget first seen (loaded, brought back by an undo) is noted as it is: being shown never
-/// rewrites a rect ([S-2446]). [S-854] While the surface showing its view has not settled, the refit waits (the old
-/// sizing stays noted) and runs at the first refit on settled metrics. [S-14104] Every refit moves the cards joined to
-/// the edge it moved with it (<see cref="RefitJoins"/>), so joins hold.
+/// [S-2447] The sizing each widget had when it was last noted, by instance (a placement: one a layout): what a config
+/// change is compared with. A widget whose sizing changed since (its config changed: a style, its rows) has its stored
+/// rect fitted into the new one on every layout of its view, each on its own metrics ([S-19605], <see cref="LayoutScreens.Of"/>:
+/// a layout a display shows on that display's, one no display shows on its own grid's screen) (and, [S-14503], put at its
+/// new natural where only that moved); a widget first seen (loaded, brought back by an undo) is noted as it is: being
+/// shown never rewrites a rect ([S-2446]). [S-854] While the surface showing a layout has not settled, that layout's refit
+/// waits (the old sizing stays noted there) and runs at the first refit on settled metrics; a layout no display shows is
+/// always settled. [S-14104] Every refit moves the cards of its layout joined to the edge it moved with it
+/// (<see cref="RefitJoins"/>), so joins hold on every layout.
 /// </summary>
 public sealed class SizingNotes
 {
@@ -31,10 +33,9 @@ public sealed class SizingNotes
     }
 
     /// <summary>
-    /// [S-2447] [S-854] Refit every widget whose sizing changed since it was noted, on the first of
-    /// <paramref name="surfaces"/> that shows its view, and note every sizing. One whose view no surface
-    /// shows is noted as it is; one whose surface has not settled is left noted as it was, so it refits
-    /// once that surface has. Returns how many rects changed.
+    /// [S-2447] [S-854] [S-19605] Refit every placement whose sizing changed since it was noted, on its layout's metrics
+    /// among <paramref name="surfaces"/> (<see cref="LayoutScreens.Of"/>), and note every sizing. One whose layout's
+    /// surface has not settled is left noted as it was, so it refits once that surface has. Returns how many rects changed.
     /// </summary>
     public int Refit(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
@@ -43,7 +44,7 @@ public sealed class SizingNotes
         var changed = 0;
         foreach (var layout in state.Views.SelectMany(v => v.Layouts))
         {
-            var at = IndexOf(surfaces, layout.View.Id);
+            var on = LayoutScreens.Of(layout, surfaces);
             foreach (var widget in layout.Widgets)
             {
                 var sizing = SizeFit.Of(widget);
@@ -51,21 +52,20 @@ public sealed class SizingNotes
                 // [S-11887] A desktop icon's box is the desktop grid's (DesktopGrid: the icon size's two-line
                 // cell, laid with the others), never refitted one by one at its own corner: that let icons of
                 // a column grow into each other.
-                if (_noted.TryGetValue(widget, out var was) && was != sizing && at >= 0 && widget.Config is not IDesktopItemConfig)
+                if (_noted.TryGetValue(widget, out var was) && was != sizing && widget.Config is not IDesktopItemConfig)
                 {
-                    var surface = surfaces[at];
-                    if (!surface.Writable)
+                    if (!on.Writable)
                     {
                         continue;
                     }
 
                     var stored = widget.Rect;
-                    if (SizeFit.Refit(widget, surface.Screen, WidgetScale.For(widget, surface.DisplayScale), was))
+                    if (SizeFit.Refit(widget, on.Screen, WidgetScale.For(widget, on.Scale), was))
                     {
                         changed++;
 
                         // [S-14104] The cards it touched on the edge that moved move with it: what was joined stays joined.
-                        changed += Follow(layout.Widgets, widget, stored, surface.Screen);
+                        changed += Follow(layout.Widgets, widget, stored, on.Screen);
                     }
                 }
 
@@ -108,17 +108,4 @@ public sealed class SizingNotes
     /// <summary>Every placement of every widget: each layout's boxes are refitted on their own.</summary>
     private static IEnumerable<WidgetInstance> Placed(AppState state)
         => state.Views.SelectMany(v => v.Layouts).SelectMany(l => l.Widgets);
-
-    private static int IndexOf(IReadOnlyList<SurfaceMetrics> surfaces, string viewId)
-    {
-        for (var i = 0; i < surfaces.Count; i++)
-        {
-            if (string.Equals(surfaces[i].ViewId, viewId, StringComparison.Ordinal))
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
 }
