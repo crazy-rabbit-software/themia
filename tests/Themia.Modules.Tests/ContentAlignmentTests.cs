@@ -22,6 +22,10 @@ public sealed partial class ContentAlignmentTests
     [GeneratedRegex(@"partial class (\w+)\s*:[^{]*\bIWidgetAligned\b")]
     private static partial Regex AlignedView();
 
+    /// <summary>[S-11306] A view over the text base (the quote's): it aligns as the text base's face does.</summary>
+    [GeneratedRegex(@"partial class (\w+)\s*:\s*TextView\b")]
+    private static partial Regex TextBasedView();
+
     private static WidgetInstance Widget(WidgetId kind, int? style = null)
     {
         var widget = WidgetInstance.Create(kind, new FracRect(0, 0, 0.1, 0.1));
@@ -41,13 +45,16 @@ public sealed partial class ContentAlignmentTests
         var aligned = RepoFiles.ViewSources()
             .SelectMany(f => AlignedView().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
             .ToHashSet(StringComparer.Ordinal);
+        var textBased = RepoFiles.ViewSources()
+            .SelectMany(f => TextBasedView().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
+            .ToHashSet(StringComparer.Ordinal);
 
         var wrong = new List<string>();
         foreach (var kind in ModuleCatalog.Widgets.Select(w => w.Id).ToArray())
         {
             // [S-14930] A text kind's view is the text base's one face, which aligns: its family's module names no view of its own.
             var text = ModuleRegistry.Widgets.Single(m => m.Descriptor.Id == kind) is Themia.Sdk.WinUI.TextModule;
-            var takes = (views.TryGetValue(kind, out var view) && aligned.Contains(view)) || (text && aligned.Contains("TextView"));
+            var takes = (views.TryGetValue(kind, out var view) && aligned.Contains(view)) || ((text || (view is not null && textBased.Contains(view))) && aligned.Contains("TextView"));
             if (takes != ContentAlignment.Offers(kind))
             {
                 wrong.Add($"{kind} ({view ?? "no named arm"}) takes an alignment: {takes}, listed: {ContentAlignment.Offers(kind)}");

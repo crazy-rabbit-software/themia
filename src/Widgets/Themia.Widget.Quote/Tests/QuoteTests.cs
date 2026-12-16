@@ -8,8 +8,8 @@ using Xunit;
 namespace Themia.Widget.Quote.Tests;
 
 /// <summary>
-/// [S-1495] [S-1990] [S-6404] [S-6405] The quote: the original's bundled rotation, its keys, its
-/// styles, and its list through the real state file. Moved with the widget from Core's
+/// [S-1495] [S-6404] [S-6405] The quote: the original's bundled rotation (its keys are the text base's
+/// step, [S-14945], TextRulesTests), its styles, and its list through the real state file. Moved with the widget from Core's
 /// DeskParityTests, WidgetKeyMapTests, ListStylesTests and DeskSketchConfigTests, unchanged in what
 /// they assert.
 /// </summary>
@@ -57,22 +57,11 @@ public sealed class QuoteTests
     [Fact]
     public void S6404_plain_quotes_in_the_language_marks_and_large_marks_leave_the_text_bare()
     {
-        Assert.Equal("“Less is more.”", QuoteLayout.Set(Locale.En, " Less is more. ", QuoteStyle.Plain));
-        Assert.Equal("„Weniger ist mehr.“", QuoteLayout.Set(Locale.De, "Weniger ist mehr.", QuoteStyle.Plain));
-        Assert.Equal("Less is more.", QuoteLayout.Set(Locale.En, " Less is more. ", QuoteStyle.Marks));
-        Assert.Equal(string.Empty, QuoteLayout.Set(Locale.En, "   ", QuoteStyle.Marks));
+        Assert.Equal("“Less is more.”", QuoteText.Set(Locale.En, " Less is more. ", QuoteStyle.Plain));
+        Assert.Equal("„Weniger ist mehr.“", QuoteText.Set(Locale.De, "Weniger ist mehr.", QuoteStyle.Plain));
+        Assert.Equal("Less is more.", QuoteText.Set(Locale.En, " Less is more. ", QuoteStyle.Marks));
+        Assert.Equal(string.Empty, QuoteText.Set(Locale.En, "   ", QuoteStyle.Marks));
     }
-
-    [Theory]
-    [InlineData(WidgetKey.Right, 3, ControlKey.Next)]
-    [InlineData(WidgetKey.Space, 3, ControlKey.Next)]
-    [InlineData(WidgetKey.Enter, 3, ControlKey.Next)]
-    [InlineData(WidgetKey.Left, 3, ControlKey.Previous)]
-    [InlineData(WidgetKey.Up, 3, ControlKey.None)]
-    [InlineData(WidgetKey.Right, 1, ControlKey.None)]
-    [InlineData(WidgetKey.Left, 0, ControlKey.None)]
-    public void S1990_quote_steps_only_with_somewhere_to_go(WidgetKey key, int quotes, ControlKey expected)
-        => Assert.Equal(expected, QuoteKeys.Of(key, quotes));
 
     [Fact]
     public async Task A_quote_list_survives_the_state_file_without_doubling()

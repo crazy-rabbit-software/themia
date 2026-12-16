@@ -14,22 +14,27 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Quote;
 
-/// <summary>[S-1495] The quote: a line worth rereading, from the user's own list, on a rotation. SPEC.md beside this file.</summary>
+/// <summary>
+/// [S-1495] The quote: a line worth rereading, from the user's own list, on a rotation. SPEC.md beside this file. [S-11306] A face
+/// of the text base driven from its own module, not a <see cref="TextModule"/>: its sizing is its config's (its list, its Lines,
+/// its author, its style), where a text module's is its kind's alone, and its menu and styles are its own.
+/// </summary>
 public sealed class QuoteModule : IWidgetModule
 {
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
     {
         Id = new("quote"),
-        ConfigType = typeof(QuoteConfig),
-        CreateDefault = () => new QuoteConfig(),
+        ConfigType = QuoteText.Kind.ConfigType,
+        CreateDefault = QuoteText.Kind.Create,
         Json = QuoteJsonContext.Default,
-        Keywords = ["inspiration", "daily quote", "saying", "motivation"],
-        Label = QuoteStr.WidgetsA_Catalog_Quote_Label.Local(),
-        Description = QuoteStr.WidgetsA_Catalog_Quote_Description.Local(),
-        Glyph = Glyphs.Quote,
-        Sizing = c => QuoteLayout.Sizing((QuoteConfig)c).ScalesDown(ScaleFloor.Least(FamilyType.Caption.FontSize)),
-        Traits = WidgetTraits.None,
+        Keywords = QuoteText.Kind.Keywords,
+        Label = QuoteText.Kind.Label,
+        Description = QuoteText.Kind.Description,
+        Glyph = QuoteText.Kind.Glyph,
+
+        Sizing = c => QuoteText.Sizing((QuoteConfig)c),
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Notes, 1, 2),
     };
 
@@ -37,7 +42,7 @@ public sealed class QuoteModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => QuoteMenu.Lines(menu, (QuoteConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new QuoteView();
+    public FrameworkElement CreateView(IWidgetHost host) => new QuoteView(host);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

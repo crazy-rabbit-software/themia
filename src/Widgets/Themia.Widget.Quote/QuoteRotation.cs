@@ -186,18 +186,3 @@ public static class QuoteRotation
         return ticks < 0 && ticks % ticksPerUnit != 0 ? units - 1 : units;
     }
 }
-
-/// <summary>[S-1990] The quote's key map (<see cref="ControlKey"/>): a pure function of the key and the list, so it is tested here and the view only carries the answer out.</summary>
-public static class QuoteKeys
-{
-    /// <summary>
-    /// [S-1990] Quote: Right, Space or Enter the next quote (what a tap does), Left the one before.
-    /// One quote has nowhere to go, so nothing answers.
-    /// </summary>
-    public static ControlKey Of(WidgetKey key, int quotes) => quotes <= 1 ? ControlKey.None : key switch
-    {
-        WidgetKey.Right or WidgetKey.Space or WidgetKey.Enter => ControlKey.Next,
-        WidgetKey.Left => ControlKey.Previous,
-        _ => ControlKey.None,
-    };
-}
