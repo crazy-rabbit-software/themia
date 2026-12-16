@@ -7913,11 +7913,19 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
 - **[S-19611]** *(planned)* **The edit bar names the layout that is open** (its size, or "Preview from" and the source's
   size); a view's card on the Views page lists its layouts, each with Delete and "Remake from …". A layout is never
   deleted by itself.
-- **[S-19612]** *(in part)* **One undo history; a step restores what it changed:** a gesture's step the layout it was
+- **[S-19612]** **One undo history; a step restores what it changed:** a gesture's step the layout it was
   made on, a step that adds or deletes a widget every layout. Ctrl+Z takes back the newest step wherever it was made
   ([S-884]). A duplicate or an import of a view copies all its layouts. Built 2026-12-16: a duplicate copies every layout
   whole through the old ids' new ones (its grid or design mark, each box, the drawing order; `ViewOps.Duplicate`, [S-900],
-  tests `LayoutSpreadTests.S19612_`). Still to come: the undo's scope (stage 3c).
+  tests `LayoutSpreadTests.S19612_`). Built 2026-12-16, the scope: a step holds the arrangement before and after it
+  (`StepShapes`); an undo writes the before-values of exactly what differs between the two onto the arrangement as it is
+  now, a redo the after-values (`StepShapes.Scoped`, then the one restore of [S-884], objects reused by their keys): which
+  views and their order, a view's name, icon, colour and desktop icons, each widget's membership and own look (a fence's
+  items with it, [S-13010]), and per layout its grid, each widget's box and the drawing order. What the system changed
+  since without a step (an arrival, a settle, a refit, on that layout or another) stays; with nothing changed since, an
+  undo is the whole before-snapshot as it was. A delete's undo puts the widget back on every layout at its box and place,
+  an add's undo takes it off every layout, a move into a fence comes back with the fence's items and the icon's boxes on
+  every layout the step laid. Tests `LayoutsUndoTests.S19612_`.
 - **[S-19613]** *(in part: the design and its binding are built 2026-12-16, [S-19620]; by the nearest lines, not yet the
   preview's fit)* **A ready-made view is made for the first screen that shows it** (WR-98: "Yes, for its
   screen"). The first-run views (`FirstRunDesktop`) are a design on 256 x 144 cells, bound to no screen size. At such a

@@ -159,6 +159,9 @@ public sealed class UndoLog<T>
     /// <summary>[S-5597] What the step Ctrl+Z (<paramref name="undo"/>) or Ctrl+Y would take did outside the state, or null.</summary>
     public IUndoEffect? NextEffect(bool undo) => undo ? (_undo.Count > 0 ? _undo[^1].Effect : null) : (_redo.Count > 0 ? _redo[^1].Effect : null);
 
+    /// <summary>[S-19612] What the step Ctrl+Z (<paramref name="undo"/>) or Ctrl+Y would take holds, or null.</summary>
+    public T? Next(bool undo) => undo ? (_undo.Count > 0 ? _undo[^1].State : null) : (_redo.Count > 0 ? _redo[^1].State : null);
+
     /// <summary>
     /// Take back the newest change. <paramref name="current"/> goes onto the redo side; the result's
     /// <see cref="UndoEntry{T}.State"/> is what to restore. False, changing nothing, when there is nothing to undo.
