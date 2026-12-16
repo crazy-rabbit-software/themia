@@ -7837,13 +7837,22 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
 - **[S-19609]** *(planned)* **One view on several displays:** displays of one size show one layout (the shared work area
   of [S-855] and [S-19101] counts among them alone); displays of different sizes each show their own.
 - **[S-19610]** *(planned)* **Desktop icons and fences:** an icon widget's cell and a fence's box are per layout; which
-  icons a view shows ([S-5525]) and what a fence holds ([S-13000]) are the view's. A desktop item with no cell on a
-  layout arrives there by the arrival rule ([S-5520]) when that layout is next shown on settled metrics ([S-854]).
+  icons a view shows ([S-5525]) and what a fence holds ([S-13000]) are the view's. A desktop item that arrives gets a
+  cell on every saved layout at once (WR-95, for icons), by the arrival rule ([S-5520]) on that layout's grid; on the
+  display it was dropped on, at the drop. A fence rolled up keeps its open box in the layout, never a height in its config.
 - **[S-19611]** *(planned)* **The edit bar names the layout that is open** (its size, or "Preview from" and the source's
   size); a view's card on the Views page lists its layouts, each with Delete and "Remake from …". A layout is never
   deleted by itself.
-- **[S-19612]** *(planned)* **An undo step belongs to the layout it was made on**; a step that adds or deletes a widget
-  covers every layout. A duplicate or an import of a view copies all its layouts.
+- **[S-19612]** *(planned)* **One undo history; a step restores what it changed:** a gesture's step the layout it was
+  made on, a step that adds or deletes a widget every layout. Ctrl+Z takes back the newest step wherever it was made
+  ([S-884]). A duplicate or an import of a view copies all its layouts.
+- **[S-19613]** *(planned)* **A ready-made view is made for the first screen that shows it** (WR-98: "Yes, for its
+  screen"). The first-run views (`FirstRunDesktop`) are a design on 256 x 144 cells, bound to no screen size. At such a
+  view's first show on settled metrics ([S-854]) it is fitted to that display's grid by the preview's rule ([S-19603])
+  and stored as its one layout; no layout of the design's size is kept. It is the one write a display causes
+  ([S-19608]), once a view: a view not shown at the first start is bound when it is first shown. Shown on several
+  displays at once, it takes the display [S-19301] took (the primary when it shows the view, else the first surface);
+  the others show a preview. A new empty view's one layout is the size of the display it was made on.
 - **[S-19620]** *(planned)* **Nothing stands off the grid** (WR-97: "sometimes the grid or the widgets slightly move a
   few pixels and are not aligned with the grid anymore … it should not happen"). A box is stored as whole cells of its
   layout's grid (column, row, columns, rows), never a fraction; a file that holds anything else is repaired to whole
