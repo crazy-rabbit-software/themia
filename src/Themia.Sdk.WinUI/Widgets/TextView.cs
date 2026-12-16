@@ -45,7 +45,10 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     /// <summary>[S-14930] The block (the lead and the line), scaled as one in the card's inset.</summary>
     private readonly ReadingFit _fit = new();
     private readonly StackPanel _block = new() { Orientation = Orientation.Horizontal };
-    private readonly FontIcon? _lead;
+    private FontIcon? _lead;
+
+    /// <summary>[S-14934] The lead's box (the line's height, the glyph gap after it); null while the face has no lead.</summary>
+    private Border? _leadBox;
     private readonly TextBlock _text;
 
     /// <summary>[S-15710] Why there is no text, one Caption line at the card's foot where the card has the room.</summary>
@@ -112,13 +115,14 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         {
             _lead = Family.Glyph(kind.Glyph, step.FontSize, ColourRole.TextSecondary);
             _lead.VerticalAlignment = VerticalAlignment.Center;
-            _block.Children.Add(new Border
+            _leadBox = new Border
             {
                 Child = _lead,
                 Height = step.LineHeight,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0),
-            });
+            };
+            _block.Children.Add(_leadBox);
         }
 
         _text = Family.Text(step, Role(available: true));
@@ -286,9 +290,22 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
             _mark.IsHitTestVisible = false;
         }
 
+        // [S-14946] The face's own type: its line's and its line under's steps and levels (the kind's where it has none).
+        var step = TextRules.StepOf(face, _kind.Tone);
+        Family.Step(_text, step);
+        var under = TextRules.UnderStepOf(face);
+        Family.Step(_under, under);
+        _under.Foreground = Family.Brush(face.Type?.UnderLevel ?? ColourRole.TextSecondary);
+
+        // [S-14947] The lead's own glyph, the config's: at its type's size in a box of the line's height, gone while it has none.
+        if (face.Glyph is not null)
+        {
+            Lead(face.Glyph, face.Type?.LeadSize ?? step.FontSize, step.LineHeight, face.Lead && face.Glyph.Length > 0);
+        }
+
         _under.TextWrapping = TextWrapping.NoWrap;
         _under.TextTrimming = TextTrimming.CharacterEllipsis;
-        _under.MinHeight = TextRules.UnderStep.LineHeight;
+        _under.MinHeight = under.LineHeight;
         _under.IsHitTestVisible = false;
 
         // The block's parts top to bottom: the mark, the line (and its lead), the line under; the fit places each at the
@@ -306,6 +323,34 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         }
 
         Draw();
+    }
+
+    /// <summary>
+    /// [S-14947] The lead <paramref name="glyph"/> at <paramref name="size"/> in a box <paramref name="line"/> tall, made the
+    /// first time: centred in it by the box's padding, so the ink walk (<see cref="Ink"/>) reads where the glyph's ink stands.
+    /// </summary>
+    private void Lead(string glyph, double size, double line, bool shown)
+    {
+        if (_lead is null || _leadBox is null)
+        {
+            _lead = Family.Glyph(glyph, size, ColourRole.TextSecondary);
+            _leadBox = new Border
+            {
+                Child = _lead,
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0),
+            };
+            _block.Children.Insert(0, _leadBox);
+        }
+
+        _lead.Glyph = glyph;
+        _lead.FontSize = size;
+        _lead.Width = size;
+        _lead.Height = size;
+        _lead.VerticalAlignment = VerticalAlignment.Top;
+        _leadBox.Height = line;
+        _leadBox.Padding = new Thickness(0, Math.Max(0, (line - size) / 2), 0, Math.Max(0, (line - size) / 2));
+        _leadBox.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>The card's surface is known: a family that presses or reads the machine asks it whether this is a preview.</summary>
@@ -367,7 +412,7 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
     }
 
     private ColourRole Role(bool available)
-        => !available ? ColourRole.TextDisabled : _kind.Tone == TextTone.Secondary ? ColourRole.TextSecondary : ColourRole.TextPrimary;
+        => !available ? ColourRole.TextDisabled : _faceParts.Type is { } type ? type.Level : _kind.Tone == TextTone.Secondary ? ColourRole.TextSecondary : ColourRole.TextPrimary;
 
     private void Draw()
     {
@@ -411,6 +456,9 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         var height = _area.IsMeasured ? _area.Height - ListEdge.Margin.Top : 0;
         var end = FamilySpace.Inset + _statusRoom;
 
+        // [S-14948] The room over and under the block: the face's band, else the inset.
+        var over = TextRules.Over(_faceParts);
+
         // [S-15710] The why's line takes its band at the foot; the face fills what is over it. [S-15716] A card too short for
         // it there says it beside the face, at the end, where the width holds it.
         var why = _whyText is not null && _area.IsMeasured && TextRules.SaysWhy(_area.Width, height, _faceParts.Lines);
@@ -453,9 +501,9 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         var room = _faceParts.Set > 0
             ? _faceParts.Set
             : _area.IsMeasured
-            ? TextRules.Room(_area.Width - FamilySpace.Inset - end, height - (2 * FamilySpace.Inset) - band, _faceParts.Lines, _faceParts.Lead, Natural())
+            ? TextRules.Room(_area.Width - FamilySpace.Inset - end, height - (2 * over) - band, _faceParts, Natural())
             : double.PositiveInfinity;
-        var underRoom = room + TextRules.LeadRoom(_faceParts.Lead);
+        var underRoom = room + TextRules.LeadRoom(_faceParts);
         if (_faceParts.Under && !_under.MaxWidth.Equals(underRoom))
         {
             _under.MaxWidth = underRoom;
@@ -480,11 +528,14 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         }
 
         _fit.Foot = why;
-        _fit.Margin = new Thickness(FamilySpace.Inset, FamilySpace.Inset, end, FamilySpace.Inset + band + spare);
+        _fit.Margin = new Thickness(FamilySpace.Inset, over, end, over + band + spare);
         _why.Margin = beside is not null ? new Thickness(0, 0, whyEnd, 0) : new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, FamilySpace.Inset + spare);
     }
 
-    /// <summary>[S-15715] The text's own width at its step, uncut.</summary>
+    /// <summary>
+    /// [S-15715] The text's own width at its step, uncut; [S-14937] with a line under and no set width, the line under's too
+    /// (less the lead's room it stands under), so the block grows only as far as its wider line lets it.
+    /// </summary>
     private double Natural()
     {
         var max = _text.MaxWidth;
@@ -492,6 +543,15 @@ public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidge
         _text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
         var natural = _text.DesiredSize.Width;
         _text.MaxWidth = max;
+        if (_faceParts.Under && _faceParts.Set <= 0 && _under.Text.Length > 0)
+        {
+            var underMax = _under.MaxWidth;
+            _under.MaxWidth = double.PositiveInfinity;
+            _under.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            natural = Math.Max(natural, _under.DesiredSize.Width - TextRules.LeadRoom(_faceParts));
+            _under.MaxWidth = underMax;
+        }
+
         return natural;
     }
 

@@ -53,6 +53,30 @@ public sealed record TextFace(int Lines = 1, bool Lead = true)
     /// </summary>
     public double Set { get; init; }
 
+    /// <summary>
+    /// [S-14946] The face's own type where it is not its kind's tone's (the Header's: BodyStrong, secondary, a 16 lead, a
+    /// Caption line under in tertiary); null: the kind's (<see cref="TextRules.StepOf(TextTone)"/>).
+    /// </summary>
+    public TextType? Type { get; init; }
+
+    /// <summary>
+    /// [S-14947] The lead's own glyph where the face's config picks it (the Header's icon): drawn while <see cref="TextFace.Lead"/>
+    /// holds; null: the kind's glyph (<see cref="TextKind.Glyph"/>).
+    /// </summary>
+    public string? Glyph { get; init; }
+
+    /// <summary>
+    /// [S-14948] The room over and under the block from the card's edges, where it is not the family's inset (the Header's
+    /// strip: what it leaves round its line's size, 11 at 36); 0: the inset.
+    /// </summary>
+    public double Band { get; init; }
+
+    /// <summary>
+    /// [S-14949] Its line keeps its own size where it is longer than the card: cut with its ellipsis at its own size, never
+    /// shrunk towards the legibility floor first ([S-15720]); it still grows until one axis stops it.
+    /// </summary>
+    public bool Keeps { get; init; }
+
     /// <summary>[S-14934] The face of <paramref name="kind"/>: its lines and its lead, no other part.</summary>
     public static TextFace Of(TextKind kind)
     {
@@ -63,6 +87,16 @@ public sealed record TextFace(int Lines = 1, bool Lead = true)
     /// <summary>Whether it adds a part to its kind's line (a line under, a mark, a set width).</summary>
     public bool HasParts => Under || Mark is not null || Set > 0;
 }
+
+/// <summary>
+/// [S-14946] A text face's own type: its line's step and level, its lead glyph's size, its line under's step and level.
+/// </summary>
+/// <param name="Step">The line's step.</param>
+/// <param name="Level">The line's colour level at rest.</param>
+/// <param name="LeadSize">The lead glyph's size (its box the line's height, the glyph gap after it).</param>
+/// <param name="UnderStep">The line under's step.</param>
+/// <param name="UnderLevel">The line under's colour level.</param>
+public sealed record TextType(TypeStep Step, ColourRole Level, double LeadSize, TypeStep UnderStep, ColourRole UnderLevel);
 
 /// <summary>[S-14945] What a press or a key does on a text face: nothing, open its kind's source, or step to its next or last text.</summary>
 public enum TextPress
@@ -130,14 +164,45 @@ public static class TextRules
     /// <summary>[S-14934] The lead glyph's room before the text: the glyph at the step's size and the gap after it.</summary>
     public static double LeadRoom(bool lead) => lead ? Step.FontSize + FamilySpace.GlyphGap : 0;
 
+    /// <summary>[S-14946] The lead's room before <paramref name="face"/>'s text: its own lead size where it has a type, else the step's.</summary>
+    public static double LeadRoom(TextFace face)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        return face.Type is { } type ? (face.Lead ? type.LeadSize + FamilySpace.GlyphGap : 0) : LeadRoom(face.Lead);
+    }
+
+    /// <summary>[S-14946] The step <paramref name="face"/>'s line is drawn on: its own type's, else the kind's in <paramref name="tone"/>.</summary>
+    public static TypeStep StepOf(TextFace face, TextTone tone)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        return face.Type?.Step ?? StepOf(tone);
+    }
+
+    /// <summary>[S-14946] The step <paramref name="face"/>'s line under is drawn on: its own type's, else <see cref="UnderStep"/>.</summary>
+    public static TypeStep UnderStepOf(TextFace face)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        return face.Type?.UnderStep ?? UnderStep;
+    }
+
+    /// <summary>[S-14948] The room over and under <paramref name="face"/>'s block from the card's edges: its band, else the inset.</summary>
+    public static double Over(TextFace face)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        return face.Band > 0 ? face.Band : FamilySpace.Inset;
+    }
+
     /// <summary>
     /// [S-14930] The face's ink at its own step, <paramref name="lines"/> lines tall: the lines less the leading over the
     /// first's capitals and under the last's baseline.
     /// </summary>
-    public static double Ink(int lines)
+    public static double Ink(int lines) => Ink(Step, lines);
+
+    /// <summary>[S-14946] <see cref="Ink(int)"/> on <paramref name="step"/> (a face's own type's).</summary>
+    public static double Ink(TypeStep step, int lines)
     {
-        var ink = LineInk.Of(Step);
-        return Math.Max(1, (Lines(lines) * Step.LineHeight) - ink.Over - ink.Under);
+        var ink = LineInk.Of(step);
+        return Math.Max(1, (Lines(lines) * step.LineHeight) - ink.Over - ink.Under);
     }
 
     /// <summary>
@@ -417,18 +482,29 @@ public static class TextRules
     /// condition cut at the height's scale had read "O." at 240 × 170, [S-15715] retired). A room not laid out yet is unbounded.
     /// </summary>
     public static double Room(double width, double height, int lines, bool lead, double natural = double.NaN)
+        => Room(width, height, new TextFace(lines, lead), natural);
+
+    /// <summary>
+    /// [S-14931] [S-14946] [S-14949] <see cref="Room(double, double, int, bool, double)"/> for <paramref name="face"/>: on its own
+    /// type's step and lead where it has one; a face that keeps its size (<see cref="TextFace.Keeps"/>) is never drawn under its
+    /// own size to stand whole, so a text longer than the room is cut at its own size.
+    /// </summary>
+    public static double Room(double width, double height, TextFace face, double natural = double.NaN)
     {
+        ArgumentNullException.ThrowIfNull(face);
         if (!(width > 0) || !(height > 0) || !double.IsFinite(width) || !double.IsFinite(height))
         {
             return double.PositiveInfinity;
         }
 
-        var floor = ScaleFloor.Least(Step.FontSize);
-        var byHeight = Math.Max(height / Ink(lines), floor);
-        var scale = Lines(lines) == 1 && double.IsFinite(natural) && natural > 0
-            ? Math.Max(Math.Min(byHeight, width / (natural + LeadRoom(lead))), floor)
+        var step = face.Type?.Step ?? Step;
+        var lead = LeadRoom(face);
+        var floor = face.Keeps ? 1 : ScaleFloor.Least(step.FontSize);
+        var byHeight = Math.Max(height / Ink(step, face.Lines), floor);
+        var scale = Lines(face.Lines) == 1 && double.IsFinite(natural) && natural > 0
+            ? Math.Max(Math.Min(byHeight, width / (natural + lead)), floor)
             : Math.Min(byHeight, 1);
-        return Math.Max(0, (width / scale) - LeadRoom(lead));
+        return Math.Max(0, (width / scale) - lead);
     }
 
     /// <summary>[S-14931] Somebody else's string as one line: breaks and runs of white space one space, trimmed.</summary>
