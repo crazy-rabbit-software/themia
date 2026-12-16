@@ -100,6 +100,7 @@
           "scale": 1,
           "config": {
             "kind": "rainNextHour",
+            "style": "graphBelow",
             "latitude": 52.52,
             "longitude": 13.405,
             "locationName": "Berlin, Land Berlin, Germany",
