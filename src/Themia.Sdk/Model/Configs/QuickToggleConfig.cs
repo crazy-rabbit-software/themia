@@ -43,7 +43,7 @@ public enum QuickToggleStyle
     /// <summary>[S-3917] A circular button holding the icon, accent-filled while on, the name under it.</summary>
     Round = 1,
 
-    /// <summary>[S-3918] The name with a Windows toggle switch and its state line, as a Settings row.</summary>
+    /// <summary>[S-3918] [S-16706] The thin row item: the glyph, the name and Windows' toggle switch at the end; no state line.</summary>
     Switch = 2,
 }
 
@@ -54,12 +54,15 @@ public enum QuickToggleStyle
 /// </summary>
 public sealed class QuickToggleConfig : WidgetConfig, IStyled
 {
-    /// <summary>[S-11307] The look as the Tile block draws it.</summary>
+    /// <summary>
+    /// [S-11307] The look as the Tile block (the button, [S-18657]) draws it; [S-16706] null for the Switch style, the thin row
+    /// item with its switch.
+    /// </summary>
     [JsonIgnore]
-    public TileLook Look => Style switch
+    public TileLook? Look => Style switch
     {
         QuickToggleStyle.Round => TileLook.Round,
-        QuickToggleStyle.Switch => TileLook.Switch,
+        QuickToggleStyle.Switch => null,
         _ => TileLook.Tile,
     };
 

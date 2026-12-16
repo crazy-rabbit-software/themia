@@ -11,7 +11,9 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -33,14 +35,21 @@ namespace Themia.App.Widgets;
 /// inert until the card says this is a real widget on the desktop ([S-1251]).
 /// </para>
 /// <para>
-/// <b>Styles</b> ([S-1919]): the Tile block's tile or round look, as the toggles'. Only the drawing
-/// differs; the whole slot stays the hit target, so arming, edit mode and the click are one path.
+/// <b>Styles</b> ([S-1919]): the button ([S-18657], the Tile block) in its tile or round look, as the toggles'; [S-17403]
+/// Thin row, the thin row item (<see cref="PowerButtonFace"/>). Only the drawing differs; the whole slot stays the hit
+/// target, so arming, edit mode and the click are one path.
 /// </para>
 /// </summary>
 public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetButton, IWidgetSizeAware, IWidgetCorners
 {
-    /// <summary>[S-5700] It owns its top edge: the button is centred in its own inset.</summary>
-    public bool OwnsTopEdge => true;
+    /// <summary>[S-5700] The button owns its top edge, centred in its own inset; [S-17403] the thin row stands under the card's.</summary>
+    public bool OwnsTopEdge => !_thin;
+
+    /// <summary>[S-17403] The Thin row style's item.</summary>
+    private readonly ItemFace _face;
+
+    /// <summary>[S-17403] Whether the style is the thin row rather than the button.</summary>
+    private bool _thin;
 
     private const string Scope = "power";
 
@@ -95,8 +104,11 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     public PowerButtonView(IWidgetHost host)
     {
         _widgetHost = host;
+        _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
+        _face.In(new FixedBase(ItemBase.Thin));
 
         Children.Add(_tile);
+        Children.Add(_face);
 
         // The whole slot is hit-testable, edge to edge: the tile is the button.
         Background = Family.Brush(ColourRole.Clear);
@@ -183,8 +195,11 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
             AutomationProperties.SetName(this, PowerActionRules.Label(_action));
         }
 
-        var style = config is PowerButtonConfig { Style: var chosen } && Enum.IsDefined(chosen) ? chosen : PowerButtonStyle.Tile;
-        _tile.Look = style == PowerButtonStyle.Round ? TileLook.Round : TileLook.Tile;
+        var look = config is PowerButtonConfig { Style: var chosen } button && Enum.IsDefined(chosen) ? button.Look : TileLook.Tile;
+        _thin = look is null;
+        _tile.Look = look ?? TileLook.Tile;
+        _tile.Visibility = _thin ? Visibility.Collapsed : Visibility.Visible;
+        _face.Visibility = _thin ? Visibility.Visible : Visibility.Collapsed;
 
         _expiry?.Stop();
         _button?.Disarm();
@@ -195,6 +210,7 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        _face.Size(area);
         Lay();
     }
 
@@ -233,12 +249,20 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     /// [S-1912] [S-11882] The Tile block in the card's inset, ringed, centred in its box: the glyph on the step
     /// the box holds inside its ring's room, the name under it (<see cref="TileRules.Face"/>); no state line.
     /// The armed sentence and a failure take the name's line, so arming moves nothing. A box with no room for
-    /// the name is the glyph alone: what the next click does is its tooltip, arming its ring.
+    /// the name is the glyph alone: what the next click does is its tooltip, arming its ring. [S-17403] The thin row is laid by
+    /// its base: only drawn again.
     /// </summary>
     private void Lay()
     {
         if (_detached)
         {
+            return;
+        }
+
+        if (_thin)
+        {
+            _planned = Why(DateTimeOffset.UtcNow).Why;
+            Paint();
             return;
         }
 
@@ -285,8 +309,18 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
             return;
         }
 
-        _tile.Show(Glyph(_action), name, why, PowerActionRules.Tile(button.Available, armed, failure is not null));
-        _tile.Face(!button.Available ? ItemState.Rest : _pressed ? ItemState.Pressed : _hover ? ItemState.Hover : ItemState.Rest);
+        var pointed = !button.Available ? ItemState.Rest : _pressed ? ItemState.Pressed : _hover ? ItemState.Hover : ItemState.Rest;
+        if (_thin)
+        {
+            // [S-17403] The item on the thin row; the card lit as that one item under the pointer.
+            _face.Show(PowerButtonFace.Item(Strings.Current, _action, Glyph(_action), button.Available, armed, failure is not null, why, tooltip), new ItemDraw([], PowerButtonFace.Shape));
+            LinkLook.Opens(this, Inert ? ItemState.Rest : pointed);
+        }
+        else
+        {
+            _tile.Show(Glyph(_action), name, why, PowerActionRules.Tile(button.Available, armed, failure is not null));
+            _tile.Face(pointed);
+        }
 
         ToolTipService.SetToolTip(this, tooltip);
         AutomationProperties.SetHelpText(this, tooltip);

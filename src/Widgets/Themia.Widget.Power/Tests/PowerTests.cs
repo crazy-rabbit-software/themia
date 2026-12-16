@@ -6,6 +6,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.App.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.App.Shell;
 using Xunit;
 
 namespace Themia.Widget.Power.Tests;
@@ -132,5 +133,35 @@ public sealed class PowerTests
         var config = Assert.IsType<PowerButtonConfig>(widget.Config);
         Assert.Equal(("w1", Kind, PowerAction.SignOut, PowerButtonStyle.Round), (widget.Id, widget.Kind, config.Action, config.Style));
         Assert.Contains(result.Repairs, r => r.Contains("signOut 'w1'", StringComparison.Ordinal));
+    }
+
+    // ---- [S-17403] the Thin row style ---------------------------------------------------------------------------------
+
+    [Fact]
+    public void S17403_tile_and_round_are_the_button_and_thin_the_thin_row_its_words_giving_way()
+    {
+        Assert.Equal(Themia.Sdk.Kit.TileLook.Tile, new PowerButtonConfig().Look);
+        Assert.Equal(Themia.Sdk.Kit.TileLook.Round, new PowerButtonConfig { Style = PowerButtonStyle.Round }.Look);
+        Assert.Null(new PowerButtonConfig { Style = PowerButtonStyle.Thin }.Look);
+        Assert.Equal(["tile", "round", "thin"], Enum.GetValues<PowerButtonStyle>().Select(s => WidgetStyles.WireName(s)));
+
+        var thin = PowerButtonFace.Sizing(new PowerButtonConfig { Style = PowerButtonStyle.Thin }, Themia.Core.Localization.Locale.En);
+        Assert.Equal(30.0, thin.Natural.Height);
+        Assert.Equal(Math.Ceiling(Themia.Sdk.Kit.FamilyShape.Icon + Themia.Sdk.Kit.FamilySpace.GlyphGap + (2 * Themia.Sdk.Kit.FamilySpace.Inset)), thin.Min.Width);
+    }
+
+    [Fact]
+    public void S17403_its_item_says_armed_and_failed_in_the_critical_role_and_unavailable_muted()
+    {
+        var en = Themia.Core.Localization.Locale.En;
+        var rest = PowerButtonFace.Item(en, PowerAction.Shutdown, Glyphs.Power, available: true, armed: false, failed: false, string.Empty, "Shut down");
+        Assert.Equal(("Shut down", string.Empty, Themia.Sdk.Kit.ColourRole.TextSecondary), (rest.Title, rest.Subtitle, rest.Lead!.Role));
+
+        var armed = PowerButtonFace.Item(en, PowerAction.Shutdown, Glyphs.Power, available: true, armed: true, failed: false, "Click again to shut down", "Click again to shut down");
+        Assert.Equal((Themia.Sdk.Kit.ColourRole.Critical, Themia.Sdk.Kit.ColourRole.Critical), (armed.Lead!.Role, armed.SubtitleRole));
+
+        var off = PowerButtonFace.Item(en, PowerAction.Hibernate, Glyphs.Hibernate, available: false, armed: false, failed: false, "Hibernation is turned off on this PC", "x");
+        Assert.Equal((true, Themia.Sdk.Kit.ColourRole.TextDisabled), (off.Muted, off.Lead!.Role));
+        Assert.Empty(off.Controls);
     }
 }

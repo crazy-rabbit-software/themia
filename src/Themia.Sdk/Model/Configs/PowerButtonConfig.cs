@@ -37,6 +37,9 @@ public enum PowerButtonStyle
 
     /// <summary>[S-1919] A circular accent button holding the icon, the name under it.</summary>
     Round = 1,
+
+    /// <summary>[S-17403] The thin row item: the glyph and the name on one line, the row the button.</summary>
+    Thin = 2,
 }
 
 /// <summary>
@@ -46,9 +49,17 @@ public enum PowerButtonStyle
 /// </summary>
 public sealed class PowerButtonConfig : WidgetConfig, IStyled, IDrawsItems
 {
-    /// <summary>[S-11307] The look as the Tile block draws it.</summary>
+    /// <summary>
+    /// [S-11307] The look as the Tile block (the button, [S-18657]) draws it; [S-17403] null for the Thin row style, the thin
+    /// row item.
+    /// </summary>
     [JsonIgnore]
-    public TileLook Look => Style == PowerButtonStyle.Round ? TileLook.Round : TileLook.Tile;
+    public TileLook? Look => Style switch
+    {
+        PowerButtonStyle.Round => TileLook.Round,
+        PowerButtonStyle.Thin => null,
+        _ => TileLook.Tile,
+    };
 
     /// <summary>
     /// [S-6573] The tile is an item; the round button's circle is the accent's own fill, an item only
@@ -60,6 +71,7 @@ public sealed class PowerButtonConfig : WidgetConfig, IStyled, IDrawsItems
     [
         StyleOption.Of(PowerButtonStyle.Tile, Str.Styles_Toggles_Tile.Local(), 0xECA5),
         StyleOption.Of(PowerButtonStyle.Round, Str.Styles_Toggles_Round.Local(), 0xEA3B),
+        Themia.Sdk.Bases.BaseStyles.Thin(PowerButtonStyle.Thin),
     ];
 
     /// <summary>[S-17400] The action this button runs: its Action line; Lock at first, the least harmful.</summary>
