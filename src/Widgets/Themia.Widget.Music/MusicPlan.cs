@@ -63,9 +63,6 @@ public enum MusicSlot
     /// <summary>The artist and the album in one line (Body, secondary), whichever of them shows.</summary>
     Subtitle,
 
-    /// <summary>[S-16506] The strip's one line: the title, then the artist and the album.</summary>
-    Line,
-
     /// <summary>The elapsed time (Caption, tertiary), held to its template (WR-15).</summary>
     Elapsed,
 
@@ -115,8 +112,6 @@ public sealed record MusicFit
 
     public double Subtitle { get; init; } = double.PositiveInfinity;
 
-    public double Line { get; init; } = double.PositiveInfinity;
-
     public IReadOnlyDictionary<MusicSlot, LineInk> Ink { get; init; } = new Dictionary<MusicSlot, LineInk>();
 }
 
@@ -129,11 +124,11 @@ public sealed record MusicFit
 /// inset on both axes, WR-1..WR-3), and it stands centred down where the width stops it ("Centred is fine"). Nothing gives way (WR-7): every shown element is drawn at
 /// every size, and the least card is the whole block at the legibility floor (<see cref="Floor"/>, WR-14). A hidden element
 /// takes no room: its line, its gap and its share of the least and natural boxes go with it.
+/// [S-16518] The Side cover and the Strip are the item bases' (<see cref="MusicFace"/>); the plan lays the styles still of their
+/// own until the picture base, and a cover alone in any style.
 /// <list type="bullet">
-/// <item>[S-16503] Side cover: the cover at the left as tall as the column, 12 from it, the column beside it.</item>
 /// <item>[S-16504] Stacked: the cover a square over the column, as wide as it; the block keeps its proportions.</item>
 /// <item>[S-16505] Full art: the cover the card's band; the column at its foot over the scrim, the art's room over it.</item>
-/// <item>[S-16506] Strip: one line, the title and artist, the progress, the transport; no cover.</item>
 /// <item>[S-16507] A cover alone (nothing else shown, or a style with nothing else to draw): the card's band.</item>
 /// </list>
 /// The column: its head, the title over the artist and album and, 12 right of them at the column's end, the transport
@@ -160,14 +155,11 @@ public static class MusicPlan
     /// <summary>A time to the "/" between the two where the bar is hidden.</summary>
     public const double SlashGap = FamilySpace.S1;
 
-    /// <summary>The cover to the column beside it, and the strip's groups to each other.</summary>
+    /// <summary>The cover to the column under it.</summary>
     public const double ColumnGap = FamilySpace.ColumnGap;
 
     /// <summary>The least width the column's texts keep: about ten letters of a title.</summary>
     public const double ColumnLeast = 80;
-
-    /// <summary>A new card's column: a title and its artist whole in most cases, the transport beside them.</summary>
-    public const double ColumnNatural = 300;
 
     /// <summary>[S-16504] The stacked block's width: the cover's side and the column's.</summary>
     public const double StackSide = 220;
@@ -195,9 +187,6 @@ public static class MusicPlan
 
     /// <summary>[S-16505] How strong the card's ground is under the column: the art still shows through it, the texts read on it.</summary>
     public const double ScrimStrength = 0.85;
-
-    /// <summary>[S-16506] The strip's line: its least and its natural width; its bar beside the line.</summary>
-    public const double LineLeast = 80, LineNatural = 180, StripBar = 96;
 
     /// <summary>The bar's least where it takes the room left (no texts beside it).</summary>
     public const double BarLeast = 40;
@@ -304,8 +293,8 @@ public static class MusicPlan
         => Math.Max((s.Text ? ColumnLeast : 0) + Beside(s), ProgressLeast(s, time, BarLeast));
 
     /// <summary>
-    /// [S-16502] The column on a new card where texts or a bar take width (else its least): the style's own (the side cover's
-    /// <see cref="ColumnNatural"/>, the stacked block's side, Full art's column), so a hidden cover never widens the card.
+    /// [S-16502] The column on a new card where texts or a bar take width (else its least): the style's own (the stacked block's
+    /// side, Full art's column), so a hidden cover never widens the card.
     /// </summary>
     private static double ColumnNaturalOf(Shown s, double time)
     {
@@ -313,35 +302,9 @@ public static class MusicPlan
         {
             MusicStyle.Stacked => StackSide,
             MusicStyle.FullArt => ArtColumn,
-            _ => ColumnNatural,
+            _ => throw OnBase(s.Style),
         };
         return Math.Max(s.Text || s.Bar ? natural : 0, ColumnLeastOf(s, time));
-    }
-
-    /// <summary>[S-16506] The strip's line height: its tallest part's.</summary>
-    private static double RowHeight(Shown s)
-        => Math.Max(Math.Max(s.Text ? SubLine : 0, s.Progress ? TimeLine : 0), s.Transport ? Button : 0);
-
-    /// <summary>[S-16506] The strip's width, its line (no longer than its words, [S-16516]) and its bar at their least or natural.</summary>
-    private static double RowWidth(Shown s, double time, bool natural, MusicFit fit)
-    {
-        var groups = new List<double>();
-        if (s.Text)
-        {
-            groups.Add(LineOf(fit, natural ? LineNatural : LineLeast));
-        }
-
-        if (s.Progress)
-        {
-            groups.Add(ProgressLeast(s, time, s.Text || natural ? StripBar : BarLeast));
-        }
-
-        if (s.Transport)
-        {
-            groups.Add(TransportWidth(s.Buttons));
-        }
-
-        return groups.Sum() + (Math.Max(0, groups.Count - 1) * ColumnGap);
     }
 
     /// <summary>
@@ -415,9 +378,6 @@ public static class MusicPlan
         return Math.Min(room, widest);
     }
 
-    /// <summary>[S-16516] The strip's line of text as long as its words are (measured), within <paramref name="room"/>.</summary>
-    private static double LineOf(MusicFit fit, double room) => Math.Min(room, fit.Line);
-
     /// <summary>[S-16502] The block's natural and least box at scale 1, by the style (no cover: the column alone).</summary>
     private static (SizeDip Natural, SizeDip Least) Blocks(Shown s, double time, MusicFit fit)
     {
@@ -428,12 +388,6 @@ public static class MusicPlan
         var least = ColumnLeastOf(s, time);
         var cl = Math.Max(s.Bar || s.Transport ? least : Content(s, least, fit, time), Beside(s));
         var cn = Math.Max(Content(s, ColumnNaturalOf(s, time), fit, time), cl);
-        if (s.Style == MusicStyle.Strip)
-        {
-            var hr = RowHeight(s);
-            return (new(RowWidth(s, time, natural: true, fit), hr), new(RowWidth(s, time, natural: false, fit), hr));
-        }
-
         if (!s.Cover)
         {
             return (new(cn, hc), new(cl, hc));
@@ -443,7 +397,7 @@ public static class MusicPlan
         {
             MusicStyle.Stacked => (new(StackSide, StackSide + ColumnGap + hc), new(StackSide, StackSide + ColumnGap + hc)),
             MusicStyle.FullArt => (new(Math.Max(ArtColumn, ColumnLeastOf(s, time)), ArtRoom + hc), new(ColumnLeastOf(s, time), hc / FootShare)),
-            _ => (new(hc + ColumnGap + cn, hc), new(hc + ColumnGap + cl, hc)),
+            _ => throw OnBase(s.Style),
         };
     }
 
@@ -526,14 +480,6 @@ public static class MusicPlan
         // Down: centred on its ink in the room the scale leaves.
         double Down(double block) => Inset + ((room.Height - ((block - inked) * scale)) / 2) - (over * scale);
         var wide = room.Width / scale;
-        if (s.Style == MusicStyle.Strip)
-        {
-            var hr = RowHeight(s);
-            var used = Row(s, parts, 0, Down(hr), wide, hr, scale, time, fit);
-            Shift(parts, Inset + ((room.Width - (used * scale)) / 2), 0);
-            return new MusicLayout(scale, parts, false);
-        }
-
         if (!s.Cover)
         {
             var column = Content(s, wide, fit, time);
@@ -567,29 +513,13 @@ public static class MusicPlan
             }
 
             default:
-            {
-                // [S-16503] The cover as tall as the column, at its left; the column takes the width left as far as its content
-                // reaches, the block centred across where it does not reach.
-                var column = Content(s, wide - hc - ColumnGap, fit, time);
-                var block = hc + ColumnGap + column;
-                var x = Inset + ((room.Width - (block * scale)) / 2);
-                var y = Down(hc);
-                parts[MusicSlot.Cover] = new(x, y, hc * scale, hc * scale);
-                Column(s, parts, x + ((hc + ColumnGap) * scale), y, column, scale, time);
-                return new MusicLayout(scale, parts, false);
-            }
+                throw OnBase(s.Style);
         }
     }
 
-    /// <summary>Every part moved by (<paramref name="dx"/>, <paramref name="dy"/>).</summary>
-    private static void Shift(Dictionary<MusicSlot, MusicBox> parts, double dx, double dy)
-    {
-        foreach (var part in parts.Keys.ToList())
-        {
-            var box = parts[part];
-            parts[part] = box with { X = box.X + dx, Y = box.Y + dy };
-        }
-    }
+    /// <summary>[S-16518] The Side cover and the Strip with more than a cover are the item bases' (<see cref="MusicFace"/>), never the plan's.</summary>
+    private static ArgumentOutOfRangeException OnBase(MusicStyle style)
+        => new(nameof(style), style, "the side cover and the strip are drawn on the item bases (MusicFace)");
 
     /// <summary>A part at (<paramref name="x"/>, <paramref name="y"/>) in the card, its own size times the scale.</summary>
     private static MusicBox At(double x, double y, double width, double height, double scale) => new(x, y, width * scale, height * scale);
@@ -686,43 +616,5 @@ public static class MusicPlan
             parts[part] = At(x + (at * scale), y, Button, Button, scale);
             at += Button + ButtonGap;
         }
-    }
-
-    /// <summary>
-    /// [S-16506] The strip, at most <paramref name="row"/> wide and <paramref name="height"/> tall in its own units: the line,
-    /// the progress, the transport, 12 apart, each centred down the row; the line takes the width left as far as its words
-    /// reach (no line: the bar). Returns the width it took, in its own units.
-    /// </summary>
-    private static double Row(Shown s, Dictionary<MusicSlot, MusicBox> parts, double x, double y, double row, double height, double scale, double time, MusicFit fit)
-    {
-        var least = RowWidth(s, time, natural: false, fit);
-        var spare = Math.Max(0, row - least);
-        var at = 0.0;
-        if (s.Text)
-        {
-            var leastLine = LineOf(fit, LineLeast);
-            var line = LineOf(fit, leastLine + spare);
-            spare -= line - leastLine;
-            parts[MusicSlot.Line] = At(x, y + ((height - SubLine) / 2 * scale), line, SubLine, scale);
-            at += line + ColumnGap;
-        }
-
-        if (s.Progress)
-        {
-            var bar = s.Text ? StripBar : BarLeast + spare;
-            var line = ProgressLeast(s, time, s.Bar ? bar : 0);
-            Progress(s, parts, x + (at * scale), y + ((height - TimeLine) / 2 * scale), line, scale, time);
-            at += line + ColumnGap;
-        }
-
-        if (s.Transport)
-        {
-            // [S-16517] At the row's end, on the card's inset, whatever room the line left: the row spans.
-            var start = Math.Max(at, row - TransportWidth(s.Buttons));
-            Transport(s, parts, x + (start * scale), y + ((height - Button) / 2 * scale), scale);
-            return row;
-        }
-
-        return Math.Max(0, at - ColumnGap);
     }
 }

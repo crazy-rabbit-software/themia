@@ -11,14 +11,16 @@ namespace Themia.Widget.Music.Tests;
 /// [S-16502] Now playing's one plan: the shown set and the style decide its face and its sizing. Every style, every element
 /// hidden on its own and some sets together: at its least, natural and large boxes and boxes off its proportions, every
 /// shown element is drawn (WR-7: nothing gives way), each inside the card's inset, none over another, the block reaching the
-/// inset on the axis that stops it (WR-1..WR-3), its least at the floor (WR-14); a hidden element takes no room.
+/// inset on the axis that stops it (WR-1..WR-3), its least at the floor (WR-14); a hidden element takes no room. [S-16518] The
+/// plan lays Stacked, Full art and a cover alone; the Side cover and the Strip are the item bases' (<c>MusicFaceTests</c>).
 /// </summary>
 public sealed class MusicPlanTests
 {
     private const double Tolerance = 0.01;
     private static readonly string Template = MusicPlan.TimeTemplate(TimeSpan.FromSeconds(222));
 
-    private static readonly MusicStyle[] Styles = Enum.GetValues<MusicStyle>();
+    /// <summary>[S-16518] The styles the plan lays with more than a cover.</summary>
+    private static readonly MusicStyle[] Styles = [MusicStyle.Stacked, MusicStyle.FullArt];
 
     /// <summary>The sets the tests walk: all, each element hidden alone, and the few sets the owner named.</summary>
     public static TheoryData<MusicStyle, string> Sets()
@@ -28,9 +30,9 @@ public sealed class MusicPlanTests
         sets.AddRange(PartRules.All<MusicPart>().Select(e => $"-{e}"));
         sets.AddRange(["cover", "title", "playPause", "title,artist", "elapsed,bar,length", "previous,playPause,next", "cover,title,playPause",
             "title,artist,album,previous,playPause,next", "cover,elapsed,bar,length", "elapsed,length", "bar", "length"]);
-        foreach (var style in Styles)
+        foreach (var style in Enum.GetValues<MusicStyle>())
         {
-            foreach (var set in sets)
+            foreach (var set in sets.Where(set => !MusicFace.OnBase(style, Parse(set))))
             {
                 data.Add(style, set);
             }
@@ -67,7 +69,7 @@ public sealed class MusicPlanTests
             return parts;
         }
 
-        if (Has(MusicPart.Cover) && style != MusicStyle.Strip)
+        if (Has(MusicPart.Cover))
         {
             parts.Add(MusicSlot.Cover);
             if (style == MusicStyle.FullArt)
@@ -76,25 +78,14 @@ public sealed class MusicPlanTests
             }
         }
 
-        var sub = Has(MusicPart.Artist) || Has(MusicPart.Album);
-        if (style == MusicStyle.Strip)
+        if (Has(MusicPart.Title))
         {
-            if (Has(MusicPart.Title) || sub)
-            {
-                parts.Add(MusicSlot.Line);
-            }
+            parts.Add(MusicSlot.Title);
         }
-        else
-        {
-            if (Has(MusicPart.Title))
-            {
-                parts.Add(MusicSlot.Title);
-            }
 
-            if (sub)
-            {
-                parts.Add(MusicSlot.Subtitle);
-            }
+        if (Has(MusicPart.Artist) || Has(MusicPart.Album))
+        {
+            parts.Add(MusicSlot.Subtitle);
         }
 
         foreach (var (element, part) in new[]
@@ -250,34 +241,10 @@ public sealed class MusicPlanTests
             }
         }
 
-        // A line, a group or a cover hidden shrinks the face: the title's line, the progress line, the transport, the cover.
-        var side = MusicPlan.Sizing(MusicStyle.Side, PartRules.All<MusicPart>());
-        Assert.Equal(side.Natural.Height - 12, MusicPlan.Sizing(MusicStyle.Side, [.. PartRules.All<MusicPart>().Where(e => e != MusicPart.Title)]).Natural.Height);
+        // A group hidden shrinks the face: the progress line.
+        var stacked = MusicPlan.Sizing(MusicStyle.Stacked, PartRules.All<MusicPart>());
         var noProgress = PartRules.All<MusicPart>().Where(e => e is not (MusicPart.Elapsed or MusicPart.Bar or MusicPart.Length)).ToList();
-        Assert.Equal(side.Natural.Height - 8 - 16, MusicPlan.Sizing(MusicStyle.Side, noProgress).Natural.Height);
-        var noCover = PartRules.All<MusicPart>().Where(e => e != MusicPart.Cover).ToList();
-        Assert.Equal(side.Natural.Width - 64 - 12, MusicPlan.Sizing(MusicStyle.Side, noCover).Natural.Width);
-    }
-
-    [Fact]
-    public void S16503_the_side_cover_is_as_tall_as_the_column_at_its_left()
-    {
-        var sizing = SizeStretch.Relax(MusicPlan.Sizing(MusicStyle.Side, PartRules.All<MusicPart>()));
-
-        // The inset, the title over the artist line (the transport beside them), 8, the progress line, the inset: 88; the
-        // cover 64 beside a column of 300.
-        Assert.Equal(new SizeDip(12 + 64 + 12 + 300 + 12, 12 + 20 + 20 + 8 + 16 + 12), sizing.Natural);
-        foreach (var (w, h) in new[] { (400.0, 88.0), (900.0, 300.0), (350.0, 96.0), (600.0, 400.0) })
-        {
-            var laid = MusicPlan.Lay(MusicStyle.Side, PartRules.All<MusicPart>(), w, h, Template);
-            var cover = laid[MusicSlot.Cover];
-            Assert.Equal(cover.Width, cover.Height, 6);
-            Assert.Equal(MusicPlan.Inset, cover.X, 6);
-            Assert.Equal(cover.Y, laid[MusicSlot.Title].Y, 6);
-            Assert.Equal(cover.Bottom, laid[MusicSlot.Length].Bottom, 6);
-            Assert.True(laid[MusicSlot.Title].X > cover.Right);
-            Assert.Equal(w - MusicPlan.Inset, laid[MusicSlot.Next].Right, 6);
-        }
+        Assert.Equal(stacked.Natural.Height - 8 - 16, MusicPlan.Sizing(MusicStyle.Stacked, noProgress).Natural.Height);
     }
 
     [Fact]
@@ -324,38 +291,19 @@ public sealed class MusicPlanTests
         }
     }
 
-    [Fact]
-    public void S16506_the_strip_is_one_line_centred_down_with_no_cover()
-    {
-        var sizing = SizeStretch.Relax(MusicPlan.Sizing(MusicStyle.Strip, PartRules.All<MusicPart>()));
-        Assert.Equal(12 + 28 + 12, sizing.Natural.Height);
-        var laid = MusicPlan.Lay(MusicStyle.Strip, PartRules.All<MusicPart>(), 600, 60, Template);
-        Assert.False(laid.Has(MusicSlot.Cover));
-        var middle = laid[MusicSlot.PlayPause].Y + (laid[MusicSlot.PlayPause].Height / 2);
-        foreach (var part in new[] { MusicSlot.Line, MusicSlot.Elapsed, MusicSlot.Bar, MusicSlot.Length, MusicSlot.Previous, MusicSlot.Next })
-        {
-            Assert.Equal(middle, laid[part].Y + (laid[part].Height / 2), 6);
-        }
-
-        Assert.True(laid[MusicSlot.Line].Right < laid[MusicSlot.Elapsed].X && laid[MusicSlot.Length].Right < laid[MusicSlot.Previous].X);
-    }
-
     [Theory]
-    [InlineData(MusicStyle.Side, 350, 97)]
-    [InlineData(MusicStyle.Side, 900, 300)]
     [InlineData(MusicStyle.Stacked, 520, 600)]
+    [InlineData(MusicStyle.Stacked, 350, 97)]
     [InlineData(MusicStyle.FullArt, 600, 200)]
-    [InlineData(MusicStyle.Strip, 350, 70)]
-    [InlineData(MusicStyle.Strip, 900, 300)]
     public void S16516_a_face_with_nothing_to_take_the_width_is_as_wide_as_its_words_and_stands_centred_on_its_ink(MusicStyle style, double w, double h)
     {
         // The audit of 2026-11-23: a title alone, or the texts over the transport, left the room after a short title as a
         // band of up to 490 DIP (WR-3) and stood its block on its boxes, not its ink (WR-1, WR-4).
         var ink = new Dictionary<MusicSlot, LineInk>
         {
-            [MusicSlot.Title] = new(4, 2), [MusicSlot.Line] = new(4, 2), [MusicSlot.Subtitle] = new(3, 4),
+            [MusicSlot.Title] = new(4, 2), [MusicSlot.Subtitle] = new(3, 4),
         };
-        var fit = MusicFit.None with { Title = 100, Subtitle = 80, Line = 100, Ink = ink };
+        var fit = MusicFit.None with { Title = 100, Subtitle = 80, Ink = ink };
         foreach (var shown in new MusicPart[][]
         {
             [MusicPart.Title],
@@ -417,18 +365,16 @@ public sealed class MusicPlanTests
     }
 
     [Theory]
-    [InlineData(MusicStyle.Side)]
     [InlineData(MusicStyle.Stacked)]
     [InlineData(MusicStyle.FullArt)]
-    [InlineData(MusicStyle.Strip)]
     public void S16517_the_transport_stands_right_of_the_texts_on_their_lines_right_aligned_and_the_progress_under_them(MusicStyle style)
     {
         // Owner, 2026-11-23: "for the now playing widget move the action buttons on the right side of the text and right align them".
         foreach (var (w, h) in new[] { (420.0, 120.0), (900.0, 300.0), (600.0, 600.0) })
         {
             var laid = MusicPlan.Lay(style, PartRules.All<MusicPart>(), w, h, Template);
-            var text = style == MusicStyle.Strip ? laid[MusicSlot.Line] : laid[MusicSlot.Title];
-            var lastText = style == MusicStyle.Strip ? laid[MusicSlot.Line] : laid[MusicSlot.Subtitle];
+            var text = laid[MusicSlot.Title];
+            var lastText = laid[MusicSlot.Subtitle];
             Assert.True(laid[MusicSlot.Previous].X >= text.Right - Tolerance, $"{style} {w}x{h}: the transport is not right of the texts");
 
             // Right-aligned: on the card's inset, or the stacked block's end.
@@ -439,27 +385,22 @@ public sealed class MusicPlanTests
             var textsMiddle = (text.Y + lastText.Bottom) / 2;
             Assert.Equal(textsMiddle, laid[MusicSlot.PlayPause].Y + (laid[MusicSlot.PlayPause].Height / 2), 6);
 
-            // The progress line under them, across the column (not the strip: one line).
-            if (style != MusicStyle.Strip)
-            {
-                Assert.True(laid[MusicSlot.Bar].Y >= laid[MusicSlot.PlayPause].Bottom - Tolerance);
-                Assert.Equal(text.X, laid[MusicSlot.Elapsed].X, 6);
-                Assert.Equal(laid[MusicSlot.Next].Right, laid[MusicSlot.Length].Right, 6);
-            }
+            // The progress line under them, across the column.
+            Assert.True(laid[MusicSlot.Bar].Y >= laid[MusicSlot.PlayPause].Bottom - Tolerance);
+            Assert.Equal(text.X, laid[MusicSlot.Elapsed].X, 6);
+            Assert.Equal(laid[MusicSlot.Next].Right, laid[MusicSlot.Length].Right, 6);
         }
 
         // The transport alone stands right-aligned; without it the texts take the width.
         var alone = MusicPlan.Lay(style, [MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next], 900, 120, Template);
         Assert.Equal(900 - MusicPlan.Inset, alone[MusicSlot.Next].Right, 6);
         var texts = MusicPlan.Lay(style, [MusicPart.Title, MusicPart.Artist], 400, 88, Template);
-        var title = style == MusicStyle.Strip ? texts[MusicSlot.Line] : texts[MusicSlot.Title];
+        var title = texts[MusicSlot.Title];
         Assert.Equal(400 - MusicPlan.Inset, title.Right, 6);
     }
 
     [Theory]
-    [InlineData(MusicStyle.Side)]
     [InlineData(MusicStyle.Stacked)]
-    [InlineData(MusicStyle.Strip)]
     public void S17103_now_playing_is_no_taller_than_where_its_block_stands_the_inset_from_its_top_and_foot(MusicStyle style)
     {
         // Owner, 2026-11-23: "the now playing widget right now can be resized in the height as well for example, generally
@@ -486,7 +427,7 @@ public sealed class MusicPlanTests
     [Fact]
     public void S16507_a_cover_alone_fills_the_card_and_goes_down_to_the_grids_least()
     {
-        foreach (var style in Styles)
+        foreach (var style in new[] { MusicStyle.Side, MusicStyle.Stacked, MusicStyle.FullArt })
         {
             var sizing = SizeStretch.Relax(MusicPlan.Sizing(style, [MusicPart.Cover]));
             Assert.Equal(new SizeDip(MusicPlan.CoverSide, MusicPlan.CoverSide), sizing.Natural);
@@ -538,10 +479,8 @@ public sealed class MusicPlanTests
             var beside = (3 * MusicPlan.Button) + (2 * MusicPlan.ButtonGap) + MusicPlan.HeadGap;
             var (line, length) = style switch
             {
-                MusicStyle.Strip => (MusicSlot.Line, MusicPlan.LineNatural),
                 MusicStyle.Stacked => (MusicSlot.Title, MusicPlan.StackSide - beside),
-                MusicStyle.FullArt => (MusicSlot.Title, MusicPlan.ArtColumn - beside),
-                _ => (MusicSlot.Title, MusicPlan.ColumnNatural - beside),
+                _ => (MusicSlot.Title, MusicPlan.ArtColumn - beside),
             };
             Assert.True(big[line].Width / big.Scale >= length - 0.5, $"{style}: {big[line].Width / big.Scale}");
         }

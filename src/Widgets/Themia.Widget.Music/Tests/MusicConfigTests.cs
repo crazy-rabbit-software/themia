@@ -90,10 +90,12 @@ public sealed class MusicConfigTests
         var side = module.Descriptor.Sizing(new MusicConfig());
         var strip = module.Descriptor.Sizing(new MusicConfig { Style = MusicStyle.Strip });
         var transport = module.Descriptor.Sizing(new MusicConfig { HiddenParts = Hiding(MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next) });
-        Assert.Equal(MusicPlan.Sizing(MusicStyle.Side, PartRules.All<MusicPart>()).Natural, side.Natural);
-        Assert.True(strip.Natural.Height < side.Natural.Height);
-        Assert.Equal(new SizeDip(12 + 100 + 12, 12 + 28 + 12), transport.Natural);
-        Assert.Equal(SizeStretch.Ceiling, side.Max.Width);
+        // [S-16518] The Side cover is the row item's card, the Strip the thin row's; a cover alone the plan's picture.
+        Assert.Equal(MusicFace.Sizing(MusicStyle.Side, PartRules.All<MusicPart>()).Natural, side.Natural);
+        Assert.Equal(60, side.Natural.Height);
+        Assert.Equal(30, strip.Natural.Height);
+        Assert.True(transport.Natural.Width < side.Natural.Width);
+        Assert.Equal(MusicPlan.Sizing(MusicStyle.Side, [MusicPart.Cover]).Natural, module.Descriptor.Sizing(new MusicConfig { HiddenParts = Hiding(MusicPart.Cover) }).Natural);
     }
 
     private static NowPlaying Track => new(MusicState.Paused, "Northern Lights", "Aurora Quartet · Long Winter", "k",

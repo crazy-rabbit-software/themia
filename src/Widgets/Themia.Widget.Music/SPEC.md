@@ -13,11 +13,11 @@ folded part keeping what it showed is the load's ([S-16511]).
 
 Owning files: everything in this folder: `MusicModule.cs` (descriptor, view factory, menu lines, the parts it folds back,
 JSON context), `MusicConfig.cs` (its styles, its parts (`MusicPart`, `MusicParts`) and their repair, when it hides), `MusicPlan.cs` (the one plan,
-pure: the shown set and the style to the face and its sizing; `MusicWords`, what the face says), `MusicView.cs` (the face
-where the plan lays it, the session, the light, the art, the keys), `MusicMenu.cs` (its page's lines), `Samples/` (the add
+pure: the shown set and the style to the face and its sizing; `MusicWords`, what the face says), `MusicFace.cs` (the Side cover and the Strip as the item bases' item, pure, [S-16518]), `MusicView.cs` (the face
+where the plan lays it or the item on its base, the session, the light, the art, the keys), `MusicMenu.cs` (its page's lines), `Samples/` (the add
 page's picture), `Preview/` (Debug renders: `--state sample|playing|noArt|long|idle|noSession`), `Localization/Locales/`
 (its own `MusicStr`, forty languages, its styles' and elements' names included). The seek bar (`MusicSeekBar`) and the
-session's connection (`NowPlayingFeed`) are the SDK's. Tests: `Tests/MusicPlanTests.cs`, `Tests/MusicConfigTests.cs`,
+session's connection (`NowPlayingFeed`) are the SDK's. Tests: `Tests/MusicFaceTests.cs`, `Tests/MusicPlanTests.cs`, `Tests/MusicConfigTests.cs`,
 `Tests/MusicMenuTests.cs`, `Tests/MusicOpenTests.cs` (run by `tests/Themia.Modules.Tests`); its config under the root's
 rules is the module host's `MusicHostTests`, the owner's desktop folding back `ResetFoldTests`.
 
@@ -35,7 +35,25 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   its parts (`KeepsOne`): the last part shown cannot be switched off; a stored list with an unknown or repeated part drops
   it, loudly, and one that hides every part the style draws shows every one again ([S-19006]).
   Tests `MusicConfigTests.S16501_`, `MusicMenuTests.S16501_`.
-- **[S-16502]** **One plan, the shown set to the face and its sizing** (`MusicPlan`, pure). Every style is one block in
+- **[S-16518]** **The Side cover and the Strip are the item bases'** (owner, 2026-12-16, WR-101: "well you should basically
+  move all to a similar design"; `MusicFace`, pure, drawn by the SDK's `ItemFace`): the Strip is the thin row (30), the Side
+  cover the row item (60), each one item that its card holds (`ItemBases.Face`: its height its item's, its width 220..520
+  and never under its least, WR-17, WR-19). The track maps to the item: the cover is the row's lead (36, the picture in the
+  lead's slot, the music glyph on the control fill without one; the strip draws none), the title (BodyStrong) and the artist
+  and album (secondary) its lines (no title shown: the artist and album in its place, secondary; none: no name), the seek
+  bar its slider part ([S-16519]; on the row item under the title and the artist on one line, `ItemSlider.KeepsSubtitle`;
+  on the thin row between the name and the value), the elapsed time and the length its value ("1:14 / 3:42", or the one
+  shown; held to the track's template, [S-16510]), previous, play/pause (the primary, in the accent) and next its controls at
+  the row's end on its right inset ([S-16517]). Every part is an option (WR-81): one left out is none of the item's and its
+  room closes. The card's least holds the widest times there are (an hour-long track's) and the transport. A cover alone
+  stays the picture filling the card ([S-16507]). Its light is the base's: the card lights as the one item while a click
+  opens the player ([S-16509]). Tests `MusicFaceTests.S16518_`, `.S16501_`, `.S16517_`, `.S16508_`, `.S16510_`, `.S17103_`.
+- **[S-16519]** **The seek slider** ([S-1465]): a drag holds the thumb, the elapsed time follows it and the track is sought
+  where it is let go; a click on the track (on the release, [S-13060]) seeks there; while the thumb is held the position's
+  tick never moves it. It acts where the session can seek, and never in a preview (greyed, never gone, WR-12); its step
+  is a tenth of a percent. Shift+Left/Right still nudge ([S-1468]).
+- **[S-16502]** **One plan, the shown set to the face and its sizing** (`MusicPlan`, pure; Stacked, Full art and a cover
+  alone, [S-16518]). Every style is one block in
   the card's inset (12 on every side, never scaled), drawn at one scale: as large as the card's height allows, held by
   the width at the block's natural proportions (a larger card of the natural's shape draws the same face larger, its lines
   as long), and only at the floor by its least width (the column of texts, the progress line and the transport never
@@ -59,11 +77,10 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   inside the inset, none over another, the block on the inset, the natural at 1 and the least at the floor).
 - **[S-17103]** **No taller than its block fills** (owner, 2026-11-23: "the now playing widget right now can be resized in the
   height as well for example, generally speaking this is good but the height resize should be limited to not exceed where
-  the spacings at the bottom or top are not the same as they are in the other widgets too"; SPEC [S-17100]). Every style
-  with a column is a face that scales as one (`MusicPlan.Sizing`, `WidgetSizing.ScalesAsOne`): its width stays the user's,
-  its height stops where the block, scaled to fill the width, stands the inset from the card's top and foot (its natural
-  less the inset, 376 × 64 beside a cover: at most 24 + 0.17 × (width − 24), the natural 400 × 88 the most at 400 wide,
-  122 at 600, 156 at 800, in the whole cells that hold it); a wider card stands the block centred across. A cover alone
+  the spacings at the bottom or top are not the same as they are in the other widgets too"; SPEC [S-17100]). The Side cover and the Strip are
+  their base's one item, as tall as it at every width ([S-16518]). Stacked and Full art
+  with a column are a face that scales as one (`MusicPlan.Sizing`, `WidgetSizing.ScalesAsOne`): its width stays the user's,
+  its height stops where the block, scaled to fill the width, stands the inset from the card's top and foot (its natural less the inset, in the whole cells that hold it); a wider card stands the block centred across. A cover alone
   stays a picture, its card the user's on both axes ([S-16507]). Tests `MusicPlanTests.S17103_`.
 - **[S-16517]** **The transport stands right of the texts, right-aligned** (owner, 2026-11-23: "for the now playing
   widget move the action buttons on the right side of the text and right align them"). In the side cover, Stacked and
@@ -85,8 +102,8 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   their figures stood the foot 18 from the edge): the cover's top over the progress line's last ink. The face is laid twice
   in every box: by its parts' ink uncut, then by their ink as drawn in the boxes laid (a line cut short of its descenders
   stood 7 DIP high, stacked's narrow column), never more. Tests `MusicPlanTests.S16516_`.
-- **[S-16503]** **Side cover**: the cover at the column's left as tall as the column (64 with every element shown, in the
-  one radius), 12 from it the column. A new card 400 × 88; its least 226 × 73. Tests `MusicPlanTests.S16503_`.
+- **[S-16503]** **Side cover**: the row item ([S-16518]): the cover its 36 lead, as tall as its texts' two lines, in the one
+  radius. A new card one row (60) tall. Tests `MusicFaceTests.S16518_`.
 - **[S-16504]** **Stacked**: the cover a square over the column, as wide as it (220), 12 over it; the transport at the
   column's end under the cover's right edge, beside the texts. The block keeps its proportions: centred across where the
   height stops it, down where the width does. A new card 244 × 320. Tests `MusicPlanTests.S16504_`.
@@ -96,10 +113,9 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   grows as one block until the width or two thirds of the card's height stop it (the audit of 2026-11-23: it had kept to
   a fixed 0.4 of the height, 115 of 300 DIP at 900 × 300, WR-7), the art in sight over it; without a picture the music
   glyph stands in the art's room. A new card 300 × 224 (the art's room 136 over the column). Tests `MusicPlanTests.S16505_`.
-- **[S-16506]** **Strip**: one line, no cover: the title and, after a dot, the artist and album (one Body line, the title
-  semibold), the progress line (its bar 96) and the transport, 12 apart, each centred down the line, the transport at the line's
-  end on the inset ([S-16517]); the line of text takes the width left (without one, the bar). A new card 506 × 52; its least 327 × 46. Tests `MusicPlanTests.S16506_`,
-  `MusicMenuTests.S16506_`.
+- **[S-16506]** **Strip**: the thin row ([S-16518]), no cover: the title (semibold) and after it the artist and album
+  (secondary) in the name's share, the seek slider, the times, the transport at the line's end on the inset ([S-16517]). A new
+  card one thin row (30) tall. Tests `MusicFaceTests.S16518_`, `MusicMenuTests.S16506_`.
 - **[S-19335]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; `MusicPlan.Lay` has no `across`.)* **On cells stretched across the strip's seek bar takes the room the stretch adds** (`MusicPlan.Lay`'s `across`,
   WR-88; the stretch check of 2026-12-13 found 92 DIP empty before the transport at 678 × 52): the row is laid as in the card
   the view was made in, its line, times and buttons at their size, the transport on the end inset, and the bar is that much
