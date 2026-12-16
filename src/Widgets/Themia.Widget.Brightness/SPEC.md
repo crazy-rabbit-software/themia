@@ -12,21 +12,23 @@ measures and sizing, pure), `BrightnessView.cs` (the row: the sun, the level and
 `IWidgetHost.Brightness`, its own display through it too), `BrightnessMenu.cs`
 (its properties-menu lines), `Preview/` (Debug renders: `--state sample|dim|unavailable|pending`), `Localization/Locales/` (its own
 `BrightnessStr`, 30 languages). Tests: its config under the root's rules is the module host's
-`WindowsPanelsHostTests`, its menu `Tests/BrightnessMenuTests.cs`, its row `Tests/BrightnessRowTests.cs`.
+`WindowsPanelsHostTests`, its menu `Tests/BrightnessMenuTests.cs`, its face `Tests/BrightnessFaceTests.cs`.
 
 - **[S-4440]** Kind `Brightness` (123), add menu Devices & power ([S-3511]), glyph the sun. One slider, no display names
-  (Karpo §35, §103: no flyout), drawn as one row ([S-17184]).
-- **[S-17184]** **One row** (owner, 2026-11-23: "brightness slider should be moved to the quick settings and should have a
-  row design and not columnar design"), as Windows' quick settings draw it (the SDK's `LevelRow`, the Volume widget's row too): in the card's side insets the
-  sun (16, its glyph), 8, the level (Body, tabular figures, its column held to "100%" so the slider never moves), 12, the
-  Controls block's slider across what is left ([S-6716]: its rail the Track role, its value the accent); the row centred in
-  the card. Its sizing is the row's: one height, kept (the inset, the slider's thumb, the inset: 46, 50 on the grid; never
-  relaxed, [S-12411], as a rolled-up fence's), at least its sun, level and the slider's 80 of travel wide, a new one 300, as wide
-  as the user makes it: a resize makes the
-  slider longer and nothing else. The level follows the slider while it is dragged.
-  With several displays (`--state sample`) it stays one row with one level: the slider sets them together ([S-4442]), so the
-  level is the one the slider shows (its own display's, else the first's). Which tab of the gallery holds it is the
-  gallery's ([S-16740]). Tests `BrightnessRowTests.S17184_`.
+  (Karpo §35, §103: no flyout), drawn as one item of the bases ([S-19755]).
+- **[S-19755]** **One item of the bases** (the session lead's design, told the owner 2026-12-09: "Volume and Brightness are the
+  item with a slider where the item's second line is"), the Volume's ([S-19750]): its Style picker (`BrightnessStyle`) is
+  **Row** (the default: the sun, the title "Brightness" over the slider part, the level as the value block, 60 tall), **Thin
+  row** (the sun, the name, the slider, the level on one 30 line) and **Tile** (the sun, the level, the title, the level as the
+  bar along its foot; no slider: the wheel and the keys set it). Its sizing is the base's own (`BrightnessFace.Sizing`), the
+  value's room held to "100 %" (WR-15). The level follows the slider while it is dragged; a reading never moves a held thumb.
+  With several displays (`--state sample`) it stays one item with one level: the slider sets them together ([S-4442]), so the
+  level is the one the slider shows (its own display's, else the first's). Renders `--state sample|zero|mid|full|dim|unavailable|pending`.
+  This replaces the one row of [S-17184], its one look before (no style existed). Tests `BrightnessFaceTests.S19755_`.
+- **[S-19756]** Its item (`BrightnessFace.Item`): the level the value, the slider and the tile's bar; no level keeps the face
+  (WR-48, [S-4445]): the sun and the slider disabled at the middle, "--" disabled, the reason the card's tooltip (none while
+  the displays are not looked at yet). Tests `BrightnessFaceTests.S19756_`.
+- [S-17184] (one row, the SDK's `LevelRow`) retired by [S-19755].
 - [S-2152] (the level as a 28 Readout over the slider, the card 120 tall) retired by [S-17184].
 - **[S-4445]** No display has a brightness (or, with "Only the screen it's on", not that one): the
   slider drawn disabled, at the middle ([S-1940], [S-1941], user request 2026-10-19), the level "--" disabled,

@@ -11,14 +11,17 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk;
+using Themia.Sdk.Items;
+using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Volume;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-17225] The master level of an output device as one row, Brightness's (owner, 2026-11-24: "volume slider should go into
-/// the quick settings too"; <see cref="LevelRow"/>): the speaker (its mute), the level (Body, held to "100%") and the Controls
-/// slider across what is left ([S-6716]: its rail the Track role, its value the accent), the row centred in the card.
+/// [S-19750] The master level of an output device as one item of the bases (<see cref="VolumeFace"/>, drawn by an
+/// <see cref="ItemFace"/> in its style's base): the speaker in its state as the lead (a press mutes), the title over the slider
+/// part on the row item ([S-19740]), on one line with it on the thin row, the level as the value; the tile shows the level and its
+/// bar. A click elsewhere on the card opens Windows' Sound page.
 /// <para>
 /// [S-1220] Kept current by Core Audio's own volume notification (through the shared
 /// <see cref="CoreAudio"/> worker) rather than by a poll, so the slider follows the volume keys,
@@ -30,28 +33,19 @@ namespace Themia.App.Widgets;
 /// [S-2731] Muted, the level is drawn in the disabled role and the speaker crossed out; the slider stands at 0.
 /// </para>
 /// </summary>
-internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions
+internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys, IWidgetContextActions
 {
     /// <inheritdoc />
     public CardOpen? Opens => VolumeModule.Opens;
 
     private readonly AudioFeed _feed;
-    private readonly Slider _slider;
-
-    /// <summary>[S-17225] The level beside the speaker, held to its widest case so the slider never moves.</summary>
-    private readonly TextBlock _level;
-
-    /// <summary>[S-2730] The speaker at the row's start: its glyph by level, crossed out when muted; a click mutes.</summary>
-    private readonly Button _mute;
+    private readonly ItemFace _face;
+    private readonly OpensLight _opensLight;
 
     /// <summary>
-    /// The exact delegate instances the slider and the tile were hooked with. <c>RemoveHandler</c>
-    /// matches on the delegate, so building a fresh one at teardown would unhook nothing and leave a
-    /// torn-down view listening to a control that outlives it.
+    /// The exact delegate instance the tile was hooked with. <c>RemoveHandler</c> matches on the delegate, so building a fresh
+    /// one at teardown would unhook nothing.
     /// </summary>
-    private readonly PointerEventHandler _grab;
-
-    private readonly PointerEventHandler _release;
     private readonly PointerEventHandler _wheel;
 
     private VolumeConfig _config = new();
@@ -62,19 +56,6 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
     /// <summary>[S-2732] The part of a wheel notch not spent yet (a touchpad reports a notch in pieces).</summary>
     private int _wheelCarry;
 
-    /// <summary>
-    /// True while the slider is being written from a snapshot rather than by a person. The slider
-    /// raises <c>ValueChanged</c> either way, and without this every snapshot would write the level
-    /// it had just read straight back into the mixer.
-    /// </summary>
-    private bool _echoing;
-
-    /// <summary>
-    /// True while the thumb is held. A snapshot that lands mid-drag would snap it back to where the
-    /// mixer was a moment ago, which feels like the control fighting the hand on it.
-    /// </summary>
-    private bool _grabbed;
-
     private bool _detached;
 
     /// <summary>[S-11850] A sample's snapshot stands still (<see cref="ShowSampleAsync"/>): the live feed is not asked again over it.</summary>
@@ -83,63 +64,16 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
     public VolumeView(IWidgetHost host)
     {
         _feed = new AudioFeed(host.Audio, OnSnapshot);
-
-        // [S-17225] One row, centred between the card's top inset and the view's own at its foot, in the side insets, as the
-        // Brightness widget's (LevelRow): the speaker, 8, the level, 12, the slider across what is left.
         FlowDirection = FlowDirection.LeftToRight;
-        Padding = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, FamilySpace.Inset);
-        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _face = new ItemFace(host);
+        Children.Add(_face);
+        _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
 
-        // The speaker is the sun's 16 glyph where the sun stands, a button no taller than the slider's thumb: the row keeps
-        // Brightness's one height.
-        _mute = ControlsBlock.IconButton(Glyphs.Volume3, Str.Mixer_Mute.Text(), () => ToggleMute());
-        _mute.IsTabStop = false;
-        _mute.Width = ControlsRules.SliderThumb;
-        _mute.Height = ControlsRules.SliderThumb;
-
-        // At rest only its glyph, as the sun stands; the button's fill shows on hover and press.
-        _mute.Background = Family.Brush(ColourRole.Clear);
-        _mute.BorderThickness = new Thickness(0);
-        var spill = (ControlsRules.SliderThumb - FamilyShape.Icon) / 2;
-        _mute.Margin = new Thickness(-spill, 0, FamilySpace.GlyphGap - spill, 0);
-        Children.Add(_mute);
-
-        _level = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
-        Family.Figures(_level);
-        _level.MinWidth = LevelRow.LevelWidth;
-        _level.VerticalAlignment = VerticalAlignment.Center;
-        _level.Margin = new Thickness(0, 0, FamilySpace.S3, 0);
-        SetColumn(_level, 1);
-        Children.Add(_level);
-
-        // [S-6716] The Controls slider: its rail the Track role, its value the accent, no focus.
-        _slider = ControlsBlock.RowSlider(0, 100, 0);
-        _slider.StepFrequency = 1;
-        _slider.IsTabStop = false;
-        _slider.ValueChanged += (_, args) => OnSliderChanged(args.NewValue);
-
-        SetColumn(_slider, 2);
-        Children.Add(_slider);
-
-        // Handled events too: Slider marks its own pointer events handled, so a plain subscription
-        // never sees the press. Four events rather than one, for the same reason a row's hover
-        // needs four — the pointer leaves without an Exited when the capture is taken or the
-        // widget is torn down mid-drag, and either would strand the tile refusing to update.
-        _grab = OnGrab;
-        _release = OnRelease;
-        _slider.AddHandler(PointerPressedEvent, _grab, true);
-        _slider.AddHandler(PointerReleasedEvent, _release, true);
-        _slider.AddHandler(PointerCaptureLostEvent, _release, true);
-        _slider.AddHandler(PointerCanceledEvent, _release, true);
-
-        // [S-2732] The wheel anywhere on the tile, not only over the slider's track. A clear background
-        // makes the tile's empty room hit-testable, so the wheel lands there too.
+        // [S-2732] The wheel anywhere on the card, not only over the slider's track. A clear background makes the card's empty
+        // room hit-testable, so the wheel lands there too.
         _wheel = OnWheel;
         AddHandler(PointerWheelChangedEvent, _wheel, true);
         Background = Family.Brush(ColourRole.Clear);
-        ShowReading(null, muted: false, null);
     }
 
     public void Bind(IWidgetSurface surface)
@@ -154,8 +88,12 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
         _detached = false;
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
+        _opensLight.Attach();
         ApplyConfig(config);
     }
+
+    /// <summary>The box only: what the card shows does not change with it ([S-2438]).</summary>
+    public void ApplySize(WidgetArea area) => _face.Size(area);
 
     /// <summary>[S-1110] The next lay-out re-reads every text.</summary>
     private void OnLanguage(Locale locale) => Lay();
@@ -210,27 +148,22 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
 
         if (_snapshot is not { } snapshot)
         {
+            // Until Core Audio first answers: the face with "--" beside the disabled slider, no reason ([S-12813]).
+            Show(VolumeFace.Item(null, muted: false, canSet: false, null, () => ToggleMute(), OnSliderChanged, OnHeld));
             return;
         }
 
         if (snapshot.Status != AudioStatus.Ready || snapshot.Output is null)
         {
-            // [S-1940] No device to set (none, the chosen one not connected, Core Audio not answering):
-            // the same slider and speaker, disabled at the middle ([S-1941]), the reason on hover.
+            // [S-1940] No device to set (none, the chosen one not connected, Core Audio not answering): the face stays (WR-48),
+            // the speaker and the slider disabled at the middle ([S-1941]), "--", the reason on hover.
             var reason = snapshot.Status switch
             {
                 AudioStatus.DeviceMissing => VolumeStr.WidgetsC_Volume_NotConnected.Format(("device", AudioRules.DeviceName(_config.DeviceId, snapshot.Devices, _config.DeviceName))),
                 AudioStatus.NoDevice => VolumeStr.WidgetsC_Volume_NoDevice.Text(),
                 _ => VolumeStr.WidgetsC_Volume_Unavailable.Text(),
             };
-            UnavailableLook.Say(this, reason);
-            UnavailableLook.Enable(false, _slider, _mute);
-            Glyph(ColourRole.TextDisabled);
-
-            // [S-12813] The level stays: "--" disabled, the reason its tooltip.
-            ShowReading(null, muted: false, reason);
-            ShowLevel(Unavailable.Share, muted: false);
-            ToolTipService.SetToolTip(_mute, null);
+            Show(VolumeFace.Item(null, muted: false, canSet: false, reason, () => ToggleMute(), OnSliderChanged, OnHeld));
             return;
         }
 
@@ -243,51 +176,17 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
             return;
         }
 
-        UnavailableLook.Say(this, null);
-
-        // Read-only is a state of the controls, not a reason to hide them: a greyed slider still
-        // shows the level, and a tile that drops its slider when control is switched off looks
-        // like a different widget.
-        UnavailableLook.Enable(_config.AllowControl, _slider, _mute);
-        Glyph(_config.AllowControl ? ColourRole.TextPrimary : ColourRole.TextDisabled);
-
-        ShowLevel(level.Level, level.Muted);
-        ShowReading(level.Level, level.Muted, null);
+        // Read-only is a state of the controls, not a reason to hide them: a greyed slider still shows the level, and a card
+        // that drops its slider when control is switched off looks like a different widget.
+        Show(VolumeFace.Item(level.Level, level.Muted, _config.AllowControl, null, () => ToggleMute(), OnSliderChanged, OnHeld));
     }
 
-    /// <summary>
-    /// [S-17225] The level beside the speaker; muted, the level it goes back to in the disabled role. [S-12813] Where nothing can
-    /// be set (<paramref name="level"/> null) it stays, "--" disabled, the reason its tooltip.
-    /// </summary>
-    private void ShowReading(double? level, bool muted, string? reason)
+    /// <summary>[S-19750] The item on its style's base; the card's tooltip its words.</summary>
+    private void Show(Item item)
     {
-        _level.Text = level is { } shown ? Formatting.Percent(VolumeRules.Percent(shown) / 100.0) : "--";
-        _level.Foreground = Family.Brush(level is null || muted ? ColourRole.TextDisabled : ColourRole.TextPrimary);
-        ToolTipService.SetToolTip(_level, reason);
-    }
-
-    /// <summary>The speaker's glyph role: primary, or disabled with the button (its glyph names its own brush).</summary>
-    private void Glyph(ColourRole role)
-    {
-        if (_mute.Content is FontIcon icon)
-        {
-            icon.Foreground = Family.Brush(role);
-        }
-    }
-
-    private void ShowLevel(double level, bool muted)
-    {
-        // With no number on the tile, the speaker glyph and its tooltip carry the muted state.
-        ControlsBlock.Reglyph(_mute, AudioLook.OutputGlyph(level, muted), (muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text());
-
-        // Echoing: this is a snapshot writing back what it just read, and the ValueChanged it raises
-        // must not be mistaken for somebody moving the control.
-        if (!_grabbed)
-        {
-            _echoing = true;
-            _slider.Value = muted ? 0 : VolumeRules.Percent(level);
-            _echoing = false;
-        }
+        ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
+        _face.In(_config);
+        _face.Show(item, VolumeFace.Draw(Strings.Current));
     }
 
     // ---- writes -------------------------------------------------------------------------------
@@ -335,23 +234,18 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
         return true;
     }
 
-    private void OnGrab(object sender, PointerRoutedEventArgs args) => _grabbed = true;
-
-    private void OnRelease(object sender, PointerRoutedEventArgs args)
+    /// <summary>[S-19740] The thumb taken or let go; let go, the card shows what the machine holds now (a held level stays until confirmed).</summary>
+    private void OnHeld(bool held)
     {
-        _grabbed = false;
-
-        // Show what the machine holds now; a held level stays until a snapshot confirms it.
-        Lay();
+        // A held thumb is the base's to keep still (a snapshot never moves it); let go, the card catches up.
+        if (!held)
+        {
+            Lay();
+        }
     }
 
     private void OnSliderChanged(double value)
     {
-        if (_echoing)
-        {
-            return;
-        }
-
         SetLevel(VolumeRules.Scalar(value));
 
         // [S-17225] The level follows the hand: the held level is what Current() gives now.
@@ -435,11 +329,8 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
         _detached = true;
         Strings.Changed -= OnLanguage;
 
-        _slider.RemoveHandler(PointerPressedEvent, _grab);
-        _slider.RemoveHandler(PointerReleasedEvent, _release);
-        _slider.RemoveHandler(PointerCaptureLostEvent, _release);
-        _slider.RemoveHandler(PointerCanceledEvent, _release);
         RemoveHandler(PointerWheelChangedEvent, _wheel);
+        _opensLight.Detach();
         _feed.Dispose();
     }
 }
