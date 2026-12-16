@@ -493,7 +493,7 @@ public static class MetricRules
             kind.Glyph,
             title,
             gauge.Segments,
-            ValueRole: value.Available ? ColourRole.TextPrimary : ColourRole.TextDisabled);
+            ValueRole: value.Available ? null : ColourRole.TextDisabled);
     }
 
     /// <summary>[S-19402] Where a read stands on <paramref name="gauge"/>: the family's share, else its number on the range, 0..1; null without a reading.</summary>

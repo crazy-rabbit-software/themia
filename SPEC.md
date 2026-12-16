@@ -9197,6 +9197,17 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   at the gaps; a value on a boundary or in a gap fills the lower segment whole and nothing of the upper. A role the fill
   states colours every stretch (a thing not here: disabled; a kind's own pressure without segments). The air index states
   none: its value is drawn over each band in that band's colour. Tests `GaugeBaseTests.S18663_`.
+- **[S-19681]** **The value's text in a warning segment's colour** (owner, 2026-12-16, WR-100: "also show the value in the
+  gauge color if it is in a special segment like the yellow or red segment. dont show it in primary color when it is in the
+  normal range"): one rule for every gauge (`GaugeSegments.TextRole`, `GaugeFill.ValueColour`): the value's number and its
+  unit are drawn in the colour the value's arc ends in where that is a warning colour (Caution, Critical: a usage gauge's
+  sections, a UV or air index's bands, a meter's own pressure stated without segments), else the number in the plain
+  text colour and its unit secondary as before; never the accent. A share on a segment's edge is the lower segment's, as
+  its arc is ([S-18663]); a share of 0 the first segment's (a drive nearly full of free space at 0 % stands in its
+  critical end). No reading: the disabled role. A widget states a value role only for a reason of its own (the disabled
+  role for a thing not here, a paused stopwatch's secondary, an elapsed countdown's Critical); the air index's band tone
+  goes through the rule (`AirQualityRules.ValueRole` is gone). The arc stays as WR-43 has it. Debug renders: `--state
+  caution` puts a usage meter at 80 %. Tests `GaugeBaseTests.S19681_`, `AirQualityTests.S5104_`.
 - **[S-18662]** **A meter's critical section is its pressure** (WR-37): the CPU's, the memory's and the GPU's gauges have
   the segments of their pressure (`MeterSource.Sections`, `MeterPressures.Sections`): neutral to 70 %, Caution from 70 %
   to 90 %, Critical from 90 % to the end, the thresholds the item style's bar already turns at ([S-1123],

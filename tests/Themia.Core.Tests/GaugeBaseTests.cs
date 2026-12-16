@@ -178,6 +178,56 @@ public sealed class GaugeBaseTests
         new(0.9, 1, ColourRole.Critical),
     ];
 
+    [Theory]
+    [InlineData(0.31, ColourRole.TextPrimary)]
+    [InlineData(0, ColourRole.TextPrimary)]
+    [InlineData(0.8, ColourRole.Caution)]
+    [InlineData(0.97, ColourRole.Critical)]
+    [InlineData(1, ColourRole.Critical)]
+    public void S19681_the_value_takes_its_segments_warning_colour_and_the_plain_text_colour_in_the_normal_range(double share, ColourRole role)
+    {
+        // WR-100 (owner, 2026-12-16): "also show the value in the gauge color if it is in a special segment like the yellow or red
+        // segment. dont show it in primary color when it is in the normal range". Never the accent.
+        Assert.Equal(role, GaugeSegments.TextRole(Load, share, null));
+        Assert.Equal(role, new GaugeFill(share, "1", "%", Segments: Load).ValueColour);
+    }
+
+    [Fact]
+    public void S19681_at_a_segments_edge_the_value_is_the_colour_its_arc_ends_in()
+    {
+        // The arc on a boundary fills the lower segment whole and nothing of the upper ([S-18663]): the text says the same.
+        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(Load, 0.7, null));
+        Assert.Equal(ColourRole.Caution, GaugeSegments.TextRole(Load, 0.9, null));
+        Assert.Equal(ColourRole.Caution, GaugeSegments.TextRole(Load, 0.701, null));
+        Assert.Equal(ColourRole.Critical, GaugeSegments.TextRole(Load, 0.901, null));
+
+        // A low end that is bad (a drive's free space): critical from the start.
+        GaugeSegment[] low = [new(0, 0.1, ColourRole.Critical), new(0.1, 0.3, ColourRole.Caution), new(0.3, 1)];
+        Assert.Equal(ColourRole.Critical, GaugeSegments.TextRole(low, 0, null));
+        Assert.Equal(ColourRole.Critical, GaugeSegments.TextRole(low, 0.05, null));
+        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(low, 0.5, null));
+    }
+
+    [Fact]
+    public void S19681_without_a_reading_the_value_is_disabled_and_a_stated_role_wins()
+    {
+        Assert.Equal(ColourRole.TextDisabled, GaugeSegments.TextRole(Load, null, null));
+        Assert.Equal(ColourRole.TextDisabled, GaugeSegments.TextRole(Load, double.NaN, null));
+        Assert.Equal(ColourRole.TextDisabled, new GaugeFill(null, "--", Segments: Load).ValueColour);
+        Assert.Equal(ColourRole.TextDisabled, new GaugeFill(0.97, "--", Segments: Load, ValueRole: ColourRole.TextDisabled).ValueColour);
+        Assert.Equal(ColourRole.TextSecondary, new GaugeFill(0.5, "0:12", ValueRole: ColourRole.TextSecondary).ValueColour);
+    }
+
+    [Fact]
+    public void S19681_without_segments_the_value_follows_the_arcs_stated_role_else_is_plain()
+    {
+        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(null, 0.99, null));
+        Assert.Equal(ColourRole.TextPrimary, new GaugeFill(0.99, "99", "%").ValueColour);
+        Assert.Equal(ColourRole.Caution, GaugeSegments.TextRole(null, 0.5, ColourRole.Caution));
+        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(null, 0.5, ColourRole.Accent));
+        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(null, 0.5, ColourRole.TextDisabled));
+    }
+
     [Fact]
     public void S18660_segments_are_optional_in_order_without_overlap_inside_0_1()
     {

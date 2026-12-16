@@ -133,8 +133,6 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
         }
 
         ToolTipService.SetToolTip(this, null);
-        var band = AirQualityRules.Band(scale, index);
-        var tone = AirQualityRules.Tone(band);
 
         // [S-17860] The kind's name under the index (the owner's exception to [S-12801]), no band's word (WR-36: "there should
         // not be a second text line like the air quality uses for the "Fair" word"); the place is the group's Header widget's.
@@ -143,7 +141,6 @@ internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContext
             AirText.Index(index),
             " " + AirText.ScaleUnit(scale),
             Title: AirQualityStr.Online_Air_Label.Text(),
-            Segments: AirLayout.Bands(scale),
-            ValueRole: AirQualityRules.ValueRole(tone)));
+            Segments: AirLayout.Bands(scale)));
     }
 }
