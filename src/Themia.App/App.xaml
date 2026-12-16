@@ -11,6 +11,20 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
 
+            <!--
+                [S-18716] The family's scrim: the ground under parts over a picture (the picture base's chip and foot item), the
+                card's base ground of each theme (SolidBackgroundFillColorBase) at 85 %, so the text over it keeps its contrast
+                on any picture. A colour per theme: the themed widget brush is made from it (DesignApplier).
+            -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <Color x:Key="ThemiaScrim">#D9202020</Color>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <Color x:Key="ThemiaScrim">#D9F3F3F3</Color>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
             <!-- Widget chrome. Sizes follow the Fluent type ramp rather than inventing a scale. -->
             <x:Double x:Key="WidgetHeaderHeight">28</x:Double>
             <Thickness x:Key="WidgetContentPadding">12</Thickness>
