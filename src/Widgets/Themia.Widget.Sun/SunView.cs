@@ -9,8 +9,11 @@ using Themia.Core.Astronomy;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 using Themia.Widget.Sun;
@@ -34,11 +37,18 @@ namespace Themia.App.Widgets;
 /// the card's middle from edge to edge, the daylight a wash from the card's top to its foot over its stretch. The sun's
 /// marker is drawn where it stands, so at an edge of the card (noon on the top, a sunrise on the left) the card cuts it.
 /// </para>
+/// <para>
+/// [S-19760] The base styles (Thin row, Row, Tile) draw one item on its base instead (<see cref="SunFace"/>, <see cref="ItemFace"/>):
+/// what comes next, its time, the event after it and the day's length; the plot is hidden then and the card keeps its top inset.
+/// </para>
 /// </summary>
 internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWidgetTopEdge
 {
-    /// <summary>[S-15812] The plot draws to the card's top edge: the card hands it its whole box.</summary>
-    public bool OwnsTopEdge => true;
+    /// <summary>[S-15812] The plot draws to the card's top edge: the card hands it its whole box; an item on a base does not ([S-19760]).</summary>
+    public bool OwnsTopEdge => SunFace.BaseOf(_config.Style) is null;
+
+    /// <summary>[S-19760] The item on its base, for the base styles.</summary>
+    private readonly ItemFace _face;
 
     /// <summary>[S-15812] The plot: the card's whole box (<see cref="PlotMark"/>), clipped there.</summary>
     private readonly Canvas _plot = new()
@@ -78,8 +88,9 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
     /// <summary>The plot's box: the card's.</summary>
     private (double Width, double Height) _box;
 
-    public SunView()
+    public SunView(IWidgetHost host)
     {
+        _face = new ItemFace(host) { Visibility = Visibility.Collapsed };
         var accent = Family.Brush(ColourRole.Accent);
         var track = Family.Brush(ColourRole.Track);
         _elapsedFill.Fill = accent;
@@ -99,6 +110,7 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
         // [S-15812] The plot is the card's whole box: the view owns the card's top edge (IWidgetTopEdge).
         PlotMark.Mark(_plot);
         Children.Add(_plot);
+        Children.Add(_face);
 
         // Nothing shows until the first lay.
         _plot.Visibility = Visibility.Collapsed;
@@ -129,6 +141,7 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        _face.Size(area);
         Lay();
     }
 
@@ -159,6 +172,17 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
             return;
         }
 
+        // [S-19760] A base style: the item, never the plot.
+        if (SunFace.BaseOf(_config.Style) is not null)
+        {
+            _plot.Visibility = Visibility.Collapsed;
+            _face.Visibility = Visibility.Visible;
+            _face.In(_config);
+            Refresh();
+            return;
+        }
+
+        _face.Visibility = Visibility.Collapsed;
         var bar = _config.Style == SunStyle.DayBar;
 
         // [S-6005] One style's shapes, never the other's.
@@ -182,7 +206,25 @@ internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWi
     }
 
     /// <summary>Redraw at the instant in hand. Called on a tick, a config change and a resize.</summary>
-    private void Refresh() => Redraw();
+    private void Refresh()
+    {
+        if (SunFace.BaseOf(_config.Style) is { } itemBase)
+        {
+            ShowItem(itemBase);
+            return;
+        }
+
+        Redraw();
+    }
+
+    /// <summary>[S-19760] The item at the instant in hand; the thin row and the tile its title and time alone.</summary>
+    private void ShowItem(ItemBase itemBase)
+    {
+        var item = SunFace.Item(Strings.Current, _now, _config.EffectiveLatitude, _config.EffectiveLongitude, TimeZoneInfo.Local);
+        var (shown, shape) = SunFace.On(itemBase, item);
+        _face.Show(shown, new ItemDraw([], shape));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(this, item.Tooltip);
+    }
 
     /// <summary>
     /// Rebuild the drawing. Cheap by construction: a few shapes and about a hundred points,
