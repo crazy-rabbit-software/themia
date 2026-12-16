@@ -624,6 +624,7 @@ public sealed partial class ItemView : Grid
         {
             _columns = columns;
             _inner = draw.Inner;
+            ShowCells(item.Cells);
             Columns(columns, draw.Inner);
         }
 
@@ -761,10 +762,23 @@ public sealed partial class ItemView : Grid
     /// <summary>[S-16956] A table row: each part shown in its column, every row's the same; the end on its column's end.</summary>
     private void Columns(IReadOnlyList<ItemColumn> columns, double inner)
     {
-        FrameworkElement[] all = [_lead, _title, _subtitle, _note, _block, _bar];
+        FrameworkElement[] all = [_lead, _title, _subtitle, _note, _block, _bar, .. _cells];
         var placed = new HashSet<FrameworkElement>();
         foreach (var column in columns)
         {
+            // [S-16976] A cell's column draws the item's cell of its index, at its column's start or end.
+            if (column.Cell >= 0)
+            {
+                if (column.Cell < _cells.Count)
+                {
+                    var cell = _cells[column.Cell];
+                    cell.Margin = new Thickness(column.X, 0, Math.Max(0, inner - column.Right), 0);
+                    placed.Add(cell);
+                }
+
+                continue;
+            }
+
             FrameworkElement[] parts = column.Part switch
             {
                 ItemPart.Lead => [_lead],
@@ -793,6 +807,64 @@ public sealed partial class ItemView : Grid
             {
                 part.Visibility = Visibility.Collapsed;
             }
+        }
+    }
+
+    /// <summary>[S-16976] A table row's cells past its title, one element each (a text, or a glyph), in its cells' order.</summary>
+    private readonly List<FrameworkElement> _cells = [];
+
+    /// <summary>[S-16976] The text of the cell at <paramref name="index"/> (a count that arrives later sets it); null for none or a glyph's.</summary>
+    public TextBlock? CellText(int index) => index >= 0 && index < _cells.Count ? _cells[index] as TextBlock : null;
+
+    /// <summary>
+    /// [S-16976] Draw <paramref name="cells"/>: a text in Body in its role, one line cut with its ellipsis, or a 16 glyph in its
+    /// role (an empty glyph keeps its column, nothing drawn); each at its column's end where it is a number.
+    /// </summary>
+    private void ShowCells(IReadOnlyList<ItemCell> cells)
+    {
+        for (var i = 0; i < cells.Count; i++)
+        {
+            var cell = cells[i];
+            var glyph = cell.Glyph is not null;
+            if (i >= _cells.Count || (_cells[i] is FontIcon) != glyph)
+            {
+                FrameworkElement made = glyph
+                    ? Family.Glyph(Glyphs.File, FamilyShape.Icon, cell.Role)
+                    : Line(FamilyType.Body, cell.Role);
+                made.VerticalAlignment = VerticalAlignment.Center;
+                if (i < _cells.Count)
+                {
+                    Children.Remove(_cells[i]);
+                    _cells[i] = made;
+                }
+                else
+                {
+                    _cells.Add(made);
+                }
+
+                Children.Add(made);
+            }
+
+            var element = _cells[i];
+            element.HorizontalAlignment = cell.End ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            element.Visibility = Visibility.Visible;
+            if (element is FontIcon icon)
+            {
+                icon.Glyph = cell.Glyph!.Length > 0 ? cell.Glyph : Glyphs.File;
+                icon.Opacity = cell.Glyph.Length > 0 ? 1 : 0;
+                icon.Foreground = Family.Brush(cell.Role);
+            }
+            else if (element is TextBlock text)
+            {
+                text.Text = cell.Text;
+                text.TextAlignment = cell.End ? TextAlignment.Right : TextAlignment.Left;
+                text.Foreground = Family.Brush(cell.Role);
+            }
+        }
+
+        for (var i = cells.Count; i < _cells.Count; i++)
+        {
+            _cells[i].Visibility = Visibility.Collapsed;
         }
     }
 

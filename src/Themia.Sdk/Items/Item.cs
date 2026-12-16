@@ -213,6 +213,12 @@ public enum ItemBarAt
 }
 
 /// <summary>
+/// [S-16976] One cell of a table row past its title: a text in its role (Body, the table's other columns'), or a 16 glyph
+/// (a file's cloud state; empty: the column kept, nothing drawn); at its column's end where <paramref name="End"/> (a number).
+/// </summary>
+public sealed record ItemCell(string Text, string? Glyph = null, bool End = false, ColourRole Role = ColourRole.TextSecondary);
+
+/// <summary>
 /// [S-16949] The bar under an item: the share from <see cref="From"/> to <see cref="To"/> of its track (0..1) in its role; an item
 /// that has a bar but no reading now keeps its track (both 0).
 /// </summary>
@@ -264,6 +270,12 @@ public sealed record Item(
     /// (<see cref="Themia.Sdk.Bases.ItemControls.Place"/>); none for an item without (every item but the timers').
     /// </summary>
     public IReadOnlyList<Themia.Sdk.Bases.ItemControl> Controls { get; init; } = [];
+
+    /// <summary>
+    /// [S-16976] A table row's cells after its title (a file's size, date, type): each drawn in the column of its index
+    /// (<see cref="ItemColumn.Cell"/>, laid by <see cref="ItemTable.Cells"/>); none for every item that is no such table's row.
+    /// </summary>
+    public IReadOnlyList<ItemCell> Cells { get; init; } = [];
 
     /// <summary>[S-16946] Whether the item has <paramref name="part"/> to draw.</summary>
     public bool Has(ItemPart part) => part switch
