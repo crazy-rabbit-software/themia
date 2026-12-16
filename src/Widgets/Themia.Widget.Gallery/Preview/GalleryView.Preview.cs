@@ -29,8 +29,8 @@ internal sealed partial class GalleryView : IWidgetPreviewState
             return;
         }
 
-        // [S-769] The hover bar, as the pointer over a slideshow shows it.
-        _hovering = state == "controls";
+        // [S-769] [S-18713] The hover item, as the pointer over a slideshow shows it.
+        _view.Reveal(state == "controls");
 
         if (state == "sticker")
         {

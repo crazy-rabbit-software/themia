@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Widget.Gallery;
 
 namespace Themia.App.Widgets;
@@ -23,16 +24,23 @@ namespace Themia.App.Widgets;
 /// view switch and back draws the same picture in the same pass, and the slideshow continues.
 /// </para>
 /// <para>
+/// On the picture base ([S-18710], <see cref="PictureView"/>): its picture holds the gallery's own canvas of picture parts (the
+/// one slide, or the grid's, mosaic's and scatter's), its foot item is the slideshow's hover bar, its message the states.
+/// </para>
+/// <para>
 /// This file is the lifecycle: config, the source and the slideshow's timer. The ladder and the
 /// drawing are in <c>GalleryView.Layout.cs</c>; the hover bar, menus and commands in
 /// <c>GalleryView.Commands.cs</c>.
 /// </para>
 /// </summary>
 internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAware,
-    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetTopEdge
+    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetTopEdge, IWidgetCorners
 {
     /// <summary>[S-5700] It owns its top edge: the pictures run edge to edge.</summary>
     public bool OwnsTopEdge => true;
+
+    /// <summary>[S-11883] [S-18711] The pictures run into the card's corners.</summary>
+    public void ApplyCorners(CornerRadius corners) => _view.Corners(corners);
 
     private const string Scope = "gallery-view";
 
@@ -86,6 +94,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
     public GalleryView(IWidgetHost host)
     {
         _widgetHost = host;
+        _view = new PictureView(host);
         BuildParts();
 
         // The slideshow owns its own timer rather than counting shared one-second ticks. The shared

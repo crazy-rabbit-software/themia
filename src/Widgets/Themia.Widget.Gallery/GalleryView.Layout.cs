@@ -11,7 +11,8 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI.Bases.Message;
+using Themia.Sdk.Bases.Picture;
+using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Gallery;
@@ -38,10 +39,10 @@ internal sealed partial class GalleryView
     private readonly List<GalleryFrame> _frames = [];
 
     /// <summary>
-    /// [S-6714] A scan with nothing to draw: the Status row at the top, never a centred panel. [S-12815] The view
-    /// owns the card's top edge ([S-5700]): the row stands on its own top, no inset over it to take back.
+    /// [S-18710] The picture base the gallery stands on: its picture holds the canvas, its foot item is the slideshow's bar,
+    /// its message ([S-18714]) says a scan with nothing to draw in place of the pictures.
     /// </summary>
-    private readonly MessageView _status = new() { Margin = default };
+    private readonly PictureView _view;
 
     private WidgetArea _area;
     private GalleryPlan? _plan;
@@ -53,9 +54,9 @@ internal sealed partial class GalleryView
 
         // [S-301] Every outcome with no picture in it names itself. A photo frame showing a blank
         // card is indistinguishable from a broken one, and "that folder is gone" and "Windows will
-        // not let me read it" each need a different thing from the reader ([S-6714]: one row at the top).
-        Children.Add(_canvas);
-        Children.Add(_status);
+        // not let me read it" each need a different thing from the reader (the base's message, [S-18714]).
+        _view.Picture.Hold(_canvas);
+        Children.Add(_view);
 
         BuildCommands();
     }
@@ -85,7 +86,7 @@ internal sealed partial class GalleryView
             return;
         }
 
-        _status.Hide();
+        _view.Unsay();
         _canvas.Visibility = Visibility.Visible;
 
         if (!_area.IsMeasured)
@@ -120,7 +121,7 @@ internal sealed partial class GalleryView
         PlaceControls(plan);
     }
 
-    private Stretch PictureStretch => _config.Fit == GalleryFit.Fill ? Stretch.UniformToFill : Stretch.Uniform;
+    private PictureFill PictureFit => _config.Fit == GalleryFit.Fill ? PictureFill.Cover : PictureFill.Fit;
 
     /// <summary>
     /// One picture filling the main area: the slide, the file, the photo of the day. [S-776] With no
@@ -135,7 +136,7 @@ internal sealed partial class GalleryView
         var sticker = _config.IsSticker;
 
         // [S-774] A sticker is always whole: turned or outlined, a cropped edge would be cut, not shaped.
-        Place(frame, new GalleryRect(0, 0, plan.MainWidth, plan.MainHeight), radius: 0, sticker ? Stretch.Uniform : PictureStretch, backed: false);
+        Place(frame, new GalleryRect(0, 0, plan.MainWidth, plan.MainHeight), radius: 0, sticker ? PictureFill.Fit : PictureFit, backed: false);
         frame.UseSticker(sticker);
         Point(frame, path);
 
@@ -229,7 +230,7 @@ internal sealed partial class GalleryView
         {
             var x = (i % columns) * (width + Gap);
             var y = (i / columns) * (height + Gap);
-            Place(frames[i], new GalleryRect(x, y, width, height), FamilyShape.Radius, PictureStretch, backed: true);
+            Place(frames[i], new GalleryRect(x, y, width, height), FamilyShape.Radius, PictureFit, backed: true);
             Point(frames[i], _pictures[i]);
         }
     }
@@ -245,9 +246,9 @@ internal sealed partial class GalleryView
             var print = prints[i];
             var frame = frames[i];
             var rect = new GalleryRect(print.CenterX - (print.Side / 2), print.CenterY - (print.Side / 2), print.Side, print.Side);
-            Place(frame, rect, radius: 0, Stretch.UniformToFill, backed: true);
+            Place(frame, rect, radius: 0, PictureFill.Cover, backed: true);
 
-            frame.Host.BorderThickness = new Thickness(FamilyShape.Hairline);
+            frame.Host.Edge(frame.Edge, FamilyShape.Hairline);
             frame.Host.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
             frame.Host.RenderTransform = new RotateTransform { Angle = print.Rotation };
             Canvas.SetZIndex(frame.Host, i);
@@ -263,7 +264,7 @@ internal sealed partial class GalleryView
 
         for (var i = 0; i < frames.Count; i++)
         {
-            Place(frames[i], cells[i], radius: 0, Stretch.UniformToFill, backed: true);
+            Place(frames[i], cells[i], radius: 0, PictureFill.Cover, backed: true);
             Point(frames[i], _pictures[i]);
         }
     }
@@ -286,7 +287,8 @@ internal sealed partial class GalleryView
         // Nothing chosen yet says nothing: the card's Set up row is there ([S-1862]).
         if (text.Length == 0)
         {
-            _status.Hide();
+            _view.Unsay();
+            _canvas.Visibility = Visibility.Collapsed;
             return;
         }
 
@@ -294,11 +296,11 @@ internal sealed partial class GalleryView
         var sentence = text.Replace('\n', ' ');
         if (GalleryFormatting.Retries(status))
         {
-            _status.Show(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence, Str.Common_Retry.Text(), RefreshNow);
+            _view.Say(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence, Str.Common_Retry.Text(), RefreshNow);
         }
         else
         {
-            _status.Show(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence);
+            _view.Say(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence);
         }
     }
 
@@ -327,7 +329,7 @@ internal sealed partial class GalleryView
     }
 
     /// <param name="backed">A tile's placeholder fill while it decodes; never under the one main picture ([S-776]).</param>
-    private static void Place(GalleryFrame frame, GalleryRect rect, double radius, Stretch stretch, bool backed)
+    private static void Place(GalleryFrame frame, GalleryRect rect, double radius, PictureFill fit, bool backed)
     {
         if (backed)
         {
@@ -335,13 +337,14 @@ internal sealed partial class GalleryView
             frame.UseSticker(false);
         }
 
-        frame.Host.Background = backed ? frame.Backing : null;
+        // [S-18711] Each picture is a picture part: its box, corners, fit and placeholder; the arrangement is the gallery's.
+        frame.Host.Backed(backed);
         frame.Host.Width = Math.Max(0, rect.Width);
         frame.Host.Height = Math.Max(0, rect.Height);
-        frame.Host.CornerRadius = new CornerRadius(radius);
-        frame.Host.BorderThickness = new Thickness(0);
+        frame.Host.Corners = new CornerRadius(radius);
+        frame.Host.Edge(null, 0);
         frame.Host.RenderTransform = null;
-        frame.Image.Stretch = stretch;
+        frame.Host.Fit = fit;
         Canvas.SetLeft(frame.Host, rect.X);
         Canvas.SetTop(frame.Host, rect.Y);
         Canvas.SetZIndex(frame.Host, 0);
@@ -355,7 +358,7 @@ internal sealed partial class GalleryView
     /// </summary>
     private void Point(GalleryFrame frame, string path)
     {
-        var fill = frame.Image.Stretch == Stretch.UniformToFill;
+        var fill = frame.Host.Fit == PictureFill.Cover;
         var wanted = fill ? Math.Max(frame.Host.Width, frame.Host.Height) * 1.5 : frame.Host.Width;
 
         // [S-2760] The name is for a screen reader only: no caption and no hover tooltip shows it.
@@ -452,15 +455,12 @@ internal sealed partial class GalleryView
 
         public GalleryFrame()
         {
-            Image = new Image { HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
-            Backing = Family.Brush(ColourRole.Subtle);
-            Host = new Border
-            {
-                Child = Image,
-                Tag = this,
-                BorderBrush = Family.Brush(ColourRole.ControlStroke),
-                Background = Backing,
-            };
+            Host = new PicturePart { Tag = this };
+            Host.Backed(true);
+            Image = Host.Image;
+            Image.HorizontalAlignment = HorizontalAlignment.Stretch;
+            Image.VerticalAlignment = VerticalAlignment.Stretch;
+            Edge = Family.Brush(ColourRole.ControlStroke);
 
             for (var i = 0; i < 3; i++)
             {
@@ -472,10 +472,11 @@ internal sealed partial class GalleryView
             Grid.SetColumnSpan(_outline, 3);
         }
 
-        public Border Host { get; }
+        /// <summary>[S-18711] The picture part the picture stands in.</summary>
+        public PicturePart Host { get; }
 
-        /// <summary>A tile's placeholder fill while its picture decodes.</summary>
-        public Brush Backing { get; }
+        /// <summary>A scatter print's hairline edge.</summary>
+        public Brush Edge { get; }
 
         /// <summary>[S-774] The turn and the fit of a sticker; holds the picture only while <see cref="IsSticker"/>.</summary>
         public RotatedBox Box { get; } = new();
@@ -501,27 +502,27 @@ internal sealed partial class GalleryView
             }
 
             IsSticker = on;
-            Host.Child = null;
-            _cut.Children.Clear();
-            Box.Children.Clear();
 
             if (on)
             {
+                // The part lets go of its image first, so the turning box may hold it ([S-18711]).
+                Host.Hold(Box);
                 Grid.SetRow(Image, 1);
                 Grid.SetColumn(Image, 1);
                 _cut.Children.Add(_outline);
                 _cut.Children.Add(Image);
                 Box.Children.Add(_cut);
-                Host.Child = Box;
                 ShowOutline(null);
                 return;
             }
 
+            _cut.Children.Clear();
+            Box.Children.Clear();
             CancelOutline();
             ShowOutline(null);
             Grid.SetRow(Image, 0);
             Grid.SetColumn(Image, 0);
-            Host.Child = Image;
+            Host.Hold(null);
         }
 
         /// <summary>[S-775] Draw an outline (or none) and fit the sticker by the shape it gives.</summary>
