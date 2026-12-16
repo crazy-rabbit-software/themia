@@ -7930,14 +7930,14 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   its new size, or a preview; when the old size returns, the old layout is shown exactly as it was stored (a game that
   switches the resolution, a dock's first low mode, mirror mode, a remote session). Built 2026-12-16: the display pass
   refreshes the previews and writes nothing for a size (`AppHost.ReconcileDisplays`); the desktop's stand-ins settle the
-  saved layouts the displays show and skip a preview (`DesktopDisplays.Plan`). The displays check ([S-19609]) changes a
-  stand-in's size and back and compares the stored state byte for byte.
+  saved layouts the displays show and skip a preview (`DesktopDisplays.Plan`). The grid-lock check ([S-19623]) changes a
+  stand-in's resolution and back, its scale and back, takes one away and brings it back, and compares the written state
+  byte for byte.
 - **[S-19609]** **One view on several displays:** displays of one size show one layout (the shared work area
   of [S-855] and [S-19101] counts among them alone); displays of different sizes each show their own. Built 2026-12-16:
-  `AppHost.SharedLayout` counts the work area over the displays of that view and grid alone. `--check displays` shows one
-  view on two stand-ins of different sizes: each shows its own layout or a preview with its cards' edges on grid-line
-  pixels; showing stores nothing; the first move on the preview stores exactly that layout; a size change stores nothing
-  and the old size shows the old layout byte for byte; the seed is bound once, to the first display.
+  `AppHost.SharedLayout` counts the work area over the displays of that view and grid alone. The grid-lock check
+  ([S-19623]) shows one view on two stand-ins of one size (one layout, an edit on one painted on the other at once) and
+  on two of other sizes (each a preview; showing stores nothing; the first edit stores exactly that layout).
 - **[S-19610]** **Desktop icons and fences:** an icon widget's cell and a fence's box are per layout; which
   icons a view shows ([S-5525]) and what a fence holds ([S-13000]) are the view's. A desktop item that arrives gets a
   cell on every saved layout at once (WR-95, for icons), by the arrival rule ([S-5520]) on that layout's grid; on the
@@ -8029,11 +8029,39 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   `CardJoins.Frame`) and the gallery's layer (`PaintedCell` on the display's own layout). A card's edge and the grid line
   it stands on are the same pixel on every display, at every scale (built 2026-12-16; until then the overlays put a line
   on its whole DIP and the card on its pixel, a pixel apart at 125 %). Tests `TenDipCellTests.S19622_`.
-- **[S-19623]** *(planned; for now `--check displays` holds the display scenarios, [S-19609])* **The grid-lock check**
-  (`--check layouts`, Debug; `--check screen-fit` is gone): after
+- **[S-19623]** **The grid-lock check** (`--check layouts <outDir>`, Debug; `--check screen-fit` is gone): after
   every gesture, placement, deletion, refit and display change on its stand-in displays, every card's edges are grid
   lines' pixels and every stored box is whole cells; and each display scenario ends in "nothing stored" or "stored
-  exactly this" ([S-19608]).
+  exactly this" ([S-19608]). Built 2026-12-16 (`LayoutsCheck`): a real host and surfaces on four stand-ins off-screen,
+  2560 × 1440 at 100 % (the taskbar at the foot) and 3840 × 2160 at 150 % (the taskbar on the left, a 59-pixel dock at the
+  foot: the owner's), one size; 1920 × 1080 at 125 % (1536 × 864 DIPs, a strip narrower than a cell at the right and the
+  foot) and 1366 × 768 at 100 %. A 100 % stand-in's window is made DPI-unaware, a 150 % one renders at the PC's own scale
+  (150 % here), and a scale no window renders at is laid out at it (`DesktopWindow.SetScaleForCheck`: metrics, cards and
+  chrome at that scale, the window's raster its own). After every step three assertions, the same everywhere: every card
+  on every stand-in painted exactly on the device pixels `GridGeometry.LinePixel` gives for the lines of its box (as it
+  stands, a rolled-up fence's title rows, [S-13012]) in the layout that display shows; every box of every layout of every
+  view whole cells of its grid, `ViewState.CheckInvariants` clean, the state written and read back the same with no
+  repair, and no error and no grid settle ("off their display's grid lines", [S-11892]) in the log since the step before;
+  no preview in the state or the written file. The steps go through the entry points the user's input reaches: a move
+  (`BeginMove`/`PreviewMove`/`CommitMove`), a move against the taskbar at the foot and at the left (the magnet: on the
+  area's last and first line) and one hung over the foot, a grip resize at two corners, the selection's frame resizing two,
+  an arrow key and a held-arrow run of moves and resizes (the surface's own steps, entered past the pointer and key events:
+  `GripForCheck`, `BlockResizeForCheck`, `EditKeyForCheck`); a new widget, a ready-made group, a paste and a gallery drop
+  (its payload, `PlacementPayload.ForGallery`, without the gallery's window), each on every layout and the preview, whole
+  cells, in reach; a delete, its undo (back on each layout at its box and place) and redo; a list's Rows refitted on every
+  layout, saving no preview; a delete on a display showing a preview, saving none; an icon dropped at a point and one
+  arriving by itself (the shell's listing, `ListDesktopForCheck`), Sort by name, Auto arrange (which saves the preview it
+  packs, [S-19604]), a fence made, moved, rolled up and down, an icon moved into and out of it; the drawing order. Each
+  gesture stores exactly its display's layout. The display scenarios: the seed bound once, to the first display; a second
+  display of the key shares the layout and shows an edit on the other at once; two other sizes show previews and store
+  nothing; the first edit on one stores exactly that preview with the move, one undo removes it and the preview is back,
+  redo stores it again; a resolution change and back, a scale change (100 % to 125 %) and back, a display gone and back:
+  nothing stored, the old size showing its layout exactly; a ready-made view first shown later bound then, to that
+  display; a drop at a point on a display showing a preview stores exactly that preview with the icon at the drop (and the
+  icon arriving on the other layouts). Writes `layouts.txt` and `layouts-<scenario>-<display>.png`; about 30 s. Not
+  covered: the gallery's own window and its drag (`--check gallery`), real pointer and key events (`--check desk-select
+  --live`), a real display's DPI change through the display pass (a stand-in's scale is set on its surface), a paste of a
+  cut across views and a hand-off between displays.
 - **[S-19624]** **No rule stores a box between grid lines** (WR-97; the first stage of [S-19620], built 2026-12-16, on
   today's fractions and pitch). The owner's displays (3840 × 2160 at 150 %, a 10-DIP grid, a 59-pixel dock and the
   taskbar) leave a visible desktop of 2520.67 × 1392 DIPs whose right and bottom edges are no lines, and the rules that

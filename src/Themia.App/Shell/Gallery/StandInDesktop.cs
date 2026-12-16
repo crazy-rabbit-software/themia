@@ -51,6 +51,36 @@ internal sealed class StandInDesktop : IDisposable
     }
 
     /// <summary>
+    /// [S-19623] <see cref="Add"/> with the surface's window rendering at 100 % whatever the PC's scale (its thread made
+    /// DPI-unaware while it is built, as <c>--raster 100</c> does): a stand-in of a 100 % display.
+    /// </summary>
+    public DesktopWindow AddAtHundred(MonitorTarget monitor)
+    {
+        var was = Win32.SetThreadDpiAwarenessContext(Win32.DpiAwarenessUnaware);
+        try
+        {
+            return Add(monitor);
+        }
+        finally
+        {
+            if (was != 0)
+            {
+                // ignore: the old context back; what it returns is the unaware one just set.
+                _ = Win32.SetThreadDpiAwarenessContext(was);
+            }
+        }
+    }
+
+    /// <summary>[S-19623] A stand-in display gone: its surface closed and dropped, as the display pass does for a display no longer reported.</summary>
+    public void Remove(DesktopWindow surface)
+    {
+        if (_surfaces.Remove(surface))
+        {
+            Host.RetireSurfaceForCheck(surface);
+        }
+    }
+
+    /// <summary>
     /// The check's own mouse button on every surface, those added later too (null: the physical mouse's again), as
     /// <see cref="DesktopWindow.CheckButton"/>: while set, no surface takes the foreground from the user's window ([S-14320]),
     /// each counts the times it would have. For the checks that press through the host or the cards' own steps.
