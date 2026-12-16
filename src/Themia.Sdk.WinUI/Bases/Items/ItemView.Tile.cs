@@ -115,9 +115,33 @@ internal sealed partial class TilePanel : Panel
 
     public TilePanel() => RenderTransform = _transform;
 
-    /// <summary>[S-18676] Whether the head band holds the end whole with <paramref name="room"/> (card DIPs) taken at its end.</summary>
-    public bool HoldsEnd(double room)
-        => Children.Count >= 5 && Children[1].DesiredSize.Width <= EndRoom(_laidWidth) - (room / _scale);
+    /// <summary>
+    /// [S-19847] Where a mark of <paramref name="room"/> (card DIPs) stands in the head band and whether the lead stays
+    /// (<see cref="TileLayout.MarkPlace"/>), from the end's width as laid beside the lead.
+    /// </summary>
+    public TileMarkPlace Place(double room)
+        => Children.Count < 5 ? new TileMarkPlace(Leads, Corner: false)
+            : Controls ? new TileMarkPlace(Leads, Corner: room > 0 && Children[1].DesiredSize.Width <= EndRoom(_laidWidth) - (room / _scale))
+            : TileLayout.MarkPlace(_laidWidth, Children[1].DesiredSize.Width, room / _scale, Leads);
+
+    /// <summary>Whether the tile draws a lead (its item has one).</summary>
+    public bool Leads => Children.Count >= 5 && Children[0].Visibility == Visibility.Visible;
+
+    /// <summary>[S-19847] Whether the lead gives way to the mark: not drawn, its room the end's.</summary>
+    public bool LeadGives
+    {
+        get => _leadGives;
+        set
+        {
+            if (value != _leadGives)
+            {
+                _leadGives = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private bool _leadGives;
 
     /// <summary>[S-18685] The box the parts are laid in and the scale they are drawn at, for a box of <paramref name="size"/>.</summary>
     private (double Width, double Height, double Scale) Laid(Size size)
@@ -175,6 +199,8 @@ internal sealed partial class TilePanel : Panel
         var mark = _mark / scale;
         var slots = TileLayout.Slots(width, height);
         var (lead, end, title, subtitle, bar) = (Children[0], Children[1], Children[2], Children[3], Children[4]);
+        // [S-19847] A lead that gives way to the mark is not drawn.
+        lead.Opacity = _leadGives ? 0 : 1;
         var leadSize = lead.DesiredSize;
         lead.Arrange(new Rect(slots.Lead.X + ((slots.Lead.Width - leadSize.Width) / 2), slots.Lead.Y + ((slots.Lead.Height - leadSize.Height) / 2), leadSize.Width, leadSize.Height));
         if (Controls)
@@ -206,8 +232,8 @@ internal sealed partial class TilePanel : Panel
     /// <summary>The title's box: its line, or the texts' whole room where it takes two lines.</summary>
     private TileBox TitleBox(TileSlots slots) => !Controls && Children[2] is TextBlock { MaxLines: > 1 } ? slots.Texts : slots.Title;
 
-    /// <summary>The head band's room for the end: right of the lead (and its gap) where a lead is drawn.</summary>
-    private double EndRoom(double width) => TileLayout.EndRoom(width, Children[0].Visibility == Visibility.Visible);
+    /// <summary>The head band's room for the end: right of the lead (and its gap) where a lead is drawn ([S-19847]: and kept).</summary>
+    private double EndRoom(double width) => TileLayout.EndRoom(width, Leads && !_leadGives);
 
     private static Rect Rect(TileBox box) => new(box.X, box.Y, box.Width, box.Height);
 

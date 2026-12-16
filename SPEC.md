@@ -16916,7 +16916,14 @@ item base's machinery above draws them; what each base is stands in one place, t
   the end, the lead and the end where every row has them, the mark before the end. A column's or a grid cell's centred title
   moves back from the mark as far as it must while it stays whole, the mark at the card's top end inset; where it would have
   to be cut (a row list's 60 column, a last column cut by the card's edge) the mark stands before its words. A tile's end
-  moves back in its head band where the band holds it whole, else the mark stands before it. Tests `ItemRoomTests.S18676_`.
+  moves back in its head band where the band holds it whole, else its lead gives way ([S-19847]; without a lead the mark
+  stands before it). Tests `ItemRoomTests.S18676_`.
+- **[S-19847]** **A tile's lead gives way to the mark** (the rain's stale tile at 110 x 100: the problem glyph stood on the
+  cloud; two parts on each other is a fault in any widget): where the head band cannot hold the lead, the mark and the end,
+  the lead is not drawn and its room is the end's, the mark in the tile's corner, the end in what is left (cut with its
+  ellipsis where it is still wider), as the clock's tile lets its lead go for its time ([S-6026]). A tile without a lead
+  keeps [S-18676]'s mark before its end; a tile without a mark is laid as before (`TileLayout.MarkPlace`, `TilePanel`).
+  Test `ItemBasesTests.S19847_`.
 
 - **[S-18710]** **The picture base** (owner, 2026-12-16, WR-101, asked whether the now playing widget should move onto the
   bases: "well you should basically move all to a similar design. but obviously if you think you can also create a new base /

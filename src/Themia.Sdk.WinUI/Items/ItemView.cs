@@ -232,7 +232,7 @@ public sealed partial class ItemView : Grid
     /// [S-18676] A face that is no row shortens only the line the mark stands on, never the whole item (<see cref="ItemRoom"/>):
     /// a table row's widest flexible column gives it before the end (the mark before the end); a column's or a cell's centred
     /// title moves back while it stays whole (the mark in the corner), else the mark stands before the title; a tile's end
-    /// moves back in its head band where the band holds it whole, else the mark stands before it. <paramref name="reach"/>: how
+    /// moves back in its head band where the band holds it whole, else its lead gives way ([S-19847]). <paramref name="reach"/>: how
     /// much of the item the card shows from its left (a last column cut by the card's edge). 0: as laid.
     /// </summary>
     public FrameworkElement? Room(double width, double reach = double.PositiveInfinity)
@@ -322,7 +322,8 @@ public sealed partial class ItemView : Grid
 
     /// <summary>
     /// [S-18676] A tile's head band: its end moved back by the mark's room where the band holds it whole there (the mark in the
-    /// tile's corner), else where it was and the mark before it.
+    /// tile's corner); [S-19847] else its lead gives way and the mark keeps the corner (<see cref="TileLayout.MarkPlace"/>); a
+    /// tile without a lead keeps its end where it was and the mark before it.
     /// </summary>
     private FrameworkElement? TileRoom(double room)
     {
@@ -331,9 +332,10 @@ public sealed partial class ItemView : Grid
             return null;
         }
 
-        var fits = room > 0 && panel.HoldsEnd(room);
-        panel.Mark = fits ? room : 0;
-        return room > 0 && !fits ? ShownEnd() : null;
+        var place = panel.Place(room);
+        panel.LeadGives = panel.Leads && !place.Lead;
+        panel.Mark = place.Corner ? room : 0;
+        return room > 0 && !place.Corner ? ShownEnd() : null;
     }
 
     /// <summary>The part shown on the value block's line in the row's end column (the reading, the end's texts, the button), or null.</summary>
