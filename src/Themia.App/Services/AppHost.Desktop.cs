@@ -377,7 +377,12 @@ internal sealed partial class AppHost
         var block = UnplacedItems.Block(items.Count, DeskIconSize(screen));
         var widgets = items.Select((item, i) => NewItemWidget(kind.Id, item, block[i])).ToList();
         // [S-19340] Laid on the layout of the view placing them: carried onto another view's as any copy.
-        var holder = new ViewState { Id = "desktop-item", Name = string.Empty, Widgets = widgets, MadeOn = new SizeDip(screen.Width, screen.Height) };
+        var holder = new ViewState { Id = "desktop-item", Name = string.Empty };
+        holder.Layouts[0].MadeOn = new SizeDip(screen.Width, screen.Height);
+        foreach (var widget in widgets)
+        {
+            holder.Add(widget);
+        }
 
         // [S-13710] Named by the icons' own names: the hint says what is placed.
         if (PlacementPayload.ForIcons(holder.Layouts.Single(), [.. items.Select(i => i.Name)]) is { } payload)

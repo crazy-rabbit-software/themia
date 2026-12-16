@@ -109,10 +109,10 @@ public sealed class UnplacedItemsTests
 
         // In the desktop's order, at the first free cells in reading order (Auto arrange's and an arrival's, [S-11876]):
         // along the top row after the icon already there, none over another.
-        var laid = home.Widgets.Skip(1).ToList();
+        var laid = home.OnlyLayout().Widgets.Skip(1).ToList();
         Assert.Equal([Desk + "a.txt", Desk + "b.txt", Desk + "c.txt"], laid.Select(w => ((DeskIconFake)w.Config).Item));
         Assert.All(laid, w => Assert.True(Math.Abs(w.Rect.Y - laid[0].Rect.Y) < 1e-9, $"{w.Rect} not on the row of {laid[0].Rect}"));
-        Assert.All(laid, w => Assert.True(DesktopGrid.Free(w.Rect, [home.Widgets[0].Rect]), $"{w.Rect} over the icon standing"));
+        Assert.All(laid, w => Assert.True(DesktopGrid.Free(w.Rect, [home.OnlyLayout().Widgets[0].Rect]), $"{w.Rect} over the icon standing"));
         Assert.True(laid[1].Rect.X >= laid[0].Rect.X + laid[0].Rect.W - 1e-9 && laid[2].Rect.X >= laid[1].Rect.X + laid[1].Rect.W - 1e-9);
     }
 

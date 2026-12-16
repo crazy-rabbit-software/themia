@@ -23,7 +23,7 @@ public sealed partial class DesktopLayerTests
 
         var repairs = DesktopViews.Repair(view);
 
-        Assert.Equal([first, other, own, ownTwin], view.Widgets);
+        Assert.Equal([first, other, own, ownTwin], view.OnlyLayout().Widgets);
         Assert.Contains(repairs, r => r.Contains("second time", StringComparison.Ordinal));
         Assert.Empty(DesktopViews.Repair(view));
     }
@@ -42,7 +42,7 @@ public sealed partial class DesktopLayerTests
 
         Assert.Equal([Desk + "a.lnk"], Keys(home));
         Assert.Equal(new FracRect(0.4, 0.5, 0.03, 0.07), icon.Rect);
-        Assert.Contains(cardCopy, home.Widgets);
+        Assert.Contains(cardCopy, home.OnlyLayout().Widgets);
 
         // On another view the copy is that view's one icon of it.
         state.ApplyPlacement(new PastePlan([Widget(Desk + "a.lnk", new FracRect(0.1, 0.1, 0.03, 0.07))], [], []), work.Id, v => v.OnlyLayout());
@@ -62,7 +62,7 @@ public sealed partial class DesktopLayerTests
         state.ApplyPlacement(new PastePlan([snapshot], [moving.Id], [moving.Id]), work.Id, v => v.OnlyLayout());
 
         Assert.Empty(home.Widgets);
-        Assert.Equal([there], work.Widgets);
+        Assert.Equal([there], work.OnlyLayout().Widgets);
         Assert.Equal(new FracRect(0.2, 0.2, 0.03, 0.07), there.Rect);
     }
 

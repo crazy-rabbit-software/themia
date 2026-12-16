@@ -24,6 +24,8 @@ public static class StateJson
 
     public static JsonTypeInfo<WidgetInstance> WidgetInstance => Info<WidgetInstance>();
 
+    public static JsonTypeInfo<ViewWidget> ViewWidget => Info<ViewWidget>();
+
     public static JsonTypeInfo<WidgetConfig> WidgetConfig => Info<WidgetConfig>();
 
     public static JsonTypeInfo<DesignState> DesignState => Info<DesignState>();

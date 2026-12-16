@@ -26,9 +26,9 @@ public static class ViewScreens
         var given = new List<(ViewState, SizeDip)>();
         foreach (var view in state.Views)
         {
-            if (view.MadeOn is null && Of(view.Id, surfaces) is { } size)
+            if (view.Layouts[0].MadeOn is null && Of(view.Id, surfaces) is { } size)
             {
-                view.MadeOn = size;
+                view.Layouts[0].MadeOn = size;
                 given.Add((view, size));
             }
         }
@@ -40,7 +40,7 @@ public static class ViewScreens
     public static bool Waits(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return state.Views.Exists(v => v.MadeOn is null && Of(v.Id, surfaces) is not null);
+        return state.Views.Exists(v => v.Layouts[0].MadeOn is null && Of(v.Id, surfaces) is not null);
     }
 
     /// <summary>

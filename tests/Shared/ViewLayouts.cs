@@ -15,6 +15,13 @@ internal static class ViewLayouts
         return Assert.Single(view.Layouts);
     }
 
+    /// <summary>[S-19600] <paramref name="view"/> with each of <paramref name="widgets"/> joined, in order: a view written whole in an initialiser.</summary>
+    public static ViewState Holding(this ViewState view, IEnumerable<WidgetInstance> widgets)
+    {
+        view.AddRange(widgets);
+        return view;
+    }
+
     /// <summary>[S-19600] Each of <paramref name="widgets"/> joins <paramref name="view"/>, in order (<see cref="ViewState.Add"/>).</summary>
     public static void AddRange(this ViewState view, IEnumerable<WidgetInstance> widgets)
     {

@@ -98,7 +98,7 @@ public sealed class DesktopSettleTests(ITestOutputHelper output)
         DesktopDisplays.Apply(state, plan, (_, _) => throw new InvalidOperationException("no stand-in here"));
 
         // One column at x = 60, in the order the icons stood, each 100 under the one above.
-        var column = home.Widgets.Where(w => w.Config is IDesktopItemConfig).OrderBy(w => w.Rect.Y).ToList();
+        var column = home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).OrderBy(w => w.Rect.Y).ToList();
         Assert.Equal(["d0f1d9", "e4a75f", "1939c5", "1b1d88", "f8486c", "6e6e8c", "9d05e4"], column.Select(w => w.Id));
         for (var k = 0; k < column.Count; k++)
         {

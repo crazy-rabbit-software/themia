@@ -31,11 +31,11 @@ public sealed class SettledMetricsTests
             .ToList();
         widgets.Add(WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(70 / 2560.0, 20 / 1440.0, 60 / 2560.0, 84 / 1440.0)));
         widgets.Add(WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.1, 370 / 2560.0, 130 / 1440.0)));
-        state.Views.Add(new ViewState { Id = "home", Name = "Home", Widgets = widgets });
+        state.Views.Add(new ViewState { Id = "home", Name = "Home" }.Holding(widgets));
         return state;
     }
 
-    private static List<FracRect> Rects(AppState state) => [.. state.Views[0].Widgets.Select(w => w.Rect)];
+    private static List<FracRect> Rects(AppState state) => [.. state.Views[0].OnlyLayout().Widgets.Select(w => w.Rect)];
 
     private static void Arrange(AppState state, SurfaceMetrics surface)
     {

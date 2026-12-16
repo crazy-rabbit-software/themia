@@ -172,17 +172,17 @@ public sealed class FenceTests
         DesktopFences.Lay(home.OnlyLayout(), screen, box);
         Assert.True(history.Commit(state, UndoAction.Move));
         Assert.Equal(2, home.Widgets.Count);
-        var laid = home.Widgets.Single(w => w.Id == item.Id).Rect;
+        var laid = home.OnlyLayout().Widgets.Single(w => w.Id == item.Id).Rect;
         Assert.NotEqual(new FracRect(0.01, 0.01, 0.08, 0.125), laid);
 
         // Its undo: the free icon back where it stood and the fence empty again; its redo: in the fence, on its cell.
         Assert.Equal(UndoAction.Move, history.Undo(state));
         Assert.Equal(2, home.Widgets.Count);
         Assert.Empty(((FenceConfig)home.Widgets.Single(w => w.Id == fence.Id).Config).Items);
-        Assert.Equal(new FracRect(0.01, 0.01, 0.08, 0.125), home.Widgets.Single(w => w.Id == item.Id).Rect);
+        Assert.Equal(new FracRect(0.01, 0.01, 0.08, 0.125), home.OnlyLayout().Widgets.Single(w => w.Id == item.Id).Rect);
         Assert.Equal(UndoAction.Move, history.Redo(state));
         Assert.Equal([Desk + "a.txt"], ((FenceConfig)home.Widgets.Single(w => w.Id == fence.Id).Config).Items);
-        Assert.Equal(laid, home.Widgets.Single(w => w.Id == item.Id).Rect);
+        Assert.Equal(laid, home.OnlyLayout().Widgets.Single(w => w.Id == item.Id).Rect);
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public sealed class FenceTests
 
         DesktopFences.Lay(home.OnlyLayout(), screen, box);
         var history = new LayoutHistory(state);
-        var cells = home.Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect).ToList();
+        var cells = home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect).ToList();
 
         // Removed: the icons it showed stay where they stood, free now.
         home.Remove(fence.Id);
@@ -215,7 +215,7 @@ public sealed class FenceTests
             return w;
         });
         Assert.True(history.Commit(state, UndoAction.Delete));
-        Assert.Equal(cells, home.Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect));
+        Assert.Equal(cells, home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect));
         Assert.Equal(2, DesktopViews.Free(home).Count);
 
         Assert.Equal(UndoAction.Delete, history.Undo(state));

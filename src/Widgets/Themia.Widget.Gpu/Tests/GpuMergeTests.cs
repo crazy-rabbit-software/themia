@@ -18,7 +18,7 @@ public sealed class GpuMergeTests
             """;
         var result = StateDocument.Parse(json);
 
-        var widgets = result.State!.Views[0].Widgets;
+        var widgets = result.State!.Views[0].OnlyLayout().Widgets;
         Assert.Equal(["e", "z"], widgets.Select(w => w.Id));
         Assert.All(widgets, w => Assert.Equal(new WidgetId("gpu"), w.Kind));
         Assert.Equal([1, 0], widgets.Select(w => Assert.IsType<GpuConfig>(w.Config).Adapter));

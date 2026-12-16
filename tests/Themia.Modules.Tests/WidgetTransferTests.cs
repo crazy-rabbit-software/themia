@@ -19,7 +19,7 @@ public class WidgetTransferTests
         }
         var right = ViewState.Create("Second");
         state.Views.Add(right);
-        return (state, left, right, left.Widgets[0]);
+        return (state, left, right, left.OnlyLayout().Widgets[0]);
     }
 
     // ---- hand-off decision ------------------------------------------------------------------
@@ -67,7 +67,7 @@ public class WidgetTransferTests
 
         Assert.Empty(left.Widgets);
         Assert.Single(right.Widgets);
-        Assert.Same(widget, right.Widgets[0]);
+        Assert.Same(widget, right.OnlyLayout().Widgets[0]);
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public class WidgetTransferTests
         widget.ItemTextColor = "#123456";
         state.ApplyPlacement(plan, right.Id, v => v.OnlyLayout());
 
-        var moved = right.Widgets[0];
+        var moved = right.OnlyLayout().Widgets[0];
         Assert.Equal(widget.Id, moved.Id);
         Assert.Equal("#123456", moved.ItemTextColor);
         Assert.True(((ClockConfig)moved.Config).DrawsSeconds);
@@ -95,7 +95,7 @@ public class WidgetTransferTests
 
         state.ApplyPlacement(plan, right.Id, v => v.OnlyLayout());
 
-        Assert.Equal(plan.Added[0].Rect, right.Widgets[0].Rect);
+        Assert.Equal(plan.Added[0].Rect, right.OnlyLayout().Widgets[0].Rect);
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public class WidgetTransferTests
 
         state.ApplyPlacement(MovePlan(left, widget.Id, 0.7, 0.7), left.Id, v => v.OnlyLayout());
 
-        Assert.Same(widget, Assert.Single(left.Widgets));
+        Assert.Same(widget, Assert.Single(left.OnlyLayout().Widgets));
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class WidgetTransferTests
         state.ApplyPlacement(plan, left.Id, v => v.OnlyLayout());
 
         Assert.Empty(right.Widgets);
-        Assert.Same(widget, Assert.Single(left.Widgets));
+        Assert.Same(widget, Assert.Single(left.OnlyLayout().Widgets));
     }
 
     // ---- paste across views -----------------------------------------------------------------

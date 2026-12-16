@@ -49,8 +49,9 @@ public sealed class ViewInvariantsTests
 
         var layout = Assert.Single(view.Layouts);
         Assert.Same(view, layout.View);
-        Assert.Same(view.Widgets, layout.Widgets);
-        Assert.Same(view.Widgets[1], layout.Find("b"));
+        Assert.Equal(view.Widgets, layout.Widgets.Select(w => w.Widget));
+        Assert.Same(view.Widgets[1], view.Find("b"));
+        Assert.Same(view.Widgets[1], layout.Find("b")!.Widget);
         Assert.Empty(view.CheckInvariants());
     }
 
@@ -65,7 +66,7 @@ public sealed class ViewInvariantsTests
     public void S19600_a_widget_placed_twice_in_a_layout_is_named()
     {
         var view = TwoWidgets();
-        view.OnlyLayout().Place(view.Widgets[0]);
+        view.OnlyLayout().Place(view.OnlyLayout().Widgets[0]);
 
         var problem = Assert.Single(view.CheckInvariants());
         Assert.Contains("'a' more than once", problem, StringComparison.Ordinal);
@@ -75,7 +76,7 @@ public sealed class ViewInvariantsTests
     public void S19600_two_instances_of_one_shared_part_in_a_layout_are_named()
     {
         var view = TwoWidgets();
-        view.OnlyLayout().Place(new WidgetInstance(view.Widgets[1].Widget));
+        view.OnlyLayout().Place(new WidgetInstance(view.Widgets[1]));
 
         var problem = Assert.Single(view.CheckInvariants());
         Assert.Contains("'b' more than once", problem, StringComparison.Ordinal);
@@ -85,7 +86,7 @@ public sealed class ViewInvariantsTests
     public void S19600_a_second_layout_that_places_every_widget_once_holds()
     {
         var view = TwoWidgets();
-        SecondLayout(view, view.Widgets[1].Widget, view.Widgets[0].Widget);
+        SecondLayout(view, view.Widgets[1], view.Widgets[0]);
 
         Assert.Equal(2, view.Layouts.Count);
         Assert.Empty(view.CheckInvariants());
@@ -95,7 +96,7 @@ public sealed class ViewInvariantsTests
     public void S19600_a_layout_missing_a_widget_is_named()
     {
         var view = TwoWidgets();
-        SecondLayout(view, view.Widgets[0].Widget);
+        SecondLayout(view, view.Widgets[0]);
 
         var problem = Assert.Single(view.CheckInvariants());
         Assert.Contains("layout 1 misses widget 'b'", problem, StringComparison.Ordinal);
@@ -106,7 +107,7 @@ public sealed class ViewInvariantsTests
     {
         var view = TwoWidgets();
         var stray = Widget("a", 0.7);
-        SecondLayout(view, view.Widgets[0].Widget, view.Widgets[1].Widget, stray.Widget);
+        SecondLayout(view, view.Widgets[0], view.Widgets[1], stray.Widget);
 
         var problem = Assert.Single(view.CheckInvariants());
         Assert.Contains("widget 'a' whose shared part is not the view's", problem, StringComparison.Ordinal);
@@ -116,12 +117,13 @@ public sealed class ViewInvariantsTests
     public void S19600_a_widget_added_joins_every_layout_at_its_box()
     {
         var view = TwoWidgets();
-        var second = SecondLayout(view, view.Widgets[0].Widget, view.Widgets[1].Widget);
+        var second = SecondLayout(view, view.Widgets[0], view.Widgets[1]);
         var added = Widget("c", 0.5);
 
         view.Add(added);
 
-        Assert.Same(added, view.Widgets[^1]);
+        Assert.Same(added.Widget, view.Widgets[^1]);
+        Assert.Same(added, view.Layouts[0].Widgets[^1]);
         var there = second.Widgets[^1];
         Assert.Same(added.Widget, there.Widget);
         Assert.Equal(added.Rect, there.Rect);
@@ -132,7 +134,7 @@ public sealed class ViewInvariantsTests
     public void S19600_a_widget_removed_leaves_every_layout()
     {
         var view = TwoWidgets();
-        var second = SecondLayout(view, view.Widgets[1].Widget, view.Widgets[0].Widget);
+        var second = SecondLayout(view, view.Widgets[1], view.Widgets[0]);
 
         Assert.True(view.Remove("a"));
         Assert.False(view.Remove("a"));

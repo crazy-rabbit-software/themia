@@ -18,7 +18,7 @@ public class WidgetClipboardTests
         {
             view.Remove(extra.Id);
         }
-        return (state, view, view.Widgets[0]);
+        return (state, view, view.OnlyLayout().Widgets[0]);
     }
 
     private static PastePlan Paste(WidgetClipboard clipboard, double x = 0.5, double y = 0.5, ScreenMetrics? screen = null)

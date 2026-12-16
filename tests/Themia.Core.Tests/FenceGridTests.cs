@@ -54,7 +54,7 @@ public sealed class FenceGridTests
         Assert.Equal(Box.H, rect.H, 9);
     }
 
-    private static WidgetInstance IconOf(ViewState view, string name) => view.Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == Desk + name);
+    private static WidgetInstance IconOf(ViewState view, string name) => view.OnlyLayout().Widgets.Single(w => w.Config is IDesktopItemConfig c && c.Item == Desk + name);
 
     [Fact]
     public void S13040_a_fences_cells_are_desktop_grid_cells()
@@ -261,7 +261,7 @@ public sealed class FenceGridTests
         Assert.Equal([Desk + "a", Desk + "x", Desk + "y", Desk + "z"], config.Items);
         Assert.Equal(FenceCells.Cell(layout, 1), x.Rect);
         Assert.Equal(["icon-y", "icon-z"], DesktopFences.Hidden(view.OnlyLayout(), Screen, Box).Order());
-        Assert.All(new[] { x, y, z }, icon => Assert.Same(icon, view.Find(icon.Id)));
+        Assert.All(new[] { x, y, z }, icon => Assert.Same(icon, view.OnlyLayout().Find(icon.Id)));
         config.Scroll = 1;
         DesktopFences.Lay(view.OnlyLayout(), Screen, Box);
         Assert.Equal(FenceCells.Cell(layout, 0), y.Rect);
@@ -303,7 +303,7 @@ public sealed class FenceGridTests
         Assert.Equal(["icon-0", "icon-1", "icon-2", "icon-9"], hidden.Order());
 
         // The icons it does not show wait inside it, taking no room of the free desktop.
-        Assert.All(hidden, id => Assert.True(view.Find(id)!.Rect.X >= fence.X - 1e-9 && view.Find(id)!.Rect.Bottom <= fence.Rect.Bottom + 1e-9));
+        Assert.All(hidden, id => Assert.True(view.OnlyLayout().Find(id)!.Rect.X >= fence.X - 1e-9 && view.OnlyLayout().Find(id)!.Rect.Bottom <= fence.Rect.Bottom + 1e-9));
 
         // Past its last row: kept at the last.
         config.Scroll = 99;
@@ -355,7 +355,7 @@ public sealed class FenceGridTests
         // The row it showed stays put, free now; the two it had scrolled away are laid at free spots, none on another.
         Assert.Empty(left);
         Assert.Equal(shown, IconOf(view, "b").Rect);
-        var icons = view.Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
+        var icons = view.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
         Assert.Equal(5, icons.Count);
         for (var i = 0; i < icons.Count; i++)
         {

@@ -41,7 +41,7 @@ public sealed class ScreenFitEditTests
     private static ViewState View(SizeDip madeOn, params WidgetInstance[] widgets)
     {
         var view = ViewState.Create("v");
-        view.MadeOn = madeOn;
+        view.OnlyLayout().MadeOn = madeOn;
         view.AddRange(widgets);
         return view;
     }
@@ -57,11 +57,11 @@ public sealed class ScreenFitEditTests
 
         var landed = Assert.Single(PlacementPayload.FromView(source.OnlyLayout(), [source.Widgets[0].Id], PlacementMode.Copy)!.Plan(0.5, 0.5, target, new PlacementSizes(1)).Added).Rect;
 
-        var before = source.Widgets[0].Rect;
+        var before = source.OnlyLayout().Widgets[0].Rect;
         Assert.InRange(landed.W * target.Width, (before.W * from.Width) - 10, (before.W * from.Width) + 10);
         Assert.InRange(landed.H * target.Height, (before.H * from.Height) - 10, (before.H * from.Height) + 10);
         OnLines(landed, target, "the copy");
-        var limits = SizeFit.Limits(source.Widgets[0], target, 1)!;
+        var limits = SizeFit.Limits(source.OnlyLayout().Widgets[0], target, 1)!;
         Assert.Equal(landed, SizeFit.Shown(landed, limits, target));
     }
 
@@ -91,8 +91,8 @@ public sealed class ScreenFitEditTests
 
         var landed = Assert.Single(PlacementPayload.FromView(source.OnlyLayout(), [source.Widgets[0].Id], PlacementMode.Copy)!.Plan(0.5, 0.5, screen, new PlacementSizes(1)).Added).Rect;
 
-        Assert.Equal(source.Widgets[0].Rect.W, landed.W, 12);
-        Assert.Equal(source.Widgets[0].Rect.H, landed.H, 12);
+        Assert.Equal(source.OnlyLayout().Widgets[0].Rect.W, landed.W, 12);
+        Assert.Equal(source.OnlyLayout().Widgets[0].Rect.H, landed.H, 12);
     }
 
     // ---- [S-19341] a drag off the gallery -----------------------------------------------------------------------------
@@ -103,7 +103,7 @@ public sealed class ScreenFitEditTests
         // The gallery pictures its cards on the display's own grid (1366 x 768), the view was made on 1920 x 1080.
         var display = new ScreenMetrics(1366, 768);
         var gallery = View(new SizeDip(1366, 768), Natural(Clock, 0.30, 0.40, display));
-        var card = gallery.Widgets[0].Rect;
+        var card = gallery.OnlyLayout().Widgets[0].Rect;
         var held = (X: card.X + (card.W / 4), Y: card.Y + (card.H / 2));
         var view = On(1366, 768);
 
@@ -208,11 +208,11 @@ public sealed class ScreenFitEditTests
         var state = AppState.CreateDefault();
         var view = state.Views[0];
         view.RemoveAll(_ => true);
-        view.MadeOn = Made;
+        view.OnlyLayout().MadeOn = Made;
         var made = On(Made.Width, Made.Height);
         view.Add(Natural(Clock, 0.2, 0.3, made));
-        view.Add(Natural(Clock, view.Widgets[0].Rect.Right, 0.3, made));
-        var before = view.Widgets.Select(w => w.Rect).ToList();
+        view.Add(Natural(Clock, view.OnlyLayout().Widgets[0].Rect.Right, 0.3, made));
+        var before = view.OnlyLayout().Widgets.Select(w => w.Rect).ToList();
 
         foreach (var (w, h) in new[] { (2560.0, 1600.0), (2560 / 1.25, 1600 / 1.25), (1366.0, 768.0), (1080.0, 1920.0) })
         {
@@ -221,8 +221,8 @@ public sealed class ScreenFitEditTests
             Assert.Empty(ViewScreens.Assign(state, surfaces));
             Assert.Empty(GridSettle.Apply(state, surfaces));
             Assert.Equal(0, WorkAreaSettle.Apply(state, surfaces));
-            Assert.Equal(before, view.Widgets.Select(x => x.Rect));
-            Assert.Equal(Made, view.MadeOn);
+            Assert.Equal(before, view.OnlyLayout().Widgets.Select(x => x.Rect));
+            Assert.Equal(Made, view.OnlyLayout().MadeOn);
         }
     }
 
@@ -312,13 +312,13 @@ public sealed class ScreenFitEditTests
     {
         var (view, pair1, pair2, lone, fence, _) = FitScene();
         var here = On(width, height);
-        var before = view.Widgets.Select(w => w.Rect).ToList();
-        var shownBefore = view.Widgets.Select(w => GridGeometry.PaintedCell(w.Rect, here, 1)).ToList();
+        var before = view.OnlyLayout().Widgets.Select(w => w.Rect).ToList();
+        var shownBefore = view.OnlyLayout().Widgets.Select(w => GridGeometry.PaintedCell(w.Rect, here, 1)).ToList();
 
         Assert.True(ViewFit.Fit(view.OnlyLayout(), here, Cell, 1));
 
-        var fitted = On(width, height, view.MadeOn);
-        Assert.Equal(ViewFit.Target(Made, here.Shown), view.MadeOn);
+        var fitted = On(width, height, view.OnlyLayout().MadeOn);
+        Assert.Equal(ViewFit.Target(Made, here.Shown), view.OnlyLayout().MadeOn);
         Assert.Equal(here.Zoom, fitted.Zoom, 9);
         Assert.Equal((1.0, 1.0), (Math.Round(fitted.StretchAcross, 9), Math.Round(fitted.StretchDown, 9)));
         var pitch = GridGeometry.CellPitch(fitted);
@@ -326,19 +326,19 @@ public sealed class ScreenFitEditTests
         {
             OnLines(card.Rect, fitted, card.Id);
             var now = GridGeometry.PaintedCell(card.Rect, fitted, 1);
-            var was = shownBefore[view.Widgets.ToList().IndexOf(card)];
+            var was = shownBefore[view.OnlyLayout().Widgets.ToList().IndexOf(card)];
             Assert.InRange(now.X, was.X - (pitch * here.Zoom), was.X + (pitch * here.Zoom));
             Assert.InRange(now.Y, was.Y - (pitch * here.Zoom), was.Y + (pitch * here.Zoom));
             Assert.Equal(card.Rect, SizeFit.Shown(card.Rect, SizeFit.Limits(card, fitted, 1), fitted));
         }
 
         Assert.Equal(pair1.Rect.Right, pair2.Rect.X, 9);
-        var cards = view.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+        var cards = view.OnlyLayout().Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
         for (var i = 0; i < cards.Count; i++)
         {
             for (var j = i + 1; j < cards.Count; j++)
             {
-                Assert.False(Lattice.Overlaps(cards[i].Rect, cards[j].Rect) && !Lattice.Overlaps(before[view.Widgets.ToList().IndexOf(cards[i])], before[view.Widgets.ToList().IndexOf(cards[j])]), $"{i} and {j} overlap");
+                Assert.False(Lattice.Overlaps(cards[i].Rect, cards[j].Rect) && !Lattice.Overlaps(before[view.OnlyLayout().Widgets.ToList().IndexOf(cards[i])], before[view.OnlyLayout().Widgets.ToList().IndexOf(cards[j])]), $"{i} and {j} overlap");
             }
         }
 
@@ -353,7 +353,7 @@ public sealed class ScreenFitEditTests
 
         ViewFit.Fit(view.OnlyLayout(), here, Cell, 1);
 
-        var fitted = On(2560, 1600, view.MadeOn);
+        var fitted = On(2560, 1600, view.OnlyLayout().MadeOn);
         var box = DesktopGrid.IconSize(Cell, fitted);
         foreach (var icon in icons)
         {
@@ -373,14 +373,14 @@ public sealed class ScreenFitEditTests
         var (view, _, _, _, _, _) = FitScene();
         state.Views.Add(view);
         var before = LayoutShape.Capture(state);
-        var rects = view.Widgets.Select(w => w.Rect).ToList();
+        var rects = view.OnlyLayout().Widgets.Select(w => w.Rect).ToList();
 
         Assert.True(ViewFit.Fit(view.OnlyLayout(), On(2560, 1600), Cell, 1));
         Assert.False(before.SameLayout(LayoutShape.Capture(state)));
 
         before.RestoreInto(state);
-        Assert.Equal(Made, view.MadeOn);
-        Assert.Equal(rects, view.Widgets.Select(w => w.Rect));
+        Assert.Equal(Made, view.OnlyLayout().MadeOn);
+        Assert.Equal(rects, view.OnlyLayout().Widgets.Select(w => w.Rect));
     }
 
     [Fact]
@@ -403,11 +403,11 @@ public sealed class ScreenFitEditTests
     public void S19354_where_there_is_nothing_to_do_nothing_changes(double width, double height)
     {
         var (view, _, _, _, _, _) = FitScene();
-        var rects = view.Widgets.Select(w => w.Rect).ToList();
+        var rects = view.OnlyLayout().Widgets.Select(w => w.Rect).ToList();
 
         Assert.False(ViewFit.Fit(view.OnlyLayout(), On(width, height), Cell, 1));
-        Assert.Equal(rects, view.Widgets.Select(w => w.Rect));
-        Assert.Equal(Made, view.MadeOn);
+        Assert.Equal(rects, view.OnlyLayout().Widgets.Select(w => w.Rect));
+        Assert.Equal(Made, view.OnlyLayout().MadeOn);
     }
 
     [Fact]
@@ -416,11 +416,11 @@ public sealed class ScreenFitEditTests
         var (view, pair1, pair2, _, _, _) = FitScene();
         ViewFit.Fit(view.OnlyLayout(), On(2560, 1600), Cell, 1);
 
-        var other = On(1366, 768, view.MadeOn);
+        var other = On(1366, 768, view.OnlyLayout().MadeOn);
         var (a, b) = (GridGeometry.PaintedCell(pair1.Rect, other, 1), GridGeometry.PaintedCell(pair2.Rect, other, 1));
 
         Assert.Equal(a.Right, b.X, 6);
-        Assert.Equal(Math.Min(1366 / view.MadeOn!.Value.Width, 768 / view.MadeOn.Value.Height), other.Zoom, 9);
+        Assert.Equal(Math.Min(1366 / view.OnlyLayout().MadeOn!.Value.Width, 768 / view.OnlyLayout().MadeOn!.Value.Height), other.Zoom, 9);
         Assert.Equal(1366 * pair1.Rect.X, a.X, 0);
     }
 }

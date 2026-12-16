@@ -154,10 +154,10 @@ public sealed class QuickSetTests
 
         Assert.Equal(a.BackgroundImage, a.Clone().BackgroundImage);
 
-        var shape = WidgetShape.Of(a);
+        var shape = WidgetShape.Of(a.Widget);
         Assert.Equal(a.BackgroundImage, shape.Look.BackgroundImage);
         a.BackgroundImage = null;
-        Assert.False(shape.SameLayout(WidgetShape.Of(a)));
+        Assert.False(shape.SameLayout(WidgetShape.Of(a.Widget)));
     }
 
     [Fact]

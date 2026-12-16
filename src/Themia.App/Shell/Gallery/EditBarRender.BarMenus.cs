@@ -155,7 +155,7 @@ internal static partial class EditBarRender
             // [S-19350] Work was made on another shape of screen than this display's: its card offers Fit to this display.
             if (State.FindView("work") is { } made)
             {
-                made.MadeOn = new SizeDip(1920, 1080);
+                made.Layouts[0].MadeOn = new SizeDip(1920, 1080);
             }
 
             State.ActiveViewId = "work";

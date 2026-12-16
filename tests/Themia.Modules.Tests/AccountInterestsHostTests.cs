@@ -22,23 +22,21 @@ public sealed class AccountInterestsHostTests
                 {
                     Id = "v1",
                     Name = "One",
-                    Widgets =
+                }.Holding(
                     [
                         new WidgetInstance { Id = "m", Config = new EmailConfig { Folder = MailFolder.Junk } },
                         new WidgetInstance { Id = "t", Config = new TasksConfig { AccountId = "acc", ListId = "l", ShowCompleted = true } },
                         new WidgetInstance { Id = "local", Config = new TasksConfig { Source = TaskSource.Local } },
-                    ],
-                },
+                    ]),
                 new ViewState
                 {
                     Id = "v2",
                     Name = "Two",
-                    Widgets =
+                }.Holding(
                     [
                         new WidgetInstance { Id = "c", Config = new CalendarWidgetConfig { AccountIds = ["acc"] } },
                         new WidgetInstance { Id = "p", Config = new ContactsConfig() },
-                    ],
-                },
+                    ]),
             ],
         };
 

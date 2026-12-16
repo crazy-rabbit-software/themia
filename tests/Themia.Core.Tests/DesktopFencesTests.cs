@@ -166,7 +166,7 @@ public sealed class DesktopFencesTests
         Assert.Equal([Desk + "a.txt"], left);
         Assert.Empty(unplaced);
         Assert.Equal(["b.txt"], Names(fence));
-        var icon = Assert.Single(home.Widgets, w => w.Config is IDesktopItemConfig);
+        var icon = Assert.Single(home.OnlyLayout().Widgets, w => w.Config is IDesktopItemConfig);
 
         // [S-11876] Centred on the point on the grid: its box round (200, 400) DIPs.
         Assert.InRange((icon.Rect.X + (icon.Rect.W / 2)) * Screen.Width, 190, 210);
@@ -187,7 +187,7 @@ public sealed class DesktopFencesTests
         var unplaced = DesktopFences.LayFree(home.OnlyLayout(), [File("a.txt"), File("b.txt"), File("c.txt")], fence.X + 0.045, fence.Y + 0.0625, Screen, (90, 100), Create);
 
         Assert.Empty(unplaced);
-        var icons = home.Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
+        var icons = home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).ToList();
         Assert.Equal(3, icons.Count);
         Assert.All(icons, i => Assert.False(Overlaps(i.Rect, wall.Rect)));
         Assert.All(icons, i => Assert.True(i.Rect.X >= 0.45 - 1e-9));

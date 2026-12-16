@@ -300,7 +300,7 @@ public static partial class DesktopReconcile
     }
 
     /// <summary>[S-5520] The widgets of desktop items (a key), never an own icon's: the reconcile leaves those alone.</summary>
-    private static IEnumerable<(WidgetInstance Widget, IDesktopItemConfig Config)> ItemWidgets(AppState state)
+    private static IEnumerable<(ViewWidget Widget, IDesktopItemConfig Config)> ItemWidgets(AppState state)
     {
         foreach (var view in state.Views)
         {

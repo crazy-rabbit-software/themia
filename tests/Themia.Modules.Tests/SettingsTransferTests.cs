@@ -166,7 +166,7 @@ public sealed class SettingsTransferTests : IDisposable
         var incoming = Copy(state);
         var work = incoming.Views[0];
         work.Remove(work.Widgets[1].Id);
-        work.Widgets[0].X = 0.5;
+        work.OnlyLayout().Widgets[0].X = 0.5;
         work.Add(WidgetInstance.Create(new WidgetId("notes"), new FracRect(0.1, 0.5, 0.2, 0.2)));
         work.Add(WidgetInstance.Create(new WidgetId("memory"), new FracRect(0.5, 0.5, 0.2, 0.2)));
 

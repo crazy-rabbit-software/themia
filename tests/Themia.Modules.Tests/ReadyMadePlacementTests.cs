@@ -56,7 +56,7 @@ public sealed class ReadyMadePlacementTests
         Assert.Equal(recipe.Widgets.Select(w => w.Kind), view.Widgets.Select(w => Themia.Sdk.WidgetPick.Of(w.Config).Key));
         Assert.Equal(view.Widgets.Select(w => w.Id), plan.Roots);
         Assert.Empty(StateRepair.Repair(state));
-        Assert.All(view.Widgets, w => Assert.True(w.Rect.IsFinite && w.Rect.W > 0 && w.Rect.H > 0, $"{id}: {w.Kind.Value} has no box"));
+        Assert.All(view.OnlyLayout().Widgets, w => Assert.True(w.Rect.IsFinite && w.Rect.W > 0 && w.Rect.H > 0, $"{id}: {w.Kind.Value} has no box"));
         var written = Themia.Core.Storage.SettingsTransfer.Serialize(state);
         Assert.DoesNotContain("\"group\":", written, StringComparison.Ordinal);
         Assert.DoesNotContain("\"groups\":", written, StringComparison.Ordinal);

@@ -121,7 +121,7 @@ public sealed class StateCopyGuardTests
     private static AppState VariedState()
     {
         var view = ViewState.Create("Imported");
-        view.MadeOn = new SizeDip(2560, 1440);
+        view.OnlyLayout().MadeOn = new SizeDip(2560, 1440);
         view.Add(VariedWidget());
         return new AppState
         {
@@ -187,7 +187,7 @@ public sealed class StateCopyGuardTests
 
             Assert.True(history.Commit(state, UndoAction.Change), $"a change of WidgetInstance.{property.Name} alone is no step");
             history.Undo(state);
-            Assert.Same(widget, state.Views[0].Widgets[0]);
+            Assert.Same(widget, state.Views[0].OnlyLayout().Widgets[0]);
             Assert.True(Json(property, before) == Json(property, widget), $"an undo does not take WidgetInstance.{property.Name} back");
         }
     }
@@ -205,7 +205,7 @@ public sealed class StateCopyGuardTests
         history.Commit(state, UndoAction.Delete);
         history.Undo(state);
 
-        var back = Assert.Single(state.Views[0].Widgets);
+        var back = Assert.Single(state.Views[0].OnlyLayout().Widgets);
         Same(widget, back, "the undo snapshot");
         Assert.Same(widget.Config, back.Config);
     }
@@ -290,14 +290,14 @@ public sealed class StateCopyGuardTests
         source.Icon = "";
         source.Color = "#336699";
         source.DesktopIcons = ViewDesktopIcons.None;
-        source.MadeOn = new SizeDip(2560, 1440);
+        source.OnlyLayout().MadeOn = new SizeDip(2560, 1440);
         source.Add(VariedWidget());
         var target = ViewState.Create("Plain");
         Differs(source, target);
 
         target.CopyFrom(source);
 
-        Same(source, target, nameof(ViewState.CopyFrom), "id", "widgets");
+        Same(source, target, nameof(ViewState.CopyFrom), "id", "widgets", "madeOn");
         Assert.Empty(target.Widgets);
     }
 

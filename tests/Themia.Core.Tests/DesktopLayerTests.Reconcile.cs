@@ -51,11 +51,11 @@ public sealed partial class DesktopLayerTests
         Assert.Empty(work.Widgets);
 
         // [S-11876] In reading order from the top-left on the widget grid, one cell in ([S-11888]): a.txt first, b.txt beside it.
-        Assert.Equal(0.01, home.Widgets[0].Rect.X, 9);
-        Assert.Equal(0.0125, home.Widgets[0].Rect.Y, 9);
-        Assert.Equal((0.09, 0.125), (home.Widgets[0].Rect.W, home.Widgets[0].Rect.H));
-        Assert.Equal(0.0125, home.Widgets[1].Y, 6);
-        Assert.Equal(0.10, home.Widgets[1].X, 6);
+        Assert.Equal(0.01, home.OnlyLayout().Widgets[0].Rect.X, 9);
+        Assert.Equal(0.0125, home.OnlyLayout().Widgets[0].Rect.Y, 9);
+        Assert.Equal((0.09, 0.125), (home.OnlyLayout().Widgets[0].Rect.W, home.OnlyLayout().Widgets[0].Rect.H));
+        Assert.Equal(0.0125, home.OnlyLayout().Widgets[1].Y, 6);
+        Assert.Equal(0.10, home.OnlyLayout().Widgets[1].X, 6);
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], state.Desktop.Known.Order());
 
         // Read again: nothing new, nothing to do.
@@ -93,7 +93,7 @@ public sealed partial class DesktopLayerTests
         DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
 
         Assert.Equal([Desk + "new.txt"], Keys(home));
-        Assert.Equal(where, home.Widgets[0].Rect);
+        Assert.Equal(where, home.OnlyLayout().Widgets[0].Rect);
         Assert.Equal([Desk + "new.txt"], Keys(work));
         Assert.Equal([Desk + "new.txt"], state.Desktop.Known);
     }
@@ -177,9 +177,9 @@ public sealed partial class DesktopLayerTests
 
         DesktopReconcile.Apply(state, plan, Screen, (90, 100), Create);
 
-        Assert.Equal([own, waiting], home.Widgets);
+        Assert.Equal([own, waiting], home.OnlyLayout().Widgets);
         Assert.Equal(2, work.Widgets.Count);
-        Assert.Same(layout, work.Widgets[0]);
+        Assert.Same(layout, work.OnlyLayout().Widgets[0]);
         Assert.Equal([Desk + "new.txt"], Keys(work).Where(key => key.Length > 0));
         foreach (var icon in new[] { own, waiting, layout })
         {

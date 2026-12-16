@@ -147,7 +147,7 @@ public class WidgetLivenessTests
         var live = WidgetLiveness.Live(state, ["a"], FeatureSet.None);
 
         Assert.Equal(2, live.Count);
-        Assert.Contains(unplaced, live);
+        Assert.Contains(unplaced.Widget, live);
     }
 
     private sealed record Card(WidgetInstance Model);
@@ -156,13 +156,13 @@ public class WidgetLivenessTests
     public void S1882_a_view_switch_releases_every_old_card_and_builds_every_new_one()
     {
         var (_, left, right, _) = ThreeViews();
-        var cards = left.Widgets.Select(w => new Card(w)).ToList();
+        var cards = left.OnlyLayout().Widgets.Select(w => new Card(w)).ToList();
 
-        var change = WidgetLiveness.Reconcile(cards, c => c.Model, right.Widgets);
+        var change = WidgetLiveness.Reconcile(cards, c => c.Model, right.OnlyLayout().Widgets);
 
         Assert.Equal(cards, change.Release);
         Assert.All(change.Slots, s => Assert.Null(s.Existing));
-        Assert.Equal(right.Widgets, change.Slots.Select(s => s.Model));
+        Assert.Equal(right.OnlyLayout().Widgets, change.Slots.Select(s => s.Model));
     }
 
     [Fact]
@@ -190,9 +190,9 @@ public class WidgetLivenessTests
     public void S1882_nothing_changes_when_the_same_view_is_laid_out_again()
     {
         var (_, left, _, _) = ThreeViews();
-        var cards = left.Widgets.Select(w => new Card(w)).ToList();
+        var cards = left.OnlyLayout().Widgets.Select(w => new Card(w)).ToList();
 
-        var change = WidgetLiveness.Reconcile(cards, c => c.Model, left.Widgets);
+        var change = WidgetLiveness.Reconcile(cards, c => c.Model, left.OnlyLayout().Widgets);
 
         Assert.Empty(change.Release);
         Assert.Equal(cards, change.Slots.Select(s => s.Existing));

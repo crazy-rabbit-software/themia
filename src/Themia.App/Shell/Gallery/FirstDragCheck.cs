@@ -159,7 +159,7 @@ internal static partial class FirstDragCheck
     /// </summary>
     private static async Task<Outcome> DragAsync(Desk desk, WidgetCard card, WidgetDescriptor kind, Found found, int sign, bool locked)
     {
-        var model = () => desk.Host.State.Views[0].Find(card.Model.Id)?.Rect;
+        var model = () => desk.Host.State.Views[0].Layouts[0].Find(card.Model.Id)?.Rect;
         var before = model();
         var held = true;
         desk.Stand.UseCheckButton(() => held);

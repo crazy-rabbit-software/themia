@@ -220,7 +220,7 @@ public sealed class DesktopIconLayoutTests
         var row = Enumerable.Range(0, 4).Select(k => Icon($"r{k}", Dip(700 + (k * 80), 900, 80, 100))).ToList();
         view.AddRange(column);
         view.AddRange(row);
-        var origin = view.Widgets.Select(w => InDip(w.Rect)).ToList();
+        var origin = view.OnlyLayout().Widgets.Select(w => InDip(w.Rect)).ToList();
 
         var from = DesktopIconLayout.Below;
         foreach (var to in new[] { DesktopIconLayout.Beside, DesktopIconLayout.IconOnly, DesktopIconLayout.Beside, DesktopIconLayout.Below })
@@ -249,7 +249,7 @@ public sealed class DesktopIconLayoutTests
         }
 
         // Back at text below: where they began.
-        Assert.Equal(origin, view.Widgets.Select(w => InDip(w.Rect)));
+        Assert.Equal(origin, view.OnlyLayout().Widgets.Select(w => InDip(w.Rect)));
 
         // The same cell both ways moves nothing.
         var cell = DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below);

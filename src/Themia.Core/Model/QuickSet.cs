@@ -313,7 +313,8 @@ public static class QuickSet
     private static List<WidgetInstance> Selected(ViewState view, IEnumerable<string> ids)
     {
         var picked = new HashSet<string>(ids, StringComparer.Ordinal);
-        return [.. view.Widgets.Where(w => picked.Contains(w.Id))];
+        // In the drawing order of the view's one layout: the first of them is the one a single choice names.
+        return [.. view.Layouts[0].Widgets.Where(w => picked.Contains(w.Id))];
     }
 
     private static int Apply(ViewState view, IEnumerable<string> ids, Func<WidgetInstance, bool> change)

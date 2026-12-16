@@ -35,7 +35,7 @@ public sealed class GraphMergeTests
     private static WidgetInstance Merged(ParseResult result)
     {
         Assert.Equal(ParseRefusal.None, result.Refusal);
-        return Assert.Single(result.State!.Views[0].Widgets, w => w.Id == "w00");
+        return Assert.Single(result.State!.Views[0].OnlyLayout().Widgets, w => w.Id == "w00");
     }
 
     [Fact]

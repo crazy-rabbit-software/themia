@@ -126,8 +126,8 @@ public sealed class ItemKindsHostTests
         // item text does not (its texts and its seek bar, the Track role's rail, are its own).
         Assert.True(ItemKinds.Has(new WidgetId("music")));
         var (state, view, selection) = Selected(new WidgetId("music"));
-        Assert.True(ItemKinds.Draws(view.Widgets[0]));
-        Assert.False(ItemKinds.DrawsText(view.Widgets[0]));
+        Assert.True(ItemKinds.Draws(view.OnlyLayout().Widgets[0]));
+        Assert.False(ItemKinds.DrawsText(view.OnlyLayout().Widgets[0]));
         _ = (state, selection);
     }
 

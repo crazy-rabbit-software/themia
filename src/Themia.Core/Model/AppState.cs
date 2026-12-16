@@ -186,11 +186,13 @@ public sealed partial class WidgetInstance
 }
 
 /// <summary>
-/// A named desktop. Views are switched as a whole; each holds its own widgets, placed by its layouts ([S-19600]): one for
-/// now, which <see cref="Widgets"/> and <see cref="MadeOn"/> read and write.
+/// A named desktop. Views are switched as a whole; each holds its own widgets once (<see cref="Widgets"/>, their shared
+/// parts: id, config, look) and places them by its layouts ([S-19600], <see cref="Layouts"/>: one for now), each a box
+/// for every widget and their drawing order.
 /// </summary>
 public sealed partial class ViewState
 {
+    private readonly List<ViewWidget> _widgets = [];
     private readonly List<ViewLayout> _layouts;
 
     public ViewState() => _layouts = [new ViewLayout(this)];
@@ -212,25 +214,28 @@ public sealed partial class ViewState
     public string? Color { get; set; }
 
     /// <summary>
-    /// [S-19600] The view's layouts: exactly one for now. Not stored as such: the file holds the one layout's widgets and
-    /// made-on screen as the view's (<see cref="Widgets"/>, <see cref="MadeOn"/>).
+    /// [S-19600] The view's widgets, each once: what every layout of the view shares of it (its id, config and own look),
+    /// in the order they joined the view. Read only: a widget joins and leaves the view through <see cref="Add"/>,
+    /// <see cref="Remove"/> and <see cref="RemoveAll"/>. Where a widget stands and what paints over what is a layout's
+    /// (<see cref="Layouts"/>, <see cref="ViewLayout.Find"/>).
     /// </summary>
     [JsonIgnore]
-    public IReadOnlyList<ViewLayout> Layouts => _layouts;
+    public IReadOnlyList<ViewWidget> Widgets => _widgets;
 
     /// <summary>
-    /// The view's widgets as its one layout places them, in drawing order. Read only: a widget joins and leaves the view
-    /// through <see cref="Add"/>, <see cref="Remove"/> and <see cref="RemoveAll"/>. Set once, as the file is read (or a view
-    /// is written whole in an initialiser): the widgets placed on the one layout a new view holds.
+    /// The file's widgets of the view: its one layout's placements, in drawing order, each with its shared part's id,
+    /// config and look. Set once, as the file is read: each joins the view.
     /// </summary>
-    public IReadOnlyList<WidgetInstance> Widgets
+    [JsonInclude]
+    [JsonPropertyName("widgets")]
+    internal IReadOnlyList<WidgetInstance> StoredWidgets
     {
         get => _layouts[0].Widgets;
         init
         {
             foreach (var widget in value ?? [])
             {
-                _layouts[0].Place(widget);
+                Add(widget);
             }
         }
     }
@@ -239,18 +244,23 @@ public sealed partial class ViewState
     /// [S-5525] Which desktop items this view shows: All (the default, left out of the file), Chosen or None.
     /// Set in the view's card on the Views page (<see cref="Desktop.DesktopViews"/> holds the rules).
     /// </summary>
-    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ViewDesktopIcons DesktopIcons { get; set; }
 
-    /// <summary>
-    /// [S-19300] The screen the view was made on, its size in DIPs: its one layout's (<see cref="ViewLayout.MadeOn"/>).
-    /// Carried by a copy, an import and a duplicate, never unset by an undo.
-    /// </summary>
-    public Themia.Sdk.SizeDip? MadeOn { get => _layouts[0].MadeOn; set => _layouts[0].MadeOn = value; }
+    /// <summary>The file's made-on screen of the view: its one layout's (<see cref="ViewLayout.MadeOn"/>).</summary>
+    [JsonInclude]
+    [JsonPropertyName("madeOn")]
+    internal Themia.Sdk.SizeDip? StoredMadeOn { get => _layouts[0].MadeOn; set => _layouts[0].MadeOn = value; }
 
     /// <summary>
-    /// [S-889] Take every stored property of <paramref name="source"/> but its id and its widgets (the caller lays those):
-    /// a guard test fails on a stored property it leaves out.
+    /// [S-19600] The view's layouts: exactly one for now. Each holds a placement of every one of <see cref="Widgets"/>.
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyList<ViewLayout> Layouts => _layouts;
+
+    /// <summary>
+    /// [S-889] Take every stored property of <paramref name="source"/> but its id, its widgets and its layouts (the caller
+    /// lays those): a guard test fails on a stored property it leaves out.
     /// </summary>
     public void CopyFrom(ViewState source)
     {
@@ -260,11 +270,11 @@ public sealed partial class ViewState
         Icon = source.Icon;
         Color = source.Color;
         DesktopIcons = source.DesktopIcons;
-        MadeOn = source.MadeOn;
     }
 
-    /// <summary>Find a widget in this view by id, or null.</summary>
-    public WidgetInstance? Find(string? id) => _layouts[0].Find(id);
+    /// <summary>The widget <paramref name="id"/> of this view, its shared part, or null. Its box is a layout's (<see cref="ViewLayout.Find"/>).</summary>
+    public ViewWidget? Find(string? id)
+        => string.IsNullOrEmpty(id) ? null : _widgets.Find(w => string.Equals(w.Id, id, StringComparison.Ordinal));
 
     // [S-19600] Membership: the only way a widget joins or leaves the view. Every layout holds every widget, so a widget
     // joins every layout and leaves every layout at once.
@@ -277,6 +287,7 @@ public sealed partial class ViewState
     {
         ArgumentNullException.ThrowIfNull(widget);
 
+        _widgets.Add(widget.Widget);
         _layouts[0].Place(widget);
         for (var l = 1; l < _layouts.Count; l++)
         {
@@ -294,24 +305,24 @@ public sealed partial class ViewState
     {
         ArgumentNullException.ThrowIfNull(match);
 
-        var gone = new HashSet<ViewWidget>(_layouts[0].Widgets.Select(w => w.Widget).Where(w => match(w)), ReferenceEqualityComparer.Instance);
+        var gone = new HashSet<ViewWidget>(_widgets.Where(w => match(w)), ReferenceEqualityComparer.Instance);
         if (gone.Count == 0)
         {
             return 0;
         }
 
-        var count = _layouts[0].Take(gone);
-        for (var l = 1; l < _layouts.Count; l++)
+        _widgets.RemoveAll(gone.Contains);
+        foreach (var layout in _layouts)
         {
-            _layouts[l].Take(gone);
+            layout.Take(gone);
         }
 
-        return count;
+        return gone.Count;
     }
 
     /// <summary>
     /// [S-19604] Take <paramref name="layout"/>, made for this view, as one of its layouts. Only the tests of
-    /// <see cref="CheckInvariants"/> hold a second layout yet; the file and the host hold one.
+    /// <see cref="CheckInvariants"/> and of the undo hold a second layout yet; the file and the host hold one.
     /// </summary>
     internal void AddLayout(ViewLayout layout)
     {
@@ -324,6 +335,32 @@ public sealed partial class ViewState
         _layouts.Add(layout);
     }
 
+    /// <summary>
+    /// [S-884] [S-889] Make the view hold exactly <paramref name="widgets"/>, in that order, placed by exactly
+    /// <paramref name="layouts"/> (this view's, each already holding its placements): what an undo and a change taken back
+    /// put back, the objects they reuse included. The caller hands a whole arrangement; <see cref="CheckInvariants"/> says
+    /// when it is not.
+    /// </summary>
+    internal void Arrange(IReadOnlyList<ViewWidget> widgets, IReadOnlyList<ViewLayout> layouts)
+    {
+        ArgumentNullException.ThrowIfNull(widgets);
+        ArgumentNullException.ThrowIfNull(layouts);
+        if (layouts.Count == 0)
+        {
+            throw new ArgumentException("a view holds at least one layout", nameof(layouts));
+        }
+
+        if (layouts.FirstOrDefault(l => !ReferenceEquals(l.View, this)) is not null)
+        {
+            throw new ArgumentException("a layout made for another view", nameof(layouts));
+        }
+
+        _widgets.Clear();
+        _widgets.AddRange(widgets);
+        _layouts.Clear();
+        _layouts.AddRange(layouts);
+    }
+
     public static ViewState Create(string name) => new()
     {
         Id = Guid.NewGuid().ToString("n"),
@@ -332,9 +369,9 @@ public sealed partial class ViewState
 
     /// <summary>
     /// [S-19600] What is wrong with how this view's layouts hold its widgets, one line each; empty when nothing is. The
-    /// view's widgets are the shared parts its first layout places. Every layout holds every one of them exactly once (no
-    /// widget twice, none missing) and no instance whose shared part is not one of them. The host checks it after every
-    /// change in a Debug build.
+    /// view holds each of its widgets once, and every layout holds every one of them exactly once (no widget twice, none
+    /// missing) and no instance whose shared part is not one of them. The host checks it after every change in a Debug
+    /// build.
     /// </summary>
     public IReadOnlyList<string> CheckInvariants()
     {
@@ -345,10 +382,27 @@ public sealed partial class ViewState
             return problems;
         }
 
-        var widgets = new HashSet<ViewWidget>(_layouts[0].Widgets.Where(w => w is not null).Select(w => w.Widget), ReferenceEqualityComparer.Instance);
+        var widgets = new HashSet<ViewWidget>(ReferenceEqualityComparer.Instance);
+        foreach (var widget in _widgets)
+        {
+            if (widget is null)
+            {
+                problems.Add($"view '{Id}' holds a null widget");
+            }
+            else if (!widgets.Add(widget))
+            {
+                problems.Add($"view '{Id}' holds widget '{widget.Id}' more than once");
+            }
+        }
+
         for (var l = 0; l < _layouts.Count; l++)
         {
             var layout = _layouts[l];
+            if (!ReferenceEquals(layout.View, this))
+            {
+                problems.Add($"view '{Id}': layout {l} is another view's");
+            }
+
             var placed = new HashSet<ViewWidget>(ReferenceEqualityComparer.Instance);
             foreach (var instance in layout.Widgets)
             {
@@ -368,7 +422,7 @@ public sealed partial class ViewState
                 }
             }
 
-            foreach (var missing in widgets.Where(w => !placed.Contains(w)))
+            foreach (var missing in _widgets.Where(w => w is not null && !placed.Contains(w)))
             {
                 problems.Add($"view '{Id}': layout {l} misses widget '{missing.Id}'");
             }

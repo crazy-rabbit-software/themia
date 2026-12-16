@@ -5,7 +5,7 @@ public sealed partial class ViewState
     /// <summary>
     /// [S-44] Bring a read view back inside its invariants, saying what changed: a name, an icon that is one glyph, a
     /// colour that is one, and its widgets: each with a config and an id of its own in the view, each repaired by its
-    /// own rules (<see cref="WidgetInstance.Repair"/>). Its id, unique among the views, is the walk's
+    /// own rules (<see cref="WidgetInstance.RepairLook"/>, its boxes <see cref="WidgetInstance.RepairBox"/>). Its id, unique among the views, is the walk's
     /// (<see cref="Storage.StateRepair"/>).
     /// </summary>
     public IReadOnlyList<string> Repair()
@@ -37,23 +37,26 @@ public sealed partial class ViewState
         }
 
         // [S-19300] A made-on screen that is no size is not set yet: the next display that shows the view sets it.
-        if (MadeOn is { } made && !Geometry.ViewScreens.IsSize(made))
+        foreach (var layout in _layouts)
         {
-            MadeOn = null;
-            repairs.Add($"view '{Id}' had a made-on screen that is no size ({made.Width} x {made.Height}); the display that shows it next sets it");
+            if (layout.MadeOn is { } made && !Geometry.ViewScreens.IsSize(made))
+            {
+                layout.MadeOn = null;
+                repairs.Add($"view '{Id}' had a made-on screen that is no size ({made.Width} x {made.Height}); the display that shows it next sets it");
+            }
         }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        for (var i = Widgets.Count - 1; i >= 0; i--)
+        for (var i = _widgets.Count - 1; i >= 0; i--)
         {
-            var widget = Widgets[i];
+            var widget = _widgets[i];
 
             // [S-6908] A widget is its config: one without a config is no widget this build knows.
             // The read never makes one (the store drops it before the typed read); this is for a
             // state built in memory.
             if (widget.Config is null)
             {
-                RemoveAll(w => ReferenceEquals(w, widget.Widget));
+                RemoveAll(w => ReferenceEquals(w, widget));
                 repairs.Add($"dropped widget '{widget.Id}' without a config from view '{Name}'");
                 continue;
             }
@@ -65,7 +68,13 @@ public sealed partial class ViewState
                 repairs.Add("widget had a missing or duplicate id");
             }
 
-            repairs.AddRange(widget.Repair());
+            // Its own look once, through its first layout's placement; then its box in every layout.
+            var placements = _layouts.Select(l => l.Widgets.FirstOrDefault(p => ReferenceEquals(p.Widget, widget))).OfType<WidgetInstance>().ToList();
+            repairs.AddRange((placements.FirstOrDefault() ?? new WidgetInstance(widget)).RepairLook());
+            foreach (var placement in placements)
+            {
+                repairs.AddRange(placement.RepairBox());
+            }
         }
 
         return repairs;
