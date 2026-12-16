@@ -43,9 +43,9 @@ public static class WorkAreaSettle
     {
         ArgumentNullException.ThrowIfNull(state);
         var moved = 0;
-        foreach (var (view, screen) in Shown(state, surfaces))
+        foreach (var (layout, screen) in LayoutsShown(state, surfaces))
         {
-            var widgets = view.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
+            var widgets = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).ToList();
             var settled = Settle([.. widgets.Select(w => w.Rect)], screen);
             for (var i = 0; i < widgets.Count; i++)
             {
@@ -64,18 +64,19 @@ public static class WorkAreaSettle
     public static bool Waits(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return Shown(state, surfaces).Any(shown =>
+        return LayoutsShown(state, surfaces).Any(shown =>
         {
-            IReadOnlyList<FracRect> rects = [.. shown.View.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect)];
+            IReadOnlyList<FracRect> rects = [.. shown.Layout.Widgets.Where(w => w.Config is not IDesktopItemConfig).Select(w => w.Rect)];
             return !ReferenceEquals(Settle(rects, shown.Screen), rects);
         });
     }
 
     /// <summary>
-    /// [S-855] The views the surfaces show, each with the screen of its first surface as every surface showing it shares
-    /// it (<see cref="GridGeometry.Shared"/>); a view one of whose surfaces is not writable ([S-854]) left out.
+    /// [S-855] [S-19609] The layouts the surfaces show, each with the screen of its first surface as every surface showing
+    /// it shares it (<see cref="GridGeometry.Shared"/>); a layout one of whose surfaces is not writable ([S-854]) left out.
+    /// A view's one layout is shown by every surface that shows the view.
     /// </summary>
-    public static IEnumerable<(ViewState View, ScreenMetrics Screen)> Shown(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
+    public static IEnumerable<(ViewLayout Layout, ScreenMetrics Screen)> LayoutsShown(AppState state, IReadOnlyList<SurfaceMetrics> surfaces)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(surfaces);
@@ -86,7 +87,7 @@ public static class WorkAreaSettle
                 continue;
             }
 
-            yield return (view, GridGeometry.Shared(showing.First().Screen, showing.Select(s => s.Screen)));
+            yield return (view.Layouts[0], GridGeometry.Shared(showing.First().Screen, showing.Select(s => s.Screen)));
         }
     }
 

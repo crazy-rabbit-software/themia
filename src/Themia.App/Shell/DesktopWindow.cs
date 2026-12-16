@@ -452,9 +452,9 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
 
     /// <summary>[S-5524] The selection's Delete (the card alone when it is not selected) on desktop items only takes them off this view.</summary>
     public bool DeleteRemovesFromView(WidgetCard card)
-        => !IsSelected(card) || ViewForThisMonitor(_host.State) is not { } view
+        => !IsSelected(card)
             ? Themia.Core.Desktop.DesktopBackground.RemovesFromView([card.Model.Config])
-            : Themia.Core.Desktop.DesktopBackground.RemovesFromView(view.Widgets.Where(w => _host.Selection.Contains(w.Id)).Select(w => w.Config));
+            : Themia.Core.Desktop.DesktopBackground.RemovesFromView(Layout.Widgets.Where(w => _host.Selection.Contains(w.Id)).Select(w => w.Config));
 
     public void RequestSelect(WidgetCard card)
     {

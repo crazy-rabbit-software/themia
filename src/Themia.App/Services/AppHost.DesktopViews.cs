@@ -19,7 +19,7 @@ internal sealed partial class AppHost
 
     /// <summary>The metrics of the display showing <paramref name="viewId"/>, else the primary display's.</summary>
     private ScreenMetrics DeskScreenOf(string viewId)
-        => ScreenOfView(viewId) is { IsUsable: true } shown ? shown : DeskPrimaryScreen;
+        => State.FindView(viewId) is { } view && MetricsOf(view.Layouts[0]) is { IsUsable: true } shown ? shown : DeskPrimaryScreen;
 
     /// <summary>
     /// [S-5528] Set which desktop icons a view shows, one undo step: to None its item widgets go; to All every listed item

@@ -46,7 +46,7 @@ internal sealed partial class DesktopWindow
         SharedLines = SharedLinesOf,
 
         // [S-2380] The Style tab pictures the first selected widget as it is now, on this display's grid, in the design as it stands.
-        Subject = () => ViewForThisMonitor(_host.State).Widgets.FirstOrDefault(w => ids.Contains(w.Id, StringComparer.Ordinal)),
+        Subject = () => Layout.Widgets.FirstOrDefault(w => ids.Contains(w.Id, StringComparer.Ordinal)),
         // [S-19302] On the display's own grid, at no view's zoom: a picture on a page.
         Looks = new StyleGround(Metrics.DisplayLayout().Local(), () => _host.State.Design),
     };
@@ -68,12 +68,7 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-11751] A shared setting's lines, built over a scratch copy of one holder and set on every holder.</summary>
     private IReadOnlyList<SettingsLine> SharedLinesOf(SharedRow row)
     {
-        if (ViewForThisMonitor(_host.State) is not { } view)
-        {
-            return [];
-        }
-
-        var holders = view.Widgets.Where(w => row.Holders.Contains(w.Id, StringComparer.Ordinal)).ToList();
+        var holders = Layout.Widgets.Where(w => row.Holders.Contains(w.Id, StringComparer.Ordinal)).ToList();
         try
         {
             return SharedRowLines.Of(
@@ -119,7 +114,7 @@ internal sealed partial class DesktopWindow
         _pageLines.Clear();
         var model = _selectionModel ?? new SelectionModel(SelectionKind.One, QuickSetOffer.None, []);
         var selection = _host.Selection;
-        var kinds = ViewForThisMonitor(_host.State).Widgets.Where(w => selection.Contains(w.Id)).Select(w => Sdk.WidgetPick.Of(w.Config)).Distinct().ToList();
+        var kinds = Layout.Widgets.Where(w => selection.Contains(w.Id)).Select(w => Sdk.WidgetPick.Of(w.Config)).Distinct().ToList();
         return SelectionRows.Of(model, SelectionCommands([.. selection.Ids]), kinds);
     }
 
