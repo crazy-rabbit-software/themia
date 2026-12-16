@@ -388,6 +388,15 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   screens preview): "Yes, for its screen".
   Meaning: the first-run Home and Work views are fitted to the display that first shows them and saved as that screen
   size's layout, their only one; no layout of the design's own size is left behind.
+- **WR-99 The gauge base goes smaller.** 2026-12-16: "also allow the gauge base widgets to be made smaller (like cpu
+  gauge)". Asked 2026-12-16 "On a small gauge, may the name line go once it is too small to read?": "Yes, drop the
+  name".
+  Built: every gauge scales as one down to where its value is still read (the value at 9 DIP, a glyph before it at 12);
+  the name line under the value is not drawn while it would be under 9 DIP. This is his exception to WR-18 for the
+  gauge's name line. A gauge with controls keeps its least.
+- **WR-100 The value takes a warning segment's colour.** 2026-12-16: "also show the value in the gauge color if it is in
+  a special segment like the yellow or red segment. dont show it in primary color when it is in the normal range".
+  WR-43 stays: each part of the arc is drawn in its own segment's colour.
 - **WR-101 Every widget moves to a similar design; a new base where none fits.** 2026-12-16, asked "Music (now
   playing): move it onto the bases too, or keep its own design?": "well you should basically move all to a similar
   design. but obviously if you think you can also create a new base / new base designs if they are too different so
@@ -432,6 +441,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 
 - **Pictures and video.** A kind whose face is a picture or a video filling the card edge to edge (gallery, video,
   cover art) meets WR-1..WR-4 by that picture.
+- **A small gauge drops its name line.** 2026-12-16, asked "On a small gauge, may the name line go once it is too small
+  to read?": "Yes, drop the name". The gauge's name line is not drawn under 9 DIP and the value stands alone centred in
+  the ring (WR-99); nothing else of WR-18 is relaxed.
 - **Tiles stand centred.** 2026-11-19, asked whether a quick toggle's or power button's icon and name may stay
   centred in the tile: "Centred is fine". The bands over and under a tile's face are alike; nothing else of WR-1..WR-4
   is relaxed.
