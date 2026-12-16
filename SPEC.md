@@ -10475,7 +10475,11 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   (clock, date, header) have their bands over and under alike and their side bands within the inset as any card's; a
   one-line face that fills the height instead stands across where its card's alignment puts it ([S-14301]). Which kinds
   are tiles, one-line faces, graphs or pictures is read in one place (`classify` in `scripts/gap-check.py`), so a
-  catalog of the kinds' traits can replace the names there alone.
+  catalog of the kinds' traits can replace the names there alone. A one-line kind in a style of the item bases (the
+  clock's and the date's Row, Thin row and Tile: its card paints an item) is a card of items as any other, judged by
+  the card's rules and the item check, not as a centred line. A kind that is a graph in some of its styles alone
+  (`GRAPH_STYLES`: the rain's Graph below and Graph behind, [S-19841]) owes its plot (WR-10) in those styles; its
+  Row, Thin row and Tile are the item bases' without one, as every metric's. Self tests in `gap-check.py --self-test`.
 - **[S-14306]** **A tile's face scales up as one** (WR-7: "A reading and its caption stay together and scale up";
   docs/WIDGET-RULES.md, tiles: "The bands over and under a tile's face are alike; nothing else of WR-1..WR-4 is
   relaxed"; decided 2026-11-20). The Tile block's face (the glyph or its circle or ring, the name, a toggle's state line)

@@ -118,12 +118,14 @@ TRANSPORT_RIGHT = {'music'}
 
 # [S-6754] The graph kinds: drawn on the one chart, their plot edge to edge in every state.
 GRAPH = re.compile(r'(History|Graph)$')
-GRAPHS = {'rainNextHour'}
+GRAPHS = set()
 # A kind whose name reads as a graph's but whose face is items, judged as any card's: the habit history is a grid of
 # item cells of one fixed size ([S-19223]), never a plot.
 NOT_GRAPHS = {'habitHistory'}
-# A kind that is a graph in some of its styles: the styles (the default '') whose face is its plot edge to edge (none today).
-GRAPH_STYLES = {}
+# A kind that is a graph in some of its styles: the styles (the default '') whose face is its plot edge to edge. The rain
+# is a single metric ([S-19841]): its Graph below (the default) and Graph behind draw the plot WR-10 asks of it ("it should
+# show the default values in the graph"); its Row, Thin row and Tile are the item bases' without a plot, as every metric's.
+GRAPH_STYLES = {'rainNextHour': ('', 'graphBelow', 'graphBehind')}
 EDGE = 0.5  # DIP: layout rounding
 RIM = 4.0  # DIP: the card's own rim the measure leaves out (its outline and antialiased corners)
 
@@ -252,6 +254,10 @@ def judge(kind, card, layout, style=''):
     kind_class = classify(kind, style)
     if kind_class in ('picture', 'windows'):
         return []
+    # [S-14305] A one-line kind in a style of the item bases (the clock's and the date's Row, Thin row and Tile: the card
+    # paints an item) is a card of items as any other kind's, judged below and by the item check, never as a centred line.
+    if kind_class == 'one-line' and (layout or {}).get('items'):
+        kind_class = 'card'
     # [S-16514] A picture the face draws from the card's edges to its edges (a cover alone, Full art's band): the face is
     # that picture, which meets WR-1..WR-4 by itself (the owner's exemption for a picture filling the card).
     if edge_to_edge(picture_box(layout), layout):
@@ -661,6 +667,9 @@ def self_test():
         ('a clock line the height stops, centred', card(900, 160, 12, 12, 200, 201, align='center'), ['clock'], False),
         ('a clock line the height stops, aligned left but centred', card(900, 160, 12, 12, 200, 201, align='left'), ['clock'], True),
         ('a short date line in a wide card', card(600, 200, 50, 50, 150, 150), ['date'], True),
+        # [S-14305] A one-line kind on an item base: its lead's glyph inside its box, its tile's reading over its name.
+        ('a date on the row item', card(220, 60, 17.3, 15.3, 17.3, 12.7, items=[{'x': 0, 'y': 0, 'w': 220, 'h': 60}]), ['date'], False),
+        ('a clock on the tile', card(110, 100, 22.0, 40.0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 110, 'h': 100}]), ['clock'], False),
         # [S-16514] A face that is its picture edge to edge (now playing's cover alone, a placeholder fill with its glyph in
         # the middle); a picture inside the card waives nothing.
         ('a cover alone edge to edge', card(160, 160, 50, 50, 50, 50, pictures=[{'x': 0, 'y': 0, 'w': 160, 'h': 160}]), ['music'], False),
@@ -733,6 +742,11 @@ def self_test():
         ('a message on the card top', card(300, 300, 49, 151, 100, 100, messages=[stack]), ['email'], True),
         ('a message with its action cut', card(300, 198, 49, 49, 100, 100, messages=[dict(stack, actionCut=True)]), ['email'], True),
     ]
+    # A kind that is a graph in some of its styles alone: the rain's plot is its Graph below (the default) and Graph behind.
+    if (not graph('rainNextHour') or not graph('rainNextHour', 'graphBehind') or graph('rainNextHour', 'row')
+            or graph('rainNextHour', 'thinRow') or graph('rainNextHour', 'tile')):
+        failed_bands += 1
+        print('FAIL the rain is a graph in its graph styles alone')
     failed = failed_bands
     for name, card_layout, kinds, finds in cases:
         if card_layout is None:
