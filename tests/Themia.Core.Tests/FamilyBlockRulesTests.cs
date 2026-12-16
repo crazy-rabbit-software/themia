@@ -198,7 +198,6 @@ public sealed class FamilyBlockRulesTests
     [Theory]
     [InlineData(TileLook.Tile)]
     [InlineData(TileLook.Round)]
-    [InlineData(TileLook.Switch)]
     public void S6736_unknown_is_secondary_critical_is_critical_and_neither_fills(TileLook look)
     {
         Assert.Equal(new TileRoles(null, null, ColourRole.TextSecondary, ColourRole.TextSecondary, ColourRole.TextSecondary), TileRules.Roles(look, TileState.Unknown));
@@ -212,7 +211,7 @@ public sealed class FamilyBlockRulesTests
             Assert.NotEqual(ColourRole.Accent, roles.Label);
             Assert.NotEqual(ColourRole.Accent, roles.State);
             Assert.NotEqual(ColourRole.Accent, roles.Glyph);
-            Assert.Equal(state == TileState.On && look != TileLook.Switch, roles.Fill is not null || roles.Circle is not null);
+            Assert.Equal(state == TileState.On, roles.Fill is not null || roles.Circle is not null);
         }
     }
 
@@ -228,15 +227,6 @@ public sealed class FamilyBlockRulesTests
         Assert.Equal(TileRules.RingShare, glyph / TileRules.RingAround(glyph), 6);
         Assert.Equal(0, TileRules.RingAround(0));
     }
-
-    [Theory]
-    [InlineData(88, true, false)]
-    [InlineData(168, false, true)]
-    [InlineData(176, true, true)]
-    [InlineData(288, true, true)]
-    [InlineData(double.NaN, true, false)]
-    public void S6736_the_switch_row_drops_its_glyph_first_then_its_lines(double width, bool glyph, bool lines)
-        => Assert.Equal(new SwitchParts(glyph, lines), TileRules.Switch(width));
 
     [Fact]
     public void S6716_one_main_action_and_icons_give_way_first()
@@ -337,20 +327,9 @@ public sealed class FamilyBlockRulesTests
         Assert.Equal(new SizeDip(116, 116), TileRules.Sizing(TileLook.Tile).Natural);
         Assert.Equal(new SizeDip(100, 100), TileRules.Sizing(TileLook.Tile, stateLine: false).Natural);
 
-        var row = TileRules.Sizing(TileLook.Switch);
-        Assert.Empty(row.Problems());
-        // [S-17101] The Switch is one row: its width free, its height at most the row's (a taller card only stood room round it),
-        // thinner down to its name alone ([S-17150]).
-        Assert.False(row.FixedWidth);
-        Assert.True(row.KeepsHeight);
-        Assert.Equal(TileRules.SwitchHeight, row.Max.Height);
-        Assert.Equal(60, row.Natural.Height);
-
         // [S-17100] A tile's face scales as one: the card at most as tall as it is wide.
         Assert.Equal(StretchRoom.Face, TileRules.Sizing(TileLook.Tile).Room);
         Assert.Equal(200, TileRules.Sizing(TileLook.Tile).MostHeight(200), 6);
-        Assert.Equal(new SwitchParts(Glyph: true, Lines: false), TileRules.Switch(row.Min.Width - 24));
-        Assert.Equal(new SwitchParts(Glyph: true, Lines: true), TileRules.Switch(row.Natural.Width - 24));
     }
 
     [Fact]
@@ -364,21 +343,6 @@ public sealed class FamilyBlockRulesTests
         Assert.Equal(FamilyType.Big28.FontSize, TileRules.WordsRoom(10, 98));
         Assert.Equal(TileRules.NameRoom(FamilyType.Body), TileRules.WordsRoom(400, 0));
         Assert.True(TileRules.Face(100, 100, stateLine: false, nameLines: 1, nameWidth: 98).Texted);
-    }
-
-    [Fact]
-    public void S17150_the_switch_row_narrows_to_its_name_alone_its_state_line_hidden()
-    {
-        // Owner, 2026-11-23: "the switch style should be able to be even narrower, it should then hide the on / off text
-        // under the title."
-        var row = TileRules.Sizing(TileLook.Switch);
-        Assert.Equal((2 * FamilySpace.Inset) + FamilyType.BodyLine, row.Min.Height);
-        Assert.True(row.Min.Height < TileRules.SwitchHeight);
-
-        Assert.True(TileRules.SwitchShowsState(TileRules.SwitchHeight));
-        Assert.True(TileRules.SwitchShowsState(200));
-        Assert.False(TileRules.SwitchShowsState(TileRules.SwitchHeight - 1));
-        Assert.False(TileRules.SwitchShowsState(row.Min.Height));
     }
 
     [Fact]

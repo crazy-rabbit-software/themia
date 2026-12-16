@@ -12,7 +12,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// its box holds (<see cref="TileRules.Face"/>), its label 8 under it and its state line under that, the
 /// words growing with the glyph (Body and Caption, Title and Body past 68). On, <see cref="TileLook.Tile"/> fills the whole tile with the accent and
 /// draws on it in the on-accent roles; <see cref="TileLook.Round"/> puts the glyph in a circle (the
-/// accent when on); <see cref="TileLook.Switch"/> is a Row with a switch as its value. Not on, the
+/// accent when on). Not on, the
 /// tile (or the circle) is the item layer's ([S-6513]). Missing on this PC, every part is the disabled
 /// role ([S-1940]).
 /// <para>
@@ -62,13 +62,6 @@ public sealed partial class TileBlock : Grid
     private double _mark0;
     private readonly TextBlock _label;
     private readonly TextBlock _state;
-    private readonly Grid _switchRow;
-    private readonly FontIcon _switchGlyph;
-    private readonly StackPanel _switchLines;
-    private readonly ToggleSwitch _switch;
-
-    /// <summary>[S-17150] The room WinUI's ToggleSwitch template keeps over and under its 20 track (measured: 38 tall, the track 10 from its top).</summary>
-    private const double SwitchTemplateAbove = 10, SwitchTemplateBelow = 8;
     private readonly bool _ringed;
     private TileLook _look;
     private TileState _tone;
@@ -79,7 +72,6 @@ public sealed partial class TileBlock : Grid
     private double _width;
     private bool _planLabel = true;
     private bool _planState = true;
-    private bool _inSwitch;
 
     /// <param name="look">The tile's look.</param>
     /// <param name="ringed">[S-6736] Whether the glyph stands inside a ring (a power button's arm ring).</param>
@@ -109,47 +101,10 @@ public sealed partial class TileBlock : Grid
         _state.TextTrimming = TextTrimming.CharacterEllipsis;
         _stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _mark, _label, _state } };
 
-        // The switch look: a row, the label and state at the text edge, the switch at the end.
-        _switchGlyph = Family.Glyph(string.Empty);
-        _switchGlyph.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
-        _switchLines = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, FamilySpace.ColumnGap, 0) };
-        _switch = new ToggleSwitch
-        {
-            OnContent = string.Empty,
-            OffContent = string.Empty,
-            MinWidth = 0,
-            Width = TileRules.SwitchWidth,
-            // [S-17150] The row lays out the track alone (ShellMetrics.Page.SwitchHeight, 20): the control's template stands 10 over
-            // and 8 under it, which a one-line row's inset would otherwise have to hold.
-            Margin = new Thickness(0, -SwitchTemplateAbove, 0, -SwitchTemplateBelow),
-            AllowFocusOnInteraction = false,
-            IsTabStop = false,
-            VerticalAlignment = VerticalAlignment.Center,
-            IsHitTestVisible = false,
-        };
-
-        // The tile's own inset is the row's: no padding of its own.
-        _switchRow = new Grid
-        {
-            VerticalAlignment = VerticalAlignment.Center,
-            ColumnDefinitions =
-            {
-                new ColumnDefinition { Width = GridLength.Auto },
-                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
-                new ColumnDefinition { Width = GridLength.Auto },
-            },
-        };
-        SetColumn(_switchLines, 1);
-        SetColumn(_switch, 2);
-        _switchRow.Children.Add(_switchGlyph);
-        _switchRow.Children.Add(_switchLines);
-        _switchRow.Children.Add(_switch);
-
         _plannedFace.Children.Add(_stack);
         _fit.Parts.Add(_plannedFace);
         Children.Add(_overlay);
         Children.Add(_fit);
-        Children.Add(_switchRow);
         CornerRadius = Family.Radius;
         _overlay.CornerRadius = Family.Radius;
         Apply();
@@ -234,7 +189,6 @@ public sealed partial class TileBlock : Grid
     public void Show(string glyph, string label, string state, TileState tone)
     {
         _glyph.Glyph = glyph;
-        _switchGlyph.Glyph = glyph;
         _label.Text = label;
         _state.Text = state;
         _tone = tone;
@@ -264,7 +218,7 @@ public sealed partial class TileBlock : Grid
 
     /// <summary>
     /// [S-11882] Lay the glyph out on <paramref name="step"/>, chosen by the box (<see cref="TileRules.Face"/>),
-    /// in a box <paramref name="width"/> wide (the switch look's row), planned for a <paramref name="label"/>
+    /// in a box <paramref name="width"/> wide, planned for a <paramref name="label"/>
     /// on <paramref name="name"/>'s step and a <paramref name="state"/> line on <paramref name="stateStep"/>'s
     /// (Body and Caption when not given) whether or not they say anything now.
     /// </summary>
@@ -334,59 +288,35 @@ public sealed partial class TileBlock : Grid
             _overlay.Background = null;
         }
 
-        var switchLook = _look == TileLook.Switch;
-        _stack.Visibility = switchLook ? Visibility.Collapsed : Visibility.Visible;
-        _switchRow.Visibility = switchLook ? Visibility.Visible : Visibility.Collapsed;
-
-        // The label and state move between the stack and the switch's row with the look.
-        if (switchLook != _inSwitch)
-        {
-            var (from, into) = switchLook ? ((Panel)_stack, (Panel)_switchLines) : (_switchLines, _stack);
-            from.Children.Remove(_label);
-            from.Children.Remove(_state);
-            into.Children.Add(_label);
-            into.Children.Add(_state);
-            _inSwitch = switchLook;
-        }
-
-        _label.Margin = switchLook ? default : new Thickness(0, FamilySpace.S2, 0, 0);
-        _label.HorizontalAlignment = switchLook ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        _label.Margin = new Thickness(0, FamilySpace.S2, 0, 0);
+        _label.HorizontalAlignment = HorizontalAlignment.Center;
 
         // [S-11804] Under the glyph a long name ("Do not disturb") wraps to a second line, which the tile's
-        // square holds (TileRules.SideAt), before it is cut; the switch's row keeps it to one.
+        // square holds (TileRules.SideAt), before it is cut.
         // [S-17153] Planned words keep one line (owner, 2026-11-23: "the text should not wrap"), cut with their ellipsis.
-        var oneLine = switchLook || (_planWidth > 0 && _planLabel);
+        var oneLine = _planWidth > 0 && _planLabel;
         _label.TextWrapping = oneLine ? TextWrapping.NoWrap : TextWrapping.WrapWholeWords;
         _label.MaxLines = oneLine ? 1 : TileRules.NameLines;
         _label.TextTrimming = TextTrimming.CharacterEllipsis;
-        _label.TextAlignment = switchLook ? TextAlignment.Left : TextAlignment.Center;
+        _label.TextAlignment = TextAlignment.Center;
         _state.HorizontalAlignment = _label.HorizontalAlignment;
         _label.Visibility = _planLabel ? Visibility.Visible : Visibility.Collapsed;
         _state.Visibility = _planState ? Visibility.Visible : Visibility.Collapsed;
 
-        // [S-11882] The words on the steps the box gives them; the switch's row keeps Body and Caption.
-        Family.Step(_label, switchLook ? FamilyType.Body : _nameStep);
-        Family.Step(_state, switchLook ? FamilyType.Caption : _stateStep);
+        // [S-11882] The words on the steps the box gives them.
+        Family.Step(_label, _nameStep);
+        Family.Step(_state, _stateStep);
 
         // A planned line keeps its height while it says nothing (a reading not answered yet); [S-15764] on the lines its longest
         // sentence takes, cut with its ellipsis past them.
-        var stateLines = switchLook ? 1 : _stateLines;
-        _state.Height = stateLines * (switchLook ? FamilyType.Caption : _stateStep).LineHeight;
+        var stateLines = _stateLines;
+        _state.Height = stateLines * _stateStep.LineHeight;
         _state.TextWrapping = stateLines > 1 ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
         _state.MaxLines = stateLines;
         _state.TextTrimming = TextTrimming.CharacterEllipsis;
-        _state.TextAlignment = switchLook ? TextAlignment.Left : TextAlignment.Center;
+        _state.TextAlignment = TextAlignment.Center;
         _label.Foreground = Family.Brush(roles.Label);
         _state.Foreground = Family.Brush(roles.State);
-        _switchGlyph.Foreground = Family.Brush(roles.Glyph);
-        _switch.IsOn = _tone == TileState.On;
-        _switch.IsEnabled = !unavailable;
-
-        // [S-6736] The switch's row: the glyph gives way first, then the lines.
-        var parts = TileRules.Switch(_width);
-        _switchGlyph.Visibility = parts.Glyph ? Visibility.Visible : Visibility.Collapsed;
-        _switchLines.Visibility = parts.Lines ? Visibility.Visible : Visibility.Collapsed;
-
         // [S-12806] A box too small for the step's glyph draws it in a smaller mark (the face's).
         var size = _mark0 > 0 ? _mark0 : _step.FontSize;
         if (_look == TileLook.Round)
@@ -447,7 +377,7 @@ public sealed partial class TileBlock : Grid
         // [S-14201] Its words wrap at the inset's width, as they did in the tile's own box; [S-14306] the block is as wide as
         // its widest part (the glyph, a wrapped name, the state line), so the fit scales it until the width stops it.
         // [S-15764] A planned width holds the words in one box in every state.
-        var planned = !switchLook && _planWidth > 0 && (_planLabel || _planState);
+        var planned = _planWidth > 0 && (_planLabel || _planState);
         var wrap = planned ? _planWidth : _planLabel || _planState ? Math.Max(size, _width) : double.PositiveInfinity;
         _label.MaxWidth = wrap;
         _state.MaxWidth = wrap;

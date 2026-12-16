@@ -1319,7 +1319,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   the card's inset of 12. On,
   the **whole tile** is the accent with the text and glyph on it; Round puts the glyph in a circle
   (the accent when on, the item layer's tile otherwise) at the largest family glyph size within half
-  of it; Switch is a row with a switch as its value. Not on, the tile is an item of the card's item
+  of it (the Switch look went 2026-12-16, [S-16706]). Not on, the tile is an item of the card's item
   layer ([S-6513]). Missing on this PC, every part is disabled. A power button's arm ring is the
   Tile's ring ([S-6736]).
 - **[S-6736]** A Tile says its state by its roles (`TileRules.Roles`, `TileState`): **on** the accent
@@ -1334,10 +1334,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   its arm ring round its glyph, past the mark's box and never laid out (`TileRules.RingAround`, [S-15740]), so the ring
   shows without anything moving; the ring is the Chart's
   (`ChartRing`, stroke 2 over its track) and drains on the compositor (`ChartRing.Drain`: one linear
-  animation of the arc's end over the time left, nothing on the UI thread, [S-1913]). The **switch**
-  look is a row: [glyph 16] 8 [name over state] 12 [Windows' toggle switch, 40 wide, drawn and
-  inert]; the name and state need 96 beside the switch, so on a narrow tile the glyph gives way
-  first, then the lines, and the glyph and the switch stay (`TileRules.Switch`).
+  animation of the arc's end over the time left, nothing on the UI thread, [S-1913]). *(The **switch** look, a row
+  with an inert switch, went 2026-12-16 with [S-16706]: the toggle's Switch style is the thin row item, its switch live.)*
 - **[S-6737]** A **one-readout** widget (DECISIONS 2: the clock and the timers, the quick toggles and
   the power buttons) says so in its module's descriptor (`WidgetTraits.OneReadout`); it alone may climb
   the Hero steps (`ReadoutRules.OneReadout`, `ReadoutRules.Steps`), and the render walk ([S-6731])
@@ -10170,8 +10168,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   owner's words of that day. From the 16's room (24) down to 20 the glyph is the rest of the 4 inset (16 … 12); its words
   (the name and the state line) show only where they are read at 9 or more ([S-15741]) and give way, the name with them,
   before the glyph, which never draws under 12 in a box the sizing allows. The gallery's Quick settings tab shows every
-  target and power button at its new size and at this least ([S-16562]). The Switch look's least is unchanged (its glyph and
-  switch in the inset, 88 × 60). Test `FamilyBlockRulesTests.S16705_`; render `--render widget quickToggle --sizes range`.
+  target and power button at its new size and at this least ([S-16562]). The Switch style's least is its thin row's ([S-16706],
+  [S-18656]). Test `FamilyBlockRulesTests.S16705_`; render `--render widget quickToggle --sizes range`.
 - **[S-12807]** **A list's rows touch and fill the content** *(amended 2026-11-20 by [S-14810]: the rows touch at their
   one size from the card's top edge and the last is cut by its foot; they no longer grow to meet it)* (owner, 2026-11-19: "the forecast widget still has
   space on the top and bottom of its items this should not be, the items should reach the top and bottom"; "the
@@ -12884,8 +12882,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   card is round ([S-2241], [S-2250]), in solid and Liquid glass alike.
 - **[S-11804]** **A tile's name wraps before it is cut** (2026-11-12): under the glyph the name takes a
   second line where it runs past one ("Do not disturb", "Bitte nicht stören"), word by word, and only past
-  the second is it cut with its ellipsis (`TileRules.NameLines`, `TileBlock`); the Switch look's row keeps
-  it to one line. A box shows the words only where both lines fit ([S-11882]); the natural square holds
+  the second is it cut with its ellipsis (`TileRules.NameLines`, `TileBlock`). A box shows the words only where both lines fit ([S-11882]); the natural square holds
   them (a toggle 116, a power button 100). The ready-made Quick settings group's toggles are natural squares.
   Tests `FamilyBlockRulesTests.S11882_`.
 - **[S-3907]** One source per toggle for the whole app (`ToggleHub`, host code; a widget reaches it
