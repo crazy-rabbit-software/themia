@@ -41,6 +41,49 @@ public sealed class MetricRulesTests
     // ---- [S-19400] the styles ------------------------------------------------------------------------------
 
     [Fact]
+    public void S19741_a_kind_s_own_default_style_stands_first_and_is_what_an_unoffered_style_draws()
+    {
+        MetricKind Kind(MetricStyle style) => new("probe", "probe", "", MetricHistory.Series, default, default, default, [], () => new Probe(MetricHistory.Series))
+        {
+            Graph = MetricGraph.Minutes(),
+            DefaultStyle = style,
+        };
+
+        // A chart widget that became a metric keeps its graph first; every other order stays.
+        Assert.Equal(["graphBelow", "thinRow", "row", "tile", "graphBehind"], MetricRules.Styles(Kind(MetricStyle.GraphBelow)).Select(s => s.Name));
+        Assert.Equal(["thinRow", "row", "tile", "graphBehind", "graphBelow"], MetricRules.Styles(Kind(MetricStyle.ThinRow)).Select(s => s.Name));
+
+        // A default it does not offer (no gauge) leaves the thin row first.
+        Assert.Equal("thinRow", MetricRules.Styles(Kind(MetricStyle.Gauge))[0].Name);
+
+        // The same list every time it is asked (the registry and the picker agree).
+        var kind = Kind(MetricStyle.GraphBelow);
+        Assert.Same(MetricRules.Styles(kind), MetricRules.Styles(kind));
+    }
+
+    [Fact]
+    public void S19743_a_series_of_shares_stands_on_the_fixed_scale_and_every_slot_rests()
+    {
+        var rain = new MetricKind("probe", "probe", "", MetricHistory.Series, default, default, default, [], () => new Probe(MetricHistory.Series)) { Graph = MetricGraph.Minutes() };
+        var dry = new MetricShown(new MetricValue("0 mm", 0)) { Series = [0, 0, 0, 0, 0, 0, 0, 0] };
+
+        var graph = MetricRules.Graph(rain, dry, ChartType.Bars, 8);
+        Assert.Equal((0.0, 1.0, ItemGraphScale.Fixed, true), (graph.Low, graph.High, graph.Scale, graph.Rests));
+
+        // Every quarter is a sample, a dry one at nothing (drawn as its rest), on the fixed scale, not the values' own.
+        var model = ItemGraphs.Model(graph, 300);
+        Assert.True(model.Rests);
+        Assert.Equal(8, model.Series.Count);
+        Assert.Equal((0.0, 1.0), (model.Low, model.High));
+        var wet = ItemGraphs.Model(MetricRules.Graph(rain, dry with { Series = [0, 0, 0.2, 0.5, 0.5, 0.2, 0, 0] }, ChartType.Bars, 8), 300);
+        Assert.Equal((0.0, 1.0), (wet.Low, wet.High));
+
+        // A series of the hub's keeps its own range and draws no rests.
+        var hub = MetricRules.Graph(new Probe(MetricHistory.Series).OwnKind, dry with { Series = [1, 2, 3] }, ChartType.Area, 3);
+        Assert.Equal((ItemGraphScale.Values, false), (hub.Scale, hub.Rests));
+    }
+
+    [Fact]
     public void S19400_every_metric_offers_the_thin_row_first_the_row_and_the_tile_a_series_the_graphs_a_gauge_kind_the_gauge()
     {
         string[] Names(Probe probe) => [.. ((IStyled)probe).Styles.Select(s => s.Name)];
@@ -187,6 +230,45 @@ public sealed class MetricRulesTests
         Assert.Equal(MetricRules.ArrowGlyph(TrendDirection.Up), MetricRules.Arrow(MetricTrend.Arrow, TrendDirection.Up));
         Assert.Equal(string.Empty, MetricRules.Arrow(MetricTrend.Arrow, null));
         Assert.Null(MetricRules.Arrow(MetricTrend.None, TrendDirection.Up));
+    }
+
+    [Fact]
+    public void S19744_a_reading_s_detail_is_its_subtitle_and_why_stands_there_without_one()
+    {
+        var kind = new Probe(MetricHistory.Series).OwnKind;
+        var shown = new MetricShown(new MetricValue("2.6 mm", 2.6)) { Detail = "Light rain · 75% chance", Why = "Offline" };
+
+        // With a reading the detail is the subtitle (why says nothing then); in the tooltip too.
+        var item = MetricRules.Item(kind, shown, "Rain in 15 min");
+        Assert.Equal("Light rain · 75% chance", item.Subtitle);
+        Assert.Contains("Light rain", item.Tooltip, StringComparison.Ordinal);
+
+        // Without one why stands there, never the detail.
+        var none = MetricRules.Item(kind, shown with { Value = MetricValue.Unread }, "Rain next hour");
+        Assert.Equal("Offline", none.Subtitle);
+
+        // No detail: no subtitle, as every metric with a reading.
+        Assert.Equal(string.Empty, MetricRules.Item(kind, shown with { Detail = null }, "Rain").Subtitle);
+    }
+
+    [Fact]
+    public void S19745_the_least_width_holds_the_longest_title_and_on_the_row_the_longest_detail()
+    {
+        var plain = new Probe(MetricHistory.Series).OwnKind;
+        var said = plain with
+        {
+            Titles = static _ => ["A sentence much longer than any name a metric has"],
+            Details = static _ => ["A detail line that is longer still than the long sentence over it"],
+        };
+
+        // The title widens every base's line; the detail the row's alone (the thin row's one line carries none).
+        Assert.True(MetricRules.LineWidth(said, ItemBase.Row) > MetricRules.LineWidth(plain, ItemBase.Row));
+        Assert.True(MetricRules.LineWidth(said, ItemBase.Thin) > MetricRules.LineWidth(plain, ItemBase.Thin));
+        Assert.Equal(MetricRules.LineWidth(said with { Details = static _ => [] }, ItemBase.Thin), MetricRules.LineWidth(said, ItemBase.Thin));
+        Assert.True(MetricRules.LineWidth(said, ItemBase.Row, reasons: false) > MetricRules.LineWidth(said with { Details = static _ => [] }, ItemBase.Row, reasons: false));
+
+        // So the sizing's least holds them.
+        Assert.True(MetricRules.Sizing(said, MetricStyle.Row, MetricTrend.None).Min.Width > MetricRules.Sizing(plain, MetricStyle.Row, MetricTrend.None).Min.Width);
     }
 
     [Fact]

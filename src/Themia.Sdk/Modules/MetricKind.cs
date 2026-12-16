@@ -66,6 +66,26 @@ public sealed record MetricKind(
     /// </summary>
     public Func<Locale, IEnumerable<string>> Reasons { get; init; } = static _ => [];
 
+    /// <summary>
+    /// [S-19741] The style a new card draws in and its Style picker lists first (<c>MetricRules.Styles</c>): the thin row for
+    /// every kind but one that was a chart widget before it was a metric (the rain's next two hours: Graph below). One its kind
+    /// does not offer is the thin row.
+    /// </summary>
+    public MetricStyle DefaultStyle { get; init; } = MetricStyle.ThinRow;
+
+    /// <summary>
+    /// [S-19745] The titles a read may carry in place of its name (<c>MetricShown.Name</c>: the rain's sentences) and the details
+    /// it may say under it (<c>MetricShown.Detail</c>, [S-19744]), in a language: its least width holds the longest of each whole,
+    /// as its name and its reasons (WR-10, WR-18). Empty for a kind whose title is its name and that says no detail.
+    /// </summary>
+    public Func<Locale, IEnumerable<string>> Titles { get; init; } = static _ => [];
+
+    /// <inheritdoc cref="Titles"/>
+    public Func<Locale, IEnumerable<string>> Details { get; init; } = static _ => [];
+
+    /// <summary>[S-19742] The figures its add-page description writes (<c>WidgetDescriptor.DescriptionFacts</c>); none by default.</summary>
+    public IReadOnlyList<StringArg> DescriptionFacts { get; init; } = [];
+
     /// <summary>[S-19403] <paramref name="kinds"/>, each saying <paramref name="reasons"/> without a reading: a family's one source's.</summary>
     public static IReadOnlyList<MetricKind> Saying(IReadOnlyList<MetricKind> kinds, Func<Locale, IEnumerable<string>> reasons)
     {

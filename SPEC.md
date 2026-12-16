@@ -11915,6 +11915,25 @@ times (`src/Widgets/Themia.Widget.<Family>`, each a `ThemiaWidgetFamily`, [S-690
   and cut (WR-91). Tests `MetricRulesTests.S19403_its_least_width…`. No kind states a sizing, a layout or a scaled readout of its own
   (`MetricFitTests.S19403_`); the ready-made groups stand each metric in a box its base holds, so they lay as drawn
   (`ReadyMadeGroupsTests.S19403_`).
+- **[S-19741]** **A kind may state its own default style** (`MetricKind.DefaultStyle`, the thin row unless it says another): a
+  chart widget that became a metric keeps drawing its chart on a new card (the rain's next two hours: Graph below). Its default
+  is its picker's first (`MetricRules.Styles`; a default it does not offer leaves the thin row first), what a stored style it
+  does not offer is repaired to and what such a style draws (`MetricRules.Effective`). Tests `MetricRulesTests.S19741_`.
+- **[S-19742]** **A kind's description may write figures** (`MetricKind.DescriptionFacts`, the module's
+  `WidgetDescriptor.DescriptionFacts`): "in 15-minute steps".
+- **[S-19743]** **A graph of shares** (`MetricGraph.Shares`, the nowcast's quarters, `MetricGraph.Minutes`): its points are
+  shares of a fixed 0..1 (heavy rain fills the plot, a drizzle is never drawn as a downpour) and every slot always shows, one
+  at nothing its rest (`ItemGraph.Rests`, `ChartModel.Rests`, [S-19110]; owner, 2026-11-19: "even if there is no rain in the
+  next two hours ... it should show the default values in the graph"); every other graph stands on its points' own range.
+  Tests `MetricRulesTests.S19743_`.
+- **[S-19744]** **A reading may carry a detail** (`MetricShown.Detail`): what it says besides its figure where its family has
+  more to say (the rain's intensity and the hour's chance) is the item's subtitle while there is a reading (the row's second
+  line, the tile's under its name, the tooltip; the thin row's one line carries its title and value alone, `MetricView`), in
+  the place why stands without one; a kind without one has no subtitle with a reading, as before. Tests `MetricRulesTests.S19744_`.
+- **[S-19745]** **A kind may state the titles and details its reads carry** (`MetricKind.Titles`, `MetricKind.Details`, in a
+  language: the rain's sentences and its intensity with the chance): its least width holds the longest title in place of its
+  name and, on the row and the graph styles, the longest detail under it, each whole (`MetricRules.LineWidth`, WR-10, WR-18).
+  Tests `MetricRulesTests.S19745_`.
 - **[S-19404]** *(Retired 2026-12-16: nothing is stretched, [S-19602]; a metric is its base's item as every item is, [S-19403].)* **On stretched cells a metric is its base's item** ([S-19334]): it stands centred in its cells as every item
   does. The stretch check leaves a part the item's edge cuts (a glyph whose line box runs past the item's top) out of what it
   centres (`scripts/stretch-check.py`, gone since 2026-12-16 with the stretch, [S-19602]).
