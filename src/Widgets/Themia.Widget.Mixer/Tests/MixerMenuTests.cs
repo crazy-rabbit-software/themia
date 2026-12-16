@@ -35,7 +35,6 @@ public sealed class MixerMenuTests
             MixerStr.Mixer_Cfg_SystemLabel.Text(),
             null,
             Str.Kit_Rows.Text(),
-            Str.Kit_Lines.Text(),
             null,
             MixerStr.WidgetsB_Settings_Mixer_Note.Text(),
         ];

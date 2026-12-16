@@ -18,16 +18,19 @@ internal sealed partial class MixerView
 
     private LinkLights<AppLink> Apps => _apps ??= new LinkLights<AppLink>(_links, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
 
-    /// <summary>A row the kit's list drew: its app.</summary>
-    private void LinkRow(Themia.Sdk.Kit.KitItem item, Microsoft.UI.Xaml.FrameworkElement row)
-        => Apps.Row(row, RowOf(item.Id) is { } shown ? AppOf(shown.Row) : null);
+    /// <summary>An item the list drew: its app.</summary>
+    private void LinkItem(Themia.Sdk.Items.Item item, Microsoft.UI.Xaml.FrameworkElement view)
+        => Apps.Row(view, _shown.TryGetValue(item.Id, out var shown) ? AppOf(shown.Row) : null);
 
-    /// <summary>The kit's list draws its rows again: the old ones are forgotten.</summary>
-    private void ForgetRows() => Apps.Clear();
+    /// <summary>The list draws its items again: the old ones are forgotten.</summary>
+    private void ForgetItems() => Apps.Clear();
 
-    /// <summary>[S-3307] The keyboard cursor publishes its row's app as the hover; none when it lets go.</summary>
-    private void PointCursor(Themia.Sdk.Kit.KitItem? item)
-        => Apps.Point(item is not null && RowOf(item.Id) is { } shown ? AppOf(shown.Row) : null);
+    /// <summary>[S-3307] The keyboard cursor publishes its item's app as the hover; none when it lets go. [S-1225] Its item takes the level keys.</summary>
+    private void PointCursor(Themia.Sdk.Items.Item? item)
+    {
+        _cursor = item?.Id;
+        Apps.Point(item is not null && _shown.TryGetValue(item.Id, out var shown) ? AppOf(shown.Row) : null);
+    }
 
     private AppLink? AppOf(MixerRow row) => MixerRules.AppKey(row, _config.GroupByApp) is { } key ? new AppLink(key) : null;
 }

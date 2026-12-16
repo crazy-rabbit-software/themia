@@ -5,8 +5,10 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Mixer;
 using Glyphs = Themia.App.Shell.Glyphs;
@@ -15,14 +17,14 @@ using Themia.Sdk.Parts;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-440] Per-application volume, as the Windows volume mixer lays it out: one row per app with its icon, its name, a
-/// slider and a mute button, a kit list ([S-7074]) over the host's audio (<see cref="AudioFeed"/>) drawn in the mixer's
-/// own look (<see cref="MixerLook"/>). No master row and no device name ([S-3251]): the device's own level is the volume
-/// tile's.
+/// [S-440] [S-19760] Per-application volume, as the Windows volume mixer lists it: one item of the bases per app
+/// (<see cref="MixerItems"/>: its icon, which mutes, its name, its slider and its level) through <see cref="ItemList"/> in the
+/// style's base, over the host's audio (<see cref="AudioFeed"/>). No master row and no device name ([S-3251]): the device's own
+/// level is the volume widget's.
 /// <para>
-/// [S-449] The rows are the kit's: their one fixed size, as many as the card reaches, the rest a scroll away; the
-/// playing apps first and the quiet ones under them while rows are left. Nothing playing is the kit's state row; no
-/// device is the stand-in row in the disabled role ([S-448], [S-1940]).
+/// [S-449] The items keep their one size, as many as the card reaches, the rest a scroll away; the playing apps first and the
+/// quiet ones under them while rows are left. Nothing playing and no device are the message base ([S-19762]). An item view is
+/// shown again in place for whichever app stands in its place, so a slider under the pointer survives every snapshot.
 /// </para>
 /// </summary>
 internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions
@@ -30,13 +32,9 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <inheritdoc />
     public CardOpen? Opens => MixerModule.Opens;
 
-    /// <summary>Nothing on a row ages: the list is redrawn when Windows says; this is only the binding's slowest tick.</summary>
-    private static readonly TimeSpan Redraw = TimeSpan.FromMinutes(15);
-
+    private readonly IWidgetHost _host;
     private readonly AudioFeed _feed;
-    private readonly KitBinding _binding;
-    private readonly MixerLook _look;
-    private readonly MixerSource _source;
+    private readonly ItemList _list;
 
     private MixerConfig _config = new();
     private IWidgetSurface? _surface;
@@ -44,8 +42,11 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     private AudioSnapshot? _snapshot;
     private Dictionary<string, double> _overrides = new(StringComparer.Ordinal);
 
-    /// <summary>The rows on screen by key: the app's row, whether it is quiet, whether a device is there to set.</summary>
-    private Dictionary<string, (MixerRow Row, bool Dimmed, bool Available)> _shown = new(StringComparer.Ordinal);
+    /// <summary>The rows on screen by key: the app's row and whether it is quiet.</summary>
+    private Dictionary<string, (MixerRow Row, bool Dimmed)> _shown = new(StringComparer.Ordinal);
+
+    /// <summary>[S-1225] The item under the keyboard cursor (null: none).</summary>
+    private string? _cursor;
 
     /// <summary>[S-1940] Why there is no device to mix (none, the chosen one gone, Core Audio silent), or null while there is.</summary>
     private string? _unavailable;
@@ -57,20 +58,18 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     public MixerView(IWidgetHost host)
     {
+        _host = host;
         _feed = new AudioFeed(host.Audio, OnSnapshot);
-        _look = new MixerLook(this);
-        _source = new MixerSource(this);
-        _binding = new KitBinding(host, MixerSpec.Spec, Glyphs.Mixer, item => MixerSpec.Actions(RowOf(item.Id)?.Row, RowOf(item.Id)?.Available == true), Run)
+        _list = new ItemList(host)
         {
-            Look = _look,
-            Decorate = LinkRow,
-            Redrawing = ForgetRows,
+            CardOpens = () => _surface?.EditMode != true,
+            Menu = Menu,
+            Lead = (lead, side) => lead.Key is { Length: > 0 } path ? AppIcon(lead, path, side) : null,
+            Decorate = LinkItem,
+            Redrawing = ForgetItems,
             CursorMoved = PointCursor,
         };
-
-        Children.Add(_binding.List);
-        Children.Add(_binding.State);
-        _binding.Status.Place(this);
+        Children.Add(_list);
     }
 
     public void Bind(IWidgetSurface surface)
@@ -84,8 +83,10 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         _config = config as MixerConfig ?? new MixerConfig();
         _attached = true;
         _links.Join(_surface?.Links);
+        Strings.Changed -= OnLanguage;
+        Strings.Changed += OnLanguage;
         Want();
-        _binding.Attach(ticker, _source, _config, Redraw);
+        Show();
     }
 
     public void ApplyConfig(WidgetConfig config)
@@ -94,14 +95,21 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         if (_attached)
         {
             Want();
-            _binding.Apply(_source, _config, Redraw, show: false);
+            Show();
         }
     }
 
     public void ApplySize(WidgetArea area)
     {
+        var rows = Rows(_area);
         _area = area;
-        _binding.Size(area);
+        _list.Size(area);
+
+        // [S-1228] More rows hold more of the quiet apps.
+        if (_attached && Rows(area) != rows)
+        {
+            Show();
+        }
     }
 
     /// <inheritdoc />
@@ -112,11 +120,12 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void Detach()
     {
         _attached = false;
+        Strings.Changed -= OnLanguage;
         _feed.Dispose();
-        _binding.Dispose();
-        _look.Forget();
         _links.Leave();
     }
+
+    private void OnLanguage(Locale locale) => Show();
 
     private void Want()
     {
@@ -131,24 +140,34 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         if (_attached)
         {
             _snapshot = snapshot;
-            _source.Raise();
+            Show();
         }
     }
 
-    /// <summary>The row on screen under <paramref name="key"/>, with how it stands.</summary>
-    private (MixerRow Row, bool Dimmed, bool Available)? RowOf(string key) => _shown.TryGetValue(key, out var row) ? row : null;
-
-    /// <summary>
-    /// [S-449] [S-11309] The rows: the playing apps, then the quiet ones under them while the card's rows are left; no
-    /// device, the system sounds' row disabled, the reason on hover ([S-448], [S-1221], [S-1940]).
-    /// </summary>
-    private IReadOnlyList<KitItem>? Rows()
+    /// <summary>The rows a card of <paramref name="area"/> holds (its config's before it is measured).</summary>
+    private int Rows(WidgetArea area)
     {
-        if (_snapshot is not { } snapshot)
+        if (!area.IsMeasured)
         {
-            return null;
+            return MixerLayout.ClampRows(_config.Rows);
         }
 
+        var row = MixerLayout.Sizing(_config).Min.Height;
+        return Math.Max(MixerLayout.MinRows, (int)Math.Ceiling(area.Height / Math.Max(1, row)));
+    }
+
+    /// <summary>
+    /// [S-449] [S-11309] The items: the playing apps, then the quiet ones under them while the card's rows are left; no device or
+    /// nothing playing, the message base ([S-19762], [S-1940]).
+    /// </summary>
+    private void Show()
+    {
+        if (!_attached || _snapshot is not { } snapshot)
+        {
+            return;
+        }
+
+        _list.Arrangement = _config.Arrangement;
         _unavailable = snapshot.Status switch
         {
             AudioStatus.Ready => null,
@@ -156,15 +175,9 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             AudioStatus.NoDevice => MixerStr.WidgetsB_Mixer_NoDevice.Text(),
             _ => MixerStr.WidgetsB_Mixer_Unavailable.Text(),
         };
-        UnavailableLook.Say(this, _unavailable);
 
-        var shown = new Dictionary<string, (MixerRow Row, bool Dimmed, bool Available)>(StringComparer.Ordinal);
-        if (_unavailable is not null)
-        {
-            _overrides.Clear();
-            shown[MixerRules.StandIn.Key] = (MixerRules.StandIn, false, false);
-        }
-        else
+        var shown = new Dictionary<string, (MixerRow Row, bool Dimmed)>(StringComparer.Ordinal);
+        if (_unavailable is null)
         {
             var options = new MixerRowOptions(_config.ShowSystemSounds, _config.OnlyActive);
             var grouped = MixerRules.Group(snapshot.Sessions, _config.GroupByApp);
@@ -176,26 +189,50 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             main = MixerRules.ApplyOverrides(main, _overrides);
             quiet = MixerRules.ApplyOverrides(quiet, _overrides);
 
-            // [S-1228] The quiet rows only while the card has rows left under the playing ones.
-            var lines = Math.Clamp(_config.Lines, 1, 2);
-            var rows = _area.IsMeasured ? KitPlanner.Reach(_area, lines).Shown : MixerLayout.ClampRows(_config.Rows);
-            var plan = MixerLayout.Plan(_area.IsMeasured ? _area.Width : MixerLayout.NaturalWidth, PartRules.Shows(_config, MixerPart.Icons), lines, rows, main.Count, quiet.Count);
             foreach (var row in main)
             {
-                shown[row.Key] = (row, !row.Active && !row.IsSystem, true);
+                shown[row.Key] = (row, !row.Active && !row.IsSystem);
             }
 
-            if (main.Count > 0)
+            // [S-1228] The quiet rows only while the card has rows left under the playing ones.
+            foreach (var row in quiet.Take(MixerLayout.Quiet(Rows(_area), main.Count, quiet.Count)))
             {
-                foreach (var row in quiet.Take(plan.Quiet))
-                {
-                    shown[row.Key] = (row, true, true);
-                }
+                shown[row.Key] = (row, true);
             }
+        }
+        else
+        {
+            _overrides.Clear();
         }
 
         _shown = shown;
-        return [.. shown.Values.Select(s => MixerSpec.Item(s.Row))];
+        if (shown.Count == 0)
+        {
+            _list.ShowState(MixerItems.State(_unavailable));
+            return;
+        }
+
+        var icons = PartRules.Shows(_config, MixerPart.Icons);
+        _list.TileWidest = Themia.Sdk.Bases.TileValues.Percent(Strings.Current);
+        _list.Show([.. shown.Values.Select(s => MixerItems.Item(s.Row, s.Dimmed, icons, () => OnMute(s.Row.Key), v => OnLevel(s.Row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(s.Row.Key, h)))], MixerItems.Draw(Strings.Current));
+    }
+
+    /// <summary>
+    /// [S-441] The app's own icon at the slot's side over its glyph, the glyph standing until the icon is extracted
+    /// (<see cref="AppIconLead"/>; a packaged app's logo per theme, [S-3965]).
+    /// </summary>
+    private static Grid AppIcon(ItemLead lead, string path, double side)
+    {
+        var fallback = Family.Glyph(lead.Glyph, Math.Min(side, FamilyShape.IconLarge), lead.Role);
+        var holder = new Grid { Width = side, Height = side };
+        var icon = new AppIconLead(fallback, () => holder, () => (int)Math.Ceiling(side * Math.Max(1, holder.XamlRoot?.RasterizationScale ?? 2)));
+        icon.Image.Width = side;
+        icon.Image.Height = side;
+        holder.Children.Add(fallback);
+        holder.Children.Add(icon.Image);
+        holder.ActualThemeChanged += (_, _) => icon.ThemeChanged();
+        icon.Show(path);
+        return holder;
     }
 
     // ---- following the default ([S-1222]) ----------------------------------------------------
@@ -224,7 +261,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             _overrides.Clear();
             surface.RequestSave();
             Want();
-            _source.Raise();
+            Show();
 
             if (after.Notice is { } notice)
             {
@@ -240,69 +277,69 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     // ---- writes -------------------------------------------------------------------------------
 
-    /// <summary>[S-447] The row's menu: mute or unmute, or back to 100 %.</summary>
-    private void Run(KitItem item, KitAction action)
+    /// <summary>[S-447] An app's menu: mute or unmute, or back to 100 %; none in edit mode or a preview.</summary>
+    private IReadOnlyList<ItemMenuEntry> Menu(Item item)
+        => _unavailable is null && !_host.IsPreview && _shown.TryGetValue(item.Id, out var shown)
+            ? MixerItems.Menu(shown.Row, () => OnMute(item.Id), () => OnReset(item.Id))
+            : [];
+
+    /// <summary>[S-19740] A thumb taken or let go; let go, the items show what Windows holds now (a dragged level stays until confirmed).</summary>
+    private void OnHeld(string key, bool held)
     {
-        if (RowOf(item.Id) is not { Available: true } shown)
+        // A held thumb is the base's to keep still; let go, the item catches up.
+        if (!held && _shown.ContainsKey(key))
         {
-            return;
-        }
-
-        switch (action.Id)
-        {
-            case MixerSpec.MuteId:
-                OnMute(shown.Row);
-                break;
-
-            case MixerSpec.ResetId:
-                OnReset(shown.Row);
-                break;
+            Show();
         }
     }
 
     /// <summary>[S-446] The user moved a slider: hold the value on screen and queue the write.</summary>
-    private void OnLevel(MixerRow row, double level)
+    private void OnLevel(string key, double level)
     {
-        if (_unavailable is not null)
+        if (_unavailable is not null || !_shown.TryGetValue(key, out var shown))
         {
             return;
         }
 
-        _overrides[row.Key] = level;
+        _overrides[key] = level;
 
         // [S-447] A muted row dragged above zero unmutes, as the volume widget and the flyout do — a slider that moves
         // but stays silent reads as broken.
-        if (row.Muted && level > 0)
+        if (shown.Row.Muted && level > 0)
         {
-            _feed.SetMute(row.Key, false);
+            _feed.SetMute(key, false);
         }
 
-        _feed.SetLevel(row.Key, level);
+        _feed.SetLevel(key, level);
+
+        // The value follows the hand; the held thumb is never moved by it.
+        Show();
     }
 
-    private void OnMute(MixerRow row)
+    private void OnMute(string key)
     {
-        if (_unavailable is null)
+        if (_unavailable is null && _shown.TryGetValue(key, out var shown))
         {
-            _feed.SetMute(row.Key, !row.Muted);
+            _feed.SetMute(key, !shown.Row.Muted);
         }
     }
 
-    private void OnReset(MixerRow row)
+    private void OnReset(string key)
     {
-        if (_unavailable is not null)
+        if (_unavailable is not null || !_shown.TryGetValue(key, out var shown))
         {
             return;
         }
 
-        _overrides[row.Key] = 1;
+        _overrides[key] = 1;
 
-        if (row.Muted)
+        if (shown.Row.Muted)
         {
-            _feed.SetMute(row.Key, false);
+            _feed.SetMute(key, false);
         }
 
-        _feed.SetLevel(row.Key, 1);
+        _feed.SetLevel(key, 1);
+        Show();
     }
 
     // ---- keys ([S-1225]) ------------------------------------------------------------------------
@@ -313,51 +350,29 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// </summary>
     public bool HandleKey(WidgetKey key)
     {
-        // [S-1940] The stand-in row takes no key: there is nothing to set.
+        // [S-1940] The message base takes no key: there is nothing to set.
         if (_unavailable is not null)
         {
             return false;
         }
 
-        var index = _binding.List.CursorIndex;
-        var items = _binding.List.Items;
-        if (index >= 0 && index < items.Count && RowOf(items[index].Id) is { } shown)
+        var items = _list.Items;
+        var index = _cursor is null ? -1 : items.ToList().FindIndex(i => i.Id == _cursor);
+        if (index >= 0 && _shown.TryGetValue(items[index].Id, out var shown))
         {
             var action = AudioRules.MixerKey(key, index, items.Count);
             switch (action.Kind)
             {
                 case AudioKeyKind.Step:
-                    var level = AudioRules.Step(shown.Row.Muted ? 0 : shown.Row.Level, action.Delta);
-                    OnLevel(shown.Row, level);
-                    _source.Raise();
+                    OnLevel(shown.Row.Key, AudioRules.Step(shown.Row.Muted ? 0 : shown.Row.Level, action.Delta));
                     return true;
 
                 case AudioKeyKind.ToggleMute when key == WidgetKey.Mute:
-                    OnMute(shown.Row);
+                    OnMute(shown.Row.Key);
                     return true;
             }
         }
 
-        return _binding.HandleKey(key);
-    }
-
-    /// <summary>[S-1225] The mixer's audio as a kit source: its rows, nothing playing the spec's sentence.</summary>
-    private sealed class MixerSource(MixerView owner) : IKitSource
-    {
-        public event Action? Changed;
-
-        public bool Busy => false;
-
-        public void Show(bool refresh)
-        {
-            // ignore: Core Audio says every change itself; there is nothing to ask again.
-        }
-
-        public KitRead Read()
-            => owner.Rows() is { } rows
-                ? new KitRead(rows, [new KitOutcome(null, FetchStatus.Ok)])
-                : new KitRead([], [new KitOutcome(null, FetchStatus.Loading)]);
-
-        public void Raise() => Changed?.Invoke();
+        return _list.HandleKey(key);
     }
 }

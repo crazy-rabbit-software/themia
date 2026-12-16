@@ -15,13 +15,45 @@ namespace Themia.Core.Model;
 /// there is no poll for a setting to tune.
 /// </para>
 /// </summary>
-public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows, IHasParts<MixerPart>
+public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKitRows, IHasParts<MixerPart>, IStyled
 {
+    private static readonly StyleOption[] MixerStyles =
+    [
+        Themia.Sdk.Bases.BaseStyles.Row(MixerStyle.Row),
+        Themia.Sdk.Bases.BaseStyles.Thin(MixerStyle.Thin),
+    ];
+
     /// <summary>[S-11309] How many rows it shows, 1 to 12; a new one 4. More apps scroll inside them.</summary>
     public int Rows { get; set; } = MixerLayout.DefaultRows;
 
-    /// <summary>[S-11309] One line a row (the app's name) or two (its detail under it); a new one one.</summary>
-    public int Lines { get; set; } = 1;
+    /// <summary>[S-19760] Its items' base: the Row item (the default) or the Thin row, each app's slider in it.</summary>
+    public MixerStyle Style { get; set; } = MixerStyle.Row;
+
+    IReadOnlyList<StyleOption> IStyled.Styles => MixerStyles;
+
+    int IStyled.StyleValue
+    {
+        get => (int)Style;
+        set => Style = (MixerStyle)value;
+    }
+
+    /// <summary>[S-19760] The items' arrangement: a list of row items, or of thin rows.</summary>
+    [JsonIgnore]
+    public Themia.Sdk.Items.ItemStyle Arrangement => Style == MixerStyle.Thin ? Themia.Sdk.Items.ItemStyle.ColumnList : Themia.Sdk.Items.ItemStyle.List;
+
+    /// <summary>[S-19760] An item's lines are its base's (the style): no Lines to choose.</summary>
+    [JsonIgnore]
+    bool Themia.Sdk.Kit.IKitRows.OffersLines => false;
+
+    [JsonIgnore]
+    public int Lines
+    {
+        get => 1;
+        set
+        {
+            // ignore: an item's lines are its style's base; the menu offers no lines.
+        }
+    }
 
     /// <summary>
     /// [S-1221] The output device's endpoint id, or null to follow Windows' default output (and
@@ -45,10 +77,6 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
     [JsonConverter(typeof(PartsJsonConverter<MixerPart>))]
     public List<MixerPart> HiddenParts { get; set; } = [];
 
-    /// <summary>[S-446] The app's icon as the row's lead while it is on; what it is doing on the second line where Lines gives two.</summary>
-    [JsonIgnore]
-    public Themia.Sdk.Kit.KitShow Shows => Themia.Sdk.Kit.KitShow.Subtitle | (PartRules.Shows(this, MixerPart.Icons) ? Themia.Sdk.Kit.KitShow.Lead : Themia.Sdk.Kit.KitShow.None);
-
     public override WidgetConfig Clone() => new MixerConfig
     {
         DeviceId = DeviceId,
@@ -58,7 +86,7 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
         OnlyActive = OnlyActive,
         HiddenParts = [.. HiddenParts ?? []],
         Rows = Rows,
-        Lines = Lines,
+        Style = Style,
     };
 
     /// <summary>A blank id is "follow the default", stored as null so there is one way to say it.</summary>
@@ -66,11 +94,10 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
     {
         var repairs = new List<string>();
         repairs.AddRange(PartRules.Repair<MixerPart, MixerParts>(this, "mixer"));
-        if (Rows != MixerLayout.ClampRows(Rows) || Lines is < 1 or > 2)
+        if (Rows != MixerLayout.ClampRows(Rows))
         {
-            repairs.Add($"mixer rows {Rows} or lines {Lines} out of range");
+            repairs.Add($"mixer rows {Rows} out of range");
             Rows = MixerLayout.ClampRows(Rows);
-            Lines = Math.Clamp(Lines, 1, 2);
         }
 
         if (DeviceId is not null && string.IsNullOrWhiteSpace(DeviceId))
@@ -84,10 +111,21 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
     }
 }
 
+/// <summary>[S-19760] The mixer's look: its apps as a list of one base's items, each with its slider.</summary>
+[JsonConverter(typeof(StyleJsonConverter<MixerStyle>))]
+public enum MixerStyle
+{
+    /// <summary>Row items: the app's icon, its name over its slider, its level.</summary>
+    Row = 0,
+
+    /// <summary>Thin rows: the app's icon, its name, its slider and its level on one line.</summary>
+    Thin = 1,
+}
+
 /// <summary>[S-19000] A part of the mixer's rows that can be left out.</summary>
 public enum MixerPart
 {
-    /// <summary>[S-446] Each app's own icon rather than a generic glyph.</summary>
+    /// <summary>[S-446] Each app's own icon rather than a generic glyph (the lead stays: it is the mute).</summary>
     Icons = 0,
 }
 
