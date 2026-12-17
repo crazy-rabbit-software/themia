@@ -29,6 +29,13 @@ public static class HeadLayout
     public static double NaturalBand => Height(ItemGrid.Default());
 
     /// <summary>
+    /// [S-18801] The body's slot under the head: the card's area less the head's band on its grid (<see cref="Height"/>), what
+    /// the body is planned on (a list's rows, its add row at the foot, its viewport); an area not measured yet as it is.
+    /// </summary>
+    public static WidgetArea Body(WidgetArea card, double scale = 0)
+        => card.IsMeasured ? card with { Height = Math.Max(0, card.Height - Height(card.Grid(scale))) } : card;
+
+    /// <summary>
     /// [S-18800] How far the search icon reaches past the inset: a line button (24) holding a 16 glyph, the glyph on the
     /// inset, as a tool line's last button.
     /// </summary>

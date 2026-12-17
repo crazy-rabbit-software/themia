@@ -135,4 +135,15 @@ public sealed class HeadBaseTests
         Assert.False(KitSearch.HidesAll(0, 0, "budget"));
         Assert.False(KitSearch.HidesAll(2, 0, " "));
     }
+
+    [Fact]
+    public void S18801_the_body_is_planned_on_the_card_less_the_heads_band()
+    {
+        Assert.Equal(new WidgetArea(300, 210), HeadLayout.Body(new WidgetArea(300, 240)));
+        Assert.Equal(0, HeadLayout.Body(new WidgetArea(300, 20)).Height);
+
+        // A larger grid's band is its whole cells; an area not measured yet stays as it is.
+        Assert.Equal(240 - HeadLayout.Height(new WidgetArea(300, 240, Cell: 12).Grid()), HeadLayout.Body(new WidgetArea(300, 240, Cell: 12)).Height);
+        Assert.Equal(new WidgetArea(0, 0), HeadLayout.Body(new WidgetArea(0, 0)));
+    }
 }

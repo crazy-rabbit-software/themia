@@ -586,7 +586,8 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <summary>[S-663] A new slot: re-lay the rows only when the ladder lands somewhere else.</summary>
     public void ApplySize(WidgetArea area)
     {
-        _area = area;
+        // [S-18801] The rows and the add row are planned under the head: on the whole card the add row stood its band below the foot.
+        _area = HeadLayout.Body(area, XamlRoot?.RasterizationScale ?? 1);
         _head.Band = HeadLayout.Height(area.Grid(XamlRoot?.RasterizationScale ?? 1));
 
         if (Ready)
