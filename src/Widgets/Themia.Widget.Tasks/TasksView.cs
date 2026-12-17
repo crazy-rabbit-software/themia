@@ -37,7 +37,7 @@ namespace Themia.App.Widgets;
 /// A list on this PC needs no account at all.
 /// </para>
 /// <para>
-/// [S-2044] retired (owner, 2026-12-17, WR-112): nothing in it opens a web page, so it says nothing a click on its card opens: a
+/// [S-18854] ([S-2044] retired; owner, 2026-12-17, WR-112): nothing in it opens a web page, so it says nothing a click on its card opens: a
 /// click on the card does nothing.
 /// </para>
 /// </summary>

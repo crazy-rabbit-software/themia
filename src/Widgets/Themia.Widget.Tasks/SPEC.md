@@ -76,12 +76,14 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   task (user request 2026-10-19).
 - **[S-2044]** *(Retired 2026-12-17, owner, WR-112: "when using the tasks widget i dont want you to open the microsoft todo
   webpage in any case for example.")* A click on the card opened the task service of its account on the web (Microsoft To
-  Do, Google Tasks). Nothing done in the task widget opens a web page now: the view is no `IWidgetOpens` (a click on the
+  Do, Google Tasks); [S-18854] holds what is true now.
+- **[S-18854]** **The task widget opens no web page** (owner, 2026-12-17, WR-112, in place of [S-2044]). Nothing done in
+  the task widget opens a web page: the view is no `IWidgetOpens` (a click on the
   card, on its empty room or its head's title does nothing), `AccountPages` has no task page, and no file of the module names
   the launcher. A click on a row focuses it (its ring, the keys); a click on its check ticks it; a double-click or Enter on
   a row renames the task in place (its primary action, `KitMenu.Primary`: a task has no Open); a row's menu is Mark as done
   / Mark as not done, Rename, Delete; the card's menu Refresh and the lists to show. Signing in (settings › Accounts, the
-  state's Accounts link) is not the widget's. Guard `TasksOpenTests.S2044_`.
+  state's Accounts link) is not the widget's. Guard `TasksOpenTests.S18854_`.
 
 - **[S-7517]** A CalDAV account's list is read-only ([S-621]): under the List line the menu's note
   says why ("Tasks from <account> are read-only here. Tick them off, change and add them in the app
