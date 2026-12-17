@@ -9,15 +9,17 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.Widget.Fence;
 
 /// <summary>
-/// [S-10900]..[S-10915] [S-13040] A fence as Fences draws one, in Themia's look: its own title bar (the name, how many items,
-/// a click rolls it up) over its body, a region of the desktop icon grid. Its items are not drawn here: each is a desktop
+/// [S-10900]..[S-10915] [S-13040] A fence as Fences draws one, in Themia's look: its own title bar (the head base, [S-18800]:
+/// the name, how many items, a click rolls it up, the search icon at its end, [S-10921]) over its body, a region of the desktop icon grid. Its items are not drawn here: each is a desktop
 /// icon the host lays on a cell of the body (the owner, 2026-11-19: "the fence should basically just be a helper to align
 /// the icon on the underlying engine"), so it looks, selects, drags and drops exactly as a free icon does. The title bar is
 /// whole rows of the widget grid and the body whole icon boxes (<see cref="IDesktopFences.Cells"/>, <see cref="FenceGrid"/>).
@@ -38,12 +40,13 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
     private readonly IWidgetHost _host;
 
-    private readonly Grid _titleBar = new() { Padding = new Thickness(FamilySpace.S3, 0, FamilySpace.S3, 0) };
-    private readonly TextBlock _title = Family.Text(FamilyType.BodyStrong);
+    /// <summary>
+    /// [S-18800] The title bar: the head base (the name, the count and the chevron after it, the search icon at its end; [S-14263]
+    /// its hairline on its foot, ink the layout dump sees, so nothing reads as room under the title).
+    /// </summary>
+    private readonly HeadView _titleBar = new();
     private readonly TextBlock _count = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly FontIcon _chevron = Family.Glyph(Glyphs.ChevronDown, FamilyShape.Icon, ColourRole.TextSecondary);
-    /// <summary>[S-14263] The hairline under the title bar, on its foot: ink the layout dump sees (a shape), so nothing reads as room under the title.</summary>
-    private readonly Microsoft.UI.Xaml.Shapes.Rectangle _divider = new() { Height = FamilyShape.Hairline, VerticalAlignment = VerticalAlignment.Bottom };
 
     /// <summary>The body: the cells drawn here (a search's files, a picture's items) on a canvas clipped to it.</summary>
     private readonly Grid _body = new() { Background = Fluent.Clear() };
@@ -72,9 +75,6 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// <summary>[S-1881] The handler on the root, held: <c>RemoveHandler</c> removes only the delegate object that was added.</summary>
     private readonly PointerEventHandler _peekMoved;
 
-    /// <summary>[S-10910] The title's rename box while it shows.</summary>
-    private InlineBox? _titleBox;
-
     /// <summary>[S-10912] A click on the title that a double-click may follow: the double-click takes its roll-up back.</summary>
     private bool _titleToggled;
 
@@ -85,31 +85,19 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        _titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        _titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _titleBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _title.VerticalAlignment = VerticalAlignment.Center;
-        _title.TextTrimming = TextTrimming.CharacterEllipsis;
-        _title.TextWrapping = TextWrapping.NoWrap;
         _count.VerticalAlignment = VerticalAlignment.Center;
-        _count.Margin = new Thickness(FamilySpace.S2, 0, 0, 0);
+        _count.Margin = new Thickness(HeadLayout.PartGap, 0, 0, 0);
         _chevron.VerticalAlignment = VerticalAlignment.Center;
-        _chevron.Margin = new Thickness(FamilySpace.S2, 0, 0, 0);
-        SetColumn(_count, 1);
-        SetColumn(_chevron, 2);
-        _titleBar.Children.Add(_title);
-        _titleBar.Children.Add(_count);
-        _titleBar.Children.Add(_chevron);
-        _divider.Fill = Family.Brush(ColourRole.Track);
-        _titleBar.Children.Add(_divider);
-        SetColumnSpan(_divider, 3);
+        _chevron.Margin = new Thickness(HeadLayout.PartGap, 0, 0, 0);
+        _titleBar.Trail = new StackPanel { Orientation = Orientation.Horizontal, Children = { _count, _chevron } };
 
-        // Clear, not null: the bar takes the press (the card's move) and the click (the roll-up).
-        _titleBar.Background = Fluent.Clear();
+        // [S-10921] The search icon searches the fence's items: the host lays the icons it finds ([S-18810]); a search
+        // fence's files and a picture's items are the view's own.
+        _titleBar.Searched += OnSearched;
+        _titleBar.Keys = on => _surface?.RequestTextInput(on);
 
         // [S-14315] The title bar is the fence's first row: a band from the card's left edge to its right on its top, its
         // own padding round the name (12 at the sides, the name centred in its grid rows as a row's text is in its band).
-        ItemMark.Mark(_titleBar);
         Children.Add(_titleBar);
 
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
@@ -223,13 +211,18 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         PointerEntered -= OnPointerEntered;
         PointerExited -= OnPointerExited;
         WatchPeek(false);
-        CloseTitleBox(commit: false);
+        _titleBar.EndRename(null);
+        _titleBar.CloseSearch();
         CancelSearch();
         _searchedFor = null;
         ClearCells();
     }
 
-    private void OnLanguage(Locale locale) => Render();
+    private void OnLanguage(Locale locale)
+    {
+        _titleBar.Relabel();
+        Render();
+    }
 
     /// <summary>The listing or the selection changed: the count may be another, a search's files their looks.</summary>
     private void OnDeskChanged() => Render();
@@ -239,7 +232,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// <summary>The keys with the lease are the desktop's, from this fence (so a paste or a new folder lands here); F2 with no item of it focused renames the fence.</summary>
     public bool HandleKey(WidgetKey key)
     {
-        if (key == WidgetKey.Escape || !Acts || _titleBox is not null)
+        if (key == WidgetKey.Escape || !Acts || HeadBusy)
         {
             return false;
         }
@@ -264,7 +257,10 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         return false;
     }
 
-    public bool HandleText(char character) => Acts && _titleBox is null && !Searches && _host.DesktopItems.Type(character);
+    public bool HandleText(char character) => Acts && !HeadBusy && !Searches && _host.DesktopItems.Type(character);
+
+    /// <summary>[S-10910] [S-10921] The head's box has the keys (a rename, a search): the fence's keys wait.</summary>
+    private bool HeadBusy => _titleBar.Renaming || _titleBar.Searching;
 
     public bool KeepsSelectionWhenLeft => true;
 
@@ -329,7 +325,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     private void OnTitleTapped(object sender, TappedRoutedEventArgs e)
     {
         _titleToggled = false;
-        if (!Acts || _titleBox is not null || WidgetId is not { } id)
+        if (!Acts || HeadBusy || WidgetId is not { } id)
         {
             return;
         }
@@ -351,7 +347,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// <summary>[S-10910] A double-click on the title renames the fence (the click before it rolled nothing for good: taken back).</summary>
     private void OnTitleDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
-        if (!Acts || WidgetId is not { } id)
+        if (!Acts || HeadBusy || WidgetId is not { } id)
         {
             return;
         }
@@ -401,7 +397,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     private void EndPeek()
     {
         WatchPeek(false);
-        if (_peeking && WidgetId is { } id && _titleBox is null && !Fences.DeskDragRunning)
+        if (_peeking && WidgetId is { } id && !HeadBusy && !Fences.DeskDragRunning)
         {
             _peeking = false;
             Fences.RollUp(id, true);
@@ -435,68 +431,45 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     }
 
     /// <summary>
-    /// [S-10910] The title becomes a box (F2, a double-click, the menu's Rename): Enter or a click elsewhere keeps it, Escape
-    /// takes it back. [S-13950] The box stands in the title's own box (its line, its type, its text edge): the title bar keeps
-    /// its height and the count and the chevron stay where they are.
+    /// [S-10910] [S-18802] The title becomes the head's box (F2, a double-click, the menu's Rename): Enter or a click elsewhere
+    /// keeps it, Escape takes it back. [S-13950] The box stands in the title's own box (its line, its type, its text edge): the
+    /// title bar keeps its height and the count, the chevron and the search icon stay where they are.
     /// </summary>
     private void OpenTitleBox()
     {
-        if (_titleBox is not null || (!Acts && !_fixture.On))
+        if (_titleBar.Renaming || (!Acts && !_fixture.On))
         {
             return;
         }
 
-        var box = new InlineBox(_title, _config.Name.Length > 0 ? _config.Name : FenceStr.Fence_Label.Text())
+        _titleBar.Rename(_config.Name.Length > 0 ? _config.Name : FenceStr.Fence_Label.Text(), kept =>
         {
-            IsSpellCheckEnabled = false,
-            MaxLength = FenceConfig.MaxName,
-        };
-        _titleBox = box;
-        box.StandIn();
-        if (_fixture.On)
-        {
-            box.Loaded += (_, _) => box.SelectAll();
-            return;
-        }
-
-        box.GotFocus += (_, _) => _surface?.RequestTextInput(true);
-        box.LostFocus += (_, _) => CloseTitleBox(commit: true);
-        box.KeyDown += (_, args) =>
-        {
-            if (args.Key == Windows.System.VirtualKey.Enter)
+            if (kept is not null && !_fixture.On && WidgetId is { } id)
             {
-                args.Handled = true;
-                CloseTitleBox(commit: true);
+                Fences.Rename(id, HeadLayout.CleanTitle(kept, FenceStr.Fence_Label.Text()));
             }
-            else if (args.Key == Windows.System.VirtualKey.Escape)
-            {
-                args.Handled = true;
-                CloseTitleBox(commit: false);
-            }
-        };
-        box.Loaded += (_, _) =>
-        {
-            box.Focus(FocusState.Programmatic);
-            box.SelectAll();
-        };
+        }, takeKeys: !_fixture.On);
     }
 
-    private void CloseTitleBox(bool commit)
+    /// <summary>
+    /// [S-10921] The head's search changed: a fence of desktop icons asks the host to lay the icons it finds ([S-18810]); a
+    /// search fence's files and a picture's items are filtered here, in the same cells.
+    /// </summary>
+    private void OnSearched(string query)
     {
-        if (_titleBox is not { } box)
+        if (!Searches && !_fixture.On && WidgetId is { } id)
         {
-            return;
+            Fences.Search(id, query);
         }
 
-        _titleBox = null;
-        box.StandOut();
-        _surface?.RequestTextInput(false);
-        if (commit && WidgetId is { } id)
-        {
-            var name = FenceConfig.CleanName(box.Text);
-            Fences.Rename(id, string.Equals(name, FenceStr.Fence_Label.Text(), StringComparison.Ordinal) ? string.Empty : name);
-        }
+        Render();
     }
+
+    /// <summary>[S-10921] The fence's own items the search finds: the stored order, every one while nothing is typed.</summary>
+    private int FoundCount()
+        => _titleBar.Query.Length == 0
+            ? _config.Items.Count
+            : _config.Items.Count(key => HeadSearch.Matches(_titleBar.Query, _host.DesktopItems.Find(key)?.Name ?? DesktopItemKeys.FallbackName(key)));
 
     /// <summary>
     /// [S-13020] A left press on the fence's empty body (between its icons, past its last) starts the desktop's band there,
@@ -541,8 +514,8 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         }
 
         var delta = e.GetCurrentPoint(this).Properties.MouseWheelDelta;
-        var layout = CellLayout(_found.Count);
-        var to = (layout with { Scroll = _foundScroll + (delta > 0 ? -1 : 1) }).Clamped(_found.Count).Scroll;
+        var layout = CellLayout(_shown.Count);
+        var to = (layout with { Scroll = _foundScroll + (delta > 0 ? -1 : 1) }).Clamped(_shown.Count).Scroll;
         e.Handled = true;
         if (to != _foundScroll)
         {
@@ -566,11 +539,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
     {
         _room = availableSize.Height;
-        var title = TitleHeight();
-        if (_titleBar.Height != title)
-        {
-            _titleBar.Height = title;
-        }
+        _titleBar.Band = TitleHeight();
 
         return base.MeasureOverride(availableSize);
     }
@@ -578,13 +547,15 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// <summary>[S-10901] [S-10902] The title bar and the body as the config and the desktop say now.</summary>
     private void Render()
     {
-        var items = ShownItems();
-        var count = Searches || _fixture.On ? items.Count : _config.Items.Count;
-        _title.Text = _config.Name.Length > 0 ? _config.Name : FenceStr.Fence_Label.Text();
-        _count.Text = FenceStr.Fence_Count.Plural(count);
+        var all = ShownItems();
+        var items = HeadSearch.Filter(all, _titleBar.Query, item => [item.Name]);
+        var total = Searches || _fixture.On ? all.Count : _config.Items.Count;
+        var count = Searches || _fixture.On ? items.Count : FoundCount();
+        _titleBar.Title = HeadLayout.Title(_config.Name, FenceStr.Fence_Label.Text());
+        _count.Text = FenceStr.Fence_Count.Plural(total);
         _chevron.Glyph = _config.RolledUp ? Glyphs.ChevronDown : Glyphs.ChevronUp;
-        _divider.Visibility = _config.RolledUp ? Visibility.Collapsed : Visibility.Visible;
-        _titleBar.Height = TitleHeight();
+        _titleBar.Divided = !_config.RolledUp;
+        _titleBar.Band = TitleHeight();
 
         // [S-13028] Rolled up just now, the body stays while the card's foot glides up over it (its row the title bar's
         // leftover), so what it draws is covered rather than gone at once; it goes when the card is down to its title bar
@@ -593,12 +564,15 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         _rolling = _config.RolledUp && (_rolling || (_shownRolled == false && _attached && !_fixture.On));
         _shownRolled = _config.RolledUp;
         _body.Visibility = !_config.RolledUp || _rolling ? Visibility.Visible : Visibility.Collapsed;
-        _empty.Text = Searches && !_fixture.On ? SearchEmptyText() : FenceStr.Fence_Empty.Text();
+        _empty.Text = total > 0 && count == 0 ? Str.Kit_HeadNoMatch.Text() : Searches && !_fixture.On ? SearchEmptyText() : FenceStr.Fence_Empty.Text();
         _emptyRow.Visibility = count == 0 && !_config.RolledUp ? Visibility.Visible : Visibility.Collapsed;
         SyncCells(items);
         Layout();
         PaintCells();
     }
+
+    /// <summary>[S-10921] How many items the body lays now: what the search finds (all while nothing is typed).</summary>
+    private int LaidCount() => Searches || _fixture.On ? _shown.Count : FoundCount();
 
     /// <summary>[S-13040] The body's cells in the fence's DIPs: under the title bar, whole icon boxes, from the scroll given.</summary>
     private FenceGrid.Layout CellLayout(int count, int scroll = 0)
@@ -614,7 +588,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     /// </summary>
     private void Layout()
     {
-        var count = Searches || _fixture.On ? _shown.Count : _config.Items.Count;
+        var count = LaidCount();
         var layout = CellLayout(count, Searches ? _foundScroll : _fixture.On ? 0 : _config.Scroll);
         if (Searches)
         {

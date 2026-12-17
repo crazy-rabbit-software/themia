@@ -65,7 +65,15 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   it holds ("6 items") and a chevron (up while open, down while rolled up), a hairline under it while open. A
   double-click on it, F2 with no item focused, or the menu's Rename fence turns the name into a box: Enter or a click
   elsewhere keeps it (trimmed, no control character, at most 80 characters; the kind's own word or nothing clears it),
-  Escape takes it back. It is the fence's own title, never the Header widget ([S-12480]).
+  Escape takes it back. It is the fence's own title, never the Header widget ([S-12480]). The bar is the head base (root
+  [S-18800]): the same row every kind with a head draws, the search icon at its end ([S-10921]); the rename box is the head's
+  (root [S-18802]).
+- **[S-10921]** **The search icon searches the fence** (owner, 2026-12-17, WR-108: "same with search for fences and folder
+  portals"): the head's search (root [S-18803]) stands in the title's place; a fence of desktop icons asks the host to lay the
+  icons whose name holds every word on its first cells and hide the rest (root [S-18810]), a search fence's files and a
+  picture's items are filtered in the view in the same cells; the count still says how many it holds; nothing found, its
+  first row says "Nothing matches.". While a search or a rename has the keys the fence's own keys and a click on the title
+  (the roll-up) wait. Renders `--state search`, `--state searching`, `--state searchClosed`.
 - **[S-10911]** **The card's menu** (its context actions, [S-1746]): Paste and New folder into the fence ([S-13005]),
   Rename fence, Roll up or Unroll, Remove fence. Remove fence never deletes a file: a fence with items asks first, beside
   its title bar, "Put the 3 items back on the desktop?" with Put back (the default) and Cancel; Put back removes it and

@@ -186,7 +186,7 @@ internal sealed partial class FenceView
         }
 
         _picks.SetOrder(_shown);
-        var layout = CellLayout(_found.Count, _foundScroll);
+        var layout = CellLayout(_shown.Count, _foundScroll);
         if (!_picks.Key(key, SelectionInput.ShiftHeld(), layout.Columns, Math.Max(1, layout.Rows)))
         {
             return false;

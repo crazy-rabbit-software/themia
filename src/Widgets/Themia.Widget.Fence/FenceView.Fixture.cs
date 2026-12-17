@@ -43,7 +43,8 @@ internal sealed partial class FenceView
         _fixture.Rest(items);
         set?.Invoke(_fixture);
         _config = config;
-        CloseTitleBox(commit: false);
+        _titleBar.EndRename(null);
+        _titleBar.CloseSearch();
         Render();
         await Task.WhenAll(_loads).ConfigureAwait(true);
     }

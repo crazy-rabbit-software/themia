@@ -8,11 +8,12 @@ namespace Themia.Widget.Fence;
 /// in its cells of the icon grid as the desktop's icons are. <c>sample</c> the sample; <c>empty</c> a new fence;
 /// <c>selected</c> two items selected, the focus on one; <c>inactive</c> the same while another window has the keyboard;
 /// <c>title</c> the title's rename box; <c>rolledUp</c> the title bar alone; <c>many</c> more items than it shows (the
-/// body's thumb); <c>cut</c> an item cut to the clipboard; <c>sorted</c> its items by name.
+/// body's thumb); <c>cut</c> an item cut to the clipboard; <c>sorted</c> its items by name; [S-10921] <c>search</c> the head's
+/// search open, <c>searching</c> holding words, <c>searchClosed</c> opened, typed in and closed again.
 /// </summary>
 internal sealed partial class FenceView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "selected", "inactive", "title", "rolledUp", "many", "cut", "sorted"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "selected", "inactive", "title", "rolledUp", "many", "cut", "sorted", "search", "searching", "searchClosed"];
 
     /// <summary>[S-11603] The state's own config sizes the card: rolled up, the title bar alone.</summary>
     public Themia.Core.Model.WidgetConfig? DrawnConfig => _fixture.On ? _config : null;
@@ -37,6 +38,15 @@ internal sealed partial class FenceView : IWidgetPreviewState
             case "title":
                 await ShowFixtureAsync(new FenceConfig { Name = name }, SampleItems).ConfigureAwait(true);
                 OpenTitleBox();
+                break;
+            case "search" or "searching" or "searchClosed":
+                await ShowFixtureAsync(new FenceConfig { Name = name }, SampleItems).ConfigureAwait(true);
+                _titleBar.OpenSearch(state == "search" ? string.Empty : "re", takeKeys: false);
+                if (state == "searchClosed")
+                {
+                    _titleBar.CloseSearch();
+                }
+
                 break;
             case "rolledUp":
                 await ShowFixtureAsync(new FenceConfig { Name = name, RolledUp = true }, SampleItems).ConfigureAwait(true);
