@@ -16591,7 +16591,8 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-17181]** **A device list's columns are one width** (owner, 2026-11-23: "the columns in the device view should also
   all get the same width"; `ItemShape.Even`, the devices'): in a Table every column but the lead's 16 takes one share of the
   row (`ItemTable.Columns(even)`), the last running to the row's end; in a List and a Column list every item's end (its
-  percentage) is held to the widest end of the list (`ItemLayout.EvenEnd`), so every item's name and details take the same
+  percentage) is held to the widest end among the items the card holds (`ItemLayout.EvenEnd`; the items past the card are
+  not drawn and take no part, [S-16639]), so every item's name and details take the same
   room and the readings and the bars line up; a Row list's columns and a Grid's cards are already one width. Tests
   `ItemBaseTests.S17181_`.
 - **[S-16950]** **Each item shows, its parts in order** (owner, 2026-11-23: "Table columns: You pick and order"): the parts
@@ -16701,6 +16702,16 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   Left/Right, Home/End), Enter opens, the Menu key shows its menu, Delete is the list's own step (a drive's Eject), Escape
   lets go. A list with nothing to show keeps the face: why as its first item, its items as "--" placeholders under it to the
   card's foot (WR-10, [S-16959]).
+- **[S-16639]** **A list draws the items its card holds, no other** (`ItemDue`; found 2026-12-17 by sampling the installed
+  app at rest: the process list hands its list every process of the PC, 338 that evening, and each read showed, inked and
+  measured an item view for every one of them for the handful its card held, 62 % of the UI thread's busy time). A read
+  makes every item due and draws the ones the card holds at once; an item past the card is drawn when a scroll or a resize
+  brings its place in (the measure and the arrange ask for it), and takes its lead's picture, its place on the view's
+  links and its pointer look then. What the list shows, scrolls to and opens is as before (every item is still scrolled
+  to, [S-14810]). Still per item of the read: its item view stands, collapsed, past the card, and a table's columns are
+  its widest texts on any row ([S-16956]). Tests `ItemDueTests.S16639_`; `--check list-draw` holds 300 processes in a
+  process list card (its render state `many`) and fails when a read draws more items than the card holds, or shows an
+  item that is not its place's.
 - **[S-16636]** **One list config shape** (`IItemList`, `IItemChoice`): the devices hidden (by id: a drive's root, a device's
   endpoint id), the user's order, the style, the gap, the rows; the same lines on every list's page (`ItemMenuLines.List`):
   **Shown and order** ([S-16671]), **Each item shows** ([S-16672]), **Gap between items** ([S-16673]; a table's **Column

@@ -19,7 +19,8 @@ namespace Themia.Sdk.WinUI.Items;
 /// the block gap between them; a table's column titles over its rows. It stands on the card's top edge
 /// (<see cref="ListEdge"/>) and runs to its foot and both sides (WR-1, WR-3). The items past the card are scrolled to by whole
 /// items (<see cref="ItemScroll"/>: the wheel and the touchpad a line a notch, the keys), the rows fading at the foot while
-/// more are below. An item a click acts on lights under the pointer and pressed (the item layer's row fill, WR-13, WR-92; only
+/// more are below. [S-16639] It draws the items its card holds and no other: a read makes every item due
+/// (<see cref="ItemDue"/>), and one is drawn as its place comes into the card. An item a click acts on lights under the pointer and pressed (the item layer's row fill, WR-13, WR-92; only
 /// its fill changes, WR-12, and only its own box, never the gap), opens on a click, shows its menu on a right click, and takes the keys
 /// (the arrows walk, Page Up/Down a page, Home/End, Enter opens, the Menu key its menu, Delete its own step, Escape lets
 /// go). With the gap on it names its items' boxes as the card's grounds (<see cref="Grounds"/>).
@@ -44,6 +45,15 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private ItemView? _pressed;
     private double _statusRoom;
     private ItemView? _roomed;
+
+    /// <summary>[S-16639] The items of this read not drawn yet: one is drawn when its place comes into the card.</summary>
+    private readonly ItemDue _due = new();
+
+    /// <summary>[S-17181] The items whose ends are held to one width, in their order: the ones the card held when it was set.</summary>
+    private int[] _evened = [];
+
+    /// <summary>[S-17181] An item was drawn since the ends were held: its end may be the widest now.</summary>
+    private bool _unevened;
 
     /// <summary>WR-44, WR-46: the state the list is in with nothing to list (null: it lists its items).</summary>
     private ItemListState? _state;
@@ -96,7 +106,10 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>[S-16952] A part's words over its table column; null: no titles.</summary>
     public Func<ItemPart, string>? PartTitle { get; set; }
 
-    /// <summary>[S-11950] A drawn item's place on the view's links (its key lit and published); called again on every draw.</summary>
+    /// <summary>
+    /// [S-11950] A drawn item's place on the view's links (its key lit and published); called again on every draw. [S-16639]
+    /// Only an item the card holds is drawn: one past it is decorated when a scroll or a resize brings it in.
+    /// </summary>
     public Action<Item, FrameworkElement>? Decorate { get; set; }
 
     /// <summary>[S-11950] The items are drawn again: what was decorated is forgotten first.</summary>
@@ -360,32 +373,60 @@ public sealed partial class ItemList : Panel, IStatusRoom
     public IReadOnlyList<DipRect>? ViewGrounds => Grounds?.Select(r => new DipRect(r.X + Margin.Left, r.Y + Margin.Top, r.Width, r.Height)).ToList();
 
     /// <summary>
-    /// Every item shown again: a table's columns from its texts as they are now; [S-17181] where the columns are even, every
-    /// List or Column list item's end held to the widest of them.
+    /// [S-16639] The items are to draw again: a table's columns from their texts as they are now, and every item due. The ones
+    /// the card holds are drawn at once (a read changes them in place, before the next layout); one past it is drawn when a
+    /// scroll or a resize brings its place into the card (<see cref="Bring"/>, from the measure and the arrange).
     /// </summary>
     private void Draw()
     {
-        var draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = 0 };
-        _draw = draw;
-        for (var i = 0; i < _items.Count; i++)
+        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = 0 };
+        _due.Reset(Math.Min(_items.Count, _views.Count));
+        _evened = [];
+        _unevened = true;
+        ShowTitles(_draw);
+
+        // Never arranged yet: the first measure draws what its box holds.
+        if (_arranged.Width > 0 && _arranged.Height > 0)
         {
-            _views[i].Show(_items[i], draw);
+            Bring(LayIn(_arranged.Width, _arranged.Height), even: true);
+        }
+    }
+
+    /// <summary>
+    /// [S-16639] Draw the items <paramref name="lay"/> places that are still due. <paramref name="even"/> (the card's own
+    /// lay: a read, the arrange): [S-17181] where the columns are even, every List or Column list item the card holds has its
+    /// end held to the widest end among them, set again when an item was drawn or other items stand in the card. Returns
+    /// whether an item was drawn or an end held anew: those items are to measure again.
+    /// </summary>
+    private bool Bring(ItemLay lay, bool even)
+    {
+        var placed = lay.Boxes.Where(b => b.Index < _views.Count && b.Index < _items.Count).Select(b => b.Index).ToArray();
+        var drawn = _due.Take(placed);
+        foreach (var i in drawn)
+        {
+            _views[i].Show(_items[i], _draw);
             Paint(_views[i]);
             Decorate?.Invoke(_items[i], _views[i]);
             Preview(_views[i]);
         }
 
-        if (draw.Shape.Even && ItemDensities.IsRow(_style) && _items.Count > 1)
+        _unevened |= drawn.Count > 0;
+        if (!even || !_draw.Shape.Even || !ItemDensities.IsRow(_style) || _items.Count <= 1
+            || (!_unevened && placed.AsSpan().SequenceEqual(_evened)))
         {
-            var end = ItemLayout.EvenEnd(_views.Take(_items.Count).Select(v => v.EndWidth()));
-            _draw = draw with { EndWidth = end };
-            foreach (var view in _views)
-            {
-                view.HoldEnd(end);
-            }
+            return drawn.Count > 0;
         }
 
-        ShowTitles(draw);
+        var end = ItemLayout.EvenEnd(placed.Select(i => _views[i].EndWidth()));
+        _draw = _draw with { EndWidth = end };
+        foreach (var i in placed)
+        {
+            _views[i].HoldEnd(end);
+        }
+
+        _evened = placed;
+        _unevened = false;
+        return true;
     }
 
     /// <summary>The card's box: the items are laid in it from its top edge (the list stands the inset over the view).</summary>
@@ -493,6 +534,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         // The measure's own lay: the arranged one (what the grounds are) is the arrange's alone.
         var lay = LayIn(width, height);
+
+        // [S-16639] An item whose place came into the box (the first layout, a resize) is drawn before it is measured.
+        Bring(lay, even: false);
         var sizes = new Size[_views.Count];
         foreach (var box in lay.Boxes.Where(b => b.Index < sizes.Length))
         {
@@ -519,11 +563,24 @@ public sealed partial class ItemList : Panel, IStatusRoom
         var down = !_lay.Across;
         var viewBottom = _lay.Header + _lay.Viewport;
         var more = _state is null && _lay.First < _lay.LastFirst;
-        foreach (var box in _lay.Boxes.Where(b => b.Index < _views.Count))
+        var boxes = _lay.Boxes.Where(b => b.Index < _views.Count).ToList();
+        foreach (var box in boxes)
+        {
+            shown[box.Index] = true;
+            _views[box.Index].Visibility = Visibility.Visible;
+        }
+
+        // [S-16639] An item a scroll brought in (or one this box holds and the measure's did not) is drawn here, and with
+        // [S-17181] the ends held anew every item the card holds is measured again in its box before it is arranged.
+        var late = Bring(_lay, even: true);
+        foreach (var box in boxes)
         {
             var view = _views[box.Index];
-            shown[box.Index] = true;
-            view.Visibility = Visibility.Visible;
+            if (late)
+            {
+                view.Measure(new Size(box.Width, box.Height));
+            }
+
             view.Arrange(new Rect(box.X, box.Y, box.Width, box.Height));
 
             // [S-1281] The rows near the foot fade while more are below, as the kit's lists do.
