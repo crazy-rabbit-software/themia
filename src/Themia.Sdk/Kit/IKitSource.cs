@@ -46,6 +46,9 @@ public sealed record KitRead(
     /// <summary>[S-9919] Where the user widens what an account may read, for a service that grants per resource; null otherwise.</summary>
     public Uri? GrantPage { get; init; }
 
+    /// <summary>[S-3567] The ids of the signed-in accounts that have the widget's category switched off (WR-106): a widget naming only those says so.</summary>
+    public IReadOnlyList<string> SwitchedOff { get; init; } = [];
+
     /// <summary>[S-7064] The header badge's count (unread mail, open tasks), or null for none.</summary>
     public long? Count { get; init; }
 

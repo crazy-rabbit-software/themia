@@ -117,7 +117,8 @@ public static class KitScreens
         string emptySentence,
         string? noMatchSentence = null,
         Uri? grantPage = null,
-        DateTimeOffset? now = null)
+        DateTimeOffset? now = null,
+        IReadOnlyCollection<string>? switchedOff = null)
     {
         ArgumentNullException.ThrowIfNull(chosen);
         ArgumentNullException.ThrowIfNull(outcomes);
@@ -125,7 +126,7 @@ public static class KitScreens
 
         if (accounts is not null && AccountScreen(locale, accounts, chosen) is { } accountScreen)
         {
-            return accountScreen.Kind == KitScreenKind.Forbidden ? accountScreen with { Grant = grantPage } : accountScreen;
+            return accountScreen.Kind == KitScreenKind.Forbidden ? accountScreen with { Grant = grantPage } : SwitchedOff(locale, accountScreen, chosen, switchedOff ?? []);
         }
 
         var failed = outcomes.Where(o => FetchState.IsFailure(o.Status)).ToList();
@@ -157,6 +158,23 @@ public static class KitScreens
             Grant = refused ? grantPage : null,
             Details = problems,
         };
+    }
+
+    /// <summary>
+    /// [S-3567] The accounts a widget names are gone from what feeds it, and one of them is signed in with the widget's
+    /// category switched off (WR-106, <c>AccountCategories.SwitchedOff</c>): the screen says the category is off, not that
+    /// the account is signed out, with the same way to settings › Accounts. Any other screen stays as it is.
+    /// </summary>
+    /// <param name="switchedOff">The ids of the signed-in accounts that have the widget's category switched off.</param>
+    public static KitScreen SwitchedOff(Locale locale, KitScreen screen, IReadOnlyList<string> chosen, IReadOnlyCollection<string> switchedOff)
+    {
+        ArgumentNullException.ThrowIfNull(screen);
+        ArgumentNullException.ThrowIfNull(chosen);
+        ArgumentNullException.ThrowIfNull(switchedOff);
+
+        return screen.Kind == KitScreenKind.AccountsGone && chosen.Any(switchedOff.Contains)
+            ? new KitScreen(KitScreenKind.AccountsGone, Strings.Get(locale, Str.Kit_CategoryOff), true, [])
+            : screen;
     }
 
     /// <summary>[S-7041] The accounts a widget reads: every one offering its need when it names none, else the ones it names that are still signed in.</summary>

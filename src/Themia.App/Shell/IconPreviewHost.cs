@@ -29,6 +29,8 @@ internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk) : I
 
     public IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> AccountsWith(FeatureId feature) => inner.AccountsWith(feature);
 
+    public IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> AccountsSwitchedOff(FeatureId feature) => inner.AccountsSwitchedOff(feature);
+
     public IRecycleBin RecycleBin => inner.RecycleBin;
 
     public IPowerBackend Power => inner.Power;

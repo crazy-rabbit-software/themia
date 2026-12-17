@@ -25,6 +25,31 @@ public sealed class KitAccountWidgetTests
     }
 
     [Fact]
+    public void S3567_a_widget_naming_an_account_with_its_category_switched_off_says_so_not_signed_out()
+    {
+        KitAccount[] accounts = [new("work", "Work")];
+        var gone = Strings.Get(Locale.En, Str.Kit_AccountsGone);
+        var off = Strings.Get(Locale.En, Str.Kit_CategoryOff);
+
+        var switched = KitScreens.Decide(Locale.En, accounts, ["home"], [], 0, "Empty", switchedOff: ["home"]);
+        Assert.Equal((KitScreenKind.AccountsGone, off, true), (switched.Kind, switched.Sentence, switched.OffersAccounts));
+
+        // Signed out, or nothing switched off: the accounts gone, as before.
+        Assert.Equal(gone, KitScreens.Decide(Locale.En, accounts, ["home"], [], 0, "Empty").Sentence);
+        Assert.Equal(gone, KitScreens.Decide(Locale.En, accounts, ["home"], [], 0, "Empty", switchedOff: ["other"]).Sentence);
+
+        // One of the named accounts switched off, another signed out: switching it on brings data back, so that is said.
+        Assert.Equal(off, KitScreens.Decide(Locale.En, accounts, ["gone", "home"], [], 0, "Empty", switchedOff: ["home"]).Sentence);
+
+        // Any other screen is left as it is: an account still read, every account (no choice), a problem.
+        Assert.Equal(KitScreenKind.Items, KitScreens.Decide(Locale.En, accounts, ["work", "home"], [new("Work", FetchStatus.Ok)], 2, "Empty", switchedOff: ["home"]).Kind);
+        var problem = new KitScreen(KitScreenKind.Problem, "x", false, []);
+        Assert.Same(problem, KitScreens.SwitchedOff(Locale.En, problem, ["home"], ["home"]));
+        var goneScreen = new KitScreen(KitScreenKind.AccountsGone, gone, true, []);
+        Assert.Same(goneScreen, KitScreens.SwitchedOff(Locale.En, goneScreen, [], ["home"]));
+    }
+
+    [Fact]
     public void S7050_a_kit_configs_choices_are_its_fields_by_default()
         => Assert.Equal(new KitChoices(KitShow.When), ((IKitConfig)new Fields()).Choices);
 

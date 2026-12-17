@@ -1,3 +1,4 @@
+using Themia.App.Services.Accounts;
 using Themia.Sdk;
 
 namespace Themia.Core.Accounts;
@@ -33,6 +34,16 @@ public static class AccountCategories
         ArgumentNullException.ThrowIfNull(offered);
         ArgumentNullException.ThrowIfNull(off);
         return off.IsEmpty ? offered : FeatureSet.Of(offered.Members.Where(f => !(off.Has(f) && All.Contains(f))));
+    }
+
+    /// <summary>
+    /// [S-3567] The signed-in accounts whose provider offers <paramref name="category"/> and that have it switched off: a
+    /// widget that names one of them says the category is off, never that the account is signed out.
+    /// </summary>
+    public static IReadOnlyList<AccountInfo> SwitchedOff(IReadOnlyList<AccountInfo> accounts, FeatureId category)
+    {
+        ArgumentNullException.ThrowIfNull(accounts);
+        return [.. accounts.Where(a => a.Offered.Has(category) && !a.Features.Has(category))];
     }
 
     /// <summary>[S-3563] The switched-off set after one category's switch is flipped.</summary>
