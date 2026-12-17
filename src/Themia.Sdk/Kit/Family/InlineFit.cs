@@ -16,21 +16,61 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     public const double Tolerance = 0.75;
 
     /// <summary>
-    /// [S-15793] Where the platform's text box stands its baseline under its top, a fraction of its size: measured on the
-    /// renders (a Body box of 14 inked "Northwind" 1.2 DIP over the same words on their line of 20, whose baseline stands at
-    /// <see cref="LineInk.FaceBaseline"/> of it; with this the box's words ink where the words do at 150 %, every pixel row).
+    /// [S-15793] How much lower than the face's own line the platform's box stands its text, a fraction of the size: measured
+    /// on the renders (Segoe UI Variable's Body box of 14 stands its baseline at 15.26, the face's ascent 15.11; with it a
+    /// Body box inks its words every pixel row where they do at 150 %, in Segoe UI Variable and in Georgia).
     /// </summary>
-    public const double BoxBaseline = 1.09;
+    public const double BoxDrop = 0.011;
 
     /// <summary>
     /// [S-15793] How far the box's text moves down to stand on its words' baseline (WR-12: "An inline input stands in exactly
-    /// the box of what it replaces"): their line's baseline less the box's own, for words of <paramref name="fontSize"/> on a
-    /// line <paramref name="lineHeight"/> tall; never up.
+    /// the box of what it replaces"; WR-111: "the add task button input field changes the font type when clicked"): the
+    /// platform's box stands its baseline at its face's own ascent under its top, the words' line at the share of their line
+    /// the face's line gives it, so the shift is the same text's ink top in the words' line (<paramref name="inLine"/>) less
+    /// its ink top in the face's own line (<paramref name="natural"/>), measured on the face itself: Segoe UI Variable's 0.7
+    /// on a Body line, a serif's 3.3 (it had stood 3.3 DIP high in every font but Segoe's, whose number was fixed), less
+    /// <see cref="BoxDrop"/> of the words' <paramref name="fontSize"/>; never up.
     /// </summary>
-    public static double BaselineShift(double lineHeight, double fontSize)
+    public static double BaselineShift(LineInk inLine, LineInk natural, double fontSize)
     {
-        var shift = (LineInk.FaceBaseline * lineHeight) - (BoxBaseline * fontSize);
+        var shift = inLine.Over - natural.Over - (BoxDrop * fontSize);
         return double.IsFinite(shift) ? Math.Max(0, shift) : 0;
+    }
+
+    /// <summary>
+    /// [S-15793] The box's text is set in its words' type (WR-111): the face DirectWrite draws, the size and the weight. A
+    /// finding for each that differs.
+    /// </summary>
+    public static IEnumerable<string> Typed(InlineType words, InlineType box)
+    {
+        if (!string.Equals(words.Face, box.Face, StringComparison.OrdinalIgnoreCase))
+        {
+            yield return $"the box's face {box.Face} is not its words' {words.Face}";
+        }
+
+        if (!Near(words.Size, box.Size))
+        {
+            yield return $"the box's size {box.Size:0.#} is not its words' {words.Size:0.#}";
+        }
+
+        if (words.Weight != box.Weight)
+        {
+            yield return $"the box's weight {box.Weight} is not its words' {words.Weight}";
+        }
+    }
+
+    /// <summary>
+    /// [S-15793] The box's text inks where and as wide as its words did (WR-111): the same words drawn at rest and in the open
+    /// box, their ink's edges within <paramref name="pixel"/> (a device pixel in DIPs) of each other. A different face, size,
+    /// weight, width or baseline moves an edge; null is the rule kept.
+    /// </summary>
+    public static string? Inked(InkEdges words, InkEdges box, double pixel)
+    {
+        var near = pixel + 0.01;
+        return Math.Abs(words.Left - box.Left) <= near && Math.Abs(words.Top - box.Top) <= near
+            && Math.Abs(words.Right - box.Right) <= near && Math.Abs(words.Bottom - box.Bottom) <= near
+            ? null
+            : $"the box's text inks {box} where its words inked {words}";
     }
 
     /// <summary>The box for words whose line is <paramref name="lineHeight"/>, taking <paramref name="lines"/> of them (at least one).</summary>
@@ -119,6 +159,12 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
         var gone = rest.Where(p => !drawn.ContainsKey(p.Key)).ToList();
         InlinePart? words = box is { } over && gone.Where(p => p.Overlap(over) > 0).ToList() is { Count: > 0 } covered ? covered.MaxBy(p => p.Overlap(over)) : null;
 
+        // [S-15793] The box's text in the type of the words it stands in for (WR-111).
+        if (box is { Type: { } boxType } && words is { Type: { } wordsType })
+        {
+            findings.AddRange(Typed(wordsType, boxType));
+        }
+
         if (box is { } stands && words is { } replaced
             && (!Near(stands.X, replaced.X) || !Near(stands.Y, replaced.Y) || !Near(stands.Height, replaced.Height) || stands.Width < replaced.Width - Tolerance))
         {
@@ -187,7 +233,8 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
 /// [S-13950] One drawn part as the inline check sees it: what it is (its kind and words, numbered when they repeat), its box
 /// in the card, and whether it is one of a list's (inside the list's viewport).
 /// </summary>
-public readonly record struct InlinePart(string Key, double X, double Y, double Width, double Height, bool Listed = false)
+/// <param name="Type">A text's type (the words', or the box's text): what <see cref="InlineFit.Typed"/> compares.</param>
+public readonly record struct InlinePart(string Key, double X, double Y, double Width, double Height, bool Listed = false, InlineType? Type = null)
 {
     /// <summary>The box, as a finding prints it.</summary>
     public string Box => $"({X:0.#},{Y:0.#} {Width:0.#}x{Height:0.#})";
@@ -196,4 +243,16 @@ public readonly record struct InlinePart(string Key, double X, double Y, double 
     public double Overlap(InlinePart other)
         => Math.Max(0, Math.Min(X + Width, other.X + other.Width) - Math.Max(X, other.X))
             * Math.Max(0, Math.Min(Y + Height, other.Y + other.Height) - Math.Max(Y, other.Y));
+}
+
+/// <summary>[S-15793] A text's type as the inline check compares it: the face DirectWrite draws (<c>InkMeter.FaceOf</c>), size, weight.</summary>
+public readonly record struct InlineType(string Face, double Size, int Weight)
+{
+    public override string ToString() => $"{Face} {Size:0.#} {Weight}";
+}
+
+/// <summary>[S-15793] The edges of a text's ink in its card, in DIPs, as the inline check measures them on its pixels.</summary>
+public readonly record struct InkEdges(double Left, double Top, double Right, double Bottom)
+{
+    public override string ToString() => $"({Left:0.#},{Top:0.#} to {Right:0.#},{Bottom:0.#})";
 }

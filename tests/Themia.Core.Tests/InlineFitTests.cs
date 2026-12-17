@@ -267,12 +267,49 @@ public class InlineFitTests
     [Fact]
     public void S15793_the_boxs_text_moves_down_onto_its_words_baseline_never_up()
     {
-        // A Body line (14 on 20): its baseline at 16, the platform's box's at 15.26: 0.74 down.
-        Assert.Equal((0.8 * 20) - (InlineFit.BoxBaseline * 14), InlineFit.BaselineShift(20, 14), 6);
-        Assert.True(InlineFit.BaselineShift(20, 14) is > 0.5 and < 1);
+        // Segoe UI Variable's capital on a Body line of 20 (as the meter measures it) and in its own line: 0.97 down.
+        Assert.Equal(1.12 - (InlineFit.BoxDrop * 14), InlineFit.BaselineShift(new LineInk(6.42, 3.77), new LineInk(5.30, 3.51), 14), 6);
+        Assert.True(InlineFit.BaselineShift(new LineInk(6.42, 3.77), new LineInk(5.30, 3.51), 14) is > 0.9 and < 1.0);
+
+        // A serif (Georgia) stands its ink much higher in its own line: 3.15 down, not Segoe's number.
+        Assert.True(InlineFit.BaselineShift(new LineInk(6.44, 3.86), new LineInk(3.14, 3.07), 14) is > 3.1 and < 3.2);
 
         // Words whose box would stand lower than their line: no shift up; nonsense: none.
-        Assert.Equal(0, InlineFit.BaselineShift(10, 14));
-        Assert.Equal(0, InlineFit.BaselineShift(double.NaN, 14));
+        Assert.Equal(0, InlineFit.BaselineShift(new LineInk(1, 9), new LineInk(3, 4), 14));
+        Assert.Equal(0, InlineFit.BaselineShift(new LineInk(double.NaN, 9), new LineInk(3, 4), 14));
+    }
+
+    private static readonly InlineType Body = new("Segoe UI Variable Text", 14, 400);
+
+    [Fact]
+    public void S15793_a_box_in_its_words_type_is_no_finding()
+    {
+        var box = new InlinePart("box", 36, 196, 252, 20, Type: Body);
+
+        Assert.Empty(InlineFit.Typed(Body, Body));
+        Assert.Empty(InlineFit.Judge(Card, Card, box, [.. Rest.SkipLast(1), Line with { Type = Body }], [Scroll, LastTask, AddRow, Plus]));
+    }
+
+    [Fact]
+    public void S15793_a_box_in_another_face_size_or_weight_is_a_finding()
+    {
+        // WR-111 (owner, 2026-12-17: "the add task button input field changes the font type when clicked").
+        var box = new InlinePart("box", 36, 196, 252, 20, Type: new InlineType("Segoe UI", 15, 600));
+
+        Assert.Equal(
+            ["the box's face Segoe UI is not its words' Segoe UI Variable Text", "the box's size 15 is not its words' 14", "the box's weight 600 is not its words' 400"],
+            InlineFit.Judge(Card, Card, box, [.. Rest.SkipLast(1), Line with { Type = Body }], [Scroll, LastTask, AddRow, Plus]));
+    }
+
+    [Fact]
+    public void S15793_a_box_whose_text_inks_where_its_words_did_is_no_finding()
+        => Assert.Null(InlineFit.Inked(new InkEdges(37.3, 200.7, 101.2, 210.5), new InkEdges(37.3, 201.3, 101.6, 210.5), 2 / 3.0));
+
+    [Fact]
+    public void S15793_a_box_whose_text_inks_higher_or_narrower_than_its_words_is_a_finding()
+    {
+        // The serif look's box (3.3 high) and the Harbor look's Bahnschrift drawn narrower by the platform's box.
+        Assert.NotNull(InlineFit.Inked(new InkEdges(37.3, 200.7, 101.2, 210.5), new InkEdges(37.3, 197.4, 101.2, 207.2), 2 / 3.0));
+        Assert.NotNull(InlineFit.Inked(new InkEdges(37.3, 200.7, 147.9, 210.5), new InkEdges(37.3, 200.7, 144.6, 210.5), 2 / 3.0));
     }
 }

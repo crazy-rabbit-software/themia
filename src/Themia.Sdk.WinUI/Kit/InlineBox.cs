@@ -51,7 +51,8 @@ public sealed partial class InlineBox : TextBox
 
         // What the platform's box adds around its text, gone: the minimums (32 tall, 64 wide), the padding, the frame;
         // its height is the words' line (WinUI's own line of Body is 19.3, inside it).
-        var fit = InlineFit.Of(words.LineHeight > 0 ? words.LineHeight : FamilyType.LineOf(words.FontSize));
+        var line = words.LineHeight > 0 ? words.LineHeight : FamilyType.LineOf(words.FontSize);
+        var fit = InlineFit.Of(line);
         MinHeight = 0;
         MinWidth = 0;
         if (fit.Height > 0)
@@ -59,8 +60,9 @@ public sealed partial class InlineBox : TextBox
             Height = fit.Height;
         }
 
-        // [S-15793] The box's text on its words' baseline: the platform's box stands it higher in a line of the same height.
-        Padding = new Thickness(0, InlineFit.BaselineShift(words.LineHeight > 0 ? words.LineHeight : FamilyType.LineOf(words.FontSize), words.FontSize), 0, 0);
+        // [S-15793] The box's text on its words' baseline: the platform's box stands it at its face's ascent, higher in a line
+        // of the same height; how much higher is the face's own (WR-111: a design's serif stood 3.3 DIP high).
+        Padding = new Thickness(0, BaselineShift(words, line), 0, 0);
         BorderThickness = new Thickness(0);
         Background = Family.Brush(ColourRole.Clear);
 
@@ -82,6 +84,23 @@ public sealed partial class InlineBox : TextBox
         // scrolled a folder's tiles by 2.
         BringIntoViewRequested += OnBringIntoViewRequested;
     }
+
+    /// <summary>
+    /// [S-15793] How far <paramref name="words"/>' text stands lower in their line of <paramref name="line"/> than in their
+    /// face's own line, measured on a capital in their face, size and weight (the meter's DirectWrite; none: no shift).
+    /// </summary>
+    private static double BaselineShift(TextBlock words, double line)
+    {
+        var font = Themia.App.Widgets.Ink.FontOf(words.FontFamily);
+        var weight = words.FontWeight.Weight;
+        return InkMeter.Measure(new InkText(Capital, font, words.FontSize, weight, line)) is { } inLine
+            && InkMeter.Measure(new InkText(Capital, font, words.FontSize, weight, 0)) is { } natural
+            ? InlineFit.BaselineShift(inLine, natural, words.FontSize)
+            : 0;
+    }
+
+    /// <summary>The letter the baseline is measured on: any text gives the same difference, a capital never sits on nothing.</summary>
+    private const string Capital = "H";
 
     private static void OnBringIntoViewRequested(UIElement sender, BringIntoViewRequestedEventArgs args) => args.Handled = true;
 

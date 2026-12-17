@@ -1,7 +1,9 @@
 #if DEBUG
+using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
@@ -22,7 +24,10 @@ namespace Themia.App.Shell.Gallery;
 /// and closed again), one card at a time at the kind's min, natural and max, off-screen
 /// as <c>--render widget</c> does; measures every text, glyph, picture, row and list viewport in the card at rest and open
 /// (<see cref="Collect"/>), and judges them by <see cref="InlineFit.Judge"/>: the box is the box of the words it stands
-/// in for and nothing else moves, grows or goes. Writes one line per case (none: "ok", else FAIL and its findings), PASS or FAIL.
+/// in for and nothing else moves, grows or goes. [S-15793] The box's text is in its words' type (face, size, weight), and
+/// where it holds their very words (a rename, a title) it inks them where they inked, measured on the card's pixels
+/// (<see cref="InlineFit.Inked"/>); the boxes open are drawn again in a design font that is not Segoe UI's (the serif) (WR-111).
+/// Writes one line per case (none: "ok", else FAIL and its findings), PASS or FAIL.
 /// </summary>
 internal static class InlineCheckRender
 {
@@ -120,8 +125,13 @@ internal static class InlineCheckRender
             harness.UseServices(sampleMachine: false);
             var host = harness.CardHost();
 
-            foreach (var (name, styleName, rest, open, how) in Cases)
+            // [S-15793] The design's own font, then a serif one (WR-111): the platform's box draws a face its own way.
+            var serif = harness.Design.Clone();
+            serif.FontFamily = DesignLook.SerifFont;
+            foreach (var (name, styleName, rest, open, how, look) in Cases.Select(c => (c.Kind, c.Style, c.AtRest, c.Open, c.How, (DesignState?)null))
+                .Concat(Cases.Where(c => c.How == Judged.Open).Select(c => (c.Kind, c.Style, c.AtRest, c.Open, c.How, (DesignState?)serif))))
             {
+                DesignApplier.Apply(look ?? harness.Design);
                 if (!ModuleCatalog.TryFind(name, out var picked))
                 {
                     report.Fail($"{name}: no such kind");
@@ -133,14 +143,14 @@ internal static class InlineCheckRender
                 int? style = styleName is not null && WidgetStyles.Find(kind, styleName) is { } found ? found.Value : null;
                 foreach (var tier in SizeFit.CheckedAt(SizeFit.Of(kind, style)))
                 {
-                    var label = $"{name}{(styleName is null ? string.Empty : "/" + styleName)} {open} {tier.Name}";
+                    var label = $"{name}{(styleName is null ? string.Empty : "/" + styleName)} {open} {tier.Name}{(look is null ? string.Empty : " [serif]")}";
                     var before = await DrawAsync(page, host, kind, style, tier, rest).ConfigureAwait(true);
                     var after = await DrawAsync(page, host, kind, style, tier, open).ConfigureAwait(true);
                     IReadOnlyList<string> findings = (how, after.Box) switch
                     {
                         (Judged.Closed or Judged.Rests, not null) => ["a box is still open"],
                         (Judged.Open or Judged.Filters, null) => ["no box is open"],
-                        _ => InlineFit.Judge(before.Card, after.Card, after.Box, before.Parts, after.Parts, filters: how == Judged.Filters),
+                        _ => [.. InlineFit.Judge(before.Card, after.Card, after.Box, before.Parts, after.Parts, filters: how == Judged.Filters), .. Inked(before, after)],
                     };
                     findingCount += findings.Count;
                     if (findings.Count == 0)
@@ -164,8 +174,78 @@ internal static class InlineCheckRender
         return await report.FinishAsync().ConfigureAwait(true);
     }
 
+    /// <summary>
+    /// [S-15793] A box holding its words' very text (a rename, a title) inks them where the words inked at rest (WR-111): the
+    /// ink's edges in the words' box at rest and in the box open, on the card's pixels; null where the box holds other words.
+    /// </summary>
+    private static IEnumerable<string> Inked(Drawn rest, Drawn open)
+    {
+        if (open is not { Box: { } box, BoxText: { Length: > 0 } text, Pixels: { } openPixels } || rest.Pixels is not { } restPixels
+            || rest.Parts.FirstOrDefault(p => p.Key == "text " + text) is not { Width: > 0 } words || rest.Trimmed.Contains(words.Key))
+        {
+            yield break;
+        }
+
+        if (InkOf(restPixels, words) is { } was && InkOf(openPixels, box) is { } now && InlineFit.Inked(was, now, 1 / openPixels.Scale) is { } finding)
+        {
+            yield return finding;
+        }
+    }
+
+    /// <summary>The card's pixels: premultiplied BGRA rows, and device pixels per DIP.</summary>
+    private sealed record Pixels(byte[] Bgra, int Width, int Height, double Scale);
+
+    /// <summary>What a card drew: its size, its parts, its open box and the box's text (null where it is wider than the box), and its pixels.</summary>
+    /// <param name="Trimmed">The texts cut with their ellipsis (the box holds their whole words, which ink further) or struck
+    /// through (a done item's line, which the box does not draw): their ink is not the box's to match.</param>
+    private sealed record Drawn((double Width, double Height) Card, List<InlinePart> Parts, InlinePart? Box, string? BoxText, Pixels? Pixels, HashSet<string> Trimmed);
+
+    /// <summary>
+    /// The edges of the ink inside <paramref name="part"/>'s box (pixels standing off the box's commonest colour), in DIPs; the
+    /// caret left out (a column inked down most of the box's height). Null where nothing is inked.
+    /// </summary>
+    private static InkEdges? InkOf(Pixels pixels, InlinePart part)
+    {
+        var x0 = Math.Max(0, (int)Math.Floor(part.X * pixels.Scale));
+        var y0 = Math.Max(0, (int)Math.Floor(part.Y * pixels.Scale));
+        var x1 = Math.Min(pixels.Width, (int)Math.Ceiling((part.X + part.Width) * pixels.Scale));
+        var y1 = Math.Min(pixels.Height, (int)Math.Ceiling((part.Y + part.Height) * pixels.Scale));
+        if (x1 <= x0 || y1 <= y0)
+        {
+            return null;
+        }
+
+        int Shade(int x, int y)
+        {
+            var i = ((y * pixels.Width) + x) * 4;
+            return (pixels.Bgra[i] + (2 * pixels.Bgra[i + 1]) + pixels.Bgra[i + 2] + pixels.Bgra[i + 3]) / 5;
+        }
+
+        var ground = Enumerable.Range(y0, y1 - y0).SelectMany(y => Enumerable.Range(x0, x1 - x0).Select(x => Shade(x, y)))
+            .GroupBy(v => v).MaxBy(g => g.Count())!.Key;
+        const int InkStep = 40;
+        int? left = null, top = null, right = null, bottom = null;
+        for (var x = x0; x < x1; x++)
+        {
+            var rows = Enumerable.Range(y0, y1 - y0).Where(y => Math.Abs(Shade(x, y) - ground) > InkStep).ToList();
+            if (rows.Count == 0 || rows.Count >= 0.85 * (y1 - y0))
+            {
+                continue;
+            }
+
+            left ??= x;
+            right = x;
+            top = Math.Min(top ?? int.MaxValue, rows[0]);
+            bottom = Math.Max(bottom ?? int.MinValue, rows[^1]);
+        }
+
+        return left is { } l && top is { } t && right is { } r && bottom is { } b
+            ? new InkEdges(l / pixels.Scale, t / pixels.Scale, (r + 1) / pixels.Scale, (b + 1) / pixels.Scale)
+            : null;
+    }
+
     /// <summary>One card of <paramref name="kind"/> at <paramref name="tier"/> in <paramref name="state"/>: its size, its parts and its open box.</summary>
-    private static async Task<((double Width, double Height) Card, List<InlinePart> Parts, InlinePart? Box)> DrawAsync(
+    private static async Task<Drawn> DrawAsync(
         Canvas page, NoticeRender.RenderCardHost host, WidgetId kind, int? style, CheckedSize tier, string state)
     {
         var cards = new List<WidgetCard>();
@@ -188,8 +268,22 @@ internal static class InlineCheckRender
 
             await RenderHarness.SettleAsync(page, what).ConfigureAwait(true);
             card.UpdateLayout();
-            var (parts, box) = Collect(card);
-            return ((card.ActualWidth, card.ActualHeight), parts, box);
+            var (parts, box, trimmed) = Collect(card);
+            // The box's words unselected for the pixels (a rename opens with them all selected): their ink, not the highlight.
+            if (Find<TextBox>(card) is { SelectionLength: > 0 } selected)
+            {
+                selected.Select(selected.Text.Length, 0);
+                card.UpdateLayout();
+            }
+
+            var bitmap = new RenderTargetBitmap();
+            await bitmap.RenderAsync(card);
+            var bgra = (await bitmap.GetPixelsAsync()).ToArray();
+            var pixels = card.ActualWidth > 0 ? new Pixels(bgra, bitmap.PixelWidth, bitmap.PixelHeight, bitmap.PixelWidth / card.ActualWidth) : null;
+            // A box whose words are wider than it scrolls them to its caret at their end: another stretch of them than the words show.
+            var open = Find<TextBox>(card);
+            var whole = open is not null && !Wider(open) ? open.Text : null;
+            return new Drawn((card.ActualWidth, card.ActualHeight), parts, box, whole, pixels, trimmed);
         }
         finally
         {
@@ -206,20 +300,54 @@ internal static class InlineCheckRender
     /// Every text, glyph, picture, row and list viewport drawn in the card's view, by what it is and says (numbered where that repeats),
     /// with its box in the card; and the open text or search box, whose own parts are its and not counted.
     /// </summary>
-    private static (List<InlinePart> Parts, InlinePart? Box) Collect(WidgetCard card)
+    /// <summary>Whether <paramref name="box"/>'s words in its type are wider than it.</summary>
+    private static bool Wider(TextBox box)
+    {
+        var words = new TextBlock { Text = box.Text, FontFamily = box.FontFamily, FontSize = box.FontSize, FontWeight = box.FontWeight, CharacterSpacing = box.CharacterSpacing };
+        words.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return words.DesiredSize.Width > box.ActualWidth;
+    }
+
+    /// <summary>The first shown <typeparamref name="T"/> under <paramref name="node"/>, or null.</summary>
+    private static T? Find<T>(DependencyObject node)
+        where T : DependencyObject
+    {
+        if (node is UIElement { Visibility: not Visibility.Visible })
+        {
+            return null;
+        }
+
+        if (node is T found)
+        {
+            return found;
+        }
+
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+        {
+            if (Find<T>(VisualTreeHelper.GetChild(node, i)) is { } inner)
+            {
+                return inner;
+            }
+        }
+
+        return null;
+    }
+
+    private static (List<InlinePart> Parts, InlinePart? Box, HashSet<string> Trimmed) Collect(WidgetCard card)
     {
         var parts = new List<InlinePart>();
         var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        var trimmed = new HashSet<string>(StringComparer.Ordinal);
         InlinePart? box = null;
         if (card.View is DependencyObject view)
         {
-            Walk(card, view, parts, seen, ref box, listed: false);
+            Walk(card, view, parts, seen, trimmed, ref box, listed: false);
         }
 
-        return (parts, box);
+        return (parts, box, trimmed);
     }
 
-    private static void Walk(WidgetCard card, DependencyObject node, List<InlinePart> parts, Dictionary<string, int> seen, ref InlinePart? box, bool listed)
+    private static void Walk(WidgetCard card, DependencyObject node, List<InlinePart> parts, Dictionary<string, int> seen, HashSet<string> trimmed, ref InlinePart? box, bool listed)
     {
         if (node is UIElement { Visibility: not Visibility.Visible })
         {
@@ -229,7 +357,7 @@ internal static class InlineCheckRender
         // The box: a text box, or the one search box whole (the line's magnifier is the line's own).
         if (node is TextBox or AutoSuggestBox or SearchBox)
         {
-            box ??= Place(card, (FrameworkElement)node, "box", listed);
+            box ??= Place(card, (FrameworkElement)node, "box", listed) with { Type = node is TextBox text ? TypeOf(text.FontFamily, text.FontSize, text.FontWeight.Weight) : null };
             return;
         }
 
@@ -239,12 +367,20 @@ internal static class InlineCheckRender
             var counted = listed ? "listed " + key : key;
             var n = seen.GetValueOrDefault(counted);
             seen[counted] = n + 1;
-            parts.Add(Place(card, element, n == 0 ? key : $"{key} #{n + 1}", listed));
+            var part = Place(card, element, n == 0 ? key : $"{key} #{n + 1}", listed) with
+            {
+                Type = element is TextBlock words ? TypeOf(words.FontFamily, words.FontSize, words.FontWeight.Weight) : null,
+            };
+            parts.Add(part);
+            if (element is TextBlock { IsTextTrimmed: true } or TextBlock { TextDecorations: not Windows.UI.Text.TextDecorations.None })
+            {
+                trimmed.Add(part.Key);
+            }
         }
 
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
         {
-            Walk(card, VisualTreeHelper.GetChild(node, i), parts, seen, ref box, listed || Lists(node));
+            Walk(card, VisualTreeHelper.GetChild(node, i), parts, seen, trimmed, ref box, listed || Lists(node));
         }
     }
 
@@ -269,6 +405,9 @@ internal static class InlineCheckRender
         { Name: InlineFit.FootName } => InlineFit.FootKey,
         _ => null,
     };
+
+    /// <summary>[S-15793] A text's type: the face DirectWrite draws for its family at its size, its size and weight.</summary>
+    private static InlineType TypeOf(FontFamily? family, double size, int weight) => new(InkMeter.FaceOf(family?.Source, size), size, weight);
 
     private static InlinePart Place(WidgetCard card, FrameworkElement element, string key, bool listed)
     {
