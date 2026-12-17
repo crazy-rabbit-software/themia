@@ -223,10 +223,6 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         Show(box, takeKeys);
         ToolLine.Retip(_search, Str.Kit_HeadCloseSearch.Text());
-        if (_search.Child is FontIcon glyph)
-        {
-            glyph.Glyph = Glyphs.Dismiss;
-        }
 
         if (text.Length > 0)
         {
@@ -320,7 +316,10 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
     }
 
-    /// <summary>The title back in its place, the icon a search icon again, the keys let go.</summary>
+    /// <summary>
+    /// The title back in its place, the keys let go. The icon stays the search glyph open or closed (only its tip says Close
+    /// search): a glyph swapped would be a part gone from the head ([S-13950]).
+    /// </summary>
     private void StandOut()
     {
         if (_box is { } box)
@@ -331,10 +330,6 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
 
         ToolLine.Retip(_search, Str.Kit_HeadSearch.Text());
-        if (_search.Child is FontIcon glyph)
-        {
-            glyph.Glyph = Glyphs.Search;
-        }
     }
 
     /// <summary>The words again in the language now current.</summary>
