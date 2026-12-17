@@ -426,6 +426,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
     cover edge to edge with the Side's row under it or over its foot, the row keeping its size while only the cover
     grows; the natural 383 x 443 and 383 x 383 against 244 x 320 and 300 x 224; at the least the cover whole,
     156 x 216 and 156 x 156): "Looks good".
+  - 2026-12-17, "Habit history: keep today's grids, or take the single-metric version?" (its grids of days beside
+    the same habits as one single metric, the periods as the bars of the metric's graph, with no cell to click and no
+    view link): "Keep the grids". The habit history keeps its grids; it is not moved onto the metric bases, and the
+    single-metric version is not built in.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
