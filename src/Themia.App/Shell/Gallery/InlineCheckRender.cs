@@ -68,6 +68,13 @@ internal static class InlineCheckRender
         ("contacts", null, "sample", "title", Judged.Open),
         ("email", null, "sample", "title", Judged.Open),
         ("tasks", null, "sample", "title", Judged.Open),
+
+        // [S-3850] The add row on the card's foot with none, a few and more rows than fit, and under a section (WR-110).
+        ("tasks", null, "few", "few", Judged.Rests),
+        ("tasks", null, "empty", "empty", Judged.Rests),
+        ("tasks", null, "done", "done", Judged.Rests),
+        ("habitTracker", null, "few", "few", Judged.Rests),
+        ("habitTracker", null, "empty", "empty", Judged.Rests),
     ];
 
     /// <summary>How a case is judged.</summary>
@@ -81,6 +88,9 @@ internal static class InlineCheckRender
 
         /// <summary>Opened, typed in and closed: no box, nothing moved.</summary>
         Closed,
+
+        /// <summary>A state with no box at all, drawn twice: nothing moved, its list's foot on the card's foot ([S-3850]).</summary>
+        Rests,
     }
 
     public static RenderCommand Command { get; } = new(
@@ -128,8 +138,8 @@ internal static class InlineCheckRender
                     var after = await DrawAsync(page, host, kind, style, tier, open).ConfigureAwait(true);
                     IReadOnlyList<string> findings = (how, after.Box) switch
                     {
-                        (Judged.Closed, not null) => ["a box is still open"],
-                        (not Judged.Closed, null) => ["no box is open"],
+                        (Judged.Closed or Judged.Rests, not null) => ["a box is still open"],
+                        (Judged.Open or Judged.Filters, null) => ["no box is open"],
                         _ => InlineFit.Judge(before.Card, after.Card, after.Box, before.Parts, after.Parts, filters: how == Judged.Filters),
                     };
                     findingCount += findings.Count;

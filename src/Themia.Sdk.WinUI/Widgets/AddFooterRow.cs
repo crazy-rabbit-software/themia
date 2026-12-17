@@ -11,9 +11,9 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-3850] The one "Add …" row a list widget adds from (Habits, Tasks): a Row block ([S-6711]) of 32
-/// leading with the + glyph, its name the line ("Add a task") in the secondary role, right under the
-/// list's last row, the way a Windows 11 list ends in its add row ([S-12834]: the room left over is the
-/// foot's, never between the rows and the add row, WR-5). A tap
+/// leading with the + glyph, its name the line ("Add a task") in the secondary role, on the card's foot under the list
+/// (WR-110: "add task should be sticked to the bottom"; the room a short list leaves stands between its last row and the
+/// add row). A tap
 /// opens the widget's own text box in place of the line: the one <see cref="InlineBox"/>, standing in the
 /// line's words, so the row keeps its height, glyph, inset and type ([S-13950]); whether it shows at all is
 /// the widget's plan's (where it can add, [S-2440]).
@@ -33,7 +33,7 @@ public sealed class AddFooterRow
         _onAdd = onAdd;
         _row.LeadGlyph(Glyphs.Add);
 
-        // [S-12834] Right under the rows (the view lays it in the grid row after theirs; the foot takes the rest).
+        // [S-3850] On the card's foot (the view lays it in the grid row after the rows' room).
         Element = new Border
         {
             // [S-13950] The inline check knows a list's foot by this name: a search never drops it.
