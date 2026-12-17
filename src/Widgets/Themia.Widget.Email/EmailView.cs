@@ -78,7 +78,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
         _head.Renames = Rename;
         kit.List.Margin = default;
         kit.List.TakesStatus = false;
-        _binding.State.Margin = new Thickness(0, FamilySpace.Inset, 0, 0);
+        HeadView.Under(_binding.State);
         SetRow(_binding.Face, 1);
         SetRow(_binding.State, 1);
 

@@ -342,6 +342,17 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
     }
 
+    /// <summary>
+    /// [S-18801] Stand a kind's message (its state panel, the message base in place of its list) in the body under a head:
+    /// the message base lifts itself onto a card's top edge (<see cref="ListEdge"/>), which under a head is the head's band,
+    /// so the panel stands the inset lower and the message begins at the head's foot.
+    /// </summary>
+    public static void Under(FrameworkElement state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        state.Margin = new Thickness(0, FamilySpace.Inset, 0, 0);
+    }
+
     // ---- the row ------------------------------------------------------------------------------------
 
     /// <summary>[S-18800] The kit's status stands in the row before the search icon; the title ends before it.</summary>

@@ -177,8 +177,9 @@ internal sealed partial class FolderView
         // [S-1334] [S-6714] [S-15779] A folder with nothing to show says which state it is in the kit's state row where its
         // first item would be, its rows kept empty under it (WR-10).
         // [S-18670] The message stands in the list's place under the tool line, its box the list's (it keeps the inset inside):
-        // the panel stands the inset lower to take back the message's own lift onto a card's top edge (ListEdge).
-        _status = new KitStatePanel(Glyphs.Folder, _widgetHost) { Visibility = Visibility.Collapsed, Margin = new Thickness(0, FamilySpace.Inset, 0, 0) };
+        // the panel stands the inset lower to take back the message's own lift onto a card's top edge (HeadView.Under).
+        _status = new KitStatePanel(Glyphs.Folder, _widgetHost) { Visibility = Visibility.Collapsed };
+        HeadView.Under(_status);
         SetRow(_status, 3);
 
         Children.Add(_line);
