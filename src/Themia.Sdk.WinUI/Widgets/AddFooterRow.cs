@@ -36,6 +36,8 @@ public sealed class AddFooterRow
         // [S-12834] Right under the rows (the view lays it in the grid row after theirs; the foot takes the rest).
         Element = new Border
         {
+            // [S-13950] The inline check knows a list's foot by this name: a search never drops it.
+            Name = InlineFit.FootName,
             Child = _row,
             VerticalAlignment = VerticalAlignment.Top,
             Visibility = Visibility.Collapsed,

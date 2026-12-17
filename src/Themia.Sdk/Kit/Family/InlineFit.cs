@@ -50,8 +50,9 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     /// <para>
     /// A search that <paramref name="filters"/> what a list shows ([S-13950]: its words typed, or its line over the list's
     /// first line) changes what the list's rows say, never where they stand: the parts in a list (<see cref="InlinePart.Listed"/>)
-    /// are judged by their rows alone, each row drawn open standing on a row drawn at rest; everything round the list is
-    /// held to the rule above.
+    /// are judged by their rows alone, each row drawn open standing on a row drawn at rest; the list's foot (its add row,
+    /// <see cref="FootKey"/>) stays drawn while rows are shown, where it stood or right under the last row shown; everything
+    /// round the list is held to the rule above.
     /// </para>
     /// </summary>
     public static IReadOnlyList<string> Judge(
@@ -79,6 +80,28 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
                 if (!slots.Any(slot => Near(slot.X, row.X) && Near(slot.Y, row.Y) && Near(slot.Width, row.Width) && Near(slot.Height, row.Height)))
                 {
                     findings.Add($"a row {row.Box} stands on no row's place");
+                }
+            }
+
+            // A list's foot (its add row) is no row a search may drop: while rows are shown it is drawn, where it stood
+            // or right under the last row shown.
+            foreach (var foot in rest.Where(p => p.Listed && p.Key.StartsWith(FootKey, StringComparison.Ordinal)))
+            {
+                var now = open.Where(p => p.Listed && p.Key == foot.Key).ToList();
+                var shown = open.Where(p => p.Listed && p.Key.StartsWith(RowKey, StringComparison.Ordinal) && (now.Count == 0 || p.Overlap(now[0]) <= 0)).ToList();
+                if (shown.Count == 0)
+                {
+                    continue;
+                }
+
+                if (now.Count == 0)
+                {
+                    findings.Add($"the list's foot {foot.Box} is gone");
+                }
+                else if (!(Near(now[0].X, foot.X) && Near(now[0].Width, foot.Width) && Near(now[0].Height, foot.Height)
+                    && (Near(now[0].Y, foot.Y) || Near(now[0].Y, shown.Max(p => p.Y + p.Height)))))
+                {
+                    findings.Add($"the list's foot moved from {foot.Box} to {now[0].Box}, off the last row");
                 }
             }
 
@@ -121,6 +144,14 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
 
     /// <summary>The key of a list's viewport.</summary>
     public const string ScrollKey = "scroll";
+
+    /// <summary>
+    /// [S-13950] The key of a list's foot, its add row: a search may move it up under the last row it shows, never drop it.
+    /// </summary>
+    public const string FootKey = "foot";
+
+    /// <summary>[S-13950] The name the add row's element carries, by which the inline check knows a list's foot.</summary>
+    public const string FootName = "inline-foot";
 
     /// <summary>
     /// [S-13950] The name a view gives the area its items stand in when it is no list control (a fence's icon cells): the
