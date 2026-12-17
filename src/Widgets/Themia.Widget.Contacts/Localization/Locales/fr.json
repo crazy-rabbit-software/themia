@@ -3,7 +3,6 @@
   "apps.viewGrid": "Grille",
   "apps.viewList": "Liste",
   "contacts.noContacts": "Aucun contact trouvé.",
-  "contacts.searchPlaceholder": "Rechercher des contacts…",
   "ctxMenu.call": "Appeler",
   "ctxMenu.copyEmail": "Copier l’e-mail",
   "ctxMenu.copyName": "Copier le nom",

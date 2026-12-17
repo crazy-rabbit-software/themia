@@ -3,7 +3,6 @@
   "apps.viewGrid": "グリッド",
   "apps.viewList": "リスト",
   "contacts.noContacts": "連絡先が見つかりません。",
-  "contacts.searchPlaceholder": "連絡先を検索…",
   "ctxMenu.call": "通話",
   "ctxMenu.copyEmail": "メールアドレスをコピー",
   "ctxMenu.copyName": "名前をコピー",

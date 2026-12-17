@@ -28,20 +28,11 @@ public sealed class ContactsModule : IWidgetModule
         => AccountPages.Home(HostFeatures.Contacts, accountIds, accounts);
 
     /// <summary>
-    /// [S-16972] [S-15775] The list's sizing: the item base's in its arrangement, the search field's band over it where the box is
-    /// on (30 on the default grid).
+    /// [S-16972] [S-18830] The list's sizing: the item base's in its arrangement, the head's band over it (30 on the default
+    /// grid, root [S-18801]).
     /// </summary>
     internal static WidgetSizing Sizing(ContactsConfig config)
-    {
-        var sizing = ItemLayout.Sizing(config, ContactItems.Parts);
-        var band = config.StandsSearch ? ContactItems.Band(Themia.Core.Widgets.ItemGrid.Default()) : 0;
-        return sizing with
-        {
-            Min = sizing.Min with { Height = sizing.Min.Height + band },
-            Natural = sizing.Natural with { Height = sizing.Natural.Height + band },
-            Max = sizing.Max with { Height = sizing.Max.Height + band },
-        };
-    }
+        => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, ContactItems.Parts));
 
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()

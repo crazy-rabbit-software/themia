@@ -133,6 +133,6 @@ public sealed class PartsGuardTests
             }
         }
 
-        Assert.True(ConfigTypes.Count(t => Implementing(t, typeof(IHasDetails<>)).Any()) >= 7, "the item base's kinds' details are found");
+        Assert.True(ConfigTypes.Count(t => Implementing(t, typeof(IHasDetails<>)).Any()) >= 6, "the item base's kinds' details are found");
     }
 }

@@ -3,7 +3,6 @@
   "apps.viewGrid": "Cuadrícula",
   "apps.viewList": "Lista",
   "contacts.noContacts": "No se encontraron contactos.",
-  "contacts.searchPlaceholder": "Buscar contactos…",
   "ctxMenu.call": "Llamar",
   "ctxMenu.copyEmail": "Copiar correo",
   "ctxMenu.copyName": "Copiar nombre",

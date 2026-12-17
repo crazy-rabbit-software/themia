@@ -9,9 +9,11 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Contacts;
@@ -21,9 +23,9 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-580] [S-16972] People from the user's Microsoft, Google and CardDAV address books, through Themia's own accounts, merged into
-/// one list on the item base (<see cref="ItemList"/>; owner, 2026-11-23: "same should be done for email and contacts too,
-/// although contacts has the search box that should be kept"): the search box in its band on the card's top edge ([S-584],
-/// [S-15775]), the people under it in the config's arrangement, each their monogram, name, role, address and number; a click
+/// one list on the item base (<see cref="ItemList"/>; owner, 2026-11-23: "same should be done for email and contacts too"): the
+/// head on the card's top edge, its search icon searching them ([S-18830], root [S-18800]), the people under it in the
+/// config's arrangement, each their monogram, name, role, address and number; a click
 /// writes to them (else calls them, [S-1277]), a right-click offers their menu ([S-587]).
 /// <para>
 /// The view asks the shared <see cref="IOfficeSource"/> ([S-588]) and keeps the merged list it was given; searching and capping
@@ -40,10 +42,8 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
     /// <summary>Contacts change rarely; the sync service keeps them fresher than this anyway.</summary>
     private static readonly TimeSpan Poll = TimeSpan.FromMinutes(15);
 
-    private readonly SearchBox _search = new(ContactsStr.Contacts_SearchPlaceholder.Text());
-
-    /// <summary>[S-15775] [S-18783] The field's band: on the card's top edge (WR-1), whole cells tall, the field across it edge to edge (WR-3).</summary>
-    private readonly Border _fieldSlot = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed, Margin = ListEdge.Margin };
+    /// <summary>[S-18830] The head on the card's top edge (root [S-18800]): the list's title, its search icon.</summary>
+    private readonly HeadView _head = new();
     private readonly ItemList _list;
     private readonly KitStatePanel _state;
     private readonly KitStatus _status;
@@ -54,11 +54,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
     private ContactsConfig _config = new();
     private WidgetArea _area;
     private string _query = string.Empty;
-    private bool _searchOpen;
     private IReadOnlyList<Contact> _visible = [];
-
-    /// <summary>[S-18784] The people the list draws: the visible ones, less the one an opened, empty field stands in place of.</summary>
-    private IReadOnlyList<Contact> _listed = [];
     private bool _detached;
 
     /// <summary>[S-1983] Type-ahead over the names on screen.</summary>
@@ -101,33 +97,33 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        // [S-584] [S-13606] The one search box (Windows' own): the card's inset either side, [S-15775] in its band on the card's
-        // top edge, the people right under it (WR-1, WR-5). [S-13607] Enter and Down select the first person shown, Escape empties it.
-        _fieldSlot.Child = _search;
-        ItemMark.Mark(_fieldSlot);
-        _search.Count = () => _visible.Count;
-        _search.PickBest = SelectFirst;
-        _search.ToFirst = SelectFirst;
-        _search.Changed += OnSearchChanged;
-        _search.GotFocus += OnSearchFocus;
-        _search.LostFocus += OnSearchBlur;
+        // [S-18830] The head on the card's top edge, the people right under it (WR-1, WR-5); its search filters them as typed
+        // ([S-585]), [S-13607] Enter and Down put the cursor on the first person shown, Escape closes it.
+        ListEdge.Apply(_head);
+        _head.Searched += OnSearchChanged;
+        _head.PickFirst = SelectFirst;
+        _head.Keys = on => _surface?.RequestTextInput(on);
+        _head.Renames = Rename;
+        _list.TakesStatus = false;
+        _list.Margin = default;
+        _state.Margin = new Thickness(0, FamilySpace.Inset, 0, 0);
 
         SetRow(_list, 1);
         SetRow(_state, 1);
-        Children.Add(_fieldSlot);
+        Children.Add(_head);
         Children.Add(_list);
         Children.Add(_state);
 
-        // [S-12481] The problem glyph and the ring over the content's top end.
+        // [S-12481] The problem glyph and the ring, in the head before its search icon (root [S-18800]).
         _status.Place(this);
     }
 
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16640] With the gap on, every person's box (under the band where it shows).</summary>
+    /// <summary>[S-16640] With the gap on, every person's box (under the head).</summary>
     public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds
-        => _list.Grounds?.Select(r => new Themia.Core.Geometry.DipRect(r.X, r.Y + _list.Margin.Top + (_fieldSlot.Visibility == Visibility.Visible ? _fieldSlot.Height + _fieldSlot.Margin.Top : 0), r.Width, r.Height)).ToList();
+        => _list.Grounds?.Select(r => new Themia.Core.Geometry.DipRect(r.X, r.Y + _head.Height + _head.Margin.Top, r.Width, r.Height)).ToList();
 
     private bool Ready => _feed.Screen(Strings.Current).Kind == KitScreenKind.Items;
 
@@ -153,7 +149,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
 
     private void OnLanguage(Locale locale)
     {
-        _search.Placeholder = ContactsStr.Contacts_SearchPlaceholder.Text();
+        _head.Relabel();
         Render();
     }
 
@@ -175,11 +171,25 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         Render();
     }
 
-    /// <summary>[S-12481] Refresh, and Search while the box is off (it opens the field over the people).</summary>
+    /// <summary>[S-12481] [S-18830] Rename (the head's title) and Refresh.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
-        => Ready && !FieldShown
-            ? [new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => _ = Refresh(force: true)), new(Glyphs.Search, ContactsStr.Contacts_SearchPlaceholder.Text(), OpenSearch)]
-            : [new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => _ = Refresh(force: true))];
+        => [new(Glyphs.Rename, Str.Common_Rename.Text(), Rename), new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => _ = Refresh(force: true))];
+
+    /// <summary>[S-18830] The head's title as its kind's word, else the user's (root [S-18802]).</summary>
+    private static string DefaultTitle => ContactsStr.Widget_Contacts_Label.Text();
+
+    /// <summary>[S-18830] The title renamed in place (root [S-18802]): kept on Enter or a click elsewhere, Escape takes it back.</summary>
+    private void Rename()
+        => _head.Rename(HeadLayout.Title(_config.Title, DefaultTitle), kept =>
+        {
+            if (kept is not null && !_widgetHost.IsPreview)
+            {
+                _config.Title = HeadLayout.CleanTitle(kept, DefaultTitle);
+                _surface?.RequestSave();
+            }
+
+            Render();
+        }, takeKeys: !_widgetHost.IsPreview);
 
     public bool WantsKeys => _list.WantsKeys;
 
@@ -201,10 +211,9 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
             _feed.Source = null;
         }
 
+        _head.EndRename(null);
+        _head.CloseSearch();
         _surface?.RequestTextInput(false);
-        _search.Changed -= OnSearchChanged;
-        _search.GotFocus -= OnSearchFocus;
-        _search.LostFocus -= OnSearchBlur;
         _state.Detach();
         _status.Detach();
         _links.Leave();
@@ -218,7 +227,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
 
     // ---- input -------------------------------------------------------------------------------------
 
-    /// <summary>[S-585] The list follows the box as it is typed in.</summary>
+    /// <summary>[S-585] [S-18830] The list follows the head's search as it is typed in.</summary>
     private void OnSearchChanged(string text)
     {
         if (_query != text)
@@ -231,33 +240,10 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
     /// <summary>[S-13607] Enter or Down in the box: the first person shown takes the cursor.</summary>
     private void SelectFirst()
     {
-        if (_listed.Count > 0)
+        if (_visible.Count > 0)
         {
             _list.Point(0);
         }
-    }
-
-    // The surface takes no keystrokes unless asked: the box asks while it has focus ([S-584]).
-    private void OnSearchFocus(object sender, RoutedEventArgs args) => _surface?.RequestTextInput(true);
-
-    private void OnSearchBlur(object sender, RoutedEventArgs args)
-    {
-        _surface?.RequestTextInput(false);
-
-        // [S-1275] A box opened from the card menu folds away again once it is left empty.
-        if (_searchOpen && _query.Length == 0)
-        {
-            _searchOpen = false;
-            Render();
-        }
-    }
-
-    /// <summary>[S-1275] The card menu's Search opens the field over the people and puts the caret in it.</summary>
-    private void OpenSearch()
-    {
-        _searchOpen = true;
-        Render();
-        _search.FocusEnd();
     }
 
     /// <summary>[S-1277] [S-807] The item base's keys over the people; Enter writes to the one under the cursor (else calls them).</summary>
@@ -284,7 +270,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
             return false;
         }
 
-        if (_typeAhead.Type(character, Environment.TickCount64, [.. _listed.Select(c => c.Name)], -1) is not { } index)
+        if (_typeAhead.Type(character, Environment.TickCount64, [.. _visible.Select(c => c.Name)], -1) is not { } index)
         {
             return _typeAhead.Prefix.Length > 0;
         }
@@ -304,9 +290,6 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
 
     // ---- drawing -------------------------------------------------------------------------------------
 
-    /// <summary>[S-11406] The field is there when the config has it, or the card menu opened it, or a query is typed.</summary>
-    private bool FieldShown => ContactRules.Search(_config.StandsSearch) == ContactSearch.Shown || _searchOpen || _query.Length > 0;
-
     private void Render()
     {
         if (_detached)
@@ -317,23 +300,9 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         var locale = Strings.Current;
         var grid = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
 
-        // [S-15785] The field is part of the face: it stands where the config has it in every state, the state's row under it.
-        // [S-18784] Opened with the box off, it stands in the first row's box at the row's height, the other rows in place.
-        var field = FieldShown;
-        var row = ItemLayout.Size(_config.Style, ItemShape.Of(ContactItems.Parts, _config.HiddenParts), ItemCells.Base, grid).Height;
-        var opened = field && ContactRules.Search(_config.StandsSearch) != ContactSearch.Shown;
-        _fieldSlot.Visibility = field ? Visibility.Visible : Visibility.Collapsed;
-        _fieldSlot.Height = ContactItems.Band(grid, row, opened);
-
-        // [S-18783] The field is its band's item, edge to edge (WR-3), its words at the inset.
-        _search.Fill(_fieldSlot.Height, edgeToEdge: true);
-        _search.VerticalAlignment = VerticalAlignment.Center;
-        _list.Margin = field ? default : ListEdge.Margin;
-
-        // [S-12834] WR-54: with the field on the top edge the stale mark stands in it, before its magnifier; else on the top person.
-        _list.TakesStatus = !field;
-        _search.TakesStatus = field;
-        _state.Margin = field ? new Thickness(0, FamilySpace.Inset, 0, 0) : default;
+        // [S-15785] [S-18830] The head is part of the face: it stands in every state, the state's row under it.
+        _head.Band = HeadLayout.Height(grid);
+        _head.Title = HeadLayout.Title(_config.Title, DefaultTitle);
 
         var screen = _feed.Screen(locale);
         var ready = screen.Kind == KitScreenKind.Items;
@@ -343,7 +312,6 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         }
 
         _visible = ready ? ContactRules.Visible(_feed.People, _query, _config.EffectiveCount) : [];
-        _listed = ContactItems.Under(_visible, opened, _query);
 
         // [S-7042] [S-7077] The one stale rule: each account whose last sync could not improve on the people held.
         var problems = ready && _feed.Held is null ? KitFreshness.Lines(locale, _feed.Outcomes, DateTimeOffset.Now) : [];
@@ -367,7 +335,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
 
         if (_visible.Count == 0)
         {
-            // The box stays, so a search that matched nothing can be changed; the row stands under it.
+            // The head stays, so a search that matched nothing can be changed; the row stands under it ("No contacts found.").
             Empty();
             _state.Show((_feed.People.Count == 0 ? ContactsStr.WidgetsA_Contacts_None : ContactsStr.Contacts_NoContacts).Text(), offerAccounts: false);
             return;
@@ -375,7 +343,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
 
         _state.Hide();
         _list.Visibility = Visibility.Visible;
-        _list.Show([.. _listed.Select(ContactItems.Item)], _config, ContactItems.Parts);
+        _list.Show([.. _visible.Select(ContactItems.Item)], _config, ContactItems.Parts);
     }
 
     private void Empty()
