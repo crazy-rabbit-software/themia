@@ -74,10 +74,14 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   ([S-619]), `TasksConfig.HasImportance`, [S-6070]): Google Tasks has no importance, so there it could only empty the list, and the filter
   leaves it out there as it does on this PC, so a value kept from another account cannot hide every
   task (user request 2026-10-19).
-- **[S-2044]** A click on the card ([S-2000]) opens the task service of its account on the web:
-  Microsoft To Do (`https://to-do.office.com/tasks/`) or Google Tasks (`https://tasks.google.com/`)
-  ([S-2005], `TasksModule.Opens`); a list kept on this PC opens nothing. A task's row and its check
-  keep their clicks ([S-2004]).
+- **[S-2044]** *(Retired 2026-12-17, owner, WR-112: "when using the tasks widget i dont want you to open the microsoft todo
+  webpage in any case for example.")* A click on the card opened the task service of its account on the web (Microsoft To
+  Do, Google Tasks). Nothing done in the task widget opens a web page now: the view is no `IWidgetOpens` (a click on the
+  card, on its empty room or its head's title does nothing), `AccountPages` has no task page, and no file of the module names
+  the launcher. A click on a row focuses it (its ring, the keys); a click on its check ticks it; a double-click or Enter on
+  a row renames the task in place (its primary action, `KitMenu.Primary`: a task has no Open); a row's menu is Mark as done
+  / Mark as not done, Rename, Delete; the card's menu Refresh and the lists to show. Signing in (settings › Accounts, the
+  state's Accounts link) is not the widget's. Guard `TasksOpenTests.S2044_`.
 
 - **[S-7517]** A CalDAV account's list is read-only ([S-621]): under the List line the menu's note
   says why ("Tasks from <account> are read-only here. Tick them off, change and add them in the app

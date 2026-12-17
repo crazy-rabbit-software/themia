@@ -36,12 +36,13 @@ namespace Themia.App.Widgets;
 /// provider error each have their own sentence, and the ones settings › Accounts can mend link to it.
 /// A list on this PC needs no account at all.
 /// </para>
+/// <para>
+/// [S-2044] retired (owner, 2026-12-17, WR-112): nothing in it opens a web page, so it says nothing a click on its card opens: a
+/// click on the card does nothing.
+/// </para>
 /// </summary>
-internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys
+internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys
 {
-    /// <inheritdoc />
-    public CardOpen? Opens => TasksModule.Opens(_config, _widgetHost.AccountsWith(HostFeatures.Tasks));
-
     private const string Scope = "tasks-widget";
 
 
@@ -93,7 +94,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <summary>[S-789] List names by id, for the Today view's rows on a panel. Read from the service's cache.</summary>
     private IReadOnlyDictionary<string, string> _listNames = new Dictionary<string, string>();
 
-    /// <summary>[S-6913] What the view asks of the host: the launcher, settings › Accounts.</summary>
+    /// <summary>[S-6913] What the view asks of the host: its accounts and task lists, settings › Accounts.</summary>
     private readonly IWidgetHost _widgetHost;
 
     public TasksView(IWidgetHost host)

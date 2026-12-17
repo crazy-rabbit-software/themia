@@ -15744,10 +15744,9 @@ power buttons, whose whole body is their button) open nothing.
   (`AccountPages.Home(feature, chosen, accounts)`, SDK, over `IWidgetHost.AccountsWith`): of the accounts the widget reads (all with
   the feature when it names none), the first whose provider has a page for the feature. Microsoft:
   mail `https://outlook.office.com/mail/`, calendar `https://outlook.office.com/calendar/`, contacts
-  `https://outlook.office.com/people/`, tasks `https://to-do.office.com/tasks/`. Google: mail
-  `https://mail.google.com/`, calendar `https://calendar.google.com/`, contacts
-  `https://contacts.google.com/`, tasks `https://tasks.google.com/`. IMAP, CalDAV and CardDAV have no
-  page: nothing opens.
+  `https://outlook.office.com/people/`. Google: mail `https://mail.google.com/`, calendar
+  `https://calendar.google.com/`, contacts `https://contacts.google.com/`. IMAP, CalDAV and CardDAV have no
+  page: nothing opens. Tasks have no page: the task widget opens nothing (owner, 2026-12-17, WR-112, [S-2044] retired).
 - **[S-2006]** Weather widgets open MSN Weather's forecast for the widget's own place
   (`WeatherPages.Forecast(config, locale)`, SDK, beside `WeatherConfig`), in the UI language's
   market (`de-de`, …, `en-us` for English and any other), in its unit; the place travels as MSN's
