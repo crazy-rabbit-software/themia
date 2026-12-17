@@ -6189,7 +6189,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   and every single metric with a graph, the Metrics widget's graph styles, rain in the next hour, screen time's chart and
   apps, the audio visualizer, the CPU cores, the gallery, the video stream, a cover alone, the icon, the calendar, the moon's
   phase month, the week planner, the forecast, the folder, the habit tracker, the mixer, the GPU engines, the stopwatch with
-  its laps, notes, the scratchpad and the divider. Tests `WidgetSizingTests.S17102_`.
+  its laps, notes and the scratchpad. Tests `WidgetSizingTests.S17102_`.
 
 ## Responsive layout (shared foundation)
 
@@ -15792,6 +15792,12 @@ retired with them and are not reused.
   (`src/Widgets/Themia.Widget.Character`: kind, config, styles, designs, `ArtPath`, the mood rules, view, sample, previews,
   its strings in every language, its SPEC section and its tests), its line in `Themia.slnx` and its two cards in the
   gallery's Media tab. A stored one is a kind this build does not have ([S-1900]). Retired with it: [S-10200]..[S-10209].
+- **[S-6278]** Removed (owner 2026-12-17: "remove the spacer widget", docs/WIDGET-RULES.md WR-109; no widget was named a
+  spacer, the Elements' Divider, a hairline and nothing else, is taken as it): the Divider widget (`divider`). Gone with it:
+  its module, config and view in the Elements family, its strings, its test and its card in the gallery's Notes & tools tab.
+  The family's one kind left, own text, is its own module, `src/Widgets/Themia.Widget.Text` (a family declares several
+  kinds, [S-6901]), its id unchanged. A stored one is a kind this build does not
+  have ([S-1900]). Retired with it: [S-10103].
 - **[S-1903]** The model is flat: a widget has no parent, and nothing holds other widgets. There is no
   "Move into", no dropping a widget into another, no picker target but the desktop, and no side
   header (`HeaderPlacement` is Top, Bottom, Left, Right or Hidden). A selection is copied, moved, layered and

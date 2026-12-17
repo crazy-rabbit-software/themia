@@ -1,20 +1,17 @@
-using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Xunit;
 
-namespace Themia.Widget.Elements.Tests;
+namespace Themia.Widget.Text.Tests;
 
-/// <summary>[S-10100]..[S-10103] The design elements: own text and a divider (the Icon widget, [S-15010], is one too).</summary>
+/// <summary>[S-10100]..[S-10102] The design elements: own text (the Icon widget, [S-15010], is one too).</summary>
 public sealed class ElementsTests
 {
-    [Theory]
-    [InlineData("text")]
-    [InlineData("divider")]
-    public void S10100_a_copy_of_an_element_is_a_config_of_its_own(string kind)
+    [Fact]
+    public void S10100_a_copy_of_an_element_is_a_config_of_its_own()
     {
-        var config = WidgetConfig.CreateDefault(new WidgetId(kind));
+        var config = WidgetConfig.CreateDefault(new WidgetId("text"));
 
         Assert.NotSame(config, config.Clone());
         Assert.Equal(config.GetType(), config.Clone().GetType());
@@ -51,16 +48,5 @@ public sealed class ElementsTests
         Assert.Equal((ElementKinds.Text.Label.Text(), false), (none.Text, none.Available));
         Assert.False(string.IsNullOrWhiteSpace(none.Why));
         Assert.Equal(("Zurich", true, (string?)null), (some.Text, some.Available, some.Why));
-    }
-
-    [Fact]
-    public void S10103_a_divider_is_one_cell_thin_and_as_long_as_it_is_drawn()
-    {
-        var sizing = SizeFit.Of(new DividerElementConfig());
-
-        Assert.Equal(WidgetSizing.Floor, sizing.Min.Height);
-        Assert.Equal(WidgetSizing.Floor, sizing.Natural.Height);
-        Assert.True(sizing.Natural.Width > sizing.Natural.Height);
-        Assert.True(sizing.Max.Height > sizing.Natural.Width); // it may run down as well as across
     }
 }

@@ -242,7 +242,7 @@ with a range), its sizing the base's own (`MetricRules.Sizing`, never one of its
 nothing out; the trend None or Arrow (the value block's arrow, [S-19405]); the graph's chart type `IChartLooks` sets
 ([S-14703]); one item that lights and opens its kind's source (`MetricKind.Opens`, [S-14706]); a system family's facts
 through `SystemMetricPart` on `SystemMetricView`; never a widget of picked facts again, and no readout scaled to its card. Every widget whose face is a line of text (the user's own
-words, the Elements' `text`) is a **text kind** on one base the same way (SPEC TEXTS, [S-14930]..[S-14936]): `TextKind` data,
+words, the Text widget, `text`) is a **text kind** on one base the same way (SPEC TEXTS, [S-14930]..[S-14936]): `TextKind` data,
 a `TextModule` each, the one face `TextView` (one block scaled as one at the content alignment, its line cut at the card's
 edge, `TextRules`; the item that lights and opens its source, `TextKind.Opens`, `ItemLight`). Every widget whose face is one
 icon (the Icon widget) is an **icon kind** on one base too (SPEC ICONS, [S-15000]..[S-15006]):
