@@ -438,6 +438,13 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   states (now playing: the times, then previous and next; a thin row's name; a foot row's detail), and it is back when
   the card is wider. This is his exception to WR-18 for a row's parts by its width; nothing goes with the height, and
   no part moves to another place.
+- **WR-103 A gauge with web data stays at 130 x 100.** 2026-12-17, after the same audit, shown the CPU gauge going down
+  to 70 x 60, the UV gauge stopping at 130 x 100 ("same for humidity, cloud cover, air index, countdown") and its error
+  message with Retry at that size ("Why it stops there: its error message with Retry needs that room"), and asked
+  "Gauges with web data: as small as the CPU gauge, or stay at 130 x 100 as on sheet A?": "Keep 130 x 100".
+  Meaning: a gauge of a kind that can show the message with its button is never made smaller than where that message
+  stands (130 x 100); WR-99's smaller gauge is for the kinds that never show it (the meters). He was told in the audit's
+  report that the same hold keeps such a kind's tile at 110 x 100; he did not speak of the tile.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
