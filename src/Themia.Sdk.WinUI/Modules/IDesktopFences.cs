@@ -28,6 +28,13 @@ public interface IDesktopFences
     void Rename(string fenceId, string name);
 
     /// <summary>
+    /// [S-18810] The fence's head searches for <paramref name="query"/>: it shows the items whose name holds every word of it, on
+    /// its first cells in its order, the others not drawn; empty shows them all again. A look, never stored and no undo step;
+    /// a searched fence takes no drop.
+    /// </summary>
+    void Search(string fenceId, string query);
+
+    /// <summary>
     /// [S-13009] Take the fence away, never a file: with <paramref name="putBack"/> its items stay on the free desktop of
     /// its view where it showed them (the ones it did not show at free spots nearest its corner), else their icons leave
     /// that view (Add widget lists them). One undo step that brings the fence back with its items.

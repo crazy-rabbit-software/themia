@@ -14804,6 +14804,12 @@ module's `FenceTests`.
   the grid; a thin thumb at its right edge says where it stands. An icon it does not show is drawn by no card, tucked in the
   fence's corner where it takes no room of the free desktop (`DesktopFences.Hidden`). A search fence scrolls its files the
   same way, in the view. Tests `FenceGridTests.S13043_`, `FenceRulesTests.S13043_`.
+- **[S-18810]** **A fence searched from its head** ([S-18803]): the host keeps each fence's search in memory
+  (`IDesktopFences.Search`, never stored, no undo step) and lays the fence's icons whose name holds every word on its first
+  cells in its order, the others tucked and drawn by no card (`DesktopFences.Slots`, `Lay` and `Hidden` with the search;
+  the stored order untouched); emptied, every icon is back on its own cell. A searched fence takes no drop
+  (`DesktopFences.DropCell`'s `searched`): what it shows is not its order. A search fence's files and a picture's items are
+  searched in the view. Tests `FenceTests.S18810_`.
 - **[S-13044]** *(Retired 2026-11-20: a one-time load conversion; the owner's state has loaded through it (owner, asked
   whether to delete the load-time conversions now: yes). An item held with no icon leaves its fence by `DesktopFences.Lay`,
   the one rule.)* **Stored before fences laid icons** (when a fence drew its own items, none of them had an icon on its view):
