@@ -282,6 +282,10 @@ internal static class WidgetRender
                         if (preview.DrawnConfig is { } drawn)
                         {
                             card.SetupForPreview(drawn);
+
+                            // [S-11603] [S-5700] The drawn config may own the top edge where the card's own does not (now
+                            // playing's cover alone): the card lays its edges again, as it does on a config change.
+                            card.ApplyEdges();
                         }
                     }
                     else
