@@ -1313,8 +1313,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   email and tasks the search icon opens the one inline box in the head's title's box (the head keeps its height and its
   parts, the items their places). Typing filters the rows in place (what they say changes, never where they stand),
   closing gives the title back; the check judges each open, typed in and closed again (filtered rows: each row drawn on a
-  row's place; a list's foot, its add row, stays drawn while rows are shown, where it stood or right under the last row
-  shown, never dropped: `InlineFit.FootKey`), and the head's title renamed in place.
+  row's place; a list's foot, its add row, stays drawn while rows are shown, where it stood on the card's foot ([S-3850]),
+  never moved or dropped: `InlineFit.FootKey`), and the head's title renamed in place.
 - **[S-15793]** **The box's words stand on their words' baseline** (WR-12: "An inline input stands in exactly the box of
   what it replaces"): the platform's text box stands its baseline 1.09 of its size under its top (`InlineFit.BoxBaseline`,
   measured on the renders), higher than the words' line puts theirs (`LineInk.FaceBaseline` of the line), so the box's
@@ -6043,16 +6043,15 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   `KitTests.S12807_S14810_`, `TaskLayoutTests.S781_S14810_`, the modules' (`ContactsPitchTests`, `FolderPitchTests`,
   `RemovableDrivesTests`, `ForecastItemsTests`, `ForecastCurveTests`, `CalendarSizingTests`, `WeekPlannerTests`).
 - **[S-14811]** **An add row keeps its size under rows that keep theirs** ([S-14810], [S-3850]). A list that adds in
-  place (Tasks, Habits) stands its rows from the card's top edge and its add row right under the last of them, each at
-  its optimal (`ItemSize.RowsAbove`: the rows' room the card less the add row's, `RowReach.Foot` the add row's own): a
-  list longer than its card has its last row in sight cut by the add row, which then stands on the card's foot; a
-  shorter one has the room under its add row empty. A state's first row standing in the add row's place is that row's size.
+  place (Tasks, Habits) stands its rows from the card's top edge and its add row on the card's foot, each at its optimal
+  (`ItemSize.RowsAbove`: the rows' room the card less the add row's, `RowReach.Foot` the add row's own): a list longer
+  than its card has its last row in sight cut by the add row's top; a shorter one has the room between its last row and
+  the add row empty (WR-110). A state's first row standing in the add row's place is that row's size.
   Tests `ItemSizeTests.S14811_`, `FixedItemTests.S14811_`, `FixedItemKindsTests.S14811_`.
 - **[S-15786]** **An empty list with an add row keeps its rows** (WR-10): the state over a list that adds in place takes
-  the whole rows of the rows' room (the card's less the add row's, `RowReach.Room`), its line and the face's empty rows
-  over the add row right under the last of them, the part of a row left over the foot's (WR-5: an empty list is shorter
-  than its card); before, the line and the add row stood alone over an empty card (an empty habit list at 520 × 600: 540
-  DIP of nothing).
+  the rows' room (the card's less the add row's, `RowReach.Room`), its line standing between the list's top (a head's
+  foot) and the add row on the card's foot (WR-110); before, the line and the add row stood alone over an empty card (an
+  empty habit list at 520 × 600: 540 DIP of nothing).
 - **[S-14812]** **Counts that follow the card are every item it reaches** ([S-14410], [S-14502], [S-14810]). How many
   days, hours, laps, lines or columns a card shows is every one its box reaches at the item's one size
   (`ItemSize.Count`), the last cut: the forecast's days (rows from the card's top edge; columns and the curve's columns
@@ -6292,11 +6291,12 @@ its content. What is left of this section is how a view measures the fixed parts
 - **[S-3850]** **The add footer** (every widget that adds an item in place: Habits [S-1427], Tasks
   [S-780]). One Row block of 32 ([S-6711]), built only by `AddFooterRow`: the + glyph as its lead and
   its name the secondary Body line ("Add a habit", "Add a task"), the card's side inset, the row hover; a tap swaps the line for the widget's text box, the one inline box standing in the line's words with the row's ring on ([S-13950]: the row keeps its height) (Enter adds and keeps it
-  open, leaving it adds and closes, Escape cancels). It stands **right under the list's last row** ([S-12834];
-  owner, 2026-11-19, WR-5: "Empty stated rows / leftover whole cells may stand at the foot; never above the first
-  item, never between items"): the list sits at the top and scrolls or pages above it, and the room a short list
-  leaves is the foot's, under the add row, never between the rows and it (the Windows 11
-  list-ends-in-its-add-row pattern). It shows wherever an add is possible, always, and the list's height counts it (Tasks
+  open, leaving it adds and closes, Escape cancels). It stands **on the card's foot** at every size and with any
+  number of rows (owner, 2026-12-17, WR-110: "add task should be sticked to the bottom"; until then it stood right under
+  the list's last row, WR-5): the list sits at the top and scrolls above it, the last row the card reaches cut by the add
+  row's top, and the room a short list leaves stands between its last row and the add row; a list's state (the empty
+  message) stands in that room, between the head and the add row. The inline check judges it in every state it draws
+  (`InlineFit.Footed`; the rest states `few`, `empty` and `done` too); tests `InlineFitTests.S3850_`. It shows wherever an add is possible, always, and the list's height counts it (Tasks
   [S-2440], Habits [S-11530]; the rung rule `AddFooter.Show` is gone, [S-11580]). It takes no keys of its own; the editor in it keeps the widget's lease
   ([S-809]) while it is open.
 

@@ -193,12 +193,36 @@ public class InlineFitTests
     ];
 
     [Fact]
-    public void S13950_a_lists_foot_keeps_its_place_or_follows_the_last_row_a_search_shows()
+    public void S13950_a_lists_foot_keeps_its_place_while_a_search_filters_the_rows()
     {
         var line = new InlinePart("box", 12, 0, 212, 20);
 
         Assert.Empty(InlineFit.Judge(Card, Card, line, Tasks, Searched(new("foot", 0, 190, 300, 30, Listed: true)), filters: true));
-        Assert.Empty(InlineFit.Judge(Card, Card, line, Tasks, Searched(new("foot", 0, 60, 300, 30, Listed: true)), filters: true));
+    }
+
+    [Fact]
+    public void S3850_a_lists_foot_a_search_moves_up_under_the_last_row_it_shows_is_a_finding()
+    {
+        // Before WR-110 the foot followed the last row a search showed; now it stays on the card's foot.
+        var line = new InlinePart("box", 12, 0, 212, 20);
+
+        Assert.Contains(
+            InlineFit.Judge(Card, Card, line, Tasks, Searched(new("foot", 0, 60, 300, 30, Listed: true)), filters: true),
+            f => f == "the list's foot moved from (0,190 300x30) to (0,60 300x30)");
+    }
+
+    [Fact]
+    public void S3850_the_add_row_on_the_cards_foot_is_no_finding()
+        => Assert.Empty(InlineFit.Judge(Card, Card, null, Tasks, Tasks));
+
+    [Fact]
+    public void S3850_an_add_row_right_under_the_last_row_with_room_under_it_is_a_finding()
+    {
+        // The bug (owner, 2026-12-17, WR-110: "add task should be sticked to the bottom"): three tasks in a card of 220, the
+        // add row right under them at 120, 70 DIP of nothing under it.
+        InlinePart[] rest = [.. Tasks.Take(3), new("foot", 0, 120, 300, 30, Listed: true), new("text Add a task", 36, 125, 65, 20, Listed: true)];
+
+        Assert.Equal(["the list's foot (0,120 300x30) stands off the card's foot at 220 (at rest)", "the list's foot (0,120 300x30) stands off the card's foot at 220 (open)"], InlineFit.Judge(Card, Card, null, rest, rest));
     }
 
     [Fact]
@@ -216,7 +240,7 @@ public class InlineFitTests
 
         Assert.Contains(
             InlineFit.Judge(Card, Card, line, Tasks, Searched(new("foot", 0, 120, 300, 30, Listed: true)), filters: true),
-            f => f == "the list's foot moved from (0,190 300x30) to (0,120 300x30), off the last row");
+            f => f == "the list's foot moved from (0,190 300x30) to (0,120 300x30)");
     }
 
     [Fact]

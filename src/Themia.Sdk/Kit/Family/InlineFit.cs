@@ -51,8 +51,12 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     /// A search that <paramref name="filters"/> what a list shows ([S-13950]: its words typed, or its line over the list's
     /// first line) changes what the list's rows say, never where they stand: the parts in a list (<see cref="InlinePart.Listed"/>)
     /// are judged by their rows alone, each row drawn open standing on a row drawn at rest; the list's foot (its add row,
-    /// <see cref="FootKey"/>) stays drawn while rows are shown, where it stood or right under the last row shown; everything
-    /// round the list is held to the rule above.
+    /// <see cref="FootKey"/>) stays drawn while rows are shown, where it stood; everything round the list is held to the rule
+    /// above.
+    /// </para>
+    /// <para>
+    /// [S-3850] A list's foot stands on the card's foot, at rest and open (WR-110: "add task should be sticked to the bottom"):
+    /// its bottom edge is the card's, never right under the last row with room left under it.
     /// </para>
     /// </summary>
     public static IReadOnlyList<string> Judge(
@@ -72,6 +76,9 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
             findings.Add($"the card went from {restCard.Width:0.#}x{restCard.Height:0.#} to {openCard.Width:0.#}x{openCard.Height:0.#}");
         }
 
+        findings.AddRange(Footed(restCard.Height, rest, "at rest"));
+        findings.AddRange(Footed(openCard.Height, open, "open"));
+
         if (filters)
         {
             var slots = rest.Where(p => p.Listed && p.Key.StartsWith(RowKey, StringComparison.Ordinal)).ToList();
@@ -83,8 +90,8 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
                 }
             }
 
-            // A list's foot (its add row) is no row a search may drop: while rows are shown it is drawn, where it stood
-            // or right under the last row shown.
+            // A list's foot (its add row) is no row a search may drop or move: while rows are shown it is drawn where it
+            // stood, on the card's foot (WR-110).
             foreach (var foot in rest.Where(p => p.Listed && p.Key.StartsWith(FootKey, StringComparison.Ordinal)))
             {
                 var now = open.Where(p => p.Listed && p.Key == foot.Key).ToList();
@@ -98,10 +105,9 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
                 {
                     findings.Add($"the list's foot {foot.Box} is gone");
                 }
-                else if (!(Near(now[0].X, foot.X) && Near(now[0].Width, foot.Width) && Near(now[0].Height, foot.Height)
-                    && (Near(now[0].Y, foot.Y) || Near(now[0].Y, shown.Max(p => p.Y + p.Height)))))
+                else if (!(Near(now[0].X, foot.X) && Near(now[0].Y, foot.Y) && Near(now[0].Width, foot.Width) && Near(now[0].Height, foot.Height)))
                 {
-                    findings.Add($"the list's foot moved from {foot.Box} to {now[0].Box}, off the last row");
+                    findings.Add($"the list's foot moved from {foot.Box} to {now[0].Box}");
                 }
             }
 
@@ -139,6 +145,18 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
         return findings;
     }
 
+    /// <summary>
+    /// [S-3850] Every list's foot (its add row, <see cref="FootKey"/>) of <paramref name="parts"/> drawn in a card
+    /// <paramref name="cardHeight"/> tall stands on the card's foot (WR-110): a finding for each whose bottom edge is not the card's.
+    /// </summary>
+    public static IEnumerable<string> Footed(double cardHeight, IReadOnlyList<InlinePart> parts, string when)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        return parts
+            .Where(p => p.Key.StartsWith(FootKey, StringComparison.Ordinal) && !Near(p.Y + p.Height, cardHeight))
+            .Select(p => $"the list's foot {p.Box} stands off the card's foot at {cardHeight:0.#} ({when})");
+    }
+
     /// <summary>The key a row of a list is drawn under (numbered where rows repeat).</summary>
     public const string RowKey = "row";
 
@@ -146,7 +164,7 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     public const string ScrollKey = "scroll";
 
     /// <summary>
-    /// [S-13950] The key of a list's foot, its add row: a search may move it up under the last row it shows, never drop it.
+    /// [S-13950] [S-3850] The key of a list's foot, its add row: it stands on the card's foot, and a search never moves or drops it.
     /// </summary>
     public const string FootKey = "foot";
 

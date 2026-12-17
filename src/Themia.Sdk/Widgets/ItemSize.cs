@@ -209,9 +209,9 @@ public static class ItemSize
 
     /// <summary>
     /// [S-14811] [S-3850] <see cref="Rows"/> with an add row of <paramref name="footLines"/> lines under them: every row and
-    /// the add row at their optimal (<see cref="RowReach.Foot"/>), the rows' room the card's less the add row's, so a list
-    /// longer than its card is cut by the add row and the add row stands on the card's foot; a shorter one has the add row
-    /// right under its last row (the view places it) and the room under it empty.
+    /// the add row at their optimal (<see cref="RowReach.Foot"/>), the rows' room the card's less the add row's: the add row
+    /// stands on the card's foot (WR-110), a list longer than its card is cut by its top, a shorter one leaves the room
+    /// between its last row and the add row empty.
     /// </summary>
     public static RowReach RowsAbove(double height, int lines, ItemGrid grid, int footLines = 1) => RowsAboveOf(height, FamilyShape.RowHeight(lines), grid, footLines);
 
