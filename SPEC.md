@@ -6098,7 +6098,9 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   that config's min, natural or max, the page laid out again. The card lays its edges again for that config
   ([S-5700]: it may own the top edge where the card's own does not), as the desktop does on a config change: now
   playing's cover alone in the Side and Strip styles was drawn 12 under the card's top in the render alone, which the
-  gap check read as a picture short of the top edge.
+  gap check read as a picture short of the top edge. A drawn config that is a rolled-up fence is drawn in its box's
+  title rows, where the desktop stands it ([S-13012]): its sizing is its open box's since the roll-up keeps no height,
+  and the render drew the title bar over an empty open box.
 - **[S-17100]** **A face that scales as one stops its height at its shape** (owner, 2026-11-23: "the now playing widget
   right now can be resized in the height as well for example, generally speaking this is good but the height resize should
   be limited to not exceed where the spacings at the bottom or top are not the same as they are in the other widgets too. to
