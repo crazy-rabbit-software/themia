@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Message;
 using Themia.Sdk.WinUI.Bases.Message;
+using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 
@@ -142,6 +143,12 @@ internal static class ItemDump
                 w.WriteStartObject();
                 w.WriteString("t", part.GetType().Name);
                 Box(w, box);
+
+                // [S-18718] Drawn inside a picture base's picture: the picture itself, never a mark over the item's text.
+                if (InBasePicture(part))
+                {
+                    w.WriteBoolean("pic", true);
+                }
 
                 // [S-19321] A text's letters, as the texts in the items have them.
                 if (Letters(card, part) is { } letters && Intersect(letters, box) is { } shown)
@@ -302,6 +309,39 @@ internal static class ItemDump
 
             w.WriteEndArray();
 
+            // [S-18718] Each picture base in the card: its picture, the foot item's room (over the picture on the scrim, or under
+            // it) and its chip where they show, so the item check judges the base's item by the base's rules.
+            w.WriteStartArray("pictureBase");
+            if (card.View is { } faced)
+            {
+                foreach (var pv in Bases(faced))
+                {
+                    if (Shown(pv) && Place(card, pv.Picture) is { } picture)
+                    {
+                        w.WriteStartObject();
+                        w.WritePropertyName("picture");
+                        w.WriteStartObject();
+                        Box(w, picture);
+                        w.WriteEndObject();
+                        w.WriteBoolean("over", pv.Spec.At == Themia.Sdk.Bases.Picture.PictureItemAt.Over);
+                        foreach (var (name, part) in new[] { ("foot", pv.FootPart), ("chip", pv.ChipPart) })
+                        {
+                            if (Shown(part) && Place(card, part) is { } partBox)
+                            {
+                                w.WritePropertyName(name);
+                                w.WriteStartObject();
+                                Box(w, partBox);
+                                w.WriteEndObject();
+                            }
+                        }
+
+                        w.WriteEndObject();
+                    }
+                }
+            }
+
+            w.WriteEndArray();
+
             w.WriteStartArray("distort");
             foreach (var (what, box) in distorted)
             {
@@ -408,6 +448,62 @@ internal static class ItemDump
         var k = box.Height / part.ActualHeight;
         var height = box.Height - ((line.Over + line.Under) * k);
         return height > 0 ? new Rect(box.X, box.Y + (line.Over * k), box.Width, height) : null;
+    }
+
+    /// <summary>[S-18718] The picture bases under <paramref name="node"/>.</summary>
+    private static IEnumerable<PictureView> Bases(DependencyObject node)
+    {
+        if (node is PictureView view)
+        {
+            yield return view;
+        }
+
+        var n = VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < n; i++)
+        {
+            foreach (var inner in Bases(VisualTreeHelper.GetChild(node, i)))
+            {
+                yield return inner;
+            }
+        }
+    }
+
+    /// <summary>Whether <paramref name="element"/> and every element over it show (visible, with a size).</summary>
+    private static bool Shown(FrameworkElement element)
+    {
+        if (!(element.ActualWidth > 0) || !(element.ActualHeight > 0))
+        {
+            return false;
+        }
+
+        for (DependencyObject? node = element; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is UIElement { Visibility: not Visibility.Visible } or UIElement { Opacity: <= 0 })
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>[S-18718] Whether <paramref name="part"/> is drawn inside a picture base's picture (the picture, a widget's drawing in it).</summary>
+    private static bool InBasePicture(FrameworkElement part)
+    {
+        var parts = new List<PicturePart>();
+        for (DependencyObject? node = part; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is PicturePart picture)
+            {
+                parts.Add(picture);
+            }
+            else if (node is PictureView view)
+            {
+                return parts.Contains(view.Picture);
+            }
+        }
+
+        return false;
     }
 
     /// <summary>[S-14301] The card's content alignment as the check reads it: left, center or right.</summary>
