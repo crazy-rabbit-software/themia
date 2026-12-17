@@ -6873,8 +6873,8 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
 - **[S-15745]** **A card that opens something lights under the pointer** (WR-13, owner 2026-11-19: "when hovering over a
   widget it also does not show the hover effect"): a meter whose click opens Task Manager (`MeterView`) and the drive card
   (its root in Explorer) light as one item, the item layer's hover fill over the card's whole box and its pressed fill
-  pressed (`OpensLight`, through `LinkLook.Opens`), registered for the pointer renders; never in edit mode, never while
-  the click opens nothing. A meter of one drive still publishes its drive and lights for it elsewhere ([S-11953]).
+  pressed (`OpensLight`, through `LinkLook.Opens`, or where a view's picture covers that fill the paint it hands in,
+  [S-18721]), registered for the pointer renders; never in edit mode, never while the click opens nothing. A meter of one drive still publishes its drive and lights for it elsewhere ([S-11953]).
 - **[S-15748]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): the bar rows' look is gone; the item's value standing in its column is [S-17190]'s.)*
 - **[S-15752]** *(Retired 2026-12-08 with the Number look, [S-17190]: a reading is the item, of fixed sizes.)* **A
   meter's number scales down whole**: the Number look's glyph, figures and unit were one block scaled down together.
@@ -16681,6 +16681,11 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-18641]** **The row item** (the normal item, the device item): in the inset its 36 lead, 8, the title (Body) over the
   subtitle (Caption), 12, the value block ending one inset from the right edge (WR-21, [S-17730]); a bar under the value in
   the block, or under the row across it. 60 tall on the default grid ([S-16633]); its card 220..520 wide, a new one 300.
+- **[S-18650]** **A row item may hold its line's room** (`ItemDraw.HoldsLine`, drawn by `ItemView`): its line of parts keeps
+  the room its shape states (`ItemLayout.ListLine`: 36 where the shape has a lead, a reading or a subtitle) whatever the item
+  draws, every part centred down that line, so a single item whose parts are each an option stands its 60 with what is left
+  centred (the bands over and under it alike), never at the top over an empty band (WR-11, WR-19). Off by default: every
+  other row is drawn as before. Its user: now playing ([S-16525]).
 - **[S-18642]** **The thin row item** (WR-32, owner, 2026-12-09: "the thin row should not show the text in two rows"): the row
   item on one line, the Compact row of the lists ([S-17331]): a 16 lead, the title (Body), the subtitle after it on the same
   line in Body secondary, the first thing cut (with its ellipsis, dropped where its room would not show a word's start), the
@@ -17025,6 +17030,11 @@ item base's machinery above draws them; what each base is stands in one place, t
   (`scripts/gap-check.py`) reads the same picture: a face whose picture reaches every edge meets WR-1..WR-4 by it, by the
   face, never by a kind's name. No kind is named in either check. Tests: `item-check.py --self-test` (a card for each
   finding and the right card over and under), `gap-check.py --self-test`.
+- **[S-18721]** **The foot item over the picture lights as the card's item** (WR-13, WR-92): where a click on the card acts
+  and the picture covers the card's own light ([S-15745]), the widget lights the foot item instead (`PictureView.LightItem`,
+  the paint its `OpensLight` hands the light to): the item layer's hover fill over the item's whole band, edge to edge, over
+  the scrim and under the item's parts, its pressed fill pressed, nothing moved or resized (WR-12). A kind that never asks
+  draws as before (the video stream, the gallery). Its user: now playing's Full art ([S-16509]).
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick

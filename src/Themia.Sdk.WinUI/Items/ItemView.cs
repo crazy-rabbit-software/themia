@@ -28,6 +28,14 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
     /// </summary>
     public Themia.Sdk.Kit.ReadoutText? Held { get; init; }
 
+    /// <summary>
+    /// [S-18650] The row item's line holds the shape's room (<see cref="ItemLayout.ListLine"/>: 36 where the shape states a lead, a
+    /// reading or a subtitle) whatever this item draws, its parts centred down it: a single item whose parts are each an option
+    /// (now playing) stands as tall as its base with what is left centred, never at the top over an empty band. False: the line
+    /// is as tall as what the item draws.
+    /// </summary>
+    public bool HoldsLine { get; init; }
+
     /// <summary>Whether <paramref name="item"/> draws <paramref name="part"/>: it has one and the user did not leave it out.</summary>
     public bool Draws(Item item, ItemPart part) => item.Has(part) && !Hidden.Contains(part);
 }
@@ -70,6 +78,9 @@ public sealed partial class ItemView : Grid
     private readonly Panel? _texts;
     private readonly ItemBarAt _barAt;
     private readonly bool _vertical;
+
+    /// <summary>[S-18650] The row item's face whose first grid row is its line of parts (the List's, a bar under it).</summary>
+    private bool _lineRow;
 
     // [S-17730] [S-17740] The value block, one in every arrangement: the end's line (a reading's number and unit, a text, a
     // button) and, where the bar lies at the value, the bar under it (a table's bar is its column).
@@ -415,6 +426,7 @@ public sealed partial class ItemView : Grid
         }
         else
         {
+            _lineRow = true;
             _lead.Margin = new Thickness(0, 0, FamilySpace.GlyphGap, 0);
             _bar.Margin = new Thickness(0, FamilySpace.S3, 0, 0);
             RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -565,6 +577,12 @@ public sealed partial class ItemView : Grid
         _subtitle.Foreground = Family.Brush(item.SubtitleRole);
         _note.Text = note;
         _note.Visibility = Shown(!rowFace && (note.Length > 0 || (_vertical && draw.Shape.Note)));
+        if (_lineRow)
+        {
+            // [S-18650] The line's room held where the draw asks: its parts are centred in it (each part's own alignment).
+            RowDefinitions[0].MinHeight = draw.HoldsLine ? ItemLayout.ListLine(draw.Shape) : 0;
+        }
+
         if (_tile)
         {
             TileTitle(draw.Shape.Controls > 0);
