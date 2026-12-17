@@ -19,9 +19,10 @@ public static class FenceGrid
     /// <summary>
     /// [S-13012] The title bar as a sizing states it, in whole DIPs: grid-fitted (rounded up to whole cells) it is exactly
     /// <see cref="TitleCells"/> rows on every display. A grid cell is the screen's length over that length / 10 rounded,
-    /// 9.5..10.5 DIPs on every real screen, and (3 − 1) × 10.5 &lt; 28 ≤ 3 × 9.5.
+    /// 9.5..10.5 DIPs on every real screen, and (3 − 1) × 10.5 &lt; 28 ≤ 3 × 9.5. [S-18800] The head base's own height: every
+    /// kind with a head has the fence's.
     /// </summary>
-    public const double TitleDip = 28;
+    public const double TitleDip = Bases.Head.HeadLayout.Natural;
 
     /// <summary>The fewest columns a fence made round a selection is laid out with, and the most.</summary>
     public const int MinColumns = 1;

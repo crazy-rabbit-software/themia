@@ -22,7 +22,10 @@
     "kit.unitLines",
     "kit.unitItems",
     "kit.unitDays",
-    "kit.unitHours"
+    "kit.unitHours",
+    "kit.headSearch",
+    "kit.headCloseSearch",
+    "kit.headNoMatch"
   ],
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Refresh · updated {age}",
@@ -66,5 +69,8 @@
   "kit.unitHours": {
     "one": "{count} hour",
     "other": "{count} hours"
-  }
+  },
+  "kit.headSearch": "Search",
+  "kit.headCloseSearch": "Close search",
+  "kit.headNoMatch": "Nothing matches."
 }
