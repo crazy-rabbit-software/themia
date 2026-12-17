@@ -385,7 +385,6 @@
               "Type"
             ],
             "hiddenParts": [
-              "search",
               "path"
             ],
             "columnTitles": true,

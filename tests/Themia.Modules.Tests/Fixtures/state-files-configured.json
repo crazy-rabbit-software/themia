@@ -37,7 +37,6 @@
               "ItemCount"
             ],
             "hiddenParts": [
-              "search",
               "path"
             ],
             "columnTitles": true,
@@ -74,7 +73,6 @@
               "Type"
             ],
             "hiddenParts": [
-              "search",
               "path"
             ],
             "columnTitles": true,
@@ -107,7 +105,6 @@
             "showExtensions": false,
             "columns": [],
             "hiddenParts": [
-              "search",
               "path"
             ],
             "columnTitles": true,
