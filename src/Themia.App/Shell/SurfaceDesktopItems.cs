@@ -110,6 +110,8 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
         public void Rename(string fenceId, string name) => inner.Rename(fenceId, name);
 
+        public void Search(string fenceId, string query) => inner.Search(fenceId, query);
+
         public void Remove(string fenceId, bool putBack) => inner.Remove(fenceId, putBack);
 
         public DropEffect DropFiles(string fenceId, Themia.App.Widgets.IWidgetDrag drag) => inner.DropFiles(fenceId, drag);

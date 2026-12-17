@@ -71,7 +71,7 @@ internal sealed partial class AppHost : IDesktopFences
             {
                 // [S-19610] Each layout on its display's metrics; one no display shows on its own grid's screen.
                 var screen = DeskScreenOf(layout);
-                DesktopFences.Lay(layout, screen, screen.IsUsable ? DeskIconSize(screen) : (0, 0));
+                DesktopFences.Lay(layout, screen, screen.IsUsable ? DeskIconSize(screen) : (0, 0), FenceShows);
             }
         }
     }
@@ -106,12 +106,12 @@ internal sealed partial class AppHost : IDesktopFences
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
 
         // [S-15666] Every step of the move asks it: the view's fences as last looked up.
-        return landing => DesktopFences.DropCell(FencesOf(layout), landing, metrics, box, ids);
+        return landing => DesktopFences.DropCell(FencesOf(layout), landing, metrics, box, ids, SearchedFences);
     }
 
     /// <summary>[S-13042] Which widgets of <paramref name="layout"/> the surface draws no card for now: the icons its fences do not show.</summary>
     internal HashSet<string> FenceHidden(ViewLayout layout, ScreenMetrics metrics)
-        => FencesOf(layout) is { HasFences: true } fences ? DesktopFences.Hidden(fences, metrics, DeskIconSize(metrics)) : [];
+        => FencesOf(layout) is { HasFences: true } fences ? DesktopFences.Hidden(fences, metrics, DeskIconSize(metrics), FenceShows) : [];
 
     /// <summary>[S-13042] The icons <paramref name="fenceId"/> of <paramref name="layout"/> holds, by widget id: they move with it.</summary>
     internal IEnumerable<string> FenceIconsOf(ViewLayout layout, string fenceId)
@@ -238,6 +238,45 @@ internal sealed partial class AppHost : IDesktopFences
         }
 
         return false;
+    }
+
+    /// <summary>[S-18810] What each fence's head searches for now, by the fence's id: a look, never stored.</summary>
+    private readonly Dictionary<string, string> _fenceSearches = new(StringComparer.Ordinal);
+
+    /// <summary>[S-18810] The fences whose head's search holds words (they take no drop), null while none does.</summary>
+    private IReadOnlySet<string>? SearchedFences => _fenceSearches.Count == 0 ? null : _fenceSearches.Keys.ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>[S-18810] Which of a fence's items its search finds, by the item's name; null while no fence searches.</summary>
+    private Func<string, string, bool>? FenceShows => _fenceSearches.Count == 0 ? null : (fenceId, key)
+        => !_fenceSearches.TryGetValue(fenceId, out var query)
+            || Themia.Sdk.Bases.Head.HeadSearch.Matches(query, HostDesktopItems.Instance.Find(key)?.Name ?? DesktopItemKeys.FallbackName(key));
+
+    /// <summary>
+    /// [S-18810] A fence's head searches: its icons laid again (the ones found on its first cells, the others drawn by no
+    /// surface). A look: no undo step, the query kept in memory only.
+    /// </summary>
+    public void Search(string fenceId, string query)
+    {
+        var words = (query ?? string.Empty).Trim();
+        var had = _fenceSearches.TryGetValue(fenceId, out var before);
+        if (words.Length == 0 ? !had : had && string.Equals(before, words, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (words.Length == 0)
+        {
+            _fenceSearches.Remove(fenceId);
+        }
+        else
+        {
+            _fenceSearches[fenceId] = words;
+        }
+
+        if (DesktopFences.Find(State, fenceId) is not null)
+        {
+            Mutate(_ => { }, undo: null);
+        }
     }
 
     /// <inheritdoc />

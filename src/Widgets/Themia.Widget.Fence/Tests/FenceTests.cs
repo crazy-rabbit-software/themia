@@ -258,4 +258,44 @@ public sealed class FenceTests
         DesktopFences.Lay(layout, screen, box);
         Assert.Equal(open, layout.Find(fence.Id)!.Rect);
     }
+
+    [Fact]
+    public void S18810_a_searched_fence_lays_what_it_finds_on_its_first_cells_and_hides_the_rest()
+    {
+        Assert.Equal([0, 1, 2], DesktopFences.Slots(["a", "b", "c"], null));
+        Assert.Equal([-1, 0, -1, 1], DesktopFences.Slots(["a", "b", "c", "d"], key => key is "b" or "d"));
+
+        var home = ViewState.Create("Home");
+        var screen = new ScreenMetrics(1000, 800);
+        var box = DesktopGrid.IconSize(new SizeDip(76, 100), screen);
+        var fence = WidgetInstance.Create(new WidgetId("fence"), new FracRect(0.5, 0.1, 0.3, 0.3));
+        home.Add(fence);
+        var icons = new List<WidgetInstance>();
+        foreach (var name in new[] { "a.txt", "budget.xlsx", "c.txt" })
+        {
+            var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0, 0));
+            ((IDesktopItemConfig)icon.Config).Item = Desk + name;
+            home.Add(icon);
+            icons.Add(icon);
+            ((FenceConfig)fence.Config).Items.Add(Desk + name);
+        }
+
+        var layout = home.OnlyLayout();
+        DesktopFences.Lay(layout, screen, box);
+        var first = icons[0].Rect;
+
+        bool Shows(string id, string key) => id != fence.Id || key.EndsWith("budget.xlsx", StringComparison.Ordinal);
+        DesktopFences.Lay(layout, screen, box, Shows);
+        Assert.Equal(first, icons[1].Rect);
+        var hidden = DesktopFences.Hidden(layout, screen, box, Shows);
+        Assert.Equal(2, hidden.Count);
+        Assert.Contains(icons[0].Id, hidden);
+        Assert.Contains(icons[2].Id, hidden);
+        Assert.Equal([Desk + "a.txt", Desk + "budget.xlsx", Desk + "c.txt"], ((FenceConfig)fence.Config).Items);
+
+        // The search emptied: every item back on its own cell, none hidden.
+        DesktopFences.Lay(layout, screen, box);
+        Assert.Equal(first, icons[0].Rect);
+        Assert.Empty(DesktopFences.Hidden(layout, screen, box));
+    }
 }

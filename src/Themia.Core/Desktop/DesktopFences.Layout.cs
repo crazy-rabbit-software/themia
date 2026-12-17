@@ -71,7 +71,9 @@ public static partial class DesktopFences
     /// tucked in the fence's corner where it does not (scrolled away, rolled up: drawn by no surface, <see cref="Hidden"/>).
     /// A search fence holds nothing. Runs in every change of the state (the host's). Returns whether anything changed.
     /// </summary>
-    public static bool Lay(ViewLayout layout, ScreenMetrics screen, (double W, double H) box)
+    /// <param name="shows">[S-18810] Which of a fence's items its head's search finds (the fence's id, the item's key); null:
+    /// no fence is searched. A searched fence lays the items it finds on its first cells, in its order, and tucks the rest.</param>
+    public static bool Lay(ViewLayout layout, ScreenMetrics screen, (double W, double H) box, Func<string, string, bool>? shows = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         var changed = false;
@@ -97,11 +99,12 @@ public static partial class DesktopFences
             }
 
             // [S-19610] The scroll is the view's: each layout shows it clamped to what its own box scrolls, and writes it not.
-            var cells = FenceCells.Of(on.Widget.Rect, on.Fence, screen, box).Clamped(on.Fence.Items.Count);
+            var slots = Slots(on.Fence.Items, ShowsOf(on, shows));
+            var cells = FenceCells.Of(on.Widget.Rect, on.Fence, screen, box).Clamped(slots.Count(s => s >= 0));
             for (var i = 0; i < on.Fence.Items.Count; i++)
             {
                 var icon = icons[on.Fence.Items[i]];
-                var rect = cells.Shows(i) ? FenceCells.Cell(cells, i) : Tucked(on.Widget.Rect, box);
+                var rect = slots[i] >= 0 && cells.Shows(slots[i]) ? FenceCells.Cell(cells, slots[i]) : Tucked(on.Widget.Rect, box);
                 if (!Lattice.Same(rect, icon.Rect))
                 {
                     icon.Rect = rect;
@@ -131,6 +134,28 @@ public static partial class DesktopFences
         return true;
     }
 
+    /// <summary>
+    /// [S-18810] The cell each of a fence's <paramref name="items"/> stands on, by their order: every item its own when the fence
+    /// is not searched (<paramref name="shows"/> null), else the items the search finds on the first cells in the fence's order
+    /// and the others none (-1: tucked, drawn by no surface). The stored order is never touched.
+    /// </summary>
+    public static int[] Slots(IReadOnlyList<string> items, Func<string, bool>? shows)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var slots = new int[items.Count];
+        var next = 0;
+        for (var i = 0; i < items.Count; i++)
+        {
+            slots[i] = shows is null || shows(items[i]) ? next++ : -1;
+        }
+
+        return slots;
+    }
+
+    /// <summary>[S-18810] The search of the fence <paramref name="on"/>, from every fence's (<paramref name="shows"/>), or null.</summary>
+    private static Func<string, bool>? ShowsOf(FenceOn on, Func<string, string, bool>? shows)
+        => shows is null ? null : key => shows(on.Widget.Id, key);
+
     /// <summary>Where an item's icon waits while its fence does not show it: the fence's corner, inside the fence.</summary>
     private static FracRect Tucked(FracRect fence, (double W, double H) box)
         => new(fence.X, fence.Y, Math.Min(box.W, fence.W), Math.Min(box.H, fence.H));
@@ -139,16 +164,35 @@ public static partial class DesktopFences
     /// [S-13042] [S-13043] The widget ids of the icons <paramref name="layout"/>'s fences do not show now (scrolled away, rolled
     /// up): no surface draws them, nothing selects them.
     /// </summary>
-    public static HashSet<string> Hidden(ViewLayout layout, ScreenMetrics screen, (double W, double H) box) => Hidden(FenceIndex.Of(layout), screen, box);
+    public static HashSet<string> Hidden(ViewLayout layout, ScreenMetrics screen, (double W, double H) box, Func<string, string, bool>? shows = null)
+        => Hidden(FenceIndex.Of(layout), screen, box, shows);
 
-    /// <summary>[S-15666] What the fences of a view already looked up (<paramref name="fences"/>) do not show now.</summary>
-    public static HashSet<string> Hidden(FenceIndex fences, ScreenMetrics screen, (double W, double H) box)
+    /// <summary>
+    /// [S-15666] What the fences of a view already looked up (<paramref name="fences"/>) do not show now; [S-18810] a searched
+    /// fence (<paramref name="shows"/>) the items its search does not find either.
+    /// </summary>
+    public static HashSet<string> Hidden(FenceIndex fences, ScreenMetrics screen, (double W, double H) box, Func<string, string, bool>? shows = null)
     {
         ArgumentNullException.ThrowIfNull(fences);
         var hidden = new HashSet<string>(StringComparer.Ordinal);
+        var laid = new Dictionary<string, (int[] Slots, FenceGrid.Layout Cells)>(StringComparer.Ordinal);
         foreach (var (id, (on, index)) in fences.Members)
         {
-            if (on.Fence.RolledUp || !screen.IsUsable || !FenceCells.Of(on.Widget.Rect, on.Fence, screen, box).Clamped(on.Fence.Items.Count).Shows(index))
+            if (on.Fence.RolledUp || !screen.IsUsable)
+            {
+                hidden.Add(id);
+                continue;
+            }
+
+            if (!laid.TryGetValue(on.Widget.Id, out var fence))
+            {
+                var slots = Slots(on.Fence.Items, ShowsOf(on, shows));
+                fence = (slots, FenceCells.Of(on.Widget.Rect, on.Fence, screen, box).Clamped(slots.Count(s => s >= 0)));
+                laid[on.Widget.Id] = fence;
+            }
+
+            var slot = index >= 0 && index < fence.Slots.Length ? fence.Slots[index] : -1;
+            if (slot < 0 || !fence.Cells.Shows(slot))
             {
                 hidden.Add(id);
             }
@@ -211,15 +255,17 @@ public static partial class DesktopFences
         => DropCell(FenceIndex.Of(layout), landing, screen, box, moving);
 
     /// <summary>[S-15666] The one drop computation over a view whose fences were already looked up (a move asks it at every step).</summary>
-    public static FracRect DropCell(FenceIndex fences, FracRect landing, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string> moving)
+    /// <param name="searched">[S-18810] The fences whose head's search holds words: they take no drop while it does (what they
+    /// show is not their order).</param>
+    public static FracRect DropCell(FenceIndex fences, FracRect landing, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string> moving, IReadOnlySet<string>? searched = null)
     {
         ArgumentNullException.ThrowIfNull(fences);
         ArgumentNullException.ThrowIfNull(moving);
-        return Under(fences, landing, screen, box, moving) is { } at ? FenceCells.Cell(at.Layout, at.Slot) : landing;
+        return Under(fences, landing, screen, box, moving, searched) is { } at ? FenceCells.Cell(at.Layout, at.Slot) : landing;
     }
 
     /// <summary>[S-13041] The fence whose body <paramref name="landing"/>'s centre is on (the topmost), its layout and the place a drop there takes; null for none.</summary>
-    private static (FenceOn Fence, FenceGrid.Layout Layout, int Slot)? Under(FenceIndex fences, FracRect landing, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string> moving)
+    private static (FenceOn Fence, FenceGrid.Layout Layout, int Slot)? Under(FenceIndex fences, FracRect landing, ScreenMetrics screen, (double W, double H) box, IReadOnlySet<string> moving, IReadOnlySet<string>? searched = null)
     {
         if (!screen.IsUsable || !landing.IsFinite || !(box.W > 0) || !(box.H > 0))
         {
@@ -230,7 +276,7 @@ public static partial class DesktopFences
         for (var f = fences.Fences.Count - 1; f >= 0; f--)
         {
             var on = fences.Fences[f];
-            if (moving.Contains(on.Widget.Id) || on.Fence.RolledUp || on.Fence.Source == FenceSource.Search)
+            if (moving.Contains(on.Widget.Id) || on.Fence.RolledUp || on.Fence.Source == FenceSource.Search || searched?.Contains(on.Widget.Id) == true)
             {
                 continue;
             }

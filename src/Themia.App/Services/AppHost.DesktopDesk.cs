@@ -1090,7 +1090,7 @@ internal sealed partial class AppHost : IDesktopDesk
         var ids = new HashSet<string>(moving.Select(w => w.Id), StringComparer.Ordinal);
         if (moving.TrueForAll(w => w.Config is IDesktopItemConfig))
         {
-            var cell = DesktopFences.DropCell(ShownLayout(targetView, target.Surface), spots[held], to, DeskIconSize(to), ids);
+            var cell = DesktopFences.DropCell(FenceIndex.Of(ShownLayout(targetView, target.Surface)), spots[held], to, DeskIconSize(to), ids, SearchedFences);
             var (dx, dy) = (cell.X - spots[held].X, cell.Y - spots[held].Y);
             spots = [.. spots.Select(r => r with { X = r.X + dx, Y = r.Y + dy })];
         }
