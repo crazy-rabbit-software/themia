@@ -333,6 +333,16 @@ internal sealed class AccountsMenuHost : IAccountsMenuHost, IDisposable
         _ = RunAsync(row, "renaming an account", () => service.RenameAsync(accountId, nickname));
     }
 
+    public void SetCategory(string accountId, FeatureId category, bool on, string row)
+    {
+        if (Service is not { } service)
+        {
+            return;
+        }
+
+        _ = RunAsync(row, "switching an account's category", () => service.SetCategoryAsync(accountId, category, on));
+    }
+
     public void SignOut(string accountId, string row)
     {
         if (Service is not { } service)

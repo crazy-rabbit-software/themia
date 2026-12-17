@@ -377,7 +377,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     public void RequestSetup(WidgetCard card)
     {
         var id = card.Model.Id;
-        var signedIn = WidgetSetup.Offered(AppServices.Accounts?.Accounts.Select(a => a.Provider) ?? []);
+        var signedIn = WidgetSetup.SignedIn(AppServices.Accounts?.Accounts ?? []);
         var offerable = WidgetSetup.Offered(Themia.Sdk.ProviderCatalog.Offered.Select(p => p.Id));
         if (WidgetSetup.Goes(card.Model.Config, signedIn, offerable) == SetupGoes.Accounts)
         {

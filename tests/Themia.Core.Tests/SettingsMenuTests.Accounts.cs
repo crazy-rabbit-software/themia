@@ -47,6 +47,8 @@ public sealed partial class SettingsMenuTests
 
         public List<string> SignedOut { get; } = [];
 
+        public List<(string Id, FeatureId Category, bool On, string Row)> Switched { get; } = [];
+
         public void SignIn(ProviderId provider, ServiceAuth member, string row) => SignIns.Add((provider, member, row));
 
         public void Try(AccountForm form, AccountTry what) => Tries.Add((form, what));
@@ -56,6 +58,8 @@ public sealed partial class SettingsMenuTests
         public void Rename(string accountId, string nickname, string row) => Renamed.Add((accountId, nickname, row));
 
         public void SignOut(string accountId, string row) => SignedOut.Add(accountId);
+
+        public void SetCategory(string accountId, FeatureId category, bool on, string row) => Switched.Add((accountId, category, on, row));
 
         public void Open(Uri page)
         {
@@ -156,15 +160,16 @@ public sealed partial class SettingsMenuTests
         Assert.Equal("alex@contoso.com  ·  Microsoft", account.Caption);
         Assert.Equal("1,240 messages", account.Value);
 
-        var mail = Assert.IsType<SettingsReading>(account.Lines.Single(l => l.Key == key + "/kind/Mail"));
+        // [S-3563] Each kind a switch, on, what is stored of it and how it synced under its name.
+        var mail = Assert.IsType<SettingsToggle>(account.Lines.Single(l => l.Key == key + "/kind/Mail"));
         Assert.Equal("Mail", mail.Text);
-        Assert.Equal("1,240 messages", mail.Value);
-        Assert.Contains("in 3 folders", Assert.IsType<SettingsNote>(account.Lines.Single(l => l.Key == key + "/kind/Mail/detail")).Text, StringComparison.Ordinal);
+        Assert.True(mail.On);
+        Assert.StartsWith("1,240 messages · in 3 folders", mail.Value, StringComparison.Ordinal);
 
         // [S-3821] Every kind its provider feeds, in the page's order, stored or not.
         Assert.Equal(
             [key + "/kind/Mail", key + "/kind/Calendar", key + "/kind/Contacts", key + "/kind/Tasks"],
-            account.Lines.OfType<SettingsReading>().Select(r => r.Key));
+            account.Lines.OfType<SettingsToggle>().Select(r => r.Key));
         Assert.Contains(account.Lines, l => l.Key == key + "/nickname");
         Assert.Equal([(key + "/signout", Themia.App.Shell.Glyphs.SignOut)], account.Tools.Select(t => (t.Key, t.Glyph)));
     }
@@ -218,6 +223,59 @@ public sealed partial class SettingsMenuTests
 
         // Nothing to say: the note is there without words, so the lines keep their place.
         Assert.Equal(string.Empty, Assert.IsType<SettingsNote>(Flat(Root(host)).Single(l => l.Key == key + "/nickname/status")).Text);
+    }
+
+    // ---- [S-3563] an account's categories ------------------------------------------------------------
+
+    [Fact]
+    public void S3563_an_account_has_a_switch_per_category_its_provider_offers_all_on_for_a_new_account()
+    {
+        var dav = new AccountInfo("caldav:alex@dav.example/home", HostProviders.CalDav, "alex@dav.example", "alex@dav.example", null, "https://dav.example/home/", null);
+        var (host, _) = WithAccounts(Microsoft, dav);
+
+        var ms = SettingsMenu.AccountKey("ms-1");
+        var msSwitches = At<SettingsSubmenu>(host, "accounts", ms).Lines.OfType<SettingsToggle>().ToList();
+        Assert.Equal(["Mail", "Calendar", "Contacts", "Tasks"], msSwitches.Select(t => t.Text));
+        Assert.All(msSwitches, t => Assert.True(t.On));
+
+        var davSwitches = At<SettingsSubmenu>(host, "accounts", SettingsMenu.AccountKey(dav.Id)).Lines.OfType<SettingsToggle>();
+        Assert.Equal(["Calendar", "Tasks"], davSwitches.Select(t => t.Text));
+    }
+
+    [Fact]
+    public void S3563_a_category_switched_off_shows_off_says_it_is_not_synced_and_leaves_what_the_card_holds()
+    {
+        var (host, fake) = WithAccounts(Microsoft with { Off = HostFeatures.Mail });
+        fake.Shelves["ms-1"] =
+        [
+            new ShelfStats(SyncKind.Mail, 1240, 3, fake.Now.AddMinutes(-4), 0),
+            new ShelfStats(SyncKind.Calendar, 386, 2, fake.Now.AddMinutes(-12), 0),
+        ];
+        var key = SettingsMenu.AccountKey("ms-1");
+        var account = At<SettingsSubmenu>(host, "accounts", key);
+
+        var mail = Assert.IsType<SettingsToggle>(account.Lines.Single(l => l.Key == key + "/kind/Mail"));
+        Assert.False(mail.On);
+        Assert.Equal(Str.Shell_Accounts_Stats_Off.Text(), mail.Value);
+        Assert.True(Assert.IsType<SettingsToggle>(account.Lines.Single(l => l.Key == key + "/kind/Calendar")).On);
+
+        // What it holds at the head's end counts what it syncs.
+        Assert.Equal("386 events", account.Value);
+    }
+
+    [Fact]
+    public void S3563_a_switch_asks_the_host_to_switch_that_category_of_that_account_saying_how_under_it()
+    {
+        var (host, fake) = WithAccounts(Microsoft);
+        var key = SettingsMenu.AccountKey("ms-1");
+
+        At<SettingsToggle>(host, "accounts", key, key + "/kind/Tasks").Set(false);
+        Assert.Equal([("ms-1", HostFeatures.Tasks, false, key + "/kind/Tasks")], fake.Switched);
+        Assert.Equal(0, host.Mutations);
+
+        fake.Menu.Say(key + "/kind/Tasks", new AccountStatus("Could not save the accounts file: disk full", Failed: true));
+        var said = Assert.IsType<SettingsNote>(At<SettingsSubmenu>(host, "accounts", key).Lines.Single(l => l.Key == key + "/kind/Tasks/status"));
+        Assert.True(said.Critical);
     }
 
     // ---- [S-3552] sign in again --------------------------------------------------------------------
@@ -340,7 +398,7 @@ public sealed partial class SettingsMenuTests
         var account = At<SettingsSubmenu>(host, "accounts", key);
         Assert.Equal(
             [key + "/kind/Mail", key + "/kind/Calendar", key + "/kind/Contacts", key + "/kind/Tasks"],
-            account.Lines.OfType<SettingsReading>().Select(r => r.Key));
+            account.Lines.OfType<SettingsToggle>().Select(r => r.Key));
         Assert.Contains(account.Tools, t => t.Key == key + "/signout");
 
         // Its way back in is the browser's sign-in that added it, replacing it in place.

@@ -1,5 +1,8 @@
 {
   "$comment": "[S-3800]..[S-3843] Words the settings pages had and the edit bar's menus kept: a view's colour, an account's synced numbers, the Appearance groups and the local network rule.",
+  "$englishOnly": [
+    "shell.accounts.stats.off"
+  ],
   "shell.view.colour": "Colour",
   "shell.view.colourDefault": "Text colour",
   "shell.appearance.themeColours": "Theme and colours",
@@ -41,5 +44,6 @@
   "shell.accounts.stats.synced": "synced {time}",
   "shell.accounts.stats.neverSynced": "not synced yet",
   "shell.accounts.stats.nothing": "Nothing stored on this PC yet",
+  "shell.accounts.stats.off": "Not synced. What is stored stays on this PC",
   "shell.accounts.reconnect": "Sign in again"
 }

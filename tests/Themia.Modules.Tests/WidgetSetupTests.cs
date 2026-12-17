@@ -123,6 +123,24 @@ public class WidgetSetupTests
         Assert.False(WidgetSetup.Offered([HostProviders.CardDav]).Has(HostFeatures.Tasks));
     }
 
+    [Fact]
+    public void S3565_a_category_switched_off_on_every_account_is_not_signed_in_and_set_up_goes_to_the_accounts()
+    {
+        var microsoft = new App.Services.Accounts.AccountInfo("ms-1", HostProviders.Microsoft, "alex@contoso.com", "Alex", null, null, null);
+        var imap = new App.Services.Accounts.AccountInfo("imap:a@b", HostProviders.Imap, "a@b.example", "a@b.example", null, null, null);
+        var offerable = WidgetSetup.Offered(ProviderCatalog.Offered.Select(p => p.Id));
+        var calendar = WidgetConfig.CreateDefault(new WidgetId("calendar"));
+
+        Assert.Equal(Everything, WidgetSetup.SignedIn([microsoft, imap]));
+        var noCalendar = WidgetSetup.SignedIn([microsoft with { Off = HostFeatures.Calendar }, imap]);
+        Assert.False(noCalendar.Has(HostFeatures.Calendar));
+        Assert.True(WidgetSetup.Needed(calendar, noCalendar));
+        Assert.Equal(SetupGoes.Accounts, WidgetSetup.Goes(calendar, noCalendar, offerable));
+
+        // Mail stays signed in through the mail server while Microsoft's mail is off.
+        Assert.True(WidgetSetup.SignedIn([microsoft with { Off = HostFeatures.Mail }, imap]).Has(HostFeatures.Mail));
+    }
+
     [Theory]
     [InlineData("email")]
     [InlineData("calendar")]

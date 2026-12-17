@@ -4008,8 +4008,9 @@ The settings window's Accounts page moved into ⚙ (user request 2026-10-25, ste
 `AccountsMenuState`, `AccountStatus`), `Settings/AccountForm.cs` (the forms as drafts),
 `Accounts/AccountRules.ImapServerProblem`; App `Services/Accounts/AccountsMenuHost.cs` (the flows over
 the account service), `Shell/Pages/PageView.Rows.cs` (the fields, the masked one, notes written in
-place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`). Tests
-`SettingsMenuTests` (`S355x_`, `S3561_`), `AccountFormTests`.
+place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's categories: SDK
+`Accounts/AccountCategories.cs`, `Accounts/AccountInfo.cs`. Tests `SettingsMenuTests` (`S355x_`, `S3561_`, `S3563_`),
+`AccountFormTests`, `AccountCategoriesTests` (`S3563_`..`S3565_`).
 
 - **[S-3550]** **Accounts** (the page, laid out as Karpo's since 2026-11-15, [S-2312]): what the Accounts page said
   first (why the accounts file could not be used, in the critical colour), then under **Your accounts** every
@@ -4019,16 +4020,15 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`). Tests
   are Core's (`SettingsMenu.Accounts` over an `IAccountsMenuHost`), keyed by the accounts' ids
   (`accounts/account:<id>`), so a rename or a language switch keeps what is open open.
 - **[S-3551]** An account's card ([S-3821]'s group, moved; [S-2312]): its address and provider under its name; a
-  **reading** per kind its provider feeds, in the order mail, calendar, contacts, tasks
-  (`SyncStats.Summarize`): its name and count ("Mail · 1,240 messages") and under it "in 3 folders ·
-  synced 5 min. ago · 2 changes waiting to sync", or "Nothing stored on this PC yet"; where a service
+  **switch** per category its provider offers ([S-3563]), in the order mail, calendar, contacts, tasks
+  (`SyncStats.Summarize`): its name and under it, while on, its count and how it synced ("1,240 messages · in 3 folders ·
+  synced 5 min. ago · 2 changes waiting to sync", or "Nothing stored on this PC yet"); where a service
   grants access per resource, **Choose what it may read** ([S-9919]); **Nickname**, its value the
   nickname, a line of text typed in its box in its row ([S-2302]) with the one there and the account's own
   name as the hint, an empty field clearing it (`AccountService.RenameAsync`); and **Sign out**, its head's icon button,
   asked first as a destructive question in place in its card ([S-2351]: "Sign out of Alex Wilber?", what
   goes and that nothing changes at the provider, Sign out and Cancel). What a rename or a sign-out
-  could not do stands under its line in the critical colour. There are no switches for an account's
-  parts and no colours: the page had none, and nothing behind it turns a part off.
+  could not do stands under its line in the critical colour. An account has no colours.
 - **[S-3552]** An account that needs signing in again ([S-3822], moved) says why under its address
   (in the critical colour), then **Sign in again**: for a provider with a sign-in of its own the
   sign-in that added it (the browser, a code), which replaces its sign-in in place, how it goes under
@@ -4053,6 +4053,28 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`). Tests
   and naming Google again where the texts stopped: the Contacts and Tasks descriptions, the Tasks
   menu's no-account note and the Tasks and Calendar picker keywords.
   Gmail itself can still be added as a mail server with an app password ([S-522]).
+- **[S-3563]** **An account's categories** (WR-106, owner 2026-12-17: "for every account you should be able to switch
+  off the sync of individual categories like mail calendar contacts or tasks for example."): an account's card has a
+  switch per category its provider offers (`AccountCategories.Of`: mail, calendar, contacts, tasks, those its provider
+  feeds; a kit service's own feature is no category), every one on for a new account. Switched off, the switch says
+  "Not synced. What is stored stays on this PC" under it, and what the card holds at its head's end counts only what is
+  on. A flip is saved at once (`AccountService.SetCategoryAsync`); a save that fails says why under the switch in the
+  critical colour. Signing in to the same account again keeps its switches.
+- **[S-3564]** The switches are stored on the account in `accounts.json` as `syncOff`, the categories switched off by
+  their feature ids (`"syncOff": ["mail", "tasks"]`); absent when every one is on, which is also what an absent value
+  means. An entry that is no category of the account's provider (blank, unknown, one it does not offer) or a repeat
+  is dropped and logged with the file's other repairs ([S-504]); the account and its other switches stay. Read
+  forgiving case and surrounding space, as the provider's name is ([S-501]).
+- **[S-3565]** A category switched off for an account is not that account's any more: what an account feeds is its
+  provider's features less what is switched off (`AccountCategories.Synced`, the one rule, through
+  `AccountInfo.Features`), and everything asks that: the account service's `WithFeature` (so `AccountsWith`, the office
+  source's accounts and the mail and task services' account lists), the widgets' account pickers, what a click opens
+  ([S-2005]) and the set-up rule (`WidgetSetup.SignedIn`: a widget whose category every account has switched off shows
+  Set up, which goes to settings › Accounts, [S-1862]). So no sync of it runs for that account, no request of it goes
+  out, its queued changes wait unsent and no widget shows that account's data of it (a widget that chose only that
+  account shows none). What is stored of it on this PC stays on the shelf, neither shown nor synced, so switching it on
+  again shows it at once and syncs from where it was, with its queued changes, without a restart (the services follow
+  `AccountsChanged`). A sign-out still drops everything of the account ([S-2607]).
 - **[S-3554]** The forms, a draft each (`AccountForm`, one per kind, the same wherever it is opened
   from, kept while menus come and go), each a level of one-row rows as Karpo's (§338): every field a
   row with its box at the line's end ([S-2302]), every letter written

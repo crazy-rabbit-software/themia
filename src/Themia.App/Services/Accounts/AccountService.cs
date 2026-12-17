@@ -98,9 +98,12 @@ internal sealed partial class AccountService : IDisposable
     /// <summary>Every account, in the order they were added.</summary>
     public IReadOnlyList<AccountInfo> Accounts => [.. _accounts.Select(Info)];
 
-    /// <summary>The accounts that can feed a widget wanting <paramref name="feature"/>.</summary>
+    /// <summary>
+    /// The accounts that can feed a widget wanting <paramref name="feature"/>: its provider offers it and it is not
+    /// switched off for the account ([S-3565], <see cref="AccountInfo.Features"/>).
+    /// </summary>
     public IReadOnlyList<AccountInfo> WithFeature(FeatureId feature)
-        => [.. _accounts.Where(a => a.Provider.Features().Has(feature)).Select(Info)];
+        => [.. _accounts.Select(Info).Where(a => a.Features.Has(feature))];
 
     /// <summary>One account, or null when there is no account with that id.</summary>
     public AccountInfo? Find(string? accountId)
@@ -122,6 +125,29 @@ internal sealed partial class AccountService : IDisposable
             list[index] = list[index] with { Nickname = clean };
         }, userAction: true, cancellation);
     }
+
+    /// <summary>
+    /// [S-3563] [S-3565] Switch one of an account's categories on or off (WR-106). Saved, then every sync service hears
+    /// it through <see cref="AccountsChanged"/>: one switched off stops syncing for the account at once, one switched on
+    /// syncs again without a restart. What is stored of it on this PC stays.
+    /// </summary>
+    public Task SetCategoryAsync(string accountId, FeatureId category, bool on, CancellationToken cancellation = default)
+        => MutateAsync(list =>
+        {
+            var index = list.FindIndex(a => a.Id == accountId);
+            if (index < 0)
+            {
+                throw new AccountException(AccountError.UnknownAccount, Str.Shell_Accounts_Gone.Text());
+            }
+
+            if (!AccountCategories.Of(list[index].Provider.Features()).Contains(category))
+            {
+                throw new ArgumentOutOfRangeException(nameof(category), category, "not a category of the account's provider");
+            }
+
+            list[index] = list[index] with { Off = AccountCategories.Switched(list[index].Off, category, on) };
+            Log.Info(Scope, $"{list[index]}: {category.Value} {(on ? "on" : "off")}");
+        }, userAction: true, cancellation);
 
     /// <summary>
     /// Forget an account and its secrets on this PC. Nothing is revoked at the provider: the user
@@ -193,7 +219,10 @@ internal sealed partial class AccountService : IDisposable
         account.DisplayName,
         account.Nickname,
         account.ServerUrl,
-        _problems.TryGetValue(account.Id, out var problem) ? problem : null);
+        _problems.TryGetValue(account.Id, out var problem) ? problem : null)
+    {
+        Off = account.Off,
+    };
 
     /// <summary>
     /// Check that the secret this account needs can be opened on this PC, and say so when it
@@ -299,7 +328,7 @@ internal sealed partial class AccountService : IDisposable
 
     /// <summary>
     /// Add an account, or replace the one with the same id — signing in to the same account again —
-    /// keeping its nickname and when it was first added.
+    /// keeping its nickname, when it was first added and its categories switched off ([S-3564]).
     /// </summary>
     private async Task<AccountInfo> UpsertAsync(Account fresh, CancellationToken cancellation)
     {
@@ -320,6 +349,7 @@ internal sealed partial class AccountService : IDisposable
             {
                 Nickname = fresh.Nickname ?? previous.Nickname,
                 AddedAt = previous.AddedAt,
+                Off = previous.Off,
             };
             list[index] = stored;
         }, userAction: true, cancellation).ConfigureAwait(false);

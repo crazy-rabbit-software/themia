@@ -98,6 +98,7 @@ public static class AccountRules
             ExpiresAt = stored.ExpiresAt,
             AddedAt = stored.AddedAt ?? now,
             SignedInWith = SignInOf(id, provider, stored.SignIn, repairs),
+            Off = OffOf(id, provider, stored.SyncOff, repairs),
         };
 
         switch (provider)
@@ -159,6 +160,42 @@ public static class AccountRules
 
         repairs.Add($"account '{id}' named a sign-in '{text}' its provider does not offer; dropped it");
         return null;
+    }
+
+    /// <summary>
+    /// [S-3564] The categories switched off as stored: absent is none (every category on). An entry that is no
+    /// category of its provider (blank, unknown, one the provider does not offer) or a repeat is dropped and logged;
+    /// the rest stay off. Read forgiving case and surrounding space, as the provider's name is.
+    /// </summary>
+    private static FeatureSet OffOf(string id, ProviderId provider, List<string?>? stored, List<string> repairs)
+    {
+        if (stored is null)
+        {
+            return FeatureSet.None;
+        }
+
+        var categories = AccountCategories.Of(provider.Features());
+        var off = new List<FeatureId>();
+        foreach (var entry in stored)
+        {
+            var text = Clean(entry);
+            var category = categories.FirstOrDefault(c => string.Equals(c.Value, text, StringComparison.OrdinalIgnoreCase));
+            if (text is null || category.Value is null)
+            {
+                repairs.Add($"account '{id}' switched off '{entry}', which is no category of its provider; dropped it");
+                continue;
+            }
+
+            if (off.Contains(category))
+            {
+                repairs.Add($"account '{id}' switched off '{category.Value}' twice; kept it once");
+                continue;
+            }
+
+            off.Add(category);
+        }
+
+        return FeatureSet.Of(off);
     }
 
     /// <summary>[S-9919] How an account proves itself: a pasted token never renews; else as its provider's accounts do.</summary>
