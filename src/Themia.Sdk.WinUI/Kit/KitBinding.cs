@@ -319,7 +319,7 @@ public sealed class KitBinding : IDisposable
             var items = KitSearch.Found(all, Query);
             var empty = KitSearch.HidesAll(all.Count, items.Count, Query) ? Str.Kit_HeadNoMatch.Text()
                 : read.EmptySentence is { } own ? own.Text() : _spec.Empty();
-            Screen = KitScreens.Decide(Strings.Current, read.Accounts, read.Chosen ?? [], read.Outcomes, items.Count, empty, grantPage: read.GrantPage, now: _clock());
+            Screen = KitScreens.Decide(Strings.Current, read.Accounts, read.Chosen ?? [], read.Outcomes, items.Count, empty, grantPage: read.GrantPage, now: _clock(), switchedOff: read.SwitchedOff);
 
             if (Screen.Kind == KitScreenKind.NoAccounts)
             {

@@ -42,6 +42,13 @@ public interface IWidgetHost
     /// </summary>
     IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> AccountsWith(FeatureId feature);
 
+    /// <summary>
+    /// [S-3567] The signed-in accounts whose provider offers <paramref name="feature"/> and that have it switched off (WR-106,
+    /// <c>AccountCategories.SwitchedOff</c>): what tells an account widget naming one of them "switched off" from "signed
+    /// out". Empty before the host has started.
+    /// </summary>
+    IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> AccountsSwitchedOff(FeatureId feature);
+
     /// <summary>[S-4863] The Recycle Bin: the one answer how full it is, and Windows' own empty.</summary>
     IRecycleBin RecycleBin { get; }
 

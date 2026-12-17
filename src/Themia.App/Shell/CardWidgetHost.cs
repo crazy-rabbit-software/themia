@@ -111,4 +111,8 @@ internal sealed class CardWidgetHost(IWidgetCardHost card) : IWidgetHost
 
     public IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> AccountsWith(Themia.Sdk.FeatureId feature)
         => AppServices.Accounts?.WithFeature(feature) ?? [];
+
+    /// <summary>[S-3567] The signed-in accounts with <paramref name="feature"/> switched off.</summary>
+    public IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> AccountsSwitchedOff(Themia.Sdk.FeatureId feature)
+        => AppServices.Accounts is { } accounts ? Themia.Core.Accounts.AccountCategories.SwitchedOff(accounts.Accounts, feature) : [];
 }

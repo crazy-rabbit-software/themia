@@ -153,4 +153,16 @@ public sealed class AccountCategoriesTests : IDisposable
         Assert.True(noMail.Features.Has(HostFeatures.Tasks));
         Assert.Equal(HostProviders.Microsoft.Features(), noMail.Offered);
     }
+
+    [Fact]
+    public void S3567_the_accounts_with_a_category_switched_off_are_those_offering_it_with_it_off()
+    {
+        var work = new AccountInfo("ms-1", HostProviders.Microsoft, "alex@contoso.com", "Alex", null, null, null);
+        var noMail = work with { Id = "ms-2", Off = HostFeatures.Mail };
+        var dav = new AccountInfo("dav-1", HostProviders.CalDav, "alex@cloud", "Alex", null, "https://cloud.example", null) { Off = HostFeatures.Mail };
+
+        Assert.Equal(["ms-2"], AccountCategories.SwitchedOff([work, noMail, dav], HostFeatures.Mail).Select(a => a.Id));
+        Assert.Empty(AccountCategories.SwitchedOff([work, noMail, dav], HostFeatures.Tasks));
+        Assert.Empty(AccountCategories.SwitchedOff([], HostFeatures.Mail));
+    }
 }
