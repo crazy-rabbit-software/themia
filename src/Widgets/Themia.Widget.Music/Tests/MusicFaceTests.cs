@@ -318,4 +318,66 @@ public sealed class MusicFaceTests
         // Wider, the card may stand shorter than its shape, never under the least height.
         Assert.Equal(new SizeDip(400, card.Min.Height), card.Fit(new SizeDip(400, 100)));
     }
+    /// <summary>Every set of parts with something besides the cover (1023 of them).</summary>
+    private static IEnumerable<List<MusicPart>> Sets()
+    {
+        var parts = PartRules.All<MusicPart>().ToList();
+        for (var mask = 1; mask < 1 << parts.Count; mask++)
+        {
+            var set = parts.Where((_, i) => (mask & (1 << i)) != 0).ToList();
+            if (set.Any(p => p != MusicPart.Cover))
+            {
+                yield return set;
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Side, 60)]
+    [InlineData(MusicStyle.Stacked, 60)]
+    [InlineData(MusicStyle.FullArt, 60)]
+    [InlineData(MusicStyle.Strip, 30)]
+    public void S16525_every_part_combination_stands_one_row_tall(MusicStyle style, double height)
+    {
+        // WR-11, WR-19: the row item is 60 (the thin row 30) whatever parts are shown; a part hidden never makes it shorter.
+        foreach (var shown in Sets())
+        {
+            // The item's box as its base lays it (the list's one size, on the grid).
+            var shape = MusicFace.Shape(style, shown);
+            Assert.True(height == ItemBases.Size(MusicFace.Base(style), shape, ItemGrid.Default()).Height, $"{style} {string.Join(",", shown)} item");
+            if (MusicFace.OnBase(style, shown))
+            {
+                var card = MusicFace.Card(style, shown);
+                Assert.True((height, height, height) == (card.Min.Height, card.Natural.Height, card.Max.Height), $"{style} {string.Join(",", shown)} card {card.Natural.Height}");
+            }
+            else
+            {
+                Assert.True(height == PictureLayout.ItemHeight(MusicFace.Picture(style, shown)), $"{style} {string.Join(",", shown)} picture item");
+            }
+        }
+    }
+
+    [Fact]
+    public void S16525_the_row_keeps_the_lines_room_but_draws_no_subtitle_where_none_shows()
+    {
+        // The room is the shape's; the item has no subtitle to draw (the play button alone, the title alone).
+        Assert.True(MusicFace.Shape(MusicStyle.Side, [MusicPart.PlayPause]).Subtitle);
+        Assert.Equal(string.Empty, MusicFace.Item(MusicStyle.Side, [MusicPart.Title], Track, TimeSpan.Zero, true, None).Subtitle);
+        Assert.Equal(string.Empty, MusicFace.Item(MusicStyle.Side, [MusicPart.PlayPause], Track, TimeSpan.Zero, true, None).Title);
+    }
+
+    [Fact]
+    public void S16509_full_art_lights_its_item_over_the_cover_every_other_style_the_card()
+    {
+        // WR-13, WR-92 ([S-18721]): the cover hides the card's own light, so Full art lights the item over its foot.
+        Assert.True(MusicFace.LightsFoot(MusicStyle.FullArt, All));
+        Assert.True(MusicFace.LightsFoot(MusicStyle.FullArt, [MusicPart.Cover, MusicPart.PlayPause]));
+        Assert.False(MusicFace.LightsFoot(MusicStyle.Stacked, All));
+        Assert.False(MusicFace.LightsFoot(MusicStyle.Side, All));
+        Assert.False(MusicFace.LightsFoot(MusicStyle.Strip, All));
+
+        // No cover: the row item alone on its base, the card lights; a cover alone has no item.
+        Assert.False(MusicFace.LightsFoot(MusicStyle.FullArt, Without(MusicPart.Cover)));
+        Assert.False(MusicFace.LightsFoot(MusicStyle.FullArt, [MusicPart.Cover]));
+    }
 }

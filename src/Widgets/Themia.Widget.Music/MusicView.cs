@@ -107,7 +107,18 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
         _pictureView.Picture.Fit = PictureFill.Cover;
         Children.Add(_pictureView);
 
-        _opensLight = new OpensLight(this, () => Opens is not null && _surface?.EditMode != true);
+        _opensLight = new OpensLight(this, () => Opens is not null && _surface?.EditMode != true, Light);
+    }
+
+    /// <summary>
+    /// [S-16509] [S-18721] The light where a click opens the player: Full art's item over the cover's foot (the cover hides the
+    /// card's own light), else the card; the other one is let go.
+    /// </summary>
+    private void Light(ItemState state)
+    {
+        var foot = MusicFace.LightsFoot(_config.Style, PartRules.Shown(_config));
+        LinkLook.Opens(this, foot ? ItemState.Rest : state);
+        _pictureView.LightItem(foot ? state : ItemState.Rest);
     }
 
     public void Bind(IWidgetSurface surface)
@@ -190,7 +201,7 @@ internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidg
             Seek,
             HoldSeek));
         ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
-        var draw = new ItemDraw([], MusicFace.Shape(_config.Style, shown)) { Held = MusicFace.Held(MusicFace.TimeTemplate(now.Timeline.Duration), shown) };
+        var draw = new ItemDraw([], MusicFace.Shape(_config.Style, shown)) { Held = MusicFace.Held(MusicFace.TimeTemplate(now.Timeline.Duration), shown), HoldsLine = true };
         if (_onBase)
         {
             _itemFace.Show(item, draw);

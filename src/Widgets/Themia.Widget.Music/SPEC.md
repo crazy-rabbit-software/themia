@@ -89,6 +89,11 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   Full art's 156 × 156 (was 169 × 97, taller: accepted by the lead). Wider, the card may be shorter than its shape down to
   that height, the cover cropped to fill; the no-art glyph stands whole in the picture's room at every size the card
   takes. Tests `MusicFaceTests.S16524_`.
+- **[S-16525]** **One row tall whatever shows** (WR-11, WR-19; the audit of 2026-12-17: the play button, the title, the
+  progress or the transport alone stood 50): on the row item the lines' room is two lines whatever parts are shown (the
+  shape's subtitle room, `MusicFace.Shape`; a subtitle is drawn only where the artist or album shows), and the item holds
+  that room with what it draws centred in it ([S-18650], `ItemDraw.HoldsLine`): Side's card and Stacked's and Full art's
+  item are 60 with any set of parts, the Strip 30; the widths are unchanged. Tests `MusicFaceTests.S16525_`.
 - **[S-16519]** **The seek slider** ([S-1465]): a drag holds the thumb, the elapsed time follows it and the track is sought
   where it is let go; a click on the track (on the release, [S-13060]) seeks there; while the thumb is held the position's
   tick never moves it. It acts where the session can seek, and never in a preview (greyed, never gone, WR-12); its step
@@ -126,7 +131,11 @@ rules is the module host's `MusicHostTests`, the owner's desktop folding back `R
   clear. A button or the seek bar under the pointer lights alone: the face's light goes back to rest there. The item
   background reaches the light, the item text nothing (`IDrawsItems.DrawsItemText` false). It is no item of a list to the
   layout dump ([S-16514]): the checks measure the face's parts, and the cover is a picture (`PictureMark`). Renders' `--hover` light the
-  face or a button's own hover state (a preview's bar seeks nothing and takes no pointer: the face lights over it). Tests `ItemKindsHostTests.S6570_S16509_`.
+  face or a button's own hover state (a preview's bar seeks nothing and takes no pointer: the face lights over it). **Full
+  art** (the audit of 2026-12-17: its hover changed a 1-px column at the card's edge, the cover hiding the card's light):
+  the item over the cover's foot lights instead, edge to edge over the scrim, its pressed fill pressed ([S-18721],
+  `MusicFace.LightsFoot`, `PictureView.LightItem`); the card's own light stays at rest. Stacked's item stands on the card's
+  ground and the card lights as before. Tests `ItemKindsHostTests.S6570_S16509_`, `MusicFaceTests.S16509_`.
 - **[S-16510]** **The times never move and are never cut** (WR-15, owner 2026-11-20: "the clock right now changes its
   layout depending on the time that it shows"; the audit of 2026-11-22: the length had dropped out of the least card and
   lost the tail of its "2" at rest, and moved under the pointer): the elapsed time and the length each stand in a box of
