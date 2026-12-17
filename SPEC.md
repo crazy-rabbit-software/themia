@@ -926,6 +926,16 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   hub. The earlier design, which read them from a separate hub program ([S-90]..[S-99], [S-180]..[S-187]), is retired: a widget
   that depended on another program running and granting consent showed nothing whenever it was not,
   and the user wanted Themia to own its data. Nothing of that build's data is read ([S-1050]).
+- **[S-3566]** **An account widget reads every account by default** (WR-107, owner 2026-12-17: "default for all the
+  widgets like mail or contacts should be to show data from all the accounts"): a new Email, Calendar (every kind of
+  the family), Meetings, Meeting, Contacts or Contact names no account (its `AccountIds` empty, "every account
+  offering its data", [S-541], [S-562], [S-580]), so it reads every signed-in account that feeds its category
+  ([S-3565]), one signed in later too, until accounts are picked on its page (`KitMenuLines.Accounts`: Every account
+  on by default, [S-7063]). No way a widget is made names one: the gallery's drop and every Add widget make the kind's
+  default config, and neither the first-run desktop nor a ready-made group carries an account in its fragment
+  (`AccountWidgetDefaultsTests`). **Open:** the Tasks widget reads one account ([S-590]: an empty account is the first
+  account with tasks); reading every account's tasks waits on the owner's decision of how the lists of several
+  accounts combine and where a task typed into it goes.
 
 ## Network and ping
 
