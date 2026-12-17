@@ -126,7 +126,8 @@ internal static partial class EditBarRender
 
         public IReadOnlyList<AccountInfo> Accounts { get; } =
         [
-            new(MicrosoftId, HostProviders.Microsoft, "alex@contoso.com", "Alex Wilber", null, null, null),
+            // [S-3563] Its tasks switched off: the card shows a switch off beside three on.
+            new(MicrosoftId, HostProviders.Microsoft, "alex@contoso.com", "Alex Wilber", null, null, null) { Off = HostFeatures.Tasks },
             new(ImapId, HostProviders.Imap, "alex@fabrikam.example", "alex@fabrikam.example", "Fabrikam mail", null,
                 Str.Shell_Accounts_MailPasswordRefused.Text()),
             new(DavId, HostProviders.CalDav, "alex@fabrikam.example", "alex@fabrikam.example", null, "https://dav.fabrikam.example/calendars/alex/home/", null),
@@ -176,6 +177,11 @@ internal static partial class EditBarRender
         public void Cancel(string row) => Menu.Say(row, null);
 
         public void Rename(string accountId, string nickname, string row)
+        {
+            // ignore: a render keeps no account.
+        }
+
+        public void SetCategory(string accountId, FeatureId category, bool on, string row)
         {
             // ignore: a render keeps no account.
         }

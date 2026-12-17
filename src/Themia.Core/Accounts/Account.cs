@@ -67,6 +67,13 @@ public sealed record Account
     /// </summary>
     public SignInKind? SignedInWith { get; init; }
 
+    /// <summary>
+    /// [S-3563] [S-3564] The categories switched off for this account (WR-106): none for a new account, every one of
+    /// them a category its provider offers (<see cref="AccountCategories.Of"/>). What it feeds is
+    /// <see cref="AccountCategories.Synced"/> of its provider's features and these.
+    /// </summary>
+    public FeatureSet Off { get; init; } = FeatureSet.None;
+
     /// <summary>What a list shows: the nickname, else the person's name, else the address.</summary>
     public string Label => Nickname ?? (DisplayName.Length > 0 ? DisplayName : Address);
 
@@ -125,6 +132,9 @@ public sealed class StoredAccount
     /// <summary>[S-9919] <c>browser</c>, <c>deviceCode</c> or <c>pastedToken</c>; absent for the provider's only flow.</summary>
     public string? SignIn { get; set; }
 
+    /// <summary>[S-3564] The categories switched off (<c>mail</c>, <c>calendar</c>, <c>contacts</c>, <c>tasks</c>); absent when every one is on.</summary>
+    public List<string?>? SyncOff { get; set; }
+
     public static StoredAccount From(Account account)
     {
         ArgumentNullException.ThrowIfNull(account);
@@ -146,6 +156,7 @@ public sealed class StoredAccount
             ExpiresAt = account.ExpiresAt,
             AddedAt = account.AddedAt,
             SignIn = account.SignedInWith is { } kind ? SignInKinds.Wire(kind) : null,
+            SyncOff = account.Off.IsEmpty ? null : [.. account.Off.Members.Select(f => (string?)f.Value)],
         };
     }
 }

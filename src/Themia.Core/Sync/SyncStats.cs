@@ -95,6 +95,9 @@ public static class SyncStats
         return rows;
     }
 
+    /// <summary>[S-3563] The category a kind is the shelf of.</summary>
+    public static FeatureId Feature(SyncKind kind) => Order.First(o => o.Kind == kind).Feature;
+
     /// <summary>[S-3822] A kind's name on its row.</summary>
     public static string Label(SyncKind kind) => kind switch
     {

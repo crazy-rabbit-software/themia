@@ -83,12 +83,19 @@ public static partial class SettingsMenu
             lines.Add(new SettingsSeparator(key + "/-kinds"));
         }
 
-        var kinds = SyncStats.Summarize(account.Features, host.Stats(account.Id));
+        // [S-3563] A switch per category its provider offers (WR-106), what is stored of it and how it synced under it.
+        var id = account.Id;
+        var kinds = SyncStats.Summarize(account.Offered, host.Stats(account.Id));
         foreach (var kind in kinds)
         {
-            var count = SyncStats.Count(kind);
-            lines.Add(new SettingsReading(key + "/kind/" + kind.Kind, SyncStats.Label(kind.Kind), KindGlyph(kind.Kind), count.Length > 0 ? count : null));
-            lines.Add(new SettingsNote(key + "/kind/" + kind.Kind + "/detail", SyncStats.Detail(kind, host.Now)));
+            var category = SyncStats.Feature(kind.Kind);
+            var on = account.Features.Has(category);
+            var row = key + "/kind/" + kind.Kind;
+            lines.Add(new SettingsToggle(row, SyncStats.Label(kind.Kind), KindGlyph(kind.Kind), on, now => host.SetCategory(id, category, now, row))
+            {
+                Value = on ? Synced(kind, host.Now) : Str.Shell_Accounts_Stats_Off.Text(),
+            });
+            lines.Add(StatusNote(host, row));
         }
 
         lines.Add(new SettingsSeparator(key + "/-own"));
@@ -98,7 +105,6 @@ public static partial class SettingsMenu
             lines.Add(new SettingsNote(key + "/grant/note", Str.SignIn_GrantPageDesc.Format(("provider", provider))));
         }
 
-        var id = account.Id;
         lines.Add(new SettingsAsk(
             key + "/nickname",
             Str.Connect_Field_Nickname.Text(),
@@ -114,8 +120,8 @@ public static partial class SettingsMenu
         lines.Add(StatusNote(host, key + "/nickname"));
         lines.Add(StatusNote(host, key + "/signout"));
 
-        // What it holds, its first two kinds (the head's end has room for two; opened, every kind is a row).
-        var holds = string.Join(" · ", kinds.Select(SyncStats.Count).Where(c => c.Length > 0).Take(2));
+        // What it holds, its first two kinds switched on (the head's end has room for two; opened, every kind is a row).
+        var holds = string.Join(" · ", kinds.Where(k => account.Features.Has(SyncStats.Feature(k.Kind))).Select(SyncStats.Count).Where(c => c.Length > 0).Take(2));
         return new SettingsSubmenu(key, account.Label, account.NeedsSignIn ? Glyphs.Warning : ProviderGlyph(account.Provider), lines)
         {
             Card = true,
@@ -417,7 +423,15 @@ public static partial class SettingsMenu
             ? new SettingsNote(row + "/status", status.Text) { Busy = status.Busy, Critical = status.Failed }
             : new SettingsNote(row + "/status", string.Empty);
 
-    /// <summary>A kind's glyph on an account's reading.</summary>
+    /// <summary>[S-3563] Under a category switched on: what is stored ("1,240 messages") and how it synced ([S-3822]).</summary>
+    private static string Synced(KindSummary kind, DateTimeOffset now)
+    {
+        var count = SyncStats.Count(kind);
+        var detail = SyncStats.Detail(kind, now);
+        return count.Length > 0 ? count + " · " + detail : detail;
+    }
+
+    /// <summary>A kind's glyph on an account's switch.</summary>
     private static string KindGlyph(SyncKind kind) => kind switch
     {
         SyncKind.Mail => Glyphs.Mail,

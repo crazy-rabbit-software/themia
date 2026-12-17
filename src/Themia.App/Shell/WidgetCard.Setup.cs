@@ -43,7 +43,7 @@ internal sealed partial class WidgetCard
 
     /// <summary>Every account feature signed in now. The card's own service once hooked, the host's before.</summary>
     private FeatureSet SignedIn()
-        => WidgetSetup.Offered((_setupAccounts ?? AppServices.Accounts)?.Accounts.Select(a => a.Provider) ?? []);
+        => WidgetSetup.SignedIn((_setupAccounts ?? AppServices.Accounts)?.Accounts ?? []);
 
     private void AttachSetup()
     {

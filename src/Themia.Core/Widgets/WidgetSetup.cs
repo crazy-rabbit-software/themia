@@ -1,3 +1,4 @@
+using Themia.App.Services.Accounts;
 using Themia.Core.Accounts;
 using Themia.Core.Model;
 using Themia.Core.Tasks;
@@ -22,8 +23,8 @@ public static class WidgetSetup
 {
     /// <summary>
     /// True when <paramref name="config"/> leaves the widget with nothing to show until it is
-    /// configured. <paramref name="signedIn"/> is every feature some signed-in account offers
-    /// (the union of their providers' <see cref="AccountProviders.Features"/>).
+    /// configured. <paramref name="signedIn"/> is every feature some signed-in account feeds
+    /// (<see cref="SignedIn"/>: a category switched off for an account is not its, [S-3565]).
     /// </summary>
     public static bool Needed(WidgetConfig config, FeatureSet signedIn)
     {
@@ -50,7 +51,25 @@ public static class WidgetSetup
             : SetupGoes.Menu;
     }
 
-    /// <summary>Every feature the accounts' providers offer between them.</summary>
+    /// <summary>
+    /// [S-3565] Every feature the signed-in accounts feed between them: each account's provider's, less the
+    /// categories switched off for it (<see cref="AccountInfo.Features"/>). A widget that wants only a category every
+    /// account has switched off is set up from settings › Accounts, where the switch is ([S-1862]).
+    /// </summary>
+    public static FeatureSet SignedIn(IEnumerable<AccountInfo> accounts)
+    {
+        ArgumentNullException.ThrowIfNull(accounts);
+
+        var features = FeatureSet.None;
+        foreach (var account in accounts)
+        {
+            features |= account.Features;
+        }
+
+        return features;
+    }
+
+    /// <summary>Every feature the providers offer between them (what an account still to be added could bring).</summary>
     public static FeatureSet Offered(IEnumerable<ProviderId> providers)
     {
         ArgumentNullException.ThrowIfNull(providers);

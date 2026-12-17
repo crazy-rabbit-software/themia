@@ -133,6 +133,9 @@ public interface IAccountsMenuHost
     /// <summary>[S-3551] Give an account a nickname (empty for none); a failure is said under <paramref name="row"/>.</summary>
     void Rename(string accountId, string nickname, string row);
 
+    /// <summary>[S-3563] Switch one of an account's categories on or off; a failure is said under <paramref name="row"/>.</summary>
+    void SetCategory(string accountId, FeatureId category, bool on, string row);
+
     /// <summary>[S-3551] Forget an account on this PC; a failure is said under <paramref name="row"/>.</summary>
     void SignOut(string accountId, string row);
 
