@@ -7,8 +7,10 @@ using Themia.Core.Localization;
 using Themia.Core.Mail;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Email;
@@ -22,7 +24,8 @@ namespace Themia.App.Widgets;
 /// <para>
 /// A kit view ([S-6421]) on the item base ([S-16971], <see cref="ItemKit"/>): the host's one
 /// <see cref="App.Services.Mail.IMailSource"/> read through <see cref="MailKitSource"/>, the kit's screens and state panel
-/// ([S-7040]) and the one stale rule ([S-7042]), every message an item in the config's arrangement. Fetching, the cadence
+/// ([S-7040]) and the one stale rule ([S-7042]), every message an item in the config's arrangement, under the head ([S-18840],
+/// root [S-18800]: the list's title and its search icon, which searches the messages by sender and subject). Fetching, the cadence
 /// and the back-off are the service's ([S-546]). A click opens a message, right-click offers what its account allows
 /// ([S-544]), Delete deletes it where it may.
 /// </para>
@@ -39,6 +42,9 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     private readonly IWidgetHost _widgetHost;
     private readonly KitBinding _binding;
+
+    /// <summary>[S-18840] The head on the card's top edge.</summary>
+    private readonly HeadView _head = new();
 
     private MailKitSource? _source;
     private Ticker? _ticker;
@@ -61,18 +67,60 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
             Redrawing = ForgetRows,
         };
 
+        // [S-18840] The head on the card's top edge, the messages right under it; its search finds them by sender and subject
+        // as typed (root [S-18805]); Enter or Down puts the cursor on the first found.
+        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        ListEdge.Apply(_head);
+        _head.Searched += query => _binding.Query = query;
+        _head.PickFirst = () => kit.List.Point(0);
+        _head.Keys = on => _surface?.RequestTextInput(on);
+        _head.Renames = Rename;
+        kit.List.Margin = default;
+        kit.List.TakesStatus = false;
+        _binding.State.Margin = new Thickness(0, FamilySpace.Inset, 0, 0);
+        SetRow(_binding.Face, 1);
+        SetRow(_binding.State, 1);
+
+        Children.Add(_head);
         Children.Add(_binding.Face);
         Children.Add(_binding.State);
+        Strings.Changed += OnLanguage;
+        Retitle();
 
-        // [S-12481] The sources' state over the content's top end; compose is the card menu's ([S-558]).
+        // [S-12481] The sources' state in the head before its search icon; compose is the card menu's ([S-558]).
         _binding.Status.Place(this);
     }
 
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16640] With the gap on, every message's box.</summary>
-    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _binding.Arranged!.List.ViewGrounds;
+    /// <summary>[S-16640] With the gap on, every message's box (under the head).</summary>
+    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds
+        => _binding.Arranged!.List.ViewGrounds?.Select(r => r with { Y = r.Y + _head.Height + _head.Margin.Top }).ToList();
+
+    /// <summary>[S-18840] The head's title: the user's, else the kind's word.</summary>
+    private static string DefaultTitle => EmailStr.WidgetsA_Catalog_Mail_Label.Text();
+
+    private void Retitle() => _head.Title = HeadLayout.Title(_config.Title, DefaultTitle);
+
+    private void OnLanguage(Locale locale)
+    {
+        _head.Relabel();
+        Retitle();
+    }
+
+    /// <summary>[S-18840] The title renamed in place (root [S-18802]): kept on Enter or a click elsewhere, Escape takes it back.</summary>
+    private void Rename()
+        => _head.Rename(HeadLayout.Title(_config.Title, DefaultTitle), kept =>
+        {
+            if (kept is not null && !_widgetHost.IsPreview)
+            {
+                Edit(c => c.Title = HeadLayout.CleanTitle(kept, DefaultTitle));
+            }
+
+            Retitle();
+        }, takeKeys: !_widgetHost.IsPreview);
 
     public void Bind(IWidgetSurface surface)
     {
@@ -83,6 +131,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
     {
         _ticker = ticker;
         _config = config as EmailConfig ?? new EmailConfig();
+        Retitle();
         UseSource(new MailKitSource(_widgetHost.Mail, () => _config));
         _links.Join(_surface?.Links);
         _binding.Attach(ticker, _source!, _config, Tick);
@@ -91,6 +140,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as EmailConfig ?? new EmailConfig();
+        Retitle();
 
         if (_source is not null)
         {
@@ -106,7 +156,11 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
     }
 
     /// <inheritdoc />
-    public void ApplySize(WidgetArea area) => _binding.Size(area);
+    public void ApplySize(WidgetArea area)
+    {
+        _head.Band = HeadLayout.Height(area.Grid(XamlRoot?.RasterizationScale ?? 1));
+        _binding.Size(area);
+    }
 
     /// <summary>[S-1288] [S-7020] A key from the shell's keyboard lease: the kit's list's one key map.</summary>
     public bool HandleKey(WidgetKey key) => _binding.HandleKey(key);
@@ -185,7 +239,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
             // [S-542] Refresh (with the list's age, [S-559]) and the folder (which mail, not how it
             // looks), the current one checked; [S-558] a new email, from each account read.
             // [S-1746] The view and the order are how the widget looks: they are in its settings only.
-            var actions = new List<WidgetAction>(_binding.CardActions);
+            var actions = new List<WidgetAction>(_binding.CardActions) { new(Glyphs.Rename, Str.Common_Rename.Text(), Rename) };
 
             var writers = _source?.Targets ?? [];
             foreach (var account in writers)
@@ -223,6 +277,9 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     public void Detach()
     {
+        Strings.Changed -= OnLanguage;
+        _head.EndRename(null);
+        _head.CloseSearch();
         _binding.Dispose();
         _links.Leave();
         Messages.Clear();

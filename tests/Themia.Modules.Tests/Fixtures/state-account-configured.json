@@ -21,6 +21,7 @@
           "scale": 1,
           "config": {
             "kind": "email",
+            "title": "",
             "rows": 5,
             "columnTitles": true,
             "accountIds": [
@@ -56,6 +57,7 @@
           "scale": 1,
           "config": {
             "kind": "email",
+            "title": "",
             "rows": 5,
             "columnTitles": true,
             "accountIds": [],
@@ -88,6 +90,7 @@
           "scale": 1,
           "config": {
             "kind": "email",
+            "title": "",
             "rows": 5,
             "columnTitles": true,
             "accountIds": [],
