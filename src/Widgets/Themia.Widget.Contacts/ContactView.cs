@@ -149,7 +149,8 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetOpens, IWi
         }
 
         var locale = Strings.Current;
-        var screen = _feed.Screen(locale);
+        // [S-3567] The named accounts signed in with contacts switched off say so, not that they are signed out.
+        var screen = KitScreens.SwitchedOff(locale, _feed.Screen(locale), _config.AccountIds, [.. _host.AccountsSwitchedOff(HostFeatures.Contacts).Select(a => a.Id)]);
         if (Stated(screen))
         {
             return;

@@ -154,7 +154,12 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <summary>[S-1862] The card's Set up button covers this; its page offers a local list.</summary>
     private KitScreen NoAccount() => Stated(KitScreenKind.NoAccounts, string.Empty);
 
-    private KitScreen AccountGone() => Stated(KitScreenKind.AccountsGone, TasksStr.WidgetsC_OneDrive_AccountGone.Text(), accounts: true);
+    /// <summary>[S-3567] The account named is signed out, or signed in with tasks switched off: each says which.</summary>
+    private KitScreen AccountGone() => KitScreens.SwitchedOff(
+        Strings.Current,
+        Stated(KitScreenKind.AccountsGone, TasksStr.WidgetsC_OneDrive_AccountGone.Text(), accounts: true),
+        [_config.AccountId],
+        [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Tasks).Select(a => a.Id)]);
 
     private KitScreen NeedsSignIn() => Stated(KitScreenKind.SignInRequired, _account?.Label is not { } who ? TasksStr.WidgetsC_Tasks_ThisAccountNeedsSignIn.Text() : TasksStr.WidgetsC_OneDrive_AccountNeedsSignIn.Format(("account", who)), accounts: true);
 
@@ -291,7 +296,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
         {
             // A named account that has gone is not quietly swapped for another one: the widget
             // would start showing somebody else's tasks without being asked.
-            Show(named && accounts.Count > 0 ? AccountGone : NoAccount);
+            // [S-3567] One signed in with tasks switched off says so even when it was the only one.
+            var switchedOff = named && _widgetHost.AccountsSwitchedOff(HostFeatures.Tasks).Any(a => a.Id == _config.AccountId);
+            Show(named && (accounts.Count > 0 || switchedOff) ? AccountGone : NoAccount);
             return;
         }
 

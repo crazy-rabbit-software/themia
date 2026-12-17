@@ -149,7 +149,9 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
     }
 
     /// <summary>[S-7077] The screen the last load calls for, worded now ([S-1109]).</summary>
-    private Themia.Sdk.Kit.KitScreen Screen => _feed.Screen(Strings.Current);
+    /// <summary>[S-3567] The named accounts signed in with calendars switched off say so, not that they are signed out.</summary>
+    private Themia.Sdk.Kit.KitScreen Screen => Themia.Sdk.Kit.KitScreens.SwitchedOff(
+        Strings.Current, _feed.Screen(Strings.Current), _config.AccountIds, [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Calendar).Select(a => a.Id)]);
 
     /// <summary>Whether the style's events are on screen (not a state).</summary>
     private bool Ready => Screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
