@@ -4999,6 +4999,12 @@ Themia's own accounts, the source of mail, calendar, contacts and tasks. Ported 
   [S-527]. One page, no script, nothing fetched (the mark is inline SVG); light or dark after the
   browser's scheme; right to left in Arabic, Urdu and Persian; heading and line HTML-encoded
   (`SignInPage.Html`).
+- **[S-19501]** The loopback reads the browser's whole request (its head to the empty line, 64 KB at
+  most) before it answers, then ends its sending side and lets the browser close first, waiting two
+  seconds at most and dropping what still arrives (`LoopbackHttp`). Closed with the request's headers
+  unread, the connection is reset by Windows and the browser throws the page away: it showed "This
+  site can't be reached" for a sign-in that had gone through and been saved (owner, 2026-12-17: "i
+  cannot log in with my microsoft account", "it just shows a site cant be reached page").
 
 Not ported: the anonymous endpoint probe and its preset health badges ([S-46], [S-48]) — the presets
 here are a fill-in table and the add itself is the check; the two-page preset picker and brand icons
