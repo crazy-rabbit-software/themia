@@ -83,7 +83,7 @@ internal sealed partial class TasksView
     /// [S-808] Whether an editor is being typed into: a row's or the add row's box, or the list
     /// picker's. This is only the text box's share of the shell's keyboard lease.
     /// </summary>
-    private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_list.Editing || _renamingList));
+    private void UpdateKeyboard() => _surface?.RequestTextInput(!_detached && (_list.Editing || _heading));
 
     /// <summary>
     /// [S-787] [S-808] A key from the shell's keyboard lease: the kit's list's one key map ([S-616]).
@@ -169,6 +169,13 @@ internal sealed partial class TasksView
     /// </summary>
     private void CommitOrder(IReadOnlyList<string> ids)
     {
+        // [S-18850] A searched list shows a part of its tasks: their order is not the list's, so a drag writes nothing.
+        if (_head.Query.Length > 0)
+        {
+            Render();
+            return;
+        }
+
         var shown = _displayed.Select(t => t.Id).ToList();
 
         if (TaskRules.SameOrder(ids, shown) || _service is null)

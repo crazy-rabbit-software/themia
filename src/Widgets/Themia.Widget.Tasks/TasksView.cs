@@ -10,8 +10,10 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tasks;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Tasks;
 using Themia.Sdk;
@@ -21,7 +23,8 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-590] A task list: Microsoft To Do or Google Tasks through Themia's own accounts, or a list kept
-/// on this PC — read, ticked off, added to, renamed, reordered and deleted from the widget itself.
+/// on this PC — read, ticked off, added to, renamed, reordered and deleted from the widget itself, under the head ([S-18850],
+/// root [S-18800]: the list's name as its title, renamed there, and its search icon, which finds tasks by their title).
 /// <para>
 /// No connection of its own. The one <see cref="TaskService"/> owns the requests, the refresh
 /// cadence and the optimistic writes, and two widgets on the same list share one feed. This view
@@ -42,8 +45,11 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     private const string Scope = "tasks-widget";
 
 
-    /// <summary>[S-615] [S-12481] The kit's status: the problem glyph and the ring over the content's top end.</summary>
+    /// <summary>[S-615] [S-12481] The kit's status: the problem glyph and the ring, in the head before its search icon.</summary>
     private readonly KitStatus _status;
+
+    /// <summary>[S-18850] The head on the card's top edge: the list's name and the search icon.</summary>
+    private readonly HeadView _head = new();
 
     /// <summary>[S-616] The rows: the kit's check look, with its add row.</summary>
     private readonly KitList _list;
@@ -104,10 +110,33 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
         // Tasks' own way out (try again, start a list on this PC).
         _state = new KitStatePanel(Glyphs.Task, host) { Visibility = Visibility.Collapsed };
         _list = NewList();
+        _list.UnderLine = true;
+        _list.TakesStatus = false;
+
+        // [S-18850] The head on the card's top edge, the rows right under it; its search finds tasks by their title as typed
+        // (root [S-18803]); the title is the list's name, renamed in place where the list may be renamed ([S-614]).
+        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        ListEdge.Apply(_head);
+        _head.Searched += _ => Render();
+        _head.PickFirst = () =>
+        {
+            if (_displayed.Count > 0)
+            {
+                _list.Focus(0);
+            }
+        };
+        _head.Keys = on =>
+        {
+            _heading = on;
+            UpdateKeyboard();
+        };
+        SetRow(_list, 1);
+        Children.Add(_head);
         Children.Add(_list);
         _list.Overlay(_state);
 
-        // [S-12481] The problem glyph and the ring over the content's top end.
+        // [S-12481] The problem glyph and the ring in the head, before its search icon.
         _status.Place(this);
     }
 
@@ -172,6 +201,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     private void OnLanguage(Locale locale)
     {
         _list.Relabel();
+        _head.Relabel();
         UpdateStatus();
         Render();
     }
@@ -479,10 +509,14 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
 
         UpdateStatus();
+        Retitle();
 
         // One "today" per render, so a list drawn across midnight cannot disagree with itself.
         var today = DateOnly.FromDateTime(DateTime.Now);
-        var rows = Rows(today);
+        var all = Rows(today);
+
+        // [S-18850] The head's search: the tasks whose title holds every word typed (root [S-18804]), in their order.
+        var rows = all is null ? null : HeadSearch.Filter(all, _head.Query, t => [t.Title]);
 
         if (rows is null)
         {
@@ -504,7 +538,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
 
         if (rows.Count == 0)
         {
-            ShowState(Stated(KitScreenKind.Empty, EmptyListText()));
+            ShowState(Stated(KitScreenKind.Empty, all!.Count > 0 ? Str.Kit_HeadNoMatch.Text() : EmptyListText()));
         }
         else
         {
@@ -527,6 +561,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        _head.Band = HeadLayout.Height(area.Grid(XamlRoot?.RasterizationScale ?? 1));
 
         if (Ready)
         {
@@ -639,6 +674,8 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
             return;
         }
 
+        _head.EndRename(null);
+        _head.CloseSearch();
         _list.Detach();
         _detached = true;
         _bindGeneration++;

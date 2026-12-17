@@ -39,10 +39,14 @@ public sealed class TasksModule : IWidgetModule
         Label = TasksStr.WidgetsA_Catalog_Tasks_Label.Local(),
         Description = TasksStr.WidgetsA_Catalog_Tasks_Description.Local(),
         Glyph = Glyphs.Task,
-        Sizing = c => KitSizing.Sizing(((TasksConfig)c).RowsShown, addFooter: true),
+        Sizing = c => Sizing((TasksConfig)c),
         Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.CalendarMail, 1, 1, Popular: 5),
     };
+
+    /// <summary>[S-780] [S-18850] The rows and the add row, the head's band over them (root [S-18801]).</summary>
+    internal static WidgetSizing Sizing(TasksConfig config)
+        => Themia.Sdk.Bases.Head.HeadLayout.Over(KitSizing.Sizing(config.RowsShown, addFooter: true));
 
     /// <summary>[S-3719] [S-7516] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
