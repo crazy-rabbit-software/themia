@@ -89,3 +89,13 @@ over CalDAV: its lists, due dates, recurring tasks), a signed-in Microsoft and G
 renaming, deleting and adding a task landing on the server, offline edits catching up), a list on
 this PC, dragging a row, the keys, and the showcase views on the live desktop.
 - View links: none. A task is not its due day, so no day lights a task and a task lights no day ([S-11965]).
+- **[S-18850]** **The task list's head** (owner, 2026-12-17, WR-108: "implement the same for the email and task as well"):
+  the head base on the card's top edge (root [S-18800], `HeadView`), the rows and the add row right under it, its band counted
+  in the least, natural and most (`TasksModule.Sizing`, root [S-18801]). Its title is the list shown: Today, a list on this
+  PC, an account's list (its name, `TasksConfig.ListName` while the lists load), else "Tasks", the kind's word. Renaming the
+  title renames that list (root [S-18802]: a double-click on it, or the card menu's Rename list…, where the list may be
+  renamed, [S-614]: never Today or To Do's own lists; an account's at the provider through its queue, [S-2610]); the box
+  under the picker is gone. The kit's status stands in it before the search icon. The icon turns it into the search (root
+  [S-18803]): the tasks whose title holds every word, in their order (`HeadSearch.Filter`), Enter or Down puts the cursor on
+  the first, none found says "Nothing matches." in the state row; a drag while searching writes no order (the rows shown
+  are not the list's order). Renders `--state search`, `searching`, `searchClosed`, `title`. Tests `TasksHeadTests.S18850_`.

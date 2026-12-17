@@ -106,8 +106,8 @@ public sealed class WidgetSizingTests
     [Fact]
     public void S2447_S14503_a_config_change_of_rows_puts_the_card_at_its_new_natural_at_its_top_left()
     {
-        // [S-14503] Rows decide a list's natural height: set to three, a card of any height stands at three rows and the add
-        // row ((3 * 30) + 30), its top-left kept; a second refit with nothing changed leaves it.
+        // [S-14503] Rows decide a list's natural height: set to three, a card of any height stands at the head, three rows and
+        // the add row (30 + (3 * 30) + 30, [S-18850]), its top-left kept; a second refit with nothing changed leaves it.
         var widget = WidgetInstance.Create(new WidgetId("tasks"), new FracRect(0.2, 0.2, 0.3, 0.27));
         var was = SizeFit.Of(widget);
         ((TasksConfig)widget.Config).Rows = 3;
@@ -115,7 +115,7 @@ public sealed class WidgetSizingTests
         Assert.True(SizeFit.Refit(widget, Screen, 1, was));
         Assert.Equal(0.2, widget.Rect.X, 9);
         Assert.Equal(0.2, widget.Rect.Y, 9);
-        Assert.Equal(0.12, widget.Rect.H, 9);
+        Assert.Equal(0.15, widget.Rect.H, 9);
         Assert.False(SizeFit.Refit(widget, Screen, 1, SizeFit.Of(widget)));
 
         // A change that moved the least too (the Regular row) only fits the card into its new range: a taller one stays.
@@ -164,8 +164,9 @@ public sealed class WidgetSizingTests
         Assert.Equal(1, compact.RowsShown.Lines);
         Assert.Equal(2, regular.RowsShown.Lines);
         var tasks = ModuleCatalog.Of(new WidgetId("tasks"));
-        Assert.Equal((compact.Rows * 30) + 30, tasks.Sizing(compact).Natural.Height);
-        Assert.Equal((regular.Rows * 60) + 30, tasks.Sizing(regular).Natural.Height);
+        // [S-18850] Under the head's band of 30, the add row of 30 under the rows.
+        Assert.Equal(30 + (compact.Rows * 30) + 30, tasks.Sizing(compact).Natural.Height);
+        Assert.Equal(30 + (regular.Rows * 60) + 30, tasks.Sizing(regular).Natural.Height);
     }
 
     [Fact]

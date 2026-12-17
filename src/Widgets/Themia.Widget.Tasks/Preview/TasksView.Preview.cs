@@ -12,11 +12,13 @@ namespace Themia.App.Widgets;
 /// account's list held from 20 minutes ago whose last refresh failed (no network), through a fixture
 /// feed that asks nothing; <c>failed</c> the same failure with nothing held (its "Try again");
 /// <c>nolocal</c> a list on this PC that is gone (its "Start a list"); <c>caldav</c> a CalDAV account's
-/// list ([S-621]: read-only, no add row, a due date, a high-priority task and one finished).
+/// list ([S-621]: read-only, no add row, a due date, a high-priority task and one finished). [S-18850] The head's <c>search</c>
+/// open, <c>searching</c> with words typed, <c>searchClosed</c> typed in and closed again, <c>title</c> the list's name being
+/// renamed, each over the sample.
 /// </summary>
 internal sealed partial class TasksView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "few", "empty", "done", "stale", "failed", "nolocal", "caldav", "adding", "typing", "renaming"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "few", "empty", "done", "stale", "failed", "nolocal", "caldav", "adding", "typing", "renaming", "search", "searching", "searchClosed", "title"];
 
     /// <summary>Words wider than any row, typed into a box: they scroll in it, never wrap it taller.</summary>
     private const string LongWords = "Pick up the parcel from the post office before it closes at six";
@@ -83,6 +85,25 @@ internal sealed partial class TasksView : IWidgetPreviewState
         if (state == "sample")
         {
             return ShowSampleAsync();
+        }
+
+        // Held open without the keys: a render's cards each show their box.
+        if (state is "search" or "searching" or "searchClosed" or "title")
+        {
+            _ = ShowSampleAsync();
+            if (state == "title")
+            {
+                RenameInHead(_head.Title);
+                return Task.CompletedTask;
+            }
+
+            _head.OpenSearch(state == "search" ? string.Empty : "the", takeKeys: false);
+            if (state == "searchClosed")
+            {
+                _head.CloseSearch();
+            }
+
+            return Task.CompletedTask;
         }
 
         // [S-13950] The inline boxes over the sample: the add row open (empty, then with words longer than
