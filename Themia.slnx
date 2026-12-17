@@ -11,7 +11,6 @@
     <Project Path="src/Widgets/Themia.Widget.HabitHistory/Themia.Widget.HabitHistory.csproj" />
     <Project Path="src/Widgets/Themia.Widget.ScreenTimeApps/Themia.Widget.ScreenTimeApps.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Icon/Themia.Widget.Icon.csproj" />
-    <Project Path="src/Widgets/Themia.Widget.Elements/Themia.Widget.Elements.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Fence/Themia.Widget.Fence.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Date/Themia.Widget.Date.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Header/Themia.Widget.Header.csproj" />
@@ -73,6 +72,7 @@
     <Project Path="src/Widgets/Themia.Widget.Stopwatch/Themia.Widget.Stopwatch.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Sun/Themia.Widget.Sun.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Tasks/Themia.Widget.Tasks.csproj" />
+    <Project Path="src/Widgets/Themia.Widget.Text/Themia.Widget.Text.csproj" />
     <Project Path="src/Widgets/Themia.Widget.TopProcesses/Themia.Widget.TopProcesses.csproj" />
     <Project Path="src/Widgets/Themia.Widget.VideoStream/Themia.Widget.VideoStream.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Volume/Themia.Widget.Volume.csproj" />

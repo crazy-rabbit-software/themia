@@ -1,0 +1,12 @@
+{
+  "$englishOnly": [
+    "text.label",
+    "text.desc",
+    "text.words",
+    "text.why"
+  ],
+  "text.label": "Text",
+  "text.desc": "A line of your own words",
+  "text.words": "Words",
+  "text.why": "No words yet: type them under Words"
+}
