@@ -150,7 +150,7 @@ internal static class InlineCheckRender
                     {
                         (Judged.Closed or Judged.Rests, not null) => ["a box is still open"],
                         (Judged.Open or Judged.Filters, null) => ["no box is open"],
-                        _ => [.. InlineFit.Judge(before.Card, after.Card, after.Box, before.Parts, after.Parts, filters: how == Judged.Filters), .. Inked(before, after)],
+                        _ => [.. InlineFit.Judge(before.Card, after.Card, after.Box, before.Parts, after.Parts, filters: how == Judged.Filters), .. Inked(before, after), .. Hinted(before, after)],
                     };
                     findingCount += findings.Count;
                     if (findings.Count == 0)
@@ -181,7 +181,7 @@ internal static class InlineCheckRender
     private static IEnumerable<string> Inked(Drawn rest, Drawn open)
     {
         if (open is not { Box: { } box, BoxText: { Length: > 0 } text, Pixels: { } openPixels } || rest.Pixels is not { } restPixels
-            || rest.Parts.FirstOrDefault(p => p.Key == "text " + text) is not { Width: > 0 } words || rest.Trimmed.Contains(words.Key))
+            || rest.Parts.FirstOrDefault(p => p.Key == TextKey + text) is not { Width: > 0 } words || rest.Trimmed.Contains(words.Key))
         {
             yield break;
         }
@@ -192,13 +192,55 @@ internal static class InlineCheckRender
         }
     }
 
+    /// <summary>
+    /// [S-15793] An empty box's hint (WR-111): in a list's foot (the add row) it is the row's own words, and a hint that is the
+    /// very words the box stands in for inks them where they inked at rest, on the card's pixels: a click changes nothing but
+    /// the caret.
+    /// </summary>
+    private static IEnumerable<string> Hinted(Drawn rest, Drawn open)
+    {
+        if (open is not { Box: { } box, Hint: { Length: > 0 } hint })
+        {
+            yield break;
+        }
+
+        // The words the box stands in for: the text drawn at rest and not open that the box covers most.
+        var shown = open.Parts.Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
+        var covered = rest.Parts
+            .Where(p => p.Key.StartsWith(TextKey, StringComparison.Ordinal) && !shown.Contains(p.Key) && p.Overlap(box) > 0)
+            .OrderByDescending(p => p.Overlap(box))
+            .ToList();
+        if (covered.Count == 0)
+        {
+            yield break;
+        }
+
+        var words = covered[0];
+        var said = words.Key[TextKey.Length..];
+        var footed = rest.Parts.Any(p => p.Key.StartsWith(InlineFit.FootKey, StringComparison.Ordinal) && p.Overlap(box) > 0);
+        if (footed && InlineFit.Hinted(said, hint) is { } other)
+        {
+            yield return other;
+        }
+
+        if (said == hint && !rest.Trimmed.Contains(words.Key) && rest.Pixels is { } restPixels && open.Pixels is { } openPixels
+            && InkOf(restPixels, words) is { } was && InkOf(openPixels, box) is { } now && InlineFit.Inked(was, now, 1 / openPixels.Scale) is { } finding)
+        {
+            yield return "its hint: " + finding;
+        }
+    }
+
+    /// <summary>What a text's key starts with (<see cref="KeyOf"/>).</summary>
+    private const string TextKey = "text ";
+
     /// <summary>The card's pixels: premultiplied BGRA rows, and device pixels per DIP.</summary>
     private sealed record Pixels(byte[] Bgra, int Width, int Height, double Scale);
 
     /// <summary>What a card drew: its size, its parts, its open box and the box's text (null where it is wider than the box), and its pixels.</summary>
     /// <param name="Trimmed">The texts cut with their ellipsis (the box holds their whole words, which ink further) or struck
     /// through (a done item's line, which the box does not draw): their ink is not the box's to match.</param>
-    private sealed record Drawn((double Width, double Height) Card, List<InlinePart> Parts, InlinePart? Box, string? BoxText, Pixels? Pixels, HashSet<string> Trimmed);
+    /// <param name="Hint">What the open box says while it is empty (its placeholder); null where it holds text or says nothing.</param>
+    private sealed record Drawn((double Width, double Height) Card, List<InlinePart> Parts, InlinePart? Box, string? BoxText, Pixels? Pixels, HashSet<string> Trimmed, string? Hint = null);
 
     /// <summary>
     /// The edges of the ink inside <paramref name="part"/>'s box (pixels standing off the box's commonest colour), in DIPs; the
@@ -283,7 +325,8 @@ internal static class InlineCheckRender
             // A box whose words are wider than it scrolls them to its caret at their end: another stretch of them than the words show.
             var open = Find<TextBox>(card);
             var whole = open is not null && !Wider(open) ? open.Text : null;
-            return new Drawn((card.ActualWidth, card.ActualHeight), parts, box, whole, pixels, trimmed);
+            var hint = open is { Text.Length: 0, PlaceholderText.Length: > 0 } ? open.PlaceholderText : null;
+            return new Drawn((card.ActualWidth, card.ActualHeight), parts, box, whole, pixels, trimmed, hint);
         }
         finally
         {
@@ -393,7 +436,7 @@ internal static class InlineCheckRender
 
     private static string? KeyOf(FrameworkElement element) => element switch
     {
-        TextBlock { Text.Length: > 0 } text => $"text {text.Text}",
+        TextBlock { Text.Length: > 0 } text => TextKey + text.Text,
         FontIcon { Glyph.Length: > 0 } glyph => $"glyph {(int)glyph.Glyph[0]:X4}",
         Image => "picture",
         RowBlock => InlineFit.RowKey,

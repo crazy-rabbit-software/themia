@@ -312,4 +312,12 @@ public class InlineFitTests
         Assert.NotNull(InlineFit.Inked(new InkEdges(37.3, 200.7, 101.2, 210.5), new InkEdges(37.3, 197.4, 101.2, 207.2), 2 / 3.0));
         Assert.NotNull(InlineFit.Inked(new InkEdges(37.3, 200.7, 147.9, 210.5), new InkEdges(37.3, 200.7, 144.6, 210.5), 2 / 3.0));
     }
+
+    [Fact]
+    public void S15793_an_add_rows_empty_box_says_the_rows_own_words()
+    {
+        Assert.Null(InlineFit.Hinted("Add a task", "Add a task"));
+        Assert.Equal("the empty box says \"Task name\" where its words said \"Add a task\"", InlineFit.Hinted("Add a task", "Task name"));
+        Assert.NotNull(InlineFit.Hinted("Add a task", null));
+    }
 }

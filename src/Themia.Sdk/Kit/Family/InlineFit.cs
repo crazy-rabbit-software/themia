@@ -73,6 +73,14 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
             : $"the box's text inks {box} where its words inked {words}";
     }
 
+    /// <summary>
+    /// [S-15793] An add row's empty box says the row's own words (WR-111: "the add task button input field changes the font type
+    /// when clicked"): a click on "Add a task" leaves "Add a task" standing where it stood, the caret before it; other words
+    /// there read as another type. Null is the rule kept.
+    /// </summary>
+    public static string? Hinted(string words, string? hint)
+        => string.Equals(words, hint, StringComparison.Ordinal) ? null : $"the empty box says \"{hint}\" where its words said \"{words}\"";
+
     /// <summary>The box for words whose line is <paramref name="lineHeight"/>, taking <paramref name="lines"/> of them (at least one).</summary>
     public static InlineFit Of(double lineHeight, int lines = 1)
     {
