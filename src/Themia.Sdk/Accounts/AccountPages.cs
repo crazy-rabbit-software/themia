@@ -7,7 +7,8 @@ namespace Themia.App.Services.Accounts;
 /// <summary>
 /// [S-2005] The web page of an account's own service for one feature (Outlook's calendar, Gmail):
 /// what a click on an account widget opens. The pages are fixed https addresses per provider; a
-/// provider with none (IMAP, CalDAV, CardDAV) opens nothing.
+/// provider with none (IMAP, CalDAV, CardDAV) opens nothing, and tasks have none (the task widget opens no web page, owner
+/// 2026-12-17, WR-112).
 /// </summary>
 public static class AccountPages
 {
@@ -46,7 +47,6 @@ public static class AccountPages
             return feature == HostFeatures.Mail ? "https://outlook.office.com/mail/"
                 : feature == HostFeatures.Calendar ? "https://outlook.office.com/calendar/"
                 : feature == HostFeatures.Contacts ? "https://outlook.office.com/people/"
-                : feature == HostFeatures.Tasks ? "https://to-do.office.com/tasks/"
                 : null;
         }
 
@@ -55,7 +55,6 @@ public static class AccountPages
             return feature == HostFeatures.Mail ? "https://mail.google.com/"
                 : feature == HostFeatures.Calendar ? "https://calendar.google.com/"
                 : feature == HostFeatures.Contacts ? "https://contacts.google.com/"
-                : feature == HostFeatures.Tasks ? "https://tasks.google.com/"
                 : null;
         }
 
