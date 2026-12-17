@@ -1297,15 +1297,12 @@ module author's guide is docs/WIDGET-KIT.md 16.
   of the name. No widget and no kit part builds a text box of its own (`InlineBoxGuardTests`; a popup's box, the note's
   field and the desktop icon's Explorer box, [S-5607], aside). The inline check (`Themia.exe --check inline <out.txt>`,
   Debug) draws every such box open over its rest state at the kind's min, natural and max and judges every text, glyph,
-  picture, row and list viewport (`InlineFit.Judge`); the search box a contact list always shows, gaining the keys, is
-  judged with them. **A search opened on demand** (coordinator, the same day, on the owner's rule: "opening a search must
-  not push the list") is the one search box at the line's size ([S-13606]): the folder's tool-line Search opens it in
-  the line's label (the label's box: the line keeps its 20 and its buttons, the items their places; the list's plan
-  reserves room for the Search box setting's field alone, [S-1326]); the contacts' card-menu Search with the box off
-  opens it in the list's first line (the first row's box, its lead slot and side inset): the people of that line sit
-  under it while nothing is typed, the rows under it keep their places, and what is typed fills those same rows
-  ([S-1275]). Typing filters the rows in place (what they say changes, never where they stand), closing gives the
-  line back; the check judges both open, typed in and closed again (filtered rows: each row drawn on a row's place).
+  picture, row and list viewport (`InlineFit.Judge`). **A search opened on demand** (coordinator, the same day, on the
+  owner's rule: "opening a search must not push the list") is the head's ([S-18803]): on the fence, the folder, contacts,
+  email and tasks the search icon opens the one inline box in the head's title's box (the head keeps its height and its
+  parts, the items their places). Typing filters the rows in place (what they say changes, never where they stand),
+  closing gives the title back; the check judges each open, typed in and closed again (filtered rows: each row drawn on a
+  row's place), and the head's title renamed in place.
 - **[S-15793]** **The box's words stand on their words' baseline** (WR-12: "An inline input stands in exactly the box of
   what it replaces"): the platform's text box stands its baseline 1.09 of its size under its top (`InlineFit.BoxBaseline`,
   measured on the renders), higher than the words' line puts theirs (`LineInk.FaceBaseline` of the line), so the box's
@@ -4722,7 +4719,7 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
   after its subject, a day's rain after its sky) or is no slot (a search box) is a detail; a kind not on the item base
   that has its own parts makes the piece one of them, never details.
 - The item base's kinds' own pieces, each in its module's SPEC: Meetings [S-19012], Bluetooth [S-19013], Contacts
-  [S-19014], Mail [S-19015], the forecast [S-19016]; the folder's path and date joined its parts [S-19017].
+  [S-19014] (retired: its search is the head's, [S-18803]), Mail [S-19015], the forecast [S-19016]; the folder's path and date joined its parts [S-19017].
 - **[S-19018]** **The details' guards** (`PartsGuardTests`): every enum of a config's `IPartSet<T>` (parts and details) has
   its table naming and grouping every member; a config holds at most one parts set and one details set, details only on a
   kind on the item base (`IItemParts`), `HiddenDetails` with the converter on it. Rules and wire shape in Core's
@@ -7286,8 +7283,8 @@ partial per layout), `CalendarData.cs` (the data seam), `ContactsView.cs`.
   width; a person's actions (Send email, Call, Message, Copy …) are the row menu's, [S-1277].)*
 - **[S-1275]** *(Its size rule retired by [S-11406]: what each layout shows is its config's.)* Search box: always from 220 px tall; from 128 a header search button (one of the kit's
   24 header buttons, [S-7064]) opens it (it folds away again when left empty); below 128 none. A
-  typed query keeps the box open. The box is one control of 32 at the card's inset, 8 over the list. *(With the box
-  off, the card menu's Search opens the line in the list's first line instead, [S-13950]: nothing moves.)*
+  typed query keeps the box open. The box is one control of 32 at the card's inset, 8 over the list. *(Retired by the
+  head's search, [S-18803]: the box, its button and the card menu's Search are gone.)*
 - **[S-1277]** Keys (classic S-31/32), `ContactsView.HandleKey`: Up/Down move the selection through the
   people on screen (from none, Down picks the first, Up the last), Home/End jump, Escape clears, Enter
   writes (else calls). A click anywhere else — another widget, the desktop, another app — ends the

@@ -80,9 +80,6 @@ public static class ContactRules
     private static string FirstOf(params string?[] values)
         => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim() ?? string.Empty;
 
-    /// <summary>[S-11406] Where the search box is: over the people when the config has it, else behind the header's button.</summary>
-    public static ContactSearch Search(bool box) => box ? ContactSearch.Shown : ContactSearch.OnDemand;
-
     // ---- keys ([S-1277]) -------------------------------------------------------------------------
 
     /// <summary>
@@ -130,13 +127,6 @@ public static class ContactRules
 
         return ContactLinks.Build(ContactLinkKind.Call, contact.Phone) is not null ? (ContactLinkKind.Call, contact.Phone!) : null;
     }
-}
-
-/// <summary>[S-1275] Where the contacts search box is.</summary>
-public enum ContactSearch
-{
-    OnDemand,
-    Shown,
 }
 
 /// <summary>

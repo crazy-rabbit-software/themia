@@ -3,7 +3,6 @@
   "apps.viewGrid": "Сетка",
   "apps.viewList": "Список",
   "contacts.noContacts": "Контакты не найдены.",
-  "contacts.searchPlaceholder": "Поиск контактов…",
   "ctxMenu.call": "Позвонить",
   "ctxMenu.copyEmail": "Копировать адрес",
   "ctxMenu.copyName": "Копировать имя",

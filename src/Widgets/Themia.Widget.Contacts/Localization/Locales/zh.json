@@ -3,7 +3,6 @@
   "apps.viewGrid": "网格",
   "apps.viewList": "列表",
   "contacts.noContacts": "未找到联系人。",
-  "contacts.searchPlaceholder": "搜索联系人…",
   "ctxMenu.call": "呼叫",
   "ctxMenu.copyEmail": "复制邮箱",
   "ctxMenu.copyName": "复制姓名",

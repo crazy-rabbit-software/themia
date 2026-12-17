@@ -3,7 +3,6 @@
   "apps.viewGrid": "그리드",
   "apps.viewList": "목록",
   "contacts.noContacts": "연락처를 찾을 수 없습니다.",
-  "contacts.searchPlaceholder": "연락처 검색…",
   "ctxMenu.call": "전화",
   "ctxMenu.copyEmail": "메일 주소 복사",
   "ctxMenu.copyName": "이름 복사",

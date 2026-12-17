@@ -1,6 +1,5 @@
 {
   "$englishOnly": [
-    "contacts.searchBox",
     "widgetsA.contacts.menu.columns",
     "contacts.part.role",
     "contacts.pick",
@@ -12,8 +11,6 @@
   "apps.viewGrid": "Grid",
   "apps.viewList": "List",
   "contacts.noContacts": "No contacts found.",
-  "contacts.searchBox": "Search box",
-  "contacts.searchPlaceholder": "Search contacts…",
   "ctxMenu.call": "Call",
   "ctxMenu.copyEmail": "Copy email",
   "ctxMenu.copyName": "Copy name",

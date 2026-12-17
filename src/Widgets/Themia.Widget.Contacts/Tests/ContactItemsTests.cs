@@ -23,17 +23,26 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
-    public void S16972_the_list_is_the_item_bases_with_the_search_band_over_it()
+    public void S16972_S18830_the_list_is_the_item_bases_with_the_head_over_it()
     {
         var config = new ContactsConfig();
         Assert.Equal([ItemPart.End], config.HiddenParts);
         var sizing = new ContactsModule().Descriptor.Sizing(config);
 
-        // [S-17470] The Dense list: the 24 monogram beside two lines, 40 a person, five, under the field's band of 30; the List 60.
+        // [S-17470] The Dense list: the 24 monogram beside two lines, 40 a person, five, under the head's band of 30 (root
+        // [S-18801]: least, natural and most); the List 60.
         Assert.Equal(ItemStyle.DenseList, config.Style);
+        var body = ItemLayout.Sizing(config, ContactItems.Parts);
         Assert.Equal(30 + (5 * 40), sizing.Natural.Height);
-        Assert.Equal(5 * 40, new ContactsModule().Descriptor.Sizing(new ContactsConfig { HiddenDetails = [ContactsDetail.Search] }).Natural.Height);
+        Assert.Equal((body.Min.Height + 30, body.Natural.Height + 30), (sizing.Min.Height, sizing.Natural.Height));
+        Assert.True(sizing.Max.Height >= body.Max.Height);
         Assert.Equal(30 + (5 * 60), new ContactsModule().Descriptor.Sizing(new ContactsConfig { Style = ItemStyle.List }).Natural.Height);
+
+        // [S-18830] The title: the user's, cleaned; a copy keeps it.
+        var named = new ContactsConfig { Title = "  Team\n " };
+        Assert.NotEmpty(named.Repair());
+        Assert.Equal("Team", named.Title);
+        Assert.Equal("Team", ((ContactsConfig)named.Clone()).Title);
 
         var wild = new ContactsConfig { Count = 2, Rows = 0, AccountIds = ["a", "a"] };
         Assert.NotEmpty(wild.Repair());
@@ -41,33 +50,14 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
-    public void S18784_the_search_opened_with_the_box_off_stands_in_the_first_rows_box()
+    public void S18830_the_heads_search_finds_people_by_what_the_search_matched_before()
     {
-        // WR-12: opened from the card menu it takes the first row's box at the row's height, so every other row keeps its
-        // place; before, it was the box's band of 30 over the rows and pushed them all down 30.
-        var grid = ItemGrid.Default();
-        var dense = ItemLayout.Size(ItemStyle.DenseList, ItemShape.Of(ContactItems.Parts, [ItemPart.End]), ItemCells.Base, grid).Height;
-        Assert.Equal(40.0, dense);
-        Assert.Equal(dense, ContactItems.Band(grid, dense, opened: true));
-        Assert.Equal(60.0, ContactItems.Band(grid, 60, opened: true));
-
-        // The Search box setting's own band stays the field's 30 over the rows.
-        Assert.Equal(30.0, ContactItems.Band(grid, dense, opened: false));
-    }
-
-    [Fact]
-    public void S18784_opening_the_search_keeps_every_person_on_their_row()
-    {
-        // WR-12: the field stands in place of the first person; while nothing is typed the others stay where they were.
-        string[] people = ["Alex", "Ana", "Bea"];
-        Assert.Equal(["Ana", "Bea"], ContactItems.Under(people, opened: true, query: string.Empty));
-
-        // Typed in, everyone found shows, from the second row's place on.
-        Assert.Equal(people, ContactItems.Under(people, opened: true, query: "a"));
-
-        // The Search box setting's own band is over the rows: nobody is under it.
-        Assert.Equal(people, ContactItems.Under(people, opened: false, query: string.Empty));
-        Assert.Empty(ContactItems.Under(System.Array.Empty<string>(), opened: true, query: string.Empty));
+        // [S-585] The same rule as the old box: ContactRules.Visible over name, address, company and number.
+        Contact[] people = [Ana, Ana with { Id = "2", Name = "Bea Costa", Email = "bea@north.example", JobTitle = null, Company = "Northwind" }];
+        Assert.Equal(["2"], ContactRules.Visible(people, "north", 20).Select(c => c.Id));
+        Assert.Equal(["1"], ContactRules.Visible(people, "silva", 20).Select(c => c.Id));
+        Assert.Equal(2, ContactRules.Visible(people, string.Empty, 20).Count);
+        Assert.Empty(ContactRules.Visible(people, "zzz", 20));
     }
 
     [Fact]
