@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "గడువు తేదీ లేదు",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "ఈ వారం",
   "widgetsC.tasks.settings.filter": "ఫిల్టర్",
-  "widgetsC.tasks.settings.firstAccount": "సైన్ ఇన్ చేసిన మొదటి ఖాతా",
-  "widgetsC.tasks.settings.firstAccountNamed": "మొదటి ఖాతా ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "ముఖ్యమైనవి మాత్రమే",
   "widgetsC.tasks.settings.list.default": "డిఫాల్ట్ జాబితా",
   "widgetsC.tasks.settings.list.defaultNamed": "డిఫాల్ట్ జాబితా ({name})",

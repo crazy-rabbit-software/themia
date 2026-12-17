@@ -1,7 +1,7 @@
 # Tasks
 
-The module `tasks` ([S-6911]): one task list of an account (Microsoft To Do, Google Tasks, a CalDAV
-server's lists read-only: root [S-618]..[S-621]), Today
+The module `tasks` ([S-6911]): every task account's default list (or Today) merged ([S-18855], by default), one task
+list of an account (Microsoft To Do, Google Tasks, a CalDAV server's lists read-only: root [S-618]..[S-621]), Today
 across an account's lists, or a list kept on this PC. Its tags are this file's alone; the root
 `SPEC.md` holds what it shares with the host and the week planner, with their root tags: the task
 service and its offline store ([S-590], [S-591], [S-596], [S-597]), due dates and the list rules
@@ -11,10 +11,10 @@ service and its offline store ([S-590], [S-591], [S-596], [S-597]), due dates an
 Owning files: everything in this folder: `TasksModule.cs` (descriptor, view factory, JSON context),
 `TasksConfig.cs`, `TaskSpec.cs` (a task as a kit item, its actions, the check spec),
 `TaskFreshness.cs`, `TasksView*.cs` (over `IWidgetHost.Tasks`: the screens, the writes the kit's list
-hands back, the list picker), `TasksMenu.cs` (its properties-menu lines), `Preview/` (Debug renders: `--state sample|few|empty|done|stale|failed|nolocal|caldav`,
+hands back, the list picker), `TasksMenu.cs` (its properties-menu lines), `Preview/` (Debug renders: `--state sample|few|empty|done|stale|failed|nolocal|caldav|every`,
 the lists on this PC in memory), `Localization/Locales/` (its own `TasksStr`, 30 languages). Tests:
 the config's are the module host's (`TasksConfigTests`, [S-611]); the rules' are Core's
-(`TaskRulesTests`, `TaskSyncTests`, `LocalTaskListsTests`, `TaskLayoutTests` over the kit's check
+(`TaskRulesTests`, `TaskMergeTests`, `TaskSyncTests`, `LocalTaskListsTests`, `TaskLayoutTests` over the kit's check
 look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`; the menu's
 `Tests/TasksMenuTests.cs`.
 
@@ -57,7 +57,7 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   size and sheds the glyph, then lines, first ([S-642]); Tasks' own host dropped the link under 140px.
 
 - **[S-7516]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
-  settings page is gone): Appearance; **Show tasks from** (the first account with tasks, named; each
+  settings page is gone): Appearance; **Show tasks from** (Every account, [S-18859]; each
   account, its provider at the end or "sign in again"; a chosen account since signed out by its id,
   never swapped, [S-590]; This PC, which takes the list it had, else the first, else a new one; then
   Manage accounts or Add an account, [S-3745]): another account starts from its default list and a
@@ -99,3 +99,43 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   [S-18803]): the tasks whose title holds every word, in their order (`HeadSearch.Filter`), Enter or Down puts the cursor on
   the first, none found says "Nothing matches." in the state row; a drag while searching writes no order (the rows shown
   are not the list's order). Renders `--state search`, `searching`, `searchClosed`, `title`. Tests `TasksHeadTests.S18850_`.
+- **[S-18855]** **Every account by default** (WR-107; owner, 2026-12-17, on the proposal: "Yes, as proposed"; root
+  [S-3566]): a Tasks widget that names no account (`TasksConfig.AccountId` empty, what every new one is) reads every
+  account that holds tasks (`ITaskSource.Accounts`: an account whose Tasks category is switched off is not among them,
+  root [S-3565]), one signed in later too: a feed per account of its default list (or of its Today when the list is
+  Today, `TaskRules.TodayListId`), each acquired on bind and released on a rebind, an `AccountsChanged` and detach. Their
+  rows are one list (`TaskMerge.Merge`): sorted by due day, earliest first, a task without a due date after every dated
+  one, ties in the accounts' order (the order they were added) and then the provider's; a row's key is its account's id
+  and its task's (`TaskMerge.Key`, unique across accounts, stable), and every write (tick, rename, delete) goes to the
+  account the row came from with that account's task. "Show completed", the filters ([S-611]) and the done section
+  ([S-784]) work on the merged rows as on one list; under Today "Show completed" keeps only today's. There is no hand
+  order: a drag or Alt+Shift+Up/Down writes nothing and the rows stay sorted, and New tasks at the top is not offered
+  (its order is `TaskOrder`, one list's, [S-598], [S-610]). A config naming a list (not Today) under no account names
+  one account's list without its account: it is repaired to the default list on load, logged. The sync interest
+  names no account either, and the task service keeps every task account's list fresh for it (`TaskMerge.Read`). Tests
+  `TaskMergeTests.S18855_`, `TasksConfigTests.S18855_`; render `--state every`.
+- **[S-18856]** Over every account each row says its list's name small, the subtitle Today's rows have ([S-789]; after
+  the title in Compact, under it in Regular, [S-602]). A name that rows of two or more accounts carry (in any case: two
+  lists called "Tasks") says the row's account's name instead, so the rows still tell their source; a list that is not
+  known or has a blank name says nothing. Tests `TaskMergeTests.S18856_`.
+- **[S-18857]** **Add to**: over every account a typed task goes to the account the widget's page names
+  (`TasksConfig.AddToAccountId`), into its default list (from Today: its default list, due today, [S-596]); while none
+  is named, or the named one is gone, read-only ([S-621]) or must be signed in again, the first account that takes tasks
+  (`TaskMerge.AddTarget`, `TakesTasks`); with none that takes tasks there is no add row. Read-only is per row: a row of
+  a read-only account offers only the disabled tick ([S-7517]) while the other accounts' rows offer every write. Tests
+  `TaskMergeTests.S18857_`, `TasksConfigTests.S18857_`.
+- **[S-18858]** Over every account the state is per account: each is one kit outcome (`TaskFreshness.Outcome`: to sign
+  in again, its lists that could not be read, no list, loading, failed with nothing held, or its feed's refresh with
+  when its rows are from). With rows of some account held the list shows, and a failed account is a line of the kit's
+  status glyph ("Work: No network", [S-615]); with none held the kit's one decision says the screen
+  (`TaskFreshness.Screen` over `KitScreens.Decide`): no account is the card's Set up, every account to sign in again
+  says so with the Accounts link, one still loading is loading, every account failed is the problem screen (one line
+  per account behind it) with Try again, which asks each account again. The head's title is the kind's word ("Tasks"),
+  or Today's under Today; it renames nothing (a rename is one list's, [S-18850]); its search finds in the merged rows.
+  The card menu's Refresh asks every account. Tests `TaskFreshnessTests.S18858_`.
+- **[S-18859]** The page over every account: **Show tasks from** reads **Every account** (its value too); **List**
+  offers the default list and Today only (a named list is picked by naming its account first); **Add to** lists the
+  accounts that take tasks, the one a typed task goes to dotted, and shows only while every account shows and at
+  least two take tasks; the read-only note ([S-7517]) is said for each read-only account; Important only is offered
+  when any account read has importance ([S-7516]); New tasks at the top is not offered ([S-18855]). Naming one account
+  is everything as before. Tests `TasksMenuTests.S18859_`.

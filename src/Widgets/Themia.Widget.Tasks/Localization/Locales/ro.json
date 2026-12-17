@@ -45,8 +45,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Fără dată scadentă",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Săptămâna aceasta",
   "widgetsC.tasks.settings.filter": "Filtru",
-  "widgetsC.tasks.settings.firstAccount": "Primul cont conectat",
-  "widgetsC.tasks.settings.firstAccountNamed": "Primul cont ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Doar importante",
   "widgetsC.tasks.settings.list.default": "Lista implicită",
   "widgetsC.tasks.settings.list.defaultNamed": "Lista implicită ({name})",

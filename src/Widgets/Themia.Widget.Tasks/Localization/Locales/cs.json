@@ -46,8 +46,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Bez termínu",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Tento týden",
   "widgetsC.tasks.settings.filter": "Filtr",
-  "widgetsC.tasks.settings.firstAccount": "První přihlášený účet",
-  "widgetsC.tasks.settings.firstAccountNamed": "První účet ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Jen důležité",
   "widgetsC.tasks.settings.list.default": "Výchozí seznam",
   "widgetsC.tasks.settings.list.defaultNamed": "Výchozí seznam ({name})",

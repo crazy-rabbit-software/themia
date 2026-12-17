@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Kein Fälligkeitsdatum",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Diese Woche",
   "widgetsC.tasks.settings.filter": "Filter",
-  "widgetsC.tasks.settings.firstAccount": "Erstes angemeldetes Konto",
-  "widgetsC.tasks.settings.firstAccountNamed": "Erstes Konto ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Nur wichtige",
   "widgetsC.tasks.settings.list.default": "Die Standardliste",
   "widgetsC.tasks.settings.list.defaultNamed": "Die Standardliste ({name})",

@@ -30,22 +30,26 @@ internal sealed partial class TasksView
         TextInput = _ => UpdateKeyboard(),
     };
 
-    /// <summary>[S-616] The kit items for the rows, in order: the done ones under their heading, Today's with their lists.</summary>
+    /// <summary>[S-616] [S-18856] The kit items for the rows, in order: the done ones under their heading, Today's and every account's with their lists.</summary>
     private List<KitItem> Items(IReadOnlyList<TaskItem> rows, DateOnly today)
     {
         var done = rows.Count(t => t.Completed);
-        var listNames = _feed?.IsToday == true && !IsLocal;
-        return [.. rows.Select(t => TaskSpec.Item(t, today, PartRules.Shows(_config, TasksPart.DueDate), listNames && _listNames.TryGetValue(t.ListId, out var name) ? name : null, done))];
+        return [.. rows.Select(t => TaskSpec.Item(t, today, PartRules.Shows(_config, TasksPart.DueDate), ListName(t), done))];
     }
+
+    /// <summary>[S-789] [S-18856] The list a row says it is from, where rows say it.</summary>
+    private string? ListName(TaskItem row)
+        => !ListNamesShown ? null
+        : Every ? _merged.TryGetValue(row.Id, out var merged) ? merged.ListName : null
+        : _listNames.TryGetValue(row.ListId, out var name) ? name : null;
 
     private TaskItem? TaskOf(KitItem item) => _displayed.FirstOrDefault(t => t.Id == item.Id);
 
-    /// <summary>[S-616] A row's actions, read fresh for every menu and key.</summary>
+    /// <summary>[S-616] [S-18857] A row's actions, read fresh for every menu and key; a row of a read-only account offers no write ([S-621]).</summary>
     private IReadOnlyList<KitAction> ActionsOf(KitItem item)
-        => TaskOf(item) is { } task ? TaskSpec.Actions(task, _feed?.Edits.IsUnconfirmedCreate(task.Id) != true, ReadOnly) : [];
-
-    /// <summary>[S-621] An account list that is read here and never written (CalDAV).</summary>
-    private bool ReadOnly => !IsLocal && _feed is { ReadOnly: true };
+        => TaskOf(item) is { } task
+            ? TaskSpec.Actions(task, Target(task) is not { } target || !target.Feed.Edits.IsUnconfirmedCreate(target.Task.Id), Target(task)?.Feed.ReadOnly == true)
+            : [];
 
     /// <summary>Carry out a task's action: tick, rename in place, delete.</summary>
     private void Run(KitItem item, KitAction action)
@@ -110,9 +114,9 @@ internal sealed partial class TasksView
             return;
         }
 
-        if (_feed is { } feed)
+        if (Target(task) is { } target)
         {
-            _ = _service.SetCompletedAsync(feed, task, completed);
+            _ = _service.SetCompletedAsync(target.Feed, target.Task, completed);
         }
     }
 
@@ -133,9 +137,9 @@ internal sealed partial class TasksView
             return;
         }
 
-        if (_feed is { } feed)
+        if (Target(task) is { } target)
         {
-            _ = _service.RenameAsync(feed, task, title);
+            _ = _service.RenameAsync(target.Feed, target.Task, title);
         }
     }
 
@@ -156,9 +160,9 @@ internal sealed partial class TasksView
             return;
         }
 
-        if (_feed is { } feed)
+        if (Target(task) is { } target)
         {
-            _ = _service.DeleteAsync(feed, task);
+            _ = _service.DeleteAsync(target.Feed, target.Task);
         }
     }
 
@@ -170,7 +174,8 @@ internal sealed partial class TasksView
     private void CommitOrder(IReadOnlyList<string> ids)
     {
         // [S-18850] A searched list shows a part of its tasks: their order is not the list's, so a drag writes nothing.
-        if (_head.Query.Length > 0)
+        // [S-18855] Every account's rows are sorted by due date: there is no hand order to write.
+        if (_head.Query.Length > 0 || Every)
         {
             Render();
             return;
@@ -222,15 +227,22 @@ internal sealed partial class TasksView
             return;
         }
 
-        if (_feed is not { } feed)
+        if (AddFeed is not { } feed)
         {
             return;
         }
 
         var created = await _service.CreateAsync(feed, title).ConfigureAwait(true);
 
-        if (created is null || _detached || !ReferenceEquals(feed, _feed))
+        if (created is null || _detached || !ReferenceEquals(feed, AddFeed))
         {
+            return;
+        }
+
+        // [S-18855] Every account's rows are sorted by due date: no order to pin.
+        if (Every)
+        {
+            Render();
             return;
         }
 
@@ -245,7 +257,7 @@ internal sealed partial class TasksView
         Render();
     }
 
-    private bool Writable => IsLocal ? _local?.Writable == true && _localListId is not null : _feed is { Loaded: true, ReadOnly: false };
+    private bool Writable => IsLocal ? _local?.Writable == true && _localListId is not null : AddFeed is { Loaded: true, ReadOnly: false };
 
     /// <summary>
     /// [S-611] Whether the add row may show: a list to add to, and no filter narrowing it — a task

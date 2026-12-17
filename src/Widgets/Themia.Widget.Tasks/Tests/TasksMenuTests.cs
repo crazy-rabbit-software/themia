@@ -71,7 +71,7 @@ public sealed class TasksMenuTests
     [Fact]
     public void S7516_an_account_list_offers_the_source_the_list_the_row_lines_and_the_filters()
     {
-        var lines = Build(new TasksConfig(), Accounts());
+        var lines = Build(new TasksConfig { AccountId = "a" }, Accounts());
 
         Assert.Equal(
             [
@@ -130,6 +130,7 @@ public sealed class TasksMenuTests
         var note = TasksStr.WidgetsC_Tasks_Settings_ReadOnlyNote.Format(("account", "Nextcloud"));
 
         Assert.Contains(note, Build(new TasksConfig(), dav).Lines.Select(l => l.Text));
+        Assert.Contains(note, Build(new TasksConfig { AccountId = "d" }, dav).Lines.Select(l => l.Text));
         Assert.DoesNotContain(note, Build(new TasksConfig { Source = TaskSource.Local }, dav).Lines.Select(l => l.Text));
         Assert.DoesNotContain(Build(new TasksConfig(), Accounts()).Lines, l => l.Text.Contains("Nextcloud", StringComparison.Ordinal));
         Assert.True(TasksConfig.HasImportance(HostProviders.CalDav)); // PRIORITY 1 to 4 ([S-619])
@@ -156,14 +157,16 @@ public sealed class TasksMenuTests
     }
 
     [Fact]
-    public void S7516_the_source_is_the_first_account_each_account_and_this_pc_then_manage_accounts()
+    public void S18859_the_source_is_every_account_each_account_and_this_pc_then_manage_accounts()
     {
-        var source = Line(Build(new TasksConfig(), Accounts()).Lines, From).Children!.Where(l => !l.IsSeparator).ToList();
+        var from = Line(Build(new TasksConfig(), Accounts()).Lines, From);
+        var source = from.Children!.Where(l => !l.IsSeparator).ToList();
 
         Assert.Equal(
-            [TasksStr.WidgetsC_Tasks_Settings_FirstAccountNamed.Format(("account", "Work")), "Work", TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text(), Str.WidgetsA_Office_ManageAccounts.Text()],
+            [TasksStr.WidgetsC_Tasks_Settings_EveryAccount.Text(), "Work", TasksStr.WidgetsC_Tasks_Settings_ThisPc.Text(), Str.WidgetsA_Office_ManageAccounts.Text()],
             source.Select(l => l.Text));
         Assert.True(source[0].Checked);
+        Assert.Equal(TasksStr.WidgetsC_Tasks_Settings_EveryAccount.Text(), from.Value);
     }
 
     [Fact]
@@ -201,7 +204,7 @@ public sealed class TasksMenuTests
     [Fact]
     public void S7516_the_account_lists_are_the_default_today_and_each_list()
     {
-        var list = Line(Build(new TasksConfig(), Accounts()).Lines, ListLabel);
+        var list = Line(Build(new TasksConfig { AccountId = "a" }, Accounts()).Lines, ListLabel);
 
         Assert.Equal(
             [
@@ -217,7 +220,7 @@ public sealed class TasksMenuTests
     [Fact]
     public void S7516_picking_a_list_keeps_its_name_and_starts_its_order_afresh()
     {
-        var config = new TasksConfig { TaskOrder = ["t1"] };
+        var config = new TasksConfig { AccountId = "a", TaskOrder = ["t1"] };
         Line(Line(Build(config, Accounts()).Lines, ListLabel).Children!, "Shopping").Action!();
 
         Assert.Equal("l2", config.ListId);
@@ -229,7 +232,7 @@ public sealed class TasksMenuTests
     public void S7516_lists_that_could_not_be_read_say_why()
     {
         var service = Accounts(_ => Task.FromException<IReadOnlyList<TaskListInfo>>(new AccountException(AccountError.SignInRequired, "expired")));
-        var note = Assert.Single(Line(Build(new TasksConfig(), service).Lines, ListLabel).Children!);
+        var note = Assert.Single(Line(Build(new TasksConfig { AccountId = "a" }, service).Lines, ListLabel).Children!);
 
         Assert.True(note.Note);
         Assert.Equal(TasksStr.WidgetsC_Tasks_Settings_List_SignInAgain.Text(), note.Text);
@@ -279,4 +282,74 @@ public sealed class TasksMenuTests
         Assert.Equal(1, _saves);
     }
 
+    private static readonly IReadOnlyList<TaskAccount> Three =
+    [
+        new("a", HostProviders.Microsoft, "Work", null),
+        new("d", HostProviders.CalDav, "Nextcloud", null, ReadOnly: true),
+        new("g", HostProviders.Google, "Home", null),
+    ];
+
+    private static Service Several(IReadOnlyList<TaskAccount>? accounts = null) => new(accounts ?? Three, new MemoryTaskLists([]), _ => Task.FromResult(WorkLists));
+
+    private static string AddToLabel => TasksStr.WidgetsC_Tasks_Settings_AddTo_Label.Text();
+
+    [Fact]
+    public void S18859_over_every_account_the_list_is_each_default_list_or_today_only()
+    {
+        var list = Line(Build(new TasksConfig(), Several()).Lines, ListLabel);
+
+        Assert.Equal([TasksStr.WidgetsC_Tasks_Settings_List_Default.Text(), TasksStr.WidgetsC_Tasks_Settings_List_Today.Text()], list.Children!.Select(c => c.Text));
+        Assert.True(list.Children![0].Checked);
+
+        var config = new TasksConfig();
+        Line(Line(Build(config, Several()).Lines, ListLabel).Children!, TasksStr.WidgetsC_Tasks_Settings_List_Today.Text()).Action!();
+        Assert.Equal(Themia.Core.Tasks.TaskRules.TodayListId, config.ListId);
+        Assert.True(Line(Build(config, Several()).Lines, ListLabel).Children![1].Checked);
+    }
+
+    [Fact]
+    public void S18859_add_to_offers_the_accounts_that_take_tasks_the_first_by_default()
+    {
+        var config = new TasksConfig();
+        var addTo = Line(Build(config, Several()).Lines, AddToLabel);
+
+        // The read-only account is not offered; the first that takes tasks is dotted.
+        Assert.Equal(["Work", "Home"], addTo.Children!.Select(c => c.Text));
+        Assert.True(addTo.Children![0].Checked);
+        Assert.Equal("Work", addTo.Value);
+
+        Line(addTo.Children!, "Home").Action!();
+        Assert.Equal("g", config.AddToAccountId);
+        Assert.Equal(1, _saves);
+        Assert.Equal("Home", Line(Build(config, Several()).Lines, AddToLabel).Value);
+
+        // A chosen account that has gone: the first again.
+        Assert.Equal("Work", Line(Build(config, Several([Three[0], Three[1], new("h", HostProviders.Google, "Club", null)])).Lines, AddToLabel).Value);
+    }
+
+    [Fact]
+    public void S18859_add_to_shows_only_over_every_account_with_two_that_take_tasks_and_new_on_top_never_there()
+    {
+        string[] Texts(TasksConfig config, ITaskSource service) => [.. Build(config, service).Lines.Select(l => l.Text)];
+
+        Assert.DoesNotContain(AddToLabel, Texts(new TasksConfig { AccountId = "a" }, Several()));
+        Assert.DoesNotContain(AddToLabel, Texts(new TasksConfig { Source = TaskSource.Local }, Several()));
+        Assert.DoesNotContain(AddToLabel, Texts(new TasksConfig(), Several([Three[0], Three[1]])));
+        Assert.DoesNotContain(AddToLabel, Texts(new TasksConfig(), Accounts()));
+
+        // [S-18855] Sorted by due date: no hand order, so no New tasks at the top.
+        Assert.DoesNotContain(TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(), Texts(new TasksConfig(), Several()));
+        Assert.Contains(TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(), Texts(new TasksConfig { AccountId = "a" }, Several()));
+    }
+
+    [Fact]
+    public void S18859_every_account_says_each_read_only_account_and_offers_important_only_when_one_has_importance()
+    {
+        var texts = Build(new TasksConfig(), Several()).Lines.Select(l => l.Text).ToList();
+        Assert.Contains(TasksStr.WidgetsC_Tasks_Settings_ReadOnlyNote.Format(("account", "Nextcloud")), texts);
+
+        string[] Filters(ITaskSource service) => [.. Line(Build(new TasksConfig(), service).Lines, TasksStr.WidgetsC_Tasks_Settings_Filter.Text()).Children!.Select(c => c.Text)];
+        Assert.Contains(TasksStr.WidgetsC_Tasks_Settings_ImportantOnly_Label.Text(), Filters(Several()));
+        Assert.DoesNotContain(TasksStr.WidgetsC_Tasks_Settings_ImportantOnly_Label.Text(), Filters(Several([Three[2]])));
+    }
 }

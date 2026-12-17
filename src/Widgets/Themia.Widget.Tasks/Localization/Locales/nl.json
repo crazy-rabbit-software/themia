@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Geen vervaldatum",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Deze week",
   "widgetsC.tasks.settings.filter": "Filter",
-  "widgetsC.tasks.settings.firstAccount": "Eerste account dat zich aanmeldt",
-  "widgetsC.tasks.settings.firstAccountNamed": "Eerste account ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Alleen belangrijke",
   "widgetsC.tasks.settings.list.default": "De standaardlijst",
   "widgetsC.tasks.settings.list.defaultNamed": "De standaardlijst ({name})",

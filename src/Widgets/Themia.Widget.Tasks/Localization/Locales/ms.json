@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Tiada tarikh akhir",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Minggu ini",
   "widgetsC.tasks.settings.filter": "Penapis",
-  "widgetsC.tasks.settings.firstAccount": "Akaun pertama yang mendaftar masuk",
-  "widgetsC.tasks.settings.firstAccountNamed": "Akaun pertama ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Penting sahaja",
   "widgetsC.tasks.settings.list.default": "Senarai lalai",
   "widgetsC.tasks.settings.list.defaultNamed": "Senarai lalai ({name})",

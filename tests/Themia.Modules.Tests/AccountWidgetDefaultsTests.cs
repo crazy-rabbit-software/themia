@@ -19,6 +19,7 @@ public sealed class AccountWidgetDefaultsTests
     {
         IChoosesAccounts accounts => accounts.ChosenAccounts,
         CalendarConfig calendar => calendar.AccountIds,
+        TasksConfig { Source: Themia.Core.Tasks.TaskSource.Account } tasks => tasks.AccountId.Length == 0 ? [] : [tasks.AccountId],
         IKitConfig { Needs: not null } kit => kit.AccountIds,
         _ => null,
     };
@@ -36,8 +37,8 @@ public sealed class AccountWidgetDefaultsTests
             }
         }
 
-        // The account widgets of mail, calendar and contacts are all among them.
-        Assert.Superset(new HashSet<string>(["email", "contacts", "contact", "calendar", "meetings", "meeting"], StringComparer.Ordinal), choosing.ToHashSet(StringComparer.Ordinal));
+        // The account widgets of mail, calendar, contacts and tasks are all among them.
+        Assert.Superset(new HashSet<string>(["email", "contacts", "contact", "calendar", "meetings", "meeting", "tasks"], StringComparer.Ordinal), choosing.ToHashSet(StringComparer.Ordinal));
     }
 
     [Fact]

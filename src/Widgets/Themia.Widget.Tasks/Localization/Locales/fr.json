@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Sans échéance",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Cette semaine",
   "widgetsC.tasks.settings.filter": "Filtre",
-  "widgetsC.tasks.settings.firstAccount": "Premier compte connecté",
-  "widgetsC.tasks.settings.firstAccountNamed": "Premier compte ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Importantes uniquement",
   "widgetsC.tasks.settings.list.default": "La liste par défaut",
   "widgetsC.tasks.settings.list.defaultNamed": "La liste par défaut ({name})",

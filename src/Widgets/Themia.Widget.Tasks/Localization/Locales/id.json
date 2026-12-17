@@ -43,8 +43,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Tanpa tanggal jatuh tempo",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Minggu ini",
   "widgetsC.tasks.settings.filter": "Filter",
-  "widgetsC.tasks.settings.firstAccount": "Akun pertama yang masuk",
-  "widgetsC.tasks.settings.firstAccountNamed": "Akun pertama ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Hanya yang penting",
   "widgetsC.tasks.settings.list.default": "Daftar default",
   "widgetsC.tasks.settings.list.defaultNamed": "Daftar default ({name})",

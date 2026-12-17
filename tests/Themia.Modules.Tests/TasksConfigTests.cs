@@ -39,4 +39,48 @@ public sealed class TasksConfigTests
         Assert.True(clone.ImportantOnly);
         Assert.Equal(config.TextFilter, clone.TextFilter);
     }
+
+    [Fact]
+    public void S18855_a_new_widget_reads_every_account_and_a_named_list_needs_a_named_account()
+    {
+        Assert.Empty(new TasksConfig().AccountId);
+        Assert.Empty(new TasksConfig { ListId = TaskRules.TodayListId }.Repair());
+
+        var config = new TasksConfig { ListId = "l2", ListName = "Shopping" };
+        Assert.Single(config.Repair());
+        Assert.Equal((string.Empty, string.Empty), (config.ListId, config.ListName));
+
+        // One account named, or a list on this PC: its list is its own.
+        Assert.Empty(new TasksConfig { AccountId = "acc", ListId = "l2" }.Repair());
+        Assert.Empty(new TasksConfig { Source = TaskSource.Local, ListId = "l2" }.Repair());
+    }
+
+    [Fact]
+    public void S18857_add_to_is_repaired_from_a_json_null_and_cloned()
+    {
+        var config = new TasksConfig { AddToAccountId = null! };
+        Assert.Empty(config.Repair());
+        Assert.Empty(config.AddToAccountId);
+
+        config.AddToAccountId = "home";
+        Assert.Equal("home", ((TasksConfig)config.Clone()).AddToAccountId);
+    }
+
+    [Fact]
+    public void S18855_its_interest_names_no_account_so_every_task_accounts_list_is_kept_fresh()
+    {
+        var interests = new Themia.Core.Sync.InterestsBuilder(new RefreshPreferences(), default);
+        new TasksConfig().AddInterests(interests);
+
+        var interest = Assert.Single(interests.Of<Themia.Core.Sync.TaskInterest>());
+        Assert.Empty(interest.AccountId);
+
+        IReadOnlyList<Themia.App.Services.Tasks.TaskAccount> accounts =
+        [
+            new("work", Themia.Core.Accounts.HostProviders.Microsoft, "Work", null),
+            new("home", Themia.Core.Accounts.HostProviders.Google, "Home", null),
+        ];
+        Assert.Equal(["work", "home"], TaskMerge.Read(accounts, interest.AccountId).Select(a => a.Id));
+        Assert.Equal(["home"], TaskMerge.Read(accounts, "home").Select(a => a.Id));
+    }
 }

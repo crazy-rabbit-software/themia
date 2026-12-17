@@ -1,4 +1,5 @@
 using Themia.Core.Accounts;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
@@ -30,4 +31,55 @@ public static class TaskFreshness
 
         return [new KitOutcome(account, failure?.ToFetchStatus() ?? FetchStatus.Ok, HeldAt: fetchedAt)];
     }
+
+    /// <summary>
+    /// [S-18858] One account's part of the list over every account, as the kit's outcome: signing in again, its lists that
+    /// could not be read, no list at all, its feed not held yet (loading), a feed that failed with nothing held, else the
+    /// feed's own outcome (<see cref="Outcomes"/>).
+    /// </summary>
+    public static KitOutcome Outcome(TaskAccountRead read)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        return read switch
+        {
+            { NeedsSignIn: true } => new KitOutcome(read.Label, FetchStatus.SignInRequired),
+            { ListsFailure: { } failed } => new KitOutcome(read.Label, failed.ToFetchStatus()),
+            { NoLists: true } => new KitOutcome(read.Label, FetchStatus.Empty),
+            { Held: false } => new KitOutcome(read.Label, FetchStatus.Loading),
+            { Loaded: false, Failure: { } failed } => new KitOutcome(read.Label, failed.ToFetchStatus()),
+            _ => Outcomes(read.Label, read.Loaded, read.Failure, read.FetchedAt)[0],
+        };
+    }
+
+    /// <summary>
+    /// [S-18858] What the widget over every account shows while no account's rows are held: the kit's one decision
+    /// (<see cref="KitScreens.Decide"/>) over each account's outcome. No account is the card's Set up; every account to sign
+    /// in again says so with the Accounts link; one still loading is loading; every account failed is the problem screen,
+    /// one line per account; else the list's empty sentence.
+    /// </summary>
+    public static KitScreen Screen(Locale locale, IReadOnlyList<TaskAccountRead> reads, string emptySentence)
+    {
+        ArgumentNullException.ThrowIfNull(reads);
+        var accounts = reads.Select(r => new KitAccount(r.Label, r.Label, r.NeedsSignIn ? KitAccountState.SignInRequired : KitAccountState.Ok)).ToList();
+        return KitScreens.Decide(locale, accounts, [], [.. reads.Select(Outcome)], 0, emptySentence);
+    }
 }
+
+/// <summary>[S-18858] How one account of the list over every account stands, for its outcome.</summary>
+/// <param name="Label">The account's name, in the lines that say it failed.</param>
+/// <param name="NeedsSignIn">The account needs signing in again: nothing of it is asked.</param>
+/// <param name="ListsFailure">Its lists could not be read, so its default list is not known.</param>
+/// <param name="NoLists">It has no list at all.</param>
+/// <param name="Held">A feed of it is held.</param>
+/// <param name="Loaded">That feed holds something.</param>
+/// <param name="Failure">Why that feed's last refresh failed.</param>
+/// <param name="FetchedAt">When what it holds is from.</param>
+public sealed record TaskAccountRead(
+    string Label,
+    bool NeedsSignIn = false,
+    AccountException? ListsFailure = null,
+    bool NoLists = false,
+    bool Held = false,
+    bool Loaded = false,
+    AccountException? Failure = null,
+    DateTimeOffset? FetchedAt = null);

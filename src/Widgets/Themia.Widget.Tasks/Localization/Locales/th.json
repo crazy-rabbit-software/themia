@@ -43,8 +43,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "ไม่มีวันครบกำหนด",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "สัปดาห์นี้",
   "widgetsC.tasks.settings.filter": "ตัวกรอง",
-  "widgetsC.tasks.settings.firstAccount": "บัญชีแรกที่ลงชื่อเข้าใช้",
-  "widgetsC.tasks.settings.firstAccountNamed": "บัญชีแรก ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "เฉพาะที่สำคัญ",
   "widgetsC.tasks.settings.list.default": "รายการเริ่มต้น",
   "widgetsC.tasks.settings.list.defaultNamed": "รายการเริ่มต้น ({name})",

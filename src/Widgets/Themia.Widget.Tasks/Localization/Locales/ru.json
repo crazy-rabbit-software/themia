@@ -46,8 +46,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Без срока",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "На этой неделе",
   "widgetsC.tasks.settings.filter": "Фильтр",
-  "widgetsC.tasks.settings.firstAccount": "Первая учетная запись, в которую выполнен вход",
-  "widgetsC.tasks.settings.firstAccountNamed": "Первая учетная запись ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Только важные",
   "widgetsC.tasks.settings.list.default": "Список по умолчанию",
   "widgetsC.tasks.settings.list.defaultNamed": "Список по умолчанию ({name})",

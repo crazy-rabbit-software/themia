@@ -43,8 +43,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Không có hạn",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Tuần này",
   "widgetsC.tasks.settings.filter": "Bộ lọc",
-  "widgetsC.tasks.settings.firstAccount": "Tài khoản đăng nhập đầu tiên",
-  "widgetsC.tasks.settings.firstAccountNamed": "Tài khoản đầu tiên ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Chỉ việc quan trọng",
   "widgetsC.tasks.settings.list.default": "Danh sách mặc định",
   "widgetsC.tasks.settings.list.defaultNamed": "Danh sách mặc định ({name})",

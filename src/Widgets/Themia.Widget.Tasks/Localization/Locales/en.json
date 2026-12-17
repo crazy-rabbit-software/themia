@@ -2,7 +2,9 @@
   "$englishOnly": [
     "widgetsC.tasks.menu.textFilterLong",
     "widgetsC.tasks.readOnly",
-    "widgetsC.tasks.settings.readOnlyNote"
+    "widgetsC.tasks.settings.readOnlyNote",
+    "widgetsC.tasks.settings.everyAccount",
+    "widgetsC.tasks.settings.addTo.label"
   ],
   "connect.tryAgain": "Try again",
   "todo.loadingLists": "Loading lists…",
@@ -50,9 +52,9 @@
   "widgetsC.tasks.settings.dueFilter.label": "Due",
   "widgetsC.tasks.settings.dueFilter.noDate": "No due date",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "This week",
+  "widgetsC.tasks.settings.addTo.label": "Add to",
+  "widgetsC.tasks.settings.everyAccount": "Every account",
   "widgetsC.tasks.settings.filter": "Filter",
-  "widgetsC.tasks.settings.firstAccount": "First account to sign in",
-  "widgetsC.tasks.settings.firstAccountNamed": "First account ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Important only",
   "widgetsC.tasks.settings.list.default": "The default list",
   "widgetsC.tasks.settings.list.defaultNamed": "The default list ({name})",

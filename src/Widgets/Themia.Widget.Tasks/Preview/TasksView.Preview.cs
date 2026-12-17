@@ -1,5 +1,6 @@
 using Themia.App.Services.Tasks;
 using Themia.App.Shell.Gallery;
+using Themia.Core.Accounts;
 using Themia.Core.Model;
 using Themia.Core.Tasks;
 using Themia.Sdk.Samples;
@@ -14,17 +15,25 @@ namespace Themia.App.Widgets;
 /// <c>nolocal</c> a list on this PC that is gone (its "Start a list"); <c>caldav</c> a CalDAV account's
 /// list ([S-621]: read-only, no add row, a due date, a high-priority task and one finished). [S-18850] The head's <c>search</c>
 /// open, <c>searching</c> with words typed, <c>searchClosed</c> typed in and closed again, <c>title</c> the list's name being
-/// renamed, each over the sample.
+/// renamed, each over the sample. [S-18855] <c>every</c>: three accounts merged, sorted by due date, each row's list name (two
+/// accounts' lists both called "Tasks" say their account instead), a CalDAV account's rows read-only, the add row to the first
+/// account that takes tasks.
 /// </summary>
 internal sealed partial class TasksView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "few", "empty", "done", "stale", "failed", "nolocal", "caldav", "adding", "typing", "renaming", "search", "searching", "searchClosed", "title"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "few", "empty", "done", "stale", "failed", "nolocal", "caldav", "adding", "typing", "renaming", "search", "searching", "searchClosed", "title", "every"];
 
     /// <summary>Words wider than any row, typed into a box: they scroll in it, never wrap it taller.</summary>
     private const string LongWords = "Pick up the parcel from the post office before it closes at six";
 
     public Task ShowPreviewStateAsync(string state)
     {
+        if (state == "every")
+        {
+            ShowEverySample();
+            return Task.CompletedTask;
+        }
+
         if (state == "nolocal")
         {
             _config.Source = TaskSource.Local;
@@ -42,6 +51,7 @@ internal sealed partial class TasksView : IWidgetPreviewState
             string Day(int days) => TaskStamp.OfDay(today.AddDays(days)).Wire();
 
             _config.Source = TaskSource.Account;
+            _config.AccountId = "preview-account";
             _config.ListId = "preview-account-list";
             _config.ListName = "Household";
             _config.ShowCompleted = true;
@@ -65,6 +75,7 @@ internal sealed partial class TasksView : IWidgetPreviewState
         if (state is "stale" or "failed")
         {
             _config.Source = TaskSource.Account;
+            _config.AccountId = "preview-account";
             _config.ListId = "preview-account-list";
             _config.ListName = "Errands";
             _config.ShowCompleted = false;
@@ -149,14 +160,66 @@ internal sealed partial class TasksView : IWidgetPreviewState
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// [S-18855] Three sample accounts over every account, held in the view alone: Work (Microsoft) and Home (Google) each
+    /// with a default list called "Tasks", Nextcloud (CalDAV, read-only) with "Household"; nothing is ever asked.
+    /// </summary>
+    private void ShowEverySample()
+    {
+        var today = SampleDay.Today;
+        string Day(int days) => TaskStamp.OfDay(today.AddDays(days)).Wire();
+
+        _bindGeneration++;
+        ReleaseFeed();
+        _feed = null;
+        _local = null;
+        _localListId = null;
+        _config.Source = TaskSource.Account;
+        _config.AccountId = string.Empty;
+        _config.ListId = string.Empty;
+        _config.ShowCompleted = false;
+
+        AccountRead Read(TaskAccount account, string listId, string listName, IReadOnlyList<TaskItem> tasks)
+            => new(account) { Feed = new PreviewTaskFeed(true, tasks, SampleDay.MinutesAgo(2), account.ReadOnly, account.Id, listId, [new TaskListInfo(listId, listName, true)]) };
+
+        _reads =
+        [
+            Read(new("work", HostProviders.Microsoft, "Work", null), "w-tasks", "Tasks",
+            [
+                new("w1", "w-tasks", "Send the invoice", false, Important: true, DueRaw: Day(1)),
+                new("w2", "w-tasks", "Book the team lunch", false),
+                new("w3", "w-tasks", "Review the budget", false, DueRaw: Day(-1)),
+            ]),
+            Read(new("home", HostProviders.Google, "Home", null), "h-tasks", "Tasks",
+            [
+                new("h1", "h-tasks", "Pick up the parcel", false, DueRaw: Day(0)),
+                new("h2", "h-tasks", "Water the plants", false),
+            ]),
+            Read(new("cloud", HostProviders.CalDav, "Nextcloud", null, ReadOnly: true), "n-house", "Household",
+            [
+                new("n1", "n-house", "Descale the kettle", false, DueRaw: Day(3)),
+                new("n2", "n-house", "Fix the bathroom tap", false),
+            ]),
+        ];
+
+        Render();
+    }
+
     /// <summary>An account's list as a feed holds it after a refresh that failed; nothing is ever asked.</summary>
-    private sealed class PreviewTaskFeed(bool loaded, IReadOnlyList<TaskItem> tasks, DateTimeOffset fetchedAt, bool readOnly = false) : ITaskFeed
+    private sealed class PreviewTaskFeed(
+        bool loaded,
+        IReadOnlyList<TaskItem> tasks,
+        DateTimeOffset fetchedAt,
+        bool readOnly = false,
+        string accountId = "preview-account",
+        string listId = "preview-account-list",
+        IReadOnlyList<TaskListInfo>? lists = null) : ITaskFeed
     {
         public event Action? Changed { add { } remove { } }
 
-        public string AccountId => "preview-account";
+        public string AccountId => accountId;
 
-        public string ListId => "preview-account-list";
+        public string ListId => listId;
 
         public bool ShowCompleted => false;
 
@@ -172,12 +235,12 @@ internal sealed partial class TasksView : IWidgetPreviewState
 
         public bool Busy => false;
 
-        public Themia.Core.Accounts.AccountException? Failure { get; } = readOnly ? null : new(Themia.Core.Accounts.AccountError.Offline, "no network");
+        public Themia.Core.Accounts.AccountException? Failure { get; } = readOnly || lists is not null ? null : new(Themia.Core.Accounts.AccountError.Offline, "no network");
 
         public string? WriteProblem => null;
 
         public DateTimeOffset? FetchedAt => loaded ? fetchedAt : null;
 
-        public IReadOnlyList<TaskListInfo>? Lists => null;
+        public IReadOnlyList<TaskListInfo>? Lists => lists;
     }
 }

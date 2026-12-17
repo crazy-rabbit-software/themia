@@ -403,9 +403,6 @@ internal sealed class TaskService : ITaskSource, IDisposable
         return box;
     }
 
-    /// <summary>The account a widget's interest names: its own, else the first task account ([S-590]).</summary>
-    private string? Resolve(string accountId)
-        => accountId.Length > 0 ? Find(accountId)?.Id : Accounts.FirstOrDefault()?.Id;
 
     /// <summary>Follow the accounts and the widgets of every view: an account a widget reads is a wanted entry.</summary>
     private void Reconcile()
@@ -430,9 +427,13 @@ internal sealed class TaskService : ITaskSource, IDisposable
 
             foreach (var interest in _sync.Interests.Tasks)
             {
-                if (Resolve(interest.AccountId) is { } id && BoxFor(id) is { } box)
+                // [S-18855] An interest that names no account keeps every task account's list fresh.
+                foreach (var account in TaskMerge.Read(Accounts, interest.AccountId))
                 {
-                    box.Interests.Add((interest.ListId, interest.ShowCompleted, interest.Interval));
+                    if (BoxFor(account.Id) is { } box)
+                    {
+                        box.Interests.Add((interest.ListId, interest.ShowCompleted, interest.Interval));
+                    }
                 }
             }
 

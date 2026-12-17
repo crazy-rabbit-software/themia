@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Χωρίς ημερομηνία λήξης",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Αυτή την εβδομάδα",
   "widgetsC.tasks.settings.filter": "Φίλτρο",
-  "widgetsC.tasks.settings.firstAccount": "Ο πρώτος λογαριασμός που συνδέθηκε",
-  "widgetsC.tasks.settings.firstAccountNamed": "Πρώτος λογαριασμός ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Μόνο σημαντικές",
   "widgetsC.tasks.settings.list.default": "Η προεπιλεγμένη λίστα",
   "widgetsC.tasks.settings.list.defaultNamed": "Η προεπιλεγμένη λίστα ({name})",

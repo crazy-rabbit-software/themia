@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Babu ranar ƙarshe",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Wannan mako",
   "widgetsC.tasks.settings.filter": "Matata",
-  "widgetsC.tasks.settings.firstAccount": "Asusu na farko da ya shiga",
-  "widgetsC.tasks.settings.firstAccountNamed": "Asusu na farko ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Masu muhimmanci kawai",
   "widgetsC.tasks.settings.list.default": "Jerin asali",
   "widgetsC.tasks.settings.list.defaultNamed": "Jerin asali ({name})",

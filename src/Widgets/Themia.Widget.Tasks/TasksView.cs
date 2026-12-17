@@ -237,7 +237,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
         [
-            .. !IsLocal && _feed is not null ? [new WidgetAction(Glyphs.Refresh, KitFreshness.RefreshLabel(Strings.Current, Outcomes(), DateTimeOffset.Now), Refresh)] : (WidgetAction[])[],
+            .. !IsLocal && HeldFeeds.Any() ? [new WidgetAction(Glyphs.Refresh, KitFreshness.RefreshLabel(Strings.Current, Outcomes(), DateTimeOffset.Now), Refresh)] : (WidgetAction[])[],
             .. PickerActions(),
         ];
 
@@ -273,6 +273,13 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
         {
             _localListId = _service.Local.Find(_config.LocalListId)?.Id;
             Render();
+            return;
+        }
+
+        // [S-18855] No account named: every account's default list (or Today), merged.
+        if (Every)
+        {
+            BindEvery(generation);
             return;
         }
 
@@ -382,6 +389,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     private void ReleaseFeed()
     {
+        ReleaseEvery();
         if (_feed is null)
         {
             return;
@@ -413,9 +421,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
             return;
         }
 
-        if (_feed is not null)
+        foreach (var feed in HeldFeeds)
         {
-            _service?.Refresh(_feed, _config.RefreshInterval, force: false);
+            _service?.Refresh(feed, _config.RefreshInterval, force: false);
         }
 
         Render();
@@ -423,9 +431,14 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     private void Refresh()
     {
-        if (_feed is not null)
+        // [S-18858] An account whose lists could not be read holds no feed: it is asked again from the start.
+        var feeds = HeldFeeds.ToList();
+        if (feeds.Count > 0 && !_reads.Any(r => r.ListsFailure is not null))
         {
-            _service?.Refresh(_feed, _config.RefreshInterval, force: true);
+            foreach (var feed in feeds)
+            {
+                _service?.Refresh(feed, _config.RefreshInterval, force: true);
+            }
         }
         else
         {
@@ -484,12 +497,17 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
             return TaskRules.Sectioned(Visible(items, today));
         }
 
+        if (Every)
+        {
+            return EveryRows(today);
+        }
+
         return _feed is { Loaded: true } feed ? TaskRules.Sectioned(Visible(Arranged(feed, today), today)) : null;
     }
 
     /// <summary>[S-595] [S-611] [S-612] The one filter rule over a list already in its order.</summary>
     private IReadOnlyList<TaskItem> Visible(IReadOnlyList<TaskItem> tasks, DateOnly today)
-        => TaskRules.Visible(tasks, _config.Filter(_feed?.IsToday == true && !IsLocal, Importance), today, TimeZoneInfo.Local, RegionFormat.Current.WeekStart);
+        => TaskRules.Visible(tasks, _config.Filter(TodayShown, Importance), today, TimeZoneInfo.Local, RegionFormat.Current.WeekStart);
 
     /// <summary>
     /// [S-598] [S-610] Every task of an account feed (Today's for Today) in the widget's order, hidden
@@ -522,6 +540,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
         {
             Show(IsLocal
                 ? NoLocalList
+                : Every ? EveryScreen
                 : _feed is { Failure: not null } ? Failed
                 : _feed is not null ? Fetching
                 : _screen);
@@ -550,7 +569,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     private KitPlan Plan(int count) => KitPlanner.Plan(
         _area,
         TaskSpec.Spec,
-        new KitChoices((_feed?.IsToday == true && !IsLocal ? KitShow.Subtitle : KitShow.None) | (PartRules.Shows(_config, TasksPart.DueDate) ? KitShow.When : KitShow.None))
+        new KitChoices((ListNamesShown ? KitShow.Subtitle : KitShow.None) | (PartRules.Shows(_config, TasksPart.DueDate) ? KitShow.When : KitShow.None))
         {
             Count = count,
             CanAdd = CanAdd,
@@ -579,23 +598,25 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// <summary>[S-12481] The busy ring and the warning, the status over the content's top end.</summary>
     private void UpdateStatus()
     {
-        var busy = _feed?.Busy == true || _screen().Kind == KitScreenKind.Loading;
+        var busy = HeldFeeds.Any(f => f.Busy) || _screen().Kind == KitScreenKind.Loading;
 
         // [S-615] The one stale rule ([S-7042]): the widget's own note (a list on this PC that could
         // not be saved, a change the provider refused), then the failed refresh with when the list is from.
-        var note = IsLocal ? _local?.Problem : _feed?.WriteProblem;
-        string[] notes = note is null ? [] : [note];
+        string[] notes = IsLocal
+            ? _local?.Problem is { } note ? [note] : []
+            : [.. HeldFeeds.Select(f => f.WriteProblem).OfType<string>().Distinct(StringComparer.Ordinal)];
         var lines = Ready ? [.. notes, .. KitFreshness.Lines(Strings.Current, Outcomes(), DateTimeOffset.Now)] : notes;
 
         _status.Show(lines, busy);
     }
 
     /// <summary>[S-7516] Whether the account shown has importance, so "Important only" applies ([S-611]).</summary>
-    private bool Importance => TasksConfig.HasImportance(_account?.Provider);
+    private bool Importance => Every ? _reads.Any(r => TasksConfig.HasImportance(r.Account.Provider)) : TasksConfig.HasImportance(_account?.Provider);
 
-    /// <summary>[S-615] The account list's last refresh as the kit's outcome; none for a list on this PC.</summary>
+    /// <summary>[S-615] [S-18858] The account list's last refresh as the kit's outcome (one per account over every account); none for a list on this PC.</summary>
     private IReadOnlyList<KitOutcome> Outcomes()
-        => IsLocal || _feed is not { } feed ? [] : TaskFreshness.Outcomes(_account?.Label ?? string.Empty, feed.Loaded, feed.Failure, feed.FetchedAt);
+        => Every ? EveryOutcomes()
+        : IsLocal || _feed is not { } feed ? [] : TaskFreshness.Outcomes(_account?.Label ?? string.Empty, feed.Loaded, feed.Failure, feed.FetchedAt);
 
     private string EmptyListText()
     {
@@ -605,7 +626,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
             return TasksStr.WidgetsC_Tasks_NoMatch.Text();
         }
 
-        if (_feed?.IsToday == true)
+        if (TodayShown)
         {
             return TasksStr.WidgetsC_Tasks_NothingDueToday.Text();
         }
