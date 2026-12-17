@@ -1,0 +1,47 @@
+using Xunit;
+
+namespace Themia.Tests;
+
+/// <summary>
+/// [S-18801] A kind with a head stands its message in the body under it. The message base lifts itself onto a card's top edge;
+/// under a head that edge is the head's band, so a state panel left where it is draws its glyph and sentence over the head's
+/// line (the task list's "Nothing open. All done." stood 12 DIP up in its head, found by the widget audit of 2026-12-17).
+/// </summary>
+public partial class HeadGuardTests
+{
+    [Fact]
+    public void S18801_a_kind_with_a_head_stands_its_message_under_it()
+    {
+        var wrong = new List<string>();
+        foreach (var module in RepoFiles.WidgetModules())
+        {
+            var sources = RepoFiles.CSharp(module).Select(File.ReadAllText).ToList();
+            var headed = sources.Any(Headed);
+            var states = sources.Any(s => s.Contains("KitStatePanel", StringComparison.Ordinal) || s.Contains("KitBinding", StringComparison.Ordinal));
+            if (headed && states && !sources.Any(s => s.Contains("HeadView.Under(", StringComparison.Ordinal)))
+            {
+                wrong.Add(Path.GetFileName(module));
+            }
+        }
+
+        Assert.True(wrong.Count == 0, "a head and a message, but the message is not placed with HeadView.Under: " + string.Join(", ", wrong));
+    }
+
+    /// <summary>Whether a source holds a head of its own: a field of the head's type.</summary>
+    private static bool Headed(string source) => HeadField().IsMatch(source);
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\bHeadView\s+_\w+\s*(=|;)")]
+    private static partial System.Text.RegularExpressions.Regex HeadField();
+
+    [Fact]
+    public void S18801_the_guard_reads_the_kinds_that_have_a_head()
+    {
+        // The rule above is only as good as what it finds: the kinds the head was built for are among the modules it reads.
+        var headed = RepoFiles.WidgetModules()
+            .Where(m => RepoFiles.CSharp(m).Select(File.ReadAllText).Any(Headed))
+            .Select(m => Path.GetFileName(m)!.Replace("Themia.Widget.", string.Empty, StringComparison.Ordinal))
+            .ToList();
+
+        Assert.Superset(new HashSet<string> { "Contacts", "Email", "Fence", "Folder", "Tasks" }, headed.ToHashSet());
+    }
+}

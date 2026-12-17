@@ -136,6 +136,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetOpens, IWidg
         Children.Add(_list);
         _list.Overlay(_state);
 
+        // [S-18801] The state stands in the list's slot under the head, never in the head's band (WR-20).
+        HeadView.Under(_state);
+
         // [S-12481] The problem glyph and the ring in the head, before its search icon.
         _status.Place(this);
     }
