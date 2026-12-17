@@ -1,4 +1,6 @@
 #if DEBUG
+using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Themia.App.Interop;
 using Themia.App.Services;
 using Themia.Core.Shell;
@@ -21,13 +23,14 @@ internal static class DesktopItemsCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desktop-items",
-        "<out.txt> [--search <ext> [<folder>]] [--key <key> <kind>]",
+        "<out.txt> [--search <ext> [<folder>]] [--key <key> <kind>] [--png <dir>]",
         """
         this PC's desktop namespace read once, read only, written without the user's file names: the items of each kind,
         the shell items' class ids, each file's extension, whether its overlaid icon draws; one name's items each their own
         key; PASS, or FAIL when the read fails [S-5510] [S-5512]
         --search <ext> [<folder>]   a search fence's search for one extension instead, timed [S-13023]
         --key <key> <kind>          one item's icon only (a key on no disk tests the type fallback)
+        --png <dir>                 with --key: its icon at 32, 48 and 96 pixels written there as icon-<px>.png
         """,
         RunAsync);
 
@@ -83,6 +86,24 @@ internal static class DesktopItemsCheck
                 }
 
                 Say($"icons: {drawn} of {items.Count}");
+
+                // --png <dir> with --key: the one item's icon at the desktop's small, medium and large pixels, to look at.
+                if (After("--png", 1) is { } pngDir && After("--key", 1) is not null)
+                {
+                    Directory.CreateDirectory(pngDir);
+                    foreach (var pixels in (int[])[32, 48, 96])
+                    {
+                        if (await AppIcons.LoadOverlaidAsync(items[0].Key, items[0].Name, items[0].Kind, pixels).ConfigureAwait(true) is not WriteableBitmap bitmap)
+                        {
+                            report.Say($"png: no icon at {pixels}", 1);
+                            continue;
+                        }
+
+                        var path = Path.Combine(pngDir, $"icon-{pixels}.png");
+                        await PngFile.EncodeAsync(path, bitmap.PixelWidth, bitmap.PixelHeight, bitmap.PixelBuffer.ToArray()).ConfigureAwait(true);
+                        Say($"png: {bitmap.PixelWidth}x{bitmap.PixelHeight} at {pixels}");
+                    }
+                }
 
                 // Items Explorer shows under one name (the user's and the Public desktop each holding it): each its own key.
                 var keys = new HashSet<string>(items.Select(i => i.Key), DesktopItemKeys.Comparer);
