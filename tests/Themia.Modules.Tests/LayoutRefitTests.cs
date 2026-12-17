@@ -61,7 +61,7 @@ public sealed class LayoutRefitTests
     private static (AppState State, ViewState View, WidgetInstance Tasks) WithTasks(params WidgetInstance[] more)
     {
         var (state, view) = Home();
-        var tasks = Card("tasks", "tasks", 40, 30, 30, 12);
+        var tasks = Card("tasks", "tasks", 40, 30, 30, 15);
         ((TasksConfig)tasks.Config).Rows = 3;
         view.Add([tasks, .. more], view.Layouts[0], LayoutScreens.Unshown);
         return (state, view, tasks);
@@ -80,8 +80,8 @@ public sealed class LayoutRefitTests
         Assert.Equal(3, notes.Refit(state, [Real]));
         for (var l = 0; l < view.Layouts.Count; l++)
         {
-            // Six tasks and the add row: 210 DIP, twenty-one cells on every grid, from where it stood there.
-            Assert.Equal(before[l] with { H = 21 }, Cells(view.Layouts[l], "tasks"));
+            // The head, six tasks and the add row: 240 DIP ([S-18850]), twenty-four cells on every grid, from where it stood there.
+            Assert.Equal(before[l] with { H = 24 }, Cells(view.Layouts[l], "tasks"));
         }
 
         Assert.False(notes.Waits(state));
@@ -90,7 +90,7 @@ public sealed class LayoutRefitTests
     [Fact]
     public void S19605_the_cards_joined_to_the_moved_edge_follow_on_each_layout_as_they_stand_there()
     {
-        var (state, view, tasks) = WithTasks(Card("clock", "clock", 40, 42, 30, 13));
+        var (state, view, tasks) = WithTasks(Card("clock", "clock", 40, 45, 30, 13));
         var apart = view.Layouts[1];
         apart.Find("clock")!.Rect = Wide.Frac(new CellBox(150, 80, 30, 13));
         var under = Cells(view.Layouts[2], "clock");
@@ -101,9 +101,9 @@ public sealed class LayoutRefitTests
 
         // Three refits and the clock under the list on two layouts.
         Assert.Equal(5, notes.Refit(state, [Real]));
-        Assert.Equal(new CellBox(40, 51, 30, 13), Cells(view.Layouts[0], "clock"));
+        Assert.Equal(new CellBox(40, 54, 30, 13), Cells(view.Layouts[0], "clock"));
         Assert.Equal(under with { Y = under.Y + 9 }, Cells(view.Layouts[2], "clock"));
-        Assert.Equal(Cells(view.Layouts[2], "tasks").Y + 21, Cells(view.Layouts[2], "clock").Y);
+        Assert.Equal(Cells(view.Layouts[2], "tasks").Y + 24, Cells(view.Layouts[2], "clock").Y);
         Assert.Equal(new CellBox(150, 80, 30, 13), Cells(apart, "clock"));
     }
 
@@ -119,12 +119,12 @@ public sealed class LayoutRefitTests
 
         Assert.Equal(2, notes.Refit(state, [Provisional]));
         Assert.Equal(shownBefore, Cells(view.Layouts[0], "tasks"));
-        Assert.Equal(21, Cells(view.Layouts[1], "tasks").H);
-        Assert.Equal(21, Cells(view.Layouts[2], "tasks").H);
+        Assert.Equal(24, Cells(view.Layouts[1], "tasks").H);
+        Assert.Equal(24, Cells(view.Layouts[2], "tasks").H);
         Assert.True(notes.Waits(state));
 
         Assert.Equal(1, notes.Refit(state, [Real]));
-        Assert.Equal(shownBefore with { H = 21 }, Cells(view.Layouts[0], "tasks"));
+        Assert.Equal(shownBefore with { H = 24 }, Cells(view.Layouts[0], "tasks"));
         Assert.False(notes.Waits(state));
     }
 
