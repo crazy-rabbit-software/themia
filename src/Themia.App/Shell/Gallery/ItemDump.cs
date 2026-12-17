@@ -144,7 +144,7 @@ internal static class ItemDump
                 w.WriteString("t", part.GetType().Name);
                 Box(w, box);
 
-                // [S-18718] Drawn inside a picture base's picture: the picture itself, never a mark over the item's text.
+                // [S-18720] Drawn inside a picture base's picture: the picture itself, never a mark over the item's text.
                 if (InBasePicture(part))
                 {
                     w.WriteBoolean("pic", true);
@@ -309,7 +309,7 @@ internal static class ItemDump
 
             w.WriteEndArray();
 
-            // [S-18718] Each picture base in the card: its picture, the foot item's room (over the picture on the scrim, or under
+            // [S-18720] Each picture base in the card: its picture, the foot item's room (over the picture on the scrim, or under
             // it) and its chip where they show, so the item check judges the base's item by the base's rules.
             w.WriteStartArray("pictureBase");
             if (card.View is { } faced)
@@ -450,7 +450,7 @@ internal static class ItemDump
         return height > 0 ? new Rect(box.X, box.Y + (line.Over * k), box.Width, height) : null;
     }
 
-    /// <summary>[S-18718] The picture bases under <paramref name="node"/>.</summary>
+    /// <summary>[S-18720] The picture bases under <paramref name="node"/>.</summary>
     private static IEnumerable<PictureView> Bases(DependencyObject node)
     {
         if (node is PictureView view)
@@ -487,7 +487,7 @@ internal static class ItemDump
         return true;
     }
 
-    /// <summary>[S-18718] Whether <paramref name="part"/> is drawn inside a picture base's picture (the picture, a widget's drawing in it).</summary>
+    /// <summary>[S-18720] Whether <paramref name="part"/> is drawn inside a picture base's picture (the picture, a widget's drawing in it).</summary>
     private static bool InBasePicture(FrameworkElement part)
     {
         var parts = new List<PicturePart>();

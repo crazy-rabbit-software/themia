@@ -84,7 +84,7 @@ public sealed partial class PictureView : Grid
 
         _foot.Visibility = Visibility.Collapsed;
 
-        // [S-18718] The picture is the card's face filling it: the layout dump names it (`pictures`), so the checks judge the card
+        // [S-18720] The picture is the card's face filling it: the layout dump names it (`pictures`), so the checks judge the card
         // by its picture, never by its kind's name.
         PictureMark.Mark(_picture);
         _body.Children.Add(_picture);
@@ -109,10 +109,10 @@ public sealed partial class PictureView : Grid
     /// <summary>[S-18714] The message base in place of the picture (its tooltip is the widget's to set).</summary>
     public MessageView Message => _message;
 
-    /// <summary>[S-18718] The chip's box (shown or not), for the layout dump: a mark over the picture, never over the item's text.</summary>
+    /// <summary>[S-18720] The chip's box (shown or not), for the layout dump: a mark over the picture, never over the item's text.</summary>
     public FrameworkElement ChipPart => _chip;
 
-    /// <summary>[S-18718] The foot item's room (the scrim when over the picture), for the layout dump: the item's text stands in it.</summary>
+    /// <summary>[S-18720] The foot item's room (the scrim when over the picture), for the layout dump: the item's text stands in it.</summary>
     public FrameworkElement FootPart => _foot;
 
     /// <summary>The parts it draws now.</summary>
