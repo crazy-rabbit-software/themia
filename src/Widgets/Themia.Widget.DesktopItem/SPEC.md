@@ -29,8 +29,8 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   the kind is one of two sources, told apart by its config alone ([S-9501]):
   - a **desktop item**: a file, folder, link or shell item of the desktop, by its key ([S-5510]). The
     host creates these, rewrites the key on a rename and removes the widget when the item is gone
-    ([S-5520]), through `IDesktopItemConfig`. Its icon is the shell's with its overlay and shortcut arrow
-    ([S-5512]), its name the one Explorer shows.
+    ([S-5520]), through `IDesktopItemConfig`. Its icon is the shell's with its overlay, never the shortcut
+    arrow ([S-5512], WR-104), its name the one Explorer shows.
   - an **own icon**: no key, and the one thing the user points it at: a file, a folder, an app, a web
     address, a Windows location, a Windows Settings page or an app layout ([S-1405]), with the user's
     name and icon for it and how it opens. The reconcile never touches it. Add widget's tile of the kind

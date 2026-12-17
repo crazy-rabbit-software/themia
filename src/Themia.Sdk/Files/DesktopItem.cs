@@ -9,7 +9,7 @@ public enum DesktopItemKind
     /// <summary>A folder on disk.</summary>
     Folder = 1,
 
-    /// <summary>A shortcut (<c>.lnk</c>, <c>.url</c>): drawn with the shell's arrow.</summary>
+    /// <summary>A shortcut (<c>.lnk</c>, <c>.url</c>): drawn without the shell's arrow ([S-5512], WR-104).</summary>
     Shortcut = 2,
 
     /// <summary>A shell item that is no file: This PC, the Recycle Bin, Network, Control Panel, the user's folder.</summary>

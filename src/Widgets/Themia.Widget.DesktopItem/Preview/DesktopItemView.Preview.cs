@@ -8,12 +8,12 @@ namespace Themia.Widget.DesktopItem;
 /// <summary>
 /// [S-5605] [S-9513] Debug renders only ([S-1917]): one real-looking icon per state, never one of the user's.
 /// <para>
-/// Desktop items: <c>document</c>, <c>folder</c>, <c>link</c> (a shortcut file, with the arrow), <c>thisPc</c>,
+/// Desktop items: <c>document</c>, <c>folder</c>, <c>link</c> (a shortcut file, no arrow: [S-5512]), <c>thisPc</c>,
 /// <c>recycleBin</c>, <c>twoWords</c> (a name of two words on its two lines, [S-5606]), <c>longName</c> (cut
 /// at two lines), and the interaction states <c>hover</c>, <c>selected</c>, <c>selectedHover</c>,
 /// <c>inactive</c>, <c>focus</c>, <c>editing</c> (the rename box; <c>editingLong</c> on the long name, [S-13950]), <c>dropTarget</c>, <c>cut</c>, <c>hidden</c>.
 /// This PC and the Recycle Bin are the shell's own (every PC has them); the files and the link are names on
-/// no disk, so the shell draws their type's icon (and the arrow), the same on every machine.
+/// no disk, so the shell draws their type's icon, the same on every machine.
 /// </para>
 /// <para>
 /// Own icons: <c>sample</c> is the sample (<see cref="ShowSampleAsync"/>); <c>web</c> a web address (no

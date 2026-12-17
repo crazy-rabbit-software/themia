@@ -8,9 +8,10 @@ namespace Themia.App.Services;
 
 /// <summary>
 /// [S-5512] A desktop item's icon as Explorer's desktop draws it: the system image list's image with
-/// the item's overlay (the shortcut arrow, a share, a sync engine's state) composed by the image list
-/// itself. <c>IShellItemImageFactory</c> (the rest of this class) draws no overlay, so the desktop's
-/// items come here. One extraction at a time with every other icon ([S-1324]).
+/// the item's overlay (a share, a sync engine's state) composed by the image list itself, never the
+/// shortcut arrow (WR-104, <see cref="DesktopIconOverlay"/>). <c>IShellItemImageFactory</c> (the rest of
+/// this class) draws no overlay, so the desktop's items come here. One extraction at a time with every
+/// other icon ([S-1324]).
 /// </summary>
 internal static partial class AppIcons
 {
@@ -24,16 +25,20 @@ internal static partial class AppIcons
     private const int ShilExtraLarge = 2;
     private const int ShilJumbo = 4;
     private const uint IldTransparent = 0x1;
-    private const int ShortcutOverlay = 2;
+    private const int IdoShgioiLink = 0x0FFFFFFE;
     private const int SlotGetIcon = 10; // IImageList: IUnknown (3) + Add .. Remove (7)
+
+    /// <summary>[S-5512] The shortcut arrow's overlay number, asked of the system once (0: not asked yet); under <see cref="AppIcons.OneAtATime"/>.</summary>
+    private static int _linkOverlay;
 
     /// <summary>IID_IImageList.</summary>
     private static readonly Guid ImageListIid = new("46EB5926-582E-4017-9FDF-E8998DAA0950");
 
     /// <summary>
     /// [S-5512] The icon of the desktop item <paramref name="key"/> at <paramref name="size"/> (physical)
-    /// pixels, overlay included; null when there is none (logged). A key the shell cannot parse gets
-    /// its type's icon from <paramref name="name"/> (and the arrow when <paramref name="kind"/> is a shortcut).
+    /// pixels, its overlay included unless that is the shortcut arrow; null when there is none (logged). A key
+    /// the shell cannot parse gets its type's icon from <paramref name="name"/> (a folder's when
+    /// <paramref name="kind"/> is one), with no overlay.
     /// </summary>
     public static async Task<ImageSource?> LoadOverlaidAsync(string key, string name, DesktopItemKind kind, int size)
     {
@@ -105,8 +110,8 @@ internal static partial class AppIcons
             }
 
             var index = info.IconIndex & 0x00FFFFFF;
-            // The image list's overlays are numbered 1..15; the shell's own: 1 the share, 2 the shortcut arrow.
-            var overlay = DesktopIconOverlay.Drawn((info.IconIndex >> 24) & 0xFF, kind, ShortcutOverlay);
+            // [S-5512] The shell's overlay, unless it is the shortcut arrow (WR-104).
+            var overlay = DesktopIconOverlay.Drawn((info.IconIndex >> 24) & 0xFF, LinkOverlay());
 
             // [S-5563] [S-13016] The list that has the pixels: extra-large up to its side, jumbo above. The side is the
             // one the shell gave this process (48 at 100 %, 72 in a per-monitor aware process at 150 %), so it is measured.
@@ -195,7 +200,7 @@ internal static partial class AppIcons
 
             var which = size <= 20 ? ShilSmall : size <= 40 ? ShilLarge : ShilExtraLarge;
             // A shortcut that points at nothing yet is its type's page under the shell's arrow, as Explorer's New › draws it.
-            var overlay = !folder && string.Equals(name, ".lnk", StringComparison.OrdinalIgnoreCase) ? ShortcutOverlay : 0;
+            var overlay = !folder && string.Equals(name, ".lnk", StringComparison.OrdinalIgnoreCase) ? LinkOverlay() : 0;
             return FromList(which, info.IconIndex & 0x00FFFFFF, overlay, ref list, ref icon);
         }
         finally
@@ -207,6 +212,26 @@ internal static partial class AppIcons
 
             list.Dispose();
         }
+    }
+
+    /// <summary>
+    /// [S-5512] The shortcut arrow's overlay number: the system's (<c>SHGetIconOverlayIndex</c> with
+    /// <c>IDO_SHGIOI_LINK</c>), asked once; the shell's own 2 if it does not answer.
+    /// Under <see cref="OneAtATime"/>.
+    /// </summary>
+    private static int LinkOverlay()
+    {
+        if (_linkOverlay == 0)
+        {
+            var asked = SHGetIconOverlayIndexW(null, IdoShgioiLink);
+            _linkOverlay = DesktopIconOverlay.Link(asked);
+            if (asked != _linkOverlay)
+            {
+                Log.Warn(Scope, $"the system gave no link overlay ({asked}); the shell's own {_linkOverlay} is taken");
+            }
+        }
+
+        return _linkOverlay;
     }
 
     /// <summary>
@@ -328,6 +353,9 @@ internal static partial class AppIcons
 
     [LibraryImport("shell32.dll")]
     private static unsafe partial nuint SHGetFileInfoW(char* path, uint attributes, OverlaidFileInfo* info, uint size, uint flags);
+
+    [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int SHGetIconOverlayIndexW(string? iconPath, int iconIndex);
 
     [LibraryImport("shell32.dll")]
     private static unsafe partial int SHGetImageList(int list, Guid* iid, nint* imageList);

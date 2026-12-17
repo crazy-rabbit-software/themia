@@ -3,7 +3,9 @@ namespace Themia.Sdk;
 /// <summary>
 /// [S-5512] Which of the system image list's overlays a desktop item's icon is drawn with, as a pure rule: the
 /// host asks the shell for the item's overlay (<c>SHGFI_OVERLAYINDEX</c>, one-based, 0 for none) and composes
-/// the one this gives through the image list (<c>INDEXTOOVERLAYMASK</c>).
+/// the one this gives through the image list (<c>INDEXTOOVERLAYMASK</c>). The shortcut arrow is never drawn
+/// (owner, 2026-12-17, WR-104: "dont show the shortcut icon on the bottom left in any of the views"); every
+/// other overlay the shell gives (a share, a sync engine's state) is.
 /// </summary>
 public static class DesktopIconOverlay
 {
@@ -11,13 +13,23 @@ public static class DesktopIconOverlay
     public const int Most = 15;
 
     /// <summary>
-    /// [S-5512] The overlay to compose for an item the shell gave <paramref name="shellOverlay"/> (0: none), of
-    /// <paramref name="kind"/>, where <paramref name="linkOverlay"/> is the shortcut arrow's number: the shell's
-    /// overlay, the arrow for a shortcut the shell gave none (one not on disk), and 0 for a number out of range.
+    /// The shortcut arrow's number among the shell's own overlays (1 the share, 2 the link), for a system that
+    /// does not answer <c>SHGetIconOverlayIndex(NULL, IDO_SHGIOI_LINK)</c>.
     /// </summary>
-    public static int Drawn(int shellOverlay, DesktopItemKind kind, int linkOverlay)
-    {
-        var overlay = shellOverlay == 0 && kind == DesktopItemKind.Shortcut ? linkOverlay : shellOverlay;
-        return overlay is < 0 or > Most ? 0 : overlay;
-    }
+    public const int ShellLink = 2;
+
+    /// <summary>
+    /// [S-5512] The overlay to compose for an item the shell gave <paramref name="shellOverlay"/> (0: none), where
+    /// <paramref name="linkOverlay"/> is the shortcut arrow's number: the shell's overlay unless it is the arrow,
+    /// 0 for none or a number out of the image list's range. No overlay is ever made up for an item.
+    /// </summary>
+    public static int Drawn(int shellOverlay, int linkOverlay)
+        => shellOverlay is < 1 or > Most || shellOverlay == linkOverlay ? 0 : shellOverlay;
+
+    /// <summary>
+    /// [S-5512] The shortcut arrow's overlay number from what the system answered
+    /// (<c>SHGetIconOverlayIndex(NULL, IDO_SHGIOI_LINK)</c>, -1 on failure): its answer when it is an image
+    /// list overlay, else the shell's own <see cref="ShellLink"/>.
+    /// </summary>
+    public static int Link(int asked) => asked is >= 1 and <= Most ? asked : ShellLink;
 }

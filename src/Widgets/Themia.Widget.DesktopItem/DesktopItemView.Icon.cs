@@ -17,7 +17,7 @@ using Windows.Storage.Streams;
 namespace Themia.Widget.DesktopItem;
 
 /// <summary>
-/// [S-5609] A desktop item's icon is the shell's, with its overlay and shortcut arrow ([S-5512]), from
+/// [S-5609] A desktop item's icon is the shell's, with its overlay but never the shortcut arrow ([S-5512]), from
 /// the host's cache (<see cref="IDesktopItems.IconAsync"/>).
 /// [S-9503] An own icon's, best first (<see cref="OwnIcons.Choose"/>): the user's picture while
 /// it reads, the user's emoji, the icon a dropped <c>.url</c> named, then the target's own: Explorer's icon
