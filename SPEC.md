@@ -15787,6 +15787,11 @@ retired with them and are not reused.
   its line in the Time folder of the add menu and its widget in the every-kind state fixture. A
   stored one is a kind this build does not have ([S-1900]). Retired with it: [S-4800]..[S-4805],
   [S-6040]..[S-6042].
+- **[S-6277]** Removed (owner 2026-12-17: "remove the mascotts as widgets", docs/WIDGET-RULES.md WR-109): the Character
+  widget, the animated mascots Mochi and Bolt that played with the pointer. Gone with it: its module
+  (`src/Widgets/Themia.Widget.Character`: kind, config, styles, designs, `ArtPath`, the mood rules, view, sample, previews,
+  its strings in every language, its SPEC section and its tests), its line in `Themia.slnx` and its two cards in the
+  gallery's Media tab. A stored one is a kind this build does not have ([S-1900]). Retired with it: [S-10200]..[S-10209].
 - **[S-1903]** The model is flat: a widget has no parent, and nothing holds other widgets. There is no
   "Move into", no dropping a widget into another, no picker target but the desktop, and no side
   header (`HeaderPlacement` is Top, Bottom, Left, Right or Hidden). A selection is copied, moved, layered and
