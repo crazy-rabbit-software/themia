@@ -25,7 +25,6 @@ internal static partial class AppIcons
     private const int ShilJumbo = 4;
     private const uint IldTransparent = 0x1;
     private const int ShortcutOverlay = 2;
-    private const int MaxOverlay = 15;
     private const int SlotGetIcon = 10; // IImageList: IUnknown (3) + Add .. Remove (7)
 
     /// <summary>IID_IImageList.</summary>
@@ -106,18 +105,8 @@ internal static partial class AppIcons
             }
 
             var index = info.IconIndex & 0x00FFFFFF;
-            var overlay = (info.IconIndex >> 24) & 0xFF;
-            // The image list's overlays are numbered 1..15; the shell's own: 1 the share, 2 the shortcut
-            // arrow. A shortcut the shell gave no overlay for (one not on disk) gets the arrow.
-            if (overlay == 0 && kind == DesktopItemKind.Shortcut)
-            {
-                overlay = ShortcutOverlay;
-            }
-
-            if (overlay is < 0 or > MaxOverlay)
-            {
-                overlay = 0;
-            }
+            // The image list's overlays are numbered 1..15; the shell's own: 1 the share, 2 the shortcut arrow.
+            var overlay = DesktopIconOverlay.Drawn((info.IconIndex >> 24) & 0xFF, kind, ShortcutOverlay);
 
             // [S-5563] [S-13016] The list that has the pixels: extra-large up to its side, jumbo above. The side is the
             // one the shell gave this process (48 at 100 %, 72 in a per-monitor aware process at 150 %), so it is measured.
