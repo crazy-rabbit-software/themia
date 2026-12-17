@@ -40,8 +40,8 @@ the panel that lays them, and the ink outside every item. For every group of ite
 scrim or under it, and its chip) is judged by the base's rules, by its face, never by a kind's name. The picture is the
 card's content (docs/WIDGET-RULES.md "Exemptions": a picture filling the card meets WR-1..WR-4 by that picture), so the
 room over the base's item, or the picture behind it, is the picture's, never "space above the first item", and the
-picture is no mark over the item's text (ink the dump marks `pic`). Still findings on such a card: a chip or any other mark
-over the item's text; the item's text outside its room (the scrim) or the card; the item not at the card's foot (room
+picture is no mark over the item's text (ink the dump marks `pic`). Still findings on such a card: the picture (with the
+item's room) short of an edge of the card; a chip or any other mark over the item's text; the item's text outside its room (the scrim) or the card; the item not at the card's foot (room
 between it and the foot), not edge to edge, or cut. A picture card that shows no item has nothing to judge.
 
 Writes <out>/items.json (every kind x state x size x card x group with its findings), <out>/items.md (the findings),
@@ -264,6 +264,15 @@ def judge_picture(card, base, foot):
     content: no WR-1 room over the item."""
     w, h = card['w'], card['h']
     found = []
+    # The picture and the item's room together are the card's whole face; a picture short of an edge leaves room that is no
+    # picture's, judged as any card's.
+    pic = base.get('picture')
+    if pic:
+        left, top = min(pic['x'], foot['x']), min(pic['y'], foot['y'])
+        right = max(pic['x'] + pic['w'], foot['x'] + foot['w'])
+        bottom = max(pic['y'] + pic['h'], foot['y'] + foot['h'])
+        if left > TOL or top > TOL or right < w - TOL or bottom < h - TOL:
+            found.append(f"the picture stops short of the card's edges ({left:.1f},{top:.1f}..{right:.1f},{bottom:.1f} of {w:.1f} x {h:.1f})")
     items = base_items(card, foot)
     if not items:
         return ['the picture base shows its foot room with no item in it']
@@ -432,6 +441,8 @@ def self_test():
         ('room between the item and the foot', pictured(item={'t': 'ItemView', 'g': 0, 'x': 0.0, 'y': 146.0, 'w': 320.0, 'h': 30.0},
                                                          texts=[{'t': 'TextBlock', 'x': 37.0, 'y': 154.0, 'w': 60.0, 'h': 14.0}]), False),
         ('the item not edge to edge', pictured(item={'t': 'ItemView', 'g': 0, 'x': 8.0, 'y': 150.0, 'w': 304.0, 'h': 30.0}), False),
+        ('the picture short of the card\'s top', dict(pictured(), pictureBase=[{'picture': {'x': 0.0, 'y': 20.0, 'w': 320.0, 'h': 160.0},
+                                                                             'over': True, 'foot': {'x': 0.0, 'y': 150.0, 'w': 320.0, 'h': 30.0}}]), False),
         ('the item cut', pictured(item={'t': 'ItemView', 'g': 0, 'x': 0.0, 'y': 150.0, 'w': 320.0, 'h': 30.0, 'cut': True, 'fh': 60.0}), False),
     ]
     for name, c, ok in picture_cases:
