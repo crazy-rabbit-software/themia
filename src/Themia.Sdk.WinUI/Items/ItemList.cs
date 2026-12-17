@@ -324,11 +324,6 @@ public sealed partial class ItemList : Panel, IStatusRoom
             MoveCursor(items.Count - 1);
         }
 
-        foreach (var view in _views)
-        {
-            view.IsHitTestVisible = true;
-        }
-
         if (_gap > 0 && was != items.Count)
         {
             GroundsChanged?.Invoke();
