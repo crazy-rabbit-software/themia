@@ -430,6 +430,14 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
     the same habits as one single metric, the periods as the bars of the metric's graph, with no cell to click and no
     view link): "Keep the grids". The habit history keeps its grids; it is not moved onto the metric bases, and the
     single-metric version is not built in.
+- **WR-102 A row's parts may go as it gets narrow.** 2026-12-17, after the audit of the reworked widgets, shown now
+  playing's Side at 220 wide without the artist, the times, previous and next (all of it needs 695), the volume's thin
+  row at its least without its name and the video stream at its least without its resolution and rate, and asked "May
+  parts go when a row gets narrow, as on sheet B?": "Yes, as built".
+  Meaning: on the row item and the thin row a part may give way as the card gets narrower, in the order its kind
+  states (now playing: the times, then previous and next; a thin row's name; a foot row's detail), and it is back when
+  the card is wider. This is his exception to WR-18 for a row's parts by its width; nothing goes with the height, and
+  no part moves to another place.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
