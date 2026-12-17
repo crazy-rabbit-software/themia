@@ -35,8 +35,6 @@
   },
   "widgetsB.folder.recycleOne": "Переместить «{name}» в корзину?",
   "widgetsB.folder.reverseTip": "Обратный порядок",
-  "widgetsB.folder.searchPlaceholder": "Поиск",
-  "widgetsB.folder.searchTip": "Поиск в этой папке",
   "widgetsB.folder.selectAll": "Выделить все",
   "widgetsB.folder.showHiddenItems": "Показывать скрытые элементы",
   "widgetsB.folder.up": "Вверх",

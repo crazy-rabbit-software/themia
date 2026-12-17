@@ -31,8 +31,6 @@
   },
   "widgetsB.folder.recycleOne": "Déplacer « {name} » dans la Corbeille ?",
   "widgetsB.folder.reverseTip": "Inverser l’ordre",
-  "widgetsB.folder.searchPlaceholder": "Rechercher",
-  "widgetsB.folder.searchTip": "Rechercher dans ce dossier",
   "widgetsB.folder.selectAll": "Tout sélectionner",
   "widgetsB.folder.showHiddenItems": "Afficher les éléments masqués",
   "widgetsB.folder.up": "Monter",

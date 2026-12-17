@@ -29,8 +29,6 @@
   },
   "widgetsB.folder.recycleOne": "Chuyển \"{name}\" vào Thùng rác?",
   "widgetsB.folder.reverseTip": "Đảo ngược thứ tự",
-  "widgetsB.folder.searchPlaceholder": "Tìm kiếm",
-  "widgetsB.folder.searchTip": "Tìm trong thư mục này",
   "widgetsB.folder.selectAll": "Chọn tất cả",
   "widgetsB.folder.showHiddenItems": "Hiện mục ẩn",
   "widgetsB.folder.up": "Lên",

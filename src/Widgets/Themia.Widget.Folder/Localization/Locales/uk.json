@@ -35,8 +35,6 @@
   },
   "widgetsB.folder.recycleOne": "Перемістити «{name}» до кошика?",
   "widgetsB.folder.reverseTip": "Змінити порядок на зворотний",
-  "widgetsB.folder.searchPlaceholder": "Пошук",
-  "widgetsB.folder.searchTip": "Шукати в цій папці",
   "widgetsB.folder.selectAll": "Вибрати все",
   "widgetsB.folder.showHiddenItems": "Показувати приховані елементи",
   "widgetsB.folder.up": "Вгору",

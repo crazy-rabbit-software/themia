@@ -55,7 +55,7 @@ internal sealed partial class FolderView : IWidgetPreviewState, IWidgetPreviewMe
             return;
         }
 
-        // [S-13950] The inline boxes over the sample: an item's name renamed in place, the tool line's search
+        // [S-13950] The inline boxes over the sample: an item's name renamed in place, the head's search
         // open (empty, then with words typed, then closed again).
         if (state is "renaming" or "search" or "searching" or "searchClosed")
         {
@@ -67,11 +67,8 @@ internal sealed partial class FolderView : IWidgetPreviewState, IWidgetPreviewMe
             }
             else if (state != "renaming")
             {
-                ToggleSearch();
-                if (state != "search")
-                {
-                    _lineSearch.Text = "re";
-                }
+                // Without the keys, as the rename: a render's cards each show their box.
+                _line.OpenSearch(state == "search" ? string.Empty : "re", takeKeys: false);
 
                 if (state == "searchClosed")
                 {

@@ -29,8 +29,6 @@
   },
   "widgetsB.folder.recycleOne": "将“{name}”移到回收站？",
   "widgetsB.folder.reverseTip": "反转顺序",
-  "widgetsB.folder.searchPlaceholder": "搜索",
-  "widgetsB.folder.searchTip": "搜索此文件夹",
   "widgetsB.folder.selectAll": "全选",
   "widgetsB.folder.showHiddenItems": "显示隐藏的项目",
   "widgetsB.folder.up": "向上",

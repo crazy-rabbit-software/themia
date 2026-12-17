@@ -31,8 +31,6 @@
   },
   "widgetsB.folder.recycleOne": "¿Mover \"{name}\" a la Papelera de reciclaje?",
   "widgetsB.folder.reverseTip": "Invertir el orden",
-  "widgetsB.folder.searchPlaceholder": "Buscar",
-  "widgetsB.folder.searchTip": "Buscar en esta carpeta",
   "widgetsB.folder.selectAll": "Seleccionar todo",
   "widgetsB.folder.showHiddenItems": "Mostrar elementos ocultos",
   "widgetsB.folder.up": "Subir",

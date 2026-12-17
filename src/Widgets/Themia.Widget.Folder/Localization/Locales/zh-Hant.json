@@ -29,8 +29,6 @@
   },
   "widgetsB.folder.recycleOne": "要將「{name}」移至資源回收筒嗎？",
   "widgetsB.folder.reverseTip": "反轉順序",
-  "widgetsB.folder.searchPlaceholder": "搜尋",
-  "widgetsB.folder.searchTip": "搜尋此資料夾",
   "widgetsB.folder.selectAll": "全選",
   "widgetsB.folder.showHiddenItems": "顯示隱藏的項目",
   "widgetsB.folder.up": "向上",

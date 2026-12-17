@@ -31,8 +31,6 @@
   },
   "widgetsB.folder.recycleOne": "«{name}» به سطل بازیافت منتقل شود؟",
   "widgetsB.folder.reverseTip": "معکوس کردن ترتیب",
-  "widgetsB.folder.searchPlaceholder": "جستجو",
-  "widgetsB.folder.searchTip": "جستجو در این پوشه",
   "widgetsB.folder.selectAll": "انتخاب همه",
   "widgetsB.folder.showHiddenItems": "نمایش موارد پنهان",
   "widgetsB.folder.up": "بالا",
