@@ -457,6 +457,25 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   same for all widgets on the whole deskop, the fences should respect it too") already offers Text below, Text beside and
   Icons only, on the General page and the desktop's View menu, never on an icon's own page. Asked whether he means that
   setting, one per view, or one per icon; nothing is built for this rule until he says.
+- **WR-106 An account's categories can be switched off one by one.** 2026-12-17, unasked, after he signed in to his
+  Microsoft account on the new build: "for every account you should be able to switch off the sync of individual
+  categories like mail calendar contacts or tasks for example."
+  Meaning: every account has a switch per category it offers (mail, calendar, contacts, tasks); a category switched off
+  is not synced for that account, and no widget shows that account's data of it. My reading, not his words: the switches
+  stand in the account's card on the Accounts page, where an account is set; every category is on for a new account.
+- **WR-107 An account widget shows every account by default.** 2026-12-17, in his next message: "default for all the
+  widgets like mail or contacts should be to show data from all the accounts"
+  Meaning: a widget of account data (mail, calendar, contacts, tasks) reads every account that offers its data until
+  accounts are picked on its page; a newly added account shows in it without a step. My reading, not his words: "all
+  the widgets like mail or contacts" is every kind that reads accounts, the Tasks widget too, which read one account.
+- **WR-108 A list widget has the fence's header, and its search is in the header.** 2026-12-17, in his next message:
+  "the contacts should have the same design as the fences, they should have a header as the fences do, then there
+  should be the search icon on the right which turns the header into the search input." "same with search for fences
+  and folder portals." "implement the same for the email and task as well."
+  Meaning: Contacts, Email and Tasks get the header a fence has; a search icon stands at the header's right end and
+  turns the header into the search input. A fence's and a folder portal's search is that same icon in their header.
+  This is his exception, for these kinds, to "no card header" (2026-11-16). My reading, not his words: the header is
+  the kind's own row, as the fence's is, not a row the card draws; the search box these kinds had in their content goes.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
