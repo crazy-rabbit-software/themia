@@ -13952,10 +13952,16 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   at start, dropped on quit.
 - **[S-5512]** An item's icon is the shell's as Explorer's list draws it: the system image list's
   image (the extra-large list at up to 48 pixels, the jumbo list above) with the item's overlay
-  (the shortcut arrow, a share, a sync engine's state) composed by the image list itself,
-  extracted off the UI thread one at a time with every other icon ([S-1324]) and cached per item
-  and size. A key the shell cannot parse any more (a moment before its removal, a preview) gets
-  its type's icon from its name, with the shortcut arrow when it is a shortcut.
+  (a share, a sync engine's state) composed by the image list itself, extracted off the UI thread
+  one at a time with every other icon ([S-1324]) and cached per item and size. **Never the shortcut
+  arrow** (owner, 2026-12-17, WR-104: "dont show the shortcut icon on the bottom left in any of the
+  views"): in every icon layout and wherever a desktop icon is drawn (the desktop, a fence, the
+  gallery's Not on view tab, a move's or a drag's picture, all of them this one image). The overlay the
+  shell gives is composed unless it is the system's link overlay (`SHGetIconOverlayIndex` with
+  `IDO_SHGIOI_LINK`, the shell's own 2 if it does not answer; the rule `DesktopIconOverlay`); no
+  overlay is made up for an item. A key the shell cannot parse any more (a moment before its
+  removal, a preview) gets its type's icon from its name, with no overlay. Tests
+  `DesktopEdgeTests.S5512_`.
 - **[S-5520]** **Reconcile** (`DesktopReconcile.Plan`, pure): after each read, the listing, the
   known set ([S-5522]) and every view's widgets of desktop items (a config with a key; **an own icon,
   which has none, is never created, rewritten or removed by it**) give the changes, applied as one mutation that
@@ -15035,7 +15041,8 @@ against the DESKTOP section's rules; what it found missing is here.
   for drags from other programs only); a drag of a shell item (This PC, the Recycle Bin) to another program ([S-5586]);
   Paste shortcut into a fence (the desktop's own Paste shortcut lands at its click). Different by the owner's word: a move
   of icons on the desktop shows no picture under the pointer, the icons themselves moving, where Explorer drags a picture of
-  them, several stacked with their count ([S-13048], [S-16460]).
+  them, several stacked with their count ([S-13048], [S-16460]); a shortcut's icon has no arrow, where Explorer's has
+  the shell's (owner, 2026-12-17, WR-104, [S-5512]).
 - **[S-13101]** **Ctrl+Shift+N** makes a new folder in the user's desktop folder, as in Explorer (`WidgetKey.NewFolder`),
   landing in the fence that has the keys, else at the last press on that display's empty desktop, else at its first free
   spot, with its rename box open ([S-5552]); one step of the undo log ([S-13102]). Tests `DesktopFileUndoTests.S13101_`.

@@ -137,7 +137,7 @@ public interface IDesktopItems
     /// <summary>[S-5512] The cached icon for <paramref name="item"/> at <paramref name="pixels"/> (physical), if there is one (no extraction).</summary>
     bool TryIcon(DesktopItem item, int pixels, out ImageSource? image);
 
-    /// <summary>[S-5512] The shell's icon with its overlay (the shortcut arrow among them), or null.</summary>
+    /// <summary>[S-5512] The shell's icon with its overlay (a share, a sync engine's state; never the shortcut arrow, WR-104), or null.</summary>
     Task<ImageSource?> IconAsync(DesktopItem item, int pixels);
 }
 

@@ -343,6 +343,30 @@ public sealed class DesktopEdgeTests
         Assert.Equal(list, DesktopIconPixels.ListFor(pixels, DesktopIconPixels.ExtraLarge));
     }
 
+    [Theory]
+    [InlineData(2, 2, 0)] // a shortcut: the shell's arrow is never drawn (WR-104)
+    [InlineData(0, 2, 0)] // a shortcut not on disk gets no arrow made up for it
+    [InlineData(3, 3, 0)] // the arrow is the system's link overlay, whatever its number
+    [InlineData(2, 3, 2)] // another overlay that is not the link's stays
+    [InlineData(1, 2, 1)] // a share stays
+    [InlineData(9, 2, 9)] // a sync engine's state stays
+    [InlineData(16, 2, 0)] // out of the image list's 1..15
+    public void S5512_a_desktop_icon_draws_its_overlay_but_never_the_shortcut_arrow(int shell, int link, int drawn)
+    {
+        Assert.Equal(drawn, DesktopIconOverlay.Drawn(shell, link));
+    }
+
+    [Theory]
+    [InlineData(2, 2)]
+    [InlineData(5, 5)]
+    [InlineData(-1, DesktopIconOverlay.ShellLink)] // the system did not answer
+    [InlineData(0, DesktopIconOverlay.ShellLink)]
+    [InlineData(16, DesktopIconOverlay.ShellLink)]
+    public void S5512_the_shortcut_arrow_is_the_systems_link_overlay(int asked, int link)
+    {
+        Assert.Equal(link, DesktopIconOverlay.Link(asked));
+    }
+
     [Fact]
     public void S5563_a_jumbo_image_that_is_only_a_small_icon_in_a_corner_is_drawn_from_the_extra_large_list()
     {
