@@ -47,15 +47,27 @@ internal static class InlineCheckRender
         ("folder", "details", "sample", "renaming", Judged.Open),
         ("folder", "grid", "sample", "renaming", Judged.Open),
         ("fence", null, "sample", "title", Judged.Open),
-        ("contacts", null, "sample", "search", Judged.Open),
 
-        // [S-13950] The searches a widget opens on demand: the tool line's (the folder's) and the card menu's (the contacts' with the box off).
+        // [S-13950] [S-18803] The head's search (root [S-18800]) on every kind that has a head: open in the title's place,
+        // typed in (the items filter), closed again; and its title renamed in place where the kind lets it.
+        ("fence", null, "sample", "search", Judged.Open),
+        ("fence", null, "sample", "searching", Judged.Filters),
+        ("fence", null, "sample", "searchClosed", Judged.Closed),
         ("folder", null, "sample", "search", Judged.Open),
         ("folder", null, "sample", "searching", Judged.Filters),
         ("folder", null, "sample", "searchClosed", Judged.Closed),
-        ("contacts", null, "nobox", "opened", Judged.Filters),
-        ("contacts", null, "nobox", "openedTyping", Judged.Filters),
-        ("contacts", null, "nobox", "openedClosed", Judged.Closed),
+        ("contacts", null, "sample", "search", Judged.Open),
+        ("contacts", null, "sample", "searching", Judged.Filters),
+        ("contacts", null, "sample", "searchClosed", Judged.Closed),
+        ("email", null, "sample", "search", Judged.Open),
+        ("email", null, "sample", "searching", Judged.Filters),
+        ("email", null, "sample", "searchClosed", Judged.Closed),
+        ("tasks", null, "sample", "search", Judged.Open),
+        ("tasks", null, "sample", "searching", Judged.Filters),
+        ("tasks", null, "sample", "searchClosed", Judged.Closed),
+        ("contacts", null, "sample", "title", Judged.Open),
+        ("email", null, "sample", "title", Judged.Open),
+        ("tasks", null, "sample", "title", Judged.Open),
     ];
 
     /// <summary>How a case is judged.</summary>
