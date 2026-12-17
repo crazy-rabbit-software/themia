@@ -20,7 +20,14 @@ public sealed record AccountInfo(
     /// <summary>The nickname, else the person's name, else the address.</summary>
     public string Label => Nickname ?? (DisplayName.Length > 0 ? DisplayName : Address);
 
-    public FeatureSet Features => ProviderCatalog.FeaturesOf(Provider);
+    /// <summary>[S-3563] The categories switched off for this account (WR-106); none for a new account.</summary>
+    public FeatureSet Off { get; init; } = FeatureSet.None;
+
+    /// <summary>[S-3563] What its provider offers, every category on or off: what the Accounts page has a switch for.</summary>
+    public FeatureSet Offered => ProviderCatalog.FeaturesOf(Provider);
+
+    /// <summary>[S-3565] What it feeds a widget: what its provider offers less what is switched off (<see cref="AccountCategories.Synced"/>).</summary>
+    public FeatureSet Features => AccountCategories.Synced(Offered, Off);
 
     public bool NeedsSignIn => Problem is not null;
 }
