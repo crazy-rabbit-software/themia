@@ -481,6 +481,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   turns the header into the search input. A fence's and a folder portal's search is that same icon in their header.
   This is his exception, for these kinds, to "no card header" (2026-11-16). My reading, not his words: the header is
   the kind's own row, as the fence's is, not a row the card draws; the search box these kinds had in their content goes.
+  The build, 2026-12-17, later: shown the five kinds' renders (at rest, search open, light theme) and asked "Is the
+  header with search good as built on the five kinds (titles, double-click rename, magnifier stays), or should something
+  change?", he answered: "Yes, as built". What was built, my words: the title is Contacts' "Contacts" and Email's "Mail"
+  (each renamed on the widget and stored there), Tasks' the name of the list shown, the folder's its folder's name, the
+  fence's its name; a title is renamed by a double-click (a task list's rename renames the list itself; a folder's title is
+  not renamed); the search icon stays the magnifier while the search is open.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
