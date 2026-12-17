@@ -254,6 +254,9 @@ internal static class InlineCheckRender
 
         // A list's viewport: a list cut shorter (its last row no longer shown) is a shift too.
         ScrollViewer => InlineFit.ScrollKey,
+
+        // A list's foot, its add row: a filtering search may move it up under the last row, never drop it.
+        { Name: InlineFit.FootName } => InlineFit.FootKey,
         _ => null,
     };
 

@@ -1313,7 +1313,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   email and tasks the search icon opens the one inline box in the head's title's box (the head keeps its height and its
   parts, the items their places). Typing filters the rows in place (what they say changes, never where they stand),
   closing gives the title back; the check judges each open, typed in and closed again (filtered rows: each row drawn on a
-  row's place), and the head's title renamed in place.
+  row's place; a list's foot, its add row, stays drawn while rows are shown, where it stood or right under the last row
+  shown, never dropped: `InlineFit.FootKey`), and the head's title renamed in place.
 - **[S-15793]** **The box's words stand on their words' baseline** (WR-12: "An inline input stands in exactly the box of
   what it replaces"): the platform's text box stands its baseline 1.09 of its size under its top (`InlineFit.BoxBaseline`,
   measured on the renders), higher than the words' line puts theirs (`LineInk.FaceBaseline` of the line), so the box's

@@ -179,6 +179,54 @@ public class InlineFitTests
         Assert.Equal(["a row (0,30 300x28) stands on no row's place"], InlineFit.Judge(Card, Card, line, Folder, open, filters: true));
     }
 
+    // A task list under its head, three rows of 30 and the add row at the card's foot, as the inline check draws it.
+    private static readonly InlinePart[] Tasks =
+    [
+        new("row", 0, 30, 300, 30, Listed: true), new("row #2", 0, 60, 300, 30, Listed: true), new("row #3", 0, 90, 300, 30, Listed: true),
+        new("foot", 0, 190, 300, 30, Listed: true), new("row #4", 0, 190, 300, 30, Listed: true), new("text Add a task", 36, 195, 65, 20, Listed: true),
+    ];
+
+    private static InlinePart[] Searched(InlinePart? foot) =>
+    [
+        new("row", 0, 30, 300, 30, Listed: true),
+        .. foot is { } f ? (InlinePart[])[f, new("row #2", f.X, f.Y, f.Width, f.Height, Listed: true)] : [],
+    ];
+
+    [Fact]
+    public void S13950_a_lists_foot_keeps_its_place_or_follows_the_last_row_a_search_shows()
+    {
+        var line = new InlinePart("box", 12, 0, 212, 20);
+
+        Assert.Empty(InlineFit.Judge(Card, Card, line, Tasks, Searched(new("foot", 0, 190, 300, 30, Listed: true)), filters: true));
+        Assert.Empty(InlineFit.Judge(Card, Card, line, Tasks, Searched(new("foot", 0, 60, 300, 30, Listed: true)), filters: true));
+    }
+
+    [Fact]
+    public void S13950_a_lists_foot_a_search_drops_is_a_finding()
+    {
+        var line = new InlinePart("box", 12, 0, 212, 20);
+
+        Assert.Equal(["the list's foot (0,190 300x30) is gone"], InlineFit.Judge(Card, Card, line, Tasks, Searched(null), filters: true));
+    }
+
+    [Fact]
+    public void S13950_a_lists_foot_a_search_moves_off_the_last_row_is_a_finding()
+    {
+        var line = new InlinePart("box", 12, 0, 212, 20);
+
+        Assert.Contains(
+            InlineFit.Judge(Card, Card, line, Tasks, Searched(new("foot", 0, 120, 300, 30, Listed: true)), filters: true),
+            f => f == "the list's foot moved from (0,190 300x30) to (0,120 300x30), off the last row");
+    }
+
+    [Fact]
+    public void S13950_a_search_that_finds_nothing_shows_no_row_and_no_foot()
+    {
+        var line = new InlinePart("box", 12, 0, 212, 20);
+
+        Assert.Empty(InlineFit.Judge(Card, Card, line, Tasks, [], filters: true));
+    }
+
     [Fact]
     public void S13950_a_filtering_search_still_holds_what_stands_round_the_list()
     {
