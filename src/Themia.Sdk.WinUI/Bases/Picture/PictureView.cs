@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Widgets;
+using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Bases.Picture;
@@ -35,6 +36,9 @@ public sealed partial class PictureView : Grid
     private readonly FontIcon _chipGlyph;
     private readonly TextBlock _chipText;
     private readonly Grid _foot = new() { VerticalAlignment = VerticalAlignment.Bottom };
+
+    /// <summary>[S-18721] The foot item's light: the item layer's fill over the scrim and under the item, its band edge to edge.</summary>
+    private readonly Border _footLight = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private readonly MessageView _message = new() { Margin = default };
 
     private PictureSpec _spec = PictureSpec.Bare;
@@ -83,6 +87,7 @@ public sealed partial class PictureView : Grid
         };
 
         _foot.Visibility = Visibility.Collapsed;
+        _foot.Children.Add(_footLight);
 
         // [S-18720] The picture is the card's face filling it: the layout dump names it (`pictures`), so the checks judge the card
         // by its picture, never by its kind's name.
@@ -137,7 +142,11 @@ public sealed partial class PictureView : Grid
         _spec = spec;
         if (spec.Item != _itemBase)
         {
-            _foot.Children.Clear();
+            if (_item is not null)
+            {
+                _foot.Children.Remove(_item);
+            }
+
             _item = spec.Item is { } itemBase && itemBase != ItemBase.Tile ? new ItemView(_host, ItemBases.Style(itemBase)) : null;
             _itemBase = _item is null ? null : spec.Item;
             if (_item is not null)
@@ -207,6 +216,22 @@ public sealed partial class PictureView : Grid
     {
         _revealed = revealed;
         Lay();
+    }
+
+    /// <summary>
+    /// [S-18721] Light the foot item as the item a click on the card acts on (<paramref name="state"/>: under the pointer, pressed
+    /// or at rest): the item layer's fill over its whole band, edge to edge, under its parts; nothing moves or changes size
+    /// (WR-12). A widget whose picture covers the card's own light calls it (its <c>OpensLight</c>'s paint).
+    /// </summary>
+    public void LightItem(ItemState state)
+    {
+        var lit = state != ItemState.Rest;
+        if (lit)
+        {
+            ItemFill.Paint(_footLight, ItemRole.Row, state);
+        }
+
+        _footLight.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>[S-18714] Say <paramref name="state"/> in place of the picture, the chip and the item.</summary>
