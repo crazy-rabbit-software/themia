@@ -445,6 +445,18 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Meaning: a gauge of a kind that can show the message with its button is never made smaller than where that message
   stands (130 x 100); WR-99's smaller gauge is for the kinds that never show it (the meters). He was told in the audit's
   report that the same hold keeps such a kind's tile at 110 x 100; he did not speak of the tile.
+- **WR-104 No shortcut arrow on a desktop icon.** 2026-12-17, unasked, after the design-system move was installed: "also
+  dont show the shortcut icon on the bottom left in any of the views. it does not look good."
+  Meaning: a desktop icon never draws the shell's shortcut arrow, in every icon layout and everywhere a desktop icon is
+  drawn (the desktop, a fence, the gallery's Not on view tab, a move's picture). This is his exception to "without
+  noticing a difference to normal windows" (2026-11-19). My reading, not his words: "views" is every layout and place an
+  icon is drawn; the overlays he did not name (a share, a sync engine's state) stay.
+- **WR-105 Desktop icons have styles to pick.** 2026-12-17, in the same message: "for desktop icons there should also be
+  multiple styles that you can select. for example one where there is only the icon."
+  Open the day it was said: the desktop's one icon layout ([S-13970], his words of 2026-11-19: "the layout type is the
+  same for all widgets on the whole deskop, the fences should respect it too") already offers Text below, Text beside and
+  Icons only, on the General page and the desktop's View menu, never on an icon's own page. Asked whether he means that
+  setting, one per view, or one per icon; nothing is built for this rule until he says.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
