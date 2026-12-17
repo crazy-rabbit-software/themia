@@ -15,7 +15,8 @@ namespace Themia.App.Services.Accounts;
 /// an administrator. [S-1784] It listens on 127.0.0.1 and, on the same port, on ::1: Microsoft's
 /// redirect names <c>localhost</c>, which a browser may try on either address first. When ::1 cannot
 /// be had (IPv6 off, the port taken there) it carries on with 127.0.0.1 alone — every browser falls
-/// back to it. A request that is not the redirect — the browser's own favicon fetch — is answered
+/// back to it. [S-19501] Each request is read whole and its connection ended in order
+/// (<see cref="LoopbackHttp"/>), or the browser loses the page to a reset. A request that is not the redirect — the browser's own favicon fetch — is answered
 /// 404 and the listener keeps waiting; a redirect carrying the wrong state is refused, because
 /// anything on this machine can connect to the port and only the browser this app opened knows the
 /// state.
@@ -24,6 +25,12 @@ namespace Themia.App.Services.Accounts;
 internal sealed class Loopback : IDisposable
 {
     private const string Scope = "accounts.loopback";
+
+    /// <summary>
+    /// [S-19501] The longest an answered connection is kept for the browser to close first. A browser
+    /// closes at once; one that does not has had the page and its end for this long already.
+    /// </summary>
+    private static readonly TimeSpan CloseWait = TimeSpan.FromSeconds(2);
 
     private readonly TcpListener[] _listeners;
 
@@ -159,7 +166,7 @@ internal sealed class Loopback : IDisposable
         }
     }
 
-    /// <summary>The request, read by <see cref="LoopbackHttp"/> inside ten seconds: a connection that says nothing is not waited on for ever.</summary>
+    /// <summary>The request, read whole by <see cref="LoopbackHttp"/> inside ten seconds: a connection that says nothing is not waited on for ever.</summary>
     private static async Task<string> ReadRequestLineAsync(TcpClient client, CancellationToken cancellation)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
@@ -185,7 +192,7 @@ internal sealed class Loopback : IDisposable
 
         try
         {
-            await LoopbackHttp.AnswerAsync(client.GetStream(), status, body, cancellation).ConfigureAwait(false);
+            await LoopbackHttp.AnswerAsync(client.GetStream(), status, body, CloseWait, cancellation).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or SocketException)
         {
