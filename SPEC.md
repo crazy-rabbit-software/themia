@@ -17057,11 +17057,12 @@ email and tasks.
   folder's ring, git badge and buttons, folded as a tool line's, [S-6710]), the search icon at its right end (a line button,
   its glyph on the inset; right beside a button before it, the parts' gap after anything else, `HeadLayout.GapBeforeSearch`)
   and a hairline at its foot. The kit's status (problem glyph, ring) stands in the row before the icon and the title ends
-  before it ([S-12813]). No other control is in it. Tests `HeadBaseTests.S18800_`.
+  before it ([S-12813]); the list under it leaves its top row whole (`ItemList.TakesStatus`, `KitList.TakesStatus` off). No
+  other control is in it. Tests `HeadBaseTests.S18800_`.
 - **[S-18801]** **The head is counted in the kind's sizing**: its band over the body's least, natural and most height
   (`HeadLayout.Over`; a relaxed most stays the ceiling), the body standing right under it. Tests `HeadBaseTests.S18801_`.
 - **[S-18802]** **The title** is the kind's own (a fence's name, a folder's, a list's chosen title) or its default; renamed in
-  place where the kind lets it: the one inline box stands in the title's box ([S-13950]), Enter or leaving it keeps the words
+  place where the kind lets it (a double-click on the title, `HeadView.Renames`, or the card menu's Rename): the one inline box stands in the title's box ([S-13950]), Enter or leaving it keeps the words
   (no control character, trimmed, at most 80; the default or nothing clears it, `HeadLayout.CleanTitle`), Escape takes it
   back. Tests `HeadBaseTests.S18802_`.
 - **[S-18803]** **The search icon turns the head into the search input**: the one inline box stands in the title's own box,

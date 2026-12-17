@@ -409,9 +409,15 @@ public sealed partial class KitList : Grid, IStatusRoom
     /// </summary>
     public void StatusRoom(double width)
     {
-        _statusRoom = double.IsFinite(width) ? Math.Max(0, width) : 0;
+        _statusRoom = TakesStatus && double.IsFinite(width) ? Math.Max(0, width) : 0;
         ApplyRoom();
     }
+
+    /// <summary>
+    /// [S-12834] [S-18800] Whether the list stands at the content's top end, under the status's corner (true by default). A
+    /// list under a head (root [S-18800]) is not: the head takes the mark before its search icon, the list's top row whole.
+    /// </summary>
+    public bool TakesStatus { get; set; } = true;
 
     private void ApplyRoom()
     {
@@ -422,7 +428,11 @@ public sealed partial class KitList : Grid, IStatusRoom
         }
 
         _roomed = top;
-        KitStatus.Before(this, top is null ? null : EndRoom(top, _statusRoom));
+        var end = top is null ? null : EndRoom(top, _statusRoom);
+        if (TakesStatus)
+        {
+            KitStatus.Before(this, end);
+        }
     }
 
     /// <summary>The row (or heading, or column titles) standing at the list's top end corner, under the status.</summary>

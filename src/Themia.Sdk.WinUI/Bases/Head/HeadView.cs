@@ -47,6 +47,14 @@ public sealed partial class HeadView : Grid, IStatusRoom
         _title.VerticalAlignment = VerticalAlignment.Center;
         _title.TextTrimming = TextTrimming.CharacterEllipsis;
         _title.TextWrapping = TextWrapping.NoWrap;
+        _title.DoubleTapped += (_, args) =>
+        {
+            if (Renames is { } rename && _box is null)
+            {
+                args.Handled = true;
+                rename();
+            }
+        };
         Children.Add(_title);
 
         SetColumn(_trail, 1);
@@ -239,6 +247,12 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     // ---- the rename ([S-18802]) -----------------------------------------------------------------
+
+    /// <summary>
+    /// [S-18802] What a double-click on the title does where the kind lets it be renamed (its own <see cref="Rename"/>, the
+    /// card menu's Rename the same); null: the title is not renamed here (a folder's name is the file system's).
+    /// </summary>
+    public Action? Renames { get; set; }
 
     /// <summary>Whether the title's rename box stands open.</summary>
     public bool Renaming => _renamed is not null;
