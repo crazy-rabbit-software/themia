@@ -70,10 +70,16 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   (root [S-18802]).
 - **[S-10921]** **The search icon searches the fence** (owner, 2026-12-17, WR-108: "same with search for fences and folder
   portals"): the head's search (root [S-18803]) stands in the title's place; a fence of desktop icons asks the host to lay the
-  icons whose name holds every word on its first cells and hide the rest (root [S-18810]), a search fence's files and a
+  icons whose name holds every word on its first cells and hide the rest ([S-18810]), a search fence's files and a
   picture's items are filtered in the view in the same cells; the count still says how many it holds; nothing found, its
   first row says "Nothing matches.". While a search or a rename has the keys the fence's own keys and a click on the title
   (the roll-up) wait. Renders `--state search`, `--state searching`, `--state searchClosed`.
+- **[S-18810]** **A fence searched from its head** (root [S-18803]): the host keeps each fence's search in memory
+  (`IDesktopFences.Search`, never stored, no undo step) and lays the fence's icons whose name holds every word on its first
+  cells in its order, the others tucked and drawn by no card (`DesktopFences.Slots`, `Lay` and `Hidden` with the search;
+  the stored order untouched); emptied, every icon is back on its own cell. A searched fence takes no drop
+  (`DesktopFences.DropCell`'s `searched`): what it shows is not its order. A search fence's files and a picture's items are
+  searched in the view. Tests `FenceTests.S18810_`.
 - **[S-10911]** **The card's menu** (its context actions, [S-1746]): Paste and New folder into the fence ([S-13005]),
   Rename fence, Roll up or Unroll, Remove fence. Remove fence never deletes a file: a fence with items asks first, beside
   its title bar, "Put the 3 items back on the desktop?" with Put back (the default) and Cancel; Put back removes it and
