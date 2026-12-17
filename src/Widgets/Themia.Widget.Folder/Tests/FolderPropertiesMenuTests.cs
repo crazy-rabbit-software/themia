@@ -24,11 +24,11 @@ public sealed class FolderPropertiesMenuTests
     }
 
     [Theory]
-    [InlineData(FolderStyle.List, new[] { "details", "controls", "density", "ext", "sort" })]
-    [InlineData(FolderStyle.Details, new[] { "details", "controls", "columns", "titles", "ext" })]
-    [InlineData(FolderStyle.Grid, new[] { "details", "controls", "ext", "sort" })]
-    [InlineData(FolderStyle.Icons, new[] { "details", "controls", "sort" })]
-    public void S11203_S19017_each_style_offers_only_what_it_draws_under_style_and_the_search_box_and_path_always(FolderStyle style, string[] expected)
+    [InlineData(FolderStyle.List, new[] { "details", "density", "ext", "sort" })]
+    [InlineData(FolderStyle.Details, new[] { "details", "columns", "titles", "ext" })]
+    [InlineData(FolderStyle.Grid, new[] { "details", "ext", "sort" })]
+    [InlineData(FolderStyle.Icons, new[] { "details", "sort" })]
+    public void S11203_S19017_S18820_each_style_offers_only_what_it_draws_under_style_and_the_path_always_no_search_box(FolderStyle style, string[] expected)
     {
         var names = new Dictionary<string, string>
         {
@@ -44,12 +44,11 @@ public sealed class FolderPropertiesMenuTests
         var lines = Build(new FolderConfig { Style = style }).StyleLines;
         Assert.Equal(expected, lines.Select(l => names[l.Text]));
 
-        // [S-19017] The path and, in the list alone, the date modified are its parts in the Details card at the top; [S-19003] the
-        // standing search box in the Controls card after it.
+        // [S-19017] The path and, in the list alone, the date modified are its parts in the Details card at the top; [S-18820] no
+        // search box to stand: the head's search icon is the one search.
         Assert.Equal(
             style == FolderStyle.List ? [FolderStr.Folder_Settings_Path.Text(), FolderStr.WidgetsB_Settings_Folder_DateModified.Text()] : [FolderStr.Folder_Settings_Path.Text()],
             lines[0].Children!.Select(l => l.Text));
-        Assert.Equal([FolderStr.Folder_Settings_SearchBox.Text()], lines[1].Children!.Select(l => l.Text));
     }
 
     [Fact]

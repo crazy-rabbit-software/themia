@@ -34,8 +34,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   `Filter` and `FoldersFirst`, are gone (no compatibility); so are `ItemSize` (rows of 24/28/32/40) and `TileSize`
   (tiles of 80/110/150) since the family's rows and cells decide their size ([S-6704], [S-6713]; group G6 2026-10-29).
 - **[S-1323]** Layout (`FolderLayout.Plan`, on the family's blocks): over the items, as the config says
-  ([S-11203]), the search box (a 32 text box at the side inset, 8 over the items; also while the tool line's Search
-  has it open), the path as a row of 28 (tail first, clickable: the folders above in Body secondary, the shown one
+  ([S-11203]), under the head ([S-18820]), the path as a row of 28 (tail first, clickable: the folders above in Body secondary, the shown one
   primary, 16 chevrons tertiary, 4 apart) and the details column titles (a Caption line and 8, as the kit's table,
   [S-7034]); no status footer ("24 items · 2 selected", retired [S-666]). List's rows are the item base's one row in the
   list's Density (root [S-17330], [S-17333]; its line under the style's, List only): Compact by default, one line of 28 (the
@@ -56,10 +55,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-11203]** Converted to the sizing ([S-2438]), not split: a file browser keeps a **free size**, 220..800
   wide and 160..640 high (`FolderLayout.Sizing`; the list and the table step by a row of whole cells, [S-14102]), and is the one kind where more room shows more of the user's
   own entries, as a window does (more rows, more columns of cells; the rest scrolls). What stood or fell with
-  the box is a setting under Style, each on or off: **Search box** (its part `search`, in the Controls card at the top,
-  [S-19003]; off: the tool line's Search opens the search in
-  the line's label, the one search box at the line's size, taking no room, [S-13950]; on: the field always stands and
-  the line has no Search), **Path** (its part `path`, off) and in List **Date modified** (its part `date`, on; the other
+  the box is a setting under Style, each on or off: **Path** (its part `path`, off) and in List **Date modified** (its part `date`, on; the other
   styles do not offer it), both in the Details card over it ([S-19017]), and in Details **Column
   titles** (on). Each style states its own natural size and least: the
   list, the grid and the icons 300 wide, Details its least width and 60 more, its least the insets, the 16
@@ -71,24 +67,32 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   492 × 100). No tier
   decides anything: the path at Expanded × Expanded, the columns that fit, the 48 cells and the list's date
   from 180 are gone (`FolderColumns.Fit` with them).
-- **[S-14102]** **The folder's rows reach its foot** ([S-14500]): in the list and the table the path, the search box and
-  the titles are bands of whole cells under the tool line (`FolderLayout.CrumbBand`, `SearchBand`, `HeaderBand`,
+- **[S-14102]** **The folder's rows reach its foot** ([S-14500]): in the list and the table the path and
+  the titles are bands of whole cells under the head (`FolderLayout.CrumbBand`, `HeaderBand`,
   `Over`), the rows run from right under them to the card's foot edge, as many as the room holds at their optimal,
   stretched to fill it, and the card takes every grid cell (how many show is the box's, as a window's). The grid's and the icons' cells keep
   their inset. Tests the folder's `S14102_`.
-- **[S-6411]** The rightmost column ends at the row's right inset, the same as the tool line's buttons, at
+- **[S-6411]** The rightmost column ends at the row's right inset, the same as the head's search icon, at
   every width and in every style (user report 2026-10-16: from 400 DIPs the list put Size last, blank for
   every folder, so the dates stopped a column short of the edge). The list has one value, the date modified,
   end-aligned as every item's end; in Details the last column, whatever it is, is drawn from the right
   of its slot, its title included (`FolderColumns.AlignsRight(column, last)`). Grid and Icons share the row's
   width out between their cells ([S-1323]).
-- **[S-1326]** The tool line ([S-6710], [S-12481], `FolderLayout.Header`): the content's first line (20 and 4 under
-  it, `FolderLayout.ToolLineHeight`, counted in the sizing), the folder on screen as its label, at most two 24 buttons — Back and Up in navigate mode (the
-  disabled role when they cannot go), else Search and Sort (Search alone in Details, whose column titles sort) — the
-  git badge as its informing label (List and Details) and the busy ring; the line folds them by its own rule.
-  Forward, Home (navigate mode, where they can act) and, in navigate mode, Search are on the card menu ([S-1335]).
+- **[S-1326]** The head's parts ([S-6710], [S-18820], `FolderLayout.Header`): after the folder's name at most two 24 buttons —
+  Back and Up in navigate mode (the disabled role when they cannot go), else Sort (none in Details, whose column titles
+  sort) — the git badge as its informing label (List and Details) and the busy ring, folded by the tool line's rule, then
+  the search icon, always there. Forward and Home (navigate mode, where they can act) are on the card menu ([S-1335]).
   Navigate mode keeps a 50-deep history restoring each place's scroll offset; Backspace and mouse X1/X2 go back/forward;
   a `.lnk` to a folder opens inside the widget. Explorer mode opens folders in Explorer.
+- **[S-18820]** **The folder's head** (owner, 2026-12-17, WR-108: "same with search for fences and folder portals"): the
+  head base on the card's top edge (root [S-18800], `HeadView`), counted in the sizing (`FolderLayout.Over`: its band and what
+  the config stands under it, [S-18801]); its title the folder on screen in Body Strong (its name, never renamed there: a
+  folder's name is the file system's), the parts of [S-1326] after it, the search icon at its end. The icon turns the head
+  into the search (root [S-18803]): the items filter as the words are typed in (`FolderFilter`), Enter or Down opens the first
+  shown ([S-13606]), nothing found says so in the state row ([S-15779]); Escape, the icon again, or the box left empty closes
+  it; a new place closes it too. It is the folder's one search: the **Search box** part, the field over the items, the tool
+  line's Search button and the card menu's Search are gone. Renders `--state search`, `searching`, `searchClosed`. Tests
+  `FolderBrowserTests.S1326_S18820_`, `FolderPropertiesMenuTests.S11203_S19017_S18820_`.
 - **[S-1993]** Type-ahead ([S-1980]) over the shown names: the match is selected alone and focused,
   realised if it is past the built rows, and scrolled into view. Not while renaming.
 - **[S-1328]** Press -> click | drag is the pure `FolderGesture` (orig. `gesture.ts`, S-65/#58): 5 DIP dead
@@ -134,8 +138,8 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-1334]** Every rowless state says which it is in the Status row at the top of the content ([S-6714]): the
   folder's glyph for loading, an empty folder and "Nothing here matches." under a filter; the warning for a folder
   that cannot be read (missing, denied, not a path).
-- **[S-1335]** Card menu: in navigate mode Search, Forward (when there is one) and Home (away from the widget's
-  folder), the tool line having room for two buttons only ([S-1326]); then Open in Explorer, Refresh. The views, the
+- **[S-1335]** Card menu: in navigate mode Forward (when there is one) and Home (away from the widget's
+  folder), the head having room for two buttons only ([S-1326]; its search icon is always there, [S-18820]); then Open in Explorer, Refresh. The views, the
   columns, hidden items and file extensions are settings only ([S-1746]).
 - **[S-1338]** Sort by name is Explorer's order (`FolderRules.CompareNatural`, issue 194): a run of digits
   compares by its value, so "Week 2" comes before "Week 10", and the rest ignores case; names that still tie
@@ -151,11 +155,11 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   row (its column titles sort, saved). Grid: file extensions, Sort by + Reverse. Icons: Sort by + Reverse; no
   extensions (it draws no names; a rename there edits the stem). Picking
   another style builds the menu again ([S-6071]); these lines stand under Style ([S-1337]). Retired for every style: the stored keyword filter (the
-  tool line's search covers it), Folders first (always on), Stretch tiles (tiles keep their height), and with group G6 the
+  head's search covers it), Folders first (always on), Stretch tiles (tiles keep their height), and with group G6 the
   Row size and the Tile size (the family's rows and cells, [S-1320]).
 - **[S-19017]** **The folder:** not on the item base (its own `FolderPart`), so its path row and the list's date modified
   join its parts: `FolderPart.Path` (left out on a new card) and `FolderPart.Date` (shown; offered by the List style
-  alone, the table's Modified being a column), both in the Details card, the search box in Controls. (SPEC PARTS, [S-19010], [S-19011].)
+  alone, the table's Modified being a column), both in the Details card. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-1337]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Under Style what the style draws ([S-4121]): Details columns (a submenu of switches), Show
   file extensions, Sort by (Name / Date modified / Size, with Reverse order under them). Then Appearance ([S-3723]) and, each group
@@ -178,19 +182,19 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-2031]** A click on the card ([S-2000]) opens the folder it shows now (where it navigated to,
   else its own) in File Explorer (`FolderModule.Opens`). The file area is the widget's own: a click
   there selects, starts a band or clears the selection and never reaches the card ([S-2004]), so the
-  click that opens is on the tool line (the folder's name).
+  click that opens is on the head (the folder's name).
 - **[S-11608]** A folder's path may name the environment's variables (`%USERPROFILE%\Documents`, as the
   My files group names the user's own Documents, [S-11209]): they are read as they stand when the path is
   resolved, and the result is checked as any path (`FolderPath.Resolve(…, expand)`); a variable the
   environment lacks stays as written and is refused as not rooted, never guessed. The stored value
   keeps the variable. Tests `FolderPathTests.S11608_`.
 
-Not ported: a double-click that opens Explorer (orig. S-07; a single click on the tool line does,
+Not ported: a double-click that opens Explorer (orig. S-07; a single click on the head does,
 [S-2031], and "Open in Explorer" is in the card menu); image-item inline toggles (orig. S-29).
 - View links: each entry (a row or a cell, every style) is its file; the pointer or the keyboard cursor on it
   publishes the file pointed at, and an entry pointed at elsewhere on the view is drawn as under the pointer, over
   its own selection ([S-11945], [S-11948]).
-- View links: a folder at a drive's root is that drive: pointing at the tool line or the path crumb publishes it, and
+- View links: a folder at a drive's root is that drive: pointing at the head or the path crumb publishes it, and
   the whole card takes the hover fill while it is pointed at elsewhere on the view; a folder under the root is no
   drive ([S-11950], [S-11954], [S-11965]).
 
@@ -204,7 +208,7 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
   Tests `FolderPitchTests.S12451_`.
 - **[S-15777]** **Scrolled into sight on whole lines** (docs/WIDGET-RULES.md WR-4: "the last item will be cutoff"): the
   keys' cursor, a type-ahead and a rename bring an item into sight by the least scroll that shows its line whole on a whole
-  line (`FolderRules.ScrollTo`), so the first line in sight stands whole under the tool line and only the last is cut by
+  line (`FolderRules.ScrollTo`), so the first line in sight stands whole under the head and only the last is cut by
   the card's foot; before, the platform's bring-into-view left the first row cut at the top (the `fullname` render).
   Tests `FolderRulesTests.S15777_`.
 - **[S-15778]** **The item under the pointer lights in a render too, and the rename box draws its words' face**
@@ -218,5 +222,5 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
   the caution role for a problem), the list's rows kept "--" after it at their one size; renders `empty` (an empty folder)
   and `missing` (a folder that is not there).
 - **[S-15790]** **A folder's least is one row** (WR-14: "a list's least is one item"): the least height is what stands over
-  the items in whole cells (the inset and the tool line, 40; a path, a search box, column titles) and one row of them, or
-  one line of cells (`FolderLayout.LeastHeight`: 70 for a new list), no longer 160. Tests `FolderBrowserTests.S11203_`.
+  the items in whole cells (the head, 30; a path, column titles) and one row of them, or
+  one line of cells (`FolderLayout.LeastHeight`: 60 for a new list), no longer 160. Tests `FolderBrowserTests.S11203_`.

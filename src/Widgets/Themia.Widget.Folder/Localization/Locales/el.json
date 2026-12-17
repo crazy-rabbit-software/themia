@@ -31,8 +31,6 @@
   },
   "widgetsB.folder.recycleOne": "Μετακίνηση του \"{name}\" στον Κάδο Ανακύκλωσης;",
   "widgetsB.folder.reverseTip": "Αντιστροφή της σειράς",
-  "widgetsB.folder.searchPlaceholder": "Αναζήτηση",
-  "widgetsB.folder.searchTip": "Αναζήτηση σε αυτόν τον φάκελο",
   "widgetsB.folder.selectAll": "Επιλογή όλων",
   "widgetsB.folder.showHiddenItems": "Εμφάνιση κρυφών στοιχείων",
   "widgetsB.folder.up": "Επάνω",

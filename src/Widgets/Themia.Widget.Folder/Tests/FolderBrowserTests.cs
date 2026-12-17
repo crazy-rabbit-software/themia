@@ -183,9 +183,9 @@ public sealed class FolderBrowserTests
     }
 
     [Theory]
-    [InlineData(108, 2)]
-    [InlineData(228, 6)]
-    [InlineData(548, 18)]
+    [InlineData(98, 2)]
+    [InlineData(218, 6)]
+    [InlineData(538, 18)]
     public void S1323_rows_are_the_row_block_s_one_line_of_28_and_only_whole_ones_show(double height, int rows)
     {
         var area = new WidgetArea(320, height);
@@ -193,7 +193,7 @@ public sealed class FolderBrowserTests
 
         Assert.Null(plan.Grid);
         Assert.Equal(28, FolderLayout.RowHeight);
-        Assert.Equal(rows, FolderLayout.Rows(FolderLayout.ItemsHeight(area, plan.SearchBox, plan.ColumnHeader, plan.Breadcrumb)));
+        Assert.Equal(rows, FolderLayout.Rows(FolderLayout.ItemsHeight(area, plan.ColumnHeader, plan.Breadcrumb)));
     }
 
     [Fact]
@@ -204,32 +204,30 @@ public sealed class FolderBrowserTests
         {
             var plan = FolderLayout.Plan(area, plain, 20, true, false, false);
             Assert.False(plan.Breadcrumb);
-            Assert.False(plan.SearchBox);
             Assert.True(plan.ColumnHeader);
             Assert.Equal(plain.Columns, plan.Columns);
         }
 
         var all = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [], ColumnTitles = false };
         var small = FolderLayout.Plan(new WidgetArea(200, 114), all, 20, true, false, false);
-        Assert.True(small.Breadcrumb && small.SearchBox && !small.ColumnHeader);
+        Assert.True(small.Breadcrumb && !small.ColumnHeader);
 
         Assert.True(FolderLayout.Plan(new WidgetArea(150, 100), new FolderConfig(), 4, true, false, false).Modified);
-        Assert.False(FolderLayout.Plan(new WidgetArea(800, 500), new FolderConfig { HiddenParts = [FolderPart.Search, FolderPart.Path, FolderPart.Date] }, 4, true, false, false).Modified);
+        Assert.False(FolderLayout.Plan(new WidgetArea(800, 500), new FolderConfig { HiddenParts = [FolderPart.Path, FolderPart.Date] }, 4, true, false, false).Modified);
         Assert.Empty(FolderLayout.Plan(new WidgetArea(800, 500), new FolderConfig(), 4, true, false, false).Columns);
-        Assert.True(FolderLayout.Plan(new WidgetArea(300, 96), all, 20, true, navigate: false, hasGit: false).SearchBox);
     }
 
     [Fact]
     public void S11203_a_folder_keeps_a_free_size_in_its_range_and_details_is_as_wide_as_its_columns()
     {
-        // [S-12834] Over the items: the card's inset and the tool line's whole-cell band (12 + 28 = 40). [S-14102] The list's
-        // rows run to the card's foot: a new one the whole rows of 30 (28 in whole cells) nearest 280, eight; its range free
-        // from its least to 640 ([S-11203]), every cell between.
+        // [S-18820] Over the items: the head on the card's top edge, its whole-cell band (28 in whole cells, 30). [S-14102] The
+        // list's rows run to the card's foot: a new one the whole rows of 30 (28 in whole cells) nearest 280, eight; its range
+        // free from its least to 640 ([S-11203]), every cell between.
         var list = FolderLayout.Sizing(new FolderConfig());
-        Assert.Equal((new SizeDip(220, 70), new SizeDip(300, 40 + (8 * 30)), new SizeDip(800, 640)), (list.Min, list.Natural, list.Max)); // [S-15790] its least one row
-        // The grid's lines of cells of 70 (68 in whole cells): three nearest 280; its least one line.
+        Assert.Equal((new SizeDip(220, 60), new SizeDip(300, 30 + (8 * 30)), new SizeDip(800, 640)), (list.Min, list.Natural, list.Max)); // [S-15790] its least one row
+        // The grid's lines of cells of 70 (68 in whole cells): four nearest 280; its least one line.
         var tiles = FolderLayout.Sizing(new FolderConfig { Style = FolderStyle.Grid });
-        Assert.Equal((40 + 70, 40 + (3 * 70)), (tiles.Min.Height, tiles.Natural.Height));
+        Assert.Equal((30 + 70, 30 + (4 * 70)), (tiles.Min.Height, tiles.Natural.Height));
         Assert.Empty(list.Problems());
 
         // The table's least: the insets, the lead, the name and every column with its gap (492 for the defaults), in whole cells.
@@ -244,11 +242,11 @@ public sealed class FolderBrowserTests
 
         // Everything over the items on: the least height holds them and one row.
         var tall = new FolderConfig { Style = FolderStyle.Details, HiddenParts = [] };
-        // [S-12834] [S-15790] The search box is the family's control of 28, the items right under it; the least holds the tool
-        // line, the path, the box and the titles in whole cells and one row (WR-14: "a list's least is one item").
+        // [S-15790] [S-18820] The least holds the head, the path and the titles in whole cells and one row (WR-14: "a list's
+        // least is one item").
         Assert.Equal(FolderLayout.LeastHeight(tall), FolderLayout.Sizing(tall).Min.Height);
-        Assert.True(FolderLayout.LeastHeight(tall) >= 12 + 28 + 28 + 28 + 28);
-        Assert.Equal(70, FolderLayout.LeastHeight(new FolderConfig()));
+        Assert.True(FolderLayout.LeastHeight(tall) >= 28 + 28 + 28 + 28);
+        Assert.Equal(60, FolderLayout.LeastHeight(new FolderConfig()));
     }
 
     /// <summary>
@@ -261,15 +259,15 @@ public sealed class FolderBrowserTests
         var grid = ItemGrid.Default();
         foreach (var style in Enum.GetValues<FolderStyle>())
         {
-            foreach (var (search, path) in new[] { (false, false), (true, false), (false, true), (true, true) })
+            foreach (var path in new[] { false, true })
             {
                 foreach (var density in Enum.GetValues<ItemDensity>())
                 {
-                    var config = new FolderConfig { Style = style, HiddenParts = [.. search ? [] : new[] { FolderPart.Search }, .. path ? [] : new[] { FolderPart.Path }], Density = density };
+                    var config = new FolderConfig { Style = style, HiddenParts = [.. path ? [] : new[] { FolderPart.Path }], Density = density };
                     var sizing = FolderLayout.Sizing(config);
                     foreach (var size in new[] { sizing.Min, sizing.Natural, sizing.Max })
                     {
-                        Assert.True(grid.IsWhole(size.Width, 0.001) && grid.IsWhole(size.Height, 0.001), $"{style} {search} {path} {density}: {size}");
+                        Assert.True(grid.IsWhole(size.Width, 0.001) && grid.IsWhole(size.Height, 0.001), $"{style} {path} {density}: {size}");
                     }
 
                     var items = sizing.Natural.Height - FolderLayout.OverOf(config, grid);
@@ -296,11 +294,11 @@ public sealed class FolderBrowserTests
             for (var card = least; card <= least + 300; card += 10)
             {
                 var area = new WidgetArea(300, card - Themia.Sdk.Kit.FamilySpace.Inset, grid.Pitch);
-                var height = FolderLayout.ItemsHeight(area, config.StandsSearch, header, config.StandsPath, rows: true);
+                var height = FolderLayout.ItemsHeight(area, header, config.StandsPath, rows: true);
                 var reach = FolderLayout.Reach(height, grid);
 
                 Assert.Equal(grid.Whole(FolderLayout.RowHeight), reach.Pitch, 6);
-                Assert.Equal(card, FolderLayout.Over(grid, config.StandsSearch, header, config.StandsPath) + reach.Room, 6);
+                Assert.Equal(card, FolderLayout.Over(grid, header, config.StandsPath) + reach.Room, 6);
             }
         }
     }
@@ -325,13 +323,12 @@ public sealed class FolderBrowserTests
     }
 
     [Fact]
-    public void S1326_the_header_holds_two_buttons_at_most_back_and_up_or_search_and_sort()
+    public void S1326_S18820_the_head_holds_two_buttons_at_most_back_and_up_or_sort_before_its_search_icon()
     {
         FolderConfig Of(FolderStyle style) => new() { Style = style };
-        Assert.Equal(new FolderHeaderPlan(Back: true, Up: true, Search: false, Sort: false, Git: true), FolderLayout.Header(Of(FolderStyle.List), navigate: true, hasGit: true));
-        Assert.Equal(new FolderHeaderPlan(Back: false, Up: false, Search: true, Sort: true, Git: false), FolderLayout.Header(Of(FolderStyle.Grid), navigate: false, hasGit: true));
-        Assert.Equal(new FolderHeaderPlan(Back: false, Up: false, Search: true, Sort: false, Git: true), FolderLayout.Header(Of(FolderStyle.Details), navigate: false, hasGit: true));
-        Assert.False(FolderLayout.Header(new FolderConfig { HiddenParts = [] }, navigate: false, hasGit: false).Search);
+        Assert.Equal(new FolderHeaderPlan(Back: true, Up: true, Sort: false, Git: true), FolderLayout.Header(Of(FolderStyle.List), navigate: true, hasGit: true));
+        Assert.Equal(new FolderHeaderPlan(Back: false, Up: false, Sort: true, Git: false), FolderLayout.Header(Of(FolderStyle.Grid), navigate: false, hasGit: true));
+        Assert.Equal(new FolderHeaderPlan(Back: false, Up: false, Sort: false, Git: true), FolderLayout.Header(Of(FolderStyle.Details), navigate: false, hasGit: true));
 
         foreach (var style in Enum.GetValues<FolderStyle>())
         {

@@ -28,7 +28,6 @@ internal sealed partial class FolderView
     /// <summary>A new folder or file to rename as soon as the reload shows it ([S-1331]).</summary>
     private string? _renameAfterLoad;
 
-    private bool _closingSearch;
 
     private sealed record RenameSession(ItemVisual Visual, InlineBox Box);
 
@@ -621,12 +620,10 @@ internal sealed partial class FolderView
     {
         get
         {
-            // [S-1326] What the header has no room for ([S-6710]: two buttons at most): Search in
-            // navigate mode (whose header holds Back and Up), Forward and Home where they can act.
+            // [S-1326] What the head has no room for ([S-6710]: two buttons at most): Forward and Home where they can act.
             List<WidgetAction> actions = [];
             if (Navigates)
             {
-                actions.Add(new(Glyphs.Search, FolderStr.WidgetsB_Folder_SearchTip.Text(), ToggleSearch));
                 if (_history.CanGoForward)
                 {
                     actions.Add(new(Glyphs.Forward, FolderStr.Folder_Forward.Text(), GoForward));
@@ -646,34 +643,10 @@ internal sealed partial class FolderView
 
     // ---- search ---------------------------------------------------------------------------------
 
-    /// <summary>
-    /// [S-1326] The tool line's search, filtering as it is typed in. [S-13950] It opens in the line's label, the one search
-    /// box at the line's size (the line keeps its 20, its buttons and the items their places); with the Search box
-    /// setting on, the field over the items is already there and takes the keys.
-    /// </summary>
-    private void ToggleSearch()
-    {
-        if (_searchOpen)
-        {
-            CloseSearch();
-            return;
-        }
-
-        if (_config.StandsSearch)
-        {
-            _searchBox.FocusEnd();
-            return;
-        }
-
-        _searchOpen = true;
-        _lineSearch.StandIn(_line.Words);
-        _lineSearch.FocusEnd();
-    }
-
-    /// <summary>[S-1326] The items filter as the words change, in either box.</summary>
+    /// <summary>[S-1326] The items filter as the words change.</summary>
     private void OnSearchTyped(string text)
     {
-        if (_closingSearch)
+        if (_search == text)
         {
             return;
         }
@@ -684,20 +657,14 @@ internal sealed partial class FolderView
 
     private void CloseSearch()
     {
-        if (!_searchOpen && _search.Length == 0)
+        if (!_line.Searching && _search.Length == 0)
         {
             return;
         }
 
-        _searchOpen = false;
-        _closingSearch = true;
-        _searchBox.Text = string.Empty;
-        _lineSearch.Text = string.Empty;
-        _closingSearch = false;
-        _lineSearch.StandOut();
+        _line.CloseSearch();
         _search = string.Empty;
         Lay();
         Render();
     }
-
 }

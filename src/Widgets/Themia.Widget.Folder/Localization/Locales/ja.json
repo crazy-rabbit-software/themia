@@ -29,8 +29,6 @@
   },
   "widgetsB.folder.recycleOne": "\"{name}\" をごみ箱に移動しますか?",
   "widgetsB.folder.reverseTip": "順序を逆にする",
-  "widgetsB.folder.searchPlaceholder": "検索",
-  "widgetsB.folder.searchTip": "このフォルダーを検索",
   "widgetsB.folder.selectAll": "すべて選択",
   "widgetsB.folder.showHiddenItems": "隠しファイルを表示",
   "widgetsB.folder.up": "上へ",

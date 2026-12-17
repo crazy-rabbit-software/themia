@@ -29,8 +29,6 @@
   },
   "widgetsB.folder.recycleOne": "\"{name}\"을(를) 휴지통으로 이동할까요?",
   "widgetsB.folder.reverseTip": "순서 바꾸기",
-  "widgetsB.folder.searchPlaceholder": "검색",
-  "widgetsB.folder.searchTip": "이 폴더 검색",
   "widgetsB.folder.selectAll": "모두 선택",
   "widgetsB.folder.showHiddenItems": "숨긴 항목 표시",
   "widgetsB.folder.up": "위로",

@@ -29,8 +29,6 @@
   },
   "widgetsB.folder.recycleOne": "ย้าย \"{name}\" ไปยังถังรีไซเคิลหรือไม่",
   "widgetsB.folder.reverseTip": "กลับลำดับ",
-  "widgetsB.folder.searchPlaceholder": "ค้นหา",
-  "widgetsB.folder.searchTip": "ค้นหาในโฟลเดอร์นี้",
   "widgetsB.folder.selectAll": "เลือกทั้งหมด",
   "widgetsB.folder.showHiddenItems": "แสดงรายการที่ซ่อนอยู่",
   "widgetsB.folder.up": "ขึ้น",

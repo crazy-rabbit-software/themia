@@ -430,7 +430,7 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
         }
 
         _busy.IsActive = busy;
-        _line.Parts.Want(_busy, busy);
+        _parts.Want(_busy, busy);
     }
 
     private void OnClipboardChanged()
@@ -442,7 +442,7 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
     }
 
     /// <summary>
-    /// [S-12481] The tool line's label names the folder on screen (in navigate mode, where the widget has gone).
+    /// [S-12481] [S-18820] The head's title names the folder on screen (in navigate mode, where the widget has gone).
     /// </summary>
     private void PublishTitle()
     {
@@ -450,7 +450,7 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
             ? FolderPath.DisplayName(_history.Current)
             : FolderPath.DisplayName(_config.Path);
 
-        _line.Label = string.IsNullOrWhiteSpace(title) ? string.Empty : title;
+        _line.Title = string.IsNullOrWhiteSpace(title) ? string.Empty : title;
     }
 
     /// <summary>Change the config from the widget itself (a menu, a line button) and save it.</summary>

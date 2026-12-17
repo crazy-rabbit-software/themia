@@ -6,9 +6,11 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Folder;
@@ -26,20 +28,16 @@ internal sealed partial class FolderView
     private readonly List<ItemVisual> _visuals = [];
     private readonly List<IDisposable> _hovers = [];
 
-    /// <summary>[S-1326] [S-12481] The tool line: the folder's name, the ring, the git badge, at most two buttons.</summary>
-    private ToolLine _line = null!;
+    /// <summary>[S-1326] [S-18820] The head (root [S-18800]): the folder's name, the ring, the git badge, at most two buttons, the search icon.</summary>
+    private HeadView _line = null!;
+    private LineParts _parts = null!;
     private ProgressRing _busy = null!;
     private TextBlock _gitText = null!;
     private Border _backButton = null!;
     private Border _upButton = null!;
-    private Border _searchButton = null!;
     private Border _sortButton = null!;
     private Border _crumbHost = null!;
     private StackPanel _crumbs = null!;
-    private SearchBox _searchBox = null!;
-
-    /// <summary>[S-13950] The search the tool line's Search opens: the one search box at the line's size, in the line's label while open.</summary>
-    private SearchBox _lineSearch = null!;
     private Grid _columnHeader = null!;
     private ScrollViewer _scroll = null!;
     private Grid _scrollContent = null!;
@@ -56,7 +54,6 @@ internal sealed partial class FolderView
     private int _total;
     private int _renderGeneration;
     private string _search = string.Empty;
-    private bool _searchOpen;
 
     /// <summary>One drawn item: what it shows, and the elements a selection or a late icon changes.</summary>
     private sealed class ItemVisual
@@ -96,25 +93,37 @@ internal sealed partial class FolderView
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        // [S-1326] [S-6710] [S-12481] The tool line, the content's first line: the folder's name as its label,
-        // the busy ring, the git badge as its informing label and at most two buttons, wanted by
-        // FolderLayout.Header; the line folds them by its own rule.
-        _line = new ToolLine { Margin = Family.SideInset };
-        var parts = _line.Parts;
+        // [S-1326] [S-6710] [S-18820] The head on the card's top edge (root [S-18800]): the folder's name as its title, the busy
+        // ring, the git badge as its informing label and at most two buttons, wanted by FolderLayout.Header and folded by the
+        // tool line's rule, then the search icon, which turns the head into the search ([S-1326], root [S-18803]).
+        _line = new HeadView();
+        ListEdge.Apply(_line);
+        _parts = new LineParts();
+        var parts = _parts;
         _busy = parts.Add(LinePartKind.Busy, ToolLine.Busy());
         _gitText = parts.Add(LinePartKind.Label, ToolLine.Note(string.Empty));
         _backButton = parts.Add(LinePartKind.Button, ToolLine.Button(Glyphs.Back, Str.Common_Back.Text(), GoBack));
         _upButton = parts.Add(LinePartKind.Button, ToolLine.Button(Glyphs.MoveUp, FolderStr.WidgetsB_Folder_UpTip.Text(), GoUp));
-        _searchButton = parts.Add(LinePartKind.Button, ToolLine.Button(Glyphs.Search, FolderStr.WidgetsB_Folder_SearchTip.Text(), ToggleSearch));
         _sortButton = parts.Add(LinePartKind.Button, ToolLine.Button(Glyphs.Sort, FolderStr.WidgetsB_Folder_ReverseTip.Text(), () => Edit(c => c.Descending = !c.Descending)));
-        foreach (var part in new FrameworkElement[] { _busy, _gitText, _backButton, _upButton, _searchButton, _sortButton })
+        foreach (var part in new FrameworkElement[] { _busy, _gitText, _backButton, _upButton, _sortButton })
         {
             parts.Want(part, false);
         }
 
+        _line.Trail = parts;
+
+        // [S-13606] [S-13607] The search's keys: Enter or Down opens the first item shown; Escape closes it.
+        _line.Searched += OnSearchTyped;
+        _line.PickFirst = () =>
+        {
+            if (_shown.Count > 0)
+            {
+                OpenEntry(_shown[0]);
+            }
+        };
+        _line.Keys = on => _surface?.RequestTextInput(on);
         SetRow(_line, 0);
 
         // [S-1323] The path: a row of 28 at the side inset.
@@ -128,27 +137,6 @@ internal sealed partial class FolderView
         };
         SetRow(_crumbHost, 1);
 
-        // [S-13606] The one search box (the Search box setting's field over the items); [S-13607] its keys: Enter opens the
-        // first item shown, Escape empties it and, empty, folds it away.
-        _searchBox = new SearchBox(FolderStr.WidgetsB_Folder_SearchPlaceholder.Text())
-        {
-            Margin = new Thickness(FamilySpace.Inset, 0, FamilySpace.Inset, 0),
-            Visibility = Visibility.Collapsed,
-        };
-        SetRow(_searchBox, 2);
-
-        // [S-13950] The same box at the line's size: the tool line's Search opens it in the line's label, so nothing moves.
-        _lineSearch = new SearchBox(FolderStr.WidgetsB_Folder_SearchPlaceholder.Text(), SearchSize.Line);
-        foreach (var box in new[] { _searchBox, _lineSearch })
-        {
-            box.Count = () => _shown.Count;
-            box.PickBest = () => OpenEntry(_shown[0]);
-            box.LetGo = CloseSearch;
-            box.Changed += OnSearchTyped;
-            box.GotFocus += (_, _) => _surface?.RequestTextInput(true);
-            box.LostFocus += (_, _) => _surface?.RequestTextInput(false);
-        }
-
         // [S-7034] The details table's titles: a Caption line over the columns, as the kit's table.
         _columnHeader = new Grid
         {
@@ -157,7 +145,7 @@ internal sealed partial class FolderView
             Visibility = Visibility.Collapsed,
             Background = Family.Brush(ColourRole.Clear),
         };
-        SetRow(_columnHeader, 3);
+        SetRow(_columnHeader, 2);
 
         _items = new StackPanel();
         // [S-6629] The layer a selected tile's full name is laid on, over the items.
@@ -176,7 +164,7 @@ internal sealed partial class FolderView
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
         };
-        SetRow(_scroll, 4);
+        SetRow(_scroll, 3);
 
         // [S-1887] Rows are built as the list scrolls toward them, and when the tile grows.
         _scroll.ViewChanged += (_, _) => RealizeMore();
@@ -191,11 +179,10 @@ internal sealed partial class FolderView
         // [S-18670] The message stands in the list's place under the tool line, its box the list's (it keeps the inset inside):
         // the panel stands the inset lower to take back the message's own lift onto a card's top edge (ListEdge).
         _status = new KitStatePanel(Glyphs.Folder, _widgetHost) { Visibility = Visibility.Collapsed, Margin = new Thickness(0, FamilySpace.Inset, 0, 0) };
-        SetRow(_status, 4);
+        SetRow(_status, 3);
 
         Children.Add(_line);
         Children.Add(_crumbHost);
-        Children.Add(_searchBox);
         Children.Add(_columnHeader);
         Children.Add(_scroll);
         Children.Add(_status);
@@ -247,18 +234,17 @@ internal sealed partial class FolderView
     private void ApplyChrome(FolderPlan plan)
     {
         _crumbHost.Visibility = plan.Breadcrumb ? Visibility.Visible : Visibility.Collapsed;
-        _searchBox.Visibility = plan.SearchBox ? Visibility.Visible : Visibility.Collapsed;
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-        _searchBox.Fill(FolderLayout.SearchBand(cells, plan.Breadcrumb));
+        _line.Band = HeadLayout.Height(cells);
         _columnHeader.Visibility = plan.ColumnHeader ? Visibility.Visible : Visibility.Collapsed;
 
         // [S-14102] The path's and the titles' bands end on grid lines, so the rows under them start on one.
         _crumbHost.Height = FolderLayout.CrumbBand(cells);
-        _columnHeader.Height = FolderLayout.HeaderBand(cells, FolderLayout.Over(cells, plan.SearchBox, header: false, plan.Breadcrumb));
+        _columnHeader.Height = FolderLayout.HeaderBand(cells, FolderLayout.Over(cells, header: false, plan.Breadcrumb));
 
         // [S-6712] [S-6713] [S-14816] The items from their top to the card's foot: rows, or cells from the card's left edge,
         // touching, the last line in sight cut by the foot.
-        var height = FolderLayout.ItemsHeight(_area, plan.SearchBox, plan.ColumnHeader, plan.Breadcrumb, rows: true);
+        var height = FolderLayout.ItemsHeight(_area, plan.ColumnHeader, plan.Breadcrumb, rows: true);
         if (plan.Grid is not null)
         {
             _scroll.Padding = new Thickness(0);
@@ -294,19 +280,18 @@ internal sealed partial class FolderView
     private void FillViewport()
         => _scrollContent.MinHeight = Math.Max(0, _scroll.ActualHeight - _scroll.Padding.Top - _scroll.Padding.Bottom);
 
-    /// <summary>[S-1326] The tool line's buttons and git label, by the plan and by what history allows.</summary>
+    /// <summary>[S-1326] The head's buttons and git label, by the plan and by what history allows.</summary>
     private void ApplyHeader()
     {
         // Re-planned here rather than read from the last pass: the git badge's rung depends on a status
         // that arrives after the listing, and must not wait for the next resize to appear.
         var header = _area.IsMeasured ? FolderLayout.Header(_config, Navigates, _git is not null) : FolderHeaderPlan.None;
 
-        _line.Parts.Want(_backButton, header.Back);
+        _parts.Want(_backButton, header.Back);
         Enable(_backButton, _history.CanGoBack);
-        _line.Parts.Want(_upButton, header.Up);
+        _parts.Want(_upButton, header.Up);
         Enable(_upButton, _history.CanGoUp);
-        _line.Parts.Want(_searchButton, header.Search);
-        _line.Parts.Want(_sortButton, header.Sort);
+        _parts.Want(_sortButton, header.Sort);
         ToolTipService.SetToolTip(_sortButton, _config.Descending ? FolderStr.WidgetsB_Folder_OrderDescTip.Text() : FolderStr.WidgetsB_Folder_OrderAscTip.Text());
 
         if (header.Git && _git is { } git)
@@ -314,11 +299,11 @@ internal sealed partial class FolderView
             var counts = git.Summary.Counts();
             _gitText.Text = counts.Length == 0 ? git.Summary.Branch : $"{git.Summary.Branch} {counts}";
             ToolTipService.SetToolTip(_gitText, GitTip(git.Summary));
-            _line.Parts.Want(_gitText, true);
+            _parts.Want(_gitText, true);
         }
         else
         {
-            _line.Parts.Want(_gitText, false);
+            _parts.Want(_gitText, false);
         }
     }
 

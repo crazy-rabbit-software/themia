@@ -39,8 +39,6 @@
   },
   "widgetsB.folder.recycleOne": "هل تريد نقل «{name}» إلى سلة المحذوفات؟",
   "widgetsB.folder.reverseTip": "عكس الترتيب",
-  "widgetsB.folder.searchPlaceholder": "بحث",
-  "widgetsB.folder.searchTip": "البحث في هذا المجلد",
   "widgetsB.folder.selectAll": "تحديد الكل",
   "widgetsB.folder.showHiddenItems": "إظهار العناصر المخفية",
   "widgetsB.folder.up": "لأعلى",

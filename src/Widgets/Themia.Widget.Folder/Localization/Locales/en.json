@@ -2,12 +2,10 @@
   "$englishOnly": [
     "folder.menu.typePath",
     "folder.settings.columnTitles",
-    "folder.settings.path",
-    "folder.settings.searchBox"
+    "folder.settings.path"
   ],
   "folder.settings.columnTitles": "Column titles",
   "folder.settings.path": "Path",
-  "folder.settings.searchBox": "Search box",
   "folder.menu.typePath": "Type a path…",
   "folderMenu.shellFailed": "Windows could not do that for this item.",
   "folderMenu.zipFailed": "The ZIP file could not be created.",
@@ -41,8 +39,6 @@
   },
   "widgetsB.folder.recycleOne": "Move \"{name}\" to the Recycle Bin?",
   "widgetsB.folder.reverseTip": "Reverse the order",
-  "widgetsB.folder.searchPlaceholder": "Search",
-  "widgetsB.folder.searchTip": "Search this folder",
   "widgetsB.folder.selectAll": "Select all",
   "widgetsB.folder.showHiddenItems": "Show hidden items",
   "widgetsB.folder.up": "Up",
