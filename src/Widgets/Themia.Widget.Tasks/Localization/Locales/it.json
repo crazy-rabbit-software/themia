@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Senza scadenza",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Questa settimana",
   "widgetsC.tasks.settings.filter": "Filtro",
-  "widgetsC.tasks.settings.firstAccount": "Primo account che accede",
-  "widgetsC.tasks.settings.firstAccountNamed": "Primo account ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Solo importanti",
   "widgetsC.tasks.settings.list.default": "L'elenco predefinito",
   "widgetsC.tasks.settings.list.defaultNamed": "L'elenco predefinito ({name})",

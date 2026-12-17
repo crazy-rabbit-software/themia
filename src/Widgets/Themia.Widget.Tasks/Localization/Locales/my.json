@@ -43,8 +43,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "ပြီးရမည့်ရက် မရှိ",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "ဤရက်သတ္တပတ်",
   "widgetsC.tasks.settings.filter": "စစ်ထုတ်မှု",
-  "widgetsC.tasks.settings.firstAccount": "ပထမဆုံး ဝင်ရောက်သော အကောင့်",
-  "widgetsC.tasks.settings.firstAccountNamed": "ပထမ အကောင့် ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "အရေးကြီးသည်များသာ",
   "widgetsC.tasks.settings.list.default": "မူလ စာရင်း",
   "widgetsC.tasks.settings.list.defaultNamed": "မူလ စာရင်း ({name})",

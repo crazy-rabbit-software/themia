@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "কোনো নির্ধারিত তারিখ নেই",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "এই সপ্তাহ",
   "widgetsC.tasks.settings.filter": "ফিল্টার",
-  "widgetsC.tasks.settings.firstAccount": "সাইন ইন করা প্রথম অ্যাকাউন্ট",
-  "widgetsC.tasks.settings.firstAccountNamed": "প্রথম অ্যাকাউন্ট ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "শুধু গুরুত্বপূর্ণ",
   "widgetsC.tasks.settings.list.default": "ডিফল্ট তালিকা",
   "widgetsC.tasks.settings.list.defaultNamed": "ডিফল্ট তালিকা ({name})",

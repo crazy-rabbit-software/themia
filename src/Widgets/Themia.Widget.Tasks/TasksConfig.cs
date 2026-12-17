@@ -27,9 +27,9 @@ public enum TasksSetting
 /// [S-590] A task list: from a Microsoft or Google account through Themia's own sign-in, or a list
 /// kept on this PC.
 /// <para>
-/// Empty account and list ids are not "nothing chosen": they mean the first account that has tasks
-/// and its default list, so a widget dropped on the desktop of someone already signed in shows their
-/// tasks without a trip to settings. A named account that has since been signed out is <i>not</i>
+/// Empty account and list ids are not "nothing chosen": they mean every account that holds tasks and each one's
+/// default list, merged ([S-18855], WR-107), so a widget dropped on the desktop of someone already signed in shows
+/// their tasks without a trip to settings. A named account that has since been signed out is <i>not</i>
 /// quietly swapped for another — that widget says so instead.
 /// </para>
 /// </summary>
@@ -61,7 +61,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => TasksStr.Tasks_Setup_Sentence.Text();
 
-    /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
+    /// <summary>[S-2608] [S-18855] What the background sync keeps fresh for it: an empty account is every task account's list.</summary>
     public void AddInterests(InterestsBuilder interests)
     {
         if (Source == TaskSource.Account)
@@ -77,11 +77,17 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
 
     public TaskSource Source { get; set; } = TaskSource.Account;
 
-    /// <summary>The account, or empty for the first account with tasks.</summary>
+    /// <summary>[S-18855] The account, or empty for every account that holds tasks.</summary>
     public string AccountId { get; set; } = string.Empty;
 
-    /// <summary>[S-592] The list on that account, <see cref="TaskRules.TodayListId"/>, or empty for its default list.</summary>
+    /// <summary>
+    /// [S-592] The list on that account, <see cref="TaskRules.TodayListId"/>, or empty for its default list. Under every
+    /// account ([S-18855]) only empty (each account's default list) or Today (each account's Today) are possible.
+    /// </summary>
     public string ListId { get; set; } = string.Empty;
+
+    /// <summary>[S-18857] Under every account: the account a typed task goes to, or empty for the first that takes tasks.</summary>
+    public string AddToAccountId { get; set; } = string.Empty;
 
     /// <summary>The list's name when it was picked: the header's title while the lists load.</summary>
     public string ListName { get; set; } = string.Empty;
@@ -166,6 +172,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
         // System.Text.Json writes a JSON null straight through a non-nullable string property.
         AccountId ??= string.Empty;
         ListId ??= string.Empty;
+        AddToAccountId ??= string.Empty;
         ListName ??= string.Empty;
         LocalListId ??= string.Empty;
         TextFilter ??= string.Empty;
@@ -186,6 +193,13 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
         {
             Source = TaskSource.Account;
             repairs.Add("a Tasks widget named an unknown source; it reads an account again");
+        }
+
+        // [S-18855] A list is one account's: every account shows each one's default list or Today, never a named list.
+        if (Source == TaskSource.Account && AccountId.Length == 0 && ListId.Length > 0 && !TaskRules.IsToday(ListId))
+        {
+            (ListId, ListName) = (string.Empty, string.Empty);
+            repairs.Add("a Tasks widget over every account named one account's list; it shows each account's default list again");
         }
 
         if (Rows != KitSizing.ClampRows(Rows) || !Enum.IsDefined(Density))
@@ -209,6 +223,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
         Source = Source,
         AccountId = AccountId,
         ListId = ListId,
+        AddToAccountId = AddToAccountId,
         ListName = ListName,
         LocalListId = LocalListId,
         ShowCompleted = ShowCompleted,

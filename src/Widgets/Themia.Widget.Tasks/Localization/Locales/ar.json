@@ -48,8 +48,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "بلا تاريخ استحقاق",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "هذا الأسبوع",
   "widgetsC.tasks.settings.filter": "التصفية",
-  "widgetsC.tasks.settings.firstAccount": "أول حساب يسجّل الدخول",
-  "widgetsC.tasks.settings.firstAccountNamed": "الحساب الأول ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "المهمة فقط",
   "widgetsC.tasks.settings.list.default": "القائمة الافتراضية",
   "widgetsC.tasks.settings.list.defaultNamed": "القائمة الافتراضية ({name})",

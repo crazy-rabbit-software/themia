@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "நிலுவைத் தேதி இல்லை",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "இந்த வாரம்",
   "widgetsC.tasks.settings.filter": "வடிகட்டி",
-  "widgetsC.tasks.settings.firstAccount": "முதலில் உள்நுழையும் கணக்கு",
-  "widgetsC.tasks.settings.firstAccountNamed": "முதல் கணக்கு ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "முக்கியமானவை மட்டும்",
   "widgetsC.tasks.settings.list.default": "இயல்புநிலைப் பட்டியல்",
   "widgetsC.tasks.settings.list.defaultNamed": "இயல்புநிலைப் பட்டியல் ({name})",

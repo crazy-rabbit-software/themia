@@ -43,8 +43,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "기한 없음",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "이번 주",
   "widgetsC.tasks.settings.filter": "필터",
-  "widgetsC.tasks.settings.firstAccount": "처음 로그인한 계정",
-  "widgetsC.tasks.settings.firstAccountNamed": "첫 번째 계정({account})",
   "widgetsC.tasks.settings.importantOnly.label": "중요 항목만",
   "widgetsC.tasks.settings.list.default": "기본 목록",
   "widgetsC.tasks.settings.list.defaultNamed": "기본 목록({name})",

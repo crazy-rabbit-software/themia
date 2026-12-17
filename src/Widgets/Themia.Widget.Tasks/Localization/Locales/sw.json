@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Hakuna tarehe ya mwisho",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Wiki hii",
   "widgetsC.tasks.settings.filter": "Kichujio",
-  "widgetsC.tasks.settings.firstAccount": "Akaunti ya kwanza kuingia",
-  "widgetsC.tasks.settings.firstAccountNamed": "Akaunti ya kwanza ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Muhimu tu",
   "widgetsC.tasks.settings.list.default": "Orodha chaguomsingi",
   "widgetsC.tasks.settings.list.defaultNamed": "Orodha chaguomsingi ({name})",

@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Son tarihi yok",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Bu hafta",
   "widgetsC.tasks.settings.filter": "Filtre",
-  "widgetsC.tasks.settings.firstAccount": "Oturum açan ilk hesap",
-  "widgetsC.tasks.settings.firstAccountNamed": "İlk hesap ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Yalnızca önemli",
   "widgetsC.tasks.settings.list.default": "Varsayılan liste",
   "widgetsC.tasks.settings.list.defaultNamed": "Varsayılan liste ({name})",

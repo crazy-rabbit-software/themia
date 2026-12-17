@@ -12,6 +12,6 @@ public sealed record CalendarInterest(IReadOnlyList<string> AccountIds, IReadOnl
 /// <param name="AccountIds">Empty means every contacts account ([S-580]).</param>
 public sealed record ContactsInterest(IReadOnlyList<string> AccountIds);
 
-/// <param name="AccountId">Empty means the first task account ([S-590]).</param>
+/// <param name="AccountId">Empty means every task account ([S-18855]).</param>
 /// <param name="ListId">A list, Today, or empty for the account's default list.</param>
 public sealed record TaskInterest(string AccountId, string ListId, bool ShowCompleted, TimeSpan Interval);

@@ -36,4 +36,38 @@ public sealed class TaskFreshnessTests
         Assert.Empty(KitFreshness.Lines(Locale.En, TaskFreshness.Outcomes("Work", loaded: false, new AccountException(AccountError.Offline, "x"), null), Now));
         Assert.Empty(TaskFreshness.Outcomes(null, loaded: false, failure: null, fetchedAt: null));
     }
+
+    [Fact]
+    public void S18858_each_account_over_every_account_is_one_outcome()
+    {
+        var offline = new AccountException(AccountError.Offline, "no network");
+        var at = Now.AddMinutes(-5);
+
+        Assert.Equal(new KitOutcome("Old", FetchStatus.SignInRequired), TaskFreshness.Outcome(new TaskAccountRead("Old", NeedsSignIn: true)));
+        Assert.Equal(new KitOutcome("Work", FetchStatus.Offline), TaskFreshness.Outcome(new TaskAccountRead("Work", ListsFailure: offline)));
+        Assert.Equal(new KitOutcome("Work", FetchStatus.Empty), TaskFreshness.Outcome(new TaskAccountRead("Work", NoLists: true)));
+        Assert.Equal(new KitOutcome("Work", FetchStatus.Loading), TaskFreshness.Outcome(new TaskAccountRead("Work")));
+        Assert.Equal(new KitOutcome("Work", FetchStatus.Loading), TaskFreshness.Outcome(new TaskAccountRead("Work", Held: true)));
+        Assert.Equal(new KitOutcome("Work", FetchStatus.Offline), TaskFreshness.Outcome(new TaskAccountRead("Work", Held: true, Failure: offline)));
+        Assert.Equal(new KitOutcome("Work", FetchStatus.Offline, HeldAt: at), TaskFreshness.Outcome(new TaskAccountRead("Work", Held: true, Loaded: true, Failure: offline, FetchedAt: at)));
+        Assert.Equal(new KitOutcome("Work", FetchStatus.Ok, HeldAt: at), TaskFreshness.Outcome(new TaskAccountRead("Work", Held: true, Loaded: true, FetchedAt: at)));
+    }
+
+    [Fact]
+    public void S18858_with_no_rows_held_the_screen_is_set_up_sign_in_loading_or_the_problem_of_every_account()
+    {
+        var offline = new AccountException(AccountError.Offline, "no network");
+        KitScreenKind Kind(params TaskAccountRead[] reads) => TaskFreshness.Screen(Locale.En, reads, "empty").Kind;
+
+        Assert.Equal(KitScreenKind.NoAccounts, Kind());
+        Assert.Equal(KitScreenKind.SignInRequired, Kind(new TaskAccountRead("Old", NeedsSignIn: true), new TaskAccountRead("Older", NeedsSignIn: true)));
+        Assert.Equal(KitScreenKind.Loading, Kind(new TaskAccountRead("Work", ListsFailure: offline), new TaskAccountRead("Home", Held: true)));
+
+        var problem = TaskFreshness.Screen(Locale.En, [new TaskAccountRead("Work", ListsFailure: offline), new TaskAccountRead("Home", Held: true, Failure: offline), new TaskAccountRead("Old", NeedsSignIn: true)], "empty");
+        Assert.Equal(KitScreenKind.Problem, problem.Kind);
+        Assert.Equal(3, problem.Details.Count);
+        Assert.StartsWith("Work", problem.Sentence, StringComparison.Ordinal);
+
+        Assert.Equal(KitScreenKind.Empty, Kind(new TaskAccountRead("Work", NoLists: true)));
+    }
 }

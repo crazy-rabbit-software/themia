@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "Walang takdang petsa",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Ngayong linggo",
   "widgetsC.tasks.settings.filter": "Filter",
-  "widgetsC.tasks.settings.firstAccount": "Unang account na mag-sign in",
-  "widgetsC.tasks.settings.firstAccountNamed": "Unang account ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "Mahahalaga lang",
   "widgetsC.tasks.settings.list.default": "Ang default na listahan",
   "widgetsC.tasks.settings.list.defaultNamed": "Ang default na listahan ({name})",

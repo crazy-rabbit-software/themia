@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "የማብቂያ ቀን የሌለው",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "በዚህ ሳምንት",
   "widgetsC.tasks.settings.filter": "ማጣሪያ",
-  "widgetsC.tasks.settings.firstAccount": "መጀመሪያ የገባው መለያ",
-  "widgetsC.tasks.settings.firstAccountNamed": "የመጀመሪያው መለያ ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "አስፈላጊዎቹ ብቻ",
   "widgetsC.tasks.settings.list.default": "ነባሪው ዝርዝር",
   "widgetsC.tasks.settings.list.defaultNamed": "ነባሪው ዝርዝር ({name})",

@@ -44,8 +44,6 @@
   "widgetsC.tasks.settings.dueFilter.noDate": "کوئی مقررہ تاریخ نہیں",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "اس ہفتے",
   "widgetsC.tasks.settings.filter": "فلٹر",
-  "widgetsC.tasks.settings.firstAccount": "سائن ان کرنے والا پہلا اکاؤنٹ",
-  "widgetsC.tasks.settings.firstAccountNamed": "پہلا اکاؤنٹ ({account})",
   "widgetsC.tasks.settings.importantOnly.label": "صرف اہم",
   "widgetsC.tasks.settings.list.default": "ڈیفالٹ فہرست",
   "widgetsC.tasks.settings.list.defaultNamed": "ڈیفالٹ فہرست ({name})",

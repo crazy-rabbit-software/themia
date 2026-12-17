@@ -933,9 +933,10 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   ([S-3565]), one signed in later too, until accounts are picked on its page (`KitMenuLines.Accounts`: Every account
   on by default, [S-7063]). No way a widget is made names one: the gallery's drop and every Add widget make the kind's
   default config, and neither the first-run desktop nor a ready-made group carries an account in its fragment
-  (`AccountWidgetDefaultsTests`). **Open:** the Tasks widget reads one account ([S-590]: an empty account is the first
-  account with tasks); reading every account's tasks waits on the owner's decision of how the lists of several
-  accounts combine and where a task typed into it goes.
+  (`AccountWidgetDefaultsTests`). The Tasks widget too (owner, 2026-12-17, on the proposal: "Yes, as proposed"): with no
+  account named it reads every task account, each one's default list (or each one's Today) merged into one list sorted
+  by due date with its list's name on each row, and a typed task goes to its page's "Add to" account (the first that
+  takes tasks by default); naming one account and a list works as before (the Tasks module's [S-18855]..[S-18859]).
 
 ## Network and ping
 
@@ -5452,8 +5453,8 @@ important mark). Tests: `TaskRulesTests`, `LocalTaskListsTests`, `TaskSyncTests`
 
 - **[S-590]** A Tasks widget reads Microsoft To Do (Graph), Google Tasks or a CalDAV server's task
   lists ([S-618], read-only) through an account with the Tasks feature, or a list kept on this PC (`TaskSource`, a closed set). An empty account
-  id means the first such account and an empty list id its default list, so a widget dropped by a
-  signed-in user shows tasks without a trip to settings; a *named* account that has gone is never
+  id means every such account and an empty list id each one's default list, merged ([S-3566], the Tasks module's
+  [S-18855]), so a widget dropped by a signed-in user shows tasks without a trip to settings; a *named* account that has gone is never
   swapped for another — the widget says so. Every non-list state names itself (no account, sign in
   again, account gone, no lists, loading, offline / provider error, no list on this PC) and the ones
   ⚙ › Accounts can mend link there; a list on this PC needs no account at all.
@@ -5509,7 +5510,7 @@ important mark). Tests: `TaskRulesTests`, `LocalTaskListsTests`, `TaskSyncTests`
   title; a repeated id keeps the first; a non-boolean `done` is false). Absent is a quiet empty pool;
   unparseable or newer is moved aside and reported; unreadable makes the pool read-only for the
   session. Saves are atomic, single-writer and coalesced, and flushed at exit.
-- **[S-604]** The widget's settings: the source box (first account, each account, This PC); for an
+- **[S-604]** The widget's settings: the source box (every account, each account, This PC); for an
   account the list box; for This PC the pool itself — pick a list, rename it as you type (a blank name
   is kept so the box can be cleared), add one (`New list`, `New list 2`…), delete one after a
   confirmation that names its task count. Switching to This PC lands on the list it had, else the
