@@ -25,6 +25,10 @@ public sealed class EmailModule : IWidgetModule
     internal static CardOpen? Opens(IReadOnlyList<string> accountIds, IReadOnlyList<AccountInfo> accounts)
         => AccountPages.Home(HostFeatures.Mail, accountIds, accounts);
 
+    /// <summary>[S-16971] [S-18840] The list's sizing: the item base's in its arrangement, the head's band over it (root [S-18801]).</summary>
+    internal static WidgetSizing Sizing(EmailConfig config)
+        => Themia.Sdk.Bases.Head.HeadLayout.Over(Themia.Sdk.Items.ItemLayout.Sizing(config, MailSpec.Parts));
+
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
     {
@@ -37,7 +41,7 @@ public sealed class EmailModule : IWidgetModule
         Label = EmailStr.WidgetsA_Catalog_Mail_Label.Local(),
         Description = EmailStr.WidgetsA_Catalog_Mail_Description.Local(),
         Glyph = Glyphs.Mail,
-        Sizing = c => Themia.Sdk.Items.ItemLayout.Sizing((EmailConfig)c, MailSpec.Parts),
+        Sizing = c => Sizing((EmailConfig)c),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredMessage),
         Add = new(AddFolderId.CalendarMail, 1, 0, Popular: 4),

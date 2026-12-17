@@ -109,3 +109,11 @@ showcase views on the live desktop.
 - View links: a row is its message, never its sender: the pointer on it lights that row alone and publishes the
   message, and the row that is the same message in another mail widget of the view takes the hover fill; another
   mail from the same sender stays as it is ([S-11942], [S-11965], [S-11966]).
+- **[S-18840]** **The mail's head** (owner, 2026-12-17, WR-108: "implement the same for the email and task as well"): the head
+  base on the card's top edge (root [S-18800], `HeadView`), the messages right under it, its band counted in the least,
+  natural and most (`EmailModule.Sizing`, root [S-18801]). Its title is the list's own (`EmailConfig.Title`, renamed in place
+  by a double-click on it or the card menu's Rename, root [S-18802]), else "Mail", the kind's word; the kit's status stands in
+  it before the search icon. The icon turns it into the search (root [S-18803]): the messages filter as typed by their sender
+  and subject (`KitBinding.Query`, root [S-18805]), Enter or Down puts the cursor on the first found, none found says
+  "Nothing matches." in the state row. No other control joins it (compose and the folder stay on the card menu). Renders
+  `--state search`, `searching`, `searchClosed`, `title`. Tests `EmailItemTests.S18840_`.

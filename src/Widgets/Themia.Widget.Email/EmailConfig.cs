@@ -27,6 +27,9 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a message's time is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
+    /// <summary>[S-18840] The head's title as the user renamed it; empty: the kind's own word (root [S-18802]).</summary>
+    public string Title { get; set; } = string.Empty;
+
     /// <summary>[S-11402] A new Mail widget's rows.</summary>
     public const int DefaultRows = 5;
 
@@ -170,11 +173,19 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
 
         repairs.AddRange(ItemOrder.Repair(this, "mail widget"));
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<EmailDetail, EmailDetails>(this, "mail widget"));
+        var title = Themia.Sdk.Bases.Head.HeadLayout.CleanTitle(Title, string.Empty);
+        if (title != Title)
+        {
+            repairs.Add("mail widget title was not a kept title");
+            Title = title;
+        }
+
         return repairs;
     }
 
     public override WidgetConfig Clone() => new EmailConfig
     {
+        Title = Title,
         Rows = Rows,
         ColumnTitles = ColumnTitles,
         HiddenDetails = [.. HiddenDetails ?? []],
