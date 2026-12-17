@@ -10458,9 +10458,9 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   picture or a video filling the card edge to edge ... meets WR-1..WR-4 by that picture"). A widget that draws a picture
   to fill a box in some of its looks only (now playing's cover alone, its Full art) marks it (`PictureMark`), the layout
   dump writes its box (`pictures`), and the gap check takes a picture reaching every edge of its card as the card's top,
-  foot and sides; a picture inside the card (the side cover's square) waives nothing and is judged as any part. The
-  kind-name list keeps the kinds that are always a picture (gallery, video stream); `musicCover` left it with its kind
-  ([S-16513]). A face that opens one thing but is no item of a list is no item to the dump either (`WidgetItems`, not
+  foot and sides; a picture inside the card (the side cover's square) waives nothing and is judged as any part. No
+  kind-name list is left: the gallery and the video stream are on the picture base, whose picture marks itself ([S-18718]);
+  `musicCover` left it with its kind ([S-16513]). A face that opens one thing but is no item of a list is no item to the dump either (`WidgetItems`, not
   `ItemMark`): a card-sized item waived every band (the audit of 2026-11-23 on now playing's light, [S-16509]). Tests:
   `gap-check.py --self-test`.
 - **[S-14304]** **A cut line's end is the cut's** ([S-14261]: a line the block cuts with its ellipsis at the width it is
@@ -17007,6 +17007,16 @@ item base's machinery above draws them; what each base is stands in one place, t
   each combination (the picture only; the chip; the item over in the thin row and in the row; the item under; a hover item
   shown and hidden) at its least, a middle and a large size, each a card in the card's ground and corners
   (`Shell/Gallery/PictureBaseRender.cs`). Its users: the video stream ([S-1312]) and the gallery ([S-769]).
+- **[S-18718]** **The checks judge a picture card by the base** (Debug's layout dump, `--layout-json`): the base names its
+  picture (`pictures`, `PictureMark`) and its parts (`pictureBase`: the picture's box, the foot item's room, over or under,
+  the chip's box where it shows; the ink drawn inside the picture marked `pic`). The item check (`scripts/item-check.py`)
+  judges the foot item by the base's rules, never as a list in the card: the picture is the card's content, so the room over
+  the item (or the picture behind it) is the picture's, never "space above the first item", and the picture is no mark over
+  the item's text. Still findings: a chip or any other mark over the item's text; the item's text outside its room (the scrim)
+  or the card; the item not at the card's foot, room between it and the foot, the item not edge to edge or cut. The gap check
+  (`scripts/gap-check.py`) reads the same picture: a face whose picture reaches every edge meets WR-1..WR-4 by it, by the
+  face, never by a kind's name. No kind is named in either check. Tests: `item-check.py --self-test` (a card for each
+  finding and the right card over and under), `gap-check.py --self-test`.
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick

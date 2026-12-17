@@ -62,8 +62,9 @@ last row and column of ink (a pixel off the card's own colour), and judges:
   does not is fine.
 
 The exemptions the owner granted (docs/WIDGET-RULES.md "Exemptions"): a kind whose face is a picture or a video
-filling the card edge to edge (gallery, video stream) meets WR-1..WR-4 by that picture, and [S-16514] so does a face whose
-layout names a picture (`pictures`) reaching every edge of its card (now playing's cover alone, its Full art); a desktop icon keeps
+filling the card edge to edge meets WR-1..WR-4 by that picture: [S-16514] [S-18718] a face whose layout names a picture
+(`pictures`: the picture base's, now playing's cover alone, its Full art) reaching every edge of its card, with the picture
+base's item under it counted in (`pictureBase`'s foot), by the face, never by a kind's name; a desktop icon keeps
 Windows' icon cell (not judged); a tile (quick toggles, power buttons) and a one-line face (clock, date, header) may
 stand centred: the bands over and under the face alike (within the tolerance), and [S-14305] its sides judged as any
 card's (WR-3: each band beside it within the inset; tiles: "nothing else of WR-1..WR-4 is relaxed"); a one-line face or
@@ -97,12 +98,8 @@ SCALE = 1.5  # the renders' raster scale
 SIZES = ['330x130,350x70,350x80', '330x140,300x164,600x200', '520x600', '900x300']
 
 # docs/WIDGET-RULES.md, "Exemptions granted by the owner": a picture or a video filling the card edge to edge. [S-16514]
-# A face that draws a picture in one of its looks only (now playing's cover alone, its Full art) says so in its layout
-# (`pictures`) instead, and is exempt where its picture reaches the card's edges: by its face, never by its kind's name.
-PICTURES = {
-    'gallery': 'a picture fills the card edge to edge',
-    'videoStream': 'a video fills the card edge to edge',
-}
+# [S-18718] A face says so in its layout (`pictures`: the picture base's picture, now playing's cover alone, its Full art)
+# and is exempt where its picture reaches the card's edges: by its face, never by its kind's name (no list of kinds).
 
 # docs/WIDGET-RULES.md, "Exemptions granted by the owner" (2026-11-19): desktop icons keep Windows' icon cell.
 WINDOWS_LOOK = {'desktopItem': "a desktop icon is drawn as Windows' own: icon and name in its cell"}
@@ -132,11 +129,9 @@ RIM = 4.0  # DIP: the card's own rim the measure leaves out (its outline and ant
 
 def classify(kind, style=''):
     """[S-14305] The one place a kind's class is read, from its name (and its style, for a kind that is a graph
-    in some styles alone): 'picture' and 'windows' (the owner's exemptions, not judged), 'tile' and 'one-line' (centred
+    in some styles alone): 'windows' (the owner's exemption, not judged; a picture's is read from the face, `picture_box`), 'tile' and 'one-line' (centred
     down, judged across), 'graph' (its plot edge to edge) or 'card' (any other). A catalog of the kinds' traits can stand in
     for it here alone."""
-    if kind in PICTURES:
-        return 'picture'
     if kind in WINDOWS_LOOK:
         return 'windows'
     if TILE.search(kind) or kind in POWER:
@@ -162,8 +157,12 @@ def plot_box(layout):
 
 
 def picture_box(layout):
-    """[S-16514] The pictures' union in the card (DIPs), or None without one."""
+    """[S-16514] The pictures' union in the card (DIPs), or None without one; [S-18718] with a picture base's foot item room
+    (its item under the picture or over its foot), the base's own face."""
     pictures = (layout or {}).get('pictures', [])
+    if not pictures:
+        return None
+    pictures = pictures + [b['foot'] for b in (layout or {}).get('pictureBase', []) or [] if b.get('foot')]
     if not pictures:
         return None
     return (min(p['x'] for p in pictures), min(p['y'] for p in pictures),
@@ -252,7 +251,7 @@ def judge(kind, card, layout, style=''):
     if top is None:
         return ['WR-10 nothing drawn']
     kind_class = classify(kind, style)
-    if kind_class in ('picture', 'windows'):
+    if kind_class == 'windows':
         return []
     # [S-14305] A one-line kind in a style of the item bases (the clock's and the date's Row, Thin row and Tile: the card
     # paints an item) is a card of items as any other kind's, judged below and by the item check, never as a centred line.
@@ -413,11 +412,15 @@ def spans(items, width):
 
 def texts_in_inset(path, layouts, kind):
     """[S-14312] Per card, the texts whose ink stands inside the inset: each text box measured on the PNG within its box."""
-    if classify(kind) in ('picture', 'windows'):
+    if classify(kind) == 'windows':
         return [[] for _ in layouts]
     im = np.asarray(Image.open(path).convert('RGBA')).astype(int)
     out = []
     for card in layouts:
+        # [S-18718] A face that is its picture edge to edge owns the edge (the picture base's chip and item stand on it).
+        if edge_to_edge(picture_box(card), card):
+            out.append([])
+            continue
         scale = card.get('scale', SCALE)
         owners = (card.get('plots', []) or []) + (card.get('fields', []) or [])
         inks = []
@@ -674,6 +677,13 @@ def self_test():
         # the middle); a picture inside the card waives nothing.
         ('a cover alone edge to edge', card(160, 160, 50, 50, 50, 50, pictures=[{'x': 0, 'y': 0, 'w': 160, 'h': 160}]), ['music'], False),
         ('a cover square inside the card', card(352, 120, 40, 12, 12, 12, pictures=[{'x': 12, 'y': 12, 'w': 96, 'h': 96}]), ['music'], True),
+        # [S-18718] The picture base's face: its picture over the whole card, or over its item under it; by the face, any kind.
+        ('a picture base edge to edge, its item over the foot', card(320, 180, 8, 0, 8, 12, pictures=[{'x': 0, 'y': 0, 'w': 320, 'h': 180}],
+                                                                pictureBase=[{'over': True, 'foot': {'x': 0, 'y': 150, 'w': 320, 'h': 30}}]), ['anyPicture'], False),
+        ('a picture base with its item under the picture', card(320, 180, 0, 0, 0, 12, pictures=[{'x': 0, 'y': 0, 'w': 320, 'h': 150}],
+                                                                pictureBase=[{'over': False, 'foot': {'x': 0, 'y': 150, 'w': 320, 'h': 30}}]), ['anyPicture'], False),
+        ('a picture base whose picture stops short of the card', card(320, 180, 20, 20, 20, 20, pictures=[{'x': 20, 'y': 20, 'w': 280, 'h': 140}],
+                                                                       pictureBase=[{'over': True}]), ['anyPicture'], True),
     ]
     # [S-15675] A held stacked clock at 520 x 600: "10" over "42 AM", its template "88" over "88 AM" (round under the
     # baseline) centred; the drawn "42" sits flat, 4.6 higher. Read by its template's ink down it is centred; a template

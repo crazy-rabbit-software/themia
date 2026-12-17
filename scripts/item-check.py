@@ -36,9 +36,16 @@ the panel that lays them, and the ink outside every item. For every group of ite
   over its first value); [S-14317] the text is its letters' box where the dump writes it (`ink`), not the side bearings
   and leading round them.
 
+[S-18718] A card on the picture base (the dump's `pictureBase`: its picture, the foot item's room, over the picture on the
+scrim or under it, and its chip) is judged by the base's rules, by its face, never by a kind's name. The picture is the
+card's content (docs/WIDGET-RULES.md "Exemptions": a picture filling the card meets WR-1..WR-4 by that picture), so the
+room over the base's item, or the picture behind it, is the picture's, never "space above the first item", and the
+picture is no mark over the item's text (ink the dump marks `pic`). Still findings on such a card: a chip or any other mark
+over the item's text; the item's text outside its room (the scrim) or the card; the item not at the card's foot (room
+between it and the foot), not edge to edge, or cut. A picture card that shows no item has nothing to judge.
+
 Writes <out>/items.json (every kind x state x size x card x group with its findings), <out>/items.md (the findings),
-and exits 1 on any finding. A kind whose face is a picture or a video filling the card (docs/WIDGET-RULES.md
-"Exemptions") has no items to judge.
+and exits 1 on any finding.
 """
 import argparse
 import json
@@ -193,11 +200,17 @@ def judge(card, kind=None):
     # [S-18675] A card that shows the message base shows no items: the message's rules judge it, never the items'.
     if card.get('messages'):
         return [{'group': 'message', 'axis': '-', 'items': 0, 'findings': messages.judge(card)}]
+    base, foot = picture_base(card)
+    theirs = [id(i) for i in base_items(card, foot)] if foot is not None else []
     groups = {}
     for i in card.get('items', []):
+        if id(i) in theirs:
+            continue
         groups.setdefault(i['g'], []).append(i)
     groups = merge_rows(groups)
     out = []
+    if foot is not None:
+        out.append({'group': 'picture', 'axis': '-', 'items': len(base_items(card, foot)), 'findings': judge_picture(card, base, foot)})
     for g, items in sorted(groups.items()):
         found = []
         axis = axis_of(items)
@@ -211,10 +224,80 @@ def judge(card, kind=None):
         else:
             judge_grid(items, card, over, found, sliver=sliver)
         out.append({'group': g, 'axis': axis, 'items': len(items), 'findings': found})
-    hidden = covered(card)
+    hidden = [] if foot is not None else covered(card)
     if hidden:
         out.append({'group': 'marks', 'axis': '-', 'items': len(hidden), 'findings': hidden})
     return out
+
+
+def picture_base(card):
+    """[S-18718] The card's picture base and its foot item's room where an item shows, else (base or None, None)."""
+    bases = card.get('pictureBase') or []
+    if not bases:
+        return None, None
+    base = bases[0]
+    return base, base.get('foot')
+
+
+def inside(box, room, tol=TOL):
+    return (box['x'] >= room['x'] - tol and box['y'] >= room['y'] - tol
+            and box['x'] + box['w'] <= room['x'] + room['w'] + tol and box['y'] + box['h'] <= room['y'] + room['h'] + tol)
+
+
+def overlaps(a, b):
+    dx = min(a['x'] + a['w'], b['x'] + b['w']) - max(a['x'], b['x'])
+    dy = min(a['y'] + a['h'], b['y'] + b['h']) - max(a['y'], b['y'])
+    return dx > 1 and dy > 1
+
+
+def base_items(card, foot):
+    """The items in the base's foot room: its item (the dump's item boxes whose middle stands in the room)."""
+    def middle_in(i):
+        x, y = i['x'] + i['w'] / 2, i['y'] + i['h'] / 2
+        return foot['x'] <= x <= foot['x'] + foot['w'] and foot['y'] <= y <= foot['y'] + foot['h']
+    return [i for i in card.get('items', []) if middle_in(i)]
+
+
+def judge_picture(card, base, foot):
+    """[S-18718] The picture base's item on its card: at the foot, edge to edge, whole, its text in its room and in the card,
+    nothing but the picture under its text (the chip or any other mark over it is a finding). The picture is the card's
+    content: no WR-1 room over the item."""
+    w, h = card['w'], card['h']
+    found = []
+    items = base_items(card, foot)
+    if not items:
+        return ['the picture base shows its foot room with no item in it']
+    for i in items:
+        if i['x'] > TOL or i['x'] + i['w'] < w - TOL:
+            found.append(f"WR-3 the picture's item is not edge to edge: {i['x']:.1f}..{i['x'] + i['w']:.1f} of {w:.1f}")
+        if i.get('cut') or full_h(i) - i['h'] > TOL or full_w(i) - i['w'] > TOL:
+            found.append(f"the picture's item is cut ({i['t']} at {i['x']:.0f},{i['y']:.0f})")
+        bottom = i['y'] + i['h']
+        if bottom < h - TOL:
+            found.append(f"room of {h - bottom:.1f} between the picture's item and the card's foot")
+        elif bottom > h + TOL:
+            found.append(f"the picture's item past the card's foot ({bottom:.1f} of {h:.1f})")
+    card_box = {'x': 0.0, 'y': 0.0, 'w': w, 'h': h}
+    for text in card.get('texts', []):
+        letters = text.get('ink', text)
+        if not any(overlaps(letters, i) for i in items):
+            continue
+        if not inside(letters, card_box):
+            found.append(f"the picture's item's text at {letters['x']:.0f},{letters['y']:.0f} stands outside the card")
+            break
+        if not inside(letters, foot):
+            found.append(f"the picture's item's text at {letters['x']:.0f},{letters['y']:.0f} stands outside its room"
+                         f"{' (the scrim)' if base.get('over') else ''}")
+            break
+    # Anything drawn outside the item that is not the picture (the chip's dot and words, a glyph, a ring) over its text.
+    marks = [k for k in card.get('ink', []) if not k.get('pic')]
+    if base.get('chip'):
+        marks.append(dict(base['chip'], t='chip'))
+    for m in marks:
+        if any(overlaps(m, t.get('ink', t)) for t in card.get('texts', []) if any(overlaps(t.get('ink', t), i) for i in items)):
+            found.append(f"a {m['t']} at {m['x']:.0f},{m['y']:.0f} stands over the picture's item's text")
+            break
+    return found
 
 
 def covered(card):
@@ -324,6 +407,39 @@ def self_test():
     if not findings(stated):
         failed += 1
         print('FAIL a state card whose action is cut')
+    # [S-18718] A picture base card: the item over the scrim at the foot, edge to edge, a chip at the top start.
+    def pictured(over=True, item=None, chip=None, texts=None, ink=None, h=180.0):
+        foot = {'x': 0.0, 'y': h - 30.0, 'w': 320.0, 'h': 30.0}
+        picture = {'x': 0.0, 'y': 0.0, 'w': 320.0, 'h': h if over else h - 30.0}
+        base = {'picture': picture, 'over': over, 'foot': foot}
+        if chip:
+            base['chip'] = chip
+        item = item or {'t': 'ItemView', 'g': 0, 'x': 0.0, 'y': h - 30.0, 'w': 320.0, 'h': 30.0}
+        text = {'t': 'TextBlock', 'x': 37.0, 'y': h - 22.0, 'w': 60.0, 'h': 14.0}
+        return {'w': 320.0, 'h': h, 'cell': 10.0, 'scale': 1, 'items': [item],
+                'ink': [dict(picture, t='Image', pic=True)] + (ink or []), 'texts': texts if texts is not None else [text],
+                'pictureBase': [base], 'pictures': [picture]}
+
+    chip = {'x': 8.0, 'y': 8.0, 'w': 96.0, 'h': 24.0}
+    picture_cases = [
+        ('a picture with its item over the scrim at the foot and a chip at the top', pictured(chip=chip), True),
+        ('a picture with its item under it at the foot', pictured(over=False), True),
+        ('a chip over the item\'s text', pictured(chip={'x': 8.0, 'y': 140.0, 'w': 96.0, 'h': 24.0}), False),
+        ('a glyph over the item\'s text', pictured(ink=[{'t': 'FontIcon', 'x': 40.0, 'y': 160.0, 'w': 16.0, 'h': 16.0}]), False),
+        ('the item\'s text outside the scrim', pictured(item={'t': 'ItemView', 'g': 0, 'x': 0.0, 'y': 140.0, 'w': 320.0, 'h': 40.0},
+                                                       texts=[{'t': 'TextBlock', 'x': 37.0, 'y': 142.0, 'w': 60.0, 'h': 14.0}]), False),
+        ('the item\'s text outside the card', pictured(texts=[{'t': 'TextBlock', 'x': 300.0, 'y': 158.0, 'w': 60.0, 'h': 14.0}]), False),
+        ('room between the item and the foot', pictured(item={'t': 'ItemView', 'g': 0, 'x': 0.0, 'y': 146.0, 'w': 320.0, 'h': 30.0},
+                                                         texts=[{'t': 'TextBlock', 'x': 37.0, 'y': 154.0, 'w': 60.0, 'h': 14.0}]), False),
+        ('the item not edge to edge', pictured(item={'t': 'ItemView', 'g': 0, 'x': 8.0, 'y': 150.0, 'w': 304.0, 'h': 30.0}), False),
+        ('the item cut', pictured(item={'t': 'ItemView', 'g': 0, 'x': 0.0, 'y': 150.0, 'w': 320.0, 'h': 30.0, 'cut': True, 'fh': 60.0}), False),
+    ]
+    for name, c, ok in picture_cases:
+        got = findings(c)
+        if (not got) != ok:
+            failed += 1
+            print(f'FAIL {name}: {got}')
+    cases += picture_cases
     count, bad = messages.self_test()
     failed += bad
     print(f'item-check self-test: {len(cases) + 2 + count - failed} of {len(cases) + 2 + count} passed')
