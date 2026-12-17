@@ -36,7 +36,7 @@ the panel that lays them, and the ink outside every item. For every group of ite
   over its first value); [S-14317] the text is its letters' box where the dump writes it (`ink`), not the side bearings
   and leading round them.
 
-[S-18718] A card on the picture base (the dump's `pictureBase`: its picture, the foot item's room, over the picture on the
+[S-18720] A card on the picture base (the dump's `pictureBase`: its picture, the foot item's room, over the picture on the
 scrim or under it, and its chip) is judged by the base's rules, by its face, never by a kind's name. The picture is the
 card's content (docs/WIDGET-RULES.md "Exemptions": a picture filling the card meets WR-1..WR-4 by that picture), so the
 room over the base's item, or the picture behind it, is the picture's, never "space above the first item", and the
@@ -231,7 +231,7 @@ def judge(card, kind=None):
 
 
 def picture_base(card):
-    """[S-18718] The card's picture base and its foot item's room where an item shows, else (base or None, None)."""
+    """[S-18720] The card's picture base and its foot item's room where an item shows, else (base or None, None)."""
     bases = card.get('pictureBase') or []
     if not bases:
         return None, None
@@ -259,7 +259,7 @@ def base_items(card, foot):
 
 
 def judge_picture(card, base, foot):
-    """[S-18718] The picture base's item on its card: at the foot, edge to edge, whole, its text in its room and in the card,
+    """[S-18720] The picture base's item on its card: at the foot, edge to edge, whole, its text in its room and in the card,
     nothing but the picture under its text (the chip or any other mark over it is a finding). The picture is the card's
     content: no WR-1 room over the item."""
     w, h = card['w'], card['h']
@@ -407,7 +407,7 @@ def self_test():
     if not findings(stated):
         failed += 1
         print('FAIL a state card whose action is cut')
-    # [S-18718] A picture base card: the item over the scrim at the foot, edge to edge, a chip at the top start.
+    # [S-18720] A picture base card: the item over the scrim at the foot, edge to edge, a chip at the top start.
     def pictured(over=True, item=None, chip=None, texts=None, ink=None, h=180.0):
         foot = {'x': 0.0, 'y': h - 30.0, 'w': 320.0, 'h': 30.0}
         picture = {'x': 0.0, 'y': 0.0, 'w': 320.0, 'h': h if over else h - 30.0}

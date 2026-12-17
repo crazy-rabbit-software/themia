@@ -62,7 +62,7 @@ last row and column of ink (a pixel off the card's own colour), and judges:
   does not is fine.
 
 The exemptions the owner granted (docs/WIDGET-RULES.md "Exemptions"): a kind whose face is a picture or a video
-filling the card edge to edge meets WR-1..WR-4 by that picture: [S-16514] [S-18718] a face whose layout names a picture
+filling the card edge to edge meets WR-1..WR-4 by that picture: [S-16514] [S-18720] a face whose layout names a picture
 (`pictures`: the picture base's, now playing's cover alone, its Full art) reaching every edge of its card, with the picture
 base's item under it counted in (`pictureBase`'s foot), by the face, never by a kind's name; a desktop icon keeps
 Windows' icon cell (not judged); a tile (quick toggles, power buttons) and a one-line face (clock, date, header) may
@@ -98,7 +98,7 @@ SCALE = 1.5  # the renders' raster scale
 SIZES = ['330x130,350x70,350x80', '330x140,300x164,600x200', '520x600', '900x300']
 
 # docs/WIDGET-RULES.md, "Exemptions granted by the owner": a picture or a video filling the card edge to edge. [S-16514]
-# [S-18718] A face says so in its layout (`pictures`: the picture base's picture, now playing's cover alone, its Full art)
+# [S-18720] A face says so in its layout (`pictures`: the picture base's picture, now playing's cover alone, its Full art)
 # and is exempt where its picture reaches the card's edges: by its face, never by its kind's name (no list of kinds).
 
 # docs/WIDGET-RULES.md, "Exemptions granted by the owner" (2026-11-19): desktop icons keep Windows' icon cell.
@@ -157,7 +157,7 @@ def plot_box(layout):
 
 
 def picture_box(layout):
-    """[S-16514] The pictures' union in the card (DIPs), or None without one; [S-18718] with a picture base's foot item room
+    """[S-16514] The pictures' union in the card (DIPs), or None without one; [S-18720] with a picture base's foot item room
     (its item under the picture or over its foot), the base's own face."""
     pictures = (layout or {}).get('pictures', [])
     if not pictures:
@@ -417,7 +417,7 @@ def texts_in_inset(path, layouts, kind):
     im = np.asarray(Image.open(path).convert('RGBA')).astype(int)
     out = []
     for card in layouts:
-        # [S-18718] A face that is its picture edge to edge owns the edge (the picture base's chip and item stand on it).
+        # [S-18720] A face that is its picture edge to edge owns the edge (the picture base's chip and item stand on it).
         if edge_to_edge(picture_box(card), card):
             out.append([])
             continue
@@ -677,7 +677,7 @@ def self_test():
         # the middle); a picture inside the card waives nothing.
         ('a cover alone edge to edge', card(160, 160, 50, 50, 50, 50, pictures=[{'x': 0, 'y': 0, 'w': 160, 'h': 160}]), ['music'], False),
         ('a cover square inside the card', card(352, 120, 40, 12, 12, 12, pictures=[{'x': 12, 'y': 12, 'w': 96, 'h': 96}]), ['music'], True),
-        # [S-18718] The picture base's face: its picture over the whole card, or over its item under it; by the face, any kind.
+        # [S-18720] The picture base's face: its picture over the whole card, or over its item under it; by the face, any kind.
         ('a picture base edge to edge, its item over the foot', card(320, 180, 8, 0, 8, 12, pictures=[{'x': 0, 'y': 0, 'w': 320, 'h': 180}],
                                                                 pictureBase=[{'over': True, 'foot': {'x': 0, 'y': 150, 'w': 320, 'h': 30}}]), ['anyPicture'], False),
         ('a picture base with its item under the picture', card(320, 180, 0, 0, 0, 12, pictures=[{'x': 0, 'y': 0, 'w': 320, 'h': 150}],
