@@ -122,6 +122,12 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     /// <summary>The key of a list's viewport.</summary>
     public const string ScrollKey = "scroll";
 
+    /// <summary>
+    /// [S-13950] The name a view gives the area its items stand in when it is no list control (a fence's icon cells): the
+    /// inline check judges what stands in it as a list's, filtered by a search.
+    /// </summary>
+    public const string ListName = "inline-list";
+
     /// <summary>Whether a filtering search holds a part to its place: everything round the list but the list's own viewport.</summary>
     private static bool Held(InlinePart part) => !part.Listed && !part.Key.StartsWith(ScrollKey, StringComparison.Ordinal);
 

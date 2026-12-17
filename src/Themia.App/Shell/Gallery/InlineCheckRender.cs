@@ -225,16 +225,25 @@ internal static class InlineCheckRender
 
         if (node is FrameworkElement { ActualWidth: > 0, ActualHeight: > 0 } element && KeyOf(element) is { } key)
         {
-            var n = seen.GetValueOrDefault(key);
-            seen[key] = n + 1;
+            // A list's parts are counted apart from the parts round it: a search showing fewer rows renumbers the rows only.
+            var counted = listed ? "listed " + key : key;
+            var n = seen.GetValueOrDefault(counted);
+            seen[counted] = n + 1;
             parts.Add(Place(card, element, n == 0 ? key : $"{key} #{n + 1}", listed));
         }
 
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
         {
-            Walk(card, VisualTreeHelper.GetChild(node, i), parts, seen, ref box, listed || node is ScrollViewer);
+            Walk(card, VisualTreeHelper.GetChild(node, i), parts, seen, ref box, listed || Lists(node));
         }
     }
+
+    /// <summary>
+    /// [S-13950] What a search filters: a list's viewport, the item base's list, a kit list (its add row its foot, which follows
+    /// its last row), or a part a view names as its items' area (<see cref="InlineFit.ListName"/>, a fence's icon cells).
+    /// </summary>
+    private static bool Lists(DependencyObject node)
+        => node is ScrollViewer or Themia.Sdk.WinUI.Items.ItemList or KitList || node is FrameworkElement { Name: InlineFit.ListName };
 
     private static string? KeyOf(FrameworkElement element) => element switch
     {
