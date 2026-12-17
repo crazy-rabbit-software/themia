@@ -94,6 +94,14 @@ public static class MusicFace
             Titled: Texts(shown)) { ItemLeast = Least(style, shown) };
     }
 
+    /// <summary>
+    /// [S-16509] [S-18721] Whether the card's light is the picture base's foot item: Full art with an item over its cover, whose
+    /// picture covers the card's own light. Everywhere else the card lights (the Side and the Strip on their base, Stacked's
+    /// item under the cover on the card's ground).
+    /// </summary>
+    public static bool LightsFoot(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
+        => !OnBase(style, shown) && Picture(style, shown) is { Item: not null, At: PictureItemAt.Over };
+
     /// <summary>[S-16518] The base a style is drawn on: the Strip the thin row, the Side cover the row item.</summary>
     public static ItemBase Base(MusicStyle style) => style == MusicStyle.Strip ? ItemBase.Thin : ItemBase.Row;
 
@@ -105,14 +113,18 @@ public static class MusicFace
 
     private static bool Timed(IReadOnlyCollection<MusicPart> shown) => shown.Contains(MusicPart.Elapsed) || shown.Contains(MusicPart.Length);
 
-    /// <summary>[S-16518] The item's parts as the base draws them: the cover lead (Side), the lines, the times as the value, the transport, the slider.</summary>
+    /// <summary>
+    /// [S-16518] The item's parts as the base draws them: the cover lead (Side), the lines, the times as the value, the transport,
+    /// the slider. [S-16525] On the row item the lines' room is two lines whatever shows (a subtitle's room, drawn only where
+    /// the artist or album is), so the item stands 60 with any part left out and what it draws is centred in it.
+    /// </summary>
     public static ItemShape Shape(MusicStyle style, IReadOnlyCollection<MusicPart> shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
         var sub = shown.Contains(MusicPart.Artist) || shown.Contains(MusicPart.Album);
         return new ItemShape(
             Lead: style == MusicStyle.Side && shown.Contains(MusicPart.Cover),
-            Subtitle: sub && shown.Contains(MusicPart.Title),
+            Subtitle: Base(style) == ItemBase.Row || (sub && shown.Contains(MusicPart.Title)),
             End: Timed(shown),
             Bar: false,
             Note: false,
