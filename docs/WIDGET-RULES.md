@@ -487,6 +487,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   (each renamed on the widget and stored there), Tasks' the name of the list shown, the folder's its folder's name, the
   fence's its name; a title is renamed by a double-click (a task list's rename renames the list itself; a folder's title is
   not renamed); the search icon stays the magnifier while the search is open.
+- **WR-109 No mascot widget, no spacer widget.** 2026-12-17, unasked, while the batch of WR-104..108 was being checked:
+  "remove the mascotts as widgets, remove the spacer widget"
+  Meaning: the mascots (the Character widget, its two characters Mochi and Bolt) are no widget any more, and the spacer
+  widget goes. My reading, not his words: no widget is named a spacer; the one widget that shows nothing but a line to set
+  things apart is the Elements' Divider ("A thin line across or down"), so the Divider is taken as the spacer. Put to him
+  the same day; if he meant another widget, the Divider comes back.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
