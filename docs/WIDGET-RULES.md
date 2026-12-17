@@ -493,6 +493,22 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   widget goes. My reading, not his words: no widget is named a spacer; the one widget that shows nothing but a line to set
   things apart is the Elements' Divider ("A thin line across or down"), so the Divider is taken as the spacer. Put to him
   the same day; if he meant another widget, the Divider comes back.
+- **WR-110 The add row sticks to the card's foot.** 2026-12-17, unasked, the evening the batch of WR-104..109 was
+  installed: "add task should be sticked to the bottom."
+  Meaning: the task list's add row ("Add a task") stands on the card's foot at every size and with any number of rows,
+  never right under the last row with room left under it; the rows stand between the head and it. My reading, not his
+  words: it holds for every list that has an add row, not the task list alone.
+- **WR-111 The add row's input keeps the row's type.** 2026-12-17, in the same message: "the add task button input field
+  changes the font type when clicked"
+  Meaning: the text box that opens in place of "Add a task" is set in the type of the words it stands in for (family,
+  size, weight, line), so the row does not change its look when it is clicked. My reading, not his words: the same
+  holds for every inline box (a rename, a title, a search); the fault he saw is the add row's.
+- **WR-112 The task widget never opens the service's web page.** 2026-12-17, in the same message: "when using the tasks
+  widget i dont want you to open the microsoft todo webpage in any case for example."
+  Meaning: nothing done in the Tasks widget (a click on the card or on a row, a double-click, a key) opens Microsoft To Do
+  in the browser, and no other task service's page either. Open, put to him the same day: whether "for example" means
+  every account widget (mail, calendar, contacts, meetings) stops opening its service on a click, and whether a menu
+  line that says "Open in ..." may stay.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
