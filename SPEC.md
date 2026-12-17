@@ -17113,7 +17113,7 @@ email and tasks.
   (no control character, trimmed, at most 80; the default or nothing clears it, `HeadLayout.CleanTitle`), Escape takes it
   back. Tests `HeadBaseTests.S18802_`.
 - **[S-18803]** **The search icon turns the head into the search input**: the one inline box stands in the title's own box,
-  in its type, the placeholder "Search", the icon a Dismiss glyph ("Close search") while it is open; the row keeps its
+  in its type, the placeholder "Search", the icon the same search glyph (its tip "Close search") while it is open; the row keeps its
   height and place and nothing under it moves ([S-13950], `--check inline`). The kind's items follow the words as typed;
   Enter or Down puts the cursor on the first found where the kind has one. Escape, the icon again, or the box left empty when
   it loses the keys closes it: the title back, the search emptied, every item shown again (`HeadSearch`). While it has the
