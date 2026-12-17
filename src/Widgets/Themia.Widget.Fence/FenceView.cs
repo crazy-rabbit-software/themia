@@ -50,7 +50,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
     /// <summary>The body: the cells drawn here (a search's files, a picture's items) on a canvas clipped to it.</summary>
     private readonly Grid _body = new() { Background = Fluent.Clear() };
-    private readonly Canvas _canvas = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = true };
+    private readonly Canvas _canvas = new() { Name = InlineFit.ListName, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = true };
     private readonly TextBlock _empty = Family.Text(FamilyType.Caption, ColourRole.TextTertiary);
 
     /// <summary>
