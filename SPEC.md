@@ -6095,7 +6095,10 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   never a fresh default one, so it draws what the box was sized for.
 - **[S-11603]** A preview state that swaps in items of its own whose size differs (as the retired Shortcuts
   list's states of seven items did) says so (`IWidgetPreviewState.DrawnConfig`), and the render draws that card at
-  that config's min, natural or max, the page laid out again.
+  that config's min, natural or max, the page laid out again. The card lays its edges again for that config
+  ([S-5700]: it may own the top edge where the card's own does not), as the desktop does on a config change: now
+  playing's cover alone in the Side and Strip styles was drawn 12 under the card's top in the render alone, which the
+  gap check read as a picture short of the top edge.
 - **[S-17100]** **A face that scales as one stops its height at its shape** (owner, 2026-11-23: "the now playing widget
   right now can be resized in the height as well for example, generally speaking this is good but the height resize should
   be limited to not exceed where the spacings at the bottom or top are not the same as they are in the other widgets too. to
