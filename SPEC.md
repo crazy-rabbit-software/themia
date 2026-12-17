@@ -17015,7 +17015,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   or sticker, a gallery's tiles. The item check (`scripts/item-check.py`)
   judges the foot item by the base's rules, never as a list in the card: the picture is the card's content, so the room over
   the item (or the picture behind it) is the picture's, never "space above the first item", and the picture is no mark over
-  the item's text. Still findings: a chip or any other mark over the item's text; the item's text outside its room (the scrim)
+  the item's text. Still findings: the picture (with the item's room) short of an edge of the card; a chip or any other mark over the item's text; the item's text outside its room (the scrim)
   or the card; the item not at the card's foot, room between it and the foot, the item not edge to edge or cut. The gap check
   (`scripts/gap-check.py`) reads the same picture: a face whose picture reaches every edge meets WR-1..WR-4 by it, by the
   face, never by a kind's name. No kind is named in either check. Tests: `item-check.py --self-test` (a card for each
