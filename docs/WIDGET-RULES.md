@@ -468,6 +468,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Meaning: a widget of account data (mail, calendar, contacts, tasks) reads every account that offers its data until
   accounts are picked on its page; a newly added account shows in it without a step. My reading, not his words: "all
   the widgets like mail or contacts" is every kind that reads accounts, the Tasks widget too, which read one account.
+  The Tasks widget, 2026-12-17, later: asked "Should the Tasks widget show every account as proposed above (merged
+  default lists, list name on each row, "Add to" account on its page), or stay on one account?", he answered: "Yes, as
+  proposed". The proposal he said yes to, my words: with no account picked, each account's default list, merged into
+  one list, sorted by due date, the list's name small on each row; a typed new task goes to one account, set on the
+  widget's page ("Add to"), the first account by default; picking one account and list works as before.
 - **WR-108 A list widget has the fence's header, and its search is in the header.** 2026-12-17, in his next message:
   "the contacts should have the same design as the fences, they should have a header as the fences do, then there
   should be the search icon on the right which turns the header into the search input." "same with search for fences
