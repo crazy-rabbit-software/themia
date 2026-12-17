@@ -106,7 +106,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         _head.Renames = Rename;
         _list.TakesStatus = false;
         _list.Margin = default;
-        _state.Margin = new Thickness(0, FamilySpace.Inset, 0, 0);
+        HeadView.Under(_state);
 
         SetRow(_list, 1);
         SetRow(_state, 1);
