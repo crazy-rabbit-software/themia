@@ -1315,12 +1315,20 @@ module author's guide is docs/WIDGET-KIT.md 16.
   closing gives the title back; the check judges each open, typed in and closed again (filtered rows: each row drawn on a
   row's place; a list's foot, its add row, stays drawn while rows are shown, where it stood on the card's foot ([S-3850]),
   never moved or dropped: `InlineFit.FootKey`), and the head's title renamed in place.
-- **[S-15793]** **The box's words stand on their words' baseline** (WR-12: "An inline input stands in exactly the box of
-  what it replaces"): the platform's text box stands its baseline 1.09 of its size under its top (`InlineFit.BoxBaseline`,
-  measured on the renders), higher than the words' line puts theirs (`LineInk.FaceBaseline` of the line), so the box's
-  text moves down by the difference (`InlineFit.BaselineShift`, its top padding; 0.74 for Body on 20); with the words'
-  face ([S-15778]) a renamed folder item's "Northwind" inks every pixel row where it did at rest. Tests
-  `InlineFitTests.S15793_`.
+- **[S-15793]** **The box's words stand on their words' baseline, in their type** (WR-12: "An inline input stands in
+  exactly the box of what it replaces"; owner, 2026-12-17, WR-111: "the add task button input field changes the font type
+  when clicked"): the platform's text box stands its baseline at its face's ascent under its top, higher than the words'
+  line puts theirs, so the box's text moves down by the difference measured on the face itself (`InlineFit.BaselineShift`
+  over the ink meter: a capital's ink top in the words' line less in the face's own line, less the 0.011 of the size the
+  platform's box stands lower than that line, `InlineFit.BoxDrop`; its top padding). Until
+  2026-12-17 the difference was Segoe UI Variable's number (1.09 of the size) for every face, so in a design font of its
+  own (the Paper look's serif) the box's text jumped 3.3 DIP up when the row was clicked. With the words' face ([S-15778])
+  a renamed item's words ink every pixel row where they did at rest. The inline check judges the box's face, size and
+  weight against its words' (`InlineFit.Typed`) and, where the box holds its words' very text (a rename, a title), their
+  ink on the card's pixels (`InlineFit.Inked`), in the design's font and again in a serif. Not met: a variable design font
+  with a width axis (Bahnschrift, the Harbor and Blueprint looks): the platform's box draws it at the face's own width,
+  narrower and darker than the words, whatever its `FontStretch` or family name says (tried 2026-12-17: Normal,
+  Undefined, UltraCondensed..UltraExpanded, the file's path, named instances); open. Tests `InlineFitTests.S15793_`.
 - **[S-6714]** **Status** *(retired 2026-12-10)*: the one row of 28 where the content's first row would be (`StatusBlock`)
   is gone. A widget's state is the message base in place of its face ([S-18670]; owner, 2026-12-10, WR-44: "it should show a
   separate base design of the error message or of the setup prompt"), its tone by the one rule ([S-18672]).
