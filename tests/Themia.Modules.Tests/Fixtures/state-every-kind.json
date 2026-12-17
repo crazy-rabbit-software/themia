@@ -245,6 +245,7 @@
             "source": "Account",
             "accountId": "",
             "listId": "",
+            "addToAccountId": "",
             "listName": "",
             "localListId": "",
             "showCompleted": false,
