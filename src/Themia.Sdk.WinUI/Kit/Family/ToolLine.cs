@@ -389,6 +389,15 @@ public sealed partial class LineParts : StackPanel
     /// <summary>Whether any part has something to say now.</summary>
     public bool Any => _parts.Exists(p => !_unwanted.Contains(p.Element));
 
+    /// <summary>
+    /// Whether a last button reaches past the inset (its glyph on the inset, the line's own end). [S-18800] Off in a head,
+    /// whose search icon stands after the parts and ends the row.
+    /// </summary>
+    public bool Overhangs { get; set; } = true;
+
+    /// <summary>[S-18800] Whether the last part shown is a button (what follows stands right beside it).</summary>
+    public bool EndsInButton { get; private set; }
+
     /// <summary>Add a part of <paramref name="kind"/> in its place in the line's order; returns it.</summary>
     public T Add<T>(LinePartKind kind, T element)
         where T : FrameworkElement
@@ -510,7 +519,8 @@ public sealed partial class LineParts : StackPanel
             last = element;
         }
 
-        if (last is not null && previous == LinePartKind.Button)
+        EndsInButton = previous == LinePartKind.Button;
+        if (last is not null && EndsInButton && Overhangs)
         {
             var m = margins[last];
             margins[last] = new Thickness(m.Left, m.Top, -LineRules.ButtonOverhang, m.Bottom);

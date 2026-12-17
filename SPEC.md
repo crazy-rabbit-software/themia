@@ -17036,6 +17036,42 @@ item base's machinery above draws them; what each base is stands in one place, t
   the scrim and under the item's parts, its pressed fill pressed, nothing moved or resized (WR-12). A kind that never asks
   draws as before (the video stream, the gallery). Its user: now playing's Full art ([S-16509]).
 
+#### The head base (HEAD)
+
+The owner, 2026-12-17 (WR-108): "the contacts should have the same design as the fences, they should have a header as the
+fences do, then there should be the search icon on the right which turns the header into the search input. same with search
+for fences and folder portals. implement the same for the email and task as well." His exception, for these five kinds, to
+"no card header" ([S-12480]); every other kind keeps none. The rules are the SDK's `Themia.Sdk/Bases/Head` (`HeadLayout`,
+`HeadSearch`, pure), the view `Themia.Sdk.WinUI/Bases/Head/HeadView`; the kinds that have it: the fence, the folder, contacts,
+email and tasks.
+
+- **[S-18800]** **The head is the fence's title bar**: one row on the card's top edge, the fence's 28 grown to whole grid
+  cells (`HeadLayout.Height`: 30 on the default grid; a fence's its display's title rows, [S-13040]), the title in Body Strong
+  at the 12 side inset cut with an ellipsis, the kind's own parts after it (`HeadView.Trail`: a fence's count and chevron, a
+  folder's ring, git badge and buttons, folded as a tool line's, [S-6710]), the search icon at its right end (a line button,
+  its glyph on the inset; right beside a button before it, the parts' gap after anything else, `HeadLayout.GapBeforeSearch`)
+  and a hairline at its foot. The kit's status (problem glyph, ring) stands in the row before the icon and the title ends
+  before it ([S-12813]). No other control is in it. Tests `HeadBaseTests.S18800_`.
+- **[S-18801]** **The head is counted in the kind's sizing**: its band over the body's least, natural and most height
+  (`HeadLayout.Over`; a relaxed most stays the ceiling), the body standing right under it. Tests `HeadBaseTests.S18801_`.
+- **[S-18802]** **The title** is the kind's own (a fence's name, a folder's, a list's chosen title) or its default; renamed in
+  place where the kind lets it: the one inline box stands in the title's box ([S-13950]), Enter or leaving it keeps the words
+  (no control character, trimmed, at most 80; the default or nothing clears it, `HeadLayout.CleanTitle`), Escape takes it
+  back. Tests `HeadBaseTests.S18802_`.
+- **[S-18803]** **The search icon turns the head into the search input**: the one inline box stands in the title's own box,
+  in its type, the placeholder "Search", the icon a Dismiss glyph ("Close search") while it is open; the row keeps its
+  height and place and nothing under it moves ([S-13950], `--check inline`). The kind's items follow the words as typed;
+  Enter or Down puts the cursor on the first found where the kind has one. Escape, the icon again, or the box left empty when
+  it loses the keys closes it: the title back, the search emptied, every item shown again (`HeadSearch`). While it has the
+  keys it holds the surface's text input (`IWidgetSurface.RequestTextInput`, [S-800]), on the locked desktop and in edit
+  mode alike. Tests `HeadBaseTests.S18803_`.
+- **[S-18804]** **What a search finds**: every word typed (split on white space) is found in one of the item's words, case
+  ignored, the items kept in their order (`HeadSearch.Matches`, `HeadSearch.Filter`); a search that finds nothing shows the
+  kind's empty state saying so ("Nothing matches."). Tests `HeadBaseTests.S18804_`.
+- **[S-18805]** **A kit list searched from its head** (`KitBinding.Query`, `KitSearch.Found`): the items whose title or
+  subtitle holds every word (a message's sender and subject); a search that hides every item says "Nothing matches." in the
+  kit's empty state, not the list's own empty sentence. Tests `HeadBaseTests.S18805_`.
+
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick
 plugged in, ejected and pulled; a mapped share connected, unplugged (the cross, no hang) and remembered

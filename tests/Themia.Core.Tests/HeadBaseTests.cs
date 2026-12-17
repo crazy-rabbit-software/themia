@@ -1,0 +1,138 @@
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>[S-18800]..[S-18804] The head base: the fence's title bar as every head's row, its search as a state and its filter.</summary>
+public sealed class HeadBaseTests
+{
+    [Fact]
+    public void S18800_the_head_is_the_fences_title_bar_in_whole_grid_cells()
+    {
+        Assert.Equal(FenceGrid.TitleDip, HeadLayout.Natural);
+        Assert.Equal(30, HeadLayout.Height(ItemGrid.Default()));
+        Assert.Equal(30, HeadLayout.NaturalBand);
+        foreach (var cell in new[] { 9.5, 10, 10.5, 12 })
+        {
+            var grid = new ItemGrid(cell);
+            var height = HeadLayout.Height(grid);
+            Assert.True(grid.IsWhole(height), $"{height} is whole cells of {cell}");
+            Assert.True(height >= HeadLayout.Natural && height < HeadLayout.Natural + grid.Pitch);
+        }
+    }
+
+    [Fact]
+    public void S18800_the_search_icon_glyph_stands_on_the_inset_and_follows_the_parts_by_their_gap()
+    {
+        Assert.Equal(4, HeadLayout.ButtonOverhang);
+        Assert.Equal(0, HeadLayout.GapBeforeSearch(afterButton: true));
+
+        // Glyph to glyph the parts' gap: the gap and the button's own padding before its glyph.
+        Assert.Equal(HeadLayout.PartGap, HeadLayout.GapBeforeSearch(afterButton: false) + HeadLayout.ButtonOverhang);
+    }
+
+    [Fact]
+    public void S18801_a_kinds_sizing_counts_the_head_at_its_least_natural_and_most()
+    {
+        var body = WidgetSizing.Range(new(220, 60), new(300, 200), new(800, 640));
+        var head = HeadLayout.Over(body);
+        Assert.Equal(90, head.Min.Height);
+        Assert.Equal(230, head.Natural.Height);
+        Assert.Equal(670, head.Max.Height);
+        Assert.Equal(body.Min.Width, head.Min.Width);
+        Assert.Equal(body.Max.Width, head.Max.Width);
+
+        // A relaxed most stays the ceiling.
+        var relaxed = HeadLayout.Over(SizeStretch.Relax(body));
+        Assert.Equal(SizeStretch.Ceiling, relaxed.Max.Height);
+    }
+
+    [Theory]
+    [InlineData("  Work  ", "Work")]
+    [InlineData("Wo\u0007rk", "Work")]
+    [InlineData("Contacts", "")]
+    [InlineData("   ", "")]
+    [InlineData(null, "")]
+    public void S18802_a_title_typed_is_cleaned_and_the_default_is_kept_as_none(string? typed, string kept)
+    {
+        Assert.Equal(kept, HeadLayout.CleanTitle(typed, "Contacts"));
+    }
+
+    [Fact]
+    public void S18802_a_long_title_is_cut_and_an_empty_one_shows_the_default()
+    {
+        Assert.Equal(HeadLayout.MaxTitle, HeadLayout.CleanTitle(new string('x', 200), "Contacts").Length);
+        Assert.Equal("Contacts", HeadLayout.Title(string.Empty, "Contacts"));
+        Assert.Equal("Family", HeadLayout.Title("Family", "Contacts"));
+    }
+
+    [Fact]
+    public void S18803_the_icon_opens_the_search_and_again_closes_and_empties_it()
+    {
+        var search = new HeadSearch();
+        Assert.False(search.Typed("abc"));
+        Assert.True(search.Press());
+        Assert.True(search.Open);
+        Assert.True(search.Typed("abc"));
+        Assert.Equal("abc", search.Query);
+        Assert.False(search.Typed("abc"));
+        Assert.True(search.Press());
+        Assert.False(search.Open);
+        Assert.Equal(string.Empty, search.Query);
+    }
+
+    [Fact]
+    public void S18803_escape_closes_with_words_and_a_box_left_empty_closes_but_one_with_words_stays()
+    {
+        var search = new HeadSearch();
+        search.Press();
+        search.Typed("ana");
+        Assert.False(search.Left("ana"));
+        Assert.True(search.Open);
+        Assert.True(search.Escape());
+        Assert.False(search.Open);
+        Assert.Equal(string.Empty, search.Query);
+        Assert.False(search.Escape());
+
+        search.Press();
+        Assert.True(search.Left(string.Empty));
+        Assert.False(search.Open);
+    }
+
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("ana", true)]
+    [InlineData("ANA silva", true)]
+    [InlineData("silva design", true)]
+    [InlineData("silva finance", false)]
+    [InlineData("bob", false)]
+    public void S18804_every_word_of_the_search_is_found_in_one_of_the_items_words(string query, bool matches)
+    {
+        Assert.Equal(matches, HeadSearch.Matches(query, "Ana Silva", "Design review", null));
+    }
+
+    [Fact]
+    public void S18804_the_filter_keeps_the_matching_items_in_their_order()
+    {
+        string[] items = ["Budget 2027", "Expenses October", "budget notes"];
+        Assert.Equal(["Budget 2027", "budget notes"], HeadSearch.Filter(items, "budget", i => [i]));
+        Assert.Same(items, HeadSearch.Filter(items, "  ", i => [i]));
+        Assert.Empty(HeadSearch.Filter(items, "zzz", i => [i]));
+    }
+
+    [Fact]
+    public void S18805_a_kit_list_is_searched_by_its_items_title_and_subtitle()
+    {
+        KitItem[] mail = [new("1", "Ana Silva", "Design review at 11", "the preview mentions budget"), new("2", "Dana Ruiz", "Quarterly numbers")];
+        Assert.Equal(["1"], KitSearch.Found(mail, "design").Select(i => i.Id));
+        Assert.Equal(["2"], KitSearch.Found(mail, "dana quarterly").Select(i => i.Id));
+        Assert.Empty(KitSearch.Found(mail, "budget"));
+        Assert.Equal(2, KitSearch.Found(mail, string.Empty).Count);
+        Assert.True(KitSearch.HidesAll(2, 0, "budget"));
+        Assert.False(KitSearch.HidesAll(0, 0, "budget"));
+        Assert.False(KitSearch.HidesAll(2, 0, " "));
+    }
+}

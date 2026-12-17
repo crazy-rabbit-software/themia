@@ -115,6 +115,22 @@ public sealed class KitBinding : IDisposable
     /// <summary>The empty and problem state: the view puts it over the list.</summary>
     public KitStatePanel State { get; }
 
+    /// <summary>[S-18805] What the head's search holds: the list shows the items it finds (empty: every item). Set, it draws again.</summary>
+    public string Query
+    {
+        get => _query;
+        set
+        {
+            if (!string.Equals(_query, value ?? string.Empty, StringComparison.Ordinal))
+            {
+                _query = value ?? string.Empty;
+                Render();
+            }
+        }
+    }
+
+    private string _query = string.Empty;
+
     /// <summary>What the source held at the last draw.</summary>
     public KitRead Last { get; private set; } = new([], []);
 
@@ -298,8 +314,11 @@ public sealed class KitBinding : IDisposable
         }
         else
         {
-            var items = KitItems.Clean(read.Items, read.WebHosts);
-            var empty = read.EmptySentence is { } own ? own.Text() : _spec.Empty();
+            // [S-18805] A search from the head keeps the items it finds; one that hides them all says nothing matches.
+            var all = KitItems.Clean(read.Items, read.WebHosts);
+            var items = KitSearch.Found(all, Query);
+            var empty = KitSearch.HidesAll(all.Count, items.Count, Query) ? Str.Kit_HeadNoMatch.Text()
+                : read.EmptySentence is { } own ? own.Text() : _spec.Empty();
             Screen = KitScreens.Decide(Strings.Current, read.Accounts, read.Chosen ?? [], read.Outcomes, items.Count, empty, grantPage: read.GrantPage, now: _clock());
 
             if (Screen.Kind == KitScreenKind.NoAccounts)
