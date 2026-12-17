@@ -13,7 +13,7 @@ namespace Themia.Widget.Fence;
 public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems
 {
     /// <summary>The longest title kept.</summary>
-    public const int MaxName = 80;
+    public const int MaxName = Themia.Sdk.Bases.Head.HeadLayout.MaxTitle;
 
     /// <inheritdoc />
     public string Name { get; set; } = string.Empty;
@@ -102,10 +102,6 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems
         return repairs;
     }
 
-    /// <summary>[S-10910] A title as it is kept: no control character, trimmed, at most <see cref="MaxName"/> characters.</summary>
-    public static string CleanName(string? typed)
-    {
-        var clean = new string([.. (typed ?? string.Empty).Where(c => !char.IsControl(c))]).Trim();
-        return clean.Length > MaxName ? clean[..MaxName].TrimEnd() : clean;
-    }
+    /// <summary>[S-10910] [S-18802] A title as it is kept: the head's rule (no control character, trimmed, at most <see cref="MaxName"/> characters).</summary>
+    public static string CleanName(string? typed) => Themia.Sdk.Bases.Head.HeadLayout.CleanTitle(typed, string.Empty);
 }

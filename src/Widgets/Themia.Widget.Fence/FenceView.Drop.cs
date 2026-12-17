@@ -23,7 +23,7 @@ internal sealed partial class FenceView : IWidgetDropTarget
                 return DropEffect.None;
             }
 
-            drag.Place = _title.Text;
+            drag.Place = _titleBar.Title;
             return SurfaceDrops.Single(drag.ForwardOver(desktop, DropEffect.None));
         }
         catch (Exception ex)
