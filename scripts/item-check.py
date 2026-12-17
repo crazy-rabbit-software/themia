@@ -20,7 +20,9 @@ the panel that lays them, and the ink outside every item. For every group of ite
   fewer leave the room past the last empty); a grid's rows do both.
 - WR-2 touching: along the axis they repeat, each item starts where the one before it ends (no gap, no overlap).
 - WR-1 / WR-5 nothing above the first item: the first item of a column stands on the card's top edge, or directly
-  under what stands over it in the card (a tool line, a search box: the ink outside the items right over it).
+  under what stands over it in the card (a tool line, a search box: the ink outside the items right over it). A list's
+  add row is its foot, not a first item (WR-110, 2026-12-17: "add task should be sticked to the bottom"): one item alone
+  under a list's items, on the card's foot; the room over it is the list's.
 - WR-4 / WR-6 one fixed size (owner, 2026-11-20: "the widget items should actually have a fixed size. then when you
   change the height of a widget the items should not grow or shrink to fit all the way from the top to the bottom, they
   should just keep their size and the last item will be cutoff to some extent then."): the items of a group are alike,
@@ -88,7 +90,14 @@ def full_w(i):
     return i.get('fw', i['w'])
 
 
-def judge_column(items, card, ink, found, sliver=0.0):
+def footed(items, card, groups, g):
+    """WR-110: a group of one item on the card's foot under another group's items is the list's add row, its foot."""
+    if len(items) != 1 or abs(items[0]['y'] + items[0]['h'] - card['h']) > TOL:
+        return False
+    return any(i['y'] + i['h'] <= items[0]['y'] + TOL for k, v in groups.items() if k != g for i in v)
+
+
+def judge_column(items, card, ink, found, sliver=0.0, foot=False):
     w, h = card['w'], card['h']
     items = sorted(items, key=lambda i: i['y'])
     for i in items:
@@ -101,7 +110,7 @@ def judge_column(items, card, ink, found, sliver=0.0):
             found.append(f"WR-2 {'gap' if d > 0 else 'overlap'} of {abs(d):.1f} between items at {a['y']:.1f} and {b['y']:.1f}")
             break
     first = items[0]
-    if first['y'] > TOL:
+    if first['y'] > TOL and not foot:
         over = [k for k in ink if k['y'] + k['h'] <= first['y'] + TOL and k['x'] < first['x'] + first['w'] and k['x'] + k['w'] > first['x']]
         under = max((k['y'] + k['h'] for k in over), default=0.0)
         if first['y'] - under > TOL:
@@ -218,7 +227,7 @@ def judge(card, kind=None):
         # What stands over a group: the ink outside the items and the other groups' items (a list over its add row).
         over = card.get('ink', []) + [i for k, v in groups.items() if k != g for i in v]
         if axis == 'column':
-            judge_column(items, card, over, found, sliver=sliver[0])
+            judge_column(items, card, over, found, sliver=sliver[0], foot=footed(items, card, groups, g))
         elif axis == 'row':
             judge_row(items, card, found, sliver=sliver[0])
         else:
