@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
 using Themia.Core.Accounts;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
@@ -160,31 +159,13 @@ internal sealed class Loopback : IDisposable
         }
     }
 
-    /// <summary>The request line and no further: everything the redirect carries is on it.</summary>
+    /// <summary>The request, read by <see cref="LoopbackHttp"/> inside ten seconds: a connection that says nothing is not waited on for ever.</summary>
     private static async Task<string> ReadRequestLineAsync(TcpClient client, CancellationToken cancellation)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         deadline.CancelAfter(TimeSpan.FromSeconds(10));
 
-        var stream = client.GetStream();
-        var line = new StringBuilder();
-        var buffer = new byte[1];
-
-        while (line.Length < 8192)
-        {
-            var read = await stream.ReadAsync(buffer, deadline.Token).ConfigureAwait(false);
-            if (read == 0 || buffer[0] == (byte)'\n')
-            {
-                break;
-            }
-
-            if (buffer[0] != (byte)'\r')
-            {
-                line.Append((char)buffer[0]);
-            }
-        }
-
-        return line.ToString();
+        return await LoopbackHttp.ReadRequestAsync(client.GetStream(), deadline.Token).ConfigureAwait(false);
     }
 
     private static async Task AnswerAsync(TcpClient client, RedirectKind kind, CancellationToken cancellation)
@@ -202,15 +183,9 @@ internal sealed class Loopback : IDisposable
             : SignInPage.Html(LanguageResolver.Code(Strings.Current), TextDirection.IsRightToLeft(Strings.Current),
                 heading, text!, kind == RedirectKind.Code);
 
-        var bytes = Encoding.UTF8.GetBytes(body);
-        var head = $"HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {bytes.Length.ToString(CultureInfo.InvariantCulture)}\r\nConnection: close\r\n\r\n";
-
         try
         {
-            var stream = client.GetStream();
-            await stream.WriteAsync(Encoding.ASCII.GetBytes(head), cancellation).ConfigureAwait(false);
-            await stream.WriteAsync(bytes, cancellation).ConfigureAwait(false);
-            await stream.FlushAsync(cancellation).ConfigureAwait(false);
+            await LoopbackHttp.AnswerAsync(client.GetStream(), status, body, cancellation).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or SocketException)
         {
