@@ -4086,6 +4086,16 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's 
   account shows none). What is stored of it on this PC stays on the shelf, neither shown nor synced, so switching it on
   again shows it at once and syncs from where it was, with its queued changes, without a restart (the services follow
   `AccountsChanged`). A sign-out still drops everything of the account ([S-2607]).
+- **[S-3567]** A widget that names only accounts it can no longer read, one of them signed in with the widget's category
+  switched off ([S-3563]), says that, never that the account is signed out: "This is switched off for the accounts this
+  widget reads: Themia does not sync it for them." (`kit.categoryOff`, one sentence for every kind), with the same way
+  to settings › Accounts its accounts-gone screen offers. Signed out still says signed out. The host contract tells the
+  two apart (`IWidgetHost.AccountsSwitchedOff`, over the one rule `AccountCategories.SwitchedOff`: signed-in accounts
+  whose provider offers the category with it switched off) and the one rule picks the sentence (`KitScreens.SwitchedOff`:
+  only an accounts-gone screen, only when an account the widget names is among them); Email through its kit read
+  (`KitRead.SwitchedOff` into `KitScreens.Decide`), Calendar, Meetings, Meeting, Contacts and Contact over their office
+  feed's screen, and Tasks over its account-gone screen (also when that account was the only task account). Tests
+  `AccountCategoriesTests.S3567_`, `KitAccountWidgetTests.S3567_`.
 - **[S-3554]** The forms, a draft each (`AccountForm`, one per kind, the same wherever it is opened
   from, kept while menus come and go), each a level of one-row rows as Karpo's (§338): every field a
   row with its box at the line's end ([S-2302]), every letter written

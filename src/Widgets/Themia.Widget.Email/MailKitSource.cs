@@ -25,11 +25,15 @@ internal sealed class MailKitSource : IKitSource, IDisposable
     private bool _refreshing;
     private bool _disposed;
 
+    private readonly Func<IReadOnlyList<string>> _switchedOff;
+
     /// <param name="source">The host's mail, or null where there is none (the widget then waits for setup).</param>
-    public MailKitSource(IMailSource? source, Func<EmailConfig> config)
+    /// <param name="switchedOff">[S-3567] The ids of the signed-in accounts with mail switched off; none when omitted (a sample).</param>
+    public MailKitSource(IMailSource? source, Func<EmailConfig> config, Func<IReadOnlyList<string>>? switchedOff = null)
     {
         _source = source;
         _config = config;
+        _switchedOff = switchedOff ?? (static () => []);
 
         if (_source is not null)
         {
@@ -133,6 +137,7 @@ internal sealed class MailKitSource : IKitSource, IDisposable
         {
             Count = unread > 0 ? unread : null,
             Notes = notes,
+            SwitchedOff = _switchedOff(),
         };
     }
 

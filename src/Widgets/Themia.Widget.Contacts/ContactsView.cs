@@ -304,7 +304,8 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IW
         _head.Band = HeadLayout.Height(grid);
         _head.Title = HeadLayout.Title(_config.Title, DefaultTitle);
 
-        var screen = _feed.Screen(locale);
+        // [S-3567] The named accounts signed in with contacts switched off say so, not that they are signed out.
+        var screen = KitScreens.SwitchedOff(locale, _feed.Screen(locale), _config.AccountIds, [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Contacts).Select(a => a.Id)]);
         var ready = screen.Kind == KitScreenKind.Items;
         if (ready && _feed.Held is null)
         {

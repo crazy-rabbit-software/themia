@@ -223,7 +223,9 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
         {
             var feed = _view._feed;
             var locale = Strings.Current;
-            var screen = feed.Screen(locale);
+
+            // [S-3567] The named accounts signed in with calendars switched off say so, not that they are signed out.
+            var screen = KitScreens.SwitchedOff(locale, feed.Screen(locale), _view._config.AccountIds, [.. _view._host.AccountsSwitchedOff(HostFeatures.Calendar).Select(a => a.Id)]);
             switch (screen.Kind)
             {
                 case KitScreenKind.NoAccounts:

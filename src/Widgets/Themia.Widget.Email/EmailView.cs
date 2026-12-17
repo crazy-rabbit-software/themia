@@ -132,7 +132,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidg
         _ticker = ticker;
         _config = config as EmailConfig ?? new EmailConfig();
         Retitle();
-        UseSource(new MailKitSource(_widgetHost.Mail, () => _config));
+        UseSource(new MailKitSource(_widgetHost.Mail, () => _config, () => [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Mail).Select(a => a.Id)]));
         _links.Join(_surface?.Links);
         _binding.Attach(ticker, _source!, _config, Tick);
     }
