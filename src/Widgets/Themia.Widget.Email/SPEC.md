@@ -98,10 +98,9 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   Every mail account, a switch each, the last one greyed, Manage accounts) and **Folder** (Inbox, Sent, Drafts, Deleted,
   Junk).
 
-- **[S-2043]** A click on the card ([S-2000]) opens the mail of the account it reads on the web:
-  Outlook's for a Microsoft account, Google's for a Google one, the first chosen account that has
-  such a page ([S-2005], `EmailModule.Opens`); an IMAP, CalDAV or CardDAV account opens nothing. A
-  message's row keeps its click ([S-2004]).
+- **[S-2043]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]): the
+  view is no `IWidgetOpens`. A message opens from its own click ([S-2004]); a click on the head or on the room under the
+  last message does nothing. Before, such a click opened the account's mail on the web. Tests `EmailOpenTests.S2043_`.
 
 Needs a live pass: a signed-in Microsoft, Google and IMAP account (the three styles, opening and
 replying, the quick actions, Mark read and Delete landing on the server, Write email), and the

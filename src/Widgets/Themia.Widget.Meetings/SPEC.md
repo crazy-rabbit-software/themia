@@ -24,7 +24,7 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   `MeetingsSeen`; a picked one no longer read is offered as "A meeting that is over"), **Each item shows** (its parts in
   order with its place and organiser, [S-16950]), then the calendar accounts and calendars without colours ([S-4826]). Its
   card one item tall, 220..520 wide; a click on the meeting opens it in its calendar ([S-1268]), Join joins it, with no
-  meeting the card opens the calendar ([S-2041]). The card lights as its meeting, also for the same meeting pointed at on
+  meeting a click on the card opens nothing ([S-2041]). The card lights as its meeting, also for the same meeting pointed at on
   the view ([S-4825]). No meeting keeps the face: "--" and why (nothing coming up, loading, a problem; WR-10). Tests
   `MeetingsTests.S16960_`.
 - **[S-16961]** **Meetings** (`meetings`): the meetings of the chosen accounts and calendars as an item list on the kit
@@ -67,8 +67,11 @@ What Next meeting and After this said that still holds, and what went:
 - **[S-4826]** The calendar lines: the calendar widgets' **Accounts** and **Calendars** (`OfficeMenuLines.CalendarAccounts`,
   [S-561]) without their colours (`colours: false`, [S-6070]); no birthdays line (never a meeting: `Repair` puts
   `showBirthdays` back to false).
-- **[S-2041]** A click on the Meeting's card where no meeting is shown opens the calendar of the account it reads on the web
-  ([S-2005]): Outlook's for a Microsoft account, Google's for a Google one; an IMAP, CalDAV or CardDAV account opens nothing.
+- **[S-2041]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]):
+  neither the Meeting nor the Meetings view is an `IWidgetOpens`. A meeting opens from its own click ([S-1268]) and Join
+  joins it; a click on the Meeting's card with no meeting on it, or on the list's card beside its meetings, does nothing,
+  and the Meeting's card lights under the pointer only while it shows a meeting (WR-92). Before, the Meeting's card with no
+  meeting on it opened the account's calendar on the web. Tests `MeetingsOpenTests.S2041_`.
 - **[S-11408]** After this's rule, kept as the list's **Leave out the next meeting** ([S-16962]): the meetings after the one a
   Meeting shows, those not under way that start after now and not before it (`NextMeetingRules.After`).
 - **[S-14262]** No meeting keeps the face (WR-10): "--" and why under it, never a status line alone.

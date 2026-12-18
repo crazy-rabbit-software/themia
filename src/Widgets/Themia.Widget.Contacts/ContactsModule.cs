@@ -23,10 +23,6 @@ namespace Themia.Widget.Contacts;
 /// <summary>Contacts: the people of the signed-in accounts on the item base, searched and opened. SPEC.md beside this file.</summary>
 public sealed class ContactsModule : IWidgetModule
 {
-    /// <summary>[S-2045] A click on the card opens the contacts of the account it reads, on the web ([S-2005]).</summary>
-    internal static CardOpen? Opens(IReadOnlyList<string> accountIds, IReadOnlyList<AccountInfo> accounts)
-        => AccountPages.Home(HostFeatures.Contacts, accountIds, accounts);
-
     /// <summary>
     /// [S-16972] [S-18830] The list's sizing: the item base's in its arrangement, the head's band over it (30 on the default
     /// grid, root [S-18801]).

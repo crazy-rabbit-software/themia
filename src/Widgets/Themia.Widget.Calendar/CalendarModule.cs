@@ -30,10 +30,6 @@ namespace Themia.Widget.Calendar;
 /// </summary>
 public abstract class CalendarKindModule : IWidgetModule
 {
-    /// <summary>[S-2040] A click on the card opens the calendar of the account it reads, on the web ([S-2005]).</summary>
-    internal static CardOpen? Opens(IReadOnlyList<string> accountIds, IReadOnlyList<AccountInfo> accounts)
-        => AccountPages.Home(HostFeatures.Calendar, accountIds, accounts);
-
     /// <summary>[S-3620]..[S-3625] [S-11923] What every calendar publishes and follows: the one view draws them all.</summary>
     internal static LinkUse CalendarLinks => LinkUse.Of(
         [LinkTopicId.SelectedDate, LinkTopicId.VisibleRange, LinkTopicId.HoveredEvent, LinkTopicId.HoveredDate],

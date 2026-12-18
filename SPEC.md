@@ -15555,9 +15555,10 @@ then), and one global table decided every kind. Brought back differently as CARD
 
 Issue 75 ("click a widget to open its app"), as the user decided on 2026-11-07. Each widget's own
 target is in its module's `SPEC.md` ([S-2010]..[S-2045]: the meters, details and settings-page
-widgets, Clock and Alarm, Music, the file widgets, weather, Stocks and the account widgets); the host
+widgets, Clock and Alarm, Music, the file widgets, weather and Stocks); the host
 has no table of kinds. Widgets with nothing sensible to open (notes, habits, countdowns, toggles and
-power buttons, whose whole body is their button) open nothing.
+power buttons, whose whole body is their button) open nothing, and neither does an account widget's
+card: its items open, each by its own click ([S-2005]).
 
 - **[S-2007]** *(Retired 2026-11-15 by [S-2008]: dragging a locked widget no longer turns edit mode on;
   `WidgetCard.UnlockByDrag`, `RequestUnlockByDrag` and the page opened at the unlocking drag's end are gone.)*
@@ -15756,13 +15757,13 @@ power buttons, whose whole body is their button) open nothing.
   next-quote click and every WinUI control (buttons, sliders, toggles, links, which handle their
   presses) mark the click handled, so the card never opens on top of them. Empty space between
   them, the header's icon and title, and a widget's readouts are the card's.
-- **[S-2005]** Account widgets open the account's own service on the web
-  (`AccountPages.Home(feature, chosen, accounts)`, SDK, over `IWidgetHost.AccountsWith`): of the accounts the widget reads (all with
-  the feature when it names none), the first whose provider has a page for the feature. Microsoft:
-  mail `https://outlook.office.com/mail/`, calendar `https://outlook.office.com/calendar/`, contacts
-  `https://outlook.office.com/people/`. Google: mail `https://mail.google.com/`, calendar
-  `https://calendar.google.com/`, contacts `https://contacts.google.com/`. IMAP, CalDAV and CardDAV have no
-  page: nothing opens. Tasks have no page: the task widget opens nothing (owner, 2026-12-17, WR-112, [S-18854]; [S-2044] retired).
+- **[S-2005]** **An account widget's card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere."
+  Of the task widget the day before: WR-112, [S-18854]). The mail, calendar, contacts and meetings widgets, lists and the
+  single Contact and Meeting alike, are no `IWidgetOpens`: a click on the head, on the room under the last item, on a
+  message or on a face with nothing to show does nothing. What opens is the item clicked, by its own click ([S-2004]):
+  a message, an event or a meeting in its calendar ([S-1268]), a person, who is written to ([S-1277]). No module of them
+  names a card target (`CardTargets`, each module's `*OpenTests`). Before, a click on the card that no item took opened
+  the account's own service on the web (Outlook's or Google's mail, calendar or contacts page: `AccountPages`, removed).
 - **[S-2006]** Weather widgets open MSN Weather's forecast for the widget's own place
   (`WeatherPages.Forecast(config, locale)`, SDK, beside `WeatherConfig`), in the UI language's
   market (`de-de`, …, `en-us` for English and any other), in its unit; the place travels as MSN's
@@ -15771,6 +15772,8 @@ power buttons, whose whole body is their button) open nothing.
 
 Needs a manual pass (the live desktop): a click on each widget with a target ([S-2010]..[S-2045])
 outside edit mode opens it once and at once; a click on a row, a button, a slider or a link does only what it did; a
+click on an account widget's card beside its items opens nothing, a click on an email, an event, a meeting or a person
+does what it did ([S-2005]); a
 double-click does not enter edit mode; Ctrl+Alt+W and launching Themia again still do; in edit mode
 a click still selects.
 

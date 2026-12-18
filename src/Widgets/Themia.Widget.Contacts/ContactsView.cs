@@ -26,17 +26,15 @@ namespace Themia.App.Widgets;
 /// one list on the item base (<see cref="ItemList"/>; owner, 2026-11-23: "same should be done for email and contacts too"): the
 /// head on the card's top edge, its search icon searching them ([S-18830], root [S-18800]), the people under it in the
 /// config's arrangement, each their monogram, name, role, address and number; a click
-/// writes to them (else calls them, [S-1277]), a right-click offers their menu ([S-587]).
+/// writes to them (else calls them, [S-1277]), a right-click offers their menu ([S-587]); a click anywhere else on the
+/// card opens nothing ([S-2045], WR-113).
 /// <para>
 /// The view asks the shared <see cref="IOfficeSource"/> ([S-588]) and keeps the merged list it was given; searching and capping
 /// redraw from that list without asking again. The kit's status and state row say what is not the list ([S-12481], [S-7077]).
 /// </para>
 /// </summary>
-internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetGrounds
+internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetGrounds
 {
-    /// <inheritdoc />
-    public CardOpen? Opens => ContactsModule.Opens(_config.AccountIds, _widgetHost.AccountsWith(HostFeatures.Contacts));
-
     private const string Scope = "contacts-widget";
 
     /// <summary>Contacts change rarely; the sync service keeps them fresher than this anyway.</summary>
