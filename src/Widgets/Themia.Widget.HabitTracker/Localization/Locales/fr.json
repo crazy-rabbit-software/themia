@@ -10,7 +10,6 @@
   "widgetsB.habits.inARow": "{units} d’affilée",
   "widgetsB.habits.markDone": "Marquer comme fait {when}",
   "widgetsB.habits.markNotDone": "Marquer comme pas fait {when}",
-  "widgetsB.habits.namePlaceholder": "Nom de l’habitude",
   "widgetsB.habits.noBest": "Pas encore de meilleure série",
   "widgetsB.habits.noRun": "Pas encore de série",
   "widgetsB.habits.notDone": "Pas fait {when}",

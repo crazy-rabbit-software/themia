@@ -10,7 +10,6 @@
   "widgetsB.habits.inARow": "টানা {units}",
   "widgetsB.habits.markDone": "{when} সম্পন্ন হিসেবে চিহ্নিত করুন",
   "widgetsB.habits.markNotDone": "{when} অসম্পন্ন হিসেবে চিহ্নিত করুন",
-  "widgetsB.habits.namePlaceholder": "অভ্যাসের নাম",
   "widgetsB.habits.noBest": "এখনও কোনো সেরা ধারা নেই",
   "widgetsB.habits.noRun": "এখনও কোনো ধারা নেই",
   "widgetsB.habits.notDone": "সম্পন্ন হয়নি {when}",

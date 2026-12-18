@@ -140,11 +140,11 @@ public sealed record KitSpec(
     /// <summary>[S-7034] How a table's time column writes it.</summary>
     public KitTime ColumnTime { get; init; } = KitTime.Stamp;
 
-    /// <summary>[S-7038] The check look's add row ("Add a task"), in the current language.</summary>
+    /// <summary>
+    /// [S-7038] The check look's add row ("Add a task"), in the current language; its box says the same while it is empty
+    /// ([S-15793]: a click changes nothing but the caret).
+    /// </summary>
     public Func<string>? AddLabel { get; init; }
-
-    /// <summary>[S-7038] The add row's box, empty ("Task name").</summary>
-    public Func<string>? AddPlaceholder { get; init; }
 
     /// <summary>
     /// [S-7073] The row's value is a reading (<see cref="KitItem.Value"/>: a battery's level), the
