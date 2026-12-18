@@ -10,7 +10,6 @@
   "widgetsB.habits.inARow": "連續 {units}",
   "widgetsB.habits.markDone": "標示為{when}已完成",
   "widgetsB.habits.markNotDone": "標示為{when}未完成",
-  "widgetsB.habits.namePlaceholder": "習慣名稱",
   "widgetsB.habits.noBest": "尚無最佳紀錄",
   "widgetsB.habits.noRun": "尚無連續紀錄",
   "widgetsB.habits.notDone": "{when}未完成",

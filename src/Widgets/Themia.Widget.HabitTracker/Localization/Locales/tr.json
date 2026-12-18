@@ -10,7 +10,6 @@
   "widgetsB.habits.inARow": "Art arda {units}",
   "widgetsB.habits.markDone": "Yapıldı olarak işaretle: {when}",
   "widgetsB.habits.markNotDone": "Yapılmadı olarak işaretle: {when}",
-  "widgetsB.habits.namePlaceholder": "Alışkanlık adı",
   "widgetsB.habits.noBest": "Henüz en iyi seri yok",
   "widgetsB.habits.noRun": "Henüz seri yok",
   "widgetsB.habits.notDone": "Yapılmadı: {when}",

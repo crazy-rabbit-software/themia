@@ -1325,7 +1325,15 @@ module author's guide is docs/WIDGET-KIT.md 16.
   own (the Paper look's serif) the box's text jumped 3.3 DIP up when the row was clicked. With the words' face ([S-15778])
   a renamed item's words ink every pixel row where they did at rest. The inline check judges the box's face, size and
   weight against its words' (`InlineFit.Typed`) and, where the box holds its words' very text (a rename, a title), their
-  ink on the card's pixels (`InlineFit.Inked`), in the design's font and again in a serif. Not met: a variable design font
+  ink on the card's pixels (`InlineFit.Inked`), in the design's font and again in a serif. **An empty box's hint is drawn
+  as its words are** (measured 2026-12-18 on the compositor's own pixels of the installed build, in the default font at
+  150 %: the face, size and colour were the words' already, but a click on "Add a task" showed "Task name" 2 DIP over
+  the line the words stood on, and the first typed letter dropped back onto it, which reads as another type): the
+  platform's hint text takes the words' family, line height and stacking and their place in the box, with none of the
+  padding that moves the typed text (`InlineBox.OnApplyTemplate`), and **an add row's empty box says the row's own
+  words** (`KitSpec.AddLabel`; "Task name" and "Habit name" are gone, there is no second wording), so a click changes
+  nothing but the caret and the row's ring. The inline check holds both: the words in a list's foot (`InlineFit.Hinted`)
+  and the hint's ink where the words inked, the caret's columns left out of both. Not met: a variable design font
   with a width axis (Bahnschrift, the Harbor and Blueprint looks): the platform's box draws it at the face's own width,
   narrower and darker than the words, whatever its `FontStretch` or family name says (tried 2026-12-17: Normal,
   Undefined, UltraCondensed..UltraExpanded, the file's path, named instances); open. Tests `InlineFitTests.S15793_`.

@@ -502,7 +502,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   changes the font type when clicked"
   Meaning: the text box that opens in place of "Add a task" is set in the type of the words it stands in for (family,
   size, weight, line), so the row does not change its look when it is clicked. My reading, not his words: the same
-  holds for every inline box (a rename, a title, a search); the fault he saw is the add row's.
+  holds for every inline box (a rename, a title, a search); the fault he saw is the add row's. Measured 2026-12-18 in his
+  design (the default font, 150 %): face, size and colour were the words' already; what changed on the click was the
+  words ("Task name" for "Add a task") and their line (2 DIP higher, back down on the first letter). My reading: that is
+  what he saw, so the empty box now says the row's own words where they stood. Not confirmed by him.
 - **WR-112 The task widget never opens the service's web page.** 2026-12-17, in the same message: "when using the tasks
   widget i dont want you to open the microsoft todo webpage in any case for example."
   Meaning: nothing done in the Tasks widget (a click on the card or on a row, a double-click, a key) opens Microsoft To Do

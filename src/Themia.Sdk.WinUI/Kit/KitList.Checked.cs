@@ -357,8 +357,9 @@ public sealed partial class KitList
 
         CancelEdit();
 
+        // [S-15793] Empty, the box says the row's own words where they stood (WR-111): a click changes nothing but the caret.
         var box = NewEditor(_addRow.Words, text);
-        box.PlaceholderText = _spec.AddPlaceholder?.Invoke() ?? string.Empty;
+        box.PlaceholderText = _addRow.Label;
         _addRow.Fit(true);
         SpanOverlay();
         Open(box, null, _addRow.Row);

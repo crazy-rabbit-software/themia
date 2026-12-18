@@ -224,11 +224,17 @@ internal static class InlineCheckRender
         }
 
         if (said == hint && !rest.Trimmed.Contains(words.Key) && rest.Pixels is { } restPixels && open.Pixels is { } openPixels
-            && InkOf(restPixels, words) is { } was && InkOf(openPixels, box) is { } now && InlineFit.Inked(was, now, 1 / openPixels.Scale) is { } finding)
+            && InkOf(restPixels, words, CaretRoom) is { } was && InkOf(openPixels, box, CaretRoom) is { } now && InlineFit.Inked(was, now, 1 / openPixels.Scale) is { } finding)
         {
             yield return "its hint: " + finding;
         }
     }
+
+    /// <summary>
+    /// The empty box's caret stands on its hint's first edge, as tall as the face's line (under most of a box's height in some
+    /// faces, so no column of its own to tell by): that much of the words' and the hint's left edge is left out of both.
+    /// </summary>
+    private const double CaretRoom = 2;
 
     /// <summary>What a text's key starts with (<see cref="KeyOf"/>).</summary>
     private const string TextKey = "text ";
@@ -244,11 +250,12 @@ internal static class InlineCheckRender
 
     /// <summary>
     /// The edges of the ink inside <paramref name="part"/>'s box (pixels standing off the box's commonest colour), in DIPs; the
-    /// caret left out (a column inked down most of the box's height). Null where nothing is inked.
+    /// caret left out (a column inked down most of the box's height), and the first <paramref name="skipLeft"/> DIPs of the box.
+    /// Null where nothing is inked.
     /// </summary>
-    private static InkEdges? InkOf(Pixels pixels, InlinePart part)
+    private static InkEdges? InkOf(Pixels pixels, InlinePart part, double skipLeft = 0)
     {
-        var x0 = Math.Max(0, (int)Math.Floor(part.X * pixels.Scale));
+        var x0 = Math.Max(0, (int)Math.Floor((part.X + skipLeft) * pixels.Scale));
         var y0 = Math.Max(0, (int)Math.Floor(part.Y * pixels.Scale));
         var x1 = Math.Min(pixels.Width, (int)Math.Ceiling((part.X + part.Width) * pixels.Scale));
         var y1 = Math.Min(pixels.Height, (int)Math.Ceiling((part.Y + part.Height) * pixels.Scale));

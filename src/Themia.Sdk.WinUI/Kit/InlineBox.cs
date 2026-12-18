@@ -26,6 +26,9 @@ public sealed partial class InlineBox : TextBox
     /// <summary>Where the box stands in for its words.</summary>
     private readonly WordsPlace _place;
 
+    /// <summary>The words it stands in for: its hint is drawn as they are.</summary>
+    private readonly TextBlock _words;
+
     /// <param name="words">The words the box stands in for: it takes their type, their line and, open, their place.</param>
     /// <param name="text">What the box holds when it opens.</param>
     public InlineBox(TextBlock words, string text)
@@ -33,6 +36,7 @@ public sealed partial class InlineBox : TextBox
         ArgumentNullException.ThrowIfNull(words);
 
         _place = new WordsPlace(this, words);
+        _words = words;
         Text = text ?? string.Empty;
         AcceptsReturn = false;
         TextWrapping = TextWrapping.NoWrap;
@@ -164,7 +168,12 @@ public sealed partial class InlineBox : TextBox
         }
     }
 
-    /// <summary>The clear button out of the template: it is 30 wide and as tall as its glyph's room, more than a line of Caption.</summary>
+    /// <summary>
+    /// The clear button out of the template: it is 30 wide and as tall as its glyph's room, more than a line of Caption.
+    /// [S-15793] The hint (what the box says while it is empty) drawn as the words are: the template's own stood 2 DIP over
+    /// the words' line (WR-111: "the add task button input field changes the font type when clicked"), so it is a text of
+    /// the words' family, line and place in the box, with none of the padding that moves the box's typed text.
+    /// </summary>
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
@@ -173,6 +182,18 @@ public sealed partial class InlineBox : TextBox
             clear.MaxWidth = 0;
             clear.MaxHeight = 0;
             clear.IsHitTestVisible = false;
+        }
+
+        if (GetTemplateChild("PlaceholderTextContentPresenter") is TextBlock hint)
+        {
+            hint.FontFamily = _words.FontFamily;
+            hint.LineHeight = _words.LineHeight;
+            hint.LineStackingStrategy = _words.LineStackingStrategy;
+            hint.TextLineBounds = _words.TextLineBounds;
+            hint.OpticalMarginAlignment = _words.OpticalMarginAlignment;
+            hint.Padding = new Thickness(0);
+            hint.Margin = new Thickness(0);
+            hint.VerticalAlignment = _words.VerticalAlignment == VerticalAlignment.Stretch ? VerticalAlignment.Top : _words.VerticalAlignment;
         }
     }
 }

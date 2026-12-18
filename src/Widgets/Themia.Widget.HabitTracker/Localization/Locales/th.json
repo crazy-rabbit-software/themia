@@ -10,7 +10,6 @@
   "widgetsB.habits.inARow": "ติดต่อกัน {units}",
   "widgetsB.habits.markDone": "ทำเครื่องหมายว่าทำแล้ว{when}",
   "widgetsB.habits.markNotDone": "ทำเครื่องหมายว่ายังไม่ได้ทำ{when}",
-  "widgetsB.habits.namePlaceholder": "ชื่อนิสัย",
   "widgetsB.habits.noBest": "ยังไม่มีสถิติต่อเนื่องที่ดีที่สุด",
   "widgetsB.habits.noRun": "ยังไม่มีสถิติต่อเนื่อง",
   "widgetsB.habits.notDone": "ยังไม่ได้ทำ{when}",
