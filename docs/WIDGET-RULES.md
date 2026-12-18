@@ -509,9 +509,15 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-112 The task widget never opens the service's web page.** 2026-12-17, in the same message: "when using the tasks
   widget i dont want you to open the microsoft todo webpage in any case for example."
   Meaning: nothing done in the Tasks widget (a click on the card or on a row, a double-click, a key) opens Microsoft To Do
-  in the browser, and no other task service's page either. Open, put to him the same day: whether "for example" means
-  every account widget (mail, calendar, contacts, meetings) stops opening its service on a click, and whether a menu
-  line that says "Open in ..." may stay.
+  in the browser, and no other task service's page either. 2026-12-18, asked "Should mail, calendar, contacts and
+  meetings also stop opening their service's web page on a click?": "tasks only." (the others: WR-113).
+- **WR-113 An account widget opens its page or app from the item clicked, not from anywhere on the card.** 2026-12-18,
+  in the same answer: "but the others should only open the webpage or app when you click the item itself like an email
+  or meeting entry, not just anywhere."
+  Meaning: in the mail, calendar, contacts and meetings widgets a click on an item (an email, a meeting, an event, a
+  person) does what that item's click does; a click anywhere else on the card (its head, the room under the last item,
+  a message, the face with nothing to show) opens nothing. Not asked and left as they are: an item's menu lines and the
+  other widgets whose card opens what it is about (the meters' Task Manager, a drive's folder, the weather's forecast).
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
