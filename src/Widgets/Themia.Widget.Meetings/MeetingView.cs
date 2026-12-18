@@ -26,10 +26,10 @@ namespace Themia.Widget.Meetings;
 /// join button on the right side for example instead of the percent thingy"). It reads the meeting widgets' one feed
 /// (<see cref="MeetingFeed"/> over <see cref="IWidgetHost.Office"/>, on the calendars' 5-minute poll and the accounts' change
 /// event) and redraws every minute. A click on the meeting opens it in its calendar, Join joins it; with no meeting the face
-/// stays, "--" and why (WR-10), and the card opens the calendar. The card lights as the one meeting, for the same meeting
-/// pointed at elsewhere on the view too ([S-4825]).
+/// stays, "--" and why (WR-10), and a click on it opens nothing ([S-2041], WR-113). The card lights as the one meeting, for
+/// the same meeting pointed at elsewhere on the view too ([S-4825]).
 /// </summary>
-internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware
+internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware
 {
     private static readonly TimeSpan Poll = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Minute = TimeSpan.FromMinutes(1);
@@ -61,11 +61,9 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetOpens, IWi
         _face.List.CanOpen = () => _shown is not null && _surface is not { EditMode: true } && !_host.IsPreview;
         Children.Add(_face);
         Children.Add(_message);
-        _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
+        // [S-2041] The card lights where a click on it acts (WR-92): with a meeting on it, which the click opens.
+        _opensLight = new OpensLight(this, () => _shown is not null && _surface?.EditMode != true);
     }
-
-    /// <inheritdoc />
-    public CardOpen? Opens => MeetingModule.Opens(_config.AccountIds, _host.AccountsWith(HostFeatures.Calendar));
 
     private LinkCard<EventLink> Card => _card ??= new LinkCard<EventLink>(_links, LinkTopics.HoveredEvent, this);
 

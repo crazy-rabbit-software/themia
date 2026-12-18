@@ -79,7 +79,7 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   Do, Google Tasks); [S-18854] holds what is true now.
 - **[S-18854]** **The task widget opens no web page** (owner, 2026-12-17, WR-112, in place of [S-2044]). Nothing done in
   the task widget opens a web page: the view is no `IWidgetOpens` (a click on the
-  card, on its empty room or its head's title does nothing), `AccountPages` has no task page, and no file of the module names
+  card, on its empty room or its head's title does nothing), and no file of the module names
   the launcher. A click on a row focuses it (its ring, the keys); a click on its check ticks it; a double-click or Enter on
   a row renames the task in place (its primary action, `KitMenu.Primary`: a task has no Open); a row's menu is Mark as done
   / Mark as not done, Rename, Delete; the card's menu Refresh and the lists to show. Signing in (settings › Accounts, the

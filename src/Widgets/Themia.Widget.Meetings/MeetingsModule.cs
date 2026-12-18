@@ -30,10 +30,6 @@ namespace Themia.Widget.Meetings;
 /// </summary>
 public sealed class MeetingModule : IWidgetModule
 {
-    /// <summary>[S-2041] A click on the card opens the calendar of the account it reads, on the web ([S-2005]).</summary>
-    internal static CardOpen? Opens(IReadOnlyList<string> accountIds, IReadOnlyList<AccountInfo> accounts)
-        => AccountPages.Home(HostFeatures.Calendar, accountIds, accounts);
-
     /// <summary>[S-16960] The end's room: Join's button.</summary>
     internal const double EndWidth = 96;
 

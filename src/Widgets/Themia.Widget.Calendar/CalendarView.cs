@@ -40,11 +40,8 @@ namespace Themia.App.Widgets;
 /// Polls every five minutes; a context-menu Refresh asks past every cache.
 /// </para>
 /// </summary>
-internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys
+internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys
 {
-    /// <inheritdoc />
-    public CardOpen? Opens => CalendarModule.Opens(_config.AccountIds, _widgetHost.AccountsWith(HostFeatures.Calendar));
-
     private const string Scope = "calendar-widget";
 
     private static readonly TimeSpan Poll = TimeSpan.FromMinutes(5);
@@ -718,7 +715,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetOpens, IW
 
         if (Openable(item))
         {
-            // [S-2004] The event's click is its own: it never reaches the card's open.
+            // [S-2040] The event's click opens it; the card around it opens nothing (WR-113).
             element.Tapped += (_, args) =>
             {
                 args.Handled = true;

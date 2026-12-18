@@ -27,14 +27,11 @@ namespace Themia.App.Widgets;
 /// ([S-7040]) and the one stale rule ([S-7042]), every message an item in the config's arrangement, under the head ([S-18840],
 /// root [S-18800]: the list's title and its search icon, which searches the messages by sender and subject). Fetching, the cadence
 /// and the back-off are the service's ([S-546]). A click opens a message, right-click offers what its account allows
-/// ([S-544]), Delete deletes it where it may.
+/// ([S-544]), Delete deletes it where it may. A click anywhere else on the card opens nothing ([S-2043], WR-113).
 /// </para>
 /// </summary>
-internal sealed partial class EmailView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetGrounds
+internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetGrounds
 {
-    /// <inheritdoc />
-    public CardOpen? Opens => EmailModule.Opens(_config.EffectiveAccountIds, _widgetHost.AccountsWith(HostFeatures.Mail));
-
     private const string Scope = "email-widget";
 
     /// <summary>Only the relative times ("4m") move between fetches; the feed itself is pushed.</summary>

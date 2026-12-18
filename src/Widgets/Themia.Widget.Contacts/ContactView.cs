@@ -23,9 +23,10 @@ namespace Themia.App.Widgets;
 /// [S-16973] One person on the item base's face (<see cref="ItemFace"/>; owner, 2026-11-23: "contact should get a single too"):
 /// the person the config picks, their monogram, name, role, address and number, read through the contacts' one feed. A
 /// click writes to them (else calls them), a right-click shows their menu; no one picked, or the one picked no longer
-/// there, keeps the face: "--" and why (WR-10). The card lights as the person, for them pointed at on the view too.
+/// there, keeps the face: "--" and why (WR-10), and a click on it opens nothing ([S-2045], WR-113). The card lights as
+/// the person, for them pointed at on the view too.
 /// </summary>
-internal sealed partial class ContactView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware
+internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware
 {
     private static readonly TimeSpan Poll = TimeSpan.FromMinutes(15);
 
@@ -55,11 +56,9 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetOpens, IWi
         _face.List.Menu = item => _shown is { } person ? ContactMenu.Of(person, host, () => _ = _feed.RefreshAsync(force: true)) : [];
         Children.Add(_face);
         Children.Add(_message);
-        _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
+        // [S-2045] The card lights where a click on it acts (WR-92): with a person on it, whom the click writes to.
+        _opensLight = new OpensLight(this, () => _shown is not null && _surface?.EditMode != true);
     }
-
-    /// <inheritdoc />
-    public CardOpen? Opens => ContactsModule.Opens(_config.AccountIds, _host.AccountsWith(HostFeatures.Contacts));
 
     private LinkCard<PersonLink> Card => _card ??= new LinkCard<PersonLink>(_links, LinkTopics.HoveredPerson, this);
 
