@@ -457,6 +457,20 @@ public sealed record ItemIconCell(DesktopIconSize Size, DesktopIconLayout Layout
         return $"{end.Value} {after.Trim()}".Trim();
     }
 
+    /// <summary>
+    /// [S-19941] The value's colour in the cell: a warning (Caution, Critical) the row face shows, its end's own role, else its
+    /// bar's (a full drive's, a low battery's: the cell draws no bar, so its value carries the colour) unless the bar is among
+    /// <paramref name="hidden"/>; secondary for every other.
+    /// </summary>
+    public static ColourRole ValueRole(Item item, IReadOnlyCollection<ItemPart> hidden)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(hidden);
+        return item.End is { } end && Themia.Sdk.Bases.Gauge.GaugeSegments.Warns(end.Role) ? end.Role
+            : item.Bar is { } bar && !hidden.Contains(ItemPart.Bar) && Themia.Sdk.Bases.Gauge.GaugeSegments.Warns(bar.Role) ? bar.Role
+            : ColourRole.TextSecondary;
+    }
+
     /// <summary>[S-19941] The name's lines over <paramref name="value"/>: one where the value takes the cell's second, else both.</summary>
     public static int NameLinesOver(string value) => string.IsNullOrEmpty(value) ? NameLines : 1;
 
