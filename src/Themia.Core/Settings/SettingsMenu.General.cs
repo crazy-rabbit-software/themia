@@ -75,9 +75,9 @@ public static partial class SettingsMenu
             () => host.Mutate(s => s.Preferences.DesktopIconSize = value, relayout: true));
         lines.Add(new SettingsChoice(Keys.DesktopIconSize, Str.Desktop_Icons_Size.Text(), Glyphs.View,
         [
-            Size(DesktopIconSize.Large, Str.Desktop_Icons_Large),
-            Size(DesktopIconSize.Medium, Str.Desktop_Icons_Medium),
             Size(DesktopIconSize.Small, Str.Desktop_Icons_Small),
+            Size(DesktopIconSize.Medium, Str.Desktop_Icons_Medium),
+            Size(DesktopIconSize.Large, Str.Desktop_Icons_Large),
         ]));
 
         // [S-13970] The desktop's icon layout, beside the size and as it is: one choice for the whole desktop (every view,
