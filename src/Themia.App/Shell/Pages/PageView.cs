@@ -471,40 +471,42 @@ internal sealed partial class PageView : ContentControl, IInputPage
 
     /// <summary>
     /// [S-2304] Rows as cards 4 apart; [S-2311] the preview bare, no card round it; [S-2318] a row that only acts
-    /// its button alone, 8 under the card before it, the next such beside it 8 apart (Karpo's §578), what is said
-    /// of how it went under it.
+    /// its button alone, an entry of its own ([S-20129]): the first 8 under the card before it, the next such under it,
+    /// never beside it; what is said of how it went under it.
     /// </summary>
     private void AddCards(IReadOnlyList<PageRow> rows, bool inside)
     {
-        StackPanel? feet = null;
+        Border? foot = null;
         foreach (var card in SettingsRows.Cards(rows, r => r.Kind))
         {
             if (card[0] is var lead && CommandField.Foot(lead) && AskOf(lead) is null && card.Skip(1).All(r => r.Kind == SettingsRowKind.Note))
             {
-                if (feet is null)
+                foot = new Border
                 {
-                    feet = new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = P.FootGap,
-                        Margin = new Thickness(0, P.FootGap - P.CardGap, 0, P.CardGap),
-                    };
-                    Children.Add(feet);
-                }
-
-                feet.Children.Add(new Border { Child = CommandField.FootButton(lead), Tag = lead.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) });
+                    Child = CommandField.FootButton(lead),
+                    Tag = lead.Key + "#row",
+                    CornerRadius = new CornerRadius(P.CardRadius),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(0, foot is null ? P.FootGap - P.CardGap : 0, 0, 0),
+                };
+                Children.Add(foot);
                 foreach (var note in card.Skip(1).Where(n => n.Text.Length > 0))
                 {
                     var words = CaptionText(note.Text, note.Danger);
                     words.Margin = new Thickness(P.Label, 0, P.EndInset, P.CardGap);
                     Children.Add(words);
-                    feet = null;
                 }
 
                 continue;
             }
 
-            feet = null;
+            if (foot is not null)
+            {
+                // The last button stands as far from the card after it as the first from the card before.
+                foot.Margin = new Thickness(0, foot.Margin.Top, 0, P.FootGap - P.CardGap);
+                foot = null;
+            }
+
             Children.Add(Kept(card, inside));
         }
     }
