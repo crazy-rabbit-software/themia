@@ -4,7 +4,8 @@
     "notifications.part.title",
     "notifications.part.subtitle",
     "notifications.part.note",
-    "notifications.part.end"
+    "notifications.part.end",
+    "notifications.head.count"
   ],
   "panels.notifications.allow": "Allow",
   "panels.notifications.clearAll": "Clear all",
@@ -24,5 +25,9 @@
   "notifications.part.title": "Title",
   "notifications.part.subtitle": "Message",
   "notifications.part.note": "App",
-  "notifications.part.end": "Time"
+  "notifications.part.end": "Time",
+  "notifications.head.count": {
+    "one": "{count} notification",
+    "other": "{count} notifications"
+  }
 }

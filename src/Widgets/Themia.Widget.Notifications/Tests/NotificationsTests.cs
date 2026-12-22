@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -47,6 +48,20 @@ public sealed class NotificationsTests
     }
 
     [Fact]
+    public void S20437_the_search_finds_a_notification_by_its_app_its_title_and_its_text()
+    {
+        var items = NotificationsSpec.Items(Sample, byApp: false);
+
+        Assert.Equal(["2"], KitSearch.Found(items, "outlook").Select(i => i.Id));
+        Assert.Equal(["1"], KitSearch.Found(items, "SKETCHES").Select(i => i.Id));
+        Assert.Equal(["3"], KitSearch.Found(items, "chat team").Select(i => i.Id));
+        Assert.Empty(KitSearch.Found(items, "invoice"));
+
+        // A sender Windows gives no name is found by the one the item shows.
+        Assert.Contains("4", KitSearch.Found(items, NotificationRules.FallbackName("mail")).Select(i => i.Id));
+    }
+
+    [Fact]
     public void S16970_a_new_list_is_five_items_and_leaves_the_apps_name_out()
     {
         var config = new NotificationsConfig();
@@ -54,9 +69,9 @@ public sealed class NotificationsTests
 
         // [S-17470] [S-19996] A new List is Dense: the app's 24 icon beside two lines, 40 a notification, five ([S-19929]); Regular 60.
         Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (config.Style, ((IItemList)config).Arrangement));
-        Assert.Equal(new SizeDip(300, 5 * 40), new NotificationsModule().Descriptor.Sizing(config).Natural);
-        Assert.Equal(5 * 60, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Density = ItemDensity.Regular }).Natural.Height);
-        Assert.Equal(5 * 30, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.Table, ColumnTitles = false }).Natural.Height);
+        Assert.Equal(new SizeDip(300, HeadLayout.NaturalBand + (5 * 40)), new NotificationsModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal(HeadLayout.NaturalBand + (5 * 60), new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Density = ItemDensity.Regular }).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (5 * 30), new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.Table, ColumnTitles = false }).Natural.Height);
 
         var wild = new NotificationsConfig { Density = (ItemDensity)9 };
         Assert.NotEmpty(wild.Repair());
