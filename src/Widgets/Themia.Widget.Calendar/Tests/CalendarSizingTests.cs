@@ -31,8 +31,7 @@ public sealed class CalendarSizingTests
         // [S-17796] Its least is its first item in view: the day's heading and one event's row (at 30 only the heading showed).
         Assert.Equal((260d, 60d), (Of(config).Min.Width, Of(config).Min.Height));
         Assert.Equal(2 * 40, Of(new CalendarAgendaConfig { Lines = 2 }).Min.Height);
-        Assert.Equal(60, Of(new CalendarAgendaConfig { Rows = 1 }).Natural.Height);
-        Assert.Equal(4 * 40, Of(new CalendarAgendaConfig { Rows = 4, Lines = 2 }).Natural.Height);
+        Assert.Equal(6 * 40, Of(new CalendarAgendaConfig { Lines = 2 }).Natural.Height);
         Assert.Equal(277, Of(config).FitHeight(277));
     }
 
@@ -248,8 +247,7 @@ public sealed class CalendarSizingTests
         var sizing = Of(config);
         Assert.Equal(new SizeDip(300, CalendarSizing.LineBand + (5 * 30)), sizing.Natural);
         Assert.Equal(new SizeDip(260, CalendarSizing.LineBand + 30), sizing.Min);
-        Assert.Equal(CalendarSizing.LineBand + (8 * 30), Of(new CalendarDayConfig { Rows = 8 }).Natural.Height);
-        Assert.Equal([CalendarSetting.DayRows], config.ShownSettings);
+        Assert.Empty(config.ShownSettings);
         Assert.Empty(new CalendarDayConfig { Style = DayStyle.Timeline }.ShownSettings);
     }
 
@@ -268,18 +266,15 @@ public sealed class CalendarSizingTests
     [Fact]
     public void S11540_settings_out_of_range_are_repaired_and_a_copy_keeps_them()
     {
-        var agenda = new CalendarAgendaConfig { Rows = 40, Lines = 3 };
+        var agenda = new CalendarAgendaConfig { Lines = 3 };
         Assert.NotEmpty(agenda.Repair());
-        Assert.Equal((20, 2), (agenda.Rows, agenda.Lines));
-        var strip = new CalendarStripConfig { WeekRows = 99 };
-        Assert.NotEmpty(strip.Repair());
-        Assert.Equal(12, strip.WeekRows);
+        Assert.Equal(2, agenda.Lines);
 
-        var copy = (CalendarStripConfig)new CalendarStripConfig { WeekFrom = WeekFirstDay.Today, WeekRows = 5 }.Clone();
-        Assert.Equal((WeekFirstDay.Today, 5), (copy.WeekFrom, copy.WeekRows));
+        var copy = (CalendarStripConfig)new CalendarStripConfig { WeekFrom = WeekFirstDay.Today }.Clone();
+        Assert.Equal(WeekFirstDay.Today, copy.WeekFrom);
         Assert.Equal(WeekFirstDay.Today, ((CalendarWeekConfig)new CalendarWeekConfig { WeekFrom = WeekFirstDay.Today }.Clone()).WeekFrom);
         Assert.Equal(MonthStyle.Events, ((CalendarWidgetConfig)new CalendarWidgetConfig { Style = MonthStyle.Events }.Clone()).Style);
-        Assert.Equal((DayStyle.Timeline, 7), ((CalendarDayConfig)new CalendarDayConfig { Style = DayStyle.Timeline, Rows = 7 }.Clone()) is var d ? (d.Style, d.Rows) : default);
+        Assert.Equal(DayStyle.Timeline, ((CalendarDayConfig)new CalendarDayConfig { Style = DayStyle.Timeline }.Clone()).Style);
         Assert.True(((CalendarYearConfig)new CalendarYearConfig { HiddenParts = [] }.Clone()).DrawsNumbers);
     }
 

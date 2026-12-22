@@ -26,12 +26,17 @@ chip's times still shorten with the column, as text does). How many of the same 
 week's hours, a week's days, the events a month day lists) is the card's (owner, 2026-11-20: "Anything that's just
 'how many of the same item' (days, hours, weeks, processes) follows the card's size", [S-14410]): the card shows as
 many as it holds at their optimal, stretched to fill it, every axis taking every grid cell ([S-14500]); no menu line
-sets the count and a resize stores none ([S-14502]); a list's Rows stay a setting, its natural height.
+sets the count and a resize stores none ([S-14502]); a list's rows are its card's too ([S-20045]).
 
-- **[S-11540]** **Agenda**: `Rows` (1..20, a new one 6) and `Lines` (1, a new one, or 2: the span,
+- **[S-20045]** **No calendar sets how many rows its list shows** (owner, 2026-12-22, WR-124: "the amount visible is always just
+  dictated by the size of the container/widget."): the agenda's Rows, the day list's Rows and the week strip's Rows are gone;
+  a new card stands six, five and three, and its size decides how many are seen (the agenda an `ICardRows`, root [S-19929]).
+  A stored `rows` or `weekRows` is an unknown key, dropped on load; the card keeps its size. Tests `CalendarMenuTests.S11545_S19200_S20045_`,
+  `CalendarHostTests.S14502_`.
+- **[S-11540]** **Agenda**: six rows new ([S-20045]) and `Lines` (1, a new one, or 2: the span,
   where and who on the second) on the kit's rows contract ([S-2440], `IKitRows`; the schedule look's
-  rows, [S-11541]): its natural height is its rows at their optimal, 260..520 wide (a new one 300); Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]);
-  one column at every width, the pages holding the rows the card holds (a day's heading takes a row). Its Style lines add Rows and Lines after the range and the count.
+  rows, [S-11541]): its natural height is its rows at their optimal, 260..520 wide (a new one 300); the card shows the rows it reaches at their one size, and a resize stores none ([S-14500], [S-14502], [S-14810]);
+  one column at every width, the pages holding the rows the card holds (a day's heading takes a row). Its Layout lines add Lines after the range and the count.
 - **[S-11542]** **Year**: twelve months, a square a day (8; a new one's) or, with **Day numbers** on (its
   part `dayNumbers`, hidden on a new card, in the Details card, [S-19003]), the day numbers under the weekday letters (a Caption line a day): natural (and
   least) 4 × 3 months' cells, 320 × 240 and 520 × 450 (`CalendarSizing.Year`, `YearCell`, `YearSizing`). The card's size
@@ -174,7 +179,7 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
   [S-12815]): the days stand from its left edge at their one column ([S-15780]), touching, each its
   head (its weekday, its number) at the card's inset over the room its marks take at most ([S-2282]: three, then "+n");
   the strip's band ends on a grid line (`CalendarSizing.StripBand`, 100 on the default grid) and the chosen day's
-  **Rows** (1..12, a new one 3; Style line) stand right under it as the agenda's one-line rows ([S-2285]), the last cut
+  rows (three in a new one, [S-20045]) stand right under it as the agenda's one-line rows ([S-2285]), the last cut
   by the card's foot: one height for the config, a 40 column a day at its optimal (a new one's seven days 280), as many
   days as the card's width reaches, the last cut by its right edge, and the rows its height reaches ([S-14410], [S-14502]: none stored by a
   resize). Under a state's row the strip starts right under it. Before, the strip stood in the inset with 8 under it,
@@ -223,8 +228,8 @@ sets the count and a resize stores none ([S-14502]); a list's Rows stay a settin
   (the first day of the week, named, or Today); the agenda's
   **Date range** (Today, Today and tomorrow, 3, 7 or 30 days, and Custom…, which asks for 1 to 365
   days and holds the dot while the range is none of the others; the line shows the range) and
-  **Agenda events** (1 to 100, asked for as text, [S-3726]), Rows and Lines ([S-11540]); the month's Events as
-  ([S-11544]); the year's Day numbers ([S-11542]); the week strip's Rows ([S-11545], [S-19200]); the week and the week strip
+  **Agenda events** (1 to 100, asked for as text, [S-3726]), Lines ([S-11540]); the month's Events as
+  ([S-11544]); the year's Day numbers ([S-11542]); the week and the week strip
   their **Starts on**. A day's and a week's hours, a week's days and a month day's events are the card's
   ([S-14410]): no line. Then the calendar widgets'
   **Accounts** block, each account's **Calendars** under it (`OfficeMenuLines.CalendarAccounts`, [S-561], [S-20030]) and, after a divider,
@@ -338,7 +343,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   week's Strip style it was, a widget of its own because it shows other content than the columns (the chosen day's
   events, not the week's). Its config (`CalendarStripConfig`) shares the week's days with the week
   (`CalendarWeekDaysConfig`: `weekFrom`, **Starts on**, the week's span, paging, keys and links, the selected date
-  published and followed) and adds **Rows** (`weekRows`, 1..12, a new one 3); its face is [S-11545] unchanged (the seven
+  published and followed); its face is [S-11545] unchanged (the seven
   days' heads and marks sharing the width, the chosen day's rows under them), 280 × 230 new, 40 a column least, 120 at
   its largest. Add places it after the Week; the gallery's Calendar & mail tab under the Month. No style. Tests
   `CalendarKindsTests.S19200_`, `CalendarSizingTests.S11545_S19200_`, `CalendarMenuTests.S11545_S19200_`,
@@ -353,7 +358,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 - **[S-17686]** **Day** (`calendarDay`): one day, today until paged. Styles **List** (a new one's: the day's events as the
   agenda's one-line rows, all-day first then by start, "+n" on the last row when more, the first row on the period line's
   foot (40 under the card's top, a grid line) so a new one's last row ends on the card's foot, and a day of nothing its
-  sentence as that first row, one of the list's items, [S-14260]; **Rows** 1..12, a new one 5: 300 × 190) and **Timeline** (the all-day band over the hours, [S-11543]). Tests `CalendarKindsTests.S17686_`,
+  sentence as that first row, one of the list's items, [S-14260]; five rows new, [S-20045]: 300 × 190) and **Timeline** (the all-day band over the hours, [S-11543]). Tests `CalendarKindsTests.S17686_`,
   `CalendarSizingTests.S17686_`.
 - **[S-17687]** **Year** (`calendarYear`): its twelve months at their one cell size, the room at the right empty
   ([S-15780], [S-16438]); **Day numbers** its one line. 320 × 280 new. Test `CalendarKindsTests.S17687_`.

@@ -85,9 +85,9 @@ public sealed class CalendarHostTests
     [Fact]
     public void S19200_the_week_strip_round_trips_through_json()
     {
-        var json = System.Text.Json.JsonSerializer.Serialize<WidgetConfig>(new CalendarStripConfig { WeekFrom = WeekFirstDay.Today, WeekRows = 7 }, StateJson.WidgetConfig);
+        var json = System.Text.Json.JsonSerializer.Serialize<WidgetConfig>(new CalendarStripConfig { WeekFrom = WeekFirstDay.Today }, StateJson.WidgetConfig);
         var back = Assert.IsType<CalendarStripConfig>(System.Text.Json.JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-        Assert.Equal((new WidgetId("calendarStrip"), WeekFirstDay.Today, 7), (back.Kind, back.WeekFrom, back.WeekRows));
+        Assert.Equal((new WidgetId("calendarStrip"), WeekFirstDay.Today), (back.Kind, back.WeekFrom));
         Assert.Empty(back.Repair());
     }
 
@@ -103,6 +103,14 @@ public sealed class CalendarHostTests
         {
             Assert.Contains(parsed.Repairs, r => r.Contains($"unknown config key '{key}'", StringComparison.Ordinal));
         }
+
+        // [S-20045] Nor how many rows a calendar's list shows.
+        foreach (var (kind, key) in new[] { ("calendarStrip", "weekRows"), ("calendarDay", "rows"), ("calendarAgenda", "rows") })
+        {
+            var stored = StateDocument.Parse(StateWith(new WidgetId(kind), $$"""{"kind":"{{kind}}","{{key}}":4}""").ToJsonString());
+            Assert.Equal(ParseRefusal.None, stored.Refusal);
+            Assert.Contains(stored.Repairs, r => r.Contains($"unknown config key '{key}'", StringComparison.Ordinal));
+        }
     }
 
     [Fact]
@@ -111,7 +119,7 @@ public sealed class CalendarHostTests
         var state = AppState.CreateDefault();
         var week = WidgetInstance.Create(Strip, new FracRect(0.1, 0.1, 0.2, 0.2));
         week.Id = "week";
-        week.Config = new CalendarStripConfig { WeekFrom = WeekFirstDay.Today, WeekRows = 5 };
+        week.Config = new CalendarStripConfig { WeekFrom = WeekFirstDay.Today };
         var agenda = WidgetInstance.Create(Agenda, new FracRect(0.4, 0.1, 0.2, 0.2));
         agenda.Id = "agenda";
         agenda.Config = new CalendarAgendaConfig { AgendaDays = 2 };
@@ -122,7 +130,6 @@ public sealed class CalendarHostTests
         T Of<T>(string id) => Assert.IsType<T>(parsed.State!.Views[0].Widgets.First(w => w.Id == id).Config);
 
         var w = Of<CalendarStripConfig>("week");
-        Assert.Equal(5, w.WeekRows);
         Assert.Equal(WeekFirstDay.Today, w.WeekFrom);
         Assert.Equal(new CalendarPeriod(w.EffectiveWeekStart, CalendarPeriod.WeekDefaultDays, WeekFirstDay.Today), w.Period);
         Assert.Equal(2, Of<CalendarAgendaConfig>("agenda").AgendaDays);

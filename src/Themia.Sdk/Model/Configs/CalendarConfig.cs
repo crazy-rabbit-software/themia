@@ -44,17 +44,11 @@ public enum CalendarSetting
     /// <summary>[S-571] Agenda: how many entries.</summary>
     AgendaCount,
 
-    /// <summary>[S-11540] Agenda: its rows and their lines.</summary>
-    AgendaRows,
+    /// <summary>[S-11540] Agenda: its rows' lines.</summary>
+    AgendaLines,
 
     /// <summary>[S-11543] Day: the hours its grid shows.</summary>
     DayHours,
-
-    /// <summary>[S-17686] Day: the list's rows (a new card's height).</summary>
-    DayRows,
-
-    /// <summary>[S-11545] Week: the chosen day's rows under the strip.</summary>
-    WeekRows,
 }
 
 /// <summary>

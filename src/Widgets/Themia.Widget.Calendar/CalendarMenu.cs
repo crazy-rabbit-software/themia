@@ -56,14 +56,8 @@ internal static class CalendarMenu
     /// <summary>[S-3601] A kind's own lines for one setting: what it shows and so how large it is ([S-11540]..[S-11546], [S-17683]).</summary>
     private static IEnumerable<SettingsLine> StyleLines(WidgetMenuLines menu, CalendarKindConfig config, CalendarSetting setting) => (setting, config) switch
     {
-        // [S-11540] The agenda's rows and their lines (the kit's rows contract).
-        (CalendarSetting.AgendaRows, CalendarAgendaConfig agenda) => KitMenuLines.Rows(menu, agenda),
-
-        // [S-11545] The chosen day's rows under the week strip (the height follows).
-        (CalendarSetting.WeekRows, CalendarStripConfig week) => [KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), CalendarSizing.ClampWeekRows(week.WeekRows), 1, CalendarSizing.MaxWeekRows, 1, v => week.WeekRows = v)],
-
-        // [S-17686] The day's list's rows (the height follows).
-        (CalendarSetting.DayRows, CalendarDayConfig day) => [KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), CalendarSizing.ClampWeekRows(day.Rows), 1, CalendarSizing.MaxWeekRows, 1, v => day.Rows = v)],
+        // [S-11540] The agenda's rows' lines (the kit's rows contract; no Rows line, [S-20045]).
+        (CalendarSetting.AgendaLines, CalendarAgendaConfig agenda) => KitMenuLines.Rows(menu, agenda),
 
         // [S-3637] Where the week's days start (the week's and the week strip's).
         (CalendarSetting.WeekFrom, CalendarWeekDaysConfig week) =>
