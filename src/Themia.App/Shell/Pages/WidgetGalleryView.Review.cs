@@ -593,21 +593,6 @@ internal sealed partial class WidgetGalleryView
         _ => (ColourRole.Solid, ColourRole.TextPrimary),
     });
 
-    private static Border Pill(string text, (ColourRole Fill, ColourRole Ink) look)
-    {
-        var words = Fluent.Text(FamilyType.Caption);
-        words.Text = text;
-        words.Foreground = Family.Brush(look.Ink);
-        return new Border
-        {
-            Child = words,
-            Background = Family.Brush(look.Fill),
-            CornerRadius = new CornerRadius(FamilyShape.Radius),
-            Padding = new Thickness(Fluent.Space2, 0, Fluent.Space2, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-    }
-
     private static TextBlock PriorityWords(ReviewPriority priority)
     {
         var words = Fluent.Text(priority == ReviewPriority.High ? FamilyType.BodyStrong : FamilyType.Body, priority == ReviewPriority.Low ? "TextFillColorSecondaryBrush" : "TextFillColorPrimaryBrush");
