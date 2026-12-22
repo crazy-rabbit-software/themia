@@ -38,5 +38,6 @@
   "widgetsB.settings.folder.openWith.label": "เปิดรายการด้วย",
   "widgetsB.settings.folder.reverse.label": "กลับลำดับ",
   "widgetsB.settings.folder.singleClick": "คลิกครั้งเดียว",
-  "widgetsB.settings.folder.sortBy.label": "เรียงลำดับตาม"
+  "widgetsB.settings.folder.sortBy.label": "เรียงลำดับตาม",
+  "recentFiles.remove": "เอาออกจากรายการ"
 }

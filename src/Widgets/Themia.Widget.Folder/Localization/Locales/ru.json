@@ -44,5 +44,6 @@
   "widgetsB.settings.folder.openWith.label": "Открывать элементы",
   "widgetsB.settings.folder.reverse.label": "Обратный порядок",
   "widgetsB.settings.folder.singleClick": "Одним щелчком",
-  "widgetsB.settings.folder.sortBy.label": "Сортировка"
+  "widgetsB.settings.folder.sortBy.label": "Сортировка",
+  "recentFiles.remove": "Убрать из списка"
 }

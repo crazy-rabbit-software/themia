@@ -18,7 +18,7 @@ using Themia.Widget.Folder;
 namespace Themia.App.Widgets;
 
 /// <summary>[S-1329]..[S-1331] Opening, the menus, the clipboard, delete, rename, new, search.</summary>
-internal sealed partial class FolderView
+internal partial class FolderView
 {
     /// <summary>Opening more than this many at once asks nothing, it just stops: a stray Ctrl+A, Enter is not forty windows.</summary>
     private const int OpenAtMost = 15;
@@ -85,7 +85,7 @@ internal sealed partial class FolderView
             return;
         }
 
-        _widgetHost.FileOps.Open(entry.FullPath);
+        _source.Open(entry);
     }
 
     private void OpenSelection()
@@ -100,7 +100,7 @@ internal sealed partial class FolderView
 
         foreach (var entry in selected.Take(OpenAtMost))
         {
-            _widgetHost.FileOps.Open(entry.FullPath);
+            _source.Open(entry);
         }
     }
 
@@ -150,7 +150,7 @@ internal sealed partial class FolderView
             else if (content.VirtualFiles > 0)
             {
                 _widgetHost.FileClipboard.SaveVirtualFiles(destination);
-                Reload(force: false);
+                _source.Refresh();
             }
         }
         catch (Exception ex)
@@ -160,6 +160,19 @@ internal sealed partial class FolderView
     }
 
     // ---- delete ---------------------------------------------------------------------------------
+
+    /// <summary>[S-20253] The Delete key: the Recycle Bin (it asks), or off the list where that is what the list offers.</summary>
+    private void DeleteOrRemove()
+    {
+        if (_config.Use.HasFlag(FileListUse.Edit))
+        {
+            _ = DeleteSelectionAsync();
+        }
+        else if (_config.Use.HasFlag(FileListUse.Remove) && !_selection.IsEmpty)
+        {
+            _source.Remove(_selection.Selected);
+        }
+    }
 
     /// <summary>[S-1330] Delete: asks first, then the Recycle Bin through the shell. Never permanent.</summary>
     private async Task DeleteSelectionAsync()
@@ -199,7 +212,7 @@ internal sealed partial class FolderView
 
     private void RenameSelection()
     {
-        if (_selection.Count != 1 || _visuals.FirstOrDefault(v => _selection.IsSelected(v.Entry.FullPath)) is not { } visual)
+        if (!_config.Use.HasFlag(FileListUse.Edit) || _selection.Count != 1 || _visuals.FirstOrDefault(v => _selection.IsSelected(v.Entry.FullPath)) is not { } visual)
         {
             return;
         }
@@ -340,7 +353,7 @@ internal sealed partial class FolderView
         if (CurrentPath.Length > 0 && _widgetHost.FileOps.NewFolder(CurrentPath) is { } created)
         {
             _renameAfterLoad = created;
-            Reload(force: false);
+            _source.Refresh();
         }
     }
 
@@ -349,7 +362,7 @@ internal sealed partial class FolderView
         if (CurrentPath.Length > 0 && _widgetHost.FileOps.NewFile(CurrentPath, template) is { } created)
         {
             _renameAfterLoad = created;
-            Reload(force: false);
+            _source.Refresh();
         }
     }
 
@@ -416,7 +429,9 @@ internal sealed partial class FolderView
             command => command == FileCommand.OpenWith && single is { } file ? OpenWithEntries(file.FullPath) : [],
             OpensFolder: single is { IsDirectory: true });
 
-        return FileMenuEntries.Of(FolderMenu.Item(selected, Navigates, _widgetHost.FileClipboard.HasFiles), target);
+        return [.. FolderMenu.Item(selected, Navigates, _widgetHost.FileClipboard.HasFiles, _config.Use).Select(line => line.Command == FileCommand.RemoveFromList
+            ? new ItemMenuEntry(Glyphs.Clear, FolderStr.RecentFiles_Remove.Text(), () => _source.Remove(paths), Shortcut: FileMenu.Accelerator(FileCommand.Delete))
+            : FileMenuEntries.Entry(line, target))];
     }
 
     /// <summary>[S-6416] "Open with" for one file: the shared submenu.</summary>
@@ -487,10 +502,11 @@ internal sealed partial class FolderView
         var here = CurrentPath;
         var facts = new FolderBackgroundFacts(
             HasPath: here.Length > 0,
-            Listed: here.Length > 0 && _snapshot.Status is FolderListingStatus.Ok or FolderListingStatus.Empty,
+            Listed: here.Length > 0 && _source.Snapshot.Status is FolderListingStatus.Ok or FolderListingStatus.Empty,
             HasItems: _shown.Count > 0,
             ClipboardHasFiles: _widgetHost.FileClipboard.HasFiles,
-            CanGoUp: Navigates && _history.CanGoUp);
+            CanGoUp: Navigates && _place?.History.CanGoUp == true,
+            Place: _config.Use.HasFlag(FileListUse.Place));
         var target = new FileMenuTarget(
             FileMenuPlace.Folder,
             command => RunBackgroundCommand(command, here),
@@ -528,7 +544,7 @@ internal sealed partial class FolderView
                 _ = PasteAsync(here);
                 break;
             case FileCommand.Refresh:
-                Reload(force: false);
+                _source.Refresh();
                 break;
             case FileCommand.CopyAsPath:
                 FileMenuEntries.CopyAsPath([here]);
@@ -590,7 +606,7 @@ internal sealed partial class FolderView
             var named = _selection.Focus is { } focus && selected.FirstOrDefault(e => string.Equals(e.FullPath, focus, StringComparison.OrdinalIgnoreCase)) is { Name.Length: > 0 } focused
                 ? focused
                 : selected[0];
-            var name = FileMenu.ZipName(named.Name, named.IsDirectory, _snapshot.Entries.Select(e => e.Name));
+            var name = FileMenu.ZipName(named.Name, named.IsDirectory, _source.Snapshot.Entries.Select(e => e.Name));
             var zip = await _widgetHost.Folders.CompressAsync([.. selected.Select(e => e.FullPath)], Path.Combine(here, name)).ConfigureAwait(true);
 
             if (zip is null)
@@ -602,7 +618,7 @@ internal sealed partial class FolderView
             if (!_detached && string.Equals(here, CurrentPath, StringComparison.OrdinalIgnoreCase))
             {
                 _renameAfterLoad = zip;
-                Reload(force: false);
+                _source.Refresh();
             }
         }
         catch (Exception ex)
@@ -622,21 +638,22 @@ internal sealed partial class FolderView
         {
             // [S-1326] What the head has no room for ([S-6710]: two buttons at most): Forward and Home where they can act.
             List<WidgetAction> actions = [];
-            if (Navigates)
+            if (_place is { } place)
             {
-                if (_history.CanGoForward)
+                if (Navigates && place.History.CanGoForward)
                 {
                     actions.Add(new(Glyphs.Forward, FolderStr.Folder_Forward.Text(), GoForward));
                 }
 
-                if (!_history.AtHome)
+                if (Navigates && !place.History.AtHome)
                 {
                     actions.Add(new(Glyphs.Home, FolderStr.WidgetsB_Folder_HomeTip.Text(), GoHome));
                 }
+
+                actions.Add(new(Glyphs.OpenExternal, Str.Folder_OpenInExplorer.Text(), () => _widgetHost.FileOps.Open(CurrentPath)));
             }
 
-            actions.Add(new(Glyphs.OpenExternal, Str.Folder_OpenInExplorer.Text(), () => _widgetHost.FileOps.Open(CurrentPath)));
-            actions.Add(new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => Reload(force: false)));
+            actions.Add(new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => _source.Refresh()));
             return actions;
         }
     }

@@ -48,5 +48,6 @@
   "widgetsB.settings.folder.openWith.label": "فتح العناصر بـ",
   "widgetsB.settings.folder.reverse.label": "ترتيب عكسي",
   "widgetsB.settings.folder.singleClick": "نقرة واحدة",
-  "widgetsB.settings.folder.sortBy.label": "الفرز حسب"
+  "widgetsB.settings.folder.sortBy.label": "الفرز حسب",
+  "recentFiles.remove": "إزالة من القائمة"
 }

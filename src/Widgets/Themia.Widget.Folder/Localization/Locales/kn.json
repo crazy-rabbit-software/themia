@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "ಐಟಂಗಳನ್ನು ಇದರಲ್ಲಿ ತೆರೆ",
   "widgetsB.settings.folder.reverse.label": "ಹಿಮ್ಮುಖ ಕ್ರಮ",
   "widgetsB.settings.folder.singleClick": "ಒಂದೇ ಕ್ಲಿಕ್",
-  "widgetsB.settings.folder.sortBy.label": "ಇದರಂತೆ ವಿಂಗಡಿಸು"
+  "widgetsB.settings.folder.sortBy.label": "ಇದರಂತೆ ವಿಂಗಡಿಸು",
+  "recentFiles.remove": "ಪಟ್ಟಿಯಿಂದ ತೆಗೆದುಹಾಕು"
 }

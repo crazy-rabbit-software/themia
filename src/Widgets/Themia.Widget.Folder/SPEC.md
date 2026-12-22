@@ -13,20 +13,35 @@ the shell's operations ([S-1330], [S-1331], `IWidgetHost.FileOps`), drops and vi
 tests' rule ([S-1336]).
 
 Owning files: everything in this folder: `FolderModule.cs` (descriptor, view factory, menu lines,
-JSON context), `FolderConfig.cs` (with its styles, sizes, sort and navigation), `FolderView.cs` (the
-listing and the watch through `IWidgetHost.Folders`, navigation) with `.Render.cs` (the ladder, rows,
+JSON context), `FileListConfig.cs` (every file list's settings: styles, sizes, sort, columns, parts, what may be done with
+its files) and `FolderConfig.cs` (the folder's own), `FileListSource.cs` (where the files come from) with `FolderSource.cs`
+(the listing, the watch and git through `IWidgetHost.Folders`, navigation), `FolderView.cs` (the one view) with
+`.Render.cs` (the ladder, rows,
 tiles, icons through `IWidgetHost.FileIcons`), `.Input.cs` (pointer, keys, selection, drag
-out through `IWidgetHost.FileOps`, drops) and `.Commands.cs` (Explorer's menus through
+out through `IWidgetHost.FileOps`), `.Drop.cs` (drops into a folder) and `.Commands.cs` (Explorer's menus through
 `IWidgetHost.ExplorerMenus`, the file operations and clipboard through `IWidgetHost.FileOps` and
 `IWidgetHost.FileClipboard`), its rules (`FolderColumns`, `FolderFilter`, `FolderGesture`, `FolderHistory`,
-`FolderLayout`, `FolderMenu`, `FolderRules`, `FolderSelection`), `FolderPropertiesMenu.cs` (its
-properties-menu lines: the folder through the SDK's `PickFolder`), `Preview/` (Debug renders: `--state
+`FolderLayout`, `FolderMenu`, `FolderRules`, `FolderSelection`), `FileListMenu.cs` (the page's lines every file list has)
+and `FolderPropertiesMenu.cs` (the folder's own: the folder through the SDK's `PickFolder`), `Preview/` (Debug renders: `--state
 web|wallpapers`, Windows' own folders; `--render menu`'s folder menus through `IWidgetPreviewMenus`),
-`Localization/Locales/` (its own `FolderStr`, 30 languages, its style names included). Tests:
+`Localization/Locales/` (its own `FolderStr`, 40 languages, its style names included). Tests:
 `Tests/FolderBrowserTests.cs`, `FolderPressTests.cs`, `FolderMenuTests.cs`, `FolderPropertiesMenuTests.cs`, `FolderRulesTests.cs` (run
 by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are the module host's
 `FolderKindsTests` and `FolderHostTests`.
 
+- **[S-20250]** **One file list over a source** (owner, 2026-12-22: "recent files should be very similarly designed to folder,
+  just showing a query of files."; "try to make them more similar, with maybe differnt base settings. i want this so it makes
+  it easier for the user and also easier in terms of that it has the same look and feel for the whole application."). The
+  view (`FolderView`), its layout, its settings (`FileListConfig`) and its page's lines (`FileListMenu`) are one for every
+  kind that lists files; which files is its **source** (`FileListSource`), what may be done with them its config's
+  `FileListUse`: **Place** (one folder: paste, drop, new items, ZIP, Up, the folder's own Explorer window, path and
+  properties, dragging out moves), **Edit** (Cut, Rename, Delete), **Remove** (off the list). What a source cannot do is not
+  offered (WR-136): its line, key, column and setting are not there, never greyed; a list that is no folder takes no drop at
+  all. Every file list has: open, Open with, Open file location, Copy, Share, Copy as path, Properties, Windows' own menu,
+  the selection and its keys, dragging out (a copy or a link where the list is no folder), the head's search, List type,
+  Density, Item style and size, Columns, Column titles, extensions, Sort by, Open items with. The head is made and placed in
+  one method (`FolderView.PlaceHead`) and its height read from one (`FolderLayout.HeadBand`). Tests
+  `FolderMenuTests.S20250_`.
 - **[S-1320]** Settings (orig. S-14..S-24, S-58), one config for every style ([S-4121]): `Path` (empty = profile),
   `Columns` (ordered; default Size, Modified, Type; `Repair` drops unknown/repeats loudly),
   `Navigation` Explorer/Navigate, `ClickMode` (`ItemClickMode`, default Double), `Sort`/`Descending`,

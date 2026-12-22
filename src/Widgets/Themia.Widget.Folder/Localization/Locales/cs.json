@@ -43,5 +43,6 @@
   "widgetsB.settings.folder.openWith.label": "Otevírat položky",
   "widgetsB.settings.folder.reverse.label": "Obrácené pořadí",
   "widgetsB.settings.folder.singleClick": "Jedno kliknutí",
-  "widgetsB.settings.folder.sortBy.label": "Seřadit podle"
+  "widgetsB.settings.folder.sortBy.label": "Seřadit podle",
+  "recentFiles.remove": "Odebrat ze seznamu"
 }

@@ -38,5 +38,6 @@
   "widgetsB.settings.folder.openWith.label": "項目を開く方法",
   "widgetsB.settings.folder.reverse.label": "逆順",
   "widgetsB.settings.folder.singleClick": "シングルクリック",
-  "widgetsB.settings.folder.sortBy.label": "並べ替え"
+  "widgetsB.settings.folder.sortBy.label": "並べ替え",
+  "recentFiles.remove": "一覧から削除"
 }

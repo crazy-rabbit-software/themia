@@ -44,5 +44,6 @@
   "widgetsB.settings.folder.openWith.label": "Otwieraj elementy",
   "widgetsB.settings.folder.reverse.label": "Odwrotna kolejność",
   "widgetsB.settings.folder.singleClick": "Pojedyncze kliknięcie",
-  "widgetsB.settings.folder.sortBy.label": "Sortuj według"
+  "widgetsB.settings.folder.sortBy.label": "Sortuj według",
+  "recentFiles.remove": "Usuń z listy"
 }

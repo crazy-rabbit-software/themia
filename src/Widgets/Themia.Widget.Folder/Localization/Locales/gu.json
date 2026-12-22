@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "આઇટમ્સ આનાથી ખોલો",
   "widgetsB.settings.folder.reverse.label": "ઉલટો ક્રમ",
   "widgetsB.settings.folder.singleClick": "સિંગલ ક્લિક",
-  "widgetsB.settings.folder.sortBy.label": "આ પ્રમાણે સૉર્ટ કરો"
+  "widgetsB.settings.folder.sortBy.label": "આ પ્રમાણે સૉર્ટ કરો",
+  "recentFiles.remove": "સૂચિમાંથી દૂર કરો"
 }

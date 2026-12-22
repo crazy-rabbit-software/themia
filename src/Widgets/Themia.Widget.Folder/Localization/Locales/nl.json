@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "Items openen met",
   "widgetsB.settings.folder.reverse.label": "Omgekeerde volgorde",
   "widgetsB.settings.folder.singleClick": "Enkele klik",
-  "widgetsB.settings.folder.sortBy.label": "Sorteren op"
+  "widgetsB.settings.folder.sortBy.label": "Sorteren op",
+  "recentFiles.remove": "Uit lijst verwijderen"
 }

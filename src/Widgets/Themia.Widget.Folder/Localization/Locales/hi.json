@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "आइटम खोलें",
   "widgetsB.settings.folder.reverse.label": "उलटा क्रम",
   "widgetsB.settings.folder.singleClick": "सिंगल क्लिक",
-  "widgetsB.settings.folder.sortBy.label": "इसके अनुसार क्रमित करें"
+  "widgetsB.settings.folder.sortBy.label": "इसके अनुसार क्रमित करें",
+  "recentFiles.remove": "सूची से हटाएँ"
 }

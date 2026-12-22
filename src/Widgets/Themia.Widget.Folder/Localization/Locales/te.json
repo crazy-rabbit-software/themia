@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "అంశాలను దీనితో తెరువు",
   "widgetsB.settings.folder.reverse.label": "విలోమ క్రమం",
   "widgetsB.settings.folder.singleClick": "సింగిల్ క్లిక్",
-  "widgetsB.settings.folder.sortBy.label": "దీని ప్రకారం క్రమబద్ధీకరించు"
+  "widgetsB.settings.folder.sortBy.label": "దీని ప్రకారం క్రమబద్ధీకరించు",
+  "recentFiles.remove": "జాబితా నుండి తీసివేయి"
 }

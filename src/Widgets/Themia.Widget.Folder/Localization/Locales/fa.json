@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "باز کردن موارد با",
   "widgetsB.settings.folder.reverse.label": "ترتیب معکوس",
   "widgetsB.settings.folder.singleClick": "یک کلیک",
-  "widgetsB.settings.folder.sortBy.label": "مرتب‌سازی بر اساس"
+  "widgetsB.settings.folder.sortBy.label": "مرتب‌سازی بر اساس",
+  "recentFiles.remove": "برداشتن از فهرست"
 }

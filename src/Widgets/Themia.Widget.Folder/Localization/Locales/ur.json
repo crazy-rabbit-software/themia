@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "آئٹمز کھولیں",
   "widgetsB.settings.folder.reverse.label": "الٹی ترتیب",
   "widgetsB.settings.folder.singleClick": "سنگل کلک",
-  "widgetsB.settings.folder.sortBy.label": "ترتیب بلحاظ"
+  "widgetsB.settings.folder.sortBy.label": "ترتیب بلحاظ",
+  "recentFiles.remove": "فہرست سے ہٹائیں"
 }

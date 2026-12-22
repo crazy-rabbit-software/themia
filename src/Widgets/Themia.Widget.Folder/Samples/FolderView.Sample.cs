@@ -8,7 +8,7 @@ namespace Themia.App.Widgets;
 /// written under the temp folder (<see cref="SampleFiles"/>), so the picture shows ordinary names, the
 /// shell's stock icons, and never a name, path or picture of this PC.
 /// </summary>
-internal sealed partial class FolderView : IWidgetSample
+internal partial class FolderView : IWidgetSample
 {
     public Task ShowSampleAsync() => ShowFolderAsync(SampleFiles.Write("Documents", SampleFiles.Documents));
 

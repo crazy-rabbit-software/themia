@@ -48,7 +48,7 @@ public sealed class FolderModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => FolderPropertiesMenu.Lines(menu, (FolderConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new FolderView(host);
+    public FrameworkElement CreateView(IWidgetHost host) => FolderView.Of(host, new FolderSource(host), new FolderConfig());
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

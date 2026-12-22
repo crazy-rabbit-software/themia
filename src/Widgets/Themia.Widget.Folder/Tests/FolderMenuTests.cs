@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Xunit;
@@ -70,6 +71,31 @@ public sealed class FolderMenuTests
         Assert.Contains(FileCommand.PinToQuickAccess, Commands(folders));
         Assert.DoesNotContain(FileCommand.Paste, Commands(folders));
     }
+
+    [Fact]
+    public void S20250_a_list_that_is_no_folder_offers_nothing_that_needs_one()
+    {
+        var found = Commands(FolderMenu.Item([File("a.txt")], navigates: false, clipboardHasFiles: true, FileListUse.Edit));
+        Assert.Equal(
+            [
+                FileCommand.Cut, FileCommand.Copy, FileCommand.Rename, FileCommand.Share, FileCommand.Delete,
+                FileCommand.Open, FileCommand.OpenWith, FileCommand.OpenFileLocation,
+                FileCommand.CopyAsPath, FileCommand.Properties, FileCommand.Separator, FileCommand.ShowMoreOptions,
+            ],
+            found);
+        Assert.Equal(
+            [FileCommand.SelectAll, FileCommand.Separator, FileCommand.Refresh],
+            Commands(FolderMenu.Background(new FolderBackgroundFacts(HasPath: false, Listed: false, HasItems: true, ClipboardHasFiles: true, CanGoUp: false, Place: false))));
+    }
+
+    [Fact]
+    public void S20253_a_list_files_are_only_taken_off_never_touches_the_files()
+        => Assert.Equal(
+            [
+                FileCommand.Copy, FileCommand.Share, FileCommand.Open, FileCommand.OpenWith, FileCommand.OpenFileLocation,
+                FileCommand.RemoveFromList, FileCommand.CopyAsPath, FileCommand.Properties, FileCommand.Separator, FileCommand.ShowMoreOptions,
+            ],
+            Commands(FolderMenu.Item([File("a.txt")], navigates: false, clipboardHasFiles: false, FileListUse.Remove)));
 
     [Theory]
     [InlineData("setup.exe", true)]
