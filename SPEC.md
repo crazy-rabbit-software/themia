@@ -11288,6 +11288,8 @@ FullscreenWatch,DesktopIcons,DesktopFolderView,ShellClicks}.cs`; host in `Servic
 - **[S-929]** Resuming re-tracks and shows each surface, rebuilds its widgets from the state (each
   fires at once, so nothing shows pre-game data), unpauses the ticker and requests a display pass for
   any mode or monitor change the game made.
+- **[S-20082]** One surface that throws while it is suspended or resumed is logged and the others follow: a resume cut
+  short left the rest hidden with nothing suspended any more, so nothing brought them back, not even switching off.
 - **[S-20083]** **Every pause names itself in the log** (the owner, 2026-12-22: "pause during full screen apps is off
   but sometimes themia pauses regardless"): `PauseLog` (Core `Shell/PauseLog.cs`), scope `pause`, writes one line when a
   reason begins ("pause began: <reason>: <what was judged>") and one when it ends ("pause ended: …"), however often it
@@ -13633,6 +13635,13 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   Themia started in safe mode." with Start, and a sticky notice offers "Start widgets" (all of them;
   the start then counts as good) or a reset in ⚙ › Back up & reset ([S-3578]). Fails open: an unreadable counter
   is a normal start; a corrupt one starts over (logged).
+- **[S-20080]** A start is good once none of the surfaces **up now** still waits to lay out (`StartWatch.Surfaces`, asked
+  afresh when one lays out, is held by game mode, and after every display pass). The surfaces of the start used to be
+  counted down once: one closed before it was drawn (a display re-reported at sign-in) never answered, the good start stayed
+  on record as failed, and the third of those paused every widget. Tests `NoticesBootTests.S20080_`.
+- **[S-20081]** Safe mode ends when no paused card is left on any display, by "Start widgets" or by the cards' own Start:
+  the count is cleared and the notice goes. It used to end by the notice's button alone, so with the widgets started one by
+  one the next view switched to, and every later start, came up paused again. Test `NoticesBootTests.S20081_`.
 - **[S-891]** Widget error boundary (`WidgetCard.Fault`): a view that throws while created, bound,
   attached, given new settings, or on a tick is detached and replaced by an error card. The ticker
   routes the faults of subscriptions made inside a card's `CatchFaults` scope (Attach, ApplyConfig)

@@ -4,6 +4,7 @@ using Themia.App.Shell;
 using Themia.App.Shell.Config;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Storage;
 
 namespace Themia.App.Services;
@@ -207,6 +208,11 @@ internal sealed partial class AppHost
 
             window.CloseSurface();
             _windows.Remove(window);
+            if (!byId.ContainsKey(id))
+            {
+                PauseLog.Shared.Began(PauseReason.DisplayGone, $"{window.Monitor.GdiName} is no longer reported by Windows; its widgets are closed", id);
+            }
+
             Log.Info(Scope, $"closed the surface for {window.Monitor.GdiName}");
         }
 
@@ -230,6 +236,7 @@ internal sealed partial class AppHost
                 var window = new DesktopWindow(this, monitor);
                 _windows.Add(window);
                 ShowOrHold(window);
+                PauseLog.Shared.Ended(PauseReason.DisplayGone, $"{monitor.GdiName} is back; its widgets are built again", monitor.Id);
 
                 // The id is what the state file keys this display by; the log is the one place it is shown.
                 Log.Info(Scope, $"surface up for {monitor.GdiName} as '{monitor.Id}'");
@@ -253,6 +260,9 @@ internal sealed partial class AppHost
             window.EnsurePlacement();
             window.DisplaysPassed();
         }
+
+        // [S-20080] A surface this pass closed no longer holds the start open.
+        NoteSurfaces();
 
         // [S-5560]..[S-5562] A display gone or back, a work area changed: the desktop's items follow;
         // [S-854] on settled metrics only (a new surface settles when its root has loaded).

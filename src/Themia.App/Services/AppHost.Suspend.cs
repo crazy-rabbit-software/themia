@@ -168,10 +168,8 @@ internal sealed partial class AppHost
         // Edit mode on a hidden surface would hold a lease and a placement nobody can see.
         SetEditMode(false);
 
-        foreach (var window in _windows)
-        {
-            window.Suspend();
-        }
+        ForEachSurface(window => window.Suspend(), "suspend");
+        NoteSurfaces();
 
         // The z-order controller's hooks wake it on every z-order change on the desktop, a game's
         // included; with no surface visible it has nothing to look after. Start catches up on resume.
@@ -190,14 +188,30 @@ internal sealed partial class AppHost
         DesktopZOrder.Start(_dispatcher);
         Ticker.SetPaused(false);
 
-        foreach (var window in _windows)
-        {
-            window.Resume();
-        }
+        ForEachSurface(window => window.Resume(), "resume");
 
         // An exclusive full-screen game changes the display mode and back; a monitor may have been
         // plugged in or out meanwhile. The display pass is idempotent, so asking costs nothing.
         RequestDisplayPass();
+    }
+
+    /// <summary>
+    /// [S-20082] One surface that throws must not keep the others from following: a resume cut short left them hidden for
+    /// good, with nothing suspended any more and so nothing to resume, whatever the switch said.
+    /// </summary>
+    private void ForEachSurface(Action<DesktopWindow> step, string what)
+    {
+        foreach (var window in _windows)
+        {
+            try
+            {
+                step(window);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(Scope, $"could not {what} the surface for {window.Monitor.GdiName}", ex);
+            }
+        }
     }
 
     /// <summary>

@@ -60,6 +60,12 @@ internal interface IWidgetCardHost
     /// <summary>[S-12950] Whether Lock widgets is on (the card menu's line is checked while it is).</summary>
     bool WidgetsLocked => false;
 
+    /// <summary>[S-20081] A card safe mode paused was started: safe mode may be over.</summary>
+    void OnPausedCardStarted()
+    {
+        // ignore: a debug render has no safe mode to end
+    }
+
     /// <summary>[S-12951] The card menu's Lock widgets line: the one setting on or off.</summary>
     void RequestLockWidgets(bool on)
     {

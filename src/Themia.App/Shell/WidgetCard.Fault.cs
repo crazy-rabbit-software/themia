@@ -235,6 +235,7 @@ internal sealed partial class WidgetCard
             return;
         }
 
+        var wasPaused = IsPaused;
         _fault = null;
         var fresh = CreateViewNow(Model.Kind);
         var old = _view;
@@ -245,6 +246,12 @@ internal sealed partial class WidgetCard
         if (_view is not FaultCard)
         {
             Log.Info(Scope, $"widget '{Model.Id}' ({Model.Kind}) started again");
+        }
+
+        // [S-20081] Started is not running: one that failed shows its error card, which is no pause.
+        if (wasPaused)
+        {
+            _host.OnPausedCardStarted();
         }
     }
 
