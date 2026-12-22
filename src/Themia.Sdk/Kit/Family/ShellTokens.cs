@@ -300,8 +300,17 @@ public static class ShellMetrics
 
         public const double EndInset = 16;
 
-        /// <summary>[S-2349] How much further in a group's rows stand under its head in a card (Karpo's <c>IndentStep</c>).</summary>
+        /// <summary>[S-2349] [S-20120] One level: how much further in what belongs to a row stands than the row (Karpo's <c>IndentStep</c>).</summary>
         public const double IndentStep = 28;
+
+        /// <summary>[S-20120] How far in level <paramref name="level"/> stands: one step for each level, the same everywhere.</summary>
+        public static double Indent(int level) => Math.Max(0, level) * IndentStep;
+
+        /// <summary>[S-20120] Where the words of a row of <paramref name="level"/> start, and where what a row of the level above opens does.</summary>
+        public static double WordsAt(int level) => NameAt + Indent(level);
+
+        /// <summary>[S-20120] The room from there to where a card's controls end.</summary>
+        public static double WordsRoom(int level) => Flyout.Cards - WordsAt(level) - EndInset;
 
         /// <summary>A control's height (a box, a button).</summary>
         public const double Control = 32;

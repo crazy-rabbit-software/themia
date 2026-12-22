@@ -2377,6 +2377,14 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   16, its name at 48, its control ending 16 from the card's edge. The page is drawn again on every change
   of the state; what is open, the sub-page, the scroll and the keyboard's place (a box's caret too) are
   kept by the rows' keys.
+- **[S-20120]** **One level, one step** (owner, 2026-12-22, WR-128, WR-129: "different indentations even though they are the
+  same", "they should also be properly indented because they are in a child section"): a row's words stand at 48 and one step
+  of 28 further in for each row it is opened under (`ShellMetrics.Page.WordsAt`, the one place an indent comes from):
+  a card's own row level 0, a row a section opened level 1, one under a group's head ([S-2349]) or belonging to the row
+  before it ([S-20037]) level 2 (`SettingsRows.Levels`). **What a row opens stands one level further in than the row**,
+  whatever it is: a choice's and a lookup's options (the dot where the level's words start), a colour's swatches and mixer,
+  the font and the icon picker, a line of text or a question asked in place; never at the card's edge. Its ground, the
+  secondary fill, still runs across the card. Tests `SettingsMenuTests.S20120_`.
 - **[S-2306]** Every setting has **exactly one page** (`SettingsMenuTests.S2306_`): every setting line of
   the section builders, Display ▾'s and View ▾'s lines stands once on one page, and the ownership guard
   ([S-3592]) walks the pages, each section a level of its own. A deep link names a row by its key
@@ -2385,8 +2393,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-2308]** The **inline pickers** (Karpo's §670–§676): every choice of one, every colour, every font,
   every icon and every lookup is a card that opens, never a popup or a drop-down: its head shows the
   icon, the name, what holds (a colour's swatch and words, a choice's words) and a chevron (up while
-  open); opened, the picker stands inside the card under a hairline on Windows' secondary card fill, 12
-  in. One card is open at a time, scrolled to the top of the flyout as it opens. A **choice**: radio rows
+  open); opened, the picker stands inside the card under a hairline on Windows' secondary card fill, one level
+  in ([S-20120]). One card is open at a time, scrolled to the top of the flyout as it opens. A **choice**: radio rows
   36 tall, more than six in up to three columns of at least 180. A **lookup** (the language, a place, a
   time zone): a search box over at most eight results and a status line ("3 found", "No results",
   "Searching…"), the card the same height whatever is typed; its own options filtered as typed
@@ -2660,7 +2668,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   chevron) and unfolds its body under its line on a click (`PageView._unfolded`; several may stand unfolded, all
   folded again as the card closes, a tab changes or a sub-page opens); a way in to one (`Open`, a render's click)
   opens its card and unfolds it. A card's own lines carry no glyph of their setting (Karpo's §644), their names where
-  every row's stand; a mark of their own (a view's, `SettingsLine.Marked`, a colour, a picture, a file's icon) stays.
+  their level's stand ([S-20120]); a mark of their own (a view's, `SettingsLine.Marked`, a colour, a picture, a file's icon) stays.
 - **[S-2349]** **The Display card in groups** (owner, 2026-11-19: "tidy up the displays configuration section in
   general. right now there are a lot of settings that are just put one after another"; Karpo's §685 group heads):
   opened, a display's own lines first (View, Show Themia here, Widget scale); then under a divider **View bar**, a
@@ -6746,7 +6754,7 @@ is gone ([S-3585]). Owning files: `Shell/ColorChoice.cs`, `Interop/ScreenColorPi
   types a colour in its hex box, §523.)* Colour tables: Windows' 48 accent colours and the neutrals
   (`ColorPresets.Windows`, `.Neutrals`, `.Surfaces`) name a colour that is one of them.
 - **[S-1574]** **The picker as Karpo's** (karpo-app docs/widgets.md §523, §627, §670, §682, §690;
-  `SettingsPanel.Picker.cs`), inline in its card ([S-2308]), from the head's words' column (48 in) to the
+  `SettingsPanel.Picker.cs`), inline in its card ([S-2308]), from one level in ([S-20120]) to the
   controls' end, the rule `ColourPicker.Lay`: **the swatches' column** at the left — 36 DIP swatches 4
   apart, six to a line (fewer where fewer fit): the first line Default (the options' label; none where a
   colour is required) and a fill's Transparent (slashed), then the recent colours ([S-1575]), one line

@@ -1,6 +1,7 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Settings;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -156,6 +157,24 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(SettingsRowKind.Colour, SettingsRows.KindOf(new SettingsColour("co", "Co", string.Empty, _ => { }, "Default", [])));
         Assert.Equal(SettingsRowKind.Font, SettingsRows.KindOf(new SettingsFont("fo", "Fo", null, string.Empty, _ => { })));
         Assert.Equal(SettingsRowKind.Break, SettingsRows.KindOf(new SettingsSeparator("-")));
+    }
+
+    [Fact]
+    public void S20120_a_level_is_one_step_under_a_section_a_groups_head_and_the_row_it_belongs_to()
+    {
+        static SettingsToggle Row(string key, bool inset = false) => new(key, key, null, true, _ => { }) { Inset = inset };
+        SettingsLine[] rows =
+        [
+            Row("a"), Row("a/of", inset: true), new SettingsHeading("h", "H") { Glyph = "g" }, Row("b"), Row("b/of", inset: true),
+            new SettingsSeparator("-"), Row("c"), new SettingsHeading("p", "P"), Row("d"),
+        ];
+
+        Assert.Equal([1, 2, 1, 2, 3, 1, 1, 1, 1], SettingsRows.Levels(rows, 1, SettingsRows.KindOf, l => l is SettingsHeading { Glyph: not null }, l => l.Inset));
+
+        // One step a level, from the words of a row on the page.
+        Assert.Equal(ShellMetrics.Page.NameAt, ShellMetrics.Page.WordsAt(0));
+        Assert.Equal(ShellMetrics.Page.IndentStep, ShellMetrics.Page.WordsAt(2) - ShellMetrics.Page.WordsAt(1));
+        Assert.Equal(ShellMetrics.Flyout.Cards - ShellMetrics.Page.EndInset, ShellMetrics.Page.WordsAt(1) + ShellMetrics.Page.WordsRoom(1));
     }
 
     [Fact]

@@ -490,7 +490,7 @@ internal sealed partial class PageView : ContentControl
                     Children.Add(feet);
                 }
 
-                feet.Children.Add(new Border { Child = FootButton(lead, inside), Tag = lead.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) });
+                feet.Children.Add(new Border { Child = FootButton(lead), Tag = lead.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) });
                 foreach (var note in card.Skip(1).Where(n => n.Text.Length > 0))
                 {
                     var words = CaptionText(note.Text, note.Danger);
@@ -609,7 +609,7 @@ internal sealed partial class PageView : ContentControl
         var stack = new StackPanel();
         for (var i = 0; i < rows.Count; i++)
         {
-            stack.Children.Add(RowOf(rows[i], inside, i == 0));
+            stack.Children.Add(RowOf(rows[i], inside ? 1 : 0, i == 0));
         }
 
         var card = new Border

@@ -40,6 +40,21 @@ public sealed class ColourPickerTests
     }
 
     [Fact]
+    public void S20120_one_and_two_levels_in_six_swatches_still_stand_on_a_line()
+    {
+        foreach (var level in new[] { 1, 2 })
+        {
+            var width = Themia.Sdk.Kit.ShellMetrics.Page.WordsRoom(level);
+            var plan = ColourPicker.Lay(width, first: 2, presets: 12, sliders: 2);
+
+            Assert.True(plan.Beside);
+            Assert.Equal(ColourPicker.Columns, plan.Across);
+            Assert.Equal(2, plan.Swatches.Max(s => s.Line));
+            Assert.Equal(width, plan.MixerX + plan.MixerWidth);
+        }
+    }
+
+    [Fact]
     public void S1574_a_narrow_body_stands_the_mixer_under_the_swatches()
     {
         var plan = ColourPicker.Lay(ColourPicker.BesideLeast - 1, first: 1, presets: 12, sliders: 1);

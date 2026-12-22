@@ -89,7 +89,7 @@ public static class ColourPicker
     /// [S-1574] The picker across <paramref name="width"/> DIPs: <paramref name="first"/> swatches on the
     /// first line (the "no colour" choices and the recent colours), <paramref name="presets"/> under it,
     /// the mixer of <paramref name="sliders"/> slider rows under its spectrum. Beside: the swatches in the
-    /// left half (less the pad), <see cref="Columns"/> to a line, fewer where fewer fit; the mixer the rest
+    /// left half (less the pad), never narrower than a whole line of <see cref="Columns"/>; the mixer the rest
     /// from the top. Under: the swatches across the whole, the mixer a pad under
     /// them. The first line stands even when empty, so the presets never move.
     /// </summary>
@@ -101,8 +101,8 @@ public static class ColourPicker
         sliders = Math.Max(0, sliders);
 
         var beside = width >= BesideLeast;
-        var column = beside ? Math.Floor((width - Pad) * 0.5) : width;
         var step = Swatch + Gap;
+        var column = beside ? Math.Max(Math.Floor((width - Pad) * 0.5), (Columns * step) - Gap) : width;
         var most = Math.Max(1, (int)Math.Floor((column + step - Swatch) / step));
         var across = Math.Min(most, Columns);
 
