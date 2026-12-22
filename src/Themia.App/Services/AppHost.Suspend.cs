@@ -138,16 +138,15 @@ internal sealed partial class AppHost
             return;
         }
 
-        Log.Info(Scope, next
-            ? $"a full-screen app has the screen ({attention}); suspending the widgets"
-            : $"the screen is free again ({attention}, {foreground} in front); resuming the widgets");
-
+        // [S-20083] What was judged, once per pause: the shell's answer, and whose window was in front.
         if (next)
         {
+            PauseLog.Shared.Began(PauseReason.FullScreen, $"{attention}, {foreground}, {UserNotification.DescribeForeground()}");
             SuspendWidgets();
         }
         else
         {
+            PauseLog.Shared.Ended(PauseReason.FullScreen, enabled ? $"{attention}, {foreground}, {UserNotification.DescribeForeground()}" : "the switch is off");
             ResumeWidgets();
         }
 

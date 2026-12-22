@@ -79,6 +79,15 @@ public class TickScheduleTests
         Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), normalised);
     }
 
+    [Theory]
+    [InlineData(1_000, 1_000, null)]
+    [InlineData(1_000, 5_999, null)]
+    [InlineData(1_000, 500, null)]
+    [InlineData(1_000, 6_000, 5)]
+    [InlineData(1_000, 63_000, 62)]
+    public void S20084_a_wake_five_seconds_late_or_more_is_worth_saying(long due, long now, int? seconds)
+        => Assert.Equal(seconds is { } s ? TimeSpan.FromSeconds(s) : (TimeSpan?)null, TickSchedule.Late(due, now));
+
     [Fact]
     public void S1825_a_five_second_subscriber_fires_once_per_five_second_period()
     {

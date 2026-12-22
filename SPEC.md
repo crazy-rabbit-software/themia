@@ -11288,6 +11288,17 @@ FullscreenWatch,DesktopIcons,DesktopFolderView,ShellClicks}.cs`; host in `Servic
 - **[S-929]** Resuming re-tracks and shows each surface, rebuilds its widgets from the state (each
   fires at once, so nothing shows pre-game data), unpauses the ticker and requests a display pass for
   any mode or monitor change the game made.
+- **[S-20083]** **Every pause names itself in the log** (the owner, 2026-12-22: "pause during full screen apps is off
+  but sometimes themia pauses regardless"): `PauseLog` (Core `Shell/PauseLog.cs`), scope `pause`, writes one line when a
+  reason begins ("pause began: <reason>: <what was judged>") and one when it ends ("pause ended: …"), however often it
+  is reported in between: `FullScreen` (the shell's answer, the kind of window in front, its class and its process's file
+  name, never its title), `SafeMode` ([S-890]), `Cloaked` ([S-34], per surface, with DWM's reason) and `DisplayGone`
+  ([S-844], per display). Warnings, because the installed build records nothing lower ([S-981]). With the switch off
+  `FullScreen` cannot begin ([S-921]). Test `DesktopIntegrationTests.S20083_`.
+- **[S-20084]** The shared ticker says when it woke 5 s or more after it was due (`TickSchedule.Late`, scope `ticker`):
+  every widget stood still for that long with no reason of Themia's own (the PC slept, or the UI thread was busy or got
+  no time). Measured on the milliseconds since the PC started, so a clock set by hand is no pause; a ticker game mode
+  holds is not late. Test `TickScheduleTests.S20084_`.
 - **[S-930]** *(Retired 2026-11-14 by [S-5505]: Themia never sends the shell's "Show desktop icons"
   command, `WM_COMMAND 0x7402`, and never writes Windows' setting.)* What stays of it is how Explorer's
   desktop view is found for the session hide ([S-5503]): looked up on every use, never cached.

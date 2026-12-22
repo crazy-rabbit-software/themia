@@ -115,6 +115,31 @@ public sealed class DesktopIntegrationTests
     public void S923_raw_states_outside_the_known_set_read_as_unknown(int raw, UserNotificationState expected)
         => Assert.Equal(expected, GameMode.FromRaw(raw));
 
+    [Fact]
+    public void S20083_each_pause_is_written_once_when_it_begins_and_once_when_it_ends()
+    {
+        var lines = new List<string>();
+        var log = new PauseLog(lines.Add);
+
+        log.Ended(PauseReason.FullScreen, "never began");
+        log.Began(PauseReason.FullScreen, "Busy");
+        log.Began(PauseReason.FullScreen, "Busy again");
+        log.Began(PauseReason.Cloaked, "left", "a");
+        log.Began(PauseReason.Cloaked, "right", "b");
+        log.Ended(PauseReason.Cloaked, "left back", "a");
+        log.Ended(PauseReason.FullScreen, "free");
+        log.Ended(PauseReason.FullScreen, "free again");
+
+        Assert.Equal(
+        [
+            "pause began: FullScreen: Busy",
+            "pause began: Cloaked: left",
+            "pause began: Cloaked: right",
+            "pause ended: Cloaked: left back",
+            "pause ended: FullScreen: free",
+        ], lines);
+    }
+
     // ---- Desktop icons ---------------------------------------------------------------------
 
     [Fact]

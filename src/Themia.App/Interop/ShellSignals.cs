@@ -247,6 +247,17 @@ internal static unsafe class ShellSignals
     /// <summary>[S-11878] Whether <paramref name="hwnd"/> is one of the shell's desktop windows (<c>Progman</c>, a <c>WorkerW</c>): the desktop, not an app on it.</summary>
     internal static bool IsDesktopLayer(nint hwnd) => IsClass(hwnd, DesktopLayerClasses);
 
+    /// <summary>A window's class name, for the log; "?" when it is gone.</summary>
+    internal static string ClassOf(nint hwnd)
+    {
+        Span<char> buffer = stackalloc char[256];
+        fixed (char* name = buffer)
+        {
+            var length = Win32.GetClassName(hwnd, name, buffer.Length);
+            return length > 0 ? new string(name, 0, length) : "?";
+        }
+    }
+
     private static bool IsClass(nint hwnd, string[] classes)
     {
         if (hwnd == 0)
