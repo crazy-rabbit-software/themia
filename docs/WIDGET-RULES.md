@@ -734,6 +734,17 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   My reading, not his words: a card still grows when the new content cannot stand in it at all (below its least); the
   width is left as built; a one-readout face that scales with its card (WR-17) is not meant, it has no empty room to
   leave.
+- **WR-154 Reordering in a fence is smooth, with the result shown while dragging.** 2026-12-22: "reordering in the
+  fences widget is not that nicely implemented at the moment. [...] reordering should be smoothly and immeadiate
+  preview when dragging."
+  Meaning: while an item is dragged inside a fence the other items make room at once, so the fence shows where the
+  item will stand before it is dropped, and they move smoothly, not in a jump at the drop. This replaces, for the
+  fence, the earlier "no preview or glide of a fence's own" (2026-11-19).
+- **WR-155 An item dragged into a fence takes the fence's style.** 2026-12-22: "also when dragging an item into it it
+  should properly change the style to match the one of the fence."
+  Meaning: an icon that comes into a fence is drawn in that fence's item size, item style and colours, not the
+  desktop's. My reading, not his words: it changes as soon as it is over the fence, while still held, and changes back
+  when it is dragged out again.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
