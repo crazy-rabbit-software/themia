@@ -231,6 +231,12 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     /// </summary>
     public const string ListName = "inline-list";
 
+    /// <summary>[S-20110] The key of the head's search button's glyph: one part, the magnifier or the cross, so the swap is no part gone.</summary>
+    public const string SearchKey = "search glyph";
+
+    /// <summary>[S-20110] The name that glyph carries, by which the inline check knows it.</summary>
+    public const string SearchName = "inline-search";
+
     /// <summary>Whether a filtering search holds a part to its place: everything round the list but the list's own viewport.</summary>
     private static bool Held(InlinePart part) => !part.Listed && !part.Key.StartsWith(ScrollKey, StringComparison.Ordinal);
 

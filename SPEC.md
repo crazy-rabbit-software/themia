@@ -17362,12 +17362,20 @@ email and tasks.
   (no control character, trimmed, at most 80; the default or nothing clears it, `HeadLayout.CleanTitle`), Escape takes it
   back. Tests `HeadBaseTests.S18802_`.
 - **[S-18803]** **The search icon turns the head into the search input**: the one inline box stands in the title's own box,
-  in its type, the placeholder "Search", the icon the same search glyph (its tip "Close search") while it is open; the row keeps its
+  in its type, the placeholder "Search", the icon the cross (its tip "Close search") while it is open ([S-20110]); the row keeps its
   height and place and nothing under it moves ([S-13950], `--check inline`). The kind's items follow the words as typed;
-  Enter or Down puts the cursor on the first found where the kind has one. Escape, the icon again, or the box left empty when
+  Enter or Down puts the cursor on the first found where the kind has one. Escape, the cross, or the box left empty when
   it loses the keys closes it: the title back, the search emptied, every item shown again (`HeadSearch`). While it has the
   keys it holds the surface's text input (`IWidgetSurface.RequestTextInput`, [S-800]), on the locked desktop and in edit
   mode alike. Tests `HeadBaseTests.S18803_`.
+- **[S-20110]** **The head's button is the cross while searching** (owner, 2026-12-22: "the search icon should change its
+  appearance when searching, then it should become the cross to clear / cancel search"): the magnifier while the title
+  stands, the cross (`Glyphs.Dismiss`) from the search's opening to its end, typed in or not (`HeadSearch.Glyph`, the one
+  source; `HeadView.SaySearch` draws it with the tip). Only the glyph changes: the button keeps its size, place and
+  fills (WR-12), and the inline check counts it as one part (`InlineFit.SearchKey`). Tests `HeadBaseTests.S20110_`.
+- **[S-20111]** **One press of the cross ends the search**, words in it or none: the press takes the keys from an empty input,
+  which closes it before the tap arrives, so the tap does what the button showed as it went down (`HeadSearch.Down`)
+  and never opens the search again. Tests `HeadBaseTests.S20111_`.
 - **[S-18804]** **What a search finds**: every word typed (split on white space) is found in one of the item's words, case
   ignored, the items kept in their order (`HeadSearch.Matches`, `HeadSearch.Filter`); a search that finds nothing shows the
   kind's empty state saying so ("Nothing matches."). Tests `HeadBaseTests.S18804_`.

@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
@@ -105,7 +106,7 @@ public static class HeadLayout
 /// <summary>
 /// [S-18803] The head's search, as a state (owner, 2026-12-17: "the search icon on the right which turns the header into the
 /// search input"): closed, the title stands; open, the input stands in the title's place in the same row and the items
-/// follow its words as typed. The icon opens it and, open, closes it; Escape closes it; a box left empty (its focus lost)
+/// follow its words as typed. The button opens it and, a cross while it is open ([S-20110]), closes it; Escape closes it; a box left empty (its focus lost)
 /// closes it. Closing always empties it, so the kind shows everything again. Each step says whether anything changed.
 /// </summary>
 public sealed class HeadSearch
@@ -116,8 +117,29 @@ public sealed class HeadSearch
     /// <summary>What is typed in the input (empty while closed).</summary>
     public string Query { get; private set; } = string.Empty;
 
-    /// <summary>[S-18803] The search icon: opens a closed search, closes (and empties) an open one.</summary>
-    public bool Press() => Open ? Close() : OpenIt();
+    /// <summary>
+    /// [S-20110] What the head's button shows: the magnifier while the title stands, the cross while the input does (owner,
+    /// 2026-12-22: "the search icon should change its appearance when searching, then it should become the cross to clear /
+    /// cancel search").
+    /// </summary>
+    public string Glyph => Open ? Glyphs.Dismiss : Glyphs.Search;
+
+    /// <summary>Whether the search was open as the button went down.</summary>
+    private bool _downOpen;
+
+    /// <summary>
+    /// [S-20111] The button went down. An empty input loses the keys to that same press and closes (<see cref="Left"/>)
+    /// before the tap arrives, so the tap means what the button showed when it was pressed.
+    /// </summary>
+    public void Down() => _downOpen = Open;
+
+    /// <summary>[S-18803] [S-20111] The button's tap: the magnifier opens the search, the cross ends (and empties) it.</summary>
+    public bool Press()
+    {
+        var cross = Open || _downOpen;
+        _downOpen = false;
+        return cross ? Close() : OpenIt();
+    }
 
     /// <summary>[S-18803] Escape in the input: the title back, the search emptied.</summary>
     public bool Escape() => Close();
