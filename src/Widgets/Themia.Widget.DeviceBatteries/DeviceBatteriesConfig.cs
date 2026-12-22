@@ -45,9 +45,6 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemListLayout, IItem
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
-    /// <summary>[S-16666] One grid cell between two devices, so each stands as a card of its own.</summary>
-    public int Gap { get; set; }
-
     /// <summary>[S-16672] The parts its items leave out.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [];
@@ -94,7 +91,6 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemListLayout, IItem
     {
         LowThreshold = LowThreshold,
         ShowCharging = ShowCharging,
-        Gap = Gap,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
         Hidden = [.. Hidden],

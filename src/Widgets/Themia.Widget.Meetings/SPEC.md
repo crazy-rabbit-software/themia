@@ -29,7 +29,7 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   `MeetingsTests.S16960_`.
 - **[S-16961]** **Meetings** (`meetings`): the meetings of the chosen accounts and calendars as an item list on the kit
   ([S-16958]): the office feed's screens (no account, loading, a problem) and the stale rule are the kit's, the items the
-  item base's in the config's arrangement, its layout every item list's ([S-20000]..[S-20002]), its gap; every meeting of its time is
+  item base's in the config's arrangement, its layout every item list's ([S-20000]..[S-20002]); every meeting of its time is
   listed and the card decides how many are seen, a new one three (root [S-19929], WR-124: the Rows setting is gone); a click opens a
   meeting in its calendar, its menu Open and Join, Join on its end joins it. Nothing in its time says which: "Nothing coming
   up", "Nothing after this" with the next one left out, "No meetings in this time" for the past.
@@ -70,7 +70,7 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
 - **[S-20002]** **Its page**: the Layout tab holds, under List type, a List's **Density** and **Each item shows**, a Grid's
   **Each item shows**, a Table's **Columns** and **Column titles** (`ListLayoutLines.Add`, root [S-19927]), then the
   **Details** card ([S-19012]); the other tab **Show**, **Order**, **Time span**, **Leave out the next meeting** (not for the
-  past), the gap (not a Table's), the accounts and calendars ([S-4826]). Tests `MeetingsTests.S20002_`.
+  past), the accounts and calendars ([S-4826]). Tests `MeetingsTests.S20002_`.
 
 What Next meeting and After this said that still holds, and what went:
 

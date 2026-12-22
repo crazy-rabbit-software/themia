@@ -139,12 +139,8 @@ public sealed class ForecastItemsTests
         Assert.Equal((ForecastStyle.Table, false), (config.Style, config.ColumnTitles));
         Assert.Equal([ItemPart.Subtitle], config.HiddenParts);
 
-        var copy = (WeatherForecastConfig)new WeatherForecastConfig { Style = ForecastStyle.Curve, Gap = 2, HiddenParts = [], PartOrder = [ItemPart.End] }.Clone();
-        Assert.Equal((ForecastStyle.Curve, 2, 0, ItemPart.End), (copy.Style, copy.Gap, copy.HiddenParts.Count, copy.PartOrder.Single()));
-
-        var wild = new WeatherForecastConfig { Gap = 9 };
-        Assert.NotEmpty(wild.Repair());
-        Assert.Equal(4, wild.Gap);
+        var copy = (WeatherForecastConfig)new WeatherForecastConfig { Style = ForecastStyle.Curve, HiddenParts = [], PartOrder = [ItemPart.End] }.Clone();
+        Assert.Equal((ForecastStyle.Curve, 0, ItemPart.End), (copy.Style, copy.HiddenParts.Count, copy.PartOrder.Single()));
     }
 
     private sealed class ToleranceComparer : IEqualityComparer<(double, double)>

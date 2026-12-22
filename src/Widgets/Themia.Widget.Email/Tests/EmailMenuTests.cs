@@ -34,19 +34,14 @@ public sealed class EmailMenuTests
     private static SettingsLine Line(IEnumerable<SettingsLine> lines, string text) => Assert.Single(lines, l => l.Text == text);
 
     [Fact]
-    public void S19992_S19929_the_page_is_the_accounts_the_gap_then_the_folder_no_rows()
+    public void S19992_S19929_the_page_is_the_accounts_and_the_folder_no_rows()
     {
         var lines = Build(new EmailConfig());
 
         Assert.Equal(
-            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, Str.Items_Gap.Text(), string.Empty, EmailStr.Email_Folder_Label.Text()],
+            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, EmailStr.Email_Folder_Label.Text()],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.Equal(EmailFolders.Listable.Select(f => f.Label()), lines.Lines[^1].Children!.Select(c => c.Text));
-
-        // A table has no gap to set.
-        Assert.Equal(
-            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, EmailStr.Email_Folder_Label.Text()],
-            Build(new EmailConfig { Style = ItemStyle.Table }).Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
     }
 
     [Fact]

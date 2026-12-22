@@ -25,7 +25,7 @@ adapter as an item is the SDK's `DeviceItems.Adapter`. Tests: `Tests/NetworkAdap
 - **[S-17473]** **Its page, the device list's** (its Content tab; owner, 2026-12-08: "the widgets like network drives or usb sticks i should
   be able to select the ones shown"): **Shown**, every adapter Windows has (`AdapterList`, connected
   first) ticked until unticked and dragged into the user's order (`Hidden`, `Order` by Windows' GUIDs); an adapter hidden
-  and gone is not shown, a new one is shown; then the gap between items (not in a table). Ids empty or twice are dropped, loudly. Tests
+  and gone is not shown, a new one is shown. Ids empty or twice are dropped, loudly. Tests
   `NetworkAdaptersTests.S17473_`.
 - **[S-19973]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]):
   `NetworkAdaptersConfig` is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a
@@ -35,4 +35,4 @@ adapter as an item is the SDK's `DeviceItems.Adapter`. Tests: `Tests/NetworkAdap
   No Rows: its card decides how many adapters are seen, a new one stands three. Tests `NetworkAdaptersTests.S17472_`,
   `.S17473_`.
 
-Needs a manual pass: a machine with Wi-Fi, Ethernet and a VPN adapter; the gap with a frosted design.
+Needs a manual pass: a machine with Wi-Fi, Ethernet and a VPN adapter; a Transparent list with a frosted design.

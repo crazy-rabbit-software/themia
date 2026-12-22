@@ -30,7 +30,7 @@ public static class WeatherForecastLayout
     /// cell between: the item base's in its arrangement (the table's under no titles but where on; the horizontal list's 60 columns,
     /// the grid's 80 × 100 cells three across), the curve's own.
     /// </summary>
-    public static WidgetSizing Sizing(WeatherForecastConfig config)
+    public static WidgetSizing Sizing(WeatherForecastConfig config, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(config);
         const int days = WeatherForecastConfig.DefaultDays, most = WeatherForecastConfig.MostDays;
@@ -47,7 +47,7 @@ public static class WeatherForecastLayout
         }
 
         var shape = ForecastItems.Shape(config.Style, config.HiddenParts, config.DrawsPrecipitation);
-        return ItemLayout.Sizing(style, days, config.Gap, shape, config.Cells(), config.ColumnTitles);
+        return ItemLayout.Sizing(style, days, shape, config.Cells(), config.ColumnTitles, ground);
     }
 
     /// <summary>The content's width: the view less the inset either side.</summary>

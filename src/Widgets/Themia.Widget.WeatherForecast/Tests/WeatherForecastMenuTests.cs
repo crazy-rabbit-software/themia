@@ -67,12 +67,4 @@ public sealed class WeatherForecastMenuTests
         // The curve is no list: its detail alone.
         Assert.Equal([details], Layout(ForecastStyle.Curve));
     }
-
-    [Fact]
-    public void S20021_the_gap_stands_on_the_content_tab_where_the_days_take_one()
-    {
-        bool Gap(ForecastStyle style) => Build(new WeatherForecastConfig { Style = style }).Lines.Any(l => l.Text == Str.Items_Gap.Text());
-        Assert.All([ForecastStyle.RowList, ForecastStyle.Grid, ForecastStyle.List], style => Assert.True(Gap(style)));
-        Assert.All([ForecastStyle.Table, ForecastStyle.Curve], style => Assert.False(Gap(style)));
-    }
 }

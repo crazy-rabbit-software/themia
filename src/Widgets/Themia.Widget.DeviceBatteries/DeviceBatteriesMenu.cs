@@ -11,7 +11,8 @@ namespace Themia.Widget.DeviceBatteries;
 
 /// <summary>
 /// [S-10006] The widget's options, on its page ([S-3719]): where a battery counts as low, whether a charging device is
-/// listed, which devices show in what order ([S-17623]) and the gap between them; on the Layout tab the kind of list and
+/// listed, which devices show in what order ([S-17623]);
+/// on the Layout tab the kind of list and
 /// every list's lines under it ([S-19927]). How often Windows is asked is no setting.
 /// </summary>
 internal static class DeviceBatteriesMenu
@@ -41,13 +42,6 @@ internal static class DeviceBatteriesMenu
         var shown = Choices(batteries(), config.ShowCharging);
         MenuFollow.Follow(menu, watch, shown, () => Choices(batteries(), config.ShowCharging));
         menu.Lines.Add(ItemMenuLines.Checklist(menu, config, shown));
-
-        // [S-16673] The gap between the devices; a table has none.
-        if (ItemLayout.TakesGap(config.Style))
-        {
-            menu.Lines.Add(SettingsLine.Separator);
-            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
-        }
 
         // [S-19927] The Layout tab: every list's.
         ListLayoutLines.Add(menu, config, DeviceItems.Parts, ItemMenuLines.DevicePartName);

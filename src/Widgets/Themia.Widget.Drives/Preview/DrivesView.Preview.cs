@@ -5,8 +5,8 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// Debug renders only: the sample (<see cref="ShowSampleAsync"/>); every kind and state (a disc, an external disk, a
-/// share disconnected and one still answering); or no drive to show. The gap and a filter are the config's
-/// (<c>--config {"gap":true}</c>, <c>--config {"hidden":["D:\\"]}</c>).
+/// share disconnected and one still answering); or no drive to show. A filter is the config's
+/// (<c>--config {"hidden":["D:\\"]}</c>).
 /// </summary>
 internal sealed partial class DrivesView : IWidgetPreviewState
 {

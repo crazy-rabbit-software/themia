@@ -165,9 +165,9 @@ public sealed class ListLayoutTests
     {
         Assert.Empty(ListLayouts.Repair(new OnTheBase(), "x"));
 
-        var broken = new OnTheBase { Density = (ItemDensity)9, IconLayout = (DesktopIconLayout)9, IconSize = (DesktopIconSize)9, Gap = 99, PartOrder = [ItemPart.Title, ItemPart.Title] };
-        Assert.Equal(5, ListLayouts.Repair(broken, "x", ItemDensity.Compact).Count);
-        Assert.Equal((ItemDensity.Compact, DesktopIconLayout.Below, DesktopIconSize.Medium, ItemLayout.MostGap, 1), (broken.Density, broken.IconLayout, broken.IconSize, broken.Gap, broken.PartOrder.Count));
+        var broken = new OnTheBase { Density = (ItemDensity)9, IconLayout = (DesktopIconLayout)9, IconSize = (DesktopIconSize)9, PartOrder = [ItemPart.Title, ItemPart.Title] };
+        Assert.Equal(4, ListLayouts.Repair(broken, "x", ItemDensity.Compact).Count);
+        Assert.Equal((ItemDensity.Compact, DesktopIconLayout.Below, DesktopIconSize.Medium, 1), (broken.Density, broken.IconLayout, broken.IconSize, broken.PartOrder.Count));
     }
 
     [Fact]

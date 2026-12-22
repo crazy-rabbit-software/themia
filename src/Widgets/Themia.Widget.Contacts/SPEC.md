@@ -24,11 +24,11 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   ([S-586]; the people glyph in a 16 slot, where two initials do not read), their name, their role ("Engineer · Contoso")
   under it, their address the note, their number at the end (left out by default); the kinds of list [S-19910] names
   (a Table's columns Name, Role, Email, Phone in the parts' order under their titles), its
-  gap under the head ([S-18830]) (`ContactsModule.Sizing`: the base's sizing and the head's band of 30). Every person is
+  items under the head ([S-18830]) (`ContactsModule.Sizing`: the base's sizing and the head's band of 30). Every person is
   listed and the card decides how many are seen, a new one five; the last is cut by its foot and the rest scroll in (root
   [S-19929], WR-124: the Rows and People settings are gone). A click writes to them, else calls them ([S-1277]); the keys are the item base's
-  ([S-16955]) and type-ahead puts the cursor on a name ([S-1983]); their menu is [S-587]'s. Its page: Accounts and
-  the gap; on the Layout tab the lines of [S-19914]. Its old Layout and Columns, Lines and Grid rows are gone with `ContactsLayout` and `ContactColumn`; a stored
+  ([S-16955]) and type-ahead puts the cursor on a name ([S-1983]); their menu is [S-587]'s. Its page: Accounts;
+  on the Layout tab the lines of [S-19914]. Its old Layout and Columns, Lines and Grid rows are gone with `ContactsLayout` and `ContactColumn`; a stored
   one is dropped at load. Tests `ContactItemsTests`, `ContactsMenuTests`.
 - **[S-19910]** **The kind of list first** (owner, 2026-12-22, WR-117: "for the list items first you should select what kind
   of list: e.g. List, Grid, Table, Vertical List, and then you should be able to select the item style"; "implement this
@@ -53,12 +53,11 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
 - **[S-19914]** **The Layout tab** (WR-114, WR-117, WR-122; every list's lines, `ListLayoutLines.Add`, root [S-19927]): under
   List type a List's **Density** and **Each item shows** (its parts, [S-16950]); a Horizontal list's and a Grid's **Item
   style** and **Item size** (root [S-19902], [S-19901]); a Table's **Columns** (its parts under the table's word) and
-  **Column titles**. Nothing of another kind is offered. The other tab keeps Accounts and the gap between people (not a
-  Table's). Renders `select-<theme>-style-contacts-list`, `-horizontal`, `-grid`, `-table`. Tests
+  **Column titles**. Nothing of another kind is offered. The other tab keeps Accounts. Renders `select-<theme>-style-contacts-list`, `-horizontal`, `-grid`, `-table`. Tests
   `ContactsMenuTests.S19914_`.
-- **[S-19915]** **The head with the gap on** (WR-118): where the people stand apart as cards of their own (the gap above
-  none, a List or a Grid) the head runs edge to edge (root [S-19904]); a Table and a list without a gap keep its inset.
-  Render `--config {"gap":1}`. Tests `ContactsMenuTests.S19915_`.
+- **[S-19915]** **The head of a Transparent list** (WR-118): where the people stand apart as cards of their own (Transparent, a
+  List, a Horizontal list or a Grid) the head runs edge to edge, by the shared rule (root [S-19904], [S-20061]). Render
+  `--background transparent`.
 - **[S-19014]** *(Retired by [S-18830]: the search box detail is gone; the head's search icon is the one search.)*
 - **[S-16973]** **Contact** (`contact`, owner: "contact should get a single too"): one person the user picks (**Person**: one of
   the people the contacts widgets read last, `ContactsSeen`), on the item base's face ([S-16957]); no one picked, or the one
@@ -72,7 +71,7 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
 - **[S-1276]** *(Retired 2026-12-22 by [S-583], WR-124: every person is listed, there is no People count.)*
 - **[S-7511]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
   settings page is gone): first **Accounts** (the block every account widget has,
-  root [S-20030]; the Contact's first too), then the gap, and the Layout tab ([S-19914]). Its Layout, Columns, Rows and
+  root [S-20030]; the Contact's first too), and the Layout tab ([S-19914]). Its Layout, Columns, Rows and
   People lines are gone ([S-16972], [S-583]).
 - **[S-2045]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]):
   neither the Contacts nor the Contact view is an `IWidgetOpens`. A person's own click writes to them, else calls them

@@ -23,9 +23,9 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
   goes (by its root). Tests `DrivesTests.S16651_`.
 - **[S-16652]** **Order**: the shown drives dragged up and down; the ordered ones first, every other after them by letter;
   a stick not plugged in keeps its place for when it is back (`ItemOrder.Reordered`).
-- **[S-16653]** **Gap between items** ([S-16634]): each drive stands as a card of its own ([S-16640]).
+- **[S-16653]** Transparent, each drive stands as a card of its own, one block from the next (root [S-20054]).
 - **[S-16654]** *(Retired 2026-12-22, WR-124: no Rows setting, [S-19972].)*
-- **[S-16655]** Its Content tab: Shows ([S-17423]), Shown and order ([S-16671]), Gap between items (not in a table). A hand-edited root
+- **[S-16655]** Its Content tab: Shows ([S-17423]), Shown and order ([S-16671]). A hand-edited root
   that is no drive or is there twice is dropped, loudly. Tests `DrivesTests.S16655_`, `DrivesShowsTests.S16655_`.
 - **[S-16656]** A placed Removable drives widget becomes the USB sticks' list in place (`MergeFrom`; discs,
   which it also showed, are the Drives list's now). Tests `DrivesTests.S16656_`.
@@ -56,4 +56,4 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
   and the list shell's keys, [S-16635].)*
 
 Needs a manual pass: the lists on a live desktop (a stick plugged in and ejected, a card reader with and without a card, a
-mapped share disconnected, the gap with a frosted design and Liquid glass).
+mapped share disconnected, a Transparent list with a frosted design and Liquid glass).

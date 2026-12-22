@@ -119,10 +119,10 @@ public sealed class MeetingsTests
     [Fact]
     public void S16963_S19012_a_meeting_leaves_out_its_lead_and_bar_by_default_and_a_copy_keeps_everything_its_details_too()
     {
-        var config = new MeetingsConfig { When = MeetingWhen.Both, Order = MeetingOrder.Latest, Days = 7, AfterNext = true, Gap = 2, Style = ItemStyle.Table, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, HiddenDetails = [MeetingDetail.Place], AccountIds = ["a"] };
+        var config = new MeetingsConfig { When = MeetingWhen.Both, Order = MeetingOrder.Latest, Days = 7, AfterNext = true, Style = ItemStyle.Table, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, HiddenDetails = [MeetingDetail.Place], AccountIds = ["a"] };
         Assert.Equal([ItemPart.Lead, ItemPart.Bar], config.HiddenParts);
         var copy = Assert.IsType<MeetingsConfig>(config.Clone());
-        Assert.Equal((MeetingWhen.Both, MeetingOrder.Latest, 7, true, 2, ItemStyle.Table, false, MeetingDetail.Place, "a"), (copy.When, copy.Order, copy.Days, copy.AfterNext, copy.Gap, copy.Style, copy.ColumnTitles, copy.HiddenDetails.Single(), copy.AccountIds.Single()));
+        Assert.Equal((MeetingWhen.Both, MeetingOrder.Latest, 7, true, ItemStyle.Table, false, MeetingDetail.Place, "a"), (copy.When, copy.Order, copy.Days, copy.AfterNext, copy.Style, copy.ColumnTitles, copy.HiddenDetails.Single(), copy.AccountIds.Single()));
         Assert.Equal((ItemDensity.Compact, DesktopIconLayout.Beside, DesktopIconSize.Large), (copy.Density, copy.IconLayout, copy.IconSize));
 
         var off = new MeetingsConfig { Days = 5, ShowBirthdays = true };
@@ -200,7 +200,7 @@ public sealed class MeetingsTests
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text(), details], Page(config).StyleLines.Select(l => l.Text));
 
         string[] which = [MeetingsStr.Meetings_When.Text(), MeetingsStr.Meetings_Order.Text(), MeetingsStr.Meetings_Span.Text(), MeetingsStr.Meetings_AfterNext.Text()];
-        Assert.Equal([Str.WidgetUi_AccountsLabel.Text(), string.Empty, .. which, string.Empty, Str.Items_Gap.Text()], Page(config).Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
+        Assert.Equal([Str.WidgetUi_AccountsLabel.Text(), string.Empty, .. which], Page(config).Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.False(SharedSettings.ListRows.Holds(config));
 
         config.Style = ItemStyle.Grid;
@@ -209,7 +209,6 @@ public sealed class MeetingsTests
         config.Style = ItemStyle.Table;
         var table = Page(config);
         Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), details], table.StyleLines.Select(l => l.Text));
-        Assert.DoesNotContain(table.Lines, l => l.Text == Str.Items_Gap.Text());
     }
 
     [Fact]

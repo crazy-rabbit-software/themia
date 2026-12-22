@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Devices;
@@ -10,7 +11,7 @@ namespace Themia.Core.Tests;
 /// <summary>
 /// [S-16630]..[S-16637] [S-16940]..[S-16956] The item base: a drive mapped onto its item (its figures, or no reading and why), the
 /// items' one size in every arrangement, how a list of them is laid (down, across, in a grid, in a table under its titles),
-/// touching or with the block gap, scrolled to by whole lines, the last cut by the card's edge; the table's aligned columns
+/// touching or, Transparent, a block apart, scrolled to by whole lines, the last cut by the card's edge; the table's aligned columns
 /// and the parts' order.
 /// </summary>
 public sealed class ItemBaseTests
@@ -22,8 +23,8 @@ public sealed class ItemBaseTests
     /// <summary>A device item with its bar under the row: the base's measures of a bar under (the meetings', the forecast's).</summary>
     private static readonly ItemShape BarUnder = ItemShape.Device with { BarAt = ItemBarAt.Under, Even = false };
 
-    private static ItemLay Lay(ItemStyle style, int count, double width, double height, int gap = 0, ItemShape? shape = null, ItemCells? cells = null, int first = 0, bool titles = false)
-        => ItemLayout.Lay(style, count, width, height, gap, shape ?? BarUnder, cells ?? ItemCells.Base, Grid, first, titles);
+    private static ItemLay Lay(ItemStyle style, int count, double width, double height, WidgetGround ground = WidgetGround.Card, ItemShape? shape = null, ItemCells? cells = null, int first = 0, bool titles = false)
+        => ItemLayout.Lay(style, count, width, height, ground, shape ?? BarUnder, cells ?? ItemCells.Base, Grid, first, titles);
 
     [Fact]
     public void S16632_a_drive_is_an_item_with_its_name_share_line_and_bar()
@@ -115,17 +116,19 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S16673_the_gap_is_whole_grid_blocks_from_none_to_four()
+    public void S20054_items_stand_one_block_apart_on_a_transparent_widget_and_touch_on_its_card()
     {
-        Assert.Equal(new[] { 0.0, 90.0, 180.0 }, Lay(ItemStyle.List, 3, 300, 400, gap: 1).Boxes.Select(s => s.Y));
-        Assert.Equal(new[] { 0.0, 110.0, 220.0 }, Lay(ItemStyle.List, 3, 300, 400, gap: 3).Boxes.Select(s => s.Y));
-        Assert.All(Lay(ItemStyle.List, 3, 300, 400, gap: 2).Boxes, s => Assert.Equal(80, s.Height));
-        Assert.Equal(40, ItemLayout.GapOf(9, Grid));
-        Assert.Equal(0, ItemLayout.GapOf(-1, Grid));
+        Assert.Equal(new[] { 0.0, 90.0, 180.0 }, Lay(ItemStyle.List, 3, 300, 400, WidgetGround.Transparent).Boxes.Select(s => s.Y));
+        Assert.All(Lay(ItemStyle.List, 3, 300, 400, WidgetGround.Transparent).Boxes, s => Assert.Equal(80, s.Height));
+        Assert.Equal(new[] { 0.0, 80.0, 160.0 }, Lay(ItemStyle.List, 3, 300, 400).Boxes.Select(s => s.Y));
 
-        var notes = new List<string>();
-        Assert.Equal((4, 0), (ItemOrder.Repaired(7, "drives", notes), ItemOrder.Repaired(-2, "drives", notes)));
-        Assert.Equal(2, notes.Count);
+        foreach (var style in Enum.GetValues<ItemStyle>())
+        {
+            Assert.False(ItemLayout.Apart(style, WidgetGround.Card));
+            Assert.Equal(style != ItemStyle.Table, ItemLayout.Apart(style, WidgetGround.Transparent));
+            Assert.Equal(style == ItemStyle.Table ? 0 : Grid.Pitch, ItemLayout.GapOf(style, WidgetGround.Transparent, Grid));
+            Assert.Equal(0, ItemLayout.GapOf(style, WidgetGround.Card, Grid));
+        }
     }
 
     [Fact]
@@ -134,7 +137,7 @@ public sealed class ItemBaseTests
         var lay = Lay(ItemStyle.List, 3, 600, 100);
         Assert.True(lay.Across);
         Assert.Equal(new ItemPlace[] { new(0, 0, 0, 240, 80), new(1, 240, 0, 240, 80), new(2, 480, 0, 240, 80) }, lay.Boxes);
-        Assert.Equal(new[] { 0.0, 250.0, 500.0 }, Lay(ItemStyle.List, 3, 600, 100, gap: 1).Boxes.Select(s => s.X));
+        Assert.Equal(new[] { 0.0, 250.0, 500.0 }, Lay(ItemStyle.List, 3, 600, 100, WidgetGround.Transparent).Boxes.Select(s => s.X));
 
         // One item, or a card too narrow for two, or tall enough for two: down.
         Assert.False(Lay(ItemStyle.List, 1, 600, 100).Across);
@@ -176,8 +179,8 @@ public sealed class ItemBaseTests
         Assert.Equal(new[] { 0.0, 80.0, 160.0, 0.0, 80.0, 160.0, 0.0 }, lay.Boxes.Select(b => b.X));
         Assert.Equal(new[] { 0.0, 0.0, 0.0, 100.0, 100.0, 100.0, 200.0 }, lay.Boxes.Select(b => b.Y));
 
-        // The gap between the cards both ways; fewer columns where it takes their room.
-        var gapped = Lay(ItemStyle.Grid, 4, 250, 250, gap: 1, cells: cells);
+        // Transparent, a block between the cards both ways; fewer columns where it takes their room.
+        var gapped = Lay(ItemStyle.Grid, 4, 250, 250, WidgetGround.Transparent, cells: cells);
         Assert.Equal(2, gapped.Columns);
         Assert.Equal(new[] { 0.0, 90.0, 0.0, 90.0 }, gapped.Boxes.Select(b => b.X));
         Assert.Equal(new[] { 0.0, 0.0, 110.0, 110.0 }, gapped.Boxes.Select(b => b.Y));
@@ -187,12 +190,11 @@ public sealed class ItemBaseTests
     public void S16945_a_tables_rows_stand_under_its_column_titles_and_take_no_gap()
     {
         var shape = ItemShape.Of([ItemPart.Title, ItemPart.End], []);
-        var lay = Lay(ItemStyle.Table, 5, 300, 120, gap: 2, shape: shape, titles: true);
+        var lay = Lay(ItemStyle.Table, 5, 300, 120, WidgetGround.Transparent, shape: shape, titles: true);
         Assert.Equal(30, lay.Header);
         Assert.Equal(0, lay.Gap);
         Assert.Equal(new[] { 30.0, 60.0, 90.0 }, lay.Boxes.Select(b => b.Y));
         Assert.Equal(90, lay.Viewport);
-        Assert.False(ItemLayout.TakesGap(ItemStyle.Table));
     }
 
     [Fact]
@@ -305,19 +307,19 @@ public sealed class ItemBaseTests
     [Fact]
     public void S16634_S16954_a_lists_sizing_is_its_items_with_the_gap_between_in_its_arrangement()
     {
-        var plain = ItemLayout.Sizing(ItemStyle.List, 3, gap: 0, BarUnder);
+        var plain = ItemLayout.Sizing(ItemStyle.List, 3, BarUnder);
         Assert.Equal((220.0, 80.0), (plain.Min.Width, plain.Min.Height));
         Assert.Equal((300.0, 240.0), (plain.Natural.Width, plain.Natural.Height));
-        Assert.Equal(280, ItemLayout.Sizing(ItemStyle.List, 3, gap: 2, BarUnder).Natural.Height);
+        Assert.Equal(260, ItemLayout.Sizing(ItemStyle.List, 3, BarUnder, ground: WidgetGround.Transparent).Natural.Height);
 
-        var row = ItemLayout.Sizing(ItemStyle.RowList, 3, gap: 0, BarUnder, new ItemCells(AcrossWidth: 56));
+        var row = ItemLayout.Sizing(ItemStyle.RowList, 3, BarUnder, new ItemCells(AcrossWidth: 56));
         Assert.Equal(row.Min.Height, row.Max.Height);
         Assert.Equal(3 * 60, row.Natural.Width);
 
-        var grid = ItemLayout.Sizing(ItemStyle.Grid, 6, gap: 0, BarUnder);
+        var grid = ItemLayout.Sizing(ItemStyle.Grid, 6, BarUnder);
         Assert.Equal(3 * 110, grid.Natural.Width);
 
-        var table = ItemLayout.Sizing(ItemStyle.Table, 4, gap: 3, ItemShape.Of([ItemPart.Title], []), titles: true);
+        var table = ItemLayout.Sizing(ItemStyle.Table, 4, ItemShape.Of([ItemPart.Title], []), titles: true, ground: WidgetGround.Transparent);
         Assert.Equal(30 + (4 * 30), table.Natural.Height);
     }
 
@@ -498,8 +500,6 @@ public sealed class ItemBaseTests
     {
         public ItemStyle Arrangement => ItemStyle.List;
 
-        public int Gap { get; set; }
-
         public bool ColumnTitles { get; set; }
 
         public int Rows { get; set; } = 3;
@@ -550,7 +550,7 @@ public sealed class ItemBaseTests
         Assert.Equal(new[] { 0.0, 40.0, 80.0 }, lay.Boxes.Select(b => b.Y));
         Assert.All(lay.Boxes, b => Assert.Equal(40, b.Height));
         Assert.False(lay.Across);
-        Assert.Equal(5 * 40, ItemLayout.Sizing(ItemStyle.DenseList, 5, 0, parts).Natural.Height);
+        Assert.Equal(5 * 40, ItemLayout.Sizing(ItemStyle.DenseList, 5, parts).Natural.Height);
 
         // Its arrangement is the Dense density and back; two lines, and a list asked for one line steps to Compact.
         Assert.Equal(ItemDensity.Dense, ItemDensities.Of(ItemStyle.DenseList));

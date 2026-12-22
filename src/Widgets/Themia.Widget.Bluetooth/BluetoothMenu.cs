@@ -14,7 +14,7 @@ using Themia.Sdk.WinUI.Parts;
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-3255] The Bluetooth tile's options, all on its page ([S-3719]): which devices it lists and the gap between them; on the
+/// [S-3255] The Bluetooth tile's options, all on its page ([S-3719]): which devices it lists; on the
 /// Layout tab the kind of list and every list's lines under it ([S-19927]), then its details (the connection only where a
 /// listed device can be not connected, [S-3256]; the signal) in the Details card ([S-19013]). It has no settings page.
 /// </summary>
@@ -41,13 +41,6 @@ internal static class BluetoothMenu
         var paired = Offered();
         MenuFollow.Follow(menu, watch, paired, Offered);
         menu.Lines.Add(ItemMenuLines.Checklist(menu, config, paired));
-
-        // [S-16673] The gap between the devices; a table has none.
-        if (ItemLayout.TakesGap(config.Style))
-        {
-            menu.Lines.Add(SettingsLine.Separator);
-            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
-        }
 
         // [S-19927] The Layout tab: every list's.
         ListLayoutLines.Add(menu, config, DeviceItems.Parts, ItemMenuLines.DevicePartName);

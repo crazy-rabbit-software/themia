@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
@@ -28,6 +29,7 @@ public sealed class DeviceBatteriesModule : IWidgetModule
         Description = DeviceBatteriesStr.DeviceBatteries_Desc.Local(),
         Glyph = Glyphs.Devices,
         Sizing = c => DeviceItems.Sizing((DeviceBatteriesConfig)c, ((DeviceBatteriesConfig)c).Cells()),
+        TransparentSizing = c => DeviceItems.Sizing((DeviceBatteriesConfig)c, ((DeviceBatteriesConfig)c).Cells(), WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 3),

@@ -102,6 +102,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         _head.PickFirst = SelectFirst;
         _head.Keys = on => _surface?.RequestTextInput(on);
         _head.Renames = Rename;
+        _head.Over(_list);
         _list.TakesStatus = false;
         _list.Margin = default;
         HeadView.Under(_state);
@@ -119,7 +120,10 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16640] With the gap on, every person's box (under the head).</summary>
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+
+    /// <summary>[S-16640] While they stand apart, every person's box (under the head).</summary>
     public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds
         => _list.Grounds?.Select(r => new Themia.Core.Geometry.DipRect(r.X, r.Y + _head.Height + _head.Margin.Top, r.Width, r.Height)).ToList();
 
@@ -301,10 +305,6 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         // [S-15785] [S-18830] The head is part of the face: it stands in every state, the state's row under it.
         _head.Band = HeadLayout.Height(grid);
         _head.Title = HeadLayout.Title(_config.Title, DefaultTitle);
-
-        // [S-19915] People standing apart as cards of their own (the gap on) leave the head no card: it runs edge to edge, in
-        // line with their cards (WR-118; root [S-19904]).
-        _head.EdgeToEdge = _config.HeadApart;
 
         // [S-19912] [S-19913] A Grid's and a Horizontal list's people stand in desktop icon cells at its item size and item style.
         _list.Cells = _config.Cells();

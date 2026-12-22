@@ -179,7 +179,7 @@ public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Bases.IItemBa
 /// list of meetings that you can also filter by account, order, have them show past meetings, have them show future meetings,
 /// etc. same component as the bluetooth one as well. also with spacing capability"): those coming up, past or both, how far
 /// (today to two weeks), soonest or latest first, the next one left out where it stands under a Meeting; every item list's
-/// layout (<see cref="IItemListLayout"/>, [S-20000]): the kind of list, a List's density, the gap and the parts. It lists
+/// layout (<see cref="IItemListLayout"/>, [S-20000]): the kind of list, a List's density and the parts. It lists
 /// every meeting of its time; its card decides how many are seen (root [S-19929]), a new one three. A placed After this becomes it, coming up, the next one left out ([S-16964]).
 /// </summary>
 public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLayout
@@ -206,9 +206,6 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
 
     /// <summary>[S-16962] The next meeting left out (it stands in a Meeting over the list): After this's own rule ([S-11408]).</summary>
     public bool AfterNext { get; set; }
-
-    /// <summary>[S-16673] The grid blocks between two meetings.</summary>
-    public int Gap { get; set; }
 
     /// <summary>[S-20000] The kind of list: List (a new one), Grid or Table. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
@@ -269,7 +266,6 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
         copy.Order = Order;
         copy.Days = Days;
         copy.AfterNext = AfterNext;
-        copy.Gap = Gap;
         copy.Style = Style;
         copy.Density = Density;
         copy.IconLayout = IconLayout;

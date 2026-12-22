@@ -43,7 +43,7 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   Bluetooth & devices, Refresh. The card's Refresh reads Windows again now; the kit status's ring ([S-12481])
   turns while a read is out.
 - **[S-10006]** Its options are on the properties menu ([S-3719]) after Appearance: **Low battery
-  at** (a choice of the five thresholds), **Show charging devices** (a switch), the devices shown ([S-17623]) and the gap between them, and the Layout tab's ([S-19971]). Nothing else: how
+  at** (a choice of the five thresholds), **Show charging devices** (a switch), the devices shown ([S-17623]), and the Layout tab's ([S-19971]). Nothing else: how
   often Windows is asked is the host's ([S-4472], [S-4473]).
 
 Verified live on the development PC (2026-11-07): a Sony WH-1000XM4 headset over Bluetooth Classic
@@ -57,7 +57,7 @@ receiver here reports no battery to Windows and is correctly not listed.
   threshold), what it is and "Charging" its line; a list with none keeps the face: "--" placeholders, why inside the first (WR-10, WR-41, root [S-16959]). Its rows are
   device items (three on a new card); a click opens Bluetooth & devices, its menu that and Refresh. Tests
   `DeviceBatteriesTests.S16665_`.
-- **[S-16666]** **Gap between items** on its page after the devices ([S-16634]): each device stands as a card of its own.
+- **[S-16666]** Transparent, each device stands as a card of its own, one block from the next (root [S-20054]).
 - **[S-19971]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]):
   `DeviceBatteriesConfig` is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a
   List's Density (Regular, the device item, on a new one) and Each item shows, a Horizontal list's and a Grid's Item style

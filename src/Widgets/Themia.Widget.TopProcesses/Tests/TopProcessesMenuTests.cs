@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Themia.Widget.TopProcesses.Tests;
 
-/// <summary>[S-9700] [S-9701] The top processes' options on its page: Rank by, Group by app, the gap, then every list's Layout tab.</summary>
+/// <summary>[S-9700] [S-9701] The top processes' options on its page: Rank by, Group by app, then every list's Layout tab.</summary>
 public sealed class TopProcessesMenuTests
 {
     private int _saves;
@@ -19,12 +19,12 @@ public sealed class TopProcessesMenuTests
     }
 
     [Fact]
-    public void S9701_S19974_sort_grouping_and_the_gap_on_content_every_lists_lines_on_layout()
+    public void S9701_S19974_sort_and_grouping_on_content_every_lists_lines_on_layout()
     {
         var menu = Build(new TopProcessesConfig());
 
         Assert.Equal(
-            [TopProcessesStr.Details_Settings_Processes_Sort_Label.Text(), TopProcessesStr.Details_Settings_Processes_Group_Label.Text(), Str.Items_Gap.Text()],
+            [TopProcessesStr.Details_Settings_Processes_Sort_Label.Text(), TopProcessesStr.Details_Settings_Processes_Group_Label.Text()],
             menu.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
 

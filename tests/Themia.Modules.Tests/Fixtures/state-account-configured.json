@@ -36,7 +36,6 @@
             "hiddenDetails": [
               "preview"
             ],
-            "gap": 0,
             "hiddenParts": [
               "note"
             ],
@@ -71,7 +70,6 @@
             "hiddenDetails": [
               "preview"
             ],
-            "gap": 0,
             "hiddenParts": [
               "note"
             ],
@@ -106,7 +104,6 @@
             "hiddenDetails": [
               "preview"
             ],
-            "gap": 0,
             "hiddenParts": [
               "note"
             ],
@@ -247,7 +244,6 @@
             "density": "Dense",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "gap": 0,
             "columnTitles": true
           }
         },
@@ -277,7 +273,6 @@
             "density": "Dense",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "gap": 0,
             "columnTitles": true
           }
         },

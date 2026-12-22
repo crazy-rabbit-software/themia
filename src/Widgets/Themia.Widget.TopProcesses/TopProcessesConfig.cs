@@ -12,7 +12,7 @@ namespace Themia.Core.Model;
 /// <summary>
 /// [S-2410] [S-9701] The busiest processes, by processor or by memory, on the item base (owner, 2026-12-11, WR-57: "the top
 /// processes dont have our standardized looks yet ... they should also have the different styles as well. possibly not even
-/// a density selector"): the item list's one config shape (the parts and their order, the block gap) on every list's layout
+/// a density selector"): the item list's one config shape (the parts and their order) on every list's layout
 /// ([S-19925]; WR-122, whose Density stands under a List and nowhere else) and its own ranking and grouping. It holds every
 /// process, a new card five ([S-19929]). Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
@@ -29,9 +29,6 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
 
     /// <summary>[S-2413] Every process of one executable is one item (Chrome's twenty are one Chrome).</summary>
     public bool GroupByName { get; set; } = true;
-
-    /// <inheritdoc />
-    public int Gap { get; set; }
 
     /// <inheritdoc />
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
@@ -69,7 +66,6 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
     {
         SortBy = SortBy,
         GroupByName = GroupByName,
-        Gap = Gap,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
         Style = Style,

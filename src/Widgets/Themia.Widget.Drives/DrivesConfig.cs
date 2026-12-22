@@ -23,7 +23,7 @@ public enum DrivesShows
 
 /// <summary>
 /// [S-16650]..[S-16654] [S-17423] A drive list, whatever it shows (<see cref="Shows"/>): the device list's one config shape
-/// ([S-16636]: the drives hidden, the user's order, the block gap) on every list's layout ([S-19925]). Every property is stored; copy each in
+/// ([S-16636]: the drives hidden, the user's order) on every list's layout ([S-19925]). Every property is stored; copy each in
 /// <see cref="Clone"/>.
 /// </summary>
 public sealed class DrivesConfig : WidgetConfig, IItemListLayout, IItemChoice
@@ -39,9 +39,6 @@ public sealed class DrivesConfig : WidgetConfig, IItemListLayout, IItemChoice
 
     /// <inheritdoc />
     public List<string> Order { get; set; } = [];
-
-    /// <inheritdoc />
-    public int Gap { get; set; }
 
     /// <inheritdoc />
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
@@ -115,7 +112,6 @@ public sealed class DrivesConfig : WidgetConfig, IItemListLayout, IItemChoice
         Shows = Shows,
         Hidden = [.. Hidden],
         Order = [.. Order],
-        Gap = Gap,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
         Style = Style,

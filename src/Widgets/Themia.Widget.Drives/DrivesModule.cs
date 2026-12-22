@@ -20,7 +20,7 @@ namespace Themia.Widget.Drives;
 /// <summary>
 /// [S-16650] [S-17423] A drive list, whatever it shows (the PC's drives, the USB sticks, the network drives: its config's
 /// <see cref="DrivesConfig.Shows"/>): every drive of that kind as a device item ([S-16630]), the drives shown and their
-/// order the user's, with the block gap between them where it is on. Offered as a widget per choice. SPEC.md beside this file.
+/// order the user's. Offered as a widget per choice. SPEC.md beside this file.
 /// </summary>
 public sealed class DrivesModule : IWidgetModule
 {
@@ -36,6 +36,7 @@ public sealed class DrivesModule : IWidgetModule
         Description = DriveListKinds.Drives.Description,
         Glyph = DriveListKinds.Drives.Glyph,
         Sizing = c => DeviceItems.Sizing((DrivesConfig)c, ((DrivesConfig)c).Cells()),
+        TransparentSizing = c => DeviceItems.Sizing((DrivesConfig)c, ((DrivesConfig)c).Cells(), WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
         Add = new(AddFolderId.Devices, 2, DriveListKinds.Drives.Rank),
@@ -45,7 +46,7 @@ public sealed class DrivesModule : IWidgetModule
 
     /// <summary>
     /// [S-16655] [S-17423] Its options, all on its page ([S-3719]): what it lists (another choice starts with none hidden,
-    /// in letter order), the drives shown and their order, the gap; on the Layout tab the kind of list and every list's lines
+    /// in letter order), the drives shown and their order; on the Layout tab the kind of list and every list's lines
     /// under it ([S-19927]).
     /// </summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config) => Lines(menu, (DrivesConfig)config, DriveList.Now());
@@ -65,13 +66,6 @@ public sealed class DrivesModule : IWidgetModule
             list.Order = [];
         }));
         menu.Lines.Add(ItemMenuLines.Checklist(menu, list, [.. DrivesRules.OfKind(drives, kind).Select(d => new ItemChoice(d.Root, DriveRules.Title(locale, d), DriveRules.Glyph(d)))]));
-
-        // [S-16673] The gap between the drives; a table has none.
-        if (ItemLayout.TakesGap(list.Style))
-        {
-            menu.Lines.Add(SettingsLine.Separator);
-            menu.Lines.Add(ItemMenuLines.Gap(menu, list.Gap, value => list.Gap = value));
-        }
 
         // [S-19927] The Layout tab: every list's.
         ListLayoutLines.Add(menu, list, DeviceItems.Parts, ItemMenuLines.DevicePartName);

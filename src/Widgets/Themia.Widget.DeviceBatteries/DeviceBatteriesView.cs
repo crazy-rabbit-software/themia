@@ -51,7 +51,10 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16666] With the gap on, every device's box (the list stands the inset over the view's top).</summary>
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+
+    /// <summary>[S-16666] While they stand apart, every device's box (the list stands the inset over the view's top).</summary>
     public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
 
     /// <summary>[S-10005] Refresh: read Windows again now.</summary>

@@ -44,9 +44,9 @@ public sealed class ContactItemsTests
         Assert.Equal("Team", named.Title);
         Assert.Equal("Team", ((ContactsConfig)named.Clone()).Title);
 
-        var wild = new ContactsConfig { Gap = -1, AccountIds = ["a", "a"] };
+        var wild = new ContactsConfig { AccountIds = ["a", "a"] };
         Assert.NotEmpty(wild.Repair());
-        Assert.Equal((0, 1), (wild.Gap, wild.AccountIds.Count));
+        Assert.Single(wild.AccountIds);
     }
 
     [Fact]

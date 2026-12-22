@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
@@ -40,7 +41,7 @@ public sealed class HorizontalListTests
         var (w, h) = ItemLayout.Size(ItemStyle.RowList, Shape, cells, Grid);
         Assert.Equal(ItemLayout.Size(ItemStyle.Grid, Shape, cells, Grid), (w, h));
 
-        var sizing = ItemLayout.Sizing(ItemStyle.RowList, 5, 0, Shape, cells);
+        var sizing = ItemLayout.Sizing(ItemStyle.RowList, 5, Shape, cells);
         var least = layout == DesktopIconLayout.Beside ? 1 : 2;
         Assert.Equal(new SizeDip(least * w, h), sizing.Min);
         Assert.Equal(new SizeDip(KitSizing.MaxRows * w, h), sizing.Max);
@@ -61,14 +62,14 @@ public sealed class HorizontalListTests
     {
         var cells = Icons(size, layout);
         Assert.Equal(width, across * ItemLayout.Size(ItemStyle.RowList, Shape, cells, Grid).Width);
-        Assert.Equal(width, ItemLayout.Sizing(ItemStyle.RowList, 5, 0, Shape, cells).Natural.Width);
+        Assert.Equal(width, ItemLayout.Sizing(ItemStyle.RowList, 5, Shape, cells).Natural.Width);
 
-        // At any gap and count: within the bound or at its least, never more than its count but for that least.
-        for (var gap = 0; gap <= ItemLayout.MostGap; gap++)
+        // On either ground and at any count: within the bound or at its least, never more than its count but for that least.
+        foreach (var ground in Enum.GetValues<WidgetGround>())
         {
             foreach (var rows in new[] { 1, 3, 5, 20 })
             {
-                var sizing = ItemLayout.Sizing(ItemStyle.RowList, rows, gap, Shape, cells);
+                var sizing = ItemLayout.Sizing(ItemStyle.RowList, rows, Shape, cells, ground: ground);
                 Assert.True(sizing.Natural.Width <= Math.Max(ItemLayout.HorizontalNatural, sizing.Min.Width));
                 Assert.InRange(sizing.Natural.Width, sizing.Min.Width, sizing.Max.Width);
             }
@@ -76,15 +77,15 @@ public sealed class HorizontalListTests
     }
 
     [Fact]
-    public void S19940_the_gap_stands_between_the_cells_and_one_item_still_stands_two_wide()
+    public void S19940_S20054_transparent_a_block_stands_between_the_cells_and_one_item_still_stands_two_wide()
     {
-        Assert.True(ItemLayout.TakesGap(ItemStyle.RowList));
-        var gapped = ItemLayout.Sizing(ItemStyle.RowList, 3, 1, Shape, Icons());
+        Assert.True(ItemLayout.Apart(ItemStyle.RowList, WidgetGround.Transparent));
+        var gapped = ItemLayout.Sizing(ItemStyle.RowList, 3, Shape, Icons(), ground: WidgetGround.Transparent);
         Assert.Equal(new SizeDip(170, 100), gapped.Min);
         Assert.Equal(new SizeDip(260, 100), gapped.Natural);
-        Assert.Equal(160, ItemLayout.Sizing(ItemStyle.RowList, 1, 0, Shape, Icons()).Natural.Width);
+        Assert.Equal(160, ItemLayout.Sizing(ItemStyle.RowList, 1, Shape, Icons()).Natural.Width);
 
-        var lay = ItemLayout.Lay(ItemStyle.RowList, 3, 260, 100, 1, Shape, Icons(), Grid);
+        var lay = ItemLayout.Lay(ItemStyle.RowList, 3, 260, 100, WidgetGround.Transparent, Shape, Icons(), Grid);
         Assert.Equal(new[] { 0.0, 90.0, 180.0 }, lay.Boxes.Select(b => b.X));
         Assert.All(lay.Boxes, b => Assert.Equal((0.0, 80.0, 100.0), (b.Y, b.Width, b.Height)));
     }
@@ -93,12 +94,12 @@ public sealed class HorizontalListTests
     public void S19940_it_never_wraps_the_line_stays_at_the_top_and_the_wheel_reaches_the_rest()
     {
         // A box three cells tall: still one line, one cell high, the last cell cut by the right edge, no item past it laid.
-        var lay = ItemLayout.Lay(ItemStyle.RowList, 10, 200, 300, 0, Shape, Icons(), Grid);
+        var lay = ItemLayout.Lay(ItemStyle.RowList, 10, 200, 300, WidgetGround.Card, Shape, Icons(), Grid);
         Assert.True(lay.Across);
         Assert.Equal(new[] { 0, 1, 2 }, lay.Boxes.Select(b => b.Index));
         Assert.All(lay.Boxes, b => Assert.Equal((0.0, 100.0), (b.Y, b.Height)));
 
-        var end = ItemLayout.Lay(ItemStyle.RowList, 10, 200, 300, 0, Shape, Icons(), Grid, first: 99);
+        var end = ItemLayout.Lay(ItemStyle.RowList, 10, 200, 300, WidgetGround.Card, Shape, Icons(), Grid, first: 99);
         Assert.Equal(lay.LastFirst, end.First);
         Assert.Equal(9, end.Boxes[^1].Index);
         Assert.True(end.Boxes[^1].Right <= 200);
@@ -110,9 +111,9 @@ public sealed class HorizontalListTests
         var cells = new ItemCells(AcrossWidth: 56);
         var day = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Bar, ItemPart.Note], []);
         Assert.Equal((60, 190), ItemLayout.Size(ItemStyle.RowList, day, cells, Grid));
-        Assert.Equal(new SizeDip(60, 190), ItemLayout.Sizing(ItemStyle.RowList, 5, 0, day, cells).Min);
+        Assert.Equal(new SizeDip(60, 190), ItemLayout.Sizing(ItemStyle.RowList, 5, day, cells).Min);
 
         // Its columns stand the card's height.
-        Assert.All(ItemLayout.Lay(ItemStyle.RowList, 5, 200, 240, 0, day, cells, Grid).Boxes, b => Assert.Equal(240, b.Height));
+        Assert.All(ItemLayout.Lay(ItemStyle.RowList, 5, 200, 240, WidgetGround.Card, day, cells, Grid).Boxes, b => Assert.Equal(240, b.Height));
     }
 }

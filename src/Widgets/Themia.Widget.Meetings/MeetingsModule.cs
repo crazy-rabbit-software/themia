@@ -78,13 +78,14 @@ public sealed class MeetingsModule : IWidgetModule
         Description = MeetingsStr.Meetings_List_Desc.Local(),
         Glyph = Glyphs.Calendar,
         Sizing = c => MeetingItems.Sizing((MeetingsConfig)c, Strings.Current),
+        TransparentSizing = c => MeetingItems.Sizing((MeetingsConfig)c, Strings.Current, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredEvent),
         Add = new(AddFolderId.CalendarMail, 0, 2),
         Merges = [new MergeFrom("upNext") { Writes = """{ "afterNext": true, "style": "list", "density": "Compact" }""" }],
     };
 
-    /// <summary>[S-16962] Which meetings, their order and reach, the gap, then the calendars; every list's Layout tab.</summary>
+    /// <summary>[S-16962] Which meetings, their order and reach, then the calendars; every list's Layout tab.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config) => MeetingsMenu.Lines(menu, (MeetingsConfig)config, SettingsHost.Office);
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeetingsView(host);
@@ -165,13 +166,6 @@ internal static class MeetingsMenu
         if (config.When != MeetingWhen.Past)
         {
             menu.Lines.Add(menu.Toggle(null, MeetingsStr.Meetings_AfterNext.Text(), config.AfterNext, on => config.AfterNext = on));
-        }
-
-        // [S-16673] The gap between meetings; a table has none.
-        if (ItemLayout.TakesGap(config.Style))
-        {
-            menu.Lines.Add(SettingsLine.Separator);
-            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
         }
 
         // [S-20002] The Layout tab: every list's (root [S-19927]), then the meeting's own Details card.

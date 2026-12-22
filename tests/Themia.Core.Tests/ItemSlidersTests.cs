@@ -80,10 +80,10 @@ public sealed class ItemSlidersTests
         var thin = ItemBases.Face(ItemBase.Thin, Level, 200, 40);
         Assert.Equal(Math.Max(ItemLayout.LeastWidth, 24 + 16 + 8 + 136 + 12 + 40.0), thin.Min.Width);
         Assert.True(ItemSliders.ListLeast(ItemStyle.ColumnList, Level) >= ItemLayout.LeastWidth);
-        Assert.Equal(ItemSliders.ListLeast(ItemStyle.ColumnList, Level), ItemLayout.Sizing(ItemStyle.ColumnList, 3, 0, Level).Min.Width);
+        Assert.Equal(ItemSliders.ListLeast(ItemStyle.ColumnList, Level), ItemLayout.Sizing(ItemStyle.ColumnList, 3, Level).Min.Width);
 
         // Without a slider nothing changes.
-        Assert.Equal(ItemLayout.LeastWidth, ItemLayout.Sizing(ItemStyle.ColumnList, 3, 0, Level with { Slider = false }).Min.Width);
+        Assert.Equal(ItemLayout.LeastWidth, ItemLayout.Sizing(ItemStyle.ColumnList, 3, Level with { Slider = false }).Min.Width);
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public sealed class ItemSlidersTests
 
         Assert.Equal(Math.Max(ItemLayout.LeastWidth, Math.Ceiling(thin)), ItemSliders.ListLeast(ItemStyle.ColumnList, mute));
         Assert.Equal(Math.Max(ItemLayout.LeastWidth, Math.Ceiling(row)), ItemSliders.ListLeast(ItemStyle.List, mute));
-        Assert.Equal(ItemSliders.ListLeast(ItemStyle.ColumnList, mute), ItemLayout.Sizing(ItemStyle.ColumnList, 4, 0, mute).Min.Width);
+        Assert.Equal(ItemSliders.ListLeast(ItemStyle.ColumnList, mute), ItemLayout.Sizing(ItemStyle.ColumnList, 4, mute).Min.Width);
     }
 
     [Fact]

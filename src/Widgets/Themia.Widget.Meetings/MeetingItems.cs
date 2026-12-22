@@ -174,10 +174,10 @@ public static class MeetingItems
     /// [S-16965] The Meetings' sizing in <paramref name="config"/>'s arrangement: the item base's, a Table never narrower than
     /// <see cref="TableLeast"/> (WR-14: at its least every column's head and a cell read, never "M…" over "D…").
     /// </summary>
-    public static WidgetSizing Sizing(MeetingsConfig config, Locale locale)
+    public static WidgetSizing Sizing(MeetingsConfig config, Locale locale, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var sizing = ItemLayout.Sizing(config, Parts, action: true, cells: config.Cells());
+        var sizing = ItemLayout.Sizing(config, Parts, action: true, cells: config.Cells(), ground: ground);
         if (config.Style != ItemStyle.Table)
         {
             return sizing;

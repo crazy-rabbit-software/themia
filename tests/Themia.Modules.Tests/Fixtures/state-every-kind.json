@@ -145,7 +145,6 @@
             "hiddenDetails": [
               "preview"
             ],
-            "gap": 0,
             "hiddenParts": [
               "note"
             ],
@@ -222,7 +221,6 @@
             "density": "Dense",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "gap": 0,
             "columnTitles": true
           }
         },
@@ -445,7 +443,6 @@
               "signal"
             ],
             "connectedOnly": false,
-            "gap": 0,
             "hiddenParts": [],
             "hidden": [],
             "order": []
@@ -521,7 +518,6 @@
               "subtitle"
             ],
             "partOrder": [],
-            "gap": 0,
             "columnTitles": false
           }
         },
@@ -949,7 +945,6 @@
             "kind": "topProcesses",
             "sortBy": "Cpu",
             "groupByName": true,
-            "gap": 0,
             "hiddenParts": [],
             "partOrder": [],
             "style": "list",
@@ -1243,7 +1238,6 @@
             "shows": "usbSticks",
             "hidden": [],
             "order": [],
-            "gap": 0,
             "hiddenParts": [],
             "partOrder": [],
             "style": "list",
@@ -1298,7 +1292,6 @@
             "density": "Regular",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "gap": 0,
             "columnTitles": true,
             "hiddenParts": [
               "note"

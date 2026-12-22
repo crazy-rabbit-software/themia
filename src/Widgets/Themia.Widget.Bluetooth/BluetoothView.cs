@@ -61,7 +61,10 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16661] With the gap on, every device's box (the list stands the inset over the view's top).</summary>
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+
+    /// <summary>[S-16661] While they stand apart, every device's box (the list stands the inset over the view's top).</summary>
     public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
 
     /// <summary>[S-1259] Refresh: read the radios again now.</summary>

@@ -17,12 +17,12 @@ languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 - **[S-9700]** Top processes as a module: it reads the hub's process snapshot
   (`SystemSource.Processes`) and charts nothing; it ranks by processor, shows five items on a new card and groups a
   program's processes into one item by default, and a clone keeps every setting. Its options are on the
-  properties menu ([S-3719]), no settings page: Rank by, Group by app and the gap between items (not in a table), then
+  properties menu ([S-3719]), no settings page: Rank by and Group by app, then
   the Layout tab's ([S-19974]).
 - **[S-9701]** **On the item base, in its styles** (owner, 2026-12-11, WR-57: "the top processes dont have our
   standardized looks yet. they just have a density selector which does not do anything. they should also have the
   different styles as well. possibly not even a density selector"): its config is an item list as the other system
-  lists' (`networkAdapters`, `drives`), its layout every list's ([S-19974]), the parts hidden and ordered, the block gap.
+  lists' (`networkAdapters`, `drives`), its layout every list's ([S-19974]), the parts hidden and ordered.
   Its sizing is the device list's (`DeviceItems.Sizing`), every process in the list and the ones past the card scrolling inside it ([S-14810]). Its tiles'
   value is one size per kind (WR-51): the widest whole percentage by processor, the widest size by memory.
 - **[S-19974]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]):

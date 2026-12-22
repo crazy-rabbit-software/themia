@@ -20,10 +20,10 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|many|empty|deni
   as the bluetooth and drive devices"; the brief: "lead = app icon, title, body as subtitle, end = time"): a notification is
   an item (`NotificationsSpec.Item`): its sender's icon the lead ([S-2271]), its title (else its app's name), its body on one
   line under it (its own breaks read as spaces), when it came at its end (the kit's compact age), its app's name the note
-  (left out by default); the kinds of list [S-19995] names, its gap, its parts in order. Every notification is
+  (left out by default); the kinds of list [S-19995] names, its parts in order. Every notification is
   listed and the card decides how many are seen, a new one five (the dense lists' one natural, WR-19; root [S-19929], WR-124:
-  the Rows setting is gone). Newest first, or **Grouped by app** ([S-4402]). Its page: Grouped by app and the gap
-  (not a Table's); the Layout tab ([S-19997]). It takes part in no view link (no app headings any more; [S-11930]). Tests
+  the Rows setting is gone). Newest first, or **Grouped by app** ([S-4402]). Its page: Grouped by app;
+  the Layout tab ([S-19997]). It takes part in no view link (no app headings any more; [S-11930]). Tests
   `NotificationsTests`.
 - **[S-19995]** **The kind of list first** (WR-117, WR-122: "now go ahead and apply this to all the other list widgets as
   well."): **List type** (root [S-19926]) offers **List** (a new one), **Grid** and **Table** (`NotificationsConfig` is an

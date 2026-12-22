@@ -32,12 +32,12 @@ public sealed class ContactsMenuTests
     private static SettingsRadio Option(SettingsLine line, string text) => Assert.Single(Assert.IsType<SettingsChoice>(line).Options, o => o.Text == text);
 
     [Fact]
-    public void S16972_S19929_the_page_is_the_accounts_and_the_gap_no_rows_no_people()
+    public void S16972_S19929_the_page_is_the_accounts_no_rows_no_people()
     {
         var lines = Build(new ContactsConfig());
 
         // [S-19929] No Rows and no People: the card decides how many are seen (WR-124). [S-18830] No search box either.
-        Assert.Equal([Str.WidgetUi_AccountsLabel.Text(), string.Empty, Str.Items_Gap.Text()], lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
+        Assert.Equal([Str.WidgetUi_AccountsLabel.Text()], lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.Equal(["Icon", "Name", "Role", "Email", "Phone"], Line(lines.StyleLines, Str.Items_Parts.Text()).Children!.Select(c => c.Text));
     }
 
@@ -144,28 +144,15 @@ public sealed class ContactsMenuTests
         Option(grid.StyleLines[0], Str.Items_ItemStyle_IconOnly.Text()).Pick();
         Option(grid.StyleLines[1], Str.Items_ItemSize_Large.Text()).Pick();
         Assert.Equal((DesktopIconLayout.IconOnly, DesktopIconSize.Large), (config.IconLayout, config.IconSize));
-        Assert.Contains(grid.Lines, l => l.Text == Str.Items_Gap.Text());
 
         config.Style = ItemStyle.RowList;
         Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()], Build(config).StyleLines.Select(l => l.Text));
 
-        // A table's item style is its columns; it has no gap to set.
+        // A table's item style is its columns.
         config.Style = ItemStyle.Table;
         var table = Build(config);
         Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text()], table.StyleLines.Select(l => l.Text));
         Assert.Equal(["Icon", "Name", "Role", "Email", "Phone"], table.StyleLines[0].Children!.Select(c => c.Text));
-        Assert.DoesNotContain(table.Lines, l => l.Text == Str.Items_Gap.Text());
-    }
-
-    [Fact]
-    public void S19915_the_head_runs_edge_to_edge_where_the_people_stand_apart()
-    {
-        Assert.False(new ContactsConfig().HeadApart);
-        Assert.True(new ContactsConfig { Gap = 1 }.HeadApart);
-        Assert.True(new ContactsConfig { Gap = 2, Style = ItemStyle.Grid }.HeadApart);
-
-        // A table takes no gap: its head keeps the inset whatever is stored.
-        Assert.False(new ContactsConfig { Gap = 1, Style = ItemStyle.Table }.HeadApart);
     }
 
     [Fact]

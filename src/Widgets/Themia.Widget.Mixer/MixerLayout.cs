@@ -15,14 +15,14 @@ public static class MixerLayout
     public const int MinRows = 1, NewRows = 4;
 
     /// <summary>
-    /// [S-20025] [S-19760] The mixer's sizing: its style's list of items with a slider (<see cref="ItemLayout.Sizing(ItemStyle, int, int, ItemShape, ItemCells?, bool)"/>):
+    /// [S-20025] [S-19760] The mixer's sizing: its style's list of items with a slider (<see cref="ItemLayout.Sizing(ItemStyle, int, ItemShape, ItemCells?, bool, WidgetGround)"/>):
     /// one row at least, four a new one's natural height, the rows keeping their size ([S-14810]); never narrower
     /// than an app's lead, the start of its name, the slider's least travel and "100 %" ([S-19744]).
     /// </summary>
     public static WidgetSizing Sizing(MixerConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ItemLayout.Sizing(config.Arrangement, NewRows, 0, MixerItems.Shape);
+        return ItemLayout.Sizing(config.Arrangement, NewRows, MixerItems.Shape);
     }
 
     /// <summary>
