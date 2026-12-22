@@ -1,5 +1,6 @@
 {
   "$englishOnly": [
+    "widgetsC.quote.settings.lines",
     "widgetsC.quote.menu.author"
   ],
   "widgetsA.catalog.quote.label": "Quote",
@@ -8,6 +9,7 @@
   "widgetsC.quote.quoted": "“{text}”",
   "widgetsC.quote.showAnother": "Show another quote",
   "widgetsC.quote.menu.author": "Author…",
+  "widgetsC.quote.settings.lines": "Lines",
   "widgetsC.quote.settings.quotes": "Quotes",
   "widgetsC.quote.settings.emptyList": "There are no quotes left. The widget will say so until one is added.",
   "widgetsC.quote.settings.add.title": "Add a quote",

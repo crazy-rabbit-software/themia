@@ -4,7 +4,6 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Quote;
 using Themia.Sdk.WinUI.Parts;
 
@@ -22,11 +21,12 @@ namespace Themia.App.Shell.Config;
 /// </summary>
 internal static class QuoteMenu
 {
+    /// <summary>[S-20396] How often it turns, most often first; last, never by itself.</summary>
     private static (QuoteCadence, string)[] Cadences() =>
     [
-        (QuoteCadence.Manual, QuoteStr.WidgetsC_Quote_Settings_Cadence_Manual.Text()),
         (QuoteCadence.Hourly, QuoteStr.WidgetsC_Quote_Settings_Cadence_Hourly.Text()),
         (QuoteCadence.Daily, QuoteStr.WidgetsC_Quote_Settings_Cadence_Daily.Text()),
+        (QuoteCadence.Manual, QuoteStr.WidgetsC_Quote_Settings_Cadence_Manual.Text()),
     ];
 
     public static void Lines(WidgetMenuLines menu, QuoteConfig config)
@@ -39,8 +39,13 @@ internal static class QuoteMenu
 
         menu.Lines.Add(WidgetMenuLines.SetsUp(Quotes(menu, config)));
 
-        // [S-11306] How many lines the quote may take; the card follows.
-        menu.StyleLines.Add(KitMenuLines.Count(menu, null, Str.Kit_Lines.Text(), QuoteText.LinesOf(config), QuoteConfig.MinLines, QuoteConfig.MostLines, 1, v => config.Lines = v));
+        // [S-11306] [S-20396] How many lines the quote may take, a step each; the card follows.
+        menu.StyleLines.Add(menu.Steps(
+            Glyphs.ListLayout,
+            QuoteStr.WidgetsC_Quote_Settings_Lines.Text(),
+            [.. Enumerable.Range(QuoteConfig.MinLines, QuoteConfig.MostLines - QuoteConfig.MinLines + 1).Select(n => (n, Str.Kit_UnitLines.Plural(n)))],
+            QuoteText.LinesOf(config),
+            v => config.Lines = v));
 
         // [S-6074] The rotation: only with two quotes or more to turn between.
         if (!config.Offers(QuoteSetting.Shuffle))
@@ -61,7 +66,7 @@ internal static class QuoteMenu
 
         if (config.Offers(QuoteSetting.Cadence))
         {
-            menu.Lines.Add(menu.Choice(Glyphs.Timer, Str.Common_Refresh.Text(), Cadences(), config.Cadence, value => config.Cadence = value));
+            menu.Lines.Add(menu.Steps(Glyphs.Timer, Str.Common_Refresh.Text(), Cadences(), config.Cadence, value => config.Cadence = value));
         }
     }
 

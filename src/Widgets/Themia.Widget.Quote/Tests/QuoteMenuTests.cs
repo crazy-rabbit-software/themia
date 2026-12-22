@@ -120,11 +120,25 @@ public sealed class QuoteMenuTests
     }
 
     [Fact]
+    public void S20396_the_most_lines_are_steps_and_the_card_keeps_the_one_picked()
+    {
+        var config = Two();
+        var lines = Assert.IsType<SettingsSteps>(Build(config).StyleLines[^1]);
+
+        Assert.Equal(["2 lines", "3 lines", "4 lines", "5 lines", "6 lines"], lines.Stops.Select(s => s.Text));
+        lines.Stops[^1].Pick();
+        Assert.Equal(6, config.Lines);
+    }
+
+    [Fact]
     public void S1502_a_cadence_picked_is_stored_once()
     {
         var config = Two();
-        Build(config).Lines.Single(l => l.Text == Str.Common_Refresh.Text()).Children!
-            .Single(l => l.Text == QuoteStr.WidgetsC_Quote_Settings_Cadence_Hourly.Text()).Action!();
+        // [S-20396] A slider whose steps are the cadences, most often first.
+        var refresh = Assert.IsType<SettingsSteps>(Build(config).Lines.Single(l => l.Text == Str.Common_Refresh.Text()));
+        Assert.Equal(["Every hour", "Every day", "On click only"], refresh.Stops.Select(s => s.Text));
+        Assert.Equal((int)refresh.At, refresh.Stops.ToList().FindIndex(s => s.Text == refresh.Value));
+        refresh.Stops[0].Pick();
 
         Assert.Equal(QuoteCadence.Hourly, config.Cadence);
         Assert.Equal(1, _saves);
