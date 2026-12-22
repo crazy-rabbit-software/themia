@@ -1122,6 +1122,22 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         return label;
     }
 
+    /// <summary>A few words on a small rounded ground: the Experimental mark ([S-20281]) and, in Debug, the review's verdicts.</summary>
+    private static Border Pill(string text, (ColourRole Fill, ColourRole Ink) look)
+    {
+        var words = Fluent.Text(FamilyType.Caption);
+        words.Text = text;
+        words.Foreground = Family.Brush(look.Ink);
+        return new Border
+        {
+            Child = words,
+            Background = Family.Brush(look.Fill),
+            CornerRadius = new CornerRadius(FamilyShape.Radius),
+            Padding = new Thickness(Fluent.Space2, 0, Fluent.Space2, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+    }
+
     /// <summary>A title or heading on its box of the sheet, as it stands scrolled.</summary>
     private void PlaceLabel(FrameworkElement label, CellBox box)
     {
