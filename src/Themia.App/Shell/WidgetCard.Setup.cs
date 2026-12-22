@@ -22,7 +22,7 @@ namespace Themia.App.Shell;
 /// WR-44 (owner, 2026-12-10: "when there is an error or the widget is not properly setup it should not show the individual
 /// items anymore. there it should show a separate base design of the error message or of the setup prompt") The Set up
 /// message stands in place of the face, laid in the card's whole box; the view runs under it, hidden. A widget whose view draws its own line
-/// (<see cref="ISetupRule.SetsUpInPlace"/>: the calendar's in its period line's place, a shortcut that opens nothing yet
+/// (<see cref="ISetupRule.SetsUpInPlace"/>: the calendar's under its head, a shortcut that opens nothing yet
 /// and takes the drop that sets it up) gets none from the card. The check runs whenever the config arrives, when the
 /// view saves a change itself (a target dropped onto it), and when the accounts change. [S-1881] A view parked is one
 /// waiting for the device's location ([S-2854]): nothing fetched or drawn for a place it does not have.

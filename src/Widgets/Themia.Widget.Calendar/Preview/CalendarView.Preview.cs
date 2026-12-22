@@ -17,9 +17,10 @@ internal sealed partial class CalendarView : IWidgetPreviewState
     /// <c>days</c>: the style's own range ([S-2719], [S-3636]): the week the next four days from today,
     /// the agenda today and tomorrow; <c>stale</c>: the sample with the Work calendar's last sync failed
     /// (no network), its events held from 20 minutes ago; <c>empty</c>: no event at all; <c>titles</c>:
-    /// the sample in the month's Events style ([S-11547], [S-17684]), drawn at that config's sizes.
+    /// the sample in the month's Events style ([S-11547], [S-17684]), drawn at that config's sizes; [S-20232] the head's
+    /// <c>search</c> open, <c>searching</c> with words typed, <c>searchClosed</c> typed in and closed again.
     /// </summary>
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selected", "linked", "days", "stale", "empty", "titles"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selected", "linked", "days", "stale", "empty", "titles", "search", "searching", "searchClosed"];
 
     /// <inheritdoc />
     public WidgetConfig? DrawnConfig { get; private set; }
@@ -67,6 +68,15 @@ internal sealed partial class CalendarView : IWidgetPreviewState
         {
             _linkedHover = new Themia.Core.Links.EventLink(SampleSchedule.WorkAccount, null, SampleSchedule.NextMeetingId);
             Render();
+        }
+        else if (state.StartsWith("search", StringComparison.OrdinalIgnoreCase))
+        {
+            // Held open without the keys: a render's cards each show their box.
+            _head.OpenSearch(string.Equals(state, "search", StringComparison.OrdinalIgnoreCase) ? string.Empty : "design", takeKeys: false);
+            if (string.Equals(state, "searchClosed", StringComparison.OrdinalIgnoreCase))
+            {
+                _head.CloseSearch();
+            }
         }
     }
 }

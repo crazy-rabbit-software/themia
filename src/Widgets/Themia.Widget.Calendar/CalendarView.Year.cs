@@ -38,18 +38,16 @@ internal sealed partial class CalendarView
         var byDay = CalendarFit.ByDay(Events, Birthdays, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31), TimeZoneInfo.Local);
         var miniWidth = 7 * fit.DayCell;
 
-        // [S-15780] From the card's top edge (under a state's row, right under it) the months' cells at their one size,
+        // [S-15780] From the head's foot the months' cells at their one size,
         // touching from its left edge, as many a line as the width reaches (the last cut by its right edge), the months in
         // reading order, the last line the card reaches cut by its foot; each an item, its small month centred in its padding.
-        var lift = _stated ? 0 : FamilySpace.ContentTop;
-        var box = height + lift;
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 0);
-        var reach = Themia.Widget.Calendar.CalendarSizing.YearCells(fit, width, box, cells);
+        var reach = Themia.Widget.Calendar.CalendarSizing.YearCells(fit, width, height, cells);
         var across = reach.Columns;
         var lines = (fit.Months + across - 1) / across;
         var down = reach.Down with { Shown = lines };
 
-        var grid = new Grid { Margin = new Thickness(0, -lift, 0, 0), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
+        var grid = new Grid { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
         for (var c = 0; c < across; c++)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(reach.Across.Height(c)) });

@@ -51,9 +51,8 @@ internal sealed partial class CalendarView
 
         var layout = MonthLayouts.Plan(width, height + top, top, _area.Grid(XamlRoot?.RasterizationScale ?? 1), anchorRow, most, _config is Themia.Core.Model.CalendarWidgetConfig { ListsEvents: true });
 
-        // [S-12832] The month stands <paramref name="top"/> under the card's top edge: the view starts the card's inset under
-        // it, so the grid stands that much higher (or lower) than the view's top.
-        var grid = new Grid { Margin = new Thickness(0, top - FamilySpace.ContentTop, 0, 0), VerticalAlignment = VerticalAlignment.Top };
+        // [S-12832] The month stands <paramref name="top"/> under the card's top edge, right under the head.
+        var grid = new Grid { VerticalAlignment = VerticalAlignment.Top };
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(layout.HeaderHeight) });
 
         // [S-14500] The weeks share the room under the weekday line evenly to the card's foot, each edge on a whole device
@@ -66,23 +65,9 @@ internal sealed partial class CalendarView
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(Math.Max(0, to - from)) });
         }
 
-        // [S-564] The header follows the week start: Mo..Su or Su..Sa, as much as a column holds; [S-15795] with the status's
-        // glyph in the last column's room, as much as that column holds beside it (no letter cut or pushed past it).
-        var glyphRoom = layout.HeaderHeight >= KitStatus.Side ? _status.Room : 0;
-        var weekdays = CalendarFit.Weekdays(layout.LeastColumn - (glyphRoom > 0 ? FamilySpace.S1 + glyphRoom : 0));
-        if (weekdays == WeekdayLabel.None && CalendarFit.Weekdays(layout.LeastColumn) != WeekdayLabel.None)
-        {
-            weekdays = WeekdayLabel.Narrow;
-        }
+        // [S-564] The header follows the week start: Mo..Su or Su..Sa, as much as a column holds.
+        var weekdays = CalendarFit.Weekdays(layout.LeastColumn);
         var chipped = layout.Face == MonthFace.Chips;
-
-        // [S-12813] The month stands on the card's edges: the status's glyph stands in its weekday line's band, at its end
-        // on the cells' own padding, over nothing of a day's cell (a stale month's warning stood over the first week's last
-        // number), and the last weekday's word leaves it room.
-        var room = weekdays != WeekdayLabel.None && layout.HeaderHeight >= KitStatus.Side ? _status.Room : 0;
-        _status.StandAt(weekdays != WeekdayLabel.None && layout.HeaderHeight >= KitStatus.Side
-            ? top - FamilySpace.ContentTop + ((layout.HeaderHeight - KitStatus.Side) / 2)
-            : null, room > 0 ? FamilySpace.S1 : null);
 
         if (weekdays != WeekdayLabel.None)
         {
@@ -94,8 +79,7 @@ internal sealed partial class CalendarView
                 label.TextTrimming = TextTrimming.None;
                 label.HorizontalAlignment = chipped ? HorizontalAlignment.Left : HorizontalAlignment.Center;
                 label.VerticalAlignment = VerticalAlignment.Bottom;
-                var leaves = room > 0 && c == layout.Columns.Count - 1 ? FamilySpace.S1 + room : 0;
-                var holder = new Border { Child = label, Padding = new Thickness(chipped ? FamilySpace.S1 : 0, 0, leaves, 0) };
+                var holder = new Border { Child = label, Padding = new Thickness(chipped ? FamilySpace.S1 : 0, 0, 0, 0) };
 
                 // [S-14314] The letters are their column's head: on the cells' own padding, in line with the numbers under them.
                 HeadMark.Mark(holder);

@@ -164,17 +164,15 @@ internal sealed partial class CalendarView
             byDay[c] = CalendarRules.DayItems(Events, Birthdays, start.AddDays(c), zone);
         }
 
-        // [S-11545] [S-12815] [S-15780] The strip is a row of day items on the card's top edge (under a state's row, right
-        // under it): each day its one column (whole cells, WR-4, WR-6) from the card's left edge, touching (WR-2), every day
+        // [S-11545] [S-12815] [S-15780] The strip is a row of day items right under the head: each day its one column (whole cells, WR-4, WR-6) from the card's left edge, touching (WR-2), every day
         // the width reaches, the last cut by its right edge, each its weekday and number at the card's inset over its marks;
         // the band ends on a grid line, the chosen day's rows right under it (WR-1: nothing between the strip and the first row).
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-        var lift = _stated ? 0 : FamilySpace.ContentTop;
         var band = CalendarSizing.StripBand(cells);
 
         // [S-11545] [S-14502] [S-14810] The chosen day's rows under the strip at their one size, as many as the card reaches,
         // the last cut by its foot ([S-20045]).
-        var under = Math.Max(0, height + lift - band);
+        var under = Math.Max(0, height - band);
         var rowsWanted = CalendarSizing.NaturalStripRows;
         var rowsArea = _area.IsMeasured
             ? _area with { Width = width, Height = Math.Max(0, under - FamilySpace.Inset), Scale = XamlRoot?.RasterizationScale ?? 1 }
@@ -188,7 +186,7 @@ internal sealed partial class CalendarView
         _content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        var grid = new Grid { Margin = new Thickness(0, -lift, 0, 0), Height = band, VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
+        var grid = new Grid { Height = band, VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left };
         for (var c = 0; c < days; c++)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(columns[c]) });
@@ -229,7 +227,7 @@ internal sealed partial class CalendarView
         _content.Children.Add(grid);
 
         // The rows' room over them in the rows' host (the view's second row; the list stands the inset over its top).
-        var top = band + FamilySpace.ContentTop - lift;
+        var top = band + FamilySpace.ContentTop;
         var items = byDay[chosen.DayNumber - start.DayNumber];
         if (items.Count == 0)
         {
@@ -273,8 +271,8 @@ internal sealed partial class CalendarView
     }
 
     /// <summary>
-    /// [S-17686] The day's list: under the period's line (the day, back and forward), the day's events as rows from the
-    /// line's foot, every one the card reaches; a day of nothing says so in the quiet message in their place.
+    /// [S-17686] The day's list: under the head (the day, back and forward), the day's events as rows from the
+    /// head's foot, every one the card reaches; a day of nothing says so in the quiet message in their place.
     /// </summary>
     private void DrawDayList(double width, double height)
     {
@@ -289,21 +287,20 @@ internal sealed partial class CalendarView
         if (items.Count == 0)
         {
             HideAgenda();
-            // [S-14260] [S-18670] The quiet message in the list's place, under the line.
+            // [S-14260] [S-18670] The quiet message in the list's place, under the head.
             var none = new MessageView { Margin = default };
             none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, (day == Today ? CalendarStr.Calendar_NoEventsToday : CalendarStr.WidgetsA_Calendar_NoEvents).Text());
             _content.Children.Add(none);
             return;
         }
 
-        var lift = _stated ? 0 : FamilySpace.ContentTop;
         var rowsWanted = CalendarSizing.NaturalDayRows;
         var area = _area.IsMeasured
-            ? _area with { Width = width, Height = Math.Max(0, height + lift - FamilySpace.Inset), Scale = XamlRoot?.RasterizationScale ?? 1 }
+            ? RowsArea(width, height)
             : new WidgetArea(width, rowsWanted * FamilyShape.Row1);
-        // The rows' list stands the card's inset over its host's top (ListEdge): under the period's line that room is given
-        // back, so the first row starts on the line's foot, on its grid line, and the last ends on the card's foot (WR-1, WR-6).
-        ShowDayRows(day, items, FamilySpace.ContentTop - lift, area, rowsWanted, ShowColors);
+        // The rows' list stands the card's inset over its host's top (ListEdge): under the head that room is given
+        // back, so the first row starts on the head's foot, on its grid line, and the last ends on the card's foot (WR-1, WR-6).
+        ShowDayRows(day, items, FamilySpace.ContentTop, area, rowsWanted, ShowColors);
     }
 
     /// <summary>[S-2284] A click on a day's head or marks chooses it (the selected day, [S-3620]); its hover lists the day.</summary>
