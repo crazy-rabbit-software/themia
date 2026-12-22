@@ -85,23 +85,26 @@ public static class ItemMenuLines
     }
 
     /// <summary>
-    /// [S-16672] [S-16950] The parts an item shows, together in one section: the kind's parts as one checklist in the parts' order
-    /// (ticked shown; dragged or Ctrl+Up/Down to order them: a table's columns). A part left out takes no room and is not
-    /// drawn. A kind's own pieces beside the slots are its details, on the Layout tab's cards ([S-19010]), or rows here where
+    /// [S-16672] The parts an item shows, together in one section: the kind's parts as one checklist (ticked shown), only those
+    /// its arrangement draws ([S-20370]). A part left out takes no room and is not drawn. [S-20371] In the kind's own order with
+    /// nothing to drag: only a table's columns have an order (<see cref="Columns"/>). A kind's own pieces beside the slots are its details, on the Layout tab's cards ([S-19010]), or rows here where
     /// the kind gives them (<paramref name="details"/>, [S-20115]): each right under its part wherever that stands, no place of its own.
     /// </summary>
-    /// <param name="title">The checklist's own words; null for "Each item shows" (a table's: <see cref="Columns"/>).</param>
-    public static SettingsLine Parts(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null, string? title = null, IReadOnlyList<ItemDetailRow>? details = null)
+    public static SettingsLine Parts(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null, IReadOnlyList<ItemDetailRow>? details = null)
+        => Checks(menu, config, ItemParts.Drawn(offered, config), name, Str.Items_Parts.Text(), details, ordered: false);
+
+    /// <summary>The checklist of parts, <paramref name="ordered"/> as the user has them and dragged to order them, or in the kind's own order.</summary>
+    private static SettingsLine Checks(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name, string title, IReadOnlyList<ItemDetailRow>? details, bool ordered)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(offered);
         name ??= ItemParts.Name;
 
-        var ordered = ItemOrder.Parts(offered, config.PartOrder).ToList();
+        var parts = (ordered ? ItemOrder.Parts(offered, config.PartOrder) : offered).ToList();
 
         // [S-20115] The rows as they stand: each part, then its details. A place on the page is a row's, the order the parts' alone.
-        var rows = ordered.SelectMany(part => (details ?? []).Where(d => d.In == part).Select(d => (Part: part, Detail: (SettingsItem?)d.Line)).Prepend((part, null))).ToList();
+        var rows = parts.SelectMany(part => (details ?? []).Where(d => d.In == part).Select(d => (Part: part, Detail: (SettingsItem?)d.Line)).Prepend((part, null))).ToList();
         void Move(int from, int to)
         {
             (from, to) = ItemOrder.PartMove([.. rows.Select(r => r.Detail is null)], from, to);
@@ -110,10 +113,10 @@ public static class ItemMenuLines
                 return;
             }
 
-            var part = ordered[from];
-            ordered.RemoveAt(from);
-            ordered.Insert(to, part);
-            config.PartOrder = [.. ordered];
+            var part = parts[from];
+            parts.RemoveAt(from);
+            parts.Insert(to, part);
+            config.PartOrder = [.. parts];
         }
 
         var lines = new List<SettingsLine>(rows.Count);
@@ -130,11 +133,11 @@ public static class ItemMenuLines
             var moved = new Action<int, int>((from, to) => menu.Command(null, name(part), () => Move(from, to)).Run());
             lines.Add(Shown(menu, $"part:{part}", name(part), shown, () => Themia.Sdk.Parts.PartRules.Set<ItemPart, ItemParts>(config, part, !shown)) with
             {
-                Order = new SettingsOrder(i, rows.Count, moved),
+                Order = ordered ? new SettingsOrder(i, rows.Count, moved) : null,
             });
         }
 
-        return WidgetMenuLines.Submenu(Glyphs.Preview, title ?? Str.Items_Parts.Text(), lines);
+        return WidgetMenuLines.Submenu(Glyphs.Preview, title, lines);
     }
 
     /// <summary>
@@ -167,10 +170,11 @@ public static class ItemMenuLines
 
     /// <summary>
     /// [S-19902] A table's item style is its columns (owner, 2026-12-22, WR-117: "select the item style, like Icon only, etc...
-    /// (or the columns that are shown for example)"): the parts' checklist under the table's own word, "Columns".
+    /// (or the columns that are shown for example)"): the parts' checklist under the table's own word, "Columns", dragged or
+    /// Ctrl+Up/Down to order them ([S-16950]).
     /// </summary>
     public static SettingsLine Columns(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null, IReadOnlyList<ItemDetailRow>? details = null)
-        => Parts(menu, config, offered, name, Str.Items_Columns.Text(), details);
+        => Checks(menu, config, offered, name, Str.Items_Columns.Text(), details, ordered: true);
 
     /// <summary>
     /// [S-19902] A grid's item style, the desktop's icon layouts (WR-117: "the item style, like Icon only"): the icon with its
@@ -206,6 +210,15 @@ public static class ItemMenuLines
         ];
         return menu.Choice(Glyphs.Grid, Str.Items_ItemSize.Text(), options, (int)size,
             v => set(Enum.IsDefined((DesktopIconSize)v) ? (DesktopIconSize)v : DesktopIconSize.Medium));
+    }
+
+    /// <summary>[S-20372] [S-1327] Whether one click or two open an item: the one line of every widget that asks (the file lists, a desktop icon).</summary>
+    public static SettingsLine OpenWith(WidgetMenuLines menu, ItemClickMode mode, Action<ItemClickMode> set)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        return menu.Choice(Glyphs.Open, Str.Items_OpenWith.Text(),
+            [(ItemClickMode.Double, Str.Items_OpenWith_Double.Text()), (ItemClickMode.Single, Str.Items_OpenWith_Single.Text())],
+            mode, set);
     }
 
     /// <summary>

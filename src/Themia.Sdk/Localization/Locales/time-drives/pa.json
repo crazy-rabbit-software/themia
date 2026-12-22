@@ -19,5 +19,8 @@
   "drives.noMedia": "ਕੋਈ ਮੀਡੀਆ ਨਹੀਂ",
   "drives.pending": "ਕਨੈਕਟ ਹੋ ਰਿਹਾ ਹੈ…",
   "drives.disconnected": "ਡਿਸਕਨੈਕਟ ਹੈ",
-  "drives.eject": "ਬਾਹਰ ਕੱਢੋ"
+  "drives.eject": "ਬਾਹਰ ਕੱਢੋ",
+  "items.openWith.single": "ਸਿੰਗਲ ਕਲਿੱਕ",
+  "items.openWith.double": "ਡਬਲ ਕਲਿੱਕ",
+  "items.openWith": "ਆਈਟਮਾਂ ਇਸ ਨਾਲ ਖੋਲ੍ਹੋ"
 }

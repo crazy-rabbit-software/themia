@@ -19,5 +19,8 @@
   "drives.noMedia": "မီဒီယာ မရှိ",
   "drives.pending": "ချိတ်ဆက်နေသည်…",
   "drives.disconnected": "ချိတ်ဆက်မှု ပြတ်ထား",
-  "drives.eject": "ထုတ်ရန်"
+  "drives.eject": "ထုတ်ရန်",
+  "items.openWith.single": "တစ်ချက်နှိပ်",
+  "items.openWith.double": "နှစ်ချက်နှိပ်",
+  "items.openWith": "အရာများ ဖွင့်ရန်"
 }

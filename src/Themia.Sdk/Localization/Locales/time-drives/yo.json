@@ -19,5 +19,8 @@
   "drives.noMedia": "Kò sí mídíà",
   "drives.pending": "Ó ń sopọ̀…",
   "drives.disconnected": "Kò sopọ̀",
-  "drives.eject": "Yọ jáde"
+  "drives.eject": "Yọ jáde",
+  "items.openWith.single": "Títẹ̀ lẹ́ẹ̀kan",
+  "items.openWith.double": "Títẹ̀ lẹ́ẹ̀mejì",
+  "items.openWith": "Ṣí àwọn ohun pẹ̀lú"
 }

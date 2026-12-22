@@ -19,5 +19,8 @@
   "drives.noMedia": "Walang media",
   "drives.pending": "Kumokonekta…",
   "drives.disconnected": "Naka-disconnect",
-  "drives.eject": "I-eject"
+  "drives.eject": "I-eject",
+  "items.openWith.single": "Isang click",
+  "items.openWith.double": "Dobleng click",
+  "items.openWith": "Buksan ang mga item sa"
 }

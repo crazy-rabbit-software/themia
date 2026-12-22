@@ -19,5 +19,8 @@
   "drives.noMedia": "Kein Medium",
   "drives.pending": "Verbindung wird hergestellt…",
   "drives.disconnected": "Getrennt",
-  "drives.eject": "Auswerfen"
+  "drives.eject": "Auswerfen",
+  "items.openWith.single": "Einzelklick",
+  "items.openWith.double": "Doppelklick",
+  "items.openWith": "Elemente öffnen mit"
 }

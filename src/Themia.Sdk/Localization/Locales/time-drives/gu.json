@@ -19,5 +19,8 @@
   "drives.noMedia": "કોઈ મીડિયા નથી",
   "drives.pending": "કનેક્ટ થઈ રહ્યું છે…",
   "drives.disconnected": "ડિસ્કનેક્ટ થયેલ",
-  "drives.eject": "બહાર કાઢો"
+  "drives.eject": "બહાર કાઢો",
+  "items.openWith.single": "સિંગલ ક્લિક",
+  "items.openWith.double": "ડબલ ક્લિક",
+  "items.openWith": "આઇટમ્સ આનાથી ખોલો"
 }

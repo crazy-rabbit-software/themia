@@ -19,5 +19,8 @@
   "drives.noMedia": "Tidak ada media",
   "drives.pending": "Menghubungkan…",
   "drives.disconnected": "Terputus",
-  "drives.eject": "Keluarkan"
+  "drives.eject": "Keluarkan",
+  "items.openWith.single": "Sekali klik",
+  "items.openWith.double": "Klik ganda",
+  "items.openWith": "Buka item dengan"
 }

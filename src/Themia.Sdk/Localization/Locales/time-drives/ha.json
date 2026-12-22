@@ -19,5 +19,8 @@
   "drives.noMedia": "Babu kafofi",
   "drives.pending": "Ana haɗawa…",
   "drives.disconnected": "An cire haɗi",
-  "drives.eject": "Fitar"
+  "drives.eject": "Fitar",
+  "items.openWith.single": "Danna sau ɗaya",
+  "items.openWith.double": "Danna sau biyu",
+  "items.openWith": "Buɗe abubuwa da"
 }

@@ -19,5 +19,8 @@
   "drives.noMedia": "Нет носителя",
   "drives.pending": "Подключение…",
   "drives.disconnected": "Отключен",
-  "drives.eject": "Извлечь"
+  "drives.eject": "Извлечь",
+  "items.openWith.single": "Одним щелчком",
+  "items.openWith.double": "Двойным щелчком",
+  "items.openWith": "Открывать элементы"
 }

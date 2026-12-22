@@ -19,5 +19,8 @@
   "drives.noMedia": "Χωρίς μέσο",
   "drives.pending": "Σύνδεση…",
   "drives.disconnected": "Αποσυνδέθηκε",
-  "drives.eject": "Εξαγωγή"
+  "drives.eject": "Εξαγωγή",
+  "items.openWith.single": "Ένα κλικ",
+  "items.openWith.double": "Διπλό κλικ",
+  "items.openWith": "Άνοιγμα στοιχείων με"
 }

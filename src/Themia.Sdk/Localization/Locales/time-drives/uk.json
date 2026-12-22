@@ -19,5 +19,8 @@
   "drives.noMedia": "Немає носія",
   "drives.pending": "Підключення…",
   "drives.disconnected": "Відключено",
-  "drives.eject": "Вийняти"
+  "drives.eject": "Вийняти",
+  "items.openWith.single": "Одне клацання",
+  "items.openWith.double": "Подвійне клацання",
+  "items.openWith": "Відкривати елементи"
 }

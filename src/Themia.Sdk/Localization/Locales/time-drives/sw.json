@@ -19,5 +19,8 @@
   "drives.noMedia": "Hakuna midia",
   "drives.pending": "Inaunganisha…",
   "drives.disconnected": "Imetenganishwa",
-  "drives.eject": "Toa"
+  "drives.eject": "Toa",
+  "items.openWith.single": "Kubofya mara moja",
+  "items.openWith.double": "Kubofya mara mbili",
+  "items.openWith": "Fungua vipengee kwa"
 }
