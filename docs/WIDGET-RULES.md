@@ -561,7 +561,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   has no such line; a widget that is no list keeps its picture cards.
 - **WR-121 The gap is set on the Layout tab.** 2026-12-22: "the gap configuration should also go into the style tab."
   Meaning: "Gap between items" stands on the Layout tab, not on Content. My reading, not his words: last there, after the
-  lines of the kind of list chosen.
+  lines of the kind of list chosen. *(Superseded the same day by WR-127, never built: the gap setting goes, a selector
+  takes its place.)*
 - **WR-122 Every list widget has this structure.** 2026-12-22: "now go ahead and apply this to all the other list widgets
   as well." and, asked whether mail, notifications and tasks get the same: "4. yes"
   Meaning: WR-114 and WR-117..WR-121 hold for every widget that lists items, not for Contacts alone. My reading, not his
@@ -581,6 +582,19 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   each other."
   Meaning: one shared accounts component, in the same place with the same look, in every account widget: mail, contacts,
   tasks, calendar, meetings.
+- **WR-126 A widget with a transparent background keeps no padding.** 2026-12-22: "the clock widget does not respect the no
+  padding rule when showing with transparent background yet."
+  Meaning: without a card behind it, a widget's content reaches the card's edges; the clock's did not. My reading, not his
+  words: this holds for every widget.
+- **WR-127 One selector, Card or Transparent, on every widget.** 2026-12-22, right after WR-126: "into the styles for the
+  clock you should add the possibility to select card or with the background as style. the same selector should actually be
+  added to the other list widgets as well. it should replace the block gap setting, when it is shown as transparent or
+  however we want to call it it should be the same as when we show it with a 1 block gap today." and "this setting should
+  basically be added to all the widgets."
+  Meaning: every widget has one selector on the Layout tab, Card or Transparent. In a list it replaces the gap setting, and
+  Transparent there is what a gap of one block is today: each item its own card, one block apart. My reading, not his
+  words: "card or with the background" means with the card's background or without it. The words Card and Transparent are
+  provisional: he said "transparent or however we want to call it".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
