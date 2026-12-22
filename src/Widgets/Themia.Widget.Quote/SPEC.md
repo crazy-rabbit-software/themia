@@ -51,6 +51,8 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   in its shape (`ScalesAsOne`, [S-17100], WR-17). A quote is cut (its last line, a word ellipsis) only where it needs more
   than its Lines even at 420, never because the card got smaller. A short quote in a list set for a long one stands scaled
   until the width stops it, the room left over and under it. No tier ladder is left. Tests `QuoteTextTests.S11306_`.
+- **[S-20396]** **Refresh and Lines are sliders with their steps** (WR-129): Refresh Every hour, Every day, and last On click
+  only; Lines "2 lines" to "6 lines". Tests `QuoteMenuTests.S20396_`, `S1502_`.
 - **[S-1502]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Under its Style its parts' card, Details holding **Show author** ([S-19003]), and **Lines** ([S-11306]), Appearance ([S-3723]), then **Quotes**, the editable list ([S-3729]) in the
   rotation's order: each quote by its text, a submenu of Rename… (its text; never empty), Author…
@@ -58,7 +60,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   are none the sentence that the widget will say so; Add… asks for a new quote's text (256 at most).
   Then, under a divider, only with two quotes or more to turn between
   (one, or none, shows the same whatever they say: [S-6070]), **Shuffle** (a switch), **Reshuffle**
-  (a new seed, only while shuffling, [S-6074]) and **Refresh** (On click only / Every hour / Every
+  (a new seed, only while shuffling, [S-6074]) and **Refresh** ([S-20396]: Every hour / Every
   day).
   (Tests `QuoteMenuTests`.)
 
