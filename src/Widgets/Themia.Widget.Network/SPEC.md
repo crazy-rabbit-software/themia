@@ -38,7 +38,8 @@ for upload, download, read and write, and the combined ones that are read/write 
   now, "6.9 GB received · ↑ 310 KB/s", Upload what it sent and the download's rate, "638 MB sent · ↓ 4.2 MB/s"
   (`NetworkDirectionMeter.Values`). Tests `NetworkTextsTests.S18905_`.
 - **[S-1195]** **Each graph draws its reading** ([S-17721], `MeterSource.GraphValue` over the throughput's series, download its
-  first value, upload its second): Network the two together (an upload not read is the download alone), Download the first,
+  first value, upload its second): Network the two together in two shades (the download in full, the upload lighter on it,
+  `NetworkMeter.GraphSecond`, [S-20104], root [S-20103]; an upload not read is the download alone), Download the first,
   Upload the second (not read: a gap); a moment pointed at reads the same (`ValueAt`, [S-11912]). One scale for the three, the
   rate's against the span's peak ([S-1124]). Tests `NetworkTests.S1195_`.
 - **[S-6270]** *(Retired: Network has no styles; its reading is both numbers, its history an atom of its own.)*

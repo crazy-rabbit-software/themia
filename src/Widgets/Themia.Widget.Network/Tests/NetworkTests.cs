@@ -70,6 +70,9 @@ public sealed class NetworkTests
         var down = new NetworkDirectionMeter(upload: false);
         var up = new NetworkDirectionMeter(upload: true);
 
+        // [S-20104] Network's upload is its part of the total; one direction alone is one reading.
+        Assert.Equal(1000d, total.GraphSecond(point));
+        Assert.All(new MeterSource[] { down, up }, one => Assert.True(double.IsNaN(one.GraphSecond(point))));
         Assert.Equal((4000d, 3000d, 1000d), (total.GraphValue(point), down.GraphValue(point), up.GraphValue(point)));
         Assert.Equal((Formatting.Rate(4000), Formatting.Rate(3000), Formatting.Rate(1000)), (total.ValueAt(point), down.ValueAt(point), up.ValueAt(point)));
 

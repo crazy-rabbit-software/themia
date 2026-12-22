@@ -49,6 +49,9 @@ public sealed class DiskSideTests
     {
         var point = new SeriesPoint(4_000_000, 1_000_000);
 
+        // [S-20104] Disk draws the two together, the writes their part; each side alone is one reading.
+        Assert.Equal((4_000_000d, 1_000_000d), (new DiskMeter(null!).GraphValue(point), new DiskMeter(null!).GraphSecond(point)));
+        Assert.True(double.IsNaN(new DiskSideMeter(null!, DiskSide.Read).GraphSecond(point)));
         Assert.Equal(3_000_000, new DiskSideMeter(null!, DiskSide.Read).GraphValue(point));
         Assert.Equal(1_000_000, new DiskSideMeter(null!, DiskSide.Write).GraphValue(point));
         Assert.Equal(Formatting.Rate(3_000_000), new DiskSideMeter(null!, DiskSide.Read).ValueAt(point));
