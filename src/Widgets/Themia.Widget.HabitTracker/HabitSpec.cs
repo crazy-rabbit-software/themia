@@ -61,6 +61,13 @@ public static class HabitSpec
             Value: value);
     }
 
+    /// <summary>[S-20440] How many of <paramref name="habits"/> are not done yet in <paramref name="current"/>.</summary>
+    public static int Open(IEnumerable<Habit> habits, HabitBucket current)
+    {
+        ArgumentNullException.ThrowIfNull(habits);
+        return habits.Count(habit => !HabitRules.IsDone(HabitRules.Log(habit.Log), current));
+    }
+
     /// <summary>[S-1425] A habit's menu: tick or untick it this period, Rename (F2), Delete (Delete); none where the list cannot be written.</summary>
     public static IReadOnlyList<KitAction> Actions(KitItem item, HabitPeriod period, bool writable)
     {

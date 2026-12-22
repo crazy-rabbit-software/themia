@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["habitTracker.runWords", "habitTracker.parts.history"],
+  "$englishOnly": ["habitTracker.runWords", "habitTracker.parts.history", "habitTracker.head.open"],
   "widgetsA.catalog.habits.description": "Daily check-offs and streaks",
   "widgetsA.catalog.habits.label": "Habits",
   "widgetsB.habits.addHabit": "Add a habit",
@@ -15,5 +15,6 @@
   "widgetsB.settings.habits.dataFolder.label": "Data folder",
   "widgetsB.settings.habits.streaks.label": "Show streaks",
   "habitTracker.runWords": "Run in words",
-  "habitTracker.parts.history": "History"
+  "habitTracker.parts.history": "History",
+  "habitTracker.head.open": "{count} to do {when}"
 }

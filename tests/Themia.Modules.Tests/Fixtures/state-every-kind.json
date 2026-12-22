@@ -859,7 +859,14 @@
             "customMinutes": 30,
             "hiddenParts": [],
             "lines": 1,
-            "runWords": false
+            "runWords": false,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
