@@ -1,3 +1,5 @@
+using Themia.Core.Widgets;
+
 namespace Themia.Sdk.Kit;
 
 /// <summary>
@@ -16,19 +18,12 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     public const double Tolerance = 0.75;
 
     /// <summary>
-    /// [S-15793] How much lower than the face's own line the platform's box stands its text, a fraction of the size: measured
-    /// on the renders (Segoe UI Variable's Body box of 14 stands its baseline at 15.26, the face's ascent 15.11; with it a
-    /// Body box inks its words every pixel row where they do at 150 %, in Segoe UI Variable and in Georgia).
-    /// </summary>
-    public const double BoxDrop = 0.011;
-
-    /// <summary>
     /// [S-20455] The face the platform's box is set to for words XAML draws in <paramref name="face"/> (<see cref="InkMeter.FaceOf"/>) at <paramref name="fontSize"/>, and
     /// what is added to their tracking. The box knows the variable font by its family alone: an optical size's own name ("Segoe UI
     /// Variable Text") draws as plain Segoe UI. That is the words' look at 14, but thinner and narrower than a Caption's words
     /// (a folder tile's name went from 45 to 44 wide and lost weight as its rename opened). A Caption's box takes the family itself, whose
     /// default stands a little wider than the words, and draws it closer by as much: measured on the renders at 150 %, its ink begins and
-    /// ends on the same pixels across (down, it still stands a pixel high there).
+    /// ends on the same pixels across.
     /// </summary>
     public static (string Face, int Tracking) BoxFace(string face, double fontSize)
         => fontSize <= FamilyType.Caption.FontSize && (face ?? string.Empty).StartsWith(VariableFamily, StringComparison.OrdinalIgnoreCase) ? (VariableFamily, -12) : (face ?? string.Empty, 0);
@@ -36,19 +31,17 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     private const string VariableFamily = "Segoe UI Variable";
 
     /// <summary>
-    /// [S-15793] How far the box's text moves down to stand on its words' baseline (WR-12: "An inline input stands in exactly
-    /// the box of what it replaces"; WR-111: "the add task button input field changes the font type when clicked"): the
-    /// platform's box stands its baseline at its face's own ascent under its top, the words' line at the share of their line
-    /// the face's line gives it, so the shift is the same text's ink top in the words' line (<paramref name="inLine"/>) less
-    /// its ink top in the face's own line (<paramref name="natural"/>), measured on the face itself: Segoe UI Variable's 0.7
-    /// on a Body line, a serif's 3.3 (it had stood 3.3 DIP high in every font but Segoe's, whose number was fixed), less
-    /// <see cref="BoxDrop"/> of the words' <paramref name="fontSize"/>; never up.
+    /// [S-15793] [S-20457] How far the box's text moves to stand on its words' baseline (WR-12: "An inline input stands in exactly the box
+    /// of what it replaces"; WR-111: "the add task button input field changes the font type when clicked"), in DIPs that are whole device pixels
+    /// at <paramref name="scale"/>, down (up is negative). The words draw their baseline (<paramref name="words"/> under their top) on the
+    /// nearest device pixel; the platform's box draws its own at its face's <paramref name="ascent"/> cut to whole DIPs, and that on the
+    /// nearest device pixel. Measured on the window's own composed pixels at 150 % and the render's at 100 %, in Segoe UI Variable and Georgia,
+    /// every step: a Caption 1 px at both, a Body 1, a serif's Title 7 and 5. One fixed length of DIPs cannot be right at both.
     /// </summary>
-    public static double BaselineShift(LineInk inLine, LineInk natural, double fontSize)
-    {
-        var shift = inLine.Over - natural.Over - (BoxDrop * fontSize);
-        return double.IsFinite(shift) ? Math.Max(0, shift) : 0;
-    }
+    public static double BaselineShift(double words, double ascent, double scale)
+        => double.IsFinite(words) && double.IsFinite(ascent) && words > 0 && ascent > 0
+            ? ItemSize.OnPixels(words, scale) - ItemSize.OnPixels(Math.Floor(ascent + 0.001), scale)
+            : 0;
 
     /// <summary>
     /// [S-15793] The box's text is set in its words' type (WR-111): the face DirectWrite draws, the size and the weight. A
