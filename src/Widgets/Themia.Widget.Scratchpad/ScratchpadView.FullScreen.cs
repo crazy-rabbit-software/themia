@@ -65,7 +65,7 @@ internal sealed partial class ScratchpadView
         _sheetShape = _pad.ActualWidth > 0 && _pad.ActualHeight > 0 ? new Size(_pad.ActualWidth, _pad.ActualHeight) : new Size(4, 3);
 
         _barRow.Children.Remove(_bar);
-        Children.Remove(_pad);
+        _body.Children.Remove(_pad);
 
         // The bar's inks, nibs and eraser, then the header's undo, clear and the way back, always all
         // shown whatever Show tools says: they hold the way back.
@@ -178,7 +178,7 @@ internal sealed partial class ScratchpadView
         _fullLayer = null;
 
         // Back where each came from: the pad under the hint, the bar in its row.
-        Children.Insert(0, _pad);
+        _body.Children.Insert(0, _pad);
         _pad.Width = double.NaN;
         _pad.Height = double.NaN;
         _barRow.Children.Add(_bar);

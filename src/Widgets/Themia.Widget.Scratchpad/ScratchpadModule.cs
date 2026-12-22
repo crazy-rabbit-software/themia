@@ -14,7 +14,7 @@ using Themia.Widget.Scratchpad;
 
 namespace Themia.Widget.Scratchpad;
 
-/// <summary>[S-1497] The scratchpad: a pad to draw on with the original's inks and nibs, an eraser and full screen. SPEC.md beside this file.</summary>
+/// <summary>[S-1497] The scratchpad: a pad to draw on with the original's inks and nibs, an eraser and full screen, under the head ([S-20240]). SPEC.md beside this file.</summary>
 public sealed class ScratchpadModule : IWidgetModule
 {
     /// <summary>Its glyph, the module's own (U+E70F).</summary>

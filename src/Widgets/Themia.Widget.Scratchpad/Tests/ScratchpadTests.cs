@@ -57,10 +57,11 @@ public sealed class ScratchpadTests
         // The inks (6 x 28), 8, the eraser, then 8 and the nibs (3 x 28), then 8, undo and full screen: 360 in the 12 insets.
         Assert.Equal(360, ScratchpadLayout.BarWidth(6, 3));
         var on = ScratchpadLayout.Sizing(new ScratchpadConfig(), 6, 3);
-        Assert.Equal((new SizeDip(384, 160), new SizeDip(384, 260), new SizeDip(800, 600)), (on.Min, on.Natural, on.Max));
+        // [S-20240] The pad's own 160, 260 and 600, the head's 30 over them.
+        Assert.Equal((new SizeDip(384, 190), new SizeDip(384, 290), new SizeDip(800, 630)), (on.Min, on.Natural, on.Max));
 
         var off = ScratchpadLayout.Sizing(new ScratchpadConfig { HiddenParts = [Themia.Core.Model.ScratchpadPart.Tools] }, 6, 3);
-        Assert.Equal(new SizeDip(200, 160), off.Min);
+        Assert.Equal(new SizeDip(200, 190), off.Min);
         Assert.Empty(off.Problems());
     }
 

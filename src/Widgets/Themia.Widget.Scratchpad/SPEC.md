@@ -12,7 +12,7 @@ properties-menu lines), `Preview/` (Debug renders), `Localization/Locales/` (its
 Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-651]** The scratchpad's Undo (greyed with nothing to undo) and Full screen are the ink bar's last
-  group, after the eraser ([S-12481]: no card header to stand in; they come and go with Show tools). Clear the drawing is the card menu's command
+  group, after the eraser (they come and go with Show tools; the head holds the name alone, [S-20240]). Clear the drawing is the card menu's command
   while there is a drawing, behind the widgets' one confirmation asked beside the widget ([S-1500]);
   the ink bar's eraser is the one ([S-1498]). A hidden eraser is switched off.
 - **[S-1497]** Scratchpad ink bar (original S-02 toolbar): six preset inks (`InkPalette`, shared
@@ -28,7 +28,14 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   Violet and Chalk; a stroke keeps the colour it was drawn in). Picking an ink or a nib leaves the
   eraser. An empty pad says "Draw here" in the Status row at its top ([S-6714]), never taking the
   pointer. Not ported: export as PNG.
-- **[S-14267]** **The pad from the top edge, the bar across** (owner, 2026-11-19, WR-1: "there should not be a space at
+- **[S-20240]** **The scratchpad's head** (owner, 2026-12-22: "scratchpad should also get the header"): the head base (root
+  [S-18800]) on the card's top edge, the pad right under it. Its title is the widget's name, "Scratchpad"; its tools stay on
+  the ink bar at the foot. **It has no search** (owner, the same day: "not all of the headers have to implement search."): a
+  drawing is strokes, there are no words in it to find. Counted in the sizing by the head's 30 (`HeadLayout.Over`); placed in
+  one method (`ScratchpadView.PlaceHead`). A card placed before keeps its size: its pad is 30 shorter and the drawing, kept in
+  the pad's own units, that much flatter. Full screen shows the pad and its toolbar without the head. Tests
+  `ScratchpadTests.S11205_`.
+- **[S-14267]** *(The pad stands under the head since [S-20240]; the bar as said.)* **The pad from the top edge, the bar across** (owner, 2026-11-19, WR-1: "there should not be a space at
   the top"; WR-3). The pad owns the card's top edge (`IWidgetTopEdge`, as the spectrum does): the card gives it no inset
   there, so it is drawn on from the edge, its "Draw here" line on that edge. The ink bar runs across the card on its
   bottom inset: the inks, the nibs and the eraser from its start, undo and full screen at its end, its spare room between
@@ -60,7 +67,8 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   ([S-6570], [S-6571]).
   (Tests `ScratchpadMenuTests`.)
 - **[S-11205]** Converted to the sizing ([S-2438]): a free range, 200..800 wide and 160..600 high (a new
-  one 384 × 260 with the ink bar, 320 × 260 without, `ScratchpadLayout.Sizing`); the pad takes what the card has. The ink bar is Show tools'
+  one 384 × 260 with the ink bar, 320 × 260 without) under the head's 30 ([S-20240]: 190 high at least, 290 new,
+  `ScratchpadLayout.Sizing`); the pad takes what the card has. The ink bar is Show tools'
   (on by default): one row of 28 at every size, whole (inks, nibs, eraser, undo, full screen) or not there, so with it on the
   card is never narrower than the bar in its inset (384). No tier shows or sheds a part of it any more.
 
