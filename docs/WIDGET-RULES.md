@@ -711,6 +711,19 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Meaning: the head of WR-108 (the title bar with the search icon at its end) is drawn by these three kinds too. My
   reading, not his words: what each one's search finds (Notes: notes by name and text; Calendar: loaded events by
   subject; Scratchpad: words in its own text).
+- **WR-148 Not every head has a search.** 2026-12-22: "not all of the headers have to implement search."
+- **WR-149 Every list widget draws the head.** 2026-12-22: "forecast should also get the same header." and "feed should
+  also get the header" and "recent files as well" and "all the lists like bluetooth devices, device batteries, drives,
+  etc. should get the header." Asked whether Feed, Clipboard, Recent files, Notifications, Meetings and the device lists
+  should get the same head so they can roll up (WR-142), he answered: "yes".
+  Meaning: the head of WR-108 is every list widget's, not five kinds' exception.
+- **WR-150 The head stands at the top or at the bottom, or is hidden.** 2026-12-22: "the position of the header should be
+  changeable. options are top like now, or bottom. it should also be hideable"
+- **WR-151 Recent files is designed like the Folder.** 2026-12-22: "recent files should be very similarly designed to
+  folder, just showing a query of files."
+- **WR-152 A widget that shows a query of files, experimental.** 2026-12-22: "add a widget with which you can show a query
+  of files. like all pptx files for example. mark this as experimental. (should be shown in the gallery as
+  experimental)"
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
