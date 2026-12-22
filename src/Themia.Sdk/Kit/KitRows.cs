@@ -22,6 +22,31 @@ public interface IKitRows
     /// same lines (a device's two), or whose look draws one line only, offers no Lines line and shares none.
     /// </summary>
     bool OffersLines => true;
+
+    /// <summary>[S-19929] Whether the rows are a setting: false for a list whose card alone decides how many are seen (<see cref="ICardRows"/>), which has no Rows line and shares none.</summary>
+    bool OffersRows => true;
+}
+
+/// <summary>
+/// [S-19929] A list whose size alone decides how many items are seen (owner, 2026-12-22, WR-124: "the amount visible is always
+/// just dictated by the size of the container/widget."): it holds every item, stores no rows, and a new card stands
+/// <see cref="NaturalItems"/>. In place of a stored <see cref="IKitRows.Rows"/>, which reads that number and is set by nothing.
+/// </summary>
+public interface ICardRows : IKitRows
+{
+    /// <summary>How many items a new card stands (its natural height), the kind's own and never a setting.</summary>
+    int NaturalItems { get; }
+
+    bool IKitRows.OffersRows => false;
+
+    int IKitRows.Rows
+    {
+        get => NaturalItems;
+        set
+        {
+            // ignore: the card's size is the rows' one place ([S-19929]).
+        }
+    }
 }
 
 /// <summary>

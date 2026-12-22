@@ -182,8 +182,8 @@ public static class ItemMenuLines
     }
 
     /// <summary>
-    /// [S-19901] A grid's icon size, the desktop's own choice (owner, 2026-12-22, WR-116: "including the size selector that
-    /// the ones on the desktop have as well"): Small, Medium, Large, smallest first.
+    /// [S-19901] A grid's item size, the desktop's own choice (owner, 2026-12-22, WR-116: "including the size selector that
+    /// the ones on the desktop have as well"; WR-119: "Icon size should be Item Size"): Small, Medium, Large, smallest first.
     /// </summary>
     public static SettingsLine IconSize(WidgetMenuLines menu, DesktopIconSize size, Action<DesktopIconSize> set)
     {
@@ -191,11 +191,11 @@ public static class ItemMenuLines
         ArgumentNullException.ThrowIfNull(set);
         (int, string)[] options =
         [
-            ((int)DesktopIconSize.Small, Str.Items_IconSize_Small.Text()),
-            ((int)DesktopIconSize.Medium, Str.Items_IconSize_Medium.Text()),
-            ((int)DesktopIconSize.Large, Str.Items_IconSize_Large.Text()),
+            ((int)DesktopIconSize.Small, Str.Items_ItemSize_Small.Text()),
+            ((int)DesktopIconSize.Medium, Str.Items_ItemSize_Medium.Text()),
+            ((int)DesktopIconSize.Large, Str.Items_ItemSize_Large.Text()),
         ];
-        return menu.Choice(Glyphs.Grid, Str.Items_IconSize.Text(), options, (int)size,
+        return menu.Choice(Glyphs.Grid, Str.Items_ItemSize.Text(), options, (int)size,
             v => set(Enum.IsDefined((DesktopIconSize)v) ? (DesktopIconSize)v : DesktopIconSize.Medium));
     }
 
