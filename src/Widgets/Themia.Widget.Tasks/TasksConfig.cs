@@ -232,7 +232,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     /// </summary>
     public static bool HasImportance(ProviderId? provider) => provider is not { } known || known == HostProviders.Microsoft || known == HostProviders.CalDav;
 
-    /// <summary>[S-591] [S-3780] How often an account list is asked: the shared accounts cadence (settings › Online updates).</summary>
+    /// <summary>[S-591] [S-3780] How often an account list is asked: the shared accounts cadence (General › Updates).</summary>
     [JsonIgnore]
     public TimeSpan RefreshInterval => Sync.UpdateCadence.Interval(Sync.HostCadences.Accounts);
 

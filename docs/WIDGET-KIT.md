@@ -1181,7 +1181,7 @@ built only from the menu's vocabulary (`WidgetMenuLines`):
 - Optional fields: the config's parts (`IHasParts<TPart>`, section 15's parts), their cards added by `PartLines.Add`;
   its `IKitConfig.Shows` (the planner's `KitShow`) is derived from the parts shown, never stored ([S-19000]).
 
-No refresh row ([S-3780]): the service's cadence is a line of the settings menu's Online updates ([S-3530]), added
+No refresh row ([S-3780]): the service's cadence is a line of the General page's Updates tab ([S-3530]), added
 by its provider's `CadenceRow`. No title, style, header, background, scale or alignment row: those are the
 properties panel's ([S-6536]).
 

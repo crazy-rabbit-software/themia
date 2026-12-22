@@ -142,7 +142,7 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     [JsonIgnore]
     public IReadOnlyList<string> FeedUrls => [.. ResolvedFeeds.Where(r => r.IsValid).Select(r => r.Url)];
 
-    /// <summary>[S-3780] The shared feeds cadence (settings › Online updates).</summary>
+    /// <summary>[S-3780] The shared feeds cadence (General › Updates).</summary>
     [JsonIgnore]
     public TimeSpan TickInterval => Sync.UpdateCadence.Interval(Sync.HostCadences.Feeds);
 

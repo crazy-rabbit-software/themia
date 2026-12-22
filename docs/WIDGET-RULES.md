@@ -615,7 +615,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   One sentence of that message broke off, "when a dropdown component": nothing is read into it; asked the same day what
   it was to say: "dont know anymore".
 - **WR-129 A value you change is a slider with steps; a child section is indented.** 2026-12-22, of the first picture
-  (General, Online updates: Weather and Stocks, each a list of options from "Every minute" to "Every 2 hours", standing at
+  (General, the updates, today the tab Updates: Weather and Stocks, each a list of options from "Every minute" to "Every 2 hours", standing at
   the card's left edge): "the first image i added there these should be sliders with the steps, for example with the
   different values, because it is a value that you change. they should also be properly indented because they are in a
   child section."
