@@ -36,13 +36,17 @@ internal static class ClockMenu
         menu.Lines.Add(Zone(menu, clock));
         if (clock.Offers(ClockSetting.Offset))
         {
-            menu.Lines.Add(menu.Choice(Glyphs.Hours, ClockStr.Clock_OffsetLabel.Text(),
-                [
-                    (ClockOffsetMode.None, Str.Common_None.Text()),
-                    (ClockOffsetMode.Utc, ClockStr.WidgetsA_Clock_Settings_Offset_Utc.Text()),
-                    (ClockOffsetMode.Local, ClockStr.WidgetsA_Clock_Settings_Offset_Local.Text()),
-                ],
-                clock.OffsetMode, value => clock.OffsetMode = value));
+            List<(ClockOffsetMode, string)> offsets =
+            [
+                (ClockOffsetMode.None, Str.Common_None.Text()),
+                (ClockOffsetMode.Utc, ClockStr.WidgetsA_Clock_Settings_Offset_Utc.Text()),
+            ];
+            if (clock.OffersLocalOffset)
+            {
+                offsets.Add((ClockOffsetMode.Local, ClockStr.WidgetsA_Clock_Settings_Offset_Local.Text()));
+            }
+
+            menu.Lines.Add(menu.Choice(Glyphs.Hours, ClockStr.Clock_OffsetLabel.Text(), offsets, clock.OffsetMode, value => clock.OffsetMode = value));
         }
     }
 
@@ -69,7 +73,7 @@ internal static class ClockMenu
         {
             if (clock.TimeZoneId != ianaId)
             {
-                clock.TimeZoneId = ianaId;
+                clock.ShowZone(ianaId);
                 menu.Save();
             }
         });
