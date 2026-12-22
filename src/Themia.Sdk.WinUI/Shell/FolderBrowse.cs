@@ -1,4 +1,6 @@
 using Themia.Core.Diagnostics;
+using Themia.Core.Settings;
+using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 
 namespace Themia.App.Shell.Config;
@@ -13,6 +15,40 @@ namespace Themia.App.Shell.Config;
 public static class FolderBrowse
 {
     private const string Scope = "folder-settings";
+
+    /// <summary>
+    /// [S-20374] The one row a folder is set by ([S-20126]): its path in the box, typed or picked with Browse, checked the same
+    /// either way, since it goes on to a filesystem call. Refused with the reason, never corrected into a working one.
+    /// </summary>
+    public static SettingsAsk Folder(WidgetMenuLines menu, string? glyph, string text, string current, Action<string> set, string? placeholder = null, bool allowEmpty = true)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(set);
+        return menu.Path(glyph, text, current, typed => set(Full(typed)), placeholder, Refusal, chosen => _ = PickAsync(chosen), allowEmpty);
+    }
+
+    /// <summary>[S-20374] <see cref="Folder"/> for one file of <paramref name="types"/>; <paramref name="refuse"/> adds the caller's own reason after the path's.</summary>
+    public static SettingsAsk File(WidgetMenuLines menu, string? glyph, string text, IReadOnlyList<string> types, string current, Action<string> set, string? placeholder = null, Func<string, string?>? refuse = null)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(set);
+        return menu.Path(glyph, text, current, typed => set(Full(typed)), placeholder, typed => string.IsNullOrWhiteSpace(typed) ? null : Refusal(typed) ?? refuse?.Invoke(Full(typed)), chosen => _ = PickFileAsync(types, chosen));
+    }
+
+    /// <summary>[S-20374] Why a typed path cannot be used, or null when it can; an empty one is the caller's to mean something by.</summary>
+    public static string? Refusal(string? typed)
+    {
+        if (string.IsNullOrWhiteSpace(typed))
+        {
+            return null;
+        }
+
+        var result = FolderPath.Validate(typed);
+        return result.IsValid ? null : FolderFormatting.PathMessage(result.Problem);
+    }
+
+    /// <summary>The path as it is stored: full, or empty.</summary>
+    private static string Full(string? typed) => string.IsNullOrWhiteSpace(typed) ? string.Empty : FolderPath.Validate(typed).Path;
 
     /// <summary>
     /// [S-3730] The picker on its own: <paramref name="chosen"/> gets the folder picked, and nothing
