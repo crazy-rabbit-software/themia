@@ -10,9 +10,10 @@ using Themia.Widget.WeatherForecast;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-6163] [S-16974] The forecast's styles: the item base's arrangements and the temperature curve (owner, 2026-11-23: "the current
+/// [S-6163] [S-16974] [S-20020] The forecast's styles: the kinds of list the days come in and the temperature curve (owner, 2026-11-23: "the current
 /// weather forecast row view will be the new table view for this widget"; "weather should not loose any features"). Table is
-/// what Rows was, Row list what Columns was, Grid the grid; List and Column list the base's; Curve the forecast's own chart.
+/// what Rows was, Horizontal list what Columns was, Grid the grid, List the base's rows (how compact they are is
+/// <see cref="WeatherForecastConfig.Density"/>, never a style of its own, WR-114); Curve the forecast's own chart, no list.
 /// </summary>
 [JsonConverter(typeof(StyleJsonConverter<ForecastStyle>))]
 public enum ForecastStyle
@@ -29,11 +30,8 @@ public enum ForecastStyle
     /// <summary>[S-6171] The days as cells in a grid.</summary>
     Grid = 3,
 
-    /// <summary>[S-16941] Each day its own block, as a device list's.</summary>
+    /// <summary>[S-16941] The days as the item base's rows, in their density.</summary>
     List = 4,
-
-    /// <summary>[S-16943] The days in compact rows.</summary>
-    ColumnList = 5,
 }
 
 /// <summary>
@@ -44,7 +42,7 @@ public enum ForecastStyle
 /// is a list.
 /// </para>
 /// </summary>
-public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, IItemParts, Themia.Sdk.Parts.IHasDetails<ForecastDetail>
+public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, IItemParts, IListLayout, IListDensity, IListTitles, Themia.Sdk.Parts.IHasDetails<ForecastDetail>
 {
     [JsonIgnore]
     public override bool ReadsWeather => true;
@@ -65,11 +63,10 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     private static readonly StyleOption[] ForecastStyles =
     [
         StyleOption.Of(ForecastStyle.Table, Str.Items_Style_Table.Local(), 0xE80A),
-        StyleOption.Of(ForecastStyle.RowList, Str.Items_Style_RowList.Local(), 0xE907),
+        StyleOption.Of(ForecastStyle.RowList, Str.Items_Style_HorizontalList.Local(), 0xE907),
         StyleOption.Of(ForecastStyle.Curve, WeatherForecastStr.Styles_Forecast_Curve.Local(), 0xE9D2),
         StyleOption.Of(ForecastStyle.Grid, Str.Items_Style_Grid.Local(), 0xF0E2),
         StyleOption.Of(ForecastStyle.List, Str.Items_Style_List.Local(), 0xEA37),
-        StyleOption.Of(ForecastStyle.ColumnList, Str.Items_Style_ColumnList.Local(), 0xE8FD),
     ];
 
     /// <summary>
@@ -96,7 +93,7 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     public bool ColumnTitles { get; set; }
 
     /// <summary>
-    /// [S-19016] The details left out: each day's precipitation (its chance and amount after the sky in words, the row list's
+    /// [S-19016] The details left out: each day's precipitation (its chance and amount after the sky in words, the horizontal list's
     /// foot, the curve's line under each column). Shown on a new card.
     /// </summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<ForecastDetail>))]
@@ -109,8 +106,30 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     [JsonIgnore]
     public bool DrawsPrecipitation => Themia.Sdk.Parts.PartRules.Shows(this, ForecastDetail.Precipitation);
 
-    /// <summary>[S-6163] [S-16974] The table, the row list, the curve, the grid, the list or the column list.</summary>
+    /// <summary>[S-6163] [S-16974] The table, the horizontal list, the curve, the grid or the list.</summary>
     public ForecastStyle Style { get; set; } = ForecastStyle.Table;
+
+    /// <summary>[S-20020] How compact the List's days are (WR-114), Regular on a new one; no other style reads it.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Regular;
+
+    bool IListDensity.OffersDensity => Style == ForecastStyle.List;
+
+    /// <summary>[S-20020] The kind of list a style is; the curve is none.</summary>
+    ItemStyle? IListLayout.ListKind => Style switch
+    {
+        ForecastStyle.Table => ItemStyle.Table,
+        ForecastStyle.RowList => ItemStyle.RowList,
+        ForecastStyle.Grid => ItemStyle.Grid,
+        ForecastStyle.List => ItemStyle.List,
+        _ => null,
+    };
+
+    /// <summary>[S-20020] A day's own column and cell: a day is no icon with a name, so no item style or size is offered.</summary>
+    ItemCells IListLayout.BaseCells => ForecastItems.Cells;
+
+    /// <summary>[S-16974] The item base's arrangement drawn now (a List's its density's); null for the curve.</summary>
+    [JsonIgnore]
+    public ItemStyle? Arrangement => ((IListLayout)this).ListKind is { } kind ? ListLayouts.Arrangement(kind, Density) : null;
 
     IReadOnlyList<StyleOption> IStyled.Styles => ForecastStyles;
 
@@ -128,6 +147,7 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, "forecast"));
         PartOrder = ItemOrder.Repaired(PartOrder, "forecast", repairs);
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ForecastDetail, ForecastDetails>(this, "forecast"));
+        repairs.AddRange(ListLayouts.Repair(this, "forecast", ItemDensity.Regular));
         return repairs;
     }
 
@@ -137,6 +157,7 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
         {
             HiddenDetails = [.. HiddenDetails ?? []],
             Style = Style,
+            Density = Density,
             HiddenParts = [.. HiddenParts],
             PartOrder = [.. PartOrder],
             Gap = Gap,

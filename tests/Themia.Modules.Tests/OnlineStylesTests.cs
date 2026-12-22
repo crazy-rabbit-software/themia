@@ -19,7 +19,7 @@ public sealed class OnlineStylesTests
     {
         // [S-6160] retired 2026-12-09 (WR-30): the weather summary is its item alone, no Style choice.
         Assert.Empty(Names(new WidgetId("weatherNow")));
-        Assert.Equal(["table", "rowList", "curve", "grid", "list", "columnList"], Names(new WidgetId("weatherForecast")));
+        Assert.Equal(["table", "rowList", "curve", "grid", "list"], Names(new WidgetId("weatherForecast")));
         Assert.Equal(["number", "gauge"], Names(new WidgetId("airQuality")));
 
         Assert.Equal(ForecastStyle.Table, new WeatherForecastConfig().Style);

@@ -33,17 +33,6 @@ public static class ForecastItems
     /// <summary>[S-16974] The days' own measures: the row list's columns and the grid's cells.</summary>
     public static ItemCells Cells { get; } = new(ColumnMin, CellNaturalWidth, CellNaturalHeight);
 
-    /// <summary>[S-16974] The item base's arrangement of a style (the curve has none: it is its own chart).</summary>
-    public static ItemStyle? Arrangement(ForecastStyle style) => style switch
-    {
-        ForecastStyle.Table => ItemStyle.Table,
-        ForecastStyle.RowList => ItemStyle.RowList,
-        ForecastStyle.Grid => ItemStyle.Grid,
-        ForecastStyle.List => ItemStyle.List,
-        ForecastStyle.ColumnList => ItemStyle.ColumnList,
-        _ => null,
-    };
-
     /// <summary>
     /// [S-16974] The parts left out in <paramref name="style"/>: the user's; a row list's subtitle is its low and always drawn
     /// (the column's foot under the standing bar, [S-726]); a grid's cell is the day, its sky and its figures alone ([S-6171]).
@@ -61,7 +50,7 @@ public static class ForecastItems
 
     /// <summary>
     /// [S-16974] The parts a day draws in <paramref name="style"/> (its rain the row list's note where the precipitation is on).
-    /// [S-18780] In the List and the Column list a day is the row item and the thin row item at their own heights (60, 30;
+    /// [S-18780] [S-20020] In the List a day is the row of its density at its own height (Regular 60, Dense 40, Compact 30;
     /// WR-19: "one width and one row height for every list of a density"): its range bar is the row base's bar part, under
     /// the day's figures at its end, the figures centred over it, every day's end one width so the bars stand at one place
     /// (WR-21), as the drives' and the batteries' rows carry theirs; never a band of its own under the row.
@@ -69,7 +58,7 @@ public static class ForecastItems
     public static ItemShape Shape(ForecastStyle style, IReadOnlyCollection<ItemPart> hidden, bool precipitation)
     {
         IReadOnlyList<ItemPart> offered = style == ForecastStyle.RowList && precipitation ? [.. Parts, ItemPart.Note] : Parts;
-        return style is ForecastStyle.List or ForecastStyle.ColumnList
+        return style == ForecastStyle.List
             ? ItemShape.Of(offered, Hidden(style, hidden), barAt: ItemBarAt.Value, even: true)
             : ItemShape.Of(offered, Hidden(style, hidden));
     }

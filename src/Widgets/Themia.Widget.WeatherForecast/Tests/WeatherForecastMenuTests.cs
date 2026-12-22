@@ -25,7 +25,7 @@ public sealed class WeatherForecastMenuTests
 
         // [S-14410] How many days is the card's: no line sets it.
         Assert.Equal(
-            ["-", Str.Shell_Place_UseDevice.Text(), Str.Shell_Place_Location.Text(), "-", Str.Items_Parts.Text(), Str.Items_ColumnTitles.Text()],
+            ["-", Str.Shell_Place_UseDevice.Text(), Str.Shell_Place_Location.Text()],
             lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));
         foreach (var style in Enum.GetValues<ForecastStyle>())
         {
@@ -52,14 +52,27 @@ public sealed class WeatherForecastMenuTests
     }
 
     [Fact]
-    public void S16974_the_item_styles_offer_a_days_parts_and_the_gap_or_the_tables_titles()
+    public void S20021_the_layout_tab_holds_the_lines_of_the_kind_of_list_then_the_details()
     {
-        var table = Build(new WeatherForecastConfig()).Lines.Select(l => l.Text).ToList();
-        Assert.Contains(Str.Items_Parts.Text(), table);
-        Assert.Contains(Str.Items_ColumnTitles.Text(), table);
-        Assert.Contains(Str.Items_Gap.Text(), Build(new WeatherForecastConfig { Style = ForecastStyle.Grid }).Lines.Select(l => l.Text));
+        string[] Layout(ForecastStyle style) => [.. Build(new WeatherForecastConfig { Style = style }).StyleLines.Select(l => l.Text)];
+        var (parts, details) = (Str.Items_Parts.Text(), Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details));
 
-        // The curve is the forecast's own chart: no parts, no gap.
-        Assert.DoesNotContain(Str.Items_Parts.Text(), Build(new WeatherForecastConfig { Style = ForecastStyle.Curve }).Lines.Select(l => l.Text));
+        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), details], Layout(ForecastStyle.Table));
+        Assert.Equal([Str.Kit_Density.Text(), parts, details], Layout(ForecastStyle.List));
+
+        // A day is no icon with a name: its own column and cell, no item style or size.
+        Assert.Equal([parts, details], Layout(ForecastStyle.RowList));
+        Assert.Equal([parts], Layout(ForecastStyle.Grid));
+
+        // The curve is no list: its detail alone.
+        Assert.Equal([details], Layout(ForecastStyle.Curve));
+    }
+
+    [Fact]
+    public void S20021_the_gap_stands_on_the_content_tab_where_the_days_take_one()
+    {
+        bool Gap(ForecastStyle style) => Build(new WeatherForecastConfig { Style = style }).Lines.Any(l => l.Text == Str.Items_Gap.Text());
+        Assert.All([ForecastStyle.RowList, ForecastStyle.Grid, ForecastStyle.List], style => Assert.True(Gap(style)));
+        Assert.All([ForecastStyle.Table, ForecastStyle.Curve], style => Assert.False(Gap(style)));
     }
 }
