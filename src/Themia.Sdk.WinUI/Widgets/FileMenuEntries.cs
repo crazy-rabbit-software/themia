@@ -41,7 +41,7 @@ public static class FileMenuEntries
         return [.. lines.Select(line => Entry(line, target))];
     }
 
-    /// <summary>One line. A command with no line here (the folder widget's own Up, Select all and Open in Explorer) is the caller's to word.</summary>
+    /// <summary>One line. A command with no line here (the file lists' own Up, Select all, Open in Explorer and Remove from list) is the caller's to word.</summary>
     public static ItemMenuEntry Entry(FileMenuLine line, FileMenuTarget target)
     {
         ArgumentNullException.ThrowIfNull(target);
