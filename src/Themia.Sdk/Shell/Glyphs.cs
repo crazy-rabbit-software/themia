@@ -261,7 +261,7 @@ public static class Glyphs
     public static readonly string Mixer = From(0xE9E9);
     public static readonly string ScreenTime = From(0xEC92);
 
-    /// <summary>[S-2315] The regional formats' card (Segoe "DateTime", Karpo's <c>OptionGlyphs.DateAndTime</c>).</summary>
+    /// <summary>[S-2315] A number of dates or events (the agenda's; Segoe "DateTime").</summary>
     public static readonly string DateAndTime = From(0xEC92);
 
     /// <summary>[S-3320] The screen-time chart (AreaChart) and donut (PieSingle); the app list keeps <see cref="ScreenTime"/>.</summary>
@@ -314,11 +314,8 @@ public static class Glyphs
     public static readonly string Shop = From(0xE719);
     public static readonly string Certificate = From(0xEB95);
 
-    // The language line of settings › Language & region ([S-1109], [S-3536]): Fluent's LocaleLanguage.
+    // The Language row of the General page ([S-1109], [S-3536]): Fluent's LocaleLanguage.
     public static readonly string Language = From(0xF2B7);
-
-    // settings › Language & region ([S-3536]): Windows Settings' "Time & language" (Segoe TimeLanguage).
-    public static readonly string TimeLanguage = From(0xE775);
 
     // The About page.
     public static readonly string Themia = From(0xE8A9);

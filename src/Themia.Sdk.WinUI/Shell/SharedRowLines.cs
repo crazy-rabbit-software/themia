@@ -125,7 +125,6 @@ public static class SharedRowLines
             SettingsChoice choice => choice with
             {
                 Options = [.. choice.Options.Select(o => (SettingsRadio)Wired(o, spread, mixed, top: false))],
-                More = [.. choice.More.Select(l => Wired(l, spread, mixed, top: false))],
             },
             SettingsSubmenu submenu => submenu with { Lines = [.. submenu.Lines.Select(c => Wired(c, spread, mixed, top: false))] },
             SettingsSearch search => Wired(search, spread, mixed),

@@ -30,7 +30,7 @@ internal sealed partial class PageView
         row = row with { Level = level };
 
         // [S-2317] A card's own lines carry no glyph of their setting, as Karpo's (§644): their names stand where every
-        // row's does; a mark or a picture of their own stays, and a group's head keeps its glyph.
+        // row's does; a mark or a picture of their own stays.
         if (inside && !row.Marked && row.Kind is not (SettingsRowKind.Heading or SettingsRowKind.Radio) && !CommandField.Foot(row))
         {
             row = row with { Icon = null };
@@ -148,27 +148,13 @@ internal sealed partial class PageView
         return panel;
     }
 
-    /// <summary>
-    /// A heading over the rows of its card (a group of a sub-page); [S-2349] one with a glyph a group's head (Karpo's
-    /// §685): a line of its own, its glyph in the icon column and its words semibold where the rows' names start.
-    /// </summary>
-    private static FrameworkElement HeadingRow(PageRow row)
+    /// <summary>A heading over the rows of its card (a group of a sub-page).</summary>
+    private static TextBlock HeadingRow(PageRow row)
     {
         var words = Fluent.Text(FamilyType.BodyStrong);
         words.Text = row.Text;
-        if (row.Icon is null)
-        {
-            words.Margin = new Thickness(row.Level > 0 ? P.WordsAt(row.Level) : P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space1);
-            return words;
-        }
-
-        var head = Lay(row, null, null);
-        if (head.Children.OfType<StackPanel>().FirstOrDefault()?.Children.FirstOrDefault() is TextBlock name)
-        {
-            name.FontWeight = words.FontWeight;
-        }
-
-        return head;
+        words.Margin = new Thickness(row.Level > 0 ? P.WordsAt(row.Level) : P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space1);
+        return words;
     }
 
     /// <summary>[S-2307] A sub-page's head: 32 tall, the back arrow and its title in BodyStrong; the whole of it goes back.</summary>
