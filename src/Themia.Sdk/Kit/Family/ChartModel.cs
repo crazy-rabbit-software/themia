@@ -43,6 +43,12 @@ public sealed record ChartModel
     /// <summary>The second series, tertiary, on the same scale (upload, feels like, extended hours).</summary>
     public IReadOnlyList<ChartSample> Second { get; init; } = [];
 
+    /// <summary>
+    /// [S-20100] How many slots the plot stands for (a history's whole span), its samples standing at the right end while there
+    /// are fewer; 0: a slot a sample. A column's and a candle's width and pitch are a slot's, never the samples' so far.
+    /// </summary>
+    public int Slots { get; init; }
+
     /// <summary>[S-6750] Real periods for the candles, one per sample of <see cref="Series"/>; null makes them of the values.</summary>
     public IReadOnlyList<Candle>? Ohlc { get; init; }
 

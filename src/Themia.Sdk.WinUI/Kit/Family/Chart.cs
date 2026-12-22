@@ -153,10 +153,10 @@ public sealed partial class Chart : Grid
         }
 
         var model = _model;
-        var candles = model.Type == ChartType.Candles && !model.Laid ? Candles(model, w) : [];
+        var (cell, candles) = model.Type == ChartType.Candles && !model.Laid ? ChartPlot.Periods(model, w) : (0, []);
         if (candles.Count > 0)
         {
-            model = model with { Low = Math.Min(model.Low, candles.Min(c => c.Low)), High = Math.Max(model.High, candles.Max(c => c.High)) };
+            model = model with { Low = Math.Min(model.Low, candles.Min(c => c.Candle.Low)), High = Math.Max(model.High, candles.Max(c => c.Candle.High)) };
         }
 
         // [S-6754] The plot is the whole box; what is written stands inside it, the line clear of it.
@@ -198,7 +198,7 @@ public sealed partial class Chart : Grid
         }
         else if (candles.Count > 0)
         {
-            Candles(candles, plot, w);
+            Candles(candles, plot, cell);
         }
         else
         {
@@ -544,7 +544,7 @@ public sealed partial class Chart : Grid
             return;
         }
 
-        var width = ChartPlot.BarWidth(w / samples.Count);
+        var width = ChartPlot.ColumnWidth(_model, w);
         var least = Math.Min(width, FamilyShape.Track);
         foreach (var sample in samples)
         {
@@ -570,20 +570,12 @@ public sealed partial class Chart : Grid
         double Inside(double x) => Math.Clamp(x - (width / 2), 0, Math.Max(0, w - width));
     }
 
-    /// <summary>[S-6750] The candles of the samples: as many periods as the width has slots for.</summary>
-    private IReadOnlyList<Candle> Candles(ChartModel model, double w)
-    {
-        var source = model.Ohlc is { Count: > 0 } ohlc ? ohlc : [.. model.Series.Where(s => double.IsFinite(s.Value)).Select(s => Candle.Point(s.Value))];
-        return ChartPlot.Bucket(source, ChartPlot.CandleCount(source.Count, w, real: model.Ohlc is { Count: > 0 }));
-    }
-
     /// <summary>[S-6750] Each candle: its wick a hairline from the low to the high, its body from the open to the close, up in the accent, down Critical.</summary>
-    private void Candles(IReadOnlyList<Candle> candles, Plot plot, double w)
+    private void Candles(IReadOnlyList<(double X, Candle Candle)> candles, Plot plot, double cell)
     {
-        var cell = w / candles.Count;
-        for (var i = 0; i < candles.Count; i++)
+        foreach (var (x, candle) in candles)
         {
-            var shape = ChartPlot.Shape(candles[i], (i + 0.5) * cell, cell, plot.Y);
+            var shape = ChartPlot.Shape(candle, x, cell, plot.Y);
             var brush = Family.Brush(shape.Rises ? ColourRole.Accent : ColourRole.Critical);
             Add(new Rectangle { Width = FamilyShape.Hairline, Height = Math.Max(FamilyShape.Hairline, shape.WickBottom - shape.WickTop), Fill = brush }, shape.WickX - (FamilyShape.Hairline / 2), shape.WickTop);
             Add(new Rectangle { Width = shape.BodyWidth, Height = shape.BodyHeight, Fill = brush, RadiusX = FamilyShape.Hairline, RadiusY = FamilyShape.Hairline }, shape.BodyLeft, shape.BodyTop);
@@ -622,7 +614,7 @@ public sealed partial class Chart : Grid
     private void Marks(ChartModel model, Plot plot, ChartFrame frame, double w)
     {
         var bars = model.Type == ChartType.Bars && !model.Laid;
-        var width = ChartPlot.BarWidth(w / Math.Max(1, model.Series.Count));
+        var width = ChartPlot.ColumnWidth(model, w);
         foreach (var mark in model.Marks)
         {
             if (!double.IsFinite(mark.Value))
@@ -655,14 +647,14 @@ public sealed partial class Chart : Grid
     /// [S-6751] Detailed: the latest value's hairline across the plot and its pill at the text's right edge, then the high
     /// over its point and the low under its point, each with its dot (their figures where they leave the pill clear).
     /// </summary>
-    private void Extremes(ChartModel model, IReadOnlyList<ChartSample> samples, IReadOnlyList<Candle> candles, Plot plot, ChartFrame frame, double w)
+    private void Extremes(ChartModel model, IReadOnlyList<ChartSample> samples, IReadOnlyList<(double X, Candle Candle)> candles, Plot plot, ChartFrame frame, double w)
     {
         var format = model.Format ?? (v => Themia.Core.Localization.LocaleFormat.Number(Themia.Core.Localization.Strings.Current, v, 2));
         // The newest value: the last candle's close, or the last sample of the series, or of the second where it runs on
         // past the series (a price's after-hours bars).
         var finite = samples.Where(s => double.IsFinite(s.Value)).ToList();
         var after = model.Second.Where(s => double.IsFinite(s.Value)).ToList();
-        double? latest = candles.Count > 0 ? candles[^1].Close
+        double? latest = candles.Count > 0 ? candles[^1].Candle.Close
             : after.Count > 0 && (finite.Count == 0 || after[^1].X > finite[^1].X) ? after[^1].Value
             : finite.Count > 0 ? finite[^1].Value : null;
         var line = FamilyType.CaptionLine;
@@ -681,20 +673,19 @@ public sealed partial class Chart : Grid
             return;
         }
 
-        var cell = candles.Count > 0 ? w / candles.Count : 0;
         (double X, double Value)? high = null, low = null;
         if (candles.Count > 0)
         {
-            for (var i = 0; i < candles.Count; i++)
+            foreach (var (x, candle) in candles)
             {
-                if (high is null || candles[i].High > high.Value.Value)
+                if (high is null || candle.High > high.Value.Value)
                 {
-                    high = ((i + 0.5) * cell, candles[i].High);
+                    high = (x, candle.High);
                 }
 
-                if (low is null || candles[i].Low < low.Value.Value)
+                if (low is null || candle.Low < low.Value.Value)
                 {
-                    low = ((i + 0.5) * cell, candles[i].Low);
+                    low = (x, candle.Low);
                 }
             }
         }

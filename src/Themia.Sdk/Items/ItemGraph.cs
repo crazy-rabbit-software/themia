@@ -135,7 +135,8 @@ public static class ItemGraphs
     /// neighbours into one (<see cref="MeterTiming.Fold"/>: their peak on a <see cref="ItemGraphScale.Peak"/> scale, their mean
     /// otherwise); the newest on the right edge, a history still filling its slots growing in from the right ([S-6331]); a gap
     /// left out; with fewer than two values the plot lies at its baseline (WR-10). Columns (<see cref="ChartType.Bars"/>) stand on
-    /// their slots edge to edge, each whole inside the plot (<see cref="ChartPlot.BarX"/>).
+    /// their slots edge to edge, each whole inside the plot (<see cref="ChartPlot.BarX"/>), from the first value on and as wide
+    /// as with the span full ([S-20100]: <see cref="ChartModel.Slots"/>).
     /// </summary>
     public static ChartModel Model(ItemGraph graph, double width)
     {
@@ -150,6 +151,7 @@ public static class ItemGraphs
         var peak = graph.Scale == ItemGraphScale.Peak;
         var size = MeterTiming.BucketSize(window, width);
         var count = size > 1 ? MeterTiming.Slots(window, size) : window;
+        model = model with { Slots = count };
         var added = graph.Added > 0 ? graph.Added : graph.Values.Count;
         double[] Folded(IReadOnlyList<double>? series)
         {
@@ -159,7 +161,7 @@ public static class ItemGraphs
         }
 
         var first = Folded(graph.Values);
-        if (first.Count(double.IsFinite) < 2)
+        if (first.Count(double.IsFinite) < (graph.Type == ChartType.Bars ? 1 : 2))
         {
             return model;
         }

@@ -84,6 +84,63 @@ public sealed class ItemGraphTests
         Assert.True(filling.Series[0].X > 250);
     }
 
+    [Theory]
+    [InlineData(60, 300)]
+    [InlineData(60, 1200)]
+    [InlineData(60, 110)]
+    [InlineData(3600, 300)]
+    [InlineData(24, 40)]
+    [InlineData(7, 300)]
+    public void S20100_a_filling_historys_bars_have_the_width_and_place_of_a_full_ones_and_never_overlap(int slots, double width)
+    {
+        // Owner, 2026-12-22 (WR-135): "the disk graph for example when it is empty at the beginning the bars are way to wide and overlap."
+        var values = Enumerable.Range(0, slots).Select(i => 1.0 + (i % 5)).ToArray();
+        ChartModel Bars(int count) => ItemGraphs.Model(
+            new ItemGraph([.. values.TakeLast(count)], null, 0, 10, ItemGraphScale.Peak, Slots: slots, Added: slots, Type: ChartType.Bars), width);
+
+        var full = Bars(slots);
+        var bar = ChartPlot.ColumnWidth(full, width);
+        foreach (var count in new[] { 1, 2, 3, 6, slots / 2, slots - 1 }.Where(c => c > 0))
+        {
+            var some = Bars(count);
+            Assert.NotEmpty(some.Series);
+            Assert.Equal(bar, ChartPlot.ColumnWidth(some, width), 6);
+
+            // The newest at the right edge, each older one where a full history has it.
+            Assert.Equal(full.Series.TakeLast(some.Series.Count).Select(s => s.X), some.Series.Select(s => s.X));
+            Assert.All(some.Series.Zip(some.Series.Skip(1)), p => Assert.True(p.Second.X - p.First.X >= bar - 1e-6, $"{p.First.X} and {p.Second.X}, {bar} wide"));
+        }
+    }
+
+    [Fact]
+    public void S20100_a_gap_widens_no_bar_and_one_sample_is_drawn_as_its_bar()
+    {
+        var gap = ItemGraphs.Model(new ItemGraph([1, double.NaN, double.NaN, 2], null, 0, 2, Slots: 60, Added: 4, Type: ChartType.Bars), 300);
+        Assert.Equal(ChartPlot.BarWidth(300.0 / 60), ChartPlot.ColumnWidth(gap, 300), 6);
+
+        var one = ItemGraphs.Model(new ItemGraph([1], null, 0, 2, Slots: 60, Added: 1, Type: ChartType.Bars), 300);
+        Assert.Equal(1, Assert.Single(ChartPlot.Drawn(one, 300)).Value);
+    }
+
+    [Fact]
+    public void S20101_a_filling_historys_candles_have_a_full_ones_cells_and_stand_at_the_right()
+    {
+        var values = Enumerable.Range(0, 60).Select(i => (double)(i % 7)).ToArray();
+        (double Cell, IReadOnlyList<(double X, Candle Candle)> Candles) Of(int count) => ChartPlot.Periods(
+            ItemGraphs.Model(new ItemGraph([.. values.TakeLast(count)], null, 0, 10, Slots: 60, Added: 60, Type: ChartType.Candles), 300), 300);
+
+        var full = Of(60);
+        Assert.Equal(15, full.Candles.Count);
+        foreach (var count in new[] { 2, 4, 9, 30, 59 })
+        {
+            var some = Of(count);
+            Assert.Equal(full.Cell, some.Cell, 6);
+            Assert.Equal((count + 3) / 4, some.Candles.Count);
+            Assert.Equal(full.Candles.TakeLast(some.Candles.Count).Select(c => c.X), some.Candles.Select(c => c.X));
+            Assert.Equal(full.Candles[^1], some.Candles[^1] with { Candle = count >= 4 ? some.Candles[^1].Candle : full.Candles[^1].Candle });
+        }
+    }
+
     [Fact]
     public void S17601_a_graphs_scale_is_fixed_a_rates_peak_or_a_prices_own_range()
     {

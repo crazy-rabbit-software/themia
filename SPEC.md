@@ -1399,7 +1399,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   arrows), shaded spans, the days' hairlines, now, the figures (`ChartMark`), a value's words, the times and the
   window's two ends (`Ends`, written at the foot when Simple). Its geometry is `ChartPlot`'s, tested: the outline (a
   line, or the line closed down to the foot for its wash), the runs (a gap breaks the line, a lone sample a dot when
-  asked), the worse role of a piece's two ends, a column's width (60 % of its cell, the stroke to half a large icon)
+  asked), the worse role of a piece's two ends, a column's width (60 % of its slot's cell, the stroke to half a large icon, never wider than the cell, [S-20100])
   and the candles. **The types** (`ChartType`, owner: "more configuration options like area like now or just line
   graph", "a candle stick chart type for stock widgets"): **Area** (the stroke over the 16 % wash), **Line** (the
   stroke alone), **Bars** (a round column per sample from the foot; with none over 0 the foot's Track hairline) and
@@ -16797,6 +16797,17 @@ view (current bluetooth))". The device items below became the item base; their r
   the config offers it only then, `IOffersShared`); no Detailed (an item's graph writes nothing on itself). It changes no
   size and nothing of the item. A type that is none of them is the Area again, said. Tests `ItemGraphTests.S17720_`,
   `ReadingGraphStylesTests.S17720_`, `ChartLooksTests.S17720_`.
+- **[S-20100]** **A graph's bars keep their width from the first sample** (WR-135, owner, 2026-12-22: "the disk graph for
+  example when it is empty at the beginning the bars are way to wide and overlap."): the chart's model says how many slots
+  its plot stands for (`ChartModel.Slots`, the item graph's span), and a column is as wide as its slot asks
+  (`ChartPlot.ColumnWidth`) however few samples there are or however many of them are gaps. A bar stands where a full span
+  has it, the newest at the right edge, the history growing in from the right ([S-6331]); one sample is one bar already (a
+  line needs two). No bar is wider than its cell, so none overlap at any count or width. Until then the width was the
+  plot's over the samples so far. Tests `ItemGraphTests.S20100_`; `--state filling` draws Disk and Network with six samples.
+- **[S-20101]** **Candles fill in the same way**: the periods divide the whole span (`ChartPlot.Periods`, `ChartPlot.Bucket`'s
+  slots), the samples there are fill the last of them, so a filling history's candles have a full one's cells and grow in
+  from the right. Until then a few candles were spread over the whole plot and moved closer as it filled. Tests
+  `ItemGraphTests.S20101_`.
 - **[S-17721]** **One series a reading**: a reading's graph draws what its kind reads of each point of its hub series
   (`MeterPart.GraphValue`: the first value by default), so a reading of a point's other value (an upload) or of both
   together (a total) draws that, on the meter's own scale.
