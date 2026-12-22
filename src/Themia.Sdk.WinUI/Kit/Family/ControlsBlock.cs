@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Themia.App.Shell;
+using Themia.App.Widgets;
 using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.WinUI.Kit;
@@ -273,7 +274,7 @@ public sealed partial class ControlsBlock : Grid
 
         if (main)
         {
-            FluentLayout.ApplyStyle(button, "AccentButtonStyle");
+            Fluent.ApplyStyle(button, "AccentButtonStyle");
             button.Height = FamilyShape.Button;
             button.Padding = new Thickness(FamilyShape.ButtonPadding, 0, FamilyShape.ButtonPadding, 0);
             button.CornerRadius = Family.Radius;
@@ -306,7 +307,7 @@ public sealed partial class ControlsBlock : Grid
 
         if (main)
         {
-            FluentLayout.ApplyStyle(button, "AccentButtonStyle");
+            Fluent.ApplyStyle(button, "AccentButtonStyle");
             button.Width = FamilyShape.IconButton;
             button.Height = FamilyShape.IconButton;
             button.Padding = new Thickness(0);

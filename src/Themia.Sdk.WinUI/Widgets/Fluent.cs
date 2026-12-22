@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Shell;
+using Themia.Core.Diagnostics;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -63,6 +64,23 @@ public static class Fluent
 
         text.Apply(step);
         return text;
+    }
+
+    /// <summary>
+    /// A named style of Windows' (or of App.xaml) on <paramref name="element"/>: its brushes follow the element's own theme. A
+    /// missing one is a typo worth a log line, and the element keeps its defaults.
+    /// </summary>
+    public static void ApplyStyle(FrameworkElement element, string key)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+
+        if (Application.Current.Resources.TryGetValue(key, out var value) && value is Style style)
+        {
+            element.Style = style;
+            return;
+        }
+
+        Log.Warn("fluent", $"style '{key}' is missing");
     }
 
     /// <summary>A 1px rule. Every tick, hairline and divider in the app is this thickness.</summary>

@@ -173,7 +173,7 @@ internal sealed partial class EditBar : Grid
 
         // Done: the one accent button.
         _done = new Button { Content = Entry.Labelled(Glyphs.Done, Str.Common_Done.Text(), null), MinWidth = B.DoneLeast, Tag = "done" };
-        FluentLayout.ApplyStyle(_done, "AccentButtonStyle");
+        Fluent.ApplyStyle(_done, "AccentButtonStyle");
         Entry.Sized(_done);
         AutomationProperties.SetName(_done, Str.Common_Done.Text());
         _done.Click += (_, _) => commands.Done();
