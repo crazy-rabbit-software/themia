@@ -73,6 +73,18 @@ internal static unsafe class DesktopZOrder
     /// <summary>[S-34d] The bound on repairs between two user actions. UI thread only.</summary>
     private static readonly ZOrderRepairs Repairs = new();
 
+    /// <summary>[S-20087] The cloaks already tried. UI thread only.</summary>
+    private static readonly UncloakTries Uncloaks = new();
+
+    /// <summary>
+    /// [S-20086] The full-screen apps a surface out of its place waits under, each with the hook that hears it leave
+    /// full screen in place (a video's button, F11), which no other event is sure to tell. Empty nearly always.
+    /// </summary>
+    private static readonly Dictionary<nint, nint> WaitedFor = [];
+
+    /// <summary>The full-screen apps this check found a repair waiting for.</summary>
+    private static readonly HashSet<nint> Waiting = [];
+
     /// <summary>Reused by the z-order walks, which only ever run on the UI thread.</summary>
     private static readonly List<StackWindow> Walk = [];
 
@@ -139,9 +151,12 @@ internal static unsafe class DesktopZOrder
         _dispatcher = dispatcher;
         _started = true;
 
+        // [S-20085] Our own too: a click on a widget in edit mode, or one that takes the keys, is a user action like
+        // any other, and no check ever changes the foreground.
+        Hook(ref _foregroundHook, Win32.EventSystemForeground, Win32.EventSystemForeground, skipOwnProcess: false, "foreground changes");
+
         // Own windows are skipped where our own writes would only echo back: our SetWindowPos calls
-        // reorder the stack, and the surfaces never minimise, show or take the foreground from Windows.
-        Hook(ref _foregroundHook, Win32.EventSystemForeground, Win32.EventSystemForeground, skipOwnProcess: true, "foreground changes");
+        // reorder the stack, and the surfaces never minimise or show by Windows' doing.
         Hook(ref _minimizeHook, Win32.EventSystemMinimizeStart, Win32.EventSystemMinimizeEnd, skipOwnProcess: true, "windows being minimised");
         Hook(ref _reorderHook, Win32.EventObjectReorder, Win32.EventObjectReorder, skipOwnProcess: true, "z-order changes");
 
@@ -166,6 +181,8 @@ internal static unsafe class DesktopZOrder
         Unhook(ref _reorderHook);
         Unhook(ref _cloakHook);
         Unhook(ref _showHook);
+        Waiting.Clear();
+        SyncWaits();
     }
 
     /// <summary>Start managing a surface. Idempotent.</summary>
@@ -215,7 +232,9 @@ internal static unsafe class DesktopZOrder
             }
         }
 
+        Uncloaks.Try(hwnd, cloaked: false);
         PauseLog.Shared.Ended(PauseReason.Cloaked, $"surface 0x{hwnd:X} is no longer shown", $"0x{hwnd:X}");
+        PauseLog.Shared.Ended(PauseReason.StoodDown, $"surface 0x{hwnd:X} is no longer shown", $"0x{hwnd:X}");
         PublishOwnWindows();
     }
 
@@ -226,7 +245,7 @@ internal static unsafe class DesktopZOrder
     /// </summary>
     public static void Refresh()
     {
-        Repairs.Refill();
+        RefillRepairs();
         QueueCheck();
     }
 
@@ -242,8 +261,15 @@ internal static unsafe class DesktopZOrder
             return;
         }
 
-        Repairs.Refill();
+        RefillRepairs();
         Check();
+    }
+
+    /// <summary>[S-34d] [S-20087] A user action or a shell change: repairs and uncloaks are allowed afresh.</summary>
+    private static void RefillRepairs()
+    {
+        Repairs.Refill();
+        Uncloaks.Refill();
     }
 
     private static void QueueCheck()
@@ -274,6 +300,7 @@ internal static unsafe class DesktopZOrder
 
     private static void Check()
     {
+        Waiting.Clear();
         try
         {
             // The cloak invariant is unconditional: a cloaked surface is invisible whatever its
@@ -303,6 +330,28 @@ internal static unsafe class DesktopZOrder
         {
             Log.Error(Scope, "reconciling the desktop z-order threw", ex);
         }
+
+        SyncWaits();
+    }
+
+    /// <summary>[S-20086] Hear exactly the full-screen apps a repair waits for: one hook on each one's thread, gone when it no longer waits.</summary>
+    private static void SyncWaits()
+    {
+        foreach (var gone in WaitedFor.Keys.Where(app => !Waiting.Contains(app)).ToList())
+        {
+            WaitedFor.Remove(gone, out var hook);
+            Unhook(ref hook);
+        }
+
+        foreach (var app in Waiting)
+        {
+            if (_started && !WaitedFor.ContainsKey(app) && Win32.GetWindowThreadProcessId(app, out var process) is var thread and not 0)
+            {
+                nint hook = 0;
+                Hook(ref hook, Win32.EventObjectLocationChange, Win32.EventObjectLocationChange, skipOwnProcess: true, "a full-screen app leaving full screen", process, thread);
+                WaitedFor[app] = hook;
+            }
+        }
     }
 
     private static void Apply(ZAction action)
@@ -325,7 +374,11 @@ internal static unsafe class DesktopZOrder
 
             case ZAction.DropToAnchor:
                 SetPinned(false);
-                ForEachSurface(Anchor);
+                ForEachSurface(hwnd =>
+                {
+                    Anchor(hwnd);
+                    InPlace(hwnd);
+                });
                 break;
 
             case ZAction.SelfHeal:
@@ -372,12 +425,20 @@ internal static unsafe class DesktopZOrder
     /// <summary>[S-34c] Re-anchor a surface only when something on screen has ended up below it.</summary>
     private static void KeepAnchored(nint hwnd)
     {
-        if (!Win32.IsWindow(hwnd) || ZOrderPolicy.AnchorHolds(IsTopmost(hwnd), Stack(hwnd, Win32.GwHwndNext, StackWindow.Other)))
+        if (!Win32.IsWindow(hwnd))
         {
             return;
         }
 
-        if (MayRepair())
+        var topmost = IsTopmost(hwnd);
+        if (ZOrderPolicy.AnchorHolds(topmost, Stack(hwnd, Win32.GwHwndNext, StackWindow.Other)))
+        {
+            InPlace(hwnd);
+            return;
+        }
+
+        // Not topmost: the walk stopped at the window that broke the anchor.
+        if (MayRepair(hwnd, topmost ? 0 : WalkHandles[^1]))
         {
             Log.Debug(Scope, "a window ended up below a widget surface; putting the surface back on the desktop layer");
             Anchor(hwnd);
@@ -387,12 +448,19 @@ internal static unsafe class DesktopZOrder
     /// <summary>[S-34b] Re-place a lifted surface only when it is out of its place: the desktop layer above it, or another program's window under it.</summary>
     private static void KeepPinned(nint hwnd)
     {
-        if (!Win32.IsWindow(hwnd) || ReadLift(hwnd).Move == LiftMove.Stay)
+        if (!Win32.IsWindow(hwnd))
         {
             return;
         }
 
-        if (MayRepair())
+        if (ReadLift(hwnd).Move == LiftMove.Stay)
+        {
+            InPlace(hwnd);
+            return;
+        }
+
+        var obstacle = ZOrderPolicy.LiftObstacle(CollectionsMarshal.AsSpan(Walk), WalkHandles.IndexOf(hwnd));
+        if (MayRepair(hwnd, obstacle < 0 ? 0 : WalkHandles[obstacle]))
         {
             Log.Debug(Scope, "a lifted widget surface is out of its place above the desktop layer; placing it again");
             PlaceLifted(hwnd);
@@ -510,7 +578,34 @@ internal static unsafe class DesktopZOrder
             return false;
         }
 
+        var (above, _) = Above(hwnd);
+        var allowed = ZOrderPolicy.MayTakeForeground(DeviceRect.FromEdges(display.Left, display.Top, display.Right, display.Bottom), CollectionsMarshal.AsSpan(above));
+        if (!allowed)
+        {
+            Log.Debug(Scope, "a full-screen app covers this display: the surface leaves it the foreground");
+        }
+
+        return allowed;
+    }
+
+    /// <summary>[S-20086] The full-screen app that covers the surface's display from above it, or 0.</summary>
+    private static nint FullScreenOver(nint hwnd)
+    {
+        if (DisplayOf(hwnd) is not { } display)
+        {
+            return 0;
+        }
+
+        var (above, handles) = Above(hwnd);
+        var at = ZOrderPolicy.FullScreenAbove(DeviceRect.FromEdges(display.Monitor.Left, display.Monitor.Top, display.Monitor.Right, display.Monitor.Bottom), CollectionsMarshal.AsSpan(above));
+        return at < 0 ? 0 : handles[at];
+    }
+
+    /// <summary>Every window above a surface, nearest first, with its handle.</summary>
+    private static (List<AboveWindow> Windows, List<nint> Handles) Above(nint hwnd)
+    {
         var above = new List<AboveWindow>();
+        var handles = new List<nint>();
         var next = Win32.GetWindow(hwnd, Win32.GwHwndPrev);
         for (var hops = 0; next != 0 && hops < WalkLimit; hops++)
         {
@@ -529,37 +624,66 @@ internal static unsafe class DesktopZOrder
                     OnScreen: Win32.IsWindowVisible(next) && !Win32.IsIconic(next) && !ShellSignals.IsCloaked(next)
                         && (ex & Win32.WsExTransparent) == 0,
                     Own: own || (Win32.GetWindowThreadProcessId(next, out var process) != 0 && process == (uint)Environment.ProcessId),
-                    MaximizedWithCaption: Win32.IsZoomed(next) && (style & Win32.WsCaption) == Win32.WsCaption));
+                    MaximizedWithCaption: Win32.IsZoomed(next) && (style & Win32.WsCaption) == Win32.WsCaption)
+                {
+                    DesktopLayer = ShellSignals.IsDesktopLayerWindow(next),
+                });
+                handles.Add(next);
             }
 
             next = Win32.GetWindow(next, Win32.GwHwndPrev);
         }
 
-        var allowed = ZOrderPolicy.MayTakeForeground(DeviceRect.FromEdges(display.Left, display.Top, display.Right, display.Bottom), CollectionsMarshal.AsSpan(above));
-        if (!allowed)
-        {
-            Log.Debug(Scope, "a full-screen app covers this display: the surface leaves it the foreground");
-        }
-
-        return allowed;
+        return (above, handles);
     }
 
-    /// <summary>[S-34d] One repair from the allowance; the first refusal is logged.</summary>
-    private static bool MayRepair()
+    /// <summary>
+    /// [S-34d] Whether to put a surface right now. Not under a full-screen app ([S-20086]): nobody sees it, so it waits,
+    /// spending nothing, for that app to go. Else one repair from its allowance against the window in its way
+    /// (0: its own state); the first refusal is on record with that window ([S-20088]).
+    /// </summary>
+    private static bool MayRepair(nint hwnd, nint against)
     {
-        switch (Repairs.TrySpend())
+        if (FullScreenOver(hwnd) is var app and not 0)
+        {
+            Waiting.Add(app);
+            return false;
+        }
+
+        switch (Repairs.TrySpend(hwnd, against, Environment.TickCount64, out var took))
         {
             case RepairGrant.Granted:
                 return true;
 
             case RepairGrant.Refused:
-                Log.Warn(Scope, $"{ZOrderRepairs.Allowance} z-order repairs since the last user action were all undone; " +
-                    "another program may be fighting for the same place, so standing down until the next foreground change");
+                PauseLog.Shared.Began(
+                    PauseReason.StoodDown,
+                    $"{DisplayOf(hwnd)?.DeviceName ?? "no display"}: {ZOrderRepairs.Allowance} z-order repairs in {took.TotalSeconds:0.0} s were each undone by " +
+                    $"{(against == 0 ? "a change of the surface itself" : ShellSignals.Describe(against))}; " +
+                    $"the surface is left {(against != 0 && ShellSignals.IsDesktopLayerWindow(against) ? "under the desktop, its widgets out of sight" : "over other windows, its widgets in sight")} " +
+                    $"(desktop raised {_pinnedTopmost}, topmost {IsTopmost(hwnd)}, cloaked {ShellSignals.IsCloaked(hwnd)}, in front {UserNotification.DescribeForeground()}) until the next foreground change",
+                    $"0x{hwnd:X}");
                 return false;
 
             default:
                 return false;
         }
+    }
+
+    /// <summary>[S-20088] A check found the surface where it belongs: a stand-down is over.</summary>
+    private static void InPlace(nint hwnd)
+        => PauseLog.Shared.Ended(PauseReason.StoodDown, $"surface 0x{hwnd:X} is in its place again", $"0x{hwnd:X}");
+
+    /// <summary>The display a surface is on, or null while there is none.</summary>
+    private static Win32.MonitorInfoEx? DisplayOf(nint hwnd)
+    {
+        if (!Win32.GetWindowRect(hwnd, out var rect) || Win32.MonitorFromRect(in rect, Win32.MonitorDefaultToNull) is not (var monitor and not 0))
+        {
+            return null;
+        }
+
+        var info = new Win32.MonitorInfoEx { Size = sizeof(Win32.MonitorInfoEx) };
+        return Win32.GetMonitorInfo(monitor, ref info) ? info : null;
     }
 
     /// <summary>
@@ -570,6 +694,7 @@ internal static unsafe class DesktopZOrder
     private static ReadOnlySpan<StackWindow> Stack(nint hwnd, uint direction, StackWindow decisive)
     {
         Walk.Clear();
+        WalkHandles.Clear();
         var desktop = ShellSignals.DesktopWindow();
         var next = Win32.GetWindow(hwnd, direction);
 
@@ -582,6 +707,7 @@ internal static unsafe class DesktopZOrder
 
             var window = Describe(next);
             Walk.Add(window);
+            WalkHandles.Add(next);
             if (window == decisive)
             {
                 break;
@@ -692,6 +818,7 @@ internal static unsafe class DesktopZOrder
         }
 
         var surface = $"0x{hwnd:X}";
+        var tryNow = Uncloaks.Try(hwnd, cloaked != 0);
         if (cloaked == 0)
         {
             PauseLog.Shared.Ended(PauseReason.Cloaked, $"surface {surface} is drawn again", surface);
@@ -701,7 +828,9 @@ internal static unsafe class DesktopZOrder
         // The reason says who did it (1 the app, 2 the shell, 4 an owner), which is what a live pass
         // needs to know when a surface keeps disappearing ([S-20083]).
         PauseLog.Shared.Began(PauseReason.Cloaked, $"Windows hid surface {surface} (DWM_CLOAKED 0x{cloaked:X}); uncloaking it", surface);
-        if (!MayRepair())
+
+        // [S-20087] Once per cloak and user action: one of the shell's stays until the shell lifts it, whatever is asked here.
+        if (!tryNow || Repairs.TrySpend(hwnd, hwnd, Environment.TickCount64, out _) != RepairGrant.Granted)
         {
             return;
         }
@@ -741,7 +870,7 @@ internal static unsafe class DesktopZOrder
         }
     }
 
-    private static void Hook(ref nint handle, uint eventMin, uint eventMax, bool skipOwnProcess, string what)
+    private static void Hook(ref nint handle, uint eventMin, uint eventMax, bool skipOwnProcess, string what, uint process = 0, uint thread = 0)
     {
         if (handle != 0)
         {
@@ -751,7 +880,7 @@ internal static unsafe class DesktopZOrder
         var callback = (nint)(delegate* unmanaged<nint, uint, nint, int, int, uint, uint, void>)&OnWinEvent;
         var flags = Win32.WinEventOutOfContext | (skipOwnProcess ? Win32.WinEventSkipOwnProcess : 0);
 
-        handle = Win32.SetWinEventHook(eventMin, eventMax, 0, callback, 0, 0, flags);
+        handle = Win32.SetWinEventHook(eventMin, eventMax, 0, callback, process, thread, flags);
         if (handle == 0)
         {
             Log.Warn(Scope, $"could not watch {what}; the widgets may be out of place until the next foreground change");
@@ -780,6 +909,7 @@ internal static unsafe class DesktopZOrder
         Win32.EventObjectReorder => ShellEvent.Reorder,
         Win32.EventObjectShow => ShellEvent.Show,
         Win32.EventObjectCloaked or Win32.EventObjectUncloaked => ShellEvent.Cloak,
+        Win32.EventObjectLocationChange => ShellEvent.Moved,
         _ => null,
     };
 
@@ -806,7 +936,8 @@ internal static unsafe class DesktopZOrder
         // out of here is undefined behaviour.
         try
         {
-            if (KindOf(eventId) is not { } kind)
+            // [S-20086] A location change is heard of the whole thread of an app waited for; only the app's own window says it left.
+            if (KindOf(eventId) is not { } kind || (kind == ShellEvent.Moved && !WaitedFor.ContainsKey(hwnd)))
             {
                 return;
             }
@@ -815,7 +946,7 @@ internal static unsafe class DesktopZOrder
             switch (ZOrderEvents.Classify(kind, wholeWindow, SourceOf(hwnd)))
             {
                 case ZTrigger.CheckAfresh:
-                    Repairs.Refill();
+                    RefillRepairs();
                     QueueCheck();
                     break;
 

@@ -28,6 +28,7 @@ internal static unsafe partial class Win32
     /// <c>SC_MINIMIZE</c> nor <c>WM_SHOWWINDOW</c>, so a window procedure never sees it.
     /// </summary>
     internal const uint EventObjectCloaked = 0x8017;
+    internal const uint EventObjectLocationChange = 0x800B;
 
     internal const uint EventObjectUncloaked = 0x8018;
 

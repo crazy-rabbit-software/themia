@@ -51,6 +51,20 @@ public sealed class ZOrderEventsTests
     public void S34a_parts_and_child_windows_are_ignored(ShellEvent kind, bool wholeWindow, EventSource source)
         => Assert.Equal(ZTrigger.Ignore, ZOrderEvents.Classify(kind, wholeWindow, source));
 
+    private const nint Left = 1;
+    private const nint Right = 2;
+    private const nint Rival = 100;
+
+    private static RepairGrant Spend(ZOrderRepairs repairs, nint surface = Left, nint against = Rival)
+        => repairs.TrySpend(surface, against, 0, out _);
+
+    private static void Exhaust(ZOrderRepairs repairs, nint surface = Left, nint against = Rival)
+    {
+        while (Spend(repairs, surface, against) == RepairGrant.Granted)
+        {
+        }
+    }
+
     [Fact]
     public void S34d_the_allowance_grants_its_repairs_then_refuses_once_out_loud()
     {
@@ -58,26 +72,73 @@ public sealed class ZOrderEventsTests
 
         for (var i = 0; i < ZOrderRepairs.Allowance; i++)
         {
-            Assert.Equal(RepairGrant.Granted, repairs.TrySpend());
+            Assert.Equal(RepairGrant.Granted, repairs.TrySpend(Left, Rival, 1_000 + (i * 10), out _));
         }
 
-        Assert.Equal(RepairGrant.Refused, repairs.TrySpend());
-        Assert.Equal(RepairGrant.RefusedAgain, repairs.TrySpend());
-        Assert.Equal(0, repairs.Left);
+        Assert.Equal(RepairGrant.Refused, repairs.TrySpend(Left, Rival, 1_400, out var took));
+        Assert.Equal(TimeSpan.FromMilliseconds(400), took);
+        Assert.Equal(RepairGrant.RefusedAgain, Spend(repairs));
     }
 
     [Fact]
     public void S34d_a_user_action_refills_the_allowance_and_the_warning()
     {
         var repairs = new ZOrderRepairs();
-        while (repairs.TrySpend() == RepairGrant.Granted)
-        {
-        }
+        Exhaust(repairs);
 
         repairs.Refill();
 
-        Assert.Equal(ZOrderRepairs.Allowance, repairs.Left);
-        Assert.Equal(RepairGrant.Granted, repairs.TrySpend());
+        Exhaust(repairs);
+        Assert.Equal(RepairGrant.RefusedAgain, Spend(repairs));
+    }
+
+    [Fact]
+    public void S20085_repairs_against_other_windows_are_no_fight()
+    {
+        // Regression (the owner's log, 2026-12-21: "16 z-order repairs ... were all undone"): a video in front for an hour is
+        // one foreground, and sixteen windows put right once each in it, every repair holding, ended the repairs.
+        var repairs = new ZOrderRepairs();
+
+        for (nint window = 100; window < 200; window++)
+        {
+            Assert.Equal(RepairGrant.Granted, Spend(repairs, Left, window));
+        }
+    }
+
+    [Fact]
+    public void S20085_one_displays_fight_leaves_the_other_displays_repairs()
+    {
+        var repairs = new ZOrderRepairs();
+        Exhaust(repairs, Left);
+
+        Assert.Equal(RepairGrant.Granted, Spend(repairs, Right));
+    }
+
+    [Fact]
+    public void S20087_a_cloak_a_full_screen_app_left_behind_is_tried_again_at_the_next_user_action()
+    {
+        var tries = new UncloakTries();
+        Assert.True(tries.Try(Left, cloaked: true));
+        Assert.False(tries.Try(Left, cloaked: true));
+
+        tries.Refill();
+
+        Assert.True(tries.Try(Left, cloaked: true));
+    }
+
+    [Fact]
+    public void S20087_a_cloak_is_tried_once_until_it_is_lifted()
+    {
+        // Regression: a cloak of the shell's does not yield to the app, and every event while it lasted spent a repair.
+        var tries = new UncloakTries();
+
+        Assert.False(tries.Try(Left, cloaked: false));
+        Assert.True(tries.Try(Left, cloaked: true));
+        Assert.False(tries.Try(Left, cloaked: true));
+        Assert.True(tries.Try(Right, cloaked: true));
+
+        Assert.False(tries.Try(Left, cloaked: false));
+        Assert.True(tries.Try(Left, cloaked: true));
     }
 
     /// <summary>
@@ -100,7 +161,7 @@ public sealed class ZOrderEventsTests
                 continue;
             }
 
-            if (repairs.TrySpend() == RepairGrant.Granted)
+            if (Spend(repairs) == RepairGrant.Granted)
             {
                 writes++;
 
