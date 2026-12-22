@@ -194,6 +194,17 @@ public sealed class HeadBaseTests
     }
 
     [Fact]
+    public void S20452_an_item_that_says_what_is_searched_is_read_by_that_alone_and_whole()
+    {
+        var whole = string.Concat(Enumerable.Repeat("filler ", 500)) + "signature";
+        var items = KitItems.Clean([new("1", "Dear team", "3,509 characters", Search: whole), new("2", "Characters of a play")]);
+
+        // Past every bound a drawn text is cut to; the caption beside it is not what was asked for.
+        Assert.Equal(["1"], KitSearch.Found(items, "signature").Select(i => i.Id));
+        Assert.Equal(["2"], KitSearch.Found(items, "characters").Select(i => i.Id));
+    }
+
+    [Fact]
     public void S18801_the_body_is_planned_on_the_card_less_the_heads_band()
     {
         Assert.Equal(new WidgetArea(300, 210), HeadLayout.Body(new WidgetArea(300, 240)));

@@ -20,6 +20,8 @@ namespace Themia.Sdk.Kit;
 /// <param name="Schedule">[S-7036] A scheduled item's time column and details (the agenda's look).</param>
 /// <param name="Due">[S-7037] The day an item of the check look is due, in its words.</param>
 /// <param name="Value">[S-7072] A reading drawn as the row's value in place of its time (a battery's level), in the item's tone.</param>
+/// <param name="Search">[S-20452] What the head's search reads instead of the title and the subtitle, for an item that draws less (or
+/// other words) than it holds: whole, never cut to a bound, never drawn or logged. Null: the title and the subtitle.</param>
 public sealed record KitItem(
     string Id,
     string Title,
@@ -35,7 +37,8 @@ public sealed record KitItem(
     string? Tooltip = null,
     KitSchedule? Schedule = null,
     KitDue? Due = null,
-    string? Value = null);
+    string? Value = null,
+    string? Search = null);
 
 /// <summary>
 /// [S-7036] What a scheduled item's row shows beside its title, written by the source's rules: the
