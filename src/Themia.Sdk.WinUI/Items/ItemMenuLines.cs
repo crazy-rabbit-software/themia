@@ -115,7 +115,8 @@ public static class ItemMenuLines
     /// (ticked shown; dragged or Ctrl+Up/Down to order them: a table's columns). A part left out takes no room and is not
     /// drawn. A kind's own pieces beside the slots are its details, on the Style tab's cards ([S-19010]), never lines here.
     /// </summary>
-    public static SettingsLine Parts(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null)
+    /// <param name="title">The checklist's own words; null for "Each item shows" (a table's: <see cref="Columns"/>).</param>
+    public static SettingsLine Parts(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null, string? title = null)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
@@ -152,7 +153,50 @@ public static class ItemMenuLines
             });
         }
 
-        return WidgetMenuLines.Submenu(Glyphs.Preview, Str.Items_Parts.Text(), lines);
+        return WidgetMenuLines.Submenu(Glyphs.Preview, title ?? Str.Items_Parts.Text(), lines);
+    }
+
+    /// <summary>
+    /// [S-19902] A table's item style is its columns (owner, 2026-12-22, WR-117: "select the item style, like Icon only, etc...
+    /// (or the columns that are shown for example)"): the parts' checklist under the table's own word, "Columns".
+    /// </summary>
+    public static SettingsLine Columns(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null)
+        => Parts(menu, config, offered, name, Str.Items_Columns.Text());
+
+    /// <summary>
+    /// [S-19902] A grid's item style, the desktop's icon layouts (WR-117: "the item style, like Icon only"): the icon with its
+    /// name below it, the name beside the icon, or the icon alone.
+    /// </summary>
+    public static SettingsLine IconLayout(WidgetMenuLines menu, DesktopIconLayout layout, Action<DesktopIconLayout> set)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(set);
+        (int, string)[] options =
+        [
+            ((int)DesktopIconLayout.Below, Str.Items_ItemStyle_Below.Text()),
+            ((int)DesktopIconLayout.Beside, Str.Items_ItemStyle_Beside.Text()),
+            ((int)DesktopIconLayout.IconOnly, Str.Items_ItemStyle_IconOnly.Text()),
+        ];
+        return menu.Choice(Glyphs.View, Str.Items_ItemStyle.Text(), options, (int)layout,
+            v => set(Enum.IsDefined((DesktopIconLayout)v) ? (DesktopIconLayout)v : DesktopIconLayout.Below));
+    }
+
+    /// <summary>
+    /// [S-19901] A grid's icon size, the desktop's own choice (owner, 2026-12-22, WR-116: "including the size selector that
+    /// the ones on the desktop have as well"): Small, Medium, Large, smallest first.
+    /// </summary>
+    public static SettingsLine IconSize(WidgetMenuLines menu, DesktopIconSize size, Action<DesktopIconSize> set)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(set);
+        (int, string)[] options =
+        [
+            ((int)DesktopIconSize.Small, Str.Items_IconSize_Small.Text()),
+            ((int)DesktopIconSize.Medium, Str.Items_IconSize_Medium.Text()),
+            ((int)DesktopIconSize.Large, Str.Items_IconSize_Large.Text()),
+        ];
+        return menu.Choice(Glyphs.Grid, Str.Items_IconSize.Text(), options, (int)size,
+            v => set(Enum.IsDefined((DesktopIconSize)v) ? (DesktopIconSize)v : DesktopIconSize.Medium));
     }
 
     /// <summary>[S-16673] The gap between items in grid blocks: none to <see cref="ItemLayout.MostGap"/>.</summary>

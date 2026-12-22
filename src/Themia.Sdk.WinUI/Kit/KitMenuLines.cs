@@ -135,7 +135,11 @@ public static class KitMenuLines
     /// how many lines each has.
     /// </summary>
     /// <param name="mostLines">[S-11400] The most lines its rows have (3 where a row has a preview).</param>
-    public static IEnumerable<SettingsLine> Rows(WidgetMenuLines menu, IKitRows config, int mostLines = 2)
+    /// <param name="density">
+    /// [S-19903] False for a kind whose Density line stands under its Style picker (WR-114: "how compact a style is should be
+    /// its own menu under the style"): the kind adds <see cref="Density"/> to its style lines itself, one setting in one place.
+    /// </param>
+    public static IEnumerable<SettingsLine> Rows(WidgetMenuLines menu, IKitRows config, int mostLines = 2, bool density = true)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
@@ -154,7 +158,7 @@ public static class KitMenuLines
         }
 
         // [S-3590] A list whose style picker holds the density (List, Compact list) has no second line for it.
-        if (config is IListDensity { OffersDensity: true, HeldByStyle: false } dense)
+        if (density && config is IListDensity { OffersDensity: true, HeldByStyle: false } dense)
         {
             yield return Density(menu, dense);
         }

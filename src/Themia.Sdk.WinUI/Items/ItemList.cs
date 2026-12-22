@@ -193,10 +193,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
         set
         {
             var own = OwnCell;
+            var icon = _cells.Icon;
             _cells = value ?? ItemCells.Base;
 
-            // [S-18646] A grid's items are the tile on the base's cells; in a kind's own cells its stack: made again.
-            if (own != OwnCell)
+            // [S-18646] A grid's items are the tile on the base's cells; in a kind's own cells its stack: made again. [S-19900]
+            // In the desktop's icon cell they are the icon face, built for its size and layout: made again where either changes.
+            if (own != OwnCell || icon != _cells.Icon)
             {
                 Unmake();
             }
@@ -322,7 +324,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         while (_views.Count < items.Count)
         {
-            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell) { ScalesTile = _alone };
+            var view = new ItemView(_host, _style, draw.Shape.BarAt, OwnCell, _cells.Icon) { ScalesTile = _alone };
             view.Lead.Own = Lead;
             Hook(view);
             _views.Add(view);

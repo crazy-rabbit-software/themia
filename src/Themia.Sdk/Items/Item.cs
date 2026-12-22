@@ -397,4 +397,50 @@ public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = n
 {
     /// <summary>The base's own.</summary>
     public static ItemCells Base { get; } = new();
+
+    /// <summary>[S-19900] The grid's cell is the desktop's icon cell: its item draws the icon face, not the stack of its parts; null for any other cell.</summary>
+    public ItemIconCell? Icon { get; init; }
+
+    /// <summary>
+    /// [S-19900] A grid of desktop icon cells at <paramref name="size"/> in <paramref name="layout"/>: the cell the desktop's
+    /// icon grid has there (<see cref="DesktopCell.Grid(DesktopIconSize, DesktopIconLayout)"/>), in whole grid cells as every
+    /// item's one size is.
+    /// </summary>
+    public static ItemCells Icons(DesktopIconSize size, DesktopIconLayout layout)
+    {
+        var icon = new ItemIconCell(size, layout);
+        return new ItemCells(CellWidth: icon.Cell.Width, CellHeight: icon.Cell.Height) { Icon = icon };
+    }
+}
+
+/// <summary>
+/// [S-19900] A grid's item as a desktop icon (owner, 2026-12-22, WR-116: "the grid items should be redesigned, the should have
+/// the same size as the desktop icons (including the size selector that the ones on the desktop have as well)"): the lead as
+/// the icon at the desktop's icon size and the title as its name, laid as the desktop's icon layout lays them (the name
+/// below the icon, beside it, or the icon alone). Every measure is <see cref="DesktopCell"/>'s: no number of its own.
+/// </summary>
+/// <param name="Size">The icon's size: Small 32, Medium 48, Large 96.</param>
+/// <param name="Layout">How the name stands by the icon.</param>
+public sealed record ItemIconCell(DesktopIconSize Size, DesktopIconLayout Layout)
+{
+    /// <summary>The name's lines in a cell: the desktop's two.</summary>
+    public const int NameLines = 2;
+
+    /// <summary>The icon's side.</summary>
+    public double IconSide => DesktopCell.Icon(Size);
+
+    /// <summary>The cell before the grid fits it to whole cells: the desktop icon grid's, with both name lines.</summary>
+    public SizeDip Cell => DesktopCell.Grid(Size, Layout);
+
+    /// <summary>Whether the cell draws the name (icon only keeps it for the tooltip).</summary>
+    public bool Named => Layout != DesktopIconLayout.IconOnly;
+
+    /// <summary>The width the name wraps at in a cell drawn <paramref name="width"/> wide.</summary>
+    public double NameWidth(double width) => DesktopCell.NameWidth(Size, Layout, width);
+
+    /// <summary>
+    /// The lead's glyph in the icon's slot (a person without a name, an item without a picture): the slot's side up to the
+    /// family's largest glyph (48), so a Large cell's glyph stands centred in its 96.
+    /// </summary>
+    public double Glyph => Math.Min(IconSide, FamilyShape.IconHuge);
 }

@@ -91,13 +91,15 @@ public sealed partial class ItemView : Grid
     /// <summary>
     /// An item in <paramref name="style"/>, its bar under the row or (<paramref name="barAt"/> Value) under its value. [S-18646] A
     /// Grid's item is the tile, or, where its kind states its own cell (<paramref name="ownCell"/>: the forecast's day), the
-    /// stack of its parts in that cell. [S-16942] A Row list's item is always that stack, in its kind's own column.
+    /// stack of its parts in that cell. [S-16942] A Row list's item is always that stack, in its kind's own column. [S-19900] A
+    /// Grid's item in the desktop's icon cell (<paramref name="icon"/>) is the icon face: its lead and its name.
     /// </summary>
-    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, bool ownCell = false)
+    public ItemView(IWidgetHost host, ItemStyle style, ItemBarAt barAt = ItemBarAt.Under, bool ownCell = false, ItemIconCell? icon = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         _style = style;
-        _tile = style == ItemStyle.Grid && !ownCell;
+        _icon = style == ItemStyle.Grid ? icon : null;
+        _tile = style == ItemStyle.Grid && !ownCell && _icon is null;
 
         // [S-17740] A bar at the value lies under the value's line in every arrangement but a table, whose bar is its column, and
         // the tile, whose bar runs along its foot; a bar under the row stands up in a row list's column and is a track under a
@@ -109,7 +111,7 @@ public sealed partial class ItemView : Grid
         // [S-12831] An item of its widget: the layout dump and the item check see its box.
         ItemMark.Mark(this);
 
-        var vertical = style == ItemStyle.RowList || (style == ItemStyle.Grid && !_tile);
+        var vertical = _icon is null && (style == ItemStyle.RowList || (style == ItemStyle.Grid && !_tile));
         _vertical = vertical;
         var compact = style is ItemStyle.ColumnList or ItemStyle.Table;
         var dense = style == ItemStyle.DenseList;
@@ -118,6 +120,7 @@ public sealed partial class ItemView : Grid
         var (side, glyph) = style switch
         {
             _ when ItemDensities.IsRow(style) => (ItemLayout.LeadSide(ItemDensities.Of(style)), ItemLayout.LeadGlyph(ItemDensities.Of(style))),
+            _ when _icon is { } cell => (cell.IconSide, cell.Glyph),
             _ when _tile => (Themia.Sdk.Bases.TileLayout.LeadSide, Themia.Sdk.Bases.TileLayout.LeadGlyph),
             _ when vertical => (FamilyShape.IconLarge, FamilyShape.IconLarge),
             _ => (FamilyShape.Icon, FamilyShape.Icon),
@@ -186,7 +189,11 @@ public sealed partial class ItemView : Grid
             _block.Children.Add(_bar);
         }
 
-        if (_tile)
+        if (_icon is { } iconCell)
+        {
+            BuildIcon(iconCell);
+        }
+        else if (_tile)
         {
             BuildTile();
         }
@@ -255,6 +262,13 @@ public sealed partial class ItemView : Grid
             Pad();
             Columns(ItemRoom.Table(columns, room), _inner);
             return room > 0 && columns.Any(c => c.Part == ItemPart.End) ? ShownEnd() : null;
+        }
+
+        if (_icon is not null)
+        {
+            // [S-19900] An icon cell gives the mark no room: its icon and name stay where every cell's are.
+            Pad();
+            return null;
         }
 
         if (_tile)
@@ -543,6 +557,11 @@ public sealed partial class ItemView : Grid
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(draw);
         Item = item;
+        if (_icon is not null)
+        {
+            ShowIcon(item, draw);
+            return;
+        }
 
         if (item.Lead is { } lead && !draw.Hidden.Contains(ItemPart.Lead))
         {

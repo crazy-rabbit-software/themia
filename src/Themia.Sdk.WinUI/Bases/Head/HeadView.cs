@@ -121,6 +121,30 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
     }
 
+    /// <summary>
+    /// [S-19904] Whether the row runs from the card's edge to its edge with no side inset (owner, 2026-12-22, WR-118: "the header
+    /// is also off when there is a space in the items. then the header should go edge to edge without any padding"): over
+    /// items that stand apart as cards of their own the head has no card under it, so its title begins on the card's left
+    /// edge, its search icon's glyph ends on the right edge and its hairline runs from edge to edge, in line with the items'
+    /// cards (<see cref="HeadLayout.SideInset"/>). False (the default): the fence's 12 inset.
+    /// </summary>
+    public bool EdgeToEdge
+    {
+        get => _edgeToEdge;
+        set
+        {
+            if (_edgeToEdge != value)
+            {
+                _edgeToEdge = value;
+                var side = HeadLayout.SideInset(value);
+                Padding = new Thickness(side, 0, side, 0);
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private bool _edgeToEdge;
+
     /// <summary>The hairline at the row's foot (a rolled-up fence has none).</summary>
     public bool Divided
     {
@@ -369,7 +393,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-6710] A trail of line parts folds to the row's width as a tool line's does; the gap before the icon follows the trail's end.</summary>
     protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
     {
-        var search = _search.Visibility == Visibility.Visible ? FamilyShape.LineButton - HeadLayout.ButtonOverhang : 0;
+        var overhang = HeadLayout.Overhang(_edgeToEdge);
+        var search = _search.Visibility == Visibility.Visible ? FamilyShape.LineButton - overhang : 0;
         if (Trail is LineParts parts && double.IsFinite(availableSize.Width))
         {
             parts.Fold(Math.Max(0, availableSize.Width - Padding.Left - Padding.Right - search - _trail.Margin.Right), TitleWidth());
@@ -378,7 +403,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var afterButton = Trail is LineParts { EndsInButton: true };
         var hasTrail = Trail is { Visibility: Visibility.Visible } trail && (trail is not LineParts lp || lp.Any);
         var gap = hasTrail ? HeadLayout.GapBeforeSearch(afterButton) : HeadLayout.PartGap - HeadLayout.ButtonOverhang;
-        var margin = new Thickness(Math.Max(0, gap), 0, -HeadLayout.ButtonOverhang, 0);
+        var margin = new Thickness(Math.Max(0, gap), 0, -overhang, 0);
         if (_search.Margin != margin)
         {
             _search.Margin = margin;
