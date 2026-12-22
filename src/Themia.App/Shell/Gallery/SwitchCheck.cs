@@ -15,6 +15,7 @@ using Themia.Core.Shell;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Samples;
 
 namespace Themia.App.Shell.Gallery;
 
@@ -181,23 +182,20 @@ internal static class SwitchCheck
                 Measured(Measure($"'{view.Name}' shown ({view.Widgets.Count} widgets)", host, view));
                 if (outPath is not null)
                 {
-                    await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, ".png"), Scope).ConfigureAwait(true);
-
-                    // Every list scrolled to its end: what a scroll builds ([S-1887]) is drawn too.
-                    var scrolled = 0;
-                    foreach (var scroller in Descendants(surface.DebugRoot).OfType<ScrollViewer>())
-                    {
-                        scrolled += scroller.ChangeView(null, scroller.ScrollableHeight, null, disableAnimation: true) ? 1 : 0;
-                    }
-
+                    // Every list scrolled to its end: what a scroll builds ([S-1887]) is measured too.
+                    var scrolled = ScrollLists(surface, toEnd: true);
                     await desk.ReadyAsync("the lists scrolled").ConfigureAwait(true);
-                    await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, ".scrolled.png"), Scope).ConfigureAwait(true);
                     Measured(Measure($"'{view.Name}' {scrolled} list(s) scrolled to the end", host, view));
                 }
 
                 // a timing, not a wait: what the view holds once it has been shown 5 s more.
                 await Task.Delay(5000).ConfigureAwait(true);
                 Measured(Measure($"'{view.Name}' after 5 s more", host, view));
+                if (outPath is not null)
+                {
+                    await PicturesAsync(desk, surface, view, outPath).ConfigureAwait(true);
+                }
+
                 host.ShowView(DisplayId, empty.Id);
                 await Task.Delay(1000).ConfigureAwait(true);
                 Measured(Measure("empty view again", host));
@@ -535,6 +533,26 @@ internal static class SwitchCheck
         return (galleries, feeds);
     }
 
+    /// <summary>Every list of <paramref name="surface"/> scrolled to its end, or back to its start: how many moved.</summary>
+    private static int ScrollLists(DesktopWindow surface, bool toEnd)
+        => Descendants(surface.DebugRoot).OfType<ScrollViewer>()
+            .Count(s => s.ChangeView(null, toEnd ? s.ScrollableHeight : 0, null, disableAnimation: true));
+
+    /// <summary>
+    /// The view drawn, then with every list scrolled to its end. The measures before it are of the live widgets; a picture never
+    /// shows this PC's files, player or devices ([S-2056]), so each card holds its sample first.
+    /// </summary>
+    private static async Task PicturesAsync(StandInDesktop desk, DesktopWindow surface, ViewState view, string outPath)
+    {
+        await SampleCards.ShowAsync([.. view.Widgets.Select(w => surface.CardFor(w.Id)).OfType<WidgetCard>()], static () => false, Scope).ConfigureAwait(true);
+        _ = ScrollLists(surface, toEnd: false);
+        await desk.ReadyAsync("the samples shown").ConfigureAwait(true);
+        await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, ".png"), Scope).ConfigureAwait(true);
+        _ = ScrollLists(surface, toEnd: true);
+        await desk.ReadyAsync("the samples scrolled").ConfigureAwait(true);
+        await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, ".scrolled.png"), Scope).ConfigureAwait(true);
+    }
+
     /// <summary>[S-1885] An everyday desktop: eight widgets of the kinds people keep on it.</summary>
     private static ViewState OrdinaryView()
     {
@@ -553,7 +571,15 @@ internal static class SwitchCheck
 
         foreach (var (kind, rect) in layout)
         {
-            ScratchViews.Place(view, WidgetInstance.Create(kind, rect));
+            var widget = WidgetInstance.Create(kind, rect);
+            if (kind == new WidgetId("folder"))
+            {
+                // [S-2056] The sample day's files on the disk: listed and watched as any folder, none of this PC's.
+                var files = SampleFiles.Write("Documents", SampleFiles.Documents) ?? throw new IOException("the sample files could not be written");
+                widget.Config = StateJson.Merged(widget.Config, $$"""{ "path": "{{JsonEncodedText.Encode(files)}}" }""");
+            }
+
+            ScratchViews.Place(view, widget);
         }
 
         return view;

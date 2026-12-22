@@ -12,7 +12,8 @@ namespace Themia.App.Shell.Gallery;
 /// PC. One line for any render, before its cards are built:
 /// <code>using var machine = RenderMachine.Install(ticker, dispatcher);</code>
 /// It puts a hub over the sample machine in <see cref="AppServices.System"/>, which a render's cards read;
-/// dispose to put back what was there (none, in a render). Render tooling only: a render runs instead
+/// dispose to put back what was there (none, in a render). The lists a settings page offers are the
+/// sample PC's as well (<see cref="SampleLists"/>). Render tooling only: a render runs instead
 /// of the app, so no desktop card can see it. The add page's pictures never install it: they hand
 /// their cards a sample world of their own ([S-11851]).
 /// </summary>
@@ -31,6 +32,7 @@ internal static class RenderMachine
         private readonly SystemHub _hub;
         private readonly SystemHub? _before;
         private readonly IDrives _drivesBefore;
+        private readonly SampleLists _lists = new();
         private bool _disposed;
 
         public Installed(SystemHub hub, IDrives drives)
@@ -59,6 +61,7 @@ internal static class RenderMachine
             }
 
             AppServices.Drives = _drivesBefore;
+            _lists.Dispose();
 
             _hub.Dispose();
         }
