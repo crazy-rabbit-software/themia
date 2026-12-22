@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "ምንም ክስተት የለም",
   "widgetsA.calendar.now": "አሁን",
   "widgetsA.calendar.previous": "ያለፈው",
-  "widgetsA.calendar.settings.agendaRange.custom": "ብጁ",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} ቀን",
     "other": "{count} ቀናት"
   },
   "widgetsA.calendar.settings.agendaRange.label": "የቀን ክልል",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "ዛሬ እና ነገ",
-  "widgetsA.calendar.settings.days.label": "የሚታዩ ቀናት",
   "widgetsA.calendar.settings.weekFrom.label": "የሚጀምረው በ",
   "widgetsA.calendar.settings.weekFrom.weekStart": "የሳምንቱ የመጀመሪያ ቀን ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

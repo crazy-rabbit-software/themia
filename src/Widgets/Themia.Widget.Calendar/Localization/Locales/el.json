@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "Κανένα συμβάν",
   "widgetsA.calendar.now": "Τώρα",
   "widgetsA.calendar.previous": "Προηγούμενο",
-  "widgetsA.calendar.settings.agendaRange.custom": "Προσαρμοσμένο",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} ημέρα",
     "other": "{count} ημέρες"
   },
   "widgetsA.calendar.settings.agendaRange.label": "Εύρος ημερομηνιών",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Σήμερα και αύριο",
-  "widgetsA.calendar.settings.days.label": "Ημέρες που εμφανίζονται",
   "widgetsA.calendar.settings.weekFrom.label": "Ξεκινά",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Πρώτη ημέρα της εβδομάδας ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

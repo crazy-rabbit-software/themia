@@ -14,7 +14,6 @@
   "widgetsA.calendar.noEvents": "Brak wydarzeń",
   "widgetsA.calendar.now": "Teraz",
   "widgetsA.calendar.previous": "Poprzedni",
-  "widgetsA.calendar.settings.agendaRange.custom": "Niestandardowy",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} dzień",
     "few": "{count} dni",
@@ -23,7 +22,6 @@
   },
   "widgetsA.calendar.settings.agendaRange.label": "Zakres dat",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Dziś i jutro",
-  "widgetsA.calendar.settings.days.label": "Wyświetlane dni",
   "widgetsA.calendar.settings.weekFrom.label": "Zaczyna się od",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Pierwszy dzień tygodnia ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

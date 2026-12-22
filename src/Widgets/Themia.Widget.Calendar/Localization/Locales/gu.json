@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "કોઈ ઇવેન્ટ નથી",
   "widgetsA.calendar.now": "હમણાં",
   "widgetsA.calendar.previous": "પાછલું",
-  "widgetsA.calendar.settings.agendaRange.custom": "કસ્ટમ",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} દિવસ",
     "other": "{count} દિવસ"
   },
   "widgetsA.calendar.settings.agendaRange.label": "તારીખ શ્રેણી",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "આજે અને આવતીકાલે",
-  "widgetsA.calendar.settings.days.label": "બતાવેલા દિવસો",
   "widgetsA.calendar.settings.weekFrom.label": "શરૂઆત",
   "widgetsA.calendar.settings.weekFrom.weekStart": "અઠવાડિયાનો પહેલો દિવસ ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

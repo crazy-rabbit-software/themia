@@ -14,13 +14,11 @@
   "widgetsA.calendar.noEvents": "Không có sự kiện",
   "widgetsA.calendar.now": "Bây giờ",
   "widgetsA.calendar.previous": "Trước",
-  "widgetsA.calendar.settings.agendaRange.custom": "Tùy chỉnh",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count} ngày"
   },
   "widgetsA.calendar.settings.agendaRange.label": "Khoảng ngày",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Hôm nay và ngày mai",
-  "widgetsA.calendar.settings.days.label": "Số ngày hiển thị",
   "widgetsA.calendar.settings.weekFrom.label": "Bắt đầu từ",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Ngày đầu tuần ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

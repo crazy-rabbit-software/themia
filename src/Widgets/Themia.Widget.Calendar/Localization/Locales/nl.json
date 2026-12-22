@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "Geen afspraken",
   "widgetsA.calendar.now": "Nu",
   "widgetsA.calendar.previous": "Vorige",
-  "widgetsA.calendar.settings.agendaRange.custom": "Aangepast",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} dag",
     "other": "{count} dagen"
   },
   "widgetsA.calendar.settings.agendaRange.label": "Periode",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Vandaag en morgen",
-  "widgetsA.calendar.settings.days.label": "Getoonde dagen",
   "widgetsA.calendar.settings.weekFrom.label": "Begint op",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Eerste dag van de week ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

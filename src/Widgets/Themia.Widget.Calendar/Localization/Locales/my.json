@@ -14,13 +14,11 @@
   "widgetsA.calendar.noEvents": "ဖြစ်ရပ် မရှိပါ",
   "widgetsA.calendar.now": "ယခု",
   "widgetsA.calendar.previous": "ယခင်",
-  "widgetsA.calendar.settings.agendaRange.custom": "စိတ်ကြိုက်",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count} ရက်"
   },
   "widgetsA.calendar.settings.agendaRange.label": "ရက်စွဲ အပိုင်းအခြား",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "ယနေ့နှင့် မနက်ဖြန်",
-  "widgetsA.calendar.settings.days.label": "ပြမည့် နေ့များ",
   "widgetsA.calendar.settings.weekFrom.label": "စမည့်နေ့",
   "widgetsA.calendar.settings.weekFrom.weekStart": "ရက်သတ္တပတ်၏ ပထမနေ့ ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

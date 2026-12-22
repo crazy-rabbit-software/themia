@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "কোনো ইভেন্ট নেই",
   "widgetsA.calendar.now": "এখন",
   "widgetsA.calendar.previous": "আগের",
-  "widgetsA.calendar.settings.agendaRange.custom": "কাস্টম",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} দিন",
     "other": "{count} দিন"
   },
   "widgetsA.calendar.settings.agendaRange.label": "তারিখের পরিসর",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "আজ ও আগামীকাল",
-  "widgetsA.calendar.settings.days.label": "দেখানো দিন",
   "widgetsA.calendar.settings.weekFrom.label": "শুরু হয়",
   "widgetsA.calendar.settings.weekFrom.weekStart": "সপ্তাহের প্রথম দিন ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

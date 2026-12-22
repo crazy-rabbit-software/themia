@@ -15,14 +15,12 @@
   "widgetsA.calendar.noEvents": "No events",
   "widgetsA.calendar.now": "Now",
   "widgetsA.calendar.previous": "Previous",
-  "widgetsA.calendar.settings.agendaRange.custom": "Custom",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} day",
     "other": "{count} days"
   },
   "widgetsA.calendar.settings.agendaRange.label": "Date range",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Today and tomorrow",
-  "widgetsA.calendar.settings.days.label": "Days shown",
   "widgetsA.calendar.settings.weekFrom.label": "Starts on",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Week start ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

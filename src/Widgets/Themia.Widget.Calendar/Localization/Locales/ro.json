@@ -14,7 +14,6 @@
   "widgetsA.calendar.noEvents": "Niciun eveniment",
   "widgetsA.calendar.now": "Acum",
   "widgetsA.calendar.previous": "Anterior",
-  "widgetsA.calendar.settings.agendaRange.custom": "Personalizat",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} zi",
     "few": "{count} zile",
@@ -22,7 +21,6 @@
   },
   "widgetsA.calendar.settings.agendaRange.label": "Interval de date",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Azi și mâine",
-  "widgetsA.calendar.settings.days.label": "Zile afișate",
   "widgetsA.calendar.settings.weekFrom.label": "Începe în",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Prima zi a săptămânii ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

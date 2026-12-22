@@ -14,13 +14,11 @@
   "widgetsA.calendar.noEvents": "Tidak ada acara",
   "widgetsA.calendar.now": "Sekarang",
   "widgetsA.calendar.previous": "Sebelumnya",
-  "widgetsA.calendar.settings.agendaRange.custom": "Kustom",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count} hari"
   },
   "widgetsA.calendar.settings.agendaRange.label": "Rentang tanggal",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Hari ini dan besok",
-  "widgetsA.calendar.settings.days.label": "Hari yang ditampilkan",
   "widgetsA.calendar.settings.weekFrom.label": "Dimulai pada",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Hari pertama dalam minggu ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

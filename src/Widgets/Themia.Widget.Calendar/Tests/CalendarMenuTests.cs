@@ -17,8 +17,6 @@ public sealed class CalendarMenuTests
 {
     private int _saves;
 
-    private WidgetTextAsk? _asked;
-
     /// <summary>A Microsoft account (calendars and contacts) and a CalDAV one (a calendar alone).</summary>
     private static readonly IReadOnlyList<AccountInfo> Accounts =
     [
@@ -124,44 +122,18 @@ public sealed class CalendarMenuTests
     }
 
     [Fact]
-    public void S7513_a_preset_range_holds_the_dot_and_picking_it_again_saves_nothing()
+    public void S20387_the_agendas_reach_is_a_slider_from_today_to_a_year()
     {
         var config = new CalendarAgendaConfig { AgendaDays = 7 };
-        var range = Line(Build(config).StyleLines, Range).Children!;
-        var week = Line(range, CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Days.Plural(7));
+        var range = Assert.IsType<SettingsSteps>(Line(Build(config).StyleLines, Range));
 
-        Assert.True(week.Checked);
-        week.Action!();
+        Assert.Equal([.. CalendarPeriod.AgendaDayPresets.Skip(2).Select(d => CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Days.Plural(d))], range.Stops.Skip(2).Select(s => s.Text));
+        Assert.Equal(CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Days.Plural(7), range.Value);
+        range.Stops[range.At].Pick();
         Assert.Equal(0, _saves);
 
-        Line(range, Str.Common_Today.Text()).Action!();
-        Assert.Equal(1, config.AgendaDays);
-        Assert.Equal(1, _saves);
-    }
-
-    [Theory]
-    [InlineData("0")]
-    [InlineData("366")]
-    [InlineData("a week")]
-    public void S7513_a_custom_range_refuses_what_is_not_one_to_365_days(string typed)
-    {
-        var range = Line(Build(new CalendarAgendaConfig()).StyleLines, Range).Children!;
-        _asked = Typed.Ask(range[^1]);
-
-        Assert.NotNull(_asked!.Refuse(typed));
-    }
-
-    [Fact]
-    public void S7513_a_custom_range_is_stored_and_then_holds_the_dot()
-    {
-        var config = new CalendarAgendaConfig();
-        _asked = Typed.Ask(Line(Build(config).StyleLines, Range).Children![^1]);
-        _asked!.Done("45");
-
-        Assert.Equal(45, config.AgendaDays);
-        var custom = Line(Build(config).StyleLines, Range).Children![^1];
-        Assert.True(custom.Checked);
-        Assert.Equal(CalendarStr.WidgetsA_Calendar_Settings_AgendaRange_Days.Plural(45), custom.Value);
+        range.Stops[0].Pick();
+        Assert.Equal((1, 1), (config.AgendaDays, _saves));
     }
 
     [Fact]

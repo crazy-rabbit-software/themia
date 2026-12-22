@@ -14,7 +14,6 @@
   "widgetsA.calendar.noEvents": "Нет событий",
   "widgetsA.calendar.now": "Сейчас",
   "widgetsA.calendar.previous": "Назад",
-  "widgetsA.calendar.settings.agendaRange.custom": "Свой вариант",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} день",
     "few": "{count} дня",
@@ -23,7 +22,6 @@
   },
   "widgetsA.calendar.settings.agendaRange.label": "Диапазон дат",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Сегодня и завтра",
-  "widgetsA.calendar.settings.days.label": "Число дней",
   "widgetsA.calendar.settings.weekFrom.label": "Начало",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Первый день недели ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

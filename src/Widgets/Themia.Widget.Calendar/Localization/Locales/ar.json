@@ -14,7 +14,6 @@
   "widgetsA.calendar.noEvents": "لا أحداث",
   "widgetsA.calendar.now": "الآن",
   "widgetsA.calendar.previous": "السابق",
-  "widgetsA.calendar.settings.agendaRange.custom": "مخصص",
   "widgetsA.calendar.settings.agendaRange.days": {
     "zero": "{count} يوم",
     "one": "{count} يوم",
@@ -25,7 +24,6 @@
   },
   "widgetsA.calendar.settings.agendaRange.label": "النطاق الزمني",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "اليوم وغدًا",
-  "widgetsA.calendar.settings.days.label": "الأيام المعروضة",
   "widgetsA.calendar.settings.weekFrom.label": "يبدأ في",
   "widgetsA.calendar.settings.weekFrom.weekStart": "أول يوم في الأسبوع ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

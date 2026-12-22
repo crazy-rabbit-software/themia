@@ -223,8 +223,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
 - **[S-7513]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
   settings page is gone). Under Style only what the style uses ([S-3601]): the week's **Starts on**
   (the first day of the week, named, or Today); the agenda's
-  **Date range** (Today, Today and tomorrow, 3, 7 or 30 days, and Custom…, which asks for 1 to 365
-  days and holds the dot while the range is none of the others; the line shows the range) and
+  **Date range** ([S-20387]) and
   **Agenda events** (1 to 100, asked for as text, [S-3726]), Lines ([S-11540]); the month's Events as
   ([S-11544]); the year's Day numbers ([S-11542]); the week and the week strip
   their **Starts on**. A day's and a week's hours, a week's days and a month day's events are the card's
@@ -386,6 +385,9 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   ([S-15780], [S-16438]); **Day numbers** its one line. 320 × 270 new. Test `CalendarKindsTests.S17687_`.
 - **[S-17688]** **Agenda** (`calendarAgenda`): what is coming up by day ([S-3636], [S-3650], [S-11540]), a kind of its own
   beside the four (no timespan); not on the gallery's Calendar & mail tab. Test `CalendarKindsTests.S17688_`.
+- **[S-20387]** **How far the agenda looks** ([S-3636]) is one slider with the steps (root [S-20122]): Today, Today and tomorrow, 3, 7, 14, 30, 90,
+  180 and 365 days (`CalendarPeriod.AgendaDayPresets`); no Custom… question. A stored number between two stops is kept and
+  stands at the one below. Test `CalendarMenuTests.S20387_`.
 - **[S-17689]** **No week planner**: the kind `weekPlanner` and its module are removed; its days are the Week's columns. Its
   tasks under today are gone (the Tasks widget lists them). Test `CalendarKindsTests.S17689_`.
 - **[S-17793]** **The week's hours are its rows, edge to edge, to the foot** (WR-3, WR-4; the audit of 2026-12-09: the day grid

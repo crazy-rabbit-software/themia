@@ -14,7 +14,6 @@
   "widgetsA.calendar.noEvents": "Немає подій",
   "widgetsA.calendar.now": "Зараз",
   "widgetsA.calendar.previous": "Назад",
-  "widgetsA.calendar.settings.agendaRange.custom": "Власний",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} день",
     "few": "{count} дні",
@@ -23,7 +22,6 @@
   },
   "widgetsA.calendar.settings.agendaRange.label": "Діапазон дат",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Сьогодні й завтра",
-  "widgetsA.calendar.settings.days.label": "Показані дні",
   "widgetsA.calendar.settings.weekFrom.label": "Починається з",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Перший день тижня ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

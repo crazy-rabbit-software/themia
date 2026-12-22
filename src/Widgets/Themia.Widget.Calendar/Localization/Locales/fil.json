@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "Walang event",
   "widgetsA.calendar.now": "Ngayon",
   "widgetsA.calendar.previous": "Nakaraan",
-  "widgetsA.calendar.settings.agendaRange.custom": "Custom",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} araw",
     "other": "{count} araw"
   },
   "widgetsA.calendar.settings.agendaRange.label": "Saklaw ng petsa",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Ngayon at bukas",
-  "widgetsA.calendar.settings.days.label": "Mga araw na ipinapakita",
   "widgetsA.calendar.settings.weekFrom.label": "Nagsisimula sa",
   "widgetsA.calendar.settings.weekFrom.weekStart": "Unang araw ng linggo ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

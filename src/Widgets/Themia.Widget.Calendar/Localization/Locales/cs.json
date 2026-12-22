@@ -15,7 +15,6 @@
   "widgetsA.calendar.noEvents": "Žádné události",
   "widgetsA.calendar.now": "Teď",
   "widgetsA.calendar.previous": "Předchozí",
-  "widgetsA.calendar.settings.agendaRange.custom": "Vlastní",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} den",
     "few": "{count} dny",
@@ -23,7 +22,6 @@
   },
   "widgetsA.calendar.settings.agendaRange.label": "Rozsah dat",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "Dnes a zítra",
-  "widgetsA.calendar.settings.days.label": "Zobrazené dny",
   "widgetsA.calendar.settings.weekFrom.label": "Začíná v",
   "widgetsA.calendar.settings.weekFrom.weekStart": "První den týdne ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",

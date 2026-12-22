@@ -14,13 +14,11 @@
   "widgetsA.calendar.noEvents": "沒有活動",
   "widgetsA.calendar.now": "現在",
   "widgetsA.calendar.previous": "上一個",
-  "widgetsA.calendar.settings.agendaRange.custom": "自訂",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count}天"
   },
   "widgetsA.calendar.settings.agendaRange.label": "日期範圍",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "今天和明天",
-  "widgetsA.calendar.settings.days.label": "顯示天數",
   "widgetsA.calendar.settings.weekFrom.label": "開始於",
   "widgetsA.calendar.settings.weekFrom.weekStart": "一週的第一天（{day}）",
   "widgetsA.calendar.spanWithLength": "{from}–{to}（{length}）",

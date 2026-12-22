@@ -14,14 +14,12 @@
   "widgetsA.calendar.noEvents": "ಈವೆಂಟ್‌ಗಳಿಲ್ಲ",
   "widgetsA.calendar.now": "ಈಗ",
   "widgetsA.calendar.previous": "ಹಿಂದಿನದು",
-  "widgetsA.calendar.settings.agendaRange.custom": "ಕಸ್ಟಮ್",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} ದಿನ",
     "other": "{count} ದಿನಗಳು"
   },
   "widgetsA.calendar.settings.agendaRange.label": "ದಿನಾಂಕ ವ್ಯಾಪ್ತಿ",
   "widgetsA.calendar.settings.agendaRange.todayTomorrow": "ಇಂದು ಮತ್ತು ನಾಳೆ",
-  "widgetsA.calendar.settings.days.label": "ತೋರಿಸುವ ದಿನಗಳು",
   "widgetsA.calendar.settings.weekFrom.label": "ಪ್ರಾರಂಭದ ದಿನ",
   "widgetsA.calendar.settings.weekFrom.weekStart": "ವಾರದ ಮೊದಲ ದಿನ ({day})",
   "widgetsA.calendar.spanWithLength": "{from}–{to} ({length})",
