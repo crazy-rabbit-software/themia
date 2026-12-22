@@ -6,7 +6,6 @@
   "notes.newName": "新しいメモ",
   "notes.newNote": "新しいメモ",
   "notes.noteGone": "このメモは削除されました。編集モードで、このウィジェットのメニューから別のメモを選んでください。",
-  "notes.notesLabel": "メモ",
   "notes.placeholder": "ここにメモを入力...",
   "widget.notes.fmt.bold": "太字",
   "widget.notes.fmt.bullet": "箇条書き",
