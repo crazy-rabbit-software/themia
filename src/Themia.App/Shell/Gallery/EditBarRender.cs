@@ -371,6 +371,11 @@ internal static partial class EditBarRender
     /// <summary>Between a tab chosen and a row clicked on it.</summary>
     private const char TabThen = '|';
 
+    private const string PeopleKind = "contacts";
+
+    /// <summary>[S-20480] The kinds that show files or devices of a PC: their cards draw the sample, never this PC's.</summary>
+    private static readonly HashSet<string> SampleKinds = new(["folder", "recentFiles", "fileQuery", "gallery", "deviceBatteries", "bluetooth", "bluetoothDevice"], StringComparer.Ordinal);
+
     private static async Task SelectionShots(Grid screen, Ticker ticker, string outDir, string theme)
     {
         PropsCard[] clock = [new(new WidgetId("clock"), 140, 160, 300, 200, true, "flip", "#2A3248", 1.25, "#FFFFFF")];
@@ -408,6 +413,14 @@ internal static partial class EditBarRender
 
         // [S-2351] A fence: its name and its rules' texts asked in place, in their own cards.
         PropsCard[] fence = [new(new WidgetId("fence"), 140, 160, 300, 240, true, Config: """{"name":"Work"}""")];
+
+        PropsCard[] fenceFound = [new(new WidgetId("fence"), 140, 160, 300, 240, true, Config: """{ "name": "Slides", "source": "search", "query": { "folder": "D:\\Northwind" } }""")];
+
+        // [S-20376] The gallery over a folder and over one picture (its card the sample pictures); [S-20382] the batteries; [S-20387] the agenda.
+        PropsCard[] gallery = [new(new WidgetId("gallery"), 140, 160, 300, 220, true, Style: "slideshow", Config: """{ "path": "D:\\Northwind\\Photos" }""")];
+        PropsCard[] galleryPicture = [new(new WidgetId("gallery"), 140, 160, 300, 220, true, Config: """{ "source": "file", "filePath": "D:\\Northwind\\Photos\\Harbour.png", "outline": true }""")];
+        PropsCard[] deviceBatteries = [new(new WidgetId("deviceBatteries"), 140, 160, 300, 180, true)];
+        PropsCard[] agenda = [new(new WidgetId("calendarAgenda"), 140, 160, 320, 240, true)];
 
         // [S-2332] [S-9602] A header: its title and caption typed in place, its place its Location alone.
         PropsCard[] header = [new(new WidgetId("header"), 140, 160, 300, 52, true, Config: """{"text":"Weather","caption":"This week"}""")];
@@ -456,7 +469,8 @@ internal static partial class EditBarRender
         PropsCard[] email = [new(new WidgetId("email"), 140, 160, 320, 220, true, Config: """{ "density": "Regular" }""")];
         PropsCard[] emailGrid = [new(new WidgetId("email"), 140, 160, 330, 230, true, Style: "grid")];
         PropsCard[] bluetooth = [new(new WidgetId("bluetooth"), 140, 160, 300, 180, true)];
-        PropsCard[] folder = [new(new WidgetId("folder"), 140, 160, 300, 240, true)];
+        // [S-20480] A folder that is on no PC: the card draws the sample day's files (Samples).
+        PropsCard[] folder = [new(new WidgetId("folder"), 140, 160, 300, 240, true, Config: """{ "path": "C:\\Users\\Robin\\Documents" }""")];
         // [S-20267] The file query set up (its Content tab), and one waiting for its folders: made-up folders, nothing is searched.
         PropsCard[] fileQuery = [new(new WidgetId("fileQuery"), 140, 160, 300, 240, true, Config: """{ "folders": ["C:\\Users\\Robin\\Documents", "D:\\Northwind"], "patterns": "*.pptx; *.pdf" }""")];
         PropsCard[] fileQueryNew = [new(new WidgetId("fileQuery"), 140, 160, 300, 240, true)];
@@ -473,6 +487,7 @@ internal static partial class EditBarRender
         PlaceRender.UseFixture();
         SymbolRender.UseFixture();
         AppServices.ScreenTime ??= new SampleScreenTime();
+        AppServices.Gallery ??= new GalleryService(ticker, screen.DispatcherQueue);
         UseSamplePools();
 
         (PropsCard[] Layout, string Name, string? Click, string? Type, Action<WidgetMenuLines>? Lines)[] cases =
@@ -547,6 +562,12 @@ internal static partial class EditBarRender
             (emailGrid, "shows-email-grid", "tab:style" + TabThen + "style/w/" + Str.Items_Parts.Text(), null, null),
             (bluetooth, "details-bluetooth", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (fileQuery, "file-query", "tab:content", null, null),
+            (folder, "content-folder", "tab:content", null, null),
+            (gallery, "gallery", "tab:content", null, null),
+            (gallery, "gallery-layout", "tab:style", null, null),
+            (galleryPicture, "gallery-picture", "tab:content", null, null),
+            (deviceBatteries, "device-batteries", "tab:content", null, null),
+            (agenda, "agenda-layout", "tab:style", null, null),
             (fileQueryNew, "setup-file-query", SetupOpen, null, null),
             (folder, "details-folder", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             // [S-19914] Contacts' Layout tab, every list's ([S-19927]): the kind of list, under it the kind's own lines (a List's
@@ -559,9 +580,9 @@ internal static partial class EditBarRender
             (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 240, 230, true, Style: "grid", Items: FillChoice.Of("#2D6A4F", 1), ItemText: "#FFD166") }, "style-fence-appearance", "tab:appearance", null, null),
             (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 300, 210, true, Style: "list") }, "style-fence-list", "tab:style", null, null),
             (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 400, 130, true, Style: "rowList") }, "style-fence-horizontal", "tab:style", null, null),
-            (new PropsCard[] { new(new WidgetId("folder"), 140, 160, 300, 240, true, Style: "list") }, "style-folder-list", "tab:style", null, null),
-            (new PropsCard[] { new(new WidgetId("folder"), 140, 160, 520, 240, true, Style: "details") }, "style-folder-table", "tab:style", null, null),
-            (new PropsCard[] { new(new WidgetId("folder"), 140, 160, 300, 240, true, Style: "grid") }, "style-folder-grid", "tab:style", null, null),
+            ([folder[0] with { Style = "list" }], "style-folder-list", "tab:style", null, null),
+            ([folder[0] with { W = 520, Style = "details" }], "style-folder-table", "tab:style", null, null),
+            ([folder[0] with { Style = "grid" }], "style-folder-grid", "tab:style", null, null),
             (forecast, "details-forecast", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (rate, "rate-currency", "w/" + Str.Online_Rates_Settings_Base_Label.Text(), "e", null),
             (clock, "clock-zone", "w/Timezone", "york", null),
@@ -569,6 +590,7 @@ internal static partial class EditBarRender
             (icon, "desktop-icon", null, null, null),
             (iconFile, "desktop-icon-file", null, null, null),
             (iconOwn, "desktop-icon-own", null, null, null),
+            (iconOwn, "desktop-icon-own-target", "w/Target", null, null),
             (iconTwo, "desktop-icon-two", null, null, null),
             (header, "header", null, null, null),
             (alarm, "alarm", null, null, null),
@@ -583,12 +605,11 @@ internal static partial class EditBarRender
             (countdown, "vocabulary-confirm", "w/Clear history", null, Vocabulary),
             (countdown, "vocabulary-confirm-end", "w/Clear history", null, Vocabulary),
 
-            // [S-2351] What a line asks, asked in place in its own card: the fence's name shut and open, typed into, a rule's
-            // text inside its card, a list's Add… refused and given, a list item's Rename….
+            // A fence, its name in a box; its rules open; one set to found files, with where and how many ([S-20389]).
+            // [S-2351] What a line asks, asked in place in its own card: a list's Add… refused and given, a list item's Rename….
             (fence, "fence", null, null, null),
-            (fence, "fence-name", "w/" + FenceName, null, null),
-            (fence, "fence-name-typed", "w/" + FenceName, "Projects 2026", null),
-            (fence, "fence-rules-name", "w/" + FenceRules + "/" + FenceRulesName, null, null),
+            (fence, "fence-rules", "w/" + FenceRules, null, null),
+            (fenceFound, "fence-found", null, null, null),
             (countdown, "vocabulary-add", "w/Feeds/" + Str.Menu_Add.Text(), null, Vocabulary),
             (countdown, "vocabulary-add-refused", "w/Feeds/" + Str.Menu_Add.Text(), "feed", Vocabulary),
             (countdown, "vocabulary-add-typed", "w/Feeds/" + Str.Menu_Add.Text(), "https://example.com/feed", Vocabulary),
@@ -761,12 +782,8 @@ internal static partial class EditBarRender
     /// <summary>[S-1862] The click that opens the page as the card's Set up button does.</summary>
     private const string SetupOpen = "<setup>";
 
-    /// <summary>[S-2351] The fence's lines a render clicks, by their words (the fence module's own: English in a render).</summary>
-    private const string FenceName = "Fence name";
-
+    /// <summary>[S-2351] The fence's line a render clicks, by its words (the fence module's own: English in a render).</summary>
     private const string FenceRules = "New items";
-
-    private const string FenceRulesName = "Name contains";
 
     /// <summary>
     /// [S-2340] [S-2343] The selection's page as edit mode shows it: real cards in edit mode, the bar with the
@@ -835,6 +852,22 @@ internal static partial class EditBarRender
 
         // [S-2460] Several selected: the frame round them, [S-14310] and no marks of their own.
         RenderFrame.Round(markers, [.. cards.Zip(widgets).Select(c => (c.First, new DipRect(c.Second.Spec.X, c.Second.Spec.Y, c.Second.Spec.W, c.Second.Spec.H)))], host.Selected, editing: true, screen.XamlRoot?.RasterizationScale ?? 1, [host]);
+
+        // [S-20480] A card about files or devices shows its sample, never this PC's; a Contact's page finds the people a Contacts card holds.
+        if (layout.Any(c => SampleKinds.Contains(c.Kind.Value) || c.Kind.Value == PeopleKind))
+        {
+            await RenderHarness.SettleAsync(canvas, System.IO.Path.GetFileName(path), looks: false).ConfigureAwait(true);
+            await SampleCards.ShowAsync([.. cards.Where(c => SampleKinds.Contains(c.Model.Kind.Value))], static () => false, "editbar").ConfigureAwait(true);
+            if (layout.Any(c => c.Kind.Value == "contact") && cards.Find(c => c.Model.Kind.Value == PeopleKind) is { } people)
+            {
+                people.RunForPreview();
+                if (people.View is IWidgetPreviewState held)
+                {
+                    // A load held as if it had come back, which the Contact's page then reads; the plain sample is no load.
+                    await held.ShowPreviewStateAsync("stale").ConfigureAwait(true);
+                }
+            }
+        }
 
         var page = SelectionPageOf(view, selected, lines);
         var area = new DipRect(0, 0, ScreenWidth, OpenHeight);
