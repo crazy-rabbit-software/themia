@@ -341,7 +341,7 @@ public static class ReadyMadeGroups
     /// <summary>[S-11409] The inbox beside the task list.</summary>
     public static ReadyMadeGroup InboxAndTasks { get; } = Headed(new("inboxAndTasks", Str.Groups_Recipe_InboxAndTasks, Str.Groups_Recipe_InboxAndTasksAbout, Glyphs.Mail, AddFolderId.CalendarMail,
     [
-        new("email", new(0, 0, 300, 240), Config: """{ "rows": 6 }"""),
+        new("email", new(0, 0, 300, 240)),
         new("tasks", new(300, 0, 300, 240), Config: """{ "rows": 7 }"""),
     ]) { Starter = 7 });
 

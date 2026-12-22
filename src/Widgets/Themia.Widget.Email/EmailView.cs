@@ -8,6 +8,7 @@ using Themia.Core.Mail;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
@@ -128,6 +129,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     {
         _ticker = ticker;
         _config = config as EmailConfig ?? new EmailConfig();
+        _binding.Arranged!.List.Cells = _config.Cells();
         Retitle();
         UseSource(new MailKitSource(_widgetHost.Mail, () => _config, () => [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Mail).Select(a => a.Id)]));
         _links.Join(_surface?.Links);
@@ -137,6 +139,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as EmailConfig ?? new EmailConfig();
+        _binding.Arranged!.List.Cells = _config.Cells();
         Retitle();
 
         if (_source is not null)

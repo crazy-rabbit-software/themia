@@ -22,7 +22,6 @@
           "config": {
             "kind": "email",
             "title": "",
-            "rows": 5,
             "columnTitles": true,
             "accountIds": [
               "work-graph-id",
@@ -30,6 +29,9 @@
             ],
             "folder": "sentitems",
             "style": "table",
+            "density": "Dense",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
             "sortOrder": "desc",
             "hiddenDetails": [
               "preview"
@@ -58,11 +60,13 @@
           "config": {
             "kind": "email",
             "title": "",
-            "rows": 5,
             "columnTitles": true,
             "accountIds": [],
             "folder": "inbox",
-            "style": "columnList",
+            "style": "list",
+            "density": "Compact",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
             "sortOrder": "desc",
             "hiddenDetails": [
               "preview"
@@ -91,11 +95,13 @@
           "config": {
             "kind": "email",
             "title": "",
-            "rows": 5,
             "columnTitles": true,
             "accountIds": [],
             "folder": "inbox",
             "style": "list",
+            "density": "Regular",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
             "sortOrder": "desc",
             "hiddenDetails": [
               "preview"

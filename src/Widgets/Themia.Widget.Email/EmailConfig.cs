@@ -14,27 +14,21 @@ namespace Themia.Core.Model;
 
 /// <summary>
 /// [S-540] [S-16971] Recent mail from Themia's own accounts on the item base: which accounts, which folder, its order, and how
-/// each message is drawn (the item base's arrangement, gap, rows and parts, the preview after the subject). How many is not a
-/// setting: the widget lists the folder's whole shelf ([S-1286]).
+/// each message is drawn (every item list's layout, <see cref="IItemListLayout"/>, and the preview after the subject). How many is
+/// not a setting: the widget lists the folder's whole shelf ([S-1286]) and its card decides how many are seen ([S-19929]).
 /// <para>
 /// Every closed set is read leniently (<see cref="LenientWireConverter{T}"/>): an unknown or mistyped value becomes the
 /// default and is logged, because a throw inside one widget's config would refuse the whole state file and blank every
 /// desktop.
 /// </para>
 /// </summary>
-public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests, IItemList, IChoosesAccounts, IListDensity, Themia.Sdk.Parts.IHasDetails<EmailDetail>
+public sealed class EmailConfig : WidgetConfig, IItemListLayout, IKitConfig, IInterests, IChoosesAccounts, Themia.Sdk.Parts.IHasDetails<EmailDetail>
 {
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a message's time is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
     /// <summary>[S-18840] The head's title as the user renamed it; empty: the kind's own word (root [S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
-
-    /// <summary>[S-11402] A new Mail widget's rows.</summary>
-    public const int DefaultRows = 5;
-
-    /// <summary>[S-11402] How many messages a new card stands; more scroll inside them.</summary>
-    public int Rows { get; set; } = DefaultRows;
 
     /// <summary>[S-16952] A table's column titles over its rows: the user's choice, never the height's.</summary>
     public bool ColumnTitles { get; set; } = true;
@@ -43,8 +37,25 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<EmailDetail>))]
     public List<EmailDetail> HiddenDetails { get; set; } = Themia.Sdk.Parts.PartRules.Initial<EmailDetail, EmailDetails>();
 
-    /// <summary>[S-16940] [S-17470] The item base's arrangement, the Dense list first.</summary>
-    public ItemStyle Style { get; set; } = ItemStyle.DenseList;
+    /// <summary>[S-19990] The kind of list (WR-117): List on a new one. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
+    public ItemStyle Style { get; set; } = ItemStyle.List;
+
+    /// <summary>[S-19991] A List's density, its own line under the kind (WR-114): Dense on a new list.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Dense;
+
+    /// <summary>[S-19925] Every item list's item style; no kind here stands icon cells, so nothing offers or draws it.</summary>
+    public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
+
+    /// <summary>[S-19925] Every item list's item size, as <see cref="IconLayout"/>.</summary>
+    public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
+
+    /// <summary>[S-19990] List, Grid and Table: a message is text, and a Horizontal list stands icons with a name.</summary>
+    IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
+
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
+
+    /// <summary>[S-19990] Its Grid keeps the item base's tile: its words, no icon cell.</summary>
+    bool IListIcons.OffersIcons => false;
 
     /// <summary>[S-16673] The grid blocks between two messages.</summary>
     public int Gap { get; set; }
@@ -59,43 +70,6 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
-
-    [JsonIgnore]
-    ItemStyle IItemList.Arrangement => Style;
-
-    /// <summary>[S-17330] Its density is its arrangement: List Regular, Dense list Dense, Column list Compact; offered in those three only.</summary>
-    ItemDensity IListDensity.Density
-    {
-        get => ItemDensities.Of(Style);
-        set => Style = ItemDensities.Style(value);
-    }
-
-    bool IListDensity.OffersDensity => ItemDensities.IsRow(Style);
-
-    /// <summary>[S-3590] The style picker sets it (Dense list, List, Compact list): no Density line.</summary>
-    bool IListDensity.HeldByStyle => true;
-
-    IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.Lists;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (ItemStyle)value;
-    }
-
-    /// <summary>[S-16971] One face a message: no lines to choose.</summary>
-    [JsonIgnore]
-    bool IKitRows.OffersLines => false;
-
-    [JsonIgnore]
-    public int Lines
-    {
-        get => 1;
-        set
-        {
-            // ignore: an item has its one face; the menu offers no lines.
-        }
-    }
 
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => EmailStr.Email_Setup_Sentence.Text();
@@ -113,7 +87,7 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
 
     KitShow IKitConfig.Shows => KitShow.When | KitShow.Subtitle;
 
-    KitChoices IKitConfig.Choices => new(KitShow.When | KitShow.Subtitle, []) { Rows = new KitRowsChoice(KitSizing.ClampRows(Rows), 1) };
+    KitChoices IKitConfig.Choices => new(KitShow.When | KitShow.Subtitle, []) { Rows = new KitRowsChoice(((ICardRows)this).NaturalItems, 1) };
 
     /// <summary>
     /// [S-541] The accounts to merge into the list, by id. Empty means every mail account Themia is
@@ -171,7 +145,7 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
             SortOrder = MailSortOrder.NewestFirst;
         }
 
-        repairs.AddRange(ItemOrder.Repair(this, "mail widget"));
+        repairs.AddRange(ListLayouts.Repair(this, "mail widget"));
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<EmailDetail, EmailDetails>(this, "mail widget"));
         var title = Themia.Sdk.Bases.Head.HeadLayout.CleanTitle(Title, string.Empty);
         if (title != Title)
@@ -186,10 +160,12 @@ public sealed class EmailConfig : WidgetConfig, IStyled, IKitConfig, IInterests,
     public override WidgetConfig Clone() => new EmailConfig
     {
         Title = Title,
-        Rows = Rows,
         ColumnTitles = ColumnTitles,
         HiddenDetails = [.. HiddenDetails ?? []],
         Style = Style,
+        Density = Density,
+        IconLayout = IconLayout,
+        IconSize = IconSize,
         Gap = Gap,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],

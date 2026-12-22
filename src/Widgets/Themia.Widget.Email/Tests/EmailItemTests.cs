@@ -46,11 +46,11 @@ public sealed class EmailItemTests
         Assert.Equal([ItemPart.Note], config.HiddenParts);
         var sizing = new EmailModule().Descriptor.Sizing(config);
 
-        // [S-17470] The Dense list: the sender over the subject beside the 24 monogram, 40 a message; the List's 60. [S-18840]
-        // Under the head's band of 30.
-        Assert.Equal(ItemStyle.DenseList, config.Style);
+        // [S-17470] [S-19991] A new List is Dense: the sender over the subject beside the 24 monogram, 40 a message, five
+        // ([S-19929]); Regular 60. [S-18840] Under the head's band of 30.
+        Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (config.Style, ((IItemList)config).Arrangement));
         Assert.Equal(new SizeDip(300, 30 + (5 * 40)), sizing.Natural);
-        Assert.Equal(30 + (5 * 60), new EmailModule().Descriptor.Sizing(new EmailConfig { Style = ItemStyle.List }).Natural.Height);
+        Assert.Equal(30 + (5 * 60), new EmailModule().Descriptor.Sizing(new EmailConfig { Density = ItemDensity.Regular }).Natural.Height);
         Assert.Empty(sizing.Problems());
         Assert.Equal(30 + 30 + (5 * 30), new EmailModule().Descriptor.Sizing(new EmailConfig { Style = ItemStyle.Table }).Natural.Height);
     }
@@ -58,7 +58,7 @@ public sealed class EmailItemTests
     [Fact]
     public void S18840_the_head_is_counted_in_the_least_natural_and_most()
     {
-        foreach (var style in new[] { ItemStyle.DenseList, ItemStyle.List, ItemStyle.Table, ItemStyle.Grid })
+        foreach (var style in new[] { ItemStyle.List, ItemStyle.Table, ItemStyle.Grid })
         {
             var config = new EmailConfig { Style = style };
             var body = ItemLayout.Sizing(config, MailSpec.Parts);
@@ -94,12 +94,12 @@ public sealed class EmailItemTests
     [Fact]
     public void S16971_a_copy_keeps_everything_and_out_of_range_is_repaired()
     {
-        var config = new EmailConfig { Rows = 7, Gap = 2, Style = ItemStyle.Grid, HiddenDetails = [], ColumnTitles = false, PartOrder = [ItemPart.End], AccountIds = ["w"] };
+        var config = new EmailConfig { Density = ItemDensity.Compact, Gap = 2, Style = ItemStyle.Grid, HiddenDetails = [], ColumnTitles = false, PartOrder = [ItemPart.End], AccountIds = ["w"] };
         var copy = Assert.IsType<EmailConfig>(config.Clone());
-        Assert.Equal((7, 2, ItemStyle.Grid, true, false, ItemPart.End, "w"), (copy.Rows, copy.Gap, copy.Style, Themia.Sdk.Parts.PartRules.Shows(copy, EmailDetail.Preview), copy.ColumnTitles, copy.PartOrder.Single(), copy.AccountIds!.Single()));
+        Assert.Equal((ItemDensity.Compact, 2, ItemStyle.Grid, true, false, ItemPart.End, "w"), (copy.Density, copy.Gap, copy.Style, Themia.Sdk.Parts.PartRules.Shows(copy, EmailDetail.Preview), copy.ColumnTitles, copy.PartOrder.Single(), copy.AccountIds!.Single()));
 
-        var wild = new EmailConfig { Rows = 99, Gap = -3 };
+        var wild = new EmailConfig { Density = (ItemDensity)9, Gap = -3 };
         Assert.NotEmpty(wild.Repair());
-        Assert.Equal((20, 0), (wild.Rows, wild.Gap));
+        Assert.Equal((ItemDensity.Dense, 0), (wild.Density, wild.Gap));
     }
 }

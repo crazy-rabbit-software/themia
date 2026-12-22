@@ -10,6 +10,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Email;
@@ -23,7 +24,7 @@ public sealed class EmailModule : IWidgetModule
 {
     /// <summary>[S-16971] [S-18840] The list's sizing: the item base's in its arrangement, the head's band over it (root [S-18801]).</summary>
     internal static WidgetSizing Sizing(EmailConfig config)
-        => Themia.Sdk.Bases.Head.HeadLayout.Over(Themia.Sdk.Items.ItemLayout.Sizing(config, MailSpec.Parts));
+        => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, MailSpec.Parts, cells: config.Cells()));
 
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
