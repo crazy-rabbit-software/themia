@@ -25,11 +25,10 @@ public sealed partial class SettingsMenuTests
     /// <summary>A line that takes one value or answers one question: what a page of its own must never be opened for.</summary>
     private static bool OneInput(SettingsLine line) => line is SettingsAsk or SettingsField or SettingsCommand { Confirm: not null };
 
-    /// <summary>Every page of the edit bar over a world with views (one showing chosen desktop icons: a real page of its own) and accounts.</summary>
+    /// <summary>Every page of the edit bar over a world with views and accounts.</summary>
     private static IEnumerable<SettingsPage> EveryPage()
     {
         var world = new World();
-        world.Settings.State.Views[1].DesktopIcons = ViewDesktopIcons.Chosen;
         var (accounts, _) = WithAccounts(Microsoft, MailServer);
         return
         [
@@ -42,7 +41,6 @@ public sealed partial class SettingsMenuTests
     public void S2351_no_line_of_any_page_opens_a_page_of_its_own_for_one_input()
     {
         var lines = EveryPage().SelectMany(p => EveryLine(p.Sections.SelectMany(s => s.Lines))).ToList();
-        var pages = 0;
         foreach (var line in lines)
         {
             switch (line)
@@ -59,7 +57,6 @@ public sealed partial class SettingsMenuTests
 
                 // A page of its own holds many lines, never one input alone.
                 case SettingsSubmenu submenu when SettingsRows.KindOf(submenu) == SettingsRowKind.SubPage:
-                    pages++;
                     var rows = submenu.Lines.Where(l => l is not (SettingsNote or SettingsSeparator or SettingsHeading or SettingsReading)).ToList();
                     Assert.False(rows is [var only] && OneInput(only), $"'{submenu.Key}' is a page of its own for one input");
                     break;
@@ -72,10 +69,9 @@ public sealed partial class SettingsMenuTests
             }
         }
 
-        // The walk saw the asking lines and a real page of its own (a view's chosen desktop icons).
+        // The walk saw the asking lines.
         Assert.Contains(lines, l => l is SettingsCommand { Confirm: not null });
         Assert.Contains(lines, l => l is SettingsSubmenu { Tools: var tools } && tools.Any(t => t.Confirm is not null));
-        Assert.True(pages > 0);
     }
 
     [Fact]

@@ -20,17 +20,19 @@ namespace Themia.App.Shell.Gallery;
 /// <c>-views-open</c> (Work's card opened), <c>-views-icon</c> (scrolled to its icon picker), <c>-views-colour</c>,
 /// <c>-views-icons</c> (its Desktop icons choice open: Work shows Chosen ones), <c>-views-chosen</c> (Work's list of the
 /// desktop's items, three of seven on, [S-5529]), <c>-views-layouts</c> (Work's Layouts: 2,560 × 1,440 shown here and on the
-/// LG, 1,920 × 1,080 shown nowhere, the laptop's preview from 1,920 × 1,080, [S-19611]), <c>-views-remake</c> (its Remake from
-/// open), <c>-views-layout-delete</c> (a layout's Delete asked in place), <c>-views-delete</c> (its Delete's "are you sure?" in
+/// LG, 1,920 × 1,080 shown nowhere, the laptop's preview from 1,920 × 1,080, [S-19611]), <c>-views-remake</c> (its Remake
+/// from in sight), <c>-views-layout-delete</c> (a layout's Delete asked in place), <c>-views-delete</c> (its Delete's "are you sure?" in
 /// place in its card, [S-2351]), <c>-views-many</c> (40 views: the page scrolls),
 /// <c>-views-many-end</c>; <c>page-&lt;theme&gt;-display.png</c> (three displays, one switched off, every one a card),
 /// <c>-display-open</c> (this display's card opened), <c>-display-bar</c> (scrolled to its view bar),
-/// <c>-display-second</c>, <c>-display-off</c>, <c>-display-new</c> and <c>-display-end</c>. Stand-in hosts:
+/// <c>-display-bar-views</c> (its views on the bar open), <c>-display-bar-off</c> (its view bar switched off, [S-20332]),
+/// <c>-display-second</c>, <c>-display-off</c> (the switched off one's card opened, [S-20331]), <c>-display-new</c> and <c>-display-end</c>. Stand-in hosts:
 /// nothing reaches Windows, the displays or the user's state.
 /// </summary>
 internal static partial class EditBarRender
 {
-    private static async Task BarMenuShots(Grid screen, string outDir, string theme)
+    /// <summary>[S-2328] The Views page's shots; <c>--render editbar --only views</c> draws these alone.</summary>
+    private static async Task ViewsShots(Grid screen, string outDir, string theme)
     {
         var work = ViewsMenu.Keys.View("work");
         (string Name, int Views, string? Key, string? Click)[] views =
@@ -42,9 +44,9 @@ internal static partial class EditBarRender
             ("-icons", 5, ViewsMenu.Keys.DesktopIcons("work"), null),
             ("-chosen", 5, ViewsMenu.Keys.ChosenIcons("work"), null),
             ("-layouts", 5, ViewsMenu.Keys.Preview("work", RenderViewsHost.Laptop), null),
-            ("-remake", 5, ViewsMenu.Keys.Remake("work", RenderViewsHost.Wide), null),
+            ("-remake", 5, ViewsMenu.Keys.Remake("work", RenderViewsHost.Wide, RenderViewsHost.Full), null),
             ("-layout-delete", 5, ViewsMenu.Keys.Layouts("work"), "<tool>" + ViewsMenu.Keys.Layout("work", RenderViewsHost.Full) + "|0"),
-            ("-delete", 5, null, "<tool>" + work + "|1"),
+            ("-delete", 5, null, "<tool>" + work + "|2"),
             ("-many", 40, null, null),
             ("-many-end", 40, null, "<end>"),
         ];
@@ -71,8 +73,6 @@ internal static partial class EditBarRender
                 }
             }, click == "<end>" ? f => f.Scroll(Windows.System.VirtualKey.End) : null).ConfigureAwait(true);
         }
-
-        await DisplayShots(screen, outDir, theme).ConfigureAwait(true);
     }
 
     /// <summary>
@@ -87,6 +87,8 @@ internal static partial class EditBarRender
             ("-open", DisplayMenu.Keys.Display("render-1")),
             ("-bar", DisplayMenu.Keys.ViewBar("render-1") + "/position"),
             ("-type", DisplayMenu.Keys.ViewBar("render-1") + "/type"),
+            ("-bar-views", DisplayMenu.Keys.ViewBar("render-1") + "/views/all"),
+            ("-bar-off", DisplayMenu.Keys.Display("render-1")),
             ("-second", DisplayMenu.Keys.Display("render-2")),
             ("-off", DisplayMenu.Keys.Display("render-3")),
             ("-new", DisplayMenu.Keys.NewDisplays),
@@ -96,6 +98,11 @@ internal static partial class EditBarRender
         foreach (var (name, key) in display)
         {
             var host = new RenderDisplayHost();
+            if (name == "-bar-off")
+            {
+                host.Mutate(s => ViewBarRules.Update(s, host.DisplayId, b => b.Hidden = true));
+            }
+
             var view = new PageView(() => PageRows.Of(SettingsPages.Display(host)));
             host.Page = view;
             await PageShot(screen, System.IO.Path.Combine(outDir, $"page-{theme}-display{name}.png"), SettingsPageId.Display, view, () => SettingsPages.Display(host), key,

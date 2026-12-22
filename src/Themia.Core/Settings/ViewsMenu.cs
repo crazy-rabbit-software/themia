@@ -69,8 +69,8 @@ public interface IViewsMenuHost
 /// [S-2313] The edit bar's Views page as data, after Karpo's Layouts (karpo-app, Karpo.Core/BarLooks.cs
 /// <c>LayoutsRows</c>, docs/widgets.md §585, §595): under "Your views" every view in the user's order, each a card
 /// that opens (a thing): its mark in its colour, its name, where it is shown and how many widgets it holds under
-/// it, Duplicate and Delete at its head's end, dragged or Ctrl+Up / Down into order; opened, its Name, Icon and
-/// Colour and Show on this display. Then "Add a view". Nothing here acts on "the selected view": every line is
+/// it, Show on this display, Duplicate and Delete at its head's end, dragged or Ctrl+Up / Down into order; opened, its
+/// Name, Icon and Colour, its Desktop icons and its Layouts. Then "Add a view". Nothing here acts on "the selected view": every line is
 /// one view's. Which view a display shows is that display's (the Display page, [S-2314]); Show on this display
 /// is a command, as the view bar's chip is. Keys hold the views' ids, so a rename, a language switch or a move
 /// keeps what is open open.
@@ -103,8 +103,8 @@ public static class ViewsMenu
     }
 
     /// <summary>
-    /// [S-2313] One view's card: its head (mark, name, where it is shown and its widgets, Duplicate and Delete), and
-    /// opened its Name, Icon, Colour and Show on this display.
+    /// [S-2313] One view's card: its head (mark, name, where it is shown and its widgets, Show on this display, Duplicate and
+    /// Delete), and opened its Name, Icon, Colour, Desktop icons and Layouts.
     /// </summary>
     private static SettingsSubmenu View(IViewsMenuHost host, ViewState view, SettingsOrder order)
     {
@@ -121,8 +121,8 @@ public static class ViewsMenu
             new SettingsAsk(Keys.Name(id), Str.View_Name_Label.Text(), Glyphs.Rename, Str.View_Name_Label.Text(),
                 view.Name, _ => null, name => host.Mutate(s => ViewOps.Rename(s, id, name))),
 
-            // [S-903] Its mark: a glyph, or its initials.
-            new SettingsIcon(Keys.Icon(id), Str.View_Icon_Label.Text(), Mark(view),
+            // [S-903] Its mark: a glyph, or its initials. [S-20335] Said at its end, never in the icon column its neighbours leave empty.
+            new SettingsIcon(Keys.Icon(id), Str.View_Icon_Label.Text(), null,
                 string.IsNullOrEmpty(view.Icon) ? null : view.Icon, ViewListRules.Initials(view.Name), Str.Shell_View_Initials.Text(),
                 glyph => host.Mutate(s =>
                 {
@@ -138,37 +138,36 @@ public static class ViewsMenu
             // [S-3810] The colour its mark is drawn in.
             new SettingsColour(Keys.Colour(id), Str.Shell_View_Colour.Text(), view.Color ?? string.Empty,
                 value => host.Mutate(s => ViewOps.SetColor(s, id, value), relayout: false), Str.Shell_View_ColourDefault.Text(), ColorPresets.Windows),
-            new SettingsSeparator(key + "/-icons"),
+
+            // [S-5529] Which desktop icons it shows, and while Chosen the list to tick them on.
+            .. DesktopIcons(host, view),
         ];
 
-        // [S-5529] Which desktop icons it shows, and while Chosen the list to tick them on.
-        lines.AddRange(DesktopIcons(host, view));
-        lines.AddRange(
-        [
-            new SettingsSeparator(key + "/-show"),
-
-            // [S-19] A command, as the view bar's chip: the Display page holds which view each display shows.
-            new SettingsCommand(Keys.Show(id), Str.SettingsPages_Views_ShowHere.Text(), Glyphs.Display, () => host.Show(id))
-            {
-                Disabled = here,
-
-                // [S-2375] Greyed, it says why (Karpo's §309).
-                Why = here ? Str.SettingsPages_Views_ShownHereNow.Text() : null,
-            },
-        ]);
-
-        // [S-19611] Its layouts: one per screen size it was edited on, each with Delete and Remake from; the connected displays
-        // showing a preview of it beside them.
-        lines.AddRange(Layouts(host, view));
+        // [S-19611] Its layouts: one per screen size it was edited on, and the connected displays showing a preview of it.
+        if (Layouts(host, view) is { } layouts)
+        {
+            lines.Add(layouts);
+        }
 
         return new SettingsSubmenu(key, view.Name, Mark(view), lines)
         {
             Card = true,
+
+            // [S-3729] It opens in its card though it holds a section that opens (its layouts).
+            Inline = true,
             GlyphColour = view.Color,
             Caption = string.Join(" · ", Where(host, id), widgets),
             Order = order,
             Tools =
             [
+                // [S-19] [S-20334] A command, as the view bar's chip: the Display page holds which view each display shows. Greyed
+                // where it is shown, its name why ([S-2375]).
+                new SettingsTool(Keys.Show(id), Glyphs.Display, (here ? Str.SettingsPages_Views_ShownHereNow : Str.SettingsPages_Views_ShowHere).Text(), SettingsToolKey.None)
+                {
+                    Run = () => host.Show(id),
+                    Disabled = here,
+                },
+
                 // [S-900] A copy of it, shown here.
                 new SettingsTool(key + "/duplicate", Glyphs.Duplicate, Str.App_DuplicateView.Text(), SettingsToolKey.None) { Run = () => host.Duplicate(id) },
 
@@ -188,9 +187,9 @@ public static class ViewsMenu
     }
 
     /// <summary>
-    /// [S-5529] A view's Desktop icons: a choice of All, Chosen and None; while Chosen, under it the list of the desktop's
-    /// items (a page of its own behind a back head: the card's one level is the choice's), each a switch that shows it on
-    /// this view or hides it, in <see cref="DesktopItemOrder"/>, with how many are on at its end.
+    /// [S-5529] A view's Desktop icons: a choice of All, Chosen and None; while Chosen, a step in under it the searchable list
+    /// of the desktop's items ([S-2352]), each ticked while this view shows it, in <see cref="DesktopItemOrder"/>, with how many
+    /// are at its end; with nothing on the desktop, a note says so.
     /// </summary>
     private static IEnumerable<SettingsLine> DesktopIcons(IViewsMenuHost host, ViewState view)
     {
@@ -213,38 +212,40 @@ public static class ViewsMenu
         // [S-13001] The free desktop's choice alone: an item in a fence of this view is shown with its fence, never listed here.
         var held = DesktopFences.Held(view);
         var items = DesktopItemOrder.Sort(host.DesktopItems.Where(item => !held.Contains(item.Key)).DistinctBy(item => item.Key, DesktopItemKeys.Comparer));
-        var shown = DesktopViews.Free(view);
-        List<SettingsLine> ticks = items.Count == 0
-            ? [new SettingsNote(Keys.ChosenIcons(id) + "/none", Str.Desktop_ViewIcons_Empty.Text())]
-            : [.. items.Select(item => new SettingsToggle(Keys.ChosenIcon(id, item.Key), item.Name, ItemGlyph(item.Kind), shown.Contains(item.Key),
-                on => host.ShowDesktopItem(id, item.Key, on)))];
-        yield return new SettingsSubmenu(Keys.ChosenIcons(id), Str.Desktop_ViewIcons_List.Text(), Glyphs.Checklist, ticks)
+        if (items.Count == 0)
         {
-            Page = true,
+            yield return new SettingsNote(Keys.ChosenIcons(id), Str.Desktop_ViewIcons_Empty.Text()) { Inset = true };
+            yield break;
+        }
+
+        var shown = DesktopViews.Free(view);
+        yield return new SettingsTicks(Keys.ChosenIcons(id), Str.Desktop_ViewIcons_List.Text(), Glyphs.Checklist, Str.Unplaced_Page_Search.Text(),
+            [.. items.Select(item => new SettingsToggle(Keys.ChosenIcon(id, item.Key), item.Name, null, shown.Contains(item.Key), on => host.ShowDesktopItem(id, item.Key, on)))])
+        {
+            Inset = true,
             Value = Str.Desktop_ViewIcons_Count.Format(("shown", LocaleFormat.Integer(items.Count(item => shown.Contains(item.Key)))), ("all", LocaleFormat.Integer(items.Count))),
         };
     }
 
     /// <summary>
-    /// [S-19611] A view's Layouts, a group of its card under its head: one row per saved layout in the view's order (the
-    /// order they were saved in), its name and which connected displays show it now, Delete at its end (asked first in place,
-    /// [S-2351]; not on a view's only layout) and under it Remake from (a choice of the view's other saved layouts, where it has
-    /// one); then a row without commands for each size a connected display shows a preview of it at, "1,920 × 1,080 · Preview
-    /// from 2,560 × 1,440". A design, bound to no screen yet, lists nothing: a note says it is made at its first show.
+    /// [S-19611] [S-20336] A view's Layouts, a section of its card, at its end its one layout's name or how many there are: one
+    /// row per saved layout in the view's order (the order they were saved in), its name and which connected displays show it
+    /// now, Delete at its end (asked first in place, [S-2351]; not on a view's only layout) and a step in under it "Remake from
+    /// 2,560 × 1,440", a command for each of the view's other saved layouts; then a row without commands for each size a
+    /// connected display shows a preview of it at, "1,920 × 1,080 · Preview from 2,560 × 1,440". A design, bound to no screen
+    /// yet, has none and no section.
     /// </summary>
-    private static IEnumerable<SettingsLine> Layouts(IViewsMenuHost host, ViewState view)
+    private static SettingsSubmenu? Layouts(IViewsMenuHost host, ViewState view)
     {
         var id = view.Id;
         var state = host.State;
-        yield return new SettingsSeparator(Keys.View(id) + "/-layouts");
-        yield return new SettingsHeading(Keys.Layouts(id), Str.SettingsPages_Layouts_Heading.Text()) { Glyph = Glyphs.Grid };
-
         var saved = LayoutCommands.Saved(view);
         if (saved.Count == 0)
         {
-            yield return new SettingsNote(Keys.Layouts(id) + "/unbound", Str.SettingsPages_Layouts_Unbound.Text());
-            yield break;
+            return null;
         }
+
+        var lines = new List<SettingsLine>();
 
         // The connected displays showing the view (Themia on them), each with the grid it shows.
         var showing = host.Displays
@@ -272,34 +273,32 @@ public static class ViewsMenu
                     },
                 ]
                 : [];
-            yield return new SettingsItem(Keys.Layout(id, grid), name, Glyphs.Display, tools)
+            lines.Add(new SettingsItem(Keys.Layout(id, grid), name, Glyphs.Display, tools)
             {
                 Caption = ShownBy([.. showing.Where(s => s.Grid == grid).Select(s => s.Display)]),
-            };
+            });
 
-            var sources = LayoutCommands.RemakeSources(layout);
-            if (sources.Count > 0)
+            lines.AddRange(LayoutCommands.RemakeSources(layout).Select(source =>
             {
-                yield return new SettingsChoice(Keys.Remake(id, grid), Str.SettingsPages_Layouts_Remake.Format(("size", name)), Glyphs.Refresh,
-                [
-                    .. sources.Select(source =>
-                    {
-                        var from = source.Grid;
-                        return new SettingsRadio(Keys.Remake(id, grid) + "/" + GridKey(from), LayoutNames.Of(from), false, () => host.RemakeLayout(id, grid, from));
-                    }),
-                ]);
-            }
+                var from = source.Grid;
+                return new SettingsCommand(Keys.Remake(id, grid, from), Str.SettingsPages_Layouts_RemakeFrom.Format(("size", LayoutNames.Of(from))), Glyphs.Refresh, () => host.RemakeLayout(id, grid, from)) { Inset = true };
+            }));
         }
 
         // [S-19603] Each size a connected display shows a preview of the view at, once, in Windows' order of the displays.
         foreach (var size in showing.Where(s => LayoutPreviews.Saved(view, s.Grid) is null).GroupBy(s => s.Grid))
         {
             var source = LayoutNames.Of(LayoutPreviews.Source(view, size.Key)) ?? string.Empty;
-            yield return new SettingsItem(Keys.Preview(id, size.Key), Str.SettingsPages_Layouts_PreviewRow.Format(("size", LayoutNames.Of(size.Key)), ("source", source)), Glyphs.Preview, [])
+            lines.Add(new SettingsItem(Keys.Preview(id, size.Key), Str.SettingsPages_Layouts_PreviewRow.Format(("size", LayoutNames.Of(size.Key)), ("source", source)), Glyphs.Preview, [])
             {
                 Caption = ShownBy([.. size.Select(s => s.Display)]),
-            };
+            });
         }
+
+        return new SettingsSubmenu(Keys.Layouts(id), Str.SettingsPages_Layouts_Heading.Text(), Glyphs.Grid, lines)
+        {
+            Value = saved.Count == 1 ? LayoutNames.Of(saved[0].Grid) : LocaleFormat.Integer(saved.Count),
+        };
     }
 
     /// <summary>
@@ -316,15 +315,6 @@ public static class ViewsMenu
 
     /// <summary>[S-19611] A grid in a key: "256x144", the same in every language.</summary>
     private static string GridKey(GridSpace grid) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{grid.Cols}x{grid.Rows}");
-
-    /// <summary>[S-5529] A desktop item's line glyph by its kind.</summary>
-    private static string ItemGlyph(DesktopItemKind kind) => kind switch
-    {
-        DesktopItemKind.Folder => Glyphs.Folder,
-        DesktopItemKind.Shortcut => Glyphs.Link,
-        DesktopItemKind.ShellItem => Glyphs.Apps,
-        _ => Glyphs.File,
-    };
 
     /// <summary>
     /// [S-2313] Where a view is shown, under its name: "Shown on this display, DELL U2720Q" (the page's own display
@@ -399,7 +389,7 @@ public static class ViewsMenu
         /// <summary>[S-5529] One item's switch in that list, by its key.</summary>
         public static string ChosenIcon(string viewId, string itemKey) => ChosenIcons(viewId) + "/" + itemKey;
 
-        /// <summary>[S-19611] A view's Layouts group, its head.</summary>
+        /// <summary>[S-19611] A view's Layouts, a section of its card.</summary>
         public static string Layouts(string viewId) => View(viewId) + "/layouts";
 
         /// <summary>[S-19611] One saved layout's row, by its grid.</summary>
@@ -408,8 +398,8 @@ public static class ViewsMenu
         /// <summary>[S-19611] A layout's Delete, at its row's end.</summary>
         public static string LayoutDelete(string viewId, GridSpace grid) => Layout(viewId, grid) + "/delete";
 
-        /// <summary>[S-19611] A layout's Remake from, under its row.</summary>
-        public static string Remake(string viewId, GridSpace grid) => Layout(viewId, grid) + "/remake";
+        /// <summary>[S-19611] A layout's Remake from the layout of <paramref name="from"/>, under its row.</summary>
+        public static string Remake(string viewId, GridSpace grid, GridSpace from) => Layout(viewId, grid) + "/remake-" + GridKey(from);
 
         /// <summary>[S-19611] The row of a size a connected display shows a preview of the view at.</summary>
         public static string Preview(string viewId, GridSpace grid) => Layouts(viewId) + "/preview-" + GridKey(grid);

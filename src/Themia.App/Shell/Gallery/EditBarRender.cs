@@ -22,7 +22,7 @@ namespace Themia.App.Shell.Gallery;
 
 /// <summary>
 /// [S-2328] Debug only: draw the real edit bar ([S-2320]) and its flyouts off-screen to PNGs.
-/// <c>Themia.exe --render editbar &lt;outDir&gt; [--theme light|dark] [--only bar|pages|general|appearance|display|select|marks|unplaced|follow] [--raster 100]</c> writes the bar
+/// <c>Themia.exe --render editbar &lt;outDir&gt; [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|unplaced|follow] [--raster 100]</c> writes the bar
 /// (<c>editbar-&lt;theme&gt;.png</c>: nothing selected; <c>-widget</c>, one widget; <c>-many</c>, two of a kind;
 /// <c>-mixed</c>, three of several; <c>-errors</c>, the problems' button; <c>-open</c>, General's entry lit;
 /// <c>-narrow</c> and <c>-narrowest</c>, 900- and 640-wide displays; <c>-gallery</c>, Add widget lit (the gallery open, [S-16728]); <c>-placing</c>,
@@ -43,6 +43,7 @@ internal static partial class EditBarRender
         RenderVerb.Render,
         "editbar",
         "<outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|select|marks|follow] [--case name] [--raster 100]",
+        "<outDir> [--theme light|dark] [--only bar|pages|appearance|display|views|select|marks|follow] [--case name] [--raster 100]",
         """
         the edit bar (editbar-*: nothing, one, several selected, problems, an entry open, Add widget lit, a preview's
         words (-preview), the layout's words gone first (-layout-narrow), narrow), placing [S-19611];
@@ -98,7 +99,11 @@ internal static partial class EditBarRender
         if (only is null or "pages")
         {
             await SettingsShots(screen, outDir, theme).ConfigureAwait(true);
-            await BarMenuShots(screen, outDir, theme).ConfigureAwait(true);
+        }
+
+        if (only is null or "pages" or "views")
+        {
+            await ViewsShots(screen, outDir, theme).ConfigureAwait(true);
         }
 
         if (only is "appearance" or "general")
@@ -106,7 +111,7 @@ internal static partial class EditBarRender
             await SettingsShots(screen, outDir, theme, only).ConfigureAwait(true);
         }
 
-        if (only is "display")
+        if (only is null or "pages" or "display")
         {
             await DisplayShots(screen, outDir, theme).ConfigureAwait(true);
         }
