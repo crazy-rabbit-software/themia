@@ -6,13 +6,8 @@
   "widgetsC.shortcuts.kind.path": "Đường dẫn",
   "widgetsC.shortcuts.kind.refused": "Không được phép",
   "widgetsC.shortcuts.menu.addLayout": "Bố cục ứng dụng…",
-  "widgetsC.shortcuts.menu.addLink": "Địa chỉ web hoặc đường dẫn…",
-  "widgetsC.shortcuts.menu.changeTarget": "Đổi đích…",
+  "widgetsC.shortcuts.menu.addLink": "Địa chỉ web hoặc đường dẫn",
   "widgetsC.shortcuts.settings.locations": "Vị trí Windows",
-  "widgetsC.shortcuts.settings.openWith.double": "Nhấp đúp",
-  "widgetsC.shortcuts.settings.openWith.label": "Mở bằng",
-  "widgetsC.shortcuts.settings.openWith.single": "Nhấp một lần",
-  "widgetsC.shortcuts.settings.pick.file": "Tệp…",
   "widgetsC.shortcuts.settings.pick.folder": "Thư mục…",
   "widgetsC.shortcuts.tooltip.missing": "{name} (không tìm thấy đích)\n{target}"
 }

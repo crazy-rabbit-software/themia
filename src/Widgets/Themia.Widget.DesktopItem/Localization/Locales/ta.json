@@ -6,13 +6,8 @@
   "widgetsC.shortcuts.kind.path": "பாதை",
   "widgetsC.shortcuts.kind.refused": "அனுமதிக்கப்படவில்லை",
   "widgetsC.shortcuts.menu.addLayout": "ஆப்ஸ் தளவமைப்பு…",
-  "widgetsC.shortcuts.menu.addLink": "இணைய முகவரி அல்லது பாதை…",
-  "widgetsC.shortcuts.menu.changeTarget": "இலக்கை மாற்று…",
+  "widgetsC.shortcuts.menu.addLink": "இணைய முகவரி அல்லது பாதை",
   "widgetsC.shortcuts.settings.locations": "Windows இருப்பிடங்கள்",
-  "widgetsC.shortcuts.settings.openWith.double": "இருமுறை கிளிக்",
-  "widgetsC.shortcuts.settings.openWith.label": "திறக்கும் முறை",
-  "widgetsC.shortcuts.settings.openWith.single": "ஒருமுறை கிளிக்",
-  "widgetsC.shortcuts.settings.pick.file": "கோப்பு…",
   "widgetsC.shortcuts.settings.pick.folder": "கோப்புறை…",
   "widgetsC.shortcuts.tooltip.missing": "{name} (இலக்கு இல்லை)\n{target}"
 }

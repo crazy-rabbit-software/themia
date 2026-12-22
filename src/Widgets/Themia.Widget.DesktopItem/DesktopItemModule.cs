@@ -84,7 +84,7 @@ public sealed class DesktopItemModule : IWidgetModule
 
     /// <summary>[S-11204] The Name lines choice, the one line both sources share.</summary>
     internal static SettingsLine NameLines(WidgetMenuLines menu, DesktopItemConfig config) => menu.Choice(
-        null,
+        Glyphs.ListLayout,
         DesktopItemStr.DesktopItem_NameLines.Text(),
         [(1, Str.Kit_LinesOne.Text()), (2, Str.Kit_LinesTwo.Text())],
         DesktopCell.ClampLines(config.LabelLines),

@@ -30,13 +30,8 @@
   "widgetsC.shortcuts.kind.path": "Path",
   "widgetsC.shortcuts.kind.refused": "Not allowed",
   "widgetsC.shortcuts.menu.addLayout": "App layout…",
-  "widgetsC.shortcuts.menu.addLink": "Web address or path…",
-  "widgetsC.shortcuts.menu.changeTarget": "Change target…",
+  "widgetsC.shortcuts.menu.addLink": "Web address or path",
   "widgetsC.shortcuts.settings.locations": "Windows locations",
-  "widgetsC.shortcuts.settings.openWith.double": "Double click",
-  "widgetsC.shortcuts.settings.openWith.label": "Open with",
-  "widgetsC.shortcuts.settings.openWith.single": "Single click",
-  "widgetsC.shortcuts.settings.pick.file": "File…",
   "widgetsC.shortcuts.settings.pick.folder": "Folder…",
   "widgetsC.shortcuts.tooltip.missing": "{name} (target missing)\n{target}"
 }

@@ -6,13 +6,8 @@
   "widgetsC.shortcuts.kind.path": "Path",
   "widgetsC.shortcuts.kind.refused": "Hindi pinapayagan",
   "widgetsC.shortcuts.menu.addLayout": "App layout…",
-  "widgetsC.shortcuts.menu.addLink": "Web address o path…",
-  "widgetsC.shortcuts.menu.changeTarget": "Palitan ang target…",
+  "widgetsC.shortcuts.menu.addLink": "Web address o path",
   "widgetsC.shortcuts.settings.locations": "Mga lokasyon ng Windows",
-  "widgetsC.shortcuts.settings.openWith.double": "Dobleng click",
-  "widgetsC.shortcuts.settings.openWith.label": "Buksan sa",
-  "widgetsC.shortcuts.settings.openWith.single": "Isang click",
-  "widgetsC.shortcuts.settings.pick.file": "File…",
   "widgetsC.shortcuts.settings.pick.folder": "Folder…",
   "widgetsC.shortcuts.tooltip.missing": "{name} (nawawala ang target)\n{target}"
 }
