@@ -242,6 +242,9 @@
             "title": "",
             "count": 45,
             "style": "table",
+            "density": "Dense",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
             "gap": 0,
             "columnTitles": true
           }
@@ -271,6 +274,9 @@
             "title": "",
             "count": 20,
             "style": "grid",
+            "density": "Dense",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
             "gap": 0,
             "columnTitles": true
           }
