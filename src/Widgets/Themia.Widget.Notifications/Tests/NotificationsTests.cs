@@ -52,28 +52,63 @@ public sealed class NotificationsTests
         var config = new NotificationsConfig();
         Assert.Equal([ItemPart.Note], config.HiddenParts);
 
-        // [S-17470] The Dense list: the app's 24 icon beside two lines, 40 a notification; the List's 60.
-        Assert.Equal(ItemStyle.DenseList, config.Style);
+        // [S-17470] [S-19996] A new List is Dense: the app's 24 icon beside two lines, 40 a notification, five ([S-19929]); Regular 60.
+        Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (config.Style, ((IItemList)config).Arrangement));
         Assert.Equal(new SizeDip(300, 5 * 40), new NotificationsModule().Descriptor.Sizing(config).Natural);
-        Assert.Equal(5 * 60, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.List }).Natural.Height);
+        Assert.Equal(5 * 60, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Density = ItemDensity.Regular }).Natural.Height);
         Assert.Equal(5 * 30, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.Table, ColumnTitles = false }).Natural.Height);
 
-        var wild = new NotificationsConfig { Rows = 0, Gap = 9 };
+        var wild = new NotificationsConfig { Density = (ItemDensity)9, Gap = 9 };
         Assert.NotEmpty(wild.Repair());
-        Assert.Equal((1, 4), (wild.Rows, wild.Gap));
+        Assert.Equal((ItemDensity.Dense, 4), (wild.Density, wild.Gap));
+
+        var copy = (NotificationsConfig)new NotificationsConfig { Style = ItemStyle.Table, Density = ItemDensity.Compact, ByApp = true }.Clone();
+        Assert.Equal((ItemStyle.Table, ItemDensity.Compact, true), (copy.Style, copy.Density, copy.ByApp));
     }
 
     [Fact]
-    public void S16970_the_menu_is_grouped_by_app_then_the_item_lines()
+    public void S16970_S19997_the_page_is_grouped_by_app_and_the_gap_the_layout_the_kinds_own_lines()
     {
         var config = new NotificationsConfig();
-        var menu = new WidgetMenuLines(() => { });
-        new NotificationsModule().MenuLines(menu, config);
+        var menu = Build(config);
 
         Assert.Equal(
-            [NotificationsStr.Notifications_ByApp.Text(), Str.Items_Parts.Text(), Str.Items_Gap.Text(), Str.Kit_Rows.Text()],
-            menu.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
+            [NotificationsStr.Notifications_ByApp.Text(), string.Empty, Str.Items_Gap.Text()],
+            menu.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         menu.Lines[0].Action!();
         Assert.True(config.ByApp);
+
+        Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
+        Assert.Equal(["Icon", "Title", "Message", "App", "Time"], menu.StyleLines[1].Children!.Select(c => c.Text));
+
+        // [S-19995] A Grid is of words, no icon cells: no item style or size. A table has no gap to set.
+        config.Style = ItemStyle.Grid;
+        Assert.Equal([Str.Items_Parts.Text()], Build(config).StyleLines.Select(l => l.Text));
+        config.Style = ItemStyle.Table;
+        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text()], Build(config).StyleLines.Select(l => l.Text));
+        Assert.Equal([NotificationsStr.Notifications_ByApp.Text()], Build(config).Lines.Select(l => l.Text));
+    }
+
+    [Fact]
+    public void S19995_S19996_the_kinds_are_list_grid_and_table_and_a_density_is_no_kind()
+    {
+        Assert.Equal([(int)ItemStyle.List, (int)ItemStyle.Grid, (int)ItemStyle.Table], ((IStyled)new NotificationsConfig()).Styles.Select(s => s.Value));
+
+        // [S-6004] A stored Dense list or Compact list (they were styles) is a List in a new list's density.
+        foreach (var old in new[] { ItemStyle.DenseList, ItemStyle.ColumnList })
+        {
+            var stored = new NotificationsConfig { Style = old };
+            Assert.NotNull(WidgetStyles.Repair(stored));
+            Assert.Equal((ItemStyle.List, ItemDensity.Dense), (stored.Style, stored.Density));
+        }
+
+        Assert.Equal(ItemCells.Base, new NotificationsConfig { Style = ItemStyle.Grid }.Cells());
+    }
+
+    private static WidgetMenuLines Build(NotificationsConfig config)
+    {
+        var menu = new WidgetMenuLines(() => { });
+        new NotificationsModule().MenuLines(menu, config);
+        return menu;
     }
 }

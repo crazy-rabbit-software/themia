@@ -1,30 +1,42 @@
 using System.Text.Json.Serialization;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-4400] [S-16970] Windows' notification list on the item base: how many notifications a new card stands, their arrangement,
-/// gap and parts, and whether they stand together by app.
+/// [S-4400] [S-16970] Windows' notification list on the item base: how they are drawn (every item list's layout,
+/// <see cref="IItemListLayout"/>) and whether they stand together by app. It lists every one; its card decides how many are seen ([S-19929]).
 /// </summary>
-public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemList, IStyled, IListDensity
+public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemListLayout
 {
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a notification's time is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
-    /// <summary>[S-11404] A new notification list's rows: the dense lists' five (WR-19).</summary>
-    public const int DefaultRows = 5;
-
-    /// <summary>[S-11404] How many notifications a new card stands; more scroll inside them.</summary>
-    public int Rows { get; set; } = DefaultRows;
-
     /// <summary>[S-16970] The notifications together by app, the app with the newest first (off: newest first).</summary>
     public bool ByApp { get; set; }
 
-    /// <summary>[S-16940] [S-17470] The item base's arrangement, the Dense list first.</summary>
-    public ItemStyle Style { get; set; } = ItemStyle.DenseList;
+    /// <summary>[S-19995] The kind of list (WR-117): List on a new one. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
+    public ItemStyle Style { get; set; } = ItemStyle.List;
+
+    /// <summary>[S-19996] A List's density, its own line under the kind (WR-114): Dense on a new list.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Dense;
+
+    /// <summary>[S-19925] Every item list's item style; no kind here stands icon cells, so nothing offers or draws it.</summary>
+    public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
+
+    /// <summary>[S-19925] Every item list's item size, as <see cref="IconLayout"/>.</summary>
+    public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
+
+    /// <summary>[S-19995] List, Grid and Table: a notification is text, and a Horizontal list stands icons with a name.</summary>
+    IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
+
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
+
+    /// <summary>[S-19995] Its Grid keeps the item base's tile: its words, no icon cell.</summary>
+    bool IListIcons.OffersIcons => false;
 
     /// <summary>[S-16673] The grid blocks between two notifications.</summary>
     public int Gap { get; set; }
@@ -40,54 +52,19 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
-    [JsonIgnore]
-    ItemStyle IItemList.Arrangement => Style;
-
-    /// <summary>[S-17330] Its density is its arrangement: List Regular, Dense list Dense, Column list Compact; offered in those three only.</summary>
-    ItemDensity IListDensity.Density
-    {
-        get => ItemDensities.Of(Style);
-        set => Style = ItemDensities.Style(value);
-    }
-
-    bool IListDensity.OffersDensity => ItemDensities.IsRow(Style);
-
-    /// <summary>[S-3590] The style picker sets it (Dense list, List, Compact list): no Density line.</summary>
-    bool IListDensity.HeldByStyle => true;
-
-    IReadOnlyList<StyleOption> IStyled.Styles => ItemStyles.Lists;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (ItemStyle)value;
-    }
-
-    /// <summary>[S-16970] One face a notification: no lines to choose.</summary>
-    [JsonIgnore]
-    bool IKitRows.OffersLines => false;
-
-    [JsonIgnore]
-    public int Lines
-    {
-        get => 1;
-        set
-        {
-            // ignore: an item has its one face; the menu offers no lines.
-        }
-    }
-
     /// <summary>[S-11404] The icon, the body and when it came are the item's.</summary>
     [JsonIgnore]
     public KitShow Shows => KitShow.Lead | KitShow.Subtitle | KitShow.When;
 
-    public override IReadOnlyList<string> Repair() => ItemOrder.Repair(this, "notifications");
+    public override IReadOnlyList<string> Repair() => ListLayouts.Repair(this, "notifications");
 
     public override WidgetConfig Clone() => new NotificationsConfig
     {
-        Rows = Rows,
         ByApp = ByApp,
         Style = Style,
+        Density = Density,
+        IconLayout = IconLayout,
+        IconSize = IconSize,
         Gap = Gap,
         ColumnTitles = ColumnTitles,
         HiddenParts = [.. HiddenParts],
