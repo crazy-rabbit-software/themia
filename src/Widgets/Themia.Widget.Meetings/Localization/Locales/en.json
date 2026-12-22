@@ -27,7 +27,8 @@
     "meetings.part.end",
     "meetings.part.bar",
     "meetings.part.note",
-    "meetings.afterNext"
+    "meetings.afterNext",
+    "meetings.head.today"
   ],
   "meeting.join": "Join",
   "nextMeeting.showPlace": "Place",
@@ -58,5 +59,6 @@
   "meetings.part.end": "Join",
   "meetings.part.bar": "Progress",
   "meetings.part.note": "Where",
-  "meetings.afterNext": "Leave out the next meeting"
+  "meetings.afterNext": "Leave out the next meeting",
+  "meetings.head.today": "{count} left today"
 }

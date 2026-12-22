@@ -182,7 +182,7 @@ public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Bases.IItemBa
 /// layout (<see cref="IItemListLayout"/>, [S-20000]): the kind of list, a List's density and the parts. It lists
 /// every meeting of its time; its card decides how many are seen (root [S-19929]), a new one three. A placed After this becomes it, coming up, the next one left out ([S-16964]).
 /// </summary>
-public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLayout
+public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLayout, IHeaded
 {
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): their end is the Join button.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
@@ -194,6 +194,9 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
 
     /// <summary>[S-16962] A new list's reach: two weeks, as far as the calendars' window goes ([S-4820]).</summary>
     public const int DefaultDays = 14;
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-16962] Coming up, past or both.</summary>
     public MeetingWhen When { get; set; } = MeetingWhen.Future;
@@ -271,6 +274,7 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
         copy.IconLayout = IconLayout;
         copy.IconSize = IconSize;
         copy.ColumnTitles = ColumnTitles;
+        copy.Head = Head.Clone();
         return copy;
     }
 }

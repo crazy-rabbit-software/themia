@@ -9,6 +9,7 @@ using Themia.Core.Office;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Xunit;
@@ -56,6 +57,25 @@ public sealed class MeetingsTests
         Assert.Equal(["Design review", "1:1", "Planning", "Next week"], Subjects(MeetingItems.Select(Day, new MeetingsConfig(), Now, Utc)));
         Assert.Equal(["Standup"], Subjects(MeetingItems.Select(Day, new MeetingsConfig { When = MeetingWhen.Past }, Now, Utc)));
         Assert.Equal(["Planning", "1:1", "Design review", "Standup"], Subjects(MeetingItems.Select(Day, new MeetingsConfig { When = MeetingWhen.Both, Days = 2, Order = MeetingOrder.Latest }, Now, Utc)));
+    }
+
+    [Fact]
+    public void S20434_left_today_are_the_lists_meetings_not_over_that_begin_by_the_end_of_the_day()
+    {
+        int Left(MeetingsConfig config, DateTimeOffset now) => MeetingItems.LeftToday(MeetingItems.Select(Day, config, now, Utc), now, Utc);
+
+        // The design review and the 1:1; not the declined one, the holiday, tomorrow's planning or next week's.
+        Assert.Equal(2, Left(new MeetingsConfig(), Now));
+
+        // Under way it still counts, over it does not; after the last one nothing is left.
+        Assert.Equal(2, Left(new MeetingsConfig(), Today.AddHours(11)));
+        Assert.Equal(1, Left(new MeetingsConfig(), Today.AddHours(11.5)));
+        Assert.Equal(0, Left(new MeetingsConfig(), Today.AddHours(15)));
+
+        // It counts what the list shows: the next one left out is not in it, past ones are never left.
+        Assert.Equal(1, Left(new MeetingsConfig { AfterNext = true }, Now));
+        Assert.Equal(2, Left(new MeetingsConfig { When = MeetingWhen.Both }, Now));
+        Assert.Equal(0, Left(new MeetingsConfig { When = MeetingWhen.Past }, Now));
     }
 
     [Fact]
@@ -154,7 +174,9 @@ public sealed class MeetingsTests
         var sizing = new MeetingsModule().Descriptor.Sizing(new MeetingsConfig());
 
         // No lead nor bar: the title over its subtitle beside the 28 button, the insets: 60 a meeting.
-        Assert.Equal(3 * 60, sizing.Natural.Height);
+        Assert.Equal((HeadLayout.NaturalBand + 60, HeadLayout.NaturalBand + (3 * 60)), (sizing.Min.Height, sizing.Natural.Height));
+
+        // [S-20433] The one meeting's widget is no list: no head.
         var face = new MeetingModule().Descriptor.Sizing(new MeetingConfig());
         Assert.Equal((60.0, 60.0), (face.Min.Height, face.Natural.Height));
     }

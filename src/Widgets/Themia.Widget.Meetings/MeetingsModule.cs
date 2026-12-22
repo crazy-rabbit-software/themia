@@ -13,6 +13,7 @@ using Themia.Core.Office;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
@@ -77,8 +78,8 @@ public sealed class MeetingsModule : IWidgetModule
         Label = MeetingsStr.Meetings_List_Label.Local(),
         Description = MeetingsStr.Meetings_List_Desc.Local(),
         Glyph = Glyphs.Calendar,
-        Sizing = c => MeetingItems.Sizing((MeetingsConfig)c, Strings.Current),
-        TransparentSizing = c => MeetingItems.Sizing((MeetingsConfig)c, Strings.Current, WidgetGround.Transparent),
+        Sizing = c => HeadLayout.Over(MeetingItems.Sizing((MeetingsConfig)c, Strings.Current), ((MeetingsConfig)c).Head),
+        TransparentSizing = c => HeadLayout.Over(MeetingItems.Sizing((MeetingsConfig)c, Strings.Current, WidgetGround.Transparent), ((MeetingsConfig)c).Head),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredEvent),
         Add = new(AddFolderId.CalendarMail, 0, 2),

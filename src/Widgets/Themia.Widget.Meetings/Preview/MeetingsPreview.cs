@@ -39,13 +39,29 @@ internal sealed partial class MeetingView : IWidgetPreviewState
 /// </summary>
 internal sealed partial class MeetingsView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "running", "none"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "running", "none"];
 
-    public Task ShowPreviewStateAsync(string state) => state switch
+    public async Task ShowPreviewStateAsync(string state)
     {
-        "sample" => ShowSampleAsync(),
-        "running" => ShowCalendarAsync(SampleDay.TodayAt(new TimeOnly(11, 20)), empty: false),
-        "none" => ShowCalendarAsync(SampleDay.Now, empty: true),
-        _ => Task.CompletedTask,
-    };
+        if (state is "search" or "searching" or "searchClosed")
+        {
+            // [S-13950] The head's search over the sample: open and empty, typed in, closed again; nothing takes the keys.
+            await ShowCalendarAsync(SampleDay.Now, empty: false).ConfigureAwait(true);
+            _frame.Head.OpenSearch(state == "search" ? string.Empty : "re", takeKeys: false);
+            if (state == "searchClosed")
+            {
+                _frame.Head.CloseSearch();
+            }
+
+            return;
+        }
+
+        await (state switch
+        {
+            "sample" => ShowSampleAsync(),
+            "running" => ShowCalendarAsync(SampleDay.TodayAt(new TimeOnly(11, 20)), empty: false),
+            "none" => ShowCalendarAsync(SampleDay.Now, empty: true),
+            _ => Task.CompletedTask,
+        }).ConfigureAwait(true);
+    }
 }
