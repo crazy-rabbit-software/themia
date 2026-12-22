@@ -1,0 +1,500 @@
+# Changelog
+
+What changed in Themia for the people who use it, newest first. The app shows this file on its
+Versions tab, and the Store's "What's new in this version" is taken from it.
+
+Every version has a line `## [1.2.3] - 2026-12-31`, if you like one sentence under it, then its notes
+under Added, Changed, Fixed or Removed. A note is plain text (no bold, code or links) in the words the
+app uses. What is not released yet stands under Unreleased; a release moves it under its number.
+The 0.x versions are the earlier Themia app, which today's app replaced.
+
+## [Unreleased]
+
+### Added
+
+- Lists have a List type: list, horizontal list, grid or table, whichever suit what they show.
+- A Density setting for lists: regular, compact or dense rows.
+- Grids of items use cells like the desktop's icons, in small, medium or large, with their name or as icons only.
+- Every widget can stand on a card or be transparent. In a transparent list, each item gets a small card of its own.
+- Fences have their own item size and item style, and can show their icons as a grid, a list or a horizontal list.
+- Mail, contacts, tasks, folders and fences have a title bar with a search button.
+- Tasks can show several accounts and lists, and the lists on this PC, together in one widget.
+- Each account has switches for mail, calendar, contacts and tasks, so you can turn off what you don't want synced.
+- A view keeps a layout for each screen size, so your widgets keep their size when you change displays.
+- Readings such as processor, memory, network and stocks can draw their history behind or below them, as an area, a line, bars or candlesticks.
+- Stocks show the company's logo.
+- New widgets: Disk read, Disk write, Screen time apps and Habit history.
+- Clock, date, timers, volume and brightness have new styles: a thin row, a row or a tile.
+- Smooth graphs, a new motion setting: live lines glide from one reading to the next.
+
+### Changed
+
+- Mail, contacts, tasks, calendars and meetings share one way to choose accounts, and show all of them unless you pick some.
+- Lists hold everything and scroll. The size of the widget alone decides how many rows you see, so the settings for the number of rows, people and articles are gone.
+- A widget's settings are in three tabs: Content, Layout and Appearance.
+- A setting that would do nothing is hidden or greyed out. A transparent widget no longer offers a background picture, for example.
+- A stock you own shows what you hold as its main number, with the price smaller in the same item.
+- Stocks and exchange rates are one widget, with the chart built in.
+- The search button turns into a cross while you search. Press it to clear and close the search.
+- The calendar's month, week, day, year and agenda are widgets of their own.
+- Transparent widgets have no padding, so they line up with what is next to them.
+- Mail, calendar, contacts and meetings open their app or page only when you click an item, not anywhere on the widget.
+- The row for adding a task always stands at the bottom of the list, and its text keeps its style when you click it.
+- The page your browser shows after a sign-in says clearly whether it worked.
+- Desktop icons are shown without the shortcut arrow.
+- A widget that cannot show its data says why, and offers a button where you can do something about it.
+
+### Fixed
+
+- Widgets could start paused although Themia had started well the times before.
+- After safe mode, widgets you started one by one no longer come up paused again.
+- Tasks no longer opens the web page of your task service.
+- If Windows shows its own desktop icons over Themia's, a click on the desktop hides them again.
+
+### Removed
+
+- The Character, Divider, CPU cores and GPU engines widgets.
+- The Week planner. The calendar's week shows the same days.
+- Daily and app limits in Screen time.
+- Small widgets that the larger ones now cover, such as CPU load, Memory in use and Battery charge.
+
+## [1.0.1] - 2026-12-07
+
+Themia can be installed from the Microsoft Store.
+
+### Added
+
+- The Character widget: Mochi and Bolt, who play with the mouse.
+- A Transparent style for widgets, beside the card.
+
+### Fixed
+
+- Version 1.0.0 could not be installed from the Store.
+
+## [1.0.0] - 2026-12-07
+
+The first version in the Microsoft Store, built from scratch for Windows 11.
+
+### Added
+
+- Widgets on the desktop itself: on your wallpaper, behind your windows.
+- Time: clocks in several styles, date, alarm, stopwatch, countdown, Pomodoro and focus sessions.
+- Weather: now, the coming days, rain in the next hour, air quality, sun and moon.
+- Your day: calendar, week planner, next meeting with a Join button, mail, tasks, contacts, notes and habits.
+- Your PC: processor, memory, graphics, disks, network, ping and battery, with live graphs, and the programs using the most.
+- Files: folders, your newest files, drives and the Recycle Bin.
+- Desktop icons can stand among your widgets, and fences keep them together in boxes with a title.
+- Sound and controls: now playing, volume, a mixer for each app, brightness, Wi-Fi, Bluetooth, night light and other quick settings.
+- More: stocks, exchange rates, news feeds, screen time, quotes, pictures, video streams, clipboard history and notifications.
+- Accounts: Microsoft 365 and Outlook.com, iCloud, mail over IMAP, and CalDAV and CardDAV servers.
+- Edit mode (Ctrl+Alt+W): add widgets from a gallery, drag them, resize them and line them up on a grid.
+- Widgets that touch join into one panel. Select several to move, resize or set them together.
+- Views: several desktops to switch between, and a different one on every display.
+- Looks: ready-made presets, or your own colours, transparency, borders, corners and fonts, in light and dark.
+- Point at a day, an app or a moment on a graph, and the other widgets highlight it too.
+- Your settings can be exported to a file and imported again.
+- Available in 40 languages.
+- Free with every widget, for up to 20 widgets and 2 views.
+- No ads, no tracking and no Themia account. Mail, calendars and tasks go straight from your PC to your provider.
+
+### Removed
+
+- From the earlier app: the GitHub, Claude usage, Mood tracker, calculator and web search widgets, the tray icon and the anonymous usage data.
+
+## [0.15.1] - 2026-08-11
+
+### Fixed
+
+- Email previews now show the message text instead of raw formatting code.
+- The todo list keeps loading when Microsoft temporarily limits requests, instead of showing an error.
+
+## [0.15.0] - 2026-08-10
+
+### Added
+
+- Mood Tracker widget: log how you're feeling and watch it over time.
+- Sun & Moon rebuilt around a day/night arc, with place search and a labelled sun path.
+- Notes formats markdown as you type, with a formatting bar in the widget header.
+- To Do gained a Today list that gathers what's due across all your lists.
+- Pomodoro plays an alarm when a phase ends, with nine ringtones to choose from.
+- Shortcuts show real platform icons, a recycle bin count, and a proper add window.
+- Pop any widget out into its own window straight from its header.
+- New Reduce effects toggle for a lighter, calmer look.
+- Habits can be dragged to reorder, and more of them fit before scrolling.
+
+### Fixed
+
+- Per-monitor display settings were saved against the wrong screen, so changing a display's view bar, scale or assigned view did nothing.
+- Themia no longer leaves a trail of tray icons behind.
+- Dismissing the update notice now actually hides it.
+- Screen Time's daily limit and switch count were missing from the default doughnut view.
+- A group's collapse arrow was dead while arranging widgets.
+- Settings no longer rebuild the whole panel every time you change something.
+- Themia recovers from WebView2 crashes instead of closing, and no longer quits when its windows briefly vanish.
+- Sun & Moon draws the sun's real path and keeps its times right around midnight.
+- Pomodoro alarms are level-matched so none of them clips.
+- Power, Stocks, Shortcuts and drag-and-drop polish throughout.
+
+## [0.14.0] - 2026-07-21
+
+New Screen Time and Claude widgets, support for corporate proxies, one-click design presets, and a big translation and polish pass.
+
+### Added
+
+- Screen Time widget: see how long you spend on your PC, with day-by-day history.
+- Claude widget: check your Claude usage at a glance.
+- Works behind corporate proxies now, with automatic PAC/WPAD detection.
+- Design presets: pick a whole look in one click, or fine-tune your own.
+- App is now translated into Simplified Chinese.
+
+### Fixed
+
+- Much more of the app is translated across every language.
+- Settings panels no longer lag while you type.
+- Email (IMAP and CalDAV) is more reliable, with correct counts.
+- Calendar, multi-monitor and accent-color polish throughout.
+
+## [0.13.1] - 2026-07-01
+
+IMAP email reliability fix.
+
+### Fixed
+
+- Email (IMAP) loads reliably on stricter mail servers, with correct message counts and safer actions.
+
+## [0.13.0] - 2026-07-01
+
+Calendar polish plus GitHub, Folder, Email, CPU and Gallery fixes.
+
+### Added
+
+- GitHub widget: filter and sort pull requests by state and order.
+- Folder widget: filter by several keywords at once, separated by commas.
+- Calendar scales more cleanly across widget sizes, with clearer times and titles.
+
+### Fixed
+
+- Calculator now evaluates expressions again, instead of showing "Error" for everything.
+- Calendar no longer shows "Invalid Date" for timed events in some time zones.
+- Calendar updates right away when you switch months or click Today.
+- CPU widget shows the real clock speed instead of being stuck at 0 GHz.
+- Custom accent colors now apply correctly, even from unusual hex values.
+- Email (IMAP) now shows fetch errors instead of failing silently.
+- Gallery slideshow no longer swallows the spacebar while you type.
+- Backspace and other keys pass through correctly to widget text fields.
+
+## [0.12.2] - 2026-06-11
+
+New startup animations, steadier right-click menus, and folder icon and network fixes.
+
+### Added
+
+- New widget startup animations, including hyperspace and hacker.
+
+### Fixed
+
+- Folder icons now load reliably at startup, with no more occasional blank icons.
+- Right-click menus are steadier and no longer flicker.
+- Network widget no longer counts packet-capture adapters in its traffic totals.
+- Performance improvements and visual polish.
+
+## [0.12.1] - 2026-06-08
+
+Quit from Settings, Back/Forward in the Settings window, and optional anonymous usage data.
+
+### Added
+
+- Quit Themia directly from Settings.
+- Back and Forward in the Settings window: use Alt+← / Alt+→ or your mouse side buttons.
+- Optional anonymous usage data to help improve Themia, anonymous only (no personal data, emails or files), on by default and easy to turn off in Settings.
+
+### Fixed
+
+- Opening "Manage connections" from a widget now shows all your connected accounts, not just that widget's type.
+
+## [0.12.0] - 2026-06-08
+
+More resilient startup, reliable per-screen sync, and a smoother Folder drag-out.
+
+### Added
+
+- Different widget startup animations.
+- Polish across several widgets and the gallery.
+
+### Fixed
+
+- Recovers gracefully if it fails to start several times in a row.
+- Pasting or cutting a widget over another no longer drags the one underneath.
+- Per-screen settings, views and design now sync reliably across windows.
+- Stale data or errors no longer flash when switching accounts, feeds or locations.
+- Email, calendar and contacts handle Microsoft rate limits gracefully.
+- Dragging files out of the Folder widget now moves them, like Explorer.
+
+## [0.11.0] - 2026-05-17
+
+German and Spanish translations, desktop "throughshine", and a welcome tour for new users.
+
+### Added
+
+- App is now translated into German and Spanish.
+- Welcome tour for first-time users.
+- Desktop "throughshine": widgets can let the desktop show through.
+- Redesigned settings modal and menus.
+- Edit-mode right-click menu on widgets.
+- User-programmable custom widget.
+- Game mode pauses widgets while a fullscreen app or presentation is active.
+- Folder widget: choose single- or double-click to open.
+- Folder widget can hide Windows-hidden files.
+
+### Fixed
+
+- Reworked widget click and window passthrough handling.
+- Shortcut widget polish and drag-and-drop improvements.
+- Edit mode no longer turns itself on at startup.
+- Widgets on your main monitor survive Windows "Show Desktop".
+- Undo across multiple monitors is now reliable.
+
+## [0.10.4] - 2026-04-23
+
+Faster autostart and a screen-switcher loading fix.
+
+### Fixed
+
+- Faster startup on login.
+- Screen switcher now loads correctly on app launch.
+
+## [0.10.3] - 2026-04-22
+
+Redesigned Settings, Google sign-in and per-screen visual settings.
+
+### Added
+
+- Redesigned Settings window with a clearer layout.
+- Google sign-in for connected accounts.
+- Provider logos on widget picker cards.
+- Contacts widget: header bar, refresh action and brand logos.
+- GPU widget shows dedicated and shared VRAM, like Task Manager.
+- Per-screen visual settings (each screen can look different).
+- Undo support for layout changes.
+- More generous limits on the Free plan.
+- Many widgets now resize cleanly at small sizes.
+
+### Fixed
+
+- First file in the Folder widget no longer shows a blank icon.
+- Music widget uses noticeably less CPU.
+- Ctrl + X / C / V / A keep working outside the widget area.
+- Right-click submenus position correctly when UI scale is changed.
+- Folder widget refreshes immediately after deleting a file.
+- Email widget shows an empty state when no account is selected.
+- Connected accounts now appear in a stable order.
+
+## [0.10.2] - 2026-04-19
+
+Folder widget CPU and polling fixes.
+
+### Fixed
+
+- Folder widget no longer spikes CPU when watching busy folders.
+- Polling and image download issues resolved.
+
+## [0.10.1] - 2026-04-14
+
+Per-screen design overrides and new branding widgets.
+
+### Added
+
+- New Themia branding and color swatch widgets.
+- Per-screen overrides for background, widget background and blur.
+- Folder widget: choose item size (XS / S / M / L).
+- "Screen Settings" shortcut in the desktop right-click menu.
+
+### Fixed
+
+- Theme switch now updates colors instantly.
+- Upgrade button takes you straight to checkout.
+
+## [0.10.0] - 2026-04-13
+
+High-resolution Folder icons and a configurable accent color.
+
+### Added
+
+- Folder widget uses high-resolution Windows icons.
+- Rename files directly in the Folder grid view.
+- Configurable primary accent color.
+- Screen settings moved into the sidebar.
+- Larger settings modal, easier to read.
+
+### Fixed
+
+- Memory leak and slowdowns in the Folder widget.
+- Double-clicking a file now opens it in your default app instead of Explorer.
+- Widget windows no longer flash above other apps.
+
+## [0.9.0] - 2026-04-12
+
+Per-screen wallpaper, blur and drag-from-browser support.
+
+### Added
+
+- Per-screen wallpaper.
+- Configurable background blur.
+- Duplicate screen from the context menu.
+- Drag images from Chrome (and other browsers) straight into the Folder widget.
+- .lnk and .url shortcuts open their target when double-clicked.
+
+### Fixed
+
+- Gallery widget no longer freezes the UI on first load.
+- Removed the broken stocks currency selector.
+
+## [0.8.1] - 2026-04-12
+
+"Up to date" indicator and a theme fix for the screen switcher.
+
+### Added
+
+- "Up to date" indicator in Settings → Updates.
+
+### Fixed
+
+- Screen switcher now follows the selected theme.
+
+## [0.8.0] - 2026-04-12
+
+Todo widget tasks and a refreshed Settings window.
+
+### Added
+
+- Todo widget: create and delete tasks.
+- Icon picker for screens.
+- Demo screen with sample widgets.
+- Refreshed Settings window.
+
+### Fixed
+
+- Several widget layout glitches.
+
+## [0.7.0] - 2026-04-11
+
+Native Windows drag-and-drop and multi-monitor widget moves.
+
+### Added
+
+- Native Windows drag-and-drop for files, works with Explorer, VS Code and more.
+- Drag widgets between monitors.
+- Centralized account management.
+
+### Fixed
+
+- Edit mode dragging works again.
+- Settings modal scrolls properly on smaller screens.
+- Widgets no longer flash while refreshing data.
+
+## [0.6.1] - 2026-04-07
+
+Welcome widget and a richer File Explorer view.
+
+### Added
+
+- Welcome widget for new users.
+- Richer File Explorer view.
+
+### Fixed
+
+- Gallery widget glitches.
+- Multi-screen handling improvements.
+- Update download issues.
+
+## [0.6.0] - 2026-04-07
+
+Improved multi-screen handling.
+
+### Added
+
+- Improved multi-screen handling.
+
+## [0.5.3] - 2026-04-07
+
+Demo mode in every widget.
+
+### Added
+
+- Demo mode shows sample data in every widget.
+
+## [0.5.2] - 2026-04-05
+
+New Gallery widget and more right-click actions.
+
+### Added
+
+- Gallery widget.
+- More right-click actions across widgets.
+
+## [0.5.1] - 2026-04-05
+
+Auto-update download path fix.
+
+### Fixed
+
+- Auto-update download path corrected.
+
+## [0.5.0] - 2026-04-05
+
+Built-in auto-update support.
+
+### Added
+
+- Built-in auto-update support.
+
+## [0.4.2] - 2026-04-05
+
+License key verification.
+
+### Added
+
+- License key verification.
+
+## [0.4.1] - 2026-04-05
+
+Maintenance release.
+
+## [0.4.0] - 2026-04-05
+
+Maintenance release.
+
+## [0.3.0] - 2026-04-05
+
+Refreshed widget appearance.
+
+### Added
+
+- Refreshed widget appearance.
+- Separate calculator widgets.
+
+### Fixed
+
+- GitHub Stats widget.
+
+## [0.2.0] - 2026-04-05
+
+More widgets, plus autostart and multi-instance fixes.
+
+### Added
+
+- More built-in widgets.
+- Improved Git widget.
+
+### Fixed
+
+- Multiple instances bug.
+- Autostart now works reliably on login.
+
+## [0.1.0] - 2026-04-05
+
+First public release.
+
+### Added
+
+- First public release: configurable desktop widget grid.

@@ -16,7 +16,7 @@ Owning files: `Themia.Core/Geometry/*`, `Themia.Core/Model/*`, `Themia.Core/Stor
 Sections, grouped by area (file order below; search for the heading).
 
 - **Foundations.** Geometry model; Rendering; Grid snap aid; Constraints; Defaults & placement; Views & displays; Window layering; Transparency; Ticking; Live widgets and resource use (R6-RESOURCES); Memory; Persistence; Failure rules; Not on this machine (UNAVAILABLE); Clipboard & transfer between displays; No backwards compatibility; Widget modules and the registry (MODULES); The widget kit (KIT); The service layer (SERVICES).
-- **Shell, windows and settings.** Displays (WP2); Screen layouts (LAYOUTS); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); The parts (PARTS); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Gallery.
+- **Shell, windows and settings.** Displays (WP2); Screen layouts (LAYOUTS); The edit bar and its pages (EDITBAR-PAGES); Desktop integration and suspend (WP3); Appearance engine (WP1); Notices, resilience and undo (WP4); Widget picker: search (WP5); Multi-select and the placement session (MULTISELECT-PLACEMENT); Widget styles (STYLES); The parts (PARTS); Context menus (R4-MENUS); Views and the view bar (WP8); The Displays and Views pages (R4-NAV, R5-PAGES); Icon picker and showcase views (R4-ICONS); Keyboard lease (WP11); Widget keys (WIDGET-KEYS); Item selection (ITEM-SELECTION); View links (VIEW-LINKS); Keyboard in the shell (SHELL-KEYS); Motion: intros, hyperspace, hacker (WP9-MOTION); Desktop surface drops (WP10-SURFACE); The desktop layer (DESKTOP); Fences on the desktop (FENCES); Repeaters (REPEATER, retired); Windows' desktop parity (PARITY); Opening a widget's app (R7-OPEN, retired); Opening what a widget is about (CARD-OPEN); Shell hooks (PA); Removed widgets (R7-REMOVE); Shell skeleton and shared settings; Ready-made groups, no groups (GROUPS); Shared widget settings: region and updates (SETTINGS-AUDIT); Colours, fonts and uninstall (the settings window, retired); Settings navigation icons (NAV-ICONS, retired); Logging (WP7); Network safety (WP6); The assistants' server (MCP, retired); Localization infrastructure (LOC-INFRA); Microsoft Store package and licensing; Version notes (VERSIONS); Gallery.
 - **Look and layout.** Rows and the card edge; Single metrics (METRICS); Text widgets (TEXTS); Icon widgets (ICONS); Atoms and the universal spacing (ATOMS, retired); Looking like Windows; No card header (HEADERLESS); The widget family: tokens and blocks (FAMILY); Widget sizing (SIZE); Responsive layout (shared foundation); Adding a widget; Layout pass over the ported widgets; Widget polish 1 (POLISH-1); Widget polish 2: leftover parity and layout gaps (POLISH-2); The Set up button (R5-SETUP); One sample day (SAMPLE-DAY).
 - **Accounts and sign-in.** Where account data comes from; Accounts and sign-in.
 - **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
@@ -11609,6 +11609,36 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   Microsoft account). Not verified here: anything needing a published Store listing (purchase
   dialog, price, licence events, offline grace with a real Store), and the sideloaded package itself
   (no certificate may be made on this machine) — see `docs/STORE.md`.
+
+## Version notes (VERSIONS)
+
+The owner, 2026-12-22 (WR-131): "there should also be a versions tab which has all the version notes and changelog."
+Owning files: `CHANGELOG.md`, `Themia.Core/Versions/` (`VersionNotes`, `VersionEntry`), the words
+`Themia.Sdk/Localization/Locales/versions/`. Tests `VersionNotesTests`. The tab that shows them is the General page's.
+
+- **[S-20200]** **One file, `CHANGELOG.md`** at the repo's root, is where the notes are written: a person edits it, GitHub
+  shows it, the Store's "What's new in this version" is a version's notes pasted from it, and the app reads the same
+  file, embedded in Core (`version-notes/CHANGELOG.md`, no network, no reflection). `VersionNotes.All` parses it the
+  first time it is asked for; a file that does not read is an error in the log and an empty list, never a crash.
+- **[S-20201]** An entry (`VersionEntry`) is a version's number, its date, an optional sentence, and its notes by kind
+  (`VersionNoteKind`: Added, Changed, Fixed, Removed, in that order), newest first. What is not released yet is the
+  first entry, with neither number nor date.
+- **[S-20202]** **One shape** (Keep a Changelog's): `# Changelog` and an introduction; `## [Unreleased]`, then
+  `## [1.2.3] - 2026-12-31` for each version, numbers strictly falling and dates never rising down the file; one sentence
+  at most; `### ` and a kind, each once and never empty; notes as `- ` lines (a long one may go on, indented), plain
+  text without Markdown inside. Anything else is refused with its line (`FormatException`), so a mistake fails the test
+  that reads the shipped file. An Unreleased heading with nothing under it is no entry.
+- **[S-20203]** **This version**: a build whose file has unreleased notes holds those changes, so Unreleased is its own
+  entry, whatever its number; otherwise it is the entry of its number, or none. The commit behind the number (`1.0.1+…`)
+  does not decide it: the .NET SDK writes one into a release's build too.
+- **[S-20204]** The words around the notes (the kinds, "This version", "Unreleased", "The earlier Themia app") are `Str`
+  keys `versions.*`, the dates `LocaleFormat`'s long ones. The notes are English in every language: a translation would be
+  a file of the same shape beside it (`CHANGELOG.<code>.md`), embedded with it and chosen in `VersionNotes.Load`.
+- **[S-20205]** The 0.x versions are the earlier (Tauri) app's, as it told them itself (`src/changelog.ts` on `main`; 0.15.0,
+  0.15.1, 0.4.0 and 0.4.1 from their GitHub releases); `VersionEntry.IsEarlierApp` tells them apart.
+- **[S-20206]** The version `Package.appxmanifest` names ([S-1060]) has an entry, or the tests fail.
+- **[S-20207]** A release ([S-1081]) has nothing left under Unreleased: the pipeline's tests fail on its tag otherwise. A
+  trial tag may.
 
 ## Multi-select and the placement session (MULTISELECT-PLACEMENT)
 
