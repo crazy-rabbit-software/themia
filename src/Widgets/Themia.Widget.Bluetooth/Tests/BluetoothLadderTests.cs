@@ -1,36 +1,48 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Widget.Bluetooth;
 using Xunit;
 
 namespace Themia.Widget.Bluetooth.Tests;
 
 /// <summary>
-/// The Bluetooth list's rows ([S-11310]) and the signal/address rules behind its second line. [S-1255..S-1257]
+/// The Bluetooth list's size and layout ([S-16660], [S-19925]) and the signal/address rules behind its second line. [S-1255..S-1257]
 /// </summary>
 public class BluetoothLadderTests
 {
     [Fact]
-    public void S11310_S16660_its_rows_of_device_items_are_its_natural_height_and_every_cell_between()
+    public void S19970_S16660_a_new_card_stands_three_device_items_and_takes_every_cell_from_one()
     {
         var kind = Themia.Sdk.ModuleCatalog.Of(new Themia.Sdk.WidgetId("bluetooth"));
         var sizing = kind.Sizing(new BluetoothConfig());
 
         Assert.Equal(3 * 60, sizing.Natural.Height);
-        Assert.Equal(20, KitClamp(40));
         Assert.Equal((220d, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
 
         // [S-14500] One item at least, every cell taller too; [S-16661] the gap between two.
         Assert.Equal(60, sizing.Min.Height);
-        Assert.Equal((2 * 60) + 10, kind.Sizing(new BluetoothConfig { Rows = 2, Gap = 1 }).Natural.Height);
+        Assert.Equal((3 * 60) + (2 * 10), kind.Sizing(new BluetoothConfig { Gap = 1 }).Natural.Height);
+
+        // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
+        Assert.Equal((240d, 100d), Natural(new BluetoothConfig { Style = ItemStyle.Grid }));
+        Assert.Equal((240d, 100d), Natural(new BluetoothConfig { Style = ItemStyle.RowList }));
+        (double, double) Natural(BluetoothConfig config) => (kind.Sizing(config).Natural.Width, kind.Sizing(config).Natural.Height);
     }
 
-    private static int KitClamp(int rows)
+    [Fact]
+    public void S19970_its_layout_is_kept_by_clone_and_repaired_and_its_icon_cells_show_the_battery()
     {
-        var config = new BluetoothConfig { Rows = rows };
-        config.Repair();
-        return config.Rows;
+        var config = new BluetoothConfig { Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, Gap = 1 };
+        var copy = Assert.IsType<BluetoothConfig>(config.Clone());
+        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles, config.Gap), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles, copy.Gap));
+        Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
+
+        var broken = new BluetoothConfig { Density = (ItemDensity)9 };
+        Assert.Single(broken.Repair());
+        Assert.Equal(ItemDensity.Regular, broken.Density);
     }
 
     [Fact]

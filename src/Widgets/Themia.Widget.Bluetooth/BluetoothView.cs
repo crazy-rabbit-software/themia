@@ -139,6 +139,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         var shape = DeviceItems.Shape(_config.HiddenParts);
         if (devices.Count > 0)
         {
+            _list.Cells = _config.Cells();
             _list.Show([.. devices.Select(d => BluetoothItems.Item(d, _config.Shows, locale))], _config, DeviceItems.Parts, shape, stock: true);
         }
         else

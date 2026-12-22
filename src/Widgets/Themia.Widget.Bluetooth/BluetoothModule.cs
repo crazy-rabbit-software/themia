@@ -36,7 +36,7 @@ public sealed class BluetoothModule : IWidgetModule
         Label = BluetoothStr.Bluetooth_List_Label.Local(),
         Description = BluetoothStr.WidgetsA_Catalog_Bluetooth_Description.Local(),
         Glyph = Glyphs.Bluetooth,
-        Sizing = c => DeviceItems.Sizing((BluetoothConfig)c),
+        Sizing = c => DeviceItems.Sizing((BluetoothConfig)c, ((BluetoothConfig)c).Cells()),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 2),

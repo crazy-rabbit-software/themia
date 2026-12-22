@@ -14,10 +14,9 @@ using Themia.Sdk.WinUI.Parts;
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-3255] The Bluetooth tile's options, all on its page ([S-3719]): Appearance, which
-/// devices it lists, then what a device's item shows ([S-1257]: the icon and the name always), the gap between them, the
-/// rows; its details (the connection only where a listed device can be not connected, [S-3256]; the signal) in the Details
-/// card under its looks ([S-19013]). It has no settings page.
+/// [S-3255] The Bluetooth tile's options, all on its page ([S-3719]): which devices it lists and the gap between them; on the
+/// Layout tab the kind of list and every list's lines under it ([S-19927]), then its details (the connection only where a
+/// listed device can be not connected, [S-3256]; the signal) in the Details card ([S-19013]). It has no settings page.
 /// </summary>
 internal static class BluetoothMenu
 {
@@ -32,8 +31,7 @@ internal static class BluetoothMenu
         ArgumentNullException.ThrowIfNull(now);
         ArgumentNullException.ThrowIfNull(watch);
 
-        // Which devices it lists, then [S-16661] the device list's lines: the checklist in its order, what an item shows
-        // (with the connection word and the signal, [S-1256]: a short radio scan), the gap, the rows.
+        // Which devices it lists: the switch, then [S-16661] the checklist in its order.
         menu.Lines.Add(menu.Toggle(Glyphs.Link, BluetoothStr.WidgetsA_Bluetooth_Settings_ConnectedOnly_Label.Text(), config.ConnectedOnly, on => config.ConnectedOnly = on));
         menu.Lines.Add(SettingsLine.Separator);
         var locale = Strings.Current;
@@ -42,9 +40,19 @@ internal static class BluetoothMenu
             : [];
         var paired = Offered();
         MenuFollow.Follow(menu, watch, paired, Offered);
-        ItemMenuLines.List(menu, config, DeviceItems.Parts, paired, ItemMenuLines.DevicePartName);
+        menu.Lines.Add(ItemMenuLines.Checklist(menu, config, paired));
 
-        // [S-19013] Its details, the connection word (where it can say one) and the signal, in the Details card under its looks.
+        // [S-16673] The gap between the devices; a table has none.
+        if (ItemLayout.TakesGap(config.Style))
+        {
+            menu.Lines.Add(SettingsLine.Separator);
+            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
+        }
+
+        // [S-19927] The Layout tab: every list's.
+        ListLayoutLines.Add(menu, config, DeviceItems.Parts, ItemMenuLines.DevicePartName);
+
+        // [S-19013] Its details, the connection word (where it can say one) and the signal, in the Details card under them.
         PartLines.Add<BluetoothDetail, BluetoothDetails>(menu, config);
     }
 

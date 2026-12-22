@@ -65,7 +65,7 @@ public sealed class ListDensityKindsTests
     {
         var kinds = Kinds();
         Assert.Equal(
-            ["clipboard", "contacts", "email", "folder", "meetings", "notifications", "recentFiles", "rss", "tasks", "weatherForecast"],
+            ["bluetooth", "clipboard", "contacts", "email", "folder", "meetings", "notifications", "recentFiles", "rss", "tasks", "weatherForecast"],
             kinds.Select(k => k.Id.Value));
 
         foreach (var density in Enum.GetValues<ItemDensity>())
@@ -94,6 +94,7 @@ public sealed class ListDensityKindsTests
     [InlineData("clipboard", ItemDensity.Compact)]
     [InlineData("tasks", ItemDensity.Compact)]
     [InlineData("folder", ItemDensity.Compact)]
+    [InlineData("bluetooth", ItemDensity.Regular)]
     public void S17470_a_list_starts_in_its_kinds_density_and_a_stored_one_stays(string kindId, ItemDensity starts)
     {
         var kind = new WidgetId(kindId);
