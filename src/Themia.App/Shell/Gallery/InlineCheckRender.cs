@@ -13,6 +13,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Shell.Gallery;
@@ -81,6 +82,43 @@ internal static class InlineCheckRender
         ("notes", null, "sample", "searchClosed", Judged.Closed),
         ("notes", null, "sample", "title", Judged.Open),
 
+        // [S-20451] Every other kind with a head: its title renamed in place (a file list and a calendar name what
+        // they show: no rename), its search where it has one. A state the kind's own preview does not list is driven on its head (HeadState).
+        ("clipboard", null, "sample", "search", Judged.Open),
+        ("clipboard", null, "sample", "searching", Judged.Filters),
+        ("clipboard", null, "sample", "searchClosed", Judged.Closed),
+        ("clipboard", null, "sample", "title", Judged.Open),
+        ("meetings", null, "sample", "search", Judged.Open),
+        ("meetings", null, "sample", "searching", Judged.Filters),
+        ("meetings", null, "sample", "searchClosed", Judged.Closed),
+        ("meetings", null, "sample", "title", Judged.Open),
+        ("notifications", null, "sample", "search", Judged.Open),
+        ("notifications", null, "sample", "searching", Judged.Filters),
+        ("notifications", null, "sample", "searchClosed", Judged.Closed),
+        ("notifications", null, "sample", "title", Judged.Open),
+        ("rss", null, "sample", "search", Judged.Open),
+        ("rss", null, "sample", "searchClosed", Judged.Closed),
+        ("rss", null, "sample", "title", Judged.Open),
+        ("recentFiles", null, "sample", "search", Judged.Open),
+        ("recentFiles", null, "sample", "searchClosed", Judged.Closed),
+        ("fileQuery", null, "sample", "search", Judged.Open),
+        ("fileQuery", null, "sample", "searchClosed", Judged.Closed),
+        ("calendarWeek", null, "sample", "search", Judged.Open),
+        ("calendarStrip", null, "sample", "search", Judged.Open),
+        ("calendarDay", null, "sample", "search", Judged.Open),
+        ("calendarYear", null, "sample", "search", Judged.Open),
+        ("calendarAgenda", null, "sample", "search", Judged.Open),
+        ("scratchpad", null, "sample", "title", Judged.Open),
+        ("bluetooth", null, "sample", "title", Judged.Open),
+        ("deviceBatteries", null, "sample", "title", Judged.Open),
+        ("drives", null, "sample", "title", Judged.Open),
+        ("networkAdapters", null, "sample", "title", Judged.Open),
+        ("topProcesses", null, "sample", "title", Judged.Open),
+        ("screenTimeApps", null, "sample", "title", Judged.Open),
+        ("mixer", null, "sample", "title", Judged.Open),
+        ("weatherForecast", null, "sample", "title", Judged.Open),
+        ("habitTracker", null, "sample", "title", Judged.Open),
+
         // [S-3850] The add row on the card's foot with none, a few and more rows than fit, and under a section (WR-110).
         ("tasks", null, "few", "few", Judged.Rests),
         ("tasks", null, "empty", "empty", Judged.Rests),
@@ -108,7 +146,7 @@ internal static class InlineCheckRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "inline",
-        "<out.txt>",
+        "<out.txt> [--kinds a,b]",
         """
         every widget's inline box (add row, rename, title, search) open over its rest state at min, natural and max: a finding
         per part that moved, grew or went, PASS or FAIL [S-13950]
@@ -129,15 +167,23 @@ internal static class InlineCheckRender
             UiLanguage.ApplyLanguageOnly(page);
             window.Show(Width, Height);
             ConfirmFlyout.RenderInWindow = true;
-            harness.UseServices(sampleMachine: false);
+
+            // The sample machine: this PC's processes, adapters and drives move between the two drawings.
+            harness.UseServices(sampleMachine: true);
             var host = harness.CardHost();
 
             // [S-15793] The design's own font, then a serif one (WR-111): the platform's box draws a face its own way.
             var serif = harness.Design.Clone();
             serif.FontFamily = DesignLook.SerifFont;
+            var only = run.Option("--kinds")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal);
             foreach (var (name, styleName, rest, open, how, look) in Cases.Select(c => (c.Kind, c.Style, c.AtRest, c.Open, c.How, (DesignState?)null))
                 .Concat(Cases.Where(c => c.How == Judged.Open).Select(c => (c.Kind, c.Style, c.AtRest, c.Open, c.How, (DesignState?)serif))))
             {
+                if (only is not null && !only.Contains(name))
+                {
+                    continue;
+                }
+
                 DesignApplier.Apply(look ?? harness.Design);
                 if (!ModuleCatalog.TryFind(name, out var picked))
                 {
@@ -300,12 +346,39 @@ internal static class InlineCheckRender
             : null;
     }
 
+    /// <summary>[S-20451] The states a head has on every kind.</summary>
+    private static readonly string[] HeadStates = ["title", "search", "searchClosed"];
+
+    /// <summary>
+    /// [S-20451] Bring <paramref name="card"/>'s head to <paramref name="state"/> through the head itself, for a kind whose
+    /// preview does not list it. Without the keys, as the kinds' own: a render's cards each show their box.
+    /// </summary>
+    private static void HeadState(WidgetCard card, string state)
+    {
+        if (Find<HeadFrame>(card) is not { } frame)
+        {
+            return;
+        }
+
+        if (state == "title")
+        {
+            frame.Rename();
+            return;
+        }
+
+        frame.Head.OpenSearch(string.Empty, takeKeys: false);
+        if (state == "searchClosed")
+        {
+            frame.Head.CloseSearch();
+        }
+    }
+
     /// <summary>One card of <paramref name="kind"/> at <paramref name="tier"/> in <paramref name="state"/>: its size, its parts and its open box.</summary>
     private static async Task<Drawn> DrawAsync(
         Canvas page, NoticeRender.RenderCardHost host, WidgetId kind, int? style, CheckedSize tier, string state)
     {
         var cards = new List<WidgetCard>();
-        host.FixtureState = state;
+        host.FixtureState = HeadStates.Contains(state) ? "sample" : state;
         try
         {
             WidgetRender.Place(page, host, kind, style, [tier], cards);
@@ -317,9 +390,17 @@ internal static class InlineCheckRender
                 card.RunForPreview();
             }
 
-            if (card.View is IWidgetPreviewState preview)
+            var preview = card.View as IWidgetPreviewState;
+            var onHead = HeadStates.Contains(state) && preview?.PreviewStates.Contains(state) != true;
+            if (preview is not null)
             {
-                await preview.ShowPreviewStateAsync(state).ConfigureAwait(true);
+                await preview.ShowPreviewStateAsync(onHead ? "sample" : state).ConfigureAwait(true);
+            }
+
+            if (onHead)
+            {
+                await RenderHarness.SettleAsync(page, what).ConfigureAwait(true);
+                HeadState(card, state);
             }
 
             await RenderHarness.SettleAsync(page, what).ConfigureAwait(true);
@@ -433,6 +514,13 @@ internal static class InlineCheckRender
             {
                 trimmed.Add(part.Key);
             }
+        }
+
+        // A glyph is one part: the text block a font icon draws it with is not another (the head's button would lose its magnifier
+        // to the cross).
+        if (node is FontIcon)
+        {
+            return;
         }
 
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
