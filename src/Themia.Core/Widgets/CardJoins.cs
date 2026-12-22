@@ -280,17 +280,17 @@ public static class CardContent
     public static double TopInset(bool ownsTopEdge) => ownsTopEdge ? 0 : Themia.Sdk.Kit.FamilySpace.Inset;
 
     /// <summary>
-    /// [S-17250] [S-17251] The view's margins in its card: the top inset as always (<see cref="TopInset"/>: the lists stand
-    /// over it on their own), and on a transparent card (no fill, no border, no picture, <paramref name="bare"/>) the inset the
-    /// view keeps at its sides taken back, so the content's words stand on the card's left and right edges (owner, 2026-12-06:
-    /// "with the transparent one there should also be no padding in between the items and the border. so that the text aligns
-    /// with the border basically"). A view whose fills already reach every edge (<paramref name="reachesEdges"/>) keeps its box.
+    /// [S-17250] [S-20055] The view's margins in its card: the top inset as always (<see cref="TopInset"/>: the lists stand
+    /// over it on their own), and on a transparent card (no fill, no border, no picture, <paramref name="bare"/>) the padding the
+    /// view keeps (<paramref name="inset"/>) taken back on every side it keeps it, so the content reaches the card's edges
+    /// (owner, 2026-12-06: "with the transparent one there should also be no padding in between the items and the border. so that
+    /// the text aligns with the border basically"; 2026-12-22, WR-127). The view is that much larger than the card and lays
+    /// itself out as on any larger card; the card clips what stands past its edge.
     /// </summary>
-    public static (double Left, double Top, double Right, double Bottom) Margins(bool ownsTopEdge, bool reachesEdges, bool bare)
-    {
-        var side = bare && !reachesEdges ? -Themia.Sdk.Kit.FamilySpace.Inset : 0;
-        return (side, TopInset(ownsTopEdge), side, 0);
-    }
+    public static (double Left, double Top, double Right, double Bottom) Margins(bool ownsTopEdge, Themia.Sdk.Bases.ContentInset inset, bool bare)
+        => bare
+            ? (-inset.Side, TopInset(ownsTopEdge) - inset.Top, -inset.Side, -inset.Foot)
+            : (0, TopInset(ownsTopEdge), 0, 0);
 
     /// <summary>The view's box inside a card's <paramref name="cell"/>: the cell less its top inset.</summary>
     public static DipRect Box(DipRect cell, bool ownsTopEdge)
@@ -510,10 +510,14 @@ public static class CardJoins
     /// for a kind that is no card (<see cref="Themia.Sdk.WidgetTraits.NeverJoins"/>) drawing no surface. A
     /// desktop icon's highlight fills its cell's width and its top; clipped to the card's radius its top two
     /// corners were the card's 8 and its bottom two its own 2 (owner, 2026-11-15: "the desktop icons have two
-    /// rounded and two normal corners"). Unclipped, all four are <c>SelectionLook.DesktopIcon</c>'s.
+    /// rounded and two normal corners"). Unclipped, all four are <c>SelectionLook.DesktopIcon</c>'s. [S-20057] Any other
+    /// transparent widget has no card to be cut to: at most the inner parts' radius, so what now stands in its corners is
+    /// whole and its hover fill still rounds.
     /// </summary>
     public static double ClipRadius(Themia.Sdk.WidgetTraits traits, bool drawsSurface, double radius)
-        => traits.HasFlag(Themia.Sdk.WidgetTraits.NeverJoins) && !drawsSurface ? 0 : radius;
+        => drawsSurface ? radius
+            : traits.HasFlag(Themia.Sdk.WidgetTraits.NeverJoins) ? 0
+            : Math.Min(radius, Themia.Sdk.Kit.FamilyShape.Radius);
 
     /// <summary>
     /// [S-2250] The corner radius of a layer drawn inside the card's clipped surface (its fill, its grain, its glow, a

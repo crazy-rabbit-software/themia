@@ -31,6 +31,9 @@ public interface IItemBase : ITileValue
     /// <summary>The base its item is drawn in.</summary>
     ItemBase Base { get; set; }
 
+    /// <summary>The base it draws on now; null for a gauge or a face of its own, whose <see cref="Base"/> is only what a pick starts from.</summary>
+    ItemBase? OnBase => Base;
+
     /// <summary>Whether the base is the user's to choose now (a look that draws its own face, a graph, keeps the row item).</summary>
     bool OffersBase => true;
 }

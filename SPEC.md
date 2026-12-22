@@ -9671,11 +9671,23 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
 - **[S-17250]** **A transparent card gives no side padding** (owner, same day: *"with the transparent one there should also be
   no padding in between the items and the border. so that the text aligns with the border basically."*): a card that draws
   nothing (its effective background Transparent and no picture, `WidgetCard.DrawsSurface` false, the style's or the widget's
-  own) takes back the inset its view keeps at its sides (negative side margins, the card clipping what stands past its edge),
-  so the content's words and an item's lead stand on the card's left and right edges; the top and foot stay as on a card
-  (the lists already stand on the top edge and run to the foot, `ListEdge`, `ItemSize`). A view whose fills reach every edge
-  (`IWidgetCorners`) keeps its box. Sizing is unchanged: the content gets the inset's room. `CardContent.Margins`,
+  own) takes back the inset its view keeps at its sides (negative margins, the card clipping what stands past its edge),
+  so the content's words and an item's lead stand on the card's left and right edges; a list already stands on the top edge and
+  runs to the foot (`ListEdge`, `ItemSize`), a face's top and foot go with its sides ([S-20055]). Sizing is unchanged: the content gets the inset's room. `CardContent.Margins`,
   `DesignEngineTests.S17250_`.
+- **[S-20055]** **A transparent widget has no padding at all** (owner, 2026-12-22, WR-127: *"the clock widget does not respect the
+  no padding rule when showing with transparent background yet"*): what its content keeps is one value, `ContentInset` (side,
+  top, foot), and the card takes exactly that back. It is read from the config (`ContentInset.Of`): an item on a row base
+  keeps its sides, on a tile, a gauge or a face of the kind's own (`IItemBase.OnBase` null) all round, any other kind its sides
+  (rows). A view says otherwise with `IWidgetInset`; one whose fill reaches the card's edges (`IWidgetCorners`) and says
+  nothing keeps none. Until then such a view counted as having none though its face stood 12 in, which was the clock's, every
+  single metric's, text's and icon's padding. A row keeps the room over and under its line, which is the row's height, not
+  padding. Tests `ContentInsetTests.S20055_`, `DesignEngineTests.S17250_`.
+- **[S-20056]** **A graph stays edge to edge**: on a transparent card the plot keeps the card's box, both ends whole, and only the
+  words over it move out to the edges (`GraphEdges`); a gauge's face takes its own margin back over its graph
+  (`GaugeView.ApplyGround`). Such a view is told what it stands on (`IWidgetGroundAware`).
+- **[S-20057]** **A transparent widget is not cut to a card's corners**: its clip is the inner parts' radius (4) at most, so a tile or a
+  digit in its corner is whole; a desktop icon's stays none ([S-11880]). Test `CardPaintTests.S11880_`.
 - **[S-2123]** **Liquid glass**, Apple's as iOS 26 and macOS 26 ship it (the regular variant, for widgets; HIG
   "Materials > Liquid Glass", WWDC25 "Meet Liquid Glass"), a material (`DesignState.Material`, `CardMaterial`;
   Appearance > Cards > Material, and the style of that name: the system's theme, frosted, no border, radius 24, gap
