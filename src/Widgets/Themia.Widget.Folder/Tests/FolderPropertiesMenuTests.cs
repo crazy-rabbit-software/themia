@@ -5,6 +5,7 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk;
 using Xunit;
 
 namespace Themia.Widget.Folder.Tests;
@@ -24,16 +25,17 @@ public sealed class FolderPropertiesMenuTests
     }
 
     [Theory]
-    [InlineData(FolderStyle.List, new[] { "details", "density", "ext", "sort" })]
-    [InlineData(FolderStyle.Details, new[] { "details", "columns", "titles", "ext" })]
-    [InlineData(FolderStyle.Grid, new[] { "details", "ext", "sort" })]
-    [InlineData(FolderStyle.Icons, new[] { "details", "sort" })]
-    public void S11203_S19017_S18820_each_style_offers_only_what_it_draws_under_style_and_the_path_always_no_search_box(FolderStyle style, string[] expected)
+    [InlineData(FolderStyle.List, new[] { "density", "details", "ext", "sort" })]
+    [InlineData(FolderStyle.Details, new[] { "titles", "details", "columns", "ext" })]
+    [InlineData(FolderStyle.Grid, new[] { "itemStyle", "itemSize", "details", "ext", "sort" })]
+    public void S11203_S19017_S18820_S19961_each_kind_offers_its_own_lines_then_what_it_draws_and_the_path_always_no_search_box(FolderStyle style, string[] expected)
     {
         var names = new Dictionary<string, string>
         {
             [FolderStr.WidgetsB_Settings_Folder_Columns_Label.Text()] = "columns",
-            [FolderStr.Folder_Settings_ColumnTitles.Text()] = "titles",
+            [Str.Items_ColumnTitles.Text()] = "titles",
+            [Str.Items_ItemStyle.Text()] = "itemStyle",
+            [Str.Items_ItemSize.Text()] = "itemSize",
             [Str.Kit_Density.Text()] = "density",
             [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Controls)] = "controls",
             [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details)] = "details",
@@ -48,7 +50,19 @@ public sealed class FolderPropertiesMenuTests
         // search box to stand: the head's search icon is the one search.
         Assert.Equal(
             style == FolderStyle.List ? [FolderStr.Folder_Settings_Path.Text(), FolderStr.WidgetsB_Settings_Folder_DateModified.Text()] : [FolderStr.Folder_Settings_Path.Text()],
-            lines[0].Children!.Select(l => l.Text));
+            lines[expected.IndexOf("details")].Children!.Select(l => l.Text));
+    }
+
+    [Fact]
+    public void S19962_an_icon_only_grid_offers_no_extensions_and_a_table_none_of_a_grids_lines()
+    {
+        var config = new FolderConfig { Style = FolderStyle.Grid };
+        Assert.IsType<SettingsChoice>(Build(config).StyleLines[0]).Options.Single(o => o.Text == Str.Items_ItemStyle_IconOnly.Text()).Pick();
+        Assert.Equal((DesktopIconLayout.IconOnly, 1), (config.IconLayout, _saves));
+        Assert.DoesNotContain(Build(config).StyleLines, l => l.Text == Str.Folder_ShowExtMenu.Text());
+
+        config.Style = FolderStyle.Details;
+        Assert.DoesNotContain(Build(config).StyleLines, l => l.Text == Str.Items_ItemStyle.Text() || l.Text == Str.Items_ItemSize.Text());
     }
 
     [Fact]

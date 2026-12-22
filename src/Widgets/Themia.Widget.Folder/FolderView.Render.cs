@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -761,16 +762,27 @@ internal sealed partial class FolderView
     // ---- tiles ----------------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-6713] A cell (Row.Cell): the file's icon (or the picture's thumbnail) at the grid's 32 or 48
-    /// over its name in Caption, one line (the whole name shows on selection, [S-6629]); Icons draws
-    /// no name. Its mark stands 4 around it.
+    /// [S-19962] A cell, laid as a desktop icon of the folder's item size and style is (<see cref="DesktopCellLayout"/>): the
+    /// file's icon (or the picture's thumbnail) and its name in Caption, two lines under the icon or beside it (the whole name
+    /// shows on selection, [S-6629]); icon only draws no name. The whole cell is its mark.
     /// </summary>
     private ItemVisual BuildTile(FolderEntry entry, int index, CellGrid grid)
     {
         var icon = IconBox(entry, grid.Icon);
-        // [S-14816] The lead and name inside the cell's box, its padding round them: the box is the item, edge to edge.
-        var cell = new RowCell(grid.Icon) { Width = grid.ContentWidth, Margin = new Thickness(FamilySpace.S2), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        cell.Show(icon, grid.Named ? FileNamesDisplay(entry) : string.Empty);
+        var look = FolderLayout.Look(_config);
+        var name = Family.Text(FamilyType.Caption, ColourRole.TextPrimary, grid.Named ? FileNamesDisplay(entry) : string.Empty);
+        name.TextWrapping = TextWrapping.WrapWholeWords;
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        name.MaxLines = look.NameLines(2);
+        name.MaxWidth = look.NameWidth(grid.Width);
+        name.TextAlignment = DesktopCellLayout.NameAlignment(look.Drawn);
+        var beside = look.Drawn == DesktopIconLayout.Beside;
+        name.HorizontalAlignment = beside ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        name.VerticalAlignment = beside ? VerticalAlignment.Center : VerticalAlignment.Top;
+        name.Visibility = grid.Named ? Visibility.Visible : Visibility.Collapsed;
+        icon.HorizontalAlignment = HorizontalAlignment.Center;
+        var cell = new StackPanel { Children = { icon, name } };
+        DesktopCellLayout.Arrange(cell, look);
 
         // [S-6627] The cell, icon and name, is the item's mark.
         var chrome = SelectionChrome.Wrap(new Grid());
@@ -788,7 +800,7 @@ internal sealed partial class FolderView
             Chrome = chrome,
             Content = cell,
             Icon = icon,
-            Name = cell.NameText,
+            Name = name,
             Tile = true,
         };
 

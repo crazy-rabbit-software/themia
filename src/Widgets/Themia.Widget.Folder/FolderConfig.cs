@@ -19,16 +19,18 @@ public enum FolderSort
 }
 
 /// <summary>
-/// [S-4123] How a folder is drawn: rows, a table, labelled tiles, or bare icons. The folder's style
-/// ([S-6000]); the first is the default, an unknown stored name is repaired to it ([S-6004]).
+/// [S-4123] [S-19961] The kind of list a folder is drawn as: rows, a table, or a grid of desktop icon cells. The folder's
+/// style ([S-6000]); the first is the default, an unknown stored name is repaired to it ([S-6004]).
 /// </summary>
 [JsonConverter(typeof(StyleJsonConverter<FolderStyle>))]
 public enum FolderStyle
 {
     List = 0,
+
+    /// <summary>The Table, its columns the file's details: stored as <c>"details"</c>, as Explorer calls it.</summary>
     Details = 1,
+
     Grid = 2,
-    Icons = 3,
 }
 
 /// <summary>[S-1320] What opening a folder does: hand it to Explorer, or show it inside the widget.</summary>
@@ -47,29 +49,26 @@ public enum FolderSetting
 
     /// <summary>Sort by and Reverse; the details table sorts from its column headers instead.</summary>
     Sort,
-
-    /// <summary>[S-11203] The details table's column titles.</summary>
-    ColumnTitles,
 }
 
 /// <summary>
 /// [S-1320] [S-4123] The contents of one folder on this machine, as a small file browser, in one of
-/// four styles. What every style uses: the folder, how opening works, the order, and hidden items;
+/// three kinds of list ([S-19961]). What every style uses: the folder, how opening works, the order, and hidden items;
 /// then the union of what the styles use ([S-4121]): whether names keep their extension (list, details,
-/// grid) and the columns (details). The rows and cells are the family's ([S-6711], [S-6713]): no size of their own.
+/// grid) and the columns (details). The rows are the item base's, the cells desktop icon cells at the folder's own item size and style ([S-19962]).
 /// A style ignores the fields it does not use, and its page shows only its own ([S-4122]).
 /// </summary>
-public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>, IListDensity, IHasParts<FolderPart>
+public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>, IListLayout, IListDensity, IListIcons, IListTitles, IHasParts<FolderPart>
 {
     /// <summary>[S-4123] The layout; what were four widget kinds.</summary>
     public FolderStyle Style { get; set; } = FolderStyle.List;
 
     private static readonly StyleOption[] FolderStyles =
     [
-        StyleOption.Of(FolderStyle.List, FolderStr.Styles_Folder_List.Local(), 0xE8B7),
-        StyleOption.Of(FolderStyle.Details, FolderStr.Styles_Folder_Details.Local(), 0xF12B),
-        StyleOption.Of(FolderStyle.Grid, FolderStr.Styles_Folder_Grid.Local(), 0xECA5),
-        StyleOption.Of(FolderStyle.Icons, FolderStr.Styles_Folder_Icons.Local(), 0xF0E2),
+        // [S-19961] In every list's words and glyphs.
+        ItemStyles.Option(ItemStyle.List) with { Value = (int)FolderStyle.List, Name = "list" },
+        ItemStyles.Option(ItemStyle.Table) with { Value = (int)FolderStyle.Details, Name = "details" },
+        ItemStyles.Option(ItemStyle.Grid) with { Value = (int)FolderStyle.Grid, Name = "grid" },
     ];
 
     IReadOnlyList<StyleOption> IStyled.Styles => FolderStyles;
@@ -79,6 +78,24 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
         get => (int)Style;
         set => Style = (FolderStyle)value;
     }
+
+    /// <summary>[S-19961] The kind of list held, in the item base's words.</summary>
+    ItemStyle? IListLayout.ListKind => Style switch
+    {
+        FolderStyle.Details => ItemStyle.Table,
+        FolderStyle.Grid => ItemStyle.Grid,
+        _ => ItemStyle.List,
+    };
+
+    /// <summary>[S-19962] A Grid's item style: the name under the icon on a new one, beside it, or the icon alone (the Icons style until 2026-12-22).</summary>
+    public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
+
+    /// <summary>[S-19962] A Grid's item size: Small, the 32 its icons always had.</summary>
+    public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Small;
+
+    /// <summary>[S-19962] Whether the Grid draws icons alone, without names.</summary>
+    [JsonIgnore]
+    internal bool IconsAlone => Style == FolderStyle.Grid && IconLayout == DesktopIconLayout.IconOnly;
 
     /// <summary>
     /// The folder to list. Empty means the user's profile folder, so a newly placed widget shows
@@ -118,7 +135,7 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
     /// </summary>
     public ItemDensity Density { get; set; } = ItemDensity.Compact;
 
-    /// <summary>[S-17330] Only the list is drawn in the item base's row; the table, the grid and the icons have their own.</summary>
+    /// <summary>[S-17330] Only the list is drawn in the item base's row; the table and the grid have their own.</summary>
     [JsonIgnore]
     bool IListDensity.OffersDensity => Style == FolderStyle.List;
 
@@ -129,15 +146,14 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
     [JsonIgnore]
     public IReadOnlyList<FolderSetting> ShownSettings => Style switch
     {
-        FolderStyle.Details => [FolderSetting.Columns, FolderSetting.ColumnTitles, FolderSetting.Extensions],
-        FolderStyle.Grid => [FolderSetting.Extensions, FolderSetting.Sort],
-        FolderStyle.Icons => [FolderSetting.Sort],
+        FolderStyle.Details => [FolderSetting.Columns, FolderSetting.Extensions],
+        FolderStyle.Grid when IconsAlone => [FolderSetting.Sort],
         _ => [FolderSetting.Extensions, FolderSetting.Sort],
     };
 
-    /// <summary>[S-1321] Whether names keep their extension; the icons draw no names.</summary>
+    /// <summary>[S-1321] Whether names keep their extension; icons alone draw no names.</summary>
     [JsonIgnore]
-    public bool Extensions => Style != FolderStyle.Icons && ShowExtensions;
+    public bool Extensions => !IconsAlone && ShowExtensions;
 
     /// <summary>The details columns after Name; only the details table has any.</summary>
     [JsonIgnore]
@@ -177,11 +193,14 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
 
         Columns = clean;
 
-        if (!Enum.IsDefined(Density))
+        // [S-19962] A new folder's item size is Small, not the lists' Medium: put back here, before the shared repair ([S-19928]).
+        if (!Enum.IsDefined(IconSize))
         {
-            notes.Add($"{Kind}: density {(int)Density} is unknown; using Compact");
-            Density = ItemDensity.Compact;
+            notes.Add($"{Kind}: item size {(int)IconSize} is unknown; using Small");
+            IconSize = DesktopIconSize.Small;
         }
+
+        notes.AddRange(ListLayouts.Repair(this, $"{Kind}", ItemDensity.Compact));
 
         return notes;
     }
@@ -190,6 +209,8 @@ public sealed class FolderConfig : WidgetConfig, IStyled, IShownSettings<FolderS
     {
         Style = Style,
         Density = Density,
+        IconLayout = IconLayout,
+        IconSize = IconSize,
         Path = Path,
         Navigation = Navigation,
         ClickMode = ClickMode,

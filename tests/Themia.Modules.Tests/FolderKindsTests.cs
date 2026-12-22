@@ -4,6 +4,7 @@ using Themia.Core.Storage;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -16,7 +17,6 @@ public sealed class FolderKindsTests
         { FolderStyle.List, "list" },
         { FolderStyle.Details, "details" },
         { FolderStyle.Grid, "grid" },
-        { FolderStyle.Icons, "icons" },
     };
 
     private static HashSet<string> Properties(WidgetConfig config)
@@ -47,8 +47,8 @@ public sealed class FolderKindsTests
     }
 
     [Fact]
-    public void S4123_the_styles_are_listed_list_details_grid_icons()
-        => Assert.Equal(["list", "details", "grid", "icons"], WidgetStyles.For(new WidgetId("folder")).Select(s => s.Name));
+    public void S4123_the_kinds_of_list_are_list_table_and_grid()
+        => Assert.Equal(["list", "details", "grid"], WidgetStyles.For(new WidgetId("folder")).Select(s => s.Name));
 
     [Fact]
     public void S4123_an_unknown_style_is_repaired_to_the_list()
@@ -58,9 +58,40 @@ public sealed class FolderKindsTests
     }
 
     [Fact]
+    public void S4123_a_folder_stored_as_icons_is_a_list_said_and_a_stored_details_is_the_table()
+    {
+        // The Icons style went 2026-12-22 (a Grid's item style "Icon only"): its stored name is unknown, no migration.
+        var state = AppState.CreateDefault();
+        var widget = WidgetInstance.Create(new WidgetId("folder"), new Themia.Core.Geometry.FracRect(0.1, 0.1, 0.2, 0.2));
+        widget.Id = "folder-under-test";
+        state.Views[0].Add(widget);
+        FolderConfig Read(string style, out ParseResult parsed)
+        {
+            var document = System.Text.Json.Nodes.JsonNode.Parse(SettingsTransfer.Serialize(state))!;
+            document["views"]![0]!["widgets"]!.AsArray().First(w => w!["id"]!.GetValue<string>() == widget.Id)!["config"]!["style"] = style;
+            parsed = StateDocument.Parse(document.ToJsonString());
+            return (FolderConfig)parsed.State!.Views[0].Widgets.First(w => w.Id == widget.Id).Config;
+        }
+
+        Assert.Equal(FolderStyle.List, Read("icons", out var icons).Style);
+        Assert.NotEmpty(icons.Repairs);
+        var table = Read("details", out var details);
+        Assert.Equal((FolderStyle.Details, ItemStyle.Table), (table.Style, ((IListLayout)table).ListKind!.Value));
+        Assert.Empty(details.Repairs);
+    }
+
+    [Fact]
+    public void S4121_an_unknown_item_size_is_a_new_folders_small_and_an_unknown_style_the_name_below()
+    {
+        var config = new FolderConfig { IconSize = (DesktopIconSize)9, IconLayout = (DesktopIconLayout)9, Density = (ItemDensity)9 };
+        Assert.Equal(3, config.Repair().Count());
+        Assert.Equal((DesktopIconSize.Small, DesktopIconLayout.Below, ItemDensity.Compact), (config.IconSize, config.IconLayout, config.Density));
+    }
+
+    [Fact]
     public void S4121_the_folder_stores_the_shared_settings_and_the_union_of_its_styles()
     {
-        string[] expected = ["kind", "style", "path", "navigation", "clickMode", "sort", "descending", "showHidden", "showExtensions", "columns", "hiddenParts", "columnTitles", "density"];
+        string[] expected = ["kind", "style", "path", "navigation", "clickMode", "sort", "descending", "showHidden", "showExtensions", "columns", "hiddenParts", "columnTitles", "density", "iconLayout", "iconSize"];
         Assert.Equal(expected.Order(StringComparer.Ordinal), Properties(new FolderConfig()).Order(StringComparer.Ordinal));
     }
 
@@ -79,9 +110,8 @@ public sealed class FolderKindsTests
     public static TheoryData<FolderStyle, FolderSetting[]> StyleSettings() => new()
     {
         { FolderStyle.List, [FolderSetting.Extensions, FolderSetting.Sort] },
-        { FolderStyle.Details, [FolderSetting.Columns, FolderSetting.ColumnTitles, FolderSetting.Extensions] },
+        { FolderStyle.Details, [FolderSetting.Columns, FolderSetting.Extensions] },
         { FolderStyle.Grid, [FolderSetting.Extensions, FolderSetting.Sort] },
-        { FolderStyle.Icons, [FolderSetting.Sort] },
     };
 
     [Theory]
@@ -103,6 +133,8 @@ public sealed class FolderKindsTests
             ShowHidden = true,
             ShowExtensions = true,
             Columns = [FolderColumn.Git],
+            IconSize = DesktopIconSize.Large,
+            IconLayout = DesktopIconLayout.Beside,
         };
 
         var copy = Assert.IsType<FolderConfig>(details.Clone());
@@ -115,6 +147,7 @@ public sealed class FolderKindsTests
         Assert.True(copy.ShowHidden);
         Assert.True(copy.Extensions);
         Assert.Equal([FolderColumn.Git], copy.DetailColumns);
+        Assert.Equal((DesktopIconSize.Large, DesktopIconLayout.Beside), (copy.IconSize, copy.IconLayout));
 
         copy.Columns.Add(FolderColumn.Size);
         Assert.Equal([FolderColumn.Git], details.Columns);
@@ -123,10 +156,10 @@ public sealed class FolderKindsTests
     [Fact]
     public void S4121_what_a_style_does_not_draw_reads_as_its_neutral_value()
     {
-        // The icons draw no names, so a rename there edits the stem; only the details table has columns.
+        // Icons alone draw no names, so a rename there edits the stem; only the details table has columns.
         var config = new FolderConfig { ShowExtensions = true };
 
-        config.Style = FolderStyle.Icons;
+        (config.Style, config.IconLayout) = (FolderStyle.Grid, DesktopIconLayout.IconOnly);
         Assert.False(config.Extensions);
         Assert.Empty(config.DetailColumns);
 
@@ -161,7 +194,7 @@ public sealed class FolderKindsTests
     public void S4121_icons_cells_are_the_icon_alone_and_grid_cells_keep_their_name()
     {
         var area = new WidgetArea(320, 240);
-        var icons = FolderLayout.Plan(area, new FolderConfig { Style = FolderStyle.Icons }, 20, true, false, false).Grid!.Value;
+        var icons = FolderLayout.Plan(area, new FolderConfig { Style = FolderStyle.Grid, IconLayout = DesktopIconLayout.IconOnly }, 20, true, false, false).Grid!.Value;
         var grid = FolderLayout.Plan(area, new FolderConfig { Style = FolderStyle.Grid }, 20, true, false, false).Grid!.Value;
 
         Assert.False(icons.Named);
