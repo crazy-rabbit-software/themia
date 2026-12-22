@@ -17835,8 +17835,13 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   title can be cut for them; a number as a whole. Tests `RollUpsTests.S20165_`.
 - **[S-20166]** **What each says**: a fence, a folder, the recent files and a file query the icons of what they hold, in their order; notes how many this PC keeps; a calendar how many events today has; the scratchpad nothing; mail the unread messages of its
   list; contacts the people it lists; tasks those due (not completed, due today or overdue on the viewer's day, `TaskRules.DueCount`; a local list
-  has no due days and says nothing); Bluetooth how many of its devices are connected; the feed how many headlines it holds. Tests
-  `TaskRulesTests.S20166_`.
+  has no due days and says nothing); Bluetooth how many of its devices are connected; the feed how many headlines it holds; Device
+  batteries how many are low ([S-20410]); Drives how many there are ([S-20411]); Network adapters how many have an address ([S-20412]);
+  Top processes nothing; Screen time apps the icons of the five busiest, none without time ([S-20414]); the mixer how many
+  apps are playing ([S-20415]); the forecast the skies of the next five days it has a reading for, today first ([S-20416]);
+  the clipboard how many entries it keeps, never a word of one ([S-20430]); Meetings how many are left today ([S-20434]); Notifications
+  how many there are ([S-20436]); the habit tracker how many are still to do in the period its boxes show ([S-20440]). A count is of
+  what the widget holds, not of what a search found. Tests `TaskRulesTests.S20166_`, and each kind's own.
 - **[S-20167]** **The hairline** (owner, 2026-12-22, WR-141: "the header in transparent mode should not have the underline"): between
   the head and an open body on a card alone; none on a Transparent widget, none rolled up (`HeadLayout.Divided`). Tests
   `HeadBaseTests.S20167_`.
