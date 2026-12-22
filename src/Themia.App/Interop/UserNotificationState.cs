@@ -1,4 +1,3 @@
-using Themia.App.Services;
 using Themia.Core.Diagnostics;
 using Themia.Core.Shell;
 
@@ -59,13 +58,6 @@ internal static class UserNotification
     public static string DescribeForeground()
     {
         var foreground = Win32.GetForegroundWindow();
-        if (foreground == 0)
-        {
-            return "no window in front";
-        }
-
-        Win32.GetWindowThreadProcessId(foreground, out var pid);
-        var process = ProcessNames.ExePath(pid) is { } path ? Path.GetFileName(path) : $"pid {pid}";
-        return $"window class {ShellSignals.ClassOf(foreground)}, process {process}";
+        return foreground == 0 ? "no window in front" : ShellSignals.Describe(foreground);
     }
 }

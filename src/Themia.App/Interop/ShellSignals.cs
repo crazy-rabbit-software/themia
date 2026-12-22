@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Themia.App.Services;
 using Themia.Core.Diagnostics;
 using Themia.Core.Shell;
 
@@ -247,8 +248,16 @@ internal static unsafe class ShellSignals
     /// <summary>[S-11878] Whether <paramref name="hwnd"/> is one of the shell's desktop windows (<c>Progman</c>, a <c>WorkerW</c>): the desktop, not an app on it.</summary>
     internal static bool IsDesktopLayer(nint hwnd) => IsClass(hwnd, DesktopLayerClasses);
 
-    /// <summary>A window's class name, for the log; "?" when it is gone.</summary>
-    internal static string ClassOf(nint hwnd)
+    /// <summary>[S-20083] A window for the log: its class and its process's file name, never its title (private text).</summary>
+    internal static string Describe(nint hwnd)
+    {
+        Win32.GetWindowThreadProcessId(hwnd, out var pid);
+        var process = ProcessNames.ExePath(pid) is { } path ? Path.GetFileName(path) : $"pid {pid}";
+        return $"window class {ClassOf(hwnd)}, process {process}";
+    }
+
+    /// <summary>A window's class name; "?" when it is gone.</summary>
+    private static string ClassOf(nint hwnd)
     {
         Span<char> buffer = stackalloc char[256];
         fixed (char* name = buffer)
