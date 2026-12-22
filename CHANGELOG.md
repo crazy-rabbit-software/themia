@@ -120,6 +120,8 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Sliders with steps show a tick for every step, and the thumb stands on one.
 - Buttons inside an opened setting line up with the names around them.
 - A rolled-up widget with its title bar at the bottom stands at the bottom of its place, where it can be clicked. Before, it was drawn at the top.
+- A rolled-up fence opened by an icon held over it rolls up again as soon as the icon is carried off.
+- Renaming an item in a folder's grid no longer makes its name thinner and narrower.
 
 ### Removed
 
