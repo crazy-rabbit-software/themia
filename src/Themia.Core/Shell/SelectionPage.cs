@@ -13,7 +13,7 @@ public enum SelectionSection
     /// <summary>What it shows: the widget's own lines.</summary>
     Shows,
 
-    /// <summary>[S-2378] Style: every look the widget offers as a picture of it, then what the look held draws, [S-20051] last what it stands on.</summary>
+    /// <summary>[S-2378] Style: [S-20067] first what the widget stands on ([S-20051]), then every look it offers as a picture of it and what the look held draws.</summary>
     Style,
 
     /// <summary>[S-11751] For all of them: every setting two or more of the widgets share, once.</summary>
@@ -199,9 +199,9 @@ public static class SelectionPage
 
     /// <summary>
     /// [S-2342] [S-11754] The sections under the header card. One widget: What it shows where the widget has lines of its own
-    /// (<paramref name="ownLines"/>); [S-2378] Style: the looks it has to choose (a style, its item's base; [S-19926] a list's
-    /// kinds of list), what its look draws with, and [S-20051] last what it stands on, which every widget has, so every page has
-    /// the section; Appearance. Several: For all of them where they share a setting, [S-2379] Style, Appearance ([S-3702]).
+    /// (<paramref name="ownLines"/>); [S-2378] Style: [S-20067] first what it stands on ([S-20051]), which every widget has, so
+    /// every page has the section, then the looks it has to choose (a style, its item's base; [S-19926] a list's kinds of
+    /// list) and what its look draws with; Appearance. Several: For all of them where they share a setting, [S-2379] Style, Appearance ([S-3702]).
     /// [S-12480] No Header section: no card has a header; a title is a Header widget of its own.
     /// </summary>
     public static IReadOnlyList<SelectionSection> Sections(SelectionModel model, bool ownLines)

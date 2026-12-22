@@ -94,11 +94,11 @@ internal static class SelectionRows
             {
                 SelectionSection.Shows => PageRows.Of(own, "w"),
                 SelectionSection.Shared => Shared(model, commands),
-                // [S-20051] What the widget stands on is every page's, the last line whatever its looks draw.
+                // [S-20051] [S-20067] What the widget stands on is every page's, the first line, before its looks and their lines.
                 SelectionSection.Style =>
                 [
-                    .. offer.HasLooks ? Style(model, commands, widget, baseLine) : PageRows.Of(widget?.StyleLines ?? [], "style/w"),
                     Ground(offer, commands),
+                    .. offer.HasLooks ? Style(model, commands, widget, baseLine) : PageRows.Of(widget?.StyleLines ?? [], "style/w"),
                 ],
                 _ => Appearance(offer, commands),
             };

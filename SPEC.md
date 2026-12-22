@@ -2731,8 +2731,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   Clock" for several of one kind (`QuickSetOffer.CommonKind`); "3 widgets" for several kinds; a whole group's
   name and glyph ([S-11754]).
 - **[S-2342]** Its sections (`SelectionPage.Sections`): **What it shows** (the widget's own lines, [S-3719]; for one
-  widget); **Style** (the looks to choose, what the look held draws, [S-2378], and last what the widget stands on,
-  [S-20051]); **Header** (the one widget's title as a text box, the kind's name its
+  widget); **Style** (first what the widget stands on, [S-20067], then the looks to choose and what the look held draws,
+  [S-2378]); **Header** (the one widget's title as a text box, the kind's name its
   hint, [S-3704]; where the header stands, an inline picker; not where a widget selected can never have
   a header, [S-3711]); **Appearance** (Alignment ([S-6584]), Background, Item background, Item text
   ([S-6566], [S-6571], [S-6574]), the background image ([S-6593]), Scale ([S-6531])). Several selected:
@@ -2756,7 +2756,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-2378]** **The Layout tab** (called Style until [S-19920]; owner, 2026-12-11, WR-74:
   "style should get an own tab in the settings everywhere and
   should show a preview of how the style would look for the specific widget. style should be the second tab"): every
-  widget has it, second (`SelectionPage.Sections`), its last line what it stands on ([S-20051]). A widget with looks to
+  widget has it, second (`SelectionPage.Sections`), its first line what it stands on ([S-20067]). A widget with looks to
   choose has them on it, and only those do (`QuickSetOffer.HasLooks`): a kind
   whose config is `IStyled` with two styles or more ([S-6007]), or a single-item kind whose look is its item's base
   (`IItemBase.OffersBase`, [S-18645]: Row, Thin row, Tile; `QuickSetOffer.BaseKind`). A kind with one look
@@ -9966,12 +9966,15 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   fill is Transparent (a picture it has stays stored and is not drawn), or it is Default, has no picture and the app-wide one
   is Transparent ([S-17251]). Everything else is Card, a colour at 0 % too ([S-6563]). The card asks the same
   (`WidgetCard.DrawsSurface`). Tests `WidgetGroundTests.S20050_`.
-- **[S-20051]** **Background, the last line of the second tab** (`SelectionTab.Style`) on every widget's page, one or
+- **[S-20051]** **Background, the first line of the second tab** ([S-20067]; `SelectionTab.Style`) on every widget's page, one or
   several, of one kind or many, added in one place (`SelectionRows.Ground`): Card or Transparent, Mixed while the selected
   widgets differ; a pick is one undo step for all of them (`QuickSet.SetGround`). No kind opts out: a desktop icon starts
   Transparent and may have a card, a gallery or a stream loses its border and corners. Transparent keeps the widget's colour and
   opacity in its fill, so Card gives them back; without one Card is Default, the app-wide card. Renders `select-<theme>-ground-*`.
   Tests `WidgetGroundTests.S20051_`, `EditBarLayoutTests.S2378_`.
+- **[S-20067]** **Background comes first** (owner, 2026-12-22, WR-140: *"the background setting should the the first."*): on the
+  Layout tab it stands before List type, the looks' pictures and the kind's own layout lines, on every widget's page and on
+  the page of several (`SelectionRows.Of`). Render `select-<theme>-style-contacts-list`.
 - **[S-20052]** **A card under the Transparent style**: Card, and Default picked as a card's colour, are stored as `FillKind.Card`
   where the app-wide fill is Transparent (`WidgetGrounds.CardFill`): Themia's own card then, the app-wide one as soon as that is
   a card again. Test `WidgetGroundTests.S20052_`.
