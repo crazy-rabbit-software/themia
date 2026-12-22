@@ -398,11 +398,14 @@ public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = n
     /// <summary>The base's own.</summary>
     public static ItemCells Base { get; } = new();
 
-    /// <summary>[S-19900] The grid's cell (and the Horizontal list's) is the desktop's icon cell: its item draws the icon face, not the stack of its parts; null for any other cell.</summary>
+    /// <summary>
+    /// [S-19900] The grid's cell is the desktop's icon cell: its item draws the icon face, not the stack of its parts; null for
+    /// any other cell. [S-19940] A row list in it is the Horizontal list: one line of these cells, left to right.
+    /// </summary>
     public ItemIconCell? Icon { get; init; }
 
     /// <summary>
-    /// [S-19900] A grid of desktop icon cells at <paramref name="size"/> in <paramref name="layout"/>: the cell the desktop's
+    /// [S-19900] [S-19940] A grid (or, in a row list, one line) of desktop icon cells at <paramref name="size"/> in <paramref name="layout"/>: the cell the desktop's
     /// icon grid has there (<see cref="DesktopCell.Grid(DesktopIconSize, DesktopIconLayout)"/>), in whole grid cells as every
     /// item's one size is.
     /// </summary>

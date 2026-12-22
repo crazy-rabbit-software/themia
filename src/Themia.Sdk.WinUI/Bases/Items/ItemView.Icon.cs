@@ -9,7 +9,7 @@ namespace Themia.Sdk.WinUI.Items;
 
 /// <summary>
 /// [S-19900] The icon face of an item (owner, 2026-12-22, WR-116: "the grid items should be redesigned, the should have the same
-/// size as the desktop icons"): a grid's cell drawn as the desktop draws an icon, in the desktop's own cell
+/// size as the desktop icons"): a grid's cell, or [S-19940] a horizontal list's, drawn as the desktop draws an icon, in the desktop's own cell
 /// (<see cref="ItemIconCell"/>, every measure <see cref="DesktopCell"/>'s, laid by <see cref="DesktopCellLayout"/>): the lead
 /// as the icon at the icon size (a person's monogram round, a picture, else the glyph), the title as its name in Caption on
 /// its one or two lines, below the icon and centred, beside it from its start, or left out (icon only: the name is the

@@ -522,7 +522,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
     // ---- laying -------------------------------------------------------------------------------
 
     private ItemLay LayIn(double width, double height)
-        => _alone && _style == ItemStyle.Grid && !OwnCell
+
+        // [S-19940] With nothing to lay (a state) a row list asks its cells for no size: a kind that is leaving the Horizontal
+        // list may have put the base's cells back before its next items bring the new arrangement.
+        => _items.Count == 0 && _style == ItemStyle.RowList ? new ItemLay(_style, true, 1, 0, 0, 0, 0, 0, []) { Viewport = width }
+            : _alone && _style == ItemStyle.Grid && !OwnCell
             ? new ItemLay(_style, true, Math.Max(1, _items.Count), width / Math.Max(1, _items.Count), 0, 1, 0, 0, Themia.Sdk.Bases.TileLayout.Alone(_items.Count, width, height)) { Viewport = width }
             : ItemLayout.Lay(_style, _items.Count, width, height, _gap, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null);
 

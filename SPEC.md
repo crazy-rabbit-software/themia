@@ -16383,7 +16383,7 @@ view (current bluetooth))". The device items below became the item base; their r
   2026-12-09, of the column items: "remove the column design as they dont look good. both narrow and normal", WR-40: the
   device lists, the meetings, mail, contacts and the notifications no longer offer it, and a row list without its kind's
   column width is refused, `ItemLayout.Size`; since 2026-12-22 the same arrangement over icon cells is the user's
-  Horizontal list, [S-19926]). Its column is the stack of its parts: its title, its 32 lead, its end's slot (the value
+  Horizontal list, [S-19926], [S-19940]). Its column is the stack of its parts: its title, its 32 lead, its end's slot (the value
   block, [S-17740]), a bar under the row standing up in the room the parts leave, its subtitle (Body, secondary) and its note
   (Caption), 4 apart from the column's top, each centred across it ([S-17742]), its parts' height and the insets (the
   forecast's 184 with the rain); the last column cut by the card's right edge. Tests `ItemBaseTests.S16942_`.
@@ -16461,6 +16461,15 @@ view (current bluetooth))". The device items below became the item base; their r
   cell. It is at least as many across as a fence's body (two; one of text beside's wide cells, `FenceGrid.MinAcross`), a
   new one its Rows in lines of three (of one for the wide cell). The tile ([S-18646]) stays every other grid's. Tests
   `ItemIconCellTests.S19900_`.
+- **[S-19940]** **Horizontal list** (owner, 2026-12-22: the kinds of list are List, Grid, Table and "i meant horizontal
+  list."): the row list ([S-16942]) of a kind that states the desktop's icon cells for it (`ItemStyle.RowList` with
+  `ItemCells.Icons`). One line of the grid's own cells ([S-19900]: the same sizes, layouts and face) from the card's left
+  and top edges, left to right, never a second line; the last is cut by the card's right edge as a list's is by its foot,
+  and the wheel and the keys walk to the rest ([S-16955]). The block gap stands between two cells, each then a card of
+  its own. The card is one cell tall (under a head, the head's band more) and keeps that height (`KeepsHeight`); in a
+  taller box the line stays at the top, one cell high. At its least it is as many across as the grid (two; one of text
+  beside's wide cells), a new one its Rows' count across. A row list without icon cells stays the kind's own columns (the
+  forecast's). Tests `HorizontalListTests.S19940_`.
 - **[S-19901]** **A grid's item size** (`ItemMenuLines.IconSize`, the line "Item size": owner, 2026-12-22, WR-119: "Icon size
   should be Item Size"): the desktop's choice as a kind's own setting, Small, Medium, Large, smallest first; a value that is
   none of them is Medium. Tests `ContactsMenuTests.S19914_`.
