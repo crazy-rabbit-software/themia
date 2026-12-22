@@ -25,7 +25,6 @@ public sealed partial class SettingsInputGuardTests
     private static readonly Dictionary<string, string> Components = new(StringComparer.Ordinal)
     {
         ["src/Themia.Sdk.WinUI/Shell/SearchBox.cs"] = "the one search box: a lookup's, the pickers', the gallery's",
-        ["src/Themia.Sdk.WinUI/Widgets/RenameFlyout.cs"] = "the rename of a desktop item, asked on the desktop, no setting",
     };
 
     /// <summary>What still builds an input of its own, each with what takes it off: only shrinks.</summary>
