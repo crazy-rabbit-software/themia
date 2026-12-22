@@ -73,7 +73,6 @@ public sealed class SharedSettingsTests
         ["stockSymbol"] = c => (((StockQuoteConfig)c).Symbol, ((StockQuoteConfig)c).DisplayName) = ("MSFT", "Microsoft"),
         ["stockTimeframe"] = c => (((StockQuoteConfig)c).Range, ((StockQuoteConfig)c).ShowExtendedHours) = (QuoteRange.FiveYears, true),
         ["screenTimePeriod"] = c => ((IScreenTimePeriod)c).Period = ScreenTimePeriod.Month,
-        ["listRows"] = c => ((IKitRows)c).Rows = 17,
         ["listLines"] = c => ((IKitRows)c).Lines = 3,
         ["listDensity"] = c => ((Themia.Sdk.Items.IListDensity)c).Density = ((Themia.Sdk.Items.IListDensity)c).Density == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular,
         ["itemBase"] = c => ((Themia.Sdk.Bases.IItemBase)c).Base = Themia.Sdk.Bases.ItemBase.Tile,
@@ -120,8 +119,6 @@ public sealed class SharedSettingsTests
             }
         }
 
-        // The settings every list has are as many as those kinds are.
-        Assert.True(HeldBy(SharedSettings.ListRows).Length >= 10);
         Assert.Equal(SharedSettings.All.Count, SharedSettings.All.Select(s => s.Key).Distinct().Count());
         Assert.All(SharedSettings.All, s => Assert.Same(s, SharedSettings.Find(s.Key)));
     }
@@ -194,11 +191,10 @@ public sealed class SharedSettingsTests
         // The kinds whose lines read a list only the running host installs: their helpers are checked below.
         string[] hosted = ["brightness", "desktopItem", "disk", "diskRead", "diskWrite", "drive", "driveCapacity", "driveFileSystem", "driveFree", "driveType", "driveUsed", "drives", "gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature"];
 
-        // A line offered only when it changes something (one output device), or only in a look (the calendar's
-        // rows in its agenda, the cores' span in their graphs): the default look of these offers none.
+        // A line offered only when it changes something (one output device): these offer none by default.
         (string Kind, string Key)[] conditional =
         [
-            ("mixer", "audioOutput"), ("volume", "audioOutput"), ("calendar", "listRows"), ("calendar", "listLines"),
+            ("mixer", "audioOutput"), ("volume", "audioOutput"),
         ];
 
         // [S-14703] A single metric's chart look stands under its Trend line only while the trend is Line (MetricFitTests

@@ -23,7 +23,7 @@ actions), `RecentFilesView.cs` (a kit list, [S-7074]: the binding over Recent It
 - **[S-20011]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the
   other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
   `IListLayout` of one kind, its rows, so its Layout tab has no "List type" (root [S-19926]) but **Density** alone
-  (`ListLayoutLines`), and its page has no Content tab: it has no other setting. It stores no rows (`ICardRows`, root
+  (`ListLayoutLines`), and its page has no Content tab: it has no other setting. It stores no rows (`IKitRows`, root
   [S-19929]): a new card stands five files, the dense lists' one natural (WR-19), and its size decides how many are seen; the
   last it reaches is cut by its foot and the rest scroll in. Tests `RecentFilesSizingTests.S20011_`.
 - **[S-11200]** Converted to the sizing ([S-2438]) on the kit's rows contract (`KitSizing`, [S-2440]): its files in their

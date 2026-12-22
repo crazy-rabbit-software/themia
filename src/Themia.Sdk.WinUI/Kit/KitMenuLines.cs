@@ -45,42 +45,19 @@ public static class KitMenuLines
     public static string Items(int count) => Str.Kit_UnitItems.Plural(count);
 
     /// <summary>
-    /// [S-2440] A list that states its rows ([S-2440]): how many rows it shows (1 to 20; dragging its
-    /// bottom edge sets the same) and, where its rows can have a second line (<see cref="IKitRows.OffersLines"/>),
-    /// how many lines each has. [S-19929] A list whose card decides its rows (<see cref="ICardRows"/>) has no Rows line.
+    /// [S-2440] How many lines each row of a list has, where they are the user's (<see cref="IKitRows.OffersLines"/>): one or two.
+    /// There is no line for how many rows it shows (WR-124, [S-20070]): its card's size is that.
     /// </summary>
-    /// <param name="mostLines">[S-11400] The most lines its rows have (3 where a row has a preview).</param>
-    /// <param name="density">
-    /// [S-19903] False for a kind whose Density line stands under its Style picker (WR-114: "how compact a style is should be
-    /// its own menu under the style"): the kind adds <see cref="Density"/> to its style lines itself, one setting in one place.
-    /// </param>
-    public static IEnumerable<SettingsLine> Rows(WidgetMenuLines menu, IKitRows config, int mostLines = 2, bool density = true)
+    public static SettingsLine Lines(WidgetMenuLines menu, IKitRows config)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
-
-        if (config.OffersRows)
-        {
-            yield return WidgetMenuLines.Shared(SharedSettings.ListRows, Count(menu, null, Str.Kit_Rows.Text(), KitSizing.ClampRows(config.Rows), KitSizing.MinRows, KitSizing.MaxRows, 1, v => config.Rows = v));
-        }
-
-        if (config.OffersLines)
-        {
-            (int, string)[] words = [(1, Str.Kit_LinesOne.Text()), (2, Str.Kit_LinesTwo.Text()), (3, Str.Kit_LinesThree.Text())];
-            var most = Math.Clamp(mostLines, 2, KitSizing.MaxLines);
-            yield return WidgetMenuLines.Shared(SharedSettings.ListLines, menu.Choice(
-                null,
-                Str.Kit_Lines.Text(),
-                [.. words.Take(most)],
-                KitSizing.ClampLines(config.Lines, most),
-                v => config.Lines = v));
-        }
-
-        // [S-3590] A list whose style picker holds the density (List, Compact list) has no second line for it.
-        if (density && config is IListDensity { OffersDensity: true, HeldByStyle: false } dense)
-        {
-            yield return Density(menu, dense);
-        }
+        return WidgetMenuLines.Shared(SharedSettings.ListLines, menu.Choice(
+            null,
+            Str.Kit_Lines.Text(),
+            [(1, Str.Kit_LinesOne.Text()), (2, Str.Kit_LinesTwo.Text())],
+            KitSizing.ClampLines(config.Lines),
+            v => config.Lines = v));
     }
 
     /// <summary>

@@ -154,6 +154,6 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
 - **[S-20044]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122, WR-124: "the amount visible is always
   just dictated by the size of the container/widget."): an `IListLayout` of one kind, its rows, so its Layout tab has no
   "List type" (root [S-19926]) but **Density** and its Details card (`ListLayoutLines`, `PartLines`), and the Accounts block is
-  the first card of its Content tab. It stores no rows (`ICardRows`, root [S-19929]): a new card stands six tasks, and its
+  the first card of its Content tab. It stores no rows (`IKitRows`, root [S-19929]): a new card stands six tasks, and its
   size decides how many are seen; the add row stays on its foot and the rest scroll in. A stored `rows` is an unknown key,
   dropped on load; the card keeps its size. Tests `TasksMenuTests.S602_S20044_`, `WidgetSizingTests.S20044_`.

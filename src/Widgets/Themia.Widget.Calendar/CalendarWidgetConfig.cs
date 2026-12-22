@@ -244,7 +244,7 @@ public sealed class CalendarYearConfig : CalendarKindConfig, IHasParts<CalendarY
 /// count ([S-571]) and its rows' lines ([S-11540]); its card decides how many rows are seen ([S-20045]). The calendar's agenda style it was; not a timespan, so a widget of
 /// its own beside the four.
 /// </summary>
-public sealed class CalendarAgendaConfig : CalendarKindConfig, ICardRows
+public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
 {
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Agenda;
@@ -256,7 +256,7 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, ICardRows
     public int AgendaDays { get; set; } = CalendarPeriod.AgendaDefaultDays;
 
     /// <summary>[S-20045] The rows a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
-    int ICardRows.NaturalItems => CalendarSizing.NaturalAgendaRows;
+    int IKitRows.Rows => CalendarSizing.NaturalAgendaRows;
 
     /// <summary>[S-11540] One line a row, or two (the span, where and who on the second).</summary>
     public int Lines { get; set; } = 1;

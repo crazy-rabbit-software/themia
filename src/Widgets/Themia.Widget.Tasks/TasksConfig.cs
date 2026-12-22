@@ -33,12 +33,12 @@ public enum TasksSetting
 /// quietly swapped for another: a widget that names no other says so instead.
 /// </para>
 /// </summary>
-public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, ICardRows, IListLayout, IListDensity, IHasParts<TasksPart>
+public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListLayout, IListDensity, IHasParts<TasksPart>
 {
     /// <summary>[S-20044] The tasks a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = 6;
 
-    int ICardRows.NaturalItems => NaturalItems;
+    int IKitRows.Rows => NaturalItems;
 
     /// <summary>
     /// [S-602] [S-17330] The tasks' density: Compact (one line: the check, the title, the list's name after it under Today, the

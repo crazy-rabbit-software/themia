@@ -29,7 +29,7 @@ public enum HabitsSetting
 /// copying a widget copies the pointer, never a second diverging copy of the history.
 /// </para>
 /// </summary>
-public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>, ICardRows, IListLayout
+public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>, IKitRows, IListLayout
 {
     /// <summary>
     /// The list in the pool, or empty for "not chosen yet" — the widget then takes the device's
@@ -75,7 +75,7 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
     /// <summary>[S-20015] The habits a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = 4;
 
-    int ICardRows.NaturalItems => NaturalItems;
+    int IKitRows.Rows => NaturalItems;
 
     /// <summary>[S-20015] Its second line is its own (the rate, the best run): its own Lines line, shared with no other list.</summary>
     bool IKitRows.OffersLines => false;

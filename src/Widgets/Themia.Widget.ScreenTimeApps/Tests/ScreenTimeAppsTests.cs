@@ -53,8 +53,7 @@ public sealed class ScreenTimeAppsTests
     public void S20013_the_rows_are_the_cards_and_no_setting()
     {
         IKitRows rows = new ScreenTimeAppsConfig();
-        rows.Rows = 12;
-        Assert.Equal((5, false, false), (rows.Rows, rows.OffersRows, rows.OffersLines));
+        Assert.Equal((5, false), (rows.Rows, rows.OffersLines));
         Assert.Empty(new ScreenTimeAppsConfig().Repair());
     }
 

@@ -72,7 +72,7 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   fewer habits leave their rows empty. 300 wide new, at most 520.
   No ladder, no tiers: what a row shows is the config's at every size (`HabitLayout.Plan`).
 - **[S-20015]** **No Rows** (owner, 2026-12-22, WR-124: "the amount visible is always just dictated by the size of the
-  container/widget."): a list of one kind (`IListLayout`) that stores no rows (`ICardRows`, root [S-19929]). Every habit is in
+  container/widget."): a list of one kind (`IListLayout`) that stores no rows (`IKitRows`, root [S-19929]). Every habit is in
   the list, the card's size decides how many are seen, and the add footer stays under them. Its **Lines** stay its own, shared
   with no other list. A stored `rows` is an unknown key and is ignored. Tests `HabitSizingTests.S11530_S20015_`,
   `HabitTrackerMenuTests`.

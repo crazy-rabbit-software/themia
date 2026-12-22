@@ -56,11 +56,11 @@ public sealed class ListLayoutTests
     }
 
     /// <summary>A list of the kit's rows: the one kind, a density, its card's rows.</summary>
-    private sealed class OfRows : IListLayout, IListDensity, ICardRows
+    private sealed class OfRows : IListLayout, IListDensity, IKitRows
     {
         public ItemDensity Density { get; set; } = ItemDensity.Compact;
 
-        public int NaturalItems => 7;
+        public int Rows => 7;
 
         int IKitRows.Lines { get; set; }
 
@@ -173,12 +173,10 @@ public sealed class ListLayoutTests
     [Fact]
     public void S19929_a_list_whose_card_decides_its_rows_has_no_rows_setting()
     {
-        IKitRows rows = new OfRows();
-        rows.Rows = 19;
-        Assert.Equal(7, rows.Rows);
-        Assert.Equal(5, ((IKitRows)new OnTheBase()).Rows);
-        Assert.Empty(KitMenuLines.Rows(new WidgetMenuLines(() => { }), rows, density: false));
-        Assert.False(SharedSettings.ListRows.Holds(new ContactsConfig()));
+        // The rows are the kind's own number, set by nothing: five on the item base unless the kind says otherwise.
+        Assert.False(typeof(IKitRows).GetProperty(nameof(IKitRows.Rows))!.CanWrite);
+        Assert.Equal((7, 5), (((IKitRows)new OfRows()).Rows, ((IKitRows)new OnTheBase()).Rows));
+        Assert.DoesNotContain(SharedSettings.All, s => s.Key == "listRows");
     }
 
     [Fact]

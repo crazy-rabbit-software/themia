@@ -334,14 +334,16 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   of a widget the items should not grow or shrink to fit all the way from the top to the bottom, they should just keep
   their size and the last item will be cutoff to some extent then."; no `ItemStretch`, `OnePathSizingTests.S14810_`).
   Inside its range a kind shows the
-  same parts: what it shows is config (rows, lines, facts, what the items are, a chart's span). **Size and item
+  same parts: what it shows is config (lines, facts, what the items are, a chart's span). **Size and item
   counts follow the card** ([S-14410], owner 2026-11-20: "the size should not be settable, it is set by the size of
   the widget"; "Anything that's just 'how many of the same item' (days, hours, weeks, processes) follows the card's
   size. What the items are (which facts, which span of time a chart covers) stays a setting."): no widget has a Size
   line ([S-2449] retired; a face scales with its card), and no count line for identical items (days, hours, laps,
   columns, tiles) and no stored count: the card shows what its box holds, a resize stores the rect alone ([S-14502]).
-  A list's **Rows** stays a setting (it decides the natural height; a changed Rows puts the card there, [S-14503]). A kit list states its
-  rows (`IKitRows`, `KitSizing`). A view may measure its box to lay out those fixed parts
+  A list has no Rows setting either ([S-19929], [S-20070], owner 2026-12-22, WR-124: "the settings like Rows and People in
+  contacts > settings, should be removed. people should always all be shown, the amount visible is always just dictated by
+  the size of the container/widget."): it holds every item, and its config names only how many rows a new card stands
+  (`IKitRows`, `KitSizing`), never stored. A view may measure its box to lay out those fixed parts
   (`IWidgetSizeAware.ApplySize(WidgetArea)`: a graph's length, where a text wraps, a grid's cells;
   `LayoutMath` for whole lines), never to choose them; costs are line heights, worst-case text lengths.
   There is no legacy sizing, no tier, no ladder, no size class: `OnePathSizingTests` fail on their
@@ -620,7 +622,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   `AccountsLine` (a `SettingsLink`, to the accounts only, [S-3749]), separators between its groups, and marks the line the Set up button
   opens with `WidgetMenuLines.SetsUp` ([S-1862]); `PageRows` maps the one type into the page's row of its kind. An
   Ask or a Confirm is asked in place, in its own card ([S-2351]): never a page of its own. The desktop icon (an own icon's lines, `OwnIconMenu`) and Clock are the references; docs/WIDGET-KIT.md 15 is
-  the guide. A setting several kinds hold (a place, accounts, a drive, a host, a span, Rows) is an
+  the guide. A setting several kinds hold (a place, accounts, a drive, a host, a span, a list's density) is an
   entry of the SDK's `SharedSettings` over a config contract, and its standard line is marked with
   `WidgetMenuLines.Shared` ([S-11750]..[S-11753]); a new kind that holds one implements the contract and
   uses (or marks) that line. **The page of several** ([S-11754], [S-11755], `SelectionPage.Of` in Core,

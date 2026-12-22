@@ -179,10 +179,8 @@ public sealed class WidgetSizingTests
         var copy = (TasksConfig)config.Clone();
         Assert.Equal(Themia.Sdk.Items.ItemDensity.Regular, copy.Density);
 
-        // Its size alone decides how many tasks are seen: setting the contract's rows changes nothing.
-        var rows = (Themia.Sdk.Kit.IKitRows)config;
-        rows.Rows = 12;
-        Assert.Equal((TasksConfig.NaturalItems, false), (rows.Rows, rows.OffersRows));
+        // Its size alone decides how many tasks are seen: a new card stands the kind's own number, none stored.
+        Assert.Equal(TasksConfig.NaturalItems, ((Themia.Sdk.Kit.IKitRows)config).Rows);
     }
 
     [Fact]

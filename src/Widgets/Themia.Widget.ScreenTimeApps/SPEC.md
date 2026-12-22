@@ -46,7 +46,7 @@ sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `T
 - **[S-20013]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the
   other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
   `IListLayout` of one kind, its row items, with one face an item, so its Layout tab has neither "List type" (root [S-19926])
-  nor Density but its Details card. It stores no rows (`ICardRows`, root [S-19929]): a new card stands five items, and its
+  nor Density but its Details card. It stores no rows (`IKitRows`, root [S-19929]): a new card stands five items, and its
   height alone decides how many are seen, with no most (the retired rows' twenty held a taller card at twenty). Tests
   `ScreenTimeAppsTests.S20013_`, `ScreenTimeAppsMenuTests.S20013_`.
 - **[S-11510]** **Its items** ([S-2438], [S-14810]): five on a new card ([S-20013]) at the row base's 60, plus the day's line on

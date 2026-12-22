@@ -15,12 +15,12 @@ namespace Themia.Widget.ScreenTimeApps;
 /// screen-time widget shares live in their own file on this machine ([S-459], [S-3322]). Every property is stored; copy each
 /// in <see cref="Clone"/>.
 /// </summary>
-public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, ICardRows, IListLayout, IHasParts<ScreenTimeAppsPart>
+public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKitRows, IListLayout, IHasParts<ScreenTimeAppsPart>
 {
     /// <summary>[S-20013] The items a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = 5;
 
-    int ICardRows.NaturalItems => NaturalItems;
+    int IKitRows.Rows => NaturalItems;
 
     /// <summary>[S-3321] Day, Week (a new one's) or Month.</summary>
     public ScreenTimePeriod Period { get; set; } = ScreenTimePeriod.Week;

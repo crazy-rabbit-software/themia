@@ -197,10 +197,9 @@ public sealed class RssTests
     [Fact]
     public void S20012_no_rows_are_stored_and_an_unknown_density_is_repaired_and_copied()
     {
-        // [S-19929] The rows are the card's: writing them changes nothing, and none are in the file.
+        // [S-19929] The rows are the card's: none are in the file.
         IKitRows rows = new RssConfig();
-        rows.Rows = 12;
-        Assert.Equal((5, false), (rows.Rows, rows.OffersRows));
+        Assert.Equal(5, rows.Rows);
         Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize((RssConfig)rows, RssJsonContext.Default.RssConfig), StringComparison.Ordinal);
 
         var config = new RssConfig { Density = (Themia.Sdk.Items.ItemDensity)7 };

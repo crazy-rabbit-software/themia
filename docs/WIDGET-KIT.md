@@ -3104,8 +3104,8 @@ outline, one glass body), the content is laid out exactly as alone; there is no 
 - **Layout**: the stored fraction is painted fitted into the sizing on that display (DIP x the
   display's and the widget's scale, plus the gap), anchored top-left, kept in reach. Being shown never
   rewrites the stored rect; a gesture or a config change does.
-- **Config change**: when the sizing changes (a style, a list's Rows), the stored rect is refitted in
-  the same mutation, one undo step; a change that moves only the natural (Rows) puts the card at its new natural
+- **Config change**: when the sizing changes (a style, a list's density), the stored rect is refitted in
+  the same mutation, one undo step; a change that moves only the natural (a gallery grid's Rows) puts the card at its new natural
   (SPEC [S-14503]).
 - **No count is stored**: a resize stores the rect alone; how many of the same item stand is what the card holds
   as it is laid out (SPEC [S-14502]).
@@ -3115,7 +3115,7 @@ outline, one glass body), the content is laid out exactly as alone; there is no 
 ### 17.3 Stating a kind's sizes, step by step
 
 1. **Decide what it shows, as config.** Everything that used to appear with size becomes a setting or
-   goes: rows, lines per row, which facts, a Size (S/M/L). A kind that shows several things that each
+   goes: lines per row, which facts. A kind that shows several things that each
    want their own size is split into small widgets (atoms), each converted alone.
 2. **State the sizing** on the descriptor, `Sizing = c => ...`, from the config only. Measure on the
    family's tokens (`FamilySpace.ContentTop`, `Inset`, `FamilyShape.RowHeight(lines)`,
@@ -3133,14 +3133,15 @@ outline, one glass body), the content is laid out exactly as alone; there is no 
    its view scales the block with the card (`ReadingFit`). How many of the same item it shows (days, hours,
    laps, columns, tiles) is the card's too: the view shows every one its box reaches at their one fixed size (their
    natural in whole cells, `ItemSize.Optimal`, `Count`), the last cut by the card's edge, with no count line in its menu
-   and nothing stored by a resize; what the items are, a chart's span and a list's **Rows** (its natural height) stay
-   settings (SPEC [S-14410], [S-14500], [S-14502], [S-14810]).
-4. **A list**: on the kit, implement `IKitRows` on the config (`Rows` 1..20, default
-   `KitSizing.DefaultRows`; `Lines` 1 or 2; copied in `Clone`, held to range in `Repair`), state
+   and nothing stored by a resize; what the items are and a chart's span stay
+   settings; a list has no Rows setting (SPEC [S-20070], WR-124; [S-14410], [S-14500], [S-14502], [S-14810]).
+4. **A list**: on the kit, implement `IKitRows` on the config (`Rows`, how many a new card stands: the kind's
+   own number, get-only, never stored and never a line, SPEC [S-19929]; `Lines` 1 or 2, copied in `Clone`, held to range in
+   `Repair` where they are the user's) and `IListLayout` for its Layout tab, state
    `Sizing = c => KitSizing.Sizing(choice, addFooter)` where `choice` is the rows as
    drawn (a one-line style has one line), say when its lines are the user's (`IKitRows.OffersLines`,
-   true unless its look draws one line or its lines are fixed) and add `KitMenuLines.Rows(menu, config)`
-   to its lines. An `IKitConfig` passes its rows to the plan by itself (`IKitConfig.Choices`); a view that
+   true unless its look draws one line or its lines are fixed) and add `KitMenuLines.Lines(menu, config)`
+   to its lines then. An `IKitConfig` passes its rows to the plan by itself (`IKitConfig.Choices`); a view that
    plans itself passes `KitChoices.Rows`. The kit then plans one column, its lines, every field it has
    on, at every size; the rows keep their one size, the last one the card reaches cut by its foot; more items scroll
    inside them (SPEC [S-14810]).
