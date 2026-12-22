@@ -34,18 +34,18 @@ public sealed class EmailMenuTests
     private static SettingsLine Line(IEnumerable<SettingsLine> lines, string text) => Assert.Single(lines, l => l.Text == text);
 
     [Fact]
-    public void S19992_S19929_the_page_is_the_gap_then_the_accounts_and_the_folder_no_rows()
+    public void S19992_S19929_the_page_is_the_accounts_the_gap_then_the_folder_no_rows()
     {
         var lines = Build(new EmailConfig());
 
         Assert.Equal(
-            [Str.Items_Gap.Text(), string.Empty, Str.WidgetUi_AccountsLabel.Text(), EmailStr.Email_Folder_Label.Text()],
+            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, Str.Items_Gap.Text(), string.Empty, EmailStr.Email_Folder_Label.Text()],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.Equal(EmailFolders.Listable.Select(f => f.Label()), lines.Lines[^1].Children!.Select(c => c.Text));
 
         // A table has no gap to set.
         Assert.Equal(
-            [Str.WidgetUi_AccountsLabel.Text(), EmailStr.Email_Folder_Label.Text()],
+            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, EmailStr.Email_Folder_Label.Text()],
             Build(new EmailConfig { Style = ItemStyle.Table }).Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
     }
 
@@ -86,10 +86,10 @@ public sealed class EmailMenuTests
     }
 
     [Fact]
-    public void S7512_the_accounts_are_every_mail_account_then_each_one()
+    public void S7512_the_accounts_are_all_of_them_then_each_one()
     {
         var accounts = Line(Build(new EmailConfig()).Lines, Str.WidgetUi_AccountsLabel.Text()).Children!.Where(l => !l.IsSeparator).Select(l => l.Text);
 
-        Assert.Equal([EmailStr.WidgetsB_Settings_Email_Every_Label.Text(), "Work", "Home", Str.WidgetsA_Office_ManageAccounts.Text()], accounts);
+        Assert.Equal([Str.AccountsBlock_All.Text(), "Work", "Home", Str.WidgetsA_Office_ManageAccounts.Text()], accounts);
     }
 }

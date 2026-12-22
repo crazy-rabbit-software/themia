@@ -66,7 +66,5 @@ internal static class ContactsMenu
     }
 
     private static void AccountLine(WidgetMenuLines menu, ContactsBaseConfig config, IReadOnlyList<AccountInfo> accounts)
-        => menu.Lines.Add(WidgetMenuLines.Shared(SharedSettings.ContactAccounts, OfficeMenuLines.Accounts(menu, accounts, Glyphs.Contact,
-            new KitAccountWords(ContactsStr.WidgetsA_Contacts_NoAccount.Text(), ContactsStr.WidgetsA_Contacts_Settings_Every.Text()),
-            config.AccountIds, ids => config.AccountIds = ids)));
+        => menu.Lines.Add(AccountMenuLines.Of(menu, config, accounts));
 }
