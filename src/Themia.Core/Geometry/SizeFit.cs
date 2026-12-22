@@ -305,49 +305,23 @@ public static class SizeFit
     }
 
     /// <summary>
-    /// [S-2447] A config change that changed the sizing: the stored rect fitted into the new one in the
-    /// same mutation (anchored at its top-left, shifted back into reach where that would leave the work
-    /// area); [S-11807] whole grid cells. [S-14503] Where the change moved the sizing's Natural on an axis and left its Min
-    /// and Max there as they were (<paramref name="was"/>, the sizing before: a list's Rows, which decide its natural
-    /// height), the card stands at its new Natural on that axis; [S-20060] where only what it stands on changed
-    /// (<paramref name="ground"/>), only a card still at its old Natural there does: one the user sized keeps its size. Returns
-    /// whether the rect changed.
+    /// [S-2447] [S-20068] What a changed setting does to a card (WR-144, owner, 2026-12-22: "when changing settings the size of
+    /// the widget should generally be kept the same"): it keeps its size wherever its content can stand in it. [S-20069] Only an axis
+    /// the new sizing does not hold moves, to the nearest size that does and no further: under the least it grows to the
+    /// least, over the most of an axis its content fixes it comes down to that; never to a natural size. The top-left
+    /// stays, but where the card would leave its reach ([S-09]) or grow behind a taskbar it was clear of ([S-855]; one the user hung over it may
+    /// stay over it, [S-6608]). [S-11807] Whole grid cells. Returns whether the rect changed.
     /// </summary>
-    public static bool Refit(WidgetInstance widget, ScreenMetrics screen, double scale, WidgetSizing? was = null, bool ground = false)
+    public static bool Refit(WidgetInstance widget, ScreenMetrics screen, double scale)
     {
         ArgumentNullException.ThrowIfNull(widget);
-        var sizing = Of(widget);
-        var limits = Limits(sizing, screen, scale);
-        var stored = widget.Rect;
-        if (limits is not null && was is not null && stored.IsFinite)
-        {
-            var s = double.IsFinite(scale) && scale > 0 ? scale : 1;
-            var old = ground ? Limits(was, screen, scale) : null;
-            bool Follows(AxisLimits? range, double natural, double extent, double stands)
-                => range is null || Lattice.Same(range.Value.Range(natural * s / extent), stands);
-            static bool Moved(double before, double now, double min0, double min1, double max0, double max1)
-                => !Lattice.Same(before, now) && Lattice.Same(min0, min1) && Lattice.Same(max0, max1);
-            if (Moved(was.Natural.Width, sizing.Natural.Width, was.Min.Width, sizing.Min.Width, was.Max.Width, sizing.Max.Width) && Follows(old?.Width, was.Natural.Width, screen.Width, stored.W))
-            {
-                stored = stored with { W = limits.Width.Range(sizing.Natural.Width * s / screen.Width) };
-            }
-
-            if (Moved(was.Natural.Height, sizing.Natural.Height, was.Min.Height, sizing.Min.Height, was.Max.Height, sizing.Max.Height) && Follows(old?.Height, was.Natural.Height, screen.Height, stored.H))
-            {
-                stored = stored with { H = limits.Height.Range(sizing.Natural.Height * s / screen.Height) };
-            }
-
-            // Kept in reach as any rect ([S-09]) where the natural moved it; [S-855] clear of a taskbar it was clear of, so
-            // a card that grows is never pushed behind one (one the user hung over a taskbar may stay over it, [S-6608]).
-            stored = stored == widget.Rect ? stored : GridGeometry.Clamp(stored, screen, GridGeometry.ClearSides(widget.Rect, screen));
-        }
-
-        var shown = Shown(stored, limits, screen);
+        var shown = Shown(widget.Rect, Limits(widget, screen, scale), screen);
         if (shown == widget.Rect)
         {
             return false;
         }
 
+        shown = GridGeometry.Clamp(shown, screen, GridGeometry.ClearSides(widget.Rect, screen));
         widget.Rect = shown;
         return true;
     }
