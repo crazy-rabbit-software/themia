@@ -11,6 +11,7 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Windows.System;
+using static Themia.App.Shell.RowFrame;
 using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;
@@ -52,7 +53,7 @@ internal sealed partial class PageView
 
         // The cards it stands in open (a picker inside one unfolded); on the page itself it is the one card open.
         _nav.AskAt(Nav(_model), at);
-        Opened(at, keys);
+        Ask(at, keys);
     }
 
     /// <summary>
@@ -71,14 +72,14 @@ internal sealed partial class PageView
             return;
         }
 
-        Opened(holder, keys);
+        Ask(holder, keys);
     }
 
     /// <summary>
     /// [S-2351] A section just opened: [S-2361] its card drawn again (alone, after the event that asked), then scrolled into
     /// sight as little as it takes ([S-2347]), the keyboard in it, with its ring where the keys opened it (<paramref name="keys"/>).
     /// </summary>
-    private void Opened(string holder, bool keys) => Redraw(() => Focused(holder, keys));
+    private void Ask(string holder, bool keys) => Redraw(() => Focused(holder, keys));
 
     /// <summary>
     /// [S-2351] The opened section's card, drawn: revealed, the keyboard in its field or on its answer. Opened from the keys,
@@ -257,170 +258,46 @@ internal sealed partial class PageView
     /// </summary>
     private Border AskSection(Asked asked, PageRow row)
     {
-        FrameworkElement part = asked.Question is { } question ? QuestionPart(asked.Key, question) : FieldPart(asked.Key, asked.Edit!, row.Text);
+        var key = asked.Key;
+        var part = asked.Question is { } question
+            ? AskField.Question(key, question, () => Answer(key, question), () => CloseAsk())
+            : AskField.Line(key, asked.Edit!, row.Text, _typed.GetValueOrDefault(key + "#ask"), typed => _typed[key + "#ask"] = typed, typed => Give(key, asked.Edit!, typed), () => CloseAsk());
         var section = Opened(Within(part, row.Level + 1), inside: row.Level > 0);
         section.Tag = asked.Key + "#ask";
         return section;
     }
 
-    /// <summary>
-    /// [S-2351] [S-3721] A line of text asked: the field (what it holds, selected as it opens; its hint while empty) with
-    /// the accept at its end in its own words, greyed while what is typed is refused, and why under the field (nothing
-    /// said while it is only empty). Enter gives it as the accept does; Escape closes it. What is typed outlives a drawing.
-    /// </summary>
-    private StackPanel FieldPart(string key, PageEdit edit, string said)
+    /// <summary>[S-2351] What is typed given: kept, its section closed and the page drawn again; false where it is refused.</summary>
+    private bool Give(string key, PageEdit edit, string typed)
     {
-        var box = new TextBox
+        var answer = _nav.Asks.Accept(key, typed, edit.AllowEmpty, edit.Refuse);
+        if (!answer.Kept)
         {
-            Text = _typed.GetValueOrDefault(key + "#ask") ?? edit.Initial,
-            PlaceholderText = edit.Placeholder,
-            MinHeight = P.Control,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            VerticalContentAlignment = VerticalAlignment.Center,
-            Tag = key + "#field",
-        };
-        AutomationProperties.SetName(box, said);
-
-        var words = edit.Accept ?? Str.Common_Done.Text();
-        var accept = new Button
-        {
-            Content = words,
-            MinWidth = P.ActionLeast,
-            MaxWidth = P.ButtonMost,
-            Height = P.Control,
-            Padding = new Thickness(P.Label, 0, P.Label, 0),
-            Margin = new Thickness(Fluent.Space2, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Top,
-            Tag = key + "#accept",
-        };
-        FluentLayout.ApplyStyle(accept, "AccentButtonStyle");
-        AutomationProperties.SetName(accept, words);
-        Grid.SetColumn(accept, 1);
-
-        var why = CaptionText(string.Empty, critical: true);
-        void Check()
-        {
-            var reason = edit.Reason(box.Text);
-            accept.IsEnabled = reason is null;
-            why.Text = reason ?? string.Empty;
-            why.Visibility = reason is { Length: > 0 } ? Visibility.Visible : Visibility.Collapsed;
+            return false;
         }
 
-        void Give()
+        _typed.Remove(key + "#ask");
+        var holder = _model is { } model ? HolderOf(model, key)?.Key : null;
+        var keys = FromKeys();
+        Do(() => edit.Commit(answer.Text));
+        Rebuild(() =>
         {
-            var answer = _nav.Asks.Accept(key, box.Text, edit.AllowEmpty, edit.Refuse);
-            if (!answer.Kept)
+            if (holder is not null)
             {
-                Check();
-                return;
+                Refocus(new FocusTag(holder + "#head", 0, keys));
             }
-
-            _typed.Remove(key + "#ask");
-            var holder = _model is { } model ? HolderOf(model, key)?.Key : null;
-            var keys = FromKeys();
-            Do(() => edit.Commit(answer.Text));
-            Rebuild(() =>
-            {
-                if (holder is not null)
-                {
-                    Refocus(new FocusTag(holder + "#head", 0, keys));
-                }
-            });
-        }
-
-        box.TextChanged += (_, _) =>
-        {
-            _typed[key + "#ask"] = box.Text;
-            Check();
-        };
-        box.KeyDown += (_, e) =>
-        {
-            switch (e.Key)
-            {
-                case VirtualKey.Enter:
-                    Give();
-                    e.Handled = true;
-                    break;
-                case VirtualKey.Escape:
-                    CloseAsk();
-                    e.Handled = true;
-                    break;
-            }
-        };
-        accept.Click += (_, _) => Give();
-        Check();
-
-        var line = new Grid
-        {
-            ColumnDefinitions =
-            {
-                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
-                new ColumnDefinition { Width = GridLength.Auto },
-            },
-            Children = { box, accept },
-        };
-        return new StackPanel { Spacing = Fluent.Space1, Children = { line, why } };
+        });
+        return true;
     }
 
-    /// <summary>
-    /// [S-2351] [S-3727] An "are you sure?": the question, what goes with it under it in Caption, then its action (the
-    /// accent's, the critical colour's for a danger) and Cancel. Only the action does it; Cancel or Escape closes it.
-    /// </summary>
-    private StackPanel QuestionPart(string key, PageQuestion question)
+    /// <summary>[S-2351] [S-3727] A question's action: done once, its section closed and the page drawn again.</summary>
+    private void Answer(string key, PageQuestion question)
     {
-        var asked = Fluent.Text(FamilyType.Body, "TextFillColorPrimaryBrush");
-        asked.Text = question.Question;
-        asked.TextWrapping = TextWrapping.Wrap;
-        var stack = new StackPanel { Spacing = Fluent.Space1, Children = { asked } };
-        if (question.Detail is { Length: > 0 } detail)
+        if (_nav.Asks.Answer(key))
         {
-            stack.Children.Add(CaptionText(detail));
+            _question = null;
+            Do(question.Done);
+            Rebuild();
         }
-
-        var accept = new Button
-        {
-            Content = question.Accept,
-            MinWidth = P.ActionLeast,
-            MaxWidth = P.ButtonMost,
-            Height = P.Control,
-            Padding = new Thickness(P.Label, 0, P.Label, 0),
-            Tag = key + "#accept",
-        };
-        FluentLayout.ApplyStyle(accept, "AccentButtonStyle");
-        if (question.Danger)
-        {
-            var critical = ThemeBrush.Of("SystemFillColorCriticalBrush", Colors.IndianRed);
-            accept.Resources["AccentButtonBackground"] = critical;
-            accept.Resources["AccentButtonBackgroundPointerOver"] = critical;
-            accept.Resources["AccentButtonBackgroundPressed"] = critical;
-        }
-
-        var cancel = new Button
-        {
-            Content = Str.Common_Cancel.Text(),
-            MinWidth = P.ActionLeast,
-            Height = P.Control,
-            Padding = new Thickness(P.Label, 0, P.Label, 0),
-            Tag = key + "#cancel",
-        };
-        accept.Click += (_, _) =>
-        {
-            if (_nav.Asks.Answer(key))
-            {
-                _question = null;
-                Do(question.Done);
-                Rebuild();
-            }
-        };
-        cancel.Click += (_, _) => CloseAsk();
-
-        stack.Children.Add(new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = Fluent.Space2,
-            Margin = new Thickness(0, Fluent.Space2, 0, 0),
-            Children = { accept, cancel },
-        });
-        return stack;
     }
 }

@@ -1,0 +1,31 @@
+using Microsoft.UI.Xaml;
+
+namespace Themia.App.Shell;
+
+/// <summary>
+/// [S-20121] What an input asks of the page it stands on: the page draws, keeps what is typed between two drawings and places
+/// the keyboard; the input only says when.
+/// </summary>
+internal interface IInputPage
+{
+    /// <summary>The element an input's drag is measured against.</summary>
+    UIElement Ground { get; }
+
+    /// <summary>[S-2302] Why a text typed into a box was not kept, by the box's row's key.</summary>
+    Dictionary<string, string> Refused { get; }
+
+    /// <summary>[S-2308] What is typed in a box that outlives a drawing, by its row's key.</summary>
+    Dictionary<string, string> Typed { get; }
+
+    /// <summary>[S-2361] The same rows drawn again after the event that asked, then <paramref name="after"/>.</summary>
+    void Redraw(Action? after = null);
+
+    /// <summary>A row that goes with an input, drawn at <paramref name="level"/>.</summary>
+    FrameworkElement RowOf(PageRow row, int level, bool first);
+
+    /// <summary>[S-3549] A row's icon button used: it does its thing, or asks first in its card.</summary>
+    void UseTool(PageRow row, PageTool tool, bool inside);
+
+    /// <summary>The keyboard on the head of the row keyed <paramref name="key"/>.</summary>
+    void FocusHead(string key);
+}

@@ -2326,7 +2326,7 @@ View ▾) and the properties menu beside the selection, which are gone with thei
 Core `Settings/SettingsPages.cs` (the pages), `Settings/SettingsRows.cs` (the row vocabulary, the
 cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPage.cs`,
 `Geometry/FlyoutPlacement.cs`; the metrics `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`; App
-`Shell/EditBar.cs`, `Shell/Pages/` (`PageFlyout`, `PageView*`, `PageRows`, `SelectionRows`),
+`Shell/EditBar.cs`, `Shell/Pages/` (`PageFlyout`, `PageView*`, `PageRows`, `SelectionRows`; `Inputs/`, an input a file, [S-20121]),
 `Shell/DesktopWindow.BarMenus.cs` (opening, closing and placing the flyouts, one mechanism),
 `.Properties.cs` (the selection's entry and page), `.Toolbar.cs`, `.SettingsMenu.cs`. Tests
 `SettingsMenuTests` (`S23*`), `EditBarLayoutTests`, `NumberEntryTests`, `ShellTokensTests`.
@@ -2385,6 +2385,13 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   whatever it is: a choice's and a lookup's options (the dot where the level's words start), a colour's swatches and mixer,
   the font and the icon picker, a line of text or a question asked in place; never at the card's edge. Its ground, the
   secondary fill, still runs across the card. Tests `SettingsMenuTests.S20120_`.
+- **[S-20121]** **An input is one component, a file each** (owner, 2026-12-22, WR-128: "creating reusable components and use
+  them instead of implementing it new everywhere. do this for all the settings inputs. all of them."): `Shell/Pages/Inputs/`
+  draws every row kind of the row model ([S-2302]), one component a file (`SwitchField`, `NumberField`, `TextField`, `ChoiceField`,
+  `LookupField`, `ColourField`, `PickerField` for a font or an icon, `CommandField`, `LinkField`, `PartField`, `AskField`), over
+  the one frame of a row (`RowFrame`: icon, name, caption, what stands at its end, the chevron, the level's indent). `PageView`
+  lays them out in cards and is what they ask of (`IInputPage`: what is typed and refused, drawing again, the focus); it
+  builds no input itself.
 - **[S-2306]** Every setting has **exactly one page** (`SettingsMenuTests.S2306_`): every setting line of
   the section builders, Display ▾'s and View ▾'s lines stands once on one page, and the ownership guard
   ([S-3592]) walks the pages, each section a level of its own. A deep link names a row by its key
@@ -3999,7 +4006,7 @@ The Views and Displays pages of the settings window moved onto the edit bar (use
 (the lines, over `IViewsMenuHost` / `IDisplayMenuHost`), `Settings/SettingsPages.cs` (the Views and Display
 pages); App `Shell/DesktopWindow.BarMenus.cs` (the one mechanism every flyout opens, closes and is
 placed by), `Shell/DesktopWindow.ViewsMenu.cs`, `Shell/DesktopWindow.DisplayMenu.cs`,
-`Shell/Pages/`, `Shell/IconPicker.cs`. Tests `ViewsMenuTests`, `DisplayMenuTests`.
+`Shell/Pages/`, `Shell/Pages/Inputs/IconPicker.cs`. Tests `ViewsMenuTests`, `DisplayMenuTests`.
 
 - **[S-3540]** *(Retired by [S-2300], [S-2327] (2026-11-12): Display ▾ and View ▾ are the Display and Views pages; their content is [S-3541]..[S-3545], [S-3549].)*
 - **[S-3541]** *(Retired by [S-2313] (2026-11-15): the Views page is every view's card; nothing acts on "the view shown here".)*
@@ -4099,7 +4106,7 @@ The settings window's Accounts page moved into ⚙ (user request 2026-10-25, ste
 `Settings/SettingsMenu.Accounts.cs` (the lines), `Settings/AccountsMenu.cs` (`IAccountsMenuHost`,
 `AccountsMenuState`, `AccountStatus`), `Settings/AccountForm.cs` (the forms as drafts),
 `Accounts/AccountRules.ImapServerProblem`; App `Services/Accounts/AccountsMenuHost.cs` (the flows over
-the account service), `Shell/Pages/PageView.Rows.cs` (the fields, the masked one, notes written in
+the account service), `Shell/Pages/Inputs/TextField.cs` (the fields, the masked one, notes written in
 place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's categories: SDK
 `Accounts/AccountCategories.cs`, `Accounts/AccountInfo.cs`. Tests `SettingsMenuTests` (`S355x_`, `S3561_`, `S3563_`),
 `AccountFormTests`, `AccountCategoriesTests` (`S3563_`..`S3565_`).
@@ -6731,7 +6738,7 @@ repaired to defaults and logged, never an upgrade. S-1050..S-1059.
 What the settings window (S-1540..S-1559, drawn as Windows 11's Settings app) held that lives on in
 the menus: the colour submenu and the eyedropper, the font picker, the uninstall. The window itself
 is gone ([S-3585]). Owning files: `Shell/ColorChoice.cs`, `Interop/ScreenColorPicker.cs`,
-`Shell/FontPicker.cs`, `Services/Uninstaller.cs`, `Services/DataPurge.cs`, `Core/Settings/UninstallPlan.cs`
+`Shell/Pages/Inputs/FontPicker.cs`, `Services/Uninstaller.cs`, `Services/DataPurge.cs`, `Core/Settings/UninstallPlan.cs`
 (tests: `ColorPresetTests`, `UninstallPlanTests`).
 
 - **[S-1540]** *(Retired by [S-3585]: there are no settings pages. Still true of the app-layout
@@ -15622,7 +15629,7 @@ The icon a view is given, chosen from the whole Segoe Fluent Icons set, and a De
 that puts every widget on the real desktop at its min, natural and max. Owning files: Core
 `Icons/FluentIcons.cs` (+ the generated `FluentIconData.g.cs`, from `scripts/fluent-icons.py`),
 `Icons/IconSearch.cs`, `Model/ShowcaseViews.cs`, `Geometry/SizeFit.cs` (`CheckedAt`); App
-`Shell/IconPicker.cs`, `Shell/Gallery/IconPickerRender.cs`, `Shell/Gallery/ShowcaseCommand.cs`. Tests
+`Shell/Pages/Inputs/IconPicker.cs`, `Shell/Gallery/IconPickerRender.cs`, `Shell/Gallery/ShowcaseCommand.cs`. Tests
 `IconSearchTests`, `ShowcaseViewsTests`.
 
 - **[S-1800]** The picker offers every glyph of the WinUI Gallery's icon list (about 1,500: name, code

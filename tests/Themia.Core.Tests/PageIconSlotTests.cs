@@ -56,9 +56,9 @@ public sealed partial class PageIconSlotTests
     [Fact]
     public void S2377_the_slot_draws_a_glyph_at_the_rows_size_and_never_cuts_what_is_larger()
     {
-        var source = File.ReadAllText(RepoFiles.Source("PageView.Rows.cs"));
+        var source = File.ReadAllText(RepoFiles.Source("RowFrame.cs"));
         var at = source.IndexOf(" IconSlot(UIElement icon)", StringComparison.Ordinal);
-        Assert.True(at >= 0, "PageView has no IconSlot");
+        Assert.True(at >= 0, "RowFrame has no IconSlot");
         var slot = Block(source, at);
 
         Assert.Contains("FontSize = P.IconGlyph", slot, StringComparison.Ordinal);
