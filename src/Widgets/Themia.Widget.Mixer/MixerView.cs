@@ -147,12 +147,12 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         }
     }
 
-    /// <summary>The rows a card of <paramref name="area"/> holds (its config's before it is measured).</summary>
+    /// <summary>The rows a card of <paramref name="area"/> holds (a new one's before it is measured).</summary>
     private int Rows(WidgetArea area)
     {
         if (!area.IsMeasured)
         {
-            return MixerLayout.ClampRows(_config.Rows);
+            return MixerLayout.NewRows;
         }
 
         var row = MixerLayout.Sizing(_config).Min.Height;

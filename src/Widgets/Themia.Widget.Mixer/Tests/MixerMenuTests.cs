@@ -34,8 +34,6 @@ public sealed class MixerMenuTests
             MixerStr.Mixer_Cfg_ActiveLabel.Text(),
             MixerStr.Mixer_Cfg_SystemLabel.Text(),
             null,
-            Str.Kit_Rows.Text(),
-            null,
             MixerStr.WidgetsB_Settings_Mixer_Note.Text(),
         ];
         Assert.Equal(shape, lines.Lines.Select(l => l.IsSeparator ? null : l.Text));

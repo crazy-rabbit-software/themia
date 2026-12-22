@@ -9,7 +9,7 @@ names, grouping, order and writes, [S-1225] the keys, [S-1228] the quiet rows, [
 [S-3251] apps and nothing else, [S-1624] a row's second line).
 
 Owning files: everything in this folder: `MixerModule.cs` (descriptor, view factory, menu lines,
-JSON context), `MixerConfig.cs` (the device, what the list holds, its Style and Rows), `MixerItems.cs` (an app as an item of
+JSON context), `MixerConfig.cs` (the device, what the list holds, its Style), `MixerItems.cs` (an app as an item of
 the bases, its menu, the message base's states), `MixerView.cs` (an `ItemList` over the shared `AudioFeed`; the app's icon
 through the host's `AppIconSource`), `MixerLayout.cs` (its sizing and the quiet rows), `MixerMenu.cs` (its properties-menu
 lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `empty`, `unavailable`), `Localization/Locales/`
@@ -47,18 +47,21 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   rows stand apart. On the bases the button is the controls part's ([S-19760]): on the thin row (30) the 22 square, 4 over and
   under it, so stacked buttons stand 8 apart (were 4: a 24 button in a 28 row); on the row item (60) the 28 slot square. The
   row keeps its height: its style decides it, never the control.
-- **[S-11309]** **A list.** The mixer's **Rows** (1 to 12, a new one 4) is a setting on its menu, after the rows it holds (the
-  shared setting's line); the card follows: Rows decide its natural height, the card shows as many as it reaches and a resize
-  stores none ([S-14500], [S-14502]). The config's rows show the playing apps, the rest a scroll away; the quiet apps fill the
-  rows left ([S-1228], `MixerLayout.Quiet`). Tests `MixerItemsTests.S11309_`, `MixerMenuTests`. The keyboard's cursor is the
+- **[S-20025]** **The card decides how many apps are seen** (owner, 2026-12-22, WR-124: "the amount visible is always just
+  dictated by the size of the container/widget."; root [S-19929]): the mixer has no Rows setting and stores none (an
+  `ICardRows`); a new one stands four apps. Its Style stays a picker of pictures and is no List type (root [S-19926]): a mixer
+  is one kind of list, a stack of sliders, and Thin row and Row are its item's looks ([S-19760]). Tests
+  `MixerItemsTests.S20025_`, `MixerMenuTests`.
+- **[S-11309]** **A list.** The card shows as many apps as it reaches and a resize stores none ([S-14500], [S-14502]): the
+  playing apps, the rest a scroll away; the quiet apps fill the rows left ([S-1228], `MixerLayout.Quiet`). Its Rows setting is
+  retired by [S-20025]. Tests `MixerItemsTests.S11309_`. The keyboard's cursor is the
   list's ring; an item has the item layer's hover. Render `--state sample` (five apps, Edge's two sessions grouped, Discord
   silent, Steam muted), `one`, `three` (62, 100 and 0 %), `six` (one of them muted), `long` (a name past its room).
 - **[S-1235]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Appearance ([S-3723]), then in groups behind dividers: **Output device**
   (the shared search of [S-1222]; only where there is a choice, [S-1236]); which rows the list
   holds, **One row per app** ([S-442]), **Only apps playing now** and **System sounds** ([S-445]);
-  what a row shows is its part `icons`, **App icons**, in the Content card at the top ([S-19003]); how many, **Rows**
-  ([S-11309]); and, as a note, how the keys work ([S-1225]). Its look is the Style picker ([S-19760]); no Lines line.
+  what a row shows is its part `icons`, **App icons**, in the Content card at the top ([S-19003]); and, as a note, how the keys work ([S-1225]). Its look is the Style picker ([S-19760]); no Lines and no Rows line ([S-20025]).
 - **[S-2026]** A click on the card ([S-2000]) opens Windows' Volume mixer page
   (`ms-settings:apps-volume`); the sliders and the mute buttons keep their presses ([S-2004]); the module
   decides it (`MixerModule.Opens`).

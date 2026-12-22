@@ -11,21 +11,18 @@ namespace Themia.Core.Widgets;
 /// </summary>
 public static class MixerLayout
 {
-    /// <summary>[S-11309] The fewest, the most and a new mixer's rows.</summary>
-    public const int MinRows = 1, MaxRows = 12, DefaultRows = 4;
-
-    /// <summary>[S-11309] The rows the config gives, held to <see cref="MinRows"/>..<see cref="MaxRows"/>.</summary>
-    public static int ClampRows(int rows) => Math.Clamp(rows, MinRows, MaxRows);
+    /// <summary>[S-20025] The fewest rows a card stands and a new mixer's.</summary>
+    public const int MinRows = 1, NewRows = 4;
 
     /// <summary>
-    /// [S-11309] [S-19760] The mixer's sizing: its style's list of items with a slider (<see cref="ItemLayout.Sizing(ItemStyle, int, int, ItemShape, ItemCells?, bool)"/>):
-    /// one row at least, its config's rows a new one's natural height, the rows keeping their size ([S-14810]); never narrower
+    /// [S-20025] [S-19760] The mixer's sizing: its style's list of items with a slider (<see cref="ItemLayout.Sizing(ItemStyle, int, int, ItemShape, ItemCells?, bool)"/>):
+    /// one row at least, four a new one's natural height, the rows keeping their size ([S-14810]); never narrower
     /// than an app's lead, the start of its name, the slider's least travel and "100 %" ([S-19744]).
     /// </summary>
     public static WidgetSizing Sizing(MixerConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ItemLayout.Sizing(config.Arrangement, ClampRows(config.Rows), 0, MixerItems.Shape);
+        return ItemLayout.Sizing(config.Arrangement, NewRows, 0, MixerItems.Shape);
     }
 
     /// <summary>

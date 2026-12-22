@@ -44,12 +44,8 @@ internal static class MixerMenu
 
         // [S-446] [S-19003] What a row shows: its parts, each app's icon.
         PartLines.Add<MixerPart, MixerParts>(menu, config);
-        lines.Add(SettingsLine.Separator);
 
-        // [S-11309] How many rows; the card follows. [S-11753] A list's Rows, the shared setting's line. [S-19760] One line or
-        // two is the Style (Thin row or Row), no Lines line.
-        lines.Add(WidgetMenuLines.Shared(SharedSettings.ListRows, KitMenuLines.Count(menu, null, Str.Kit_Rows.Text(), MixerLayout.ClampRows(config.Rows), MixerLayout.MinRows, MixerLayout.MaxRows, 1, v => config.Rows = v)));
-
+        // [S-20025] No Rows line: the card's size is how many apps are seen (WR-124).
         // [S-1225] The keys are found nowhere else.
         lines.Add(SettingsLine.Separator);
         lines.Add(WidgetMenuLines.Note(MixerStr.WidgetsB_Settings_Mixer_Note.Text()));

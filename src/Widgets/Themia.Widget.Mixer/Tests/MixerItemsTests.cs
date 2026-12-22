@@ -42,9 +42,9 @@ public sealed class MixerItemsTests
     [Fact]
     public void S19760_the_style_is_copied_and_offers_no_lines()
     {
-        var copy = (MixerConfig)new MixerConfig { Style = MixerStyle.Row, Rows = 7 }.Clone();
+        var copy = (MixerConfig)new MixerConfig { Style = MixerStyle.Row }.Clone();
 
-        Assert.Equal((MixerStyle.Row, 7), (copy.Style, copy.Rows));
+        Assert.Equal(MixerStyle.Row, copy.Style);
         Assert.False(((IKitRows)copy).OffersLines);
         Assert.Equal(2, ((IStyled)copy).Styles.Count);
     }
@@ -123,11 +123,12 @@ public sealed class MixerItemsTests
     }
 
     [Fact]
-    public void S11309_rows_out_of_range_are_repaired()
+    public void S20025_the_rows_are_the_cards_no_setting_holds_them()
     {
-        var config = new MixerConfig { Rows = 40 };
+        IKitRows rows = new MixerConfig();
+        rows.Rows = 9;
 
-        Assert.NotEmpty(config.Repair());
-        Assert.Equal(MixerLayout.MaxRows, config.Rows);
+        Assert.Equal((4, false), (rows.Rows, rows.OffersRows));
+        Assert.False(SharedSettings.ListRows.Holds(new MixerConfig()));
     }
 }
