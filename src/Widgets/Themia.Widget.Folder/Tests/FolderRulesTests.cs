@@ -287,4 +287,13 @@ public class FolderRulesTests
         Assert.Equal(160, FolderRules.ScrollTo(7, 3, 80, 0, 50));
         Assert.Null(FolderRules.ScrollTo(-1, 1, 30, 0, 100));
     }
+
+    [Fact]
+    public void S20480_a_preview_resolves_to_the_sample_days_user_folder_never_this_pcs()
+    {
+        var sample = Themia.Sdk.Samples.SampleFiles.UserFolder;
+        Assert.Equal(sample, FolderPath.Resolve(string.Empty, sample, FolderRules.SampleExpand).Path);
+        Assert.Equal(sample + @"\Documents", FolderPath.Resolve(@"%UserProfile%\Documents", sample, FolderRules.SampleExpand).Path);
+        Assert.Equal(@"%APPDATA%\Notes", FolderRules.SampleExpand(@"%APPDATA%\Notes"));
+    }
 }

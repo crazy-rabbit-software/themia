@@ -315,4 +315,16 @@ public class SampleDayTests
         Assert.Equal(SampleTasks.Errands.Count(t => t.DueInDays <= 0), due.Count);
         Assert.Contains(due, t => t.Title.Contains(SampleCast.Mia.First, StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void S20480_only_this_processs_sample_folders_are_a_previews_to_list()
+    {
+        var path = Themia.Sdk.Samples.SampleFiles.Write("Held", []);
+        Assert.NotNull(path);
+        Assert.True(Themia.Sdk.Samples.SampleFiles.Holds(path));
+        Assert.True(Themia.Sdk.Samples.SampleFiles.Holds(System.IO.Path.Combine(path, "Archive")));
+        Assert.False(Themia.Sdk.Samples.SampleFiles.Holds(System.IO.Path.Combine(path, "..", "..", "..", "Other")));
+        Assert.False(Themia.Sdk.Samples.SampleFiles.Holds(System.IO.Path.GetTempPath()));
+        Assert.False(Themia.Sdk.Samples.SampleFiles.Holds(string.Empty));
+    }
 }

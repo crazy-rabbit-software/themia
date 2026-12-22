@@ -12,6 +12,10 @@ namespace Themia.Core.Widgets;
 /// </summary>
 public static class FolderRules
 {
+    /// <summary>[S-20480] A stored path's %USERPROFILE% in a preview: the sample day's user folder; any other variable stays as written.</summary>
+    public static string SampleExpand(string path)
+        => (path ?? string.Empty).Replace("%USERPROFILE%", Themia.Sdk.Samples.SampleFiles.UserFolder, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
     /// [S-15777] Where the list scrolls to bring item <paramref name="index"/> into sight (items <paramref name="extent"/>
     /// apart, <paramref name="columns"/> a line, a viewport <paramref name="viewport"/> tall now at <paramref name="offset"/>):
