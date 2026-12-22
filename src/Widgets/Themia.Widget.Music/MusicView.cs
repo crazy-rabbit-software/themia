@@ -5,6 +5,7 @@ using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Picture;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -26,8 +27,11 @@ namespace Themia.App.Widgets;
 /// when the session says something changed; the one thing on a clock is the position, a second while a track plays.
 /// [S-16509] The card lights as one item where a click opens the player; a button or the slider under the pointer lights alone.
 /// </summary>
-internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetKeys, IWidgetTopEdge, IWidgetCorners, IWidgetSizeAware
+internal sealed partial class MusicView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetKeys, IWidgetTopEdge, IWidgetCorners, IWidgetSizeAware, IWidgetInset
 {
+    /// <summary>[S-20055] The item keeps its base's padding; the picture base's picture none.</summary>
+    public ContentInset Inset => _onBase ? ContentInset.Of(MusicFace.Base(_config.Style)) : ContentInset.None;
+
     /// <summary>
     /// [S-16522] The picture base's picture runs to the card's edges: it owns its top edge. [S-16518] The item on its base
     /// stands under the card's top inset as every item does.

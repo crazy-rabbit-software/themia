@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -29,8 +30,11 @@ namespace Themia.App.Widgets;
 /// for its data and hands each read to <see cref="Present"/>; the face, its fit and what a click opens are this base's alone.
 /// </summary>
 public abstract partial class TextView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys,
-    IWidgetCorners, IWidgetAligned, IWidgetSurfaceAware
+    IWidgetCorners, IWidgetAligned, IWidgetSurfaceAware, IWidgetInset
 {
+    /// <summary>[S-20055] Its fill reaches the card's edges, its words stand inside it.</summary>
+    public ContentInset Inset => ContentInset.Face;
+
     private const string Scope = "texts";
 
     private readonly IWidgetHost _host;

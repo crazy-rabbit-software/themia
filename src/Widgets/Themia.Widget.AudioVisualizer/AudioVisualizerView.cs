@@ -7,6 +7,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
@@ -29,8 +30,11 @@ namespace Themia.App.Widgets;
 /// line over it ([S-3204], [S-14265]).
 /// </para>
 /// </summary>
-internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetTopEdge
+internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetTopEdge, IWidgetInset
 {
+    /// <summary>[S-20056] The spectrum is the card's box, its first and last band whole.</summary>
+    public ContentInset Inset => ContentInset.None;
+
     /// <summary>[S-5700] It owns its top edge: the spectrum is drawn to the card's edges.</summary>
     public bool OwnsTopEdge => true;
 

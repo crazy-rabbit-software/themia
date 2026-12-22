@@ -10,6 +10,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
@@ -47,8 +48,11 @@ namespace Themia.App.Widgets;
 /// actually saw: a press it never sees the end of was a widget being dragged, and is discarded.
 /// </para>
 /// </summary>
-internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetOwnsDrags, IWidgetTopEdge
+internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetOwnsDrags, IWidgetTopEdge, IWidgetInset
 {
+    /// <summary>[S-20056] The pad is the card's box: a drawing keeps its place and its ends.</summary>
+    public ContentInset Inset => ContentInset.None;
+
     /// <summary>
     /// [S-14267] [S-5700] The pad is the card from its top edge (owner, 2026-11-19, WR-1: "there should not be a space at the
     /// top"): the card gives it no inset there, as it gives a picture or the spectrum none.

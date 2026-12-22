@@ -42,8 +42,11 @@ namespace Themia.App.Widgets;
 /// what comes next, its time, the event after it and the day's length; the plot is hidden then and the card keeps its top inset.
 /// </para>
 /// </summary>
-internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWidgetTopEdge
+internal sealed partial class SunView : Grid, IWidgetView, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset
 {
+    /// <summary>[S-20056] The plot is the card's box, its ends whole; an item keeps its base's padding.</summary>
+    public ContentInset Inset => SunFace.BaseOf(_config.Style) is { } itemBase ? ContentInset.Of(itemBase) : ContentInset.None;
+
     /// <summary>[S-15812] The plot draws to the card's top edge: the card hands it its whole box; an item on a base does not ([S-19860]).</summary>
     public bool OwnsTopEdge => SunFace.BaseOf(_config.Style) is null;
 

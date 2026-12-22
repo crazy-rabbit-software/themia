@@ -25,7 +25,7 @@ namespace Themia.Widget.ScreenTime;
 /// [S-11503] [S-3333] It joins the view's links: a focused app's time over the period, and its share, stand in place of the
 /// total, its days in place of the days' totals.
 /// </summary>
-internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys
+internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetInset, IWidgetGroundAware
 {
     private readonly IWidgetHost _host;
     private readonly ScreenTimeLinks _links;
@@ -86,6 +86,18 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
         Lay();
     }
 
+    /// <summary>[S-20056] The item keeps its sides' inset; with its graph, the graph keeps the card's box and the words move out.</summary>
+    public ContentInset Inset => _list is null ? ContentInset.None : ContentInset.Rows;
+
+    private WidgetGround _ground;
+
+    /// <summary>[S-20056] On its card, or transparent without padding.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        _ground = ground;
+        Lay();
+    }
+
     public void Detach() => _wiring.Detach();
 
     /// <summary>[S-454] Left / Right step the day (a day period).</summary>
@@ -140,7 +152,10 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
         }
 
         _list?.Size(_area);
-        _graph?.Size(_area);
+        if (_graph is not null)
+        {
+            GraphEdges.Size(_graph, _area, _ground);
+        }
     }
 
     private void Render()
