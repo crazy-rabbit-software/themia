@@ -9,6 +9,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -28,8 +29,23 @@ namespace Themia.App.Widgets;
 /// graph at its baseline (WR-10).
 /// </summary>
 internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware,
-    IWidgetSizeAware, IWidgetContextActions
+    IWidgetSizeAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
 {
+    /// <summary>[S-20055] The item's by its base; [S-20056] with its graph, the graph keeps the card's box and the words move out.</summary>
+    public ContentInset Inset => _config.GraphAt is null ? ContentInset.Of(_config) : ContentInset.None;
+
+    private WidgetGround _ground;
+
+    /// <summary>[S-20056] On its card, or transparent without padding.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        _ground = ground;
+        if (_area.IsMeasured)
+        {
+            ApplySize(_area);
+        }
+    }
+
     /// <inheritdoc />
     public CardOpen? Opens => _config.Shows == StockShows.Stock ? _config.Page() : null;
 
@@ -97,7 +113,11 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void ApplySize(WidgetArea area)
     {
         _area = area;
-        _graphed?.Size(area);
+        if (_graphed is not null)
+        {
+            GraphEdges.Size(_graphed, area, _ground);
+        }
+
         _plain?.Size(area);
     }
 

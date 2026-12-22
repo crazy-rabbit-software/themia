@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -29,8 +30,23 @@ namespace Themia.App.Widgets;
 /// A family subclasses it for its data and hands each read to <see cref="Present"/>; what is drawn, the readings an arrow
 /// compares and what a click opens are this base's alone.
 /// </summary>
-public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetCorners, IWidgetTopEdge
+public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetCorners, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware
 {
+    /// <summary>[S-20055] Its fill reaches the card's edges, its face stands inside it, by its base; [S-20056] a graph keeps the card's box.</summary>
+    public ContentInset Inset => MetricRules.GraphAt(DrawnStyle) is not null ? ContentInset.None : ContentInset.Of(MetricRules.Base(DrawnStyle));
+
+    private WidgetGround _ground;
+
+    /// <summary>[S-20056] The words over a graph move out to the edges of a transparent card.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        _ground = ground;
+        if (_area.IsMeasured)
+        {
+            ApplySize(_area);
+        }
+    }
+
     private const string Scope = "metrics";
 
     private readonly IWidgetHost _host;
@@ -151,7 +167,10 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     {
         _area = area;
         _face?.Size(area);
-        _graphed?.Size(area);
+        if (_graphed is not null)
+        {
+            GraphEdges.Size(_graphed, area, _ground);
+        }
     }
 
     /// <summary>[S-11883] The hover fill reaches the card's edges: it takes the card's corners.</summary>

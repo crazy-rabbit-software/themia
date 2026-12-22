@@ -11,6 +11,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Notes;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
@@ -36,8 +37,11 @@ namespace Themia.App.Widgets;
 /// Status row. It shows the one note at every size; another note is picked from the pill, never from a list beside the text.
 /// </para>
 /// </summary>
-internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge
+internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset
 {
+    /// <summary>[S-20055] The editor pads all four sides itself ([S-14770]).</summary>
+    public ContentInset Inset => ContentInset.Face;
+
     private const string Scope = "notes";
 
     /// <summary>

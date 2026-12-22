@@ -7,6 +7,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -23,8 +24,20 @@ namespace Themia.App.Widgets;
 /// the <see cref="MeterFeed"/>) on the bases its style draws: the item base's item (<see cref="ItemList"/>), the same item over
 /// its graph or with its graph under it (<see cref="ItemGraphFace"/>, [S-17603]). It lays nothing out of its own.
 /// </summary>
-internal sealed partial class PingView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IMeterFace
+internal sealed partial class PingView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IMeterFace, IWidgetInset, IWidgetGroundAware
 {
+    /// <summary>[S-20056] The item keeps its sides' inset; a graph and the gauge keep the card's box and move their words out themselves.</summary>
+    public ContentInset Inset => _list is null ? ContentInset.None : ContentInset.Rows;
+
+    private WidgetGround _ground;
+
+    /// <summary>[S-20056] On its card, or transparent without padding.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        _ground = ground;
+        Lay();
+    }
+
     private readonly IWidgetHost _host;
     private readonly MeterFeed _feed;
 
@@ -123,13 +136,17 @@ internal sealed partial class PingView : Grid, IWidgetView, IWidgetOpens, IWidge
 
     private void Lay()
     {
+        _gauge?.ApplyGround(_ground);
         if (!_area.IsMeasured)
         {
             return;
         }
 
         _list?.Size(_area);
-        _graph?.Size(_area);
+        if (_graph is not null)
+        {
+            GraphEdges.Size(_graph, _area, _ground);
+        }
     }
 
     /// <summary>[S-6330] A reading on the base: the gauge's fill, or the reading's items (with their graph).</summary>

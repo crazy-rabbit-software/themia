@@ -9,6 +9,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -36,8 +37,18 @@ namespace Themia.App.Widgets;
 /// </para>
 /// </summary>
 public abstract partial class IconView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys,
-    IWidgetCorners, IWidgetTopEdge, IWidgetSurfaceAware
+    IWidgetCorners, IWidgetTopEdge, IWidgetSurfaceAware, IWidgetInset, IWidgetGroundAware
 {
+    /// <summary>[S-20055] Its fill reaches the card's edges, its glyph stands inside it.</summary>
+    public ContentInset Inset => ContentInset.Face;
+
+    /// <summary>[S-20056] The status mark stands in the padding round the glyph: on a transparent card, which has none, in the card's own corner.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        var corner = FamilySpace.S1 + (ground == WidgetGround.Transparent ? FamilySpace.Inset : 0);
+        _status.StandAt(corner, corner);
+    }
+
     private const string Scope = "icons";
 
     private readonly IWidgetHost _host;

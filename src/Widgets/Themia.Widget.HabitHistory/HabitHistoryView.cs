@@ -9,6 +9,7 @@ using Themia.Core.Habits;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Message;
@@ -29,8 +30,27 @@ namespace Themia.App.Widgets;
 /// a list and draws what the pool holds, its one write the current period's tick through the pool's write path.
 /// </para>
 /// </summary>
-internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware
+internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
 {
+    /// <summary>[S-20056] The squares stand edge to edge, the first week whole.</summary>
+    public ContentInset Inset => ContentInset.None;
+
+    /// <summary>How far in a habit's name stands over its squares.</summary>
+    private double _nameInset = FamilySpace.Inset;
+
+    /// <summary>[S-20056] A habit's name stands on a transparent card's edge.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        var inset = ground == WidgetGround.Transparent ? 0 : FamilySpace.Inset;
+        if (inset.Equals(_nameInset))
+        {
+            return;
+        }
+
+        _nameInset = inset;
+        Render();
+    }
+
     private readonly IWidgetHost _host;
     private readonly Canvas _heat = new() { Visibility = Visibility.Collapsed, Margin = ListEdge.Margin };
     private readonly List<Border> _heatCells = [];
@@ -236,8 +256,8 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
             {
                 var name = _heatNames[g];
                 name.Text = habits[g].Name;
-                name.Width = Math.Max(0, width - (2 * FamilySpace.Inset));
-                Canvas.SetLeft(name, FamilySpace.Inset);
+                name.Width = Math.Max(0, width - (2 * _nameInset));
+                Canvas.SetLeft(name, _nameInset);
                 Canvas.SetTop(name, ItemSize.OnPixels(y + ((plan.Name - FamilyType.Body.LineHeight) / 2), scale));
                 ToolTipService.SetToolTip(name, habits[g].Name);
                 y += plan.Name;

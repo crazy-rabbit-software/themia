@@ -6,6 +6,7 @@ using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.WinUI;
@@ -24,8 +25,14 @@ namespace Themia.App.Widgets;
 /// gauge base (<see cref="GaugeView"/>, [S-17860]): the index on its arc, the kind's name its one line. The pollutants and pollen are the air facts' atom. The answer comes
 /// through the SDK's <see cref="SkyFeed{TWant, T}"/>, the same the air facts read.
 /// </summary>
-internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContextActions, IWidgetAligned, IWidgetSizeAware
+internal sealed partial class AirQualityView : Grid, IWidgetView, IWidgetContextActions, IWidgetAligned, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
 {
+    /// <summary>[S-20055] The item keeps its sides' inset; [S-20056] the gauge takes its own back.</summary>
+    public ContentInset Inset => _config.Style == AirQualityStyle.Gauge ? ContentInset.None : ContentInset.Rows;
+
+    /// <summary>[S-20056] On its card, or transparent without padding.</summary>
+    public void ApplyGround(WidgetGround ground) => _gauge.ApplyGround(ground);
+
     /// <summary>[S-12481] The problem glyph ([S-7042]) over the content's top end.</summary>
     private readonly KitStatus _status;
 
