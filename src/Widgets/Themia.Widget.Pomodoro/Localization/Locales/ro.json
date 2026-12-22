@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "Urmează: {phase} {time}",
   "widgetsC.pomodoro.pause": "Pauză",
   "widgetsC.pomodoro.skip": "Treci la faza următoare",
-  "widgetsC.pomodoro.start": "Pornește",
-  "widgetsC.pomodoro.minutesUnit": " min"
+  "widgetsC.pomodoro.start": "Pornește"
 }

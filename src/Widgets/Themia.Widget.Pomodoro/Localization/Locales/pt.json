@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "Próximo: {phase} {time}",
   "widgetsC.pomodoro.pause": "Pausar",
   "widgetsC.pomodoro.skip": "Pular para a próxima fase",
-  "widgetsC.pomodoro.start": "Iniciar",
-  "widgetsC.pomodoro.minutesUnit": " min"
+  "widgetsC.pomodoro.start": "Iniciar"
 }

@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "அடுத்து: {phase} {time}",
   "widgetsC.pomodoro.pause": "இடைநிறுத்து",
   "widgetsC.pomodoro.skip": "அடுத்த கட்டத்துக்குத் தாவு",
-  "widgetsC.pomodoro.start": "தொடங்கு",
-  "widgetsC.pomodoro.minutesUnit": " நிமி"
+  "widgetsC.pomodoro.start": "தொடங்கு"
 }

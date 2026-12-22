@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "ถัดไป: {phase} {time}",
   "widgetsC.pomodoro.pause": "หยุดชั่วคราว",
   "widgetsC.pomodoro.skip": "ข้ามไปยังช่วงถัดไป",
-  "widgetsC.pomodoro.start": "เริ่ม",
-  "widgetsC.pomodoro.minutesUnit": " นาที"
+  "widgetsC.pomodoro.start": "เริ่ม"
 }

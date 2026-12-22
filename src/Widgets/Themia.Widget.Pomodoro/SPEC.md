@@ -111,11 +111,15 @@ from the tests that pinned them under those numbers, which are the root's geomet
   says nothing about it (and, as run state is the instance's, race the same widget on another monitor).
   The next flip, a skip or a reset loads the stored length again; a changed length in the menu while
   stopped does too.
+- **[S-20395]** **Its amounts are the shared inputs** (WR-129): a phase's Duration is a length of time (typed with its unit, or
+  with - and +), said on the phase's line as in its box ("25 min", "1h 30m"); Alarm volume is a slider, 0 to 100 % in tens. A
+  phase's line is known by its place, so the one open stays open as its length is stepped, and opens alone.
+  Tests `PomodoroMenuTests.S20395_`, `S8110_`.
 - **[S-8110]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page and no Size ([S-8117]). **Phases** ([S-8112]: the menu's editable list,
   [S-3729]): each phase a line of its name and length ("Focus · 25 min"), dragged or Ctrl+Up / Down to
   reorder ([S-3732]), opening Rename… (a name of its own; cleared, the kind's), **Kind** (Focus, Short
-  break, Long break), **Duration** (typed, 1–180 min, [S-3726], the clamped length at the end of the line;
+  break, Long break), **Duration** (a length of time, 1–180 min, root [S-20125], [S-20395];
   not "Length", Motion's word, [S-3592]) and Remove (greyed on the last phase); then Add a focus phase,
   Add a short break and Add a long break (R8's "Add a …"), each at its classic length, greyed at 16.
   **Repeat the phases** ([S-8114]), a switch. Under a divider **Alarm

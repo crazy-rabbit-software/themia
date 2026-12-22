@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "Danach: {phase} {time}",
   "widgetsC.pomodoro.pause": "Anhalten",
   "widgetsC.pomodoro.skip": "Zur nächsten Phase springen",
-  "widgetsC.pomodoro.start": "Starten",
-  "widgetsC.pomodoro.minutesUnit": " Min."
+  "widgetsC.pomodoro.start": "Starten"
 }

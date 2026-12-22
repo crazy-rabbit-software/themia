@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "ቀጣይ፦ {phase} {time}",
   "widgetsC.pomodoro.pause": "ለአፍታ አቁም",
   "widgetsC.pomodoro.skip": "ወደ ቀጣዩ ደረጃ ዝለል",
-  "widgetsC.pomodoro.start": "ጀምር",
-  "widgetsC.pomodoro.minutesUnit": " ደቂቃ"
+  "widgetsC.pomodoro.start": "ጀምር"
 }

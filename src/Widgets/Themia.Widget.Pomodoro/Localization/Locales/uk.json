@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "Далі: {phase} {time}",
   "widgetsC.pomodoro.pause": "Пауза",
   "widgetsC.pomodoro.skip": "Перейти до наступної фази",
-  "widgetsC.pomodoro.start": "Почати",
-  "widgetsC.pomodoro.minutesUnit": " хв"
+  "widgetsC.pomodoro.start": "Почати"
 }

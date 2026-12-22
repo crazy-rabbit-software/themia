@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "తదుపరి: {phase} {time}",
   "widgetsC.pomodoro.pause": "పాజ్ చేయి",
   "widgetsC.pomodoro.skip": "తదుపరి దశకు దాటవేయి",
-  "widgetsC.pomodoro.start": "ప్రారంభించు",
-  "widgetsC.pomodoro.minutesUnit": " నిమి"
+  "widgetsC.pomodoro.start": "ప్రారంభించు"
 }

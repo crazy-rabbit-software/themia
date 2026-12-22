@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "بعدی: {phase} {time}",
   "widgetsC.pomodoro.pause": "توقف",
   "widgetsC.pomodoro.skip": "رفتن به مرحله بعد",
-  "widgetsC.pomodoro.start": "شروع",
-  "widgetsC.pomodoro.minutesUnit": " دقیقه"
+  "widgetsC.pomodoro.start": "شروع"
 }

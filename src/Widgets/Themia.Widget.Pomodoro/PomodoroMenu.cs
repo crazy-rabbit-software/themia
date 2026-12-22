@@ -45,7 +45,7 @@ internal static class PomodoroMenu
 
         if (config.Offers(SoundSetting.Volume))
         {
-            menu.Lines.Add(menu.Number(Glyphs.Volume, PomodoroStr.Pomodoro_AlarmVolume_Label.Text(),
+            menu.Lines.Add(menu.Slider(Glyphs.Volume, PomodoroStr.Pomodoro_AlarmVolume_Label.Text(),
                 config.EffectiveVolume, 0, 100, VolumeStep, value => string.Create(CultureInfo.InvariantCulture, $"{value}%"),
                 value =>
                 {
@@ -90,12 +90,15 @@ internal static class PomodoroMenu
                         [.. kinds.Select(kind => (kind, PomodoroCycle.KindLabel(Strings.Current, kind)))],
                         phase.Kind,
                         value => phase.Kind = value),
-                    menu.Number(Glyphs.Timer, PomodoroStr.Pomodoro_Phase_Duration.Text(),
-                        phase.EffectiveMinutes, PomodoroConfig.MinMinutes, PomodoroConfig.MaxMinutes, 1, Minutes, value => phase.Minutes = value),
+                    menu.Duration(Glyphs.Timer, PomodoroStr.Pomodoro_Phase_Duration.Text(),
+                        phase.EffectiveMinutes, PomodoroConfig.MinMinutes, PomodoroConfig.MaxMinutes, 1, DurationUnit.Minutes, value => phase.Minutes = value),
                 ],
                 AddLines = [.. adds.Select(add => menu.Command(Glyphs.Add, add.Item2.Text(), () => config.Phases.Add(PomodoroPhaseSpec.Of(add.Item1))))],
                 Max = PomodoroConfig.MaxPhases,
                 Min = 1,
+
+                // Its line says its length, and a cycle has several "Focus · 25 min".
+                ByPlace = true,
             });
     }
 
@@ -117,8 +120,8 @@ internal static class PomodoroMenu
         return true;
     }
 
-    /// <summary>"25 min".</summary>
-    internal static string Minutes(int minutes) => $"{minutes}{PomodoroStr.WidgetsC_Pomodoro_MinutesUnit.Text()}";
+    /// <summary>[S-20395] "25 min", "1h 30m": as the phase's own Duration says it.</summary>
+    internal static string Minutes(int minutes) => DurationEntry.Format(minutes, DurationUnit.Minutes);
 
     /// <summary>The player is single-flight: a new pick restarts the cue rather than stacking copies.</summary>
     private static void Preview(PomodoroConfig config)

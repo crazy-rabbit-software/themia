@@ -8,6 +8,5 @@
   "widgetsC.pomodoro.next": "Επόμενο: {phase} {time}",
   "widgetsC.pomodoro.pause": "Παύση",
   "widgetsC.pomodoro.skip": "Μετάβαση στην επόμενη φάση",
-  "widgetsC.pomodoro.start": "Έναρξη",
-  "widgetsC.pomodoro.minutesUnit": " λεπ."
+  "widgetsC.pomodoro.start": "Έναρξη"
 }
