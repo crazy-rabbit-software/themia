@@ -51,10 +51,10 @@ public static class NotificationsSpec
 
     /// <summary>
     /// [S-4401] The kit items for <paramref name="items"/>, in the list's order. [S-20437] What the head's search reads is here:
-    /// the title, and the app's name and the text as the subtitle (the item base draws its own, <see cref="Item"/>).
+    /// the title, the app's name and the whole text (the item base draws its own, <see cref="Item"/>).
     /// </summary>
     public static IReadOnlyList<KitItem> Items(IReadOnlyList<NotificationItem> items, bool byApp)
-        => [.. Ordered(items, byApp).Select(item => new KitItem(Id(item), item.Title, Subtitle: $"{App(item)} {item.Body}", When: KitWhen.Instant(item.Arrived)))];
+        => [.. Ordered(items, byApp).Select(item => new KitItem(Id(item), item.Title, When: KitWhen.Instant(item.Arrived), Search: $"{item.Title} {App(item)} {item.Body}"))];
 
     /// <summary>
     /// [S-16970] A notification as an item at <paramref name="now"/>: its app's icon (the bell until it comes, [S-2271]), its title
