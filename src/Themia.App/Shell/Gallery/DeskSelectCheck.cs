@@ -53,7 +53,8 @@ internal static partial class DeskSelectCheck
         "desk-select",
         "<out.txt> [--locked] [--twice] [--glass] [--icon-layout below|beside|icononly] [--fence grid|list|horizontal] [--live]",
         """
-        the locked desktop's one selection through a real host and surface, PASS or FAIL [S-12954]: the host's gestures
+        the locked desktop's one selection through a real host and surface, PASS or FAIL [S-12954]: an icon begun in every look a
+        fence gives one and changed to every other, none an error card [S-19951]; the host's gestures
         (Ctrl+press on every card, a band, a click, Ctrl+click and Shift+click on two desktop items of one name [S-5510]),
         the several cards' frame [S-14310], Delete outside edit mode [S-14320], a card's menu [S-14321]; an icon moved into the
         fence and one on the free desktop, drawn mid-move to <out>.move-fence.png / .move-fence-icon.png / .move-free.png
@@ -225,6 +226,7 @@ internal static partial class DeskSelectCheck
 
             if (!live)
             {
+                CheckLooks(surface, report);
                 foreach (var name in cards)
                 {
                     var picked = surface.CardFor(items[Index(name)].Widget.Id) is { } card && surface.DeskPick(card, ctrl: true, shift: false);
