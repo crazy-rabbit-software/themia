@@ -23,6 +23,8 @@
           "config": {
             "kind": "folder",
             "style": "details",
+            "iconLayout": "Below",
+            "iconSize": "Small",
             "path": "D:\\Projects\\Themia",
             "navigation": "Navigate",
             "clickMode": "Single",
@@ -60,6 +62,8 @@
           "config": {
             "kind": "folder",
             "style": "grid",
+            "iconLayout": "Beside",
+            "iconSize": "Large",
             "path": "%USERPROFILE%\\Pictures",
             "navigation": "Explorer",
             "clickMode": "Double",
@@ -95,7 +99,9 @@
           "scale": 1,
           "config": {
             "kind": "folder",
-            "style": "icons",
+            "style": "grid",
+            "iconLayout": "IconOnly",
+            "iconSize": "Medium",
             "path": "",
             "navigation": "Explorer",
             "clickMode": "Double",

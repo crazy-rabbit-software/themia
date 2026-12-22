@@ -161,25 +161,27 @@ public sealed class FolderBrowserTests
     // ---- the layout and the sizing ----------------------------------------------------------------
 
     [Theory]
-    [InlineData(FolderStyle.Grid, 330, true, 4)]
-    [InlineData(FolderStyle.Icons, 330, false, 6)]
-    [InlineData(FolderStyle.Grid, 560, true, 7)]
-    [InlineData(FolderStyle.Grid, 300, true, 3)]
-    [InlineData(FolderStyle.Grid, 600, true, 7)]
-    public void S11203_S14816_cells_are_the_family_s_32_at_every_width_and_more_room_shows_more_whole_columns_of_them(FolderStyle style, double width, bool named, int columns)
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below, 330, 5, 60, 90)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below, 560, 9, 60, 90)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below, 300, 5, 60, 90)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.IconOnly, 330, 6, 50, 50)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Beside, 330, 2, 160, 40)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Below, 330, 4, 80, 100)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Below, 330, 2, 130, 150)]
+    public void S19962_S14816_a_grids_cells_are_desktop_icon_cells_and_more_room_shows_more_whole_columns_of_them(DesktopIconSize size, DesktopIconLayout layout, double width, int columns, double across, double down)
     {
-        var plan = FolderLayout.Plan(new WidgetArea(width, 300), new FolderConfig { Style = style }, 20, true, false, false);
+        var plan = FolderLayout.Plan(new WidgetArea(width, 300), new FolderConfig { Style = FolderStyle.Grid, IconSize = size, IconLayout = layout }, 20, true, false, false);
         var grid = plan.Grid!.Value;
 
-        Assert.Equal(32, grid.Icon);
-        Assert.Equal(named, grid.Named);
+        Assert.Equal(DesktopCell.Icon(size), grid.Icon);
+        Assert.Equal(layout != DesktopIconLayout.IconOnly, grid.Named);
         // [S-14816] The cells wrap a list: whole columns only, the room past the last one (less than a cell) left at the right
         // (owner, 2026-11-23: "Fixed size, gap at right"), never a column cut on every line.
         Assert.Equal(columns, grid.Columns);
         Assert.True(grid.Left(grid.Columns) <= width);
         Assert.True(width - grid.Left(grid.Columns) < grid.Width);
-        // [S-14816] A cell's box: its lead and name with 8 round them, in whole grid cells, from the card's left edge.
-        Assert.Equal(named ? (80.0, 70.0) : (50.0, 50.0), (grid.Width, grid.Height));
+        // [S-19962] A cell's box is the desktop's own cell in whole grid cells.
+        Assert.Equal((across, down), (grid.Width, grid.Height));
     }
 
     [Theory]
@@ -225,9 +227,22 @@ public sealed class FolderBrowserTests
         // free from its least to 640 ([S-11203]), every cell between.
         var list = FolderLayout.Sizing(new FolderConfig());
         Assert.Equal((new SizeDip(220, 60), new SizeDip(300, 30 + (8 * 30)), new SizeDip(800, 640)), (list.Min, list.Natural, list.Max)); // [S-15790] its least one row
-        // The grid's lines of cells of 70 (68 in whole cells): four nearest 280; its least one line.
+        // The grid's lines of cells of 90 (84 in whole cells): three nearest 280; its least one line.
         var tiles = FolderLayout.Sizing(new FolderConfig { Style = FolderStyle.Grid });
-        Assert.Equal((30 + 70, 30 + (4 * 70)), (tiles.Min.Height, tiles.Natural.Height));
+        Assert.Equal((30 + 90, 30 + (3 * 90)), (tiles.Min.Height, tiles.Natural.Height));
+
+        // [S-19962] Larger cells and names beside them: never narrower than one whole cell, whatever the item style and size.
+        foreach (var layout in Enum.GetValues<DesktopIconLayout>())
+        {
+            foreach (var size in Enum.GetValues<DesktopIconSize>())
+            {
+                var config = new FolderConfig { Style = FolderStyle.Grid, IconSize = size, IconLayout = layout };
+                var sizing = FolderLayout.Sizing(config);
+                Assert.Empty(sizing.Problems());
+                Assert.True(FolderLayout.Plan(new WidgetArea(sizing.Min.Width, 300), config, 20, true, false, false).Grid!.Value.Width <= sizing.Min.Width);
+            }
+        }
+
         Assert.Empty(list.Problems());
 
         // The table's least: the insets, the lead, the name and every column with its gap (492 for the defaults), in whole cells.

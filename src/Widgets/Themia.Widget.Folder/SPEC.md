@@ -1,6 +1,6 @@
 # Folder
 
-The module `folder` ([S-6911]): a folder on this PC as a small Windows 11 file browser, in four styles,
+The module `folder` ([S-6911]): a folder on this PC as a small Windows 11 file browser, in three kinds of list,
 with Explorer's selection, keys, menus, file operations, clipboard and drag and drop. Original:
 `widgets/office/folder` on `main` (SPEC S-01..S-67). Its tags are this file's alone; the root `SPEC.md`
 holds what it shares and reads of the host, with their root tags: the search's extensions and the
@@ -30,7 +30,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-1320]** Settings (orig. S-14..S-24, S-58), one config for every style ([S-4121]): `Path` (empty = profile),
   `Columns` (ordered; default Size, Modified, Type; `Repair` drops unknown/repeats loudly),
   `Navigation` Explorer/Navigate, `ClickMode` (`ItemClickMode`, default Double), `Sort`/`Descending`,
-  `ShowHidden`, `ShowExtensions` (default off), `Style`. `ShowDetail`/`MaxCount`, and since [S-4121] `View`, `StretchTiles`,
+  `ShowHidden`, `ShowExtensions` (default off), `Style`, a Grid's `IconLayout` and `IconSize` ([S-19962]). `ShowDetail`/`MaxCount`, and since [S-4121] `View`, `StretchTiles`,
   `Filter` and `FoldersFirst`, are gone (no compatibility); so are `ItemSize` (rows of 24/28/32/40) and `TileSize`
   (tiles of 80/110/150) since the family's rows and cells decide their size ([S-6704], [S-6713]; group G6 2026-10-29).
 - **[S-1323]** Layout (`FolderLayout.Plan`, on the family's blocks): over the items, as the config says
@@ -42,10 +42,9 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   (the icon at 28, the name over the file's type, the date at the end). Details' rows are the item base's table row, one line of 28
   (root [S-16976], `ItemView` in Table): the file's own 16 icon as the lead, the name primary as its title taking what the row leaves, every
   chosen column a cell of the row (`Item.Cells`, `ItemTable.Cells`: Body secondary, each its worst-case width, 12 apart; none dropped for
-  want of room), the titles over the same columns. No row of the widget's own. Grid and Icons are Row.Cell grids ([S-6713],
-  `RowRules.Cells`): the icon (or the picture's thumbnail) 32 at every width, Grid's name one
-  Caption line under it (the whole name on selection, [S-6629]), Icons the icon alone; each cell's box one size (80 × 70
-  named, 50 × 50 icons) from the card's left edge, touching; the entries run into lines, so only the whole columns the
+  want of room), the titles over the same columns. No row of the widget's own. The Grid's are desktop icon cells
+  ([S-19962]): the icon (or the picture's thumbnail) at the folder's item size, its name by its item style (the whole name on
+  selection, [S-6629]); each cell's box one size (60 × 90 in a new Grid) from the card's left edge, touching; the entries run into lines, so only the whole columns the
   width holds, the room past the last (less than a cell) left at the right edge ([S-16438], owner 2026-11-23: "Fixed size,
   gap at right"; never a column cut on every line), the lines from the items' top to the card's foot, the last in sight
   cut by it ([S-14816]); the rest scrolls under the fade.
@@ -56,13 +55,13 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   wide and 160..640 high (`FolderLayout.Sizing`; the list and the table step by a row of whole cells, [S-14102]), and is the one kind where more room shows more of the user's
   own entries, as a window does (more rows, more columns of cells; the rest scrolls). What stood or fell with
   the box is a setting under Style, each on or off: **Path** (its part `path`, off) and in List **Date modified** (its part `date`, on; the other
-  styles do not offer it), both in the Details card over it ([S-19017]), and in Details **Column
+  kinds do not offer it), both in the Details card over it ([S-19017]), and in Details **Column
   titles** (on). Each style states its own natural size and least: the
-  list, the grid and the icons 300 wide, Details its least width and 60 more, its least the insets, the 16
+  list and the grid 300 wide (a grid of wider cells its one cell at least), Details its least width and 60 more, its least the insets, the 16
   lead, a name of 120 and every chosen column with its 12 (492 for Size, Modified, Type) in whole cells (500); a new
   one's height what stands over the items (`FolderLayout.OverOf`, whole cells) and the whole items at their pitch
-  (`FolderLayout.ItemPitch`: a row of 30, a Regular row of 60, a cell's box of 70 or 50) nearest 280 (the list and
-  Details 280, the grid 250, the icons 290); its least height what stands over the items and one item. Every size of
+  (`FolderLayout.ItemPitch`: a row of 30, a Regular row of 60, a new Grid's cell of 90) nearest 280 (the list 270,
+  the grid 300); its least height what stands over the items and one item. Every size of
   every style is whole grid cells (WR-6: "incrementable in steps of one"; the audit of 2026-12-09 found 300 × 276 and
   492 × 100). No tier
   decides anything: the path at Expanded × Expanded, the columns that fit, the 48 cells and the list's date
@@ -70,14 +69,13 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-14102]** **The folder's rows reach its foot** ([S-14500]): in the list and the table the path and
   the titles are bands of whole cells under the head (`FolderLayout.CrumbBand`, `HeaderBand`,
   `Over`), the rows run from right under them to the card's foot edge, as many as the room holds at their optimal,
-  stretched to fill it, and the card takes every grid cell (how many show is the box's, as a window's). The grid's and the icons' cells keep
+  stretched to fill it, and the card takes every grid cell (how many show is the box's, as a window's). The grid's cells keep
   their inset. Tests the folder's `S14102_`.
 - **[S-6411]** The rightmost column ends at the row's right inset, the same as the head's search icon, at
   every width and in every style (user report 2026-10-16: from 400 DIPs the list put Size last, blank for
   every folder, so the dates stopped a column short of the edge). The list has one value, the date modified,
   end-aligned as every item's end; in Details the last column, whatever it is, is drawn from the right
-  of its slot, its title included (`FolderColumns.AlignsRight(column, last)`). Grid and Icons share the row's
-  width out between their cells ([S-1323]).
+  of its slot, its title included (`FolderColumns.AlignsRight(column, last)`). The Grid's cells keep their size ([S-1323]).
 - **[S-1326]** The head's parts ([S-6710], [S-18820], `FolderLayout.Header`): after the folder's name at most two 24 buttons —
   Back and Up in navigate mode (the disabled role when they cannot go), else Sort (none in Details, whose column titles
   sort) — the git badge as its informing label (List and Details) and the busy ring, folded by the tool line's rule, then
@@ -146,14 +144,14 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   ("7" and "007", "README" and "readme") get one fixed ordinal order. Folders stay first, and the name is the
   tie-break of the date and size sorts too.
 - **[S-1339]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
-- **[S-4120]** *(Retired: one widget kind per layout; they are one kind with four styles, [S-4123].)*
+- **[S-4120]** *(Retired: one widget kind per layout; they are one kind with its styles, [S-4123].)*
 - **[S-4121]** Each style shows only what it draws (user decision 2026-10-12;
   `FolderConfig.ShownSettings`, [S-6070]), and the config holds the union, a style ignoring the rest (`Extensions`,
   `DetailColumns` read a neutral value where the style draws none). Every
-  style: the folder, Open files with (double / single click), Open folders (Explorer / inside the
-  widget), Show hidden items. List: file extensions, Sort by + Reverse. Details: columns, file extensions; no sort
-  row (its column titles sort, saved). Grid: file extensions, Sort by + Reverse. Icons: Sort by + Reverse; no
-  extensions (it draws no names; a rename there edits the stem). Picking
+  kind: the folder, Open files with (double / single click), Open folders (Explorer / inside the
+  widget), Show hidden items. List: file extensions, Sort by + Reverse. Table: columns, file extensions; no sort
+  row (its column titles sort, saved). Grid: file extensions, Sort by + Reverse; with icons alone no
+  extensions (it draws no names; a rename there edits the stem). Over these stand the kind's own lines, every list's ([S-19961]). Picking
   another style builds the menu again ([S-6071]); these lines stand under Style ([S-1337]). Retired for every style: the stored keyword filter (the
   head's search covers it), Folders first (always on), Stretch tiles (tiles keep their height), and with group G6 the
   Row size and the Tile size (the family's rows and cells, [S-1320]).
@@ -169,16 +167,27 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   refused with the reason, never repaired; empty means the user folder) and **Show hidden items**;
   then **Open items with** (Double / Single click) and **Open folders** (In Explorer / Inside the widget).
   (Tests `FolderPropertiesMenuTests`.)
-- **[S-4122]** Debug renders: `--render widget Folder <out> --style list|details|grid|icons --state web|wallpapers`
+- **[S-4122]** Debug renders: `--render widget Folder <out> --style list|details|grid --state web|wallpapers`
   lists `%WINDIR%\Web` or its Windows wallpapers (read-only) instead of the profile; its menu's
   lines are drawn by `--render editbar` (`props-*-folder-*.png`).
 - **[S-4123]** One kind, **Folder** (`Folder`, 17, `FolderConfig`, `folder`, 300×280, glyph E8B7), with
-  four styles ([S-6000]; `FolderStyle`, stored as `"style"`, menu order): **List** (the default,
-  E8B7), **Details** (F12B FolderHorizontal), **Grid** (ECA5 Tiles) and **Icons** (F0E2 GridView).
+  three kinds of list as its styles ([S-6000], [S-19961]; `FolderStyle`, stored as `"style"`, menu order): **List** (the
+  default), **Table** (stored `details`, its name until 2026-12-22) and **Grid**. The **Icons** style is a Grid whose item style is
+  Icon only since then; a stored `icons` is an unknown name and becomes a List at load, said ([S-6004]; no migration).
   One view (`FolderView`) reads the style from its config: a change re-lays and re-draws what is in
   hand, the listing, selection and history kept. Folder details, Folder grid and Folder icons were
   kinds of their own (114..116); a state file holding one drops that widget at load ([S-1050]).
   Their names still find the folder in search ([S-943]).
+- **[S-19961]** **Its Layout tab is every list's** (owner, 2026-12-22: "now go ahead and apply this to all the other list widgets as
+  well"; `IListLayout`, `ListLayoutLines`): List type (List, Table, Grid, in every list's words and glyphs), under it the kind's
+  lines: a List's Density, a Table's Column titles, a Grid's Item style and Item size; then the folder's own: its Details card,
+  a Table's columns, Show file extensions, Sort by. No Horizontal list: its scroll, realising and keys walk down only.
+  Tests `FolderPropertiesMenuTests.S11203_S19017_S18820_S19961_`.
+- **[S-19962]** **A Grid's cells are desktop icon cells** (`FolderLayout.Look`, `DesktopCell`, `DesktopCellLayout`) at the folder's
+  own item style (`IconLayout`: the name below, beside, or none) and item size (`IconSize`: 32, 48, 96; **Small** in a new
+  folder, the 32 its icons had), never the desktop's. Two name lines, where the Grid had one in a cell 80 × 70: a new Grid's
+  is 60 × 90, icons alone 50 × 50 as before. An unknown stored size is Small again. Tests `FolderBrowserTests.S19962_`,
+  `FolderPropertiesMenuTests.S19962_`.
 - **[S-2031]** A click on the card ([S-2000]) opens the folder it shows now (where it navigated to,
   else its own) in File Explorer (`FolderModule.Opens`). The file area is the widget's own: a click
   there selects, starts a band or clears the selection and never reaches the card ([S-2004]), so the
@@ -204,7 +213,7 @@ two-tone icons and Show more options, the clipboard both ways with Explorer, a Z
 states, edit mode leaving it inert, multi-monitor and mixed DPI.
 - **[S-12451]** **The list reaches the foot's inset** ([S-12807]): the List and Details rows are the whole
   rows of 28 that fit the items' room, grown until they touch and fill it from the items' top to the foot's inset
-  (`FolderLayout.Reach`); the Grid's and the Icons' cells keep their size and the inset their marks stand in.
+  (`FolderLayout.Reach`); the Grid's cells keep their size and the inset their marks stand in.
   Tests `FolderPitchTests.S12451_`.
 - **[S-15777]** **Scrolled into sight on whole lines** (docs/WIDGET-RULES.md WR-4: "the last item will be cutoff"): the
   keys' cursor, a type-ahead and a rename bring an item into sight by the least scroll that shows its line whole on a whole

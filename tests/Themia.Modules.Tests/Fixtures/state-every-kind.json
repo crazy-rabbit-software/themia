@@ -377,6 +377,8 @@
           "config": {
             "kind": "folder",
             "style": "list",
+            "iconLayout": "Below",
+            "iconSize": "Small",
             "path": "",
             "navigation": "Explorer",
             "clickMode": "Double",

@@ -24,7 +24,7 @@ public readonly record struct FolderHeaderPlan(bool Back, bool Up, bool Sort, bo
 /// <param name="ColumnHeader">The details table's column titles (the Column titles setting).</param>
 /// <param name="Columns">The details table's columns after Name: every one chosen.</param>
 /// <param name="Modified">The list's one value, the date modified (the Date modified setting).</param>
-/// <param name="Grid">The cells of the grid and icons styles; null for the rows.</param>
+/// <param name="Grid">The Grid's desktop icon cells ([S-19962]); null for the rows.</param>
 /// <param name="Header">The head's own parts.</param>
 public sealed record FolderPlan(
     bool Breadcrumb,
@@ -36,7 +36,7 @@ public sealed record FolderPlan(
 
 /// <summary>
 /// [S-1323] [S-11203] The folder widget's layout on the family's blocks ([S-6711], [S-6713]): rows of 28
-/// (one line, the file's own 16 icon as the lead) or a grid of cells (32). What stands over the items is
+/// (one line, the file's own 16 icon as the lead) or a grid of desktop icon cells. What stands over the items is
 /// the config's (the search box, the path, the details' titles, the list's date), never the box's; the
 /// box only decides how many of the folder's entries show, as a window does (the rest scrolls). The
 /// heights are the family's: the head ([S-18820], root [S-18800]), a row 28, the column titles a Caption line and 8, the
@@ -86,13 +86,12 @@ public static class FolderLayout
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        var tiles = config.Style is FolderStyle.Grid or FolderStyle.Icons;
         var details = config.Style == FolderStyle.Details;
         var width = Math.Max(0, area.Width - (2 * FamilySpace.Inset));
         var header = details && config.ColumnTitles;
-        var named = config.Style == FolderStyle.Grid;
+
         // [S-14816] The cells from the card's left edge and the items' top to the card's foot, the last line cut by it.
-        CellGrid? grid = tiles ? RowRules.Cells(area.Width, ItemsHeight(area, header, config.StandsPath, rows: true), CellIcon, named, area.Grid()) : null;
+        CellGrid? grid = config.Style == FolderStyle.Grid ? Cells(config, area.Width, ItemsHeight(area, header, config.StandsPath, rows: true), area.Grid()) : null;
 
         return new FolderPlan(
             config.StandsPath,
@@ -103,8 +102,23 @@ public static class FolderLayout
             Header(config, navigate, hasGit));
     }
 
-    /// <summary>[S-11203] The grid's and the icons' cell icon: the family's 32 at every size.</summary>
-    public const double CellIcon = FamilyShape.IconLarge;
+    /// <summary>[S-19962] How a cell of the Grid is drawn: a desktop icon at the folder's own item size and style.</summary>
+    public static DesktopLook Look(FolderConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return new DesktopLook(config.IconSize, config.IconLayout);
+    }
+
+    /// <summary>
+    /// [S-19962] [S-16438] The Grid's cells in a box <paramref name="width"/> x <paramref name="height"/>: desktop icon cells
+    /// (<see cref="DesktopCell"/>) in whole grid cells, one size, only the whole columns the width holds, the last line cut.
+    /// </summary>
+    private static CellGrid Cells(FolderConfig config, double width, double height, ItemGrid grid)
+    {
+        var look = Look(config);
+        var reach = ItemSize.Wrapped(width, height, look.Cell.Width, look.Cell.Height, grid);
+        return new CellGrid(reach.Columns, reach.Lines, reach.Across.Pitch, reach.Down.Pitch, look.IconSide, !config.IconsAlone) { Scale = grid.Raster };
+    }
 
     /// <summary>[S-11203] The widest and tallest a folder grows: past them a desktop widget is a window.</summary>
     public static readonly SizeDip Largest = new(800, 640);
@@ -126,14 +140,12 @@ public static class FolderLayout
 
     /// <summary>
     /// [S-11203] One item's pitch down on <paramref name="grid"/>, the one fixed size the view lays them at: a list's row
-    /// (its density's), a table's row of 28, or a cell's box (<see cref="RowRules.CellBoxHeight"/>), each in whole cells.
+    /// (its density's), a table's row of 28, or an icon cell (<see cref="Look"/>), each in whole cells.
     /// </summary>
     public static double ItemPitch(FolderConfig config, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ItemSize.Optimal(config.Style is FolderStyle.Grid or FolderStyle.Icons
-            ? RowRules.CellBoxHeight(CellIcon, config.Style == FolderStyle.Grid)
-            : RowOf(config), grid);
+        return ItemSize.Optimal(config.Style == FolderStyle.Grid ? Look(config).Cell.Height : RowOf(config), grid);
     }
 
     /// <summary>[S-11203] What stands over the items for <paramref name="config"/>, from the card's top edge, in whole cells (<see cref="Over"/>).</summary>
@@ -157,7 +169,7 @@ public static class FolderLayout
     /// <summary>
     /// [S-11203] A folder keeps a free size, as a file browser's window does: 220..800 wide (the details
     /// table from the width its columns need) and its least..640 high; more room shows more of the folder's entries and the
-    /// rest scrolls. A new one: the list, the grid and the icons 300 wide; the details table its least width and 60 more;
+    /// rest scrolls. A new one: the list and the grid 300 wide; the details table its least width and 60 more;
     /// the whole items nearest 280 high ([S-11203]: every size whole cells, WR-6). [S-14500] Every cell between: the items keep
     /// their one size, the last cut by the foot.
     /// </summary>
@@ -165,9 +177,16 @@ public static class FolderLayout
     {
         ArgumentNullException.ThrowIfNull(config);
         var grid = ItemGrid.Default();
-        var leastWidth = config.Style == FolderStyle.Details ? Math.Max(Least.Width, grid.Whole(DetailsLeast(config))) : Least.Width;
+        var leastWidth = config.Style switch
+        {
+            FolderStyle.Details => Math.Max(Least.Width, grid.Whole(DetailsLeast(config))),
+
+            // [S-19962] As every grid of icon cells: at least the fence's fewest across, whole.
+            FolderStyle.Grid => Math.Max(Least.Width, FenceGrid.MinAcross(Look(config).Cell) * grid.Whole(Look(config).Cell.Width)),
+            _ => Least.Width,
+        };
         var leastHeight = LeastHeight(config);
-        var natural = config.Style == FolderStyle.Details ? leastWidth + 60 : 300;
+        var natural = config.Style == FolderStyle.Details ? leastWidth + 60 : Math.Max(leastWidth, 300);
         return WidgetSizing.Range(
             new(leastWidth, leastHeight),
             new(Math.Min(natural, Largest.Width), Math.Max(NaturalHeight(config), leastHeight)),
@@ -188,8 +207,8 @@ public static class FolderLayout
     }
 
     /// <summary>
-    /// The height the items have: the view's area less what stands above them (the head first) and, for the grid's and
-    /// the icons' cells, the card's bottom inset (their marks stand inside it). [S-14102] A list's or a table's rows run to
+    /// The height the items have: the view's area less what stands above them (the head first) and, for the grid's
+    /// cells, the card's bottom inset (their marks stand inside it). [S-14102] A list's or a table's rows run to
     /// the card's foot edge (<paramref name="rows"/>). <see cref="Rows"/> of it are whole rows.
     /// </summary>
     public static double ItemsHeight(WidgetArea area, bool header, bool breadcrumb, bool rows = false)
@@ -201,7 +220,7 @@ public static class FolderLayout
     /// <summary>
     /// [S-12807] [S-14810] The list's rows in the items' <paramref name="height"/> (<see cref="ItemsHeight"/>, down to the
     /// card's foot): rows of 28 at their one fixed size (three cells), touching, as many as it reaches, the last cut by the
-    /// card's foot (the cells of the grid and the icons keep the inset: their marks stand inside it).
+    /// card's foot (the grid's cells keep the inset: their marks stand inside it).
     /// </summary>
     public static RowReach Reach(double height, ItemGrid grid, double row = RowHeight)
         => ItemSize.Reach(height, row, grid);

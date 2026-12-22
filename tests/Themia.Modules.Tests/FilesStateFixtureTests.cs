@@ -5,6 +5,7 @@ using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Widget.DesktopItem;
+using Themia.Sdk;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -54,7 +55,7 @@ public sealed class FilesStateFixtureTests
         var grid = Assert.IsType<FolderConfig>(configs[1]);
         Assert.Equal((@"%USERPROFILE%\Pictures", FolderStyle.Grid, FolderSort.Size), (grid.Path, grid.Style, grid.Sort));
         var icons = Assert.IsType<FolderConfig>(configs[2]);
-        Assert.Equal(FolderStyle.Icons, icons.Style);
+        Assert.Equal((FolderStyle.Grid, DesktopIconLayout.IconOnly, DesktopIconSize.Medium), (icons.Style, icons.IconLayout, icons.IconSize));
         Assert.Empty(icons.Columns);
 
         Assert.IsType<RecentFilesConfig>(configs[3]);

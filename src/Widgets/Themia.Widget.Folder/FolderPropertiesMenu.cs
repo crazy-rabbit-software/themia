@@ -5,6 +5,7 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Folder;
@@ -48,6 +49,10 @@ internal static class FolderPropertiesMenu
     {
         var look = menu.StyleLines;
 
+        // [S-19961] Under the page's "List type" the kind's lines, as every list's: a List's Density, a Grid's Item style and
+        // Item size, a Table's Column titles.
+        ListLayoutLines.Add(menu, config);
+
         // [S-11203] [S-19003] [S-19017] Its parts at the top: the path and the list's date in the Details card, the standing
         // search box in the Controls card.
         PartLines.Add<FolderPart, FolderParts>(menu, config);
@@ -56,18 +61,6 @@ internal static class FolderPropertiesMenu
             look.Add(WidgetMenuLines.Submenu(Glyphs.ColumnsLayout, FolderStr.WidgetsB_Settings_Folder_Columns_Label.Text(),
                 [.. FolderColumns.All.Select(column => menu.Toggle(null, FolderColumns.Title(column), config.Columns.Contains(column),
                     _ => config.Columns = FolderColumns.Toggle(config.Columns, column)))]));
-        }
-
-        // [S-11203] What stands over the items is set, never decided by the box.
-        if (config.Offers(FolderSetting.ColumnTitles))
-        {
-            look.Add(menu.Toggle(null, FolderStr.Folder_Settings_ColumnTitles.Text(), config.ColumnTitles, on => config.ColumnTitles = on));
-        }
-
-        // [S-17330] The list's row density, the setting every list shares.
-        if (((IListDensity)config).OffersDensity)
-        {
-            look.Add(KitMenuLines.Density(menu, config));
         }
 
         if (config.Offers(FolderSetting.Extensions))
