@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "Neueste zuerst. Klicken für älteste zuerst",
   "widgetsB.email.sortOldestTip": "Älteste zuerst. Klicken für neueste zuerst",
   "widgetsB.settings.email.columnsNote": "Ein schmales Widget lässt zuerst Vorschau, Konto und Datum weg.",
-  "widgetsB.settings.email.every.label": "Alle E-Mail-Konten",
-  "widgetsB.settings.email.noAccount.label": "Noch kein E-Mail-Konto",
   "widgetsB.settings.email.showAccount.label": "Konto anzeigen",
   "widgetsB.settings.email.showSubject": "Betreff anzeigen",
   "widgetsB.time.dateTime": "{date}, {time}",

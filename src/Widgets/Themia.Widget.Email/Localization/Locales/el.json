@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "Πρώτα τα νεότερα. Κάνε κλικ για να εμφανιστούν πρώτα τα παλαιότερα",
   "widgetsB.email.sortOldestTip": "Πρώτα τα παλαιότερα. Κάνε κλικ για να εμφανιστούν πρώτα τα νεότερα",
   "widgetsB.settings.email.columnsNote": "Ένα στενό γραφικό στοιχείο παραλείπει πρώτα την προεπισκόπηση, τον λογαριασμό και την ημερομηνία.",
-  "widgetsB.settings.email.every.label": "Κάθε λογαριασμός αλληλογραφίας",
-  "widgetsB.settings.email.noAccount.label": "Δεν υπάρχει ακόμα λογαριασμός αλληλογραφίας",
   "widgetsB.settings.email.showAccount.label": "Εμφάνιση λογαριασμού",
   "widgetsB.settings.email.showSubject": "Εμφάνιση θέματος",
   "widgetsB.time.dateTime": "{date}, {time}",

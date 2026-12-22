@@ -71,9 +71,8 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
 - **[S-1272]** *(Retired by [S-16972]: the item base lays the people.)*
 - **[S-1276]** *(Retired 2026-12-22 by [S-583], WR-124: every person is listed, there is no People count.)*
 - **[S-7511]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
-  settings page is gone): Appearance first, then **Accounts** (the kit's Accounts submenu over the
-  signed-in contacts accounts, `OfficeMenuLines.Accounts`: Every contacts account, a switch per
-  account, the last one greyed, Manage accounts), the gap, and the Layout tab ([S-19914]). Its Layout, Columns, Rows and
+  settings page is gone): first **Accounts** (the block every account widget has,
+  root [S-20030]; the Contact's first too), then the gap, and the Layout tab ([S-19914]). Its Layout, Columns, Rows and
   People lines are gone ([S-16972], [S-583]).
 - **[S-2045]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]):
   neither the Contacts nor the Contact view is an `IWidgetOpens`. A person's own click writes to them, else calls them

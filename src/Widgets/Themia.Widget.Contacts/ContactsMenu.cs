@@ -16,8 +16,8 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.Widget.Contacts;
 
 /// <summary>
-/// [S-7511] [S-16972] [S-16973] The contacts widgets' options, all on their page ([S-3719]): the accounts they read (the SDK's
-/// account lines, [S-580]), the gap between people and, on the Layout tab, the kind of list and what every list sets under it ([S-19914]); the
+/// [S-7511] [S-16972] [S-16973] The contacts widgets' options, all on their page ([S-3719]): the accounts they read first (the
+/// Accounts block, [S-20030]), the gap between people and, on the Layout tab, the kind of list and what every list sets under it ([S-19914]); the
 /// Contact's person and its parts. How many people are seen is the card's ([S-19929]).
 /// </summary>
 internal static class ContactsMenu
@@ -43,12 +43,15 @@ internal static class ContactsMenu
         }
     }
 
-    /// <summary>[S-16973] The Contact's: the person (one of the people the contacts widgets read last), the parts, the accounts.</summary>
+    /// <summary>[S-16973] The Contact's: the accounts ([S-20030]), the person (one of the people the contacts widgets read last), the parts.</summary>
     public static void Lines(WidgetMenuLines menu, ContactConfig config, IReadOnlyList<AccountInfo> accounts)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(accounts);
+
+        AccountLine(menu, config, accounts);
+        menu.Lines.Add(SettingsLine.Separator);
 
         var locale = Strings.Current;
         var options = new List<(string Value, string Text)> { (string.Empty, ContactsStr.Contacts_Pick.Text()) };
@@ -61,8 +64,6 @@ internal static class ContactsMenu
         menu.Lines.Add(menu.Choice(Glyphs.Emoji, ContactsStr.Contacts_Person.Text(), options, config.Person, value => config.Person = value));
         menu.Lines.Add(ItemMenuLines.Parts(menu, config, ContactItems.Parts, name: part => ContactItems.PartName(part, locale)));
         menu.Lines.Add(ItemMenuLines.Base(menu, config));
-        menu.Lines.Add(SettingsLine.Separator);
-        AccountLine(menu, config, accounts);
     }
 
     private static void AccountLine(WidgetMenuLines menu, ContactsBaseConfig config, IReadOnlyList<AccountInfo> accounts)

@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "ਨਵੇਂ ਪਹਿਲਾਂ। ਪੁਰਾਣੇ ਪਹਿਲਾਂ ਦਿਖਾਉਣ ਲਈ ਕਲਿੱਕ ਕਰੋ",
   "widgetsB.email.sortOldestTip": "ਪੁਰਾਣੇ ਪਹਿਲਾਂ। ਨਵੇਂ ਪਹਿਲਾਂ ਦਿਖਾਉਣ ਲਈ ਕਲਿੱਕ ਕਰੋ",
   "widgetsB.settings.email.columnsNote": "ਤੰਗ ਵਿਜੇਟ ਪਹਿਲਾਂ ਝਲਕ, ਖਾਤਾ ਅਤੇ ਮਿਤੀ ਹਟਾਉਂਦਾ ਹੈ।",
-  "widgetsB.settings.email.every.label": "ਹਰ ਮੇਲ ਖਾਤਾ",
-  "widgetsB.settings.email.noAccount.label": "ਹਾਲੇ ਕੋਈ ਮੇਲ ਖਾਤਾ ਨਹੀਂ",
   "widgetsB.settings.email.showAccount.label": "ਖਾਤਾ ਦਿਖਾਓ",
   "widgetsB.settings.email.showSubject": "ਵਿਸ਼ਾ ਦਿਖਾਓ",
   "widgetsB.time.dateTime": "{date}, {time}",

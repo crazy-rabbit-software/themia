@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "الأحدث أولًا. انقر لعرض الأقدم أولًا",
   "widgetsB.email.sortOldestTip": "الأقدم أولًا. انقر لعرض الأحدث أولًا",
   "widgetsB.settings.email.columnsNote": "الأداة الضيقة تحذف المعاينة والحساب والتاريخ أولًا.",
-  "widgetsB.settings.email.every.label": "كل حسابات البريد",
-  "widgetsB.settings.email.noAccount.label": "لا يوجد حساب بريد بعد",
   "widgetsB.settings.email.showAccount.label": "إظهار الحساب",
   "widgetsB.settings.email.showSubject": "إظهار الموضوع",
   "widgetsB.time.dateTime": "{date}، {time}",

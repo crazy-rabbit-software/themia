@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "Спершу нові. Клацни, щоб спершу показати старі",
   "widgetsB.email.sortOldestTip": "Спершу старі. Клацни, щоб спершу показати нові",
   "widgetsB.settings.email.columnsNote": "Вузький віджет спершу прибирає попередній перегляд, обліковий запис і дату.",
-  "widgetsB.settings.email.every.label": "Усі поштові облікові записи",
-  "widgetsB.settings.email.noAccount.label": "Ще немає поштового облікового запису",
   "widgetsB.settings.email.showAccount.label": "Показувати обліковий запис",
   "widgetsB.settings.email.showSubject": "Показувати тему",
   "widgetsB.time.dateTime": "{date}, {time}",

@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "최신 항목 먼저. 클릭하면 오래된 항목부터 표시합니다",
   "widgetsB.email.sortOldestTip": "오래된 항목 먼저. 클릭하면 최신 항목부터 표시합니다",
   "widgetsB.settings.email.columnsNote": "위젯이 좁으면 미리 보기, 계정, 날짜 순으로 생략됩니다.",
-  "widgetsB.settings.email.every.label": "모든 메일 계정",
-  "widgetsB.settings.email.noAccount.label": "아직 메일 계정이 없습니다",
   "widgetsB.settings.email.showAccount.label": "계정 표시",
   "widgetsB.settings.email.showSubject": "제목 표시",
   "widgetsB.time.dateTime": "{date}, {time}",

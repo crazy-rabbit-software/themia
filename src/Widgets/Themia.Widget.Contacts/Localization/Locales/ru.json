@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "Написать письмо",
   "widget.contacts.label": "Контакты",
   "widgetsA.catalog.contacts.description": "Люди из адресных книг Microsoft и CardDAV",
-  "widgetsA.contacts.noAccount": "Учетной записи контактов пока нет",
   "widgetsA.contacts.none": "Нет контактов",
   "widgetsA.contacts.readFailed": "Не удалось прочитать контакты. См. themia.log.",
-  "widgetsA.contacts.settings.every": "Все учетные записи контактов",
   "widgetsA.contacts.settings.layout.label": "Макет",
   "contacts.setup.sentence": "Добавьте учётную запись, чтобы видеть контакты"
 }

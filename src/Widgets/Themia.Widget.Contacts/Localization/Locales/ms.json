@@ -12,10 +12,8 @@
   "ctxMenu.sendEmail": "Hantar e-mel",
   "widget.contacts.label": "Kenalan",
   "widgetsA.catalog.contacts.description": "Orang daripada buku alamat Microsoft dan CardDAV kamu",
-  "widgetsA.contacts.noAccount": "Belum ada akaun kenalan",
   "widgetsA.contacts.none": "Tiada kenalan",
   "widgetsA.contacts.readFailed": "Tidak dapat membaca kenalan. Lihat themia.log.",
-  "widgetsA.contacts.settings.every": "Setiap akaun kenalan",
   "widgetsA.contacts.settings.layout.label": "Susun atur",
   "contacts.setup.sentence": "Tambah akaun untuk menunjukkan kenalan kamu"
 }

@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "Cele mai noi primele. Fă clic pentru cele mai vechi primele",
   "widgetsB.email.sortOldestTip": "Cele mai vechi primele. Fă clic pentru cele mai noi primele",
   "widgetsB.settings.email.columnsNote": "Un widget îngust renunță întâi la previzualizare, cont și dată.",
-  "widgetsB.settings.email.every.label": "Toate conturile de e-mail",
-  "widgetsB.settings.email.noAccount.label": "Niciun cont de e-mail încă",
   "widgetsB.settings.email.showAccount.label": "Arată contul",
   "widgetsB.settings.email.showSubject": "Arată subiectul",
   "widgetsB.time.dateTime": "{date}, {time}",

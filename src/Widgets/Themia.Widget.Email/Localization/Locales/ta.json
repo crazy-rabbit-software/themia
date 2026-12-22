@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "புதியது முதலில். பழையதை முதலில் காட்ட கிளிக் செய்யவும்",
   "widgetsB.email.sortOldestTip": "பழையது முதலில். புதியதை முதலில் காட்ட கிளிக் செய்யவும்",
   "widgetsB.settings.email.columnsNote": "குறுகிய விட்ஜெட் முதலில் முன்னோட்டம், கணக்கு மற்றும் தேதியை விடும்.",
-  "widgetsB.settings.email.every.label": "ஒவ்வொரு அஞ்சல் கணக்கும்",
-  "widgetsB.settings.email.noAccount.label": "இன்னும் அஞ்சல் கணக்கு இல்லை",
   "widgetsB.settings.email.showAccount.label": "கணக்கைக் காட்டு",
   "widgetsB.settings.email.showSubject": "பொருளைக் காட்டு",
   "widgetsB.time.dateTime": "{date}, {time}",

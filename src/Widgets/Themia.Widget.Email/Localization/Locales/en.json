@@ -26,8 +26,6 @@
   "widgetsB.email.sortNewestTip": "Newest first. Click to show oldest first",
   "widgetsB.email.sortOldestTip": "Oldest first. Click to show newest first",
   "widgetsB.settings.email.columnsNote": "A narrow widget drops preview, account and date first.",
-  "widgetsB.settings.email.every.label": "Every mail account",
-  "widgetsB.settings.email.noAccount.label": "No mail account yet",
   "widgetsB.settings.email.showAccount.label": "Show account",
   "widgetsB.settings.email.showSubject": "Show subject",
   "widgetsB.time.dateTime": "{date}, {time}",

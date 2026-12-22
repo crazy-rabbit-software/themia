@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "ಹೊಸದು ಮೊದಲು. ಹಳೆಯದನ್ನು ಮೊದಲು ತೋರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡು",
   "widgetsB.email.sortOldestTip": "ಹಳೆಯದು ಮೊದಲು. ಹೊಸದನ್ನು ಮೊದಲು ತೋರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡು",
   "widgetsB.settings.email.columnsNote": "ಕಿರಿದಾದ ವಿಜೆಟ್ ಮೊದಲು ಪೂರ್ವವೀಕ್ಷಣೆ, ಖಾತೆ ಮತ್ತು ದಿನಾಂಕವನ್ನು ಬಿಡುತ್ತದೆ.",
-  "widgetsB.settings.email.every.label": "ಎಲ್ಲಾ ಮೇಲ್ ಖಾತೆಗಳು",
-  "widgetsB.settings.email.noAccount.label": "ಇನ್ನೂ ಯಾವುದೇ ಮೇಲ್ ಖಾತೆ ಇಲ್ಲ",
   "widgetsB.settings.email.showAccount.label": "ಖಾತೆ ತೋರಿಸು",
   "widgetsB.settings.email.showSubject": "ವಿಷಯ ತೋರಿಸು",
   "widgetsB.time.dateTime": "{date}, {time}",

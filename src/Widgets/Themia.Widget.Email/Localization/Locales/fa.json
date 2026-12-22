@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "جدیدترین اول. برای نمایش قدیمی‌ترین اول کلیک کنید",
   "widgetsB.email.sortOldestTip": "قدیمی‌ترین اول. برای نمایش جدیدترین اول کلیک کنید",
   "widgetsB.settings.email.columnsNote": "ویجت باریک ابتدا پیش‌نمایش، حساب و تاریخ را کنار می‌گذارد.",
-  "widgetsB.settings.email.every.label": "همه حساب‌های ایمیل",
-  "widgetsB.settings.email.noAccount.label": "هنوز حساب ایمیلی نیست",
   "widgetsB.settings.email.showAccount.label": "نمایش حساب",
   "widgetsB.settings.email.showSubject": "نمایش موضوع",
   "widgetsB.time.dateTime": "{date}، {time}",

@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "Wyślij e-mail",
   "widget.contacts.label": "Kontakty",
   "widgetsA.catalog.contacts.description": "Osoby z Twoich książek adresowych Microsoft i CardDAV",
-  "widgetsA.contacts.noAccount": "Brak konta kontaktów",
   "widgetsA.contacts.none": "Brak kontaktów",
   "widgetsA.contacts.readFailed": "Nie można odczytać kontaktów. Zobacz themia.log.",
-  "widgetsA.contacts.settings.every": "Wszystkie konta kontaktów",
   "widgetsA.contacts.settings.layout.label": "Układ",
   "contacts.setup.sentence": "Dodaj konto, aby zobaczyć swoje kontakty"
 }

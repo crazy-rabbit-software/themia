@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "ใหม่สุดก่อน คลิกเพื่อแสดงเก่าสุดก่อน",
   "widgetsB.email.sortOldestTip": "เก่าสุดก่อน คลิกเพื่อแสดงใหม่สุดก่อน",
   "widgetsB.settings.email.columnsNote": "วิดเจ็ตที่แคบจะตัดตัวอย่าง บัญชี และวันที่ออกก่อน",
-  "widgetsB.settings.email.every.label": "ทุกบัญชีอีเมล",
-  "widgetsB.settings.email.noAccount.label": "ยังไม่มีบัญชีอีเมล",
   "widgetsB.settings.email.showAccount.label": "แสดงบัญชี",
   "widgetsB.settings.email.showSubject": "แสดงเรื่อง",
   "widgetsB.time.dateTime": "{date} {time}",

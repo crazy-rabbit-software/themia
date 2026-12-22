@@ -22,8 +22,6 @@
   "widgetsB.email.sortNewestTip": "Terbaharu dahulu. Klik untuk menunjukkan yang terlama dahulu",
   "widgetsB.email.sortOldestTip": "Terlama dahulu. Klik untuk menunjukkan yang terbaharu dahulu",
   "widgetsB.settings.email.columnsNote": "Widget yang sempit membuang pratonton, akaun dan tarikh dahulu.",
-  "widgetsB.settings.email.every.label": "Setiap akaun mel",
-  "widgetsB.settings.email.noAccount.label": "Belum ada akaun mel",
   "widgetsB.settings.email.showAccount.label": "Tunjukkan akaun",
   "widgetsB.settings.email.showSubject": "Tunjukkan subjek",
   "widgetsB.time.dateTime": "{date}, {time}",

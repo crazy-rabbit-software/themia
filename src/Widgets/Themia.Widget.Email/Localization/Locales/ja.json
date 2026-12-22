@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "新しい順。クリックすると古い順に表示",
   "widgetsB.email.sortOldestTip": "古い順。クリックすると新しい順に表示",
   "widgetsB.settings.email.columnsNote": "幅の狭いウィジェットでは、プレビュー、アカウント、日付から省きます。",
-  "widgetsB.settings.email.every.label": "すべてのメール アカウント",
-  "widgetsB.settings.email.noAccount.label": "メール アカウントがまだありません",
   "widgetsB.settings.email.showAccount.label": "アカウントを表示",
   "widgetsB.settings.email.showSubject": "件名を表示",
   "widgetsB.time.dateTime": "{date} {time}",

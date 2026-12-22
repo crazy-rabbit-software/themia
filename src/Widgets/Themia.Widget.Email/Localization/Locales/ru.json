@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "Сначала новые. Щелкните, чтобы показать сначала старые",
   "widgetsB.email.sortOldestTip": "Сначала старые. Щелкните, чтобы показать сначала новые",
   "widgetsB.settings.email.columnsNote": "Узкий виджет сначала скрывает предпросмотр, учетную запись и дату.",
-  "widgetsB.settings.email.every.label": "Все почтовые учетные записи",
-  "widgetsB.settings.email.noAccount.label": "Почтовой учетной записи пока нет",
   "widgetsB.settings.email.showAccount.label": "Показывать учетную запись",
   "widgetsB.settings.email.showSubject": "Показывать тему",
   "widgetsB.time.dateTime": "{date}, {time}",
