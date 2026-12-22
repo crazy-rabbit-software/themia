@@ -14,7 +14,6 @@
   "widgetsA.contacts.noAccount": "Noch kein Kontaktkonto",
   "widgetsA.contacts.none": "Keine Kontakte",
   "widgetsA.contacts.readFailed": "Kontakte konnten nicht gelesen werden. Siehe themia.log.",
-  "widgetsA.contacts.settings.count.label": "Personen",
   "widgetsA.contacts.settings.every": "Alle Kontaktkonten",
   "widgetsA.contacts.settings.layout.label": "Layout",
   "contacts.setup.sentence": "Füge ein Konto hinzu, um deine Kontakte zu sehen"

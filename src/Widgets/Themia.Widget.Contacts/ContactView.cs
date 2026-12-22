@@ -48,7 +48,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
     public ContactView(IWidgetHost host)
     {
         _host = host;
-        _feed = new ContactsFeed(() => _config, () => 500);
+        _feed = new ContactsFeed(() => _config);
         _feed.Changed += Render;
         _face = new ItemFace(host);
         _face.List.Opened = _ => Write();

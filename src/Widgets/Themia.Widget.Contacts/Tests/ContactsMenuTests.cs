@@ -18,8 +18,6 @@ public sealed class ContactsMenuTests
 {
     private int _saves;
 
-    private WidgetTextAsk? _asked;
-
     private static readonly IReadOnlyList<AccountInfo> Work = [new("a", HostProviders.Microsoft, "a@example.com", "Work", null, null, null)];
 
     private WidgetMenuLines Build(ContactsConfig config, IReadOnlyList<AccountInfo>? accounts = null)
@@ -34,27 +32,25 @@ public sealed class ContactsMenuTests
     private static SettingsRadio Option(SettingsLine line, string text) => Assert.Single(Assert.IsType<SettingsChoice>(line).Options, o => o.Text == text);
 
     [Fact]
-    public void S16972_S18830_the_page_is_accounts_the_gap_rows_and_people_no_search_box()
+    public void S16972_S19929_the_page_is_the_accounts_and_the_gap_no_rows_no_people()
     {
         var lines = Build(new ContactsConfig());
 
-        // [S-18830] No search box to stand: the head's search icon is the one search. [S-19914] Nothing of the look either.
-        Assert.Equal(
-            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, Str.Items_Gap.Text(), Str.Kit_Rows.Text(), ContactsStr.WidgetsA_Contacts_Settings_Count_Label.Text()],
-            lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
+        // [S-19929] No Rows and no People: the card decides how many are seen (WR-124). [S-18830] No search box either.
+        Assert.Equal([Str.WidgetUi_AccountsLabel.Text(), string.Empty, Str.Items_Gap.Text()], lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.Equal(["Icon", "Name", "Role", "Email", "Phone"], Line(lines.StyleLines, Str.Items_Parts.Text()).Children!.Select(c => c.Text));
     }
 
     [Fact]
-    public void S19910_the_style_picker_offers_the_kinds_of_list_and_a_density_is_no_style()
+    public void S19910_the_kinds_of_list_and_a_density_is_no_kind()
     {
         var config = new ContactsConfig();
 
-        Assert.Equal([(int)ItemStyle.List, (int)ItemStyle.Grid, (int)ItemStyle.Table], ((IStyled)config).Styles.Select(s => s.Value));
+        Assert.Equal([(int)ItemStyle.List, (int)ItemStyle.RowList, (int)ItemStyle.Grid, (int)ItemStyle.Table], ((IStyled)config).Styles.Select(s => s.Value));
         Assert.Equal(ItemStyle.List, config.Style);
 
         // [S-6004] A stored Dense list or Compact list (they were styles) is not a kind: the first, List.
-        foreach (var old in new[] { ItemStyle.DenseList, ItemStyle.ColumnList, ItemStyle.RowList })
+        foreach (var old in new[] { ItemStyle.DenseList, ItemStyle.ColumnList })
         {
             var stored = new ContactsConfig { Style = old };
             Assert.NotNull(WidgetStyles.Repair(stored));
@@ -80,8 +76,8 @@ public sealed class ContactsMenuTests
         Assert.Equal(ItemStyle.ColumnList, list.Arrangement);
         Assert.Equal(ItemStyle.List, config.Style);
 
-        // A Grid and a Table have no density: their own arrangement whatever it is set to.
-        foreach (var kind in new[] { ItemStyle.Grid, ItemStyle.Table })
+        // The other kinds have no density: their own arrangement whatever it is set to.
+        foreach (var kind in new[] { ItemStyle.RowList, ItemStyle.Grid, ItemStyle.Table })
         {
             config.Style = kind;
             Assert.Equal(kind, list.Arrangement);
@@ -94,28 +90,31 @@ public sealed class ContactsMenuTests
     }
 
     [Fact]
-    public void S19912_S19913_a_grids_people_stand_in_the_desktops_icon_cells_at_its_item_style_and_icon_size()
+    public void S19912_S19913_a_grids_people_stand_in_the_desktops_icon_cells_at_its_item_style_and_item_size()
     {
         var config = new ContactsConfig { Style = ItemStyle.Grid };
 
         // A new grid: Medium, the name below the icon. The head's 30 over two cells at its least, three by two as a new card.
-        Assert.Equal(new ItemIconCell(DesktopIconSize.Medium, DesktopIconLayout.Below), config.Cells.Icon);
+        Assert.Equal(new ItemIconCell(DesktopIconSize.Medium, DesktopIconLayout.Below), config.Cells().Icon);
         Assert.Equal((new SizeDip(160, 130), new SizeDip(240, 230)), (ContactsModule.Sizing(config).Min, ContactsModule.Sizing(config).Natural));
 
         config.IconSize = DesktopIconSize.Large;
         Assert.Equal(new SizeDip(390, 330), ContactsModule.Sizing(config).Natural);
         config.IconSize = DesktopIconSize.Small;
         config.IconLayout = DesktopIconLayout.IconOnly;
-        Assert.Equal(new ItemIconCell(DesktopIconSize.Small, DesktopIconLayout.IconOnly), config.Cells.Icon);
+        Assert.Equal(new ItemIconCell(DesktopIconSize.Small, DesktopIconLayout.IconOnly), config.Cells().Icon);
         Assert.Equal(new SizeDip(150, 130), ContactsModule.Sizing(config).Natural);
 
+        // A Horizontal list's people stand in the same cells.
+        Assert.Equal(new ContactsConfig { Style = ItemStyle.Grid }.Cells(), new ContactsConfig { Style = ItemStyle.RowList }.Cells());
+
         // A List and a Table are the base's own cells.
-        Assert.Null(new ContactsConfig().Cells.Icon);
-        Assert.Null(new ContactsConfig { Style = ItemStyle.Table }.Cells.Icon);
+        Assert.Null(new ContactsConfig().Cells().Icon);
+        Assert.Null(new ContactsConfig { Style = ItemStyle.Table }.Cells().Icon);
 
         // What this build does not know is a new grid's; a copy carries all of it.
         var broken = new ContactsConfig { IconLayout = (DesktopIconLayout)7, IconSize = (DesktopIconSize)7 };
-        Assert.Equal(2, broken.Repair().Count(r => r.Contains("item style", StringComparison.Ordinal) || r.Contains("icon size", StringComparison.Ordinal)));
+        Assert.Equal(2, broken.Repair().Count(r => r.Contains("item style", StringComparison.Ordinal) || r.Contains("item size", StringComparison.Ordinal)));
         Assert.Equal((DesktopIconLayout.Below, DesktopIconSize.Medium), (broken.IconLayout, broken.IconSize));
 
         var copy = (ContactsConfig)new ContactsConfig { Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large }.Clone();
@@ -123,7 +122,7 @@ public sealed class ContactsMenuTests
     }
 
     [Fact]
-    public void S19914_under_the_style_picker_stand_the_kinds_own_lines_and_no_other()
+    public void S19914_the_layout_is_the_kinds_own_lines_and_no_other()
     {
         var config = new ContactsConfig();
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], Build(config).StyleLines.Select(l => l.Text));
@@ -135,17 +134,20 @@ public sealed class ContactsMenuTests
 
         config.Style = ItemStyle.Grid;
         var grid = Build(config);
-        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_IconSize.Text()], grid.StyleLines.Select(l => l.Text));
+        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()], grid.StyleLines.Select(l => l.Text));
         Assert.Equal(
             [Str.Items_ItemStyle_Below.Text(), Str.Items_ItemStyle_Beside.Text(), Str.Items_ItemStyle_IconOnly.Text()],
             Assert.IsType<SettingsChoice>(grid.StyleLines[0]).Options.Select(o => o.Text));
         Assert.Equal(
-            [Str.Items_IconSize_Small.Text(), Str.Items_IconSize_Medium.Text(), Str.Items_IconSize_Large.Text()],
+            [Str.Items_ItemSize_Small.Text(), Str.Items_ItemSize_Medium.Text(), Str.Items_ItemSize_Large.Text()],
             Assert.IsType<SettingsChoice>(grid.StyleLines[1]).Options.Select(o => o.Text));
         Option(grid.StyleLines[0], Str.Items_ItemStyle_IconOnly.Text()).Pick();
-        Option(grid.StyleLines[1], Str.Items_IconSize_Large.Text()).Pick();
+        Option(grid.StyleLines[1], Str.Items_ItemSize_Large.Text()).Pick();
         Assert.Equal((DesktopIconLayout.IconOnly, DesktopIconSize.Large), (config.IconLayout, config.IconSize));
         Assert.Contains(grid.Lines, l => l.Text == Str.Items_Gap.Text());
+
+        config.Style = ItemStyle.RowList;
+        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()], Build(config).StyleLines.Select(l => l.Text));
 
         // A table's item style is its columns; it has no gap to set.
         config.Style = ItemStyle.Table;
@@ -176,31 +178,6 @@ public sealed class ContactsMenuTests
         Assert.Equal(
             [ContactsStr.Contacts_Person.Text(), Str.Items_Parts.Text(), Str.Styles_Label.Text(), string.Empty, Str.WidgetUi_AccountsLabel.Text()],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
-    }
-
-    [Theory]
-    [InlineData("4", 5)]
-    [InlineData("1001", 1000)]
-    public void S7511_the_count_is_held_to_five_and_what_the_box_takes(string typed, int held)
-    {
-        // [S-2370] A number box: a number outside the range is held to its end, never refused.
-        var config = new ContactsConfig();
-        _asked = Typed.Ask(Line(Build(config).Lines, ContactsStr.WidgetsA_Contacts_Settings_Count_Label.Text()));
-
-        Assert.NotNull(_asked!.Refuse("many"));
-        _asked.Done(typed);
-        Assert.Equal(held, config.Count);
-    }
-
-    [Fact]
-    public void S7511_a_typed_count_is_rounded_to_a_step_of_five()
-    {
-        var config = new ContactsConfig();
-        _asked = Typed.Ask(Line(Build(config).Lines, ContactsStr.WidgetsA_Contacts_Settings_Count_Label.Text()));
-
-        _asked!.Done("42");
-        Assert.Equal(40, config.Count);
-        Assert.Equal(1, _saves);
     }
 
     [Fact]

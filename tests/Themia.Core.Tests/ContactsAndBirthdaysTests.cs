@@ -114,7 +114,7 @@ public sealed class ContactsAndBirthdaysTests
     }
 
     [Fact]
-    public void S585_SearchSpansNameEmailCompanyAndTitleBeforeTheCap()
+    public void S585_SearchSpansNameEmailCompanyAndTitle()
     {
         Contact[] all =
         [
@@ -126,15 +126,7 @@ public sealed class ContactsAndBirthdaysTests
 
         Assert.Equal(["Ann", "Cy"], ContactRules.Filter(all, "CONTOSO").Select(c => c.Name));
         Assert.Equal(4, ContactRules.Filter(all, "  ").Count);
-        Assert.Equal(["Ann"], ContactRules.Visible(all, "contoso", 1).Select(c => c.Name));
-        Assert.Equal(2, ContactRules.Visible(all, null, 2).Count);
     }
-
-    [Theory]
-    [InlineData(5, 500)]
-    [InlineData(700, 700)]
-    [InlineData(5000, 1000)]
-    public void S583_FetchSizeIsClamped(int count, int expected) => Assert.Equal(expected, ContactRules.FetchSize(count));
 
     // ---- [S-587] links -----------------------------------------------------------------------------
 

@@ -450,6 +450,7 @@ internal static partial class EditBarRender
         PropsCard[] folder = [new(new WidgetId("folder"), 140, 160, 300, 240, true)];
         PropsCard[] contacts = [new(new WidgetId("contacts"), 140, 160, 300, 240, true)];
         PropsCard[] contactsGrid = [new(new WidgetId("contacts"), 140, 160, 240, 230, true, Style: "grid")];
+        PropsCard[] contactsHorizontal = [new(new WidgetId("contacts"), 140, 160, 400, 130, true, Style: "rowList")];
         PropsCard[] contactsTable = [new(new WidgetId("contacts"), 140, 160, 320, 210, true, Style: "table")];
         PropsCard[] forecast = [new(new WidgetId("weatherForecast"), 140, 160, 300, 200, true)];
 
@@ -520,9 +521,10 @@ internal static partial class EditBarRender
             (email, "details-email", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (bluetooth, "details-bluetooth", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (folder, "details-folder", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
-            // [S-19914] Contacts' Style tab: the kinds of list, and under them the kind's own lines (a List's density and
-            // parts, a Grid's item style and icon size, a Table's columns and their titles).
+            // [S-19914] Contacts' Layout tab, every list's ([S-19927]): the kind of list, under it the kind's own lines (a List's
+            // density and parts, a Horizontal list's and a Grid's item style and item size, a Table's columns and titles), the gap.
             (contacts, "style-contacts-list", "tab:style", null, null),
+            (contactsHorizontal, "style-contacts-horizontal", "tab:style", null, null),
             (contactsGrid, "style-contacts-grid", "tab:style", null, null),
             (contactsTable, "style-contacts-table", "tab:style", null, null),
             (forecast, "details-forecast", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),

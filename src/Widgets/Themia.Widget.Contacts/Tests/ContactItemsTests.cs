@@ -29,7 +29,7 @@ public sealed class ContactItemsTests
         Assert.Equal([ItemPart.End], config.HiddenParts);
         var sizing = new ContactsModule().Descriptor.Sizing(config);
 
-        // [S-17470] [S-19911] A new List is Dense: the 24 monogram beside two lines, 40 a person, five, under the head's band
+        // [S-17470] [S-19911] A new List is Dense: the 24 monogram beside two lines, 40 a person, five ([S-19929]), under the head's band
         // of 30 (root [S-18801]: least, natural and most); Regular 60.
         Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (config.Style, ((IItemList)config).Arrangement));
         var body = ItemLayout.Sizing(config, ContactItems.Parts);
@@ -44,20 +44,20 @@ public sealed class ContactItemsTests
         Assert.Equal("Team", named.Title);
         Assert.Equal("Team", ((ContactsConfig)named.Clone()).Title);
 
-        var wild = new ContactsConfig { Count = 2, Rows = 0, AccountIds = ["a", "a"] };
+        var wild = new ContactsConfig { Gap = -1, AccountIds = ["a", "a"] };
         Assert.NotEmpty(wild.Repair());
-        Assert.Equal((5, 1, 1), (wild.Count, wild.Rows, wild.AccountIds.Count));
+        Assert.Equal((0, 1), (wild.Gap, wild.AccountIds.Count));
     }
 
     [Fact]
     public void S18830_the_heads_search_finds_people_by_what_the_search_matched_before()
     {
-        // [S-585] The same rule as the old box: ContactRules.Visible over name, address, company and number.
+        // [S-585] The same rule as the old box: ContactRules.Filter over name, address, company and number.
         Contact[] people = [Ana, Ana with { Id = "2", Name = "Bea Costa", Email = "bea@north.example", JobTitle = null, Company = "Northwind" }];
-        Assert.Equal(["2"], ContactRules.Visible(people, "north", 20).Select(c => c.Id));
-        Assert.Equal(["1"], ContactRules.Visible(people, "silva", 20).Select(c => c.Id));
-        Assert.Equal(2, ContactRules.Visible(people, string.Empty, 20).Count);
-        Assert.Empty(ContactRules.Visible(people, "zzz", 20));
+        Assert.Equal(["2"], ContactRules.Filter(people, "north").Select(c => c.Id));
+        Assert.Equal(["1"], ContactRules.Filter(people, "silva").Select(c => c.Id));
+        Assert.Equal(2, ContactRules.Filter(people, string.Empty).Count);
+        Assert.Empty(ContactRules.Filter(people, "zzz"));
     }
 
     [Fact]
