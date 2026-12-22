@@ -426,4 +426,20 @@ public sealed class TaskRulesTests
         Assert.Null(TaskRules.RenameTo("Work", "   "));
         Assert.Null(TaskRules.RenameTo("Work", " Work "));
     }
+
+    [Fact]
+    public void S20166_what_is_due_is_open_and_due_today_or_before_it_on_the_viewers_day()
+    {
+        TaskItem[] tasks =
+        [
+            Task("overdue", "2026-08-07T00:00:00.000Z"),
+            // Bangkok's midnight of the 10th, as To Do writes it: due today there.
+            Task("today", "2026-08-09T17:00:00.0000000"),
+            Task("tomorrow", "2026-08-11T00:00:00.000Z"),
+            Task("undated", null),
+            Task("done", "2026-08-07T00:00:00.000Z", done: true),
+        ];
+        Assert.Equal(2, TaskRules.DueCount(tasks, Monday, Bangkok));
+        Assert.Equal(0, TaskRules.DueCount([], Monday, Bangkok));
+    }
 }
