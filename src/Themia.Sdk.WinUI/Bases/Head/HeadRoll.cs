@@ -96,8 +96,8 @@ internal sealed class HeadRoll
             RollUps.Peek(config, open: false);
         }
 
-        _peek.Ended();
-        (_peek.Inside, _pressed, _closing, _before, _surface) = (false, false, false, null, null);
+        _peek.Left();
+        (_pressed, _closing, _before, _surface) = (false, false, null, null);
     }
 
     /// <summary>
@@ -205,12 +205,21 @@ internal sealed class HeadRoll
 
     /// <summary>
     /// [S-20462] The pointer came over the widget or left it holding an icon of the desktop, whose card hears it in the widget's place:
-    /// the hover's own rule. It is no drag begun in the widget, so it holds nothing open.
+    /// the hover's own rule. [S-20454] It is no drag begun in the widget, so it holds nothing open: not by the button that is down,
+    /// nor by the desktop's own word that a drag runs. Carried off, let go or given up are the same here.
     /// </summary>
     public void Hover(bool inside)
     {
-        (_peek.Inside, _pressed) = (inside, false);
+        if (inside)
+        {
+            _peek.CarriedOver();
+            Look();
+            return;
+        }
+
+        _peek.Inside = false;
         Look();
+        _peek.CarriedOff();
     }
 
     /// <summary>[S-10913] The pointer left the card: onto one of a fence's icons, drawn over it, it has not left the widget.</summary>
@@ -245,8 +254,8 @@ internal sealed class HeadRoll
             return;
         }
 
-        var held = _head.Renaming || _pressed || _held?.Invoke() == true;
-        if (_peek.Step(RollUps.Rolls(config) && config.RolledUp, config.HoverPeek, _head.Searching, held) is { } open)
+        var dragging = _pressed || _held?.Invoke() == true;
+        if (_peek.Step(RollUps.Rolls(config) && config.RolledUp, config.HoverPeek, _head.Searching, _head.Renaming, dragging) is { } open)
         {
             surface.Peek(open);
         }

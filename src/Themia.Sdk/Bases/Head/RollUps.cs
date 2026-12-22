@@ -108,10 +108,28 @@ public sealed class HeadPeek
     /// <summary>Whether the pointer is over the widget (its icons drawn over the card count).</summary>
     public bool Inside { get; set; }
 
-    /// <summary>What to ask the host now: true to open the widget for now, false to end that, null for nothing.</summary>
-    public bool? Step(bool rolledUp, bool hoverPeek, bool searching, bool held)
+    /// <summary>
+    /// [S-20454] It opened under something carried to it (a desktop icon), so the drag that carries it, whose button is down all the
+    /// while, is no drag begun in it and does not hold it open once it is carried off.
+    /// </summary>
+    public bool Carried { get; private set; }
+
+    /// <summary>[S-20454] Something carried came over the widget. One already open (a drag begun in it, back over it) stays held by that drag.</summary>
+    public void CarriedOver()
     {
-        var open = rolledUp && (searching || (Inside && hoverPeek) || (Open && held));
+        Inside = true;
+        Carried |= !Open;
+    }
+
+    /// <summary>[S-20454] It was carried off, let go or given up, and the step on that taken: a drag is one begun here again.</summary>
+    public void CarriedOff() => Carried = false;
+
+    /// <summary>What to ask the host now: true to open the widget for now, false to end that, null for nothing.</summary>
+    /// <param name="held">Its own box holds it open (a rename).</param>
+    /// <param name="dragging">A drag is under way: it holds the widget it began in.</param>
+    public bool? Step(bool rolledUp, bool hoverPeek, bool searching, bool held, bool dragging = false)
+    {
+        var open = rolledUp && (searching || (Inside && hoverPeek) || (Open && (held || (dragging && !Carried))));
         if (open == Open)
         {
             return null;
@@ -123,6 +141,9 @@ public sealed class HeadPeek
 
     /// <summary>The host ended it (rolled up again, let down for good, edit mode).</summary>
     public void Ended() => Open = false;
+
+    /// <summary>The widget left its card: nothing of the pointer or of what it carried is kept.</summary>
+    public void Left() => (Open, Inside, Carried) = (false, false, false);
 }
 
 /// <summary>

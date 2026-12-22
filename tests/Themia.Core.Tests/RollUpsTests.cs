@@ -114,6 +114,46 @@ public sealed class RollUpsTests
         Assert.False(peek.Step(true, true, false, held: false));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S20454_what_opened_under_a_held_icon_rolls_up_when_it_is_carried_off(bool pointerTold)
+    {
+        // Failed first: the drag that carries the icon counted as one begun in the fence, and held it open wherever it went.
+        var peek = new HeadPeek();
+        peek.CarriedOver();
+        Assert.True(peek.Step(true, hoverPeek: true, false, held: false, dragging: true));
+        Assert.Null(peek.Step(true, true, false, false, dragging: true));
+
+        // Off it by the pointer's own place or by the word of what carries it, whichever comes first; the other then asks nothing.
+        peek.Inside = false;
+        Assert.False(peek.Step(true, true, false, false, dragging: true));
+        if (pointerTold)
+        {
+            Assert.Null(peek.Step(true, true, false, false, dragging: true));
+        }
+
+        peek.CarriedOff();
+        Assert.False(peek.Carried);
+    }
+
+    [Fact]
+    public void S20454_a_drag_begun_in_it_still_holds_it_open_and_a_new_card_starts_clean()
+    {
+        var peek = new HeadPeek { Inside = true };
+        peek.Step(true, true, false, false);
+        peek.CarriedOver();
+        peek.Inside = false;
+        Assert.Null(peek.Step(true, true, false, false, dragging: true));
+        Assert.False(peek.Step(true, true, false, false, dragging: false));
+
+        // Its card taken away under a held icon: the next step opens nothing.
+        peek.CarriedOver();
+        peek.Step(true, true, false, false, dragging: true);
+        peek.Left();
+        Assert.Null(peek.Step(true, true, false, false, dragging: true));
+    }
+
     [Fact]
     public void S20164_a_search_opens_a_rolled_up_widget_until_it_closes()
     {
