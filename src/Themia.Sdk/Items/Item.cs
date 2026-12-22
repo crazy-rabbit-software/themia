@@ -59,22 +59,16 @@ public enum ItemDensity
 }
 
 /// <summary>
-/// [S-17330] A list whose rows come in the two densities: one shared setting (<c>SharedSettings.ListDensity</c>). A kind on the
-/// item base holds it as its arrangement (List is Regular, Column list Compact), a kit list as its own.
+/// [S-17330] A list whose rows come in the densities: one shared setting (<c>SharedSettings.ListDensity</c>), with one line, on
+/// the Layout tab ([S-19927]).
 /// </summary>
 public interface IListDensity
 {
     /// <summary>Its rows' density now.</summary>
     ItemDensity Density { get; set; }
 
-    /// <summary>Whether the density is the user's to choose now (an item list in its Row list, Grid or Table is neither).</summary>
+    /// <summary>Whether the density is the user's to choose now (a list in its Horizontal list, Grid or Table has none).</summary>
     bool OffersDensity => true;
-
-    /// <summary>
-    /// [S-3590] [S-17330] Whether the kind's style picker is where the density is set (its List and Compact list are the two
-    /// densities): it then has no Density line of its own, one setting in one place.
-    /// </summary>
-    bool HeldByStyle => false;
 }
 
 /// <summary>[S-17330] An item list's arrangement as its density and back.</summary>

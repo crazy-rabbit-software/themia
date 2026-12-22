@@ -118,7 +118,7 @@ public static class ListLayouts
     {
         ArgumentNullException.ThrowIfNull(config);
         var notes = new List<string>();
-        if (config is IListDensity { HeldByStyle: false } dense && !Enum.IsDefined(dense.Density))
+        if (config is IListDensity dense && !Enum.IsDefined(dense.Density))
         {
             notes.Add($"{kind}: density {(int)dense.Density} is unknown; using {density}");
             dense.Density = density;

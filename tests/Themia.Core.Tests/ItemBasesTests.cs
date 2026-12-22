@@ -37,8 +37,6 @@ public sealed class ItemBasesTests
         // Row list is a kind's own columns (the forecast's days), no base's arrangement.
         Assert.Equal([ItemBase.Row, ItemBase.Thin, ItemBase.Tile], ItemBases.All);
         Assert.Null(ItemBases.Of(ItemStyle.RowList));
-        Assert.DoesNotContain(ItemStyles.All, o => o.Value == (int)ItemStyle.RowList);
-        Assert.DoesNotContain(ItemStyles.Lists, o => o.Value == (int)ItemStyle.RowList);
 
         // [S-18642] The thin row item is the one-line Compact row; the two-line Dense row is a list density and the table the
         // special case: no base. The grid repeats the tile.

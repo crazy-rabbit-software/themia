@@ -21,7 +21,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-1323] Drawing, on the family's blocks ([S-6711], [S-6713]): the header's parts, the path, the
-/// ladder, the rows (the item base's row, the details' its table row, with the file's own icon) and the cells (Row.Cell, 32),
+/// ladder, the rows (the item base's row, the details' its table row, with the file's own icon) and the desktop icon cells ([S-19962]),
 /// icons, the Status row.
 /// </summary>
 internal sealed partial class FolderView

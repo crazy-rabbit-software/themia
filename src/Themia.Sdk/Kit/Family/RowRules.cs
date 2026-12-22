@@ -54,42 +54,9 @@ public static class RowRules
     /// 32 lead and its gap, or at the start.
     /// </summary>
     public static double NameStart(double lead) => lead > 0 ? lead + FamilySpace.GlyphGap : 0;
-
-    /// <summary>[S-6713] A cell's height: its icon, 4, the name's Caption line.</summary>
-    public static double CellHeight(double icon, bool named)
-        => icon + (named ? FamilySpace.S1 + FamilyType.Caption.LineHeight : 0);
-
-    /// <summary>
-    /// [S-6713] The least width of a cell's lead and name: a named cell its icon and 16 either side (room
-    /// for a short name in Caption), an unnamed one its icon alone.
-    /// </summary>
-    public static double CellLeast(double icon, bool named) => icon + (named ? 2 * FamilySpace.S4 : 0);
-
-    /// <summary>[S-6713] [S-14816] A cell's box across: its lead and name with 8 either side, the padding inside the cell (WR-3).</summary>
-    public static double CellBoxWidth(double icon, bool named) => CellLeast(icon, named) + (2 * FamilySpace.S2);
-
-    /// <summary>[S-6713] [S-14816] A cell's box down: its lead and name with 8 over and under them, inside the cell.</summary>
-    public static double CellBoxHeight(double icon, bool named) => CellHeight(icon, named) + (2 * FamilySpace.S2);
-
-    /// <summary>
-    /// [S-6713] [S-14816] A grid of cells in a box <paramref name="width"/> × <paramref name="height"/> (the card's width, from
-    /// the items' top to the card's foot) on <paramref name="grid"/> (owner, 2026-11-21: "the weather forecast widget grid
-    /// view items do not go from edge to edge, they have space everywhere. ... fix this, also for other widgets if
-    /// applicable."): each cell's box one fixed size (<see cref="CellBoxWidth"/> × <see cref="CellBoxHeight"/> in whole grid
-    /// cells, its hover and selection the whole box), touching, from the card's left edge and the items' top. [S-16438] The
-    /// cells are a list wrapped into lines, so across only the whole columns the width holds, the room past the last one,
-    /// less than a cell, left empty at the right edge (owner, 2026-11-23: "Fixed size, gap at right"); never a column in
-    /// the middle of the list cut on every line. Down, the lines the height reaches, the last cut by the card's foot
-    /// (<see cref="ItemSize.Wrapped"/>).
-    /// </summary>
-    public static CellGrid Cells(double width, double height, double icon, bool named, ItemGrid grid)
-    {
-        var reach = ItemSize.Wrapped(width, height, CellBoxWidth(icon, named), CellBoxHeight(icon, named), grid);
-        return new CellGrid(reach.Columns, reach.Lines, reach.Across.Pitch, reach.Down.Pitch, icon, named) { Scale = grid.Raster };
-    }
 }
 
-/// <summary>[S-6713] [S-14816] A grid of cells: its columns and the lines the box reaches, one cell's box and its lead.</summary>
+/// <summary>[S-14816] A folder's grid of cells: its columns and the lines the box reaches, one cell's box and its lead.</summary>
 /// <param name="Columns">Whole cells side by side, at least one.</param>
 /// <param name="Rows">Lines of cells the box reaches, the last cut by its foot (more scroll).</param>
 /// <param name="Width">A cell's box: its one width, the padding inside it.</param>
@@ -106,9 +73,6 @@ public readonly record struct CellGrid(int Columns, int Rows, double Width, doub
 
     /// <summary>Where line <paramref name="line"/> starts from the items' top, on a whole device pixel.</summary>
     public double Top(int line) => ItemSize.OnPixels(Math.Max(0, line) * Height, Scale);
-
-    /// <summary>A cell's lead and name inside its box: the box less its padding.</summary>
-    public double ContentWidth => Math.Max(0, Width - (2 * FamilySpace.S2));
 
     /// <summary>The cells the box shows.</summary>
     public int Visible => Columns * Rows;

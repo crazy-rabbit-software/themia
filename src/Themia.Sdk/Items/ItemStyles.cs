@@ -4,22 +4,12 @@ using Themia.Core.Widgets;
 namespace Themia.Sdk.Items;
 
 /// <summary>
-/// [S-16940] The item base's styles as the style picker offers them ([S-6001]): List, Column list, Grid and Table, each with its
-/// words and glyph. A kind offers the ones that fit its data, the default first. A list widget offers the kinds of list
+/// [S-16940] The item base's arrangements as options ([S-6001]), each with its words and glyph. A list widget offers the kinds of list
 /// (<see cref="Kinds"/>, [S-19926]), the Row list among them as the Horizontal list of icon cells; the column of parts it was
 /// stays the forecast's alone (the owner's "remove the column design", WR-40), under its own option.
 /// </summary>
 public static class ItemStyles
 {
-    /// <summary>Every arrangement of the bases, List first.</summary>
-    public static IReadOnlyList<StyleOption> All { get; } = Of(ItemStyle.List, ItemStyle.ColumnList, ItemStyle.Grid, ItemStyle.Table);
-
-    /// <summary>
-    /// [S-17470] A list's arrangements where its style picker holds its density (mail, notifications, contacts): the Dense list
-    /// first (their default), then the base's own (the List Regular, the Column list Compact).
-    /// </summary>
-    public static IReadOnlyList<StyleOption> Lists { get; } = Of(ItemStyle.DenseList, ItemStyle.List, ItemStyle.ColumnList, ItemStyle.Grid, ItemStyle.Table);
-
     /// <summary>
     /// [S-19926] The kinds of list a list widget is set to (owner, 2026-12-22, WR-117: "first you should select what kind of
     /// list: e.g. List, Grid, Table, Vertical List", "i meant horizontal list"): List, Horizontal list, Grid, Table.

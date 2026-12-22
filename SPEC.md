@@ -1287,10 +1287,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
 - **[S-6712]** A row's **lines are its widget's config** (Lines per row, [S-2440]), its pitch from its
   lines: a row of one line is 28, of two 40, of three 56 ([S-2220]); only whole rows are shown
   (`RowRules.Fit`). No size gives a row more lines or fewer ([S-11800]).
-- **[S-6713]** **Row.Cell** (`RowCell`): a grid's item (a folder's icons), its lead (32 or
-  48, as its widget's config states) over its name in Caption, primary, centred and cut with its ellipsis at
-  the cell's edge, 4 apart; each cell's box (its mark: hover and selection) its lead and name with 8 round them, the
-  boxes touching from the card's left edge ([S-14816]).
+- **[S-6713]** *(Retired 2026-12-22: the family's `RowCell` and `RowRules.Cells` are gone with their last user; a folder's and
+  a list's grid stand desktop icon cells, [S-19900].)*
 - **[S-13950]** **An inline box stands in exactly the box of the words it replaces** (owner, 2026-11-19: "there are layout
   shifts when i click add task in the task widget. layout shifts for these kind of inputs should never happen. fix for all
   the widgets"). Opening, typing in, committing or cancelling a box a widget types into in place of its own words (the add
@@ -6129,10 +6127,9 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   top edge where nothing stands over them); both ways as a list's rows (WR-4, owner 2026-11-20: "they should just keep
   their size and the last item will be cutoff to some extent then"): across, every column the width reaches, the last cut
   by the card's right edge (never the room past the last whole column left empty, WR-3), down every line the height
-  reaches, the last cut by the card's foot. Every edge on a whole device pixel. On it: the family's Row.Cell grid
-  (`RowRules.Cells`, `CellGrid`: the folder's grid and icons, the box the lead and name with 8 round them, 80 × 70 for a
-  named 32 cell, 50 × 50 unnamed, [S-6713]; its columns wrapped, [S-16438]), the contacts' grid ([S-14817]) and the forecast's grid ([S-14815]). Tests
-  `ItemSizeTests.S14816_`, `FamilyCellGridTests.S14816_`, `FamilyBlockRulesTests.S2220_S14816_`.
+  reaches, the last cut by the card's foot. Every edge on a whole device pixel. On it: the folder's grid
+  (`CellGrid`; its columns wrapped, [S-16438]), the contacts' grid ([S-14817]) and the forecast's grid ([S-14815]). Tests
+  `ItemSizeTests.S14816_`.
 - **[S-16438]** **A list wrapped into lines takes whole columns of fixed cells, a gap at the right** (docs/WIDGET-RULES.md
   WR-4, owner 2026-11-20: "they should just keep their size and the last item will be cutoff to some extent then"; the
   owner's exemption of 2026-11-23, of the forecast's Grid style and the calendar's year view wrapping onto a second line:
@@ -6143,7 +6140,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   last item the card reaches is the last line's, cut by the foot, and the room past the last whole column (less than a
   cell) stays empty at the right edge. The gap check takes exactly that right band as no WR-3 finding (`wrapped`, its
   self-test), for the forecast, the calendar, every widget on the item base in its Grid (owner, 2026-11-23, of the item
-  grids: "Fixed, gap at right") and the family's Row.Cell grid (`RowRules.Cells`: the folder's Grid and Icons, a folder's
+  grids: "Fixed, gap at right") and the folder's Grid (a folder's
   entries run into lines; the audit of 2026-12-09: at 300 wide its fourth column was 60 of 80 on every line). A grid of
   cells that is no list run into lines keeps [S-14816]. Tests `ItemSizeTests.S16438_`, `ItemBaseTests.S16944_`,
   `CalendarSizingTests.S15780_S16438_`.
@@ -7370,7 +7367,7 @@ partial per layout), `CalendarData.cs` (the data seam), `ContactsView.cs`.
   card's bottom inset and the search box show, the rest a scroll away under the fade ([S-1281]).
 - **[S-1271]** *(Its size rule retired by [S-11406]: what each layout shows is its config's.)* Compact rows are one line: the name and, from 240 px columns, the one field (address,
   else company, else number) as the row's value, secondary and end-aligned.
-- **[S-1273]** *(Its size rule retired by [S-11406]: what each layout shows is its config's.)* Grid cells are the family's `Row.Cell` ([S-6713]): the monogram (32, 48 from an
+- **[S-1273]** *(Its size rule retired by [S-11406]: what each layout shows is its config's.)* Grid cells were the family's `Row.Cell` ([S-6713]; desktop icon cells since [S-19900]): the monogram (32, 48 from an
   expanded width) over the name in Caption, each the icon and 24 either side wide, 12 apart, whole
   lines only.
 - **[S-1274]** *(Retired: no detail pane beside the list on an XL tile. The list keeps the whole
@@ -16463,7 +16460,7 @@ view (current bluetooth))". The device items below became the item base; their r
   subtitle under it, an end (a reading "55 %", an action button "Join", or a time or value), a bar under all and a small
   note; a slot it has none of takes no room. A widget maps its own data onto it and keeps its own data, actions and samples.
   Its styles are the base's arrangements (`ItemStyle`, the style picker's, [S-6001]): **List** (the device list's), **Column
-  list**, **Grid** and **Table**; every kind on the base offers all of them (`ItemStyles.All`). The **Row list** is a kind's
+  list**, **Grid** and **Table**; a list widget offers them as the kinds of list ([S-19926], `ItemStyles.Kinds`). The **Row list** is a kind's
   own columns alone (the forecast's days, [S-16942]): no base's arrangement since the column item went (2026-12-09, WR-40).
   Tests `ItemBaseTests`.
 - **[S-16941]** **List**: each item its own block stacked from the card's top edge ([S-16631], [S-16633]).
@@ -16485,10 +16482,8 @@ view (current bluetooth))". The device items below became the item base; their r
   `ItemLayout.RowNatural`), **Compact** the Column list's row ([S-17331]). Every list widget draws its rows as one of the two
   through the item base's `ItemView`, the kit's lists too ([S-17332]): one row, never a second. A list holds its density as one
   shared setting, **Density** (`IListDensity`, `SharedSettings.ListDensity`, the page of several sets it once), its line
-  (Compact, Dense, Regular, `KitMenuLines.Density`) under Rows: a kit list's in place of the Lines per row it had. A kind on the
-  item base holds it as its arrangement (List is Regular, Column list Compact, `ItemDensities`): its style picker is the one
-  place it is set ([S-3590], `IListDensity.HeldByStyle`, `SharedSettings.HeldByStyle`), no Density line beside it; on the
-  page of several, where kinds apart have no style picker, the Density line stands for them (`SharedRowLines`). A row without a second line in Regular stands its title
+  (Compact, Dense, Regular, `KitMenuLines.Density`) on its Layout tab ([S-19927]), in place of the Lines per row a kit list had.
+  On the item base the arrangement drawn follows from it (Regular is the List, Compact the Column list, `ItemDensities`). A row without a second line in Regular stands its title
   centred. Column list was a compact row of one line or two (28 or 40); it became the Compact row. A third density, **Dense**
   ([S-17470]), came on the owner's word of the renders: a list has three row heights, 60, 40 and 30, one per density, whatever
   the widget. Tests `ItemBaseTests.S17330_`.
@@ -16529,8 +16524,7 @@ view (current bluetooth))". The device items below became the item base; their r
   line offers Compact, Dense and Regular, tightest first. What each list's second line holds is its Regular row's (Feed the site
   and, with Show preview, the summary after it; Mail the subject; Notifications the text; Contacts the role, company or address;
   Recent files the folder). **Defaults**: Feed, Mail, Notifications, Contacts and Recent files start Dense (Top processes
-  too until 2026-12-11, retired by [S-9701]; Mail, Notifications and Contacts in the Dense list, first in their style picker:
-  `ItemStyles.Lists`); Clipboard, Tasks and Folder's List style start Compact; Regular stays selectable and is no list's
+  too until 2026-12-11, retired by [S-9701]); Clipboard, Tasks and Folder's List style start Compact; Regular stays selectable and is no list's
   default. A list that stored no density takes its kind's; a stored Regular or Compact stays. A kit list asked for two lines
   from Compact steps to Dense (`ItemDensities.WithLines`). WR-19: at one density every list's row has one height and one lead,
   whatever the widget. Tests `ItemBaseTests.S17470_`, `ListDensityKindsTests.S17470_`.
@@ -16580,8 +16574,7 @@ view (current bluetooth))". The device items below became the item base; their r
   `ContactsMenuTests.S19914_`.
 - **[S-19903]** **Density under the kind of list** (owner, 2026-12-22, WR-114: "how compact a style is should be its own menu
   under the style if applicable"): a list whose styles are the kinds of list has the shared Density line
-  (`KitMenuLines.Density`, [S-17330]) on its Layout tab ([S-19927]) and none among its other lines: one setting in one place ([S-3590]). A list not moved yet keeps its densities as styles (mail,
-  notifications) or its line under Rows. Tests `ContactsMenuTests.S19914_`.
+  (`KitMenuLines.Density`, [S-17330]) on its Layout tab ([S-19927]) and none among its other lines: one setting in one place ([S-3590]). Tests `ContactsMenuTests.S19914_`.
 - **[S-19925]** **Every list's layout, one contract** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the other
   list widgets as well."; the SDK's `Items/ListLayout.cs`): a config that lists items is an `IListLayout` and says which kind of
   list it draws now (`ListKind`: List, `RowList` the Horizontal list, Grid, Table; none for a style that is no list, the
