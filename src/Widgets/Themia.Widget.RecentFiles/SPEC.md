@@ -13,17 +13,23 @@ actions), `RecentFilesView.cs` (a kit list, [S-7074]: the binding over Recent It
 (its own `RecentFilesStr`, 30 languages). Tests: `Tests/RecentFilesSizingTests.cs` (run by
 `tests/Themia.Modules.Tests`); its config beside Next meeting's is the module host's `DeskInfoHostTests`.
 
-- **[S-4840]** `RecentFiles` (126): the files opened last, as Windows lists them. Its settings are
-  its rows ([S-11200]).
+- **[S-4840]** `RecentFiles` (126): the files opened last, as Windows lists them. Its one
+  setting is its density ([S-20011]).
 - **[S-4842]** On the item row ([S-17330], [S-17332]): the file's icon as the lead (28 in a Regular row's 36, 16 in a
   Compact row), the name primary, when it was opened at the end, and its folder under the name (Regular, the default) or
   after it on its line (Compact).
   Nothing opened, or the folder unread, is the kit's state inside the first row ([S-7076], root [S-16959]). Its time is the kit's compact age ("2h",
   "3d").
-- **[S-11200]** Converted to the sizing ([S-2438]) on the kit's rows contract (`IKitRows`,
-  `KitSizing`, [S-2440]), though its view is its own: **Rows** (1..20, default 5, the dense lists' one natural, WR-19) and **Density** ([S-17330]: Regular, the
-  default, or Compact) are its menu's two lines (`KitMenuLines.Rows`); its height follows them (its rows at their optimal,
-  60 or 30, no add footer), 220..520 wide, a new one 300 × 360; Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]). The icon and the time are always shown; more files scroll inside the rows.
+- **[S-20011]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the
+  other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
+  `IListLayout` of one kind, its rows, so its Layout tab has no "List type" (root [S-19926]) but **Density** alone
+  (`ListLayoutLines`), and its page has no Content tab: it has no other setting. It stores no rows (`ICardRows`, root
+  [S-19929]): a new card stands five files, the dense lists' one natural (WR-19), and its size decides how many are seen; the
+  last it reaches is cut by its foot and the rest scroll in. Tests `RecentFilesSizingTests.S20011_`.
+- **[S-11200]** Converted to the sizing ([S-2438]) on the kit's rows contract (`KitSizing`, [S-2440]): its files in their
+  **Density** ([S-17330]: Dense on a new one, Regular or Compact), each at its one size (40, 60 or 30, no add footer), 220..520
+  wide, a new one 300 × 200 ([S-20011]); a resize stores none ([S-14500], [S-14502], [S-14810]). The icon and the time are
+  always shown.
   No ladder is left: nothing appears or disappears with its size.
 - **[S-4844]** It is a kit list ([S-7074]): a click focuses the row (the kit's ring; the row under the pointer the item
   layer's hover, as every list's: it was the desktop's selection chrome, [S-6627]); a double-click or Enter opens the

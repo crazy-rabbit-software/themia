@@ -10,7 +10,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Widget.RecentFiles;
 
 [assembly: ThemiaWidget("recentFiles", typeof(RecentFilesModule))]
@@ -45,9 +45,9 @@ public sealed class RecentFilesModule : IWidgetModule
 
     public FrameworkElement CreateView(IWidgetHost host) => new RecentFilesView(host);
 
-    /// <summary>[S-11200] Rows and Density, the kit's two lines ([S-2440], [S-17330]): its only settings.</summary>
+    /// <summary>[S-20011] Every list's Layout tab (root [S-19927]), here its Density: its only setting, so it has no Content tab.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => menu.Lines.AddRange(KitMenuLines.Rows(menu, (RecentFilesConfig)config));
+        => ListLayoutLines.Add(menu, (RecentFilesConfig)config);
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

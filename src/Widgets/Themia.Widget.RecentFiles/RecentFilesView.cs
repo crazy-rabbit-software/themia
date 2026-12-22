@@ -65,7 +65,7 @@ internal sealed partial class RecentFilesView : Grid, IWidgetView, IWidgetOpens,
         _binding.Attach(ticker, _source, _config, _config.TickInterval);
     }
 
-    /// <summary>[S-11200] Rows and Lines are the config's; the size follows them, never the other way.</summary>
+    /// <summary>[S-11200] The density is the config's; how many files are seen the card's ([S-20011]).</summary>
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as RecentFilesConfig ?? new RecentFilesConfig();

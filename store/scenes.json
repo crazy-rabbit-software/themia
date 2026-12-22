@@ -825,10 +825,7 @@
             268,
             320,
             208
-          ],
-          "config": {
-            "rows": 4
-          }
+          ]
         },
         {
           "id": "focusSession",

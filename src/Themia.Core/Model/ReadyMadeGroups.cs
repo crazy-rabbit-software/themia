@@ -120,12 +120,12 @@ public static class ReadyMadeGroups
 
     /// <summary>
     /// [S-11209] My files: the Documents folder as a list on the left; beside it the files opened last,
-    /// six rows. The two are as tall as one another, so they join into one panel.
+    /// as many as its box holds. The two are as tall as one another, so they join into one panel.
     /// </summary>
     public static ReadyMadeGroup MyFiles { get; } = Headed(new("myFiles", Str.Groups_Recipe_MyFiles, Str.Groups_Recipe_MyFilesAbout, Glyphs.Folder, AddFolderId.Files,
     [
         new("folder", new(0, 0, 300, 280), Config: """{ "style": "list", "path": "%USERPROFILE%\\Documents" }"""),
-        new("recentFiles", new(300, 0, 316, 280), Config: """{ "rows": 7 }"""),
+        new("recentFiles", new(300, 0, 316, 280)),
     ]) { Starter = 5 });
 
     // ---- [S-11090] The system readings' groups: each old card's look, made of its atoms ----------------

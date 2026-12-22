@@ -5,16 +5,15 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-4840] Recent files: the list is Windows' own Recent Items. [S-11200] How many files it shows and
-/// whether each has its folder under its name are the user's (the kit's rows, [S-2440]); its height follows.
+/// [S-4840] Recent files: the list is Windows' own Recent Items. [S-20011] It lists them all and its card decides how many
+/// are seen; [S-11200] whether each has its folder under its name is the user's (its density).
 /// </summary>
-public sealed class RecentFilesConfig : WidgetConfig, IKitLocalConfig, IKitRows, IListDensity
+public sealed class RecentFilesConfig : WidgetConfig, IKitLocalConfig, ICardRows, IListLayout, IListDensity
 {
-    /// <summary>[S-11200] A new list's rows: the dense lists' five (WR-19).</summary>
-    public const int DefaultRows = 5;
+    /// <summary>[S-20011] The files a new card stands, the dense lists' five (WR-19); its size alone decides how many are seen (root [S-19929]).</summary>
+    public const int NaturalItems = 5;
 
-    /// <summary>[S-11200] How many files the list shows; more scroll.</summary>
-    public int Rows { get; set; } = DefaultRows;
+    int ICardRows.NaturalItems => NaturalItems;
 
     /// <summary>[S-11200] [S-17330] The files' density: Regular (the icon at 28, the name over its folder) or Compact (one line).</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;
@@ -28,9 +27,9 @@ public sealed class RecentFilesConfig : WidgetConfig, IKitLocalConfig, IKitRows,
 
     bool IKitRows.OffersLines => false;
 
-    /// <summary>[S-11200] The rows as drawn, held to their ranges, in their density.</summary>
+    /// <summary>[S-11200] The rows as drawn, in their density.</summary>
     [JsonIgnore]
-    public KitRowsChoice RowsShown => KitRowsChoice.Of(Rows, Density);
+    public KitRowsChoice RowsShown => KitRowsChoice.Of(NaturalItems, Density);
 
     /// <summary>[S-11200] The icon, the folder and the time always: the folder under the name in Regular, after it in Compact.</summary>
     [JsonIgnore]
@@ -40,16 +39,7 @@ public sealed class RecentFilesConfig : WidgetConfig, IKitLocalConfig, IKitRows,
     [JsonIgnore]
     public TimeSpan TickInterval => TimeSpan.FromMinutes(1);
 
-    public override IReadOnlyList<string> Repair()
-    {
-        if (Rows == KitSizing.ClampRows(Rows) && Enum.IsDefined(Density))
-        {
-            return [];
-        }
+    public override IReadOnlyList<string> Repair() => ListLayouts.Repair(this, "recent files");
 
-        (Rows, Density) = (KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : ItemDensity.Dense);
-        return ["a Recent files widget's rows or density were out of range"];
-    }
-
-    public override WidgetConfig Clone() => new RecentFilesConfig { Rows = Rows, Density = Density };
+    public override WidgetConfig Clone() => new RecentFilesConfig { Density = Density };
 }
