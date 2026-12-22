@@ -5,6 +5,8 @@
     "shell.fill.imageRemove",
     "shell.fill.backgroundColour",
     "shell.ground.card",
+    "shell.ground.needsCard",
+    "shell.ground.noCards",
     "shell.items.titleOf"
   ],
   "shell.items.titleOf": "{name} ({thing})",
@@ -18,5 +20,7 @@
   "shell.fill.imageChoose": "Choose an image…",
   "shell.fill.imageRemove": "Remove image",
   "shell.fill.backgroundColour": "Background colour",
-  "shell.ground.card": "Card"
+  "shell.ground.card": "Card",
+  "shell.ground.needsCard": "Needs Background set to Card, on the Layout tab",
+  "shell.ground.noCards": "The widget background is Transparent: there is no card"
 }
