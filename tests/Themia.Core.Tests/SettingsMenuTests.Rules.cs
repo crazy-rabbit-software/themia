@@ -162,6 +162,7 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(["R18"], Rules(new RuleRow("Colour", RuleKind.Value) { Value = Str.Common_Default.Text() }));
         Assert.Equal(["R20"], Rules(new RuleRow("Delete view", RuleKind.Action) { Disabled = true }));
         Assert.Equal(["R21"], Rules(new RuleRow("Rows", RuleKind.Number) { Value = "12" }));
+        Assert.Equal(["R22"], Rules(new RuleRow("Roll up", RuleKind.Toggle) { Glyph = "a" }, new RuleRow("Open", RuleKind.Toggle)));
 
         // What keeps them: a default said with what it comes to (measured inside it), a greyed row saying why, a unit.
         Assert.Empty(Rules(

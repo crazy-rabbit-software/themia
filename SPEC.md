@@ -2873,7 +2873,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   and a title no sentence; **R8** "and" never "&", "Add a …", sentence case; **R10** a heading over rows of its own;
   **R11** a reset is Reset all and last; **R12** nothing destructive mid-level; **R13** no icon twice on a level; **R14**
   a value at most 24 characters (inside "Windows (…)"), a title never cut; **R18** "Windows (…)" ([S-2372]); **R20** a
-  greyed row says why ([S-2375]); **R21** a number says its unit ([S-2371]). `SettingsMenuTests.S2374_` holds every page
+  greyed row says why ([S-2375]); **R21** a number says its unit ([S-2371]); **R22** the rows of a level all
+  have an icon or none has ([S-20469]). `SettingsMenuTests.S2374_` holds every page
   of the edit bar, `WidgetMenuRulesTests.S2374_` every widget kind's page; what still breaks a rule is a shrink-only
   allowance (a line kept now fails too), the rules' own exceptions a list with why. Mended with them: "Back up and
   reset", a place's line "Place", About's privacy policy its own shield (Lock widgets wears the lock), the air quality's
