@@ -31,10 +31,11 @@ public enum ItemGraphScale
 }
 
 /// <summary>
-/// [S-17601] One item's history as its graph draws it: a series of values oldest first, optionally a second on the same scale
-/// (drawn tertiary: a download's upload), its scale (<see cref="ItemGraphScale"/> over <see cref="Low"/>..<see cref="High"/>)
+/// [S-17601] One item's history as its graph draws it: a series of values oldest first, its scale (<see cref="ItemGraphScale"/> over <see cref="Low"/>..<see cref="High"/>)
 /// and its colour role. <see cref="Slots"/> is the span the plot stands for (a history still filling grows in from the right;
 /// 0: the values span the plot), <see cref="Added"/> how many values the series ever had (folded slots keep their members).
+/// [S-20103] <see cref="Second"/> is set where each value is two readings together (a disk's reads and writes): the second's part
+/// of each value (not finite: none), drawn in its own shade.
 /// [S-17720] <see cref="Type"/> is how the series is drawn (the filled area, the line alone, columns, candles); <see cref="Ohlc"/>
 /// a price's real periods for the candles, one per value (null: the candles are made of the values). [S-19843]
 /// <see cref="Rests"/>: every value is a slot that always shows, one at nothing its rest (<see cref="ChartModel.Rests"/>, bars only).
@@ -136,7 +137,9 @@ public static class ItemGraphs
     /// otherwise); the newest on the right edge, a history still filling its slots growing in from the right ([S-6331]); a gap
     /// left out; with fewer than two values the plot lies at its baseline (WR-10). Columns (<see cref="ChartType.Bars"/>) stand on
     /// their slots edge to edge, each whole inside the plot (<see cref="ChartPlot.BarX"/>), from the first value on and as wide
-    /// as with the span full ([S-20100]: <see cref="ChartModel.Slots"/>).
+    /// as with the span full ([S-20100]: <see cref="ChartModel.Slots"/>). [S-20103] Two readings together are a pair
+    /// (<see cref="ChartModel.Pair"/>): stacked on an area and bars, so their top stays the value; two lines at their own values;
+    /// candles, a period of one value, draw the two together.
     /// </summary>
     public static ChartModel Model(ItemGraph graph, double width)
     {
@@ -166,7 +169,16 @@ public static class ItemGraphs
             return model;
         }
 
-        var second = graph.Second is { Count: > 0 } ? Folded(graph.Second) : [];
+        // [S-20103] The value less the second's part is the first's; folded apart, never over the value they make.
+        var pair = graph.Type != ChartType.Candles && graph.Second is { } parts && parts.Any(double.IsFinite);
+        double[] alone = [], second = [];
+        if (pair)
+        {
+            double[] part = [.. graph.Values.Select((v, i) => !double.IsFinite(v) ? double.NaN : i < graph.Second!.Count && double.IsFinite(graph.Second[i]) ? Math.Clamp(graph.Second[i], 0, Math.Max(0, v)) : 0)];
+            alone = Folded([.. graph.Values.Zip(part, (v, p) => v - p)]);
+            second = graph.Type == ChartType.Line ? Folded(part) : first;
+        }
+
         var xs = SparkSlots.Layout(first.Length, first.Length, 1, count, width, FamilyShape.Stroke).X;
         if (graph.Type == ChartType.Bars)
         {
@@ -182,7 +194,7 @@ public static class ItemGraphs
             return [.. values.Select((v, i) => (v, i)).Where(p => double.IsFinite(p.v) && p.i + offset >= 0 && p.i + offset < xs.Length).Select(p => new ChartSample(xs[p.i + offset], p.v))];
         }
 
-        var drawn = first.Concat(second).Where(double.IsFinite).ToArray();
+        var drawn = first.Where(double.IsFinite).ToArray();
         var (low, high) = graph.Scale switch
         {
             ItemGraphScale.Peak => (graph.Low, Math.Max(graph.High, drawn.Max())),
@@ -197,6 +209,6 @@ public static class ItemGraphs
         ChartLive? live = graph.Added > 0 && xs.Length > 1 && graph.Type is ChartType.Area or ChartType.Line
             ? new ChartLive((graph.Added - 1) / Math.Max(1, size), xs[1] - xs[0])
             : null;
-        return model with { Low = low, High = Math.Max(low, high), Series = Trace(first), Second = second.Length > 0 ? Trace(second) : [], Ohlc = ohlc, Live = live };
+        return model with { Low = low, High = Math.Max(low, high), Series = Trace(pair ? alone : first), Second = Trace(second), Pair = pair, Ohlc = ohlc, Live = live };
     }
 }

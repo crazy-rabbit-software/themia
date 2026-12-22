@@ -142,6 +142,12 @@ public static class FamilyShape
     public const double Wash = 0.16;
 
     /// <summary>
+    /// [S-20103] The second reading's shade where one graph draws two (a disk's writes beside its reads): the graph's own colour
+    /// at the family's faded strength, on the shape, never on the shared brush.
+    /// </summary>
+    public const double SecondShade = Themia.Core.Widgets.SelectionLook.Faded;
+
+    /// <summary>
     /// [S-11902] While a thing is pointed at in another widget of the view, how strong a chart's or a set
     /// of marks' other parts stay (a factor on the part's own opacity): still read, plainly not the point.
     /// </summary>

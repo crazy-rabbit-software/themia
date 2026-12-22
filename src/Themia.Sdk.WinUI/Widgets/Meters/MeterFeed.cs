@@ -211,7 +211,7 @@ public sealed class MeterFeed : IMeterFeed
 
     /// <summary>
     /// [S-17603] The reading's history as the item base's graph: its series' points the hub holds over the span (the
-    /// stand-in line for a thing not here, [S-1941]), one series a reading ([S-17721]), against the kind's own scale
+    /// stand-in line for a thing not here, [S-1941]), one series a reading ([S-17721]) or two readings in their shades ([S-20103]), against the kind's own scale
     /// ([S-1124]), in the type the config says ([S-17720]).
     /// </summary>
     public ItemGraph Graph(ColourRole role)
@@ -220,8 +220,9 @@ public sealed class MeterFeed : IMeterFeed
         var points = _standIn ? Unavailable.History(span) : (IReadOnlyList<SeriesPoint>?)_watch?.History(span) ?? [];
         var added = _standIn ? points.Count : _watch?.Added ?? points.Count;
         var values = points.Select(Source.GraphValue).ToArray();
+        var second = _standIn ? null : points.Select(Source.GraphSecond).ToArray();
         var type = _config is IChartLooks looks ? ChartLooks.Effective(looks) : ChartType.Area;
-        return new ItemGraph(values, null, 0, Source.Scale.Ceiling(values, []), ItemGraphScale.Fixed, role, span, added, type);
+        return new ItemGraph(values, second, 0, Source.Scale.Ceiling(values, []), ItemGraphScale.Fixed, role, span, added, type);
     }
 
     /// <summary>

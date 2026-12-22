@@ -141,12 +141,54 @@ public sealed class ItemGraphTests
         }
     }
 
+    [Theory]
+    [InlineData(ChartType.Area)]
+    [InlineData(ChartType.Line)]
+    [InlineData(ChartType.Bars)]
+    [InlineData(ChartType.Candles)]
+    public void S20103_two_readings_are_stacked_to_their_total_two_lines_at_their_own_values_and_candles_of_the_total(ChartType type)
+    {
+        // Owner, 2026-12-22 (WR-134): "the disk graph should show the read and write in differnet shades for example so that you
+        // can actually see them. same for other graphs that show two values combined."
+        double[] total = [10, 40, double.NaN, 20, 30], writes = [4, 0, 5, double.NaN, 90];
+        var model = ItemGraphs.Model(new ItemGraph(total, writes, 0, 30, ItemGraphScale.Peak, Slots: 60, Added: 5, Type: type), 300);
+
+        // One scale whatever the type: the total's. The gap is one in both; a second not read is the first alone, one over the total the total.
+        Assert.Equal((0.0, 40.0), (model.Low, model.High));
+        if (type == ChartType.Candles)
+        {
+            Assert.False(model.Pair);
+            Assert.Empty(model.Second);
+            Assert.Equal([10, 40, 20, 30], model.Series.Select(s => s.Value));
+            return;
+        }
+
+        Assert.True(model.Pair);
+        Assert.Equal([6, 40, 20, 0], model.Series.Select(s => s.Value));
+        Assert.Equal(type == ChartType.Line ? [4, 0, 0, 30] : [10, 40, 20, 30], model.Second.Select(s => s.Value));
+        Assert.Equal(model.Series.Select(s => s.X), model.Second.Select(s => s.X));
+    }
+
+    [Fact]
+    public void S20103_one_reading_is_no_pair_and_folded_slots_keep_the_totals_peak()
+    {
+        Assert.False(ItemGraphs.Model(new ItemGraph([1, 2, 3]), 300).Pair);
+        Assert.False(ItemGraphs.Model(new ItemGraph([1, 2, 3], [double.NaN, double.NaN, double.NaN]), 300).Pair);
+
+        // The two peak at different moments of a slot: the column is the highest total, not the two peaks' sum.
+        var total = Enumerable.Range(0, 600).Select(_ => 100.0).ToArray();
+        var second = Enumerable.Range(0, 600).Select(i => i % 2 == 0 ? 90.0 : 10.0).ToArray();
+        var folded = ItemGraphs.Model(new ItemGraph(total, second, 0, 1, ItemGraphScale.Peak, Slots: 600, Added: 600, Type: ChartType.Bars), 100);
+        Assert.Equal(100, folded.High);
+        Assert.All(folded.Second, s => Assert.Equal(100, s.Value));
+        Assert.All(folded.Series, s => Assert.Equal(90, s.Value));
+    }
+
     [Fact]
     public void S17601_a_graphs_scale_is_fixed_a_rates_peak_or_a_prices_own_range()
     {
-        var rate = ItemGraphs.Model(new ItemGraph([10, 40, 20], [5, 60, 1], 0, 30, ItemGraphScale.Peak), 300);
-        Assert.Equal((0.0, 60.0), (rate.Low, rate.High));
-        Assert.Equal(3, rate.Second.Count);
+        var rate = ItemGraphs.Model(new ItemGraph([10, 40, 20], null, 0, 30, ItemGraphScale.Peak), 300);
+        Assert.Equal((0.0, 40.0), (rate.Low, rate.High));
 
         // The floor holds a quiet rate low.
         Assert.Equal(100, ItemGraphs.Model(new ItemGraph([1, 2, 3], null, 0, 100, ItemGraphScale.Peak), 300).High);

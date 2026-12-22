@@ -16,7 +16,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// rain's next two hours. Its box is the plot, the card's edge to edge (owner, 2026-11-19: "Plot edge to edge"): behind,
 /// the shaded spans, the days' hairlines and (Detailed) the value grid; then the series as its type says (the line at 2
 /// with its 16 % wash down to the foot, the line alone, round columns, or candles rising in the accent and falling
-/// Critical), each piece in its role, the second series tertiary; over it the moment now, the figures, and what it writes
+/// Critical), each piece in its role, the second series tertiary or, one of a pair, in the chart's role at its shade ([S-20103]); over it the moment now, the figures, and what it writes
 /// inside the plot at the family's inset (<see cref="ChartPlot.Frame"/>): the values on the grid, the times (Detailed) or
 /// the window's ends (Simple) along the foot, the low and the high with their dots and the latest value's hairline and
 /// pill, and a caption. Its owner's parts over the plot (a reading, a top line, the wind's arrows) stand in the room the
@@ -193,8 +193,11 @@ public sealed partial class Chart : Grid
         _into = _series;
         if (model.Type == ChartType.Bars && !model.Laid)
         {
-            Bars(samples, plot, w, h);
-            Second(model, plot);
+            Bars(model, samples, plot, w);
+            if (!model.Pair)
+            {
+                Second(model, plot);
+            }
         }
         else if (candles.Count > 0)
         {
@@ -487,12 +490,32 @@ public sealed partial class Chart : Grid
             }
         }
 
+        if (model.Pair && type == ChartType.Area)
+        {
+            // [S-20103] Both together washed first: under the first reading the two washes add up, over it the second's stands alone.
+            foreach (var run in SecondRuns(model, plot))
+            {
+                Paint(new Path { Data = Figure(ChartPlot.Outline(run, type, h).Area, closed: true), Opacity = FamilyShape.Wash }, null, fill: true);
+            }
+        }
+
         foreach (var (wash, role) in washes)
         {
             Paint(wash, role, fill: true);
         }
 
-        Second(model, plot);
+        if (model.Pair)
+        {
+            foreach (var run in SecondRuns(model, plot))
+            {
+                Paint(new Path { Data = Figure(run, closed: false), StrokeThickness = FamilyShape.Stroke, StrokeLineJoin = PenLineJoin.Round, Opacity = FamilyShape.SecondShade }, null, fill: false);
+            }
+        }
+        else
+        {
+            Second(model, plot);
+        }
+
         foreach (var (stroke, role) in lines)
         {
             Paint(stroke, role, fill: false);
@@ -511,6 +534,15 @@ public sealed partial class Chart : Grid
     /// <summary>The second series: tertiary, each run on the same scale.</summary>
     private void Second(ChartModel model, Plot plot)
     {
+        foreach (var points in SecondRuns(model, plot))
+        {
+            Add(new Path { Data = Figure(points, closed: false), Stroke = Family.Brush(ColourRole.TextTertiary), StrokeThickness = FamilyShape.Stroke, StrokeLineJoin = PenLineJoin.Round }, 0, 0);
+        }
+    }
+
+    /// <summary>The second series' unbroken runs of two samples or more, as points in the plot.</summary>
+    private static IEnumerable<IReadOnlyList<ChartPoint>> SecondRuns(ChartModel model, Plot plot)
+    {
         var second = model.Laid ? model.Second : ChartPlot.ToEdges(model.Second, plot.Width);
         foreach (var (first, last) in ChartPlot.Runs(second))
         {
@@ -525,7 +557,7 @@ public sealed partial class Chart : Grid
                 points.Add(new ChartPoint(second[i].X, plot.Y(second[i].Value)));
             }
 
-            Add(new Path { Data = Figure(points, closed: false), Stroke = Family.Brush(ColourRole.TextTertiary), StrokeThickness = FamilyShape.Stroke, StrokeLineJoin = PenLineJoin.Round }, 0, 0);
+            yield return points;
         }
     }
 
@@ -533,22 +565,26 @@ public sealed partial class Chart : Grid
     /// [S-6750] [S-6753] A round column per sample over nothing, filled from the band's foot in its role; with no column to
     /// draw (nothing yet, or every value nothing: a dry day), the foot's hairline across the plot, so the chart still stands.
     /// [S-19110] A chart of slots (<see cref="ChartModel.Rests"/>) draws a slot at nothing as its rest instead: the least
-    /// column in the Track role, so every day or quarter stands in the same look.
+    /// column in the Track role, so every day or quarter stands in the same look. [S-20103] A pair's column is the two readings
+    /// together in the second's shade, the first's share of it from the foot in full over it: stacked, its top their sum.
     /// </summary>
-    private void Bars(IReadOnlyList<ChartSample> samples, Plot plot, double w, double h)
+    private void Bars(ChartModel model, IReadOnlyList<ChartSample> samples, Plot plot, double w)
     {
-        var rests = _model.Rests && samples.Count > 0;
-        if (!rests && !samples.Any(sample => _model.Fraction(sample.Value) > 0))
+        var pair = model.Pair && model.Second.Count == samples.Count;
+        var rests = model.Rests && samples.Count > 0;
+        if (!rests && !samples.Any(sample => model.Fraction(sample.Value) > 0) && !(pair && model.Second.Any(sample => model.Fraction(sample.Value) > 0)))
         {
             Add(new Rectangle { Width = w, Height = FamilyShape.Hairline, Fill = Family.Brush(ColourRole.Track) }, 0, plot.Foot - FamilyShape.Hairline);
             return;
         }
 
-        var width = ChartPlot.ColumnWidth(_model, w);
+        var width = ChartPlot.ColumnWidth(model, w);
         var least = Math.Min(width, FamilyShape.Track);
-        foreach (var sample in samples)
+        for (var i = 0; i < samples.Count; i++)
         {
-            var share = _model.Fraction(sample.Value);
+            var sample = samples[i];
+            var first = model.Fraction(sample.Value);
+            var share = pair ? model.Fraction(model.Second[i].Value) : first;
             if (!(share > 0))
             {
                 if (rests)
@@ -561,7 +597,21 @@ public sealed partial class Chart : Grid
 
             // A wet hour never under the track, so a drizzle is a low pill, not a dot as tall as a downpour.
             var height = Math.Max(least, share * plot.Room);
-            var bar = new Border { Width = width, Height = height, CornerRadius = Family.Round(width, height) };
+            if (pair)
+            {
+                Column(sample, height, FamilyShape.SecondShade);
+                height *= first / share;
+            }
+
+            if (height > 0)
+            {
+                Column(sample, height, 1);
+            }
+        }
+
+        void Column(ChartSample sample, double height, double shade)
+        {
+            var bar = new Border { Width = width, Height = height, CornerRadius = Family.Round(width, height), Opacity = shade };
             Paint(bar, sample.Role);
             Add(bar, Inside(sample.X), plot.Foot - height);
         }
