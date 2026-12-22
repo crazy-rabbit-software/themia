@@ -19,11 +19,14 @@ internal sealed partial class AppHost
     /// <summary>[S-11754] The selection page's model on the display showing <paramref name="shown"/>; null while nothing there is selected.</summary>
     public SelectionModel? SelectionModelFor(ViewLayout? shown) => SelectionPage.Of(State, Selection, shown);
 
+    /// <summary>[S-20051] What the widgets stand on, their card or nothing, in one step.</summary>
+    public void SetGround(IReadOnlyList<string> ids, WidgetGround ground) => Change(ids, (view, of) => QuickSet.SetGround(view, of, State.Design.Background, ground));
+
     /// <summary>[S-3703] [S-6566] The widgets' background, in one step.</summary>
-    public void SetBackground(IReadOnlyList<string> ids, FillChoice fill) => Change(ids, (view, of) => QuickSet.SetBackground(view, of, fill));
+    public void SetBackground(IReadOnlyList<string> ids, FillChoice fill) => Change(ids, (view, of) => QuickSet.SetBackground(view, of, State.Design.Background, fill));
 
     /// <summary>[S-6593] The widgets' background image (a picture file's full path, or empty for none), in one step.</summary>
-    public void SetBackgroundImage(IReadOnlyList<string> ids, string path) => Change(ids, (view, of) => QuickSet.SetBackgroundImage(view, of, path));
+    public void SetBackgroundImage(IReadOnlyList<string> ids, string path) => Change(ids, (view, of) => QuickSet.SetBackgroundImage(view, of, State.Design.Background, path));
 
     /// <summary>[S-6521] The widgets' own item background (the ones that have items, [S-6571]), in one step.</summary>
     public void SetItemBackground(IReadOnlyList<string> ids, FillChoice fill) => Change(ids, (view, of) => QuickSet.SetItemBackground(view, of, fill));

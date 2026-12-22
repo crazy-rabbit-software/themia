@@ -6,7 +6,7 @@ namespace Themia.Sdk.WinUI.Parts;
 /// <summary>
 /// [S-19003] A kind's parts on its page, the one structure every widget has (WR-81, owner 2026-12-12: "i would like the
 /// settings to actually always have the same structure, for all the configuration options"): under the looks (the Style
-/// tab's lines, <see cref="WidgetMenuLines.StyleLines"/>; the Settings tab where a kind has no looks) one card per group that
+/// tab's lines, <see cref="WidgetMenuLines.StyleLines"/>) one card per group that
 /// has a part the look offers, in <see cref="PartGroup"/>'s order, titled with the group's shared words and glyph, each part a
 /// switch named by the kind's table. No widget builds a part's switch by hand; the item lists keep their reorderable
 /// checklist (<c>ItemMenuLines.Parts</c>) over the same contract and rules, and their kind's own details

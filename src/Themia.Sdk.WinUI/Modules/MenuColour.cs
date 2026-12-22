@@ -25,11 +25,12 @@ public sealed class MenuColour
     private readonly Action<FillChoice>? _setFill;
     private readonly Action<FillChoice?>? _previewFill;
 
-    private MenuColour(string? hex, FillChoice? fill, bool isFill, ColorChoiceOptions options, Action<string>? setColour, Action<FillChoice>? setFill, Action<FillChoice?>? previewFill)
+    private MenuColour(string? hex, FillChoice? fill, bool isFill, bool allowTransparent, ColorChoiceOptions options, Action<string>? setColour, Action<FillChoice>? setFill, Action<FillChoice?>? previewFill)
     {
         Hex = hex;
         Fill = fill;
         IsFill = isFill;
+        AllowTransparent = allowTransparent;
         Options = options;
         _setColour = setColour;
         _setFill = setFill;
@@ -53,7 +54,7 @@ public sealed class MenuColour
             hex = HexColor.Normalise(options.Presets[0].Hex);
         }
 
-        return new MenuColour(hex, null, false, options, set, null, null);
+        return new MenuColour(hex, null, false, false, options, set, null, null);
     }
 
     /// <summary>
@@ -71,11 +72,14 @@ public sealed class MenuColour
         // ignore: what Repair reports was logged when the state loaded; here it only keeps the line total.
         _ = fill?.Repair("menu fill");
         var colour = new ColorChoiceOptions { DefaultLabel = options.DefaultLabel, DefaultColor = options.DefaultColor, Presets = options.Presets };
-        return new MenuColour(null, fill, true, colour, null, set, preview);
+        return new MenuColour(null, fill, true, options.AllowTransparent, colour, null, set, preview);
     }
 
     /// <summary>A fill (Default, Transparent, Opacity), not a plain colour.</summary>
     public bool IsFill { get; }
+
+    /// <summary>[S-20053] A fill that offers Transparent among its choices (<see cref="FillChoiceOptions.AllowTransparent"/>).</summary>
+    public bool AllowTransparent { get; }
 
     /// <summary>A colour's value, normalised (empty: the default); null when mixed or for a fill.</summary>
     public string? Hex { get; }
@@ -95,7 +99,7 @@ public sealed class MenuColour
         : Hex ?? string.Empty;
 
     /// <summary>Default holds (the app-wide fill, or the colour that follows the theme).</summary>
-    public bool DefaultHolds => IsFill ? Fill is { Kind: FillKind.Default } : Hex is { Length: 0 };
+    public bool DefaultHolds => IsFill ? Fill is { Kind: FillKind.Default or FillKind.Card } : Hex is { Length: 0 };
 
     /// <summary>A fill's Transparent holds.</summary>
     public bool TransparentHolds => Fill is { Kind: FillKind.Transparent };
@@ -133,10 +137,10 @@ public sealed class MenuColour
         }
     }
 
-    /// <summary>A fill's Transparent.</summary>
+    /// <summary>A fill's Transparent, where it is offered.</summary>
     public void ChooseTransparent()
     {
-        if (IsFill)
+        if (AllowTransparent)
         {
             Store(FillChoice.Transparent());
         }
@@ -208,6 +212,7 @@ public sealed class MenuColour
             Hex,
             Fill,
             IsFill,
+            AllowTransparent,
             Options,
             _setColour is null ? null : hex => live()?._setColour?.Invoke(hex),
             _setFill is null ? null : fill => live()?._setFill?.Invoke(fill),

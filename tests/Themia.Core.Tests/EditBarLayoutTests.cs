@@ -295,10 +295,10 @@ public sealed class EditBarLayoutTests
         var one = new SelectionModel(SelectionKind.One, new QuickSetOffer(1, null, "w", Clock), []);
         var many = new SelectionModel(SelectionKind.Several, new QuickSetOffer(3, null, null, null), []);
 
-        Assert.Equal([SelectionSection.Shows, SelectionSection.Appearance], SelectionPage.Sections(one, ownLines: true, styleLines: false));
-        Assert.Equal([SelectionSection.Appearance], SelectionPage.Sections(one, ownLines: false, styleLines: false));
+        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(one, ownLines: true));
+        Assert.Equal([SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(one, ownLines: false));
         Assert.DoesNotContain("Header", Enum.GetNames<SelectionSection>());
-        Assert.Equal([SelectionSection.Appearance], SelectionPage.Sections(many, ownLines: true, styleLines: true));
+        Assert.Equal([SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(many, ownLines: true));
     }
 
     [Fact]
@@ -309,8 +309,8 @@ public sealed class EditBarLayoutTests
         var several = new SelectionModel(SelectionKind.Several, offer, place);
         var bare = new SelectionModel(SelectionKind.Several, offer, []);
 
-        Assert.Equal([SelectionSection.Shared, SelectionSection.Appearance], SelectionPage.Sections(several, ownLines: true, styleLines: true));
-        Assert.Equal([SelectionSection.Appearance], SelectionPage.Sections(bare, ownLines: true, styleLines: true));
+        Assert.Equal([SelectionSection.Shared, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(several, ownLines: true));
+        Assert.Equal([SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(bare, ownLines: true));
         Assert.DoesNotContain("Members", Enum.GetNames<SelectionSection>());
 
         // There are no groups: no group or member page, no link back to one.
@@ -326,22 +326,22 @@ public sealed class EditBarLayoutTests
         var one = new SelectionModel(SelectionKind.One, styled, []);
 
         // The style and what that look draws stand on the Style tab; Settings holds the widget's own lines alone.
-        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(one, ownLines: true, styleLines: true));
-        var tabs = SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: true, styleLines: true));
+        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(one, ownLines: true));
+        var tabs = SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: true));
         Assert.Equal([SelectionTab.Settings, SelectionTab.Style, SelectionTab.Appearance], tabs.Select(t => t.Tab));
         Assert.Equal([SelectionSection.Style], tabs[1].Sections);
 
         // No lines of its own: no Settings tab, the Style tab first.
-        Assert.Equal([SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: false, styleLines: true)).Select(t => t.Tab));
+        Assert.Equal([SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: false)).Select(t => t.Tab));
 
         // A single item's base is its look to choose ([S-18645]): a Style tab too.
         var based = new SelectionModel(SelectionKind.One, new QuickSetOffer(1, null, "w", Clock) { BaseKind = Clock }, []);
-        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(based, ownLines: true, styleLines: false));
+        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(based, ownLines: true));
 
-        // One look only: no Style tab, never an empty one; what its look draws stays with its lines.
+        // [S-20051] One look only: the tab all the same, for what the look draws and what the widget stands on.
         var plain = new SelectionModel(SelectionKind.One, new QuickSetOffer(1, null, "w", Clock), []);
-        Assert.DoesNotContain(SelectionSection.Style, SelectionPage.Sections(plain, ownLines: true, styleLines: true));
-        Assert.Equal([SelectionSection.Shows, SelectionSection.Appearance], SelectionPage.Sections(plain, ownLines: false, styleLines: true));
+        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(plain, ownLines: true));
+        Assert.Equal([SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(plain, ownLines: false));
 
         Assert.Equal(SelectionTab.Style, SelectionPage.TabOf(SelectionSection.Style));
         Assert.Equal(SelectionPage.TabTitle(SelectionTab.Style), SelectionPage.Heading(SelectionSection.Style));
@@ -359,37 +359,37 @@ public sealed class EditBarLayoutTests
     }
 
     [Fact]
-    public void S2379_several_of_one_kind_have_the_style_tab_several_kinds_none()
+    public void S2379_several_have_the_style_tab_of_one_kind_or_of_several()
     {
         SharedRow[] place = [new(SharedSettings.Place, ["a", "b"], Mixed: false)];
         var same = new SelectionModel(SelectionKind.Several, new QuickSetOffer(2, null, null, null, StyleKind: Clock, Style: null) { CommonKind = Clock }, place);
         var mixed = new SelectionModel(SelectionKind.Several, new QuickSetOffer(2, null, null, null), place);
 
-        Assert.Equal([SelectionTab.Settings, SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(same, ownLines: true, styleLines: true)).Select(t => t.Tab));
-        Assert.Equal([SelectionTab.Settings, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(mixed, ownLines: true, styleLines: true)).Select(t => t.Tab));
+        Assert.Equal([SelectionTab.Settings, SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(same, ownLines: true)).Select(t => t.Tab));
+        Assert.Equal([SelectionTab.Settings, SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(mixed, ownLines: true)).Select(t => t.Tab));
     }
 
     [Fact]
-    public void S2345_the_selection_page_has_a_settings_tab_and_an_appearance_tab()
+    public void S2345_the_selection_page_has_a_settings_a_style_and_an_appearance_tab()
     {
         SharedRow[] place = [new(SharedSettings.Place, ["a", "b"], Mixed: false)];
         var one = new SelectionModel(SelectionKind.One, new QuickSetOffer(1, null, "w", Clock), []);
         var group = new SelectionModel(SelectionKind.Several, new QuickSetOffer(2, null, null, null), place);
         var bare = new SelectionModel(SelectionKind.Several, new QuickSetOffer(2, null, null, null), []);
 
-        // One widget: what it shows on Settings, its look on Appearance.
-        var tabs = SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: true, styleLines: false));
-        Assert.Equal([SelectionTab.Settings, SelectionTab.Appearance], tabs.Select(t => t.Tab));
+        // One widget: what it shows on Settings, what it stands on on Style, its dress on Appearance.
+        var tabs = SelectionPage.Tabs(SelectionPage.Sections(one, ownLines: true));
+        Assert.Equal([SelectionTab.Settings, SelectionTab.Style, SelectionTab.Appearance], tabs.Select(t => t.Tab));
         Assert.Equal([SelectionSection.Shows], tabs[0].Sections);
-        Assert.Equal([SelectionSection.Appearance], tabs[1].Sections);
+        Assert.Equal([SelectionSection.Appearance], tabs[2].Sections);
 
         // Several: For all of them on Settings, the look on Appearance.
-        var grouped = SelectionPage.Tabs(SelectionPage.Sections(group, ownLines: true, styleLines: true));
+        var grouped = SelectionPage.Tabs(SelectionPage.Sections(group, ownLines: true));
         Assert.Equal([SelectionSection.Shared], grouped[0].Sections);
-        Assert.Equal(SelectionTab.Appearance, grouped[1].Tab);
+        Assert.Equal(SelectionTab.Appearance, grouped[2].Tab);
 
-        // Nothing to set but the look: one tab, which the page draws as no strip.
-        Assert.Equal([SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(bare, ownLines: true, styleLines: true)).Select(t => t.Tab));
+        // Nothing of their own to set: Style and Appearance.
+        Assert.Equal([SelectionTab.Style, SelectionTab.Appearance], SelectionPage.Tabs(SelectionPage.Sections(bare, ownLines: true)).Select(t => t.Tab));
         Assert.All(Enum.GetValues<SelectionSection>(), s => Assert.Equal(
             s switch { SelectionSection.Appearance => SelectionTab.Appearance, SelectionSection.Style => SelectionTab.Style, _ => SelectionTab.Settings },
             SelectionPage.TabOf(s)));

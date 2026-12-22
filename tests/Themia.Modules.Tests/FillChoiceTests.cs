@@ -390,17 +390,18 @@ public sealed class FillChoiceTests
         view.AddRange([a, b]);
         var fill = FillChoice.Of("#FF8800", 0.5);
 
-        Assert.Equal(2, QuickSet.SetBackground(view, ["a", "b", "elsewhere"], fill));
+        var appWide = FillChoice.Default();
+        Assert.Equal(2, QuickSet.SetBackground(view, ["a", "b", "elsewhere"], appWide, fill));
         Assert.True(fill.SameAs(a.Background));
         Assert.NotSame(fill, a.Background);
         Assert.NotSame(a.Background, b.Background);
-        Assert.Equal(0, QuickSet.SetBackground(view, ["a", "b"], FillChoice.Of("#ff8800", 0.5)));
+        Assert.Equal(0, QuickSet.SetBackground(view, ["a", "b"], appWide, FillChoice.Of("#ff8800", 0.5)));
 
         Assert.Equal(2, QuickSet.SetItemBackground(view, ["a", "b"], FillChoice.Transparent()));
         Assert.Equal(FillKind.Transparent, b.ItemBackground.Kind);
 
         // Default hands both back to the app-wide fill.
-        Assert.Equal(2, QuickSet.SetBackground(view, ["a", "b"], FillChoice.Default()));
+        Assert.Equal(2, QuickSet.SetBackground(view, ["a", "b"], appWide, FillChoice.Default()));
         Assert.Equal(FillKind.Default, a.Background.Kind);
     }
 }

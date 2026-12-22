@@ -41,7 +41,8 @@ internal sealed partial class DesktopWindow
         Delete: _host.DeleteSelected,
         WidgetLines: WidgetLinesOf,
         Preview: preview => PreviewWidgets(ids, preview),
-        SetBackgroundImage: path => _host.SetBackgroundImage(ids, path))
+        SetBackgroundImage: path => _host.SetBackgroundImage(ids, path),
+        SetGround: ground => _host.SetGround(ids, ground))
     {
         SharedLines = SharedLinesOf,
 

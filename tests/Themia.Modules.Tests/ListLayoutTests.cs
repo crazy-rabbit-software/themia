@@ -223,9 +223,8 @@ public sealed class ListLayoutTests
         var one = new QuickSetOffer(1, null, "w", new WidgetId("tasks")) { IsList = true };
         Assert.Null(SelectionPage.ListType(one, _ => { }));
         var model = new SelectionModel(SelectionKind.One, one, []);
-        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: true, styleLines: true));
-        Assert.Equal([SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: false, styleLines: true));
-        Assert.Equal([SelectionSection.Shows, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: true, styleLines: false));
+        Assert.Equal([SelectionSection.Shows, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: true));
+        Assert.Equal([SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: false));
     }
 
     private static WidgetInstance Widget(WidgetId kind, string id)

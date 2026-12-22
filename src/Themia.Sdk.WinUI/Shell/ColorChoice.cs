@@ -53,6 +53,12 @@ public sealed class FillChoiceOptions
 
     /// <summary>The swatches.</summary>
     public IReadOnlyList<ColorPreset> Presets { get; init; } = ColorPresets.Surfaces;
+
+    /// <summary>
+    /// [S-20053] Whether the picker offers Transparent. Not for a widget's own background: whether it has a card is the
+    /// Background choice on its page ([S-20051]), and the colour here is that card's.
+    /// </summary>
+    public bool AllowTransparent { get; init; } = true;
 }
 
 /// <summary>

@@ -595,7 +595,10 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     /// <summary>[S-6563] What this card's background paints: its own choice (or one previewed, [S-3731]), or the app-wide one for Default.</summary>
     private CardFill CardFillNow()
-        => DesignLook.Card(FillChoice.Effective(_host.Design.Background, _preview?.Background ?? Model.Background), DesignApplier.IsDark, Frosted);
+        => DesignLook.Card(
+            FillChoice.Effective(_host.Design.Background, DrawsSurface ? WidgetGrounds.CardFill(_host.Design.Background, _preview?.Background ?? Model.Background) : FillChoice.Transparent()),
+            DesignApplier.IsDark,
+            Frosted);
 
     /// <summary>[S-3731] A fill the selection's page's slider shows while it is dragged; null: the card's own.</summary>
     private CardPreview? _preview;

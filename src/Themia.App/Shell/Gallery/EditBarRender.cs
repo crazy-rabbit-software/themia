@@ -370,6 +370,7 @@ internal static partial class EditBarRender
     private static async Task SelectionShots(Grid screen, Ticker ticker, string outDir, string theme)
     {
         PropsCard[] clock = [new(new WidgetId("clock"), 140, 160, 300, 200, true, "flip", "#2A3248", 1.25, "#FFFFFF")];
+        PropsCard[] clockBare = [new(new WidgetId("clock"), 140, 160, 300, 200, true, "flip", Background: FillChoice.Transparent())];
         PropsCard[] covered = [new(new WidgetId("clock"), 700, 140, 300, 200, true, "flip", "#2A3248", 1.0, "#FFFFFF")];
         PropsCard[] coveredGroup =
         [
@@ -466,19 +467,26 @@ internal static partial class EditBarRender
         [
             (clock, "one", null, null, null),
 
+            // [S-20051] Background, the last line of the second tab on every page: open on a clock's, a kind of one look's, and
+            // [S-20053] a transparent widget's Appearance with no card to dress.
+            (clock, "ground-card", "tab:style" + TabThen + "ground", null, null),
+            (clockBare, "ground-transparent", "tab:style" + TabThen + "ground", null, null),
+            (clockBare, "ground-transparent-appearance", "tab:appearance", null, null),
+            (header, "ground-one-look", "tab:style" + TabThen + "ground", null, null),
+
             // [S-2344] A selected widget under its own page: seen through it, live as its settings change.
             (covered, "covered", null, null, null),
             (coveredGroup, "covered-two", null, null, null),
             (under, "under-another", null, null, null),
             // [S-2378] [S-2380] The Style tab: this widget in every look, the one held marked, what it draws under them; a
-            // timer's bases, a list's arrangements, a single item's base, several of one kind; a kind of one look has none.
+            // timer's bases, a list's arrangements, a single item's base, several of one kind; a kind of one look what it stands on.
             (clock, "style", "tab:style", null, null),
             (clock, "style-end", "tab:style", null, null),
             (stopwatch, "styletab-stopwatch", "tab:style", null, null),
             (drives, "styletab-list", "tab:style", null, null),
             (battery, "styletab-base", "tab:style", null, null),
             (two, "styletab-several", "tab:style", null, null),
-            (header, "styletab-none", null, null, null),
+            (header, "styletab-none", "tab:style", null, null),
             (clock, "background", "background", null, null),
             (clock, "appearance-end", null, null, null),
             (two, "two", null, null, null),
@@ -512,9 +520,9 @@ internal static partial class EditBarRender
             (music, "parts-music-controls-end", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
             (music, "parts-music-content-end", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Content), null, null),
             (clock, "parts-clock-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
-            (stream, "parts-videostream-controls", "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
-            (stream, "parts-videostream-details", "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
-            (habits, "parts-habittracker-details", "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (stream, "parts-videostream-controls", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
+            (stream, "parts-videostream-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (habits, "parts-habittracker-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (habitHistory, "habithistory", null, null, null),
             (meetings, "details-meetings", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (meeting, "details-meeting", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),

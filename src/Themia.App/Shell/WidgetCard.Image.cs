@@ -42,7 +42,8 @@ internal sealed partial class WidgetCard
         // [S-2250] Round all round or square: the surface's clip rounds it where the card is round.
         _image.CornerRadius = corners;
 
-        var path = Model.BackgroundImage;
+        // [S-20050] A transparent widget keeps its picture and does not draw it: its card finds it again.
+        var path = DrawsSurface ? Model.BackgroundImage : null;
         if (string.Equals(path, _imagePath, StringComparison.Ordinal))
         {
             return;

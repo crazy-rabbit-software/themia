@@ -13,7 +13,7 @@ public enum SelectionSection
     /// <summary>What it shows: the widget's own lines.</summary>
     Shows,
 
-    /// <summary>[S-2378] Style: every look the widget offers as a picture of it, then what the look held draws.</summary>
+    /// <summary>[S-2378] Style: every look the widget offers as a picture of it, then what the look held draws, [S-20051] last what it stands on.</summary>
     Style,
 
     /// <summary>[S-11751] For all of them: every setting two or more of the widgets share, once.</summary>
@@ -177,20 +177,18 @@ public static class SelectionPage
 
     /// <summary>
     /// [S-2342] [S-11754] The sections under the header card. One widget: What it shows where the widget has lines of its own
-    /// (<paramref name="ownLines"/>); [S-2378] Style where it has looks to choose (a style, its item's base), what its look draws
-    /// with (<paramref name="styleLines"/>) under them, or with its own lines where there is one look alone; Appearance.
-    /// Several: For all of them where they share a setting, [S-2379] Style for one kind with looks, Appearance ([S-3702]).
-    /// [S-19926] A list widget of one kind of list has that section too, for what its list draws with: every list's layout stands on one tab.
+    /// (<paramref name="ownLines"/>); [S-2378] Style: the looks it has to choose (a style, its item's base; [S-19926] a list's
+    /// kinds of list), what its look draws with, and [S-20051] last what it stands on, which every widget has, so every page has
+    /// the section; Appearance. Several: For all of them where they share a setting, [S-2379] Style, Appearance ([S-3702]).
     /// [S-12480] No Header section: no card has a header; a title is a Header widget of its own.
     /// </summary>
-    public static IReadOnlyList<SelectionSection> Sections(SelectionModel model, bool ownLines, bool styleLines)
+    public static IReadOnlyList<SelectionSection> Sections(SelectionModel model, bool ownLines)
     {
         ArgumentNullException.ThrowIfNull(model);
 
         var offer = model.Offer;
-        var layout = offer.HasLooks || (offer.IsList && offer.HasTitle && styleLines);
         var sections = new List<SelectionSection>(4);
-        if (offer.HasTitle && (ownLines || (styleLines && !layout)))
+        if (offer.HasTitle && ownLines)
         {
             sections.Add(SelectionSection.Shows);
         }
@@ -200,11 +198,7 @@ public static class SelectionPage
             sections.Add(SelectionSection.Shared);
         }
 
-        if (layout)
-        {
-            sections.Add(SelectionSection.Style);
-        }
-
+        sections.Add(SelectionSection.Style);
         sections.Add(SelectionSection.Appearance);
         return sections;
     }
@@ -247,7 +241,7 @@ public static class SelectionPage
 
     /// <summary>
     /// [S-2345] The tabs of <paramref name="sections"/>, in order, each with its sections: Settings while one
-    /// stands on it, then Style ([S-2378]) while it has looks, then Appearance. One tab alone is no strip: its sections stand under the header card.
+    /// stands on it, then Style ([S-2378]), then Appearance. One tab alone is no strip: its sections stand under the header card.
     /// </summary>
     public static IReadOnlyList<(SelectionTab Tab, IReadOnlyList<SelectionSection> Sections)> Tabs(IReadOnlyList<SelectionSection> sections)
     {

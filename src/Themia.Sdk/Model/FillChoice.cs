@@ -18,6 +18,12 @@ public enum FillKind
 
     /// <summary><see cref="FillChoice.Colour"/> at <see cref="FillChoice.Opacity"/>.</summary>
     Colour = 2,
+
+    /// <summary>
+    /// [S-20052] On a widget: a card even where the app-wide choice is Transparent (then Themia's own, <see cref="Default"/>
+    /// app-wide); anywhere else the app-wide one, as <see cref="Default"/>.
+    /// </summary>
+    Card = 3,
 }
 
 /// <summary>
@@ -107,12 +113,18 @@ public sealed class FillChoice
 
     /// <summary>
     /// [S-6562] The choice that is drawn: a widget's own unless it is Default, which follows the
-    /// app-wide one. Null own: the app-wide one.
+    /// app-wide one, or [S-20052] Card, which follows it to any card and is Themia's own where it is none. Null own: the
+    /// app-wide one.
     /// </summary>
     public static FillChoice Effective(FillChoice appWide, FillChoice? own)
     {
         ArgumentNullException.ThrowIfNull(appWide);
-        return own is null || own.Kind == FillKind.Default ? appWide : own;
+        return own?.Kind switch
+        {
+            null or FillKind.Default => appWide,
+            FillKind.Card => appWide.Kind == FillKind.Transparent ? Default() : appWide,
+            _ => own,
+        };
     }
 
     /// <summary>A fill opacity: not finite is 1, the rest clamped to 0..1.</summary>

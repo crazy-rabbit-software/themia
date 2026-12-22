@@ -272,7 +272,7 @@ public sealed class SharedSettingsTests
         var model = SelectionPage.Of(state, Selecting(view, "now", "facts", "days", "rain"), view.OnlyLayout())!;
 
         Assert.Equal(SelectionKind.Several, model.Kind);
-        Assert.Equal([SelectionSection.Shared, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: true, styleLines: true));
+        Assert.Equal([SelectionSection.Shared, SelectionSection.Style, SelectionSection.Appearance], SelectionPage.Sections(model, ownLines: true));
 
         var place = Assert.Single(model.Shared, r => r.Setting == SharedSettings.Place);
         Assert.Equal(["now", "facts", "days", "rain"], place.Holders);
@@ -293,7 +293,7 @@ public sealed class SharedSettingsTests
         var one = SelectionPage.Of(state, Selecting(view, "b1"), view.OnlyLayout())!;
         Assert.Equal(new WidgetId("battery"), one.Offer.BaseKind);
         Assert.Equal(Themia.Sdk.Bases.ItemBase.Row, one.Offer.Base);
-        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(one, ownLines: true, styleLines: false));
+        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(one, ownLines: true));
 
         // Several of that kind: the base on the Style tab (Mixed while they differ), not under For all of them.
         var two = SelectionPage.Of(state, Selecting(view, "b1", "b2"), view.OnlyLayout())!;
@@ -301,20 +301,20 @@ public sealed class SharedSettingsTests
         Assert.Equal(SharedSettings.ItemBase, two.BaseRow?.Setting);
         Assert.True(two.BaseRow!.Mixed);
         Assert.DoesNotContain(two.Shared, r => r.Setting == SharedSettings.ItemBase);
-        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(two, ownLines: true, styleLines: false));
+        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(two, ownLines: true));
 
-        // Several kinds that share it: no Style tab, the base one of what they share.
+        // Several kinds that share it: the base one of what they share, never a look on the Style tab.
         var kinds = SelectionPage.Of(state, Selecting(view, "b1", "bin"), view.OnlyLayout())!;
         Assert.Null(kinds.Offer.BaseKind);
         Assert.Null(kinds.BaseRow);
         Assert.Contains(kinds.Shared, r => r.Setting == SharedSettings.ItemBase);
-        Assert.DoesNotContain(SelectionSection.Style, SelectionPage.Sections(kinds, ownLines: true, styleLines: false));
+        Assert.False(kinds.Offer.HasLooks);
 
         // A styled kind's style is its look; a style and a base are never both offered.
         var clocks = SelectionPage.Of(state, Selecting(view, "c1", "c2"), view.OnlyLayout())!;
         Assert.True(clocks.Offer.HasStyle);
         Assert.Null(clocks.Offer.BaseKind);
-        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(clocks, ownLines: false, styleLines: false));
+        Assert.Contains(SelectionSection.Style, SelectionPage.Sections(clocks, ownLines: false));
     }
 
     [Fact]
