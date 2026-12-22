@@ -8,8 +8,10 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.Items;
@@ -49,13 +51,18 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
     /// <summary>[S-7064] The status's problem glyph ([S-7042]): the one stale rule, no age.</summary>
     private readonly KitStatus _mark;
-    private readonly Grid _body = new();
+
+    /// <summary>[S-20416] The head and, beside it, the days, the curve or the message; days are not searched.</summary>
+    private readonly HeadFrame _frame = new();
+
+    /// <summary>[S-20417] The curve's place in the body, empty in every other style.</summary>
+    private readonly Grid _plot = new() { Visibility = Visibility.Collapsed };
 
     /// <summary>[S-16974] The days on the item base, in every style but the curve.</summary>
     private readonly ItemList _list;
 
     /// <summary>[S-16440] WR-44: without a forecast, the message base in place of the days (or the curve on an error).</summary>
-    private readonly MessageView _message = new();
+    private readonly MessageView _message = new() { Margin = default };
 
     // [S-16441] The problem lines a stale forecast's glyph says (none: fresh).
     private IReadOnlyList<string> _problems = [];
@@ -111,8 +118,13 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         };
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
 
-        Children.Add(_body);
-        Children.Add(_message);
+        _frame.Head.Searchable = false;
+        _frame.Titled(static () => WeatherForecastStr.WidgetsA_Catalog_Forecast_Label.Text());
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(_list);
+        _frame.Add(_plot);
+        _frame.Add(_message);
+        Children.Add(_frame);
         _mark.Place(this);
     }
 
@@ -121,33 +133,40 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
     /// <summary>
     /// [S-20063] The curve's plot runs from edge to edge under its days' columns, so it has no side padding to take back (its
-    /// ends were cut); only the room over the days' names goes. Every other style is rows.
+    /// ends were cut); only the room over the days' names goes, and none under the head ([S-20417]), which stands on the card's
+    /// edge itself. Every other style is rows.
     /// </summary>
     public Themia.Sdk.Bases.ContentInset Inset
-        => _config.Style == ForecastStyle.Curve ? Themia.Sdk.Bases.ContentInset.None with { Top = FamilySpace.Inset } : Themia.Sdk.Bases.ContentInset.Rows;
+        => _config.Style != ForecastStyle.Curve ? Themia.Sdk.Bases.ContentInset.Rows
+            : _config.Head.Place == HeadPlace.Top || RollUps.IsUp(_config.Head) ? Themia.Sdk.Bases.ContentInset.None
+            : Themia.Sdk.Bases.ContentInset.None with { Top = FamilySpace.Inset };
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     /// <summary>[S-16640] While they stand apart, every day's box.</summary>
     public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds
-        => _body.Visibility == Visibility.Visible && _body.Children.Contains(_list) ? _list.ViewGrounds : null;
+        => Listed ? _frame.Grounds(_list.Grounds) : null;
+
+    /// <summary>The days stand on the item base now: neither the curve nor a message in their place.</summary>
+    private bool Listed => _list.Visibility == Visibility.Visible;
 
     /// <summary>[S-16591] A click takes the keyboard where there are days to walk.</summary>
-    public bool WantsKeys => _body.Children.Contains(_list) && _list.WantsKeys;
+    public bool WantsKeys => Listed && _list.WantsKeys;
 
     /// <summary>[S-16591] [S-16955] The item base's keys over the days.</summary>
-    public bool HandleKey(WidgetKey key) => _body.Children.Contains(_list) && _list.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && Listed && _list.HandleKey(key);
 
     /// <summary>
-    /// [S-730] Refresh. The style is chosen on the selection's page ([S-6007]).
+    /// [S-730] The head's own and Refresh. The style is chosen on the selection's page ([S-6007]).
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
-        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), _feed.Refresh)] : [];
+        _config.HasLocation ? [.. _frame.Actions, new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), _feed.Refresh)] : _frame.Actions;
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _detached = false;
+        _frame.Attach(_surface);
 
         // [S-1110] [S-2663] The forecast from the background sync and the texts in the app's language: the feed hears both.
         _feed.Attach(ticker, _config.TickInterval);
@@ -160,6 +179,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     {
         var next = config as WeatherForecastConfig ?? new WeatherForecastConfig();
         _config = next;
+        _frame.Show(_config.Head);
 
         // [S-2663] Always through the sync: it asks nothing for a forecast already held and fresh. Another place is
         // another want, so the forecast in hand goes with it; the precipitation column or the style redraws what is held.
@@ -170,7 +190,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     /// <summary>[S-663] The card's word on how much room the widget has.</summary>
     public void ApplySize(WidgetArea area)
     {
-        _area = area;
+        _area = _frame.Size(area);
         Lay();
     }
 
@@ -184,6 +204,13 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         var held = _feed.Held;
         var days = held?.Value?.Days;
 
+        // The words changed too, perhaps: the feed draws again for them.
+        _frame.Retitle();
+
+        // [S-20416] Rolled up, the head shows the next days' skies.
+        var skies = ForecastItems.Overview(days, DateOnly.FromDateTime(DateTime.Now)).Select(d => LookGlyph(WeatherReport.Look(d.Code))).ToList();
+        _frame.Head.Overview(skies, (i, side) => Family.Glyph(skies[i], side, ColourRole.TextSecondary));
+
         if (days is null || days.Count == 0)
         {
             // WR-46: a list says every state in the message base; WR-47, WR-48: the curve only a real error. Not set up is the
@@ -196,15 +223,14 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
             if (stated is not null)
             {
                 _message.Show(stated);
-                _body.Visibility = Visibility.Collapsed;
+                Stand(null);
                 _mark.Show([], busy: false);
-                ToolTipService.SetToolTip(_body, null);
+                ToolTipService.SetToolTip(_plot, null);
                 return;
             }
 
             _message.Hide();
-            _body.Visibility = Visibility.Visible;
-            ToolTipService.SetToolTip(_body, OnlineParts.Caption(_feed.Status) is { Length: > 0 } why ? why : null);
+            ToolTipService.SetToolTip(_plot, OnlineParts.Caption(_feed.Status) is { Length: > 0 } why ? why : null);
             _built = null;
             Lay();
             return;
@@ -212,8 +238,7 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
         _unread = null;
         _message.Hide();
-        ToolTipService.SetToolTip(_body, null);
-        _body.Visibility = Visibility.Visible;
+        ToolTipService.SetToolTip(_plot, null);
         _problems = OnlineParts.Problems(held);
 
         // New data always rebuilds; a tick with the same data rebuilds only when the day changed.
@@ -259,14 +284,23 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
 
         _laid = area;
 
-        ClearBody();
+        ClearPlot();
+        Stand(_plot);
         _built = key;
 
-        var curve = BuildCurve(days, today, (ForecastCurvePlan)plan);
-        _body.Children.Add(curve);
+        // [S-20417] The curve reaches the card's edges on either ground, as items that stand apart do: Transparent, the head over it
+        // stands edge to edge too, which it reads off its list.
+        _list.Arrangement = ItemStyle.List;
 
-        // [S-16441] WR-54: the curve's columns reach the card's end; the mark stands before the last day's title, never over it.
-        KitStatus.Before(curve, problems.Count > 0 ? _lastTitle : null);
+        var curve = BuildCurve(days, today, (ForecastCurvePlan)plan);
+        _plot.Children.Add(curve);
+
+        // [S-16441] WR-54: the curve's columns reach the card's end; the mark stands before the last day's title, never over it;
+        // [S-20294] with a head, in it.
+        if (_config.Head.Place == HeadPlace.Hidden)
+        {
+            KitStatus.Before(curve, problems.Count > 0 ? _lastTitle : null);
+        }
     }
 
     /// <summary>
@@ -275,10 +309,10 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     /// </summary>
     private void ShowItems(IReadOnlyList<ForecastDay> days, DateOnly today, ItemStyle arrangement, WidgetArea area)
     {
-        if (!_body.Children.Contains(_list))
+        if (!Listed)
         {
-            ClearBody();
-            _body.Children.Add(_list);
+            ClearPlot();
+            Stand(_list);
         }
 
         _laid = area;
@@ -298,10 +332,22 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     /// <summary>The same glyph the current-conditions widget draws for a condition. [S-652]</summary>
     private static string LookGlyph(WeatherLook look) => WeatherGlyph.Of(look);
 
-    /// <summary>Drop the layout: the next one is built from the plan.</summary>
-    private void ClearBody()
+    /// <summary>What stands in the body: the list, the curve's place, or neither under the message.</summary>
+    private void Stand(FrameworkElement? face)
     {
-        _body.Children.Clear();
+        var listed = Listed;
+        _list.Visibility = ReferenceEquals(face, _list) ? Visibility.Visible : Visibility.Collapsed;
+        _plot.Visibility = ReferenceEquals(face, _plot) ? Visibility.Visible : Visibility.Collapsed;
+        if (listed != Listed)
+        {
+            GroundsChanged?.Invoke();
+        }
+    }
+
+    /// <summary>Drop the curve: the next one is built from the plan.</summary>
+    private void ClearPlot()
+    {
+        _plot.Children.Clear();
         _days.Clear();
         _built = null;
     }
@@ -309,9 +355,10 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     public void Detach()
     {
         _detached = true;
+        _frame.Detach();
         _links.Leave();
 
-        ClearBody();
+        ClearPlot();
         _feed.Detach();
     }
 

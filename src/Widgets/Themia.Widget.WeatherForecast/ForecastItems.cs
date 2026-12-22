@@ -148,6 +148,10 @@ public static class ForecastItems
         return string.Join(" · ", parts);
     }
 
+    /// <summary>[S-20416] The days the rolled-up head shows the skies of: from today on, as many as a new card shows, one with no reading left out.</summary>
+    public static IReadOnlyList<ForecastDay> Overview(IReadOnlyList<ForecastDay>? days, DateOnly today)
+        => [.. (days ?? []).Where(d => d.Day >= today && d.Code is not null).Take(WeatherForecastConfig.DefaultDays)];
+
     /// <summary>The coldest low and warmest high across <paramref name="days"/>, which every bar scales against ([S-16591]).</summary>
     public static (double Coldest, double Warmest) Extremes(IEnumerable<ForecastDay> days)
     {

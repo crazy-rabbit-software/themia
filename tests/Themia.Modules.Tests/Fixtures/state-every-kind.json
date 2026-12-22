@@ -560,7 +560,14 @@
               "subtitle"
             ],
             "partOrder": [],
-            "columnTitles": false
+            "columnTitles": false,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

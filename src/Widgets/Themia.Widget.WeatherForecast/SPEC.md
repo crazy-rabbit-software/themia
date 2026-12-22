@@ -148,3 +148,10 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
 
 Needs a live pass: the widget against the real service (1 and 14 days), offline with a restored shelf.
 - View links: a day publishes and lights the day under the pointer and marks the day selected on the view ([S-11924], [S-11927]).
+- **[S-20416]** The forecast has the head (root [S-18800], [S-20290]; owner, 2026-12-22: "forecast should also get the same header") in
+  every style, without a search, "Forecast" its title until renamed; its band is counted in every size, the days keep theirs (a
+  wrapped grid's cells fixed, the gap at the right). Rolled up, its overview is the skies of the next days, today first, as many as a new
+  card shows (`ForecastItems.Overview`), nothing without a forecast. Tests `ForecastItemsTests.S20416_`.
+- **[S-20417]** The curve under the head: its days' names keep the inset over them on a card, its plot still runs to the card's three other
+  edges (to the head's line with the head at the foot). Transparent, the head stands edge to edge as the plot does, and
+  the room over the days' names is taken back only where no head stands over them.

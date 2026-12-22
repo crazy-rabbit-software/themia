@@ -42,7 +42,7 @@ public enum ForecastStyle
 /// is a list.
 /// </para>
 /// </summary>
-public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, IItemParts, IListLayout, IListDensity, IListTitles, Themia.Sdk.Parts.IHasDetails<ForecastDetail>
+public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, IItemParts, IListLayout, IListDensity, IListTitles, IHeaded, Themia.Sdk.Parts.IHasDetails<ForecastDetail>
 {
     [JsonIgnore]
     public override bool ReadsWeather => true;
@@ -103,6 +103,9 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     [JsonIgnore]
     public bool DrawsPrecipitation => Themia.Sdk.Parts.PartRules.Shows(this, ForecastDetail.Precipitation);
 
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
+
     /// <summary>[S-6163] [S-16974] The table, the horizontal list, the curve, the grid or the list.</summary>
     public ForecastStyle Style { get; set; } = ForecastStyle.Table;
 
@@ -151,6 +154,7 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     {
         var copy = new WeatherForecastConfig
         {
+            Head = Head.Clone(),
             HiddenDetails = [.. HiddenDetails ?? []],
             Style = Style,
             Density = Density,
