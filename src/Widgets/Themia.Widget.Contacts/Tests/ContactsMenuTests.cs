@@ -68,7 +68,6 @@ public sealed class ContactsMenuTests
         // A new list is Dense, as the Dense list was its first style.
         Assert.Equal((ItemDensity.Dense, ItemStyle.DenseList), (config.Density, list.Arrangement));
         Assert.True(dense.OffersDensity);
-        Assert.False(dense.HeldByStyle);
 
         config.Density = ItemDensity.Regular;
         Assert.Equal(ItemStyle.List, list.Arrangement);

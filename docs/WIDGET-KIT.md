@@ -3003,10 +3003,8 @@ trait.
 ### 16.2d Files, stores and special widgets (G6, 2026-10-29)
 
 A grid of items (a folder's Grid and Icons; the Shortcuts list that also was one went on 2026-11-13, and
-what one shortcut was is an own icon of the one desktop icon kind, `desktopItem`, drawn in `DesktopCell`) is `RowCell`s placed by `RowRules.Cells`: the
-family's icon (32 or 48, as its config states) over its name in one Caption line, the columns sharing the
-width 12 apart, each cell's selection mark (`SelectionChrome`, its look `SelectionLook`'s) 4 around its
-lead and name. A list or a table of files is the Row block (a table's columns on `RowBlock.Cells`, the
+what one shortcut was is an own icon of the one desktop icon kind, `desktopItem`, drawn in `DesktopCell`) stands desktop icon cells (SPEC [S-19900]; `RowCell` and `RowRules.Cells` are gone since
+2026-12-22), each cell's selection mark `SelectionChrome`'s, its look `SelectionLook`'s. A list or a table of files is the Row block (a table's columns on `RowBlock.Cells`, the
 titles a Caption line at the text edge), the mark behind the row over its full width. A widget about one size or share (the Recycle Bin, a drive) is a Readout
 sized on its widest case with its line under; a drive's bar is a `ChartBar`, its ring a `ChartRing`;
 the one thing a person does to it (Empty) is the Controls row's main action at the bottom inset. A
