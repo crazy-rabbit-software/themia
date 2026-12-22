@@ -891,7 +891,14 @@
             "groupByApp": true,
             "showSystemSounds": false,
             "onlyActive": false,
-            "hiddenParts": []
+            "hiddenParts": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

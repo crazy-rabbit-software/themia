@@ -8,6 +8,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Mixer;
@@ -27,7 +28,7 @@ namespace Themia.App.Widgets;
 /// shown again in place for whichever app stands in its place, so a slider under the pointer survives every snapshot.
 /// </para>
 /// </summary>
-internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions
+internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => MixerModule.Opens;
@@ -35,6 +36,9 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     private readonly IWidgetHost _host;
     private readonly AudioFeed _feed;
     private readonly ItemList _list;
+
+    /// <summary>[S-20415] The head and the apps beside it; a list of a few apps searches nothing.</summary>
+    private readonly HeadFrame _frame = new();
 
     private MixerConfig _config = new();
     private IWidgetSurface? _surface;
@@ -72,8 +76,17 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             Redrawing = ForgetItems,
             CursorMoved = PointCursor,
         };
-        Children.Add(_list);
+        _frame.Head.Searchable = false;
+        _frame.Titled(static () => MixerStr.WidgetsA_Catalog_Mixer_Label.Text());
+
+        // A part of the body, not the frame's own list: its items touch on every ground, so it never hears of it.
+        _list.Margin = default;
+        _frame.Add(_list);
+        Children.Add(_frame);
     }
+
+    /// <summary>[S-20167] Transparent, the head has no hairline.</summary>
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     public void Bind(IWidgetSurface surface)
     {
@@ -84,6 +97,8 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as MixerConfig ?? new MixerConfig();
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         _attached = true;
         _links.Join(_surface?.Links);
         Strings.Changed -= OnLanguage;
@@ -95,6 +110,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as MixerConfig ?? new MixerConfig();
+        _frame.Show(_config.Head);
         if (_attached)
         {
             Want();
@@ -105,11 +121,11 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void ApplySize(WidgetArea area)
     {
         var rows = Rows(_area);
-        _area = area;
-        _list.Size(area);
+        _area = _frame.Size(area);
+        _list.Size(_area);
 
         // [S-1228] More rows hold more of the quiet apps.
-        if (_attached && Rows(area) != rows)
+        if (_attached && Rows(_area) != rows)
         {
             Show();
         }
@@ -117,18 +133,23 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     /// <inheritdoc />
     public IReadOnlyList<WidgetAction> ContextActions => _config.DeviceId is null
-        ? []
-        : [new WidgetAction(Glyphs.Speakers, MixerStr.WidgetsB_Mixer_FollowDefault.Text(), () => PickDevice(null))];
+        ? _frame.Actions
+        : [.. _frame.Actions, new WidgetAction(Glyphs.Speakers, MixerStr.WidgetsB_Mixer_FollowDefault.Text(), () => PickDevice(null))];
 
     public void Detach()
     {
         _attached = false;
         Strings.Changed -= OnLanguage;
+        _frame.Detach();
         _feed.Dispose();
         _links.Leave();
     }
 
-    private void OnLanguage(Locale locale) => Show();
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
+        Show();
+    }
 
     private void Want()
     {
@@ -179,6 +200,8 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             _ => MixerStr.WidgetsB_Mixer_Unavailable.Text(),
         };
 
+        // [S-20415] Rolled up, the head says how many apps are playing.
+        _frame.Head.Overview(Glyphs.Mixer, _unavailable is null ? MixerItems.Playing(snapshot.Sessions) : null, static n => MixerStr.Mixer_Head_Playing.Plural(n));
         var shown = new Dictionary<string, (MixerRow Row, bool Dimmed)>(StringComparer.Ordinal);
         if (_unavailable is null)
         {
@@ -347,7 +370,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     public bool HandleKey(WidgetKey key)
     {
         // [S-1940] The message base takes no key: there is nothing to set.
-        if (_unavailable is not null)
+        if (_unavailable is not null || _frame.TakesNoKeys)
         {
             return false;
         }

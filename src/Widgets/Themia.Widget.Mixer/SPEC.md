@@ -71,3 +71,7 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
 
 Needs a manual pass: the mixer on a live desktop (apps playing, one muted and dragged, a second
 output device chosen and unplugged, the keys), never in a render: a render's sliders are inert.
+- **[S-20415]** The mixer has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Mixer" its title until
+  renamed. Rolled up, its overview is how many apps are playing, each once however many sessions it has, the system sounds not
+  among them (`MixerItems.Playing`); nothing without a device. The head's band is counted in every size. Tests
+  `MixerItemsTests.S20415_`.

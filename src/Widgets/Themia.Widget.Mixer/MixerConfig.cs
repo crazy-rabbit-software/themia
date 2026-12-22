@@ -3,6 +3,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Parts;
 using Themia.Widget.Mixer;
 
@@ -15,13 +16,16 @@ namespace Themia.Core.Model;
 /// there is no poll for a setting to tune.
 /// </para>
 /// </summary>
-public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKitRows, IHasParts<MixerPart>, IStyled
+public sealed class MixerConfig : WidgetConfig, IHeaded, IAudioOutput, Themia.Sdk.Kit.IKitRows, IHasParts<MixerPart>, IStyled
 {
     private static readonly StyleOption[] MixerStyles =
     [
         Themia.Sdk.Bases.BaseStyles.Thin(MixerStyle.Thin),
         Themia.Sdk.Bases.BaseStyles.Row(MixerStyle.Row),
     ];
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-20025] A new card stands four apps; how many are seen is its size's alone (WR-124), never a setting.</summary>
     int Themia.Sdk.Kit.IKitRows.Rows => MixerLayout.NewRows;
@@ -79,6 +83,7 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
 
     public override WidgetConfig Clone() => new MixerConfig
     {
+        Head = Head.Clone(),
         DeviceId = DeviceId,
         DeviceName = DeviceName,
         GroupByApp = GroupByApp,
@@ -93,6 +98,7 @@ public sealed class MixerConfig : WidgetConfig, IAudioOutput, Themia.Sdk.Kit.IKi
     {
         var repairs = new List<string>();
         repairs.AddRange(PartRules.Repair<MixerPart, MixerParts>(this, "mixer"));
+        repairs.AddRange(RollUps.Repair(this, "mixer"));
         if (DeviceId is not null && string.IsNullOrWhiteSpace(DeviceId))
         {
             DeviceId = null;

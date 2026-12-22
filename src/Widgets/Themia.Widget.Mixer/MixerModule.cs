@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Mixer;
 
@@ -32,7 +33,7 @@ public sealed class MixerModule : IWidgetModule
         Label = MixerStr.WidgetsA_Catalog_Mixer_Label.Local(),
         Description = MixerStr.WidgetsA_Catalog_Mixer_Description.Local(),
         Glyph = Glyphs.Mixer,
-        Sizing = c => MixerLayout.Sizing((MixerConfig)c),
+        Sizing = c => HeadLayout.Over(MixerLayout.Sizing((MixerConfig)c), ((MixerConfig)c).Head), // [S-20415]
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredApp], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp]),
         Add = new(AddFolderId.Media, 0, 3),
