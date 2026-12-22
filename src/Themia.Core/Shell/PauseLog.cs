@@ -16,6 +16,9 @@ public enum PauseReason
 
     /// <summary>[S-844] A display is no longer reported, so its surface is closed.</summary>
     DisplayGone,
+
+    /// <summary>[S-20088] A surface out of its place is left there: the same window undid every repair ([S-34d]).</summary>
+    StoodDown,
 }
 
 /// <summary>

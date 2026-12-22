@@ -241,6 +241,22 @@ public static class ZOrderPolicy
     }
 
     /// <summary>
+    /// [S-20088] The window that has a lifted surface out of its place (<see cref="Lift"/> says anything but Stay): the
+    /// desktop layer when it stands over the surface, else the first window between the two. -1 when there is none.
+    /// </summary>
+    public static int LiftObstacle(ReadOnlySpan<StackWindow> stack, int self)
+    {
+        var desktop = stack.IndexOf(StackWindow.DesktopLayer);
+        if (desktop < 0 || desktop < self)
+        {
+            return desktop;
+        }
+
+        var between = stack[(self + 1)..desktop].IndexOf(StackWindow.Other);
+        return between < 0 ? -1 : self + 1 + between;
+    }
+
+    /// <summary>
     /// [S-33g] What a z-order move asked of a surface (its <c>WM_WINDOWPOSCHANGING</c>) becomes. At
     /// rest every one becomes the anchor ([S-20a]). While lifted only the controller's own placement
     /// goes through: an activation (a click in edit mode, the surface taking the keys on a click on
@@ -266,7 +282,7 @@ public static class ZOrderPolicy
     {
         foreach (var window in above)
         {
-            if (window.OnScreen && !window.Own && !window.MaximizedWithCaption && Covers(window.Rect, display))
+            if (CoversAll(window, display))
             {
                 return false;
             }
@@ -274,6 +290,27 @@ public static class ZOrderPolicy
 
         return true;
     }
+
+    /// <summary>
+    /// [S-20086] The full-screen app over a surface, by its position in <paramref name="above"/>, or -1. Nobody sees a
+    /// surface under one, so its place is not fought for until the app has gone. The desktop window raised over the
+    /// surface covers the display too and is no app: that is what a repair is for.
+    /// </summary>
+    public static int FullScreenAbove(DeviceRect display, ReadOnlySpan<AboveWindow> above)
+    {
+        for (var i = 0; i < above.Length; i++)
+        {
+            if (!above[i].DesktopLayer && CoversAll(above[i], display))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static bool CoversAll(AboveWindow window, DeviceRect display)
+        => window.OnScreen && !window.Own && !window.MaximizedWithCaption && Covers(window.Rect, display);
 
     /// <summary>[S-34f] Whether <paramref name="window"/> reaches every edge of <paramref name="display"/> (a full-screen app runs to all four, and past them on some).</summary>
     public static bool Covers(DeviceRect window, DeviceRect display)
@@ -288,7 +325,11 @@ public static class ZOrderPolicy
 /// <param name="OnScreen">Visible, not minimised, not cloaked, and not click-through (an overlay drawn over a whole display, a recorder's or a game bar's, is no app in front).</param>
 /// <param name="Own">One of this app's windows (a surface, its flyouts).</param>
 /// <param name="MaximizedWithCaption">Maximised with a title bar: it covers a display only where nothing holds a strip there, and is no full-screen app.</param>
-public readonly record struct AboveWindow(DeviceRect Rect, bool OnScreen, bool Own, bool MaximizedWithCaption);
+public readonly record struct AboveWindow(DeviceRect Rect, bool OnScreen, bool Own, bool MaximizedWithCaption)
+{
+    /// <summary>[S-20086] <c>Progman</c> or a <c>WorkerW</c>.</summary>
+    public bool DesktopLayer { get; init; }
+}
 
 /// <summary>[S-33g] What becomes of a z-order move asked of a surface.</summary>
 public enum ZMove

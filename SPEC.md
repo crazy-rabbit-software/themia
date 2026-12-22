@@ -367,8 +367,8 @@ Sections, grouped by area (file order below; search for the heading).
   thread (`DesktopZOrder`); the check reads everything fresh ([S-33a]), so a burst costs one check
   and an event that lands mid-transition is followed by the one that ends it. Which events count is
   pure (`ZOrderEvents.Classify`):
-  - `EVENT_SYSTEM_FOREGROUND` (other processes): Show Desktop starting or ending, a game quitting,
-    Start opening. The one WinEvent that refills the repairs ([S-34d]).
+  - `EVENT_SYSTEM_FOREGROUND` (every process): Show Desktop starting or ending, a game quitting,
+    Start opening. The one WinEvent that refills the repairs ([S-34d], [S-20085]).
   - `EVENT_SYSTEM_MINIMIZESTART`/`END` (other processes, top-level windows): the user's windows
     leaving or coming back, which decides the lift ([S-33a]) and its end ([S-33e]).
   - `EVENT_OBJECT_REORDER` on the desktop window (other processes): any change to the top-level
@@ -399,11 +399,11 @@ Sections, grouped by area (file order below; search for the heading).
   (`ZOrderPolicy.AnchorHolds`). A write that always happened would be heard back as a reorder and
   checked again, so the controller would never go quiet; our own writes are also skipped at the hook
   (`WINEVENT_SKIPOWNPROCESS`). A surface's own moves never need a check: [S-20a] rewrites each one.
-- **[S-34d]** Repairs (a re-anchor, a re-raise, an uncloak) are bounded: 16 between two user actions
-  (`ZOrderRepairs`), refilled by a foreground change, a display change, an Explorer restart, an
+- **[S-34d]** Repairs (a re-anchor, a re-raise, an uncloak) are bounded: 16 of one surface against one window
+  ([S-20085]) between two user actions (`ZOrderRepairs`), refilled by a foreground change, a display change, an Explorer restart, an
   unlock or a resume. Another program that insists on the same place (a second desktop-widget app, the
   shell re-raising its layer) answers every write with its own, and with no clock nothing else ends
-  that exchange. The first refusal is logged as a warning; the lift and its drop are transitions, not
+  that exchange. The first refusal is logged as a warning ([S-20088]); the lift and its drop are transitions, not
   repairs, and are never refused.
 - **[S-34e]** What no event covers, and needs a live pass: a cloak or a window under a surface that
   arrives with no window-manager event at all after it (not seen; the next foreground change repairs
@@ -415,6 +415,26 @@ Sections, grouped by area (file order below; search for the heading).
   the PC of the live pass), a fullscreen exclusive game, an Explorer restart, sleep/resume,
   lock/unlock, a display unplugged and replugged, one display alone, clicking widgets in edit mode
   during Show Desktop, a flyout and a tooltip opened from Karpo's bar during Win+D.
+- **[S-20085]** **Only the same window in the way again is a repair undone** (the owner's log, 2026-12-21, three times:
+  "16 z-order repairs since the last user action were all undone"). There was one count of 16 for every surface, every
+  window and every kind of repair, and nothing checked that any was undone: sixteen unrelated repairs that all held, in one
+  long foreground (a film, a game), ended the repairs of every display until the next foreground change. Now each surface
+  has its 16 against each window it is put right against (the surface itself for a cloak). A real fight ends as before,
+  without a clock, and touches no other display. The foreground going to one of Themia's own windows gives them back too.
+  Tests `ZOrderEventsTests.S20085_`.
+- **[S-20086]** **No repair under a full-screen app.** While another program's window covers the surface's whole display
+  from above it ([S-34f]'s test; the desktop window raised over the surface is no app), a surface out of its place waits and
+  spends nothing. The app going is heard: the foreground, a window minimised, cloaked or closed ([S-34a]), and, for the app
+  waited for only, its own location change (a video leaving full screen in place), hooked on its thread for as long as the
+  wait lasts. The check that follows puts the surface back once. This is the z-order alone: the widgets go on running, and
+  the full-screen switch ([S-921]) has no part in it. Test `ZOrderPolicyTests.S20086_`.
+- **[S-20087]** **A cloak is tried once**, and again at the next user action (`UncloakTries`). Themia can lift only a cloak
+  of its own; one of the shell's stays until the shell lifts it, and every event meanwhile spent a repair. The retry is for a
+  cloak a full-screen game left behind ([S-34]). Tests `ZOrderEventsTests.S20087_`.
+- **[S-20088]** **A stand-down names what undid the repairs**: `pause began: StoodDown` ([S-20083]), once, with the display,
+  how long the 16 repairs took, the class and process of the window in the way (never its title), whether the widgets are
+  left in sight or under the desktop, and the surface's state and the window in front; `pause ended: StoodDown` when a check
+  finds the surface in its place. Test `ZOrderPolicyTests.S20088_`.
 - **[S-34f]** **A surface never takes the foreground under a full-screen app** (the owner, 2026-11-19: "in
   fullscreen mode when clicking themia sometimes karpo comes to front"). Every way a surface takes the
   foreground goes through `DesktopWindow.TakeForeground` (the keyboard lease, the empty desktop's keys, the add
@@ -11319,7 +11339,7 @@ FullscreenWatch,DesktopIcons,DesktopFolderView,ShellClicks}.cs`; host in `Servic
   reason begins ("pause began: <reason>: <what was judged>") and one when it ends ("pause ended: …"), however often it
   is reported in between: `FullScreen` (the shell's answer, the kind of window in front, its class and its process's file
   name, never its title), `SafeMode` ([S-890]), `Cloaked` ([S-34], per surface, with DWM's reason) and `DisplayGone`
-  ([S-844], per display). Warnings, because the installed build records nothing lower ([S-981]). With the switch off
+  ([S-844], per display) and `StoodDown` ([S-20088], per surface). Warnings, because the installed build records nothing lower ([S-981]). With the switch off
   `FullScreen` cannot begin ([S-921]). Test `DesktopIntegrationTests.S20083_`.
 - **[S-20084]** The shared ticker says when it woke 5 s or more after it was due (`TickSchedule.Late`, scope `ticker`):
   every widget stood still for that long with no reason of Themia's own (the PC slept, or the UI thread was busy or got

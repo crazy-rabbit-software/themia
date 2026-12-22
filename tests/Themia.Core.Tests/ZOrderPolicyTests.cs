@@ -338,6 +338,32 @@ public sealed class ZOrderPolicyTests
     }
 
     [Fact]
+    public void S20086_a_surface_under_a_full_screen_app_waits_and_one_under_the_raised_desktop_does_not()
+    {
+        var video = Window(0, 0, 3840, 2160);
+        var desktop = Window(-3840, 0, 3840, 2160) with { DesktopLayer = true };
+
+        Assert.Equal(1, ZOrderPolicy.FullScreenAbove(Display1, [Window(200, 200, 900, 700), video]));
+        Assert.Equal(-1, ZOrderPolicy.FullScreenAbove(Display1, [desktop]));
+        Assert.Equal(1, ZOrderPolicy.FullScreenAbove(Display1, [desktop, video]));
+
+        // The video is on the other display: this one is in sight, and its repairs go on.
+        Assert.Equal(-1, ZOrderPolicy.FullScreenAbove(Display1, [Window(-3840, 0, 0, 2160)]));
+    }
+
+    [Fact]
+    public void S20088_what_has_a_lifted_surface_out_of_its_place_is_named()
+    {
+        const StackWindow Own = StackWindow.Own, Hidden = StackWindow.Hidden, Desktop = StackWindow.DesktopLayer, Other = StackWindow.Other;
+
+        // The desktop over the surface; a window between the two; nothing.
+        Assert.Equal(1, ZOrderPolicy.LiftObstacle([Other, Desktop, Hidden, Own], 3));
+        Assert.Equal(2, ZOrderPolicy.LiftObstacle([Own, Hidden, Other, Desktop], 0));
+        Assert.Equal(-1, ZOrderPolicy.LiftObstacle([Other, Own, Hidden, Desktop], 1));
+        Assert.Equal(-1, ZOrderPolicy.LiftObstacle([Other, Own], 1));
+    }
+
+    [Fact]
     public void S34f_covering_means_every_edge_of_the_display()
     {
         Assert.True(ZOrderPolicy.Covers(DeviceRect.FromEdges(-11, -11, 3851, 2171), Display1));
