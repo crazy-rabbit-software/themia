@@ -73,7 +73,7 @@ public sealed class AirMetricTests
 
         // The trend, then the data's credit behind its divider (root [S-20393]).
         Assert.Equal(Str.Metric_Trend.Text(), menu.Lines[^3].Text);
-        Assert.IsType<SettingsNote>(menu.Lines[^1]);
+        Assert.Contains("CAMS", Assert.IsType<SettingsNote>(menu.Lines[^1]).Text, StringComparison.Ordinal);
 
         var copy = Assert.IsType<AirOzoneConfig>(new AirOzoneConfig { Latitude = 1, Longitude = 2, Trend = MetricTrend.Arrow }.Clone());
         Assert.Equal((1d, MetricTrend.Arrow), (copy.Latitude!.Value, copy.Trend));

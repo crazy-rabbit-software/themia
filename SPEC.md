@@ -2441,9 +2441,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20392]** **A graph's span is a slider with its steps** ([S-20122]), shortest first: a single metric's Chart span or Time
   span, the ping statistics' window (10 to 300 probes) and a stock's Timeframe (1 day to 10 years).
 - **[S-20393]** **Weather data is credited on every page that shows it** (Open-Meteo's licence, CC BY 4.0): one note, the last
-  line of the Content tab, from one place (`WeatherPlaceRows.Credit`, naming the config's `DataSource`): Weather now, the forecast, and every single weather, air
-  and rain metric (`MetricMenuLines.Add`, for a `WeatherConfig`). Air quality's own page names the Copernicus service with it,
-  at its index. Test `MetricFitTests.S20393_`.
+  line of the Content tab, from one place (`WeatherPlaceRows.Credit`, naming the config's `DataSource`): Weather now, the forecast, air quality, and every single
+  weather, air and rain metric (`MetricMenuLines.Add`, for a `WeatherConfig`). The air's readings name the Copernicus service (CAMS)
+  before Open-Meteo. Test `MetricFitTests.S20393_`.
 - **[S-20394]** **A coordinate is a number in its range** ([S-20123]; `SkyPlaceRows`): latitude 90 and longitude 180 either side
   of 0, to four decimals, on a slider or typed; a number past the end is the end, no number is not kept ([S-171]). They are
   asked only while there is a place: one of the two alone is none. Test `SunMenuTests.S3107_`.

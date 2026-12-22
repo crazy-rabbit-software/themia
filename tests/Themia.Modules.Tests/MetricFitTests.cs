@@ -194,7 +194,7 @@ public sealed class MetricFitTests
     }
 
     [Fact]
-    public void S20393_every_weather_kinds_page_credits_open_meteo_once_and_last()
+    public void S20393_every_weather_kinds_page_credits_its_data_once_and_last()
     {
         var weather = ModuleRegistry.Widgets.Where(m => m.Descriptor.CreateDefault() is WeatherConfig).ToList();
         Assert.Contains(weather, m => m.Descriptor.Id.Value == "weatherNow");
@@ -203,12 +203,6 @@ public sealed class MetricFitTests
             var menu = Menu();
             var config = (WeatherConfig)module.Descriptor.CreateDefault();
             module.MenuLines(menu, config);
-
-            // The air quality's credit names Copernicus too and stands with its index.
-            if (module.Descriptor.Id.Value == "airQuality")
-            {
-                continue;
-            }
 
             Assert.Equal(Str.Online_Source.Format(("name", config.DataSource)), Assert.IsType<SettingsNote>(menu.Lines[^1]).Text);
             Assert.Single(menu.Lines, l => l is SettingsNote);

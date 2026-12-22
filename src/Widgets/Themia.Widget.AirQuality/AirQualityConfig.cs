@@ -25,6 +25,10 @@ public enum AirQualityStyle
 /// </summary>
 public sealed class AirQualityConfig : WeatherConfig, IStyled, IContentAligned, IInterests
 {
+    /// <summary>[S-20393] The air's readings are the Copernicus service's, handed out by Open-Meteo: both ask to be credited.</summary>
+    [JsonIgnore]
+    public override string DataSource => "Copernicus Atmosphere Monitoring Service (CAMS) · Open-Meteo";
+
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
     {
