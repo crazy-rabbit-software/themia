@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -88,9 +89,9 @@ public sealed class TopProcessesTests
             Assert.Equal(drives.SizingOf(new DrivesConfig { Style = style }).Min, processes.Min);
         }
 
-        Assert.Equal((300.0, 300.0), Natural(ItemStyle.List));
-        Assert.Equal((240.0, 200.0), Natural(ItemStyle.Grid));
-        Assert.Equal((400.0, 100.0), Natural(ItemStyle.RowList));
+        Assert.Equal((300.0, HeadLayout.NaturalBand + 300), Natural(ItemStyle.List));
+        Assert.Equal((240.0, HeadLayout.NaturalBand + 200), Natural(ItemStyle.Grid));
+        Assert.Equal((400.0, HeadLayout.NaturalBand + 100), Natural(ItemStyle.RowList));
         static (double, double) Natural(ItemStyle style)
         {
             var natural = Kind.SizingOf(new TopProcessesConfig { Style = style }).Natural;
