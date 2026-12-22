@@ -612,7 +612,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Meaning: one set of input components draws every setting, a widget's and the app's pages' alike (General, Accounts,
   Display, Views, Appearance); the same kind of input looks the same and stands at the same indent wherever it is. A date
   is picked in a date selector and a time in a time selector. A test fails on a settings input built outside the set.
-  One sentence of that message broke off, "when a dropdown component": nothing is read into it; he was asked.
+  One sentence of that message broke off, "when a dropdown component": nothing is read into it; asked the same day what
+  it was to say: "dont know anymore".
 - **WR-129 A value you change is a slider with steps; a child section is indented.** 2026-12-22, of the first picture
   (General, Online updates: Weather and Stocks, each a list of options from "Every minute" to "Every 2 hours", standing at
   the card's left edge): "the first image i added there these should be sliders with the steps, for example with the
@@ -659,6 +660,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Meaning: a setting that has no effect under what the other settings say is not offered: hidden or greyed out, whichever
   makes sense in its place. A widget set to Transparent offers no background colour. Every widget's settings are gone
   through for this.
+- **WR-137 The search icon becomes the cross while searching.** 2026-12-22: "the search icon should change its appearance
+  when searching, then it should become the cross to clear / cancel search"
+  Meaning: a head that is searching shows the cross where its search icon stands; pressing it clears the search and ends
+  it, and the icon is the search icon again. My reading, not his words: said of the head's search (the fence, the folder,
+  contacts, mail, tasks); one press ends the search whether or not something was typed.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
