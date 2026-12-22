@@ -19,6 +19,7 @@ public sealed class WidgetMenuRulesTests
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal)
     {
         "R14 clock › Timezone", // its value "Current: Amsterdam, Berlin, …" is 57 characters
+        "R21 stock › Shares owned", // the row's name is the unit
     };
 
     /// <summary>The kinds whose lines read a list only the running host installs (as <c>SettingOwnershipTests</c>).</summary>

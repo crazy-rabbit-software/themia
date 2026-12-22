@@ -7,6 +7,5 @@
   "widgetsA.catalog.stocks.description": "స్పార్క్‌లైన్‌తో టిక్కర్‌లు మరియు క్రిప్టో",
   "widgetsC.stocks.holding.amount": "{amount} ఉన్నాయి",
   "widgetsC.stocks.phaseTooltip": "{phase}. {zone}",
-  "widgetsC.stocks.settings.holding.label": "స్వంత షేర్‌లు",
-  "widgetsC.stocks.settings.holding.refused": "{example} లాగా {zero} లేదా అంతకంటే ఎక్కువ మొత్తాన్ని టైప్ చేయండి"
+  "widgetsC.stocks.settings.holding.label": "స్వంత షేర్‌లు"
 }

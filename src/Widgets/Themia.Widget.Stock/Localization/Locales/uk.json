@@ -7,6 +7,5 @@
   "widgetsA.catalog.stocks.description": "Тікери й криптовалюта з мініграфіком",
   "widgetsC.stocks.holding.amount": "У власності {amount}",
   "widgetsC.stocks.phaseTooltip": "{phase}. {zone}",
-  "widgetsC.stocks.settings.holding.label": "Акцій у власності",
-  "widgetsC.stocks.settings.holding.refused": "Введи кількість від {zero}, наприклад {example}"
+  "widgetsC.stocks.settings.holding.label": "Акцій у власності"
 }

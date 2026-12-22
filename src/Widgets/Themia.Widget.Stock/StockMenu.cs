@@ -52,32 +52,18 @@ internal static class StockMenu
     }
 
     /// <summary>
-    /// [S-2776] "Shares owned", typed in place in its box ([S-2332]): an amount in the language's own
-    /// decimals, refused rather than coerced (<see cref="StockHolding.TryParse"/>), the setting keeps
-    /// its last good value. Empty or 0 is no holding.
+    /// [S-2776] [S-20466] "Shares owned", a number box: − and + a share at a time, typed to 8 decimals in the language's own
+    /// (<see cref="StockHolding.TryParse"/>: what it refuses is put back, never coerced). Empty or 0 is no holding.
     /// </summary>
-    private static SettingsLine HoldingLine(WidgetMenuLines menu, StockConfig config)
-    {
-        var locale = Strings.Current;
-        var owned = config.SharesOwned is { } amount ? StockHolding.Amount(locale, amount) : null;
-
-        return new SettingsAsk(StockStr.WidgetsC_Stocks_Settings_Holding_Label.Text(), StockStr.WidgetsC_Stocks_Settings_Holding_Label.Text(), Glyphs.Calculator, StockHolding.Amount(locale, 0), owned ?? string.Empty, HoldingRefusal, typed =>
-            {
-                if (StockHolding.TryParse(Strings.Current, typed, out var parsed) && parsed != config.SharesOwned)
-                {
-                    config.SharesOwned = parsed;
-                    menu.Save();
-                }
-            })
-        {
-            AllowEmpty = true,
-            Value = owned,
-        };
-    }
-
-    /// <summary>[S-2776] Why a typed holding cannot be used, or null when it can.</summary>
-    internal static string? HoldingRefusal(string typed)
-        => StockHolding.TryParse(Strings.Current, typed, out _)
-            ? null
-            : StockStr.WidgetsC_Stocks_Settings_Holding_Refused.Format(("zero", 0), ("example", StockHolding.Amount(Strings.Current, 12.5)));
+    private static SettingsSlider HoldingLine(WidgetMenuLines menu, StockConfig config) => menu.Number(
+        Glyphs.Calculator,
+        StockStr.WidgetsC_Stocks_Settings_Holding_Label.Text(),
+        config.SharesOwned ?? 0,
+        0,
+        StockHolding.MaxAmount,
+        1,
+        amount => StockHolding.Amount(Strings.Current, amount),
+        amount => config.SharesOwned = StockHolding.Normalise(amount, out _), // ignore: the box holds it inside the range
+        grain: StockHolding.Grain,
+        read: typed => StockHolding.TryParse(Strings.Current, typed, out var amount) ? amount ?? 0 : null);
 }

@@ -154,8 +154,8 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1
   day … 10 years: the change's baseline and the graph's span), **Extended hours** (only a listed symbol over one or five
   days, [S-1308]); **Market hours** (the session's line, [S-1311]) is its part `marketState`, hidden on a new card, in the
-  Details card under the looks ([S-19003]; not offered for a coin). How often the markets are asked is ⚙
-  › Online updates › Markets', followed, no link row ([S-3590], [S-3749]). Under Style its five choices ([S-17702],
+  Details card under the looks ([S-19003]; not offered for a coin). How often the markets are asked is General
+  › Updates › Stocks', followed, no link row ([S-3590], [S-3749]). Under Style its five choices ([S-17702],
   [S-18686]: the three bases and the two graphs).
   (Tests `StockMenuTests`.)
 - **[S-6165]**, **[S-6166]** *(Retired by [S-11160], now by [S-17702]: the styles are the readings' three.)*
@@ -163,8 +163,8 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   asked beside it, [S-3721]; user request: "put in an amount that you own"). Typed in the language's decimals: one
   separator, the language's, or a point where a point is not the language's grouping (German
   refuses "1.000" rather than guess a thousand or one); no sign, no grouping, no exponent, at most
-  10^12; kept to 8 decimals (`StockHolding.TryParse`). Anything else is refused as it is typed
-  with an example in the language ("such as 12,5"), the last good value kept. Empty or 0 is no
+  10^12; kept to 8 decimals (`StockHolding.TryParse`). It is a number box ([S-20466]): − and + a share at a time, a typed amount kept to
+  its decimals; anything else is put back to the last good value. Empty or 0 is no
   holding (null, not shown). At load a negative, non-finite or too-large amount is repaired to none
   and logged; 0 to none silently. The worth is amount × price in the quote's currency, never
   converted, to the cent; a price in hundredths is counted in the whole currency (GBp/GBX → GBP,

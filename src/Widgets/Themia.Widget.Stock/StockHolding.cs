@@ -31,6 +31,9 @@ public static class StockHolding
     /// <summary>The most decimals an amount keeps: a coin's satoshi-scale fractions, and no further.</summary>
     public const int AmountDecimals = 8;
 
+    /// <summary>[S-20466] The least part of a share an amount is kept to: its last decimal.</summary>
+    public const double Grain = 1e-8;
+
     /// <summary>Past this an amount is a typo, not a holding (and its worth stops being exact in a double).</summary>
     public const double MaxAmount = 1e12;
 
