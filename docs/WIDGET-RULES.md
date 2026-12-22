@@ -486,7 +486,7 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   change?", he answered: "Yes, as built". What was built, my words: the title is Contacts' "Contacts" and Email's "Mail"
   (each renamed on the widget and stored there), Tasks' the name of the list shown, the folder's its folder's name, the
   fence's its name; a title is renamed by a double-click (a task list's rename renames the list itself; a folder's title is
-  not renamed); the search icon stays the magnifier while the search is open.
+  not renamed); the search icon stays the magnifier while the search is open. *(Changed 2026-12-22 by WR-137: while searching it is the cross.)*
 - **WR-109 No mascot widget, no spacer widget.** 2026-12-17, unasked, while the batch of WR-104..108 was being checked:
   "remove the mascotts as widgets, remove the spacer widget"
   Meaning: the mascots (the Character widget, its two characters Mochi and Bolt) are no widget any more, and the spacer
