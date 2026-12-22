@@ -37,6 +37,9 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// </summary>
     public bool Marked { get; init; }
 
+    /// <summary>[S-20037] Inside a card it stands a step in, under the row before it that it belongs to.</summary>
+    public bool Inset { get; init; }
+
     /// <summary>A toggle's state.</summary>
     public bool On { get; init; }
 

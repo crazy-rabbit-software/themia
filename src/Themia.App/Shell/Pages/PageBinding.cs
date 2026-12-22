@@ -133,6 +133,7 @@ internal sealed class PageBinding
         Field(row.Shows is null ? null : row.ShowsKey ?? Unique());
         Field(row.Picker is null ? null : row.PickerKey ?? Unique());
         Field(row.Marked);
+        Field(row.Inset);
         Field(row.On);
         Field(row.Toggle is not null);
         Field(row.Holds);

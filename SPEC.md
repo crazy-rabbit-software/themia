@@ -930,13 +930,13 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   widgets like mail or contacts should be to show data from all the accounts"): a new Email, Calendar (every kind of
   the family), Meetings, Meeting, Contacts or Contact names no account (its `AccountIds` empty, "every account
   offering its data", [S-541], [S-562], [S-580]), so it reads every signed-in account that feeds its category
-  ([S-3565]), one signed in later too, until accounts are picked on its page (`KitMenuLines.Accounts`: Every account
-  on by default, [S-7063]). No way a widget is made names one: the gallery's drop and every Add widget make the kind's
+  ([S-3565]), one signed in later too, until accounts are picked on its page (the Accounts block: All accounts
+  on by default, [S-20030]). No way a widget is made names one: the gallery's drop and every Add widget make the kind's
   default config, and neither the first-run desktop nor a ready-made group carries an account in its fragment
   (`AccountWidgetDefaultsTests`). The Tasks widget too (owner, 2026-12-17, on the proposal: "Yes, as proposed"): with no
-  account named it reads every task account, each one's default list (or each one's Today) merged into one list sorted
+  account named it reads every task account, each one's default list (or the lists chosen of it) merged into one list sorted
   by due date with its list's name on each row, and a typed task goes to its page's "Add to" account (the first that
-  takes tasks by default); naming one account and a list works as before (the Tasks module's [S-18855]..[S-18859]).
+  takes tasks by default); one account and one list named keep that list's own order (the Tasks module's [S-18855]..[S-18859]).
 
 ## Network and ping
 
@@ -1960,16 +1960,37 @@ The shared parts a list widget is built from, and the rules they keep (design an
   else the named ones still signed in.
 - **[S-7063]** `KitMenuLines`: a kit widget's standard lines on its properties menu ([S-3719];
   user request 2026-10-19: they were `KitRows`, a settings page's rows), built only from the menu's
-  vocabulary: the accounts it reads, a count (`Count`, a number, [S-3726]); its optional fields
+  vocabulary: a count (`Count`, a number, [S-3726]); its optional fields
   are its parts' cards ([S-19003]), the kit's `KitShow` derived from them; a free input is the menu's ask or list, checked by the widget's own validator
-  as it is typed ([S-3721], [S-3729]). One Accounts submenu: "Every <kind> account" (on by default,
-  accounts added later join), then a switch per signed-in account, its provider or problem at the
-  end (turning Every off starts from every account there is; the last chosen one is greyed), then
-  Manage accounts, which opens ⚙ › Accounts ([S-3745]); with no account the widget's sentence
-  and Add an account. Every widget that chooses among accounts builds it with
-  `KitMenuLines.Accounts` (directly, or through the SDK's `OfficeMenuLines`: mail, calendars,
-  contacts, next meeting, week planner).
-- **[S-7042]** `KitFreshness`, the one stale rule's words: one line per source and problem, folded,
+  as it is typed ([S-3721], [S-3729]). The accounts it reads are the one Accounts block's ([S-20030]).
+- **[S-20030]** **One way to choose the accounts a widget shows** (WR-125; owner, 2026-12-22: "to select from which accounts
+  to show what you should do that similarly everywhere. mail, contacts, tasks, etc."): `AccountMenuLines.Block` builds the
+  **Accounts** block of every account widget (Mail, Contacts, the calendars, the meetings, Tasks), the first thing on its
+  first tab, the same title, glyph, words and switches whatever the category: **All accounts** ("Also accounts you add
+  later"), a divider, a switch per signed-in account that feeds the category, its provider under its name (or its problem
+  in its words), a divider, **Manage accounts** ([S-3745]). A widget gives it its category, its accounts, its choice and
+  what stands under an account; it writes no account switch and no account sentence of its own. Guard
+  `KitConformanceTests.S7063_`; tests `AccountMenuLinesTests`.
+- **[S-20031]** The choice (`AccountChoice`): every account, those added later too, or the ones named, stored as their ids in
+  the accounts' order (none stored is every account, [S-3566]). All accounts off names the accounts there are now, so
+  nothing disappears; an account off under All accounts names the others; the last one off is every account again, never an
+  empty widget; a switch whose flip would change nothing (the only account there is, under All accounts) is greyed.
+- **[S-20032]** No account signed in for the category: the block is one row, **Accounts**, "No account signed in for Mail"
+  under it, which opens ⚙ › Accounts (`SettingsLink.Caption`).
+- **[S-20033]** An account whose provider offers the category and that has it switched off ([S-3563]) stands greyed among the
+  others, off, "Switched off for Mail" under it (`SettingsHost.AccountsSwitchedOff`); one that is named stays named.
+  A named account that is signed out is one note ("An account chosen here is signed out") and goes with the next change.
+- **[S-20034]** A widget with a source of its own beside the accounts (the tasks' lists on this PC) gives it as the block's
+  last switch (`AccountOwnSource`), after a divider: beside the accounts, or alone, which is All accounts switched off
+  while it is on. With nobody signed in it is still there, over the row that says so.
+- **[S-20035]** Shut, the block says what is shown: "All accounts", the one account's name, "2 of 3 accounts", "Work and This
+  PC", "This PC"; where nothing is, "Switched off", "Signed out" or "No account signed in for Mail".
+- **[S-20036]** Where a widget reading several places writes to is one line right under the block
+  (`AccountMenuLines.WriteTarget`: Tasks' **Add to**), a choice, only while at least two could take it.
+- **[S-20037]** What an account holds (its calendars with their colours, [S-567]; its task lists) stands under its switch, a
+  step in (`SettingsLine.Inset`), while the account is chosen and works: a line per kind ("Calendars", "Lists") saying the
+  one shown or "2 of 5", opening on a switch each; what is still read says so ([S-3746]).
+- **[S-7042]** `KitFreshness`- **[S-7042]** `KitFreshness`, the one stale rule's words: one line per source and problem, folded,
   stamped with the oldest copy among them ("Work: No network · updated Mon 10:42", [S-2664]); the
   Refresh line with the age of the oldest copy on screen ("Refresh · updated 4 min ago").
 - **[S-7064]** *(Retired by [S-12480]: the kit's state is `KitStatus` over the content, [S-12481]; its widget buttons are card-menu lines.)* `KitHeader`: the header extras of every widget that shows a source's data, the
@@ -5488,8 +5509,8 @@ ladder and its keys), `Themia.App/Services/Tasks/*` (the service). The widget is
 important mark). Tests: `TaskRulesTests`, `LocalTaskListsTests`, `TaskSyncTests`.
 
 - **[S-590]** A Tasks widget reads Microsoft To Do (Graph), Google Tasks or a CalDAV server's task
-  lists ([S-618], read-only) through an account with the Tasks feature, or a list kept on this PC (`TaskSource`, a closed set). An empty account
-  id means every such account and an empty list id each one's default list, merged ([S-3566], the Tasks module's
+  lists ([S-618], read-only) through an account with the Tasks feature, or a list kept on this PC (`TaskSource`, a closed set). No account
+  named means every such account and no list named each one's default list, merged ([S-3566], the Tasks module's
   [S-18855]), so a widget dropped by a signed-in user shows tasks without a trip to settings; a *named* account that has gone is never
   swapped for another — the widget says so. Every non-list state names itself (no account, sign in
   again, account gone, no lists, loading, offline / provider error, no list on this PC) and the ones
@@ -5649,7 +5670,7 @@ hub. Pure rules in `Themia.Core/Office` (tested), one shared source in `Services
   `agendaCount` (1–100, 20) and `agendaDays` ([S-3636]). No `layout`: the style is the layout
   ([S-3640]). The context menu offers Refresh.
 - **[S-562]** An empty `accountIds` means every calendar account (later ones too — the Mail
-  pattern); the menu offers "Every calendar account" or a choice where the last cannot be turned off.
+  pattern); the menu offers All accounts or a choice ([S-20030], [S-20031]).
   Chosen accounts that were signed out are skipped; when none are left the widget says so with a
   link to ⚙ › Accounts.
 - **[S-563]** Every value is read leniently: a wrong type or unknown name becomes the default
@@ -5667,10 +5688,10 @@ hub. Pure rules in `Themia.Core/Office` (tested), one shared source in `Services
   per calendar (keyed by calendar id, or account id for a default calendar) wins; provider colours
   are normalised (`#rrggbbaa` → `#rrggbb`, `""`/`auto` → none). Chips carry colour when more than one
   calendar is shown or an override is set. Birthdays use the caution hue.
-- **[S-567]** Several calendars per account: the menu's Calendars line lists each chosen account's
-  calendars (Graph `/me/calendars`, Google `calendarList`, CalDAV home-set listing; one account's
-  straight in it, several a submenu each, read as [S-3746] says) with a colour (Automatic or one of
-  the six, under Calendar colors when there are several) and, when there is more than one, a switch. No selection means the default calendar;
+- **[S-567]** Several calendars per account: under each chosen account ([S-20037]) the menu's Calendars line lists its
+  calendars (Graph `/me/calendars`, Google `calendarList`, CalDAV home-set listing, read as [S-3746] says), a
+  switch each, then under Calendar colors the shown ones' colours (Automatic or one of the six); an account with one
+  calendar has its colour line alone. No selection means the default calendar;
   deselecting the last one goes back to it. Google signs in with `calendar.calendarlist.readonly`
   beside `calendar.events.readonly`, which reads events but cannot list calendars (original PR
   #172); a sign-in not granted the list scope (403) is offered its primary calendar.
@@ -11857,7 +11878,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   Style picker, [S-18686]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); a list's own source (a feed, a folder, a task list).
 - **[S-11753]** Each shared setting's standard line marks the setting it sets (`ItemMenuEntry.Shares`,
-  `WidgetMenuLines.Shared`): the place rows, the calendar and mail and contacts accounts, the disk and
+  `WidgetMenuLines.Shared`): the place rows, the calendar and mail and contacts Accounts blocks ([S-20030]), the disk and
   drive choices, the network adapter, the ping host, the GPU adapter, the output device, the pair, the symbol and timeframe,
   the screen-time period, the span, Size, Rows, Lines, Columns and Hide when idle. Every kind that holds
   a setting marks its line wherever its look offers it (a look that offers none, a calendar's month, has

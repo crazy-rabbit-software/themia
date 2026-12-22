@@ -16,7 +16,9 @@ public static class SettingsHost
     private static IAppLayouts? _appLayouts;
     private static Func<Themia.App.Services.Office.IOfficeSource?>? _office;
     private static Func<Themia.App.Services.Tasks.ITaskSource?>? _tasks;
-    private static Func<FeatureId, IReadOnlyList<Themia.App.Services.Accounts.AccountInfo>>? _accounts;
+    private static Func<IReadOnlyList<Themia.App.Services.Accounts.AccountInfo>>? _accounts;
+
+    private static (Themia.App.Services.Office.IOfficeSource? Office, Themia.App.Services.Tasks.ITaskSource? Tasks, IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> Accounts)? _standIn;
 
     private const string NotInstalled = "no settings host installed: the host installs it at start, before any menu is built";
 
@@ -30,13 +32,25 @@ public static class SettingsHost
     public static Themia.App.Services.IScreenTimeSource? ScreenTime => Volatile.Read(ref _screenTime)?.Invoke();
 
     /// <summary>[S-561] The accounts, calendars and contacts the host's office source offers: what the account widgets' menus list. Null before the host has started.</summary>
-    public static Themia.App.Services.Office.IOfficeSource? Office => Volatile.Read(ref _office)?.Invoke();
+    public static Themia.App.Services.Office.IOfficeSource? Office => _standIn is { } stand ? stand.Office : Volatile.Read(ref _office)?.Invoke();
 
     /// <summary>[S-590] The task accounts and lists the host's task service offers: what the task widgets' menus list. Null before the host has started.</summary>
-    public static Themia.App.Services.Tasks.ITaskSource? Tasks => Volatile.Read(ref _tasks)?.Invoke();
+    public static Themia.App.Services.Tasks.ITaskSource? Tasks => _standIn is { } stand ? stand.Tasks : Volatile.Read(ref _tasks)?.Invoke();
 
     /// <summary>[S-529] The signed-in accounts offering <paramref name="feature"/>, in the order they were added: what an account widget's menu lists. Empty before the host has started.</summary>
-    public static IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> AccountsWith(FeatureId feature) => Volatile.Read(ref _accounts)?.Invoke(feature) ?? [];
+    public static IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> AccountsWith(FeatureId feature) => [.. SignedIn.Where(a => a.Features.Has(feature))];
+
+    /// <summary>
+    /// [S-3567] [S-20033] The signed-in accounts whose provider offers <paramref name="feature"/> and that have it switched
+    /// off: the Accounts block says so on their line instead of leaving them out. Empty before the host has started.
+    /// </summary>
+    public static IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> AccountsSwitchedOff(FeatureId feature) => Themia.Core.Accounts.AccountCategories.SwitchedOff(SignedIn, feature);
+
+    private static IReadOnlyList<Themia.App.Services.Accounts.AccountInfo> SignedIn => _standIn is { } stand ? stand.Accounts : Volatile.Read(ref _accounts)?.Invoke() ?? [];
+
+    /// <summary>[S-20030] A render's stand-in accounts in the host's place, on the UI thread; null accounts: the host's again.</summary>
+    internal static void StandIn(Themia.App.Services.Office.IOfficeSource? office, Themia.App.Services.Tasks.ITaskSource? tasks, IReadOnlyList<Themia.App.Services.Accounts.AccountInfo>? accounts)
+        => _standIn = accounts is null ? null : (office, tasks, accounts);
 
     /// <summary>The one place anything is opened (a menu's "Open in File Explorer").</summary>
     public static IShellLauncher Launcher
@@ -56,7 +70,7 @@ public static class SettingsHost
     /// <summary>The host's stores, launcher, window and layout editor. Once per process.</summary>
     internal static void Install(Func<INotes?> notes, Func<IHabitLists?> habits, Func<Themia.App.Services.IScreenTimeSource?> screenTime, IShellLauncher launcher, Action<object> ownPicker, IAppLayouts appLayouts,
         Func<Themia.App.Services.Office.IOfficeSource?> office, Func<Themia.App.Services.Tasks.ITaskSource?> tasks,
-        Func<FeatureId, IReadOnlyList<Themia.App.Services.Accounts.AccountInfo>> accounts)
+        Func<IReadOnlyList<Themia.App.Services.Accounts.AccountInfo>> accounts)
     {
         ArgumentNullException.ThrowIfNull(accounts);
         ArgumentNullException.ThrowIfNull(office);

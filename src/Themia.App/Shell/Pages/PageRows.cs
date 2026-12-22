@@ -90,6 +90,7 @@ internal static class PageRows
             Disabled = line.Disabled,
             Marked = line.Marked || line.GlyphColour is not null || line.Picture is not null || line.IconFile is not null,
             SetsUp = line.SetsUp,
+            Inset = line.Inset,
         };
         row = Greyed(row, line.Disabled, line.Why);
         row = line.Picture is { } picture ? row with { Icon = () => MenuPictures.Create(picture) } : row;
@@ -303,7 +304,7 @@ internal static class PageRows
             },
 
             // [S-3749] Somewhere the user must go to do something: the open mark at its end, no chevron.
-            SettingsLink link => row with { Text = link.Text, Icon = Icon(link.Glyph), Owner = link.Owner, Run = link.Run },
+            SettingsLink link => row with { Text = link.Text, Caption = link.Caption, Icon = Icon(link.Glyph), Owner = link.Owner, Run = link.Run },
 
             // [S-3722] A lookup that asks: its box, its answers, the lines that always follow them.
             SettingsSearch search => row with

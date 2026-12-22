@@ -758,7 +758,7 @@ internal sealed partial class PageView
         }
 
         panel.Children.Add(words);
-        words.MaxWidth = ShellMetrics.Flyout.Cards - P.NameAt - P.EndInset;
+        words.MaxWidth = ShellMetrics.Flyout.Cards - P.NameAt - P.EndInset - (row.Inset ? P.IndentStep : 0);
         return panel;
     }
 
