@@ -1,6 +1,7 @@
 {
   "$englishOnly": [
     "notes.head.count",
+    "widgetsC.notes.settings.clear.nothing",
     "widgetsC.notes.moreOptions"
   ],
   "common.cut": "Cut",
@@ -10,7 +11,6 @@
   "notes.newName": "New note",
   "notes.newNote": "New note",
   "notes.noteGone": "This note was deleted. Pick another one on this widget's menu in edit mode.",
-  "notes.notesLabel": "Notes",
   "notes.placeholder": "Type your notes here...",
   "widget.notes.fmt.bold": "Bold",
   "widget.notes.fmt.bullet": "Bullet list",
@@ -33,6 +33,7 @@
   "widgetsC.notes.notSaved": "Not saved",
   "widgetsC.notes.renameEllipsis": "Rename…",
   "widgetsC.notes.settings.clear.confirmBody": "Everything written in it is deleted. This cannot be undone.",
+  "widgetsC.notes.settings.clear.nothing": "The note is empty",
   "widgetsC.notes.settings.clear.label": "Clear note",
   "widgetsC.notes.settings.noNotes": "No notes on this PC yet.",
   "widgetsC.notes.settings.note": "Note",

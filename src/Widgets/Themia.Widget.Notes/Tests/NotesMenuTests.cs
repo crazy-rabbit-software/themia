@@ -109,7 +109,9 @@ public sealed class NotesMenuTests
     public void S130_clear_note_asks_first_empties_the_body_and_is_greyed_with_nothing_to_clear()
     {
         var pool = Two();
-        Assert.True(Line(Build(new NotesConfig { NoteId = "b" }, pool), Clear).Disabled);
+        var greyed = Line(Build(new NotesConfig { NoteId = "b" }, pool), Clear);
+        Assert.True(greyed.Disabled);
+        Assert.Equal(NotesStr.WidgetsC_Notes_Settings_Clear_Nothing.Text(), greyed.Why);
 
         _confirm = (Line(Build(new NotesConfig { NoteId = "a" }, pool), Clear)).Confirm;
         Assert.Equal("Milk, eggs", pool.Bodies["a"]);

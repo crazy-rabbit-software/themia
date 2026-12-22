@@ -50,7 +50,10 @@ internal static class NotesMenu
                 {
                     pool.Write(id, string.Empty);
                 }
-            }, danger: true, disabled: !hasText));
+            }, danger: true, disabled: !hasText) with
+        {
+            Why = hasText ? null : NotesStr.WidgetsC_Notes_Settings_Clear_Nothing.Text(),
+        });
     }
 
     /// <summary>
