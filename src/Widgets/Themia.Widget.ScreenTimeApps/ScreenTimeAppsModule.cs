@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.ScreenTimeApps;
@@ -45,8 +46,9 @@ public sealed class ScreenTimeAppsModule : IWidgetModule
         Add = new(AddFolderId.System, 1, 4),
     };
 
-    /// <summary>[S-11510] The items under a day's line.</summary>
-    internal static WidgetSizing Sizing(ScreenTimeAppsConfig config) => ScreenTimeAppItems.Sizing(config, DayLine(config.Period));
+    /// <summary>[S-11510] [S-20414] The items under a day's line, all under the head.</summary>
+    internal static WidgetSizing Sizing(ScreenTimeAppsConfig config)
+        => HeadLayout.Over(ScreenTimeAppItems.Sizing(config, DayLine(config.Period)), config.Head);
 
     /// <summary>
     /// [S-454] [S-12481] [S-12803] [S-14500] The day line over the rows for a day (the card's inset, its line and the gap under

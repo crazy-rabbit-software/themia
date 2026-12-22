@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -30,9 +31,32 @@ public sealed class ScreenTimeAppsTests
         Assert.Equal(60, sizing.Min.Height);
         Assert.Empty(Kind.Sizing(config).Problems());
 
+        // [S-20414] The head over them.
+        Assert.Equal(HeadLayout.NaturalBand + sizing.Natural.Height, Kind.Sizing(config).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + 60, Kind.Sizing(config).Min.Height);
+
         // A day stands its day's line over the items.
         var day = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day };
         Assert.Equal(ScreenTimeAppsModule.DayLine(ScreenTimePeriod.Day) + (5 * Row(day)), ScreenTimeAppItems.Sizing(day, ScreenTimeAppsModule.DayLine(ScreenTimePeriod.Day)).Natural.Height);
+    }
+
+    [Fact]
+    public void S20414_the_rolled_up_head_shows_the_five_busiest_apps()
+    {
+        var apps = Week().Apps;
+        Assert.True(apps.Count > 5);
+        Assert.Equal(apps.Take(5).Select(a => a.App), ScreenTimeAppItems.Overview(apps).Select(a => a.App));
+        Assert.Empty(ScreenTimeAppItems.Overview([]));
+    }
+
+    [Fact]
+    public void S20414_its_head_is_copied_and_repaired()
+    {
+        var config = new ScreenTimeAppsConfig { Head = new HeadConfig { Place = (HeadPlace)9, RollUp = true, Title = "Mine" } };
+        Assert.Single(config.Repair());
+        var copy = Assert.IsType<ScreenTimeAppsConfig>(config.Clone());
+        Assert.Equal((HeadPlace.Top, true, "Mine"), (copy.Head.Place, copy.Head.RollUp, copy.Head.Title));
+        Assert.NotSame(config.Head, copy.Head);
     }
 
     [Fact]

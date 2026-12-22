@@ -25,6 +25,13 @@ public static class ScreenTimeAppItems
         return PartRules.Shows(config, ScreenTimeAppsPart.Percent) || PartRules.Shows(config, ScreenTimeAppsPart.Average);
     }
 
+    /// <summary>[S-20414] The apps the rolled-up head shows the icons of: as many as a new card lists, busiest first, none without time.</summary>
+    public static IReadOnlyList<ScreenTimeApp> Overview(IReadOnlyList<ScreenTimeApp> apps)
+    {
+        ArgumentNullException.ThrowIfNull(apps);
+        return [.. apps.Where(a => a.Seconds > 0).Take(ScreenTimeAppsConfig.NaturalItems)];
+    }
+
     /// <summary>[S-3350] The item's parts: the lead, the name over its figures where it has them, the time.</summary>
     public static ItemShape Shape(ScreenTimeAppsConfig config)
         => new(Lead: true, Subtitle: HasFigures(config), End: true, Bar: false, Note: false, Reading: true);

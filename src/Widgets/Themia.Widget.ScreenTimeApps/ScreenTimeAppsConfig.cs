@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
@@ -15,12 +16,15 @@ namespace Themia.Widget.ScreenTimeApps;
 /// screen-time widget shares live in their own file on this machine ([S-459], [S-3322]). Every property is stored; copy each
 /// in <see cref="Clone"/>.
 /// </summary>
-public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKitRows, IListLayout, IHasParts<ScreenTimeAppsPart>
+public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKitRows, IListLayout, IHeaded, IHasParts<ScreenTimeAppsPart>
 {
     /// <summary>[S-20013] The items a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = 5;
 
     int IKitRows.Rows => NaturalItems;
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-3321] Day, Week (a new one's) or Month.</summary>
     public ScreenTimePeriod Period { get; set; } = ScreenTimePeriod.Week;
@@ -49,12 +53,13 @@ public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKit
 
     public override WidgetConfig Clone() => new ScreenTimeAppsConfig
     {
+        Head = Head.Clone(),
         Period = Period,
         HiddenParts = [.. HiddenParts ?? []],
     };
 
     public override IReadOnlyList<string> Repair()
-        => [.. PartRules.Repair<ScreenTimeAppsPart, ScreenTimeAppsParts>(this, "screen-time apps")];
+        => [.. PartRules.Repair<ScreenTimeAppsPart, ScreenTimeAppsParts>(this, "screen-time apps"), .. RollUps.Repair(this, "screen-time apps")];
 }
 
 /// <summary>[S-19000] [S-7401] A figure of an app's item that can be left out.</summary>
