@@ -308,8 +308,8 @@ public sealed partial class SettingsMenuTests
         var appearance = At<SettingsSubmenu>(new FakeHost(), "appearance");
 
         Assert.Equal(
-            ["appearance/style", "-", "appearance/theme", "appearance/items", "appearance/cards", "appearance/material", "appearance/edge", "appearance/text", "appearance/surfaces", "appearance/layout"],
-            appearance.Lines.Select(l => l is SettingsSeparator ? "-" : l.Key));
+            ["appearance/style", "appearance/theme", "appearance/items", "appearance/cards", "appearance/text", "appearance/surfaces"],
+            appearance.Lines.Select(l => l.Key));
     }
 
     /// <summary>[S-3526] Every line of Appearance writes the one field of the design its page row wrote.</summary>
@@ -400,7 +400,7 @@ public sealed partial class SettingsMenuTests
         host.State.Design.BorderStyle = WidgetBorderStyle.Dashed;
 
         Assert.Equal(Str.Settings_Theme_Dark.Text(), At<SettingsChoice>(host, "appearance", "appearance/theme", "appearance/theme/theme").Value);
-        Assert.Equal(Str.Settings_Style_Dashed.Text(), At<SettingsSubmenu>(host, "appearance", "appearance/cards").Value);
+        Assert.Equal(Str.Settings_Style_Dashed.Text(), At<SettingsChoice>(host, "appearance", "appearance/cards", "appearance/cards/border").Value);
 
         var accent = At<SettingsColour>(host, "appearance", "appearance/theme", "appearance/theme/accent");
         Assert.True(accent.DefaultIsWindowsAccent);
@@ -539,11 +539,11 @@ public sealed partial class SettingsMenuTests
     public void S3529_with_windows_animations_off_motion_says_so()
     {
         var host = new FakeHost();
-        Assert.DoesNotContain(At<SettingsSubmenu>(host, "motion").Lines, l => l is SettingsNote);
+        Assert.DoesNotContain(At<SettingsSubmenu>(host, "motion").Lines, l => l.Disabled);
 
+        // [S-20353] Every line is greyed with that for its reason; no note beside them.
         host.AnimationsEnabled = false;
-        var note = Assert.Single(At<SettingsSubmenu>(host, "motion").Lines.OfType<SettingsNote>());
-        Assert.Equal(Str.Shell_Motion_AnimationsOff.Text(), note.Text);
+        Assert.All(At<SettingsSubmenu>(host, "motion").Lines, l => Assert.Equal((true, Str.Shell_Motion_AnimationsOff.Text()), (l.Disabled, l.Why)));
     }
 
     [Fact]
@@ -609,23 +609,19 @@ public sealed partial class SettingsMenuTests
     private static readonly string[] OfCards =
     [
         "appearance/cards/material", "appearance/cards/border", "appearance/cards/borderWidth", "appearance/cards/borderColour", "appearance/cards/borderOpacity",
-        "appearance/material/frostBlur", "appearance/material/frostSaturation", "appearance/material/frostBrightness", "appearance/material/accentTint",
-        "appearance/material/grain", "appearance/material/glass", "appearance/edge",
+        "appearance/cards/accentTint", "appearance/cards/grain",
     ];
 
     [Fact]
     public void S20066_under_a_transparent_look_with_no_card_the_lines_of_cards_are_greyed_and_say_why()
     {
-        static IEnumerable<SettingsLine> All(IReadOnlyList<SettingsLine> lines) => lines.SelectMany(l => l is SettingsSubmenu s ? [l, .. All(s.Lines)] : (IEnumerable<SettingsLine>)[l]);
+        // What a look without a card greys and one with a card does not.
+        static List<SettingsLine> Lines(FillChoice background, CardMaterial material) => AppearanceLines(Dressed(d => (d.Background, d.Material, d.BorderStyle) = (background, material, WidgetBorderStyle.Solid)));
+        static string[] Greyed(List<SettingsLine> lines) => [.. lines.Where(l => l.Why == Str.Shell_Ground_NoCards.Text() && l.Disabled).Select(l => l.Key).Order(StringComparer.Ordinal)];
 
-        var host = new FakeHost();
-        host.State.Views.Clear();
-        Assert.DoesNotContain(All(SettingsMenu.Appearance(host).Lines), l => l.Disabled);
-
-        host.State.Design.Background = FillChoice.Transparent();
-        var lines = All(SettingsMenu.Appearance(host).Lines).ToList();
-        Assert.Equal(OfCards.Order(), lines.Where(l => l.Disabled).Select(l => l.Key).Order());
-        Assert.All(lines.Where(l => l.Disabled), l => Assert.Equal(Str.Shell_Ground_NoCards.Text(), l.Why));
-        Assert.DoesNotContain(lines, l => l.Key == "appearance/theme/blur");
+        Assert.Empty(Greyed(Lines(FillChoice.Default(), CardMaterial.Solid)));
+        Assert.Equal(OfCards.Order(StringComparer.Ordinal), Greyed(Lines(FillChoice.Transparent(), CardMaterial.Solid)));
+        Assert.DoesNotContain(Lines(FillChoice.Transparent(), CardMaterial.Solid), l => l.Key is "appearance/theme/blur" or "appearance/theme/frostBlur");
+        Assert.Superset(new HashSet<string> { "appearance/cards/material", "appearance/cards/glass", "appearance/cards/edge" }, Greyed(Lines(FillChoice.Transparent(), CardMaterial.LiquidGlass)).ToHashSet());
     }
 }

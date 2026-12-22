@@ -1,5 +1,6 @@
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -261,5 +262,26 @@ public sealed class WidgetGroundTests
         var (lists, _, _) = Page(FillChoice.Transparent(), WidgetInstance.Create(new WidgetId("drives"), new FracRect(0, 0, 0.1, 0.1)));
         Assert.True(WidgetGrounds.PaintsCards(lists));
         Assert.True(WidgetGrounds.PaintsCards(Page(FillChoice.Default(), Widget("a", FillChoice.Transparent())).State));
+    }
+
+    [Fact]
+    public void S20350_a_widget_with_a_fill_of_its_own_keeps_what_it_reads_offered_on_the_appearance_page()
+    {
+        // The app-wide card is the user's opaque colour; one widget's own can be seen through.
+        var (state, view, _) = Page(FillChoice.Of("#204060", 1), Widget("a"), Widget("b"));
+        Assert.True(new AppearanceReach(state) is { Frosts: false, ThemeCard: false, Painted: true });
+        view.Find("a")!.Background = FillChoice.Of("#101010", 0.5);
+        Assert.True(new AppearanceReach(state) is { Frosts: true, ThemeCard: false });
+
+        // Its picture covers the wallpaper: nothing is blurred under it.
+        view.Find("a")!.BackgroundImage = @"C:\pictures\a.png";
+        Assert.False(new AppearanceReach(state).Frosts);
+
+        // Items: every one on a colour of the user's, but one widget's on none, which still light up.
+        var (listed, drives, _) = Page(FillChoice.Default(), WidgetInstance.Create(new WidgetId("drives"), new FracRect(0, 0, 0.1, 0.1)));
+        listed.Design.ItemBackground = FillChoice.Of("#204060", 1);
+        Assert.True(new AppearanceReach(listed) is { ThemeItems: false, LitItems: false });
+        drives.FirstLayout.Widgets[0].ItemBackground = FillChoice.Transparent();
+        Assert.True(new AppearanceReach(listed) is { ThemeItems: false, LitItems: true });
     }
 }
