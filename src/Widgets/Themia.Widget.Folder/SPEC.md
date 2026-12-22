@@ -1,7 +1,7 @@
-# Folder, Recent files
+# Folder, Recent files, File query
 
-A family ([S-6901]): the kinds that list files, one view over a source each ([S-20250]): `folder`, and `recentFiles` (its own
-section at the end).
+A family ([S-6901]): the kinds that list files, one view over a source each ([S-20250]): `folder`,
+`recentFiles` and `fileQuery` (a section each at the end).
 
 The kind `folder` ([S-6911]): a folder on this PC as a small Windows 11 file browser, in three kinds of list,
 with Explorer's selection, keys, menus, file operations, clipboard and drag and drop. Original:
@@ -19,7 +19,8 @@ Owning files: everything in this folder: `FolderModule.cs` (descriptor, view fac
 JSON context), `FileListConfig.cs` (every file list's settings: styles, sizes, sort, columns, parts, what may be done with
 its files) and `FolderConfig.cs` (the folder's own), `FileListSource.cs` (where the files come from) with `FolderSource.cs`
 (the listing, the watch and git through `IWidgetHost.Folders`, navigation) and `RecentSource.cs` (Recent Items through
-`IWidgetHost.RecentFiles`), `RecentFilesModule.cs` and `RecentFilesConfig.cs`, `FolderView.cs` (the one view) with
+`IWidgetHost.RecentFiles`), `RecentFilesModule.cs` and `RecentFilesConfig.cs`, `FileQuerySource.cs`, `FileQueryModule.cs` and
+`FileQueryConfig.cs`, `FolderView.cs` (the one view) with
 `.Render.cs` (the ladder, rows,
 tiles, icons through `IWidgetHost.FileIcons`), `.Input.cs` (pointer, keys, selection, drag
 out through `IWidgetHost.FileOps`), `.Drop.cs` (drops into a folder) and `.Commands.cs` (Explorer's menus through
@@ -285,3 +286,32 @@ config beside Next meeting's is the module host's `DeskInfoHostTests`.
 
 Needs a live pass: opening files from Explorer and Office (the list updating), Remove from list (and Explorer's Home
 agreeing), a file on a disconnected share.
+
+## File query
+
+The kind `fileQuery` (`Themia.Core.Model.FileQueryConfig`), experimental (root [S-20280]). The root `SPEC.md` holds the query and
+how the host searches (FILE-QUERY, [S-20260]..[S-20264]). Tests `Tests/FileQueryListTests.cs`.
+
+- **[S-20265]** The files whose names match, in the folders the user chose (owner, 2026-12-22: "add a widget with which you can
+  show a query of files. like all pptx files for example. mark this as experimental."): the file list ([S-20250]) over that
+  search, with Recent files' base settings (a List in the Dense row, the name over its folder, the last changed first, the
+  extensions shown, the columns Folder, Size and Modified). Its head is titled with what it looks for ("*.pptx"), as a folder's
+  with its name. The files are the user's own: Cut, Copy, Rename and Delete as in a folder; no place to drop, paste or make
+  anything in. A click on the card opens the folder it looks in, where that is one. A file is its view link, as a folder's.
+- **[S-20266]** Until it has a folder and a pattern it waits for setup on the message base: what is missing in its sentence, and
+  Set up opens the first of the two rows that is.
+- **[S-20267]** Its Content tab: **Look in**, the folders as the menu's list (Add a folder and Change folder with the Folder's
+  picker, at most 12, their names at the line's end; no order); **Include subfolders**, on in a new one; **Files**, the patterns
+  in a box ("*.pptx; *.pdf"), refused with its reason under it ([S-20260]); **Show hidden items**; Open items with. The order is
+  every file list's, on the Layout tab. A stored folder that is no full path, or stands twice, is dropped and said in the log by
+  number; a stored pattern that cannot match stays for its row to explain.
+- **[S-20268]** What the list lacks is said. A search that reached its bound ([S-20262]): the count with a plus beside the head's
+  title, its tooltip what the bounds are, and a last row "The search reached its limit: there may be more". A folder that is not
+  there: "1 folder not found" beside the title while the others' files are listed, the message base when none is there. Folders
+  Windows refuses are not said (every drive has some); none that could be read is the message base's.
+- **[S-20269]** `--state sample` is every .pptx of the sample day, in three of Robin's folders; `empty`, `capped`, `missing`. A
+  debug render and the gallery search nothing. Its page: `--render editbar <dir> --only select --case file-query`,
+  `setup-file-query`.
+
+Needs a live pass: a large tree (a whole drive: the time, the limit said), a network folder and one that goes away and returns,
+OneDrive folders with online-only files (none is downloaded), files arriving while it is on screen.

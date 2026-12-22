@@ -45,5 +45,6 @@
   "recentFiles.desc": "ನೀನು ಕೊನೆಯದಾಗಿ ತೆರೆದ ಫೈಲ್‌ಗಳು",
   "recentFiles.empty": "ಇತ್ತೀಚೆಗೆ ಏನನ್ನೂ ತೆರೆದಿಲ್ಲ",
   "recentFiles.label": "ಇತ್ತೀಚಿನ ಫೈಲ್‌ಗಳು",
-  "recentFiles.unreadable": "Windows ನ ಇತ್ತೀಚಿನ ಐಟಂಗಳನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ"
+  "recentFiles.unreadable": "Windows ನ ಇತ್ತೀಚಿನ ಐಟಂಗಳನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ",
+  "fileQuery.subfolders": "ಉಪಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸೇರಿಸು"
 }

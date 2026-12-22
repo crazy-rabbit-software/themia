@@ -45,5 +45,6 @@
   "recentFiles.desc": "Los últimos archivos que abriste",
   "recentFiles.empty": "No se ha abierto nada recientemente",
   "recentFiles.label": "Archivos recientes",
-  "recentFiles.unreadable": "No se pudieron leer los elementos recientes de Windows"
+  "recentFiles.unreadable": "No se pudieron leer los elementos recientes de Windows",
+  "fileQuery.subfolders": "Incluir subcarpetas"
 }

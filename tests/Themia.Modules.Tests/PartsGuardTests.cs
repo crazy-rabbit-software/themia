@@ -30,6 +30,8 @@ public sealed class PartsGuardTests
         ["MeetingConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["MeetingsConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["MixerConfig.ShowSystemSounds"] = "a filter, which items the list holds, not a piece of the face (the system sounds' row)",
+        ["FileQueryConfig.ShowExtensions"] = "how a name reads: the Folder's own setting ([S-20250])",
+        ["FileQueryConfig.ShowHidden"] = "which files are found, hidden ones too: the Folder's own setting ([S-20267])",
         ["RecentFilesConfig.ShowExtensions"] = "how a name reads (report or report.docx), not a piece of the face: the Folder's own setting ([S-20250])",
         ["StockConfig.ShowExtendedHours"] = "which prices the chart reads (the pre- and after-market session's), not a piece of the face",
         ["TasksConfig.ShowCompleted"] = "a filter, which items the list holds, not a piece of the face (finished tasks)",

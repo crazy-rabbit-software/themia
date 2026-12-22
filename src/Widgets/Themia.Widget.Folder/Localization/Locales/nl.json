@@ -45,5 +45,6 @@
   "recentFiles.desc": "De bestanden die je het laatst hebt geopend",
   "recentFiles.empty": "Onlangs niets geopend",
   "recentFiles.label": "Recente bestanden",
-  "recentFiles.unreadable": "De recente items van Windows konden niet worden gelezen"
+  "recentFiles.unreadable": "De recente items van Windows konden niet worden gelezen",
+  "fileQuery.subfolders": "Inclusief submappen"
 }

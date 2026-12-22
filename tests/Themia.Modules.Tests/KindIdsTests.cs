@@ -21,7 +21,7 @@ public sealed class KindIdsTests
         "cpuHandles", "cpuLogical", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "cpuUptime",
         "date", "dawn", "daylight", "desktopItem", "deviceBatteries", "disk", "diskRead", "diskWrite", "drive",
         "driveCapacity", "drives", "bluetoothDevice", "driveFileSystem", "driveFree", "driveType", "driveUsed", "dusk", "email",
-        "fence", "focusSession", "folder", "gallery",
+        "fence", "fileQuery", "focusSession", "folder", "gallery",
         "gpu", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock",
         "gpuSharedMemory", "gpuTemperature", "habitHistory", "habitTracker", "header", "icon", "memory",
         "memoryAvailable", "memoryCached", "memoryCommitted", "memoryNonPagedPool", "memoryPageFile",

@@ -44,5 +44,6 @@
   "recentFiles.desc": "Fail yang terakhir kamu buka",
   "recentFiles.empty": "Tiada apa-apa dibuka baru-baru ini",
   "recentFiles.label": "Fail terkini",
-  "recentFiles.unreadable": "Item terkini Windows tidak dapat dibaca"
+  "recentFiles.unreadable": "Item terkini Windows tidak dapat dibaca",
+  "fileQuery.subfolders": "Sertakan subfolder"
 }

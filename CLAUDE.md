@@ -233,7 +233,9 @@ references, the registry generator (THEMIAMOD001..005: the id is the folder's na
 and the module test host pick it up; nothing in the app, Core or the SDK is edited. A **family** of small
 widgets that share their code (a widget a reading, split from one that showed many: the weather facts, [S-13900])
 is one project marked `[assembly: ThemiaWidgetFamily]` that declares each kind with its own id, module and
-config ([S-6901]); its kinds share one add-page family (`AddFolderId`, `AddTree`). Every one-reading widget is a
+config ([S-6901]); the file lists (`folder`, `recentFiles`, `fileQuery`) are one family with one view over a source each
+(`FolderView` over `FileListSource`, what a kind may do in `FileListConfig.Use`, [S-20250]); a kind being tried out has the trait
+`Experimental`, which the gallery and its page say ([S-20280]); a family's kinds share one add-page family (`AddFolderId`, `AddTree`). Every one-reading widget is a
 **single metric**, one item of the item bases (SPEC METRICS, [S-19400]..[S-19404], [S-14602]..[S-14607]; WR-89): its kinds
 as data (`MetricKind`, its gauge range where an arc means something, `MetricKind.Gauge`), a `MetricModule` each, its one Style
 picker (`MetricStyle`: Thin row by default, Row, Tile; Graph behind and Graph below on a kind with a series; Gauge on a kind

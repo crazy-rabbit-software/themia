@@ -45,5 +45,6 @@
   "recentFiles.desc": "وہ فائلیں جو آپ نے آخر میں کھولیں",
   "recentFiles.empty": "حال ہی میں کچھ نہیں کھولا گیا",
   "recentFiles.label": "حالیہ فائلیں",
-  "recentFiles.unreadable": "Windows کے حالیہ آئٹمز پڑھے نہیں جا سکے"
+  "recentFiles.unreadable": "Windows کے حالیہ آئٹمز پڑھے نہیں جا سکے",
+  "fileQuery.subfolders": "ذیلی فولڈرز شامل کریں"
 }

@@ -45,5 +45,6 @@
   "recentFiles.desc": "നിങ്ങൾ അവസാനം തുറന്ന ഫയലുകൾ",
   "recentFiles.empty": "അടുത്തിടെ ഒന്നും തുറന്നിട്ടില്ല",
   "recentFiles.label": "സമീപകാല ഫയലുകൾ",
-  "recentFiles.unreadable": "Windows-ന്റെ സമീപകാല ഇനങ്ങൾ വായിക്കാനായില്ല"
+  "recentFiles.unreadable": "Windows-ന്റെ സമീപകാല ഇനങ്ങൾ വായിക്കാനായില്ല",
+  "fileQuery.subfolders": "ഉപഫോൾഡറുകൾ ഉൾപ്പെടുത്തുക"
 }

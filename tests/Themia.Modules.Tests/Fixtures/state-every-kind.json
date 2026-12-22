@@ -1390,6 +1390,22 @@
           "scale": 1,
           "config": {
             "kind": "recentFiles",
+            "style": "list",
+            "iconLayout": "Below",
+            "iconSize": "Small",
+            "clickMode": "Double",
+            "sort": "Modified",
+            "descending": true,
+            "showExtensions": true,
+            "columns": [
+              "Folder",
+              "Size",
+              "Modified"
+            ],
+            "hiddenParts": [
+              "path"
+            ],
+            "columnTitles": true,
             "density": "Regular"
           }
         },

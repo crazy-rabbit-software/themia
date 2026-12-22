@@ -45,5 +45,6 @@
   "recentFiles.desc": "Fayilolin da ka buɗe na ƙarshe",
   "recentFiles.empty": "Ba a buɗe komai kwanan nan ba",
   "recentFiles.label": "Fayilolin kwanan nan",
-  "recentFiles.unreadable": "Ba a iya karanta abubuwan kwanan nan na Windows ba"
+  "recentFiles.unreadable": "Ba a iya karanta abubuwan kwanan nan na Windows ba",
+  "fileQuery.subfolders": "Haɗa ƙananan manyan fayiloli"
 }
