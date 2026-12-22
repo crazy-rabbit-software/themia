@@ -7,21 +7,26 @@ using Xunit;
 
 namespace Themia.Widget.HabitTracker.Tests;
 
-/// <summary>[S-11530] [S-11531] The habit tracker's sizes, from the config alone: its rows, its lines and its shown parts.</summary>
+/// <summary>[S-11530] [S-11531] The habit tracker's sizes, from the config alone: its lines and its shown parts.</summary>
 public sealed class HabitSizingTests
 {
     private static WidgetDescriptor Kind => new HabitTrackerModule().Descriptor;
 
     [Fact]
-    public void S11530_four_habits_of_one_line_over_the_add_footer_the_height_following_the_rows()
+    public void S11530_S20015_a_new_card_stands_four_habits_over_the_add_footer()
     {
         var sizing = Kind.Sizing(new HabitTrackerConfig());
         Assert.Equal(new SizeDip(300, (4 * 30) + 30), sizing.Natural);
         Assert.Equal(Themia.Sdk.SizeStretch.Ceiling, sizing.Max.Width); // relaxed, [S-12411]: no practical Max
-        Assert.Equal((30 + 30, 30 + (12 * 30)), (sizing.Min.Height, Kind.Sizing(new HabitTrackerConfig { Rows = 12 }).Natural.Height));
+        Assert.Equal(30 + 30, sizing.Min.Height);
+        Assert.Equal((4 * 40) + 30, Kind.Sizing(new HabitTrackerConfig { Lines = 2 }).Natural.Height);
 
-        var two = Kind.Sizing(new HabitTrackerConfig { Rows = 6, Lines = 2 });
-        Assert.Equal((6 * 40) + 30, two.Natural.Height);
+        // [S-20015] The habits are seen by the card's size: no count is stored, and none can be set.
+        var config = new HabitTrackerConfig();
+        IKitRows rows = config;
+        rows.Rows = 9;
+        Assert.Equal((4, false, false), (rows.Rows, rows.OffersRows, rows.OffersLines));
+        Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize(config), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -78,14 +83,14 @@ public sealed class HabitSizingTests
     }
 
     [Fact]
-    public void S11530_rows_and_lines_out_of_range_are_repaired_and_a_copy_keeps_the_new_settings()
+    public void S11531_lines_out_of_range_are_repaired_and_a_copy_keeps_the_new_settings()
     {
-        var config = new HabitTrackerConfig { Rows = 40, Lines = 3, RunWords = true, HiddenParts = [HabitTrackerPart.History] };
-        Assert.Equal(2, config.Repair().Count);
-        Assert.Equal((12, 2), (config.Rows, config.Lines));
+        var config = new HabitTrackerConfig { Lines = 3, RunWords = true, HiddenParts = [HabitTrackerPart.History] };
+        Assert.Single(config.Repair());
+        Assert.Equal(2, config.Lines);
 
         var copy = (HabitTrackerConfig)config.Clone();
-        Assert.Equal((12, 2, true), (copy.Rows, copy.Lines, copy.RunWords));
+        Assert.Equal((2, true), (copy.Lines, copy.RunWords));
         Assert.Equal([HabitTrackerPart.History], copy.HiddenParts);
         Assert.NotSame(config.HiddenParts, copy.HiddenParts);
     }

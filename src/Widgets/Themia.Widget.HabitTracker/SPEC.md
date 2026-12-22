@@ -9,8 +9,8 @@ rules are the SDK's `HabitLists`, `HabitRules` and `HabitPeriods`, the file's st
 `HabitListStore`. The add footer is the SDK's `AddFooterRow` ([S-3850]), shared with the task list.
 
 Owning files: everything in this folder: `HabitTrackerModule.cs` (descriptor, glyph, view factory,
-menu lines, JSON context), `HabitTrackerConfig.cs` (the list shown, its parts, period and
-rows), `HabitSpec.cs` (a habit as a kit item of the check look, its actions), `HabitTrackerView.cs` (the list through its
+menu lines, JSON context), `HabitTrackerConfig.cs` (the list shown, its parts and
+period), `HabitSpec.cs` (a habit as a kit item of the check look, its actions), `HabitTrackerView.cs` (the list through its
 host on the kit's check look, [S-7074], [S-7037], as Tasks: the rows, the editors, the drag and the keys are the
 kit's, the history dots the look's end part), `HabitLayout.cs` (the rows'
 plan), `HabitSizing.cs` (its sizes), `HabitTrackerMenu.cs` (its properties-menu lines: its parts, the
@@ -66,11 +66,16 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   The tracker has no style: one look, the rows. What was the Checklist is the rows with both parts hidden ([S-11531]); what
   was the Heatmap is the habit history ([S-19220]..[S-19227] in its module). A stored `style` key is dropped as any unknown
   key; a stored heatmap tracker is the rows.
-- **[S-11530]** **The tracker states its sizes** (owner decision 2026-11-12, [S-2438]): **Rows**, the
-  habits shown (1..12, a new one 4; more scroll inside them), on its menu's first level; its height is the rows (28, or 40 with two lines) and the add footer (28,
-  always there where a habit can be added, [S-3850]) at their optimal, its natural height; Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]);
+- **[S-11530]** **The tracker states its sizes** (owner decision 2026-11-12, [S-2438]): a new one
+  stands four habits ([S-20015]; more scroll inside them); its natural height is their rows (28, or 40 with two lines) and the add footer (28,
+  always there where a habit can be added, [S-3850]) at their optimal; the card shows the rows it holds at their one size, and a resize stores none ([S-14500], [S-14502]);
   fewer habits leave their rows empty. 300 wide new, at most 520.
   No ladder, no tiers: what a row shows is the config's at every size (`HabitLayout.Plan`).
+- **[S-20015]** **No Rows** (owner, 2026-12-22, WR-124: "the amount visible is always just dictated by the size of the
+  container/widget."): a list of one kind (`IListLayout`) that stores no rows (`ICardRows`, root [S-19929]). Every habit is in
+  the list, the card's size decides how many are seen, and the add footer stays under them. Its **Lines** stay its own, shared
+  with no other list. A stored `rows` is an unknown key and is ignored. Tests `HabitSizingTests.S11530_S20015_`,
+  `HabitTrackerMenuTests`.
 - **[S-11531]** **Its parts and their settings**, under Style (WR-85): the Details card's **Show streaks** (the run, a number,
   the part `streak`) and **History** (the history dots, the part `history`), each shown by default and hidden alone; both
   hidden, a row is its box and its name (the current period only, what the checklist was), its least width the narrowest a

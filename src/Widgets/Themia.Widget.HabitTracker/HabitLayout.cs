@@ -8,10 +8,9 @@ namespace Themia.Core.Habits;
 /// <param name="Writable">Whether a habit can be added (a list is chosen and the pool is writable).</param>
 /// <param name="ShowStreak">[S-11531] The part Streak shown.</param>
 /// <param name="HistoryDots">The dots the card's width holds (<see cref="HabitSizing.HistoryFor"/>: none with the part History hidden).</param>
-/// <param name="Rows">[S-11530] The habits shown; more scroll inside them.</param>
 /// <param name="Lines">[S-11531] Lines per row (1 or 2).</param>
 /// <param name="RunWords">[S-11531] The run spelled out.</param>
-public readonly record struct HabitLayoutInput(int Count, bool Writable, bool ShowStreak, int HistoryDots, int Rows = HabitSizing.DefaultRows, int Lines = 1, bool RunWords = false);
+public readonly record struct HabitLayoutInput(int Count, bool Writable, bool ShowStreak, int HistoryDots, int Lines = 1, bool RunWords = false);
 
 /// <summary>
 /// [S-1427] One layout pass's decisions for the Habits widget, made together so the rows and the
@@ -19,7 +18,6 @@ public readonly record struct HabitLayoutInput(int Count, bool Writable, bool Sh
 /// </summary>
 /// <param name="Lines">[S-11531] The lines each row shows (1 or 2): the name; the rate and the best run.</param>
 /// <param name="RowHeight">The rows' pitch, by their lines (28, 40 or 56).</param>
-/// <param name="Rows">Rows the viewport shows whole: the config's; the rest scroll.</param>
 /// <param name="AddRow">The "Add a habit" footer pinned under the list ([S-3850]): always, where a habit can be added.</param>
 /// <param name="Streak">The current run as each row's value.</param>
 /// <param name="StreakWords">The run with its unit ("12 days") rather than a bare number.</param>
@@ -27,7 +25,6 @@ public readonly record struct HabitLayoutInput(int Count, bool Writable, bool Sh
 public sealed record HabitLayoutPlan(
     int Lines,
     double RowHeight,
-    int Rows,
     bool AddRow,
     bool Streak,
     bool StreakWords,
@@ -78,11 +75,11 @@ public static class HabitLayout
     /// <summary>Fewer dots than this are not a history: none are shown instead.</summary>
     public const int MinDots = 3;
 
-    /// <summary>[S-11530] The rows as the config says: its rows, its lines, the run and the dots it asks for, the add footer always.</summary>
+    /// <summary>[S-11530] The rows as the config says: its lines, the run and the dots it asks for, the add footer always.</summary>
     public static HabitLayoutPlan Plan(HabitLayoutInput input)
     {
         var lines = Math.Clamp(input.Lines, 1, 2);
         var dots = Math.Clamp(input.HistoryDots, 0, HabitRules.MaxHistory);
-        return new HabitLayoutPlan(lines, FamilyShape.RowHeight(lines), HabitSizing.ClampRows(input.Rows), input.Writable, input.ShowStreak, input.ShowStreak && input.RunWords, dots);
+        return new HabitLayoutPlan(lines, FamilyShape.RowHeight(lines), input.Writable, input.ShowStreak, input.ShowStreak && input.RunWords, dots);
     }
 }
