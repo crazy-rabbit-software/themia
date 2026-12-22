@@ -45,5 +45,9 @@
   "widgetsB.settings.folder.reverse.label": "Odwrotna kolejność",
   "widgetsB.settings.folder.singleClick": "Pojedyncze kliknięcie",
   "widgetsB.settings.folder.sortBy.label": "Sortuj według",
-  "recentFiles.remove": "Usuń z listy"
+  "recentFiles.remove": "Usuń z listy",
+  "recentFiles.desc": "Pliki otwierane ostatnio",
+  "recentFiles.empty": "Ostatnio nic nie otwierano",
+  "recentFiles.label": "Ostatnie pliki",
+  "recentFiles.unreadable": "Nie można odczytać ostatnich elementów systemu Windows"
 }

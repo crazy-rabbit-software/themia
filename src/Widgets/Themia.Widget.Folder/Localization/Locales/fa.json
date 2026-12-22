@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "ترتیب معکوس",
   "widgetsB.settings.folder.singleClick": "یک کلیک",
   "widgetsB.settings.folder.sortBy.label": "مرتب‌سازی بر اساس",
-  "recentFiles.remove": "برداشتن از فهرست"
+  "recentFiles.remove": "برداشتن از فهرست",
+  "recentFiles.desc": "فایل‌هایی که اخیراً باز کرده‌اید",
+  "recentFiles.empty": "اخیراً چیزی باز نشده",
+  "recentFiles.label": "فایل‌های اخیر",
+  "recentFiles.unreadable": "موارد اخیر Windows خوانده نشد"
 }

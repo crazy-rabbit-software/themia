@@ -21,6 +21,6 @@ public interface IRecentItems
     /// <summary>Read again (single-flight). Never throws.</summary>
     void Refresh();
 
-    /// <summary>[S-4844] Take a file off the list as Explorer's "Remove from Recent" does; the file itself is untouched.</summary>
+    /// <summary>[S-20253] Take a file off the list as Explorer's "Remove from Recent" does; the file itself is untouched.</summary>
     void Remove(RecentFile file);
 }

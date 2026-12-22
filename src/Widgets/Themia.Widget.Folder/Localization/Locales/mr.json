@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "उलटा क्रम",
   "widgetsB.settings.folder.singleClick": "सिंगल क्लिक",
   "widgetsB.settings.folder.sortBy.label": "यानुसार क्रमवारी",
-  "recentFiles.remove": "सूचीतून काढा"
+  "recentFiles.remove": "सूचीतून काढा",
+  "recentFiles.desc": "तुम्ही अलीकडे उघडलेल्या फायली",
+  "recentFiles.empty": "अलीकडे काहीही उघडले नाही",
+  "recentFiles.label": "अलीकडील फायली",
+  "recentFiles.unreadable": "Windows चे अलीकडील आयटम वाचता आले नाहीत"
 }

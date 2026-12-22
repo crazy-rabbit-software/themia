@@ -99,6 +99,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
     {
         _ticker = ticker;
 
+        _source.Preview = _surface?.IsPreview == true;
         _links.Join(_surface?.Links);
         if (_place is not null)
         {

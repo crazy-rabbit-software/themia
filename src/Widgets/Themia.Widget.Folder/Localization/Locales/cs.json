@@ -44,5 +44,9 @@
   "widgetsB.settings.folder.reverse.label": "Obrácené pořadí",
   "widgetsB.settings.folder.singleClick": "Jedno kliknutí",
   "widgetsB.settings.folder.sortBy.label": "Seřadit podle",
-  "recentFiles.remove": "Odebrat ze seznamu"
+  "recentFiles.remove": "Odebrat ze seznamu",
+  "recentFiles.desc": "Naposledy otevřené soubory",
+  "recentFiles.empty": "Nic nedávno otevřeného",
+  "recentFiles.label": "Poslední soubory",
+  "recentFiles.unreadable": "Poslední položky Windows se nepodařilo načíst"
 }

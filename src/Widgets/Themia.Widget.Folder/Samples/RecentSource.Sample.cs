@@ -4,9 +4,9 @@ using Themia.Sdk.Samples;
 namespace Themia.App.Widgets;
 
 /// <summary>[S-11850] [S-1917] [S-2056] The recent files' sample: the sample day's files, never the user's own Recent Items.</summary>
-internal sealed partial class RecentFilesView : IWidgetSample
+internal sealed partial class RecentSource
 {
-    public Task ShowSampleAsync()
+    public override void ShowSample()
     {
         var now = SampleDay.Now;
 
@@ -14,7 +14,13 @@ internal sealed partial class RecentFilesView : IWidgetSample
         // the shell draws each type's stock icon; a row shows the folder name given here, never that path.
         var documents = SampleFiles.Write("Documents", SampleFiles.Documents);
         RecentFile File(string folder, string name, double hoursAgo)
-            => new(System.IO.Path.Combine(documents ?? $@"C:\Users\Robin\{folder}", name), name, folder, now.AddHours(-hoursAgo), $@"C:\Users\Robin\Recent\{name}.lnk");
+            => new(
+                System.IO.Path.Combine(documents ?? $@"C:\Users\Robin\{folder}", name),
+                name,
+                folder,
+                now.AddHours(-hoursAgo),
+                $@"C:\Users\Robin\Recent\{name}.lnk",
+                SampleFiles.Documents.First(f => f.Name == name).Size);
 
         ShowFiles(now,
         [
@@ -29,13 +35,12 @@ internal sealed partial class RecentFilesView : IWidgetSample
             File("Documents", "Store listing copy.txt", 26),
             File("Documents", "Meeting notes.md", 24 * 4),
         ]);
-        return Task.CompletedTask;
     }
 
     /// <summary>Show <paramref name="files"/> in place of Recent Items, the clock at <paramref name="now"/>.</summary>
-    internal void ShowFiles(DateTimeOffset now, IReadOnlyList<RecentFile> files)
+    private void ShowFiles(DateTimeOffset now, IReadOnlyList<RecentFile> files)
     {
-        _binding.Clock = () => now;
-        _source.HoldForPreview(files);
+        _held = now.ToLocalTime();
+        Hold(files);
     }
 }

@@ -49,9 +49,9 @@ public sealed class ListDensityKindsTests
         }
 
         Assert.True(((IListDensity)config).OffersDensity, $"{kind.Id} in {density} offers no density");
-        if (config is FolderConfig folder)
+        if (config is FileListConfig files)
         {
-            return ItemSize.Optimal(FolderLayout.RowOf(folder), Grid);
+            return ItemSize.Optimal(FolderLayout.RowOf(files), Grid);
         }
 
         var rows = Assert.IsAssignableFrom<IKitRows>(config);

@@ -1,6 +1,9 @@
-# Folder
+# Folder, Recent files
 
-The module `folder` ([S-6911]): a folder on this PC as a small Windows 11 file browser, in three kinds of list,
+A family ([S-6901]): the kinds that list files, one view over a source each ([S-20250]): `folder`, and `recentFiles` (its own
+section at the end).
+
+The kind `folder` ([S-6911]): a folder on this PC as a small Windows 11 file browser, in three kinds of list,
 with Explorer's selection, keys, menus, file operations, clipboard and drag and drop. Original:
 `widgets/office/folder` on `main` (SPEC S-01..S-67). Its tags are this file's alone; the root `SPEC.md`
 holds what it shares and reads of the host, with their root tags: the search's extensions and the
@@ -15,7 +18,8 @@ tests' rule ([S-1336]).
 Owning files: everything in this folder: `FolderModule.cs` (descriptor, view factory, menu lines,
 JSON context), `FileListConfig.cs` (every file list's settings: styles, sizes, sort, columns, parts, what may be done with
 its files) and `FolderConfig.cs` (the folder's own), `FileListSource.cs` (where the files come from) with `FolderSource.cs`
-(the listing, the watch and git through `IWidgetHost.Folders`, navigation), `FolderView.cs` (the one view) with
+(the listing, the watch and git through `IWidgetHost.Folders`, navigation) and `RecentSource.cs` (Recent Items through
+`IWidgetHost.RecentFiles`), `RecentFilesModule.cs` and `RecentFilesConfig.cs`, `FolderView.cs` (the one view) with
 `.Render.cs` (the ladder, rows,
 tiles, icons through `IWidgetHost.FileIcons`), `.Input.cs` (pointer, keys, selection, drag
 out through `IWidgetHost.FileOps`), `.Drop.cs` (drops into a folder) and `.Commands.cs` (Explorer's menus through
@@ -250,3 +254,34 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
 - **[S-15790]** **A folder's least is one row** (WR-14: "a list's least is one item"): the least height is what stands over
   the items in whole cells (the head, 30; a path, column titles) and one row of them, or
   one line of cells (`FolderLayout.LeastHeight`: 60 for a new list), no longer 160. Tests `FolderBrowserTests.S11203_`.
+
+## Recent files
+
+The kind `recentFiles`: the files opened last, as Windows lists them in Recent Items. The root `SPEC.md` holds what it reads
+of the host: the Recent Items source and its rules ([S-4841], the host's `RecentItems` behind `IWidgetHost.RecentFiles`, the
+SDK's `RecentFileRules`) and the live list ([S-4843]). Tests `Tests/RecentFilesListTests.cs`, `RecentFilesOpenTests.cs`; its
+config beside Next meeting's is the module host's `DeskInfoHostTests`.
+
+- **[S-4840]** `RecentFiles` (126): the files opened last, as Windows lists them, at most 40.
+- **[S-20252]** **The Folder's design over that list** (owner, 2026-12-22: "recent files as well, recent files should be very
+  similarly designed to folder, just showing a query of files."; [S-20250]): the head with its name and the search, the three
+  kinds of list, every setting of the Folder's Layout tab, the Folder's sizes, items, selection and menus. Its base settings
+  are its own: a List in the **Dense** row (its density since [S-17470], so a placed one keeps its rows), the name over the
+  folder it is in, when it was opened at the end (its part **Date opened**), the last opened first, the extensions shown; the
+  table's columns Folder, Size and Opened (Type and Cloud offered; no Git and no Items, which are one folder's). Sort by
+  offers Date opened in the place of Date modified. Its Content tab says whose list it is and holds Open items with; it has no
+  count (WR-124: its size decides how many are seen). It replaces the kit list it was ([S-4842], [S-4844], [S-4845],
+  [S-11200], [S-20011] retired): what changes on a placed one is the head over its rows, the Folder's selection and menus, and
+  a date in place of an age ("9:48 AM" for "2h"). A stored one holds its density alone; the rest is new. Tests
+  `RecentFilesListTests.S20252_`.
+- **[S-20253]** **Remove from list** (the item menu after Open file location, and the Delete key): deletes the file's Recent
+  Items shortcut as Explorer's "Remove from Recent" does; the file is never touched from here, so Cut, Rename and Delete are
+  not offered, and nothing outside the Recent Items folder is ever deleted. Opening one that is gone reads the list again.
+  Nothing opened, or the folder unread, is the head's message base, as a folder's. A debug render and the gallery never read
+  the user's list. Tests `FolderMenuTests.S20253_`.
+- **[S-2033]** A click on the card ([S-2000]) opens File Explorer at Windows' Recent items (`shell:Recent`); a click on a
+  file is the file's; the module decides it (`RecentFilesModule.Opens`).
+- View links: an item is its file, as a folder's ([S-11945], [S-11948]); the list is no drive.
+
+Needs a live pass: opening files from Explorer and Office (the list updating), Remove from list (and Explorer's Home
+agreeing), a file on a disconnected share.

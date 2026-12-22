@@ -39,5 +39,9 @@
   "widgetsB.settings.folder.reverse.label": "反向排序",
   "widgetsB.settings.folder.singleClick": "按一下",
   "widgetsB.settings.folder.sortBy.label": "排序方式",
-  "recentFiles.remove": "從清單中移除"
+  "recentFiles.remove": "從清單中移除",
+  "recentFiles.desc": "您最近開啟的檔案",
+  "recentFiles.empty": "最近沒有開啟任何內容",
+  "recentFiles.label": "最近的檔案",
+  "recentFiles.unreadable": "無法讀取 Windows 的最近使用項目"
 }

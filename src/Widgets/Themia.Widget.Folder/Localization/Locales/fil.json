@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "Baligtad na pagkakasunod",
   "widgetsB.settings.folder.singleClick": "Isang click",
   "widgetsB.settings.folder.sortBy.label": "Pagbukud-bukurin ayon sa",
-  "recentFiles.remove": "Alisin sa listahan"
+  "recentFiles.remove": "Alisin sa listahan",
+  "recentFiles.desc": "Ang mga file na huli mong binuksan",
+  "recentFiles.empty": "Walang binuksan kamakailan",
+  "recentFiles.label": "Mga kamakailang file",
+  "recentFiles.unreadable": "Hindi mabasa ang mga kamakailang item ng Windows"
 }

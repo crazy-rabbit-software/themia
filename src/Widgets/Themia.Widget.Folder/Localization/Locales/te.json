@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "విలోమ క్రమం",
   "widgetsB.settings.folder.singleClick": "సింగిల్ క్లిక్",
   "widgetsB.settings.folder.sortBy.label": "దీని ప్రకారం క్రమబద్ధీకరించు",
-  "recentFiles.remove": "జాబితా నుండి తీసివేయి"
+  "recentFiles.remove": "జాబితా నుండి తీసివేయి",
+  "recentFiles.desc": "మీరు చివరిగా తెరిచిన ఫైల్‌లు",
+  "recentFiles.empty": "ఇటీవల ఏదీ తెరవబడలేదు",
+  "recentFiles.label": "ఇటీవలి ఫైల్‌లు",
+  "recentFiles.unreadable": "Windows ఇటీవలి అంశాలను చదవడం సాధ్యం కాలేదు"
 }

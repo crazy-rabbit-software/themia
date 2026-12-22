@@ -15,7 +15,7 @@ namespace Themia.App.Widgets;
 /// The one view (<see cref="FolderView"/>) draws whatever it holds; what differs from kind to kind is here and in the config
 /// (<see cref="FileListConfig.Use"/>), never in a second view. UI thread.
 /// </summary>
-internal abstract class FileListSource(IWidgetHost host)
+internal abstract partial class FileListSource(IWidgetHost host)
 {
     protected IWidgetHost Host { get; } = host;
 
@@ -27,6 +27,9 @@ internal abstract class FileListSource(IWidgetHost host)
 
     /// <summary>A read started or ended.</summary>
     public event Action<bool>? Busy;
+
+    /// <summary>The view is a picture of the widget (the gallery, a render): nothing of the user's is read or changed for it.</summary>
+    public bool Preview { get; set; }
 
     /// <summary>What is listed now, unsorted.</summary>
     public abstract FolderSnapshot Snapshot { get; }
@@ -80,6 +83,22 @@ internal abstract class FileListSource(IWidgetHost host)
 
     /// <summary>The row after the last file when <paramref name="more"/> are not drawn: its words, and what a click on it opens (null: nothing).</summary>
     public abstract (string Text, Action? Open)? More(int more);
+
+    /// <summary>[S-11850] Show the source's sample in place of the user's files.</summary>
+    public virtual void ShowSample()
+    {
+    }
+
+    private DateOnly _day = DateOnly.FromDateTime(DateTime.Now);
+
+    /// <summary>Whether the day turned since it was asked last: a date of today reads as a time only while it is today.</summary>
+    protected bool IsNewDay()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var turned = today != _day;
+        _day = today;
+        return turned;
+    }
 
     protected void RaiseChanged() => Changed?.Invoke();
 

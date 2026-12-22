@@ -11,7 +11,9 @@ using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Folder;
 
+[assembly: ThemiaWidgetFamily]
 [assembly: ThemiaWidget("folder", typeof(FolderModule))]
+[assembly: ThemiaWidget("recentFiles", typeof(RecentFilesModule))]
 
 namespace Themia.Widget.Folder;
 
@@ -57,4 +59,5 @@ public sealed class FolderModule : IWidgetModule
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(FolderConfig))]
+[JsonSerializable(typeof(RecentFilesConfig))]
 internal sealed partial class FolderJsonContext : JsonSerializerContext;

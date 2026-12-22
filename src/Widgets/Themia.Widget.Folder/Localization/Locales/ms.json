@@ -40,5 +40,9 @@
   "widgetsB.settings.folder.reverse.label": "Susunan terbalik",
   "widgetsB.settings.folder.singleClick": "Klik sekali",
   "widgetsB.settings.folder.sortBy.label": "Isih mengikut",
-  "recentFiles.remove": "Alih keluar daripada senarai"
+  "recentFiles.remove": "Alih keluar daripada senarai",
+  "recentFiles.desc": "Fail yang terakhir kamu buka",
+  "recentFiles.empty": "Tiada apa-apa dibuka baru-baru ini",
+  "recentFiles.label": "Fail terkini",
+  "recentFiles.unreadable": "Item terkini Windows tidak dapat dibaca"
 }

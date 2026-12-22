@@ -24,6 +24,14 @@ internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
     /// </summary>
     public async Task<IReadOnlyList<(string Name, IReadOnlyList<ItemMenuEntry> Entries)>> PreviewMenusAsync()
     {
+        if (_place is null)
+        {
+            await ShowSampleAsync().ConfigureAwait(true);
+            var listed = MenuFor(_shown.FirstOrDefault());
+            _selection.Clear();
+            return [("file", listed), ("background", BackgroundEntries())];
+        }
+
         await ShowPreviewStateAsync("pictures").ConfigureAwait(true);
         var file = MenuFor(_shown.FirstOrDefault(e => !e.IsDirectory));
         var openWith = _shown.FirstOrDefault(e => !e.IsDirectory) is { FullPath: { } path } ? OpenWithEntries(path) : [];
@@ -45,10 +53,18 @@ internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
         return ItemEntries();
     }
 
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "pictures", "selected", "inactive", "fullname", "renaming", "search", "searching", "searchClosed", "empty", "missing"];
+    public IReadOnlyList<string> PreviewStates => _place is null ? _source.PreviewStates : FolderStates;
+
+    private static readonly string[] FolderStates = ["sample", "pictures", "selected", "inactive", "fullname", "renaming", "search", "searching", "searchClosed", "empty", "missing"];
 
     public async Task ShowPreviewStateAsync(string state)
     {
+        if (_place is null)
+        {
+            _source.ShowPreviewState(state);
+            return;
+        }
+
         if (state == "sample")
         {
             await ShowSampleAsync().ConfigureAwait(true);

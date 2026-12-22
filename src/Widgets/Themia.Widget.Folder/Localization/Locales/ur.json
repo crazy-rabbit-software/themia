@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "الٹی ترتیب",
   "widgetsB.settings.folder.singleClick": "سنگل کلک",
   "widgetsB.settings.folder.sortBy.label": "ترتیب بلحاظ",
-  "recentFiles.remove": "فہرست سے ہٹائیں"
+  "recentFiles.remove": "فہرست سے ہٹائیں",
+  "recentFiles.desc": "وہ فائلیں جو آپ نے آخر میں کھولیں",
+  "recentFiles.empty": "حال ہی میں کچھ نہیں کھولا گیا",
+  "recentFiles.label": "حالیہ فائلیں",
+  "recentFiles.unreadable": "Windows کے حالیہ آئٹمز پڑھے نہیں جا سکے"
 }

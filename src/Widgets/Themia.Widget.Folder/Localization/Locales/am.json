@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "የተገለበጠ ቅደም ተከተል",
   "widgetsB.settings.folder.singleClick": "አንድ ጠቅታ",
   "widgetsB.settings.folder.sortBy.label": "ደርድር በ",
-  "recentFiles.remove": "ከዝርዝሩ አስወግድ"
+  "recentFiles.remove": "ከዝርዝሩ አስወግድ",
+  "recentFiles.desc": "በመጨረሻ የከፈቷቸው ፋይሎች",
+  "recentFiles.empty": "በቅርቡ ምንም አልተከፈተም",
+  "recentFiles.label": "የቅርብ ጊዜ ፋይሎች",
+  "recentFiles.unreadable": "የWindows የቅርብ ጊዜ ንጥሎች ሊነበቡ አልቻሉም"
 }

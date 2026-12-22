@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "ਉਲਟਾ ਕ੍ਰਮ",
   "widgetsB.settings.folder.singleClick": "ਸਿੰਗਲ ਕਲਿੱਕ",
   "widgetsB.settings.folder.sortBy.label": "ਇਸ ਅਨੁਸਾਰ ਛਾਂਟੋ",
-  "recentFiles.remove": "ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾਓ"
+  "recentFiles.remove": "ਸੂਚੀ ਵਿੱਚੋਂ ਹਟਾਓ",
+  "recentFiles.desc": "ਤੁਹਾਡੇ ਵੱਲੋਂ ਆਖ਼ਰੀ ਵਾਰ ਖੋਲ੍ਹੀਆਂ ਫ਼ਾਈਲਾਂ",
+  "recentFiles.empty": "ਹਾਲ ਹੀ ਵਿੱਚ ਕੁਝ ਨਹੀਂ ਖੋਲ੍ਹਿਆ",
+  "recentFiles.label": "ਹਾਲੀਆ ਫ਼ਾਈਲਾਂ",
+  "recentFiles.unreadable": "Windows ਦੀਆਂ ਹਾਲੀਆ ਆਈਟਮਾਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ"
 }

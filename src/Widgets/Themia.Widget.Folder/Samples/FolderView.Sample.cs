@@ -10,7 +10,17 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal partial class FolderView : IWidgetSample
 {
-    public Task ShowSampleAsync() => ShowFolderAsync(SampleFiles.Write("Documents", SampleFiles.Documents));
+    /// <summary>The folder's, or that of another source ([S-20250]), which holds its own.</summary>
+    public Task ShowSampleAsync()
+    {
+        if (_place is not null)
+        {
+            return ShowFolderAsync(SampleFiles.Write("Documents", SampleFiles.Documents));
+        }
+
+        _source.ShowSample();
+        return Task.CompletedTask;
+    }
 
     /// <summary>Point the widget at <paramref name="path"/> (a sample folder; nothing for null) and give the listing a moment.</summary>
     internal async Task ShowFolderAsync(string? path)

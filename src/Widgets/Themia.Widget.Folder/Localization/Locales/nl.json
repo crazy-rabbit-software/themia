@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "Omgekeerde volgorde",
   "widgetsB.settings.folder.singleClick": "Enkele klik",
   "widgetsB.settings.folder.sortBy.label": "Sorteren op",
-  "recentFiles.remove": "Uit lijst verwijderen"
+  "recentFiles.remove": "Uit lijst verwijderen",
+  "recentFiles.desc": "De bestanden die je het laatst hebt geopend",
+  "recentFiles.empty": "Onlangs niets geopend",
+  "recentFiles.label": "Recente bestanden",
+  "recentFiles.unreadable": "De recente items van Windows konden niet worden gelezen"
 }

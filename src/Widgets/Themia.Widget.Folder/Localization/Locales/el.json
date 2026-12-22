@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "Αντίστροφη σειρά",
   "widgetsB.settings.folder.singleClick": "Ένα κλικ",
   "widgetsB.settings.folder.sortBy.label": "Ταξινόμηση κατά",
-  "recentFiles.remove": "Κατάργηση από τη λίστα"
+  "recentFiles.remove": "Κατάργηση από τη λίστα",
+  "recentFiles.desc": "Τα αρχεία που άνοιξες τελευταία",
+  "recentFiles.empty": "Δεν άνοιξες τίποτα πρόσφατα",
+  "recentFiles.label": "Πρόσφατα αρχεία",
+  "recentFiles.unreadable": "Δεν ήταν δυνατή η ανάγνωση των πρόσφατων στοιχείων των Windows"
 }
