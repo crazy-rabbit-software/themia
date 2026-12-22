@@ -490,6 +490,9 @@ internal static partial class EditBarRender
         AppServices.Gallery ??= new GalleryService(ticker, screen.DispatcherQueue);
         UseSamplePools();
 
+        // [S-1931] The cards read, and their pages offer, the sample PC's drives, devices and adapters, never this PC's.
+        using var machine = RenderMachine.Install(ticker, screen.DispatcherQueue);
+
         (PropsCard[] Layout, string Name, string? Click, string? Type, Action<WidgetMenuLines>? Lines)[] cases =
         [
             (clock, "one", null, null, null),
@@ -636,7 +639,6 @@ internal static partial class EditBarRender
     /// </summary>
     private static async Task AdapterShots(Grid screen, Ticker ticker, string outDir, string theme)
     {
-        using var machine = RenderMachine.Install(ticker, screen.DispatcherQueue);
         var adapter = "w/" + Str.NetworkAdapter_Label.Text();
         const string Gone = """{"adapter":"{99999999-8888-7777-6666-555555555555}","adapterName":"USB Ethernet"}""";
         var ethernet = $$"""{"adapter":"{{Themia.Core.SystemData.SamplePc.EthernetId}}","adapterName":"Ethernet"}""";
@@ -901,10 +903,7 @@ internal static partial class EditBarRender
             ? () => page.DebugTyping
             : () => page.DebugSearching;
 
-        // [S-16664] A Bluetooth card's page waits for the radios' first pass, which builds it again with the paired devices.
-        var radios = layout.Any(c => c.Kind.Value.StartsWith("bluetooth", StringComparison.Ordinal));
-        Func<string?> searching = () => asked() ?? (radios && Themia.Sdk.Devices.BluetoothList.Now().Status == Themia.Core.Widgets.BluetoothStatus.Loading ? "the radios' first pass" : null);
-        await RenderHarness.SettleAsync(canvas, name, busy: searching, looks: false).ConfigureAwait(true);
+        await RenderHarness.SettleAsync(canvas, name, busy: asked, looks: false).ConfigureAwait(true);
         if (type is not null && type.EndsWith(PickFirst, StringComparison.Ordinal))
         {
             // [S-16720] The first place found picked as a click picks it, the page drawn again with it.
@@ -913,7 +912,7 @@ internal static partial class EditBarRender
                 Console.WriteLine($"editbar: nothing found to pick for {path}");
             }
 
-            await RenderHarness.SettleAsync(canvas, name, busy: searching, looks: false).ConfigureAwait(true);
+            await RenderHarness.SettleAsync(canvas, name, busy: asked, looks: false).ConfigureAwait(true);
         }
 
         canvas.UpdateLayout();
@@ -928,7 +927,7 @@ internal static partial class EditBarRender
             flyout.Scroll(Windows.System.VirtualKey.End);
         }
 
-        await RenderHarness.SettleAsync(screen, name, busy: searching).ConfigureAwait(true);
+        await RenderHarness.SettleAsync(screen, name, busy: asked).ConfigureAwait(true);
         Probe(screen, flyout, path);
         await RenderHarness.SaveAsync(screen, path, "editbar").ConfigureAwait(true);
         page.Close();
