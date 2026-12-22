@@ -37,7 +37,7 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
 {
     private readonly KitBinding _binding;
 
-    /// <summary>[S-20303] The head (the feed's own name, the search over the headlines) and the list beside it.</summary>
+    /// <summary>[S-20303] The head (the feeds' own names, the search over the headlines) and the list beside it.</summary>
     private readonly HeadFrame _frame = new();
     private IWidgetSurface? _surface;
     private readonly FeedSource _source;
@@ -57,7 +57,7 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
         _source = new FeedSource(host.Feeds);
         _binding = new KitBinding(host, RssSpec.Spec, Glyphs.Rss, RssSpec.Actions);
 
-        // [S-20303] The title is the one feed's own name until the user gives the widget another; several feeds are "Feed".
+        // [S-20303] The title is what the feeds call themselves until the user gives the widget another; "Feed" before any has answered.
         _frame.Head.Searched += query => _binding.Query = query;
         _frame.Head.PickFirst = () => _binding.List.Focus(0);
         _frame.Titled(() => _binding.Last.Title is { Length: > 0 } own ? own : RssStr.WidgetsA_Catalog_Feed_Label.Text());

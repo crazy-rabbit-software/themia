@@ -298,7 +298,7 @@ internal static class WidgetRender
                 await RenderHarness.SettleAsync(page, shot).ConfigureAwait(true);
 
                 // [S-11603] A state that holds its own items is drawn at their size.
-                if (!reference && cards.Any(c => c.View is IWidgetPreviewState { DrawnConfig: not null }))
+                if (!reference && cards.Any(c => c.View is IWidgetPreviewState { DrawnConfig: not null } || RollUps.IsUp(c.Model.Config)))
                 {
                     tiers = Refit(page, cards, labels, tiers);
                     harness.Window.Resize(page.Width, page.Height);
