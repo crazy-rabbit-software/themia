@@ -12,7 +12,6 @@
   "gallery.sourceLabel": "来源",
   "widget.gallery.label": "图库",
   "widgetsA.catalog.gallery.description": "来自文件夹、文件或必应的图片",
-  "widgetsB.gallery.counter": "{index}/{count}",
   "widgetsB.gallery.next": "下一张图片",
   "widgetsB.gallery.pause": "暂停幻灯片放映",
   "widgetsB.gallery.photoOfTheDay": "每日图片",

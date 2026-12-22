@@ -18,12 +18,9 @@ public sealed class WidgetMenuRulesTests
     /// <summary>[S-2374] What still breaks a rule on a widget's page, by <see cref="RuleOffence.Key"/>: only shrinks.</summary>
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal)
     {
-        "R14 airQuality › Index", // its value "Automatic: European in Europe" is 29 characters
         "R14 clock › Timezone", // its value "Current: Amsterdam, Berlin, …" is 57 characters
-        "R13 fence › Shows", // its icon is also New items's
         "R14 fence › Roll up with a click on the title", // its title is cut (33 characters)
         "R14 fence › Open while the pointer is over it", // its title is cut (33 characters)
-        "R13 gallery › Folder", // its icon is also Include subfolders's
     };
 
     /// <summary>The kinds whose lines read a list only the running host installs (as <c>SettingOwnershipTests</c>).</summary>

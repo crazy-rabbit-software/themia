@@ -14,8 +14,6 @@ public sealed class GalleryMenuTests
 {
     private int _saves;
 
-    private WidgetTextAsk? _asked;
-
     private WidgetMenuLines Build(GalleryConfig config)
     {
         var lines = new WidgetMenuLines(() => _saves++);
@@ -91,43 +89,42 @@ public sealed class GalleryMenuTests
         => Assert.Equal([GalleryStr.Gallery_SourceLabel.Text()], Build(new GalleryConfig { Source = GallerySource.Bing }).Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
 
     [Fact]
-    public void S778_a_typed_path_is_refused_with_the_reason_and_a_picture_must_be_one()
+    public void S778_S20374_a_typed_path_is_refused_with_the_reason_and_a_picture_must_be_one()
     {
-        Assert.Equal(FolderFormatting.PathMessage(FolderPathProblem.NotRooted), GalleryMenu.PathRefusal(@"Pictures\Trips", picture: false));
-        Assert.Null(GalleryMenu.PathRefusal(@"D:\Photos", picture: false));
-        Assert.Null(GalleryMenu.PathRefusal(" ", picture: true));
-        Assert.Equal(GalleryStr.WidgetsB_Settings_Gallery_NotAPicture.Text(), GalleryMenu.PathRefusal(@"D:\Photos\notes.txt", picture: true));
-        Assert.Null(GalleryMenu.PathRefusal(@"D:\Photos\cat.png", picture: true));
+        var folder = Typed.Ask(Own(Build(new GalleryConfig { Source = GallerySource.Folder }))[1]);
+        Assert.Equal(FolderFormatting.PathMessage(FolderPathProblem.NotRooted), folder.Refuse(@"Pictures\Trips"));
+        Assert.Null(folder.Refuse(@"D:\Photos"));
+
+        var picture = Typed.Ask(Own(Build(new GalleryConfig { Source = GallerySource.File }))[1]);
+        Assert.Null(picture.Refuse(" "));
+        Assert.Equal(GalleryStr.WidgetsB_Settings_Gallery_NotAPicture.Text(), picture.Refuse(@"D:\Photos\notes.txt"));
+        Assert.Null(picture.Refuse(@"D:\Photos\cat.png"));
     }
 
     [Fact]
-    public void S778_a_typed_folder_is_stored_once_and_shown_by_its_name()
+    public void S778_S20374_the_folder_is_one_row_typed_or_browsed_stored_once()
     {
         var config = new GalleryConfig { Source = GallerySource.Folder };
-        var folder = Own(Build(config))[1];
-        Assert.Equal(GalleryStr.WidgetsB_Settings_Gallery_NoFolder.Text(), folder.Value);
+        var folder = Assert.IsType<SettingsAsk>(Own(Build(config))[1]);
+        Assert.Equal(GalleryStr.WidgetsB_Settings_Gallery_NoFolder.Text(), folder.Placeholder);
+        Assert.True(folder.SetsUp);
+        Assert.NotNull(folder.Browse);
 
-        _asked = Typed.Ask(folder.Children![1]);
-        _asked!.Done(@" D:\Photos ");
-
-        Assert.Equal(@"D:\Photos", config.Path);
-        Assert.Equal(1, _saves);
-        Assert.Equal("Photos", Own(Build(config))[1].Value);
+        Typed.Ask(folder).Done(@" D:\Photos ");
+        Assert.Equal((@"D:\Photos", 1), (config.Path, _saves));
     }
 
     [Fact]
-    public void S778_the_slide_time_is_asked_for_and_kept_in_its_range()
+    public void S778_S20376_the_slide_time_is_a_length_and_the_turn_and_the_outline_sliders()
     {
         var config = new GalleryConfig { Style = GalleryStyle.Slideshow, SlideshowSeconds = 10 };
-        _asked = Typed.Ask(Build(config).StyleLines[0]);
+        var slide = Assert.IsType<SettingsDuration>(Build(config).StyleLines[0]);
+        Assert.Equal((GalleryConfig.MinSlideSeconds, GalleryConfig.MaxSlideSeconds, 1, DurationUnit.Seconds), (slide.Min, slide.Max, slide.Step, slide.Unit));
+        slide.Set(45);
+        Assert.Equal((45, 1), (config.SlideshowSeconds, _saves));
 
-        var ask = _asked!;
-        // [S-2370] A number box: words that read as no number are refused, a number is held to its range.
-        Assert.NotNull(ask.Refuse("soon"));
-        Assert.Null(ask.Refuse("45"));
-        ask.Done("45");
-
-        Assert.Equal(45, config.SlideshowSeconds);
-        Assert.Equal(1, _saves);
+        var picture = Build(new GalleryConfig { Source = GallerySource.File, Outline = true }).Lines;
+        Assert.All(new[] { GalleryStr.WidgetsB_Settings_Gallery_Rotation_Label, GalleryStr.WidgetsB_Settings_Gallery_OutlineWidth_Label },
+            name => Assert.False(Assert.IsType<SettingsSlider>(picture.Single(l => l.Text == name.Text())).Free));
     }
 }

@@ -1,13 +1,9 @@
 {
-  "$englishOnly": [
-    "gallery.menu.typePath"
-  ],
   "ctxMenu.refreshImages": "Refresh images",
   "gallery.ctxOpen": "Open",
   "gallery.ctxShowInExplorer": "Show in Explorer",
   "gallery.folderLabel": "Folder",
   "gallery.imageLabel": "Image",
-  "gallery.menu.typePath": "Type a path…",
   "gallery.modeGrid": "Grid",
   "gallery.modeMosaic": "Mosaic",
   "gallery.modeScatter": "Scatter",
@@ -16,7 +12,6 @@
   "gallery.sourceLabel": "Source",
   "widget.gallery.label": "Gallery",
   "widgetsA.catalog.gallery.description": "Pictures from a folder, a file or Bing",
-  "widgetsB.gallery.counter": "{index}/{count}",
   "widgetsB.gallery.next": "Next picture",
   "widgetsB.gallery.pause": "Pause slideshow",
   "widgetsB.gallery.photoOfTheDay": "Photo of the day",

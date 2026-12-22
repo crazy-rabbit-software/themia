@@ -12,7 +12,6 @@
   "gallery.sourceLabel": "Источник",
   "widget.gallery.label": "Галерея",
   "widgetsA.catalog.gallery.description": "Изображения из папки, файла или Bing",
-  "widgetsB.gallery.counter": "{index}/{count}",
   "widgetsB.gallery.next": "Следующее изображение",
   "widgetsB.gallery.pause": "Приостановить слайд-шоу",
   "widgetsB.gallery.photoOfTheDay": "Фото дня",
