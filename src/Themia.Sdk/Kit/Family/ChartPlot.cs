@@ -165,12 +165,13 @@ public static class ChartPlot
     /// <summary>
     /// [S-6753] What the chart draws as its series: the model's when it has a line to draw (two finite samples in a run),
     /// else a flat series at its <see cref="ChartModel.Baseline"/> across the plot <paramref name="width"/> wide. A chart
-    /// is never empty (owner, 2026-11-19): no samples yet, a sensor that is not there, nothing in the window.
+    /// is never empty (owner, 2026-11-19): no samples yet, a sensor that is not there, nothing in the window. [S-20100] A
+    /// column needs no line: one sample is its bar.
     /// </summary>
     public static IReadOnlyList<ChartSample> Drawn(ChartModel model, double width)
     {
         ArgumentNullException.ThrowIfNull(model);
-        return HasLine(model.Series) ? model.Series : [new ChartSample(0, model.Baseline), new ChartSample(Math.Max(0, width), model.Baseline)];
+        return HasLine(model.Series) || (model.Type == ChartType.Bars && model.Series.Any(s => double.IsFinite(s.Value))) ? model.Series : [new ChartSample(0, model.Baseline), new ChartSample(Math.Max(0, width), model.Baseline)];
     }
 
     /// <summary>
@@ -243,8 +244,41 @@ public static class ChartPlot
         return count == 1 ? width / 2 : (bar / 2) + (index * (width - bar) / (count - 1));
     }
 
-    /// <summary>[S-6750] A column's or a candle's width in its cell: its share of the cell, at least the stroke, at most a large icon's half.</summary>
-    public static double BarWidth(double cell) => Math.Clamp(cell * 0.6, FamilyShape.Stroke, FamilyShape.IconLarge / 2);
+    /// <summary>
+    /// [S-6750] A column's or a candle's width in its cell: its share of the cell, at least the stroke, at most a large icon's
+    /// half; [S-20100] never wider than the cell, so two never overlap.
+    /// </summary>
+    public static double BarWidth(double cell) => Math.Min(Math.Max(0, cell), Math.Clamp(cell * 0.6, FamilyShape.Stroke, FamilyShape.IconLarge / 2));
+
+    /// <summary>[S-20100] The slots a model's plot stands for: its own, never fewer than its samples.</summary>
+    private static int SlotsOf(ChartModel model) => Math.Max(1, Math.Max(model.Slots, model.Series.Count));
+
+    /// <summary>
+    /// [S-20100] How wide every column of <paramref name="model"/> is on a plot <paramref name="width"/> wide: its share of one
+    /// slot's cell (<see cref="ChartModel.Slots"/>), the same from the first sample on.
+    /// </summary>
+    public static double ColumnWidth(ChartModel model, double width)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        return BarWidth(width / SlotsOf(model));
+    }
+
+    /// <summary>
+    /// [S-6750] [S-20101] The candles of <paramref name="model"/> on a plot <paramref name="width"/> wide, each centred on its
+    /// <c>X</c> in a cell <c>Cell</c> wide: the cells of its whole span (<see cref="ChartModel.Slots"/>), the newest candle in the
+    /// last, so a history still filling has candles as wide and as far apart as a full one's, growing in from the right.
+    /// </summary>
+    public static (double Cell, IReadOnlyList<(double X, Candle Candle)> Candles) Periods(ChartModel model, double width)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        var real = model.Ohlc is { Count: > 0 };
+        IReadOnlyList<Candle> source = real ? model.Ohlc! : [.. model.Series.Where(s => double.IsFinite(s.Value)).Select(s => Candle.Point(s.Value))];
+        var slots = Math.Max(model.Slots, source.Count);
+        var count = CandleCount(slots, width, real);
+        var candles = Bucket(source, count, slots);
+        var cell = count > 0 ? width / count : 0;
+        return (cell, [.. candles.Select((c, i) => ((count - candles.Count + i + 0.5) * cell, c))]);
+    }
 
     /// <summary>
     /// [S-6750] How many candles a plot <paramref name="width"/> wide draws of <paramref name="samples"/>: one per
@@ -260,9 +294,10 @@ public static class ChartPlot
     /// [S-6750] The samples in <paramref name="count"/> periods of equal runs, in time order: each period opens on its
     /// first sample's open, closes on its last's close and spans the lowest low to the highest high among them. A
     /// series of points (<see cref="Candle.Point"/>) so becomes the candles of its sampled values; real OHLC samples
-    /// keep theirs. A sample that is not finite is left out; a period with none left is none.
+    /// keep theirs. A sample that is not finite is left out; a period with none left is none. [S-20101] The periods divide
+    /// <paramref name="slots"/> (0: the samples), the samples its newest: fewer of them fill the last periods only.
     /// </summary>
-    public static IReadOnlyList<Candle> Bucket(IReadOnlyList<Candle> samples, int count)
+    public static IReadOnlyList<Candle> Bucket(IReadOnlyList<Candle> samples, int count, int slots = 0)
     {
         ArgumentNullException.ThrowIfNull(samples);
         var kept = samples.Where(s => s.IsFinite).ToList();
@@ -271,12 +306,19 @@ public static class ChartPlot
             return [];
         }
 
-        count = Math.Min(count, kept.Count);
+        slots = Math.Max(slots, kept.Count);
+        count = Math.Min(count, slots);
+        var missing = slots - kept.Count;
         var candles = new List<Candle>(count);
         for (var i = 0; i < count; i++)
         {
-            var from = (int)((long)i * kept.Count / count);
-            var to = (int)((long)(i + 1) * kept.Count / count);
+            var from = Math.Max(0, (int)((long)i * slots / count) - missing);
+            var to = (int)((long)(i + 1) * slots / count) - missing;
+            if (to <= from)
+            {
+                continue;
+            }
+
             var high = double.MinValue;
             var low = double.MaxValue;
             for (var j = from; j < to; j++)
