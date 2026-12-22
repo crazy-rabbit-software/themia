@@ -13,14 +13,12 @@ namespace Themia.Modules.Tests;
 public sealed partial class InlineBoxGuardTests
 {
     /// <summary>
-    /// Where a text box may still be made, and why: the one box itself; a list's and a note's name typed in a flyout of
-    /// their own (a popup over the card, which moves nothing in it); the note's own field, which is the card's whole text;
+    /// Where a text box may still be made, and why: the one box itself; the note's own field, which is the card's whole text;
     /// the desktop icon's rename box, Explorer's own (wider than the name, over the icons below as Windows draws it,
     /// [S-5607]; it moves nothing either).
     /// </summary>
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal)
     {
-        "src/Themia.Sdk.WinUI/Widgets/RenameFlyout.cs",
         "src/Widgets/Themia.Widget.Notes/MarkdownEditor.cs",
         "src/Widgets/Themia.Widget.DesktopItem/DesktopItemView.cs",
     };
