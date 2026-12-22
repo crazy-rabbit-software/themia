@@ -177,6 +177,9 @@ internal static class SelectionRows
         var caption = offer.Count != 1
             ? offer.CommonKind is not null ? SelectionPage.Words(offer, id => ModuleCatalog.Of(id).Name) ?? string.Empty : string.Join(", ", kinds.Select(k => k.Name))
             : offer.CommonPick is { Preset: not null } one ? one.Describe() : kind is { } described ? ModuleCatalog.Of(described).Describe() : string.Empty;
+
+        // [S-20282] An experimental kind says so first: the caption is cut at its end.
+        caption = offer.Count == 1 && kind is { } tried && ModuleCatalog.Of(tried).Traits.HasFlag(WidgetTraits.Experimental) ? $"{Str.Shell_Widget_Experimental.Text()} · {caption}" : caption;
         return new PageHeader(SelectionPage.Glyph(model), name, caption, tools);
     }
 

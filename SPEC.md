@@ -2730,6 +2730,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   Copy and Remove as icon buttons at its end, their words and keys the tooltip; Remove reads "Remove
   from this view" while every selected widget is a desktop item's, never for an own icon, [S-5524]), then its sections ([S-2342]). It is where a widget's
   options are: there is no widget settings page ([S-6536]).
+- **[S-20282]** One widget of an experimental kind ([S-20280]): the caption begins with "Experimental" ("Experimental · The files
+  whose names match…"), where it cannot be cut away.
 - **[S-2341]** The **selection's entry** on the bar of the display the selection is on
   (`SelectionPage.Words`, `.Glyph`): the kind's glyph and name for one widget (an entered member too); "2 ×
   Clock" for several of one kind (`QuickSetOffer.CommonKind`); "3 widgets" for several kinds; a whole group's
@@ -3597,6 +3599,9 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   (`WidgetGallery.Lay`'s `title`: a piece's height its card's at that width and its title's), so no card stands over another's
   title and no column has a hole. A search's finds have their titles too. Quick settings has none ([S-16725]). Tests
   `WidgetGalleryTests.S16721_`.
+- **[S-20281]** An experimental widget ([S-20280]) says so on its title's line: a small mark "Experimental" after the name (the
+  gallery's pill: Caption, secondary, on the solid role, the family's radius), never cut; the name is, before it. Both themes by
+  the roles. The words' finds and an uncurated tab have it too, as they have the titles.
 - **[S-16722]** **A click does nothing but pick** (owner: *"the widget gallery should not show the different styles when
   clicking on a widget, the other widgets should also not hide. when i click a widget it should bascially not do anything to
   it"*): a press picks the card ([S-14914]: its corners, for Enter or a drag), and that is all: nothing moves, fades or
