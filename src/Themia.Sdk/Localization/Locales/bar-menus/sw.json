@@ -1,13 +1,10 @@
 {
   "barMenus.display": "Onyesho",
   "barMenus.display.all": "Maonyesho yote",
-  "barMenus.display.showOn": "Onyesha Themia kwenye",
   "barMenus.display.this": "Onyesho hili",
   "barMenus.viewBar": "Upau wa mionekano",
   "barMenus.viewBar.position": "Nafasi",
   "barMenus.viewBar.size": "Ukubwa",
-  "barMenus.viewBar.hidden": "Umefichwa",
-  "barMenus.viewBar.views": "Mionekano",
   "barMenus.view.deleteQuestion": "Ufute “{name}”?",
   "barMenus.view.deleteDetail": "Wijeti zake zinaondoka pamoja nao ({widgets}). Tendua inarudisha yote."
 }

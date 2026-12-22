@@ -1,13 +1,10 @@
 {
   "barMenus.display": "Ekran",
   "barMenus.display.all": "Tüm ekranlar",
-  "barMenus.display.showOn": "Themia'yı şurada göster",
   "barMenus.display.this": "Bu ekran",
   "barMenus.viewBar": "Görünüm çubuğu",
   "barMenus.viewBar.position": "Konum",
   "barMenus.viewBar.size": "Boyut",
-  "barMenus.viewBar.hidden": "Gizli",
-  "barMenus.viewBar.views": "Görünümler",
   "barMenus.view.deleteQuestion": "“{name}” silinsin mi?",
   "barMenus.view.deleteDetail": "Widget'ları da onunla birlikte silinir ({widgets}). Geri al hepsini geri getirir."
 }

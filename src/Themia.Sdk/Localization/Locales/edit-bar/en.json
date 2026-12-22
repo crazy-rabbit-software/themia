@@ -7,8 +7,6 @@
     "editBar.page.errors",
     "editBar.page.found"
   ],
-  "editBar.display.view": "View on this display",
-  "editBar.view.manage": "Manage views",
   "editBar.selection.same": "{count} × {kind}",
   "editBar.page.shows": "What it shows",
   "editBar.page.contentTab": "Content",

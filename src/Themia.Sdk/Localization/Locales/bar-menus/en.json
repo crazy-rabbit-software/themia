@@ -5,14 +5,11 @@
   ],
   "barMenus.display": "Display",
   "barMenus.display.all": "All displays",
-  "barMenus.display.showOn": "Show Themia on",
   "barMenus.display.this": "This display",
   "barMenus.viewBar": "View bar",
   "barMenus.viewBar.position": "Position",
   "barMenus.viewBar.size": "Size",
   "barMenus.viewBar.onBar": "Views on the bar",
-  "barMenus.viewBar.hidden": "Hidden",
-  "barMenus.viewBar.views": "Views",
   "barMenus.view.deleteQuestion": "Delete “{name}”?",
   "barMenus.view.deleteDetail": "Its widgets go with it ({widgets}). Undo brings it all back."
 }
