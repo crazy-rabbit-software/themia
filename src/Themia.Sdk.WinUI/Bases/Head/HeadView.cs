@@ -397,7 +397,10 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var search = _search.Visibility == Visibility.Visible ? FamilyShape.LineButton - overhang : 0;
         if (Trail is LineParts parts && double.IsFinite(availableSize.Width))
         {
-            parts.Fold(Math.Max(0, availableSize.Width - Padding.Left - Padding.Right - search - _trail.Margin.Right), TitleWidth());
+            // The parts end before the search icon, not on the inset: a last button keeps the padding a tool line lets run past
+            // it, a last label the gap before the icon, both the overhang; uncounted, the title was cut beside a part that stayed.
+            var room = availableSize.Width - Padding.Left - Padding.Right - search - _trail.Margin.Right - HeadLayout.ButtonOverhang;
+            parts.Fold(Math.Max(0, room), TitleWidth());
         }
 
         var afterButton = Trail is LineParts { EndsInButton: true };
