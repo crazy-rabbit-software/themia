@@ -36,18 +36,17 @@ internal sealed partial class CalendarView
         var allDay = items.Where(i => i.Birthday is not null || i.Event!.AllDay || CalendarFit.IsMultiDay(i.Event, zone)).ToList();
         var timed = items.Where(i => i.Event is { AllDay: false } e && !CalendarFit.IsMultiDay(e, zone)).Select(i => i.Event!).ToList();
 
-        // [S-15671] The day is rows from the card's top edge (under a state's row, right under it): its band's row when it
+        // [S-15671] The day is rows from the head's foot: its band's row when it
         // has all-day items ([S-11543]: its own bar, or chips shared among several), then its hours, each an item at an
         // hour's one fixed size, every one the card reaches, the last cut by its foot (WR-4, WR-6).
-        var lift = _stated ? 0 : FamilySpace.ContentTop;
         var band = CalendarSizing.DayBand(allDay.Count);
         var gutter = width >= HourLabelsLongFrom ? HourLabelWidth : HourLabelNarrowWidth;
         var timelineWidth = Math.Max(0, width - gutter - FamilySpace.Inset);
         var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
         var bandRow = CalendarSizing.DayBandRow(band, cells);
-        var hours = CalendarSizing.DayHours(height + lift - bandRow, cells);
+        var hours = CalendarSizing.DayHours(height - bandRow, cells);
 
-        var root = new Grid { Margin = new Thickness(0, -lift, 0, 0), Background = Family.Brush(ColourRole.Clear) };
+        var root = new Grid { Background = Family.Brush(ColourRole.Clear) };
 
         // [S-11923] [S-11903] The day view is its one day: the pointer on it is that day, and that day pointed
         // at elsewhere lights it whole, as a card that is the match.
@@ -83,7 +82,7 @@ internal sealed partial class CalendarView
 
         for (var i = 0; i < window.Count; i++)
         {
-            rows.Children.Add(HourRow(window.First + i, hours.Height(i), gutter, long_: gutter == HourLabelWidth, rule: i > 0 || bandRow > 0 || lift == 0));
+            rows.Children.Add(HourRow(window.First + i, hours.Height(i), gutter, long_: gutter == HourLabelWidth, rule: i > 0 || bandRow > 0));
         }
 
         SetRow(rows, 1);

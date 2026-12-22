@@ -2,6 +2,7 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Calendar;
@@ -11,7 +12,7 @@ public readonly record struct YearDay(double Cell, double Side, double Gap);
 
 /// <summary>
 /// [S-11540]..[S-11546] The calendar's sizes, each style its own and from the config alone, on the
-/// family's tokens (inset 12, the period's line 24 over every style but the agenda, [S-12481], rows 28/40): what a style
+/// family's tokens (inset 12, the head over every style, [S-20230], rows 28/40): what a style
 /// shows is its settings'; how many of the same item (a week's days, a timeline's hours, the chosen day's rows, a day
 /// cell's chip lines) is what the card holds ([S-14410], [S-14502]). Every axis takes every grid cell ([S-14500]). Pure.
 /// </summary>
@@ -20,25 +21,11 @@ public static class CalendarSizing
     /// <summary>[S-20045] The agenda: the rows a new card stands.</summary>
     public const int NaturalAgendaRows = 6;
 
-    /// <summary>[S-569] [S-12481] [S-12834] The period's line (a tool line) and the gap under it, over every style but the agenda: its whole-cell band.</summary>
-    public static double NavLine => LineRules.NaturalBand;
-
-    /// <summary>[S-12481] Where a style with the period's line starts its drawing: the card's inset and the line.</summary>
-    public static double ContentTop => FamilySpace.ContentTop + NavLine;
-
     /// <summary>
-    /// [S-569] [S-12834] The period's line's band from the card's top edge: the card's inset, the line and the gap under it,
-    /// whole grid cells. The year, the day and the day strip lay their items from its foot as from a card's top edge.
+    /// [S-20230] The head's band from the card's top edge, whole grid cells (30): every style lays its items from its foot as
+    /// from a card's top edge.
     /// </summary>
-    public static double LineBand => ItemSize.Optimal(LineRules.BandOver, ItemGrid.Default());
-
-    /// <summary>[S-569] A style's own sizing with the period's line over it: every height its band taller.</summary>
-    public static WidgetSizing Lined(WidgetSizing face)
-    {
-        ArgumentNullException.ThrowIfNull(face);
-        static SizeDip Taller(SizeDip size) => new(size.Width, size.Height + LineBand);
-        return face with { Min = Taller(face.Min), Natural = Taller(face.Natural), Max = Taller(face.Max) };
-    }
+    public static double HeadBand => HeadLayout.NaturalBand;
 
     /// <summary>[S-20045] The week strip: the chosen day's rows a new card stands.</summary>
     public const int NaturalStripRows = 3;
@@ -67,7 +54,7 @@ public static class CalendarSizing
     /// <summary>
     /// [S-11540] [S-17796] The agenda: the kit list's sizing of its rows, its least its first item in view (WR-14: "a list's
     /// least is one item"): the day's heading, a row of the list's own pitch, and one event's row under it (at one row only
-    /// the heading showed).
+    /// the heading showed), under the head ([S-20230]).
     /// </summary>
     public static WidgetSizing AgendaSizing(CalendarAgendaConfig config)
     {
@@ -75,11 +62,11 @@ public static class CalendarSizing
         var shown = AgendaShown(config);
         var kit = KitSizing.Sizing(shown, addFooter: false, AgendaWidths);
         var least = KitSizing.Parts(shown, addFooter: false) + (2 * ItemSize.Optimal(shown.RowNatural, ItemGrid.Default()));
-        return kit with
+        return HeadLayout.Over(kit with
         {
             Min = new SizeDip(kit.Min.Width, least),
             Natural = new SizeDip(kit.Natural.Width, Math.Max(kit.Natural.Height, least)),
-        };
+        });
     }
 
     // ---- [S-11542] year ------------------------------------------------------------------------
@@ -145,26 +132,20 @@ public static class CalendarSizing
         var fit = Year(numbers);
         var cell = YearCell(fit);
 
-        // [S-15789] Its least is one month's cell (WR-14: "a list's least is one item"), [S-17795] as many whole cells across
-        // as its period's line needs to hold the year and both arrows whole (at one cell, 80, the year read "2…" between
-        // them): whole cells, so the months still reach the card's right edge at its least.
-        var least = new SizeDip(Math.Ceiling((YearLineWidth - LayoutMath.Tolerance) / cell.Width) * cell.Width, cell.Height);
+        // [S-15789] Its least is one month's cell (WR-14: "a list's least is one item"), [S-17795] never
+        // narrower than its head needs to hold the year, both arrows and the search icon whole (at one cell, 80, the year read
+        // "2…"), and the whole cells nearest that, so the months stand to the card's right edge at its least or 10 from it.
+        var cells = Math.Max(1, Math.Round(YearHeadWidth / cell.Width));
+        var least = new SizeDip(Math.Max(YearHeadWidth, cells * cell.Width), cell.Height);
         return WidgetSizing.Range(least, new SizeDip(fit.Columns * cell.Width, fit.Rows * cell.Height), new SizeDip(fit.Columns * cell.Width, fit.Rows * cell.Height));
     }
 
     /// <summary>
-    /// [S-17795] The width the year's period's line needs, whole cells on the default grid: the card's inset either side, the
-    /// year's four figures in the line's Body and back and forward beside it as the line lays them (<see cref="LineRules.Needs"/>).
+    /// [S-17795] [S-20230] The width the year's head needs, whole cells on the default grid: its inset either side, the year's
+    /// four figures in the title's Body Strong, the gap after them, back and forward and the search icon, side by side at its end.
     /// </summary>
-    public static double YearLineWidth
-    {
-        get
-        {
-            LinePart[] arrows = [new(LinePartKind.Button, FamilyShape.LineButton, Paired: true), new(LinePartKind.Button, FamilyShape.LineButton, Paired: true)];
-            var line = LineRules.Needs(FamilyType.EstimateWidth(FamilyType.Body, 4), arrows, [true, true]);
-            return ItemGrid.Default().Whole((2 * FamilySpace.Inset) + line);
-        }
-    }
+    public static double YearHeadWidth
+        => ItemGrid.Default().Whole((2 * HeadLayout.Side) + FamilyType.EstimateWidth(FamilyType.BodyStrong, 4) + HeadLayout.PartGap + (3 * FamilyShape.LineButton) - HeadLayout.ButtonOverhang);
 
     /// <summary>
     /// [S-15780] The twelve months in a box <paramref name="width"/> × <paramref name="height"/> (the card's, from its top
@@ -275,11 +256,10 @@ public static class CalendarSizing
 
     /// <summary>
     /// [S-12832] [S-14101] [S-14500] What stands over a month's weeks, each part whole grid cells from the card's top edge
-    /// as the month lays it (<see cref="MonthLayouts.Plan"/>): the period's line with the card's inset over it, the weekday
-    /// line.
+    /// as the month lays it (<see cref="MonthLayouts.Plan"/>): the head, the weekday line.
     /// </summary>
     public static double MonthOver
-        => ItemSize.Optimal(LineRules.BandOver, ItemGrid.Default()) + ItemSize.Optimal(FamilyType.Caption.LineHeight, ItemGrid.Default());
+        => HeadBand + ItemSize.Optimal(FamilyType.Caption.LineHeight, ItemGrid.Default());
 
     /// <summary>
     /// [S-11544] The month with dots: seven columns of 260 / 7 at least (a new one the least), its weekday letters and six
@@ -338,10 +318,10 @@ public static class CalendarSizing
     public static double WeekRowsOver => StripBand(ItemGrid.Default());
 
     /// <summary>
-    /// [S-11546] [S-17793] The week with titles' height over its hours: the card's inset and the period's line, the heads, the
+    /// [S-11546] [S-17793] The week with titles' height over its hours: the head, the days' heads, the
     /// band's one line (whole cells on the default grid: the hours under it stand on grid lines and run to the card's foot).
     /// </summary>
-    public static double WeekHoursOver => ContentTop + WeekHead + CalendarFit.ChipLine;
+    public static double WeekHoursOver => ItemGrid.Default().Whole(HeadBand + WeekHead + CalendarFit.ChipLine);
 
     /// <summary>[S-17793] The week's hour labels' column: the card's inset and the labels, the hour rows' own padding.</summary>
     public const double WeekGutter = FamilySpace.Inset + HourLabels;
@@ -398,7 +378,7 @@ public static class CalendarSizing
         var grid = ItemGrid.Default();
         var row = ItemSize.Optimal(FamilyShape.Row1, grid);
         var column = ItemSize.Optimal(StripColumn, grid);
-        return Lined(WidgetSizing.Range(
+        return HeadLayout.Over(WidgetSizing.Range(
             new(WeekWidth(column, strip: true), WeekRowsOver + row),
             new(WeekWidth(column, strip: true), WeekRowsOver + (NaturalStripRows * row)),
             new(WeekWidth(StripWidestColumn, strip: true), WeekRowsOver + (MostDayRows * row))));
@@ -410,15 +390,15 @@ public static class CalendarSizing
     public const int NaturalDayRows = 5;
 
     /// <summary>
-    /// [S-17686] The day's list under the period's line: its rows (the agenda's one-line rows, [S-2285]) at their one size
-    /// from the line's foot, five of them a new card's height, the agenda's widths (260..520, a new one 300);
+    /// [S-17686] The day's list under the head: its rows (the agenda's one-line rows, [S-2285]) at their one size
+    /// from the head's foot, five of them a new card's height, the agenda's widths (260..520, a new one 300);
     /// as many rows as the card reaches show, the last cut by its foot.
     /// </summary>
     public static WidgetSizing DayListSizing(CalendarDayConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         var row = ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default());
-        return Lined(WidgetSizing.Range(
+        return HeadLayout.Over(WidgetSizing.Range(
             new(AgendaWidths.Min, row),
             new(AgendaWidths.Natural, NaturalDayRows * row),
             new(AgendaWidths.Max, MostDayRows * row)));
@@ -430,8 +410,8 @@ public static class CalendarSizing
     public static WidgetSizing Sizing(CalendarKindConfig config) => config switch
     {
         CalendarAgendaConfig agenda => AgendaSizing(agenda),
-        CalendarYearConfig year => Lined(YearSizing(year.DrawsNumbers)),
-        CalendarDayConfig day => day.Lists ? DayListSizing(day) : Lined(DaySizing()),
+        CalendarYearConfig year => HeadLayout.Over(YearSizing(year.DrawsNumbers)),
+        CalendarDayConfig day => day.Lists ? DayListSizing(day) : HeadLayout.Over(DaySizing()),
         CalendarWeekConfig week => WeekSizing(week),
         CalendarStripConfig strip => StripSizing(strip),
         CalendarWidgetConfig month => MonthSizing(month.ListsEvents),

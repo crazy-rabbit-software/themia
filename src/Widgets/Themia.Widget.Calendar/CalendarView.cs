@@ -14,7 +14,8 @@ using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
-using Themia.Sdk.WinUI.Bases.Message;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
@@ -50,27 +51,24 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     private static readonly string ChevronRight = Glyphs.ChevronRight;
 
     private readonly Grid _content = new();
-    // [S-12832] [S-18670] Its state (no account, a problem with nothing held) is the message in place of the whole face, its
-    // way out worked out by the kit's panel.
-    private readonly KitStatePanel _ways;
-    private readonly MessageView _state = new();
-    /// <summary>[S-12481] The agenda's state over its rows' top end; the other styles' is on their line.</summary>
+
+    /// <summary>All of the card but the head: the style's drawing, its rows, the state's message.</summary>
+    private readonly Grid _body = new();
+
+    /// <summary>[S-12832] [S-18670] Its state (no account, a problem with nothing held): the message in place of the face, under the head.</summary>
+    private readonly KitStatePanel _state;
+
+    /// <summary>[S-12481] The problem glyph and the ring, in the head before its search icon (root [S-18800]).</summary>
     private readonly KitStatus _status;
 
-    /// <summary>
-    /// Whether the period's line or a state's row stands over the face (the face then starts right under it, not on the
-    /// card's top edge): every style but the agenda has its line ([S-569]).
-    /// </summary>
-    private bool _stated;
+    /// <summary>[S-20230] The head on the card's top edge (root [S-18800]): the period, back and forward, the search icon.</summary>
+    private readonly HeadView _head = new();
 
-    /// <summary>[S-569] [S-12481] The period and back and forward, the content's first line (every style but the agenda).</summary>
-    private readonly ToolLine _line = new();
+    /// <summary>[S-20231] Back and forward in the head, giving way together and after the title is cut ([S-16232]).</summary>
+    private readonly LineParts _paging = new() { ButtonsPaired = true, NameGivesWayFirst = true };
     private readonly Border _back;
     private readonly Border _forward;
-    private readonly FontIcon _lineProblem = ToolLine.Problem(string.Empty);
-    private readonly FrameworkElement _lineBusy = ToolLine.Busy();
     private readonly List<IDisposable> _hovers = [];
-    private bool _navigable;
 
     private IWidgetSurface? _surface;
     private ICalendarData? _data;
@@ -101,49 +99,48 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _widgetHost = host;
         _feed = new OfficeFeed<CalendarSlice>(LoadAsync, SyncSubject.Calendar, static locale => Strings.Get(locale, Str.WidgetsA_Calendar_ReadFailed));
         _feed.Changed += OnFeed;
-        _ways = new(Glyphs.Calendar, host);
-        _state.Visibility = Visibility.Collapsed;
+        _state = new(Glyphs.Calendar, host) { Visibility = Visibility.Collapsed };
         _status = new KitStatus(host);
 
-        // [S-569] [S-12481] The period's line: its title, then the problem glyph, the ring, back and forward.
-        _line.Margin = Family.SideInset;
-        _line.InkOnTop = true; // [S-16444] its first ink on the card's inset, arrows or none (WR-1)
-        _line.Parts.ButtonsPaired = true; // [S-16232] back and forward give way together
-        _line.Parts.NameGivesWayFirst = true; // [S-16232] the period's name is cut before the arrows go
-        _line.Parts.Add(LinePartKind.Problem, _lineProblem);
-        _line.Parts.Add(LinePartKind.Busy, _lineBusy);
-        _back = _line.Parts.Add(LinePartKind.Button, ToolLine.Button(ChevronLeft, CalendarStr.WidgetsA_Calendar_Previous.Text(), () => Navigate(-1)));
-        _forward = _line.Parts.Add(LinePartKind.Button, ToolLine.Button(ChevronRight, CalendarStr.Common_Next.Text(), () => Navigate(1)));
-        _lineProblem.Tapped += (_, args) =>
-        {
-            if (Ready && Screen.OffersAccounts)
-            {
-                args.Handled = true;
-                _widgetHost.ShowAccounts();
-            }
-        };
-
-        foreach (var part in new FrameworkElement[] { _lineProblem, _lineBusy, _back, _forward })
-        {
-            _line.Parts.Want(part, false);
-        }
+        // [S-20231] Back and forward, the head's own parts.
+        _back = _paging.Add(LinePartKind.Button, ToolLine.Button(ChevronLeft, CalendarStr.WidgetsA_Calendar_Previous.Text(), () => Navigate(-1)));
+        _forward = _paging.Add(LinePartKind.Button, ToolLine.Button(ChevronRight, CalendarStr.Common_Next.Text(), () => Navigate(1)));
+        _paging.Want(_back, false);
+        _paging.Want(_forward, false);
 
         _days = FollowLinks();
         _agenda = NewAgenda(host);
+        _body.Children.Add(_content);
+        _body.Children.Add(RowsHost());
+        _body.Children.Add(_state);
+        PlaceHead();
+    }
+
+    /// <summary>
+    /// [S-20230] The head and the body under it, the one place that says where the head stands: the head on the card's top edge
+    /// (root [S-18800]), the body from its foot. What the head takes of the card is <see cref="HeadBand"/> alone.
+    /// </summary>
+    private void PlaceHead()
+    {
+        _head.Trail = _paging;
+        _head.Searched += OnSearch;
+        _head.PickFirst = PickFound;
+        _head.Keys = on => _surface?.RequestTextInput(on);
+
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var rows = RowsHost();
-        SetRow(_content, 1);
-        SetRow(rows, 1);
+        ListEdge.Apply(_head);
+        HeadView.Under(_state);
+        SetRow(_body, 1);
+        Children.Add(_head);
+        Children.Add(_body);
 
-        // [S-12832] [S-18670] A state (no account, a problem with nothing held) is the message in the whole card.
-        SetRowSpan(_state, 2);
-        Children.Add(_line);
-        Children.Add(_content);
-        Children.Add(rows);
-        Children.Add(_state);
+        // [S-12481] The problem glyph and the ring, in the head before its search icon.
         _status.Place(this);
     }
+
+    /// <summary>[S-20230] What the head takes of the card's height at this size.</summary>
+    private double HeadBand => HeadLayout.Height(_area.Grid(XamlRoot?.RasterizationScale ?? 1));
 
     /// <summary>[S-7077] The screen the last load calls for, worded now ([S-1109]).</summary>
     /// <summary>[S-3567] The named accounts signed in with calendars switched off say so, not that they are signed out.</summary>
@@ -160,9 +157,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     private IReadOnlyList<CalendarTarget> Targets => _feed.Data?.Targets ?? [];
 
     private IReadOnlyDictionary<string, ProviderId> Providers => _feed.Data?.Providers ?? new Dictionary<string, ProviderId>();
-
-    /// <summary>[S-569] [S-12481] Whether the style shows the period's line: every style but the agenda.</summary>
-    private bool ShowsLine => Layout != CalendarStyle.Agenda;
 
     /// <summary>[S-2050] The clock the view reads: the real one, or a preview's sample moment.</summary>
     private Func<DateTimeOffset> _clock = static () => DateTimeOffset.Now;
@@ -214,7 +208,13 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     }
 
     /// <summary>[S-1109] Names, dates and states are worded again from what is in hand; nothing is refetched.</summary>
-    private void OnLanguage(Locale locale) => Render();
+    private void OnLanguage(Locale locale)
+    {
+        _head.Relabel();
+        ToolLine.Retip(_back, CalendarStr.WidgetsA_Calendar_Previous.Text());
+        ToolLine.Retip(_forward, CalendarStr.Common_Next.Text());
+        Render();
+    }
 
     public void ApplyConfig(WidgetConfig config)
     {
@@ -263,31 +263,17 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     }
 
     /// <summary>
-    /// [S-569] The card menu: Today while the view is away from it (the line has room for back and
-    /// forward only; the key is T), the agenda's pages back and forward ([S-12481]: it has no line), and
-    /// Refresh with the age of what is on screen.
+    /// [S-569] The card menu: Today while the view is away from it (the head has room for back and
+    /// forward only, [S-20231]; the key is Home) and Refresh with the age of what is on screen.
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions
     {
         get
         {
-            var actions = new List<WidgetAction>(4);
+            var actions = new List<WidgetAction>(2);
             if (Ready && AwayFromToday)
             {
                 actions.Add(new(Glyphs.Calendar, CalendarStr.Calendar_Today.Text(), GoToday));
-            }
-
-            if (_navigable && !ShowsLine)
-            {
-                if (_agendaPage > 0)
-                {
-                    actions.Add(new(ChevronLeft, CalendarStr.WidgetsA_Calendar_Previous.Text(), () => Navigate(-1)));
-                }
-
-                if (_agendaPage < _agendaPages - 1)
-                {
-                    actions.Add(new(ChevronRight, CalendarStr.Common_Next.Text(), () => Navigate(1)));
-                }
             }
 
             actions.Add(Refresh());
@@ -312,6 +298,9 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         UseData(null);
         LeaveLinks();
 
+        _head.CloseSearch();
+        _surface?.RequestTextInput(false);
+        _state.Detach();
         _status.Detach();
         ClearDrawing();
         _agenda.Detach();
@@ -374,7 +363,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     }
 
     /// <summary>
-    /// [S-3651] [S-7042] [S-12481] The state, on the period's line (or over the agenda's top end): the problem glyph while events are on screen that some account's
+    /// [S-3651] [S-7042] [S-12481] The state, in the head: the problem glyph while events are on screen that some account's
     /// last sync could not improve on, one line per account and problem (a click on it opens Accounts
     /// where only the user can mend it); the ring while a load is out.
     /// </summary>
@@ -383,22 +372,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         var screen = Screen;
         var ready = screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
         var lines = ready ? Themia.Sdk.Kit.KitFreshness.Lines(Strings.Current, _feed.Outcomes, _clock()) : [];
-        if (ShowsLine && _navigable)
-        {
-            _status.Clear();
-            _line.Parts.Want(_lineProblem, lines.Count > 0);
-            ToolTipService.SetToolTip(_lineProblem, lines.Count > 0 ? string.Join("\n", lines) : null);
-            _line.Parts.Want(_lineBusy, _feed.Busy);
-            _line.Parts.Want(_back, true);
-            _line.Parts.Want(_forward, true);
-            return;
-        }
-
-        foreach (var part in new FrameworkElement[] { _lineProblem, _lineBusy, _back, _forward })
-        {
-            _line.Parts.Want(part, false);
-        }
-
         _status.Show(lines, _feed.Busy, ready && screen.OffersAccounts);
     }
 
@@ -418,9 +391,16 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>Whether the today button would do anything: today is off screen, or the agenda is past its first page.</summary>
     private bool AwayFromToday => Layout == CalendarStyle.Agenda ? _agendaPage > 0 : !InView(Today);
 
-    /// <summary>[S-569] / [S-2709] One unit back or forward: the layout's period, or an agenda page.</summary>
+    /// <summary>[S-569] / [S-2709] One unit back or forward: the layout's period, an agenda page, or a page of what a search found ([S-20232]).</summary>
     private void Navigate(int direction)
     {
+        if (Finding)
+        {
+            _foundPage = Math.Clamp(_foundPage + Math.Sign(direction), 0, Math.Max(0, _foundPages - 1));
+            Render();
+            return;
+        }
+
         if (Layout == CalendarStyle.Agenda)
         {
             _agendaPage = Math.Clamp(_agendaPage + Math.Sign(direction), 0, Math.Max(0, _agendaPages - 1));
@@ -448,6 +428,24 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         if (_detached || !Ready)
         {
             return false;
+        }
+
+        if (Finding)
+        {
+            // [S-20232] What was found is the agenda's list: its cursor keys and Enter, and the keys that page.
+            switch (CalendarFit.Key(key, CalendarStyle.Agenda))
+            {
+                case CalendarKeyCommand.Back:
+                    Navigate(-1);
+                    return true;
+
+                case CalendarKeyCommand.Forward:
+                    Navigate(1);
+                    return true;
+
+                default:
+                    return _agenda.HandleKey(key);
+            }
         }
 
         if (key == WidgetKey.Escape)
@@ -549,70 +547,56 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
         var screen = Screen;
         var ready = screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
-        // The agenda and the narrow week ([S-2285]) draw their rows themselves; no other style has any.
-        if (!ready || !(Layout is CalendarStyle.Agenda or CalendarStyle.Week || DayLists))
+        // The agenda, the week strip ([S-2285]), a day's list and what a search found draw their rows themselves; no other style has any.
+        if (!ready || !(Finding || Layout is CalendarStyle.Agenda or CalendarStyle.Week || DayLists))
         {
             HideAgenda();
         }
-        // [S-568] [S-12481] The period is its line's label; the agenda has no line.
-        _line.Label = ShowsLine ? CalendarRules.Title(Layout, _anchor, Today, Shown, Strings.Current) : string.Empty;
 
-        // [S-16443] Whether the line carries the state is this draw's, decided before the face is laid: on the first draw the
-        // kit's status showed the stale glyph and its room was taken off the month's weekday line, then the line took the
-        // glyph and the heads stayed pulled off their columns.
-        _navigable = ready;
+        // [S-20230] The head is part of the face: it stands in every state, the state's message under it. [S-568] It says the
+        // period; the agenda, which always starts today, its name.
+        _head.Band = HeadBand;
+        _head.Title = Layout == CalendarStyle.Agenda
+            ? CalendarStr.Styles_Calendar_Agenda.Text()
+            : CalendarRules.Title(Layout, _anchor, Today, Shown, Strings.Current);
         UpdateState();
 
         // [S-12832] [S-18672] No account, an account gone or a problem with nothing held is the message in place of the face
-        // (owner, 2026-12-10, WR-44); events held and a sync that failed keep the face with the corner glyph (WR-54);
-        // loading shows the face and the line's ring (WR-53).
-        var stated = true;
+        // (owner, 2026-12-10, WR-44); events held and a sync that failed keep the face with the head's glyph (WR-54);
+        // loading shows the face and the head's ring (WR-53).
         switch (screen.Kind)
         {
             case Themia.Sdk.Kit.KitScreenKind.NoAccounts:
-                _state.Show(_ways.Stated(_config.SetupSentence ?? OfficeProblems.Message(FetchStatus.NotConfigured, SyncSubject.Calendar, Strings.Current), offerAccounts: true));
+                _state.Show(_config.SetupSentence ?? OfficeProblems.Message(FetchStatus.NotConfigured, SyncSubject.Calendar, Strings.Current), offerAccounts: true);
                 break;
 
             case Themia.Sdk.Kit.KitScreenKind.AccountsGone or Themia.Sdk.Kit.KitScreenKind.Problem:
-                _state.Show(_ways.Stated(screen));
+                _state.Show(screen);
                 break;
 
             default:
                 _state.Hide();
-                stated = false;
                 break;
         }
 
-        _line.Visibility = stated || !ShowsLine ? Visibility.Collapsed : Visibility.Visible;
+        var stated = _state.Visibility == Visibility.Visible;
         _content.Visibility = stated ? Visibility.Collapsed : Visibility.Visible;
         if (stated)
         {
-            _stated = true;
+            ShowNavigation(false);
             return;
         }
 
+        // [S-20230] The head takes its band off the top of the box the style is drawn in: every style is laid from its foot.
         var width = _area.Width;
+        var height = _area.Height + FamilySpace.ContentTop - HeadBand;
 
-        // [S-569] [S-12481] The line (or the state's row in its place) takes its room off the top of the box the style
-        // is drawn in; the month lays its rows on the card's grid from where it starts under the card's top edge.
-        // [S-12834] Both are whole cells: the line's band ends on a grid line, the state's row on the card's top edge too.
-        // [S-14101] The state's row stands in the line's place and keeps its band, so the weeks fill the card the sizing
-        // made for that band (no cell left over at the foot).
-        var cells = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-        var over = ShowsLine ? Math.Max(LineRules.Band(cells), stated ? LineRules.EdgeRow(cells) - FamilySpace.Inset : 0) : stated ? LineRules.EdgeRow(cells) - FamilySpace.Inset : 0;
-        var height = _area.Height - over;
-
-        // The status stands where the kit puts it; the month moves it into its weekday line.
-        _status.StandAt(null);
-
-        // [S-16231] The month lays itself from the view's top (its grid stands its top under it, past the line's row); every
-        // other style is drawn in the row under the line.
-        var month = Layout is not (CalendarStyle.Week or CalendarStyle.Day or CalendarStyle.Year or CalendarStyle.Agenda);
-        SetRow(_content, month ? 0 : 1);
-        SetRowSpan(_content, month ? 2 : 1);
-
-        // [S-569] Something stands over the face: the period's line, or a state's row in its place.
-        _stated = stated || ShowsLine;
+        if (Finding)
+        {
+            DrawFound(width, height);
+            ShowNavigation(ready);
+            return;
+        }
 
         switch (Layout)
         {
@@ -637,9 +621,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
                 break;
 
             default:
-                // [S-569] [S-12832] The month's weekday line right under the period's line (or a state's row in its place).
-                var monthTop = FamilySpace.ContentTop + over;
-                DrawMonth(width, _area.Height + FamilySpace.ContentTop - monthTop, monthTop);
+                // [S-569] [S-12832] The month's weekday line right under the head.
+                DrawMonth(width, height, HeadBand);
                 break;
         }
 
@@ -648,13 +631,14 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     }
 
     /// <summary>
-    /// [S-569] [S-12481] Back and forward: on the period's line in every style but the agenda, whose pages
-    /// are the card menu's (and the keys') where there is a page to go to.
+    /// [S-569] [S-20231] Back and forward in the head: a period's always, the agenda's and a search's while there is more than
+    /// one page.
     /// </summary>
     private void ShowNavigation(bool ready)
     {
-        _navigable = ready;
-        UpdateState();
+        var pages = ready && (Finding ? _foundPages > 1 : Layout != CalendarStyle.Agenda || _agendaPages > 1);
+        _paging.Want(_back, pages);
+        _paging.Want(_forward, pages);
     }
 
     private void ClearDrawing()

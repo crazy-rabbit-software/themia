@@ -3,7 +3,9 @@ using Microsoft.UI.Xaml.Controls;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
+using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Calendar;
 
@@ -11,7 +13,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-571] / [S-2709] [S-11540] The agenda: what is coming up, grouped by day, in pages of the config's
-/// rows (one column, its lines), paged with the card menu's back and forward and the keys rather than scrolled. The rows are the kit's (<see cref="KitList"/>,
+/// rows (one column, its lines), paged with the head's back and forward and the keys rather than scrolled. The rows are the kit's (<see cref="KitList"/>,
 /// the schedule look on pages with day groups, [S-7035], [S-7036]); what an item says is
 /// <see cref="AgendaSpec"/>'s.
 /// </summary>
@@ -27,8 +29,8 @@ internal sealed partial class CalendarView
     private readonly Dictionary<string, DayItem> _agendaItems = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The room over the rows: none in the agenda, the strip and its gap in a narrow week ([S-2283]).
-    /// A height, not a margin, so the rows stand on the family's spaces.
+    /// The room over the rows: the inset the kit's list lifts itself by (it stands on a card's top edge, here on the head's
+    /// foot), and the strip in the week strip ([S-2283]). A height, not a margin, so the rows stand on the family's spaces.
     /// </summary>
     private readonly Border _rowsTop = new() { Height = 0 };
 
@@ -38,7 +40,7 @@ internal sealed partial class CalendarView
         var host = new Grid();
         host.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         host.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        Grid.SetRow(_agenda, 1);
+        SetRow(_agenda, 1);
         host.Children.Add(_rowsTop);
         host.Children.Add(_agenda);
         return host;
@@ -56,6 +58,7 @@ internal sealed partial class CalendarView
         },
         Redrawing = ForgetRowDays,
         Visibility = Visibility.Collapsed,
+        TakesStatus = false, // [S-20230] the head holds the state
     };
 
     private void DrawAgenda(double width, double height)
@@ -86,15 +89,11 @@ internal sealed partial class CalendarView
             items.Add(kit);
         }
 
-        var area = _area with { Width = width, Height = height };
+        var area = RowsArea(width, height);
         // [S-11540] The config's rows and lines at every size: the height was made for them.
         var plan = KitPlanner.Plan(area, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = Themia.Widget.Calendar.CalendarSizing.AgendaShown(agenda) });
 
-        // [S-17796] (WR-20) The status's glyph has its room in the first day's heading row, on the card's top edge: centred
-        // down that row at its end (the heading's words end before it, the kit's status room), never past the row's foot
-        // (it stood 4 under the view's top, 16..32 on the card: cut by a 30 card's foot, across into the second row).
-        _status.StandAt(((plan.HeadingHeight - KitStatus.Side) / 2) - FamilySpace.ContentTop);
-        _rowsTop.Height = 0;
+        _rowsTop.Height = FamilySpace.ContentTop;
         _agenda.Visibility = Visibility.Visible;
         _agenda.Page = _agendaPage;
         _agenda.Show(items, plan, area, now);
@@ -112,6 +111,74 @@ internal sealed partial class CalendarView
 
         _agendaPage = _agenda.Page;
         _agendaPages = _agenda.PageCount;
+    }
+
+    /// <summary>The box the kit's list draws its rows in, <paramref name="height"/> tall from the head's foot: the list counts the inset it is lifted by itself.</summary>
+    private WidgetArea RowsArea(double width, double height)
+        => _area with { Width = width, Height = Math.Max(0, height - FamilySpace.Inset), Scale = XamlRoot?.RasterizationScale ?? 1 };
+
+    // ---- the search ([S-20232]) ----------------------------------------------------------------------
+
+    /// <summary>The page of what was found on screen, and how many the last draw had.</summary>
+    private int _foundPage;
+    private int _foundPages = 1;
+
+    /// <summary>[S-20232] Whether the head's search has words in it: what it found stands in the face's place.</summary>
+    private bool Finding => !string.IsNullOrWhiteSpace(_head.Query);
+
+    private void OnSearch(string query)
+    {
+        _foundPage = 0;
+        Render();
+    }
+
+    /// <summary>[S-20232] Enter or Down in the search: the first event on the page takes the cursor.</summary>
+    private void PickFound()
+    {
+        if (Finding && _agendaItems.Count > 0)
+        {
+            _agenda.Focus(_agenda.PageStarts[_agenda.Page]);
+        }
+    }
+
+    /// <summary>
+    /// [S-20232] What the search found among the events loaded for the days on screen, in every style as the agenda draws its
+    /// events, by day, the nearest first; nothing found says so in the quiet message.
+    /// </summary>
+    private void DrawFound(double width, double height)
+    {
+        var (first, last) = Range();
+        var found = CalendarFind.Of(_head.Query, Events, Birthdays, first, last, Today, TimeZoneInfo.Local);
+        if (found.Count == 0)
+        {
+            HideAgenda();
+            _foundPages = 1;
+            var none = new MessageView { Margin = default };
+            none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, Str.Kit_HeadNoMatch.Text());
+            _content.Children.Add(none);
+            return;
+        }
+
+        var now = _clock();
+        Func<CalendarEvent, string>? mark = ShowColors ? MarkOf : null;
+        var items = new List<KitItem>(found.Count);
+        _agendaItems.Clear();
+        foreach (var (day, item) in found)
+        {
+            var row = AgendaSpec.Item(item, day, now, _selected, mark);
+            _agendaItems[row.Id] = item;
+            items.Add(row);
+        }
+
+        var area = RowsArea(width, height);
+        var agenda = _config as CalendarAgendaConfig ?? new CalendarAgendaConfig();
+        var plan = KitPlanner.Plan(area, AgendaSpec.Spec, new KitChoices(KitShow.None) { Rows = CalendarSizing.AgendaShown(agenda) });
+        _rowsTop.Height = FamilySpace.ContentTop;
+        _agenda.Visibility = Visibility.Visible;
+        _agenda.Page = _foundPage;
+        _agenda.Show(items, plan, area, now);
+        _foundPage = _agenda.Page;
+        _foundPages = _agenda.PageCount;
     }
 
     /// <summary>[S-566] An event's calendar colour as the user chose it, resolved at draw time so a settings change repaints at once.</summary>
