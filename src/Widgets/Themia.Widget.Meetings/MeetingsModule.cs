@@ -85,7 +85,7 @@ public sealed class MeetingsModule : IWidgetModule
         Merges = [new MergeFrom("upNext") { Writes = """{ "afterNext": true, "style": "list", "density": "Compact" }""" }],
     };
 
-    /// <summary>[S-16962] Which meetings, their order and reach, then the calendars; every list's Layout tab.</summary>
+    /// <summary>[S-16962] The calendars, then which meetings, their order and reach; every list's Layout tab.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config) => MeetingsMenu.Lines(menu, (MeetingsConfig)config, SettingsHost.Office);
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeetingsView(host);
@@ -121,6 +121,19 @@ internal static class MeetingsMenu
         var locale = Strings.Current;
         menu.Lines.Add(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
         menu.Lines.Add(SettingsLine.Separator);
+        if (OfficeMenuLines.Feeds(config, office))
+        {
+            menu.Lines.Add(Which(menu, config, locale));
+        }
+
+        menu.Lines.Add(ItemMenuLines.Parts(menu, config, MeetingItems.Parts, p => MeetingItems.PartName(p, locale)));
+        Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
+        menu.Lines.Add(ItemMenuLines.Base(menu, config));
+    }
+
+    /// <summary>[S-16960] Which meeting: the next one, or one of the ones coming up that a meeting widget read last.</summary>
+    private static SettingsLine Which(WidgetMenuLines menu, MeetingConfig config, Locale locale)
+    {
         var now = DateTimeOffset.Now;
         var zone = TimeZoneInfo.Local;
         var options = new List<(string Value, string Text)> { (string.Empty, MeetingsStr.Meetings_Which_Next.Text()) };
@@ -132,14 +145,11 @@ internal static class MeetingsMenu
             options.Add((held, MeetingsStr.Meetings_Which_Gone.Text()));
         }
 
-        menu.Lines.Add(menu.Choice(Glyphs.Meeting, MeetingsStr.Meetings_Which.Text(), options, held, value =>
+        return menu.Choice(Glyphs.Meeting, MeetingsStr.Meetings_Which.Text(), options, held, value =>
         {
             config.Pick = value.Length > 0 ? MeetingPick.Chosen : MeetingPick.Next;
             config.Chosen = value;
-        }));
-        menu.Lines.Add(ItemMenuLines.Parts(menu, config, MeetingItems.Parts, p => MeetingItems.PartName(p, locale)));
-        Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
-        menu.Lines.Add(ItemMenuLines.Base(menu, config));
+        });
     }
 
     public static void Lines(WidgetMenuLines menu, MeetingsConfig config, IOfficeSource? office)
@@ -148,6 +158,19 @@ internal static class MeetingsMenu
         ArgumentNullException.ThrowIfNull(config);
         var locale = Strings.Current;
         menu.Lines.Add(OfficeMenuLines.CalendarAccounts(menu, config, office, colours: false));
+        if (OfficeMenuLines.Feeds(config, office))
+        {
+            Reach(menu, config, locale);
+        }
+
+        // [S-20002] The Layout tab: every list's (root [S-19927]), then the meeting's own Details card.
+        ListLayoutLines.Add(menu, config, MeetingItems.Parts, p => MeetingItems.PartName(p, locale));
+        Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
+    }
+
+    /// <summary>[S-16962] Which of the calendars' meetings the list holds: what it shows, their order, how far, the next one left out.</summary>
+    private static void Reach(WidgetMenuLines menu, MeetingsConfig config, Locale locale)
+    {
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.Add(menu.Choice(Glyphs.Calendar, MeetingsStr.Meetings_When.Text(),
         [
@@ -160,17 +183,14 @@ internal static class MeetingsMenu
             (MeetingOrder.Soonest, MeetingsStr.Meetings_Order_Soonest.Text()),
             (MeetingOrder.Latest, MeetingsStr.Meetings_Order_Latest.Text()),
         ], config.Order, value => config.Order = value));
-        menu.Lines.Add(menu.Choice(Glyphs.Clock, MeetingsStr.Meetings_Span.Text(),
+        // [S-20383] How far, from the shortest: the slider with the steps ([S-20122]).
+        menu.Lines.Add(menu.Steps(Glyphs.Clock, MeetingsStr.Meetings_Span.Text(),
             [.. MeetingsConfig.Spans.Select(d => (d, d == 1 ? MeetingsStr.Meetings_Span_Today.Text() : MeetingsStr.Meetings_Span_Days.Format(("count", LocaleFormat.Integer(locale, d)))))],
             config.EffectiveDays, value => config.Days = value));
         if (config.When != MeetingWhen.Past)
         {
-            menu.Lines.Add(menu.Toggle(null, MeetingsStr.Meetings_AfterNext.Text(), config.AfterNext, on => config.AfterNext = on));
+            menu.Lines.Add(menu.Toggle(Glyphs.Hide, MeetingsStr.Meetings_AfterNext.Text(), config.AfterNext, on => config.AfterNext = on));
         }
-
-        // [S-20002] The Layout tab: every list's (root [S-19927]), then the meeting's own Details card.
-        ListLayoutLines.Add(menu, config, MeetingItems.Parts, p => MeetingItems.PartName(p, locale));
-        Themia.Sdk.WinUI.Parts.PartLines.Add<MeetingDetail, MeetingDetails>(menu, config);
     }
 }
 

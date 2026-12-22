@@ -39,6 +39,8 @@ Tests: `Tests/MeetingsTests.cs` (run by `tests/Themia.Modules.Tests`).
   `Pick` breaks it); **Leave out the next meeting** (After this's rule, [S-11408]: only those still to start after it). The
   feed asks for the days its reach covers (`MeetingFeed`'s window: from yesterday ahead, back as far for the past). Tests
   `MeetingsTests.S16962_`.
+- **[S-20383]** **Time span** is an amount: the slider with the steps (root [S-20122]). Test `MeetingsTests.S20383_`. With no calendar
+  account chosen none of the lines that pick meetings is there (root [S-20373]).
 - **[S-16963]** **A meeting as an item** (`MeetingItems.Item`): its title the subject ("No title"), its lead the meeting's glyph
   (an online meeting's, else the calendar's; left out by default: "they dont neccesarily need to have an icon"), its
   subtitle when (the time range, "Tomorrow · 9:30 – 10:00" on another day, "in 18 min · 11:00 – 11:45" soon or under way,
