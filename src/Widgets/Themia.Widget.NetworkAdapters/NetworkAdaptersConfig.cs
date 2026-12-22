@@ -12,10 +12,13 @@ namespace Themia.Widget.NetworkAdapters;
 /// [S-17472] [S-17473] What one adapter list remembers: the device list's one config shape ([S-16636]: the adapters hidden and
 /// the user's order by their ids, the parts and their order) on every list's layout ([S-19925]). Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
-public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemListLayout, IItemChoice
+public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemListLayout, IHeaded, IItemChoice
 {
     /// <summary>[S-18649] Its tiles' widest value (WR-51): a download rate, "1023 MB/s".</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Rate(locale);
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-17473] The adapters hidden by their ids (Windows' GUIDs): the checklist's off ones.</summary>
     public List<string> Hidden { get; set; } = [];
@@ -69,6 +72,7 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
 
     public override WidgetConfig Clone() => new NetworkAdaptersConfig
     {
+        Head = Head.Clone(),
         Hidden = [.. Hidden],
         Order = [.. Order],
         HiddenParts = [.. HiddenParts],

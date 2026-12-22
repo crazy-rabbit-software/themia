@@ -20,6 +20,10 @@ public static class NetworkAdaptersRules
         return ItemOrder.Arrange(sample.Interfaces.Where(i => NetworkDetailRules.Listed(i, addresses)), i => i.Id, config.Hidden, config.Order);
     }
 
+    /// <summary>[S-20412] How many of the adapters shown are connected: they have an address (one listed for its traffic alone has none now).</summary>
+    public static int Connected(ThroughputSample sample, IReadOnlyDictionary<string, string> addresses, IItemChoice config)
+        => Arrange(sample, addresses, config).Count(a => addresses.ContainsKey(a.Id));
+
     /// <summary>
     /// [S-17472] The list's items: each adapter shown as the device item (<see cref="DeviceItems.Adapter"/>); none (no adapter,
     /// every one hidden) keeps the face, one item: the network glyph and "No connection" (WR-10; <see cref="Nothing"/>).

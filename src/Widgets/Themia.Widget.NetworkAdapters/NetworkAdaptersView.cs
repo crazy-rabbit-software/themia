@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Services.SystemData;
+using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
@@ -12,6 +13,7 @@ using Themia.Sdk;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 
 namespace Themia.Widget.NetworkAdapters;
@@ -22,12 +24,15 @@ namespace Themia.Widget.NetworkAdapters;
 /// A click opens Windows' network status page. Transparent, every adapter stands as a card of its own
 /// (<see cref="IWidgetGrounds"/>). No adapter keeps the face: one item, the network glyph and "No connection" (WR-10).
 /// </summary>
-internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetGrounds, IWidgetOpens
+internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetGrounds, IWidgetOpens
 {
     private const string LogScope = "network-adapters";
 
     private readonly IWidgetHost _host;
     private readonly ItemList _list;
+
+    /// <summary>[S-20412] The head and the items beside it; a short list searches nothing.</summary>
+    private readonly HeadFrame _frame = new();
     private readonly WatchSlot<ThroughputSample?> _throughput = new();
     private readonly WatchSlot<IReadOnlyDictionary<string, string>> _addresses = new();
     private IWidgetSurface? _surface;
@@ -43,17 +48,24 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
             CanOpen = () => _surface is not { EditMode: true } && !_host.IsPreview,
         };
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
-        Children.Add(_list);
+        _frame.Head.Searchable = false;
+        _frame.Titled(static () => NetworkAdaptersStr.NetworkAdapters_Label.Text());
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(_list);
+        Children.Add(_frame);
     }
 
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
-    /// <summary>[S-16653] While they stand apart, every adapter's box (the list stands the inset over the view's top).</summary>
-    public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
+    /// <summary>[S-16653] While they stand apart, every adapter's box.</summary>
+    public IReadOnlyList<DipRect>? Grounds => _frame.Grounds(_list.Grounds);
+
+    /// <summary>The head's own: Rename, and Roll up or Unroll.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
 
     /// <summary>[S-11021] A click beside the items opens the network status page too.</summary>
     public CardOpen? Opens => NetworkAdaptersModule.Opens;
@@ -67,6 +79,8 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         Strings.Changed += OnLanguage;
         _attached = true;
         _config = config as NetworkAdaptersConfig ?? new NetworkAdaptersConfig();
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         if (_host.System is not { } hub)
         {
             // Only before the host has started: there is nothing to read from yet.
@@ -82,22 +96,28 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as NetworkAdaptersConfig ?? new NetworkAdaptersConfig();
+        _frame.Show(_config.Head);
         Show();
     }
 
-    public void ApplySize(WidgetArea area) => _list.Size(area);
+    public void ApplySize(WidgetArea area) => _list.Size(_frame.Size(area));
 
-    public bool HandleKey(WidgetKey key) => _list.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _list.HandleKey(key);
 
     public void Detach()
     {
+        _frame.Detach();
         Strings.Changed -= OnLanguage;
         _attached = false;
         _throughput.Release();
         _addresses.Release();
     }
 
-    private void OnLanguage(Locale locale) => Show();
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
+        Show();
+    }
 
     /// <summary>[S-17472] The adapters the config shows as device items, once the hub has read the throughput.</summary>
     private void Show()
@@ -112,6 +132,9 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         IReadOnlyList<Item> items = _throughput.Value is { } sample
             ? NetworkAdaptersRules.Items(locale, sample, addresses, _config)
             : [NetworkAdaptersRules.Nothing(locale, _config.StandsIcons())];
+
+        // [S-20412] Rolled up, the head says how many of them are connected.
+        _frame.Head.Overview(Glyphs.Network, _throughput.Value is { } read ? NetworkAdaptersRules.Connected(read, addresses, _config) : null, static n => NetworkAdaptersStr.NetworkAdapters_Head_Connected.Format(("count", LocaleFormat.Integer(n))));
         _list.Cells = _config.Cells();
         _list.Show(items, _config, DeviceItems.AdapterParts, DeviceItems.AdapterShape(_config.HiddenParts), stock: _host.IsPreview);
     }
