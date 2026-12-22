@@ -650,6 +650,15 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   empty at the beginning the bars are way to wide and overlap."
   Meaning: a graph that has only a few samples yet draws them as wide as they are when its span is full; bars never
   overlap. My reading, not his words: "for example" makes it every graph drawn as bars, not the disk's alone.
+- **WR-136 A setting never does nothing; the settings follow one another.** 2026-12-22: "when having the transparent style
+  selected in the stock widget for example then you should also not have the ability to select the background color
+  anymore." and "this is also something that i want you to look over in general, the settings should neven not do
+  something. the settings should change based on what other settings are selected. in this case for the transparent style
+  for example the background color gets irrelevant so it should also not be shown / greyed out depending on what makes
+  sense. make sure this is properly done with all the widgets."
+  Meaning: a setting that has no effect under what the other settings say is not offered: hidden or greyed out, whichever
+  makes sense in its place. A widget set to Transparent offers no background colour. Every widget's settings are gone
+  through for this.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
