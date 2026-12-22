@@ -1,3 +1,7 @@
+using Themia.App.Services.Accounts;
+using Themia.App.Services.Office;
+using Themia.Core.Accounts;
+using Themia.Core.Settings;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -155,11 +159,60 @@ public sealed class MeetingsTests
         Assert.Equal((60.0, 60.0), (face.Min.Height, face.Natural.Height));
     }
 
-    private static WidgetMenuLines Page(MeetingsConfig config)
+    private static WidgetMenuLines Page(MeetingsConfig config, IOfficeSource? office = null)
     {
         var menu = new WidgetMenuLines(() => { });
-        MeetingsMenu.Lines(menu, config, office: null);
+        MeetingsMenu.Lines(menu, config, office ?? new Office());
         return menu;
+    }
+
+    /// <summary>One calendar account signed in, its calendars never read; or none.</summary>
+    private sealed class Office(bool account = true) : IOfficeSource
+    {
+        public event Action? Changed { add { } remove { } }
+
+        public IReadOnlyList<AccountInfo> Accounts(FeatureId feature) => account ? [new("a", HostProviders.Google, "a@example.com", "Work", null, null, null)] : [];
+
+        public Task<Synced<IReadOnlyList<CalendarEvent>>> EventsAsync(CalendarTarget target, DateTimeOffset from, DateTimeOffset to, bool force, CancellationToken cancellation)
+            => throw new NotSupportedException();
+
+        public Task<Synced<IReadOnlyList<CalendarInfo>>> CalendarsAsync(string accountId, bool force, CancellationToken cancellation)
+            => new TaskCompletionSource<Synced<IReadOnlyList<CalendarInfo>>>().Task;
+
+        public Task<Synced<IReadOnlyList<Birthday>>> BirthdaysAsync(string accountId, bool force, CancellationToken cancellation)
+            => throw new NotSupportedException();
+
+        public Task<Synced<IReadOnlyList<Contact>>> ContactsAsync(string accountId, int max, bool force, CancellationToken cancellation)
+            => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public void S20383_S20373_with_no_account_nothing_picks_among_meetings_and_the_layout_stays()
+    {
+        var list = Page(new MeetingsConfig(), new Office(account: false));
+        Assert.Equal([Str.WidgetUi_AccountsLabel.Text()], list.Lines.Select(l => l.Text));
+        Assert.NotEmpty(list.StyleLines);
+
+        string[] Single(IOfficeSource office)
+        {
+            var menu = new WidgetMenuLines(() => { });
+            MeetingsMenu.Lines(menu, new MeetingConfig(), office);
+            return [.. menu.Lines.Select(l => l.Text)];
+        }
+
+        Assert.Contains(MeetingsStr.Meetings_Which.Text(), Single(new Office()));
+        Assert.DoesNotContain(MeetingsStr.Meetings_Which.Text(), Single(new Office(account: false)));
+        Assert.Contains(Str.Items_Parts.Text(), Single(new Office(account: false)));
+    }
+
+    [Fact]
+    public void S20383_the_time_span_is_a_slider_over_its_spans()
+    {
+        var config = new MeetingsConfig();
+        var span = Assert.IsType<SettingsSteps>(Page(config).Lines.Single(l => l.Text == MeetingsStr.Meetings_Span.Text()));
+        Assert.Equal((MeetingsConfig.Spans.Count, MeetingsStr.Meetings_Span_Today.Text()), (span.Stops.Count, span.Stops[0].Text));
+        span.Stops[0].Pick();
+        Assert.Equal(1, config.Days);
     }
 
     [Fact]
