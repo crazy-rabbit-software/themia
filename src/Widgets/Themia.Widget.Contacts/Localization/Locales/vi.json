@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Thu gọn",
-  "apps.viewGrid": "Lưới",
-  "apps.viewList": "Danh sách",
   "contacts.noContacts": "Không tìm thấy liên hệ.",
   "ctxMenu.call": "Gọi",
   "ctxMenu.copyEmail": "Sao chép email",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Mọi người từ sổ địa chỉ Microsoft và CardDAV",
   "widgetsA.contacts.none": "Không có liên hệ",
   "widgetsA.contacts.readFailed": "Không đọc được danh bạ. Xem themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Bố cục",
   "contacts.setup.sentence": "Thêm tài khoản để hiển thị danh bạ của bạn"
 }

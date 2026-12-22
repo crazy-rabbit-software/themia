@@ -1,8 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "apps.viewCompact": "Kompaktní",
-  "apps.viewGrid": "Mřížka",
-  "apps.viewList": "Seznam",
   "contacts.noContacts": "Nenašly se žádné kontakty.",
   "ctxMenu.call": "Zavolat",
   "ctxMenu.copyEmail": "Kopírovat e-mail",
@@ -14,6 +11,5 @@
   "widgetsA.catalog.contacts.description": "Lidé z tvých adresářů Microsoft a CardDAV",
   "widgetsA.contacts.none": "Žádné kontakty",
   "widgetsA.contacts.readFailed": "Kontakty se nepodařilo načíst. Podívej se do themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Rozložení",
   "contacts.setup.sentence": "Přidej účet, ať se zobrazí tvoje kontakty"
 }

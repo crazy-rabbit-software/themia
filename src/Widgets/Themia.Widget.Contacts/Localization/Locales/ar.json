@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "مضغوط",
-  "apps.viewGrid": "شبكة",
-  "apps.viewList": "قائمة",
   "contacts.noContacts": "لم يُعثر على جهات اتصال.",
   "ctxMenu.call": "اتصال",
   "ctxMenu.copyEmail": "نسخ البريد",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "أشخاص من دفاتر عناوين Microsoft وCardDAV",
   "widgetsA.contacts.none": "لا جهات اتصال",
   "widgetsA.contacts.readFailed": "تعذرت قراءة جهات الاتصال. راجع themia.log.",
-  "widgetsA.contacts.settings.layout.label": "التخطيط",
   "contacts.setup.sentence": "أضف حسابًا لعرض جهات اتصالك"
 }

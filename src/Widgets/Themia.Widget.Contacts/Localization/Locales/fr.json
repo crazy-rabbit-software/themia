@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Compacte",
-  "apps.viewGrid": "Grille",
-  "apps.viewList": "Liste",
   "contacts.noContacts": "Aucun contact trouvé.",
   "ctxMenu.call": "Appeler",
   "ctxMenu.copyEmail": "Copier l’e-mail",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Les personnes de tes carnets d’adresses Microsoft et CardDAV",
   "widgetsA.contacts.none": "Aucun contact",
   "widgetsA.contacts.readFailed": "Impossible de lire les contacts. Voir themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Disposition",
   "contacts.setup.sentence": "Ajoutez un compte pour afficher vos contacts"
 }

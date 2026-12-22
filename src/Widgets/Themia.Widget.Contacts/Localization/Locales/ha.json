@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Matse",
-  "apps.viewGrid": "Raga",
-  "apps.viewList": "Jeri",
   "contacts.noContacts": "Ba a sami lambobin sadarwa ba.",
   "ctxMenu.call": "Kira",
   "ctxMenu.copyEmail": "Kwafi imel",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Mutane daga littattafan adireshinka na Microsoft da CardDAV",
   "widgetsA.contacts.none": "Babu lambobin sadarwa",
   "widgetsA.contacts.readFailed": "Ba a iya karanta lambobin sadarwa ba. Duba themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Tsari",
   "contacts.setup.sentence": "Ƙara asusu don nuna lambobin sadarwarka"
 }

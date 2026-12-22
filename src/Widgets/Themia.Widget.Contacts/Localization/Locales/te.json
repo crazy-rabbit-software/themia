@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "కాంపాక్ట్",
-  "apps.viewGrid": "గ్రిడ్",
-  "apps.viewList": "జాబితా",
   "contacts.noContacts": "పరిచయాలు కనుగొనబడలేదు.",
   "ctxMenu.call": "కాల్ చేయి",
   "ctxMenu.copyEmail": "ఇమెయిల్‌ను కాపీ చేయి",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "మీ Microsoft మరియు CardDAV చిరునామా పుస్తకాల నుండి వ్యక్తులు",
   "widgetsA.contacts.none": "పరిచయాలు లేవు",
   "widgetsA.contacts.readFailed": "పరిచయాలను చదవడం సాధ్యం కాలేదు. themia.log చూడండి.",
-  "widgetsA.contacts.settings.layout.label": "లేఅవుట్",
   "contacts.setup.sentence": "మీ పరిచయాలను చూపడానికి ఖాతాను జోడించండి"
 }

@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Sıkışık",
-  "apps.viewGrid": "Izgara",
-  "apps.viewList": "Liste",
   "contacts.noContacts": "Kişi bulunamadı.",
   "ctxMenu.call": "Ara",
   "ctxMenu.copyEmail": "E-postayı kopyala",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Microsoft ve CardDAV adres defterlerinizdeki kişiler",
   "widgetsA.contacts.none": "Kişi yok",
   "widgetsA.contacts.readFailed": "Kişiler okunamadı. themia.log dosyasına bakın.",
-  "widgetsA.contacts.settings.layout.label": "Düzen",
   "contacts.setup.sentence": "Kişilerinizi görmek için bir hesap ekleyin"
 }

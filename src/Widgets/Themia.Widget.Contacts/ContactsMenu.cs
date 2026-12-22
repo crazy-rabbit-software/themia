@@ -36,7 +36,7 @@ internal static class ContactsMenu
         ListLayoutLines.Add(menu, config, ContactItems.Parts, part => ContactItems.PartName(part, locale));
     }
 
-    /// <summary>[S-16973] The Contact's: the accounts ([S-20030]), the person (one of the people the contacts widgets read last), the parts.</summary>
+    /// <summary>[S-16973] The Contact's: the accounts ([S-20030]), the person ([S-20385]), the parts.</summary>
     public static void Lines(WidgetMenuLines menu, ContactConfig config, IReadOnlyList<AccountInfo> accounts)
     {
         ArgumentNullException.ThrowIfNull(menu);
@@ -47,17 +47,41 @@ internal static class ContactsMenu
         menu.Lines.Add(SettingsLine.Separator);
 
         var locale = Strings.Current;
-        var options = new List<(string Value, string Text)> { (string.Empty, ContactsStr.Contacts_Pick.Text()) };
-        options.AddRange(ContactsSeen.Last.Take(200).Select(c => (c.Id, c.Name)));
-        if (!options.Any(o => o.Value == config.Person))
+        if (AccountMenuLines.Feeds(config.AccountIds, accounts))
         {
-            options.Add((config.Person, ContactsStr.WidgetsA_Contacts_None.Text()));
+            menu.Lines.Add(Person(menu, config));
         }
 
-        menu.Lines.Add(menu.Choice(Glyphs.Emoji, ContactsStr.Contacts_Person.Text(), options, config.Person, value => config.Person = value));
         menu.Lines.Add(ItemMenuLines.Parts(menu, config, ContactItems.Parts, name: part => ContactItems.PartName(part, locale)));
         menu.Lines.Add(ItemMenuLines.Base(menu, config));
     }
+
+    /// <summary>
+    /// [S-20385] The person, looked up by name among the people the contacts widgets read last: with nothing typed the
+    /// first of them, "Pick a person" (none) always first. Someone no longer there is said so.
+    /// </summary>
+    private static SettingsLine Person(WidgetMenuLines menu, ContactConfig config)
+    {
+        SettingsRadio Pick(string id, string name) => WidgetMenuLines.Found(name, config.Person == id, () =>
+        {
+            if (config.Person != id)
+            {
+                config.Person = id;
+                menu.Save();
+            }
+        });
+
+        var held = config.Person.Length == 0 ? null : ContactsSeen.Last.FirstOrDefault(c => c.Id == config.Person)?.Name ?? ContactsStr.WidgetsA_Contacts_None.Text();
+        return WidgetMenuLines.Search(Glyphs.Emoji, ContactsStr.Contacts_Person.Text(), held ?? ContactsStr.Contacts_Pick.Text(), ContactsStr.Contacts_Pick.Text(),
+            (query, _) => Task.FromResult(new SettingsSearchAnswer(
+            [
+                Pick(string.Empty, ContactsStr.Contacts_Pick.Text()),
+                .. ContactsSeen.Last.Where(c => c.Name.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase)).Take(PeopleFound).Select(c => Pick(c.Id, c.Name)),
+            ])), []);
+    }
+
+    /// <summary>How many people the lookup answers at once: a list longer than the screen is a wall.</summary>
+    private const int PeopleFound = 40;
 
     private static void AccountLine(WidgetMenuLines menu, ContactsBaseConfig config, IReadOnlyList<AccountInfo> accounts)
         => menu.Lines.Add(AccountMenuLines.Of(menu, config, accounts));

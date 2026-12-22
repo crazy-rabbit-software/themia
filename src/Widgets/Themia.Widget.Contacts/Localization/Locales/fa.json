@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "فشرده",
-  "apps.viewGrid": "شبکه",
-  "apps.viewList": "فهرست",
   "contacts.noContacts": "مخاطبی یافت نشد.",
   "ctxMenu.call": "تماس",
   "ctxMenu.copyEmail": "کپی ایمیل",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "افراد از دفترچه‌های نشانی Microsoft و CardDAV شما",
   "widgetsA.contacts.none": "مخاطبی نیست",
   "widgetsA.contacts.readFailed": "مخاطبین خوانده نشدند. themia.log را ببینید.",
-  "widgetsA.contacts.settings.layout.label": "چیدمان",
   "contacts.setup.sentence": "برای نمایش مخاطبانتان یک حساب اضافه کنید"
 }

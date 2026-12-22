@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Ringkas",
-  "apps.viewGrid": "Kisi",
-  "apps.viewList": "Daftar",
   "contacts.noContacts": "Tidak ada kontak.",
   "ctxMenu.call": "Panggil",
   "ctxMenu.copyEmail": "Salin email",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Orang dari buku alamat Microsoft dan CardDAV Anda",
   "widgetsA.contacts.none": "Tidak ada kontak",
   "widgetsA.contacts.readFailed": "Tidak dapat membaca kontak. Lihat themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Tata letak",
   "contacts.setup.sentence": "Tambahkan akun untuk menampilkan kontak Anda"
 }

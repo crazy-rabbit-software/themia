@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Kompakt",
-  "apps.viewGrid": "Raster",
-  "apps.viewList": "Liste",
   "contacts.noContacts": "Keine Kontakte gefunden.",
   "ctxMenu.call": "Anrufen",
   "ctxMenu.copyEmail": "E-Mail kopieren",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Personen aus deinen Microsoft- und CardDAV-Adressbüchern",
   "widgetsA.contacts.none": "Keine Kontakte",
   "widgetsA.contacts.readFailed": "Kontakte konnten nicht gelesen werden. Siehe themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Layout",
   "contacts.setup.sentence": "Füge ein Konto hinzu, um deine Kontakte zu sehen"
 }

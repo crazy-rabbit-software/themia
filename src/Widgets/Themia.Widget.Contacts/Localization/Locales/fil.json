@@ -1,7 +1,4 @@
 {
-  "apps.viewCompact": "Siksik",
-  "apps.viewGrid": "Grid",
-  "apps.viewList": "Listahan",
   "contacts.noContacts": "Walang nahanap na contact.",
   "ctxMenu.call": "Tumawag",
   "ctxMenu.copyEmail": "Kopyahin ang email",
@@ -13,6 +10,5 @@
   "widgetsA.catalog.contacts.description": "Mga tao mula sa iyong mga address book sa Microsoft at CardDAV",
   "widgetsA.contacts.none": "Walang contact",
   "widgetsA.contacts.readFailed": "Hindi mabasa ang mga contact. Tingnan ang themia.log.",
-  "widgetsA.contacts.settings.layout.label": "Layout",
   "contacts.setup.sentence": "Magdagdag ng account para ipakita ang iyong mga contact"
 }
