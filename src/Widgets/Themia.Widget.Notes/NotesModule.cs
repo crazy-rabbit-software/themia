@@ -15,7 +15,7 @@ using Themia.Widget.Notes;
 
 namespace Themia.Widget.Notes;
 
-/// <summary>[S-1346] One markdown note from the notes kept on this PC, edited in place, its picker and "…" a pill over its text ([S-14771]), its formats the text's own menus ([S-14772]). SPEC.md beside this file.</summary>
+/// <summary>[S-1346] One markdown note from the notes kept on this PC, edited in place, its name, picker, "…" and search in the head over its text ([S-20235]), its formats the text's own menus ([S-14772]). SPEC.md beside this file.</summary>
 public sealed class NotesModule : IWidgetModule
 {
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
@@ -30,7 +30,9 @@ public sealed class NotesModule : IWidgetModule
         Description = NotesStr.WidgetsA_Catalog_Notes_Description.Local(),
         Glyph = Glyphs.Note,
         Sizing = _ => NotesLayout.Sizing,
-        Traits = WidgetTraits.None,
+
+        // [S-6570] [S-20237] The notes its search found are items.
+        Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Notes, 0, 0, Popular: 6),
     };
 

@@ -3,27 +3,21 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Themia.App.Shell.Gallery;
 using Themia.Core.Notes;
+using Themia.Widget.Notes;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// Debug renders only: the note's sample (<see cref="ShowSampleAsync"/>) at rest (<c>sample</c>; with <c>--hover</c> the
-/// pill shows, [S-14771]); <c>selection</c>, "Coffee beans" selected and the selection's bar open where the pointer let go,
-/// and <c>context</c>, the text's menu opened there by a right-click ([S-14772]); <c>picker</c> and <c>more</c>, the pill's
-/// two menus open over sample notes; <c>notsaved</c>, the pill standing at rest with the problem glyph ([S-1362]);
+/// Debug renders only: the note's sample (<see cref="ShowSampleAsync"/>) at rest (<c>sample</c>); [S-20237] the head's
+/// <c>search</c> open, <c>searching</c> with a word typed, <c>searchClosed</c> typed in and closed again, <c>title</c> the
+/// note's name being renamed; <c>selection</c>, "Coffee beans" selected and the selection's bar open where the pointer let go,
+/// and <c>context</c>, the text's menu opened there by a right-click ([S-14772]); <c>picker</c> and <c>more</c>, the head's
+/// two menus open over sample notes; <c>notsaved</c>, the head with the problem glyph ([S-1362]);
 /// <c>confirm</c>, the delete question open ([S-1500]). Nothing is saved, deleted or renamed: there is no pool behind them.
 /// </summary>
 internal sealed partial class NotesView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selection", "context", "picker", "more", "notsaved", "confirm"];
-
-    /// <summary>A picture's notes for the picker: the sample's first.</summary>
-    private static readonly NoteMeta[] PictureNotes =
-    [
-        new("00000000000000000000000000000001", "Groceries", 0),
-        new("00000000000000000000000000000002", "Ideas for the garden", 0),
-        new("00000000000000000000000000000003", "Reading list", 0),
-    ];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "title", "selection", "context", "picker", "more", "notsaved", "confirm"];
 
     public async Task ShowPreviewStateAsync(string state)
     {
@@ -41,6 +35,20 @@ internal sealed partial class NotesView : IWidgetPreviewState
 
         switch (state)
         {
+            case "search" or "searching" or "searchClosed":
+                // Held open without the keys: a render's cards each show their box.
+                _head.OpenSearch(state == "search" ? string.Empty : "bea", takeKeys: false);
+                if (state == "searchClosed")
+                {
+                    _head.CloseSearch();
+                }
+
+                break;
+
+            case "title":
+                Rename();
+                break;
+
             case "selection" or "context":
                 var at = SelectForPicture("Coffee beans");
                 if (state == "selection")
@@ -68,14 +76,11 @@ internal sealed partial class NotesView : IWidgetPreviewState
                 break;
 
             case "notsaved":
-                _notSavedGlyph.Visibility = Visibility.Visible;
-                Lay();
-                Pill(_shows.WithProblem(true));
+                _status.Show([NotesStr.WidgetsC_Notes_NotSaved.Text()], busy: false, false);
                 break;
 
             case "confirm":
                 // Never answered: the render closes with the question open.
-                PillMenu(true);
                 _ = AskToDeleteAsync(SampleName);
                 break;
         }
