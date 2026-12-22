@@ -14,7 +14,7 @@ public static class Glyphs
     public static readonly string Settings = From(0xE713);
     public static readonly string Palette = From(0xE790);
 
-    /// <summary>[S-1556] The colour picker's "pick from the screen".</summary>
+    /// <summary>[S-1556] [S-20503] A colour: every colour row's icon, and the colour picker's "pick from the screen".</summary>
     public static readonly string Eyedropper = From(0xEF3C);
     public static readonly string Grid = From(0xE80A);
     public static readonly string Info = From(0xE946);

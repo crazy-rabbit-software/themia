@@ -54,6 +54,8 @@ internal static class LineReads
             SettingsDuration l => l.Glyph,
             SettingsSubmenu l => l.Glyph,
             SettingsAsk l => l.Glyph,
+            SettingsColour l => l.Glyph,
+            SettingsFill l => l.Glyph,
             SettingsIcon l => l.Glyph,
             SettingsCommand l => l.Glyph,
             SettingsLink l => l.Glyph,
