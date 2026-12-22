@@ -33,13 +33,12 @@ public sealed class RssFeed
 /// link and summary that comes back is attacker-controlled text, displayed and never interpreted.
 /// </para>
 /// </summary>
-public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, IListDensity, IHasParts<RssPart>
+public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, ICardRows, IListLayout, IListDensity, IHasParts<RssPart>
 {
-    /// <summary>[S-11403] A new feed widget's rows.</summary>
-    public const int DefaultRows = 5;
+    /// <summary>[S-20012] The headlines a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
+    public const int NaturalItems = 5;
 
-    /// <summary>[S-11403] How many headlines each column shows; more scroll inside them. Its height follows.</summary>
-    public int Rows { get; set; } = DefaultRows;
+    int ICardRows.NaturalItems => NaturalItems;
 
     /// <summary>
     /// [S-11403] [S-17330] [S-17470] The headlines' density: Dense by default or Regular (the site's icon, the headline over its
@@ -58,11 +57,11 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     bool IKitRows.OffersLines => false;
 
     /// <summary>
-    /// [S-11403] [S-17943] The rows as drawn: the chosen count (a new card's height) in its density, one column at every width
+    /// [S-11403] [S-17943] The rows as drawn: a new card's ([S-20012]) in their density, one column at every width
     /// (WR-18: no item moves to another place when the card is resized).
     /// </summary>
     [JsonIgnore]
-    public KitRowsChoice RowsShown => KitRowsChoice.Of(Rows, Density);
+    public KitRowsChoice RowsShown => KitRowsChoice.Of(NaturalItems, Density);
 
     KitChoices IKitConfig.Choices => new(Shows) { Rows = RowsShown };
 
@@ -182,12 +181,7 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
             feed.Url ??= string.Empty;
         }
 
-        if (Rows != KitSizing.ClampRows(Rows) || !Enum.IsDefined(Density))
-        {
-            (Rows, Density) = (KitSizing.ClampRows(Rows), Enum.IsDefined(Density) ? Density : ItemDensity.Dense);
-            repairs.Add("rss: rows or density out of range");
-        }
-
+        repairs.AddRange(ListLayouts.Repair(this, "rss"));
         return repairs;
     }
 
@@ -196,7 +190,6 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
         Feeds = [.. Feeds.Select(feed => feed.Clone())],
         MaxItems = MaxItems,
         HiddenParts = [.. HiddenParts ?? []],
-        Rows = Rows,
         Density = Density,
     };
 }

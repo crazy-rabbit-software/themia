@@ -185,12 +185,18 @@ public sealed class RssTests
     }
 
     [Fact]
-    public void S11403_rows_and_density_out_of_range_are_repaired_and_copied()
+    public void S20012_no_rows_are_stored_and_an_unknown_density_is_repaired_and_copied()
     {
-        var config = new RssConfig { Rows = 40, Density = (Themia.Sdk.Items.ItemDensity)7 };
-        Assert.NotEmpty(config.Repair());
+        // [S-19929] The rows are the card's: writing them changes nothing, and none are in the file.
+        IKitRows rows = new RssConfig();
+        rows.Rows = 12;
+        Assert.Equal((5, false), (rows.Rows, rows.OffersRows));
+        Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize((RssConfig)rows, RssJsonContext.Default.RssConfig), StringComparison.Ordinal);
+
+        var config = new RssConfig { Density = (Themia.Sdk.Items.ItemDensity)7 };
+        Assert.Single(config.Repair());
         var copy = (RssConfig)new RssConfig { Density = Themia.Sdk.Items.ItemDensity.Compact }.Clone();
-        Assert.Equal((20, Themia.Sdk.Items.ItemDensity.Dense), (config.Rows, config.Density));
+        Assert.Equal(Themia.Sdk.Items.ItemDensity.Dense, config.Density);
         Assert.Equal(Themia.Sdk.Items.ItemDensity.Compact, copy.Density);
     }
 
