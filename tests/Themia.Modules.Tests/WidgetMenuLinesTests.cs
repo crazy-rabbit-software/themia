@@ -610,6 +610,44 @@ public sealed class WidgetMenuLinesTests
         Assert.Null(lines[0].Order);
     }
 
+    // ---- inputs by what they hold --------------------------------------------------------------
+
+    [Fact]
+    public void S20122_S20124_S20125_an_input_asked_for_by_what_it_holds_sets_once_and_saves()
+    {
+        var saves = 0;
+        var menu = new WidgetMenuLines(() => saves++);
+        var got = new List<object>();
+
+        menu.Steps(null, "Every", [(15, "15 minutes"), (30, "30 minutes")], 15, n => got.Add(n)).Stops[1].Pick();
+        menu.Date(null, "Date", null, d => got.Add(d)).Set(new DateOnly(2026, 12, 24), null);
+        menu.Time(null, "Time", null, t => got.Add(t)).Set(null, new TimeOnly(18, 30));
+        menu.Moment(null, "When", null, m => got.Add(m)).Set(new DateOnly(2026, 12, 24), new TimeOnly(18, 30));
+        menu.Duration(null, "Length", 25, 1, 180, 5, DurationUnit.Minutes, n => got.Add(n)).Set(30);
+
+        Assert.Equal([30, new DateOnly(2026, 12, 24), new TimeOnly(18, 30), new DateTime(2026, 12, 24, 18, 30, 0), 30], got);
+        Assert.Equal(5, saves);
+    }
+
+    [Fact]
+    public void S20123_a_number_is_free_and_a_slider_has_its_range()
+    {
+        Assert.Equal(SettingsRowKind.Number, SettingsRows.KindOf(Lines().Number(null, "Port", 993, 1, 65535, 1, n => n + " port", _ => { })));
+        Assert.Equal(SettingsRowKind.Range, SettingsRows.KindOf(Lines().Slider(null, "Volume", 40, 0, 100, 5, n => n + " %", _ => { })));
+    }
+
+    [Fact]
+    public void S20126_a_path_is_a_text_with_its_check_and_its_browse_button()
+    {
+        var line = Lines().Path(null, "Folder", string.Empty, _ => { }, refuse: t => t == "?" ? "no" : null, browse: done => done("x"));
+        var picked = string.Empty;
+        line.Browse!(p => picked = p);
+
+        Assert.Equal("x", picked);
+        Assert.Equal("no", line.Refuse!("?"));
+        Assert.Equal(SettingsRowKind.Text, SettingsRows.KindOf(line));
+    }
+
     // ---- folders ------------------------------------------------------------------------------
 
     [Theory]

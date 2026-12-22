@@ -136,6 +136,27 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(["c/x", "d"], sections[2].Lines.Select(l => l.Key));
     }
 
+    /// <summary>[S-20128] A page of tabs: each its lines parted, a folded section open under its words, an empty tab gone; a deep link finds its row.</summary>
+    [Fact]
+    public void S20128_a_tabs_folded_section_stands_open_on_it_and_no_two_sections_share_a_key()
+    {
+        static SettingsCommand Line(string key) => new(key, key, null, () => { });
+        var page = SettingsPages.Tabbed(SettingsPageId.General,
+        [
+            ("start", "Start", [Line("a"), new SettingsSubmenu("sec", "Section", null, [Line("sec/b")]), Line("c")]),
+            ("empty", "Empty", [new SettingsSeparator("-")]),
+            ("rest", "Rest", [Line("d")]),
+        ]);
+
+        Assert.Equal(["start", "rest"], page.Tabs.Select(t => t.Key));
+        Assert.Equal(["start", "sec", "-sec"], page.Tabs[0].Sections);
+        Assert.Equal(["rest"], page.Tabs[1].Sections);
+        Assert.Equal(page.Sections.Select(s => s.Key), page.Tabs.SelectMany(t => t.Sections));
+        Assert.Equal(page.Sections.Count, page.Sections.Select(s => s.Key).Distinct().Count());
+        Assert.Equal("Section", page.Sections[1].Heading);
+        Assert.Equal(["sec", "sec/b"], SettingsPages.PathTo(page, "sec/b"));
+    }
+
     [Fact]
     public void S2302_every_line_kind_is_a_row_kind()
     {
@@ -144,7 +165,12 @@ public sealed partial class SettingsMenuTests
         }
 
         Assert.Equal(SettingsRowKind.Toggle, SettingsRows.KindOf(new SettingsToggle("t", "T", null, true, _ => { })));
-        Assert.Equal(SettingsRowKind.Number, SettingsRows.KindOf(new SettingsSlider("n", "N", null, 1, 0, 2, 1, v => v.ToString(System.Globalization.CultureInfo.InvariantCulture), _ => { })));
+        var number = new SettingsSlider("n", "N", null, 1, 0, 2, 1, v => v.ToString(System.Globalization.CultureInfo.InvariantCulture), _ => { });
+        Assert.Equal(SettingsRowKind.Range, SettingsRows.KindOf(number));
+        Assert.Equal(SettingsRowKind.Number, SettingsRows.KindOf(number with { Free = true }));
+        Assert.Equal(SettingsRowKind.Number, SettingsRows.KindOf(new SettingsDuration("d", "D", null, 25, 1, 180, 5, DurationUnit.Minutes, _ => { })));
+        Assert.Equal(SettingsRowKind.Steps, SettingsRows.KindOf(new SettingsSteps("s", "S", null, [], 0)));
+        Assert.Equal(SettingsRowKind.Moment, SettingsRows.KindOf(SettingsMoment.Day("m", "M", null, null, _ => { })));
         Assert.Equal(SettingsRowKind.Text, SettingsRows.KindOf(new SettingsField("f", "F", null, string.Empty, _ => { })));
         Assert.Equal(SettingsRowKind.Text, SettingsRows.KindOf(new SettingsAsk("a", "A", null, string.Empty, string.Empty, _ => null, _ => { })));
         Assert.Equal(SettingsRowKind.Action, SettingsRows.KindOf(new SettingsCommand("c", "C", null, Nothing)));

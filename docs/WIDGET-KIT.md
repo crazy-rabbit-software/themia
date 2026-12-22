@@ -2814,8 +2814,12 @@ change, so a closure may keep the value it was built with.
 |---|---|---|
 | bool | `menu.Toggle(glyph, text, on, set)` | On / Off and Windows' toggle switch at the row's end; a click anywhere on the row flips it ([S-2302]) |
 | enum, any closed set | `menu.Choice(glyph, text, [(value, words)…], current, set)` | an inline picker: its radio rows open in the card, more than six in columns ([S-2308]); the head shows the one that holds |
-| number | `menu.Number(glyph, text, value, min, max, step, format, set)` (any `INumber<T>`) | the page's number box, 240 × 32 with − and + inside, its value in its unit; a typed number held to the range and rounded to a step ([S-2370]) |
-| number set by feel (a volume, a size) | `menu.Slider(glyph, text, value, min, max, step, format, set)` (any `INumber<T>`) | a 240 × 32 number box with − and + inside; a typed value is read in the box's units and held to the range and step ([S-2309]) |
+| an amount from an ordered row of them, each a number with a unit (15 / 30 / 60 minutes) | `menu.Steps(glyph, text, [(value, words)…], current, set)` | a slider with a stop a value, the chosen one's words at the end ([S-20122]) |
+| a day, a time of day, both | `menu.Date(glyph, text, day, set)`, `menu.Time(…)`, `menu.Moment(…)` | a box typed into, with a button that opens the month's days and the clock in the row's card ([S-20124]) |
+| a free length of time | `menu.Duration(glyph, text, value, min, max, step, DurationUnit.Minutes, set)` | the number box with its unit ([S-20125]) |
+| a path, an address | `menu.Path(glyph, text, current, set, placeholder?, refuse?, browse?)` | the text box with its check and a Browse button ([S-20126]) |
+| number without a natural range (a port, shares) | `menu.Number(glyph, text, value, min, max, step, format, set)` (any `INumber<T>`) | the page's number box, 240 × 32 with − and + inside, its value in its unit; a typed number held to the range and rounded to a step ([S-2370]) |
+| number with a natural range (a volume, a size) | `menu.Slider(glyph, text, value, min, max, step, format, set)` (any `INumber<T>`) | a slider, its value in a box at the end; a typed value is read in the box's units and held to the range and step ([S-20123], [S-2309]) |
 | colour `#RRGGBB` or empty | `menu.Colour(text, current, set, options?)` (`ColorChoiceOptions`: `DefaultLabel` null when a colour is required, `Presets` `ColorPresets.Surfaces` by default or `ColorPresets.Windows`, `AllowCustom`) | the one inline colour picker, as Appearance's Item text: swatches, the custom picker, the eyedropper; the head shows the swatch and its words |
 | `FillChoice` | `menu.Fill(text, current, set, options?)` (`FillChoiceOptions`) | the same level as Appearance › Background |
 | text the widget holds (a title, an address) | `menu.Text(glyph, text, current, set, placeholder?, refuse?, allowEmpty:)` | its box at the line's end, typed in place ([S-2332]) |

@@ -247,7 +247,7 @@ public sealed partial class SettingsMenuTests
                     }
 
                     break;
-                case SettingsToggle or SettingsRadio or SettingsSlider or SettingsColour or SettingsFill or SettingsFont or SettingsAsk or SettingsIcon or SettingsItem:
+                case SettingsToggle or SettingsRadio or SettingsSlider or SettingsSteps or SettingsMoment or SettingsDuration or SettingsColour or SettingsFill or SettingsFont or SettingsAsk or SettingsIcon or SettingsItem:
                     yield return new Setter(menu, level, at);
                     break;
             }
@@ -267,6 +267,15 @@ public sealed partial class SettingsMenuTests
                 return true;
             case SettingsSlider slider:
                 slider.Set(slider.Value >= slider.Max ? slider.Min : slider.Max);
+                return true;
+            case SettingsSteps steps:
+                steps.Stops[steps.At == 0 ? 1 : 0].Pick();
+                return true;
+            case SettingsDuration duration:
+                duration.Set(duration.Value >= duration.Max ? duration.Min : duration.Max);
+                return true;
+            case SettingsMoment moment:
+                moment.Set(new DateOnly(2031, 5, 6), new TimeOnly(7, 8));
                 return true;
             case SettingsColour colour:
                 colour.Set("#123456");
@@ -392,6 +401,9 @@ public sealed partial class SettingsMenuTests
     {
         SettingsToggle t => t.Text,
         SettingsSlider s => s.Text,
+        SettingsSteps s => s.Text,
+        SettingsMoment m => m.Text,
+        SettingsDuration d => d.Text,
         SettingsColour c => c.Text,
         SettingsFill f => f.Text,
         SettingsFont f => f.Text,

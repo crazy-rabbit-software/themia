@@ -39,6 +39,26 @@ internal static class Typed
                 Initial: box.Value is { } held ? box.Format(held) : null);
         }
 
+        if (line is SettingsMoment moment)
+        {
+            // [S-20124] A day, a time or both, typed in its box.
+            string? Why(string typed) => MomentEntry.Read(moment.Parts, typed, moment.Date, moment.Time) is null ? MomentEntry.Refusal(moment.Parts) : null;
+            return new WidgetTextAsk(
+                moment.Text,
+                moment.Text,
+                string.Empty,
+                Why,
+                typed =>
+                {
+                    if (MomentEntry.Read(moment.Parts, typed, moment.Date, moment.Time) is { } read)
+                    {
+                        moment.Set(read.Date, read.Time);
+                    }
+                },
+                Initial: MomentEntry.Typable(moment.Parts, moment.Date, moment.Time) is { Length: > 0 } held ? held : null,
+                AllowEmpty: moment.AllowEmpty);
+        }
+
         var field = line as SettingsAsk ?? throw new InvalidOperationException($"'{line.Text}' has no box typed in place");
         return new WidgetTextAsk(
             field.Text,

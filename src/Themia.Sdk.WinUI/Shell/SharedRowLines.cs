@@ -95,6 +95,9 @@ public static class SharedRowLines
         SettingsSubmenu submenu => (submenu.Value, null, submenu.Lines.OfType<SettingsRadio>().FirstOrDefault(r => r.Holds)?.Text),
         SettingsSearch search => (search.Value, null, null),
         SettingsSlider slider => (slider.ValueText, null, null),
+        SettingsSteps steps => (steps.Value, null, null),
+        SettingsMoment moment => (moment.Value, null, null),
+        SettingsDuration duration => (duration.Shown, null, null),
         SettingsCommand command => (command.Value, null, null),
         SettingsPrompt prompt => (prompt.Value, null, null),
         SettingsAsk ask => (ask.Value, null, null),
@@ -129,6 +132,10 @@ public static class SharedRowLines
 
             // [S-2332] A text typed in place is set on every holder; while they disagree its box is empty, its hint Mixed.
             SettingsAsk ask => Wired(ask, spread, mixed && top),
+            SettingsSlider slider => slider with { Set = value => After(() => slider.Set(value), spread) },
+            SettingsSteps steps => steps with { Stops = [.. steps.Stops.Select(s => s with { Pick = () => After(s.Pick, spread) })] },
+            SettingsMoment moment => moment with { Set = (day, time) => After(() => moment.Set(day, time), spread) },
+            SettingsDuration duration => duration with { Set = value => After(() => duration.Set(value), spread) },
             SettingsPrompt prompt => prompt with { Ask = prompt.Ask with { Done = typed => After(() => prompt.Ask.Done(typed), spread) } },
             _ => line,
         };
@@ -151,6 +158,9 @@ public static class SharedRowLines
             SettingsSubmenu submenu => submenu with { Value = Mixed },
             SettingsSearch search => search with { Value = Mixed },
             SettingsSlider slider => slider with { ValueText = Mixed },
+            SettingsSteps steps => steps with { At = -1, ValueText = Mixed },
+            SettingsMoment moment => moment with { ValueText = Mixed },
+            SettingsDuration duration => duration with { ValueText = Mixed },
             SettingsCommand command => command with { Value = Mixed },
             SettingsPrompt prompt => prompt with { Value = Mixed },
             SettingsAsk ask => ask with { Value = Mixed },
