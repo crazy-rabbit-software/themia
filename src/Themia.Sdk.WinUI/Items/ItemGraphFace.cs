@@ -45,7 +45,7 @@ public sealed partial class ItemGraphView : Grid
 /// [S-17601] [S-17602] Items with their graphs, a reusable face of the item base (the readings', a quote's): the items as the
 /// one list draws them (<see cref="List"/>, standing on the card's top edge) and each its history behind it (one graph per
 /// item, its row's box edge to edge, the last to the card's foot), or under them one plot from the rows' foot to the card's
-/// foot and both edges (the first graph; a second series in it is drawn tertiary). The items are the same items, the same
+/// foot and both edges (the first graph). The items are the same items, the same
 /// size and in the same place as without a graph: nothing of them moves for it (WR-18).
 /// </summary>
 public sealed partial class ItemGraphFace : Panel

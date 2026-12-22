@@ -1372,7 +1372,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   `Set`). On a narrow card the icon buttons give way from the last, then the buttons, then the slider;
   the main action and the switch stay (`ControlsRules`). A button that does nothing now (a stopwatch's
   Lap before it runs) is drawn in the disabled role, its glyph with it. No control takes focus ([S-800]).
-- **[S-6717]** **Chart**: one series in the accent at 2 with a 16 % wash, a second in tertiary,
+- **[S-6717]** **Chart**: one series in the accent at 2 with a 16 % wash, a second in tertiary (one of a pair in its shade, [S-20103]),
   Caution or Critical only while the reading is over its threshold (`ChartRules.Role`); a meter's bar
   is a 4 round track with its fill (`ChartBar`; a column is the same track standing up, filled from
   its foot or between two ends; a fill moves along its track by a transform, never a margin), a ring a stroke-2 arc over its track from twelve, clockwise (`ChartRing`), a gauge the
@@ -16753,7 +16753,7 @@ view (current bluetooth))". The device items below became the item base; their r
 - **[S-17601]** **An item's graph** (owner, 2026-12-08: "i want a graph there as well. one design should be the graph behind
   the widget and one design should be the graph underneath."; "same graph design should be done for the stocks and exchange
   rates widget."): a part of the item base any reading with a history reuses. Its data is plain (`ItemGraph`: a series of
-  values oldest first, optionally a second on the same scale drawn tertiary, its scale `ItemGraphScale` (Fixed Low..High, a
+  values oldest first, where each is two readings together the second's part of it ([S-20103]), its scale `ItemGraphScale` (Fixed Low..High, a
   rate's Peak never under High, a price's own Values range), its colour role, the span's slots and how many values the
   series ever had); its chart is the one chart's ([S-6750]) area line, Simple, no words (`ItemGraphs.Model`): the newest at
   the right edge, a history still filling growing in from the right, a span longer than the plot's slots folded (a rate's
@@ -16810,7 +16810,18 @@ view (current bluetooth))". The device items below became the item base; their r
   `ItemGraphTests.S20101_`.
 - **[S-17721]** **One series a reading**: a reading's graph draws what its kind reads of each point of its hub series
   (`MeterPart.GraphValue`: the first value by default), so a reading of a point's other value (an upload) or of both
-  together (a total) draws that, on the meter's own scale.
+  together (a total) draws that, on the meter's own scale; a total says its second reading's part too
+  (`MeterSource.GraphSecond`, [S-20103]).
+- **[S-20103]** **Two readings in one graph have two shades** (WR-134, owner, 2026-12-22: "the disk graph should show the
+  read and write in differnet shades for example so that you can actually see them. same for other graphs that show two
+  values combined."): the reading named first in the item's line (the disk's read, the network's download) is the graph's
+  own colour in full and stands on the foot; the second (write, upload) is the same colour at `FamilyShape.SecondShade`
+  (`ItemGraph.Second`, `ChartModel.Pair`). **Bars** stack the two in one column and an **Area** the two areas, each with its
+  line (the washes add up under the first), so the top stays the total the item says. A **Line** has no fill to read a
+  stack by: two lines, each at its own value, on the total's scale. **Candles** draw the total: a candle is one value's
+  open, high, low and close, and its two colours already say rise and fall. No legend and no label (no context in a
+  widget). A second reading not read is the first alone; a slot of several samples keeps the total's peak. The hub's points
+  carried both values already. Tests `ItemGraphTests.S20103_`.
 - **[S-17181]** **A device list's columns are one width** (owner, 2026-11-23: "the columns in the device view should also
   all get the same width"; `ItemShape.Even`, the devices'): in a Table every column but the lead's 16 takes one share of the
   row (`ItemTable.Columns(even)`), the last running to the row's end; in a List and a Column list every item's end (its

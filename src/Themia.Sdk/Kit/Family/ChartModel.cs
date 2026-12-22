@@ -44,6 +44,13 @@ public sealed record ChartModel
     public IReadOnlyList<ChartSample> Second { get; init; } = [];
 
     /// <summary>
+    /// [S-20103] <see cref="Second"/> is the other reading of a pair (a disk's writes beside its reads), one sample per sample of
+    /// <see cref="Series"/>: drawn in the chart's own role at <see cref="FamilyShape.SecondShade"/>, never tertiary. An area and
+    /// bars stack it: its values are where it ends, standing on the first's; a line draws its own values.
+    /// </summary>
+    public bool Pair { get; init; }
+
+    /// <summary>
     /// [S-20100] How many slots the plot stands for (a history's whole span), its samples standing at the right end while there
     /// are fewer; 0: a slot a sample. A column's and a candle's width and pitch are a slot's, never the samples' so far.
     /// </summary>

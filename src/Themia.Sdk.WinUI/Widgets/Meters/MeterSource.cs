@@ -155,6 +155,12 @@ public abstract class MeterSource
     /// </summary>
     public virtual double GraphValue(SeriesPoint point) => point.First;
 
+    /// <summary>
+    /// [S-20103] The second reading's part of <see cref="GraphValue"/> where the graph draws two readings together (a disk's
+    /// writes in its total): the graph draws it in its own shade. Not finite (the default): the value is one reading.
+    /// </summary>
+    public virtual double GraphSecond(SeriesPoint point) => double.NaN;
+
 
     /// <summary>
     /// [S-17190] The reading's name (owner, 2026-12-08, his sample "Memory / 16.6 of 32 GB"): the kind's own label.
