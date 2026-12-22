@@ -17801,6 +17801,10 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
 - **[S-18805]** **A kit list searched from its head** (`KitBinding.Query`, `KitSearch.Found`): the items whose title or
   subtitle holds every word (a message's sender and subject); a search that hides every item says "Nothing matches." in the
   kit's empty state, not the list's own empty sentence. Tests `HeadBaseTests.S18805_`.
+- **[S-20452]** **What is searched can be more than what is drawn** (`KitItem.Search`): an item that draws a cut or other words
+  (a copied text's first line, a notification without its app) gives the search its whole text; the search then reads that alone,
+  not the title and the subtitle. It is not cut to the kit's bounds, and never drawn or logged. Tests
+  `HeadBaseTests.S20452_`.
 - **[S-19904]** **The head over items that stand apart** (owner, 2026-12-22, WR-118: "the header is also off when there is a
   space in the items. then the header should go edge to edge without any padding"): where a kind's items are cards of
   their own (a Transparent List, Horizontal list or Grid, [S-20054]) the head has no card under it and runs edge to edge (`HeadView.EdgeToEdge`,
