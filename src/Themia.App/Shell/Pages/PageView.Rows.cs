@@ -178,21 +178,16 @@ internal sealed partial class PageView
         words.Text = title;
         words.TextTrimming = TextTrimming.CharacterEllipsis;
         words.VerticalAlignment = VerticalAlignment.Center;
-        var head = Plain(new Button
+        var line = new StackPanel
         {
-            Content = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = Fluent.Space2,
-                Padding = new Thickness(Fluent.Space3, 0, Fluent.Space3, 0),
-                Children = { UiLanguage.Mirrored(new FontIcon { Glyph = Glyphs.Back, FontSize = Fluent.IconSize }), words },
-            },
-            Height = P.BackHead,
-            Margin = new Thickness(0, 0, 0, P.HeadingGap),
-            Tag = "back#head",
-        });
-        AutomationProperties.SetName(head, Str.Common_Back.Text());
-        head.Click += (_, _) => Back();
+            Orientation = Orientation.Horizontal,
+            Spacing = Fluent.Space2,
+            Padding = new Thickness(Fluent.Space3, 0, Fluent.Space3, 0),
+            Children = { UiLanguage.Mirrored(new FontIcon { Glyph = Glyphs.Back, FontSize = Fluent.IconSize }), words },
+        };
+        var head = Head("back", Str.Common_Back.Text(), line, () => Back());
+        head.Height = P.BackHead;
+        head.Margin = new Thickness(0, 0, 0, P.HeadingGap);
         return head;
     }
 
@@ -223,21 +218,8 @@ internal sealed partial class PageView
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space1, VerticalAlignment = VerticalAlignment.Center };
         foreach (var tool in header.Tools)
         {
-            var button = Plain(new Button
-            {
-                Content = new FontIcon { Glyph = tool.Glyph, FontSize = Fluent.IconSize },
-                Width = P.Control,
-                Height = P.Control,
-                HorizontalContentAlignment = HorizontalAlignment.Center,
-                VerticalContentAlignment = VerticalAlignment.Center,
-                IsEnabled = !tool.Disabled,
-                Tag = "header#" + tool.Key,
-            });
-            ToolTipService.SetToolTip(button, tool.Name);
-            AutomationProperties.SetName(button, tool.Name);
             var run = tool.Run;
-            button.Click += (_, _) => Do(run);
-            tools.Children.Add(button);
+            tools.Children.Add(IconButton("header", tool, () => Do(run)));
         }
 
         var grid = new Grid

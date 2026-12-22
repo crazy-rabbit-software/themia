@@ -18,7 +18,7 @@ internal static class PathField
     /// <summary><paramref name="box"/> with its Browse button, as wide as the box alone.</summary>
     public static FrameworkElement End(IInputPage page, PageRow row, Control box, Action<Action<string>> browse)
     {
-        box.Padding = new Thickness(Fluent.Space3, Fluent.Space1, P.Spin + (2 * P.SpinInset), Fluent.Space1);
+        box.Padding = new Thickness(Fluent.Space3, Fluent.Space1, P.SpinRoom, Fluent.Space1);
         var button = Plain(new Button
         {
             Content = new FontIcon { Glyph = Glyphs.Folder, FontSize = Fluent.IconSize },

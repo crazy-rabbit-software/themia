@@ -114,6 +114,11 @@ internal static class CommandField
     private static Button RowButton(PageRow row, string words, string? chevron, Action? run, string tag)
     {
         var said = BodyText(words, row.Danger);
+        if (row.Disabled)
+        {
+            said.Foreground = ThemeBrush.Of("TextFillColorDisabledBrush", Colors.Gray);
+        }
+
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space2, HorizontalAlignment = HorizontalAlignment.Center };
         content.Children.Add(said);
         if (chevron is not null)

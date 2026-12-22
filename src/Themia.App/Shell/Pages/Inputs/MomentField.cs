@@ -37,7 +37,7 @@ internal static class MomentField
             PlaceholderText = MomentEntry.Typable(moment.Parts, DateOnly.FromDateTime(DateTime.Today), new TimeOnly(18, 0)),
             Width = P.ControlWide,
             MinHeight = P.Control,
-            Padding = new Thickness(Fluent.Space3, Fluent.Space1, P.Spin + (2 * P.SpinInset), Fluent.Space1),
+            Padding = new Thickness(Fluent.Space3, Fluent.Space1, P.SpinRoom, Fluent.Space1),
             VerticalContentAlignment = VerticalAlignment.Center,
             IsSpellCheckEnabled = false,
             IsEnabled = !row.Disabled,
