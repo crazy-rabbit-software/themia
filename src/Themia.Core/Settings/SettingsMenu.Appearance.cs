@@ -109,9 +109,9 @@ public static partial class SettingsMenu
             lines.Add(TokenSlider(host, key, "trackOpacity", Str.SettingsPages_Look_Track, Glyphs.Gauge, Percent));
         }
 
-        lines.Add(TokenChoice(host, key + "/rowDividers", Str.SettingsPages_Look_RowDividers, Glyphs.ListLayout,
+        lines.Add(Read(TokenChoice(host, key + "/rowDividers", Str.SettingsPages_Look_RowDividers, Glyphs.ListLayout,
             [(RowDivider.None, Str.Settings_Style_None), (RowDivider.Hairline, Str.SettingsPages_Look_DividerHairline), (RowDivider.Inset, Str.SettingsPages_Look_DividerInset)],
-            t => t.RowDividers, (t, v) => t.RowDividers = v));
+            t => t.RowDividers, (t, v) => t.RowDividers = v), reach.RowLines));
         return new SettingsSubmenu(key, Str.SettingsPages_Look_Surfaces.Text(), Glyphs.Surface, lines);
     }
 

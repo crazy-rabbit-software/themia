@@ -619,7 +619,7 @@ internal partial class FolderView
 
         // [S-17332] [S-16976] The item base's row: the list's in its density, the details' its table row; the file's icon slot
         // (loaded and primed below) in its lead.
-        var view = new ItemView(_widgetHost, details ? ItemStyle.Table : ItemDensities.Style(density), ItemBarAt.Value);
+        var view = new ItemView(_widgetHost, details ? ItemStyle.Table : ItemDensities.Style(density), ItemBarAt.Value) { Divided = index > 0 };
         view.Lead.Own = (_, _) => new Grid { Children = { icon } };
         var lead = new ItemLead(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, Key: entry.FullPath);
 
@@ -754,7 +754,7 @@ internal partial class FolderView
     private Border MoreRow(string text, Action? open)
     {
         var list = _config.Style == FolderStyle.List;
-        var view = new ItemView(_widgetHost, list ? ItemDensities.Style(_config.Density) : ItemStyle.ColumnList, ItemBarAt.Value);
+        var view = new ItemView(_widgetHost, list ? ItemDensities.Style(_config.Density) : ItemStyle.ColumnList, ItemBarAt.Value) { Divided = _plan?.Grid is null && _visuals.Count > 0 };
         view.Show(new Item("more", text, new ItemLead(open is null ? Glyphs.Info : Glyphs.OpenExternal), Muted: true), new ItemDraw([], default));
         var row = new Border { Child = view, Height = list ? _rowPitch : FolderLayout.RowHeight };
         if (open is null)

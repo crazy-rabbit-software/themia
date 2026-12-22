@@ -9985,8 +9985,19 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   too; a colour of the user's own stays theirs.
 - **[S-2139]** **Row dividers** (`FamilyLook.Rows`, `RowBlock`): none (the family's own), a hairline across the row from
   inset to inset, or one from the text edge (iOS's and macOS's inset separator), in the track's role, at the row's top
-  edge over every row but the first of its list: inside the row's height, so no size changes. `dividerOpacity` is a
+  edge over every row but the first of its list: inside the row's height, so no size changes ([S-20495]). `dividerOpacity` is a
   glass body's dividers' ([S-2123]).
+- **[S-20495]** **Row dividers reach every list of rows** (WR-136): one rule (`RowDividers`) and one drawing (`RowRule`) for the
+  kit's rows (`RowBlock`), the item base's list (`ItemList`) and the file lists' rows and details (`ItemView.Divided`): between
+  the rows of a List of any density and of a Table, over every row but the first the card shows (none under a table's column
+  titles). From inset to inset, or from the row's own text: past its lead, a table's from its title column; a kit row with an
+  item for its face the same. None in a Grid or a Horizontal list, nor where List items stand side by side ([S-16633]) or
+  apart, each on a card of its own ([S-20054]); a table's rows touch on either ground and keep theirs. Laid over the row's
+  padding, so no row's height or size changes. A fence's rows are the desktop's icons, each an item of its own, and have none.
+  Tests `RowDividersTests`.
+- **[S-20496]** **Row dividers is offered while a list draws rows** ([S-20350], `AppearanceReach.Rows`): always while the app-wide
+  background is a card, which the next list wears; under a Transparent one only while some list has rows that touch (a table, a
+  kit list, a list on a card of its own), else greyed, saying so.
 - **[S-2140]** **Grain**: a fine, fixed grain (`LookRules.Grain`, a hash of each pixel's place: the same every run) over
   a painted card's material and under its content, at `grain`.
 - **[S-2141]** **On the Appearance page** ([S-2316], [S-20351]), Karpo-style rows, one level each: **Theme and colours** (rendering;

@@ -536,6 +536,15 @@ public sealed partial class ItemList : Panel, IStatusRoom
             ? new ItemLay(_style, true, Math.Max(1, _items.Count), width / Math.Max(1, _items.Count), 0, 1, 0, 0, Themia.Sdk.Bases.TileLayout.Alone(_items.Count, width, height)) { Viewport = width }
             : ItemLayout.Lay(_style, _items.Count, width, height, _ground, _draw.Shape, _cells, Grid(), _first, Titles && _style == ItemStyle.Table && PartTitle is not null);
 
+    /// <summary>[S-2139] [S-20495] The design's divider over every row that follows another the card shows (<see cref="RowDividers.Over"/>).</summary>
+    private void Divide(ItemLay lay)
+    {
+        foreach (var box in lay.Boxes.Where(b => b.Index < _views.Count))
+        {
+            _views[box.Index].Divided = RowDividers.Over(box.Index, lay, _ground);
+        }
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsFinite(availableSize.Width) ? availableSize.Width : ItemLayout.NaturalWidth;
@@ -555,6 +564,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             sizes[box.Index] = new Size(box.Width, box.Height);
         }
 
+        Divide(lay);
         for (var i = 0; i < _views.Count; i++)
         {
             _views[i].Measure(sizes[i]);
@@ -585,6 +595,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         // [S-16639] An item a scroll brought in (or one this box holds and the measure's did not) is drawn here, and with
         // [S-17181] the ends held anew every item the card holds is measured again in its box before it is arranged.
         var late = Bring(_lay, even: true);
+        Divide(_lay);
         foreach (var box in boxes)
         {
             var view = _views[box.Index];
