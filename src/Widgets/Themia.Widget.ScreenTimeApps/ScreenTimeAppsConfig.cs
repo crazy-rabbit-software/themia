@@ -3,27 +3,27 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
 
 namespace Themia.Widget.ScreenTimeApps;
 
 /// <summary>
-/// [S-7400] [S-3350] [S-11510] The screen-time apps widget: the period, the rows a new card stands and what each app's item
-/// says. Like every screen-time config it holds no usage and no hidden apps: the history and the preferences every
+/// [S-7400] [S-3350] [S-11510] The screen-time apps widget: the period and what each app's item says; its card decides how
+/// many are seen ([S-20013]). Like every screen-time config it holds no usage and no hidden apps: the history and the preferences every
 /// screen-time widget shares live in their own file on this machine ([S-459], [S-3322]). Every property is stored; copy each
 /// in <see cref="Clone"/>.
 /// </summary>
-public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKitRows, IHasParts<ScreenTimeAppsPart>
+public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, ICardRows, IListLayout, IHasParts<ScreenTimeAppsPart>
 {
-    /// <summary>[S-11510] A new list's rows.</summary>
-    public const int DefaultRows = 5;
+    /// <summary>[S-20013] The items a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
+    public const int NaturalItems = 5;
+
+    int ICardRows.NaturalItems => NaturalItems;
 
     /// <summary>[S-3321] Day, Week (a new one's) or Month.</summary>
     public ScreenTimePeriod Period { get; set; } = ScreenTimePeriod.Week;
-
-    /// <summary>[S-11510] The items a new card stands (1..20, its natural height): the busiest apps, the last one Other when apps are left over.</summary>
-    public int Rows { get; set; } = DefaultRows;
 
     /// <summary>[S-19000] [S-7401] The parts left out; a new card leaves out Percent.</summary>
     [JsonConverter(typeof(PartsJsonConverter<ScreenTimeAppsPart>))]
@@ -50,22 +50,11 @@ public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKit
     public override WidgetConfig Clone() => new ScreenTimeAppsConfig
     {
         Period = Period,
-        Rows = Rows,
         HiddenParts = [.. HiddenParts ?? []],
     };
 
     public override IReadOnlyList<string> Repair()
-    {
-        var repairs = new List<string>();
-        repairs.AddRange(PartRules.Repair<ScreenTimeAppsPart, ScreenTimeAppsParts>(this, "screen-time apps"));
-        if (Rows != KitSizing.ClampRows(Rows))
-        {
-            repairs.Add($"screen-time apps rows {Rows} are out of range; clamped to {KitSizing.ClampRows(Rows)}");
-            Rows = KitSizing.ClampRows(Rows);
-        }
-
-        return repairs;
-    }
+        => [.. PartRules.Repair<ScreenTimeAppsPart, ScreenTimeAppsParts>(this, "screen-time apps")];
 }
 
 /// <summary>[S-19000] [S-7401] A figure of an app's item that can be left out.</summary>

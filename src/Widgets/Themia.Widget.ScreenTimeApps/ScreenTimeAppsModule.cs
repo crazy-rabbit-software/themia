@@ -45,7 +45,7 @@ public sealed class ScreenTimeAppsModule : IWidgetModule
         Add = new(AddFolderId.System, 1, 4),
     };
 
-    /// <summary>[S-11510] The rows under a day's line.</summary>
+    /// <summary>[S-11510] The items under a day's line.</summary>
     internal static WidgetSizing Sizing(ScreenTimeAppsConfig config) => ScreenTimeAppItems.Sizing(config, DayLine(config.Period));
 
     /// <summary>
@@ -54,7 +54,7 @@ public sealed class ScreenTimeAppsModule : IWidgetModule
     /// </summary>
     public static double DayLine(ScreenTimePeriod period) => ScreenTimeRules.DayLine(period) > 0 ? LineRules.BandOver : 0;
 
-    /// <summary>[S-3356] The page: the period, the rows, what each app's item says, then the shared hidden apps ([S-3323]).</summary>
+    /// <summary>[S-3356] The page: the period and the shared hidden apps ([S-3323]) on Content, what each app's item says on Layout.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);

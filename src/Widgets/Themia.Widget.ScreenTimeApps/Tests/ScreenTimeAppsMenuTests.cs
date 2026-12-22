@@ -60,7 +60,7 @@ public sealed class ScreenTimeAppsMenuTests
         => lines.SelectMany(l => l.Children is { } under ? [l, .. All(under)] : (IEnumerable<SettingsLine>)[l]);
 
     [Fact]
-    public void S3356_the_first_level_is_appearance_the_list_its_figures_then_the_shared_lines()
+    public void S3356_S20013_content_is_the_period_then_the_shared_lines_layout_the_figures()
     {
         var lines = Build(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week }, new Tracker(new ScreenTimePreferences()));
 
@@ -68,16 +68,14 @@ public sealed class ScreenTimeAppsMenuTests
             [
                 Str.Screentime_Cfg_Period.Text(),
                 "|",
-                Str.Kit_Rows.Text(),
-                "|",
                 Str.Screentime_Cfg_Hidden.Text(),
                 "|",
                 Str.WidgetsC_ScreenTime_Settings_Privacy.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
 
-        // [S-19003] Its figures are its parts, in the Details card under the looks.
-        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), lines.StyleLines[0].Text);
+        // [S-19003] Its figures are its parts, in the Details card, the Layout tab's one line.
+        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Assert.Single(lines.StyleLines).Text);
         Assert.Equal([ScreenTimeAppsStr.Screentime_Metric_Average.Text(), ScreenTimeAppsStr.Screentime_Metric_Percent.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
     }
 
@@ -106,11 +104,11 @@ public sealed class ScreenTimeAppsMenuTests
     }
 
     [Fact]
-    public void S11510_rows_are_offered_and_no_lines()
+    public void S20013_neither_rows_nor_lines_are_offered()
     {
         var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day, HiddenParts = [] };
-        Assert.Equal("5 rows", Line(Build(config, null).Lines, Str.Kit_Rows.Text()).Value);
-        Assert.DoesNotContain(Build(config, null).Lines, l => l.Text == Str.Kit_Lines.Text());
+        var lines = Build(config, null);
+        Assert.DoesNotContain(All(lines.Lines.Concat(lines.StyleLines)), l => l.Text == Str.Kit_Rows.Text() || l.Text == Str.Kit_Lines.Text());
     }
 
     [Fact]

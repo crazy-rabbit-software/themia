@@ -65,14 +65,15 @@ public sealed class ScreenTimeAppsKindTests
     [Fact]
     public void S7400_every_setting_is_stored_read_back_and_kept_by_clone()
     {
-        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Month, Rows = 8, HiddenParts = [ScreenTimeAppsPart.Average] };
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Month, HiddenParts = [ScreenTimeAppsPart.Average] };
         var json = JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig);
         var back = Assert.IsType<ScreenTimeAppsConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
         var copy = (ScreenTimeAppsConfig)back.Clone();
-        Assert.Equal((ScreenTimePeriod.Month, 8, false, true, new WidgetId("screenTimeApps")),
-            (copy.Period, copy.Rows, PartRules.Shows(copy, ScreenTimeAppsPart.Average), PartRules.Shows(copy, ScreenTimeAppsPart.Percent), back.Kind));
+        Assert.Equal((ScreenTimePeriod.Month, false, true, new WidgetId("screenTimeApps")),
+            (copy.Period, PartRules.Shows(copy, ScreenTimeAppsPart.Average), PartRules.Shows(copy, ScreenTimeAppsPart.Percent), back.Kind));
         var node = System.Text.Json.Nodes.JsonNode.Parse(json)!;
         Assert.Null(node["style"]);
         Assert.Null(node["lines"]);
+        Assert.Null(node["rows"]);
     }
 }
