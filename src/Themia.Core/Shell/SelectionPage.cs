@@ -254,6 +254,73 @@ public static class SelectionPage
     }
 
     /// <summary>
+    /// [S-20051] Background (owner, 2026-12-22, WR-126): the widget on its Card, or Transparent; Mixed while the selected
+    /// widgets differ. The one place a widget's card is taken away or given back: Appearance dresses the card it has ([S-20053]).
+    /// </summary>
+    public static SettingsChoice Ground(QuickSetOffer offer, Action<WidgetGround> pick)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        return OneOf("ground", Str.Settings_Style_BgLabel, Glyphs.Surface, offer.Ground, pick,
+            (WidgetGround.Card, Str.Shell_Ground_Card, null), (WidgetGround.Transparent, Str.Shell_Fill_Transparent, null));
+    }
+
+    /// <summary>[S-6584] Alignment: where the widgets that can align draw their content, its icon the one that holds.</summary>
+    public static SettingsChoice Align(QuickSetOffer offer, Action<ContentAlign> pick)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        var glyph = offer.Align switch
+        {
+            ContentAlign.Center => Glyphs.AlignCenter,
+            ContentAlign.Right => Glyphs.AlignRight,
+            _ => Glyphs.AlignLeft,
+        };
+        return OneOf("align", Str.Widget_Align_Label, glyph, offer.Align, pick,
+            (ContentAlign.Left, Str.Widget_Align_Left, Glyphs.AlignLeft),
+            (ContentAlign.Center, Str.Widget_Align_Center, Glyphs.AlignCenter),
+            (ContentAlign.Right, Str.Widget_Align_Right, Glyphs.AlignRight));
+    }
+
+    /// <summary>[S-6593] The background image: its file's name, Choose, and [S-20354] Remove while any selected widget has one.</summary>
+    public static SettingsSubmenu Image(QuickSetOffer offer, Action choose, Action remove)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        List<SettingsLine> lines = [new SettingsCommand("image/choose", Str.Shell_Fill_ImageChoose.Text(), null, choose)];
+        if (offer.BackgroundImage is not "")
+        {
+            lines.Add(new SettingsCommand("image/remove", Str.Shell_Fill_ImageRemove.Text(), null, remove));
+        }
+
+        return new SettingsSubmenu("image", Str.Shell_Fill_Image.Text(), Glyphs.Photo, lines)
+        {
+            Value = offer.BackgroundImage is { } image ? BackgroundImage.Name(image) : Str.Groups_Page_Mixed.Text(),
+        };
+    }
+
+    /// <summary>A choice of one the selected widgets share, or differ in (<paramref name="held"/> null: none holds, Mixed); the one that holds picks nothing.</summary>
+    private static SettingsChoice OneOf<T>(string key, Str text, string glyph, T? held, Action<T> pick, params (T Value, Str Name, string? Glyph)[] options)
+        where T : struct, Enum
+        => new(key, text.Text(), glyph,
+        [
+            .. options.Select(o =>
+            {
+                var holds = held is { } now && EqualityComparer<T>.Default.Equals(now, o.Value);
+                return new SettingsRadio(key + "/" + o.Value, o.Name.Text(), holds, () =>
+                {
+                    if (!holds)
+                    {
+                        pick(o.Value);
+                    }
+                })
+                {
+                    Glyph = o.Glyph,
+                };
+            }),
+        ])
+        {
+            Value = held is null ? Str.Groups_Page_Mixed.Text() : null,
+        };
+
+    /// <summary>
     /// [S-20064] The lines of the Appearance tab for <paramref name="offer"/>, in order, each with whether it reaches a selected
     /// widget as it is now. A line of something the widgets do not have (items, an alignment, a scale) is not there; one whose
     /// deciding setting, Background, stands on the Layout tab is there and greyed.

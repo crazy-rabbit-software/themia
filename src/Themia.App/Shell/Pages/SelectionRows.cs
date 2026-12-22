@@ -97,7 +97,7 @@ internal static class SelectionRows
                 // [S-20051] [S-20067] What the widget stands on is every page's, the first line, before its looks and their lines.
                 SelectionSection.Style =>
                 [
-                    Ground(offer, commands),
+                    PageRows.Of(SelectionPage.Ground(offer, ground => commands.SetGround?.Invoke(ground))),
                     .. offer.HasLooks ? Style(model, commands, widget, baseLine) : PageRows.Of(widget?.StyleLines ?? [], "style/w"),
                 ],
                 _ => Appearance(offer, commands),
@@ -215,35 +215,6 @@ internal static class SelectionRows
     }
 
     /// <summary>
-    /// [S-20051] Background (owner, 2026-12-22, WR-126): the widget on its Card, or Transparent; Mixed while the selected
-    /// widgets differ. The one place a widget's card is taken away or given back: Appearance dresses the card it has ([S-20053]).
-    /// </summary>
-    private static PageRow Ground(QuickSetOffer offer, SelectionCommands commands)
-    {
-        (WidgetGround Value, string Name)[] grounds =
-        [
-            (WidgetGround.Card, Str.Shell_Ground_Card.Text()),
-            (WidgetGround.Transparent, Str.Shell_Fill_Transparent.Text()),
-        ];
-        return new PageRow("ground", SettingsRowKind.Choice)
-        {
-            Text = Str.Settings_Style_BgLabel.Text(),
-            Icon = PageRows.IconOf(Glyphs.Surface, null),
-            IconKey = Glyphs.Surface,
-            Value = offer.Ground is { } held ? grounds.Single(g => g.Value == held).Name : Mixed,
-            Rows =
-            [
-                .. grounds.Select(g => new PageRow("ground/" + g.Value, SettingsRowKind.Radio)
-                {
-                    Text = g.Name,
-                    Holds = offer.Ground == g.Value,
-                    Run = () => commands.SetGround?.Invoke(g.Value),
-                }),
-            ],
-        };
-    }
-
-    /// <summary>
     /// [S-2378] [S-2379] [S-2380] Style: every look as a picture of the widget in it (<see cref="StyleGallery"/>), its option
     /// row picking it as the Style picker did (the style through <see cref="SelectionCommands.SetStyle"/>; the base through
     /// the module's own base line, or the shared one setting every holder); under them what the look held draws ([S-3719]).
@@ -335,7 +306,7 @@ internal static class SelectionRows
         {
             var row = l.Line switch
             {
-                AppearanceLine.Align => AlignRow(offer, commands),
+                AppearanceLine.Align => PageRows.Of(SelectionPage.Align(offer, to => commands.SetAlign?.Invoke(to))),
                 AppearanceLine.Background => BackgroundRow(offer, commands),
                 AppearanceLine.Items => ItemsRow(offer, commands),
                 AppearanceLine.ItemText => ItemTextRow(offer, commands),
@@ -346,35 +317,6 @@ internal static class SelectionRows
             return l.Works ? row : row with { Disabled = true, Caption = Str.Shell_Ground_NeedsCard.Text() };
         }),
     ];
-
-    private static PageRow AlignRow(QuickSetOffer offer, SelectionCommands commands)
-    {
-        (ContentAlign Value, string Glyph, Str Name)[] align =
-        [
-            (ContentAlign.Left, Glyphs.AlignLeft, Str.Widget_Align_Left),
-            (ContentAlign.Center, Glyphs.AlignCenter, Str.Widget_Align_Center),
-            (ContentAlign.Right, Glyphs.AlignRight, Str.Widget_Align_Right),
-        ];
-        var at = Array.FindIndex(align, o => o.Value == offer.Align);
-        return new PageRow("align", SettingsRowKind.Choice)
-        {
-            Text = Str.Widget_Align_Label.Text(),
-            Value = at >= 0 ? align[at].Name.Text() : Mixed,
-            Icon = PageRows.IconOf(at >= 0 ? align[at].Glyph : Glyphs.AlignLeft, null),
-            IconKey = at >= 0 ? align[at].Glyph : Glyphs.AlignLeft,
-            Rows =
-            [
-                .. align.Select(o => new PageRow("align/" + o.Value, SettingsRowKind.Radio)
-                {
-                    Text = o.Name.Text(),
-                    Icon = PageRows.IconOf(o.Glyph, null),
-                    IconKey = o.Glyph,
-                    Holds = offer.Align == o.Value,
-                    Run = () => commands.SetAlign?.Invoke(o.Value),
-                }),
-            ],
-        };
-    }
 
     /// <summary>[S-20053] The card's colour: no Transparent here, that is Background's on the Layout tab.</summary>
     private static PageRow BackgroundRow(QuickSetOffer offer, SelectionCommands commands) => new("background", SettingsRowKind.Colour)
@@ -401,34 +343,13 @@ internal static class SelectionRows
     };
 
     /// <summary>[S-6593] The background image, under the content; Windows' picker chooses one.</summary>
-    private static PageRow ImageRow(QuickSetOffer offer, SelectionCommands commands)
-    {
-        var image = offer.BackgroundImage;
-        return new PageRow("image", SettingsRowKind.Expander)
-        {
-            Text = Str.Shell_Fill_Image.Text(),
-            Value = image is null ? Mixed : BackgroundImage.Name(image),
-            Icon = PageRows.IconOf(Glyphs.Photo, null),
-            IconKey = Glyphs.Photo,
-            Rows =
-            [
-                new PageRow("image/choose", SettingsRowKind.Action)
-                {
-                    Text = Str.Shell_Fill_ImageChoose.Text(),
-                    Run = () => _ = FolderBrowse.PickFileAsync(BackgroundImage.Extensions, path => commands.SetBackgroundImage?.Invoke(path)),
-                },
-                new PageRow("image/remove", SettingsRowKind.Action)
-                {
-                    Text = Str.Shell_Fill_ImageRemove.Text(),
-                    Disabled = image is { Length: 0 },
-                    Run = () => commands.SetBackgroundImage?.Invoke(string.Empty),
-                },
-            ],
-        };
-    }
+    private static PageRow ImageRow(QuickSetOffer offer, SelectionCommands commands) => PageRows.Of(SelectionPage.Image(
+        offer,
+        () => _ = FolderBrowse.PickFileAsync(BackgroundImage.Extensions, path => commands.SetBackgroundImage?.Invoke(path)),
+        () => commands.SetBackgroundImage?.Invoke(string.Empty)));
 
-    /// <summary>[S-6531] The widgets' own content scale, a number on the stored grain.</summary>
-    private static PageRow ScaleRow(QuickSetOffer offer, SelectionCommands commands) => new("scale", SettingsRowKind.Number)
+    /// <summary>[S-6531] The widgets' own content scale, a slider on the stored grain ([S-20123]).</summary>
+    private static PageRow ScaleRow(QuickSetOffer offer, SelectionCommands commands) => new("scale", SettingsRowKind.Range)
     {
         Text = Str.Widget_Scale_Label.Text(),
         Value = offer.Scale is { } scale ? ScaleText(scale) : Mixed,
