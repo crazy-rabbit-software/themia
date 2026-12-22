@@ -1,4 +1,5 @@
 using Themia.App.Services.Files;
+using Themia.Core.Files;
 using Themia.Core.Widgets;
 
 namespace Themia.Sdk.WinUI;
@@ -22,6 +23,13 @@ public interface IFolders
     /// calling (UI) thread when something in it changes, or an in-app file operation touched it. Dispose to stop.
     /// </summary>
     IFolderWatch Watch(string path, Action changed, bool subfolders = false, bool namesOnly = false);
+
+    /// <summary>
+    /// [S-20264] The files a query finds, searched for off the UI thread and searched again as they change;
+    /// <paramref name="changed"/> runs on the calling (UI) thread when a search starts and when one ends. One search serves every
+    /// widget asking for the same. Dispose to stop. Never throws.
+    /// </summary>
+    IFileQuery Find(FileQuery query, Action changed);
 
     /// <summary>[S-1325] The repository <paramref name="folder"/> is in and its status, or null when it is in none (or there is no git).</summary>
     Task<GitRepoStatus?> GitStatusAsync(string folder);

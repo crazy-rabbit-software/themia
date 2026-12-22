@@ -73,6 +73,8 @@ internal sealed class HostFolders : IFolders
     public IFolderWatch Watch(string path, Action changed, bool subfolders = false, bool namesOnly = false)
         => FolderWatch.Start(path, changed, subfolders, namesOnly);
 
+    public IFileQuery Find(FileQuery query, Action changed) => FileQueries.Open(query, changed);
+
     public Task<GitRepoStatus?> GitStatusAsync(string folder) => GitStatus.GetAsync(folder);
 
     public Task<IReadOnlyList<ShellNewTemplate>> NewFileTemplatesAsync() => ShellNewTemplates.GetAsync();
