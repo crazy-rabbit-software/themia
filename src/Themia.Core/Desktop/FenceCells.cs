@@ -162,6 +162,15 @@ public static class FenceCells
     }
 
     /// <summary>
+    /// [S-20510] The box a card at <paramref name="rect"/> is painted in: fitted into its sizing (<see cref="SizeFit.Shown"/>), and a
+    /// rolled-up one its head's rows of that. Rolled up its width alone is fitted: fitted to its head's height first, a card
+    /// whose head stands at the foot lost the foot it keeps and was drawn at the top of its box, where nothing was hit.
+    /// </summary>
+    public static FracRect Painted(FracRect rect, SizeLimits? limits, WidgetConfig config, ScreenMetrics screen, double scale = 1)
+        => Standing(SizeFit.Shown(rect, limits is not null && RollUps.IsUp(config) ? limits with { Height = limits.Height with { Min = rect.H, Max = rect.H }, Follow = null } : limits, screen),
+            config, screen, scale);
+
+    /// <summary>
     /// [S-13012] What a gesture that ended at <paramref name="landed"/> (the box the card stood in, <see cref="Standing(FracRect, WidgetConfig, GridSpace, double)"/>)
     /// stores for <paramref name="widget"/>: a rolled-up one keeps its stored height, the open one it unrolls to (a move or a
     /// resize of its head moves it or makes it wider), over its head where that stands at the foot ([S-20292]); every other

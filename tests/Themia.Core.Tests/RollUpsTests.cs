@@ -200,6 +200,28 @@ public sealed class RollUpsTests
         Assert.Equal(open.H, widget.Rect.H, 9);
     }
 
+    [Theory]
+    [InlineData(HeadPlace.Top)]
+    [InlineData(HeadPlace.Bottom)]
+    public void S20510_rolled_up_a_card_is_painted_where_it_is_hit(HeadPlace place)
+    {
+        // As the desktop asks: the stored box, and the limits its card takes (its head's rows tall while rolled up).
+        var open = Grid.Frac(new CellBox(10, 10, 30, 20));
+        var config = new Listed { Head = Up(place) };
+        var own = new SizeLimits(new AxisLimits(5.0 / Grid.Cols, 40.0 / Grid.Cols, Grid.Cols), new AxisLimits(5.0 / Grid.Rows, 40.0 / Grid.Rows, Grid.Rows));
+        var limits = FenceCells.Standing(own, config, Screen);
+        var stands = FenceCells.Standing(open, config, Grid);
+        Assert.True(Lattice.Same(stands, FenceCells.Painted(open, limits, config, Screen)));
+
+        // Moved, it is asked for in the box it stands in already.
+        Assert.True(Lattice.Same(stands, FenceCells.Painted(stands, limits, config, Screen)));
+
+        // Its width is fitted still, and an open one's whole box is.
+        Assert.Equal(40.0 / Grid.Cols, FenceCells.Painted(open with { W = 60.0 / Grid.Cols }, limits, config, Screen).W, 9);
+        config.Head.RolledUp = false;
+        Assert.Equal(40.0 / Grid.Rows, FenceCells.Painted(open with { H = 60.0 / Grid.Rows }, own, config, Screen).H, 9);
+    }
+
     [Fact]
     public void S20291_a_fences_icons_stand_over_a_title_bar_at_the_foot_and_from_the_top_without_one()
     {
