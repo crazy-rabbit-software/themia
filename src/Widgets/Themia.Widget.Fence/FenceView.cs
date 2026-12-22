@@ -150,8 +150,8 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     private IDesktopFences Fences => _host.DesktopItems.Fences;
 
     /// <summary>
-    /// [S-13040] The title bar's height and an icon box, in DIPs: the host's for the fence's display (whole grid rows, a desktop
-    /// icon's box on the grid); [S-14263] in a picture the same on the card's grid (<see cref="FenceGrid.OnGrid"/>), so its
+    /// [S-13040] The title bar's height and an icon box, in DIPs: the host's for the fence's display (whole grid rows, the box of
+    /// the fence's own item size and style, [S-19950]); [S-14263] in a picture the same on the card's grid (<see cref="FenceGrid.OnGrid"/>), so its
     /// body starts on a grid line and its boxes are whole cells, as on the desktop.
     /// </summary>
     private FenceCellsDip Cells
@@ -163,7 +163,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
                 return Fences.Cells(id);
             }
 
-            var (title, box) = FenceGrid.OnGrid(DesktopCell.Grid(DesktopCell.Current), ItemGrids.Of(this));
+            var (title, box) = FenceGrid.OnGrid(ItemLook.Cell, ItemGrids.Of(this));
             return new FenceCellsDip(title, box);
         }
     }

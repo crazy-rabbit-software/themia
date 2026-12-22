@@ -1,6 +1,6 @@
 # Fence (fence)
 
-The module `fence` ([S-6911]). Its tags are [S-10900]..[S-10999], this file's alone; the root `SPEC.md` holds the
+The module `fence` ([S-6911]). Its tags are [S-10900]..[S-10999], [S-19955] and [S-19956], this file's alone; the root `SPEC.md` holds the
 host's sections, the desktop's rules for fences among them (FENCES, [S-13000]..[S-13014]).
 
 Stardock Fences' feature, not its look (the owner, 2026-11-19: "think about how we could integrate something like fences
@@ -10,7 +10,7 @@ it"): a box of real desktop items with a title bar of its own.
 Owning files: everything in this folder. Tests: `Tests/FenceTests.cs` (run by `tests/Themia.Modules.Tests`); the rules
 it stands on are Core's and the SDK's (`DesktopFencesTests`, `FenceGridTests`, `FenceRulesTests`, `DesktopFileUndoTests`).
 
-A fence is a region of the desktop icon grid (the owner, 2026-11-19: "the fence should basically just be a helper to align
+A fence is a region of the desktop's grid (the owner, 2026-11-19: "the fence should basically just be a helper to align
 the icon on the underlying engine without this transition in between", root [S-13040]..[S-13044]): its items are the
 desktop's own icons, laid by the host on the cells of its body; the view draws its title bar and what is no desktop icon.
 
@@ -19,19 +19,20 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   up (`RolledUp`, [S-13012]: no height, each layout keeps its open box), the first row its body shows (`Scroll`, [S-13043]),
   its standing sort (`Sort`, null for as placed, [S-13013]), its rules for new items (`Rules`, [S-13004]) and how its title
   bar rolls it up (`RollUpOnClick`, `HoverPeek`, both on in a new fence), what it shows (`Source`, [S-13022]) and a search's
-  query (`Query`: folder, recency, count, [S-13023]). A clone copies all of it, the lists anew. Tests `FenceTests.S10900_`.
+  query (`Query`: folder, recency, count, [S-13023]), and its own item style and size (`IconLayout`, `IconSize`, root
+  [S-19950]: the name below and Medium in a new fence and in a stored one that names none). A clone copies all of it, the lists anew. Tests `FenceTests.S10900_`.
 - **[S-10901]** **Its size is the user's** (the kind's sizing, relaxed, [S-12411]): at least two icon boxes across and one
   under its title bar, naturally the size that shows six items without scrolling (`FenceGrid.Around`), both its title bar
   and its boxes on the grid's whole cells as a picture lays them (`FenceGrid.OnGrid`, [S-14500]: 160 x 130 and 240 x 230
-  with the medium icons), as large as the work area holds, every cell between ([S-14501]); on the desktop the host lays
+  at Medium with the name below; its own item size and style, never the desktop's, root [S-19950]), as large as the work area holds, every cell between ([S-14501]); on the desktop the host lays
   it to whole boxes ([S-13040]). Rolled up its sizing is the same (its
   layouts keep its open box, [S-13012]); the host stands it in that box's title bar rows (`FenceGrid.TitleCells`, three on
   every display) and a gesture on it takes those rows' height alone, its width as it was. It joins no widget it touches (`WidgetTraits.NeverJoins`): its title bar is its own edge. The title bar
   is the card's top edge (`IWidgetTopEdge`): the card adds no inset above it. Its tile is in Add widget's Files, beside the
   desktop icon. Tests `FenceTests.S10901_`, `FenceTests.S10901_S14501_`.
-- **[S-10902]** **Its body is cells of the desktop icon grid** (`FenceGrid.Layout`, the SDK's one layout, tested in
-  `FenceRulesTests`): under the title bar (`IDesktopFences.Cells`: whole grid rows, and one desktop icon's box on the widget
-  grid of the fence's display, [S-5593], [S-11875]) the items stand in reading order, as many to a row as the body holds,
+- **[S-10902]** **Its body is cells on the desktop's grid** (`FenceGrid.Layout`, the SDK's one layout, tested in
+  `FenceRulesTests`): under the title bar (`IDesktopFences.Cells`: whole grid rows, and the icon box of the fence's own item
+  size and style on the widget grid of its display, root [S-19950], [S-11875]) the items stand in reading order, as many to a row as the body holds,
   box against box from the body's corner, with nothing round them ([S-13019]). On the desktop they are the desktop's icons,
   laid there by the host ([S-13040]); the view draws only what is no desktop icon (a search's files, a picture's items) in
   the same cells. More items than it shows: whole rows from its scroll, the mouse wheel a row a notch, a thin thumb at the
@@ -41,7 +42,8 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   items, `ItemMark`), so the room of an empty fence stands under it as whole rows, as a list's empty sentence is its first
   row; before, it stood in the middle of the whole body. Renders `--render widget fence --state empty --sizes range`.
 - **[S-10903]** **An item is a desktop icon**: on the desktop each item is the desktop's own icon card ([S-13042]), so its
-  icon, name, highlight, hover, focus cue, cut and hidden fades are a free icon's, exactly. What the fence draws itself (a
+  icon, name, highlight, hover, focus cue, cut and hidden fades are a free icon's, drawn at the
+  fence's own item size and style (root [S-19951]). What the fence draws itself (a
   search's files, a picture's items) looks the same: the shell's icon with its overlay ([S-5512], at the display's pixels,
   [S-5563]) over its name in two lines, the highlight on the whole box in the desktop icon's palette
   (`SelectionLook.DesktopIcon`), its white wash in black on a light card (`SelectionLook.DesktopIconOver`, [S-13019]), its
@@ -98,15 +100,23 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   extensions (asked, "pdf, docx"), Name contains (asked), under a note saying new desktop items that match arrive here (a
   collecting fence: that every match stands here; a search fence: that every matching file of its place is shown, the
   files staying where they are; the page is then "Which items").
+- **[S-19956]** **Its item style and size are its own** (owner, 2026-12-22, WR-123: "fences themselves should not follow the
+  desktop icon size or style anymore. they should have their own."; the desktop's rules are root [S-19950]..[S-19954]): stored
+  by name (`iconLayout`, `iconSize`), copied by a clone, a number that names none a new fence's, said. Its sizing, the cells it
+  draws and the icons it holds are of the cell they make (`DesktopLook.Of`), whatever the desktop's icons are. Tests
+  `FenceTests.S19956_`.
+- **[S-19955]** **Its Style tab** is every list's (owner, 2026-12-22: "fences should also get this structure"): Item style (Icon
+  and name, Name beside icon, Icon only) and under it the items' size (Small, Medium, Large), the shared lines
+  (`ItemMenuLines.IconLayout`, `ItemMenuLines.IconSize`). Tests `FenceTests.S19955_`.
 - **[S-10915]** **Pictures** ([S-11850]): the sample is a fence named "Work" with six of the sample desk's items (names on
   no disk, so the shell draws their type's icons, the same on every machine), drawn in its cells as the desktop's icons are.
   Debug renders' states (`--render widget Fence --state …`): `sample`, `empty`, `selected`, `inactive`, `title`, `rolledUp`,
-  `many` (its thumb), `cut`, `sorted`. The fence on the desktop beside free icons, its icons laid by Core over the grid:
+  `many` (its thumb), `cut`, `sorted`, each in the item style and size of its `--config`. The fence on the desktop beside free icons, its icons laid by Core over the grid:
   `--render drag` (`drag-fences-*`).
 - **[S-10916]** **Stored whole**: the config round-trips through the state file (the sort and the file types by name);
   a new one is as placed, rolls up on a click, peeks, and has no rule. Tests `FenceTests.S10916_`.
 - **[S-10917]** **Load repair**: a null item list or rule set is empty and the title is cleaned and cut, each said; the
-  items' keys, a repeat across fences and a free twin are the desktop's load rules ([S-13002]). Tests `FenceTests.S10917_`.
+  item style or size that is none is a new fence's ([S-19956]); the items' keys, a repeat across fences and a free twin are the desktop's load rules ([S-13002]). Tests `FenceTests.S10917_`.
 - **[S-10918]** **Which items stand in a fence is the arrangement** ([S-13010]): moving items in or out is one undo step
   that puts every icon back where it stood, free or on its fence's cell, and its redo does it again. Tests `FenceTests.S10918_`.
 - **[S-10919]** **A removed fence's undo** brings it back with its items on their cells ([S-13009]). Tests `FenceTests.S10919_`.
