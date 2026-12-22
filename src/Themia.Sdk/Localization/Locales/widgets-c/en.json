@@ -1,4 +1,5 @@
 {
+  "$englishOnly": ["widgetsC.shortcuts.layoutEditor.opens"],
   "widgetsC.power.verb.shutdown": "shut down",
   "widgetsC.power.verb.restart": "restart",
   "widgetsC.power.verb.sleep": "sleep",
@@ -45,6 +46,7 @@
   "widgetsC.shortcuts.layoutEditor.gone.message": "The shortcut it belonged to is gone. Close this window.",
   "widgetsC.shortcuts.layoutEditor.name.desc": "What the shortcut is called",
   "widgetsC.shortcuts.layoutEditor.panes": "Panes · {apps}",
+  "widgetsC.shortcuts.layoutEditor.opens": "Opens",
   "widgetsC.shortcuts.layoutEditor.emptyPane": "Choose what opens here",
   "widgetsC.shortcuts.layoutEditor.reuse": "Move it if it is already open",
   "widgetsC.shortcuts.layoutEditor.folderPlaceholder": "C:\\Folder",

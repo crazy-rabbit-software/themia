@@ -17,9 +17,10 @@ using Windows.Graphics;
 namespace Themia.App.Shell.Gallery;
 
 /// <summary>
-/// [S-1411] Debug only: <c>Themia.exe --render layout-editor &lt;out.png&gt; [waitMs] [--empty]</c> draws the app-layout
+/// [S-1411] Debug only: <c>Themia.exe --render layout-editor &lt;out.png&gt; [waitMs] [--empty] [--choose]</c> draws the app-layout
 /// editor off-screen over a demo state that is never saved, once it has settled ([S-15900]) and <c>waitMs</c> after that
-/// when asked (a time on purpose: a moment of its opening; none by default), then exits. <c>--empty</c> shows a fresh one-pane layout.
+/// when asked (a time on purpose: a moment of its opening; none by default), then exits. <c>--empty</c> shows a fresh one-pane layout,
+/// <c>--choose</c> the last pane chosen and what it opens standing open.
 /// Nothing is launched and no window but its own is touched.
 /// </summary>
 internal static class LayoutEditorRender
@@ -27,10 +28,11 @@ internal static class LayoutEditorRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "layout-editor",
-        "<out.png> [waitMs] [--empty]",
+        "<out.png> [waitMs] [--empty] [--choose]",
         """
         the app-layout editor over a demo state that is never saved: a desktop icon's three-pane layout "Morning" [S-1411] [S-1405];
-        drawn once it has settled; waitMs: that long after (a moment on purpose); --empty: a fresh one-pane layout. Nothing is launched
+        drawn once it has settled; waitMs: that long after (a moment on purpose); --empty: a fresh one-pane layout;
+        --choose: the last pane chosen, its Opens standing open. Nothing is launched
         """,
         RunAsync);
 
@@ -75,6 +77,18 @@ internal static class LayoutEditorRender
 
             editor.DebugShow(itemId);
             await RenderHarness.SettleAsync(editor.DebugRoot, Path.GetFileName(outPath)).ConfigureAwait(true);
+            if (run.Has("--choose"))
+            {
+                editor.DebugChooseLast();
+                await RenderHarness.SettleAsync(editor.DebugRoot, "the last pane chosen").ConfigureAwait(true);
+                if (!editor.DebugOpenKinds())
+                {
+                    throw new InvalidOperationException("the chosen pane's rows are not on the page");
+                }
+
+                await RenderHarness.SettleAsync(editor.DebugRoot, "its Opens open").ConfigureAwait(true);
+            }
+
             if (wait > 0)
             {
                 // A time on purpose: the moment after it settled that the command line asked to see.

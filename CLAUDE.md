@@ -101,7 +101,7 @@ Themia.exe --render layouts <outDir> [--displays WxH@scale,..]   # the ready-mad
            # screens (default 2560x1440@1, 1920x1080@1, 1920x1080@1.25, 1366x768@1, 3440x1440@1, 3840x2160@1.5): a fresh first-run state
            # on a real host and one stand-in display, the seed bound by the fit, the sample machine; <view>-<w>x<h>@<scale>.png
            # (transparent where no card is) and layouts.json, each widget's cells and whether it is wholly inside the area [S-19613]
-Themia.exe --render layout-editor <out.png> [waitMs] [--empty]
+Themia.exe --render layout-editor <out.png> [waitMs] [--empty] [--choose]   # --choose: the last pane chosen, its Opens open
 Themia.exe --render showcase-views [<statePath>]   # one view per widget kind at its min, natural and max; quit Themia first
 Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a store scene: a whole desktop of widgets
            # to one PNG of exactly screen × scale px (default 2) [S-1074]; store/capture.ps1 draws every scene of store/scenes.json
@@ -187,7 +187,7 @@ src/Themia.Sdk.WinUI/  the widget SDK, WinUI: IWidgetModule, IWidgetHost (+ IShe
                    RotatedBox; Modules/: the host's contracts (IWidgetHost's members, among them the file shell's:
                    FileIcons, FileClipboard, Folders, FileOps, ExplorerMenus, RecentFiles, AppLayouts, Streams; DesktopItems with its
                    Fences, IDesktopFences;
-                   SettingsHost for a module's menu lines); Shell/: FluentLayout (the layout editor's rows), ColorChoice, PlaceSearch,
+                   SettingsHost for a module's menu lines); Shell/: ColorChoice, PlaceSearch,
                    MenuArtIcons, FolderBrowse, ScreenTimeMenuLines, SkyPlaceRows. References Themia.Sdk only, never Core. What
                    needs Win32 (eyedropper, file icons, geocoder, the OLE drop target, the shell's file operations and menus)
                    is the host's, behind those contracts or installed at start (App()).
@@ -501,8 +501,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   into sight as little as it takes, gliding, as Karpo's (`PageReveal`, [S-2347]); and no line acts
   on "the selected" view, display or account; the Appearance page opens on a live preview of real cards
   ([S-2311]); the styles are Karpo's palettes plus Liquid glass, a card material drawn from Core's values
-  (`DesignPresets`, `LiquidGlass`, [S-2122], [S-2123]). `FluentLayout` (`SettingsCard` rows) is
-  only the app-layout editor's, Themia's one window.
+  (`DesignPresets`, `LiquidGlass`, [S-2122], [S-2123]). The app-layout editor, Themia's
+  one window, is a `PageView` too ([S-20485]).
 - **View links** (SPEC "VIEW-LINKS", [S-3300]..[S-3311], [S-11900]..[S-11958]; docs/WIDGET-KIT.md 19):
   what is pointed at in one widget lights the same thing in the others of the view. A kind declares what it
   publishes and follows in its descriptor (`WidgetDescriptor.Links`, a `LinkUse`; its code names exactly

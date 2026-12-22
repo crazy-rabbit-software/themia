@@ -15,11 +15,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- SettingsCard, the rows FluentLayout builds the app-layout editor from ([S-1540], [S-1411]). -->
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Themia.Sdk\Themia.Sdk.csproj" />
   </ItemGroup>
 

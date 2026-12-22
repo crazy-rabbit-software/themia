@@ -46,16 +46,6 @@
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!--
-      SettingsCard: the exact control Windows 11's Settings is drawn with ([S-1540]), the app-layout
-      editor's rows ([S-1411]). Taken rather than re-drawn because a hand-made copy drifts from
-      Windows on hover, press and narrow-width wrapping. Proven Native-AOT clean: publishes under
-      IlcTreatWarningsAsErrors.
-    -->
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
-  </ItemGroup>
-
   <!--
     A Debug Native AOT build (publish.ps1 -Configuration Debug, where the render flags run) has the
     ILCompiler interpret static constructors at compile time, as -O does for Release. Without it the
