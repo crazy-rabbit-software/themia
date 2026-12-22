@@ -518,6 +518,33 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   person) does what that item's click does; a click anywhere else on the card (its head, the room under the last item,
   a message, the face with nothing to show) opens nothing. Not asked and left as they are: an item's menu lines and the
   other widgets whose card opens what it is about (the meters' Task Manager, a drive's folder, the weather's forecast).
+- **WR-114 How compact a list is has its own menu under the style.** 2026-12-22, unasked, as the first of four points
+  "for contacts and related lists:": "-how compact a style is should be its own menu under the style if applicable"
+  Meaning: the style picker no longer holds the density as styles of its own (Dense list, List, Compact list); where a
+  style comes in several densities, Density is its own line under the style. My reading, not his words: "under the
+  style" is the Style tab, right under the looks; "if applicable" is a list of rows (a grid has a size instead, a table
+  one row height).
+- **WR-115 Style and Appearance want better names in the settings.** 2026-12-22, the second point: "-how could we rename
+  style and appearance to be more fitting in settings?"
+  Open the day it was said: a question to me, not an order. Names are proposed to him; no tab is renamed until he picks.
+- **WR-116 A grid's items are the size of desktop icons, with their size selector.** 2026-12-22, the third point: "-the
+  grid items should be redesigned, the should have the same size as the desktop icons (including the size selector that
+  the ones on the desktop have as well)"
+  Meaning: an item in a grid stands in the desktop icon's cell, and the grid has the desktop's size choice (Small, Medium,
+  Large). My reading, not his words: the size is the widget's own setting, not the desktop's one size.
+- **WR-117 A list picks its kind first, then its item style.** 2026-12-22, the fourth point: "-actually, for the list
+  items first you should select what kind of list: e.g. List, Grid, Table, Vertical List, and then you should be able to
+  select the item style, like Icon only, etc... (or the columns that are shown for example)" and, for all four: "implement
+  this for the contacts only first. so that i can take a look and see how it is."
+  Meaning: the first choice is the kind of list; what an item of that kind looks like is chosen after it (a grid's Icon
+  only, a table's columns). Built for Contacts alone until he has looked. Open: what "Vertical List" is beside "List";
+  asked, nothing is built for it until he says.
+- **WR-118 A header over items with a gap runs edge to edge.** 2026-12-22, while the four points were being built: "the
+  header is also off when there is a space in the items. then the header should go edge to edge without any padding"
+  Meaning: where a list's items stand apart (the gap between items is on, each item a card of its own), the header has
+  no side padding: its title begins on the card's left edge, its search icon ends on the right edge and its line runs
+  from edge to edge, in line with the items' cards. My reading, not his words: without the gap the header keeps its
+  inset, as the fence's has.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
