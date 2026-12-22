@@ -23,6 +23,19 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
     public const double BoxDrop = 0.011;
 
     /// <summary>
+    /// [S-20455] The face the platform's box is set to for words XAML draws in <paramref name="face"/> (<see cref="InkMeter.FaceOf"/>) at <paramref name="fontSize"/>, and
+    /// what is added to their tracking. The box knows the variable font by its family alone: an optical size's own name ("Segoe UI
+    /// Variable Text") draws as plain Segoe UI. That is the words' look at 14, but thinner and narrower than a Caption's words
+    /// (a folder tile's name went from 45 to 44 wide and lost weight as its rename opened). A Caption's box takes the family itself, whose
+    /// default stands a little wider than the words, and draws it closer by as much: measured on the renders at 150 %, its ink begins and
+    /// ends on the same pixels across (down, it still stands a pixel high there).
+    /// </summary>
+    public static (string Face, int Tracking) BoxFace(string face, double fontSize)
+        => fontSize <= FamilyType.Caption.FontSize && (face ?? string.Empty).StartsWith(VariableFamily, StringComparison.OrdinalIgnoreCase) ? (VariableFamily, -12) : (face ?? string.Empty, 0);
+
+    private const string VariableFamily = "Segoe UI Variable";
+
+    /// <summary>
     /// [S-15793] How far the box's text moves down to stand on its words' baseline (WR-12: "An inline input stands in exactly
     /// the box of what it replaces"; WR-111: "the add task button input field changes the font type when clicked"): the
     /// platform's box stands its baseline at its face's own ascent under its top, the words' line at the share of their line
@@ -181,7 +194,8 @@ public readonly record struct InlineFit(double Height, double TextInset, bool Wr
 
         foreach (var part in rest)
         {
-            if (words is { } w && part == w)
+            // [S-20456] Under the card's foot nothing is seen: a long list builds rows ahead there, more or fewer by how it was scrolled.
+            if ((words is { } w && part == w) || part.Y >= restCard.Height)
             {
                 continue;
             }

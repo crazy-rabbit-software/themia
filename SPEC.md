@@ -1333,8 +1333,14 @@ module author's guide is docs/WIDGET-KIT.md 16.
   closing gives the title back; the check judges each open, typed in and closed again (filtered rows: each row drawn on a
   row's place; a list's foot, its add row, stays drawn while rows are shown, where it stood on the card's foot ([S-3850]),
   never moved or dropped: `InlineFit.FootKey`), and the head's title renamed in place.
-  **[S-20451]** It judges the head of every kind that has one, on the sample machine (this PC's processes and adapters move between two
+- **[S-20451]** It judges the head of every kind that has one, on the sample machine (this PC's processes and adapters move between two
   drawings); a kind whose preview lists no such state has its head driven by the check itself.
+- **[S-20455]** **A Caption's box draws its words' face** (a folder tile's name renamed in place): the platform's box does not know the
+  variable font's optical sizes by their names and drew plain Segoe UI, thinner and narrower than the name; it is set to the family itself, 12
+  thousandths closer (`InlineFit.BoxFace`), and its box is the name's (at 150 % its letters still stand a pixel high). A name cut in its tile opens whole from its start, in the room the
+  tile gives a name, the rest a scroll away. The check renames the first name drawn whole. Tests `InlineFitTests.S20455_`.
+- **[S-20456]** What a list has built ahead under the card's foot is not judged: nobody sees it. Tests
+  `InlineFitTests.S20456_`.
 - **[S-15793]** **The box's words stand on their words' baseline, in their type** (WR-12: "An inline input stands in
   exactly the box of what it replaces"; owner, 2026-12-17, WR-111: "the add task button input field changes the font type
   when clicked"): the platform's text box stands its baseline at its face's ascent under its top, higher than the words'
