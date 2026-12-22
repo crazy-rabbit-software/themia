@@ -185,6 +185,64 @@ public sealed class WidgetMenuLines
     }
 
     /// <summary>
+    /// [S-20122] An amount picked from an ordered row of them, each a number with a unit (minutes, hours, days, percent): a
+    /// slider whose stops are the <paramref name="options"/>, least first, the chosen one's words at the row's end. Asked as a
+    /// <see cref="Choice{T}"/> is; named levels without a number (Compact, Small, Two) stay one.
+    /// </summary>
+    public SettingsSteps Steps<T>(string? glyph, string text, IReadOnlyList<(T Value, string Text)> options, T current, Action<T> set)
+        where T : notnull
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        return SettingsSteps.Of(text, text, glyph, options, current, Saved(set));
+    }
+
+    /// <summary>[S-20124] A day: typed in the row's box or picked from the month's days opened in its card.</summary>
+    public SettingsMoment Date(string? glyph, string text, DateOnly? day, Action<DateOnly> set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        return SettingsMoment.Day(text, text, glyph, day, Saved(set));
+    }
+
+    /// <summary>[S-20124] A time of day: typed in the row's box or picked from the hours and minutes opened in its card.</summary>
+    public SettingsMoment Time(string? glyph, string text, TimeOnly? time, Action<TimeOnly> set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        return SettingsMoment.TimeOfDay(text, text, glyph, time, Saved(set));
+    }
+
+    /// <summary>[S-20124] A day and a time of it, one moment in one row (<see cref="Date"/> and <see cref="Time"/> at once).</summary>
+    public SettingsMoment Moment(string? glyph, string text, DateTime? moment, Action<DateTime> set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        return SettingsMoment.Both(text, text, glyph, moment, Saved(set));
+    }
+
+    /// <summary>
+    /// [S-20125] A length of time typed freely, counted in <paramref name="unit"/>: a number and its unit in one box ("45 min",
+    /// "1h 30m"), − and + a <paramref name="step"/>. One picked from a few is <see cref="Steps{T}"/>.
+    /// </summary>
+    public SettingsDuration Duration(string? glyph, string text, int value, int min, int max, int step, DurationUnit unit, Action<int> set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        return new SettingsDuration(text, text, glyph, value, min, max, step, unit, Saved(set));
+    }
+
+    /// <summary>
+    /// [S-20126] A path or an address (a folder, a file, a web address, a host): <see cref="Text"/>'s box with its check
+    /// (<paramref name="refuse"/>: why it cannot be kept, null when it can) and, where one can point at it, a Browse button
+    /// (<paramref name="browse"/>: Windows' picker, <c>FolderBrowse</c>, handed what to do with what is picked).
+    /// </summary>
+    public SettingsAsk Path(string? glyph, string text, string current, Action<string> set, string? placeholder = null, Func<string, string?>? refuse = null, Action<Action<string>>? browse = null, bool allowEmpty = true)
+        => Text(glyph, text, current, set, placeholder, refuse, allowEmpty) with { Browse = browse };
+
+    /// <summary>A change stored and saved: one step.</summary>
+    private Action<T> Saved<T>(Action<T> set) => value =>
+    {
+        set(value);
+        _save();
+    };
+
+    /// <summary>
     /// [S-3745] [S-3749] The line that opens settings › Accounts (Manage accounts, Add an account): a link
     /// row, never a copy of what settings › Accounts sets; it changes nothing here and saves nothing; greyed
     /// where the host has no edit bar.
@@ -326,8 +384,8 @@ public sealed class WidgetMenuLines
     /// <summary>
     /// [S-3726] [S-2370] A number from <paramref name="min"/> to <paramref name="max"/> in steps of
     /// <paramref name="step"/>, written in its unit as <paramref name="format"/> writes it ("7 days", "30 min"): Karpo's
-    /// number box (its §521, §302: "a number a stepper in the row", typed in), 240 × 32 with − and + inside, whatever
-    /// its range: Up, Down, the wheel and − / + step it, a number typed is read in the box's unit, held to the range
+    /// number box (its §521, §302: "a number a stepper in the row", typed in), 240 × 32 with − and + inside, for a number
+    /// without a natural range ([S-20123]; one with it is a <see cref="Slider{T}"/>): Up, Down, the wheel and − / + step it, a number typed is read in the box's unit, held to the range
     /// and rounded to the step ([S-2309]). A step or a typed number sets and saves; the value that holds changes
     /// nothing. Never a choice of dots and never a page of its own.
     /// </summary>
@@ -356,6 +414,7 @@ public sealed class WidgetMenuLines
                 _save();
             })
         {
+            Free = true,
             ValueText = format(value),
         };
     }
@@ -583,7 +642,7 @@ public sealed class WidgetMenuLines
             return null;
         }
 
-        var name = Path.GetFileName(trimmed.TrimEnd('\\', '/'));
+        var name = System.IO.Path.GetFileName(trimmed.TrimEnd('\\', '/'));
         return name.Length > 0 ? name : trimmed;
     }
 

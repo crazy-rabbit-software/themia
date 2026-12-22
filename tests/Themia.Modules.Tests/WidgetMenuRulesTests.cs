@@ -45,8 +45,8 @@ public sealed class WidgetMenuRulesTests
         {
             SettingsSeparator => new RuleRow(string.Empty, RuleKind.Separator),
             SettingsNote => Row(RuleKind.Note),
-            SettingsSlider => Row(RuleKind.Number),
-            SettingsColour or SettingsFill or SettingsIcon or SettingsAsk => Row(RuleKind.Value),
+            SettingsSlider or SettingsSteps or SettingsDuration => Row(RuleKind.Number),
+            SettingsMoment or SettingsColour or SettingsFill or SettingsIcon or SettingsAsk => Row(RuleKind.Value),
             SettingsSearch => Row(RuleKind.Value),
             SettingsTicks ticks => Row(RuleKind.Level) with { Below = [.. ticks.Lines.Select(Inside)] },
             SettingsChoice choice => Row(RuleKind.Choice) with { Below = [.. entry.Children!.Select(Inside)] },

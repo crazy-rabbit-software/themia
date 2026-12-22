@@ -37,6 +37,32 @@ public sealed class SharedRowLinesTests
         return menu;
     }
 
+    /// <summary>[S-20122] [S-20123] The sliders of the page of several: Mixed at no stop, and what one sets reaches every holder.</summary>
+    [Fact]
+    public void S20122_a_shared_slider_says_mixed_and_its_write_reaches_every_holder()
+    {
+        var email = new WidgetId("email");
+        var rss = new WidgetId("rss");
+        static WidgetMenuLines Sliders(WidgetId kind, WidgetConfig config, Action save)
+        {
+            var menu = new WidgetMenuLines(save);
+            menu.Lines.Add(WidgetMenuLines.Shared(SharedSettings.ListDensity, menu.Steps(null, "Every", [(15, "15 min"), (30, "30 min")], 15, _ => { })));
+            menu.Lines.Add(WidgetMenuLines.Shared(SharedSettings.ListDensity, menu.Slider(null, "Volume", 40, 0, 100, 5, n => n + " %", _ => { })));
+            return menu;
+        }
+
+        var spread = new List<WidgetConfig>();
+        var lines = SharedRowLines.Of(SharedSettings.ListDensity, true, [(email, WidgetConfig.CreateDefault(email)), (rss, WidgetConfig.CreateDefault(rss))], Sliders, spread.Add);
+
+        var steps = Assert.IsType<Themia.Core.Settings.SettingsSteps>(lines[0]);
+        Assert.Equal((-1, "Mixed"), (steps.At, steps.Value));
+        steps.Stops[1].Pick();
+        Assert.NotEmpty(spread);
+        spread.Clear();
+        Assert.IsType<Themia.Core.Settings.SettingsSlider>(lines[1]).Set(50);
+        Assert.NotEmpty(spread);
+    }
+
     [Fact]
     public void S3590_S17330_a_density_has_one_line_alone_and_on_the_page_of_several_one_density_line()
     {

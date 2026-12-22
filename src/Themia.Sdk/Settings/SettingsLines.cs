@@ -176,6 +176,12 @@ public sealed record SettingsChoice(string Key, string Text, string? Glyph, IRea
 /// <summary>[S-3731] A number set by feel: an inline slider, stored once on the release.</summary>
 public sealed record SettingsSlider(string Key, string Text, string? Glyph, double Value, double Min, double Max, double Step, Func<double, string> Format, Action<double> Set) : SettingsLine(Key)
 {
+    /// <summary>
+    /// [S-20123] A number without a natural range (a port, shares owned), which is typed: its row is the number box. False for a
+    /// number with one, whose row is a slider with its value in a box at the end.
+    /// </summary>
+    public bool Free { get; init; }
+
     /// <summary>[S-11751] What it says at its end in place of its value as <see cref="Format"/> writes it (Mixed); null for that.</summary>
     public string? ValueText { get; init; }
 }
@@ -265,6 +271,12 @@ public sealed record SettingsAsk(string Key, string Text, string? Glyph, string 
 {
     /// <summary>[S-3551] An empty box may be given (a nickname cleared back to the account's own name).</summary>
     public bool AllowEmpty { get; init; }
+
+    /// <summary>
+    /// [S-20126] A path or an address one can point at: what its Browse button opens (Windows' picker), handed what to do with
+    /// what is picked; null for a text only typed.
+    /// </summary>
+    public Action<Action<string>>? Browse { get; init; }
 
     /// <summary>What the line says at its end (a nickname).</summary>
     public string? Value { get; init; }

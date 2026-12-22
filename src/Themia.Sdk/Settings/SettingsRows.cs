@@ -15,6 +15,15 @@ public enum SettingsRowKind
     /// <summary>A number box: 240 × 32, − and + inside, a typed value held to the range.</summary>
     Number,
 
+    /// <summary>[S-20122] An amount picked from an ordered row of them: a slider whose stops are the values, the chosen one's words at its end.</summary>
+    Steps,
+
+    /// <summary>[S-20123] A number with a natural range: a slider, its value in a box at its end.</summary>
+    Range,
+
+    /// <summary>[S-20124] A day, a time of day or both: a box that takes it typed, opening on the month's days and the clock.</summary>
+    Moment,
+
     /// <summary>A text box: 240 × 32; Enter or leaving keeps it, Escape restores it.</summary>
     Text,
 
@@ -85,7 +94,10 @@ public static class SettingsRows
         return line switch
         {
             SettingsToggle => SettingsRowKind.Toggle,
-            SettingsSlider => SettingsRowKind.Number,
+            SettingsSlider { Free: true } or SettingsDuration => SettingsRowKind.Number,
+            SettingsSlider => SettingsRowKind.Range,
+            SettingsSteps => SettingsRowKind.Steps,
+            SettingsMoment => SettingsRowKind.Moment,
             SettingsField or SettingsAsk => SettingsRowKind.Text,
             SettingsPrompt => SettingsRowKind.Ask,
             SettingsLink => SettingsRowKind.Link,

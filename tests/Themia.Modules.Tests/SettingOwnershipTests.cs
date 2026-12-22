@@ -234,8 +234,8 @@ public sealed class SettingOwnershipTests
                     case SettingsToggle t:
                         words.Add(t.Text);
                         break;
-                    case SettingsSlider s:
-                        words.Add(s.Text);
+                    case SettingsSlider or SettingsSteps or SettingsMoment or SettingsDuration:
+                        words.Add(line.Text);
                         break;
                     case SettingsColour c:
                         words.Add(c.Text);
@@ -286,7 +286,7 @@ public sealed class SettingOwnershipTests
             }
 
             var choice = line is SettingsChoice;
-            if (choice || line is SettingsToggle or SettingsColour or SettingsFill or SettingsSlider or SettingsAsk || line.Asks)
+            if (choice || line is SettingsToggle or SettingsColour or SettingsFill or SettingsSlider or SettingsSteps or SettingsMoment or SettingsDuration or SettingsAsk || line.Asks)
             {
                 yield return (line.Text, where + " › " + line.Text);
             }

@@ -343,6 +343,9 @@ public sealed partial class SettingsMenuTests
             case SettingsSlider slider:
                 slider.Set(slider.Value == slider.Max ? slider.Min : slider.Max);
                 break;
+            case SettingsSteps steps:
+                steps.Stops[steps.At == 0 ? 1 : 0].Pick();
+                break;
             case SettingsColour colour:
                 colour.Set("#123456");
                 break;

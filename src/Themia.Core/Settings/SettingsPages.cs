@@ -31,7 +31,13 @@ public sealed record SettingsPage(SettingsPageId Id, IReadOnlyList<SettingsSecti
 {
     /// <summary>The bar entry's words.</summary>
     public string Name => SettingsPages.Name(Id);
+
+    /// <summary>[S-20128] Its tabs, two or more, each the sections it shows; empty: every section shows.</summary>
+    public IReadOnlyList<SettingsTab> Tabs { get; init; } = [];
 }
+
+/// <summary>[S-20128] A tab of a page: its words and the keys of the sections that stand open on it.</summary>
+public sealed record SettingsTab(string Key, string Title, IReadOnlyList<string> Sections);
 
 /// <summary>
 /// [S-2300]..[S-2306] [S-13700] The edit bar's six pages over the settings' lines, after Karpo's edit bar
@@ -170,17 +176,31 @@ public static class SettingsPages
         => new(SettingsPageId.DesktopItems, Sectioned([new SettingsPreview(UnplacedKey) { Name = Str.Unplaced_Page_Name.Text() }], null));
 
     /// <summary>
+    /// [S-20128] A page of tabs: each tab its lines parted by the one rule (<see cref="Sectioned"/>), so what was a folded
+    /// section (<see cref="SettingsMenu"/>'s submenus) stands open on its tab under its words. A tab of no line is left out.
+    /// </summary>
+    public static SettingsPage Tabbed(SettingsPageId id, IReadOnlyList<(string Key, string Title, IReadOnlyList<SettingsLine> Lines)> tabs)
+    {
+        ArgumentNullException.ThrowIfNull(tabs);
+
+        var parted = tabs.Select(t => (t.Key, t.Title, Sections: Sectioned(t.Lines, null, t.Key))).Where(t => t.Sections.Count > 0).ToList();
+        return new SettingsPage(id, [.. parted.SelectMany(t => t.Sections)])
+        {
+            Tabs = [.. parted.Select(t => new SettingsTab(t.Key, t.Title, [.. t.Sections.Select(s => s.Key)]))],
+        };
+    }
+
+    /// <summary>
     /// [S-2301] The one rule that makes a page of lines: a heading line starts a section under its
     /// words; a submenu that is not a page of its own is a section of its own (its words the heading, its
     /// lines the section's); every other line joins the section it follows, the first one headed
-    /// <paramref name="first"/> (none: the entry names it). No section is empty.
+    /// <paramref name="first"/> (none: the entry names it) and keyed <paramref name="key"/>. No section is empty.
     /// </summary>
-    public static IReadOnlyList<SettingsSection> Sectioned(IReadOnlyList<SettingsLine> lines, string? first)
+    public static IReadOnlyList<SettingsSection> Sectioned(IReadOnlyList<SettingsLine> lines, string? first, string key = "page")
     {
         ArgumentNullException.ThrowIfNull(lines);
 
         var sections = new List<SettingsSection>();
-        var key = "page";
         string? heading = first;
         var loose = new List<SettingsLine>();
 

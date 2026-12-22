@@ -319,6 +319,22 @@ public static class ShellMetrics
         public const double ControlWide = 240;
 
         /// <summary>[S-2302] A number box's − and + inside it: 28 squares, 2 from its end; the room its words leave them.</summary>
+
+        /// <summary>[S-20122] A slider's track, the least and the most its words' (or its box's) column takes, 12 between them.</summary>
+        public const double SlideTrack = 140;
+
+        public const double SlideWords = 112;
+
+        public const double SlideWordsMost = 160;
+
+        /// <summary>[S-20124] A moment's selector: a day's cell across, an hour's and the minutes'; the two stand beside each other down to level 2.</summary>
+        public const double MomentDay = 32;
+
+        public const double MomentTime = 30;
+
+        /// <summary>[S-20127] A greyed row's swatch and picture at its end, dimmed with its words.</summary>
+        public const double GreyedOpacity = 0.4;
+
         public const double Spin = 28;
 
         public const double SpinInset = 2;
