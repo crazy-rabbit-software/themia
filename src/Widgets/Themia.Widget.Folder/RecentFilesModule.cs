@@ -1,3 +1,4 @@
+using Themia.Sdk.WinUI.Items;
 using Microsoft.UI.Xaml;
 using Themia.App.Shell;
 using Themia.App.Shell.Config;
@@ -45,11 +46,8 @@ public sealed class RecentFilesModule : IWidgetModule
         menu.Lines.Add(WidgetMenuLines.Note(FolderStr.RecentFiles_Source.Text()));
 
         // [S-20218] The order, on Content as in every list that sorts.
-        if (FileListMenu.Sort(menu, recent) is { } sort)
-        {
-            menu.Lines.Add(sort);
-        }
+        menu.Lines.AddRange(FileListMenu.Sort(menu, recent));
 
-        menu.Lines.Add(FileListMenu.OpenWith(menu, recent));
+        menu.Lines.Add(ItemMenuLines.OpenWith(menu, recent.ClickMode, mode => recent.ClickMode = mode));
     }
 }

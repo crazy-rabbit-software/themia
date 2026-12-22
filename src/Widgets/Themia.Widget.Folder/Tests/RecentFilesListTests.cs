@@ -80,8 +80,8 @@ public sealed class RecentFilesListTests
 
         // [S-20218] Sort by stands on Content, as in every list that sorts; a Table sorts from its column titles.
         string[] content = style == FolderStyle.Details
-            ? [FolderStr.RecentFiles_Source.Text(), FolderStr.WidgetsB_Settings_Folder_OpenWith_Label.Text()]
-            : [FolderStr.RecentFiles_Source.Text(), FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(), FolderStr.WidgetsB_Settings_Folder_OpenWith_Label.Text()];
+            ? [FolderStr.RecentFiles_Source.Text(), Str.Items_OpenWith.Text()]
+            : [FolderStr.RecentFiles_Source.Text(), FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(), FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), Str.Items_OpenWith.Text()];
         Assert.Equal(content, recent.Lines.Select(l => l.Text));
     }
 

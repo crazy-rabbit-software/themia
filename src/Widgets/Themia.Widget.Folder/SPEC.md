@@ -180,11 +180,9 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   alone, the table's Modified being a column), both in the Details card. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-1337]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Under Style what the style draws ([S-4121]): Details columns (a submenu of switches), Show
-  file extensions. On Content **Folder** (its name
-  at the line's end, the user folder's while empty) with Browse… (Windows' folder picker, [S-3730])
-  and Type a path… (asked beside the menu, [S-3721]: checked by `FolderPath` as it is typed and
-  refused with the reason, never repaired; empty means the user folder) and **Show hidden items**, then **Sort by** (Name / Date
-  modified / Size, with Reverse order under them, [S-20218]); behind a divider **Open items with** (Double / Single click) and **Open folders** (In Explorer / Inside the widget).
+  file extensions. On Content **Folder** (one row, root [S-20374]:
+  checked by `FolderPath` as it is typed and refused with the reason, never repaired; empty means the user folder) and **Show hidden items**, then **Sort by** (Name / Date
+  modified / Size) and **Reverse order** ([S-20377]); behind a divider **Open items with** (Double / Single click) and **Open folders** (In Explorer / Inside the widget).
   (Tests `FolderPropertiesMenuTests`.)
 - **[S-4122]** Debug renders: `--render widget Folder <out> --style list|details|grid --state web|wallpapers`
   lists `%WINDIR%\Web` or its Windows wallpapers (read-only) instead of the profile; its menu's
@@ -205,6 +203,8 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-20218]** **Sort by stands on the Content tab**, after the folder and what of it is listed, as in every list that sorts (the
   fence, tasks, meetings, notifications; owner, 2026-12-22: "try to make them more similar"); it stood on Layout alone here. No
   line on it for a Table, whose column titles sort. Tests `FolderPropertiesMenuTests.S1337_S20218_`.
+- **[S-20377]** **Reverse order is a switch of its own** under Sort by, on every file list; Sort by is a plain choice again (WR-131: a choice
+  is a choice). Tests `FolderPropertiesMenuTests.S1337_S20377_`.
 - **[S-19962]** **A Grid's cells are desktop icon cells** (`FolderLayout.Look`, `DesktopCell`, `DesktopCellLayout`) at the folder's
   own item style (`IconLayout`: the name below, beside, or none) and item size (`IconSize`: 32, 48, 96; **Small** in a new
   folder, the 32 its icons had), never the desktop's. Two name lines, where the Grid had one in a cell 80 × 70: a new Grid's
@@ -300,8 +300,8 @@ how the host searches (FILE-QUERY, [S-20260]..[S-20264]). Tests `Tests/FileQuery
   anything in. A click on the card opens the folder it looks in, where that is one. A file is its view link, as a folder's.
 - **[S-20266]** Until it has a folder and a pattern it waits for setup on the message base: what is missing in its sentence, and
   Set up opens the first of the two rows that is.
-- **[S-20267]** Its Content tab: **Look in**, the folders as the menu's list (Add a folder and Change folder with the Folder's
-  picker, at most 12, their names at the line's end; no order); **Include subfolders**, on in a new one; **Files**, the patterns
+- **[S-20267]** Its Content tab: **Look in**, the folders as the menu's list (Add a folder with Windows' picker,
+  each folder's path in its row, root [S-20374], at most 12, their names at the line's end; no order); **Include subfolders**, on in a new one; **Files**, the patterns
   in a box ("*.pptx; *.pdf"), refused with its reason under it ([S-20260]); **Show hidden items**; **Sort by** ([S-20218]); Open items with. The order is
   every file list's line, on Content. A stored folder that is no full path, or stands twice, is dropped and said in the log by
   number; a stored pattern that cannot match stays for its row to explain.
