@@ -215,6 +215,7 @@ internal static unsafe class DesktopZOrder
             }
         }
 
+        PauseLog.Shared.Ended(PauseReason.Cloaked, $"surface 0x{hwnd:X} is no longer shown", $"0x{hwnd:X}");
         PublishOwnWindows();
     }
 
@@ -685,17 +686,25 @@ internal static unsafe class DesktopZOrder
     /// <summary>Undo any cloak applied to our own surfaces. One read per surface; a write only when broken.</summary>
     private static void Uncloak() => ForEachSurface(static hwnd =>
     {
-        if (!Win32.IsWindow(hwnd)
-            || Win32.DwmGetWindowAttribute(hwnd, Win32.DwmwaCloaked, out var cloaked, sizeof(uint)) < 0
-            || cloaked == 0
-            || !MayRepair())
+        if (!Win32.IsWindow(hwnd) || Win32.DwmGetWindowAttribute(hwnd, Win32.DwmwaCloaked, out var cloaked, sizeof(uint)) < 0)
         {
             return;
         }
 
+        var surface = $"0x{hwnd:X}";
+        if (cloaked == 0)
+        {
+            PauseLog.Shared.Ended(PauseReason.Cloaked, $"surface {surface} is drawn again", surface);
+            return;
+        }
+
         // The reason says who did it (1 the app, 2 the shell, 4 an owner), which is what a live pass
-        // needs to know when a surface keeps disappearing.
-        Log.Debug(Scope, $"a widget surface was cloaked (DWM_CLOAKED 0x{cloaked:X}); uncloaking it");
+        // needs to know when a surface keeps disappearing ([S-20083]).
+        PauseLog.Shared.Began(PauseReason.Cloaked, $"Windows hid surface {surface} (DWM_CLOAKED 0x{cloaked:X}); uncloaking it", surface);
+        if (!MayRepair())
+        {
+            return;
+        }
 
         uint clear = 0;
         var hr = Win32.DwmSetWindowAttribute(hwnd, Win32.DwmwaCloak, in clear, sizeof(uint));

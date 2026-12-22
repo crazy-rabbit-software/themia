@@ -1,3 +1,4 @@
+using Themia.App.Services;
 using Themia.Core.Diagnostics;
 using Themia.Core.Shell;
 
@@ -52,5 +53,19 @@ internal static class UserNotification
         }
 
         return ShellSignals.ShellSurfaceIsForeground() ? ForegroundKind.ShellSurface : ForegroundKind.Application;
+    }
+
+    /// <summary>[S-20083] The foreground window for the log: its class and its process's file name, never its title (private text).</summary>
+    public static string DescribeForeground()
+    {
+        var foreground = Win32.GetForegroundWindow();
+        if (foreground == 0)
+        {
+            return "no window in front";
+        }
+
+        Win32.GetWindowThreadProcessId(foreground, out var pid);
+        var process = ProcessNames.ExePath(pid) is { } path ? Path.GetFileName(path) : $"pid {pid}";
+        return $"window class {ShellSignals.ClassOf(foreground)}, process {process}";
     }
 }

@@ -36,6 +36,16 @@ public static class TickSchedule
         return remaining + Bias;
     }
 
+    /// <summary>[S-20084] A wake this much after it was due is on record: every widget stood still meanwhile.</summary>
+    public static readonly TimeSpan LateLimit = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// [S-20084] How late a wake due at <paramref name="due"/> came, when that is worth saying; null otherwise. Both on
+    /// a clock that only runs forward (milliseconds since the PC started), so a clock set by hand is no pause.
+    /// </summary>
+    public static TimeSpan? Late(long due, long now)
+        => TimeSpan.FromMilliseconds(now - due) is var late && late >= LateLimit ? late : null;
+
     /// <summary>
     /// The period index <paramref name="now"/> falls in. A subscriber fires when its index changes,
     /// which is how a once-a-minute widget shares a one-second timer without firing every second.

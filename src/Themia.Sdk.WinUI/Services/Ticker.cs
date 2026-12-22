@@ -24,6 +24,9 @@ public sealed class Ticker : IDisposable
     private bool _paused;
     private bool _disposed;
 
+    /// <summary>[S-20084] When the armed timer is due, in milliseconds since the PC started.</summary>
+    private long _due;
+
     public Ticker(DispatcherQueue dispatcher)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
@@ -170,6 +173,7 @@ public sealed class Ticker : IDisposable
 
         CurrentCadence = finest;
         _timer.Interval = TickSchedule.DelayToNextBoundary(DateTimeOffset.Now, finest);
+        _due = Environment.TickCount64 + (long)_timer.Interval.TotalMilliseconds;
         _timer.Start();
     }
 
@@ -178,6 +182,12 @@ public sealed class Ticker : IDisposable
         if (_disposed || _paused)
         {
             return;
+        }
+
+        // [S-20084] No reason of Themia's own holds the widgets here: the PC slept, or this thread was busy or starved.
+        if (TickSchedule.Late(_due, Environment.TickCount64) is { } late)
+        {
+            Log.Warn(Scope, $"woke {late.TotalSeconds:0} s late; the widgets stood still that long (the PC slept, or Themia got no time to run)");
         }
 
         var now = DateTimeOffset.Now;
