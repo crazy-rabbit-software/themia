@@ -28,6 +28,7 @@ namespace Themia.App.Shell;
 /// <param name="WidgetLines">[S-3719] One widget's own lines, by id, over its live config (asking on pages of their own); null for none.</param>
 /// <param name="Preview">[S-3731] Shows the widgets at a value not yet kept (a fill's opacity); null ends it.</param>
 /// <param name="SetBackgroundImage">[S-6593] The widgets' background image, a picture's full path or empty to remove it.</param>
+/// <param name="SetGround">[S-20051] What the widgets stand on: their card, or nothing.</param>
 internal sealed record SelectionCommands(
     Action<FillChoice> SetBackground,
     Action<int> SetStyle,
@@ -40,7 +41,8 @@ internal sealed record SelectionCommands(
     Action? Delete = null,
     Func<string, WidgetMenuLines?>? WidgetLines = null,
     Action<CardPreview?>? Preview = null,
-    Action<string>? SetBackgroundImage = null)
+    Action<string>? SetBackgroundImage = null,
+    Action<WidgetGround>? SetGround = null)
 {
     /// <summary>[S-11751] A shared setting's lines, wired to every widget that holds it (<see cref="SharedRowLines"/>); null: none.</summary>
     public Func<SharedRow, IReadOnlyList<SettingsLine>>? SharedLines { get; init; }
@@ -85,14 +87,19 @@ internal static class SelectionRows
         var baseLine = offer.BaseKind is null ? null : widget?.Lines.OfType<SettingsChoice>().FirstOrDefault(l => l.Shares == SharedSettings.ItemBase.Key);
         var own = widget is null ? [] : Without(widget.Lines, baseLine);
         var sections = new List<PageSection>();
-        var shown = SelectionPage.Sections(model, own.Any(l => l is not SettingsSeparator), widget is { StyleLines.Count: > 0 });
+        var shown = SelectionPage.Sections(model, own.Any(l => l is not SettingsSeparator));
         foreach (var section in shown)
         {
             var rows = section switch
             {
-                SelectionSection.Shows => Shows(own, widget, shown.Contains(SelectionSection.Style)),
+                SelectionSection.Shows => PageRows.Of(own, "w"),
                 SelectionSection.Shared => Shared(model, commands),
-                SelectionSection.Style => Style(model, commands, widget, baseLine),
+                // [S-20051] What the widget stands on is every page's, the last line whatever its looks draw.
+                SelectionSection.Style =>
+                [
+                    .. offer.HasLooks ? Style(model, commands, widget, baseLine) : PageRows.Of(widget?.StyleLines ?? [], "style/w"),
+                    Ground(offer, commands),
+                ],
                 _ => Appearance(offer, commands),
             };
 
@@ -205,20 +212,30 @@ internal static class SelectionRows
     }
 
     /// <summary>
-    /// [S-2342] What it shows: the widget's own lines in its order ([S-3719]); [S-2378] what its look draws first where it
-    /// has no Style tab to stand under.
+    /// [S-20051] Background (owner, 2026-12-22, WR-126): the widget on its Card, or Transparent; Mixed while the selected
+    /// widgets differ. The one place a widget's card is taken away or given back: Appearance dresses the card it has ([S-20053]).
     /// </summary>
-    private static List<PageRow> Shows(IReadOnlyList<SettingsLine> own, WidgetMenuLines? widget, bool styleTab)
+    private static PageRow Ground(QuickSetOffer offer, SelectionCommands commands)
     {
-        var rows = new List<PageRow>();
-        if (!styleTab && widget is { StyleLines.Count: > 0 })
+        (WidgetGround Value, string Name)[] grounds =
+        [
+            (WidgetGround.Card, Str.Shell_Ground_Card.Text()),
+            (WidgetGround.Transparent, Str.Shell_Fill_Transparent.Text()),
+        ];
+        return new PageRow("ground", SettingsRowKind.Choice)
         {
-            rows.AddRange(PageRows.Of(widget.StyleLines, "style/w"));
-            rows.Add(new PageRow("-own", SettingsRowKind.Break));
-        }
-
-        rows.AddRange(PageRows.Of(own, "w"));
-        return rows;
+            Text = Str.Settings_Style_BgLabel.Text(),
+            Value = offer.Ground is { } held ? grounds.Single(g => g.Value == held).Name : Mixed,
+            Rows =
+            [
+                .. grounds.Select(g => new PageRow("ground/" + g.Value, SettingsRowKind.Radio)
+                {
+                    Text = g.Name,
+                    Holds = offer.Ground == g.Value,
+                    Run = () => commands.SetGround?.Invoke(g.Value),
+                }),
+            ],
+        };
     }
 
     /// <summary>
@@ -341,13 +358,18 @@ internal static class SelectionRows
         }
 
         void Preview(CardPreview? preview) => commands.Preview?.Invoke(preview);
-        rows.Add(new PageRow("background", SettingsRowKind.Colour)
+
+        // [S-20053] The card's colour, where there is a card: none to colour on a transparent widget, and no Transparent here.
+        if (offer.HasCard)
         {
-            Text = Str.Settings_Style_BgLabel.Text(),
-            Colour = MenuColour.OfFill(offer.Background, commands.SetBackground,
-                new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour },
-                fill => Preview(fill is null ? null : new CardPreview(Background: fill))),
-        });
+            rows.Add(new PageRow("background", SettingsRowKind.Colour)
+            {
+                Text = Str.Shell_Fill_BackgroundColour.Text(),
+                Colour = MenuColour.OfFill(offer.Background, commands.SetBackground,
+                    new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour, AllowTransparent = false },
+                    fill => Preview(fill is null ? null : new CardPreview(Background: fill))),
+            });
+        }
 
         if (offer.HasItems)
         {
@@ -371,29 +393,32 @@ internal static class SelectionRows
             });
         }
 
-        // [S-6593] The background image, under the content; Windows' picker chooses one.
-        var image = offer.BackgroundImage;
-        rows.Add(new PageRow("image", SettingsRowKind.Expander)
+        // [S-6593] The background image, under the content; Windows' picker chooses one. [S-20053] The card's, as its colour.
+        if (offer.HasCard)
         {
-            Text = Str.Shell_Fill_Image.Text(),
-            Value = image is null ? Mixed : BackgroundImage.Name(image),
-            Icon = PageRows.IconOf(Glyphs.Photo, null),
-            IconKey = Glyphs.Photo,
-            Rows =
-            [
-                new PageRow("image/choose", SettingsRowKind.Action)
-                {
-                    Text = Str.Shell_Fill_ImageChoose.Text(),
-                    Run = () => _ = FolderBrowse.PickFileAsync(BackgroundImage.Extensions, path => commands.SetBackgroundImage?.Invoke(path)),
-                },
-                new PageRow("image/remove", SettingsRowKind.Action)
-                {
-                    Text = Str.Shell_Fill_ImageRemove.Text(),
-                    Disabled = image is { Length: 0 },
-                    Run = () => commands.SetBackgroundImage?.Invoke(string.Empty),
-                },
-            ],
-        });
+            var image = offer.BackgroundImage;
+            rows.Add(new PageRow("image", SettingsRowKind.Expander)
+            {
+                Text = Str.Shell_Fill_Image.Text(),
+                Value = image is null ? Mixed : BackgroundImage.Name(image),
+                Icon = PageRows.IconOf(Glyphs.Photo, null),
+                IconKey = Glyphs.Photo,
+                Rows =
+                [
+                    new PageRow("image/choose", SettingsRowKind.Action)
+                    {
+                        Text = Str.Shell_Fill_ImageChoose.Text(),
+                        Run = () => _ = FolderBrowse.PickFileAsync(BackgroundImage.Extensions, path => commands.SetBackgroundImage?.Invoke(path)),
+                    },
+                    new PageRow("image/remove", SettingsRowKind.Action)
+                    {
+                        Text = Str.Shell_Fill_ImageRemove.Text(),
+                        Disabled = image is { Length: 0 },
+                        Run = () => commands.SetBackgroundImage?.Invoke(string.Empty),
+                    },
+                ],
+            });
+        }
 
         // [S-6531] The widgets' own content scale, a number on the stored grain; [S-6532] none for desktop icons alone, drawn at 1.
         if (!offer.CanScale)

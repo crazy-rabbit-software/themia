@@ -3,6 +3,8 @@
     "shell.fill.image",
     "shell.fill.imageChoose",
     "shell.fill.imageRemove",
+    "shell.fill.backgroundColour",
+    "shell.ground.card",
     "shell.items.titleOf"
   ],
   "shell.items.titleOf": "{name} ({thing})",
@@ -14,5 +16,7 @@
   "shell.fill.withOpacity": "{colour}, {percent}",
   "shell.fill.image": "Background image",
   "shell.fill.imageChoose": "Choose an image…",
-  "shell.fill.imageRemove": "Remove image"
+  "shell.fill.imageRemove": "Remove image",
+  "shell.fill.backgroundColour": "Background colour",
+  "shell.ground.card": "Card"
 }

@@ -616,7 +616,7 @@ internal sealed partial class PageView
             first.Add(Pick(Framed(paint), defaultLabel, colour.DefaultHolds, colour.ChooseDefault));
         }
 
-        if (colour.IsFill)
+        if (colour.AllowTransparent)
         {
             var clear = new Border();
             ColorChoice.PaintFill(clear, FillChoice.Transparent(), options);

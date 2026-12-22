@@ -2692,8 +2692,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   Clock" for several of one kind (`QuickSetOffer.CommonKind`); "3 widgets" for several kinds; a whole group's
   name and glyph ([S-11754]).
 - **[S-2342]** Its sections (`SelectionPage.Sections`): **What it shows** (the widget's own lines, [S-3719]; for one
-  widget; what its look draws with too where it has one look alone); **Style** (the looks to choose and what the look
-  held draws, [S-2378]); **Header** (the one widget's title as a text box, the kind's name its
+  widget); **Style** (the looks to choose, what the look held draws, [S-2378], and last what the widget stands on,
+  [S-20051]); **Header** (the one widget's title as a text box, the kind's name its
   hint, [S-3704]; where the header stands, an inline picker; not where a widget selected can never have
   a header, [S-3711]); **Appearance** (Alignment ([S-6584]), Background, Item background, Item text
   ([S-6566], [S-6571], [S-6574]), the background image ([S-6593]), Scale ([S-6531])). Several selected:
@@ -2703,11 +2703,10 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   WR-74: "style should get an own tab in the settings everywhere ... style should be the second tab";
   Karpo's tab strip, §592, WinUI's SelectorBar; `SelectionPage.Tabs`, `PageTabButton`):
   under the header card a strip of **Content** (the link to an entered member's group, What it shows, For all of
-  them, Header), **Layout** where the selection has looks to choose ([S-2378]) and **Appearance** (the Appearance
+  them, Header), **Layout** ([S-2378], on every page since [S-20051]) and **Appearance** (the Appearance
   section, its heading the tab's words so not said twice), in that order, the
   chosen tab's sections under it; the strip 8 under the header card and 8 over the cards. A tab with nothing on it is
-  not there (a widget with no lines of its own and one look has Appearance alone, no strip); several widgets sharing
-  nothing have their look alone, no strip. The tab chosen is kept while the page lives;
+  not there (a widget with no lines of its own, or several widgets sharing nothing, have Layout and Appearance). The tab chosen is kept while the page lives;
   a way in (`RequestSettings`, Set up) lands on the tab its section stands on. Renders `select-<theme>-one-appearance`,
   `-many-appearance`, `-group`, `-group-appearance`. Tests `EditBarLayoutTests.S2345_`.
 - **[S-19920]** **The tabs read Content, Layout, Appearance** (owner, 2026-12-22: "content layout appearance is better. use
@@ -2718,18 +2717,21 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-2378]** **The Layout tab** (called Style until [S-19920]; owner, 2026-12-11, WR-74:
   "style should get an own tab in the settings everywhere and
   should show a preview of how the style would look for the specific widget. style should be the second tab"): every
-  widget with looks to choose has it, second, and only those (`QuickSetOffer.HasLooks`, `SelectionPage.Sections`): a kind
+  widget has it, second (`SelectionPage.Sections`), its last line what it stands on ([S-20051]). A widget with looks to
+  choose has them on it, and only those do (`QuickSetOffer.HasLooks`): a kind
   whose config is `IStyled` with two styles or more ([S-6007]), or a single-item kind whose look is its item's base
-  (`IItemBase.OffersBase`, [S-18645]: Row, Thin row, Tile; `QuickSetOffer.BaseKind`). A kind with one look has no Layout tab,
-  never an empty one. On it, every look as a picture of **this widget** in it ([S-2380]), its name under it, the look held
+  (`IItemBase.OffersBase`, [S-18645]: Row, Thin row, Tile; `QuickSetOffer.BaseKind`). A kind with one look
+  has what its look draws there, no pictures. For a kind with looks, every look as a picture of **this widget** in it
+  ([S-2380]), its name under it, the look held
   marked; a click picks it, written exactly as the Style picker wrote it (`SelectionCommands.SetStyle`, the same refit;
   the base through the module's own base line, `ItemMenuLines.Base`). Under the pictures the lines that stood under the
   Style picker (`StyleLines`: what the look held draws), unchanged. The Style picker and its lines are on the Layout tab
   alone, never on Content as well ([S-3590]): Content holds the widget's own lines, the base line taken out of them.
   Tests `EditBarLayoutTests.S2378_`. A list widget has a dropdown in place of the pictures ([S-19926]).
-- **[S-2379]** **Style on the page of several** ([S-11754]): the Layout tab stands where every widget selected is of one
-  kind with looks (`QuickSetOffer.StyleKind`, `.BaseKind`), and a pick sets every one of them; several kinds have none (a
-  look means one thing for one kind only, [S-6007]). The pictures are the first selected widget's; none is marked while
+- **[S-2379]** **Style on the page of several** ([S-11754]): the Layout tab has the looks where every widget selected is of
+  one kind with looks (`QuickSetOffer.StyleKind`, `.BaseKind`), and a pick sets every one of them; several kinds have only
+  what they stand on there ([S-20051]; a look means one thing for one kind only, [S-6007]). The pictures are the first
+  selected widget's; none is marked while
   they differ (Mixed). Their item base, a setting they share, is the Layout tab's then (`SelectionModel.BaseRow`, written
   through the shared line on every holder, [S-11751]), never under For all of them as well; for several kinds that share
   it, it stays under For all of them. Tests `EditBarLayoutTests.S2379_`, `SharedSettingsTests.S2379_`.
@@ -4524,8 +4526,9 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   are one fill control; there is no opacity row.)*
 - **[S-6566]** **Background** and **Item background** each set the selected widgets' own fill
   ([S-6562]) with the one fill control ([S-6567]): **Default** (the app-wide fill, its swatch the
-  app-wide colour), **Transparent**, or a colour with its opacity (`QuickSet.SetBackground`,
-  `SetItemBackground`; every widget gets a copy). The offer reads the fill the widgets share
+  app-wide colour), **Transparent** (the item background alone: whether a widget has a card is [S-20051]'s
+  choice, and the line for its card's fill is **Background colour**, [S-20053]), or a colour with its opacity
+  (`QuickSet.SetBackground`, `SetItemBackground`; every widget gets a copy). The offer reads the fill the widgets share
   (`QuickSet.CommonFill`: same kind, and for a colour the same colour and opacity), or none when they
   differ — the control then reads a dash until a pick. Each pick is one `Mutate`, one undo step; an
   opacity dragged is stored once, when the slider is let go.
@@ -9856,7 +9859,8 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   Default; a colour choice whose colour is not one is Default; a colour is normalised; an opacity that
   is not a number is 100 % and the rest is clamped to 0..1. A missing choice is Default, silently.
 - **[S-6562]** What is drawn (`FillChoice.Effective`): a widget's own choice unless it is Default,
-  else the app-wide one — the background and the item background each on their own.
+  else the app-wide one — the background and the item background each on their own. [S-20052] A widget's fourth
+  choice, Card, is the app-wide one too, but Themia's card where that is Transparent.
 - **[S-6563]** The card paints its effective background (`DesignLook.Card` → `CardFill`): Default is
   Themia's card for the theme ([S-2100]), a colour exactly that colour at its opacity, and
   Transparent nothing — no fill and no border ([S-824]); a colour at 0 % is not transparent and keeps
@@ -9893,7 +9897,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   asked at load.
 - **[S-6592]** Over an image the widget's **Background** is a tint, not a card (`BackgroundImage.Over`):
   a colour of its own lies over the picture at its opacity (the way to keep text readable on a busy
-  picture); Default and Transparent paint nothing, so the picture is the card. The header strip
+  picture); Default paints nothing, so the picture is the card. A Transparent widget draws no picture ([S-20050]). The header strip
   follows the same rule. The border is the card's as it would be without the image.
 - **[S-6593]** The properties menu's Appearance submenu has a **Background image** line after the
   colours, its value the file's name (a dash for a mixed selection), with **Choose an image…**
@@ -9901,6 +9905,26 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   **Remove image** (greyed while none is set). Both apply to every selected widget in one undo step
   (`QuickSet.SetBackgroundImage`; a path that breaks [S-6591] changes nothing). The three labels are
   English only so far.
+- **[S-20050]** **A widget stands on its card or on nothing** (owner, 2026-12-22, WR-126: *"into the styles for the clock you
+  should add the possibility to select card or with the background as style. the same selector should actually be added to the
+  other list widgets as well ... this setting should basically be added to all the widgets"*): `WidgetGround`, **Card** or
+  **Transparent**. One state, not a second flag: it is read from the widget's fill (`WidgetGrounds.Of`). Transparent: its own
+  fill is Transparent (a picture it has stays stored and is not drawn), or it is Default, has no picture and the app-wide one
+  is Transparent ([S-17251]). Everything else is Card, a colour at 0 % too ([S-6563]). The card asks the same
+  (`WidgetCard.DrawsSurface`). Tests `WidgetGroundTests.S20050_`.
+- **[S-20051]** **Background, the last line of the second tab** (`SelectionTab.Style`) on every widget's page, one or
+  several, of one kind or many, added in one place (`SelectionRows.Ground`): Card or Transparent, Mixed while the selected
+  widgets differ; a pick is one undo step for all of them (`QuickSet.SetGround`). No kind opts out: a desktop icon starts
+  Transparent and may have a card, a gallery or a stream loses its border and corners. Transparent keeps the widget's colour and
+  opacity in its fill, so Card gives them back; without one Card is Default, the app-wide card. Renders `select-<theme>-ground-*`.
+  Tests `WidgetGroundTests.S20051_`, `EditBarLayoutTests.S2378_`.
+- **[S-20052]** **A card under the Transparent style**: Card, and Default picked as a card's colour, are stored as `FillKind.Card`
+  where the app-wide fill is Transparent (`WidgetGrounds.CardFill`): Themia's own card then, the app-wide one as soon as that is
+  a card again. Test `WidgetGroundTests.S20052_`.
+- **[S-20053]** **Appearance dresses the card there is**: its **Background colour** (Default or a colour; no Transparent,
+  `FillChoiceOptions.AllowTransparent`) and **Background image** lines are there while some selected widget stands on a card
+  (`QuickSetOffer.HasCard`), read those widgets alone and reach them alone (`QuickSet.SetBackground`, `SetBackgroundImage`): a
+  colour never gives a transparent widget a card. Tests `WidgetGroundTests.S20053_`.
 - **[S-6570]** Whether a kind **has items** (`ItemKinds.Has`): its view paints rows, tiles, chips or
   tracks through the item layer ([S-6513]). Sixteen kinds paint none (Alarm, Audio visualizer,
   Brightness, Exchange rates, Gallery, Music (its seek bar is the Controls slider's rail, G5), Next

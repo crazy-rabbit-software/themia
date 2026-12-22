@@ -65,6 +65,12 @@ public sealed record QuickSetOffer(
 
     public static readonly QuickSetOffer None = new(0, null, null, null);
 
+    /// <summary>[S-20051] What every selected widget stands on, or null when they differ.</summary>
+    public WidgetGround? Ground { get; init; } = WidgetGround.Card;
+
+    /// <summary>[S-20053] Some selected widget stands on a card: the Appearance lines that dress it (its fill, its picture) show.</summary>
+    public bool HasCard => Ground != WidgetGround.Transparent;
+
     /// <summary>[S-6007] The Style choice shows.</summary>
     public bool HasStyle => StyleKind is not null;
 
@@ -110,9 +116,14 @@ public static class QuickSet
 
         // [S-5524] Desktop items only: Delete takes their widgets off this view, the files stay.
         var removes = Desktop.DesktopBackground.RemovesFromView(widgets.Select(w => w.Config));
-        var background = CommonFill(widgets.Select(w => w.Background));
-        var image = widgets.TrueForAll(w => string.Equals(w.BackgroundImage ?? string.Empty, widgets[0].BackgroundImage ?? string.Empty, StringComparison.OrdinalIgnoreCase))
-            ? widgets[0].BackgroundImage ?? string.Empty
+
+        // [S-20053] The fill and the picture of the widgets on a card: a transparent one has neither to show.
+        var appWide = state.Design.Background;
+        var ground = Common(widgets.Select(w => WidgetGrounds.Of(appWide, w)));
+        var onCard = ground == WidgetGround.Transparent ? widgets : widgets.Where(w => WidgetGrounds.Of(appWide, w) == WidgetGround.Card).ToList();
+        var background = CommonFill(onCard.Select(w => w.Background));
+        var image = onCard.TrueForAll(w => string.Equals(w.BackgroundImage ?? string.Empty, onCard[0].BackgroundImage ?? string.Empty, StringComparison.OrdinalIgnoreCase))
+            ? onCard[0].BackgroundImage ?? string.Empty
             : null;
 
         // [S-6007] A style choice only where it means one thing: every widget the same kind, and
@@ -158,10 +169,10 @@ public static class QuickSet
         if (widgets.Count == 1)
         {
             var only = widgets[0];
-            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, kind, canScale) { CommonPick = pick, BaseKind = baseKind, Base = itemBase, IsList = isList };
+            return new QuickSetOffer(1, background, only.Id, only.Kind, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, kind, canScale) { Ground = ground, CommonPick = pick, BaseKind = baseKind, Base = itemBase, IsList = isList };
         }
 
-        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, samePick is not null ? kind : null, canScale) { CommonPick = samePick, BaseKind = baseKind, Base = itemBase, IsList = isList };
+        return new QuickSetOffer(widgets.Count, background, null, null, styleKind, style, items, hasItems, scale, itemText, canAlign, align, hasItemText, image, removes, samePick is not null ? kind : null, canScale) { Ground = ground, CommonPick = samePick, BaseKind = baseKind, Base = itemBase, IsList = isList };
     }
 
     /// <summary>
@@ -229,21 +240,31 @@ public static class QuickSet
     }
 
     /// <summary>
-    /// [S-3703] [S-6566] Set the background of every selected widget of <paramref name="view"/> to a
-    /// copy of <paramref name="fill"/>: Default follows the app-wide one again. Returns how many changed.
+    /// [S-20051] Put every selected widget of <paramref name="view"/> on <paramref name="ground"/> (<see cref="WidgetGrounds.On"/>)
+    /// under the app-wide fill <paramref name="appWide"/>. One already there is left as it is. Returns how many changed.
     /// </summary>
-    public static int SetBackground(ViewState view, IEnumerable<string> ids, FillChoice fill)
+    public static int SetGround(ViewState view, IEnumerable<string> ids, FillChoice appWide, WidgetGround ground)
+        => Apply(view, ids, w => WidgetGrounds.Of(appWide, w) != ground
+            && Set(() => w.Background = WidgetGrounds.On(ground, appWide, w.Background)));
+
+    /// <summary>
+    /// [S-3703] [S-6566] Set the card's fill of every selected widget of <paramref name="view"/> that stands on one
+    /// ([S-20053]: a transparent widget has none, its ground is <see cref="SetGround"/>'s alone) to a copy of
+    /// <paramref name="fill"/>: Default follows the app-wide card again ([S-20052]). Returns how many changed.
+    /// </summary>
+    public static int SetBackground(ViewState view, IEnumerable<string> ids, FillChoice appWide, FillChoice fill)
     {
-        ArgumentNullException.ThrowIfNull(fill);
-        return Apply(view, ids, w => !w.Background.SameAs(fill) && Set(() => w.Background = fill.Clone()));
+        var next = WidgetGrounds.CardFill(appWide, fill);
+        return Apply(view, ids, w => WidgetGrounds.Of(appWide, w) == WidgetGround.Card
+            && !w.Background.SameAs(next) && Set(() => w.Background = next.Clone()));
     }
 
     /// <summary>
-    /// [S-6593] Set the background image of every selected widget of <paramref name="view"/>: a picture
+    /// [S-6593] Set the background image of every selected widget of <paramref name="view"/> on a card ([S-20053]): a picture
     /// file's full path ([S-6591]), or empty to remove it. A path that cannot name a picture changes
     /// nothing. Returns how many changed.
     /// </summary>
-    public static int SetBackgroundImage(ViewState view, IEnumerable<string> ids, string? path)
+    public static int SetBackgroundImage(ViewState view, IEnumerable<string> ids, FillChoice appWide, string? path)
     {
         var trimmed = path?.Trim() ?? string.Empty;
         if (trimmed.Length > 0 && !Widgets.BackgroundImage.IsImagePath(trimmed))
@@ -253,7 +274,7 @@ public static class QuickSet
 
         var image = trimmed.Length == 0 ? null : trimmed;
 
-        return Apply(view, ids, w => !string.Equals(w.BackgroundImage, image, StringComparison.Ordinal)
+        return Apply(view, ids, w => WidgetGrounds.Of(appWide, w) == WidgetGround.Card && !string.Equals(w.BackgroundImage, image, StringComparison.Ordinal)
             && Set(() => w.BackgroundImage = image));
     }
 

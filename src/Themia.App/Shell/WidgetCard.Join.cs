@@ -31,9 +31,9 @@ internal sealed partial class WidgetCard
 
     /// <summary>
     /// [S-2240] Whether the card draws a card surface to join: a background that is not Transparent,
-    /// or a picture of its own. A bare widget (a desktop item, a sticker) joins nothing.
+    /// or a picture of its own ([S-20050] <see cref="WidgetGrounds"/>). A bare widget (a desktop item, a sticker) joins nothing.
     /// </summary>
-    public bool DrawsSurface => CardFillNow().Kind != FillKind.Transparent || !string.IsNullOrEmpty(Model.BackgroundImage);
+    public bool DrawsSurface => WidgetGrounds.Of(_host.Design.Background, Model) == WidgetGround.Card;
 
     /// <summary>The outline in the card's own flow: right to left the start is the physical right.</summary>
     private CardOutline FlowOutline => FlowDirection == FlowDirection.RightToLeft ? _outline.Mirrored() : _outline;

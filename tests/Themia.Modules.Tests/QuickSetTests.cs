@@ -92,7 +92,7 @@ public sealed class QuickSetTests
     {
         var a = Widget(new WidgetId("cpu"), "a");
         var b = Widget(new WidgetId("memory"), "b");
-        a.Background = FillChoice.Transparent();
+        a.Background = FillChoice.Of("#101010", 1);
         b.Background = FillChoice.Of("#202020", 1);
         var (state, view, _) = State(a, b);
 
@@ -119,7 +119,7 @@ public sealed class QuickSetTests
         b.Background = FillChoice.Transparent();
         var (_, view, other) = State(a, b, c);
 
-        Assert.Equal(1, QuickSet.SetBackground(view, ["a", "b", "elsewhere"], FillChoice.Transparent()));
+        Assert.Equal(1, QuickSet.SetGround(view, ["a", "b", "elsewhere"], FillChoice.Default(), WidgetGround.Transparent));
         Assert.Equal(FillKind.Transparent, a.Background.Kind);
         Assert.Equal(FillKind.Default, c.Background.Kind);
         Assert.Equal(FillKind.Default, other.Widgets[0].Background.Kind);
@@ -132,15 +132,15 @@ public sealed class QuickSetTests
         var (state, view, other) = State(a, b);
         const string lake = @"C:\Users\me\Pictures\lake.jpg";
 
-        Assert.Equal(2, QuickSet.SetBackgroundImage(view, ["a", "b", "elsewhere"], lake));
+        Assert.Equal(2, QuickSet.SetBackgroundImage(view, ["a", "b", "elsewhere"], FillChoice.Default(), lake));
         Assert.Equal(lake, a.BackgroundImage);
         Assert.Null(other.Widgets[0].BackgroundImage);
         Assert.Equal(lake, QuickSet.For(state, Selecting(view, "a", "b"), view.Id).BackgroundImage);
 
-        Assert.Equal(0, QuickSet.SetBackgroundImage(view, ["a"], "notes.txt"));
+        Assert.Equal(0, QuickSet.SetBackgroundImage(view, ["a"], FillChoice.Default(), "notes.txt"));
         Assert.Equal(lake, a.BackgroundImage);
 
-        Assert.Equal(1, QuickSet.SetBackgroundImage(view, ["a"], ""));
+        Assert.Equal(1, QuickSet.SetBackgroundImage(view, ["a"], FillChoice.Default(), ""));
         Assert.Null(a.BackgroundImage);
         Assert.Null(QuickSet.For(state, Selecting(view, "a", "b"), view.Id).BackgroundImage);
         Assert.Equal(string.Empty, QuickSet.For(state, Selecting(view, "a"), view.Id).BackgroundImage);
