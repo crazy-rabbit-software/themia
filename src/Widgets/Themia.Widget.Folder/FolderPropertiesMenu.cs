@@ -3,10 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
-using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Items;
-using Themia.Sdk.WinUI.Parts;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Folder;
 
@@ -25,57 +22,24 @@ internal static class FolderPropertiesMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
 
-        StyleLines(menu, config);
+        FileListMenu.StyleLines(menu, config);
 
         // [S-1337] The folder, what of it is listed and in which order ([S-20218], where every list that sorts says it); then,
         // behind a divider, how its items and its folders open.
         var lines = menu.Lines;
         lines.Add(FolderLine(menu, config));
         lines.Add(menu.Toggle(Glyphs.Hidden, FolderStr.WidgetsB_Folder_ShowHiddenItems.Text(), config.ShowHidden, on => config.ShowHidden = on));
-        // Details sorts from its column headers; a sort line would say the same thing twice.
-        if (config.Offers(FolderSetting.Sort))
+        if (FileListMenu.Sort(menu, config) is { } sort)
         {
-            // [S-3795] The order folds under its key.
-            var sort = menu.Choice(Glyphs.Sort, FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(),
-                [(FolderSort.Name, Str.Folder_ColName.Text()), (FolderSort.Modified, FolderStr.WidgetsB_Settings_Folder_DateModified.Text()), (FolderSort.Size, FolderStr.Folder_ColSize.Text())],
-                config.Sort, value => config.Sort = value);
-            lines.Add(WidgetMenuLines.Submenu(sort.Glyph, sort.Text,
-                [.. sort.Options, SettingsLine.Separator, menu.Toggle(null, FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), config.Descending, on => config.Descending = on)]));
+            lines.Add(sort);
         }
         lines.Add(SettingsLine.Separator);
-        lines.Add(menu.Choice(Glyphs.Open, FolderStr.WidgetsB_Settings_Folder_OpenWith_Label.Text(),
-            [(ItemClickMode.Double, FolderStr.WidgetsB_Settings_Folder_DoubleClick.Text()), (ItemClickMode.Single, FolderStr.WidgetsB_Settings_Folder_SingleClick.Text())],
-            config.ClickMode, value => config.ClickMode = value));
+        lines.Add(FileListMenu.OpenWith(menu, config));
 
         // "Open in File Explorer" is on the widget's own menu; this does not repeat it ([S-3795]).
         lines.Add(menu.Choice(Glyphs.Back, FolderStr.WidgetsB_Settings_Folder_OpenFolders_Label.Text(),
             [(FolderNavigation.Explorer, FolderStr.WidgetsB_Settings_Folder_InExplorer.Text()), (FolderNavigation.Navigate, FolderStr.WidgetsB_Settings_Folder_InsideWidget.Text())],
             config.Navigation, value => config.Navigation = value));
-    }
-
-    /// <summary>[S-4121] Only what the style draws ([S-6074]); another style builds the menu again without the rest.</summary>
-    private static void StyleLines(WidgetMenuLines menu, FolderConfig config)
-    {
-        var look = menu.StyleLines;
-
-        // [S-19961] Under the page's "List type" the kind's lines, as every list's: a List's Density, a Grid's Item style and
-        // Item size, a Table's Column titles.
-        ListLayoutLines.Add(menu, config);
-
-        // [S-11203] [S-19003] [S-19017] Its parts at the top: the path and the list's date in the Details card, the standing
-        // search box in the Controls card.
-        PartLines.Add<FolderPart, FolderParts>(menu, config);
-        if (config.Offers(FolderSetting.Columns))
-        {
-            look.Add(WidgetMenuLines.Submenu(Glyphs.ColumnsLayout, FolderStr.WidgetsB_Settings_Folder_Columns_Label.Text(),
-                [.. FolderColumns.All.Select(column => menu.Toggle(null, FolderColumns.Title(column), config.Columns.Contains(column),
-                    _ => config.Columns = FolderColumns.Toggle(config.Columns, column)))]));
-        }
-
-        if (config.Offers(FolderSetting.Extensions))
-        {
-            look.Add(menu.Toggle(Glyphs.File, Str.Folder_ShowExtMenu.Text(), config.ShowExtensions, on => config.ShowExtensions = on));
-        }
     }
 
     /// <summary>

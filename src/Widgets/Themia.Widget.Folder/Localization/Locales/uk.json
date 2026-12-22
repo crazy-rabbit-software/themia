@@ -44,5 +44,6 @@
   "widgetsB.settings.folder.openWith.label": "Відкривати елементи",
   "widgetsB.settings.folder.reverse.label": "Зворотний порядок",
   "widgetsB.settings.folder.singleClick": "Одне клацання",
-  "widgetsB.settings.folder.sortBy.label": "Сортувати за"
+  "widgetsB.settings.folder.sortBy.label": "Сортувати за",
+  "recentFiles.remove": "Прибрати зі списку"
 }

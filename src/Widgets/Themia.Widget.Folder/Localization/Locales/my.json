@@ -38,5 +38,6 @@
   "widgetsB.settings.folder.openWith.label": "အရာများ ဖွင့်ရန်",
   "widgetsB.settings.folder.reverse.label": "ပြောင်းပြန် အစီအစဉ်",
   "widgetsB.settings.folder.singleClick": "တစ်ချက်နှိပ်",
-  "widgetsB.settings.folder.sortBy.label": "စီရန်"
+  "widgetsB.settings.folder.sortBy.label": "စီရန်",
+  "recentFiles.remove": "စာရင်းမှ ဖယ်ရှားရန်"
 }

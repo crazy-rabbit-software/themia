@@ -15,7 +15,7 @@ namespace Themia.App.Widgets;
 /// ([S-6626]), and "fullname" a tile whose long name is selected and shown in full ([S-6629]). [S-15779] "empty" an empty
 /// folder and "missing" a folder that is not there: the face kept, why in the state row where the first item would be.
 /// </summary>
-internal sealed partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
+internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
 {
     /// <summary>
     /// [S-1747] For <c>--render menu</c>: the real item menus of the first file in the pictures and of

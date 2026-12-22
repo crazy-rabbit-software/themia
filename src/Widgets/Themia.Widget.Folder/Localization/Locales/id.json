@@ -38,5 +38,6 @@
   "widgetsB.settings.folder.openWith.label": "Buka item dengan",
   "widgetsB.settings.folder.reverse.label": "Balik urutan",
   "widgetsB.settings.folder.singleClick": "Sekali klik",
-  "widgetsB.settings.folder.sortBy.label": "Urutkan menurut"
+  "widgetsB.settings.folder.sortBy.label": "Urutkan menurut",
+  "recentFiles.remove": "Hapus dari daftar"
 }

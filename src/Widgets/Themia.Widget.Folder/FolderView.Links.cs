@@ -11,7 +11,7 @@ namespace Themia.App.Widgets;
 /// under the pointer (the desktop's hover, <see cref="SelectionChrome"/>), over whatever its own selection
 /// draws, and is drawn by that selection alone again when it goes. Painted in place: never rebuilt, never scrolled.
 /// </summary>
-internal sealed partial class FolderView
+internal partial class FolderView
 {
     private readonly WidgetLinks _links = new();
     private LinkLights<FileLink>? _files;
@@ -99,6 +99,12 @@ internal sealed partial class FolderView
         DriveCard.Publishes(_line);
     }
 
-    /// <summary>[S-11954] [S-11965] The drive the folder on screen now is (its root's), else none (a folder under it, a share).</summary>
-    private void LinkDrive() => DriveCard.Key = _resolved.IsValid ? LinkKeys.DriveRootLink(CurrentPath) : null;
+    /// <summary>[S-11954] [S-11965] The drive the folder on screen now is (its root's), else none (a folder under it, a share); a list that is no folder is no drive.</summary>
+    private void LinkDrive()
+    {
+        if (_place is not null)
+        {
+            DriveCard.Key = _place.IsValid ? LinkKeys.DriveRootLink(CurrentPath) : null;
+        }
+    }
 }

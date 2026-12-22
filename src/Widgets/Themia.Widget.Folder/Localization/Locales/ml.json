@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "ഇനങ്ങൾ ഇത് ഉപയോഗിച്ച് തുറക്കുക",
   "widgetsB.settings.folder.reverse.label": "ക്രമം തിരിച്ചിടുക",
   "widgetsB.settings.folder.singleClick": "സിംഗിൾ ക്ലിക്ക്",
-  "widgetsB.settings.folder.sortBy.label": "ഇതനുസരിച്ച് ക്രമീകരിക്കുക"
+  "widgetsB.settings.folder.sortBy.label": "ഇതനുസരിച്ച് ക്രമീകരിക്കുക",
+  "recentFiles.remove": "ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യുക"
 }

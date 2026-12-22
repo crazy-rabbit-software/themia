@@ -1,0 +1,89 @@
+using Themia.App.Services;
+using Themia.App.Services.Files;
+using Themia.App.Shell;
+using Themia.Core.Localization;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.WinUI;
+using Themia.Widget.Folder;
+
+namespace Themia.App.Widgets;
+
+/// <summary>
+/// [S-20250] Where a file list's files come from: one folder (<see cref="FolderSource"/>), Windows' recent files, or a query.
+/// The one view (<see cref="FolderView"/>) draws whatever it holds; what differs from kind to kind is here and in the config
+/// (<see cref="FileListConfig.Use"/>), never in a second view. UI thread.
+/// </summary>
+internal abstract class FileListSource(IWidgetHost host)
+{
+    protected IWidgetHost Host { get; } = host;
+
+    /// <summary>The files or the state they are in changed: the list is drawn again.</summary>
+    public event Action? Changed;
+
+    /// <summary>What the head says beside the title (<see cref="Note"/>) changed, the files did not.</summary>
+    public event Action? Noted;
+
+    /// <summary>A read started or ended.</summary>
+    public event Action<bool>? Busy;
+
+    /// <summary>What is listed now, unsorted.</summary>
+    public abstract FolderSnapshot Snapshot { get; }
+
+    /// <summary>[S-18820] The head's title.</summary>
+    public abstract string Title { get; }
+
+    /// <summary>[S-2031] What a click on the card opens; null for nothing.</summary>
+    public abstract CardOpen? Opens { get; }
+
+    /// <summary>The clock the dates are read against, in their own frame.</summary>
+    public virtual DateTimeOffset Now => DateTimeOffset.Now;
+
+    /// <summary>What the head says beside the title, and its tooltip; null for nothing.</summary>
+    public virtual (string Text, string Tip)? Note => null;
+
+    /// <summary>What an empty list says.</summary>
+    public virtual string Nothing => Str.WidgetsB_Folder_Status_Empty.Text();
+
+    /// <summary>What a list in <paramref name="status"/> says in place of its files.</summary>
+    public virtual string Message(FolderListingStatus status) => FolderFormatting.StatusMessage(status);
+
+    /// <summary>Take the config: true when it lists something else now (the selection and the search are let go).</summary>
+    public abstract bool Apply(FileListConfig config);
+
+    /// <summary>Read where a read is due and keep reading at the source's own cadence; true when a read will draw the list.</summary>
+    public abstract bool Run(Ticker? ticker);
+
+    /// <summary>Read again; draws only what changed.</summary>
+    public abstract void Refresh();
+
+    /// <summary>Let go of everything it follows.</summary>
+    public abstract void Detach();
+
+    /// <summary>[S-20250] The files the head's search keeps: by name, by the head's own rule (root [S-18804]).</summary>
+    public virtual IReadOnlyList<FolderEntry> Found(string search) => HeadSearch.Filter(Snapshot.Entries, search, e => [e.Name]);
+
+    /// <summary>The folder a file is in, by its name.</summary>
+    public virtual string FolderOf(FolderEntry entry) => RecentFileRules.FolderName(entry.FullPath);
+
+    /// <summary>[S-20250] A two-line row's second line: which folder the file is in, where the files come from several.</summary>
+    public virtual string Under(FolderEntry entry) => FolderOf(entry);
+
+    /// <summary>[S-1327] Open a file as Explorer would.</summary>
+    public virtual void Open(FolderEntry entry) => Host.FileOps.Open(entry.FullPath);
+
+    /// <summary>[S-20253] Take files off the list, where it offers that (<see cref="FileListUse.Remove"/>).</summary>
+    public virtual void Remove(IReadOnlyList<string> paths)
+    {
+    }
+
+    /// <summary>The row after the last file when <paramref name="more"/> are not drawn: its words, and what a click on it opens (null: nothing).</summary>
+    public abstract (string Text, Action? Open)? More(int more);
+
+    protected void RaiseChanged() => Changed?.Invoke();
+
+    protected void RaiseNoted() => Noted?.Invoke();
+
+    protected void RaiseBusy(bool busy) => Busy?.Invoke(busy);
+}

@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "Ouvrir les éléments par",
   "widgetsB.settings.folder.reverse.label": "Ordre inversé",
   "widgetsB.settings.folder.singleClick": "Simple clic",
-  "widgetsB.settings.folder.sortBy.label": "Trier par"
+  "widgetsB.settings.folder.sortBy.label": "Trier par",
+  "recentFiles.remove": "Supprimer de la liste"
 }

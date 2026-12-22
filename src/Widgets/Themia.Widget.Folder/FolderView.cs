@@ -14,11 +14,13 @@ using Themia.Widget.Folder;
 namespace Themia.App.Widgets;
 
 /// <summary>
+/// [S-20250] The one view of every file list: a folder, the recent files, a query of files. Which files is its source's
+/// (<see cref="FileListSource"/>), what may be done with them its config's (<see cref="FileListConfig.Use"/>).
 /// [S-1320] A folder on this PC as a small Windows 11 file browser: list, details, grid or icons;
 /// navigation inside the widget or out to Explorer; Explorer's selection, keys, menus and file
 /// operations; the real Windows file clipboard; drag out to any app and drop in from Explorer.
 /// <para>
-/// Split by concern: this file is the lifecycle, loading and navigation; <c>.Render</c> draws the
+/// Split by concern: this file is the lifecycle and navigation (the reading is the source's); <c>.Render</c> draws the
 /// ladder ([S-1323]); <c>.Input</c> is pointer, keys, selection and drag and drop; <c>.Commands</c> is
 /// the menus and file operations. Every rule with an edge case lives in Core (<see cref="FolderLayout"/>,
 /// <see cref="FolderSelection"/>, <see cref="FolderGesture"/>, <see cref="FolderHistory"/>,
@@ -29,11 +31,11 @@ namespace Themia.App.Widgets;
 /// shell ([S-1330]).
 /// </para>
 /// </summary>
-internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwnsDrags, IWidgetSurfaceAware,
+internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwnsDrags, IWidgetSurfaceAware,
     IWidgetSizeAware, IWidgetKeys, IWidgetContextActions
 {
     /// <inheritdoc />
-    public CardOpen? Opens => FolderModule.Opens(CurrentPath);
+    public CardOpen? Opens => _source.Opens;
 
     private const string Scope = "folder";
 
@@ -46,58 +48,50 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
     /// </summary>
     public const int RenderCap = 1000;
 
-    private static readonly string ProfileFolder =
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-
     private readonly ItemSelection _selection = new(StringComparer.OrdinalIgnoreCase);
     private readonly FolderGesture _gesture = new();
-    private readonly FolderHistory _history = new(string.Empty);
+
+    /// <summary>[S-20250] Where the files come from.</summary>
+    private readonly FileListSource _source;
 
     private Ticker? _ticker;
-    /// <summary>The ticker subscription at the cadence the view needs now (<see cref="Ticker.Slot"/>).</summary>
-    private readonly Ticker.Slot _tick = new();
-    private FolderConfig _config;
-
-    /// <summary>
-    /// A copy of the settings last acted on: the selection's page edits the live object in place, so the
-    /// previous values are only knowable from a copy.
-    /// </summary>
-    private FolderConfig _applied;
-
+    private FileListConfig _config;
     private IWidgetSurface? _surface;
-    private FolderPathResult _resolved;
-    private FolderSnapshot _snapshot = FolderSnapshot.Of(FolderListingStatus.Loading);
-    private string _snapshotPath = string.Empty;
-    private string _watchedPath = string.Empty;
-    private IFolderWatch? _watch;
-    private CancellationTokenSource? _inFlight;
-    private int _generation;
-    private bool _loading;
-    private bool _dirty;
-    private bool _everLoaded;
     private bool _detached;
 
     /// <summary>The scroll offset to restore once the place Back / Forward returned to has drawn ([S-1326]).</summary>
     private double? _restoreScroll;
 
-    private GitRepoStatus? _git;
-
     /// <summary>[S-6913] What the view asks of the host: the shell's files, menus, clipboard and operations.</summary>
     private readonly IWidgetHost _widgetHost;
 
-    /// <summary>[S-4123] One view for the four folder styles; the config's style picks the layout ([S-6005]).</summary>
-    public FolderView(IWidgetHost host)
+    /// <summary>[S-4123] [S-20250] One view for every kind of list of every file list: the config's style picks the layout ([S-6005]), the source the files.</summary>
+    /// <param name="config">The kind's defaults, until the widget's own arrives.</param>
+    protected FolderView(IWidgetHost host, FileListSource source, FileListConfig config)
     {
         _widgetHost = host;
-        _config = new FolderConfig();
-        _applied = new FolderConfig();
+        _source = source;
+        _place = source as FolderSource;
+        _config = config;
 
         BuildChrome();
 
         // Event-driven: the clipboard changing (a copy here or in another folder widget) redraws the
         // cut dims and what Paste offers.
         _widgetHost.FileClipboard.Changed += OnClipboardChanged;
+
+        _source.Changed += Render;
+        _source.Noted += OnNoted;
+        _source.Busy += SetBusy;
+        if (_place is not null)
+        {
+            _place.Arrived += OnArrived;
+        }
     }
+
+    /// <summary>[S-20250] The view of <paramref name="source"/>; one folder's takes drops too.</summary>
+    public static FolderView Of(IWidgetHost host, FileListSource source, FileListConfig config)
+        => source is FolderSource folder ? new OfPlace(host, folder, config) : new FolderView(host, source, config);
 
     // ---- lifecycle ------------------------------------------------------------------------------
 
@@ -105,10 +99,14 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
     {
         _ticker = ticker;
 
-        // Warm the New menu's template list on the pool, so the first right-click has it.
-        _ = _widgetHost.Folders.NewFileTemplatesAsync();
         _links.Join(_surface?.Links);
-        JoinDriveLinks();
+        if (_place is not null)
+        {
+            // Warm the New menu's template list on the pool, so the first right-click has it.
+            _ = _widgetHost.Folders.NewFileTemplatesAsync();
+            JoinDriveLinks();
+        }
+
         ApplyConfig(config);
     }
 
@@ -121,20 +119,10 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
 
     public void ApplyConfig(WidgetConfig config)
     {
-        var next = config as FolderConfig ?? new FolderConfig();
-        var previous = _applied;
+        _config = config as FileListConfig ?? _config;
 
-        _config = next;
-        _applied = (FolderConfig)next.Clone();
-
-        var resolved = FolderPath.Resolve(next.Path, ProfileFolder, Environment.ExpandEnvironmentVariables);
-        var pathChanged = resolved.Path != _resolved.Path || resolved.Problem != _resolved.Problem;
-        _resolved = resolved;
-
-        if (pathChanged || !_everLoaded || previous.Navigation != next.Navigation)
+        if (_source.Apply(_config))
         {
-            // A new folder, or a change of mode: start over there, history gone.
-            _history.Reset(resolved.IsValid ? resolved.Path : string.Empty);
             _selection.Clear();
             CloseSearch();
         }
@@ -142,28 +130,11 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
         PublishTitle();
         Lay();
 
-        if (Resubscribe())
-        {
-            return;
-        }
-
-        if (!_everLoaded || pathChanged || previous.Navigation != next.Navigation)
-        {
-            Reload(force: true);
-        }
-        else
+        if (!_source.Run(_ticker))
         {
             // Order, hidden items, sizes, columns, the style: all drawn from what is in hand.
             Render();
         }
-    }
-
-    /// <summary>Rebuild the backstop timer only when its cadence changed; says whether it did (a new subscription ticks at once).</summary>
-    private bool Resubscribe()
-    {
-        // [S-1333] The watcher is the refresh. Without one (a share that sends no notifications) the
-        // original's 5 s fallback poll; with one, the slow backstop.
-        return _tick.Set(_ticker, _watch is { Watching: false } ? TimeSpan.FromSeconds(5) : _config.TickInterval, () => Reload(force: false));
     }
 
     public void Detach()
@@ -177,18 +148,19 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
         _widgetHost.FileClipboard.Changed -= OnClipboardChanged;
         _status.Detach();
 
-        _tick.Dispose();
-        _watch?.Dispose();
-        _watch = null;
-        _watchedPath = string.Empty;
+        _source.Changed -= Render;
+        _source.Noted -= OnNoted;
+        _source.Busy -= SetBusy;
+        if (_place is not null)
+        {
+            _place.Arrived -= OnArrived;
+        }
 
-        // Cancel, not dispose: the in-flight load owns its source and frees it on the way out.
-        _inFlight?.Cancel();
-        _inFlight = null;
+        _source.Detach();
 
         DetachInput();
         ClearItems();
-        DriveCard.Release();
+        _driveCard?.Release();
         _links.Leave();
         _fade?.Dispose();
         _fade = null;
@@ -197,229 +169,40 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
 
     // ---- where the widget is ---------------------------------------------------------------------
 
-    /// <summary>The folder on screen: the history's place in navigate mode, the setting otherwise.</summary>
-    private string CurrentPath => _config.Navigation == FolderNavigation.Navigate && _history.Current.Length > 0
-        ? _history.Current
-        : _resolved.Path;
+    /// <summary>The source as the one folder it is, or null for a list whose files come from several (<see cref="FileListUse.Place"/>).</summary>
+    private readonly FolderSource? _place;
 
-    private bool Navigates => _config.Navigation == FolderNavigation.Navigate;
+    /// <summary>The folder on screen; empty for a list that is no folder.</summary>
+    private string CurrentPath => _place?.CurrentPath ?? string.Empty;
+
+    private bool Navigates => _place?.Navigates == true;
 
     /// <summary>[S-1326] Go to <paramref name="path"/> inside the widget (navigate mode).</summary>
-    private void NavigateTo(string path)
-    {
-        if (!_history.Go(path, _scroll.VerticalOffset))
-        {
-            return;
-        }
+    private void NavigateTo(string path) => _place?.NavigateTo(path, _scroll.VerticalOffset);
 
-        Arrived(null);
-    }
+    private void GoBack() => _place?.GoBack(_scroll.VerticalOffset);
 
-    private void GoBack()
-    {
-        if (Navigates && _history.Back(_scroll.VerticalOffset) is { } place)
-        {
-            Arrived(place.Scroll);
-        }
-    }
+    private void GoForward() => _place?.GoForward(_scroll.VerticalOffset);
 
-    private void GoForward()
-    {
-        if (Navigates && _history.Forward(_scroll.VerticalOffset) is { } place)
-        {
-            Arrived(place.Scroll);
-        }
-    }
+    private void GoUp() => _place?.GoUp(_scroll.VerticalOffset);
 
-    private void GoUp()
-    {
-        if (Navigates && _history.UpTarget() is { } parent)
-        {
-            NavigateTo(parent);
-        }
-    }
+    private void GoHome() => _place?.GoHome(_scroll.VerticalOffset);
 
-    private void GoHome()
-    {
-        if (Navigates && !_history.AtHome)
-        {
-            NavigateTo(_history.Home);
-        }
-    }
-
-    /// <summary>A new place: drop the old listing, selection and search, and read the new one.</summary>
-    private void Arrived(double? scroll)
+    /// <summary>A new place: the selection and the search are the old one's.</summary>
+    private void OnArrived(double? scroll)
     {
         _restoreScroll = scroll;
         _selection.Clear();
         CloseSearch();
-        _snapshot = FolderSnapshot.Of(FolderListingStatus.Loading);
-        _git = null;
         PublishTitle();
         Lay();
-        Reload(force: true);
     }
 
-    // ---- loading ---------------------------------------------------------------------------------
-
-    /// <summary>
-    /// Read the folder on the thread pool. A read already running for the same folder is not
-    /// restarted: a burst of change notices marks it dirty and one more read follows it ([S-1333]).
-    /// <paramref name="force"/> (a new folder) abandons the running read instead.
-    /// </summary>
-    private void Reload(bool force)
+    /// <summary>[S-1325] What the head says beside the title came or changed, and with it a folder's Git column.</summary>
+    private void OnNoted()
     {
-        if (_detached)
-        {
-            return;
-        }
-
-        _everLoaded = true;
-        var path = CurrentPath;
-
-        if (!_resolved.IsValid || path.Length == 0)
-        {
-            _snapshot = FolderSnapshot.Of(FolderListingStatus.InvalidPath);
-            Render();
-            return;
-        }
-
-        if (_loading && !force && string.Equals(path, _snapshotPath, StringComparison.OrdinalIgnoreCase))
-        {
-            _dirty = true;
-            return;
-        }
-
-        if (!string.Equals(path, _watchedPath, StringComparison.OrdinalIgnoreCase))
-        {
-            Watch(path);
-        }
-
-        _inFlight?.Cancel();
-        var cts = new CancellationTokenSource();
-        _inFlight = cts;
-        var generation = ++_generation;
-        _loading = true;
-        _dirty = false;
-
-        if (!string.Equals(path, _snapshotPath, StringComparison.OrdinalIgnoreCase))
-        {
-            _snapshot = FolderSnapshot.Of(FolderListingStatus.Loading);
-            _snapshotPath = path;
-            Render();
-        }
-
-        _ = LoadAsync(path, generation, cts);
-    }
-
-    private async Task LoadAsync(string path, int generation, CancellationTokenSource cts)
-    {
-        try
-        {
-            SetBusy(true);
-            var snapshot = await Task.Run(() => _widgetHost.Folders.Read(path, cts.Token), cts.Token).ConfigureAwait(true);
-
-            if (_detached || generation != _generation)
-            {
-                return;
-            }
-
-            var unchanged = snapshot.Status == _snapshot.Status && FolderRules.SameContent(snapshot.Entries, _snapshot.Entries);
-            _snapshot = snapshot;
-
-            if (!unchanged)
-            {
-                Render();
-            }
-
-            RefreshGit(path, generation);
-        }
-        catch (OperationCanceledException)
-        {
-            // ignore: superseded by a newer read, which draws in this one's place.
-        }
-        finally
-        {
-            if (ReferenceEquals(_inFlight, cts))
-            {
-                _inFlight = null;
-                _loading = false;
-                SetBusy(false);
-
-                if (_dirty && !_detached)
-                {
-                    Reload(force: false);
-                }
-            }
-
-            cts.Dispose();
-        }
-    }
-
-    /// <summary>[S-1325] The git badge and column, when the folder is in a repository and either is shown.</summary>
-    private async void RefreshGit(string path, int generation)
-    {
-        try
-        {
-            // Asked whether the badge would have room if there were a repository, not whether it is
-            // shown now: it is not shown until the status exists.
-            var wanted = (_area.IsMeasured && FolderLayout.Header(_config, Navigates, hasGit: true).Git)
-                || (_config.Style == FolderStyle.Details && _config.DetailColumns.Contains(FolderColumn.Git));
-
-            var status = wanted ? await _widgetHost.Folders.GitStatusAsync(path).ConfigureAwait(true) : null;
-
-            if (_detached || generation != _generation)
-            {
-                return;
-            }
-
-            var changed = !Equals(status?.Summary.Branch, _git?.Summary.Branch) || status?.Summary.Counts() != _git?.Summary.Counts()
-                || (status is null) != (_git is null) || !ReferenceEquals(status?.Summary.Files, _git?.Summary.Files);
-            _git = status;
-
-            if (changed)
-            {
-                ApplyHeader();
-                RefreshGitCells();
-            }
-        }
-        catch (Exception ex)
-        {
-            // async void: nothing may escape to the dispatcher.
-            Themia.Core.Diagnostics.Log.Error(Scope, "the git badge could not be refreshed", ex);
-        }
-    }
-
-    /// <summary>[S-1333] Watch the folder on screen; the old watcher goes exactly once.</summary>
-    private void Watch(string path)
-    {
-        // Recorded first: a tick that fires while this runs must not start a second watcher.
-        _watchedPath = path;
-        var wasWatching = _watch?.Watching ?? true;
-        _watch?.Dispose();
-        _watch = null;
-
-        try
-        {
-            _watch = _widgetHost.Folders.Watch(path, () => Reload(force: false));
-        }
-        catch (InvalidOperationException ex)
-        {
-            Themia.Core.Diagnostics.Log.Warn(Scope, "no dispatcher to watch the folder on; the timer refreshes it", ex);
-        }
-
-        // The timer's cadence follows whether notifications arrive. Posted, not called: a new
-        // subscription ticks at once, and that tick must not run inside the load that is starting.
-        if ((_watch?.Watching ?? false) != wasWatching)
-        {
-            DispatcherQueue?.TryEnqueue(() =>
-            {
-                if (!_detached)
-                {
-                    Resubscribe();
-                }
-            });
-        }
+        ApplyHeader();
+        RefreshGitCells();
     }
 
     private void SetBusy(bool busy)
@@ -441,23 +224,13 @@ internal sealed partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWid
         }
     }
 
-    /// <summary>
-    /// [S-12481] [S-18820] The head's title names the folder on screen (in navigate mode, where the widget has gone).
-    /// </summary>
-    private void PublishTitle()
-    {
-        var title = Navigates && _history.Current.Length > 0
-            ? FolderPath.DisplayName(_history.Current)
-            : FolderPath.DisplayName(_config.Path);
-
-        _line.Title = string.IsNullOrWhiteSpace(title) ? string.Empty : title;
-    }
+    /// <summary>[S-18820] The head's title: what is listed.</summary>
+    private void PublishTitle() => _line.Title = _source.Title;
 
     /// <summary>Change the config from the widget itself (a menu, a line button) and save it.</summary>
-    private void Edit(Action<FolderConfig> change)
+    private void Edit(Action<FileListConfig> change)
     {
         change(_config);
-        _applied = (FolderConfig)_config.Clone();
         _surface?.RequestSave();
         Lay();
         Render();

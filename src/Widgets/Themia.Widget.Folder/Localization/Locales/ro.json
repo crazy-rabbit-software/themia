@@ -42,5 +42,6 @@
   "widgetsB.settings.folder.openWith.label": "Deschide elementele cu",
   "widgetsB.settings.folder.reverse.label": "Ordine inversă",
   "widgetsB.settings.folder.singleClick": "Un singur clic",
-  "widgetsB.settings.folder.sortBy.label": "Sortează după"
+  "widgetsB.settings.folder.sortBy.label": "Sortează după",
+  "recentFiles.remove": "Elimină din listă"
 }

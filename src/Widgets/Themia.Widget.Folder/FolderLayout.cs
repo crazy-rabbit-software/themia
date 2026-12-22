@@ -35,7 +35,7 @@ public sealed record FolderPlan(
     FolderHeaderPlan Header);
 
 /// <summary>
-/// [S-1323] [S-11203] The folder widget's layout on the family's blocks ([S-6711], [S-6713]): rows of 28
+/// [S-1323] [S-11203] Every file list's layout ([S-20250]) on the family's blocks ([S-6711], [S-6713]): rows of 28
 /// (one line, the file's own 16 icon as the lead) or a grid of desktop icon cells. What stands over the items is
 /// the config's (the search box, the path, the details' titles, the list's date), never the box's; the
 /// box only decides how many of the folder's entries show, as a window does (the rest scrolls). The
@@ -53,11 +53,14 @@ public static class FolderLayout
     /// <summary>The path's row.</summary>
     public const double BreadcrumbHeight = FamilyShape.Row1;
 
+    /// <summary>[S-20250] The head's band on <paramref name="grid"/>: the one place the list's sizes and its view read it.</summary>
+    public static double HeadBand(ItemGrid grid) => HeadLayout.Height(grid);
+
     /// <summary>
     /// [S-14102] The path's band under the head on <paramref name="grid"/>: its row of 28 grown to end on a grid line, so
     /// what stands under it starts on one (WR-6; owner, 2026-11-20: no cell left over under the last row).
     /// </summary>
-    public static double CrumbBand(ItemGrid grid) => LineRules.Under(grid, HeadLayout.Height(grid), BreadcrumbHeight);
+    public static double CrumbBand(ItemGrid grid) => LineRules.Under(grid, HeadBand(grid), BreadcrumbHeight);
 
     /// <summary>[S-14102] The details table's titles' band under what stands over them (<paramref name="top"/> from the card's top edge), grown to end on a grid line.</summary>
     public static double HeaderBand(ItemGrid grid, double top) => LineRules.Under(grid, top, ColumnHeaderHeight);
@@ -68,7 +71,7 @@ public static class FolderLayout
     /// </summary>
     public static double Over(ItemGrid grid, bool header, bool breadcrumb)
     {
-        var top = HeadLayout.Height(grid) + (breadcrumb ? CrumbBand(grid) : 0);
+        var top = HeadBand(grid) + (breadcrumb ? CrumbBand(grid) : 0);
         return top + (header ? HeaderBand(grid, top) : 0);
     }
 
@@ -82,7 +85,7 @@ public static class FolderLayout
     /// One layout pass. <paramref name="area"/> is the view's slot (the card less its top inset);
     /// <paramref name="anyFile"/> whether anything shown is a file ([S-6411]).
     /// </summary>
-    public static FolderPlan Plan(WidgetArea area, FolderConfig config, int count, bool anyFile, bool navigate, bool hasGit)
+    public static FolderPlan Plan(WidgetArea area, FileListConfig config, int count, bool anyFile, bool navigate, bool hasGit)
     {
         ArgumentNullException.ThrowIfNull(config);
 
@@ -103,7 +106,7 @@ public static class FolderLayout
     }
 
     /// <summary>[S-19962] How a cell of the Grid is drawn: a desktop icon at the folder's own item size and style.</summary>
-    public static DesktopLook Look(FolderConfig config)
+    public static DesktopLook Look(FileListConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         return new DesktopLook(config.IconSize, config.IconLayout);
@@ -113,7 +116,7 @@ public static class FolderLayout
     /// [S-19962] [S-16438] The Grid's cells in a box <paramref name="width"/> x <paramref name="height"/>: desktop icon cells
     /// (<see cref="DesktopCell"/>) in whole grid cells, one size, only the whole columns the width holds, the last line cut.
     /// </summary>
-    private static CellGrid Cells(FolderConfig config, double width, double height, ItemGrid grid)
+    private static CellGrid Cells(FileListConfig config, double width, double height, ItemGrid grid)
     {
         var look = Look(config);
         var reach = ItemSize.Wrapped(width, height, look.Cell.Width, look.Cell.Height, grid);
@@ -131,7 +134,7 @@ public static class FolderLayout
     /// column with its gap. It never drops a column for want of room. [S-11203] The card's least is this in whole cells
     /// (<see cref="Sizing"/>).
     /// </summary>
-    public static double DetailsLeast(FolderConfig config)
+    public static double DetailsLeast(FileListConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         return (2 * FamilySpace.Inset) + NameStart + FolderColumns.NameMinWidth
@@ -142,14 +145,14 @@ public static class FolderLayout
     /// [S-11203] One item's pitch down on <paramref name="grid"/>, the one fixed size the view lays them at: a list's row
     /// (its density's), a table's row of 28, or an icon cell (<see cref="Look"/>), each in whole cells.
     /// </summary>
-    public static double ItemPitch(FolderConfig config, ItemGrid grid)
+    public static double ItemPitch(FileListConfig config, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
         return ItemSize.Optimal(config.Style == FolderStyle.Grid ? Look(config).Cell.Height : RowOf(config), grid);
     }
 
     /// <summary>[S-11203] What stands over the items for <paramref name="config"/>, from the card's top edge, in whole cells (<see cref="Over"/>).</summary>
-    public static double OverOf(FolderConfig config, ItemGrid grid)
+    public static double OverOf(FileListConfig config, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
         return Over(grid, config.Style == FolderStyle.Details && config.ColumnTitles, config.StandsPath);
@@ -160,7 +163,7 @@ public static class FolderLayout
     /// config stands there, each a band of whole cells) and one item at its pitch (WR-14: "a list's least is one item"):
     /// the card the view lays, in whole cells.
     /// </summary>
-    public static double LeastHeight(FolderConfig config)
+    public static double LeastHeight(FileListConfig config)
     {
         var grid = ItemGrid.Default();
         return OverOf(config, grid) + ItemPitch(config, grid);
@@ -173,7 +176,7 @@ public static class FolderLayout
     /// the whole items nearest 280 high ([S-11203]: every size whole cells, WR-6). [S-14500] Every cell between: the items keep
     /// their one size, the last cut by the foot.
     /// </summary>
-    public static WidgetSizing Sizing(FolderConfig config)
+    public static WidgetSizing Sizing(FileListConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         var grid = ItemGrid.Default();
@@ -197,7 +200,7 @@ public static class FolderLayout
     /// [S-11203] A new folder's height: what stands over the items and the whole items (rows, or lines of cells,
     /// at their pitch) that come nearest 280, so the card ends on the last one's foot, in whole cells.
     /// </summary>
-    public static double NaturalHeight(FolderConfig config)
+    public static double NaturalHeight(FileListConfig config)
     {
         var grid = ItemGrid.Default();
         var over = OverOf(config, grid);
@@ -229,7 +232,7 @@ public static class FolderLayout
     /// [S-17330] A row's natural height: the list's is its density's (the item base's one row: Compact 28, Regular 60), the
     /// table's the Row block's 28.
     /// </summary>
-    public static double RowOf(FolderConfig config)
+    public static double RowOf(FileListConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         return config.Style == FolderStyle.List ? ItemLayout.RowNatural(config.Density) : RowHeight;
@@ -240,7 +243,7 @@ public static class FolderLayout
     /// Back and Up in navigate mode, else Sort but in Details (its column titles sort); the git badge as the informing label
     /// in list and details. The head folds them by the tool line's rule; Forward and Home are on the card menu.
     /// </summary>
-    public static FolderHeaderPlan Header(FolderConfig config, bool navigate, bool hasGit)
+    public static FolderHeaderPlan Header(FileListConfig config, bool navigate, bool hasGit)
     {
         ArgumentNullException.ThrowIfNull(config);
         var view = config.Style;

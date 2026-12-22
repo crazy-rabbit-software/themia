@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "Öğeleri açma şekli",
   "widgetsB.settings.folder.reverse.label": "Ters sıra",
   "widgetsB.settings.folder.singleClick": "Tek tıklama",
-  "widgetsB.settings.folder.sortBy.label": "Sıralama ölçütü"
+  "widgetsB.settings.folder.sortBy.label": "Sıralama ölçütü",
+  "recentFiles.remove": "Listeden kaldır"
 }

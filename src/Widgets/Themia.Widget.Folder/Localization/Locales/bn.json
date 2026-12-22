@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "আইটেম খুলুন",
   "widgetsB.settings.folder.reverse.label": "উল্টো ক্রম",
   "widgetsB.settings.folder.singleClick": "এক ক্লিকে",
-  "widgetsB.settings.folder.sortBy.label": "সাজানোর ক্রম"
+  "widgetsB.settings.folder.sortBy.label": "সাজানোর ক্রম",
+  "recentFiles.remove": "তালিকা থেকে সরান"
 }

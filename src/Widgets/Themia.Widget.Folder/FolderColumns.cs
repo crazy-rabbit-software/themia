@@ -14,6 +14,9 @@ public enum FolderColumn
     Cloud = 3,
     Git = 4,
     ItemCount = 5,
+
+    /// <summary>[S-20250] The folder a file is in, by its name: a list whose files come from several.</summary>
+    Folder = 6,
 }
 
 /// <summary>
@@ -22,9 +25,16 @@ public enum FolderColumn
 /// </summary>
 public static class FolderColumns
 {
-    /// <summary>Every column, in the order the selection's page offers them.</summary>
+    /// <summary>Every column of a folder's table, in the order the selection's page offers them.</summary>
     public static IReadOnlyList<FolderColumn> All { get; } =
         [FolderColumn.Size, FolderColumn.Modified, FolderColumn.Type, FolderColumn.Cloud, FolderColumn.Git, FolderColumn.ItemCount];
+
+    /// <summary>[S-20250] Every column of a table whose files come from several folders: the folder first, no git and no counts (one folder's).</summary>
+    public static IReadOnlyList<FolderColumn> Scattered { get; } =
+        [FolderColumn.Folder, FolderColumn.Size, FolderColumn.Modified, FolderColumn.Type, FolderColumn.Cloud];
+
+    /// <summary>[S-20250] On for a new one of those: Folder, Size, and the date.</summary>
+    public static IReadOnlyList<FolderColumn> ScatteredDefaults { get; } = [FolderColumn.Folder, FolderColumn.Size, FolderColumn.Modified];
 
     /// <summary>On for a new widget, as in the original: Size, Modified, Type.</summary>
     public static IReadOnlyList<FolderColumn> Defaults { get; } = [FolderColumn.Size, FolderColumn.Modified, FolderColumn.Type];
@@ -47,11 +57,15 @@ public static class FolderColumns
         FolderColumn.Cloud => Themia.Sdk.Kit.FamilyShape.Icon,
         FolderColumn.Git => 24,
         FolderColumn.ItemCount => 80,
+        FolderColumn.Folder => 120,
         _ => 72,
     };
 
-    public static string Title(FolderColumn column) => column switch
+    /// <param name="opened">The list's dates are when each file was opened ([S-20252]).</param>
+    public static string Title(FolderColumn column, bool opened = false) => column switch
     {
+        FolderColumn.Modified when opened => FolderStr.FileList_ColOpened.Text(),
+        FolderColumn.Folder => FolderStr.Folder_Label_Label.Text(),
         FolderColumn.Size => FolderStr.Folder_ColSize.Text(),
         FolderColumn.Modified => FolderStr.Folder_ColModified.Text(),
         FolderColumn.Type => FolderStr.Folder_ColType.Text(),
@@ -70,17 +84,17 @@ public static class FolderColumns
         => last || column is FolderColumn.Size or FolderColumn.ItemCount or FolderColumn.Modified;
 
     /// <summary>
-    /// A stored column list with unknown values and repeats removed, order kept. Returns how many
-    /// were dropped so the caller can say so.
+    /// A stored column list with unknown values, ones the list does not offer (<paramref name="offered"/>, a folder's when
+    /// null) and repeats removed, order kept. Returns how many were dropped so the caller can say so.
     /// </summary>
-    public static (List<FolderColumn> Clean, int Dropped) Clean(IEnumerable<FolderColumn>? stored)
+    public static (List<FolderColumn> Clean, int Dropped) Clean(IEnumerable<FolderColumn>? stored, IReadOnlyList<FolderColumn>? offered = null)
     {
         var clean = new List<FolderColumn>();
         var dropped = 0;
 
         foreach (var column in stored ?? [])
         {
-            if (!Enum.IsDefined(column) || clean.Contains(column))
+            if (!(offered ?? All).Contains(column) || clean.Contains(column))
             {
                 dropped++;
                 continue;
@@ -92,8 +106,8 @@ public static class FolderColumns
         return (clean, dropped);
     }
 
-    /// <summary>The list with <paramref name="column"/> added at its canonical place, or removed.</summary>
-    public static List<FolderColumn> Toggle(IReadOnlyList<FolderColumn> chosen, FolderColumn column)
+    /// <summary>The list with <paramref name="column"/> added at its canonical place (in <paramref name="offered"/>, a folder's when null), or removed.</summary>
+    public static List<FolderColumn> Toggle(IReadOnlyList<FolderColumn> chosen, FolderColumn column, IReadOnlyList<FolderColumn>? offered = null)
     {
         ArgumentNullException.ThrowIfNull(chosen);
 
@@ -105,8 +119,9 @@ public static class FolderColumns
         // Added where it sits in the canonical order relative to the ones already on, so toggling a
         // column off and on again puts it back where it was rather than at the end.
         var result = new List<FolderColumn>(chosen);
-        var rank = All.ToList().IndexOf(column);
-        var at = result.FindIndex(c => All.ToList().IndexOf(c) > rank);
+        var order = (offered ?? All).ToList();
+        var rank = order.IndexOf(column);
+        var at = result.FindIndex(c => order.IndexOf(c) > rank);
         result.Insert(at < 0 ? result.Count : at, column);
         return result;
     }

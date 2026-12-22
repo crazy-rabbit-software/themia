@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "Buksan ang mga item sa",
   "widgetsB.settings.folder.reverse.label": "Baligtad na pagkakasunod",
   "widgetsB.settings.folder.singleClick": "Isang click",
-  "widgetsB.settings.folder.sortBy.label": "Pagbukud-bukurin ayon sa"
+  "widgetsB.settings.folder.sortBy.label": "Pagbukud-bukurin ayon sa",
+  "recentFiles.remove": "Alisin sa listahan"
 }

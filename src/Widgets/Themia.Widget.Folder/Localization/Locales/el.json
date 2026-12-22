@@ -40,5 +40,6 @@
   "widgetsB.settings.folder.openWith.label": "Άνοιγμα στοιχείων με",
   "widgetsB.settings.folder.reverse.label": "Αντίστροφη σειρά",
   "widgetsB.settings.folder.singleClick": "Ένα κλικ",
-  "widgetsB.settings.folder.sortBy.label": "Ταξινόμηση κατά"
+  "widgetsB.settings.folder.sortBy.label": "Ταξινόμηση κατά",
+  "recentFiles.remove": "Κατάργηση από τη λίστα"
 }

@@ -15,7 +15,7 @@ using Windows.System;
 namespace Themia.App.Widgets;
 
 /// <summary>[S-1327]/[S-1328]/[S-1332] Pointer, keys, selection visuals ([S-6620]..[S-6629]), and drag and drop.</summary>
-internal sealed partial class FolderView : IWidgetDropTarget
+internal partial class FolderView
 {
     private const string DropScope = "folder-drop";
 
@@ -45,7 +45,7 @@ internal sealed partial class FolderView : IWidgetDropTarget
         _scrollContent.PointerEntered += OnPointerEntered;
 
         // [S-1332] Drops come from the surface's one OLE drop target ([S-1021]) through
-        // IWidgetDropTarget below, not from XAML's drag events.
+        // IWidgetDropTarget (FolderView.Drop.cs), not from XAML's drag events.
     }
 
     // ---- hit testing ----------------------------------------------------------------------------
@@ -362,7 +362,7 @@ internal sealed partial class FolderView : IWidgetDropTarget
                 return true;
 
             case WidgetKey.Delete:
-                _ = DeleteSelectionAsync();
+                DeleteOrRemove();
                 return true;
 
             case WidgetKey.Rename:
@@ -387,7 +387,11 @@ internal sealed partial class FolderView : IWidgetDropTarget
                 return true;
 
             case WidgetKey.Cut:
-                CopySelection(cut: true);
+                if (_config.Use.HasFlag(FileListUse.Edit))
+                {
+                    CopySelection(cut: true);
+                }
+
                 return true;
 
             case WidgetKey.Paste:
@@ -521,7 +525,10 @@ internal sealed partial class FolderView : IWidgetDropTarget
         }
 
         _selection.CancelPress();
-        _ = DragOutAsync(new ItemDragOffer(paths, DropEffect.Copy | DropEffect.Move | DropEffect.Link), generation, from, point);
+
+        // [S-20250] A folder's files move with a plain drop, as Explorer's; out of a list that only found them a drag copies or links.
+        var effects = _config.Use.HasFlag(FileListUse.Place) ? DropEffect.Copy | DropEffect.Move | DropEffect.Link : DropEffect.Copy | DropEffect.Link;
+        _ = DragOutAsync(new ItemDragOffer(paths, effects), generation, from, point);
     }
 
     /// <summary>The drag itself, to its drop or its cancel. The gesture is reset when it ends, unless a press since then owns it.</summary>
@@ -584,115 +591,6 @@ internal sealed partial class FolderView : IWidgetDropTarget
         var square = box.TransformToVisual(null).TransformBounds(new Rect(0, 0, box.ActualWidth, box.ActualHeight));
         var pointer = from.TransformToVisual(null).TransformPoint(point.Position);
         return ItemDrag.Ghost(icons, paths.Count, square.Width, new Point(pointer.X - square.X, pointer.Y - square.Y), XamlRoot?.RasterizationScale ?? 1.0);
-    }
-
-    // ---- drop in --------------------------------------------------------------------------------
-
-    /// <summary>Where a drop at <paramref name="local"/> (this view's DIPs) goes: the folder row under the pointer, else the folder on screen.</summary>
-    private (string Destination, ItemVisual? Folder) DropDestination(Point local)
-    {
-        // Root coordinates: FindElementsInHostCoordinates hit-tests against the window's content.
-        if (_scroll.Visibility == Visibility.Visible && VisualAtPoint(TransformToVisual(null).TransformPoint(local)) is { Entry.IsDirectory: true } folder)
-        {
-            return (folder.Entry.FullPath, folder);
-        }
-
-        return (CurrentPath, null);
-    }
-
-    /// <summary>
-    /// [S-1332] What a drop into <paramref name="destination"/> does: plain drop moves, Ctrl copies
-    /// (<see cref="FileDrops.Choose"/>); virtual files can only be copied. None when every dragged item
-    /// is already there or is the destination's own ancestor (<see cref="FileDrops.Pastable"/>), so the
-    /// drag says "nothing to do" instead of offering a move that would not move anything.
-    /// </summary>
-    private static DropEffect DropEffectFor(IWidgetDrag drag, string destination)
-    {
-        if (drag.Paths.Count == 0)
-        {
-            return drag.VirtualFiles > 0 && drag.Allowed.HasFlag(DropEffect.Copy) ? DropEffect.Copy : DropEffect.None;
-        }
-
-        var effect = FileDrops.Choose(drag.Ctrl, drag.Shift, drag.Allowed & (DropEffect.Copy | DropEffect.Move));
-        return effect != DropEffect.None && FileDrops.Pastable(drag.Paths, destination, effect).Count > 0 ? effect : DropEffect.None;
-    }
-
-    /// <inheritdoc />
-    DropEffect IWidgetDropTarget.DragOver(IWidgetDrag drag, Point local)
-    {
-        if (CurrentPath.Length == 0)
-        {
-            SetDropVisual(null);
-            return DropEffect.None;
-        }
-
-        var (destination, folder) = DropDestination(local);
-        var effect = DropEffectFor(drag, destination);
-
-        if (effect == DropEffect.None)
-        {
-            SetDropVisual(null);
-            drag.EndForward();
-            return DropEffect.None;
-        }
-
-        // The shell's target for that folder has the last word (a read-only share answers None).
-        var answered = SurfaceDrops.Single(drag.ForwardOver(destination, effect));
-        SetDropVisual(answered == DropEffect.None ? null : folder);
-        drag.Place = FolderPath.DisplayName(destination);
-        return answered;
-    }
-
-    /// <inheritdoc />
-    void IWidgetDropTarget.DragLeave() => SetDropVisual(null);
-
-    private void SetDropVisual(ItemVisual? folder)
-    {
-        if (ReferenceEquals(folder, _dropVisual))
-        {
-            return;
-        }
-
-        if (_dropVisual is { } old)
-        {
-            old.DropTarget = false;
-            Paint(old);
-        }
-
-        _dropVisual = folder;
-
-        if (folder is not null)
-        {
-            folder.DropTarget = true;
-            Paint(folder);
-        }
-    }
-
-    /// <summary>
-    /// [S-1332] Files from Explorer, Outlook or another folder widget, into the folder row under the
-    /// pointer or the folder on screen, carried out by that folder's shell drop target with the effect
-    /// <see cref="DropEffectFor"/> chose. The watcher ([S-1333]) shows the result.
-    /// </summary>
-    DropEffect IWidgetDropTarget.Drop(IWidgetDrag drag, Point local)
-    {
-        SetDropVisual(null);
-
-        if (CurrentPath.Length == 0)
-        {
-            return DropEffect.None;
-        }
-
-        var (destination, _) = DropDestination(local);
-        var effect = DropEffectFor(drag, destination);
-
-        if (effect == DropEffect.None)
-        {
-            return DropEffect.None;
-        }
-
-        var done = drag.ForwardDrop(destination, effect);
-        Themia.Core.Diagnostics.Log.Debug(DropScope, $"drop of {drag.ItemCount} item(s) into the folder: {done}");
-        return done;
     }
 
     private static bool IsWithin(DependencyObject? element, DependencyObject ancestor)

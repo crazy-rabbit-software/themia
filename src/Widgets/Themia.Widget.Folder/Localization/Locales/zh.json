@@ -38,5 +38,6 @@
   "widgetsB.settings.folder.openWith.label": "打开项目的方式",
   "widgetsB.settings.folder.reverse.label": "倒序",
   "widgetsB.settings.folder.singleClick": "单击",
-  "widgetsB.settings.folder.sortBy.label": "排序方式"
+  "widgetsB.settings.folder.sortBy.label": "排序方式",
+  "recentFiles.remove": "从列表中删除"
 }
