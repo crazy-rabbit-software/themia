@@ -68,7 +68,7 @@ internal static class LineReads
         {
             SettingsToggle l => l.Value,
             SettingsChoice l => l.Value,
-            SettingsSlider l => l.ValueText ?? l.Format(l.Value),
+            SettingsSlider l => l.Shown,
             SettingsSteps l => l.Value,
             SettingsMoment l => l.Value,
             SettingsDuration l => l.Shown,
@@ -129,7 +129,7 @@ internal static class LineReads
         public SettingsSearch? Search => line as SettingsSearch;
 
         /// <summary>A number's or a slider's box as the page works it (its snap, its store); null for any other line.</summary>
-        public MenuSlider? Slider => line is SettingsSlider l ? new MenuSlider(l.Value, l.Min, l.Max, l.Step, l.Format, l.Set) : null;
+        public MenuSlider? Slider => line is SettingsSlider l ? MenuSlider.Of(l) : null;
 
         /// <summary>A colour's or a fill's picker as the page works it; null for any other line.</summary>
         public MenuColour? Colour => line switch

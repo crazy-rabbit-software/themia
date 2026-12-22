@@ -94,7 +94,7 @@ public static class SharedRowLines
         SettingsChoice choice => (choice.Value, null, choice.Options.FirstOrDefault(o => o.Holds)?.Text),
         SettingsSubmenu submenu => (submenu.Value, null, submenu.Lines.OfType<SettingsRadio>().FirstOrDefault(r => r.Holds)?.Text),
         SettingsSearch search => (search.Value, null, null),
-        SettingsSlider slider => (slider.ValueText, null, null),
+        SettingsSlider slider => (slider.Shown, null, null),
         SettingsSteps steps => (steps.Value, null, null),
         SettingsMoment moment => (moment.Value, null, null),
         SettingsDuration duration => (duration.Shown, null, null),

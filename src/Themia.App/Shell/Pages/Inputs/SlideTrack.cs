@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -66,6 +67,11 @@ internal static class SlideTrack
             AutomationProperties.SetItemStatus(track, words);
         };
 
+        if (range.Value is null)
+        {
+            Unset(track);
+        }
+
         // The slider handles its own presses and keys; what it came to is read after it.
         track.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler((_, _) => Keep()), handledEventsToo: true);
         track.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler((_, _) => Keep()), handledEventsToo: true);
@@ -91,6 +97,43 @@ internal static class SlideTrack
             e.Handled = true;
         };
         return track;
+    }
+
+    /// <summary>
+    /// [S-20465] A track whose widgets differ stands nowhere: neither thumb nor filled part, until it is pressed, stepped or
+    /// has the keyboard (which has to see what it moves).
+    /// </summary>
+    private static void Unset(Slider track)
+    {
+        void Show(double opacity)
+        {
+            foreach (var part in new[] { "HorizontalThumb", "HorizontalDecreaseRect" })
+            {
+                if (Part(track, part) is { } drawn)
+                {
+                    drawn.Opacity = opacity;
+                }
+            }
+        }
+
+        track.Loaded += (_, _) => Show(track.FocusState == FocusState.Keyboard ? 1 : 0);
+        track.ValueChanged += (_, _) => Show(1);
+        track.GotFocus += (_, _) => Show(1);
+        track.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) => Show(1)), handledEventsToo: true);
+    }
+
+    private static FrameworkElement? Part(DependencyObject root, string name)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if ((child is FrameworkElement here && here.Name == name ? here : Part(child, name)) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>A track and what stands at its end (its words, its box).</summary>

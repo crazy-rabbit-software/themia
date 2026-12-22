@@ -199,9 +199,10 @@ internal static class PageRows
             SettingsSlider slider => row with
             {
                 Text = slider.Text,
-                Value = slider.ValueText ?? slider.Format(slider.Value),
+                Value = slider.Shown,
                 Icon = Icon(slider.Glyph),
-                Number = new MenuSlider(slider.Value, slider.Min, slider.Max, slider.Step, slider.Format, slider.Set),
+                Number = MenuSlider.Of(slider),
+                Reads = slider.Read,
             },
             SettingsSteps steps => row with
             {

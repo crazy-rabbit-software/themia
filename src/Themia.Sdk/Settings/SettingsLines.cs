@@ -173,8 +173,23 @@ public sealed record SettingsSlider(string Key, string Text, string? Glyph, doub
     /// </summary>
     public bool Free { get; init; }
 
-    /// <summary>[S-11751] What it says at its end in place of its value as <see cref="Format"/> writes it (Mixed); null for that.</summary>
+    /// <summary>[S-11751] Mixed: what it says at its end while the selected widgets differ; null while they agree.</summary>
     public string? ValueText { get; init; }
+
+    /// <summary>What it says at its end: its value as <see cref="Format"/> writes it, or Mixed.</summary>
+    public string Shown => ValueText ?? Format(Value);
+
+    /// <summary>[S-20465] Where its track and its box stand; null while the selected widgets differ, never one widget's value.</summary>
+    public double? Held => ValueText is null ? Value : null;
+
+    /// <summary>[S-20466] What a value is rounded to where that is finer than a press of − or + (a holding of 12.5 stepped by one); null for <see cref="Step"/>.</summary>
+    public double? Grain { get; init; }
+
+    /// <summary>
+    /// [S-20466] Reads what is typed where it has rules of its own (an amount whose grouping is refused, never guessed at): null for what it
+    /// refuses. Null for the number box's own reading ([S-2309]).
+    /// </summary>
+    public Func<string, double?>? Read { get; init; }
 }
 
 /// <summary>

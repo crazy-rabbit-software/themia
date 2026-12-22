@@ -22,8 +22,9 @@ internal static class Typed
 
         if (line is SettingsSlider slider)
         {
-            var box = new MenuSlider(slider.Value, slider.Min, slider.Max, slider.Step, slider.Format, slider.Set);
-            string? Refuse(string typed) => NumberEntry.Value(typed, box.Max != 0 ? box.Max : box.Min, box.Format) is null ? slider.Text : null;
+            var box = MenuSlider.Of(slider);
+            double? Read(string typed) => slider.Read is { } own ? own(typed) : NumberEntry.Value(typed, box.Max != 0 ? box.Max : box.Min, box.Format);
+            string? Refuse(string typed) => Read(typed) is null ? slider.Text : null;
             return new WidgetTextAsk(
                 slider.Text,
                 slider.Text,
@@ -31,7 +32,7 @@ internal static class Typed
                 Refuse,
                 typed =>
                 {
-                    if (NumberEntry.Value(typed, box.Max != 0 ? box.Max : box.Min, box.Format) is { } value)
+                    if (Read(typed) is { } value)
                     {
                         box.Commit(value);
                     }
