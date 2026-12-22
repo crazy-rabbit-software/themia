@@ -102,6 +102,17 @@ public readonly record struct DesktopLook(DesktopIconSize Size, DesktopIconLayou
         };
     }
 
+    /// <summary>
+    /// [S-20463] The look an icon wears while it is held on the title bar of <paramref name="fence"/> rolled up: the icon alone at the
+    /// fence's icon size, whatever its list type and icon layout, as the bar shows its items by their icons. A List has no icon
+    /// size of its own, its rows' icons are 16 to 36: the small icon.
+    /// </summary>
+    public static DesktopLook OnTitle(Themia.Core.Model.IHoldsDesktopItems fence)
+    {
+        ArgumentNullException.ThrowIfNull(fence);
+        return new(fence.Style == ItemStyle.List ? DesktopIconSize.Small : fence.IconSize, DesktopIconLayout.IconOnly);
+    }
+
     /// <summary>[S-19951] The look <paramref name="icon"/> is drawn in: its fence's while one holds it, else the desktop's.</summary>
     public static DesktopLook Of(Themia.Core.Model.IDesktopItemConfig icon)
     {
