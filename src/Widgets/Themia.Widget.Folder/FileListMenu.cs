@@ -55,7 +55,7 @@ internal static class FileListMenu
             [(FolderSort.Name, Str.Folder_ColName.Text()), (FolderSort.Modified, (config.DatesOpening ? FolderStr.FileList_DateOpened : FolderStr.WidgetsB_Settings_Folder_DateModified).Text()), (FolderSort.Size, FolderStr.Folder_ColSize.Text())],
             config.Sort, value => config.Sort = value);
         return WidgetMenuLines.Submenu(sort.Glyph, sort.Text,
-            [.. sort.Options, SettingsLine.Separator, menu.Toggle(null, FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), config.Descending, on => config.Descending = on)]]);
+            [.. sort.Options, SettingsLine.Separator, menu.Toggle(null, FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), config.Descending, on => config.Descending = on)]);
     }
 
     /// <summary>[S-1327] Whether one click or two open a file.</summary>
