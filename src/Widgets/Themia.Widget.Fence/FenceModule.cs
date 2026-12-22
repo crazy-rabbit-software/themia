@@ -204,7 +204,7 @@ public sealed class FenceModule : IWidgetModule
         {
             rules.NameContains = typed;
             FenceRules.Repair(rules);
-        }));
+        }, FenceStr.Fence_Rules_NameHint.Text()));
         return lines;
     }
 
