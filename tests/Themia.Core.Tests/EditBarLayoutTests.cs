@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Geometry;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Sdk;
@@ -344,6 +345,17 @@ public sealed class EditBarLayoutTests
 
         Assert.Equal(SelectionTab.Style, SelectionPage.TabOf(SelectionSection.Style));
         Assert.Equal(SelectionPage.TabTitle(SelectionTab.Style), SelectionPage.Heading(SelectionSection.Style));
+    }
+
+    [Fact]
+    public void S19920_the_tabs_read_content_layout_appearance_in_that_order()
+    {
+        // Owner, 2026-12-22: "content layout appearance is better. use this."
+        Assert.Equal(["Content", "Layout", "Appearance"], Enum.GetValues<SelectionTab>().Select(SelectionPage.TabTitle));
+
+        // The page leaves out a heading that says its tab's words: the looks stand first on Layout, under no heading.
+        Assert.Equal("Layout", SelectionPage.Heading(SelectionSection.Style));
+        Assert.Equal("Style", Str.Styles_Label.Text());
     }
 
     [Fact]
