@@ -19,11 +19,14 @@ namespace Themia.Widget.Fence;
 /// [S-10902] [S-10903] [S-13023] The cells a fence draws itself, for what is no desktop icon: the files a search fence finds
 /// and a picture's items (the sample, a render's states). Each is drawn as a desktop icon is (the shell's icon with its
 /// overlay and its name, the desktop icon's highlight, a cut item faded), in the body's cells of the desktop icon grid
-/// (<see cref="FenceGrid"/>, the one layout), in the desktop's icon layout ([S-13976]: the name below, beside, or in icon
+/// (<see cref="FenceGrid"/>, the one layout), in the fence's own item style ([S-19950]: the name below, beside, or in icon
 /// only its tip). A fence's desktop items are never drawn here: they are the desktop's icons.
 /// </summary>
 internal sealed partial class FenceView
 {
+    /// <summary>[S-19950] The fence's own item size and style, never the desktop's: what its cells are made of.</summary>
+    private DesktopLook ItemLook => DesktopLook.Of(_config);
+
     /// <summary>The cells by key, and the keys in the order they are shown.</summary>
     private readonly Dictionary<string, Cell> _cells = new(StringComparer.OrdinalIgnoreCase);
     private List<string> _shown = [];
@@ -90,7 +93,7 @@ internal sealed partial class FenceView
             var first = cell.Item is null;
             cell.Item = item;
             cell.Name.Text = item.Name;
-            LayCell(cell, Cells.Box.Width);
+            LayCell(cell, ItemLook, Cells.Box.Width);
             if (first || renamed || cell.IconPixels != IconPixels())
             {
                 _loads.Add(LoadIconAsync(cell));
@@ -110,7 +113,7 @@ internal sealed partial class FenceView
 
         // [S-14263] A cell of the body is one of the fence's items (its box on the icon grid), reported as one.
         ItemMark.Mark(root);
-        var tile = new FileIconCell(root, Look, DesktopCell.Icon(DesktopCell.Current));
+        var tile = new FileIconCell(root, Look, DesktopCell.Icon(ItemLook.Size));
         tile.Stack.Children.Add(name);
         var cell = new Cell { Key = key, Tile = tile, Name = name };
 
@@ -127,12 +130,12 @@ internal sealed partial class FenceView
     }
 
     /// <summary>
-    /// [S-13976] A cell in the desktop's icon layout in force, as the desktop's own icons are: the name under the icon or
+    /// [S-13976] [S-19950] A cell in the fence's item style, laid as a desktop icon of that style is: the name under the icon or
     /// beside it; in icon only no name in the cell, the tip says it (a fence's own cells have no name on hover).
     /// </summary>
-    private static void LayCell(Cell cell, double boxWidth)
+    private static void LayCell(Cell cell, DesktopLook look, double boxWidth)
     {
-        var (size, layout) = (DesktopCell.Current, DesktopCell.CurrentLayout);
+        var (size, layout) = look;
         DesktopCellLayout.Arrange(cell.Tile.Stack, layout);
         var beside = layout == DesktopIconLayout.Beside;
         cell.Name.TextAlignment = DesktopCellLayout.NameAlignment(layout);
@@ -165,8 +168,8 @@ internal sealed partial class FenceView
         _press = null;
     }
 
-    /// <summary>[S-5563] [S-5593] The icon's pixels on this display at the desktop's icon size.</summary>
-    private int IconPixels() => DesktopIconPixels.For(DesktopCell.Icon(DesktopCell.Current), XamlRoot?.RasterizationScale ?? 1.0);
+    /// <summary>[S-5563] [S-5593] The icon's pixels on this display at the fence's item size.</summary>
+    private int IconPixels() => DesktopIconPixels.For(DesktopCell.Icon(ItemLook.Size), XamlRoot?.RasterizationScale ?? 1.0);
 
     /// <summary>[S-5512] [S-6631] The shell's icon with its overlay, the cached one at once, else asked.</summary>
     private Task LoadIconAsync(Cell cell)
@@ -174,7 +177,7 @@ internal sealed partial class FenceView
         var pixels = IconPixels();
         cell.IconPixels = pixels;
         var icon = cell.Tile.Icon;
-        icon.Side = DesktopCell.Icon(DesktopCell.Current);
+        icon.Side = DesktopCell.Icon(ItemLook.Size);
         if (_host.DesktopItems.TryIcon(cell.Item, pixels, out var cached) && cached is not null)
         {
             icon.Cancel();

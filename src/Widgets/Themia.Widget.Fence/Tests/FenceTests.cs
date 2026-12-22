@@ -1,9 +1,12 @@
 using System.Text.Json;
 using Themia.Core.Desktop;
 using Themia.Core.Geometry;
+using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Storage;
 using Themia.Sdk;
+using Themia.Sdk.WinUI;
 using Xunit;
 
 namespace Themia.Widget.Fence.Tests;
@@ -25,6 +28,8 @@ public sealed class FenceTests
         Sort = DesktopSortBy.DateModified,
         RollUpOnClick = false,
         HoverPeek = false,
+        IconLayout = DesktopIconLayout.Beside,
+        IconSize = DesktopIconSize.Large,
     };
 
     [Fact]
@@ -38,6 +43,7 @@ public sealed class FenceTests
         Assert.NotSame(config.Rules, copy.Rules);
         Assert.Equal(config.Items, copy.Items);
         Assert.Equal((config.Name, config.RolledUp, config.Scroll, config.Sort, config.RollUpOnClick, config.HoverPeek), (copy.Name, copy.RolledUp, copy.Scroll, copy.Sort, copy.RollUpOnClick, copy.HoverPeek));
+        Assert.Equal((config.IconLayout, config.IconSize), (copy.IconLayout, copy.IconSize));
         Assert.Equal(config.Rules.Types, copy.Rules.Types);
         Assert.Equal(config.Rules.Extensions, copy.Rules.Extensions);
         Assert.Equal(config.Rules.NameContains, copy.Rules.NameContains);
@@ -116,7 +122,7 @@ public sealed class FenceTests
         // [S-14500] Its parts at their optimal: a picture lays the title bar and the icon boxes in whole cells of its grid
         // (FenceGrid.OnGrid), so drawn at its least or its natural a fence holds its whole boxes under its title bar. The
         // render of 2026-11-20 drew the least 152 x 128: a body of 98 under a title bar of 30 held no box of 100 at all.
-        var cell = DesktopCell.Grid(DesktopCell.Current);
+        var cell = DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below);
         var (title, box) = FenceGrid.OnGrid(cell, Themia.Core.Widgets.ItemGrid.Default());
         var open = Kind.SizingOf(new FenceConfig());
 
@@ -126,6 +132,68 @@ public sealed class FenceTests
         Assert.Equal(Math.Round(across), across, 9);
         Assert.Equal(Math.Round(down), down, 9);
         Assert.True(Math.Round(across) * Math.Round(down) >= 6, $"{across} x {down} boxes hold fewer than six items");
+    }
+
+    [Fact]
+    public void S19956_its_item_style_and_size_are_its_own_stored_by_name_and_a_new_fences_where_none_is_stored()
+    {
+        var json = JsonSerializer.Serialize<WidgetConfig>(Full(), StateJson.WidgetConfig).Replace(" ", string.Empty, StringComparison.Ordinal);
+        Assert.Contains("\"iconLayout\":\"Beside\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"iconSize\":\"Large\"", json, StringComparison.Ordinal);
+
+        var fresh = new FenceConfig();
+        Assert.Equal((DesktopIconLayout.Below, DesktopIconSize.Medium), (fresh.IconLayout, fresh.IconSize));
+
+        // A fence stored before it had them: the keys are not there.
+        var old = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        Assert.True(old.Remove("iconLayout") && old.Remove("iconSize"));
+        var back = Assert.IsType<FenceConfig>(JsonSerializer.Deserialize(old.ToJsonString(), StateJson.WidgetConfig));
+        Assert.Equal((DesktopIconLayout.Below, DesktopIconSize.Medium), (back.IconLayout, back.IconSize));
+        Assert.Empty(back.Repair());
+
+        var edited = new FenceConfig { IconLayout = (DesktopIconLayout)9, IconSize = (DesktopIconSize)9 };
+        Assert.Equal(2, edited.Repair().Count);
+        Assert.Equal((DesktopIconLayout.Below, DesktopIconSize.Medium), (edited.IconLayout, edited.IconSize));
+    }
+
+    [Theory]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Below)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Beside)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.IconOnly)]
+    public void S19956_its_sizing_and_the_icons_it_holds_are_of_its_own_cell(DesktopIconSize size, DesktopIconLayout layout)
+    {
+        var cell = DesktopCell.Grid(size, layout);
+        var (title, box) = FenceGrid.OnGrid(cell, Themia.Core.Widgets.ItemGrid.Default());
+        var fence = new FenceConfig { IconSize = size, IconLayout = layout };
+
+        var least = Kind.SizingOf(fence).Min;
+        Assert.Equal((FenceGrid.MinAcross(cell) * box.Width, title + box.Height), (least.Width, least.Height));
+
+        // [S-19951] An icon it holds is the same cell; its own config stores nothing of it.
+        var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0, 0, 0, 0));
+        var config = (IDesktopItemConfig)icon.Config;
+        config.Item = Desk + "a.txt";
+        var free = JsonSerializer.Serialize(icon.Config, StateJson.WidgetConfig);
+        config.HeldLook = DesktopLook.Of(fence);
+        Assert.Equal(cell, ModuleCatalog.Of(icon.Config.Kind).SizingOf(icon.Config).Natural);
+        Assert.Equal(free, JsonSerializer.Serialize(icon.Config, StateJson.WidgetConfig));
+        Assert.Null(((IDesktopItemConfig)icon.Config.Clone()).HeldLook);
+    }
+
+    [Fact]
+    public void S19955_its_style_tab_is_the_item_style_then_the_item_size_and_a_pick_is_the_fences()
+    {
+        var saves = 0;
+        var config = new FenceConfig();
+        var menu = new WidgetMenuLines(() => saves++);
+        new FenceModule().MenuLines(menu, config);
+
+        Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_IconSize.Text()], menu.StyleLines.Select(l => l.Text));
+        Assert.DoesNotContain(menu.Lines, l => l.Text == Str.Items_ItemStyle.Text() || l.Text == Str.Items_IconSize.Text());
+        Assert.IsType<SettingsChoice>(menu.StyleLines[0]).Options.Single(o => o.Text == Str.Items_ItemStyle_Beside.Text()).Pick();
+        Assert.IsType<SettingsChoice>(menu.StyleLines[1]).Options.Single(o => o.Text == Str.Items_IconSize_Large.Text()).Pick();
+        Assert.Equal((DesktopIconLayout.Beside, DesktopIconSize.Large, 2), (config.IconLayout, config.IconSize, saves));
     }
 
     [Fact]
@@ -172,7 +240,7 @@ public sealed class FenceTests
 
         // Into the fence: its icon is the fence's, laid on its first cell; one step of the arrangement.
         DesktopFences.MoveIn(home.OnlyLayout(), fence.Id, [Desk + "a.txt"], 0);
-        DesktopFences.Lay(home.OnlyLayout(), screen, box);
+        DesktopFences.Lay(home.OnlyLayout(), screen);
         Assert.True(history.Commit(state, UndoAction.Move));
         Assert.Equal(2, home.Widgets.Count);
         var laid = home.OnlyLayout().Widgets.Single(w => w.Id == item.Id).Rect;
@@ -205,7 +273,7 @@ public sealed class FenceTests
             ((FenceConfig)fence.Config).Items.Add(Desk + name);
         }
 
-        DesktopFences.Lay(home.OnlyLayout(), screen, box);
+        DesktopFences.Lay(home.OnlyLayout(), screen);
         var history = new LayoutHistory(state);
         var cells = home.OnlyLayout().Widgets.Where(w => w.Config is IDesktopItemConfig).Select(w => w.Rect).ToList();
 
@@ -233,20 +301,20 @@ public sealed class FenceTests
         home.Add(fence);
         var layout = home.OnlyLayout();
         var config = (FenceConfig)fence.Config;
-        DesktopFences.Lay(layout, screen, box);
+        DesktopFences.Lay(layout, screen);
         var open = fence.Rect;
         var history = new LayoutHistory(state);
 
         // Rolled up: no box changed, so no step.
         DesktopFences.RollUp(config, true);
-        DesktopFences.Lay(layout, screen, box);
+        DesktopFences.Lay(layout, screen);
         Assert.Equal(open, fence.Rect);
         Assert.False(history.Commit(state, UndoAction.Change));
 
         // Moved by its title rows while rolled up, then undone: back where it was with its open height, still rolled up (a look).
         var standing = FenceCells.Standing(fence, grid);
         fence.Rect = FenceCells.Landed(fence, standing with { X = grid.X(grid.Col(standing.X) + 5) });
-        DesktopFences.Lay(layout, screen, box);
+        DesktopFences.Lay(layout, screen);
         Assert.Equal(open.H, fence.H, 9);
         Assert.True(history.Commit(state, UndoAction.Move));
         Assert.Equal(UndoAction.Move, history.Undo(state));
@@ -255,7 +323,7 @@ public sealed class FenceTests
 
         // Unrolled after the undo: the height it had before it was rolled up.
         DesktopFences.RollUp(config, false);
-        DesktopFences.Lay(layout, screen, box);
+        DesktopFences.Lay(layout, screen);
         Assert.Equal(open, layout.Find(fence.Id)!.Rect);
     }
 
@@ -281,21 +349,21 @@ public sealed class FenceTests
         }
 
         var layout = home.OnlyLayout();
-        DesktopFences.Lay(layout, screen, box);
+        DesktopFences.Lay(layout, screen);
         var first = icons[0].Rect;
 
         bool Shows(string id, string key) => id != fence.Id || key.EndsWith("budget.xlsx", StringComparison.Ordinal);
-        DesktopFences.Lay(layout, screen, box, Shows);
+        DesktopFences.Lay(layout, screen, Shows);
         Assert.Equal(first, icons[1].Rect);
-        var hidden = DesktopFences.Hidden(layout, screen, box, Shows);
+        var hidden = DesktopFences.Hidden(layout, screen, Shows);
         Assert.Equal(2, hidden.Count);
         Assert.Contains(icons[0].Id, hidden);
         Assert.Contains(icons[2].Id, hidden);
         Assert.Equal([Desk + "a.txt", Desk + "budget.xlsx", Desk + "c.txt"], ((FenceConfig)fence.Config).Items);
 
         // The search emptied: every item back on its own cell, none hidden.
-        DesktopFences.Lay(layout, screen, box);
+        DesktopFences.Lay(layout, screen);
         Assert.Equal(first, icons[0].Rect);
-        Assert.Empty(DesktopFences.Hidden(layout, screen, box));
+        Assert.Empty(DesktopFences.Hidden(layout, screen));
     }
 }

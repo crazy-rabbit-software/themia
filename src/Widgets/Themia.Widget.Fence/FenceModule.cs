@@ -8,6 +8,7 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Items;
 using Themia.Widget.Fence;
 
 [assembly: ThemiaWidget("fence", typeof(FenceModule))]
@@ -36,7 +37,7 @@ public sealed class FenceModule : IWidgetModule
         Label = FenceStr.Fence_Label.Local(),
         Description = FenceStr.Fence_Desc.Local(),
         Glyph = Glyph,
-        Sizing = _ => Sizing(),
+        Sizing = c => Sizing((FenceConfig)c),
 
         // [S-11880] A fence is a box of its own: it joins no widget it touches (its title bar is its own edge).
         Traits = WidgetTraits.NeverJoins,
@@ -46,7 +47,7 @@ public sealed class FenceModule : IWidgetModule
     };
 
     /// <summary>
-    /// [S-10901] A fence holds a few rows of the desktop's cells under its title bar and grows as the user makes it
+    /// [S-10901] A fence holds a few rows of its own cells ([S-19950]: its item size and style) under its title bar and grows as the user makes it
     /// (relaxed, [S-12411]); [S-13012] [S-19610] rolled up or not, the sizing of its open box, which its layouts keep (the
     /// host stands a rolled-up one in that box's title rows, <c>FenceCells.Standing</c>). [S-13040] At least two icon boxes
     /// across (one of text beside's wide ones, [S-13976]) and one down, its title bar grid-fitted to exactly
@@ -55,9 +56,10 @@ public sealed class FenceModule : IWidgetModule
     /// a box does not fill at its far edge and foot empty. Its least and natural are its parts on the grid's whole cells, so a
     /// picture of it holds whole boxes there.
     /// </summary>
-    internal static WidgetSizing Sizing()
+    internal static WidgetSizing Sizing(FenceConfig fence)
     {
-        var cell = DesktopCell.Grid(DesktopCell.Current);
+        ArgumentNullException.ThrowIfNull(fence);
+        var cell = DesktopLook.Of(fence).Cell;
 
         // [S-14500] Its parts at their optimal: the title bar and the icon boxes as a picture lays them, whole cells of the
         // grid (FenceGrid.OnGrid), so at its least and its natural the body holds its boxes whole, none under the title bar cut.
@@ -73,7 +75,7 @@ public sealed class FenceModule : IWidgetModule
     /// <summary>
     /// [S-10914] Its page: the title (asked), what it shows ([S-13022]: what is put in, the desktop items that match, or files
     /// that match from a folder or drive, [S-13023]: where, how recent, how many), the standing sort, how the title bar
-    /// rolls it up, and the rules ([S-13004]: file types, other extensions, a name's text).
+    /// rolls it up, and the rules ([S-13004]: file types, other extensions, a name's text). [S-19955] Its Style tab: its items' style, then their size.
     /// </summary>
     public void MenuLines(WidgetMenuLines menu, Themia.Core.Model.WidgetConfig config)
     {
@@ -82,6 +84,10 @@ public sealed class FenceModule : IWidgetModule
         {
             return;
         }
+
+        // [S-19955] The look, as every list's: the item style, then the item size (the shared lines).
+        menu.StyleLines.Add(ItemMenuLines.IconLayout(menu, fence.IconLayout, value => fence.IconLayout = value));
+        menu.StyleLines.Add(ItemMenuLines.IconSize(menu, fence.IconSize, value => fence.IconSize = value));
 
         menu.Lines.Add(Ask(menu, Glyphs.Rename, FenceStr.Fence_Title.Text(), fence.Name, null, typed => fence.Name = FenceConfig.CleanName(typed)));
         menu.Lines.Add(menu.Choice(
