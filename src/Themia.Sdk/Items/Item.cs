@@ -407,12 +407,12 @@ public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = n
     /// <summary>
     /// [S-19900] [S-19940] A grid (or, in a row list, one line) of desktop icon cells at <paramref name="size"/> in <paramref name="layout"/>: the cell the desktop's
     /// icon grid has there (<see cref="DesktopCell.Grid(DesktopIconSize, DesktopIconLayout)"/>), in whole grid cells as every
-    /// item's one size is.
+    /// item's one size is; [S-19941] with an item's value under its name where <paramref name="value"/>.
     /// </summary>
-    public static ItemCells Icons(DesktopIconSize size, DesktopIconLayout layout)
+    public static ItemCells Icons(DesktopIconSize size, DesktopIconLayout layout, bool value = false)
     {
-        var icon = new ItemIconCell(size, layout);
-        return new ItemCells(AcrossWidth: icon.Cell.Width, CellWidth: icon.Cell.Width, CellHeight: icon.Cell.Height) { Icon = icon };
+        var icon = new ItemIconCell(size, layout, value);
+        return new ItemCells(CellWidth: icon.Cell.Width, CellHeight: icon.Cell.Height) { Icon = icon };
     }
 }
 
@@ -424,7 +424,8 @@ public sealed record ItemCells(double? AcrossWidth = null, double? CellWidth = n
 /// </summary>
 /// <param name="Size">The icon's size: Small 32, Medium 48, Large 96.</param>
 /// <param name="Layout">How the name stands by the icon.</param>
-public sealed record ItemIconCell(DesktopIconSize Size, DesktopIconLayout Layout)
+/// <param name="Value">[S-19941] An item's value (its end: a drive's share, a process's) stands under its name, as the cell's second line.</param>
+public sealed record ItemIconCell(DesktopIconSize Size, DesktopIconLayout Layout, bool Value = false)
 {
     /// <summary>The name's lines in a cell: the desktop's two.</summary>
     public const int NameLines = 2;
@@ -437,6 +438,42 @@ public sealed record ItemIconCell(DesktopIconSize Size, DesktopIconLayout Layout
 
     /// <summary>Whether the cell draws the name (icon only keeps it for the tooltip).</summary>
     public bool Named => Layout != DesktopIconLayout.IconOnly;
+
+    /// <summary>
+    /// [S-19941] The value <paramref name="item"/> says in the cell: its end's reading (the figure and its unit) or text (and its
+    /// second), without the parts <paramref name="hidden"/>; empty where the cell asks for none, the item has none, or its end is
+    /// a button (no value: an action).
+    /// </summary>
+    public string ValueText(Item item, IReadOnlyCollection<ItemPart> hidden)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(hidden);
+        if (!Value || item.End is not { } end || end.Kind == ItemEndKind.Action || hidden.Contains(ItemPart.End))
+        {
+            return string.Empty;
+        }
+
+        var after = end.Kind == ItemEndKind.Reading ? end.Unit : end.Second;
+        return $"{end.Value} {after.Trim()}".Trim();
+    }
+
+    /// <summary>[S-19941] The name's lines over <paramref name="value"/>: one where the value takes the cell's second, else both.</summary>
+    public static int NameLinesOver(string value) => string.IsNullOrEmpty(value) ? NameLines : 1;
+
+    /// <summary>
+    /// [S-19900] [S-19941] A cell's tooltip: everything the item says (else its name), and <paramref name="value"/> on a line
+    /// after it where those words do not say it (icon only draws no value, and a narrow cell cuts one).
+    /// </summary>
+    public static string TooltipOf(Item item, string value)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var words = item.Tooltip.Length > 0 ? item.Tooltip : item.Title;
+
+        // "55 %" and "55%" are one value: the spaces (a locale's no-break one too) do not count.
+        static string Tight(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
+        return string.IsNullOrEmpty(value) || Tight(words).Contains(Tight(value), StringComparison.Ordinal) ? words
+            : words.Length > 0 ? $"{words}\n{value}" : value;
+    }
 
     /// <summary>The width the name wraps at in a cell drawn <paramref name="width"/> wide.</summary>
     public double NameWidth(double width) => DesktopCell.NameWidth(Size, Layout, width);

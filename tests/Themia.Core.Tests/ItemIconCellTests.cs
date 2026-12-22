@@ -84,6 +84,40 @@ public sealed class ItemIconCellTests
     }
 
     [Fact]
+    public void S19941_a_cell_that_asks_says_the_items_value_and_no_other_does()
+    {
+        var asks = ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below, value: true).Icon!;
+        var drive = new Item("C", "System (C:)", End: ItemEnd.Reading("55", "%"));
+        Assert.Equal("55 %", asks.ValueText(drive, []));
+        Assert.Equal("%55", asks.ValueText(drive with { End = ItemEnd.Reading("%55", "") }, []));
+        Assert.Equal("9:30", asks.ValueText(drive with { End = ItemEnd.Text("9:30") }, []));
+        Assert.Equal("14° 6°", asks.ValueText(drive with { End = ItemEnd.Text("14°", second: "6°") }, []));
+
+        // No value: none there, a button, the part left out, or a cell that does not ask (Contacts').
+        Assert.Empty(asks.ValueText(drive with { End = null }, []));
+        Assert.Empty(asks.ValueText(drive with { End = ItemEnd.Action("Join") }, []));
+        Assert.Empty(asks.ValueText(drive, [ItemPart.End]));
+        Assert.Empty(ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below).Icon!.ValueText(drive, []));
+
+        // The value takes the name's second line, so the cell keeps its size.
+        Assert.Equal(1, ItemIconCell.NameLinesOver("55 %"));
+        Assert.Equal(ItemIconCell.NameLines, ItemIconCell.NameLinesOver(string.Empty));
+        Assert.Equal(ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below).Icon!.Cell, asks.Cell);
+    }
+
+    [Fact]
+    public void S19941_the_tooltip_says_the_value_once()
+    {
+        var drive = new Item("C", "System (C:)", Tooltip: "System (C:) · 419 GB free of 931 GB");
+        Assert.Equal("System (C:) · 419 GB free of 931 GB\n55 %", ItemIconCell.TooltipOf(drive, "55 %"));
+        Assert.Equal(drive.Tooltip, ItemIconCell.TooltipOf(drive, string.Empty));
+
+        // Words that say it already, whatever their spaces, are left as they are; without words the name leads.
+        Assert.Equal("Mouse · 85\u00A0%", ItemIconCell.TooltipOf(drive with { Tooltip = "Mouse · 85\u00A0%" }, "85 %"));
+        Assert.Equal("System (C:)\n55 %", ItemIconCell.TooltipOf(drive with { Tooltip = string.Empty }, "55 %"));
+    }
+
+    [Fact]
     public void S19900_every_other_grid_keeps_the_tile()
     {
         Assert.Null(ItemCells.Base.Icon);

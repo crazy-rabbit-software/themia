@@ -13,7 +13,8 @@ namespace Themia.Sdk.WinUI.Items;
 /// (<see cref="ItemIconCell"/>, every measure <see cref="DesktopCell"/>'s, laid by <see cref="DesktopCellLayout"/>): the lead
 /// as the icon at the icon size (a person's monogram round, a picture, else the glyph), the title as its name in Caption on
 /// its one or two lines, below the icon and centred, beside it from its start, or left out (icon only: the name is the
-/// tooltip's). No other part is drawn: the item's other words are its tooltip's.
+/// tooltip's). [S-19941] Where the cell asks for it (<see cref="ItemIconCell.Value"/>) an item's value stands under its name,
+/// each on one line. No other part is drawn: the item's other words are its tooltip's.
 /// </summary>
 public sealed partial class ItemView
 {
@@ -34,7 +35,15 @@ public sealed partial class ItemView
         _lead.HorizontalAlignment = HorizontalAlignment.Center;
 
         var stack = new StackPanel { Children = { _lead } };
-        if (cell.Named)
+        if (cell.Named && cell.Value)
+        {
+            // [S-19941] The name and the value under it are one block where the name stands alone: no gap between their lines.
+            _subtitle.TextAlignment = _title.TextAlignment;
+            _subtitle.MaxWidth = _title.MaxWidth;
+            Family.Figures(_subtitle);
+            stack.Children.Add(new StackPanel { VerticalAlignment = _title.VerticalAlignment, Children = { _title, _subtitle } });
+        }
+        else if (cell.Named)
         {
             stack.Children.Add(_title);
         }
@@ -43,11 +52,14 @@ public sealed partial class ItemView
         Children.Add(stack);
 
         // The name wraps in the cell as it is drawn (a grid's cell is whole grid cells: a little wider than the desktop's own).
-        SizeChanged += (_, args) => _title.MaxWidth = cell.NameWidth(args.NewSize.Width);
+        SizeChanged += (_, args) => _title.MaxWidth = _subtitle.MaxWidth = cell.NameWidth(args.NewSize.Width);
     }
 
-    /// <summary>[S-19900] Show <paramref name="item"/> as an icon: its lead and its name; everything it says in its tooltip.</summary>
-    private void ShowIcon(Item item, ItemDraw draw)
+    /// <summary>
+    /// [S-19900] Show <paramref name="item"/> as an icon: its lead and its name, [S-19941] its value under it where
+    /// <paramref name="cell"/> asks for one; everything it says in its tooltip.
+    /// </summary>
+    private void ShowIcon(ItemIconCell cell, Item item, ItemDraw draw)
     {
         // The icon is the face: an item without a lead keeps the slot (its glyph empty), so every cell's name stands at one place.
         _lead.Visibility = Visibility.Visible;
@@ -57,7 +69,14 @@ public sealed partial class ItemView
         Family.Step(_title, item.Strong ? FamilyType.Caption with { SemiBold = true } : FamilyType.Caption);
         _title.Foreground = Family.Brush(item.Muted ? ColourRole.TextSecondary : ColourRole.TextPrimary);
 
-        var tooltip = item.Tooltip.Length > 0 ? item.Tooltip : item.Title;
+        // [S-19941] A value takes the cell's second line, so the name is cut on its one; an item without keeps both for its name.
+        var value = cell.ValueText(item, draw.Hidden);
+        _title.MaxLines = ItemIconCell.NameLinesOver(value);
+        _title.TextWrapping = value.Length > 0 ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        _subtitle.Text = value;
+        _subtitle.Visibility = Shown(value.Length > 0);
+
+        var tooltip = ItemIconCell.TooltipOf(item, value);
         ToolTipService.SetToolTip(this, tooltip.Length > 0 ? tooltip : null);
     }
 }
