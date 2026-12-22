@@ -16,13 +16,16 @@ namespace Themia.Core.Model;
 /// ([S-19925]; WR-122, whose Density stands under a List and nowhere else) and its own ranking and grouping. It holds every
 /// process, a new card five ([S-19929]). Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
-public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLayout
+public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLayout, IHeaded
 {
     /// <summary>
     /// [S-18649] Its tiles' widest value (WR-51), for the figure it ranks by: a whole percentage ("100%") by processor, a size
     /// ("1023 MB") by memory.
     /// </summary>
     ReadoutText? ITileValue.TileWidest(Locale locale) => SortBy == ProcessSort.Memory ? TileValues.Size(locale) : TileValues.Percent(locale);
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-2411] The ranking.</summary>
     public ProcessSort SortBy { get; set; } = ProcessSort.Cpu;
@@ -64,6 +67,7 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
 
     public override WidgetConfig Clone() => new TopProcessesConfig
     {
+        Head = Head.Clone(),
         SortBy = SortBy,
         GroupByName = GroupByName,
         HiddenParts = [.. HiddenParts],

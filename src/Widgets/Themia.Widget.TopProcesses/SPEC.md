@@ -63,3 +63,6 @@ no sample of its own), `unavailable` (the problem message), `focus` (the keyboar
 Needs a manual pass: the widget on a live desktop (a busy program rising, sort by memory, grouping
 off, a list of 50 scrolled; End task on a program of one and of several processes, grouped and not,
 and on a system process for the notice).
+- **[S-20413]** The list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Top processes" its
+  title until renamed. Rolled up it says nothing beside its title: how many processes run is no news, and the busiest one's icon
+  would change with every read. The head's band is counted in every size. Tests `TopProcessesTests.S9701_`.

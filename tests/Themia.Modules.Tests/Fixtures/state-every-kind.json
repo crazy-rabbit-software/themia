@@ -1006,7 +1006,14 @@
             "density": "Regular",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "columnTitles": true
+            "columnTitles": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

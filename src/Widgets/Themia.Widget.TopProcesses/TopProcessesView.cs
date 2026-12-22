@@ -12,6 +12,7 @@ using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
@@ -25,7 +26,7 @@ namespace Themia.Widget.TopProcesses;
 /// and size (<see cref="AppIconLead"/>). A click opens Task Manager; an item's menu has End task ([S-2437]). Transparent,
 /// every process stands as a card of its own (<see cref="IWidgetGrounds"/>).
 /// </summary>
-internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetGrounds, IWidgetOpens
+internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetGrounds, IWidgetOpens
 {
     private const string LogScope = "top-processes";
 
@@ -40,6 +41,9 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
 
     private readonly IWidgetHost _host;
     private readonly ItemList _list;
+
+    /// <summary>[S-20413] The head and the items beside it; a list that ranks itself anew every read searches nothing.</summary>
+    private readonly HeadFrame _frame = new();
     private readonly WatchSlot<IReadOnlyList<ProcessSample>?> _processes = new();
 
     /// <summary>[S-2437] The read the items on screen came from: what an item's End task ends.</summary>
@@ -67,17 +71,24 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
             CursorMoved = PointCursor,
         };
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
-        Children.Add(_list);
+        _frame.Head.Searchable = false;
+        _frame.Titled(static () => TopProcessesStr.Details_Catalog_Processes_Label.Text());
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(_list);
+        Children.Add(_frame);
     }
 
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
-    /// <summary>[S-16653] While they stand apart, every process's box (the list stands the inset over the view's top).</summary>
-    public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
+    /// <summary>[S-16653] While they stand apart, every process's box.</summary>
+    public IReadOnlyList<DipRect>? Grounds => _frame.Grounds(_list.Grounds);
+
+    /// <summary>The head's own: Rename, and Roll up or Unroll.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
 
     /// <summary>[S-2017] A click beside the items opens Task Manager too.</summary>
     public CardOpen? Opens => TopProcessesModule.Opens;
@@ -91,6 +102,8 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         Strings.Changed += OnLanguage;
         _attached = true;
         _config = config as TopProcessesConfig ?? new TopProcessesConfig();
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         _links.Join(_surface?.Links);
         if (_host.System is not { } hub)
         {
@@ -107,15 +120,17 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as TopProcessesConfig ?? new TopProcessesConfig();
+        _frame.Show(_config.Head);
         Show();
     }
 
-    public void ApplySize(WidgetArea area) => _list.Size(area);
+    public void ApplySize(WidgetArea area) => _list.Size(_frame.Size(area));
 
-    public bool HandleKey(WidgetKey key) => _list.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _list.HandleKey(key);
 
     public void Detach()
     {
+        _frame.Detach();
         Strings.Changed -= OnLanguage;
         _attached = false;
         _shown = [];
@@ -123,7 +138,11 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         _links.Leave();
     }
 
-    private void OnLanguage(Locale locale) => Show();
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
+        Show();
+    }
 
     /// <summary>
     /// [S-9702] [S-9703] The read ranked as items, once the hub has read the processes (until then the list stands as the other

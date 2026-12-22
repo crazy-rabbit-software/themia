@@ -6,6 +6,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
@@ -35,12 +36,16 @@ public sealed class TopProcessesModule : IWidgetModule
         Label = TopProcessesStr.Details_Catalog_Processes_Label.Local(),
         Description = TopProcessesStr.Details_Catalog_Processes_Desc.Local(),
         Glyph = Glyphs.ListLayout,
-        Sizing = c => DeviceItems.Sizing((TopProcessesConfig)c, ((TopProcessesConfig)c).Cells()),
-        TransparentSizing = c => DeviceItems.Sizing((TopProcessesConfig)c, ((TopProcessesConfig)c).Cells(), WidgetGround.Transparent),
+        Sizing = c => Sizing((TopProcessesConfig)c),
+        TransparentSizing = c => Sizing((TopProcessesConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredApp], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp]),
         Add = new(AddFolderId.System, 1, 0),
     };
+
+    /// <summary>[S-20413] The processes under the head.</summary>
+    private static WidgetSizing Sizing(TopProcessesConfig config, WidgetGround ground = WidgetGround.Card)
+        => HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head);
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

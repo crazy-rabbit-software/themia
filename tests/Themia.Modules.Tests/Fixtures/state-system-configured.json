@@ -238,7 +238,14 @@
           "config": {
             "kind": "topProcesses",
             "sortBy": "Memory",
-            "groupByName": false
+            "groupByName": false,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
