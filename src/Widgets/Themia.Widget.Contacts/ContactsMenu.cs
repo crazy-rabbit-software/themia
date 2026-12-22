@@ -72,7 +72,7 @@ internal static class ContactsMenu
         });
 
         var held = config.Person.Length == 0 ? null : ContactsSeen.Last.FirstOrDefault(c => c.Id == config.Person)?.Name ?? ContactsStr.WidgetsA_Contacts_None.Text();
-        return WidgetMenuLines.Search(Glyphs.Emoji, ContactsStr.Contacts_Person.Text(), held ?? ContactsStr.Contacts_Pick.Text(), ContactsStr.Contacts_Pick.Text(),
+        return WidgetMenuLines.Search(Glyphs.Emoji, ContactsStr.Contacts_Person.Text(), held ?? ContactsStr.Contacts_Pick.Text(), Str.Kit_HeadSearch.Text(),
             (query, _) => Task.FromResult(new SettingsSearchAnswer(
             [
                 Pick(string.Empty, ContactsStr.Contacts_Pick.Text()),

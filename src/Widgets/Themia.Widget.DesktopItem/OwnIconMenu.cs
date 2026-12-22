@@ -63,17 +63,18 @@ internal static class OwnIconMenu
 
         var lines = new List<SettingsLine>
         {
+            // No icon on any line in the card: the inputs carry none there, and the group is alike.
             // [S-20388] The address or the file in one box, Browse a file; a folder is Windows' other picker.
             menu.Path(Glyphs.Link, DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLink.Text(), config.IsLayout ? string.Empty : config.Target,
                 config.SetTarget, TargetExamples, Refusal, chosen => _ = FolderBrowse.PickFileAsync(["*"], chosen), allowEmpty: false),
-            new SettingsCommand(DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_Folder.Text(), DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_Folder.Text(), Glyphs.Folder, () => _ = FolderBrowse.PickAsync(Set)),
+            new SettingsCommand(DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_Folder.Text(), DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_Folder.Text(), null, () => _ = FolderBrowse.PickAsync(Set)),
             Locations(config, Set),
             SettingsLine.Separator,
             config.IsLayout
-                ? new SettingsCommand(Str.Shortcut_EditLayoutMenu.Text(), Str.Shortcut_EditLayoutMenu.Text(), Glyphs.Edit, () => layouts.Edit(config.ItemId)) { Disabled = !layouts.CanEdit }
+                ? new SettingsCommand(Str.Shortcut_EditLayoutMenu.Text(), Str.Shortcut_EditLayoutMenu.Text(), null, () => layouts.Edit(config.ItemId)) { Disabled = !layouts.CanEdit }
 
                 // [S-1411] An app layout: made, then straight into its editor.
-                : new SettingsCommand(DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLayout.Text(), DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLayout.Text(), Glyphs.AppLayout, () =>
+                : new SettingsCommand(DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLayout.Text(), DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLayout.Text(), null, () =>
                 {
                     config.MakeLayout();
                     menu.Save();
