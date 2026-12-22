@@ -11,7 +11,9 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -48,14 +50,14 @@ namespace Themia.App.Widgets;
 /// actually saw: a press it never sees the end of was a widget being dragged, and is discarded.
 /// </para>
 /// </summary>
-internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetOwnsDrags, IWidgetTopEdge, IWidgetInset
+internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetOwnsDrags, IWidgetTopEdge, IWidgetInset
 {
     /// <summary>[S-20056] The pad is the card's box: a drawing keeps its place and its ends.</summary>
     public ContentInset Inset => ContentInset.None;
 
     /// <summary>
-    /// [S-14267] [S-5700] The pad is the card from its top edge (owner, 2026-11-19, WR-1: "there should not be a space at the
-    /// top"): the card gives it no inset there, as it gives a picture or the spectrum none.
+    /// [S-20240] [S-5700] The head stands on the card's top edge and the pad right under it: the card gives neither an inset
+    /// there.
     /// </summary>
     public bool OwnsTopEdge => true;
 
@@ -64,9 +66,15 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurface
     /// <summary>How many steps back the pad remembers. Enough to undo a bad minute, not a session.</summary>
     private const int UndoDepth = 32;
 
-    /// <summary>[S-651] The header's two tools, Undo and Full screen (the fold drops Full screen first).</summary>
+    /// <summary>[S-651] The ink bar's last two tools, Undo and Full screen.</summary>
     private readonly Border _undoButton;
     private readonly Border _fullButton;
+
+    /// <summary>[S-20240] The head on the card's top edge (root [S-18800]): the widget's name alone, a drawing has no words to search.</summary>
+    private readonly HeadView _head = new() { Searchable = false };
+
+    /// <summary>All of the card but the head: the pad, its hint, the ink bar.</summary>
+    private readonly Grid _body = new();
 
     private readonly Canvas _pad = new();
 
@@ -99,9 +107,10 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurface
 
     public ScratchpadView()
     {
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        _body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        PlaceHead();
 
-        // [S-651] [S-12481] Undo and full screen are the ink bar's last group (no card header to stand in).
+        // [S-651] Undo and full screen are the ink bar's last group.
         _undoButton = GlyphTool(Glyphs.Reset, ScratchpadStr.WidgetsC_Scratchpad_Undo.Text(), Undo);
         _fullButton = GlyphTool(Glyphs.FullScreen, ScratchpadStr.WidgetsC_Scratchpad_FullScreen.Text(), ToggleFullScreen);
 
@@ -118,11 +127,11 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurface
         // even when it starts on top of the words.
         _hint.IsHitTestVisible = false;
 
-        // [S-14267] On the card's top edge, which the pad owns: no inset over it to stand into.
+        // [S-14267] On the pad's top edge: no inset over it to stand into.
         _hint.Margin = default;
 
-        Children.Add(_pad);
-        Children.Add(_hint);
+        _body.Children.Add(_pad);
+        _body.Children.Add(_hint);
 
         _pad.PointerPressed += OnPointerPressed;
         _pad.PointerMoved += OnPointerMoved;
@@ -140,6 +149,23 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurface
     // -----------------------------------------------------------------------------------------
     // Chrome
     // -----------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// [S-20240] The head and the body under it, the one place that says where the head stands: the head on the card's top edge
+    /// (the view owns it), the body from its foot. The pad measures itself, so nothing else knows of the head.
+    /// </summary>
+    private void PlaceHead()
+    {
+        _head.Title = ScratchpadStr.Widget_Scratchpad_Label.Text();
+        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        SetRow(_body, 1);
+        Children.Add(_head);
+        Children.Add(_body);
+    }
+
+    /// <inheritdoc />
+    public void ApplySize(WidgetArea area) => _head.Band = HeadLayout.Height(area.Grid(XamlRoot?.RasterizationScale ?? 1));
 
     /// <summary>
     /// Clearing throws away work that has no other copy, so it asks first, through the widgets' one
@@ -162,7 +188,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurface
 
     /// <summary>
     /// [S-1501] Clearing the drawing is the pad's own command, on its card menu while there is a
-    /// drawing (and on full screen's toolbar): not a header tool, which holds two at most ([S-6710]).
+    /// drawing (and on full screen's toolbar): not a tool of the head.
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions
         => _config.Strokes.Count > 0
@@ -186,6 +212,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurface
     /// <summary>[S-1110] Re-read the texts set once at construction; the drawing is untouched.</summary>
     private void OnLanguage(Locale locale)
     {
+        _head.Relabel();
+        _head.Title = ScratchpadStr.Widget_Scratchpad_Label.Text();
         ToolLine.Retip(_undoButton, ScratchpadStr.WidgetsC_Scratchpad_Undo.Text());
         ToolLine.Retip(_fullButton, FullScreenTip());
         _hint.Show(StatusKind.Empty, ScratchpadModule.Glyph, ScratchpadStr.Scratchpad_DrawHere.Text());
@@ -636,7 +664,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSurface
     /// <summary>
     /// The pad is an inner drawing host, so it re-plots on its own size: the drawing is in pad units,
     /// so a resize is a re-plot, not a resample — the whole reason the strokes are geometry. The
-    /// widget's own layout (header tools, the ink bar) comes from its config.
+    /// widget's own layout (the head, the ink bar) comes from its config.
     /// </summary>
     private void OnPadSizeChanged(object sender, SizeChangedEventArgs args) => RenderAll();
 
