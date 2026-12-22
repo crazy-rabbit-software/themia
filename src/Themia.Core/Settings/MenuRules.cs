@@ -93,6 +93,7 @@ public sealed record RuleOffence(string Rule, string Path, string What)
 /// Windows, "Windows setting (…)", "Follow Windows", "System default", "… (default)" or a bare "Default".</item>
 /// <item>R20 (§309): a greyed row says why under its name.</item>
 /// <item>R21 (§302): every number says its unit ("12 rows", "30 min"), never bare digits.</item>
+/// <item>R22 ([S-20469]): the rows of one level all have an icon or none has.</item>
 /// </list>
 /// </summary>
 public static class MenuRules
@@ -162,6 +163,17 @@ public static class MenuRules
             .GroupBy(r => r.Glyph).Where(g => g.Select(r => r.Text).Distinct(StringComparer.Ordinal).Count() > 1))
         {
             Add("R13", Path(path, twice.First()), "its icon is also " + string.Join(", ", twice.Skip(1).Select(r => r.Text)) + "'s");
+        }
+
+        // R22: the rows of a level all have an icon or none has (its options, heads and notes, the
+        // user's own things and a value that shows itself at the end, a colour or an icon [S-20335], apart).
+        var iconed = rows.Where(r => r.Kind is not (RuleKind.Option or RuleKind.Heading or RuleKind.Note or RuleKind.Value) && !r.Thing).ToList();
+        if (iconed.Any(r => r.Glyph is { Length: > 0 }))
+        {
+            foreach (var bare in iconed.Where(r => r.Glyph is not { Length: > 0 }))
+            {
+                Add("R22", Path(path, bare), "no icon, the rows beside it have one");
+            }
         }
 
         // R12: nothing destructive mid-level.
