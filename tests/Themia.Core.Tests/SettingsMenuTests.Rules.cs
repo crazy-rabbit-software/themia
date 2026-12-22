@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Settings;
 using Xunit;
 
@@ -23,15 +24,8 @@ public sealed partial class SettingsMenuTests
         "R13 Appearance › Material", // its icon is also Corner radius, Glass, Item surfaces's
         "R13 Appearance › Border width", // its icon is also Rim width, Letter spacing, …'s
         "R13 Appearance › Border opacity", // its icon is also Grain, Lift reach, …'s
-        "R13 Appearance › Frost brightness", // its icon is also Rim light's
         "R13 Appearance › Header weight", // its icon is also Number weight, Text weight's
         "R13 Appearance › Figures of one width", // its icon is also Row dividers's
-        "R14 Appearance › Glass › Light glass at its clearest", // its title is cut (27 characters)
-        "R14 Appearance › Glass › Light glass at its most clouded", // its title is cut (31 characters)
-        "R14 Appearance › Glass › Dark glass at its clearest", // its title is cut (26 characters)
-        "R14 Appearance › Glass › Dark glass at its most clouded", // its title is cut (30 characters)
-        "R14 Appearance › Letter spacing, large text", // its title is cut (26 characters)
-        "R14 Appearance › Letter spacing, small text", // its title is cut (26 characters)
     };
 
     /// <summary>[S-2374] The rules' own exceptions on the pages, each with why: not to be mended.</summary>
@@ -118,6 +112,9 @@ public sealed partial class SettingsMenuTests
         {
             SettingsPages.General(world.Settings), SettingsPages.Accounts(world.Settings), SettingsPages.Display(world.Display),
             SettingsPages.Views(world.Views), SettingsPages.Appearance(world.Settings),
+
+            // [S-20350] The lines only a glass look with vibrant items and text has.
+            SettingsPages.Appearance(Dressed(d => (d.Material, d.Tokens.InnerSurface, d.Tokens.Vibrancy) = (CardMaterial.LiquidGlass, InnerSurface.Vibrant, 1))),
         };
 
         var found = pages.SelectMany(page => RuleLevelsOf(page).SelectMany(MenuRules.Check).Select(o => o with { Path = page.Name + " › " + o.Path })).ToList();

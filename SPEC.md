@@ -2624,8 +2624,33 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   change; owner, 2026-12-22, WR-132, WR-136: a line that does nothing is not there). No link to Windows' regional settings
   (owner, 2026-12-22, WR-130: "dont show the link to windows regional settings").
 - **[S-2316]** **Appearance**: the preview ([S-2311]), the **Style** ([S-2122]), Theme and colours, Item background,
-  Cards (its **Material** first: Solid or Liquid glass, [S-2123]), Text and size, and **Motion** (Karpo's
+  Cards (its **Material** first: Solid or Liquid glass, [S-2123]), Text and size, Surfaces, and **Motion** (Karpo's
   Animations, the Appearance's since its §682).
+- **[S-20350]** **No line of Appearance does nothing** (owner, 2026-12-22, WR-136: *"the settings should neven not do something.
+  the settings should change based on what other settings are selected"*): the rule of [S-20064] on the app's own page. What
+  something reads now is worked out once a page from the rules the cards draw by (`AppearanceReach`); the app-wide fill always
+  counts, and every widget with a fill of its own. **Not there**, the choice or switch that decides standing above it: the
+  border's width, colour and opacity while Border is None; Border and those three under Liquid glass, whose rim stands in its
+  place; Glass, and Edge and lift, while Material is Solid; the frost's blur, saturation and brightness while Blur behind widgets is
+  off; the four vibrant fills while Item surfaces is Windows. **Greyed, saying why**, where a slider decides (nothing jumps under
+  the pointer) or a setting of another group: Blur behind widgets and its frost while every background is opaque or at 0 % (under
+  glass the switch stays, the lift stands on it); Accent in the card and the glass's tint while every background is a colour of the
+  user's; Grain on a background at 0 %; one theme's tint while the other theme is fixed; the clearest tint and the lift while
+  the blur is off; the lift's reach and drop at no darkness, the rim's light at no width, the border's colour and opacity at no
+  width; Text levels while Vibrant text is 0; the vibrant fills an Item background of the user's covers. Tests
+  `SettingsMenuTests.S20350_`: over every combination of the deciding settings a line is offered exactly while a value of it
+  changes what the look's own rules draw. Renders `page-<theme>-appearance-decides-*`.
+- **[S-20351]** **One group a thing** (WR-132): there is no Material group beside the Material setting and none of one row. How the
+  content is coloured (Rendering) and the frost stand in Theme and colours, the frost under the switch that makes it; Glass,
+  Edge and lift, the accent and the grain in Widget cards, the first two right under Material; Row dividers in Surfaces.
+- **[S-20352]** **Line between cards** (was "Divider strength" under Row dividers, which it never drew): `dividerOpacity`, the
+  hairline where glass cards meet as one piece ([S-2123]), a line of Glass. Row dividers keep the track's colour ([S-2139]).
+- **[S-20353]** **Motion's lines that do something**: a moment whose style is None has no Length and no Play it now; while
+  Windows' animation effects are off every line of Motion, Smooth graphs too, is greyed and says that is why ([S-1010],
+  [S-2375]). Tests `SettingsMenuTests.S20353_`, `S3529_`.
+- **[S-20354]** **The selection's own look rows are setting lines** (`SelectionPage.Ground`, `Align`, `Image`): what holds, or Mixed
+  while the selected widgets differ, and the choice that holds picks nothing; Remove image is there only while a selected widget
+  has one. Scale is a slider with its number ([S-20123]). Tests `SettingsMenuTests.S20354_`.
 - **[S-2320]** The **bar** (`EditBar`, laid out by `EditBarLayout.Lay`): one row 48 DIPs tall (8, a 32
   control, 8) centred on each display's work area, 8 under its top (it never moves, [S-2329]), Windows' ground with the
   flyout's rim, radius 8 and a flyout's shadow. Left to right: the pages' entries 4 apart (each 12, its
@@ -4001,14 +4026,13 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   stand on the widget grid, [S-5500], [S-11875]; Auto arrange is the menu's one-shot, [S-5594]). Pause during full-screen apps is game mode ([S-920]; "Paused now" at its end
   while it holds the widgets).
 - **[S-3526]** **Appearance ›**, the look every widget shares ([S-3830]), behind dividers: **Style ›**
-  ([S-3527]); **Theme and colours ›** (Theme › Windows (…), Light, Dark; Accent, a colour whose
+  ([S-3527]); **Theme and colours ›** (Theme › Windows (…), Light, Dark; Rendering; Accent, a colour whose
   first option, Windows, is the Windows accent and whose swatches are Windows' palette; Background, the widgets'
-  fill, [S-6568]; Blur behind widgets, a switch, [S-2110]; Header, the header strip's colour, Same
-  as the widget by default, [S-828]; Header opacity, a slider 0–100 % in fives); **Item background ›** (Background, the items' fill; Item text
-  colour, [S-6545]); **Widget cards ›**, its value the border's style (Corner radius 0–32 px; Gap
-  between widgets 0–48 px in twos; Border › None, Solid, Dashed, Dotted; Border width 0–8 px; Border
+  fill, [S-6568]; Blur behind widgets, a switch, [S-2110], and its frost); **Item background ›** (Background, the items' fill; Item text
+  colour, [S-6545]); **Widget cards ›** (Material and its glass; Accent in the card; Grain; Corner radius 0–32 px;
+  Border › None, Solid, Dashed, Dotted; Border width 0–8 px; Border
   colour; Border opacity 0–100 %); **Text and size ›** (Font ›, [S-3528]; Text size 50–200 % in
-  fives); and **Motion ›** ([S-3529]). There is no Layout › and no Widget scale ([S-3590]): snapping
+  fives); **Surfaces ›**; and **Motion ›** ([S-3529]). Which of them are there: [S-20350]. There is no Layout › and no Widget scale ([S-3590]): snapping
   is the edit bar's ([S-3516]) and a scale a display's ([S-850]) or a widget's ([S-6531]); the gap
   is with the cards it parts. A card's own look (its Appearance foot, [S-3739]) overrides these per
   widget; its Default is this. Each line writes
@@ -4025,10 +4049,9 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
 - **[S-3529]** **Motion ›** ([S-1014]): Startup animation ›, Unlock animation ›, View change
   animation ›, each with its style at its end and as its level the ten styles, the tick on the one that holds,
   **Length** (the animation's, a slider from 0.1 to 5 s in tenths, written in seconds) and **Play it now**;
-  and, while Windows' animation effects are off, a note that nothing plays ([S-1010]); under them, apart,
-  the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise
+  under them the switch **Smooth graphs** ([S-6334], off by default): the one line for live values, which otherwise
   never move ([S-6330]; the old Smooth value changes switch is gone).
-  A new style or length is stored and played on the desktop at once.
+  A new style or length is stored and played on the desktop at once. Which of its lines are there: [S-20353].
 - **[S-3530]** **Updates**, a tab of the General page ([S-20310], [S-3780]): one line per cadence row (the host's, then any
   provider's own, [S-6910]), a slider whose steps are the
   row's intervals, the one that holds said at its end ("Every 30 minutes", [S-20122]), each a card on the tab; no
@@ -9966,12 +9989,12 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   glass body's dividers' ([S-2123]).
 - **[S-2140]** **Grain**: a fine, fixed grain (`LookRules.Grain`, a hash of each pixel's place: the same every run) over
   a painted card's material and under its content, at `grain`.
-- **[S-2141]** **On the Appearance page** ([S-2316]), Karpo-style rows, one level each: **Material** (rendering, frost
-  blur, saturation, brightness, accent in the card, grain; the glass's tint per theme, glow and lens in an expander),
-  **Edge and lift** (rim width and light, lift reach, drop and darkness), **Text and size** (beside the font and size:
-  vibrant text, the three weights, letter spacing large and small, figures of one width, header text and case; each
-  level's opacity in an expander), **Surfaces** (item surfaces, item fill, fill under the pointer, selected fill,
-  meter track), **Layout** (row dividers, divider strength). A slider's range and step are the token's; each row
+- **[S-2141]** **On the Appearance page** ([S-2316], [S-20351]), Karpo-style rows, one level each: **Theme and colours** (rendering;
+  the frost's blur, saturation and brightness), **Widget cards** (the glass's tint per theme, glow, lens and the line between
+  cards in one expander, its rim width and light, lift reach, drop and darkness in another; accent in the card, grain),
+  **Text and size** (beside the font and size: vibrant text, the three weights, letter spacing large and small, figures of one
+  width; each level's opacity in an expander), **Surfaces** (item surfaces, item fill, fill under the pointer, selected fill,
+  meter track, row dividers). A slider's range and step are the token's; each row
   writes its token alone (`SettingsMenuTests.S2141_`).
 - **[S-2142]** `--design` takes every token by its key (`frostBlur=48,vibrancy=1,innerSurface=vibrant,rowDividers=inset`,
   a fraction may be a percentage), the enums by their names, `tabularNumerals` on|off, and `material` (solid|liquidGlass).
@@ -10083,7 +10106,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
 - **[S-6593]** The properties menu's Appearance submenu has a **Background image** line after the
   colours, its value the file's name (a dash for a mixed selection), with **Choose an image…**
   (Windows' file picker, starting in Pictures, picture types only; `FolderBrowse.PickFileAsync`) and
-  **Remove image** (greyed while none is set). Both apply to every selected widget in one undo step
+  **Remove image** (there only while a selected widget has one, [S-20354]). Both apply to every selected widget in one undo step
   (`QuickSet.SetBackgroundImage`; a path that breaks [S-6591] changes nothing). The three labels are
   English only so far.
 - **[S-20050]** **A widget stands on its card or on nothing** (owner, 2026-12-22, WR-126: *"into the styles for the clock you
@@ -10125,8 +10148,8 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   removed. Tests `WidgetGroundTests.S20065_`.
 - **[S-20066]** **The app-wide look of cards, with no card**: while the app-wide Background is Transparent and no widget paints a
   card (`WidgetGrounds.PaintsCards`: a card of its own, or its items'), Appearance greys Material, Border and its width, colour and
-  opacity, the frost, accent and grain of Material, Glass, and Edge and lift, each saying why; Blur behind widgets, right under
-  Background, is left out. Corner radius stays: a transparent widget's clip still follows it up to 4 ([S-20057]). Tests
+  opacity, Accent in the card, Grain, Glass, and Edge and lift, each saying why; Blur behind widgets and its frost, right under
+  Background, are left out. Corner radius stays: a transparent widget's clip still follows it up to 4 ([S-20057]). Tests
   `WidgetGroundTests.S20066_`, `SettingsMenuTests.S20066_`.
 - **[S-6570]** Whether a kind **has items** (`ItemKinds.Has`): its view paints rows, tiles, chips or
   tracks through the item layer ([S-6513]). Sixteen kinds paint none (Alarm, Audio visualizer,
@@ -14060,7 +14083,7 @@ Ported from the original's `src/SPEC.md` [S-15], [S-16], [S-23], [S-24], [S-26],
   redrawn canvas. The palette is the style's own, deliberately not the accent.
 - **[S-1010]** Nothing plays — no intro, no overlay — while Windows' **Animation effects**
   is off (`UISettings.AnimationsEnabled`, read when an intro would start), the desktop's
-  `prefers-reduced-motion`. The Motion settings say so when it is off.
+  `prefers-reduced-motion`. The Motion settings are greyed and say so when it is off ([S-20353]).
 - **[S-1011]** Unlocking the session (`WTS_SESSION_UNLOCK` only, heard by the command window)
   replays the Unlock intro on every display, overlay included for Hyperspace. Unlock = None turns it off.
 - **[S-1012]** A replay (unlock, preview) is ignored on a display whose intro is still playing; a view

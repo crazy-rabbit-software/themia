@@ -103,7 +103,7 @@ public sealed partial class SettingsMenuTests
     {
         var page = SettingsPages.Appearance(new FakeHost());
 
-        Assert.Equal(["page", "appearance/theme", "appearance/items", "appearance/cards", "appearance/material", "appearance/edge", "appearance/text", "appearance/surfaces", "appearance/layout", SettingsMenu.Keys.Motion], page.Sections.Select(s => s.Key));
+        Assert.Equal(["page", "appearance/theme", "appearance/items", "appearance/cards", "appearance/text", "appearance/surfaces", SettingsMenu.Keys.Motion], page.Sections.Select(s => s.Key));
         Assert.Null(page.Sections[0].Heading);
         Assert.IsType<SettingsPreview>(page.Sections[0].Lines[0]);
         Assert.Equal(SettingsRowKind.Preview, SettingsRows.KindOf(page.Sections[0].Lines[0]));

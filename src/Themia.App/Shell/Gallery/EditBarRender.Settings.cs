@@ -74,6 +74,11 @@ internal static partial class EditBarRender
             await SettingsShot(screen, outDir, theme, "appearance-" + preset.ToString().ToLowerInvariant(), styled, null).ConfigureAwait(true);
         }
 
+        if (only is not "general")
+        {
+            await DecidingShots(screen, outDir, theme).ConfigureAwait(true);
+        }
+
         if (only is "appearance")
         {
             return;

@@ -29,37 +29,31 @@ public static partial class SettingsMenu
         (IntroAnimation.Hacker, Str.Settings_Style_StartupAnim_Hacker.Text()),
     ];
 
-    /// <summary>[S-3529] The Motion line: the three moments, and why nothing plays while Windows' animations are off ([S-1010]).</summary>
+    /// <summary>[S-3529] The Motion line: the three moments and the graphs' switch, greyed and saying why while Windows' animations are off ([S-1010]).</summary>
     public static SettingsSubmenu Motion(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
 
         const string key = Keys.Motion;
-        var lines = new List<SettingsLine>
-        {
-            Moment(host, key + "/startup", IntroMode.Startup, Glyphs.Startup, Str.Shell_Motion_Startup.Text()),
-            Moment(host, key + "/unlock", IntroMode.Unlock, Glyphs.Lock, Str.Shell_Motion_Unlock.Text()),
-            Moment(host, key + "/transition", IntroMode.Transition, Glyphs.View, Str.Shell_Motion_Transition.Text()),
+
+        // [S-20353] With Windows' animation effects off nothing here plays: no moment whatever its style, no graph's glide.
+        var why = host.AnimationsEnabled ? null : Str.Shell_Motion_AnimationsOff.Text();
+        SettingsLine Played(SettingsLine line) => AppearanceReach.Greyed(line, why);
+        return new SettingsSubmenu(key, Str.Shell_Motion_Header.Text(), Glyphs.Motion,
+        [
+            Played(Moment(host, key + "/startup", IntroMode.Startup, Glyphs.Startup, Str.Shell_Motion_Startup.Text())),
+            Played(Moment(host, key + "/unlock", IntroMode.Unlock, Glyphs.Lock, Str.Shell_Motion_Unlock.Text())),
+            Played(Moment(host, key + "/transition", IntroMode.Transition, Glyphs.View, Str.Shell_Motion_Transition.Text())),
 
             // [S-6334] WR-72: the one switch for the widgets' live values: their graphs glide between two readings.
-            new SettingsSeparator(key + "/-graphs"),
-            new SettingsToggle(key + "/smoothGraphs", Str.Shell_Motion_SmoothGraphs.Text(), Glyphs.ChartType, host.State.Design.SmoothGraphs,
-                on => host.Mutate(s => s.Design.SmoothGraphs = on)),
-        };
-
-        // [S-1010] Said, not hidden: with Windows' animation effects off nothing here plays.
-        if (!host.AnimationsEnabled)
-        {
-            lines.Add(new SettingsSeparator(key + "/-off"));
-            lines.Add(new SettingsNote(key + "/off", Str.Shell_Motion_AnimationsOff.Text()));
-        }
-
-        return new SettingsSubmenu(key, Str.Shell_Motion_Header.Text(), Glyphs.Motion, lines);
+            Played(new SettingsToggle(key + "/smoothGraphs", Str.Shell_Motion_SmoothGraphs.Text(), Glyphs.ChartType, host.State.Design.SmoothGraphs,
+                on => host.Mutate(s => s.Design.SmoothGraphs = on))),
+        ]);
     }
 
     /// <summary>
     /// [S-1014] One moment: its style with the dot (the line's value), its length (a slider, 100 ms to
-    /// 5 s in tenths of a second) and Play now. A new style or length is stored and played at once.
+    /// 5 s in tenths of a second) and Play now, both there while it has a style. A new style or length is stored and played at once.
     /// </summary>
     private static SettingsSubmenu Moment(ISettingsMenuHost host, string key, IntroMode mode, string glyph, string text)
     {
@@ -87,10 +81,14 @@ public static partial class SettingsMenu
             }));
         }
 
-        lines.Add(new SettingsSeparator(key + "/-length"));
-        lines.Add(new SettingsSlider(key + "/length", Str.Shell_Motion_Length.Text(), Glyphs.Timer, IntroMotion.MsFor(design, mode), DesignNumbers.AnimationMs.Min, DesignNumbers.AnimationMs.Max, DesignNumbers.AnimationMs.Step,
-            Seconds, v => Set(d => SetLength(d, mode, v))));
-        lines.Add(new SettingsCommand(key + "/play", Str.Shell_Motion_PlayNow.Text(), Glyphs.Play, () => host.ReplayIntro(mode)));
+        // [S-20353] No style, nothing that lasts or plays.
+        if (current != IntroAnimation.None)
+        {
+            lines.Add(new SettingsSeparator(key + "/-length"));
+            lines.Add(new SettingsSlider(key + "/length", Str.Shell_Motion_Length.Text(), Glyphs.Timer, IntroMotion.MsFor(design, mode), DesignNumbers.AnimationMs.Min, DesignNumbers.AnimationMs.Max, DesignNumbers.AnimationMs.Step,
+                Seconds, v => Set(d => SetLength(d, mode, v))));
+            lines.Add(new SettingsCommand(key + "/play", Str.Shell_Motion_PlayNow.Text(), Glyphs.Play, () => host.ReplayIntro(mode)));
+        }
 
         return new SettingsSubmenu(key, text, glyph, lines) { Value = value };
     }

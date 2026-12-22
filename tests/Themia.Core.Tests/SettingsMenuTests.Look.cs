@@ -11,12 +11,15 @@ public sealed partial class SettingsMenuTests
     private static List<SettingsLine> AppearanceLines(FakeHost host)
         => [.. Flat(SettingsPages.Appearance(host).Sections.SelectMany(s => s.Lines))];
 
+    /// <summary>[S-20350] A look that reads every token: glass, vibrant items.</summary>
+    private static FakeHost EveryToken() => Dressed(d => (d.Material, d.Tokens.InnerSurface) = (CardMaterial.LiquidGlass, InnerSurface.Vibrant));
+
     [Fact]
     public void S2141_every_number_token_is_one_slider_of_its_range_that_writes_it_alone()
     {
         foreach (var n in LookTokens.Numbers)
         {
-            var host = new FakeHost();
+            var host = EveryToken();
             var sliders = AppearanceLines(host).OfType<SettingsSlider>().Where(s => s.Key.EndsWith("/" + n.Key, StringComparison.Ordinal)).ToList();
             var slider = Assert.Single(sliders);
             Assert.Equal((n.Min, n.Max, n.Step), (slider.Min, slider.Max, slider.Step));
@@ -59,18 +62,18 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S2141_the_look_tokens_are_the_appearance_pages_sections_and_the_advanced_ones_open_in_their_card()
+    public void S2141_the_glass_the_edge_and_the_text_levels_each_open_in_their_card()
     {
-        var page = SettingsPages.Appearance(new FakeHost());
-        var material = page.Sections.Single(s => s.Key == "appearance/material");
+        var page = SettingsPages.Appearance(EveryToken());
+        var cards = page.Sections.Single(s => s.Key == "appearance/cards");
         var text = page.Sections.Single(s => s.Key == "appearance/text");
 
-        // The glass's own values and each text level's opacity are one expander each: a card's one level inside it.
-        var glass = Assert.Single(material.Lines.OfType<SettingsSubmenu>());
-        var levels = Assert.Single(text.Lines.OfType<SettingsSubmenu>());
-        Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(glass));
-        Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(levels));
-        Assert.All(glass.Lines.Concat(levels.Lines), l => Assert.IsType<SettingsSlider>(l));
-        Assert.Equal(["appearance/edge", "appearance/surfaces", "appearance/layout"], page.Sections.Select(s => s.Key).Where(k => k is "appearance/edge" or "appearance/surfaces" or "appearance/layout"));
+        // [S-20351] The glass's own values and its edge right under the Material that makes it, each text level's opacity: a
+        // card's one level inside it.
+        Assert.Equal(["appearance/cards/material", "appearance/cards/glass", "appearance/cards/edge"], cards.Lines.Take(3).Select(l => l.Key));
+        List<SettingsSubmenu> opened = [.. cards.Lines.OfType<SettingsSubmenu>(), .. text.Lines.OfType<SettingsSubmenu>()];
+        Assert.Equal(3, opened.Count);
+        Assert.All(opened, o => Assert.Equal(SettingsRowKind.Expander, SettingsRows.KindOf(o)));
+        Assert.All(opened.SelectMany(o => o.Lines), l => Assert.IsType<SettingsSlider>(l));
     }
 }
