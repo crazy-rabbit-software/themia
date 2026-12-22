@@ -697,6 +697,20 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-145 An icon-only fence shows no name on hover.** 2026-12-22: "when showing only the icon in the fence it should not
   show its name when hovering over."
   Meaning: in a fence whose items are icons alone, pointing at an icon brings up no tip with its name.
+- **WR-146 A fence is set like every other list widget, with its own defaults.** 2026-12-22: "for the fence item
+  background and item text should also be settable for example." and "as a deviation, the fence item background and text
+  color is the same as the desktop ones as a default, but it should be changeable as well. the items in a fence should
+  also have the 1block gap as the other list widgets have as well." and "try to make them more similar, with maybe
+  differnt base settings. i want this so it makes it easier for the user and also easier in terms of that it has the same
+  look and feel for the whole application."
+  Meaning: a fence offers Item background and Item text like the other lists; left alone, its items look like the
+  desktop's own icons. Its items stand one block apart the way the other lists' items do (WR-127). The list widgets are
+  one thing with different starting settings, not different things.
+- **WR-147 Notes, Calendar and Scratchpad get the list widgets' head.** 2026-12-22: "notes and calendar should get the same
+  header as the list widgets." and "scratchpad should also get the header"
+  Meaning: the head of WR-108 (the title bar with the search icon at its end) is drawn by these three kinds too. My
+  reading, not his words: what each one's search finds (Notes: notes by name and text; Calendar: loaded events by
+  subject; Scratchpad: words in its own text).
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
