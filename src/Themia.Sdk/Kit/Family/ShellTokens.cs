@@ -341,6 +341,9 @@ public static class ShellMetrics
 
         public const double SpinsRoom = (2 * Spin) + (4 * SpinInset);
 
+        /// <summary>The room one button inside a box takes at its end (Browse, the day's and the time's selector).</summary>
+        public const double SpinRoom = Spin + (2 * SpinInset);
+
         public const double ActionLeast = 120;
 
         public const double ActionMost = 240;
