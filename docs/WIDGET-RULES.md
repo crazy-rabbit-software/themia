@@ -636,6 +636,20 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
 - **WR-132 The settings are cleaned up.** 2026-12-22: "generally if i look at the settings it is a little bit of a mess. can
   you generally clean it up, mostly in terms of structure and standardized components. remove the clutter and the unused
   settings items."
+- **WR-133 A stock shows its holding as the main entry, the price smaller, never two rows.** 2026-12-22: "the stock widget
+  should show its holdings as the main entry and then the price somewhere smaller. it should not show two rows in any of
+  the cases. it looks very bad. e.g. graph behind or graph below."
+  Meaning: a stock with shares owned is one item in every style; what is held is its main reading and the price stands
+  smaller in the same item, never as a second item over or under it. My reading, not his words: the extended-hours print
+  is no row of its own either, and a stock without shares owned keeps its price as the main reading.
+- **WR-134 A graph of two values shows them in two shades.** 2026-12-22: "the disk graph should show the read and write in
+  differnet shades for example so that you can actually see them. same for other graphs that show two values combined."
+  Meaning: where one graph draws two readings (the disk's read and write, the network's two directions, any other pair),
+  each has its own shade so both can be told apart.
+- **WR-135 A graph's bars keep their width from the first sample.** 2026-12-22: "the disk graph for example when it is
+  empty at the beginning the bars are way to wide and overlap."
+  Meaning: a graph that has only a few samples yet draws them as wide as they are when its span is full; bars never
+  overlap. My reading, not his words: "for example" makes it every graph drawn as bars, not the disk's alone.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
