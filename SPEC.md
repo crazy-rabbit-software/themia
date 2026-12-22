@@ -10233,7 +10233,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   2026-11-19 a graph's plot is the whole card and its words keep the inset over it, [S-6754]). Joined or
   not, the content is the same ([S-12483]). A reading block is
   centred in what its sizing counted (Weather now's sat 6 off its middle), and a sizing counts every line its view
-  holds (a stock's items, [S-17704]). Kept on purpose: a grid of cells keeps its foot inside the inset
+  holds. Kept on purpose: a grid of cells keeps its foot inside the inset
   for the cells' marks (the folder's grid and icons, the contacts' grid); a list keeps the rows its config states,
   so fewer items than rows leave the rest empty ([S-11800]: content decides the size, never the items now). Tests
   `CardContentTests`, the stock's `S11161_`; renders `--render recipe` of every group.
@@ -10892,9 +10892,9 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   the search opened on a tool line stands in the label's whole box ([S-13950]); one opened in a list's first line is
   that line (an item, a row's height). The **add row** stands right under the last row ([S-3850], [S-14811]). A list of
   rows laid by `SpreadStack` (facts, a forecast's days, screen time's apps) shows its rows at their size, the last cut by
-  the card ([S-14810]; was: only the rows its room held whole). **Rows under a reading** (a stock's holding and
-  extended print, a stopwatch's laps) are rows, never scaled with the face: the reading stands at its own size (the
-  price) or at its block's natural lines (the stopwatch's face and controls, `ReadingFit.Natural`), grown to a grid line,
+  the card ([S-14810]; was: only the rows its room held whole). **Rows under a reading** (a stopwatch's laps;
+  a stock has none since [S-20090]) are rows, never scaled with the face: the reading stands at
+  its block's natural lines (the stopwatch's face and controls, `ReadingFit.Natural`), grown to a grid line,
   and the rows stand from right under it at their size, the last cut by the card's foot ([S-14810]); without rows the reading fills the card as one block
   ([S-12808]). **Days side by side** (the week planner) are the
   columns of one grid of cells, each 200 from the card's left edge, the last the card's right edge reaches cut by it
@@ -17026,8 +17026,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   the removed Column and Narrow column, is repaired to the default on load). Its face is
   `ItemFace` in that base (`ItemFace.Base`) and its card the base's size (`ItemBases.Face`: a row item's or a thin one's card
   one item tall (60, 30), 220..520 wide; the tile's at least and at first its one tile, 110 × 100, larger scaled as one,
-  [S-18685]); the stock's items (a
-  price, its holding, the extended print) stand down in a row base and side by side in the tile. A look that draws a face of its
+  [S-18685]); the stock is one item in each too, whatever it holds ([S-20090]). A look that draws a face of its
   own keeps it and offers no base line (`IItemBase.OffersBase`): the stock's graphs (the graph behind or below stays on the row item, its plot measured against the row). Tests
   `ItemBasesTests.S18645_`, `SharedSettingsTests`.
 - **[S-18686]** **The base's line is called Style** (owner, 2026-12-11, WR-60: "right now it is called "Item" in the

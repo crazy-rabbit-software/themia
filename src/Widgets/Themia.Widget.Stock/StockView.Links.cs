@@ -18,8 +18,8 @@ internal sealed partial class StockView
 {
     private readonly WidgetLinks _links = new();
 
-    /// <summary>The history drawn now, oldest first: each sample's moment and its value as the item writes it.</summary>
-    private IReadOnlyList<(DateTimeOffset At, string Value)> _history = [];
+    /// <summary>The history drawn now, oldest first: each sample's moment, its value as the item's end writes it and, [S-20094], the price then where that value is a worth (else empty).</summary>
+    private IReadOnlyList<(DateTimeOffset At, string Value, string Price)> _history = [];
 
     /// <summary>[S-11912] The moment the item stands at now, or null while it is live.</summary>
     private InstantLink? _standsAt;
@@ -52,22 +52,15 @@ internal sealed partial class StockView
         Render();
     }
 
-    /// <summary>[S-11912] The first item at the moment pointed at (its value then, the moment its line), or as it is.</summary>
-    private IReadOnlyList<Item> AtInstant(IReadOnlyList<Item> items, InstantCaption caption)
+    /// <summary>[S-11912] The item at the moment pointed at (its value then, the moment its line), or as it is.</summary>
+    private Item AtInstant(Item item, InstantCaption caption)
     {
-        if (_standsAt is not { } moment || items.Count == 0 || items[0].End is not { } end
-            || LinkInstants.Nearest([.. _history.Select(h => h.At)], moment.At) is not { } index)
+        if (_standsAt is not { } moment || LinkInstants.Nearest([.. _history.Select(h => h.At)], moment.At) is not { } index)
         {
-            return items;
+            return item;
         }
 
-        var (at, value) = _history[index];
-        var then = items[0] with
-        {
-            End = end with { Value = value },
-            Subtitle = LinkInstants.Caption(at, DateTimeOffset.Now, caption),
-            SubtitleRole = ColourRole.TextSecondary,
-        };
-        return [then, .. items.Skip(1)];
+        var (at, value, price) = _history[index];
+        return StockLayout.At(item, value, price, LinkInstants.Caption(at, DateTimeOffset.Now, caption));
     }
 }

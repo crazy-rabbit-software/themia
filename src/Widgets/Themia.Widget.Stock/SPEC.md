@@ -15,10 +15,10 @@ Owning files: everything in this folder: `StockModule.cs` (descriptor, its two p
 context), `StockConfig.cs` (what it shows, its style, over the SDK's `StockQuoteConfig`: the instrument and its period;
 the pair an `IExchangePair`), `StockView.cs` (the quote through `IWidgetHost.Quotes`, the rates table through
 `IWidgetHost.Rates`, the SDK's `SkyFeed`; the item base's `ItemList` or `ItemGraphFace`), `StockView.Links.cs` (its
-moments), `StockView.Logo.cs` (the company's logo as the lead, [S-17708]), `StockLayout.cs` (its items, their shape, its graph and its size), `StockHolding.cs` (shares owned),
+moments), `StockView.Logo.cs` (the company's logo as the lead, [S-17708]), `StockLayout.cs` (its one item, its shape, its graph and its size), `StockHolding.cs` (shares owned),
 `StockMenu.cs` (its lines: what it shows, then the SDK's `StockQuoteLines` for the symbol and the period or the SDK's
 `ExchangePairLines` for the pair; the holding and the closed market its own), `Preview/` (`--state
-sample|falling|stale|held`: the SDK's `SampleQuote` and `SampleRates`), `Localization/Locales/` (its own `StockStr`; the
+sample|falling|stale|held|extended`: the SDK's `SampleQuote` and `SampleRates`), `Localization/Locales/` (its own `StockStr`; the
 symbol's, the period's, the pair's and the states' words in the SDK's `stocks` and `rates` areas). Tests: `Tests/` (run by
 `tests/Themia.Modules.Tests`; `ReadingGraphStylesTests` there holds it beside the readings); the quote rules' and the
 document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `OnlineWidgetsTests`).
@@ -63,11 +63,30 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   removed charts drew: the accent while the change rose or held, Critical while it fell ([S-6706]). A gap is left out;
   no history or a single value: the plot at its baseline, never no graph (WR-10). The chart looks (Area, Line, Candles;
   Simple, Detailed) and the High and low markers went with the charts: the item base's graph is its area line, Simple.
-- **[S-17704]** **A stock's own items**: with **Shares owned** set, the holding is an item under the price ([S-2777]);
-  with **Extended hours** asked for (a listed symbol over one or five days), the extended print is one more ([S-1308]):
-  each the same item (lead, title, line, value block), the card as tall as its items (60, 120, 180), the items' columns
-  even; a graph style keeps them on the rows as the network's two (behind: each its own row's plot; under: one plot under
-  them all). A rate is one item. (Tests `S17704_`.)
+- **[S-17704]** *(Replaced 2026-12-22 by [S-20090]..[S-20093]: the holding and the extended print were items of their own
+  under the price.)*
+- **[S-20090]** **A stock is one item in every style** (owner, 2026-12-22, WR-133: "the stock widget should show its holdings
+  as the main entry and then the price somewhere smaller. it should not show two rows in any of the cases. it looks very bad.
+  e.g. graph behind or graph below."): Row, Thin row, Tile, Graph behind and Graph below each draw the one item, with **Shares
+  owned** set or not, with the extended print or not; the card is one item tall (60, 30, the tile's 100), with the plot under
+  it in Graph below (120), and never two tiles side by side. A rate is one item too. (Tests `S20090_`.)
+- **[S-20091]** **A held stock's item** (`StockLayout.Holding`): the lead and the name are the price's (the logo or the markets
+  glyph, "MSFT"); at its end what the shares are worth, to the cent, over the worth's currency ("4,202.70 USD"); under the
+  name, smaller, the price and its move ("420.27 · +1.51%"), then the session where **Market hours** asks for it. The move is
+  the percentage, which is the price's and the holding's alike; Critical on a fall, the whole line, as every item's. The price
+  names its unit only where the worth is counted in another ("412.34 GBp" beside pounds, [S-2776]). How many are held ("10
+  held") and how much money they moved ("+62.52") are on the hover. The line is held whole, as a price cut short reads as
+  another: a new card is every single item's 300 (WR-19), its least too; with the session or the extended print in the line
+  the card is as much wider as they take. No quote: the price's "--" and why ([S-1311]). (Tests `S20091_`.)
+- **[S-20092]** **Thin row and Tile keep the price alone** (`StockLayout.IsBrief`): one line of 30, and the tile's 110, have no
+  room for a detail beside a reading (as the single metrics', [S-19844]). A held stock there is its name, the price (Critical
+  while it falls) and the worth at the end; the percentage, the session and the extended print are on the hover. Without shares
+  owned they keep the change (and the session asked for) as before, the extended print on the hover. (Tests `S20092_`.)
+- **[S-20093]** **The extended print ends the line** in the session's place ([S-1308]): "+1.51% · After hours 412.10", a held
+  stock's "420.27 · +1.51% · After hours 412.10"; its time and its move from the close are on the hover ("16:42 · −0.36%"). No
+  print now: nothing is said of it. (Tests `S20093_`.)
+- **[S-20094]** **A held stock at a moment pointed at** ([S-17707]): what the shares were worth then at its end, the price then
+  and the moment its line ("412.00 · 14:35"). (Tests `S20094_`.)
 - **[S-17705]** **Two widgets in the gallery** (`WidgetPreset`, as the drive's): `stock/stock` **Stock** (the stock glyph,
   "A stock's or a coin's price and its history") and `stock/exchangeRate` **Exchange rate** (the currency glyph, the ECB's
   line); search finds each by its own words. The Markets tab shows both at the item's size and the stock once more in
@@ -79,8 +98,8 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
 - **[S-17707]** **Its moments** ([S-11910], [S-11912]; `StockView.Links.cs`): in a graph style the pointer over the card
   is the moment of the sample nearest across it (`LinkInstants.IndexAt`: a stock's bar, a rate's day at its noon),
   published on `HoveredInstant` with the symbol or the pair as its subject (`stock/MSFT`, `rate/CHF/EUR`) while the pointer
-  is there; a moment of the same subject pointed at elsewhere puts the first item at it: the value then at its end, the
-  moment its line (secondary), live again when the pointer goes. The item base's graph draws no hairline.
+  is there; a moment of the same subject pointed at elsewhere puts the item at it: the value then at its end, the
+  moment its line (secondary; a held stock's, [S-20094]), live again when the pointer goes. The item base's graph draws no hairline.
 - **[S-17708]** **A company's logo as the lead** (owner, 2026-12-08: "for the stock like msft you should try to show the
   image of the company / logo if this is available via the api that we use"): Yahoo's chart answer names no logo, its
   symbol search does (`v1/finance/search` with `enableLogoUrl=true`, the hit that is the symbol itself, its `logoUrl`,
@@ -91,7 +110,7 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   comes through the same web layer once a session (`IWidgetHost.Quotes.LogoAsync`, at most 256 KB, a bitmap by its magic
   number) and stands as the price's lead, round, at the lead's side, as a person's monogram does. The markets glyph stands
   until it is in, and for good with no logo: none sent (most shares outside a few large companies, every ETF, index,
-  currency, future and coin), not yet loaded, failed, a rate, the holding's and the extended print's items, and every
+  currency, future and coin), not yet loaded, failed, a rate, and every
   preview and render (`StockLayout.Logo`: a preview asks the network for nothing). (Tests `StockLogoTests.S17708_`,
   `StockTests.S17708_`.)
 
@@ -108,14 +127,13 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   a note under the typed symbol says why (`MarketSearch.Unanswered`), never "no matches".
 - **[S-1308]** Extended hours (classic S-34/S-35, `ShowExtendedHours`, off): listed symbols on the
   1-day and 5-day charts ask `includePrePost=true` (part of the cache key). The last pre-market /
-  after-hours print against the regular close is an item under the price ([S-17704]: the session as its title, "After
-  hours", its time and its change as its line, "16:42 · −0.36%", its price over the currency at its end): pre-market
-  before the bell, after hours after it, the latest of the two while closed; the session is then not said again on the
-  price's line. Timestamps are kept paired with closes (nulls drop both halves; out-of-order series are sorted).
+  after-hours print against the regular close ends the item's line ([S-20093]: "After hours 412.10"; its time and its
+  change on the hover), never an item of its own ([S-20090]): pre-market
+  before the bell, after hours after it, the latest of the two while closed; the session is then not said again. Timestamps are kept paired with closes (nulls drop both halves; out-of-order series are sorted).
 - **[S-1310]** The colours are roles, not settings (family decision 2026-10-29, [S-6706]): a rise and an unchanged price
   are secondary (the change) and the accent (the graph), a fall is Critical in both; no green. (The chart's High and low
   markers went with the chart, [S-17703].)
-- **[S-1311]** The price is the item ([S-17701], `StockLayout.Price`): the markets glyph; what it is the price of as its
+- **[S-1311]** Without shares owned ([S-20091]) the price is the item ([S-17701], `StockLayout.Price`): the markets glyph; what it is the price of as its
   name, a listed symbol by its ticker ("MSFT", the instrument's name on the hover) and a coin by its name from the search
   pick ([S-12481]: no card has a header to name it); the signed change as its line, with **Market hours** on ([S-11800],
   off by default, not for a coin) the market's session after it ("+1.51% · Market closed"; [S-1309]: the card's tooltip
@@ -123,14 +141,14 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   (render only). **Refresh** in the card menu, with the quote's age; a failed refresh under the price on screen is the
   status's problem glyph over its top end ([S-7042], [S-12481]). No quote: the face stays, "--" at its end and why its line
   ([S-12813]): "“X” is not a symbol" for a refused symbol, "No quote for that symbol" for an empty answer, else the fetch's
-  own sentence (the SDK's `StockQuoteLines.Caption`), nothing while not set up (the card's Set up row says it); its other
-  items stay with the dash.
+  own sentence (the SDK's `StockQuoteLines.Caption`), nothing while not set up (the card's Set up row says it); the same with
+  shares owned.
 - **[S-2770]** Stocks is concise ([S-666], user decision): the name, the price, its change, the session,
-  the holding ([S-2777], only when set), the extended-hours print ([S-1308], off by default) and the period's history in a
+  the holding's worth ([S-20091], only when set), the extended-hours print ([S-1308], off by default) and the period's history in a
   graph style. No facts (previous close, ranges, volume, exchange) and no range chips: the period is the **Timeframe**
   line ([S-2778]).
 - **[S-11160]** *(Retired by [S-17700]: the price is one subject of the Stocks widget, its chart its graph styles.)*
-- **[S-11161]** *(Retired by [S-17701] and [S-17704]: the price, the holding and the extended print are items.)*
+- **[S-11161]** *(Retired by [S-17701], now by [S-20090]: a stock is one item.)*
 - **[S-2778]** Its options are all on the properties menu ([S-3719]); it has no settings page: after **Shows** ([S-17700])
   what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol is chosen the card's Set up row
   says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (1
@@ -153,9 +171,8 @@ document's own tests stay Core's (`StockWidgetTests`, `MarketQuoteTests`, `Onlin
   ZAc → ZAR, ILA → ILS) (`StockHolding.Worth`). Its move is amount × (price − the change's baseline,
   [S-2775]), so its sign is always the percent's: the day's move on the default 1-day period
   (`StockHolding.Change`).
-- **[S-2777]** The holding is an item under the price ([S-17704], `StockLayout.Holding`): the amount held as its name ("10
-  held"), the signed move as its line in the change's role ("+82.95"), its worth to the cent at its end over the quote's
-  currency ("4,202.70" over "USD"); before the extended print. Numbers through `LocaleFormat`.
+- **[S-2777]** *(Replaced 2026-12-22 by [S-20091]: the holding was an item under the price.)* Its words stay on the held stock's
+  hover: the amount held ("10 held") and the signed move ("+62.52"). Numbers through `LocaleFormat`.
 - **[S-2039]** A click on the card ([S-2000]) opens the symbol's own page: Yahoo Finance's quote
   (`https://finance.yahoo.com/quote/<symbol>/`) for a listed symbol, CoinGecko's coin page
   (`https://www.coingecko.com/en/coins/<id>`) for a coin; nothing with no symbol, nothing for a rate

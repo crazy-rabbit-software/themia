@@ -37,7 +37,7 @@ public static class StockHolding
     /// <summary>The decimals a sum of money is written with: to the cent.</summary>
     public const int MoneyDecimals = 2;
 
-    /// <summary>[S-2777] The holding's row name: the amount held, grouped like every number on screen ("10 held").</summary>
+    /// <summary>[S-2777] The amount held, grouped like every number on screen ("10 held"): the held stock's hover.</summary>
     public static string Held(Locale locale, double amount)
         => StockStr.WidgetsC_Stocks_Holding_Amount.Format(locale, ("amount", AmountShown(locale, amount)));
 
@@ -194,7 +194,7 @@ public static class StockHolding
         return money.Currency.Length == 0 ? number : $"{number} {money.Currency}";
     }
 
-    /// <summary>A move, always signed, to the cent, without the code (it stands once, after the worth): "+82.95".</summary>
+    /// <summary>A move, always signed, to the cent, without the code (the worth beside it names it): "+82.95".</summary>
     public static string SignedSum(Locale locale, Money money)
     {
         var cents = Round(money.Value);

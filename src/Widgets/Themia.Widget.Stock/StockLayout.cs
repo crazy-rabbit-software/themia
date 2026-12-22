@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Stock;
@@ -17,13 +18,15 @@ namespace Themia.Core.Widgets;
 /// currency ("USD") or the rate's quote currency ("EUR"). No bar: a price is no share. [S-17702] Its graphs are the item
 /// base's (<see cref="ItemGraphs"/>): the price's or the rate's history on the Values scale, in the change's role.
 /// </summary>
+/// <remarks>
+/// [S-20090] One item in every style (owner, 2026-12-22, WR-133: "the stock widget should show its holdings as the main entry
+/// and then the price somewhere smaller. it should not show two rows in any of the cases"): with shares owned the end is what
+/// they are worth and the price starts the line under the name.
+/// </remarks>
 public static class StockLayout
 {
     /// <summary>[S-17701] The item's parts: the readings' item (<see cref="ItemShape.Device"/>) with no bar.</summary>
     public static ItemShape Shape { get; } = ItemShape.Device with { Bar = false, Even = false };
-
-    /// <summary>[S-17704] The shape of <paramref name="items"/> items: every column even where there are several (the meters').</summary>
-    public static ItemShape ShapeOf(int items) => Shape with { Even = items > 1 };
 
     /// <summary>The widest change the item writes, in the language's figures.</summary>
     public static string WorstChange => MarketQuote.ChangePercent(88.88);
@@ -31,18 +34,49 @@ public static class StockLayout
     /// <summary>[S-17701] The widest value block: seven figures over a currency code.</summary>
     public static ReadoutText WorstValue { get; } = new("88,888.88", "USD");
 
+    /// <summary>[S-18645] The item base its item is drawn in: the config's in the Number style, the row item in a graph style.</summary>
+    public static ItemBase BaseOf(StockConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return config.GraphAt is null ? config.Base : ItemBase.Row;
+    }
+
     /// <summary>
-    /// [S-17701] [S-17702] [S-17704] Its sizing: <see cref="StockConfig.Items"/> items of the item base's one size (60) from the
-    /// card's top edge (<see cref="ItemLayout.Face"/>, the measure Memory's is laid by), never narrower than the glyph, the
-    /// change and the widest value block; with a graph, the item base's (<see cref="ItemGraphs.Sizing"/>: behind the same,
-    /// under a plot of 30 to 180 under the items).
+    /// [S-20092] Whether its item is drawn on a base with no room for a detail beside its reading (the thin row's one line, the
+    /// tile's 110, as the single metrics', [S-19844]): the line then says one thing.
+    /// </summary>
+    public static bool IsBrief(StockConfig config) => BaseOf(config) != ItemBase.Row;
+
+    /// <summary>
+    /// [S-17701] [S-17702] [S-20090] Its sizing: one item of the item base's one size (60) from the card's top edge
+    /// (<see cref="ItemLayout.Face"/>, the measure Memory's is laid by), never narrower than the glyph, its line and the widest
+    /// value block; with a graph, the item base's (<see cref="ItemGraphs.Sizing"/>: behind the same, under a plot of 30 to 180
+    /// under the item). [S-20091] [S-20093] A row whose line holds a price (the held stock's, the extended print's) holds that line
+    /// whole, as a price cut short reads as another; the change alone keeps its start. The price and its move alone fit a new
+    /// card's 300 (106 at their widest in Segoe UI, 115 beside the widest value block; the estimate says more), so a
+    /// held stock stands at every single item's one size (WR-19).
     /// </summary>
     public static WidgetSizing Sizing(StockConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        // [S-18645] The Number style draws its items in the item base the config names; a graph style keeps the row item.
-        var itemBase = config.GraphAt is null ? config.Base : Themia.Sdk.Bases.ItemBase.Row;
-        var face = Themia.Sdk.Bases.ItemBases.Face(itemBase, Shape, ItemLayout.WidestLine([WorstChange]), ItemLayout.ValueWidth(WorstValue), config.Items);
+        var stock = config.Shows == StockShows.Stock;
+        var held = stock && config.SharesOwned is not null;
+        var row = !IsBrief(config);
+        var prints = row && stock && config.WantsPrePost;
+        var tail = prints ? Printed(Str.Stocks_AfterHours.Text(), WorstValue.Value)
+            : held && config.ShowsSession ? MarketQuote.SessionLine(MarketPhase.Closed)
+            : string.Empty;
+        var line = held && !row ? WorstValue.Value : Join(held ? WorstValue.Value : string.Empty, WorstChange, tail);
+        var face = ItemBases.Face(BaseOf(config), Shape, ItemLayout.WidestLine([line]), ItemLayout.ValueWidth(WorstValue), whole: row && (held || prints));
+        if (row && held && tail.Length == 0)
+        {
+            face = face with
+            {
+                Min = face.Min with { Width = Math.Min(face.Min.Width, ItemLayout.NaturalWidth) },
+                Natural = face.Natural with { Width = ItemLayout.NaturalWidth },
+            };
+        }
+
         return config.GraphAt is { } at ? ItemGraphs.Sizing(face, at) : face;
     }
 
@@ -78,23 +112,83 @@ public static class StockLayout
 
     /// <summary>
     /// [S-1311] [S-17701] The price as its item: <paramref name="price"/> at its end over its <paramref name="currency"/>, the
-    /// change (<paramref name="changePercent"/>) its line in its role with <paramref name="session"/> after it (empty for none).
+    /// change (<paramref name="changePercent"/>) its line in its role with <paramref name="session"/> after it (empty for none),
+    /// [S-20093] or the extended <paramref name="print"/> in the session's place; <paramref name="brief"/> ([S-20092]): no print.
     /// [S-17708] <paramref name="logo"/>: the company's logo, the lead's picture (its address the lead's key), the markets glyph
     /// under it until it draws and in its place without one.
     /// </summary>
-    public static Item Price(string name, string price, string currency, double? changePercent, string session, Uri? logo = null)
+    public static Item Price(string name, string price, string currency, double? changePercent, string session, Uri? logo = null, StockPrint? print = null, bool brief = false)
     {
-        var line = string.Join(" · ", new[] { Change(changePercent), session }.Where(s => s.Length > 0));
+        var line = Join(Change(changePercent), print is null || brief ? session : Printed(print.Session, print.Price));
         var unit = currency.Trim();
         return new Item(
             "price",
             name,
-            new ItemLead(Glyphs.Market, ColourRole.TextPrimary, Key: logo?.AbsoluteUri),
+            Lead(logo),
             line,
             ItemEnd.Reading(price, unit),
-            Tooltip: $"{name} · {price} {unit} · {line}",
-            SubtitleRole: changePercent < 0 ? ColourRole.Critical : ColourRole.TextSecondary);
+            Tooltip: Join(name, $"{price} {unit}".TrimEnd(), Change(changePercent), print is null ? session : Told(print, unit)),
+            SubtitleRole: RoleOf(changePercent));
     }
+
+    /// <summary>
+    /// [S-20091] A stock with shares owned as its item (WR-133): what they are worth at its end ("4,202.70" "USD"), and under the
+    /// name the price and its move ("420.27 · +1.51%": the shares moved by the same percentage), then the session or the extended
+    /// print as <see cref="Price"/>'s. The price names its unit only where the worth is counted in another (pence beside pounds).
+    /// [S-20092] <paramref name="brief"/>: the price alone, in its move's role. How many are held and how much money they moved
+    /// are on the hover.
+    /// </summary>
+    public static Item Holding(Locale locale, StockHeld held, string name, string price, string currency, double? changePercent, string session, Uri? logo = null, StockPrint? print = null, bool brief = false)
+    {
+        ArgumentNullException.ThrowIfNull(held);
+        var unit = currency.Trim();
+        var priced = $"{price} {unit}".TrimEnd();
+        var shown = StockHolding.Currency(unit).Factor == 1 ? price : priced;
+        var worth = StockHolding.Sum(locale, held.Worth with { Currency = string.Empty });
+        return new Item(
+            "price",
+            name,
+            Lead(logo),
+            brief ? shown : Join(shown, Change(changePercent), print is null ? session : Printed(print.Session, print.Price)),
+            ItemEnd.Reading(worth, held.Worth.Currency),
+            Tooltip: Join(
+                name,
+                StockHolding.Sum(locale, held.Worth),
+                StockHolding.Held(locale, held.Owned),
+                held.Move is { } move ? StockHolding.SignedSum(locale, move) : string.Empty,
+                priced,
+                Change(changePercent),
+                print is null ? session : Told(print, unit)),
+            SubtitleRole: RoleOf(changePercent));
+    }
+
+    /// <summary>
+    /// [S-11912] [S-20094] <paramref name="item"/> at a moment pointed at: <paramref name="value"/>, what its end was then, and
+    /// the moment (<paramref name="caption"/>) its line, after the price then where the end is a worth (<paramref name="price"/>,
+    /// empty for none).
+    /// </summary>
+    public static Item At(Item item, string value, string price, string caption)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return item.End is not { } end ? item : item with
+        {
+            End = end with { Value = value },
+            Subtitle = Join(price, caption),
+            SubtitleRole = ColourRole.TextSecondary,
+        };
+    }
+
+    private static ItemLead Lead(Uri? logo) => new(Glyphs.Market, ColourRole.TextPrimary, Key: logo?.AbsoluteUri);
+
+    private static ColourRole RoleOf(double? changePercent) => changePercent < 0 ? ColourRole.Critical : ColourRole.TextSecondary;
+
+    /// <summary>[S-20093] The extended print in the line: "After hours 412.10".</summary>
+    private static string Printed(string session, string price) => $"{session} {price}";
+
+    /// <summary>[S-20093] The extended print on the hover: "After hours 412.10 USD · 16:42 · −0.36%".</summary>
+    private static string Told(StockPrint print, string unit) => Join(Printed(print.Session, $"{print.Price} {unit}".TrimEnd()), print.At, Change(print.ChangePercent));
+
+    private static string Join(params string[] parts) => string.Join(" · ", parts.Where(p => p.Length > 0));
 
     /// <summary>
     /// [S-5146] [S-17701] The rate as its item: the pair its name, the change its line in its role (Critical while falling), else
@@ -133,43 +227,6 @@ public static class StockLayout
     }
 
     /// <summary>
-    /// [S-2777] [S-17704] The holding as an item under the price: the amount held its name ("10 held"), the signed move its line
-    /// in the change's role, its worth at its end over the quote's currency ("4,202.70" over "USD"); "--" where there is
-    /// nothing to price it.
-    /// </summary>
-    public static Item Holding(Locale locale, double owned, Money? worth, Money? move)
-    {
-        var name = StockHolding.Held(locale, owned);
-        var line = move is { } m ? StockHolding.SignedSum(locale, m) : string.Empty;
-        var end = worth is { } w ? ItemEnd.Reading(StockHolding.Sum(locale, w with { Currency = string.Empty }), w.Currency) : ItemEnd.Reading("--", string.Empty);
-        return new Item(
-            "holding",
-            name,
-            new ItemLead(Glyphs.Calculator, ColourRole.TextPrimary),
-            line,
-            end,
-            Tooltip: $"{name} · {end.Value} {end.Unit}".TrimEnd(),
-            SubtitleRole: move is { Value: < 0 } ? ColourRole.Critical : ColourRole.TextSecondary);
-    }
-
-    /// <summary>
-    /// [S-1308] [S-17704] The extended-hours print as an item under the price: the session its name ("After hours"), its time and
-    /// its change from the close its line, its price at its end over the currency; the dash while there is none.
-    /// </summary>
-    public static Item Extended(string session, string at, string? price, string currency, double? changePercent)
-    {
-        var line = string.Join(" · ", new[] { at, price is null ? string.Empty : Change(changePercent) }.Where(s => s.Length > 0));
-        return new Item(
-            "extended",
-            session,
-            new ItemLead(Glyphs.Moon, ColourRole.TextPrimary),
-            line,
-            ItemEnd.Reading(price ?? "--", price is null ? string.Empty : currency.Trim()),
-            Tooltip: $"{session} · {price ?? "--"} · {line}",
-            SubtitleRole: price is not null && changePercent < 0 ? ColourRole.Critical : ColourRole.TextSecondary);
-    }
-
-    /// <summary>
     /// [S-17703] A price's or a rate's history (oldest first) as its item's graph: on the Values scale (the drawn values' own low
     /// to their high), the values spanning the plot, in the role the old charts drew it: the accent while the change rose or
     /// held, Critical while it fell ([S-6706]). Gaps (non-finite values) are left out by the model.
@@ -178,3 +235,16 @@ public static class StockLayout
     public static ItemGraph Graph(IReadOnlyList<double> history, double? changePercent, IReadOnlyList<Candle>? periods = null)
         => new(history ?? [], Scale: ItemGraphScale.Values, Role: changePercent < 0 ? ColourRole.Critical : ColourRole.Accent, Ohlc: periods);
 }
+
+/// <summary>[S-20091] The shares owned and what they are worth: the held stock's main reading.</summary>
+/// <param name="Owned">How many are held.</param>
+/// <param name="Worth">What they are worth at the price.</param>
+/// <param name="Move">How much they moved over the period; null without a change.</param>
+public sealed record StockHeld(double Owned, Money Worth, Money? Move);
+
+/// <summary>[S-20093] The extended-hours print as the item says it.</summary>
+/// <param name="Session">"After hours" or "Pre-market".</param>
+/// <param name="At">When it printed, in the exchange's time.</param>
+/// <param name="Price">Its price, written.</param>
+/// <param name="ChangePercent">Its move from the regular close.</param>
+public sealed record StockPrint(string Session, string At, string Price, double? ChangePercent);

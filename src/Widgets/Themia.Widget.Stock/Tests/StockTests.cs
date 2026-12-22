@@ -5,6 +5,7 @@ using Themia.Core.Sync;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -12,8 +13,8 @@ using Xunit;
 namespace Themia.Widget.Stock.Tests;
 
 /// <summary>
-/// [S-1308] [S-1311] [S-17700]..[S-17705] The Stocks widget: what it shows (a stock or a rate) and what each asks, its items
-/// and their value blocks, its graph, its size and its two presets.
+/// [S-1308] [S-1311] [S-17700]..[S-17705] [S-20090]..[S-20094] The Stocks widget: what it shows (a stock or a rate) and what
+/// each asks, its one item and its value block, its graph, its size and its two presets.
 /// </summary>
 public sealed class StockTests
 {
@@ -63,25 +64,58 @@ public sealed class StockTests
     }
 
     [Fact]
-    public void S17704_a_stock_is_one_item_and_one_more_each_for_the_holding_and_the_extended_print_a_rate_one()
+    public void S20090_a_stock_is_one_item_tall_in_every_style_whatever_it_holds_or_prints()
     {
-        WidgetSizing Of(StockConfig c) => StockLayout.Sizing(c);
-
-        Assert.Equal(60, Of(new StockConfig()).Natural.Height);
-        Assert.Equal(120, Of(new StockConfig { SharesOwned = 10 }).Natural.Height);
-        Assert.Equal(180, Of(new StockConfig { SharesOwned = 10, ShowExtendedHours = true, Range = QuoteRange.Day }).Natural.Height);
-        Assert.Equal(60, Of(new StockConfig { ShowExtendedHours = true, Range = QuoteRange.Year }).Natural.Height);
-        Assert.Equal(60, Of(new StockConfig { HiddenParts = [] }).Natural.Height);
-
-        // A rate keeps none of a stock's items, whatever the stock's settings it keeps for later say.
-        Assert.Equal(60, Of(new StockConfig { Shows = StockShows.ExchangeRate, SharesOwned = 10, ShowExtendedHours = true }).Natural.Height);
-        foreach (var config in new[] { new StockConfig(), new StockConfig { SharesOwned = 10 }, new StockConfig { Shows = StockShows.ExchangeRate } })
+        // WR-133: "it should not show two rows in any of the cases": the holding and the extended print add no height.
+        StockConfig[] kinds =
+        [
+            new() { SharesOwned = 10 },
+            new() { ShowExtendedHours = true, Range = QuoteRange.Day },
+            new() { SharesOwned = 10, ShowExtendedHours = true, Range = QuoteRange.Day },
+            new() { SharesOwned = 10, HiddenParts = [] },
+            new() { Shows = StockShows.ExchangeRate, SharesOwned = 10, ShowExtendedHours = true },
+        ];
+        foreach (var style in ((IStyled)new StockConfig()).Styles)
         {
-            var sizing = Of(config);
-            Assert.True(sizing.FixedHeight);
-            Assert.True(sizing.Min.Width >= ItemLayout.LeastWidth && sizing.Max.Width > sizing.Natural.Width);
-            Assert.Empty(sizing.Problems());
+            var plain = new StockConfig();
+            ((IStyled)plain).StyleValue = style.Value;
+            var alone = StockLayout.Sizing(plain);
+            foreach (var config in kinds)
+            {
+                ((IStyled)config).StyleValue = style.Value;
+                var sizing = StockLayout.Sizing(config);
+                Assert.Equal((alone.Min.Height, alone.Natural.Height, alone.Max.Height), (sizing.Min.Height, sizing.Natural.Height, sizing.Max.Height));
+                Assert.Empty(sizing.Problems());
+            }
         }
+
+        Assert.Equal(60, StockLayout.Sizing(new StockConfig { SharesOwned = 10 }).Natural.Height);
+        Assert.Equal(30, StockLayout.Sizing(new StockConfig { SharesOwned = 10, Base = ItemBase.Thin }).Natural.Height);
+        Assert.Equal(120, StockLayout.Sizing(new StockConfig { SharesOwned = 10, Style = StockStyle.GraphBelow }).Natural.Height);
+
+        // One tile, never two side by side.
+        Assert.Equal(TileLayout.Width, StockLayout.Sizing(new StockConfig { SharesOwned = 10, Base = ItemBase.Tile }).Natural.Width);
+    }
+
+    [Fact]
+    public void S20091_a_held_stock_s_row_is_as_wide_as_its_price_and_its_move_take()
+    {
+        var plain = StockLayout.Sizing(new StockConfig());
+        var held = StockLayout.Sizing(new StockConfig { SharesOwned = 10 });
+        var printed = StockLayout.Sizing(new StockConfig { SharesOwned = 10, ShowExtendedHours = true, Range = QuoteRange.Day });
+
+        // The line under the name holds a number: whole at the least width, never cut to a wrong one; a new card every item's size (WR-19).
+        Assert.Equal(plain.Natural, held.Natural);
+        Assert.Equal(ItemLayout.NaturalWidth, held.Min.Width);
+        var beside = (2 * FamilySpace.Inset) + ItemLayout.LeadSide(ItemDensity.Regular) + FamilySpace.GlyphGap + FamilySpace.S3 + ItemLayout.ValueWidth(StockLayout.WorstValue);
+        Assert.True(printed.Min.Width >= beside + ItemLayout.WidestLine([$"88,888.88 · {StockLayout.WorstChange} · After hours 88,888.88"]));
+        Assert.True(printed.Min.Width > held.Min.Width && held.Min.Width > plain.Min.Width);
+
+        // A period without extended hours, and a thin row, which draws no print, keep the width without one.
+        Assert.Equal(held, StockLayout.Sizing(new StockConfig { SharesOwned = 10, ShowExtendedHours = true, Range = QuoteRange.Year }));
+        Assert.Equal(
+            StockLayout.Sizing(new StockConfig { SharesOwned = 10, Base = ItemBase.Thin }),
+            StockLayout.Sizing(new StockConfig { SharesOwned = 10, Base = ItemBase.Thin, ShowExtendedHours = true, Range = QuoteRange.Day }));
     }
 
     [Fact]
@@ -158,18 +192,89 @@ public sealed class StockTests
     }
 
     [Fact]
-    public void S17704_the_holding_and_the_extended_print_are_items_of_the_same_anatomy()
+    public void S20091_a_held_stock_reads_what_it_is_worth_with_the_price_and_its_move_smaller()
     {
-        var holding = StockLayout.Holding(Locale.En, 10, new Money(4202.70, "USD"), new Money(-82.95, "USD"));
-        Assert.Equal(("10 held", "-82.95", ColourRole.Critical), (holding.Title, holding.Subtitle, holding.SubtitleRole));
-        Assert.Equal(("4,202.70", "USD"), (holding.End!.Value, holding.End.Unit));
-        Assert.Equal(("--", string.Empty), (StockLayout.Holding(Locale.En, 10, null, null).End!.Value, StockLayout.Holding(Locale.En, 10, null, null).End!.Unit));
+        var item = Held();
+        Assert.Equal(("MSFT", Glyphs.Market), (item.Title, item.Lead!.Glyph));
+        Assert.Equal((ItemEndKind.Reading, "4,202.70", "USD"), (item.End!.Kind, item.End.Value, item.End.Unit));
+        Assert.Equal($"420.27 · {MarketQuote.ChangePercent(1.51)}", item.Subtitle);
+        Assert.Equal(ColourRole.TextSecondary, item.SubtitleRole);
+        Assert.Equal(ColourRole.Critical, Held(change: -1.51).SubtitleRole);
 
-        var after = StockLayout.Extended("After hours", "16:42", "412.10", "USD", -0.36);
-        Assert.Equal(("After hours", "412.10", "USD", ColourRole.Critical), (after.Title, after.End!.Value, after.End.Unit, after.SubtitleRole));
-        Assert.StartsWith("16:42 · ", after.Subtitle);
-        Assert.Equal("--", StockLayout.Extended("Extended hours", string.Empty, null, "USD", null).End!.Value);
+        // The session after the move where it is asked for.
+        Assert.Equal($"420.27 · {MarketQuote.ChangePercent(1.51)} · Market closed", Held(session: "Market closed").Subtitle);
+
+        // What the line leaves out is on the hover: how many are held and how much they moved.
+        Assert.Contains("10 held", item.Tooltip);
+        Assert.Contains("+62.52", item.Tooltip);
+        Assert.Contains("420.27 USD", item.Tooltip);
     }
+
+    [Fact]
+    public void S20091_a_price_in_hundredths_names_its_unit_beside_a_worth_in_the_whole_currency()
+    {
+        var held = new StockHeld(1000, StockHolding.Worth(1000, 412.34, "GBp")!.Value, null);
+        var item = StockLayout.Holding(Locale.En, held, "VOD.L", "412.34", "GBp", null, string.Empty);
+        Assert.Equal(("4,123.40", "GBP", "412.34 GBp"), (item.End!.Value, item.End.Unit, item.Subtitle));
+    }
+
+    [Fact]
+    public void S20092_the_thin_row_and_the_tile_keep_the_price_alone()
+    {
+        var print = new StockPrint("After hours", "16:42", "412.10", -0.36);
+        var brief = Held(session: "Market closed", print: print, brief: true);
+        Assert.Equal(("MSFT", "420.27", "4,202.70"), (brief.Title, brief.Subtitle, brief.End!.Value));
+
+        // The fall is still told, by the price's colour; the rest by the hover.
+        Assert.Equal(ColourRole.Critical, Held(change: -1.51, brief: true).SubtitleRole);
+        Assert.Contains("412.10", brief.Tooltip);
+
+        // Without shares the short faces keep the change as before.
+        var price = StockLayout.Price("MSFT", "420.27", "USD", 1.51, string.Empty, print: print, brief: true);
+        Assert.Equal(MarketQuote.ChangePercent(1.51), price.Subtitle);
+        Assert.Contains("412.10", price.Tooltip);
+
+        Assert.True(StockLayout.IsBrief(new StockConfig { Base = ItemBase.Thin }) && StockLayout.IsBrief(new StockConfig { Base = ItemBase.Tile }));
+        Assert.False(StockLayout.IsBrief(new StockConfig()) || StockLayout.IsBrief(new StockConfig { Base = ItemBase.Tile, Style = StockStyle.GraphBelow }));
+    }
+
+    [Fact]
+    public void S20093_the_extended_print_ends_the_line_in_the_session_s_place()
+    {
+        var print = new StockPrint("After hours", "16:42", "412.10", -0.36);
+        var change = MarketQuote.ChangePercent(1.51);
+        var price = StockLayout.Price("MSFT", "420.27", "USD", 1.51, "After hours", print: print);
+        Assert.Equal(("420.27", $"{change} · After hours 412.10"), (price.End!.Value, price.Subtitle));
+        Assert.Equal($"420.27 · {change} · After hours 412.10", Held(session: "After hours", print: print).Subtitle);
+
+        // Its time and its own move are on the hover; the line's colour stays the day's change's.
+        Assert.Contains($"16:42 · {MarketQuote.ChangePercent(-0.36)}", price.Tooltip);
+        Assert.Equal(ColourRole.TextSecondary, price.SubtitleRole);
+    }
+
+    [Fact]
+    public void S20094_a_moment_pointed_at_puts_the_worth_then_at_the_end_and_the_price_then_in_its_line()
+    {
+        var then = StockLayout.At(Held(change: -1.51), "4,120.00", "412.00", "14:35");
+        Assert.Equal(("4,120.00", "USD", "412.00 · 14:35", ColourRole.TextSecondary), (then.End!.Value, then.End.Unit, then.Subtitle, then.SubtitleRole));
+
+        // Without shares the price then is the end's; its line the moment alone.
+        var price = StockLayout.At(StockLayout.Price("MSFT", "420.27", "USD", 1.51, string.Empty), "412.00", string.Empty, "14:35");
+        Assert.Equal(("412.00", "14:35"), (price.End!.Value, price.Subtitle));
+    }
+
+    /// <summary>Ten MSFT at 420.27.</summary>
+    private static Item Held(double change = 1.51, string session = "", StockPrint? print = null, bool brief = false)
+        => StockLayout.Holding(
+            Locale.En,
+            new StockHeld(10, StockHolding.Worth(10, 420.27, "USD")!.Value, StockHolding.Change(10, 420.27, change, "USD")),
+            "MSFT",
+            "420.27",
+            "USD",
+            change,
+            session,
+            print: print,
+            brief: brief);
 
     [Fact]
     public void S17700_what_it_shows_decides_what_it_asks_waits_for_offers_and_opens()
