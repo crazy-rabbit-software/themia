@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Conectado",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} conectado",
-    "other": "{count} conectados"
-  },
   "widgetsA.bluetooth.kind.audio": "Áudio",
   "widgetsA.bluetooth.kind.controller": "Controle",
   "widgetsA.bluetooth.kind.device": "Dispositivo",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "Emparelhado",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Somente conectados",
   "widgetsA.bluetooth.settings.connection.label": "Conexão",
-  "widgetsA.bluetooth.settings.icon.label": "Ícone do dispositivo",
   "widgetsA.bluetooth.settings.signal.label": "Intensidade do sinal",
   "widgetsA.bluetooth.status.failed": "Não foi possível ler os dispositivos emparelhados",
   "widgetsA.bluetooth.status.loading": "Lendo os dispositivos emparelhados",

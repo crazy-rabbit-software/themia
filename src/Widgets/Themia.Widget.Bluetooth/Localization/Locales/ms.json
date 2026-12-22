@@ -1,10 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Disambungkan",
-  "widgetsA.bluetooth.connectedCount": {
-    "other": "{count} disambungkan"
-  },
   "widgetsA.bluetooth.kind.audio": "Audio",
   "widgetsA.bluetooth.kind.controller": "Pengawal",
   "widgetsA.bluetooth.kind.device": "Peranti",
@@ -16,7 +12,6 @@
   "widgetsA.bluetooth.paired": "Dipasangkan",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Disambungkan sahaja",
   "widgetsA.bluetooth.settings.connection.label": "Sambungan",
-  "widgetsA.bluetooth.settings.icon.label": "Ikon peranti",
   "widgetsA.bluetooth.settings.signal.label": "Kekuatan isyarat",
   "widgetsA.bluetooth.status.failed": "Tidak dapat membaca peranti yang dipasangkan",
   "widgetsA.bluetooth.status.loading": "Membaca peranti yang dipasangkan",

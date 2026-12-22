@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "ተገናኝቷል",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} ተገናኝቷል",
-    "other": "{count} ተገናኝተዋል"
-  },
   "widgetsA.bluetooth.kind.audio": "ኦዲዮ",
   "widgetsA.bluetooth.kind.controller": "መቆጣጠሪያ",
   "widgetsA.bluetooth.kind.device": "መሣሪያ",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "ተጣምሯል",
   "widgetsA.bluetooth.settings.connectedOnly.label": "የተገናኙ ብቻ",
   "widgetsA.bluetooth.settings.connection.label": "ግንኙነት",
-  "widgetsA.bluetooth.settings.icon.label": "የመሣሪያ አዶ",
   "widgetsA.bluetooth.settings.signal.label": "የምልክት ጥንካሬ",
   "widgetsA.bluetooth.status.failed": "የተጣመሩ መሣሪያዎችን ማንበብ አልተቻለም",
   "widgetsA.bluetooth.status.loading": "የተጣመሩ መሣሪያዎችን በማንበብ ላይ",

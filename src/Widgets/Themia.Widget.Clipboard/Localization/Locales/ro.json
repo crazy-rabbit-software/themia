@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Clipboard",
   "widgetsA.clipboard.clearConfirm.body": "Tot ce e în această listă se uită. Acțiunea nu poate fi anulată și nu schimbă ce e acum în clipboard.",
   "widgetsA.clipboard.clearConfirm.title": "Golești istoricul clipboardului?",
-  "widgetsA.clipboard.clearEllipsis": "Golește istoricul…",
   "widgetsA.clipboard.empty": "Nimic copiat încă. Copiază ceva și va apărea aici.",
   "widgetsA.clipboard.noListener": "Windows nu i-a permis aplicației să urmărească clipboardul.",
   "widgetsA.clipboard.remove": "Elimină din istoric",

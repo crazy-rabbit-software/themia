@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "क्लिपबोर्ड",
   "widgetsA.clipboard.clearConfirm.body": "इस सूची की हर चीज़ भुला दी जाएगी। इसे पूर्ववत नहीं किया जा सकता, और यह क्लिपबोर्ड पर अभी मौजूद चीज़ को नहीं बदलता।",
   "widgetsA.clipboard.clearConfirm.title": "क्लिपबोर्ड इतिहास साफ़ करें?",
-  "widgetsA.clipboard.clearEllipsis": "इतिहास साफ़ करें…",
   "widgetsA.clipboard.empty": "अभी कुछ कॉपी नहीं हुआ। कुछ कॉपी करें, वह यहाँ दिखेगा।",
   "widgetsA.clipboard.noListener": "Windows ने इस ऐप को क्लिपबोर्ड देखने नहीं दिया।",
   "widgetsA.clipboard.remove": "इतिहास से निकालें",

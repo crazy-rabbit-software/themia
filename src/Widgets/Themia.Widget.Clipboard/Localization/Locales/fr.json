@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Presse-papiers",
   "widgetsA.clipboard.clearConfirm.body": "Tout le contenu de cette liste sera oublié. C’est irréversible, et cela ne change pas ce qui se trouve actuellement dans le presse-papiers.",
   "widgetsA.clipboard.clearConfirm.title": "Effacer l’historique du presse-papiers ?",
-  "widgetsA.clipboard.clearEllipsis": "Effacer l’historique…",
   "widgetsA.clipboard.empty": "Rien n’a encore été copié. Copie quelque chose et cela apparaîtra ici.",
   "widgetsA.clipboard.noListener": "Windows n’a pas autorisé cette application à surveiller le presse-papiers.",
   "widgetsA.clipboard.remove": "Supprimer de l’historique",

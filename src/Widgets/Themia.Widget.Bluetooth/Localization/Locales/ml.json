@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "കണക്റ്റ് ചെയ്തു",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} എണ്ണം കണക്റ്റ് ചെയ്തു",
-    "other": "{count} എണ്ണം കണക്റ്റ് ചെയ്തു"
-  },
   "widgetsA.bluetooth.kind.audio": "ഓഡിയോ",
   "widgetsA.bluetooth.kind.controller": "കൺട്രോളർ",
   "widgetsA.bluetooth.kind.device": "ഉപകരണം",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "ജോടിയാക്കി",
   "widgetsA.bluetooth.settings.connectedOnly.label": "കണക്റ്റ് ചെയ്തവ മാത്രം",
   "widgetsA.bluetooth.settings.connection.label": "കണക്ഷൻ",
-  "widgetsA.bluetooth.settings.icon.label": "ഉപകരണ ഐക്കൺ",
   "widgetsA.bluetooth.settings.signal.label": "സിഗ്നൽ ശക്തി",
   "widgetsA.bluetooth.status.failed": "ജോടിയാക്കിയ ഉപകരണങ്ങൾ വായിക്കാനായില്ല",
   "widgetsA.bluetooth.status.loading": "ജോടിയാക്കിയ ഉപകരണങ്ങൾ വായിക്കുന്നു",

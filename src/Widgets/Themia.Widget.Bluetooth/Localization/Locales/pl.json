@@ -1,12 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Połączono",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} połączone",
-    "few": "{count} połączone",
-    "many": "{count} połączonych",
-    "other": "{count} połączonego"
-  },
   "widgetsA.bluetooth.kind.audio": "Audio",
   "widgetsA.bluetooth.kind.controller": "Kontroler",
   "widgetsA.bluetooth.kind.device": "Urządzenie",
@@ -18,7 +11,6 @@
   "widgetsA.bluetooth.paired": "Sparowano",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Tylko połączone",
   "widgetsA.bluetooth.settings.connection.label": "Połączenie",
-  "widgetsA.bluetooth.settings.icon.label": "Ikona urządzenia",
   "widgetsA.bluetooth.settings.signal.label": "Siła sygnału",
   "widgetsA.bluetooth.status.failed": "Nie można odczytać sparowanych urządzeń",
   "widgetsA.bluetooth.status.loading": "Odczytywanie sparowanych urządzeń",

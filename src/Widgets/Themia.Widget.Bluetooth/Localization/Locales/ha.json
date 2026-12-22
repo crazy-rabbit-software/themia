@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "An haɗa",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} an haɗa",
-    "other": "{count} an haɗa"
-  },
   "widgetsA.bluetooth.kind.audio": "Sauti",
   "widgetsA.bluetooth.kind.controller": "Mai sarrafawa",
   "widgetsA.bluetooth.kind.device": "Na'ura",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "An haɗa biyu",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Waɗanda aka haɗa kawai",
   "widgetsA.bluetooth.settings.connection.label": "Haɗi",
-  "widgetsA.bluetooth.settings.icon.label": "Gunkin na'ura",
   "widgetsA.bluetooth.settings.signal.label": "Ƙarfin sigina",
   "widgetsA.bluetooth.status.failed": "Ba a iya karanta na'urorin da aka haɗa biyu ba",
   "widgetsA.bluetooth.status.loading": "Ana karanta na'urorin da aka haɗa biyu",

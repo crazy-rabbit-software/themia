@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "الحافظة",
   "widgetsA.clipboard.clearConfirm.body": "سيُنسى كل ما في هذه القائمة. لا يمكن التراجع عن ذلك، ولا يغيّر ما في الحافظة الآن.",
   "widgetsA.clipboard.clearConfirm.title": "هل تريد مسح محفوظات الحافظة؟",
-  "widgetsA.clipboard.clearEllipsis": "مسح المحفوظات…",
   "widgetsA.clipboard.empty": "لم يُنسخ شيء بعد. انسخ شيئًا وسيظهر هنا.",
   "widgetsA.clipboard.noListener": "لم يسمح Windows لهذا التطبيق بمراقبة الحافظة.",
   "widgetsA.clipboard.remove": "إزالة من المحفوظات",

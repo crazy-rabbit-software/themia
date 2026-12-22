@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "క్లిప్‌బోర్డ్",
   "widgetsA.clipboard.clearConfirm.body": "ఈ జాబితాలోని ప్రతిదీ మరచిపోబడుతుంది. దీన్ని రద్దు చేయడం సాధ్యం కాదు, మరియు ఇది ఇప్పుడు క్లిప్‌బోర్డ్‌లో ఉన్నదాన్ని మార్చదు.",
   "widgetsA.clipboard.clearConfirm.title": "క్లిప్‌బోర్డ్ చరిత్రను క్లియర్ చేయాలా?",
-  "widgetsA.clipboard.clearEllipsis": "చరిత్రను క్లియర్ చేయి…",
   "widgetsA.clipboard.empty": "ఇంకా ఏదీ కాపీ చేయబడలేదు. ఏదైనా కాపీ చేయండి, అది ఇక్కడ కనిపిస్తుంది.",
   "widgetsA.clipboard.noListener": "క్లిప్‌బోర్డ్‌ను గమనించడానికి Windows ఈ యాప్‌ను అనుమతించలేదు.",
   "widgetsA.clipboard.remove": "చరిత్ర నుండి తీసివేయి",

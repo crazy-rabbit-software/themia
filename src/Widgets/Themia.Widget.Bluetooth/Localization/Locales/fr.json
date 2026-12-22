@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Connecté",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} connecté",
-    "other": "{count} connectés"
-  },
   "widgetsA.bluetooth.kind.audio": "Audio",
   "widgetsA.bluetooth.kind.controller": "Manette",
   "widgetsA.bluetooth.kind.device": "Appareil",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "Associé",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Connectés uniquement",
   "widgetsA.bluetooth.settings.connection.label": "Connexion",
-  "widgetsA.bluetooth.settings.icon.label": "Icône de l’appareil",
   "widgetsA.bluetooth.settings.signal.label": "Puissance du signal",
   "widgetsA.bluetooth.status.failed": "Impossible de lire les appareils associés",
   "widgetsA.bluetooth.status.loading": "Lecture des appareils associés",

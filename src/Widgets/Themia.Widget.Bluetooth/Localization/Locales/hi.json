@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "कनेक्टेड",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} कनेक्टेड",
-    "other": "{count} कनेक्टेड"
-  },
   "widgetsA.bluetooth.kind.audio": "ऑडियो",
   "widgetsA.bluetooth.kind.controller": "कंट्रोलर",
   "widgetsA.bluetooth.kind.device": "डिवाइस",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "युग्मित",
   "widgetsA.bluetooth.settings.connectedOnly.label": "केवल कनेक्टेड",
   "widgetsA.bluetooth.settings.connection.label": "कनेक्शन",
-  "widgetsA.bluetooth.settings.icon.label": "डिवाइस आइकन",
   "widgetsA.bluetooth.settings.signal.label": "सिग्नल क्षमता",
   "widgetsA.bluetooth.status.failed": "युग्मित डिवाइस नहीं पढ़े जा सके",
   "widgetsA.bluetooth.status.loading": "युग्मित डिवाइस पढ़े जा रहे हैं",

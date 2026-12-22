@@ -1,9 +1,5 @@
 {
-  "widget.bluetooth.label": "藍牙",
   "widgetsA.bluetooth.connected": "已連線",
-  "widgetsA.bluetooth.connectedCount": {
-    "other": "已連線 {count} 個"
-  },
   "widgetsA.bluetooth.kind.audio": "音訊",
   "widgetsA.bluetooth.kind.controller": "控制器",
   "widgetsA.bluetooth.kind.device": "裝置",
@@ -15,7 +11,6 @@
   "widgetsA.bluetooth.paired": "已配對",
   "widgetsA.bluetooth.settings.connectedOnly.label": "僅已連線",
   "widgetsA.bluetooth.settings.connection.label": "連線",
-  "widgetsA.bluetooth.settings.icon.label": "裝置圖示",
   "widgetsA.bluetooth.settings.signal.label": "訊號強度",
   "widgetsA.bluetooth.status.failed": "無法讀取已配對的裝置",
   "widgetsA.bluetooth.status.loading": "正在讀取已配對的裝置",

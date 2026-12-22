@@ -5,7 +5,6 @@
   "widgetsA.catalog.clipboard.label": "Papan keratan",
   "widgetsA.clipboard.clearConfirm.body": "Semua dalam senarai ini akan dilupakan. Ini tidak boleh dibuat asal, dan ia tidak mengubah apa yang ada pada papan keratan sekarang.",
   "widgetsA.clipboard.clearConfirm.title": "Kosongkan sejarah papan keratan?",
-  "widgetsA.clipboard.clearEllipsis": "Kosongkan sejarah…",
   "widgetsA.clipboard.empty": "Belum ada yang disalin. Salin sesuatu dan ia akan muncul di sini.",
   "widgetsA.clipboard.noListener": "Windows tidak membenarkan apl ini memerhati papan keratan.",
   "widgetsA.clipboard.remove": "Alih keluar daripada sejarah",

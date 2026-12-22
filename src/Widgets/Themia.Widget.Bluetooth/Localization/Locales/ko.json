@@ -1,9 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "연결됨",
-  "widgetsA.bluetooth.connectedCount": {
-    "other": "{count}개 연결됨"
-  },
   "widgetsA.bluetooth.kind.audio": "오디오",
   "widgetsA.bluetooth.kind.controller": "컨트롤러",
   "widgetsA.bluetooth.kind.device": "장치",
@@ -15,7 +11,6 @@
   "widgetsA.bluetooth.paired": "페어링됨",
   "widgetsA.bluetooth.settings.connectedOnly.label": "연결된 장치만",
   "widgetsA.bluetooth.settings.connection.label": "연결",
-  "widgetsA.bluetooth.settings.icon.label": "장치 아이콘",
   "widgetsA.bluetooth.settings.signal.label": "신호 강도",
   "widgetsA.bluetooth.status.failed": "페어링된 장치를 읽을 수 없습니다",
   "widgetsA.bluetooth.status.loading": "페어링된 장치를 읽는 중",

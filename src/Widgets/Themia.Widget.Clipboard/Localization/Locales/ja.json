@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "クリップボード",
   "widgetsA.clipboard.clearConfirm.body": "この一覧の内容はすべて消去されます。元に戻すことはできません。現在クリップボードにある内容は変わりません。",
   "widgetsA.clipboard.clearConfirm.title": "クリップボードの履歴を消去しますか?",
-  "widgetsA.clipboard.clearEllipsis": "履歴を消去…",
   "widgetsA.clipboard.empty": "まだ何もコピーされていません。コピーするとここに表示されます。",
   "widgetsA.clipboard.noListener": "Windows がこのアプリによるクリップボードの監視を許可しませんでした。",
   "widgetsA.clipboard.remove": "履歴から削除",

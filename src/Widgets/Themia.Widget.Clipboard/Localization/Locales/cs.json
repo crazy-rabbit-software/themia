@@ -5,7 +5,6 @@
   "widgetsA.catalog.clipboard.label": "Schránka",
   "widgetsA.clipboard.clearConfirm.body": "Všechno v tomto seznamu se zapomene. Nejde to vrátit zpět a nezmění to, co je teď ve schránce.",
   "widgetsA.clipboard.clearConfirm.title": "Vymazat historii schránky?",
-  "widgetsA.clipboard.clearEllipsis": "Vymazat historii…",
   "widgetsA.clipboard.empty": "Zatím nic zkopírováno. Něco zkopíruj a objeví se to tady.",
   "widgetsA.clipboard.noListener": "Windows této aplikaci nedovolil sledovat schránku.",
   "widgetsA.clipboard.remove": "Odebrat z historie",

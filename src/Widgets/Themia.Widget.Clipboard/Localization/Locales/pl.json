@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Schowek",
   "widgetsA.clipboard.clearConfirm.body": "Wszystko na tej liście zostanie zapomniane. Tej operacji nie można cofnąć i nie zmienia ona bieżącej zawartości schowka.",
   "widgetsA.clipboard.clearConfirm.title": "Wyczyścić historię schowka?",
-  "widgetsA.clipboard.clearEllipsis": "Wyczyść historię…",
   "widgetsA.clipboard.empty": "Nic jeszcze nie skopiowano. Skopiuj coś, a pojawi się tutaj.",
   "widgetsA.clipboard.noListener": "Windows nie pozwolił tej aplikacji obserwować schowka.",
   "widgetsA.clipboard.remove": "Usuń z historii",

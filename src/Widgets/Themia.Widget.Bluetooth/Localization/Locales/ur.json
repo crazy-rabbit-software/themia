@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "منسلک",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} منسلک",
-    "other": "{count} منسلک"
-  },
   "widgetsA.bluetooth.kind.audio": "آڈیو",
   "widgetsA.bluetooth.kind.controller": "کنٹرولر",
   "widgetsA.bluetooth.kind.device": "آلہ",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "جوڑا گیا",
   "widgetsA.bluetooth.settings.connectedOnly.label": "صرف منسلک",
   "widgetsA.bluetooth.settings.connection.label": "کنکشن",
-  "widgetsA.bluetooth.settings.icon.label": "آلے کا آئیکن",
   "widgetsA.bluetooth.settings.signal.label": "سگنل کی طاقت",
   "widgetsA.bluetooth.status.failed": "جوڑے گئے آلات پڑھے نہیں جا سکے",
   "widgetsA.bluetooth.status.loading": "جوڑے گئے آلات پڑھے جا رہے ہیں",

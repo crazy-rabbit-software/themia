@@ -6,12 +6,7 @@
     "bluetooth.device.which",
     "bluetooth.device.first"
   ],
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Connected",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} connected",
-    "other": "{count} connected"
-  },
   "widgetsA.bluetooth.kind.audio": "Audio",
   "widgetsA.bluetooth.kind.controller": "Controller",
   "widgetsA.bluetooth.kind.device": "Device",
@@ -23,7 +18,6 @@
   "widgetsA.bluetooth.paired": "Paired",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Connected only",
   "widgetsA.bluetooth.settings.connection.label": "Connection",
-  "widgetsA.bluetooth.settings.icon.label": "Device icon",
   "widgetsA.bluetooth.settings.signal.label": "Signal strength",
   "widgetsA.bluetooth.status.failed": "Could not read the paired devices",
   "widgetsA.bluetooth.status.loading": "Reading paired devices",
