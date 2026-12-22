@@ -674,7 +674,14 @@
             "kind": "clipboard",
             "density": "Compact",
             "capacity": 50,
-            "hiddenParts": []
+            "hiddenParts": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

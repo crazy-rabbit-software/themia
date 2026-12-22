@@ -100,7 +100,14 @@
             "capacity": 120,
             "hiddenParts": [
               "timestamp"
-            ]
+            ],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

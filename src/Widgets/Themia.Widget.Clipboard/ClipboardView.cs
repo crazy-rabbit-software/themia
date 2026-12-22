@@ -7,6 +7,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Clipboard;
 
@@ -30,11 +31,15 @@ namespace Themia.App.Widgets;
 /// <c>AddClipboardFormatListener</c>, never a poll). Clear history is the card menu's line ([S-12481]).
 /// </para>
 /// </summary>
-internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions
+internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions, IWidgetGroundAware
 {
     private readonly IWidgetHost _host;
     private readonly KitBinding _binding;
     private readonly HistorySource _source;
+
+    /// <summary>[S-20430] The head (its title, the search over the entries) and the list beside it.</summary>
+    private readonly HeadFrame _frame = new();
+
     private ClipboardConfig _config = new();
     private IWidgetSurface? _surface;
     private bool _attached;
@@ -48,21 +53,35 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
             Look = new KitRichLook { Lead = item => Marker(item.Lead.Value, FamilyShape.Icon), LeadAt = (item, size) => Marker(item.Lead.Value, size) },
         };
 
-        Children.Add(_binding.List);
-        Children.Add(_binding.State);
+        _frame.Head.Searched += query => _binding.Query = query;
+        _frame.Head.PickFirst = () => _binding.List.Focus(0);
+        _frame.Titled(static () => ClipboardStr.WidgetsA_Catalog_Clipboard_Label.Text());
+        _frame.Over(_binding.List);
+        _frame.Message(_binding.State);
+        Children.Add(_frame);
+
+        // [S-20430] Rolled up, the head says how many entries it keeps, whatever the search finds; never a word of one.
+        _binding.Drawn += () => _frame.Head.Overview(ClipboardModule.Glyph, _binding.Last.Items.Count, static n => ClipboardStr.Clipboard_Head_Entries.Plural(n));
         _binding.Status.Place(this);
     }
 
-    /// <summary>[S-1500] [S-12481] Clear history, on the card menu while there is something to clear.</summary>
+    /// <summary>[S-1500] [S-12481] The head's own, and Clear history while there is something to clear.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
-        => _attached && _source.Count > 0 ? [new WidgetAction(Glyphs.Delete, ClipboardStr.Clipboard_ClearHistory.Text(), () => _ = ConfirmClearAsync())] : [];
+        => _attached && _source.Count > 0 ? [.. _frame.Actions, new WidgetAction(Glyphs.Delete, ClipboardStr.Clipboard_ClearHistory.Text(), () => _ = ConfirmClearAsync())] : _frame.Actions;
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    /// <inheritdoc />
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as ClipboardConfig ?? new ClipboardConfig();
         _attached = true;
+        Strings.Changed -= OnLanguage;
+        Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
 
         // [S-1458] The app's one history, shared by every Clipboard widget on every view. [S-1443] Never for a preview (a
         // debug render): a render's PNG must not carry whatever happens to be on the user's clipboard.
@@ -79,19 +98,24 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as ClipboardConfig ?? new ClipboardConfig();
+        _frame.Show(_config.Head);
         if (_attached)
         {
             _binding.Apply(_source, _config, _config.TickInterval, show: false);
         }
     }
 
-    public void ApplySize(WidgetArea area) => _binding.Size(area);
+    public void ApplySize(WidgetArea area) => _binding.Size(_frame.Size(area));
 
-    public bool HandleKey(WidgetKey key) => _binding.HandleKey(key);
+    private void OnLanguage(Locale locale) => _frame.Relabel();
+
+    public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _binding.HandleKey(key);
 
     public void Detach()
     {
         _attached = false;
+        Strings.Changed -= OnLanguage;
+        _frame.Detach();
         _binding.Dispose();
         _source.Stop();
     }

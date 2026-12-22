@@ -2,6 +2,8 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.Clipboard.Tests;
@@ -57,17 +59,37 @@ public sealed class ClipboardTests
         var choices = ((Themia.Sdk.Kit.IKitConfig)config).Choices;
         Assert.Equal(Themia.Sdk.Kit.KitRowsChoice.Of(7, Themia.Sdk.Items.ItemDensity.Compact), choices.Rows);
         Assert.Equal(Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.Subtitle | Themia.Sdk.Kit.KitShow.When, choices.Shows);
-        Assert.Equal(new Themia.Sdk.SizeDip(300, 7 * 30), new ClipboardModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(300, HeadLayout.NaturalBand + (7 * 30)), new ClipboardModule().Descriptor.Sizing(config).Natural);
         Assert.Equal(2, ((Themia.Sdk.Kit.IKitConfig)new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Choices.Rows.Lines);
-        Assert.Equal(7 * 60, new ClipboardModule().Descriptor.Sizing(new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (7 * 60), new ClipboardModule().Descriptor.Sizing(new ClipboardConfig { Density = Themia.Sdk.Items.ItemDensity.Regular }).Natural.Height);
         Assert.Equal(Themia.Sdk.Kit.KitShow.Lead | Themia.Sdk.Kit.KitShow.Subtitle, new ClipboardConfig { HiddenParts = [Themia.Core.Model.ClipboardPart.Timestamp] }.Shows);
+    }
+
+    [Fact]
+    public void S20431_the_search_finds_an_entry_by_its_words_whatever_their_case_and_its_lines()
+    {
+        var now = new DateTimeOffset(2026, 11, 12, 10, 42, 0, TimeSpan.Zero);
+        string[] texts = ["Room 4.12", "Uferweg 12\n8008 Zürich\nSwitzerland", "Please find the signed contract attached."];
+        KitItem[] items = [.. texts.Select((text, i) => ClipboardSpec.Item(new ClipboardEntry(text, now), i == 0, Locale.En))];
+
+        Assert.Equal([ClipboardSpec.Id(texts[1])], KitSearch.Found(items, "zürich uferweg").Select(i => i.Id));
+        Assert.Equal([ClipboardSpec.Id(texts[2])], KitSearch.Found(items, "CONTRACT").Select(i => i.Id));
+        Assert.Empty(KitSearch.Found(items, "invoice"));
+    }
+
+    [Fact]
+    public void S20430_a_hidden_head_takes_no_room()
+    {
+        var hidden = new ClipboardConfig { Head = new HeadConfig { Place = HeadPlace.Hidden } };
+        var sizing = new ClipboardModule().Descriptor.Sizing(hidden);
+        Assert.Equal((30d, 7 * 30d), (sizing.Min.Height, sizing.Natural.Height));
     }
 
     [Fact]
     public void S20010_the_card_takes_one_entry_and_up_no_rows_are_stored_and_an_unknown_density_is_repaired()
     {
         var sizing = new ClipboardModule().Descriptor.Sizing(new ClipboardConfig());
-        Assert.Equal((30d, 7 * 30d), (sizing.Min.Height, sizing.Natural.Height));
+        Assert.Equal((HeadLayout.NaturalBand + 30, HeadLayout.NaturalBand + (7 * 30)), (sizing.Min.Height, sizing.Natural.Height));
 
         // [S-19929] The rows are the card's: none are in the file.
         Themia.Sdk.Kit.IKitRows rows = new ClipboardConfig();

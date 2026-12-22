@@ -22,12 +22,15 @@ namespace Themia.Core.Model;
 /// the one control that genuinely reduces exposure.
 /// </para>
 /// </summary>
-public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows, Themia.Sdk.Items.IListLayout, Themia.Sdk.Items.IListDensity, IHasParts<ClipboardPart>
+public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Themia.Sdk.Kit.IKitLocalConfig, Themia.Sdk.Kit.IKitRows, Themia.Sdk.Items.IListLayout, Themia.Sdk.Items.IListDensity, IHasParts<ClipboardPart>, IHeaded
 {
     /// <summary>[S-20010] The entries a new card stands, the compact lists' seven (WR-19); its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = 7;
 
     int Themia.Sdk.Kit.IKitRows.Rows => NaturalItems;
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>
     /// [S-11405] [S-17330] The entries' density: Compact (one line: the preview, how much it is after it, the time) by default,
@@ -85,6 +88,7 @@ public sealed class ClipboardConfig : WidgetConfig, IKeepsClipboardHistory, Them
         Capacity = Capacity,
         HiddenParts = [.. HiddenParts ?? []],
         Density = Density,
+        Head = Head.Clone(),
     };
 }
 
