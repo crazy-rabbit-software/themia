@@ -144,15 +144,9 @@
   "shell.setup.button": "Configurează",
   "shell.setup.hint": "Configurează ce are nevoie acest widget",
   "shell.toolbar.addWidget": "Adaugă widget",
-  "shell.editBar.selected": {
-    "one": "{count} selectat",
-    "few": "{count} selectate",
-    "other": "{count} selectate"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Selectează tot",
   "shell.picker.search": "Caută widgeturi",
-  "shell.picker.noMatch": "Niciun widget nu corespunde cu „{query}”",
   "shell.place.hint": "{action}  ·  Clic dreapta sau Esc pentru anulare",
   "shell.place.placeOne": "Fă clic pentru a plasa {name}",
   "shell.place.copyOne": "Fă clic pentru a plasa o copie a {name}",
@@ -280,7 +274,6 @@
   "shell.accounts.connectedContacts": "Agenda lui {address} a fost conectată.",
   "shell.accounts.checking": "Se verifică…",
   "shell.accounts.didNotWork": "N-a mers: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "La fiecare {count} minut",
     "few": "La fiecare {count} minute",

@@ -157,14 +157,9 @@
   "shell.setup.place": "Choose a place",
   "shell.setup.account": "Add an account to show this",
   "shell.toolbar.addWidget": "Add widget",
-  "shell.editBar.selected": {
-    "one": "{count} selected",
-    "other": "{count} selected"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Select all",
   "shell.picker.search": "Search widgets",
-  "shell.picker.noMatch": "No widget matches “{query}”",
   "shell.place.hint": "{action}  ·  Right-click or Esc to cancel",
   "shell.place.placeOne": "Click to place {name}",
   "shell.place.copyOne": "Click to place a copy of {name}",
@@ -294,7 +289,6 @@
   "shell.accounts.connectedContacts": "Connected {address}'s address book.",
   "shell.accounts.checking": "Checking…",
   "shell.accounts.didNotWork": "That did not work: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "Every {count} minute",
     "other": "Every {count} minutes"

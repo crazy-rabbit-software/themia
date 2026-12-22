@@ -141,14 +141,9 @@
   "shell.setup.button": "سیٹ اپ کریں",
   "shell.setup.hint": "اس ویجیٹ کو جو چاہیے وہ سیٹ اپ کریں",
   "shell.toolbar.addWidget": "ویجیٹ شامل کریں",
-  "shell.editBar.selected": {
-    "one": "{count} منتخب",
-    "other": "{count} منتخب"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "سب منتخب کریں",
   "shell.picker.search": "ویجیٹس تلاش کریں",
-  "shell.picker.noMatch": "“{query}” سے کوئی ویجیٹ مماثل نہیں",
   "shell.place.hint": "{action}  ·  منسوخ کرنے کے لیے رائٹ کلک یا Esc",
   "shell.place.placeOne": "{name} رکھنے کے لیے کلک کریں",
   "shell.place.copyOne": "{name} کی نقل رکھنے کے لیے کلک کریں",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "{address} کی ایڈریس بک منسلک ہو گئی۔",
   "shell.accounts.checking": "چیک ہو رہا ہے…",
   "shell.accounts.didNotWork": "یہ کام نہیں کیا: {reason}",
-  "shell.refresh.secondsUnit": "سیکنڈ",
   "shell.refresh.everyMinutes": {
     "one": "ہر {count} منٹ",
     "other": "ہر {count} منٹ"

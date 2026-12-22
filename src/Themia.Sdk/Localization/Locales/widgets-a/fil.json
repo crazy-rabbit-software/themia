@@ -27,10 +27,8 @@
     "one": "{count} linya",
     "other": "{count} linya"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Magdagdag ng account",
   "widgetsA.office.manageAccounts": "Pamahalaan ang mga account",
-  "widgetsA.office.openAccounts": "Buksan ang setting ng Mga Account",
   "widgetsA.office.problem.badResponse": "May ipinadalang hindi inaasahan ang service",
   "widgetsA.office.problem.forbiddenCalendar": "Hindi naibigay ang access sa kalendaryo.",
   "widgetsA.office.problem.forbiddenContacts": "Hindi naibigay ang access sa mga contact.",

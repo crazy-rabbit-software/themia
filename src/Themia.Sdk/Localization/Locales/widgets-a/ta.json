@@ -27,10 +27,8 @@
     "one": "{count} வரி",
     "other": "{count} வரிகள்"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "கணக்கைச் சேர்",
   "widgetsA.office.manageAccounts": "கணக்குகளை நிர்வகி",
-  "widgetsA.office.openAccounts": "கணக்குகள் அமைப்புகளைத் திற",
   "widgetsA.office.problem.badResponse": "சேவை எதிர்பாராத ஒன்றை அனுப்பியது",
   "widgetsA.office.problem.forbiddenCalendar": "நாள்காட்டிக்கான அணுகல் வழங்கப்படவில்லை.",
   "widgetsA.office.problem.forbiddenContacts": "தொடர்புகளுக்கான அணுகல் வழங்கப்படவில்லை.",

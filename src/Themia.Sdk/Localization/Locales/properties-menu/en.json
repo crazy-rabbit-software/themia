@@ -5,6 +5,5 @@
   "menu.add": "Add…",
   "menu.reorderHint": "Drag to reorder, or press Ctrl+Up or Ctrl+Down",
   "menu.filter": "Search",
-  "menu.opensIn": "Opens {name}",
-  "menu.numberRange": "Enter a number from {min} to {max}"
+  "menu.opensIn": "Opens {name}"
 }

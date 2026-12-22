@@ -138,13 +138,9 @@
   "shell.setup.button": "설정",
   "shell.setup.hint": "이 위젯에 필요한 항목 설정",
   "shell.toolbar.addWidget": "위젯 추가",
-  "shell.editBar.selected": {
-    "other": "{count}개 선택됨"
-  },
   "shell.menu.labelWithShortcut": "{label}({shortcut})",
   "shell.menu.selectAll": "모두 선택",
   "shell.picker.search": "위젯 검색",
-  "shell.picker.noMatch": "“{query}”과(와) 일치하는 위젯이 없습니다",
   "shell.place.hint": "{action}  ·  취소하려면 마우스 오른쪽 단추를 클릭하거나 Esc를 누르세요",
   "shell.place.placeOne": "클릭하여 {name} 배치",
   "shell.place.copyOne": "클릭하여 {name}의 복사본 배치",
@@ -264,7 +260,6 @@
   "shell.accounts.connectedContacts": "{address}의 주소록을 연결했습니다.",
   "shell.accounts.checking": "확인 중…",
   "shell.accounts.didNotWork": "작업을 완료하지 못했습니다: {reason}",
-  "shell.refresh.secondsUnit": "초",
   "shell.refresh.everyMinutes": {
     "other": "{count}분마다"
   },

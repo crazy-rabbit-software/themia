@@ -138,13 +138,9 @@
   "shell.setup.button": "ပြင်ဆင်ရန်",
   "shell.setup.hint": "ဤဝစ်ဂျက် လိုအပ်သည်ကို ပြင်ဆင်ပါ",
   "shell.toolbar.addWidget": "ဝစ်ဂျက် ထည့်ရန်",
-  "shell.editBar.selected": {
-    "other": "{count} ခု ရွေးထားသည်"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "အားလုံး ရွေးရန်",
   "shell.picker.search": "ဝစ်ဂျက်များ ရှာရန်",
-  "shell.picker.noMatch": "“{query}” နှင့် ကိုက်ညီသော ဝစ်ဂျက် မရှိပါ",
   "shell.place.hint": "{action}  ·  မလုပ်တော့ရန် right-click သို့မဟုတ် Esc",
   "shell.place.placeOne": "{name} ကို ထားရန် နှိပ်ပါ",
   "shell.place.copyOne": "{name} ၏ မိတ္တူကို ထားရန် နှိပ်ပါ",
@@ -264,7 +260,6 @@
   "shell.accounts.connectedContacts": "{address} ၏ လိပ်စာစာအုပ်ကို ချိတ်ဆက်ပြီး။",
   "shell.accounts.checking": "စစ်ဆေးနေသည်…",
   "shell.accounts.didNotWork": "အလုပ်မလုပ်ခဲ့ပါ: {reason}",
-  "shell.refresh.secondsUnit": "စက္ကန့်",
   "shell.refresh.everyMinutes": {
     "other": "{count} မိနစ်တိုင်း"
   },

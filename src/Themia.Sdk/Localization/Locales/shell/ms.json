@@ -138,13 +138,9 @@
   "shell.setup.button": "Sediakan",
   "shell.setup.hint": "Sediakan apa yang diperlukan widget ini",
   "shell.toolbar.addWidget": "Tambah widget",
-  "shell.editBar.selected": {
-    "other": "{count} dipilih"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Pilih semua",
   "shell.picker.search": "Cari widget",
-  "shell.picker.noMatch": "Tiada widget yang sepadan dengan “{query}”",
   "shell.place.hint": "{action}  ·  Klik kanan atau Esc untuk membatalkan",
   "shell.place.placeOne": "Klik untuk meletakkan {name}",
   "shell.place.copyOne": "Klik untuk meletakkan salinan {name}",
@@ -264,7 +260,6 @@
   "shell.accounts.connectedContacts": "Buku alamat {address} disambungkan.",
   "shell.accounts.checking": "Menyemak…",
   "shell.accounts.didNotWork": "Itu tidak berjaya: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "other": "Setiap {count} minit"
   },

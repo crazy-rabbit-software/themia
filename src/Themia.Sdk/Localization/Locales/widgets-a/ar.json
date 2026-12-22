@@ -35,10 +35,8 @@
     "many": "{count} سطرًا",
     "other": "{count} سطر"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "إضافة حساب",
   "widgetsA.office.manageAccounts": "إدارة الحسابات",
-  "widgetsA.office.openAccounts": "فتح إعدادات الحسابات",
   "widgetsA.office.problem.badResponse": "أرسلت الخدمة ردًا غير متوقع",
   "widgetsA.office.problem.forbiddenCalendar": "لم يُمنح حق الوصول إلى التقويم.",
   "widgetsA.office.problem.forbiddenContacts": "لم يُمنح حق الوصول إلى جهات الاتصال.",

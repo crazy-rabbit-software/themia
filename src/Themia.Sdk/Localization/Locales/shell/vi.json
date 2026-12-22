@@ -138,13 +138,9 @@
   "shell.setup.button": "Thiết lập",
   "shell.setup.hint": "Thiết lập những gì tiện ích này cần",
   "shell.toolbar.addWidget": "Thêm tiện ích",
-  "shell.editBar.selected": {
-    "other": "Đã chọn {count}"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Chọn tất cả",
   "shell.picker.search": "Tìm tiện ích",
-  "shell.picker.noMatch": "Không có tiện ích nào khớp với “{query}”",
   "shell.place.hint": "{action}  ·  Nhấp chuột phải hoặc Esc để hủy",
   "shell.place.placeOne": "Nhấp để đặt {name}",
   "shell.place.copyOne": "Nhấp để đặt bản sao của {name}",
@@ -264,7 +260,6 @@
   "shell.accounts.connectedContacts": "Đã kết nối sổ địa chỉ của {address}.",
   "shell.accounts.checking": "Đang kiểm tra…",
   "shell.accounts.didNotWork": "Không thành công: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "other": "Mỗi {count} phút"
   },

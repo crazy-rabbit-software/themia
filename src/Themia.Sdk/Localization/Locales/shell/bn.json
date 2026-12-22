@@ -141,14 +141,9 @@
   "shell.setup.button": "সেট আপ",
   "shell.setup.hint": "এই উইজেটের যা প্রয়োজন তা সেট আপ করুন",
   "shell.toolbar.addWidget": "উইজেট যোগ করুন",
-  "shell.editBar.selected": {
-    "one": "{count}টি নির্বাচিত",
-    "other": "{count}টি নির্বাচিত"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "সব নির্বাচন করুন",
   "shell.picker.search": "উইজেট খুঁজুন",
-  "shell.picker.noMatch": "“{query}”-এর সঙ্গে কোনো উইজেট মেলে না",
   "shell.place.hint": "{action}  ·  বাতিল করতে রাইট-ক্লিক বা Esc",
   "shell.place.placeOne": "{name} বসাতে ক্লিক করুন",
   "shell.place.copyOne": "{name}-এর একটি কপি বসাতে ক্লিক করুন",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "{address}-এর ঠিকানা বই সংযুক্ত হয়েছে।",
   "shell.accounts.checking": "পরীক্ষা হচ্ছে…",
   "shell.accounts.didNotWork": "এটি কাজ করেনি: {reason}",
-  "shell.refresh.secondsUnit": "সে",
   "shell.refresh.everyMinutes": {
     "one": "প্রতি {count} মিনিটে",
     "other": "প্রতি {count} মিনিটে"

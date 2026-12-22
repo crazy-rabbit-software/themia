@@ -25,10 +25,8 @@
   "widgetsA.clipboard.lines": {
     "other": "{count} 行"
   },
-  "widgetsA.office.accountProblem": "{account}：{problem}",
   "widgetsA.office.addAccount": "添加帐户",
   "widgetsA.office.manageAccounts": "管理帐户",
-  "widgetsA.office.openAccounts": "打开帐户设置",
   "widgetsA.office.problem.badResponse": "服务返回了意外的内容",
   "widgetsA.office.problem.forbiddenCalendar": "未授予日历访问权限。",
   "widgetsA.office.problem.forbiddenContacts": "未授予联系人访问权限。",

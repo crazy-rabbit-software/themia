@@ -27,10 +27,8 @@
     "one": "{count} ओळ",
     "other": "{count} ओळी"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "खाते जोडा",
   "widgetsA.office.manageAccounts": "खाती व्यवस्थापित करा",
-  "widgetsA.office.openAccounts": "खाती सेटिंग्ज उघडा",
   "widgetsA.office.problem.badResponse": "सेवेने अनपेक्षित काहीतरी पाठवले",
   "widgetsA.office.problem.forbiddenCalendar": "कॅलेंडरचा अ‍ॅक्सेस दिला गेला नाही.",
   "widgetsA.office.problem.forbiddenContacts": "संपर्कांचा अ‍ॅक्सेस दिला गेला नाही.",

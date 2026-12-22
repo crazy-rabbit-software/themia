@@ -27,10 +27,8 @@
     "one": "{count} لائن",
     "other": "{count} لائنیں"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "اکاؤنٹ شامل کریں",
   "widgetsA.office.manageAccounts": "اکاؤنٹس کا نظم کریں",
-  "widgetsA.office.openAccounts": "اکاؤنٹس کی ترتیبات کھولیں",
   "widgetsA.office.problem.badResponse": "سروس نے غیر متوقع جواب بھیجا",
   "widgetsA.office.problem.forbiddenCalendar": "کیلنڈر تک رسائی نہیں دی گئی۔",
   "widgetsA.office.problem.forbiddenContacts": "رابطوں تک رسائی نہیں دی گئی۔",

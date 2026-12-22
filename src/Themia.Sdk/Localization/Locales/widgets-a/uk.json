@@ -31,10 +31,8 @@
     "many": "{count} рядків",
     "other": "{count} рядка"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Додати обліковий запис",
   "widgetsA.office.manageAccounts": "Керувати обліковими записами",
-  "widgetsA.office.openAccounts": "Відкрити параметри облікових записів",
   "widgetsA.office.problem.badResponse": "Служба надіслала щось неочікуване",
   "widgetsA.office.problem.forbiddenCalendar": "Доступ до календаря не надано.",
   "widgetsA.office.problem.forbiddenContacts": "Доступ до контактів не надано.",

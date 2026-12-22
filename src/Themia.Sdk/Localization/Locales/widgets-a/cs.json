@@ -29,10 +29,8 @@
     "few": "{count} řádky",
     "other": "{count} řádků"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Přidat účet",
   "widgetsA.office.manageAccounts": "Spravovat účty",
-  "widgetsA.office.openAccounts": "Otevřít nastavení účtů",
   "widgetsA.office.problem.badResponse": "Služba poslala něco neočekávaného",
   "widgetsA.office.problem.forbiddenCalendar": "Přístup ke kalendáři nebyl udělen.",
   "widgetsA.office.problem.forbiddenContacts": "Přístup ke kontaktům nebyl udělen.",

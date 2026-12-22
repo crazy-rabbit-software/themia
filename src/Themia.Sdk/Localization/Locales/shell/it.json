@@ -141,14 +141,9 @@
   "shell.setup.button": "Configura",
   "shell.setup.hint": "Configura ciò che serve a questo widget",
   "shell.toolbar.addWidget": "Aggiungi widget",
-  "shell.editBar.selected": {
-    "one": "{count} selezionato",
-    "other": "{count} selezionati"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Seleziona tutto",
   "shell.picker.search": "Cerca widget",
-  "shell.picker.noMatch": "Nessun widget corrisponde a “{query}”",
   "shell.place.hint": "{action}  ·  Clic destro o Esc per annullare",
   "shell.place.placeOne": "Fai clic per posizionare {name}",
   "shell.place.copyOne": "Fai clic per posizionare una copia di {name}",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "Rubrica di {address} connessa.",
   "shell.accounts.checking": "Verifica…",
   "shell.accounts.didNotWork": "Non ha funzionato: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "Ogni {count} minuto",
     "other": "Ogni {count} minuti"

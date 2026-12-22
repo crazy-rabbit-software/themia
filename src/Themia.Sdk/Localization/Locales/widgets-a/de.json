@@ -27,10 +27,8 @@
     "one": "{count} Zeile",
     "other": "{count} Zeilen"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Konto hinzufügen",
   "widgetsA.office.manageAccounts": "Konten verwalten",
-  "widgetsA.office.openAccounts": "Kontoeinstellungen öffnen",
   "widgetsA.office.problem.badResponse": "Der Dienst hat eine unerwartete Antwort gesendet",
   "widgetsA.office.problem.forbiddenCalendar": "Der Zugriff auf den Kalender wurde nicht gewährt.",
   "widgetsA.office.problem.forbiddenContacts": "Der Zugriff auf die Kontakte wurde nicht gewährt.",

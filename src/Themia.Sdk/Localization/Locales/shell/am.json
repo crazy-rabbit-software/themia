@@ -141,14 +141,9 @@
   "shell.setup.button": "አዘጋጅ",
   "shell.setup.hint": "ይህ ዊጀት የሚያስፈልገውን ያዘጋጁ",
   "shell.toolbar.addWidget": "ዊጀት አክል",
-  "shell.editBar.selected": {
-    "one": "{count} ተመርጧል",
-    "other": "{count} ተመርጠዋል"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "ሁሉንም ምረጥ",
   "shell.picker.search": "ዊጀቶችን ፈልግ",
-  "shell.picker.noMatch": "ከ«{query}» ጋር የሚዛመድ ዊጀት የለም",
   "shell.place.hint": "{action}  ·  ለመሰረዝ በቀኝ ጠቅ ያድርጉ ወይም Esc ይጫኑ",
   "shell.place.placeOne": "{name}ን ለማስቀመጥ ጠቅ ያድርጉ",
   "shell.place.copyOne": "የ{name} ቅጂ ለማስቀመጥ ጠቅ ያድርጉ",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "የ{address} የአድራሻ መዝገብ ተገናኝቷል።",
   "shell.accounts.checking": "በማረጋገጥ ላይ…",
   "shell.accounts.didNotWork": "ያ አልሠራም፦ {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "በየ{count} ደቂቃው",
     "other": "በየ{count} ደቂቃው"

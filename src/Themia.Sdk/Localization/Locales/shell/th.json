@@ -138,13 +138,9 @@
   "shell.setup.button": "ตั้งค่า",
   "shell.setup.hint": "ตั้งค่าสิ่งที่วิดเจ็ตนี้ต้องใช้",
   "shell.toolbar.addWidget": "เพิ่มวิดเจ็ต",
-  "shell.editBar.selected": {
-    "other": "เลือก {count} รายการ"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "เลือกทั้งหมด",
   "shell.picker.search": "ค้นหาวิดเจ็ต",
-  "shell.picker.noMatch": "ไม่มีวิดเจ็ตที่ตรงกับ “{query}”",
   "shell.place.hint": "{action}  ·  คลิกขวาหรือกด Esc เพื่อยกเลิก",
   "shell.place.placeOne": "คลิกเพื่อวาง {name}",
   "shell.place.copyOne": "คลิกเพื่อวางสำเนาของ {name}",
@@ -264,7 +260,6 @@
   "shell.accounts.connectedContacts": "เชื่อมต่อสมุดรายชื่อของ {address} แล้ว",
   "shell.accounts.checking": "กำลังตรวจสอบ…",
   "shell.accounts.didNotWork": "ไม่สำเร็จ: {reason}",
-  "shell.refresh.secondsUnit": "วิ",
   "shell.refresh.everyMinutes": {
     "other": "ทุก {count} นาที"
   },

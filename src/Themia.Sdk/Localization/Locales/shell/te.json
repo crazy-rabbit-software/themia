@@ -141,14 +141,9 @@
   "shell.setup.button": "సెటప్ చేయి",
   "shell.setup.hint": "ఈ విడ్జెట్‌కు కావలసినది సెటప్ చేయి",
   "shell.toolbar.addWidget": "విడ్జెట్ జోడించు",
-  "shell.editBar.selected": {
-    "one": "{count} ఎంచుకోబడింది",
-    "other": "{count} ఎంచుకోబడ్డాయి"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "అన్నీ ఎంచుకో",
   "shell.picker.search": "విడ్జెట్‌లను శోధించండి",
-  "shell.picker.noMatch": "“{query}”కి ఏ విడ్జెట్ సరిపోలలేదు",
   "shell.place.hint": "{action}  ·  రద్దు చేయడానికి కుడి-క్లిక్ లేదా Esc",
   "shell.place.placeOne": "{name}ను ఉంచడానికి క్లిక్ చేయండి",
   "shell.place.copyOne": "{name} కాపీని ఉంచడానికి క్లిక్ చేయండి",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "{address} చిరునామా పుస్తకం కనెక్ట్ అయింది.",
   "shell.accounts.checking": "తనిఖీ చేస్తోంది…",
   "shell.accounts.didNotWork": "అది పని చేయలేదు: {reason}",
-  "shell.refresh.secondsUnit": "సె",
   "shell.refresh.everyMinutes": {
     "one": "ప్రతి {count} నిమిషానికి",
     "other": "ప్రతి {count} నిమిషాలకు"

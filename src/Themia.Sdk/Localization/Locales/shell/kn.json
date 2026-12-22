@@ -141,14 +141,9 @@
   "shell.setup.button": "ಹೊಂದಿಸು",
   "shell.setup.hint": "ಈ ವಿಜೆಟ್‌ಗೆ ಬೇಕಾದುದನ್ನು ಹೊಂದಿಸು",
   "shell.toolbar.addWidget": "ವಿಜೆಟ್ ಸೇರಿಸು",
-  "shell.editBar.selected": {
-    "one": "{count} ಆಯ್ಕೆಯಾಗಿದೆ",
-    "other": "{count} ಆಯ್ಕೆಯಾಗಿವೆ"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "ಎಲ್ಲವನ್ನೂ ಆಯ್ಕೆಮಾಡು",
   "shell.picker.search": "ವಿಜೆಟ್‌ಗಳನ್ನು ಹುಡುಕು",
-  "shell.picker.noMatch": "“{query}” ಗೆ ಹೊಂದುವ ವಿಜೆಟ್ ಇಲ್ಲ",
   "shell.place.hint": "{action}  ·  ರದ್ದುಮಾಡಲು ಬಲ-ಕ್ಲಿಕ್ ಅಥವಾ Esc",
   "shell.place.placeOne": "{name} ಇರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡು",
   "shell.place.copyOne": "{name} ನ ನಕಲನ್ನು ಇರಿಸಲು ಕ್ಲಿಕ್ ಮಾಡು",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "{address} ನ ವಿಳಾಸ ಪುಸ್ತಕ ಸಂಪರ್ಕಗೊಂಡಿದೆ.",
   "shell.accounts.checking": "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
   "shell.accounts.didNotWork": "ಅದು ಕೆಲಸ ಮಾಡಲಿಲ್ಲ: {reason}",
-  "shell.refresh.secondsUnit": "ಸೆ",
   "shell.refresh.everyMinutes": {
     "one": "ಪ್ರತಿ {count} ನಿಮಿಷಕ್ಕೆ",
     "other": "ಪ್ರತಿ {count} ನಿಮಿಷಗಳಿಗೆ"

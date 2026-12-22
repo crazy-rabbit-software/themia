@@ -27,10 +27,8 @@
     "one": "{count} satır",
     "other": "{count} satır"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Hesap ekle",
   "widgetsA.office.manageAccounts": "Hesapları yönet",
-  "widgetsA.office.openAccounts": "Hesaplar ayarlarını aç",
   "widgetsA.office.problem.badResponse": "Hizmet beklenmeyen bir yanıt gönderdi",
   "widgetsA.office.problem.forbiddenCalendar": "Takvime erişim izni verilmedi.",
   "widgetsA.office.problem.forbiddenContacts": "Kişilere erişim izni verilmedi.",

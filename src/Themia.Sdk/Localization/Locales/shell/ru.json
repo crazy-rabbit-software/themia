@@ -147,16 +147,9 @@
   "shell.setup.button": "Настроить",
   "shell.setup.hint": "Настроить то, что нужно этому виджету",
   "shell.toolbar.addWidget": "Добавить виджет",
-  "shell.editBar.selected": {
-    "one": "Выбрано: {count}",
-    "few": "Выбрано: {count}",
-    "many": "Выбрано: {count}",
-    "other": "Выбрано: {count}"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Выделить все",
   "shell.picker.search": "Поиск виджетов",
-  "shell.picker.noMatch": "Нет виджетов по запросу «{query}»",
   "shell.place.hint": "{action}  ·  Щелчок правой кнопкой или Esc — отмена",
   "shell.place.placeOne": "Щелкните, чтобы разместить {name}",
   "shell.place.copyOne": "Щелкните, чтобы разместить копию: {name}",
@@ -288,7 +281,6 @@
   "shell.accounts.connectedContacts": "Подключена адресная книга {address}.",
   "shell.accounts.checking": "Проверка…",
   "shell.accounts.didNotWork": "Не получилось: {reason}",
-  "shell.refresh.secondsUnit": "с",
   "shell.refresh.everyMinutes": {
     "one": "Каждую {count} минуту",
     "few": "Каждые {count} минуты",

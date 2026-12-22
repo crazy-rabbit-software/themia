@@ -141,14 +141,9 @@
   "shell.setup.button": "راه‌اندازی",
   "shell.setup.hint": "تنظیم آنچه این ویجت نیاز دارد",
   "shell.toolbar.addWidget": "افزودن ویجت",
-  "shell.editBar.selected": {
-    "one": "{count} انتخاب‌شده",
-    "other": "{count} انتخاب‌شده"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "انتخاب همه",
   "shell.picker.search": "جستجوی ویجت‌ها",
-  "shell.picker.noMatch": "هیچ ویجتی با «{query}» مطابقت ندارد",
   "shell.place.hint": "{action}  ·  برای لغو راست‌کلیک کنید یا Esc",
   "shell.place.placeOne": "برای قرار دادن {name} کلیک کنید",
   "shell.place.copyOne": "برای قرار دادن یک کپی از {name} کلیک کنید",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "دفترچه نشانی {address} متصل شد.",
   "shell.accounts.checking": "در حال بررسی…",
   "shell.accounts.didNotWork": "انجام نشد: {reason}",
-  "shell.refresh.secondsUnit": "ثانیه",
   "shell.refresh.everyMinutes": {
     "one": "هر {count} دقیقه",
     "other": "هر {count} دقیقه"

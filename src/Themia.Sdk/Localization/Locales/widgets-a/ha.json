@@ -27,10 +27,8 @@
     "one": "Layi {count}",
     "other": "Layuka {count}"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Ƙara asusu",
   "widgetsA.office.manageAccounts": "Sarrafa asusu",
-  "widgetsA.office.openAccounts": "Buɗe saitunan Asusu",
   "widgetsA.office.problem.badResponse": "Sabis ɗin ya aiko da abin da ba a zata ba",
   "widgetsA.office.problem.forbiddenCalendar": "Ba a ba da damar shiga kalandar ba.",
   "widgetsA.office.problem.forbiddenContacts": "Ba a ba da damar shiga lambobin sadarwa ba.",

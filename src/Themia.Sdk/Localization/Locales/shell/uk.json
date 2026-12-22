@@ -147,16 +147,9 @@
   "shell.setup.button": "Налаштувати",
   "shell.setup.hint": "Налаштуй те, що потрібно цьому віджету",
   "shell.toolbar.addWidget": "Додати віджет",
-  "shell.editBar.selected": {
-    "one": "Вибрано {count}",
-    "few": "Вибрано {count}",
-    "many": "Вибрано {count}",
-    "other": "Вибрано {count}"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Вибрати все",
   "shell.picker.search": "Шукати віджети",
-  "shell.picker.noMatch": "Жоден віджет не відповідає «{query}»",
   "shell.place.hint": "{action}  ·  Клацни правою кнопкою або Esc, щоб скасувати",
   "shell.place.placeOne": "Клацни, щоб розмістити {name}",
   "shell.place.copyOne": "Клацни, щоб розмістити копію {name}",
@@ -288,7 +281,6 @@
   "shell.accounts.connectedContacts": "Підключено адресну книгу {address}.",
   "shell.accounts.checking": "Перевірка…",
   "shell.accounts.didNotWork": "Не вдалося: {reason}",
-  "shell.refresh.secondsUnit": "с",
   "shell.refresh.everyMinutes": {
     "one": "Щохвилини ({count} хв)",
     "few": "Кожні {count} хвилини",

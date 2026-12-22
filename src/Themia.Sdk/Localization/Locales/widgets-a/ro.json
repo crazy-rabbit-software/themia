@@ -29,10 +29,8 @@
     "few": "{count} linii",
     "other": "{count} de linii"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Adaugă un cont",
   "widgetsA.office.manageAccounts": "Gestionează conturile",
-  "widgetsA.office.openAccounts": "Deschide setările Conturi",
   "widgetsA.office.problem.badResponse": "Serviciul a trimis ceva neașteptat",
   "widgetsA.office.problem.forbiddenCalendar": "Accesul la calendar nu a fost acordat.",
   "widgetsA.office.problem.forbiddenContacts": "Accesul la contacte nu a fost acordat.",

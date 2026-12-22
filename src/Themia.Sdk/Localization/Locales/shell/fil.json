@@ -141,14 +141,9 @@
   "shell.setup.button": "I-set up",
   "shell.setup.hint": "I-set up ang kailangan ng widget na ito",
   "shell.toolbar.addWidget": "Magdagdag ng widget",
-  "shell.editBar.selected": {
-    "one": "{count} napili",
-    "other": "{count} napili"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Piliin lahat",
   "shell.picker.search": "Maghanap ng widget",
-  "shell.picker.noMatch": "Walang widget na tumutugma sa “{query}”",
   "shell.place.hint": "{action}  ·  I-right-click o Esc para kanselahin",
   "shell.place.placeOne": "I-click para ilagay ang {name}",
   "shell.place.copyOne": "I-click para maglagay ng kopya ng {name}",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "Nakakonekta ang address book ng {address}.",
   "shell.accounts.checking": "Sinusuri…",
   "shell.accounts.didNotWork": "Hindi iyon gumana: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "Kada {count} minuto",
     "other": "Kada {count} minuto"

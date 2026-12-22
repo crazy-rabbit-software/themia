@@ -27,10 +27,8 @@
     "one": "{count} పంక్తి",
     "other": "{count} పంక్తులు"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "ఖాతాను జోడించు",
   "widgetsA.office.manageAccounts": "ఖాతాలను నిర్వహించు",
-  "widgetsA.office.openAccounts": "ఖాతాల సెట్టింగ్‌లను తెరువు",
   "widgetsA.office.problem.badResponse": "సేవ ఊహించనిది పంపింది",
   "widgetsA.office.problem.forbiddenCalendar": "క్యాలెండర్‌కు యాక్సెస్ మంజూరు చేయబడలేదు.",
   "widgetsA.office.problem.forbiddenContacts": "పరిచయాలకు యాక్సెస్ మంజూరు చేయబడలేదు.",

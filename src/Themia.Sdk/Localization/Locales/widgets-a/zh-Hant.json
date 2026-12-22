@@ -25,10 +25,8 @@
   "widgetsA.clipboard.lines": {
     "other": "{count} 行"
   },
-  "widgetsA.office.accountProblem": "{account}：{problem}",
   "widgetsA.office.addAccount": "新增帳戶",
   "widgetsA.office.manageAccounts": "管理帳戶",
-  "widgetsA.office.openAccounts": "開啟帳戶設定",
   "widgetsA.office.problem.badResponse": "服務傳回了非預期的內容",
   "widgetsA.office.problem.forbiddenCalendar": "未授予行事曆的存取權。",
   "widgetsA.office.problem.forbiddenContacts": "未授予連絡人的存取權。",

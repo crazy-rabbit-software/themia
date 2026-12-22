@@ -141,14 +141,9 @@
   "shell.setup.button": "सेट अप करा",
   "shell.setup.hint": "या विजेटला जे हवे ते सेट करा",
   "shell.toolbar.addWidget": "विजेट जोडा",
-  "shell.editBar.selected": {
-    "one": "{count} निवडले",
-    "other": "{count} निवडले"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "सर्व निवडा",
   "shell.picker.search": "विजेट शोधा",
-  "shell.picker.noMatch": "“{query}” शी कोणतेही विजेट जुळत नाही",
   "shell.place.hint": "{action}  ·  रद्द करण्यासाठी राइट-क्लिक किंवा Esc",
   "shell.place.placeOne": "{name} ठेवण्यासाठी क्लिक करा",
   "shell.place.copyOne": "{name} ची प्रत ठेवण्यासाठी क्लिक करा",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "{address} चे अ‍ॅड्रेस बुक कनेक्ट केले.",
   "shell.accounts.checking": "तपासत आहे…",
   "shell.accounts.didNotWork": "ते काम झाले नाही: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "दर {count} मिनिटाला",
     "other": "दर {count} मिनिटांनी"

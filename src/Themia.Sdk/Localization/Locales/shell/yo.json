@@ -138,13 +138,9 @@
   "shell.setup.button": "Ṣètò",
   "shell.setup.hint": "Ṣètò ohun tí wíjẹ́ẹ̀tì yìí nílò",
   "shell.toolbar.addWidget": "Ṣàfikún wíjẹ́ẹ̀tì",
-  "shell.editBar.selected": {
-    "other": "a yan {count}"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Yan gbogbo rẹ̀",
   "shell.picker.search": "Ṣàwárí àwọn wíjẹ́ẹ̀tì",
-  "shell.picker.noMatch": "Kò sí wíjẹ́ẹ̀tì tó bá “{query}” mu",
   "shell.place.hint": "{action}  ·  Tẹ ọ̀tún tàbí Esc láti fagilé",
   "shell.place.placeOne": "Tẹ̀ láti gbé {name} kalẹ̀",
   "shell.place.copyOne": "Tẹ̀ láti gbé ẹ̀dà {name} kalẹ̀",
@@ -264,7 +260,6 @@
   "shell.accounts.connectedContacts": "A ti so ìwé àdírẹ́sì {address} pọ̀.",
   "shell.accounts.checking": "Ó ń ṣàyẹ̀wò…",
   "shell.accounts.didNotWork": "Ìyẹn kò ṣiṣẹ́: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "other": "Ní gbogbo ìṣẹ́jú {count}"
   },

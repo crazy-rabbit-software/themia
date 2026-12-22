@@ -25,10 +25,8 @@
   "widgetsA.clipboard.lines": {
     "other": "{count}줄"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "계정 추가",
   "widgetsA.office.manageAccounts": "계정 관리",
-  "widgetsA.office.openAccounts": "계정 설정 열기",
   "widgetsA.office.problem.badResponse": "서비스에서 예기치 않은 응답을 보냈습니다",
   "widgetsA.office.problem.forbiddenCalendar": "캘린더에 대한 액세스 권한이 부여되지 않았습니다.",
   "widgetsA.office.problem.forbiddenContacts": "연락처에 대한 액세스 권한이 부여되지 않았습니다.",

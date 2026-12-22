@@ -1,7 +1,6 @@
 {
   "$englishOnly": [
     "groups.add.readyMade",
-    "groups.add.count",
     "groups.recipe.thisPc",
     "groups.recipe.thisPcAbout",
     "groups.recipe.myDay",
@@ -74,10 +73,6 @@
   "groups.page.shared": "For all of them",
   "groups.page.mixed": "Mixed",
   "groups.add.readyMade": "Ready-made",
-  "groups.add.count": {
-    "one": "{count} widget",
-    "other": "{count} widgets"
-  },
   "groups.recipe.thisPc": "This PC",
   "groups.recipe.thisPcAbout": "Processor, memory, network and disk at a glance",
   "groups.recipe.myDay": "My day",

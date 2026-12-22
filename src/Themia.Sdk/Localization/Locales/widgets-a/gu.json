@@ -27,10 +27,8 @@
     "one": "{count} પંક્તિ",
     "other": "{count} પંક્તિઓ"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "એકાઉન્ટ ઉમેરો",
   "widgetsA.office.manageAccounts": "એકાઉન્ટ્સ મેનેજ કરો",
-  "widgetsA.office.openAccounts": "એકાઉન્ટ્સ સેટિંગ્સ ખોલો",
   "widgetsA.office.problem.badResponse": "સેવાએ કંઈક અણધાર્યું મોકલ્યું",
   "widgetsA.office.problem.forbiddenCalendar": "કૅલેન્ડરની ઍક્સેસ આપવામાં આવી નથી.",
   "widgetsA.office.problem.forbiddenContacts": "સંપર્કોની ઍક્સેસ આપવામાં આવી નથી.",

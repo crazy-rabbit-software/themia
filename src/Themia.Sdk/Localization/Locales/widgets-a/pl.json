@@ -31,10 +31,8 @@
     "many": "{count} wierszy",
     "other": "{count} wiersza"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Dodaj konto",
   "widgetsA.office.manageAccounts": "Zarządzaj kontami",
-  "widgetsA.office.openAccounts": "Otwórz ustawienia kont",
   "widgetsA.office.problem.badResponse": "Usługa przesłała nieoczekiwaną odpowiedź",
   "widgetsA.office.problem.forbiddenCalendar": "Nie przyznano dostępu do kalendarza.",
   "widgetsA.office.problem.forbiddenContacts": "Nie przyznano dostępu do kontaktów.",

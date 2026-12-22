@@ -141,14 +141,9 @@
   "shell.setup.button": "Einrichten",
   "shell.setup.hint": "Einrichten, was dieses Widget braucht",
   "shell.toolbar.addWidget": "Widget hinzufügen",
-  "shell.editBar.selected": {
-    "one": "{count} ausgewählt",
-    "other": "{count} ausgewählt"
-  },
   "shell.menu.labelWithShortcut": "{label} ({shortcut})",
   "shell.menu.selectAll": "Alle auswählen",
   "shell.picker.search": "Widgets durchsuchen",
-  "shell.picker.noMatch": "Kein Widget passt zu „{query}“",
   "shell.place.hint": "{action}  ·  Rechtsklick oder Esc zum Abbrechen",
   "shell.place.placeOne": "Klicken, um {name} zu platzieren",
   "shell.place.copyOne": "Klicken, um eine Kopie von {name} zu platzieren",
@@ -272,7 +267,6 @@
   "shell.accounts.connectedContacts": "Adressbuch von {address} verbunden.",
   "shell.accounts.checking": "Wird geprüft…",
   "shell.accounts.didNotWork": "Das hat nicht funktioniert: {reason}",
-  "shell.refresh.secondsUnit": "s",
   "shell.refresh.everyMinutes": {
     "one": "Alle {count} Minute",
     "other": "Alle {count} Minuten"

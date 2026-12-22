@@ -27,10 +27,8 @@
     "one": "{count} خط",
     "other": "{count} خط"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "افزودن حساب",
   "widgetsA.office.manageAccounts": "مدیریت حساب‌ها",
-  "widgetsA.office.openAccounts": "باز کردن تنظیمات حساب‌ها",
   "widgetsA.office.problem.badResponse": "سرویس پاسخ غیرمنتظره‌ای فرستاد",
   "widgetsA.office.problem.forbiddenCalendar": "اجازه دسترسی به تقویم داده نشد.",
   "widgetsA.office.problem.forbiddenContacts": "اجازه دسترسی به مخاطبین داده نشد.",

@@ -27,10 +27,8 @@
     "one": "{count} መስመር",
     "other": "{count} መስመሮች"
   },
-  "widgetsA.office.accountProblem": "{account}፦ {problem}",
   "widgetsA.office.addAccount": "መለያ ያክሉ",
   "widgetsA.office.manageAccounts": "መለያዎችን አስተዳድር",
-  "widgetsA.office.openAccounts": "የመለያዎች ቅንብሮችን ክፈት",
   "widgetsA.office.problem.badResponse": "አገልግሎቱ ያልተጠበቀ ነገር ላከ",
   "widgetsA.office.problem.forbiddenCalendar": "የቀን መቁጠሪያው መዳረሻ አልተሰጠም።",
   "widgetsA.office.problem.forbiddenContacts": "የእውቂያዎቹ መዳረሻ አልተሰጠም።",

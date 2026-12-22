@@ -27,10 +27,8 @@
     "one": "{count} पंक्ति",
     "other": "{count} पंक्तियाँ"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "खाता जोड़ें",
   "widgetsA.office.manageAccounts": "खाते प्रबंधित करें",
-  "widgetsA.office.openAccounts": "खाते सेटिंग्स खोलें",
   "widgetsA.office.problem.badResponse": "सेवा ने कुछ अनपेक्षित भेजा",
   "widgetsA.office.problem.forbiddenCalendar": "कैलेंडर तक पहुँच नहीं दी गई।",
   "widgetsA.office.problem.forbiddenContacts": "संपर्कों तक पहुँच नहीं दी गई।",

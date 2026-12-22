@@ -25,10 +25,8 @@
   "widgetsA.clipboard.lines": {
     "other": "{count} baris"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "Tambah akun",
   "widgetsA.office.manageAccounts": "Kelola akun",
-  "widgetsA.office.openAccounts": "Buka pengaturan Akun",
   "widgetsA.office.problem.badResponse": "Layanan mengirim sesuatu yang tidak terduga",
   "widgetsA.office.problem.forbiddenCalendar": "Akses ke kalender tidak diberikan.",
   "widgetsA.office.problem.forbiddenContacts": "Akses ke kontak tidak diberikan.",

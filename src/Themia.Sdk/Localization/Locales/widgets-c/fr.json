@@ -1,6 +1,5 @@
 {
   "$comment": "New strings in this file are machine-written and need native review.",
-  "widgetsC.pomodoro.minutesUnit": " min",
   "widgetsC.power.verb.shutdown": "arrêter",
   "widgetsC.power.verb.restart": "redémarrer",
   "widgetsC.power.verb.sleep": "mettre en veille",

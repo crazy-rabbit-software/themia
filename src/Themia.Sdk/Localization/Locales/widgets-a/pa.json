@@ -27,10 +27,8 @@
     "one": "{count} ਲਾਈਨ",
     "other": "{count} ਲਾਈਨਾਂ"
   },
-  "widgetsA.office.accountProblem": "{account}: {problem}",
   "widgetsA.office.addAccount": "ਖਾਤਾ ਜੋੜੋ",
   "widgetsA.office.manageAccounts": "ਖਾਤਿਆਂ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰੋ",
-  "widgetsA.office.openAccounts": "ਖਾਤਾ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ",
   "widgetsA.office.problem.badResponse": "ਸੇਵਾ ਨੇ ਕੁਝ ਅਣਕਿਆਸਿਆ ਭੇਜਿਆ",
   "widgetsA.office.problem.forbiddenCalendar": "ਕੈਲੰਡਰ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਦਿੱਤੀ ਗਈ।",
   "widgetsA.office.problem.forbiddenContacts": "ਸੰਪਰਕਾਂ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਦਿੱਤੀ ਗਈ।",
