@@ -22,7 +22,6 @@
   "widgetsC.oneDrive.starting": "Themia is still starting.",
   "widgetsC.tasks.addTask": "Add a task",
   "widgetsC.tasks.allDone": "Nothing open. All done.",
-  "widgetsC.tasks.chooseList": "Choose a list",
   "widgetsC.tasks.completedHeading": "Completed · {count}",
   "widgetsC.tasks.dueOn": "Due {date}",
   "widgetsC.tasks.dueOnOverdue": "Due {date} (overdue)",

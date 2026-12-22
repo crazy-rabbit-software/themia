@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia еще запускается.",
   "widgetsC.tasks.addTask": "Добавить задачу",
   "widgetsC.tasks.allDone": "Открытых задач нет. Все сделано.",
-  "widgetsC.tasks.chooseList": "Выбрать список",
   "widgetsC.tasks.completedHeading": "Выполнено · {count}",
   "widgetsC.tasks.dueOn": "Срок: {date}",
   "widgetsC.tasks.dueOnOverdue": "Срок: {date} (просрочено)",

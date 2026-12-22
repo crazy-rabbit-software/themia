@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia가 아직 시작 중입니다.",
   "widgetsC.tasks.addTask": "작업 추가",
   "widgetsC.tasks.allDone": "남은 작업이 없습니다. 모두 완료했습니다.",
-  "widgetsC.tasks.chooseList": "목록 선택",
   "widgetsC.tasks.completedHeading": "완료됨 · {count}",
   "widgetsC.tasks.dueOn": "기한 {date}",
   "widgetsC.tasks.dueOnOverdue": "기한 {date}(지남)",

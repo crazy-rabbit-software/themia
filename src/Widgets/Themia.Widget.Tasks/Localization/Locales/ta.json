@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia இன்னும் தொடங்குகிறது.",
   "widgetsC.tasks.addTask": "பணியைச் சேர்",
   "widgetsC.tasks.allDone": "திறந்தது எதுவும் இல்லை. அனைத்தும் முடிந்தது.",
-  "widgetsC.tasks.chooseList": "பட்டியலைத் தேர்ந்தெடு",
   "widgetsC.tasks.completedHeading": "முடிந்தவை · {count}",
   "widgetsC.tasks.dueOn": "{date} க்குள்",
   "widgetsC.tasks.dueOnOverdue": "{date} க்குள் (காலம் கடந்தது)",

@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia 仍在启动。",
   "widgetsC.tasks.addTask": "添加任务",
   "widgetsC.tasks.allDone": "没有未完成的任务。全部完成。",
-  "widgetsC.tasks.chooseList": "选择列表",
   "widgetsC.tasks.completedHeading": "已完成 · {count}",
   "widgetsC.tasks.dueOn": "截止：{date}",
   "widgetsC.tasks.dueOnOverdue": "截止：{date}（已逾期）",

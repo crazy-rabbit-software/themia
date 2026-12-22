@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Το Themia ξεκινά ακόμα.",
   "widgetsC.tasks.addTask": "Προσθήκη εργασίας",
   "widgetsC.tasks.allDone": "Τίποτα ανοιχτό. Όλα έγιναν.",
-  "widgetsC.tasks.chooseList": "Διάλεξε μια λίστα",
   "widgetsC.tasks.completedHeading": "Ολοκληρωμένες · {count}",
   "widgetsC.tasks.dueOn": "Λήξη {date}",
   "widgetsC.tasks.dueOnOverdue": "Λήξη {date} (εκπρόθεσμη)",

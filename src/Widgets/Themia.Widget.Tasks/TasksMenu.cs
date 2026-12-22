@@ -69,12 +69,19 @@ internal static class TasksMenu
         menu.Lines.Add(WidgetMenuLines.Submenu(Glyphs.Search, TasksStr.WidgetsC_Tasks_Settings_Filter.Text(), Filters(menu, config, Importance(config, service))));
 
         // [S-610] Where a new task lands; the stored order ([S-598]) is kept either way. [S-18855] Merged rows are sorted by
-        // due date: no order, so nowhere to land.
-        if (!config.Merges(service?.Local.Lists ?? []))
+        // due date: no order, so nowhere to land. [S-20399] Nor in a read-only list the widget keeps no order of.
+        if (!config.Merges(service?.Local.Lists ?? []) && !AsGiven(config, service))
         {
             menu.Lines.Add(menu.Toggle(Glyphs.Sort, TasksStr.WidgetsC_Tasks_Settings_NewOnTop_Label.Text(), config.NewOnTop, on => config.NewOnTop = on));
         }
     }
+
+    /// <summary>
+    /// [S-20399] The one list shown is read-only and stands as its account gives it: nothing is added here, and only a list
+    /// with an order of the widget's own (dragged, [S-598]) places the tasks that order has not seen.
+    /// </summary>
+    private static bool AsGiven(TasksConfig config, ITaskSource? service)
+        => config is { OneList: { } one, TaskOrder.Count: 0 } && service?.Find(one.AccountId) is { ReadOnly: true };
 
     /// <summary>[S-7516] Whether an account the widget reads has importance (before the service has started, assumed so).</summary>
     private static bool Importance(TasksConfig config, ITaskSource? service)
@@ -145,7 +152,7 @@ internal static class TasksMenu
                 {
                     config.SetLists(account.Id, next);
                     config.ShowsAnother(next is [var only] ? lists.FirstOrDefault(l => l.Id == only)?.Name ?? string.Empty : string.Empty);
-                }) with { Key = id, Disabled = next.SequenceEqual(chosen) };
+                }) with { Key = id, Disabled = next.SequenceEqual(chosen), Why = Str.SettingsPages_Why_OneStays.Text() };
             }
 
             var fallback = TaskRules.DefaultList(lists)?.Id;
@@ -211,6 +218,7 @@ internal static class TasksMenu
                 Key = list.Id,
                 Value = TasksStr.WidgetsC_Tasks_Settings_TaskCount.Plural(list.Tasks.Count),
                 Disabled = next.Same(chosen),
+                Why = Str.SettingsPages_Why_OneStays.Text(),
             });
         }
 
@@ -227,7 +235,7 @@ internal static class TasksMenu
             {
                 config.LocalListIds = [.. shown.Select(l => l.Id), made];
             }
-        }, disabled: !pool.Writable));
+        }, disabled: !pool.Writable) with { Why = pool.Problem });
 
         var lines = new List<SettingsLine>();
         if (pool.Problem is { } problem)
@@ -267,7 +275,7 @@ internal static class TasksMenu
                 menu.Outdate();
             },
             Initial: list.Name,
-            AllowEmpty: true), disabled: !pool.Writable) with { Key = "rename/" + list.Id };
+            AllowEmpty: true), disabled: !pool.Writable) with { Key = "rename/" + list.Id, Why = pool.Problem };
 
         var detail = list.Tasks.Count == 0
             ? TasksStr.WidgetsC_Tasks_Settings_DeleteListEmpty.Format(("name", name))
@@ -281,7 +289,7 @@ internal static class TasksMenu
             {
                 config.LocalListIds = [.. config.LocalListIds.Where(id => id != list.Id)];
             }
-        }, disabled: !pool.Writable, detail: detail) with { Key = "delete/" + list.Id };
+        }, disabled: !pool.Writable, detail: detail) with { Key = "delete/" + list.Id, Why = pool.Problem };
     }
 
     /// <summary>

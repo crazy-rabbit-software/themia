@@ -13,7 +13,6 @@
   "widgetsC.oneDrive.starting": "Themia se ještě spouští.",
   "widgetsC.tasks.addTask": "Přidat úkol",
   "widgetsC.tasks.allDone": "Nic otevřeného. Všechno hotovo.",
-  "widgetsC.tasks.chooseList": "Vyber seznam",
   "widgetsC.tasks.completedHeading": "Dokončené · {count}",
   "widgetsC.tasks.dueOn": "Termín {date}",
   "widgetsC.tasks.dueOnOverdue": "Termín {date} (po termínu)",

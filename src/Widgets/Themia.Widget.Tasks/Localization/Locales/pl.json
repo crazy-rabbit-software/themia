@@ -12,7 +12,6 @@
   "widgetsC.oneDrive.starting": "Themia jeszcze się uruchamia.",
   "widgetsC.tasks.addTask": "Dodaj zadanie",
   "widgetsC.tasks.allDone": "Nic otwartego. Wszystko zrobione.",
-  "widgetsC.tasks.chooseList": "Wybierz listę",
   "widgetsC.tasks.completedHeading": "Ukończone · {count}",
   "widgetsC.tasks.dueOn": "Termin: {date}",
   "widgetsC.tasks.dueOnOverdue": "Termin: {date} (zaległe)",
