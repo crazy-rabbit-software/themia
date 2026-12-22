@@ -15259,12 +15259,19 @@ module's `FenceTests`.
 - **[S-20461]** **A rolled-up fence takes an icon on its title bar**: held on it and let go it is the fence's, at the end of its items or
   where its standing sort puts it, by the one decision ([S-13041]) and in one undo step, nothing stored before. The pointer decides there,
   not the icon's middle (the bar is lower than an icon; with no pointer the middle does). While held the icon wears the fence's
-  look and the title bar has the drop target's light; several go in together, the held one alone drawn. A
+  colours ([S-20463]) and the title bar has the drop target's light; several go in together, the held one alone drawn. A
   searched or a search fence takes none. A fence open for now takes it on its title bar still. Tests `FencePreviewTests.S20461_`; `--check desk-select`.
 - **[S-20462]** **Open on hover opens for a held icon too**: the card under the pointer hears no pointer while an icon is dragged,
   so the surface tells the fence (`IWidgetHoldsIcons.HoverHeld`, `HeadRoll.Hover`), whose hover rule ([S-20163]) does the rest: open, it
   makes room as any open fence; the icon carried off it, it rolls up again. The fence the icon was taken from stays open, as
   for any drag begun in it. Not in edit mode, as the hover itself. `--check desk-select`.
+- **[S-20463]** **On a rolled-up title bar the held item is an icon, never a row**: the bar shows its items by their icons, so the held
+  one wears the fence's colours as Icon only at the fence's icon size, whatever its list type and item style (`DesktopLook.OnTitle`;
+  a List, which has no icon size, the small icon), and no name. It stands under the pointer by the part it was taken
+  by, so it covers no more of the title than an icon does. On the open body it wears the full look ([S-20222]); let go on the
+  bar of a fence open for now it takes that look with its place. Tests `FencePreviewTests.S20463_`; `--check desk-select`.
+- **[S-20464]** **Several icons let go on a rolled-up title bar go in together**, at the end or by the fence's sort, in one undo step that
+  gives every one its place and its fence back. Tests `FencePreviewTests.S20464_`, `FenceTitleUndoTests`.
 - **[S-20224]** **A row of a List is carried by where it is grabbed**: taken by the pointer it is as wide as a free icon, the
   part of the row under the pointer (`DesktopFences.Grip`), so it lands under the pointer; before, a row grabbed at its right end
   landed a fence's width to the left. Tests `FencePreviewTests.S20224_`.

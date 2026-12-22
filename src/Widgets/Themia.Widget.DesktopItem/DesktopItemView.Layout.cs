@@ -116,13 +116,13 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
 
     /// <summary>
     /// [S-13974] Whether the name shows now (<see cref="DesktopCell.ShowsName"/>): in icon only while pointed at, focused
-    /// after keyboard use (<paramref name="focused"/>) or renamed; the name gives way to the rename box wherever it stands.
+    /// after keyboard use (<paramref name="focused"/>) or renamed, [S-20463] never while a move holds it over a fence; the name gives way to the rename box wherever it stands.
     /// </summary>
     private void PaintName(bool focused)
     {
         var renaming = _box is not null;
         var overhangs = DesktopCell.NameOverhangs(NamePlace);
-        var shows = DesktopCell.ShowsName(NamePlace, _hovered || LinkedElsewhere, focused, renaming, held: _config.HeldLook is not null);
+        var shows = DesktopCell.ShowsName(NamePlace, _hovered || LinkedElsewhere, focused, renaming, held: _config.HeldLook is not null || _held?.Ground is not null);
         _name.Visibility = renaming ? Visibility.Collapsed : Visibility.Visible;
         _plate.Visibility = renaming ? Visibility.Collapsed : Visibility.Visible;
         _hang.Visibility = overhangs && shows ? Visibility.Visible : Visibility.Collapsed;

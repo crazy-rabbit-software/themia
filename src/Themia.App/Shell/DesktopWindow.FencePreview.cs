@@ -19,8 +19,8 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-20220] What the fences show for the icons held now; null while they show the state.</summary>
     private FencePreview? _fencing;
 
-    /// <summary>[S-20222] The icons drawn in another look than their own while they are held, with the fence that look is of (empty: the desktop's).</summary>
-    private readonly Dictionary<string, string> _worn = new(StringComparer.Ordinal);
+    /// <summary>[S-20222] The icons drawn in another look than their own while they are held, with the fence that look is of (empty: the desktop's) and whether it is the one of its title bar ([S-20463]).</summary>
+    private readonly Dictionary<string, (string Fence, bool OnTitle)> _worn = new(StringComparer.Ordinal);
 
     /// <summary>[S-20220] The fences told how many items a held move would leave them.</summary>
     private readonly HashSet<string> _counted = new(StringComparer.Ordinal);
@@ -56,11 +56,12 @@ internal sealed partial class DesktopWindow
             }
 
             var over = next.Landed.Contains(id) ? next.Target : null;
-            var worn = over?.Widget.Id ?? string.Empty;
+            var onTitle = over is not null && next.AtHead && string.Equals(id, held, StringComparison.Ordinal);
+            var worn = (over?.Widget.Id ?? string.Empty, onTitle);
             if (!_worn.TryGetValue(id, out var was) || was != worn)
             {
                 _worn[id] = worn;
-                icon.PreviewLook(_host.HeldLook(over));
+                icon.PreviewLook(_host.HeldLook(over, onTitle));
             }
         }
 
