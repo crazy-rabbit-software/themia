@@ -41,8 +41,8 @@ internal static class RssMenu
     }
 
     /// <summary>
-    /// [S-7510] The feeds, in their order: each a submenu of Change address…, Move up, Move down and
-    /// Remove; Add… asks for an address; at twelve the add line is greyed.
+    /// [S-7510] The feeds, in their order: each a submenu of its address and Remove; [S-20398] under them a box takes
+    /// another's address; at twelve it is greyed.
     /// </summary>
     private static SettingsLine Feeds(WidgetMenuLines menu, RssConfig config)
         => menu.List(Glyphs.Rss, RssStr.WidgetsC_Rss_Settings_Feeds.Text(), config.Feeds,
@@ -51,15 +51,12 @@ internal static class RssMenu
                 Glyph = _ => Glyphs.Link,
                 Extra = feed =>
                 [
-                    WidgetMenuLines.Ask(Glyphs.Edit, RssStr.WidgetsC_Rss_Menu_ChangeAddress.Text(), new WidgetTextAsk(
-                        RssStr.WidgetsC_Rss_Menu_ChangeAddress.Text().TrimEnd('…'),
-                        Example,
-                        Str.Common_Save.Text(),
-                        Refusal,
-                        typed => Readdress(feed, typed, menu),
-                        Initial: feed.Url)),
+                    menu.Path(Glyphs.Link, RssStr.WidgetsC_Rss_Menu_Address.Text(), feed.Url, typed => feed.Url = typed.Trim(), Example, Refusal, allowEmpty: false),
                 ],
-                Add = new MenuListAdd<RssFeed>(RssStr.WidgetsC_Rss_Settings_Add_Title.Text(), Example, Refusal, typed => new RssFeed { Url = typed.Trim() }),
+                AddLines =
+                [
+                    menu.Path(Glyphs.Add, RssStr.WidgetsC_Rss_Settings_Add_Title.Text(), string.Empty, typed => Add(config, typed), Example, Refusal, allowEmpty: false),
+                ],
                 Max = RssConfig.MaxFeeds,
             });
 
@@ -78,14 +75,16 @@ internal static class RssMenu
         return url;
     }
 
-    /// <summary>A typed address, checked by <see cref="Refusal"/> before it gets here; saved only when it changed.</summary>
-    private static void Readdress(RssFeed feed, string typed, WidgetMenuLines menu)
+    /// <summary>
+    /// [S-20398] A typed address, checked by <see cref="Refusal"/> before it gets here, as another feed. One already in the
+    /// list is not added again: a box keeps what it holds on Enter and once more as it is left.
+    /// </summary>
+    private static void Add(RssConfig config, string typed)
     {
         var url = typed.Trim();
-        if (url != feed.Url)
+        if (config.Feeds.Count < RssConfig.MaxFeeds && !config.Feeds.Any(feed => string.Equals(feed.Url, url, StringComparison.Ordinal)))
         {
-            feed.Url = url;
-            menu.Save();
+            config.Feeds.Add(new RssFeed { Url = url });
         }
     }
 

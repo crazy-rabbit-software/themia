@@ -23,6 +23,8 @@ public sealed class RssMenuTests
 
     private static SettingsLine Line(IEnumerable<SettingsLine> lines, string text) => Assert.Single(lines, l => l.Text == text);
 
+    private static string AddFeed => RssStr.WidgetsC_Rss_Settings_Add_Title.Text();
+
     private static RssConfig Two() => new() { Feeds = [new() { Url = "https://a.example/feed.xml" }, new() { Url = "https://b.example/rss" }] };
 
     [Fact]
@@ -50,7 +52,7 @@ public sealed class RssMenuTests
 
         Assert.True(feeds[0].Note);
         Assert.Equal(RssStr.WidgetsC_Rss_Settings_Empty.Text(), feeds[0].Text);
-        Assert.Contains(feeds, f => f.Text == Str.Menu_Add.Text());
+        Assert.Contains(feeds, f => f.Text == AddFeed);
     }
 
     [Fact]
@@ -67,7 +69,7 @@ public sealed class RssMenuTests
     [InlineData("ftp://a.example/feed")]
     public void S7510_add_refuses_what_the_feed_gate_refuses_and_says_why(string typed)
     {
-        _asked = Typed.Ask(Line(Build(new RssConfig()).Lines[0].Children!, Str.Menu_Add.Text()));
+        _asked = Typed.Ask(Line(Build(new RssConfig()).Lines[0].Children!, AddFeed));
 
         Assert.NotNull(_asked!.Refuse(typed));
     }
@@ -76,7 +78,7 @@ public sealed class RssMenuTests
     public void S7510_add_takes_a_web_address_trimmed_and_saves_once()
     {
         var config = new RssConfig();
-        _asked = Typed.Ask(Line(Build(config).Lines[0].Children!, Str.Menu_Add.Text()));
+        _asked = Typed.Ask(Line(Build(config).Lines[0].Children!, AddFeed));
 
         Assert.Null(_asked!.Refuse("https://a.example/feed.xml"));
         _asked.Done("  https://a.example/feed.xml ");
@@ -86,19 +88,35 @@ public sealed class RssMenuTests
     }
 
     [Fact]
+    public void S20398_the_same_address_kept_twice_by_its_box_is_one_feed()
+    {
+        // A box keeps what it holds on Enter and once more as the drawing that follows takes the keyboard from it.
+        var config = new RssConfig();
+        var add = Assert.IsType<SettingsAsk>(Line(Build(config).Lines[0].Children!, AddFeed));
+        Assert.Equal(string.Empty, add.Initial);
+
+        add.Done("https://a.example/feed.xml");
+        add.Done("https://a.example/feed.xml");
+
+        Assert.Single(config.Feeds);
+    }
+
+    [Fact]
     public void S7510_at_twelve_feeds_add_is_greyed()
     {
         var config = new RssConfig { Feeds = [.. Enumerable.Range(0, RssConfig.MaxFeeds).Select(i => new RssFeed { Url = $"https://{i}.example/feed" })] };
 
-        Assert.True(Line(Build(config).Lines[0].Children!, Str.Menu_Add.Text()).Disabled);
+        var add = Line(Build(config).Lines[0].Children!, AddFeed);
+        Assert.True(add.Disabled);
+        Assert.Equal(Str.SettingsPages_Why_ListFull.Text(), add.Why);
     }
 
     [Fact]
-    public void S7510_change_address_is_checked_and_saves_only_a_change()
+    public void S7510_a_feeds_address_is_checked_and_saves_only_a_change()
     {
         var config = Two();
         var feed = Build(config).Lines[0].Children![0];
-        _asked = Typed.Ask(Line(feed.Children!, RssStr.WidgetsC_Rss_Menu_ChangeAddress.Text()));
+        _asked = Typed.Ask(Line(feed.Children!, RssStr.WidgetsC_Rss_Menu_Address.Text()));
 
         Assert.Equal("https://a.example/feed.xml", _asked!.Initial);
         Assert.NotNull(_asked.Refuse("javascript:alert(1)"));

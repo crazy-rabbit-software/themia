@@ -9,5 +9,6 @@
   "widgetsC.rss.settings.add.title": "Adaugă un flux",
   "widgetsC.rss.settings.source.label": "Arată sursa",
   "widgetsC.rss.settings.preview.label": "Arată previzualizarea",
-  "widgetsC.rss.settings.date.label": "Arată data"
+  "widgetsC.rss.settings.date.label": "Arată data",
+  "widgetsC.rss.menu.address": "Adresă"
 }

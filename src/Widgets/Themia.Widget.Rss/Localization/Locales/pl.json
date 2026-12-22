@@ -9,5 +9,6 @@
   "widgetsC.rss.settings.add.title": "Dodaj kanał",
   "widgetsC.rss.settings.source.label": "Pokaż źródło",
   "widgetsC.rss.settings.preview.label": "Pokaż podgląd",
-  "widgetsC.rss.settings.date.label": "Pokaż datę"
+  "widgetsC.rss.settings.date.label": "Pokaż datę",
+  "widgetsC.rss.menu.address": "Adres"
 }
