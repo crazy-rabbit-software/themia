@@ -43,6 +43,18 @@ public sealed class ListLayoutTests
         public ReadoutText? TileWidest(Locale locale) => null;
     }
 
+    /// <summary>A widget whose items carry a value.</summary>
+    private sealed class OfValues : IListLayout, IListIcons
+    {
+        public ItemStyle? ListKind { get; set; }
+
+        public DesktopIconLayout IconLayout { get; set; }
+
+        public DesktopIconSize IconSize { get; set; }
+
+        public bool ShowsValue => true;
+    }
+
     /// <summary>A list of the kit's rows: the one kind, a density, its card's rows.</summary>
     private sealed class OfRows : IListLayout, IListDensity, ICardRows
     {
@@ -133,6 +145,19 @@ public sealed class ListLayoutTests
         Assert.Same(own.BaseCells, own.Cells());
         own.OffersIcons = true;
         Assert.NotNull(own.Cells().Icon);
+    }
+
+    [Fact]
+    public void S19941_the_icon_cells_show_the_value_of_a_kind_whose_items_carry_one()
+    {
+        foreach (var kind in new[] { ItemStyle.RowList, ItemStyle.Grid })
+        {
+            Assert.Equal(ItemCells.Icons(DesktopIconSize.Small, DesktopIconLayout.Beside, value: true), new OfValues { ListKind = kind, IconSize = DesktopIconSize.Small, IconLayout = DesktopIconLayout.Beside }.Cells());
+            Assert.False(new OnTheBase { Style = kind }.Cells().Icon!.Value);
+        }
+
+        // A kind that draws no icon cells has none.
+        Assert.Same(ItemCells.Base, new OfValues { ListKind = ItemStyle.List }.Cells());
     }
 
     [Fact]
