@@ -6,13 +6,8 @@
   "widgetsC.shortcuts.kind.path": "पथ",
   "widgetsC.shortcuts.kind.refused": "अनुमति नहीं",
   "widgetsC.shortcuts.menu.addLayout": "ऐप लेआउट…",
-  "widgetsC.shortcuts.menu.addLink": "वेब पता या पथ…",
-  "widgetsC.shortcuts.menu.changeTarget": "लक्ष्य बदलें…",
+  "widgetsC.shortcuts.menu.addLink": "वेब पता या पथ",
   "widgetsC.shortcuts.settings.locations": "Windows स्थान",
-  "widgetsC.shortcuts.settings.openWith.double": "डबल क्लिक",
-  "widgetsC.shortcuts.settings.openWith.label": "इससे खोलें",
-  "widgetsC.shortcuts.settings.openWith.single": "सिंगल क्लिक",
-  "widgetsC.shortcuts.settings.pick.file": "फ़ाइल…",
   "widgetsC.shortcuts.settings.pick.folder": "फ़ोल्डर…",
   "widgetsC.shortcuts.tooltip.missing": "{name} (लक्ष्य गायब)\n{target}"
 }

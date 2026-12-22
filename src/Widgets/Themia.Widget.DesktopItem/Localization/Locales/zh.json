@@ -6,13 +6,8 @@
   "widgetsC.shortcuts.kind.path": "路径",
   "widgetsC.shortcuts.kind.refused": "不允许",
   "widgetsC.shortcuts.menu.addLayout": "应用布局…",
-  "widgetsC.shortcuts.menu.addLink": "网址或路径…",
-  "widgetsC.shortcuts.menu.changeTarget": "更改目标…",
+  "widgetsC.shortcuts.menu.addLink": "网址或路径",
   "widgetsC.shortcuts.settings.locations": "Windows 位置",
-  "widgetsC.shortcuts.settings.openWith.double": "双击",
-  "widgetsC.shortcuts.settings.openWith.label": "打开方式",
-  "widgetsC.shortcuts.settings.openWith.single": "单击",
-  "widgetsC.shortcuts.settings.pick.file": "文件…",
   "widgetsC.shortcuts.settings.pick.folder": "文件夹…",
   "widgetsC.shortcuts.tooltip.missing": "{name}（目标缺失）\n{target}"
 }

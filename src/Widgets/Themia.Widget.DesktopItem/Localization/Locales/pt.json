@@ -6,13 +6,8 @@
   "widgetsC.shortcuts.kind.path": "Caminho",
   "widgetsC.shortcuts.kind.refused": "Não permitido",
   "widgetsC.shortcuts.menu.addLayout": "Layout de aplicativos…",
-  "widgetsC.shortcuts.menu.addLink": "Endereço da Web ou caminho…",
-  "widgetsC.shortcuts.menu.changeTarget": "Alterar destino…",
+  "widgetsC.shortcuts.menu.addLink": "Endereço da Web ou caminho",
   "widgetsC.shortcuts.settings.locations": "Localizações do Windows",
-  "widgetsC.shortcuts.settings.openWith.double": "Duplo clique",
-  "widgetsC.shortcuts.settings.openWith.label": "Abrir com",
-  "widgetsC.shortcuts.settings.openWith.single": "Clique simples",
-  "widgetsC.shortcuts.settings.pick.file": "Arquivo…",
   "widgetsC.shortcuts.settings.pick.folder": "Pasta…",
   "widgetsC.shortcuts.tooltip.missing": "{name} (destino em falta)\n{target}"
 }

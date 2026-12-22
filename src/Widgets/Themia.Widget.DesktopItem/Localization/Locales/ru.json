@@ -6,13 +6,8 @@
   "widgetsC.shortcuts.kind.path": "Путь",
   "widgetsC.shortcuts.kind.refused": "Не разрешено",
   "widgetsC.shortcuts.menu.addLayout": "Макет приложений…",
-  "widgetsC.shortcuts.menu.addLink": "Веб-адрес или путь…",
-  "widgetsC.shortcuts.menu.changeTarget": "Изменить объект…",
+  "widgetsC.shortcuts.menu.addLink": "Веб-адрес или путь",
   "widgetsC.shortcuts.settings.locations": "Расположения Windows",
-  "widgetsC.shortcuts.settings.openWith.double": "Двойным щелчком",
-  "widgetsC.shortcuts.settings.openWith.label": "Открывать",
-  "widgetsC.shortcuts.settings.openWith.single": "Одним щелчком",
-  "widgetsC.shortcuts.settings.pick.file": "Файл…",
   "widgetsC.shortcuts.settings.pick.folder": "Папка…",
   "widgetsC.shortcuts.tooltip.missing": "{name} (объект не найден)\n{target}"
 }

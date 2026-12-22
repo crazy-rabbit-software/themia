@@ -1,3 +1,4 @@
+using Themia.Sdk.WinUI.Items;
 using Themia.App.Shell;
 using Themia.App.Shell.Config;
 using Themia.App.Widgets;
@@ -40,15 +41,7 @@ internal static class OwnIconMenu
         menu.Lines.Add(Icon(menu, config));
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.Add(DesktopItemModule.NameLines(menu, config));
-        menu.Lines.Add(menu.Choice(
-            Glyphs.Open,
-            DesktopItemStr.WidgetsC_Shortcuts_Settings_OpenWith_Label.Text(),
-            [
-                (ItemClickMode.Double, DesktopItemStr.WidgetsC_Shortcuts_Settings_OpenWith_Double.Text()),
-                (ItemClickMode.Single, DesktopItemStr.WidgetsC_Shortcuts_Settings_OpenWith_Single.Text()),
-            ],
-            config.ClickMode,
-            value => config.ClickMode = value));
+        menu.Lines.Add(ItemMenuLines.OpenWith(menu, config.ClickMode, mode => config.ClickMode = mode));
     }
 
     /// <summary>
@@ -70,15 +63,10 @@ internal static class OwnIconMenu
 
         var lines = new List<SettingsLine>
         {
-            new SettingsCommand(DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_File.Text(), DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_File.Text(), Glyphs.File, () => _ = FolderBrowse.PickFileAsync(["*"], Set)),
+            // [S-20388] The address or the file in one box, Browse a file; a folder is Windows' other picker.
+            menu.Path(Glyphs.Link, DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLink.Text(), config.IsLayout ? string.Empty : config.Target,
+                config.SetTarget, TargetExamples, Refusal, chosen => _ = FolderBrowse.PickFileAsync(["*"], chosen), allowEmpty: false),
             new SettingsCommand(DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_Folder.Text(), DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_Folder.Text(), Glyphs.Folder, () => _ = FolderBrowse.PickAsync(Set)),
-            WidgetMenuLines.Ask(Glyphs.Link, DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLink.Text(), new WidgetTextAsk(
-                DesktopItemStr.WidgetsC_Shortcuts_Menu_ChangeTarget.Text().TrimEnd('…'),
-                TargetExamples,
-                Str.Common_Save.Text(),
-                Refusal,
-                Set,
-                Initial: config.IsLayout ? null : config.Target)),
             Locations(config, Set),
             SettingsLine.Separator,
             config.IsLayout
@@ -123,22 +111,9 @@ internal static class OwnIconMenu
         return WidgetMenuLines.Submenu(Glyphs.Folder, text, lines);
     }
 
-    /// <summary>[S-9507] The Name line: asked in place in its card ([S-2351]); the target's own name (or nothing) clears the label.</summary>
+    /// <summary>[S-9507] [S-20388] The name in its box; the target's own name (or nothing) clears the label.</summary>
     private static SettingsLine Name(WidgetMenuLines menu, DesktopItemConfig config)
-        => WidgetMenuLines.Ask(Glyphs.Rename, Str.Folder_ColName.Text(), new WidgetTextAsk(
-            Str.Folder_ColName.Text(),
-            OwnIconRules.DerivedName(config),
-            Str.Common_Save.Text(),
-            _ => null,
-            typed =>
-            {
-                if (OwnIconRules.Rename(config, typed))
-                {
-                    menu.Save();
-                }
-            },
-            Initial: OwnIconRules.Name(config),
-            AllowEmpty: true), OwnIconRules.Name(config));
+        => menu.Text(Glyphs.Rename, Str.Folder_ColName.Text(), OwnIconRules.Name(config), typed => OwnIconRules.Rename(config, typed), OwnIconRules.DerivedName(config));
 
     /// <summary>
     /// [S-9503] The Icon submenu: Picture… (the shell's picker over the picture types), Emoji… (one typed,

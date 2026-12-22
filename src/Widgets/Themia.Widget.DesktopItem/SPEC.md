@@ -213,7 +213,7 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   classic one at once, [S-5545]; both the icon's own, never the card's: no edit mode, no card menu), the keys and letters with the lease (Escape is the lease's own end, which keeps the
   selection), and drops onto it ([S-9508]). The card still takes the press for its lease ([S-800]). A
   preview acts on nothing. In edit mode every press is the card's.
-- **[S-9505]** Opening an own icon. **Open with** on its page is Double click (the default, as Windows'
+- **[S-9505]** Opening an own icon. **Open items with** ([S-20372]) on its page is Double click (the default, as Windows'
   desktop: the icon sits in the pointer's path and a stray click opening something is a hazard) or
   Single click. With Single a plain click opens it, never one with Ctrl or Shift held, which only
   selects, and a double-click opens nothing more; with Double a double-click opens the selection, as a
@@ -256,15 +256,18 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
 - **[S-9509]** The page lines ([S-3719], `DesktopItemModule.MenuLines`). A desktop item is what the
   desktop says it is: its one line is **Name lines** ([S-11204]). An own icon has every option there
   (`OwnIconMenu`): **Target** (the line the Set up button opens; it ends with what kind of thing it
-  opens now), a submenu of File… and Folder… (Windows' pickers), Web address or path… (typed and checked
+  opens now), a submenu of Web address or path ([S-20388]: a box with Browse, checked
   by `LaunchTargets` as it is typed; a refused one cannot be set and says why under the box; nothing is
-  corrected: a bare word is refused, never turned into `https://word`), Windows locations (by name, each
+  corrected: a bare word is refused, never turned into `https://word`), Folder… (Windows' folder picker), Windows locations (by name, each
   with Explorer's icon, the current one marked) and App layout… (made, then straight into its editor;
-  Edit layout… on one that is a layout, [S-1411]; off while the editor cannot open); **Name** (asked,
+  Edit layout… on one that is a layout, [S-1411]; off while the editor cannot open); **Name** (typed in its box,
   [S-9507]); **Icon** (Picture…, Emoji…, Automatic icon; the line ends with the emoji or the picture's
-  file name, [S-9503]); then **Name lines** and **Open with** (Double click, Single click, [S-9505]).
+  file name, [S-9503]); then **Name lines** and **Open items with** (Double click, Single click, [S-9505]).
   Setting a target clears a layout and the icon a dropped `.url` named; the name and the user's own
   icon stay.
+- **[S-20388]** **Its target and name are typed in their rows** (WR-128): the address or path in one box whose Browse is Windows' file
+  picker (root [S-20126]; a folder has its own picker, the line under it), the name in one box, emptied back to the target's
+  own. Tests `OwnIconMenuTests.S9509_S20388_`, `S9507_`.
 
 ## Previews, automation and view links
 

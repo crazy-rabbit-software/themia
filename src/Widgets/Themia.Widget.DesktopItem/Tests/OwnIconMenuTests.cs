@@ -52,7 +52,7 @@ public sealed class OwnIconMenuTests
         Assert.Equal(
             [
                 DesktopItemStr.WidgetsC_Shortcuts_Column_Target.Text(), Str.Folder_ColName.Text(), DesktopItemStr.WidgetsC_Shortcuts_Icon_Label.Text(), "-",
-                DesktopItemStr.DesktopItem_NameLines.Text(), DesktopItemStr.WidgetsC_Shortcuts_Settings_OpenWith_Label.Text(),
+                DesktopItemStr.DesktopItem_NameLines.Text(), Str.Items_OpenWith.Text(),
             ],
             lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));
         Assert.Empty(lines.StyleLines);
@@ -69,11 +69,11 @@ public sealed class OwnIconMenuTests
     }
 
     [Fact]
-    public void S9509_the_target_offers_a_file_a_folder_a_typed_address_the_windows_locations_and_an_app_layout()
+    public void S9509_S20388_the_target_offers_an_address_or_file_a_folder_the_windows_locations_and_an_app_layout()
         => Assert.Equal(
             [
-                DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_File.Text(), DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_Folder.Text(),
-                DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLink.Text(), DesktopItemStr.WidgetsC_Shortcuts_Settings_Locations.Text(), "-",
+                DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLink.Text(), DesktopItemStr.WidgetsC_Shortcuts_Settings_Pick_Folder.Text(),
+                DesktopItemStr.WidgetsC_Shortcuts_Settings_Locations.Text(), "-",
                 DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLayout.Text(),
             ],
             Target(Build(new DesktopItemConfig())).Children!.Select(l => l.IsSeparator ? "-" : l.Text));
@@ -101,9 +101,8 @@ public sealed class OwnIconMenuTests
         var built = Build(config);
 
         var line = Line(Target(built).Children!, DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLink.Text());
-        Assert.True(line.Asks);
-        Assert.Null(line.Action);
-        var ask = Assert.IsType<WidgetTextAsk>(line.Ask);
+        Assert.NotNull(Assert.IsType<SettingsAsk>(line).Browse);
+        var ask = Typed.Ask(line);
 
         Assert.NotNull(ask.Refuse("example"));
         Assert.NotNull(ask.Refuse("relative\\path"));
@@ -121,7 +120,7 @@ public sealed class OwnIconMenuTests
         var config = new DesktopItemConfig { Target = "https://b.example/" };
         var built = Build(config);
 
-        var ask = Assert.IsType<WidgetTextAsk>(Line(Target(built).Children!, DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLink.Text()).Ask);
+        var ask = Typed.Ask(Line(Target(built).Children!, DesktopItemStr.WidgetsC_Shortcuts_Menu_AddLink.Text()));
         Assert.Equal("https://b.example/", ask.Initial);
 
         ask.Done("https://b.example/");
@@ -188,9 +187,8 @@ public sealed class OwnIconMenuTests
         var line = Line(built.Lines.Lines, Str.Folder_ColName.Text());
 
         Assert.Equal("Bee", line.Value);
-        Assert.True(line.Asks);
-        Assert.Null(line.Action);
-        var ask = Assert.IsType<WidgetTextAsk>(line.Ask);
+        Assert.IsType<SettingsAsk>(line);
+        var ask = Typed.Ask(line);
         Assert.Equal("Bee", ask.Initial);
         Assert.Equal("b.example", ask.Placeholder);
         Assert.True(ask.AllowEmpty);
@@ -221,7 +219,7 @@ public sealed class OwnIconMenuTests
     {
         var config = new DesktopItemConfig { ClickMode = ItemClickMode.Double };
         var built = Build(config);
-        var options = Line(built.Lines.Lines, DesktopItemStr.WidgetsC_Shortcuts_Settings_OpenWith_Label.Text()).Children!;
+        var options = Line(built.Lines.Lines, Str.Items_OpenWith.Text()).Children!;
 
         Assert.All(options, o => Assert.IsType<SettingsRadio>(o));
         Assert.Equal([true, false], options.Select(o => o.Checked == true));
