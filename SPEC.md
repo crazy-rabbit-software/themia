@@ -16453,13 +16453,28 @@ host's one list it reads through `IWidgetHost.RecentFiles` (`Themia.App/Services
   shortcuts Windows writes on every open and Explorer's Home "Recent" is built from. The newest
   120 shortcuts by last write are resolved (`IShellLinkW` through `ShellFileOps.ResolveShortcut`,
   off the UI thread); a target that is not a fully qualified path, is a folder or is gone is left
-  out; a file reached by two shortcuts is listed once, newest first, at most 40. Each row: the
+  out; a file reached by two shortcuts is listed once, newest first, at most 40 (**[S-20251]** with its size and its
+  attributes, from the one look that says it is there: the table's Size and Cloud columns). Each row: the
   shell's icon (the shared `FileIcons`, a file glyph until it comes), the name, the folder's name
   and when ("2h"). A debug render never reads the user's list.
 - **[S-4843]** Live: one folder watch on Recent Items for every widget, started with the first and
   disposed with the last; a read is single-flight and runs once more for a change during it. A
   failed read keeps the last list; none at all says the list could not be read. A minute tick keeps
   "2h" honest.
+
+## A query of files (FILE-QUERY)
+
+What the File query widget (a kind of the Folder family, `src/Widgets/Themia.Widget.Folder`, its SPEC.md) asks of the host:
+the files whose names match, in the folders the user chose (owner, 2026-12-22: "add a widget with which you can show a query
+of files. like all pptx files for example."). The query is the SDK's (`Themia.Sdk/Files/FileQuery.cs`), tests `FileQueryTests`.
+
+- **[S-20260]** The patterns, as typed: split at `;`, matched on the file's name alone with Windows' wildcards (`*`, `?`,
+  `*.*` every file), case ignored, each kept once; an extension typed alone (`.pptx`) is `*.pptx`. A typed text is a trust
+  boundary: nothing typed, a character no file name can hold (a path is no pattern), more than 20 patterns or 400 characters
+  is refused with its reason (`FilePatterns.Parse`), never thrown, never corrected.
+- **[S-20261]** The query (`FileQuery.Create`): at most 12 folders, each a full path by the Folder's own rule (`FolderPath`),
+  a folder within another left out where the folders below are looked in too (its files would stand twice); null while it
+  lacks a folder or a pattern. Queries that find the same have one key, whatever their order and case, and share one search.
 
 ## Recycle Bin (RECYCLE-BIN)
 
