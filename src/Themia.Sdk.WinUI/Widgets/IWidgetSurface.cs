@@ -78,6 +78,21 @@ public interface IWidgetSurface
     }
 
     /// <summary>
+    /// [S-13012] [S-20162] Roll the placed widget up to its head, or let it down (its config an <c>IHeaded</c>): on every
+    /// layout of its view, each keeping its open box; no undo step. The head base's own ask (<c>HeadFrame</c>), nothing elsewhere.
+    /// </summary>
+    void RollUp(bool rolledUp)
+    {
+        // ignore: a host without a desktop (a debug render) rolls nothing
+    }
+
+    /// <summary>[S-20163] A rolled-up widget stands open for now, or that ends: never stored.</summary>
+    void Peek(bool open)
+    {
+        // ignore: as above
+    }
+
+    /// <summary>
     /// [S-873] Paint nothing, or paint again: the card drops its fill, border and content, so the
     /// wallpaper shows where it stood. For a widget that has nothing
     /// to show right now (music with nothing playing). Edit mode always shows it, so a hidden widget

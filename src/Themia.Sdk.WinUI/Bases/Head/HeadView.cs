@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Items;
@@ -14,20 +15,51 @@ namespace Themia.Sdk.WinUI.Bases.Head;
 
 /// <summary>
 /// [S-18800] [S-18803] The head base's view: the fence's title bar as it was built, for every kind that has one (fence, folder,
-/// contacts, email, tasks; owner, 2026-12-17, WR-108). One row on the card's top edge, its height the kind's
+/// contacts, email, tasks and every list since; owner, 2026-12-17, WR-108). A kind never places one: its <see cref="HeadFrame"/>
+/// does, on the card's top edge or its foot ([S-20290]). One row, its height the kind's
 /// (<see cref="HeadLayout.Height"/>, a fence's its display's grid rows): the title in Body Strong at the 12 side inset, cut with
-/// an ellipsis, the kind's own parts after it (<see cref="Trail"/>: a fence's count and chevron, a folder's ring, git badge
+/// an ellipsis, the kind's own parts after it (<see cref="Trail"/>: a folder's ring, git badge
 /// and buttons), the search icon at its right end with its glyph on the inset, a hairline at its foot. The icon turns the
 /// head into the search input: the one inline box (<see cref="InlineBox"/>) stands in the title's own box, in its type, so the
 /// row keeps its height and nothing under it moves ([S-13950]), and the icon into the cross that ends it ([S-20110]); Escape, the cross or a box left empty closes it and
 /// empties the search (<see cref="HeadSearch"/>). The same box renames the title where the kind lets it (<see cref="Rename"/>).
 /// The sources' state (the kit's problem glyph and ring) stands in the row before the search icon (<see cref="KitStatus"/>),
-/// the title ending before it.
+/// the title ending before it. [S-20160] A widget that rolls up has a chevron at the end of the parts and, rolled up, an overview
+/// of what it holds in the parts' place ([S-20165]). [S-20295] Each part stands right with the search left out
+/// (<see cref="Searchable"/>): the row then ends with its last part, that part's glyph on the inset.
 /// </summary>
 public sealed partial class HeadView : Grid, IStatusRoom
 {
     private readonly TextBlock _title = Family.Text(FamilyType.BodyStrong);
     private readonly Border _trail = new() { VerticalAlignment = VerticalAlignment.Center };
+
+    /// <summary>Everything between the title and the search icon: the overview or the kind's parts, then the chevron.</summary>
+    private readonly StackPanel _tail = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+
+    /// <summary>[S-20165] The rolled-up head's overview: small icons, or a glyph and a number.</summary>
+    private readonly StackPanel _overview = new()
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = HeadOverview.Gap,
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(HeadLayout.PartGap, 0, HeadLayout.PartGap - HeadLayout.ButtonOverhang, 0),
+        Visibility = Visibility.Collapsed,
+    };
+
+    /// <summary>[S-20160] Up while the widget is open, down while it is rolled up; none on one that does not roll up.</summary>
+    private readonly FontIcon _chevron = Family.Glyph(Glyphs.ChevronUp, FamilyShape.Icon, ColourRole.TextSecondary);
+
+    /// <summary>[S-20295] Where the kit's status stands in a head without the search icon: the row's end, over nothing.</summary>
+    private readonly Border _edge = new()
+    {
+        Width = FamilyShape.Hairline,
+        Height = FamilyShape.Icon,
+        HorizontalAlignment = HorizontalAlignment.Right,
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(0, 0, -FamilySpace.S2, 0),
+        IsHitTestVisible = false,
+        Visibility = Visibility.Collapsed,
+    };
     private readonly Border _search;
     private readonly FontIcon _glyph;
     private readonly Rectangle _divider = new() { Height = FamilyShape.Hairline, VerticalAlignment = VerticalAlignment.Bottom };
@@ -49,18 +81,27 @@ public sealed partial class HeadView : Grid, IStatusRoom
         _title.VerticalAlignment = VerticalAlignment.Center;
         _title.TextTrimming = TextTrimming.CharacterEllipsis;
         _title.TextWrapping = TextWrapping.NoWrap;
-        _title.DoubleTapped += (_, args) =>
+        DoubleTapped += (_, args) =>
         {
-            if (Renames is { } rename && _box is null)
+            if (Renames is { } rename && _box is null && !InButton(args.OriginalSource))
             {
                 args.Handled = true;
+                TakesBack?.Invoke();
                 rename();
             }
         };
         Children.Add(_title);
 
-        SetColumn(_trail, 1);
-        Children.Add(_trail);
+        _chevron.Width = FamilyShape.LineButton;
+        _chevron.VerticalAlignment = VerticalAlignment.Center;
+        _chevron.Visibility = Visibility.Collapsed;
+        _tail.Children.Add(_overview);
+        _tail.Children.Add(_trail);
+        _tail.Children.Add(_chevron);
+        SetColumn(_tail, 1);
+        Children.Add(_tail);
+        SetColumnSpan(_edge, 3);
+        Children.Add(_edge);
 
         _search = ToolLine.Button(_state.Glyph, Str.Kit_HeadSearch.Text(), Press);
         _search.PointerPressed += (_, _) => _state.Down();
@@ -95,7 +136,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     public FrameworkElement SearchButton => _search;
 
     /// <summary>
-    /// The kind's own parts after the title (a fence's count and chevron, a folder's <see cref="LineParts"/>), standing
+    /// The kind's own parts after the title (a folder's <see cref="LineParts"/>), standing
     /// before the search icon. A <see cref="LineParts"/> folds to the row's width as on a tool line, the title cut last.
     /// </summary>
     public FrameworkElement? Trail
@@ -134,7 +175,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// cards (<see cref="HeadLayout.SideInset"/>). False (the default): the fence's 12 inset. A list's head follows its list
     /// (<see cref="Over"/>).
     /// </summary>
-    private bool EdgeToEdge
+    internal bool EdgeToEdge
     {
         get => _edgeToEdge;
         set
@@ -163,22 +204,186 @@ public sealed partial class HeadView : Grid, IStatusRoom
         list.GroundsChanged += () => EdgeToEdge = list.Apart;
     }
 
-    /// <summary>The hairline at the row's foot (a rolled-up fence has none).</summary>
-    public bool Divided
-    {
-        set => _divider.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    /// <summary>Whether the search icon is there (a picture of a fence still drawing its sample shows it too).</summary>
-    public bool Searchable
+    /// <summary>[S-20167] What the widget stands on: on no card the head has no hairline (<see cref="HeadLayout.Divided"/>).</summary>
+    internal WidgetGround Ground
     {
         set
         {
+            _ground = value;
+            Divide();
+        }
+    }
+
+    private WidgetGround _ground;
+
+    /// <summary>[S-20290] The head stands on the card's foot: its hairline is on its upper edge, between it and the body over it.</summary>
+    internal bool AtFoot
+    {
+        set => _divider.VerticalAlignment = value ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+    }
+
+    /// <summary>
+    /// [S-20160] How the widget stands: rolled up to this head (its overview shown, the kind's own parts not: they act on what
+    /// is not there), open, or null for one that does not roll up (no chevron). Set by <see cref="HeadRoll"/>.
+    /// </summary>
+    internal bool? Rolled
+    {
+        set
+        {
+            if (_rolled == value)
+            {
+                return;
+            }
+
+            _rolled = value;
+            _chevron.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
+            _chevron.Glyph = value == true ? Glyphs.ChevronDown : Glyphs.ChevronUp;
+            _trail.Visibility = value == true ? Visibility.Collapsed : Visibility.Visible;
+            Divide();
+            DrawOverview();
+            InvalidateMeasure();
+        }
+    }
+
+    private bool? _rolled;
+
+    private void Divide() => _divider.Visibility = HeadLayout.Divided(_ground, _rolled == true) ? Visibility.Visible : Visibility.Collapsed;
+
+    // ---- the overview ([S-20165]) -------------------------------------------------------------------
+
+    /// <summary>What the overview is of, told whether or not it is shown: drawn as the widget rolls up.</summary>
+    private Action? _draw;
+
+    /// <summary>What the overview was last drawn for: the same again draws nothing.</summary>
+    private string _drawn = string.Empty;
+
+    /// <summary>The overview is icons (fitted one by one), not a number.</summary>
+    private bool _icons;
+
+    /// <summary>
+    /// [S-20165] The overview as some of the contents' icons, no names: <paramref name="keys"/> what they are of, in the widget's
+    /// order, <paramref name="icon"/> one of them at the side given. Drawn only while the widget is rolled up; as many whole
+    /// ones as the head has room for.
+    /// </summary>
+    public void Overview(IReadOnlyList<string> keys, Func<int, double, FrameworkElement> icon)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        ArgumentNullException.ThrowIfNull(icon);
+        _draw = () =>
+        {
+            var count = Math.Min(keys.Count, HeadOverview.Most);
+            if (Fresh("icons\n" + string.Join('\n', keys.Take(count)), icons: true))
+            {
+                for (var i = 0; i < count; i++)
+                {
+                    _overview.Children.Add(icon(i, HeadOverview.Icon));
+                }
+            }
+        };
+        DrawOverview();
+    }
+
+    /// <summary>
+    /// [S-20165] The overview as a number led by <paramref name="glyph"/>, <paramref name="words"/> its tip ("3 unread"); nothing
+    /// while the number is 0 or not known (null). Shown only while the widget is rolled up.
+    /// </summary>
+    public void Overview(string glyph, int? number, Func<int, string> words)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        _draw = () =>
+        {
+            var shown = number is > 0 ? number.Value : 0;
+            var tip = shown > 0 ? words(shown) : string.Empty;
+            if (Fresh($"{glyph}\n{shown}\n{tip}", icons: false) && shown > 0)
+            {
+                var text = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, LocaleFormat.Integer(shown));
+                text.VerticalAlignment = VerticalAlignment.Center;
+                _overview.Children.Add(Family.Glyph(glyph, HeadOverview.Icon, ColourRole.TextSecondary));
+                _overview.Children.Add(text);
+                ToolTipService.SetToolTip(_overview, tip);
+            }
+        };
+        DrawOverview();
+    }
+
+    private void DrawOverview()
+    {
+        if (_rolled == true && _draw is { } draw)
+        {
+            draw();
+        }
+        else
+        {
+            Fresh(string.Empty, icons: false);
+        }
+    }
+
+    private bool Fresh(string of, bool icons)
+    {
+        if (string.Equals(_drawn, of, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        (_drawn, _icons) = (of, icons);
+        _overview.Children.Clear();
+        ToolTipService.SetToolTip(_overview, null);
+        InvalidateMeasure();
+        return true;
+    }
+
+    /// <summary>[S-20165] The overview fitted to the <paramref name="room"/> it shares with the title: whole icons, or the whole number.</summary>
+    private void FitOverview(double room)
+    {
+        var shown = false;
+        if (_overview.Children.Count > 0 && _icons)
+        {
+            var count = HeadOverview.Icons(room, TitleWidth(), _overview.Children.Count);
+            for (var i = 0; i < _overview.Children.Count; i++)
+            {
+                var visibility = i < count ? Visibility.Visible : Visibility.Collapsed;
+                if (_overview.Children[i].Visibility != visibility)
+                {
+                    _overview.Children[i].Visibility = visibility;
+                }
+            }
+
+            shown = count > 0;
+        }
+        else if (_overview.Children.Count > 0)
+        {
+            var width = HeadOverview.Gap;
+            foreach (var part in _overview.Children)
+            {
+                part.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+                width += part.DesiredSize.Width;
+            }
+
+            shown = HeadOverview.Fits(room, TitleWidth(), width);
+        }
+
+        var stands = shown ? Visibility.Visible : Visibility.Collapsed;
+        if (_overview.Visibility != stands)
+        {
+            _overview.Visibility = stands;
+        }
+    }
+
+    /// <summary>[S-20295] Whether the head searches (owner, 2026-12-22: "not all of the headers have to implement search"): its icon there or not.</summary>
+    public bool Searchable
+    {
+        get => _search.Visibility == Visibility.Visible;
+        set
+        {
             _search.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+            _edge.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
             if (!value)
             {
                 CloseSearch();
             }
+
+            InvalidateMeasure();
+            KitStatus.Ask(this);
         }
     }
 
@@ -195,6 +400,12 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     /// <summary>Enter or Down in the search: the first item found takes the cursor (the kind's; null: nothing).</summary>
     public Action? PickFirst { get; set; }
+
+    /// <summary>The search or the rename box came or went (<see cref="HeadRoll"/>: a rolled-up widget opens for its search).</summary>
+    internal event Action? BoxChanged;
+
+    /// <summary>[S-20164] A double-click that renames: the click before it rolled the widget, taken back (<see cref="HeadRoll"/>).</summary>
+    internal Action? TakesBack { get; set; }
 
     /// <summary>The text input the surface must hand over while a box has the keys (<c>IWidgetSurface.RequestTextInput</c>).</summary>
     public Action<bool>? Keys { get; set; }
@@ -224,7 +435,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// </summary>
     public void OpenSearch(string text, bool takeKeys)
     {
-        if (_renamed is null && _state.OpenIt())
+        // [S-20290] A hidden head has no box to type in.
+        if (Visibility == Visibility.Visible && _renamed is null && _state.OpenIt())
         {
             ShowSearch(text, takeKeys);
         }
@@ -310,7 +522,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     public void Rename(string current, Action<string?> done, bool takeKeys = true)
     {
         ArgumentNullException.ThrowIfNull(done);
-        if (_renamed is not null)
+        if (_renamed is not null || Visibility != Visibility.Visible)
         {
             return;
         }
@@ -363,6 +575,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             box.TakeKeys();
         }
+
+        BoxChanged?.Invoke();
     }
 
     /// <summary>The title back in its place, the keys let go.</summary>
@@ -373,6 +587,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _box = null;
             box.StandOut();
             Keys?.Invoke(false);
+            BoxChanged?.Invoke();
         }
 
         SaySearch();
@@ -415,12 +630,35 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-18800] The kit's status stands in the row before the search icon; the title ends before it.</summary>
     public void StatusRoom(double width)
     {
-        KitStatus.Before(this, width > 0 ? _search : null);
-        var margin = new Thickness(0, 0, double.IsFinite(width) ? Math.Max(0, width) : 0, 0);
-        if (_trail.Margin != margin)
+        // [S-20294] A hidden head takes no status: the list under it does.
+        if (Visibility != Visibility.Visible)
         {
-            _trail.Margin = margin;
+            return;
         }
+
+        KitStatus.Before(this, width > 0 ? Searchable ? _search : _edge : null);
+        var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
+        if (_statusRoom != room)
+        {
+            _statusRoom = room;
+            InvalidateMeasure();
+        }
+    }
+
+    private double _statusRoom;
+
+    /// <summary>Whether a press landed on one of the row's buttons: its own, never the title's double-click.</summary>
+    private bool InButton(object source)
+    {
+        for (var node = source as DependencyObject; node is not null && !ReferenceEquals(node, this); node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
+        {
+            if (ReferenceEquals(node, _search) || ReferenceEquals(node, _trail))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>[S-6710] A trail of line parts folds to the row's width as a tool line's does; the gap before the icon follows the trail's end.</summary>
@@ -428,16 +666,32 @@ public sealed partial class HeadView : Grid, IStatusRoom
     {
         var overhang = HeadLayout.Overhang(_edgeToEdge);
         var search = _search.Visibility == Visibility.Visible ? FamilyShape.LineButton - overhang : 0;
+        var chevron = _rolled is null ? 0 : FamilyShape.LineButton;
+        var endsInButton = _rolled is not null || Trail is LineParts { EndsInButton: true };
+
+        // [S-20295] Without the search icon the last part ends the row, a button's glyph on the inset as the icon's would be.
+        var tail = new Thickness(0, 0, _statusRoom > 0 || search > 0 || !endsInButton ? _statusRoom : -overhang, 0);
+        if (_tail.Margin != tail)
+        {
+            _tail.Margin = tail;
+        }
+
+        var free = availableSize.Width - Padding.Left - Padding.Right - search - tail.Right - chevron;
+        if (double.IsFinite(free))
+        {
+            FitOverview(Math.Max(0, free - _overview.Margin.Right));
+        }
+
         if (Trail is LineParts parts && double.IsFinite(availableSize.Width))
         {
             // The parts end before the search icon, not on the inset: a last button keeps the padding a tool line lets run past
             // it, a last label the gap before the icon, both the overhang; uncounted, the title was cut beside a part that stayed.
-            var room = availableSize.Width - Padding.Left - Padding.Right - search - _trail.Margin.Right - HeadLayout.ButtonOverhang;
-            parts.Fold(Math.Max(0, room), TitleWidth());
+            parts.Fold(Math.Max(0, free - HeadLayout.ButtonOverhang), TitleWidth());
         }
 
-        var afterButton = Trail is LineParts { EndsInButton: true };
-        var hasTrail = Trail is { Visibility: Visibility.Visible } trail && (trail is not LineParts lp || lp.Any);
+        // The chevron stands in a line button's box, right beside the icon as a button does.
+        var afterButton = _rolled is not null || Trail is LineParts { EndsInButton: true };
+        var hasTrail = _rolled is not null || Trail is { Visibility: Visibility.Visible } trail && (trail is not LineParts lp || lp.Any);
         var gap = hasTrail ? HeadLayout.GapBeforeSearch(afterButton) : HeadLayout.PartGap - HeadLayout.ButtonOverhang;
         var margin = new Thickness(Math.Max(0, gap), 0, -overhang, 0);
         if (_search.Margin != margin)

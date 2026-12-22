@@ -458,11 +458,6 @@ internal sealed class NoFences : IDesktopFences
 
     public string? DesktopFolder => null;
 
-    public void RollUp(string fenceId, bool rolledUp)
-    {
-        // ignore: a render writes no state
-    }
-
     public void Scroll(string fenceId, int rows)
     {
         // ignore: a render writes no state

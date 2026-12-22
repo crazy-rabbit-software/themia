@@ -1,0 +1,334 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Themia.App.Shell;
+using Themia.App.Widgets;
+using Themia.Core.Geometry;
+using Themia.Core.Localization;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Kit;
+
+namespace Themia.Sdk.WinUI.Bases.Head;
+
+/// <summary>
+/// [S-20290]..[S-20295] The head and the body of a widget that has one, laid in one place: the kind's view hands its body in
+/// (<see cref="Add"/>, <see cref="Message"/>) and holds this alone. It stands on the card's edges (<see cref="ListEdge"/>, or
+/// where the view owns its top edge) with the head on the top edge, on the foot edge or not at all, as
+/// <see cref="HeadConfig.Place"/> says, rolls up (<see cref="HeadRoll"/>), renames the title of a kind with no name of its own
+/// (<see cref="Titled"/>) and moves the kit's status into the head, or to the list under it while the head is hidden.
+/// </summary>
+/// <example>
+/// A list's view: <c>_frame.Over(list)</c> in the constructor, <c>Children.Add(_frame)</c>, then <c>_status.Place(this)</c>;
+/// <c>_frame.Attach(surface)</c>, <c>_frame.Show(config.Head)</c> first in every Attach and ApplyConfig, <c>_frame.Size(area)</c> in
+/// ApplySize, <c>_frame.Actions</c> on the card's menu, <c>_frame.Detach()</c>.
+/// </example>
+public sealed partial class HeadFrame : Grid
+{
+    private readonly HeadRoll _roll;
+    private readonly RowDefinition _first = new();
+    private readonly RowDefinition _second = new();
+
+    private IWidgetSurface? _surface;
+    private HeadConfig _config = new();
+    private ItemList? _items;
+    private KitList? _rows;
+    private Func<string>? _byDefault;
+    private Func<string>? _title;
+    private Action<string>? _retitle;
+    private double _band = HeadLayout.NaturalBand;
+
+    /// <param name="ownsTopEdge">The kind's view owns the card's top edge (<see cref="IWidgetTopEdge"/>, a fence): the card adds no inset over it to take back.</param>
+    /// <param name="held">What else keeps a widget open for now open (a fence: a drag of the desktop's icons).</param>
+    public HeadFrame(bool ownsTopEdge = false, Func<bool>? held = null)
+    {
+        if (!ownsTopEdge)
+        {
+            ListEdge.Apply(this);
+        }
+
+        RowDefinitions.Add(_first);
+        RowDefinitions.Add(_second);
+        Children.Add(Body);
+        Children.Add(Head);
+        _roll = new HeadRoll(this, held);
+        _roll.BodyChanged += () => GroundsChanged?.Invoke();
+        Head.Keys = on => _surface?.RequestTextInput(on);
+        Place();
+    }
+
+    /// <summary>The head: its title, parts, search and overview are the kind's to fill.</summary>
+    public HeadView Head { get; } = new();
+
+    /// <summary>Everything beside the head.</summary>
+    public Grid Body { get; } = new();
+
+    /// <summary>[S-20160] Rolled up and at rest: the body is not drawn.</summary>
+    public bool RolledUp => _roll.BodyHidden;
+
+    /// <summary>[S-20164] Whether the widget stands in its head alone now, its card perhaps still gliding there: its body takes no keys.</summary>
+    public bool TakesNoKeys => RollUps.IsUp(_config);
+
+    /// <summary>The body went, came back or moved: a view whose items stand on cards of their own tells its grounds again.</summary>
+    public event Action? GroundsChanged;
+
+    // ---- what a kind hands in -------------------------------------------------------------------------
+
+    /// <summary>A part of the body: the kind's list, its editor, its grid.</summary>
+    public void Add(UIElement part) => Body.Children.Add(part);
+
+    /// <summary>
+    /// [S-18801] The kind's message (its state panel, the message base in place of its list) in the body: it lifts itself onto a card's top
+    /// edge, which here is the body's (<see cref="HeadView.Under"/>).
+    /// </summary>
+    public void Message(FrameworkElement state)
+    {
+        HeadView.Under(state);
+        Add(state);
+    }
+
+    /// <summary>
+    /// The item base's list as the body: under the head it leaves the status to it, and the head follows whether its items stand
+    /// apart ([S-20061]).
+    /// </summary>
+    public void Over(ItemList list)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        _items = list;
+        list.Margin = default;
+        Head.Over(list);
+        Add(list);
+        GiveStatus();
+    }
+
+    /// <summary>The kit's list as the body.</summary>
+    public void Over(KitList list)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        _rows = list;
+        list.UnderLine = true;
+        Add(list);
+        GiveStatus();
+    }
+
+    /// <summary>
+    /// [S-20300] [S-18802] The title is the user's own word for the widget, <paramref name="byDefault"/> (the kind's label) while they gave it none; it
+    /// is renamed in place and by the card's menu. <paramref name="title"/> and <paramref name="keep"/>: where the kind's config
+    /// holds it; left out, the head's own (<see cref="HeadConfig.Title"/>).
+    /// </summary>
+    public void Titled(Func<string> byDefault, Func<string>? title = null, Action<string>? keep = null)
+    {
+        ArgumentNullException.ThrowIfNull(byDefault);
+        (_byDefault, _title, _retitle) = (byDefault, title, keep);
+        Head.Renames = Rename;
+        Retitle();
+    }
+
+    /// <summary>[S-18802] Open the title's rename box; Enter or a click elsewhere keeps it, Escape takes it back.</summary>
+    public void Rename()
+    {
+        if (_byDefault is not { } byDefault)
+        {
+            return;
+        }
+
+        var live = _surface is { IsPreview: false };
+        Head.Rename(HeadLayout.Title(OwnTitle, byDefault()), kept =>
+        {
+            if (kept is not null && live)
+            {
+                var clean = HeadLayout.CleanTitle(kept, byDefault());
+                if (_retitle is { } keep)
+                {
+                    keep(clean);
+                }
+                else
+                {
+                    _config.Title = clean;
+                }
+
+                _surface?.RequestSave();
+            }
+
+            Retitle();
+        }, takeKeys: live);
+    }
+
+    private string OwnTitle => _title is { } own ? own() : _config.Title;
+
+    /// <summary>The title again: the config was given, the words changed, or what the kind calls itself did (a feed's own name).</summary>
+    public void Retitle()
+    {
+        if (_byDefault is { } byDefault)
+        {
+            Head.Title = HeadLayout.Title(OwnTitle, byDefault());
+        }
+    }
+
+    /// <summary>[S-20164] The head's own lines for the card's menu: Rename (of a title that is the user's word), Roll up or Unroll; none while it is hidden.</summary>
+    public IReadOnlyList<WidgetAction> Actions
+        => _config.Place == HeadPlace.Hidden ? []
+            : [.. _byDefault is null ? (WidgetAction[])[] : [new WidgetAction(Glyphs.Rename, Str.Common_Rename.Text(), Rename)], .. _roll.Actions];
+
+    // ---- the view's life ------------------------------------------------------------------------------
+
+    /// <summary>The view is on a card: hear the head's gestures.</summary>
+    public void Attach(IWidgetSurface? surface)
+    {
+        _surface = surface;
+        _roll.Attach(surface);
+    }
+
+    /// <summary>The view leaves its card: what the head held open is closed, a rename kept as it was.</summary>
+    public void Detach()
+    {
+        _roll.Detach();
+        Head.EndRename(null);
+        Head.CloseSearch();
+        _surface = null;
+    }
+
+    /// <summary>The head as the config has it now: before the kind draws, on every attach and config change.</summary>
+    public void Show(HeadConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var moved = config.Place != _place;
+        _config = config;
+        if (moved)
+        {
+            _place = config.Place;
+            if (_place == HeadPlace.Hidden)
+            {
+                Head.EndRename(null);
+                Head.CloseSearch();
+            }
+
+            Place();
+        }
+
+        Retitle();
+        _roll.Show(config);
+        if (moved)
+        {
+            GroundsChanged?.Invoke();
+        }
+    }
+
+    /// <summary>The words again in the language now current.</summary>
+    public void Relabel()
+    {
+        Head.Relabel();
+        Retitle();
+    }
+
+    /// <summary>[S-20167] [S-20054] What the widget stands on: the head's hairline and the item list's cards follow.</summary>
+    public WidgetGround Ground
+    {
+        set
+        {
+            Head.Ground = value;
+            if (_items is { } items)
+            {
+                items.Ground = value;
+            }
+        }
+    }
+
+    /// <summary>
+    /// [S-19904] [S-20217] Whether the body's items stand on cards of their own: the head then runs edge to edge. An item list handed to
+    /// <see cref="Over(ItemList)"/> says so itself; a kind whose items are no such list (a fence, a folder) tells it here.
+    /// </summary>
+    public bool Apart
+    {
+        set => Head.EdgeToEdge = value;
+    }
+
+    // ---- the layout ([S-20290]) ------------------------------------------------------------------------
+
+    private HeadPlace _place;
+
+    /// <summary>[S-20290] The head's row first, last or none; the body has the rest.</summary>
+    private void Place()
+    {
+        var foot = _place == HeadPlace.Bottom;
+        (_first.Height, _second.Height) = foot ? (new GridLength(1, GridUnitType.Star), GridLength.Auto) : (GridLength.Auto, new GridLength(1, GridUnitType.Star));
+        SetRow(Head, foot ? 1 : 0);
+        SetRow(Body, foot ? 0 : 1);
+        Head.AtFoot = foot;
+        Head.Visibility = _place == HeadPlace.Hidden ? Visibility.Collapsed : Visibility.Visible;
+        GiveStatus();
+    }
+
+    /// <summary>[S-20294] The status stands in the head; with none shown, at the list's top end, as every list without a head has it.</summary>
+    private void GiveStatus()
+    {
+        var hidden = _place == HeadPlace.Hidden;
+        if (hidden)
+        {
+            KitStatus.Before(Head, null);
+        }
+
+        if (_items is { } items)
+        {
+            items.TakesStatus = hidden;
+        }
+
+        if (_rows is { } rows)
+        {
+            rows.TakesStatus = hidden;
+            KitStatus.Ask(rows);
+        }
+
+        KitStatus.Ask(Head);
+    }
+
+    /// <summary>[S-18801] The card's slot <paramref name="card"/>: the head's band laid in its whole cells, and the slot left to the body, what the kind plans on.</summary>
+    public WidgetArea Size(WidgetArea card)
+    {
+        var scale = XamlRoot?.RasterizationScale ?? 1;
+        Band = HeadLayout.Height(card.Grid(scale));
+        return HeadLayout.Body(card, scale, _place);
+    }
+
+    /// <summary>The head's height; a fence's its display's title rows.</summary>
+    public double Band
+    {
+        set
+        {
+            if (double.IsFinite(value) && value > 0)
+            {
+                _band = value;
+                Head.Band = Math.Min(value, _room);
+            }
+        }
+    }
+
+    /// <summary>[S-14315] The height the card gives, as the last measure was given it: the head is never cut by its own card.</summary>
+    private double _room = double.PositiveInfinity;
+
+    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
+    {
+        _room = availableSize.Height > 0 ? availableSize.Height : double.PositiveInfinity;
+        Head.Band = Math.Min(_band, _room);
+        return base.MeasureOverride(availableSize);
+    }
+
+    /// <summary>[S-20290] Whether the card is down to its head.</summary>
+    internal bool AtHead => ActualHeight <= Head.Height + 1;
+
+    /// <summary>
+    /// [S-16640] The boxes <paramref name="body"/> draws of its own cards, in the view's DIPs: under the head where that stands on
+    /// top, none while the widget is rolled up.
+    /// </summary>
+    public IReadOnlyList<DipRect>? Grounds(IReadOnlyList<DipRect>? body)
+    {
+        if (body is null || RolledUp)
+        {
+            return body is null ? null : [];
+        }
+
+        var top = Margin.Top + (_place == HeadPlace.Top ? Head.Height : 0);
+        return [.. body.Select(r => new DipRect(r.X, r.Y + top, r.Width, r.Height))];
+    }
+}

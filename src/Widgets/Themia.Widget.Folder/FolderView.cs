@@ -32,7 +32,7 @@ namespace Themia.App.Widgets;
 /// </para>
 /// </summary>
 internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwnsDrags, IWidgetSurfaceAware,
-    IWidgetSizeAware, IWidgetKeys, IWidgetContextActions
+    IWidgetSizeAware, IWidgetKeys, IWidgetContextActions, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => _source.Opens;
@@ -98,6 +98,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _ticker = ticker;
+        _frame.Attach(_surface);
 
         _source.Preview = _surface?.IsPreview == true;
         _links.Join(_surface?.Links);
@@ -118,9 +119,14 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
         PublishTitle();
     }
 
+    /// <inheritdoc />
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as FileListConfig ?? _config;
+
+        _frame.Show(_config.Head);
 
         if (_source.Apply(_config))
         {
@@ -147,6 +153,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
 
         _detached = true;
         _widgetHost.FileClipboard.Changed -= OnClipboardChanged;
+        _frame.Detach();
         _status.Detach();
 
         _source.Changed -= Render;
@@ -227,7 +234,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
     }
 
     /// <summary>[S-18820] The head's title: what is listed.</summary>
-    private void PublishTitle() => _line.Title = _source.Title;
+    private void PublishTitle() => Head.Title = _source.Title;
 
     /// <summary>Change the config from the widget itself (a menu, a line button) and save it.</summary>
     private void Edit(Action<FileListConfig> change)

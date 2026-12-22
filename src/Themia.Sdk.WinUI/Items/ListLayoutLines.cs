@@ -1,5 +1,7 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Core.Model;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI.Kit;
 
@@ -54,6 +56,32 @@ public static class ListLayoutLines
             {
                 lines.Add(ItemMenuLines.Parts(menu, shows, parts!, partName, details: details));
             }
+        }
+    }
+
+    /// <summary>
+    /// [S-20293] [S-20161] [S-10914] The head's lines, on the Layout tab after the kind's own (the host adds them, no kind does): where it stands (Top, Bottom, Hidden; "Title bar",
+    /// never "Header", which is a widget of its own), whether a click on it rolls the widget up (greyed with why while it is
+    /// hidden), and, while that is on, whether the pointer opens a rolled-up one. Each is a shared setting (the page of
+    /// several).
+    /// </summary>
+    public static void Head(WidgetMenuLines menu, IHeaded config)
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(config);
+        var head = config.Head;
+        var hidden = head.Place == HeadPlace.Hidden;
+        menu.StyleLines.Add(WidgetMenuLines.Shared(SharedSettings.HeadPlacement, menu.Choice(
+            Glyphs.HeaderBottom,
+            Str.Kit_HeadPlace.Text(),
+            [(HeadPlace.Top, Str.Kit_HeadPlaceTop.Text()), (HeadPlace.Bottom, Str.Kit_HeadPlaceBottom.Text()), (HeadPlace.Hidden, Str.Kit_HeadPlaceHidden.Text())],
+            head.Place,
+            place => RollUps.Stand(head, place))));
+        var roll = menu.Toggle(Glyphs.ChevronUp, Str.Kit_HeadRollUpOnClick.Text(), head.RollUp && !hidden, on => RollUps.Allow(head, on));
+        menu.StyleLines.Add(WidgetMenuLines.Shared(SharedSettings.HeadRollUp, hidden ? roll with { Disabled = true, Why = Str.Kit_HeadHiddenWhy.Text() } : roll));
+        if (RollUps.Rolls(head))
+        {
+            menu.StyleLines.Add(WidgetMenuLines.Shared(SharedSettings.HeadPeek, menu.Toggle(Glyphs.Mouse, Str.Kit_HeadPeek.Text(), head.HoverPeek, on => head.HoverPeek = on)));
         }
     }
 }

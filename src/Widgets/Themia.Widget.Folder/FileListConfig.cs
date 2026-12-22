@@ -68,7 +68,7 @@ public enum FileListUse
 /// extensions, the click that opens. One view draws them all (<c>FolderView</c>); a kind adds only what says which files.
 /// A style ignores the fields it does not use, and its page shows only its own ([S-4122]).
 /// </summary>
-public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>, IListLayout, IListDensity, IListIcons, IListTitles, IHasParts<FolderPart>
+public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<FolderSetting>, IListLayout, IListDensity, IListIcons, IListTitles, IHasParts<FolderPart>, IHeaded
 {
     /// <summary>A new one's density and columns, which are its kind's own.</summary>
     protected FileListConfig()
@@ -76,6 +76,9 @@ public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<Fol
         Density = NewDensity;
         Columns = [.. NewColumns];
     }
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-20250] What its source lets the user do.</summary>
     [JsonIgnore]
@@ -252,6 +255,7 @@ public abstract class FileListConfig : WidgetConfig, IStyled, IShownSettings<Fol
         copy.Columns = [.. Columns ?? []];
         copy.HiddenParts = [.. HiddenParts ?? []];
         copy.ColumnTitles = ColumnTitles;
+        copy.Head = Head.Clone();
         return copy;
     }
 }

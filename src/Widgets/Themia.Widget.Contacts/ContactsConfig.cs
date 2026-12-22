@@ -84,13 +84,16 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
 /// style and item size, a table's columns) and the parts: every item list's layout (<see cref="IItemListLayout"/>).
 /// It lists every person; its card decides how many are seen ([S-19929]), a new one five.
 /// </summary>
-public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout
+public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeaded
 {
     /// <summary>[S-18649] Its tiles carry no reading (WR-51): a phone number is a text at the end.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
 
     /// <summary>[S-18830] The head's title as the user renamed it; empty: the kind's own word (root [S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>
     /// [S-19910] The kind of list (owner, 2026-12-22, WR-117: "first you should select what kind of list: e.g. List, Grid,
@@ -133,6 +136,7 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout
     {
         var copy = CopySharedTo(new ContactsConfig());
         copy.Title = Title;
+        copy.Head = Head.Clone();
         copy.Style = Style;
         copy.Density = Density;
         copy.IconLayout = IconLayout;

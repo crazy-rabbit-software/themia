@@ -39,7 +39,7 @@ public sealed class TasksModule : IWidgetModule
 
     /// <summary>[S-780] [S-18850] The rows and the add row, the head's band over them (root [S-18801]).</summary>
     internal static WidgetSizing Sizing(TasksConfig config)
-        => Themia.Sdk.Bases.Head.HeadLayout.Over(KitSizing.Sizing(config.RowsShown, addFooter: true));
+        => Themia.Sdk.Bases.Head.HeadLayout.Over(KitSizing.Sizing(config.RowsShown, addFooter: true), config.Head);
 
     /// <summary>[S-3719] [S-7516] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

@@ -13,6 +13,7 @@ using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Windows.Graphics;
 
@@ -535,7 +536,9 @@ internal static class WidgetRender
         var drawn = new List<CheckedSize>(tiers);
         for (var i = 0; i < cards.Count && i < tiers.Count; i++)
         {
-            if (cards[i].View is not IWidgetPreviewState { DrawnConfig: { } config } || cards[i].View is not IWidgetView)
+            // [S-20162] A card rolled up by its config alone (--config) is drawn as the desktop stands it, too.
+            var config = (cards[i].View as IWidgetPreviewState)?.DrawnConfig ?? (RollUps.IsUp(cards[i].Model.Config) ? cards[i].Model.Config : null);
+            if (config is null || cards[i].View is not IWidgetView)
             {
                 continue;
             }
@@ -552,12 +555,11 @@ internal static class WidgetRender
 
             var box = sizing.Fit(asked);
 
-            // [S-13012] A rolled-up fence's sizing is its open box's; the desktop stands it in that box's title rows
-            // (FenceCells.Standing), and so does the sheet: the title bar as the kind's sizing lays it on the grid.
-            if (config is IHoldsDesktopItems { RolledUp: true } fence)
+            // [S-13012] A rolled-up widget's sizing is its open box's; the desktop stands it in that box's head rows
+            // (FenceCells.Standing), and so does the sheet.
+            if (RollUps.IsUp(config))
             {
-                var (title, _) = FenceGrid.OnGrid(DesktopLook.Of(fence).Cell, ItemGrid.Default());
-                box = box with { Height = Math.Min(box.Height, title) };
+                box = box with { Height = Math.Min(box.Height, HeadLayout.Height(ItemGrid.Default())) };
             }
 
             drawn[i] = new CheckedSize(tier.Name, box.Width, box.Height);

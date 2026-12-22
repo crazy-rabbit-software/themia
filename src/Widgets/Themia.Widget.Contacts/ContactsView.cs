@@ -41,7 +41,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     private static readonly TimeSpan Poll = TimeSpan.FromMinutes(15);
 
     /// <summary>[S-18830] The head on the card's top edge (root [S-18800]): the list's title, its search icon.</summary>
-    private readonly HeadView _head = new();
+    private readonly HeadFrame _frame = new();
     private readonly ItemList _list;
     private readonly KitStatePanel _state;
     private readonly KitStatus _status;
@@ -92,26 +92,15 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         };
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
 
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-
         // [S-18830] The head on the card's top edge, the people right under it (WR-1, WR-5); its search filters them as typed
         // ([S-585]), [S-13607] Enter and Down put the cursor on the first person shown, Escape closes it.
-        ListEdge.Apply(_head);
-        _head.Searched += OnSearchChanged;
-        _head.PickFirst = SelectFirst;
-        _head.Keys = on => _surface?.RequestTextInput(on);
-        _head.Renames = Rename;
-        _head.Over(_list);
-        _list.TakesStatus = false;
-        _list.Margin = default;
-        HeadView.Under(_state);
-
-        SetRow(_list, 1);
-        SetRow(_state, 1);
-        Children.Add(_head);
-        Children.Add(_list);
-        Children.Add(_state);
+        _frame.Head.Searched += OnSearchChanged;
+        _frame.Head.PickFirst = SelectFirst;
+        _frame.Titled(static () => ContactsStr.Widget_Contacts_Label.Text(), () => _config.Title, title => _config.Title = title);
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(_list);
+        _frame.Message(_state);
+        Children.Add(_frame);
 
         // [S-12481] The problem glyph and the ring, in the head before its search icon (root [S-18800]).
         _status.Place(this);
@@ -121,11 +110,10 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     public event Action? GroundsChanged;
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     /// <summary>[S-16640] While they stand apart, every person's box (under the head).</summary>
-    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds
-        => _list.Grounds?.Select(r => new Themia.Core.Geometry.DipRect(r.X, r.Y + _head.Height + _head.Margin.Top, r.Width, r.Height)).ToList();
+    public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_list.Grounds);
 
     private bool Ready => _feed.Screen(Strings.Current).Kind == KitScreenKind.Items;
 
@@ -136,6 +124,8 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         _detached = false;
         _feed.Start();
         _config = config as ContactsConfig ?? new ContactsConfig();
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         _feed.Source = _widgetHost.Office;
         if (_feed.Source is not null)
         {
@@ -151,13 +141,14 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
     private void OnLanguage(Locale locale)
     {
-        _head.Relabel();
+        _frame.Relabel();
         Render();
     }
 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as ContactsConfig ?? new ContactsConfig();
+        _frame.Show(_config.Head);
         if (_feed.Key() != _feed.RequestKey)
         {
             _ = Refresh(force: false);
@@ -168,30 +159,14 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
     public void ApplySize(WidgetArea area)
     {
-        _area = area;
-        _list.Size(area);
+        _area = _frame.Size(area);
+        _list.Size(_area);
         Render();
     }
 
-    /// <summary>[S-12481] [S-18830] Rename (the head's title) and Refresh.</summary>
+    /// <summary>[S-12481] [S-18830] The head's own (Rename, Roll up) and Refresh.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
-        => [new(Glyphs.Rename, Str.Common_Rename.Text(), Rename), new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => _ = Refresh(force: true))];
-
-    /// <summary>[S-18830] The head's title as its kind's word, else the user's (root [S-18802]).</summary>
-    private static string DefaultTitle => ContactsStr.Widget_Contacts_Label.Text();
-
-    /// <summary>[S-18830] The title renamed in place (root [S-18802]): kept on Enter or a click elsewhere, Escape takes it back.</summary>
-    private void Rename()
-        => _head.Rename(HeadLayout.Title(_config.Title, DefaultTitle), kept =>
-        {
-            if (kept is not null && !_widgetHost.IsPreview)
-            {
-                _config.Title = HeadLayout.CleanTitle(kept, DefaultTitle);
-                _surface?.RequestSave();
-            }
-
-            Render();
-        }, takeKeys: !_widgetHost.IsPreview);
+        => [.. _frame.Actions, new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => _ = Refresh(force: true))];
 
     public bool WantsKeys => _list.WantsKeys;
 
@@ -213,8 +188,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
             _feed.Source = null;
         }
 
-        _head.EndRename(null);
-        _head.CloseSearch();
+        _frame.Detach();
         _surface?.RequestTextInput(false);
         _state.Detach();
         _status.Detach();
@@ -251,7 +225,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>[S-1277] [S-807] The item base's keys over the people; Enter writes to the one under the cursor (else calls them).</summary>
     public bool HandleKey(WidgetKey key)
     {
-        if (_detached || !Ready || _visible.Count == 0)
+        if (_detached || _frame.TakesNoKeys || !Ready || _visible.Count == 0)
         {
             return false;
         }
@@ -267,7 +241,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>[S-1983] Type-ahead: the first letters of a name put the cursor on that person.</summary>
     public bool HandleText(char character)
     {
-        if (_detached || !Ready || _visible.Count == 0)
+        if (_detached || _frame.TakesNoKeys || !Ready || _visible.Count == 0)
         {
             return false;
         }
@@ -300,11 +274,6 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         }
 
         var locale = Strings.Current;
-        var grid = _area.Grid(XamlRoot?.RasterizationScale ?? 1);
-
-        // [S-15785] [S-18830] The head is part of the face: it stands in every state, the state's row under it.
-        _head.Band = HeadLayout.Height(grid);
-        _head.Title = HeadLayout.Title(_config.Title, DefaultTitle);
 
         // [S-19912] [S-19913] A Grid's and a Horizontal list's people stand in desktop icon cells at its item size and item style.
         _list.Cells = _config.Cells();
@@ -316,6 +285,9 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         {
             ContactsSeen.Last = _feed.People;
         }
+
+        // [S-20166] Rolled up, the head says how many people the list holds.
+        _frame.Head.Overview(Glyphs.Contact, ready ? _feed.People.Count : null, static n => ContactsStr.Contacts_Head_People.Plural(n));
 
         _visible = ready ? ContactRules.Filter(_feed.People, _query) : [];
 

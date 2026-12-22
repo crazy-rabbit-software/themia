@@ -235,6 +235,12 @@ internal sealed partial class DesktopWindow
     }
 
     /// <inheritdoc />
+    public void RollUp(WidgetCard card, bool rolledUp) => _host.RollUp(card.Model.Id, rolledUp);
+
+    /// <inheritdoc />
+    public void Peek(WidgetCard card, bool open) => _host.Peek(card.Model.Id, open);
+
+    /// <inheritdoc />
     public void RequestZOrder(WidgetCard card, bool front) => _host.ZOrderSelected(front);
 
     /// <summary>Rebuild the cards for this monitor's view and position them, every card's config and design applied again: the full pass.</summary>
@@ -394,11 +400,11 @@ internal sealed partial class DesktopWindow
         // [S-2446] A widget is painted in its stored rect fitted into its sizing on this
         // display (another monitor, DPI or scale), anchored at its top-left and kept in reach. The
         // stored rect is not rewritten by being shown: only a gesture or a config change does that.
-        // [S-13012] A rolled-up fence stands in its open box's title rows (FenceCells.Standing: the box its layout keeps is the
+        // [S-13012] A rolled-up widget stands in its head's rows of its open box (FenceCells.Standing: the box its layout keeps is the
         // open one). [S-13028] A card gliding to its stored rect is drawn where the glide stands (unfitted on the way: a
         // fence's roll passes heights its title rows would not let it stand at).
         var stored = rect == card.Model.Rect;
-        rect = FenceCells.Standing(SizeFit.Shown(rect, card.Limits, metrics), card.Model.Config, metrics);
+        rect = FenceCells.Standing(SizeFit.Shown(rect, card.Limits, metrics), card.Model.Config, metrics, ContentScale(card.Model));
         if (stored)
         {
             rect = Gliding(card, rect);

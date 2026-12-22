@@ -312,7 +312,7 @@ public static class DesktopGrid
 
         var box = IconSize(to, screen);
         var others = layout.Widgets.Where(w => w.Config is not IDesktopItemConfig)
-            .Select(w => FenceCells.Standing(w.Config is IHoldsDesktopItems fence ? FenceCells.Snap(w, fence, screen) : w.Rect, w.Config, screen)).ToList();
+            .Select(w => FenceCells.Standing(w.Config is IHoldsDesktopItems fence ? FenceCells.Snap(w, fence, screen) : w.Rect, w.Config, screen, WidgetScale.For(w, 1))).ToList();
         var rescaled = Rescale([.. icons.Select(w => w.Rect)], others, IconSize(from, screen), box, screen);
         var moved = false;
         for (var i = 0; i < icons.Count; i++)

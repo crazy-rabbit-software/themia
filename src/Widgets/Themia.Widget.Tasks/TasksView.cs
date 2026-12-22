@@ -41,7 +41,7 @@ namespace Themia.App.Widgets;
 /// click on the card does nothing.
 /// </para>
 /// </summary>
-internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys
+internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetKeys, IWidgetGroundAware
 {
     private const string Scope = "tasks-widget";
 
@@ -50,7 +50,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     private readonly KitStatus _status;
 
     /// <summary>[S-18850] The head on the card's top edge: the list's name and the search icon.</summary>
-    private readonly HeadView _head = new();
+    private readonly HeadFrame _frame = new();
+
+    private HeadView Head => _frame.Head;
 
     /// <summary>[S-616] The rows: the kit's check look, with its add row.</summary>
     private readonly KitList _list;
@@ -111,30 +113,24 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         // Tasks' own way out (try again, start a list on this PC).
         _state = new KitStatePanel(Glyphs.Task, host) { Visibility = Visibility.Collapsed };
         _list = NewList();
-        _list.UnderLine = true;
-        _list.TakesStatus = false;
 
         // [S-18850] The head on the card's top edge, the rows right under it; its search finds tasks by their title as typed
         // (root [S-18803]); the title is the list's name, renamed in place where the list may be renamed ([S-614]).
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        ListEdge.Apply(_head);
-        _head.Searched += _ => Render();
-        _head.PickFirst = () =>
+        Head.Searched += _ => Render();
+        Head.PickFirst = () =>
         {
             if (_displayed.Count > 0)
             {
                 _list.Focus(0);
             }
         };
-        _head.Keys = on =>
+        Head.Keys = on =>
         {
             _heading = on;
             UpdateKeyboard();
         };
-        SetRow(_list, 1);
-        Children.Add(_head);
-        Children.Add(_list);
+        _frame.Over(_list);
+        Children.Add(_frame);
         _list.Overlay(_state);
 
         // [S-18801] The state stands in the list's slot under the head, never in the head's band (WR-20).
@@ -182,6 +178,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     /// <summary>[S-603] One list on this PC is shown (or none is left to show), with its own order.</summary>
     private bool IsLocal => _config.Source == TaskSource.Local && !Merged;
 
+    /// <inheritdoc />
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+
     public void Bind(IWidgetSurface surface)
     {
         _surface = surface;
@@ -202,6 +201,8 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         _config = config as TasksConfig ?? new TasksConfig();
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         Strings.Changed += OnLanguage;
         Resubscribe();
         Rebind();
@@ -211,7 +212,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     private void OnLanguage(Locale locale)
     {
         _list.Relabel();
-        _head.Relabel();
+        _frame.Relabel();
         UpdateStatus();
         Render();
     }
@@ -219,6 +220,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as TasksConfig ?? new TasksConfig();
+        _frame.Show(_config.Head);
         Resubscribe();
 
         // [S-183] Only what changes the request re-binds; the rest redraws what is in hand. The
@@ -555,8 +557,11 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         var today = DateOnly.FromDateTime(DateTime.Now);
         var all = Rows(today);
 
+        // [S-20166] Rolled up, the head says how many of the tasks listed are due today or overdue and not done.
+        Head.Overview(Glyphs.Task, all is null ? null : TaskRules.DueCount(all, today, TimeZoneInfo.Local), static n => TasksStr.Tasks_Head_Due.Format(("count", LocaleFormat.Integer(n))));
+
         // [S-18850] The head's search: the tasks whose title holds every word typed (root [S-18804]), in their order.
-        var rows = all is null ? null : HeadSearch.Filter(all, _head.Query, t => [t.Title]);
+        var rows = all is null ? null : HeadSearch.Filter(all, Head.Query, t => [t.Title]);
 
         if (rows is null)
         {
@@ -602,8 +607,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     public void ApplySize(WidgetArea area)
     {
         // [S-18801] The rows and the add row are planned under the head: on the whole card the add row stood its band below the foot.
-        _area = HeadLayout.Body(area, XamlRoot?.RasterizationScale ?? 1);
-        _head.Band = HeadLayout.Height(area.Grid(XamlRoot?.RasterizationScale ?? 1));
+        _area = _frame.Size(area);
 
         if (Ready)
         {
@@ -720,8 +724,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             return;
         }
 
-        _head.EndRename(null);
-        _head.CloseSearch();
+        _frame.Detach();
         _list.Detach();
         _detached = true;
         _bindGeneration++;

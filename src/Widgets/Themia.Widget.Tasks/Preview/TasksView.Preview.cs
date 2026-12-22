@@ -115,14 +115,14 @@ internal sealed partial class TasksView : IWidgetPreviewState
             _ = ShowSampleAsync();
             if (state == "title")
             {
-                RenameInHead(_head.Title);
+                RenameInHead(Head.Title);
                 return Task.CompletedTask;
             }
 
-            _head.OpenSearch(state == "search" ? string.Empty : "the", takeKeys: false);
+            Head.OpenSearch(state == "search" ? string.Empty : "the", takeKeys: false);
             if (state == "searchClosed")
             {
-                _head.CloseSearch();
+                Head.CloseSearch();
             }
 
             return Task.CompletedTask;

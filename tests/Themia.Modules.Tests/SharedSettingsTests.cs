@@ -41,6 +41,10 @@ public sealed class SharedSettingsTests
         // [S-17330] The lists on the item base's one row.
         ["listDensity"] = ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fileQuery", "folder", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
         // [S-18645] The single items on the item bases; [S-18686] the stock's is a choice of its Style picker, never this line.
+        // [S-20293] Every kind with a head; how it rolls up is the fence's by default, the others hold it once it is on.
+        ["headPlace"] = ["contacts", "email", "fence", "folder", "tasks"],
+        ["headRollUp"] = ["contacts", "email", "fence", "folder", "tasks"],
+        ["headPeek"] = ["fence"],
         ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "weatherNow"],
         ["hideWhenIdle"] = ["music"],
         ["metricTrend"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airRagweed", "airUv", "batteryRate", "batteryTemperature", "batteryTime", "batteryVoltage", "cpuHandles", "cpuProcesses", "cpuSpeed", "cpuTemperature", "cpuThreads", "driveFree", "driveUsed", "gpuClock", "gpuDedicatedMemory", "gpuFan", "gpuMemoryClock", "gpuSharedMemory", "gpuTemperature", "memoryAvailable", "memoryCached", "memoryCommitted", "memoryNonPagedPool", "memoryPageFile", "memoryPagedPool", "pingAverage", "pingJitter", "pingLoss", "pingMaximum", "pingMinimum", "rainNextHour", "weatherCloudCover", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
@@ -76,6 +80,8 @@ public sealed class SharedSettingsTests
         ["listLines"] = c => ((IKitRows)c).Lines = 3,
         ["listDensity"] = c => ((Themia.Sdk.Items.IListDensity)c).Density = ((Themia.Sdk.Items.IListDensity)c).Density == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular,
         ["itemBase"] = c => ((Themia.Sdk.Bases.IItemBase)c).Base = Themia.Sdk.Bases.ItemBase.Tile,
+        ["headPlace"] = c => ((IHeaded)c).Head.Place = HeadPlace.Bottom,
+        ["headPeek"] = c => ((IHeaded)c).Head.HoverPeek = false,
         ["hideWhenIdle"] = c =>((IHidesWhenIdle)c).HideWhenIdle = MusicHideWhenIdle.NotPlaying,
         ["metricTrend"] = c => ((Themia.Core.Widgets.IMetricTrend)c).Trend = Themia.Core.Widgets.MetricTrend.Arrow,
         ["metricSpan"] = c => ((Themia.Core.Widgets.IMetricGraph)c).Span = ((Themia.Core.Widgets.IMetricGraph)c).Graph!.Spans[^1],
@@ -144,6 +150,11 @@ public sealed class SharedSettingsTests
                         // [S-17330] The kinds' defaults differ (Regular, Compact): set apart from what the other holds.
                         var held = ((Themia.Sdk.Items.IListDensity)to).Density;
                         ((Themia.Sdk.Items.IListDensity)from).Density = held == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular;
+                    }
+                    else if (setting == SharedSettings.HeadRollUp)
+                    {
+                        // [S-20161] A fence starts with it on, every other list off.
+                        ((IHeaded)from).Head.RollUp = !((IHeaded)to).Head.RollUp;
                     }
                     else
                     {
@@ -214,6 +225,12 @@ public sealed class SharedSettingsTests
             var config = module.Descriptor.CreateDefault();
             var menu = new WidgetMenuLines(() => { }) { OpenSetting = _ => { } };
             module.MenuLines(menu, config);
+            if (config is IHeaded headed)
+            {
+                // [S-20293] As the host does after every headed kind's own lines (ModuleHost.MenuLines).
+                Themia.Sdk.WinUI.Items.ListLayoutLines.Head(menu, headed);
+            }
+
             var marked = menu.StyleLines.Concat(menu.Lines).Select(l => l.Shares).OfType<string>().ToHashSet(StringComparer.Ordinal);
             foreach (var setting in SharedSettings.All.Where(s => s.Holds(config)))
             {

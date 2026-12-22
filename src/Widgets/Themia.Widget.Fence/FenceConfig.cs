@@ -30,20 +30,17 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IStyled, ILi
     /// <inheritdoc />
     public FenceRuleSet Rules { get; set; } = new();
 
-    /// <inheritdoc />
-    public bool RolledUp { get; set; }
+    /// <summary>
+    /// [S-20160] [S-20290] What its title bar remembers: where it stands, whether it is rolled up. [S-10912] A new fence rolls up
+    /// with a click on it, as Fences' own; every other list starts with that off.
+    /// </summary>
+    public HeadConfig Head { get; set; } = new() { RollUp = true };
 
     /// <inheritdoc />
     public int Scroll { get; set; }
 
     /// <inheritdoc />
     public DesktopSortBy? Sort { get; set; }
-
-    /// <summary>[S-10912] A click on the title bar rolls the fence up (and unrolls it), as Fences' own; on by default.</summary>
-    public bool RollUpOnClick { get; set; } = true;
-
-    /// <summary>[S-10913] A rolled-up fence opens while the pointer rests on its title bar, and rolls up again when it leaves.</summary>
-    public bool HoverPeek { get; set; } = true;
 
     /// <inheritdoc />
     public FenceSource Source { get; set; } = FenceSource.Held;
@@ -84,11 +81,9 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IStyled, ILi
         Name = Name,
         Items = [.. Items],
         Rules = Rules.Clone(),
-        RolledUp = RolledUp,
+        Head = Head.Clone(),
         Scroll = Scroll,
         Sort = Sort,
-        RollUpOnClick = RollUpOnClick,
-        HoverPeek = HoverPeek,
         Source = Source,
         Query = Query.Clone(),
         Style = Style,

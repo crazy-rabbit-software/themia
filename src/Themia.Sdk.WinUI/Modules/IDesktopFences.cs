@@ -19,9 +19,6 @@ public readonly record struct FenceCellsDip(double Title, SizeDip Box, SizeDip G
 /// </summary>
 public interface IDesktopFences
 {
-    /// <summary>[S-13012] Roll the fence up to its title bar, or unroll it to the height it had. Not an undo step: a look, as Fences' own.</summary>
-    void RollUp(string fenceId, bool rolledUp);
-
     /// <summary>[S-13043] Scroll the fence's body by <paramref name="rows"/> whole rows (down is positive), kept between its top and its last row. Not an undo step.</summary>
     void Scroll(string fenceId, int rows);
 

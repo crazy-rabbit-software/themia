@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.App.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -51,7 +52,7 @@ public sealed class HeadBaseTests
     public void S18801_a_kinds_sizing_counts_the_head_at_its_least_natural_and_most()
     {
         var body = WidgetSizing.Range(new(220, 60), new(300, 200), new(800, 640));
-        var head = HeadLayout.Over(body);
+        var head = HeadLayout.Over(body, new HeadConfig());
         Assert.Equal(90, head.Min.Height);
         Assert.Equal(230, head.Natural.Height);
         Assert.Equal(670, head.Max.Height);
@@ -59,7 +60,7 @@ public sealed class HeadBaseTests
         Assert.Equal(body.Max.Width, head.Max.Width);
 
         // A relaxed most stays the ceiling.
-        var relaxed = HeadLayout.Over(SizeStretch.Relax(body));
+        var relaxed = HeadLayout.Over(SizeStretch.Relax(body), new HeadConfig());
         Assert.Equal(SizeStretch.Ceiling, relaxed.Max.Height);
     }
 

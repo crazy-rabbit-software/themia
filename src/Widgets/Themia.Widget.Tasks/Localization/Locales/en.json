@@ -1,5 +1,6 @@
 {
   "$englishOnly": [
+    "tasks.head.due",
     "widgetsC.tasks.menu.textFilterLong",
     "widgetsC.tasks.readOnly",
     "widgetsC.tasks.settings.readOnlyNote",
@@ -79,5 +80,6 @@
   "widgetsC.tasks.thisAccountNeedsSignIn": "This account needs you to sign in again.",
   "widgetsC.tasks.untitledList": "Untitled list",
   "widgetsC.tasks.menu.textFilterLong": "At most {max} characters",
-  "tasks.setup.sentence": "Add an account to show your tasks"
+  "tasks.setup.sentence": "Add an account to show your tasks",
+  "tasks.head.due": "{count} due today or overdue"
 }

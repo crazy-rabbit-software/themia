@@ -45,7 +45,7 @@ public sealed class LayoutPreviewTests
         var pair2 = Natural(Clock, pair1.Rect.Right, 0.2, made);
         var lone = Natural(Clock, 0.55, 0.55, made);
         var box = DesktopGrid.IconSize(Cell, made);
-        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.6, 0.1, 3 * box.W, 0.25), made, box));
+        var fence = WidgetInstance.Create(new WidgetId("fence"), FenceCells.Snap(new FracRect(0.6, 0.1, 3 * box.W, 0.25), made, (IHoldsDesktopItems)ModuleCatalog.Of(new WidgetId("fence")).CreateDefault()));
         var icons = Enumerable.Range(0, 3).Select(i =>
         {
             var icon = WidgetInstance.Create(new WidgetId("desktopItem"), new FracRect(0.01, 0.02 + (i * box.H), box.W, box.H));
@@ -183,10 +183,9 @@ public sealed class LayoutPreviewTests
     private static void FencesWhole(ViewLayout layout, string what)
     {
         var screen = OfGrid(layout.Grid.Cols, layout.Grid.Rows);
-        var box = DesktopGrid.IconSize(Medium, screen);
         foreach (var fence in layout.Widgets.Where(w => w.Config is IHoldsDesktopItems))
         {
-            Assert.True(Lattice.Same(fence.Rect, FenceCells.Snap(fence.Rect, screen, box)), $"{what}: the fence at {Cells(fence.Rect, layout.Grid)} is not whole icon boxes on {layout.Grid}");
+            Assert.True(Lattice.Same(fence.Rect, FenceCells.Snap(fence.Rect, screen, (IHoldsDesktopItems)fence.Config)), $"{what}: the fence at {Cells(fence.Rect, layout.Grid)} is not whole icon boxes on {layout.Grid}");
         }
     }
 

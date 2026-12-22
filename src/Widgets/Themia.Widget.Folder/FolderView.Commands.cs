@@ -653,6 +653,7 @@ internal partial class FolderView
                 actions.Add(new(Glyphs.OpenExternal, Str.Folder_OpenInExplorer.Text(), () => _widgetHost.FileOps.Open(CurrentPath)));
             }
 
+            actions.AddRange(_frame.Actions);
             actions.Add(new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => _source.Refresh()));
             return actions;
         }
@@ -674,12 +675,12 @@ internal partial class FolderView
 
     private void CloseSearch()
     {
-        if (!_line.Searching && _search.Length == 0)
+        if (!Head.Searching && _search.Length == 0)
         {
             return;
         }
 
-        _line.CloseSearch();
+        Head.CloseSearch();
         _search = string.Empty;
         Lay();
         Render();

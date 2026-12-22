@@ -94,7 +94,7 @@ public sealed class FenceItemLookTests
         {
             var look = DesktopLook.Of((FenceFake)fence.Config);
             var box = DesktopGrid.IconSize(look.Cell, Screen);
-            Assert.Equal(FenceCells.Snap(fence.Rect, Screen, box), fence.Rect);
+            Assert.Equal(FenceCells.Snap(fence.Rect, Screen, (FenceFake)fence.Config), fence.Rect);
             for (var i = 0; i < names.Length; i++)
             {
                 Assert.Equal(FenceCells.Cell(CellsOf(fence), i), RectOf(view.OnlyLayout(), names[i]));

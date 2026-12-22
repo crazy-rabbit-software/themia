@@ -84,7 +84,7 @@ internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
             else if (state != "renaming")
             {
                 // Without the keys, as the rename: a render's cards each show their box.
-                _line.OpenSearch(state == "search" ? string.Empty : "re", takeKeys: false);
+                Head.OpenSearch(state == "search" ? string.Empty : "re", takeKeys: false);
 
                 if (state == "searchClosed")
                 {

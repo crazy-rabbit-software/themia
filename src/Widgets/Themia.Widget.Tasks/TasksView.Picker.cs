@@ -137,8 +137,8 @@ internal sealed partial class TasksView
 
     private void Retitle()
     {
-        _head.Title = ListTitle();
-        _head.Renames = CanRenameShown ? () => RenameInHead(_head.Title) : null;
+        Head.Title = ListTitle();
+        Head.Renames = CanRenameShown ? () => RenameInHead(Head.Title) : null;
     }
 
     /// <summary>
@@ -146,7 +146,7 @@ internal sealed partial class TasksView
     /// not. The one rename of a list here: the box under the picker is gone.
     /// </summary>
     private void RenameInHead(string current)
-        => _head.Rename(current, name =>
+        => Head.Rename(current, name =>
         {
             if (name is not null && !_detached && !_widgetHost.IsPreview)
             {
