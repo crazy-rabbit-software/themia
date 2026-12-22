@@ -22,9 +22,9 @@ public class BluetoothLadderTests
         Assert.Equal(3 * 60, sizing.Natural.Height);
         Assert.Equal((220d, Themia.Sdk.SizeStretch.Ceiling), (sizing.Min.Width, sizing.Max.Width)); // relaxed, [S-12411]: no practical Max
 
-        // [S-14500] One item at least, every cell taller too; [S-16661] the gap between two.
+        // [S-14500] One item at least, every cell taller too; [S-20059] Transparent, a block between two.
         Assert.Equal(60, sizing.Min.Height);
-        Assert.Equal((3 * 60) + (2 * 10), kind.Sizing(new BluetoothConfig { Gap = 1 }).Natural.Height);
+        Assert.Equal((3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new BluetoothConfig()).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         Assert.Equal((240d, 100d), Natural(new BluetoothConfig { Style = ItemStyle.Grid }));
@@ -35,9 +35,9 @@ public class BluetoothLadderTests
     [Fact]
     public void S19970_its_layout_is_kept_by_clone_and_repaired_and_its_icon_cells_show_the_battery()
     {
-        var config = new BluetoothConfig { Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, Gap = 1 };
+        var config = new BluetoothConfig { Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false };
         var copy = Assert.IsType<BluetoothConfig>(config.Clone());
-        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles, config.Gap), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles, copy.Gap));
+        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles));
         Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
 
         var broken = new BluetoothConfig { Density = (ItemDensity)9 };

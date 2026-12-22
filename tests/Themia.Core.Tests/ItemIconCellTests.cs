@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
@@ -65,22 +66,22 @@ public sealed class ItemIconCellTests
     public void S19900_an_icon_grid_is_at_least_a_fences_body_across_and_a_new_one_stands_its_rows_in_threes()
     {
         // Name below, Medium: two across at its least (a fence's fewest), five people as three and two.
-        var below = ItemLayout.Sizing(ItemStyle.Grid, 5, 0, Shape, ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below));
+        var below = ItemLayout.Sizing(ItemStyle.Grid, 5, Shape, ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below));
         Assert.Equal(new SizeDip(160, 100), below.Min);
         Assert.Equal(new SizeDip(240, 200), below.Natural);
 
         // Name beside: the wide cell is a column on its own, at its least and as a new card.
-        var beside = ItemLayout.Sizing(ItemStyle.Grid, 5, 0, Shape, ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Beside));
+        var beside = ItemLayout.Sizing(ItemStyle.Grid, 5, Shape, ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Beside));
         Assert.Equal(new SizeDip(200, 60), beside.Min);
         Assert.Equal(new SizeDip(200, 300), beside.Natural);
 
-        // The gap stands between the cells both ways.
-        var gapped = ItemLayout.Sizing(ItemStyle.Grid, 5, 1, Shape, ItemCells.Icons(DesktopIconSize.Small, DesktopIconLayout.IconOnly));
+        // Transparent, a block stands between the cells both ways.
+        var gapped = ItemLayout.Sizing(ItemStyle.Grid, 5, Shape, ItemCells.Icons(DesktopIconSize.Small, DesktopIconLayout.IconOnly), ground: WidgetGround.Transparent);
         Assert.Equal(new SizeDip(110, 50), gapped.Min);
         Assert.Equal(new SizeDip(170, 110), gapped.Natural);
 
         // One person still stands two cells wide: the head over it reads.
-        Assert.Equal(160, ItemLayout.Sizing(ItemStyle.Grid, 1, 0, Shape, ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below)).Natural.Width);
+        Assert.Equal(160, ItemLayout.Sizing(ItemStyle.Grid, 1, Shape, ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below)).Natural.Width);
     }
 
     [Fact]
@@ -140,6 +141,6 @@ public sealed class ItemIconCellTests
         Assert.Null(ItemCells.Base.Icon);
         Assert.Null(new ItemCells(CellWidth: 80, CellHeight: 100).Icon);
         Assert.Equal((110, 100), ItemLayout.Size(ItemStyle.Grid, Shape, ItemCells.Base, Grid));
-        Assert.Equal(new SizeDip(110, 100), ItemLayout.Sizing(ItemStyle.Grid, 5, 0, Shape).Min);
+        Assert.Equal(new SizeDip(110, 100), ItemLayout.Sizing(ItemStyle.Grid, 5, Shape).Min);
     }
 }

@@ -58,22 +58,22 @@ public sealed class NotificationsTests
         Assert.Equal(5 * 60, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Density = ItemDensity.Regular }).Natural.Height);
         Assert.Equal(5 * 30, new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Style = ItemStyle.Table, ColumnTitles = false }).Natural.Height);
 
-        var wild = new NotificationsConfig { Density = (ItemDensity)9, Gap = 9 };
+        var wild = new NotificationsConfig { Density = (ItemDensity)9 };
         Assert.NotEmpty(wild.Repair());
-        Assert.Equal((ItemDensity.Dense, 4), (wild.Density, wild.Gap));
+        Assert.Equal(ItemDensity.Dense, wild.Density);
 
         var copy = (NotificationsConfig)new NotificationsConfig { Style = ItemStyle.Table, Density = ItemDensity.Compact, ByApp = true }.Clone();
         Assert.Equal((ItemStyle.Table, ItemDensity.Compact, true), (copy.Style, copy.Density, copy.ByApp));
     }
 
     [Fact]
-    public void S16970_S19997_the_page_is_grouped_by_app_and_the_gap_the_layout_the_kinds_own_lines()
+    public void S16970_S19997_the_page_is_grouped_by_app_the_layout_the_kinds_own_lines()
     {
         var config = new NotificationsConfig();
         var menu = Build(config);
 
         Assert.Equal(
-            [NotificationsStr.Notifications_ByApp.Text(), string.Empty, Str.Items_Gap.Text()],
+            [NotificationsStr.Notifications_ByApp.Text()],
             menu.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         menu.Lines[0].Action!();
         Assert.True(config.ByApp);
@@ -81,7 +81,7 @@ public sealed class NotificationsTests
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
         Assert.Equal(["Icon", "Title", "Message", "App", "Time"], menu.StyleLines[1].Children!.Select(c => c.Text));
 
-        // [S-19995] A Grid is of words, no icon cells: no item style or size. A table has no gap to set.
+        // [S-19995] A Grid is of words, no icon cells: no item style or size.
         config.Style = ItemStyle.Grid;
         Assert.Equal([Str.Items_Parts.Text()], Build(config).StyleLines.Select(l => l.Text));
         config.Style = ItemStyle.Table;

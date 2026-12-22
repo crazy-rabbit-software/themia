@@ -38,12 +38,13 @@ public sealed class NetworkAdaptersModule : IWidgetModule
         Description = NetworkAdaptersStr.NetworkAdapters_Desc.Local(),
         Glyph = Glyphs.Network,
         Sizing = c => DeviceItems.AdapterSizing((NetworkAdaptersConfig)c, ((NetworkAdaptersConfig)c).Cells()),
+        TransparentSizing = c => DeviceItems.AdapterSizing((NetworkAdaptersConfig)c, ((NetworkAdaptersConfig)c).Cells(), WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.System, 1, 3),
     };
 
     /// <summary>
-    /// [S-17473] Its options, all on its page ([S-3719]): the adapters Windows has, shown and in order, and the gap; on the
+    /// [S-17473] Its options, all on its page ([S-3719]): the adapters Windows has, shown and in order; on the
     /// Layout tab the kind of list and every list's lines under it ([S-19927]).
     /// </summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config) => Lines(menu, (NetworkAdaptersConfig)config, AdapterList.Now());
@@ -54,13 +55,6 @@ public sealed class NetworkAdaptersModule : IWidgetModule
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(list);
         menu.Lines.Add(ItemMenuLines.Checklist(menu, list, [.. NetworkAdapterRules.Ordered(adapters).Select(a => new ItemChoice(a.Id, a.Name, DeviceItems.Glyph(a.Medium)))]));
-
-        // [S-16673] The gap between the adapters; a table has none.
-        if (ItemLayout.TakesGap(list.Style))
-        {
-            menu.Lines.Add(SettingsLine.Separator);
-            menu.Lines.Add(ItemMenuLines.Gap(menu, list.Gap, value => list.Gap = value));
-        }
 
         // [S-19927] The Layout tab: every list's.
         ListLayoutLines.Add(menu, list, DeviceItems.AdapterParts);

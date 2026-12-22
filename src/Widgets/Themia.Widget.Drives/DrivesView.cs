@@ -20,7 +20,7 @@ namespace Themia.App.Widgets;
 /// [S-16650] [S-16657] Every drive of its kind (<see cref="DriveListKind"/>) as an item (<see cref="ItemList"/>) over
 /// the host's one walk (<see cref="IDrives"/>, walked again on <c>WM_DEVICECHANGE</c>: a stick plugged in or out comes and
 /// goes at once), the drives shown and their order its config's (<see cref="DrivesRules.Arrange"/>). A click opens a drive in File Explorer; its menu has Open, Eject (a
-/// removable drive) and Refresh; Delete ejects the one under the keyboard cursor. With the block gap on every drive stands
+/// removable drive) and Refresh; Delete ejects the one under the keyboard cursor. Transparent, every drive stands
 /// as a card of its own (<see cref="IWidgetGrounds"/>). Nothing to show keeps the face: why as the first item, placeholders under it (WR-10, [S-16959]).
 /// </summary>
 internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetGrounds
@@ -57,7 +57,10 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16653] With the gap on, every drive's box (the list stands the inset over the view's top).</summary>
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+
+    /// <summary>[S-16653] While they stand apart, every drive's box (the list stands the inset over the view's top).</summary>
     public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
 
     /// <summary>[S-16657] Refresh: walk the drives again now.</summary>

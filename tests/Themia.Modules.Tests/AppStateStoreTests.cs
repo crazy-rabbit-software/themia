@@ -423,8 +423,8 @@ public sealed class AppStateStoreTests : IDisposable
     }
 
     /// <summary>
-    /// A state file written before a setting changed its type in place: the device list's gap was a switch (true/false)
-    /// and is now a count of blocks; the clock's seconds a switch given a number by a hand edit.
+    /// A state file written before a setting changed its type in place: a device list's switch given a
+    /// number, the clock's time zone one too, by a hand edit.
     /// </summary>
     private const string WrongTypesDocument = """
         {
@@ -435,7 +435,7 @@ public sealed class AppStateStoreTests : IDisposable
               "id": "v",
               "name": "Desk",
               "widgets": [
-                { "id": "b", "config": { "kind": "bluetooth", "gap": true } },
+                { "id": "b", "config": { "kind": "bluetooth", "connectedOnly": 1 } },
                 { "id": "c", "config": { "kind": "clock", "timeZoneId": 3 } }
               ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "b", "column": 100, "row": 100, "columns": 200, "rows": 200 }, { "id": "c", "column": 400, "row": 100, "columns": 200, "rows": 200 } ] } ]
             }
@@ -446,7 +446,7 @@ public sealed class AppStateStoreTests : IDisposable
     [Fact]
     public void S1055_a_value_its_type_cannot_read_is_its_default_loudly_and_the_rest_of_the_file_loads()
     {
-        // Regression (2026-11-23): the device lists' gap became a number of blocks; a state that still held "gap": true
+        // Regression (2026-11-23): a device list's setting had changed its type in place; a state that still held the old one
         // was refused whole, and the user would have been handed a default desktop.
         File.WriteAllText(_path, WrongTypesDocument);
 
@@ -455,11 +455,11 @@ public sealed class AppStateStoreTests : IDisposable
         Assert.Equal(LoadOutcome.Loaded, result.Outcome);
         var state = result.State;
         Assert.Equal(["b", "c"], state.Views.Single().Widgets.Select(w => w.Id));
-        Assert.Equal(0, Assert.IsType<BluetoothConfig>(state.Views[0].Widgets[0].Config).Gap);
+        Assert.False(Assert.IsType<BluetoothConfig>(state.Views[0].Widgets[0].Config).ConnectedOnly);
         Assert.Null(Assert.IsType<ClockConfig>(state.Views[0].Widgets[1].Config).TimeZoneId);
 
         var parsed = StateDocument.Parse(WrongTypesDocument);
-        Assert.Single(parsed.Repairs, r => r.Contains(".gap: true", StringComparison.Ordinal));
+        Assert.Single(parsed.Repairs, r => r.Contains(".connectedOnly: 1", StringComparison.Ordinal));
         Assert.Single(parsed.Repairs, r => r.Contains(".timeZoneId: 3", StringComparison.Ordinal));
     }
 

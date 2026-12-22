@@ -21,7 +21,7 @@ public sealed class BluetoothMenuTests
     }
 
     [Fact]
-    public void S3255_S19970_which_devices_and_the_gap_on_content_the_lists_lines_and_the_details_on_layout()
+    public void S3255_S19970_which_devices_on_content_the_lists_lines_and_the_details_on_layout()
     {
         var lines = Build(new BluetoothConfig());
 
@@ -29,7 +29,6 @@ public sealed class BluetoothMenuTests
             [
                 BluetoothStr.WidgetsA_Bluetooth_Settings_ConnectedOnly_Label.Text(),
                 Str.Items_Shown.Text(),
-                Str.Items_Gap.Text(),
             ],
             lines.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
 
@@ -40,10 +39,9 @@ public sealed class BluetoothMenuTests
             Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text(), details], Build(new BluetoothConfig { Style = kind }).StyleLines.Select(l => l.Text));
         }
 
-        // A table: its columns, and no gap.
+        // A table: its columns.
         var table = Build(new BluetoothConfig { Style = ItemStyle.Table });
         Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), details], table.StyleLines.Select(l => l.Text));
-        Assert.DoesNotContain(Str.Items_Gap.Text(), table.Lines.Select(l => l.Text));
     }
 
     /// <summary>[S-16672] The lines and the lines inside their sections (what an item shows is one section).</summary>

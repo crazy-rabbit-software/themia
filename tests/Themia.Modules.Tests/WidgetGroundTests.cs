@@ -130,4 +130,33 @@ public sealed class WidgetGroundTests
         Assert.Equal(1, QuickSet.SetBackground(view, ["a"], state.Design.Background, FillChoice.Default()));
         Assert.Equal(WidgetGround.Card, QuickSet.For(state, all, view.Id).Ground);
     }
+
+    /// <summary>The lists on the item base whose items stand apart when Transparent.</summary>
+    private static readonly string[] Lists =
+        ["bluetooth", "contacts", "deviceBatteries", "drives", "email", "meetings", "networkAdapters", "notifications", "topProcesses", "weatherForecast"];
+
+    [Fact]
+    public void S20059_only_a_list_whose_items_stand_apart_sees_its_ground_in_its_sizing()
+    {
+        Assert.Equal(Lists, ModuleCatalog.Widgets.Where(w => w.TransparentSizing is not null).Select(w => w.Id.Value).Order(StringComparer.Ordinal));
+        foreach (var kind in ModuleCatalog.Widgets)
+        {
+            var config = kind.CreateDefault();
+            foreach (var style in WidgetStyles.For(kind.Id).Select(s => (int?)s.Value).DefaultIfEmpty(null))
+            {
+                if (style is { } value)
+                {
+                    WidgetStyles.Set(config, value);
+                }
+
+                var (card, bare) = (kind.SizingOn(WidgetGround.Card, config), kind.SizingOn(WidgetGround.Transparent, config));
+                Assert.Equal(kind.Sizing(config), card);
+
+                // A table's rows and the forecast's curve are one on either ground; every other kind of list has blocks between.
+                var apart = kind.TransparentSizing is not null
+                    && WidgetStyles.For(kind.Id).Single(s => s.Value == style).Name is not ("table" or "curve");
+                Assert.True(apart ? bare.Natural != card.Natural || bare.Max != card.Max : bare == card, $"{kind.Id} {style}");
+            }
+        }
+    }
 }

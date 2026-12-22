@@ -57,9 +57,6 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IKitConfig, IIn
     /// <summary>[S-19990] Its Grid keeps the item base's tile: its words, no icon cell.</summary>
     bool IListIcons.OffersIcons => false;
 
-    /// <summary>[S-16673] The grid blocks between two messages.</summary>
-    public int Gap { get; set; }
-
     /// <summary>
     /// [S-16946] [S-12801] The parts left out: the account (a choice for an inbox of several accounts; on every message of one
     /// it only repeats the context) by default.
@@ -166,7 +163,6 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IKitConfig, IIn
         Density = Density,
         IconLayout = IconLayout,
         IconSize = IconSize,
-        Gap = Gap,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
         AccountIds = AccountIds is null ? null : [.. AccountIds],

@@ -36,6 +36,7 @@ public sealed class TopProcessesModule : IWidgetModule
         Description = TopProcessesStr.Details_Catalog_Processes_Desc.Local(),
         Glyph = Glyphs.ListLayout,
         Sizing = c => DeviceItems.Sizing((TopProcessesConfig)c, ((TopProcessesConfig)c).Cells()),
+        TransparentSizing = c => DeviceItems.Sizing((TopProcessesConfig)c, ((TopProcessesConfig)c).Cells(), WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredApp], [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp]),
         Add = new(AddFolderId.System, 1, 0),

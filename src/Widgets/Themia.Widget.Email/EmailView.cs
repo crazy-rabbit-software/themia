@@ -74,6 +74,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
         _head.PickFirst = () => kit.List.Point(0);
         _head.Keys = on => _surface?.RequestTextInput(on);
         _head.Renames = Rename;
+        _head.Over(kit.List);
         kit.List.Margin = default;
         kit.List.TakesStatus = false;
         HeadView.Under(_binding.State);
@@ -93,7 +94,10 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16640] With the gap on, every message's box (under the head).</summary>
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _binding.Arranged!.List.Ground = ground;
+
+    /// <summary>[S-16640] While they stand apart, every message's box (under the head).</summary>
     public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds
         => _binding.Arranged!.List.ViewGrounds?.Select(r => r with { Y = r.Y + _head.Height + _head.Margin.Top }).ToList();
 

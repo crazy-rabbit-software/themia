@@ -6671,9 +6671,9 @@ repaired to defaults and logged, never an upgrade. S-1050..S-1059.
   The pass walks the serializer's own metadata (`StateDocument`), so every enum in the state is covered, a widget's
   config's too, without a list; a property read by a converter of its own (a widget's style, a lenient list) is
   left to it, and a number that is no member reads and is the repair's. The same holds for any other plain value its
-  type cannot read (a setting whose type changed in place: a device list's gap, once a switch, now a number of blocks):
-  `views[...].widgets[...].config.gap: true is no Int32; using 0` (2026-11-23, a regression: `"gap": true` refused the
-  whole file). Tests `AppStateStoreTests.S1055_`.
+  type cannot read (a setting whose type changed in place, a hand edit):
+  `views[...].widgets[...].config.connectedOnly: 1 is no Boolean; using False` (2026-11-23, a regression: one such value
+  refused the whole file). Tests `AppStateStoreTests.S1055_`.
 
 ## Colours, fonts and uninstall (the settings window, retired)
 
@@ -16537,8 +16537,8 @@ view (current bluetooth))". The device items below became the item base; their r
   whatever the widget. Tests `ItemBaseTests.S17470_`, `ListDensityKindsTests.S17470_`.
 - **[S-16944]** **Grid**: the items as tiles of one size (the base's tile, 110 × 100, [S-18646]; a kind with its own cell,
   the forecast's day, the column's stack in it, [S-17742]), from the card's left and top edges, the
-  whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, the last cut by the foot; the
-  block gap between them both ways. A new one three across. Tests `ItemBaseTests.S16944_`.
+  whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, the last cut by the foot; Transparent,
+  one block between them both ways ([S-20054]). A new one three across. Tests `ItemBaseTests.S16944_`.
 - **[S-19900]** **A grid of desktop icon cells** (owner, 2026-12-22, WR-116: "the grid items should be redesigned, the should
   have the same size as the desktop icons (including the size selector that the ones on the desktop have as well)"): a kind
   states its grid's cell as the desktop's icon cell at an icon size and an icon layout (`ItemCells.Icons`, `ItemIconCell`:
@@ -16555,8 +16555,8 @@ view (current bluetooth))". The device items below became the item base; their r
   list."): the row list ([S-16942]) of a kind that states the desktop's icon cells for it (`ItemStyle.RowList` with
   `ItemCells.Icons`). One line of the grid's own cells ([S-19900]: the same sizes, layouts and face) from the card's left
   and top edges, left to right, never a second line; the last is cut by the card's right edge as a list's is by its foot,
-  and the wheel and the keys walk to the rest ([S-16955]). The block gap stands between two cells, each then a card of
-  its own. The card is one cell tall (under a head, the head's band more) and keeps that height (`KeepsHeight`); in a
+  and the wheel and the keys walk to the rest ([S-16955]). Transparent, one block stands between two cells, each a card of
+  its own ([S-20054]). The card is one cell tall (under a head, the head's band more) and keeps that height (`KeepsHeight`); in a
   taller box the line stays at the top, one cell high. At its least it is as many across as the grid (two; one of text
   beside's wide cells), a new one its natural count of items across as far as whole cells fit 480 (`ItemLayout.HorizontalNatural`,
   two List items side by side), never fewer than its least; the user drags it wider. A row list without icon cells stays the kind's own columns (the
@@ -16615,8 +16615,8 @@ view (current bluetooth))". The device items below became the item base; their r
   their Rows. Tests `ListLayoutTests.S19929_`.
 - **[S-16945]** **Table** (owner: "a base style where this data is shown as a table"; the forecast's Rows view is its model):
   the items as rows of 28 (30 on the default grid) from the card's top edge, their parts as columns ([S-16956]), under the
-  column titles (Caption, secondary, a band one row tall) where **Column titles** is on (the default); a table's rows touch:
-  no gap line. 260..720 wide, a new one 320. Tests `ItemBaseTests.S16945_`.
+  column titles (Caption, secondary, a band one row tall) where **Column titles** is on (the default); a table's rows touch
+  on either ground ([S-20054]). 260..720 wide, a new one 320. Tests `ItemBaseTests.S16945_`.
 - **[S-16946]** **A part left out is no part** ([S-16670] for every kind): which parts a list draws (`ItemShape`: the kind's
   parts less the ones left out) decides its items' one size: a List item without a bar (or with its bar under its lead) is 60, without a lead or a reading its
   title over its subtitle (Body, Caption), never under an action's 28 button. Tests `ItemBaseTests.S16946_`.
@@ -16774,17 +16774,17 @@ view (current bluetooth))". The device items below became the item base; their r
   shown, dragged or Ctrl+Up/Down to order them, `IItemParts.PartOrder`), then the kind's own lines; in the table each part
   shown is a column in that order (`ItemOrder.Shown`; never none: with every part left out, the title). Tests
   `ItemBaseTests.S16950_`.
-- **[S-16951]** **One list config shape** (`IItemList`): its style, gap, rows, parts and their order and its column titles,
+- **[S-16951]** **One list config shape** (`IItemList`): its style, rows, parts and their order and its column titles,
   repaired by one rule (`ItemOrder.Repair`); items the user picks one by one (drives, devices) add `IItemChoice` (hidden,
   order, [S-16636]); data lists (mail, meetings, notifications) are their kinds' filters and order instead.
 - **[S-16952]** **Column titles** (a table's, on by default): a part's words over its column, the base's ("Icon", "Name",
-  "Details", "Value", "Bar", "Note") or the kind's own ("Percentage", "From", "Subject"). The page shows **Column titles** in
-  the table's place of **Gap between items**.
+  "Details", "Value", "Bar", "Note") or the kind's own ("Percentage", "From", "Subject"). The page shows **Column titles** for a
+  table only.
 - **[S-16953]** A kind's own measures (`ItemCells`): a row list's column width and a grid's card where the base's do not fit
   its data (the forecast's 60 columns and 80 × 100 cells).
 - **[S-16954]** **One lay** (`ItemLayout.Lay`): each arrangement lays its items at their one size from the card's edges,
   every edge on a whole device pixel, the boxes the card reaches only (`ItemPlace`); a list's sizing in each arrangement
-  is `ItemLayout.Sizing` (its Rows of items, the gap between them; a row list's side by side at one height, a grid's in lines
+  is `ItemLayout.Sizing` (its Rows of items, the block between them when Transparent; a row list's side by side at one height, a grid's in lines
   of three, a table's under its titles). Tests `ItemBaseTests.S16634_S16954_`.
 - **[S-16955]** **Scrolled by whole items** (the forecast's [S-16591] for every item list): the items past the card are
   scrolled to by whole lines (a row list's columns across, the others' lines down; `ItemScroll`): the wheel and the
@@ -16866,9 +16866,8 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   touching, WR-1..WR-3, as many as the card reaches, the last cut by its foot), or across where the card holds one item's
   height but two items' width (each 240 wide from the left edge, the last cut by the right edge) (`ItemLayout.Lay`).
   Items past the card are scrolled to ([S-16955]). Tests `ItemBaseTests.S16633_`.
-- **[S-16634]** **The block gap** ("Gap between items", none by default; [S-16673]): grid cells between two items, so each
-  stands as a card of its own while the widget stays one and dynamic (items come and go with the devices). A list's sizing is its
-  Rows of items down (three by default), the gap between them, one item at its least, 220..520 wide, a new one 300
+- **[S-16634]** **A list's sizing**: its
+  Rows of items down (three by default), the block between them when Transparent ([S-20059]), one item at its least, 220..520 wide, a new one 300
   (`ItemLayout.Sizing`). Tests `ItemBaseTests.S16634_S16954_`.
 - **[S-16635]** **The list shell** (`ItemList`): an item lights under the pointer and pressed (the item layer's row fill,
   edge to edge, WR-13; only its fill changes, WR-12); a click opens what the item opens (a drive in File Explorer,
@@ -16887,9 +16886,9 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   process list card (its render state `many`) and fails when a read draws more items than the card holds, or shows an
   item that is not its place's.
 - **[S-16636]** **One list config shape** (`IItemList`, `IItemChoice`): the devices hidden (by id: a drive's root, a device's
-  endpoint id), the user's order, the style, the gap, the rows; the same lines on every list's page (`ItemMenuLines.List`):
-  **Shown and order** ([S-16671]), **Each item shows** ([S-16672]), **Gap between items** ([S-16673]; a table's **Column
-  titles**), **Rows**. Hidden devices are left out, the ordered ones first, the rest in the kind's own order (`ItemOrder`).
+  endpoint id), the user's order, the style, the rows; the same lines on every list's page (`ItemMenuLines`):
+  **Shown and order** ([S-16671]), **Each item shows** ([S-16672]), a table's **Column
+  titles**, **Rows**. Hidden devices are left out, the ordered ones first, the rest in the kind's own order (`ItemOrder`).
   Tests `ItemBaseTests.S16636_`.
 - **[S-16637]** **One device's face** (`ItemFace`): Drive (its Bar style), USB stick, Network drive and Bluetooth device
   show one device item ([S-16631]) of the list's one size from the card's top edge, the card one item tall (60), 220..520
@@ -16915,18 +16914,33 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   `ItemPart`, `IItemParts.HiddenParts`, in their order, [S-16950]) and the kind's own (a Bluetooth item's connection word and signal), on every
   device widget's page, the one-device ones too. A Bluetooth widget reads no battery while both its percentage and bar are
   off ([S-3252]).
-- **[S-16673]** **The gap in blocks** (owner, 2026-11-23: "gap between items should be settable as blocks, from 0 to x
+- **[S-16673]** *(Retired 2026-12-22, WR-126: Transparent takes its place, [S-20054]; there is no gap setting.)* **The gap in blocks** (owner, 2026-11-23: "gap between items should be settable as blocks, from 0 to x
   blocks."): **Gap between items** is a choice of None, 1, 2, 3 or 4 grid blocks (`ItemLayout.MostGap`); 0 touching, 1+
-  that many cells of desktop between two items, each item its own ground ([S-16640]); a stored gap outside it is held to it,
-  loudly. Tests `ItemBaseTests.S16673_`.
-- **[S-16640]** **Grounds** (`IWidgetGrounds`): a view drawn as several cards on one (a device list with its gap) names its
+  that many cells of desktop between two items, each item its own ground ([S-16640]).
+- **[S-20054]** **A Transparent list's items stand apart** (owner, 2026-12-22, WR-126: *"it should replace the block gap setting, when it is
+  shown as transparent or however we want to call it it should be the same as when we show it with a 1 block gap today"*): on a
+  Transparent widget ([S-20050]) the shared card is gone and each item of a List, Horizontal list or Grid is a small card of its own,
+  one block from the next (`ItemLayout.Apart`, `GapOf`), painted as the widget's card would be (its fill, opacity, frost and
+  border; the app-wide card's where the widget keeps no colour, [S-16640]). On its Card the items touch. A Table has no item
+  cards: Transparent it is its rows with no card. A list asks what the widget stands on and keeps no setting of its own: a
+  `gap` in a stored config is a key no longer known and is dropped. Tests `ItemBaseTests.S20054_`, `HorizontalListTests.S19940_S20054_`.
+- **[S-20059]** **The ground in a list's sizing**: a kind whose size depends on it states a second sizing
+  (`WidgetDescriptor.TransparentSizing`, read by `SizingOn`), the blocks between its items counted; the ten kinds on the item
+  base whose items stand apart do, no other. A table's and the forecast curve's are the same on both. Tests `WidgetGroundTests.S20059_`.
+- **[S-20060]** **Changing the ground refits the list**, as a change of its style does ([S-19605]): from the Background line, a page of
+  several, or the app-wide fill (`WidgetGrounds.Apply`, in force before the sizings are read), on every layout. A card at its
+  old natural height or width takes the new one; one the user sized keeps its size and is only held to the new range
+  (`SizingNotes`, `SizeFit.Refit`). Tests `LayoutRefitTests.S20060_`, `GroundInForceTests.S20060_`.
+- **[S-20062]** **Items standing apart keep their padding**, each inside its own card: the widget takes no inset back
+  ([S-20055]), and its clip keeps the card's corners. A Transparent Table takes it back like any other widget.
+- **[S-16640]** **Grounds** (`IWidgetGrounds`): a view drawn as several cards on one (a Transparent list, [S-20054]) names its
   items' boxes; the card's own ground (frost, fill, image, glass, grain, border) steps back and each box is painted as the
   card was (its fill and opacity, the frost of what lies behind it, its border at its weight, the card's corners), nothing
   between them; the card stays one widget to select, move and resize. The boxes are the items as last arranged, moved by
   the view's place in the card; an item's hover, press and cursor fill its own box alone, never the gap (owner,
   2026-11-23: "when hovering over an item like the bluetooth one and there is a gap to the next the gap is highlighted
   too. fix this."). Liquid glass's sheen and lens and a broken border's
-  dashes are not drawn on the grounds (their fill and border are). Needs a manual pass: the gap on the live desktop, frosted
+  dashes are not drawn on the grounds (their fill and border are). Needs a manual pass: a Transparent list on the live desktop, frosted
   and in Liquid glass.
 
 
@@ -17344,10 +17358,12 @@ email and tasks.
   kit's empty state, not the list's own empty sentence. Tests `HeadBaseTests.S18805_`.
 - **[S-19904]** **The head over items that stand apart** (owner, 2026-12-22, WR-118: "the header is also off when there is a
   space in the items. then the header should go edge to edge without any padding"): where a kind's items are cards of
-  their own (the block gap on, [S-16640]) the head has no card under it and runs edge to edge (`HeadView.EdgeToEdge`,
+  their own (a Transparent List, Horizontal list or Grid, [S-20054]) the head has no card under it and runs edge to edge (`HeadView.EdgeToEdge`,
   `HeadLayout.SideInset`, `HeadLayout.Overhang`): no side inset, its title from the card's left edge, its search icon's
-  button ending on the right edge (never past it), its hairline from edge to edge, in line with the items' cards. Without
-  the gap it keeps the 12 inset ([S-18800]). Contacts sets it ([S-19915]). Tests `HeadBaseTests.S19904_`.
+  button ending on the right edge (never past it), its hairline from edge to edge, in line with the items' cards. On its
+  card it keeps the 12 inset ([S-18800]). Tests `HeadBaseTests.S19904_`.
+- **[S-20061]** **One rule for every item list with a head** (`HeadView.Over`): the head follows the list under it, edge to edge while its
+  items stand apart; Contacts and Email hand it their list and say nothing of their own. A kit list's head (Tasks) is as it was.
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick

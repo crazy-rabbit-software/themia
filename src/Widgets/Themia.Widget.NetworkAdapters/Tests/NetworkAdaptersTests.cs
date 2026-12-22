@@ -119,22 +119,22 @@ public sealed class NetworkAdaptersTests
         Assert.Equal(["{E}"], config.Hidden);
         Assert.Equal(1, saves);
 
-        // [S-19927] The gap stays with the adapters; the list's own lines are the Layout tab's.
-        Assert.Equal([Str.Items_Shown.Text(), Str.Items_Gap.Text()], menu.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
+        // [S-19927] The list's own lines are the Layout tab's.
+        Assert.Equal([Str.Items_Shown.Text()], menu.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
     }
 
     [Fact]
     public void S17473_its_config_is_repaired_and_copied_whole()
     {
-        var config = new NetworkAdaptersConfig { Hidden = ["{A}", "", "{a}"], Order = ["{B}"], Density = (ItemDensity)9, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, Gap = 1, Style = ItemStyle.Grid, ColumnTitles = false, HiddenParts = [ItemPart.Subtitle] };
+        var config = new NetworkAdaptersConfig { Hidden = ["{A}", "", "{a}"], Order = ["{B}"], Density = (ItemDensity)9, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, Style = ItemStyle.Grid, ColumnTitles = false, HiddenParts = [ItemPart.Subtitle] };
         Assert.Equal(3, config.Repair().Count);
         Assert.Equal(["{A}"], config.Hidden);
         Assert.Equal(ItemDensity.Regular, config.Density);
         config.Density = ItemDensity.Compact;
 
         var copy = Assert.IsType<NetworkAdaptersConfig>(config.Clone());
-        Assert.Equal((config.Gap, config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles), (copy.Gap, copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles));
+        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles));
         Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
         Assert.Equal(config.Hidden, copy.Hidden);
         Assert.Equal(config.Order, copy.Order);

@@ -144,4 +144,109 @@ public sealed class LayoutRefitTests
         Assert.True(LayoutScreens.Shows(wide, view.Layouts[1]));
         Assert.False(LayoutScreens.Shows(wide, view.Layouts[2]));
     }
+
+    /// <summary>A contacts Grid at its least on its card: the head over two desktop cells (160 x 130), on every layout.</summary>
+    private static (AppState State, ViewState View, WidgetInstance People) WithPeople()
+    {
+        var (state, view) = Home();
+        var people = Card("people", "contacts", 40, 30, 16, 13);
+        ((ContactsConfig)people.Config).Style = Themia.Sdk.Items.ItemStyle.Grid;
+        view.Add([people], view.Layouts[0], LayoutScreens.Unshown);
+        return (state, view, people);
+    }
+
+    [Fact]
+    public void S20060_a_list_at_its_natural_height_made_transparent_stands_at_its_new_one_and_one_the_user_sized_keeps_its_size()
+    {
+        var (state, view) = Home();
+        view.Add([Card("fresh", "drives", 10, 10, 30, 18), Card("sized", "drives", 60, 10, 40, 40)], view.Layouts[0], LayoutScreens.Unshown);
+        var notes = new SizingNotes();
+        notes.NoteAll(state);
+
+        foreach (var id in new[] { "fresh", "sized" })
+        {
+            view.Layouts[0].Find(id)!.Background = FillChoice.Transparent();
+        }
+
+        // Three drives and the two blocks between them.
+        notes.Refit(state, [Real]);
+        Assert.All(view.Layouts, l => Assert.Equal((20, 40), (Cells(l, "fresh").H, Cells(l, "sized").H)));
+
+        view.Layouts[0].Find("fresh")!.Background = FillChoice.Default();
+        notes.Refit(state, [Real]);
+        Assert.All(view.Layouts, l => Assert.Equal(18, Cells(l, "fresh").H));
+    }
+
+    [Fact]
+    public void S20060_a_list_made_transparent_refits_as_a_style_change_does_on_every_layout()
+    {
+        var (state, view, people) = WithPeople();
+        var notes = new SizingNotes();
+        notes.NoteAll(state);
+
+        people.Background = FillChoice.Transparent();
+
+        // Two cells and the block between them: 170 wide.
+        Assert.Equal(3, notes.Refit(state, [Real]));
+        Assert.All(view.Layouts, l => Assert.Equal((17, 13), (Cells(l, "people").W, Cells(l, "people").H)));
+
+        // The table's rows touch on either ground: nothing to refit.
+        ((ContactsConfig)people.Config).Style = Themia.Sdk.Items.ItemStyle.Table;
+        notes.Refit(state, [Real]);
+        people.Background = FillChoice.Default();
+        Assert.Equal(0, notes.Refit(state, [Real]));
+    }
+}
+
+/// <summary>[S-20060] The app-wide fill in force is a process-wide value, so these run on their own.</summary>
+[Collection(GroundInForceCollection.Name)]
+public sealed class GroundInForceTests
+{
+    private static readonly GridSpace Shown = new(256, 144);
+
+    [Fact]
+    public void S20060_an_app_wide_transparent_look_refits_the_lists_that_follow_it_and_no_other()
+    {
+        var before = WidgetGrounds.AppWide;
+        try
+        {
+            var view = ViewState.Create("Home", Shown);
+            view.Id = "home";
+            WidgetInstance Grid(string id, int col, FillChoice fill)
+            {
+                var widget = WidgetInstance.Create(new WidgetId("contacts"), Shown.Frac(new CellBox(col, 30, 16, 13)));
+                widget.Id = id;
+                widget.Background = fill;
+                ((ContactsConfig)widget.Config).Style = Themia.Sdk.Items.ItemStyle.Grid;
+                return widget;
+            }
+
+            view.Add([Grid("follows", 20, FillChoice.Default()), Grid("own", 60, FillChoice.Of("#102030", 1)), Grid("card", 100, new FillChoice { Kind = FillKind.Card })], view.Layouts[0], LayoutScreens.Unshown);
+            var state = AppState.CreateDefault();
+            state.Views.Clear();
+            state.Views.Add(view);
+            state.ActiveViewId = view.Id;
+            WidgetGrounds.Apply(FillChoice.Default());
+            var notes = new SizingNotes();
+            notes.NoteAll(state);
+
+            WidgetGrounds.Apply(FillChoice.Transparent());
+
+            Assert.Equal(1, notes.Refit(state, []));
+            Assert.Equal([17, 16, 16], view.Layouts[0].Widgets.Select(w => LayoutGrids.Cells(w.Rect, Shown).Item1.W));
+
+            // A new widget follows the look too: its natural holds the blocks between its items.
+            Assert.Equal(new SizeDip(300, 200), SizeFit.Of(new WidgetPick(new WidgetId("drives"))).Natural);
+        }
+        finally
+        {
+            WidgetGrounds.Apply(before);
+        }
+    }
+}
+
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class GroundInForceCollection
+{
+    public const string Name = "The app-wide fill in force";
 }

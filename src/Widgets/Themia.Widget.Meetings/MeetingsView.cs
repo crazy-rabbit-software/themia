@@ -75,7 +75,10 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16640] With the gap on, every meeting's box.</summary>
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _binding.Arranged!.List.Ground = ground;
+
+    /// <summary>[S-16640] While they stand apart, every meeting's box.</summary>
     public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _binding.Arranged!.List.ViewGrounds;
 
     /// <summary>Refresh, with the age of what is on screen, as every calendar widget has.</summary>

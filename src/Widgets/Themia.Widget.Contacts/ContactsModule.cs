@@ -27,8 +27,8 @@ public sealed class ContactsModule : IWidgetModule
     /// [S-16972] [S-18830] The list's sizing: the item base's in its arrangement (a Grid's and a Horizontal list's in desktop icon cells,
     /// [S-19912]), the head's band over it (30 on the default grid, root [S-18801]).
     /// </summary>
-    internal static WidgetSizing Sizing(ContactsConfig config)
-        => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, ContactItems.Parts, cells: config.Cells()));
+    internal static WidgetSizing Sizing(ContactsConfig config, WidgetGround ground = WidgetGround.Card)
+        => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, ContactItems.Parts, cells: config.Cells(), ground: ground));
 
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
@@ -43,6 +43,7 @@ public sealed class ContactsModule : IWidgetModule
         Description = ContactsStr.WidgetsA_Catalog_Contacts_Description.Local(),
         Glyph = Glyphs.Contact,
         Sizing = c => Sizing((ContactsConfig)c),
+        TransparentSizing = c => Sizing((ContactsConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredPerson], [LinkTopicId.HoveredPerson]),
         Add = new(AddFolderId.CalendarMail, 1, 2),

@@ -31,13 +31,13 @@ public static class ScreenTimeAppItems
 
     /// <summary>
     /// [S-11510] [S-14810] The list's card: <see cref="ScreenTimeAppsConfig.NaturalItems"/> row items at its natural, one at its least,
-    /// twenty at its most (<see cref="ItemLayout.Sizing(ItemStyle, int, int, ItemShape, ItemCells?, bool)"/>), the day's line
+    /// twenty at its most (<see cref="ItemLayout.Sizing(ItemStyle, int, ItemShape, ItemCells?, bool, WidgetGround)"/>), the day's line
     /// over them on a day period (<paramref name="over"/>).
     /// </summary>
     public static WidgetSizing Sizing(ScreenTimeAppsConfig config, double over)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var list = ItemLayout.Sizing(ItemStyle.List, ScreenTimeAppsConfig.NaturalItems, 0, Shape(config));
+        var list = ItemLayout.Sizing(ItemStyle.List, ScreenTimeAppsConfig.NaturalItems, Shape(config));
         SizeDip Taller(SizeDip size) => new(size.Width, size.Height + over);
         return list with { Min = Taller(list.Min), Natural = Taller(list.Natural), Max = Taller(list.Max) };
     }

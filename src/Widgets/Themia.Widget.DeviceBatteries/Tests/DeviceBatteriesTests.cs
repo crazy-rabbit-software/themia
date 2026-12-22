@@ -190,7 +190,7 @@ public sealed class DeviceBatteriesTests
         DeviceBatteriesMenu.Lines(menu, config, () => DeviceBatterySnapshot.Loading, DeviceBatteryList.Watch);
 
         Assert.Equal(
-            [DeviceBatteriesStr.DeviceBatteries_Settings_Low.Text(), DeviceBatteriesStr.DeviceBatteries_Settings_Charging.Text(), Str.Items_Shown.Text(), Str.Items_Gap.Text()],
+            [DeviceBatteriesStr.DeviceBatteries_Settings_Low.Text(), DeviceBatteriesStr.DeviceBatteries_Settings_Charging.Text(), Str.Items_Shown.Text()],
             menu.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
 
@@ -205,7 +205,7 @@ public sealed class DeviceBatteriesTests
         var kind = ModuleCatalog.Of(new WidgetId("deviceBatteries"));
         Assert.Equal(3 * 60, kind.SizingOf().Natural.Height);
         Assert.Equal(60, kind.SizingOf().Min.Height);
-        Assert.Equal((3 * 60) + (2 * 10), kind.SizingOf(new DeviceBatteriesConfig { Gap = 1 }).Natural.Height);
+        Assert.Equal((3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new DeviceBatteriesConfig()).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
@@ -218,9 +218,9 @@ public sealed class DeviceBatteriesTests
     [Fact]
     public void S19971_its_layout_is_kept_by_clone_and_repaired_and_its_icon_cells_show_the_battery()
     {
-        var config = new DeviceBatteriesConfig { Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, Gap = 1 };
+        var config = new DeviceBatteriesConfig { Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false };
         var copy = Assert.IsType<DeviceBatteriesConfig>(config.Clone());
-        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles, config.Gap), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles, copy.Gap));
+        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles));
         Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
 
         var broken = new DeviceBatteriesConfig { Density = (ItemDensity)9 };

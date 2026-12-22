@@ -60,7 +60,7 @@ public sealed class DrivesShowsTests
     }
 
     [Fact]
-    public void S16655_S19972_the_drives_and_the_gap_are_on_content_every_lists_lines_on_layout()
+    public void S16655_S19972_the_drives_are_on_content_every_lists_lines_on_layout()
     {
         string[] Content(ItemStyle style) => [.. Lines(style).Lines.Where(l => !l.IsSeparator).Select(l => l.Text)];
         string[] Layout(ItemStyle style) => [.. Lines(style).StyleLines.Select(l => l.Text)];
@@ -71,7 +71,7 @@ public sealed class DrivesShowsTests
             return menu;
         }
 
-        Assert.Equal([DrivesStr.Drives_Shows.Text(), Str.Items_Shown.Text(), Str.Items_Gap.Text()], Content(ItemStyle.List));
+        Assert.Equal([DrivesStr.Drives_Shows.Text(), Str.Items_Shown.Text()], Content(ItemStyle.List));
         Assert.Equal([DrivesStr.Drives_Shows.Text(), Str.Items_Shown.Text()], Content(ItemStyle.Table));
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], Layout(ItemStyle.List));
         Assert.Equal([Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()], Layout(ItemStyle.RowList));
@@ -118,7 +118,7 @@ public sealed class DrivesShowsTests
         var json = """
             { "schemaVersion": 3, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
               { "id": "u", "config": { "kind": "usbSticks", "hidden": ["E:\\"] } },
-              { "id": "n", "config": { "kind": "networkDrives", "gap": 1 } },
+              { "id": "n", "config": { "kind": "networkDrives" } },
               { "id": "r", "config": { "kind": "removableDrives" } } ], "layouts": [ { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "u", "column": 100, "row": 200, "columns": 100, "rows": 100 }, { "id": "n", "column": 300, "row": 200, "columns": 100, "rows": 100 }, { "id": "r", "column": 500, "row": 200, "columns": 100, "rows": 100 } ] } ] } ] }
             """;
         var result = StateDocument.Parse(json);
@@ -128,7 +128,7 @@ public sealed class DrivesShowsTests
         Assert.All(widgets, w => Assert.Equal(Kind, w.Kind));
         var configs = widgets.Select(w => Assert.IsType<DrivesConfig>(w.Config)).ToList();
         Assert.Equal((DrivesShows.UsbSticks, "E:\\"), (configs[0].Shows, Assert.Single(configs[0].Hidden)));
-        Assert.Equal((DrivesShows.NetworkDrives, 1), (configs[1].Shows, configs[1].Gap));
+        Assert.Equal(DrivesShows.NetworkDrives, configs[1].Shows);
         Assert.Equal(DrivesShows.UsbSticks, configs[2].Shows);
         Assert.Contains(result.Repairs, r => r.Contains("usbSticks 'u'", StringComparison.Ordinal));
         Assert.Contains(result.Repairs, r => r.Contains("networkDrives 'n'", StringComparison.Ordinal));

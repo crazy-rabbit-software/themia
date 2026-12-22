@@ -39,7 +39,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   (unread strong and primary, read plain and secondary: no lead, [S-2270]), its subject under it (its preview after it,
   "Subject – preview", where its detail **Preview** shows: `EmailDetail`, left out on a new card, [S-19015]), when it came at its end (the kit's compact age), its account's name the
   note (left out by default, [S-12801]); the kinds of list [S-19990] names (a Table's columns From,
-  Subject, Account, Date in the parts' order, its column titles on by default) and its gap. Every message of the shelf is
+  Subject, Account, Date in the parts' order, its column titles on by default). Every message of the shelf is
   listed ([S-1286]) and the card decides how many are seen, a new one five (root [S-19929], WR-124: the Rows setting is gone). It
   stays a kit view through `ItemKit` ([S-16958]): a click opens a message, the Menu key and a right click its menu
   ([S-544]), Delete deletes it where its account allows. Tests `EmailItemTests`, `EmailMenuTests`.
@@ -53,7 +53,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   `EmailItemTests.S16971_`, `EmailMenuTests.S19990_S19991_`.
 - **[S-19992]** **The Layout tab** (every list's lines, `ListLayoutLines.Add`, root [S-19927]): under List type a List's
   **Density** and **Each item shows**, a Grid's **Each item shows**, a Table's **Columns** and **Column titles**; after them the
-  Details card with **Preview** ([S-19015]). The other tab keeps the gap between messages (not a Table's), Accounts and
+  Details card with **Preview** ([S-19015]). The other tab keeps Accounts and
   Folder. Tests `EmailMenuTests.S19992_`.
 - **[S-544]** Message right-click: Open, Reply, Mark read/unread, Archive, Move to Junk, Copy subject,
   Delete [S-21], built by the kit's one menu builder ([S-7011], [S-7013]: Reply an OpenTo, the marks,
@@ -106,7 +106,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 
 - **[S-19015]** **Mail:** `EmailDetail.Preview`, the preview after the subject in the subtitle (left out on a new card). (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-7512]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the settings page is gone): **Accounts** (the block
-  every account widget has, root [S-20030]), **Gap between items** (not a table's), the Layout tab's lines ([S-19992]), then **Folder** (Inbox, Sent, Drafts, Deleted,
+  every account widget has, root [S-20030]), the Layout tab's lines ([S-19992]), then **Folder** (Inbox, Sent, Drafts, Deleted,
   Junk).
 
 - **[S-2043]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]): the

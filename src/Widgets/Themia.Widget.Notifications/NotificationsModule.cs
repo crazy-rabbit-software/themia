@@ -39,12 +39,13 @@ public sealed class NotificationsModule : IWidgetModule
         Description = NotificationsStr.Panels_Notifications_Desc.Local(),
         Glyph = Glyph,
         Sizing = c => ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, cells: ((NotificationsConfig)c).Cells()),
+        TransparentSizing = c => ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, cells: ((NotificationsConfig)c).Cells(), ground: WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.None,
         Add = new(AddFolderId.CalendarMail, 2, 0),
     };
 
-    /// <summary>[S-16970] Grouped by app and the gap; [S-19997] on the Layout tab every list's lines.</summary>
+    /// <summary>[S-16970] Grouped by app; [S-19997] on the Layout tab every list's lines.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
@@ -54,13 +55,6 @@ public sealed class NotificationsModule : IWidgetModule
 
         // [S-19997] The Layout tab: every list's (root [S-19927]).
         ListLayoutLines.Add(menu, notifications, NotificationsSpec.Parts, part => NotificationsSpec.PartName(part, locale));
-
-        // [S-16673] The gap between notifications; a table has none.
-        if (ItemLayout.TakesGap(notifications.Style))
-        {
-            menu.Lines.Add(SettingsLine.Separator);
-            menu.Lines.Add(ItemMenuLines.Gap(menu, notifications.Gap, value => notifications.Gap = value));
-        }
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new NotificationsView(host);

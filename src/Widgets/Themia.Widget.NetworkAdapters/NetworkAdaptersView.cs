@@ -19,7 +19,7 @@ namespace Themia.Widget.NetworkAdapters;
 /// <summary>
 /// [S-17472] Every counted adapter as a device item (<see cref="ItemList"/>) over the network reading's own hub feeds (the
 /// throughput and the local addresses), the adapters shown and their order its config's (<see cref="NetworkAdaptersRules"/>).
-/// A click opens Windows' network status page. With the block gap on every adapter stands as a card of its own
+/// A click opens Windows' network status page. Transparent, every adapter stands as a card of its own
 /// (<see cref="IWidgetGrounds"/>). No adapter keeps the face: one item, the network glyph and "No connection" (WR-10).
 /// </summary>
 internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetGrounds, IWidgetOpens
@@ -49,7 +49,10 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16653] With the gap on, every adapter's box (the list stands the inset over the view's top).</summary>
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+
+    /// <summary>[S-16653] While they stand apart, every adapter's box (the list stands the inset over the view's top).</summary>
     public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
 
     /// <summary>[S-11021] A click beside the items opens the network status page too.</summary>

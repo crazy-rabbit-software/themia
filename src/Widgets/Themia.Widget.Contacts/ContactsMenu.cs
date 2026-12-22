@@ -17,7 +17,7 @@ namespace Themia.Widget.Contacts;
 
 /// <summary>
 /// [S-7511] [S-16972] [S-16973] The contacts widgets' options, all on their page ([S-3719]): the accounts they read first (the
-/// Accounts block, [S-20030]), the gap between people and, on the Layout tab, the kind of list and what every list sets under it ([S-19914]); the
+/// Accounts block, [S-20030]) and, on the Layout tab, the kind of list and what every list sets under it ([S-19914]); the
 /// Contact's person and its parts. How many people are seen is the card's ([S-19929]).
 /// </summary>
 internal static class ContactsMenu
@@ -34,13 +34,6 @@ internal static class ContactsMenu
         // [S-19914] The Layout tab: every list's (root [S-19927]).
         var locale = Strings.Current;
         ListLayoutLines.Add(menu, config, ContactItems.Parts, part => ContactItems.PartName(part, locale));
-
-        // [S-16673] The gap between people; a table has none.
-        if (ItemLayout.TakesGap(config.Style))
-        {
-            menu.Lines.Add(SettingsLine.Separator);
-            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
-        }
     }
 
     /// <summary>[S-16973] The Contact's: the accounts ([S-20030]), the person (one of the people the contacts widgets read last), the parts.</summary>

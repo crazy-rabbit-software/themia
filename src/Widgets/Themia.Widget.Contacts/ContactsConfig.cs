@@ -81,7 +81,7 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
 /// <summary>
 /// [S-580] [S-16972] The Contacts list on the item base: which accounts, the head's title ([S-18830]), the kind of list
 /// ([S-19910]: List, Horizontal list, Grid, Table) and what an item of that kind looks like (a list's density, a grid's item
-/// style and item size, a table's columns), the gap and the parts: every item list's layout (<see cref="IItemListLayout"/>).
+/// style and item size, a table's columns) and the parts: every item list's layout (<see cref="IItemListLayout"/>).
 /// It lists every person; its card decides how many are seen ([S-19929]), a new one five.
 /// </summary>
 public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout
@@ -110,25 +110,15 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout
     /// <summary>[S-19913] Their item size, the desktop's choice (WR-116: "including the size selector"; WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
-    /// <summary>[S-16673] The grid blocks between two people.</summary>
-    public int Gap { get; set; }
-
     /// <summary>[S-16952] A table's column titles.</summary>
     public bool ColumnTitles { get; set; } = true;
-
-    /// <summary>
-    /// [S-19915] Whether the people stand apart as cards of their own (the gap on, in a kind that takes it): the head over
-    /// them then runs edge to edge (WR-118, root [S-19904]).
-    /// </summary>
-    [JsonIgnore]
-    internal bool HeadApart => Gap > 0 && ItemLayout.TakesGap(Style);
 
     /// <summary>[S-563] Bring every value back inside its range.</summary>
     public override IReadOnlyList<string> Repair()
     {
         var repairs = RepairShared("contacts");
 
-        // [S-19928] Its layout: the density, the item style and size, the gap, the parts.
+        // [S-19928] Its layout: the density, the item style and size, the parts.
         repairs.AddRange(ListLayouts.Repair(this, "contacts"));
         var title = Themia.Sdk.Bases.Head.HeadLayout.CleanTitle(Title, string.Empty);
         if (title != Title)
@@ -147,7 +137,6 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout
         copy.Density = Density;
         copy.IconLayout = IconLayout;
         copy.IconSize = IconSize;
-        copy.Gap = Gap;
         copy.ColumnTitles = ColumnTitles;
         return copy;
     }

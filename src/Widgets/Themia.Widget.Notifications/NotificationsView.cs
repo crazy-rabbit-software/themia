@@ -67,7 +67,10 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16640] With the gap on, every notification's box.</summary>
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _binding.Arranged!.List.Ground = ground;
+
+    /// <summary>[S-16640] While they stand apart, every notification's box.</summary>
     public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _binding.Arranged!.List.ViewGrounds;
 
     /// <summary>[S-16970] A notification as its item, at the draw's moment.</summary>

@@ -55,7 +55,7 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   does not offer it. It is no one slot in every style, so it is a detail, not the note's part. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-6173]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page: Appearance ([S-3723]), then behind a divider each Location (the weather family's search, [S-3722], as the
-  current conditions', [S-6174]) and the gap between days; the Layout tab is a list's ([S-20021]), its precipitation a detail in the
+  current conditions', [S-6174]); the Layout tab is a list's ([S-20021]), its precipitation a detail in the
   Details card there (`ForecastDetail`, [S-19016]); how many days is the card's ([S-14410]: no Days line); the temperature unit and the update interval are ⚙'s, followed, no link row ([S-3590], [S-3749]). (Tests `WeatherForecastMenuTests`.)
 - **[S-2036]** A click on the card ([S-2000]) opens MSN Weather's forecast for the widget's place,
   in the UI language's market and the unit shown ([S-2006], `WeatherForecastModule.Opens`); nothing
@@ -79,7 +79,7 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   value leave, the same length on every row, never under its share ([S-16956]); the row list's standing bars take the
   height the other parts leave; the curve the chart the height left; the grid's cells their one size.
 - **[S-14815]** **Every style's days stand from the card's edges** (owner, 2026-11-21; docs/WIDGET-RULES.md WR-2, WR-3, WR-4): a
-  day is the item base's item, its box from the card's edges with its padding inside it, touching or with the block gap
+  day is the item base's item, its box from the card's edges with its padding inside it, touching or, Transparent, a block apart
   ([S-16954]); the grid's columns the whole ones the width holds, the room past them empty at the right edge ([S-16438]);
   the curve's columns from the card's left edge and from its top edge to its foot. Every edge on a whole device pixel.
 - **[S-16439]** **The curve's plot is edge to edge** (owner, 2026-11-19: "Plot edge to edge", the plot and its fill reach
@@ -140,8 +140,11 @@ precipitation and days), `Preview/` (Debug renders: `--state sample`, the SDK's 
   (`BaseCells`). Tests `ForecastItemsTests.S20020_`, `ListDensityKindsTests`.
 - **[S-20021]** **Its Layout tab is every list's** (root [S-19927]): under List type a List's Density and Each item shows; a
   Horizontal list's and a Grid's Each item shows; a Table's Columns and Column titles; the curve none of these; then the
-  Details card ([S-19016], none in the grid). The Content tab holds the place and, where the days take one, the gap. Tests
+  Details card ([S-19016], none in the grid). The Content tab holds the place. Tests
   `WeatherForecastMenuTests.S20021_`.
+- **[S-20063]** **The Temperature curve when Transparent**: its plot keeps the card's whole width, both ends of its lines on the
+  card's edges as on a card, and only its top moves out (`IWidgetInset`). Before, the widget took the days' side padding back
+  from the plot too and cut its right end off.
 
 Needs a live pass: the widget against the real service (1 and 14 days), offline with a restored shelf.
 - View links: a day publishes and lights the day under the pointer and marks the day selected on the view ([S-11924], [S-11927]).

@@ -38,9 +38,6 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
     /// <summary>[S-19995] Its Grid keeps the item base's tile: its words, no icon cell.</summary>
     bool IListIcons.OffersIcons => false;
 
-    /// <summary>[S-16673] The grid blocks between two notifications.</summary>
-    public int Gap { get; set; }
-
     /// <summary>[S-16952] A table's column titles.</summary>
     public bool ColumnTitles { get; set; } = true;
 
@@ -65,7 +62,6 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
         Density = Density,
         IconLayout = IconLayout,
         IconSize = IconSize,
-        Gap = Gap,
         ColumnTitles = ColumnTitles,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],

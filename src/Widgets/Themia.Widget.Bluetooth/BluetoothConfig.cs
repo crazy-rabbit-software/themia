@@ -87,9 +87,6 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IItemChoice
     /// <summary>List only what is connected, rather than everything ever paired.</summary>
     public bool ConnectedOnly { get; set; }
 
-    /// <summary>[S-16673] The grid blocks between two devices (0..4), each then a card of its own.</summary>
-    public int Gap { get; set; }
-
     /// <summary>
     /// [S-16672] The parts its items leave out. [S-3252] With both the percentage and the bar left out no battery is read:
     /// the GATT read opens a BLE connection per device, the slowest part of a refresh.
@@ -127,7 +124,6 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IItemChoice
     {
         HiddenDetails = [.. HiddenDetails ?? []],
         ConnectedOnly = ConnectedOnly,
-        Gap = Gap,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
         Hidden = [.. Hidden],
@@ -139,7 +135,7 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IItemChoice
         ColumnTitles = ColumnTitles,
     };
 
-    /// <summary>[S-19928] Its layout (density, item style and size, gap, parts) and details repaired; ids empty or twice dropped.</summary>
+    /// <summary>[S-19928] Its layout (density, item style and size, parts) and details repaired; ids empty or twice dropped.</summary>
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>(ListLayouts.Repair(this, "bluetooth", ItemDensity.Regular));

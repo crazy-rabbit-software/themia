@@ -94,12 +94,12 @@ public sealed class EmailItemTests
     [Fact]
     public void S16971_a_copy_keeps_everything_and_out_of_range_is_repaired()
     {
-        var config = new EmailConfig { Density = ItemDensity.Compact, Gap = 2, Style = ItemStyle.Grid, HiddenDetails = [], ColumnTitles = false, PartOrder = [ItemPart.End], AccountIds = ["w"] };
+        var config = new EmailConfig { Density = ItemDensity.Compact, Style = ItemStyle.Grid, HiddenDetails = [], ColumnTitles = false, PartOrder = [ItemPart.End], AccountIds = ["w"] };
         var copy = Assert.IsType<EmailConfig>(config.Clone());
-        Assert.Equal((ItemDensity.Compact, 2, ItemStyle.Grid, true, false, ItemPart.End, "w"), (copy.Density, copy.Gap, copy.Style, Themia.Sdk.Parts.PartRules.Shows(copy, EmailDetail.Preview), copy.ColumnTitles, copy.PartOrder.Single(), copy.AccountIds!.Single()));
+        Assert.Equal((ItemDensity.Compact, ItemStyle.Grid, true, false, ItemPart.End, "w"), (copy.Density, copy.Style, Themia.Sdk.Parts.PartRules.Shows(copy, EmailDetail.Preview), copy.ColumnTitles, copy.PartOrder.Single(), copy.AccountIds!.Single()));
 
-        var wild = new EmailConfig { Density = (ItemDensity)9, Gap = -3 };
+        var wild = new EmailConfig { Density = (ItemDensity)9 };
         Assert.NotEmpty(wild.Repair());
-        Assert.Equal((ItemDensity.Dense, 0), (wild.Density, wild.Gap));
+        Assert.Equal(ItemDensity.Dense, wild.Density);
     }
 }

@@ -10,7 +10,7 @@ namespace Themia.Widget.NetworkAdapters;
 
 /// <summary>
 /// [S-17472] [S-17473] What one adapter list remembers: the device list's one config shape ([S-16636]: the adapters hidden and
-/// the user's order by their ids, the parts and their order, the block gap) on every list's layout ([S-19925]). Every property is stored; copy each in <see cref="Clone"/>.
+/// the user's order by their ids, the parts and their order) on every list's layout ([S-19925]). Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
 public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemListLayout, IItemChoice
 {
@@ -22,9 +22,6 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
 
     /// <summary>[S-17473] The user's order by ids: these first, every other after them, busiest first.</summary>
     public List<string> Order { get; set; } = [];
-
-    /// <inheritdoc />
-    public int Gap { get; set; }
 
     /// <inheritdoc />
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
@@ -61,7 +58,7 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
     /// <summary>[S-2513] The addresses and the throughput, the network reading's own feed.</summary>
     public SystemInterests SystemWants(string systemRoot) => SystemInterests.Read(SystemSource.LocalAddresses, SystemSource.Network);
 
-    /// <summary>[S-17473] [S-19928] Its layout (density, item style and size, gap, parts) repaired, ids empty or twice dropped; loudly.</summary>
+    /// <summary>[S-17473] [S-19928] Its layout (density, item style and size, parts) repaired, ids empty or twice dropped; loudly.</summary>
     public override IReadOnlyList<string> Repair()
     {
         var notes = new List<string>(ListLayouts.Repair(this, Kind.Value, ItemDensity.Regular));
@@ -74,7 +71,6 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
     {
         Hidden = [.. Hidden],
         Order = [.. Order],
-        Gap = Gap,
         HiddenParts = [.. HiddenParts],
         PartOrder = [.. PartOrder],
         Style = Style,

@@ -22,8 +22,8 @@ namespace Themia.Widget.TopProcesses;
 /// hub's one process snapshot ([S-2501]), ranked and grouped as the config says (<see cref="ProcessTable.Rank"/>) and mapped by
 /// <see cref="TopProcessesRules.Items"/>. [S-2433] Each item leads with its program's icon: the executable's path asked once
 /// per process (shared by every list), a system process Windows will not open by its image in System32, the icon once per path
-/// and size (<see cref="AppIconLead"/>). A click opens Task Manager; an item's menu has End task ([S-2437]). With the block gap
-/// on every process stands as a card of its own (<see cref="IWidgetGrounds"/>).
+/// and size (<see cref="AppIconLead"/>). A click opens Task Manager; an item's menu has End task ([S-2437]). Transparent,
+/// every process stands as a card of its own (<see cref="IWidgetGrounds"/>).
 /// </summary>
 internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetGrounds, IWidgetOpens
 {
@@ -73,7 +73,10 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16653] With the gap on, every process's box (the list stands the inset over the view's top).</summary>
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+
+    /// <summary>[S-16653] While they stand apart, every process's box (the list stands the inset over the view's top).</summary>
     public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
 
     /// <summary>[S-2017] A click beside the items opens Task Manager too.</summary>

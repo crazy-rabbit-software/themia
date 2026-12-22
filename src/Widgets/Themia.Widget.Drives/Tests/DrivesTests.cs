@@ -11,7 +11,7 @@ namespace Themia.Widget.Drives.Tests;
 
 /// <summary>
 /// [S-16650]..[S-16656] The drive lists, one per choice (the PC's drives, the USB sticks, the network drives), each the device
-/// list's one shape: its drives filtered and in the user's order, the block gap in its sizing; a placed Removable drives
+/// list's one shape: its drives filtered and in the user's order, a block between two in its sizing when Transparent; a placed Removable drives
 /// widget becoming the USB sticks' list in place.
 /// </summary>
 public sealed class DrivesTests
@@ -71,7 +71,7 @@ public sealed class DrivesTests
     }
 
     [Fact]
-    public void S19972_a_new_card_stands_three_device_items_and_the_gap_between()
+    public void S19972_a_new_card_stands_three_device_items_and_transparent_a_block_between()
     {
         var kind = ModuleCatalog.Of(new WidgetId("drives"));
         foreach (var shows in Enum.GetValues<DrivesShows>())
@@ -81,7 +81,7 @@ public sealed class DrivesTests
             Assert.Equal(60, sizing.Min.Height);
         }
 
-        Assert.Equal(220, kind.SizingOf(new DrivesConfig { Shows = DrivesShows.UsbSticks, Gap = 2 }).Natural.Height);
+        Assert.Equal(200, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Shows = DrivesShows.UsbSticks }).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
@@ -94,7 +94,7 @@ public sealed class DrivesTests
     [Fact]
     public void S16655_its_config_is_repaired_and_copied_whole_as_its_own_kind()
     {
-        var config = new DrivesConfig { Shows = DrivesShows.UsbSticks, Hidden = ["E:\\", "nonsense", "e:"], Order = ["Z:\\"], Density = (ItemDensity)9, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, Style = ItemStyle.Grid, ColumnTitles = false, Gap = 1 };
+        var config = new DrivesConfig { Shows = DrivesShows.UsbSticks, Hidden = ["E:\\", "nonsense", "e:"], Order = ["Z:\\"], Density = (ItemDensity)9, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, Style = ItemStyle.Grid, ColumnTitles = false };
         Assert.Equal(3, config.Repair().Count);
         Assert.Equal(["E:\\"], config.Hidden);
         Assert.Equal(ItemDensity.Regular, config.Density);
@@ -104,7 +104,7 @@ public sealed class DrivesTests
         Assert.Equal(DrivesShows.UsbSticks, copy.Shows);
         Assert.Equal(config.Hidden, copy.Hidden);
         Assert.Equal(config.Order, copy.Order);
-        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles, config.Gap), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles, copy.Gap));
+        Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles));
         Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
         Assert.NotSame(config.Hidden, copy.Hidden);
     }
@@ -114,7 +114,7 @@ public sealed class DrivesTests
     {
         var config = Assert.IsType<DrivesConfig>(ConfigJson.Read("RemovableDrives", """{ "kind": "removableDrives" }"""));
 
-        Assert.Equal((DrivesShows.UsbSticks, 0), (config.Shows, config.Gap));
+        Assert.Equal(DrivesShows.UsbSticks, config.Shows);
         Assert.Equal("E G", Roots(DrivesRules.Arrange(Walk, DriveListKinds.UsbSticks, config)));
     }
 

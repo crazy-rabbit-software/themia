@@ -40,7 +40,7 @@ namespace Themia.App.Widgets;
 /// </para>
 /// </summary>
 internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOpens,
-    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetGrounds
+    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetGrounds, IWidgetInset
 {
     /// <inheritdoc />
     public CardOpen? Opens => WeatherForecastModule.Opens(_config, RegionFormat.Current.Temperature, Strings.Current);
@@ -119,7 +119,17 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
-    /// <summary>[S-16640] With the gap on, every day's box.</summary>
+    /// <summary>
+    /// [S-20063] The curve's plot runs from edge to edge under its days' columns, so it has no side padding to take back (its
+    /// ends were cut); only the room over the days' names goes. Every other style is rows.
+    /// </summary>
+    public Themia.Sdk.Bases.ContentInset Inset
+        => _config.Style == ForecastStyle.Curve ? Themia.Sdk.Bases.ContentInset.None with { Top = FamilySpace.Inset } : Themia.Sdk.Bases.ContentInset.Rows;
+
+    /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
+    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+
+    /// <summary>[S-16640] While they stand apart, every day's box.</summary>
     public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds
         => _body.Visibility == Visibility.Visible && _body.Children.Contains(_list) ? _list.ViewGrounds : null;
 
@@ -279,7 +289,6 @@ internal sealed partial class WeatherForecastView : Grid, IWidgetView, IWidgetOp
         var items = days.Select(day => ForecastItems.Item(day, style, today, coldest, warmest, _config.DrawsPrecipitation, locale)).ToList();
         _list.Arrangement = arrangement;
         _list.Cells = _config.Cells();
-        _list.Gap = _config.Gap;
         _list.Titles = _config.ColumnTitles;
         _list.Size(area);
         var hidden = ForecastItems.Hidden(style, _config.HiddenParts);

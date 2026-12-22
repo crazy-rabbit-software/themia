@@ -53,7 +53,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   has no settings page. Appearance ([S-3723]), then **Connected only** (paired but not connected
   left out), a divider, and what a row shows (the item base's parts: the icon, the name, **Battery** ([S-3252]: slower, it
   connects to each device) and its bar); under its looks the Details card ([S-19013]): **Connection** ([S-1257]; not with
-  Connected only, [S-3256]) and **Signal strength** ([S-1256]: a short scan), switches. The gap stays with the devices on the Content tab; what an item
+  Connected only, [S-3256]) and **Signal strength** ([S-1256]: a short scan), switches. The devices stay on the Content tab; what an item
   shows is on the Layout tab ([S-19970]). (Tests `BluetoothMenuTests`.)
 - **[S-3256]** With **Connected only** on, every row is a connected device, so the connection word
   of the second line would say "Connected" on every row: it is not drawn
@@ -98,8 +98,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   connection and signal its line. Its rows are device items (three on a new card; [S-1254]'s rows, the Lines choice and the
   Device icon and Battery switches went with them: the parts are the section's, [S-16672]). Every empty list keeps the face: the devices as "--" placeholders to the card's foot, the first saying which
   empty list it is inside it at every size ([S-244], WR-10, WR-41, root [S-16959]). Read-only: its menu is Refresh. Tests `BluetoothLadderTests.S16660_`.
-- **[S-16661]** Its Content tab after Connected only: Shown and order (one checklist, [S-16671]) and Gap between items in blocks
-  ([S-16673]; not in a table); the paired devices it lists are the host's last pass (`BluetoothList`, installed at start).
+- **[S-16661]** Its Content tab after Connected only: Shown and order (one checklist, [S-16671]); the paired devices it lists are the host's last pass (`BluetoothList`, installed at start).
 - **[S-19970]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]): `BluetoothConfig`
   is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's Density (Regular, the
   device item, on a new one) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's Columns

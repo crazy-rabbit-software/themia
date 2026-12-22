@@ -86,9 +86,6 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
-    /// <summary>[S-16673] The grid blocks between two days (not in the table).</summary>
-    public int Gap { get; set; }
-
     /// <summary>[S-16952] The table's column titles (off: the days need none).</summary>
     public bool ColumnTitles { get; set; }
 
@@ -143,7 +140,6 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
-        Gap = ItemOrder.Repaired(Gap, "forecast", repairs);
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, "forecast"));
         PartOrder = ItemOrder.Repaired(PartOrder, "forecast", repairs);
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ForecastDetail, ForecastDetails>(this, "forecast"));
@@ -160,7 +156,6 @@ public sealed class WeatherForecastConfig : WeatherConfig, IStyled, IInterests, 
             Density = Density,
             HiddenParts = [.. HiddenParts],
             PartOrder = [.. PartOrder],
-            Gap = Gap,
             ColumnTitles = ColumnTitles,
         };
 

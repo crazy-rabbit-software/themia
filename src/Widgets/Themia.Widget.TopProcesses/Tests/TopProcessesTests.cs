@@ -45,9 +45,9 @@ public sealed class TopProcessesTests
         Assert.Equal((ProcessSort.Cpu, 5, true, ItemStyle.List, ItemDensity.Regular), (config.SortBy, ((ICardRows)config).NaturalItems, config.GroupByName, config.Style, config.Density));
         Assert.Empty(config.Repair());
 
-        var set = new TopProcessesConfig { SortBy = ProcessSort.Memory, GroupByName = false, Gap = 1, Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, HiddenParts = [ItemPart.Bar], PartOrder = [ItemPart.End, ItemPart.Title] };
+        var set = new TopProcessesConfig { SortBy = ProcessSort.Memory, GroupByName = false, Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, HiddenParts = [ItemPart.Bar], PartOrder = [ItemPart.End, ItemPart.Title] };
         var copy = Assert.IsType<TopProcessesConfig>(set.Clone());
-        Assert.Equal((set.SortBy, set.GroupByName, set.Gap, set.Style, set.ColumnTitles), (copy.SortBy, copy.GroupByName, copy.Gap, copy.Style, copy.ColumnTitles));
+        Assert.Equal((set.SortBy, set.GroupByName, set.Style, set.ColumnTitles), (copy.SortBy, copy.GroupByName, copy.Style, copy.ColumnTitles));
         Assert.Equal((set.Density, set.IconLayout, set.IconSize), (copy.Density, copy.IconLayout, copy.IconSize));
         Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
         Assert.Equal(set.HiddenParts, copy.HiddenParts);

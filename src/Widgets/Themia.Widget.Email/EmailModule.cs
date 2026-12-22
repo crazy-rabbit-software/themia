@@ -23,8 +23,8 @@ namespace Themia.Widget.Email;
 public sealed class EmailModule : IWidgetModule
 {
     /// <summary>[S-16971] [S-18840] The list's sizing: the item base's in its arrangement, the head's band over it (root [S-18801]).</summary>
-    internal static WidgetSizing Sizing(EmailConfig config)
-        => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, MailSpec.Parts, cells: config.Cells()));
+    internal static WidgetSizing Sizing(EmailConfig config, WidgetGround ground = WidgetGround.Card)
+        => Themia.Sdk.Bases.Head.HeadLayout.Over(ItemLayout.Sizing(config, MailSpec.Parts, cells: config.Cells(), ground: ground));
 
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
@@ -39,6 +39,7 @@ public sealed class EmailModule : IWidgetModule
         Description = EmailStr.WidgetsA_Catalog_Mail_Description.Local(),
         Glyph = Glyphs.Mail,
         Sizing = c => Sizing((EmailConfig)c),
+        TransparentSizing = c => Sizing((EmailConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredMessage),
         Add = new(AddFolderId.CalendarMail, 1, 0, Popular: 4),

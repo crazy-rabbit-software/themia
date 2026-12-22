@@ -48,13 +48,12 @@ public sealed class OfficeConfigTests
         Assert.Equal(100, ConfigOf<CalendarAgendaConfig>(agenda, new WidgetId("calendarAgenda")).AgendaCount);
 
         var contacts = StateDocument.Parse(StateWith(new WidgetId("contacts"),
-            """{"kind":"contacts","style":"tiles","hiddenParts":["Note","Note"],"gap":-4}""").ToJsonString());
+            """{"kind":"contacts","style":"tiles","hiddenParts":["Note","Note"]}""").ToJsonString());
 
         Assert.Equal(ParseRefusal.None, contacts.Refusal);
         var k = ConfigOf<ContactsConfig>(contacts, new WidgetId("contacts"));
         Assert.Equal(Themia.Sdk.Items.ItemStyle.List, k.Style);
         Assert.Equal([Themia.Sdk.Items.ItemPart.Note], k.HiddenParts);
-        Assert.Equal(0, k.Gap);
     }
 
     [Fact]
