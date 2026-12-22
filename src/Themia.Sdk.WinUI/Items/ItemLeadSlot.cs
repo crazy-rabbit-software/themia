@@ -129,7 +129,12 @@ public sealed partial class ItemLeadSlot : Grid
         _glyph.Visibility = Visibility.Collapsed;
         if (_monogram is null)
         {
-            var text = Family.Text(_side >= FamilyShape.IconLarge ? FamilyType.BodyStrong : FamilyType.Caption, ColourRole.TextSecondary);
+            // [S-19900] An icon cell's initials grow with its circle: Title in the 48, the big step in the 96.
+            var step = _side >= DesktopCell.LargeIcon ? FamilyType.Big40
+                : _side >= FamilyShape.IconHuge ? FamilyType.Title
+                : _side >= FamilyShape.IconLarge ? FamilyType.BodyStrong
+                : FamilyType.Caption;
+            var text = Family.Text(step, ColourRole.TextSecondary);
             text.HorizontalAlignment = HorizontalAlignment.Center;
             text.VerticalAlignment = VerticalAlignment.Center;
             text.TextTrimming = TextTrimming.None;

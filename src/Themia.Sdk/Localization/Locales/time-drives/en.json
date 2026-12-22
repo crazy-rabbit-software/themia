@@ -26,7 +26,16 @@
     "items.base.row",
     "items.base.thin",
     "items.base.tile",
-    "items.base.gauge"
+    "items.base.gauge",
+    "items.columns",
+    "items.itemStyle",
+    "items.itemStyle.below",
+    "items.itemStyle.beside",
+    "items.itemStyle.iconOnly",
+    "items.iconSize",
+    "items.iconSize.small",
+    "items.iconSize.medium",
+    "items.iconSize.large"
   ],
   "alarm.untitled": "Alarm",
   "alarm.off": "Off",
@@ -73,5 +82,14 @@
   "items.base.row": "Row",
   "items.base.thin": "Thin row",
   "items.base.tile": "Tile",
-  "items.base.gauge": "Gauge"
+  "items.base.gauge": "Gauge",
+  "items.columns": "Columns",
+  "items.itemStyle": "Item style",
+  "items.itemStyle.below": "Icon and name",
+  "items.itemStyle.beside": "Name beside icon",
+  "items.itemStyle.iconOnly": "Icon only",
+  "items.iconSize": "Icon size",
+  "items.iconSize.small": "Small",
+  "items.iconSize.medium": "Medium",
+  "items.iconSize.large": "Large"
 }

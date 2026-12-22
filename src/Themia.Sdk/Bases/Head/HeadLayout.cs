@@ -19,6 +19,13 @@ public static class HeadLayout
     /// <summary>[S-18800] The inset of the title from the card's start edge, and of the search icon's glyph from its end edge.</summary>
     public const double Side = FamilySpace.Inset;
 
+    /// <summary>
+    /// [S-19904] The head's side inset: none over items that stand apart as cards of their own (<paramref name="apart"/>: the
+    /// block gap is on, WR-118), where the head has no card under it and stands in line with the items' cards; else
+    /// <see cref="Side"/>.
+    /// </summary>
+    public static double SideInset(bool apart) => apart ? 0 : Side;
+
     /// <summary>[S-18800] The gap between the title and the kind's parts after it, and between two parts that are not both buttons.</summary>
     public const double PartGap = FamilySpace.S2;
 
@@ -40,6 +47,13 @@ public static class HeadLayout
     /// inset, as a tool line's last button.
     /// </summary>
     public const double ButtonOverhang = (FamilyShape.LineButton - FamilyShape.Icon) / 2;
+
+    /// <summary>
+    /// [S-19904] How far the search icon reaches past the head's side inset: <see cref="ButtonOverhang"/> into the inset, or
+    /// nothing where the head has none (<paramref name="apart"/>, <see cref="SideInset"/>): its button ends on the card's edge,
+    /// never past it.
+    /// </summary>
+    public static double Overhang(bool apart) => apart ? 0 : ButtonOverhang;
 
     /// <summary>
     /// [S-18800] The gap before the search icon: none after a button (buttons stand side by side, as on a tool line), the

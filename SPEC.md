@@ -16442,6 +16442,30 @@ view (current bluetooth))". The device items below became the item base; their r
   the forecast's day, the column's stack in it, [S-17742]), from the card's left and top edges, the
   whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, the last cut by the foot; the
   block gap between them both ways. A new one three across. Tests `ItemBaseTests.S16944_`.
+- **[S-19900]** **A grid of desktop icon cells** (owner, 2026-12-22, WR-116: "the grid items should be redesigned, the should
+  have the same size as the desktop icons (including the size selector that the ones on the desktop have as well)"): a kind
+  states its grid's cell as the desktop's icon cell at an icon size and an icon layout (`ItemCells.Icons`, `ItemIconCell`:
+  `DesktopCell.Grid`, in whole grid cells as every item's one size; text below 80 × 100 at Medium, 60 × 90 at Small,
+  130 × 150 at Large; text beside 200 × 60, 160 × 40, 280 × 110; icon only 70, 50, 120 square), and its items are drawn
+  as the icon face (`ItemView.BuildIcon`, laid by `DesktopCellLayout`): the lead as the icon at the icon size (32, 48, 96;
+  a person's monogram round in it, its initials Body Strong, Title and the 40 step; a glyph at the slot's side up to 48),
+  the title as its name in Caption on up to two lines, centred below the icon or from its start beside it; icon only draws
+  no name. No other part is drawn; the item's tooltip (else its title) says the rest. The status mark takes no room in a
+  cell. It is at least as many across as a fence's body (two; one of text beside's wide cells, `FenceGrid.MinAcross`), a
+  new one its Rows in lines of three (of one for the wide cell). The tile ([S-18646]) stays every other grid's. Tests
+  `ItemIconCellTests.S19900_`.
+- **[S-19901]** **A grid's icon size** (`ItemMenuLines.IconSize`): the desktop's choice as a kind's own setting, Small,
+  Medium, Large, smallest first; a value that is none of them is Medium. Tests `ContactsMenuTests.S19914_`.
+- **[S-19902]** **A grid's item style and a table's columns** (owner, 2026-12-22, WR-117: "then you should be able to select
+  the item style, like Icon only, etc... (or the columns that are shown for example)"): `ItemMenuLines.IconLayout`, the
+  line "Item style" with the desktop's three icon layouts under the kind's words (Icon and name, Name beside icon, Icon
+  only); `ItemMenuLines.Columns`, the parts' checklist ([S-16950]) under the table's word, "Columns". Tests
+  `ContactsMenuTests.S19914_`.
+- **[S-19903]** **Density under the style** (owner, 2026-12-22, WR-114: "how compact a style is should be its own menu
+  under the style if applicable"): a kind whose Style picker chooses the kind of list adds the shared Density line
+  (`KitMenuLines.Density`, [S-17330]) to its style lines and asks the rows' lines without it (`KitMenuLines.Rows(…,
+  density: false)`): one setting in one place ([S-3590]). Contacts alone until the owner has looked (WR-117); mail and
+  notifications keep their densities as styles till then. Tests `ContactsMenuTests.S19914_`.
 - **[S-16945]** **Table** (owner: "a base style where this data is shown as a table"; the forecast's Rows view is its model):
   the items as rows of 28 (30 on the default grid) from the card's top edge, their parts as columns ([S-16956]), under the
   column titles (Caption, secondary, a band one row tall) where **Column titles** is on (the default); a table's rows touch:
@@ -17171,6 +17195,12 @@ email and tasks.
 - **[S-18805]** **A kit list searched from its head** (`KitBinding.Query`, `KitSearch.Found`): the items whose title or
   subtitle holds every word (a message's sender and subject); a search that hides every item says "Nothing matches." in the
   kit's empty state, not the list's own empty sentence. Tests `HeadBaseTests.S18805_`.
+- **[S-19904]** **The head over items that stand apart** (owner, 2026-12-22, WR-118: "the header is also off when there is a
+  space in the items. then the header should go edge to edge without any padding"): where a kind's items are cards of
+  their own (the block gap on, [S-16640]) the head has no card under it and runs edge to edge (`HeadView.EdgeToEdge`,
+  `HeadLayout.SideInset`, `HeadLayout.Overhang`): no side inset, its title from the card's left edge, its search icon's
+  button ending on the right edge (never past it), its hairline from edge to edge, in line with the items' cards. Without
+  the gap it keeps the 12 inset ([S-18800]). Contacts sets it ([S-19915]). Tests `HeadBaseTests.S19904_`.
 
 Needs a live pass: an alarm ringing (the sound, the notice and its buttons, packaged and unpackaged;
 the package declares the notification activator), across sleep and a time-zone change; a USB stick

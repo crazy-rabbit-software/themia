@@ -35,6 +35,18 @@ public sealed class HeadBaseTests
     }
 
     [Fact]
+    public void S19904_over_items_that_stand_apart_the_head_has_no_side_inset_and_its_button_ends_on_the_edge()
+    {
+        // WR-118: "then the header should go edge to edge without any padding".
+        Assert.Equal(0, HeadLayout.SideInset(apart: true));
+        Assert.Equal(0, HeadLayout.Overhang(apart: true));
+
+        // Without the gap the fence's title bar as it was: the 12 inset, the glyph on it.
+        Assert.Equal(HeadLayout.Side, HeadLayout.SideInset(apart: false));
+        Assert.Equal(HeadLayout.ButtonOverhang, HeadLayout.Overhang(apart: false));
+    }
+
+    [Fact]
     public void S18801_a_kinds_sizing_counts_the_head_at_its_least_natural_and_most()
     {
         var body = WidgetSizing.Range(new(220, 60), new(300, 200), new(800, 640));

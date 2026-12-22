@@ -493,6 +493,20 @@ public static class ItemLayout
                 // only stand room under them: the height is the column's.
                 return WidgetSizing.Range(new(w, h), new(Run(rows, w), h), new(Run(KitSizing.MaxRows, w), h)) with { KeepsHeight = true };
 
+            case ItemStyle.Grid when cells.Icon is not null:
+            {
+                // [S-19900] A grid of desktop icon cells is at least as many across as a fence's body (two, or one of text
+                // beside's wide ones: a column on its own, FenceGrid.MinAcross); a new one stands its rows in lines of that
+                // wide cell alone or of three.
+                var least = FenceGrid.MinAcross(new SizeDip(w, h));
+                var across = least == 1 ? 1 : Math.Min(GridColumns, rows);
+                var down = (rows + across - 1) / across;
+                return WidgetSizing.Range(
+                    new(Run(least, w), h),
+                    new(Run(Math.Max(across, least), w), Run(down, h)),
+                    new(Run(MostGridColumns, w), Run((KitSizing.MaxRows + GridColumns - 1) / GridColumns, h)));
+            }
+
             case ItemStyle.Grid:
             {
                 var across = Math.Min(GridColumns, rows);
