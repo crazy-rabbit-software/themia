@@ -15217,6 +15217,12 @@ module's `FenceTests`.
 - **[S-20223]** **The drop changes nothing on screen**: the look and the counts of the preview are let go only after the drop is
   written and drawn, so no frame between shows the old look or the old arrangement. `--check desk-select` (no item moves at
   the drop, the look the same before and after).
+- **[S-20460]** **The empty room of a fence's body is the list's** (owner, 2026-12-22, of the room no height is forced away from,
+  [S-20191]: "worst case you have empty space which is fine"): an icon held or let go anywhere on the body lands in the fence. Under
+  the line of a Horizontal list its place is the one its x gives, under the last row of a Grid or a List the end of the items,
+  beside a row's last box that box's (`FenceGrid.Layout.PlaceAt`). Before, only the boxes took it, and a Horizontal list taller than its
+  line let it fall on the free desktop. The title bar at the top, at the bottom or hidden changes nothing of it. Tests
+  `FencePreviewTests.S20460_`; `--check desk-select --fence horizontal`.
 - **[S-20224]** **A row of a List is carried by where it is grabbed**: taken by the pointer it is as wide as a free icon, the
   part of the row under the pointer (`DesktopFences.Grip`), so it lands under the pointer; before, a row grabbed at its right end
   landed a fence's width to the left. Tests `FencePreviewTests.S20224_`.

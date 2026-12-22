@@ -3,6 +3,7 @@ using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Xunit;
 
@@ -25,10 +26,10 @@ public sealed class FencePreviewTests
     private static WidgetInstance Icon(string name, FracRect rect) => new() { Id = "icon-" + name, Config = new DeskIconFake { Item = Desk + name }, Rect = rect };
 
     /// <summary>A view with one fence holding a, b, c, ... and the free icons x, y and z beside it, laid.</summary>
-    private static (ViewLayout Layout, WidgetInstance Fence, FenceFake Config) Made(ItemStyle kind, bool transparent, int count, int scroll = 0, DesktopIconSize size = DesktopIconSize.Medium)
+    private static (ViewLayout Layout, WidgetInstance Fence, FenceFake Config) Made(ItemStyle kind, bool transparent, int count, int scroll = 0, DesktopIconSize size = DesktopIconSize.Medium, HeadPlace head = HeadPlace.Top)
     {
         var view = ViewState.Create("Home", Grid);
-        var config = new FenceFake { Items = [.. Enumerable.Range(0, count).Select(i => Desk + (char)('a' + i))], Style = kind, IconSize = size, Scroll = scroll };
+        var config = new FenceFake { Items = [.. Enumerable.Range(0, count).Select(i => Desk + (char)('a' + i))], Style = kind, IconSize = size, Scroll = scroll, Head = new HeadConfig { Place = head, RollUp = true } };
         var fence = new WidgetInstance { Id = "fence", Config = config, Rect = new FracRect(40.0 / Grid.Cols, 5.0 / Grid.Rows, 0.32, 0.45) };
         if (transparent)
         {
@@ -62,9 +63,9 @@ public sealed class FencePreviewTests
     private static FencePreview? Preview(ViewLayout layout, Dictionary<string, FracRect> landed, string held)
         => DesktopFences.Preview(FenceIndex.Of(layout), landed, Id(held), Screen, Box);
 
-    public static TheoryData<ItemStyle, bool, int, string> Moves()
+    public static TheoryData<ItemStyle, bool, int, string, HeadPlace> Moves()
     {
-        var moves = new TheoryData<ItemStyle, bool, int, string>();
+        var moves = new TheoryData<ItemStyle, bool, int, string, HeadPlace>();
         foreach (var kind in new[] { ItemStyle.Grid, ItemStyle.List, ItemStyle.RowList })
         {
             foreach (var transparent in new[] { false, true })
@@ -73,7 +74,10 @@ public sealed class FencePreviewTests
                 {
                     foreach (var names in new[] { "c", "e", "x", "cd", "xy", "xc" })
                     {
-                        moves.Add(kind, transparent, scroll, names);
+                        foreach (var head in Enum.GetValues<HeadPlace>())
+                        {
+                            moves.Add(kind, transparent, scroll, names, head);
+                        }
                     }
                 }
             }
@@ -84,13 +88,14 @@ public sealed class FencePreviewTests
 
     [Theory]
     [MemberData(nameof(Moves))]
-    public void S20220_a_held_move_shows_exactly_what_the_drop_gives(ItemStyle kind, bool transparent, int scroll, string names)
+    public void S20220_a_held_move_shows_exactly_what_the_drop_gives(ItemStyle kind, bool transparent, int scroll, string names, HeadPlace head)
     {
-        var shown = FenceCells.Of(Made(kind, transparent, 14, scroll).Fence, new FenceFake { Style = kind }, Screen).Shown;
+        var made = Made(kind, transparent, 14, scroll, head: head);
+        var shown = FenceCells.Of(made.Fence, made.Config, Screen).Shown;
         Assert.InRange(shown, 2, 40);
         for (var place = 0; place < shown; place++)
         {
-            var (layout, fence, config) = Made(kind, transparent, 14, scroll);
+            var (layout, fence, config) = Made(kind, transparent, 14, scroll, head: head);
             var slot = FenceCells.Of(fence, config, Screen).Clamped(14).First + place;
             var landed = Over(layout, fence, config, slot, [.. names.Select(c => c.ToString())]);
             var preview = Preview(layout, landed, names[..1])!;
@@ -142,6 +147,61 @@ public sealed class FencePreviewTests
         Assert.Equal(4, outside.Counts["fence"]);
         Assert.True(Lattice.Same(outside.Rects[Id("b")], FenceCells.Cell(cells, 0)));
         Assert.True(Lattice.Same(outside.Rects[Id("a")], away[Id("a")]));
+    }
+
+    /// <summary>x held with its middle at (<paramref name="cx"/>, <paramref name="cy"/>), the preview there, and the layout after letting it go there.</summary>
+    private static FencePreview Drop(ViewLayout layout, double cx, double cy)
+    {
+        var x = layout.Find(Id("x"))!;
+        var free = new FracRect(cx - (Box.W / 2), cy - (Box.H / 2), Box.W, Box.H);
+        var landing = DesktopFences.DropCell(layout, free, Screen, new HashSet<string>([x.Id], StringComparer.Ordinal));
+        var preview = Preview(layout, new(StringComparer.Ordinal) { [x.Id] = landing }, "x")!;
+        x.Rect = landing;
+        DesktopFences.Land(layout, [x.Id], x.Id, Screen, Box);
+        DesktopFences.Lay(layout, Screen);
+        return preview;
+    }
+
+    public static TheoryData<ItemStyle, bool, HeadPlace> Fences()
+    {
+        var fences = new TheoryData<ItemStyle, bool, HeadPlace>();
+        foreach (var kind in new[] { ItemStyle.Grid, ItemStyle.List, ItemStyle.RowList })
+        {
+            foreach (var transparent in new[] { false, true })
+            {
+                foreach (var head in Enum.GetValues<HeadPlace>())
+                {
+                    fences.Add(kind, transparent, head);
+                }
+            }
+        }
+
+        return fences;
+    }
+
+    [Theory]
+    [MemberData(nameof(Fences))]
+    public void S20460_the_empty_room_of_the_body_is_the_lists_own(ItemStyle kind, bool transparent, HeadPlace head)
+    {
+        // Two items: everything under the first row or line is empty, down to a hair over the body's foot.
+        foreach (var down in new[] { 0.55, 0.8, 0.999 })
+        {
+            foreach (var (across, place) in new[] { (0.001, 0), (0.999, 2) })
+            {
+                var (layout, fence, config) = Made(kind, transparent, 2, head: head);
+                fence.Rect = fence.Rect with { H = fence.Rect.H + (3.0 / Grid.Rows) };
+                var title = FenceCells.TitleHeight(config, Screen);
+                var top = fence.Y + (head == HeadPlace.Bottom ? 0 : title);
+                var preview = Drop(layout, fence.X + (across * fence.W), top + (down * (fence.H - title)));
+
+                // A line has one row: the place its x gives. A Grid's and a List's room under their last item is the end.
+                var at = kind == ItemStyle.RowList ? place : 2;
+                Assert.Same(fence, preview.Target?.Widget);
+                Assert.Equal(at, config.Items.IndexOf(Desk + "x"));
+                Assert.True(Lattice.Same(layout.Find(Id("x"))!.Rect, preview.Rects[Id("x")]));
+                Assert.True(Lattice.Same(FenceCells.Cell(FenceCells.Of(fence, config, Screen), at), preview.Rects[Id("x")]));
+            }
+        }
     }
 
     [Fact]
