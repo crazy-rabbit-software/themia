@@ -71,14 +71,16 @@ internal static class CommandField
         {
             Content = content,
             Height = P.Control,
-            Padding = new Thickness(P.Label, 0, P.Label, 0),
             IsEnabled = !row.Disabled,
             Tag = row.Key + "#head",
         });
         button.HorizontalAlignment = HorizontalAlignment.Left;
         button.HorizontalContentAlignment = HorizontalAlignment.Left;
         button.VerticalContentAlignment = VerticalAlignment.Center;
-        button.Margin = row.Level > 0 ? new Thickness(P.WordsAt(row.Level) - P.Label, Fluent.Space1, 0, Fluent.Space1) : new Thickness(0);
+
+        // [S-20501] After Plain, which clears the padding: its words start where the names of the rows round it do.
+        button.Padding = new Thickness(P.FootPad(row.Level), 0, P.FootPad(row.Level), 0);
+        button.Margin = row.Level > 0 ? new Thickness(P.FootAt(row.Level), Fluent.Space1, 0, Fluent.Space1) : new Thickness(0);
         button.Resources["ButtonForegroundDisabled"] = ThemeBrush.Of("TextFillColorDisabledBrush", Colors.Gray);
         AutomationProperties.SetName(button, Said(row));
         if (row.Value is { Length: > 0 } value)

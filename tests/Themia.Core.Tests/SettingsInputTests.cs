@@ -27,6 +27,17 @@ public sealed class SettingsInputTests
     }
 
     [Fact]
+    public void S20501_a_button_alone_in_an_opened_card_starts_its_words_where_the_rows_names_do()
+    {
+        foreach (var level in new[] { 1, 2, 3 })
+        {
+            Assert.Equal(Page.WordsAt(level), Page.FootAt(level) + Page.FootPad(level));
+        }
+
+        Assert.Equal(0, Page.FootAt(0) + Page.FootPad(0));
+    }
+
+    [Fact]
     public void S20122_steps_stand_at_the_value_that_holds_and_say_its_words()
     {
         var picked = new List<int>();
