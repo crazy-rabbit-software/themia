@@ -12,7 +12,6 @@
   "gallery.sourceLabel": "Quelle",
   "widget.gallery.label": "Galerie",
   "widgetsA.catalog.gallery.description": "Bilder aus einem Ordner, einer Datei oder von Bing",
-  "widgetsB.gallery.counter": "{index}/{count}",
   "widgetsB.gallery.next": "Nächstes Bild",
   "widgetsB.gallery.pause": "Diashow anhalten",
   "widgetsB.gallery.photoOfTheDay": "Foto des Tages",

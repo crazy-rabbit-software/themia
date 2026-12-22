@@ -97,16 +97,17 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   its own shape. Debug: `--render widget Gallery … --state sticker` (the app's logo, −15°, white).
 - **[S-778]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Under Style what the layout draws ([S-6074]): **Slide time** (1 s to an hour,
-  asked for as a number, [S-3726]) and **Picture size** (Fill / Fit). Then Appearance ([S-3723])
+  a length with its unit, [S-20376]) and **Picture size** (Fill / Fit). Then Appearance ([S-3723])
   and, each group behind a divider, **Source** (A folder / One picture / Bing photo of the day, [S-760]) and the source's own lines: a
-  folder's **Folder** (its name at the line's end, or "No folder chosen"; Browse…, Windows' folder
-  picker, [S-3730], or Type a path…, asked beside the menu, [S-3721]), then **Include subfolders**,
+  folder's **Folder** (one row, root [S-20374]; "No folder chosen" while empty), then **Include subfolders**,
   **Pictures** (1..60) and **Shuffle**, then Open in File Explorer (greyed without a folder); a picture
-  file's **Image**, then (Browse… offers only the types it draws; Type a path… refuses a name that is not a
+  file's **Image**, then (Browse offers only the types it draws; a typed name is refused where it is not a
   picture, [S-761]), **Rotation** (−180..180°), **Outline**, and with it **Outline colour** (the
   colour submenu, [S-3724]) and **Outline width** (1..24 px). A typed path is checked by `FolderPath`
   as it is typed and refused with the reason, never repaired; empty means nothing chosen.
   (Tests `GalleryMenuTests`.)
+- **[S-20376]** **Slide time** is a length with its unit (root [S-20125]); **Rotation** and **Outline width** are sliders ([S-20123]). Test
+  `GalleryMenuTests.S778_S20376_`.
 - **[S-779]** A gallery with nothing to draw says why in the picture base's message ([S-18670], [S-18714]) in place of its
   content ([S-6714], G6 2026-10-29), never a centred panel: still reading, a folder with no picture in
   it and no network for the photo of the day are plain (the gallery's glyph, tertiary); a path that
