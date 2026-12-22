@@ -32,4 +32,10 @@ public enum WidgetTraits
     /// touch on the widget grid, and each keeps its highlight's four corners). No group panel, no glass body.
     /// </summary>
     NeverJoins = 32,
+
+    /// <summary>
+    /// [S-20280] It is offered while it is still being tried out: the gallery and its page say "Experimental" with its name.
+    /// Nothing else differs: it is added, kept and synced as every kind is.
+    /// </summary>
+    Experimental = 64,
 }

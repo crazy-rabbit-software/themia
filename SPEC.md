@@ -1701,6 +1701,10 @@ Module sections live in `src/Widgets/*/SPEC.md` and `src/Providers/*/SPEC.md` ([
   host asks is answered from the catalogue, not from a table of its own. Every widget is a module
   project ([S-6911]) that declares its descriptor on its module class; Core and the app declare no
   widget, no widget config and no widget page, and Core's tests run over a registry of none.
+- **[S-20280]** A kind may be **experimental** (owner, 2026-12-22: "mark this as experimental. (should be shown in the gallery
+  as experimental)"): its descriptor's trait `WidgetTraits.Experimental`. It says so in the gallery ([S-20281]), on its page
+  ([S-20282]) and in the catalog (`--render catalog`, its traits), and differs in nothing else: it is added, stored and synced
+  as every kind. The first is `fileQuery`.
 - **[S-6903]** A state document is read and written with one set of options (`StateJson`): the
   host's own metadata, then each installed widget's source-generated resolver, and a contract
   modifier that adds every widget's config type to the `WidgetConfig` union with its id as the
