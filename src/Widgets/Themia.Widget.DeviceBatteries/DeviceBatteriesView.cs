@@ -9,6 +9,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Core.Geometry;
 
@@ -26,6 +27,9 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
 
     private readonly IWidgetHost _host;
     private readonly ItemList _list;
+
+    /// <summary>[S-20410] The head and the items beside it; a short list searches nothing.</summary>
+    private readonly HeadFrame _frame = new();
     private DeviceBatteriesConfig _config = new();
     private IDisposable? _watch;
     private bool _attached;
@@ -45,24 +49,30 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
             Redrawing = ForgetItems,
         };
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
-        Children.Add(_list);
+        _frame.Head.Searchable = false;
+        _frame.Titled(static () => DeviceBatteriesStr.DeviceBatteries_Label.Text());
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _frame.Over(_list);
+        Children.Add(_frame);
     }
 
     /// <inheritdoc />
     public event Action? GroundsChanged;
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _list.Ground = ground;
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
-    /// <summary>[S-16666] While they stand apart, every device's box (the list stands the inset over the view's top).</summary>
-    public IReadOnlyList<DipRect>? Grounds => _list.ViewGrounds;
+    /// <summary>[S-16666] While they stand apart, every device's box.</summary>
+    public IReadOnlyList<DipRect>? Grounds => _frame.Grounds(_list.Grounds);
 
-    /// <summary>[S-10005] Refresh: read Windows again now.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
+    /// <summary>[S-10005] The head's own and Refresh: read Windows again now.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as DeviceBatteriesConfig ?? new DeviceBatteriesConfig();
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         _attached = true;
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
@@ -77,22 +87,24 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
-    public void ApplySize(WidgetArea area) => _list.Size(area);
+    public void ApplySize(WidgetArea area) => _list.Size(_frame.Size(area));
 
     /// <summary>The threshold and the charging switch only redraw what is held: Windows is not asked again.</summary>
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as DeviceBatteriesConfig ?? new DeviceBatteriesConfig();
+        _frame.Show(_config.Head);
         if (_attached)
         {
             Show();
         }
     }
 
-    public bool HandleKey(WidgetKey key) => _list.HandleKey(key);
+    public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _list.HandleKey(key);
 
     public void Detach()
     {
+        _frame.Detach();
         _attached = false;
         Strings.Changed -= OnLanguage;
         _watch?.Dispose();
@@ -100,7 +112,11 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         _links.Leave();
     }
 
-    private void OnLanguage(Locale locale) => Show();
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
+        Show();
+    }
 
     /// <summary>[S-10001] [S-17622] The last read folded and ordered as device items, the hidden ones left out, the user's order first; none: the face with why.</summary>
     private void Show()
@@ -110,6 +126,9 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         var rows = snapshot.Status == DeviceBatteryStatus.Ok
             ? DeviceBatteriesRules.Arrange(snapshot.Readings, _config.ShowCharging, _config)
             : [];
+
+        // [S-20410] Rolled up, the head says how many of them are low.
+        _frame.Head.Overview(Glyphs.Battery, snapshot.Status == DeviceBatteryStatus.Ok ? DeviceBatteriesRules.LowCount(rows, _config.EffectiveThreshold) : null, static n => DeviceBatteriesStr.DeviceBatteries_Head_Low.Format(("count", LocaleFormat.Integer(n))));
         _list.PartTitle = ItemMenuLines.DevicePartName;
         var shape = DeviceItems.Shape(_config.HiddenParts);
         if (rows.Count > 0)

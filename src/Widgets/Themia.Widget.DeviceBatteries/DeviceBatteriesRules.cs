@@ -32,6 +32,9 @@ public static class DeviceBatteriesRules
     /// <summary>[S-10003] Whether a level is low: at or below the threshold.</summary>
     public static bool IsLow(int percent, int threshold) => percent <= threshold;
 
+    /// <summary>[S-20410] How many of the devices listed are low, one charging too, as their numbers are drawn: the rolled-up head's number.</summary>
+    public static int LowCount(IEnumerable<DeviceBatteryRow> rows, int threshold) => rows.Count(row => IsLow(row.Percent, threshold));
+
     /// <summary>
     /// [S-10002] Whether two readings are one device: the same container, or, where at least one has
     /// none, the same name (ignoring case; a nameless device is never folded). Two containers that

@@ -12,10 +12,13 @@ namespace Themia.Widget.DeviceBatteries;
 /// [S-10000] [S-10004] What one Device batteries widget remembers: where a battery counts as low, and
 /// whether a device on its charger is listed. Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
-public sealed class DeviceBatteriesConfig : WidgetConfig, IItemListLayout, IItemChoice
+public sealed class DeviceBatteriesConfig : WidgetConfig, IItemListLayout, IHeaded, IItemChoice
 {
     /// <summary>[S-18649] Its tiles' widest value (WR-51): a battery, "100 %".</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
+
+    /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-19929] How many devices a new card stands; its size alone decides how many are seen (WR-124).</summary>
     int IKitRows.Rows => ItemLayout.DefaultRows;
@@ -89,6 +92,7 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemListLayout, IItem
 
     public override WidgetConfig Clone() => new DeviceBatteriesConfig
     {
+        Head = Head.Clone(),
         LowThreshold = LowThreshold,
         ShowCharging = ShowCharging,
         HiddenParts = [.. HiddenParts],
