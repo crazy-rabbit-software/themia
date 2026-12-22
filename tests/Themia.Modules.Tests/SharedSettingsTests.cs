@@ -42,8 +42,8 @@ public sealed class SharedSettingsTests
         ["listDensity"] = ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fileQuery", "folder", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
         // [S-18645] The single items on the item bases; [S-18686] the stock's is a choice of its Style picker, never this line.
         // [S-20293] Every kind with a head; how it rolls up is the fence's by default, the others hold it once it is on.
-        ["headPlace"] = ["bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "networkAdapters", "notes", "recentFiles", "rss", "scratchpad", "screenTimeApps", "tasks", "topProcesses"],
-        ["headRollUp"] = ["bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "networkAdapters", "notes", "recentFiles", "rss", "scratchpad", "screenTimeApps", "tasks", "topProcesses"],
+        ["headPlace"] = ["bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "mixer", "networkAdapters", "notes", "recentFiles", "rss", "scratchpad", "screenTimeApps", "tasks", "topProcesses"],
+        ["headRollUp"] = ["bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "mixer", "networkAdapters", "notes", "recentFiles", "rss", "scratchpad", "screenTimeApps", "tasks", "topProcesses"],
         ["headPeek"] = ["fence"],
         ["itemBase"] = ["battery", "bluetoothDevice", "contact", "meeting", "recycleBin", "weatherNow"],
         ["hideWhenIdle"] = ["music"],

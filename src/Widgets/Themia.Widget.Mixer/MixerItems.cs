@@ -48,6 +48,9 @@ public static class MixerItems
         };
     }
 
+    /// <summary>[S-20415] How many apps are playing, whatever the list shows of them: an app's sessions are one, the system sounds none.</summary>
+    public static int Playing(IEnumerable<AudioSessionInfo> sessions) => MixerRules.Group(sessions, grouped: true).Count(row => row.Active && !row.IsSystem);
+
     /// <summary>[S-441] An app's name: the system sounds', its own, or "Unknown app" where Windows gave none.</summary>
     public static string Name(MixerRow row)
     {

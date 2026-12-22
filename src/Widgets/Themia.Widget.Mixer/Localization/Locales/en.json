@@ -1,9 +1,13 @@
 {
-  "$englishOnly": [],
+  "$englishOnly": ["mixer.head.playing"],
   "mixer.cfg.activeLabel": "Only apps playing now",
   "mixer.cfg.iconsLabel": "App icons",
   "mixer.cfg.systemLabel": "System sounds",
   "mixer.empty": "No app is playing audio",
+  "mixer.head.playing": {
+    "one": "{count} app playing",
+    "other": "{count} apps playing"
+  },
   "mixer.systemSounds": "System sounds",
   "mixer.unknownApp": "Unknown app",
   "widgetsA.catalog.mixer.description": "Volume for each app that plays sound",

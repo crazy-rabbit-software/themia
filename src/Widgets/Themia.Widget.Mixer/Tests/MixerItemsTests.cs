@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -37,6 +38,35 @@ public sealed class MixerItemsTests
         Assert.Equal(1, MixerItems.Shape.Controls);
         Assert.Empty(row.Problems());
         Assert.Empty(thin.Problems());
+
+        // [S-20415] The head over them.
+        var card = new MixerModule().Descriptor.Sizing(new MixerConfig());
+        Assert.Equal((HeadLayout.NaturalBand + 30, HeadLayout.NaturalBand + 120), (card.Min.Height, card.Natural.Height));
+    }
+
+    [Fact]
+    public void S20415_the_rolled_up_head_counts_the_apps_playing_each_once()
+    {
+        AudioSessionInfo[] sessions =
+        [
+            new("1", "browser", "Browser", null, 1, false, true, false),
+            new("2", "browser", "Browser", null, 1, false, true, false),
+            new("3", "player", "Player", null, 1, true, true, false),
+            new("4", "chat", "Chat", null, 1, false, false, false),
+            new("5", "system", "", null, 1, false, true, true),
+        ];
+        Assert.Equal(2, MixerItems.Playing(sessions));
+        Assert.Equal(0, MixerItems.Playing([]));
+    }
+
+    [Fact]
+    public void S20415_its_head_is_copied_and_repaired()
+    {
+        var config = new MixerConfig { Head = new HeadConfig { Place = (HeadPlace)9, RollUp = true, Title = "Mine" } };
+        Assert.Single(config.Repair());
+        var copy = Assert.IsType<MixerConfig>(config.Clone());
+        Assert.Equal((HeadPlace.Top, true, "Mine"), (copy.Head.Place, copy.Head.RollUp, copy.Head.Title));
+        Assert.NotSame(config.Head, copy.Head);
     }
 
     [Fact]
