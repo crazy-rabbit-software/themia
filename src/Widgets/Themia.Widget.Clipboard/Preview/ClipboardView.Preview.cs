@@ -9,24 +9,38 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class ClipboardView : IWidgetPreviewState
 {
-    IReadOnlyList<string> IWidgetPreviewState.PreviewStates { get; } = ["sample", "confirm"];
+    IReadOnlyList<string> IWidgetPreviewState.PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "confirm"];
 
-    Task IWidgetPreviewState.ShowPreviewStateAsync(string state)
+    async Task IWidgetPreviewState.ShowPreviewStateAsync(string state)
     {
         if (state == "sample")
         {
-            return ShowSampleAsync();
+            await ShowSampleAsync().ConfigureAwait(true);
+            return;
+        }
+
+        if (state is "search" or "searching" or "searchClosed")
+        {
+            // [S-13950] The head's search over the sample: open and empty, typed in, closed again; nothing takes the keys.
+            await ShowSampleAsync().ConfigureAwait(true);
+            _frame.Head.OpenSearch(state == "search" ? string.Empty : "the", takeKeys: false);
+            if (state == "searchClosed")
+            {
+                _frame.Head.CloseSearch();
+            }
+
+            return;
         }
 
         if (state != "confirm")
         {
-            return Task.CompletedTask;
+            return;
         }
 
         // Never answered: the render closes with the question open.
         _ = AskToClearAsync();
 
         // The flyout opens with an animation; the render draws it once it has settled.
-        return Task.Delay(900);
+        await Task.Delay(900).ConfigureAwait(true);
     }
 }
