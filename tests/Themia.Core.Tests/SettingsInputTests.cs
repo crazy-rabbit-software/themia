@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Xunit;
+using Page = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.Core.Tests;
 
@@ -9,6 +10,21 @@ namespace Themia.Core.Tests;
 public sealed class SettingsInputTests
 {
     private static readonly (int Value, string Text)[] Minutes = [(15, "Every 15 minutes"), (30, "Every 30 minutes"), (60, "Every hour")];
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(5)]
+    [InlineData(9)]
+    public void S20500_every_stop_stands_as_far_from_the_next_the_ends_half_a_thumb_in(int stops)
+    {
+        const double thumb = 18;
+        var at = Enumerable.Range(0, stops).Select(s => Page.StopAt(s, stops, Page.SlideTrack, thumb)).ToList();
+
+        Assert.Equal(thumb / 2, at[0]);
+        Assert.Equal(Page.SlideTrack - (thumb / 2), at[^1], 6);
+        Assert.All(at.Zip(at.Skip(1)), pair => Assert.Equal((Page.SlideTrack - thumb) / (stops - 1), pair.Second - pair.First, 6));
+        Assert.Equal(thumb / 2, Page.StopAt(0, 1, Page.SlideTrack, thumb));
+    }
 
     [Fact]
     public void S20122_steps_stand_at_the_value_that_holds_and_say_its_words()

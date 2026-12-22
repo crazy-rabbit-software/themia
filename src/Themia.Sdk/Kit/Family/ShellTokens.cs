@@ -309,6 +309,18 @@ public static class ShellMetrics
         /// <summary>[S-20120] Where the words of a row of <paramref name="level"/> start, and where what a row of the level above opens does.</summary>
         public static double WordsAt(int level) => NameAt + Indent(level);
 
+        /// <summary>
+        /// [S-20500] Where the middle of a slider's thumb stands at stop <paramref name="stop"/> of <paramref name="stops"/>: the thumb
+        /// stays whole on the track, so the first stop is half a thumb in and the last half a thumb before its end.
+        /// </summary>
+        public static double StopAt(int stop, int stops, double track, double thumb)
+            => (thumb / 2) + (stops > 1 ? Math.Clamp(stop, 0, stops - 1) * (track - thumb) / (stops - 1) : 0);
+
+        /// <summary>[S-20500] A stop's tick over and under a slider's track, as tall as Windows' and as far from the thumb's middle.</summary>
+        public const double Tick = 4;
+
+        public const double TickFrom = 6;
+
         /// <summary>[S-20120] The room from there to where a card's controls end.</summary>
         public static double WordsRoom(int level) => Flyout.Cards - WordsAt(level) - EndInset;
 

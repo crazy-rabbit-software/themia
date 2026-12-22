@@ -2450,6 +2450,10 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   shipped surface. Tests `SettingsInputGuardTests.S20468_`, `S20130_`.
 - **[S-20469]** **The rows of one level all have an icon, or none has** (R22 of [S-2374]). Apart from it: a value that shows itself at
   the row's end (a name, a colour, an icon, [S-20335]), options, headings, notes and the user's own things.
+- **[S-20500]** **A slider with steps shows a tick for every stop, the thumb always on one** ([S-20122]): Windows' tick bar leaves out every
+  second tick once they come close, so the track draws its own (`SlideTrack.Ticked`), placed by the thumb
+  (`ShellMetrics.Page.StopAt`). Nine stops are the most any widget has (the agenda's Date range, Timeframe, a stream's
+  Refresh). Tests `SettingsInputTests.S20500_`, `WidgetMenuRulesTests.S20500_`.
 - **[S-20485]** **The app-layout editor asks with the settings pages' inputs** (WR-128: "do this for all the settings inputs. all of
   them."): its window ([S-1411]) is one `PageView` whose rows are settings lines: Name; the picture of the panes; and for the
   pane chosen in it (`AppLayoutPane.Lines`, Core) Opens (App, Web address, File, Folder, an inline choice), then the thing itself:

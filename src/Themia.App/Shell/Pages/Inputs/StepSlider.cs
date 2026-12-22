@@ -8,7 +8,7 @@ namespace Themia.App.Shell;
 
 /// <summary>
 /// [S-20122] An amount picked from an ordered row of them (every 15 minutes, 30 minutes, an hour): a slider whose stops are the
-/// values, a tick each, the chosen one's words at the row's end. A drag says the stop under the thumb and stores it once, on
+/// values, a tick each ([S-20500]), the chosen one's words at the row's end. A drag says the stop under the thumb and stores it once, on
 /// the release; an arrow, Home, End or the wheel stores the stop it steps to (<see cref="SlideTrack"/>).
 /// </summary>
 internal static class StepSlider
@@ -31,9 +31,7 @@ internal static class StepSlider
             at => steps.Texts[Math.Clamp((int)at, 0, last)],
             text => words.Text = text,
             at => steps.Pick(Math.Clamp((int)at, 0, last)));
-        track.TickFrequency = 1;
-        track.TickPlacement = TickPlacement.Outside;
         track.IsEnabled = !row.Disabled && last > 0;
-        return Lay(row, SlideTrack.End(track, words), row.Caption);
+        return Lay(row, SlideTrack.End(SlideTrack.Ticked(track, steps.Texts.Count), words), row.Caption);
     }
 }
