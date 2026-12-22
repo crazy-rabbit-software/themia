@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Συνδεδεμένο",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} συνδεδεμένη",
-    "other": "{count} συνδεδεμένες"
-  },
   "widgetsA.bluetooth.kind.audio": "Ήχος",
   "widgetsA.bluetooth.kind.controller": "Χειριστήριο",
   "widgetsA.bluetooth.kind.device": "Συσκευή",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "Σε ζεύξη",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Μόνο συνδεδεμένες",
   "widgetsA.bluetooth.settings.connection.label": "Σύνδεση",
-  "widgetsA.bluetooth.settings.icon.label": "Εικονίδιο συσκευής",
   "widgetsA.bluetooth.settings.signal.label": "Ισχύς σήματος",
   "widgetsA.bluetooth.status.failed": "Δεν ήταν δυνατή η ανάγνωση των συσκευών σε ζεύξη",
   "widgetsA.bluetooth.status.loading": "Ανάγνωση συσκευών σε ζεύξη",

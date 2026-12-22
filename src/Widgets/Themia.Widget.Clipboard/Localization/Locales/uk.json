@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Буфер обміну",
   "widgetsA.clipboard.clearConfirm.body": "Усе в цьому списку буде забуто. Це не можна скасувати, і це не змінює того, що зараз у буфері обміну.",
   "widgetsA.clipboard.clearConfirm.title": "Очистити історію буфера обміну?",
-  "widgetsA.clipboard.clearEllipsis": "Очистити історію…",
   "widgetsA.clipboard.empty": "Ще нічого не скопійовано. Скопіюй щось, і воно з’явиться тут.",
   "widgetsA.clipboard.noListener": "Windows не дозволила цій програмі стежити за буфером обміну.",
   "widgetsA.clipboard.remove": "Прибрати з історії",

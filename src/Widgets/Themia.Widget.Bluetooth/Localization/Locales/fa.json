@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "متصل",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} متصل",
-    "other": "{count} متصل"
-  },
   "widgetsA.bluetooth.kind.audio": "صوتی",
   "widgetsA.bluetooth.kind.controller": "دسته بازی",
   "widgetsA.bluetooth.kind.device": "دستگاه",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "جفت‌شده",
   "widgetsA.bluetooth.settings.connectedOnly.label": "فقط متصل‌ها",
   "widgetsA.bluetooth.settings.connection.label": "اتصال",
-  "widgetsA.bluetooth.settings.icon.label": "نماد دستگاه",
   "widgetsA.bluetooth.settings.signal.label": "قدرت سیگنال",
   "widgetsA.bluetooth.status.failed": "دستگاه‌های جفت‌شده خوانده نشدند",
   "widgetsA.bluetooth.status.loading": "در حال خواندن دستگاه‌های جفت‌شده",

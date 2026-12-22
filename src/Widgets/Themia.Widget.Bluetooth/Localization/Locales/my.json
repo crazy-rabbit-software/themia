@@ -1,9 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "ချိတ်ဆက်ထားသည်",
-  "widgetsA.bluetooth.connectedCount": {
-    "other": "{count} ခု ချိတ်ဆက်ထားသည်"
-  },
   "widgetsA.bluetooth.kind.audio": "အသံ",
   "widgetsA.bluetooth.kind.controller": "ထိန်းချုပ်ကိရိယာ",
   "widgetsA.bluetooth.kind.device": "စက်ပစ္စည်း",
@@ -15,7 +11,6 @@
   "widgetsA.bluetooth.paired": "တွဲချိတ်ထားသည်",
   "widgetsA.bluetooth.settings.connectedOnly.label": "ချိတ်ဆက်ထားသည်များသာ",
   "widgetsA.bluetooth.settings.connection.label": "ချိတ်ဆက်မှု",
-  "widgetsA.bluetooth.settings.icon.label": "စက်ပစ္စည်း အိုင်ကွန်",
   "widgetsA.bluetooth.settings.signal.label": "Signal အားကောင်းမှု",
   "widgetsA.bluetooth.status.failed": "တွဲချိတ်ထားသော စက်ပစ္စည်းများကို မဖတ်နိုင်ခဲ့ပါ",
   "widgetsA.bluetooth.status.loading": "တွဲချိတ်ထားသော စက်ပစ္စည်းများကို ဖတ်နေသည်",

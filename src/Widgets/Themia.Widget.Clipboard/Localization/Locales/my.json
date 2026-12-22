@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "ကလစ်ဘုတ်",
   "widgetsA.clipboard.clearConfirm.body": "ဤစာရင်းထဲရှိ အရာအားလုံးကို မေ့လိုက်မည်။ ပြန်ပြင်၍ မရပါ၊ ကလစ်ဘုတ်တွင် ယခုရှိသည်ကိုလည်း မပြောင်းပါ။",
   "widgetsA.clipboard.clearConfirm.title": "ကလစ်ဘုတ် မှတ်တမ်းကို ရှင်းမလား။",
-  "widgetsA.clipboard.clearEllipsis": "မှတ်တမ်း ရှင်းရန်…",
   "widgetsA.clipboard.empty": "ဘာမှ မကူးရသေးပါ။ တစ်ခုခု ကူးလိုက်လျှင် ဤနေရာတွင် ပေါ်မည်။",
   "widgetsA.clipboard.noListener": "Windows က ဤအက်ပ်ကို ကလစ်ဘုတ် စောင့်ကြည့်ခွင့် မပေးခဲ့ပါ။",
   "widgetsA.clipboard.remove": "မှတ်တမ်းမှ ဖယ်ရှားရန်",

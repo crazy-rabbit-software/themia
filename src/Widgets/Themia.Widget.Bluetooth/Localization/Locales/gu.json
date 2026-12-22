@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "કનેક્ટ થયેલ",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} કનેક્ટ થયેલ",
-    "other": "{count} કનેક્ટ થયેલ"
-  },
   "widgetsA.bluetooth.kind.audio": "ઑડિયો",
   "widgetsA.bluetooth.kind.controller": "કંટ્રોલર",
   "widgetsA.bluetooth.kind.device": "ઉપકરણ",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "જોડેલ",
   "widgetsA.bluetooth.settings.connectedOnly.label": "ફક્ત કનેક્ટ થયેલ",
   "widgetsA.bluetooth.settings.connection.label": "કનેક્શન",
-  "widgetsA.bluetooth.settings.icon.label": "ઉપકરણ આઇકન",
   "widgetsA.bluetooth.settings.signal.label": "સિગ્નલની તાકાત",
   "widgetsA.bluetooth.status.failed": "જોડેલાં ઉપકરણો વાંચી શકાયાં નહીં",
   "widgetsA.bluetooth.status.loading": "જોડેલાં ઉપકરણો વાંચી રહ્યાં છીએ",

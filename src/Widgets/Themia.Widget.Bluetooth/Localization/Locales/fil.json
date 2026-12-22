@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Nakakonekta",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} nakakonekta",
-    "other": "{count} nakakonekta"
-  },
   "widgetsA.bluetooth.kind.audio": "Audio",
   "widgetsA.bluetooth.kind.controller": "Controller",
   "widgetsA.bluetooth.kind.device": "Device",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "Naka-pair",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Nakakonekta lang",
   "widgetsA.bluetooth.settings.connection.label": "Koneksyon",
-  "widgetsA.bluetooth.settings.icon.label": "Icon ng device",
   "widgetsA.bluetooth.settings.signal.label": "Lakas ng signal",
   "widgetsA.bluetooth.status.failed": "Hindi mabasa ang mga naka-pair na device",
   "widgetsA.bluetooth.status.loading": "Binabasa ang mga naka-pair na device",

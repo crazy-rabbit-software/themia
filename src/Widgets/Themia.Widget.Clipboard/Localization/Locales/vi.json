@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Bảng tạm",
   "widgetsA.clipboard.clearConfirm.body": "Mọi thứ trong danh sách này sẽ bị xóa. Không thể hoàn tác, và nội dung hiện có trên bảng tạm không thay đổi.",
   "widgetsA.clipboard.clearConfirm.title": "Xóa lịch sử bảng tạm?",
-  "widgetsA.clipboard.clearEllipsis": "Xóa lịch sử…",
   "widgetsA.clipboard.empty": "Chưa sao chép gì. Hãy sao chép một thứ và nó sẽ hiện ở đây.",
   "widgetsA.clipboard.noListener": "Windows không cho ứng dụng này theo dõi bảng tạm.",
   "widgetsA.clipboard.remove": "Gỡ khỏi lịch sử",

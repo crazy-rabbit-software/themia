@@ -1,9 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "接続済み",
-  "widgetsA.bluetooth.connectedCount": {
-    "other": "{count} 台接続中"
-  },
   "widgetsA.bluetooth.kind.audio": "オーディオ",
   "widgetsA.bluetooth.kind.controller": "コントローラー",
   "widgetsA.bluetooth.kind.device": "デバイス",
@@ -15,7 +11,6 @@
   "widgetsA.bluetooth.paired": "ペアリング済み",
   "widgetsA.bluetooth.settings.connectedOnly.label": "接続済みのみ",
   "widgetsA.bluetooth.settings.connection.label": "接続",
-  "widgetsA.bluetooth.settings.icon.label": "デバイスのアイコン",
   "widgetsA.bluetooth.settings.signal.label": "信号強度",
   "widgetsA.bluetooth.status.failed": "ペアリング済みのデバイスを読み込めませんでした",
   "widgetsA.bluetooth.status.loading": "ペアリング済みのデバイスを読み込んでいます",

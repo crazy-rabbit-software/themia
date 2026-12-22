@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Pano",
   "widgetsA.clipboard.clearConfirm.body": "Bu listedeki her şey unutulur. Bu işlem geri alınamaz ve şu an panoda olanı değiştirmez.",
   "widgetsA.clipboard.clearConfirm.title": "Pano geçmişi temizlensin mi?",
-  "widgetsA.clipboard.clearEllipsis": "Geçmişi temizle…",
   "widgetsA.clipboard.empty": "Henüz bir şey kopyalanmadı. Bir şey kopyalayın, burada görünür.",
   "widgetsA.clipboard.noListener": "Windows bu uygulamanın panoyu izlemesine izin vermedi.",
   "widgetsA.clipboard.remove": "Geçmişten kaldır",

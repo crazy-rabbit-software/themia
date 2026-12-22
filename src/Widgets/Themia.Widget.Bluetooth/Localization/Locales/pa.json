@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "ਕਨੈਕਟ ਹੈ",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} ਕਨੈਕਟ ਹੈ",
-    "other": "{count} ਕਨੈਕਟ ਹਨ"
-  },
   "widgetsA.bluetooth.kind.audio": "ਆਡੀਓ",
   "widgetsA.bluetooth.kind.controller": "ਕੰਟਰੋਲਰ",
   "widgetsA.bluetooth.kind.device": "ਡਿਵਾਈਸ",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "ਪੇਅਰ ਕੀਤਾ",
   "widgetsA.bluetooth.settings.connectedOnly.label": "ਸਿਰਫ਼ ਕਨੈਕਟ ਕੀਤੇ",
   "widgetsA.bluetooth.settings.connection.label": "ਕਨੈਕਸ਼ਨ",
-  "widgetsA.bluetooth.settings.icon.label": "ਡਿਵਾਈਸ ਆਈਕਨ",
   "widgetsA.bluetooth.settings.signal.label": "ਸਿਗਨਲ ਤਾਕਤ",
   "widgetsA.bluetooth.status.failed": "ਪੇਅਰ ਕੀਤੀਆਂ ਡਿਵਾਈਸਾਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ",
   "widgetsA.bluetooth.status.loading": "ਪੇਅਰ ਕੀਤੀਆਂ ਡਿਵਾਈਸਾਂ ਪੜ੍ਹੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ",

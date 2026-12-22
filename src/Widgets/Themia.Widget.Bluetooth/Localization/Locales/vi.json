@@ -1,9 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Đã kết nối",
-  "widgetsA.bluetooth.connectedCount": {
-    "other": "{count} đã kết nối"
-  },
   "widgetsA.bluetooth.kind.audio": "Âm thanh",
   "widgetsA.bluetooth.kind.controller": "Tay cầm",
   "widgetsA.bluetooth.kind.device": "Thiết bị",
@@ -15,7 +11,6 @@
   "widgetsA.bluetooth.paired": "Đã ghép nối",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Chỉ thiết bị đã kết nối",
   "widgetsA.bluetooth.settings.connection.label": "Kết nối",
-  "widgetsA.bluetooth.settings.icon.label": "Biểu tượng thiết bị",
   "widgetsA.bluetooth.settings.signal.label": "Cường độ tín hiệu",
   "widgetsA.bluetooth.status.failed": "Không đọc được thiết bị đã ghép nối",
   "widgetsA.bluetooth.status.loading": "Đang đọc thiết bị đã ghép nối",

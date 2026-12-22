@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Zwischenablage",
   "widgetsA.clipboard.clearConfirm.body": "Alles in dieser Liste wird vergessen. Das lässt sich nicht rückgängig machen und ändert nichts am aktuellen Inhalt der Zwischenablage.",
   "widgetsA.clipboard.clearConfirm.title": "Zwischenablage-Verlauf löschen?",
-  "widgetsA.clipboard.clearEllipsis": "Verlauf löschen…",
   "widgetsA.clipboard.empty": "Noch nichts kopiert. Kopiere etwas, dann erscheint es hier.",
   "widgetsA.clipboard.noListener": "Windows hat dieser App nicht erlaubt, die Zwischenablage zu beobachten.",
   "widgetsA.clipboard.remove": "Aus dem Verlauf entfernen",

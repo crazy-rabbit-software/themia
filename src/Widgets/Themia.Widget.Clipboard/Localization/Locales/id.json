@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Papan klip",
   "widgetsA.clipboard.clearConfirm.body": "Semua yang ada di daftar ini dilupakan. Tindakan ini tidak dapat dibatalkan, dan tidak mengubah isi papan klip saat ini.",
   "widgetsA.clipboard.clearConfirm.title": "Hapus riwayat papan klip?",
-  "widgetsA.clipboard.clearEllipsis": "Hapus riwayat…",
   "widgetsA.clipboard.empty": "Belum ada yang disalin. Salin sesuatu dan itu muncul di sini.",
   "widgetsA.clipboard.noListener": "Windows tidak mengizinkan aplikasi ini memantau papan klip.",
   "widgetsA.clipboard.remove": "Hapus dari riwayat",

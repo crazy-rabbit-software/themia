@@ -1,9 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Ti sopọ̀",
-  "widgetsA.bluetooth.connectedCount": {
-    "other": "{count} ti sopọ̀"
-  },
   "widgetsA.bluetooth.kind.audio": "Ohùn",
   "widgetsA.bluetooth.kind.controller": "Adarí eré",
   "widgetsA.bluetooth.kind.device": "Ẹ̀rọ",
@@ -15,7 +11,6 @@
   "widgetsA.bluetooth.paired": "Ti ṣe pọ̀",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Àwọn tó ti sopọ̀ nìkan",
   "widgetsA.bluetooth.settings.connection.label": "Ìsopọ̀",
-  "widgetsA.bluetooth.settings.icon.label": "Àmì ẹ̀rọ",
   "widgetsA.bluetooth.settings.signal.label": "Agbára sígínà",
   "widgetsA.bluetooth.status.failed": "A kò lè ka àwọn ẹ̀rọ tí a ti ṣe pọ̀",
   "widgetsA.bluetooth.status.loading": "Ó ń ka àwọn ẹ̀rọ tí a ti ṣe pọ̀",

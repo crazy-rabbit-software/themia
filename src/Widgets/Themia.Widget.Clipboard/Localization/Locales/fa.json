@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "کلیپ‌بورد",
   "widgetsA.clipboard.clearConfirm.body": "همه موارد این فهرست فراموش می‌شوند. این کار قابل بازگشت نیست و محتوای فعلی کلیپ‌بورد را تغییر نمی‌دهد.",
   "widgetsA.clipboard.clearConfirm.title": "سابقه کلیپ‌بورد پاک شود؟",
-  "widgetsA.clipboard.clearEllipsis": "پاک کردن سابقه…",
   "widgetsA.clipboard.empty": "هنوز چیزی کپی نشده. چیزی کپی کنید تا اینجا نمایش داده شود.",
   "widgetsA.clipboard.noListener": "Windows اجازه نداد این برنامه کلیپ‌بورد را زیر نظر بگیرد.",
   "widgetsA.clipboard.remove": "برداشتن از سابقه",

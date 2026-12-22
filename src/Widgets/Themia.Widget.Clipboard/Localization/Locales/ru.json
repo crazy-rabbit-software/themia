@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Буфер обмена",
   "widgetsA.clipboard.clearConfirm.body": "Все элементы этого списка будут забыты. Это нельзя отменить, а текущее содержимое буфера обмена не изменится.",
   "widgetsA.clipboard.clearConfirm.title": "Очистить журнал буфера обмена?",
-  "widgetsA.clipboard.clearEllipsis": "Очистить журнал…",
   "widgetsA.clipboard.empty": "Пока ничего не скопировано. Скопируйте что-нибудь, и оно появится здесь.",
   "widgetsA.clipboard.noListener": "Windows не разрешила этому приложению следить за буфером обмена.",
   "widgetsA.clipboard.remove": "Удалить из журнала",

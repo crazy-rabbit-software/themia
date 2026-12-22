@@ -1,14 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "متصل",
-  "widgetsA.bluetooth.connectedCount": {
-    "zero": "{count} متصل",
-    "one": "{count} متصل",
-    "two": "{count} متصلان",
-    "few": "{count} متصلة",
-    "many": "{count} متصلًا",
-    "other": "{count} متصل"
-  },
   "widgetsA.bluetooth.kind.audio": "صوت",
   "widgetsA.bluetooth.kind.controller": "وحدة تحكم",
   "widgetsA.bluetooth.kind.device": "جهاز",
@@ -20,7 +11,6 @@
   "widgetsA.bluetooth.paired": "مقترن",
   "widgetsA.bluetooth.settings.connectedOnly.label": "المتصلة فقط",
   "widgetsA.bluetooth.settings.connection.label": "الاتصال",
-  "widgetsA.bluetooth.settings.icon.label": "أيقونة الجهاز",
   "widgetsA.bluetooth.settings.signal.label": "قوة الإشارة",
   "widgetsA.bluetooth.status.failed": "تعذرت قراءة الأجهزة المقترنة",
   "widgetsA.bluetooth.status.loading": "جارٍ قراءة الأجهزة المقترنة",

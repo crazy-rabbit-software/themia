@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Imeunganishwa",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "Kifaa {count} kimeunganishwa",
-    "other": "Vifaa {count} vimeunganishwa"
-  },
   "widgetsA.bluetooth.kind.audio": "Sauti",
   "widgetsA.bluetooth.kind.controller": "Kidhibiti",
   "widgetsA.bluetooth.kind.device": "Kifaa",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "Imeoanishwa",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Vilivyounganishwa tu",
   "widgetsA.bluetooth.settings.connection.label": "Muunganisho",
-  "widgetsA.bluetooth.settings.icon.label": "Aikoni ya kifaa",
   "widgetsA.bluetooth.settings.signal.label": "Nguvu ya mawimbi",
   "widgetsA.bluetooth.status.failed": "Haikuweza kusoma vifaa vilivyooanishwa",
   "widgetsA.bluetooth.status.loading": "Inasoma vifaa vilivyooanishwa",

@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "Portapapeles",
   "widgetsA.clipboard.clearConfirm.body": "Se olvidará todo lo de esta lista. No se puede deshacer y no cambia lo que hay ahora en el portapapeles.",
   "widgetsA.clipboard.clearConfirm.title": "¿Borrar el historial del portapapeles?",
-  "widgetsA.clipboard.clearEllipsis": "Borrar historial…",
   "widgetsA.clipboard.empty": "Aún no has copiado nada. Copia algo y aparecerá aquí.",
   "widgetsA.clipboard.noListener": "Windows no permitió que esta aplicación vigilara el portapapeles.",
   "widgetsA.clipboard.remove": "Quitar del historial",

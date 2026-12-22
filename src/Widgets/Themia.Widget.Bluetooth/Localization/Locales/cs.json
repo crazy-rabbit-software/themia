@@ -1,12 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Připojeno",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} připojené",
-    "few": "{count} připojená",
-    "other": "{count} připojených"
-  },
   "widgetsA.bluetooth.kind.audio": "Zvuk",
   "widgetsA.bluetooth.kind.controller": "Ovladač",
   "widgetsA.bluetooth.kind.device": "Zařízení",
@@ -18,7 +12,6 @@
   "widgetsA.bluetooth.paired": "Spárováno",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Jen připojená",
   "widgetsA.bluetooth.settings.connection.label": "Připojení",
-  "widgetsA.bluetooth.settings.icon.label": "Ikona zařízení",
   "widgetsA.bluetooth.settings.signal.label": "Síla signálu",
   "widgetsA.bluetooth.status.failed": "Spárovaná zařízení se nepodařilo načíst",
   "widgetsA.bluetooth.status.loading": "Načítám spárovaná zařízení",

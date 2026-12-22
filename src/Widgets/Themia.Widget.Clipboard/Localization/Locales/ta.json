@@ -4,7 +4,6 @@
   "widgetsA.catalog.clipboard.label": "கிளிப்போர்டு",
   "widgetsA.clipboard.clearConfirm.body": "இந்தப் பட்டியலில் உள்ள அனைத்தும் மறக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது, இப்போது கிளிப்போர்டில் உள்ளதை இது மாற்றாது.",
   "widgetsA.clipboard.clearConfirm.title": "கிளிப்போர்டு வரலாற்றை அழிக்கவா?",
-  "widgetsA.clipboard.clearEllipsis": "வரலாற்றை அழி…",
   "widgetsA.clipboard.empty": "இன்னும் எதுவும் நகலெடுக்கப்படவில்லை. எதையாவது நகலெடுத்தால் இங்கே தோன்றும்.",
   "widgetsA.clipboard.noListener": "கிளிப்போர்டைக் கவனிக்க இந்தப் பயன்பாட்டை Windows அனுமதிக்கவில்லை.",
   "widgetsA.clipboard.remove": "வரலாற்றிலிருந்து அகற்று",

@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "కనెక్ట్ అయింది",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} కనెక్ట్ అయింది",
-    "other": "{count} కనెక్ట్ అయ్యాయి"
-  },
   "widgetsA.bluetooth.kind.audio": "ఆడియో",
   "widgetsA.bluetooth.kind.controller": "కంట్రోలర్",
   "widgetsA.bluetooth.kind.device": "పరికరం",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "జత చేయబడింది",
   "widgetsA.bluetooth.settings.connectedOnly.label": "కనెక్ట్ అయినవి మాత్రమే",
   "widgetsA.bluetooth.settings.connection.label": "కనెక్షన్",
-  "widgetsA.bluetooth.settings.icon.label": "పరికర చిహ్నం",
   "widgetsA.bluetooth.settings.signal.label": "సిగ్నల్ బలం",
   "widgetsA.bluetooth.status.failed": "జత చేసిన పరికరాలను చదవడం సాధ్యం కాలేదు",
   "widgetsA.bluetooth.status.loading": "జత చేసిన పరికరాలను చదువుతోంది",

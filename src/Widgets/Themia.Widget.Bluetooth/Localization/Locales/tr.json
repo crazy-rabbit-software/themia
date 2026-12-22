@@ -1,10 +1,5 @@
 {
-  "widget.bluetooth.label": "Bluetooth",
   "widgetsA.bluetooth.connected": "Bağlı",
-  "widgetsA.bluetooth.connectedCount": {
-    "one": "{count} bağlı",
-    "other": "{count} bağlı"
-  },
   "widgetsA.bluetooth.kind.audio": "Ses",
   "widgetsA.bluetooth.kind.controller": "Oyun kumandası",
   "widgetsA.bluetooth.kind.device": "Cihaz",
@@ -16,7 +11,6 @@
   "widgetsA.bluetooth.paired": "Eşleştirildi",
   "widgetsA.bluetooth.settings.connectedOnly.label": "Yalnızca bağlı olanlar",
   "widgetsA.bluetooth.settings.connection.label": "Bağlantı",
-  "widgetsA.bluetooth.settings.icon.label": "Cihaz simgesi",
   "widgetsA.bluetooth.settings.signal.label": "Sinyal gücü",
   "widgetsA.bluetooth.status.failed": "Eşleştirilmiş cihazlar okunamadı",
   "widgetsA.bluetooth.status.loading": "Eşleştirilmiş cihazlar okunuyor",
