@@ -621,7 +621,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     {
         var appWide = _host.Design.Background;
         var own = DrawsSurface ? WidgetGrounds.CardFill(appWide, _preview?.Background ?? Model.Background)
-            : _apart ? WidgetGrounds.On(WidgetGround.Card, appWide, Model.Background)
+            : _apart ? WidgetGrounds.On(WidgetGround.Card, appWide, _preview?.Background ?? Model.Background)
             : FillChoice.Transparent();
         return DesignLook.Card(FillChoice.Effective(appWide, own), DesignApplier.IsDark, Frosted);
     }

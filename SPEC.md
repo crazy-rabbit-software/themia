@@ -9951,9 +9951,28 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   where the app-wide fill is Transparent (`WidgetGrounds.CardFill`): Themia's own card then, the app-wide one as soon as that is
   a card again. Test `WidgetGroundTests.S20052_`.
 - **[S-20053]** **Appearance dresses the card there is**: its **Background colour** (Default or a colour; no Transparent,
-  `FillChoiceOptions.AllowTransparent`) and **Background image** lines are there while some selected widget stands on a card
-  (`QuickSetOffer.HasCard`), read those widgets alone and reach them alone (`QuickSet.SetBackground`, `SetBackgroundImage`): a
-  colour never gives a transparent widget a card. Tests `WidgetGroundTests.S20053_`.
+  `FillChoiceOptions.AllowTransparent`) and **Background image** reach the widgets that have a card to dress and read those
+  alone (`QuickSet.SetBackground`, `SetBackgroundImage`): a colour or a picture never gives a transparent widget a card. Tests
+  `WidgetGroundTests.S20053_`.
+- **[S-20064]** **A setting never does nothing** (owner, 2026-12-22, WR-136: *"when having the transparent style selected in the
+  stock widget for example then you should also not have the ability to select the background color anymore"*, *"it should also not
+  be shown / greyed out depending on what makes sense"*). One rule: a line whose deciding setting stands on another tab or card is
+  greyed and says why ([S-2375]); one whose deciding setting stands above it in the same card is left out. The Appearance tab's
+  lines and whether each works are `SelectionPage.AppearanceLines`. On a Transparent widget Background image is greyed, and
+  Background colour too, except on a list whose items stand apart ([S-20054]): there it colours the items' cards. Alignment, Item
+  background, Item text and Scale work on either ground. Several that differ: a line works while it reaches one of them, shows
+  the value of those it reaches and sets those alone. A line greyed while it was open is shut. Renders `ground-stock-card`,
+  `ground-stock-transparent`, `ground-list-transparent`, `ground-mixed`. Test, over every kind in every style:
+  `WidgetGroundTests.S20064_`.
+- **[S-20065]** **Neither choice undoes the other**: a colour picked for a Transparent list is kept in its Transparent fill
+  (`WidgetGrounds.On`), so the list stays Transparent; Transparent keeps the colour and the picture a widget had, and Card gives
+  them back. A widget that stood on a card for its picture alone, under an app-wide Transparent, keeps its card when the picture is
+  removed. Tests `WidgetGroundTests.S20065_`.
+- **[S-20066]** **The app-wide look of cards, with no card**: while the app-wide Background is Transparent and no widget paints a
+  card (`WidgetGrounds.PaintsCards`: a card of its own, or its items'), Appearance greys Material, Border and its width, colour and
+  opacity, the frost, accent and grain of Material, Glass, and Edge and lift, each saying why; Blur behind widgets, right under
+  Background, is left out. Corner radius stays: a transparent widget's clip still follows it up to 4 ([S-20057]). Tests
+  `WidgetGroundTests.S20066_`, `SettingsMenuTests.S20066_`.
 - **[S-6570]** Whether a kind **has items** (`ItemKinds.Has`): its view paints rows, tiles, chips or
   tracks through the item layer ([S-6513]). Sixteen kinds paint none (Alarm, Audio visualizer,
   Brightness, Exchange rates, Gallery, Music (its seek bar is the Controls slider's rail, G5), Next

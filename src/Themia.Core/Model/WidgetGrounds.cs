@@ -1,4 +1,6 @@
+using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 
 namespace Themia.Core.Model;
 
@@ -43,6 +45,30 @@ public static class WidgetGrounds
     {
         ArgumentNullException.ThrowIfNull(widget);
         return Of(appWide, widget.Background, widget.BackgroundImage);
+    }
+
+    /// <summary>
+    /// [S-20064] Whether <paramref name="widget"/> paints a card anywhere, so a card's fill, frost and border reach something:
+    /// it stands on its own, or its items stand apart on theirs ([S-20054]), which wear the same.
+    /// </summary>
+    public static bool PaintsCard(FillChoice appWide, WidgetInstance widget)
+        => Of(appWide, widget) == WidgetGround.Card || ItemsApart(appWide, widget);
+
+    /// <summary>[S-20054] Whether <paramref name="widget"/> is a list whose items stand apart now, each on a card of its own.</summary>
+    public static bool ItemsApart(FillChoice appWide, WidgetInstance widget)
+        => widget.Config is IListLayout { ListKind: { } kind }
+            && ItemLayout.Apart(kind, Of(appWide, widget))
+            && ModuleCatalog.Of(widget.Kind).TransparentSizing is not null;
+
+    /// <summary>
+    /// [S-20066] Whether the look every card shares (its frost, border, material) reaches a widget of <paramref name="state"/>:
+    /// always while the app-wide background is a card, else where some widget still paints one.
+    /// </summary>
+    public static bool PaintsCards(AppState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        var appWide = state.Design.Background;
+        return appWide.Kind != FillKind.Transparent || state.Views.Any(v => v.FirstLayout.Widgets.Any(w => PaintsCard(appWide, w)));
     }
 
     /// <summary>

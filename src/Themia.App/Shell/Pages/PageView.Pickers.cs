@@ -39,7 +39,8 @@ internal sealed partial class PageView
     private StackPanel Expander(PageRow row, bool inside = false)
     {
         var asked = AskOf(row);
-        var open = asked is not null || (row.Kind != SettingsRowKind.Ask && _nav.IsOpen(row.Key, inside));
+        // [S-20064] Greyed while it was open, it is shut: what it opens reaches nothing now.
+        var open = !row.Disabled && (asked is not null || (row.Kind != SettingsRowKind.Ask && _nav.IsOpen(row.Key, inside)));
         var head = Plain(new Button
         {
             Content = Lay(row, HeadEnd(row, open, inside), row.Caption, lead: row.Order is not null ? Grip(row) : null),

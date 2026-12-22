@@ -23,6 +23,28 @@ public enum SelectionSection
     Appearance,
 }
 
+/// <summary>[S-3723] The lines the Appearance tab can hold, in order (<see cref="SelectionPage.AppearanceLines"/>).</summary>
+public enum AppearanceLine
+{
+    /// <summary>[S-6584] Alignment.</summary>
+    Align,
+
+    /// <summary>[S-6566] The card's colour and its opacity.</summary>
+    Background,
+
+    /// <summary>[S-6521] Item background.</summary>
+    Items,
+
+    /// <summary>[S-6544] Item text.</summary>
+    ItemText,
+
+    /// <summary>[S-6593] Background image.</summary>
+    Image,
+
+    /// <summary>[S-6531] Scale.</summary>
+    Scale,
+}
+
 /// <summary>
 /// [S-2345] The selection page's tabs under its header card, Karpo's tab strip (§592: WinUI's SelectorBar): what
 /// the widgets show and hold, and how they look.
@@ -229,6 +251,44 @@ public static class SelectionPage
             Glyph = char.ConvertFromUtf32(style.Glyph),
         });
         return new SettingsChoice("listType", Str.Items_ListType.Text(), Glyphs.ListLayout, [.. kinds]) { Value = offer.Style is null ? Str.Groups_Page_Mixed.Text() : null };
+    }
+
+    /// <summary>
+    /// [S-20064] The lines of the Appearance tab for <paramref name="offer"/>, in order, each with whether it reaches a selected
+    /// widget as it is now. A line of something the widgets do not have (items, an alignment, a scale) is not there; one whose
+    /// deciding setting, Background, stands on the Layout tab is there and greyed.
+    /// </summary>
+    public static IReadOnlyList<(AppearanceLine Line, bool Works)> AppearanceLines(QuickSetOffer offer)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        var lines = new List<(AppearanceLine, bool)>();
+        if (offer.CanAlign)
+        {
+            lines.Add((AppearanceLine.Align, true));
+        }
+
+        // The colour paints a card, the widget's own or its items'; the picture is drawn on its own alone.
+        lines.Add((AppearanceLine.Background, offer.PaintsCard));
+        if (offer.HasItems)
+        {
+            lines.Add((AppearanceLine.Items, true));
+
+            // [S-6574] The text on items: not where every item drawn is a track, which it never reaches.
+            if (offer.HasItemText)
+            {
+                lines.Add((AppearanceLine.ItemText, true));
+            }
+        }
+
+        lines.Add((AppearanceLine.Image, offer.HasCard));
+
+        // [S-6532] None for desktop icons alone, drawn at 1.
+        if (offer.CanScale)
+        {
+            lines.Add((AppearanceLine.Scale, true));
+        }
+
+        return lines;
     }
 
     /// <summary>[S-2345] [S-2378] The tab a section stands on: Appearance and Style their own, every other Settings.</summary>

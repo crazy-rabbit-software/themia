@@ -593,4 +593,28 @@ public sealed partial class SettingsMenuTests
     [InlineData(120, "Every 2 hours")]
     public void S3530_an_interval_reads_as_windows_writes_one(int minutes, string text)
         => Assert.Equal(text, UpdateCadence.Every(minutes));
+
+    /// <summary>The lines that dress a card and nothing else, by key; the blur's, under the Background that decides it, is left out instead.</summary>
+    private static readonly string[] OfCards =
+    [
+        "appearance/cards/material", "appearance/cards/border", "appearance/cards/borderWidth", "appearance/cards/borderColour", "appearance/cards/borderOpacity",
+        "appearance/material/frostBlur", "appearance/material/frostSaturation", "appearance/material/frostBrightness", "appearance/material/accentTint",
+        "appearance/material/grain", "appearance/material/glass", "appearance/edge",
+    ];
+
+    [Fact]
+    public void S20066_under_a_transparent_look_with_no_card_the_lines_of_cards_are_greyed_and_say_why()
+    {
+        static IEnumerable<SettingsLine> All(IReadOnlyList<SettingsLine> lines) => lines.SelectMany(l => l is SettingsSubmenu s ? [l, .. All(s.Lines)] : (IEnumerable<SettingsLine>)[l]);
+
+        var host = new FakeHost();
+        host.State.Views.Clear();
+        Assert.DoesNotContain(All(SettingsMenu.Appearance(host).Lines), l => l.Disabled);
+
+        host.State.Design.Background = FillChoice.Transparent();
+        var lines = All(SettingsMenu.Appearance(host).Lines).ToList();
+        Assert.Equal(OfCards.Order(), lines.Where(l => l.Disabled).Select(l => l.Key).Order());
+        Assert.All(lines.Where(l => l.Disabled), l => Assert.Equal(Str.Shell_Ground_NoCards.Text(), l.Why));
+        Assert.DoesNotContain(lines, l => l.Key == "appearance/theme/blur");
+    }
 }
