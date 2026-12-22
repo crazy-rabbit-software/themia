@@ -2420,6 +2420,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   point at it, a Browse button in the box (`PathField`); what is picked is checked and kept as if typed.
 - **[S-20127]** **A greyed row is greyed whole**: its value's words, its switch's word and its swatch or picture at the end are dimmed
   with its name, icon and chevron; it says why ([S-2375]), and one greyed while open shuts.
+- **[S-20129]** **Every action is an entry of its own** (owner, 2026-12-22: "support and privacy policy should be their own two
+  entries"): two actions one after the other stand one under the other, never side by side in one row.
 - **[S-20128]** **A page may have tabs** (`SettingsPage.Tabs`, made by `SettingsPages.Tabbed`): the one tab strip ([S-2345], `PageTabButton`),
   each tab its lines parted by the one rule ([S-2301]), so what was a folded section stands open on its tab under its words. A
   deep link opens the tab its row stands on. Tests of [S-20122]..[S-20128]: `SettingsInputTests`, `SettingsMenuTests.S20128_`,
@@ -2581,7 +2583,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   whose words are the row's (its value in Caption 12 before the button); one with nothing to say is its button
   alone, no card: a hyperlink button's look (its glyph and words in the accent's text colour, the critical colour
   for a danger), on a page from the cards' start 8 under the card
-  before it and the next such 8 beside it, in an opened card its glyph where the rows' names start; how it went
+  before it, in an opened card its glyph where the rows' names start; how it went
   under it in Caption. A reading may carry a button in its line (`SettingsReading.Beside`: a site). A row that asks
   first is no action row: it is an ask, its card opening in place on its question ([S-2351]).
 - **[S-2319]** **Formats** (Karpo's Formats card, `Karpo.Core/KarpoMenu.Formats.cs`): a card under the language,
