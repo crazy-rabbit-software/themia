@@ -1,0 +1,19 @@
+{
+  "$comment": "[S-20204] The words around the version notes (settings, Versions). The notes themselves are CHANGELOG.md's, in English.",
+  "$englishOnly": [
+    "versions.added",
+    "versions.changed",
+    "versions.fixed",
+    "versions.removed",
+    "versions.thisVersion",
+    "versions.unreleased",
+    "versions.earlierApp"
+  ],
+  "versions.added": "Added",
+  "versions.changed": "Changed",
+  "versions.fixed": "Fixed",
+  "versions.removed": "Removed",
+  "versions.thisVersion": "This version",
+  "versions.unreleased": "Unreleased",
+  "versions.earlierApp": "The earlier Themia app"
+}
