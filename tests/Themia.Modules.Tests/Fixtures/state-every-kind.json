@@ -576,7 +576,6 @@
             "kind": "rss",
             "density": "Regular",
             "feeds": [],
-            "maxItems": 20,
             "hiddenParts": []
           }
         },

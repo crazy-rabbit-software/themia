@@ -5849,7 +5849,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   the last cut ([S-14810], [S-14812], [S-14502]; a free picture layout counts its box too). What stays a setting: a list's
   **Rows** (and where a kind's own rows line says Rows), lines per row, which facts or fields, what the items are, a
   chart's span, sort orders, sources, and a mode a count also chose (hours or days stays, its count goes). How many
-  items a widget loads or keeps (a feed's articles, an agenda's events, the clipboard's entries, a gallery's
+  items a widget loads or keeps (an agenda's events, the clipboard's entries, a gallery's
   pictures taken from a folder, a search's results) is not a count of what the card shows and stays. Tests
   `SizeFollowsCardTests.S14410_` (no count line for identical items in any menu).
 - **[S-2444]** **On a display** a sizing is DIPs times the card's content scale ([S-6532]: the display's

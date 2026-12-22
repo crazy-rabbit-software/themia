@@ -7,7 +7,6 @@
   "widgetsC.rss.settings.feeds": "フィード",
   "widgetsC.rss.settings.empty": "フィードはまだありません。RSS または Atom フィードのアドレスを追加してください。",
   "widgetsC.rss.settings.add.title": "フィードを追加",
-  "widgetsC.rss.settings.articles": "記事",
   "widgetsC.rss.settings.source.label": "ソースを表示",
   "widgetsC.rss.settings.preview.label": "プレビューを表示",
   "widgetsC.rss.settings.date.label": "日付を表示"

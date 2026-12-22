@@ -7,7 +7,6 @@
   "widgetsC.rss.settings.feeds": "Flux",
   "widgetsC.rss.settings.empty": "Aucun flux pour l’instant. Ajoutez l’adresse d’un flux RSS ou Atom.",
   "widgetsC.rss.settings.add.title": "Ajouter un flux",
-  "widgetsC.rss.settings.articles": "Articles",
   "widgetsC.rss.settings.source.label": "Afficher la source",
   "widgetsC.rss.settings.preview.label": "Afficher l’aperçu",
   "widgetsC.rss.settings.date.label": "Afficher la date"

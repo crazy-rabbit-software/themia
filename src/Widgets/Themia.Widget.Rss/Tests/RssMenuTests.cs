@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Widget.Rss.Tests;
 
-/// <summary>[S-7510] The feed widget's options on its page ([S-3719]): the feeds as a list, the kit's switches and the count.</summary>
+/// <summary>[S-7510] The feed widget's options on its page ([S-3719]): the feeds as a list, the kit's switches.</summary>
 public sealed class RssMenuTests
 {
     private int _saves;
@@ -26,16 +26,12 @@ public sealed class RssMenuTests
     private static RssConfig Two() => new() { Feeds = [new() { Url = "https://a.example/feed.xml" }, new() { Url = "https://b.example/rss" }] };
 
     [Fact]
-    public void S7510_S20012_content_is_the_feeds_and_the_count_layout_the_density_and_the_three_fields()
+    public void S7510_S20012_S20014_content_is_the_feeds_layout_the_density_and_the_three_fields()
     {
         var lines = Build(new RssConfig());
 
-        Assert.Equal(
-            [
-                RssStr.WidgetsC_Rss_Settings_Feeds.Text(),
-                RssStr.WidgetsC_Rss_Settings_Articles.Text(),
-            ],
-            lines.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
+        // [S-20014] How many articles the list holds is the feeds' answer, no setting.
+        Assert.Equal([RssStr.WidgetsC_Rss_Settings_Feeds.Text()], lines.Lines.Select(l => l.Text));
 
         // [S-3590] How often the feeds are asked is the settings': followed, no link row ([S-3749]).
         Assert.DoesNotContain(lines.Lines, l => l.LinkTo is not null);
@@ -123,19 +119,5 @@ public sealed class RssMenuTests
 
         Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, Themia.Core.Model.RssPart.Source));
         Assert.Equal(1, _saves);
-    }
-
-    [Fact]
-    public void S7510_the_count_is_five_to_fifty_in_fives()
-    {
-        var config = new RssConfig();
-        var count = Line(Build(config).Lines, RssStr.WidgetsC_Rss_Settings_Articles.Text());
-
-        // [S-2370] A number box held to 5..50 in fives, never ten dots.
-        var box = count.Slider!;
-        Assert.Equal((5d, 50d, 5d), (box.Min, box.Max, box.Step));
-        Assert.Equal(20d, box.Value);
-        box.Commit(36);
-        Assert.Equal(35, config.MaxItems);
     }
 }

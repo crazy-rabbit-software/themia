@@ -40,11 +40,10 @@ public sealed class RssStateFixtureTests
         Assert.Equal(4, configs.Count);
 
         Assert.Equal(["https://news.example/rss", "https://blog.example/feed.xml", "http://192.168.1.20/feed"], configs[0].Feeds.Select(f => f.Url));
-        Assert.Equal((35, false, false, false), (configs[0].MaxItems, Themia.Sdk.Parts.PartRules.Shows(configs[0], Themia.Core.Model.RssPart.Source), Themia.Sdk.Parts.PartRules.Shows(configs[0], Themia.Core.Model.RssPart.Preview), Themia.Sdk.Parts.PartRules.Shows(configs[0], Themia.Core.Model.RssPart.Date)));
-        Assert.Equal((5, true, true, true), (configs[1].MaxItems, Themia.Sdk.Parts.PartRules.Shows(configs[1], Themia.Core.Model.RssPart.Source), Themia.Sdk.Parts.PartRules.Shows(configs[1], Themia.Core.Model.RssPart.Preview), Themia.Sdk.Parts.PartRules.Shows(configs[1], Themia.Core.Model.RssPart.Date)));
+        Assert.Equal((false, false, false), (Themia.Sdk.Parts.PartRules.Shows(configs[0], Themia.Core.Model.RssPart.Source), Themia.Sdk.Parts.PartRules.Shows(configs[0], Themia.Core.Model.RssPart.Preview), Themia.Sdk.Parts.PartRules.Shows(configs[0], Themia.Core.Model.RssPart.Date)));
+        Assert.Equal((true, true, true), (Themia.Sdk.Parts.PartRules.Shows(configs[1], Themia.Core.Model.RssPart.Source), Themia.Sdk.Parts.PartRules.Shows(configs[1], Themia.Core.Model.RssPart.Preview), Themia.Sdk.Parts.PartRules.Shows(configs[1], Themia.Core.Model.RssPart.Date)));
         Assert.Equal(["not a url", string.Empty], configs[2].Feeds.Select(f => f.Url));
         Assert.Empty(configs[2].FeedUrls);
         Assert.Empty(configs[3].Feeds);
-        Assert.Equal(20, configs[3].MaxItems);
     }
 }

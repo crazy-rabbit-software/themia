@@ -138,7 +138,7 @@ public sealed class FeedWidgetTests : IDisposable
         var feed = new FeedDocument("World", [new FeedEntry("Headline", "https://a.example/1", Now.AddHours(-1), "Summary")]);
 
         var json = NetworkCacheStore.Serialize(new NetworkCacheSnapshot(
-            [new CachedAnswer<FeedDocument>("https://a.example/f|20", Now.AddMinutes(-30), feed)],
+            [new CachedAnswer<FeedDocument>("https://a.example/f", Now.AddMinutes(-30), feed)],
             [new CachedAnswer<TickerQuote>("Listed|MSFT|Day|prepost", Now.AddMinutes(-5), Quote())]));
 
         var snapshot = NetworkCacheStore.Parse(json, Now)!;

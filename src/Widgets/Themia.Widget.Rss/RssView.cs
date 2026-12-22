@@ -83,7 +83,7 @@ internal sealed partial class RssView : Grid, IWidgetView,
             return;
         }
 
-        // Only the addresses and the cap change what comes back. Toggling the preview or the source
+        // Only the addresses change what comes back. Toggling the preview or the source
         // line redraws what is already in hand — it must not fetch the feeds again.
         var needsFetch = Configure(config);
         if (needsFetch)
@@ -102,8 +102,7 @@ internal sealed partial class RssView : Grid, IWidgetView,
         _config = next;
         _applied = (RssConfig)next.Clone();
 
-        var needsFetch = !previous.FeedUrls.SequenceEqual(next.FeedUrls)
-            || previous.EffectiveMaxItems != next.EffectiveMaxItems;
+        var needsFetch = !previous.FeedUrls.SequenceEqual(next.FeedUrls);
 
         _source.Configure(next, needsFetch);
         return needsFetch;
@@ -137,7 +136,7 @@ internal sealed partial class RssView : Grid, IWidgetView,
 
         public event Action? Changed;
 
-        public bool Busy => _config.FeedUrls.Any(url => feeds.Busy(url, _config.EffectiveMaxItems));
+        public bool Busy => _config.FeedUrls.Any(feeds.Busy);
 
         public void Configure(RssConfig config, bool changed)
         {
@@ -163,15 +162,14 @@ internal sealed partial class RssView : Grid, IWidgetView,
                 return;
             }
 
-            feeds.Show(urls, _config.EffectiveMaxItems, _config.TickInterval, refresh);
+            feeds.Show(urls, _config.TickInterval, refresh);
             Take();
         }
 
         /// <summary>[S-2661] A feed's answer or state changed in the sync service.</summary>
-        private void OnFeedUpdated(string key)
+        private void OnFeedUpdated(string url)
         {
-            var cap = _config.EffectiveMaxItems;
-            if (!_config.FeedUrls.Any(url => feeds.Key(url, cap) == key))
+            if (!_config.FeedUrls.Contains(url))
             {
                 return;
             }
@@ -183,12 +181,10 @@ internal sealed partial class RssView : Grid, IWidgetView,
         /// <summary>Take what the service holds for each feed, keeping the articles through a failure.</summary>
         private void Take()
         {
-            var cap = _config.EffectiveMaxItems;
-
             foreach (var url in _config.FeedUrls)
             {
-                var last = feeds.Last(url, cap);
-                var held = feeds.Held(url, cap);
+                var last = feeds.Last(url);
+                var held = feeds.Held(url);
 
                 if (last is { Value: not null })
                 {
@@ -222,7 +218,7 @@ internal sealed partial class RssView : Grid, IWidgetView,
             }
 
             var parts = Parts();
-            var merged = FeedAggregate.Merge(parts, _config.EffectiveMaxItems);
+            var merged = FeedAggregate.Merge(parts);
             return new KitRead(
                 [.. merged.Entries.Select(RssSpec.Item)],
                 FeedAggregate.Outcomes(parts),

@@ -33,7 +33,6 @@
                 "url": "http://192.168.1.20/feed"
               }
             ],
-            "maxItems": 35,
             "hiddenParts": [
               "source",
               "preview",
@@ -63,7 +62,6 @@
                 "url": "https://only.example/atom.xml"
               }
             ],
-            "maxItems": 5,
             "hiddenParts": []
           }
         },
@@ -92,7 +90,6 @@
                 "url": ""
               }
             ],
-            "maxItems": 20,
             "hiddenParts": [
               "preview"
             ]
@@ -116,7 +113,6 @@
             "kind": "rss",
             "density": "Regular",
             "feeds": [],
-            "maxItems": 20,
             "hiddenParts": []
           }
         }

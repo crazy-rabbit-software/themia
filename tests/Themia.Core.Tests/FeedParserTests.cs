@@ -71,7 +71,7 @@ public class FeedParserTests
             </channel></rss>
             """;
 
-        var result = FeedParser.Parse(Xxe, 20);
+        var result = FeedParser.Parse(Xxe);
 
         Assert.Equal(FeedParseStatus.Malformed, result.Status);
         Assert.Empty(result.Document.Entries);
@@ -91,7 +91,7 @@ public class FeedParserTests
             """;
 
         // It never expands, because the DTD that declares the entities is refused first.
-        Assert.Equal(FeedParseStatus.Malformed, FeedParser.Parse(Bomb, 20).Status);
+        Assert.Equal(FeedParseStatus.Malformed, FeedParser.Parse(Bomb).Status);
     }
 
     [Theory]
@@ -108,7 +108,7 @@ public class FeedParserTests
             </channel></rss>
             """;
 
-        var result = FeedParser.Parse(xml, 20);
+        var result = FeedParser.Parse(xml);
 
         Assert.Equal(FeedParseStatus.Ok, result.Status);
         Assert.Equal("Click me", result.Document.Entries[0].Title);
@@ -125,7 +125,7 @@ public class FeedParserTests
             </channel></rss>
             """;
 
-        var title = FeedParser.Parse(xml, 20).Document.Entries[0].Title;
+        var title = FeedParser.Parse(xml).Document.Entries[0].Title;
 
         Assert.DoesNotContain("<", title, StringComparison.Ordinal);
         Assert.DoesNotContain(">", title, StringComparison.Ordinal);
@@ -137,7 +137,7 @@ public class FeedParserTests
     [Fact]
     public void An_rss_channel_yields_its_title_and_its_items()
     {
-        var result = FeedParser.Parse(Rss, 20);
+        var result = FeedParser.Parse(Rss);
 
         Assert.Equal(FeedParseStatus.Ok, result.Status);
         Assert.Equal("Tech News", result.Document.Title);
@@ -149,19 +149,29 @@ public class FeedParserTests
     [Fact]
     public void An_escaped_html_description_becomes_one_line_of_plain_text()
     {
-        var summary = FeedParser.Parse(Rss, 20).Document.Entries[0].Summary;
+        var summary = FeedParser.Parse(Rss).Document.Entries[0].Summary;
 
         Assert.Equal("A bold claim.", summary);
     }
 
     [Fact]
-    public void The_item_cap_is_honoured()
-        => Assert.Single(FeedParser.Parse(Rss, 1).Document.Entries);
+    public void S20014_every_entry_a_feed_holds_is_kept_up_to_the_bound()
+    {
+        Assert.Equal(60, FeedParser.Parse(Long(60)).Document.Entries.Count);
+
+        var archive = FeedParser.Parse(Long(FeedParser.MaxEntries + 40)).Document.Entries;
+        Assert.Equal(FeedParser.MaxEntries, archive.Count);
+        Assert.Equal("i0", archive[0].Title);
+    }
+
+    private static string Long(int items) => "<rss version=\"2.0\"><channel><title>Long</title>"
+        + string.Concat(Enumerable.Range(0, items).Select(i => $"<item><title>i{i}</title><link>https://a.example/{i}</link></item>"))
+        + "</channel></rss>";
 
     [Fact]
     public void An_rfc_822_date_with_a_zone_name_parses()
     {
-        var published = FeedParser.Parse(Rss, 20).Document.Entries[0].Published;
+        var published = FeedParser.Parse(Rss).Document.Entries[0].Published;
 
         Assert.NotNull(published);
         Assert.Equal(new DateTimeOffset(2026, 9, 23, 10, 0, 0, TimeSpan.Zero), published!.Value.ToUniversalTime());
@@ -170,7 +180,7 @@ public class FeedParserTests
     [Fact]
     public void An_rfc_822_date_with_a_numeric_offset_parses()
     {
-        var published = FeedParser.Parse(Rss, 20).Document.Entries[1].Published;
+        var published = FeedParser.Parse(Rss).Document.Entries[1].Published;
 
         Assert.NotNull(published);
         Assert.Equal(new DateTimeOffset(2026, 9, 22, 7, 30, 0, TimeSpan.Zero), published!.Value.ToUniversalTime());
@@ -181,7 +191,7 @@ public class FeedParserTests
     [Fact]
     public void An_atom_feed_yields_its_title_and_its_entries()
     {
-        var result = FeedParser.Parse(Atom, 20);
+        var result = FeedParser.Parse(Atom);
 
         Assert.Equal(FeedParseStatus.Ok, result.Status);
         Assert.Equal("Atom Journal", result.Document.Title);
@@ -193,20 +203,20 @@ public class FeedParserTests
     {
         // An entry usually carries several: the article, a comments feed, an edit endpoint. Only
         // one of them is the thing a reader wants to open.
-        Assert.Equal("https://example.com/entry/1", FeedParser.Parse(Atom, 20).Document.Entries[0].Link);
+        Assert.Equal("https://example.com/entry/1", FeedParser.Parse(Atom).Document.Entries[0].Link);
     }
 
     [Fact]
     public void A_link_with_no_rel_counts_as_the_alternate_one()
-        => Assert.Equal("https://example.com/entry/2", FeedParser.Parse(Atom, 20).Document.Entries[1].Link);
+        => Assert.Equal("https://example.com/entry/2", FeedParser.Parse(Atom).Document.Entries[1].Link);
 
     [Fact]
     public void Content_stands_in_for_a_missing_summary()
-        => Assert.Equal("Body text instead of a summary.", FeedParser.Parse(Atom, 20).Document.Entries[1].Summary);
+        => Assert.Equal("Body text instead of a summary.", FeedParser.Parse(Atom).Document.Entries[1].Summary);
 
     [Fact]
     public void Published_stands_in_for_a_missing_updated()
-        => Assert.NotNull(FeedParser.Parse(Atom, 20).Document.Entries[1].Published);
+        => Assert.NotNull(FeedParser.Parse(Atom).Document.Entries[1].Published);
 
     // ---- the failure shapes ----------------------------------------------------------------
 
@@ -217,7 +227,7 @@ public class FeedParserTests
         // is well-formed and it is not a feed, and the reader needs to be told which.
         const string Page = "<html><head><title>Subscribe</title></head><body><p>Sign in</p></body></html>";
 
-        Assert.Equal(FeedParseStatus.NotFeed, FeedParser.Parse(Page, 20).Status);
+        Assert.Equal(FeedParseStatus.NotFeed, FeedParser.Parse(Page).Status);
     }
 
     [Fact]
@@ -226,7 +236,7 @@ public class FeedParserTests
         // "The feed published nothing" and "the feed would not parse" need different sentences.
         const string Quiet = """<rss version="2.0"><channel><title>Quiet</title></channel></rss>""";
 
-        var result = FeedParser.Parse(Quiet, 20);
+        var result = FeedParser.Parse(Quiet);
 
         Assert.Equal(FeedParseStatus.Empty, result.Status);
         Assert.Equal("Quiet", result.Document.Title);
@@ -240,7 +250,7 @@ public class FeedParserTests
     [InlineData("<rss><channel><title>unclosed")]
     [InlineData("\uFFFF\u0000garbage")]
     public void Nothing_usable_is_malformed_and_never_throws(string? xml)
-        => Assert.Equal(FeedParseStatus.Malformed, FeedParser.Parse(xml, 20).Status);
+        => Assert.Equal(FeedParseStatus.Malformed, FeedParser.Parse(xml).Status);
 
     [Fact]
     public void An_item_with_nothing_in_it_is_dropped_rather_than_drawn_as_a_blank_row()
@@ -253,7 +263,7 @@ public class FeedParserTests
             </channel></rss>
             """;
 
-        var entries = FeedParser.Parse(Padded, 20).Document.Entries;
+        var entries = FeedParser.Parse(Padded).Document.Entries;
 
         Assert.Single(entries);
         Assert.Equal("Real", entries[0].Title);
@@ -270,7 +280,7 @@ public class FeedParserTests
             </rdf:RDF>
             """;
 
-        var result = FeedParser.Parse(Namespaced, 20);
+        var result = FeedParser.Parse(Namespaced);
 
         Assert.Equal("Old School", result.Document.Title);
     }
@@ -286,7 +296,7 @@ public class FeedParserTests
             </channel></rss>
             """;
 
-        Assert.Null(FeedParser.Parse(Undated, 20).Document.Entries[0].Published);
+        Assert.Null(FeedParser.Parse(Undated).Document.Entries[0].Published);
     }
 }
 

@@ -177,15 +177,13 @@ internal sealed class HostFeedAnswers : IFeedAnswers
         }
     }
 
-    public string Key(string url, int maxItems) => FeedSync.Key(url, maxItems);
+    public Fetched<FeedDocument>? Last(string url) => AppServices.Feeds?.Last(url);
 
-    public Fetched<FeedDocument>? Last(string url, int maxItems) => AppServices.Feeds?.Last(url, maxItems);
+    public Fetched<FeedDocument>? Held(string url) => FeedSync.Peek(url);
 
-    public Fetched<FeedDocument>? Held(string url, int maxItems) => FeedSync.Peek(url, maxItems);
+    public bool Busy(string url) => AppServices.Feeds?.Busy(url) == true;
 
-    public bool Busy(string url, int maxItems) => AppServices.Feeds?.Busy(url, maxItems) == true;
-
-    public void Show(IReadOnlyList<string> urls, int maxItems, TimeSpan interval, bool refresh)
+    public void Show(IReadOnlyList<string> urls, TimeSpan interval, bool refresh)
     {
         if (AppServices.Feeds is not { } feeds)
         {
@@ -194,11 +192,11 @@ internal sealed class HostFeedAnswers : IFeedAnswers
 
         if (refresh)
         {
-            feeds.Refresh(urls, maxItems, interval);
+            feeds.Refresh(urls, interval);
         }
         else
         {
-            feeds.Show(urls, maxItems, interval);
+            feeds.Show(urls, interval);
         }
     }
 }

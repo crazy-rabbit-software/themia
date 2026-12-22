@@ -23,20 +23,18 @@ internal static class FeedService
     /// <summary>
     /// The feed at <paramref name="url"/>, from the cache when it is fresh.
     /// <para>
-    /// The item cap is part of the key, so raising it re-reads rather than serving a list that was
-    /// already trimmed — and widgets on the same feed at the same cap share one request.
+    /// The address is the key: every widget on the same feed shares one request and one answer.
     /// </para>
     /// </summary>
     /// <param name="force">[S-1303] The Refresh action: past the freshness check.</param>
     public static async Task<Fetched<FeedDocument>> LoadAsync(
         string url,
-        int maxItems,
         TimeSpan freshFor,
         CancellationToken token,
         bool force = false)
     {
         var result = await Cache
-            .GetAsync(Key(url, maxItems), freshFor, ct => LoadOnceAsync(url, maxItems, ct), token, force)
+            .GetAsync(url, freshFor, ct => LoadOnceAsync(url, ct), token, force)
             .ConfigureAwait(false);
 
         if (result.Status == FetchStatus.Ok && !result.Restored)
@@ -47,11 +45,9 @@ internal static class FeedService
         return result;
     }
 
-    public static Fetched<FeedDocument>? Peek(string url, int maxItems) => Cache.Peek(Key(url, maxItems));
+    public static Fetched<FeedDocument>? Peek(string url) => Cache.Peek(url);
 
-    internal static string Key(string url, int maxItems) => $"{url}|{maxItems}";
-
-    private static async Task<Fetched<FeedDocument>> LoadOnceAsync(string url, int maxItems, CancellationToken token)
+    private static async Task<Fetched<FeedDocument>> LoadOnceAsync(string url, CancellationToken token)
     {
         var now = DateTimeOffset.Now;
 
@@ -79,7 +75,7 @@ internal static class FeedService
             return Fetched<FeedDocument>.Failed(response.Status, response.Detail, now, response.RetryAt);
         }
 
-        var parsed = FeedParser.Parse(response.Body, maxItems);
+        var parsed = FeedParser.Parse(response.Body);
 
         return parsed.Status switch
         {

@@ -37,7 +37,6 @@ public static class NetworkCacheStore
 
     private const int MaxKeyLength = 2200;
     private const int MaxEntries = 64;
-    private const int MaxItems = 200;
     private const int MaxBars = 4000;
     private const int MaxText = 1000;
 
@@ -98,7 +97,7 @@ public static class NetworkCacheStore
                 Key = entry.Key,
                 At = entry.At,
                 Title = entry.Value.Title,
-                Items = [.. entry.Value.Entries.Take(MaxItems).Select(item => (ItemDto?)new ItemDto
+                Items = [.. entry.Value.Entries.Take(FeedParser.MaxEntries).Select(item => (ItemDto?)new ItemDto
                 {
                     Title = item.Title,
                     Link = item.Link,
@@ -131,7 +130,7 @@ public static class NetworkCacheStore
 
         var items = new List<FeedEntry>();
 
-        foreach (var item in dto.Items.Take(MaxItems))
+        foreach (var item in dto.Items.Take(FeedParser.MaxEntries))
         {
             if (item is null)
             {
