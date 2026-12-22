@@ -71,7 +71,8 @@ public sealed class RecycleBinTests
 
         // [S-16957] The item base's one face: one item tall (the inset, the 36 line, the inset on whole cells), no bar under it.
         Assert.Equal(ItemLayout.Face(RecycleBinLayout.Shape, 0, RecycleBinLayout.EndWidth).Natural.Height, sizing.Natural.Height);
-        Assert.Equal(sizing.Min.Height, sizing.Max.Height);
+        Assert.Equal(sizing.Min.Height, sizing.Natural.Height);
+        Assert.True(sizing.KeepsHeight);
         Assert.True(sizing.Min.Width >= ItemLayout.LeastWidth);
         Assert.True(sizing.Max.Width > sizing.Natural.Width);
         Assert.Empty(sizing.Problems());

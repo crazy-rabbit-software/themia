@@ -17,7 +17,7 @@ public sealed class VolumeFaceTests
     public void S19750_each_style_is_its_bases_card()
     {
         // The row item's 60 and the thin row's 30, one item tall at every width (WR-19); the tile its 110 x 100.
-        Assert.Equal((60.0, 60.0), (Sizing(VolumeStyle.Row).Natural.Height, Sizing(VolumeStyle.Row).Max.Height));
+        Assert.Equal((60.0, 60.0), (Sizing(VolumeStyle.Row).Min.Height, Sizing(VolumeStyle.Row).Natural.Height));
         Assert.Equal(30, Sizing(VolumeStyle.Thin).Natural.Height);
         Assert.Equal((110.0, 100.0), (Sizing(VolumeStyle.Tile).Natural.Width, Sizing(VolumeStyle.Tile).Natural.Height));
         Assert.Equal((300.0, 300.0), (Sizing(VolumeStyle.Row).Natural.Width, Sizing(VolumeStyle.Thin).Natural.Width));

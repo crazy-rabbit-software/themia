@@ -3085,7 +3085,7 @@ public sealed record WidgetSizing                                             //
     SizeDip Min, Natural, Max;                                                // all finite, no steps:
                                                                               // every grid cell between
     bool FixedWidth, FixedHeight;                                             // Min == Max: no handle
-    bool KeepsHeight;                                                         // a height never relaxed
+    bool KeepsHeight;                                                         // content of one height
     static WidgetSizing Range(SizeDip min, SizeDip natural, SizeDip max);
     static WidgetSizing Fixed(SizeDip size);
     SizeDip Fit(SizeDip wanted);  IReadOnlyList<string> Problems();
@@ -3110,8 +3110,8 @@ outline, one glass body), the content is laid out exactly as alone; there is no 
   display's and the widget's scale, plus the gap), anchored top-left, kept in reach. Being shown never
   rewrites the stored rect; a gesture or a config change does.
 - **Config change**: the card keeps its size (SPEC [S-20068]). Only an axis the new sizing does not hold moves, to the
-  nearest size that does: up to the new Min, or down to the Max of an axis the content fixes (`KeepsHeight`, `KeepsWidth`,
-  `MostHeight`), in the same mutation, one undo step (SPEC [S-20069]). Natural is a new widget's alone, so a setting that
+  nearest size that does: up to the new Min, or down to what a face's shape or a kept width takes (`MostHeight`,
+  `KeepsWidth`); content lower than the card leaves empty room under it (SPEC [S-20191]); in the same mutation, one undo step (SPEC [S-20069]). Natural is a new widget's alone, so a setting that
   moves nothing but Natural does nothing on a placed card: do not offer one.
 - **No count is stored**: a resize stores the rect alone; how many of the same item stand is what the card holds
   as it is laid out (SPEC [S-14502]).
@@ -3178,14 +3178,14 @@ will be cutoff to some extent then." One rule, no per-widget code where a block 
   `WidgetSizing.Room`, set where the sizing is made: `Standard` (text, readouts, facts), `List`
   (`KitSizing`), `Picture` (a chart, a history, a tile, a cover, a gallery:
   `MeterSizing.History/Columns/Tiles/Graphs`, `TileRules.Sizing`), `None` (the desktop icon's cell: not
-  relaxed); a height the kind keeps (`KeepsHeight`: a fence rolled up) neither. Renders check a kind at its
-  min, natural and a large size, twice the natural (`SizeStretch.Large`).
+  relaxed). Renders check a kind at its min, natural and a large size, twice the natural (`SizeStretch.Large`; content of
+  one height at that height).
 - **Growth only as far as the content uses it** (SPEC [S-17100]..[S-17102], docs/WIDGET-RULES.md WR-17). Say how your
   content fills an axis, once, where the sizing is made: a face that scales as one (a one-readout block, a clock, a tile's
   face) is `ScalesAsOne()` (any `ScalesDownTo` already is; `ScalesAsOne(face)` where the arrangement it fills is not its
   natural): its width stays relaxed, its height stops at its shape at that width (`MostHeight`); content of a fixed extent on
-  an axis (one item, a row of controls, a set number of rows) keeps its natural there (`with { KeepsHeight = true }`,
-  `KeepsWidth`); content that grows (a list, a graph, a picture, a grid of the card, an editor) states nothing more. The host
+  an axis (one item, a row of controls, a set number of rows) says so (`with { KeepsHeight = true }`, `KeepsWidth`): a width
+  stays at its natural, a height is only what a new card has, content standing at the top of a taller one (SPEC [S-20191]); content that grows (a list, a graph, a picture, a grid of the card, an editor) states nothing more. The host
   honours it everywhere it fits a size (`SizeLimits.At(width)`); a kind never writes numbers of its own for it.
 - **Repeated items keep one size, the last is cut** (`ItemSize` in `Themia.Sdk/Widgets`, whole device pixels):
   `Lay(available, items, grid)` for a stack, `Reach(available, natural, grid)` and `Rows` for like rows (each at its

@@ -116,8 +116,8 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   none), **List** and **Horizontal list**, in the item base's words and glyphs; no Table (its items are widgets of their own:
   columns would have to be the host's). How the desktop's icons stand in each is root [S-19957] and [S-19958]. A List's rows
   have the density every list has (Compact in a new fence), its sizing the item base's widths (220, 300 naturally) and one to
-  six rows under the title bar; a Horizontal list is one line of the Grid's cells, its height that line's alone
-  (`KeepsHeight`), six across naturally. Tests `FenceTests.S19960_`, `ListDensityKindsTests.S17470_`.
+  six rows under the title bar; a Horizontal list is one line of the Grid's cells, a new one that line tall
+  (`KeepsHeight`; a taller box leaves empty room under it, root [S-20191]), six across naturally. Tests `FenceTests.S19960_`, `ListDensityKindsTests.S17470_`.
 - **[S-20212]** **Transparent, its sizing counts the blocks** (`TransparentSizing`, root [S-20059]): as many boxes at its least,
   natural and most as on its card, one block of the grid between two; a List's width stays every list's, a Horizontal list's
   height its one line's. Tests `FenceTests.S20212_`.

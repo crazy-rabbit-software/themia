@@ -113,7 +113,7 @@ public sealed class HorizontalListTests
         Assert.Equal((60, 190), ItemLayout.Size(ItemStyle.RowList, day, cells, Grid));
         Assert.Equal(new SizeDip(60, 190), ItemLayout.Sizing(ItemStyle.RowList, 5, day, cells).Min);
 
-        // Its columns stand the card's height.
-        Assert.All(ItemLayout.Lay(ItemStyle.RowList, 5, 200, 240, WidgetGround.Card, day, cells, Grid).Boxes, b => Assert.Equal(240, b.Height));
+        // [S-20191] Its columns stand at the top, one height, whatever the card's.
+        Assert.All(ItemLayout.Lay(ItemStyle.RowList, 5, 200, 240, WidgetGround.Card, day, cells, Grid).Boxes, b => Assert.Equal((0.0, 190.0), (b.Y, b.Height)));
     }
 }

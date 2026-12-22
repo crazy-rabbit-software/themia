@@ -47,7 +47,7 @@ public sealed class GallerySizes(ScreenMetrics screen, double contentScale, int 
 
         var kind = piece.Pick ?? throw new ArgumentException("a piece is a widget or a group", nameof(piece));
         var (nw, nh) = Cells(kind, piece.Style);
-        if (SizeFit.Limits(SizeFit.Of(kind, piece.Style), screen, contentScale) is not { } limits)
+        if (Limits(kind, piece.Style) is not { } limits)
         {
             return new PieceSize(nw, nh, nw, nh, false, false);
         }
@@ -90,6 +90,9 @@ public sealed class GallerySizes(ScreenMetrics screen, double contentScale, int 
         return (w, h);
     }
 
+    /// <summary>[S-20191] What a kind's content fills on this display (<see cref="SizeStretch.Filled"/>): a piece never stands empty room.</summary>
+    private SizeLimits? Limits(WidgetPick kind, int? style) => SizeFit.Limits(SizeStretch.Filled(SizeFit.Of(kind, style)), screen, contentScale);
+
     /// <summary>A sizing's least and most in whole cells of this display (the least rounded up, the most down).</summary>
     private (int MinW, int MinH, int MaxW, int MaxH) Range(SizeLimits limits)
     {
@@ -112,7 +115,7 @@ public sealed class GallerySizes(ScreenMetrics screen, double contentScale, int 
     private CuratedFit? _curated;
 
     private (int MinW, int MinH, int MaxW, int MaxH)? CuratedRange(CuratedWidget widget)
-        => CuratedBento.Piece(widget) is { Pick: { } pick } piece && SizeFit.Limits(SizeFit.Of(pick, piece.Style), screen, contentScale) is { } limits
+        => CuratedBento.Piece(widget) is { Pick: { } pick } piece && Limits(pick, piece.Style) is { } limits
             ? Range(limits)
             : null;
 

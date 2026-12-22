@@ -23,7 +23,7 @@ public sealed class WeatherNowTests
     {
         var sizing = Kind.Sizing(new WeatherNowConfig());
         Assert.Equal(Themia.Sdk.Items.ItemLayout.Face(WeatherNowItems.Shape, 0, 0).Natural.Height, sizing.Natural.Height);
-        Assert.True(sizing.FixedHeight);
+        Assert.True(sizing.KeepsHeight);
         Assert.True(sizing.Min.Width >= Themia.Sdk.Items.ItemLayout.LeastWidth && sizing.Max.Width > sizing.Natural.Width);
         Assert.Empty(sizing.Problems());
     }

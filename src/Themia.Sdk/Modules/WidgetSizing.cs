@@ -73,8 +73,9 @@ public sealed record WidgetSizing
     public required SizeDip Max { get; init; }
 
     /// <summary>
-    /// [S-13012] [S-12411] The height is the kind's own, never relaxed (<see cref="SizeStretch.Relax"/>): a fence rolled up
-    /// to its title bar, which no handle makes taller.
+    /// [S-17101] [S-20191] The content is one height (one item, one line of items): it stands from the card's top, and a
+    /// taller card leaves empty room under it. It holds no card to that height (WR-153, owner, 2026-12-22: "you should not
+    /// try to force the widget height"); what stands the kind for a picture or a check keeps to it (<see cref="SizeStretch.Filled"/>).
     /// </summary>
     public bool KeepsHeight { get; init; }
 
@@ -250,8 +251,8 @@ public enum StretchRoom
 {
     /// <summary>
     /// [S-17102] Content that uses the room on both axes as the card grows: a text that wraps, an editor, a grid of the card,
-    /// a face that changes its arrangement with its box. A kind whose content does not grow states another room, or keeps an
-    /// axis (<see cref="WidgetSizing.KeepsHeight"/>, <see cref="WidgetSizing.KeepsWidth"/>).
+    /// a face that changes its arrangement with its box. A kind whose content does not grow states another room, or says which
+    /// axis is its content's (<see cref="WidgetSizing.KeepsHeight"/>, <see cref="WidgetSizing.KeepsWidth"/>).
     /// </summary>
     Standard,
 
@@ -276,8 +277,7 @@ public enum StretchRoom
 /// sizes should not really be a thing as this is for the user to decide"): a kind states the range its content needs
 /// (<see cref="WidgetDescriptor.Sizing"/>'s maker), and the descriptor hands out that range with no practical maximum:
 /// its Max raised to <see cref="Ceiling"/> on every axis, a fixed one included, so the user makes a widget as large as
-/// the work area holds (the host stops a resize there, <c>SizeFit.Limits</c>). Min and Natural stay the content's, a
-/// height the kind keeps (<see cref="WidgetSizing.KeepsHeight"/>: a fence rolled up) its own, a kind of
+/// the work area holds (the host stops a resize there, <c>SizeFit.Limits</c>). Min and Natural stay the content's, a kind of
 /// <see cref="StretchRoom.None"/> (a desktop icon) its own, a width it keeps (<see cref="WidgetSizing.KeepsWidth"/>) its own; a face
 /// that scales as one (<see cref="StretchRoom.Face"/>) has its height held to its shape at its width ([S-17100],
 /// <see cref="WidgetSizing.MostHeight"/>). In the larger box the parts stretch to their caps and the rest is spacing ([S-12410],
@@ -300,8 +300,19 @@ public static class SizeStretch
             return stated;
         }
 
-        // [S-17101] An axis of a fixed extent keeps its stated Max; [S-17100] a face's height is held by its shape, not here.
-        return stated with { Max = new SizeDip(stated.KeepsWidth ? stated.Max.Width : Axis(stated.Max.Width), stated.KeepsHeight ? stated.Max.Height : Axis(stated.Max.Height)) };
+        // [S-17101] A width of a fixed extent keeps its stated Max; [S-20191] no height does; [S-17100] a face's is held by its shape, not here.
+        return stated with { Max = new SizeDip(stated.KeepsWidth ? stated.Max.Width : Axis(stated.Max.Width), Axis(stated.Max.Height)) };
+    }
+
+    /// <summary>
+    /// [S-20191] The range <paramref name="sizing"/>'s content fills: its own, but content of one height
+    /// (<see cref="WidgetSizing.KeepsHeight"/>) no taller than that. What a kind is shown and checked at (the gallery, the
+    /// renders), where the empty room a user may leave under it says nothing.
+    /// </summary>
+    public static WidgetSizing Filled(WidgetSizing sizing)
+    {
+        ArgumentNullException.ThrowIfNull(sizing);
+        return sizing.KeepsHeight ? sizing with { Max = sizing.Max with { Height = sizing.Natural.Height } } : sizing;
     }
 
     /// <summary>[S-12411] The relaxed Max of one axis.</summary>
@@ -309,12 +320,12 @@ public static class SizeStretch
 
     /// <summary>
     /// [S-2448] The large size a kind is checked at (renders, the showcase): with no practical Max, twice its Natural on
-    /// each free axis (4-DIP steps), fitted into its sizing.
+    /// each free axis (4-DIP steps), fitted into what its content fills (<see cref="Filled"/>).
     /// </summary>
     public static SizeDip Large(WidgetSizing sizing)
     {
         ArgumentNullException.ThrowIfNull(sizing);
-        var large = sizing.Fit(new SizeDip(Math.Ceiling(sizing.Natural.Width * 2 / 4) * 4, Math.Ceiling(sizing.Natural.Height * 2 / 4) * 4));
+        var large = Filled(sizing).Fit(new SizeDip(Math.Ceiling(sizing.Natural.Width * 2 / 4) * 4, Math.Ceiling(sizing.Natural.Height * 2 / 4) * 4));
 
         // [S-17100] A face's height there is its shape's, in whole DIPs.
         return sizing.Shape is null ? large : large with { Height = Math.Max(sizing.Min.Height, Math.Floor(large.Height + 1e-9)) };

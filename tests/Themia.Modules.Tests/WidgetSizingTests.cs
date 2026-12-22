@@ -231,12 +231,7 @@ public sealed class WidgetSizingTests
                 Axis("width", sizing.Max.Width);
             }
 
-            if (sizing.KeepsHeight)
-            {
-                Assert.True(sizing.Max.Height <= sizing.Natural.Height + 0.01 || id == "fence", $"{id}: a kept height {sizing.Max.Height} over its natural {sizing.Natural.Height}");
-                continue;
-            }
-
+            // [S-20191] Content of one height holds no card to it: only a face's shape bounds a height.
             Axis("height", sizing.Max.Height);
 
             // [S-17100] A face's height follows its width: its natural a size it takes, and at twice its natural width a

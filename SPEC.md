@@ -6000,14 +6000,21 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   `WidgetSizingTests.S2447_S20068_`.
 - **[S-20069]** **Where the content cannot stand in it, the nearest size that holds it** ([S-20068]; my reading of "generally"):
   each axis on its own, and no further than it must. Under the new least it grows to the least (a reading 60 tall given its graph below: 90,
-  not the 120 of a new one; a price 250 wide given the shares owned: 300). Over the most of an axis the content fixes it comes
-  down to that: one item or one line of items (`KeepsHeight`: that reading without its graph, 60 again; a Horizontal list, its one line, [S-19940]),
-  a face that scales as one the most its width takes ([S-17100]), a tile its shape ([S-19408]). The setting put back
-  does not put the size back: a list that was a Horizontal list stands at that line's height until it is resized (Undo gives both
-  back). The top and left edges stay and the bottom and right move, in whole cells ([S-11807]); only at the work area's end, or by a taskbar the
+  not the 120 of a new one; a price 250 wide given the shares owned: 300). Down it comes only
+  where a shape holds it: a face that scales as one to the most its width takes ([S-17100]), a tile to its shape ([S-19408]). The setting put back
+  does not put the size back (Undo gives both back). The top and left edges stay and the bottom and right move, in whole cells ([S-11807]); only at the work area's end, or by a taskbar the
   card was clear of ([S-855]), does it shift back instead; joined cards follow the moved edge ([S-14104]). A widget rolled
   up is no change of its size: its layouts keep the open box and `FenceCells.Standing` says what stands of it ([S-19610]).
   Tests `KeptSizeTests.S20069_`, `WidgetSizingTests.S2447_S855_`.
+- **[S-20191]** **No height is forced: content lower than its card leaves empty room under it** (WR-153, owner, 2026-12-22, of the
+  Horizontal list: *"yeah it should keep the size and just have the empty space beneath it. you should not try to force the widget
+  height, worst case you have empty space which is fine."*). A list of 300 x 400 made a Horizontal list stays 300 x 400, its line
+  at the top, and made a List again shows the list in the same card; so does a fence's, a row put on the thin row, a reading
+  whose graph is taken away. There is no second fit for it: the sizing of content of one height (`WidgetSizing.KeepsHeight`: one item, one line of items)
+  states that height as its least and its natural and no most (`SizeStretch.Relax`), so `SizeFit.Refit` finds nothing to bring down, a new
+  widget is one line tall, and the user may drag it taller. Shown and checked it stands at that height alone (`SizeStretch.Filled`:
+  the gallery's pieces, `SizeStretch.Large`, `SizeFit.CheckedCells`). A face held by its shape ([S-17100], [S-19408]) is not meant. Tests
+  `KeptSizeTests.S20191_`, `WidgetSizingTests.S20191_`.
 - **[S-11807]** **On the grid, whole cells** (owner's report 2026-11-15: "the widgets should always
   perfectly align to the grid in width and height"). The grid is always on ([S-06]): every widget's cell
   is whole grid cells on both axes, a desktop icon's too ([S-11875]). A kind's sizing stays its content's
@@ -6109,7 +6116,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   `SettledMetricsTests.S14500_a_loaded_card_of_any_whole_cells_keeps_its_size`.)*
 - **[S-14104]** **A refit keeps joined cards joined** (owner, 2026-11-19: "the items have no spacing between them";
   [S-2240]: cards whose cells meet join). A refit fits a card at its top-left ([S-2447]), so where an axis shrinks
-  or grows ([S-20069]: a config whose least it stood under, or whose most it stood over) its bottom or right edge
+  or grows ([S-20069]: a config whose least it stood under, or a face whose shape is lower) its bottom or right edge
   moves: every card of the view whose top (left) edge lay on that edge, overlapping along it,
   and every card on the far edge of one of those, along the same axis, moves with it by the same amount, in the same
   mutation and undo step (`RefitJoins.Follow`, from `SizingNotes.Refit`), so what was joined stays joined; nothing else
@@ -6117,7 +6124,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   cells). A move that would take a card past the view's allowed area (the work area: never under a taskbar, [S-841]) or
   into a card it did not overlap before is kept back whole, the cards staying where they were. One log line a group
   (moved, or kept and why). A desktop icon never joins ([S-11880]) and never follows. Tests `RefitJoinsTests.S14104_`
-  (a config whose content is shorter and fixed pulls the card under it up; one whose least is taller moves it down with the card's
+  (a face lower at its width pulls the card under it up; one whose least is taller moves it down with the card's
   foot; a chain of three; a move past the work area or into a card kept back).
 - **[S-14500]** **A widget steps by one cell** *(amended 2026-11-20 by [S-14810]: the items no longer stretch; each keeps
   its optimal, its one fixed size, and the last one the card reaches is cut by its foot. What this entry says of the
@@ -6146,7 +6153,7 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   `SizeFitTests.S14500_`; renders judged by `scripts/item-check.py` ([S-14813]; its `steps` size set walks one to five cells either side of the natural on each axis
   and odd heights of 11, 13 and 17 cells, `SizeFit.CheckedCells`).
 - **[S-14501]** **A fence steps by one cell** ([S-14500]): its box takes any whole cells from its title bar's rows and
-  one icon box down and `MinAcross` boxes across (rolled up, its title bar alone: `WidgetSizing.KeepsHeight`); its
+  one icon box down and `MinAcross` boxes across (rolled up, its title bar alone: `FenceCells.Standing`); its
   boxes stand on the desktop icon grid from the body's start (`FenceGrid.Layout`, `DesktopFences.Lay`, [S-13040]), and
   the room past the last whole box at the far edge and at the foot stays empty, a desktop icon keeping Windows' look
   (the owner's exemption in docs/WIDGET-RULES.md). `FenceGrid.Steps` is gone. Tests
@@ -6323,10 +6330,11 @@ side); tests `WidgetSizingTests` (Core: the rules; module host: every kind), `Si
   (it was 118, its digits' bands 15 DIP over the inset). Tests `WidgetSizingTests.S17100_` (Core: the rule; module host: the
   scaled faces), `SizeFitTests.S17100_`, `WidgetSizingTests.S12411_S17100_` (every kind and style).
 - **[S-17101]** **Content of a fixed extent keeps it** (the owner's sentence of [S-17100]). An axis whose content does not
-  repeat or scale (one item that does not repeat, a row of controls, a set number of bar rows, a single line) has its Max at
-  its natural and is not relaxed (`WidgetSizing.KeepsHeight`, `KeepsWidth`; `SizeStretch.Relax` leaves it): one item's face
+  repeat or scale (one item that does not repeat, a row of controls, a set number of bar rows, a single line) has one size there,
+  its natural (`WidgetSizing.KeepsHeight`, `KeepsWidth`). *(Amended 2026-12-22 by [S-20191]: the height is what a new one has and
+  is shown at, no longer the most its card takes; a width still is.)* One item's face
   (a Bluetooth device, a contact, a meeting, a device battery, a drive), a kind's own row of columns (the forecast's, `ItemStyle.RowList`),
-  a meter's Rows look, a toggle's Switch, the sun's day bar, the stock over its rows, a fence rolled up ([S-13012]). Tests
+  a meter's Rows look, a toggle's Switch, the sun's day bar, the stock over its rows. Tests
   `WidgetSizingTests.S17101_`, `WidgetSizingTests.S12411_S17100_`.
 - **[S-17102]** **Content that grows with the card stays relaxed** ([S-12411]): a list's rows (more show as it gets taller,
   [S-14810]), a graph's plot, a picture, a grid of the card, an editor: `StretchRoom.List`, `Picture` and `Standard` keep no
@@ -6390,10 +6398,9 @@ its content. What is left of this section is how a view measures the fixed parts
   every caller sees): on every axis (a fixed one included) Max is raised to
   `SizeStretch.Ceiling` (3840 DIPs, a 4K display's width: finite, so a sizing stays one, [S-2441], and larger than
   any work area at scale 1), never lowered where the kind stated more; the work area is the bound (`SizeFit.Limits`
-  holds a free axis to the screen, the resize stops at it). Min and Natural stay the content's; a height the kind
-  keeps (`WidgetSizing.KeepsHeight`: a fence rolled up to its title bar) and the room None (the desktop icon's cell)
-  keep their size. *(Amended 2026-11-23 by [S-17100]..[S-17102]: a face that scales as one has its height held to its
-  shape at its width, an axis of a fixed extent keeps its natural; only content that grows with the card keeps no
+  holds a free axis to the screen, the resize stops at it). Min and Natural stay the content's; the room None (the desktop icon's cell)
+  keeps its size. *(Amended 2026-11-23 by [S-17100]..[S-17102]: a face that scales as one has its height held to its
+  shape at its width, a width of a fixed extent keeps its natural (a height no longer, [S-20191]); only content that grows with the card keeps no
   practical maximum on both axes.)*
   The room's other values (Standard, List, Picture, Face: `WidgetSizing.Room`, set where the sizing is made) say what the
   parts are; a repeated item keeps its one size ([S-14810]), a chart's plot and a one-readout block fill, text never. Size still
@@ -16790,8 +16797,8 @@ view (current bluetooth))". The device items below became the item base; their r
   `ItemCells.Icons`). One line of the grid's own cells ([S-19900]: the same sizes, layouts and face) from the card's left
   and top edges, left to right, never a second line; the last is cut by the card's right edge as a list's is by its foot,
   and the wheel and the keys walk to the rest ([S-16955]). Transparent, one block stands between two cells, each a card of
-  its own ([S-20054]). The card is one cell tall (under a head, the head's band more) and keeps that height (`KeepsHeight`); in a
-  taller box the line stays at the top, one cell high. At its least it is as many across as the grid (two; one of text
+  its own ([S-20054]). The card is one cell tall (under a head, the head's band more) when new and at the least (`KeepsHeight`); in a
+  taller box, the user's or one left from a List ([S-20191]), the line stays at the top, one cell high, the room under it empty. At its least it is as many across as the grid (two; one of text
   beside's wide cells), a new one its natural count of items across as far as whole cells fit 480 (`ItemLayout.HorizontalNatural`,
   two List items side by side), never fewer than its least; the user drags it wider. A row list without icon cells stays the kind's own columns (the
   forecast's). Tests `HorizontalListTests.S19940_`.
