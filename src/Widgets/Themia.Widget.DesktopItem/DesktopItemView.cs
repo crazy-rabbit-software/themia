@@ -626,7 +626,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
                 tip.IsOpen = false;
             }
 
-            (box.Parent as Panel)?.Children.Remove(box);
+            TakeOut(box);
             Paint();
             _surface?.RequestTextInput(false);
         }

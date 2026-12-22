@@ -69,7 +69,7 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
         // under it, past the cell.
         DesktopCellLayout.Arrange(_cell.Stack, look);
         _name.Step(look.NameType);
-        (_name.Parent as Panel)?.Children.Remove(_name);
+        TakeOut(_name);
         var overhangs = DesktopCell.NameOverhangs(layout);
         _name.Alignment = DesktopCellLayout.NameAlignment(layout);
         _name.VerticalAlignment = layout == DesktopIconLayout.Beside ? VerticalAlignment.Center : VerticalAlignment.Top;
@@ -79,13 +79,26 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
         // [S-5607] A rename box open as the layout changes moves with the name.
         if (_box is { } box)
         {
-            (box.Parent as Panel)?.Children.Remove(box);
+            TakeOut(box);
             box.FontSize = look.NameType.FontSize;
             LayBox(box);
             BoxHost.Children.Add(box);
         }
 
         PlaceOverhang();
+    }
+
+    /// <summary>
+    /// [S-19951] Take the name or the rename box out of the panel it stands in, one of the view's three. Never by the element's
+    /// <c>Parent</c>: XAML answers null for it while the view is in no window yet, so an icon begun in a fence with a look of its
+    /// own kept its name in the cell and could not be laid (its error card, 2026-12-22).
+    /// </summary>
+    private void TakeOut(FrameworkElement part)
+    {
+        foreach (var home in new Panel[] { _cell.Stack, _plate, _hang })
+        {
+            home.Children.Remove(part);
+        }
     }
 
     /// <summary>

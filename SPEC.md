@@ -15028,7 +15028,10 @@ module's `FenceTests`.
 - **[S-19951]** **An icon wears its fence's look while the fence holds it** (`IDesktopItemConfig.HeldLook`, `DesktopLook.Of`): its
   sizing, its icon's square and pixels and its name's place are the fence's item size and style, a free icon's the desktop's.
   Never stored: `DesktopFences.Dress` puts it on the icons from the fences at start, in every change before the sizings are
-  read, and after an undo step, and an icon whose look is another repaints. Tests `FenceItemLookTests.S19951_`.
+  read, and after an undo step, and an icon whose look is another repaints. An icon
+  begins in its fence's look whatever the desktop's is, before it is in a window too: its view takes its name out of the panels it
+  knows, never by XAML's `Parent`, which is null there (2026-12-22, two icons showed their error card at a start). Tests
+  `FenceItemLookTests.S19951_`; `--check desk-select` (every look begun and changed to every other).
 - **[S-19952]** **A drop cell is the same cell for an icon of any size**: a move puts the held icon's corner on the cell it will
   take, still at its own size, so a landing whose corner is on a cell's corner is that cell's, whatever its box; any other is
   the cell's under its centre ([S-13041]). Tests `FenceItemLookTests.S19952_`.
