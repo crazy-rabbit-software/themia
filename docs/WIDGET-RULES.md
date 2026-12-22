@@ -576,6 +576,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   just dictated by the size of the container/widget."
   Meaning: a list holds all its items, and its size alone decides how many are visible. My reading, not his words: this
   holds for every list widget, not only for Contacts, which he named; a new widget starts at a fixed size of its kind.
+  The same day, about the RSS widget's Articles setting (5 to 50): "could we also remove the article setting and then do
+  infinite scroll by fetching more? if not reliably possible keep the articles."
+  Meaning: the Articles setting goes when the list can go on without it. As built: a feed is one document of its newest
+  items and its format has no reliable paging, so older articles cannot be fetched; the list holds everything the
+  feeds' documents give and scrolls, and the setting is gone. My reading, not his words: he asked to keep the setting
+  if fetching more is not reliable; removing it needs no fetching, so it went. His to reverse.
 - **WR-125 Choosing the accounts is the same everywhere.** 2026-12-22, the second paragraph: "to select from which accounts
   to show what you should do that similarly everywhere. mail, contacts, tasks, etc. think of a system to do it and
   implement it in one component to reuse for all of the account related widgets. right now they look too different from
