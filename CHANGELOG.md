@@ -17,7 +17,14 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Grids of items use cells like the desktop's icons, in small, medium or large, with their name or as icons only.
 - Every widget can stand on a card or be transparent. In a transparent list, each item gets a small card of its own.
 - Fences have their own item size and style, background and text colour, and can show their icons as a grid, a list or a horizontal list.
-- Fences, folders, contacts, mail, tasks, notes and the calendar have a title bar with a search button. The scratchpad has the title bar too.
+- Every list widget has a title bar: fences, folders, recent files, contacts, mail, tasks, notes, the calendars, the scratchpad, the feed, the forecast, meetings, notifications, the clipboard, habits, the mixer and the lists of devices, drives, adapters, processes and apps. Where a search helps, it has a search button.
+- A title bar can stand at the top or at the bottom, or be hidden.
+- Every widget with a title bar can roll up to it with a click and open while you point at it. Both can be switched off for each widget.
+- Rolled up, a title bar says a little about what is inside: the icons a fence or folder holds, unread mail, the number of contacts or notes, tasks due, meetings left today, drives, connected devices, the next days' weather.
+- A scratchpad can have a name of its own.
+- Dragging an icon in a fence makes room for it straight away: the other items slide aside and show where it will land.
+- An icon dragged into a fence takes the fence's size, style and colours as soon as it is over it.
+- Escape cancels a drag on the desktop and puts everything back.
 - File query, an experimental widget: every file whose name matches, such as all PowerPoint files, in the folders you choose.
 - The gallery marks widgets that are experimental.
 - Tasks can show several accounts and lists, and the lists on this PC, together in one widget.
@@ -41,6 +48,23 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Lists hold everything and scroll. The size of the widget alone decides how many rows you see, so the settings for the number of rows, people and articles are gone.
 - A widget's settings are in three tabs: Content, Layout and Appearance. Background, card or transparent, comes first on Layout.
 - A widget keeps its size when you change one of its settings.
+- A widget is never made lower than you sized it. A list shown as one line of items, for example, keeps its card and leaves the room under the line empty.
+- An open fence no longer shows how many items it holds, and a fence of icons alone shows no name when you point at an icon.
+- A transparent widget's title bar has no line under it.
+- In a wide fence shown as a list, the whole row can be clicked and dragged, not only its left part.
+- Displays: a display's card starts with "Show Themia here"; switched off, it shows nothing else. The view bar is one switch with its settings under it, and with one view nothing asks which view to show.
+- Views: "Show on this display" is a button on the view's head, its icons are a searchable list in its card, and its layouts are a section with a "Remake from" button each.
+- Accounts: every way to add an account is a card that opens. A server's own fields stand under "Set the server myself", and the port is a number box.
+- Appearance shows only settings that do something: a border's lines only with a border, the glass's only with Liquid glass, the frost's only while Blur behind widgets is on. A setting switched off from elsewhere is greyed and says why.
+- Appearance has fewer groups: Theme and colours, Widget cards and Surfaces. "Divider strength" is now "Line between cards", under Glass.
+- Motion: no Length or Play it now while a style is None. With Windows' animation effects off, every line is greyed and says so.
+- Lengths of time in the settings, such as an alarm's snooze, a focus session or a Pomodoro phase, are one box with its unit and - / +. Volumes, time spans, chart spans, refresh times and rotations are sliders.
+- A folder, a file or a picture in the settings is one box you can type in, with a Browse button.
+- A fence's name, an own icon's name and a feed's address are typed in their rows. A new feed is added in a box under the list.
+- A greyed line in a widget's settings says why.
+- A reading's Chart type and span stand on its Layout tab, under the style that draws them.
+- Every weather, forecast, rain and air page ends with its source, Open-Meteo.
+- The search over icons that are not on a view is the same search box as everywhere.
 - A setting that would do nothing is hidden or greyed out. A transparent widget no longer offers a background picture, for example.
 - A stock you own shows what you hold as its main number, with the price smaller in the same item.
 - Stocks and exchange rates are one widget, with the chart built in.
@@ -65,6 +89,10 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Widgets no longer fight with a full-screen app for their place behind it.
 - A desktop icon in a fence could show an error instead of itself after a start.
 - Bars in a graph that has just begun are no longer too wide and no longer overlap.
+- Rolling up a fence with a click could not be switched off.
+- Delete on a view's layout no longer closes the view's card.
+- Pomodoro: opening one phase no longer opens every phase of the same name.
+- A reading drawn as a gauge no longer offers Trend, which did nothing there.
 
 ### Removed
 
