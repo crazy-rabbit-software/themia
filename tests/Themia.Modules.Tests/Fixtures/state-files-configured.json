@@ -42,7 +42,14 @@
               "path"
             ],
             "columnTitles": true,
-            "density": "Compact"
+            "density": "Compact",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -80,7 +87,14 @@
               "path"
             ],
             "columnTitles": true,
-            "density": "Compact"
+            "density": "Compact",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -114,7 +128,14 @@
               "path"
             ],
             "columnTitles": true,
-            "density": "Compact"
+            "density": "Compact",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

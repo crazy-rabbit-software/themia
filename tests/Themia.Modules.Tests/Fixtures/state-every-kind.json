@@ -148,7 +148,14 @@
             "hiddenParts": [
               "note"
             ],
-            "partOrder": []
+            "partOrder": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -221,7 +228,14 @@
             "density": "Dense",
             "iconLayout": "Below",
             "iconSize": "Medium",
-            "columnTitles": true
+            "columnTitles": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -254,7 +268,14 @@
             "dueFilter": "Any",
             "importantOnly": false,
             "textFilter": "",
-            "taskOrder": []
+            "taskOrder": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -392,7 +413,14 @@
               "path"
             ],
             "columnTitles": true,
-            "density": "Compact"
+            "density": "Compact",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -445,7 +473,14 @@
             "connectedOnly": false,
             "hiddenParts": [],
             "hidden": [],
-            "order": []
+            "order": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -571,7 +606,14 @@
             "kind": "rss",
             "density": "Regular",
             "feeds": [],
-            "hiddenParts": []
+            "hiddenParts": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

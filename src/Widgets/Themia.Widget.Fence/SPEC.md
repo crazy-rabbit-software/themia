@@ -90,11 +90,11 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   its items stay where it showed them ([S-13009]), one undo step that brings it back with them. An empty fence goes at once.
 - **[S-10912]** **A click on the title rolls it up**, as Fences' roll-up ([S-13012]): the fence shrinks to its title bar, gliding ([S-13028]);
   a click again unrolls it to the height it had (its layouts keep its open box; an undo after it leaves it rolled up on the
-  box the undo restores). The Layout tab's "Roll up with a click on the title bar" turns that off, and then nothing rolls it up (root [S-20161]). A double-click renames
+  box the undo restores). The Layout tab's "Roll up on click" turns that off, and then nothing rolls it up (root [S-20161]). A double-click renames
   instead: its first click's roll-up is taken back. Every kind's with a head since 2026-12-22 (root [S-20160]..[S-20164]).
 - **[S-10913]** **Hover peek**: while the pointer rests on a rolled-up fence it opens, and rolls up again when the pointer
   leaves the fence (its icons are the fence's: the pointer over one has not left; not while its rename box or a drag holds
-  it); a click while it peeks keeps it open. The Layout tab's "Open while the pointer is over it" turns that off (root [S-20163]). A rolled-up fence takes no desktop icon
+  it); a click while it peeks keeps it open. The Layout tab's "Open on hover" turns that off (root [S-20163]). A rolled-up fence takes no desktop icon
   dragged onto it (files dropped on it are taken).
 - **[S-10914]** **Its page** ([S-2340]): Fence name (typed in its box), Shows (What I put in it, Desktop items that match, Files
   that match from a folder or drive, [S-13022], [S-13023]; for a search: Look in, Changed, At most), Sort by (As placed, Name, Item type, Date modified, Size:
