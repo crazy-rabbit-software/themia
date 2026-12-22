@@ -1,6 +1,6 @@
 # Email
 
-The module `email` ([S-6911]): recent mail of the signed-in accounts, as a list, compact or a table.
+The module `email` ([S-6911]): recent mail of the signed-in accounts, as a list, a grid or a table.
 Its tags are this file's alone; the root `SPEC.md` holds what it shares with the host, with their
 root tags: the mail service, its folders, IMAP and MIME ([S-545]..[S-556]), opening, the merged list
 and the screens ([S-547]..[S-549], the SDK's `MailScreens`), writing ([S-558]) and the Refresh line
@@ -38,10 +38,23 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   also be a base style where this data is shown as a table"): a message is an item (`MailSpec.Base`): its sender the title
   (unread strong and primary, read plain and secondary: no lead, [S-2270]), its subject under it (its preview after it,
   "Subject – preview", where its detail **Preview** shows: `EmailDetail`, left out on a new card, [S-19015]), when it came at its end (the kit's compact age), its account's name the
-  note (left out by default, [S-12801]); every arrangement (List, Column list, Grid, Table: its columns From,
-  Subject, Account, Date in the parts' order, its column titles on by default), its gap and Rows (a new card five). It
+  note (left out by default, [S-12801]); the kinds of list [S-19990] names (a Table's columns From,
+  Subject, Account, Date in the parts' order, its column titles on by default) and its gap. Every message of the shelf is
+  listed ([S-1286]) and the card decides how many are seen, a new one five (root [S-19929], WR-124: the Rows setting is gone). It
   stays a kit view through `ItemKit` ([S-16958]): a click opens a message, the Menu key and a right click its menu
   ([S-544]), Delete deletes it where its account allows. Tests `EmailItemTests`, `EmailMenuTests`.
+- **[S-19990]** **The kind of list first** (WR-117, WR-122: "now go ahead and apply this to all the other list widgets as
+  well."): **List type** (root [S-19926]) offers **List** (a new one), **Grid** and **Table** (`EmailConfig` is an
+  `IItemListLayout`, root [S-19925]). No Horizontal list: it stands desktop icons with a name, and a message is text; for the
+  same reason a Grid keeps the item base's tile and offers no item style or size (`IListIcons.OffersIcons`). Dense list and
+  Compact list are no styles any more: a stored one is repaired to List ([S-6004]). Tests `EmailMenuTests.S19990_`.
+- **[S-19991]** **A List's density** (WR-114): `EmailConfig.Density`, Dense on a new list (40 tall, the monogram 24), Regular
+  60, Compact 30 on one line; a value that is no density is repaired to Dense, a config stored before it gets Dense. Tests
+  `EmailItemTests.S16971_`, `EmailMenuTests.S19990_S19991_`.
+- **[S-19992]** **The Layout tab** (every list's lines, `ListLayoutLines.Add`, root [S-19927]): under List type a List's
+  **Density** and **Each item shows**, a Grid's **Each item shows**, a Table's **Columns** and **Column titles**; after them the
+  Details card with **Preview** ([S-19015]). The other tab keeps the gap between messages (not a Table's), Accounts and
+  Folder. Tests `EmailMenuTests.S19992_`.
 - **[S-544]** Message right-click: Open, Reply, Mark read/unread, Archive, Move to Junk, Copy subject,
   Delete [S-21], built by the kit's one menu builder ([S-7011], [S-7013]: Reply an OpenTo, the marks,
   Archive and Junk changes): Copy subject and Delete are its icon row, Enter, Ctrl+C and Delete are
@@ -50,7 +63,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   is removed for good (Graph DELETE; IMAP `\Deleted` + `UID EXPUNGE`, UIDPLUS-scoped). A change shows
   at once and waits in the account's queue until the provider has it ([S-2610], [S-2624]); a refusal
   is the status's warning tooltip and the next probe fetches the truth.
-- **[S-11402]** *(Retired by [S-16971]: its rows are the item base's: Rows (1..20, a new one 5) decide its natural height,
+- **[S-11402]** *(Retired by [S-16971]: its rows are the item base's, a new card five ([S-19929]),
   one face a message, the table's widths the base's.)*
 - **[S-1280]** *(Retired by [S-11402]: what a row shows is its lines, never the tile.)* Mail's ladder (the kit's message and table looks on the family's rows, [S-7032],
   [S-7034]): a Row block per message, the sender the name (BodyStrong while unread), the time the
@@ -92,9 +105,8 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   setting; writing a new email is the card menu's line, one per account, [S-558].)*
 
 - **[S-19015]** **Mail:** `EmailDetail.Preview`, the preview after the subject in the subtitle (left out on a new card). (SPEC PARTS, [S-19010], [S-19011].)
-- **[S-7512]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the settings page is gone): the
-  item base's lines (**Each item shows**: From, Subject, Account, Date in order; **Gap between items**, or a
-  table's **Column titles**; **Rows**), under its looks the Details card with **Preview** ([S-19015]), then **Accounts** (the kit's Accounts submenu over the signed-in mail accounts:
+- **[S-7512]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the settings page is gone): **Gap
+  between items** (not a table's), the Layout tab's lines ([S-19992]), then **Accounts** (the kit's Accounts submenu over the signed-in mail accounts:
   Every mail account, a switch each, the last one greyed, Manage accounts) and **Folder** (Inbox, Sent, Drafts, Deleted,
   Junk).
 

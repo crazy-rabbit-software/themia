@@ -17,7 +17,7 @@ public sealed class ListStylesHostTests
 {
     [Theory]
     [InlineData("gallery", "slideshow,grid,scatter,mosaic")]
-    [InlineData("email", "denseList,list,columnList,grid,table")]
+    [InlineData("email", "list,grid,table")]
     [InlineData("quote", "plain,marks")]
     public void S6400_each_kind_offers_its_styles_in_order_the_old_default_first(string kindId, string names)
     {
