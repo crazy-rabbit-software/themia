@@ -403,8 +403,11 @@ internal sealed partial class DesktopWindow
         // [S-13012] A rolled-up widget stands in its head's rows of its open box (FenceCells.Standing: the box its layout keeps is the
         // open one). [S-13028] A card gliding to its stored rect is drawn where the glide stands (unfitted on the way: a
         // fence's roll passes heights its title rows would not let it stand at).
-        var stored = rect == card.Model.Rect;
-        rect = FenceCells.Standing(SizeFit.Shown(rect, card.Limits, metrics), card.Model.Config, metrics, ContentScale(card.Model));
+        var stored = rect == Standing(card);
+        // [S-19957] An icon a fence holds stands in the box the fence laid it, never fitted to a cell of its own: a List's row is as
+        // wide as the fence, not as its kind's least row.
+        var limits = card.Model.Config is IDesktopItemConfig { HeldLook: not null } ? null : card.Limits;
+        rect = FenceCells.Standing(SizeFit.Shown(rect, limits, metrics), card.Model.Config, metrics, ContentScale(card.Model));
         if (stored)
         {
             rect = Gliding(card, rect);
