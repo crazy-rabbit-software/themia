@@ -39,5 +39,9 @@
   "widgetsB.settings.folder.reverse.label": "Balik urutan",
   "widgetsB.settings.folder.singleClick": "Sekali klik",
   "widgetsB.settings.folder.sortBy.label": "Urutkan menurut",
-  "recentFiles.remove": "Hapus dari daftar"
+  "recentFiles.remove": "Hapus dari daftar",
+  "recentFiles.desc": "File yang terakhir Anda buka",
+  "recentFiles.empty": "Tidak ada yang dibuka baru-baru ini",
+  "recentFiles.label": "File terbaru",
+  "recentFiles.unreadable": "Item terbaru Windows tidak dapat dibaca"
 }

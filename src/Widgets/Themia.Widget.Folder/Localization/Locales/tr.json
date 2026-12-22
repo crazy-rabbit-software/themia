@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "Ters sıra",
   "widgetsB.settings.folder.singleClick": "Tek tıklama",
   "widgetsB.settings.folder.sortBy.label": "Sıralama ölçütü",
-  "recentFiles.remove": "Listeden kaldır"
+  "recentFiles.remove": "Listeden kaldır",
+  "recentFiles.desc": "En son açtığınız dosyalar",
+  "recentFiles.empty": "Son zamanlarda hiçbir şey açılmadı",
+  "recentFiles.label": "Son dosyalar",
+  "recentFiles.unreadable": "Windows'un son öğeleri okunamadı"
 }

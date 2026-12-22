@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "Juya tsari",
   "widgetsB.settings.folder.singleClick": "Danna sau ɗaya",
   "widgetsB.settings.folder.sortBy.label": "Jera ta",
-  "recentFiles.remove": "Cire daga jeri"
+  "recentFiles.remove": "Cire daga jeri",
+  "recentFiles.desc": "Fayilolin da ka buɗe na ƙarshe",
+  "recentFiles.empty": "Ba a buɗe komai kwanan nan ba",
+  "recentFiles.label": "Fayilolin kwanan nan",
+  "recentFiles.unreadable": "Ba a iya karanta abubuwan kwanan nan na Windows ba"
 }

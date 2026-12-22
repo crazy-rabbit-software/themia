@@ -39,5 +39,9 @@
   "widgetsB.settings.folder.reverse.label": "역순",
   "widgetsB.settings.folder.singleClick": "한 번 클릭",
   "widgetsB.settings.folder.sortBy.label": "정렬 기준",
-  "recentFiles.remove": "목록에서 제거"
+  "recentFiles.remove": "목록에서 제거",
+  "recentFiles.desc": "마지막으로 연 파일",
+  "recentFiles.empty": "최근에 연 항목 없음",
+  "recentFiles.label": "최근 파일",
+  "recentFiles.unreadable": "Windows 최근 항목을 읽을 수 없음"
 }

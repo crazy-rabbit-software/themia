@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "Ordine inverso",
   "widgetsB.settings.folder.singleClick": "Clic singolo",
   "widgetsB.settings.folder.sortBy.label": "Ordina per",
-  "recentFiles.remove": "Rimuovi dall’elenco"
+  "recentFiles.remove": "Rimuovi dall’elenco",
+  "recentFiles.desc": "Gli ultimi file che hai aperto",
+  "recentFiles.empty": "Nessun file aperto di recente",
+  "recentFiles.label": "File recenti",
+  "recentFiles.unreadable": "Impossibile leggere gli elementi recenti di Windows"
 }

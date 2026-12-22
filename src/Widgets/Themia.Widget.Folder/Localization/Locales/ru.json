@@ -45,5 +45,9 @@
   "widgetsB.settings.folder.reverse.label": "Обратный порядок",
   "widgetsB.settings.folder.singleClick": "Одним щелчком",
   "widgetsB.settings.folder.sortBy.label": "Сортировка",
-  "recentFiles.remove": "Убрать из списка"
+  "recentFiles.remove": "Убрать из списка",
+  "recentFiles.desc": "Файлы, которые вы открывали последними",
+  "recentFiles.empty": "Недавно ничего не открывалось",
+  "recentFiles.label": "Недавние файлы",
+  "recentFiles.unreadable": "Не удалось прочитать недавние элементы Windows"
 }

@@ -41,5 +41,9 @@
   "widgetsB.settings.folder.reverse.label": "ക്രമം തിരിച്ചിടുക",
   "widgetsB.settings.folder.singleClick": "സിംഗിൾ ക്ലിക്ക്",
   "widgetsB.settings.folder.sortBy.label": "ഇതനുസരിച്ച് ക്രമീകരിക്കുക",
-  "recentFiles.remove": "ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യുക"
+  "recentFiles.remove": "ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യുക",
+  "recentFiles.desc": "നിങ്ങൾ അവസാനം തുറന്ന ഫയലുകൾ",
+  "recentFiles.empty": "അടുത്തിടെ ഒന്നും തുറന്നിട്ടില്ല",
+  "recentFiles.label": "സമീപകാല ഫയലുകൾ",
+  "recentFiles.unreadable": "Windows-ന്റെ സമീപകാല ഇനങ്ങൾ വായിക്കാനായില്ല"
 }

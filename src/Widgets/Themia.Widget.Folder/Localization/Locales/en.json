@@ -3,7 +3,8 @@
     "fileList.colOpened",
     "fileList.dateOpened",
     "folder.menu.typePath",
-    "folder.settings.path"
+    "folder.settings.path",
+    "recentFiles.source"
   ],
   "folder.settings.path": "Path",
   "folder.menu.typePath": "Type a path…",
@@ -51,5 +52,10 @@
   "widgetsB.settings.folder.sortBy.label": "Sort by",
   "recentFiles.remove": "Remove from list",
   "fileList.dateOpened": "Date opened",
-  "fileList.colOpened": "Opened"
+  "fileList.colOpened": "Opened",
+  "recentFiles.desc": "The files you opened last",
+  "recentFiles.empty": "Nothing opened recently",
+  "recentFiles.label": "Recent files",
+  "recentFiles.unreadable": "Windows' recent items could not be read",
+  "recentFiles.source": "The files Windows lists as opened last"
 }

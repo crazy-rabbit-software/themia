@@ -45,5 +45,9 @@
   "widgetsB.settings.folder.reverse.label": "Зворотний порядок",
   "widgetsB.settings.folder.singleClick": "Одне клацання",
   "widgetsB.settings.folder.sortBy.label": "Сортувати за",
-  "recentFiles.remove": "Прибрати зі списку"
+  "recentFiles.remove": "Прибрати зі списку",
+  "recentFiles.desc": "Файли, які ти відкривав останніми",
+  "recentFiles.empty": "Останнім часом нічого не відкривалося",
+  "recentFiles.label": "Останні файли",
+  "recentFiles.unreadable": "Не вдалося прочитати останні елементи Windows"
 }

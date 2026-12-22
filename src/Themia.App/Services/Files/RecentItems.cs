@@ -67,7 +67,7 @@ internal static class RecentItems
         _ = ReadAsync();
     }
 
-    /// <summary>[S-4844] Take a file off the list: delete its Recent Items shortcut, as Explorer's "Remove from Recent" does. The file itself is untouched.</summary>
+    /// <summary>[S-20253] Take a file off the list: delete its Recent Items shortcut, as Explorer's "Remove from Recent" does. The file itself is untouched.</summary>
     public static void Remove(RecentFile file)
     {
         ArgumentNullException.ThrowIfNull(file);

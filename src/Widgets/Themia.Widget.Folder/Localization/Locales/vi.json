@@ -39,5 +39,9 @@
   "widgetsB.settings.folder.reverse.label": "Đảo ngược thứ tự",
   "widgetsB.settings.folder.singleClick": "Nhấp một lần",
   "widgetsB.settings.folder.sortBy.label": "Sắp xếp theo",
-  "recentFiles.remove": "Xóa khỏi danh sách"
+  "recentFiles.remove": "Xóa khỏi danh sách",
+  "recentFiles.desc": "Các tệp bạn mở gần nhất",
+  "recentFiles.empty": "Gần đây chưa mở gì",
+  "recentFiles.label": "Tệp gần đây",
+  "recentFiles.unreadable": "Không đọc được các mục gần đây của Windows"
 }

@@ -8488,7 +8488,7 @@ Every widget view's keys in one place. The maps are Core (`ListKeys`, `ItemCurso
 
 Selecting items in a widget looks and behaves as selecting icons on the Windows 11 desktop (user
 request 2026-10-19). One rule set and one look for every widget whose items are selected: the
-Folder ([S-1327]); Recent files' single cursor takes the look ([S-4845]); the desktop's icons, of both
+Folder ([S-1327]); Recent files with it, on the Folder's view ([S-20250]); the desktop's icons, of both
 sources, are one selection of the host's over these rules ([S-5540]), drawn in a palette of their own
 (`SelectionLook.DesktopIcon`, [S-5602]). *(Retired 2026-11-14: a shortcut's own selection of one,
 [S-9505].)*
@@ -16444,11 +16444,12 @@ tests `DeskInfoWidgetsTests` (Core).
 
 ## Recent files (RECENT-FILES)
 
-The widget is a module of its own (`src/Widgets/Themia.Widget.RecentFiles`, its SPEC.md). Here: the
+The widget is a kind of the Folder family (`src/Widgets/Themia.Widget.Folder`, its SPEC.md, [S-20250]). Here: the
 host's one list it reads through `IWidgetHost.RecentFiles` (`Themia.App/Services/Files/RecentItems.cs`,
 `HostFileServices.cs`; `RecentFile` and `RecentFileRules` in the SDK).
 
-- [S-4840], [S-4842], [S-4844], [S-4845]: moved with the Recent files widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.RecentFiles/`).
+- [S-4840], [S-20252], [S-20253]: in the Folder family's `SPEC.md` (`src/Widgets/Themia.Widget.Folder/`); [S-4842], [S-4844],
+  [S-4845], its kit list's, are retired with it.
 - **[S-4841]** The source is the Recent Items folder (`shell:Recent`, `FOLDERID_Recent`), the
   shortcuts Windows writes on every open and Explorer's Home "Recent" is built from. The newest
   120 shortcuts by last write are resolved (`IShellLinkW` through `ShellFileOps.ResolveShortcut`,

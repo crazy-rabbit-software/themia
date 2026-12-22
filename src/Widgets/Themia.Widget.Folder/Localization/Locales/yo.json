@@ -39,5 +39,9 @@
   "widgetsB.settings.folder.reverse.label": "Yí ìlànà padà",
   "widgetsB.settings.folder.singleClick": "Títẹ̀ lẹ́ẹ̀kan",
   "widgetsB.settings.folder.sortBy.label": "Tò ní ìbámu pẹ̀lú",
-  "recentFiles.remove": "Yọ kúrò nínú àtòjọ"
+  "recentFiles.remove": "Yọ kúrò nínú àtòjọ",
+  "recentFiles.desc": "Àwọn fáìlì tí o ṣí kẹ́yìn",
+  "recentFiles.empty": "Kò sí ohun tí a ṣí láìpẹ́",
+  "recentFiles.label": "Àwọn fáìlì àìpẹ́",
+  "recentFiles.unreadable": "A kò lè ka àwọn ohun àìpẹ́ Windows"
 }

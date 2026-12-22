@@ -49,5 +49,9 @@
   "widgetsB.settings.folder.reverse.label": "ترتيب عكسي",
   "widgetsB.settings.folder.singleClick": "نقرة واحدة",
   "widgetsB.settings.folder.sortBy.label": "الفرز حسب",
-  "recentFiles.remove": "إزالة من القائمة"
+  "recentFiles.remove": "إزالة من القائمة",
+  "recentFiles.desc": "آخر الملفات التي فتحتها",
+  "recentFiles.empty": "لم يُفتح شيء مؤخرًا",
+  "recentFiles.label": "الملفات الأخيرة",
+  "recentFiles.unreadable": "تعذّرت قراءة العناصر الأخيرة في Windows"
 }
