@@ -29,7 +29,7 @@ public sealed class NotesModule : IWidgetModule
         Label = NotesStr.Widget_Notes_Label.Local(),
         Description = NotesStr.WidgetsA_Catalog_Notes_Description.Local(),
         Glyph = Glyphs.Note,
-        Sizing = _ => NotesLayout.Sizing,
+        Sizing = c => NotesLayout.Sizing(((NotesConfig)c).Head),
 
         // [S-6570] [S-20237] The notes its search found are items.
         Traits = WidgetTraits.HasItems,

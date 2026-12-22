@@ -82,7 +82,7 @@ public sealed class CalendarKindsTests
         Assert.Contains(Themia.Core.Links.LinkTopicId.SelectedDate, descriptor.Links.Follows);
 
         // Its sizing is the strip's: seven 40 columns, the band and three rows under the head, new.
-        Assert.Equal(new Themia.Sdk.SizeDip(7 * CalendarSizing.StripColumn, CalendarSizing.HeadBand + CalendarSizing.WeekRowsOver + (3 * 30)), descriptor.Sizing(strip).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(7 * CalendarSizing.StripColumn, Themia.Sdk.Bases.Head.HeadLayout.NaturalBand + CalendarSizing.WeekRowsOver + (3 * 30)), descriptor.Sizing(strip).Natural);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class CalendarKindsTests
         Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarWeekConfig)));
         Assert.False(typeof(Themia.Core.Widgets.IStyled).IsAssignableFrom(typeof(CalendarStripConfig)));
         Assert.Equal([CalendarSetting.WeekFrom], new CalendarWeekConfig().ShownSettings);
-        Assert.Equal(CalendarSizing.WeekSizing(new CalendarWeekConfig()).Natural, new CalendarWeekModule().Descriptor.Sizing(new CalendarWeekConfig()).Natural);
+        Assert.Equal(CalendarSizing.Sizing(new CalendarWeekConfig()).Natural, new CalendarWeekModule().Descriptor.Sizing(new CalendarWeekConfig()).Natural);
     }
 
     [Fact]

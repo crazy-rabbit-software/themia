@@ -44,8 +44,8 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   offered (WR-136): its line, key, column and setting are not there, never greyed; a list that is no folder takes no drop at
   all. Every file list has: open, Open with, Open file location, Copy, Share, Copy as path, Properties, Windows' own menu,
   the selection and its keys, dragging out (a copy or a link where the list is no folder), the head's search, List type,
-  Density, Item style and size, Columns, Column titles, extensions, Sort by, Open items with. The head is made and placed in
-  one method (`FolderView.PlaceHead`) and its height read from one (`FolderLayout.HeadBand`). Tests
+  Density, Item style and size, Columns, Column titles, extensions, Sort by, Open items with. The head and the body are laid by the
+  head base's container (`HeadFrame`, root [S-20290]); rolled up, each shows the icons of its files in their order (root [S-20166]). Tests
   `FolderMenuTests.S20250_`.
 - **[S-1320]** Settings (orig. S-14..S-24, S-58), one config for every style ([S-4121]): `Path` (empty = profile),
   `Columns` (ordered; default Size, Modified, Type; `Repair` drops unknown/repeats loudly),
@@ -103,7 +103,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   Navigate mode keeps a 50-deep history restoring each place's scroll offset; Backspace and mouse X1/X2 go back/forward;
   a `.lnk` to a folder opens inside the widget. Explorer mode opens folders in Explorer.
 - **[S-18820]** **The folder's head** (owner, 2026-12-17, WR-108: "same with search for fences and folder portals"): the
-  head base on the card's top edge (root [S-18800], `HeadView`), counted in the sizing (`FolderLayout.Over`: its band and what
+  head base on the card's top edge (root [S-18800], `HeadFrame`), counted in the sizing (`FolderLayout.Over`: its band and what
   the config stands under it, [S-18801]); its title the folder on screen in Body Strong (its name, never renamed there: a
   folder's name is the file system's), the parts of [S-1326] after it, the search icon at its end. The icon turns the head
   into the search (root [S-18803]): the items filter as the words are typed in (`FolderFilter`), Enter or Down opens the first

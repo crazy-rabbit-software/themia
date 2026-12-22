@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["calendar.moreCount", "calendar.yearNumbers", "styles.calendar.dots", "styles.calendar.events", "styles.calendar.strip", "styles.calendar.list", "styles.calendar.timeline", "calendar.desc.month", "calendar.desc.week", "calendar.desc.strip", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda"],
+  "$englishOnly": ["calendar.head.today", "calendar.moreCount", "calendar.yearNumbers", "styles.calendar.dots", "styles.calendar.events", "styles.calendar.strip", "styles.calendar.list", "styles.calendar.timeline", "calendar.desc.month", "calendar.desc.week", "calendar.desc.strip", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda"],
   "calendar.agendaEvents.label": "Agenda events",
   "calendar.noEventsToday": "No events today",
   "calendar.noUpcoming": "No upcoming events.",
@@ -41,5 +41,9 @@
   "calendar.desc.strip": "The week's days at a glance, the chosen day's events under them",
   "calendar.desc.day": "One day's events in time order",
   "calendar.desc.year": "The twelve months of the year",
-  "calendar.desc.agenda": "What is coming up, day by day"
+  "calendar.desc.agenda": "What is coming up, day by day",
+  "calendar.head.today": {
+    "one": "{count} event today",
+    "other": "{count} events today"
+  }
 }

@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Widget.Fence;
 using Xunit;
@@ -139,6 +140,28 @@ public sealed class KeptSizeTests
         var people = new Placed(new ContactsConfig { Style = ItemStyle.Grid }, 160, 130);
         Assert.Equal((170, 130), people.Then(w => w.Background = FillChoice.Transparent()));
         Assert.Equal((170, 130), people.Then(w => w.Background = FillChoice.Default()));
+    }
+
+    [Fact]
+    public void S20304_a_title_bar_moved_or_hidden_keeps_the_card_and_shown_again_grows_it_only_under_its_least()
+    {
+        foreach (var kind in ModuleCatalog.Widgets.Where(w => w.CreateDefault() is IHeaded))
+        {
+            void Stand(WidgetInstance w, HeadPlace place) => RollUps.Stand(((IHeaded)w.Config).Head, place);
+            var natural = kind.Sizing(kind.CreateDefault()).Natural;
+            var size = (Math.Ceiling(natural.Width / 10) * 10, Math.Ceiling(natural.Height / 10) * 10);
+            var card = new Placed(kind.CreateDefault(), size.Item1, size.Item2);
+            foreach (var place in new[] { HeadPlace.Bottom, HeadPlace.Top, HeadPlace.Hidden, HeadPlace.Bottom, HeadPlace.Hidden, HeadPlace.Top })
+            {
+                Assert.Equal(size, card.Then(w => Stand(w, place)));
+            }
+        }
+
+        // A note at the least its text takes with no title bar: the bar's 30 on it again, wherever it stands, and no more.
+        var note = new Placed(new NotesConfig { Head = { Place = HeadPlace.Hidden } }, 160, 80);
+        Assert.Equal((160, 110), note.Then(w => RollUps.Stand(((IHeaded)w.Config).Head, HeadPlace.Bottom)));
+        Assert.Equal((160, 110), note.Then(w => RollUps.Stand(((IHeaded)w.Config).Head, HeadPlace.Top)));
+        Assert.Equal((160, 110), note.Then(w => RollUps.Stand(((IHeaded)w.Config).Head, HeadPlace.Hidden)));
     }
 
     [Fact]

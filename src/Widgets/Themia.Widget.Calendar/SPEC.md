@@ -312,10 +312,14 @@ view), and the showcase views on the live desktop.
   the agenda with them. Its title is the period on screen (`CalendarRules.Title`: "December 2026", "Dec 20 – Dec 26", "2026");
   the agenda shows a run of days from today, not a period, so its title is its name, "Agenda". The title is not renamed.
   The problem glyph and the ring stand before the search icon ([S-3651]). It is counted in every kind's sizing
-  (`CalendarSizing.HeadBand`, 30, the period's line took 40): the month is 160 × 230 at least and 300 × 230 new, the agenda
+  while it shows (`HeadLayout.Over` in `CalendarSizing.Sizing`, 30, the period's line took 40): the month is 160 × 230 at least and 300 × 230 new, the agenda
   90 at least and 210 new (it had no line: 60 and 180), every other kind 10 lower than it was. The head and the body are
-  placed in one method (`CalendarView.PlaceHead`); a state's panel stands under the head (`HeadView.Under`). A card placed before
+  laid by the head base's container (`HeadFrame`, root [S-20290]), so it stands at the top, at the bottom or not at all as the user says; a state's panel stands beside the head (`HeadFrame.Message`). A card placed before
   keeps its size: its content gains the 10, an agenda's loses the head's 30. Tests `CalendarSizingTests.S20230_`.
+- **[S-20298]** **Rolled up** (root [S-20160]) a calendar says how many events today has, a glyph and the number (its tip "3 events
+  today"): events alone, birthdays not counted, the ones already over counted. Only today's events that are loaded can be counted, so a calendar
+  paged to days without today says nothing. Back and forward go with the body. It keeps its period and its drawing while rolled up.
+  With the title bar hidden there are no arrows: the keys and the card menu's Today page it.
 - **[S-20231]** **Back and forward are the head's buttons**, before the search icon: a pair ([S-16232]), always there on a kind
   with a period, on the agenda and among a search's finds only while there is more than one page. Today has no button (a
   head holds two at most, [S-6710]): it is the card menu's and the Home key's. On a narrow card the title is cut first, then

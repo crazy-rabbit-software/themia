@@ -294,7 +294,14 @@
           "itemTextColor": "",
           "scale": 1,
           "config": {
-            "kind": "notes"
+            "kind": "notes",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -683,7 +690,14 @@
             "strokes": [],
             "penColor": "#0078D4",
             "penWidth": 3,
-            "hiddenParts": []
+            "hiddenParts": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -1164,7 +1178,14 @@
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},
-            "showBirthdays": true
+            "showBirthdays": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -1448,7 +1469,14 @@
               "path"
             ],
             "columnTitles": true,
-            "density": "Regular"
+            "density": "Regular",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -1537,7 +1565,14 @@
             "accountIds": [],
             "calendars": {},
             "calendarColors": {},
-            "showBirthdays": true
+            "showBirthdays": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         }
       ],

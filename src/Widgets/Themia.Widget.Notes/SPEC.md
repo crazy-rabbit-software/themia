@@ -132,9 +132,14 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-20235]** **The note's head** (owner, 2026-12-22: "notes and calendar should get the same header as the list
   widgets."): the head base (root [S-18800]) on the card's top edge, the text under it. Its title is the shown note's name
   ("Note title" for a blank one, "Choose a note" while none is shown, `NoteMenus.Title`), always the note's own: the
-  widget has no second title. Counted in the sizing by the head's 30 (`HeadLayout.Over`). It is placed in one method
-  (`NotesView.PlaceHead`). A card placed before keeps its size and its text stands 30 lower, one line and a half less of it seen; one
+  widget has no second title. Counted in the sizing by the head's 30 (`HeadLayout.Over`). Where it stands (top, bottom, not at all) is the head base's
+  container's (`HeadFrame`, root [S-20290]). A card placed before keeps its size and its text stands 30 lower, one line and a half less of it seen; one
   under the new least height grows to it. Tests `NotesSizingTests.S20235_`, `NoteMenusTests.S20235_`.
+- **[S-20296]** **The inset where the head is not**: the editor pads all four sides itself; the edge the head stands on counts as the head's
+  (`IWidgetInset`: no top inset under it, no foot inset over it), so a Transparent note with its title bar at the bottom or hidden reaches the card's top edge
+  with its text as any face does. The sizing without a head is the text's own (160 × 80 at least).
+- **[S-20297]** **Rolled up** (root [S-20160]) a note says how many notes this PC keeps, a glyph and the number: the picker behind the
+  chevron chooses among them. The chevron and "…" go with the body.
 - **[S-20236]** **The head's buttons**: the chevron ("Choose a note": every note, the shown one checked, then New note) and,
   while a note is shown, "…" (Rename…, Delete note…; `NoteMenus.More`), then the search icon. The title is cut before a
   button goes: they are the only way to another note on the card. Rename… and a double-click on the title rename the note in the

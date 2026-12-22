@@ -37,10 +37,10 @@ internal sealed partial class NotesView : IWidgetPreviewState
         {
             case "search" or "searching" or "searchClosed":
                 // Held open without the keys: a render's cards each show their box.
-                _head.OpenSearch(state == "search" ? string.Empty : "bea", takeKeys: false);
+                Head.OpenSearch(state == "search" ? string.Empty : "bea", takeKeys: false);
                 if (state == "searchClosed")
                 {
-                    _head.CloseSearch();
+                    Head.CloseSearch();
                 }
 
                 break;

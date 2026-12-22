@@ -237,7 +237,7 @@ public sealed partial class HeadFrame : Grid
 
     /// <summary>
     /// [S-19904] [S-20217] Whether the body's items stand on cards of their own: the head then runs edge to edge. An item list handed to
-    /// <see cref="Over(ItemList)"/> says so itself; a kind whose items are no such list (a fence, a folder) tells it here.
+    /// <see cref="Over(ItemList)"/> says so itself; a kind whose items are no such list (a fence) tells it here.
     /// </summary>
     public bool Apart
     {

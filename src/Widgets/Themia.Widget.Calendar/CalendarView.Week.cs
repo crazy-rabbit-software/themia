@@ -63,8 +63,7 @@ internal sealed partial class CalendarView
         // The heads and the band end on a grid line of the card's grid (LineRules.Under), so the hours under them stand on
         // its rows.
         var heads = CalendarSizing.WeekHead + (bandLines * barLine);
-        var headsTop = FamilySpace.ContentTop + Math.Max(0, _area.Height - height);
-        var over = _area.IsMeasured ? Math.Max(heads, LineRules.Under(_area.Grid(XamlRoot?.RasterizationScale ?? 1), headsTop, heads)) : heads;
+        var over = _area.IsMeasured ? Math.Max(heads, LineRules.Under(_area.Grid(XamlRoot?.RasterizationScale ?? 1), 0, heads)) : heads;
         var bodyHeight = Math.Max(0, height - over);
 
         // The heads, one row per band line (a bar sits in its lane's row: no margin of its own), the body.

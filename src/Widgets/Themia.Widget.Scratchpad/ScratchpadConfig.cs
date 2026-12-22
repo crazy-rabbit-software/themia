@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Themia.Sdk.Bases.Head;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
@@ -52,7 +53,7 @@ public sealed class InkStroke
 /// drawing rather than a fatter line.
 /// </para>
 /// </summary>
-public sealed class ScratchpadConfig : WidgetConfig, IHasParts<ScratchpadPart>
+public sealed class ScratchpadConfig : WidgetConfig, IHeaded, IHasParts<ScratchpadPart>
 {
     /// <summary>The pen a new pad starts with: the first ink, the palette's default blue (also the app's own).</summary>
     public static readonly string DefaultPenColor = InkPalette.Inks[0].Hex;
@@ -90,8 +91,11 @@ public sealed class ScratchpadConfig : WidgetConfig, IHasParts<ScratchpadPart>
     [JsonIgnore]
     public double EffectivePenWidth => InkGeometry.ClampWidth(PenWidth);
 
-    /// <summary>[S-19006] The parts repaired.</summary>
-    public override IReadOnlyList<string> Repair() => PartRules.Repair<ScratchpadPart, ScratchpadParts>(this, "scratchpad");
+    /// <summary>[S-20160] [S-20290] [S-20299] What its head remembers: where it stands, whether and how it rolls up, the user's name for the pad.</summary>
+    public HeadConfig Head { get; set; } = new();
+
+    /// <summary>[S-19006] [S-20160] The parts and the head repaired.</summary>
+    public override IReadOnlyList<string> Repair() => [.. PartRules.Repair<ScratchpadPart, ScratchpadParts>(this, "scratchpad"), .. RollUps.Repair(this, "scratchpad")];
 
     public override WidgetConfig Clone()
     {
@@ -100,6 +104,7 @@ public sealed class ScratchpadConfig : WidgetConfig, IHasParts<ScratchpadPart>
             PenColor = PenColor,
             PenWidth = PenWidth,
             HiddenParts = [.. HiddenParts ?? []],
+            Head = Head.Clone(),
         };
 
         // A deep copy: a duplicated pad must not share a stroke list with the one it came from, or

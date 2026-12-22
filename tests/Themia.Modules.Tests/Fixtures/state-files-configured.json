@@ -170,7 +170,14 @@
               "path"
             ],
             "columnTitles": true,
-            "density": "Regular"
+            "density": "Regular",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

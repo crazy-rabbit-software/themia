@@ -72,10 +72,10 @@ internal sealed partial class CalendarView : IWidgetPreviewState
         else if (state.StartsWith("search", StringComparison.OrdinalIgnoreCase))
         {
             // Held open without the keys: a render's cards each show their box.
-            _head.OpenSearch(string.Equals(state, "search", StringComparison.OrdinalIgnoreCase) ? string.Empty : "design", takeKeys: false);
+            Head.OpenSearch(string.Equals(state, "search", StringComparison.OrdinalIgnoreCase) ? string.Empty : "design", takeKeys: false);
             if (string.Equals(state, "searchClosed", StringComparison.OrdinalIgnoreCase))
             {
-                _head.CloseSearch();
+                Head.CloseSearch();
             }
         }
     }

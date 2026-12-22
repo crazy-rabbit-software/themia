@@ -50,7 +50,7 @@ namespace Themia.App.Widgets;
 /// actually saw: a press it never sees the end of was a widget being dragged, and is discarded.
 /// </para>
 /// </summary>
-internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetOwnsDrags, IWidgetTopEdge, IWidgetInset
+internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetGroundAware, IWidgetOwnsDrags, IWidgetTopEdge, IWidgetInset
 {
     /// <summary>[S-20056] The pad is the card's box: a drawing keeps its place and its ends.</summary>
     public ContentInset Inset => ContentInset.None;
@@ -70,11 +70,11 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     private readonly Border _undoButton;
     private readonly Border _fullButton;
 
-    /// <summary>[S-20240] The head on the card's top edge (root [S-18800]): the widget's name alone, a drawing has no words to search.</summary>
-    private readonly HeadView _head = new() { Searchable = false };
+    /// <summary>[S-20240] The head and the body beside it (root [S-18800], [S-20290]).</summary>
+    private readonly HeadFrame _frame = new(ownsTopEdge: true);
 
     /// <summary>All of the card but the head: the pad, its hint, the ink bar.</summary>
-    private readonly Grid _body = new();
+    private Grid Body => _frame.Body;
 
     private readonly Canvas _pad = new();
 
@@ -107,8 +107,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
     public ScratchpadView()
     {
-        _body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        PlaceHead();
+        Body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        FillHead();
 
         // [S-651] Undo and full screen are the ink bar's last group.
         _undoButton = GlyphTool(Glyphs.Reset, ScratchpadStr.WidgetsC_Scratchpad_Undo.Text(), Undo);
@@ -130,8 +130,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         // [S-14267] On the pad's top edge: no inset over it to stand into.
         _hint.Margin = default;
 
-        _body.Children.Add(_pad);
-        _body.Children.Add(_hint);
+        Body.Children.Add(_pad);
+        Body.Children.Add(_hint);
 
         _pad.PointerPressed += OnPointerPressed;
         _pad.PointerMoved += OnPointerMoved;
@@ -150,22 +150,20 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     // Chrome
     // -----------------------------------------------------------------------------------------
 
-    /// <summary>
-    /// [S-20240] The head and the body under it, the one place that says where the head stands: the head on the card's top edge
-    /// (the view owns it), the body from its foot. The pad measures itself, so nothing else knows of the head.
-    /// </summary>
-    private void PlaceHead()
+    /// <summary>[S-20240] The head's title and the body beside it; where it stands is the frame's (root [S-20290]). The pad measures itself.</summary>
+    private void FillHead()
     {
-        _head.Title = ScratchpadStr.Widget_Scratchpad_Label.Text();
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        SetRow(_body, 1);
-        Children.Add(_head);
-        Children.Add(_body);
+        // [S-20240] A drawing has no words to search. [S-20299] Its name is the user's own word for the pad, the widget's while there is none.
+        _frame.Head.Searchable = false;
+        _frame.Titled(static () => ScratchpadStr.Widget_Scratchpad_Label.Text());
+        Children.Add(_frame);
     }
 
     /// <inheritdoc />
-    public void ApplySize(WidgetArea area) => _head.Band = HeadLayout.Height(area.Grid(XamlRoot?.RasterizationScale ?? 1));
+    public void ApplySize(WidgetArea area) => _frame.Size(area);
+
+    /// <summary>[S-20167] The head's hairline follows what the pad stands on.</summary>
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     /// <summary>
     /// Clearing throws away work that has no other copy, so it asks first, through the widgets' one
@@ -192,8 +190,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions
         => _config.Strokes.Count > 0
-            ? [new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(this))]
-            : [];
+            ? [.. _frame.Actions, new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(this))]
+            : _frame.Actions;
 
     // -----------------------------------------------------------------------------------------
     // Lifecycle
@@ -206,14 +204,14 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
     {
         // Nothing to tick: a drawing changes when it is drawn on.
         Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
         ApplyConfig(config);
     }
 
     /// <summary>[S-1110] Re-read the texts set once at construction; the drawing is untouched.</summary>
     private void OnLanguage(Locale locale)
     {
-        _head.Relabel();
-        _head.Title = ScratchpadStr.Widget_Scratchpad_Label.Text();
+        _frame.Relabel();
         ToolLine.Retip(_undoButton, ScratchpadStr.WidgetsC_Scratchpad_Undo.Text());
         ToolLine.Retip(_fullButton, FullScreenTip());
         _hint.Show(StatusKind.Empty, ScratchpadModule.Glyph, ScratchpadStr.Scratchpad_DrawHere.Text());
@@ -235,6 +233,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             _config = incoming;
         }
 
+        _frame.Show(_config.Head);
+
         // [S-1501] Show tools: the ink bar, undo and full screen its last group. Full screen keeps its own toolbar.
 
         RenderAll();
@@ -255,6 +255,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         // [S-1499] A view switch or a removed widget takes its full-screen pad with it.
         ExitFullScreen();
         _detached = true;
+        _frame.Detach();
         Strings.Changed -= OnLanguage;
 
         ReleaseCapture();

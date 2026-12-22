@@ -40,10 +40,21 @@ namespace Themia.App.Widgets;
 /// the head, never from a list beside the text.
 /// </para>
 /// </summary>
-internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetKeys
+internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware, IWidgetContextActions, IWidgetKeys
 {
-    /// <summary>[S-20055] The editor pads all four sides itself ([S-14770]).</summary>
-    public ContentInset Inset => ContentInset.Face with { Top = 0 };
+    /// <summary>[S-20055] The editor pads all four sides itself ([S-14770]); the edge the head stands on has the head, not the editor's padding ([S-20296]).</summary>
+    public ContentInset Inset => _config.Head.Place switch
+    {
+        HeadPlace.Top => ContentInset.Face with { Top = 0 },
+        HeadPlace.Bottom => ContentInset.Face with { Foot = 0 },
+        _ => ContentInset.Face,
+    };
+
+    /// <summary>[S-20167] The head's hairline follows what the note stands on.</summary>
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+
+    /// <summary>[S-20164] The card menu's lines: the head's own.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
 
     private const string Scope = "notes";
 
@@ -78,11 +89,10 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     /// <summary>[S-1347] [S-6714] What the widget says instead of the note it cannot show, under the head.</summary>
     private readonly MessageView _message = new() { Margin = default, Visibility = Visibility.Collapsed };
 
-    /// <summary>[S-20235] The head on the card's top edge (root [S-18800]): the note's name, its picker and "…", the search icon.</summary>
-    private readonly HeadView _head = new();
+    /// <summary>[S-20235] The head and the body beside it (root [S-18800], [S-20290]): the note's name, its picker and "…", the search icon.</summary>
+    private readonly HeadFrame _frame = new(ownsTopEdge: true);
 
-    /// <summary>All of the card but the head: the text, what a search found, a message.</summary>
-    private readonly Grid _body = new();
+    private HeadView Head => _frame.Head;
 
     /// <summary>[S-20236] The head's own buttons: the name is cut before they go (they are the way to another note).</summary>
     private readonly LineParts _tools = new() { NameGivesWayFirst = true };
@@ -99,7 +109,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     private NotesConfig _config = new();
     private string? _shownId;
     private NoteState _state = NoteState.Unbound;
-    private WidgetArea _area;
     private bool _dirty;
     private bool _resolving;
     private bool _editorFocused;
@@ -119,10 +128,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _more = _tools.Add(LinePartKind.Button, ToolLine.Button(Glyphs.More, NotesStr.WidgetsC_Notes_MoreOptions.Text(), OnMoreClick));
         _found = NewFound(host);
 
-        _body.Children.Add(_editor.Box);
-        _body.Children.Add(_found);
-        _body.Children.Add(_message);
-        PlaceHead();
+        FillHead();
 
         _editor.TextEdited += OnTextEdited;
 
@@ -150,33 +156,25 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         Lay();
     }
 
-    /// <summary>
-    /// [S-20235] The head and the body under it, the one place that says where the head stands: the head on the card's top edge
-    /// (root [S-18800]; the view owns the edge), the body from its foot. What the head takes of the card is <see cref="HeadBand"/>
-    /// alone.
-    /// </summary>
-    private void PlaceHead()
+    /// <summary>[S-20235] The head's parts, search and rename, and the body beside it: where the head stands is the frame's (root [S-20290]).</summary>
+    private void FillHead()
     {
-        _head.Trail = _tools;
-        _head.Searched += OnSearch;
-        _head.PickFirst = PickFound;
-        _head.Renames = Rename;
-        _head.Keys = on =>
+        Head.Trail = _tools;
+        Head.Searched += OnSearch;
+        Head.PickFirst = PickFound;
+        Head.Renames = Rename;
+        Head.Keys = on =>
         {
             _headFocused = on;
             UpdateKeyboard();
         };
 
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        SetRow(_body, 1);
-        Children.Add(_head);
-        Children.Add(_body);
+        _frame.Add(_editor.Box);
+        _frame.Add(_found);
+        _frame.Add(_message);
+        Children.Add(_frame);
         _status.Place(this);
     }
-
-    /// <summary>[S-20235] What the head takes of the card's height at this size.</summary>
-    private double HeadBand => HeadLayout.Height(_area.Grid(XamlRoot?.RasterizationScale ?? 1));
 
     /// <summary>[S-14770] The head stands on the card's top edge, the editor pads itself: the card gives its top no inset.</summary>
     public bool OwnsTopEdge => true;
@@ -247,6 +245,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
         ApplyConfig(config);
     }
 
@@ -254,7 +253,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     private void OnLanguage(Locale locale)
     {
         _editor.RefreshTexts();
-        _head.Relabel();
+        _frame.Relabel();
         ToolLine.Retip(_picker, NotesStr.WidgetsC_Notes_ChooseNote.Text());
         ToolLine.Retip(_more, NotesStr.WidgetsC_Notes_MoreOptions.Text());
         Lay();
@@ -263,6 +262,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as NotesConfig ?? new NotesConfig();
+        _frame.Show(_config.Head);
 
         // [S-6700] The note is Body (its title Title) at the text size every widget follows: no size of its own.
         _editor.FontSize = FamilyType.Body.FontSize;
@@ -273,9 +273,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     public void ApplySize(WidgetArea area)
     {
-        _area = area;
-        _head.Band = HeadBand;
-        _found.Size(area with { Height = Math.Max(0, area.Height - HeadBand) });
+        _found.Size(_frame.Size(area));
         Lay();
     }
 
@@ -567,6 +565,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         UpdateTitle();
+        UpdateOverview();
         _tools.Want(_more, NoteMenus.More(_state is NoteState.Ready or NoteState.Unbound).Count > 0);
         UpdateBody();
         UpdateStatus();
@@ -604,9 +603,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         // Before anything is unhooked: this is the last chance the last sentence has.
         Flush();
-        _head.EndRename(null);
         _detached = true;
-        _head.CloseSearch();
+        _frame.Detach();
         _status.Detach();
         Strings.Changed -= OnLanguage;
 

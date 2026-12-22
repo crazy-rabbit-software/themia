@@ -1,5 +1,6 @@
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Core.Model;
 
 namespace Themia.Core.Notes;
 
@@ -13,9 +14,9 @@ public static class NotesLayout
     /// <summary>
     /// [S-11206] [S-20235] The note's sizes: the text's free range 160..600 × 80..600 (a new one 300 × 200) under the head's
     /// band. The text's least is the inset over and under a title's line and one line of text (12 + 28 + 20 + 12, in whole
-    /// cells). The text wraps and scrolls; nothing else appears with the size.
+    /// cells). The text wraps and scrolls; nothing else appears with the size. A hidden head leaves the text's own range.
     /// </summary>
-    public static WidgetSizing Sizing { get; } = HeadLayout.Over(WidgetSizing.Range(new(160, 80), new(300, 200), new(600, 600)));
+    public static WidgetSizing Sizing(HeadConfig head) => HeadLayout.Over(WidgetSizing.Range(new(160, 80), new(300, 200), new(600, 600)), head);
 
     /// <summary>
     /// [S-14773] Whole lines at the foot (owner's rule for the note at its least: no line cut mid-height at the foot). The

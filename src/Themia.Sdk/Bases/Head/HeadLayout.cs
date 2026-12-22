@@ -96,9 +96,6 @@ public static class HeadLayout
         };
     }
 
-    /// <summary>For the kinds that place their head themselves still: on top, always.</summary>
-    public static WidgetSizing Over(WidgetSizing body) => Over(body, new HeadConfig());
-
     /// <summary>The most characters a head's own title holds (a fence's, a list's).</summary>
     public const int MaxTitle = 80;
 

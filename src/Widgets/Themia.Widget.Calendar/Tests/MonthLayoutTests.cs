@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
@@ -77,7 +78,7 @@ public sealed class MonthLayoutTests
     [Fact]
     public void S17680_a_days_dots_never_touch_its_number()
     {
-        var sizing = CalendarSizing.MonthSizing(events: false);
+        var sizing = CalendarSizing.Sizing(new CalendarWidgetConfig());
         var sizes = new List<(double W, double H)> { (sizing.Min.Width, sizing.Min.Height), (sizing.Natural.Width, sizing.Natural.Height), (sizing.Max.Width, sizing.Max.Height), (600, 480), (1200, 900) };
         for (var n = 0; n <= 40; n++)
         {
@@ -114,7 +115,7 @@ public sealed class MonthLayoutTests
     {
         foreach (var events in new[] { false, true })
         {
-            var sizing = CalendarSizing.MonthSizing(events);
+            var sizing = CalendarSizing.Sizing(new CalendarWidgetConfig { Style = events ? MonthStyle.Events : MonthStyle.Month });
             for (var n = 0; n <= 25; n++)
             {
                 var (width, height) = (Math.Ceiling(sizing.Min.Width / 10) * 10 + (n * 10), Math.Ceiling(sizing.Min.Height / 10) * 10 + (n * 10));
@@ -158,7 +159,7 @@ public sealed class MonthLayoutTests
     [Fact]
     public void S15798_the_months_least_holds_a_readable_number_in_every_cell()
     {
-        var sizing = CalendarSizing.MonthSizing(events: false);
+        var sizing = CalendarSizing.Sizing(new CalendarWidgetConfig());
         Assert.Equal((160.0, 230.0), (sizing.Min.Width, sizing.Min.Height));
 
         // At its least every week's number is a Caption line, its two figures across the column, under the head.

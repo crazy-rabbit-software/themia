@@ -56,7 +56,7 @@ public sealed class CalendarSizingTests
         // two squares' months (160), one numbers' month (130 of the 140).
         var least = CalendarSizing.YearCell(CalendarSizing.Year(numbers));
         Assert.Equal(140, CalendarSizing.YearHeadWidth);
-        Assert.Equal(new SizeDip(numbers ? 140 : 160, CalendarSizing.HeadBand + least.Height), sizing.Min);
+        Assert.Equal(new SizeDip(numbers ? 140 : 160, HeadLayout.NaturalBand + least.Height), sizing.Min);
 
         // Relaxed, [S-12411]: the card's size is the user's ([S-2449] retired).
         Assert.Equal(new SizeDip(SizeStretch.Ceiling, SizeStretch.Ceiling), sizing.Max);
@@ -66,11 +66,11 @@ public sealed class CalendarSizingTests
         Assert.Equal((12, 4, 3, numbers, numbers), (fit.Months, fit.Columns, fit.Rows, fit.Numbers, fit.Weekdays));
         var cell = CalendarSizing.YearCell(fit);
         Assert.Equal(numbers ? new SizeDip(130, 150) : new SizeDip(80, 80), cell);
-        Assert.Equal(new SizeDip(4 * cell.Width, CalendarSizing.HeadBand + (3 * cell.Height)), sizing.Natural);
+        Assert.Equal(new SizeDip(4 * cell.Width, HeadLayout.NaturalBand + (3 * cell.Height)), sizing.Natural);
         Assert.True(Of(new CalendarYearConfig { HiddenParts = [] }).Natural.Width > Of(new CalendarYearConfig()).Natural.Width);
 
         // A new card: 4 × 3 cells at their one size.
-        var natural = CalendarSizing.YearCells(fit, sizing.Natural.Width, sizing.Natural.Height - CalendarSizing.HeadBand, ItemGrid.Default());
+        var natural = CalendarSizing.YearCells(fit, sizing.Natural.Width, sizing.Natural.Height - HeadLayout.NaturalBand, ItemGrid.Default());
         Assert.Equal((4, 3), (natural.Columns, natural.Lines));
         Assert.Equal((cell.Width, cell.Height), (natural.Across.Pitch, natural.Down.Pitch));
     }
@@ -193,7 +193,7 @@ public sealed class CalendarSizingTests
         // [S-12815] The strip's day items stand on the card's top edge, their heads at the inset, the band whole cells (100),
         // the rows right under it and cut by the foot: no gap and no inset under them.
         Assert.Equal(100, CalendarSizing.WeekRowsOver);
-        Assert.Equal(CalendarSizing.HeadBand + CalendarSizing.WeekRowsOver + (3 * 30), Of(config).Natural.Height); // [S-16231]
+        Assert.Equal(HeadLayout.NaturalBand + CalendarSizing.WeekRowsOver + (3 * 30), Of(config).Natural.Height); // [S-16231]
 
         // [S-17685] Its seven days, 40 a column new and least, sharing a wider card (WR-18: a week is its seven days).
         Assert.Equal(7 * CalendarSizing.StripColumn, Of(config).Natural.Width);
@@ -211,7 +211,7 @@ public sealed class CalendarSizingTests
         // [S-17793] The hour labels' column at the left, the days to the card's right edge (no inset there), the hours from a
         // grid line (90: the head, the days' heads, the band) at 30 each to the card's foot (no inset under them).
         Assert.Equal(FamilySpace.Inset + CalendarSizing.HourLabels + (7 * 96), sizing.Natural.Width);
-        Assert.Equal(90, CalendarSizing.WeekHoursOver);
+        Assert.Equal(60, CalendarSizing.WeekHoursOver);
         Assert.Equal(90 + (CalendarSizing.WeekNaturalHours * 30), sizing.Natural.Height);
 
         // [S-17794] Its least column is where a chip reads (at 48 a chip read "Spri…"): 620 in whole cells.
@@ -234,10 +234,10 @@ public sealed class CalendarSizingTests
     [Fact]
     public void S17793_the_weeks_hours_run_to_the_foot_the_last_cut()
     {
-        // 510 tall: the hours from 90 to the foot, 420, are fourteen whole rows; 520 cuts a fifteenth by its foot.
+        // 480 beside the head: the hours from 60 to the foot, 420, are fourteen whole rows; 490 cuts a fifteenth by its foot.
         var grid = ItemGrid.Default();
-        Assert.Equal(14, CalendarSizing.DayHours(510 - CalendarSizing.WeekHoursOver, grid).Shown);
-        Assert.Equal(15, CalendarSizing.DayHours(520 - CalendarSizing.WeekHoursOver, grid).Shown);
+        Assert.Equal(14, CalendarSizing.DayHours(480 - CalendarSizing.WeekHoursOver, grid).Shown);
+        Assert.Equal(15, CalendarSizing.DayHours(490 - CalendarSizing.WeekHoursOver, grid).Shown);
     }
 
     [Fact]
@@ -246,8 +246,8 @@ public sealed class CalendarSizingTests
         var config = new CalendarDayConfig();
         Assert.Equal(DayStyle.List, config.Style);
         var sizing = Of(config);
-        Assert.Equal(new SizeDip(300, CalendarSizing.HeadBand + (5 * 30)), sizing.Natural);
-        Assert.Equal(new SizeDip(260, CalendarSizing.HeadBand + 30), sizing.Min);
+        Assert.Equal(new SizeDip(300, HeadLayout.NaturalBand + (5 * 30)), sizing.Natural);
+        Assert.Equal(new SizeDip(260, HeadLayout.NaturalBand + 30), sizing.Min);
         Assert.Empty(config.ShownSettings);
         Assert.Empty(new CalendarDayConfig { Style = DayStyle.Timeline }.ShownSettings);
     }
@@ -256,9 +256,8 @@ public sealed class CalendarSizingTests
     public void S20230_every_kind_the_agenda_too_counts_the_head_over_its_content()
     {
         // The head base's band from the card's top edge (30 on the default grid; the period's line before it took 40).
-        Assert.Equal(30, CalendarSizing.HeadBand);
-        Assert.Equal(HeadLayout.NaturalBand, CalendarSizing.HeadBand);
-        Assert.Equal(CalendarSizing.MonthOver + (6 * 30), Of(new CalendarWidgetConfig()).Natural.Height);
+        Assert.Equal(30, HeadLayout.NaturalBand);
+        Assert.Equal(30 + CalendarSizing.MonthOver + (6 * 30), Of(new CalendarWidgetConfig()).Natural.Height);
         Assert.Equal(30 + CalendarSizing.StripBand(ItemGrid.Default()) + (3 * 30), Of(new CalendarStripConfig()).Natural.Height);
         Assert.Equal(30 + 30 + (8 * 30), Of(new CalendarDayConfig { Style = DayStyle.Timeline }).Natural.Height); // [S-15789]
         Assert.Equal(30 + (3 * CalendarSizing.YearCell(CalendarSizing.Year(false)).Height), Of(new CalendarYearConfig()).Natural.Height);

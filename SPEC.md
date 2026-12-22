@@ -17687,7 +17687,7 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   small, 4 apart, at most 32, no names) or a glyph and a number, the words its tip; nothing at zero or while unknown.
   In a narrow head the title is cut first, to 48, then the overview gives way: icons one by one, always whole, three kept as long as the
   title can be cut for them; a number as a whole. Tests `RollUpsTests.S20165_`.
-- **[S-20166]** **What each says**: a fence and a folder the icons of what they hold, in their order; mail the unread messages of its
+- **[S-20166]** **What each says**: a fence, a folder, the recent files and a file query the icons of what they hold, in their order; notes how many this PC keeps; a calendar how many events today has; the scratchpad nothing; mail the unread messages of its
   list; contacts the people it lists; tasks those due (not completed, due today or overdue on the viewer's day, `TaskRules.DueCount`; a local list
   has no due days and says nothing); Bluetooth how many of its devices are connected; the feed how many headlines it holds. Tests
   `TaskRulesTests.S20166_`.
@@ -17706,6 +17706,9 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   places a head (guard). Bottom, it stands on the card's foot edge, its hairline over it, and a foot row of the body (Tasks' add row) directly above it.
   Hidden, it takes no band in the sizing, there is no search and no rolling up, and a rolled-up widget stands open. The sizing reads the band from one rule
   (`HeadLayout.Over`). Tests `HeadBaseTests.S20290_`, `HeadedConfigTests.S20290_`, `HeadGuardTests.S20290_`.
+- **[S-20304]** **The card keeps its size when the title bar moves** (WR-144, [S-20068]): Top to Bottom and back changes nothing of the card;
+  hidden, the body gains the bar's band; shown again it takes that band back, and only a card then under the kind's least grows to it, no further.
+  Tests `KeptSizeTests.S20304_`.
 - **[S-20291]** **A fence's icons follow its bar**: their cells start at the top with the bar at the foot or hidden, whole boxes over
   it (`FenceCells.InContent`, `Snap`). With no bar a fence is moved in edit mode: a press in its body begins the lasso. Tests `FenceGridTests.S20291_`.
 - **[S-20292]** **Rolled up at the foot** the head stays where it was: the card keeps its bottom edge and lets down upwards. Tests

@@ -375,7 +375,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   carried besides a name lives in the widget's own content: the sources' state as `KitStatus` over the
   content's top end, tools as a `ToolLine` (the content's first row, counted in the sizing), whole-widget
   commands on the card menu. Never add a header-like row, title or `SetHeaderTitle`-style hook back. The one exception (owner
-  2026-12-17, WR-108; 2026-12-22: "all the lists … should get the header"): the **head base** (`Bases/Head`, SPEC [S-18800]..[S-20303]) is every list
+  2026-12-17, WR-108; 2026-12-22: "all the lists … should get the header"): the **head base** (`Bases/Head`, SPEC [S-18800]..[S-20304]) is every list
   kind's, and Notes, Calendar and Scratchpad draw it too; no other kind gets it. A kind's config is `IHeaded`, its view hands its body to the one container
   `HeadFrame` and never places a head; the three settings are the head's own, on the Layout tab, for every kind alike: Title bar (Top, Bottom,
   Hidden), Roll up on click (off but for a fence), Open on hover. Rolled up it shows an overview (icons or a number); its search is the kind's choice

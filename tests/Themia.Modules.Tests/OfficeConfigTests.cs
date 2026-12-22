@@ -150,7 +150,7 @@ public sealed class OfficeConfigTests
         string[] names = [.. document.RootElement.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal)];
 
         // [S-3770] No calendar stores a week start: it is the shared regional setting.
-        Assert.Equal([.. new[] { "kind", "accountIds", "calendars", "calendarColors", "showBirthdays" }.Concat(own).Order(StringComparer.Ordinal)], names);
+        Assert.Equal([.. new[] { "kind", "accountIds", "calendars", "calendarColors", "showBirthdays", "head" }.Concat(own).Order(StringComparer.Ordinal)], names);
     }
 
     public static TheoryData<WidgetConfig, CalendarSetting[]> KindSettings() => new()
