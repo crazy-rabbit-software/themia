@@ -101,9 +101,9 @@ internal sealed partial class PageView
     /// <summary>
     /// [S-2308] [S-2317] A picker's head's end, as Karpo's <c>PickerHead</c>: what holds in Body and the secondary
     /// colour (a colour's swatch or a choice's picture 8 before its words), 12 before the chevron's room; the
-    /// chevron, up while open. [S-2310] An expander's (a thing's) head: what it holds in Caption while shut (open,
-    /// its rows say it: Karpo's §638), 12 before its icon buttons, those 4 apart before the chevron's room. [S-2351] A
-    /// line that asks says what it holds as a picker's head does.
+    /// chevron, up while open. [S-2310] An expander's (a thing's) head: what it holds in Caption, 12 before its icon
+    /// buttons, those 4 apart before the chevron's room. [S-2351] A line that asks says what it holds as a picker's head
+    /// does. [S-20467] Every head says the same open as shut.
     /// </summary>
     private StackPanel HeadEnd(PageRow row, bool open, bool inside)
     {
@@ -119,13 +119,13 @@ internal sealed partial class PageView
             end.Children.Add(swatch);
             said = Said(colour.Mixed ? Str.Groups_Page_Mixed.Text() : colour.IsFill ? ColorChoice.DescribeFill(colour.Fill!, colour.Options) : ColorChoice.Describe(colour.Chosen, colour.Options), FamilyType.Body, row.Disabled);
         }
-        else if (row.Value is { Length: > 0 } value && !(open && expander))
+        else if (row.Value is { Length: > 0 } value)
         {
             said = Said(value, expander ? FamilyType.Caption : FamilyType.Body, row.Disabled);
         }
 
         // [S-14322] What the picker holds pictured (an icon picker's chosen icon), as a choice's head says its choice.
-        if (!(open && expander) && row.Shows?.Invoke() is FrameworkElement shows)
+        if (row.Shows?.Invoke() is FrameworkElement shows)
         {
             shows.VerticalAlignment = VerticalAlignment.Center;
             shows.Opacity = row.Disabled ? P.GreyedOpacity : 1;

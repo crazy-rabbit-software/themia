@@ -2554,7 +2554,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   one of the user's own (a view, a display, an account) and, on the Versions tab, a version before
   this one ([S-20314]) is a card that opens in place on its section (`SettingsSubmenu.Card`), never a
   section of its own: its head the icon, the name, a caption under it (`Caption`: where a view is shown, a
-  display's resolution), what it holds at its end in Caption (hidden while open: its rows say it, [S-2317]),
+  display's resolution), what it holds at its end in Caption, open as shut ([S-20467]),
   its icon buttons (`Tools`: a view's Duplicate and Delete, an account's Sign out; their keys work while the head
   has the keyboard) and, where it is put in order (`Order`), Windows' gripper at its head's start (Karpo's §551
   handle, its icon and name 12 further in): the whole card dragged by it, or
@@ -2580,7 +2580,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   `AppearanceBentoKindsTests.S2311_`.
 - **[S-2312]** **Accounts** (Karpo's Accounts page, `Karpo.Core/OptionAccountRows.cs` `Page`): under **Your accounts**
   every account a card (its provider's icon, or the warning while it needs signing in again; its name; its address
-  and provider under it, its provider alone where its name is its address; at its end while shut what it holds
+  and provider under it, its provider alone where its name is its address; at its end what it holds
   ("1,240 messages · 386 events") or Sign in again; **Sign out** its icon button, asked first in place in its card,
   [S-2351]). Opened: what holds
   against it and the way back in (the sign-in or the form, in the card), a reading per kind, the grant page, its
