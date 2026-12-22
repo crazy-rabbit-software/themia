@@ -93,6 +93,8 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - The box that looks up a contact's person says Search.
 - A rolled-up widget always shows its full title where it fits; the small overview beside it shows fewer icons instead.
 - A fence's Name contains box shows an example.
+- Long paths in the settings show the file or folder name, with the full path as a tooltip.
+- Colour settings have an icon like the settings around them.
 
 ### Fixed
 
@@ -114,6 +116,8 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Lists in the widget gallery and in the ready-made groups no longer end on half a row under their new title bar.
 - Searching the clipboard finds words anywhere in a copied text, and no longer matches its character count.
 - Searching notifications reads the whole text of each one.
+- Sliders with steps show a tick for every step, and the thumb stands on one.
+- Buttons inside an opened setting line up with the names around them.
 
 ### Removed
 
