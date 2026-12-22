@@ -12,6 +12,7 @@ using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Glyphs = Themia.App.Shell.Glyphs;
@@ -27,7 +28,7 @@ namespace Themia.Widget.ScreenTimeApps;
 /// The history is the app's one tracker ([S-458]); the widget has no timer of its own.
 /// </para>
 /// </summary>
-internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetSizeAware
+internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetSizeAware, IWidgetGroundAware
 {
     private readonly IWidgetHost _host;
     private readonly ScreenTimeLinks _links;
@@ -39,6 +40,12 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     /// <summary>[S-450] The tracker, followed as every screen-time widget follows it.</summary>
     private readonly ScreenTimeFeed _feed;
     private readonly ItemList _list;
+
+    /// <summary>[S-20414] The head and, beside it, the day's line over the items; a list of a few apps searches nothing.</summary>
+    private readonly HeadFrame _frame = new();
+
+    /// <summary>The body: laid as in a card of its own, its content the inset under its top edge, which the list takes back.</summary>
+    private readonly Grid _content = new() { Margin = new Thickness(0, FamilySpace.Inset, 0, 0) };
 
     /// <summary>Each item the list drew and its app, for the links' one look; and the items already hooked for the pointer.</summary>
     private readonly Dictionary<FrameworkElement, string> _rows = [];
@@ -70,32 +77,41 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         _wiring.FollowSelectedDay(LinkTopics.SelectedDate, () => _config.Period);
 
         // The space under the items takes taps, so a click there lets the selection go ([S-3302]).
-        Background = Family.Brush(ColourRole.Clear);
-        Tapped += (_, e) =>
+        _content.Background = Family.Brush(ColourRole.Clear);
+        _content.Tapped += (_, e) =>
         {
-            if (ReferenceEquals(e.OriginalSource, this) && _links.ClearSelection())
+            if (ReferenceEquals(e.OriginalSource, _content) && _links.ClearSelection())
             {
                 ApplyFocus();
             }
         };
 
         // [S-454] [S-12481] The day and its arrows, the content's first line; the items under it.
-        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        _content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         _nav.Line.Margin = Family.SideInset;
         SetRow(_list, 1);
-        Children.Add(_nav.Line);
-        Children.Add(_list);
+        _content.Children.Add(_nav.Line);
+        _content.Children.Add(_list);
+        _frame.Head.Searchable = false;
+        _frame.Titled(static () => ScreenTimeAppsStr.ScreenTimeApps_Label.Text());
+        _frame.Add(_content);
+        Children.Add(_frame);
     }
 
-    /// <summary>[S-454] Back to today, while a past day is pinned.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => _nav.ContextActions;
+    /// <summary>[S-20167] Transparent, the head has no hairline; the items stay as they are.</summary>
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+
+    /// <summary>[S-454] The head's own, and back to today while a past day is pinned.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. _nav.ContextActions];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _config = config as ScreenTimeAppsConfig ?? new ScreenTimeAppsConfig();
+        _frame.Attach(_surface);
+        _frame.Show(_config.Head);
         _wiring.Attach(_surface);
         Render();
     }
@@ -103,13 +119,14 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as ScreenTimeAppsConfig ?? new ScreenTimeAppsConfig();
+        _frame.Show(_config.Head);
         Render();
     }
 
     public void ApplySize(WidgetArea area)
     {
         var rows = Held();
-        _area = area;
+        _area = _frame.Size(area);
         Size();
         if (Held() != rows)
         {
@@ -119,6 +136,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
     public void Detach()
     {
+        _frame.Detach();
         _wiring.Detach();
         _rows.Clear();
     }
@@ -150,17 +168,21 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
             return;
         }
 
+        // The words changed too, perhaps: the wiring draws again for them.
+        _frame.Retitle();
         _nav.Update(_config.Period);
         Size();
         if (_feed.Source is null)
         {
             (_data, _segments) = (null, []);
+            ShowOverview([]);
             _list.ShowState(new ItemListState(StatusKind.Empty, Glyphs.Hours, Str.WidgetsC_ScreenTime_NotRecording.Text()));
             return;
         }
 
         var data = ScreenTimeData.Build(_feed.Source, _config.Period, _nav.Pinned);
         _data = data;
+        ShowOverview(ScreenTimeAppItems.Overview(data.Apps));
         if (data.Total <= 0)
         {
             _segments = [];
@@ -174,6 +196,12 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         _list.Show(items, new ItemDraw([], ScreenTimeAppItems.Shape(_config)));
         ApplyFocus();
     }
+
+    /// <summary>[S-20414] Rolled up, the head shows the icons of the apps the most time went to.</summary>
+    private void ShowOverview(IReadOnlyList<ScreenTimeApp> apps)
+        => _frame.Head.Overview([.. apps.Select(a => a.Path ?? a.App)], (i, side) => apps[i].Path is { Length: > 0 } path
+            ? AppIcon(new ItemLead(Glyphs.Program, Key: path), path, side)
+            : Family.Glyph(Glyphs.Program, side, ColourRole.TextSecondary));
 
     /// <summary>[S-2272] The app's icon at the lead's side over its glyph, the glyph standing until the icon is extracted.</summary>
     private static Grid AppIcon(ItemLead lead, string path, double side)
@@ -246,7 +274,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     /// </summary>
     public bool HandleKey(WidgetKey key)
     {
-        if (_wiring.Detached)
+        if (_wiring.Detached || _frame.TakesNoKeys)
         {
             return false;
         }

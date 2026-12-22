@@ -215,7 +215,14 @@
             "period": "Month",
             "hiddenParts": [
               "average"
-            ]
+            ],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

@@ -65,3 +65,7 @@ sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `T
 
 Needs a manual pass: the list on a live desktop (real apps tracked and listed with their icons, an app lit across Screen time
 and its apps, the keys through the lease), never in a render or a test, which track nothing.
+- **[S-20414]** The list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149) over the day's line and the items, without a
+  search, "Screen time apps" its title until renamed. Rolled up, its overview is the icons of the period's five busiest apps
+  (`ScreenTimeAppItems.Overview`), nothing without a history. The head's band is counted in every size. Tests
+  `ScreenTimeAppsTests.S20414_`.
