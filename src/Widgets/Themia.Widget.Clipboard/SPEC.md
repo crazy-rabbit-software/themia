@@ -23,10 +23,17 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   secondary role (16 in a Compact row, 28 in a Regular row's 36, [S-17332]): link (http/https/ftp), address, number (leading digit/sign), colour (`#hex`, `rgb()`,
   `hsl()` → a 16 dot of it, a data colour, [S-6705]), several lines, else text; the entry on the clipboard
   now keeps the tick and its preview in BodyStrong (no accent: [S-6706]). Display only, never opened.
-- **[S-11405]** **It states its rows** ([S-2440]): `Rows` (1..20, default 7, the compact lists' one natural, WR-19) entries in its **Density** ([S-17330], in the
+- **[S-20010]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the
+  other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
+  `IListLayout` of one kind, its rows, so its Layout tab has no "List type" (root [S-19926]) but **Density** and its Details
+  card (`ListLayoutLines`, `PartLines`). It stores no rows (`ICardRows`, root [S-19929]): a new card stands seven entries, the
+  compact lists' one natural (WR-19), and its size decides how many are seen; the last it reaches is cut by its foot and the
+  rest scroll in. **Entries** ([S-1440]) is how many are kept, not how many show, and stays. Tests `ClipboardTests.S20010_`,
+  `ClipboardMenuTests`.
+- **[S-11405]** **Its rows** ([S-2440]): entries in its **Density** ([S-17330], in the
   Lines per entry's place): Compact by default (one line: the marker, the preview, how much it is after it where it fits,
   when it was copied), or Regular (the item row: the marker at 28, the preview over how much it is, the time at its end);
-  the marker and the time at every width. 220..520 wide, a new one 300 × 210 (420 Regular); Rows decide its natural height; the card shows the rows it holds at their optimal, stretched to fill it, and a resize stores none ([S-14500], [S-14502]); the rest of what is kept ([S-1440]) scrolls inside them (the wheel as before).
+  the marker and the time at every width. 220..520 wide, a new one 300 × 210 (420 Regular), seven entries ([S-20010]); each keeps its one size and a resize stores none ([S-14500], [S-14502], [S-14810]).
   Nothing appears or disappears with the size: [S-1443]'s ladder is gone, its other lines hold. Tests
   `ClipboardTests.S11405_`, `ClipboardMenuTests`.
 - **[S-1443]** *(Its ladder retired by [S-11405].)* Clipboard ladder (`ClipboardLayout.Plan`) on the family's rows ([S-6711], [S-6712]): one
@@ -44,9 +51,8 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   cursor, Enter copies the entry back, Ctrl+C copies it, Delete removes it from the history (the cursor stays on the
   row that moved up), Menu opens its menu, Escape drops the cursor.
 - **[S-1450]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
-  has no settings page. Appearance ([S-3723]), then its part `timestamp`, **Show when it was copied**, in the Details
-  card at the top ([S-19003]), then Rows and Density,
-  under a divider (what is kept, apart from how it reads, user request 2026-10-19) **Entries**
+  has no settings page. The Layout tab ([S-20010]): Density, then its part `timestamp`, **Show when it was copied**, in the
+  Details card ([S-19003]). The Content tab (what is kept, apart from how it reads, user request 2026-10-19): **Entries**
   (typed, 1–200, [S-3726]; the number at the end of its line) and the privacy sentence as a note ([S-3728]: copied text stays in memory only, files and images are never
   read). No switch writes the history to disk, and clearing is the widget's own (its card menu's Clear history and
   row menu, [S-1444]), so the menu has no Clear line. (Tests `ClipboardMenuTests`.)

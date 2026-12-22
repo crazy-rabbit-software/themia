@@ -91,7 +91,6 @@
           "scale": 1,
           "config": {
             "kind": "clipboard",
-            "rows": 5,
             "density": "Compact",
             "capacity": 120,
             "hiddenParts": [
