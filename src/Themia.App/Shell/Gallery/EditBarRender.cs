@@ -433,17 +433,17 @@ internal static partial class EditBarRender
         PropsCard[] stopwatch = [new(new WidgetId("stopwatch"), 140, 160, 300, 60, true)];
         PropsCard[] battery = [new(new WidgetId("battery"), 140, 160, 300, 60, true)];
 
-        // [S-19003] The parts' cards open: Now playing's controls and content on its Style tab, the clock's details, a video
-        // stream's controls (a kind of one look: at the top of its Settings).
+        // [S-19003] The parts' cards open: Now playing's controls and content on its Layout tab, the clock's details, a video
+        // stream's controls (a kind of one look: first on its Layout tab).
         PropsCard[] music = [new(new WidgetId("music"), 140, 160, 360, 120, true)];
         PropsCard[] stream = [new(new WidgetId("videoStream"), 140, 160, 320, 200, true)];
 
-        // [S-11531] The habit tracker, a kind of one look (WR-85): its parts at the top of its Settings; the habit history's page.
+        // [S-11531] The habit tracker, a kind of one look (WR-85): its parts first on its Layout tab; the habit history's page.
         PropsCard[] habits = [new(new WidgetId("habitTracker"), 140, 160, 300, 150, true)];
         PropsCard[] habitHistory = [new(new WidgetId("habitHistory"), 140, 160, 300, 140, true)];
 
         // [S-19010] An item base kind's details beside its checklist: the Details card (Contacts' search box: Controls) on the
-        // Style tab of a styled kind, at the top of Settings for a single meeting.
+        // Layout tab.
         PropsCard[] meetings = [new(new WidgetId("meetings"), 140, 160, 320, 200, true)];
         PropsCard[] meeting = [new(new WidgetId("meeting"), 140, 160, 320, 60, true)];
         PropsCard[] email = [new(new WidgetId("email"), 140, 160, 320, 220, true)];
@@ -478,7 +478,7 @@ internal static partial class EditBarRender
             (covered, "covered", null, null, null),
             (coveredGroup, "covered-two", null, null, null),
             (under, "under-another", null, null, null),
-            // [S-2378] [S-2380] The Style tab: this widget in every look, the one held marked, what it draws under them; a
+            // [S-2378] [S-2380] The Layout tab: this widget in every look, the one held marked, what it draws under them; a
             // timer's bases, a list's arrangements, a single item's base, several of one kind; a kind of one look what it stands on.
             (clock, "style", "tab:style", null, null),
             (clock, "style-end", "tab:style", null, null),

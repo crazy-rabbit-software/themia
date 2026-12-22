@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Themia.Widget.HabitTracker.Tests;
 
-/// <summary>[S-1429] The Habits widget's options on its page: its parts under Style, the lists, the resets, the data folder.</summary>
+/// <summary>[S-1429] The Habits widget's options on its page: its parts on the Layout tab, the lists, the resets, the data folder.</summary>
 public sealed class HabitTrackerMenuTests
 {
     private int _saves;

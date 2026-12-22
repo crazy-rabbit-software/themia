@@ -76,7 +76,7 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   the list, the card's size decides how many are seen, and the add footer stays under them. Its **Lines** stay its own, shared
   with no other list. A stored `rows` is an unknown key and is ignored. Tests `HabitSizingTests.S11530_S20015_`,
   `HabitTrackerMenuTests`.
-- **[S-11531]** **Its parts and their settings**, under Style (WR-85): the Details card's **Show streaks** (the run, a number,
+- **[S-11531]** **Its parts and their settings**, on the Layout tab (WR-85): the Details card's **Show streaks** (the run, a number,
   the part `streak`) and **History** (the history dots, the part `history`), each shown by default and hidden alone; both
   hidden, a row is its box and its name (the current period only, what the checklist was), its least width the narrowest a
   row reads at (220), the add footer and the keys as ever. **Run in

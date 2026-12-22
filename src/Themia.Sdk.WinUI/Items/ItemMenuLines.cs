@@ -84,7 +84,7 @@ public static class ItemMenuLines
     /// <summary>
     /// [S-16672] [S-16950] The parts an item shows, together in one section: the kind's parts as one checklist in the parts' order
     /// (ticked shown; dragged or Ctrl+Up/Down to order them: a table's columns). A part left out takes no room and is not
-    /// drawn. A kind's own pieces beside the slots are its details, on the Style tab's cards ([S-19010]), never lines here.
+    /// drawn. A kind's own pieces beside the slots are its details, on the Layout tab's cards ([S-19010]), never lines here.
     /// </summary>
     /// <param name="title">The checklist's own words; null for "Each item shows" (a table's: <see cref="Columns"/>).</param>
     public static SettingsLine Parts(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null, string? title = null)

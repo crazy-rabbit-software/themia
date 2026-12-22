@@ -377,7 +377,7 @@ public static class ShellMetrics
         public const double TabGap = 4;
 
         /// <summary>
-        /// [S-2380] The Style tab's pictures: fixed cells two across the page's cards, 8 apart both ways; in each, 12 in, the
+        /// [S-2380] The Layout tab's pictures: fixed cells two across the page's cards, 8 apart both ways; in each, 12 in, the
         /// look's picture in a box 132 tall (the card scaled down as one to fit it, never up) and its name's line 8 under it.
         /// </summary>
         public const int StyleColumns = 2;

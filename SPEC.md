@@ -4389,9 +4389,9 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
 - **[S-3717]** *(Retired by [S-2340]: Cut, Copy and Remove are the header card's icon buttons.)*
 - **[S-3718]** *(Retired by [S-2308]: a choice is an inline picker in its card.)*
 - **[S-3719]** A widget's **own lines** come from its module (`IWidgetModule.MenuLines`, over a
-  `WidgetMenuLines`): `StyleLines` on the first level right under the Style line, in its section
+  `WidgetMenuLines`): `StyleLines` on the Layout tab under the looks or the List type ([S-19920])
   (what only the current look draws with, [S-6070]; user request 2026-10-19: not inside the Style
-  submenu, which holds the styles only), `Lines` after the Header row; the card's look is never among
+  submenu, which holds the styles only), `Lines` on the Content tab; the card's look is never among
   them: it is the pinned Appearance foot ([S-3739]). They are the one menu vocabulary, `ItemMenuEntry`:
   `Toggle` (a switch, [S-3741]), `Choice` (a level of ticks, any value type), `Submenu`, `Search`
   ([S-3722]), `Command` (a change and its save), `Ask` ([S-3721], `ItemMenuEntry.Ask`, asked in place, [S-2351]), `Colour` and
@@ -4767,7 +4767,7 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
   enum's order). A part not offered is neither drawn nor on the page. A hidden part takes no room: the face closes up as it
   did when the part was a yes/no property.
 - **[S-19003]** **One page structure, one builder.** `PartLines.Add<TPart, TTable>(menu, config)` adds to the lines under the
-  looks (`WidgetMenuLines.StyleLines`: the Layout tab where a kind has looks, the Content tab where it has none) one card per
+  looks (`WidgetMenuLines.StyleLines`: the Layout tab) one card per
   group that has a part the look offers, in `PartGroup`'s order (Content, Details, Progress, Controls: one closed set for every
   widget, its words and glyphs `PartGroups`'), each part a switch named by the table. No widget builds a part's switch by
   hand. The item lists keep their one reorderable checklist of parts (`ItemMenuLines.Parts`, [S-16672], [S-16950]) over the
@@ -11894,7 +11894,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
 - **[S-11757]** *(Retired 2026-11-17 with the groups: no member is entered, [S-2450].)*
 
 Needs a live pass: a shared line's write reaching every selected widget at once (a place found, a toggle, a typed
-host, a drive, a span) and the cards following; Mixed turning into one value on a pick; the Settings and
+host, a drive, a span) and the cards following; Mixed turning into one value on a pick; the Content, Layout and
 Appearance tabs by the pointer and the keys; a lookup (a place, a symbol) asked once on the page of several.
 
 **Ready-made groups.** A ready-made group is a recipe that places several widgets, touching, so a first

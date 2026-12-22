@@ -612,10 +612,13 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
 - **The selection's page** ([S-2340]..[S-2343]): selecting widgets adds their entry to the bar ("Clock",
   "2 × Clock", "3 widgets") and opens its flyout once per selection, when the pointer lets go of the widget
   (a click, the end of a drag or resize; never over a widget still moving): a header card (the kind's tile, the
-  name, Cut / Copy / Remove), then two tabs ([S-2345], `SelectionPage.Tabs`, the one tab component
-  `PageTabButton`): Settings (What it shows) and Appearance. Every option a widget has lives
+  name, Cut / Copy / Remove), then three tabs ([S-2345], [S-19920], `SelectionPage.Tabs`, the one tab component
+  `PageTabButton`; `SelectionTab.Settings` and `.Style` in code): **Content** (What it shows), **Layout** (a list config's,
+  `IListLayout`, dropdown "List type" first where it offers two kinds or more, any other styled kind's looks as pictures;
+  then the kind's lines, `ListLayoutLines` for a list, and the widget's own layout lines; "Background", Card or Transparent,
+  last on every page, [S-20051]) and **Appearance**. Every option a widget has lives
   there; there is no widget settings page ([S-6536]): its module's `MenuLines(WidgetMenuLines, config)` adds
-  `Lines` and `StyleLines` (under the Style picker, what `config.Offers` says the look draws) as `SettingsLine`s, the
+  `Lines` (Content) and `StyleLines` (Layout: what `config.Offers` says the look draws) as `SettingsLine`s, the
   settings pages' one row model (the pure SDK's `SettingsLines`; `ItemMenuEntry` is the context menus' alone): `Toggle`,
   `Choice`, `Number`, `Slider`, `Colour`, `Fill`, `Submenu`, `Search`, `Command`, `Ask` (a `SettingsPrompt` carrying its
   `WidgetTextAsk`), `Confirm`, `Note`, `List` (its items dragged or Ctrl+Up/Down to reorder), `PickFolder`, a link row

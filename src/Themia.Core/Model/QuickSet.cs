@@ -74,7 +74,7 @@ public sealed record QuickSetOffer(
     /// <summary>[S-6007] The Style choice shows.</summary>
     public bool HasStyle => StyleKind is not null;
 
-    /// <summary>[S-2378] The selection has looks to choose: a style, or its single item's base. The page's Style tab shows.</summary>
+    /// <summary>[S-2378] The selection has looks to choose: a style, or its single item's base. The page's Layout tab shows.</summary>
     public bool HasLooks => HasStyle || BaseKind is not null;
 
     /// <summary>Whether the group shows at all.</summary>

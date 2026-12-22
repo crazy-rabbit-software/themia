@@ -60,10 +60,10 @@ public sealed class WidgetMenuLines
     /// <summary>[S-3746] Say the lines as built are out of date: the host builds them again.</summary>
     public void Outdate() => Outdated?.Invoke();
 
-    /// <summary>The menu's first level, after Style.</summary>
+    /// <summary>The widget's own lines, on the Content tab.</summary>
     public List<SettingsLine> Lines { get; } = [];
 
-    /// <summary>[S-3735] On the first level right under the Style line, in its section: the options only the current look draws with.</summary>
+    /// <summary>[S-3735] On the Layout tab, under the looks' pictures or a list's List type and over Background: the options only the current look draws with.</summary>
     public List<SettingsLine> StyleLines { get; } = [];
 
     /// <summary>Store a change made to the config in place.</summary>

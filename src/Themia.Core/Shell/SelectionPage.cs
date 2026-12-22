@@ -29,10 +29,10 @@ public enum SelectionSection
 /// </summary>
 public enum SelectionTab
 {
-    /// <summary>Settings: What it shows, For all of them.</summary>
+    /// <summary>Content: What it shows, For all of them.</summary>
     Settings,
 
-    /// <summary>[S-2378] Style: the looks to choose, second (owner, 2026-12-11: "style should be the second tab").</summary>
+    /// <summary>[S-2378] [S-19920] Layout: the looks to choose or the list type, what the one held draws, Background; second (owner, 2026-12-11: "style should be the second tab").</summary>
     Style,
 
     /// <summary>Appearance: the Appearance section alone.</summary>
@@ -60,7 +60,7 @@ public sealed record SharedRow(SharedSetting Setting, IReadOnlyList<string> Hold
 public sealed record SelectionModel(SelectionKind Kind, QuickSetOffer Offer, IReadOnlyList<SharedRow> Shared)
 {
     /// <summary>
-    /// [S-2379] Several widgets of one kind whose look is their item's base: that shared setting, which their Style tab sets
+    /// [S-2379] Several widgets of one kind whose look is their item's base: that shared setting, which their Layout tab sets
     /// (never among <see cref="Shared"/> as well); null otherwise.
     /// </summary>
     public SharedRow? BaseRow { get; init; }
@@ -123,7 +123,7 @@ public static class SelectionPage
             return new SelectionModel(SelectionKind.One, offer, []);
         }
 
-        // [S-2379] Their look, the item base, stands on the Style tab: one setting, one place ([S-3590]).
+        // [S-2379] Their look, the item base, stands on the Layout tab: one setting, one place ([S-3590]).
         var shared = Shared(widgets);
         var looks = offer.BaseKind is null ? null : shared.FirstOrDefault(r => r.Setting == SharedSettings.ItemBase);
         return new SelectionModel(SelectionKind.Several, offer, [.. shared.Where(r => r != looks)]) { BaseRow = looks };

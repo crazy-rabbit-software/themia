@@ -19,13 +19,13 @@ using P = Themia.Sdk.Kit.ShellMetrics.Page;
 namespace Themia.App.Shell;
 
 /// <summary>
-/// [S-2380] What the Style tab's pictures are drawn on: the display's size (the cards are sized on its grid) and the design as
+/// [S-2380] What the Layout tab's pictures are drawn on: the display's size (the cards are sized on its grid) and the design as
 /// it stands (the cards are drawn in it). Null on a page built without a display (a test's): the looks are named, not pictured.
 /// </summary>
 internal sealed record StyleGround(ScreenMetrics Metrics, Func<DesignState> Design);
 
 /// <summary>
-/// [S-2378] [S-2380] The Style tab's pictures (owner, 2026-12-11, WR-74: "should show a preview of how the style would look for
+/// [S-2378] [S-2380] The Layout tab's pictures (owner, 2026-12-11, WR-74: "should show a preview of how the style would look for
 /// the specific widget"): every look the widget offers as a real card of it (<see cref="WidgetCard"/> on a
 /// <see cref="PreviewCardHost"/>, its sample shown by <see cref="SampleCards"/>, the sample PC's readings through its own
 /// <see cref="SampleWorld"/>), each at its look's natural size on the display's grid, scaled down as one into a fixed cell

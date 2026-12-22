@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Themia.Widget.Folder.Tests;
 
-/// <summary>[S-1337] [S-4121] The Folder widget's options on its page: what each style draws under Style, the folder picked or typed.</summary>
+/// <summary>[S-1337] [S-4121] The Folder widget's options on its page: what each kind of list draws on the Layout tab, the folder picked or typed.</summary>
 public sealed class FolderPropertiesMenuTests
 {
     private int _saves;

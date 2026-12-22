@@ -15,12 +15,12 @@ using Themia.Sdk.WinUI.Parts;
 namespace Themia.Widget.Calendar;
 
 /// <summary>
-/// [S-7513] The calendar's options, all on its page ([S-3719]): under Style only what the
-/// style uses ([S-3601], [S-6070]: the week's first column and length, the agenda's range and
+/// [S-7513] The calendar's options, all on its page ([S-3719]): on the Layout tab only what the
+/// kind uses ([S-3601], [S-6070]: the week's first column and length, the agenda's range and
 /// length); then Appearance ([S-3723]), every calendar widget's accounts and calendars with their
 /// colours ([S-561], the SDK's <see cref="OfficeMenuLines"/>) and, after a divider, birthdays while
 /// a chosen account has contacts ([S-575]). The week start is every widget's regional setting
-/// ([S-3770]): a style laid out in weeks (month, week, year) links to it under Style ([S-3749]),
+/// ([S-3770]): a style laid out in weeks (month, week, year) links to it on the Layout tab ([S-3749]),
 /// never sets its own. It has no settings page.
 /// </summary>
 internal static class CalendarMenu
