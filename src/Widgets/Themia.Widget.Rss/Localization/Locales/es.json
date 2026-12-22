@@ -9,5 +9,6 @@
   "widgetsC.rss.settings.add.title": "Añadir una fuente",
   "widgetsC.rss.settings.source.label": "Mostrar origen",
   "widgetsC.rss.settings.preview.label": "Mostrar vista previa",
-  "widgetsC.rss.settings.date.label": "Mostrar fecha"
+  "widgetsC.rss.settings.date.label": "Mostrar fecha",
+  "widgetsC.rss.menu.address": "Dirección"
 }

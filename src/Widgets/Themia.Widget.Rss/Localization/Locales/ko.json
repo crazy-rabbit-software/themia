@@ -9,5 +9,6 @@
   "widgetsC.rss.settings.add.title": "피드 추가",
   "widgetsC.rss.settings.source.label": "출처 표시",
   "widgetsC.rss.settings.preview.label": "미리 보기 표시",
-  "widgetsC.rss.settings.date.label": "날짜 표시"
+  "widgetsC.rss.settings.date.label": "날짜 표시",
+  "widgetsC.rss.menu.address": "주소"
 }

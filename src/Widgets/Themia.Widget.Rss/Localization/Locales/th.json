@@ -9,5 +9,6 @@
   "widgetsC.rss.settings.add.title": "เพิ่มฟีด",
   "widgetsC.rss.settings.source.label": "แสดงแหล่งที่มา",
   "widgetsC.rss.settings.preview.label": "แสดงตัวอย่าง",
-  "widgetsC.rss.settings.date.label": "แสดงวันที่"
+  "widgetsC.rss.settings.date.label": "แสดงวันที่",
+  "widgetsC.rss.menu.address": "ที่อยู่"
 }

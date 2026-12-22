@@ -9,5 +9,6 @@
   "widgetsC.rss.settings.add.title": "Ajouter un flux",
   "widgetsC.rss.settings.source.label": "Afficher la source",
   "widgetsC.rss.settings.preview.label": "Afficher l’aperçu",
-  "widgetsC.rss.settings.date.label": "Afficher la date"
+  "widgetsC.rss.settings.date.label": "Afficher la date",
+  "widgetsC.rss.menu.address": "Adresse"
 }

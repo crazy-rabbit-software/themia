@@ -9,5 +9,6 @@
   "widgetsC.rss.settings.add.title": "Додати стрічку",
   "widgetsC.rss.settings.source.label": "Показувати джерело",
   "widgetsC.rss.settings.preview.label": "Показувати попередній перегляд",
-  "widgetsC.rss.settings.date.label": "Показувати дату"
+  "widgetsC.rss.settings.date.label": "Показувати дату",
+  "widgetsC.rss.menu.address": "Адреса"
 }

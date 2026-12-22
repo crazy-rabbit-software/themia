@@ -9,5 +9,6 @@
   "widgetsC.rss.settings.add.title": "Een feed toevoegen",
   "widgetsC.rss.settings.source.label": "Bron weergeven",
   "widgetsC.rss.settings.preview.label": "Voorbeeld weergeven",
-  "widgetsC.rss.settings.date.label": "Datum weergeven"
+  "widgetsC.rss.settings.date.label": "Datum weergeven",
+  "widgetsC.rss.menu.address": "Adres"
 }

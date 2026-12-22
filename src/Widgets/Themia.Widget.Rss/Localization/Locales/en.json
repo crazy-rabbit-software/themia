@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["rss.head.headlines", "widgetsC.rss.menu.changeAddress"],
+  "$englishOnly": ["rss.head.headlines"],
   "widgetsA.catalog.feed.label": "Feed",
   "widgetsA.catalog.feed.description": "Headlines from the feeds you choose",
   "widgetsC.rss.untitled": "(untitled)",
@@ -11,7 +11,7 @@
   "widgetsC.rss.settings.source.label": "Show source",
   "widgetsC.rss.settings.preview.label": "Show preview",
   "widgetsC.rss.settings.date.label": "Show date",
-  "widgetsC.rss.menu.changeAddress": "Change address…",
+  "widgetsC.rss.menu.address": "Address",
   "rss.head.headlines": {
     "one": "{count} headline",
     "other": "{count} headlines"

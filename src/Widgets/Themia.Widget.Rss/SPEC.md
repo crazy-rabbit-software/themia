@@ -71,11 +71,14 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   headline (it was the last one for Up and Left, `ItemCursor`'s answer; now the one every list
   gives).
 
+- **[S-20398]** **An address is typed in its row** (WR-128; the box of root [S-20126]): a feed's own, and under the feeds an
+  empty one that adds what it is given. An address already in the list is not added again: a box keeps what it holds on Enter
+  and once more as it is left. Test `RssMenuTests.S20398_`.
 - **[S-7510]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
   settings page is gone). The Content tab: **Feeds**, the menu's editable list ([S-3729]): a
-  feed's line is its address without the scheme, dragged to reorder ([S-3732]), its submenu Change address… and
-  Remove; Add… asks for an address; both are checked by `WebInput` as they are typed (the trust
-  boundary: refused with the reason, never repaired, trimmed when given), and Add… is greyed at 12.
+  feed's line is its address without the scheme, dragged to reorder ([S-3732]), its submenu its Address and
+  Remove; the box Add a feed under them takes another's ([S-20398]); both are checked by `WebInput` as they are typed (the trust
+  boundary: refused with the reason, never repaired, trimmed when given), and Add a feed is greyed at 12, saying the list is full.
   Its parts `source`, `preview` (hidden on a new card) and `date` stand in the Layout tab's Details card under its Density ([S-19003], [S-20012]: Show
   source, Show preview, Show date; `RssConfig.Shows`, the kit's fields, follows from them). Nothing
   else stands under the feeds ([S-20014]). How often the

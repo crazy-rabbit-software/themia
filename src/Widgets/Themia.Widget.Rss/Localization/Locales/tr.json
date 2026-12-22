@@ -9,5 +9,6 @@
   "widgetsC.rss.settings.add.title": "Akış ekle",
   "widgetsC.rss.settings.source.label": "Kaynağı göster",
   "widgetsC.rss.settings.preview.label": "Önizlemeyi göster",
-  "widgetsC.rss.settings.date.label": "Tarihi göster"
+  "widgetsC.rss.settings.date.label": "Tarihi göster",
+  "widgetsC.rss.menu.address": "Adres"
 }
