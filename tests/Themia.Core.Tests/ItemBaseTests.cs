@@ -289,6 +289,21 @@ public sealed class ItemBaseTests
         Assert.Equal((248.0, 300.0), (plain[0].Width, plain[1].Right));
     }
 
+    [Theory]
+    [InlineData(2, 3, 2, 3)] // the subject over its own preview: the account
+    [InlineData(4, 3, 3, 2)] // the account up over the preview: the subject
+    [InlineData(0, 5, 0, 4)]
+    [InlineData(5, 0, 4, 0)]
+    [InlineData(1, 1, 1, 1)]
+    [InlineData(3, 0, 0, 0)] // a detail has no place
+    [InlineData(0, 9, 0, 0)]
+    public void S20115_a_move_over_a_details_row_is_a_move_between_parts(int from, int to, int partFrom, int partTo)
+        => Assert.Equal((partFrom, partTo), ItemOrder.PartMove([true, true, true, false, true, true], from, to));
+
+    [Fact]
+    public void S20115_a_detail_on_the_last_row_leaves_the_last_part_last()
+        => Assert.Equal((0, 1), ItemOrder.PartMove([true, true, false], 0, 2));
+
     [Fact]
     public void S16950_the_parts_stand_in_the_users_order_and_never_all_left_out()
     {

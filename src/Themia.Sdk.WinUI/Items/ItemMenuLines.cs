@@ -9,6 +9,9 @@ using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.Sdk.WinUI.Items;
 
+/// <summary>[S-20115] A kind's own detail as a row of the parts' checklist, under the part whose slot its words stand in (<see cref="ItemMenuLines.Details"/>).</summary>
+public readonly record struct ItemDetailRow(ItemPart In, SettingsItem Line);
+
 /// <summary>[S-16671] One item a list's checklist names: its id, its name, its glyph.</summary>
 public readonly record struct ItemChoice(string Id, string Name, string Glyph);
 
@@ -84,10 +87,11 @@ public static class ItemMenuLines
     /// <summary>
     /// [S-16672] [S-16950] The parts an item shows, together in one section: the kind's parts as one checklist in the parts' order
     /// (ticked shown; dragged or Ctrl+Up/Down to order them: a table's columns). A part left out takes no room and is not
-    /// drawn. A kind's own pieces beside the slots are its details, on the Layout tab's cards ([S-19010]), never lines here.
+    /// drawn. A kind's own pieces beside the slots are its details, on the Layout tab's cards ([S-19010]), or rows here where
+    /// the kind gives them (<paramref name="details"/>, [S-20115]): each right under its part wherever that stands, no place of its own.
     /// </summary>
     /// <param name="title">The checklist's own words; null for "Each item shows" (a table's: <see cref="Columns"/>).</param>
-    public static SettingsLine Parts(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null, string? title = null)
+    public static SettingsLine Parts(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null, string? title = null, IReadOnlyList<ItemDetailRow>? details = null)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
@@ -95,9 +99,13 @@ public static class ItemMenuLines
         name ??= ItemParts.Name;
 
         var ordered = ItemOrder.Parts(offered, config.PartOrder).ToList();
+
+        // [S-20115] The rows as they stand: each part, then its details. A place on the page is a row's, the order the parts' alone.
+        var rows = ordered.SelectMany(part => (details ?? []).Where(d => d.In == part).Select(d => (Part: part, Detail: (SettingsItem?)d.Line)).Prepend((part, null))).ToList();
         void Move(int from, int to)
         {
-            if (from < 0 || from >= ordered.Count || to < 0 || to >= ordered.Count || from == to)
+            (from, to) = ItemOrder.PartMove([.. rows.Select(r => r.Detail is null)], from, to);
+            if (from == to)
             {
                 return;
             }
@@ -108,19 +116,21 @@ public static class ItemMenuLines
             config.PartOrder = [.. ordered];
         }
 
-        var lines = new List<SettingsLine>(ordered.Count);
-        for (var i = 0; i < ordered.Count; i++)
+        var lines = new List<SettingsLine>(rows.Count);
+        for (var i = 0; i < rows.Count; i++)
         {
-            var part = ordered[i];
-            var shown = Themia.Sdk.Parts.PartRules.Shows(config, part);
-            var flip = menu.Command(null, name(part), () => Themia.Sdk.Parts.PartRules.Set<ItemPart, ItemParts>(config, part, !shown));
-            var moved = new Action<int, int>((from, to) => menu.Command(null, name(part), () => Move(from, to)).Run());
-            lines.Add(new SettingsItem($"part:{part}", name(part), null,
-            [
-                new SettingsTool("show", shown ? Glyphs.Checked : Glyphs.Unchecked, Str.Items_Show.Text(), SettingsToolKey.None) { Run = flip.Run },
-            ])
+            var (part, detail) = rows[i];
+            if (detail is not null)
             {
-                Order = new SettingsOrder(i, ordered.Count, moved),
+                lines.Add(detail);
+                continue;
+            }
+
+            var shown = Themia.Sdk.Parts.PartRules.Shows(config, part);
+            var moved = new Action<int, int>((from, to) => menu.Command(null, name(part), () => Move(from, to)).Run());
+            lines.Add(Shown(menu, $"part:{part}", name(part), shown, () => Themia.Sdk.Parts.PartRules.Set<ItemPart, ItemParts>(config, part, !shown)) with
+            {
+                Order = new SettingsOrder(i, rows.Count, moved),
             });
         }
 
@@ -128,11 +138,39 @@ public static class ItemMenuLines
     }
 
     /// <summary>
+    /// [S-20115] A kind's own details as rows of the parts' checklist (owner, 2026-12-22, WR-139: "for the mail the Details preview
+    /// should go into the each item shows section."), in place of the Details card: those the look offers now, named by
+    /// the kind's table, set by the parts' one rule.
+    /// </summary>
+    /// <param name="slot">The part whose slot a detail's words stand in; its row stands right under that part's.</param>
+    public static IReadOnlyList<ItemDetailRow> Details<TDetail, TTable>(WidgetMenuLines menu, Themia.Sdk.Parts.IHasDetails<TDetail> config, Func<TDetail, ItemPart> slot)
+        where TDetail : struct, Enum
+        where TTable : Themia.Sdk.Parts.IPartTable<TDetail>
+    {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(slot);
+        return [.. Themia.Sdk.Parts.PartRules.All<TDetail>().Where(config.Offers).Select(detail =>
+        {
+            var shown = Themia.Sdk.Parts.PartRules.Shows(config, detail);
+            return new ItemDetailRow(slot(detail), Shown(menu, $"detail:{detail}", TTable.Name(detail), shown,
+                () => Themia.Sdk.Parts.PartRules.Set<TDetail, TTable>(config, detail, !shown)));
+        })];
+    }
+
+    /// <summary>A checklist's row: its name with its box at its end, ticked while shown.</summary>
+    private static SettingsItem Shown(WidgetMenuLines menu, string key, string name, bool shown, Action flip)
+        => new(key, name, null,
+        [
+            new SettingsTool("show", shown ? Glyphs.Checked : Glyphs.Unchecked, Str.Items_Show.Text(), SettingsToolKey.None) { Run = menu.Command(null, name, flip).Run },
+        ]);
+
+    /// <summary>
     /// [S-19902] A table's item style is its columns (owner, 2026-12-22, WR-117: "select the item style, like Icon only, etc...
     /// (or the columns that are shown for example)"): the parts' checklist under the table's own word, "Columns".
     /// </summary>
-    public static SettingsLine Columns(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null)
-        => Parts(menu, config, offered, name, Str.Items_Columns.Text());
+    public static SettingsLine Columns(WidgetMenuLines menu, IItemParts config, IReadOnlyList<ItemPart> offered, Func<ItemPart, string>? name = null, IReadOnlyList<ItemDetailRow>? details = null)
+        => Parts(menu, config, offered, name, Str.Items_Columns.Text(), details);
 
     /// <summary>
     /// [S-19902] A grid's item style, the desktop's icon layouts (WR-117: "the item style, like Icon only"): the icon with its
