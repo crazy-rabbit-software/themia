@@ -64,7 +64,7 @@ internal static class RowFrame
                 glyph.Foreground = ThemeBrush.Of("SystemFillColorCriticalBrush", Colors.IndianRed);
             }
 
-            var slot = IconSlot(icon);
+            var slot = IconSlot(icon, row.Disabled);
             slot.HorizontalAlignment = HorizontalAlignment.Left;
             grid.Children.Add(slot);
         }
@@ -102,12 +102,21 @@ internal static class RowFrame
     /// was built at, anything larger still scaled down into the slot, never cut by it. A widget's entries build their glyph
     /// for a menu (<c>ItemMenu.IconFor</c>: WinUI's FontIcon at its 20, which a menu's own icon slot scales); a fixed 16 box
     /// cut it 4 off its end and 2 off its top and foot (owner, 2026-11-19: "in the settings pages the icons show clipped").
+    /// [S-20127] <paramref name="greyed"/>, it is dimmed with its row's words: a glyph in their colour, a picture faded.
     /// </summary>
-    public static Viewbox IconSlot(UIElement icon)
+    public static Viewbox IconSlot(UIElement icon, bool greyed = false)
     {
         if (icon is FontIcon glyph)
         {
             glyph.FontSize = P.IconGlyph;
+            if (greyed)
+            {
+                glyph.Foreground = ThemeBrush.Of("TextFillColorDisabledBrush", Colors.Gray);
+            }
+        }
+        else if (greyed)
+        {
+            icon.Opacity = P.GreyedOpacity;
         }
 
         if (icon is FrameworkElement shaped)

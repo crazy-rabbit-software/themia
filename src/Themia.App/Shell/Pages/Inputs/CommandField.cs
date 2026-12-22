@@ -49,7 +49,7 @@ internal static class CommandField
     /// </summary>
     public static Button FootButton(PageRow row)
     {
-        var ink = row.Danger ? ThemeBrush.Of("SystemFillColorCriticalBrush", Colors.IndianRed) : ShellBrush.Of(ShellRole.AccentText);
+        var ink = row.Disabled ? ThemeBrush.Of("TextFillColorDisabledBrush", Colors.Gray) : row.Danger ? ThemeBrush.Of("SystemFillColorCriticalBrush", Colors.IndianRed) : ShellBrush.Of(ShellRole.AccentText);
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space2 };
         if (row.Icon?.Invoke() is { } icon)
         {
@@ -58,7 +58,7 @@ internal static class CommandField
                 glyph.Foreground = ink;
             }
 
-            content.Children.Add(IconSlot(icon));
+            content.Children.Add(IconSlot(icon, row.Disabled));
         }
 
         var words = Fluent.Text(FamilyType.Body);
@@ -86,11 +86,6 @@ internal static class CommandField
             ToolTipService.SetToolTip(button, value);
         }
 
-        if (row.Disabled)
-        {
-            words.Foreground = ThemeBrush.Of("TextFillColorDisabledBrush", Colors.Gray);
-        }
-
         button.Click += (_, _) => Do(row.Run);
         return button;
     }
@@ -104,7 +99,7 @@ internal static class CommandField
         var button = RowButton(beside, beside.Text, null, beside.Run, row.Key + "#beside");
         if (beside.Icon?.Invoke() is { } icon)
         {
-            ((StackPanel)button.Content).Children.Insert(0, IconSlot(icon));
+            ((StackPanel)button.Content).Children.Insert(0, IconSlot(icon, beside.Disabled));
         }
 
         return Lay(row, button, row.Caption);
