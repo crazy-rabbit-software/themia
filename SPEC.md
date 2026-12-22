@@ -16476,6 +16476,26 @@ of files. like all pptx files for example."). The query is the SDK's (`Themia.Sd
 - **[S-20261]** The query (`FileQuery.Create`): at most 12 folders, each a full path by the Folder's own rule (`FolderPath`),
   a folder within another left out where the folders below are looked in too (its files would stand twice); null while it
   lacks a folder or a pattern. Queries that find the same have one key, whatever their order and case, and share one search.
+- **[S-20262]** Bounded (`FileQueryLimits`): 20,000 folders read and 5,000 files held at most; a search that ends at one says
+  so (`FileQueryResult.Capped`), so a list never passes for whole when it is not. Tests `FileQueryWalkTests.S20262_`.
+- **[S-20263]** One search (Core's `FileQueryWalk`), off the UI thread and cancelled between two entries: breadth first, so
+  what is near is found before a bound is hit. A folder that cannot be read is counted and passed by; a folder of the query's
+  own that is not there is counted apart. A folder that leads somewhere else (a junction, a symbolic link) is not followed; a
+  cloud folder, a reparse point with no target, is. Hidden files and folders are left out unless the query asks for them.
+  **File and folder names are the user's: the log gets numbers and an exception's type, never a name, a path or a message.**
+  Tests `FileQueryWalkTests.S20263_`.
+- **[S-20264]** The searches shared and kept up to date (`IWidgetHost.Folders.Find`, `IFileQuery`; Core's `FileQueryPool`,
+  the app's `FileQueries` over `FolderWatch`): one search for every widget that asks for the same, begun with the first and let
+  go with the last, one at a time, once more for what changed during it. The folders are followed (change notifications, only
+  for the names that match, and for folders moved in or out) from before they are read. A file come, gone or renamed is
+  searched for at once where the last search read at most 200 folders, else at the widget's next tick (30 s); one only written
+  waits for the tick; nothing changed, nothing is read. A query one of whose folders cannot be followed (some network shares,
+  a folder that is not there, one that went) is searched again every 5 minutes at a tick, and followed again from then. The
+  card menu's Refresh searches at once. No clock of its own. Tests `FileQueryPoolTests`.
+
+  Windows' own index is not used for it: the fence's search reads it ([S-13023], `FileSearch`, COM through function pointers,
+  so AOT is no hindrance), but the index covers only what the user lets it (a folder outside it would look empty), lags behind
+  the disk, says neither whether it is whole nor that it was cut, and its read cannot be cancelled while it waits.
 
 ## Recycle Bin (RECYCLE-BIN)
 

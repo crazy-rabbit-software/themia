@@ -24,11 +24,24 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
     private readonly Action _changed;
     private readonly DispatcherQueue _queue;
     private readonly FileSystemWatcher? _watcher;
-    private int _pending;
-    private int _disposed;
 
-    private FolderWatch(string path, Action changed, DispatcherQueue queue, bool subfolders, bool namesOnly)
+    /// <summary>[S-20264] What a file being written calls, where that is not what one arriving or going does.</summary>
+    private readonly Action? _written;
+    private int _pending;
+    private int _pendingWritten;
+    private int _disposed;
+    private readonly bool _subfolders;
+
+    /// <summary>[S-20264] The log names no folder: a query's are nobody's but the user's.</summary>
+    private readonly bool _unnamed;
+
+    private volatile bool _watching;
+
+    private FolderWatch(string path, Action changed, DispatcherQueue queue, bool subfolders, NotifyFilters notify, IReadOnlyList<string>? names = null, bool unnamed = false, Action? written = null)
     {
+        _subfolders = subfolders;
+        _unnamed = unnamed;
+        _written = written;
         _path = path;
         _changed = changed;
         _queue = queue;
@@ -40,33 +53,42 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
             _watcher = new FileSystemWatcher(path)
             {
                 IncludeSubdirectories = subfolders,
-                // [S-3410] A reader that only lists names (the gallery) is not woken by a file
-                // being written, only by one arriving, going or being renamed.
-                NotifyFilter = namesOnly
-                    ? NotifyFilters.FileName | NotifyFilters.DirectoryName
-                    : NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size
-                        | NotifyFilters.LastWrite | NotifyFilters.Attributes,
+                NotifyFilter = notify,
                 InternalBufferSize = 64 * 1024,
             };
+
+            foreach (var name in names ?? [])
+            {
+                _watcher.Filters.Add(name);
+            }
 
             _watcher.Changed += OnEvent;
             _watcher.Created += OnEvent;
             _watcher.Deleted += OnEvent;
             _watcher.Renamed += OnEvent;
             _watcher.Error += OnError;
+            _watching = true;
             _watcher.EnableRaisingEvents = true;
-            Watching = true;
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or PlatformNotSupportedException)
         {
-            Log.Warn(Scope, $"cannot watch '{path}'; falling back to the timer", ex);
+            _watching = false;
+            if (_unnamed)
+            {
+                Log.Warn(Scope, $"cannot watch a query's folder: {ex.GetType().Name}; it is read on the timer");
+            }
+            else
+            {
+                Log.Warn(Scope, $"cannot watch '{path}'; falling back to the timer", ex);
+            }
+
             _watcher?.Dispose();
             _watcher = null;
         }
     }
 
     /// <summary>Whether change notifications are arriving; false means the caller should poll.</summary>
-    public bool Watching { get; }
+    public bool Watching => _watching;
 
     /// <summary>Watch <paramref name="path"/>; <paramref name="changed"/> runs on the calling (UI) thread.</summary>
     /// <param name="subfolders">The folders below it too.</param>
@@ -76,43 +98,85 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
         ArgumentNullException.ThrowIfNull(changed);
         var queue = DispatcherQueue.GetForCurrentThread()
             ?? throw new InvalidOperationException("FolderWatch must start on a thread with a dispatcher queue");
-        return new FolderWatch(path, changed, queue, subfolders, namesOnly);
+
+        // [S-3410] A reader that only lists names (the gallery) is not woken by a file
+        // being written, only by one arriving, going or being renamed.
+        var notify = namesOnly
+            ? NotifyFilters.FileName | NotifyFilters.DirectoryName
+            : NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size
+                | NotifyFilters.LastWrite | NotifyFilters.Attributes;
+        return new FolderWatch(path, changed, queue, subfolders, notify);
     }
 
-    private void OnEvent(object sender, FileSystemEventArgs e) => Post();
+    /// <summary>
+    /// [S-20264] Watch a query's folder for the files whose names match <paramref name="names"/>, arriving, going or renamed
+    /// (<paramref name="changed"/>) and being written (<paramref name="written"/>); both run on <paramref name="queue"/>'s
+    /// thread. Any thread.
+    /// </summary>
+    public static FolderWatch OfFiles(string path, Action changed, Action written, DispatcherQueue queue, bool subfolders, IReadOnlyList<string> names)
+        => new(path, changed, queue, subfolders, NotifyFilters.FileName | NotifyFilters.Size | NotifyFilters.LastWrite, names, unnamed: true, written);
 
-    private void OnError(object sender, ErrorEventArgs e)
-    {
-        // An overflowed buffer lost events: one reload sees whatever they were.
-        Log.Debug(Scope, $"watcher error on '{_path}': {e.GetException().Message}");
-        Post();
-    }
+    /// <summary>[S-20264] Watch a query's folder for the folders below it alone. Any thread.</summary>
+    public static FolderWatch OfFolders(string path, Action changed, DispatcherQueue queue)
+        => new(path, changed, queue, subfolders: true, NotifyFilters.DirectoryName, unnamed: true);
 
-    private void OnOperation(IReadOnlyList<string> folders)
+    private void OnEvent(object sender, FileSystemEventArgs e)
     {
-        if (folders.Any(folder => FileDrops.SamePath(folder, _path)))
+        if (_written is not null && e.ChangeType == WatcherChangeTypes.Changed)
+        {
+            Post(ref _pendingWritten, DeliverWritten);
+        }
+        else
         {
             Post();
         }
     }
 
-    private void Post()
+    private void OnError(object sender, ErrorEventArgs e)
     {
-        if (Volatile.Read(ref _disposed) != 0 || Interlocked.Exchange(ref _pending, 1) != 0)
+        // An overflowed buffer lost events: one reload sees whatever they were. Any other error (the folder went, the
+        // share dropped) ends the notifications.
+        var error = e.GetException();
+        if (error is not InternalBufferOverflowException)
+        {
+            _watching = false;
+        }
+
+        Log.Debug(Scope, _unnamed ? $"watcher error on a query's folder: {error.GetType().Name}" : $"watcher error on '{_path}': {error.Message}");
+        Post();
+    }
+
+    private void OnOperation(IReadOnlyList<string> folders)
+    {
+        if (folders.Any(folder => _subfolders ? FileDrops.IsWithin(folder, _path) : FileDrops.SamePath(folder, _path)))
+        {
+            Post();
+        }
+    }
+
+    private void Post() => Post(ref _pending, Deliver);
+
+    private void Post(ref int pending, DispatcherQueueHandler deliver)
+    {
+        if (Volatile.Read(ref _disposed) != 0 || Interlocked.Exchange(ref pending, 1) != 0)
         {
             return;
         }
 
-        if (!_queue.TryEnqueue(DispatcherQueuePriority.Low, Deliver))
+        if (!_queue.TryEnqueue(DispatcherQueuePriority.Low, deliver))
         {
             // The UI thread is shutting down; nothing will draw the change anyway.
-            Interlocked.Exchange(ref _pending, 0);
+            Interlocked.Exchange(ref pending, 0);
         }
     }
 
-    private void Deliver()
+    private void Deliver() => Deliver(ref _pending, _changed);
+
+    private void DeliverWritten() => Deliver(ref _pendingWritten, _written!);
+
+    private void Deliver(ref int pending, Action changed)
     {
-        Interlocked.Exchange(ref _pending, 0);
+        Interlocked.Exchange(ref pending, 0);
 
         if (Volatile.Read(ref _disposed) != 0)
         {
@@ -121,7 +185,7 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
 
         try
         {
-            _changed();
+            changed();
         }
         catch (Exception ex)
         {

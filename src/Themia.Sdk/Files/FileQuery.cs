@@ -183,3 +183,25 @@ public readonly record struct FileQueryLimits(int Folders, int Files)
 {
     public static FileQueryLimits Default { get; } = new(20_000, 5_000);
 }
+
+/// <summary>
+/// [S-20264] A query being answered (<c>IFolders.Find</c>): what was found last, kept up to date until it is disposed. Widgets
+/// asking for the same share one search. UI thread.
+/// </summary>
+public interface IFileQuery : IDisposable
+{
+    /// <summary>What the last search found; null before the first one ended.</summary>
+    FileQueryResult? Current { get; }
+
+    /// <summary>A search is running.</summary>
+    bool Busy { get; }
+
+    /// <summary>The last search failed as a whole, which a folder that could not be read is not (<see cref="FileQueryResult.Unreadable"/>).</summary>
+    bool Failed { get; }
+
+    /// <summary>Search again now, as the user asks: once more after a search that is running.</summary>
+    void Refresh();
+
+    /// <summary>The widget's own cadence: searches again where something is known to have changed, or cannot be known.</summary>
+    void Tick();
+}
