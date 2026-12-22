@@ -10,8 +10,8 @@ namespace Themia.Core.Tests;
 
 /// <summary>
 /// [S-2313] [S-2310] The edit bar's Views page as data: under "Your views" every view its own card (its mark, its name,
-/// where it is shown and its widgets under it, Duplicate and Delete at its head's end, dragged into order), opened its
-/// Name, Icon, Colour and Show on this display; then Add a view. No line acts on "the selected view". Every write goes
+/// where it is shown and its widgets under it, Show on this display, Duplicate and Delete at its head's end, dragged into
+/// order), opened its Name, Icon, Colour, Desktop icons and Layouts; then Add a view. No line acts on "the selected view". Every write goes
 /// through the host.
 /// </summary>
 [Collection(GlobalLocaleCollection.Name)]
@@ -148,16 +148,19 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S2313_opened_a_view_holds_name_icon_colour_and_show_on_this_display()
+    public void S2313_opened_a_view_holds_name_icon_colour_desktop_icons_and_its_layouts()
     {
-        var keys = Card(new FakeHost(), "work").Lines.Select(l => l is SettingsSeparator ? "-" : l.Key);
+        var host = new FakeHost();
+        string[] own = [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), ViewsMenu.Keys.DesktopIcons("work")];
 
-        // [S-19611] Then its Layouts: Work is still a design, so a note alone says when it gets one.
-        Assert.Equal(
-            [ViewsMenu.Keys.Name("work"), ViewsMenu.Keys.Icon("work"), ViewsMenu.Keys.Colour("work"), "-", ViewsMenu.Keys.DesktopIcons("work"), "-", ViewsMenu.Keys.Show("work"),
-                "-", ViewsMenu.Keys.Layouts("work"), ViewsMenu.Keys.Layouts("work") + "/unbound"],
-            keys);
-        Assert.DoesNotContain(Card(new FakeHost(), "work").Lines, l => l is SettingsSubmenu);
+        // [S-20336] Work is still a design: it has no layout, so no section for them.
+        Assert.Equal(own, Card(host, "work").Lines.Select(l => l.Key));
+
+        Layouts(host, wide: false);
+        Assert.Equal([.. own, ViewsMenu.Keys.Layouts("work")], Card(host, "work").Lines.Select(l => l.Key));
+
+        // [S-20335] No lone icon in the column its neighbours leave empty: the head shows the chosen one.
+        Assert.Null(In<SettingsIcon>(host, "work", ViewsMenu.Keys.Icon("work")).Glyph);
     }
 
     [Fact]
@@ -209,14 +212,15 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S2313_show_on_this_display_asks_the_host_and_is_greyed_where_it_is_shown()
+    public void S20334_show_on_this_display_is_the_heads_first_tool_greyed_where_it_is_shown()
     {
         var host = new FakeHost();
 
-        Assert.True(In<SettingsCommand>(host, "work", ViewsMenu.Keys.Show("work")).Disabled);
-        var home = In<SettingsCommand>(host, "home", ViewsMenu.Keys.Show("home"));
-        Assert.False(home.Disabled);
-        home.Run();
+        var work = Card(host, "work").Tools[0];
+        Assert.Equal((ViewsMenu.Keys.Show("work"), true, Str.SettingsPages_Views_ShownHereNow.Text()), (work.Key, work.Disabled, work.Name));
+        var home = Card(host, "home").Tools[0];
+        Assert.Equal((false, Str.SettingsPages_Views_ShowHere.Text()), (home.Disabled, home.Name));
+        home.Run!();
 
         Assert.Equal(["show home"], host.Log);
         Assert.Equal(0, host.Mutations);
@@ -228,15 +232,15 @@ public sealed class ViewsMenuTests
         var host = new FakeHost();
         var tools = Card(host, "work").Tools;
 
-        Assert.Equal([Glyphs.Duplicate, Glyphs.Delete], tools.Select(t => t.Glyph));
-        Assert.Equal([SettingsToolKey.None, SettingsToolKey.Delete], tools.Select(t => t.Shortcut));
+        Assert.Equal([Glyphs.Display, Glyphs.Duplicate, Glyphs.Delete], tools.Select(t => t.Glyph));
+        Assert.Equal([SettingsToolKey.None, SettingsToolKey.None, SettingsToolKey.Delete], tools.Select(t => t.Shortcut));
 
-        tools[0].Run!();
+        tools[1].Run!();
         Assert.Equal(["duplicate work"], host.Log);
 
         // [S-2351] Delete asks in place in the view's card: the tool carries its question and runs nothing of its own.
-        Assert.Null(tools[1].Run);
-        var asked = Assert.IsType<SettingsConfirm>(tools[1].Confirm);
+        Assert.Null(tools[2].Run);
+        var asked = Assert.IsType<SettingsConfirm>(tools[2].Confirm);
         Assert.True(asked.Danger);
         Assert.Contains("Work", asked.Question, StringComparison.Ordinal);
         Assert.Equal(["duplicate work"], host.Log);
@@ -251,7 +255,7 @@ public sealed class ViewsMenuTests
         var host = new FakeHost();
         host.State.Views.RemoveAll(v => v.Id != "work");
 
-        Assert.True(Card(host, "work").Tools[1].Disabled);
+        Assert.True(Card(host, "work").Tools[2].Disabled);
     }
 
     [Fact]
@@ -340,7 +344,7 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S5529_a_chosen_view_lists_the_desktops_items_to_tick_on_a_page_of_its_own()
+    public void S5529_a_chosen_view_lists_the_desktops_items_to_tick_a_step_in_under_the_choice()
     {
         const string Desk = @"C:\Users\a\Desktop\";
         var host = new FakeHost
@@ -356,11 +360,11 @@ public sealed class ViewsMenuTests
         work.DesktopIcons = ViewDesktopIcons.Chosen;
         work.Add(new WidgetInstance { Id = "z", Config = new DeskIconFake { Item = Desk + "z.txt" }, Rect = new FracRect(0, 0, 0.1, 0.1) });
 
-        var list = In<SettingsSubmenu>(host, "work", ViewsMenu.Keys.ChosenIcons("work"));
+        var list = In<SettingsTicks>(host, "work", ViewsMenu.Keys.ChosenIcons("work"));
 
-        Assert.True(list.Page);
+        Assert.True(list.Inset);
         Assert.Equal(Str.Desktop_ViewIcons_Count.Format(("shown", "1"), ("all", "3")), list.Value);
-        var ticks = list.Lines.Cast<SettingsToggle>().ToList();
+        var ticks = list.Lines;
         Assert.Equal(["This PC", "Projects", "z.txt"], ticks.Select(t => t.Text));
         Assert.Equal([false, false, true], ticks.Select(t => t.On));
         Assert.Equal(ViewsMenu.Keys.ChosenIcon("work", Desk + "Projects"), ticks[1].Key);
@@ -371,7 +375,7 @@ public sealed class ViewsMenuTests
 
         // Nothing on the desktop: one note says so.
         host.DesktopItems = [];
-        Assert.IsType<SettingsNote>(Assert.Single(In<SettingsSubmenu>(host, "work", ViewsMenu.Keys.ChosenIcons("work")).Lines));
+        Assert.True(In<SettingsNote>(host, "work", ViewsMenu.Keys.ChosenIcons("work")).Inset);
     }
 
     // ---- [S-19611] a view's layouts ------------------------------------------------------------------
@@ -399,11 +403,7 @@ public sealed class ViewsMenuTests
         return work;
     }
 
-    private static List<SettingsLine> LayoutLines(FakeHost host)
-    {
-        var lines = Card(host, "work").Lines.ToList();
-        return lines[(lines.FindIndex(l => l.Key == ViewsMenu.Keys.Layouts("work")) + 1)..];
-    }
+    private static IReadOnlyList<SettingsLine> LayoutLines(FakeHost host) => In<SettingsSubmenu>(host, "work", ViewsMenu.Keys.Layouts("work")).Lines;
 
     [Fact]
     public void S19611_a_layouts_name_is_its_size_in_dips_and_a_design_has_none()
@@ -441,15 +441,16 @@ public sealed class ViewsMenuTests
     }
 
     [Fact]
-    public void S19611_a_design_lists_no_layout_a_note_says_when_it_gets_one()
+    public void S20336_layouts_is_a_section_of_the_card_with_its_one_layout_or_how_many_at_its_end()
     {
         var host = new FakeHost();
-        host.Grids[Here] = Full;
+        Layouts(host, wide: false);
+        var one = In<SettingsSubmenu>(host, "work", ViewsMenu.Keys.Layouts("work"));
+        Assert.Equal((Str.SettingsPages_Layouts_Heading.Text(), "1,920 × 1,080", SettingsRowKind.Expander), (one.Text, one.Value, SettingsRows.KindOf(one)));
 
-        var note = Assert.IsType<SettingsNote>(Assert.Single(LayoutLines(host)));
-        Assert.Equal(Str.SettingsPages_Layouts_Unbound.Text(), note.Text);
-        var head = In<SettingsHeading>(host, "work", ViewsMenu.Keys.Layouts("work"));
-        Assert.Equal((Str.SettingsPages_Layouts_Heading.Text(), Glyphs.Grid), (head.Text, head.Glyph));
+        host = new FakeHost();
+        Layouts(host, wide: true);
+        Assert.Equal("2", In<SettingsSubmenu>(host, "work", ViewsMenu.Keys.Layouts("work")).Value);
     }
 
     [Fact]
@@ -482,7 +483,7 @@ public sealed class ViewsMenuTests
 
         // In the view's order (the order they were saved in): each its row, then its Remake from.
         Assert.Equal(
-            [ViewsMenu.Keys.Layout("work", Full), ViewsMenu.Keys.Remake("work", Full), ViewsMenu.Keys.Layout("work", Wide), ViewsMenu.Keys.Remake("work", Wide)],
+            [ViewsMenu.Keys.Layout("work", Full), ViewsMenu.Keys.Remake("work", Full, Wide), ViewsMenu.Keys.Layout("work", Wide), ViewsMenu.Keys.Remake("work", Wide, Full)],
             lines.Select(l => l.Key));
         var full = Assert.IsType<SettingsItem>(lines[0]);
         var wide = Assert.IsType<SettingsItem>(lines[2]);
@@ -496,12 +497,10 @@ public sealed class ViewsMenuTests
         Assert.True(delete.Confirm.Danger);
         delete.Confirm.Done();
 
-        // Remake from: a choice of the other saved layouts by name, none holding; a pick asks the host.
-        var remake = Assert.IsType<SettingsChoice>(lines[3]);
-        Assert.Equal(Str.SettingsPages_Layouts_Remake.Format(("size", "2,560 × 1,440")), remake.Text);
-        var from = Assert.Single(remake.Options);
-        Assert.Equal(("1,920 × 1,080", false), (from.Text, from.Holds));
-        from.Pick();
+        // [S-20336] Remake from: a command for each of the other saved layouts, a step in under the one it remakes.
+        var remake = Assert.IsType<SettingsCommand>(lines[3]);
+        Assert.Equal((Str.SettingsPages_Layouts_RemakeFrom.Format(("size", "1,920 × 1,080")), true), (remake.Text, remake.Inset));
+        remake.Run();
 
         Assert.Equal(["delete layout work 192x108", "remake work 256x144 from 192x108"], host.Log);
         Assert.Equal(0, host.Mutations);

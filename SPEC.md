@@ -2432,8 +2432,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20130]** **The guard of [S-20121]** (WR-128: "if possible create a test that ensures that all of them use reusable
   components"): `SettingsInputGuardTests` fails on an input control built anywhere in the sources but in `Shell/Pages/Inputs/`, and on
   a button built in the pages' own code. A widget's face is no settings surface (the SDK's `Bases/` and `Kit/`, a module's
-  `*View*.cs`, samples and previews). What still builds its own (the app-layout editor and its rows, the unplaced icons'
-  search, the gallery's two Debug tools) is a list that only shrinks.
+  `*View*.cs`, samples and previews). What still builds its own (the app-layout editor and its rows, the gallery's two
+  Debug tools) is a list that only shrinks.
 - **[S-20390]** **A metric drawn as a gauge has no Trend line** (owner, 2026-12-22, WR-136): the gauge draws no arrow, so the
   page does not ask for one; the trend chosen is kept for the other styles. Test `MetricFitTests.S20390_`.
 - **[S-20391]** **A single metric's graph is set where every graph's is** (WR-130): Chart type and the span stand on the Layout
@@ -2559,26 +2559,23 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   ("1,240 messages · 386 events") or Sign in again; **Sign out** its icon button, asked first in place in its card,
   [S-2351]). Opened: what holds
   against it and the way back in (the sign-in or the form, in the card), a reading per kind, the grant page, its
-  Nickname, how a sign-out went. "No account yet" where there is none. Under **Add an account** each way: "Add a
-  Microsoft account" a row that starts the browser's sign-in, its kinds under it ("Mail, Calendar, Contacts,
-  Tasks"), what it is doing under it; a password server's or a token's form a card of its fields, its kinds under
-  its name. Nothing is a page of its own.
+  Nickname, how a sign-out went. "No account yet" where there is none. Under **Add an account** each way in a card
+  named for its provider or server, its kinds under its name ("Mail, Calendar, Contacts, Tasks"), opening on the browser's
+  sign-in or the form's fields ([S-20337]). Nothing is a page of its own.
 - **[S-2313]** **Views** (Karpo's Layouts, `LayoutsRows`): under **Your views** every view in the user's order a card:
   its mark in its colour, its name, under it where it is shown ("Shown on this display, LG HDR WQHD"; "Not shown on a
-  display") and its widgets; at its head's end **Duplicate view** ([S-900]) and **Delete view** (Delete; asked first
+  display") and its widgets; at its head's end **Show on this display** ([S-20334]), **Duplicate view** ([S-900]) and **Delete view** (Delete; asked first
   with what goes with it, in place in its card, [S-2351]; greyed on the last view, [S-12]) and the grip ([S-901]: dragged or Ctrl+Up / Down,
   `AppHost.ReorderView`). Opened: **Name** (a text box, `ViewOps.Rename`, [S-1707]), **Icon** (the icon picker, its
   default the initials, [S-903]), **Colour** ([S-3810]), **Desktop icons** (All, Chosen, None; while Chosen the list of
-  the desktop's items to tick, [S-5529]), **Show on this display** (a command as the view bar's
-  chip, greyed where it is shown; which view a display shows is the Display page's setting, [S-2314]), then its
-  **Layouts** (each saved layout with Delete and Remake from, and the previews connected displays show, [S-19611]); Fit to
-  this display is gone ([S-19350] retired 2026-12-16). Then **Add a
+  the desktop's items to tick, [S-5529]), then its **Layouts** (each saved layout with Delete and Remake from, and the
+  previews connected displays show, [S-19611], [S-20336]); Fit to this display is gone ([S-19350] retired 2026-12-16). Then **Add a
   view** ([S-1065]). A view chip's View settings opens the page at that view's card ([S-3546]). Keys hold the ids
   (`view:<id>/name`).
 - **[S-2314]** **Display** (Karpo's Displays, `DisplayThing`): under **Displays** every connected display in Windows'
-  order, never moved, a card: its name, under it its resolution, its widget scale and the view it shows (or "Themia
-  is off here"), **This display** at its end on the page's own. Opened, everything of that display: **View** (each
-  view with its mark, [S-19]), **Show Themia here** ([S-845], [S-3545]), **Widget scale** ([S-850]) and its **View
+  order, never moved, a card: its name, under it its resolution (and "Themia is off here"), **This display** at its end on the
+  page's own ([S-20330]). Opened, everything of that display: **Show Themia here** ([S-845], [S-3545]), **View** (each
+  view with its mark, [S-19]), **Widget scale** ([S-850]) and its **View
   bar** ([S-3544]). Then under **All displays** what they share ([S-3545]). Every line names its display
   (`display:<id>/scale`); the host's writes take the display (`SetScale(displayId, …)`, `Show(displayId, …)`).
 - **[S-2315]** The **General** tab ([S-20310]): first the app's own rows, Start with Windows, the Language (a lookup), Pause
@@ -2745,13 +2742,35 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   folded again as the card closes, a tab changes or a sub-page opens); a way in to one (`Open`, a render's click)
   opens its card and unfolds it. A card's own lines carry no glyph of their setting (Karpo's §644), their names where
   their level's stand ([S-20120]); a mark of their own (a view's, `SettingsLine.Marked`, a colour, a picture, a file's icon) stays.
-- **[S-2349]** **The Display card in groups** (owner, 2026-11-19: "tidy up the displays configuration section in
-  general. right now there are a lot of settings that are just put one after another"; Karpo's §685 group heads):
-  opened, a display's own lines first (View, Show Themia here, Widget scale); then under a divider **View bar**, a
-  heading with its glyph (`SettingsHeading.Glyph`), its rows a step in (28, `ShellMetrics.Page.IndentStep`): Show the
-  view bar, Type, Labels, Position, Size; then **Views**, likewise: All views and each view's switch with its mark.
-  What only a shown bar draws (its type, labels, place, size and views) stands greyed while it is hidden. Tests
-  `DisplayMenuTests.S2349_`.
+- **[S-2349]** *(Retired by [S-20330]..[S-20333] (2026-12-22): a display's view bar is a switch with its rows a step in under it,
+  and the views on it a list of their own, no headings with a glyph and nothing greyed under them. A heading with a glyph
+  (`SettingsHeading.Glyph`) still sets the rows under it a step in, `ShellMetrics.Page.IndentStep`.)*
+- **[S-20330]** **The Displays page by levels** (owner, 2026-12-22, WR-138): a display's card is named by the display, its resolution
+  alone under it (with "Themia is off here" while it is), **This display** at its end on the page's own; neither its scale nor
+  its view is said there again, both stand in the card. Test `DisplayMenuTests.S20330_`.
+- **[S-20331]** **Show Themia here comes first**, because it decides everything under it: off, the card holds nothing else (what
+  was set is kept, and shown again once it is on). On the last display on it is greyed and says why. Test `DisplayMenuTests.S20331_`.
+- **[S-20332]** **The view bar is a switch that heads its rows**: on, its Type, Labels (not for a type that draws none,
+  [S-13401]), Position, Size and **Views on the bar** stand a step in under it; off, none of them is shown. Views on the bar
+  says "All views" or "2 of 5 views" at its end and opens in the card on **All views**, then a switch per view with its mark.
+  Tests `DisplayMenuTests.S20332_`.
+- **[S-20333]** **With one view nothing asks which view**: a display's View, Views on the bar and New displays show (and the heading
+  All displays over it) are shown from the second view on. Test `DisplayMenuTests.S20333_`.
+- **[S-20334]** **Show on this display is a tool on a view's head**, the first of the three: greyed on the view this display shows, its
+  name saying so. A command as the view bar's chip; which view a display shows is the Display page's setting ([S-2314]).
+  Test `ViewsMenuTests.S20334_`.
+- **[S-20335]** A view's **Icon** row has no icon in the icon column, which Name and Colour leave empty: the chosen icon stands at its end.
+- **[S-20336]** **Layouts is a section of the view's card**: its row says the one layout's name, or how many there are, and opens in the
+  card on them; a layout that can be remade from another has a command for each, "Remake from 2,560 × 1,440", a step in
+  under it, never a choice with nothing chosen. A design has no layout and no section. Test `ViewsMenuTests.S20336_`. A tool
+  that asks first inside an opened card leaves the card open (`PartField`).
+- **[S-20337]** **Every way to add an account is one kind of row**: a card named for its provider or server, what it brings under its
+  name, opening on its way in: the browser's sign-in a row with its command ("Sign in with the browser", "Sign in with a code"), a
+  form its fields; where a provider has a pasted token beside another way, **Paste a token** opens in the card on its form.
+  Test `SettingsMenuTests.S3553_`.
+- **[S-20338]** What **Set the server myself** brings (Server, Port, User name and the words about them) stands a step in under it.
+  **Port** is a number box from 1 to 65535 ([S-20123]) at 993 until another is given. Tests `SettingsMenuTests.S3554_`, `S20338_`.
+- **[S-20339]** The unplaced icons' search is the one search box ([S-13606]).
 - **[S-2370]** **A number without a natural range is a number box, a widget's too** (one with it a slider since 2026-12-22,
   [S-20123]; owner, 2026-11-19: "have you even compared the seetings in
   themia with those of karpo? the themia ones are miles behind. make sure that you put the features of the karpo settings
@@ -4082,18 +4101,18 @@ placed by), `Shell/DesktopWindow.ViewsMenu.cs`, `Shell/DesktopWindow.DisplayMenu
 - **[S-3542]** *(Retired by [S-2313]: a view's Name, Icon and Colour are in its own card; Duplicate and Delete are its head's icon buttons.)*
 - **[S-3549]** *(Retired by [S-2313]: Manage views is gone; every view is a card of the page, dragged by its grip or Ctrl+Up / Down, Add a view under them.)*
 - **[S-3543]** *(Retired by [S-2314] (2026-11-15): the Display page is every display's card; the view a display shows, its scale and its view bar are in its card.)*
-- **[S-3544]** A display's **view bar** ([S-906]), in that display's card under the heading **View bar**: **Show the
-  view bar**, **Type** (its style: Inline, Select, Dots, Previous and next, One button, [S-5400], [S-13400]), **Labels** (Icon and text, Icon only, Text only, [S-5405]),
-  **Position** (the eight anchors), **Size** (Medium, Large, Extra large), each standing open in the card; then under
-  the heading **Views** the views on the bar (`ViewBarRules.Offer`): **All views** (on while the bar offers every
+- **[S-3544]** A display's **view bar** ([S-906]), in that display's card: the switch **View bar**, and while it is on a step in
+  under it ([S-20332]) **Type** (its style: Inline, Select, Dots, Previous and next, One button, [S-5400], [S-13400]), **Labels**
+  (Icon and text, Icon only, Text only, [S-5405]), **Position** (the eight anchors), **Size** (Medium, Large, Extra large) and
+  **Views on the bar** (`ViewBarRules.Offer`): **All views** (on while the bar offers every
   view; switched off it keeps only the view that display shows, `ViewBarRules.SetAllVisible`), then a switch per view
   with its icon in its colour ([S-908]: the last one stays on; every switch is read back from what was stored). Each
   writes that display's `ViewBarSettings` in one change; the option that holds changes nothing ([S-3718]).
 - **[S-3545]** What every display shares, under **All displays**: **New displays show** ([S-847]): The last view
-  shown, or a view (each with its mark), stored with no relayout. Whether Themia is on a display is that display's
+  shown, or a view (each with its mark), stored with no relayout; not shown while there is one view ([S-20333]). Whether Themia is on a display is that display's
   card's **Show Themia here** ([S-845]), every connected display listed, switched off or not, so a display switched
   off (no surface, no bar) is switched back on from another's page; the last display on is greyed with "Themia has to
-  stay on at least one display" under it. Switching the page's own display off puts its flyout away first and runs
+  stay on at least one display". Switching the page's own display off puts its flyout away first and runs
   once the click has finished: the surface the click came from closes.
 - **[S-3546]** The ways in: the Display and Views entries, the surface menu ([S-1744]), and a view
   chip's **View settings** ([S-1708]: that view shown here, then the Views page open on this display).
@@ -4202,14 +4221,14 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's 
   sign-in that added it (the browser, a code), which replaces its sign-in in place, how it goes under
   the line; for a mail, calendar or contacts server **Sign in again ›**, that server's form ([S-3554]).
 - **[S-3553]** **Add an account** ([S-2312]): every offered provider ([S-3562]) with a sign-in of its own in its
-  place ([S-9910]: "Add a Microsoft account", what it brings under it), then the password servers' forms, each a
-  card: **Mail server (IMAP)**, **Calendar server (CalDAV)**, **Contacts server (CardDAV)**. A provider's line is its sign-in
-  ([S-1783]'s card, moved): a click starts it, the line greyed while it waits; under it what it is
+  place ([S-9910]), then the password servers' forms, each a
+  card ([S-20337]): **Microsoft**, **Mail server (IMAP)**, **Calendar server (CalDAV)**, **Contacts server (CardDAV)**. In a provider's
+  card stands its sign-in ([S-1783]'s card, moved): a click starts it, the line greyed while it waits; under it what it is
   doing with a ring ("Opening the browser…", "Waiting for the browser. Finish signing in there."; a
   device code's code with **Copy code** and **Open the page**, [S-9919]) and **Cancel**; once back,
   who it signed in ("Signed in to Microsoft as …") or why it did not, in the critical colour. A
-  provider this build cannot sign in to ([S-536]) is greyed, why under it. A provider that signs in
-  with a pasted token has a card of one masked field ([S-9915]); one with several ways a card of them. The browser opens only from a click; nothing is signed in from a widget.
+  provider this build cannot sign in to ([S-536]) is greyed and says why. A provider that signs in
+  with a pasted token alone has a card of one masked field ([S-9915]); one with several ways has them in its card. The browser opens only from a click; nothing is signed in from a widget.
 - **[S-3562]** A provider may be **held back** (`IProviderModule.Offered` false; `ProviderCatalog.Offered`
   is the rest): Add account has no line of it and a widget's Set up does not count what it feeds as
   something an account could bring ([S-1862]); nothing else knows. Its accounts already in
@@ -4256,10 +4275,10 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's 
 - **[S-3554]** The forms, a draft each (`AccountForm`, one per kind, the same wherever it is opened
   from, kept while menus come and go), each a level of one-row rows as Karpo's (§338): every field a
   row with its box at the line's end ([S-2302]), every letter written
-  into the form as it is typed: the mail server's **Email address**, **Password** (masked,
+  into the form as it is typed (the port's number once it is entered): the mail server's **Email address**, **Password** (masked,
   [S-3556]; under it "Some providers want an app password here" where Themia knows no provider for
-  the address), **Set the server myself** and, while it is on, **Server**, **Port** (empty for 993,
-  digits), **User name** ("Usually your address") and the note "IMAP over TLS", then **Nickname**
+  the address), **Set the server myself** and, while it is on, **Server**, **Port** (993 until another is given,
+  [S-20338]), **User name** ("Usually your address") and the note "IMAP over TLS", then **Nickname**
   ("Optional"); over them, what Themia found for the address ([S-522]: "Gmail: …" and its advice).
   Switched on, the server's fields start from what Themia knows for the address. A calendar or
   contacts server's: **User name** ("Often your email address"), **Password**, **Set the server
@@ -8204,14 +8223,13 @@ words are in `docs/WIDGET-RULES.md` WR-93..WR-97 (2026-12-16: "a layout is tied 
   display, or Preview's page for a preview) and words in the secondary colour between the problems' room and Add widget, laid as an entry
   (`BarPartKind.Layout`), never a button; its tooltip says what it means ("This screen size has its own layout"; "This
   screen size has no layout of its own yet. It shows one made from 2,560 × 1,440; your first change here saves it.").
-  Where the bar does not fit, these words go first ([S-2322]). A view's card on the **Views page** holds a group
-  **Layouts** after Show on this display (`ViewsMenu`, keys `view:<id>/layouts/<cols>x<rows>`): one row per saved layout
+  Where the bar does not fit, these words go first ([S-2322]). A view's card on the **Views page** holds the section
+  **Layouts** last ([S-20336], `ViewsMenu`, keys `view:<id>/layouts/<cols>x<rows>`): one row per saved layout
   in the view's order (the order they were saved in), its name and under it which connected displays show it now ("Shown
   on DELL U2723QE at 3,840 × 2,160", each by its name and resolution as the Display page says them; "No connected display
   has this size"), **Delete** at its end (asked first in place in the card, [S-2351], as a view's Delete; not offered on a
-  view's only layout), and under it **Remake <size> from** (a choice of the view's other saved layouts by name, offered
-  where it has one); then a row without commands for each size a connected display shows a preview of it at ("1,360 ×
-  760 · Preview from 1,920 × 1,080"); a design lists nothing, a note says it is made for the first display that shows it.
+  view's only layout), and under it a command **Remake from <size>** for each of the view's other saved layouts; then a row without commands for each size a connected display shows a preview of it at ("1,360 ×
+  760 · Preview from 1,920 × 1,080"); a design has no layout, so no section.
   The host's commands (`AppHost.DeleteLayout`, `AppHost.RemakeLayout` over `LayoutCommands.Delete` and `.Remake`) are one
   change each (`Mutate`, one undo step: Ctrl+Z brings a deleted layout back with its boxes and drawing order); a display
   of a deleted layout's size then shows a preview; a remade layout takes the fit from the other (`LayoutFit.Derive` on its
@@ -13607,7 +13625,7 @@ toolbar's snap switch. Rules in Core `ViewOps` and `ViewBarRules` (tests `ViewsT
   tooltip, its automation name the view's. A click shows its view; in edit mode a dot is a chip (dragged to reorder,
   right-clicked for the chip menu, [S-915], the keyboard of [S-1979]); outside edit mode a right-click lists every view
   on the bar by name ([S-5402]'s menu) to jump straight to one. The Labels setting does not apply (`UsesLabels`):
-  its row stands greyed while the type is Dots. Test `DisplayMenuTests.S13401_`.
+  its row is not shown while the type is Dots. Test `DisplayMenuTests.S13401_`.
 - **[S-13402]** **Previous and next**: the shown view between two arrow buttons. The arrows are subtle squares of the
   step (chevrons, mirrored in a right-to-left language) whose tooltips name the view they go to ("Next view: Home
   office"); the label between them is the raised control, labelled as the bar is ([S-5405]), its name cut to the room
@@ -14339,8 +14357,8 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   Chosen starts with none chosen. Tests `DesktopLayerTests.S5528_`.
 - **[S-5529]** **In the view's card** on the Views page ([S-2313], `ViewsMenu.DesktopIcons`): the choice **Desktop
   icons** (All, Chosen, None; `view:<id>/desktop-icons`), and while Chosen under it **Icons on this view** ("3 of 7"),
-  a page of its own behind a back head ([S-2303]) listing the desktop's items in `DesktopItemOrder`, each a switch with
-  its kind's glyph that shows it on this view or hides it (`view:<id>/chosen-icons/<key>`; "There's nothing on the
+  a searchable list a step in, opened in the card ([S-2352]), of the desktop's items in `DesktopItemOrder`, each ticked while
+  this view shows it (`view:<id>/chosen-icons/<key>`; "There's nothing on the
   desktop." with none). Rendered as `page-*-views-icons` and `-views-chosen` (`--render editbar --only pages`).
 - **[S-13015]** **One icon per item on a view** (the owner's report, 2026-11-19: "in one of my views some items are
   duplicated and move together"): a view never holds two icons of one desktop item, free or in a fence. Two item widgets of
