@@ -204,6 +204,22 @@ public sealed class PageNavigationTests
         Assert.Null(nav.Open);
     }
 
+    /// <summary>[S-20312] An import's question, asked once its file is read, stands in sight whichever tab was shown meanwhile.</summary>
+    [Fact]
+    public void S20312_a_question_asked_at_a_row_shows_the_tab_the_row_stands_on()
+    {
+        var nav = new PageNavigation();
+        nav.ChooseTab("first");
+
+        nav.AskAt(Page(), "look/reset");
+
+        Assert.Equal("second", nav.Tab);
+        Assert.True(nav.Asks.IsOpen("look/reset"));
+
+        nav.AskAt(Page(), "views/name");
+        Assert.Equal("first", nav.Tab);
+    }
+
     [Fact]
     public void S2328_a_click_reaching_a_picker_opens_its_card_and_unfolds_it_and_one_of_the_page_alone()
     {
