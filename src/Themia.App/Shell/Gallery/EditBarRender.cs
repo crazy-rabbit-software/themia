@@ -42,8 +42,7 @@ internal static partial class EditBarRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "editbar",
-        "<outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|select|marks|follow] [--case name] [--raster 100]",
-        "<outDir> [--theme light|dark] [--only bar|pages|appearance|display|views|select|marks|follow] [--case name] [--raster 100]",
+        "<outDir> [--theme light|dark] [--only bar|pages|general|appearance|display|views|select|marks|follow] [--case name] [--raster 100]",
         """
         the edit bar (editbar-*: nothing, one, several selected, problems, an entry open, Add widget lit, a preview's
         words (-preview), the layout's words gone first (-layout-narrow), narrow), placing [S-19611];
