@@ -28,20 +28,19 @@ public sealed class DetailHostTests
     }
 
     [Fact]
-    public void S2412_rows_and_sort_are_repaired()
+    public void S2411_an_unknown_sort_is_repaired()
     {
-        var config = new TopProcessesConfig { Rows = 400, SortBy = (ProcessSort)7 };
+        var config = new TopProcessesConfig { SortBy = (ProcessSort)7 };
 
-        Assert.Equal(2, config.Repair().Count);
-        Assert.Equal(Themia.Sdk.Kit.KitSizing.MaxRows, config.Rows);
+        Assert.Single(config.Repair());
         Assert.Equal(ProcessSort.Cpu, config.SortBy);
     }
 
     [Fact]
     public void S2400_every_detail_config_round_trips_through_the_state_file()
     {
-        var processes = (TopProcessesConfig)ConfigJson.Read("TopProcesses", """{ "kind": "topProcesses", "sortBy": "Memory", "rows": 10, "groupByName": false }""");
-        Assert.Equal((ProcessSort.Memory, 10, false), (processes.SortBy, processes.Rows, processes.GroupByName));
+        var processes = (TopProcessesConfig)ConfigJson.Read("TopProcesses", """{ "kind": "topProcesses", "sortBy": "Memory", "groupByName": false }""");
+        Assert.Equal((ProcessSort.Memory, false), (processes.SortBy, processes.GroupByName));
 
         var network = (Themia.Widget.NetworkFacts.NetworkMetricConfig)ConfigJson.Read("NetworkFacts", """{ "kind": "networkPublicAddress" }""");
         Assert.True(network.ShowsPublicAddress);

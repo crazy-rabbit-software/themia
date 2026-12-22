@@ -1,14 +1,16 @@
 using Themia.App.Shell;
 using Themia.Core.Model;
+using Themia.Core.Settings;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
 
 namespace Themia.Widget.TopProcesses;
 
 /// <summary>
-/// [S-9700] [S-9701] The top processes' options, all on its page ([S-3719]): Rank by ([S-2411]), the item list's (the parts,
-/// the gap or a table's column titles, Rows, [S-2412]) and Group by app ([S-2413]). No density: the style picker holds the
-/// looks. It has no settings page.
+/// [S-9700] [S-9701] The top processes' options, all on its page ([S-3719]): Rank by ([S-2411]), Group by app
+/// ([S-2413]) and the gap; on the Layout tab the kind of list and every list's lines under it ([S-19927]). It has no settings
+/// page.
 /// </summary>
 internal static class TopProcessesMenu
 {
@@ -21,6 +23,15 @@ internal static class TopProcessesMenu
             [(ProcessSort.Cpu, TopProcessesStr.Details_Settings_Processes_Sort_Cpu.Text()), (ProcessSort.Memory, TopProcessesStr.Details_Settings_Processes_Sort_Memory.Text())],
             config.SortBy, value => config.SortBy = value));
         menu.Lines.Add(menu.Toggle(Glyphs.Group, TopProcessesStr.Details_Settings_Processes_Group_Label.Text(), config.GroupByName, on => config.GroupByName = on));
-        ItemMenuLines.List(menu, config, TopProcessesRules.Parts, name: ItemMenuLines.DevicePartName);
+
+        // [S-16673] The gap between the processes; a table has none.
+        if (ItemLayout.TakesGap(config.Style))
+        {
+            menu.Lines.Add(SettingsLine.Separator);
+            menu.Lines.Add(ItemMenuLines.Gap(menu, config.Gap, value => config.Gap = value));
+        }
+
+        // [S-19927] The Layout tab: every list's.
+        ListLayoutLines.Add(menu, config, TopProcessesRules.Parts, ItemMenuLines.DevicePartName);
     }
 }

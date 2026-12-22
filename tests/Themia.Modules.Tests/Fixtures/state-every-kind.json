@@ -950,11 +950,13 @@
             "kind": "topProcesses",
             "sortBy": "Cpu",
             "groupByName": true,
-            "rows": 5,
             "gap": 0,
             "hiddenParts": [],
             "partOrder": [],
             "style": "list",
+            "density": "Regular",
+            "iconLayout": "Below",
+            "iconSize": "Medium",
             "columnTitles": true
           }
         },

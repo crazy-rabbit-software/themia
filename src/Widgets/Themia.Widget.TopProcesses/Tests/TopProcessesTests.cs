@@ -42,47 +42,59 @@ public sealed class TopProcessesTests
     public void S9700_S9701_it_ranks_by_processor_groups_shows_five_in_the_list_and_a_clone_keeps_everything()
     {
         var config = new TopProcessesConfig();
-        Assert.Equal((ProcessSort.Cpu, 5, true, ItemStyle.List), (config.SortBy, config.Rows, config.GroupByName, config.Style));
+        Assert.Equal((ProcessSort.Cpu, 5, true, ItemStyle.List, ItemDensity.Regular), (config.SortBy, ((ICardRows)config).NaturalItems, config.GroupByName, config.Style, config.Density));
         Assert.Empty(config.Repair());
 
-        var set = new TopProcessesConfig { SortBy = ProcessSort.Memory, Rows = 10, GroupByName = false, Gap = 1, Style = ItemStyle.Table, ColumnTitles = false, HiddenParts = [ItemPart.Bar], PartOrder = [ItemPart.End, ItemPart.Title] };
+        var set = new TopProcessesConfig { SortBy = ProcessSort.Memory, GroupByName = false, Gap = 1, Style = ItemStyle.Grid, Density = ItemDensity.Compact, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, ColumnTitles = false, HiddenParts = [ItemPart.Bar], PartOrder = [ItemPart.End, ItemPart.Title] };
         var copy = Assert.IsType<TopProcessesConfig>(set.Clone());
-        Assert.Equal((set.SortBy, set.Rows, set.GroupByName, set.Gap, set.Style, set.ColumnTitles), (copy.SortBy, copy.Rows, copy.GroupByName, copy.Gap, copy.Style, copy.ColumnTitles));
+        Assert.Equal((set.SortBy, set.GroupByName, set.Gap, set.Style, set.ColumnTitles), (copy.SortBy, copy.GroupByName, copy.Gap, copy.Style, copy.ColumnTitles));
+        Assert.Equal((set.Density, set.IconLayout, set.IconSize), (copy.Density, copy.IconLayout, copy.IconSize));
+        Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
         Assert.Equal(set.HiddenParts, copy.HiddenParts);
         Assert.Equal(set.PartOrder, copy.PartOrder);
         Assert.NotSame(set.HiddenParts, copy.HiddenParts);
     }
 
     [Fact]
-    public void S9701_an_unknown_sort_and_rows_out_of_range_are_repaired_loudly()
+    public void S9701_S19974_an_unknown_sort_and_density_are_repaired_loudly()
     {
-        var config = new TopProcessesConfig { Rows = 400, SortBy = (ProcessSort)7 };
+        var config = new TopProcessesConfig { Density = (ItemDensity)9, SortBy = (ProcessSort)7 };
 
         Assert.Equal(2, config.Repair().Count);
-        Assert.Equal(20, config.Rows);
+        Assert.Equal(ItemDensity.Regular, config.Density);
         Assert.Equal(ProcessSort.Cpu, config.SortBy);
     }
 
     [Fact]
-    public void S9701_it_offers_the_item_bases_styles_and_no_density()
+    public void S9701_S19974_it_offers_the_kinds_of_list_the_density_a_lists_alone()
     {
-        IStyled styled = new TopProcessesConfig();
+        var config = new TopProcessesConfig();
+        IStyled styled = config;
 
-        Assert.Equal(ItemStyles.All.Select(s => s.Value), styled.Styles.Select(s => s.Value));
-        Assert.IsNotAssignableFrom<IListDensity>(new TopProcessesConfig());
+        Assert.Equal(ItemStyles.Kinds.Select(s => s.Value), styled.Styles.Select(s => s.Value));
+        Assert.True(((IListDensity)config).OffersDensity);
+        config.Style = ItemStyle.Grid;
+        Assert.False(((IListDensity)config).OffersDensity);
     }
 
     [Fact]
-    public void S9701_its_sizing_is_the_drive_lists_in_every_arrangement_with_its_rows()
+    public void S9701_S19974_its_rows_are_the_drive_lists_a_new_card_five_of_them()
     {
         var drives = ModuleCatalog.Of(new WidgetId("drives"));
-        foreach (var style in ItemStyles.All.Select(s => (ItemStyle)s.Value))
+        foreach (var style in ItemStyles.Kinds.Select(s => (ItemStyle)s.Value))
         {
-            var processes = Kind.SizingOf(new TopProcessesConfig { Style = style, Rows = 4 });
-            var disks = drives.SizingOf(new DrivesConfig { Style = style, Rows = 4 });
+            var processes = Kind.SizingOf(new TopProcessesConfig { Style = style });
             Assert.Empty(processes.Problems());
-            Assert.Equal(disks.Natural, processes.Natural);
-            Assert.Equal(disks.Min, processes.Min);
+            Assert.Equal(drives.SizingOf(new DrivesConfig { Style = style }).Min, processes.Min);
+        }
+
+        Assert.Equal((300.0, 300.0), Natural(ItemStyle.List));
+        Assert.Equal((240.0, 200.0), Natural(ItemStyle.Grid));
+        Assert.Equal((400.0, 100.0), Natural(ItemStyle.RowList));
+        static (double, double) Natural(ItemStyle style)
+        {
+            var natural = Kind.SizingOf(new TopProcessesConfig { Style = style }).Natural;
+            return (natural.Width, natural.Height);
         }
     }
 
