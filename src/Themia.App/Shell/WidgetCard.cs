@@ -1084,6 +1084,22 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         icon.DragOut(e.GetCurrentPoint(_view));
     }
 
+    /// <summary>[S-20221] Escape while the move is held: everything back where it was, the pointer let go, and its release does nothing.</summary>
+    internal void GiveUpMove()
+    {
+        if (!_dragging || _activeHandle is not null)
+        {
+            return;
+        }
+
+        // First: letting the pointer go is heard as the move's end, which lands it.
+        _dragging = false;
+        _narrowOnRelease = false;
+        _host.CancelMove(this);
+        ReleasePointerCaptures();
+        _host.PressEnded(this);
+    }
+
     /// <summary>
     /// [S-2008] The pointer for the card's move: taken from every element inside that holds it (a button holds it from its
     /// press: the card's capture would fail and the press end as the button's click, a toggle flipped by a drag), then
@@ -1185,8 +1201,17 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         ShowMoveOpacity();
     }
 
-    /// <summary>[S-78] [S-13046] Faded going to another display, a ghost where it lands, else whole.</summary>
-    private void ShowMoveOpacity() => Opacity = _leaving ? 0.35 : _ghost ? SelectionLook.Landing : 1.0;
+    /// <summary>[S-20220] While a move carries it over a fence that would not show it there (a row it scrolls to): not drawn, still the move's.</summary>
+    public void SetTucked(bool tucked)
+    {
+        _tucked = tucked;
+        ShowMoveOpacity();
+    }
+
+    private bool _tucked;
+
+    /// <summary>[S-78] [S-13046] Faded going to another display, a ghost where it lands, else whole; [S-20220] nothing where the fence would not show it.</summary>
+    private void ShowMoveOpacity() => Opacity = _tucked ? 0 : _leaving ? 0.35 : _ghost ? SelectionLook.Landing : 1.0;
 
     /// <summary>[S-13046] Where the pointer pressed the card, in its parent's (the surface's widget layer's) DIPs.</summary>
     internal Point PressPoint => _dragStartPoint;

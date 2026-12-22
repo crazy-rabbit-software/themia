@@ -1,0 +1,200 @@
+using Themia.Core.Desktop;
+using Themia.Core.Geometry;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Items;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>
+/// [S-20220]..[S-20224] What a fence shows while icons are held over it (owner, 2026-12-22: "reordering should be smoothly and
+/// immeadiate preview when dragging"): the drop's own answer, asked before the drop, nothing written.
+/// </summary>
+public sealed class FencePreviewTests
+{
+    private const string Desk = @"C:\Users\a\Desktop\";
+
+    private static readonly ScreenMetrics Screen = new(1536, 864);
+
+    private static readonly GridSpace Grid = GridGeometry.GridDims(Screen);
+
+    private static readonly (double W, double H) Box = DesktopGrid.IconSize(DesktopCell.Grid(DesktopIconSize.Medium, DesktopIconLayout.Below), Screen);
+
+    private static WidgetInstance Icon(string name, FracRect rect) => new() { Id = "icon-" + name, Config = new DeskIconFake { Item = Desk + name }, Rect = rect };
+
+    /// <summary>A view with one fence holding a, b, c, ... and the free icons x, y and z beside it, laid.</summary>
+    private static (ViewLayout Layout, WidgetInstance Fence, FenceFake Config) Made(ItemStyle kind, bool transparent, int count, int scroll = 0, DesktopIconSize size = DesktopIconSize.Medium)
+    {
+        var view = ViewState.Create("Home", Grid);
+        var config = new FenceFake { Items = [.. Enumerable.Range(0, count).Select(i => Desk + (char)('a' + i))], Style = kind, IconSize = size, Scroll = scroll };
+        var fence = new WidgetInstance { Id = "fence", Config = config, Rect = new FracRect(40.0 / Grid.Cols, 5.0 / Grid.Rows, 0.32, 0.45) };
+        if (transparent)
+        {
+            fence.Background = FillChoice.Transparent();
+        }
+
+        view.Add(fence);
+        view.AddRange(Enumerable.Range(0, count).Select(i => Icon(((char)('a' + i)).ToString(), default)));
+        for (var i = 0; i < 3; i++)
+        {
+            view.Add(Icon("xyz"[i].ToString(), new FracRect(5.0 / Grid.Cols, (5.0 / Grid.Rows) + (i * Box.H), Box.W, Box.H)));
+        }
+
+        var layout = view.OnlyLayout();
+        DesktopFences.Lay(layout, Screen);
+        return (layout, fence, config);
+    }
+
+    private static string Id(string name) => "icon-" + name;
+
+    /// <summary>The held icon over the fence's place <paramref name="slot"/>, the others of <paramref name="names"/> moved with it as a block.</summary>
+    private static Dictionary<string, FracRect> Over(ViewLayout layout, WidgetInstance fence, FenceFake config, int slot, params string[] names)
+    {
+        var cells = FenceCells.Of(fence, config, Screen).Clamped(config.Items.Count);
+        var held = layout.Find(Id(names[0]))!.Rect;
+        var moving = names.Select(Id).ToHashSet(StringComparer.Ordinal);
+        var at = DesktopFences.DropCell(layout, FenceCells.Cell(cells, slot), Screen, moving);
+        return names.ToDictionary(Id, n => layout.Find(Id(n))!.Rect is var r ? r with { X = r.X + at.X - held.X, Y = r.Y + at.Y - held.Y } : default, StringComparer.Ordinal);
+    }
+
+    private static FencePreview? Preview(ViewLayout layout, Dictionary<string, FracRect> landed, string held)
+        => DesktopFences.Preview(FenceIndex.Of(layout), landed, Id(held), Screen, Box);
+
+    public static TheoryData<ItemStyle, bool, int, string> Moves()
+    {
+        var moves = new TheoryData<ItemStyle, bool, int, string>();
+        foreach (var kind in new[] { ItemStyle.Grid, ItemStyle.List, ItemStyle.RowList })
+        {
+            foreach (var transparent in new[] { false, true })
+            {
+                foreach (var scroll in new[] { 0, 1 })
+                {
+                    foreach (var names in new[] { "c", "e", "x", "cd", "xy", "xc" })
+                    {
+                        moves.Add(kind, transparent, scroll, names);
+                    }
+                }
+            }
+        }
+
+        return moves;
+    }
+
+    [Theory]
+    [MemberData(nameof(Moves))]
+    public void S20220_a_held_move_shows_exactly_what_the_drop_gives(ItemStyle kind, bool transparent, int scroll, string names)
+    {
+        var shown = FenceCells.Of(Made(kind, transparent, 14, scroll).Fence, new FenceFake { Style = kind }, Screen).Shown;
+        Assert.InRange(shown, 2, 40);
+        for (var place = 0; place < shown; place++)
+        {
+            var (layout, fence, config) = Made(kind, transparent, 14, scroll);
+            var slot = FenceCells.Of(fence, config, Screen).Clamped(14).First + place;
+            var landed = Over(layout, fence, config, slot, [.. names.Select(c => c.ToString())]);
+            var preview = Preview(layout, landed, names[..1])!;
+            Assert.Same(fence, preview.Target!.Value.Widget);
+
+            // Let go.
+            foreach (var (id, rect) in landed)
+            {
+                layout.Find(id)!.Rect = rect;
+            }
+
+            DesktopFences.Land(layout, [.. landed.Keys], Id(names[..1]), Screen, Box);
+            DesktopFences.Lay(layout, Screen);
+            var hidden = DesktopFences.Hidden(layout, Screen);
+
+            Assert.Equal(config.Items.Count, preview.Counts["fence"]);
+            Assert.Equal(landed.Keys.Order(), preview.Landed.Order());
+            foreach (var key in config.Items)
+            {
+                var icon = layout.Widgets.Single(w => w.Config is DeskIconFake f && f.Item == key);
+                if (icon.Id == Id(names[..1]) && hidden.Contains(icon.Id))
+                {
+                    // Scrolled out by the ones before it: while held it stays on the cell it is over.
+                    Assert.DoesNotContain(icon.Id, preview.Hidden);
+                    continue;
+                }
+
+                Assert.Equal(hidden.Contains(icon.Id), preview.Hidden.Contains(icon.Id));
+                Assert.True(Lattice.Same(icon.Rect, preview.Rects[icon.Id]), $"{icon.Id} at place {place}: shown at {preview.Rects[icon.Id]}, dropped at {icon.Rect}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S20220_the_others_make_room_and_a_fence_left_closes_up()
+    {
+        var (layout, fence, config) = Made(ItemStyle.Grid, false, 5);
+        var cells = FenceCells.Of(fence, config, Screen);
+
+        // d held over the first place: a, b and c step on, e stays.
+        var inside = Preview(layout, Over(layout, fence, config, 0, "d"), "d")!;
+        Assert.Equal([1, 2, 3, 0, 4], "abcde".Select(c => Enumerable.Range(0, 5).Single(i => Lattice.Same(inside.Rects[Id(c.ToString())], FenceCells.Cell(cells, i)))));
+
+        // a held off the fence: the others close up, a stands free in the desktop's box.
+        var away = new Dictionary<string, FracRect>(StringComparer.Ordinal) { [Id("a")] = layout.Find(Id("a"))!.Rect with { X = 5.0 / Grid.Cols, Y = 60.0 / Grid.Rows } };
+        var outside = Preview(layout, away, "a")!;
+        Assert.Null(outside.Target);
+        Assert.Empty(outside.Landed);
+        Assert.Equal(4, outside.Counts["fence"]);
+        Assert.True(Lattice.Same(outside.Rects[Id("b")], FenceCells.Cell(cells, 0)));
+        Assert.True(Lattice.Same(outside.Rects[Id("a")], away[Id("a")]));
+    }
+
+    [Fact]
+    public void S20221_a_held_move_writes_nothing()
+    {
+        var (layout, fence, config) = Made(ItemStyle.Grid, true, 6, size: DesktopIconSize.Large);
+        var items = config.Items.ToList();
+        var rects = layout.Widgets.ToDictionary(w => w.Id, w => w.Rect);
+
+        Preview(layout, Over(layout, fence, config, 1, "x", "c", "y"), "x");
+        Preview(layout, new(StringComparer.Ordinal) { [Id("a")] = new FracRect(0.02, 0.8, Box.W, Box.H) }, "a");
+
+        Assert.Equal(items, config.Items);
+        Assert.All(layout.Widgets, w => Assert.Equal(rects[w.Id], w.Rect));
+    }
+
+    [Fact]
+    public void S20220_a_standing_sort_and_a_search_are_shown_as_the_drop_leaves_them()
+    {
+        // Sorted by name: x held over the first place stands last, where the sort puts it.
+        var (layout, fence, config) = Made(ItemStyle.Grid, false, 3);
+        var cells = FenceCells.Of(fence, config, Screen);
+        var landed = Over(layout, fence, config, 0, "x");
+        var sorted = DesktopFences.Preview(FenceIndex.Of(layout), landed, Id("x"), Screen, Box, order: (_, items) => [.. items.Order(StringComparer.Ordinal)])!;
+        Assert.True(Lattice.Same(sorted.Rects[Id("x")], FenceCells.Cell(cells, 3)));
+        Assert.True(Lattice.Same(sorted.Rects[Id("a")], FenceCells.Cell(cells, 0)));
+
+        // A fence whose head searches takes no drop: neither shown nor dropped ([S-18810]).
+        var searched = new HashSet<string>(["fence"], StringComparer.Ordinal);
+        Assert.Null(DesktopFences.Preview(FenceIndex.Of(layout), landed, Id("x"), Screen, Box, searched)!.Target);
+        layout.Find(Id("x"))!.Rect = landed[Id("x")];
+        DesktopFences.Land(layout, [Id("x")], Id("x"), Screen, Box, searched: searched);
+        Assert.Equal(3, config.Items.Count);
+    }
+
+    [Fact]
+    public void S20224_a_row_is_carried_by_the_part_it_was_grabbed_at()
+    {
+        var row = new FracRect(20.0 / Grid.Cols, 30.0 / Grid.Rows, 60.0 / Grid.Cols, 4.0 / Grid.Rows);
+        foreach (var grab in new[] { 0.0, 0.1, 0.37, 0.5, 0.82, 1.0 })
+        {
+            var at = row.X + (grab * row.W);
+            var grip = DesktopFences.Grip(row, at, Box.W, Screen);
+
+            // An icon's width of the row, on the grid's lines, the pointer in it.
+            Assert.Equal(Box.W, grip.W, 9);
+            Assert.InRange(at, grip.X - 1e-9, grip.Right + 1e-9);
+            Assert.True(grip.X >= row.X - 1e-9 && grip.Right <= row.Right + 1e-9);
+            Assert.Equal(Math.Round(grip.X * Grid.Cols), grip.X * Grid.Cols, 6);
+            Assert.Equal((row.Y, row.H), (grip.Y, grip.H));
+        }
+
+        // A row no wider than an icon is itself.
+        Assert.Equal(row with { W = Box.W }, DesktopFences.Grip(row with { W = Box.W }, row.X, Box.W, Screen));
+    }
+}

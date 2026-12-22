@@ -260,6 +260,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         drag.Place = null;
 
         // [S-5546] The desktop's own icons where they would move: taken, with no mark and no caption.
+        ShowDeskDrag(moves ? local : null);
         if (moves)
         {
             var move = DesktopCommands.MoveEffect(drag.Allowed);
@@ -305,7 +306,17 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
     /// <summary>[S-5546] The desktop's own drag let go over empty desktop here: its icons' widgets move under the pointer, and no file does.</summary>
     private DropEffect MoveDeskItems(WidgetDrag drag, Point at)
     {
-        _host.MoveDeskDrag(this, at);
+        // [S-20223] The fences and the icons keep what they show of the drag until the drop is written and drawn.
+        LetGoFencing();
+        try
+        {
+            _host.MoveDeskDrag(this, at);
+        }
+        finally
+        {
+            EndDeskDrag();
+        }
+
         return DesktopCommands.MoveEffect(drag.Allowed);
     }
 
@@ -401,6 +412,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
     private void EndDrag()
     {
         HideDragPicture();
+        ShowDeskDrag(null);
         if (_drag is not { } drag)
         {
             return;

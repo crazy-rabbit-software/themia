@@ -8,6 +8,7 @@ using Themia.Core.Files;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Windows.Foundation;
@@ -63,7 +64,7 @@ internal sealed partial class AppHost : IDesktopFences
 
             foreach (var fence in view.Widgets.Select(w => w.Config).OfType<IHoldsDesktopItems>())
             {
-                if (fence.Sort is { } by && fence.Items.Count > 1 && Order(fence.Items, by) is var ordered && !ordered.SequenceEqual(fence.Items, DesktopItemKeys.Comparer))
+                if (Sorted(fence, fence.Items) is var ordered && !ordered.SequenceEqual(fence.Items, DesktopItemKeys.Comparer))
                 {
                     fence.Items = [.. ordered];
                 }
@@ -92,6 +93,26 @@ internal sealed partial class AppHost : IDesktopFences
 
     /// <summary>[S-19951] An icon is drawn in another look since the icons were last repainted (<see cref="DressIcons"/>).</summary>
     private bool _iconsRedressed;
+
+    /// <summary>[S-13013] <paramref name="items"/> as <paramref name="fence"/> keeps them: in its standing sort, or as they are.</summary>
+    private static IReadOnlyList<string> Sorted(IHoldsDesktopItems fence, IReadOnlyList<string> items)
+        => fence.Sort is { } by && items.Count > 1 ? Order(items, by) : items;
+
+    /// <summary>
+    /// [S-20220] What letting go on <paramref name="surface"/> of the widgets of <paramref name="landed"/> (id to where the move has
+    /// it) would give its fences, <paramref name="held"/> the one the pointer holds: the drop's own decision
+    /// (<see cref="DesktopFences.Preview"/>), read and never written. Null with no fence there or no icon moving.
+    /// </summary>
+    internal FencePreview? FencePreview(DesktopWindow surface, IReadOnlyDictionary<string, FracRect> landed, string? held)
+        => FencesOf(surface.Layout) is { HasFences: true } fences && surface.Metrics is { IsUsable: true } screen
+            ? DesktopFences.Preview(fences, landed, held, screen, DeskIconSize(screen), SearchedFences, FenceShows, Sorted)
+            : null;
+
+    /// <summary>[S-20222] What an icon held over <paramref name="fence"/> is drawn in: the fence's look on what its items stand on; over none the desktop's.</summary>
+    internal HeldIconLook HeldLook(FenceOn? fence)
+        => fence is { } on
+            ? new HeldIconLook(DesktopLook.Of(on.Fence), HostDesktopItems.SurfaceOf(ItemLook.OnFence(State.Design, on.Widget)))
+            : new HeldIconLook(DesktopLook.Desktop, null);
 
     /// <summary>[S-13013] A fence's standing sort: its items in the order of <paramref name="by"/>, by Core's one sort (<see cref="DesktopSort.Order"/>).</summary>
     private static IReadOnlyList<string> Order(IReadOnlyList<string> keys, DesktopSortBy by)

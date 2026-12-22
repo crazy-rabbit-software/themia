@@ -145,11 +145,12 @@ internal sealed class HostDesktopItems : IDesktopItems
     /// </summary>
     public IconSurface? GroundOf(string? widgetId)
     {
-        if (widgetId is null || !Fenced.TryGetValue(widgetId, out var ink))
-        {
-            return null;
-        }
+        return widgetId is not null && Fenced.TryGetValue(widgetId, out var ink) ? SurfaceOf(ink) : null;
+    }
 
+    /// <summary>[S-20214] [S-20222] What an icon stands on in a fence that draws its items in <paramref name="ink"/>.</summary>
+    internal static IconSurface SurfaceOf(FenceItemInk ink)
+    {
         var name = HexBrush.Of(ink.Text);
         return ink.Covers && HexColor.TryParse(ink.Fill, out var r, out var g, out var b)
             ? new IconSurface(HexBrush.Ink(new RgbColor(r, g, b)), HexBrush.Of(ink.Fill)!, name, ink.Radius)

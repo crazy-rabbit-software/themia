@@ -325,7 +325,7 @@ internal sealed partial class DesktopWindow
         ApplyPaintOrder(layout);
 
         // [S-13042] [S-13043] The icons a fence does not show now (scrolled away, rolled up) are drawn by no card.
-        var fenced = _host.FenceHidden(layout, Metrics);
+        var fenced = HiddenByFences(layout);
         foreach (var card in _cards)
         {
             card.Visibility = fenced.Contains(card.Model.Id) ? Visibility.Collapsed : Visibility.Visible;
@@ -341,6 +341,8 @@ internal sealed partial class DesktopWindow
             PositionCard(card, Standing(card));
         }
 
+        // [S-20220] A change drawn while icons are held: the move stands as it did, over what the state is now.
+        RestandMove();
         JoinCards();
 
         // [S-11890] The local grid's lines for this screen, drawn now so the first move draws nothing.

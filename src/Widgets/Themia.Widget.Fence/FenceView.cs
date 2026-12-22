@@ -36,7 +36,7 @@ namespace Themia.Widget.Fence;
 /// search's files, a picture's items); <c>.Drop.cs</c> drops of files into the fence.
 /// </para>
 /// </summary>
-internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidgetSurfaceAware, IWidgetContextActions, IWidgetTopEdge, IWidgetGrounds, IWidgetCorners
+internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidgetSurfaceAware, IWidgetContextActions, IWidgetTopEdge, IWidgetGrounds, IWidgetCorners, IWidgetHoldsIcons
 {
     private const string Scope = "fence";
 
@@ -451,7 +451,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         var all = ShownItems();
         var items = HeadSearch.Filter(all, Head.Query, item => [item.Name]);
         var total = Searches || _fixture.On ? all.Count : _config.Items.Count;
-        var count = Searches || _fixture.On ? items.Count : FoundCount();
+        var count = Searches || _fixture.On ? items.Count : _previewed ?? FoundCount();
 
         // [S-14315] The title bar is its display's title rows, never past the card's foot (the frame's rule).
         _frame.Band = Cells.Title;
@@ -471,8 +471,21 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         PaintCells();
     }
 
-    /// <summary>[S-10921] How many items the body lays now: what the search finds (all while nothing is typed).</summary>
-    private int LaidCount() => Searches || _fixture.On ? _shown.Count : FoundCount();
+    /// <summary>[S-10921] How many items the body lays now: what the search finds (all while nothing is typed), [S-20220] what a move held over it would leave.</summary>
+    private int LaidCount() => Searches || _fixture.On ? _shown.Count : _previewed ?? FoundCount();
+
+    /// <summary>[S-20220] How many items a move still held would leave in the fence; null while none does.</summary>
+    private int? _previewed;
+
+    /// <inheritdoc />
+    public void PreviewCount(int? count)
+    {
+        if (_previewed != count)
+        {
+            _previewed = count;
+            Render();
+        }
+    }
 
     /// <summary>[S-13040] The body's cells in its own DIPs, beside the title bar: whole icon boxes, from the scroll given.</summary>
     private FenceGrid.Layout CellLayout(int count, int scroll = 0)
@@ -561,9 +574,10 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
         while (_fills.Children.Count < boxes.Count)
         {
+            // In the tree first: painted outside it, a fill wears the app's layer until it loads, not this card's.
             var fill = new Grid();
-            ItemFill.Paint(fill, ItemRole.Row);
             _fills.Children.Add(fill);
+            ItemFill.Paint(fill, ItemRole.Row);
         }
 
         for (var i = 0; i < boxes.Count; i++)

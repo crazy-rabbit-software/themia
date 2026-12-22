@@ -22,11 +22,12 @@ internal sealed partial class DesktopWindow
     /// one it stands in now. Nothing while animations are off, or for a widget this surface does not draw. A glide still
     /// running was on its way to <paramref name="from"/>: the new one starts where that one stands.
     /// </summary>
-    internal void GlideCard(string widgetId, FracRect from)
+    /// <returns>Whether it glides; else the caller's card stands where it was put.</returns>
+    internal bool GlideCard(string widgetId, FracRect from)
     {
         if (_closed || !SystemMotion.AnimationsEnabled || CardFor(widgetId) is not { } card)
         {
-            return;
+            return false;
         }
 
         var start = _glides.TryGetValue(widgetId, out var running) ? GlideAt(running, from) : from;
@@ -36,7 +37,8 @@ internal sealed partial class DesktopWindow
         }
 
         _glides[widgetId] = (start, Stopwatch.GetTimestamp());
-        PositionCard(card, card.Model.Rect);
+        PositionCard(card, Standing(card));
+        return true;
     }
 
     /// <summary>[S-13028] Where a glide toward <paramref name="to"/> stands now.</summary>
@@ -68,7 +70,7 @@ internal sealed partial class DesktopWindow
 
             if (CardFor(id) is { } card)
             {
-                PositionCard(card, card.Model.Rect);
+                PositionCard(card, Standing(card));
             }
         }
 
