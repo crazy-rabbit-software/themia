@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Redarea a eșuat ({error})",
   "widgetsC.videoStream.playlistFailed": "Lista de redare nu a putut fi deschisă ({status})",
   "widgetsC.videoStream.removeCredentials": "Elimină numele de utilizator și parola",
-  "widgetsC.videoStream.settings.address.desc": "Un flux MJPEG, un instantaneu, MP4 sau HLS, prin http sau https",
   "widgetsC.videoStream.settings.address.label": "Adresă",
   "widgetsC.videoStream.settings.chip.label": "Cip de stare",
   "widgetsC.videoStream.settings.fit.crop": "Umplere și decupare",

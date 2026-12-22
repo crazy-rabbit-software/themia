@@ -28,7 +28,6 @@
   "widgetsC.videoStream.playbackFailed": "Playback failed ({error})",
   "widgetsC.videoStream.playlistFailed": "The playlist could not be opened ({status})",
   "widgetsC.videoStream.removeCredentials": "Remove the user name and password",
-  "widgetsC.videoStream.settings.address.desc": "An MJPEG stream, a snapshot, MP4 or HLS, over http or https",
   "widgetsC.videoStream.settings.address.label": "Address",
   "widgetsC.videoStream.settings.chip.label": "Status chip",
   "widgetsC.videoStream.settings.fit.crop": "Fill and crop",

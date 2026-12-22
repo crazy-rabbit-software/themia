@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "ಪ್ಲೇಬ್ಯಾಕ್ ವಿಫಲವಾಯಿತು ({error})",
   "widgetsC.videoStream.playlistFailed": "ಪ್ಲೇಲಿಸ್ಟ್ ತೆರೆಯಲು ಆಗಲಿಲ್ಲ ({status})",
   "widgetsC.videoStream.removeCredentials": "ಬಳಕೆದಾರ ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ತೆಗೆದುಹಾಕು",
-  "widgetsC.videoStream.settings.address.desc": "MJPEG ಸ್ಟ್ರೀಮ್, ಸ್ನ್ಯಾಪ್‌ಶಾಟ್, MP4 ಅಥವಾ HLS, http ಅಥವಾ https ಮೂಲಕ",
   "widgetsC.videoStream.settings.address.label": "ವಿಳಾಸ",
   "widgetsC.videoStream.settings.chip.label": "ಸ್ಥಿತಿ ಚಿಪ್",
   "widgetsC.videoStream.settings.fit.crop": "ತುಂಬಿಸಿ ಕತ್ತರಿಸು",

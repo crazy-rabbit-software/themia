@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Kunnawa ta kasa ({error})",
   "widgetsC.videoStream.playlistFailed": "Ba a iya buɗe jerin waƙoƙin ba ({status})",
   "widgetsC.videoStream.removeCredentials": "Cire sunan mai amfani da kalmar sirri",
-  "widgetsC.videoStream.settings.address.desc": "Rafin MJPEG, hoto, MP4 ko HLS, ta http ko https",
   "widgetsC.videoStream.settings.address.label": "Adireshi",
   "widgetsC.videoStream.settings.chip.label": "Alamar matsayi",
   "widgetsC.videoStream.settings.fit.crop": "Cika da yankewa",

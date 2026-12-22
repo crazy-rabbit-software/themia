@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "প্লেব্যাক ব্যর্থ ({error})",
   "widgetsC.videoStream.playlistFailed": "প্লেলিস্ট খোলা যায়নি ({status})",
   "widgetsC.videoStream.removeCredentials": "ইউজার নেম ও পাসওয়ার্ড সরান",
-  "widgetsC.videoStream.settings.address.desc": "http বা https-এর মাধ্যমে একটি MJPEG স্ট্রিম, স্ন্যাপশট, MP4 বা HLS",
   "widgetsC.videoStream.settings.address.label": "ঠিকানা",
   "widgetsC.videoStream.settings.chip.label": "অবস্থা চিপ",
   "widgetsC.videoStream.settings.fit.crop": "ভরান ও কাটুন",

@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "再生に失敗しました ({error})",
   "widgetsC.videoStream.playlistFailed": "プレイリストを開けませんでした ({status})",
   "widgetsC.videoStream.removeCredentials": "ユーザー名とパスワードを削除してください",
-  "widgetsC.videoStream.settings.address.desc": "MJPEG ストリーム、スナップショット、MP4、HLS (http または https)",
   "widgetsC.videoStream.settings.address.label": "アドレス",
   "widgetsC.videoStream.settings.chip.label": "状態チップ",
   "widgetsC.videoStream.settings.fit.crop": "全体に表示して切り取り",

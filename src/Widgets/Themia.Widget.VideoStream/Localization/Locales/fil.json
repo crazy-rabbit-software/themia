@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Nabigo ang playback ({error})",
   "widgetsC.videoStream.playlistFailed": "Hindi mabuksan ang playlist ({status})",
   "widgetsC.videoStream.removeCredentials": "Alisin ang user name at password",
-  "widgetsC.videoStream.settings.address.desc": "Isang MJPEG stream, snapshot, MP4 o HLS, sa http o https",
   "widgetsC.videoStream.settings.address.label": "Address",
   "widgetsC.videoStream.settings.chip.label": "Chip ng status",
   "widgetsC.videoStream.settings.fit.crop": "Punan at i-crop",

@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Odtwarzanie nie powiodło się ({error})",
   "widgetsC.videoStream.playlistFailed": "Nie można otworzyć listy odtwarzania ({status})",
   "widgetsC.videoStream.removeCredentials": "Usuń nazwę użytkownika i hasło",
-  "widgetsC.videoStream.settings.address.desc": "Strumień MJPEG, migawka, MP4 lub HLS, przez http lub https",
   "widgetsC.videoStream.settings.address.label": "Adres",
   "widgetsC.videoStream.settings.chip.label": "Znacznik stanu",
   "widgetsC.videoStream.settings.fit.crop": "Wypełnij i przytnij",

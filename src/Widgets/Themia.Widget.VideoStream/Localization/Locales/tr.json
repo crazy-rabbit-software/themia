@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Oynatma başarısız oldu ({error})",
   "widgetsC.videoStream.playlistFailed": "Çalma listesi açılamadı ({status})",
   "widgetsC.videoStream.removeCredentials": "Kullanıcı adını ve parolayı kaldırın",
-  "widgetsC.videoStream.settings.address.desc": "http veya https üzerinden bir MJPEG akışı, anlık görüntü, MP4 veya HLS",
   "widgetsC.videoStream.settings.address.label": "Adres",
   "widgetsC.videoStream.settings.chip.label": "Durum etiketi",
   "widgetsC.videoStream.settings.fit.crop": "Doldur ve kırp",

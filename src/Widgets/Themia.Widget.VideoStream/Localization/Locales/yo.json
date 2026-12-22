@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Ìṣiṣẹ́ kùnà ({error})",
   "widgetsC.videoStream.playlistFailed": "A kò lè ṣí àtòjọ ìṣiṣẹ́ náà ({status})",
   "widgetsC.videoStream.removeCredentials": "Yọ orúkọ oníṣe àti ọ̀rọ̀ aṣínà kúrò",
-  "widgetsC.videoStream.settings.address.desc": "Ìṣàn MJPEG, àwòrán àkókò kan, MP4 tàbí HLS, lórí http tàbí https",
   "widgetsC.videoStream.settings.address.label": "Àdírẹ́sì",
   "widgetsC.videoStream.settings.chip.label": "Àmì ipò",
   "widgetsC.videoStream.settings.fit.crop": "Kún un kí o sì gé e",

@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "ማጫወቱ አልተሳካም ({error})",
   "widgetsC.videoStream.playlistFailed": "አጫዋች ዝርዝሩ ሊከፈት አልቻለም ({status})",
   "widgetsC.videoStream.removeCredentials": "የተጠቃሚ ስሙንና የይለፍ ቃሉን ያስወግዱ",
-  "widgetsC.videoStream.settings.address.desc": "የMJPEG ዥረት፣ ቅጽበታዊ ፎቶ፣ MP4 ወይም HLS፣ በhttp ወይም https",
   "widgetsC.videoStream.settings.address.label": "አድራሻ",
   "widgetsC.videoStream.settings.chip.label": "የሁኔታ ምልክት",
   "widgetsC.videoStream.settings.fit.crop": "ሙላና ቁረጥ",

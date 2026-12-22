@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "இயக்கம் தோல்வியடைந்தது ({error})",
   "widgetsC.videoStream.playlistFailed": "பிளேலிஸ்ட்டைத் திறக்க முடியவில்லை ({status})",
   "widgetsC.videoStream.removeCredentials": "பயனர்பெயரையும் கடவுச்சொல்லையும் அகற்றவும்",
-  "widgetsC.videoStream.settings.address.desc": "http அல்லது https வழியாக MJPEG ஸ்ட்ரீம், ஸ்னாப்ஷாட், MP4 அல்லது HLS",
   "widgetsC.videoStream.settings.address.label": "முகவரி",
   "widgetsC.videoStream.settings.chip.label": "நிலைச் சிப்",
   "widgetsC.videoStream.settings.fit.crop": "நிரப்பி வெட்டு",

@@ -20,7 +20,6 @@
   "widgetsC.videoStream.playbackFailed": "Error de reproducción ({error})",
   "widgetsC.videoStream.playlistFailed": "No se pudo abrir la lista de reproducción ({status})",
   "widgetsC.videoStream.removeCredentials": "Quita el nombre de usuario y la contraseña",
-  "widgetsC.videoStream.settings.address.desc": "Una transmisión MJPEG, una instantánea, MP4 o HLS, por http o https",
   "widgetsC.videoStream.settings.address.label": "Dirección",
   "widgetsC.videoStream.settings.chip.label": "Indicador de estado",
   "widgetsC.videoStream.settings.fit.crop": "Rellenar y recortar",
