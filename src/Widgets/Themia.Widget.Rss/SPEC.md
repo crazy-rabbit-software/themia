@@ -82,7 +82,7 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   Its parts `source`, `preview` (hidden on a new card) and `date` stand in the Layout tab's Details card under its Density ([S-19003], [S-20012]: Show
   source, Show preview, Show date; `RssConfig.Shows`, the kit's fields, follows from them). Nothing
   else stands under the feeds ([S-20014]). How often the
-  feeds are asked is ⚙ › Online updates › Feeds', followed, no link row ([S-3590], [S-3749]).
+  feeds are asked is General › Updates › Feeds', followed, no link row ([S-3590], [S-3749]).
 
 Needs a manual pass: real feeds (RSS and Atom, one on the local network, one failing beside two that
 answer), Refresh with the spinner while it is out, a headline opening in the browser by double-click

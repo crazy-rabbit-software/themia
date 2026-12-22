@@ -2385,7 +2385,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20120]** **One level, one step** (owner, 2026-12-22, WR-128, WR-129: "different indentations even though they are the
   same", "they should also be properly indented because they are in a child section"): a row's words stand at 48 and one step
   of 28 further in for each row it is opened under (`ShellMetrics.Page.WordsAt`, the one place an indent comes from):
-  a card's own row level 0, a row a section opened level 1, one under a group's head ([S-2349]) or belonging to the row
+  a card's own row level 0, a row a section opened level 1, one belonging to the row
   before it ([S-20037]) level 2 (`SettingsRows.Levels`). **What a row opens stands one level further in than the row**,
   whatever it is: a choice's and a lookup's options (the dot where the level's words start), a colour's swatches and mixer,
   the font and the icon picker, a line of text or a question asked in place; never at the card's edge. Its ground, the
