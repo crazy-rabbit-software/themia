@@ -37,6 +37,8 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Smooth graphs, a new motion setting: live lines glide from one reading to the next.
 - The General settings have a Versions tab with the notes of every version.
 - Dates and times in the settings can be picked from a calendar and a clock, or typed.
+- A rolled-up fence takes a desktop icon dropped on its title bar. With Open on hover it opens under the icon first.
+- Row dividers, on the Appearance page, show in every widget that lists rows: contacts, drives, mail, meetings, files and the rest, in a list of any density and in a table.
 
 ### Changed
 
@@ -79,6 +81,16 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - The page your browser shows after a sign-in says clearly whether it worked.
 - Desktop icons are shown without the shortcut arrow.
 - A widget that cannot show its data says why, and offers a button where you can do something about it.
+- The app layout editor uses the same inputs as the settings pages. Click a pane in the picture to choose it; what it opens (app, web address, file or folder) is set in the rows below.
+- In the app layout editor, Escape first closes what is open on the page, then the window. Clearing a pane keeps the kind of thing it opens.
+- Air quality's page ends on the credit of its data, like every weather page. The single air readings credit the Copernicus Atmosphere Monitoring Service (CAMS) as well as Open-Meteo.
+- Row dividers is greyed, with the reason, while widgets are transparent and no list has rows that touch.
+- Stock: Shares owned is a number box with minus and plus buttons.
+- Greyed settings dim their icon as well as their words.
+- A setting that opens in place keeps showing its value while open.
+- Desktop icon size is listed Small, Medium, Large.
+- The lines of an own icon's Target line up.
+- The box that looks up a contact's person says Search.
 
 ### Fixed
 
@@ -93,6 +105,10 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Delete on a view's layout no longer closes the view's card.
 - Pomodoro: opening one phase no longer opens every phase of the same name.
 - A reading drawn as a gauge no longer offers Trend, which did nothing there.
+- An icon dropped in the empty room of a fence, below its items, now goes into the fence.
+- Row dividers start and end at the card's inset or at the row's text. In lists such as Tasks both choices used to run from edge to edge.
+- Several widgets selected with different values: a slider no longer shows one widget's value.
+- The Folder's card in the widget gallery shows its sample files from the start and never reads a folder of this PC.
 
 ### Removed
 
