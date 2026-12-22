@@ -1067,7 +1067,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
         foreach (var tile in sheet.Tiles.Where(t => t.Group is null))
         {
-            titles.Add((Label(Title(tile.Piece), FamilyType.Caption, "TextFillColorSecondaryBrush"), tile.Box with { H = sheet.Title }));
+            titles.Add((Label(Title(tile.Piece), FamilyType.Caption, "TextFillColorSecondaryBrush", Experimental(tile.Piece)), tile.Box with { H = sheet.Title }));
         }
 
         foreach (var group in sheet.Groups)
@@ -1081,6 +1081,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-16724] Whether the card reads what it shows live (a quick toggle: Windows' own state), never a sample.</summary>
     private static bool Live(WidgetCard card) => card.Model.Config is Themia.Core.Model.QuickToggleConfig;
 
+    /// <summary>[S-20281] Whether the widget says it is experimental ([S-20280]).</summary>
+    private static bool Experimental(GalleryPiece piece) => piece.Kind is { } kind && ModuleCatalog.Of(kind).Traits.HasFlag(WidgetTraits.Experimental);
+
     /// <summary>[S-16721] A widget's (its preset's, [S-16685]; or a ready-made group's) name, its title in the gallery.</summary>
     private static string Title(GalleryPiece piece)
         => piece.Group is { } group ? group.Name.Text() : piece.Pick is { } pick ? pick.Name : string.Empty;
@@ -1088,9 +1091,10 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>
     /// [S-16721] [S-16725] A title over a card (Caption, secondary: subtle and small, owner, 2026-11-23: "give the widgets a
     /// header above them that is their title. it should be subtile and small") or a section's heading (BodyStrong): one line
-    /// at the foot of its box, cut with an ellipsis, a step in from the card's corner.
+    /// at the foot of its box, cut with an ellipsis, a step in from the card's corner. [S-20281] An experimental widget's says so
+    /// in a small mark after its name, which is never cut.
     /// </summary>
-    private static Border Label(string text, TypeStep type, string brush)
+    private static Border Label(string text, TypeStep type, string brush, bool experimental = false)
     {
         var words = Fluent.Text(type, brush);
         words.Text = text;
@@ -1098,7 +1102,22 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         words.TextTrimming = TextTrimming.CharacterEllipsis;
         words.VerticalAlignment = VerticalAlignment.Bottom;
         words.Margin = new Thickness(Fluent.Space1, 0, Fluent.Space1, Fluent.Space1);
-        var label = new Border { Child = words, IsHitTestVisible = false };
+        FrameworkElement line = words;
+        if (experimental)
+        {
+            var mark = Pill(Str.Shell_Widget_Experimental.Text(), (ColourRole.Solid, ColourRole.TextSecondary));
+            mark.VerticalAlignment = VerticalAlignment.Bottom;
+            mark.Margin = new Thickness(0, 0, 0, Fluent.Space1);
+            Grid.SetColumn(mark, 1);
+            line = new Grid
+            {
+                HorizontalAlignment = HorizontalAlignment.Left,
+                ColumnDefinitions = { new() { Width = new GridLength(1, GridUnitType.Star) }, new() { Width = GridLength.Auto } },
+                Children = { words, mark },
+            };
+        }
+
+        var label = new Border { Child = line, IsHitTestVisible = false };
         UiLanguage.ApplyFlow(label);
         return label;
     }

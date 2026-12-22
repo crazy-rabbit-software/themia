@@ -1,5 +1,6 @@
 {
   "$englishOnly": [
+    "shell.widget.experimental",
     "shell.motion.smoothGraphs",
     "shell.place.placeIcons",
     "shell.setup.place",
@@ -357,6 +358,7 @@
   "shell.font.add": "Add fonts",
   "shell.font.current": "Current font",
   "shell.place.location": "Place",
+  "shell.widget.experimental": "Experimental",
   "shell.place.searching": "Searching…",
   "shell.place.typeName": "Type a place name",
   "shell.place.searchPlaceholder": "Search for a city",
