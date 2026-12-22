@@ -104,7 +104,7 @@ internal sealed partial class AppHost : IDesktopDesk
     private void StartDesk()
     {
         HostDesktopItems.Instance.Desk = this;
-        HostDesktopItems.Instance.Fenced = State.Views.SelectMany(v => v.Layouts).SelectMany(l => FencesOf(l).Members.Keys).ToHashSet(StringComparer.Ordinal);
+        DressFenced();
         HostDesktopItems.Instance.Changed += OnDeskListingChanged;
         HostFileClipboard.Instance.Changed += RepaintDesk;
         StateChanged += OnDeskStateChanged;
@@ -131,10 +131,8 @@ internal sealed partial class AppHost : IDesktopDesk
         SettleDesktopViewSettings();
 
         // [S-13709] An icon a fence holds stands on the fence: its name and highlight follow the fence's ground, so an icon
-        // that went into or out of a fence repaints.
-        var fenced = State.Views.SelectMany(v => v.Layouts).SelectMany(l => FencesOf(l).Members.Keys).ToHashSet(StringComparer.Ordinal);
-        var moved = !fenced.SetEquals(HostDesktopItems.Instance.Fenced);
-        HostDesktopItems.Instance.Fenced = fenced;
+        // that went into or out of a fence repaints, [S-20214] and one whose fence's item background or text changed.
+        var moved = DressFenced();
 
         // [S-19951] A fence's item size or style changed: the icons it holds repaint in it.
         moved |= _iconsRedressed;
@@ -142,6 +140,42 @@ internal sealed partial class AppHost : IDesktopDesk
         var before = _desk.Count;
         LayoutDesk();
         if (_desk.Count != before || moved)
+        {
+            RepaintDesk();
+        }
+    }
+
+    /// <summary>
+    /// [S-13709] [S-20214] What every icon a fence holds stands on, told to the icons (<see cref="HostDesktopItems.Fenced"/>): the
+    /// fence's item background and text, with <paramref name="items"/> in place of those of <paramref name="previewed"/>'s fences.
+    /// Returns whether any changed.
+    /// </summary>
+    private bool DressFenced(IReadOnlyList<string>? previewed = null, FillChoice? items = null)
+    {
+        var fenced = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);
+        foreach (var fences in State.Views.SelectMany(v => v.Layouts).Select(FencesOf))
+        {
+            var inks = fences.Fences.ToDictionary(on => on.Widget.Id, on => ItemLook.OnFence(State.Design, on.Widget, previewed?.Contains(on.Widget.Id, StringComparer.Ordinal) == true ? items : null), StringComparer.Ordinal);
+            foreach (var (id, member) in fences.Members)
+            {
+                fenced[id] = inks[member.Fence.Widget.Id];
+            }
+        }
+
+        var was = HostDesktopItems.Instance.Fenced;
+        if (was.Count == fenced.Count && fenced.All(f => was.TryGetValue(f.Key, out var ink) && ink == f.Value))
+        {
+            return false;
+        }
+
+        HostDesktopItems.Instance.Fenced = fenced;
+        return true;
+    }
+
+    /// <summary>[S-3731] [S-20214] The fences among <paramref name="ids"/> show an item background not yet kept, on the icons they hold; null shows what they hold again.</summary>
+    internal void PreviewFenceItems(IReadOnlyList<string> ids, FillChoice? items)
+    {
+        if (DressFenced(ids, items))
         {
             RepaintDesk();
         }

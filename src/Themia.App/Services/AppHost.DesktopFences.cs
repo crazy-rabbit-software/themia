@@ -220,7 +220,7 @@ internal sealed partial class AppHost : IDesktopFences
 
         // [S-19610] From the row this layout shows (the view's scroll clamped to its box), by whole rows, kept in its rows.
         var fence = at.Fence.Fence;
-        var layout = FenceCells.Of(shown.Rect, fence, screen).Clamped(fence.Items.Count);
+        var layout = FenceCells.Of(shown, fence, screen).Clamped(fence.Items.Count);
         var to = (layout with { Scroll = layout.Scroll + rows }).Clamped(fence.Items.Count).Scroll;
         if (to != layout.Scroll)
         {
@@ -503,7 +503,7 @@ internal sealed partial class AppHost : IDesktopFences
             return;
         }
 
-        var sizing = kind.Sizing(kind.CreateDefault());
+        var sizing = kind.SizingOn(WidgetGrounds.Of(WidgetGrounds.AppWide, new FillChoice(), null), kind.CreateDefault());
         if (DesktopFences.FromRect(rect, sizing.Min, surface.Metrics) is not { } snapped)
         {
             return;
@@ -547,14 +547,22 @@ internal sealed partial class AppHost : IDesktopFences
         }
 
         var (title, box) = FenceCells.InContent(screen, FenceCells.Box(at.Fence.Fence, screen));
-        return new FenceCellsDip(title, box);
+        return new FenceCellsDip(title, box, FenceCells.InContent(screen, FenceCells.Gap(at.Fence.Fence, screen, FenceCells.GroundOf(at.Fence.Widget))).Box);
     }
 
     /// <summary>[S-13008] [S-19950] A new fence's icon box on the widget grid of <paramref name="screen"/>, in the layout's DIPs: its own item size, not the desktop's.</summary>
     private static SizeDip NewFenceBox(ScreenMetrics screen)
-        => FenceKind?.CreateDefault() is IHoldsDesktopItems fence
-            ? FenceCells.InContent(screen, FenceCells.Box(fence, screen)).Box
-            : NoFences.NewFenceCells.Box;
+    {
+        if (FenceKind?.CreateDefault() is not IHoldsDesktopItems fence)
+        {
+            return NoFences.NewFenceCells.Box;
+        }
+
+        // [S-20210] With the block each stands from the next where a new fence is Transparent (the app-wide look).
+        var box = FenceCells.InContent(screen, FenceCells.Box(fence, screen)).Box;
+        var gap = FenceCells.InContent(screen, FenceCells.Gap(fence, screen, WidgetGrounds.Of(WidgetGrounds.AppWide, new FillChoice(), null))).Box;
+        return new SizeDip(box.Width + gap.Width, box.Height + gap.Height);
+    }
 
     /// <inheritdoc />
     public bool Band(string fenceId, PointerRoutedEventArgs press)

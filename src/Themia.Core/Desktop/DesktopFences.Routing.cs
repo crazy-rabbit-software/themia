@@ -228,7 +228,7 @@ public static partial class DesktopFences
             return 0;
         }
 
-        var stood = view.Layouts.Select(l => (Layout: l, Box: l.Find(fenceId)!.Rect)).ToList();
+        var stood = view.Layouts.Select(l => (Layout: l, Box: l.Find(fenceId)!.Rect, Ground: FenceCells.GroundOf(l.Find(fenceId)!))).ToList();
         view.Remove(fenceId);
         if (widget.Config is not IHoldsDesktopItems held || held.Items.Count == 0)
         {
@@ -236,12 +236,12 @@ public static partial class DesktopFences
         }
 
         var left = 0;
-        foreach (var (layout, fence) in stood)
+        foreach (var (layout, fence, ground) in stood)
         {
             var screen = screenOf(layout);
             var size = DesktopGrid.IconSize(cellDip, screen);
             var icons = IconsByKey(layout);
-            var cells = FenceCells.Of(fence, held, screen).Clamped(held.Items.Count);
+            var cells = FenceCells.Of(fence, held, screen, ground).Clamped(held.Items.Count);
 
             // [S-19953] The desktop's box and the fence's are one: what it showed stays exactly there. Else each takes the
             // desktop's box near its cell, those it showed first.

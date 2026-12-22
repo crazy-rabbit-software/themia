@@ -137,6 +137,29 @@ public sealed class FenceTests
         Assert.True(Math.Round(across) * Math.Round(down) >= 6, $"{across} x {down} boxes hold fewer than six items");
     }
 
+    [Theory]
+    [InlineData(ItemStyle.Grid)]
+    [InlineData(ItemStyle.List)]
+    [InlineData(ItemStyle.RowList)]
+    public void S20212_transparent_it_is_sized_for_the_same_boxes_a_block_apart(ItemStyle kind)
+    {
+        var config = new FenceConfig { Style = kind };
+        var block = Themia.Core.Widgets.ItemGrid.Default().Pitch;
+        var (card, bare) = (Kind.SizingOf(config), Kind.SizingOn(WidgetGround.Transparent, config));
+        var (title, box) = FenceGrid.OnGrid(DesktopLook.Of(config).Cell, Themia.Core.Widgets.ItemGrid.Default());
+
+        // As many boxes as on its card, one block of the grid between two; one across a List, one down a Horizontal list.
+        var across = kind == ItemStyle.List ? 1 : (int)Math.Round(card.Natural.Width / box.Width);
+        var down = (int)Math.Round((card.Natural.Height - title) / box.Height);
+        Assert.Equal(card.Natural.Width + ((across - 1) * block), bare.Natural.Width, 9);
+        Assert.Equal(card.Natural.Height + ((down - 1) * block), bare.Natural.Height, 9);
+        Assert.True((across * down) > 1);
+    }
+
+    [Fact]
+    public void S20213_its_items_take_an_item_background_and_an_item_text()
+        => Assert.True(Kind.Traits.HasFlag(WidgetTraits.HasItems));
+
     [Fact]
     public void S19956_its_item_style_and_size_are_its_own_stored_by_name_and_a_new_fences_where_none_is_stored()
     {

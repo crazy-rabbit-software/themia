@@ -464,7 +464,12 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         var ground = desk.GroundOf(WidgetId);
         var ink = SelectionLook.DesktopIconInk(ground?.Text is SolidColorBrush words ? new RgbColor(words.Color.R, words.Color.G, words.Color.B) : null);
         _cell.Paint(new SelectionCue(selected, _hovered || LinkedElsewhere, focus, focus, active, dropTarget), ink.Look);
-        _name.Ground(ink.GroundText ? ground?.Text : null);
+
+        // [S-20219] Alone on a card of its own its highlight is as round as that card.
+        _cell.Chrome.CornerRadius = new CornerRadius(ground?.Radius ?? ink.Look.Radius);
+
+        // [S-20215] A fence's item text draws the name; its item background is the fence's, under the icon ([S-20214]).
+        _name.Ground(ground?.Name ?? (ink.GroundText ? ground?.Text : null));
         _scrim.Background = ink.GroundText && ground is not null ? ground.Ground : Family.Brush(ColourRole.OnWallpaperShadow);
 
         var faded = _fixture.On ? _fixture.Faded : !Own && (desk.IsCut(key) || Item?.Hidden == true);

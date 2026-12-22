@@ -547,6 +547,7 @@ internal static partial class EditBarRender
             (contactsGrid, "style-contacts-grid", "tab:style", null, null),
             (contactsTable, "style-contacts-table", "tab:style", null, null),
             (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 240, 230, true, Style: "grid") }, "style-fence-grid", "tab:style", null, null),
+            (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 240, 230, true, Style: "grid", Items: FillChoice.Of("#2D6A4F", 1), ItemText: "#FFD166") }, "style-fence-appearance", "tab:appearance", null, null),
             (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 300, 210, true, Style: "list") }, "style-fence-list", "tab:style", null, null),
             (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 400, 130, true, Style: "rowList") }, "style-fence-horizontal", "tab:style", null, null),
             (new PropsCard[] { new(new WidgetId("folder"), 140, 160, 300, 240, true, Style: "list") }, "style-folder-list", "tab:style", null, null),

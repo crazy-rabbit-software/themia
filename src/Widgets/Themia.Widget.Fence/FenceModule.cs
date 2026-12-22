@@ -4,6 +4,7 @@ using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Desktop;
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -40,8 +41,12 @@ public sealed class FenceModule : IWidgetModule
         Glyph = Glyph,
         Sizing = c => Sizing((FenceConfig)c),
 
-        // [S-11880] A fence is a box of its own: it joins no widget it touches (its title bar is its own edge).
-        Traits = WidgetTraits.NeverJoins,
+        // [S-20212] Transparent, its items stand one block apart, as every list's.
+        TransparentSizing = c => Sizing((FenceConfig)c, WidgetGround.Transparent),
+
+        // [S-11880] A fence is a box of its own: it joins no widget it touches (its title bar is its own edge). [S-20213] Its
+        // items take an item background and an item text, as every list's.
+        Traits = WidgetTraits.NeverJoins | WidgetTraits.HasItems,
 
         // [S-13000] Among the desktop's own things, beside the desktop icon.
         Add = new(AddFolderId.Files, 0, 4),
@@ -57,8 +62,9 @@ public sealed class FenceModule : IWidgetModule
     /// a box does not fill at its far edge and foot empty. Its least and natural are its parts on the grid's whole cells, so a
     /// picture of it holds whole boxes there. [S-19957] As a List it is as wide as every list (220 at least, 300 a new one), its
     /// rows its density's; [S-19958] as a Horizontal list one line of boxes tall, never taller, as many across as the user makes it.
+    /// [S-20212] On <paramref name="ground"/> Transparent the same boxes, a block of the grid between two.
     /// </summary>
-    internal static WidgetSizing Sizing(FenceConfig fence)
+    internal static WidgetSizing Sizing(FenceConfig fence, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(fence);
         var look = DesktopLook.Of(fence);
@@ -67,12 +73,15 @@ public sealed class FenceModule : IWidgetModule
         // [S-14500] Its parts at their optimal: the title bar and the icon boxes as a picture lays them, whole cells of the
         // grid (FenceGrid.OnGrid), so at its least and its natural the body holds its boxes whole, none under the title bar cut.
         var (title, box) = FenceGrid.OnGrid(cell, ItemGrid.Default());
+        var gap = FenceGrid.GapOf(look.Kind, ground) * ItemGrid.Default().Pitch;
+        double Run(int n, double each) => (n * each) + ((n - 1) * gap);
         var around = FenceGrid.Around(NaturalItems, box);
-        var natural = around with { Height = around.Height - FenceGrid.TitleDip + title };
+        var (columns, lines) = ((int)Math.Round(around.Width / box.Width), (int)Math.Round((around.Height - FenceGrid.TitleDip) / box.Height));
+        var natural = new SizeDip(Run(columns, box.Width), title + Run(lines, box.Height));
         var least = FenceGrid.MinAcross(cell);
         if (look.IsRow)
         {
-            var rows = new SizeDip(ItemLayout.NaturalWidth, title + (NaturalItems * box.Height));
+            var rows = new SizeDip(ItemLayout.NaturalWidth, title + Run(NaturalItems, box.Height));
             return WidgetSizing.Range(new(ItemLayout.LeastWidth, title + box.Height), rows, new(ItemLayout.MostWidth, rows.Height * 2)) with { Room = StretchRoom.List };
         }
 
@@ -80,10 +89,10 @@ public sealed class FenceModule : IWidgetModule
         {
             var line = title + box.Height;
             var across = least == 1 ? NaturalItems / 2 : NaturalItems;
-            return WidgetSizing.Range(new(least * box.Width, line), new(across * box.Width, line), new(across * 2 * box.Width, line)) with { KeepsHeight = true, Room = StretchRoom.Picture };
+            return WidgetSizing.Range(new(Run(least, box.Width), line), new(Run(across, box.Width), line), new(Run(across * 2, box.Width), line)) with { KeepsHeight = true, Room = StretchRoom.Picture };
         }
 
-        var min = new SizeDip(least * box.Width, title + box.Height);
+        var min = new SizeDip(Run(least, box.Width), title + box.Height);
         return WidgetSizing.Range(min, natural, new SizeDip(natural.Width * 2, natural.Height * 2)) with { Room = StretchRoom.Picture };
     }
 
