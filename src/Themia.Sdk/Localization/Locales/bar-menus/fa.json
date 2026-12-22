@@ -1,13 +1,10 @@
 {
   "barMenus.display": "نمایشگر",
   "barMenus.display.all": "همه نمایشگرها",
-  "barMenus.display.showOn": "نمایش Themia در",
   "barMenus.display.this": "این نمایشگر",
   "barMenus.viewBar": "نوار نما",
   "barMenus.viewBar.position": "موقعیت",
   "barMenus.viewBar.size": "اندازه",
-  "barMenus.viewBar.hidden": "پنهان",
-  "barMenus.viewBar.views": "نماها",
   "barMenus.view.deleteQuestion": "«{name}» حذف شود؟",
   "barMenus.view.deleteDetail": "ابزارک‌هایش هم با آن حذف می‌شوند ({widgets}). واگرد همه را برمی‌گرداند."
 }
