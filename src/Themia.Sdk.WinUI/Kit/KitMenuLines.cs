@@ -53,7 +53,7 @@ public static class KitMenuLines
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         return WidgetMenuLines.Shared(SharedSettings.ListLines, menu.Choice(
-            null,
+            Glyphs.ListLayout,
             Str.Kit_Lines.Text(),
             [(1, Str.Kit_LinesOne.Text()), (2, Str.Kit_LinesTwo.Text())],
             KitSizing.ClampLines(config.Lines),

@@ -24,15 +24,6 @@
   "widgetsB.settings.habits.everyHour": "كل ساعة",
   "widgetsB.settings.habits.everyMonth": "كل شهر",
   "widgetsB.settings.habits.everyWeek": "كل أسبوع",
-  "widgetsB.settings.habits.habitCount": {
-    "zero": "{count} عادة",
-    "one": "{count} عادة",
-    "two": "{count} عادتان",
-    "few": "{count} عادات",
-    "many": "{count} عادة",
-    "other": "{count} عادة"
-  },
-  "widgetsB.settings.habits.interval.desc": "الدقائق لكل فترة، من {min} إلى {max}",
   "widgetsB.settings.habits.list": "قائمة العادات",
   "widgetsB.settings.habits.listsUnavailable": "قوائم العادات غير متاحة.",
   "widgetsB.settings.habits.noLists": "لا توجد قوائم عادات على هذا الكمبيوتر بعد.",

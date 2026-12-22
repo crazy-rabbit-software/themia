@@ -1,4 +1,3 @@
-using System.Globalization;
 using Themia.App.Widgets;
 using Themia.Core.Habits;
 using Themia.Core.Localization;
@@ -26,8 +25,8 @@ public static class HabitMenuLines
     ];
 
     /// <summary>
-    /// [S-1429] The habit lists on this PC: the one shown (<paramref name="listId"/>) with the dot (each list's habit count
-    /// at its end), then Rename and Delete for that list and Add a list. A pool every habit widget shares, so renaming
+    /// [S-1429] The habit lists on this PC: the one shown (<paramref name="listId"/>) with the dot, then that list's name
+    /// in its box ([S-20375]), Add a list and Delete that list. A pool every habit widget shares, so renaming
     /// retitles each widget showing it, and deleting is always asked first. <paramref name="show"/> points the widget at a
     /// list; picking another saves.
     /// </summary>
@@ -59,7 +58,7 @@ public static class HabitMenuLines
                     show(id);
                     menu.Save();
                 }
-            }) { Value = Str.WidgetsB_Settings_Habits_HabitCount.Plural(list.Habits.Count) });
+            }));
         }
 
         if (pool.Lists.Count == 0)
@@ -67,26 +66,15 @@ public static class HabitMenuLines
             lines.Add(WidgetMenuLines.Note(Str.WidgetsB_Settings_Habits_NoLists.Text()));
         }
 
+        // Why the lists cannot be changed now: the pool's own reason where it gives one.
+        var locked = pool.Writable ? null : pool.Problem ?? Str.WidgetsB_Settings_Habits_ListsUnavailable.Text();
         lines.Add(SettingsLine.Separator);
         var current = pool.Find(listId);
         if (current is not null)
         {
             var currentId = current.Id;
-            lines.Add(WidgetMenuLines.Ask(Glyphs.Rename, Str.Menu_Rename.Text(), new WidgetTextAsk(
-                Str.Common_Rename.Text(),
-                Str.WidgetsB_Settings_Habits_ListNamePlaceholder.Text(),
-                Str.Common_Rename.Text(),
-                _ => null,
-                typed =>
-                {
-                    var name = typed.Trim();
-                    if (name != current.Name)
-                    {
-                        pool.Rename(currentId, name);
-                        menu.Save();
-                    }
-                },
-                Initial: current.Name), disabled: !pool.Writable));
+            lines.Add(menu.Text(Glyphs.Rename, Str.Folder_ColName.Text(), current.Name, name => pool.Rename(currentId, name),
+                Str.WidgetsB_Settings_Habits_ListNamePlaceholder.Text(), allowEmpty: false) with { Disabled = !pool.Writable, Why = locked });
         }
 
         lines.Add(menu.Command(Glyphs.Add, Str.WidgetsB_Settings_Habits_AddList.Text(), () =>
@@ -95,7 +83,7 @@ public static class HabitMenuLines
             {
                 show(id);
             }
-        }, disabled: !pool.Writable));
+        }, disabled: !pool.Writable) with { Why = locked });
 
         if (current is not null)
         {
@@ -110,7 +98,7 @@ public static class HabitMenuLines
 
             // Every widget showing it says so rather than being handed another list's habits.
             lines.Add(menu.Confirm(Glyphs.Delete, Str.WidgetsB_Settings_Habits_DeleteList.Text(), Str.WidgetsB_Settings_Habits_DeleteQuestion.Text(), Str.Common_Delete.Text(),
-                () => pool.Delete(currentId), danger: true, disabled: !pool.Writable, detail: detail));
+                () => pool.Delete(currentId), danger: true, disabled: !pool.Writable, detail: detail) with { Why = locked });
         }
 
         return WidgetMenuLines.Submenu(Glyphs.Checklist, title, lines, value: current is null ? null : Shown(current));
@@ -118,8 +106,8 @@ public static class HabitMenuLines
 
     /// <summary>
     /// [S-1422] [S-6074] How often the periods turn, under a divider apart from the list: Resets, and the custom period's
-    /// minutes under it only while that period is picked (picking it builds the menu again with them), typed in place
-    /// ([S-2332]) and read by the cadence's own rule, its reason under the box.
+    /// minutes under it only while that period is picked (picking it builds the menu again with them), one length
+    /// typed with its unit ([S-20125]).
     /// </summary>
     public static void Cadence(WidgetMenuLines menu, HabitCadence cadence, Action<HabitPeriod> period, Action<int> minutes)
     {
@@ -134,19 +122,8 @@ public static class HabitMenuLines
             return;
         }
 
-        var label = Str.WidgetsB_Settings_Habits_IntervalLabel.Text();
-        menu.Lines.Add(new SettingsAsk(label, label, Glyphs.Countdown, Str.WidgetsB_Settings_Habits_Interval_Desc.Format(("min", HabitCadence.MinCustomMinutes), ("max", HabitCadence.MaxCustomMinutes)), cadence.Minutes.ToString(CultureInfo.InvariantCulture), typed => HabitCadence.TryParseMinutes(typed, out _, out var refusal) ? null : refusal ?? string.Empty, typed =>
-            {
-                if (HabitCadence.TryParseMinutes(typed, out var typedMinutes, out _) && typedMinutes != cadence.Minutes)
-                {
-                    minutes(typedMinutes);
-                    menu.Save();
-                }
-            })
-        {
-            AllowEmpty = false,
-            Value = $"{cadence.Minutes}{Str.WidgetsC_Pomodoro_MinutesUnit.Text()}",
-        });
+        menu.Lines.Add(menu.Duration(Glyphs.Countdown, Str.WidgetsB_Settings_Habits_IntervalLabel.Text(), cadence.Minutes,
+            HabitCadence.MinCustomMinutes, HabitCadence.MaxCustomMinutes, 1, DurationUnit.Minutes, minutes));
     }
 
     /// <summary>A list's name, or "Untitled list".</summary>

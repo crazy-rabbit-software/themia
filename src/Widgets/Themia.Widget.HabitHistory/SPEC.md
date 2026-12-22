@@ -51,7 +51,7 @@ Tests: `Tests/HabitHistoryTests.cs` (run by `tests/Themia.Modules.Tests`).
   ([S-11924], [S-11926], [S-11965]).
 - **[S-19226]** **Its page** (`HabitHistoryMenu`, [S-3719]): **A grid per habit**, then the
   habit widgets' one **Habit list** submenu and, under a divider, **Resets** and the custom period's **Interval**
-  (`HabitMenuLines`, the tracker's too: the lists on this PC, Rename, Add a list, Delete this list always asked). Tests
+  (`HabitMenuLines`, the tracker's too: the lists on this PC, the shown one's Name, Add a list, Delete this list always asked). Tests
   `HabitHistoryTests.S19226_`.
 - **[S-19227]** **No habit to draw** is the message base in place of the grid ([S-18670]), the habit widgets' one sentence
   (`HabitStates.Empty`): "Habits are not available." (no pool) and "No habits yet." plainly, a deleted list or lists that

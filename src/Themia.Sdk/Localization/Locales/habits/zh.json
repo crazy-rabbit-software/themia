@@ -19,10 +19,6 @@
   "widgetsB.settings.habits.everyHour": "每小时",
   "widgetsB.settings.habits.everyMonth": "每月",
   "widgetsB.settings.habits.everyWeek": "每周",
-  "widgetsB.settings.habits.habitCount": {
-    "other": "{count} 个习惯"
-  },
-  "widgetsB.settings.habits.interval.desc": "每个时段的分钟数，{min} 到 {max}",
   "widgetsB.settings.habits.list": "习惯列表",
   "widgetsB.settings.habits.listsUnavailable": "习惯列表不可用。",
   "widgetsB.settings.habits.noLists": "此电脑上还没有习惯列表。",

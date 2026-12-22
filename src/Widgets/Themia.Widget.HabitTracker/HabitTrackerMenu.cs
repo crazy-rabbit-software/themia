@@ -1,3 +1,4 @@
+using Themia.Sdk.WinUI.Kit;
 using Themia.App.Widgets;
 using Themia.Core.Habits;
 using Themia.Core.Localization;
@@ -43,11 +44,11 @@ internal static class HabitTrackerMenu
         if (config.Offers(HabitsSetting.RunWords))
         {
             // [S-11531] "12 days" rather than "12".
-            menu.StyleLines.Add(menu.Toggle(null, HabitTrackerStr.HabitTracker_RunWords.Text(), config.RunWords, on => config.RunWords = on));
+            menu.StyleLines.Add(menu.Toggle(Glyphs.Font, HabitTrackerStr.HabitTracker_RunWords.Text(), config.RunWords, on => config.RunWords = on));
         }
 
-        // [S-11531] The rate (and the best run) as each row's second line.
-        menu.StyleLines.Add(menu.Choice(null, Str.Kit_Lines.Text(), [(1, Str.Kit_LinesOne.Text()), (2, Str.Kit_LinesTwo.Text())], Math.Clamp(config.Lines, 1, 2), v => config.Lines = v));
+        // [S-11531] The rate (and the best run) as each row's second line: every list's one Lines line ([S-2440]).
+        menu.StyleLines.Add(KitMenuLines.Lines(menu, config));
 
         menu.Lines.Add(HabitMenuLines.Lists(menu, config.ListId, id => config.ListId = id, pool));
 

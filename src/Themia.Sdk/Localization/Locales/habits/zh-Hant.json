@@ -19,10 +19,6 @@
   "widgetsB.settings.habits.everyHour": "每小時",
   "widgetsB.settings.habits.everyMonth": "每月",
   "widgetsB.settings.habits.everyWeek": "每週",
-  "widgetsB.settings.habits.habitCount": {
-    "other": "{count} 個習慣"
-  },
-  "widgetsB.settings.habits.interval.desc": "每個時段的分鐘數，{min} 到 {max}",
   "widgetsB.settings.habits.list": "習慣清單",
   "widgetsB.settings.habits.listsUnavailable": "無法使用習慣清單。",
   "widgetsB.settings.habits.noLists": "此電腦上尚無習慣清單。",

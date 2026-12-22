@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "Her saat",
   "widgetsB.settings.habits.everyMonth": "Her ay",
   "widgetsB.settings.habits.everyWeek": "Her hafta",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} alışkanlık",
-    "other": "{count} alışkanlık"
-  },
-  "widgetsB.settings.habits.interval.desc": "Pencere başına dakika, {min} ile {max} arası",
   "widgetsB.settings.habits.list": "Alışkanlık listesi",
   "widgetsB.settings.habits.listsUnavailable": "Alışkanlık listeleri kullanılamıyor.",
   "widgetsB.settings.habits.noLists": "Bu bilgisayarda henüz alışkanlık listesi yok.",

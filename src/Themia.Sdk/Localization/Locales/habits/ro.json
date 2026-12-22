@@ -21,12 +21,6 @@
   "widgetsB.settings.habits.everyHour": "La fiecare oră",
   "widgetsB.settings.habits.everyMonth": "Lunar",
   "widgetsB.settings.habits.everyWeek": "Săptămânal",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} obicei",
-    "few": "{count} obiceiuri",
-    "other": "{count} de obiceiuri"
-  },
-  "widgetsB.settings.habits.interval.desc": "Minute per fereastră, între {min} și {max}",
   "widgetsB.settings.habits.list": "Listă de obiceiuri",
   "widgetsB.settings.habits.listsUnavailable": "Listele de obiceiuri nu sunt disponibile.",
   "widgetsB.settings.habits.noLists": "Nicio listă de obiceiuri pe acest PC încă.",

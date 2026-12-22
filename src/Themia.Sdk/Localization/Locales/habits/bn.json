@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "প্রতি ঘণ্টায়",
   "widgetsB.settings.habits.everyMonth": "প্রতি মাসে",
   "widgetsB.settings.habits.everyWeek": "প্রতি সপ্তাহে",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count}টি অভ্যাস",
-    "other": "{count}টি অভ্যাস"
-  },
-  "widgetsB.settings.habits.interval.desc": "প্রতি ব্যবধানে মিনিট, {min} থেকে {max}",
   "widgetsB.settings.habits.list": "অভ্যাসের তালিকা",
   "widgetsB.settings.habits.listsUnavailable": "অভ্যাসের তালিকা উপলব্ধ নয়।",
   "widgetsB.settings.habits.noLists": "এই PC-তে এখনও কোনো অভ্যাসের তালিকা নেই।",

@@ -74,7 +74,6 @@ public sealed class HabitTrackerMenuTests
 
         var gym = lists.Children!.Single(l => l.Text == "Gym");
         Assert.True(gym.Checked);
-        Assert.Equal(Str.WidgetsB_Settings_Habits_HabitCount.Plural(2), gym.Value);
         gym.Action!();
         Assert.Equal(0, _saves);
 
@@ -96,10 +95,10 @@ public sealed class HabitTrackerMenuTests
     }
 
     [Fact]
-    public void S1429_rename_renames_the_list_shown_in_the_pool()
+    public void S1429_S20375_the_name_in_its_box_renames_the_list_shown_in_the_pool()
     {
         var pool = Two();
-        _asked = Typed.Ask(Line(Build(new HabitTrackerConfig { ListId = "b" }, pool), ListTitle).Children!.Single(l => l.Text == Str.Menu_Rename.Text()));
+        _asked = Typed.Ask(Line(Build(new HabitTrackerConfig { ListId = "b" }, pool), ListTitle).Children!.Single(l => l.Text == Str.Folder_ColName.Text()));
         Assert.Equal("Reading", _asked!.Initial);
 
         _asked.Done(" Books ");
@@ -132,26 +131,21 @@ public sealed class HabitTrackerMenuTests
         var pool = Two();
         pool.Writable = false;
         var lines = Line(Build(new HabitTrackerConfig { ListId = "a" }, pool), ListTitle).Children!;
-        Assert.All(lines.Where(l => l.Glyph is not null), l => Assert.True(l.Disabled));
+        Assert.All(lines.Where(l => l.Glyph is not null), l => Assert.True(l.Disabled && l.Why is { Length: > 0 }));
 
         var none = Line(Build(new HabitTrackerConfig(), null), ListTitle).Children!;
         Assert.True(Assert.Single(none).Note);
     }
 
     [Fact]
-    public void S1429_the_interval_is_read_by_the_cadence_rule()
+    public void S1429_S20375_the_interval_is_a_length_in_the_cadences_range()
     {
         var config = new HabitTrackerConfig { Period = HabitPeriod.Custom };
-        _asked = Typed.Ask(Line(Build(config, Two()), Str.WidgetsB_Settings_Habits_IntervalLabel.Text()));
-        var ask = _asked!;
+        var interval = Assert.IsType<SettingsDuration>(Line(Build(config, Two()), Str.WidgetsB_Settings_Habits_IntervalLabel.Text()));
 
-        Assert.NotNull(ask.Refuse("0"));
-        Assert.NotNull(ask.Refuse("1441"));
-        Assert.NotNull(ask.Refuse("1.5"));
-        ask.Done("45");
-
-        Assert.Equal(45, config.CustomMinutes);
-        Assert.Equal(1, _saves);
+        Assert.Equal((HabitCadence.MinCustomMinutes, HabitCadence.MaxCustomMinutes, 1, DurationUnit.Minutes), (interval.Min, interval.Max, interval.Step, interval.Unit));
+        interval.Set(45);
+        Assert.Equal((45, 1), (config.CustomMinutes, _saves));
     }
 
     [Fact]

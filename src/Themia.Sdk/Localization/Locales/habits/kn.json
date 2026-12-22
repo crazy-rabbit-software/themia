@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "ಪ್ರತಿ ಗಂಟೆ",
   "widgetsB.settings.habits.everyMonth": "ಪ್ರತಿ ತಿಂಗಳು",
   "widgetsB.settings.habits.everyWeek": "ಪ್ರತಿ ವಾರ",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} ಅಭ್ಯಾಸ",
-    "other": "{count} ಅಭ್ಯಾಸಗಳು"
-  },
-  "widgetsB.settings.habits.interval.desc": "ಪ್ರತಿ ಅವಧಿಗೆ ನಿಮಿಷಗಳು, {min} ರಿಂದ {max}",
   "widgetsB.settings.habits.list": "ಅಭ್ಯಾಸ ಪಟ್ಟಿ",
   "widgetsB.settings.habits.listsUnavailable": "ಅಭ್ಯಾಸ ಪಟ್ಟಿಗಳು ಲಭ್ಯವಿಲ್ಲ.",
   "widgetsB.settings.habits.noLists": "ಈ PC ಯಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಅಭ್ಯಾಸ ಪಟ್ಟಿಗಳಿಲ್ಲ.",

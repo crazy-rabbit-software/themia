@@ -77,9 +77,6 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
 
     int IKitRows.Rows => NaturalItems;
 
-    /// <summary>[S-20015] Its second line is its own (the rate, the best run): its own Lines line, shared with no other list.</summary>
-    bool IKitRows.OffersLines => false;
-
     /// <summary>[S-11531] One line a row, or two (the rate, and the best run with the streaks).</summary>
     public int Lines { get; set; } = 1;
 

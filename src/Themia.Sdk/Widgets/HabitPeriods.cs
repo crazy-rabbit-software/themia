@@ -35,42 +35,6 @@ public readonly record struct HabitCadence(HabitPeriod Period, int CustomMinutes
 
     /// <summary>The window length actually used: the stored minutes, clamped.</summary>
     public int Minutes => Math.Clamp(CustomMinutes, MinCustomMinutes, MaxCustomMinutes);
-
-    /// <summary>
-    /// [S-1422] Read a typed custom interval. Whole minutes in range, or a reason it was refused — never
-    /// a nearby value: "0" is refused rather than read as one minute.
-    /// </summary>
-    public static bool TryParseMinutes(string? text, out int minutes, out string? refusal)
-        => TryParseMinutes(Strings.Current, text, out minutes, out refusal);
-
-    /// <summary><see cref="TryParseMinutes(string?, out int, out string?)"/>, the refusal in <paramref name="locale"/>.</summary>
-    public static bool TryParseMinutes(Locale locale, string? text, out int minutes, out string? refusal)
-    {
-        minutes = 0;
-        var trimmed = (text ?? string.Empty).Trim();
-
-        if (trimmed.Length == 0)
-        {
-            refusal = Strings.Get(locale, Str.WidgetsB_Habits_Minutes_Empty);
-            return false;
-        }
-
-        if (!int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var value))
-        {
-            refusal = Strings.Format(locale, Str.WidgetsB_Habits_Minutes_NotWhole, ("example", HabitCadence.DefaultCustomMinutes));
-            return false;
-        }
-
-        if (value is < MinCustomMinutes or > MaxCustomMinutes)
-        {
-            refusal = Strings.Format(locale, Str.WidgetsB_Habits_Minutes_Range, ("min", MinCustomMinutes), ("max", MaxCustomMinutes));
-            return false;
-        }
-
-        minutes = value;
-        refusal = null;
-        return true;
-    }
 }
 
 /// <summary>

@@ -19,10 +19,6 @@
   "widgetsB.settings.habits.everyHour": "Setiap jam",
   "widgetsB.settings.habits.everyMonth": "Setiap bulan",
   "widgetsB.settings.habits.everyWeek": "Setiap minggu",
-  "widgetsB.settings.habits.habitCount": {
-    "other": "{count} tabiat"
-  },
-  "widgetsB.settings.habits.interval.desc": "Minit bagi setiap tetingkap masa, {min} hingga {max}",
   "widgetsB.settings.habits.list": "Senarai tabiat",
   "widgetsB.settings.habits.listsUnavailable": "Senarai tabiat tidak tersedia.",
   "widgetsB.settings.habits.noLists": "Belum ada senarai tabiat pada PC ini.",

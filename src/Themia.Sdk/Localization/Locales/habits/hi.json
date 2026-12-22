@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "हर घंटे",
   "widgetsB.settings.habits.everyMonth": "हर महीने",
   "widgetsB.settings.habits.everyWeek": "हर सप्ताह",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} आदत",
-    "other": "{count} आदतें"
-  },
-  "widgetsB.settings.habits.interval.desc": "प्रति अवधि मिनट, {min} से {max}",
   "widgetsB.settings.habits.list": "आदत सूची",
   "widgetsB.settings.habits.listsUnavailable": "आदत सूचियाँ उपलब्ध नहीं हैं।",
   "widgetsB.settings.habits.noLists": "इस PC पर अभी कोई आदत सूची नहीं।",

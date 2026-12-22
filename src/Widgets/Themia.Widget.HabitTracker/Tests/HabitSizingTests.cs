@@ -24,7 +24,7 @@ public sealed class HabitSizingTests
         // [S-20015] The habits are seen by the card's size: no count is stored.
         var config = new HabitTrackerConfig();
         IKitRows rows = config;
-        Assert.Equal((4, false), (rows.Rows, rows.OffersLines));
+        Assert.Equal((4, true), (rows.Rows, rows.OffersLines));
         Assert.DoesNotContain("\"rows\"", System.Text.Json.JsonSerializer.Serialize(config), StringComparison.OrdinalIgnoreCase);
     }
 

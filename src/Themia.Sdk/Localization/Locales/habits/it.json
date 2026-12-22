@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "Ogni ora",
   "widgetsB.settings.habits.everyMonth": "Ogni mese",
   "widgetsB.settings.habits.everyWeek": "Ogni settimana",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} abitudine",
-    "other": "{count} abitudini"
-  },
-  "widgetsB.settings.habits.interval.desc": "Minuti per intervallo, da {min} a {max}",
   "widgetsB.settings.habits.list": "Elenco di abitudini",
   "widgetsB.settings.habits.listsUnavailable": "Gli elenchi di abitudini non sono disponibili.",
   "widgetsB.settings.habits.noLists": "Nessun elenco di abitudini su questo PC.",

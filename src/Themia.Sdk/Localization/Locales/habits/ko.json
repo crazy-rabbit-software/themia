@@ -19,10 +19,6 @@
   "widgetsB.settings.habits.everyHour": "매시간",
   "widgetsB.settings.habits.everyMonth": "매월",
   "widgetsB.settings.habits.everyWeek": "매주",
-  "widgetsB.settings.habits.habitCount": {
-    "other": "습관 {count}개"
-  },
-  "widgetsB.settings.habits.interval.desc": "기간당 분({min}~{max})",
   "widgetsB.settings.habits.list": "습관 목록",
   "widgetsB.settings.habits.listsUnavailable": "습관 목록을 사용할 수 없습니다.",
   "widgetsB.settings.habits.noLists": "아직 이 PC에 습관 목록이 없습니다.",

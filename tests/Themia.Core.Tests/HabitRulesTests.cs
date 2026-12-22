@@ -155,21 +155,6 @@ public class HabitRulesTests
     public void S1422_a_key_of_another_cadence_or_shape_is_refused(HabitPeriod period, string key)
         => Assert.False(HabitPeriods.TryParse(key, new HabitCadence(period, 45), Zurich, out _));
 
-    [Theory]
-    [InlineData("30", true, 30)]
-    [InlineData(" 1440 ", true, 1440)]
-    [InlineData("0", false, 0)]
-    [InlineData("1441", false, 0)]
-    [InlineData("-5", false, 0)]
-    [InlineData("2.5", false, 0)]
-    [InlineData("", false, 0)]
-    public void S1422_a_typed_interval_is_whole_minutes_in_range_or_refused(string text, bool ok, int expected)
-    {
-        Assert.Equal(ok, HabitCadence.TryParseMinutes(text, out var minutes, out var refusal));
-        Assert.Equal(expected, minutes);
-        Assert.Equal(ok, refusal is null);
-    }
-
     [Fact]
     public void S1422_the_tick_is_faster_only_for_the_short_cadences()
     {

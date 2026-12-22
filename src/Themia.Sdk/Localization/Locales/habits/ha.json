@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "Kowace awa",
   "widgetsB.settings.habits.everyMonth": "Kowane wata",
   "widgetsB.settings.habits.everyWeek": "Kowane mako",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "Ɗabi'a {count}",
-    "other": "Ɗabi'u {count}"
-  },
-  "widgetsB.settings.habits.interval.desc": "Minti a kowane taga, {min} zuwa {max}",
   "widgetsB.settings.habits.list": "Jerin ɗabi'u",
   "widgetsB.settings.habits.listsUnavailable": "Babu jerin ɗabi'u.",
   "widgetsB.settings.habits.noLists": "Babu jerin ɗabi'u a wannan kwamfuta tukuna.",

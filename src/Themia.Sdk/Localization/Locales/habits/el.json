@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "Κάθε ώρα",
   "widgetsB.settings.habits.everyMonth": "Κάθε μήνα",
   "widgetsB.settings.habits.everyWeek": "Κάθε εβδομάδα",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} συνήθεια",
-    "other": "{count} συνήθειες"
-  },
-  "widgetsB.settings.habits.interval.desc": "Λεπτά ανά διάστημα, {min} έως {max}",
   "widgetsB.settings.habits.list": "Λίστα συνηθειών",
   "widgetsB.settings.habits.listsUnavailable": "Οι λίστες συνηθειών δεν είναι διαθέσιμες.",
   "widgetsB.settings.habits.noLists": "Δεν υπάρχουν ακόμα λίστες συνηθειών σε αυτόν τον υπολογιστή.",

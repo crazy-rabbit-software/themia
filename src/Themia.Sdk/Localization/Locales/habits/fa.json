@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "هر ساعت",
   "widgetsB.settings.habits.everyMonth": "هر ماه",
   "widgetsB.settings.habits.everyWeek": "هر هفته",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} عادت",
-    "other": "{count} عادت"
-  },
-  "widgetsB.settings.habits.interval.desc": "دقیقه برای هر بازه، از {min} تا {max}",
   "widgetsB.settings.habits.list": "فهرست عادت",
   "widgetsB.settings.habits.listsUnavailable": "فهرست‌های عادت در دسترس نیستند.",
   "widgetsB.settings.habits.noLists": "هنوز فهرست عادتی در این رایانه نیست.",

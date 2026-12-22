@@ -20,11 +20,6 @@
   "widgetsB.settings.habits.everyHour": "ہر گھنٹے",
   "widgetsB.settings.habits.everyMonth": "ہر مہینے",
   "widgetsB.settings.habits.everyWeek": "ہر ہفتے",
-  "widgetsB.settings.habits.habitCount": {
-    "one": "{count} عادت",
-    "other": "{count} عادات"
-  },
-  "widgetsB.settings.habits.interval.desc": "فی وقفہ منٹ، {min} سے {max}",
   "widgetsB.settings.habits.list": "عادات کی فہرست",
   "widgetsB.settings.habits.listsUnavailable": "عادات کی فہرستیں دستیاب نہیں۔",
   "widgetsB.settings.habits.noLists": "اس PC پر ابھی عادات کی کوئی فہرست نہیں۔",
