@@ -12211,16 +12211,19 @@ placement they will just be a collection of regular widgets like any others").
   (the clock on top, the next meeting, After this and the tasks under it as one panel, [S-11409]) and **Weather station** ([S-11172]: the
   reading, its facts, the forecast and the rain in the next hour, stacked), each with its kinds'
   default configs. The weather, sky and money family adds its own ([S-11172]).
-- **[S-11209]** **My files** (files family): the Documents folder as a list (300 × 288) on the left;
-  beside it the files opened last, six rows (316 × 288): each box the size its kind's sizing
+- **[S-11209]** **My files** (files family): the Documents folder as a list (300 × 270) on the left;
+  beside it the files opened last, six rows (316 × 270): each box the size its kind's sizing
   makes of that config, the two as tall as one another, so they join into one panel (the Shortcuts
   grid between them went with that widget, 2026-11-13).
   Its home is Files.
 - **[S-11409]** **The lists' and the office's groups** (the atoms split from old kinds come back as
   these, joined into one panel at their natural sizes): **Next meeting** (`nextMeetings`: the meeting
-  block, headerless, over After this with its header, 320 wide, 124 + 132), **Inbox and tasks**
+  block, headerless, over the meetings after it under their own head, 320 wide, 60 + 150), **Inbox and tasks**
   (`inboxAndTasks`: Mail beside Tasks, 300 + 300), and **My day** rebuilt as [S-2474] says. Tests
   `ReadyMadeGroupsTests` (the rules of [S-2472]).
+- **[S-20450]** **A headed list is drawn at its head and whole rows**: in every box the product itself gives one, a gallery
+  card ([S-17220]) or a ready-made group's member, the head's 30 and a whole number of the kind's rows, as many as the box held before the
+  kind had a head. A body that fills any height (a month, a note, a fence) has no row to cut. Tests `HeadedBoxesTests.S20450_`.
 - **[S-11340]** **Now playing** and **Now playing, large**: *(The groups of the cover, the track and the progress, 2026-11-12
   to 2026-11-23, retired with the split, [S-16512]: Now playing is one widget again.)*
 - **[S-16512]** **Now playing** and **Now playing, large** are the one widget (owner, 2026-11-23: "now playing is still
