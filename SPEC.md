@@ -2736,8 +2736,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   cards under their page seen through it, [S-2344]; `select-<theme>-one`, `-style`, `-header`,
   `-background`, `-appearance-end`, `-two`, `-many`, `-toggle`, `-weather`, `-weather-location`,
   `-setup-weather`, `-desktop-icon`, `-vocabulary`, `-vocabulary-colour`, `-vocabulary-feeds`,
-  `-vocabulary-confirm`, `-vocabulary-confirm-end`, [S-2351]'s `-fence`, `-fence-name`, `-fence-name-typed`,
-  `-fence-rules-name`, `-vocabulary-add`, `-vocabulary-add-refused`, `-vocabulary-add-typed`, `-vocabulary-rename`),
+  `-vocabulary-confirm`, `-vocabulary-confirm-end`, `-fence`, `-fence-rules`, `-fence-found`,
+  `-content-folder`, `-gallery`, `-gallery-layout`, `-gallery-picture`, `-device-batteries`, `-agenda-layout`, `-desktop-icon-own-target`,
+  `-content-meetings`, `-contact-person`, [S-2351]'s `-vocabulary-add`, `-vocabulary-add-refused`, `-vocabulary-add-typed`, `-vocabulary-rename`),
   over stand-in hosts that reach neither Windows nor the user's state; then the
   edit markers ([S-31b]). `--render editbar` writes no `settings-*`, `views-*`, `display-*` or `props-*`
   pictures any more.

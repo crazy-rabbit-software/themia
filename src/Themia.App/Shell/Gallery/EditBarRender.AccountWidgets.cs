@@ -42,6 +42,9 @@ internal static partial class EditBarRender
             (Card("calendar", """{"accountIds":["work"],"calendars":{"work":["c1","c2"]}}"""), "accounts-calendar-lists", open + "/" + Str.WidgetsA_Calendar_Settings_Calendars.Text(), true),
             (Card("tasks"), "accounts-tasks-layout", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), true),
             (Card("contact"), "accounts-contact", open, true),
+            (Card("meetings"), "content-meetings", "tab:content", true),
+            // [S-20385] The people to find are the ones a Contacts card beside it holds, the sample day's.
+            ([.. Card("contact"), new(new WidgetId(PeopleKind), 140, 420, 320, 220, false)], "contact-person", "w/Person", true),
             (Card("email"), "accounts-email-none", open, false),
             (Card("tasks"), "accounts-tasks-none", open, false),
         ];
