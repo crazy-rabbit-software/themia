@@ -45,5 +45,6 @@
   "recentFiles.desc": "Ang mga file na huli mong binuksan",
   "recentFiles.empty": "Walang binuksan kamakailan",
   "recentFiles.label": "Mga kamakailang file",
-  "recentFiles.unreadable": "Hindi mabasa ang mga kamakailang item ng Windows"
+  "recentFiles.unreadable": "Hindi mabasa ang mga kamakailang item ng Windows",
+  "fileQuery.subfolders": "Isama ang mga subfolder"
 }

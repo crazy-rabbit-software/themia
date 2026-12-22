@@ -48,5 +48,6 @@
   "recentFiles.desc": "Naposledy otevřené soubory",
   "recentFiles.empty": "Nic nedávno otevřeného",
   "recentFiles.label": "Poslední soubory",
-  "recentFiles.unreadable": "Poslední položky Windows se nepodařilo načíst"
+  "recentFiles.unreadable": "Poslední položky Windows se nepodařilo načíst",
+  "fileQuery.subfolders": "Zahrnout podsložky"
 }

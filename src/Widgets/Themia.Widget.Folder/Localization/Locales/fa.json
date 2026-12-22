@@ -45,5 +45,6 @@
   "recentFiles.desc": "فایل‌هایی که اخیراً باز کرده‌اید",
   "recentFiles.empty": "اخیراً چیزی باز نشده",
   "recentFiles.label": "فایل‌های اخیر",
-  "recentFiles.unreadable": "موارد اخیر Windows خوانده نشد"
+  "recentFiles.unreadable": "موارد اخیر Windows خوانده نشد",
+  "fileQuery.subfolders": "شامل زیرپوشه‌ها"
 }

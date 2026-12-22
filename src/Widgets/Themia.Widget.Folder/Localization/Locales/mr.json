@@ -45,5 +45,6 @@
   "recentFiles.desc": "तुम्ही अलीकडे उघडलेल्या फायली",
   "recentFiles.empty": "अलीकडे काहीही उघडले नाही",
   "recentFiles.label": "अलीकडील फायली",
-  "recentFiles.unreadable": "Windows चे अलीकडील आयटम वाचता आले नाहीत"
+  "recentFiles.unreadable": "Windows चे अलीकडील आयटम वाचता आले नाहीत",
+  "fileQuery.subfolders": "सबफोल्डर समाविष्ट करा"
 }

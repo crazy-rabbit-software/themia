@@ -45,5 +45,6 @@
   "recentFiles.desc": "Τα αρχεία που άνοιξες τελευταία",
   "recentFiles.empty": "Δεν άνοιξες τίποτα πρόσφατα",
   "recentFiles.label": "Πρόσφατα αρχεία",
-  "recentFiles.unreadable": "Δεν ήταν δυνατή η ανάγνωση των πρόσφατων στοιχείων των Windows"
+  "recentFiles.unreadable": "Δεν ήταν δυνατή η ανάγνωση των πρόσφατων στοιχείων των Windows",
+  "fileQuery.subfolders": "Συμπερίληψη υποφακέλων"
 }

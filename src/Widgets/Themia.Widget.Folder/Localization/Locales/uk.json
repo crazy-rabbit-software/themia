@@ -49,5 +49,6 @@
   "recentFiles.desc": "Файли, які ти відкривав останніми",
   "recentFiles.empty": "Останнім часом нічого не відкривалося",
   "recentFiles.label": "Останні файли",
-  "recentFiles.unreadable": "Не вдалося прочитати останні елементи Windows"
+  "recentFiles.unreadable": "Не вдалося прочитати останні елементи Windows",
+  "fileQuery.subfolders": "Включно з вкладеними папками"
 }

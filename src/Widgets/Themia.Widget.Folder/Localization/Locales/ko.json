@@ -43,5 +43,6 @@
   "recentFiles.desc": "마지막으로 연 파일",
   "recentFiles.empty": "최근에 연 항목 없음",
   "recentFiles.label": "최근 파일",
-  "recentFiles.unreadable": "Windows 최근 항목을 읽을 수 없음"
+  "recentFiles.unreadable": "Windows 최근 항목을 읽을 수 없음",
+  "fileQuery.subfolders": "하위 폴더 포함"
 }

@@ -45,5 +45,6 @@
   "recentFiles.desc": "మీరు చివరిగా తెరిచిన ఫైల్‌లు",
   "recentFiles.empty": "ఇటీవల ఏదీ తెరవబడలేదు",
   "recentFiles.label": "ఇటీవలి ఫైల్‌లు",
-  "recentFiles.unreadable": "Windows ఇటీవలి అంశాలను చదవడం సాధ్యం కాలేదు"
+  "recentFiles.unreadable": "Windows ఇటీవలి అంశాలను చదవడం సాధ్యం కాలేదు",
+  "fileQuery.subfolders": "ఉప ఫోల్డర్‌లను చేర్చు"
 }

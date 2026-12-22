@@ -45,5 +45,6 @@
   "recentFiles.desc": "ਤੁਹਾਡੇ ਵੱਲੋਂ ਆਖ਼ਰੀ ਵਾਰ ਖੋਲ੍ਹੀਆਂ ਫ਼ਾਈਲਾਂ",
   "recentFiles.empty": "ਹਾਲ ਹੀ ਵਿੱਚ ਕੁਝ ਨਹੀਂ ਖੋਲ੍ਹਿਆ",
   "recentFiles.label": "ਹਾਲੀਆ ਫ਼ਾਈਲਾਂ",
-  "recentFiles.unreadable": "Windows ਦੀਆਂ ਹਾਲੀਆ ਆਈਟਮਾਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ"
+  "recentFiles.unreadable": "Windows ਦੀਆਂ ਹਾਲੀਆ ਆਈਟਮਾਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ",
+  "fileQuery.subfolders": "ਸਬ-ਫੋਲਡਰ ਸ਼ਾਮਲ ਕਰੋ"
 }

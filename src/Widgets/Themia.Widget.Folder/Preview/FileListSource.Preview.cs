@@ -1,3 +1,4 @@
+using Themia.Core.Files;
 using Themia.Sdk.Samples;
 
 namespace Themia.App.Widgets;
@@ -28,4 +29,18 @@ internal sealed partial class RecentSource
 
         ShowFiles(SampleDay.Now, []);
     }
+}
+
+/// <summary><c>sample</c> is the query's sample; <c>empty</c> no match; <c>capped</c> a search that ended at its bound; <c>missing</c> one whose folder is not there.</summary>
+internal sealed partial class FileQuerySource
+{
+    public override IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "capped", "missing"];
+
+    public override void ShowPreviewState(string state) => ShowResult(state switch
+    {
+        "empty" => new FileQueryResult([], 12, 0, 0, false),
+        "capped" => new FileQueryResult(SampleEntries(), FileQueryLimits.Default.Folders, 0, 0, true),
+        "missing" => new FileQueryResult([], 0, 0, 1, false),
+        _ => new FileQueryResult(SampleEntries(), 12, 0, 0, false),
+    });
 }

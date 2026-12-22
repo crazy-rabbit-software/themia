@@ -45,5 +45,6 @@
   "recentFiles.desc": "আপনার শেষ খোলা ফাইলগুলো",
   "recentFiles.empty": "সম্প্রতি কিছু খোলা হয়নি",
   "recentFiles.label": "সাম্প্রতিক ফাইল",
-  "recentFiles.unreadable": "Windows-এর সাম্প্রতিক আইটেম পড়া যায়নি"
+  "recentFiles.unreadable": "Windows-এর সাম্প্রতিক আইটেম পড়া যায়নি",
+  "fileQuery.subfolders": "সাবফোল্ডারও নিন"
 }

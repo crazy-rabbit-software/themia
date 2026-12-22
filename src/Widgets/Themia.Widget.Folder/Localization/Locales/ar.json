@@ -53,5 +53,6 @@
   "recentFiles.desc": "آخر الملفات التي فتحتها",
   "recentFiles.empty": "لم يُفتح شيء مؤخرًا",
   "recentFiles.label": "الملفات الأخيرة",
-  "recentFiles.unreadable": "تعذّرت قراءة العناصر الأخيرة في Windows"
+  "recentFiles.unreadable": "تعذّرت قراءة العناصر الأخيرة في Windows",
+  "fileQuery.subfolders": "تضمين المجلدات الفرعية"
 }

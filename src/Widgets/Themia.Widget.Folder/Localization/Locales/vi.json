@@ -43,5 +43,6 @@
   "recentFiles.desc": "Các tệp bạn mở gần nhất",
   "recentFiles.empty": "Gần đây chưa mở gì",
   "recentFiles.label": "Tệp gần đây",
-  "recentFiles.unreadable": "Không đọc được các mục gần đây của Windows"
+  "recentFiles.unreadable": "Không đọc được các mục gần đây của Windows",
+  "fileQuery.subfolders": "Bao gồm thư mục con"
 }

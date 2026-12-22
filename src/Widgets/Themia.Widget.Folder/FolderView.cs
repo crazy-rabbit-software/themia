@@ -202,6 +202,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
     /// <summary>[S-1325] What the head says beside the title came or changed, and with it a folder's Git column.</summary>
     private void OnNoted()
     {
+        PublishTitle();
         ApplyHeader();
         RefreshGitCells();
     }

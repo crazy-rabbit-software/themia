@@ -453,6 +453,9 @@ internal static partial class EditBarRender
         PropsCard[] emailGrid = [new(new WidgetId("email"), 140, 160, 330, 230, true, Style: "grid")];
         PropsCard[] bluetooth = [new(new WidgetId("bluetooth"), 140, 160, 300, 180, true)];
         PropsCard[] folder = [new(new WidgetId("folder"), 140, 160, 300, 240, true)];
+        // [S-20267] The file query set up (its Content tab), and one waiting for its folders: made-up folders, nothing is searched.
+        PropsCard[] fileQuery = [new(new WidgetId("fileQuery"), 140, 160, 300, 240, true, Config: """{ "folders": ["C:\\Users\\Robin\\Documents", "D:\\Northwind"], "patterns": "*.pptx; *.pdf" }""")];
+        PropsCard[] fileQueryNew = [new(new WidgetId("fileQuery"), 140, 160, 300, 240, true)];
         PropsCard[] contacts = [new(new WidgetId("contacts"), 140, 160, 300, 240, true)];
         PropsCard[] contactsBare = [contacts[0] with { Background = FillChoice.Transparent() }];
         PropsCard[] contactsGrid = [new(new WidgetId("contacts"), 140, 160, 240, 230, true, Style: "grid")];
@@ -539,6 +542,8 @@ internal static partial class EditBarRender
             (email, "shows-email", "tab:style" + TabThen + "style/w/" + Str.Items_Parts.Text(), null, null),
             (emailGrid, "shows-email-grid", "tab:style" + TabThen + "style/w/" + Str.Items_Parts.Text(), null, null),
             (bluetooth, "details-bluetooth", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (fileQuery, "file-query", "tab:content", null, null),
+            (fileQueryNew, "setup-file-query", SetupOpen, null, null),
             (folder, "details-folder", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             // [S-19914] Contacts' Layout tab, every list's ([S-19927]): the kind of list, under it the kind's own lines (a List's
             // density and parts, a Horizontal list's and a Grid's item style and item size, a Table's columns and titles), the gap.
