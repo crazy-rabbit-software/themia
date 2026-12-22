@@ -12,6 +12,8 @@
   <ItemGroup>
     <!-- [S-16746] The widget gallery's curated tabs, one layout file a tab, built in (read by CuratedLayouts.Load). -->
     <EmbeddedResource Include="Widgets\GalleryLayouts\*.json" LogicalName="gallery-layouts/%(Filename)%(Extension)" />
+    <!-- [S-20200] The version notes, one file for the repo, the app and the Store listing, built in (read by VersionNotes). -->
+    <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="version-notes/CHANGELOG.md" />
   </ItemGroup>
 
   <ItemGroup>
