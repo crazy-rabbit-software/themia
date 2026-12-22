@@ -99,12 +99,9 @@ public static partial class DesktopFences
             }
 
             // [S-19610] The scroll is the view's: each layout shows it clamped to what its own box scrolls, and writes it not.
-            var slots = Slots(on.Fence.Items, ShowsOf(on, shows));
-            var cells = FenceCells.Of(on.Widget, on.Fence, screen).Clamped(slots.Count(s => s >= 0));
-            for (var i = 0; i < on.Fence.Items.Count; i++)
+            foreach (var (key, rect, _) in Stand(on, on.Fence.Items, screen, shows))
             {
-                var icon = icons[on.Fence.Items[i]];
-                var rect = slots[i] >= 0 && cells.Shows(slots[i]) ? FenceCells.Cell(cells, slots[i]) : Tucked(on.Widget.Rect, (cells.CellWidth, cells.CellHeight));
+                var icon = icons[key];
                 if (!Lattice.Same(rect, icon.Rect))
                 {
                     icon.Rect = rect;
@@ -132,6 +129,22 @@ public static partial class DesktopFences
         }
 
         return slots;
+    }
+
+    /// <summary>
+    /// [S-13042] [S-13043] Where the icons of <paramref name="items"/>, in that order, stand in the fence <paramref name="on"/>: each
+    /// on its cell where the body shows it, else tucked in the fence's corner. What <see cref="Lay"/> stores and, [S-20220], what
+    /// a move held over the fence shows.
+    /// </summary>
+    private static IEnumerable<(string Key, FracRect Rect, bool Shown)> Stand(FenceOn on, IReadOnlyList<string> items, ScreenMetrics screen, Func<string, string, bool>? shows)
+    {
+        var slots = Slots(items, ShowsOf(on, shows));
+        var cells = FenceCells.Of(on.Widget, on.Fence, screen).Clamped(slots.Count(s => s >= 0));
+        for (var i = 0; i < items.Count; i++)
+        {
+            var shown = slots[i] >= 0 && cells.Shows(slots[i]);
+            yield return (items[i], shown ? FenceCells.Cell(cells, slots[i]) : Tucked(on.Widget.Rect, (cells.CellWidth, cells.CellHeight)), shown);
+        }
     }
 
     /// <summary>[S-18810] The search of the fence <paramref name="on"/>, from every fence's (<paramref name="shows"/>), or null.</summary>
@@ -305,58 +318,32 @@ public static partial class DesktopFences
     /// entered it does not move one of the widgets inside"). An icon carried with its own fence stays in it; an own icon is
     /// never a fence's. [S-19953] A free icon takes the desktop's own box <paramref name="box"/> (an icon that left a fence of
     /// another item size, <see cref="TakeBox"/>). The caller lays the fences after (<see cref="Lay"/>). Returns how many icons changed fence, place in
-    /// one, or stepped off a fence.
+    /// one, or stepped off a fence. [S-20220] What it writes is decided by <see cref="Decide"/>, which a move still held asks too.
     /// </summary>
-    public static int Land(ViewLayout layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, Func<ViewLayout, LayoutMetrics>? metricsOf = null)
+    /// <param name="searched">[S-18810] The fences whose head's search holds words: they take no drop while it does.</param>
+    public static int Land(ViewLayout layout, IReadOnlyCollection<string> moved, string? held, ScreenMetrics screen, (double W, double H) box, Func<ViewLayout, LayoutMetrics>? metricsOf = null, IReadOnlySet<string>? searched = null)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(moved);
         var set = new HashSet<string>(moved, StringComparer.Ordinal);
-        var fences = FenceIndex.Of(layout);
-
-        // The moving icons that land (both sources): not one its own moving fence carries.
-        var icons = layout.Widgets
-            .Where(w => set.Contains(w.Id) && w.Config is IDesktopItemConfig config
-                && !(config.Item.Length > 0 && fences.Holding(config.Item) is { } holder && set.Contains(holder.Widget.Id)))
-            .OrderBy(w => w.Rect.Y).ThenBy(w => w.Rect.X).ThenBy(w => w.Id, StringComparer.Ordinal)
-            .ToList();
-        if (icons.Count == 0)
+        var rects = layout.Widgets.Where(w => set.Contains(w.Id)).ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
+        if (Decide(FenceIndex.Of(layout), rects, held, screen, box, searched) is not { } decided)
         {
             return 0;
         }
 
-        // [S-16461] The one decision: the held icon's landing (a card or a fence held: no fence takes the icons).
-        var lead = held is null ? icons[0] : icons.Find(w => string.Equals(w.Id, held, StringComparison.Ordinal));
-        var target = lead is null ? null : Under(fences, lead.Rect, screen, set);
-
-        var keyed = icons.Where(w => ((IDesktopItemConfig)w.Config).Item.Length > 0).ToList();
-        string KeyOf(WidgetInstance w) => ((IDesktopItemConfig)w.Config).Item;
+        var icons = decided.Icons;
+        var keyed = icons.Where(w => KeyOf(w).Length > 0).ToList();
         var before = Places(layout, keyed.Select(KeyOf));
-        var rects = icons.ToDictionary(w => w.Id, w => w.Rect, StringComparer.Ordinal);
         TakeOut(layout.View, keyed.Select(KeyOf));
-        var inFence = new HashSet<string>(StringComparer.Ordinal);
-        if (target is { } at)
+        if (decided.Target is { } into)
         {
-            // The block in reading order, the held icon on its cell where the fence's order allows it.
-            var ahead = lead is null ? 0 : keyed.Count(w => icons.IndexOf(w) < icons.IndexOf(lead));
-            var first = at.Layout.First;
-            var items = at.Fence.Fence.Items;
-            var start = Math.Clamp(Math.Max(first, at.Slot - ahead), 0, items.Count);
-            items.InsertRange(start, keyed.Select(KeyOf));
-            inFence.UnionWith(keyed.Select(w => w.Id));
+            into.Fence.Items = [.. decided.Items[into.Widget.Id]];
         }
 
-        // [S-19953] What is free now stands in the desktop's box, not in the box of a fence it left.
-        TakeBox([.. keyed.Where(w => !inFence.Contains(w.Id))], box, screen);
-
-        // [S-16463] A free icon never stays under a fence: one whose centre stands on a fence steps to the nearest free cell.
-        foreach (var icon in icons.Where(w => !inFence.Contains(w.Id) && OnFence(fences, w.Rect, set)))
+        foreach (var icon in icons)
         {
-            var room = layout.Widgets.Where(w => !ReferenceEquals(w, icon) && !inFence.Contains(w.Id)).Select(w => FenceCells.Standing(w, layout.Grid)).ToList();
-            if (DesktopGrid.NearestFree((icon.Rect.W, icon.Rect.H), icon.Rect.X, icon.Rect.Y, room, screen) is { } free)
-            {
-                icon.Rect = free;
-            }
+            icon.Rect = decided.Free.TryGetValue(icon.Id, out var free) ? free : icon.Rect;
         }
 
         var after = Places(layout, keyed.Select(KeyOf));
@@ -376,34 +363,6 @@ public static partial class DesktopFences
 
         return icons.Count(w => Changed(w) || !Lattice.Same(rects[w.Id], w.Rect));
         bool Changed(WidgetInstance w) => KeyOf(w).Length > 0 && before[KeyOf(w)] != after[KeyOf(w)];
-    }
-
-    /// <summary>
-    /// [S-19953] <paramref name="icons"/>, free where they stand, in the desktop's icon box <paramref name="box"/>: one of
-    /// another box (it left a fence with an item size of its own) keeps its corner and takes the desktop's size; several keep
-    /// their arrangement at it (<see cref="DesktopGrid.Rescale"/>), so none covers another. An icon of that box is not touched.
-    /// </summary>
-    private static void TakeBox(IReadOnlyList<WidgetInstance> icons, (double W, double H) box, ScreenMetrics screen)
-    {
-        if (!screen.IsUsable || !(box.W > 0) || !(box.H > 0))
-        {
-            return;
-        }
-
-        var (cols, rows) = GridGeometry.GridDims(screen);
-        (int Across, int Down) CellsOf(double w, double h) => ((int)Math.Round(w * cols), (int)Math.Round(h * rows));
-        var free = CellsOf(box.W, box.H);
-        foreach (var same in icons.Where(w => CellsOf(w.Rect.W, w.Rect.H) != free).GroupBy(w => CellsOf(w.Rect.W, w.Rect.H)).ToList())
-        {
-            var from = same.ToList();
-            IReadOnlyList<FracRect> sized = from.Count == 1
-                ? [GridGeometry.Clamp(from[0].Rect with { W = box.W, H = box.H }, screen)]
-                : DesktopGrid.Rescale([.. from.Select(w => w.Rect)], [], (from[0].Rect.W, from[0].Rect.H), box, screen);
-            for (var i = 0; i < from.Count; i++)
-            {
-                from[i].Rect = sized[i];
-            }
-        }
     }
 
     /// <summary>The icon box <paramref name="box"/> of <paramref name="screen"/> on <paramref name="other"/>: as many whole grid cells there.</summary>
