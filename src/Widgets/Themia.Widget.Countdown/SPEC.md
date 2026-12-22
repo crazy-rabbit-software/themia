@@ -36,9 +36,9 @@ words), `CountdownLayout.cs` (its value width, item, gauge, sizing and progress)
   too long is cut to one short line.
 - **[S-6037]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Under its Style, **Size** and **Progress bar** ([S-11303]); Appearance ([S-3723]), then, each group behind a divider, **Name** (typed, at most 60 characters, empty
-  for Untitled), **Date** (typed, [S-3738]; the day in the language's medium form at the end of the
-  line; with no target yet the time is midnight, so a typed day counts to its start), **Time** (typed
-  in either clock, [S-3738]; greyed while there is no day), each keeping the other part of the
+  for Untitled), **Date** (typed, or picked from the month's days in its card, [S-20124]; the day in the language's
+  medium form in its box; with no target yet the time is midnight, so a typed day counts to its start), **Time** (typed
+  in either clock, or picked from the hours and minutes, [S-20124]; greyed while there is no day), each keeping the other part of the
   target, a new target restarting its progress ([S-1448]) and a DST-skipped one changing nothing
   ([S-144]); then **Format** (Auto, Days only, Days · Hours · Min, Days · Hours · Min · Sec).
   (Tests `CountdownMenuTests`.)

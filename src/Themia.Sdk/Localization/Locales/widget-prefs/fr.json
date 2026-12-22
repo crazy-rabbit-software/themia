@@ -1,5 +1,4 @@
 {
-  "widgetPrefs.updates.note": "Fréquence à laquelle les widgets interrogent les services en ligne. « Actualiser » sur un widget interroge aussitôt.",
   "widgetPrefs.updates.weather": "Météo",
   "widgetPrefs.updates.markets": "Bourse",
   "widgetPrefs.updates.feeds": "Flux d'actualités",

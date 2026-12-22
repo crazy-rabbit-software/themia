@@ -7,11 +7,11 @@ namespace Themia.Core.Settings;
 /// <summary>
 /// [S-3530] Online updates ›: how often each kind of online source is asked ([S-3780]), for every
 /// widget instead of one setting each: one line per cadence, the host's then any provider's own
-/// ([S-6910]), its submenu the intervals with the dot on the one that holds.
+/// ([S-6910]), a slider whose steps are its intervals ([S-20122]).
 /// </summary>
 public static partial class SettingsMenu
 {
-    /// <summary>[S-3530] The Online updates line and its submenu.</summary>
+    /// <summary>[S-3530] The Online updates card and its lines.</summary>
     public static SettingsSubmenu OnlineUpdates(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -21,25 +21,14 @@ public static partial class SettingsMenu
         foreach (var row in UpdateCadence.Rows)
         {
             var key = Keys.Online + "/" + row.Id.Value;
-            var current = UpdateCadence.Minutes(refresh, row);
-            var options = new List<SettingsRadio>(row.Choices.Count);
-            foreach (var minutes in row.Choices)
-            {
-                var holds = minutes == current;
-                options.Add(new SettingsRadio(key + "/" + minutes, UpdateCadence.Every(minutes), holds, () =>
-                {
-                    if (!holds)
-                    {
-                        host.Mutate(state => UpdateCadence.Set(state.Preferences.Refresh, row, minutes), relayout: false);
-                    }
-                }));
-            }
-
-            lines.Add(new SettingsChoice(key, row.Label.Text(), row.Glyph, options));
+            lines.Add(SettingsSteps.Of(
+                key,
+                row.Label.Text(),
+                row.Glyph,
+                [.. row.Choices.Select(minutes => (minutes, UpdateCadence.Every(minutes)))],
+                UpdateCadence.Minutes(refresh, row),
+                minutes => host.Mutate(state => UpdateCadence.Set(state.Preferences.Refresh, row, minutes), relayout: false)));
         }
-
-        lines.Add(new SettingsSeparator(Keys.Online + "/-note"));
-        lines.Add(new SettingsNote(Keys.Online + "/note", Str.WidgetPrefs_Updates_Note.Text()));
 
         // [S-2373] The card says what it holds at its end, as Karpo's Online ("15 min", its §517 R4): the one interval every
         // kind of source is asked at, or Custom where they differ.
