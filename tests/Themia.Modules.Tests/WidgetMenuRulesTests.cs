@@ -35,6 +35,7 @@ public sealed class WidgetMenuRulesTests
             Value = entry.Value,
             Danger = entry.Danger,
             Disabled = entry.Disabled,
+            Colour = entry is SettingsColour or SettingsFill,
             Why = entry.Why,
         };
 

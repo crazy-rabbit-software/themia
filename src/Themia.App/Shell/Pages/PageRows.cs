@@ -123,6 +123,8 @@ internal static class PageRows
         SettingsSteps l => l.Glyph,
         SettingsMoment l => l.Glyph,
         SettingsDuration l => l.Glyph,
+        SettingsColour l => l.Glyph,
+        SettingsFill l => l.Glyph,
         SettingsFont l => l.Glyph,
         SettingsIcon l => l.Glyph,
         SettingsSubmenu l => l.Glyph,
@@ -235,6 +237,7 @@ internal static class PageRows
             SettingsColour colour => row with
             {
                 Text = colour.Text,
+                Icon = Icon(colour.Glyph),
                 Colour = MenuColour.Of(colour.Current, colour.Set, new ColorChoiceOptions
                 {
                     DefaultLabel = colour.DefaultText,
@@ -242,7 +245,7 @@ internal static class PageRows
                     DefaultColor = colour.DefaultIsWindowsAccent ? ColorChoice.WindowsAccent : colour.DefaultHex is { } hex ? () => HexColour(hex) : null,
                 }),
             },
-            SettingsFill fill => row with { Text = fill.Text, Colour = MenuColour.OfFill(fill.Current, fill.Set, new FillChoiceOptions { DefaultLabel = fill.DefaultText }) },
+            SettingsFill fill => row with { Text = fill.Text, Icon = Icon(fill.Glyph), Colour = MenuColour.OfFill(fill.Current, fill.Set, new FillChoiceOptions { DefaultLabel = fill.DefaultText }) },
             SettingsFont font => row with
             {
                 Text = font.Text,

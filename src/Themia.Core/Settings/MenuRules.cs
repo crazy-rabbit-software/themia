@@ -51,6 +51,9 @@ public sealed record RuleRow(string Text, RuleKind Kind)
 
     public string? Glyph { get; init; }
 
+    /// <summary>[S-20503] A colour's row: it wears every colour's one icon.</summary>
+    public bool Colour { get; init; }
+
     public bool Danger { get; init; }
 
     public bool Disabled { get; init; }
@@ -158,16 +161,17 @@ public static class MenuRules
         void Add(string rule, string where, string what) => found.Add(new RuleOffence(rule, where, what));
         var rows = level.Where(r => r.Kind != RuleKind.Separator).ToList();
 
-        // R13: no icon twice on a level, two rows of different words (the options of one choice and the user's own things wear theirs).
+        // R13: no icon twice on a level, two rows of different words (the options of one choice and the user's own
+        // things wear theirs, every colour the one of a colour [S-20503]).
         foreach (var twice in rows.Where(r => r.Glyph is { Length: > 0 } && r.Kind is not (RuleKind.Option or RuleKind.Heading or RuleKind.Note) && !r.Thing)
-            .GroupBy(r => r.Glyph).Where(g => g.Select(r => r.Text).Distinct(StringComparer.Ordinal).Count() > 1))
+            .GroupBy(r => r.Glyph).Where(g => g.Select(r => r.Text).Distinct(StringComparer.Ordinal).Count() > 1 && !g.All(r => r.Colour)))
         {
             Add("R13", Path(path, twice.First()), "its icon is also " + string.Join(", ", twice.Skip(1).Select(r => r.Text)) + "'s");
         }
 
         // R22: the rows of a level all have an icon or none has (its options, heads and notes, the
-        // user's own things and a value that shows itself at the end, a colour or an icon [S-20335], apart).
-        var iconed = rows.Where(r => r.Kind is not (RuleKind.Option or RuleKind.Heading or RuleKind.Note or RuleKind.Value) && !r.Thing).ToList();
+        // user's own things and a value that shows itself at the end, a name or an icon [S-20335], apart; a colour has one).
+        var iconed = rows.Where(r => r.Kind is not (RuleKind.Option or RuleKind.Heading or RuleKind.Note) && (r.Kind != RuleKind.Value || r.Colour) && !r.Thing).ToList();
         if (iconed.Any(r => r.Glyph is { Length: > 0 }))
         {
             foreach (var bare in iconed.Where(r => r.Glyph is not { Length: > 0 }))

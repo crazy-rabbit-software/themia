@@ -202,12 +202,19 @@ public sealed record SettingsColour(string Key, string Text, string Current, Act
 {
     public bool DefaultIsWindowsAccent { get; init; }
 
+    /// <summary>[S-20503] Every colour's one glyph.</summary>
+    public string Glyph => Themia.App.Shell.Glyphs.Eyedropper;
+
     /// <summary>[S-566] The colour Default's swatch is painted in (<c>#RRGGBB</c>); null for none of its own.</summary>
     public string? DefaultHex { get; init; }
 }
 
 /// <summary>[S-3724] A fill (<see cref="FillChoice"/>): the one colour submenu with Transparent and Opacity.</summary>
-public sealed record SettingsFill(string Key, string Text, FillChoice Current, Action<FillChoice> Set, string DefaultText) : SettingsLine(Key);
+public sealed record SettingsFill(string Key, string Text, FillChoice Current, Action<FillChoice> Set, string DefaultText) : SettingsLine(Key)
+{
+    /// <summary>[S-20503] A colour's glyph.</summary>
+    public string Glyph => Themia.App.Shell.Glyphs.Eyedropper;
+}
 
 /// <summary>[S-3528] A font: its submenu is the font picker over every installed family, then Add fonts.</summary>
 public sealed record SettingsFont(string Key, string Text, string? Glyph, string Current, Action<string> Set) : SettingsLine(Key)

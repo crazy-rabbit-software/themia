@@ -2449,7 +2449,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   SDK's shared ones fails it as an input does. A file whole inside `#if DEBUG` (the owner's tools in the gallery) is no
   shipped surface. Tests `SettingsInputGuardTests.S20468_`, `S20130_`.
 - **[S-20469]** **The rows of one level all have an icon, or none has** (R22 of [S-2374]). Apart from it: a value that shows itself at
-  the row's end (a name, a colour, an icon, [S-20335]), options, headings, notes and the user's own things.
+  the row's end (a name, an icon, [S-20335]), options, headings, notes and the user's own things.
 - **[S-20500]** **A slider with steps shows a tick for every stop, the thumb always on one** ([S-20122]): Windows' tick bar leaves out every
   second tick once they come close, so the track draws its own (`SlideTrack.Ticked`), placed by the thumb
   (`ShellMetrics.Page.StopAt`). Nine stops are the most any widget has (the agenda's Date range, Timeframe, a stream's
@@ -2459,6 +2459,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20502]** **A path box shows the end of a path too long for it while it is not typed in** ([S-20126], `PathWords.End`): whole
   folders go from its start, "…" in their place, and a name too long by itself loses its start; the whole path is the box's
   tooltip and its text once it has the keyboard. Tests `SettingsInputTests.S20502_`.
+- **[S-20503]** **Every colour row has one icon, a colour's** (the eyedropper), wherever the rows of its level have one: R22 holds it, and
+  R13 lets two colours wear the same one. Inside a card it goes with its neighbours' ([S-2348]).
 - **[S-20485]** **The app-layout editor asks with the settings pages' inputs** (WR-128: "do this for all the settings inputs. all of
   them."): its window ([S-1411]) is one `PageView` whose rows are settings lines: Name; the picture of the panes; and for the
   pane chosen in it (`AppLayoutPane.Lines`, Core) Opens (App, Web address, File, Folder, an inline choice), then the thing itself:
@@ -2820,7 +2822,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20334]** **Show on this display is a tool on a view's head**, the first of the three: greyed on the view this display shows, its
   name saying so. A command as the view bar's chip; which view a display shows is the Display page's setting ([S-2314]).
   Test `ViewsMenuTests.S20334_`.
-- **[S-20335]** A view's **Icon** row has no icon in the icon column, which Name and Colour leave empty: the chosen icon stands at its end.
+- **[S-20335]** A view's **Icon** row has no icon in the icon column, which Name leaves empty (inside its card Colour too, [S-20503]): the chosen icon stands at its end.
 - **[S-20336]** **Layouts is a section of the view's card**: its row says the one layout's name, or how many there are, and opens in the
   card on them; a layout that can be remade from another has a command for each, "Remake from 2,560 × 1,440", a step in
   under it, never a choice with nothing chosen. A design has no layout and no section. Test `ViewsMenuTests.S20336_`. A tool

@@ -345,7 +345,7 @@ public sealed class WidgetMenuLines
 
     /// <summary>
     /// [S-3724] A colour setting (<c>#RRGGBB</c>, or empty to follow the default): the colour's swatch
-    /// in the line's icon column (so it takes no glyph) and its words at the end; it opens on the
+    /// and its words at the end, every colour's one glyph in the icon column ([S-20503]); it opens on the
     /// one colour picker (Default with the dot, the swatches, Custom colour…, Pick a colour from the
     /// screen). <paramref name="defaultText"/>: Default's words (null when a colour is required; Default
     /// unless given), the swatches (<see cref="ColorPresets.Surfaces"/> unless given, e.g.

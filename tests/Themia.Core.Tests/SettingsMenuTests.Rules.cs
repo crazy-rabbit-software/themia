@@ -62,8 +62,8 @@ public sealed partial class SettingsMenuTests
             SettingsDuration duration => new RuleRow(duration.Text, RuleKind.Number) { Glyph = duration.Glyph, Value = duration.Shown },
             SettingsMoment moment => new RuleRow(moment.Text, RuleKind.Value) { Glyph = moment.Glyph, Value = moment.Value },
             SettingsSlider slider => new RuleRow(slider.Text, RuleKind.Number) { Glyph = slider.Glyph, Value = slider.Format(slider.Value) },
-            SettingsColour colour => new RuleRow(colour.Text, RuleKind.Value),
-            SettingsFill fill => new RuleRow(fill.Text, RuleKind.Value),
+            SettingsColour colour => new RuleRow(colour.Text, RuleKind.Value) { Glyph = colour.Glyph, Colour = true },
+            SettingsFill fill => new RuleRow(fill.Text, RuleKind.Value) { Glyph = fill.Glyph, Colour = true },
             SettingsFont font => new RuleRow(font.Text, RuleKind.Value) { Glyph = font.Glyph, Value = font.Value },
             SettingsIcon icon => new RuleRow(icon.Text, RuleKind.Value),
             SettingsAsk ask => new RuleRow(ask.Text, RuleKind.Value) { Glyph = ask.Glyph, Value = ask.Value },
@@ -163,6 +163,12 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(["R20"], Rules(new RuleRow("Delete view", RuleKind.Action) { Disabled = true }));
         Assert.Equal(["R21"], Rules(new RuleRow("Rows", RuleKind.Number) { Value = "12" }));
         Assert.Equal(["R22"], Rules(new RuleRow("Roll up", RuleKind.Toggle) { Glyph = "a" }, new RuleRow("Open", RuleKind.Toggle)));
+        Assert.Equal(["R22"], Rules(new RuleRow("Scale", RuleKind.Toggle) { Glyph = "a" }, new RuleRow("Ink", RuleKind.Value) { Colour = true }));
+        Assert.Empty(Rules(new RuleRow("Scale", RuleKind.Toggle) { Glyph = "a" }, new RuleRow("Name", RuleKind.Value)));
+
+        // [S-20503] Two colours wear the one glyph; a row that is none may not.
+        Assert.Empty(Rules(new RuleRow("Ink", RuleKind.Value) { Glyph = "c", Colour = true }, new RuleRow("Paper", RuleKind.Value) { Glyph = "c", Colour = true }));
+        Assert.Equal(["R13"], Rules(new RuleRow("Ink", RuleKind.Value) { Glyph = "c", Colour = true }, new RuleRow("Theme", RuleKind.Toggle) { Glyph = "c" }));
 
         // What keeps them: a default said with what it comes to (measured inside it), a greyed row saying why, a unit.
         Assert.Empty(Rules(

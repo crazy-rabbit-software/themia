@@ -322,6 +322,8 @@ internal static class SelectionRows
     private static PageRow BackgroundRow(QuickSetOffer offer, SelectionCommands commands) => new("background", SettingsRowKind.Colour)
     {
         Text = Str.Shell_Fill_BackgroundColour.Text(),
+        Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
+        IconKey = Glyphs.Eyedropper,
         Colour = MenuColour.OfFill(offer.Background, commands.SetBackground,
             new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour, AllowTransparent = false },
             fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Background: fill))),
@@ -330,6 +332,8 @@ internal static class SelectionRows
     private static PageRow ItemsRow(QuickSetOffer offer, SelectionCommands commands) => new("items", SettingsRowKind.Colour)
     {
         Text = Str.Shell_Items_Background.Text(),
+        Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
+        IconKey = Glyphs.Eyedropper,
         Colour = MenuColour.OfFill(offer.Items, commands.SetItemBackground,
             new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppItemColour },
             fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Items: fill))),
@@ -338,6 +342,8 @@ internal static class SelectionRows
     private static PageRow ItemTextRow(QuickSetOffer offer, SelectionCommands commands) => new("itemText", SettingsRowKind.Colour)
     {
         Text = Str.Shell_Items_TextShort.Text(),
+        Icon = PageRows.IconOf(Glyphs.Eyedropper, null),
+        IconKey = Glyphs.Eyedropper,
         Colour = MenuColour.Of(offer.ItemText, commands.SetItemTextColor,
             new ColorChoiceOptions { DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Surfaces, DefaultColor = AppItemTextColour }),
     };
