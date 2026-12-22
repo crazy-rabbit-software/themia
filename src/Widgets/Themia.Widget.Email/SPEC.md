@@ -37,7 +37,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 - **[S-16971]** **Mail on the item base** (owner, 2026-11-23: "same should be done for email and contacts too"; "there should
   also be a base style where this data is shown as a table"): a message is an item (`MailSpec.Base`): its sender the title
   (unread strong and primary, read plain and secondary: no lead, [S-2270]), its subject under it (its preview after it,
-  "Subject – preview", where its detail **Preview** shows: `EmailDetail`, left out on a new card, [S-19015]), when it came at its end (the kit's compact age), its account's name the
+  "Subject – preview", where its **Preview** shows, left out on a new card, [S-19015]), when it came at its end (the kit's compact age), its account's name the
   note (left out by default, [S-12801]); the kinds of list [S-19990] names (a Table's columns From,
   Subject, Account, Date in the parts' order, its column titles on by default). Every message of the shelf is
   listed ([S-1286]) and the card decides how many are seen, a new one five (root [S-19929], WR-124: the Rows setting is gone). It
@@ -52,9 +52,15 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   60, Compact 30 on one line; a value that is no density is repaired to Dense, a config stored before it gets Dense. Tests
   `EmailItemTests.S16971_`, `EmailMenuTests.S19990_S19991_`.
 - **[S-19992]** **The Layout tab** (every list's lines, `ListLayoutLines.Add`, root [S-19927]): under List type a List's
-  **Density** and **Each item shows**, a Grid's **Each item shows**, a Table's **Columns** and **Column titles**; after them the
-  Details card with **Preview** ([S-19015]). The other tab keeps Accounts and
+  **Density** and **Each item shows**, a Grid's **Each item shows**, a Table's **Columns** and **Column titles**; the
+  preview's switch is one of what each item shows ([S-20116]) and there is no Details card. The other tab keeps Accounts and
   Folder. Tests `EmailMenuTests.S19992_`.
+- **[S-20116]** **Preview is in Each item shows** (owner, 2026-12-22, WR-139: "for the mail the Details preview should go into
+  the each item shows section."): a row with its box right under Subject, wherever the parts' order puts that (a Table's:
+  under Columns), as its words end the subject's line. It has no place of its own to drag (root [S-20115]). Tests `EmailMenuTests.S19992_S20116_`, `S20116_`.
+- **[S-20117]** **Where the preview is never drawn it is not offered** (WR-136; `EmailConfig`'s `Offers`): in a Grid, whose tile
+  is too narrow for more than the subject, and with Subject left out, whose line it ends. What is stored stays for the looks that draw it: a
+  List in every density and a Table. Tests `EmailMenuTests.S20117_`.
 - **[S-544]** Message right-click: Open, Reply, Mark read/unread, Archive, Move to Junk, Copy subject,
   Delete [S-21], built by the kit's one menu builder ([S-7011], [S-7013]: Reply an OpenTo, the marks,
   Archive and Junk changes): Copy subject and Delete are its icon row, Enter, Ctrl+C and Delete are
@@ -104,7 +110,9 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 - **[S-1289]** *(Retired by [S-12481]: no card header, so no header buttons. The order is the page's
   setting; writing a new email is the card menu's line, one per account, [S-558].)*
 
-- **[S-19015]** **Mail:** `EmailDetail.Preview`, the preview after the subject in the subtitle (left out on a new card). (SPEC PARTS, [S-19010], [S-19011].)
+- **[S-19015]** **Mail's detail:** `EmailDetail.Preview`, the preview after the subject in the subtitle, stored once in
+  `hiddenDetails` (left out on a new card); it shares the subject's slot, so it is a detail and no part (SPEC PARTS, [S-19010],
+  [S-19011]), its switch among the parts' ([S-20116]).
 - **[S-7512]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the settings page is gone): **Accounts** (the block
   every account widget has, root [S-20030]), the Layout tab's lines ([S-19992]), then **Folder** (Inbox, Sent, Drafts, Deleted,
   Junk).

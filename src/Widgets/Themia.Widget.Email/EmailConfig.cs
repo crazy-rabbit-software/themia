@@ -37,6 +37,12 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IKitConfig, IIn
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<EmailDetail>))]
     public List<EmailDetail> HiddenDetails { get; set; } = Themia.Sdk.Parts.PartRules.Initial<EmailDetail, EmailDetails>();
 
+    /// <summary>
+    /// [S-20117] The preview follows the subject on its line: with the subject left out there is no such line, and a Grid's tile
+    /// is too narrow for more than the subject. There it is neither drawn nor offered (WR-136).
+    /// </summary>
+    bool Themia.Sdk.Parts.IHasDetails<EmailDetail>.Offers(EmailDetail detail) => Style != ItemStyle.Grid && !HiddenParts.Contains(ItemPart.Subtitle);
+
     /// <summary>[S-19990] The kind of list (WR-117): List on a new one. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
 
@@ -178,7 +184,7 @@ public enum EmailDetail
     Preview = 0,
 }
 
-/// <summary>[S-19015] A message's detail table: the preview in the Details card, left out on a new card.</summary>
+/// <summary>[S-19015] A message's detail table: the preview, left out on a new card; its switch stands in Each item shows ([S-20116]).</summary>
 public sealed class EmailDetails : Themia.Sdk.Parts.IPartTable<EmailDetail>
 {
     private EmailDetails()

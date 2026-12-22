@@ -8,6 +8,7 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
+using Themia.Sdk.Parts;
 using Themia.Sdk.WinUI;
 using Xunit;
 
@@ -44,21 +45,67 @@ public sealed class EmailMenuTests
         Assert.Equal(EmailFolders.Listable.Select(f => f.Label()), lines.Lines[^1].Children!.Select(c => c.Text));
     }
 
+    private static string[] Shows(EmailConfig config, WidgetMenuLines menu)
+        => [.. Line(menu.StyleLines, (config.Style == ItemStyle.Table ? Str.Items_Columns : Str.Items_Parts).Text()).Children!.Select(c => c.Text)];
+
     [Fact]
-    public void S19992_the_layout_is_the_kinds_own_lines_then_the_preview_its_detail()
+    public void S19992_S20116_the_layout_is_the_kinds_own_lines_the_preview_under_the_subject_and_no_details_card()
     {
-        var details = Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details);
-        var list = Build(new EmailConfig()).StyleLines;
-        Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text(), details], list.Select(l => l.Text));
-        Assert.Equal(["Icon", "From", "Subject", "Account", "Date"], list[1].Children!.Select(c => c.Text));
+        string[] all = ["Icon", "From", "Subject", "Preview", "Account", "Date"];
+        foreach (var density in Enum.GetValues<ItemDensity>())
+        {
+            var list = new EmailConfig { Density = density };
+            var page = Build(list);
+            Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], page.StyleLines.Select(l => l.Text));
+            Assert.Equal(all, Shows(list, page));
+        }
 
-        // [S-19015] The preview is its detail, off on a new card.
-        var preview = Assert.Single(list[2].Children!);
-        Assert.Equal(("Preview", false), (preview.Text, preview.Checked));
+        var table = new EmailConfig { Style = ItemStyle.Table };
+        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text()], Build(table).StyleLines.Select(l => l.Text));
+        Assert.Equal(all, Shows(table, Build(table)));
 
-        // [S-19990] A Grid is of words, no icon cells: what an item shows, no item style or size.
-        Assert.Equal([Str.Items_Parts.Text(), details], Build(new EmailConfig { Style = ItemStyle.Grid }).StyleLines.Select(l => l.Text));
-        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), details], Build(new EmailConfig { Style = ItemStyle.Table }).StyleLines.Select(l => l.Text));
+        // It goes where the subject goes.
+        var moved = new EmailConfig { PartOrder = [ItemPart.End, ItemPart.Subtitle] };
+        Assert.Equal(["Date", "Subject", "Preview", "Icon", "From", "Account"], Shows(moved, Build(moved)));
+    }
+
+    [Fact]
+    public void S20117_the_preview_is_not_offered_nor_drawn_where_no_look_draws_it()
+    {
+        // [S-19990] A Grid is of words, no icon cells: what an item shows, no item style or size; its tile has no room for a preview.
+        var grid = new EmailConfig { Style = ItemStyle.Grid, HiddenDetails = [] };
+        Assert.Equal([Str.Items_Parts.Text()], Build(grid).StyleLines.Select(l => l.Text));
+        Assert.DoesNotContain("Preview", Shows(grid, Build(grid)));
+        Assert.False(PartRules.Shows(grid, EmailDetail.Preview));
+
+        // Without the subject there is no line it follows; what is stored stays for when there is again.
+        var bare = new EmailConfig { HiddenParts = [ItemPart.Subtitle], HiddenDetails = [] };
+        Assert.DoesNotContain("Preview", Shows(bare, Build(bare)));
+        Assert.False(PartRules.Shows(bare, EmailDetail.Preview));
+        bare.HiddenParts = [];
+        Assert.True(PartRules.Shows(bare, EmailDetail.Preview));
+    }
+
+    [Fact]
+    public void S20116_a_press_on_the_previews_box_sets_the_one_stored_value_and_the_parts_move_past_it()
+    {
+        var config = new EmailConfig();
+        SettingsItem Row(string text) => Assert.IsType<SettingsItem>(Line(Line(Build(config).StyleLines, Str.Items_Parts.Text()).Children!, text));
+
+        // [S-19015] Off on a new card.
+        Assert.False(PartRules.Shows(config, EmailDetail.Preview));
+        Assert.Null(Row("Preview").Order);
+        Row("Preview").Tools.Single().Run!();
+        Assert.Equal((0, 1), (config.HiddenDetails.Count, _saves));
+        Assert.True(PartRules.Shows(config, EmailDetail.Preview));
+        Row("Preview").Tools.Single().Run!();
+        Assert.Equal([EmailDetail.Preview], config.HiddenDetails);
+
+        // One row down from the subject is its preview: the move reaches the account.
+        var subject = Row("Subject").Order!;
+        Assert.Equal((2, 6), (subject.Index, subject.Count));
+        subject.Move(subject.Index, subject.Index + 1);
+        Assert.Equal([ItemPart.Lead, ItemPart.Title, ItemPart.Note, ItemPart.Subtitle, ItemPart.End], config.PartOrder);
     }
 
     [Fact]

@@ -96,7 +96,7 @@ public sealed class EmailItemTests
     {
         var config = new EmailConfig { Density = ItemDensity.Compact, Style = ItemStyle.Grid, HiddenDetails = [], ColumnTitles = false, PartOrder = [ItemPart.End], AccountIds = ["w"] };
         var copy = Assert.IsType<EmailConfig>(config.Clone());
-        Assert.Equal((ItemDensity.Compact, ItemStyle.Grid, true, false, ItemPart.End, "w"), (copy.Density, copy.Style, Themia.Sdk.Parts.PartRules.Shows(copy, EmailDetail.Preview), copy.ColumnTitles, copy.PartOrder.Single(), copy.AccountIds!.Single()));
+        Assert.Equal((ItemDensity.Compact, ItemStyle.Grid, true, false, ItemPart.End, "w"), (copy.Density, copy.Style, copy.HiddenDetails.Count == 0, copy.ColumnTitles, copy.PartOrder.Single(), copy.AccountIds!.Single()));
 
         var wild = new EmailConfig { Density = (ItemDensity)9 };
         Assert.NotEmpty(wild.Repair());
