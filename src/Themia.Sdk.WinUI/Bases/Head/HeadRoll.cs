@@ -203,6 +203,16 @@ internal sealed class HeadRoll
         Look();
     }
 
+    /// <summary>
+    /// [S-20462] The pointer came over the widget or left it holding an icon of the desktop, whose card hears it in the widget's place:
+    /// the hover's own rule. It is no drag begun in the widget, so it holds nothing open.
+    /// </summary>
+    public void Hover(bool inside)
+    {
+        (_peek.Inside, _pressed) = (inside, false);
+        Look();
+    }
+
     /// <summary>[S-10913] The pointer left the card: onto one of a fence's icons, drawn over it, it has not left the widget.</summary>
     private void OnExited(object sender, PointerRoutedEventArgs e) => At(e, _peek.Open && Inside(e));
 

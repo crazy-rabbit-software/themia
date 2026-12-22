@@ -180,6 +180,9 @@ public sealed partial class HeadFrame : Grid
         _roll.Attach(surface);
     }
 
+    /// <summary>[S-20462] An icon of the desktop is held over the widget, or no more: rolled up, it opens on that as on the pointer alone.</summary>
+    public void Hover(bool inside) => _roll.Hover(inside);
+
     /// <summary>The view leaves its card: what the head held open is closed, a rename kept as it was.</summary>
     public void Detach()
     {
