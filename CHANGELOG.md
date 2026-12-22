@@ -91,6 +91,8 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Desktop icon size is listed Small, Medium, Large.
 - The lines of an own icon's Target line up.
 - The box that looks up a contact's person says Search.
+- A rolled-up widget always shows its full title where it fits; the small overview beside it shows fewer icons instead.
+- A fence's Name contains box shows an example.
 
 ### Fixed
 
@@ -109,6 +111,9 @@ The 0.x versions are the earlier Themia app, which today's app replaced.
 - Row dividers start and end at the card's inset or at the row's text. In lists such as Tasks both choices used to run from edge to edge.
 - Several widgets selected with different values: a slider no longer shows one widget's value.
 - The Folder's card in the widget gallery shows its sample files from the start and never reads a folder of this PC.
+- Lists in the widget gallery and in the ready-made groups no longer end on half a row under their new title bar.
+- Searching the clipboard finds words anywhere in a copied text, and no longer matches its character count.
+- Searching notifications reads the whole text of each one.
 
 ### Removed
 
