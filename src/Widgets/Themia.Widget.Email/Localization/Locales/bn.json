@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "নতুনগুলো আগে। পুরোনোগুলো আগে দেখাতে ক্লিক করুন",
   "widgetsB.email.sortOldestTip": "পুরোনোগুলো আগে। নতুনগুলো আগে দেখাতে ক্লিক করুন",
   "widgetsB.settings.email.columnsNote": "সরু উইজেট প্রথমে প্রিভিউ, অ্যাকাউন্ট ও তারিখ বাদ দেয়।",
-  "widgetsB.settings.email.every.label": "প্রতিটি মেইল অ্যাকাউন্ট",
-  "widgetsB.settings.email.noAccount.label": "এখনও কোনো মেইল অ্যাকাউন্ট নেই",
   "widgetsB.settings.email.showAccount.label": "অ্যাকাউন্ট দেখান",
   "widgetsB.settings.email.showSubject": "বিষয় দেখান",
   "widgetsB.time.dateTime": "{date}, {time}",

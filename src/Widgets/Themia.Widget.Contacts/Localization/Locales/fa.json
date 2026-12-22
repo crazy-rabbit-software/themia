@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "ارسال ایمیل",
   "widget.contacts.label": "مخاطبین",
   "widgetsA.catalog.contacts.description": "افراد از دفترچه‌های نشانی Microsoft و CardDAV شما",
-  "widgetsA.contacts.noAccount": "هنوز حساب مخاطبینی نیست",
   "widgetsA.contacts.none": "مخاطبی نیست",
   "widgetsA.contacts.readFailed": "مخاطبین خوانده نشدند. themia.log را ببینید.",
-  "widgetsA.contacts.settings.every": "همه حساب‌های مخاطبین",
   "widgetsA.contacts.settings.layout.label": "چیدمان",
   "contacts.setup.sentence": "برای نمایش مخاطبانتان یک حساب اضافه کنید"
 }

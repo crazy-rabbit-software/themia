@@ -200,7 +200,7 @@ public sealed class MeetingsTests
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text(), details], Page(config).StyleLines.Select(l => l.Text));
 
         string[] which = [MeetingsStr.Meetings_When.Text(), MeetingsStr.Meetings_Order.Text(), MeetingsStr.Meetings_Span.Text(), MeetingsStr.Meetings_AfterNext.Text()];
-        Assert.Equal([.. which, string.Empty, Str.Items_Gap.Text(), string.Empty], Page(config).Lines.Take(7).Select(l => l.IsSeparator ? string.Empty : l.Text));
+        Assert.Equal([Str.WidgetUi_AccountsLabel.Text(), string.Empty, .. which, string.Empty, Str.Items_Gap.Text()], Page(config).Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
         Assert.False(SharedSettings.ListRows.Holds(config));
 
         config.Style = ItemStyle.Grid;

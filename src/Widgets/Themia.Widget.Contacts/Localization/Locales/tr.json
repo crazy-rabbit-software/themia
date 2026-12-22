@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "E-posta gönder",
   "widget.contacts.label": "Kişiler",
   "widgetsA.catalog.contacts.description": "Microsoft ve CardDAV adres defterlerinizdeki kişiler",
-  "widgetsA.contacts.noAccount": "Henüz kişiler hesabı yok",
   "widgetsA.contacts.none": "Kişi yok",
   "widgetsA.contacts.readFailed": "Kişiler okunamadı. themia.log dosyasına bakın.",
-  "widgetsA.contacts.settings.every": "Tüm kişiler hesapları",
   "widgetsA.contacts.settings.layout.label": "Düzen",
   "contacts.setup.sentence": "Kişilerinizi görmek için bir hesap ekleyin"
 }

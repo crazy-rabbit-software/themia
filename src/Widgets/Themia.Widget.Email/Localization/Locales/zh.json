@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "最新的在前。单击以最早的在前显示",
   "widgetsB.email.sortOldestTip": "最早的在前。单击以最新的在前显示",
   "widgetsB.settings.email.columnsNote": "窄小组件会先省略预览、帐户和日期。",
-  "widgetsB.settings.email.every.label": "所有邮件帐户",
-  "widgetsB.settings.email.noAccount.label": "还没有邮件帐户",
   "widgetsB.settings.email.showAccount.label": "显示帐户",
   "widgetsB.settings.email.showSubject": "显示主题",
   "widgetsB.time.dateTime": "{date} {time}",

@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "ইমেল পাঠান",
   "widget.contacts.label": "পরিচিতি",
   "widgetsA.catalog.contacts.description": "আপনার Microsoft ও CardDAV ঠিকানা বইয়ের মানুষ",
-  "widgetsA.contacts.noAccount": "এখনও কোনো পরিচিতি অ্যাকাউন্ট নেই",
   "widgetsA.contacts.none": "কোনো পরিচিতি নেই",
   "widgetsA.contacts.readFailed": "পরিচিতি পড়া যায়নি। themia.log দেখুন।",
-  "widgetsA.contacts.settings.every": "প্রতিটি পরিচিতি অ্যাকাউন্ট",
   "widgetsA.contacts.settings.layout.label": "লেআউট",
   "contacts.setup.sentence": "আপনার পরিচিতি দেখাতে একটি অ্যাকাউন্ট যোগ করুন"
 }

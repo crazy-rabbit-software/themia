@@ -22,8 +22,6 @@
   "widgetsB.email.sortNewestTip": "Nejnovější nahoře. Kliknutím zobrazíš nejstarší nahoře",
   "widgetsB.email.sortOldestTip": "Nejstarší nahoře. Kliknutím zobrazíš nejnovější nahoře",
   "widgetsB.settings.email.columnsNote": "Úzký widget jako první vynechá náhled, účet a datum.",
-  "widgetsB.settings.email.every.label": "Všechny poštovní účty",
-  "widgetsB.settings.email.noAccount.label": "Zatím žádný poštovní účet",
   "widgetsB.settings.email.showAccount.label": "Zobrazit účet",
   "widgetsB.settings.email.showSubject": "Zobrazit předmět",
   "widgetsB.time.dateTime": "{date}, {time}",

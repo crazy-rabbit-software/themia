@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "மின்னஞ்சல் அனுப்பு",
   "widget.contacts.label": "தொடர்புகள்",
   "widgetsA.catalog.contacts.description": "உங்கள் Microsoft மற்றும் CardDAV முகவரிப் புத்தகங்களிலிருந்து நபர்கள்",
-  "widgetsA.contacts.noAccount": "இன்னும் தொடர்புகள் கணக்கு இல்லை",
   "widgetsA.contacts.none": "தொடர்புகள் இல்லை",
   "widgetsA.contacts.readFailed": "தொடர்புகளைப் படிக்க முடியவில்லை. themia.log ஐப் பார்க்கவும்.",
-  "widgetsA.contacts.settings.every": "ஒவ்வொரு தொடர்புகள் கணக்கும்",
   "widgetsA.contacts.settings.layout.label": "தளவமைப்பு",
   "contacts.setup.sentence": "உங்கள் தொடர்புகளைக் காட்ட ஒரு கணக்கைச் சேர்க்கவும்"
 }

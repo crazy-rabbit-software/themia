@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "傳送電子郵件",
   "widget.contacts.label": "連絡人",
   "widgetsA.catalog.contacts.description": "來自您 Microsoft 和 CardDAV 通訊錄的連絡人",
-  "widgetsA.contacts.noAccount": "尚無連絡人帳戶",
   "widgetsA.contacts.none": "沒有連絡人",
   "widgetsA.contacts.readFailed": "無法讀取連絡人。請查看 themia.log。",
-  "widgetsA.contacts.settings.every": "所有連絡人帳戶",
   "widgetsA.contacts.settings.layout.label": "版面配置",
   "contacts.setup.sentence": "新增帳戶以顯示你的連絡人"
 }

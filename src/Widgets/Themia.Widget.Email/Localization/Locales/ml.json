@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "ഏറ്റവും പുതിയത് ആദ്യം. പഴയത് ആദ്യം കാണിക്കാൻ ക്ലിക്ക് ചെയ്യുക",
   "widgetsB.email.sortOldestTip": "ഏറ്റവും പഴയത് ആദ്യം. പുതിയത് ആദ്യം കാണിക്കാൻ ക്ലിക്ക് ചെയ്യുക",
   "widgetsB.settings.email.columnsNote": "ഇടുങ്ങിയ വിജറ്റ് ആദ്യം പ്രിവ്യൂ, അക്കൗണ്ട്, തീയതി എന്നിവ ഒഴിവാക്കുന്നു.",
-  "widgetsB.settings.email.every.label": "എല്ലാ മെയിൽ അക്കൗണ്ടുകളും",
-  "widgetsB.settings.email.noAccount.label": "ഇതുവരെ മെയിൽ അക്കൗണ്ടില്ല",
   "widgetsB.settings.email.showAccount.label": "അക്കൗണ്ട് കാണിക്കുക",
   "widgetsB.settings.email.showSubject": "വിഷയം കാണിക്കുക",
   "widgetsB.time.dateTime": "{date}, {time}",

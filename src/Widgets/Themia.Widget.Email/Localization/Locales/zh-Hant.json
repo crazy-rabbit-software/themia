@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "最新的在前。按一下改為最舊的在前",
   "widgetsB.email.sortOldestTip": "最舊的在前。按一下改為最新的在前",
   "widgetsB.settings.email.columnsNote": "窄的小工具會先省略預覽、帳戶和日期。",
-  "widgetsB.settings.email.every.label": "所有郵件帳戶",
-  "widgetsB.settings.email.noAccount.label": "尚無郵件帳戶",
   "widgetsB.settings.email.showAccount.label": "顯示帳戶",
   "widgetsB.settings.email.showSubject": "顯示主旨",
   "widgetsB.time.dateTime": "{date} {time}",

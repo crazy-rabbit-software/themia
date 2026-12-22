@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "Надіслати лист",
   "widget.contacts.label": "Контакти",
   "widgetsA.catalog.contacts.description": "Люди з твоїх адресних книг Microsoft і CardDAV",
-  "widgetsA.contacts.noAccount": "Ще немає облікового запису контактів",
   "widgetsA.contacts.none": "Немає контактів",
   "widgetsA.contacts.readFailed": "Не вдалося прочитати контакти. Див. themia.log.",
-  "widgetsA.contacts.settings.every": "Усі облікові записи контактів",
   "widgetsA.contacts.settings.layout.label": "Макет",
   "contacts.setup.sentence": "Додай обліковий запис, щоб показати свої контакти"
 }

@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "નવા પહેલાં. જૂના પહેલાં બતાવવા ક્લિક કરો",
   "widgetsB.email.sortOldestTip": "જૂના પહેલાં. નવા પહેલાં બતાવવા ક્લિક કરો",
   "widgetsB.settings.email.columnsNote": "સાંકડું વિજેટ પહેલાં પૂર્વાવલોકન, એકાઉન્ટ અને તારીખ છોડી દે છે.",
-  "widgetsB.settings.email.every.label": "દરેક મેઇલ એકાઉન્ટ",
-  "widgetsB.settings.email.noAccount.label": "હજી કોઈ મેઇલ એકાઉન્ટ નથી",
   "widgetsB.settings.email.showAccount.label": "એકાઉન્ટ બતાવો",
   "widgetsB.settings.email.showSubject": "વિષય બતાવો",
   "widgetsB.time.dateTime": "{date}, {time}",

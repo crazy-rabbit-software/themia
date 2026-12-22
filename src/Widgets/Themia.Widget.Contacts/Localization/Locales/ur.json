@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "ای میل بھیجیں",
   "widget.contacts.label": "رابطے",
   "widgetsA.catalog.contacts.description": "آپ کی Microsoft اور CardDAV ایڈریس بکس کے لوگ",
-  "widgetsA.contacts.noAccount": "ابھی کوئی رابطوں کا اکاؤنٹ نہیں",
   "widgetsA.contacts.none": "کوئی رابطہ نہیں",
   "widgetsA.contacts.readFailed": "رابطے پڑھے نہیں جا سکے۔ themia.log دیکھیں۔",
-  "widgetsA.contacts.settings.every": "ہر رابطوں کا اکاؤنٹ",
   "widgetsA.contacts.settings.layout.label": "لے آؤٹ",
   "contacts.setup.sentence": "اپنے رابطے دکھانے کے لیے اکاؤنٹ شامل کریں"
 }

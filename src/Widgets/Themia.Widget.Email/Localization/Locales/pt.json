@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "Mais recentes primeiro. Clique para mostrar as mais antigas primeiro",
   "widgetsB.email.sortOldestTip": "Mais antigas primeiro. Clique para mostrar as mais recentes primeiro",
   "widgetsB.settings.email.columnsNote": "Um widget estreito retira primeiro a pré-visualização, a conta e a data.",
-  "widgetsB.settings.email.every.label": "Todas as contas de email",
-  "widgetsB.settings.email.noAccount.label": "Nenhuma conta de email ainda",
   "widgetsB.settings.email.showAccount.label": "Mostrar conta",
   "widgetsB.settings.email.showSubject": "Mostrar assunto",
   "widgetsB.time.dateTime": "{date}, {time}",

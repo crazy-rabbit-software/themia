@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "Najnowsze najpierw. Kliknij, aby pokazać najstarsze najpierw",
   "widgetsB.email.sortOldestTip": "Najstarsze najpierw. Kliknij, aby pokazać najnowsze najpierw",
   "widgetsB.settings.email.columnsNote": "Wąski widżet najpierw pomija podgląd, konto i datę.",
-  "widgetsB.settings.email.every.label": "Wszystkie konta pocztowe",
-  "widgetsB.settings.email.noAccount.label": "Brak konta pocztowego",
   "widgetsB.settings.email.showAccount.label": "Pokaż konto",
   "widgetsB.settings.email.showSubject": "Pokaż temat",
   "widgetsB.time.dateTime": "{date}, {time}",

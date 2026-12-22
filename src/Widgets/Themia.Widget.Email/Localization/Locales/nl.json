@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "Nieuwste eerst. Klik om oudste eerst te tonen",
   "widgetsB.email.sortOldestTip": "Oudste eerst. Klik om nieuwste eerst te tonen",
   "widgetsB.settings.email.columnsNote": "Een smalle widget laat eerst voorbeeld, account en datum weg.",
-  "widgetsB.settings.email.every.label": "Elk e-mailaccount",
-  "widgetsB.settings.email.noAccount.label": "Nog geen e-mailaccount",
   "widgetsB.settings.email.showAccount.label": "Account weergeven",
   "widgetsB.settings.email.showSubject": "Onderwerp weergeven",
   "widgetsB.time.dateTime": "{date}, {time}",

@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "కొత్తవి ముందు. పాతవి ముందు చూపించడానికి క్లిక్ చేయండి",
   "widgetsB.email.sortOldestTip": "పాతవి ముందు. కొత్తవి ముందు చూపించడానికి క్లిక్ చేయండి",
   "widgetsB.settings.email.columnsNote": "ఇరుకైన విడ్జెట్ మొదట ప్రివ్యూ, ఖాతా మరియు తేదీని తొలగిస్తుంది.",
-  "widgetsB.settings.email.every.label": "ప్రతి మెయిల్ ఖాతా",
-  "widgetsB.settings.email.noAccount.label": "ఇంకా మెయిల్ ఖాతా లేదు",
   "widgetsB.settings.email.showAccount.label": "ఖాతాను చూపించు",
   "widgetsB.settings.email.showSubject": "విషయాన్ని చూపించు",
   "widgetsB.time.dateTime": "{date}, {time}",

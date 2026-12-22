@@ -21,8 +21,6 @@
   "widgetsB.email.sortNewestTip": "Terbaru dulu. Klik untuk menampilkan terlama dulu",
   "widgetsB.email.sortOldestTip": "Terlama dulu. Klik untuk menampilkan terbaru dulu",
   "widgetsB.settings.email.columnsNote": "Widget sempit menghilangkan pratinjau, akun, dan tanggal lebih dulu.",
-  "widgetsB.settings.email.every.label": "Semua akun email",
-  "widgetsB.settings.email.noAccount.label": "Belum ada akun email",
   "widgetsB.settings.email.showAccount.label": "Tampilkan akun",
   "widgetsB.settings.email.showSubject": "Tampilkan subjek",
   "widgetsB.time.dateTime": "{date}, {time}",

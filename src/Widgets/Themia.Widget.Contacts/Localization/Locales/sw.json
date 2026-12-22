@@ -11,10 +11,8 @@
   "ctxMenu.sendEmail": "Tuma barua pepe",
   "widget.contacts.label": "Anwani",
   "widgetsA.catalog.contacts.description": "Watu kutoka vitabu vyako vya anwani vya Microsoft na CardDAV",
-  "widgetsA.contacts.noAccount": "Bado hakuna akaunti ya anwani",
   "widgetsA.contacts.none": "Hakuna anwani",
   "widgetsA.contacts.readFailed": "Haikuweza kusoma anwani. Angalia themia.log.",
-  "widgetsA.contacts.settings.every": "Kila akaunti ya anwani",
   "widgetsA.contacts.settings.layout.label": "Mpangilio",
   "contacts.setup.sentence": "Ongeza akaunti ili kuonyesha anwani zako"
 }
