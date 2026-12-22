@@ -8,6 +8,7 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Items;
@@ -35,14 +36,18 @@ public sealed class DrivesModule : IWidgetModule
         Label = DriveListKinds.Drives.Label,
         Description = DriveListKinds.Drives.Description,
         Glyph = DriveListKinds.Drives.Glyph,
-        Sizing = c => DeviceItems.Sizing((DrivesConfig)c, ((DrivesConfig)c).Cells()),
-        TransparentSizing = c => DeviceItems.Sizing((DrivesConfig)c, ((DrivesConfig)c).Cells(), WidgetGround.Transparent),
+        Sizing = c => Sizing((DrivesConfig)c),
+        TransparentSizing = c => Sizing((DrivesConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
         Add = new(AddFolderId.Devices, 2, DriveListKinds.Drives.Rank),
         Presets = DriveListKinds.Presets,
         Merges = DriveListKinds.Merges,
     };
+
+    /// <summary>[S-20411] The drives under the head.</summary>
+    private static WidgetSizing Sizing(DrivesConfig config, WidgetGround ground = WidgetGround.Card)
+        => HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head);
 
     /// <summary>
     /// [S-16655] [S-17423] Its options, all on its page ([S-3719]): what it lists (another choice starts with none hidden,

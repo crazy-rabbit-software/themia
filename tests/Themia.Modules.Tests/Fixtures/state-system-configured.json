@@ -393,7 +393,14 @@
             "shows": "usbSticks",
             "hidden": [],
             "order": [],
-            "hiddenParts": []
+            "hiddenParts": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

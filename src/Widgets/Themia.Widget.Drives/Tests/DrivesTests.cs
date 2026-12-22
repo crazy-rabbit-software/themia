@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tests;
@@ -77,17 +78,17 @@ public sealed class DrivesTests
         foreach (var shows in Enum.GetValues<DrivesShows>())
         {
             var sizing = kind.SizingOf(new DrivesConfig { Shows = shows });
-            Assert.Equal((300.0, 180.0), (sizing.Natural.Width, sizing.Natural.Height));
-            Assert.Equal(60, sizing.Min.Height);
+            Assert.Equal((300.0, HeadLayout.NaturalBand + 180), (sizing.Natural.Width, sizing.Natural.Height));
+            Assert.Equal(HeadLayout.NaturalBand + 60, sizing.Min.Height);
         }
 
-        Assert.Equal(200, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Shows = DrivesShows.UsbSticks }).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + 200, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Shows = DrivesShows.UsbSticks }).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
         {
             var natural = kind.SizingOf(new DrivesConfig { Style = style }).Natural;
-            Assert.Equal((240.0, 100.0), (natural.Width, natural.Height));
+            Assert.Equal((240.0, HeadLayout.NaturalBand + 100), (natural.Width, natural.Height));
         }
     }
 

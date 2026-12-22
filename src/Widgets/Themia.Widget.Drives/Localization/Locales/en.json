@@ -1,5 +1,6 @@
 {
   "$englishOnly": [
+    "drives.head.count",
     "drives.list.label",
     "drives.list.desc",
     "drives.list.none",
@@ -11,6 +12,10 @@
     "drives.shows"
   ],
   "drives.nothing": "Nothing plugged in",
+  "drives.head.count": {
+    "one": "{count} drive",
+    "other": "{count} drives"
+  },
   "drives.list.label": "Drives",
   "drives.list.desc": "The PC's disks and discs, each with its space",
   "drives.list.none": "No drive to show",
