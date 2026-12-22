@@ -8,6 +8,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Widget.WeatherForecast;
 
@@ -35,13 +36,17 @@ public sealed class WeatherForecastModule : IWidgetModule
         Label = WeatherForecastStr.WidgetsA_Catalog_Forecast_Label.Local(),
         Description = WeatherForecastStr.WidgetsA_Catalog_Forecast_Description.Local(),
         Glyph = Glyph,
-        Sizing = c => WeatherForecastLayout.Sizing((WeatherForecastConfig)c),
-        TransparentSizing = c => WeatherForecastLayout.Sizing((WeatherForecastConfig)c, WidgetGround.Transparent),
+        Sizing = c => Sizing((WeatherForecastConfig)c),
+        TransparentSizing = c => Sizing((WeatherForecastConfig)c, WidgetGround.Transparent),
         ShowsMessage = true, // [S-18674] its own view shows the message with Retry
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDate], [LinkTopicId.HoveredDate, LinkTopicId.SelectedDate]),
         Add = new(AddFolderId.Weather, 0, 2, Popular: 2),
     };
+
+    /// <summary>[S-20416] The days, in every style, under the head.</summary>
+    private static WidgetSizing Sizing(WeatherForecastConfig config, WidgetGround ground = WidgetGround.Card)
+        => HeadLayout.Over(WeatherForecastLayout.Sizing(config, ground), config.Head);
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

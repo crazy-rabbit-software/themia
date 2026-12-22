@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -83,6 +84,31 @@ public sealed class ForecastItemsTests
         // [S-6171] A new grid three cells across, two lines down.
         var grid = WeatherForecastLayout.Sizing(new WeatherForecastConfig { Style = ForecastStyle.Grid });
         Assert.Equal((240.0, 200.0), (grid.Natural.Width, grid.Natural.Height));
+    }
+
+    [Fact]
+    public void S20416_every_style_has_the_heads_band_over_its_days()
+    {
+        var kind = new WeatherForecastModule().Descriptor;
+        foreach (var style in Enum.GetValues<ForecastStyle>())
+        {
+            var config = new WeatherForecastConfig { Style = style };
+            var days = WeatherForecastLayout.Sizing(config);
+            var headed = HeadLayout.Over(days, config.Head);
+            Assert.Equal((headed.Min.Height, headed.Natural), (kind.Sizing(config).Min.Height, kind.Sizing(config).Natural));
+            Assert.Equal(days.Natural.Height + HeadLayout.NaturalBand, headed.Natural.Height);
+            config.Head.Place = HeadPlace.Hidden;
+            Assert.Equal((days.Min.Height, days.Natural), (kind.Sizing(config).Min.Height, kind.Sizing(config).Natural));
+        }
+    }
+
+    [Fact]
+    public void S20416_the_rolled_up_head_shows_the_skies_from_today_on()
+    {
+        ForecastDay[] days = [.. Enumerable.Range(-1, 9).Select(i => Rainy with { Day = Today.AddDays(i) })];
+        Assert.Equal(Enumerable.Range(0, 5).Select(Today.AddDays), ForecastItems.Overview(days, Today).Select(d => d.Day));
+        Assert.Empty(ForecastItems.Overview(null, Today));
+        Assert.Empty(ForecastItems.Overview([new ForecastDay(Today, null, null, null, null)], Today));
     }
 
     [Fact]

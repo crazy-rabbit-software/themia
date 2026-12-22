@@ -11,8 +11,8 @@ namespace Themia.App.Widgets;
 internal sealed partial class WeatherForecastView
 {
     /// <summary>
-    /// [S-14810] [S-14815] A column of a day's parts: from the card's top edge to its foot (the columns stand on
-    /// <see cref="ListEdge"/>, the inset over and under the parts their padding inside the column, WR-3), from the card's
+    /// [S-14810] [S-14815] A column of a day's parts: from the card's top edge to its foot (the columns fill the
+    /// body, the inset over and under the parts their padding inside the column, WR-3), from the card's
     /// left edge.
     /// </summary>
     private static Thickness ColumnPadding => new(0, FamilySpace.Inset, 0, FamilySpace.Inset);

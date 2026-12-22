@@ -34,7 +34,6 @@ internal sealed partial class WeatherForecastView
         var right = Math.Max(0, _laid.Width - (shown.Count * plan.ColumnWidth));
         var columns = new Grid
         {
-            Margin = ListEdge.Margin,
             HorizontalAlignment = HorizontalAlignment.Left,
             FlowDirection = FlowDirection.LeftToRight,
         };

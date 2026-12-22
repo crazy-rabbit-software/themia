@@ -35,9 +35,10 @@ public sealed class ListDensityKindsTests
         ((IListDensity)config).Density = density;
         if (config is WeatherForecastConfig forecast)
         {
-            // A new forecast is a table: its List holds the density, five days on a new card.
+            // A new forecast is a table: its List holds the density, five days on a new card, one on the least.
             forecast.Style = ForecastStyle.List;
-            return kind.Sizing(config).Natural.Height / WeatherForecastConfig.DefaultDays;
+            var days = kind.Sizing(config);
+            return (days.Natural.Height - days.Min.Height) / (WeatherForecastConfig.DefaultDays - 1);
         }
 
         if (config is IHoldsDesktopItems fence)
