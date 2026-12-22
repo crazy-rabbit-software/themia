@@ -117,6 +117,28 @@ public static class FenceGrid
             return column < 0 || row < 0 ? -1 : First + (row * Columns) + column;
         }
 
+        /// <summary>
+        /// [S-20460] The place a drop anywhere on the body stands for: the cell under the point (<see cref="SlotAt"/>), beside the
+        /// last box of a row the nearest one's, in the empty room under the rows a line's by where the point is along it and else
+        /// past every item (<see cref="int.MaxValue"/>). -1 off the body, and where it shows no row.
+        /// </summary>
+        public int PlaceAt(double x, double y)
+        {
+            if (Rows <= 0 || !(x >= Left && x < Left + Width && y >= Top && y < Top + Height))
+            {
+                return SlotAt(x, y);
+            }
+
+            var foot = Top + (Rows * PitchY) - GapY;
+            if (y >= foot && !Line)
+            {
+                return int.MaxValue;
+            }
+
+            var end = Left + (Columns * PitchX) - GapX;
+            return SlotAt(x < end ? x : end - (CellWidth / 2), y < foot ? y : foot - (CellHeight / 2));
+        }
+
         /// <summary>The box of <paramref name="count"/> along an axis the place <paramref name="at"/> is on, or nearest to between two; -1 before the first and past the last.</summary>
         private static int At(double at, double cell, double gap, int count)
             => at < 0 || at >= (count * (cell + gap)) - gap ? -1 : Math.Clamp((int)Math.Floor((at + (gap / 2)) / (cell + gap)), 0, count - 1);

@@ -282,7 +282,7 @@ public static partial class DesktopFences
             }
 
             var cells = FenceCells.Of(on.Widget, on.Fence, screen).Clamped(on.Fence.Items.Count);
-            var slot = OnCorner(cells, landing) is var corner and >= 0 ? corner : cells.SlotAt(cx, cy);
+            var slot = OnCorner(cells, landing) is var corner and >= 0 ? corner : cells.PlaceAt(cx, cy);
             if (slot < 0)
             {
                 continue;
