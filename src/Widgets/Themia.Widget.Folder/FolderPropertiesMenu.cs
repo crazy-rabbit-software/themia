@@ -14,8 +14,8 @@ namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-1337] The Folder widget's options, all on its page ([S-3719]): on the Layout tab what the
-/// look draws ([S-4121]: row or tile size, the details columns, the extensions, the order); then
-/// Appearance ([S-3723]), the folder and hidden items, and how items and folders open. It has no
+/// look draws ([S-4121]: row or tile size, the details columns, the extensions); on Content
+/// the folder, hidden items and the order, and how items and folders open. It has no
 /// settings page. (Its item and background menus are <see cref="FolderMenu"/>.)
 /// </summary>
 internal static class FolderPropertiesMenu
@@ -27,12 +27,21 @@ internal static class FolderPropertiesMenu
 
         StyleLines(menu, config);
 
-        // [S-1337] After the look, each group behind a divider: the folder and what of it is
-        // listed; then how its items and its folders open.
+        // [S-1337] The folder, what of it is listed and in which order ([S-20218], where every list that sorts says it); then,
+        // behind a divider, how its items and its folders open.
         var lines = menu.Lines;
-        lines.Add(SettingsLine.Separator);
         lines.Add(FolderLine(menu, config));
         lines.Add(menu.Toggle(Glyphs.Hidden, FolderStr.WidgetsB_Folder_ShowHiddenItems.Text(), config.ShowHidden, on => config.ShowHidden = on));
+        // Details sorts from its column headers; a sort line would say the same thing twice.
+        if (config.Offers(FolderSetting.Sort))
+        {
+            // [S-3795] The order folds under its key.
+            var sort = menu.Choice(Glyphs.Sort, FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(),
+                [(FolderSort.Name, Str.Folder_ColName.Text()), (FolderSort.Modified, FolderStr.WidgetsB_Settings_Folder_DateModified.Text()), (FolderSort.Size, FolderStr.Folder_ColSize.Text())],
+                config.Sort, value => config.Sort = value);
+            lines.Add(WidgetMenuLines.Submenu(sort.Glyph, sort.Text,
+                [.. sort.Options, SettingsLine.Separator, menu.Toggle(null, FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), config.Descending, on => config.Descending = on)]));
+        }
         lines.Add(SettingsLine.Separator);
         lines.Add(menu.Choice(Glyphs.Open, FolderStr.WidgetsB_Settings_Folder_OpenWith_Label.Text(),
             [(ItemClickMode.Double, FolderStr.WidgetsB_Settings_Folder_DoubleClick.Text()), (ItemClickMode.Single, FolderStr.WidgetsB_Settings_Folder_SingleClick.Text())],
@@ -66,17 +75,6 @@ internal static class FolderPropertiesMenu
         if (config.Offers(FolderSetting.Extensions))
         {
             look.Add(menu.Toggle(Glyphs.File, Str.Folder_ShowExtMenu.Text(), config.ShowExtensions, on => config.ShowExtensions = on));
-        }
-
-        // Details sorts from its column headers; a sort line would say the same thing twice.
-        if (config.Offers(FolderSetting.Sort))
-        {
-            // [S-3795] The order folds under its key.
-            var sort = menu.Choice(Glyphs.Sort, FolderStr.WidgetsB_Settings_Folder_SortBy_Label.Text(),
-                [(FolderSort.Name, Str.Folder_ColName.Text()), (FolderSort.Modified, FolderStr.WidgetsB_Settings_Folder_DateModified.Text()), (FolderSort.Size, FolderStr.Folder_ColSize.Text())],
-                config.Sort, value => config.Sort = value);
-            look.Add(WidgetMenuLines.Submenu(sort.Glyph, sort.Text,
-                [.. sort.Options, SettingsLine.Separator, menu.Toggle(null, FolderStr.WidgetsB_Settings_Folder_Reverse_Label.Text(), config.Descending, on => config.Descending = on)]));
         }
     }
 

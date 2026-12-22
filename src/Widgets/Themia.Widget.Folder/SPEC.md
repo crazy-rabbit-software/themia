@@ -152,7 +152,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   widget), Show hidden items. List: file extensions, Sort by + Reverse. Table: columns, file extensions; no sort
   row (its column titles sort, saved). Grid: file extensions, Sort by + Reverse; with icons alone no
   extensions (it draws no names; a rename there edits the stem). Over these stand the kind's own lines, every list's ([S-19961]). Picking
-  another style builds the menu again ([S-6071]); these lines stand on the Layout tab ([S-1337]). Retired for every style: the stored keyword filter (the
+  another style builds the menu again ([S-6071]); these lines stand on the Layout tab ([S-1337]), Sort by on Content ([S-20218]). Retired for every style: the stored keyword filter (the
   head's search covers it), Folders first (always on), Stretch tiles (tiles keep their height), and with group G6 the
   Row size and the Tile size (the family's rows and cells, [S-1320]).
 - **[S-19017]** **The folder:** not on the item base (its own `FolderPart`), so its path row and the list's date modified
@@ -160,12 +160,11 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   alone, the table's Modified being a column), both in the Details card. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-1337]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Under Style what the style draws ([S-4121]): Details columns (a submenu of switches), Show
-  file extensions, Sort by (Name / Date modified / Size, with Reverse order under them). Then Appearance ([S-3723]) and, each group
-  behind a divider, **Folder** (its name
+  file extensions. On Content **Folder** (its name
   at the line's end, the user folder's while empty) with Browse… (Windows' folder picker, [S-3730])
   and Type a path… (asked beside the menu, [S-3721]: checked by `FolderPath` as it is typed and
-  refused with the reason, never repaired; empty means the user folder) and **Show hidden items**;
-  then **Open items with** (Double / Single click) and **Open folders** (In Explorer / Inside the widget).
+  refused with the reason, never repaired; empty means the user folder) and **Show hidden items**, then **Sort by** (Name / Date
+  modified / Size, with Reverse order under them, [S-20218]); behind a divider **Open items with** (Double / Single click) and **Open folders** (In Explorer / Inside the widget).
   (Tests `FolderPropertiesMenuTests`.)
 - **[S-4122]** Debug renders: `--render widget Folder <out> --style list|details|grid --state web|wallpapers`
   lists `%WINDIR%\Web` or its Windows wallpapers (read-only) instead of the profile; its menu's
@@ -181,8 +180,11 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-19961]** **Its Layout tab is every list's** (owner, 2026-12-22: "now go ahead and apply this to all the other list widgets as
   well"; `IListLayout`, `ListLayoutLines`): List type (List, Table, Grid, in every list's words and glyphs), under it the kind's
   lines: a List's Density, a Table's Column titles, a Grid's Item style and Item size; then the folder's own: its Details card,
-  a Table's columns, Show file extensions, Sort by. No Horizontal list: its scroll, realising and keys walk down only.
+  a Table's columns, Show file extensions. No Horizontal list: its scroll, realising and keys walk down only.
   Tests `FolderPropertiesMenuTests.S11203_S19017_S18820_S19961_`.
+- **[S-20218]** **Sort by stands on the Content tab**, after the folder and what of it is listed, as in every list that sorts (the
+  fence, tasks, meetings, notifications; owner, 2026-12-22: "try to make them more similar"); it stood on Layout alone here. No
+  line on it for a Table, whose column titles sort. Tests `FolderPropertiesMenuTests.S1337_S20218_`.
 - **[S-19962]** **A Grid's cells are desktop icon cells** (`FolderLayout.Look`, `DesktopCell`, `DesktopCellLayout`) at the folder's
   own item style (`IconLayout`: the name below, beside, or none) and item size (`IconSize`: 32, 48, 96; **Small** in a new
   folder, the 32 its icons had), never the desktop's. Two name lines, where the Grid had one in a cell 80 × 70: a new Grid's
