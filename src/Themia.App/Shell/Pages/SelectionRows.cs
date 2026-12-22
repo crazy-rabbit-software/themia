@@ -323,123 +323,116 @@ internal static class SelectionRows
     }
 
     /// <summary>
-    /// [S-3723] Appearance: Alignment where something selected aligns ([S-6584]); Background, Item
-    /// background and Item text (the item rows where something selected has items, [S-6571]); the
-    /// background image ([S-6593]); Scale ([S-6531]).
+    /// [S-3723] Appearance: the lines <see cref="SelectionPage.AppearanceLines"/> names, in its order; [S-20064] one that reaches
+    /// nothing on the selected widgets now is greyed and says what it needs.
     /// </summary>
-    private static List<PageRow> Appearance(QuickSetOffer offer, SelectionCommands commands)
+    private static List<PageRow> Appearance(QuickSetOffer offer, SelectionCommands commands) =>
+    [
+        .. SelectionPage.AppearanceLines(offer).Select(l =>
+        {
+            var row = l.Line switch
+            {
+                AppearanceLine.Align => AlignRow(offer, commands),
+                AppearanceLine.Background => BackgroundRow(offer, commands),
+                AppearanceLine.Items => ItemsRow(offer, commands),
+                AppearanceLine.ItemText => ItemTextRow(offer, commands),
+                AppearanceLine.Image => ImageRow(offer, commands),
+                AppearanceLine.Scale => ScaleRow(offer, commands),
+                _ => throw new ArgumentOutOfRangeException(nameof(offer), l.Line, "not a line of the Appearance tab"),
+            };
+            return l.Works ? row : row with { Disabled = true, Caption = Str.Shell_Ground_NeedsCard.Text() };
+        }),
+    ];
+
+    private static PageRow AlignRow(QuickSetOffer offer, SelectionCommands commands)
     {
-        var rows = new List<PageRow>();
-        if (offer.CanAlign)
+        (ContentAlign Value, string Glyph, Str Name)[] align =
+        [
+            (ContentAlign.Left, Glyphs.AlignLeft, Str.Widget_Align_Left),
+            (ContentAlign.Center, Glyphs.AlignCenter, Str.Widget_Align_Center),
+            (ContentAlign.Right, Glyphs.AlignRight, Str.Widget_Align_Right),
+        ];
+        var at = Array.FindIndex(align, o => o.Value == offer.Align);
+        return new PageRow("align", SettingsRowKind.Choice)
         {
-            (ContentAlign Value, string Glyph, Str Name)[] align =
+            Text = Str.Widget_Align_Label.Text(),
+            Value = at >= 0 ? align[at].Name.Text() : Mixed,
+            Icon = PageRows.IconOf(at >= 0 ? align[at].Glyph : Glyphs.AlignLeft, null),
+            IconKey = at >= 0 ? align[at].Glyph : Glyphs.AlignLeft,
+            Rows =
             [
-                (ContentAlign.Left, Glyphs.AlignLeft, Str.Widget_Align_Left),
-                (ContentAlign.Center, Glyphs.AlignCenter, Str.Widget_Align_Center),
-                (ContentAlign.Right, Glyphs.AlignRight, Str.Widget_Align_Right),
-            ];
-            var at = Array.FindIndex(align, o => o.Value == offer.Align);
-            rows.Add(new PageRow("align", SettingsRowKind.Choice)
-            {
-                Text = Str.Widget_Align_Label.Text(),
-                Value = at >= 0 ? align[at].Name.Text() : Mixed,
-                Icon = PageRows.IconOf(at >= 0 ? align[at].Glyph : Glyphs.AlignLeft, null),
-                IconKey = at >= 0 ? align[at].Glyph : Glyphs.AlignLeft,
-                Rows =
-                [
-                    .. align.Select(o => new PageRow("align/" + o.Value, SettingsRowKind.Radio)
-                    {
-                        Text = o.Name.Text(),
-                        Icon = PageRows.IconOf(o.Glyph, null),
-                        IconKey = o.Glyph,
-                        Holds = offer.Align == o.Value,
-                        Run = () => commands.SetAlign?.Invoke(o.Value),
-                    }),
-                ],
-            });
-        }
-
-        void Preview(CardPreview? preview) => commands.Preview?.Invoke(preview);
-
-        // [S-20053] The card's colour, where there is a card: none to colour on a transparent widget, and no Transparent here.
-        if (offer.HasCard)
-        {
-            rows.Add(new PageRow("background", SettingsRowKind.Colour)
-            {
-                Text = Str.Shell_Fill_BackgroundColour.Text(),
-                Colour = MenuColour.OfFill(offer.Background, commands.SetBackground,
-                    new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour, AllowTransparent = false },
-                    fill => Preview(fill is null ? null : new CardPreview(Background: fill))),
-            });
-        }
-
-        if (offer.HasItems)
-        {
-            rows.Add(new PageRow("items", SettingsRowKind.Colour)
-            {
-                Text = Str.Shell_Items_Background.Text(),
-                Colour = MenuColour.OfFill(offer.Items, commands.SetItemBackground,
-                    new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppItemColour },
-                    fill => Preview(fill is null ? null : new CardPreview(Items: fill))),
-            });
-        }
-
-        // [S-6574] The text on items: not where every item drawn is a track, which it never reaches.
-        if (offer is { HasItems: true, HasItemText: true })
-        {
-            rows.Add(new PageRow("itemText", SettingsRowKind.Colour)
-            {
-                Text = Str.Shell_Items_TextShort.Text(),
-                Colour = MenuColour.Of(offer.ItemText, commands.SetItemTextColor,
-                    new ColorChoiceOptions { DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Surfaces, DefaultColor = AppItemTextColour }),
-            });
-        }
-
-        // [S-6593] The background image, under the content; Windows' picker chooses one. [S-20053] The card's, as its colour.
-        if (offer.HasCard)
-        {
-            var image = offer.BackgroundImage;
-            rows.Add(new PageRow("image", SettingsRowKind.Expander)
-            {
-                Text = Str.Shell_Fill_Image.Text(),
-                Value = image is null ? Mixed : BackgroundImage.Name(image),
-                Icon = PageRows.IconOf(Glyphs.Photo, null),
-                IconKey = Glyphs.Photo,
-                Rows =
-                [
-                    new PageRow("image/choose", SettingsRowKind.Action)
-                    {
-                        Text = Str.Shell_Fill_ImageChoose.Text(),
-                        Run = () => _ = FolderBrowse.PickFileAsync(BackgroundImage.Extensions, path => commands.SetBackgroundImage?.Invoke(path)),
-                    },
-                    new PageRow("image/remove", SettingsRowKind.Action)
-                    {
-                        Text = Str.Shell_Fill_ImageRemove.Text(),
-                        Disabled = image is { Length: 0 },
-                        Run = () => commands.SetBackgroundImage?.Invoke(string.Empty),
-                    },
-                ],
-            });
-        }
-
-        // [S-6531] The widgets' own content scale, a number on the stored grain; [S-6532] none for desktop icons alone, drawn at 1.
-        if (!offer.CanScale)
-        {
-            return rows;
-        }
-
-        var scale = offer.Scale;
-        rows.Add(new PageRow("scale", SettingsRowKind.Number)
-        {
-            Text = Str.Widget_Scale_Label.Text(),
-            Value = scale is { } s ? ScaleText(s) : Mixed,
-            Icon = PageRows.IconOf(Glyphs.Scale, null),
-            IconKey = Glyphs.Scale,
-            Number = new MenuSlider(scale, WidgetScale.Min, WidgetScale.Max, WidgetScale.Step, ScaleText, commands.SetScale),
-        });
-
-        return rows;
+                .. align.Select(o => new PageRow("align/" + o.Value, SettingsRowKind.Radio)
+                {
+                    Text = o.Name.Text(),
+                    Icon = PageRows.IconOf(o.Glyph, null),
+                    IconKey = o.Glyph,
+                    Holds = offer.Align == o.Value,
+                    Run = () => commands.SetAlign?.Invoke(o.Value),
+                }),
+            ],
+        };
     }
+
+    /// <summary>[S-20053] The card's colour: no Transparent here, that is Background's on the Layout tab.</summary>
+    private static PageRow BackgroundRow(QuickSetOffer offer, SelectionCommands commands) => new("background", SettingsRowKind.Colour)
+    {
+        Text = Str.Shell_Fill_BackgroundColour.Text(),
+        Colour = MenuColour.OfFill(offer.Background, commands.SetBackground,
+            new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppBackgroundColour, AllowTransparent = false },
+            fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Background: fill))),
+    };
+
+    private static PageRow ItemsRow(QuickSetOffer offer, SelectionCommands commands) => new("items", SettingsRowKind.Colour)
+    {
+        Text = Str.Shell_Items_Background.Text(),
+        Colour = MenuColour.OfFill(offer.Items, commands.SetItemBackground,
+            new FillChoiceOptions { DefaultLabel = Str.Common_Default.Text(), DefaultColor = AppItemColour },
+            fill => commands.Preview?.Invoke(fill is null ? null : new CardPreview(Items: fill))),
+    };
+
+    private static PageRow ItemTextRow(QuickSetOffer offer, SelectionCommands commands) => new("itemText", SettingsRowKind.Colour)
+    {
+        Text = Str.Shell_Items_TextShort.Text(),
+        Colour = MenuColour.Of(offer.ItemText, commands.SetItemTextColor,
+            new ColorChoiceOptions { DefaultLabel = Str.Common_Default.Text(), Presets = ColorPresets.Surfaces, DefaultColor = AppItemTextColour }),
+    };
+
+    /// <summary>[S-6593] The background image, under the content; Windows' picker chooses one.</summary>
+    private static PageRow ImageRow(QuickSetOffer offer, SelectionCommands commands)
+    {
+        var image = offer.BackgroundImage;
+        return new PageRow("image", SettingsRowKind.Expander)
+        {
+            Text = Str.Shell_Fill_Image.Text(),
+            Value = image is null ? Mixed : BackgroundImage.Name(image),
+            Icon = PageRows.IconOf(Glyphs.Photo, null),
+            IconKey = Glyphs.Photo,
+            Rows =
+            [
+                new PageRow("image/choose", SettingsRowKind.Action)
+                {
+                    Text = Str.Shell_Fill_ImageChoose.Text(),
+                    Run = () => _ = FolderBrowse.PickFileAsync(BackgroundImage.Extensions, path => commands.SetBackgroundImage?.Invoke(path)),
+                },
+                new PageRow("image/remove", SettingsRowKind.Action)
+                {
+                    Text = Str.Shell_Fill_ImageRemove.Text(),
+                    Disabled = image is { Length: 0 },
+                    Run = () => commands.SetBackgroundImage?.Invoke(string.Empty),
+                },
+            ],
+        };
+    }
+
+    /// <summary>[S-6531] The widgets' own content scale, a number on the stored grain.</summary>
+    private static PageRow ScaleRow(QuickSetOffer offer, SelectionCommands commands) => new("scale", SettingsRowKind.Number)
+    {
+        Text = Str.Widget_Scale_Label.Text(),
+        Value = offer.Scale is { } scale ? ScaleText(scale) : Mixed,
+        Icon = PageRows.IconOf(Glyphs.Scale, null),
+        IconKey = Glyphs.Scale,
+        Number = new MenuSlider(offer.Scale, WidgetScale.Min, WidgetScale.Max, WidgetScale.Step, ScaleText, commands.SetScale),
+    };
 
     /// <summary>What the item text's "Default" paints its swatch with: the app-wide colour, or the theme's.</summary>
     private static Windows.UI.Color? AppItemTextColour() => HexBrush.Colour(DesignApplier.Current?.ItemTextColor);

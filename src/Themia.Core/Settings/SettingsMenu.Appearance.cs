@@ -29,12 +29,19 @@ public static partial class SettingsMenu
             Items(host, at + "/items"),
             Cards(host, at + "/cards"),
             Material(host, at + "/material"),
-            EdgeAndLift(host, at + "/edge"),
+            OfCards(host, EdgeAndLift(host, at + "/edge")),
             TextAndSize(host, at + "/text"),
             Surfaces(host, at + "/surfaces"),
             Layout(host, at + "/layout"),
         ]);
     }
+
+    /// <summary>
+    /// [S-20066] A line of the look cards share: greyed, saying why, while the app-wide background is Transparent and no widget
+    /// paints a card (<see cref="WidgetGrounds.PaintsCards"/>).
+    /// </summary>
+    private static SettingsLine OfCards(ISettingsMenuHost host, SettingsLine line)
+        => WidgetGrounds.PaintsCards(host.State) ? line : line with { Disabled = true, Why = Str.Shell_Ground_NoCards.Text() };
 
     // ---- [S-2141] the look tokens ----
 
@@ -73,12 +80,12 @@ public static partial class SettingsMenu
             TokenChoice(host, key + "/rendering", Str.SettingsPages_Look_Rendering, Glyphs.Palette,
                 [(RenderingMode.FullColour, Str.SettingsPages_Look_FullColour), (RenderingMode.Tinted, Str.SettingsPages_Look_Tinted), (RenderingMode.Monochrome, Str.SettingsPages_Look_Monochrome)],
                 t => t.Rendering, (t, v) => t.Rendering = v),
-            TokenSlider(host, key, "frostBlur", Str.SettingsPages_Look_FrostBlur, Glyphs.Photo, v => Unit(v, "px")),
-            TokenSlider(host, key, "frostSaturation", Str.SettingsPages_Look_FrostSaturation, Glyphs.Palette, Percent),
-            TokenSlider(host, key, "frostBrightness", Str.SettingsPages_Look_FrostBrightness, Glyphs.Brightness, Percent),
-            TokenSlider(host, key, "accentTint", Str.SettingsPages_Look_AccentTint, Glyphs.Theme, Percent),
-            TokenSlider(host, key, "grain", Str.SettingsPages_Look_Grain, Glyphs.Opacity, Percent),
-            new SettingsSubmenu(glass, Str.SettingsPages_Look_Glass.Text(), Glyphs.Surface,
+            OfCards(host, TokenSlider(host, key, "frostBlur", Str.SettingsPages_Look_FrostBlur, Glyphs.Photo, v => Unit(v, "px"))),
+            OfCards(host, TokenSlider(host, key, "frostSaturation", Str.SettingsPages_Look_FrostSaturation, Glyphs.Palette, Percent)),
+            OfCards(host, TokenSlider(host, key, "frostBrightness", Str.SettingsPages_Look_FrostBrightness, Glyphs.Brightness, Percent)),
+            OfCards(host, TokenSlider(host, key, "accentTint", Str.SettingsPages_Look_AccentTint, Glyphs.Theme, Percent)),
+            OfCards(host, TokenSlider(host, key, "grain", Str.SettingsPages_Look_Grain, Glyphs.Opacity, Percent)),
+            OfCards(host, new SettingsSubmenu(glass, Str.SettingsPages_Look_Glass.Text(), Glyphs.Surface,
             [
                 TokenSlider(host, glass, "glassTintLightMin", Str.SettingsPages_Look_GlassTintLightMin, Glyphs.Sun, Percent),
                 TokenSlider(host, glass, "glassTintLightMax", Str.SettingsPages_Look_GlassTintLightMax, Glyphs.Sun, Percent),
@@ -86,7 +93,7 @@ public static partial class SettingsMenu
                 TokenSlider(host, glass, "glassTintDarkMax", Str.SettingsPages_Look_GlassTintDarkMax, Glyphs.Moon, Percent),
                 TokenSlider(host, glass, "glowStrength", Str.SettingsPages_Look_Glow, Glyphs.Brightness, Percent),
                 TokenSlider(host, glass, "lensStrength", Str.SettingsPages_Look_Lens, Glyphs.Opacity, Percent),
-            ]),
+            ])),
         ]);
     }
 
@@ -186,7 +193,7 @@ public static partial class SettingsMenu
             [(AppTheme.System, Str.Shell_Appearance_UseSystem.Text()), (AppTheme.Light, Str.Settings_Theme_Light.Text()), (AppTheme.Dark, Str.Settings_Theme_Dark.Text())],
             design.Theme, (s, v) => s.Design.Theme = v);
 
-        return new SettingsSubmenu(key, Str.Shell_Appearance_ThemeColours.Text(), Glyphs.Theme,
+        List<SettingsLine> lines =
         [
             theme,
             new SettingsSeparator(key + "/-colours"),
@@ -197,11 +204,17 @@ public static partial class SettingsMenu
             // group says whose: "Background" here, as on the page's group, so the words fit the menu.
             new SettingsFill(key + "/background", Str.Settings_Style_BgLabel.Text(), design.Background,
                 v => host.Mutate(s => s.Design.Background = v), Str.Shell_Appearance_ThemeColour.Text()),
+        ];
 
-            // [S-2110] The wallpaper, blurred, under every translucent card: the background's own glass.
-            new SettingsToggle(key + "/blur", Str.Shell_Appearance_BlurBehind.Text(), Glyphs.Photo, design.BlurBehind,
-                v => host.Mutate(s => s.Design.BlurBehind = v)),
-        ]);
+        // [S-2110] The wallpaper, blurred, under every translucent card: the background's own glass. [S-20066] Not there while
+        // the Background over it leaves no card to frost.
+        if (WidgetGrounds.PaintsCards(host.State))
+        {
+            lines.Add(new SettingsToggle(key + "/blur", Str.Shell_Appearance_BlurBehind.Text(), Glyphs.Photo, design.BlurBehind,
+                v => host.Mutate(s => s.Design.BlurBehind = v)));
+        }
+
+        return new SettingsSubmenu(key, Str.Shell_Appearance_ThemeColours.Text(), Glyphs.Theme, lines);
     }
 
     /// <summary>[S-6516] [S-6545] Item background: what the rows, tiles and chips inside every card are filled with, and the text on them.</summary>
@@ -233,19 +246,19 @@ public static partial class SettingsMenu
         return new SettingsSubmenu(key, Str.Shell_Appearance_Cards.Text(), Glyphs.Grid,
         [
             // [S-2123] What the cards are made of: solid, or Liquid glass (a style sets it too).
-            Choice(host, key + "/material", Str.SettingsPages_Appearance_Material.Text(), Glyphs.Surface,
+            OfCards(host, Choice(host, key + "/material", Str.SettingsPages_Appearance_Material.Text(), Glyphs.Surface,
                 [(CardMaterial.Solid, Str.SettingsPages_Appearance_Solid.Text()), (CardMaterial.LiquidGlass, Str.Settings_Style_Preset_Name_LiquidGlass.Text())],
-                design.Material, (s, v) => s.Design.Material = v),
+                design.Material, (s, v) => s.Design.Material = v)),
             new SettingsSlider(key + "/radius", Str.Settings_Style_CornerRadius_Label.Text(), Glyphs.Surface, design.CornerRadiusPx, DesignNumbers.CornerRadius.Min, DesignNumbers.CornerRadius.Max, DesignNumbers.CornerRadius.Step, v => Unit(v, "px"),
                 v => host.Mutate(s => s.Design.CornerRadiusPx = v)),
             new SettingsSeparator(key + "/-border"),
-            border,
-            new SettingsSlider(key + "/borderWidth", Str.Settings_Style_BorderWidth_Label.Text(), Glyphs.Fit, design.BorderWidthPx, DesignNumbers.BorderWidth.Min, DesignNumbers.BorderWidth.Max, DesignNumbers.BorderWidth.Step, v => Unit(v, "px"),
-                v => host.Mutate(s => s.Design.BorderWidthPx = v)),
-            new SettingsColour(key + "/borderColour", Str.Shell_Appearance_BorderColour.Text(), design.BorderColor,
-                v => host.Mutate(s => s.Design.BorderColor = v), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces),
-            new SettingsSlider(key + "/borderOpacity", Str.Settings_Style_BorderOpacity_Label.Text(), Glyphs.Opacity, design.BorderOpacity, DesignNumbers.BorderOpacity.Min, DesignNumbers.BorderOpacity.Max, DesignNumbers.BorderOpacity.Step, Percent,
-                v => host.Mutate(s => s.Design.BorderOpacity = v)),
+            OfCards(host, border),
+            OfCards(host, new SettingsSlider(key + "/borderWidth", Str.Settings_Style_BorderWidth_Label.Text(), Glyphs.Fit, design.BorderWidthPx, DesignNumbers.BorderWidth.Min, DesignNumbers.BorderWidth.Max, DesignNumbers.BorderWidth.Step, v => Unit(v, "px"),
+                v => host.Mutate(s => s.Design.BorderWidthPx = v))),
+            OfCards(host, new SettingsColour(key + "/borderColour", Str.Shell_Appearance_BorderColour.Text(), design.BorderColor,
+                v => host.Mutate(s => s.Design.BorderColor = v), Str.Shell_Appearance_ThemeColour.Text(), ColorPresets.Surfaces)),
+            OfCards(host, new SettingsSlider(key + "/borderOpacity", Str.Settings_Style_BorderOpacity_Label.Text(), Glyphs.Opacity, design.BorderOpacity, DesignNumbers.BorderOpacity.Min, DesignNumbers.BorderOpacity.Max, DesignNumbers.BorderOpacity.Step, Percent,
+                v => host.Mutate(s => s.Design.BorderOpacity = v))),
         ]) { Value = border.Value };
     }
 

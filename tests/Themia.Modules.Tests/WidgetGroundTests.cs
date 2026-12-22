@@ -1,5 +1,6 @@
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Xunit;
@@ -158,5 +159,107 @@ public sealed class WidgetGroundTests
                 Assert.True(apart ? bare.Natural != card.Natural || bare.Max != card.Max : bare == card, $"{kind.Id} {style}");
             }
         }
+    }
+
+    /// <summary>A widget of <paramref name="kind"/> in each of its styles, or its one look.</summary>
+    private static IEnumerable<(string Look, WidgetInstance Widget)> Looks(WidgetDescriptor kind)
+    {
+        var styles = WidgetStyles.For(kind.Id);
+        foreach (var style in styles.Select(s => (int?)s.Value).DefaultIfEmpty(null))
+        {
+            var widget = WidgetInstance.Create(kind.Id, new FracRect(0, 0, 0.1, 0.1));
+            if (style is { } held)
+            {
+                WidgetStyles.Set(widget.Config, held);
+            }
+
+            yield return (styles.Where(s => s.Value == style).Select(s => s.Name).SingleOrDefault() ?? string.Empty, widget);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S20064_with_background_transparent_no_kind_offers_an_enabled_line_that_reaches_nothing(bool byAppWide)
+    {
+        foreach (var kind in ModuleCatalog.Widgets)
+        {
+            foreach (var (look, widget) in Looks(kind))
+            {
+                widget.Background = byAppWide ? FillChoice.Default() : FillChoice.Transparent();
+                var (state, view, all) = Page(byAppWide ? FillChoice.Transparent() : FillChoice.Default(), widget);
+                var lines = SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id)).ToDictionary(l => l.Line, l => l.Works);
+
+                // The picture is drawn on the widget's own card alone; the colour on that or on its items' cards.
+                var apart = Lists.Contains(kind.Id.Value) && look is not ("table" or "curve");
+                Assert.False(lines[AppearanceLine.Image], $"{kind.Id} {look}: Background image");
+                Assert.True(lines[AppearanceLine.Background] == apart, $"{kind.Id} {look}: Background colour");
+
+                // Every other line is there only where the widget has the thing it sets, whatever it stands on.
+                Assert.All(lines.Where(l => l.Key is not (AppearanceLine.Image or AppearanceLine.Background)), l => Assert.True(l.Value));
+
+                // Back on a card nothing is greyed.
+                QuickSet.SetGround(view, [widget.Id], state.Design.Background, WidgetGround.Card);
+                Assert.All(SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id)), l => Assert.True(l.Works, $"{kind.Id} {look}: {l.Line} on a card"));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S20065_a_transparent_lists_colour_is_its_items_cards_and_never_gives_the_widget_one(bool byAppWide)
+    {
+        var list = WidgetInstance.Create(new WidgetId("contacts"), new FracRect(0, 0, 0.1, 0.1));
+        list.Id = "list";
+        list.Background = byAppWide ? FillChoice.Default() : FillChoice.Transparent();
+        var (state, view, all) = Page(byAppWide ? FillChoice.Transparent() : FillChoice.Default(), list, Widget("bare", FillChoice.Transparent()));
+        var appWide = state.Design.Background;
+
+        Assert.Equal(0, QuickSet.SetBackground(view, ["list", "bare"], appWide, FillChoice.Default()));
+        Assert.Equal(1, QuickSet.SetBackground(view, ["list", "bare"], appWide, FillChoice.Of("#334455", 0.5)));
+        Assert.Equal(WidgetGround.Transparent, WidgetGrounds.Of(appWide, list));
+        Assert.Equal("#334455", QuickSet.For(state, all, view.Id).Background?.Colour);
+        Assert.Equal(0, QuickSet.SetBackgroundImage(view, ["list", "bare"], appWide, Lake));
+
+        // Its card, given back, has the colour; taken away again, the items keep it, until Default.
+        QuickSet.SetGround(view, ["list"], appWide, WidgetGround.Card);
+        Assert.True(list.Background.SameAs(FillChoice.Of("#334455", 0.5)));
+        QuickSet.SetGround(view, ["list"], appWide, WidgetGround.Transparent);
+        Assert.Equal(1, QuickSet.SetBackground(view, ["list"], appWide, FillChoice.Default()));
+        Assert.Equal(WidgetGround.Transparent, WidgetGrounds.Of(appWide, list));
+        Assert.NotEqual(FillKind.Colour, WidgetGrounds.On(WidgetGround.Card, appWide, list.Background).Kind);
+    }
+
+    [Fact]
+    public void S20065_a_picture_taken_off_leaves_the_card_it_stood_on()
+    {
+        var widget = Widget("a");
+        widget.BackgroundImage = Lake;
+        var (state, view, all) = Page(FillChoice.Transparent(), widget);
+        Assert.Equal(WidgetGround.Card, QuickSet.For(state, all, view.Id).Ground);
+
+        Assert.Equal(1, QuickSet.SetBackgroundImage(view, ["a"], state.Design.Background, string.Empty));
+        Assert.Equal(WidgetGround.Card, QuickSet.For(state, all, view.Id).Ground);
+    }
+
+    [Fact]
+    public void S20064_several_that_differ_offer_the_lines_and_reach_the_widgets_with_a_card_alone()
+    {
+        var (state, view, all) = Page(FillChoice.Default(), Widget("a"), Widget("b", FillChoice.Transparent()));
+        Assert.All(SelectionPage.AppearanceLines(QuickSet.For(state, all, view.Id)), l => Assert.True(l.Works));
+    }
+
+    [Fact]
+    public void S20066_the_look_of_cards_reaches_something_while_a_widget_paints_one()
+    {
+        var (state, view, _) = Page(FillChoice.Transparent(), Widget("a"));
+        Assert.False(WidgetGrounds.PaintsCards(state));
+        view.Find("a")!.Background = FillChoice.Of("#101010", 1);
+        Assert.True(WidgetGrounds.PaintsCards(state));
+
+        var (lists, _, _) = Page(FillChoice.Transparent(), WidgetInstance.Create(new WidgetId("drives"), new FracRect(0, 0, 0.1, 0.1)));
+        Assert.True(WidgetGrounds.PaintsCards(lists));
+        Assert.True(WidgetGrounds.PaintsCards(Page(FillChoice.Default(), Widget("a", FillChoice.Transparent())).State));
     }
 }

@@ -371,6 +371,9 @@ internal static partial class EditBarRender
     {
         PropsCard[] clock = [new(new WidgetId("clock"), 140, 160, 300, 200, true, "flip", "#2A3248", 1.25, "#FFFFFF")];
         PropsCard[] clockBare = [new(new WidgetId("clock"), 140, 160, 300, 200, true, "flip", Background: FillChoice.Transparent())];
+        PropsCard[] stockCard = [new(new WidgetId("stock"), 140, 160, 300, 60, true)];
+        PropsCard[] stockBare = [.. stockCard.Select(c => c with { Background = FillChoice.Transparent() })];
+        PropsCard[] groundMixed = [clock[0] with { H = 160 }, new(new WidgetId("stock"), 140, 400, 300, 60, true, Background: FillChoice.Transparent())];
         PropsCard[] covered = [new(new WidgetId("clock"), 700, 140, 300, 200, true, "flip", "#2A3248", 1.0, "#FFFFFF")];
         PropsCard[] coveredGroup =
         [
@@ -450,6 +453,7 @@ internal static partial class EditBarRender
         PropsCard[] bluetooth = [new(new WidgetId("bluetooth"), 140, 160, 300, 180, true)];
         PropsCard[] folder = [new(new WidgetId("folder"), 140, 160, 300, 240, true)];
         PropsCard[] contacts = [new(new WidgetId("contacts"), 140, 160, 300, 240, true)];
+        PropsCard[] contactsBare = [contacts[0] with { Background = FillChoice.Transparent() }];
         PropsCard[] contactsGrid = [new(new WidgetId("contacts"), 140, 160, 240, 230, true, Style: "grid")];
         PropsCard[] contactsHorizontal = [new(new WidgetId("contacts"), 140, 160, 400, 130, true, Style: "rowList")];
         PropsCard[] contactsTable = [new(new WidgetId("contacts"), 140, 160, 320, 210, true, Style: "table")];
@@ -468,10 +472,14 @@ internal static partial class EditBarRender
             (clock, "one", null, null, null),
 
             // [S-20051] Background, the last line of the second tab on every page: open on a clock's, a kind of one look's, and
-            // [S-20053] a transparent widget's Appearance with no card to dress.
+            // [S-20064] the Appearance tab of a widget on its card, Transparent, a Transparent list and several that differ.
             (clock, "ground-card", "tab:style" + TabThen + "ground", null, null),
             (clockBare, "ground-transparent", "tab:style" + TabThen + "ground", null, null),
             (clockBare, "ground-transparent-appearance", "tab:appearance", null, null),
+            (stockCard, "ground-stock-card", "tab:appearance", null, null),
+            (stockBare, "ground-stock-transparent", "tab:appearance", null, null),
+            (contactsBare, "ground-list-transparent", "tab:appearance", null, null),
+            (groundMixed, "ground-mixed", "tab:appearance", null, null),
             (header, "ground-one-look", "tab:style" + TabThen + "ground", null, null),
 
             // [S-2344] A selected widget under its own page: seen through it, live as its settings change.
