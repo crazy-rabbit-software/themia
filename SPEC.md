@@ -16468,7 +16468,8 @@ view (current bluetooth))". The device items below became the item base; their r
   and the wheel and the keys walk to the rest ([S-16955]). The block gap stands between two cells, each then a card of
   its own. The card is one cell tall (under a head, the head's band more) and keeps that height (`KeepsHeight`); in a
   taller box the line stays at the top, one cell high. At its least it is as many across as the grid (two; one of text
-  beside's wide cells), a new one its Rows' count across. A row list without icon cells stays the kind's own columns (the
+  beside's wide cells), a new one its natural count of items across as far as whole cells fit 480 (`ItemLayout.HorizontalNatural`,
+  two List items side by side), never fewer than its least; the user drags it wider. A row list without icon cells stays the kind's own columns (the
   forecast's). Tests `HorizontalListTests.S19940_`.
 - **[S-19941]** **A value in an icon cell**: a kind whose items carry a value (a drive's share, a battery, a process's) asks
   its icon cells for it (`ItemCells.Icons(size, layout, value: true)`, `ItemIconCell.Value`; off by default: Contacts has

@@ -89,6 +89,9 @@ public static class ItemLayout
     /// <summary>[S-16633] A List item's natural width side by side: its icon, the reading held to "100%" and a name worth reading.</summary>
     public const double AcrossWidth = 240;
 
+    /// <summary>[S-19940] The widest a new Horizontal list stands: two List items side by side; the user drags it wider.</summary>
+    public const double HorizontalNatural = AcrossWidth * 2;
+
     /// <summary>[S-16942] A row list's standing bar.</summary>
     public const double StandingBar = FamilyShape.IconLarge;
 
@@ -493,9 +496,11 @@ public static class ItemLayout
             case ItemStyle.RowList when cells.Icon is not null:
             {
                 // [S-19940] One line of desktop icon cells, never a second: one cell high whatever its rows, at least as many
-                // across as the grid of them, a new one its rows' count.
+                // across as the grid of them, a new one its rows' count as far as whole cells fit its natural width.
                 var least = FenceGrid.MinAcross(new SizeDip(w, h));
-                return WidgetSizing.Range(new(Run(least, w), h), new(Run(Math.Max(rows, least), w), h), new(Run(KitSizing.MaxRows, w), h)) with { KeepsHeight = true };
+                var fit = (int)Math.Floor((HorizontalNatural + g + LayoutMath.Tolerance) / (w + g));
+                var across = Math.Max(least, Math.Min(rows, fit));
+                return WidgetSizing.Range(new(Run(least, w), h), new(Run(across, w), h), new(Run(KitSizing.MaxRows, w), h)) with { KeepsHeight = true };
             }
 
             case ItemStyle.RowList:

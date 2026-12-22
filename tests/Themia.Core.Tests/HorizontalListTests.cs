@@ -43,9 +43,36 @@ public sealed class HorizontalListTests
         var sizing = ItemLayout.Sizing(ItemStyle.RowList, 5, 0, Shape, cells);
         var least = layout == DesktopIconLayout.Beside ? 1 : 2;
         Assert.Equal(new SizeDip(least * w, h), sizing.Min);
-        Assert.Equal(new SizeDip(5 * w, h), sizing.Natural);
         Assert.Equal(new SizeDip(KitSizing.MaxRows * w, h), sizing.Max);
         Assert.True(sizing.KeepsHeight);
+    }
+
+    [Theory]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below, 5, 300)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Below, 5, 400)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Below, 3, 390)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Beside, 3, 480)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Beside, 2, 400)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Beside, 1, 280)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.IconOnly, 5, 250)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.IconOnly, 5, 350)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.IconOnly, 4, 480)]
+    public void S19940_a_new_one_stands_the_whole_cells_its_natural_width_holds(DesktopIconSize size, DesktopIconLayout layout, int across, double width)
+    {
+        var cells = Icons(size, layout);
+        Assert.Equal(width, across * ItemLayout.Size(ItemStyle.RowList, Shape, cells, Grid).Width);
+        Assert.Equal(width, ItemLayout.Sizing(ItemStyle.RowList, 5, 0, Shape, cells).Natural.Width);
+
+        // At any gap and count: within the bound or at its least, never more than its count but for that least.
+        for (var gap = 0; gap <= ItemLayout.MostGap; gap++)
+        {
+            foreach (var rows in new[] { 1, 3, 5, 20 })
+            {
+                var sizing = ItemLayout.Sizing(ItemStyle.RowList, rows, gap, Shape, cells);
+                Assert.True(sizing.Natural.Width <= Math.Max(ItemLayout.HorizontalNatural, sizing.Min.Width));
+                Assert.InRange(sizing.Natural.Width, sizing.Min.Width, sizing.Max.Width);
+            }
+        }
     }
 
     [Fact]
